@@ -168,7 +168,8 @@ test('serveur : rejeu de l\'incident — la profondeur retenue suit la cadence m
   const after  = replayIncident(CFG_AFTER);
   assert.ok(after.accepted < before.accepted, `avant ${before.accepted} m, après ${after.accepted} m`);
   // Retenu ≤ budget d'un joueur à 12 coups/s × marge 1,25 (blocs les plus faibles)
-  const cap = antibot.reachableDepth(14, 12 * 1.25 * 25 * 77 * 60 + 25 * 77 * 60, 100_000).depth;
+  // MAX_CLICK_DAMAGE : 25 + plafond des bonus de souvenirs (#81, +0,02)
+  const cap = antibot.reachableDepth(14, 12 * 1.25 * antibot.MAX_CLICK_DAMAGE * 77 * 60 + 25 * 77 * 60, 100_000).depth;
   assert.ok(after.accepted <= cap, `retenu ${after.accepted} > borne ${cap}`);
   assert.ok(after.claimed > after.accepted);
 });

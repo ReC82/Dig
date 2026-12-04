@@ -13,15 +13,28 @@
  * (pas à l'Auto-Dig, pas à la pioche émoussée #71) ; plusieurs bonus actifs s'additionnent, total
  * plafonné à STACK_CAP. Posséder l'objet est permanent ; seule la période d'ACTIVITÉ de l'effet varie.
  *
- * Rien n'active un bonus en production : le serveur n'enregistre que des brouillons et n'en
- * transmet aucun au jeu (GameState.eventBonuses reste vide) tant que le propriétaire n'a pas
- * décidé valeurs, durées et règle d'équité.
+ * Les brouillons de l'admin (✨ Micro-bonus) ne sont JAMAIS transmis au jeu. Seuls les bonus des
+ * souvenirs d'événements possédés (server/souvenirEffects.js, décision du propriétaire du 04/12/2026)
+ * arrivent dans GameState.eventBonuses, un par TYPE de souvenir, cumul plafonné par SOUVENIR_CAPS.
  */
 (function (root) {
   'use strict';
 
   const TZ = 'Europe/Brussels';
-  const KINDS = ['damage_flat'];
+  /**
+   * Effets connus. `damage_flat` : dégâts ajoutés à un COUP MANUEL (valeur en dégâts, au centième).
+   * `coins_pct` : pièces des blocs détruits, en POURCENT (0,3 = +0,3 %), au centième (#81, 04/12).
+   */
+  const KINDS = ['damage_flat', 'coins_pct'];
+  /** Bornes par effet : [min, max d'un bonus, plafond absolu du cumul]. */
+  const BOUNDS = { damage_flat: [0.01, 1, 1], coins_pct: [0.05, 5, 5] };
+  /**
+   * Plafonds EN JEU des bonus de souvenirs d'événements (#81, décision du propriétaire du 04/12/2026) :
+   * cumul de TOUS les souvenirs possédés, à un instant, pour un bloc. Calibrés pour que l'écart de
+   * blocs détruits à la main reste ≤ 2 % (pioche 1, pire cas) : +0,02 dégât par coup, +2 % de pièces.
+   * La borne anti-bot MAX_CLICK_DAMAGE (server/antibot.js) inclut le plafond de dégâts.
+   */
+  const SOUVENIR_CAPS = Object.freeze({ damage: 0.02, coinsPct: 2 });
   const CATEGORIES = ['terre', 'pierre', 'minerai', 'coffre', 'gemme'];
   /** Bornes d'un bonus et du cumul (dégâts par coup). */
   const VALUE_MIN = 0.01;
@@ -68,12 +81,15 @@
   function normalize(input) {
     const b = input && typeof input === 'object' ? input : {};
     const kind = b.kind ?? 'damage_flat';
-    if (!KINDS.includes(kind)) throw new MicroBonusError('Type d\'effet inconnu (seul « dégâts par coup » existe).');
+    if (!KINDS.includes(kind)) throw new MicroBonusError('Type d\'effet inconnu (« dégâts par coup » ou « % de pièces »).');
+    const [vMin, vMax] = BOUNDS[kind];
     const raw = Number(b.value);
     if (!Number.isFinite(raw)) throw new MicroBonusError('Intensité : nombre attendu.');
     const c = cents(raw);
     if (Math.abs(raw * 100 - c) > 1e-6) throw new MicroBonusError('Intensité : au plus 2 décimales (ex. 0,25).');
-    if (c < cents(VALUE_MIN) || c > cents(VALUE_MAX)) throw new MicroBonusError(`Intensité : de ${VALUE_MIN} à ${VALUE_MAX} dégât par coup.`);
+    if (c < cents(vMin) || c > cents(vMax)) {
+      throw new MicroBonusError(kind === 'coins_pct' ? `Intensité : de ${vMin} à ${vMax} % de pièces.` : `Intensité : de ${vMin} à ${vMax} dégât par coup.`);
+    }
 
     const t = b.target && typeof b.target === 'object' ? b.target : { type: 'all' };
     let target;
@@ -111,10 +127,11 @@
   }
 
   /** Date civile à Bruxelles : { ymd: 'AAAA-MM-JJ', month: 1–12, weekday: 1–7 (lundi = 1) }. */
+  let _fmt = null;   // formateur créé une fois (coûteux) : appelé à chaque coup et dans les simulations
   function brusselsDay(nowMs) {
     const parts = {};
-    for (const p of new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' })
-      .formatToParts(new Date(nowMs))) parts[p.type] = p.value;
+    _fmt ??= new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' });
+    for (const p of _fmt.formatToParts(new Date(nowMs))) parts[p.type] = p.value;
     const weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday) + 1;
     return { ymd: `${parts.year}-${parts.month}-${parts.day}`, month: Number(parts.month), day: Number(parts.day), weekday };
   }
@@ -141,27 +158,38 @@
     return id === t.id;
   }
 
-  /** Bonus total (au centième, plafonné) des bonus actifs pour ce bloc à cet instant. */
-  function total(bonuses, { block, nowMs = Date.now() } = {}) {
-    if (!Array.isArray(bonuses) || !bonuses.length) return 0;
+  /**
+   * Bonus total (au centième, plafonné) des bonus actifs d'un effet (`kind`, dégâts par défaut) pour
+   * ce bloc à cet instant. `cap` : plafond du cumul (jamais au-delà du plafond absolu de l'effet).
+   */
+  function total(bonuses, { block, nowMs = Date.now(), kind = 'damage_flat', cap = null } = {}) {
+    if (!Array.isArray(bonuses) || !bonuses.length || !BOUNDS[kind]) return 0;
+    const [, vMax, hard] = BOUNDS[kind];
+    const capC = Math.min(cents(hard), cap == null || !(Number(cap) >= 0) ? cents(hard) : cents(cap));
     let sum = 0;
     for (const b of bonuses) {
-      if (!b || !KINDS.includes(b.kind) || !(b.value > 0)) continue;
-      if (appliesTo(b, block) && isActiveAt(b, nowMs)) sum += Math.min(cents(b.value), cents(VALUE_MAX));
+      if (!b || b.kind !== kind || !(b.value > 0)) continue;
+      if (appliesTo(b, block) && isActiveAt(b, nowMs)) sum += Math.min(cents(b.value), cents(vMax));
     }
-    return Math.min(sum, cents(STACK_CAP)) / 100;
+    return Math.min(sum, capC) / 100;
   }
 
   /** Dégâts d'un coup manuel à pleine puissance : base + bonus actifs, au centième. */
   function clickDamage(base, bonuses, ctx) {
-    return Math.max(0, cents(base) + cents(total(bonuses, ctx))) / 100;
+    return Math.max(0, cents(base) + cents(total(bonuses, { ...(ctx || {}), kind: 'damage_flat' }))) / 100;
+  }
+
+  /** Pourcentage de pièces en plus (plafonné) pour ce bloc à cet instant. */
+  function coinsPct(bonuses, ctx) {
+    return total(bonuses, { ...(ctx || {}), kind: 'coins_pct' });
   }
 
   // ── Textes (aperçu admin ; fiche objet du joueur le jour où un effet sera activé) ──────────────
 
   const TXT = {
     fr: {
-      gain: (v, n) => `+${v} dégât${n < 2 ? '' : 's'} par coup`,
+      catNames: { terre: 'Terre', pierre: 'Pierre', minerai: 'Minerai', coffre: 'Coffre', gemme: 'Gemme' },
+      gain: (v, n) => `+${v} dégât${n < 2 ? '' : 's'} par coup`, coins: v => `+${v} % de pièces`,
       all: 'sur tous les blocs', cat: n => `sur les blocs de la catégorie « ${n} »`, block: n => `sur le bloc « ${n} »`,
       always: 'toujours', from: d => `à partir du ${d}`, to: d => `jusqu'au ${d}`, range: (a, b) => `du ${a} au ${b}`,
       months: m => `en ${m}`, weekdays: w => `les ${w}`,
@@ -172,7 +200,8 @@
       dayNames: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
     },
     en: {
-      gain: v => `+${v} damage per hit`,
+      catNames: { terre: 'Dirt', pierre: 'Stone', minerai: 'Ore', coffre: 'Chest', gemme: 'Gem' },
+      gain: v => `+${v} damage per hit`, coins: v => `+${v}% coins`,
       all: 'on every block', cat: n => `on “${n}” blocks`, block: n => `on “${n}”`,
       always: 'always', from: d => `from ${d}`, to: d => `until ${d}`, range: (a, b) => `from ${a} to ${b}`,
       months: m => `in ${m}`, weekdays: w => `on ${w}`,
@@ -181,6 +210,30 @@
       and: ' and ', active: 'Active now', inactive: w => `Inactive — active ${w}`, ended: d => `Ended on ${d}`, soon: d => `Starts on ${d}`,
       monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    },
+    nl: {
+      catNames: { terre: 'Aarde', pierre: 'Steen', minerai: 'Erts', coffre: 'Kist', gemme: 'Edelsteen' },
+      gain: v => `+${v} schade per slag`, coins: v => `+${v}% munten`,
+      all: 'op alle blokken', cat: n => `op blokken van het type „${n}”`, block: n => `op het blok „${n}”`,
+      always: 'altijd', from: d => `vanaf ${d}`, to: d => `tot ${d}`, range: (a, b) => `van ${a} tot ${b}`,
+      months: m => `in ${m}`, weekdays: w => `op ${w}`,
+      dayRange: (a, b) => `van de ${a}e tot de ${b}e van elke maand`, days: l => `op dag ${l} van elke maand`,
+      next: d => `volgende periode op ${d}`, until: d => `tot en met ${d}`,
+      and: ' en ', active: 'Nu actief', inactive: w => `Inactief — actief ${w}`, ended: d => `Beëindigd op ${d}`, soon: d => `Begint op ${d}`,
+      monthNames: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
+      dayNames: ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'], plural: 'en',
+    },
+    es: {
+      catNames: { terre: 'Tierra', pierre: 'Piedra', minerai: 'Mineral', coffre: 'Cofre', gemme: 'Gema' },
+      gain: v => `+${v} de daño por golpe`, coins: v => `+${v} % de monedas`,
+      all: 'en todos los bloques', cat: n => `en los bloques de tipo «${n}»`, block: n => `en el bloque «${n}»`,
+      always: 'siempre', from: d => `desde el ${d}`, to: d => `hasta el ${d}`, range: (a, b) => `del ${a} al ${b}`,
+      months: m => `en ${m}`, weekdays: w => `los ${w}`,
+      dayRange: (a, b) => `del ${a} al ${b} de cada mes`, days: l => `el día ${l} de cada mes`,
+      next: d => `próximo periodo el ${d}`, until: d => `hasta el ${d} incluido`,
+      and: ' y ', active: 'Activo ahora', inactive: w => `Inactivo — activo ${w}`, ended: d => `Terminado el ${d}`, soon: d => `Empieza el ${d}`,
+      monthNames: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+      dayNames: ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'], plural: '',
     },
   };
 
@@ -196,7 +249,7 @@
 
   function _day(ymd, lang) {
     const [y, m, d] = ymd.split('-');
-    return lang === 'en' ? `${y}-${m}-${d}` : `${d}/${m}/${y}`;
+    return lang === 'en' ? `${y}-${m}-${d}` : `${d}/${m}/${y}`;   // nl, es : JJ/MM/AAAA
   }
 
   /** Période d'activité lisible (« les lundis en novembre », « du 01/11/2026 au 30/11/2026 »…). */
@@ -204,7 +257,8 @@
     const x = TXT[lang] || TXT.en;
     const bits = [];
     if (schedule.weekdays) {
-      bits.push(x.weekdays(_list(schedule.weekdays.map(n => `${x.dayNames[n - 1]}s`), x)));
+      const pl = x.plural ?? 's';
+      bits.push(x.weekdays(_list(schedule.weekdays.map(n => `${x.dayNames[n - 1]}${x.dayNames[n - 1].endsWith('s') ? '' : pl}`), x)));
     }
     if (schedule.monthDays) {
       const m = schedule.monthDays;
@@ -225,10 +279,11 @@
   function describe(bonus, lang = 'fr', names = {}) {
     const x = TXT[lang] || TXT.en;
     const t = bonus.target || { type: 'all' };
-    const where = t.type === 'category' ? x.cat(names.categories?.[t.id] || t.id)
+    const where = t.type === 'category' ? x.cat(names.categories?.[t.id] || x.catNames?.[t.id] || t.id)
       : t.type === 'block' ? x.block(names.blocks?.[t.id] || t.id) : x.all;
     const when = describeSchedule(bonus.schedule, lang);
-    return `${x.gain(_num(bonus.value, lang), bonus.value)} ${where}${when === x.always ? '' : ` — ${when}`}`;
+    const gain = bonus.kind === 'coins_pct' ? x.coins(_num(bonus.value, lang)) : x.gain(_num(bonus.value, lang), bonus.value);
+    return `${gain} ${where}${when === x.always ? '' : ` — ${when}`}`;
   }
 
   /** État à cet instant : { code: active | inactive | ended | upcoming, text }. */
@@ -269,8 +324,8 @@
   }
 
   const MicroBonus = {
-    TZ, KINDS, CATEGORIES, VALUE_MIN, VALUE_MAX, STACK_CAP, MicroBonusError,
-    normalize, brusselsDay, isActiveAt, appliesTo, total, clickDamage, describe, describeSchedule, stateAt, nextChange, describeNext,
+    TZ, KINDS, BOUNDS, CATEGORIES, VALUE_MIN, VALUE_MAX, STACK_CAP, SOUVENIR_CAPS, MicroBonusError,
+    normalize, brusselsDay, isActiveAt, appliesTo, total, clickDamage, coinsPct, describe, describeSchedule, stateAt, nextChange, describeNext,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = MicroBonus;

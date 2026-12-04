@@ -3995,3 +3995,9 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .event-series .find-card { position: relative; }
 .find-qty { position: absolute; top: 4px; right: 6px; font-size: 0.72rem; font-weight: 700; line-height: 1; padding: 2px 5px;
   border-radius: 8px; background: var(--gold); color: #1b1408; }
+.find-bonus { position: absolute; top: 4px; left: 6px; font-size: 0.75rem; line-height: 1; }
+/* Bonus des souvenirs possédés (#81, 04/12) */
+.souvenir-bonus { margin: 10px 0 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(250, 204, 21, 0.35); background: rgba(250, 204, 21, 0.07); }
+.souvenir-bonus .collection-series-title { margin-top: 0; }
+.souvenir-bonus-list summary { cursor: pointer; font-size: 0.85rem; padding: 4px 0; }
+.souvenir-bonus-list ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.82rem; line-height: 1.45; overflow-wrap: anywhere; }

@@ -141,7 +141,7 @@ test('aucune rétroactivité : le résultat ne dépend que de l\'inventaire et d
 test('fiche admin : aucun bonus défini, variantes cohérentes avec le simulateur, cumul 30 + 31', () => {
   const nov = ev.getEvent('novembre_histoire_2026').items[0];
   const s = sb.itemSheet('novembre_histoire_2026', nov.id, { nowMs: THU });
-  assert.match(s.status, /Aucun bonus défini — inactif en jeu/);
+  assert.match(s.status, /Aucun bonus en jeu pour ce souvenir/);   // #81 (04/12) : statut réel en tête
   assert.deepStrictEqual(s.drafts, []);
   assert.strictEqual(s.variants.length, 2);
   // même résultat que le simulateur #81 audité
@@ -178,7 +178,7 @@ test('fiche admin : brouillon lié affiché, toujours brouillon ; lecture sans a
   const before = dump();
   const s = sb.itemSheet('novembre_histoire_2026', nov.id, { nowMs: FRI });
   assert.strictEqual(dump(), before, 'la fiche ne modifie rien');
-  assert.match(s.status, /Brouillon — inactif en jeu/);
+  assert.match(s.status, /jamais appliquées \(1 brouillon lié\)/);
   assert.strictEqual(s.drafts.length, 1);
   assert.strictEqual(s.drafts[0].id, d.id);
   assert.strictEqual(s.drafts[0].kind, 'Calendaire');
@@ -194,11 +194,15 @@ test('fiche admin : brouillon lié affiché, toujours brouillon ; lecture sans a
   assert.deepStrictEqual(s2.drafts.map(x => x.counted), [true, false]);
 });
 
-test('aucun bonus transmis au jeu : aucune route joueur, route admin en lecture seule', () => {
+test('fiche souvenir admin en lecture seule ; seuls les bonus EN JEU (#81, 04/12) passent au jeu, jamais les brouillons', () => {
   const src = fs.readFileSync(path.join(ROOT, 'server/index.js'), 'utf8');
-  const routes = src.split('\n').filter(l => /souvenirBonus\.|souvenir-bonus/.test(l) && /app\.(get|post|put|delete)/.test(l));
+  const routes = src.split('\n').filter(l => /souvenirBonus\.|souvenir-bonus\//.test(l) && /app\.(get|post|put|delete)/.test(l));
   assert.deepStrictEqual(routes.map(l => /requireAdmin/.test(l)), [true]);
   assert.ok(/app\.get\('\/api\/admin\/souvenir-bonus\//.test(routes[0]), 'GET seulement');
+  // Route joueur : uniquement le calcul souvenirEffects.forPlayer (un bonus par type possédé), aucun brouillon
+  const me = src.split('\n').filter(l => /app\.\w+\('\/api\/me\/souvenir-bonuses/.test(l));
+  assert.strictEqual(me.length, 1);
+  assert.match(src, /souvenirEffects\.forPlayer\(req\.session\.userId \|\| null\)/);
   const game = ['public/js/main.js', 'public/js/gameState.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
-  assert.ok(!/souvenir-bonus|souvenirBonus/.test(game));
+  assert.ok(!/micro-bonuses|microBonusDrafts|\/api\/admin\/souvenir-bonus/.test(game), 'le jeu ne lit jamais les brouillons');
 });

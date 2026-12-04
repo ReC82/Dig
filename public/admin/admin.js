@@ -1322,6 +1322,7 @@ const CONFIG_GROUPS = [
     chest_cost_simple:        { label: 'Prix du coffre simple', hint: 'Lecture seule : se modifie dans 🎲 Coffres & drops (fiche du coffre, brouillon puis publication) (#88).', type: 'number', min: 1, step: 1, readOnly: true },
     chest_cost_rare:          { label: 'Prix du coffre rare', hint: 'Lecture seule : se modifie dans 🎲 Coffres & drops (fiche du coffre, brouillon puis publication) (#88).', type: 'number', min: 1, step: 1, readOnly: true },
     chest_cost_antique:       { label: 'Prix du coffre antique', hint: 'Lecture seule : se modifie dans 🎲 Coffres & drops (fiche du coffre, brouillon puis publication) (#88).', type: 'number', min: 1, step: 1, readOnly: true },
+    souvenir_bonus_mode:      { label: 'Bonus des souvenirs d\'événements', hint: 'Lecture seule : se pilote dans ✨ Micro-bonus → carte « EN JEU » (arrêt d\'urgence journalisé, #81).', type: 'enum', options: ['off', 'on'], readOnly: true },
   } },
   { id: 'protection', title: '🛡 Protections (anti-triche)', fields: {
     anti_autoclick_enabled:   { label: 'Anti-autoclicker', hint: 'Contrôle la cadence de clics des sauvegardes.', type: 'bool' },
@@ -13217,11 +13218,11 @@ async function eviRenderBonus() {
       card.appendChild(eviGainTable(d.gains, data.bases));
     }
   } else {
-    box.appendChild(aiEl('p', { class: 'ev-help' }, 'Aucun brouillon lié : ce souvenir ne donne aucun bonus. Ci-dessous, deux variantes à arbitrer (non enregistrées, jamais appliquées).'));
+    box.appendChild(aiEl('p', { class: 'ev-help' }, 'Aucun brouillon lié. Ci-dessous, les deux variantes étudiées avant la décision du 04/12 (non enregistrées, jamais appliquées) ; l\'effet réel en jeu est indiqué en tête.'));
   }
   const prop = box.appendChild(aiEl('details', { class: 'evi-bonus-details' }));
   prop.open = !data.drafts.length;
-  prop.appendChild(aiEl('summary', {}, 'Proposition à arbitrer — gain de CE souvenir seul selon la profondeur'));
+  prop.appendChild(aiEl('summary', {}, 'Variantes étudiées (avant la décision du 04/12) — gain de CE souvenir seul selon la profondeur'));
   prop.appendChild(aiEl('p', { class: 'muted ev-help' }, lead));
   for (const v of data.variants) {
     prop.appendChild(aiEl('p', { class: 'evi-bonus-h' }, `Variante ${v.label} : ${v.text}`));
@@ -13232,7 +13233,7 @@ async function eviRenderBonus() {
   cum.appendChild(aiEl('summary', {}, `Effet cumulé de tous les souvenirs (${c.events.map(e => `${e.count} ${e.name}${e.proposals ? ` dont ${e.proposals} proposés` : ''}`).join(' + ')} = ${c.totalSouvenirs}) et plafonds anti-vétérans`));
   cum.appendChild(aiEl('p', { class: 'ev-help' }, c.linked.drafts
     ? `Brouillons liés aujourd'hui : ${c.linked.drafts} (${c.linked.types} type(s) de souvenir) — cumul brut +${mbFr(c.linked.rawNow)}, après plafond technique +${mbFr(c.linked.totalNow)} ; toujours inactifs en jeu.`
-    : 'Brouillons liés aujourd\'hui : aucun. Effet réel en jeu : aucun.'));
+    : 'Brouillons liés aujourd\'hui : aucun. Effet réel en jeu : voir la carte ✨ Micro-bonus → « EN JEU ».'));
   for (const v of c.variants) {
     cum.appendChild(aiEl('p', { class: 'evi-bonus-h' }, `Variante ${v.label} — ${v.help}`));
     const t = aiEl('table', { class: 'evi-bonus-table' });
@@ -15795,10 +15796,70 @@ function renderMicroBonus(data) {
 }
 
 async function loadMicroBonus() {
-  const { ok, data } = await api('GET', '/api/admin/micro-bonuses');
-  if (!ok) { adMessage('mb-msg', data.error || 'Erreur lors du chargement.', false); return; }
-  renderMicroBonus(data);
+  const [r, se] = await Promise.all([api('GET', '/api/admin/micro-bonuses'), api('GET', '/api/admin/souvenir-effects')]);
+  if (se.ok) renderSouvenirEffects(se.data); else adMessage('se-msg', se.data.error || 'Erreur lors du chargement.', false);
+  if (!r.ok) { adMessage('mb-msg', r.data.error || 'Erreur lors du chargement.', false); return; }
+  renderMicroBonus(r.data);
 }
+
+// ── Bonus EN JEU des souvenirs d'événements (#81, décision du propriétaire du 04/12) ──
+let _se = null;
+const SE_RAR = { commun: 'Commun', 'peu-commun': 'Peu commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
+const seFr = v => Number(v).toLocaleString('fr-BE', { maximumFractionDigits: 2 });
+const sePct = v => `${v > 0 ? '+' : ''}${seFr(v)} %`;
+function renderSouvenirEffects(d) {
+  _se = d;
+  const on = d.mode === 'on';
+  const st = document.getElementById('se-status');
+  st.textContent = on ? `✅ ACTIF EN JEU — barème ${d.version} : chaque type de souvenir possédé donne son effet, cumul plafonné à +${seFr(d.caps.damage)} dégât par coup et +${seFr(d.caps.coinsPct)} % de pièces.`
+    : '⛔ ARRÊTÉ — aucun bonus de souvenir n\'est appliqué en jeu.';
+  const btn = document.getElementById('btn-se-toggle');
+  btn.textContent = on ? '⛔ Arrêter tous les bonus de souvenirs (OFF)' : '✅ Réactiver les bonus de souvenirs (ON)';
+  btn.className = on ? 'btn btn-danger' : 'btn btn-primary';
+  document.getElementById('se-rules').textContent = 'Règles : un seul bonus par TYPE de souvenir possédé (×1 ou ×20 = même bonus) ; jamais pour un objet non découvert, un événement « test » ou les collections hebdomadaires ; '
+    + 'effets : dégâts ajoutés au coup MANUEL (pas l\'Auto-Dig) ou % de pièces des blocs ; aucun effet sur gemmes, fragments, coffres, chances des souvenirs, classement direct ou anti-bot. '
+    + `Pire écart simulé de blocs détruits à la main : +${seFr(d.simulation.worstBlocksPct)} %.`;
+  const sim = document.getElementById('se-sim');
+  sim.textContent = '';
+  for (const r of d.simulation.table) {
+    const tr = document.createElement('tr');
+    mbCell(tr, String(r.count));
+    mbCell(tr, r.order === 'fort' ? 'Le plus fort' : 'Typique');
+    mbCell(tr, `+${seFr(r.raw.damage)} dégât, +${seFr(r.raw.coinsPct)} % pièces`);
+    for (const k of ['debutant', 'moyen', 'haut', 'pire']) {
+      const p = r.profiles[k];
+      mbCell(tr, `blocs ${sePct(p.capped.blocksAvg)} / ${sePct(p.capped.blocksMax)} · pièces ${sePct(p.capped.coinsAvg)} (sans plafond : ${sePct(p.uncapped.blocksAvg)} · ${sePct(p.uncapped.coinsAvg)})`);
+    }
+    sim.appendChild(tr);
+  }
+  const cat = document.getElementById('se-catalog');
+  cat.textContent = '';
+  let n = 0;
+  for (const ev of d.catalog) {
+    for (const it of ev.items) {
+      const tr = document.createElement('tr');
+      mbCell(tr, `${ev.icon} ${ev.name}`);
+      mbCell(tr, `${it.icon} ${it.name}${it.enabled ? '' : ' (désactivé)'}`);
+      mbCell(tr, SE_RAR[it.rarity] || it.rarity);
+      mbCell(tr, it.texts ? it.texts.fr : '— (aucun effet)');
+      mbCell(tr, it.gain ? it.gain.map(g => (it.effect.kind === 'damage_flat' ? `blocs ${sePct(g.blocksAvg)} (jour actif ${sePct(g.blocksMax)})` : `pièces ${sePct(g.coinsAvg)} (≈ ${seFr(g.coinsAvg * 10)} pièces / 1 000)`)).join(' · ') : '—');
+      mbCell(tr, String(it.owners));
+      cat.appendChild(tr);
+      if (it.effect) n++;
+    }
+  }
+  document.getElementById('se-count').textContent = String(n);
+}
+document.getElementById('btn-se-toggle').addEventListener('click', async () => {
+  if (!_se) return;
+  const to = _se.mode === 'on' ? 'off' : 'on';
+  const okAsk = await admAsk(to === 'off' ? 'Arrêter tous les bonus de souvenirs ?\nPlus aucun bonus de souvenir ne sera appliqué en jeu. Les souvenirs et inventaires ne changent pas.'
+    : 'Réactiver les bonus de souvenirs ?\nChaque joueur retrouve le bonus de ses souvenirs possédés (barème affiché, plafonds compris).');
+  if (!okAsk) return;
+  const { ok, data } = await api('POST', '/api/admin/souvenir-effects/mode', { mode: to, confirm: true });
+  adMessage('se-msg', ok ? (data.mode === 'on' ? 'Bonus de souvenirs ACTIFS.' : 'Bonus de souvenirs ARRÊTÉS.') : (data.error || 'Erreur.'), ok);
+  if (ok) loadMicroBonus();
+});
 admRefreshButton('btn-mb-refresh', loadMicroBonus, 'Micro-bonus');
 
 admDialogSetup('mb-dialog', { keep: 'Enregistrer le brouillon' });

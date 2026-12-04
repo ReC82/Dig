@@ -60,6 +60,8 @@ function normalizeInput(input = {}) {
   let effect;
   try { effect = MicroBonus.normalize(input.effect); }
   catch (err) { throw new DraftError(400, err.message); }
+  // Brouillons : dégâts seulement (le simulateur et la fiche ne modélisent que cet effet)
+  if (effect.kind !== 'damage_flat') throw new DraftError(400, 'Brouillon : seul l\'effet « dégâts par coup » est proposé ici.');
   return { label, note: _str(input.note, MAX_NOTE), effect };
 }
 
@@ -366,4 +368,4 @@ function adminSummary() {
   };
 }
 
-module.exports = { init, DraftError, normalizeInput, list, get, create, update, setArchived, listLog, simulate, explain, hypotheses, stateSamples, preview, adminSummary, EXAMPLES, LUCK_MAX };
+module.exports = { _internals: { pool: _pool, hits: _hits, types: _types, LUCK_PER_LEVEL }, init, DraftError, normalizeInput, list, get, create, update, setArchived, listLog, simulate, explain, hypotheses, stateSamples, preview, adminSummary, EXAMPLES, LUCK_MAX };
