@@ -227,7 +227,7 @@ test('jeu : découverte non acquittée présentée au chargement ; textes tradui
   assert.strictEqual(g.el('discovery-title').textContent, '<img src=x onerror=alert(1)>', 'texte, jamais du HTML');
   assert.strictEqual(g.el('discovery-art').textContent, '🪶', 'adresse d\'image non locale refusée');
   assert.strictEqual(g.el('discovery-kicker').textContent, '✨ Nieuw aandenken!');
-  assert.strictEqual(g.el('discovery-note').textContent, 'Nieuw exemplaar: je hebt er nu 2.');
+  assert.strictEqual(g.el('discovery-note').textContent, 'Dubbel! Je hebt er nu 2. De bonus telt maar één keer.');
   assert.strictEqual(g.el('btn-discovery-close').textContent, 'Verder');
   for (const lang of ['fr', 'en', 'nl', 'es']) {
     for (const k of ['disc_commun', 'disc_peu_commun', 'disc_rare', 'disc_epique', 'disc_legendaire', 'disc_event', 'disc_dup', 'disc_keep', 'disc_continue', 'disc_more', 'disc_preview']) {

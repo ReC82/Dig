@@ -2514,7 +2514,8 @@ app.get('/api/admin/souvenirs/simulate/:eventId', requireAdmin, souvenirRoute('G
   if (!ev) throw new souvenirInventory.SouvenirError(404, 'Événement introuvable.');
   const num = (v, d, lo, hi) => { const n = Number(v ?? d); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
   return souvenirInventory.simulateDuplicates(ev, { players: Math.round(num(req.query.players, 10000, 100, 10000)),
-    factor: num(req.query.factor, 0.1, 0, 1), maxCopies: Math.round(num(req.query.maxCopies, 3, 1, souvenirInventory.HARD_MAX_COPIES)) });
+    factor: num(req.query.factor, 0.1, 0, 1), maxCopies: Math.round(num(req.query.maxCopies, 3, 1, souvenirInventory.HARD_MAX_COPIES)),
+    days: req.query.days ? Math.round(num(req.query.days, 31, 1, 62)) : null });
 }, { auth: false }));
 app.post('/api/admin/souvenirs/trades/:id/rollback', requireAdmin, souvenirRoute('POST /api/admin/souvenirs/trades/:id/rollback',
   req => souvenirInventory.adminRollback(tradeId(req), { reason: req.body?.reason }), { auth: false }));
@@ -3061,6 +3062,8 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') 
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_EVENT_DECISIONS !== '0') monthlyEvents.applyOwnerDecisions();
 // Souvenirs PROPOSÉS préparés (server/content/event-proposals) : jamais publiés ni tirés, après les décisions (#56-K)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importProposals();
+// Doubles des souvenirs (#93, décision du propriétaire du 04/12) : une seule fois, jamais rejouée après un OFF du panel
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_SOUVENIR_DECISIONS !== '0') souvenirInventory.applyOwnerDecisions();
 souvenirEffects.init();          // bonus EN JEU des souvenirs : tables en ajout seul (#81, 04/12)
 souvenirEffects.sync();          // un effet figé par souvenir d'événement public (barème v1), nouveaux mois compris
 if (process.env.NODE_ENV !== 'test') setInterval(() => { try { souvenirEffects.sync(); } catch (err) { console.error('[souvenirEffects.sync]', err); } }, 3_600_000).unref();
