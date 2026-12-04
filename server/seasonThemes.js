@@ -332,11 +332,27 @@ function _importCollection(themeId, pack, seasonId, weekKey) {
     if (r.status === 'open') note = `Collection laissée en proposition IA n° ${r.proposal} : ${r.error}`;
     if (r.status === 'already') note = `Collection déjà importée auparavant (proposition n° ${r.proposal}).`;
     _event(themeId, 'collection', { status: r.status, proposal: r.proposal, seriesId });
+    if (r.status === 'in_draft' && seriesId) _presetDraft(themeId, seriesId);
   } catch (err) {
     note = `Collection non importée : ${err.message}`;
     console.warn(`[seasonThemes] collection du pack ${pack.pack} : ${err.message}`);
   }
   conn().prepare("UPDATE season_themes SET series_id = ?, notes = ?, updated_at = datetime('now') WHERE id = ?").run(seriesId, note, themeId);
+}
+
+/**
+ * #48-G point 3 : barème « chance croissante » (#39, choisi le 04/11) appliqué par défaut au BROUILLON
+ * d'une série importée d'un pack. Seules les chances changent : « Drop activé », images, textes et
+ * version publiée restent intacts ; la publication reste une action de l'admin (assistant #39).
+ */
+function _presetDraft(themeId, seriesId) {
+  try {
+    const r = require('./collectionCatalog').applyPresetToDraft(seriesId, 'croissant');
+    _event(themeId, 'preset', { seriesId, preset: 'croissant', changed: r.changed.length });
+  } catch (err) {
+    _event(themeId, 'preset', { seriesId, preset: 'croissant', error: err.message });
+    console.warn(`[seasonThemes] chance croissante non appliquée à ${seriesId} : ${err.message}`);
+  }
 }
 
 /**
@@ -527,6 +543,87 @@ function _adminTheme(t) {
   return t && { ...t, collection: _collectionStatus(t.seriesId) };
 }
 
+// ── Calendrier de préparation des collections de la semaine (#48-G, audit du 04/12) ──────────────
+// Lecture seule. Pour la semaine en cours et les suivantes : thème, série liée, objets publiés et
+// trouvables sur 7, alerte J-7 / J-1 tant que la collection n'est pas prête. Aucune écriture, aucun
+// appel IA, aucune série inventée : une semaine sans série est signalée « Pas de collection ».
+
+const PLAN_WEEKS = 4;
+
+const _sameDrop = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+function _weekSeries(catalog, week, seasonId, theme) {
+  const pub = catalog.getPublished(), draft = catalog.getDraft();
+  const match = s => s && s.active !== false && s.id !== 'origines' && (s.id === theme?.seriesId
+    || (seasonId != null && s.seasonId === seasonId) || (s.seasonId == null && s.seasonWeek === week));
+  const ids = [...new Set([...(draft?.series ?? []), ...pub.series].filter(match).map(s => s.id))];
+  // Série du thème d'abord, puis une série publiée
+  ids.sort((a, b) => (b === theme?.seriesId) - (a === theme?.seriesId)
+    || pub.series.some(s => s.id === b) - pub.series.some(s => s.id === a));
+  const id = ids[0];
+  if (!id) return null;
+  const pubS = pub.series.find(s => s.id === id), draftS = draft?.series.find(s => s.id === id);
+  const live = i => i.seriesId === id && i.active !== false;
+  const pubItems = pubS ? pub.items.filter(live) : [];
+  const work = draftS ? draft.items.filter(live) : pubItems;
+  let presetApplied = false;
+  try {
+    const target = new Map(catalog.presetItems(work, 'croissant').map(i => [i.id, catalog.normalizeItem(i).drop]));
+    presetApplied = work.length > 0 && work.every(i => _sameDrop(target.get(i.id), i.drop));
+  } catch (_) { /* barème indisponible */ }
+  return {
+    id, names: (draftS ?? pubS).names ?? null, icon: (draftS ?? pubS).icon ?? null, published: !!pubS, inDraft: !!draftS,
+    publishedItems: pubItems.length, findable: pubItems.filter(i => i.dropEnabled).length,
+    draftItems: work.length, draftFindable: work.filter(i => i.dropEnabled).length, withImage: work.filter(i => i.image).length,
+    presetApplied, others: ids.length - 1,
+  };
+}
+
+/**
+ * Semaines à surveiller (en cours + `weeks - 1` suivantes) : état de la collection et alerte.
+ * state : ready (publiée, 7/7 trouvables) · partial (publiée, moins de 7) · draft (non publiée) · none.
+ * alert : null si prête ; sinon { level: critical (J-1, ou semaine commencée) | warning (J-7) | info }.
+ */
+function preparationCalendar(now = new Date(), { weeks = PLAN_WEEKS } = {}) {
+  const catalog = require('./collectionCatalog');
+  const target = catalog.WEEK_ITEMS_MAX;
+  const active = db.getActiveSeason();
+  const activeStart = cal.parseUtc(active?.start_at);
+  const first = activeStart && (!cal.parseUtc(active.end_at) || cal.parseUtc(active.end_at) > now) ? activeStart : now;
+  const next = active ? nextStart(active, now) : null;
+  const out = [];
+  for (let k = 0; k < weeks; k++) {
+    const week = weekKeyOf(new Date(first.getTime() + k * 7 * cal.DAY_MS));
+    const isCurrent = k === 0 && first === activeStart;
+    const monday = catalog.weekMonday(week);
+    const start = isCurrent ? activeStart : (next && weekKeyOf(next) === week ? next : monday);
+    if (!start) continue;
+    const seasonId = isCurrent ? active.id : catalog.weekSeasonId(week);
+    const theme = (seasonId != null ? themeForSeason(seasonId) : null)
+      ?? _row(conn().prepare("SELECT * FROM season_themes WHERE week_key = ? AND status IN ('prepared', 'active') ORDER BY (status = 'active') DESC, id LIMIT 1").get(week));
+    let series = null;
+    try { series = _weekSeries(catalog, week, seasonId, theme); } catch (err) { console.warn(`[seasonThemes] calendrier ${week} : ${err.message}`); }
+    const state = !series ? 'none' : !series.published ? 'draft' : series.findable >= target ? 'ready' : 'partial';
+    const days = (start.getTime() - now.getTime()) / cal.DAY_MS;
+    let alert = null;
+    if (state !== 'ready') {
+      const level = days <= 1 ? 'critical' : days <= 7 ? 'warning' : 'info';
+      const when = days <= 0 ? 'Semaine en cours' : days <= 1 ? 'J-1' : days <= 7 ? 'J-7' : `Dans ${Math.floor(days)} jours`;
+      const what = state === 'none' ? 'aucune série préparée : pas de collection cette semaine'
+        : state === 'draft' ? `série en brouillon, non publiée (${series.draftItems}/${target} objets, ${series.withImage}/${series.draftItems} images)`
+          : `seulement ${series.findable}/${target} objets trouvables`;
+      alert = { level, when, text: `${when} — ${week} : ${what}.` };
+    }
+    out.push({
+      week, weekLabel: `semaine du ${monday ? monday.toISOString().slice(0, 10).split('-').reverse().join('/') : '?'}`,
+      startAt: cal.fmtUtc(start), current: isCurrent, seasonId,
+      theme: theme ? { id: theme.id, name: theme.names.fr, icon: theme.icon, source: theme.source } : null,
+      series, state, target, alert,
+    });
+  }
+  return out;
+}
+
 function adminView(now = new Date()) {
   const s = settings();
   const active = db.getActiveSeason();
@@ -556,6 +653,7 @@ function adminView(now = new Date()) {
     themes: conn().prepare('SELECT * FROM season_themes ORDER BY id DESC LIMIT 30').all().map(_row),
     exclusions: conn().prepare("SELECT name_key AS key, label, created_at AS createdAt FROM season_theme_names WHERE reason = 'excluded' ORDER BY created_at DESC").all(),
     packs, imageBudget: spent,
+    plan: (() => { try { return preparationCalendar(now); } catch (err) { console.warn(`[seasonThemes] calendrier : ${err.message}`); return []; } })(),
     events: conn().prepare('SELECT * FROM season_theme_events ORDER BY id DESC LIMIT 20').all()
       .map(e => ({ id: e.id, themeId: e.theme_id, action: e.action, details: e.details ? JSON.parse(e.details) : null, createdAt: e.created_at })),
   };
@@ -643,5 +741,5 @@ function themesBySeason() {
 
 module.exports = {
   ThemeError, themesBySeason, LANGS, LEXICON, PACKS_DIR, defaultPacksDir, init, settings, validateConfigValue, nameKey, weekKeyOf, fallbackTheme, loadPacks,
-  sync, nextStart, publicView, adminView, getTheme, themeForSeason, updateTheme, rerollTheme, addExclusion, removeExclusion,
+  sync, nextStart, publicView, adminView, preparationCalendar, getTheme, themeForSeason, updateTheme, rerollTheme, addExclusion, removeExclusion,
 };

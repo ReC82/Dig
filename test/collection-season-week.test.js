@@ -144,7 +144,10 @@ test('saison future par semaine : rattachement, publication anticipée sans drop
   assert.strictEqual(pc.seasons[s46.id].name, 'Saison 46-2026');
   assert.strictEqual(pc.items.filter(i => i.seriesId === SM).length, 6);
   c = loadClient(s46.id);
-  assert.ok(ids.every(id => c.canDrop(c.getById(id))), 'drops pendant la saison 46');
+  // #48-G : chance croissante appliquée par défaut au brouillon du pack → rare et légendaire tirés par le serveur
+  const serverDrop = id => pc.items.find(i => i.id === id)?.serverDrop === true;
+  assert.ok(ids.some(serverDrop), 'chance croissante : objets à hausse tirés par le serveur');
+  assert.ok(ids.every(id => c.canDrop(c.getById(id)) || serverDrop(id)), 'drops pendant la saison 46');
   assert.ok(!c.isArchived(c.SERIES.find(s => s.id === SM)));
   const late = loadClient(s45.id);   // joueur pas encore synchronisé : toujours aucun drop
   assert.ok(ids.every(id => !late.canDrop(late.getById(id))));
