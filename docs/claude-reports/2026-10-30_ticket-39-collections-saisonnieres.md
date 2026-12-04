@@ -1379,3 +1379,84 @@ Résultat attendu : tout fonctionne sans changer le jeu tant que rien n'est publ
   - #31 : carte Saison, avec le rappel de la série en cours.
 - Affichage ES quand la langue sera ajoutée au jeu (#42).
 - Statistiques admin (nombre de joueurs possédant chaque objet), révélation après saison (décision 3), quantité > 1 si les doublons deviennent possibles.
+
+---
+
+# Mise à jour du 04/12/2026 (soir) — #39 : collection de la semaine S50 « Grottes et dés » (7 objets) et assistant « Finaliser et publier »
+
+Ticket : #39 — [P1] Collections saisonnières — objets, fiches narratives et édition admin — https://github.com/ReC82/Dig/issues/39
+Commentaires traités : propriétaire du 04/12 15:02 UTC (issuecomment-7415236095, 7 objets par semaine, dates = inspiration) et 15:11 UTC (issuecomment-7415482495, **autorisation écrite de publier la S50**) ; demandes UX du 10/11 (issuecomment-6768826749, -6768964388) et audit du 04/12 point 2.
+
+## 1. État réel
+
+**Déployé en production (SHA 8338340) — en attente de recette.** La série S50 est **publiée** (catalogue v8) par la décision écrite du propriétaire, rattachée à la semaine 2026-W50 : invisible et sans drop jusqu'à la création automatique de la saison S50 (lundi 07/12 00:00 UTC = 01:00 Bruxelles), puis en jeu toute la semaine, archives ensuite. Aucune action du propriétaire n'est nécessaire.
+
+## 2. Résultat et changements
+
+- **Contenu S50** (`server/content/weekly-collections/2026-w50-grottes-des.json`) — série « Le Butin des Grottes et des Dés » 🎲, 7 objets, un ancrage réel par jour, histoire humoristique + « Pourquoi cet objet ? » sourcé, FR/EN/NL/ES, emoji provisoire (aucune image générée ni récupérée sur le web) :
+
+| Jour | Objet | Rareté | Ancrage (source) | Chance |
+|---|---|---|---|---|
+| lun. 07/12 | 🌑 Le caillou lunaire égaré | légendaire | 7/12/1972 lancement d'Apollo 17, géologue H. Schmitt, « Bille bleue » (nasa.gov) | 3 % + 0,3 pt/gemme ratée, dès 100 m |
+| mar. 08/12 | 🏮 Le lumignon tombé de la fenêtre | commun | Fête des Lumières de Lyon, 8/12/1852 (Wikipédia) | 4 %, terre/pierre dès 5 m |
+| mer. 09/12 | 🎲 Le dé buggé | peu commun | naissance de Grace Hopper (9/12/1906), le « bug » de 1947 (Wikipedia) | 2 %, pierre/minerai dès 20 m |
+| jeu. 10/12 | 🧨 La mèche du prix Nobel | rare | remise des prix Nobel, mort d'A. Nobel (1896), dynamite (Wikipedia) | 2 % + 0,1 pt/minerai raté, dès 40 m |
+| ven. 11/12 | 🦇 La chauve-souris alpiniste | commun | Journée internationale de la montagne, ONU depuis 2003 (un.org) | 4 %, terre/pierre dès 5 m |
+| sam. 12/12 | 📻 Le dé en morse | peu commun | 12/12/1901 Marconi reçoit le « S » (···) transatlantique (Wikipedia) | 2 %, pierre/minerai dès 20 m |
+| dim. 13/12 | 🕯️ La couronne de bougies de Lucie | peu commun | Sainte-Lucie, fête de la lumière en Suède (Wikipedia) | 2 %, pierre/minerai dès 20 m |
+
+  Le jour de référence est une **inspiration** : les 7 objets sont trouvables du lundi au dimanche, aucun verrou par date.
+- **Publication auditée et idempotente** (`server/collectionDecisions.js`) : au démarrage, une seule fois, la décision ajoute la série au brouillon puis appelle la **publication ciblée existante** (`publishSeries`, journal `collection_catalog_audit` « publish_series », 7 drops confirmés), consigne le résultat dans `admin_config_decisions` (`issue39-s50-grottes-des-publish-2026-12-04`) et rattache le thème #48 de la semaine W50 à la série. Jamais rejouée ; ignorée après la fin de la semaine ; si le brouillon est périmé, rien n'est écrit et elle est retentée au démarrage suivant. Les **autres séries du brouillon** (Origines, Vieille mine, Légende, Saint-Martin, Géants, Saint-Nicolas) restent **inchangées et non publiées**. Origines : drops et coffres inchangés.
+- **Catalogue** : nouveaux champs facultatifs par objet (`refDate`, `context` 4 langues, `sourceUrl` https, `sourceTitle`) ; **illustration facultative** (manque = avertissement « l'emoji s'affiche à la place », plus un blocage) ; une collection de semaine compte **7 objets au plus** (8 = bloquant ; moins de 7 = avertissement).
+- **Joueur** (onglet Collection) : sous « 📅 Collection de la semaine », 7 cartes dès **0/7** (« À découvrir » + jour « Lun. 7 »…), mention « tous trouvables du lundi au dimanche » ; fiche d'un objet inconnu = jour de référence seulement (rien n'est révélé) ; fiche d'un objet trouvé = histoire + bloc « Pourquoi cet objet ? » sourcé (même bloc que les souvenirs du mois). Le catalogue est rechargé au changement de saison et toutes les 10 min (un onglet resté ouvert dimanche soir voit la S50 sans F5). FR/EN/NL/ES + pilote IT.
+- **Admin — assistant « 🧭 Finaliser et publier cette collection »** (Collections → ligne de la série, et Ligues & Saisons → carte de la saison en cours / suivante) : (1) objets et images (jour, rareté, image ou emoji, textes 4 langues, bouton Corriger/Modifier) ; (2) chances : tableau « préparé actuellement » ≠ « modèle choisi le 04/11 », bouton unique « Préparer les chances choisies et rendre les N objets trouvables (brouillon) » avec aperçu chiffré avant écriture ; (3) vérifier et publier : chaque blocage avec lien « Corriger », récapitulatif (uniquement cette série, chances par objet, dates), case « J'autorise que ces N objets deviennent trouvables… », bouton « Publier « … » » (publication ciblée existante). Saison terminée : « publier ne la rendra PAS trouvable », aucune préparation ni publication proposée. Aides ⓘ en français (chance d'obtention, chance croissante avec exemple 3 % → 3,3 %, brouillon, publier, série/saison/événement).
+- **Zone danger** : la publication globale et sa case (renommée « J'autorise la publication GLOBALE de tous ces changements ») sont regroupées dans un bloc replié « ⚠️ Zone danger », avec rappel d'utiliser l'assistant.
+- Routes ajoutées : `GET /api/admin/collections/series/:id/wizard`, `POST /api/admin/collections/draft/series/:id/prepare` (`dryRun` = aperçu).
+
+## 3. SHA, branche, procédure de test
+
+- Branche `feature/39-collections-saisonnieres` (e060b73, cf2ea83) ; `develop` : 8338340 (merge).
+- `npm test` ; nouveau `test/collection-weekly-decision-39.test.js` (6 tests : contenu 7 jours/4 langues/sources, champs et plafond 7, décision périmée → rien écrit puis publication ciblée seule et non rejouée, invisibilité avant la saison puis 7 objets dont rare+légendaire tirés par le serveur, semaine passée → skipped, assistant aperçu/préparation brouillon seulement).
+- Essai navigateur `test/e2e/collection-week-s50-39.e2e.js` (serveur sur copie de base) : 0/7, 1/7, 7/7 × 320/390/1280 px, fiches, F5, assistant admin 1280/390, rien publié pendant l'essai.
+- Simulation : `node tools/balance/weekly-s50-sim.js --runs 2000` → `docs/claude-reports/2026-12-04_ticket-39-simulation-s50-grottes-des.md`.
+
+## 4. Vérifications, limites, données joueurs
+
+- Tests : branche 1108/1108 (e060b73) ; develop 1108/1108 (8338340) ; release 1108/1108 (release 8338340). Essai Chromium : OK, 0 erreur JS.
+- Simulation (2 000 joueurs/profil, série complète en 7 jours) : occasionnel compte neuf **40 %** (23 % avec les chances fixes par défaut), occasionnel installé 62 %, nouvel entrant du vendredi 93 %, régulier ≈ 100 % ; légendaire dès le 1er jour : régulier neuf 42 %. **Anti-inflation** : les objets de collection n'ont aucun effet économique (ni gemmes, ni monnaie, ni bonus) ; les taux des événements mensuels et les classements ne sont pas touchés.
+- Données joueurs : aucune table joueur modifiée ; seules écritures : nouvelle version du catalogue (ajout seul), journal, brouillon (autres séries identiques), `admin_config_decisions`, `season_themes.series_id` de W50.
+- Limites : emojis provisoires (pas d'illustration) ; Saint-Nicolas (S49, fin 06/12) **n'est pas publiée** (6 objets, chances fixes, saison presque finie — consigne du 04/12 : ne pas la publier dans l'urgence) ; l'assistant ne remplace pas la saisie des objets (fiches existantes).
+
+## 5. Déploiement
+
+**Déployé : 8338340** le 04/12/2026 à 19:13 (Bruxelles), `main` avancé en avance rapide (a6335db → 8338340), via `scripts/deploy.sh` de la release.
+- Sauvegarde vérifiée avant déploiement : `~/backups/dig/dig-20261204-191307-pre-deploy-8338340.sqlite`.
+- Avant : copie de la base de production démarrée en mode production (port 3122) : santé OK, version 1.0.0+8338340, décision appliquée (catalogue v8), catalogue public = Origines seule (S50 en attente de sa saison), empreintes des 6 tables joueurs identiques ; copie supprimée.
+- Après : 200 sur dig.lodygames.com et dig.lodylands.com, `/api/version` = 1.0.0+8338340 ; journal : « Décision issue39-s50-grottes-des-publish-2026-12-04 : applied (version 8, série grottes_et_des) », aucune erreur ; `quick_check` ok ; empreintes users/user_saves/season_rankings/seasons/leagues/player_click_tracking identiques à la sauvegarde pré-déploiement ; Chromium 390 et 1280 px : onglet Collection sans erreur JS (« Pas de collection cette semaine » jusqu'à dimanche, attendu).
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep a6335db` + redémarrage (code). Pour retirer la S50 sans toucher au code : Admin → Collections → Versions publiées → revenir à v7 (la série et ses objets restent présents mais désactivés ; la décision n'est jamais rejouée).
+
+**Test fonctionnel à faire par le propriétaire (2–3 min)** :
+1. Dès maintenant, Admin → Collections → « Brouillon et publication » : sur la ligne « Le Chemin de Saint-Nicolas » ou « Les Trésors de la Saint-Martin », cliquer **🧭 Finaliser et publier cette collection** : 3 étapes lisibles, Saint-Martin indique « Saison terminée : publier ne la rendra PAS trouvable ». Ne rien publier.
+2. Admin → Ligues & Saisons → carte « Saison suivante » (Grottes et dés) : la collection « Le Butin des Grottes et des Dés » y est rattachée.
+3. **Lundi 07/12 après 01:00 (Bruxelles)**, dans le jeu (PC puis téléphone) : Collection → « 📅 Collection de la semaine » = « 🎲 Le Butin des Grottes et des Dés · 0/7 », 7 cases « À découvrir » avec Lun. 7 … Dim. 13 ; toucher une case : jour de référence, rien de révélé. Miner : un objet trouvé montre son histoire et « Pourquoi cet objet ? » avec sa source.
+
+Classement : **Bloquant MVP public** (collection de la semaine visible des joueurs, défi des collègues du 07/12).
+
+## 6. Choix techniques faits seul
+
+- Publication par décision écrite au démarrage (même mécanisme que #81/#93) plutôt qu'un clic admin : c'est le « chemin audité idempotent » demandé, sans action du propriétaire, et elle passe par la publication ciblée existante (pas de second moteur).
+- Rattachement par **semaine** (2026-W50) : la série reste invisible tant que la saison n'existe pas, puis s'active seule — aucune programmation supplémentaire.
+- Composition 2 communs, 3 peu communs, 1 rare, 1 légendaire (Saint-Martin + 1 peu commun) : barème du 04/11 inchangé, sources/profondeurs par défaut de chaque rareté.
+- Illustration rendue facultative partout (demande du propriétaire « images facultatives avec emoji de secours »).
+- Contexte sourcé visible seulement après découverte (principe #56) ; le jour de référence est visible avant (n'apprend rien sur l'objet).
+
+## 7. Décisions demandées au propriétaire
+
+Aucune décision indispensable pour la S50. Restent ouvertes (non bloquantes) :
+1. **S51 (14–20/12)** : préparer une collection de 7 objets sur le même modèle et la publier par le même chemin ? Recommandation : oui, avec votre accord écrit (ou via l'assistant).
+2. **D1** (Origines en archives : arrêter leurs drops et la récompense « objet de collection » des coffres ?) et **D2** (séries des semaines suivantes) — inchangés.
+3. Remplacer les emojis S50 par des illustrations (génération IA au clic dans l'atelier, plafond #22/#65) ? Recommandation : après la semaine, si le rendu emoji vous convient pour le défi.
+
+## 8. Restant à réaliser
+
+- Après lancement : génération assistée d'une collection de 7 objets « un par jour » directement dans l'assistant (aujourd'hui : contenu livré par fichier ou saisi fiche par fiche) ; illustrations S50.
