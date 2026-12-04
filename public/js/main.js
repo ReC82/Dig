@@ -1357,7 +1357,7 @@ async function renderEvents() {
   try { res = await _apiFetch('GET', '/api/events'); } catch (_) { res = null; }
   if (req !== _eventsReq) return;
   const d = res && res.ok ? res.data : null;
-  if (!d || (!d.active.length && !d.upcoming.length && !d.souvenirs.length)) { el.innerHTML = ''; el.hidden = true; return; }
+  if (!d || (!d.active.length && !d.upcoming.length && !d.souvenirs.length)) { el.innerHTML = ''; el.hidden = true; _syncSouvenirsGuide(); return; }
   el.hidden = false;
   const lang = I18n.getCurrent();
   const fmtDate = iso => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' });
@@ -1385,6 +1385,7 @@ async function renderEvents() {
     for (const ev of d.souvenirs) html += section(ev, `${ev.icon} ${_badgeText(ev.names)} · ${ev.items.length}`, '');
   }
   el.innerHTML = `<div class="section-divider"><span>${UiIcons.lead('evenements', escapeHtml(t('events.section')))}</span>${typeof DigHelp !== 'undefined' ? DigHelp.tipHtml('events') : ''}</div>${html}`;
+  _syncSouvenirsGuide();
   const all = [...d.active.map(ev => ({ ev, active: true })), ...d.souvenirs.map(ev => ({ ev, active: false }))];
   el.querySelectorAll('.find-card').forEach(b => b.addEventListener('click', () => {
     const entry = all.find(e => e.ev.id === b.dataset.ev);
@@ -1534,38 +1535,42 @@ function showBadgeSheet(b, opener) {
 
 // ── Rendu collection ──────────────────────────────────────────────────────────
 
+// Séries rangées d'office dans les archives repliées (#39-N, décision du propriétaire du 10/11) :
+// remplacées par les collections de saison. Objets, quantités, dates et drops inchangés.
+const COLLECTION_ARCHIVED_SERIES = new Set(['origines']);
+let _collectionArchivesOpen = false;   // état du repli conservé entre deux rendus
+
+/**
+ * Collection (#39-N) : repères « Collection de la semaine » et « Souvenirs du mois » en haut,
+ * puis la série de la saison en cours, les souvenirs d'événements (#events-panel) et, repliées,
+ * les archives (Collection des origines et saisons passées) — seulement si le joueur y possède un objet.
+ */
 function renderCollection() {
   const grid   = document.getElementById('collection-grid');
   const header = document.getElementById('collection-header');
   if (!grid) return;
 
-  // Séries : en cours (permanentes ou de la saison du joueur) puis archives (#39).
-  // Objet inactif non possédé : masqué. Série archivée : visible si le joueur en possède un objet.
+  // Objet inactif non possédé : masqué. Série désactivée : visible si le joueur en possède un objet.
   const owned = id => GameState.collection.includes(id);
   const groups = Collection.SERIES.map(series => ({
     series,
-    archived: Collection.isArchived(series),
+    archived: Collection.isArchived(series) || COLLECTION_ARCHIVED_SERIES.has(series.id),
     items: Collection.FINDS.filter(f => (f.seriesId || 'origines') === series.id && (f.active !== false || owned(f.id))),
-  })).filter(g => g.items.length && (!g.archived || g.items.some(f => owned(f.id)))
-    && (g.series.active !== false || g.items.some(f => owned(f.id))));
+  })).filter(g => g.items.length && (g.series.active !== false || g.items.some(f => owned(f.id))));
   const current = groups.filter(g => !g.archived);
+  // Archives : seulement les séries dont le joueur possède au moins un objet (les origines d'abord)
+  const archives = groups.filter(g => g.archived && g.items.some(f => owned(f.id)));
+  const curSeason = Collection.currentSeasonId();
+  const week = current.filter(g => g.series.seasonId != null && g.series.seasonId === curSeason);
 
   const found = current.reduce((n, g) => n + g.items.filter(f => owned(f.id)).length, 0);
   const total = current.reduce((n, g) => n + g.items.length, 0);
-  if (header) header.textContent = t('ui.collection_header', { found, total, s: found !== 1 ? 's' : '' });
+  if (header) header.textContent = total ? t('ui.collection_header', { found, total, s: found !== 1 ? 's' : '' }) : '';
 
-  grid.innerHTML = '';
-  let archivesTitle = false;
-  for (const g of [...current, ...groups.filter(x => x.archived)]) {
-    if (g.archived && !archivesTitle) {
-      archivesTitle = true;
-      const h = document.createElement('h3');
-      h.className = 'collection-archives-title';
-      h.textContent = t('collection.archives');
-      grid.appendChild(h);
-    }
+  const seriesSection = g => {
     const section = document.createElement('section');
     section.className = 'collection-series';
+    section.dataset.series = g.series.id;
     const title = document.createElement('h3');
     title.className = 'collection-series-title';
     const n = g.items.filter(f => owned(f.id)).length;
@@ -1580,6 +1585,7 @@ function renderCollection() {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `find-card${isFound ? ' found' : ''} find-rarity-${isFound ? find.rarity || 'commun' : 'unknown'}`;
+      card.dataset.item = find.id;
       const icon = document.createElement('div');
       icon.className = 'find-icon';
       if (isFound && find.image) {
@@ -1598,8 +1604,78 @@ function renderCollection() {
       list.appendChild(card);
     }
     section.appendChild(list);
-    grid.appendChild(section);
+    return section;
+  };
+
+  // 1. Collection de la semaine (+ séries permanentes encore actives autres que les origines)
+  grid.innerHTML = '';
+  const weekTitle = document.createElement('h3');
+  weekTitle.className = 'collection-week-title';
+  weekTitle.id = 'collection-week';
+  weekTitle.tabIndex = -1;
+  weekTitle.textContent = t('collection.week_title');
+  grid.appendChild(weekTitle);
+  if (!week.length) {
+    const none = document.createElement('p');
+    none.className = 'badges-note collection-week-none';
+    none.textContent = t('collection.week_none');
+    grid.appendChild(none);
   }
+  for (const g of [...week, ...current.filter(g => !week.includes(g))]) grid.appendChild(seriesSection(g));
+
+  // 2. Archives repliées (non encombrantes) : rien n'est affiché si le joueur n'y possède aucun objet
+  const arch = document.getElementById('collection-archives');
+  if (arch) {
+    arch.innerHTML = '';
+    if (archives.length) {
+      const det = document.createElement('details');
+      det.className = 'collection-archives';
+      det.open = _collectionArchivesOpen;
+      det.addEventListener('toggle', () => { _collectionArchivesOpen = det.open; });
+      const sum = document.createElement('summary');
+      sum.className = 'collection-archives-title';
+      const nOwned = archives.reduce((n, g) => n + g.items.filter(f => owned(f.id)).length, 0);
+      sum.textContent = `${t('collection.archives')} · ${t('collection.archives_count', { n: nOwned })}`;
+      det.appendChild(sum);
+      const hint = document.createElement('p');
+      hint.className = 'badges-note';
+      hint.textContent = t('collection.archives_hint');
+      det.appendChild(hint);
+      for (const g of archives) det.appendChild(seriesSection(g));
+      arch.appendChild(det);
+    }
+  }
+
+  // 3. Repères en haut de l'onglet
+  const guide = document.getElementById('collection-guide');
+  if (guide) {
+    const w = week[0];
+    const weekLine = w
+      ? `${w.series.icon || '📦'} ${Collection.seriesName(w.series)} · ${w.items.filter(f => owned(f.id)).length}/${w.items.length}`
+      : t('collection.week_none');
+    guide.innerHTML = `<div class="collection-guide">`
+      + `<button type="button" class="cg-item" data-target="collection-week"><b>${escapeHtml(t('collection.week_title'))}</b>`
+      + `<span>${escapeHtml(weekLine)}</span></button>`
+      + `<button type="button" class="cg-item" id="cg-souvenirs" data-target="events-panel"><b>${escapeHtml(t('collection.month_title'))}</b>`
+      + `<span>${escapeHtml(t('collection.month_hint'))}</span></button></div>`;
+    guide.querySelectorAll('.cg-item').forEach(b => b.addEventListener('click', () => {
+      const target = document.getElementById(b.dataset.target);
+      if (!target || target.hidden) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    _syncSouvenirsGuide();
+  }
+}
+
+/** Repère « Souvenirs du mois » : inactif (avec explication) quand aucun événement n'est affiché. */
+function _syncSouvenirsGuide() {
+  const b = document.getElementById('cg-souvenirs');
+  const panel = document.getElementById('events-panel');
+  if (!b) return;
+  const empty = !panel || panel.hidden;
+  b.disabled = empty;
+  const span = b.querySelector('span');
+  if (span) span.textContent = t(empty ? 'collection.month_none' : 'collection.month_hint');
 }
 
 /** Fiche détaillée d'un objet (#39) : grande image, nom, rareté, série/saison, date, quantité, histoire. */
@@ -4136,6 +4212,10 @@ function handleQuestsCompleted(completed) {
 
 function handleFindDrop(find) {
   showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }));
+  // #39-N : objet d'une série rangée aux archives (origines…) → archives dépliées pour le retrouver
+  const known = find && Collection.getById(find.id);
+  const sid = known ? (known.seriesId || 'origines') : null;
+  if (sid && (COLLECTION_ARCHIVED_SERIES.has(sid) || Collection.isArchived(Collection.SERIES.find(x => x.id === sid)))) _collectionArchivesOpen = true;
   if (isViewActive('collection')) renderCollection();
   else setNavBadge('collection');
 }

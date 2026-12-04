@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 928/928 textes. Absents → français. */
+/* Italian (preview) : 935/935 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -303,16 +303,23 @@ I18n.registerLocale("it", {
   "unlimited": "Aperture illimitate."
  },
  "collection": {
-  "archives": "🗄 Archivio delle stagioni passate",
+  "archives": "🗄 Archivio — collezioni precedenti",
+  "archives_count": "{n} oggetto/i tuoi",
+  "archives_hint": "La Collezione delle origini e le collezioni delle stagioni passate. Gli oggetti trovati restano tuoi.",
   "close": "Chiudi",
   "found_before": "Trovato prima che si registrassero le date",
   "found_on": "Trovato il {date}",
+  "month_hint": "Oggetti degli eventi del mese, indipendenti dalle collezioni settimanali.",
+  "month_none": "Nessun evento in questo momento.",
+  "month_title": "🎉 Ricordi del mese",
   "quantity": "Quantità: {n}",
   "series_origins": "Collezione delle origini",
   "to_discover": "Da scoprire",
   "unknown_archived": "Questo oggetto apparteneva a una stagione conclusa: non è stato trovato in tempo.",
   "unknown_story": "Nessuno sa ancora cosa si nasconda qui… Continua a scavare!",
-  "unknown_title": "Oggetto non scoperto"
+  "unknown_title": "Oggetto non scoperto",
+  "week_none": "Nessuna collezione questa settimana.",
+  "week_title": "📅 Collezione della settimana"
  },
  "events": {
   "count": "{n} / {total} trovati",
@@ -512,7 +519,7 @@ I18n.registerLocale("it", {
    "collection": {
     "more1": "Gli oggetti trovati restano tuoi: non scompaiono a fine stagione.",
     "more2": "Gli oggetti degli eventi sono tenuti a parte, nella sezione Eventi.",
-    "short": "Rompendo i blocchi, a volte trovi un oggetto da collezione. La Collezione delle origini è permanente; una collezione di stagione si completa solo durante la sua stagione, poi resta visibile nell'archivio. Tocca un oggetto per leggerne la scheda.",
+    "short": "Rompendo i blocchi, a volte trovi un oggetto da collezione. Ogni settimana (una stagione) può avere la sua collezione: si completa solo durante quella settimana, poi resta visibile nell'archivio chiuso, insieme alla Collezione delle origini. Tocca un oggetto per leggerne la scheda.",
     "title": "Collezione"
    },
    "daily": {
@@ -526,8 +533,8 @@ I18n.registerLocale("it", {
     "title": "Profondità"
    },
    "events": {
-    "more1": "Questi oggetti sono separati dalla Collezione delle origini e dalle collezioni di stagione.",
-    "short": "Un evento dura un tempo limitato e aggiunge oggetti esclusivi da trovare scavando. Quando c'è un evento in corso, la sua sezione appare in cima alla scheda {tab_collection}, con la data di fine. Gli oggetti trovati restano poi nei tuoi ricordi degli eventi.",
+    "more1": "Questi ricordi del mese sono indipendenti dalle collezioni settimanali.",
+    "short": "Un evento dura un tempo limitato e aggiunge oggetti esclusivi da trovare scavando. Quando c'è un evento in corso, la sua sezione appare nella scheda {tab_collection}, sotto la collezione della settimana, con la data di fine. Gli oggetti trovati restano poi nei tuoi ricordi degli eventi.",
     "title": "Eventi"
    },
    "fragments": {

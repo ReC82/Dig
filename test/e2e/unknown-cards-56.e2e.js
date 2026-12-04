@@ -61,7 +61,8 @@ const EVENTS = {
     });
     const { html, ...log } = m;
     console.log(w, JSON.stringify(log));
-    assert.ok(m.unknownCount >= 29 && m.seriesUnknown > 0, 'événements et séries ont des cases inconnues');
+    // #39-N : la Collection des origines est rangée dans les archives (absente de #collection-grid sans objet possédé)
+    assert.ok(m.unknownCount >= 29, 'les événements ont des cases inconnues');
     assert.strictEqual(m.opacity, 1, 'opacité pleine');
     assert.strictEqual(m.filters, 0, 'aucun filtre gris');
     assert.strictEqual(m.label, 'À découvrir');

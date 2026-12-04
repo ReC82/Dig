@@ -1743,6 +1743,27 @@ h1 {
 .collection-archives-title { color: var(--muted); margin: 6px 0 -6px; }
 /* Événements (#56) : même rythme vertical que la grille de collection (recette #39 du 03/11) */
 #events-panel { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+/* #39-N : repères « Collection de la semaine » / « Souvenirs du mois », archives repliées */
+.collection-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+.cg-item {
+  display: flex; flex-direction: column; gap: 3px; text-align: left; min-height: 44px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px; color: var(--text); font: inherit; cursor: pointer;
+}
+.cg-item b { font-size: 0.8rem; }
+.cg-item span { font-size: 0.72rem; color: #b4b4c6; line-height: 1.35; }
+.cg-item:disabled { cursor: default; opacity: 0.75; }
+.cg-item:not(:disabled):hover { border-color: var(--gold-dim); }
+.collection-week-title { font-size: 0.8rem; font-weight: 700; color: var(--text); margin: 0; letter-spacing: 0.3px; }
+.collection-week-title:focus { outline: none; }
+.collection-week-none { margin: -8px 0 0; }
+#collection-grid + #events-panel:not([hidden]) { margin-top: 18px; }
+.collection-archives { margin: 4px 0 8px; }
+.collection-archives > summary { cursor: pointer; padding: 10px 0; margin: 0; min-height: 24px; list-style-position: inside; }
+.collection-archives[open] > summary { margin-bottom: 4px; }
+.collection-archives > .badges-note { margin: 0 0 4px; }
+.collection-archives > .collection-series { margin-bottom: 16px; }
+@media (max-width: 360px) { .collection-guide { grid-template-columns: 1fr; } }
 #events-panel .section-divider { margin-bottom: -4px; }
 #events-panel .collection-series-title { margin: 0 0 6px; }
 #events-panel .event-series .badges-note { margin: 0 0 10px; }
