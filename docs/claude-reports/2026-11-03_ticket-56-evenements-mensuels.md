@@ -900,3 +900,81 @@ Simulation à 50 m : il faut environ 170 à 420 blocs validés (médiane) pour c
   - aperçu « vue joueur » d'un brouillon ;
   - profondeur minimale sur la profondeur record plutôt que celle de la saison.
 - **Bloquant MVP** : rien.
+
+---
+
+# Section du 04/12/2026 — #56-N « Noël sous la mine » 31/31
+
+**Ticket :** #56 — [P1] Événements mensuels — objets exclusifs à miner et calendrier automatique — https://github.com/ReC82/Dig/issues/56
+**Commentaires traités :** signalement bêta du 04/12 11:24 (issuecomment-7410065574, « trop peu d'objets ») et décision du propriétaire du 04/12 12:26 (issuecomment-7411453070, #56-N, N1).
+
+## 1. État réel
+
+**Déployé en production (SHA `8c6ee98`) — en attente de recette.**
+
+## 2. Constat avant correction (production `edc2ab5`, lecture seule, 04/12 14:10)
+
+| Point vérifié | Constat |
+|---|---|
+| Objets publiés et visibles (`/api/events`, Collection) | **5** (guirlande, charbon, boule à neige, clochette, itinéraire du traîneau) → le joueur voyait « 0 / 5 » |
+| Propositions en attente | **26** (`proposal = 1`), jamais tirées ni montrées, textes FR/EN/NL/ES complets |
+| Calendrier | `noel_2026` planifié, révision 4, 01/12 00:01 → 01/01 00:00 (Bruxelles), public, objectif 31 |
+| Barème | 26 propositions au barème de novembre (5 commun 0,25 %, 8 peu-commun 0,15 %, 7 rare 0,08 %, 4 épique 0,05 % dès 10 m, 2 légendaire 0,03 % dès 20 m) ; 5 objets initiaux à leur barème d'origine |
+| « Pourquoi cet objet ? » | **0** explication en base ; dates de référence des 5 objets initiaux vides |
+| Trouvailles Noël | 0 |
+
+Cause du signalement : rien de masqué par erreur. Les 26 fiches existaient mais n'avaient jamais été publiées (décision N1 en attente jusqu'au 04/12). Aucune fiche n'a été recréée.
+
+## 3. Changements réalisés
+
+- `server/monthlyEvents.js` : deux nouvelles **décisions du propriétaire appliquées une seule fois au démarrage** (même mécanisme que `OWNER_DECISIONS`), avec un champ `kind` :
+  - `issue56-noel-2026-propositions` (`publishProposals`) : appliquée seulement si `noel_2026` est **planifié en révision 4** et si les propositions en attente sont **exactement** les 26 identifiants décidés. Appelle `publishProposals('noel_2026', { itemIds: <26>, confirmRates: true })` : barème des fiches inchangé, l'événement reste planifié, aucun drop rétroactif. Sinon : ignorée et journalisée.
+  - `issue56-noel-2026-refdates` (`refDates`) : sur la révision 5 qui suit, renseigne **seulement** `ref_date` de 5 objets : guirlande 12-01, charbon 12-06, boule à neige 12-21, clochette 12-23, itinéraire du traîneau 12-24.
+  - Le contenu `server/content/event-lore/noel_2026.json` (`a852564`, textes non réécrits) est importé par `importLore` au démarrage (`INSERT OR IGNORE`, aucune saisie admin écrasée).
+- `test/noel-56n.test.js` (3 tests) : reproduit l'état de production (révision 4), puis le démarrage. Résultat attendu : 31 publiés, 0 proposition, révision 6, 31/31 explications vérifiées, une date par jour, `contentChecks.missing` vide, vue joueur 31 cases toutes masquées. Chances, profondeurs, `drop_from`, textes, images et ordre restent identiques. La décision n'est jamais rejouée, et elle est ignorée si la révision ou la liste diffèrent.
+- `test/e2e/noel-31-56n.e2e.js` : essai Chromium hors `npm test`.
+
+Côté joueur, rien n'a été refait : c'est la même fiche que Novembre.
+
+## 4. SHA, branche, procédure de test
+
+- Branche `feature/56-evenements-mensuels` : `2c2cfad`. **`develop` : `8c6ee98`** (merge). Production : `8c6ee98`.
+- `npm test` → 1077/1077 (branche, develop, release).
+- `node --test test/noel-56n.test.js` → 3/3.
+- Essai navigateur : `PW=… CHROME=… BASE=http://127.0.0.1:3101 FIXTURE=… FOUND=noel26_19_chaine_marley node test/e2e/noel-31-56n.e2e.js`. La fixture est la vraie vue publique d'une copie de la base, avec un objet marqué trouvé.
+
+## 5. Vérifications, limites, données joueurs
+
+- Copie de la production démarrée avec la release (port 3122). Journal : « 31 explication(s) ajoutée(s) », « 26 proposition(s) publiée(s) », « dates de référence de 5 objet(s) ». `/api/events` : Noël 31 cases. Empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, `monthly_event_finds`, `monthly_event_cursors` **identiques**. Empreinte de toutes les colonnes des objets d'événement sauf `proposal`/`ref_date` **identique**, donc aucune chance, profondeur ou image modifiée. `quick_check` ok.
+- Chromium 320/390/430/1280 : « Noël sous la mine · 1 / 31 trouvé(s) », 31 cases dont 30 « À découvrir » sans nom ni image. Fiche « Chaîne du fantôme de Marley » : emoji, badge LÉGENDAIRE, nom, événement, date de trouvaille, description, « Pourquoi cet objet ? » avec « 19 décembre 1843 », l'explication et « 📖 Source : Wikipédia — Un chant de Noël ↗ » (`noopener`). La fiche d'une inconnue ne divulgue rien. Aucun débordement, 0 erreur JS.
+- Non fait : essai navigateur connecté sur la production elle-même (aucun compte de test utilisé) ; contrôlé seulement `/api/events` en production (31 cases, aucun nom divulgué).
+- Saison hebdomadaire Saint-Nicolas / « Chemin de Saint-Nicolas » : **non touchées**.
+
+## 6. Déploiement
+
+- 04/12 14:39 : `edc2ab5` → `8c6ee98` via `scripts/deploy.sh` de la release. Sauvegarde vérifiée : `dig-20261204-143931-pre-deploy-8c6ee98.sqlite`.
+- Après déploiement : dig.lodygames.com et dig.lodylands.com en 200, `1.0.0+8c6ee98`. Journal : les 3 lignes attendues, aucune erreur. `quick_check` ok. Noël : planifié, révision 6, **31 publiés, 0 proposition, 31/31 explications vérifiées**, 31 dates distinctes. Empreintes joueurs = sauvegarde pré-déploiement.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep edc2ab5` + redémarrage. Ce retour ne dé-publie pas les données : en cas de besoin, utiliser « Retirer la publication » dans le panel (`unpublishProposals`, refusé pour un objet déjà trouvé).
+
+**Test fonctionnel à faire par le propriétaire (≈ 2 min, téléphone) :**
+1. Jeu (recharger) → 📦 Collection → 🎉 Événements → « 🎄 Noël sous la mine · n / 31 trouvé(s) » : 31 cases, les non trouvées en « ? À découvrir », sans nom.
+2. Toucher un souvenir de Noël déjà trouvé (sinon, aperçu admin de la fenêtre de découverte) : même fiche que « La baguette de Tchaïkovski » : visuel/emoji, rareté, nom, date de trouvaille, description, « Pourquoi cet objet ? » + date + « Source ».
+3. Admin → 🎉 Événements → Noël : « Planifié », 31 publiés, 0 proposition, colonne « Pourquoi ? » ✅ ×31.
+
+Classement : **Bloquant MVP public** (signalement bêta, contenu du mois en cours).
+
+## 7. Choix techniques faits seul
+
+- Publication **avant** les dates de référence (révision 4 → 5 → 6) : la publication, la priorité du propriétaire, ne dépend pas de la réussite de l'autre décision.
+- Contrôle de la liste exacte des 26 propositions en plus de la révision, comme demandé ; une `EventError` de `publishProposals` devient « ignorée » au lieu de bloquer le démarrage.
+- Mise à jour de `ref_date` par `_write` (nouvelle révision traçable), et non par un `UPDATE` direct.
+
+## 8. Décisions demandées au propriétaire
+
+1. **N2 (inchangée, facultative)** : aligner le barème des 5 objets initiaux (0,8/0,4/0,25/3 % coffres/0,05 %) sur novembre ? Rien n'a été changé. Recommandé : le laisser tel quel jusqu'à la fin de décembre, puisque des joueurs minent déjà.
+2. Images : 0/31 publiées (emoji provisoires), illustration par le propriétaire dans l'Atelier, comme décidé.
+
+## 9. Restant à réaliser
+
+- Images des 31 souvenirs (propriétaire, Atelier) : Après lancement.
+- Thèmes 2027 (janvier à J-14) : Après lancement.
