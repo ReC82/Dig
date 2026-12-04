@@ -130,6 +130,21 @@ const OWNER_DECISIONS = [
     patch: { mode: 'on', capacity: 5000, regenSeconds: 2 },
     note: 'Décision du propriétaire #71 (08/11/2026) : activation pour tous, 5 000 coups / 2 s',
   },
+  // #71, commentaire du propriétaire du 04/12/2026 (issuecomment-7415480318) : retours de bêta-testeurs,
+  // la réserve s'épuise trop vite → capacité de BASE 10 000. Seule la base change : les niveaux de
+  // capacité achetés en gemmes restent des multiplicateurs (niveau 1 = ×1,5 → 15 000 au lieu de 7 500),
+  // l'avantage relatif des acheteurs est conservé. Aucune charge n'est ajoutée aux comptes : la réserve
+  // actuelle remonte par la recharge normale (+1 / 2 s) jusqu'au nouveau maximum. Recharge, seuil de
+  // reprise (10 % → 1 000), mode, prix et arbres inchangés. Appliquée seulement si la pioche est
+  // toujours active pour tous à 5 000 / 2 s (un arrêt d'urgence OFF ou un réglage du panel l'emporte).
+  // Simulation : tools/balance/pickaxe-night-sim.js (régulier 1 h/j : perte 18 % → 0 % ; bot nocturne
+  // 8 clics/s : frein −65 % → −63 %). Retour arrière : admin 🔋 Pioche à charges → Capacité 5 000.
+  {
+    id: 'issue71-capacity-10000-2026-12-04',
+    expected: { mode: 'on', capacity: 5000, regenSeconds: 2 },
+    patch: { capacity: 10000 },
+    note: 'Décision du propriétaire #71 (04/12/2026) : capacité de base 10 000 coups (recharge 2 s inchangée)',
+  },
 ];
 
 function applyOwnerDecisions() {
