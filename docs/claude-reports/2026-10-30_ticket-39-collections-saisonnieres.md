@@ -1,5 +1,126 @@
 # Ticket #39 — Collections saisonnières : objets, fiches narratives et édition admin
 
+# Mise à jour du 04/12/2026, 14 h 10 (Bruxelles) — #39-N : la Collection des origines quitte la vue principale du joueur
+
+Ticket : [#39](https://github.com/ReC82/Dig/issues/39). Ce lot traite le **point 1 (« correctif joueur rapide »)** de l'[audit du propriétaire du 04/12](https://github.com/ReC82/Dig/issues/39#issuecomment-7410859870). Il applique la [décision du 10/11](https://github.com/ReC82/Dig/issues/39#issuecomment-6767802715) et répond au [signalement bêta du 04/12](https://github.com/ReC82/Dig/issues/39#issuecomment-7410064656).
+
+## A (04/12). État réel
+
+**Déployé en production (SHA `edc2ab5`) — en attente de recette.** Les points 2 (assistant admin « Finaliser et publier cette collection ») et 3 de l'audit ne sont **pas encore faits**. Ils seront traités dans une prochaine session du même ticket.
+
+Classement : **Bloquant MVP public**. Le problème est visible par les bêta-testeurs.
+
+## B (04/12). Ce qui a été fait (onglet Collection du joueur)
+
+Avant, la Collection des origines s'affichait en premier, comme « série en cours ». C'était la seule série publiée, donc la seule chose que les joueurs voyaient.
+
+Maintenant, l'onglet est rangé ainsi, de haut en bas :
+
+1. **Deux repères côte à côte** (un seul par ligne sous 360 px) :
+   - **📅 Collection de la semaine** : le nom de la série de la saison en cours avec « trouvés / total », ou **« Pas de collection cette semaine. »** quand aucune série publiée n'est rattachée à la saison (cas actuel : la S49 n'a pas de collection).
+   - **🎉 Souvenirs du mois** : « Objets des événements du mois, indépendants des collections de la semaine. » Un clic fait défiler jusqu'au panneau Événements (Noël sous la mine). S'il n'y a aucun événement, le repère est grisé avec « Aucun événement en ce moment. »
+2. **📅 Collection de la semaine** : la série de la saison en cours, ou le message « Pas de collection cette semaine ». Si une autre série permanente est publiée un jour, elle s'affiche aussi ici (seule la série `origines` est rangée d'office aux archives).
+3. **Événements / souvenirs** : le panneau existant, sans changement de contenu. Il est simplement déplacé sous la collection de la semaine.
+4. **🗄 Archives — anciennes collections · N objet(s) à toi**, **repliées par défaut**. Elles contiennent la Collection des origines et les séries des saisons passées, **seulement si le joueur y possède au moins un objet**. Un joueur qui n'a rien n'y voit aucune archive. Une fois dépliées, on y voit tous les objets de la série (trouvés et « À découvrir »), et la fiche de chaque objet s'ouvre comme avant.
+5. Si un joueur **trouve un objet Origines** (en minant ou dans un coffre), l'annonce « … trouvé ! » reste la même et les archives se **déplient d'elles-mêmes** pour qu'il retrouve l'objet.
+
+**Aide « ? »** : les rubriques Collection et Événements ne présentent plus les Origines comme « la collection permanente ». Elles expliquent qu'il y a une collection par semaine, que les archives sont repliées et que les souvenirs du mois sont indépendants des collections de la semaine. Textes mis à jour en FR, EN, NL, ES, et dans le pilote IT (mémoire de traduction `i18n/it.json` et `public/js/locales/it.js` régénéré).
+
+**Inchangé** (comme demandé) :
+- les drops Origines en minant (8 drops actifs) ;
+- la récompense « objet de collection » des coffres (tirée parmi les Origines) ;
+- les chances ;
+- le catalogue publié (v7) ;
+- les objets possédés, les quantités, les dates et l'historique ;
+- les compteurs du profil (« Objets de collection »).
+
+Il n'y a aucune migration et aucune écriture en base.
+
+Fichiers :
+- `public/index.html` : nouvel ordre `collection-guide`, `collection-grid`, `events-panel`, `collection-archives` ;
+- `public/js/main.js` : `renderCollection`, `_syncSouvenirsGuide`, `handleFindDrop` ;
+- `public/css/style.css` ;
+- `public/js/i18n.js`, `i18n/it.json`, `public/js/locales/it.js` ;
+- tests : `test/collection-origins-archive-39n.test.js` (nouveau) et `test/e2e/collection-origins-archive-39n.e2e.js` (nouveau).
+
+Deux tests existants ont été adaptés :
+- `test/help.test.js` : l'aide des événements cite désormais « collections de la semaine » au lieu des Origines ;
+- `test/monthly-events-coverage.test.js` : ajout d'un bouchon pour le repère.
+
+L'essai `test/e2e/unknown-cards-56.e2e.js` n'exige plus de cartes Origines dans la grille principale.
+
+## C (04/12). SHA, branche, procédure de test
+
+- Branche `feature/39-collections-saisonnieres`, commit `6f6695d`. Fusion dans `develop` : **`edc2ab5`**.
+- `npm test` : **1074/1074** sur la branche, sur `develop` `edc2ab5` et sur la release `edc2ab5`.
+- Essai Chromium `test/e2e/collection-origins-archive-39n.e2e.js` (serveur de test, port 3101), en **320, 390, 430 et 1280 px**, avec deux scénarios (Origines seules / série de la semaine + événement). Il vérifie :
+  - l'ordre des blocs et les repères ;
+  - le message « Pas de collection cette semaine » ;
+  - aucune carte Origines visible dans la partie principale ;
+  - aucune archive sans objet possédé ;
+  - les archives repliées avec 1 objet, puis la fiche lisible ;
+  - le dépliage automatique quand un objet est trouvé ;
+  - le défilement vers les souvenirs ;
+  - l'absence de défilement horizontal ;
+  - **0 erreur JS**.
+
+  Résultat : **OK**. Les essais `unknown-cards-56` et `event-item-sheet` passent aussi.
+
+## D (04/12). Vérifications, limites, données joueurs
+
+- Aucune donnée joueur touchée. Le changement est purement visuel côté navigateur.
+- Copie de la base de production démarrée avec la release (port 3122) : les empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` sont **identiques**, et la liste des tables est inchangée.
+- Limite : sur les écrans larges, le message « Pas de collection cette semaine » apparaît deux fois (dans le repère et dans la section). C'est voulu pour que chaque bloc se lise seul, et c'est cosmétique.
+- Le panneau des événements garde son titre « 🎉 Événements », alors que le repère s'appelle « Souvenirs du mois ». Je n'ai pas touché ce titre, qui appartient à #56.
+
+## E (04/12). Déploiement
+
+- **SHA déployé : `edc2ab5`** (avance rapide de `main` depuis `40ca9fb`), via `scripts/deploy.sh` de la release.
+- Sauvegarde vérifiée avant déploiement : `~/backups/dig/dig-20261204-140454-pre-deploy-edc2ab5.sqlite`.
+- Avant le déploiement, j'ai vérifié qu'aucune génération IA n'était en cours (dernier appel 12:04 UTC, soit une heure avant).
+- Après déploiement :
+  - les deux domaines répondent 200 avec la version `1.0.0+edc2ab5` ;
+  - le journal ne contient aucune erreur ;
+  - `quick_check` = ok ;
+  - les comptes de lignes et les versions des sauvegardes joueurs sont identiques à la sauvegarde pré-déploiement.
+- Contrôle Chromium **en production** (390×844 et 1280×900, sans compte) : repères présents, « Pas de collection cette semaine », Noël sous la mine visible, aucune carte Origines visible, pas de débordement, 0 erreur JS.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 40ca9fb` puis `sudo systemctl restart dig`. Il n'y a pas de dépendance à réinstaller.
+
+### Test fonctionnel à faire par le propriétaire (2 minutes, PC puis téléphone)
+
+1. Ouvrir le jeu, puis l'onglet **Collection**. En haut, on doit voir deux cartes : **📅 Collection de la semaine — « Pas de collection cette semaine. »** et **🎉 Souvenirs du mois**. La Collection des origines n'apparaît plus en premier.
+2. Toucher **🎉 Souvenirs du mois** : la page descend jusqu'à **Noël sous la mine**.
+3. Avec un compte qui possède des objets Origines, descendre jusqu'à **🗄 Archives — anciennes collections · N objet(s) à toi**, qui est replié. Toucher pour déplier : la **Collection des origines** apparaît avec les objets trouvés. Toucher un objet ouvre sa fiche, comme avant.
+4. Avec un compte neuf (sans objet Origines), il n'y a **aucune** rubrique Archives.
+5. Le « ? » de Collection ne parle plus d'une « Collection des origines permanente ».
+
+## F (04/12). Choix techniques faits seul
+
+- **Seule la série `origines` est rangée d'office aux archives**, et non « toute série permanente ». Ainsi, une future série permanente publiée volontairement ne disparaîtra pas sans décision.
+- **Archives = `<details>` natif** : il est accessible au clavier et aux lecteurs d'écran, et il reste replié par défaut. Son état ouvert ou fermé est conservé pendant la session, quand l'onglet se rafraîchit.
+- **Le compteur « trouvées / total » sous le titre** ne porte plus que sur la partie principale (collection de la semaine). Il est masqué quand celle-ci est vide. Les objets Origines possédés sont comptés dans le titre des archives.
+- La logique de drop (`Collection.canDrop`) n'a pas été modifiée. Le rangement aux archives est uniquement un choix d'affichage.
+
+## G (04/12). Décisions demandées au propriétaire
+
+Ces décisions sont reprises de l'audit du 04/12. DIGORCH ne les prend pas :
+
+1. **D1** — Quand les Origines sont en archives, faut-il **arrêter leurs drops en minant** et changer la récompense « objet de collection » des coffres (aujourd'hui tirée parmi les Origines) ? C'est un changement de récompenses. **Recommandation** : oui, mais dans un lot séparé avec simulation (#49). En attendant, rien ne change.
+2. **D2** — Quelle série publier pour la **saison S50** « Grottes et dés », qui commence le 07/12, et avec quelles images ? Aucune série n'est préparée (voir #48).
+
+## H (04/12). Restant à réaliser (même ticket)
+
+- **Point 2 de l'audit (prochaine session, autonome)** : assistant admin **« Finaliser et publier cette collection »**, accessible depuis la carte Saison et depuis Collections. Il compte 3 étapes : images, chances, vérifier et publier. Il prévoit :
+  - un bouton « Appliquer la chance croissante choisie le 04/11 aux objets » (brouillon uniquement, coche les drops, montre l'écart) ;
+  - un lien « Corriger » sur chaque erreur, et des info-bulles en français ;
+  - la publication globale repliée en zone danger ;
+  - la mention « saison terminée : publier ne la rendra pas trouvable » pour Saint-Martin et Géants ;
+  - une attestation « barème validé » invalidée si un taux change.
+
+  Rien ne sera publié ni activé en production sans instruction écrite.
+- Classement : point 2 **Bloquant pour publier une collection de saison**, pas pour le jeu lui-même.
+
+
 # Mise à jour du 04/11/2026, 17 h 30 (Bruxelles) — barème « chance croissante » implémenté côté serveur, modèle et simulation dans l'admin (rien publié)
 
 Ticket : [#39](https://github.com/ReC82/Dig/issues/39). Ce lot traite la **décision du propriétaire du 04/11 à 15:20 UTC** ([commentaire](https://github.com/ReC82/Dig/issues/39#issuecomment-6634456766)) : barème **chance croissante** choisi, à implémenter et simuler, **sans publier ni activer aucune collection**.
