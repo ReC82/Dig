@@ -2,6 +2,92 @@
 
 Lien : https://github.com/ReC82/Dig/issues/67 — branche `feature/67-pictos-ui`
 
+## Session du 04/12/2026 — #67-F : source de vérité de « Actuelle en jeu » (lecture du propriétaire du 10/11)
+
+### 1. Ticket
+#67 — [P1] Atelier d'icônes — appliquer les pictogrammes d'interface validés dans le jeu — https://github.com/ReC82/Dig/issues/67
+
+### 2. État réel
+**Déployé en production (SHA `86662df`) — en attente de recette.** Changement limité au panel d'administration (Atelier d'icônes) ; le jeu des joueurs est inchangé.
+
+### 3. Demande traitée et résultat
+Commentaire du propriétaire du 10/11 12:30 UTC : vérifier, sans rien générer, que la vignette « Actuelle en jeu » montre l'icône effective (ou le pictogramme d'origine bien nommé), pour les reliques (#64) et pour les cibles d'interface. Les recettes #67-C, #67-D et #67-E sont validées : elles ne sont pas redemandées.
+
+**Reliques (#64).** Déjà corrigé par #64-B (`71635c9`, déployé `05fb3d6`) : la vignette lit le catalogue publié. Rien à refaire ici.
+
+**Cibles d'interface : audit réel.** Un serveur de test tournait sur une copie de la base de production, sans aucune image appliquée. Dans Chromium, `UiIcons.html` / `UiIcons.lead` ont été instrumentés et tous les éléments `[data-ui-icon]` / `[data-ui-lead]` relevés dans les 8 vues, avec un compte joueur. Chaque emoji réellement dessiné a été comparé à l'emoji annoncé par l'Atelier.
+- **45 cibles concordent.** C'est le cas des 23 nouvelles cibles, sauf le thème de la semaine. Médailles et « Résultat » ont été vérifiés dans le code (`main.js`, traductions FR/EN/NL/ES).
+- **4 écarts, cible déployable : Aide (?), Profil (👤), Paramètres (⚙), Actualités (🔔).** Le jeu dessine des **pictogrammes vectoriels** (`public/index.html`), pas ces emoji.
+- **1 écart, Thème de la semaine.** L'Atelier annonçait **🏮** (lanterne de la saison 9). Le jeu montre l'emblème du **thème en cours** : **🎁** (« La Saison de Saint-Nicolas »), confirmé sur `/api/seasons/current` en production.
+- **2 cibles en stockage seul (logo, « Blocs manuels ») libellées « Actuelle » avec un emoji.** Le jeu affiche en réalité le logo « Lingot » et le texte seul.
+
+**Correctif (`58f5ece`).**
+- `server/iconStudio.js` : `uiOrigin()` renvoie ce que le jeu dessine sans image appliquée :
+  - pour les boutons de l'en-tête, le dessin vectoriel lu dans `public/index.html` ;
+  - pour le thème de la semaine, l'icône du thème en cours ;
+  - pour les cibles en stockage seul, « rien » et ce qui s'affiche à la place.
+
+  Ce champ `origin` est joint à chaque cible `ui:` de l'Atelier.
+- `public/admin/admin.js` et `admin.css` :
+  - La vignette « Actuelle en jeu » montre ce rendu réel. Le dessin vectoriel est analysé comme SVG ; les scripts et `foreignObject` sont refusés.
+  - Libellés : « Actuelle en jeu : le dessin vectoriel d'origine du jeu (aucune image appliquée) », « … l'emblème du thème en cours 🎁 (il change à chaque saison) » et « Pas en jeu : le jeu affiche le texte seul « Blocs manuels », sans pictogramme ».
+  - La confirmation « Revenir au pictogramme d'origine » et son message utilisent le même texte effectif.
+- `server/uiIcons.js` : champ `inGame` pour le logo et `blocs_mines`.
+
+**Constat à signaler, sans correction (données).** Le journal de production (`icon_studio_events`) montre que, pendant les recettes du 10/11, **5 images ont été réellement appliquées en jeu pour tous les joueurs**, pas seulement prévisualisées :
+
+| Cible | Heure (UTC) | Image |
+|---|---|---|
+| `ui:aide` | 12:36 | générée par IA, environ 0,08 $ |
+| `ui:aide_contextuelle` | 12:37 | réutilise l'image de l'aide |
+| `ui:doubler` | 12:38 | générée par IA |
+| `ui:saison_resultat` | 12:42 | générée par IA |
+| `ui:medaille_or` | 12:53 | — |
+
+`/api/ui-icons` en production les sert toujours. Or les comptes rendus #67-D et #67-E indiquent « aucune image n'a été publiée ». Rien n'a été retiré : c'est une décision du propriétaire (question 1).
+
+### 4. SHA et procédure de test
+- Branche `feature/67-pictos-ui`, commit `58f5ece`. **`develop` = `86662df`** (merge), déployé.
+- Automatique : `npm test` (1083/1083), dont `test/ui-icons.test.js` 13/13 (1 nouveau test : origine effective, absence de script dans le SVG, présence de chaque emoji dans le jeu).
+- Navigateur, hors `npm test` : `test/e2e/ui-origin-67f.e2e.js` (PC 1280 + 390 ; 13/13 sur copie de la base de production, aucun appel IA).
+
+### 5. Vérifications, limites, données
+- Vérifié : audit Chromium des 8 vues (compte joueur), captures PC et 390, aucun débordement, aucune erreur de page.
+- Limites :
+  - Médailles et « Résultat — saison précédente » ont été vérifiés dans le code, pas affichés : le serveur de test n'avait pas de podium figé.
+  - Le panel d'administration de production n'a pas été ouvert après le déploiement : le secret admin n'est jamais lu.
+- Données joueurs : aucune écriture. Seul l'état d'icône de `ui:actualites` a été modifié, et sur la copie de test seulement (supprimée).
+
+### 6. Déploiement
+- Release `86662df` : `npm test` 1083/1083. Copie de la base de production : `/health` ok, version `86662df`, empreintes des 6 tables identiques avant et après démarrage.
+- Avance rapide `104ab86 → 86662df`, `scripts/deploy.sh` de la release. Sauvegarde vérifiée : `~/backups/dig/dig-20261204-153812-pre-deploy-86662df.sqlite`.
+- Après déploiement :
+  - les 2 domaines répondent 200, `/api/version` = `1.0.0+86662df` ;
+  - `quick_check` ok, journal sans erreur ;
+  - empreintes joueurs identiques à la sauvegarde ;
+  - `/api/ui-icons` sert les mêmes 26 images.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 104ab86` + `sudo systemctl restart dig` (pas de `npm ci`, lock inchangé).
+
+**Test à faire par le propriétaire (2 min, aucune génération, aucune publication)**
+1. Admin → 🎨 Atelier d'icônes → zone **Saison** → **Thème de la semaine**. Attendu : « Actuelle en jeu : l'emblème du thème en cours 🎁 (il change à chaque saison) » ; plus de lanterne 🏮.
+2. Zone **Classement** → **Blocs minés à la main**. Attendu : « Pas en jeu : le jeu affiche le texte seul « Blocs manuels », sans pictogramme ».
+3. Facultatif : **En-tête** → **Actualités (cloche)**. L'image appliquée est affichée. Le texte du bouton de retour ne cite plus l'emoji 🔔, car l'origine est le dessin vectoriel du jeu. **Ne pas cliquer.**
+
+Classement : **après lancement** (outil d'administration, cosmétique).
+
+### 7. Choix techniques
+- **Lecture du dessin vectoriel dans `public/index.html`.** Une seule source : si le jeu change, l'Atelier suit. Aucune copie n'est faite dans le registre.
+- **Thème calculé à chaque lecture.** Il est obtenu par `seasonThemes.publicView(saison active)`, la fonction qui sert le jeu.
+- **Images déjà appliquées laissées en place.** Les retirer serait une décision produit.
+
+### 8. Décisions demandées au propriétaire
+1. Les 5 images appliquées en jeu le 10/11 (aide, aide contextuelle, Doubler, Résultat, médaille d'or) sont **visibles par tous les joueurs**. Les garder, ou revenir au pictogramme d'origine (bouton « Revenir au pictogramme d'origine » dans chaque fiche, réversible, aucune image supprimée) ? Recommandation : garder si elles vous conviennent ; sinon, revenir à l'origine pour celles qui étaient censées n'être qu'une prévisualisation.
+2. (inchangé) Thème de la semaine : une image commune (livré) ou une image par thème (#48) ? Recommandation : commune maintenant, par thème après lancement.
+
+### 9. Reste à faire
+- Recette #67-F (ci-dessus), puis clôture éventuelle par le propriétaire.
+- Les 22 emplacements non raccordés listés le 10/11 (#64, #66, #68, #39, puces ambiguës) restent hors périmètre.
+
 ## Session du 10/11/2026 — recette #67-B : inventaire et raccordement des pictogrammes de l'interface
 
 ### 1. État réel
