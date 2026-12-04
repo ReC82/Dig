@@ -144,3 +144,93 @@ Attendu : aucun autre joueur n'est concerné, aucune suspension ni retrait.
 - Recette du propriétaire (Chrome réel avec l'extension installée depuis la boutique) ; essais Firefox, Opera et Edge pour confirmer ou retirer les statuts « attendu / incertain ».
 - Ajouter d'autres signatures seulement sur preuve (manifeste + essai réel), au cas par cas. **Après lancement.**
 - Remarque hors périmètre (non modifiée) : `POST /api/register` alors qu'un compte est déjà connecté dans le même navigateur crée le compte mais garde la session du premier compte (constaté pendant les essais). Sans risque, mais déroutant ; à revoir dans un ticket d'ergonomie si besoin.
+
+---
+
+# Session du 04/12/2026 — règle du 10/11 « extension d'autoclic prouvée détectée = minage manuel bloqué pour tous les bêta-testeurs » : DÉPLOYÉE
+
+Ticket : #92 — [P0][Anti-bot] Détection ciblée des extensions d'autoclick par navigateur — https://github.com/ReC82/Dig/issues/92
+
+## 1. État réel
+
+**Déployé en production (SHA `40ca9fb`) — en attente de la vérification courte du propriétaire.**
+
+## 2. Origine
+
+Commentaires du propriétaire du 10/11 : issuecomment-6767799684 (bloquer le minage manuel tant qu'une
+extension d'autoclic vérifiée est détectée, sans sanction sur la seule présence), puis issuecomment-6767971370
+(règle étendue à **tous les bêta-testeurs**, et plus seulement à « Mon compte de test » ; recette = vérification courte en conditions réelles).
+
+Le code avait été écrit et intégré le 10/11 (`b8e3766`, fusion `c791bd0`) par une session interrompue par le
+redémarrage du superviseur **avant le déploiement**. Jusqu'à aujourd'hui, la production est donc restée sur `1b06667`, avec OP Auto Clicker en mode
+« Mon compte de test » et la réaction « journal ».
+
+## 3. Résultat et changements
+
+- **Jeu** : si OP Auto Clicker (Chrome, seule signature prouvée par les recettes #92-A/B) est détectée,
+  installée **ou** active, les coups manuels sur le bloc sont refusés (aucun dégât, aucun clic compté). La fenêtre
+  « Extension d'autoclic détectée » explique comment désactiver l'extension (5 langues). Elle propose « J'ai désactivé l'extension —
+  vérifier à nouveau » (puis « Recharger la page » si la trace persiste) et « Signaler une erreur ». La reprise est immédiate dès que la trace disparaît. Navigation, collection, compte, boutique et Auto-Dig restent intacts.
+- **Aucune sanction sur la seule présence** : pas de vérification, pas de suspension. Les coups refusés restent
+  dans la télémétrie : si l'autoclic est réellement corroboré, la politique #91 s'applique comme à tout le monde.
+- **Admin → 🛡 Anti-bot → Extensions d'autoclic** : 3ᵉ réaction « Bloquer le minage manuel », avec confirmation. Le journal distingue
+  « installée · minage manuel bloqué (sans sanction) », « indicateur actif » et la reprise (« nouvelle vérification du joueur »).
+  Arrêt d'urgence et interrupteur par signature inchangés.
+- **Mise en vigueur** : deux décisions uniques (`admin_config_decisions`), appliquées au démarrage de `40ca9fb`.
+  Elles ne s'appliquent qu'une fois et jamais par-dessus un réglage modifié ensuite dans le panel :
+  `ab_ext_sig_op_auto_clicker` self → **global**, `ab_ext_reaction` (absente) → **block**. Vérifié en production.
+  AutoFill Auto Clicker et les signatures non prouvées restent en journal et ne bloquent jamais.
+- **Correction de ce jour** (`92369a0`) : 3 tests unitaires #92 échouaient depuis le 01/12. Le test figeait une saison au mois
+  de novembre, et la rotation automatique ouvrait une nouvelle saison pendant le test (« décalage de saison »). La saison
+  du test est désormais relative à la date du jour. Défaut du test seul : aucun changement du jeu.
+
+## 4. SHA, branche, tests
+
+- Branche `feature/92-extensions-autoclick` (`92369a0`) ; **`develop` = `40ca9fb`** (fusion de `b8e3766` + `92369a0`).
+- `npm test` : **1071/1071** dans `develop` et dans la release `40ca9fb` (avant la correction : 1068/1071, les 3 tests
+  datés ci-dessus).
+- e2e `test/e2e/extensions-block-92.e2e.js`, avec la vraie OP Auto Clicker 0.1.4 dans Chromium 1248 et un serveur de test sur le port 3101 :
+  **28 contrôles OK, « TOUT OK »**. Cas couverts : installée sans clic → bloqué sans sanction ; clics Alt+F1 → toujours bloqué ;
+  « vérifier à nouveau » → « Recharger » ; extension désactivée + rechargement → reprise immédiate ; réactivée → bloqué de nouveau ; navigateur
+  sans extension → aucun blocage ; arrêt d'urgence → plus de blocage ; smartphone 390×844.
+
+## 5. Données des joueurs
+
+Aucune donnée supprimée ou réécrite. Seuls deux réglages ont changé, et deux lignes ont été ajoutées dans `admin_config_decisions`. Les empreintes
+(lignes + hachage) de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` sont identiques
+avant et après démarrage sur une copie de la base de production, puis entre la sauvegarde d'avant le déploiement et la production.
+
+## 6. Déploiement
+
+- `main` avancé en avance rapide `1b06667 → 40ca9fb` ; `scripts/deploy.sh` (de la release) : sauvegarde vérifiée
+  `~/backups/dig/dig-20261204-131249-pre-deploy-40ca9fb.sqlite`, santé et version OK.
+- Après le déploiement : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+40ca9fb` ; journal sans erreur
+  (les 2 décisions sont journalisées) ; `quick_check` ok ; empreintes identiques.
+- Retour arrière du code : `git -C /home/ubuntu/Dig reset --keep 1b06667` + `sudo systemctl restart dig`. Les deux réglages
+  restent alors en base. Pour arrêter le blocage **sans retour arrière** : Admin → Anti-bot → Extensions → arrêt d'urgence, ou réaction « Journal seulement ».
+
+### Vérification courte à faire par le propriétaire (≈ 2 min, Chrome PC avec OP Auto Clicker)
+
+1. Jeu (Ctrl+F5), OP Auto Clicker **activée**, sans rien lancer → fenêtre « 🧩 Extension d'autoclic détectée » ; un coup sur
+   le bloc ne fait rien. Aucune vérification et aucune pause ne sont attendues.
+2. chrome://extensions → désactiver OP → retour au jeu → « J'ai désactivé l'extension — vérifier à nouveau » (ou « Recharger la page »)
+   → le minage reprend aussitôt.
+3. Admin → 🛡 Anti-bot → Extensions d'autoclic → journal : « installée · minage manuel bloqué », puis la reprise.
+4. Facultatif : un téléphone ou un autre navigateur sans l'extension → aucune fenêtre, minage normal.
+
+Classement : **Bloquant MVP public** (protection de la bêta et du classement). Le filet serveur reste #91/#25.
+
+## 7. Choix techniques faits seul
+
+- Déployer le code du 10/11 tel quel, déjà relu et couvert par les tests, plutôt que de le réécrire.
+- Rendre le test indépendant de la date plutôt que de modifier la rotation des saisons, qui est correcte.
+
+## 8. Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire. La question « AutoFill Auto Clicker » reste ouverte et non bloquante : il reste en journal, comme recommandé, puisque c'est aussi un outil de formulaires.
+
+## 9. Limites et reste à faire (Après lancement)
+
+- Le blocage s'exécute dans le navigateur : un client modifié peut l'ignorer. Le vrai filet reste serveur (#91/#25).
+- Détection partielle : seule OP Auto Clicker est prouvée, dans Chrome PC. Elle n'est pas détectable si l'accès de l'extension est réglé « au clic » ni en navigation privée sans autorisation.
+  Firefox, Opera et Edge ne sont pas évalués : ils le seront séparément, signature par signature, avec une preuve.
