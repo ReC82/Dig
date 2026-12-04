@@ -1960,11 +1960,25 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "collection.archives": {
-   "text": "🗄 Archivio delle stagioni passate",
-   "src": "a27457254ffe",
+   "text": "🗄 Archivio — collezioni precedenti",
+   "src": "1c014b4796cd",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
+  },
+  "collection.archives_count": {
+   "text": "{n} oggetto/i tuoi",
+   "src": "ba56f7c1c76c",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
+  },
+  "collection.archives_hint": {
+   "text": "La Collezione delle origini e le collezioni delle stagioni passate. Gli oggetti trovati restano tuoi.",
+   "src": "f77743830bbb",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
   },
   "collection.close": {
    "text": "Chiudi",
@@ -1986,6 +2000,27 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "collection.month_hint": {
+   "text": "Oggetti degli eventi del mese, indipendenti dalle collezioni settimanali.",
+   "src": "cc1d864d8c24",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
+  },
+  "collection.month_none": {
+   "text": "Nessun evento in questo momento.",
+   "src": "11bac1358ead",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
+  },
+  "collection.month_title": {
+   "text": "🎉 Ricordi del mese",
+   "src": "83d890b89996",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
   },
   "collection.quantity": {
    "text": "Quantità: {n}",
@@ -2028,6 +2063,20 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "collection.week_none": {
+   "text": "Nessuna collezione questa settimana.",
+   "src": "d0d14a79bf4f",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
+  },
+  "collection.week_title": {
+   "text": "📅 Collezione della settimana",
+   "src": "c41ffa808cff",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
   },
   "events.count": {
    "text": "{n} / {total} trovati",
@@ -3045,11 +3094,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.collection.short": {
-   "text": "Rompendo i blocchi, a volte trovi un oggetto da collezione. La Collezione delle origini è permanente; una collezione di stagione si completa solo durante la sua stagione, poi resta visibile nell'archivio. Tocca un oggetto per leggerne la scheda.",
-   "src": "d6f898565c57",
+   "text": "Rompendo i blocchi, a volte trovi un oggetto da collezione. Ogni settimana (una stagione) può avere la sua collezione: si completa solo durante quella settimana, poi resta visibile nell'archivio chiuso, insieme alla Collezione delle origini. Tocca un oggetto per leggerne la scheda.",
+   "src": "5bbb0b609f55",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
   },
   "help.topics.collection.title": {
    "text": "Collezione",
@@ -3101,18 +3150,18 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.events.more1": {
-   "text": "Questi oggetti sono separati dalla Collezione delle origini e dalle collezioni di stagione.",
-   "src": "c14628b8ac9b",
+   "text": "Questi ricordi del mese sono indipendenti dalle collezioni settimanali.",
+   "src": "cfff3b4e1f6a",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
   },
   "help.topics.events.short": {
-   "text": "Un evento dura un tempo limitato e aggiunge oggetti esclusivi da trovare scavando. Quando c'è un evento in corso, la sua sezione appare in cima alla scheda {tab_collection}, con la data di fine. Gli oggetti trovati restano poi nei tuoi ricordi degli eventi.",
-   "src": "ea0a3e979477",
+   "text": "Un evento dura un tempo limitato e aggiunge oggetti esclusivi da trovare scavando. Quando c'è un evento in corso, la sua sezione appare nella scheda {tab_collection}, sotto la collezione della settimana, con la data di fine. Gli oggetti trovati restano poi nei tuoi ricordi degli eventi.",
+   "src": "4ba59b9b8a56",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T12:19:56.924Z"
   },
   "help.topics.events.title": {
    "text": "Eventi",

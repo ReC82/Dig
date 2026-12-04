@@ -303,7 +303,7 @@ function playerPanel(payload) {
     cut('function _badgeText(map)', '/** Critère d\'un badge'),
     cut('let _eventsReq = 0;', '/** Fiche dédiée d\'un objet d\'événement'),
     'this.renderEvents = renderEvents; this._badgeText = _badgeText;',
-  ].join('\n'), Object.assign(ctx, { _apiFetch: async () => ({ ok: true, data: payload }) }));
+  ].join('\n'), Object.assign(ctx, { _apiFetch: async () => ({ ok: true, data: payload }), _syncSouvenirsGuide: () => {} }));
   return {
     async render(lang) { ctx.I18n.setLang(lang); await ctx.renderEvents(); return el; },
     t: (k, p) => ctx.t(k, p),
