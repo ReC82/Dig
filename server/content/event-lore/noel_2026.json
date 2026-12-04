@@ -1,0 +1,409 @@
+{
+ "eventId": "noel_2026",
+ "_note": "#56-N (04/12/2026) — « Pourquoi cet objet ? » de Noël sous la mine : 31 faits relus le 04/12/2026 sur la source citée (Wikipédia FR/EN, extraits vérifiés). refDate = date éditoriale à reporter sur l'objet (5 objets initiaux sans refDate). Importé seulement pour les objets sans explication ; une saisie admin n'est jamais écrasée.",
+ "items": {
+  "noel26_guirlande": {
+   "refDate": "12-01",
+   "historicDate": "1990-12-01",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Tunnel_sous_la_Manche",
+   "sourceTitle": "Wikipédia — Tunnel sous la Manche",
+   "verified": true,
+   "explains": {
+    "fr": "Le 1er décembre 1990, les ouvriers britanniques et français du tunnel sous la Manche se sont rejoints pour la première fois sous la mer : c'est la « première jonction » de la galerie de service.",
+    "en": "On 1 December 1990, British and French workers digging the Channel Tunnel met under the sea for the first time: the first breakthrough of the service tunnel.",
+    "nl": "Op 1 december 1990 ontmoetten Britse en Franse arbeiders van de Kanaaltunnel elkaar voor het eerst onder de zee: de eerste doorbraak van de diensttunnel.",
+    "es": "El 1 de diciembre de 1990, los obreros británicos y franceses del túnel del canal de la Mancha se encontraron por primera vez bajo el mar: la primera unión de la galería de servicio."
+   }
+  },
+  "noel26_02_couronne_papier": {
+   "refDate": "12-02",
+   "historicDate": "1804-12-02",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Sacre_de_Napol%C3%A9on_Ier",
+   "sourceTitle": "Wikipédia — Sacre de Napoléon Ier",
+   "verified": true,
+   "explains": {
+    "fr": "Le 2 décembre 1804, à Notre-Dame de Paris, Napoléon Bonaparte est sacré empereur des Français en présence du pape Pie VII, et pose lui-même la couronne sur sa tête.",
+    "en": "On 2 December 1804, at Notre-Dame de Paris, Napoleon Bonaparte was crowned Emperor of the French in the presence of Pope Pius VII, placing the crown on his own head.",
+    "nl": "Op 2 december 1804 werd Napoleon Bonaparte in de Notre-Dame van Parijs tot keizer der Fransen gekroond, in aanwezigheid van paus Pius VII. Hij zette de kroon zelf op zijn hoofd.",
+    "es": "El 2 de diciembre de 1804, en Notre-Dame de París, Napoleón Bonaparte fue coronado emperador de los franceses ante el papa Pío VII, y se puso él mismo la corona."
+   }
+  },
+  "noel26_03_coeur_pain_epice": {
+   "refDate": "12-03",
+   "historicDate": "1967-12-03",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Christiaan_Barnard",
+   "sourceTitle": "Wikipédia — Christiaan Barnard",
+   "verified": true,
+   "explains": {
+    "fr": "Le 3 décembre 1967, au Cap (Afrique du Sud), le chirurgien Christiaan Barnard réalise la première transplantation cardiaque d'un humain à un autre, après neuf heures et demie d'opération.",
+    "en": "On 3 December 1967, in Cape Town (South Africa), surgeon Christiaan Barnard performed the first human-to-human heart transplant, after a nine-and-a-half-hour operation.",
+    "nl": "Op 3 december 1967 voerde chirurg Christiaan Barnard in Kaapstad (Zuid-Afrika) de eerste harttransplantatie van mens op mens uit, na een operatie van negen en een half uur.",
+    "es": "El 3 de diciembre de 1967, en Ciudad del Cabo (Sudáfrica), el cirujano Christiaan Barnard realizó el primer trasplante de corazón entre humanos, tras nueve horas y media de operación."
+   }
+  },
+  "noel26_04_lampe_sainte_barbe": {
+   "refDate": "12-04",
+   "historicDate": "12-04",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Saint_Barbara",
+   "sourceTitle": "Wikipedia — Saint Barbara",
+   "verified": true,
+   "explains": {
+    "fr": "Sainte Barbe est fêtée le 4 décembre. Associée à la foudre par sa légende, elle est la patronne des mineurs et de tous ceux qui travaillent avec des explosifs.",
+    "en": "Saint Barbara's feast day is 4 December. Linked to lightning by her legend, she is the patron saint of miners and of everyone who works with explosives.",
+    "nl": "Sint-Barbara wordt op 4 december gevierd. Door haar legende verbonden met de bliksem, is zij de patroonheilige van mijnwerkers en van iedereen die met explosieven werkt.",
+    "es": "Santa Bárbara se celebra el 4 de diciembre. Asociada al rayo por su leyenda, es la patrona de los mineros y de quienes trabajan con explosivos."
+   }
+  },
+  "noel26_05_boite_musique": {
+   "refDate": "12-05",
+   "historicDate": "1791-12-05",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart",
+   "sourceTitle": "Wikipédia — Wolfgang Amadeus Mozart",
+   "verified": true,
+   "explains": {
+    "fr": "Wolfgang Amadeus Mozart est mort à Vienne le 5 décembre 1791, à 35 ans, sans avoir pu achever son Requiem.",
+    "en": "Wolfgang Amadeus Mozart died in Vienna on 5 December 1791, aged 35, without having been able to finish his Requiem.",
+    "nl": "Wolfgang Amadeus Mozart stierf op 5 december 1791 in Wenen, 35 jaar oud, zonder zijn Requiem te kunnen voltooien.",
+    "es": "Wolfgang Amadeus Mozart murió en Viena el 5 de diciembre de 1791, a los 35 años, sin haber podido terminar su Réquiem."
+   }
+  },
+  "noel26_charbon": {
+   "refDate": "12-06",
+   "historicDate": "12-06",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Compagnons_de_saint_Nicolas",
+   "sourceTitle": "Wikipédia — Compagnons de saint Nicolas",
+   "verified": true,
+   "explains": {
+    "fr": "Le 6 décembre, jour de la Saint-Nicolas, une vieille tradition européenne veut que les enfants sages reçoivent des friandises, tandis que les moins sages risquent de trouver du charbon à la place, apporté par le compagnon grondeur du saint.",
+    "en": "On 6 December, Saint Nicholas' Day, an old European tradition says that good children receive sweets, while naughty ones may find coal instead, brought by the saint's scolding companion.",
+    "nl": "Op 6 december, het feest van Sint-Nicolaas, krijgen brave kinderen volgens een oude Europese traditie snoep, terwijl stoute kinderen steenkool kunnen vinden, gebracht door de mopperende metgezel van de heilige.",
+    "es": "El 6 de diciembre, día de San Nicolás, una vieja tradición europea dice que los niños buenos reciben dulces, mientras que los traviesos pueden encontrar carbón, traído por el gruñón acompañante del santo."
+   }
+  },
+  "noel26_07_chaussette_depareillee": {
+   "refDate": "12-07",
+   "historicDate": "1995-12-07",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Galileo_project",
+   "sourceTitle": "Wikipedia — Galileo project",
+   "verified": true,
+   "explains": {
+    "fr": "Le 7 décembre 1995, la sonde Galileo arrive à Jupiter et devient le premier engin à se placer en orbite autour de la planète. Elle était formée de deux parties, un orbiteur et une sonde d'entrée qui s'en était séparée pour plonger dans l'atmosphère.",
+    "en": "On 7 December 1995, the Galileo spacecraft arrived at Jupiter and became the first to orbit the planet. It was made of two parts: an orbiter and an entry probe that had separated from it to dive into the atmosphere.",
+    "nl": "Op 7 december 1995 bereikte de ruimtesonde Galileo Jupiter en werd het eerste toestel in een baan rond de planeet. Ze bestond uit twee delen: een orbiter en een daalsonde die zich had losgemaakt om in de atmosfeer te duiken.",
+    "es": "El 7 de diciembre de 1995, la sonda Galileo llegó a Júpiter y fue la primera en orbitar el planeta. Constaba de dos partes: un orbitador y una sonda de entrada que se había separado para sumergirse en la atmósfera."
+   }
+  },
+  "noel26_08_lumignon": {
+   "refDate": "12-08",
+   "historicDate": "1852-12-08",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/F%C3%AAte_des_Lumi%C3%A8res_(Lyon)",
+   "sourceTitle": "Wikipédia — Fête des Lumières (Lyon)",
+   "verified": true,
+   "explains": {
+    "fr": "Chaque 8 décembre, les Lyonnais posent des lumignons (petites bougies) sur le rebord de leurs fenêtres. La tradition remonte au 8 décembre 1852 et a donné naissance à la Fête des Lumières.",
+    "en": "Every 8 December, the people of Lyon place lumignons (small candles) on their window sills. The tradition dates back to 8 December 1852 and gave rise to the Festival of Lights.",
+    "nl": "Elk jaar op 8 december zetten de inwoners van Lyon lumignons (kleine kaarsjes) op hun vensterbanken. De traditie gaat terug tot 8 december 1852 en groeide uit tot het Lichtfeest.",
+    "es": "Cada 8 de diciembre, los lioneses colocan lumignons (pequeñas velas) en el alféizar de sus ventanas. La tradición se remonta al 8 de diciembre de 1852 y dio origen a la Fiesta de las Luces."
+   }
+  },
+  "noel26_09_souris_lutin": {
+   "refDate": "12-09",
+   "historicDate": "1968-12-09",
+   "sourceUrl": "https://en.wikipedia.org/wiki/The_Mother_of_All_Demos",
+   "sourceTitle": "Wikipedia — The Mother of All Demos",
+   "verified": true,
+   "explains": {
+    "fr": "Le 9 décembre 1968 à San Francisco, Douglas Engelbart présente en direct pendant 90 minutes un système informatique complet, dont la première souris d'ordinateur. L'événement est resté célèbre sous le nom de « mère de toutes les démos ».",
+    "en": "On 9 December 1968 in San Francisco, Douglas Engelbart gave a 90-minute live demonstration of a complete computer system, including the first computer mouse. It became known as \"The Mother of All Demos\".",
+    "nl": "Op 9 december 1968 gaf Douglas Engelbart in San Francisco een live demonstratie van 90 minuten van een compleet computersysteem, met de eerste computermuis. Ze werd bekend als \"The Mother of All Demos\".",
+    "es": "El 9 de diciembre de 1968, en San Francisco, Douglas Engelbart presentó en directo durante 90 minutos un sistema informático completo, con el primer ratón de ordenador. Se conoce como «la madre de todas las demos»."
+   }
+  },
+  "noel26_10_medaille_chocolat": {
+   "refDate": "12-10",
+   "historicDate": "1901-12-10",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Prix_Nobel",
+   "sourceTitle": "Wikipédia — Prix Nobel",
+   "verified": true,
+   "explains": {
+    "fr": "Les prix Nobel sont remis chaque 10 décembre, jour anniversaire de la mort d'Alfred Nobel (1896). La première cérémonie a eu lieu à Stockholm le 10 décembre 1901.",
+    "en": "The Nobel Prizes are awarded every 10 December, the anniversary of Alfred Nobel's death (1896). The first ceremony took place in Stockholm on 10 December 1901.",
+    "nl": "De Nobelprijzen worden elk jaar op 10 december uitgereikt, de sterfdag van Alfred Nobel (1896). De eerste uitreiking vond plaats in Stockholm op 10 december 1901.",
+    "es": "Los premios Nobel se entregan cada 10 de diciembre, aniversario de la muerte de Alfred Nobel (1896). La primera ceremonia tuvo lugar en Estocolmo el 10 de diciembre de 1901."
+   }
+  },
+  "noel26_11_lettre_pere_noel": {
+   "refDate": "12-11",
+   "historicDate": "1946-12-11",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Fonds_des_Nations_unies_pour_l%27enfance",
+   "sourceTitle": "Wikipédia — Fonds des Nations unies pour l'enfance",
+   "verified": true,
+   "explains": {
+    "fr": "L'UNICEF, l'agence des Nations unies consacrée aux enfants, a été créée le 11 décembre 1946, d'abord comme fonds d'urgence pour les enfants touchés par la guerre.",
+    "en": "UNICEF, the United Nations agency dedicated to children, was created on 11 December 1946, first as an emergency fund for children affected by the war.",
+    "nl": "UNICEF, het VN-agentschap voor kinderen, werd opgericht op 11 december 1946, eerst als noodfonds voor kinderen die door de oorlog getroffen waren.",
+    "es": "UNICEF, la agencia de las Naciones Unidas dedicada a la infancia, se creó el 11 de diciembre de 1946, al principio como fondo de emergencia para los niños afectados por la guerra."
+   }
+  },
+  "noel26_12_talkie_rennes": {
+   "refDate": "12-12",
+   "historicDate": "1901-12-12",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Guglielmo_Marconi",
+   "sourceTitle": "Wikipedia — Guglielmo Marconi",
+   "verified": true,
+   "explains": {
+    "fr": "Le 12 décembre 1901, Guglielmo Marconi annonce avoir reçu à Terre-Neuve, grâce à une antenne portée par un cerf-volant, le premier signal radio transatlantique : la lettre « S » en morse, envoyée depuis l'Angleterre.",
+    "en": "On 12 December 1901, Guglielmo Marconi announced that he had received in Newfoundland, with a kite-borne antenna, the first transatlantic radio signal: the letter \"S\" in Morse code, sent from England.",
+    "nl": "Op 12 december 1901 kondigde Guglielmo Marconi aan dat hij op Newfoundland, met een antenne aan een vlieger, het eerste trans-Atlantische radiosignaal had ontvangen: de letter \"S\" in morse, verzonden vanuit Engeland.",
+    "es": "El 12 de diciembre de 1901, Guglielmo Marconi anunció haber recibido en Terranova, con una antena sostenida por una cometa, la primera señal de radio transatlántica: la letra «S» en morse, enviada desde Inglaterra."
+   }
+  },
+  "noel26_13_couronne_lucie": {
+   "refDate": "12-13",
+   "historicDate": "12-13",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Saint_Lucy%27s_Day",
+   "sourceTitle": "Wikipedia — Saint Lucy's Day",
+   "verified": true,
+   "explains": {
+    "fr": "La Sainte-Lucie est fêtée le 13 décembre. En Suède, en Norvège, au Danemark et en Finlande, des jeunes filles vêtues de blanc, une couronne de bougies sur la tête, défilent en chantant et en portant des brioches au safran.",
+    "en": "Saint Lucy's Day is celebrated on 13 December. In Sweden, Norway, Denmark and Finland, girls dressed in white, wearing a crown of candles, walk in procession singing and carrying saffron buns.",
+    "nl": "Sint-Lucia wordt op 13 december gevierd. In Zweden, Noorwegen, Denemarken en Finland lopen meisjes in het wit, met een kaarsenkroon op het hoofd, zingend in optocht met saffraanbroodjes.",
+    "es": "Santa Lucía se celebra el 13 de diciembre. En Suecia, Noruega, Dinamarca y Finlandia, chicas vestidas de blanco y con una corona de velas desfilan cantando y llevando bollos de azafrán."
+   }
+  },
+  "noel26_14_boussole_pole": {
+   "refDate": "12-14",
+   "historicDate": "1911-12-14",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Roald_Amundsen",
+   "sourceTitle": "Wikipédia — Roald Amundsen",
+   "verified": true,
+   "explains": {
+    "fr": "Le 14 décembre 1911, l'expédition du Norvégien Roald Amundsen devient la première à atteindre le pôle Sud.",
+    "en": "On 14 December 1911, the expedition led by Norwegian Roald Amundsen became the first to reach the South Pole.",
+    "nl": "Op 14 december 1911 bereikte de expeditie van de Noor Roald Amundsen als eerste de Zuidpool.",
+    "es": "El 14 de diciembre de 1911, la expedición del noruego Roald Amundsen fue la primera en alcanzar el polo Sur."
+   }
+  },
+  "noel26_15_dictionnaire_lutin": {
+   "refDate": "12-15",
+   "historicDate": "1859-12-15",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Louis-Lazare_Zamenhof",
+   "sourceTitle": "Wikipédia — Louis-Lazare Zamenhof",
+   "verified": true,
+   "explains": {
+    "fr": "Louis-Lazare Zamenhof, ophtalmologue et linguiste polonais, est né le 15 décembre 1859 à Białystok. Il est l'initiateur de l'espéranto, une langue construite pour faciliter la communication entre les peuples.",
+    "en": "Ludwik Lejzer Zamenhof, a Polish ophthalmologist and linguist, was born on 15 December 1859 in Białystok. He created Esperanto, a constructed language meant to make communication between peoples easier.",
+    "nl": "Ludwik Lejzer Zamenhof, een Poolse oogarts en taalkundige, werd geboren op 15 december 1859 in Białystok. Hij bedacht het Esperanto, een kunsttaal om de communicatie tussen volkeren te vergemakkelijken.",
+    "es": "Ludwik Lejzer Zamenhof, oftalmólogo y lingüista polaco, nació el 15 de diciembre de 1859 en Białystok. Creó el esperanto, una lengua construida para facilitar la comunicación entre los pueblos."
+   }
+  },
+  "noel26_16_partition_grignotee": {
+   "refDate": "12-16",
+   "historicDate": "1770-12-16",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Ludwig_van_Beethoven",
+   "sourceTitle": "Wikipédia — Ludwig van Beethoven",
+   "verified": true,
+   "explains": {
+    "fr": "Ludwig van Beethoven est né à Bonn le 15 ou le 16 décembre 1770 : la date exacte n'est pas connue, seul son baptême, le 17 décembre, est enregistré. On fête traditionnellement son anniversaire le 16 décembre.",
+    "en": "Ludwig van Beethoven was born in Bonn on 15 or 16 December 1770: the exact date is unknown, only his baptism on 17 December was recorded. His birthday is traditionally celebrated on 16 December.",
+    "nl": "Ludwig van Beethoven werd op 15 of 16 december 1770 in Bonn geboren: de precieze datum is onbekend, alleen zijn doop op 17 december is vastgelegd. Zijn verjaardag wordt traditioneel op 16 december gevierd.",
+    "es": "Ludwig van Beethoven nació en Bonn el 15 o el 16 de diciembre de 1770: la fecha exacta se desconoce, solo consta su bautizo, el 17 de diciembre. Su cumpleaños se celebra tradicionalmente el 16 de diciembre."
+   }
+  },
+  "noel26_17_helice_traineau": {
+   "refDate": "12-17",
+   "historicDate": "1903-12-17",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Orville_et_Wilbur_Wright",
+   "sourceTitle": "Wikipédia — Orville et Wilbur Wright",
+   "verified": true,
+   "explains": {
+    "fr": "Le 17 décembre 1903, à Kitty Hawk (Caroline du Nord), les frères Wright effectuent leurs premiers vols motorisés à bord de leur avion à hélices, le Flyer.",
+    "en": "On 17 December 1903, at Kitty Hawk (North Carolina), the Wright brothers made their first powered flights in their propeller aircraft, the Flyer.",
+    "nl": "Op 17 december 1903 maakten de gebroeders Wright in Kitty Hawk (North Carolina) hun eerste gemotoriseerde vluchten met hun propellervliegtuig, de Flyer.",
+    "es": "El 17 de diciembre de 1903, en Kitty Hawk (Carolina del Norte), los hermanos Wright realizaron sus primeros vuelos motorizados a bordo de su avión de hélices, el Flyer."
+   }
+  },
+  "noel26_18_pull_qui_gratte": {
+   "refDate": "12-18",
+   "historicDate": "1994-12-18",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Grotte_Chauvet",
+   "sourceTitle": "Wikipédia — Grotte Chauvet",
+   "verified": true,
+   "explains": {
+    "fr": "Le 18 décembre 1994, trois spéléologues dont Jean-Marie Chauvet découvrent en Ardèche une grotte ornée de centaines de dessins d'animaux vieux d'environ 36 000 ans, parmi les plus anciens connus.",
+    "en": "On 18 December 1994, three cavers including Jean-Marie Chauvet discovered in the Ardèche (France) a cave decorated with hundreds of animal drawings about 36,000 years old, among the oldest known.",
+    "nl": "Op 18 december 1994 ontdekten drie speleologen, onder wie Jean-Marie Chauvet, in de Ardèche (Frankrijk) een grot met honderden dierentekeningen van zo'n 36.000 jaar oud, bij de oudste die bekend zijn.",
+    "es": "El 18 de diciembre de 1994, tres espeleólogos, entre ellos Jean-Marie Chauvet, descubrieron en la Ardèche (Francia) una cueva decorada con cientos de dibujos de animales de unos 36 000 años, de los más antiguos conocidos."
+   }
+  },
+  "noel26_19_chaine_marley": {
+   "refDate": "12-19",
+   "historicDate": "1843-12-19",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Un_chant_de_No%C3%ABl",
+   "sourceTitle": "Wikipédia — Un chant de Noël",
+   "verified": true,
+   "explains": {
+    "fr": "« Un chant de Noël » de Charles Dickens paraît le 19 décembre 1843. Le fantôme de Jacob Marley y apparaît à Scrooge, enchaîné par les fautes de sa vie d'avare.",
+    "en": "Charles Dickens's \"A Christmas Carol\" was published on 19 December 1843. In it, the ghost of Jacob Marley appears to Scrooge, bound in chains forged by his miserly life.",
+    "nl": "\"A Christmas Carol\" van Charles Dickens verscheen op 19 december 1843. Daarin verschijnt de geest van Jacob Marley aan Scrooge, geketend door zijn gierige leven.",
+    "es": "«Cuento de Navidad» de Charles Dickens se publicó el 19 de diciembre de 1843. En él, el fantasma de Jacob Marley se aparece a Scrooge, encadenado por su vida de avaro."
+   }
+  },
+  "noel26_20_bonnet_troue": {
+   "refDate": "12-20",
+   "historicDate": "1812-12-20",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Grimms%27_Fairy_Tales",
+   "sourceTitle": "Wikipedia — Grimms' Fairy Tales",
+   "verified": true,
+   "explains": {
+    "fr": "Le 20 décembre 1812, les frères Grimm publient le premier volume de leurs « Contes de l'enfance et du foyer ». On y trouve « Rotkäppchen », littéralement « le petit bonnet rouge » : notre Petit Chaperon rouge.",
+    "en": "On 20 December 1812, the Brothers Grimm published the first volume of their \"Children's and Household Tales\". It includes \"Rotkäppchen\", literally \"Little Red Cap\": Little Red Riding Hood.",
+    "nl": "Op 20 december 1812 publiceerden de gebroeders Grimm het eerste deel van hun \"Kinder- en huissprookjes\". Daarin staat \"Rotkäppchen\", letterlijk \"het rode mutsje\": Roodkapje.",
+    "es": "El 20 de diciembre de 1812, los hermanos Grimm publicaron el primer volumen de sus «Cuentos de la infancia y del hogar». Incluye «Rotkäppchen», literalmente «el gorrito rojo»: Caperucita Roja."
+   }
+  },
+  "noel26_boule_neige": {
+   "refDate": "12-21",
+   "historicDate": "1937-12-21",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Snow_White_and_the_Seven_Dwarfs_(1937_film)",
+   "sourceTitle": "Wikipedia — Snow White and the Seven Dwarfs (1937 film)",
+   "verified": true,
+   "explains": {
+    "fr": "Le 21 décembre 1937, « Blanche-Neige et les Sept Nains » de Walt Disney est présenté en avant-première à Los Angeles. C'est le premier long métrage d'animation en celluloïd, et ses sept nains sont… mineurs.",
+    "en": "On 21 December 1937, Walt Disney's \"Snow White and the Seven Dwarfs\" premiered in Los Angeles. It was the first cel-animated feature film, and its seven dwarfs are… miners.",
+    "nl": "Op 21 december 1937 ging Walt Disneys \"Sneeuwwitje en de zeven dwergen\" in Los Angeles in première. Het was de eerste lange tekenfilm op celluloid, en de zeven dwergen zijn… mijnwerkers.",
+    "es": "El 21 de diciembre de 1937 se estrenó en Los Ángeles «Blancanieves y los siete enanitos» de Walt Disney. Fue el primer largometraje de animación en celuloide, y sus siete enanitos son… mineros."
+   }
+  },
+  "noel26_22_buche_petrifiee": {
+   "refDate": "12-22",
+   "historicDate": "1938-12-22",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Marjorie_Courtenay-Latimer",
+   "sourceTitle": "Wikipedia — Marjorie Courtenay-Latimer",
+   "verified": true,
+   "explains": {
+    "fr": "Le 22 décembre 1938, en Afrique du Sud, la conservatrice de musée Marjorie Courtenay-Latimer examine la pêche d'un chalutier et y découvre un cœlacanthe, un poisson connu seulement par des fossiles et que l'on croyait disparu.",
+    "en": "On 22 December 1938, in South Africa, museum curator Marjorie Courtenay-Latimer examined a trawler's catch and found a coelacanth, a fish known only from fossils and thought to be extinct.",
+    "nl": "Op 22 december 1938 onderzocht museumconservator Marjorie Courtenay-Latimer in Zuid-Afrika de vangst van een trawler en vond een coelacant, een vis die alleen uit fossielen bekend was en als uitgestorven gold.",
+    "es": "El 22 de diciembre de 1938, en Sudáfrica, la conservadora de museo Marjorie Courtenay-Latimer examinó la pesca de un arrastrero y descubrió un celacanto, un pez conocido solo por fósiles y que se creía extinto."
+   }
+  },
+  "noel26_clochette": {
+   "refDate": "12-23",
+   "historicDate": "1823-12-23",
+   "sourceUrl": "https://en.wikipedia.org/wiki/A_Visit_from_St._Nicholas",
+   "sourceTitle": "Wikipedia — A Visit from St. Nicholas",
+   "verified": true,
+   "explains": {
+    "fr": "Le poème « La Nuit avant Noël » (« A Visit from St. Nicholas ») paraît anonymement le 23 décembre 1823 dans un journal de Troy (New York). Il a popularisé l'image du Père Noël voyageant sur un traîneau tiré par des rennes.",
+    "en": "The poem \"A Visit from St. Nicholas\" (\"'Twas the Night Before Christmas\") was first published anonymously on 23 December 1823 in a Troy, New York newspaper. It popularised the image of Santa Claus travelling in a sleigh pulled by reindeer.",
+    "nl": "Het gedicht \"A Visit from St. Nicholas\" verscheen anoniem op 23 december 1823 in een krant uit Troy (New York). Het maakte het beeld populair van de kerstman die reist met een slee getrokken door rendieren.",
+    "es": "El poema «A Visit from St. Nicholas» («La noche antes de Navidad») se publicó de forma anónima el 23 de diciembre de 1823 en un periódico de Troy (Nueva York). Popularizó la imagen de Papá Noel viajando en un trineo tirado por renos."
+   }
+  },
+  "noel26_carte_traineau": {
+   "refDate": "12-24",
+   "historicDate": "1955-12-24",
+   "sourceUrl": "https://en.wikipedia.org/wiki/NORAD_Tracks_Santa",
+   "sourceTitle": "Wikipedia — NORAD Tracks Santa",
+   "verified": true,
+   "explains": {
+    "fr": "Depuis 1955, le commandement de défense aérienne nord-américain « suit » chaque 24 décembre le trajet du traîneau du Père Noël. Tout est parti d'une publicité de 1955 qui donnait par erreur son numéro de téléphone aux enfants.",
+    "en": "Since 1955, the North American air defence command has \"tracked\" Santa's sleigh every 24 December. It all began with a 1955 advertisement that misprinted its phone number for children to call.",
+    "nl": "Sinds 1955 \"volgt\" het Noord-Amerikaanse luchtverdedigingscommando elk jaar op 24 december de slee van de kerstman. Het begon met een advertentie uit 1955 die kinderen per vergissing het telefoonnummer van het commando gaf.",
+    "es": "Desde 1955, el mando de defensa aérea norteamericano «sigue» cada 24 de diciembre el trineo de Papá Noel. Todo empezó con un anuncio de 1955 que daba por error su número de teléfono a los niños."
+   }
+  },
+  "noel26_25_paquet_jamais_livre": {
+   "refDate": "12-25",
+   "historicDate": "12-25",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Christmas",
+   "sourceTitle": "Wikipedia — Christmas",
+   "verified": true,
+   "explains": {
+    "fr": "La plus ancienne mention connue d'une fête de Noël le 25 décembre figure dans un calendrier romain dont ce passage est daté de l'an 336.",
+    "en": "The earliest known mention of Christmas being celebrated on 25 December appears in a Roman calendar, in a passage dated to AD 336.",
+    "nl": "De oudst bekende vermelding van Kerstmis op 25 december staat in een Romeinse kalender, in een passage die gedateerd wordt in het jaar 336.",
+    "es": "La mención más antigua conocida de una fiesta de Navidad el 25 de diciembre aparece en un calendario romano, en un pasaje fechado en el año 336."
+   }
+  },
+  "noel26_26_carton_vide": {
+   "refDate": "12-26",
+   "historicDate": "12-26",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Boxing_Day",
+   "sourceTitle": "Wikipédia — Boxing Day",
+   "verified": true,
+   "explains": {
+    "fr": "Le 26 décembre est le Boxing Day, jour férié dans de nombreux pays anglophones. Son nom viendrait des boîtes de cadeaux ou d'aumône offertes ce jour-là, qui est aussi la fête de saint Étienne.",
+    "en": "26 December is Boxing Day, a public holiday in many English-speaking countries. Its name is thought to come from the boxes of gifts or alms given that day, which is also Saint Stephen's Day.",
+    "nl": "26 december is Boxing Day, een feestdag in veel Engelstalige landen. De naam zou komen van de dozen met geschenken of aalmoezen die op die dag werden gegeven, ook het feest van Sint-Stefanus.",
+    "es": "El 26 de diciembre es el Boxing Day, festivo en muchos países de habla inglesa. Su nombre vendría de las cajas de regalos o limosnas que se daban ese día, que también es la fiesta de san Esteban."
+   }
+  },
+  "noel26_27_carnet_darwin": {
+   "refDate": "12-27",
+   "historicDate": "1831-12-27",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Second_voyage_du_HMS_Beagle",
+   "sourceTitle": "Wikipédia — Second voyage du HMS Beagle",
+   "verified": true,
+   "explains": {
+    "fr": "Le 27 décembre 1831, le HMS Beagle quitte l'Angleterre avec à son bord le jeune naturaliste Charles Darwin. Ce voyage de près de cinq ans nourrira sa théorie de l'évolution.",
+    "en": "On 27 December 1831, HMS Beagle left England with the young naturalist Charles Darwin on board. The nearly five-year voyage would feed his theory of evolution.",
+    "nl": "Op 27 december 1831 vertrok de HMS Beagle uit Engeland met de jonge natuuronderzoeker Charles Darwin aan boord. De bijna vijf jaar durende reis voedde zijn evolutietheorie.",
+    "es": "El 27 de diciembre de 1831, el HMS Beagle zarpó de Inglaterra con el joven naturalista Charles Darwin a bordo. El viaje, de casi cinco años, alimentaría su teoría de la evolución."
+   }
+  },
+  "noel26_28_bobine_tournee": {
+   "refDate": "12-28",
+   "historicDate": "1895-12-28",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Auguste_et_Louis_Lumi%C3%A8re",
+   "sourceTitle": "Wikipédia — Auguste et Louis Lumière",
+   "verified": true,
+   "explains": {
+    "fr": "Le 28 décembre 1895, au Salon indien du Grand Café à Paris, les frères Lumière organisent la première projection publique et payante de leur Cinématographe : dix petits films d'environ une minute.",
+    "en": "On 28 December 1895, at the Salon indien of the Grand Café in Paris, the Lumière brothers held the first paid public screening of their Cinématographe: ten short films of about one minute each.",
+    "nl": "Op 28 december 1895 organiseerden de gebroeders Lumière in de Salon indien van het Grand Café in Parijs de eerste betalende openbare vertoning van hun Cinématographe: tien korte filmpjes van ongeveer een minuut.",
+    "es": "El 28 de diciembre de 1895, en el Salon indien del Grand Café de París, los hermanos Lumière organizaron la primera proyección pública y de pago de su Cinematógrafo: diez películas de un minuto aproximadamente."
+   }
+  },
+  "noel26_29_cle_cheminee": {
+   "refDate": "12-29",
+   "historicDate": "1959-12-29",
+   "sourceUrl": "https://en.wikipedia.org/wiki/There%27s_Plenty_of_Room_at_the_Bottom",
+   "sourceTitle": "Wikipedia — There's Plenty of Room at the Bottom",
+   "verified": true,
+   "explains": {
+    "fr": "Le 29 décembre 1959, le physicien Richard Feynman donne sa conférence « There's Plenty of Room at the Bottom », qui imagine manipuler les atomes un par un. Pendant la guerre, ce passionné de serrures s'amusait aussi à ouvrir les coffres de ses collègues.",
+    "en": "On 29 December 1959, physicist Richard Feynman gave his lecture \"There's Plenty of Room at the Bottom\", imagining the manipulation of individual atoms. During the war, this lock enthusiast also amused himself by opening his colleagues' safes.",
+    "nl": "Op 29 december 1959 gaf natuurkundige Richard Feynman zijn lezing \"There's Plenty of Room at the Bottom\", waarin hij het manipuleren van afzonderlijke atomen voorstelde. Tijdens de oorlog vermaakte deze slotenliefhebber zich ook met het openen van de kluizen van zijn collega's.",
+    "es": "El 29 de diciembre de 1959, el físico Richard Feynman dio su conferencia «There's Plenty of Room at the Bottom», en la que imaginaba manipular átomos uno a uno. Durante la guerra, este apasionado de las cerraduras también se divertía abriendo las cajas fuertes de sus colegas."
+   }
+  },
+  "noel26_30_brechet_dinde": {
+   "refDate": "12-30",
+   "historicDate": "2011-12-30",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Time_in_Samoa",
+   "sourceTitle": "Wikipedia — Time in Samoa",
+   "verified": true,
+   "explains": {
+    "fr": "Le vendredi 30 décembre 2011 n'a jamais existé aux Samoa : le pays est passé directement du jeudi 29 au samedi 31 décembre en changeant de côté de la ligne de changement de date.",
+    "en": "Friday 30 December 2011 never happened in Samoa: the country went straight from Thursday 29 to Saturday 31 December by switching sides of the International Date Line.",
+    "nl": "Vrijdag 30 december 2011 heeft in Samoa nooit bestaan: het land ging rechtstreeks van donderdag 29 naar zaterdag 31 december door van kant te wisselen ten opzichte van de datumgrens.",
+    "es": "El viernes 30 de diciembre de 2011 nunca existió en Samoa: el país pasó directamente del jueves 29 al sábado 31 de diciembre al cambiar de lado de la línea internacional de cambio de fecha."
+   }
+  },
+  "noel26_31_bouchon_reveillon": {
+   "refDate": "12-31",
+   "historicDate": "12-31",
+   "sourceUrl": "https://fr.wikipedia.org/wiki/Sylvestre_Ier",
+   "sourceTitle": "Wikipédia — Sylvestre Ier",
+   "verified": true,
+   "explains": {
+    "fr": "Le 31 décembre porte le nom de la Saint-Sylvestre en souvenir du pape Sylvestre Ier, évêque de Rome mort le 31 décembre 335. C'est aujourd'hui la soirée du réveillon du Nouvel An.",
+    "en": "In French and several other languages, 31 December is named after Saint Sylvester, in memory of Pope Sylvester I, bishop of Rome, who died on 31 December 335. Today it is New Year's Eve.",
+    "nl": "31 december wordt in veel landen Silvester genoemd, ter herinnering aan paus Silvester I, bisschop van Rome, die stierf op 31 december 335. Het is de avond van oudejaar.",
+    "es": "El 31 de diciembre se llama Nochevieja, y en muchos países también San Silvestre, en recuerdo del papa Silvestre I, obispo de Roma, muerto el 31 de diciembre de 335."
+   }
+  }
+ }
+}
