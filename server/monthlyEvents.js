@@ -1311,7 +1311,74 @@ const OWNER_DECISIONS = [
   { id: 'issue56-novembre-histoire-2026-planifie', eventId: 'novembre_histoire_2026', revision: 3, year: 2026, month: 11 },
   // #56 issuecomment-6722406304 : Noël « sous la mine » planifié pour le 01/12 00:01 → 01/01 00:00, barème de la fiche inchangé.
   { id: 'issue56-noel-2026-planifie', eventId: 'noel_2026', revision: 1, year: 2026, month: 12 },
+  // #56-N, issuecomment-7411453070 (04/12/2026, N1) : publier les 26 propositions de Noël telles quelles, au barème de
+  // novembre déjà présent dans les fiches ; l'événement reste planifié, les 5 objets publiés gardent leurs chances.
+  // Appliquée seulement si la fiche est encore planifiée en rév. 4 et si les propositions sont EXACTEMENT ces 26.
+  { id: 'issue56-noel-2026-propositions', kind: 'publishProposals', eventId: 'noel_2026', revision: 4, status: 'scheduled',
+    itemIds: [
+      'noel26_02_couronne_papier', 'noel26_03_coeur_pain_epice', 'noel26_04_lampe_sainte_barbe', 'noel26_05_boite_musique',
+      'noel26_07_chaussette_depareillee', 'noel26_08_lumignon', 'noel26_09_souris_lutin', 'noel26_10_medaille_chocolat',
+      'noel26_11_lettre_pere_noel', 'noel26_12_talkie_rennes', 'noel26_13_couronne_lucie', 'noel26_14_boussole_pole',
+      'noel26_15_dictionnaire_lutin', 'noel26_16_partition_grignotee', 'noel26_17_helice_traineau', 'noel26_18_pull_qui_gratte',
+      'noel26_19_chaine_marley', 'noel26_20_bonnet_troue', 'noel26_22_buche_petrifiee', 'noel26_25_paquet_jamais_livre',
+      'noel26_26_carton_vide', 'noel26_27_carnet_darwin', 'noel26_28_bobine_tournee', 'noel26_29_cle_cheminee',
+      'noel26_30_brechet_dinde', 'noel26_31_bouchon_reveillon',
+    ] },
+  // #56-N, issuecomment-7411453070 : date de référence des 5 objets initiaux (vide jusqu'ici). SEUL `ref_date` change :
+  // chances, profondeurs, drop_from, noms, images et statut restent identiques. Rév. 5 = juste après la publication.
+  { id: 'issue56-noel-2026-refdates', kind: 'refDates', eventId: 'noel_2026', revision: 5, status: 'scheduled',
+    refDates: { noel26_guirlande: '12-01', noel26_charbon: '12-06', noel26_boule_neige: '12-21', noel26_clochette: '12-23', noel26_carte_traineau: '12-24' } },
 ];
+
+/** Contrôles et application d'une décision ; renvoie { outcome, reason }. Appelée dans une transaction. */
+function _applyDecision(d, cur, nowMs) {
+  const kind = d.kind || 'schedule';
+  if (!cur) return { outcome: 'skipped', reason: 'événement absent' };
+  const wantStatus = d.status || 'draft';
+  if (cur.status !== wantStatus || cur.revision !== d.revision) {
+    return { outcome: 'skipped', reason: `fiche modifiée depuis la décision (${cur.status}, rév. ${cur.revision}, attendue ${wantStatus === 'draft' ? 'brouillon' : wantStatus} rév. ${d.revision})` };
+  }
+  if (cur.audience !== 'public') return { outcome: 'skipped', reason: 'événement non public' };
+  if (kind === 'publishProposals') {
+    if (cur.state === 'ended') return { outcome: 'skipped', reason: 'événement terminé' };
+    const want = [...d.itemIds].sort(), have = cur.items.filter(i => i.proposal).map(i => i.id).sort();
+    if (want.length !== have.length || want.some((id, i) => id !== have[i])) {
+      return { outcome: 'skipped', reason: `propositions différentes de la liste décidée (${have.length} en attente, ${want.length} décidées)` };
+    }
+    try { publishProposals(d.eventId, { itemIds: d.itemIds, confirmRates: true }); } catch (err) {
+      if (err instanceof EventError) return { outcome: 'skipped', reason: err.message };
+      throw err;
+    }
+    return { outcome: 'applied', reason: '', published: d.itemIds.length };
+  }
+  if (kind === 'refDates') {
+    const entries = Object.entries(d.refDates);
+    const bad = entries.filter(([id, v]) => !REF_DATE_RE.test(v) || !cur.items.some(i => i.id === id));
+    if (bad.length) return { outcome: 'skipped', reason: `objet absent ou date invalide : ${bad.map(([id]) => id).join(', ')}` };
+    const items = cur.items.map(i => (d.refDates[i.id] !== undefined ? { ...i, refDate: d.refDates[i.id] } : i));
+    _write({ ...cur, items }, { status: cur.status, source: cur.source, action: 'owner_decision_ref_dates' });
+    return { outcome: 'applied', reason: '', refDates: d.refDates };
+  }
+  const b = monthBounds(d.year, d.month);
+  if (Date.parse(b.endsAt) <= nowMs) return { outcome: 'skipped', reason: 'mois déjà terminé' };
+  const ev = { ...cur, startsAt: b.startsAt, endsAt: b.endsAt };
+  const r = readiness(ev);
+  if (!r.ready) return { outcome: 'skipped', reason: `fiche incomplète : ${r.blocking.slice(0, 3).join(' ')}` };
+  if (cur.startsAt !== b.startsAt || cur.endsAt !== b.endsAt) {
+    _write(ev, { status: 'draft', source: cur.source, action: 'owner_decision_dates' });
+    _log(d.eventId, 'owner_decision_dates', { decision: d.id, previous: { startsAt: cur.startsAt, endsAt: cur.endsAt }, startsAt: b.startsAt, endsAt: b.endsAt });
+  }
+  _write(ev, { status: 'scheduled', source: cur.source, action: 'schedule_public_owner_decision' });
+  return { outcome: 'applied', reason: '' };
+}
+
+function _decisionLabel(d, res) {
+  if (res.outcome !== 'applied') return `ignorée (${res.reason})`;
+  if (d.kind === 'publishProposals') return `${res.published} proposition(s) publiée(s) dans « ${d.eventId} » (barème des fiches inchangé)`;
+  if (d.kind === 'refDates') return `dates de référence de ${Object.keys(d.refDates).length} objet(s) de « ${d.eventId} » renseignées`;
+  const b = monthBounds(d.year, d.month);
+  return `« ${d.eventId} » planifié ${frRange(b.startsAt, b.endsAt)}`;
+}
 
 function applyOwnerDecisions(list = OWNER_DECISIONS, nowMs = Date.now()) {
   const out = [];
@@ -1320,33 +1387,15 @@ function applyOwnerDecisions(list = OWNER_DECISIONS, nowMs = Date.now()) {
     if (conn().prepare('SELECT 1 FROM monthly_event_meta WHERE key = ?').get(key)) continue;
     const res = db.runTransaction(() => {
       if (conn().prepare('SELECT 1 FROM monthly_event_meta WHERE key = ?').get(key)) return null;
-      const cur = getEvent(d.eventId, nowMs);
-      const b = monthBounds(d.year, d.month);
-      let outcome = 'applied', reason = '';
-      if (!cur) { outcome = 'skipped'; reason = 'événement absent'; }
-      else if (cur.status !== 'draft' || cur.revision !== d.revision) { outcome = 'skipped'; reason = `fiche modifiée depuis la décision (${cur.status}, rév. ${cur.revision}, attendue brouillon rév. ${d.revision})`; }
-      else if (cur.audience !== 'public') { outcome = 'skipped'; reason = 'événement non public'; }
-      else if (Date.parse(b.endsAt) <= nowMs) { outcome = 'skipped'; reason = 'mois déjà terminé'; }
-      else {
-        const ev = { ...cur, startsAt: b.startsAt, endsAt: b.endsAt };
-        const r = readiness(ev);
-        if (!r.ready) { outcome = 'skipped'; reason = `fiche incomplète : ${r.blocking.slice(0, 3).join(' ')}`; }
-        else {
-          if (cur.startsAt !== b.startsAt || cur.endsAt !== b.endsAt) {
-            _write(ev, { status: 'draft', source: cur.source, action: 'owner_decision_dates' });
-            _log(d.eventId, 'owner_decision_dates', { decision: d.id, previous: { startsAt: cur.startsAt, endsAt: cur.endsAt }, startsAt: b.startsAt, endsAt: b.endsAt });
-          }
-          _write(ev, { status: 'scheduled', source: cur.source, action: 'schedule_public_owner_decision' });
-        }
-      }
-      const rec = { decision: d.id, eventId: d.eventId, outcome, reason, at: _iso(nowMs) };
+      const { outcome, reason, ...extra } = _applyDecision(d, getEvent(d.eventId, nowMs), nowMs);
+      const rec = { decision: d.id, eventId: d.eventId, outcome, reason, ...extra, at: _iso(nowMs) };
       conn().prepare('INSERT INTO monthly_event_meta (key, value) VALUES (?, ?)').run(key, JSON.stringify(rec));
       _log(d.eventId, `owner_decision_${outcome}`, rec);
       return rec;
     });
     if (res) {
       out.push(res);
-      console.log(`[events] Décision ${d.id} : ${res.outcome === 'applied' ? `« ${d.eventId} » planifié ${frRange(monthBounds(d.year, d.month).startsAt, monthBounds(d.year, d.month).endsAt)}` : `ignorée (${res.reason})`}`);
+      console.log(`[events] Décision ${d.id} : ${_decisionLabel(d, res)}`);
     }
   }
   return out;
