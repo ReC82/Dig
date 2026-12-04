@@ -601,7 +601,7 @@ const ADM_NAV = [
   { id: 'shop',            group: 'competition', order: 60, icon: '🛍', label: 'Boutique de cadeaux',      keywords: 'lots échange commandes',                        load: () => loadShop() },
   { id: 'contest',         group: 'competition', order: 70, icon: '🎁', label: 'Concours',                 keywords: 'gagnants lots hebdomadaire',                    load: () => loadContest() },
   { id: 'news',            group: 'content',     order: 10, icon: '📰', label: 'Actualités',               keywords: 'annonces cloche discord',                       load: () => loadNews() },
-  { id: 'microbonus',      group: 'content',     order: 25, icon: '✨', label: 'Micro-bonus (brouillons)', keywords: 'dégâts décimaux fractionnaires souvenirs effets bonus', load: () => loadMicroBonus() },
+  { id: 'microbonus',      group: 'content',     order: 25, icon: '✨', label: 'Micro-bonus (brouillons)', keywords: 'dégâts décimaux fractionnaires souvenirs effets bonus doubles doublons exemplaires', load: () => loadMicroBonus() },
   { id: 'events',          group: 'content',     order: 20, icon: '🎉', label: 'Événements',               keywords: 'mensuels calendrier souvenirs',                 load: () => loadEvents() },
   { id: 'collections',     group: 'content',     order: 30, icon: '📿', label: 'Collections',              keywords: 'objets séries fiches narratives',               load: () => loadCollections() },
   { id: 'badges',          group: 'content',     order: 40, icon: '🎖', label: 'Badges',                   keywords: 'succès honorifiques',                           load: () => loadBadges() },
@@ -15796,8 +15796,9 @@ function renderMicroBonus(data) {
 }
 
 async function loadMicroBonus() {
-  const [r, se] = await Promise.all([api('GET', '/api/admin/micro-bonuses'), api('GET', '/api/admin/souvenir-effects')]);
+  const [r, se, sd] = await Promise.all([api('GET', '/api/admin/micro-bonuses'), api('GET', '/api/admin/souvenir-effects'), api('GET', '/api/admin/souvenirs')]);
   if (se.ok) renderSouvenirEffects(se.data); else adMessage('se-msg', se.data.error || 'Erreur lors du chargement.', false);
+  if (sd.ok) renderSouvenirDuplicates(sd.data); else adMessage('sd-msg', sd.data.error || 'Erreur lors du chargement.', false);
   if (!r.ok) { adMessage('mb-msg', r.data.error || 'Erreur lors du chargement.', false); return; }
   renderMicroBonus(r.data);
 }
@@ -15858,6 +15859,78 @@ document.getElementById('btn-se-toggle').addEventListener('click', async () => {
   if (!okAsk) return;
   const { ok, data } = await api('POST', '/api/admin/souvenir-effects/mode', { mode: to, confirm: true });
   adMessage('se-msg', ok ? (data.mode === 'on' ? 'Bonus de souvenirs ACTIFS.' : 'Bonus de souvenirs ARRÊTÉS.') : (data.error || 'Erreur.'), ok);
+  if (ok) loadMicroBonus();
+});
+// ── Doubles des souvenirs d'événements (#93, décision du propriétaire du 04/12) ──
+let _sd = null;
+const SD_PROFILES = { occasionnel: 'Occasionnel', regulier: 'Régulier', assidu: 'Assidu', acharne: 'Acharné' };
+function renderSouvenirDuplicates(d) {
+  _sd = d;
+  const on = d.settings.duplicates_enabled === 1;
+  const def = d.defaultRule;
+  const bareme = def ? `facteur ${seFr(def.factor)} (un double est ${seFr(1 / def.factor)} fois plus rare que la première découverte), ${def.maxCopies} exemplaires au plus par type, ${d.maxDupsPerSave} doubles au plus par sauvegarde`
+    : 'aucun barème par défaut (aucun double hors règle propre à un événement)';
+  document.getElementById('sd-status').textContent = on ? `✅ DOUBLES ACTIFS — ${bareme}. Échanges entre joueurs : ${d.settings.trades_enabled === 1 ? 'OUVERTS' : 'fermés (chantier séparé)'}.`
+    : `⛔ DOUBLES ARRÊTÉS — aucun double n'est tiré. Barème enregistré : ${bareme}.`;
+  const btn = document.getElementById('btn-sd-toggle');
+  btn.textContent = on ? '⛔ Arrêter les doubles (OFF)' : '✅ Réactiver les doubles (ON)';
+  btn.className = on ? 'btn btn-danger' : 'btn btn-primary';
+  document.getElementById('sd-factor').value = String(d.settings.dup_default_factor_pm);
+  document.getElementById('sd-max').value = String(d.settings.dup_default_max_copies);
+  document.getElementById('sd-rules').textContent = 'Règles : un double ne tombe que sur un souvenir DÉJÀ possédé, pendant son événement, sur des blocs validés par le serveur, jamais rétroactivement. '
+    + 'Les premières découvertes gardent leurs chances. Un double est un objet de collection : le bonus du souvenir compte une seule fois par TYPE. Le joueur garde toujours son dernier exemplaire. '
+    + (d.rules.length ? `Règles propres à un événement (prioritaires) : ${d.rules.map(r => `${r.eventId}/${r.itemId} ${r.allowed ? `facteur ${seFr(r.factor)}, max ${r.maxCopies}` : 'exclu'}`).join(' ; ')}.` : 'Aucune règle propre à un événement : le barème ci-dessus s\'applique à tous.');
+  const tb = document.getElementById('sd-events');
+  tb.textContent = '';
+  if (!d.perEvent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucun double pour l\'instant.'); tb.appendChild(tr); }
+  for (const e of d.perEvent) {
+    const tr = document.createElement('tr');
+    mbCell(tr, e.event_id); mbCell(tr, String(e.minted)); mbCell(tr, String(e.holders));
+    mbCell(tr, e.last_at ? new Date(e.last_at).toLocaleString('fr-BE', { timeZone: 'Europe/Brussels' }) : '—');
+    tb.appendChild(tr);
+  }
+  const sim = document.getElementById('sd-sim');
+  sim.textContent = '';
+  if (!d.simulations.length) sim.textContent = 'Aucune simulation : pas de barème par défaut ou aucun événement public en cours ou à venir.';
+  for (const s of d.simulations) {
+    const h = document.createElement('p');
+    h.textContent = `${s.icon || '🎉'} ${s.name} (${s.items} souvenirs)`;
+    sim.appendChild(h);
+    const tbl = document.createElement('table');
+    const head = document.createElement('tr');
+    for (const c of ['Durée', ...s.week.map(p => SD_PROFILES[p.profile] || p.profile)]) { const th = document.createElement('th'); th.textContent = c; head.appendChild(th); }
+    tbl.appendChild(head);
+    for (const [label, rows] of [['1 semaine', s.week], ['1 mois', s.month]]) {
+      const tr = document.createElement('tr');
+      mbCell(tr, label);
+      for (const p of rows) mbCell(tr, `${seFr(p.avgDistinct)} types · ${seFr(p.avgDuplicates)} doubles · ${seFr(p.withDuplicatePct)} %`);
+      tbl.appendChild(tr);
+    }
+    const wrap = document.createElement('div'); wrap.style.overflowX = 'auto'; wrap.appendChild(tbl); sim.appendChild(wrap);
+  }
+  const a = d.audit;
+  const issues = a.orphanReservations.length + a.pendingWithoutReservation.length + a.overMinted.length;
+  document.getElementById('sd-audit').textContent = `Contrôle d'intégrité : ${issues ? `⚠️ ${issues} anomalie(s) — ${JSON.stringify(a)}` : '✅ aucune anomalie'} · exemplaires supplémentaires au total : ${d.totals.extraCopies}.`;
+}
+document.getElementById('btn-sd-toggle').addEventListener('click', async () => {
+  if (!_sd) return;
+  const on = _sd.settings.duplicates_enabled === 1;
+  const okAsk = await admAsk(on ? 'Arrêter les doubles des souvenirs ?\nPlus aucun double ne sera tiré. Les exemplaires déjà obtenus restent aux joueurs.'
+    : 'Réactiver les doubles des souvenirs ?\nUn souvenir déjà possédé pourra retomber selon le barème affiché (jamais rétroactivement).');
+  if (!okAsk) return;
+  const { ok, data } = await api('PUT', '/api/admin/souvenirs/settings', { settings: { duplicates_enabled: on ? 0 : 1 }, confirm: true });
+  adMessage('sd-msg', ok ? (data.settings.duplicates_enabled === 1 ? 'Doubles ACTIFS.' : 'Doubles ARRÊTÉS.') : (data.error || 'Erreur.'), ok);
+  if (ok) loadMicroBonus();
+});
+document.getElementById('btn-sd-save').addEventListener('click', async () => {
+  if (!_sd) return;
+  const factor = Number(document.getElementById('sd-factor').value);
+  const max = Number(document.getElementById('sd-max').value);
+  if (!Number.isInteger(factor) || factor < 0 || factor > 1000 || !Number.isInteger(max) || max < 1 || max > 10) { adMessage('sd-msg', 'Facteur : entier de 0 à 1000 ‰ ; exemplaires : entier de 1 à 10.', false); return; }
+  const okAsk = await admAsk(`Enregistrer le barème des doubles ?\nFacteur ${factor} ‰ (${seFr(factor / 1000)}), ${max} exemplaire(s) au plus par joueur et par type. Aucun exemplaire existant n'est retiré.`);
+  if (!okAsk) return;
+  const { ok, data } = await api('PUT', '/api/admin/souvenirs/settings', { settings: { dup_default_factor_pm: factor, dup_default_max_copies: max }, confirm: true });
+  adMessage('sd-msg', ok ? 'Barème des doubles enregistré.' : (data.error || 'Erreur.'), ok);
   if (ok) loadMicroBonus();
 });
 admRefreshButton('btn-mb-refresh', loadMicroBonus, 'Micro-bonus');

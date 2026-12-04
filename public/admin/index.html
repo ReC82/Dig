@@ -3596,6 +3596,22 @@
       <details class="mb-fold" id="se-cat-box"><summary>📋 Catalogue : l'effet de chaque souvenir (<span id="se-count">0</span>)</summary><div style="overflow-x:auto"><table><thead><tr><th>Événement</th><th>Souvenir</th><th>Rareté</th><th>Effet en jeu (FR)</th><th>Gain réel seul (débutant / moyen / pire cas)</th><th>Détenteurs</th></tr></thead><tbody id="se-catalog"></tbody></table></div></details>
       <p id="se-msg" class="hidden"></p>
     </div>
+    <!-- #93, décision du propriétaire du 04/12 : doubles des souvenirs mensuels (objets de collection ; bonus un par TYPE ; échanges OFF). -->
+    <div class="overview-card" id="sd-card">
+      <h3 class="overview-card-title">🔁 Doubles des souvenirs d'événements</h3>
+      <p id="sd-status" class="contest-banner"></p>
+      <p><button class="btn btn-outline" id="btn-sd-toggle" type="button">…</button> <span class="muted" style="font-size:0.8rem">Arrêt d'urgence : sur OFF, plus aucun double n'est tiré (dès la sauvegarde suivante du joueur). Les exemplaires déjà obtenus, les premières découvertes et leurs chances ne changent jamais.</span></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Facteur des doubles (‰ de la chance de l'objet)<br><input type="number" id="sd-factor" min="0" max="1000" step="1" style="width:8em"></label>
+        <label>Exemplaires au plus par joueur et par type (découverte comprise)<br><input type="number" id="sd-max" min="1" max="10" step="1" style="width:6em"></label>
+        <button class="btn" id="btn-sd-save" type="button">Enregistrer le barème</button>
+      </div>
+      <p class="muted" style="font-size:0.8rem" id="sd-rules"></p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Événement</th><th>Doubles créés</th><th>Joueurs avec doubles</th><th>Dernier double</th></tr></thead><tbody id="sd-events"></tbody></table></div>
+      <details class="mb-fold" id="sd-sim-box"><summary>📊 Simulation du barème : accumulation sur 1 semaine et 1 mois (2 000 joueurs simulés)</summary><div id="sd-sim"></div><p class="muted" style="font-size:0.78rem">Chaque case : types distincts trouvés / doubles moyens par joueur / part des joueurs ayant au moins un double. Profils : occasionnel 100 blocs/j (profondeur 8), régulier 300 (25), assidu 800 (50), acharné 2 000 (80).</p></details>
+      <p class="muted" style="font-size:0.8rem" id="sd-audit"></p>
+      <p id="sd-msg" class="hidden"></p>
+    </div>
     <p class="contest-banner">🔒 Brouillons ci-dessous : outil de préparation, jamais transmis aux joueurs. Seuls les bonus de la carte « EN JEU » ci-dessus s'appliquent.</p>
     <div class="overview-card">
       <p class="muted" style="font-size:0.8rem">Un micro-bonus ajoute quelques centièmes de dégât à chaque <strong>coup manuel</strong> (pas à l'Auto-Dig ni à la pioche émoussée), sur tous les blocs, une catégorie ou un bloc, selon un calendrier en heure de Bruxelles (dates, mois, jours de la semaine — conditions cumulées). Intensité de <span id="mb-limit-min">0,01</span> à <span id="mb-limit-max">1</span> par bonus, cumul plafonné à <span id="mb-limit-cap">1</span>. Lier un souvenir d'événement ne modifie ni l'objet, ni ses chances, ni ses détenteurs. Cliquez sur une ligne pour ouvrir la fiche.</p>

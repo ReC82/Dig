@@ -2149,11 +2149,11 @@
    "at": "2026-11-10T13:18:19.887Z"
   },
   "events.disc_dup": {
-   "text": "Nuovo esemplare: ne possiedi {n}.",
-   "src": "2c20c22f7640",
+   "text": "Doppione! Ne possiedi {n}. Il suo bonus conta una sola volta.",
+   "src": "01f16823a776",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #56, 10/11, relu)",
-   "at": "2026-11-10T13:18:19.887Z"
+   "by": "claude-opus-5-5 (session #93, 04/12, relu)",
+   "at": "2026-12-04T16:57:39.451Z"
   },
   "events.disc_epique": {
    "text": "Scoperta epica!",
@@ -2211,6 +2211,20 @@
    "by": "claude-opus-5-5 (session #56, 10/11, relu)",
    "at": "2026-11-10T13:18:19.887Z"
   },
+  "events.dup_label": {
+   "text": "🔁 Doppioni",
+   "src": "ee5e09b140b2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #93, 04/12, relu)",
+   "at": "2026-12-04T16:57:39.451Z"
+  },
+  "events.dup_note": {
+   "text": "I doppioni saranno scambiabili all’apertura degli scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
+   "src": "9cf959ac2034",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #93, 04/12, relu)",
+   "at": "2026-12-04T16:57:39.451Z"
+  },
   "events.ended": {
    "text": "Terminato il {date}",
    "src": "c5f3d1c81b9c",
@@ -2261,11 +2275,39 @@
    "at": "2026-11-08T16:52:58.799Z"
   },
   "events.owned": {
-   "text": "Posseduto ×{n} · doppioni ×{d}",
-   "src": "4cd0d8df4339",
+   "text": "Posseduto ×{n} · doppioni disponibili ×{d}",
+   "src": "da98291ea85a",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #93, relu)",
-   "at": "2026-11-08T23:10:36.740Z"
+   "by": "claude-opus-5-5 (session #93, 04/12, relu)",
+   "at": "2026-12-04T16:57:39.450Z"
+  },
+  "events.prov_found": {
+   "text": "scoperto il {date}",
+   "src": "fb0ef3d3d068",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #93, 04/12, relu)",
+   "at": "2026-12-04T16:57:39.451Z"
+  },
+  "events.prov_label": {
+   "text": "Provenienza",
+   "src": "e80bdeda7b76",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #93, 04/12, relu)",
+   "at": "2026-12-04T16:57:39.451Z"
+  },
+  "events.prov_mined": {
+   "text": "doppione trovato scavando il {date}",
+   "src": "68e213078c7b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #93, 04/12, relu)",
+   "at": "2026-12-04T16:57:39.451Z"
+  },
+  "events.prov_received": {
+   "text": "ricevuto in uno scambio il {date}",
+   "src": "ca8406c07f8e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #93, 04/12, relu)",
+   "at": "2026-12-04T16:57:39.451Z"
   },
   "events.section": {
    "text": "🎉 Eventi",

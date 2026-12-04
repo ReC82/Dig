@@ -1470,8 +1470,18 @@ function showEventItemSheet(ev, it, active, opener) {
     story: it.found ? _badgeText(it.descs) : t('events.unknown'),
     lore: it.found ? it.lore : null,   // #86 : « Pourquoi cet objet ? » — reçu du serveur seulement après découverte
     // #81 (04/12) : bonus en jeu de ce souvenir, seulement s'il est possédé (jamais pour un « ? »)
-    extra: it.found && it.bonus ? [{ label: t('events.bonus_label'),
-      text: `${MicroBonus.describe(it.bonus, lang)} (${MicroBonus.stateAt(it.bonus, Date.now(), lang).text})` }] : [],
+    extra: [
+      ...(it.found && it.bonus ? [{ label: t('events.bonus_label'),
+        text: `${MicroBonus.describe(it.bonus, lang)} (${MicroBonus.stateAt(it.bonus, Date.now(), lang).text})` }] : []),
+      // #93 (04/12) : provenance de chaque exemplaire et règle des doubles, seulement au-delà de ×1
+      ...(it.found && it.qty > 1 ? [
+        { label: t('events.prov_label'), text: [
+          ...(it.discovered !== false && it.foundAt ? [t('events.prov_found', { date: fmt(it.foundAt) })] : []),
+          ...(Array.isArray(it.copies) ? it.copies : []).map(c => t(c.origin === 'received' ? 'events.prov_received' : 'events.prov_mined', { date: fmt(c.at) })),
+        ].join(' · ') },
+        { label: t('events.dup_label'), text: t('events.dup_note') },
+      ] : []),
+    ],
   }, opener);
 }
 

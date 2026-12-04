@@ -46,10 +46,16 @@ const SETTINGS_DEFAULT = {
   trade_min_blocks: '500',       // blocs validés (#38) minimum pour échanger
   trade_max_pending: '5',        // propositions en attente par joueur (envoyées)
   trade_daily_max: '10',         // échanges conclus par joueur et par 24 h
+  // Barème PAR DÉFAUT des doubles (#93, décision du propriétaire du 04/12) : s'applique à tout événement
+  // mensuel sans règle propre (souvenir_dup_rules). Facteur en ‰ de la chance de l'objet (50 = 0,05) ;
+  // exemplaires au plus par joueur et par type, découverte comprise (1 = aucun double).
+  dup_default_factor_pm: '0',
+  dup_default_max_copies: '1',
 };
 const SETTING_BOUNDS = {
   duplicates_enabled: [0, 1], trades_enabled: [0, 1], trade_ttl_hours: [1, 336], trade_min_account_days: [0, 365],
   trade_min_blocks: [0, 1_000_000], trade_max_pending: [1, 50], trade_daily_max: [1, 100],
+  dup_default_factor_pm: [0, 1000], dup_default_max_copies: [1, 10],
 };
 
 class SouvenirError extends Error {
@@ -168,7 +174,9 @@ function updateSettings(input = {}, { confirm = false } = {}) {
     next[k] = n;
   }
   const turningOn = ['duplicates_enabled', 'trades_enabled'].filter(k => next[k] === 1 && cur[k] !== 1);
-  if (turningOn.length && !confirm) {
+  // Barème par défaut plus généreux (facteur ou plafond en hausse) : même confirmation explicite.
+  const raising = ['dup_default_factor_pm', 'dup_default_max_copies'].filter(k => next[k] > cur[k]);
+  if ((turningOn.length || raising.length) && !confirm) {
     throw new SouvenirError(409, 'Activation des doubles ou des échanges : décision du propriétaire, confirmation explicite requise.', 'confirm_required');
   }
   const changed = Object.keys(next).filter(k => next[k] !== cur[k]);
@@ -182,6 +190,52 @@ function updateSettings(input = {}, { confirm = false } = {}) {
     if (cur.trades_enabled === 1 && next.trades_enabled === 0) _closePending('disabled', Date.now());
   });
   return settings();
+}
+
+// ── Décisions écrites du propriétaire (appliquées UNE fois au démarrage) ─────────
+
+/**
+ * Même principe que pickaxeCharges.OWNER_DECISIONS : journalisées dans `admin_config_decisions` et
+ * `souvenir_admin_log`, jamais rejouées (un arrêt d'urgence depuis le panel reste acquis), ignorées si
+ * les réglages ont changé entre-temps (`expected`).
+ */
+const OWNER_DECISIONS = [
+  // #93, commentaire du propriétaire du 04/12/2026 (issuecomment-7415763334) : « un souvenir mensuel déjà
+  // découvert doit pouvoir retomber comme deuxième, troisième… exemplaire » ; mise en service des drops
+  // de doubles avec un barème raisonnable (aucun barème chiffré imposé). Barème retenu : facteur 0,05
+  // (un double est 20 fois plus rare que la première découverte du même objet), 3 exemplaires au plus
+  // par joueur et par type (2 doubles), 3 doubles au plus par sauvegarde. Doubles = objets de collection
+  // (bonus #81 un par TYPE, jamais × quantité) ; échanges toujours OFF. Simulation Noël (rapport #93 du
+  // 04/12) : en 31 jours, un joueur régulier obtient ≈ 16 doubles, un acharné ≈ 52 (plafond 62).
+  // Arrêt d'urgence : admin ✨ Micro-bonus → carte « Doubles des souvenirs » → OFF (aucun exemplaire supprimé).
+  {
+    id: 'issue93-duplicates-on-2026-12-04',
+    expected: { duplicates_enabled: 0, dup_default_factor_pm: 0, dup_default_max_copies: 1 },
+    patch: { duplicates_enabled: 1, dup_default_factor_pm: 50, dup_default_max_copies: 3 },
+    note: 'Décision du propriétaire #93 (04/12/2026) : doubles des souvenirs mensuels ON, facteur 0,05, 3 exemplaires au plus',
+  },
+];
+
+function applyOwnerDecisions(list = OWNER_DECISIONS) {
+  try { conn().prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch { return []; }
+  const out = [];
+  for (const d of list) {
+    db.runTransaction(() => {
+      if (conn().prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return;
+      const cur = settings();
+      const apply = Object.entries(d.expected).every(([k, v]) => cur[k] === v);
+      if (apply) {
+        updateSettings(d.patch, { confirm: true });
+        _adminLog('owner_decision', { id: d.id, note: d.note });
+      }
+      const pick = s => JSON.stringify(Object.fromEntries(Object.keys(d.patch).map(k => [k, s[k]])));
+      conn().prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+        .run(d.id, 'souvenir_settings', pick(cur), JSON.stringify(d.patch), apply ? 'applied' : 'skipped');
+      console.log(`[souvenirs] Décision ${d.id} : ${apply ? `${pick(cur)} → ${JSON.stringify(d.patch)}` : `inchangé (${pick(cur)})`}`);
+      out.push({ id: d.id, outcome: apply ? 'applied' : 'skipped' });
+    });
+  }
+  return out;
 }
 
 // ── Règles des doubles ────────────────────────────────────────────────────────
@@ -219,22 +273,33 @@ function setRule(eventId, itemId = '*', input = {}, { confirm = false } = {}) {
   return listRules(ev.id);
 }
 
+/** Barème par défaut (réglages), ou null s'il n'autorise aucun double. */
+function defaultRule(s = settings()) {
+  const factor = s.dup_default_factor_pm / 1000;
+  const maxCopies = Math.min(s.dup_default_max_copies, HARD_MAX_COPIES);
+  return factor > 0 && maxCopies > 1 ? { eventId: '*', itemId: '*', allowed: true, factor, maxCopies, isDefault: true } : null;
+}
+
+const _usable = r => !!(r && r.allowed && r.factor > 0 && r.maxCopies > 1);
+
 /**
- * Règles effectives d'un événement pour le tirage des doubles, ou null (drapeau OFF ou aucune règle
- * autorisée) : dans ce cas monthlyEvents.processSave se comporte exactement comme avant #93.
+ * Règles effectives d'un événement pour le tirage des doubles, ou null (drapeau OFF, ou ni règle
+ * autorisée ni barème par défaut) : dans ce cas monthlyEvents.processSave se comporte exactement comme
+ * avant #93. Priorité : règle de l'objet > règle de l'événement (`*`) > barème par défaut. Une règle
+ * explicite « non autorisée » l'emporte sur le défaut (exclure un événement ou un objet).
  */
 function dupPlanFor(eventId) {
-  if (!duplicatesEnabled()) return null;
+  const s = settings();
+  if (s.duplicates_enabled !== 1) return null;
   const rules = listRules(eventId);
-  if (!rules.some(r => r.allowed && r.factor > 0 && r.maxCopies > 1)) return null;
+  const def = defaultRule(s);
   const byItem = new Map(rules.map(r => [r.itemId, r]));
-  return {
-    left: MAX_DUPS_PER_SAVE,
-    ruleFor(itemId) {
-      const r = byItem.get(itemId) ?? byItem.get('*');
-      return r && r.allowed && r.factor > 0 && r.maxCopies > 1 ? r : null;
-    },
+  const ruleFor = itemId => {
+    const r = byItem.get(itemId) ?? byItem.get('*') ?? def;
+    return _usable(r) ? r : null;
   };
+  if (!def && !rules.some(_usable)) return null;
+  return { left: MAX_DUPS_PER_SAVE, ruleFor };
 }
 
 // ── Inventaire ────────────────────────────────────────────────────────────────
@@ -264,14 +329,16 @@ function extraTypes(userId, eventId = null) {
  */
 function inventory(userId) {
   const items = {};
-  const get = (e, i) => (items[`${e}/${i}`] ??= { eventId: e, itemId: i, qty: 0, duplicates: 0, reserved: 0, tradeable: 0, discovered: false, firstAt: null });
+  const get = (e, i) => (items[`${e}/${i}`] ??= { eventId: e, itemId: i, qty: 0, duplicates: 0, reserved: 0, tradeable: 0, discovered: false, firstAt: null, copies: [] });
   for (const f of conn().prepare('SELECT event_id, item_id, found_at FROM monthly_event_finds WHERE user_id = ?').all(userId)) {
     const it = get(f.event_id, f.item_id);
     it.qty += 1; it.discovered = true; it.firstAt = f.found_at;
   }
-  for (const c of conn().prepare('SELECT event_id, item_id, owner_since, trade_id FROM souvenir_copies WHERE user_id = ? ORDER BY owner_since').all(userId)) {
+  for (const c of conn().prepare('SELECT event_id, item_id, owner_since, trade_id, first_owner_id FROM souvenir_copies WHERE user_id = ? ORDER BY owner_since, id').all(userId)) {
     const it = get(c.event_id, c.item_id);
     it.qty += 1;
+    // Provenance (#93, 04/12) : double trouvé en minant par ce joueur, ou reçu d'un autre joueur (échange).
+    it.copies.push({ at: c.owner_since, origin: c.first_owner_id === userId ? 'mined' : 'received' });
     if (c.trade_id) it.reserved += 1;
     if (!it.firstAt || c.owner_since < it.firstAt) it.firstAt = c.owner_since;
   }
@@ -573,8 +640,29 @@ function audit() {
 function adminView() {
   const c = conn();
   const count = (sql, ...a) => c.prepare(sql).get(...a).n;
+  const s = settings();
+  const def = defaultRule(s);
+  // Doubles par événement (exemplaires créés, joueurs concernés) et simulation 7 / 31 jours du barème
+  // par défaut sur les événements publics en cours ou à venir (lecture seule, 2 000 joueurs simulés).
+  const me = require('./monthlyEvents');
+  const perEvent = c.prepare(`SELECT event_id, COUNT(*) AS copies, COUNT(DISTINCT user_id) AS holders,
+      SUM(CASE WHEN origin = 'duplicate' THEN 1 ELSE 0 END) AS minted, MAX(created_at) AS last_at FROM souvenir_copies GROUP BY event_id`).all();
+  const nowIso = _iso(Date.now());
+  const simulations = [];
+  if (def) {
+    for (const r of c.prepare("SELECT id FROM monthly_events WHERE status = 'scheduled' AND audience = 'public' AND ends_at > ? ORDER BY starts_at LIMIT 2").all(nowIso)) {
+      const ev = me.getEvent(r.id);
+      if (!ev) continue;
+      const sims = [7, 31].map(days => simulateDuplicates(ev, { players: 2000, factor: def.factor, maxCopies: def.maxCopies, days }));
+      simulations.push({ eventId: ev.id, icon: ev.icon, name: ev.names?.fr ?? ev.id, items: sims[0].items, week: sims[0].profiles, month: sims[1].profiles });
+    }
+  }
   return {
-    settings: settings(),
+    settings: s,
+    defaultRule: def,
+    maxDupsPerSave: MAX_DUPS_PER_SAVE,
+    perEvent,
+    simulations,
     rules: listRules(),
     totals: {
       discoveries: count('SELECT COUNT(*) AS n FROM monthly_event_finds'),
@@ -613,7 +701,7 @@ const PROFILES = [
  * distincts trouvés, doubles obtenus, part des joueurs ayant au moins un double échangeable, part
  * ayant la collection complète, exemplaires au total (pour borner l'inventaire).
  */
-function simulateDuplicates(ev, { players = 10_000, factor = 0, maxCopies = 1, byRarity = null, seed = 93, profiles = PROFILES } = {}) {
+function simulateDuplicates(ev, { players = 10_000, factor = 0, maxCopies = 1, byRarity = null, seed = 93, profiles = PROFILES, days = null } = {}) {
   const me = require('./monthlyEvents');
   const r = _prng(seed);
   const items = ev.items.filter(i => i.enabled !== false && !i.proposal);
@@ -626,7 +714,7 @@ function simulateDuplicates(ev, { players = 10_000, factor = 0, maxCopies = 1, b
   for (const pr of profiles) {
     const n = Math.max(1, Math.round(players * pr.share));
     const ps = pOf(pr.depth);
-    const blocks = pr.blocksPerDay * pr.days;
+    const blocks = pr.blocksPerDay * (days ?? pr.days);
     let distinct = 0, dups = 0, withDup = 0, complete = 0, maxCopiesSeen = 0;
     const dist = [];
     for (let k = 0; k < n; k++) {
@@ -651,11 +739,12 @@ function simulateDuplicates(ev, { players = 10_000, factor = 0, maxCopies = 1, b
       avgDuplicates: Math.round(dups / n * 10) / 10, withDuplicatePct: Math.round(withDup / n * 1000) / 10,
       completePct: Math.round(complete / n * 1000) / 10, maxCopiesSeen });
   }
-  return { items: items.length, factor, maxCopies, byRarity, profiles: out };
+  return { items: items.length, factor, maxCopies, byRarity, days, profiles: out };
 }
 
 module.exports = {
   SouvenirError, SETTINGS_DEFAULT, MAX_DUPS_PER_SAVE, HARD_MAX_COPIES, PROFILES,
+  OWNER_DECISIONS, applyOwnerDecisions, defaultRule,
   init, settings, updateSettings, duplicatesEnabled, tradesEnabled,
   listRules, setRule, dupPlanFor, mintDuplicate, extraTypes,
   inventory, inventoryVersion, quantities, eligibility,

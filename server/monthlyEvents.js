@@ -1017,7 +1017,7 @@ function publicView(userId = null, nowMs = Date.now()) {
     const lore = _publicLore(loreOf.get(ev.id)[it.id]);
     const q = inv[`${ev.id}/${it.id}`];
     return { id: it.id, found: true, foundAt: at, icon: it.icon, image: it.publishedImage, names: it.names, descs: it.descs, rarity: it.rarity, ...(lore ? { lore } : {}),
-      ...(q && q.qty > 1 ? { qty: q.qty, tradeable: q.tradeable } : {}) };
+      ...(q && q.qty > 1 ? { qty: q.qty, tradeable: q.tradeable, discovered: q.discovered, copies: q.copies.slice(0, 10) } : {}) };
   };
   const active = activeFor(userId, nowMs).map(ev => ({ id: ev.id, icon: ev.icon, names: ev.names, taglines: ev.taglines, startsAt: ev.startsAt,
     endsAt: ev.endsAt, test: ev.audience === 'test', items: ev.items.filter(i => (i.enabled && !i.proposal) || foundAt.has(`${ev.id}/${i.id}`)).map(i => itemView(ev, i)) }));

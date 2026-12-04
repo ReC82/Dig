@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 942/942 textes. Absents → français. */
+/* Italian (preview) : 948/948 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -332,7 +332,7 @@ I18n.registerLocale("it", {
   "count": "{n} / {total} trovati",
   "disc_commun": "Nuovo ricordo!",
   "disc_continue": "Continua",
-  "disc_dup": "Nuovo esemplare: ne possiedi {n}.",
+  "disc_dup": "Doppione! Ne possiedi {n}. Il suo bonus conta una sola volta.",
   "disc_epique": "Scoperta epica!",
   "disc_event": "Ricordo dell’evento {name}",
   "disc_keep": "Conservato nella tua Collezione, per sempre.",
@@ -341,6 +341,8 @@ I18n.registerLocale("it", {
   "disc_peu_commun": "Bel ricordo!",
   "disc_preview": "Anteprima admin: non viene aggiunto nulla al tuo account.",
   "disc_rare": "Scoperta rara!",
+  "dup_label": "🔁 Doppioni",
+  "dup_note": "I doppioni saranno scambiabili all’apertura degli scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
   "ended": "Terminato il {date}",
   "found_on": "Trovato il {date}",
   "keep": "Gli oggetti trovati restano nella tua collezione anche dopo l’evento.",
@@ -348,7 +350,11 @@ I18n.registerLocale("it", {
   "lore_source": "Fonte: {title}",
   "lore_title": "Perché questo oggetto?",
   "lore_yearly": "Ogni anno il {date}",
-  "owned": "Posseduto ×{n} · doppioni ×{d}",
+  "owned": "Posseduto ×{n} · doppioni disponibili ×{d}",
+  "prov_found": "scoperto il {date}",
+  "prov_label": "Provenienza",
+  "prov_mined": "doppione trovato scavando il {date}",
+  "prov_received": "ricevuto in uno scambio il {date}",
   "section": "🎉 Eventi",
   "souvenirs": "Ricordi degli eventi",
   "test": "TEST (visibile solo ai tester)",
