@@ -145,6 +145,11 @@ const Collection = {
       dropFrom: d.from.map(String), minDepth: d.minDepth, chance: d.chance,
       // Chance croissante (#39) : tiré par le serveur à la sauvegarde, jamais ici (dropEnabled false)
       dropEnabled: c.dropEnabled === true && c.serverDrop !== true, serverDrop: c.serverDrop === true, active: c.active !== false,
+      // Collection de la semaine (#39, 04/12) : jour de référence (inspiration, jamais une restriction), contexte réel, source
+      refDate: typeof c.refDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.refDate) ? c.refDate : null,
+      context: c.context && typeof c.context === 'object' ? c.context : null,
+      sourceUrl: typeof c.sourceUrl === 'string' && /^https:\/\//.test(c.sourceUrl) ? c.sourceUrl : null,
+      sourceTitle: typeof c.sourceTitle === 'string' ? c.sourceTitle : null,
     };
   },
 

@@ -1786,6 +1786,11 @@ app.post('/api/admin/collections/series/:id/publish', requireAdmin, collectionRo
 // simulation comparative en arrière-plan (processus enfant de basse priorité), compteurs des joueurs.
 app.post('/api/admin/collections/draft/series/:id/preset', requireAdmin, collectionRoute('POST /api/admin/collections/draft/series/:id/preset',
   req => collectionCatalog.applyPresetToDraft(String(req.params.id), String(req.body?.preset ?? ''))));
+// Assistant « Finaliser et publier cette collection » (#39) : vue d'une série et préparation en BROUILLON seulement
+app.get('/api/admin/collections/series/:id/wizard', requireAdmin, collectionRoute('GET /api/admin/collections/series/:id/wizard',
+  req => collectionCatalog.wizardView(String(req.params.id))));
+app.post('/api/admin/collections/draft/series/:id/prepare', requireAdmin, collectionRoute('POST /api/admin/collections/draft/series/:id/prepare',
+  req => collectionCatalog.prepareSeriesInDraft(String(req.params.id), { dryRun: req.body?.dryRun === true })));
 app.get('/api/admin/collections/simulation', requireAdmin, collectionRoute('GET /api/admin/collections/simulation',
   () => ({ ...collectionPity.simulationStatus(), counters: collectionPity.adminStats() })));
 app.post('/api/admin/collections/simulation', requireAdmin, collectionRoute('POST /api/admin/collections/simulation',
@@ -3042,6 +3047,9 @@ collectionPity.init();           // chance croissante : compteurs par joueur et 
 // Collections préparées (server/content/collections) → brouillon, une seule fois (#39) ; pas en test (bases neuves)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_COLLECTIONS !== '0') collectionAi.importPrepared();
 seasonThemes.init();             // saisons thématiques : thèmes, noms réservés, journal ; préparation par le planificateur (#48)
+// Collections de la semaine décidées par écrit par le propriétaire (#39, S50 du 04/12) : une seule fois,
+// publication ciblée auditée (brouillon → publishSeries) ; jamais rejouée après un retrait depuis le panel
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_COLLECTION_DECISIONS !== '0') require('./collectionDecisions').applyOwnerDecisions();
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
 gemLedger.init();                // registre de gemmes de référence, désactivé par défaut (#49)
 economyRules.init();             // règles économiques v1 = valeurs en vigueur, barème A en brouillon (#49)

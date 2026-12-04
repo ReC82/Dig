@@ -7024,6 +7024,7 @@ async function loadCollections({ manual = false } = {}) {
   }
   _co = data;
   _coLoadedAt = new Date();
+  setTimeout(coWizardRefresh, 0);   // assistant ouvert : mis à jour après un enregistrement
   if (!_coPity) coLoadPity();
   if (!manual) { st.className = 'refresh-status'; st.textContent = `✓ Données à jour à ${coClock(_coLoadedAt)}`; }
   const w = coWorking();
@@ -7185,9 +7186,187 @@ function coRenderReadiness(d) {
       if (ok) { document.getElementById('co-publish-note').value = ''; loadCollections(); }
     });
     actions.appendChild(btn);
+    if (s && (s.seasonId != null || s.seasonWeek)) {   // collection de la semaine : parcours guidé (#39)
+      const wz = document.createElement('button');
+      wz.className = 'btn';
+      wz.type = 'button';
+      wz.textContent = '🧭 Finaliser et publier cette collection';
+      wz.addEventListener('click', e => coWizardOpen(r.seriesId, e.currentTarget));
+      actions.prepend(wz);
+      btn.className = 'btn btn-outline';
+    }
     box.appendChild(actions);
     list.appendChild(box);
   }
+}
+
+// ── Assistant « Finaliser et publier cette collection » (#39, retours du propriétaire des 10/11 et 04/12) ──
+// Une série à la fois, 3 étapes : (1) objets et images, (2) chances d'obtention, (3) vérifier et publier.
+// L'étape 2 n'écrit QUE dans le brouillon ; la publication (étape 3) réutilise la publication ciblée
+// existante (POST /api/admin/collections/series/:id/publish) après une autorisation explicite.
+let _coWz = null;   // { seriesId, view }
+admDialogSetup('co-wizard-dialog', { canClose: async () => true });
+const CO_WZ_DAY = iso => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const coWzDrop = d => (d ? `${coDropRate(d).replace(' pt/échec', ' point par échec')} (${d.from.join(' / ')}, dès ${d.minDepth} m)` : '—');
+
+async function coWizardOpen(seriesId, opener) {
+  _coWz = { seriesId, view: null };
+  document.getElementById('co-wz-body').replaceChildren(aiEl('p', { class: 'muted' }, 'Chargement…'));
+  ptMessage('co-wz-msg', '', true);
+  document.getElementById('co-wz-msg').classList.add('hidden');
+  admDialogOpen('co-wizard-dialog', opener);
+  await coWizardLoad();
+}
+
+async function coWizardLoad() {
+  if (!_coWz) return;
+  const { ok, data } = await api('GET', `/api/admin/collections/series/${encodeURIComponent(_coWz.seriesId)}/wizard`);
+  if (!ok) { ptMessage('co-wz-msg', data.error || 'Erreur.', false); return; }
+  _coWz.view = data;
+  coWizardRender();
+}
+
+/** Après un enregistrement ailleurs (fiche objet, série) : l'assistant ouvert se met à jour tout seul. */
+function coWizardRefresh() { if (_coWz && document.getElementById('co-wizard-dialog').open) coWizardLoad(); }
+
+function coWzHelp(parent, question, answer) {
+  const d = aiEl('details', { class: 'co-wz-help' });
+  d.append(aiEl('summary', {}, `ⓘ ${question}`), aiEl('p', {}, answer));
+  parent.appendChild(d);
+}
+
+function coWzFix(label, fn) {
+  const b = aiEl('button', { type: 'button', class: 'btn btn-outline btn-sm' }, label);
+  b.addEventListener('click', fn);
+  return b;
+}
+
+function coWizardRender() {
+  const v = _coWz.view;
+  const s = v.series;
+  const r = v.readiness;
+  const body = document.getElementById('co-wz-body');
+  body.replaceChildren();
+  document.getElementById('co-wz-title').textContent = `${s.icon} ${s.names.fr} — finaliser et publier`;
+  const items = v.items.filter(i => i.active);
+  const when = v.season ? `${v.season.name} (${CO_SCHEDULE[r.schedule] ?? r.schedule}) : du ${String(v.season.startAt).slice(0, 16)} au ${String(v.season.endAt).slice(0, 16)} UTC`
+    : v.weekLabel ? `Semaine ${v.weekLabel} — saison pas encore créée : elle démarrera seule (rotation automatique)` : 'Aucune saison : série permanente';
+  body.appendChild(aiEl('p', { class: 'muted' }, `${when}. ${items.length} objet(s) actif(s) sur ${v.weekItemsMax} prévus (un par jour).`));
+  if (r.schedule === 'over') {
+    body.appendChild(aiEl('p', { class: 'error' }, '⏹️ Saison terminée : publier cette série ne la rendra PAS trouvable (ses objets iraient directement aux archives). Rien à faire ici.'));
+  }
+
+  // 1. Objets et images
+  const illustrated = items.filter(i => i.image).length;
+  const textsOk = i => ['fr', 'en', 'nl', 'es'].every(l => i.names?.[l] && i.stories?.[l]);
+  const step1 = aiEl('section', { class: 'co-wz-step', id: 'co-wz-step1' });
+  step1.appendChild(aiEl('h4', {}, `1. Objets et images — ${items.filter(textsOk).length}/${items.length} textes complets · ${illustrated}/${items.length} illustrés`));
+  step1.appendChild(aiEl('p', { class: 'muted' }, 'L\'illustration est facultative : sans image, le jeu affiche l\'emoji de l\'objet. Les textes (nom et histoire) sont exigés en FR, EN, NL et ES.'));
+  const t1 = aiEl('table', { class: 'co-wz-table' });
+  t1.appendChild(aiEl('thead')).appendChild(aiEl('tr')).append(...['Jour de référence', 'Objet', 'Rareté', 'Image', 'Textes 4 langues', ''].map(h => aiEl('th', {}, h)));
+  const tb1 = t1.appendChild(aiEl('tbody'));
+  for (const i of items) {
+    const tr = aiEl('tr');
+    [i.refDate ? CO_WZ_DAY(i.refDate) : '—', `${i.icon} ${i.names?.fr ?? i.id}`, BK_RARITY[i.rarity] ?? i.rarity,
+      i.image ? '✅ illustrée' : `${i.icon} emoji`, textsOk(i) ? '✅' : '❌ à compléter'].forEach(x => tr.appendChild(aiEl('td', {}, x)));
+    const td = tr.appendChild(aiEl('td'));
+    td.appendChild(coWzFix(textsOk(i) ? 'Modifier' : 'Corriger', e => coOpenItem(coWorking().items.find(x => x.id === i.id) ?? i, e.currentTarget)));
+    tb1.appendChild(tr);
+  }
+  step1.appendChild(t1);
+  coWzHelp(step1, 'Que veut dire « jour de référence » ?', 'Chaque objet s\'inspire d\'un fait réel de son jour (lundi → dimanche). C\'est une inspiration : les 7 objets peuvent être trouvés n\'importe quel jour de la semaine.');
+  body.appendChild(step1);
+
+  // 2. Chances d'obtention
+  const step2 = aiEl('section', { class: 'co-wz-step', id: 'co-wz-step2' });
+  const pending = items.filter(i => JSON.stringify(i.drop) !== JSON.stringify(i.targetDrop) || !i.dropEnabled);
+  step2.appendChild(aiEl('h4', {}, `2. Chances d'obtention — ${pending.length ? `${pending.length} objet(s) à préparer` : '✅ prêtes'}`));
+  step2.appendChild(aiEl('p', { class: 'muted' }, `Modèle « chance croissante » choisi par le propriétaire le 04/11 : communs 4 %, peu communs 2 %, rare 2 % + 0,1 point à chaque bloc éligible raté, légendaire 3 % + 0,3 point à chaque gemme ratée.`));
+  const t2 = aiEl('table', { class: 'co-wz-table' });
+  t2.appendChild(aiEl('thead')).appendChild(aiEl('tr')).append(...['Objet', 'Rareté', 'Préparé actuellement', 'Modèle choisi', 'Trouvable'].map(h => aiEl('th', {}, h)));
+  const tb2 = t2.appendChild(aiEl('tbody'));
+  for (const i of items) {
+    const tr = aiEl('tr');
+    const same = JSON.stringify(i.drop) === JSON.stringify(i.targetDrop);
+    [`${i.icon} ${i.names?.fr ?? i.id}`, BK_RARITY[i.rarity] ?? i.rarity, `${i.drop.pityStep ? '↗ croissante' : 'fixe'} : ${coWzDrop(i.drop)}`,
+      same ? '= identique' : `≠ ${coWzDrop(i.targetDrop)}`, i.dropEnabled ? '✅ oui' : '❌ non'].forEach(x => tr.appendChild(aiEl('td', {}, x)));
+    if (!same || !i.dropEnabled) tr.className = 'co-wz-diff';
+    tb2.appendChild(tr);
+  }
+  step2.appendChild(t2);
+  if (pending.length) {
+    step2.appendChild(aiEl('p', { class: 'error' }, `${pending.length} objet(s) ne correspondent pas encore au modèle choisi ou ne peuvent pas être découverts : sans correction, les joueurs ne pourraient pas les trouver (ou avec d'autres chances que celles choisies).`));
+    const btn = coWzFix(`Préparer les chances choisies et rendre les ${items.length} objets trouvables (brouillon)`, coWizardPrepare);
+    btn.className = 'btn';
+    step2.appendChild(btn);
+  }
+  coWzHelp(step2, 'Que signifie « chance d\'obtention » ?', 'La probabilité qu\'un bloc éligible (bon type, assez profond) donne l\'objet quand il est cassé. Exemple : 3 % = environ 3 blocs éligibles sur 100.');
+  coWzHelp(step2, 'Pourquoi la chance augmente-t-elle après chaque échec ?', 'Pour les objets rares et légendaires, chaque bloc éligible raté ajoute un peu de chance (ex. légendaire : 3 % au premier tirage, 3,3 % au second, 3,6 % au troisième…). Le compteur est tenu par le serveur, par joueur et par objet : un joueur malchanceux finit par l\'obtenir.');
+  coWzHelp(step2, 'Qu\'est-ce que le brouillon ?', 'Une copie de travail invisible des joueurs. Préparer les chances n\'écrit que dans le brouillon : rien ne change en jeu avant l\'étape 3.');
+  body.appendChild(step2);
+
+  // 3. Vérifier et publier
+  const step3 = aiEl('section', { class: 'co-wz-step', id: 'co-wz-step3' });
+  const blocking = r.blocking;
+  step3.appendChild(aiEl('h4', {}, v.upToDate ? `3. Vérifier et publier — ✅ déjà publiée (version v${v.publishedVersion})` : `3. Vérifier et publier — ${blocking.length ? `❌ ${blocking.length} point(s) à régler` : 'prête'}`));
+  for (const b of blocking) {
+    const p = aiEl('p', { class: 'error co-wz-block' }, `❌ ${b} `);
+    let fix = null;
+    if (/Nom manquant|Histoire manquante/.test(b)) fix = () => document.getElementById('co-wz-step1').scrollIntoView({ behavior: 'smooth' });
+    else if (/drop/i.test(b)) fix = () => document.getElementById('co-wz-step2').scrollIntoView({ behavior: 'smooth' });
+    else if (/Permanente|Semaine|Saison/.test(b)) fix = e => coOpenSeries(coWorking().series.find(x => x.id === s.id) ?? s, e.currentTarget);
+    else if (/objets actifs/.test(b)) fix = () => document.getElementById('co-wz-step1').scrollIntoView({ behavior: 'smooth' });
+    if (fix) p.appendChild(coWzFix('Corriger', fix));
+    step3.appendChild(p);
+  }
+  for (const w of r.warnings) step3.appendChild(aiEl('p', { class: 'co-ready-warn' }, `⚠️ ${w}`));
+  for (const x of r.info) step3.appendChild(aiEl('p', { class: 'muted' }, x));
+  if (!v.upToDate && !blocking.length && r.schedule !== 'over') {
+    const recap = aiEl('ul', { class: 'co-wz-recap' });
+    [`Uniquement « ${s.names.fr} » : les autres séries du brouillon restent inchangées et invisibles.`,
+      `${items.filter(i => i.dropEnabled).length} objet(s) trouvables : ${items.filter(i => i.dropEnabled).map(i => `${i.names.fr} ${coDropRate(i.drop)}`).join(' · ')}.`,
+      when + '.'].forEach(x => recap.appendChild(aiEl('li', {}, x)));
+    step3.appendChild(recap);
+    const lab = aiEl('label', { class: 'co-wz-consent' });
+    const cb = aiEl('input', { type: 'checkbox', id: 'co-wz-consent' });
+    lab.append(cb, ` J'autorise que ces ${items.filter(i => i.dropEnabled).length} objets deviennent trouvables pendant la saison lorsque je publie cette série.`);
+    if (v.drops.length) step3.appendChild(lab);
+    const pub = aiEl('button', { type: 'button', class: 'btn', id: 'co-wz-publish' }, `Publier « ${s.names.fr} »`);
+    pub.disabled = v.drops.length > 0;
+    cb.addEventListener('change', () => { pub.disabled = !cb.checked; });
+    pub.addEventListener('click', coWizardPublish);
+    step3.appendChild(pub);
+  }
+  coWzHelp(step3, 'Que veut dire « publier » ?', 'Rendre la série visible des joueurs (onglet Collection) et ses objets trouvables pendant sa saison. Une saison terminée passe ensuite aux archives : les objets trouvés restent aux joueurs.');
+  coWzHelp(step3, 'Série, saison, objet, événement : quelle différence ?', 'Une saison = une semaine de classement. La série (collection de la semaine) = ses 7 objets à trouver. Un événement = les souvenirs du mois (onglet Événements), indépendants des semaines.');
+  body.appendChild(step3);
+}
+
+async function coWizardPrepare() {
+  const id = _coWz.seriesId;
+  const pre = await api('POST', `/api/admin/collections/draft/series/${encodeURIComponent(id)}/prepare`, { dryRun: true });
+  if (!pre.ok) { ptMessage('co-wz-msg', pre.data.error || 'Erreur.', false); return; }
+  if (!pre.data.changes.length) { coWizardLoad(); return; }
+  const names = new Map(_coWz.view.items.map(i => [i.id, `${i.icon} ${i.names?.fr ?? i.id}`]));
+  if (!await admConfirm({ title: `Préparer ${pre.data.changes.length} objet(s) dans le brouillon ?`,
+    text: 'Seuls le barème et la case « trouvable » changent, dans le brouillon. Rien n\'est publié ni visible des joueurs.',
+    impact: pre.data.changes.map(c => `${names.get(c.id) ?? c.id} : ${c.before.dropEnabled ? coDropRate(c.before.drop) : 'introuvable'} → ${coDropRate(c.after.drop)}, trouvable`),
+    ok: 'Préparer dans le brouillon' })) return;
+  const { ok, data } = await api('POST', `/api/admin/collections/draft/series/${encodeURIComponent(id)}/prepare`, {});
+  ptMessage('co-wz-msg', ok ? `${data.changes.length} objet(s) préparé(s) dans le brouillon (non publié).` : (data.error || 'Erreur.'), ok);
+  if (ok) { await loadCollections(); await coWizardLoad(); }
+}
+
+async function coWizardPublish() {
+  const v = _coWz.view;
+  const cb = document.getElementById('co-wz-consent');
+  if (v.drops.length && !cb?.checked) { ptMessage('co-wz-msg', 'Cochez l\'autorisation ci-dessus pour publier.', false); return; }
+  if (!await admConfirm({ title: `Publier « ${v.series.names.fr} » ?`, text: 'Visible des joueurs pendant sa saison. Les autres séries restent en brouillon.',
+    impact: v.items.filter(i => i.active && i.dropEnabled).map(i => `${i.icon} ${i.names.fr} — ${coDropRate(i.drop)}`), ok: 'Publier cette série' })) return;
+  const { ok, data } = await api('POST', `/api/admin/collections/series/${encodeURIComponent(v.series.id)}/publish`, {
+    note: 'Assistant « Finaliser et publier cette collection »', expectedBasedOn: v.basedOn, confirmDrops: !!cb?.checked });
+  ptMessage('co-wz-msg', ok ? `Version v${data.version} publiée : « ${v.series.names.fr} » seule.` : [data.error, ...(data.details ?? [])].join(' '), ok);
+  if (ok) { await loadCollections(); await coWizardLoad(); }
 }
 
 async function loadCollectionsAudit() {
@@ -11583,6 +11762,7 @@ function stCurrentCard(data) {
     if (theme.collection && !theme.collection.problem) {
       const row = aiEl('div', { class: 'form-actions st-main' });
       stButton(row, '📚 Voir la collection', () => stGoCollection(theme.collection.id));
+      stButton(row, '🧭 Finaliser et publier cette collection', async e => { const o = e?.currentTarget; await stGoCollection(theme.collection.id); coWizardOpen(theme.collection.id, o); });
       card.appendChild(row);
     }
     stThemeFolds(card, theme, { canReroll: false });
@@ -11618,7 +11798,8 @@ function stNextCard(data) {
       loadSeasonThemes();
     }, 'btn btn-sm');
   } else if (t.collection && !t.collection.problem) {
-    stButton(row, '📚 Voir / préparer la collection', () => stGoCollection(t.collection.id), 'btn btn-sm');
+    stButton(row, '🧭 Finaliser et publier cette collection', async e => { const o = e?.currentTarget; await stGoCollection(t.collection.id); coWizardOpen(t.collection.id, o); }, 'btn btn-sm');
+    stButton(row, '📚 Voir / préparer la collection', () => stGoCollection(t.collection.id));
     if (t.collection.toGenerate) {
       stButton(row, `🎨 Illustrer (${t.collection.toGenerate} image${t.collection.toGenerate > 1 ? 's' : ''})`,
         () => document.querySelector('.tab-btn[data-tab="icons"]')?.click());

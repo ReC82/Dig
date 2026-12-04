@@ -1649,6 +1649,12 @@ function renderCollection() {
     title.textContent = `${g.series.icon || '📦'} ${Collection.seriesName(g.series)} · ${n}/${g.items.length}`
       + (seasonInfo ? ' · ' + seasonInfo.name : '');
     section.appendChild(title);
+    if (!g.archived && g.items.some(f => f.refDate)) {
+      const hint = document.createElement('p');
+      hint.className = 'badges-note collection-week-days';
+      hint.textContent = t('collection.week_days');
+      section.appendChild(hint);
+    }
     const list = document.createElement('div');
     list.className = 'collection-series-grid';
     for (const find of g.items) {
@@ -1670,6 +1676,12 @@ function renderCollection() {
       name.className = 'find-name';
       name.textContent = isFound ? Collection.displayName(find) : t('collection.to_discover');
       card.append(icon, name);
+      if (find.refDate && !g.archived) {   // jour de référence de la semaine (inspiration seulement)
+        const day = document.createElement('div');
+        day.className = 'find-day';
+        day.textContent = _refDayShort(find.refDate);
+        card.appendChild(day);
+      }
       card.setAttribute('aria-label', isFound ? Collection.displayName(find) : t('collection.unknown_title'));
       card.addEventListener('click', () => showFindSheet(find, g.series));
       list.appendChild(card);
@@ -1762,6 +1774,13 @@ function showFindSheet(find, series) {
     found = t('collection.found_before');
   }
   const qty = isFound ? Math.max(1, (meta && meta.n) || 1) : 0;
+  // Collection de la semaine (#39, 04/12) : jour de référence visible (sans rien révéler de l'objet) ;
+  // « Pourquoi cet objet ? » sourcé seulement une fois l'objet trouvé (même bloc que les souvenirs #56/#86)
+  const extra = [];
+  if (find.refDate) {
+    extra.push({ text: t('collection.ref_day', { date: _refDayLong(find.refDate) }) });
+    if (!Collection.isArchived(series)) extra.push({ text: t('collection.ref_any_day'), note: true });
+  }
   _openItemSheet({
     found: isFound,
     image: find.image,
@@ -1772,7 +1791,18 @@ function showFindSheet(find, series) {
     foundText: isFound ? `${found} · ${t('collection.quantity', { n: qty })}` : '',
     story: isFound ? Collection.story(find)
       : t(Collection.isArchived(series) ? 'collection.unknown_archived' : 'collection.unknown_story'),
+    extra,
+    lore: find.context ? { explains: find.context, historicDate: null, sourceUrl: find.sourceUrl, sourceTitle: find.sourceTitle } : null,
   }, document.activeElement);
+}
+
+/** « lun. 7 » / « lundi 7 décembre » : jour de référence (date civile, sans fuseau). */
+function _refDate(iso) { return new Date(`${iso}T12:00:00Z`); }
+function _refDayShort(iso) {
+  return _refDate(iso).toLocaleDateString(I18n.intl(), { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+function _refDayLong(iso) {
+  return _refDate(iso).toLocaleDateString(I18n.intl(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 }
 
 /** Fenêtre de fiche commune (collection et événements) : focus piégé sur Fermer, Échap, retour du focus. */
@@ -2736,6 +2766,8 @@ async function _pollSeason() {
     _applyHitLimits(data.config);
     _applyServerEconomy(data.config?.economy);
     if (data.season.id !== GameState.seasonStats.seasonId && GameState.seasonStats.seasonId !== 0) {
+      // Nouvelle saison : sa collection de la semaine n'apparaît au catalogue qu'à sa création (#39)
+      Collection.fetchCatalog(() => { if (isViewActive('collection')) renderCollection(); });
       _applySeasonReset(data.season.id, data.config?.gemsCap ?? 100, _seasonFullName(data.season.name, data.season.theme));
     } else if (GameState.seasonStats.seasonId === 0 && data.season.id) {
       // Premier sync : on enregistre juste l'ID sans reset
@@ -4988,6 +5020,7 @@ function init() {
   setInterval(_refreshPickaxeConfig, 60_000);
   // Collections publiées (#39) : séries, objets, fiches.
   Collection.fetchCatalog(() => { if (isViewActive('collection')) renderCollection(); });
+  setInterval(() => Collection.fetchCatalog(() => { if (isViewActive('collection')) renderCollection(); }), 10 * 60_000);
   setInterval(() => Save.save(),  15_000);
   setInterval(autoDigTick,         1_000);
   setInterval(_playHeartbeat, PLAY_HEARTBEAT_MS);

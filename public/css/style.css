@@ -1813,6 +1813,8 @@ h1 {
 .find-card:not(.found) .find-name { color: #a3a9bb; }
 .find-name { font-size: 0.57rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
 .find-card.found .find-name { color: var(--text); }
+.find-day { font-size: 0.52rem; color: #a3a9bb; line-height: 1.1; text-transform: capitalize; }
+.collection-week-days { margin: 0 0 6px; }
 
 /* Fiche d'objet (#39) */
 #find-modal {

@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 948/948 textes. Absents → français. */
+/* Italian (preview) : 951/951 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -313,11 +313,14 @@ I18n.registerLocale("it", {
   "month_none": "Nessun evento in questo momento.",
   "month_title": "🎉 Ricordi del mese",
   "quantity": "Quantità: {n}",
+  "ref_any_day": "Trovabile ogni giorno della settimana, non solo quel giorno.",
+  "ref_day": "Giorno di riferimento: {date}",
   "series_origins": "Collezione delle origini",
   "to_discover": "Da scoprire",
   "unknown_archived": "Questo oggetto apparteneva a una stagione conclusa: non è stato trovato in tempo.",
   "unknown_story": "Nessuno sa ancora cosa si nasconda qui… Continua a scavare!",
   "unknown_title": "Oggetto non scoperto",
+  "week_days": "Un oggetto per ogni giorno della settimana — tutti trovabili dal lunedì alla domenica.",
   "week_none": "Nessuna collezione questa settimana.",
   "week_title": "📅 Collezione della settimana"
  },
