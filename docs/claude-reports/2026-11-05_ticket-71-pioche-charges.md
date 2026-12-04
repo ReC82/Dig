@@ -398,3 +398,115 @@ Attendu : jeu jamais bloqué, débutants non gênés, frein visible seulement ap
 - Selon la question 1 : limite journalière des recharges (Bloquant MVP si tu veux un frein contre les scripts,
   sinon Après lancement).
 - Après lancement : prix de la pioche dans les règles économiques versionnées de #49.
+
+---
+
+# Section du 04/12/2026 — capacité de base 10 000 charges (décision du propriétaire)
+
+## 1. Ticket
+
+#71 — [P1] Pioche à charges — implémentation bêta et remplacement des skins en boutique —
+https://github.com/ReC82/Dig/issues/71 — décision du propriétaire du 04/12 15:11 UTC :
+https://github.com/ReC82/Dig/issues/71#issuecomment-7415480318
+
+## 2. État réel
+
+**Déployé en production (SHA `883ce2d`, 04/12 16:41 Bruxelles) — en attente de recette.**
+
+## 3. Résultat et changements
+
+Retour de bêta-testeurs : la réserve de 5 000 s'épuisait trop vite. La **capacité de base passe à 10 000 coups**.
+Tout le reste est inchangé : +1 charge / 2 s, seuil de reprise 10 % (= 1 000 désormais), mode Tous, 1 dégât quand
+la pioche est émoussée, jamais bloquée, Auto-Dig, arbres et prix en gemmes, recharges 10/25/50 % et prix par charge,
+boutique, plafond des boosts, règles anti-bot.
+
+- `server/pickaxeCharges.js` : nouvelle décision unique au démarrage `issue71-capacity-10000-2026-12-04`
+  (même mécanisme que `issue71-global-on-2026-11-08`). Appliquée seulement si la pioche est **active pour tous à
+  5 000 / 2 s** ; ignorée si l'arrêt d'urgence (Mode OFF) est actif ou si le panel a fixé une autre capacité.
+  Journalisée dans `admin_config_decisions` et dans le journal de la pioche, jamais rejouée.
+- `test/pickaxe-charges.test.js` : enchaînement des deux décisions, cas production (D1 déjà appliquée), OFF
+  respecté, réglage du panel respecté, jamais rejouée ; nouveau test « capacité 10 000 » (voir § 5).
+- `tools/balance/pickaxe-night-sim.js` : ajout des réglages 10 000 / 2 s (avec ou sans recharges, acheteur niveau 1).
+
+**Capacité = valeur de base, les achats en gemmes sont des multiplicateurs** (vérifié dans le code serveur et
+navigateur) : niveau 1 ×1,5 → 15 000 (au lieu de 7 500), niveau 2 → 22 500, niveau max ×15 → 150 000. L'avantage
+réel des acheteurs est conservé, jamais ramené à 10 000. En production, au 04/12, aucun compte n'a encore acheté de
+niveau (5 réserves observées, toutes niveau 0, max 5 000).
+
+**Aucune charge offerte** : la réserve actuelle de chaque joueur est conservée telle quelle et remonte par la
+recharge normale (+1 / 2 s) jusqu'au nouveau maximum (5 000 → 10 000 en ≈ 2 h 47, y compris hors ligne).
+
+## 4. SHA et procédure de test
+
+- Branche `feature/71-pioche-charges` (`28fefdc`), **develop `883ce2d`**.
+- `npm test` : 1089/1089 sur le SHA exact ; `node --test test/pickaxe-charges.test.js` : 14/14.
+- `node tools/balance/pickaxe-night-sim.js --runs 60` pour les tableaux ci-dessous.
+
+## 5. Vérifications effectuées
+
+Tests automatisés (moteur du navigateur + serveur) :
+- réserve sauvegardée 5 000 → reste 5 000 au passage à 10 000 (aucun ajout), +300 en 10 min hors ligne,
+  plafonnée à 10 000 après 24 h ; seuil de reprise 1 000 ; pioche émoussée = 1 dégât, jamais bloquée ;
+- recharges 10/25/50 % = 1 000 / 2 500 / 5 000 charges, **même prix par charge** (le prix d'une formule double
+  parce qu'elle ajoute deux fois plus de charges) ;
+- observation anti-fraude : une réserve ≤ 5 000 n'est pas signalée, la recharge normale non plus ; un remplissage
+  soudain l'est toujours (`fast_regen`) ;
+- stockage multi-appareils : inchangé (réserve dans la sauvegarde cloud, même compte partout).
+
+Simulation (médianes, 60 saisons de 7 jours, nouveau joueur ; blocs détruits au clic = critère du classement) :
+
+| Profil | 5 000 / 2 s (avant) | **10 000 / 2 s** | 10 000 + recharges +50 % | Acheteur niv. 1 (15 000) |
+|---|---|---|---|---|
+| Occasionnel / débutant | 0 % | **0 %** | 0 % | 0 % |
+| Régulier (1 h/j) | −20 % | **0 %** | 0 % | 0 % |
+| Assidu (3 h/j + 4 h onglet) | −45 % | **−30 %** | −4 % | −19 % |
+| Automatique (Auto-Dig) | 0 % | **0 %** | 0 % | 0 % |
+| Bot nocturne 8 clics/s, 8 h | −65 % | **−63 %** | −6 % | −60 % |
+
+Le frein contre l'autoclicker nocturne reste presque identique (−63 %), le joueur régulier ne perd plus rien.
+Le constat déjà signalé demeure : un bot qui achète des recharges en pièces lève le frein (question 1 du 08/11).
+
+Copie de la base de production : décision appliquée (`{"capacity":5000} → {"capacity":10000}`), empreintes
+`users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques avant/après
+démarrage ; copie supprimée.
+
+Non vérifié humainement : achats réels de recharges en jeu, deux appareils simultanés (couverts par tests).
+
+## 6. Déploiement
+
+- SHA déployé **`883ce2d`** (avance rapide de `main` depuis `63c84ee`), sauvegarde pré-déploiement vérifiée
+  `dig-20261204-164145-pre-deploy-883ce2d.sqlite`.
+- Après déploiement : 2 domaines 200, `/api/version` = `1.0.0+883ce2d`, journal sans erreur, `quick_check` ok,
+  empreintes joueurs identiques à la sauvegarde, `/api/pickaxe/config` = capacité 10 000.
+- **Configuration exacte en production après déploiement** (`pickaxe_charge_settings`, 04/12 15:41:45 UTC) :
+  `{"mode":"on","testers":[],"capacity":10000,"regenSeconds":2,"resumeThreshold":0.1,"capacityMult":[1,1.5,2.25,3.25,4.75,7,10,15],"capacityPrices":[5,10,20,40,80,150,300],"speedMult":[1,0.9,0.8,0.7,0.6,0.5,0.4,0.3],"speedPrices":[5,10,20,40,80,150,300],"refillPacks":[10,25,50],"refillCoinsPerCharge":3,"refillEnabled":true}`
+  — décision `issue71-capacity-10000-2026-12-04` = `applied`, journal n° 2.
+- Chromium en production (invité), 1280×900 et 390×844 : « ⛏ Réserve pleine : 10 000 coups », 0 erreur JS.
+- **Retour arrière** : sans redéploiement, admin → Jeu & progression → 🔋 Pioche à charges → Capacité 5 000 →
+  Enregistrer (journalisé ; la décision n'est jamais rejouée). Arrêt d'urgence : Mode OFF. Code : SHA précédent `63c84ee`.
+
+**Test fonctionnel à faire par le propriétaire (≈ 2 min)** :
+1. Jeu (téléphone puis PC, recharger) : sous le bloc, la jauge indique « x / 10 000 » ; un compte qui était plein
+   à 5 000 affiche ≈ 5 000 + ce qui s'est rechargé depuis (pas 10 000 d'un coup) et remonte de +1 / 2 s.
+2. Mine quelques coups : −1 par coup.
+3. Boutique → « Pioche et entretien » : la recharge +10 % propose 1 000 charges (prix par charge inchangé).
+4. Admin → 🔋 Pioche à charges : Mode Tous, Capacité 10 000, journal « Décision du propriétaire #71 (04/12/2026) ».
+
+Classement : **Bloquant MVP public** (confort des bêta-testeurs pendant la bêta du 07–13/12).
+
+## 7. Choix techniques faits seul
+
+- Décision au démarrage plutôt qu'un clic dans le panel (demandé) ; conditionnée à « Tous, 5 000 / 2 s » pour ne
+  jamais réactiver une pioche coupée en urgence ni écraser un autre réglage du panel.
+- Seule la valeur de base change : les multiplicateurs d'achats restent, ce qui double le maximum des acheteurs
+  (préservation de l'avantage réel demandée), sans toucher aux prix en gemmes.
+- Aucune réserve de joueur modifiée en base ou dans les sauvegardes : remontée par la recharge existante.
+
+## 8. Décisions demandées au propriétaire
+
+Aucune nouvelle décision nécessaire. Restent ouvertes (non bloquantes, du 08/11) : limite journalière des
+recharges en pièces (reco : 3/jour), écarts anti-fraude en observation (reco : oui).
+
+## 9. Reste à réaliser
+
+- Selon la décision sur les recharges : limite journalière (Après lancement pour la bêta entre collègues).
