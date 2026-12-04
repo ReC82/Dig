@@ -2,6 +2,76 @@
 
 Lien : https://github.com/ReC82/Dig/issues/48 — session du 03/11/2026 (nuit).
 
+## Mise à jour du 04/12/2026 (soir) : #48-G — calendrier des collections de la semaine, alertes J-7 / J-1, chance croissante au brouillon
+
+### 1. État réel
+
+**Déployé en production (SHA `8c9af2a`). En attente de recette.** Branche : `feature/48-saisons-thematiques` (commit `ab3ede9`), develop `8c9af2a`. Classement : **Bloquant MVP public** (le défi des collègues dépend de collections hebdomadaires réellement publiées ; l'alerte évite une nouvelle semaine vide sans que personne le voie).
+
+### 2. Demandes du propriétaire traitées
+
+- Audit du 04/12 (#48-G) et rectificatifs du 04/12 15:02 / 15:11 : 7 objets par semaine, visibilité 7/7 publiés contre 0/7, alertes J-7 et J-1, liens directs vers l'assistant, chance croissante au brouillon, aucun appel IA automatique, ligues/classement/points inchangés.
+- **S50 « Grottes et dés »** : déjà publiée par #39 (`8338340`, catalogue v8, 7/7 trouvables à partir du lundi 07/12 01:00 Bruxelles). Elle n'a pas été dupliquée ni modifiée ici ; le calendrier la montre « Prête ».
+- La proposition de planification IA jusqu'à fin 2027 (commentaire du 04/12 15:05) est un **cadrage futur** : rien n'a été généré ni dépensé. Le cadrage chiffré est suivi dans #56-O (`4e5f1d5`).
+
+### 3. Changements réalisés
+
+- `server/seasonThemes.js` :
+  - `preparationCalendar(now)` (lecture seule), exposé dans `GET /api/admin/season-themes` (`plan`). Il couvre la semaine en cours et les 3 suivantes. Pour chaque semaine : thème, série liée (série du thème, sinon série rattachée à la saison ou à la semaine), objets publiés et **trouvables sur 7**, objets du brouillon, images, chance croissante appliquée ou non.
+  - États : `ready` (publiée, 7/7 trouvables), `partial`, `draft`, `none` (« Pas de collection cette semaine »).
+  - Alertes : urgente si la semaine a commencé ou commence dans 1 jour au plus (J-1) ; avertissement à J-7 ; information au-delà.
+  - Aucune série n'est créée, aucune IA n'est appelée, rien n'est écrit.
+  - **Chance croissante par défaut** : quand un pack de saison importe sa collection au brouillon, le barème « croissant » du 04/11 lui est appliqué (`applyPresetToDraft`). Seules les chances changent : pas de « Drop activé », pas de publication. Le journal enregistre l'événement `preset`. La publication reste une action de l'admin, via l'assistant #39.
+- Admin → 📊 Ligues & Saisons → carte 🎭 : nouveau bloc **« 📅 Collections de la semaine — 7 objets par semaine »** au-dessus des deux cartes. Chaque semaine a une pastille (Prête / Incomplète / Brouillon — non publiée / Pas de collection) et une ligne d'alerte, avec bord rouge si l'alerte est urgente et orange à J-7. Bouton **« 🧭 Finaliser et publier cette collection »** (assistant #39), ou « 📚 Préparer 7 objets dans Collections » s'il n'y a pas de série. Le jeu affichait déjà « Pas de collection cette semaine. » (#39-N, 4 langues).
+- Tests : nouveau `test/season-prep-calendar-48g.test.js`. Il vérifie le barème au brouillon (non trouvable, version publiée inchangée), la semaine en cours sans série (urgente), J-7 puis J-1 sur un brouillon, une publication à 6/7 « incomplète », puis 7/7 « prête » sans alerte, la lecture sans écriture et l'absence d'appel IA ou réseau. `test/collection-season-week.test.js` est adapté : avec la chance croissante par défaut, le rare et le légendaire d'un pack sont tirés par le serveur. Le test le vérifie explicitement. Essai navigateur : `test/e2e/season-prep-48g.e2e.js`.
+
+### 4. SHA et procédure de test
+
+- develop `8c9af2a` (merge de `ab3ede9`). Commandes : `npm test` ; `node --test test/season-prep-calendar-48g.test.js`.
+- Essai navigateur sur une copie de la base de production (port 3101), à 1280 et 390 px : 4 lignes, aucun débordement, aucune erreur JS, l'assistant s'ouvre depuis la ligne d'une semaine. Résultat sur l'état réel :
+  - **W49 (en cours)** : Saint-Nicolas en brouillon, 6 objets, 2/6 images, alerte urgente. Saint-Nicolas n'est volontairement pas publiée (consigne du 04/12).
+  - **W50** : « Prête », 7/7 trouvables, chance croissante ✓.
+  - **W51 (14/12) et W52 (21/12)** : « Pas de collection », avec une alerte d'information qui passera à J-7 lundi 07/12.
+
+### 5. Vérifications, limites, données joueurs
+
+- `npm test` : 1109/1109 sur develop et sur la release.
+- Copie de la base de production démarrée en mode production : `/health` OK, version `8c9af2a`, empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` identiques avant et après.
+- Aucune migration, aucune table ni colonne ajoutée. Catalogue publié inchangé (v8).
+- La chance croissante par défaut ne touche aujourd'hui aucune donnée de production : les 3 packs existants sont déjà utilisés. Elle s'appliquera au prochain pack ajouté.
+- Limites :
+  - les alertes s'affichent dans le panel uniquement, sans e-mail ni notification ;
+  - 4 semaines d'horizon ;
+  - S51 et S52 n'ont aucun contenu : rien n'a été inventé.
+
+### 6. Déploiement
+
+- **SHA déployé `8c9af2a`** le 04/12 à 19:44 (Bruxelles). Sauvegarde vérifiée : `~/backups/dig/dig-20261204-194431-pre-deploy-8c9af2a.sqlite`.
+- Les 2 domaines répondent 200 avec `1.0.0+8c9af2a`. Journal propre, `quick_check` ok, empreintes joueurs identiques à la sauvegarde. Aucune génération IA n'était en cours.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 8338340` puis redémarrage. Code seul, aucune donnée à restaurer.
+- **Test fonctionnel (≈ 2 min, PC puis téléphone)** : /admin/ (Ctrl+F5) → 📊 Ligues & Saisons → carte 🎭, bloc « 📅 Collections de la semaine ». Résultat attendu :
+  - W49 (en cours) : « Brouillon — non publiée », bord rouge, « ⚠️ Semaine en cours… série en brouillon » ;
+  - W50 : « Prête », « 7/7 objets trouvables en jeu », chance croissante ✓ ;
+  - W51 et W52 : « Pas de collection » ;
+  - clic sur « 🧭 Finaliser et publier cette collection » de W50 : l'assistant #39 s'ouvre sur « Le Butin des Grottes et des Dés ». Ne rien publier.
+
+### 7. Choix techniques faits seul
+
+- « Prête » exige **7 objets publiés et trouvables** (règle ferme du 04/12). Une série publiée de 6 objets est « Incomplète », pas prête.
+- Les images ne comptent pas dans l'état (emojis admis, commentaire du 04/12 15:11). Elles sont seulement affichées.
+- Au brouillon d'un pack, seul le barème est appliqué, pas « Drop activé ». Rendre les objets trouvables reste le geste explicite de l'assistant #39.
+- Le calcul se fait à la lecture, sans tâche planifiée ni notification. Il ne crée aucun risque d'écriture ni d'envoi.
+
+### 8. Décisions demandées au propriétaire
+
+1. **S51 (14–20/12) et S52 (21–27/12)** : aucune série. Faut-il préparer 7 objets par semaine, rédigés en fichier sans coût IA comme S50, et publiés avec votre accord ? Recommandation : oui pour S51 avant le 07/12, qui sera la date de l'alerte J-7. Cela relève de #39.
+2. Les autres questions en suspens de ce ticket (seuil de promotion, 4ᵉ pack) sont devenues obsolètes ou ont été remplacées par la question 1. Aucune autre décision n'est nécessaire.
+
+### 9. Restant à réaliser
+
+- Contenu des semaines S51 et suivantes : #39, ou la planification IA 2027 (#56-O), après décision de budget.
+- Après lancement : alerte J-7 envoyée par notification ou e-mail à l'admin ; horizon configurable.
+
 ## Mise à jour du 03/11/2026 (midi) : recette #48-D — onglet Saison du joueur plus lisible
 
 ### 1. État réel
