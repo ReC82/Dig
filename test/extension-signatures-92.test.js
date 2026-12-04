@@ -22,7 +22,12 @@ const seasons = require('../server/seasons');
 const ext     = require('../server/extensionSignatures');
 
 const ROOT = path.join(__dirname, '..');
-const T0 = Date.UTC(2026, 10, 9, 8, 0, 0);
+// Horloge relative à aujourd'hui : une saison figée (novembre 2026) était close par la rotation
+// automatique une fois passée, et les sauvegardes du test étaient alors refusées (décalage de saison).
+const T0 = Math.floor(Date.now() / 60_000) * 60_000 - 60 * 60_000;
+const sqlUtc = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+const SEASON_START = sqlUtc(T0 - 2 * 86_400_000);
+const SEASON_END   = sqlUtc(T0 + 7 * 86_400_000);
 let seasonId;
 let seq = 0;
 
@@ -49,8 +54,8 @@ function save(userId, nowMs, clicks, e) {
 
 test.before(() => {
   db.initDb();
-  const s = db.getActiveSeason() ?? db.createSeason('Test #92', '2026-11-01 00:00:00', '2026-11-30 23:59:59', 'active');
-  db.getDb().prepare(`UPDATE seasons SET start_at = '2026-11-01 00:00:00', end_at = '2026-11-30 23:59:59' WHERE id = ?`).run(s.id);
+  const s = db.getActiveSeason() ?? db.createSeason('Test #92', SEASON_START, SEASON_END, 'active');
+  db.getDb().prepare('UPDATE seasons SET start_at = ?, end_at = ? WHERE id = ?').run(SEASON_START, SEASON_END, s.id);
   seasonId = s.id;
 });
 
