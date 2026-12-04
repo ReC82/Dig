@@ -2,6 +2,265 @@
 
 Lien : https://github.com/ReC82/Dig/issues/81 — branche `feature/81-degats-decimaux`.
 
+## 0000. Session du 04/12/2026 (17:40, Bruxelles) — micro-bonus des souvenirs ACTIFS EN JEU
+
+Cette session applique la [décision ferme du propriétaire du 04/12](https://github.com/ReC82/Dig/issues/81#issuecomment-7415481547) et sa [précision sur les doubles](https://github.com/ReC82/Dig/issues/81#issuecomment-7415764104). Ces deux commentaires remplacent la [demande du 10/11](https://github.com/ReC82/Dig/issues/81#issuecomment-6767801844), qui prévoyait un barème « en brouillon, sans rien activer ».
+
+La décision du propriétaire :
+- les micro-bonus de chaque souvenir mensuel possédé sont actifs **tout de suite**, en bêta ;
+- aucune nouvelle approbation n'est demandée, et les questions A/B/C ne sont pas reposées ;
+- en cas de déséquilibre, on rééquilibre.
+
+### État réel
+
+**Déployé en production (SHA `7fd28df`), en attente de recette.**
+- Les bonus des souvenirs sont **actifs**.
+- 61 souvenirs sur 61 ont chacun un effet : 30 pour Novembre, 31 pour Noël.
+- Aujourd'hui, 4 joueurs possèdent au moins un souvenir d'un événement public.
+
+### Ce qui change
+
+**Règles, vérifiées par des tests automatiques :**
+- **Un seul bonus par TYPE de souvenir possédé.** Posséder ×1, ×2 ou ×20 exemplaires donne le même bonus.
+  - Un exemplaire reçu d'un autre type (échange #93) ajoute son bonus.
+  - La possession vient de `souvenirInventory.quantities`, déjà utilisé par #93. Rien n'est réimplémenté.
+- **Pas de bonus** pour :
+  - un objet non découvert : la carte « ? » n'affiche rien ;
+  - un événement « test » ;
+  - les collections hebdomadaires ;
+  - un invité.
+- **Deux effets seulement**, tous deux déjà gérés par le moteur :
+  - `damage_flat` : dégâts ajoutés à un **coup manuel**. Ils ne s'appliquent ni à l'Auto-Dig ni à la pioche émoussée (#71).
+  - `coins_pct` : % de pièces gagnées sur les blocs détruits. Les fractions de pièce sont reportées d'un bloc à l'autre et jamais arrondies vers le haut : +0,2 % de 5 pièces ne donne pas +1 pièce par bloc.
+- **Aucun effet** sur les gemmes, les fragments, les coffres, les chances des souvenirs, les CAPTCHA, les suspensions, le mode de classement ni les achats. Aucun bonus n'est consommable ni limité à « 15 minutes ».
+- **Plafonds globaux**, pour tous les souvenirs, futurs mois compris : **+0,02 dégât par coup** et **+2 % de pièces**. La puissance ne grandit donc plus avec les mois.
+- **Barème figé par souvenir** : chaque effet est attaché à l'identifiant stable du souvenir (table `souvenir_effects`, ajout seul).
+  - Ajouter un objet ou un mois ne change jamais l'effet d'un souvenir déjà attribué.
+  - Les futurs événements mensuels publics reçoivent leurs effets automatiquement, au démarrage puis toutes les heures.
+- **Interrupteur global** `souvenir_bonus_mode` :
+  - Il est réglé sur ON par la décision `issue81-souvenir-bonus-on-2026-12-04`, appliquée une seule fois et journalisée dans `admin_config_decisions`.
+  - **Arrêt d'urgence** : Admin → ✨ Micro-bonus → « ⛔ Arrêter tous les bonus de souvenirs ». L'action demande une confirmation et est journalisée dans `souvenir_effect_log`.
+- Les **brouillons ✨** ne sont jamais transmis au jeu. Leur fiche le dit, et le test `souvenir-bonus-81` le vérifie.
+
+**Barème v1, par rareté.** Les effets sont distincts au sein d'une rareté et attribués dans l'ordre d'affichage. La force moyenne augmente avec la rareté (vérifié par un test).
+
+| Rareté | Effets possibles |
+|---|---|
+| Commun | +0,2 à +0,5 % de pièces : tous les blocs, une famille (terre, pierre, minerai, coffre), le week-end ou le mercredi |
+| Peu commun | +0,3 à +0,8 % de pièces (tous les blocs, un jour, minerai, gemme) ou +0,01 dégât sur une famille (terre, pierre, minerai) |
+| Rare | +0,02 dégât sur tous les blocs **un jour par semaine**, ou +0,5 % / +1 % (week-end) / +0,8 % (minerai) de pièces |
+| Épique | +0,01 dégât permanent, +0,02 le week-end ou sur les minerais, ou +0,8 % / +1,5 % (week-end) de pièces |
+| Légendaire | +0,02 dégât permanent (le plafond à lui seul), ou +1 % / +1,2 % de pièces |
+
+**Côté joueur** (FR/EN/NL/ES/IT) : Collection → 🎉 Souvenirs du mois.
+- Un encadré « ✨ Bonus de tes souvenirs » indique :
+  - le nombre de souvenirs avec un bonus ;
+  - ce qui s'applique **maintenant** (exemple : « +0,02 dégât par coup et +2 % de pièces ») ;
+  - la règle « un bonus par type » et les plafonds ;
+  - une liste repliable de chaque souvenir, avec son effet et « Actif actuellement » ou « Inactif — actif les samedis et dimanches ».
+- ✨ sur chaque carte possédée qui a un bonus.
+- Ligne « ✨ Bonus : … » dans la fiche du souvenir.
+- Les bonus sont rechargés au démarrage, après chaque découverte et toutes les 10 minutes.
+
+**Côté admin** : ✨ Micro-bonus → nouvelle carte « 🎁 Bonus des souvenirs d'événements — EN JEU ».
+- Le statut réel, et le bouton d'arrêt ou de réactivation.
+- Les règles et le pire écart simulé.
+- La simulation complète, repliée.
+- Le catalogue de 61 lignes, replié : effet, gain réel chiffré, détenteurs.
+- Dans la fiche d'un souvenir (🎉 Événements), l'effet **EN JEU** s'affiche en tête. Les anciennes variantes A/B y sont marquées « études, jamais appliquées ».
+
+**Sécurité :**
+- `MAX_CLICK_DAMAGE` (budget anti-bot #25) passe de 25 à **25,02**, plafond de dégâts compris.
+- Le jeu ne reçoit les bonus que par `GameState.setEventBonuses`. Cette fonction valide chaque effet et ramène les plafonds à `SOUVENIR_CAPS` au plus. Un test vérifie que c'est la seule entrée.
+
+### Catalogue complet en vigueur et simulation
+
+#### 🏛️ Novembre déterre l'Histoire (30 souvenirs)
+
+| Souvenir | Rareté | Effet en jeu (FR) | EN | Gain réel seul : débutant 15 m pioche 1 / moyen 60 m pioche 3 / pire cas 100 m pioche 1 | Détenteurs |
+|---|---|---|---|---|---|
+| 🪜 L'échelle de Michel-Ange | Peu commun | +0,3 % de pièces sur tous les blocs | +0.3% coins on every block | +0,3 % pièces (≈ 3 / 1 000) · +0,3 % pièces (≈ 3 / 1 000) · +0,3 % pièces (≈ 3 / 1 000) | 0 |
+| 🔩 Le boulon orbital | Rare | +0,02 dégât par coup sur tous les blocs — les lundis | +0.02 damage per hit on every block — on Mondays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 0 |
+| 🎩 Le bicorne cabossé | Commun | +0,2 % de pièces sur tous les blocs | +0.2% coins on every block | +0,2 % pièces (≈ 2 / 1 000) · +0,2 % pièces (≈ 2 / 1 000) · +0,2 % pièces (≈ 2 / 1 000) | 1 |
+| 🗳️ Le bulletin du changement | Peu commun | +0,01 dégât par coup sur les blocs de la catégorie « Terre » | +0.01 damage per hit on “Dirt” blocks | 0 % blocs (jour actif 0 %) · 0 % blocs (jour actif 0 %) · +0,02 % blocs (jour actif +0,02 %) | 1 |
+| 🧨 La mèche de Fawkes | Peu commun | +0,6 % de pièces sur tous les blocs — les lundis | +0.6% coins on every block — on Mondays | +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) | 0 |
+| 🎼 La baguette de Tchaïkovski | Rare | +0,5 % de pièces sur tous les blocs | +0.5% coins on every block | +0,5 % pièces (≈ 5 / 1 000) · +0,5 % pièces (≈ 5 / 1 000) · +0,5 % pièces (≈ 5 / 1 000) | 1 |
+| 🧪 Le tube de Marie Curie | Légendaire | +0,02 dégât par coup sur tous les blocs | +0.02 damage per hit on every block | +0,89 % blocs (jour actif +0,89 %) · +0,4 % blocs (jour actif +0,4 %) · +1,93 % blocs (jour actif +1,93 %) | 0 |
+| 🖼️ Le cadre du Louvre lointain | Commun | +0,3 % de pièces sur les blocs de la catégorie « Terre » | +0.3% coins on “Dirt” blocks | +0,01 % pièces (≈ 0,1 / 1 000) · 0 % pièces (≈ 0 / 1 000) · 0 % pièces (≈ 0 / 1 000) | 0 |
+| 🧱 La brique de la liberté | Épique | +0,01 dégât par coup sur tous les blocs | +0.01 damage per hit on every block | 0 % blocs (jour actif 0 %) · +0,18 % blocs (jour actif +0,18 %) · +0,87 % blocs (jour actif +0,87 %) | 0 |
+| 🔬 Le microscope qui louche | Peu commun | +0,01 dégât par coup sur les blocs de la catégorie « Pierre » | +0.01 damage per hit on “Stone” blocks | 0 % blocs (jour actif 0 %) · +0,12 % blocs (jour actif +0,12 %) · +0,56 % blocs (jour actif +0,56 %) | 0 |
+| 🌺 Le coquelicot de mémoire | Rare | +0,02 dégât par coup sur tous les blocs — les mercredis | +0.02 damage per hit on every block — on Wednesdays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 0 |
+| 🪐 L'anneau de Saturne | Rare | +0,02 dégât par coup sur tous les blocs — les jeudis | +0.02 damage per hit on every block — on Thursdays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 2 |
+| 🙂 Le sourire de secours | Commun | +0,3 % de pièces sur les blocs de la catégorie « Pierre » | +0.3% coins on “Stone” blocks | +0,09 % pièces (≈ 0,9 / 1 000) · +0,03 % pièces (≈ 0,3 / 1 000) · +0,03 % pièces (≈ 0,3 / 1 000) | 0 |
+| 🦷 La dent du cachalot lettré | Rare | +1 % de pièces sur tous les blocs — les samedis et dimanches | +1% coins on every block — on Saturdays and Sundays | +0,29 % pièces (≈ 2,9 / 1 000) · +0,29 % pièces (≈ 2,9 / 1 000) · +0,29 % pièces (≈ 2,9 / 1 000) | 0 |
+| 🧭 Le compas de Kepler | Épique | +0,8 % de pièces sur tous les blocs | +0.8% coins on every block | +0,8 % pièces (≈ 8 / 1 000) · +0,8 % pièces (≈ 8 / 1 000) · +0,8 % pièces (≈ 8 / 1 000) | 0 |
+| 🏳️ Le drapeau du compromis | Commun | +0,4 % de pièces sur tous les blocs — les samedis et dimanches | +0.4% coins on every block — on Saturdays and Sundays | +0,11 % pièces (≈ 1,1 / 1 000) · +0,11 % pièces (≈ 1,1 / 1 000) · +0,11 % pièces (≈ 1,1 / 1 000) | 1 |
+| 👑 La couronne d'Élisabeth | Épique | +0,02 dégât par coup sur tous les blocs — les samedis et dimanches | +0.02 damage per hit on every block — on Saturdays and Sundays | +0,26 % blocs (jour actif +0,89 %) · +0,11 % blocs (jour actif +0,4 %) · +0,55 % blocs (jour actif +1,93 %) | 0 |
+| 🧁 La madeleine de Proust | Peu commun | +0,5 % de pièces sur les blocs de la catégorie « Minerai » | +0.5% coins on “Ore” blocks | +0,11 % pièces (≈ 1,1 / 1 000) · +0,12 % pièces (≈ 1,2 / 1 000) · +0,1 % pièces (≈ 1 / 1 000) | 0 |
+| ☎️ Le combiné de Genève | Rare | +0,02 dégât par coup sur tous les blocs — les vendredis | +0.02 damage per hit on every block — on Fridays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 1 |
+| 🪀 La toupie des enfants | Commun | +0,3 % de pièces sur les blocs de la catégorie « Minerai » | +0.3% coins on “Ore” blocks | +0,07 % pièces (≈ 0,7 / 1 000) · +0,07 % pièces (≈ 0,7 / 1 000) · +0,06 % pièces (≈ 0,6 / 1 000) | 0 |
+| 🪶 La plume de Voltaire | Rare | +0,8 % de pièces sur les blocs de la catégorie « Minerai » | +0.8% coins on “Ore” blocks | +0,18 % pièces (≈ 1,8 / 1 000) · +0,2 % pièces (≈ 2 / 1 000) · +0,16 % pièces (≈ 1,6 / 1 000) | 0 |
+| 🪖 Le képi gigantesque | Peu commun | +0,6 % de pièces sur tous les blocs — les vendredis | +0.6% coins on every block — on Fridays | +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) | 1 |
+| 🌌 La galaxie de poche | Légendaire | +1 % de pièces sur tous les blocs | +1% coins on every block | +1 % pièces (≈ 10 / 1 000) · +1 % pièces (≈ 10 / 1 000) · +1 % pièces (≈ 10 / 1 000) | 0 |
+| 🔍 La lentille de Spinoza | Peu commun | +0,01 dégât par coup sur les blocs de la catégorie « Minerai » | +0.01 damage per hit on “Ore” blocks | 0 % blocs (jour actif 0 %) · +0,04 % blocs (jour actif +0,04 %) · +0,2 % blocs (jour actif +0,2 %) | 0 |
+| 🖍️ La craie de la relativité | Épique | +1,5 % de pièces sur tous les blocs — les samedis et dimanches | +1.5% coins on every block — on Saturdays and Sundays | +0,43 % pièces (≈ 4,3 / 1 000) · +0,43 % pièces (≈ 4,3 / 1 000) · +0,43 % pièces (≈ 4,3 / 1 000) | 0 |
+| 🗝️ La clé du pharaon enrhumé | Rare | +0,02 dégât par coup sur tous les blocs — les dimanches | +0.02 damage per hit on every block — on Sundays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 0 |
+| 📜 Le testament d'Alfred | Rare | +0,02 dégât par coup sur tous les blocs — les samedis | +0.02 damage per hit on every block — on Saturdays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 0 |
+| 🦅 L'aigle sur la roche | Peu commun | +0,8 % de pièces sur les blocs de la catégorie « Gemme » | +0.8% coins on “Gem” blocks | 0 % pièces (≈ 0 / 1 000) · +0,28 % pièces (≈ 2,8 / 1 000) · +0,4 % pièces (≈ 4 / 1 000) | 1 |
+| ⚽ Le ballon de 1899 | Peu commun | +0,6 % de pièces sur tous les blocs — les mardis | +0.6% coins on every block — on Tuesdays | +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) | 1 |
+| 🎀 Le nœud papillon de Churchill | Épique | +0,02 dégât par coup sur les blocs de la catégorie « Minerai » | +0.02 damage per hit on “Ore” blocks | +0,11 % blocs (jour actif +0,11 %) · +0,09 % blocs (jour actif +0,09 %) · +0,43 % blocs (jour actif +0,43 %) | 0 |
+
+#### 🎄 Noël sous la mine (31 souvenirs)
+
+| Souvenir | Rareté | Effet en jeu (FR) | EN | Gain réel seul : débutant 15 m pioche 1 / moyen 60 m pioche 3 / pire cas 100 m pioche 1 | Détenteurs |
+|---|---|---|---|---|---|
+| 🪨 Charbon du Père Noël | Commun | +0,2 % de pièces sur tous les blocs | +0.2% coins on every block | +0,2 % pièces (≈ 2 / 1 000) · +0,2 % pièces (≈ 2 / 1 000) · +0,2 % pièces (≈ 2 / 1 000) | 0 |
+| 🎀 Bout de guirlande souterraine | Peu commun | +0,3 % de pièces sur tous les blocs | +0.3% coins on every block | +0,3 % pièces (≈ 3 / 1 000) · +0,3 % pièces (≈ 3 / 1 000) · +0,3 % pièces (≈ 3 / 1 000) | 0 |
+| 🔔 Clochette fêlée de renne | Rare | +0,02 dégât par coup sur tous les blocs — les lundis | +0.02 damage per hit on every block — on Mondays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 0 |
+| 🔮 Boule à neige fossilisée | Épique | +0,01 dégât par coup sur tous les blocs | +0.01 damage per hit on every block | 0 % blocs (jour actif 0 %) · +0,18 % blocs (jour actif +0,18 %) · +0,87 % blocs (jour actif +0,87 %) | 0 |
+| 🗺️ Itinéraire du traîneau (raturé) | Légendaire | +0,02 dégât par coup sur tous les blocs | +0.02 damage per hit on every block | +0,89 % blocs (jour actif +0,89 %) · +0,4 % blocs (jour actif +0,4 %) · +1,93 % blocs (jour actif +1,93 %) | 0 |
+| 👑 Couronne de papier du pétard | Commun | +0,3 % de pièces sur les blocs de la catégorie « Terre » | +0.3% coins on “Dirt” blocks | +0,01 % pièces (≈ 0,1 / 1 000) · 0 % pièces (≈ 0 / 1 000) · 0 % pièces (≈ 0 / 1 000) | 0 |
+| 🫀 Cœur en pain d'épice recollé | Peu commun | +0,01 dégât par coup sur les blocs de la catégorie « Terre » | +0.01 damage per hit on “Dirt” blocks | 0 % blocs (jour actif 0 %) · 0 % blocs (jour actif 0 %) · +0,02 % blocs (jour actif +0,02 %) | 1 |
+| 🪔 Lampe de mineur de la Sainte-Barbe | Épique | +0,8 % de pièces sur tous les blocs | +0.8% coins on every block | +0,8 % pièces (≈ 8 / 1 000) · +0,8 % pièces (≈ 8 / 1 000) · +0,8 % pièces (≈ 8 / 1 000) | 0 |
+| 🎶 Boîte à musique enrayée | Rare | +0,5 % de pièces sur tous les blocs | +0.5% coins on every block | +0,5 % pièces (≈ 5 / 1 000) · +0,5 % pièces (≈ 5 / 1 000) · +0,5 % pièces (≈ 5 / 1 000) | 0 |
+| 🧦 Chaussette dépareillée de cheminée | Commun | +0,3 % de pièces sur les blocs de la catégorie « Pierre » | +0.3% coins on “Stone” blocks | +0,09 % pièces (≈ 0,9 / 1 000) · +0,03 % pièces (≈ 0,3 / 1 000) · +0,03 % pièces (≈ 0,3 / 1 000) | 1 |
+| 🕯️ Lumignon tombé de la fenêtre | Peu commun | +0,6 % de pièces sur tous les blocs — les lundis | +0.6% coins on every block — on Mondays | +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) | 0 |
+| 🖱️ Souris du lutin informaticien | Rare | +0,02 dégât par coup sur tous les blocs — les mercredis | +0.02 damage per hit on every block — on Wednesdays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 0 |
+| 🏅 Médaille en chocolat du meilleur lutin | Rare | +0,02 dégât par coup sur tous les blocs — les jeudis | +0.02 damage per hit on every block — on Thursdays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 1 |
+| ✉️ Lettre au Père Noël tombée du sac | Peu commun | +0,01 dégât par coup sur les blocs de la catégorie « Pierre » | +0.01 damage per hit on “Stone” blocks | 0 % blocs (jour actif 0 %) · +0,12 % blocs (jour actif +0,12 %) · +0,56 % blocs (jour actif +0,56 %) | 1 |
+| 📻 Talkie-walkie des rennes | Peu commun | +0,5 % de pièces sur les blocs de la catégorie « Minerai » | +0.5% coins on “Ore” blocks | +0,11 % pièces (≈ 1,1 / 1 000) · +0,12 % pièces (≈ 1,2 / 1 000) · +0,1 % pièces (≈ 1 / 1 000) | 0 |
+| 🕯️ Couronne de bougies de sainte Lucie | Rare | +1 % de pièces sur tous les blocs — les samedis et dimanches | +1% coins on every block — on Saturdays and Sundays | +0,29 % pièces (≈ 2,9 / 1 000) · +0,29 % pièces (≈ 2,9 / 1 000) · +0,29 % pièces (≈ 2,9 / 1 000) | 0 |
+| 🧭 Boussole qui cherche le pôle Nord | Épique | +0,02 dégât par coup sur tous les blocs — les samedis et dimanches | +0.02 damage per hit on every block — on Saturdays and Sundays | +0,26 % blocs (jour actif +0,89 %) · +0,11 % blocs (jour actif +0,4 %) · +0,55 % blocs (jour actif +1,93 %) | 0 |
+| 📕 Dictionnaire lutin–humain | Peu commun | +0,6 % de pièces sur tous les blocs — les vendredis | +0.6% coins on every block — on Fridays | +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) | 0 |
+| 🎼 Partition de chant de Noël grignotée | Commun | +0,4 % de pièces sur tous les blocs — les samedis et dimanches | +0.4% coins on every block — on Saturdays and Sundays | +0,11 % pièces (≈ 1,1 / 1 000) · +0,11 % pièces (≈ 1,1 / 1 000) · +0,11 % pièces (≈ 1,1 / 1 000) | 0 |
+| ✈️ Hélice de traîneau expérimental | Rare | +0,02 dégât par coup sur tous les blocs — les vendredis | +0.02 damage per hit on every block — on Fridays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 0 |
+| 🧶 Pull de Noël qui gratte | Commun | +0,3 % de pièces sur les blocs de la catégorie « Minerai » | +0.3% coins on “Ore” blocks | +0,07 % pièces (≈ 0,7 / 1 000) · +0,07 % pièces (≈ 0,7 / 1 000) · +0,06 % pièces (≈ 0,6 / 1 000) | 1 |
+| ⛓️ Chaîne du fantôme de Marley | Légendaire | +1 % de pièces sur tous les blocs | +1% coins on every block | +1 % pièces (≈ 10 / 1 000) · +1 % pièces (≈ 10 / 1 000) · +1 % pièces (≈ 10 / 1 000) | 1 |
+| 🎅 Bonnet du Père Noël troué | Peu commun | +0,01 dégât par coup sur les blocs de la catégorie « Minerai » | +0.01 damage per hit on “Ore” blocks | 0 % blocs (jour actif 0 %) · +0,04 % blocs (jour actif +0,04 %) · +0,2 % blocs (jour actif +0,2 %) | 0 |
+| 🪵 Bûche de Noël pétrifiée | Rare | +0,8 % de pièces sur les blocs de la catégorie « Minerai » | +0.8% coins on “Ore” blocks | +0,18 % pièces (≈ 1,8 / 1 000) · +0,2 % pièces (≈ 2 / 1 000) · +0,16 % pièces (≈ 1,6 / 1 000) | 0 |
+| 🎁 Le paquet jamais livré | Légendaire | +1,2 % de pièces sur tous les blocs | +1.2% coins on every block | +1,2 % pièces (≈ 12 / 1 000) · +1,2 % pièces (≈ 12 / 1 000) · +1,2 % pièces (≈ 12 / 1 000) | 0 |
+| 📦 Carton d'emballage vide | Commun | +0,5 % de pièces sur les blocs de la catégorie « Coffre » | +0.5% coins on “Chest” blocks | +0,22 % pièces (≈ 2,2 / 1 000) · +0,15 % pièces (≈ 1,5 / 1 000) · +0,1 % pièces (≈ 1 / 1 000) | 1 |
+| 📓 Carnet sur l'évolution des rennes | Épique | +1,5 % de pièces sur tous les blocs — les samedis et dimanches | +1.5% coins on every block — on Saturdays and Sundays | +0,43 % pièces (≈ 4,3 / 1 000) · +0,43 % pièces (≈ 4,3 / 1 000) · +0,43 % pièces (≈ 4,3 / 1 000) | 0 |
+| 🎞️ Bobine du film de la tournée | Rare | +0,02 dégât par coup sur tous les blocs — les dimanches | +0.02 damage per hit on every block — on Sundays | +0,13 % blocs (jour actif +0,89 %) · +0,06 % blocs (jour actif +0,4 %) · +0,28 % blocs (jour actif +1,93 %) | 0 |
+| 🗝️ Clé universelle des cheminées | Épique | +0,02 dégât par coup sur les blocs de la catégorie « Minerai » | +0.02 damage per hit on “Ore” blocks | +0,11 % blocs (jour actif +0,11 %) · +0,09 % blocs (jour actif +0,09 %) · +0,43 % blocs (jour actif +0,43 %) | 0 |
+| 🦴 Bréchet porte-bonheur du repas | Peu commun | +0,8 % de pièces sur les blocs de la catégorie « Gemme » | +0.8% coins on “Gem” blocks | 0 % pièces (≈ 0 / 1 000) · +0,28 % pièces (≈ 2,8 / 1 000) · +0,4 % pièces (≈ 4 / 1 000) | 0 |
+| 🍾 Bouchon du réveillon | Peu commun | +0,6 % de pièces sur tous les blocs — les mardis | +0.6% coins on every block — on Tuesdays | +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) · +0,09 % pièces (≈ 0,9 / 1 000) | 0 |
+
+#### Simulation (moteur réel, Chance incluse, PV et nature tirés séparément #32)
+
+| Souvenirs possédés | Ordre | Somme brute | Débutant 15 m p1 | Moyen 60 m p3 | Haut niveau 150 m p10 | Pire cas 100 m p1 |
+|---|---|---|---|---|---|---|
+| 1 | typique | +0,01 dégât, +0 % pièces | blocs 0 % (max 0 %), pièces 0 % — sans plafond : 0 % / 0 % | blocs +0,18 % (max +0,18 %), pièces 0 % — sans plafond : +0,18 % / 0 % | blocs 0 % (max 0 %), pièces 0 % — sans plafond : 0 % / 0 % | blocs +0,87 % (max +0,87 %), pièces 0 % — sans plafond : +0,87 % / 0 % |
+| 1 | le plus fort | +0,02 dégât, +0 % pièces | blocs +0,89 % (max +0,89 %), pièces 0 % — sans plafond : +0,89 % / 0 % | blocs +0,4 % (max +0,4 %), pièces 0 % — sans plafond : +0,4 % / 0 % | blocs +0,02 % (max +0,02 %), pièces 0 % — sans plafond : +0,02 % / 0 % | blocs +1,93 % (max +1,93 %), pièces 0 % — sans plafond : +1,93 % / 0 % |
+| 5 | typique | +0,01 dégât, +1 % pièces | blocs 0 % (max 0 %), pièces +0,71 % — sans plafond : 0 % / +0,71 % | blocs +0,18 % (max +0,18 %), pièces +0,7 % — sans plafond : +0,18 % / +0,7 % | blocs 0 % (max 0 %), pièces +0,7 % — sans plafond : 0 % / +0,7 % | blocs +0,87 % (max +0,87 %), pièces +0,7 % — sans plafond : +0,87 % / +0,7 % |
+| 5 | le plus fort | +0,04 dégât, +3,2 % pièces | blocs +0,89 % (max +0,89 %), pièces +2 % — sans plafond : +2,79 % / +3,2 % | blocs +0,4 % (max +0,4 %), pièces +2 % — sans plafond : +1,25 % / +3,2 % | blocs +0,02 % (max +0,02 %), pièces +2 % — sans plafond : +0,06 % / +3,2 % | blocs +1,93 % (max +1,93 %), pièces +2 % — sans plafond : +3,77 % / +3,2 % |
+| 10 | typique | +0,01 dégât, +2,6 % pièces | blocs 0 % (max 0 %), pièces +1,09 % — sans plafond : 0 % / +1,09 % | blocs +0,18 % (max +0,18 %), pièces +0,95 % — sans plafond : +0,18 % / +0,95 % | blocs 0 % (max 0 %), pièces +0,89 % — sans plafond : 0 % / +0,89 % | blocs +0,87 % (max +0,87 %), pièces +0,93 % — sans plafond : +0,87 % / +0,93 % |
+| 10 | le plus fort | +0,08 dégât, +4,8 % pièces | blocs +0,89 % (max +0,89 %), pièces +2 % — sans plafond : +4,57 % / +4,8 % | blocs +0,4 % (max +0,4 %), pièces +2 % — sans plafond : +2,19 % / +4,8 % | blocs +0,02 % (max +0,02 %), pièces +2 % — sans plafond : +0,17 % / +4,8 % | blocs +1,93 % (max +1,93 %), pièces +2 % — sans plafond : +6,29 % / +4,8 % |
+| 30 | typique | +0,09 dégât, +9,7 % pièces | blocs +0,85 % (max +0,89 %), pièces +1,9 % — sans plafond : +1,5 % / +2,44 % | blocs +0,38 % (max +0,4 %), pièces +1,94 % — sans plafond : +0,82 % / +2,82 % | blocs +0,02 % (max +0,02 %), pièces +1,97 % — sans plafond : +0,03 % / +3,03 % | blocs +1,83 % (max +1,93 %), pièces +1,96 % — sans plafond : +2,95 % / +2,93 % |
+| 30 | le plus fort | +0,32 dégât, +12,4 % pièces | blocs +0,89 % (max +0,89 %), pièces +2 % — sans plafond : +8,65 % / +5 % | blocs +0,4 % (max +0,4 %), pièces +2 % — sans plafond : +3,39 % / +5 % | blocs +0,02 % (max +0,02 %), pièces +2 % — sans plafond : +0,53 % / +5 % | blocs +1,93 % (max +1,93 %), pièces +2 % — sans plafond : +10,46 % / +5 % |
+| 61 | typique | +0,42 dégât, +22,7 % pièces | blocs +0,89 % (max +0,89 %), pièces +2 % — sans plafond : +11,06 % / +5 % | blocs +0,4 % (max +0,4 %), pièces +2 % — sans plafond : +4,24 % / +5 % | blocs +0,02 % (max +0,02 %), pièces +2 % — sans plafond : +0,76 % / +5 % | blocs +1,93 % (max +1,93 %), pièces +2 % — sans plafond : +12,8 % / +5 % |
+| 61 | le plus fort | +0,42 dégât, +22,7 % pièces | blocs +0,89 % (max +0,89 %), pièces +2 % — sans plafond : +11,06 % / +5 % | blocs +0,4 % (max +0,4 %), pièces +2 % — sans plafond : +4,24 % / +5 % | blocs +0,02 % (max +0,02 %), pièces +2 % — sans plafond : +0,76 % / +5 % | blocs +1,93 % (max +1,93 %), pièces +2 % — sans plafond : +12,8 % / +5 % |
+
+Pire écart de blocs détruits à la main, tous profils et ensembles : **+1,93 %**.
+
+**Lecture en langage courant**
+- **Le pire écart possible** entre deux joueurs identiques, l'un sans souvenir et l'autre avec tous les souvenirs, est de **+1,93 % de blocs détruits à la main**. Ce cas extrême suppose une pioche de niveau 1 à 100 m de profondeur. Le propriétaire demandait au plus 2 à 3 % : la borne est respectée.
+- **Autres profils** :
+  - débutant : +0,89 % au plus ;
+  - joueur moyen : +0,4 % ;
+  - haut niveau (pioche 10) : +0,02 %.
+- **Près de la surface**, +0,01 dégât ne retire souvent aucun coup, d'où les 0 % : les PV y sont de petits nombres entiers.
+- **Sans plafond**, posséder les 61 souvenirs donnerait jusqu'à +12,2 % de blocs et +22,7 % de pièces (limitées à 5 % par le plafond technique). C'est pourquoi les plafonds sont bas.
+- **Les plafonds sont vite atteints** : environ 2 souvenirs « dégâts » permanents et environ 6 souvenirs « pièces ». Au-delà, collectionner reste un plaisir de collection, sans gain de puissance.
+- **Pièces** : +2 % au plus. Effet indirect : les améliorations s'achètent au plus environ 2 % plus tôt. Ce n'est pas un gain de blocs direct.
+- **Effet réel aujourd'hui** sur les 4 détenteurs (anonymisés), calculé sur leur profondeur et leurs dégâts actuels :
+  - blocs manuels : +0 % / +0,02 % / +0,06 % / +0 % en moyenne sur la semaine ;
+  - pièces : +1,37 % / 0 % / +1 % / +0,16 %.
+- **Compétition du 07 au 13/12** : l'avantage d'un détenteur au classement des blocs manuels (#73) est de l'ordre de 0,1 %. Le mode de classement n'est pas modifié. Les nouveaux joueurs de décembre peuvent trouver les souvenirs de Noël (un souvenir légendaire suffit à atteindre le plafond de dégâts). Les souvenirs de novembre ne sont plus trouvables.
+
+### SHA, tests
+
+- Branche `feature/81-degats-decimaux`, commit `24275cc` ; **`develop` = `7fd28df`**.
+- `npm test` : **1095/1095** sur la branche, puis sur le SHA exact de la release `7fd28df`. Aucun nouveau passage n'a été nécessaire.
+- Nouveau fichier `test/souvenir-effects-81.test.js` (6 tests). Il couvre :
+  - l'effet « % de pièces », les cumuls par effet, les plafonds et les textes FR/EN/NL/ES ;
+  - le barème : effets distincts, sous le plafond, force croissante avec la rareté ;
+  - l'attribution : événements publics seulement, effets figés, sans changement à l'ajout d'un objet, idempotente ;
+  - les bonus du joueur : un par type, doubles et exemplaires reçus (#93), aucun bonus pour invité, objet non possédé ou événement test ;
+  - le mode : décision appliquée, arrêt et réactivation journalisés ;
+  - la simulation (≤ 2 % pour tous les profils) ;
+  - `MAX_CLICK_DAMAGE` = 25,02, l'entrée unique `setEventBonuses` et le report des fractions de pièces (25 pièces pour +0,5 % de 5 000).
+- Tests adaptés au nouveau comportement :
+  - `antibot` : borne et entrée unique ;
+  - `incident-74` : la borne suit `MAX_CLICK_DAMAGE` ;
+  - `monthly-events` : résumé `souvenirBonus` de `/api/events` ;
+  - `souvenir-bonus-81` : statut réel en tête ;
+  - Config : clé classée en lecture seule.
+- **Italien** : 7 textes ajoutés dans `i18n/it.json`, `it.js` régénéré (942/942).
+- **Navigateur (Chromium)**, serveur de test sur une copie de la production, avec un compte de test possédant 17 souvenirs, en PC 1280 et mobile 390 :
+  - 17 bonus reçus, plafonds 0,02 / 2 ;
+  - **coup réel : 3 PV → 1,98** (1 + 0,02) ;
+  - encadré, liste et fiche affichés ;
+  - aucun ✨ sur les cartes « ? » ;
+  - carte admin « ✅ ACTIF EN JEU », catalogue de 61 lignes ;
+  - 0 erreur JS, pas de défilement horizontal.
+
+### Déploiement
+
+- **Déployé `7fd28df`** (version précédente : `883ce2d`).
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261204-173310-pre-deploy-7fd28df.sqlite`.
+- Aucune génération IA n'était en cours.
+- **Copie de la production** en `NODE_ENV=production` :
+  - empreintes identiques après démarrage pour `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, ainsi que `monthly_event_finds`, `monthly_event_items` et `souvenir_copies` ;
+  - seules 2 tables ont été **ajoutées** : `souvenir_effects` (61 lignes) et `souvenir_effect_log` ;
+  - 1 réglage ajouté (`souvenir_bonus_mode`).
+- **Après déploiement** :
+  - les 2 domaines répondent 200, version `1.0.0+7fd28df` ;
+  - journal sans erreur, avec la ligne de décision `souvenir_bonus_mode off → on` ;
+  - `quick_check` ok ;
+  - empreintes joueurs **identiques** à la sauvegarde ;
+  - `/api/me/souvenir-bonuses` répond (invité : aucun bonus) ;
+  - Chromium en production, PC et mobile en invité : 0 erreur JS.
+- **Retour arrière** :
+  - en un clic, sans redéploiement : Admin → ✨ Micro-bonus → « ⛔ Arrêter » ;
+  - en code : `git -C /home/ubuntu/Dig reset --keep 883ce2d` puis `sudo systemctl restart dig`. Les 2 tables ajoutées restent, inertes. Aucune donnée joueur n'a été modifiée.
+- **Impact sur les données** : aucun objet n'est attribué, aucune remise à zéro, aucun prix ni taux ne change. Les souvenirs, leurs chances, leurs images et les inventaires sont intacts.
+
+### Test fonctionnel pour le propriétaire (3 minutes)
+
+1. **En jeu**, avec un compte qui possède des souvenirs (F5) : Collection → 🎉 Souvenirs du mois.
+   - **Attendu** : l'encadré « ✨ Bonus de tes souvenirs », avec par exemple « Maintenant, sur tous les blocs : +0,02 dégât par coup et +1,3 % de pièces ».
+   - Dépliez « Voir le bonus de chaque souvenir » : chaque souvenir possédé y figure avec son effet et son état.
+2. Touchez un souvenir possédé. **Attendu** : la ligne « ✨ Bonus : … (Actif actuellement) ». Une carte « ? » n'affiche aucun bonus.
+3. Frappez un bloc après avoir activé « valeurs précises » (Paramètres). **Attendu** : le chiffre flottant affiche les dégâts avec le bonus (exemple : 12,02).
+4. **Admin** (F5) → ✨ Micro-bonus. **Attendu** :
+   - la carte « 🎁 … EN JEU » indique « ✅ ACTIF EN JEU — barème v1-2026-12-04 » ;
+   - le catalogue compte 61 lignes ;
+   - la simulation affiche un pire cas de +1,93 %.
+5. (Facultatif) « ⛔ Arrêter… » puis confirmer. Après F5 en jeu, l'encadré disparaît. Réactivez ensuite avec « ✅ Réactiver ».
+
+Classement : **Après lancement**. C'est une demande explicite du propriétaire ; les bonus ne bloquent pas le MVP.
+
+### Choix techniques faits seul
+
+- **Plafonds +0,02 dégât et +2 % de pièces**, plus prudents que le cadrage suggéré (+1 dégât, +5 %). La simulation montre que +1 dégât donnerait jusqu'à +100 % de blocs avec une pioche 1, et que +0,05 dépasse déjà 4 %. Le propriétaire avait fixé au plus 2 à 3 % de blocs manuels : +0,02 donne au plus 1,93 %.
+- **Pas d'effet « confort / recharge de la pioche »**. Recharger la pioche (#71) augmente directement le nombre de coups, donc le classement. Cette famille d'effets demanderait une validation serveur dédiée ; elle est reportée (voir « Reste à faire »).
+- **Barème déterministe en code, figé par souvenir en base** : il est stable, traçable et marche sans appel IA. Les futurs mois sont couverts sans action.
+- **Le jeu applique le bonus, le serveur le calcule et le borne.** C'est le même principe que le reste des dégâts. La borne anti-bot inclut le plafond.
+- **Le report des fractions de pièces n'est pas sauvegardé** : on perd au plus moins d'une pièce à chaque rechargement.
+
+### Décisions demandées au propriétaire
+
+Aucune décision n'est nécessaire pour que les bonus fonctionnent. Ajustements possibles plus tard, sans urgence :
+1. Plafonds : +0,02 dégât et +2 % de pièces. *Recommandation : les garder pendant la compétition du 07 au 13/12, puis réexaminer.*
+2. Famille « confort / recharge » de la pioche. *Recommandation : non pour l'instant, car elle influence directement le classement.*
+
+### Reste à faire (Après lancement)
+
+- Édition d'un effet souvenir par souvenir dans l'admin. Aujourd'hui, un rééquilibrage passe par une nouvelle version du barème, ou par l'arrêt d'urgence.
+- Effets « confort », avec validation serveur, si le propriétaire le souhaite.
+- Afficher le bonus de pièces dans le détail « récompense d'un bloc » de l'aide des améliorations.
+
 ## 000. Session du 10/11/2026 (11:55, Bruxelles) — recette #81-B bis : fiche Micro-bonus allégée
 
 Prise en compte : [recette #81-B bis du propriétaire, 10/11](https://github.com/ReC82/Dig/issues/81#issuecomment-6764744893). Verdict : données et protections visibles OK, **ergonomie non validée** (« trop surchargé »). Il demande une fiche en trois niveaux, sans refaire la simulation déjà auditée.
