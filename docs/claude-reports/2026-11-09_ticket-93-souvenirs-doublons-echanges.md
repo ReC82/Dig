@@ -2,6 +2,109 @@
 
 Lien : https://github.com/ReC82/Dig/issues/93 — branche `feature/93-souvenirs-doublons-echanges`.
 
+## 04/12/2026 — Doubles des souvenirs mensuels EN SERVICE (décision du propriétaire du 04/12)
+
+Décision lue : https://github.com/ReC82/Dig/issues/93#issuecomment-7415763334 (propriétaire, 04/12 15:22 UTC).
+
+### 1. État réel
+
+**Déployé en production (SHA `a6335db`, 04/12 18:18 Bruxelles) — en attente de recette.**
+Les doubles des souvenirs mensuels sont **actifs** depuis ce déploiement : un souvenir déjà découvert peut
+retomber en 2ᵉ puis 3ᵉ exemplaire. **Les échanges restent fermés** (chantier séparé). Le bonus #81 reste
+**un par type** (déjà le cas depuis 7fd28df ; non modifié).
+
+Classement : **Après lancement** (fonction de collection ; aucun impact sur le classement, l'économie ou les premières découvertes).
+
+### 2. Résultat et changements
+
+| Zone | Changement |
+|---|---|
+| Barème | Nouveau **barème par défaut** (réglages `dup_default_factor_pm`, `dup_default_max_copies`) appliqué à tout événement mensuel sans règle propre. Priorité : règle de l'objet > règle de l'événement > défaut. Une règle « non autorisée » exclut un événement ou un objet. Hausse du barème = confirmation explicite. |
+| Mise en service | Décision écrite ponctuelle `issue93-duplicates-on-2026-12-04` (même mécanisme que #71/#81) : doubles ON, **facteur 0,05** (un double est 20 fois plus rare que la première découverte du même objet), **3 exemplaires au plus** par joueur et par type (2 doubles), 3 doubles au plus par sauvegarde (inchangé). Journalisée dans `admin_config_decisions` (`applied`), jamais rejouée : un OFF du panel reste acquis. |
+| Jeu | Fiche du souvenir : « Possédé ×N · doubles disponibles ×(N−1) », ligne **Provenance** (découvert le…, double trouvé en minant le…, reçu par échange le…), ligne **🔁 Doubles** (dernier exemplaire toujours conservé, bonus non cumulé par exemplaire). Badge ×N sur la carte. Fenêtre de découverte d'un double : « Double ! Tu en possèdes N. Son bonus compte une seule fois. » Rien n'apparaît à ×1 ; souvenirs inconnus toujours masqués. FR/EN/NL/ES + IT (mémoire de traduction #59). |
+| Admin | ✨ Micro-bonus → carte **« 🔁 Doubles des souvenirs d'événements »** : état, bouton d'arrêt d'urgence ON/OFF, barème (facteur ‰, exemplaires max), doubles créés et joueurs concernés par événement, simulation 1 semaine / 1 mois, contrôle d'intégrité. |
+| API | `GET /api/admin/souvenirs` enrichi (barème, compteurs, simulations) ; `simulate` accepte `days`. |
+| Tests | `test/souvenir-duplicates-93b.test.js` (7 tests) : décision appliquée une fois / ignorée si le panel a changé / jamais rejouée après OFF ; plafond 3 exemplaires ; seuil de probabilité chance × 0,05 ; exclusion par règle ; rien de rétroactif à l'activation ; F5, sauvegarde rejouée, deux onglets → aucun exemplaire de plus ; 3 doubles max par sauvegarde ; vue joueur (×N, provenance, inconnus masqués) ; vue admin. |
+
+Fichiers : `server/souvenirInventory.js`, `server/monthlyEvents.js`, `server/index.js`, `public/js/main.js`,
+`public/js/i18n.js`, `i18n/it.json`, `public/js/locales/it.js`, `public/admin/index.html`, `public/admin/admin.js`,
+`test/souvenir-duplicates-93b.test.js`, `test/monthly-events-discovery.test.js` (texte NL du double).
+
+Ce qui n'a **pas** changé : chances des premières découvertes, prix, coffres, possessions historiques (aucune
+rétro-attribution : le curseur ne voit que les blocs minés après l'activation), bonus #81, échanges (OFF).
+
+### 3. Simulation d'accumulation (Noël sous la mine, 31 souvenirs, facteur 0,05, max 3)
+
+Profils : occasionnel 100 blocs validés/j (profondeur 8), régulier 300 (25), assidu 800 (50), acharné 2 000 (80).
+Valeurs : doubles moyens par joueur (part des joueurs ayant ≥ 1 double).
+
+| Durée | Occasionnel | Régulier | Assidu | Acharné |
+|---|---|---|---|---|
+| 1 semaine | 0,4 (35 %) | 3,0 (95 %) | 10,0 (100 %) | 24,1 (100 %) |
+| 1 mois | 3,7 (98 %) | 15,7 (100 %) | 35,4 (100 %) | 52,4 (100 %, plafond 62) |
+
+Comparaison : max 2 → régulier 11,7 doubles/mois ; facteur 0,1 max 3 → 26,8. Le plafond par type borne
+l'inventaire ; les doubles n'ajoutent aucun bonus, donc aucun effet sur le minage ou le classement.
+
+### 4. SHA et procédure de test
+
+- Branche `feature/93-souvenirs-doublons-echanges` (`f4a729c`) ; **develop `a6335db`** ; **déployé `a6335db`**.
+- `npm test` : **1102/1102** sur develop `a6335db` et sur la release `a6335db`.
+- Rejouer : `node --test test/souvenir-duplicates-93b.test.js test/souvenir-trades-93.test.js`.
+
+### 5. Vérifications
+
+- Copie de la base de production démarrée sur le port 3122 (release) : `/health` ok, version `1.0.0+a6335db`,
+  décision appliquée, empreintes **identiques** (users, user_saves, season_rankings, seasons, leagues,
+  player_click_tracking, monthly_event_finds, monthly_events, monthly_event_items, souvenir_effects) ; copie supprimée.
+- Serveur de test sur copie (port 3123) avec un compte fictif ×3 : badge ×3, fiche avec provenance et doubles,
+  carte admin, arrêt d'urgence OFF puis ON (ON sans confirmation → 409) ; Chromium 1280×900 et 390×844 sans erreur JS ; copie supprimée.
+- Production : 2 domaines 200 + `1.0.0+a6335db`, journal propre (ligne de décision `applied`), `quick_check` ok,
+  empreintes identiques à la sauvegarde pré-déploiement, réglages `duplicates_enabled=1`, `trades_enabled=0` ;
+  page d'accueil chargée dans Chromium 1280 et 390 sans erreur JS.
+- Non vérifié en production : l'apparition d'un vrai double (aléatoire, il faut miner) et la carte admin
+  (secret admin non accessible aux sessions).
+
+### 6. Déploiement
+
+- SHA déployé **`a6335db`** (précédent `7fd28df`) par `scripts/deploy.sh` de la release ; sauvegarde vérifiée
+  `dig-20261204-181828-pre-deploy-a6335db.sqlite`.
+- Aucune génération IA en cours au moment du déploiement (dernier appel 12:04 UTC).
+- **Arrêt sans redéploiement** : admin ✨ Micro-bonus → « ⛔ Arrêter les doubles (OFF) » (les exemplaires déjà obtenus restent).
+- Retour arrière du code : `git -C /home/ubuntu/Dig reset --keep 7fd28df` + redémarrage ; les réglages ajoutés
+  restent mais l'ancien code ignore le barème par défaut (aucun double tiré).
+
+**Test fonctionnel à faire par le propriétaire (≈ 5 min)**
+1. Jeu → Collection → « 🎄 Noël sous la mine » : un souvenir déjà trouvé n'affiche rien de nouveau tant qu'il est à ×1.
+2. Miner normalement (un régulier obtient ≈ 3 doubles par semaine) : quand un double tombe, la fenêtre affiche
+   « Double ! Tu en possèdes 2. Son bonus compte une seule fois. » ; la carte montre ×2 ; la fiche montre
+   « Possédé ×2 · doubles disponibles ×1 », la provenance et la ligne 🔁 Doubles.
+3. Le total « ✨ Bonus de tes souvenirs » ne change pas quand un double arrive.
+4. Admin → ✨ Micro-bonus → carte « 🔁 Doubles des souvenirs » : état ACTIF, compteur noel_2026, simulation, contrôle
+   d'intégrité ✅. Tester OFF puis ON (confirmation demandée).
+
+### 7. Choix techniques faits seul
+
+1. **Barème 0,05 / 3 exemplaires** : le propriétaire veut des 2ᵉ et 3ᵉ exemplaires sans chiffre imposé ; 0,05 était
+   le facteur recommandé (A) ; le plafond 3 (au lieu de 2) suit « deuxième, troisième… exemplaire ». Modifiable dans le panel.
+2. **Barème par défaut** plutôt qu'une règle par événement : les mois suivants (calendrier automatique) en profitent
+   sans action ; un événement peut toujours être exclu ou réglé à part.
+3. Le défaut s'applique aussi aux événements « test » (testeurs seulement) pour permettre la recette ; les bonus #81 restent réservés aux événements publics.
+4. « Doubles disponibles » = N − 1 (comme demandé), même si une réservation d'échange existait (échanges OFF).
+
+### 8. Décisions demandées au propriétaire
+
+Aucune décision indispensable pour cette tranche. Restent ouvertes pour l'ouverture des échanges (chantier séparé) :
+1. Conditions d'échange : compte ≥ 7 j, ≥ 500 blocs validés, 10 échanges / 24 h, propositions 48 h — **recommandation : garder**.
+2. Souvenir exclusif échangeable avec un joueur absent pendant le mois — **recommandation : oui** (doubles authentiques seulement).
+3. Barème 0,05 / 3 exemplaires : à ajuster après observation si souhaité (panel).
+
+### 9. Reste à réaliser
+
+1. Interface d'échange joueur (invitation au pseudo, choix du double, contre-proposition) + alertes anti-abus — Après lancement.
+2. Filtres Collection « Possédés / Doubles » — Après lancement.
+3. Ouverture des échanges : sur accord écrit du propriétaire après tests de sécurité.
+
 ## 09/11/2026 — Audit, schéma, V1 serveur derrière drapeaux OFF
 
 ### 1. État réel
