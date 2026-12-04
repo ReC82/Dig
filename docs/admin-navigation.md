@@ -92,3 +92,22 @@ Liens directs (à ajouter après `/admin/`) : `#<rubrique>` (ex. `#players`), `#
 2. Action : une ligne dans `ADM_NAV_ACTIONS` (`tab`, `sub` facultatif, `target` = identifiant d'un élément existant,
    `player: true` si l'endroit est dans la fiche d'un joueur, `help` = aide courte).
 3. Mettre ce document à jour (le test le vérifie).
+
+## Règle de conception commune (#76-D, demande du propriétaire du 10/11/2026)
+
+Règle générale du panel (l'assistant de publication d'une série reste piloté par #39) :
+
+1. **Une tâche principale par écran.** Chaque rubrique a, sous son titre, « ⓘ À quoi sert cet écran ? » (replié par
+   défaut) : ce que l'écran permet, la tâche principale, les mots utiles. Source unique : `ADM_TAB_HELP` dans
+   `public/admin/admin-ux.js` — **toute nouvelle rubrique du registre `ADM_NAV` doit y avoir son entrée** (vérifié par
+   `test/admin-ux-76d.test.js`).
+2. **Aucun message d'erreur sans solution.** Toute erreur affichée dans un élément `.error` reçoit automatiquement :
+   « ✎ Corriger : <champ> » quand le message cite un champ de la fiche (ou « champs requis » → premier champ vide),
+   « ↻ Réessayer » pour un échec de chargement d'une rubrique, « ❓ Que veut dire … ? » quand il emploie un mot
+   technique. Pour en profiter, un message doit **citer le libellé exact du champ**. `data-adm-nofix` exclut un
+   élément. « Corriger » ne fait que placer le curseur ; il n'enregistre ni ne publie rien.
+3. **Mots techniques expliqués en français simple** : 📖 Lexique (menu, sous « Plan & actions courantes »), source
+   `ADM_GLOSSARY`. Ajouter un mot = une entrée (terme, explication, exemple chiffré si utile, formes reconnues).
+4. **Détails techniques repliés** (`<details>` « Comprendre les détails » / « Diagnostic ») et **publication toujours
+   distincte de l'enregistrement du brouillon**, avec une confirmation qui résume l'effet pour les joueurs.
+5. Ne change ni les calculs, ni les routes, ni les permissions ; aucune image générée.
