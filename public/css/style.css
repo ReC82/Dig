@@ -2167,9 +2167,9 @@ h1 {
 
 .relic-shortfall {
   white-space: nowrap; /* « (nog 10 nodig) » passe à la ligne d'un bloc */
-  font-size: 0.58rem;
-  color: var(--muted);
-  opacity: 0.7;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #fdba74;   /* motif « fragments insuffisants » lisible (#64), plus d'opacité réduite */
 }
 
 .relic-unlock-btn {
@@ -2190,7 +2190,7 @@ h1 {
 
 .relic-unlock-btn:not(:disabled):hover  { filter: brightness(1.15); transform: scale(1.04); }
 .relic-unlock-btn:not(:disabled):active { transform: scale(0.95); }
-.relic-unlock-btn:disabled { opacity: 0.22; cursor: not-allowed; filter: grayscale(0.6); }
+
 
 .relic-unlocked-badge {
   font-size: 0.68rem;
@@ -2225,7 +2225,17 @@ h1 {
 }
 .relic-upgrade-btn:not(:disabled):hover  { filter: brightness(1.15); transform: scale(1.04); }
 .relic-upgrade-btn:not(:disabled):active { transform: scale(0.95); }
-.relic-upgrade-btn:disabled { opacity: 0.22; cursor: not-allowed; filter: grayscale(0.6); }
+/* Bouton désactivé lisible (#64) : fond neutre et texte clair (contraste ≈ 9:1) au lieu d'une
+   opacité de 22 % presque invisible ; l'état désactivé reste évident (gris, bordure pointillée). */
+.relic-unlock-btn:disabled,
+.relic-upgrade-btn:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  filter: none;
+  background: #2e2e48;
+  color: #cbd5e1;
+  border: 1px dashed rgba(203, 213, 225, 0.45);
+}
 
 .relic-max-badge {
   font-size: 0.7rem;

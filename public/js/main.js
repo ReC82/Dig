@@ -27,6 +27,9 @@ const elRelics       = document.getElementById('stat-relics');
 
 // ── État interne ─────────────────────────────────────────────────────────────
 let blockAnimating = false;
+/** Filets des animations du bloc (0,35 s casse, 0,4 s apparition, style.css) — #64. */
+const BLOCK_BREAK_FALLBACK_MS = 600;
+const BLOCK_SPAWN_FALLBACK_MS = 700;
 let toastTimer     = null;
 let _previousView  = 'dig';   // vue à restaurer quand on ferme le profil ou les paramètres
 let _account              = null;    // { id, username, email, emailVerified } si connecté, null sinon
@@ -1911,7 +1914,7 @@ function renderRelics() {
           ${UiIcons.lead('fragments', t('ui.relic_cost', { n: nextCost, s: nextCost > 1 ? 's' : '' }))}
           ${!canUnlock ? `<span class="relic-shortfall">${t('ui.relic_shortfall', { n: shortfall })}</span>` : ''}
         </div>
-        <button class="relic-unlock-btn" ${canUnlock ? '' : 'disabled'}
+        <button class="relic-unlock-btn" ${canUnlock ? '' : `disabled title="${escapeHtml(t('ui.relic_shortfall', { n: shortfall }))}"`}
           aria-label="${canUnlock ? `${t('ui.btn_unlock')} ${escapeHtml(Relics.displayName(def))}` : t('ui.relic_shortfall', { n: shortfall })}">
           ${t('ui.btn_unlock')}
         </button>`;
@@ -1923,8 +1926,8 @@ function renderRelics() {
           ${UiIcons.lead('fragments', t('ui.relic_upgrade_cost', { n: nextCost, next: level + 1, s: nextCost > 1 ? 's' : '' }))}
           ${!canUpgrade ? `<span class="relic-shortfall">${t('ui.relic_shortfall', { n: shortfall })}</span>` : ''}
         </div>
-        <button class="relic-upgrade-btn" ${canUpgrade ? '' : 'disabled'}
-          aria-label="${t('ui.btn_upgrade')} ${escapeHtml(Relics.displayName(def))} ${t('relic.level_label', { cur: level + 1, max: def.maxLevel })}">
+        <button class="relic-upgrade-btn" ${canUpgrade ? '' : `disabled title="${escapeHtml(t('ui.relic_shortfall', { n: shortfall }))}"`}
+          aria-label="${t('ui.btn_upgrade')} ${escapeHtml(Relics.displayName(def))} ${t('relic.level_label', { cur: level + 1, max: def.maxLevel })}${canUpgrade ? '' : ' ' + escapeHtml(t('ui.relic_shortfall', { n: shortfall }))}">
           ${t('ui.btn_upgrade')}
         </button>`;
     }
@@ -4511,11 +4514,33 @@ function spawnBlock() {
   elBlock.classList.add('anim-spawn');
   // Re-render after animation: the GPU compositing layer (will-change:transform)
   // is captured at scale(0), so the emoji texture is blank until scale returns to 1.
-  elBlock.addEventListener('animationend', () => {
+  _onBlockAnimEnd(BLOCK_SPAWN_FALLBACK_MS, () => {
     elBlock.classList.remove('anim-spawn');
     renderBlock();
-  }, { once: true });
+  });
   renderBlock();
+}
+
+/**
+ * Rappel unique à la fin de l'animation du bloc, ou au plus tard après `ms` (#64).
+ * Vue Mine masquée (joueur dans Collection, Améliorations, Boutique… : display:none depuis #26)
+ * ou page en arrière-plan : le navigateur ne joue pas l'animation, `animationend` n'arrive
+ * jamais et blockAnimating restait vrai — l'Auto-Dig (Moteur antique compris) se figeait
+ * après un seul bloc jusqu'au retour sur la Mine. La minuterie garantit la suite du jeu.
+ */
+function _onBlockAnimEnd(ms, cb) {
+  let done = false;
+  let timer = null;
+  const onEnd = (e) => { if (e.target === elBlock) finish(); };
+  function finish() {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    elBlock.removeEventListener('animationend', onEnd);
+    cb();
+  }
+  timer = setTimeout(finish, ms);
+  elBlock.addEventListener('animationend', onEnd);
 }
 
 function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSuspicious = false } = {}) {
@@ -4564,10 +4589,10 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     elBlock.classList.remove('anim-hit', 'crack-1', 'crack-2', 'crack-3', 'hp-critical');
     void elBlock.offsetWidth;
     elBlock.classList.add('anim-break');
-    elBlock.addEventListener('animationend', () => {
+    _onBlockAnimEnd(BLOCK_BREAK_FALLBACK_MS, () => {
       // blockAnimating reste true : le popup bloque le jeu jusqu'à "Récupérer"
       showChestPopup(type, chestReward);
-    }, { once: true });
+    });
 
   } else {
     // ── Bloc normal ────────────────────────────────────────────────────────
@@ -4584,10 +4609,10 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     elBlock.classList.remove('anim-hit', 'crack-1', 'crack-2', 'crack-3', 'hp-critical');
     void elBlock.offsetWidth;
     elBlock.classList.add('anim-break');
-    elBlock.addEventListener('animationend', () => {
+    _onBlockAnimEnd(BLOCK_BREAK_FALLBACK_MS, () => {
       blockAnimating = false;
       nextBlock();
-    }, { once: true });
+    });
   }
 }
 
