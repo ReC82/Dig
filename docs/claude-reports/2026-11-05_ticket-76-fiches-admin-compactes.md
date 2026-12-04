@@ -2,7 +2,7 @@
 
 - Ticket : [#76](https://github.com/ReC82/Dig/issues/76). Tickets liés : #70 (navigation admin), #75 (reset d'un joueur de test), #61 (saisies non enregistrées).
 - Session : 05/11/2026, branche `feature/76-admin-fiches-compactes`
-- **État réel : déployé en production (SHA `922e21d`), en attente de recette du propriétaire** — dernière passe : décisions serveur dépliables par essai (section « Recette 76-A du 05/11 » en bas). Passes précédentes : fiche Anti-bot (`9b0850e`), fiche Joueurs et fenêtres (`121f940`).
+- **État réel : déployé en production (SHA `63c84ee`, 04/12/2026), en attente de recette du propriétaire** — dernière passe : #76-D, règle commune du panel (section « #76-D du 04/12 » en bas). Passes précédentes : décisions serveur dépliables (`922e21d`), fiche Anti-bot (`9b0850e`), fiche Joueurs et fenêtres (`121f940`).
 
 ## 1. Résultat
 
@@ -290,3 +290,103 @@ Rien pour cette demande. Suggestion hors périmètre, non réalisée : afficher 
 8. **Décisions demandées au propriétaire** : aucune décision utilisateur nécessaire.
 9. **Reste à faire** : recette 76-B (aperçu du reset puis Annuler), puis la recette de cette passe et de la fiche Anti-bot.
 
+
+## #76-D du 04/12/2026 — règle commune du panel : erreurs actionnables, « À quoi sert cet écran ? », Lexique
+
+**État réel : déployé en production (SHA `63c84ee`) — en attente de recette.** Classement : **Après lancement** (confort
+d'administration, ne bloque pas les joueurs), mais traité en priorité car le propriétaire se perd dans le panel.
+
+### Demande traitée
+
+Commentaire du propriétaire du 10/11/2026 sur #76 ([lien](https://github.com/ReC82/Dig/issues/76#issuecomment-6768827958)),
+remonté de #39 (publication Saint-Martin incompréhensible) : appliquer à **tout le reste du panel** la règle de
+conception — erreurs avec une action « Corriger » qui mène au champ exact, info-bulles en français simple, détail
+technique replié, une tâche par écran — **sans changer les calculs ni les permissions, sans générer d'image**, et
+**sans doubler l'assistant de publication de #39** (qui reste piloté dans #39 ; rien n'a été modifié dans la rubrique
+Collections hormis l'aide générique commune à toutes les rubriques).
+
+### Ce qui change (visible)
+
+1. **Aucune erreur sans solution** — sur tout le panel, chaque message d'erreur rouge reçoit automatiquement un bouton :
+   - **« ✎ Corriger : <nom du champ> »** quand le message cite un champ de la fiche (ou dit « tous les champs sont
+     requis » / « obligatoire » → premier champ encore vide) : la section repliée s'ouvre, la page défile, le champ
+     est signalé et le curseur y est placé. **Rien n'est enregistré ni publié.**
+   - **« ↻ Réessayer »** quand une liste n'a pas pu se charger : recharge la rubrique (lecture seule).
+   - **« ❓ Que veut dire « Drop » ? »** quand le message emploie un mot technique (brouillon, publier, drop,
+     barème, chance croissante, shadow, snapshot, révision…) : ouvre le Lexique sur ce mot.
+2. **« ⓘ À quoi sert cet écran ? »** sous le titre des **25 rubriques**, replié par défaut : ce que permet l'écran,
+   **la tâche principale**, les mots utiles (chacun ouvre le Lexique au bon endroit), et le rappel que les détails
+   techniques restent repliés et que rien ne change pour les joueurs sans un bouton de publication confirmé.
+3. **📖 Lexique** dans le menu (sous « 🧭 Plan & actions courantes ») : 25 mots du panel expliqués simplement, avec
+   exemple chiffré quand c'est utile (ex. chance croissante : « 3 % au premier essai, puis 3,3 % au second »),
+   recherche, lecture seule.
+4. Règle écrite pour les prochaines rubriques : `docs/admin-navigation.md` → « Règle de conception commune (#76-D) ».
+
+### Fichiers
+
+- `public/admin/admin-ux.js` (nouveau, chargé après `admin.js`, réutilise ses fonctions de fiche et de navigation ;
+  textContent uniquement) ; `public/admin/index.html` (une ligne `<script>`) ; `public/admin/admin.css` (styles
+  #76-D, cibles tactiles ≥ 40 px sur smartphone) ; `docs/admin-navigation.md`.
+- Tests : `test/admin-ux-76d.test.js` (chaque rubrique du registre a son aide, chaque mot cité existe dans le lexique,
+  détection des mots techniques, « Corriger » sans écriture) ; `test/e2e/admin-ux-76d.e2e.js` (navigateur).
+
+### SHA, branche et procédure de test
+
+- Branche `feature/76-admin-fiches-compactes`, commit `6161da2` ; **`develop` = `63c84ee`** (fusion `--no-ff`).
+- `npm test` : **1087/1087** sur la branche et sur la release `63c84ee` (SHA exact).
+- Navigateur (`test/e2e/admin-ux-76d.e2e.js`, serveur de test port 3101, base de test) : **TOUT OK** sur PC 1280×900,
+  smartphone 390×844 (25 rubriques) et 320×640 — Lexique (ouverture, recherche « shadow », Échap), aide repliée puis
+  dépliée sur chaque rubrique sans débordement, mot utile → Lexique sur « Chance croissante », fiche « Nouvelle
+  saison » vide → « ✎ Corriger : Nom » → curseur sur Nom, **aucune saison créée**, liste en échec simulé →
+  « ↻ Réessayer » → liste rechargée, aucune erreur JavaScript.
+- Non-régression navigateur : `admin-nav.e2e.js` TOUT OK. `admin-sheets.e2e.js` : 2 contrôles en échec **déjà
+  périmés avant ce changement** (ils attendent 3 sections dans la fiche joueur ; la 4e « 🗑 Actions sensibles » a été
+  ajoutée par #90) — sans lien avec #76-D, à mettre à jour lors d'une prochaine passe.
+
+### Déploiement
+
+- Copie de la base de production démarrée avec la release (port 3122) : santé OK, version `1.0.0+63c84ee`, empreintes
+  (`users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`) **identiques** avant / après ;
+  copie supprimée. Aucune migration (aucun changement serveur).
+- Aucune génération IA en cours avant le redémarrage (dernière activité de l'atelier 3 h avant).
+- `main` avancé en avance rapide `86662df → 63c84ee` ; `scripts/deploy.sh` de la release : sauvegarde vérifiée
+  `~/backups/dig/dig-20261204-160642-pre-deploy-63c84ee.sqlite`, santé et version OK.
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+63c84ee`,
+  `admin-ux.js` servi, journal sans erreur, `pragma quick_check` = ok, empreintes joueurs = sauvegarde pré-déploiement.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 86662df` + redémarrage (changement purement client, aucune donnée).
+
+### Test fonctionnel à faire par le propriétaire (2 min, PC puis smartphone)
+
+1. Admin → menu → **📖 Lexique** : tapez « drop » → l'explication s'affiche. Échap.
+2. Admin → **Collections** (ou toute rubrique) → sous le titre **« ⓘ À quoi sert cet écran ? »** → la tâche principale
+   s'affiche ; cliquez « Chance croissante » → le Lexique s'ouvre sur ce mot.
+3. Admin → **Historique des saisons** → « ＋ Ajouter une saison » → « Créer la saison » **sans rien remplir** →
+   sous « Tous les champs sont requis. » apparaît **« ✎ Corriger : Nom »** → cliquez : le curseur est dans « Nom ».
+   Fermez avec « Annuler » / « Abandonner » : **aucune saison n'est créée**.
+- Attendu : chaque erreur a sa solution à portée de clic ; aucune action n'est enregistrée par ces aides.
+
+### Choix techniques faits seul
+
+- **Un module transversal** plutôt que 130 messages réécrits un par un : `admin-ux.js` observe les éléments `.error`
+  du panel et ajoute l'action adaptée. Les futures erreurs en profitent sans code supplémentaire ; il suffit qu'un
+  message cite le libellé exact du champ. Fichier séparé pour ne pas entrer en conflit avec le travail de #39 dans
+  `admin.js`.
+- **Le champ visé est le plus proche de l'erreur** dont le libellé est cité ; à défaut seulement, un champ refusé par
+  le navigateur ou vide (« requis ») **dans la même fiche** — jamais un champ d'une autre partie de la rubrique.
+- **« Réessayer » est prioritaire** sur « Corriger » pour un échec de chargement, et n'apparaît pas dans une fiche
+  ouverte (on ne recharge pas une fiche en cours de saisie).
+- **Mots courants exclus des renvois** sous une erreur (saison, objet, ligue…) : seuls les mots vraiment techniques
+  proposent « Que veut dire … ? », pour ne pas encombrer.
+- L'aide de rubrique est **repliée par défaut** : le bandeau titre + bouton principal reste inchangé.
+
+### Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire.
+
+### Reste à faire (proposé, non réalisé)
+
+- Après lancement : réécrire les messages d'erreur serveur qui ne citent pas le libellé du champ (ils n'ont alors que
+  « Que veut dire … ? » ou rien) — à faire au fil des tickets, la règle est dans `docs/admin-navigation.md`.
+- Mettre à jour `test/e2e/admin-sheets.e2e.js` (4e section de la fiche joueur ajoutée par #90).
+- #39 : l'assistant « Finaliser et publier » d'une série reste à piloter dans #39 (il pourra réutiliser le Lexique :
+  `admGlossaryOpen(bouton, 'chance-croissante')`).
