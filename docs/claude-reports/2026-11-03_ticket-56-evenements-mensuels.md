@@ -978,3 +978,64 @@ Classement : **Bloquant MVP public** (signalement bêta, contenu du mois en cour
 
 - Images des 31 souvenirs (propriétaire, Atelier) : Après lancement.
 - Thèmes 2027 (janvier à J-14) : Après lancement.
+
+---
+
+# Section du 04/12/2026 (soir) — #56-O : recette partielle Noël + cadrage du calendrier IA 2027
+
+**Ticket :** #56 — [P1] Événements mensuels — objets exclusifs à miner et calendrier automatique — https://github.com/ReC82/Dig/issues/56
+**Commentaires traités (OWNER) :**
+- [recette partielle du 04/12 15:02](https://github.com/ReC82/Dig/issues/56#issuecomment-7415237969) : **31 cases de Noël visibles en production ✅**. Ne plus demander le nombre 31. Restent non confirmés : une vraie fiche « Pourquoi cet objet ? » de décembre, l'état admin des 31 explications, une découverte réelle et les barèmes. Règle ferme rappelée : les souvenirs sont **trouvables tous les jours du mois, quelle que soit leur date de référence**. La saison hebdomadaire (7 souvenirs) relève de #39/#48, pas de #56.
+- [proposition du 04/12 15:05](https://github.com/ReC82/Dig/issues/56#issuecomment-7415328976) : préparer par IA tous les événements mensuels jusqu'à fin 2027, avec « Régénérer » dans l'admin. **Aucun appel IA payant sans accord explicite sur le budget, le plafond et l'étendue ; d'abord une estimation et une maquette du workflow.**
+
+## 1. État réel
+
+**Cadrage livré, intégré dans `develop` — non déployé** : aucun changement d'exécution (un document et un test seulement). La production reste `8c6ee98`, Noël 31/31 inchangé.
+
+## 2. Résultat et changements
+
+- **Vérification de la règle « trouvable tout le mois »** : dans le code, le tirage (`processSave`, `server/monthlyEvents.js`) ne filtre que `enabled`, `proposal`, `minDepth` et `dropFrom`. `ref_date` sert seulement à l'affichage (« Pourquoi cet objet ? »). La règle est donc respectée en production, sans correction nécessaire. Elle est désormais **verrouillée par un test** (`test/monthly-events.test.js`, « la date de référence n'est qu'éditoriale ») : 4 objets datés d'autres jours sont tous trouvés aujourd'hui.
+- **`docs/EVENEMENTS-CALENDRIER-IA-2027.md`** (nouveau) : estimation et maquette demandées :
+  - les règles du propriétaire, avec ce que fait déjà le code ;
+  - le calendrier 2027 : 12 mois, 365 souvenirs, échéances J-14 (**janvier : 18/12/2026**) ;
+  - une maquette admin « Calendrier 2027 » en trois étapes validées par un humain : thème, collection, simulation puis planification. « Régénérer » est disponible pour le thème, la collection ou les objets cochés, avec une consigne libre. Chaque génération crée une version candidate, et l'ancienne version reste conservée et comparable ;
+  - sept contrôles automatiques gratuits avant publication : 1 objet par jour, source HTTPS vérifiée et en liste blanche, chronologie, doublons (y compris les saisons #48), traductions, contenu douteux jamais publié, redondance avec la saison hebdomadaire ;
+  - la surveillance : rappels J-14/J-7/J-1, génération asynchrone, aucune publication automatique.
+- **Estimation** (tarifs et coûts réels mesurés en production, `gpt-5-mini` : 0,003 à 0,012 $ par appel texte) : **≈ 2,50 à 4,50 $ pour les 12 mois en une passe, ≈ 5 à 9 $ avec régénérations → plafond proposé 10 $**. Les images ne sont pas incluses : 0,082 $ l'image mesurée, soit ≈ 30 $ pour 365, et elles restent facultatives et manuelles. Il existe aussi une **alternative à 0 $** : des fichiers rédigés par les sessions, comme pour Novembre et Noël.
+
+## 3. SHA, branche, procédure de test
+
+- Branche `feature/56-evenements-mensuels`, SHA sur `develop` : voir le commentaire GitHub du 04/12 (fusion de ce lot).
+- `node --test test/monthly-events.test.js` → 19/19 ; `npm test` complet → **1088/1088** (branche fusionnée avec `develop` 57fc97b).
+
+## 4. Vérifications, limites, données joueurs
+
+- Aucune écriture en production. Lectures seules de la base (`sqlite3 -readonly`) : coûts des appels IA passés, barèmes de Novembre et de Noël, liste des événements.
+- Aucun appel IA, aucune image, aucun changement de chances, de dates, d'images ou de bonus (conformément à la recette).
+
+## 5. Déploiement
+
+Non déployé : rien ne change à l'exécution (document + test). Le prochain lot fonctionnel sera déployé normalement.
+
+**Test fonctionnel à faire par le propriétaire** : aucun nouveau test en jeu. Restent possibles de #56-N (facultatifs) : ouvrir un souvenir de Noël trouvé → « Pourquoi cet objet ? » + date + Source ; Admin → Événements → Noël → colonne « Pourquoi ? » ✅ ×31.
+
+Classement : **Après lancement** (le jeu reste jouable sans événement mensuel planifié). Janvier 2027 doit cependant être prêt avant le 18/12 si un événement est souhaité.
+
+## 6. Choix techniques faits seul
+
+- Pas de maquette HTML interactive : un document Markdown avec maquettes texte suffit pour décider, et n'ajoute aucune page au jeu.
+- Pas de déploiement pour un lot sans effet sur l'exécution.
+
+## 7. Décisions demandées au propriétaire
+
+1. **Budget** : 10 $ de génération de textes pour tout 2027, plafond du panel actif, aucune image ? Recommandé : oui.
+2. **Mode** : (a) génération dans l'admin avec « Régénérer », (b) fichiers rédigés par les sessions à 0 $, (c) b pour janvier tout de suite puis a. Recommandé : **c**.
+3. **Étendue** : tous les thèmes 2027 maintenant, puis les collections 2 mois à l'avance, chacune relue à J-14 ? Recommandé : oui.
+4. **Barème selon la longueur du mois** : base novembre (30), +1 commun pour 31 jours, −2 communs pour 28 jours ? Recommandé : oui.
+5. **Thème de janvier 2027** (échéance 18/12) : « 🎆 Les vœux de la mine » proposé, à remplacer librement.
+6. N2 (inchangée, facultative) : barème des 5 objets initiaux de Noël. Recommandé : ne rien changer en décembre.
+
+## 8. Restant à réaliser
+
+- Lots O1 (contrôles + vue calendrier, 0 $), O2 (janvier 2027 en propositions), O3 (génération admin), O4 (février → décembre 2027) : après décision, Après lancement.
+- Images des souvenirs (Atelier, manuel) : Après lancement.

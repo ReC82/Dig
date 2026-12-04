@@ -200,6 +200,20 @@ test('drops : catégorie coffre, tirage raté puis réussi, retour en brouillon 
   ev.updateEvent('drops_b', { ...e, items: [{ ...e.items[0], enabled: false }] });
 });
 
+test('drops : la date de référence n\'est qu\'éditoriale, chaque souvenir est trouvable tous les jours du mois (owner 04/12)', () => {
+  // issuecomment-7415237969 : « découvrables tous les jours pendant l'ensemble du mois, indépendamment de leur date de référence ».
+  const u = newUser();
+  const today = new Date().toISOString().slice(5, 10);
+  const other = ['01-01', '02-28', '07-21', '12-31'].filter(d => d !== today);
+  scheduledTest('drops_ref', [nameOf(u)], other.map((d, i) => item(`dr_${i}`, { refDate: d })));
+  assert.deepStrictEqual(ev.getEvent('drops_ref').items.map(i => i.refDate), other, 'dates de référence enregistrées');
+  mine(u, 5, { pierre: 5 });
+  ev.processSave(u);
+  mine(u, 6, { pierre: 10 });
+  assert.deepStrictEqual(ev.processSave(u, { rand: ALWAYS }).map(f => f.itemId).sort(), other.map((_, i) => `dr_${i}`).sort(),
+    'tous trouvables aujourd\'hui, aucune date de référence ne correspond au jour');
+});
+
 test('drops : rafale de blocs au-delà du plafond ignorée (curseur avancé, journal)', () => {
   const u = newUser();
   scheduledTest('drops_c', [nameOf(u)], [item('dc_any')]);
