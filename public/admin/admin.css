@@ -1995,3 +1995,33 @@ p.sec-step-hint { margin: 6px 0 0; }
 /* #67 (lecture du 10/11) : origine réelle d'un pictogramme d'interface sans image — dessin vectoriel du jeu ou rien */
 .ic-thumb .ic-origin-svg { fill: currentColor; color: var(--text, #e8e8f0); display: block; }
 .ic-thumb .ic-origin-none { font-size: 0.8rem; color: var(--muted, #9aa0b4); text-align: center; padding: 4px; line-height: 1.2; }
+
+/* ── #76-D (10/11) : règle de conception commune — erreurs actionnables, aide « À quoi sert cet écran ? », lexique ── */
+.adm-fixbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
+td > .adm-fixbar, li > .adm-fixbar { display: inline-flex; margin: 0 0 0 8px; vertical-align: middle; }
+.adm-fixbar .btn-sm { padding: 4px 10px; font-size: 0.78rem; min-height: 30px; }
+.adm-fixbar .btn-link { background: none; border: none; color: var(--gold); text-decoration: underline; cursor: pointer; padding: 4px 2px; }
+.adm-tabhelp-row { margin: -6px 0 12px; }
+.adm-tabhelp-btn { background: none; border: none; color: var(--muted); font-size: 0.8rem; cursor: pointer; padding: 4px 0; text-decoration: underline dotted; }
+.adm-tabhelp-btn:hover, .adm-tabhelp-btn[aria-expanded="true"] { color: var(--gold); }
+.adm-tabhelp-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.adm-tabhelp { background: var(--surface); border-left: 3px solid var(--gold); border-radius: 6px; padding: 8px 12px; margin-top: 4px;
+  font-size: 0.84rem; line-height: 1.45; max-width: 820px; }
+.adm-tabhelp p + p { margin-top: 6px; }
+.adm-tabhelp-note { font-size: 0.76rem; }
+.adm-tabhelp-terms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.adm-gl-chip { background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 3px 10px;
+  font-size: 0.78rem; cursor: pointer; min-height: 28px; }
+.adm-gl-chip:hover, .adm-gl-chip:focus-visible { border-color: var(--gold); color: var(--gold); }
+.adm-glossary { max-width: 680px; }
+.adm-glossary-intro { font-size: 0.82rem; margin-bottom: 8px; }
+#adm-glossary-q { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; color: var(--text); margin-bottom: 10px; }
+.adm-glossary-list { display: grid; gap: 2px; }
+.adm-gl-term { font-weight: 700; color: var(--gold); margin-top: 10px; font-size: 0.9rem; }
+.adm-gl-def { font-size: 0.85rem; line-height: 1.45; margin: 2px 0 0; }
+.adm-gl-example { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+@media (max-width: 600px) {
+  .adm-fixbar .btn-sm, .adm-gl-chip { min-height: 40px; }
+  .adm-tabhelp-btn { min-height: 40px; }
+  td > .adm-fixbar { display: flex; margin: 6px 0 0; }
+}
