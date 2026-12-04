@@ -97,7 +97,7 @@ test('contenu : pas de chiffres d’équilibrage ni de fonction désactivée pro
   assert.ok(/uniquement du nombre de blocs que tu as cassés toi-même, validés par le serveur/.test(fr('help.topics.ranking.short', 'fr')));
   assert.ok(/profondeur/i.test(fr('help.faq.rank_depth.q', 'fr')));
   assert.ok(/Bientôt/.test(fr('help.topics.gems.more1', 'fr')), 'la boutique de gemmes est annoncée fermée');
-  assert.ok(/souvenirs/.test(fr('help.topics.events.short', 'fr')) && /origines/.test(fr('help.topics.events.more1', 'fr')), 'événements ≠ collection d’origine');
+  assert.ok(/souvenirs/.test(fr('help.topics.events.short', 'fr')) && /collections de la semaine/.test(fr('help.topics.events.more1', 'fr')), 'souvenirs du mois ≠ collections de la semaine (#39-N)');
   // Les libellés cités sont ceux du jeu, dans la langue du joueur
   const en = load('en');
   assert.ok(en.t('help.topics.boosts.short', { btn_double: en.t('ui.btn_watch_ad') }).includes('“Double the reward”'));
