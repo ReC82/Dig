@@ -1067,6 +1067,8 @@ function initDb() {
   cfgStmt.run('chest_cost_simple',  '2000');
   cfgStmt.run('chest_cost_rare',    '15000');
   cfgStmt.run('chest_cost_antique', '80000');
+  // Bonus en jeu des souvenirs d'événements (#81) : OFF par défaut, arrêt d'urgence dans ✨ Micro-bonus
+  cfgStmt.run('souvenir_bonus_mode', 'off');
 
   // ── Décisions de réglage du propriétaire, appliquées une seule fois ───────
   // Chaque décision change une clé uniquement si elle vaut encore la valeur attendue, puis est
@@ -1094,6 +1096,10 @@ function initDb() {
     // `null` : clé absente (jamais réglée dans le panel) → ajoutée.
     { id: 'issue92-op-global-2026-11-10', key: 'ab_ext_sig_op_auto_clicker', expected: [null, 'off', 'self'], value: 'global' },
     { id: 'issue92-reaction-block-2026-11-10', key: 'ab_ext_reaction', expected: [null, 'log'], value: 'block' },
+    // #81, décision ferme du propriétaire du 04/12/2026 (issuecomment-7415481547) : micro-bonus de chaque
+    // souvenir mensuel possédé ACTIFS en bêta, sans nouvelle approbation. Barème v1 et plafonds simulés
+    // (≤ 2 % de blocs manuels) : server/souvenirEffects.js. Arrêt d'urgence : ✨ Micro-bonus → Mode OFF.
+    { id: 'issue81-souvenir-bonus-on-2026-12-04', key: 'souvenir_bonus_mode', expected: [null, 'off'], value: 'on' },
   ];
   for (const d of decisions) {
     _db.transaction(() => {

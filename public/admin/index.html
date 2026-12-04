@@ -3580,13 +3580,23 @@
   <section id="tab-microbonus" class="tab-content hidden">
     <!-- #81 étape C : micro-bonus de dégâts fractionnaires en BROUILLON seulement (jamais transmis au jeu). -->
     <div class="section-header">
-      <h2>✨ Micro-bonus (brouillons)</h2>
+      <h2>✨ Micro-bonus</h2>
       <div class="adm-head-actions">
         <button class="btn btn-primary" id="btn-mb-add" type="button">＋ Ajouter</button>
         <button class="btn btn-outline" id="btn-mb-refresh" type="button">↻ Rafraîchir</button>
       </div>
     </div>
-    <p class="contest-banner">🔒 Brouillons uniquement : aucun bonus n'est actif ni transmis aux joueurs. Activer un effet demande une décision du propriétaire (valeur, durée, équité au classement) — ticket #81.</p>
+    <!-- #81, décision du propriétaire du 04/12 : bonus EN JEU des souvenirs d'événements (distincts des brouillons ci-dessous). -->
+    <div class="overview-card" id="se-card">
+      <h3 class="overview-card-title">🎁 Bonus des souvenirs d'événements — EN JEU</h3>
+      <p id="se-status" class="contest-banner"></p>
+      <p><button class="btn btn-outline" id="btn-se-toggle" type="button">…</button> <span class="muted" style="font-size:0.8rem">Arrêt d'urgence : sur OFF, plus aucun bonus de souvenir n'est appliqué (au plus tard 10 min après, ou au prochain F5 du joueur). Les souvenirs, leurs chances et les inventaires ne changent jamais.</span></p>
+      <p class="muted" style="font-size:0.8rem" id="se-rules"></p>
+      <details class="mb-fold" id="se-sim-box"><summary>📊 Simulation : écart de blocs détruits à la main et de pièces (profils × souvenirs possédés)</summary><div style="overflow-x:auto"><table><thead><tr><th>Souvenirs possédés</th><th>Ordre</th><th>Somme brute</th><th>Débutant (15 m, pioche 1)</th><th>Moyen (60 m, pioche 3)</th><th>Haut niveau (150 m, pioche 10)</th><th>Pire cas (100 m, pioche 1)</th></tr></thead><tbody id="se-sim"></tbody></table></div><p class="muted" style="font-size:0.78rem">Chaque case : blocs manuels en plus (moyenne de la semaine / meilleur jour) · pièces en plus (moyenne). Entre parenthèses : ce que donnerait l'absence de plafond. « Typique » = souvenirs les plus fréquents d'abord ; « Le plus fort » = légendaires d'abord.</p></details>
+      <details class="mb-fold" id="se-cat-box"><summary>📋 Catalogue : l'effet de chaque souvenir (<span id="se-count">0</span>)</summary><div style="overflow-x:auto"><table><thead><tr><th>Événement</th><th>Souvenir</th><th>Rareté</th><th>Effet en jeu (FR)</th><th>Gain réel seul (débutant / moyen / pire cas)</th><th>Détenteurs</th></tr></thead><tbody id="se-catalog"></tbody></table></div></details>
+      <p id="se-msg" class="hidden"></p>
+    </div>
+    <p class="contest-banner">🔒 Brouillons ci-dessous : outil de préparation, jamais transmis aux joueurs. Seuls les bonus de la carte « EN JEU » ci-dessus s'appliquent.</p>
     <div class="overview-card">
       <p class="muted" style="font-size:0.8rem">Un micro-bonus ajoute quelques centièmes de dégât à chaque <strong>coup manuel</strong> (pas à l'Auto-Dig ni à la pioche émoussée), sur tous les blocs, une catégorie ou un bloc, selon un calendrier en heure de Bruxelles (dates, mois, jours de la semaine — conditions cumulées). Intensité de <span id="mb-limit-min">0,01</span> à <span id="mb-limit-max">1</span> par bonus, cumul plafonné à <span id="mb-limit-cap">1</span>. Lier un souvenir d'événement ne modifie ni l'objet, ni ses chances, ni ses détenteurs. Cliquez sur une ligne pour ouvrir la fiche.</p>
       <div style="overflow-x:auto"><table><thead><tr><th>Brouillon</th><th>Effet</th><th>Calendrier aujourd'hui (si publié)</th><th>Statut réel</th><th>Modifié (UTC)</th></tr></thead><tbody id="mb-list"></tbody></table></div>
@@ -3959,7 +3969,7 @@
               <label class="co-span">Consigne d'illustration (anglais) <textarea id="evi-brief" rows="2" maxlength="600"></textarea></label>
             </div>
           </fieldset>
-          <fieldset class="co-fs" id="evi-bonus-fs"><legend>✨ Bonus du souvenir (#81) — proposition, inactif en jeu</legend>
+          <fieldset class="co-fs" id="evi-bonus-fs"><legend>✨ Bonus du souvenir (#81) — effet en jeu et études</legend>
             <p class="ev-help evi-bonus-status" id="evi-bonus-status" role="status">Chargement…</p>
             <div id="evi-bonus"></div>
             <div class="form-actions">

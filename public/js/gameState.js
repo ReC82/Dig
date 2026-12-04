@@ -80,10 +80,24 @@ const GameState = {
     autodigBonus:        0,   // dégâts auto supplémentaires par seconde
   },
 
-  // ── Micro-bonus d'événement (#81) ─────────────
-  // Bonus de dégâts fractionnaires actifs (modèle public/js/microBonus.js). NON sauvegardé et
-  // toujours vide : aucun bonus n'est transmis au jeu sans décision du propriétaire.
+  // ── Micro-bonus des souvenirs d'événements (#81, décision du propriétaire du 04/12) ─────────────
+  // Un effet par TYPE de souvenir possédé, calculé par le serveur (GET /api/me/souvenir-bonuses) ;
+  // NON sauvegardé (rechargé au démarrage, après une découverte et périodiquement). Entrée unique :
+  // setEventBonuses, qui valide chaque effet et borne les plafonds à MicroBonus.SOUVENIR_CAPS.
   eventBonuses: [],
+  eventBonusCaps: { damage: 0, coinsPct: 0 },
+
+  setEventBonuses(list, caps) {
+    const ok = [];
+    for (const b of Array.isArray(list) ? list.slice(0, 500) : []) {
+      try { ok.push({ ...MicroBonus.normalize(b), source: b.source }); } catch (_) { /* effet illisible : ignoré */ }
+    }
+    this.eventBonuses = ok;
+    this.eventBonusCaps = ok.length ? {
+      damage: Math.max(0, Math.min(Number(caps?.damage) || 0, MicroBonus.SOUVENIR_CAPS.damage)),
+      coinsPct: Math.max(0, Math.min(Number(caps?.coinsPct) || 0, MicroBonus.SOUVENIR_CAPS.coinsPct)),
+    } : { damage: 0, coinsPct: 0 };
+  },
 
   // ── Monétisation ─────────────────────────────
   // Note : non réinitialisé par reset() — les achats sont persistants.

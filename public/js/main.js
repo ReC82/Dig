@@ -1246,6 +1246,7 @@ function _onEventFinds(list) {
     setTimeout(() => showAchievement(f.icon || '🎁', t('events.toast', { name: _badgeText(f.names) }), 'success'), i * 600);
   });
   _queueDiscoveries(list.filter(f => Number.isSafeInteger(f && f.discoveryId)));
+  _loadSouvenirBonuses();   // nouveau type possédé → son bonus s'applique aussitôt (#81)
   if (isViewActive('collection')) renderEvents();
   else setNavBadge('collection');
 }
@@ -1272,6 +1273,31 @@ function _queueDiscoveries(list) {
     _discQueue.push(d);
   }
   _showNextDiscovery();
+}
+
+// ── Bonus des souvenirs possédés (#81, décision du propriétaire du 04/12) ──────
+// Calculés par le serveur (un par TYPE possédé, mode global OFF → aucun) ; rechargés au démarrage,
+// après chaque découverte et toutes les 10 minutes (autre appareil, échange #93, arrêt d'urgence).
+let _souvenirCarry = 0;
+async function _loadSouvenirBonuses() {
+  if (!_account) { GameState.setEventBonuses([], null); return; }
+  let res;
+  try { res = await _apiFetch('GET', '/api/me/souvenir-bonuses'); } catch (_) { return; }
+  if (res && res.ok && Array.isArray(res.data.bonuses)) GameState.setEventBonuses(res.data.bonuses, res.data.caps);
+}
+if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden) _loadSouvenirBonuses(); }, 600_000);
+
+/**
+ * Pièces en plus d'un bloc détruit (bonus « % de pièces » des souvenirs, plafonné) : la fraction est
+ * reportée sur les blocs suivants, jamais arrondie vers le haut (+0,2 % sur 5 pièces ≠ +1 pièce).
+ */
+function _souvenirCoins(baseReward, type) {
+  const pct = MicroBonus.coinsPct(GameState.eventBonuses, { block: type, cap: GameState.eventBonusCaps.coinsPct });
+  if (!(pct > 0) || !(baseReward > 0)) return 0;
+  _souvenirCarry += baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * pct / 100;
+  const whole = Math.floor(_souvenirCarry + 1e-9);
+  _souvenirCarry -= whole;
+  return whole;
 }
 
 async function _loadPendingDiscoveries() {
@@ -1370,6 +1396,7 @@ async function renderEvents() {
     return `<button type="button" class="find-card${it.found ? ' found' : ''} find-rarity-${it.found ? escapeHtml(it.rarity) : 'unknown'}"`
       + ` data-ev="${escapeHtml(ev.id)}" data-item="${escapeHtml(it.id)}" aria-label="${escapeHtml(it.found ? name : t('collection.unknown_title'))}">`
       + `<div class="find-icon">${icon}</div><div class="find-name">${escapeHtml(name)}</div>`
+      + (it.found && it.bonus ? `<span class="find-bonus" title="${escapeHtml(MicroBonus.describe(it.bonus, lang))}" aria-hidden="true">✨</span>` : '')
       + (it.found && it.qty > 1 ? `<span class="find-qty" aria-label="${escapeHtml(t('events.owned', { n: it.qty, d: it.qty - 1 }))}">×${Number(it.qty)}</span>` : '') + '</button>';
   };
   const section = (ev, title, sub) => `<section class="collection-series event-series" data-ev="${escapeHtml(ev.id)}">`
@@ -1382,6 +1409,7 @@ async function renderEvents() {
       escapeHtml(t('events.until', { date: fmtDate(ev.endsAt) })) + (ev.test ? ` · <strong>${escapeHtml(t('events.test'))}</strong>` : '')
       + (_badgeText(ev.taglines) ? `<br>${escapeHtml(_badgeText(ev.taglines))}` : '') + `<br>${escapeHtml(t('events.keep'))}`);
   }
+  html += _souvenirBonusSummary(d, lang);
   for (const ev of d.upcoming) html += `<p class="badges-note">${escapeHtml(ev.icon)} ${escapeHtml(t('events.upcoming', { name: _badgeText(ev.names), date: fmtDate(ev.startsAt) }))}</p>`;
   if (d.souvenirs.length) {
     html += `<h3 class="collection-archives-title">${escapeHtml(t('events.souvenirs'))}</h3>`;
@@ -1395,6 +1423,33 @@ async function renderEvents() {
     const it = entry && entry.ev.items.find(i => i.id === b.dataset.item);
     if (it) showEventItemSheet(entry.ev, it, entry.active, b);
   }));
+}
+
+/**
+ * Résumé « ✨ Bonus de tes souvenirs » (#81, 04/12) : bonus réellement appliqués maintenant (tous les
+ * blocs), règle « un bonus par type » et plafonds, puis la liste repliée des effets possédés.
+ */
+function _souvenirBonusSummary(d, lang) {
+  const sb = d.souvenirBonus;
+  if (!sb || !sb.enabled) return '';
+  const fmt = v => Number(v).toLocaleString(lang, { maximumFractionDigits: 2 });
+  const owned = [];
+  for (const ev of [...d.active, ...d.souvenirs]) for (const it of ev.items) if (it.found && it.bonus) owned.push({ ev, it });
+  let body;
+  if (!owned.length) body = `<p class="badges-note">${escapeHtml(t('events.bonus_none'))}</p>`;
+  else {
+    const list = owned.map(o => o.it.bonus);
+    const dmg = MicroBonus.total(list, { block: null, kind: 'damage_flat', cap: GameState.eventBonusCaps.damage || sb.caps.damage });
+    const coins = MicroBonus.coinsPct(list, { block: null, cap: GameState.eventBonusCaps.coinsPct || sb.caps.coinsPct });
+    const rows = owned.map(o => {
+      const st = MicroBonus.stateAt(o.it.bonus, Date.now(), lang);
+      return `<li><b>${escapeHtml(_badgeText(o.it.names))}</b> — ${escapeHtml(MicroBonus.describe(o.it.bonus, lang))} <span class="fm-note">(${escapeHtml(st.text)})</span></li>`;
+    }).join('');
+    body = `<p class="badges-note">${escapeHtml(t('events.bonus_count', { n: owned.length }))} ${escapeHtml(t('events.bonus_now', { dmg: fmt(dmg), coins: fmt(coins) }))}</p>`
+      + `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_list'))}</summary><ul>${rows}</ul></details>`;
+  }
+  return `<section class="souvenir-bonus" id="souvenir-bonus"><h3 class="collection-series-title">${escapeHtml(t('events.bonus_title'))}</h3>${body}`
+    + `<p class="badges-note">${escapeHtml(t('events.bonus_rule', { dmg: fmt(sb.caps.damage), coins: fmt(sb.caps.coinsPct) }))}</p></section>`;
 }
 
 /** Fiche dédiée d'un objet d'événement (#39, recette 03/11) : même fenêtre que les objets de collection. */
@@ -1414,6 +1469,9 @@ function showEventItemSheet(ev, it, active, opener) {
       + (it.qty > 1 ? ` · ${t('events.owned', { n: it.qty, d: it.qty - 1 })}` : '') : '',   // #93 : doubles (jamais affiché à ×1)
     story: it.found ? _badgeText(it.descs) : t('events.unknown'),
     lore: it.found ? it.lore : null,   // #86 : « Pourquoi cet objet ? » — reçu du serveur seulement après découverte
+    // #81 (04/12) : bonus en jeu de ce souvenir, seulement s'il est possédé (jamais pour un « ? »)
+    extra: it.found && it.bonus ? [{ label: t('events.bonus_label'),
+      text: `${MicroBonus.describe(it.bonus, lang)} (${MicroBonus.stateAt(it.bonus, Date.now(), lang).text})` }] : [],
   }, opener);
 }
 
@@ -2168,6 +2226,7 @@ function _onAccountDeleted() {
   if (_accountDeletedHandled) return;
   _accountDeletedHandled = true;
   _account = null;
+  GameState.setEventBonuses([], null);
   _cloudReady = false;
   _clearCloudMeta();
   Save.purge();
@@ -2290,6 +2349,7 @@ async function _doLogout() {
   _account    = null;
   _cloudReady = false;
   DailyMissions.setLive(null);   // invité : missions du navigateur (#68)
+  GameState.setEventBonuses([], null);   // invité : aucun bonus de souvenir (#81)
   _clearCloudMeta();
   Save.purge();
   NotifLog.clear();   // appareil partagé : le joueur suivant ne voit pas l'historique (#26)
@@ -2536,6 +2596,7 @@ async function _syncAfterLogin(forceCloud = false) {
     _loadLiveMissions(true);   // missions du serveur (#68) si le drapeau est actif pour ce compte
     if (typeof AntibotGate !== 'undefined') AntibotGate.refresh();     // vérification anti-bot en attente (#25 lot C : F5, autre appareil)
     _loadPendingDiscoveries();   // souvenirs d'événement découverts mais pas encore vus (#56 : F5, coupure, autre appareil)
+    _loadSouvenirBonuses();      // bonus des souvenirs possédés (#81)
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
   } catch (_) { /* silencieux */ }
 }
@@ -4596,7 +4657,7 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
 
   } else {
     // ── Bloc normal ────────────────────────────────────────────────────────
-    const reward = Math.ceil(baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier());
+    const reward = Math.ceil(baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier()) + _souvenirCoins(baseReward, type);
     GameState.addCoins(reward);
     GameState.recordDestroy(reward, type);
 
@@ -4659,8 +4720,8 @@ function onBlockHit(cx, cy, ev) {
   if (suspicious) GameState.seasonStats.suspiciousScore++;
 
   // Pioche à charges (#71) : 1 charge par coup à pleine puissance ; émoussée = 1 dégât, sans bonus.
-  // Micro-bonus d'événement (#81) : aucun n'est transmis au jeu tant que le propriétaire n'en a pas activé.
-  const full = MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.current.type });
+  // Bonus des souvenirs d'événements possédés (#81, 04/12) : un par type, cumul plafonné (+0,02 au plus)
+  const full = MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.damage });
   const strike = PickaxeCharges.hit(full);
   const destroyed = Blocks.hit(strike.damage);
 

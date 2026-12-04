@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 935/935 textes. Absents → français. */
+/* Italian (preview) : 942/942 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -322,6 +322,13 @@ I18n.registerLocale("it", {
   "week_title": "📅 Collezione della settimana"
  },
  "events": {
+  "bonus_count": "{n} ricordo/i con un bonus.",
+  "bonus_label": "✨ Bonus",
+  "bonus_list": "Vedi il bonus di ogni ricordo",
+  "bonus_none": "Ogni ricordo di evento trovato dà un piccolo bonus, sempre o in certi giorni.",
+  "bonus_now": "Adesso, su tutti i blocchi: +{dmg} danno per colpo e +{coins}% di monete.",
+  "bonus_rule": "Un solo bonus per tipo di ricordo, anche con più esemplari. Totale limitato a +{dmg} danno per colpo e +{coins}% di monete.",
+  "bonus_title": "✨ Bonus dei tuoi ricordi",
   "count": "{n} / {total} trovati",
   "disc_commun": "Nuovo ricordo!",
   "disc_continue": "Continua",

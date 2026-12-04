@@ -211,11 +211,15 @@ function itemSheet(eventId, itemId, { nowMs = Date.now() } = {}) {
     text: MicroBonus.describe({ kind: 'damage_flat', value: v.perType, target: { type: 'all' }, schedule: v.schedule }, 'fr'),
     gains: _gainTable(v.perType),
   }));
+  // Effet RÉELLEMENT en jeu (#81, décision du 04/12) : barème des souvenirs, distinct des brouillons ci-dessous
+  const se = require('./souvenirEffects');
+  const liveEffect = se.effectMap().get(`${eventId}/${itemId}`) || null;
+  const liveOn = se.mode() === 'on';
+  const live = liveEffect ? `${liveOn ? '✅ EN JEU' : '⛔ Bonus des souvenirs arrêtés (OFF)'} — ${MicroBonus.describe(liveEffect, 'fr')}, pour chaque joueur qui possède ce souvenir (un bonus par type, cumul plafonné ; carte ✨ Micro-bonus → « EN JEU »).`
+    : '— Aucun bonus en jeu pour ce souvenir (événement test, objet désactivé ou pas encore attribué).';
   return {
-    eventId, itemId,
-    status: linked.length
-      ? `🔒 Brouillon — inactif en jeu (${linked.length} brouillon${linked.length > 1 ? 's' : ''} lié${linked.length > 1 ? 's' : ''}).`
-      : '🔒 Aucun bonus défini — inactif en jeu.',
+    eventId, itemId, live, liveEffect,
+    status: `${live} Brouillons et variantes ci-dessous : anciennes propositions d'étude, jamais appliquées${linked.length ? ` (${linked.length} brouillon${linked.length > 1 ? 's' : ''} lié${linked.length > 1 ? 's' : ''})` : ''}.`,
     drafts: draftsOut,
     multipleWarning: linked.length > 1 ? 'Plusieurs brouillons liés à ce souvenir : avec la règle « un bonus par type », seul le premier (le plus ancien) compterait.' : '',
     variants,

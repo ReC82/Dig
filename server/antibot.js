@@ -30,8 +30,11 @@ const { normalizeFast } = require('./autoclickDetector');
 // test/antibot.test.js contre les fichiers du client : un changement d'équilibrage qui les
 // dépasse fait échouer les tests.
 
-/** Dégâts max d'un clic : pioche niveau 15 + Œil du mineur niveau 5 (+10). */
-const MAX_CLICK_DAMAGE = 25;
+/**
+ * Dégâts max d'un clic : pioche niveau 15 + Œil du mineur niveau 5 (+10) + plafond des bonus de
+ * souvenirs d'événements (#81, +0,02, public/js/microBonus.js SOUVENIR_CAPS).
+ */
+const MAX_CLICK_DAMAGE = 25 + require('../public/js/microBonus').SOUVENIR_CAPS.damage;
 /** Dégâts auto max par seconde : Auto-Dig niveau 6 + Moteur ancien niveau 5 (+14), 1 coup/s. */
 const MAX_AUTODIG_DPS = 20;
 /** Marge sur l'Auto-Dig (minuteries du navigateur en rattrapage), comme #9. */

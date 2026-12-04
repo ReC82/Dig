@@ -106,6 +106,7 @@ const gemShop = require('./gemShop');
 const fragmentPack = require('./fragmentPack');
 const pickaxeCharges = require('./pickaxeCharges');
 const microBonusDrafts = require('./microBonusDrafts');
+const souvenirEffects = require('./souvenirEffects');
 const souvenirBonus = require('./souvenirBonus');
 
 const { SHOP_CHESTS, rollChest, describeChests } = require('./chestShop');
@@ -1958,6 +1959,12 @@ app.put('/api/admin/micro-bonuses/:id', requireAdmin, microBonusRoute('PUT /api/
 const _sbId = v => { const s = String(v ?? ''); if (!/^[a-z][a-z0-9_]{1,39}$/.test(s)) throw new microBonusDrafts.DraftError(400, 'Souvenir invalide.'); return s; };
 app.get('/api/admin/souvenir-bonus/:eventId/:itemId', requireAdmin, microBonusRoute('GET /api/admin/souvenir-bonus',
   req => souvenirBonus.itemSheet(_sbId(req.params.eventId), _sbId(req.params.itemId))));
+// Bonus EN JEU des souvenirs d'événements (#81, décision du propriétaire du 04/12) : catalogue, simulation, arrêt d'urgence
+app.get('/api/admin/souvenir-effects', requireAdmin, microBonusRoute('GET /api/admin/souvenir-effects', () => souvenirEffects.adminView()));
+app.post('/api/admin/souvenir-effects/mode', requireAdmin, microBonusRoute('POST /api/admin/souvenir-effects/mode', req => {
+  if (req.body?.confirm !== true) throw new microBonusDrafts.DraftError(400, 'Confirmation requise.');
+  return { mode: souvenirEffects.setMode(req.body?.mode, { actor: 'admin' }) };
+}));
 app.post('/api/admin/micro-bonuses/:id/archive', requireAdmin, microBonusRoute('POST /api/admin/micro-bonuses/:id/archive', req => {
   const draft = microBonusDrafts.setArchived(_mbId(req), req.body?.archived !== false);
   return { draft, ...microBonusDrafts.adminSummary() };
@@ -2427,7 +2434,27 @@ function eventRoute(label, fn) {
 const eventId = req => String(req.params.id || '');
 
 // Jeu : événements en cours (objets trouvés ou « ? »), à venir (publics, J-7) et souvenirs du joueur.
-app.get('/api/events', limit.news, eventRoute('GET /api/events', req => monthlyEvents.publicView(req.session.userId || null)));
+app.get('/api/events', limit.news, eventRoute('GET /api/events', req => {
+  const view = monthlyEvents.publicView(req.session.userId || null);
+  // #81 (04/12) : effet EN JEU de chaque souvenir POSSÉDÉ (jamais d'un objet non découvert), un par type
+  const mine = souvenirEffects.forPlayer(req.session.userId || null);
+  const byKey = new Map(mine.bonuses.map(b => [`${b.source.eventId}/${b.source.itemId}`, b]));
+  for (const ev of [...view.active, ...view.souvenirs]) {
+    for (const it of ev.items) {
+      const b = it.found && byKey.get(`${ev.id}/${it.id}`);
+      if (b) it.bonus = { kind: b.kind, value: b.value, target: b.target, schedule: b.schedule };
+    }
+  }
+  view.souvenirBonus = { enabled: mine.enabled, caps: mine.caps, count: mine.bonuses.length };
+  return view;
+}));
+// Bonus des souvenirs possédés appliqués par le jeu (#81, 04/12) : un par TYPE, cumul plafonné ; invité ou mode OFF → []
+app.get('/api/me/souvenir-bonuses', limit.news, (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, ...souvenirEffects.forPlayer(req.session.userId || null) });
+  } catch (err) { console.error('[GET /api/me/souvenir-bonuses]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
+});
 // Fenêtre de découverte (#56, 10/11) : acquisitions réelles pas encore fermées, puis acquittement par le joueur
 app.get('/api/me/event-discoveries', limit.news, (req, res) => {
   try {
@@ -3034,6 +3061,9 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') 
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_EVENT_DECISIONS !== '0') monthlyEvents.applyOwnerDecisions();
 // Souvenirs PROPOSÉS préparés (server/content/event-proposals) : jamais publiés ni tirés, après les décisions (#56-K)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importProposals();
+souvenirEffects.init();          // bonus EN JEU des souvenirs : tables en ajout seul (#81, 04/12)
+souvenirEffects.sync();          // un effet figé par souvenir d'événement public (barème v1), nouveaux mois compris
+if (process.env.NODE_ENV !== 'test') setInterval(() => { try { souvenirEffects.sync(); } catch (err) { console.error('[souvenirEffects.sync]', err); } }, 3_600_000).unref();
 playerAdmin.init();              // liste paginée des joueurs, comptes de test et suppression contrôlée (#90)
 testRuns.init();                 // essais de test : instantanés, reset complet, restauration, audit chaîné (#75)
 rewardPoints.ensureDefaults();   // barème proposé v1 en simulation si aucun barème (#33)
