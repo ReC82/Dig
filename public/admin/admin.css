@@ -2025,3 +2025,16 @@ td > .adm-fixbar, li > .adm-fixbar { display: inline-flex; margin: 0 0 0 8px; ve
   .adm-tabhelp-btn { min-height: 40px; }
   td > .adm-fixbar { display: flex; margin: 6px 0 0; }
 }
+
+/* Assistant « Finaliser et publier cette collection » (#39) */
+.co-wz-step { border: 1px solid var(--border, #2c3245); border-radius: 8px; padding: 8px 10px; margin: 10px 0; }
+.co-wz-step h4 { margin: 2px 0 6px; }
+.co-wz-table { width: 100%; font-size: 0.8rem; }
+.co-wz-table td, .co-wz-table th { padding: 3px 6px; vertical-align: top; }
+.co-wz-diff td { background: rgba(255, 170, 0, 0.08); }
+.co-wz-help { font-size: 0.78rem; margin: 4px 0; }
+.co-wz-help summary { cursor: pointer; color: var(--muted, #9aa3b5); }
+.co-wz-block { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.co-wz-consent { display: block; margin: 8px 0; font-weight: 600; }
+.co-wz-recap { font-size: 0.82rem; }
+@media (max-width: 600px) { .co-wz-table { display: block; overflow-x: auto; } }

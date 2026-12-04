@@ -47,6 +47,9 @@ const MAX_PITY_STEP = 0.05;   // chance croissante (#39, 04/11) : au plus +5 poi
 
 const ID_RE    = /^[a-z][a-z0-9_]{1,39}$/;
 const WEEK_RE  = /^(\d{4})-W(\d{2})$/;
+const REF_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SOURCE_RE = /^https:\/\/[^\s<>"']{4,300}$/;
+const WEEK_ITEMS_MAX = 7;   // collection de la semaine : 7 objets au plus, un par jour (#39, 04/12)
 const IMAGE_RE = /^(\/assets\/[A-Za-z0-9_\-/.]+\.(webp|png|svg)|\/api\/collections\/images\/[0-9a-f]{64}\.(png|jpg|webp)|\/media\/icons\/[a-f0-9]{16}\.webp)$/;
 
 class CatalogError extends Error {
@@ -203,7 +206,7 @@ function _audit(action, version, details) {
 // ── Lecture ───────────────────────────────────────────────────────────────────
 
 let _publishedCache = null;
-function _invalidate() { _publishedCache = null; }
+function _invalidate() { _publishedCache = null; _serverOnly = null; }
 
 function _row(r) {
   return r && { version: r.version, ...JSON.parse(r.content), source: r.source, note: r.note,
@@ -400,9 +403,22 @@ function normalizeItem(input) {
   const pityStep = d.pityStep === undefined || d.pityStep === null || d.pityStep === '' ? 0 : Number(d.pityStep);
   if (!(Number.isFinite(pityStep) && pityStep >= 0 && pityStep <= MAX_PITY_STEP)) throw new CatalogError(400, `${where} : hausse par tirage raté entre 0 et ${MAX_PITY_STEP} (ex. 0.001 = +0,1 point).`);
   const step = Math.round(pityStep * 1e5) / 1e5;
+  // Ancrage éditorial (#39, 04/12) : jour de référence de la semaine (inspiration, JAMAIS une restriction
+  // d'obtention), mini-contexte réel et source vérifiable. Facultatifs : absents des anciens objets.
+  const refDate = input.refDate ? String(input.refDate).trim() : '';
+  if (refDate && (!REF_DATE_RE.test(refDate) || Number.isNaN(Date.parse(`${refDate}T00:00:00Z`)))) {
+    throw new CatalogError(400, `${where} : jour de référence attendu au format AAAA-MM-JJ (ex. 2026-12-07).`);
+  }
+  const context = _texts(input.context, where, 'contexte', 500);
+  const sourceUrl = input.sourceUrl ? String(input.sourceUrl).trim() : '';
+  if (sourceUrl && !SOURCE_RE.test(sourceUrl)) throw new CatalogError(400, `${where} : source attendue en lien https://…`);
+  const sourceTitle = String(input.sourceTitle ?? '').trim().slice(0, 120);
+  if (/[<>]/.test(sourceTitle)) throw new CatalogError(400, `${where} : titre de la source invalide (caractères < > interdits).`);
   return { id, seriesId, names, stories, rarity, icon: _icon(input.icon, where), image,
     drop: { from, minDepth, chance: Math.round(chance * 1e5) / 1e5, ...(step > 0 ? { pityStep: step } : {}) },
-    dropEnabled: input.dropEnabled === true, active: input.active !== false };
+    dropEnabled: input.dropEnabled === true, active: input.active !== false,
+    ...(refDate ? { refDate } : {}), ...(context ? { context } : {}),
+    ...(sourceUrl ? { sourceUrl, ...(sourceTitle ? { sourceTitle } : {}) } : {}) };
 }
 
 /** Valide un contenu complet. @returns {{ errors, warnings, series, items }} */
@@ -565,6 +581,61 @@ function applyPresetToDraft(seriesId, presetId) {
   })();
 }
 
+/**
+ * Assistant « Finaliser et publier cette collection » (#39, 10/11 et 04/12) : une seule action de
+ * BROUILLON pour une série — barème choisi par le propriétaire (`croissant`) + « trouvable » (drop
+ * activé) pour chacun de ses objets actifs. Rien n'est publié ; images et textes inchangés.
+ * `dryRun` : aperçu des changements sans écriture. @returns {{ changes, preset, written }}
+ */
+function prepareSeriesInDraft(seriesId, { dryRun = false, presetId = 'croissant' } = {}) {
+  return conn().transaction(() => {
+    const draft = _draftOrPublished();
+    if (!draft.series.some(s => s.id === seriesId)) throw new CatalogError(404, `Série « ${seriesId} » introuvable.`);
+    const mine = draft.items.filter(i => i.seriesId === seriesId && i.active !== false);
+    if (!mine.length) throw new CatalogError(400, `Série « ${seriesId} » sans objet actif.`);
+    const next = new Map(presetItems(mine, presetId).map(i => [i.id, normalizeItem({ ...i, dropEnabled: true })]));
+    const changes = [];
+    draft.items = draft.items.map(i => {
+      const n = next.get(i.id);
+      if (!n || (JSON.stringify(n.drop) === JSON.stringify(i.drop) && i.dropEnabled === true)) return i;
+      changes.push({ id: i.id, before: { drop: i.drop, dropEnabled: i.dropEnabled === true }, after: { drop: n.drop, dropEnabled: true } });
+      return n;
+    });
+    const written = !dryRun && changes.length > 0;
+    if (written) {
+      _saveDraft(draft, draft.basedOn);
+      _audit('draft_prepare_series', null, { seriesId, preset: presetId, changes });
+    }
+    return { changes, preset: presetId, written };
+  })();
+}
+
+/** Vue de l'assistant pour UNE série : objets (brouillon ou publiés), barème cible, état de publication. */
+function wizardView(seriesId, { now = new Date() } = {}) {
+  const published = getPublished();
+  const draft = getDraft();
+  const content = validateContent(draft ?? published);
+  const s = content.series.find(x => x.id === seriesId);
+  if (!s) throw new CatalogError(404, `Série « ${seriesId} » introuvable.`);
+  const items = content.items.filter(i => i.seriesId === seriesId);
+  const target = new Map(presetItems(items, 'croissant').map(i => [i.id, i.drop]));
+  const pubS = published.series.find(x => x.id === seriesId) ?? null;
+  const pubItems = new Map(published.items.filter(i => i.seriesId === seriesId).map(i => [i.id, i]));
+  const changes = pubS ? diff({ series: [pubS], items: [...pubItems.values()] }, { series: [s], items }) : null;
+  const eff = effectiveSeason(s);
+  return {
+    series: s, basedOn: draft?.basedOn ?? published.version, publishedVersion: published.version, hasDraft: !!draft,
+    isPublished: !!pubS, upToDate: !!pubS && changes.length === 0,
+    season: eff.seasonId != null ? _seasonInfo([eff.seasonId])[eff.seasonId] ?? null : null, week: s.seasonWeek ?? null,
+    weekLabel: s.seasonWeek ? _weekLabel(s.seasonWeek) : null,
+    items: items.map(i => ({ ...i, targetDrop: target.get(i.id), publishedDrop: pubItems.get(i.id)?.dropEnabled ? pubItems.get(i.id).drop : null })),
+    drops: dropChanges(published, { series: [...published.series.filter(x => x.id !== seriesId), s],
+      items: [...published.items.filter(i => i.seriesId !== seriesId), ...items] }),
+    readiness: seriesReadiness(content, seriesId, { published, now }),
+    preset: PITY_PRESETS.croissant, weekItemsMax: WEEK_ITEMS_MAX,
+  };
+}
+
 function removeDraftEntry(kind, id) {
   if (!['series', 'items'].includes(kind)) throw new CatalogError(400, 'Type invalide.');
   return conn().transaction(() => {
@@ -720,7 +791,13 @@ function seriesReadiness(content, seriesId, { published = getPublished(), ids = 
     if (LANGS.some(l => !i.names?.[l])) missing.names.push(i.id);
     if (LANGS.some(l => !i.stories?.[l])) missing.stories.push(i.id);
   }
-  if (missing.image.length) blocking.push(`Sans illustration : ${missing.image.join(', ')}.`);
+  // Illustration facultative (décision du propriétaire du 04/12) : l'emoji de l'objet s'affiche à la place
+  if (missing.image.length) warnings.push(`Sans illustration (l'emoji s'affiche à la place) : ${missing.image.join(', ')}.`);
+  // Collection de la semaine : 7 objets au plus, un par jour du lundi au dimanche (04/12)
+  if (eff.seasonId != null || week) {
+    if (active.length > WEEK_ITEMS_MAX) blocking.push(`${active.length} objets actifs : une collection de semaine en compte ${WEEK_ITEMS_MAX} au plus (un par jour). Désactivez-en ${active.length - WEEK_ITEMS_MAX}.`);
+    else if (isNew && active.length && active.length < WEEK_ITEMS_MAX) warnings.push(`${active.length} objet(s) sur ${WEEK_ITEMS_MAX} attendus (un par jour de la semaine).`);
+  }
   if (missing.names.length) blocking.push(`Nom manquant dans une langue (${LANGS.join('/').toUpperCase()}) : ${missing.names.join(', ')}.`);
   if (missing.stories.length) blocking.push(`Histoire manquante dans une langue (${LANGS.join('/').toUpperCase()}) : ${missing.stories.join(', ')}.`);
   for (const i of items) {
@@ -894,10 +971,11 @@ function buildAdminView() {
 }
 
 module.exports = {
+  WEEK_ITEMS_MAX, invalidateCache: () => _invalidate(),
   CatalogError, CATEGORIES, RARITIES, LANGS, ORIGIN_ITEMS,
   init, originContent, getPublished, weekMonday, weekSeasonId, effectiveSeason, futureWeeks, getVersion, getDraft, listVersions, publicCatalog,
   normalizeSeries, normalizeItem, validateContent, diff, dropChanges,
   upsertDraftSeries, upsertDraftItem, removeDraftEntry, discardDraft, publishDraft, publishSeries, seriesReadiness, rollbackTo, listAudit,
   storeImage, getImage, listImages, buildAdminView,
-  MAX_PITY_STEP, PITY_PRESETS, isServerDrop, serverOnlyIds, presetItems, applyPresetToDraft,
+  MAX_PITY_STEP, PITY_PRESETS, isServerDrop, serverOnlyIds, presetItems, applyPresetToDraft, prepareSeriesInDraft, wizardView,
 };

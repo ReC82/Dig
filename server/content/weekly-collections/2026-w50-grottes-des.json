@@ -1,0 +1,131 @@
+{
+  "pack": "semaine_2026_w50_grottes_des_v1",
+  "week": "2026-W50",
+  "concept": "Collection de la semaine S50 « Grottes et dés » (07 → 13/12/2026) : un objet par jour, chacun inspiré d'un fait réel ou d'une tradition de ce jour-là, raconté avec humour et un clin d'œil aux grottes ou aux dés. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "grottes_et_des",
+    "icon": "🎲",
+    "names": { "fr": "Le Butin des Grottes et des Dés", "en": "The Caves and Dice Hoard", "nl": "De buit van grotten en dobbelstenen", "es": "El botín de cuevas y dados" }
+  },
+  "items": [
+    {
+      "id": "caillou_lunaire_egare", "refDate": "2026-12-07", "rarity": "legendaire", "icon": "🌑",
+      "names": { "fr": "Le caillou lunaire égaré", "en": "The stray Moon pebble", "nl": "Het verdwaalde maansteentje", "es": "El guijarro lunar extraviado" },
+      "stories": {
+        "fr": "Les astronautes d'Apollo 17 ont rapporté plus de 100 kilos de roches lunaires. Officiellement, tout a été compté. Officieusement, ce caillou a glissé d'une poche, a rebondi très, très longtemps et a fini dans ta mine. Il refuse de dire comment.",
+        "en": "The Apollo 17 astronauts brought back more than 100 kilos of Moon rock. Officially, every piece was counted. Unofficially, this pebble slipped out of a pocket, bounced for a very, very long time and ended up in your mine. It refuses to say how.",
+        "nl": "De astronauten van Apollo 17 brachten meer dan 100 kilo maansteen mee. Officieel is alles geteld. Officieus glipte dit steentje uit een zak, stuiterde heel, heel lang en belandde in jouw mijn. Hoe precies, dat wil het niet zeggen.",
+        "es": "Los astronautas del Apolo 17 trajeron más de 100 kilos de roca lunar. Oficialmente, se contó cada trozo. Extraoficialmente, este guijarro se escapó de un bolsillo, rebotó durante muchísimo tiempo y acabó en tu mina. Se niega a explicar cómo."
+      },
+      "context": {
+        "fr": "7 décembre 1972 : lancement d'Apollo 17, dernière mission habitée vers la Lune. À bord, Harrison Schmitt, premier géologue à marcher sur la Lune. Le même jour, l'équipage photographie la Terre entière : la célèbre « Bille bleue ».",
+        "en": "7 December 1972: launch of Apollo 17, the last crewed mission to the Moon. On board was Harrison Schmitt, the first geologist to walk on the Moon. The same day, the crew photographed the whole Earth: the famous “Blue Marble”.",
+        "nl": "7 december 1972: lancering van Apollo 17, de laatste bemande maanmissie. Aan boord: Harrison Schmitt, de eerste geoloog op de maan. Dezelfde dag fotografeerde de bemanning de hele aarde: de beroemde “Blue Marble”.",
+        "es": "7 de diciembre de 1972: despega el Apolo 17, la última misión tripulada a la Luna. A bordo iba Harrison Schmitt, el primer geólogo que pisó la Luna. Ese mismo día, la tripulación fotografió la Tierra entera: la famosa «Canica azul»."
+      },
+      "sourceUrl": "https://www.nasa.gov/mission/apollo-17/", "sourceTitle": "NASA — Apollo 17"
+    },
+    {
+      "id": "lumignon_tombe", "refDate": "2026-12-08", "rarity": "commun", "icon": "🏮",
+      "names": { "fr": "Le lumignon tombé de la fenêtre", "en": "The candle that fell off the windowsill", "nl": "Het lichtje dat van de vensterbank viel", "es": "La lamparilla que se cayó de la ventana" },
+      "stories": {
+        "fr": "Chaque 8 décembre, les Lyonnais posent des lumignons sur leurs fenêtres. Celui-ci a voulu voir le spectacle d'en bas, a un peu trop penché… et a roulé jusqu'au fond de la mine. Depuis, il éclaire les grottes et se prend pour un spéléologue.",
+        "en": "Every 8 December, the people of Lyon put little candles on their windowsills. This one wanted to watch the show from below, leaned a bit too far… and rolled all the way down the mine. Ever since, it lights up the caves and thinks it is a caver.",
+        "nl": "Elke 8 december zetten de inwoners van Lyon lichtjes op hun vensterbank. Dit lichtje wilde het schouwspel van beneden zien, leunde net iets te ver… en rolde tot onder in de mijn. Sindsdien verlicht het de grotten en denkt het dat het een speleoloog is.",
+        "es": "Cada 8 de diciembre, los vecinos de Lyon ponen lamparillas en las ventanas. Esta quiso ver el espectáculo desde abajo, se asomó demasiado… y rodó hasta el fondo de la mina. Desde entonces ilumina las cuevas y se cree espeleóloga."
+      },
+      "context": {
+        "fr": "8 décembre : Fête des Lumières à Lyon. La tradition remonte au 8 décembre 1852, quand les habitants illuminèrent leurs fenêtres pour l'inauguration de la statue de la Vierge sur la colline de Fourvière.",
+        "en": "8 December: Festival of Lights in Lyon (France). The tradition dates back to 8 December 1852, when residents lit up their windows for the inauguration of the statue of the Virgin Mary on Fourvière hill.",
+        "nl": "8 december: Lichtfeest in Lyon (Frankrijk). De traditie gaat terug tot 8 december 1852, toen de inwoners hun ramen verlichtten bij de inhuldiging van het Mariabeeld op de heuvel van Fourvière.",
+        "es": "8 de diciembre: Fiesta de las Luces en Lyon (Francia). La tradición se remonta al 8 de diciembre de 1852, cuando los vecinos iluminaron sus ventanas para la inauguración de la estatua de la Virgen en la colina de Fourvière."
+      },
+      "sourceUrl": "https://fr.wikipedia.org/wiki/F%C3%AAte_des_Lumi%C3%A8res", "sourceTitle": "Wikipédia — Fête des Lumières"
+    },
+    {
+      "id": "de_bugge", "refDate": "2026-12-09", "rarity": "peu-commun", "icon": "🎲",
+      "names": { "fr": "Le dé buggé", "en": "The bugged die", "nl": "De dobbelsteen met een bug", "es": "El dado con bicho" },
+      "stories": {
+        "fr": "Ce dé tombe toujours sur 7. Impossible ? Les experts l'ont ouvert : un petit papillon de nuit s'était coincé dedans. Ils ont noté « premier vrai bug trouvé dans un dé » et l'ont rangé dans une grotte, au cas où.",
+        "en": "This die always lands on 7. Impossible? The experts opened it up: a tiny moth was stuck inside. They wrote down “first actual bug found in a die” and stored it in a cave, just in case.",
+        "nl": "Deze dobbelsteen gooit altijd 7. Onmogelijk? De experts maakten hem open: er zat een klein nachtvlindertje vast. Ze noteerden “eerste echte bug in een dobbelsteen” en borgen hem voor de zekerheid op in een grot.",
+        "es": "Este dado siempre saca un 7. ¿Imposible? Los expertos lo abrieron: una pequeña polilla se había quedado atrapada dentro. Anotaron «primer bicho real encontrado en un dado» y lo guardaron en una cueva, por si acaso."
+      },
+      "context": {
+        "fr": "9 décembre 1906 : naissance de Grace Hopper, pionnière de l'informatique. Son équipe a rendu célèbre un papillon de nuit retrouvé en 1947 dans un relais de l'ordinateur Harvard Mark II, consigné comme le « premier vrai cas de bug trouvé ».",
+        "en": "9 December 1906: birth of Grace Hopper, a computing pioneer. Her team made famous a moth found in 1947 in a relay of the Harvard Mark II computer, logged as the “first actual case of bug being found”.",
+        "nl": "9 december 1906: geboorte van Grace Hopper, pionier van de informatica. Haar team maakte een nachtvlinder beroemd die in 1947 in een relais van de Harvard Mark II-computer werd gevonden en genoteerd als de “eerste echte bug”.",
+        "es": "9 de diciembre de 1906: nace Grace Hopper, pionera de la informática. Su equipo hizo famosa una polilla hallada en 1947 en un relé del ordenador Harvard Mark II, anotada como el «primer caso real de bicho encontrado»."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Grace_Hopper", "sourceTitle": "Wikipedia — Grace Hopper"
+    },
+    {
+      "id": "meche_nobel", "refDate": "2026-12-10", "rarity": "rare", "icon": "🧨",
+      "names": { "fr": "La mèche du prix Nobel", "en": "The Nobel fuse", "nl": "De Nobellont", "es": "La mecha del Nobel" },
+      "stories": {
+        "fr": "Une mèche de dynamite qui n'a jamais explosé : elle préférait réfléchir. À force de réfléchir, elle a écrit une thèse sur la meilleure façon de creuser un tunnel sans tout faire sauter. Elle attend toujours son prix.",
+        "en": "A stick of dynamite's fuse that never went off: it preferred to think. After much thinking, it wrote a thesis on the best way to dig a tunnel without blowing everything up. It is still waiting for its prize.",
+        "nl": "Een dynamietlont die nooit is ontploft: hij dacht liever na. Na lang nadenken schreef hij een proefschrift over hoe je een tunnel graaft zonder alles op te blazen. Hij wacht nog steeds op zijn prijs.",
+        "es": "Una mecha de dinamita que nunca estalló: prefería pensar. De tanto pensar, escribió una tesis sobre cómo cavar un túnel sin volarlo todo. Todavía espera su premio."
+      },
+      "context": {
+        "fr": "10 décembre : remise des prix Nobel, le jour anniversaire de la mort d'Alfred Nobel (1896). L'inventeur de la dynamite, très utilisée pour creuser mines et tunnels, a légué sa fortune pour créer ces prix.",
+        "en": "10 December: the Nobel Prizes are awarded on the anniversary of Alfred Nobel's death (1896). The inventor of dynamite, widely used to dig mines and tunnels, left his fortune to create the prizes.",
+        "nl": "10 december: uitreiking van de Nobelprijzen, op de sterfdag van Alfred Nobel (1896). De uitvinder van dynamiet, veel gebruikt om mijnen en tunnels te graven, liet zijn fortuin na om de prijzen op te richten.",
+        "es": "10 de diciembre: entrega de los premios Nobel, en el aniversario de la muerte de Alfred Nobel (1896). El inventor de la dinamita, muy usada para excavar minas y túneles, legó su fortuna para crear los premios."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Alfred_Nobel", "sourceTitle": "Wikipedia — Alfred Nobel"
+    },
+    {
+      "id": "chauve_souris_alpiniste", "refDate": "2026-12-11", "rarity": "commun", "icon": "🦇",
+      "names": { "fr": "La chauve-souris alpiniste", "en": "The mountaineering bat", "nl": "De bergbeklimmende vleermuis", "es": "El murciélago alpinista" },
+      "stories": {
+        "fr": "Elle a voulu fêter la montagne en grimpant au sommet. Problème : elle dort la tête en bas. Elle a donc escaladé la montagne à l'envers, par l'intérieur, et s'est retrouvée dans ta grotte. Elle dit que la vue est superbe.",
+        "en": "It wanted to celebrate the mountains by climbing to the top. Problem: it sleeps upside down. So it climbed the mountain the wrong way round, from the inside, and ended up in your cave. It says the view is superb.",
+        "nl": "Ze wilde de bergen vieren door naar de top te klimmen. Probleem: ze slaapt ondersteboven. Dus beklom ze de berg verkeerd om, van binnenuit, en belandde in jouw grot. Ze zegt dat het uitzicht prachtig is.",
+        "es": "Quiso celebrar las montañas subiendo a la cima. Problema: duerme boca abajo. Así que escaló la montaña al revés, por dentro, y acabó en tu cueva. Dice que las vistas son magníficas."
+      },
+      "context": {
+        "fr": "11 décembre : Journée internationale de la montagne, proclamée par l'Assemblée générale des Nations unies et célébrée depuis 2003. Les massifs calcaires abritent une grande partie des grottes du monde.",
+        "en": "11 December: International Mountain Day, designated by the United Nations General Assembly and observed since 2003. Limestone mountains are home to many of the world's caves.",
+        "nl": "11 december: Internationale Dag van de Bergen, uitgeroepen door de Algemene Vergadering van de Verenigde Naties en gevierd sinds 2003. Kalksteenbergen herbergen veel van 's werelds grotten.",
+        "es": "11 de diciembre: Día Internacional de las Montañas, proclamado por la Asamblea General de las Naciones Unidas y celebrado desde 2003. Las montañas calizas albergan muchas de las cuevas del mundo."
+      },
+      "sourceUrl": "https://www.un.org/en/observances/mountain-day", "sourceTitle": "Nations unies — International Mountain Day"
+    },
+    {
+      "id": "de_morse", "refDate": "2026-12-12", "rarity": "peu-commun", "icon": "📻",
+      "names": { "fr": "Le dé en morse", "en": "The Morse code die", "nl": "De morsedobbelsteen", "es": "El dado en morse" },
+      "stories": {
+        "fr": "Ses six faces montrent trois points. Les joueurs crient à la triche ; les radioamateurs, eux, saluent : trois points, c'est la lettre « S » en morse. Il envoie le même message depuis le fond de la grotte, sans réseau, depuis plus d'un siècle.",
+        "en": "All six faces show three dots. Players cry foul; radio hams salute: three dots is the letter “S” in Morse code. It has been sending the same message from the bottom of the cave, with no signal, for over a century.",
+        "nl": "Alle zes de vlakken tonen drie stippen. Spelers roepen vals spel; radioamateurs salueren: drie stippen is de letter “S” in morse. Hij seint al meer dan een eeuw hetzelfde bericht vanuit de diepte van de grot, zonder bereik.",
+        "es": "Sus seis caras muestran tres puntos. Los jugadores gritan «¡trampa!»; los radioaficionados saludan: tres puntos son la letra «S» en morse. Lleva más de un siglo enviando el mismo mensaje desde el fondo de la cueva, sin cobertura."
+      },
+      "context": {
+        "fr": "12 décembre 1901 : Guglielmo Marconi reçoit à Terre-Neuve le premier signal radio transatlantique, envoyé de Cornouailles. Le message : la lettre « S » en morse, trois points.",
+        "en": "12 December 1901: in Newfoundland, Guglielmo Marconi receives the first transatlantic radio signal, sent from Cornwall. The message: the letter “S” in Morse code, three dots.",
+        "nl": "12 december 1901: in Newfoundland ontvangt Guglielmo Marconi het eerste trans-Atlantische radiosignaal, verzonden vanuit Cornwall. Het bericht: de letter “S” in morse, drie stippen.",
+        "es": "12 de diciembre de 1901: en Terranova, Guglielmo Marconi recibe la primera señal de radio transatlántica, enviada desde Cornualles. El mensaje: la letra «S» en morse, tres puntos."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Guglielmo_Marconi", "sourceTitle": "Wikipedia — Guglielmo Marconi"
+    },
+    {
+      "id": "couronne_lucia", "refDate": "2026-12-13", "rarity": "peu-commun", "icon": "🕯️",
+      "names": { "fr": "La couronne de bougies de Lucie", "en": "Lucia's candle crown", "nl": "De kaarsenkroon van Lucia", "es": "La corona de velas de Lucía" },
+      "stories": {
+        "fr": "Pour la Sainte-Lucie, elle devait éclairer un défilé en Suède. Elle a pris le mauvais tunnel et éclaire désormais le défilé des mineurs. Les chauves-souris se plaignent un peu, mais les mineurs chantent mieux.",
+        "en": "For Saint Lucy's Day, it was supposed to light up a procession in Sweden. It took the wrong tunnel and now lights up the miners' procession instead. The bats grumble a bit, but the miners sing better.",
+        "nl": "Op Sint-Luciadag moest ze een optocht in Zweden verlichten. Ze nam de verkeerde tunnel en verlicht nu de optocht van de mijnwerkers. De vleermuizen mopperen wat, maar de mijnwerkers zingen beter.",
+        "es": "Para Santa Lucía, debía iluminar un desfile en Suecia. Tomó el túnel equivocado y ahora ilumina el desfile de los mineros. Los murciélagos refunfuñan un poco, pero los mineros cantan mejor."
+      },
+      "context": {
+        "fr": "13 décembre : Sainte-Lucie, fête de la lumière en Suède et dans les pays nordiques. Une jeune fille vêtue de blanc, une couronne de bougies sur la tête, mène un cortège chanté au cœur de l'hiver.",
+        "en": "13 December: Saint Lucy's Day, a festival of light in Sweden and the Nordic countries. A girl dressed in white, wearing a crown of candles, leads a singing procession in the depths of winter.",
+        "nl": "13 december: Sint-Luciadag, lichtfeest in Zweden en de Scandinavische landen. Een meisje in het wit met een kaarsenkroon op het hoofd leidt midden in de winter een zingende stoet.",
+        "es": "13 de diciembre: Santa Lucía, fiesta de la luz en Suecia y los países nórdicos. Una joven vestida de blanco, con una corona de velas, encabeza un cortejo cantado en pleno invierno."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Saint_Lucy%27s_Day", "sourceTitle": "Wikipedia — Saint Lucy's Day"
+    }
+  ]
+}

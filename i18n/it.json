@@ -2029,6 +2029,20 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "collection.ref_any_day": {
+   "text": "Trovabile ogni giorno della settimana, non solo quel giorno.",
+   "src": "7ff80ed547fe",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T17:28:38.528Z"
+  },
+  "collection.ref_day": {
+   "text": "Giorno di riferimento: {date}",
+   "src": "993775c9cbd2",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T17:28:38.528Z"
+  },
   "collection.series_origins": {
    "text": "Collezione delle origini",
    "src": "0914c3bc6091",
@@ -2063,6 +2077,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "collection.week_days": {
+   "text": "Un oggetto per ogni giorno della settimana — tutti trovabili dal lunedì alla domenica.",
+   "src": "85899cc54291",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-04T17:28:38.528Z"
   },
   "collection.week_none": {
    "text": "Nessuna collezione questa settimana.",

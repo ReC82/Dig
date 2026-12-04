@@ -1927,16 +1927,17 @@
           <tbody id="co-changes-body"></tbody>
         </table>
       </details>
-      <div id="co-drops-box" class="hidden" style="margin-top:8px">
-        <p class="error">Drops nouveaux ou modifiés (visibles en jeu dès la publication) :</p>
-        <ul id="co-drops-list"></ul>
-        <label><input type="checkbox" id="co-confirm-drops"> Barème validé : j'active ces drops</label>
-      </div>
       <div class="form-actions" style="margin-top:8px">
         <input id="co-publish-note" type="text" maxlength="300" placeholder="Note de publication (facultatif)" style="flex:1">
       </div>
-      <details class="co-publish-all" style="margin-top:6px">
-        <summary class="muted">Publication globale et abandon du brouillon (déconseillé)</summary>
+      <details class="co-publish-all co-danger" style="margin-top:6px">
+        <summary class="muted">⚠️ Zone danger — publier TOUT le brouillon d'un coup, ou l'abandonner (déconseillé)</summary>
+        <p class="error" style="font-size:0.8rem">Ceci publie <strong>toutes</strong> les séries du brouillon en même temps (Origines, Vieille mine, Légende, Géants… comprises). Pour une collection de la semaine, utilisez plutôt le bouton « 🧭 Finaliser et publier cette collection » de sa ligne ci-dessus.</p>
+        <div id="co-drops-box" class="hidden" style="margin-top:8px">
+          <p class="error">Objets qui deviendraient trouvables (ou dont la chance change) en publiant TOUT le brouillon :</p>
+          <ul id="co-drops-list"></ul>
+          <label><input type="checkbox" id="co-confirm-drops"> J'autorise la publication GLOBALE de tous ces changements (toutes les séries listées)</label>
+        </div>
         <label id="co-incomplete-box" class="hidden error" style="display:block;margin-top:6px"><input type="checkbox" id="co-confirm-incomplete"> Publier quand même des séries incomplètes (déconseillé)</label>
         <div class="form-actions" style="margin-top:8px">
           <button class="btn btn-outline" id="btn-co-publish" title="Publie TOUT le brouillon (toutes les séries). Préférez la publication ciblée ci-dessus.">Publier tout le brouillon</button>
@@ -2037,6 +2038,14 @@
       <p id="co-prop-msg" class="hidden"></p>
     </dialog>
 
+    <dialog id="co-wizard-dialog" class="bk-dialog adm-dialog" aria-labelledby="co-wz-title">
+      <div class="section-header bk-dialog-head">
+        <h3 class="overview-card-title" id="co-wz-title">Finaliser et publier cette collection</h3>
+        <button type="button" class="btn btn-outline" data-close aria-label="Fermer">✕ Fermer</button>
+      </div>
+      <div id="co-wz-body" class="co-wz"></div>
+      <p id="co-wz-msg" class="hidden"></p>
+    </dialog>
     <dialog id="co-series-dialog" class="bk-dialog adm-dialog adm-dialog--narrow" aria-labelledby="co-series-form-title">
       <div class="section-header bk-dialog-head">
         <h3 class="overview-card-title" id="co-series-form-title">Nouvelle série</h3>

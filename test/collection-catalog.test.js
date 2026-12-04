@@ -161,7 +161,7 @@ test('publication : drop nouveau sous confirmation, version périmée refusée, 
   assert.throws(() => catalog.publishDraft({ confirmDrops: true, expectedBasedOn: 1 }), e => e.status === 409);
   // Série incomplète (saison terminée, sans illustration ni traductions) : acceptation explicite exigée
   assert.throws(() => catalog.publishDraft({ confirmDrops: true }), e => e.status === 409 && /incomplètes/.test(e.message)
-    && e.details.some(d => /hiver : Sans illustration : flocon/.test(d)));
+    && e.details.some(d => /hiver : Nom manquant.*flocon/.test(d)));
   const p3 = catalog.publishDraft({ confirmDrops: true, confirmIncomplete: true });
   assert.strictEqual(p3.version, 3);
   assert.deepStrictEqual(p3.drops.map(d => d.id), ['flocon']);
@@ -212,7 +212,8 @@ test('publication ciblée : une série complète seule, le reste du brouillon in
   assert.ok(r.legende.blocking.some(b => /Aucun drop activé/.test(b)));
   assert.strictEqual(r.mine.schedule, 'scheduled');
   assert.ok(r.mine.info.some(i => /invisible des joueurs/.test(i)));
-  assert.ok(r.mine.blocking.some(b => /Sans illustration : lanterne/.test(b)) && r.mine.blocking.some(b => /Nom manquant/.test(b)));
+  // Illustration facultative depuis le 04/12 (emoji affiché) : avertissement, plus un blocage
+  assert.ok(r.mine.warnings.some(b => /Sans illustration.*lanterne/.test(b)) && r.mine.blocking.some(b => /Nom manquant/.test(b)));
 
   // Rien ne passe tant que c'est incomplet ; la publication globale non plus
   assert.throws(() => catalog.publishSeries('mine', { confirmDrops: true }), e => e.status === 409 && /incomplète/.test(e.message));
@@ -277,7 +278,7 @@ test('images : signature contrôlée, taille maximale, dédoublonnage', () => {
 test('routes : catalogue public, images, administration protégée', async (t) => {
   const server = spawn(process.execPath, ['server/index.js'], {
     cwd: ROOT,
-    env: { ...process.env, PORT, SESSIONS_DIR: path.join(dir, 'sessions'), DB_FILE: path.join(dir, 'http.sqlite'), ADMIN_SECRET: ADMIN, DIG_PREPARED_COLLECTIONS: '0',
+    env: { ...process.env, PORT, SESSIONS_DIR: path.join(dir, 'sessions'), DB_FILE: path.join(dir, 'http.sqlite'), ADMIN_SECRET: ADMIN, DIG_PREPARED_COLLECTIONS: '0', DIG_COLLECTION_DECISIONS: '0',
       SESSION_SECRET: crypto.randomBytes(16).toString('hex') },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
