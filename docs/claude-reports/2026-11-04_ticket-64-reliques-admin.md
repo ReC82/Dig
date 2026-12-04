@@ -2,6 +2,87 @@
 
 Lien : https://github.com/ReC82/Dig/issues/64
 
+## Session du 04/12/2026 — #64-D : effets des reliques possédées (signalement du propriétaire du 10/11 14:19)
+
+### 1. État réel
+
+**Déployé en production (SHA `104ab86`, 04/12 15:10 Bruxelles) — en attente de recette.** Correctif `470a977` (branche `feature/64-reliques-admin`), intégré dans `develop` par la fusion `104ab86`.
+
+Classement : **Bloquant MVP public** (progression des bêta-testeurs : l'Auto-Dig s'arrêtait dès que le joueur quittait la Mine).
+
+### 2. Signalement
+
+Commentaire https://github.com/ReC82/Dig/issues/64#issuecomment-6769731108 : « Mon boost autodig du moteur antique (et les autres ?) ne semble plus fonctionner ». Reliques du propriétaire : Œil du mineur niv.4, Cœur d'or niv.2, Aimant, Lentille, Griffe et Moteur antique niv.1. Demande : audit chiffré des six effets, cause/SHA, correctif déployé pour tous, aucun changement de barème ni de données, test simple de 2 min.
+
+### 3. Audit
+
+**Données réelles (copie en lecture seule de la base de production, supprimée ensuite).**
+- Le compte du propriétaire a bien les niveaux de la capture. Ses améliorations sont pioche 4 et **Auto-Dig 0**. Ses dégâts auto viennent donc **uniquement** du Moteur antique : 2 dégâts/s.
+- Catalogue publié : v1 (04/11, conversion à l'identique) et **v2 publiée le 10/11 à 13:07 UTC**. La v2 diffère de la v1 **uniquement par les images** de 5 reliques. Effets, valeurs, coûts et niveaux sont identiques aux valeurs d'origine (`public/js/relics.js`). Le catalogue #64 **n'est pas la cause**.
+- Serveur : les 500 dernières sauvegardes du compte (13/11 → 04/12) ont toutes été acceptées sans écrêtage (profondeur déclarée = acceptée, budget anti-bot et PV exacts jamais inférieurs). Le budget anti-bot inclut les maxima des reliques (Œil 5 et Moteur 5). L'anti-bot **ne rejette pas** les bonus.
+- Indice décisif : le 04/12 de 12:03 à 13:00 UTC, le compte a envoyé une sauvegarde toutes les 12 s à 2 min, sans **aucun bloc auto détruit**. Or 2 dégâts/s auraient dû casser plusieurs blocs. La dernière sauvegarde contient un bloc à **0 PV** (pierre 66 PV, 43 m) alors que la profondeur est déjà 44 m. Le bloc était cassé, mais le bloc suivant n'est jamais apparu.
+
+**Cause (reproduite dans Chromium, puis corrigée).** Quand un bloc est cassé, le jeu attend la fin de l'animation de casse (`animationend`) pour faire apparaître le suivant. Pendant ce temps, `blockAnimating` vaut vrai et l'Auto-Dig ne frappe pas. Depuis **#26 (`a537305`, 30/10)**, la vue Mine est réellement masquée (`display:none`) quand le joueur ouvre Collection, Améliorations, Boutique, Saison, etc. Avant #26, elle restait affichée par erreur sous les autres onglets. Une animation n'est pas jouée dans une vue masquée, donc `animationend` n'arrivait jamais. **L'Auto-Dig se figeait après un seul bloc** et ne reprenait qu'au retour sur la Mine. Même chose quand la page est en arrière-plan. Le cas touche surtout le joueur qui va regarder ses reliques en laissant tourner l'Auto-Dig. C'est une régression de #26, antérieure au catalogue #64. Les cinq autres reliques n'étaient pas touchées.
+
+**Règle préexistante confirmée (non inventée)** : le Moteur antique **ne demande pas** de débloquer l'Auto-Dig. Ses dégâts s'ajoutent au niveau d'Auto-Dig, même au niveau 0 (`Upgrades.getAutoDigDamage()`). La carte Auto-Dig du joueur affiche déjà « 2 dégâts/s » au niveau 0. Les gains hors ligne utilisent la même valeur.
+
+### 4. Mesures chiffrées (Chromium réel, serveur de test isolé, PC 1280×900 et mobile 390×844)
+
+Niveaux de la capture, pioche 4, Auto-Dig 0. Le même parcours est joué sans relique puis avec les reliques (`test/e2e/relic-effects-64d.e2e.js`).
+
+| Relique (niveau) | Attendu | Observé sans relique | Observé avec | Avant correctif |
+|---|---|---|---|---|
+| Œil du mineur (4) | coup = 4 + 8 = 12 PV | 4 | **12** | 12 (OK) |
+| Cœur d'or (2) | bloc de récompense 100 → +130 | +100 | **+130** | OK |
+| Aimant à éclats (1) | coffre « fragments » +1 (mine et boutique) | 1 → 1 | **1 → 2** | OK |
+| Lentille fissurée (1) | chance ×1,20 | ×1,00 | **×1,20** | OK |
+| Griffe d'obsidienne (1) | même bloc à 44 m : PV × 0,9 (arrondi sup.) | PV pleins | **−10 %** | OK |
+| Moteur antique (1), vue Mine | 2 dégâts/s → ≈ 20 en 10 s | 0 | **20 en 10,0 s** | OK |
+| Moteur antique (1), joueur dans Collection | l'Auto-Dig continue | — | **+3 / +4 blocs en 10 s** | **+1 bloc puis figé (ÉCHEC)** |
+| F5 (reprise de partie) | 12 dégâts, 2/s, ×1,3, ×1,2, −10 %, +1 | — | **identiques** | OK |
+
+Avant correctif, sur le même code : 4 échecs (Auto-Dig figé ×2 et lisibilité ×2). Après correctif : **40/40 OK**, 0 erreur JS.
+
+### 5. Changements réalisés
+
+- `public/js/main.js` : nouvelle fonction `_onBlockAnimEnd(ms, cb)`. Elle déclenche la suite une seule fois, à la fin de l'animation du bloc lui-même **ou au plus tard après 600 ms** (casse) ou 700 ms (apparition). Elle est utilisée pour le bloc normal, le coffre (sa fenêtre s'ouvre comme avant) et l'apparition. L'écouteur est retiré après usage. Les animations des éléments enfants sont ignorées. Quand la Mine est affichée, rien ne change à l'écran.
+- `public/css/style.css` + `main.js` (point 6) : les boutons « Débloquer » et « Améliorer » désactivés ne sont plus à 22 % d'opacité. Ils ont un fond neutre, un texte clair (contraste ≈ 9:1) et une bordure pointillée, et restent désactivés. « (manque n) » est lisible : orange clair, gras, opacité 1. Le motif apparaît aussi en info-bulle et dans le libellé d'accessibilité.
+- Tests : `test/relic-effects-64d.test.js` (5 tests : filet de minuterie, appel unique, durées CSS, absence de `animationend` seul, six bonus aux niveaux de la capture) et `test/e2e/relic-effects-64d.e2e.js` (40 contrôles PC et mobile).
+- **Aucun** changement de barème, niveau, coût, fragment, objet, catalogue ou historique de joueur. Aucune migration. Aucune correction rétroactive : les blocs non cassés pendant le gel ne sont pas crédités.
+
+### 6. Test fonctionnel à faire par le propriétaire (≈ 2 min, téléphone ou PC, ton compte, sans admin)
+
+1. Jeu → recharger (Ctrl+F5 sur PC, fermer/rouvrir sur téléphone). Mine : sans toucher le bloc, la barre de PV baisse de **2 PV par seconde**. C'est le Moteur antique seul, puisque ton Auto-Dig est au niveau 0. Améliorations → carte Auto-Dig : « 2 dégâts/s ».
+2. Noter la **profondeur** (m). Aller dans 📦 Collection → Reliques et y rester **2 minutes** sans toucher au jeu.
+3. Revenir à la Mine. **Attendu** : la profondeur a augmenté (≈ 240 dégâts en 2 min, soit 1 à 3 blocs selon leurs PV) et un nouveau bloc est en cours. Avant le correctif, elle n'avançait que d'un bloc au plus.
+4. Collection → Reliques : les boutons « Améliorer » sans assez de fragments sont gris mais lisibles, avec « (manque n) » en orange clair.
+
+### 6 bis. Vérifications et déploiement
+
+- `npm test` : 1082/1082 (worktree du ticket, puis release sur le SHA exact `104ab86`, sans relance).
+- e2e `test/e2e/relic-effects-64d.e2e.js` sur serveur de test isolé (base de test, port 3101) : 40/40 OK PC + mobile ; sur l'ancien code, 4 ÉCHECS (Auto-Dig figé, lisibilité).
+- Copie de la base de prod démarrée avec la release (port 3122) : `/health` ok, version `1.0.0+104ab86`, catalogue de reliques v2 servi ; empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques avant/après ; copie supprimée.
+- `main` avancé `8c6ee98` → `104ab86` (avance rapide) ; `scripts/deploy.sh` de la release : sauvegarde vérifiée `~/backups/dig/dig-20261204-151051-pre-deploy-104ab86.sqlite`, santé + version OK, sans `npm ci` (lock inchangé).
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200 et `1.0.0+104ab86` ; journal sans erreur ; `quick_check` ok ; empreintes joueurs = sauvegarde pré-déploiement ; Chromium 1280/390 sur la prod : page chargée, nouveau code présent, 0 erreur JS (aucune partie jouée en prod).
+- Retour arrière immédiat possible : `git -C /home/ubuntu/Dig reset --keep 8c6ee98` + `sudo systemctl restart dig` (aucune migration, aucune donnée touchée).
+- Impact données joueurs : aucun (code client seulement).
+
+### 7. Choix techniques faits seul
+
+- Un filet de minuterie plutôt qu'un saut d'animation quand la Mine est cachée. C'est la correction minimale : un seul chemin de code, et un rendu identique quand la Mine est affichée. 600/700 ms dépassent les animations de 0,35/0,4 s ; avec la réduction des mouvements, la durée est la même.
+- Un coffre cassé par l'Auto-Dig pendant que le joueur est sur un autre onglet ouvre sa fenêtre « Récupérer » comme avant #26. Le jeu attend ce clic, comme sur la Mine.
+- Pas de nouvel indicateur dans l'interface : la carte Auto-Dig au niveau 0 et la baisse des PV suffisent à mesurer la contribution du Moteur.
+
+### 8. Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire. (Question facultative toujours ouverte : 👁 en couleur via U+FE0F, sans objet maintenant que des images de reliques sont publiées depuis la v2.)
+
+### 9. Restant
+
+- #64 : publication contrôlée, retour arrière et garde-fous des effets (recette admin) restent à recetter. Ce lot ne les a pas touchés.
+- Page en arrière-plan sur téléphone : le navigateur suspend la page et ses minuteries. Les gains hors ligne prennent alors le relais au retour (inchangé).
+
+
 ## Session du 10/11/2026 (après-midi) — recette #64-B : « Actuelle en jeu » de l'Atelier
 
 ### 1. État réel
