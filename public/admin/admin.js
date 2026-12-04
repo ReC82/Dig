@@ -11535,7 +11535,7 @@ const ST_SOURCE = { pack: 'pack de saison rédigé', fallback: 'nom de repli aut
 const ST_STATUS = { prepared: 'préparé', active: 'en cours', archived: 'archivé', rejected: 'rejeté (nom réservé)' };
 const ST_EVENTS = {
   created_active: 'Thème attribué à la saison active', prepared: 'Saison suivante préparée', attached: 'Thème rattaché à la saison qui démarre',
-  collection: 'Collection importée en brouillon', edited: 'Thème modifié', rejected: 'Nom remplacé (reste réservé)',
+  collection: 'Collection importée en brouillon', preset: 'Chance croissante appliquée au brouillon', edited: 'Thème modifié', rejected: 'Nom remplacé (reste réservé)',
   excluded: 'Mot ou nom exclu', exclusion_removed: 'Exclusion retirée',
 };
 
@@ -11910,12 +11910,67 @@ function stMore(data) {
   box.appendChild(jl);
 }
 
+// ── Calendrier de préparation des collections de la semaine (#48-G) ──────────
+// Une ligne par semaine (en cours + 3 suivantes) : objets trouvables sur 7, alerte J-7 / J-1, lien vers
+// l'assistant #39. Lecture seule : aucune série créée, aucun appel IA.
+const ST_PLAN_STATE = {
+  ready: ['Prête', 'ok'], partial: ['Incomplète', 'warn'], draft: ['Brouillon — non publiée', 'warn'], none: ['Pas de collection', 'muted'],
+};
+const ST_ALERT_TONE = { critical: 'bad', warning: 'warn', info: 'muted' };
+
+function stPlan(el, data) {
+  el.textContent = '';
+  const plan = data.plan ?? [];
+  if (!plan.length) return;
+  const box = aiEl('section', { class: 'st-plan-box', 'aria-label': 'Préparation des collections de la semaine' });
+  box.appendChild(aiEl('h4', {}, '📅 Collections de la semaine — 7 objets par semaine'));
+  const alerts = plan.filter(w => w.alert && w.alert.level !== 'info');
+  box.appendChild(aiEl('p', { class: alerts.some(w => w.alert.level === 'critical') ? 'error st-small' : 'muted st-small' }, alerts.length
+    ? `${alerts.length} semaine(s) à préparer (alerte à J-7, urgente à J-1) : publiez 7 objets avec l'assistant « Finaliser et publier ». Images facultatives (emojis admis).`
+    : 'Aucune alerte : les semaines des 7 prochains jours ont leur collection publiée.'));
+  const list = aiEl('ul', { class: 'st-plan-list' });
+  for (const w of plan) {
+    const li = aiEl('li', { class: `st-plan-row${w.alert ? ` st-plan-row--${w.alert.level}` : ''}`, 'data-week': w.week });
+    const head = aiEl('p', { class: 'st-coll-head' });
+    const [label, tone] = ST_PLAN_STATE[w.state] ?? [w.state, 'muted'];
+    head.appendChild(stChip(label, w.alert ? ST_ALERT_TONE[w.alert.level] === 'bad' ? 'bad' : tone : tone));
+    head.appendChild(aiEl('strong', {}, `${w.week}${w.current ? ' (en cours)' : ''}`));
+    head.appendChild(aiEl('span', { class: 'muted st-small' }, ` ${w.weekLabel} · début ${admBrussels(w.startAt)} (Bruxelles)`));
+    li.appendChild(head);
+    const s = w.series;
+    const facts = [w.theme ? `Thème : ${w.theme.icon} ${w.theme.name}` : 'Thème : pas encore attribué'];
+    if (s) {
+      facts.push(`Série : ${s.icon ?? ''} ${s.names?.fr ?? s.id}`);
+      facts.push(s.published ? `${s.findable}/${w.target} objets trouvables en jeu` : `0/${w.target} publiés · ${s.draftItems} objet(s) en brouillon`);
+      facts.push(`${s.withImage}/${s.draftItems} images`);
+      facts.push(s.presetApplied ? 'chance croissante ✓' : 'chance croissante non appliquée');
+    } else {
+      facts.push('Pas de collection cette semaine (aucune série préparée, rien n\'est inventé ni généré)');
+    }
+    li.appendChild(aiEl('p', { class: 'st-small' }, facts.join(' · ')));
+    if (w.alert) li.appendChild(aiEl('p', { class: `st-small st-plan-alert st-chip--${ST_ALERT_TONE[w.alert.level]}`, ...(w.alert.level === 'critical' ? { role: 'alert' } : {}) }, `⚠️ ${w.alert.text}`));
+    const row = aiEl('div', { class: 'form-actions st-actions' });
+    if (s) {
+      stButton(row, '🧭 Finaliser et publier cette collection', async e => { const o = e?.currentTarget; await stGoCollection(s.id); coWizardOpen(s.id, o); });
+    } else {
+      stButton(row, '📚 Préparer 7 objets dans Collections', () => { document.querySelector('.tab-btn[data-tab="collections"]')?.click(); loadCollections(); });
+    }
+    li.appendChild(row);
+    list.appendChild(li);
+  }
+  box.appendChild(list);
+  el.appendChild(box);
+}
+
 async function loadSeasonThemes() {
   const body = document.getElementById('st-body');
   if (!body) return;
   const { ok, data } = await api('GET', '/api/admin/season-themes');
   body.textContent = '';
+  const planEl = document.getElementById('st-plan');
+  if (planEl) planEl.textContent = '';
   if (!ok) { stMessage('st-err', data.error ?? 'Thèmes indisponibles.'); return; }
+  if (planEl) stPlan(planEl, data);
   body.append(stCurrentCard(data), stNextCard(data));
   stMore(data);
 }
