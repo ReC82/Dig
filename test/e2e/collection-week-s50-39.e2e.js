@@ -19,9 +19,14 @@ const BASE = process.env.BASE, OUT = process.env.OUT || '/tmp';
 const errors = [];
 
 (async () => {
-  const cat = await (await fetch(`${BASE}/api/collections/catalog`)).json();
+  const real = await (await fetch(`${BASE}/api/collections/catalog`)).json();
+  assert.ok(real.series.find(s => s.id === 'grottes_et_des')?.seasonId, 'série S50 exposée avec sa saison');
+  // La saison de test W50 n'est pas « active » : le catalogue réel est servi avec la saison en cours
+  // du serveur, pour que la synchronisation de saison du jeu ne remette pas l'identifiant à zéro.
+  const cur = (await (await fetch(`${BASE}/api/seasons/current`)).json()).season.id;
+  const cat = { ...real, series: real.series.map(s => (s.id === 'grottes_et_des' ? { ...s, seasonId: cur } : s)),
+    seasons: { ...real.seasons, [cur]: { name: 'Saison 50-2026' } } };
   const s50 = cat.series.find(s => s.id === 'grottes_et_des');
-  assert.ok(s50 && s50.seasonId, 'série S50 exposée avec sa saison');
   const ids = cat.items.filter(i => i.seriesId === 'grottes_et_des').map(i => i.id);
   assert.strictEqual(ids.length, 7);
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
@@ -30,6 +35,7 @@ const errors = [];
       const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500 });
       const page = await ctx.newPage();
       page.on('pageerror', e => errors.push(`${w}/${owned}: ${e.message}`));
+      await page.route('**/api/collections/catalog', r => r.fulfill({ json: cat }));
       await page.goto(BASE);
       const pick = page.locator('.lang-pick-btn[data-lang="fr"]');
       if (await pick.isVisible().catch(() => false)) await pick.click();
@@ -94,6 +100,7 @@ const errors = [];
       await page.fill('#secret-input', process.env.ADMIN_SECRET);
       await page.click('#secret-btn');
       await page.waitForSelector('#admin-app:not(.hidden)');
+      await page.evaluate(() => document.querySelector('.tab-btn[data-tab="collections"]')?.click());
       await page.evaluate(() => loadCollections());
       await page.waitForFunction(() => typeof _co !== 'undefined' && _co);
       await page.evaluate(() => coWizardOpen('tresors_saint_martin', document.body));
@@ -101,6 +108,7 @@ const errors = [];
       const t = await page.evaluate(() => ({ steps: [...document.querySelectorAll('.co-wz-step h4')].map(x => x.innerText), body: document.getElementById('co-wz-body').innerText }));
       assert.strictEqual(t.steps.length, 3);
       assert.match(t.body, /Saison terminée : publier cette série ne la rendra PAS trouvable/);
+      assert.ok(!/Préparer les chances choisies/.test(t.body), 'aucune préparation proposée pour une saison terminée');
       await page.screenshot({ path: `${OUT}/admin-wizard-${w}.png`, fullPage: false });
       await page.evaluate(() => document.getElementById('co-wizard-dialog').close());
       await page.evaluate(() => coWizardOpen('grottes_et_des', document.body));

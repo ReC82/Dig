@@ -7294,7 +7294,9 @@ function coWizardRender() {
     tb2.appendChild(tr);
   }
   step2.appendChild(t2);
-  if (pending.length) {
+  if (pending.length && r.schedule === 'over') {
+    step2.appendChild(aiEl('p', { class: 'muted' }, 'Saison terminée : inutile de préparer les chances, ces objets ne peuvent plus tomber.'));
+  } else if (pending.length) {
     step2.appendChild(aiEl('p', { class: 'error' }, `${pending.length} objet(s) ne correspondent pas encore au modèle choisi ou ne peuvent pas être découverts : sans correction, les joueurs ne pourraient pas les trouver (ou avec d'autres chances que celles choisies).`));
     const btn = coWzFix(`Préparer les chances choisies et rendre les ${items.length} objets trouvables (brouillon)`, coWizardPrepare);
     btn.className = 'btn';
