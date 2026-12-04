@@ -1991,3 +1991,7 @@ p.sec-step-hint { margin: 6px 0 0; }
   .pl-field { flex: 1 1 30%; }
   .pl-field select { width: 100%; }
 }
+
+/* #67 (lecture du 10/11) : origine réelle d'un pictogramme d'interface sans image — dessin vectoriel du jeu ou rien */
+.ic-thumb .ic-origin-svg { fill: currentColor; color: var(--text, #e8e8f0); display: block; }
+.ic-thumb .ic-origin-none { font-size: 0.8rem; color: var(--muted, #9aa0b4); text-align: center; padding: 4px; line-height: 1.2; }

@@ -9,7 +9,8 @@
  *   name     : libellé français du panel ; en : nom transmis à l'IA
  *   where    : emplacement exact dans le jeu (français, panel) ; context : le même, en anglais, pour l'IA
  *   emoji    : pictogramme d'origine (repli permanent si l'image manque ou ne charge pas)
- *   deployable : false = image seulement stockée ici, jamais appliquée par l'atelier (raison dans `notDeployable`)
+ *   deployable : false = image seulement stockée ici, jamais appliquée par l'atelier (raison dans `notDeployable`,
+ *                ce que le jeu affiche à la place dans `inGame`)
  *   subject / details / palette : consigne d'illustration par défaut (anglais)
  */
 'use strict';
@@ -53,7 +54,7 @@ const UI_TARGETS = [
   { id: 'actualites', zone: 'header', emoji: '🔔', name: 'Actualités (cloche)', en: 'News', where: 'cloche en haut à gauche, à côté du logo (ouvre les actualités, #50)', context: 'round "News" bell button at the top left of the game header, opens the news and announcements',
     subject: 'A single brass notification bell', details: 'Classic rounded bell with a small clapper, slightly tilted as if ringing; no letters.', palette: 'Palette: warm brass gold with a darker bronze rim.' },
   { id: 'logo', zone: 'header', emoji: '⛏', name: 'Logo DIG! — emblème compact', en: 'DIG! logo emblem', where: 'logo de l\'en-tête', context: 'compact emblem placed just before the word DIG! in the game header',
-    deployable: false, notDeployable: 'Logo choisi par le propriétaire avec #41 (« Lingot ») : cette image reste stockée ici et ne remplace jamais le logo. Aperçu : « Voir dans le vrai en-tête ».',
+    deployable: false, inGame: 'le logo DIG! « Lingot » choisi avec #41 (non modifiable ici)', notDeployable: 'Logo choisi par le propriétaire avec #41 (« Lingot ») : cette image reste stockée ici et ne remplace jamais le logo. Aperçu : « Voir dans le vrai en-tête ».',
     subject: 'A compact square emblem for the DIG! mining game: a chunky faceted stone block with a golden pickaxe planted in its top', details: 'Badge-like square emblem that stays readable at 32 to 40 pixels in a phone header, placed just before the word DIG!; no text, no letters, no ribbon, no wide shape.', palette: 'Palette: cool stone gray block like the reference stone, bright gold pickaxe head, warm wooden handle.' },
 
   // ── Monnaies et récompenses (coûts, récompenses de missions, d'objectifs et de connexion) ──
@@ -74,7 +75,7 @@ const UI_TARGETS = [
   { id: 'medaille_bronze', zone: 'ranking', emoji: '🥉', name: 'Médaille de bronze (3e)', en: 'Bronze medal', where: '3e place du classement de la saison et du podium', context: 'third-place medal shown in the seasonal leaderboard',
     subject: 'A round bronze medal with a short ribbon', details: 'Same shape as the gold medal: disc with a raised star, short V ribbon; no digits or letters.', palette: 'Palette: warm bronze medal, red and blue ribbon.' },
   { id: 'blocs_mines', zone: 'ranking', emoji: '👆', name: 'Blocs minés à la main', en: 'Blocks mined by hand', where: 'ancien pictogramme de l\'en-tête « Blocs manuels » du classement (retiré, recette #67-B)', context: 'small symbol before the number of blocks a player broke by tapping, in each leaderboard row',
-    deployable: false, notDeployable: 'Retiré du jeu à la demande du propriétaire (recette #67-B du 10/11) : l\'en-tête « Blocs manuels » garde son texte seul, comme les colonnes voisines. Les images restent stockées ici.',
+    deployable: false, inGame: 'le texte seul « Blocs manuels », sans pictogramme', notDeployable: 'Retiré du jeu à la demande du propriétaire (recette #67-B du 10/11) : l\'en-tête « Blocs manuels » garde son texte seul, comme les colonnes voisines. Les images restent stockées ici.',
     subject: 'A pointing finger tapping a small stone block', details: 'Index finger pressing the top of a tiny cube of rock, small impact sparks.', palette: 'Palette: warm skin tone, gray stone, yellow sparks.' },
 
   // ── Missions du jour : PAS ici. Leurs emblèmes sont les cibles `mission:<id>` du catalogue #68 (même

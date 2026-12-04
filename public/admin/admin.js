@@ -8069,6 +8069,11 @@ function icGameRelicCard(t, src) {
   return card;
 }
 
+/** Ce que le jeu affiche pour un pictogramme d'interface sans image appliquée (#67) : texte lisible. */
+function icUiOriginText(t) {
+  return t.origin?.label ?? `le pictogramme d'origine ${t.emojiOriginal ?? t.emoji ?? ''}`;
+}
+
 /** Miniature : image appliquée, sinon v1, sinon emoji ; blocs sur leur fond de jeu. `live` : image servie aux joueurs. */
 function icThumb(t, size, url = null, live = false) {
   const box = aiEl('span', { class: 'bk-thumb ic-thumb', style: `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.55)}px;border-radius:${Math.round(size / 6)}px` });
@@ -8076,6 +8081,20 @@ function icThumb(t, size, url = null, live = false) {
   if (t.kind === 'block' && IC_BG_RE.test(bg ?? '')) box.style.background = bg;
   if (t.kind === 'block' && /^#[0-9a-f]{6}$/i.test(t.background?.accent ?? '')) box.style.borderColor = t.background.accent;
   const src = url ?? (live ? icLiveSrc(t) : t.image ?? t.v1?.url);
+  // #67 (lecture du 10/11) : sans image, montrer ce que le jeu dessine réellement (dessin vectoriel de l'en-tête,
+  // emblème du thème en cours, rien pour une cible en stockage seul), pas l'emoji du registre
+  const o = !src && t.kind === 'ui' && t.origin && (live || t.origin.kind !== 'none') ? t.origin : null;
+  if (o?.kind === 'svg' && o.svg) {
+    const doc = new DOMParser().parseFromString(/\sxmlns=/.test(o.svg) ? o.svg : o.svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'), 'image/svg+xml');
+    const svg = doc.documentElement;
+    if (svg?.namespaceURI === 'http://www.w3.org/2000/svg' && svg.localName === 'svg' && !doc.querySelector('parsererror, script, foreignObject')) {
+      svg.setAttribute('class', 'ic-origin-svg'); svg.setAttribute('width', '62%'); svg.setAttribute('height', '62%');
+      box.appendChild(document.importNode(svg, true));
+      return box;
+    }
+  }
+  if (o?.kind === 'none') { box.appendChild(aiEl('span', { class: 'ic-origin-none' }, 'non affiché')); return box; }
+  if (o?.kind === 'theme') { if (o.emoji) { box.textContent = o.emoji; box.classList.add('bk-thumb--emoji'); } else box.appendChild(aiEl('span', { class: 'ic-origin-none' }, 'aucun thème')); return box; }
   if (src) box.appendChild(aiEl('img', { src, alt: '', style: t.kind === 'block' ? 'width:78%;height:78%' : '' }));
   else if (t.emoji && icEmojiShown(t.emoji)) { box.textContent = t.emoji; box.classList.add('bk-thumb--emoji'); }
   else {
@@ -8767,7 +8786,8 @@ function icRenderSheet() {
   const liveSrc = icLiveSrc(t);
   const draftTab = IC_DRAFT_TABS[t.kind];
   fig(icThumb(t, 160, null, true), t.kind === 'chest' ? (t.image ? 'Actuelle en jeu (image appliquée)' : `Actuelle en jeu (emoji d'origine ${t.emoji})`)
-    : t.kind === 'ui' ? (t.applicable ? (t.image ? 'Actuelle en jeu (image appliquée)' : `Actuelle en jeu (pictogramme d'origine ${t.emoji})`) : 'Actuelle')
+    : t.kind === 'ui' ? (t.applicable ? (t.image ? 'Actuelle en jeu (image appliquée)' : `Actuelle en jeu : ${icUiOriginText(t)} (aucune image appliquée)`)
+      : `Pas en jeu : le jeu affiche ${icUiOriginText(t)}`)
     : !t.applicable ? 'Actuelle' : t.neverPublished ? 'Actuelle (objet en brouillon, jamais publié)'
     : liveSrc ? 'Actuelle en jeu (image publiée)' : `Actuelle en jeu : pictogramme d'origine ${t.emoji ?? ''} (emoji, aucune image publiée)`);
   // Image (ou retour à l'emoji) du brouillon, pas encore publiée : montrée à part, jamais comme « en jeu »
@@ -9101,14 +9121,14 @@ function icUiActions(row, t, sel) {
   if (t.image) {
     const prev = icUiPrevious(t);
     if (prev && prev.url) icButton(row, '↩ Revenir à l\'icône précédente', () => icApply(t, prev.sha));
-    icButton(row, `${t.kind === 'chest' ? 'Revenir à l\'emoji d\'origine' : 'Revenir au pictogramme d\'origine'} ${t.emojiOriginal ?? t.emoji ?? ''}`, () => icApply(t, null));
+    icButton(row, `${t.kind === 'chest' ? 'Revenir à l\'emoji d\'origine' : 'Revenir au pictogramme d\'origine'} ${t.kind === 'ui' && t.origin?.kind !== 'emoji' ? '' : t.emojiOriginal ?? t.emoji ?? ''}`.trim(), () => icApply(t, null));
   }
 }
 
 /** Confirmation explicite puis application en jeu (ou retour au pictogramme d'origine si `sha` est null). */
 async function icApplyUi(t, sha, { override = false, doubtful = false } = {}) {
   if (doubtful && !await admAsk(`Cette proposition est douteuse. L'appliquer quand même à « ${t.name} » ?`)) return;
-  const orig = `${t.kind === 'chest' ? 'l\'emoji d\'origine' : 'le pictogramme d\'origine'} ${t.emojiOriginal ?? t.emoji ?? ''}`;   // #66 : coffre de la boutique
+  const orig = t.kind === 'ui' ? icUiOriginText(t) : `${t.kind === 'chest' ? 'l\'emoji d\'origine' : 'le pictogramme d\'origine'} ${t.emojiOriginal ?? t.emoji ?? ''}`;   // #66 : coffre ; #67 : source effective
   const msg = [sha ? `Appliquer cette image à « ${t.name} » ?` : `Revenir à ${orig} pour « ${t.name} » ?`, '',
     `• Emplacement : ${t.where}.`,
     '• Visible par tous les joueurs à leur prochain chargement de page (ordinateur, smartphone, application installée).',

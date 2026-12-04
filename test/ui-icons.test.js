@@ -297,3 +297,33 @@ test('client : lead() — libellé inchangé sans image, pictogramme de tête re
   assert.strictEqual(UiIcons.lead('info', 'ℹ️ Comment'), 'ℹ️ Comment', 'sans image : strictement identique');
   assert.strictEqual(UiIcons.lead('info', ''), '');
 });
+
+test('lecture propriétaire du 10/11 : « Actuelle en jeu » = ce que le jeu dessine sans image (source effective)', () => {
+  const { uiOrigin } = require('../server/iconStudio');
+  const { UI_TARGETS } = require('../server/uiIcons');
+  const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+  const by = id => uiOrigin(UI_TARGETS.find(u => u.id === id));
+  // Boutons ronds de l'en-tête : dessins vectoriels du jeu (et non 👤 ⚙ 🔔 ?)
+  for (const id of ['aide', 'profil', 'parametres', 'actualites']) {
+    const o = by(id);
+    assert.strictEqual(o.kind, 'svg', id);
+    assert.match(o.svg, /^<svg\b[\s\S]*<\/svg>$/);
+    assert.ok(!/<script|\son\w+=/i.test(o.svg));
+    assert.ok(html.includes(`data-ui-icon="${id}"`), id);
+  }
+  // Stockage seul : jamais présenté comme « en jeu »
+  for (const id of ['logo', 'blocs_mines']) { const o = by(id); assert.strictEqual(o.kind, 'none'); assert.ok(o.label.length > 10); }
+  assert.match(by('blocs_mines').label, /texte seul/);
+  // Thème de la semaine : emblème du thème en cours (variable), jamais l'emoji fixe 🏮 du registre
+  const th = by('saison_theme');
+  assert.strictEqual(th.kind, 'theme');
+  assert.ok(!/🏮/.test(th.label) || th.emoji === '🏮');
+  // Cas ordinaire : emoji du registre, que le jeu dessine bien (vérifié en navigateur, test/e2e/ui-origin-67f)
+  assert.deepStrictEqual(by('pieces'), { kind: 'emoji', emoji: '💰', label: 'le pictogramme d\'origine 💰' });
+  // Toute cible déployable sans dessin vectoriel ni thème : emoji présent dans le jeu (index.html ou scripts)
+  const js = fs.readdirSync(path.join(ROOT, 'public', 'js')).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(ROOT, 'public', 'js', f), 'utf8')).join('\n');
+  for (const u of UI_TARGETS.filter(x => x.deployable)) {
+    const o = uiOrigin(u);
+    if (o.kind === 'emoji') assert.ok((html + js).includes(u.emoji.replace(/️/g, '')), `${u.id} : ${u.emoji} absent du jeu`);
+  }
+});

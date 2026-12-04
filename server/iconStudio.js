@@ -655,6 +655,35 @@ function _assetCounts() {
   return out;
 }
 
+// ── Pictogramme d'origine RÉELLEMENT dessiné par le jeu (#67, lecture propriétaire du 10/11) ──────────
+// L'emoji du registre n'est pas toujours ce que voient les joueurs sans image appliquée : les boutons ronds
+// de l'en-tête sont des dessins vectoriels (public/index.html), l'emblème du thème change chaque semaine,
+// et les cibles en stockage seul ne sont pas affichées. L'atelier montre donc la source effective.
+let _indexHtml = null;
+function _originSvg(id) {
+  try { _indexHtml ??= fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8'); } catch (_) { _indexHtml = ''; }
+  const m = new RegExp(`data-ui-icon="${id}"[^>]*>\\s*(<svg\\b[\\s\\S]*?</svg>)`).exec(_indexHtml);
+  // Balisage statique du jeu, nettoyé : uniquement des formes, aucun script ni attribut d'événement
+  return m && !/<script|\son\w+=|href=/i.test(m[1]) ? m[1].replace(/\s+/g, ' ') : null;
+}
+function _currentThemeIcon() {
+  try {
+    const season = db.getActiveSeason();
+    return season ? require('./seasonThemes').publicView(season).theme?.icon ?? null : null;
+  } catch (_) { return null; }
+}
+/** { kind: 'emoji'|'svg'|'theme'|'none', emoji?, svg?, label } : ce que le jeu affiche sans image appliquée. */
+function uiOrigin(u) {
+  if (!u.deployable) return { kind: 'none', label: u.inGame ?? 'rien (non raccordé au jeu)' };
+  if (u.id === 'saison_theme') {
+    const icon = _currentThemeIcon();
+    return { kind: 'theme', emoji: icon, label: icon ? `l'emblème du thème en cours ${icon} (il change à chaque saison)` : 'l\'emblème propre au thème en cours (aucun thème public actuellement)' };
+  }
+  const svg = _originSvg(u.id);
+  if (svg) return { kind: 'svg', svg, label: 'le dessin vectoriel d\'origine du jeu' };
+  return { kind: 'emoji', emoji: u.emoji, label: `le pictogramme d'origine ${u.emoji}` };
+}
+
 function _summary(t, counts) {
   return { key: t.key, kind: t.kind, kindLabel: KIND_LABELS[t.kind], id: t.id, ...t.current, applicable: t.applicable,
     v1: t.v1, validated: t.validation, candidates: counts[t.key] ?? 0,
@@ -667,7 +696,7 @@ function _summary(t, counts) {
     // #89 : événement de l'objet (filtre « Événement » de l'atelier, statut en clair)
     ...(t.kind === 'event' ? { event: { id: t.src.eventId, name: t.src.eventNameFr, icon: t.src.eventIcon ?? null, state: t.src.eventState, audience: t.src.eventAudience } } : {}),
     ...(t.kind === 'chest' ? { where: t.src.where, gameIconId: chestGameIconId(t.id), deployable: true } : {}),
-    ...(t.kind === 'ui' ? { gameIconId: t.id, zone: t.src.zone, zoneLabel: UI_ZONES[t.src.zone] ?? t.src.zone, where: t.src.where, deployable: !!t.src.deployable, notDeployable: t.src.notDeployable ?? null } : {}) };
+    ...(t.kind === 'ui' ? { gameIconId: t.id, zone: t.src.zone, zoneLabel: UI_ZONES[t.src.zone] ?? t.src.zone, where: t.src.where, deployable: !!t.src.deployable, notDeployable: t.src.notDeployable ?? null, origin: uiOrigin(t.src) } : {}) };
 }
 
 /** Badges non archivés (#38) ; aucun si le module des badges n'est pas initialisé (tests isolés). */
@@ -1355,6 +1384,6 @@ function subjectCheck(key, { instruction = '', subject = null, details = null } 
 }
 
 module.exports = {
-  StudioError, UI_TARGETS, init, status, setSpendCap, listTargets, getTarget, setBrief, generate, jobView, waitJob,
+  StudioError, UI_TARGETS, uiOrigin, init, status, setSpendCap, listTargets, getTarget, setBrief, generate, jobView, waitJob,
   upload, mark, apply, subjectCheck, uiIconMap, chestTargets, UI_PROMPT_VERSION, promptSummary, reserveFromCosts, listCalls, overview, seriesPlan, generateSeries, cancelJob, checkAsset, PROMPT_VERSION, getImage, buildPrompt, setFakeTransport, fakeIconPng, imageUrl,
 };
