@@ -24,6 +24,7 @@ const packs = path.join(dir, 'packs');
 fs.mkdirSync(packs);
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 process.env.DIG_SEASON_PACKS = packs;
+process.env.DIG_WEEKLY_AUTO = '0';   // #48-H : packs hebdomadaires automatiques testés à part (weekly-collections-auto-48h)
 
 // Pack de test : copie du pack Saint-Nicolas (6 objets), identifiants et noms propres, semaine 2026-W50
 const src = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'server', 'content', 'seasons', '2026-w49-saint-nicolas.json'), 'utf8'));

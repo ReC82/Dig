@@ -1,0 +1,131 @@
+{
+  "pack": "semaine_2026_w51_explorateurs_v1",
+  "week": "2026-W51",
+  "concept": "Collection de la semaine S51 « Explorateurs et casse-noisettes » (14 → 20/12/2026) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 05/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "explorateurs_casse_noisettes",
+    "icon": "🧭",
+    "names": { "fr": "Le Butin des Explorateurs", "en": "The Explorers' Hoard", "nl": "De buit van de ontdekkingsreizigers", "es": "El botín de los exploradores" }
+  },
+  "items": [
+    {
+      "id": "boussole_plein_sud", "refDate": "2026-12-14", "rarity": "legendaire", "icon": "🧭",
+      "names": { "fr": "La boussole plein sud", "en": "The due-south compass", "nl": "Het kompas pal zuid", "es": "La brújula rumbo al sur" },
+      "stories": {
+        "fr": "Toutes les boussoles indiquent le nord. Celle-ci, non : elle a vu le pôle Sud une fois et ne s'en est jamais remise. Depuis, elle pointe obstinément vers le bas. Pour un mineur, c'est la boussole parfaite.",
+        "en": "Every compass points north. Not this one: it saw the South Pole once and never got over it. Ever since, it stubbornly points down. For a miner, it is the perfect compass.",
+        "nl": "Elk kompas wijst naar het noorden. Dit niet: het heeft één keer de Zuidpool gezien en is er nooit overheen gekomen. Sindsdien wijst het koppig naar beneden. Voor een mijnwerker is het het perfecte kompas.",
+        "es": "Todas las brújulas señalan el norte. Esta no: vio el Polo Sur una vez y nunca lo superó. Desde entonces apunta tercamente hacia abajo. Para un minero, es la brújula perfecta."
+      },
+      "context": {
+        "fr": "14 décembre 1911 : l'expédition norvégienne de Roald Amundsen, cinq hommes, devient la première à atteindre le pôle Sud.",
+        "en": "14 December 1911: Roald Amundsen's Norwegian expedition, a party of five, becomes the first to reach the South Pole.",
+        "nl": "14 december 1911: de Noorse expeditie van Roald Amundsen, een groep van vijf, bereikt als eerste de Zuidpool.",
+        "es": "14 de diciembre de 1911: la expedición noruega de Roald Amundsen, un grupo de cinco hombres, es la primera en alcanzar el Polo Sur."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Roald_Amundsen", "sourceTitle": "Wikipedia — Roald Amundsen"
+    },
+    {
+      "id": "caillou_polyglotte", "refDate": "2026-12-15", "rarity": "commun", "icon": "💬",
+      "names": { "fr": "Le caillou polyglotte", "en": "The polyglot pebble", "nl": "Het veeltalige steentje", "es": "El guijarro políglota" },
+      "stories": {
+        "fr": "Ce caillou dit « Saluton ! » à tous ceux qui le ramassent. Il a appris une langue pensée pour que tout le monde se comprenne. Résultat : les pierres de la mine, les mineurs et même les chauves-souris discutent enfin ensemble.",
+        "en": "This pebble says “Saluton!” to everyone who picks it up. It learned a language designed so that everyone could understand each other. As a result, the rocks, the miners and even the bats are finally chatting together.",
+        "nl": "Dit steentje zegt “Saluton!” tegen iedereen die het opraapt. Het leerde een taal die bedoeld is zodat iedereen elkaar begrijpt. Gevolg: de stenen, de mijnwerkers en zelfs de vleermuizen praten eindelijk met elkaar.",
+        "es": "Este guijarro dice «¡Saluton!» a todo el que lo recoge. Aprendió un idioma pensado para que todo el mundo se entienda. Resultado: las piedras, los mineros e incluso los murciélagos por fin charlan juntos."
+      },
+      "context": {
+        "fr": "15 décembre 1859 : naissance de L. L. Zamenhof, créateur de l'espéranto, une langue construite pour faciliter la communication entre les peuples. Ses locuteurs fêtent ce jour comme le « jour de Zamenhof ».",
+        "en": "15 December 1859: birth of L. L. Zamenhof, creator of Esperanto, a constructed language meant to ease communication between peoples. Its speakers celebrate the date as “Zamenhof Day”.",
+        "nl": "15 december 1859: geboorte van L. L. Zamenhof, de bedenker van het Esperanto, een kunsttaal om de communicatie tussen volkeren te vergemakkelijken. Esperantisten vieren die dag als “Zamenhofdag”.",
+        "es": "15 de diciembre de 1859: nace L. L. Zamenhof, creador del esperanto, una lengua construida para facilitar la comunicación entre los pueblos. Sus hablantes celebran la fecha como el «Día de Zamenhof»."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/L._L._Zamenhof", "sourceTitle": "Wikipedia — L. L. Zamenhof"
+    },
+    {
+      "id": "caisse_the_detrempee", "refDate": "2026-12-16", "rarity": "peu-commun", "icon": "🫖",
+      "names": { "fr": "La caisse de thé détrempée", "en": "The soggy tea chest", "nl": "De doorweekte theekist", "es": "La caja de té empapada" },
+      "stories": {
+        "fr": "Jetée dans un port, cette caisse de thé a infusé pendant plus de deux siècles. Elle a dérivé, coulé, puis s'est infiltrée jusqu'au fond de ta mine. Elle sent encore très fort le thé. Prévoir des biscuits.",
+        "en": "Thrown into a harbour, this tea chest has been brewing for more than two centuries. It drifted, sank, then seeped all the way down to the bottom of your mine. It still smells very strongly of tea. Bring biscuits.",
+        "nl": "Deze theekist werd in een haven gegooid en trekt al meer dan twee eeuwen. Ze dreef weg, zonk en sijpelde tot op de bodem van jouw mijn. Ze ruikt nog steeds sterk naar thee. Neem koekjes mee.",
+        "es": "Arrojada a un puerto, esta caja de té lleva más de dos siglos en infusión. Fue a la deriva, se hundió y se filtró hasta el fondo de tu mina. Todavía huele muchísimo a té. Trae galletas."
+      },
+      "context": {
+        "fr": "16 décembre 1773 : Boston Tea Party. Pour protester contre une taxe britannique, des colons jettent plus de 340 caisses de thé dans le port de Boston.",
+        "en": "16 December 1773: the Boston Tea Party. To protest a British tax, colonists throw more than 340 chests of tea into Boston Harbor.",
+        "nl": "16 december 1773: de Boston Tea Party. Uit protest tegen een Britse belasting gooien kolonisten meer dan 340 kisten thee in de haven van Boston.",
+        "es": "16 de diciembre de 1773: el Motín del Té de Boston. Para protestar contra un impuesto británico, unos colonos arrojan más de 340 cajas de té al puerto de Boston."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Boston_Tea_Party", "sourceTitle": "Wikipedia — Boston Tea Party"
+    },
+    {
+      "id": "pioche_douze_secondes", "refDate": "2026-12-17", "rarity": "rare", "icon": "✈️",
+      "names": { "fr": "La pioche des douze secondes", "en": "The twelve-second pickaxe", "nl": "Het houweel van twaalf seconden", "es": "El pico de los doce segundos" },
+      "stories": {
+        "fr": "Un jour, cette pioche s'est envolée. Douze secondes de vol, trente-sept mètres parcourus, puis atterrissage dans un tas de cailloux. Elle n'a jamais recommencé, mais elle le raconte à tout le monde, en faisant des bruits d'hélice.",
+        "en": "One day, this pickaxe took off. Twelve seconds of flight, about thirty-seven metres, then a landing in a pile of rocks. It never did it again, but it tells everyone about it, making propeller noises.",
+        "nl": "Op een dag vloog dit houweel op. Twaalf seconden vliegen, zo'n zevenendertig meter, en dan een landing in een hoop stenen. Het heeft het nooit meer gedaan, maar vertelt het aan iedereen, met propellergeluiden erbij.",
+        "es": "Un día, este pico despegó. Doce segundos de vuelo, unos treinta y siete metros, y aterrizaje en un montón de piedras. Nunca volvió a hacerlo, pero se lo cuenta a todo el mundo haciendo ruidos de hélice."
+      },
+      "context": {
+        "fr": "17 décembre 1903 : à Kitty Hawk, Orville Wright réalise le premier vol motorisé et contrôlé du Wright Flyer : 12 secondes pour environ 37 mètres (120 pieds), moins que l'envergure d'un Boeing 747.",
+        "en": "17 December 1903: at Kitty Hawk, Orville Wright makes the first controlled powered flight of the Wright Flyer: 12 seconds for 120 feet (about 37 metres), shorter than a Boeing 747's wingspan.",
+        "nl": "17 december 1903: in Kitty Hawk maakt Orville Wright de eerste gemotoriseerde, bestuurde vlucht met de Wright Flyer: 12 seconden voor zo'n 37 meter, korter dan de spanwijdte van een Boeing 747.",
+        "es": "17 de diciembre de 1903: en Kitty Hawk, Orville Wright realiza el primer vuelo propulsado y controlado del Wright Flyer: 12 segundos para unos 37 metros, menos que la envergadura de un Boeing 747."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Wright_Flyer", "sourceTitle": "Wikipedia — Wright Flyer"
+    },
+    {
+      "id": "casse_cailloux", "refDate": "2026-12-18", "rarity": "peu-commun", "icon": "🥜",
+      "names": { "fr": "Le casse-cailloux", "en": "The Rockcracker", "nl": "De stenenkraker", "es": "El cascapiedras" },
+      "stories": {
+        "fr": "Cousin éloigné d'un célèbre casse-noisette, il a trouvé les noisettes trop faciles. Il s'est reconverti dans les cailloux. Il danse un ballet à chaque bloc fendu, ce qui ralentit un peu le travail, mais c'est très joli.",
+        "en": "A distant cousin of a famous nutcracker, it found nuts far too easy. So it retrained on rocks. It dances a ballet for every block it splits, which slows the work down a little, but it is very pretty.",
+        "nl": "Een verre neef van een beroemde notenkraker vond noten veel te makkelijk. Dus schoolde hij zich om tot stenen. Bij elk gekraakt blok danst hij een ballet. Dat vertraagt het werk een beetje, maar het is heel mooi.",
+        "es": "Primo lejano de un famoso cascanueces, las nueces le parecían demasiado fáciles. Así que se pasó a las piedras. Baila un ballet por cada bloque que parte, lo que retrasa un poco el trabajo, pero queda muy bonito."
+      },
+      "context": {
+        "fr": "18 décembre 1892 : première du ballet Casse-Noisette de Tchaïkovski au théâtre Mariinsky de Saint-Pétersbourg, le même soir que son opéra Iolanta.",
+        "en": "18 December 1892: premiere of Tchaikovsky's ballet The Nutcracker at the Mariinsky Theatre in Saint Petersburg, on the same evening as his opera Iolanta.",
+        "nl": "18 december 1892: première van Tsjaikovski's ballet De Notenkraker in het Mariinskitheater in Sint-Petersburg, op dezelfde avond als zijn opera Iolanta.",
+        "es": "18 de diciembre de 1892: estreno del ballet El cascanueces de Chaikovski en el Teatro Mariinski de San Petersburgo, la misma noche que su ópera Iolanta."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/The_Nutcracker", "sourceTitle": "Wikipedia — The Nutcracker"
+    },
+    {
+      "id": "chaine_de_marley", "refDate": "2026-12-19", "rarity": "commun", "icon": "⛓️",
+      "names": { "fr": "La chaîne du fantôme", "en": "The ghost's chain", "nl": "De ketting van de geest", "es": "La cadena del fantasma" },
+      "stories": {
+        "fr": "Un fantôme de conte de Noël traînait cette chaîne pleine de cadenas et de coffres-forts. Fatigué, il l'a déposée dans ta mine. Elle cliquette toute seule la nuit. Les mineurs disent qu'elle fait très bien le rythme.",
+        "en": "A ghost from a Christmas tale used to drag this chain full of padlocks and cash-boxes. Tired, he dropped it off in your mine. It rattles on its own at night. The miners say it keeps excellent time.",
+        "nl": "Een geest uit een kerstverhaal sleepte deze ketting vol hangsloten en geldkistjes mee. Moe geworden liet hij hem in jouw mijn achter. 's Nachts rammelt hij vanzelf. De mijnwerkers zeggen dat hij heel goed de maat houdt.",
+        "es": "Un fantasma de un cuento de Navidad arrastraba esta cadena llena de candados y cofres. Cansado, la dejó en tu mina. Por la noche tintinea sola. Los mineros dicen que lleva muy bien el ritmo."
+      },
+      "context": {
+        "fr": "19 décembre 1843 : publication à Londres d'Un chant de Noël (A Christmas Carol) de Charles Dickens. L'avare Scrooge y reçoit la visite du fantôme de son associé Marley, enchaîné, puis de trois esprits.",
+        "en": "19 December 1843: A Christmas Carol by Charles Dickens is published in London. The miser Scrooge is visited by the chained ghost of his partner Marley, then by three spirits.",
+        "nl": "19 december 1843: in Londen verschijnt A Christmas Carol van Charles Dickens. De vrek Scrooge krijgt bezoek van de geketende geest van zijn compagnon Marley, en daarna van drie geesten.",
+        "es": "19 de diciembre de 1843: se publica en Londres Cuento de Navidad (A Christmas Carol) de Charles Dickens. El avaro Scrooge recibe la visita del fantasma encadenado de su socio Marley y luego de tres espíritus."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/A_Christmas_Carol", "sourceTitle": "Wikipedia — A Christmas Carol"
+    },
+    {
+      "id": "quatre_ampoules", "refDate": "2026-12-20", "rarity": "commun", "icon": "💡",
+      "names": { "fr": "La quatrième ampoule", "en": "The fourth light bulb", "nl": "Het vierde peertje", "es": "La cuarta bombilla" },
+      "stories": {
+        "fr": "Elles étaient quatre à s'allumer en même temps pour une grande première. La quatrième a trouvé que c'était trop de lumière d'un coup et s'est cachée au fond de la mine. Maintenant, elle éclaire les galeries. Discrètement.",
+        "en": "There were four of them, lighting up together for a big first. The fourth found it was too much light all at once and hid at the bottom of the mine. Now it lights the tunnels. Discreetly.",
+        "nl": "Ze waren met vier en gingen samen aan voor een grote primeur. Het vierde vond het te veel licht ineens en verstopte zich onder in de mijn. Nu verlicht het de gangen. Discreet.",
+        "es": "Eran cuatro y se encendieron a la vez para un gran estreno. La cuarta pensó que era demasiada luz de golpe y se escondió en el fondo de la mina. Ahora ilumina las galerías. Con discreción."
+      },
+      "context": {
+        "fr": "20 décembre 1951 : dans l'Idaho, le réacteur expérimental EBR-I produit pour la première fois de l'électricité d'origine nucléaire, de quoi allumer quatre ampoules de 200 watts.",
+        "en": "20 December 1951: in Idaho, the EBR-I experimental reactor produces electricity from nuclear power for the first time, enough to light four 200-watt bulbs.",
+        "nl": "20 december 1951: in Idaho wekt de experimentele reactor EBR-I voor het eerst elektriciteit op uit kernenergie, genoeg om vier gloeilampen van 200 watt te laten branden.",
+        "es": "20 de diciembre de 1951: en Idaho, el reactor experimental EBR-I produce por primera vez electricidad de origen nuclear, suficiente para encender cuatro bombillas de 200 vatios."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Experimental_Breeder_Reactor_I", "sourceTitle": "Wikipedia — Experimental Breeder Reactor I"
+    }
+  ]
+}

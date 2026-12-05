@@ -1,0 +1,18 @@
+{
+  "pack": "saison_solstice_v1",
+  "preferredWeek": "2026-W52",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "☀️",
+  "names": {
+    "fr": "La Saison du Solstice",
+    "en": "The Solstice Season",
+    "nl": "Het seizoen van de zonnewende",
+    "es": "La Temporada del Solsticio"
+  },
+  "taglines": {
+    "fr": "La nuit la plus longue de l'année : rayons de soleil égarés, étincelles et cailloux qui brillent dans le noir.",
+    "en": "The longest night of the year: stray sunbeams, sparks and pebbles that glow in the dark.",
+    "nl": "De langste nacht van het jaar: verdwaalde zonnestralen, vonken en steentjes die in het donker gloeien.",
+    "es": "La noche más larga del año: rayos de sol perdidos, chispas y guijarros que brillan en la oscuridad."
+  }
+}

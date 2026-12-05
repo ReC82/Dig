@@ -1,0 +1,131 @@
+{
+  "pack": "semaine_2026_w52_solstice_v1",
+  "week": "2026-W52",
+  "concept": "Collection de la semaine S52 « Solstice et étincelles » (21 → 27/12/2026) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 05/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "solstice_etincelles",
+    "icon": "☀️",
+    "names": { "fr": "Les Étincelles du Solstice", "en": "The Solstice Sparks", "nl": "De vonken van de zonnewende", "es": "Las chispas del solsticio" }
+  },
+  "items": [
+    {
+      "id": "rayon_de_newgrange", "refDate": "2026-12-21", "rarity": "legendaire", "icon": "☀️",
+      "names": { "fr": "Le rayon de Newgrange", "en": "The Newgrange sunbeam", "nl": "De zonnestraal van Newgrange", "es": "El rayo de Newgrange" },
+      "stories": {
+        "fr": "Une fois par an, ce rayon de soleil entre dans un tombeau de pierre. Cette année, il s'est trompé de trou et a fini dans ta mine. Il refuse de repartir : il trouve qu'il fait enfin chaud sous terre grâce à lui.",
+        "en": "Once a year, this sunbeam slips into a stone tomb. This year it picked the wrong hole and ended up in your mine. It refuses to leave: it says that, thanks to it, it is finally warm underground.",
+        "nl": "Eén keer per jaar glipt deze zonnestraal een stenen graf binnen. Dit jaar koos hij het verkeerde gat en belandde hij in jouw mijn. Hij wil niet meer weg: dankzij hem is het onder de grond eindelijk warm, zegt hij.",
+        "es": "Una vez al año, este rayo de sol entra en una tumba de piedra. Este año se equivocó de agujero y acabó en tu mina. Se niega a irse: dice que, gracias a él, por fin hace calor bajo tierra."
+      },
+      "context": {
+        "fr": "21 décembre 2026 : solstice d'hiver. En Irlande, le tombeau à couloir de Newgrange, vieux de plus de 5 000 ans, est orienté pour que le soleil levant du solstice traverse une ouverture au-dessus de l'entrée et illumine la chambre intérieure.",
+        "en": "21 December 2026: winter solstice. In Ireland, the Newgrange passage tomb, more than 5,000 years old, is aligned so that the rising sun at the solstice shines through a roofbox above the entrance and floods the inner chamber.",
+        "nl": "21 december 2026: winterzonnewende. In Ierland is het ganggraf van Newgrange, meer dan 5000 jaar oud, zo gericht dat de opkomende zon bij de zonnewende door een opening boven de ingang de binnenkamer verlicht.",
+        "es": "21 de diciembre de 2026: solsticio de invierno. En Irlanda, el túmulo de corredor de Newgrange, de más de 5000 años, está orientado para que el sol naciente del solsticio entre por una abertura sobre la entrada e ilumine la cámara interior."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Newgrange", "sourceTitle": "Wikipedia — Newgrange"
+    },
+    {
+      "id": "fossile_nageur", "refDate": "2026-12-22", "rarity": "peu-commun", "icon": "🐟",
+      "names": { "fr": "Le fossile qui nageait encore", "en": "The fossil that was still swimming", "nl": "Het fossiel dat nog zwom", "es": "El fósil que todavía nadaba" },
+      "stories": {
+        "fr": "Tous les livres disaient qu'il avait disparu depuis des millions d'années. Lui n'avait pas lu les livres. Il a continué à nager tranquillement, puis il a creusé jusqu'à ta mine pour réclamer un rectificatif.",
+        "en": "Every book said it had vanished millions of years ago. It had not read the books. It just kept swimming, then dug its way to your mine to ask for a correction.",
+        "nl": "Alle boeken zeiden dat hij al miljoenen jaren uitgestorven was. Hij had die boeken niet gelezen. Hij zwom rustig verder en groef zich daarna naar jouw mijn om een rechtzetting te eisen.",
+        "es": "Todos los libros decían que había desaparecido hacía millones de años. Él no había leído los libros. Siguió nadando tan tranquilo y luego cavó hasta tu mina para pedir una rectificación."
+      },
+      "context": {
+        "fr": "22 décembre 1938 : en Afrique du Sud, Marjorie Courtenay-Latimer découvre un cœlacanthe vivant, un poisson que l'on croyait disparu depuis l'époque des dinosaures et connu seulement par des fossiles.",
+        "en": "22 December 1938: in South Africa, Marjorie Courtenay-Latimer discovers a living coelacanth, a fish thought to have died out in the age of the dinosaurs and known only from fossils.",
+        "nl": "22 december 1938: in Zuid-Afrika ontdekt Marjorie Courtenay-Latimer een levende coelacant, een vis waarvan men dacht dat hij in de tijd van de dinosauriërs was uitgestorven en die alleen als fossiel bekend was.",
+        "es": "22 de diciembre de 1938: en Sudáfrica, Marjorie Courtenay-Latimer descubre un celacanto vivo, un pez que se creía extinguido en la época de los dinosaurios y que solo se conocía por fósiles."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Coelacanth", "sourceTitle": "Wikipedia — Coelacanth"
+    },
+    {
+      "id": "caillou_transistor", "refDate": "2026-12-23", "rarity": "rare", "icon": "📟",
+      "names": { "fr": "Le caillou qui faisait le calcul", "en": "The pebble that did the maths", "nl": "Het steentje dat kon rekenen", "es": "El guijarro que hacía cuentas" },
+      "stories": {
+        "fr": "Un petit bout de germanium, trois fils, et soudain ce caillou s'est mis à amplifier tout ce qu'on lui disait. Depuis, il compte les blocs, les coups de pioche et les chauves-souris. Il ne se trompe jamais. C'est agaçant.",
+        "en": "A small piece of germanium, three wires, and suddenly this pebble started amplifying everything it was told. Ever since, it counts the blocks, the pickaxe swings and the bats. It is never wrong. It is annoying.",
+        "nl": "Een stukje germanium, drie draadjes, en ineens begon dit steentje alles te versterken wat je zei. Sindsdien telt het de blokken, de houweelslagen en de vleermuizen. Het vergist zich nooit. Dat is irritant.",
+        "es": "Un trocito de germanio, tres cables y, de repente, este guijarro empezó a amplificar todo lo que se le decía. Desde entonces cuenta los bloques, los golpes de pico y los murciélagos. Nunca se equivoca. Es irritante."
+      },
+      "context": {
+        "fr": "23 décembre 1947 : aux laboratoires Bell (New Jersey), le premier transistor, fabriqué avec du germanium, est démontré avec succès. Il remplacera les lampes à vide dans l'électronique.",
+        "en": "23 December 1947: at Bell Laboratories (New Jersey), the first transistor, made with germanium, is successfully demonstrated. It would go on to replace vacuum tubes in electronics.",
+        "nl": "23 december 1947: in Bell Laboratories (New Jersey) wordt de eerste transistor, gemaakt met germanium, met succes gedemonstreerd. Hij zou de vacuümbuizen in de elektronica vervangen.",
+        "es": "23 de diciembre de 1947: en los Laboratorios Bell (Nueva Jersey) se demuestra con éxito el primer transistor, fabricado con germanio. Acabaría sustituyendo a las válvulas de vacío en la electrónica."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/History_of_the_transistor", "sourceTitle": "Wikipedia — History of the transistor"
+    },
+    {
+      "id": "guitare_douce_nuit", "refDate": "2026-12-24", "rarity": "commun", "icon": "🎸",
+      "names": { "fr": "La guitare de la nuit tranquille", "en": "The quiet-night guitar", "nl": "De gitaar van de stille nacht", "es": "La guitarra de la noche tranquila" },
+      "stories": {
+        "fr": "Cette guitare ne joue qu'une seule chanson, très doucement. Les mineurs l'emportent dans les galeries pour que les blocs ne se réveillent pas. Ça ne marche pas du tout, mais l'ambiance est très agréable.",
+        "en": "This guitar plays only one song, very softly. The miners take it into the tunnels so the blocks won't wake up. It doesn't work at all, but the atmosphere is lovely.",
+        "nl": "Deze gitaar speelt maar één liedje, heel zachtjes. De mijnwerkers nemen hem mee de gangen in zodat de blokken niet wakker worden. Het werkt helemaal niet, maar de sfeer is heerlijk.",
+        "es": "Esta guitarra solo toca una canción, muy bajito. Los mineros se la llevan a las galerías para que los bloques no se despierten. No funciona en absoluto, pero el ambiente es muy agradable."
+      },
+      "context": {
+        "fr": "24 décembre 1818 : à Oberndorf (Autriche), première interprétation du chant « Douce nuit » (Stille Nacht), paroles de Joseph Mohr, musique de Franz Xaver Gruber, accompagné à la guitare pour la messe de Noël.",
+        "en": "24 December 1818: in Oberndorf (Austria), first performance of the carol “Silent Night” (Stille Nacht), words by Joseph Mohr, music by Franz Xaver Gruber, with a guitar accompaniment for the Christmas Eve mass.",
+        "nl": "24 december 1818: in Oberndorf (Oostenrijk) wordt het kerstlied “Stille Nacht” voor het eerst gezongen, tekst van Joseph Mohr, muziek van Franz Xaver Gruber, met gitaarbegeleiding voor de kerstnachtmis.",
+        "es": "24 de diciembre de 1818: en Oberndorf (Austria) se interpreta por primera vez el villancico «Noche de paz» (Stille Nacht), letra de Joseph Mohr y música de Franz Xaver Gruber, con acompañamiento de guitarra para la misa de Nochebuena."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Silent_Night", "sourceTitle": "Wikipedia — Silent Night"
+    },
+    {
+      "id": "pomme_tombee_loin", "refDate": "2026-12-25", "rarity": "commun", "icon": "🍎",
+      "names": { "fr": "La pomme tombée trop loin", "en": "The apple that fell too far", "nl": "De appel die te ver viel", "es": "La manzana que cayó demasiado lejos" },
+      "stories": {
+        "fr": "On dit qu'une pomme qui tombe a donné une grande idée à un savant. Celle-ci est tombée, puis a continué de tomber, à travers la terre, la pierre et le minerai. La gravité, elle, a bien fonctionné.",
+        "en": "They say a falling apple once gave a scientist a great idea. This one fell, then kept falling, through the dirt, the stone and the ore. Gravity, at least, worked perfectly.",
+        "nl": "Men zegt dat een vallende appel een geleerde ooit op een groot idee bracht. Deze appel viel, en bleef vallen, door de aarde, de steen en het erts heen. De zwaartekracht deed het in elk geval perfect.",
+        "es": "Dicen que una manzana al caer le dio una gran idea a un científico. Esta cayó y siguió cayendo, a través de la tierra, la piedra y el mineral. La gravedad, eso sí, funcionó a la perfección."
+      },
+      "context": {
+        "fr": "25 décembre 1642 (calendrier julien alors en usage en Angleterre) : naissance d'Isaac Newton, auteur de la loi de la gravitation universelle. L'histoire de la pomme qui l'aurait inspiré est racontée par ses contemporains.",
+        "en": "25 December 1642 (Julian calendar, then in use in England): birth of Isaac Newton, who formulated the law of universal gravitation. The story of the apple that inspired him was told by his contemporaries.",
+        "nl": "25 december 1642 (juliaanse kalender, toen in gebruik in Engeland): geboorte van Isaac Newton, die de wet van de universele zwaartekracht formuleerde. Het verhaal van de appel die hem inspireerde, werd door tijdgenoten verteld.",
+        "es": "25 de diciembre de 1642 (calendario juliano, entonces vigente en Inglaterra): nace Isaac Newton, autor de la ley de la gravitación universal. La historia de la manzana que lo inspiró la contaron sus contemporáneos."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Isaac_Newton", "sourceTitle": "Wikipedia — Isaac Newton"
+    },
+    {
+      "id": "caillou_lumineux", "refDate": "2026-12-26", "rarity": "peu-commun", "icon": "✨",
+      "names": { "fr": "Le caillou qui brille dans le noir", "en": "The glow-in-the-dark pebble", "nl": "Het steentje dat in het donker gloeit", "es": "El guijarro que brilla en la oscuridad" },
+      "stories": {
+        "fr": "Ce caillou vient d'un minerai très particulier : il brille tout seul dans le noir. Pratique pour retrouver son chemin dans la mine ! Mais par prudence, ce caillou est en chocolat. Personne ne sait comment il fait pour briller.",
+        "en": "This pebble comes from a very special ore: it glows on its own in the dark. Handy for finding your way in the mine! To be safe, though, this pebble is made of chocolate. Nobody knows how it manages to glow.",
+        "nl": "Dit steentje komt uit een heel bijzonder erts: het gloeit vanzelf in het donker. Handig om je weg te vinden in de mijn! Voor de veiligheid is dit steentje wel van chocolade. Niemand weet hoe het toch gloeit.",
+        "es": "Este guijarro viene de un mineral muy especial: brilla solo en la oscuridad. ¡Muy práctico para orientarse en la mina! Eso sí, por prudencia, este guijarro es de chocolate. Nadie sabe cómo consigue brillar."
+      },
+      "context": {
+        "fr": "26 décembre 1898 : Marie et Pierre Curie annoncent à l'Académie des sciences la découverte du radium, extrait de la pechblende, un minerai d'uranium des mines de Jáchymov (Bohême).",
+        "en": "26 December 1898: Marie and Pierre Curie announce the discovery of radium to the French Academy of Sciences. They found it in pitchblende, a uranium ore from the mines of Jáchymov (Bohemia).",
+        "nl": "26 december 1898: Marie en Pierre Curie maken bij de Franse Academie van Wetenschappen de ontdekking van radium bekend, gevonden in pekblende, een uraniumerts uit de mijnen van Jáchymov (Bohemen).",
+        "es": "26 de diciembre de 1898: Marie y Pierre Curie anuncian a la Academia de Ciencias de Francia el descubrimiento del radio, hallado en la pechblenda, un mineral de uranio de las minas de Jáchymov (Bohemia)."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Radium", "sourceTitle": "Wikipedia — Radium"
+    },
+    {
+      "id": "marteau_du_beagle", "refDate": "2026-12-27", "rarity": "peu-commun", "icon": "🔨",
+      "names": { "fr": "Le marteau du Beagle", "en": "The Beagle hammer", "nl": "De hamer van de Beagle", "es": "El martillo del Beagle" },
+      "stories": {
+        "fr": "Ce marteau de géologue a fait presque cinq ans de bateau autour du monde. Il a tapé sur des volcans, des fossiles géants et des rochers de tous les continents. Il dit que ta mine est « intéressante, mais très humide ».",
+        "en": "This geologist's hammer spent almost five years sailing around the world. It tapped volcanoes, giant fossils and rocks on every continent. It says your mine is “interesting, but very damp”.",
+        "nl": "Deze geologenhamer voer bijna vijf jaar rond de wereld. Hij tikte op vulkanen, reuzenfossielen en rotsen op elk continent. Hij vindt jouw mijn “interessant, maar erg vochtig”.",
+        "es": "Este martillo de geólogo pasó casi cinco años navegando alrededor del mundo. Golpeó volcanes, fósiles gigantes y rocas de todos los continentes. Dice que tu mina es «interesante, pero muy húmeda»."
+      },
+      "context": {
+        "fr": "27 décembre 1831 : le HMS Beagle quitte l'Angleterre avec à bord le jeune Charles Darwin. Pendant ce voyage de près de cinq ans, il se fait un nom comme géologue et collectionneur de fossiles.",
+        "en": "27 December 1831: HMS Beagle leaves England with the young Charles Darwin aboard. During this voyage of almost five years, he made his name as a geologist and fossil collector.",
+        "nl": "27 december 1831: de HMS Beagle vertrekt uit Engeland met de jonge Charles Darwin aan boord. Tijdens deze reis van bijna vijf jaar maakt hij naam als geoloog en fossielenverzamelaar.",
+        "es": "27 de diciembre de 1831: el HMS Beagle zarpa de Inglaterra con el joven Charles Darwin a bordo. Durante este viaje de casi cinco años se hace un nombre como geólogo y coleccionista de fósiles."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Second_voyage_of_HMS_Beagle", "sourceTitle": "Wikipedia — Second voyage of HMS Beagle"
+    }
+  ]
+}

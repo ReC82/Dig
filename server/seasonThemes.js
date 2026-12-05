@@ -591,6 +591,9 @@ function preparationCalendar(now = new Date(), { weeks = PLAN_WEEKS } = {}) {
   const activeStart = cal.parseUtc(active?.start_at);
   const first = activeStart && (!cal.parseUtc(active.end_at) || cal.parseUtc(active.end_at) > now) ? activeStart : now;
   const next = active ? nextStart(active, now) : null;
+  // Packs hebdomadaires automatiques (#48, 05/12) : état par semaine (lecture seule)
+  let autoPacks = [];
+  try { autoPacks = require('./weeklyCollectionsAuto').status(now); } catch (err) { console.warn(`[seasonThemes] packs automatiques : ${err.message}`); }
   const out = [];
   for (let k = 0; k < weeks; k++) {
     const week = weekKeyOf(new Date(first.getTime() + k * 7 * cal.DAY_MS));
@@ -605,20 +608,29 @@ function preparationCalendar(now = new Date(), { weeks = PLAN_WEEKS } = {}) {
     try { series = _weekSeries(catalog, week, seasonId, theme); } catch (err) { console.warn(`[seasonThemes] calendrier ${week} : ${err.message}`); }
     const state = !series ? 'none' : !series.published ? 'draft' : series.findable >= target ? 'ready' : 'partial';
     const days = (start.getTime() - now.getTime()) / cal.DAY_MS;
+    const ap = autoPacks.find(a => a.week === week && a.state !== 'over') ?? null;
+    const auto = ap ? { file: ap.file, state: ap.state, name: ap.name, icon: ap.icon, publishAt: ap.publishAt,
+      problems: ap.problems.slice(0, 8), takenBy: ap.takenBy ?? null } : null;
     let alert = null;
-    if (state !== 'ready') {
+    if (state !== 'ready' && auto && (auto.state === 'due' || auto.state === 'waiting')) {
+      // Pack conforme : publié automatiquement (aucun clic nécessaire) — information seulement
+      alert = { level: 'info', when: 'Automatique', text: `${week} : pack « ${auto.name} » conforme (7/7), publication automatique ${auto.state === 'due'
+        ? 'à la prochaine passe (≤ 10 min)' : `le ${auto.publishAt.slice(0, 10).split('-').reverse().join('/')}`}.` };
+    } else if (state !== 'ready') {
       const level = days <= 1 ? 'critical' : days <= 7 ? 'warning' : 'info';
       const when = days <= 0 ? 'Semaine en cours' : days <= 1 ? 'J-1' : days <= 7 ? 'J-7' : `Dans ${Math.floor(days)} jours`;
       const what = state === 'none' ? 'aucune série préparée : pas de collection cette semaine'
         : state === 'draft' ? `série en brouillon, non publiée (${series.draftItems}/${target} objets, ${series.withImage}/${series.draftItems} images)`
           : `seulement ${series.findable}/${target} objets trouvables`;
-      alert = { level, when, text: `${when} — ${week} : ${what}.` };
+      const why = auto?.state === 'invalid' ? ` Pack automatique ${auto.file} REFUSÉ par les contrôles : ${auto.problems.join(' ; ')}.`
+        : !auto ? ' Aucun pack hebdomadaire préparé (server/content/weekly-collections).' : '';
+      alert = { level, when, text: `${when} — ${week} : ${what}.${why}` };
     }
     out.push({
       week, weekLabel: `semaine du ${monday ? monday.toISOString().slice(0, 10).split('-').reverse().join('/') : '?'}`,
       startAt: cal.fmtUtc(start), current: isCurrent, seasonId,
       theme: theme ? { id: theme.id, name: theme.names.fr, icon: theme.icon, source: theme.source } : null,
-      series, state, target, alert,
+      series, state, target, alert, auto,
     });
   }
   return out;

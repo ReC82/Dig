@@ -151,4 +151,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS, { now = new Date(), dir = C
   return out;
 }
 
-module.exports = { OWNER_DECISIONS, BASE_DROPS, CONTENT_DIR, loadPack, packItems, applyOwnerDecisions };
+module.exports = { OWNER_DECISIONS, BASE_DROPS, CONTENT_DIR, loadPack, packItems, applyOwnerDecisions, applyPackDecision: _apply };

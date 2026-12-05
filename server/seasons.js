@@ -345,6 +345,9 @@ function startSeasonScheduler(intervalMs = SCHEDULER_INTERVAL_MS) {
     // Thèmes (#48) : après la rotation, jamais bloquant pour elle
     try { seasonThemes.sync(new Date()); }
     catch (err) { console.error('[seasons][scheduler] thèmes de saison', err.message); }
+    // Collections de la semaine (#48, 05/12) : publication automatique des packs conformes (au plus / 10 min)
+    try { require('./weeklyCollectionsAuto').tick(new Date()); }
+    catch (err) { console.error('[seasons][scheduler] collections de la semaine', err.message); }
     // Actualités (#50) : annonces de saison et classements finaux, après les thèmes (ne lève jamais)
     require('./news').sync(new Date());
   };

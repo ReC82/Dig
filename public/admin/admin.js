@@ -11926,8 +11926,8 @@ function stPlan(el, data) {
   box.appendChild(aiEl('h4', {}, '📅 Collections de la semaine — 7 objets par semaine'));
   const alerts = plan.filter(w => w.alert && w.alert.level !== 'info');
   box.appendChild(aiEl('p', { class: alerts.some(w => w.alert.level === 'critical') ? 'error st-small' : 'muted st-small' }, alerts.length
-    ? `${alerts.length} semaine(s) à préparer (alerte à J-7, urgente à J-1) : publiez 7 objets avec l'assistant « Finaliser et publier ». Images facultatives (emojis admis).`
-    : 'Aucune alerte : les semaines des 7 prochains jours ont leur collection publiée.'));
+    ? `${alerts.length} semaine(s) sans pack conforme (alerte à J-7, urgente à J-1). Les packs conformes sont publiés automatiquement ; sinon, l'assistant « Finaliser et publier » reste disponible. Images facultatives (emojis admis).`
+    : 'Aucune alerte : chaque semaine affichée a sa collection publiée ou un pack conforme publié automatiquement (#48, décision du 05/12).'));
   const list = aiEl('ul', { class: 'st-plan-list' });
   for (const w of plan) {
     const li = aiEl('li', { class: `st-plan-row${w.alert ? ` st-plan-row--${w.alert.level}` : ''}`, 'data-week': w.week });
@@ -11948,6 +11948,11 @@ function stPlan(el, data) {
       facts.push('Pas de collection cette semaine (aucune série préparée, rien n\'est inventé ni généré)');
     }
     li.appendChild(aiEl('p', { class: 'st-small' }, facts.join(' · ')));
+    if (w.auto) {
+      const AUTO = { published: '✅ publiée', due: '⏳ publication automatique imminente', waiting: '🗓️ publication automatique programmée',
+        invalid: '⛔ refusée par les contrôles', taken: '↔️ une autre série est déjà publiée', withdrawn: '↩️ retirée après publication automatique' };
+      li.appendChild(aiEl('p', { class: 'st-small muted' }, `Pack automatique : ${w.auto.icon ?? ''} ${w.auto.name ?? w.auto.file} — ${AUTO[w.auto.state] ?? w.auto.state}`));
+    }
     if (w.alert) li.appendChild(aiEl('p', { class: `st-small st-plan-alert st-chip--${ST_ALERT_TONE[w.alert.level]}`, ...(w.alert.level === 'critical' ? { role: 'alert' } : {}) }, `⚠️ ${w.alert.text}`));
     const row = aiEl('div', { class: 'form-actions st-actions' });
     if (s) {

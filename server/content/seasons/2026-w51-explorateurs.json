@@ -1,0 +1,18 @@
+{
+  "pack": "saison_explorateurs_v1",
+  "preferredWeek": "2026-W51",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "🧭",
+  "names": {
+    "fr": "La Saison des Explorateurs",
+    "en": "The Explorers' Season",
+    "nl": "Het seizoen van de ontdekkingsreizigers",
+    "es": "La Temporada de los Exploradores"
+  },
+  "taglines": {
+    "fr": "Pôle Sud, premier vol, casse-noisette et conte de Noël : une semaine de grandes premières, jusqu'au fond de la mine.",
+    "en": "South Pole, first flight, a nutcracker and a Christmas tale: a week of great firsts, all the way down the mine.",
+    "nl": "Zuidpool, eerste vlucht, een notenkraker en een kerstverhaal: een week vol primeurs, tot diep in de mijn.",
+    "es": "Polo Sur, primer vuelo, un cascanueces y un cuento de Navidad: una semana de grandes primicias, hasta el fondo de la mina."
+  }
+}
