@@ -1,5 +1,94 @@
 # Ticket #56 — Événements mensuels : objets exclusifs à miner et calendrier automatique
 
+# Mise à jour du 05/12/2026, ~23 h 35 (Bruxelles) — #56-Q : aide « Souvenirs du mois » (permanence et cumul des bonus)
+
+Ticket : [#56](https://github.com/ReC82/Dig/issues/56). Décision du propriétaire du
+[05/12 20:45](https://github.com/ReC82/Dig/issues/56#issuecomment-7445082875).
+
+## 1. État réel
+
+**Déployé en production (SHA `0664467`, 05/12 23:32), en attente de recette.**
+
+## 2. Résultat et changements
+
+Réconciliation : la partie interface demandée (« supprimer les gros liens internes en tête de
+Collection » + « petit ? à côté du vrai titre Souvenirs du mois ») **était déjà livrée par #39**
+(`a533a46`, déployé le 05/12 au soir) — c'est la « modification UI partagée » demandée. Ce lot ne
+crée donc aucune seconde interface : il réécrit le **texte** de ce ? pour suivre la règle de principe.
+
+- **Bulle du ?** (FR/EN/NL/ES/IT) : souvenirs gardés à vie ; chaque **type** donne son propre bonus
+  permanent, qui **ne disparaît pas à la fin de l'événement** et s'ajoute aux bonus de tous les autres
+  types, **y compris des mois passés** ; un même souvenir peut retomber **×1, ×2, ×3…** (limite par
+  type) mais un double ne multiplie pas son bonus.
+- **« En savoir plus » (fiche Aide)** : exemple de cumul (deux types → deux bonus ; trois exemplaires =
+  un seul bonus) ; bonus à condition (jour, famille de blocs) restent acquis et jouent quand la
+  condition est remplie ; échanges de doubles pas encore ouverts.
+- **Plafond : aucun chiffre en dur.** Les plafonds #81 (+0,02 dégât / +2 % pièces / 3 % charges) sont
+  **encore appliqués en production à ce jour** (la décision #81 de les lever n'est pas encore livrée).
+  Pour ne pas mentir dans un sens ni dans l'autre, la fiche affiche une ligne « Pour l'instant, le total
+  de ces bonus est plafonné : … » calculée depuis `MicroBonus.SOUVENIR_CAPS` — les plafonds réellement
+  appliqués aux coups et aux pièces. **Dès que #81 les lève** (valeur absente, nulle ou infinie), la
+  ligne disparaît d'elle-même, sans nouvelle livraison #56. Rien n'est présenté comme règle permanente.
+- Trophée hebdomadaire #100 : non mentionné (sa nature reste secrète). Drops, raretés, effets,
+  archives : **inchangés**.
+- Fichiers : `public/js/help.js` (`capNote`), `public/js/i18n.js`, `i18n/it.json` +
+  `public/js/locales/it.js` (reconstruit par `tools/i18n/cli.js build it`, sans appel d'IA),
+  `test/monthly-help-56q.test.js` (3 tests), `test/collection-weekly-unique-reward-39.test.js` et
+  `test/e2e/collection-weekly-reward-39.e2e.js` (nouveau texte).
+
+## 3. SHA, branche, procédure de test
+
+- Branche `feature/56-evenements-mensuels` (`b4eac03`), **develop `0664467`** (déployé).
+- `node --test test/monthly-help-56q.test.js` → 3/3 ; `npm test` → 1199/1199.
+- e2e : `PW=… CHROME=… BASE=http://127.0.0.1:3122 OUT=/tmp/x node test/e2e/collection-weekly-reward-39.e2e.js`.
+
+## 4. Vérifications, limites, données joueurs
+
+- `npm test` 1199/1199 sur le SHA exact (develop + release). Un échec isolé de
+  `fragment-pack-85` pendant un premier passage venait d'un serveur de test orphelin de cette session
+  sur le port 3186 ; arrêté, le test passe 8/8, puis suite complète verte deux fois.
+- Chromium sur copie de la base de production, 320/390/1280 + EN : bulle et fiche Aide « Souvenirs du
+  mois » affichent le nouveau texte, ligne de plafond présente (plafonds actifs), 0 erreur JS.
+- Aucune donnée joueur touchée : texte client uniquement. Empreintes identiques (copie et production).
+- Limite : la ligne de plafond se base sur la constante client ; si #81 lève les plafonds côté serveur
+  sans modifier `MicroBonus.SOUVENIR_CAPS`, la ligne resterait — #81 doit modifier cette constante
+  (elle borne aussi les calculs client, donc il le fera nécessairement).
+
+## 5. Déploiement
+
+- SHA déployé **`0664467`** (précédent `a533a46`). Sauvegarde vérifiée :
+  `~/backups/dig/dig-20261205-233252-pre-deploy-0664467.sqlite`.
+- Après : 2 domaines 200 + `1.0.0+0664467`, journal sans erreur, `quick_check` ok, empreintes joueurs
+  identiques à l'avant-déploiement. Retour arrière : `git -C /home/ubuntu/Dig reset --keep a533a46` + redémarrage.
+- **Test à faire en jeu (téléphone)** : Collection → toucher le **?** à côté de « 🎉 Souvenirs du
+  mois » → la bulle parle de bonus gardés à vie, cumulés entre types et entre mois, ×1/×2/×3 sans
+  multiplier le bonus → « En savoir plus » → exemple, bonus à condition, échanges pas encore ouverts,
+  et (tant que #81 n'a pas levé les plafonds) la ligne « Pour l'instant… plafonné ». Pas de gros liens
+  en tête de Collection.
+- Classement : **Après lancement** (clarté).
+- Changelog joueur : **aucune entrée** (précision du texte d'un ? déjà annoncé par #39 ; aucune règle
+  ni contenu modifié).
+
+## 6. Choix techniques faits seul
+
+- Ligne de plafond dynamique plutôt qu'un texte « sans plafond » : la décision #81 n'est pas encore
+  en service ; affirmer « sans plafond » serait faux aujourd'hui, citer +0,02/+2 %/3 % en dur
+  deviendrait faux demain.
+- Exemple de cumul sans chiffres (« deux souvenirs … contre la pierre ») : l'exemple du propriétaire
+  (+0,5 + 0,2 = +0,7) dépasse les plafonds actuels et serait trompeur tant qu'ils existent.
+
+## 7. Décisions demandées au propriétaire
+
+Aucune nouvelle. Les questions du calendrier 2027 restent ouvertes (budget, mode, étendue, barème
+selon la longueur du mois, thème de janvier — échéance 18/12).
+
+## 8. Restant à réaliser
+
+- #81 : lever réellement les plafonds de cumul (décision du 05/12 20:45) — la ligne d'aide suivra.
+- Calendrier 2027 (après accord budget), D1/N2 inchangés.
+
+---
+
 # Mise à jour du 05/12/2026, ~16 h (Bruxelles) — #56-P : rareté visible sur toutes les cases + bonus dans la fenêtre de découverte
 
 Ticket : [#56](https://github.com/ReC82/Dig/issues/56). Deux décisions du propriétaire du 05/12 traitées ensemble :
