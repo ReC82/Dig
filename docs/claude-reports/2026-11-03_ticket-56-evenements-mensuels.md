@@ -1,5 +1,78 @@
 # Ticket #56 — Événements mensuels : objets exclusifs à miner et calendrier automatique
 
+# Mise à jour du 05/12/2026, ~16 h (Bruxelles) — #56-P : rareté visible sur toutes les cases + bonus dans la fenêtre de découverte
+
+Ticket : [#56](https://github.com/ReC82/Dig/issues/56). Deux décisions du propriétaire du 05/12 traitées ensemble :
+- [12:08 — rareté visible sur toutes les cases, même « ? »](https://github.com/ReC82/Dig/issues/56#issuecomment-7437707491) ;
+- [14:32 — effet du bonus dans la fenêtre de première découverte](https://github.com/ReC82/Dig/issues/56#issuecomment-7439653266).
+
+## 1. État réel
+
+**Déployé en production (SHA `a9e7b5e`, 05/12 16:02), en attente de recette.**
+
+## 2. Résultat et changements
+
+**Collection → Événements (événement en cours, aujourd'hui « Noël sous la mine », 31 cases)**
+- Chaque case, trouvée ou « ? », porte la couleur de sa rareté (bordure, teinte ; pointillés tant qu'elle n'est pas trouvée) **et** le libellé texte (« COMMUN », « RARE »…). Palette existante du jeu (gris, vert, bleu, violet, or), la même que la collection de la semaine (#39, module partagé `public/js/rarityUi.js`).
+- Au-dessus des cases : une pastille par rareté « trouvés / total » (ex. Noël en production : Commun 0/6, Peu commun 0/9, Rare 0/8, Épique 0/5, Légendaire 0/3). Les totaux viennent de la liste réelle envoyée par le serveur : objets publiés et activés seulement (pas les propositions) ; un objet trouvé puis retiré du tirage reste affiché mais sort du compte. Un double (#93) ne compte jamais deux fois (un élément par type). Rien n'est codé en dur.
+- Accessibilité : libellé lisible par les lecteurs d'écran « Objet non découvert — rareté : Rare », info-bulle au survol, la légende sert de légende des cinq catégories.
+- Fiche d'un « ? » : affiche la rareté, et rien d'autre (ni nom, image, histoire, « Pourquoi cet objet ? », bonus, chance ou conditions — le serveur n'envoie toujours que `id`, `found`, `rarity` pour un objet non trouvé).
+- Les souvenirs des événements terminés reçoivent la même couleur sur leurs cases (objets possédés uniquement, sans compte).
+
+**Fenêtre de découverte**
+- Nouvel encadré « ✨ Bonus débloqué : » avec l'effet réel (ex. « +0,2 % de pièces sur tous les blocs », avec la condition jour/matériau s'il y en a une) et son état à cet instant (« Actif maintenant » / « Inactif — actif les lundis… »).
+- Double #93 : « ✨ Bonus déjà débloqué — cet exemplaire supplémentaire ne multiplie pas l'effet. » ; la phrase « Double ! Tu en possèdes N. » reste, sans répéter la règle.
+- Même source que la fiche Collection et le jeu : le serveur joint à la découverte l'effet de `souvenirEffects` (effet publié, mode #81 actif). Mode OFF (arrêt d'urgence) ou souvenir sans effet : aucun encadré, rien d'inventé. Aucune table de barème dupliquée.
+- FR/EN/NL/ES et pilote IT (3 nouveaux textes, locale IT régénérée par `tools/i18n`).
+
+Fichiers : `public/js/main.js` (renderEvents, showEventItemSheet, _showNextDiscovery), `public/index.html` (`#discovery-bonus`), `public/css/style.css`, `public/js/i18n.js`, `i18n/it.json`, `public/js/locales/it.js`, `server/monthlyEvents.js` (`_discoveryView` + bonus, `retired` dans la vue joueur). Tests : `test/event-rarity-bonus-56p.test.js` (nouveau), `test/e2e/event-rarity-bonus-56p.e2e.js` (nouveau), trois tests mis à jour car ils vérifiaient l'ancienne règle « rareté cachée sur les ? » remplacée par cette décision.
+
+Inchangé : contenus, taux de drop, raretés des objets de novembre/décembre, inventaires, chance, effets #81 (toujours actifs), Noël 31/31.
+
+## 3. SHA, branche, procédure de test
+
+- Branche `feature/56-evenements-mensuels`, commit `e269f96` ; **`develop` = `a9e7b5e`** (fusion `--no-ff`).
+- `npm test` → 1126/1126 sur `a9e7b5e`.
+- `node --test test/event-rarity-bonus-56p.test.js` → 4/4 : vue joueur (« ? » = rareté seule, totaux = catalogue réel, doubles et objet retiré hors du compte), fenêtre (bonus = `effectForItem`, double signalé, rien en mode OFF), tirage réel `processSave` avec bonus, rendu et traductions FR/EN/NL/ES/IT.
+- Essai navigateur sur une copie de la base de production : `PW=… CHROME=… BASE=http://127.0.0.1:3122 OUT=/tmp/x node test/e2e/event-rarity-bonus-56p.e2e.js` → « OK : 31 cases colorées + libellé, légende 6/9/8/5/3, fiche « ? » rareté seule, popup bonus/double/sans bonus, 320/390/1280, 0 erreur JS ».
+
+## 4. Vérifications, limites, données joueurs
+
+- Aucune migration, aucune écriture de données joueur. Empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques avant/après démarrage sur la copie, et production = sauvegarde pré-déploiement.
+- Limite : la fenêtre de découverte a été vérifiée dans le navigateur par l'aperçu local (aucune écriture), et côté serveur par le tirage réel en test automatisé ; pas de découverte réelle provoquée en production.
+- Coordination #81 : la demande parallèle « une seule icône de bonus pièces + gains à deux décimales » relève de #81 et n'est pas touchée ici ; la fenêtre réutilise `MicroBonus.describe/stateAt`, donc tout changement d'affichage fait dans #81 s'y appliquera sans double chantier.
+
+## 5. Déploiement
+
+- SHA déployé `a9e7b5e` (précédent `730b549`), sauvegarde vérifiée `dig-20261205-160203-pre-deploy-a9e7b5e.sqlite`. Les deux domaines → 200 et `1.0.0+a9e7b5e` ; journal sans erreur ; `quick_check` ok ; aucune génération IA en cours au moment du redémarrage.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 730b549` + redémarrage (pas de migration).
+
+**Test à faire par le propriétaire (téléphone puis PC)** :
+1. Collection → Événements → « Noël sous la mine » : chaque case « ? » a une bordure colorée + le mot de sa rareté ; au-dessus, 5 pastilles « Commun 0/6 · Peu commun 0/9 · Rare 0/8 · Épique 0/5 · Légendaire 0/3 » (vos chiffres changent selon vos trouvailles).
+2. Toucher un « ? » : la fiche montre la rareté, pas le nom ni l'explication.
+3. Miner jusqu'à trouver un souvenir de Noël : la fenêtre affiche « ✨ Bonus débloqué : +… » et son état ; la pastille de sa rareté passe à 1/… après fermeture.
+4. Si vous retrouvez un objet déjà possédé (double) : « Bonus déjà débloqué — cet exemplaire supplémentaire ne multiplie pas l'effet ».
+
+Classement : **Après lancement** (confort UX, sans effet sur la stabilité).
+
+## 6. Choix techniques faits seul
+
+- Réutilisation du module `RarityUi` de #39 plutôt qu'un second rendu (même palette, mêmes libellés, même contraste vérifié).
+- Le bonus est joint par le serveur à chaque découverte (au lieu d'être recherché côté jeu) : la fenêtre s'affiche avant le rechargement des bonus et reflète exactement l'effet publié ; lecture des effets une seule fois pour plusieurs découvertes en attente.
+- Objet trouvé puis retiré du tirage : affiché (c'est un souvenir du joueur) mais exclu du compte par rareté, conformément à « objets publiés réellement disponibles ».
+- Pas de compte par rareté sur les événements terminés : seuls les objets possédés y sont listés, un total serait trompeur.
+
+## 7. Décisions demandées au propriétaire
+
+Aucune nouvelle décision pour #56-P. Les questions du 04/12 sur le calendrier IA 2027 restent ouvertes (budget, mode, étendue, barème, thème de janvier avant le 18/12, N2).
+
+## 8. Restant à réaliser
+
+- Recette #56-P ci-dessus.
+- Calendrier 2027 : en attente de la réponse du propriétaire (janvier à préparer avant le 18/12 si souhaité).
+
+---
+
 # Mise à jour du 10/11/2026, ~16 h (Bruxelles) : cases « à découvrir » lisibles sur téléphone (demande UX du propriétaire du 10/11)
 
 Ticket : [#56](https://github.com/ReC82/Dig/issues/56). Demandes prises en compte :
