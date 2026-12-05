@@ -3,12 +3,12 @@
  *
  * Vérifie :
  *   1. pioche économe (`charge_save_pct`) : modèle partagé déterministe (2 % = 1 coup sur 50), textes
- *      FR/EN/NL/ES, plafond 3 % ; moteur du jeu (PickaxeCharges.hit) : coup gratuit sans charge, compteur
+ *      FR/EN/NL/ES, sans plafond de collection depuis le 05/12 au soir (borne 100 %) ; moteur du jeu (PickaxeCharges.hit) : coup gratuit sans charge, compteur
  *      `saved` et report sauvegardés (F5) ; rien si la pioche est émoussée ou inactive ;
- *   2. contrôle serveur (#71) : coups gratuits légitimes jamais signalés, excès au-delà du plafond signalé ;
+ *   2. contrôle serveur (#71) : coups gratuits légitimes jamais signalés, excès au-delà de la somme réelle des souvenirs signalé ;
  *   3. barème v2 : second effet AJOUTÉ aux rares/épiques/légendaires, effets v1 intacts, idempotent,
  *      un par TYPE (doubles sans effet), décrit dans la fiche et la fenêtre de découverte ;
- *   4. simulation de séance : avantage au plafond ≤ 2 % de dégâts manuels ;
+ *   4. simulation de séance : avantage croissant avec la part économisée (lecture seule) ;
  *   5. affichage : valeurs exactes par défaut (≤ 2 décimales), arrondi sur choix du joueur ; pièces des
  *      souvenirs : report sauvegardé, étiquette ✨ unique, jamais « +0,00 ».
  * Lancer : npm test
@@ -68,7 +68,7 @@ test.after(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('modèle : pioche économe déterministe, bornée, plafonnée à 3 %, textes 4 langues', () => {
+test('modèle : pioche économe déterministe, sans plafond de collection (05/12), bornée à 100 %, textes 4 langues', () => {
   const e = MicroBonus.normalize({ kind: 'charge_save_pct', value: 2 });
   assert.deepStrictEqual(e, { kind: 'charge_save_pct', value: 2, target: { type: 'all' }, schedule: {} });
   assert.throws(() => MicroBonus.normalize({ kind: 'charge_save_pct', value: 0.05 }), /0.1 à 5 % de charges/);
@@ -79,10 +79,26 @@ test('modèle : pioche économe déterministe, bornée, plafonnée à 3 %, texte
   assert.strictEqual(free, 20);
   assert.deepStrictEqual(MicroBonus.chargeSaveStep(0.4, 0), { free: false, carry: 0.4 });
   assert.deepStrictEqual(MicroBonus.chargeSaveStep(5, 1), { free: false, carry: 0.01 }, 'report invalide → 0');
-  // cumul plafonné : 2 + 1 + 1 = 4 → 3
+  // cumul SANS plafond de collection (décision du 05/12) : 2 + 1 + 1 = 4 (et non plus 3)
+  const S = MicroBonus.SAFETY_BOUNDS;
   const list = [e, MicroBonus.normalize({ kind: 'charge_save_pct', value: 1 }), MicroBonus.normalize({ kind: 'charge_save_pct', value: 1 }),
     MicroBonus.normalize({ kind: 'coins_pct', value: 1 })];
-  assert.strictEqual(MicroBonus.chargeSavePct(list, { cap: MicroBonus.SOUVENIR_CAPS.chargeSavePct }), 3);
+  assert.strictEqual(MicroBonus.chargeSavePct(list, { cap: S.chargeSavePct }), 4);
+  // 3 % puis 4 % : exactement 30 puis 40 coups gratuits sur 1 000
+  for (const [pct, want] of [[3, 30], [4, 40]]) {
+    let cy = 0, n = 0;
+    for (let i = 0; i < 1000; i++) { const r = MicroBonus.chargeSaveStep(cy, pct); cy = r.carry; if (r.free) n++; }
+    assert.strictEqual(n, want, `${pct} %`);
+  }
+  // Borne mathématique : à 100 % chaque coup est gratuit ; au-delà, jamais plus d'un coup gratuit par coup
+  // (rien n'est « retiré » à la collection : la pioche ne s'use simplement plus)
+  const many = Array.from({ length: 60 }, () => MicroBonus.normalize({ kind: 'charge_save_pct', value: 2 }));
+  assert.strictEqual(MicroBonus.chargeSavePct(many, { cap: S.chargeSavePct }), 100);
+  for (const pct of [100, 150, 1e9]) {
+    let cy = 0.3;
+    for (let i = 0; i < 50; i++) { const r = MicroBonus.chargeSaveStep(cy, pct); assert.strictEqual(r.free, true); cy = r.carry; }
+    assert.ok(Math.abs(cy - 0.3) < 1e-9, 'report inchangé');
+  }
   assert.strictEqual(MicroBonus.total(list, { kind: 'damage_flat' }), 0, 'n\'ajoute jamais de dégâts');
   assert.strictEqual(MicroBonus.coinsPct(list, {}), 1);
   // textes, et second effet décrit avec le principal
@@ -126,23 +142,6 @@ test('jeu : coup gratuit sans charge, compteur et report sauvegardés, rien si �
   assert.strictEqual(GameState.pickaxe.saved, before);
 });
 
-test('serveur : coups gratuits légitimes jamais signalés, excès au-delà du plafond signalé', () => {
-  pk.saveSettings({ mode: 'on', capacity: 10000, regenSeconds: 2 });
-  const u = conn().prepare("INSERT INTO users (username, password_hash) VALUES ('v2_81', 'x')").run().lastInsertRowid;
-  const now = Date.parse('2026-12-05T12:00:00Z');
-  const obs = (p, dt) => pk.observeSave(u, { pickaxe: { capLevel: 0, speedLevel: 0, refilled: 0, ...p } }, { nowMs: now + dt }).anomalies;
-  assert.deepStrictEqual(obs({ charges: 10000, fullHits: 0, saved: 0 }, 0), []);
-  // 3 000 coups en 10 s, dont 90 gratuits (3 %) : 2 910 charges consommées, 5 rechargées
-  assert.deepStrictEqual(obs({ charges: 10000 - 2910 + 5, fullHits: 3000, saved: 90 }, 10_000), []);
-  // sans compter les gratuits, le même état aurait été signalé (réserve plus haute que possible)
-  // 1 000 coups annoncés avec 200 gratuits (20 %) : excès signalé
-  assert.deepStrictEqual(obs({ charges: 7095 - 800 + 5, fullHits: 4000, saved: 290 }, 20_000).sort(), ['charge_save', 'fast_regen']);
-  const a = conn().prepare("SELECT amount FROM pickaxe_charge_anomalies WHERE user_id = ? AND kind = 'charge_save'").get(u);
-  assert.strictEqual(a.amount, 200 - 31);
-  assert.strictEqual(conn().prepare('SELECT saved FROM pickaxe_charge_state WHERE user_id = ?').get(u).saved, 290);
-  pk.saveSettings({ mode: 'off', capacity: 1500, regenSeconds: 3 });
-});
-
 test('barème v2 : second effet des rares et plus, v1 intact, idempotent, un par TYPE, fiche et découverte', () => {
   const v1Count = NOV.items.length;
   const rarePlus = NOV.items.filter(i => ['rare', 'epique', 'legendaire'].includes(i.rarity));
@@ -157,11 +156,11 @@ test('barème v2 : second effet des rares et plus, v1 intact, idempotent, un par
     const x = se.BAREME_V2_EXTRAS[it.rarity];
     if (!x) { assert.ok(!e.extras, it.id); continue; }
     assert.deepStrictEqual(e.extras, [MicroBonus.normalize(x[0])], it.id);
-    assert.ok(e.extras[0].value <= MicroBonus.SOUVENIR_CAPS.chargeSavePct);
+    assert.ok(e.extras[0].value <= MicroBonus.BOUNDS.charge_save_pct[1]);
   }
-  // rareté croissante, jamais 10× : rare < épique < légendaire ≤ plafond
+  // rareté croissante, jamais 10× : rare < épique < légendaire ≤ borne d'un effet
   const v = ['rare', 'epique', 'legendaire'].map(r => se.BAREME_V2_EXTRAS[r][0].value);
-  assert.ok(v[0] < v[1] && v[1] < v[2] && v[2] <= MicroBonus.SOUVENIR_CAPS.chargeSavePct, String(v));
+  assert.ok(v[0] < v[1] && v[1] < v[2] && v[2] <= MicroBonus.BOUNDS.charge_save_pct[1], String(v));
   // Rejouer sync après ajout d'un objet rare : rien d'existant ne bouge
   const snap = JSON.stringify([...se.effectMap().entries()]);
   conn().prepare(`INSERT INTO monthly_event_items (event_id, id, sort, icon, names, descs, rarity, chance_pct) VALUES (?, 'zz_rare_v2', 99, '🆕', '{"fr":"Nouveau"}', '{"fr":"x"}', 'rare', 0.1)`).run(NOV.id);
@@ -194,16 +193,55 @@ test('barème v2 : second effet des rares et plus, v1 intact, idempotent, un par
   const view = se.adminView();
   assert.strictEqual(view.versionV2, se.VERSION_V2);
   assert.strictEqual(view.chargeSave.rows.length, 3);
+  assert.strictEqual(view.stacking, 'uncapped');
+  assert.ok(view.diagnostics.readOnly && Array.isArray(view.calendarEffects));
 });
 
-test('simulation : pioche économe au plafond ≤ 2 % de dégâts manuels en plus, rien pour un joueur calme', () => {
-  for (const s of [{ cps: 2, minutes: 30 }, { cps: 5, minutes: 60 }, { cps: 8, minutes: 120 }, { cps: 10, minutes: 240 }]) {
-    const r = se.chargeSession({ ...s, savePct: 3 });
-    assert.ok(r.moreDamagePct <= 2, JSON.stringify(r));
-    assert.ok(r.moreDamagePct >= 0);
+test('serveur : coups gratuits légitimes = somme RÉELLE des souvenirs possédés (sans plafond), excès signalé', () => {
+  pk.saveSettings({ mode: 'on', capacity: 10000, regenSeconds: 2 });
+  const u = conn().prepare("INSERT INTO users (username, password_hash) VALUES ('v2_81', 'x')").run().lastInsertRowid;
+  const fin = conn().prepare('INSERT INTO monthly_event_finds (user_id, event_id, item_id, found_at) VALUES (?, ?, ?, ?)');
+  for (const it of NOV.items) fin.run(u, NOV.id, it.id, '2026-11-05T10:00:00Z');
+  const tot = se.playerTotals(u);
+  const want = NOV.items.reduce((sum, it) => sum + Math.round((se.BAREME_V2_EXTRAS[it.rarity]?.[0].value || 0) * 100), 0) / 100;
+  assert.strictEqual(tot.chargeSavePct, want);
+  assert.ok(tot.chargeSavePct > 3, `au-delà de l'ancien plafond de 3 % (${tot.chargeSavePct})`);
+  assert.strictEqual(se.playerTotals(null).chargeSavePct, 0);
+  const now = Date.parse('2026-12-05T12:00:00Z');
+  const obs = (p, dt) => pk.observeSave(u, { pickaxe: { capLevel: 0, speedLevel: 0, refilled: 0, ...p } }, { nowMs: now + dt }).anomalies;
+  assert.deepStrictEqual(obs({ charges: 10000, fullHits: 0, saved: 0 }, 0), []);
+  // 3 000 coups en 10 s, dont la part RÉELLE gratuite (> 3 %) : jamais signalés
+  const free1 = Math.floor(3000 * tot.chargeSavePct / 100);
+  const c1 = 10000 - (3000 - free1) + 5;
+  assert.deepStrictEqual(obs({ charges: c1, fullHits: 3000, saved: free1 }, 10_000), []);
+  // 1 000 coups de plus annoncés avec 200 gratuits de trop : excès signalé (et lui seul)
+  const max2 = Math.floor(1000 * tot.chargeSavePct / 100) + 1;
+  const saved2 = free1 + max2 + 200;
+  assert.deepStrictEqual(obs({ charges: c1 - (1000 - max2) + 5, fullHits: 4000, saved: saved2 }, 20_000), ['charge_save']);
+  const a = conn().prepare("SELECT amount FROM pickaxe_charge_anomalies WHERE user_id = ? AND kind = 'charge_save'").get(u);
+  assert.strictEqual(a.amount, 200);
+  assert.strictEqual(conn().prepare('SELECT saved FROM pickaxe_charge_state WHERE user_id = ?').get(u).saved, saved2);
+  // Joueur SANS souvenir économe : aucun coup gratuit admis au-delà de l'arrondi
+  const v = conn().prepare("INSERT INTO users (username, password_hash) VALUES ('v2_81b', 'x')").run().lastInsertRowid;
+  const obsV = (p, dt) => pk.observeSave(v, { pickaxe: { capLevel: 0, speedLevel: 0, refilled: 0, ...p } }, { nowMs: now + dt }).anomalies;
+  obsV({ charges: 10000, fullHits: 0, saved: 0 }, 0);
+  assert.deepStrictEqual(obsV({ charges: 10000 - 970 + 5, fullHits: 1000, saved: 30 }, 10_000).sort(), ['charge_save', 'fast_regen']);
+  pk.saveSettings({ mode: 'off', capacity: 1500, regenSeconds: 3 });
+});
+
+test('simulation (lecture seule) : pioche économe croissante sans plafond, rien pour un joueur calme, 100 % = pioche jamais usée', () => {
+  for (const sess of [{ cps: 5, minutes: 60 }, { cps: 8, minutes: 120 }, { cps: 10, minutes: 240 }]) {
+    let prev = -1;
+    for (const savePct of [0, 3, 5, 10, 30]) {
+      const r = se.chargeSession({ ...sess, savePct });
+      assert.ok(r.moreDamagePct >= prev - 1e-9, JSON.stringify(r));
+      prev = r.moreDamagePct;
+    }
   }
   assert.strictEqual(se.chargeSession({ cps: 2, minutes: 30, savePct: 3 }).moreDamagePct, 0, 'réserve jamais vide : aucun avantage');
-  assert.strictEqual(se.chargeSession({ savePct: 50 }).moreDamagePct, se.chargeSession({ savePct: 3 }).moreDamagePct, 'plafond appliqué');
+  const full = se.chargeSession({ cps: 10, minutes: 240, savePct: 100 });
+  assert.strictEqual(full.fullPct1, 100, 'à 100 %, tous les coups à pleine puissance');
+  assert.deepStrictEqual(se.chargeSession({ cps: 10, minutes: 240, savePct: 250 }), full, 'au-delà de 100 % : identique (borne mathématique)');
 });
 
 test('affichage : exact par défaut (≤ 2 décimales), arrondi sur choix ; pièces des souvenirs : report sauvegardé, ✨ unique', () => {

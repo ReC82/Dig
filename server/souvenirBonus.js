@@ -215,7 +215,7 @@ function itemSheet(eventId, itemId, { nowMs = Date.now() } = {}) {
   const se = require('./souvenirEffects');
   const liveEffect = se.effectMap().get(`${eventId}/${itemId}`) || null;
   const liveOn = se.mode() === 'on';
-  const live = liveEffect ? `${liveOn ? '✅ EN JEU' : '⛔ Bonus des souvenirs arrêtés (OFF)'} — ${MicroBonus.describe(liveEffect, 'fr')}, pour chaque joueur qui possède ce souvenir (un bonus par type, cumul plafonné ; carte ✨ Micro-bonus → « EN JEU »).`
+  const live = liveEffect ? `${liveOn ? '✅ EN JEU' : '⛔ Bonus des souvenirs arrêtés (OFF)'} — ${MicroBonus.describe(liveEffect, 'fr')}, pour chaque joueur qui possède ce souvenir (un bonus par type, cumul sans plafond depuis le 05/12 ; carte ✨ Micro-bonus → « EN JEU »).`
     : '— Aucun bonus en jeu pour ce souvenir (événement test, objet désactivé ou pas encore attribué).';
   return {
     eventId, itemId, live, liveEffect,

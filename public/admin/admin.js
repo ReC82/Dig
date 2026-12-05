@@ -16232,14 +16232,14 @@ function renderSouvenirEffects(d) {
   _se = d;
   const on = d.mode === 'on';
   const st = document.getElementById('se-status');
-  st.textContent = on ? `✅ ACTIF EN JEU — barème ${d.version}${d.versionV2 ? ` + ${d.versionV2} (pioche économe des rares, épiques, légendaires)` : ''} : chaque type de souvenir possédé donne son effet, cumul plafonné à +${seFr(d.caps.damage)} dégât par coup, +${seFr(d.caps.coinsPct)} % de pièces${d.caps.chargeSavePct ? ` et ${seFr(d.caps.chargeSavePct)} % de coups sans charge` : ''}.`
+  st.textContent = on ? `✅ ACTIF EN JEU — barème ${d.version}${d.versionV2 ? ` + ${d.versionV2} (pioche économe des rares, épiques, légendaires)` : ''} : chaque type distinct de souvenir possédé donne la totalité de son effet, à vie ; les types distincts s'additionnent SANS plafond de cumul, d'un mois à l'autre (décision du propriétaire du 05/12/2026). Seule borne : la pioche économe ne dépasse pas 100 % (chaque coup gratuit).`
     : '⛔ ARRÊTÉ — aucun bonus de souvenir n\'est appliqué en jeu.';
   const btn = document.getElementById('btn-se-toggle');
   btn.textContent = on ? '⛔ Arrêter tous les bonus de souvenirs (OFF)' : '✅ Réactiver les bonus de souvenirs (ON)';
   btn.className = on ? 'btn btn-danger' : 'btn btn-primary';
   document.getElementById('se-rules').textContent = 'Règles : un seul bonus par TYPE de souvenir possédé (×1 ou ×20 = même bonus) ; jamais pour un objet non découvert, un événement « test » ou les collections hebdomadaires ; '
     + 'effets : dégâts ajoutés au coup MANUEL (pas l\'Auto-Dig), % de pièces des blocs, ou (v2, 05/12) pioche économe : une part des coups manuels à pleine puissance ne consomme pas de charge (déterministe, contrôlé par le serveur) ; '
-    + 'aucun effet sur gemmes, fragments, coffres, chances des souvenirs, classement direct ou anti-bot. '
+    + 'aucun effet sur gemmes, fragments, coffres, chances des souvenirs ou classement direct ; le budget de dégâts anti-bot et le contrôle de la pioche économe admettent la somme RÉELLE des effets possédés par chaque joueur. '
     + `Pire écart simulé de blocs détruits à la main : +${seFr(d.simulation.worstBlocksPct)} %.`
     + (d.chargeSave ? ` Pioche économe (réserve ${seFr(d.chargeSave.config.capacity)} charges, 1 toutes les ${seFr(d.chargeSave.config.regenSeconds)} s, pioche 3 dégâts) — dégâts manuels en plus sur la séance : `
       + d.chargeSave.rows.map(r => `${r.label} : ${r.cells.map(c => `${seFr(c.savePct)} % → ${sePct(c.moreDamagePct)}`).join(', ')}`).join(' ; ') + '.' : '');
@@ -16247,15 +16247,16 @@ function renderSouvenirEffects(d) {
   sim.textContent = '';
   for (const r of d.simulation.table) {
     const tr = document.createElement('tr');
-    mbCell(tr, String(r.count));
+    mbCell(tr, `${r.count}${r.projected ? ' (projection)' : ''}`);
     mbCell(tr, r.order === 'fort' ? 'Le plus fort' : 'Typique');
-    mbCell(tr, `+${seFr(r.raw.damage)} dégât, +${seFr(r.raw.coinsPct)} % pièces`);
+    mbCell(tr, `+${seFr(r.raw.damage)} dégât, +${seFr(r.raw.coinsPct)} % pièces, ${seFr(r.raw.chargeSavePct)} % sans charge`);
     for (const k of ['debutant', 'moyen', 'haut', 'pire']) {
       const p = r.profiles[k];
-      mbCell(tr, `blocs ${sePct(p.capped.blocksAvg)} / ${sePct(p.capped.blocksMax)} · pièces ${sePct(p.capped.coinsAvg)} (sans plafond : ${sePct(p.uncapped.blocksAvg)} · ${sePct(p.uncapped.coinsAvg)})`);
+      mbCell(tr, `blocs ${sePct(p.blocksAvg)} / ${sePct(p.blocksMax)} · pièces ${sePct(p.coinsAvg)}`);
     }
     sim.appendChild(tr);
   }
+  renderSouvenirDiagnostics(d.diagnostics, d.calendarEffects || []);
   const cat = document.getElementById('se-catalog');
   cat.textContent = '';
   let n = 0;
@@ -16274,11 +16275,44 @@ function renderSouvenirEffects(d) {
   }
   document.getElementById('se-count').textContent = String(n);
 }
+/** Diagnostics lecture seule (#81, 05/12) : aucun bouton, aucune écriture — observer avant tout rééquilibrage. */
+function renderSouvenirDiagnostics(g, cal) {
+  const box = document.getElementById('se-diag');
+  box.textContent = '';
+  const table = (head, rows) => {
+    const tb = document.createElement('table');
+    const tr0 = document.createElement('tr');
+    for (const h of head) tr0.appendChild(aiEl('th', {}, h));
+    const th = document.createElement('thead'); th.appendChild(tr0); tb.appendChild(th);
+    const body = document.createElement('tbody');
+    for (const r of rows) { const tr = document.createElement('tr'); for (const c of r) mbCell(tr, String(c)); body.appendChild(tr); }
+    tb.appendChild(body);
+    const wrap = document.createElement('div'); wrap.style.overflowX = 'auto'; wrap.appendChild(tb);
+    return wrap;
+  };
+  const para = txt => { const p = document.createElement('p'); p.className = 'muted'; p.style.fontSize = '0.8rem'; p.textContent = txt; return p; };
+  if (!g) { box.appendChild(para('Diagnostics indisponibles.')); return; }
+  const st = g.stats;
+  const mm = (o, u = '') => `${seFr(o.min)}${u} / ${seFr(o.median)}${u} / ${seFr(o.max)}${u}`;
+  box.appendChild(para(`${g.players} joueur(s) avec au moins un souvenir doté d'un effet. Min / médiane / max — types : ${mm(st.types)} · dégâts (tous jours, toutes cibles) : +${mm(st.damage)} · dont dégâts permanents sur tous les blocs : +${mm(st.dmgAlways)} · pièces : ${mm(st.coinsPct, ' %')} · pioche économe : ${mm(st.chargeSavePct, ' %')}. ${g.note}`));
+  box.appendChild(table(['Compte (id)', 'Types', 'Dégâts (somme)', 'dont permanents tous blocs', 'Pièces %', 'Pioche économe %', 'Effets à condition de jour'],
+    g.top.map(p => [`#${p.userId}`, p.types, `+${seFr(p.damage)}`, `+${seFr(p.dmgAlways)}`, `+${seFr(p.coinsPct)} %`, `${seFr(p.chargeSavePct)} %${p.chargeSavePct > 100 ? ' (100 % effectifs)' : ''}`, p.scheduled])));
+  box.appendChild(para('Cumuls par famille (même effet, même cible, même calendrier) — total de tous les joueurs et moyenne par détenteur :'));
+  box.appendChild(table(['Famille', 'Effets possédés', 'Détenteurs', 'Total', 'Moyenne / détenteur'], g.families.map(f => [f.family, f.effects, f.owners, seFr(f.total), seFr(f.avgPerOwner)])));
+  box.appendChild(para('Évolution par semaine (souvenirs possédés à la fin de la semaine) :'));
+  box.appendChild(table(['Semaine finissant le', 'Joueurs', 'Types max', 'Dégâts max', 'Pièces max %', 'Pioche économe max %'],
+    g.evolution.map(e => [e.weekEnding, e.players, e.maxTypes, `+${seFr(e.maxDamage)}`, `+${seFr(e.maxCoinsPct)} %`, `${seFr(e.maxChargeSavePct)} %`])));
+  const cb = document.getElementById('se-cal');
+  cb.textContent = '';
+  document.getElementById('se-cal-count').textContent = String(cal.length);
+  cb.appendChild(para('Ces effets ont une condition de jour inscrite dans leur fiche depuis leur publication : le souvenir et son effet sont acquis à vie (rien n\'expire avec l\'événement), l\'effet joue les jours indiqués. Aucun texte ni effet n\'a été modifié : toute évolution (ex. effet permanent) = décision du propriétaire, annoncée aux joueurs.'));
+  cb.appendChild(table(['Événement', 'Souvenir', 'Rareté', 'Effet', 'Condition', 'Jours / semaine'], cal.map(c => [c.eventId, c.name, SE_RAR[c.rarity] || c.rarity, c.text, c.condition, c.daysPerWeek])));
+}
 document.getElementById('btn-se-toggle').addEventListener('click', async () => {
   if (!_se) return;
   const to = _se.mode === 'on' ? 'off' : 'on';
   const okAsk = await admAsk(to === 'off' ? 'Arrêter tous les bonus de souvenirs ?\nPlus aucun bonus de souvenir ne sera appliqué en jeu. Les souvenirs et inventaires ne changent pas.'
-    : 'Réactiver les bonus de souvenirs ?\nChaque joueur retrouve le bonus de ses souvenirs possédés (barème affiché, plafonds compris).');
+    : 'Réactiver les bonus de souvenirs ?\nChaque joueur retrouve le bonus de ses souvenirs possédés (barème affiché, sans plafond de cumul).');
   if (!okAsk) return;
   const { ok, data } = await api('POST', '/api/admin/souvenir-effects/mode', { mode: to, confirm: true });
   adMessage('se-msg', ok ? (data.mode === 'on' ? 'Bonus de souvenirs ACTIFS.' : 'Bonus de souvenirs ARRÊTÉS.') : (data.error || 'Erreur.'), ok);

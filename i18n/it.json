@@ -2204,6 +2204,13 @@
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-04T17:00:00.000Z"
   },
+  "events.bonus_families": {
+   "text": "Totale dei tuoi ricordi, per effetto:",
+   "src": "704d0819a744",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T23:22:02.380Z"
+  },
   "events.bonus_label": {
    "text": "✨ Bonus",
    "src": "f607a41b99e5",
@@ -2239,33 +2246,19 @@
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-05T15:09:48.148Z"
   },
-  "events.bonus_raw_coins": {
-   "text": "Monete: +{raw}% in totale, limitate a +{cap}%",
-   "src": "ad9819ac6e6d",
+  "events.bonus_part_sched": {
+   "text": "(di cui +{v} solo in certi giorni)",
+   "src": "2df132050677",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #81)",
-   "at": "2026-12-05T15:09:48.148Z"
-  },
-  "events.bonus_raw_dmg": {
-   "text": "Danni: +{raw} in totale, limitati a +{cap}",
-   "src": "427684fdf05b",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #81)",
-   "at": "2026-12-05T15:09:48.148Z"
-  },
-  "events.bonus_raw_save": {
-   "text": "Piccone parsimonioso: {raw}% in totale, limitato a {cap}%",
-   "src": "9700d38fe10e",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #81)",
-   "at": "2026-12-05T15:09:48.148Z"
+   "at": "2026-12-05T23:22:02.380Z"
   },
   "events.bonus_rule": {
-   "text": "Un solo bonus per tipo di souvenir, anche con più esemplari. Totale limitato a +{dmg} danno per colpo, +{coins}% di monete e {save}% di colpi senza carica.",
-   "src": "1e84b820ad7f",
+   "text": "Un solo bonus per tipo di ricordo: 2 o 3 esemplari dello stesso danno lo stesso bonus di uno. I bonus di ricordi diversi si sommano, senza tetto, mese dopo mese, e restano tuoi dopo l'evento.",
+   "src": "08a587cbdfd5",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #81)",
-   "at": "2026-12-05T15:09:48.147Z"
+   "at": "2026-12-05T23:22:02.380Z"
   },
   "events.bonus_saved": {
    "text": "{n} carica/cariche già risparmiate",

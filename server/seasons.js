@@ -633,7 +633,7 @@ function _claimedBlock(save) {
  *   rerollRef : rerolls déclarés à l'ancrage ; free : réserve de sauts ; seedChanges, skipLogged, hpSeq.
  * @returns {{ depth: number, gap: number, path: string, state: object, signals: object[] }}
  */
-function _exactHpBudget({ mode, t, prev, save, claimedClicks, dtSecs, target, handRate }) {
+function _exactHpBudget({ mode, t, prev, save, claimedClicks, dtSecs, target, handRate, clickDamage }) {
   const fresh = prev == null || !Number.isSafeInteger(prev.depth);
   const x = fresh ? { depth: t.accepted_depth, credit: 0, refClicks: t.ref_clicks, gap: 0, free: FREE_SKIPS_MAX, seedChanges: 0 } : prev;
   const from = Math.max(1, mode === 'enforce' || fresh ? t.accepted_depth : x.depth);
@@ -724,7 +724,7 @@ function _exactHpBudget({ mode, t, prev, save, claimedClicks, dtSecs, target, ha
     fromDepth: from,
     credit:    fresh ? 0 : Number(x.credit) || 0,
     refClicks: fresh ? t.ref_clicks : Number.isSafeInteger(x.refClicks) ? x.refClicks : t.ref_clicks,
-    claimedClicks, dtSecs, target, handRate, reach,
+    claimedClicks, dtSecs, target, handRate, reach, clickDamage,
   };
   const r = antibot.applyDamageBudget(inputs);
   // gap : profondeur visée non couverte par les PV réels (ce que enforce retirerait à cette sauvegarde) ;
@@ -838,6 +838,8 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
   // calculé à part (dmg_depth) et seul l'écart est journalisé ; off : rien.
   // Ligne antérieure à #25 (dmg_* NULL) : reprise à la profondeur retenue, sans crédit.
   const budgetMode = antibot.getDamageBudgetMode(config);
+  // Dégâts max d'un clic de CE joueur : base + somme réelle de ses bonus de souvenirs (#81, sans plafond, 05/12)
+  const clickDamage = antibot.maxClickDamageFor(userId);
   let budget = null;
   let budgetGap = 0;
   if (budgetMode !== 'off') {
@@ -846,7 +848,7 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
       fromDepth:  budgetMode === 'enforce' || fresh ? t.accepted_depth : t.dmg_depth,
       credit:     fresh ? 0 : t.dmg_credit ?? 0,
       refClicks:  fresh ? t.ref_clicks : t.dmg_ref_clicks ?? t.ref_clicks,
-      claimedClicks, dtSecs, target, handRate,
+      claimedClicks, dtSecs, target, handRate, clickDamage,
     };
     budget = antibot.applyDamageBudget(inputs);
     // Écart « inexpliqué » : même en créditant tous les clics déclarés encore en attente
@@ -860,7 +862,7 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
   const exactMode = antibot.getExactHpMode(config);
   const prevX     = exactMode !== 'off' ? _parseXhp(t.xhp_state) : null;
   const exact     = exactMode !== 'off'
-    ? _exactHpBudget({ mode: exactMode, t, prev: prevX, save, claimedClicks, dtSecs, target, handRate })
+    ? _exactHpBudget({ mode: exactMode, t, prev: prevX, save, claimedClicks, dtSecs, target, handRate, clickDamage })
     : null;
 
   let bounded     = budgetMode === 'enforce' ? Math.min(target, budget.depth) : target;

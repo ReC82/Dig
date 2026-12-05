@@ -10,12 +10,14 @@
  *     source?:  { eventId, itemId } }   // souvenir d'événement qui porterait l'effet (lien seul)
  * Toutes les conditions du calendrier se combinent (ET), évaluées sur la date civile de
  * Europe/Brussels ; calendrier vide = toujours. L'effet s'ajoute aux dégâts d'un COUP MANUEL
- * (pas à l'Auto-Dig, pas à la pioche émoussée #71) ; plusieurs bonus actifs s'additionnent, total
- * plafonné à STACK_CAP. Posséder l'objet est permanent ; seule la période d'ACTIVITÉ de l'effet varie.
+ * (pas à l'Auto-Dig, pas à la pioche émoussée #71) ; plusieurs bonus actifs s'additionnent (brouillons :
+ * total plafonné à STACK_CAP ; souvenirs : sans plafond de collection). Posséder l'objet est permanent ; seule la période d'ACTIVITÉ de l'effet varie.
  *
  * Les brouillons de l'admin (✨ Micro-bonus) ne sont JAMAIS transmis au jeu. Seuls les bonus des
  * souvenirs d'événements possédés (server/souvenirEffects.js, décision du propriétaire du 04/12/2026)
- * arrivent dans GameState.eventBonuses, un par TYPE de souvenir, cumul plafonné par SOUVENIR_CAPS.
+ * arrivent dans GameState.eventBonuses, un par TYPE de souvenir, SANS plafond de cumul (décision du
+ * propriétaire du 05/12/2026, issuecomment-7445082106) : seules les bornes techniques SAFETY_BOUNDS
+ * (inatteignables) protègent contre les valeurs absurdes.
  */
 (function (root) {
   'use strict';
@@ -33,12 +35,19 @@
   /** Bornes par effet : [min, max d'un bonus, plafond absolu du cumul]. */
   const BOUNDS = { damage_flat: [0.01, 1, 1], coins_pct: [0.05, 5, 5], charge_save_pct: [0.1, 5, 5] };
   /**
-   * Plafonds EN JEU des bonus de souvenirs d'événements (#81, décision du propriétaire du 04/12/2026) :
-   * cumul de TOUS les souvenirs possédés, à un instant, pour un bloc. Calibrés pour que l'écart de
-   * blocs détruits à la main reste ≤ 2 % (pioche 1, pire cas) : +0,02 dégât par coup, +2 % de pièces.
-   * La borne anti-bot MAX_CLICK_DAMAGE (server/antibot.js) inclut le plafond de dégâts.
+   * Plafonds de CUMUL des bonus de souvenirs d'événements : AUCUN (décision du propriétaire du 05/12/2026,
+   * issuecomment-7445082106, qui remplace les plafonds +0,02 dégât / +2 % de pièces / 3 % de charges du
+   * 04–05/12). Chaque TYPE distinct possédé donne la totalité de son effet, à vie, et les types distincts
+   * s'additionnent mois après mois. `null` = pas de plafond (l'aide #56-Q masque alors sa ligne).
    */
-  const SOUVENIR_CAPS = Object.freeze({ damage: 0.02, coinsPct: 2, chargeSavePct: 3 });
+  const SOUVENIR_CAPS = Object.freeze({ damage: null, coinsPct: null, chargeSavePct: null });
+  /**
+   * Bornes TECHNIQUES de sécurité (pas des plafonds de collection) : valeurs finies, sans débordement,
+   * inatteignables par une collection réelle (+10 000 dégâts = 500 000 souvenirs à +0,02). La pioche
+   * économe est bornée à 100 % parce qu'un coup ne peut pas être « plus que gratuit » : au-delà, chaque
+   * coup à pleine puissance est gratuit et rien n'est retiré à la collection (voir chargeSaveStep).
+   */
+  const SAFETY_BOUNDS = Object.freeze({ damage: 10000, coinsPct: 1000000, chargeSavePct: 100 });
   const CATEGORIES = ['terre', 'pierre', 'minerai', 'coffre', 'gemme'];
   /** Bornes d'un bonus et du cumul (dégâts par coup). */
   const VALUE_MIN = 0.01;
@@ -48,6 +57,7 @@
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   const cents = v => Math.round(Number(v) * 100);
+  const _SAFE_KEY = { damage_flat: 'damage', coins_pct: 'coinsPct', charge_save_pct: 'chargeSavePct' };
 
   class MicroBonusError extends Error {
     constructor(message) { super(message); this.status = 400; }
@@ -164,13 +174,14 @@
   }
 
   /**
-   * Bonus total (au centième, plafonné) des bonus actifs d'un effet (`kind`, dégâts par défaut) pour
-   * ce bloc à cet instant. `cap` : plafond du cumul (jamais au-delà du plafond absolu de l'effet).
+   * Bonus total (au centième, calcul exact en centièmes entiers) des bonus actifs d'un effet (`kind`,
+   * dégâts par défaut) pour ce bloc à cet instant. `cap` : borne du cumul. Sans `cap` : plafond des
+   * BROUILLONS admin (BOUNDS[kind][2]). Les souvenirs passent SAFETY_BOUNDS (aucun plafond de collection).
    */
   function total(bonuses, { block, nowMs = Date.now(), kind = 'damage_flat', cap = null } = {}) {
     if (!Array.isArray(bonuses) || !bonuses.length || !BOUNDS[kind]) return 0;
     const [, vMax, hard] = BOUNDS[kind];
-    const capC = Math.min(cents(hard), cap == null || !(Number(cap) >= 0) ? cents(hard) : cents(cap));
+    const capC = cap == null || !(Number(cap) >= 0) ? cents(hard) : Math.min(cents(cap), cents(SAFETY_BOUNDS[_SAFE_KEY[kind]]));
     let sum = 0;
     for (const b of bonuses) {
       if (!b || b.kind !== kind || !(b.value > 0)) continue;
@@ -184,25 +195,28 @@
     return Math.max(0, cents(base) + cents(total(bonuses, { ...(ctx || {}), kind: 'damage_flat' }))) / 100;
   }
 
-  /** Pourcentage de pièces en plus (plafonné) pour ce bloc à cet instant. */
+  /** Pourcentage de pièces en plus (borné par `cap`) pour ce bloc à cet instant. */
   function coinsPct(bonuses, ctx) {
     return total(bonuses, { ...(ctx || {}), kind: 'coins_pct' });
   }
 
-  /** Pourcentage de coups à pleine puissance sans consommation de charge (plafonné) pour ce bloc à cet instant. */
+  /** Pourcentage de coups à pleine puissance sans consommation de charge (borné par `cap`) pour ce bloc à cet instant. */
   function chargeSavePct(bonuses, ctx) {
     return total(bonuses, { ...(ctx || {}), kind: 'charge_save_pct' });
   }
 
   /**
    * Pioche économe (#81 v2) : avance le report de `pct` % et dit si CE coup est gratuit. Déterministe :
-   * 2 % = exactement 1 coup sur 50, jamais de tirage. `carry` ∈ [0, 1) est sauvegardé (F5, autre appareil).
+   * 2 % = exactement 1 coup sur 50, 5 % = 1 sur 20, jamais de tirage. `carry` ∈ [0, 1) est sauvegardé
+   * (F5, autre appareil). Sans plafond de collection (05/12) : le cumul n'est borné qu'à 100 % — à
+   * 100 % ou plus, CHAQUE coup à pleine puissance est gratuit (la pioche ne s'use plus) ; une
+   * probabilité > 100 % n'a pas de sens et aucun coup ne peut rendre plus d'une charge.
    * @returns {{ free: boolean, carry: number }}
    */
   function chargeSaveStep(carry, pct) {
     const c0 = Number.isFinite(carry) && carry >= 0 && carry < 1 ? carry : 0;
     if (!(pct > 0)) return { free: false, carry: c0 };
-    const c = c0 + Math.min(Number(pct), BOUNDS.charge_save_pct[2]) / 100;
+    const c = c0 + Math.min(Number(pct), SAFETY_BOUNDS.chargeSavePct) / 100;
     if (c >= 1 - 1e-9) return { free: true, carry: Math.max(0, c - 1) };
     return { free: false, carry: c };
   }
@@ -366,7 +380,7 @@
   }
 
   const MicroBonus = {
-    TZ, KINDS, BOUNDS, CATEGORIES, VALUE_MIN, VALUE_MAX, STACK_CAP, SOUVENIR_CAPS, MicroBonusError,
+    TZ, KINDS, BOUNDS, CATEGORIES, VALUE_MIN, VALUE_MAX, STACK_CAP, SOUVENIR_CAPS, SAFETY_BOUNDS, MicroBonusError,
     normalize, brusselsDay, isActiveAt, appliesTo, total, clickDamage, coinsPct, chargeSavePct, chargeSaveStep, describe, describeWithState, describeSchedule, stateAt, nextChange, describeNext,
   };
 

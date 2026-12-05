@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-bonus-souvenirs-sans-plafond",
+  "ticket": 81,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "✨",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Les bonus de tes souvenirs s'additionnent sans limite",
+    "en": "Your souvenir bonuses now add up with no limit",
+    "nl": "De bonussen van je souvenirs tellen nu op zonder limiet",
+    "es": "Las bonificaciones de tus recuerdos se suman sin límite"
+  },
+  "summaries": {
+    "fr": "Chaque souvenir différent donne maintenant tout son bonus, et les bonus de tous tes mois s'additionnent sans plafond. Un double ne compte qu'une fois. Le détail par souvenir et par mois est dans Collection.",
+    "en": "Each different souvenir now gives its full bonus, and the bonuses from all your months add up with no cap. A duplicate only counts once. See the details per souvenir and per month in Collection.",
+    "nl": "Elk ander souvenir geeft nu zijn volledige bonus, en de bonussen van al je maanden tellen op zonder limiet. Een dubbel telt maar één keer. Het detail per souvenir en per maand staat in Collectie.",
+    "es": "Cada recuerdo distinto da ahora toda su bonificación, y las de todos tus meses se suman sin tope. Un duplicado solo cuenta una vez. El detalle por recuerdo y por mes está en Colección."
+  }
+}

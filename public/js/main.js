@@ -1298,7 +1298,7 @@ async function _loadSouvenirBonuses() {
 if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden) _loadSouvenirBonuses(); }, 600_000);
 
 /**
- * Pièces en plus d'un bloc détruit (bonus « % de pièces » des souvenirs, plafonné) : la fraction est
+ * Pièces en plus d'un bloc détruit (bonus « % de pièces » des souvenirs, sans plafond de cumul) : la fraction est
  * reportée sur les blocs suivants, jamais arrondie vers le haut (+0,2 % sur 5 pièces ≠ +1 pièce). Le
  * report est SAUVEGARDÉ (GameState.microCarry, 05/12) : rien n'est perdu au F5 ni en changeant d'appareil.
  * @returns {{ part: number, whole: number, carry: number }} gain calculé du bloc, pièces entières
@@ -1507,44 +1507,60 @@ async function renderEvents() {
 }
 
 /**
- * Résumé « ✨ Bonus de tes souvenirs » (#81, 04/12) : bonus réellement appliqués maintenant (tous les
- * blocs), règle « un bonus par type » et plafonds, puis la liste repliée des effets possédés.
+ * Résumé « ✨ Bonus de tes souvenirs » (#81, 04/12 ; sans plafond depuis la décision du 05/12/2026) :
+ * bonus appliqués maintenant (tous les blocs), total de chaque famille d'effets (dégâts, pièces, pioche
+ * économe, par cible : les contributions homogènes s'additionnent, jamais dégâts et % mélangés), règle
+ * « un bonus par type », puis la liste repliée par événement / mois avec la contribution de CHAQUE souvenir.
  */
 function _souvenirBonusSummary(d, lang) {
   const sb = d.souvenirBonus;
   if (!sb || !sb.enabled) return '';
   const fmt = v => Number(v).toLocaleString(lang, { maximumFractionDigits: 2 });
-  const owned = [];
-  for (const ev of [...d.active, ...d.souvenirs]) for (const it of ev.items) if (it.found && it.bonus) owned.push({ ev, it });
+  const groups = [];
+  for (const ev of [...d.active, ...d.souvenirs]) {
+    const items = ev.items.filter(it => it.found && it.bonus);
+    if (items.length) groups.push({ ev, items });
+  }
+  const owned = groups.flatMap(g => g.items);
   let body;
   if (!owned.length) body = `<p class="badges-note">${escapeHtml(t('events.bonus_none'))}</p>`;
   else {
-    const list = owned.flatMap(o => [o.it.bonus, ...(Array.isArray(o.it.bonus.extras) ? o.it.bonus.extras : [])]);
-    const caps = { damage: GameState.eventBonusCaps.damage || sb.caps.damage, coinsPct: GameState.eventBonusCaps.coinsPct || sb.caps.coinsPct,
-      chargeSavePct: GameState.eventBonusCaps.chargeSavePct || sb.caps.chargeSavePct || 0 };
-    const dmg = MicroBonus.total(list, { block: null, kind: 'damage_flat', cap: caps.damage });
-    const coins = MicroBonus.coinsPct(list, { block: null, cap: caps.coinsPct });
-    const save = MicroBonus.chargeSavePct(list, { block: null, cap: caps.chargeSavePct });
-    // Brut (05/12) : somme active maintenant SANS plafond, montrée seulement quand le plafond retient quelque chose
-    const raw = kind => MicroBonus.total(list, { block: null, kind });
-    const capped = [['damage_flat', dmg, 'events.bonus_raw_dmg'], ['coins_pct', coins, 'events.bonus_raw_coins'], ['charge_save_pct', save, 'events.bonus_raw_save']]
-      .filter(([k, v]) => raw(k) > v).map(([k, v, key]) => t(key, { raw: fmt(raw(k)), cap: fmt(v) }));
+    const list = owned.flatMap(it => [it.bonus, ...(Array.isArray(it.bonus.extras) ? it.bonus.extras : [])]);
+    const S = MicroBonus.SAFETY_BOUNDS;
+    const dmg = MicroBonus.total(list, { block: null, kind: 'damage_flat', cap: S.damage });
+    const coins = MicroBonus.coinsPct(list, { block: null, cap: S.coinsPct });
+    const save = MicroBonus.chargeSavePct(list, { block: null, cap: S.chargeSavePct });
+    // Familles : même effet et même cible → somme exacte (centièmes entiers) ; part « certains jours » à part
+    const fam = new Map();
+    for (const b of list) {
+      const tg = b.target || { type: 'all' };
+      const key = `${b.kind}|${tg.type}|${tg.id || ''}`;
+      const f = fam.get(key) || { kind: b.kind, target: tg, all: 0, sched: 0 };
+      const c = Math.round(Number(b.value) * 100);
+      f.all += c;
+      if (Object.keys(b.schedule || {}).length) f.sched += c;
+      fam.set(key, f);
+    }
+    const order = { damage_flat: 0, coins_pct: 1, charge_save_pct: 2 };
+    const famRows = [...fam.values()].sort((a, b) => order[a.kind] - order[b.kind] || (a.target.type === 'all' ? -1 : 1))
+      .map(f => `<li>${escapeHtml(MicroBonus.describe({ kind: f.kind, value: f.all / 100, target: f.target, schedule: {} }, lang))}`
+        + `${f.sched ? ` <span class="souvenir-bonus-sched">${escapeHtml(t('events.bonus_part_sched', { v: fmt(f.sched / 100) }))}</span>` : ''}</li>`).join('');
     const saved = Number(GameState.pickaxe?.saved) || 0;
     const carry = Number(GameState.microCarry?.coins) || 0;
-    const rows = owned.map(o => {
-      return `<li><b>${escapeHtml(_badgeText(o.it.names))}</b> — ${escapeHtml(MicroBonus.describeWithState(o.it.bonus, lang, Date.now()))}</li>`;
-    }).join('');
+    const evRows = groups.map(g => `<li class="souvenir-bonus-ev"><b>${escapeHtml(g.ev.icon || '')} ${escapeHtml(_badgeText(g.ev.names))}</b> · ${g.items.length}<ul>`
+      + g.items.map(it => `<li><b>${escapeHtml(_badgeText(it.names))}</b> — ${escapeHtml(MicroBonus.describeWithState(it.bonus, lang, Date.now()))}</li>`).join('')
+      + '</ul></li>').join('');
     body = `<p class="badges-note">${escapeHtml(t('events.bonus_count', { n: owned.length }))} ${escapeHtml(t('events.bonus_now', { dmg: fmt(dmg), coins: fmt(coins) }))}`
       + `${save > 0 ? ` ${escapeHtml(t('events.bonus_now_save', { save: fmt(save) }))}` : ''}</p>`
-      + (capped.length ? `<p class="badges-note">${escapeHtml(capped.join(' · '))}</p>` : '')
+      + `<p class="badges-note"><b>${escapeHtml(t('events.bonus_families'))}</b></p><ul class="souvenir-bonus-families">${famRows}</ul>`
       + (saved > 0 || carry >= 0.01 ? `<p class="badges-note">${escapeHtml([
         ...(saved > 0 ? [t('events.bonus_saved', { n: saved })] : []),
         ...(carry >= 0.01 ? [t('events.bonus_carry', { v: fmt(Math.floor(carry * 100) / 100) })] : []),
       ].join(' · '))}</p>` : '')
-      + `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_list'))}</summary><ul>${rows}</ul></details>`;
+      + `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_list'))}</summary><ul>${evRows}</ul></details>`;
   }
   return `<section class="souvenir-bonus" id="souvenir-bonus"><h3 class="collection-series-title">${escapeHtml(t('events.bonus_title'))}</h3>${body}`
-    + `<p class="badges-note">${escapeHtml(t('events.bonus_rule', { dmg: fmt(sb.caps.damage), coins: fmt(sb.caps.coinsPct), save: fmt(sb.caps.chargeSavePct ?? 3) }))}</p></section>`;
+    + `<p class="badges-note">${escapeHtml(t('events.bonus_rule'))}</p></section>`;
 }
 
 /** « Possédé ×1 » / « Possédé ×3 · doubles disponibles ×2 » (souvenirs du mois uniquement). */
@@ -5310,7 +5326,7 @@ function onBlockHit(cx, cy, ev) {
   if (suspicious) GameState.seasonStats.suspiciousScore++;
 
   // Pioche à charges (#71) : 1 charge par coup à pleine puissance ; émoussée = 1 dégât, sans bonus.
-  // Bonus des souvenirs d'événements possédés (#81, 04/12) : un par type, cumul plafonné (+0,02 au plus)
+  // Bonus des souvenirs d'événements possédés (#81, 04/12) : un par type, sans plafond de cumul (décision du 05/12)
   const full = MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.damage });
   // Pioche économe (#81 v2, 05/12) : une part des coups à pleine puissance ne consomme pas de charge
   const savePct = MicroBonus.chargeSavePct(GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.chargeSavePct });
