@@ -2,7 +2,151 @@
 
 Lien : https://github.com/ReC82/Dig/issues/81 — branche `feature/81-degats-decimaux`.
 
-## 0000. Session du 04/12/2026 (17:40, Bruxelles) — micro-bonus des souvenirs ACTIFS EN JEU
+## 0000. Session du 05/12/2026 (~17 h, Bruxelles) — audit d'état, V2 « pioche économe », décimales et ✨ unique
+
+Cette session traite les trois commentaires du propriétaire du 05/12 :
+- [12:06 — audit de statut + V2 de familles variées, à activer sans nouvelle validation](https://github.com/ReC82/Dig/issues/81#issuecomment-7437680359) ;
+- [12:08 — bêta : effets ressentis, rééquilibrage assumé, compensation des nerfs importants](https://github.com/ReC82/Dig/issues/81#issuecomment-7437708323) ;
+- [14:32 — UX : bonus dans la fenêtre de découverte, vraies décimales, une seule icône ✨](https://github.com/ReC82/Dig/issues/81#issuecomment-7439652608).
+
+### État réel
+
+**Déployé en production (SHA `0acfbdd`), en attente de recette.** Classement : **Après lancement** (amélioration de jeu, rien de bloquant pour le MVP), sauf le report des pièces au F5 (petite perte corrigée).
+
+### 1. Audit d'état (lecture seule de la production, avant tout changement)
+
+- `souvenir_bonus_mode` = **on** (admin_config). Aucun arrêt manuel depuis le 04/12.
+- `souvenir_effects` : **61 effets**, tous en version `v1-2026-12-04` (Novembre 30, Noël 31) ; 36 « % de pièces », 25 « dégâts ».
+- 4 joueurs possèdent au moins un souvenir public (types possédés : 17, 9, 3 et 1).
+- Pioche à charges #71 : mode **on**, réserve 10 000, 1 charge toutes les 2 s.
+- La fenêtre de découverte affiche déjà le bonus (« ✨ Bonus débloqué », double « ne multiplie pas l'effet ») : livré par #56-P (`a9e7b5e`) avec le même moteur. Cette session y ajoute seulement la ligne du second effet.
+
+Conclusion : les 61 bonus étaient bien actifs ; rien n'a été réactivé ni dupliqué.
+
+### 2. Comparatif des familles d'effets
+
+| Famille | Statut | Coût technique | Risque | Décision |
+|---|---|---|---|---|
+| Dégâts au coup manuel (v1) | En jeu | — | Classement : plafond +0,02 | Conservée telle quelle |
+| % de pièces (v1) | En jeu | — | Économie : plafond +2 % | Conservée ; fraction désormais sauvegardée |
+| **Pioche économe** (nouveau) | **En jeu (v2)** | Moyen : moteur #71 + contrôle serveur | Classement indirect, borné (voir § 4) | **Activée** sur les rares, épiques, légendaires |
+| Recharge accélérée | Différée | Élevé : recharge hors ligne calculée sur l'horodatage, contrôle serveur `fast_regen` à adapter, calendrier qui change pendant l'absence | Faux signalements anti-fraude si mal synchronisé | Après la pioche économe, comme le proposait le propriétaire |
+| Dégâts conditionnels (jour, famille de blocs) | Déjà en jeu en v1 (ex. « +0,02 le lundi », « +0,01 sur Pierre ») | — | — | Rien de plus pendant la compétition |
+| « +0,1 en clic manuel » | Refusé tel quel | — | +0,1 dégât dépasse le plafond d'équité (+4 % de blocs ou plus en début de saison) | Jamais de 0,1 ajouté au compteur de blocs classés (#73) |
+| Confort (indices, sons…) | Non fait | Variable | — | À étudier plus tard |
+
+### 3. Ce qui a changé
+
+**A. Pioche économe (V2, active).**
+- Nouvel effet `charge_save_pct` : une part des coups MANUELS à pleine puissance ne consomme pas de charge.
+- Déterministe, sans hasard : 2 % = exactement 1 coup gratuit sur 50. Le report est sauvegardé (`pickaxe.saveCarry`), donc identique après F5 ou sur un autre appareil.
+- Sans effet si la pioche à charges est inactive ou émoussée. Jamais de charge ajoutée, jamais de recharge accélérée, rien sur l'Auto-Dig.
+- Barème v2 (`v2-2026-12-05`), **ajouté** en second effet : rare 0,5 %, épique 1 %, légendaire 2 %. Communs et peu communs gardent leur effet v1 de pièces ou de dégâts ciblés.
+- Cumul plafonné à **3 %** (`SOUVENIR_CAPS.chargeSavePct`).
+- 32 souvenirs reçoivent ce second effet (17 rares, 10 épiques, 5 légendaires). Les 61 effets v1 ne changent pas : personne ne perd rien.
+- Mêmes règles : un effet par TYPE possédé (les doubles n'ajoutent rien), rien pour un objet non découvert, un événement test ou un invité ; arrêt d'urgence commun (Admin → ✨ Micro-bonus → OFF). Les futurs mois reçoivent v1 + v2 automatiquement.
+- Contrôle serveur #71 : les coups gratuits déclarés (`pickaxe.saved`) sont retranchés des coups consommés, **dans la limite du plafond**. Un excès est signalé (`charge_save`) ; la sauvegarde n'est jamais modifiée (observation, comme avant). Colonne `saved` **ajoutée** à `pickaxe_charge_state`.
+- Traçabilité : table `souvenir_effect_extras` (ajout seul), journal `sync_v2` dans `souvenir_effect_log`.
+
+**B. Pièces des souvenirs : calcul vérifié, report sauvegardé.**
+- Audit : le calcul était juste (base × Sac × boost × % ÷ 100, fraction reportée, jamais arrondie vers le haut). Mais le report restait en mémoire : **il était perdu au F5** (moins d'une pièce à chaque fois).
+- Correction : le report est sauvegardé (`microCarry.coins`, toujours < 1) et relu au chargement. Ni le portefeuille ni l'économie ne changent : le solde reste entier.
+- Exemple : base 10 pièces, +0,5 % → +0,05. Le joueur reçoit 10 pièces, 0,05 va en réserve ; la pièce est créditée quand la réserve atteint 1.
+
+**C. Affichage pendant le minage.**
+- **Une seule étiquette ✨** par bloc pour la somme des bonus de pièces des souvenirs, à côté du « +N 💰 » habituel (Sac et boosts restent dans ce dernier) : « ✨ +0,05 (réserve 0,95) », puis « ✨ +0,05 → +1 💰 » quand une pièce est créditée. Jamais « +0,00 » : « < 0,01 » sous le centième. Pas d'empilement sous une rafale de clics (une étiquette au plus toutes les 400 ms, sauf crédit d'une pièce).
+- Coup gratuit : « ✨ charge économisée », au plus une fois par seconde.
+- Dégâts et PV : **valeurs exactes par défaut**, au plus 2 décimales, sans zéros inutiles (« 10 », « 10,5 », « 10,05 »). L'option « Afficher les valeurs précises » reste dans Paramètres pour revenir à l'arrondi. Les compteurs entiers (blocs, coffres, quantités) ne changent pas.
+- En-tête « Dégâts » : dégâts réels du prochain coup sur le bloc visé, bonus des souvenirs compris, avec ✨ quand un souvenir y contribue (ex. « 1,02✨ »). Il est rafraîchi dès le chargement des bonus.
+
+**D. Fiches et récapitulatif.**
+- Fiche d'un souvenir, fenêtre de découverte, liste « Voir le bonus de chaque souvenir » : chaque effet a **son propre état**. Exemple : « +0,02 dégât … — les lundis (Inactif — actif les lundis) + Pioche économe : 0,5 % … (Actif actuellement) ».
+- « ✨ Bonus de tes souvenirs » : ligne pioche économe ; ligne « brut / plafonné » quand le plafond retient quelque chose (ex. « Dégâts : +0,12 au total, plafonnés à +0,02 ») ; charges déjà économisées et pièce en réserve.
+- Admin → ✨ Micro-bonus : statut v1 + v2, plafond 3 %, règles et tableau des séances de la pioche économe.
+- Textes FR/EN/NL/ES et IT (aperçu).
+
+Fichiers : `public/js/microBonus.js`, `server/souvenirEffects.js`, `server/pickaxeCharges.js`, `server/index.js`, `server/monthlyEvents.js`, `public/js/pickaxeCharges.js`, `public/js/gameState.js`, `public/js/save.js`, `public/js/numFmt.js`, `public/js/main.js`, `public/js/i18n.js`, `i18n/it.json`, `public/js/locales/it.js`, `public/css/style.css`, `public/admin/admin.js`. Tests : `test/souvenir-effects-v2-81.test.js` (nouveau, 6), `test/e2e/souvenir-v2-81.e2e.js` (nouveau) ; six tests existants adaptés aux nouveaux plafonds, au retour de `hit` et au nouvel affichage par défaut.
+
+### 4. Simulations (copie de la base de production, moteur réel)
+
+**Dégâts et pièces (v1, inchangé)**, % de blocs détruits à la main en plus à nombre de coups égal (moyenne / jour le plus favorable) et % de pièces :
+
+| Souvenirs possédés | Ordre | Débutant (15 m, pioche 1) | Moyen (60 m, pioche 3) | Haut niveau (150 m, pioche 10) | Pire cas (100 m, pioche 1) | Pièces |
+|---|---|---|---|---|---|---|
+| 1 | typique / le plus fort | 0 / +0,89 % | +0,18 / +0,40 % | 0 / +0,02 % | +0,87 / +1,93 % | 0 |
+| 5 | typique / le plus fort | 0 / +0,89 % | +0,18 / +0,40 % | 0 / +0,02 % | +0,87 / +1,93 % | +0,7 / +2 % |
+| 10 | typique / le plus fort | 0 / +0,89 % | +0,18 / +0,40 % | 0 / +0,02 % | +0,87 / +1,93 % | +0,9 / +2 % |
+| 30 | typique / le plus fort | +0,85 / +0,89 % | +0,38 / +0,40 % | +0,02 % | +1,83 / +1,93 % | +1,9 / +2 % |
+| 61 | tous | +0,89 % | +0,40 % | +0,02 % | +1,93 % | +2 % |
+
+Pire écart : **+1,93 %** de blocs manuels (inchangé depuis le 04/12).
+
+**Pioche économe (v2)**, réglages réels #71 (10 000 charges, 1 toutes les 2 s, reprise à 10 %), pioche de 3 dégâts contre 1 émoussée :
+
+| Séance | 0,5 % | 1 % | 2 % | 3 % (plafond) |
+|---|---|---|---|---|
+| Joueur calme (2 coups/s, 30 min) : réserve jamais vide | 0 % | 0 % | 0 % | 0 % |
+| Joueur actif (5 coups/s, 1 h) | +0,31 % | +0,62 % | +1,26 % | **+1,90 %** |
+| Séance intensive (8 coups/s, 2 h) | +0,16 % | +0,33 % | +0,67 % | +1,01 % |
+
+Lecture : ce sont des dégâts manuels en plus sur la séance (donc au plus autant de blocs). La pioche économe ne sert qu'aux joueurs qui vident leur réserve ; elle prolonge le temps à pleine puissance d'environ 2 points au plafond. Elle ne se cumule presque pas avec le pire cas des dégâts : ce pire cas concerne la pioche 1, et une pioche 1 émoussée fait déjà 1 dégât (rien à économiser). Écart combiné estimé ≤ 2,3 % : dans l'objectif de 2 à 3 % du propriétaire.
+
+**Détenteurs actuels**, sommes brutes avant plafond : 17 types → dégâts +0,08, pièces +5,9 %, pioche économe 3 % (plafonds atteints : +0,02 / +2 % / 3 %) ; 9 types → +0,04 / +2,4 % / 1,5 % ; 3 types → +0,03 / +1 % / 2,5 % ; 1 type → +0,02 / 0 / 0,5 %.
+
+**Compétition du 07 au 13/12** : plafonds de dégâts et de pièces inchangés ; seule la pioche économe s'ajoute, au plus +1,9 % sur une heure de minage intensif. Le compteur de blocs classés (#73) reste un entier validé par le serveur ; rien n'y est ajouté.
+
+### 5. Vérifications
+
+- `npm test` : 1132/1132 sur la branche (`59bda54`) et sur le SHA exact de la release `0acfbdd` sur la branche ; nouveau `test/souvenir-effects-v2-81.test.js` 6/6 (modèle déterministe, coups gratuits et sauvegarde, contrôle serveur, barème v2 en ajout seul, simulation ≤ 2 %, affichage et étiquette ✨).
+- Essai navigateur sur une copie de la base de production (compte de test possédant les 61 souvenirs ; serveur local hors mode `production` car le cookie de session `secure` exige HTTPS) : `PW=… CHROME=… BASE=http://127.0.0.1:3122 USER=… PASS=… OUT=/tmp/x node test/e2e/souvenir-v2-81.e2e.js` → OK :
+  - en-tête « 1,02✨ », étiquette « -1,02 » ;
+  - 99 coups → 2 gratuits (3 %, déterministe) ; étiquettes « ✨ +0,02 (réserve 0,02) », « ✨ charge économisée » ;
+  - après F5 : réserve de pièces et compteur de coups gratuits identiques ;
+  - récapitulatif (brut/plafonné, pioche économe) et fiche d'un rare corrects à 1280, 390 et 320 px, sans défilement horizontal, 0 erreur JS.
+- Constaté pendant l'essai : 25 clics au même pixel déclenchent bien la vérification anti-autoclic (#91). L'essai clique donc à des positions variées.
+- Non vérifié : découverte réelle provoquée en production ; PWA installée ; deux appareils en même temps (le report suit la sauvegarde cloud, comme le reste de la partie).
+
+### 6. Déploiement
+
+- **Déployé : `0acfbdd`** (merge de `59bda54` dans `develop`), le 05/12 à 16:52 (Bruxelles), par `scripts/deploy.sh` de la release.
+- Sauvegarde vérifiée avant déploiement : `~/backups/dig/dig-20261205-165246-pre-deploy-0acfbdd.sqlite`.
+- Avant : copie de la base de production démarrée en `NODE_ENV=production` sur la release ; empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques avant et après démarrage ; seuls ajouts : la table `souvenir_effect_extras` (32 lignes) et la colonne `pickaxe_charge_state.saved`. Copie supprimée.
+- Incident évité : une première installation de la release (`npm ci`) avait laissé le module SQLite natif incomplet (820 tests au lieu de 1132, sans échec signalé). Le nombre de tests ne correspondait pas : déploiement suspendu, release réinstallée, 1132/1132, puis seulement déploiement.
+- Aucune génération IA en cours au moment du redémarrage (dernières lignes de l'atelier : 04/12).
+- Après : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+0acfbdd` ; journal sans erreur ; `quick_check` ok ; `souvenir_bonus_mode` toujours **on** ; 32 effets v2 attribués (journal `sync_v2`) ; empreintes joueurs = sauvegarde pré-déploiement ; Chromium invité 1280/390 : 0 erreur JS, pas de défilement horizontal, valeurs exactes par défaut.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep a9e7b5e` puis `sudo systemctl restart dig` (aucune dépendance changée). Les ajouts en base (table, colonne) sont inertes pour l'ancienne version. Arrêt d'urgence sans redéploiement : Admin → ✨ Micro-bonus → OFF.
+- Données joueurs : aucune suppression ni réécriture. Rien n'a été retiré à un détenteur.
+
+**Test à faire dans le jeu (propriétaire, ~5 min) :**
+1. Ouvrir le jeu connecté. L'en-tête « Dégâts » affiche les décimales et ✨ si un souvenir ajoute des dégâts sur ce bloc (ex. « 3,02✨ »). Les dégâts flottants montrent « -3,02 ».
+2. Miner quelques blocs. À côté du « +N 💰 » apparaît **une seule** étiquette « ✨ +0,0x (réserve …) », puis « ✨ +0,0x → +1 💰 » quand une pièce est créditée.
+3. F5 : Collection → Événements → « ✨ Bonus de tes souvenirs » : la pièce en réserve n'a pas disparu.
+4. Avec un souvenir rare, épique ou légendaire : la fiche montre « + Pioche économe : … (Actif actuellement) ». Le récapitulatif montre la ligne « Pioche économe », puis après une série de coups « N charge(s) déjà économisée(s) ». En minant, « ✨ charge économisée » apparaît de temps en temps.
+5. Paramètres → « Afficher les valeurs précises » décoché : retour aux entiers.
+6. Admin → ✨ Micro-bonus : statut « v1 + v2 », plafond 3 %, tableau des séances ; le bouton OFF arrête tout, second effet compris.
+
+### 7. Choix techniques faits seul
+
+- **Second effet ajouté plutôt que redistribuer les 61 effets v1.** Redistribuer aurait retiré à certains détenteurs un effet déjà acquis (nerf silencieux). L'ajout ne dépossède personne et reste réversible (OFF global, ou retrait de la table v2 avec historique).
+- **Pioche économe plutôt que recharge accélérée.** La recharge se calcule hors ligne sur un horodatage et le serveur contrôle sa vitesse ; un bonus qui suivrait un calendrier pendant l'absence aurait fait de faux signalements. C'est l'ordre que proposait le propriétaire.
+- **Déterministe (1 coup sur 100/x) plutôt qu'aléatoire** : rien à truquer, identique sur tous les appareils, contrôlable par le serveur.
+- **Plafond 3 %** : au plafond, +1,9 % de dégâts manuels pour l'heure la plus intensive simulée, dans l'objectif de 2 à 3 %. Valeurs par rareté nettement « ressenties » (2 % pour un légendaire = 1 coup sur 50) sans être 10× plus fortes.
+- **Décimales par défaut** : demandé explicitement par le propriétaire (les +0,01/+0,02 étaient invisibles). L'arrondi reste disponible dans Paramètres.
+- **Report des pièces dans la sauvegarde** (`microCarry`), pas dans le portefeuille : le solde reste entier, aucune conversion, aucune pièce gratuite.
+
+### 8. Décisions demandées au propriétaire
+
+Aucune décision bloquante. Points ouverts, non bloquants :
+1. **Compensation en cas de nerf futur** : le mécanisme est prêt (détenteurs connus par `monthly_event_finds` + `souvenir_copies`, effets versionnés, journal). La forme reste à choisir. Recommandé : un badge cosmétique « Découverte originelle », sans monnaie. Aucun nerf n'est prévu aujourd'hui.
+2. Plafonds +0,02 dégât et +2 % de pièces : recommandé de les garder pendant la compétition du 07 au 13/12, puis de réexaminer à la lumière des données.
+3. Répartition des raretés des prochains mois (10/10/5/3/2 pour 30 jours, 11/10/5/3/2 pour 31) : notée comme consigne. Elle concerne la préparation des événements (#56), pas ce moteur ; Novembre et Décembre ne sont pas touchés.
+
+### 9. Reste à faire
+
+- Recharge accélérée (famille 2) : à faire seulement si la pioche économe ne suffit pas, avec une adaptation du contrôle `fast_regen` (Après lancement).
+- Mécanisme de compensation (badge) le jour d'un nerf réel (Après lancement).
+
+## 0001. Session du 04/12/2026 (17:40, Bruxelles) — micro-bonus des souvenirs ACTIFS EN JEU
 
 Cette session applique la [décision ferme du propriétaire du 04/12](https://github.com/ReC82/Dig/issues/81#issuecomment-7415481547) et sa [précision sur les doubles](https://github.com/ReC82/Dig/issues/81#issuecomment-7415764104). Ces deux commentaires remplacent la [demande du 10/11](https://github.com/ReC82/Dig/issues/81#issuecomment-6767801844), qui prévoyait un barème « en brouillon, sans rien activer ».
 
