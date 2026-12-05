@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1086/1086 textes. Absents → français. */
+/* Italian (preview) : 1089/1089 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -846,6 +846,7 @@ I18n.registerLocale("it", {
   "emptied_toast": "Riserva di colpi vuota: il piccone è spuntato (1 danno per colpo). I suoi bonus tornano a {n} colpi, tra {time}.",
   "gauge": "⛏ Riserva: {n} / {cap} colpi · +1 ogni {sec} s",
   "gauge_full": "⛏ Riserva piena: {cap} colpi",
+  "gauge_over": "⛏ Riserva: {n} colpi (max {cap}, ricarica in pausa)",
   "level": "Livello {n} / {max}",
   "maxed": "Livello massimo",
   "not_enough_coins": "{cost} 🪙 (non bastano)",
@@ -855,12 +856,14 @@ I18n.registerLocale("it", {
   "refill_name": "Ricarica +{pct}%",
   "resumed_toast": "Piccone affilato: i suoi bonus sono tornati.",
   "seconds": "{n} s",
+  "shop_full_time": "Ricarica: +1 colpo ogni {sec} s, anche offline. Riserva vuota → piena ({cap} colpi): {time}.",
   "shop_intro": "Ogni colpo a piena potenza consuma 1 carica. La riserva si ricarica da sola, anche offline. A riserva vuota continui a scavare, con 1 danno per colpo. L’Auto-Dig non è interessato.",
   "shop_permanent": "Miglioramenti permanenti (gemme)",
   "shop_refills": "Ricariche immediate (monete)",
   "shop_section": "⛏ Piccone e manutenzione",
   "shop_status": "Riserva: {n} / {cap} colpi · piena tra {time}",
   "shop_status_full": "Riserva piena: {cap} colpi",
+  "shop_status_over": "Riserva: {n} colpi, sopra il massimo di {cap}. Questi colpi restano tuoi; la ricarica riprende sotto {cap}.",
   "speed_desc": "1 colpo / {now} s → 1 colpo / {next} s",
   "speed_name": "Velocità di ricarica",
   "speed_value": "1 colpo ogni {sec} s"

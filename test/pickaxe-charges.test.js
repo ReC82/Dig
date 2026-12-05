@@ -63,14 +63,16 @@ const auditCount = () => db.getDb().prepare('SELECT COUNT(*) AS n FROM pickaxe_c
 
 const D1 = 'issue71-global-on-2026-11-08';
 const D2 = 'issue71-capacity-10000-2026-12-04';
+const D3 = 'issue71-base-5000-10s-2026-12-05';
 const decision = id => db.getDb().prepare('SELECT * FROM admin_config_decisions WHERE id = ?').get(id);
 const forget = (...ids) => { for (const id of ids) db.getDb().prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(id); };
 
-test('décisions du propriétaire (08/11 puis 04/12) : tous, 10 000 / 2 s, une seule fois, arrêt d\'urgence respecté', () => {
+test('décisions du propriétaire (08/11, 04/12 puis 05/12) : tous, 5 000 / 10 s, une seule fois, arrêt d\'urgence respecté', () => {
   const s = pk.getSettings();
-  assert.deepStrictEqual([s.mode, s.capacity, s.regenSeconds, s.resumeThreshold], ['on', 10000, 2, 0.1]);
+  assert.deepStrictEqual([s.mode, s.capacity, s.regenSeconds, s.resumeThreshold], ['on', 5000, 10, 0.1]);
   assert.strictEqual(pk.publicConfig(null).enabled, true, 'tous les joueurs, invités compris');
-  assert.strictEqual(pk.publicConfig(null).capacity, 10000);
+  assert.strictEqual(pk.publicConfig(null).capacity, 5000);
+  assert.strictEqual(pk.publicConfig(null).regenSeconds, 10);
   // Le reste des réglages développés est inchangé (arbres, prix, recharges)
   for (const k of ['capacityMult', 'capacityPrices', 'speedMult', 'speedPrices', 'refillPacks', 'refillCoinsPerCharge', 'refillEnabled']) {
     assert.deepStrictEqual(s[k], pk.DEFAULTS[k], k);
@@ -80,16 +82,19 @@ test('décisions du propriétaire (08/11 puis 04/12) : tous, 10 000 / 2 s, une s
   assert.strictEqual(decision(D2).outcome, 'applied');
   assert.deepStrictEqual([JSON.parse(decision(D2).old_value), JSON.parse(decision(D2).new_value)], [{ capacity: 5000 }, { capacity: 10000 }]);
   const audit = db.getDb().prepare('SELECT * FROM pickaxe_charge_audit ORDER BY id').all();
-  assert.strictEqual(audit.length, 2, 'chaque décision journalisée une fois malgré deux init()');
+  assert.strictEqual(decision(D3).outcome, 'applied');
+  assert.deepStrictEqual([JSON.parse(decision(D3).old_value), JSON.parse(decision(D3).new_value)], [{ capacity: 10000, regenSeconds: 2 }, { capacity: 5000, regenSeconds: 10 }]);
+  assert.strictEqual(audit.length, 3, 'chaque décision journalisée une fois malgré deux init()');
+  assert.match(audit[2].note, /Décision finale du propriétaire #71 \(05\/12\/2026\) : base 5 000 coups, \+1 toutes les 10 s/);
   assert.match(audit[0].note, /Décision du propriétaire #71 \(08\/11/);
   assert.match(audit[1].note, /Décision du propriétaire #71 \(04\/12\/2026\) : capacité de base 10 000/);
   assert.strictEqual(JSON.parse(audit[1].old_value).capacity, 5000, 'retour arrière lisible dans le journal');
   // Arrêt d'urgence depuis le panel : jamais réactivé par un redémarrage
   pk.saveSettings({ mode: 'off' });
   pk.init();
-  assert.deepStrictEqual([pk.getSettings().mode, pk.getSettings().capacity], ['off', 10000]);
+  assert.deepStrictEqual([pk.getSettings().mode, pk.getSettings().capacity, pk.getSettings().regenSeconds], ['off', 5000, 10]);
   // Production réelle au 04/12 (D1 déjà appliquée) : D2 appliquée si tous à 5 000 / 2 s…
-  pk.saveSettings({ mode: 'on', capacity: 5000 });
+  pk.saveSettings({ mode: 'on', capacity: 5000, regenSeconds: 2 });
   forget(D2);
   pk.init();
   assert.deepStrictEqual([pk.getSettings().mode, pk.getSettings().capacity, pk.getSettings().regenSeconds], ['on', 10000, 2]);
@@ -154,6 +159,121 @@ test('capacité 10 000 (04/12) : acheteurs gardent leur multiplicateur, aucune c
   assert.deepStrictEqual(pk.observeSave(u, { pickaxe: { charges: 5000, fullHits: 0, refilled: 0, capLevel: 1, speedLevel: 0 } }, { nowMs: now }).anomalies, []);
   assert.deepStrictEqual(pk.observeSave(u, { pickaxe: { charges: 5600, fullHits: 0, refilled: 0, capLevel: 1, speedLevel: 0 } }, { nowMs: now + 1_200_000 }).anomalies, [], 'recharge normale vers 15 000');
   assert.deepStrictEqual(pk.observeSave(u, { pickaxe: { charges: 14000, fullHits: 0, refilled: 0, capLevel: 1, speedLevel: 0 } }, { nowMs: now + 1_260_000 }).anomalies, ['fast_regen'], 'pas de remplissage soudain');
+  pk.saveSettings({ mode: 'off', capacity: 1500, regenSeconds: 3 });
+});
+
+test('décision finale 05/12 : base 5 000 / 10 s appliquée une fois depuis la prod (10 000 / 2 s), OFF respecté, jamais rejouée', () => {
+  // Production réelle au 05/12 : tous, 10 000 / 2 s, décisions D1 et D2 déjà journalisées
+  pk.saveSettings({ mode: 'on', capacity: 10000, regenSeconds: 2 });
+  forget(D3);
+  pk.init();
+  let s = pk.getSettings();
+  assert.deepStrictEqual([s.mode, s.capacity, s.regenSeconds, s.resumeThreshold], ['on', 5000, 10, 0.1]);
+  for (const k of ['capacityMult', 'capacityPrices', 'speedMult', 'speedPrices', 'refillPacks', 'refillCoinsPerCharge', 'refillEnabled']) {
+    assert.deepStrictEqual(s[k], pk.DEFAULTS[k], `${k} inchangé`);
+  }
+  assert.strictEqual(decision(D3).outcome, 'applied');
+  assert.strictEqual(decision(D2).outcome !== undefined, true);
+  // Redémarrages : ni D2 (10 000 / 2 s) ni D3 ne reviennent écraser un réglage du panel
+  pk.saveSettings({ capacity: 6000 });
+  pk.init(); pk.init();
+  assert.deepStrictEqual([pk.getSettings().capacity, pk.getSettings().regenSeconds], [6000, 10]);
+  // Arrêt d'urgence OFF : la base change, le mode reste OFF
+  pk.saveSettings({ mode: 'off', capacity: 10000, regenSeconds: 2 });
+  forget(D3);
+  pk.init();
+  assert.deepStrictEqual([pk.getSettings().mode, pk.getSettings().capacity, pk.getSettings().regenSeconds], ['off', 5000, 10]);
+  // Autre réglage du panel entre-temps : ignorée
+  pk.saveSettings({ mode: 'on', capacity: 10000, regenSeconds: 3 });
+  forget(D3);
+  pk.init();
+  assert.deepStrictEqual([pk.getSettings().capacity, pk.getSettings().regenSeconds], [10000, 3]);
+  assert.strictEqual(decision(D3).outcome, 'skipped');
+  // Valeurs dérivées affichées dans le panel
+  pk.saveSettings({ mode: 'on', capacity: 5000, regenSeconds: 10 });
+  const sum = pk.adminSummary();
+  assert.strictEqual(sum.preview.fullRefillSeconds, 50000, 'vide → pleine : 50 000 s = 13 h 53 min 20 s');
+  assert.deepStrictEqual(sum.preview.capacity.slice(0, 3).map(x => [x.value, x.price]), [[5000, 0], [7500, 5], [11250, 10]]);
+  assert.deepStrictEqual(sum.preview.speed.slice(0, 3).map(x => [x.value, x.price]), [[10, 0], [9, 5], [8, 10]]);
+  assert.deepStrictEqual(sum.preview.speed.at(-1).value, 3);
+  assert.deepStrictEqual(sum.preview.refill100m.map(x => x.add), [500, 1250, 2500]);
+  pk.saveSettings({ mode: 'off', capacity: 1500, regenSeconds: 3 });
+});
+
+test('base 5 000 / 10 s (05/12) : sans achat, niveaux achetés, hors ligne, seuil 500, recharges, surplus conservé sans recharge', () => {
+  const { GameState, PickaxeCharges: P } = loadClient();
+  const T = 5_000_000;
+  // Joueur sans amélioration, réserve sauvegardée pleine à l'ancien réglage 10 000 / 2 s
+  P.applyConfig(cfg({ capacity: 10000, regenSeconds: 2 }), T);
+  assert.strictEqual(GameState.pickaxe.charges, 10000);
+  P.applyConfig(cfg({ capacity: 5000, regenSeconds: 10 }), T);
+  P.sync(T + 3600_000);
+  assert.strictEqual(GameState.pickaxe.charges, 10000, 'surplus conservé (jamais rogné) et sans recharge');
+  assert.strictEqual(P.surplus(T + 3600_000), 5000);
+  assert.strictEqual(P.msUntilFull(T + 3600_000), 0);
+  assert.deepStrictEqual([10, 25, 50].map(pct => plain(P.refillOffer(pct, T + 3600_000)).add), [0, 0, 0], 'aucune recharge achetable au-dessus du maximum');
+  GameState.coins = 1e9;
+  assert.strictEqual(P.buyRefill(10, T + 3600_000), null);
+  // Coups pleins : consomment le surplus ; la recharge reprend une fois sous le maximum
+  for (let i = 0; i < 5100; i++) P.hit(20, T + 3600_000);
+  assert.strictEqual(GameState.pickaxe.charges, 4900);
+  P.sync(T + 3600_000 + 10_000);
+  assert.strictEqual(GameState.pickaxe.charges, 4901, '+1 toutes les 10 s');
+  // Hors ligne : 10 s, 100 s, 50 000 s depuis vide
+  GameState.pickaxe.charges = 0; GameState.pickaxe.depleted = true;
+  const t1 = T + 7200_000;
+  GameState.pickaxe.at = t1;
+  assert.strictEqual(P.resumeAt(), 500, 'seuil de reprise 10 % = 500');
+  assert.strictEqual(P.fullRefillSeconds(), 50000, 'vide → pleine : 13 h 53 min 20 s');
+  assert.strictEqual(P.msUntilFull(t1), 50_000_000);
+  assert.strictEqual(P.msUntilResume(t1), 5_000_000, 'bonus de retour en 1 h 23 min 20 s');
+  assert.deepStrictEqual(plain(P.hit(20, t1)), { damage: 1, full: false, emptied: false, saved: false }, 'émoussée : 1 dégât, jamais bloquée');
+  P.sync(t1 + 10_000);   assert.strictEqual(GameState.pickaxe.charges, 1);
+  P.sync(t1 + 100_000);  assert.strictEqual(GameState.pickaxe.charges, 10);
+  assert.strictEqual(GameState.pickaxe.depleted, true);
+  P.sync(t1 + 5_000_000); assert.strictEqual(GameState.pickaxe.depleted, false, 'reprise à 500');
+  P.sync(t1 + 50_000_000); assert.strictEqual(GameState.pickaxe.charges, 5000);
+  P.sync(t1 + 99_000_000); assert.strictEqual(GameState.pickaxe.charges, 5000, 'plafonnée sans surplus créé');
+  // Rechargement (F5) : la réserve sauvegardée est relue telle quelle puis recharge à 10 s
+  GameState.pickaxe.charges = 1234.5; GameState.pickaxe.at = t1;
+  const saved = JSON.parse(JSON.stringify(GameState.pickaxe));
+  const c2 = loadClient();
+  Object.assign(c2.GameState.pickaxe, saved);
+  c2.PickaxeCharges.applyConfig(cfg({ capacity: 5000, regenSeconds: 10 }), t1 + 20_000);
+  c2.PickaxeCharges.sync(t1 + 20_000);
+  assert.strictEqual(c2.GameState.pickaxe.charges, 1236.5);
+  // Recharges 10/25/50 % : 500 / 1 250 / 2 500 au même prix par charge
+  GameState.pickaxe.charges = 0; GameState.pickaxe.at = t1; GameState.depth = 1;
+  assert.deepStrictEqual([10, 25, 50].map(pct => plain(P.refillOffer(pct, t1)).add), [500, 1250, 2500]);
+  assert.deepStrictEqual([10, 25, 50].map(pct => plain(P.refillOffer(pct, t1)).cost), [1500, 3750, 7500]);
+  // Partielle : plafonnée par la place libre
+  GameState.pickaxe.charges = 4000;
+  assert.strictEqual(plain(P.refillOffer(50, t1)).add, 1000);
+  // Niveaux achetés conservés : capacité ×1,5 = 7 500 ; vitesse niveau 1 = 9 s, max = 3 s
+  GameState.pickaxe.capLevel = 1; GameState.pickaxe.speedLevel = 1;
+  assert.deepStrictEqual([P.capacity(), P.regenSeconds(), P.resumeAt()], [7500, 9, 750]);
+  GameState.pickaxe.charges = 7000; GameState.pickaxe.at = t1;
+  P.sync(t1 + 90_000);
+  assert.strictEqual(GameState.pickaxe.charges, 7010);
+  GameState.pickaxe.speedLevel = 7;
+  assert.strictEqual(P.regenSeconds(), 3);
+});
+
+test('serveur 05/12 : surplus admis s\'il ne grandit pas, coups consommés sur le surplus, recharge à 10 s contrôlée', () => {
+  const u = newUser();
+  const now = Date.parse('2026-12-05T22:00:00Z');
+  pk.saveSettings({ mode: 'on', capacity: 10000, regenSeconds: 2 });
+  assert.deepStrictEqual(pk.observeSave(u, { pickaxe: { charges: 9355, fullHits: 100, refilled: 0, capLevel: 0, speedLevel: 0 } }, { nowMs: now }).anomalies, []);
+  pk.saveSettings({ capacity: 5000, regenSeconds: 10 });
+  const obs = (charges, fullHits, dt, refilled = 0) => pk.observeSave(u, { pickaxe: { charges, fullHits, refilled, capLevel: 0, speedLevel: 0 } }, { nowMs: now + dt }).anomalies;
+  assert.deepStrictEqual(obs(9355, 100, 60_000), [], 'surplus d\'avant conservé : pas d\'écart');
+  assert.deepStrictEqual(obs(9000, 455, 120_000), [], '355 coups pris sur le surplus');
+  assert.strictEqual(db.getDb().prepare('SELECT charges FROM pickaxe_charge_state WHERE user_id = ?').get(u).charges, 9000, 'surplus mémorisé, jamais rogné');
+  assert.deepStrictEqual(obs(9200, 455, 180_000), ['over_capacity', 'fast_regen'], 'le surplus ne peut pas grandir');
+  // Sous le maximum : recharge normale à 10 s admise, plus rapide signalée
+  assert.deepStrictEqual(obs(4000, 5455, 240_000), []);
+  assert.deepStrictEqual(obs(4060, 5455, 840_000), [], '10 min : +60');
+  assert.deepStrictEqual(obs(4400, 5455, 900_000), ['fast_regen'], '1 min : +340 impossible à 10 s');
   pk.saveSettings({ mode: 'off', capacity: 1500, regenSeconds: 3 });
 });
 
@@ -399,9 +519,10 @@ test('HTTP : config par joueur, routes admin protégées, observation à la sauv
   try {
     // Base neuve : décisions du propriétaire appliquées au démarrage (tous, 5 000 / 2 s puis 10 000)
     const initial = await (await fetch(`${BASE}/api/pickaxe/config`)).json();
-    assert.deepStrictEqual([initial.enabled, initial.capacity, initial.regenSeconds, initial.resumeThreshold, initial.refillPacks], [true, 10000, 2, 0.1, [10, 25, 50]]);
+    assert.deepStrictEqual([initial.enabled, initial.capacity, initial.regenSeconds, initial.resumeThreshold, initial.refillPacks], [true, 5000, 10, 0.1, [10, 25, 50]]);
     assert.match(log, /Décision issue71-global-on-2026-11-08/);
     assert.match(log, /Décision issue71-capacity-10000-2026-12-04 : \{"capacity":5000\} → \{"capacity":10000\}/);
+    assert.match(log, /Décision issue71-base-5000-10s-2026-12-05 : \{"capacity":10000,"regenSeconds":2\} → \{"capacity":5000,"regenSeconds":10\}/);
     for (const [m, p] of [['GET', '/api/admin/pickaxe'], ['PUT', '/api/admin/pickaxe/settings']]) {
       assert.strictEqual((await fetch(`${BASE}${p}`, { method: m, headers: { 'Content-Type': 'application/json' }, body: m === 'PUT' ? '{"mode":"on"}' : undefined })).status, 401, p);
     }

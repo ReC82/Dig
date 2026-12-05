@@ -4854,6 +4854,13 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
+  "pickaxe.gauge_over": {
+   "text": "⛏ Riserva: {n} colpi (max {cap}, ricarica in pausa)",
+   "src": "2622e1e87422",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #71)",
+   "at": "2026-12-05T22:46:30.831Z"
+  },
   "pickaxe.level": {
    "text": "Livello {n} / {max}",
    "src": "4e49c081d36e",
@@ -4917,6 +4924,13 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
+  "pickaxe.shop_full_time": {
+   "text": "Ricarica: +1 colpo ogni {sec} s, anche offline. Riserva vuota → piena ({cap} colpi): {time}.",
+   "src": "86d3a3036e53",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #71)",
+   "at": "2026-12-05T22:46:30.831Z"
+  },
   "pickaxe.shop_intro": {
    "text": "Ogni colpo a piena potenza consuma 1 carica. La riserva si ricarica da sola, anche offline. A riserva vuota continui a scavare, con 1 danno per colpo. L’Auto-Dig non è interessato.",
    "src": "bef80b53602c",
@@ -4958,6 +4972,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
+  },
+  "pickaxe.shop_status_over": {
+   "text": "Riserva: {n} colpi, sopra il massimo di {cap}. Questi colpi restano tuoi; la ricarica riprende sotto {cap}.",
+   "src": "c16675a93bfa",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #71)",
+   "at": "2026-12-05T22:46:30.831Z"
   },
   "pickaxe.speed_desc": {
    "text": "1 colpo / {now} s → 1 colpo / {next} s",

@@ -5013,6 +5013,13 @@ function _fmtWait(ms) {
   return s < 60 ? t('pickaxe.seconds', { n: s }) : formatDuration(Math.ceil(s / 60) * 60_000);
 }
 
+/** Durée exacte « 13 h 53 min 20 s » (vide → pleine de la pioche, #71 05/12). */
+function _fmtExact(sec) {
+  const t0 = Math.max(0, Math.round(sec));
+  const h = Math.floor(t0 / 3600), m = Math.floor((t0 % 3600) / 60), s = t0 % 60;
+  return [h && `${h}\u202fh`, m && `${m}\u202fmin`, (s || (!h && !m)) && `${s}\u202fs`].filter(Boolean).join(' ');
+}
+
 const _fmtN = n => Math.floor(n).toLocaleString(I18n.getCurrent());
 const _fmtS = s => (Math.round(s * 10) / 10).toLocaleString(I18n.getCurrent());
 
@@ -5030,6 +5037,8 @@ function renderCharges() {
   document.getElementById('pick-charges-fill').style.width = `${Math.max(0, Math.min(100, p.charges / cap * 100))}%`;
   document.getElementById('pick-charges-text').textContent = blunt
     ? t('pickaxe.blunt', { time: _fmtWait(PickaxeCharges.msUntilResume()) })
+    : p.charges >= cap + 1
+      ? t('pickaxe.gauge_over', { n: _fmtN(p.charges), cap: _fmtN(cap) })
     : p.charges >= cap
       ? t('pickaxe.gauge_full', { cap: _fmtN(cap) })
       : t('pickaxe.gauge', { n: _fmtN(p.charges), cap: _fmtN(cap), sec: _fmtS(PickaxeCharges.regenSeconds()) });
@@ -5063,6 +5072,7 @@ function _pickaxeShopHtml() {
   const p = GameState.pickaxe;
   const cap = PickaxeCharges.capacity();
   const status = p.depleted ? t('pickaxe.blunt', { time: _fmtWait(PickaxeCharges.msUntilResume()) })
+    : p.charges >= cap + 1 ? t('pickaxe.shop_status_over', { n: _fmtN(p.charges), cap: _fmtN(cap) })
     : p.charges >= cap - 1 ? t('pickaxe.shop_status_full', { cap: _fmtN(cap) })
     : t('pickaxe.shop_status', { n: _fmtN(p.charges), cap: _fmtN(cap), time: _fmtWait(PickaxeCharges.msUntilFull()) });
   const tree = kind => {
@@ -5095,6 +5105,7 @@ function _pickaxeShopHtml() {
   return `<div class="section-divider" id="shop-pickaxe"><span>${UiIcons.lead('pioche_entretien', t('pickaxe.shop_section'))}</span></div>
     <div class="pick-shop-intro">
       <p class="pick-shop-status${p.depleted ? ' is-blunt' : ''}">${status}</p>
+      <p class="pick-shop-help">${t('pickaxe.shop_full_time', { sec: _fmtS(PickaxeCharges.regenSeconds()), cap: _fmtN(cap), time: _fmtExact(PickaxeCharges.fullRefillSeconds()) })}</p>
       <p class="pick-shop-help">${t('pickaxe.shop_intro')}</p>
     </div>
     <p class="pick-shop-sub">${t('pickaxe.shop_permanent')}</p>
@@ -5120,7 +5131,12 @@ async function _buyPickaxeTree(kind) {
   renderShop(); renderStats(); renderCharges();
 }
 
+let _pickRefillAt = 0;
 function _buyPickaxeRefill(pct) {
+  // Garde-fou double achat (#71, 05/12) : un double toucher rapide n'achète qu'une recharge
+  const now = Date.now();
+  if (now - _pickRefillAt < 1000) return;
+  _pickRefillAt = now;
   const o = PickaxeCharges.buyRefill(pct);
   if (!o) { renderShop(); return; }
   showAchievement('⚡', t('pickaxe.bought_refill', { add: _fmtN(o.add) }), 'success');

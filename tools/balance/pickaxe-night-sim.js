@@ -10,7 +10,8 @@
  *     abondantes permettent-elles des recharges illimitées ? » ;
  *   - les arbres en gemmes au maximum (capacité ×15, recharge ×0,3) — pire cas « gros payeur en gemmes ».
  *   Réglages comparés : valeurs développées (1 500 coups / 3 s), valeurs activées le 08/11 (5 000 / 2 s) et
- *   capacité de base 10 000 / 2 s (décision du propriétaire du 04/12/2026).
+ *   capacité de base 10 000 / 2 s (décision du propriétaire du 04/12/2026), puis base 5 000 / 10 s
+ *   (décision FINALE du propriétaire du 05/12/2026, qui annule celle du 04/12).
  *
  * Mesures (médianes sur `runs` saisons de 7 jours, nouveau joueur) : profondeur, blocs détruits au clic
  * (critère du classement, #73), part des coups à pleine puissance, pièces dépensées en recharges.
@@ -41,6 +42,8 @@ const LIVE = { capacity: 5000, regenS: 2, threshold: 0.1 };      // valeurs acti
 const MAXED = { capacity: 5000 * 15, regenS: 2 * 0.3, threshold: 0.1 };
 const DEC = { capacity: 10000, regenS: 2, threshold: 0.1 };      // décision du propriétaire du 04/12
 const DEC_L1 = { ...DEC, capacity: 10000 * 1.5 };                // acheteur du 1er niveau de capacité
+const FIN = { capacity: 5000, regenS: 10, threshold: 0.1 };      // décision FINALE du propriétaire du 05/12
+const FIN_MAX = { capacity: 5000 * 15, regenS: 10 * 0.3, threshold: 0.1 };   // 05/12, arbres au max (75 000 / 3 s)
 const SETTINGS = {
   'jeu actuel (OFF)': null,
   '1 500/3 s': DEV,
@@ -52,6 +55,10 @@ const SETTINGS = {
   '10 000/2 s (décision 04/12)': DEC,
   '10 000/2 s + recharges +50 %': { ...DEC, refillPct: 50 },
   '10 000/2 s, capacité niv. 1 (15 000)': DEC_L1,
+  '5 000/10 s (décision finale 05/12)': FIN,
+  '5 000/10 s + recharges +50 %': { ...FIN, refillPct: 50 },
+  '5 000/10 s, vitesse niv. 1 (9 s)': { ...FIN, regenS: 9 },
+  '5 000/10 s, arbres au max (75 000/3 s)': FIN_MAX,
 };
 
 function median(v) {

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-05-pioche-5000-10-secondes",
+  "ticket": 71,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "shop",
+  "audience": "all",
+  "titles": {
+    "fr": "Pioche : 5 000 coups, +1 coup toutes les 10 secondes",
+    "en": "Pickaxe: 5,000 strikes, +1 strike every 10 seconds",
+    "nl": "Houweel: 5.000 slagen, +1 slag elke 10 seconden",
+    "es": "Pico: 5.000 golpes, +1 golpe cada 10 segundos"
+  },
+  "summaries": {
+    "fr": "La réserve de base de la pioche revient à 5 000 coups et se recharge d'un coup toutes les 10 secondes, même hors ligne (vide → pleine en 13 h 53 min). Si ta réserve dépasse 5 000, tu gardes ces coups ; la recharge reprend en dessous. Tes améliorations achetées sont conservées.",
+    "en": "The pickaxe's base reserve goes back to 5,000 strikes and refills one strike every 10 seconds, even offline (empty to full in 13 h 53 min). If your reserve is above 5,000, you keep those strikes; refilling resumes below. Your purchased upgrades are kept.",
+    "nl": "De basisreserve van het houweel gaat terug naar 5.000 slagen en vult elke 10 seconden één slag bij, ook offline (leeg tot vol in 13 u 53 min). Zit je boven 5.000, dan houd je die slagen; bijvullen hervat daaronder. Je gekochte verbeteringen blijven behouden.",
+    "es": "La reserva básica del pico vuelve a 5.000 golpes y recarga un golpe cada 10 segundos, incluso sin conexión (de vacía a llena en 13 h 53 min). Si tu reserva supera 5.000, conservas esos golpes; la recarga se reanuda por debajo. Tus mejoras compradas se conservan."
+  }
+}

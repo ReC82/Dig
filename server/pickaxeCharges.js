@@ -151,6 +151,21 @@ const OWNER_DECISIONS = [
     patch: { capacity: 10000 },
     note: 'Décision du propriétaire #71 (04/12/2026) : capacité de base 10 000 coups (recharge 2 s inchangée)',
   },
+  // #71, DÉCISION FINALE du propriétaire du 05/12/2026 (issuecomment-7445107015), qui annule celle du
+  // 04/12 : BASE = 5 000 charges, +1 charge toutes les 10 s (vide → pleine : 13 h 53 min 20 s). Seules
+  // la capacité et la recharge de BASE changent : arbres de capacité/vitesse (multiplicateurs, prix,
+  // niveaux achetés), seuil de reprise (10 % → 500), mode, recharges en pièces, pioche économe (#81)
+  // inchangés. Aucune charge offerte. Les réserves au-dessus du nouveau maximum ne sont PAS rognées :
+  // le surplus reste utilisable et la recharge ne reprend qu'en dessous du maximum (voir sync() côté
+  // client et observeSave()). Appliquée si la base est encore 10 000 / 2 s, quel que soit le mode (un
+  // arrêt d'urgence OFF reste OFF) ; la décision du 04/12 est déjà journalisée, donc jamais rejouée.
+  // Retour arrière : admin 🔋 Pioche à charges (capacité / recharge), journalisé.
+  {
+    id: 'issue71-base-5000-10s-2026-12-05',
+    expected: { capacity: 10000, regenSeconds: 2 },
+    patch: { capacity: 5000, regenSeconds: 10 },
+    note: 'Décision finale du propriétaire #71 (05/12/2026) : base 5 000 coups, +1 toutes les 10 s',
+  },
 ];
 
 function applyOwnerDecisions() {
@@ -364,9 +379,12 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
       found.push('tree_level');
       _anomaly(userId, 'tree_level', Math.max(capLevel, speedLevel), { capLevel, speedLevel, revision }, nowMs);
     }
-    if (charges > cap + 1) {
+    // Surplus conservé après une baisse de la base (#71, 05/12) : une réserve au-dessus du maximum est
+    // admise tant qu'elle ne dépasse pas la dernière réserve observée (elle ne peut que diminuer).
+    const ceiling = prev ? Math.max(cap, prev.charges) : cap;
+    if (charges > ceiling + 1) {
       found.push('over_capacity');
-      _anomaly(userId, 'over_capacity', charges - cap, { charges, cap, revision }, nowMs);
+      _anomaly(userId, 'over_capacity', charges - ceiling, { charges, cap, ceiling: Math.floor(ceiling), revision }, nowMs);
     }
     // Compteurs cumulés : une baisse (reset, autre appareil plus ancien) devient la nouvelle référence
     if (prev && fullHits >= prev.full_hits && refilled >= prev.refilled) {
@@ -385,7 +403,7 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
         _anomaly(userId, 'charge_save', savedDelta - saveMax, { saved: savedDelta, hits, max: saveMax, revision }, nowMs);
       }
       const used = hits - free;
-      const available = Math.min(prev.charges + elapsedS / regen, cap) + bought + margin;
+      const available = Math.max(prev.charges, Math.min(prev.charges + elapsedS / regen, cap)) + bought + margin;
       if (charges - prev.charges + used > gainMax) {
         found.push('fast_regen');
         _anomaly(userId, 'fast_regen', charges - prev.charges - gainMax + used, { from: prev.charges, to: charges, elapsedS: Math.round(elapsedS), bought, used, revision }, nowMs);
@@ -400,7 +418,7 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
         ON CONFLICT(user_id) DO UPDATE SET charges = excluded.charges, full_hits = excluded.full_hits, refilled = excluded.refilled,
           cap_level = excluded.cap_level, speed_level = excluded.speed_level, observed_ms = excluded.observed_ms,
           revision = excluded.revision, saved = excluded.saved, updated_at = excluded.updated_at`)
-      .run(userId, Math.min(charges, cap), fullHits, refilled, capLevel, speedLevel, nowMs, _int(revision), saved);
+      .run(userId, Math.min(charges, ceiling), fullHits, refilled, capLevel, speedLevel, nowMs, _int(revision), saved);
     return { anomalies: found };
   });
 }
@@ -421,6 +439,7 @@ function adminSummary() {
       capacity: s.capacityMult.map((m, i) => ({ level: i, value: Math.round(s.capacity * m), price: i ? s.capacityPrices[i - 1] : 0 })),
       speed: s.speedMult.map((m, i) => ({ level: i, value: Math.round(s.regenSeconds * m * 100) / 100, price: i ? s.speedPrices[i - 1] : 0 })),
       fullRefillMinutes: Math.round(s.capacity * s.regenSeconds / 60),
+      fullRefillSeconds: Math.round(s.capacity * s.regenSeconds),
       refill100m: s.refillPacks.map(pct => {
         const add = Math.round(s.capacity * pct / 100);
         return { pct, add, coins: refillCost(s, add, 100) };
