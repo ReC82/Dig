@@ -255,8 +255,11 @@ const I18n = (() => {
           },
           monthly: {
             title: "Souvenirs du mois",
-            short: "Pendant l'événement du mois, des souvenirs exclusifs sont à trouver en creusant ; tu les gardes après la fin du mois. Chaque type de souvenir donne un bonus permanent qui s'ajoute à ceux des autres types, y compris ceux des mois passés. Seuls ces souvenirs peuvent être obtenus en plusieurs exemplaires, dans une limite par type, et un double ne multiplie pas le bonus.",
-            more1: "Les échanges de doubles entre joueurs viendront plus tard : ils ne sont pas encore ouverts.",
+            short: "Pendant l'événement du mois, des souvenirs exclusifs sont à trouver en creusant, et tu les gardes à vie. Chaque type de souvenir donne son propre bonus permanent : il ne disparaît pas à la fin de l'événement et s'ajoute aux bonus de tous les autres types, y compris ceux des mois passés. Un même souvenir peut retomber (×1, ×2, ×3…, dans une limite par type), mais un double ne multiplie pas son bonus.",
+            more1: "Exemple : deux souvenirs différents qui donnent chacun un bonus contre la pierre additionnent leurs deux bonus ; trois exemplaires d'un même souvenir donnent le même bonus qu'un seul.",
+            more2: "Certains bonus ne jouent que dans une condition indiquée sur leur fiche (un jour de la semaine, une famille de blocs) : ils restent acquis et s'appliquent dès que la condition est remplie.",
+            more3: "Les échanges de doubles entre joueurs viendront plus tard : ils ne sont pas encore ouverts.",
+            cap_note: "Pour l'instant, le total de ces bonus est plafonné : +{dmg} dégât par coup, +{coins} % de pièces et {save} % de charges économisées.",
           },
           relics: {
             title: 'Reliques',
@@ -1394,8 +1397,11 @@ const I18n = (() => {
           },
           monthly: {
             title: "This month's keepsakes",
-            short: "During the month's event, exclusive keepsakes can be found by digging; you keep them after the month ends. Each type of keepsake gives a permanent bonus that adds up with those of other types, including past months. Only these keepsakes can be owned in several copies, within a limit per type, and a duplicate doesn't multiply the bonus.",
-            more1: "Trading duplicates between players will come later: it isn't open yet.",
+            short: "During the month's event, exclusive keepsakes can be found by digging, and you keep them for good. Each type of keepsake gives its own permanent bonus: it doesn't go away when the event ends and adds up with the bonuses of every other type, including those from past months. The same keepsake can drop again (×1, ×2, ×3…, within a limit per type), but a duplicate doesn't multiply its bonus.",
+            more1: "Example: two different keepsakes that each give a bonus against stone add up both bonuses; three copies of the same keepsake give the same bonus as one.",
+            more2: "Some bonuses only apply under a condition shown on their card (a day of the week, a family of blocks): you keep them, and they apply whenever the condition is met.",
+            more3: "Trading duplicates between players will come later: it isn't open yet.",
+            cap_note: "For now, the total of these bonuses is capped: +{dmg} damage per hit, +{coins}% coins and {save}% charges saved.",
           },
           relics: {
             title: 'Relics',
@@ -2532,8 +2538,11 @@ const I18n = (() => {
           },
           monthly: {
             title: "Herinneringen van de maand",
-            short: "Tijdens het evenement van de maand vind je exclusieve herinneringen door te graven; je houdt ze na het einde van de maand. Elk type herinnering geeft een blijvende bonus die optelt bij die van andere types, ook van vorige maanden. Alleen deze herinneringen kun je in meerdere exemplaren hebben, binnen een limiet per type, en een dubbele vermenigvuldigt de bonus niet.",
-            more1: "Dubbele ruilen tussen spelers komt later: dat is nog niet open.",
+            short: "Tijdens het evenement van de maand vind je exclusieve herinneringen door te graven, en je houdt ze voorgoed. Elk type herinnering geeft zijn eigen blijvende bonus: die verdwijnt niet als het evenement afloopt en telt op bij de bonussen van alle andere types, ook die van vorige maanden. Dezelfde herinnering kan opnieuw vallen (×1, ×2, ×3…, binnen een limiet per type), maar een dubbele vermenigvuldigt de bonus niet.",
+            more1: "Voorbeeld: twee verschillende herinneringen die elk een bonus tegen steen geven, tellen beide bonussen op; drie exemplaren van dezelfde herinnering geven dezelfde bonus als één.",
+            more2: "Sommige bonussen werken alleen onder een voorwaarde die op hun kaart staat (een dag van de week, een soort blokken): je houdt ze, en ze werken zodra aan de voorwaarde is voldaan.",
+            more3: "Dubbele ruilen tussen spelers komt later: dat is nog niet open.",
+            cap_note: "Voorlopig is het totaal van deze bonussen begrensd: +{dmg} schade per slag, +{coins}% munten en {save}% bespaarde ladingen.",
           },
           relics: {
             title: 'Relikwieën',
@@ -3670,8 +3679,11 @@ const I18n = (() => {
           },
           monthly: {
             title: "Recuerdos del mes",
-            short: "Durante el evento del mes puedes encontrar recuerdos exclusivos cavando; los conservas cuando termina el mes. Cada tipo de recuerdo da una bonificación permanente que se suma a la de los demás tipos, incluidos los de meses anteriores. Solo estos recuerdos se pueden tener en varios ejemplares, con un límite por tipo, y un duplicado no multiplica la bonificación.",
-            more1: "Los intercambios de duplicados entre jugadores llegarán más adelante: todavía no están abiertos.",
+            short: "Durante el evento del mes puedes encontrar recuerdos exclusivos cavando, y los conservas para siempre. Cada tipo de recuerdo da su propia bonificación permanente: no desaparece cuando termina el evento y se suma a las de todos los demás tipos, incluidos los de meses anteriores. Un mismo recuerdo puede volver a salir (×1, ×2, ×3…, con un límite por tipo), pero un duplicado no multiplica su bonificación.",
+            more1: "Ejemplo: dos recuerdos distintos que dan cada uno una bonificación contra la piedra suman sus dos bonificaciones; tres ejemplares del mismo recuerdo dan la misma bonificación que uno solo.",
+            more2: "Algunas bonificaciones solo actúan con una condición indicada en su ficha (un día de la semana, una familia de bloques): siguen siendo tuyas y se aplican en cuanto se cumple la condición.",
+            more3: "Los intercambios de duplicados entre jugadores llegarán más adelante: todavía no están abiertos.",
+            cap_note: "Por ahora, el total de estas bonificaciones tiene un tope: +{dmg} de daño por golpe, +{coins} % de monedas y {save} % de cargas ahorradas.",
           },
           relics: {
             title: 'Reliquias',

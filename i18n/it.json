@@ -3702,19 +3702,40 @@
    "by": "claude-opus-5-5 (session #78, relu)",
    "at": "2026-11-05T17:00:00.000Z"
   },
+  "help.topics.monthly.cap_note": {
+   "text": "Per ora il totale di questi bonus ha un tetto: +{dmg} danno per colpo, +{coins}% di monete e {save}% di cariche risparmiate.",
+   "src": "3538f341fc51",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #56, relu)",
+   "at": "2026-12-05T22:03:07.407Z"
+  },
   "help.topics.monthly.more1": {
+   "text": "Esempio: due ricordi diversi che danno ciascuno un bonus contro la pietra sommano i due bonus; tre esemplari dello stesso ricordo danno lo stesso bonus di uno solo.",
+   "src": "273bc8585a75",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #56, relu)",
+   "at": "2026-12-05T22:03:07.407Z"
+  },
+  "help.topics.monthly.more2": {
+   "text": "Alcuni bonus valgono solo a una condizione indicata nella loro scheda (un giorno della settimana, una famiglia di blocchi): restano tuoi e si applicano appena la condizione è soddisfatta.",
+   "src": "c3cdabf5373a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #56, relu)",
+   "at": "2026-12-05T22:03:07.407Z"
+  },
+  "help.topics.monthly.more3": {
    "text": "Gli scambi di doppioni tra giocatori arriveranno più avanti: non sono ancora aperti.",
    "src": "dd5bc9fbe0f7",
    "origin": "ai",
-   "by": "claude-opus-5-5",
-   "at": "2026-12-05T21:20:31.613Z"
+   "by": "claude-opus-5-5 (session #56, relu)",
+   "at": "2026-12-05T22:03:07.407Z"
   },
   "help.topics.monthly.short": {
-   "text": "Durante l'evento del mese puoi trovare ricordi esclusivi scavando; li conservi dopo la fine del mese. Ogni tipo di ricordo dà un bonus permanente che si somma a quelli degli altri tipi, compresi quelli dei mesi passati. Solo questi ricordi si possono avere in più esemplari, entro un limite per tipo, e un doppione non moltiplica il bonus.",
-   "src": "8e6a7ec519af",
+   "text": "Durante l'evento del mese puoi trovare ricordi esclusivi scavando, e li conservi per sempre. Ogni tipo di ricordo dà il suo bonus permanente: non sparisce alla fine dell'evento e si somma ai bonus di tutti gli altri tipi, compresi quelli dei mesi passati. Lo stesso ricordo può ricadere (×1, ×2, ×3…, entro un limite per tipo), ma un doppione non moltiplica il suo bonus.",
+   "src": "7fbc57b115d0",
    "origin": "ai",
-   "by": "claude-opus-5-5",
-   "at": "2026-12-05T21:20:31.613Z"
+   "by": "claude-opus-5-5 (session #56, relu)",
+   "at": "2026-12-05T22:03:07.406Z"
   },
   "help.topics.monthly.title": {
    "text": "Ricordi del mese",

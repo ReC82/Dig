@@ -50,7 +50,24 @@ const DigHelp = (() => {
   function more(id) {
     const out = [];
     for (let i = 1; i <= MORE_MAX; i++) { const k = `help.topics.${id}.more${i}`; if (_exists(k)) out.push(_txt(k)); }
+    const cap = capNote(id);
+    if (cap) out.push(cap);
     return out;
+  }
+  /**
+   * Souvenirs du mois (#56, décision du 05/12) : la règle affichée suit les plafonds RÉELS du client
+   * (MicroBonus.SOUVENIR_CAPS, les mêmes que ceux appliqués aux coups et aux pièces). Tant qu'un
+   * plafond de cumul existe, la fiche le dit en une ligne ; dès qu'il est levé (#81 : valeur absente,
+   * nulle ou infinie), la ligne disparaît d'elle-même — jamais de plafond présenté s'il n'existe plus.
+   */
+  function capNote(id) {
+    if (id !== 'monthly' || typeof MicroBonus === 'undefined' || !MicroBonus.SOUVENIR_CAPS) return null;
+    const c = MicroBonus.SOUVENIR_CAPS;
+    const vals = [c.damage, c.coinsPct, c.chargeSavePct].map(Number);
+    if (!vals.every(v => Number.isFinite(v) && v > 0)) return null;
+    const lang = (typeof I18n !== 'undefined' && I18n.getCurrent && I18n.getCurrent()) || 'fr';
+    const fmt = v => v.toLocaleString(lang, { maximumFractionDigits: 2 });
+    return t('help.topics.monthly.cap_note', { dmg: fmt(vals[0]), coins: fmt(vals[1]), save: fmt(vals[2]) });
   }
 
   /** Bouton ? à placer à côté d'un titre (chaîne HTML). */
@@ -288,5 +305,5 @@ const DigHelp = (() => {
     });
   }
 
-  return { init, open, close, isOpen, openTip, closeTip, tipHtml, relabel, TOPICS, GROUPS, FAQ, MORE_MAX };
+  return { init, open, close, isOpen, openTip, closeTip, tipHtml, relabel, TOPICS, GROUPS, FAQ, MORE_MAX, capNote };
 })();
