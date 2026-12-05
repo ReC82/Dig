@@ -25,9 +25,10 @@ function i18n() {
   return ctx.I18n;
 }
 
-test('onglet Collection : repères, semaine, souvenirs puis archives, dans cet ordre', () => {
+test('onglet Collection : semaine, souvenirs puis archives, dans cet ordre (repères d\'ancrage retirés le 05/12)', () => {
   const html = read('public/index.html');
-  const pos = ['collection-guide', 'collection-grid', 'events-panel', 'collection-archives'].map(id => html.indexOf(`id="${id}"`));
+  assert.doesNotMatch(html, /collection-guide/);
+  const pos = ['collection-grid', 'events-panel', 'collection-archives'].map(id => html.indexOf(`id="${id}"`));
   assert.ok(pos.every(p => p > 0), JSON.stringify(pos));
   assert.deepStrictEqual([...pos].sort((a, b) => a - b), pos);
 });

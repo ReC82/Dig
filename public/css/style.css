@@ -1813,17 +1813,28 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .collection-archives-title { color: var(--muted); margin: 6px 0 -6px; }
 /* Événements (#56) : même rythme vertical que la grille de collection (recette #39 du 03/11) */
 #events-panel { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
-/* #39-N : repères « Collection de la semaine » / « Souvenirs du mois », archives repliées */
-.collection-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
-.cg-item {
-  display: flex; flex-direction: column; gap: 3px; text-align: left; min-height: 44px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 10px 12px; color: var(--text); font: inherit; cursor: pointer;
+/* #39-N : titres « Collection de la semaine » / « Souvenirs du mois » + ? d'aide (05/12 : plus de repères d'ancrage) */
+.collection-week-head { display: flex; align-items: center; gap: 2px; margin: 0; }
+.collection-week-head .help-tip-btn { margin-left: 0; }
+.collection-week-unique { margin: -4px 0 8px; }
+/* Grande case « Récompense secrète » (05/12) : au-dessus des 7 cartes, hors compteur */
+.weekly-reward {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; margin: 0 0 10px;
+  padding: 12px 14px; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+  background: linear-gradient(135deg, rgba(245,197,24,0.10), rgba(168,85,247,0.10)), var(--surface);
+  border: 2px dashed rgba(245,197,24,0.55); border-radius: 14px;
 }
-.cg-item b { font-size: 0.8rem; }
-.cg-item span { font-size: 0.72rem; color: #b4b4c6; line-height: 1.35; }
-.cg-item:disabled { cursor: default; opacity: 0.75; }
-.cg-item:not(:disabled):hover { border-color: var(--gold-dim); }
+.weekly-reward.done { border-style: solid; border-color: rgba(245,197,24,0.85); }
+.weekly-reward:hover, .weekly-reward:focus-visible { border-color: var(--gold, #f5c518); }
+.weekly-reward-art { font-size: 2rem; line-height: 1; flex: 0 0 auto; width: 48px; height: 48px; display: grid; place-items: center;
+  border-radius: 12px; background: rgba(0,0,0,0.25); }
+.weekly-reward-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.weekly-reward-title { font-size: 0.9rem; font-weight: 800; }
+.weekly-reward-sub { font-size: 0.74rem; color: #c9c9d8; line-height: 1.35; }
+.weekly-reward-bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.10); overflow: hidden; }
+.weekly-reward-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #f5c518, #a855f7); }
+.weekly-reward-count { flex: 0 0 auto; font-size: 1rem; font-weight: 800; color: var(--gold, #f5c518); font-variant-numeric: tabular-nums; }
+@media (max-width: 360px) { .weekly-reward { gap: 8px; padding: 10px; } .weekly-reward-art { width: 40px; height: 40px; font-size: 1.6rem; } }
 .collection-week-title { font-size: 0.8rem; font-weight: 700; color: var(--text); margin: 0; letter-spacing: 0.3px; }
 .collection-week-title:focus { outline: none; }
 .collection-week-none { margin: -8px 0 0; }
@@ -1833,7 +1844,6 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .collection-archives[open] > summary { margin-bottom: 4px; }
 .collection-archives > .badges-note { margin: 0 0 4px; }
 .collection-archives > .collection-series { margin-bottom: 16px; }
-@media (max-width: 360px) { .collection-guide { grid-template-columns: 1fr; } }
 #events-panel .section-divider { margin-bottom: -4px; }
 #events-panel .collection-series-title { margin: 0 0 6px; }
 #events-panel .event-series .badges-note { margin: 0 0 10px; }

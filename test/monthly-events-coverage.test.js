@@ -304,7 +304,7 @@ function playerPanel(payload) {
     cut('function _badgeText(map)', '/** Critère d\'un badge'),
     cut('let _eventsReq = 0;', '/** Fiche dédiée d\'un objet d\'événement'),
     'this.renderEvents = renderEvents; this._badgeText = _badgeText;',
-  ].join('\n'), Object.assign(ctx, { _apiFetch: async () => ({ ok: true, data: payload }), _syncSouvenirsGuide: () => {} }));
+  ].join('\n'), Object.assign(ctx, { _apiFetch: async () => ({ ok: true, data: payload }) }));
   return {
     async render(lang) { ctx.I18n.setLang(lang); await ctx.renderEvents(); return el; },
     t: (k, p) => ctx.t(k, p),
@@ -340,7 +340,7 @@ test('rendu joueur : panneau traduit en FR/EN/NL/ES (IT : textes du jeu traduits
     const html = el.innerHTML;
     assert.strictEqual(el.hidden, false, lang);
     assert.ok(html.includes(`🎊 ${fete} · `), `${lang} : nom de l'événement dans la langue (repli FR pour IT)`);
-    for (const key of ['events.section', 'events.souvenirs', 'events.keep']) {
+    for (const key of ['collection.month_title', 'events.souvenirs', 'events.keep']) {   // 05/12 : titre réel « Souvenirs du mois »
       const txt = panel.t(key);
       assert.ok(txt && txt !== key, `${lang} : ${key} traduit`);
       assert.ok(html.includes(txt.replace(/&/g, '&amp;').replace(/'/g, '&#39;')), `${lang} : ${key} affiché`);

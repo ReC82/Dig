@@ -107,14 +107,15 @@ test('client : nom et histoire dans la langue du joueur, repli FR et noms intég
   assert.strictEqual(c.Collection.seriesName(c.Collection.SERIES[0], 'nl'), 'Oorsprongscollectie');
 });
 
-test('date et quantité trouvées : enregistrées à la trouvaille, jamais inventées', () => {
+test('date trouvée : enregistrée à la trouvaille, jamais inventée ; un seul exemplaire (05/12)', () => {
   const c = loadClient(7);
   c.GameState.collection = ['fossil'];              // trouvé avant #39 : aucune métadonnée
   c.Collection.applyCatalog(catalog.publicCatalog());
   c.Collection.add('crystal', 1_700_000_000_000);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(c.GameState.collectionMeta)), { crystal: { at: 1_700_000_000_000, n: 1, season: 7 } });
-  c.Collection.add('crystal', 1_800_000_000_000);
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(c.GameState.collectionMeta.crystal)), { at: 1_700_000_000_000, n: 2, season: 7 });
+  // Décision du 05/12 : objets de collection strictement uniques — un second ajout ne crée aucune copie
+  assert.strictEqual(c.Collection.add('crystal', 1_800_000_000_000), false);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(c.GameState.collectionMeta.crystal)), { at: 1_700_000_000_000, n: 1, season: 7 });
   assert.deepStrictEqual([...c.GameState.collection], ['fossil', 'crystal']);
   assert.strictEqual(c.GameState.collectionMeta.fossil, undefined);
   // Sauvegarde : collectionMeta sérialisé et relu (save.js)
