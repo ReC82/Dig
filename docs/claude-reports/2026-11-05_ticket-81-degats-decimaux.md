@@ -2,6 +2,124 @@
 
 Lien : https://github.com/ReC82/Dig/issues/81 — branche `feature/81-degats-decimaux`.
 
+## 00000. Session du 06/12/2026 (~00 h 50, Bruxelles) — AUCUN plafond de cumul des bonus de souvenirs distincts
+
+Traite la [décision prioritaire du propriétaire du 05/12 à 21 h 45](https://github.com/ReC82/Dig/issues/81#issuecomment-7445082106). Elle remplace les plafonds +0,02 dégât, +2 % de pièces et 3 % de charges économisées.
+
+### État réel
+
+**Déployé en production (SHA `4cd0243`) — en attente de recette.** Classement : **Après lancement**. C'est une règle de jeu voulue par le propriétaire, rien de bloquant pour le MVP.
+
+### Audit des plafonds (avant changement)
+
+| Endroit | Plafond trouvé | Après |
+|---|---|---|
+| `public/js/microBonus.js` `SOUVENIR_CAPS` | 0,02 / 2 / 3 | `null` (aucun plafond de collection) + `SAFETY_BOUNDS` techniques 10 000 / 1 000 000 / 100 |
+| `MicroBonus.total()` | cumul toujours ≤ plafond « brouillons » (1 / 5 / 5) | ce plafond ne vaut plus que pour les **brouillons admin** ; les souvenirs passent la borne technique |
+| `MicroBonus.chargeSaveStep()` | % limité à 5 | limité à **100 %** (borne mathématique) |
+| `public/js/gameState.js` `setEventBonuses` | borne ≤ SOUVENIR_CAPS | borne ≤ SAFETY_BOUNDS |
+| `server/antibot.js` `MAX_CLICK_DAMAGE` | 25 + 0,02 pour tous | 25 + **somme réelle des effets de dégâts du joueur** (`maxClickDamageFor`), dans le budget simple ET le calcul PV réels #77 |
+| `server/pickaxeCharges.js` contrôle `charge_save` | 3 % pour tous | **somme réelle** de la pioche économe du joueur (≤ 100 %) |
+| Résumé joueur, aide, admin | textes « plafonné à… » | supprimés ; la ligne de l'aide #56-Q disparaît d'elle-même (`null`) |
+
+Conservé, comme demandé : la borne d'**un** effet (validation du barème), les seuils de vitesse anti-bot, la règle « un bonus par TYPE » (doubles #93), le contrôle des blocs classés #73, le plafond des brouillons admin.
+
+### Changements visibles
+
+- **Jeu** : chaque type distinct possédé donne tout son effet, et les effets s'additionnent d'un mois à l'autre. Exemple réel sur une copie de prod, compte possédant les 61 souvenirs (dimanche) : en-tête **1,16✨** sur la pierre, au lieu de 1,02. Totaux possédés : +0,42 dégât (jours et cibles confondus), +22,7 % de pièces, pioche économe 28,5 %.
+- **Collection → ✨ Bonus de tes souvenirs** : la ligne « maintenant » est gardée. Nouveau bloc « Total de tes souvenirs, par effet » : une ligne par effet et par cible, avec la part « seulement certains jours ». La liste repliée est groupée **par événement / mois** et montre chaque souvenir et son état. La règle s'affiche sans plafond. Aucun « plafonné » ni « cap atteint ». Pas de gains flottants supplémentaires.
+- **Pioche économe au-delà de 100 %** (pas atteint aujourd'hui) : à 100 %, chaque coup à pleine puissance est gratuit et la pioche ne s'use plus. Au-delà, il n'y a plus de charge à économiser. L'excédent reste affiché dans les diagnostics. Rien n'est retiré du total possédé.
+- **Admin → ✨ Micro-bonus** :
+  - le statut annonce « sans plafond » ;
+  - simulation 1 / 10 / 30 / 61 / 100 souvenirs (100 = projection avec le même barème pour les mois futurs) ;
+  - nouveau volet **🔎 Diagnostics (lecture seule)** : min / médiane / max par famille, top 10 par identifiant de compte, cumuls par famille, évolution sur 8 semaines ;
+  - nouveau volet **📅 Effets à condition de jour**.
+
+### Effets à condition de jour (point 4 de la décision) — rien modifié
+
+25 effets publiés ont une condition de jour inscrite dans leur fiche depuis leur publication :
+- 8 : le week-end ;
+- 4 : le lundi ; 4 : le vendredi ;
+- 2 chacun : le mardi, le mercredi, le jeudi, le dimanche ;
+- 1 : le samedi.
+
+Le souvenir et son effet sont **acquis à vie**. Rien n'expire avec l'événement, mais l'effet ne joue que ces jours-là. Aucun texte ni effet n'a été changé. Proposition : voir Décisions, question 1.
+
+### Gains réels en production (lecture seule, 06/12 00 h 50)
+
+4 joueurs possèdent des souvenirs dotés d'un effet (1 à 19 types, médiane 6). Avec la suppression des plafonds, le plus gros collectionneur passe :
+- pièces : 2 % → **6,5 %** ;
+- dégâts possédés : +0,08 au total, jours et cibles confondus (dont +0,01 permanent sur tous les blocs) ;
+- pioche économe : 3 %, déjà au niveau de l'ancien plafond.
+
+### Tests
+
+- `npm test` : **1208/1208** sur la branche et sur le SHA exact de la release `4cd0243`.
+- Nouveau `test/souvenir-uncapped-81.test.js` (6 tests) :
+  - +0,5 + 0,2 = **+0,7 pierre**, rien sur la terre ;
+  - borne anti-bot 25,7 pour ce joueur, 25 sans souvenir ;
+  - ×3 = ×1 ; F5 / deux sessions identiques ;
+  - pièces 2 → **5 %** ; pioche économe 3 → **4 %** ;
+  - mois terminé puis archivé toujours acquis ;
+  - 2 / 6 / 40 / 61 / 100 effets additionnés exactement ;
+  - budget de dégâts crédité à la somme réelle ;
+  - diagnostics sans écriture ; condition de jour listée.
+- Suites adaptées : `souvenir-effects-81` et `souvenir-effects-v2-81` (contrôle serveur sur la somme réelle > 3 %, excès toujours signalé, 100 % / 250 % = pioche jamais usée), `antibot` et `monthly-events`.
+- Italien : mémoire de traduction mise à jour, 100 %.
+- e2e Chromium `test/e2e/souvenir-uncapped-81.e2e.js` sur une copie de prod (compte de test avec les 61 souvenirs), à 1280 / 390 / 320 :
+  - bornes techniques reçues, en-tête 1,16✨ ;
+  - 11 familles et 2 événements, 61 souvenirs listés ;
+  - aucun plafond affiché, pas de défilement horizontal, 0 erreur JS.
+- Volet admin : non testé dans le navigateur. `adminView()` / `diagnostics()` / `calendarEffects()` ont tourné sur la copie de prod ; `node --check` passe sur admin.js.
+- **Trophées hebdomadaires #100** : ils n'existent pas encore (ticket ouvert). Le test « bonus mensuel + trophée hebdo » n'est donc pas possible. Quand #100 sera livré, ses bonus devront passer par ce même moteur, sans plafond.
+
+### Déploiement
+
+- SHA déployé `4cd0243` (develop = main). Sauvegarde : `dig-20261206-004546-pre-deploy-4cd0243.sqlite`.
+- Copie de prod en `NODE_ENV=production` : empreintes identiques (aucun changement de schéma).
+- Après déploiement :
+  - les 2 domaines répondent 200 avec la version `1.0.0+4cd0243` ;
+  - journal propre, `quick_check` ok, mode on ;
+  - empreintes joueurs identiques à la sauvegarde ;
+  - Chromium invité 1280 / 390 : 0 erreur JS.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep b0f6b10` + redémarrage. Aucune migration.
+- Arrêt d'urgence inchangé : Admin → ✨ Micro-bonus → OFF.
+
+### Changelog joueur
+
+`server/content/changelog/2026-12-06-bonus-souvenirs-sans-plafond.json` (feature, major, inscrits, lien Collection, FR/EN/NL/ES). Publié automatiquement après 10 min de service.
+
+### Test fonctionnel à faire par le propriétaire
+
+1. Avec un compte qui possède plusieurs souvenirs, ouvre **Collection → ✨ Bonus de tes souvenirs**.
+   - Attendu : « Total de tes souvenirs, par effet » avec les sommes (par exemple +x % de pièces sur tous les blocs au-delà de 2 %), aucun « plafonné ».
+   - La liste « Voir le bonus de chaque souvenir » est groupée par mois (Novembre, Noël) et montre chaque souvenir.
+2. Sur l'écran Dig, l'en-tête Dégâts montre base + bonus réel avec ✨ (peut dépasser +0,02 selon le jour et le bloc).
+3. Mine 5–10 minutes normalement. Attendu : aucune suspension ni signalement anti-bot. Les pièces ✨ s'accumulent plus vite si le total dépasse 2 %.
+4. Admin → ✨ Micro-bonus : statut « sans plafond ». Ouvre « 🔎 Diagnostics » et « 📅 Effets à condition de jour » (25 lignes).
+
+### Choix techniques faits seul
+
+- Bornes techniques **finies** plutôt que l'infini. JSON ne transporte pas l'infini, et un onglet resté ouvert avec l'ancien code garde ainsi son ancien plafond au lieu de perdre tout bonus. Au F5, il passe au nouveau code.
+- Contrôles serveur sur la somme possédée **sans tenir compte du jour ni du mode** (borne haute). Un joueur honnête n'est jamais signalé, même juste après un arrêt d'urgence.
+- Un joueur sans pioche économe n'a plus droit aux 3 % gratuits accordés à tous : seul l'arrondi (1 coup) est admis. C'est un signalement seulement, sans sanction.
+
+### Décisions demandées au propriétaire
+
+1. **(Non bloquant) Effets à condition de jour (25)**. Options :
+   - A — les garder tels quels (recommandé pour l'instant : textes déjà publiés, aucun changement silencieux) ;
+   - B — les rendre permanents à valeur réduite (valeur × jours actifs ÷ 7) ;
+   - C — les rendre permanents à pleine valeur (renforcement). B ou C demandent une annonce aux joueurs.
+2. (Toujours ouverte) Compensation en cas de nerf futur. Recommandé : badge cosmétique « Découverte originelle », sans monnaie.
+
+La question sur les plafonds pendant la compétition est **close** : la décision du 05/12 les supprime.
+
+### Reste à faire
+
+- Fiches HUD cliquables des bonus : relève de #108 (ticket ouvert), qui doit lire `MicroBonus` / `playerTotals` sans plafond.
+- Trophées hebdomadaires #100 : même moteur, sans plafond.
+- Recharge accélérée par souvenirs : toujours différée.
+
 ## 0000. Session du 05/12/2026 (~17 h, Bruxelles) — audit d'état, V2 « pioche économe », décimales et ✨ unique
 
 Cette session traite les trois commentaires du propriétaire du 05/12 :
