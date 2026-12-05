@@ -125,9 +125,18 @@ test('sauvegarde / F5 : PV restants fractionnaires repris à l\'identique, ancie
 
 // ── Affichage ─────────────────────────────────────────────────────────────────
 
-test('affichage : entier par défaut, précis avec l\'option (séparateur de la langue), jamais 0 pour un reste positif', () => {
+test('affichage : exact par défaut depuis le 05/12 (au plus 2 décimales, séparateur de la langue), entier sur choix, jamais 0 pour un reste positif', () => {
   const fr = device('fr'), en = device('en');
-  assert.strictEqual(fr.NumFmt.isPrecise(), false, 'OFF par défaut');
+  assert.strictEqual(fr.NumFmt.isPrecise(), true, 'valeurs exactes par défaut (demande du propriétaire du 05/12)');
+  assert.strictEqual(fr.NumFmt.damage(1.25), '1,25');
+  assert.strictEqual(fr.NumFmt.damage(1.5), '1,5');          // pas de zéro inutile
+  assert.strictEqual(fr.NumFmt.damage(2), '2');
+  assert.strictEqual(fr.NumFmt.hp(1234.5), '1234,5');
+  assert.strictEqual(en.NumFmt.damage(1.25), '1.25');
+  assert.strictEqual(en.NumFmt.exact(3.3000000000000003), '3.3');
+  // Arrondi choisi par le joueur (Paramètres) : mémorisé « 0 »
+  fr.NumFmt.setPrecise(false);
+  assert.strictEqual(fr.NumFmt.isPrecise(), false);
   assert.strictEqual(fr.NumFmt.damage(1.25), '1');
   assert.strictEqual(fr.NumFmt.damage(1.5), '2');
   assert.strictEqual(fr.NumFmt.damage(7), '7');
@@ -137,15 +146,7 @@ test('affichage : entier par défaut, précis avec l\'option (séparateur de la 
   assert.strictEqual(fr.NumFmt.hp(12), '12');
   assert.strictEqual(fr.NumFmt.hp(0), '0');
   fr.NumFmt.setPrecise(true);
-  assert.strictEqual(fr.NumFmt.isPrecise(), true);
   assert.strictEqual(fr.NumFmt.damage(1.25), '1,25');
-  assert.strictEqual(fr.NumFmt.damage(1.5), '1,5');          // pas de zéro inutile
-  assert.strictEqual(fr.NumFmt.damage(2), '2');
-  assert.strictEqual(fr.NumFmt.hp(1234.5), '1234,5');
-  assert.strictEqual(en.NumFmt.damage(1.25, true), '1.25');
-  assert.strictEqual(en.NumFmt.exact(3.3000000000000003), '3.3');
-  fr.NumFmt.setPrecise(false);
-  assert.strictEqual(fr.NumFmt.damage(1.25), '1');
 });
 
 test('jeu : option dans Paramètres, scripts chargés, affichage du bloc et des dégâts par NumFmt', () => {

@@ -137,7 +137,7 @@ test('jeu : cases et fiche « ? » avec rareté seulement, résumé par rareté,
   assert.match(sheet, /story: it\.found \?/);
   assert.match(sheet, /lore: it\.found \?/);
   const disc = main.slice(main.indexOf('function _showNextDiscovery('), main.indexOf('function _closeDiscovery('));
-  assert.match(disc, /MicroBonus\.describe\(d\.bonus, lang\)/);
+  assert.match(disc, /MicroBonus\.describe\(\{ \.\.\.d\.bonus, extras: null \}, lang\)/);
   assert.match(disc, /MicroBonus\.stateAt\(d\.bonus/);
   assert.match(disc, /events\.disc_bonus_dup/);
   assert.match(read('public/index.html'), /id="discovery-bonus"/);

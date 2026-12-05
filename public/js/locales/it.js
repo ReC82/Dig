@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 958/958 textes. Absents → français. */
+/* Italian (preview) : 968/968 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -329,12 +329,18 @@ I18n.registerLocale("it", {
   "week_title": "📅 Collezione della settimana"
  },
  "events": {
+  "bonus_carry": "{v} moneta in riserva (accreditata appena arriva a 1)",
   "bonus_count": "{n} ricordo/i con un bonus.",
   "bonus_label": "✨ Bonus",
   "bonus_list": "Vedi il bonus di ogni ricordo",
   "bonus_none": "Ogni ricordo di evento trovato dà un piccolo bonus, sempre o in certi giorni.",
   "bonus_now": "Adesso, su tutti i blocchi: +{dmg} danno per colpo e +{coins}% di monete.",
-  "bonus_rule": "Un solo bonus per tipo di ricordo, anche con più esemplari. Totale limitato a +{dmg} danno per colpo e +{coins}% di monete.",
+  "bonus_now_save": "Piccone parsimonioso: il {save}% dei colpi a piena potenza non consuma carica.",
+  "bonus_raw_coins": "Monete: +{raw}% in totale, limitate a +{cap}%",
+  "bonus_raw_dmg": "Danni: +{raw} in totale, limitati a +{cap}",
+  "bonus_raw_save": "Piccone parsimonioso: {raw}% in totale, limitato a {cap}%",
+  "bonus_rule": "Un solo bonus per tipo di souvenir, anche con più esemplari. Totale limitato a +{dmg} danno per colpo, +{coins}% di monete e {save}% di colpi senza carica.",
+  "bonus_saved": "{n} carica/cariche già risparmiate",
   "bonus_title": "✨ Bonus dei tuoi ricordi",
   "count": "{n} / {total} trovati",
   "disc_bonus": "✨ Bonus sbloccato:",
@@ -688,6 +694,7 @@ I18n.registerLocale("it", {
   "account_deleted": "Questo account è stato eliminato dall'amministrazione: sei stato disconnesso e i progressi su questo dispositivo sono stati cancellati.",
   "ad_bonus": "+{amount} 💰 bonus pubblicità!",
   "boost_activated": "Boost ×{mult} attivo!",
+  "charge_saved_float": "✨ carica risparmiata",
   "chest_float": "📦 FORZIERE!",
   "cloud_resumed": "Progressi ripresi dal server (altro dispositivo o intervento admin).",
   "cloud_save_error": "Salvataggio online impossibile per ora: i tuoi progressi restano salvati su questo dispositivo, nuovo tentativo automatico.",
@@ -703,7 +710,10 @@ I18n.registerLocale("it", {
   "relic_unlocked": "{name} sbloccata!",
   "relic_upgraded": "{name} livello {n}!",
   "save_conflict": "Progressi aggiornati dal server (altro dispositivo o intervento admin).",
-  "skin_activated": "Skin attivata!"
+  "skin_activated": "Skin attivata!",
+  "souvenir_coin_acc": "✨ +{part} (riserva {carry})",
+  "souvenir_coin_credit": "✨ +{part} → +{n} 💰",
+  "souvenir_lt": "< {v}"
  },
  "pickaxe": {
   "blunt": "🪫 Piccone spuntato: 1 danno per colpo — bonus di nuovo attivi tra {time}",
@@ -985,7 +995,7 @@ I18n.registerLocale("it", {
   "notif_type_info": "Informazione",
   "notif_type_success": "Successo",
   "notif_type_warning": "Avviso",
-  "precise_hint": "Danni e PV con i decimali (es. 1,25). Disattivato: valori arrotondati all'intero; i danni reali restano esatti.",
+  "precise_hint": "Danni e PV con i decimali, al massimo due (es. 1,25). Attivo per impostazione predefinita. Disattivato: valori arrotondati all'intero; i danni reali restano esatti.",
   "precise_label": "Mostra i valori precisi",
   "title": "Impostazioni"
  },

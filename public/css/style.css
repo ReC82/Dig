@@ -503,7 +503,7 @@ h1 {
 }
 
 #stat-gems   { color: var(--purple); }
-#stat-damage { color: #f87171; }
+#stat-damage { color: #f87171; white-space: nowrap; }   /* « 1,02✨ » sur une ligne (#81, 05/12) */
 #stat-relics { color: #22d3ee; }
 
 /* ── Boost banner ───────────────────────────── */
@@ -1231,6 +1231,8 @@ h1 {
 .float-text.coin  { color: var(--gold); font-size: 1.15rem; }
 .float-text.gem   { color: var(--purple); font-size: 1.3rem; }
 .float-text.chest { color: #fb923c; font-size: 1.2rem; }
+.float-text.coin-souvenir { color: #fde68a; font-size: 0.85rem; white-space: nowrap; }   /* ✨ unique des souvenirs (#81, 05/12) */
+.float-text.charge-saved  { color: #a7f3d0; font-size: 0.8rem; }
 
 .float-text.achievement {
   color: var(--gold);

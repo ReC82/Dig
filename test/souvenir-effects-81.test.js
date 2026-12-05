@@ -60,7 +60,7 @@ test.after(() => {
 });
 
 test('modèle : « % de pièces » validé, cumul plafonné par effet, dégâts bornés par SOUVENIR_CAPS', () => {
-  assert.deepStrictEqual(MicroBonus.SOUVENIR_CAPS, { damage: 0.02, coinsPct: 2 });
+  assert.deepStrictEqual(MicroBonus.SOUVENIR_CAPS, { damage: 0.02, coinsPct: 2, chargeSavePct: 3 });
   const c = MicroBonus.normalize({ kind: 'coins_pct', value: 0.3, target: { type: 'category', id: 'pierre' } });
   assert.deepStrictEqual(c, { kind: 'coins_pct', value: 0.3, target: { type: 'category', id: 'pierre' }, schedule: {} });
   assert.throws(() => MicroBonus.normalize({ kind: 'coins_pct', value: 6 }), /0.05 à 5 % de pièces/);
@@ -109,7 +109,8 @@ test('barème v1 : effets valides, distincts par rareté, jamais au-dessus du pl
 });
 
 test('attribution : événements publics seulement, un effet par souvenir, figé et idempotent', () => {
-  assert.strictEqual(se.sync(), NOV.items.length);
+  const v2 = NOV.items.filter(i => se.BAREME_V2_EXTRAS[i.rarity]).length;   // second effet v2 (05/12) des rares et plus
+  assert.strictEqual(se.sync(), NOV.items.length + v2);
   assert.strictEqual(se.sync(), 0, 'idempotent');
   const map = se.effectMap();
   assert.strictEqual(map.size, NOV.items.length);
@@ -119,7 +120,7 @@ test('attribution : événements publics seulement, un effet par souvenir, figé
   const first = NOV.items[0];
   conn().prepare(`INSERT INTO monthly_event_items (event_id, id, sort, icon, names, descs, rarity, chance_pct) VALUES (?, 'aaa_nouveau', -1, '🆕', '{"fr":"Nouveau"}', '{"fr":"x"}', ?, 0.1)`)
     .run(NOV.id, first.rarity);
-  assert.strictEqual(se.sync(), 1);
+  assert.strictEqual(se.sync(), 1 + (se.BAREME_V2_EXTRAS[first.rarity] ? 1 : 0));
   const after = se.effectMap();
   for (const [k, v] of JSON.parse(before)) assert.deepStrictEqual(after.get(k), v, k);
   assert.ok(after.has(`${NOV.id}/aaa_nouveau`));
@@ -139,15 +140,16 @@ test('joueur : un bonus par TYPE possédé, doubles sans effet, rien sans souven
   const mine = se.forPlayer(uid);
   assert.strictEqual(mine.enabled, true);
   assert.deepStrictEqual(mine.caps, MicroBonus.SOUVENIR_CAPS);
-  assert.deepStrictEqual(mine.bonuses.map(x => x.source.itemId), [a.id]);
+  assert.deepStrictEqual([...new Set(mine.bonuses.map(x => x.source.itemId))], [a.id]);
+  const perType = mine.bonuses.length;   // 1, ou 2 avec le second effet v2 (rares et plus)
   // 3 exemplaires de plus du même type (#93) : toujours UN bonus
   const ins = conn().prepare(`INSERT INTO souvenir_copies (event_id, item_id, user_id, origin, origin_key, first_owner_id, created_at, owner_since)
     VALUES (?, ?, ?, 'duplicate', ?, ?, '2026-11-06T10:00:00Z', '2026-11-06T10:00:00Z')`);
   for (let k = 0; k < 3; k++) ins.run(NOV.id, a.id, uid, `t81-${k}`, uid);
-  assert.strictEqual(se.forPlayer(uid).bonuses.length, 1);
+  assert.strictEqual(se.forPlayer(uid).bonuses.length, perType);
   // Exemplaire reçu d'un AUTRE type (échange #93) : son bonus s'ajoute
   ins.run(NOV.id, b.id, uid, 't81-b', other);
-  assert.deepStrictEqual(se.forPlayer(uid).bonuses.map(x => x.source.itemId).sort(), [a.id, b.id].sort());
+  assert.deepStrictEqual([...new Set(se.forPlayer(uid).bonuses.map(x => x.source.itemId))].sort(), [a.id, b.id].sort());
   // Aucun souvenir, invité, événement test possédé : rien
   assert.deepStrictEqual(se.forPlayer(other).bonuses, []);
   assert.deepStrictEqual(se.forPlayer(null).bonuses, []);
@@ -192,19 +194,19 @@ test('serveur : borne anti-bot, route joueur, résumé /api/events ; jeu : entr�
   vm.runInContext(`${fs.readFileSync(path.join(ROOT, 'public/js/gameState.js'), 'utf8')}\nthis.GS = GameState;`, ctx);
   ctx.GS.setEventBonuses([{ kind: 'damage_flat', value: 0.02, source: { eventId: 'a_b', itemId: 'c_d' } }, { kind: 'bad' }], { damage: 5, coinsPct: 50 });
   assert.strictEqual(ctx.GS.eventBonuses.length, 1);
-  assert.deepStrictEqual({ ...ctx.GS.eventBonusCaps }, { damage: 0.02, coinsPct: 2 });
+  assert.deepStrictEqual({ ...ctx.GS.eventBonusCaps }, { damage: 0.02, coinsPct: 2, chargeSavePct: 0 });
   ctx.GS.setEventBonuses([], null);
-  assert.deepStrictEqual({ ...ctx.GS.eventBonusCaps }, { damage: 0, coinsPct: 0 });
+  assert.deepStrictEqual({ ...ctx.GS.eventBonusCaps }, { damage: 0, coinsPct: 0, chargeSavePct: 0 });
   // Pièces : report des fractions (fonction réelle du jeu, extraite de main.js)
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
-  const fn = main.slice(main.indexOf('let _souvenirCarry = 0;'), main.indexOf('async function _loadPendingDiscoveries'));
-  const c2 = { MicroBonus, Math, GameState: { eventBonuses: [{ kind: 'coins_pct', value: 0.5, target: { type: 'all' }, schedule: {} }], eventBonusCaps: { coinsPct: 2 }, getCoinBoostMultiplier: () => 1 },
+  const fn = main.slice(main.indexOf('async function _loadSouvenirBonuses'), main.indexOf('async function _loadPendingDiscoveries'));
+  const c2 = { MicroBonus, Math, Number, GameState: { eventBonuses: [{ kind: 'coins_pct', value: 0.5, target: { type: 'all' }, schedule: {} }], eventBonusCaps: { coinsPct: 2 }, getCoinBoostMultiplier: () => 1, microCarry: { coins: 0 } },
     Upgrades: { getRewardMultiplier: () => 1 }, document: { hidden: true } };
   vm.createContext(c2);
   vm.runInContext(`${fn.replace(/^if \(typeof setInterval.*$/m, '')}\nthis.f = _souvenirCoins;`, c2);
   let extra = 0;
-  for (let k = 0; k < 1000; k++) extra += c2.f(5, { id: 'pierre', category: 'pierre' });
+  for (let k = 0; k < 1000; k++) extra += c2.f(5, { id: 'pierre', category: 'pierre' }).whole;
   assert.strictEqual(extra, 25, '+0,5 % de 5 000 pièces = 25, jamais +1 par bloc');
-  assert.strictEqual(c2.f(0, { category: 'coffre' }), 0);
-  assert.match(main, /Math\.ceil\(baseReward \* Upgrades\.getRewardMultiplier\(\) \* GameState\.getCoinBoostMultiplier\(\)\) \+ _souvenirCoins\(baseReward, type\)/);
+  assert.strictEqual(c2.f(0, { category: 'coffre' }).whole, 0);
+  assert.match(main, /const sc = _souvenirCoins\(baseReward, type\);\n\s+const reward = Math\.ceil\(baseReward \* Upgrades\.getRewardMultiplier\(\) \* GameState\.getCoinBoostMultiplier\(\)\) \+ sc\.whole;/);
 });

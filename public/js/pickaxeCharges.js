@@ -19,6 +19,8 @@
  *   capLevel, speedLevel : niveaux des arbres permanents achetés en gemmes
  *   fullHits   : coups à pleine puissance (cumul, contrôle serveur)
  *   refilled   : charges achetées en pièces (cumul, contrôle serveur) ; refillCoins : pièces dépensées
+ *   saved      : coups à pleine puissance gratuits « pioche économe » des souvenirs (#81 v2, cumul, contrôle serveur)
+ *   saveCarry  : report de la pioche économe, dans [0, 1) (déterministe : 2 % = 1 coup gratuit sur 50)
  */
 const PickaxeCharges = {
 
@@ -91,17 +93,25 @@ const PickaxeCharges = {
   /**
    * Coup manuel : consomme une charge si possible et renvoie les dégâts du coup.
    * @param {number} fullDamage  dégâts normaux (GameState.damage)
-   * @returns {{ damage: number, full: boolean, emptied: boolean }}
+   * @param {number} savePct     pioche économe des souvenirs (#81 v2), % de coups gratuits (déjà plafonné)
+   * @returns {{ damage: number, full: boolean, emptied: boolean, saved: boolean }}
    */
-  hit(fullDamage, now = Date.now()) {
-    if (!this.isActive()) return { damage: fullDamage, full: true, emptied: false };
+  hit(fullDamage, now = Date.now(), savePct = 0) {
+    if (!this.isActive()) return { damage: fullDamage, full: true, emptied: false, saved: false };
     const p = GameState.pickaxe;
-    if (!this.isFull(now)) return { damage: 1, full: false, emptied: false };
-    p.charges -= 1;
+    if (!this.isFull(now)) return { damage: 1, full: false, emptied: false, saved: false };
+    let saved = false;
+    if (savePct > 0 && typeof MicroBonus !== 'undefined') {
+      const st = MicroBonus.chargeSaveStep(p.saveCarry, savePct);
+      p.saveCarry = st.carry;
+      saved = st.free;
+    }
+    if (saved) p.saved = (p.saved || 0) + 1;
+    else p.charges -= 1;
     p.fullHits = (p.fullHits || 0) + 1;
     let emptied = false;
     if (p.charges < 1) { p.depleted = true; emptied = true; }
-    return { damage: fullDamage, full: true, emptied };
+    return { damage: fullDamage, full: true, emptied, saved };
   },
 
   /** Millisecondes avant le retour des bonus (0 si la pioche n'est pas émoussée). */

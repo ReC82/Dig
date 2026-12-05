@@ -16055,14 +16055,17 @@ function renderSouvenirEffects(d) {
   _se = d;
   const on = d.mode === 'on';
   const st = document.getElementById('se-status');
-  st.textContent = on ? `✅ ACTIF EN JEU — barème ${d.version} : chaque type de souvenir possédé donne son effet, cumul plafonné à +${seFr(d.caps.damage)} dégât par coup et +${seFr(d.caps.coinsPct)} % de pièces.`
+  st.textContent = on ? `✅ ACTIF EN JEU — barème ${d.version}${d.versionV2 ? ` + ${d.versionV2} (pioche économe des rares, épiques, légendaires)` : ''} : chaque type de souvenir possédé donne son effet, cumul plafonné à +${seFr(d.caps.damage)} dégât par coup, +${seFr(d.caps.coinsPct)} % de pièces${d.caps.chargeSavePct ? ` et ${seFr(d.caps.chargeSavePct)} % de coups sans charge` : ''}.`
     : '⛔ ARRÊTÉ — aucun bonus de souvenir n\'est appliqué en jeu.';
   const btn = document.getElementById('btn-se-toggle');
   btn.textContent = on ? '⛔ Arrêter tous les bonus de souvenirs (OFF)' : '✅ Réactiver les bonus de souvenirs (ON)';
   btn.className = on ? 'btn btn-danger' : 'btn btn-primary';
   document.getElementById('se-rules').textContent = 'Règles : un seul bonus par TYPE de souvenir possédé (×1 ou ×20 = même bonus) ; jamais pour un objet non découvert, un événement « test » ou les collections hebdomadaires ; '
-    + 'effets : dégâts ajoutés au coup MANUEL (pas l\'Auto-Dig) ou % de pièces des blocs ; aucun effet sur gemmes, fragments, coffres, chances des souvenirs, classement direct ou anti-bot. '
-    + `Pire écart simulé de blocs détruits à la main : +${seFr(d.simulation.worstBlocksPct)} %.`;
+    + 'effets : dégâts ajoutés au coup MANUEL (pas l\'Auto-Dig), % de pièces des blocs, ou (v2, 05/12) pioche économe : une part des coups manuels à pleine puissance ne consomme pas de charge (déterministe, contrôlé par le serveur) ; '
+    + 'aucun effet sur gemmes, fragments, coffres, chances des souvenirs, classement direct ou anti-bot. '
+    + `Pire écart simulé de blocs détruits à la main : +${seFr(d.simulation.worstBlocksPct)} %.`
+    + (d.chargeSave ? ` Pioche économe (réserve ${seFr(d.chargeSave.config.capacity)} charges, 1 toutes les ${seFr(d.chargeSave.config.regenSeconds)} s, pioche 3 dégâts) — dégâts manuels en plus sur la séance : `
+      + d.chargeSave.rows.map(r => `${r.label} : ${r.cells.map(c => `${seFr(c.savePct)} % → ${sePct(c.moreDamagePct)}`).join(', ')}`).join(' ; ') + '.' : '');
   const sim = document.getElementById('se-sim');
   sim.textContent = '';
   for (const r of d.simulation.table) {

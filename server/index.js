@@ -2443,14 +2443,20 @@ app.get('/api/events', limit.news, eventRoute('GET /api/events', req => {
   const view = monthlyEvents.publicView(req.session.userId || null);
   // #81 (04/12) : effet EN JEU de chaque souvenir POSSÉDÉ (jamais d'un objet non découvert), un par type
   const mine = souvenirEffects.forPlayer(req.session.userId || null);
-  const byKey = new Map(mine.bonuses.map(b => [`${b.source.eventId}/${b.source.itemId}`, b]));
+  // Liste à plat (effet principal puis second effet v2 « pioche économe », même source) → un bonus par fiche
+  const byKey = new Map();
+  for (const b of mine.bonuses) {
+    const k = `${b.source.eventId}/${b.source.itemId}`;
+    const e = { kind: b.kind, value: b.value, target: b.target, schedule: b.schedule };
+    if (!byKey.has(k)) byKey.set(k, e); else (byKey.get(k).extras ??= []).push(e);
+  }
   for (const ev of [...view.active, ...view.souvenirs]) {
     for (const it of ev.items) {
       const b = it.found && byKey.get(`${ev.id}/${it.id}`);
-      if (b) it.bonus = { kind: b.kind, value: b.value, target: b.target, schedule: b.schedule };
+      if (b) it.bonus = b;
     }
   }
-  view.souvenirBonus = { enabled: mine.enabled, caps: mine.caps, count: mine.bonuses.length };
+  view.souvenirBonus = { enabled: mine.enabled, caps: mine.caps, count: byKey.size };   // souvenirs (types) avec un bonus, pas d'effets
   return view;
 }));
 // Bonus des souvenirs possédés appliqués par le jeu (#81, 04/12) : un par TYPE, cumul plafonné ; invité ou mode OFF → []

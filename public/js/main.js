@@ -594,7 +594,14 @@ function renderStats() {
   elRelics.textContent = GameState.relicFragments;
   elDepth.textContent  = t('stats.depth_val', { n: GameState.depth });
   // Pioche émoussée (#71) : 1 dégât par coup tant que la réserve n'est pas revenue au seuil
-  elDamage.textContent = PickaxeCharges.isActive() && GameState.pickaxe.depleted ? '1 🪫' : NumFmt.damage(GameState.damage);   // arrondi à l'affichage seulement (#81)
+  // Dégâts réels du prochain coup sur CE bloc, bonus des souvenirs compris (05/12), au plus 2 décimales ; ✨ si un souvenir y contribue
+  {
+    const full = Blocks.current && GameState.eventBonuses.length
+      ? MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.damage })
+      : GameState.damage;
+    elDamage.textContent = PickaxeCharges.isActive() && GameState.pickaxe.depleted ? '1 🪫'
+      : `${NumFmt.damage(full)}${full > GameState.damage ? '✨' : ''}`;
+  }
 
   // Pioche : indicateur visuel du skin actif
   const skin = GameState.monetization.pickaxeSkin;
@@ -1278,26 +1285,50 @@ function _queueDiscoveries(list) {
 // ── Bonus des souvenirs possédés (#81, décision du propriétaire du 04/12) ──────
 // Calculés par le serveur (un par TYPE possédé, mode global OFF → aucun) ; rechargés au démarrage,
 // après chaque découverte et toutes les 10 minutes (autre appareil, échange #93, arrêt d'urgence).
-let _souvenirCarry = 0;
 async function _loadSouvenirBonuses() {
   if (!_account) { GameState.setEventBonuses([], null); return; }
   let res;
   try { res = await _apiFetch('GET', '/api/me/souvenir-bonuses'); } catch (_) { return; }
-  if (res && res.ok && Array.isArray(res.data.bonuses)) GameState.setEventBonuses(res.data.bonuses, res.data.caps);
+  if (res && res.ok && Array.isArray(res.data.bonuses)) {
+    GameState.setEventBonuses(res.data.bonuses, res.data.caps);
+    try { renderStats(); } catch (_) { /* jeu pas encore affiché : l'en-tête sera rendu au démarrage */ }
+  }
 }
 if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden) _loadSouvenirBonuses(); }, 600_000);
 
 /**
  * Pièces en plus d'un bloc détruit (bonus « % de pièces » des souvenirs, plafonné) : la fraction est
- * reportée sur les blocs suivants, jamais arrondie vers le haut (+0,2 % sur 5 pièces ≠ +1 pièce).
+ * reportée sur les blocs suivants, jamais arrondie vers le haut (+0,2 % sur 5 pièces ≠ +1 pièce). Le
+ * report est SAUVEGARDÉ (GameState.microCarry, 05/12) : rien n'est perdu au F5 ni en changeant d'appareil.
+ * @returns {{ part: number, whole: number, carry: number }} gain calculé du bloc, pièces entières
+ *          créditées maintenant, fraction restant en réserve (toujours < 1)
  */
 function _souvenirCoins(baseReward, type) {
   const pct = MicroBonus.coinsPct(GameState.eventBonuses, { block: type, cap: GameState.eventBonusCaps.coinsPct });
-  if (!(pct > 0) || !(baseReward > 0)) return 0;
-  _souvenirCarry += baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * pct / 100;
-  const whole = Math.floor(_souvenirCarry + 1e-9);
-  _souvenirCarry -= whole;
-  return whole;
+  if (!(pct > 0) || !(baseReward > 0)) return { part: 0, whole: 0, carry: GameState.microCarry.coins };
+  const part = baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * pct / 100;
+  let carry = (Number(GameState.microCarry.coins) || 0) + part;
+  const whole = Math.floor(carry + 1e-9);
+  carry = Math.max(0, carry - whole);
+  GameState.microCarry.coins = carry < 1 ? carry : 0;
+  return { part, whole, carry: GameState.microCarry.coins };
+}
+
+/**
+ * Gain des souvenirs affiché pendant le minage (05/12) : UNE seule étiquette ✨ pour la somme des bonus
+ * de pièces des souvenirs (distincte du Sac et des boosts, déjà dans le « +N 💰 »), au plus 2 décimales.
+ * Jamais « +0,00 » : sous 0,01, « < 0,01 » ; la réserve explique que la fraction n'est pas perdue.
+ */
+let _souvenirFloatMs = 0;
+function _souvenirCoinFloat(sc, cx, cy) {
+  if (!(sc.part > 0)) return;
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (!sc.whole && now - _souvenirFloatMs < 400) return;   // pression de clics : pas d'empilement d'étiquettes
+  _souvenirFloatMs = now;
+  const part = sc.part >= 0.005 ? NumFmt.exact(sc.part) : t('notif.souvenir_lt', { v: NumFmt.exact(0.01) });
+  const text = sc.whole > 0 ? t('notif.souvenir_coin_credit', { part, n: sc.whole })
+    : t('notif.souvenir_coin_acc', { part, carry: NumFmt.exact(Math.floor(sc.carry * 100) / 100) });
+  spawnFloatText(text, 'coin coin-souvenir', cx - 10, cy - 52);
 }
 
 async function _loadPendingDiscoveries() {
@@ -1344,7 +1375,7 @@ function _showNextDiscovery() {
   if (d.bonus && typeof MicroBonus !== 'undefined') {
     const lang = I18n.getCurrent();
     let effect = '', state = null;
-    try { effect = MicroBonus.describe(d.bonus, lang); state = MicroBonus.stateAt(d.bonus, Date.now(), lang); } catch (_) { effect = ''; }
+    try { effect = MicroBonus.describe({ ...d.bonus, extras: null }, lang); state = MicroBonus.stateAt(d.bonus, Date.now(), lang); } catch (_) { effect = ''; }
     if (effect) {
       const head = document.createElement('p');
       head.className = 'disc-bonus-head';
@@ -1358,6 +1389,16 @@ function _showNextDiscovery() {
         st.className = `disc-bonus-state disc-bonus-${state.code}`;
         st.textContent = state.text;
         bonusBox.appendChild(st);
+      }
+      // Second effet v2 « pioche économe » (05/12) : sa ligne et son propre état
+      for (const x of Array.isArray(d.bonus.extras) ? d.bonus.extras : []) {
+        let txt = '';
+        try { txt = MicroBonus.describeWithState(x, lang, Date.now()); } catch (_) { txt = ''; }
+        if (!txt) continue;
+        const p = document.createElement('p');
+        p.className = 'disc-bonus-effect disc-bonus-extra';
+        p.textContent = `+ ${txt}`;
+        bonusBox.appendChild(p);
       }
       bonusBox.hidden = false;
     }
@@ -1475,18 +1516,32 @@ function _souvenirBonusSummary(d, lang) {
   let body;
   if (!owned.length) body = `<p class="badges-note">${escapeHtml(t('events.bonus_none'))}</p>`;
   else {
-    const list = owned.map(o => o.it.bonus);
-    const dmg = MicroBonus.total(list, { block: null, kind: 'damage_flat', cap: GameState.eventBonusCaps.damage || sb.caps.damage });
-    const coins = MicroBonus.coinsPct(list, { block: null, cap: GameState.eventBonusCaps.coinsPct || sb.caps.coinsPct });
+    const list = owned.flatMap(o => [o.it.bonus, ...(Array.isArray(o.it.bonus.extras) ? o.it.bonus.extras : [])]);
+    const caps = { damage: GameState.eventBonusCaps.damage || sb.caps.damage, coinsPct: GameState.eventBonusCaps.coinsPct || sb.caps.coinsPct,
+      chargeSavePct: GameState.eventBonusCaps.chargeSavePct || sb.caps.chargeSavePct || 0 };
+    const dmg = MicroBonus.total(list, { block: null, kind: 'damage_flat', cap: caps.damage });
+    const coins = MicroBonus.coinsPct(list, { block: null, cap: caps.coinsPct });
+    const save = MicroBonus.chargeSavePct(list, { block: null, cap: caps.chargeSavePct });
+    // Brut (05/12) : somme active maintenant SANS plafond, montrée seulement quand le plafond retient quelque chose
+    const raw = kind => MicroBonus.total(list, { block: null, kind });
+    const capped = [['damage_flat', dmg, 'events.bonus_raw_dmg'], ['coins_pct', coins, 'events.bonus_raw_coins'], ['charge_save_pct', save, 'events.bonus_raw_save']]
+      .filter(([k, v]) => raw(k) > v).map(([k, v, key]) => t(key, { raw: fmt(raw(k)), cap: fmt(v) }));
+    const saved = Number(GameState.pickaxe?.saved) || 0;
+    const carry = Number(GameState.microCarry?.coins) || 0;
     const rows = owned.map(o => {
-      const st = MicroBonus.stateAt(o.it.bonus, Date.now(), lang);
-      return `<li><b>${escapeHtml(_badgeText(o.it.names))}</b> — ${escapeHtml(MicroBonus.describe(o.it.bonus, lang))} <span class="fm-note">(${escapeHtml(st.text)})</span></li>`;
+      return `<li><b>${escapeHtml(_badgeText(o.it.names))}</b> — ${escapeHtml(MicroBonus.describeWithState(o.it.bonus, lang, Date.now()))}</li>`;
     }).join('');
-    body = `<p class="badges-note">${escapeHtml(t('events.bonus_count', { n: owned.length }))} ${escapeHtml(t('events.bonus_now', { dmg: fmt(dmg), coins: fmt(coins) }))}</p>`
+    body = `<p class="badges-note">${escapeHtml(t('events.bonus_count', { n: owned.length }))} ${escapeHtml(t('events.bonus_now', { dmg: fmt(dmg), coins: fmt(coins) }))}`
+      + `${save > 0 ? ` ${escapeHtml(t('events.bonus_now_save', { save: fmt(save) }))}` : ''}</p>`
+      + (capped.length ? `<p class="badges-note">${escapeHtml(capped.join(' · '))}</p>` : '')
+      + (saved > 0 || carry >= 0.01 ? `<p class="badges-note">${escapeHtml([
+        ...(saved > 0 ? [t('events.bonus_saved', { n: saved })] : []),
+        ...(carry >= 0.01 ? [t('events.bonus_carry', { v: fmt(Math.floor(carry * 100) / 100) })] : []),
+      ].join(' · '))}</p>` : '')
       + `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_list'))}</summary><ul>${rows}</ul></details>`;
   }
   return `<section class="souvenir-bonus" id="souvenir-bonus"><h3 class="collection-series-title">${escapeHtml(t('events.bonus_title'))}</h3>${body}`
-    + `<p class="badges-note">${escapeHtml(t('events.bonus_rule', { dmg: fmt(sb.caps.damage), coins: fmt(sb.caps.coinsPct) }))}</p></section>`;
+    + `<p class="badges-note">${escapeHtml(t('events.bonus_rule', { dmg: fmt(sb.caps.damage), coins: fmt(sb.caps.coinsPct), save: fmt(sb.caps.chargeSavePct ?? 3) }))}</p></section>`;
 }
 
 /** Fiche dédiée d'un objet d'événement (#39, recette 03/11) : même fenêtre que les objets de collection. */
@@ -1509,7 +1564,7 @@ function showEventItemSheet(ev, it, active, opener) {
     // #81 (04/12) : bonus en jeu de ce souvenir, seulement s'il est possédé (jamais pour un « ? »)
     extra: [
       ...(it.found && it.bonus ? [{ label: t('events.bonus_label'),
-        text: `${MicroBonus.describe(it.bonus, lang)} (${MicroBonus.stateAt(it.bonus, Date.now(), lang).text})` }] : []),
+        text: MicroBonus.describeWithState(it.bonus, lang, Date.now()) }] : []),   // état de chaque effet (second effet v2 compris)
       // #93 (04/12) : provenance de chaque exemplaire et règle des doubles, seulement au-delà de ×1
       ...(it.found && it.qty > 1 ? [
         { label: t('events.prov_label'), text: [
@@ -4758,11 +4813,13 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
 
   } else {
     // ── Bloc normal ────────────────────────────────────────────────────────
-    const reward = Math.ceil(baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier()) + _souvenirCoins(baseReward, type);
+    const sc = _souvenirCoins(baseReward, type);
+    const reward = Math.ceil(baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier()) + sc.whole;
     GameState.addCoins(reward);
     GameState.recordDestroy(reward, type);
 
     spawnFloatText(t('notif.coin_float', { amount: reward }), 'coin', cx + 14, cy - 24);
+    _souvenirCoinFloat(sc, cx, cy);   // ✨ unique : part des souvenirs, réserve ou pièce créditée (#81, 05/12)
     if (type.isGem) spawnFloatText(t('notif.gem_float'), 'gem', cx, cy - 55);
     handleQuestsCompleted(Quests.checkAll());
     updateDailyBadge();
@@ -4778,6 +4835,7 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   }
 }
 
+let _saveFloatMs = 0;
 function onBlockHit(cx, cy, ev) {
   if (blockAnimating || Save.disabled) return;   // page sans la main (#18, #35) : aucun coup
   if (discoveryOpen()) return;   // fenêtre de découverte d'un souvenir ouverte (#56) : aucun coup compté dessous
@@ -4823,7 +4881,9 @@ function onBlockHit(cx, cy, ev) {
   // Pioche à charges (#71) : 1 charge par coup à pleine puissance ; émoussée = 1 dégât, sans bonus.
   // Bonus des souvenirs d'événements possédés (#81, 04/12) : un par type, cumul plafonné (+0,02 au plus)
   const full = MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.damage });
-  const strike = PickaxeCharges.hit(full);
+  // Pioche économe (#81 v2, 05/12) : une part des coups à pleine puissance ne consomme pas de charge
+  const savePct = MicroBonus.chargeSavePct(GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.chargeSavePct });
+  const strike = PickaxeCharges.hit(full, Date.now(), savePct);
   const destroyed = Blocks.hit(strike.damage);
 
   elBlock.classList.remove('anim-hit');
@@ -4832,6 +4892,10 @@ function onBlockHit(cx, cy, ev) {
   elBlock.addEventListener('animationend', () => elBlock.classList.remove('anim-hit'), { once: true });
 
   spawnFloatText(t('notif.damage_float', { amount: NumFmt.damage(strike.damage) }), strike.full ? 'dmg' : 'dmg dmg-blunt', cx, cy);
+  if (strike.saved) {   // coup gratuit de la pioche économe : signalé au plus une fois par seconde
+    const now = performance.now();
+    if (now - _saveFloatMs > 1000) { _saveFloatMs = now; spawnFloatText(t('notif.charge_saved_float'), 'coin-souvenir charge-saved', cx - 20, cy + 26); }
+  }
   if (strike.emptied) {
     _pickWasBlunt = true;
     showAchievement('🪫', t('pickaxe.emptied_toast', { n: PickaxeCharges.resumeAt(), time: _fmtWait(PickaxeCharges.msUntilResume()) }), 'warning');

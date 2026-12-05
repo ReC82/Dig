@@ -964,7 +964,10 @@ const MAX_PENDING_DISCOVERIES = 10;
  */
 function _discoveryBonus(ev, it, effects) {
   try {
-    if (effects) { const e = effects.get(`${ev.id}/${it.id}`); return e ? { kind: e.kind, value: e.value, target: e.target, schedule: e.schedule } : null; }
+    if (effects) {
+      const e = effects.get(`${ev.id}/${it.id}`);
+      return e ? { kind: e.kind, value: e.value, target: e.target, schedule: e.schedule, ...(e.extras?.length ? { extras: e.extras } : {}) } : null;
+    }
     return require('./souvenirEffects').effectForItem(ev.id, it.id);
   } catch (_) { return null; }   // module des effets indisponible : la fenêtre s'affiche sans bonus, jamais d'erreur au minage
 }
