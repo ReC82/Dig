@@ -2071,6 +2071,62 @@
    "by": "claude-opus-5-5",
    "at": "2026-12-04T17:28:38.528Z"
   },
+  "collection.reward_complete": {
+   "text": "Collezione completa! La ricompensa segreta si sblocca qui.",
+   "src": "ad22d99de7ca",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "collection.reward_complete_story": {
+   "text": "Bravo, hai trovato tutti gli oggetti di questa settimana! La tua ricompensa segreta si svela qui, una sola volta, appena viene sbloccata.",
+   "src": "c5d341873d71",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "collection.reward_locked": {
+   "text": "Completa i {total} oggetti per sbloccarla",
+   "src": "9df12278c6db",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "collection.reward_note": {
+   "text": "Questa casella non conta nel totale e non si trova scavando.",
+   "src": "315c048755a6",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "collection.reward_progress": {
+   "text": "{n}/{total} oggetti trovati",
+   "src": "be258b5961fd",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "collection.reward_story": {
+   "text": "Trova i {total} oggetti diversi di questa settimana per sbloccare un oggetto esclusivo e la sua ricompensa. Il contenuto resta segreto fino ad allora.",
+   "src": "41c53a274376",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "collection.reward_title": {
+   "text": "🎁 Ricompensa segreta",
+   "src": "7ac8187f1b18",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "collection.reward_unlocked": {
+   "text": "Sbloccata — collezione completa!",
+   "src": "e3534ef5e7df",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
   "collection.series_origins": {
    "text": "Collezione delle origini",
    "src": "0914c3bc6091",
@@ -2126,6 +2182,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5",
    "at": "2026-12-04T12:19:56.924Z"
+  },
+  "collection.week_unique": {
+   "text": "{total} oggetti diversi da scoprire · un solo esemplare di ciascuno",
+   "src": "fa227267cda0",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
   },
   "events.bonus_carry": {
    "text": "{v} moneta in riserva (accreditata appena arriva a 1)",
@@ -2392,6 +2455,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #93, 04/12, relu)",
    "at": "2026-12-04T16:57:39.450Z"
+  },
+  "events.owned_one": {
+   "text": "Posseduto ×1",
+   "src": "b9b14618c0e5",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
   },
   "events.prov_found": {
    "text": "scoperto il {date}",
@@ -3632,6 +3702,27 @@
    "by": "claude-opus-5-5 (session #78, relu)",
    "at": "2026-11-05T17:00:00.000Z"
   },
+  "help.topics.monthly.more1": {
+   "text": "Gli scambi di doppioni tra giocatori arriveranno più avanti: non sono ancora aperti.",
+   "src": "dd5bc9fbe0f7",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "help.topics.monthly.short": {
+   "text": "Durante l'evento del mese puoi trovare ricordi esclusivi scavando; li conservi dopo la fine del mese. Ogni tipo di ricordo dà un bonus permanente che si somma a quelli degli altri tipi, compresi quelli dei mesi passati. Solo questi ricordi si possono avere in più esemplari, entro un limite per tipo, e un doppione non moltiplica il bonus.",
+   "src": "8e6a7ec519af",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "help.topics.monthly.title": {
+   "text": "Ricordi del mese",
+   "src": "891066d30e18",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
   "help.topics.pickaxe.more1": {
    "text": "Più scendi, più PV hanno i blocchi: ricordati di potenziare il piccone regolarmente.",
    "src": "c6c0fb2b620f",
@@ -3785,6 +3876,27 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #78, relu)",
    "at": "2026-11-05T17:00:00.000Z"
+  },
+  "help.topics.weekly.more1": {
+   "text": "La casella grande non conta nel totale e non si trova scavando.",
+   "src": "9cd25e79f8d7",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "help.topics.weekly.short": {
+   "text": "Ogni settimana (una stagione) ci sono 7 oggetti diversi da scoprire scavando, ciascuno in un solo esemplare: nessun doppione. Trovali tutti e 7 per sbloccare la ricompensa segreta della casella grande, svelata solo in quel momento. Gli oggetti vinti restano tuoi e si possono consultare anche dopo la fine della stagione.",
+   "src": "89f41ee5c669",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
+  },
+  "help.topics.weekly.title": {
+   "text": "Collezione della settimana",
+   "src": "5c28bc0e0652",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T21:20:31.613Z"
   },
   "install.btn_close": {
    "text": "Chiudi",

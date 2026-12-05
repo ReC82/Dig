@@ -110,7 +110,7 @@ test('? contextuels : présents aux bons endroits et reliés à une rubrique exi
   const upg = main.match(/const UPGRADE_HELP = \{([^}]*)\}/)[1];
   used.push(...[...upg.matchAll(/:\s*'(\w+)'/g)].map(m => m[1]));
   for (const id of used) assert.ok(ids.has(id), `rubrique inconnue : ${id}`);
-  for (const id of ['collection', 'events', 'relics', 'season', 'ranking', 'pickaxe', 'autodig', 'gems', 'fragments', 'chests', 'daily', 'missions', 'badges', 'leagues', 'upgrades'])
+  for (const id of ['collection', 'weekly', 'monthly', 'relics', 'season', 'ranking', 'pickaxe', 'autodig', 'gems', 'fragments', 'chests', 'daily', 'missions', 'badges', 'leagues', 'upgrades'])
     assert.ok(used.includes(id), `? manquant : ${id}`);
   // Les titres statiques gardent leur texte traduit dans un <span> (applyTranslations ne doit pas effacer le ?)
   assert.ok(!/data-i18n="[^"]+"[^>]*>[^<]*<button[^>]*help-tip-btn/.test(html.replace(/<span data-i18n/g, '')));

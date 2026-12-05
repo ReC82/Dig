@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1067/1067 textes. Absents → français. */
+/* Italian (preview) : 1083/1083 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -319,6 +319,14 @@ I18n.registerLocale("it", {
   "rarity_summary": "Rarità della collezione: trovati / totale",
   "ref_any_day": "Trovabile ogni giorno della settimana, non solo quel giorno.",
   "ref_day": "Giorno di riferimento: {date}",
+  "reward_complete": "Collezione completa! La ricompensa segreta si sblocca qui.",
+  "reward_complete_story": "Bravo, hai trovato tutti gli oggetti di questa settimana! La tua ricompensa segreta si svela qui, una sola volta, appena viene sbloccata.",
+  "reward_locked": "Completa i {total} oggetti per sbloccarla",
+  "reward_note": "Questa casella non conta nel totale e non si trova scavando.",
+  "reward_progress": "{n}/{total} oggetti trovati",
+  "reward_story": "Trova i {total} oggetti diversi di questa settimana per sbloccare un oggetto esclusivo e la sua ricompensa. Il contenuto resta segreto fino ad allora.",
+  "reward_title": "🎁 Ricompensa segreta",
+  "reward_unlocked": "Sbloccata — collezione completa!",
   "series_origins": "Collezione delle origini",
   "to_discover": "Da scoprire",
   "unknown_archived": "Questo oggetto apparteneva a una stagione conclusa: non è stato trovato in tempo.",
@@ -326,7 +334,8 @@ I18n.registerLocale("it", {
   "unknown_title": "Oggetto non scoperto",
   "week_days": "Un oggetto per ogni giorno della settimana — tutti trovabili dal lunedì alla domenica.",
   "week_none": "Nessuna collezione questa settimana.",
-  "week_title": "📅 Collezione della settimana"
+  "week_title": "📅 Collezione della settimana",
+  "week_unique": "{total} oggetti diversi da scoprire · un solo esemplare di ciascuno"
  },
  "events": {
   "bonus_carry": "{v} moneta in riserva (accreditata appena arriva a 1)",
@@ -367,6 +376,7 @@ I18n.registerLocale("it", {
   "lore_title": "Perché questo oggetto?",
   "lore_yearly": "Ogni anno il {date}",
   "owned": "Posseduto ×{n} · doppioni disponibili ×{d}",
+  "owned_one": "Posseduto ×1",
   "prov_found": "scoperto il {date}",
   "prov_label": "Provenienza",
   "prov_mined": "doppione trovato scavando il {date}",
@@ -613,6 +623,11 @@ I18n.registerLocale("it", {
     "short": "Ogni giorno la scheda {tab_daily} propone alcune missioni brevi: rompere blocchi, guadagnare monete… Quando una missione è completata, tocca «{btn_claim}» per ricevere la ricompensa. Il giorno dopo arrivano nuove missioni.",
     "title": "Missioni del giorno"
    },
+   "monthly": {
+    "more1": "Gli scambi di doppioni tra giocatori arriveranno più avanti: non sono ancora aperti.",
+    "short": "Durante l'evento del mese puoi trovare ricordi esclusivi scavando; li conservi dopo la fine del mese. Ogni tipo di ricordo dà un bonus permanente che si somma a quelli degli altri tipi, compresi quelli dei mesi passati. Solo questi ricordi si possono avere in più esemplari, entro un limite per tipo, e un doppione non moltiplica il bonus.",
+    "title": "Ricordi del mese"
+   },
    "pickaxe": {
     "more1": "Più scendi, più PV hanno i blocchi: ricordati di potenziare il piccone regolarmente.",
     "more2": "Il livello del piccone e i danni per colpo sono indicati in alto sullo schermo.",
@@ -648,6 +663,11 @@ I18n.registerLocale("it", {
     "more2": "La stessa pagina offre anche i forzieri di stagione e i tuoi obiettivi.",
     "short": "La scheda {tab_upgrades} offre potenziamenti pagati in monete: il Piccone (danni), la Fortuna (blocchi rari), la Sacca (ricompense), l'Auto-Dig (danni automatici) e altri strumenti. Ogni livello costa più del precedente.",
     "title": "Potenziamenti"
+   },
+   "weekly": {
+    "more1": "La casella grande non conta nel totale e non si trova scavando.",
+    "short": "Ogni settimana (una stagione) ci sono 7 oggetti diversi da scoprire scavando, ciascuno in un solo esemplare: nessun doppione. Trovali tutti e 7 per sbloccare la ricompensa segreta della casella grande, svelata solo in quel momento. Gli oggetti vinti restano tuoi e si possono consultare anche dopo la fine della stagione.",
+    "title": "Collezione della settimana"
    }
   }
  },

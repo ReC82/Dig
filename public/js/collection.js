@@ -8,7 +8,7 @@
  * l'identique les 8 trouvailles ci-dessous (mêmes blocs, profondeurs, chances et ordre) dans la
  * série permanente « origines ». Une série rattachée à une saison ne donne ses objets que pendant
  * cette saison ; ensuite elle reste consultable dans les archives.
- * Date et quantité trouvées : GameState.collectionMeta { id: { at, n, season } } (absent pour les
+ * Date trouvée : GameState.collectionMeta { id: { at, n: 1, season } } (un seul exemplaire ; absent pour les
  * objets trouvés avant #39 : la date n'est pas inventée).
  */
 const Collection = {
@@ -212,14 +212,18 @@ const Collection = {
     return !!series && series.seasonId != null && series.seasonId !== this.currentSeasonId();
   },
 
-  /** Ajoute un objet à la collection et note date, quantité et saison (#39). */
+  /**
+   * Ajoute un objet à la collection et note date et saison (#39). Strictement unique (décision du 05/12) :
+   * un objet déjà possédé n'est jamais ajouté une seconde fois (aucune copie, date et saison d'origine
+   * conservées). Les doubles n'existent que pour les souvenirs du mois (#93, côté serveur).
+   * @returns {boolean} true si l'objet est nouveau
+   */
   add(id, now = Date.now()) {
-    if (!GameState.collection.includes(id)) GameState.collection.push(id);
     if (!GameState.collectionMeta || typeof GameState.collectionMeta !== 'object') GameState.collectionMeta = {};
-    const prev = GameState.collectionMeta[id];
-    GameState.collectionMeta[id] = prev
-      ? { ...prev, n: (prev.n || 1) + 1 }
-      : { at: now, n: 1, season: this.currentSeasonId() };
+    if (GameState.collection.includes(id)) return false;
+    GameState.collection.push(id);
+    if (!GameState.collectionMeta[id]) GameState.collectionMeta[id] = { at: now, n: 1, season: this.currentSeasonId() };
+    return true;
   },
 
   /**

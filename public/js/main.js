@@ -1455,7 +1455,7 @@ async function renderEvents() {
   try { res = await _apiFetch('GET', '/api/events'); } catch (_) { res = null; }
   if (req !== _eventsReq) return;
   const d = res && res.ok ? res.data : null;
-  if (!d || (!d.active.length && !d.upcoming.length && !d.souvenirs.length)) { el.innerHTML = ''; el.hidden = true; _syncSouvenirsGuide(); return; }
+  if (!d || (!d.active.length && !d.upcoming.length && !d.souvenirs.length)) { el.innerHTML = ''; el.hidden = true; return; }
   el.hidden = false;
   const lang = I18n.getCurrent();
   const fmtDate = iso => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' });
@@ -1471,7 +1471,8 @@ async function renderEvents() {
       + `<div class="find-icon">${icon}</div><div class="find-name">${escapeHtml(name)}</div>`
       + `<div class="find-rar" aria-hidden="true">${escapeHtml(rarLabel)}</div>`
       + (it.found && it.bonus ? `<span class="find-bonus" title="${escapeHtml(MicroBonus.describe(it.bonus, lang))}" aria-hidden="true">✨</span>` : '')
-      + (it.found && it.qty > 1 ? `<span class="find-qty" aria-label="${escapeHtml(t('events.owned', { n: it.qty, d: it.qty - 1 }))}">×${Number(it.qty)}</span>` : '') + '</button>';
+      // #93 + décision du 05/12 : ×1, ×2, ×3… affiché pour chaque souvenir possédé, ×1 compris (jamais en collection hebdomadaire)
+      + (it.found ? `<span class="find-qty" aria-label="${escapeHtml(_ownedLabel(it.qty))}">×${Math.max(1, Number(it.qty) || 1)}</span>` : '') + '</button>';
   };
   // Compte « trouvés / total » par rareté de l'événement EN COURS : types publiés disponibles (pas les propositions,
   // pas un objet retiré du tirage) ; un double ne compte pas deux fois (un élément par type). Rien de codé en dur.
@@ -1494,8 +1495,9 @@ async function renderEvents() {
     html += `<h3 class="collection-archives-title">${escapeHtml(t('events.souvenirs'))}</h3>`;
     for (const ev of d.souvenirs) html += section(ev, `${ev.icon} ${_badgeText(ev.names)} · ${ev.items.length}`, '');
   }
-  el.innerHTML = `<div class="section-divider"><span>${UiIcons.lead('evenements', escapeHtml(t('events.section')))}</span>${typeof DigHelp !== 'undefined' ? DigHelp.tipHtml('events') : ''}</div>${html}`;
-  _syncSouvenirsGuide();
+  // Titre réel « Souvenirs du mois » + ? d'aide partagé (05/12 : les repères d'ancrage en tête d'onglet sont retirés)
+  el.innerHTML = `<div class="collection-week-head"><h3 class="collection-week-title" id="collection-month">${UiIcons.lead('evenements', escapeHtml(t('collection.month_title')))}</h3>`
+    + `${typeof DigHelp !== 'undefined' ? DigHelp.tipHtml('monthly') : ''}</div>${html}`;
   const all = [...d.active.map(ev => ({ ev, active: true })), ...d.souvenirs.map(ev => ({ ev, active: false }))];
   el.querySelectorAll('.find-card').forEach(b => b.addEventListener('click', () => {
     const entry = all.find(e => e.ev.id === b.dataset.ev);
@@ -1545,6 +1547,12 @@ function _souvenirBonusSummary(d, lang) {
     + `<p class="badges-note">${escapeHtml(t('events.bonus_rule', { dmg: fmt(sb.caps.damage), coins: fmt(sb.caps.coinsPct), save: fmt(sb.caps.chargeSavePct ?? 3) }))}</p></section>`;
 }
 
+/** « Possédé ×1 » / « Possédé ×3 · doubles disponibles ×2 » (souvenirs du mois uniquement). */
+function _ownedLabel(qty) {
+  const q = Math.max(1, Number(qty) || 1);
+  return q > 1 ? t('events.owned', { n: q, d: q - 1 }) : t('events.owned_one');
+}
+
 /** Fiche dédiée d'un objet d'événement (#39, recette 03/11) : même fenêtre que les objets de collection. */
 function showEventItemSheet(ev, it, active, opener) {
   const lang = I18n.getCurrent();
@@ -1559,7 +1567,7 @@ function showEventItemSheet(ev, it, active, opener) {
     rarity: RarityUi.normalize(it.rarity),   // rareté publique même pour un « ? » (05/12), rien d'autre
     context: `${evName} · ${when}`,
     foundText: it.found && it.foundAt ? t('events.found_on', { date: fmt(it.foundAt) })
-      + (it.qty > 1 ? ` · ${t('events.owned', { n: it.qty, d: it.qty - 1 })}` : '') : '',   // #93 : doubles (jamais affiché à ×1)
+      + ` · ${_ownedLabel(it.qty)}` : '',   // #93 + 05/12 : exemplaires possédés, ×1 explicite
     story: it.found ? _badgeText(it.descs) : t('events.unknown'),
     lore: it.found ? it.lore : null,   // #86 : « Pourquoi cet objet ? » — reçu du serveur seulement après découverte
     // #81 (04/12) : bonus en jeu de ce souvenir, seulement s'il est possédé (jamais pour un « ? »)
@@ -1705,9 +1713,11 @@ const COLLECTION_ARCHIVED_SERIES = new Set(['origines']);
 let _collectionArchivesOpen = false;   // état du repli conservé entre deux rendus
 
 /**
- * Collection (#39-N) : repères « Collection de la semaine » et « Souvenirs du mois » en haut,
- * puis la série de la saison en cours, les souvenirs d'événements (#events-panel) et, repliées,
- * les archives (Collection des origines et saisons passées) — seulement si le joueur y possède un objet.
+ * Collection (#39-N) : la série de la saison en cours (titre « Collection de la semaine » + ? d'aide),
+ * les souvenirs d'événements (#events-panel, titre « Souvenirs du mois » + ?) et, repliées, les archives
+ * (Collection des origines et saisons passées) — seulement si le joueur y possède un objet.
+ * Décision du 05/12 : plus de liens d'ancrage en tête d'onglet ; collection de la semaine = 7 objets
+ * distincts, un exemplaire de chacun, et une grande case « Récompense secrète » (hors compteur) au-dessus.
  */
 function renderCollection() {
   const grid   = document.getElementById('collection-grid');
@@ -1751,6 +1761,16 @@ function renderCollection() {
       sum.innerHTML = RarityUi.summaryHtml(g.items.map(f => ({ rarity: f.rarity, found: owned(f.id) })), t, escapeHtml);
       section.appendChild(sum);
     }
+    // Collection hebdomadaire (05/12) : règle explicite « objets différents, un seul exemplaire de chacun »
+    const weekly = g.series.seasonId != null;
+    if (weekly && !g.archived) {
+      const rule = document.createElement('p');
+      rule.className = 'badges-note collection-week-unique';
+      rule.textContent = t('collection.week_unique', { total: g.items.length });
+      section.appendChild(rule);
+    }
+    // Grande case « Récompense secrète » au-dessus des cartes (hors compteur, pas un objet à miner)
+    if (weekly && (!g.archived || n === g.items.length)) section.appendChild(_weeklyRewardTile(g, n));
     if (!g.archived && g.items.some(f => f.refDate)) {
       const hint = document.createElement('p');
       hint.className = 'badges-note collection-week-days';
@@ -1806,12 +1826,16 @@ function renderCollection() {
 
   // 1. Collection de la semaine (+ séries permanentes encore actives autres que les origines)
   grid.innerHTML = '';
+  // Titre réel de la rubrique + petit ? d'aide (composant partagé DigHelp, 05/12)
+  const weekHead = document.createElement('div');
+  weekHead.className = 'collection-week-head';
   const weekTitle = document.createElement('h3');
   weekTitle.className = 'collection-week-title';
   weekTitle.id = 'collection-week';
-  weekTitle.tabIndex = -1;
   weekTitle.textContent = t('collection.week_title');
-  grid.appendChild(weekTitle);
+  weekHead.appendChild(weekTitle);
+  weekHead.insertAdjacentHTML('beforeend', DigHelp.tipHtml('weekly'));
+  grid.appendChild(weekHead);
   if (!week.length) {
     const none = document.createElement('p');
     none.className = 'badges-note collection-week-none';
@@ -1842,37 +1866,84 @@ function renderCollection() {
       arch.appendChild(det);
     }
   }
-
-  // 3. Repères en haut de l'onglet
-  const guide = document.getElementById('collection-guide');
-  if (guide) {
-    const w = week[0];
-    const weekLine = w
-      ? `${w.series.icon || '📦'} ${Collection.seriesName(w.series)} · ${w.items.filter(f => owned(f.id)).length}/${w.items.length}`
-      : t('collection.week_none');
-    guide.innerHTML = `<div class="collection-guide">`
-      + `<button type="button" class="cg-item" data-target="collection-week"><b>${escapeHtml(t('collection.week_title'))}</b>`
-      + `<span>${escapeHtml(weekLine)}</span></button>`
-      + `<button type="button" class="cg-item" id="cg-souvenirs" data-target="events-panel"><b>${escapeHtml(t('collection.month_title'))}</b>`
-      + `<span>${escapeHtml(t('collection.month_hint'))}</span></button></div>`;
-    guide.querySelectorAll('.cg-item').forEach(b => b.addEventListener('click', () => {
-      const target = document.getElementById(b.dataset.target);
-      if (!target || target.hidden) return;
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }));
-    _syncSouvenirsGuide();
-  }
 }
 
-/** Repère « Souvenirs du mois » : inactif (avec explication) quand aucun événement n'est affiché. */
-function _syncSouvenirsGuide() {
-  const b = document.getElementById('cg-souvenirs');
-  const panel = document.getElementById('events-panel');
-  if (!b) return;
-  const empty = !panel || panel.hidden;
-  b.disabled = empty;
-  const span = b.querySelector('span');
-  if (span) span.textContent = t(empty ? 'collection.month_none' : 'collection.month_hint');
+/**
+ * Grande case « 🎁 Récompense secrète » d'une collection hebdomadaire (décision du 05/12) : au-dessus des
+ * 7 cartes, hors compteur x/7, jamais un 8e objet à miner. Avant 7/7 : cadenas + progression ; la fiche
+ * explique la règle SANS rien dire de la nature, de l'effet ni du montant (aucune donnée de récompense n'est
+ * présente côté client). À 7/7 : « Collection complète ». Le trophée lui-même (#100) arrivera par
+ * GameState.weeklyTrophies[<id de série>] = { icon, names, descs, effect, at } : s'il est présent, la case
+ * et la fiche montrent son vrai contenu ; sinon rien n'est inventé.
+ */
+function _weeklyRewardTile(g, n) {
+  const total = g.items.length;
+  const done = total > 0 && n >= total;
+  const trophy = done ? _weeklyTrophy(g.series) : null;
+  const tile = document.createElement('button');
+  tile.type = 'button';
+  tile.className = `weekly-reward${done ? ' done' : ' locked'}${trophy ? ' unlocked' : ''}`;
+  tile.dataset.series = g.series.id;
+  const art = document.createElement('div');
+  art.className = 'weekly-reward-art';
+  art.setAttribute('aria-hidden', 'true');
+  art.textContent = trophy ? (trophy.icon || '🏆') : done ? '🎁' : '🔒';
+  const body = document.createElement('div');
+  body.className = 'weekly-reward-body';
+  const title = document.createElement('div');
+  title.className = 'weekly-reward-title';
+  title.textContent = trophy ? _badgeText(trophy.names) || t('collection.reward_title') : t('collection.reward_title');
+  const sub = document.createElement('div');
+  sub.className = 'weekly-reward-sub';
+  sub.textContent = done ? t(trophy ? 'collection.reward_unlocked' : 'collection.reward_complete') : t('collection.reward_locked', { total });
+  const bar = document.createElement('div');
+  bar.className = 'weekly-reward-bar';
+  bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', String(total));
+  bar.setAttribute('aria-valuenow', String(Math.min(n, total)));
+  bar.setAttribute('aria-label', t('collection.reward_progress', { n: Math.min(n, total), total }));
+  const fill = document.createElement('span');
+  fill.style.width = `${total ? Math.round((Math.min(n, total) / total) * 100) : 0}%`;
+  bar.appendChild(fill);
+  const count = document.createElement('div');
+  count.className = 'weekly-reward-count';
+  count.textContent = `${Math.min(n, total)}/${total}`;
+  count.setAttribute('aria-hidden', 'true');
+  body.append(title, sub, bar);
+  tile.append(art, body, count);
+  tile.setAttribute('aria-label', `${title.textContent} — ${sub.textContent} — ${t('collection.reward_progress', { n: Math.min(n, total), total })}`);
+  tile.addEventListener('click', () => showWeeklyRewardSheet(g, n, tile));
+  return tile;
+}
+
+/** Trophée #100 déjà attribué par le serveur pour cette série (absent tant que #100 n'est pas livré). */
+function _weeklyTrophy(series) {
+  const all = GameState.weeklyTrophies;
+  const tr = all && typeof all === 'object' ? all[series.id] : null;
+  return tr && typeof tr === 'object' ? tr : null;
+}
+
+/** Fiche de la case « Récompense secrète » : règle seule avant 7/7, contenu réel seulement une fois débloqué. */
+function showWeeklyRewardSheet(g, n, opener) {
+  const total = g.items.length;
+  const done = total > 0 && n >= total;
+  const trophy = done ? _weeklyTrophy(g.series) : null;
+  const season = g.series.seasonId != null ? Collection.SEASONS[g.series.seasonId] : null;
+  const lang = I18n.getCurrent();
+  _openItemSheet({
+    found: !!trophy || done,
+    icon: trophy ? (trophy.icon || '🏆') : '🎁',
+    title: trophy ? (_badgeText(trophy.names) || t('collection.reward_title')) : t('collection.reward_title'),
+    context: `${g.series.icon || '📦'} ${Collection.seriesName(g.series)}${season ? ' · ' + season.name : ''}`,
+    foundText: trophy && Number.isFinite(Date.parse(trophy.at))
+      ? t('collection.found_on', { date: new Date(trophy.at).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }) })
+      : t('collection.reward_progress', { n: Math.min(n, total), total }),
+    story: trophy ? (_badgeText(trophy.descs) || t('collection.reward_unlocked'))
+      : t(done ? 'collection.reward_complete_story' : 'collection.reward_story', { total }),
+    extra: trophy && trophy.effect ? [{ label: t('events.bonus_label'), text: String(trophy.effect) }]
+      : [{ text: t('collection.reward_note'), note: true }],
+  }, opener);
 }
 
 /** Fiche détaillée d'un objet (#39) : grande image, nom, rareté, série/saison, date, quantité, histoire. */
@@ -1887,7 +1958,6 @@ function showFindSheet(find, series, opts = {}) {
   } else if (isFound) {
     found = t('collection.found_before');
   }
-  const qty = isFound ? Math.max(1, (meta && meta.n) || 1) : 0;
   // Collection de la semaine (#39, 04/12) : jour de référence visible (sans rien révéler de l'objet) ;
   // « Pourquoi cet objet ? » sourcé seulement une fois l'objet trouvé (même bloc que les souvenirs #56/#86)
   const extra = [];
@@ -1903,7 +1973,8 @@ function showFindSheet(find, series, opts = {}) {
     // Rareté publique pour la collection de la semaine (05/12), même avant découverte ; rien d'autre
     rarity: isFound ? (find.rarity || 'commun') : (opts.publicRarity ? RarityUi.normalize(find.rarity) : null),
     context: series ? `${series.icon || '📦'} ${Collection.seriesName(series)}${season ? ' · ' + season.name : ''}` : '',
-    foundText: isFound ? `${found} · ${t('collection.quantity', { n: qty })}` : '',
+    // Objets de collection : un seul exemplaire par joueur (05/12) — les ×1/×2/×3 sont réservés aux souvenirs du mois
+    foundText: isFound ? found : '',
     story: isFound ? Collection.story(find)
       : t(Collection.isArchived(series) ? 'collection.unknown_archived' : 'collection.unknown_story'),
     extra,

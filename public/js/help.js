@@ -21,7 +21,7 @@ const DigHelp = (() => {
   const GROUPS = [
     { id: 'basics',    topics: [['play', '⛏'], ['pickaxe', '🪓'], ['depth', '📏'], ['upgrades', '⚙'], ['autodig', '🤖']] },
     { id: 'resources', topics: [['coins', '💰'], ['gems', '💎'], ['fragments', '🔮'], ['boosts', '⚡']] },
-    { id: 'finds',     topics: [['chests', '📦'], ['collection', '📿'], ['events', '🎉'], ['relics', '✨'], ['badges', '🏅']] },
+    { id: 'finds',     topics: [['chests', '📦'], ['collection', '📿'], ['weekly', '📅'], ['monthly', '🎉'], ['events', '🎉'], ['relics', '✨'], ['badges', '🏅']] },
     { id: 'season',    topics: [['season', '🗓'], ['ranking', '🏆'], ['leagues', '🎖'], ['points', '🎁']] },
     { id: 'daily',     topics: [['daily', '📅'], ['missions', '🎯']] },
   ];
