@@ -2,6 +2,93 @@
 
 Lien : https://github.com/ReC82/Dig/issues/48 — session du 03/11/2026 (nuit).
 
+## Mise à jour du 05/12/2026 (après-midi) : #48-H — collections de la semaine publiées automatiquement, sans clic ni image
+
+### 1. État réel
+
+**Déployé en production (SHA `730b549`). En attente de recette.** Branche : `feature/48-saisons-thematiques` (commits `6170243` et `828ef07`), develop `730b549`. Classement : **Bloquant MVP public** : sans ce travail, une semaine reste sans objets à gagner tant que personne ne clique sur « Publier ».
+
+### 2. Demande du propriétaire traitée
+
+Le commentaire du 05/12 11:51 ([issuecomment-7437490317](https://github.com/ReC82/Dig/issues/48#issuecomment-7437490317)) fixe une nouvelle règle : publier et activer automatiquement les collections de chaque semaine à partir de S50, sans approbation périodique et sans images obligatoires. Il demande aussi de publier S51 et S52 tout de suite, de planifier S53 et de prouver la séquence S49 → S52.
+
+- **S49 « Chemin de Saint-Nicolas »** était déjà publiée par #39 (`45fab2b`, version 9). **S50 « Grottes et dés »** était déjà publiée (version 8). Les deux sont intactes : aucune n'est republiée ni dupliquée.
+- **S51 « Le Butin des Explorateurs » (14 → 20/12)** et **S52 « Les Étincelles du Solstice » (21 → 27/12)** sont publiées automatiquement en production le 05/12 à 15:36 (Bruxelles) : versions 10 et 11 du catalogue, 7/7 objets trouvables chacune.
+- **S53 « Les Trouvailles du Passage » (28/12/2026 → 03/01/2027)** est prête et conforme. Sa publication automatique est prévue le lundi 07/12 (J-21), sans aucune action.
+
+### 3. Changements réalisés
+
+- **Contenu** (`server/content/weekly-collections/`, rédigé sans coût d'IA) : 3 packs de 7 objets, un ancrage réel par jour du lundi au dimanche. Chaque objet a un nom, une histoire humoristique sur le thème de la mine, un contexte en FR/EN/NL/ES, un emoji et une source https. Chaque date a été vérifiée le 05/12 dans la source citée (Wikipédia, page lue) :
+  - S51 : Amundsen au pôle Sud (14/12/1911), Zamenhof (15/12/1859), Boston Tea Party (16/12/1773), premier vol des Wright (17/12/1903), première de Casse-Noisette (18/12/1892), *A Christmas Carol* (19/12/1843), EBR-I et ses quatre ampoules (20/12/1951).
+  - S52 : solstice et Newgrange (21/12), cœlacanthe (22/12/1938), transistor (23/12/1947), « Douce nuit » (24/12/1818), naissance de Newton (25/12/1642, calendrier julien), annonce du radium (26/12/1898), départ du Beagle (27/12/1831).
+  - S53 : séance des frères Lumière (28/12/1895), conférence de Feynman (29/12/1959), Kipling et « Rikki-Tikki-Tavi » (30/12/1865), Hogmanay (31/12), Cérès (01/01/1801), Luna 1 (02/01/1959), Tolkien (03/01/1892).
+  - Raretés : même gabarit que S49 et S50, soit 1 légendaire, 1 rare, 2 ou 3 communs, 2 ou 3 peu communs, et aucun épique.
+- **Noms de thème** (`server/content/seasons/2026-w5x-*.json`, nom et accroche seuls) : « La Saison des Explorateurs », « La Saison du Solstice », « La Saison du Passage ». Ils sont attribués au thème de la semaine à J-7 et reliés automatiquement à la série publiée (annonce côté joueur).
+- **`server/weeklyCollectionsAuto.js`** (nouveau) : chaîne préparation → contrôles → publication ciblée → activation → archives.
+  - *Contrôles* : 7 objets, les 7 jours exacts de la semaine ISO, les 4 langues, source https et titre, emoji, gabarit de raretés, nom de fichier cohérent avec la semaine, identifiants libres (catalogue publié, brouillon et autres packs), une seule série par semaine. Un pack non conforme n'est **jamais** publié : il est signalé dans le journal et dans le calendrier admin, et le jeu reste stable.
+  - *Publication* : au plus tôt 21 jours avant le lundi. Elle passe par le chemin audité déjà utilisé pour S49/S50 (`collectionDecisions` → `publishSeries`, journal `collection_catalog_audit`), avec le barème « chance croissante » du 04/11, sans nouvelle chance inventée. Seule cette série est publiée ; les autres brouillons restent en brouillon. Une ligne `admin_config_decisions` (`auto48-weekly-<semaine>`) est écrite par semaine et n'est jamais rejouée : un retrait ou un retour arrière fait depuis le panel reste acquis.
+  - *Activation* : la série est rattachée à sa semaine ISO. Elle reste invisible et sans drop jusqu'à la création de la saison par la rotation (lundi 00:00 UTC, soit 01:00 à Bruxelles en hiver ; calcul en UTC, donc pas d'effet du changement d'heure). Ensuite, les objets sont trouvables toute la semaine, puis passent en archives (comportement du catalogue #39). Aucun drop hors saison.
+  - *Exécution* : une passe au démarrage, puis au plus une toutes les 10 minutes depuis le planificateur des saisons. Elle est idempotente et résiste aux redémarrages. Une série déjà publiée pour la semaine, par l'admin ou par une décision écrite, n'est jamais doublée (état « taken »). Un brouillon périmé n'entraîne aucune écriture et la passe est retentée. Rien n'est supprimé.
+  - Désactivation d'urgence : `DIG_WEEKLY_AUTO=0`.
+- **Admin → Ligues & Saisons → 📅 Collections de la semaine** : chaque semaine affiche « Pack automatique : … — ✅ publiée / 🗓️ programmée / ⏳ imminente / ⛔ refusée par les contrôles (motifs) ». Une semaine dont le pack est conforme n'est plus en alerte orange ou rouge : elle reçoit une simple information avec la date de publication. Une semaine sans pack garde son alerte J-7 / J-1, avec la mention « Aucun pack hebdomadaire préparé ».
+- Tests : nouveau `test/weekly-collections-auto-48h.test.js`. Il couvre :
+  - les packs livrés conformes et chaque écart refusé ;
+  - un brouillon périmé (rien écrit) ;
+  - S51 et S52 publiées à J-21 puis S53, jamais doublées, et S49/S50 intactes ;
+  - la séquence réelle de rotation S49 → S50 (07/12) → S51 (14/12) → S52 (21/12) → S53 (28/12) : chaque semaine, ses 7 objets visibles, uniquement ses objets serveur qui tombent, la semaine précédente en archives, et le thème nommé puis relié ;
+  - après le 03/01, plus rien de publié ;
+  - un pack invalide, une semaine déjà prise et une série retirée : jamais republiés ;
+  - aucun appel d'IA ni réseau.
+
+  `test/season-prep-calendar-48g.test.js` (packs automatiques désactivés dans ce test) et `test/season-themes.test.js` (packs « nom seul » admis s'ils ont leur pack hebdomadaire) sont adaptés.
+
+### 4. SHA et procédure de test
+
+- develop `730b549`. Commandes : `npm test` ; `node --test test/weekly-collections-auto-48h.test.js`.
+
+### 5. Vérifications, limites, données joueurs
+
+- `npm test` : 1122/1122 sur develop `730b549`.
+- Sur la release, 3 passages complets :
+  - 1er passage : un dépassement de délai du **fichier** `test/ranking-depth.test.js`, survenu **après** la réussite de ses 17 sous-tests. Son serveur HTTP de test est resté actif sur le port 3110.
+  - 2e et 3e passages : 1122/1122.
+  - Ce fichier a aussi réussi 6 fois seul (2,6 s), sans reproduction. Le même symptôme est apparu une fois sur la branche. Il est signalé comme instabilité du test à surveiller : ce n'est pas une assertion en échec.
+- Copie de la base de production en mode production : S51 et S52 publiées (versions 10 et 11) ; empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` identiques ; calendrier admin 4 semaines « Prête 7/7 ». Essai Chromium 1280×900 et 390×844 sans débordement.
+- Données joueurs : aucune écriture. Seuls le catalogue (2 versions ajoutées), son brouillon et `admin_config_decisions` changent. Aucune suppression.
+- Limites :
+  - le contenu après S53 (2027-W01 et suivantes) n'est pas encore rédigé ; le calendrier alertera à J-7 s'il manque ;
+  - les sources sont contrôlées au format par le serveur, pas en ligne : la vérification humaine des faits se fait à la rédaction (faite ici pour les 21 ancrages) ;
+  - aucune image.
+
+### 6. Déploiement
+
+- **SHA déployé : `730b549`** (précédent : `644b281`).
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261205-153658-pre-deploy-730b549.sqlite`.
+- Vérifications : les 2 domaines répondent 200 avec `/api/version` = `1.0.0+730b549` ; `quick_check` ok ; empreintes joueurs identiques à la sauvegarde ; journal : `[weekly-auto] 2026-W51 … applied (version 10)` et `2026-W52 … applied (version 11)` ; catalogue public inchangé pour les joueurs (S51 et S52 restent invisibles jusqu'à leur saison).
+- Avant le déploiement : aucune génération IA en cours.
+- Retour arrière : `git reset --keep 644b281` puis redémarrage. Les versions 10 et 11 du catalogue restent en base ; on peut les annuler depuis l'admin (Collections → retour arrière), sans perte.
+- **Test fonctionnel à faire par le propriétaire** :
+  1. Admin → 📊 Ligues & Saisons → bloc « 📅 Collections de la semaine » : W49, W50, W51 et W52 sont « Prête », 7/7 trouvables, avec la ligne « Pack automatique : … — ✅ publiée ».
+  2. Lundi 07/12 après 01:00 (Bruxelles) : en jeu, onglet collection de la semaine, 7 cases « Grottes et dés ». Dans l'admin, W53 passe à « publiée » et le thème de W51 devient « La Saison des Explorateurs ».
+  3. Lundi 14/12 après 01:00 : 7 cases « Le Butin des Explorateurs » en jeu, sans aucun clic. « Grottes et dés » passe en archives.
+- Classement MVP : **Bloquant MVP public**.
+
+### 7. Choix techniques faits seul
+
+- **Horizon de 21 jours** : la publication a lieu bien avant la semaine (elle reste invisible jusqu'à sa saison), ce qui laisse le temps de corriger ou de retirer un pack. 21 jours couvrent S51 et S52 dès aujourd'hui, comme demandé.
+- **Contenu livré avec le code** (même format que S49/S50) plutôt que généré par IA : aucun coût et des sources vérifiées. Le jeu n'appelle aucune IA payante.
+- **Gabarit de raretés** = celui des deux semaines validées. Une semaine non conforme n'est jamais publiée « à moitié ».
+- **Pas de nouvel interrupteur dans l'admin** : la désactivation passe par une variable d'environnement. Un retrait depuis le panel reste définitif pour la semaine concernée.
+
+### 8. Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire. S50 n'est pas re-demandée.
+
+### 9. Restant à réaliser
+
+- Rédiger les packs 2027-W01 et suivants par lots, au même gabarit (après lancement, avant J-7 de chaque semaine). Le calendrier admin alerte à J-7 s'il en manque.
+- Facultatif : un bouton admin pour couper la publication automatique ; des images pour ces objets (#65), quand le budget sera décidé.
+
 ## Mise à jour du 04/12/2026 (soir) : #48-G — calendrier des collections de la semaine, alertes J-7 / J-1, chance croissante au brouillon
 
 ### 1. État réel
