@@ -79,7 +79,14 @@ test('packs de saison : textes complets, consignes d\'illustration propres à ch
     assert.ok(!keys.has(themes.nameKey(p.names.fr)), `nom de pack unique : ${p.names.fr}`);
     keys.add(themes.nameKey(p.names.fr));
     const c = p.collection;
-    assert.ok(c && c.items.length >= 5, `${p.pack} : collection d'au moins 5 objets`);
+    if (!c) {
+      // #48-H (05/12) : pack « nom seul » — sa collection est le pack hebdomadaire publié automatiquement
+      assert.ok(p.preferredWeek, `${p.pack} : semaine attendue pour un pack sans collection`);
+      const weekly = require('../server/weeklyCollectionsAuto').listPacks(require('../server/collectionDecisions').CONTENT_DIR);
+      assert.ok(weekly.some(w => w.pack?.week === p.preferredWeek), `${p.pack} : pack hebdomadaire ${p.preferredWeek} présent`);
+      continue;
+    }
+    assert.ok(c.items.length >= 5, `${p.pack} : collection d'au moins 5 objets`);
     for (const i of c.items) {
       assert.ok(!itemIds.has(i.id), `identifiant d'objet unique entre packs : ${i.id}`);
       itemIds.add(i.id);
