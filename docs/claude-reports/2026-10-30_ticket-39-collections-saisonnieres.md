@@ -1,5 +1,93 @@
 # Ticket #39 — Collections saisonnières : objets, fiches narratives et édition admin
 
+# Mise à jour du 05/12/2026, 13 h 30 (Bruxelles) — S49 « Le Chemin de Saint-Nicolas » publiée et trouvable jusqu'à la fin de la semaine
+
+Ticket : #39 — [P1] Collections saisonnières — objets, fiches narratives et édition admin — https://github.com/ReC82/Dig/issues/39
+Demande traitée : décision du propriétaire du 05/12 (https://github.com/ReC82/Dig/issues/39#issuecomment-7437489895) : publier et activer tout de suite la collection Saint-Nicolas, même sans images, sans clic ni nouvelle approbation.
+
+## A (05/12). État réel
+
+**Déployé en production (SHA 45fab2b), en attente de recette.** La collection de la semaine S49 « Le Chemin de Saint-Nicolas » est publiée (catalogue v9, 05/12 à 12:26 UTC). Ses 7 objets sont trouvables par tous les joueurs pendant la saison 49 déjà en cours, jusqu'au dimanche 06/12 à 23:59:59 UTC (00:59 lundi, heure de Bruxelles). Classement : **Bloquant MVP public** (sans cela, aucun objet hebdomadaire n'était trouvable cette semaine).
+
+## B (05/12). Changements
+
+- **Contenu** (`server/content/weekly-collections/2026-w49-saint-nicolas.json`) : 7 objets, un jour de référence par objet du lundi 30/11 au dimanche 06/12. Ce jour sert d'inspiration : les 7 objets sont trouvables jusqu'à la fin de la semaine. Chaque objet a un contexte réel en FR/EN/NL/ES et une source https, vérifiée le 05/12 (Wikipédia : Saint-Nicolas (fête), Nicolas de Myre, Barbe d'Héliopolis ; Wikipedia : Sinterklaas).
+  - Les 6 objets préparés le 23/11 sont **conservés** : même identifiant, mêmes textes, même rareté, même emoji. Les deux illustrations appliquées dans l'admin le 04/12 (carotte, chaussure) sont gardées. Rien n'a été supprimé ni recréé.
+  - Un **7e objet** est ajouté : « La lampe de la Sainte-Barbe » 🪔 (commun, jour de référence le vendredi 04/12). Le 4 décembre, on fête sainte Barbe, patronne des mineurs. Les autres objets s'affichent avec leur emoji quand ils n'ont pas d'illustration.
+  - Jours : lun. spéculoos, mar. mandarine, mer. mitre, jeu. carotte, ven. lampe, sam. chaussure, dim. crosse.
+- **Décision** (`server/collectionDecisions.js`) : la décision `issue39-s49-saint-nicolas-publish-2026-12-05` est appliquée **une seule fois** au démarrage, par la publication ciblée auditée déjà utilisée pour la S50. Elle est consignée dans `admin_config_decisions` et n'est jamais rejouée. Après le dimanche 06/12, elle serait consignée « skipped » sans rien publier. La série garde sa saison 49 et la fin de saison n'est pas modifiée.
+- **Barème** : chance croissante du 04/11, le même que pour la S50 :
+  - communs : 4 % ;
+  - peu communs : 2 % ;
+  - rare : 2 % + 0,1 point par échec ;
+  - légendaire : 3 % + 0,3 point par échec.
+- **Rien d'antidaté** : les objets tombent seulement sur des blocs minés après la publication. Le compteur de chance croissante démarre sans tirage, et aucun souvenir n'a été distribué rétroactivement.
+- **Joueur** (`public/js/main.js`) : les cartes d'une collection de semaine s'affichent dans l'ordre des jours, du lundi au dimanche. Cela vaut pour toutes les séries dont chaque objet a un jour de référence ; les autres séries gardent leur ordre.
+- **S50 préservée** : « Grottes et dés » et la série des origines sont strictement identiques en v8 et en v9, comparaison faite en production. Les autres séries du brouillon (Saint-Martin, Géants…) restent en brouillon, inchangées.
+
+## C (05/12). SHA, branche, procédure de test
+
+- Branche `feature/39-collections-saisonnieres`, commit 74d65d2. `develop` = **45fab2b**, déployé.
+- Tests :
+  - `npm test` : **1113/1113** sur la branche, sur `develop` 45fab2b et sur la release 45fab2b.
+  - Nouveau `test/collection-weekly-decision-39-s49.test.js` (4 tests). Il reproduit l'état de production : saison 49 active, S50 publiée, 6 objets au brouillon dont 2 illustrés.
+  - `test/collection-weekly-decision-39.test.js` est limité à la décision S50.
+- Essai navigateur : `test/e2e/collection-week-s49-39.e2e.js`, lancé sur une copie de la base de production **puis sur https://dig.lodygames.com après déploiement**, sans compte créé. Résultats :
+  - 7 cartes « À découvrir » dès 0/7, du lundi au dimanche, en 320, 390 et 1280 px ;
+  - 5 objets tirables par le jeu sur des blocs valides (pierre à 25 m), les 2 autres (rare et légendaire) étant tirés par le serveur ;
+  - fiche sourcée à 1/7 ;
+  - 0 erreur JS.
+- Simulation (`tools/balance/weekly-s49-sim.js`, ≈ 34 h restantes, 2 000 joueurs par profil) : `docs/claude-reports/2026-12-05_ticket-39-simulation-s49-saint-nicolas.md`.
+  - Chaque objet commun est trouvé par 86 à 99 % des joueurs réguliers ou assidus.
+  - Série complète avec la chance croissante (contre les chances fixes) : régulier sur compte neuf 16 % (7 %), régulier installé 38 % (17 %), assidu 83 à 99 % (54 à 82 %), nouvel entrant 54 % (30 %).
+  - Le profil « occasionnel 4 j/7 » ne joue pas le week-end dans le modèle (0 %). C'est une limite du profil, pas du jeu.
+  - Compléter les 7 objets en un jour et demi reste difficile pour un joueur peu actif, surtout le légendaire (gemme à 100 m).
+
+## D (05/12). Vérifications, limites, données joueurs
+
+- Copie de la base de production : décision appliquée (v9). Empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` identiques avant et après démarrage. Copie supprimée.
+- Aucune donnée joueur modifiée. Seules des lignes de catalogue sont ajoutées : version 9, audit, brouillon rebasé, décision consignée.
+- Limite : un onglet déjà ouvert reçoit le nouveau catalogue au prochain rechargement automatique (toutes les 10 min) ou avec F5.
+
+## E (05/12). Déploiement
+
+- SHA déployé : **45fab2b**, depuis 8c9af2a. Sauvegarde vérifiée : `~/backups/dig/dig-20261205-132652-pre-deploy-45fab2b.sqlite`.
+- Après déploiement :
+  - les deux domaines répondent 200 avec `1.0.0+45fab2b` ;
+  - le journal affiche « Décision issue39-s49-saint-nicolas-publish-2026-12-05 : applied (version 9) » ;
+  - `quick_check` = ok et les empreintes joueurs sont identiques à l'état d'avant déploiement ;
+  - le catalogue public expose `chemin_saint_nicolas` (saison 12) avec ses 7 objets ;
+  - S50 est identique en v8 et en v9 ;
+  - l'essai Chromium sur la production ne montre aucune erreur.
+- Aucune génération IA en cours au moment du redémarrage (dernier appel le 04/12).
+- Retour arrière : depuis l'admin, Catalogue → retour à la v8, qui retire la S49 sans toucher aux objets déjà trouvés. Côté code : `git reset --keep 8c9af2a` + redémarrage. La décision ne serait pas rejouée.
+
+**Test à faire en jeu par le propriétaire :**
+
+1. Ouvrir Dig (F5), onglet Collection : « 📅 Collection de la semaine » doit afficher « 🎁 Le Chemin de Saint-Nicolas · x/7 · Saison 49-2026 », avec 7 cartes de lun. 30 à dim. 6.
+2. Miner normalement (terre/pierre dès 5 m, pierre/minerai dès 20 m) : un objet Saint-Nicolas doit tomber assez vite (commun 4 % par bloc éligible). Sa fiche affiche alors l'histoire et « Pourquoi cet objet ? » avec la source.
+3. Lundi 07/12 après 01:00 (heure de Bruxelles) : la S50 « Grottes et dés » prend le relais. La S49 passe dans les archives pour ceux qui en possèdent un objet.
+
+## F (05/12). Choix techniques faits seul
+
+- **7e objet = sainte Barbe** (4 décembre, patronne des mineurs) : fait réel, dans la semaine, et lié au thème de la mine. Il est **commun**, pour rester accessible sur une fenêtre de 34 h.
+- **Jours de référence** : la date réelle quand elle existe (4, 5 et 6 décembre). Sinon, une tradition de la Saint-Nicolas sans prétendre à un événement daté (lundi à jeudi).
+- **Illustrations du 04/12 conservées** : elles ont été appliquées depuis l'admin. Ne pas les retirer évite de toucher à un choix visuel du propriétaire.
+- **Cartes triées par jour** : cela évite un affichage désordonné quand des objets anciens reçoivent un jour de référence.
+
+## G (05/12). Décisions demandées au propriétaire
+
+Aucune décision n'est nécessaire pour la S49. Questions restées ouvertes depuis le 04/12 :
+
+1. S51 (14–20/12) : l'automatisation systématique est suivie dans #48, comme demandé. Recommandation : même modèle et même chemin.
+2. D1 : arrêter les drops Origines et l'objet de collection des coffres ? Recommandation : lot séparé avec simulation.
+3. Illustrations S49/S50 (atelier IA, au clic) ? Recommandation : après la semaine.
+
+## H (05/12). Restant à réaliser
+
+- Rien pour la S49. Après le 06/12, la série passe automatiquement en archives.
+- Automatisation S51+ : ticket #48.
+
 # Mise à jour du 04/12/2026, 14 h 10 (Bruxelles) — #39-N : la Collection des origines quitte la vue principale du joueur
 
 Ticket : [#39](https://github.com/ReC82/Dig/issues/39). Ce lot traite le **point 1 (« correctif joueur rapide »)** de l'[audit du propriétaire du 04/12](https://github.com/ReC82/Dig/issues/39#issuecomment-7410859870). Il applique la [décision du 10/11](https://github.com/ReC82/Dig/issues/39#issuecomment-6767802715) et répond au [signalement bêta du 04/12](https://github.com/ReC82/Dig/issues/39#issuecomment-7410064656).
