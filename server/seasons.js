@@ -350,6 +350,9 @@ function startSeasonScheduler(intervalMs = SCHEDULER_INTERVAL_MS) {
     catch (err) { console.error('[seasons][scheduler] collections de la semaine', err.message); }
     // Actualités (#50) : annonces de saison et classements finaux, après les thèmes (ne lève jamais)
     require('./news').sync(new Date());
+    // E-mails de début/fin de saison au propriétaire (#94) : après la clôture, le figement et les thèmes (ne lève jamais)
+    try { require('./seasonMail').tick(new Date()); }
+    catch (err) { console.error('[seasons][scheduler] e-mails de saison', err.message); }
   };
   tick();
   _schedulerTimer = setInterval(tick, intervalMs);
