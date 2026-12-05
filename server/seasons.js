@@ -138,8 +138,37 @@ function validateLeagueConfigValue(key, raw) {
   return { value: String(n) };
 }
 
+/**
+ * Pauses ponctuelles des promotions (#98, décision écrite du propriétaire du 05/12/2026).
+ * Chaque entrée vise UNE saison précise, identifiée par son ID exact ET son nom ET son début
+ * (production : id 12 = « Saison 49-2026 », 30/11/2026 → 06/12/2026 23:59:59 UTC). Les trois
+ * doivent correspondre : une base de test créée la même semaine (autre id) n'est pas concernée. À sa clôture : classement figé, points et
+ * e-mail #94 normaux, mais aucun changement de ligue (ni promotion ni relégation — le moteur n'en
+ * fait d'ailleurs aucune). Ce n'est pas une bascule : la saison suivante (S50) se clôt avec les
+ * règles normales #19, sans rien à remettre à OFF. La clôture étant transactionnelle et refusée
+ * sur une saison déjà close, la pause est rejouée à l'identique après un crash (idempotence).
+ */
+const PROMOTION_PAUSES = Object.freeze([
+  Object.freeze({
+    key:        'issue98-s49-2026-no-promotion',
+    ticket:     98,
+    seasonId:   12,
+    seasonName: 'Saison 49-2026',
+    startAt:    '2026-11-30 00:00:00',
+    reason:     'Test entre collègues à partir de S50 : tout le monde démarre S50 dans sa ligue actuelle.',
+  }),
+]);
+
+/** Pause de promotion applicable à cette saison, ou null (correspondance exacte id + nom + début). */
+function getPromotionPause(season) {
+  if (!season) return null;
+  return PROMOTION_PAUSES.find(p => p.seasonId === Number(season.id)
+    && p.seasonName === season.name && p.startAt === season.start_at) ?? null;
+}
+
 function _applyPromotions(season, config) {
   const { promotionRate, difficulty, minPlayers } = leagueSettings(config);
+  const pause = getPromotionPause(season);
 
   const leagues = getAllLeagues().sort((a, b) => a.level - b.level);
   const report  = [];
@@ -150,6 +179,13 @@ function _applyPromotions(season, config) {
 
     if (total === 0) {
       console.log(`[seasons][close] ${league.icon} ${league.name} — aucun joueur actif, ignorée`);
+      continue;
+    }
+
+    if (pause) {
+      console.log(`[seasons][close] ${league.icon} ${league.name} — ${total} joueur(s) actif(s), promotions suspendues pour ${season.name} (id=${season.id}, #${pause.ticket})`);
+      report.push({ leagueId: league.id, leagueName: league.name, leagueLevel: league.level,
+        activePlayers: total, promoted: 0, skipped: true, reason: 'promotion_pause', pauseKey: pause.key });
       continue;
     }
 
@@ -230,12 +266,19 @@ function closeActiveSeason(seasonId, now = new Date()) {
     // clôture, pour que la saison suivante s'enchaîne sans trou ni chevauchement (#16).
     const plannedEnd = cal.parseUtc(season.end_at);
     const end        = plannedEnd && plannedEnd <= now ? plannedEnd : cal.endBefore(now);
+    const pause = getPromotionPause(season);
     const closePayload = {
-      promotionApplied: true,
+      promotionApplied: !pause,
       closedAt,
       gemsCap:          parseInt(config.gems_cap ?? '100', 10),
       report,
     };
+    if (pause) {
+      // Trace d'audit (#98) : quelle pause, pour quelle saison, et la preuve qu'aucune ligue n'a bougé.
+      closePayload.promotionPause = { key: pause.key, ticket: pause.ticket, seasonId: season.id,
+        seasonName: season.name, reason: pause.reason, appliedAt: closedAt };
+      console.log(`[seasons][close] Pause des promotions #${pause.ticket} appliquée à ${season.name} (id=${season.id}) : aucun changement de ligue.`);
+    }
     if (fmtUtc(end) !== season.end_at) closePayload.plannedEndAt = season.end_at;
     updateSeason(season.id, {
       status:    'closed',
@@ -1299,6 +1342,8 @@ function buildActiveSeasonLeaderboard(leagueId = null, page = 1) {
 module.exports = {
   checkAndRotateSeason,
   leagueSettings,
+  getPromotionPause,
+  PROMOTION_PAUSES,
   validateLeagueConfigValue,
   planNextSeason,
   isWithinSeason,

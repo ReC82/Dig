@@ -293,7 +293,7 @@ function _promotions(season) {
   let cfg = {};
   try { cfg = JSON.parse(season.config || '{}'); } catch (_) { /* rapport illisible */ }
   return (cfg.report ?? []).map(r => r.skipped
-    ? `${r.leagueName} : ${r.activePlayers} joueur(s) actif(s), pas de promotion (${r.reason === 'not_enough_players' ? 'pas assez de joueurs' : r.reason})`
+    ? `${r.leagueName} : ${r.activePlayers} joueur(s) actif(s), pas de promotion (${r.reason === 'not_enough_players' ? 'pas assez de joueurs' : r.reason === 'promotion_pause' ? 'promotions suspendues pour cette clôture, chacun reste dans sa ligue (#98)' : r.reason})`
     : `${r.leagueName} → ${r.nextLeagueName} : ${r.promoted}/${r.activePlayers} promu(s)${r.promotedUsers?.length ? ` (${r.promotedUsers.map(u => u.username).filter(Boolean).join(', ')})` : ''}`);
 }
 
