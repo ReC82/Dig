@@ -81,6 +81,17 @@ const DigGuest = (() => {
     return blocks >= state.atBlocks + _cfg.everyBlocks;
   }
 
+  /**
+   * Rappel « réglé » pour cette visite (#96) : désactivé, ou déjà montré lors d'une visite précédente
+   * (avant `since`) et pas de nouveau dû. Sert à ne proposer l'installation qu'après lui.
+   */
+  function settled(blocks, since) {
+    if (!_cfg.firstBlocks) return true;
+    const s = _get(REMIND_KEY);
+    if (!s || !Number.isFinite(s.at) || s.at >= since) return false;
+    return !due(blocks, s);
+  }
+
   /** Appelé après chaque bloc cassé par un invité : ouvre la fenêtre si elle est due et sans gêner. */
   function onBlock(saveData) {
     if (_open) return false;
@@ -175,7 +186,7 @@ const DigGuest = (() => {
     });
   }
 
-  return { init, configure, hooks, hasProgress, snapshot, backup, clearBackup, values, due, onBlock, show, close, isOpen,
+  return { init, configure, hooks, hasProgress, snapshot, backup, clearBackup, values, due, settled, onBlock, show, close, isOpen,
     BACKUP_KEY, REMIND_KEY };
 })();
 

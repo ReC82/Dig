@@ -455,6 +455,7 @@ const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings' };
 
 function switchView(viewId) {
   if (viewId !== 'season') _goGiftShop = false;   // guide des boutiques : intention abandonnée
+  if (viewId !== 'dig' && typeof DigInstall !== 'undefined') DigInstall.hide();   // invitation #96 : écran de minage seulement
   // Les vues de l'en-tête ne touchent pas la nav : l'onglet d'origine reste actif pour le retour
   if (!(viewId in HEADER_VIEWS)) {
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -2729,8 +2730,32 @@ function _guestReminderSoon() {
   if (_guestRemindTimer) return;
   _guestRemindTimer = setTimeout(() => {
     _guestRemindTimer = null;
-    if (!_account) DigGuest.onBlock(_localSaveData());
+    if (!_account && DigGuest.onBlock(_localSaveData())) DigInstall.hide();   // jamais les deux fenêtres ensemble (#96)
   }, 700);
+}
+
+// ── Installer Dig sur l'écran d'accueil (#96) ─────────────────────────────────
+// Carte non bloquante, smartphone seulement (DigInstall, js/installPrompt.js). Le rappel d'inscription
+// des invités (#95) passe d'abord : un invité ne voit l'invitation qu'à une visite suivante, une fois
+// sa fenêtre « Sauvegardez votre progression » passée et tant qu'elle n'est pas de nouveau due.
+
+const _PAGE_LOADED_AT = Date.now();
+let _installTimer = null;
+
+function _installPromptCanShow() {
+  if (Save.disabled || blockAnimating || !isViewActive('dig') || DigGuest.isOpen()) return false;
+  if (typeof DigTutorial !== 'undefined' && DigTutorial.isActive()) return false;
+  if ([...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(d => !d.hidden && d.getClientRects().length > 0)) return false;
+  return !!_account || DigGuest.settled(GameState.stats.blocksDestroyed, _PAGE_LOADED_AT);
+}
+
+/** Après un bloc cassé : invitation vérifiée après le rappel d'inscription (700 ms), jamais au milieu d'un clic. */
+function _installPromptSoon() {
+  if (_installTimer) return;
+  _installTimer = setTimeout(() => {
+    _installTimer = null;
+    DigInstall.onBlock(GameState.stats.blocksDestroyed);
+  }, 1200);
 }
 
 /** « Je m'inscris et je garde ma progression » : le formulaire d'inscription habituel (Paramètres → Compte). */
@@ -3027,6 +3052,7 @@ async function _pollSeason() {
     _applyHitLimits(data.config);
     _applyServerEconomy(data.config?.economy);
     DigGuest.configure(data.config?.guestReminder);   // rappel d'inscription des invités (#95)
+    DigInstall.configure(data.config?.installPrompt);  // invitation « Installer Dig » (#96)
     if (data.season.id !== GameState.seasonStats.seasonId && GameState.seasonStats.seasonId !== 0) {
       // Nouvelle saison : sa collection de la semaine n'apparaît au catalogue qu'à sa création (#39)
       Collection.fetchCatalog(() => { if (isViewActive('collection')) renderCollection(); });
@@ -5071,6 +5097,7 @@ function onBlockHit(cx, cy, ev) {
   renderStats();
   Save.save();
   if (destroyed && !_account) _guestReminderSoon();
+  if (destroyed) _installPromptSoon();
 }
 
 function autoDigTick() {
@@ -5083,6 +5110,7 @@ function autoDigTick() {
     handleBlockDestroyed(rect.left + rect.width / 2, rect.top + rect.height / 2, { isAuto: true });
     Save.save();   // bloc suivant et gains enregistrés aussitôt (reprise exacte, #35)
     if (!_account) _guestReminderSoon();
+    _installPromptSoon();
   }
 
   renderBlock();
@@ -5266,6 +5294,9 @@ function init() {
   // Partie invitée (#95) : grande fenêtre « Sauvegardez votre progression » → formulaire d'inscription habituel
   DigGuest.init();
   DigGuest.hooks({ canShow: _guestReminderCanShow, onRegister: _openRegisterForm });
+  // Installer Dig sur l'écran d'accueil (#96) : invitation sur smartphone + entrée permanente dans l'Aide
+  DigInstall.init();
+  DigInstall.hooks({ canShow: _installPromptCanShow, toast: msg => showAchievement('📲', msg, 'success') });
   // Centre d'actualités (#50) : cloche à gauche du logo, pastille des annonces non lues.
   DigNews.init();
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).

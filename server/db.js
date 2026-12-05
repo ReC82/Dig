@@ -1035,6 +1035,9 @@ function initDb() {
   // Rappel d'inscription des invités (#95) : 1re fenêtre après N blocs cassés, puis tous les M blocs
   cfgStmt.run('guest_reminder_blocks',        '20');
   cfgStmt.run('guest_reminder_every',         '60');
+  // Invitation à installer Dig sur l'écran d'accueil (#96) : après N blocs, reproposée D jours après « Plus tard »
+  cfgStmt.run('install_prompt_blocks',        '30');
+  cfgStmt.run('install_prompt_snooze_days',   '7');
   // Cadence de frappe (#74) : au-delà, un coup ne fait aucun dégât (client) et n'est pas crédité (serveur)
   cfgStmt.run('manual_hit_rate',              '12');
   cfgStmt.run('manual_hit_burst',             '36');

@@ -125,6 +125,7 @@ const ads = require('./ads');
 const legal = require('./legal');
 const beta  = require('./beta');
 const guestTransfer = require('./guestTransfer');
+const installPrompt = require('./installPrompt');
 const adminSession = require('./adminSession');
 const { isValidEmail, intParam } = require('./validation');
 const { createMailer } = require('./mailer');
@@ -2068,6 +2069,7 @@ app.put('/api/admin/config', requireAdmin, (req, res) => {
     }
     // Paramètres économiques bornés (#20), interrupteurs anti-bot (#25) et paramètres de ligue (#19) : appliqués sans redéploiement.
     const checked = antibot.validateConfigValue(key, value) ?? antibotResponses.validateConfigValue(key, value) ?? autoclickDetector.validateConfigValue(key, value) ?? extensionSignatures.validateConfigValue(key, value) ?? validateLeagueConfigValue(key, value) ?? seasonThemes.validateConfigValue(key, value) ?? guestTransfer.validateConfigValue(key, value)
+      ?? installPrompt.validateConfigValue(key, value)
       ?? validateEconomyValue(key, value);
     if (checked.error) return res.status(400).json({ error: checked.error });
     const previous = getAdminConfig()[key];

@@ -3786,6 +3786,132 @@
    "by": "claude-opus-5-5 (session #78, relu)",
    "at": "2026-11-05T17:00:00.000Z"
   },
+  "install.btn_close": {
+   "text": "Chiudi",
+   "src": "50eadd29b11c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.btn_how": {
+   "text": "Mostrami come",
+   "src": "381568b8d3cd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:59:16.040Z"
+  },
+  "install.btn_install": {
+   "text": "Installa Dig",
+   "src": "9e452554db60",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.btn_later": {
+   "text": "Più tardi",
+   "src": "a63c2b6562ab",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.btn_never": {
+   "text": "Non propormelo più",
+   "src": "0a19d7cf7113",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.help_btn": {
+   "text": "Installa Dig",
+   "src": "9e452554db60",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.help_text": {
+   "text": "Avvia Dig come un’app, senza cercare il sito.",
+   "src": "21bf72f24a8d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.help_title": {
+   "text": "Installa Dig nella schermata Home",
+   "src": "b77b098e388a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.installed_toast": {
+   "text": "Dig è installato nella tua schermata Home.",
+   "src": "ea54d2dc5aad",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.note": {
+   "text": "Puoi sempre giocare nel browser: è la stessa partita.",
+   "src": "205efcf9fa70",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.steps_android": {
+   "text": "Apri il menu ⋮ del browser|Scegli «Installa app» o «Aggiungi a schermata Home»|Conferma",
+   "src": "365f3e59166f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.steps_desktop": {
+   "text": "Fai clic sull’icona di installazione nella barra degli indirizzi|Oppure apri il menu ⋮ → «Installa DIG!»",
+   "src": "30398432e148",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.steps_inapp": {
+   "text": "Apri Dig nel tuo browser (menu ⋯ → «Apri nel browser»)|Poi aggiungilo alla schermata Home da Safari o Chrome",
+   "src": "8872b2ea11a1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.steps_ios": {
+   "text": "Tocca Condividi (il quadrato con una freccia ↑)|Scegli «Aggiungi alla schermata Home» (scorri se serve)|Tocca «Aggiungi»",
+   "src": "456792005736",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.steps_lead": {
+   "text": "Come fare:",
+   "src": "247a2a52d25c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.steps_samsung": {
+   "text": "Apri il menu ≡ in basso|Scegli «Aggiungi pagina a», poi «Schermata Home»|Conferma",
+   "src": "6eae5dc14ac4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.text": {
+   "text": "Avvia il gioco direttamente dalla schermata Home, senza cercare il sito.",
+   "src": "f40a1a4161d6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
+  "install.title": {
+   "text": "Installa Dig sul tuo telefono",
+   "src": "2e3ee6ca062c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #96, relu)",
+   "at": "2026-12-05T17:42:17.829Z"
+  },
   "mission.break_blocks.desc": {
    "text": "Rompi {t} blocchi",
    "src": "f463c526e562",
