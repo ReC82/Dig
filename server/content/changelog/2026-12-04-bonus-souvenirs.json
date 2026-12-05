@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-04-bonus-souvenirs",
+  "ticket": 81,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "✨",
+  "availableAt": "2026-12-04T16:33:00Z",
+  "link": "collection",
+  "titles": {
+    "fr": "Tes souvenirs donnent un petit bonus",
+    "en": "Your souvenirs now give a small bonus",
+    "nl": "Je souvenirs geven nu een kleine bonus",
+    "es": "Tus recuerdos dan ahora un pequeño bonus"
+  },
+  "summaries": {
+    "fr": "Chaque souvenir du mois que tu possèdes ajoute un petit bonus permanent : un peu plus de pièces ou de dégâts par coup manuel (au total : +2 % de pièces et +0,02 de dégâts au plus). Les souvenirs rares et plus rendent parfois un coup gratuit en charge.",
+    "en": "Each monthly souvenir you own adds a small permanent bonus: a few more coins or a bit more damage per manual hit (in total at most +2% coins and +0.02 damage). Rare and better souvenirs sometimes make a hit cost no charge.",
+    "nl": "Elk souvenir van de maand dat je hebt, geeft een kleine blijvende bonus: iets meer munten of schade per handmatige slag (in totaal hoogstens +2% munten en +0,02 schade). Zeldzame en betere souvenirs maken een slag soms gratis qua lading.",
+    "es": "Cada recuerdo del mes que tienes añade un pequeño bonus permanente: algunas monedas más o un poco más de daño por golpe manual (en total, como máximo +2 % de monedas y +0,02 de daño). Los recuerdos raros o mejores a veces hacen que un golpe no gaste carga."
+  }
+}

@@ -39,6 +39,13 @@ const LANGS = [...require('./languages').CONTENT_LANGS];
 const LANG_LABELS = require('./languages').ENGLISH_NAMES;
 const CATEGORIES = ['news', 'season', 'event', 'update', 'maintenance', 'community', 'player'];
 const STATUSES = ['draft', 'published', 'archived'];
+// Nouveautés au retour (#102) : une annonce « changelog joueur » porte un type (nouveauté ou correction),
+// une importance, une date de disponibilité réelle, un lien interne et un public.
+const KINDS = ['feature', 'fix'];
+const IMPORTANCES = ['critical', 'major', 'minor'];
+const APP_LINKS = ['dig', 'upgrades', 'collection', 'daily', 'shop', 'season', 'profile', 'settings', 'help', 'news'];
+const AUDIENCES = ['all', 'registered'];
+const CHANGELOG_PREFIX = 'changelog:';
 const MAX = { title: 90, summary: 280, body: 2000, url: 300, label: 40, raw: 4000 };
 const AUTO_WINDOW_MS = 48 * 3_600_000;
 const PUBLIC_LIMIT = 30;
@@ -49,6 +56,8 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?(\.\d+)?Z?$/;
 const DEFAULTS = {
   news_auto_seasons: 'true', news_player_events: 'false',
   news_depth_milestones: '200', news_rank_top: '3', news_player_daily_max: '5',
+  // Récapitulatif « Quoi de neuf ? » (#102)
+  news_recap_auto: 'true', news_recap_absence_days: '3', news_recap_snooze_days: '3', news_changelog_confirm_minutes: '10',
 };
 const CONFIG_RULES = {
   news_auto_seasons:     ['true ou false attendu', v => v === 'true' || v === 'false'],
@@ -57,6 +66,10 @@ const CONFIG_RULES = {
     v => v === '' || (v.split(',').length <= 10 && v.split(',').every(x => /^\d+$/.test(x.trim()) && +x >= 50 && +x <= 100000))],
   news_rank_top:         ['entier de 0 à 10 attendu (0 = aucun classement cité)', v => /^\d+$/.test(v) && +v <= 10],
   news_player_daily_max: ['entier de 0 à 50 attendu', v => /^\d+$/.test(v) && +v <= 50],
+  news_recap_auto:         ['true ou false attendu', v => v === 'true' || v === 'false'],
+  news_recap_absence_days: ['entier de 1 à 60 attendu', v => /^\d+$/.test(v) && +v >= 1 && +v <= 60],
+  news_recap_snooze_days:  ['entier de 1 à 30 attendu', v => /^\d+$/.test(v) && +v >= 1 && +v <= 30],
+  news_changelog_confirm_minutes: ['entier de 1 à 120 attendu', v => /^\d+$/.test(v) && +v >= 1 && +v <= 120],
 };
 
 const INTERRUPTED = 'Mise en forme interrompue (serveur redémarré pendant l\'appel) : relancez-la.';
@@ -118,6 +131,34 @@ function init(c = db.getDb()) {
       updated_at  TEXT    NOT NULL DEFAULT (datetime('now'))
     );
   `);
+  // #102 : colonnes AJOUTÉES (idempotent, jamais de recréation de table)
+  const cols = new Set(c.prepare('PRAGMA table_info(news_items)').all().map(r => r.name));
+  const add = [
+    ['kind', 'TEXT'],                                   // NULL = annonce ordinaire ; feature | fix = changelog joueur
+    ['importance', "TEXT NOT NULL DEFAULT 'minor'"],    // critical | major | minor
+    ['available_at', 'TEXT'],                           // mise en service réelle (date montrée au joueur)
+    ['app_link', 'TEXT'],                               // écran du jeu à ouvrir (liste fermée APP_LINKS)
+    ['audience', "TEXT NOT NULL DEFAULT 'all'"],        // all | registered
+    ['auto_publish_at', 'TEXT'],                        // changelog livré : publication après confirmation du service
+    ['changelog_hash', 'TEXT'],                         // empreinte du fichier du dépôt (correction de contenu)
+  ];
+  for (const [name, type] of add) if (!cols.has(name)) c.exec(`ALTER TABLE news_items ADD COLUMN ${name} ${type}`);
+  c.exec(`
+    CREATE TABLE IF NOT EXISTS news_item_states (
+      user_id    INTEGER NOT NULL,
+      news_id    INTEGER NOT NULL,
+      viewed_at  TEXT,
+      read_at    TEXT,
+      PRIMARY KEY (user_id, news_id)
+    );
+    CREATE TABLE IF NOT EXISTS news_recap (
+      user_id         INTEGER PRIMARY KEY,
+      later_at        TEXT,
+      auto_opened_at  TEXT,
+      last_check_at   TEXT,
+      updated_at      TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
 }
 
 // ── Dates (UTC, format SQLite « YYYY-MM-DD HH:MM:SS ») ────────────────────────
@@ -149,12 +190,18 @@ function settings(config = db.getAdminConfig()) {
     depthMilestones: String(get('news_depth_milestones')).split(',').map(x => +x.trim()).filter(x => x >= 50).sort((a, b) => a - b),
     rankTop: +get('news_rank_top') || 0,
     playerDailyMax: +get('news_player_daily_max') || 0,
+    recapAuto: get('news_recap_auto') === 'true',
+    recapAbsenceDays: +get('news_recap_absence_days') || 3,
+    recapSnoozeDays: +get('news_recap_snooze_days') || 3,
+    changelogConfirmMinutes: +get('news_changelog_confirm_minutes') || 10,
   };
 }
 
 function updateSettings(input = {}) {
   const map = { autoSeasons: 'news_auto_seasons', playerEvents: 'news_player_events', depthMilestones: 'news_depth_milestones',
-    rankTop: 'news_rank_top', playerDailyMax: 'news_player_daily_max' };
+    rankTop: 'news_rank_top', playerDailyMax: 'news_player_daily_max',
+    recapAuto: 'news_recap_auto', recapAbsenceDays: 'news_recap_absence_days', recapSnoozeDays: 'news_recap_snooze_days',
+    changelogConfirmMinutes: 'news_changelog_confirm_minutes' };
   const out = [];
   for (const [k, key] of Object.entries(map)) {
     if (input[k] === undefined) continue;
@@ -196,11 +243,16 @@ function normalizeInput(input = {}, { partial = null } = {}) {
     bodies: _texts(src.bodies, MAX.body, true),
     linkUrl: _line(src.linkUrl, MAX.url) || null,
     linkLabels: _texts(src.linkLabels, MAX.label),
-    eventAt: null, publishAt: null, expiresAt: null,
+    eventAt: null, publishAt: null, expiresAt: null, availableAt: null,
+    kind: KINDS.includes(src.kind) ? src.kind : null,
+    importance: IMPORTANCES.includes(src.importance) ? src.importance : 'minor',
+    appLink: APP_LINKS.includes(src.appLink) ? src.appLink : null,
+    audience: AUDIENCES.includes(src.audience) ? src.audience : 'all',
   };
   if (!item.titles.fr) errors.push('Titre français obligatoire.');
+  if (src.kind && !item.kind) errors.push('Type invalide : feature (nouveauté) ou fix (correction).');
   if (item.linkUrl && !URL_RE.test(item.linkUrl)) errors.push('Lien invalide : adresse https://… complète attendue.');
-  for (const k of ['eventAt', 'publishAt', 'expiresAt']) {
+  for (const k of ['eventAt', 'publishAt', 'expiresAt', 'availableAt']) {
     const raw = src[k];
     if (raw === null || raw === undefined || raw === '') continue;
     const d = parse(raw);
@@ -232,6 +284,9 @@ function _row(r) {
     linkUrl: r.link_url, linkLabels: J(r.link_labels),
     eventAt: iso(r.event_at), publishAt: iso(r.publish_at), expiresAt: iso(r.expires_at),
     autoKey: r.auto_key, subjectUserId: r.subject_user_id, createdAt: iso(r.created_at), updatedAt: iso(r.updated_at),
+    kind: r.kind ?? null, importance: r.importance || 'minor', availableAt: iso(r.available_at), appLink: r.app_link ?? null,
+    audience: r.audience || 'all', autoPublishAt: iso(r.auto_publish_at),
+    changelog: !!(r.auto_key && r.auto_key.startsWith(CHANGELOG_PREFIX)),
   };
 }
 
@@ -244,29 +299,33 @@ const getItem = id => _row(conn().prepare('SELECT * FROM news_items WHERE id = ?
 
 function _insert(item, { status = 'draft', source = 'manual', autoKey = null, subjectUserId = null }) {
   return conn().prepare(`INSERT INTO news_items (status, source, category, icon, titles, summaries, bodies, link_url, link_labels,
-      event_at, publish_at, expires_at, auto_key, subject_user_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      event_at, publish_at, expires_at, auto_key, subject_user_id, kind, importance, available_at, app_link, audience)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
     .run(status, source, item.category, item.icon, JSON.stringify(item.titles), JSON.stringify(item.summaries),
       JSON.stringify(item.bodies), item.linkUrl, JSON.stringify(item.linkLabels), item.eventAt, item.publishAt,
-      item.expiresAt, autoKey, subjectUserId).lastInsertRowid;
+      item.expiresAt, autoKey, subjectUserId, item.kind ?? null, item.importance || 'minor', item.availableAt ?? null,
+      item.appLink ?? null, item.audience || 'all').lastInsertRowid;
 }
 
 // ── Vue joueur ────────────────────────────────────────────────────────────────
 
 /** Annonces visibles maintenant ; les faits joueurs dont l'auteur a retiré son accord sont exclus. */
-function _visible(now) {
+function _visible(now, { registered = false } = {}) {
   const n = fmt(now);
   return conn().prepare(`SELECT i.* FROM news_items i
       LEFT JOIN news_prefs p ON p.user_id = i.subject_user_id
      WHERE i.status = 'published' AND i.publish_at IS NOT NULL AND i.publish_at <= ?
        AND (i.expires_at IS NULL OR i.expires_at > ?)
        AND (i.subject_user_id IS NULL OR p.public_mentions = 1)
-     ORDER BY i.publish_at DESC, i.id DESC LIMIT 200`).all(n, n);
+       AND (i.audience IS NULL OR i.audience = 'all' OR ?)
+     ORDER BY i.publish_at DESC, i.id DESC LIMIT 200`).all(n, n, registered ? 1 : 0);
 }
 
 const _public = r => ({
   id: r.id, category: r.category, icon: r.icon, titles: J(r.titles), summaries: J(r.summaries), bodies: J(r.bodies),
   link: r.link_url ? { url: r.link_url, labels: J(r.link_labels) } : null,
   eventAt: iso(r.event_at), publishAt: iso(r.publish_at),
+  ...(r.kind ? { kind: r.kind, importance: r.importance || 'minor', availableAt: iso(r.available_at || r.publish_at), appLink: r.app_link ?? null } : {}),
 });
 
 function _discordUrl() {
@@ -275,15 +334,20 @@ function _discordUrl() {
 
 /** GET /api/news : « À venir » (date d'événement future) et « Dernières actualités ». */
 function publicView(userId = null, now = new Date()) {
-  const rows = _visible(now);
+  const all = _visible(now, { registered: !!userId });
+  // Changelog joueur (#102) : servi à part (« Quoi de neuf ? »), jamais en double dans « Dernières ».
+  const rows = all.filter(r => !r.kind);
   const n = fmt(now);
   const upcoming = rows.filter(r => r.event_at && r.event_at > n).sort((a, b) => a.event_at.localeCompare(b.event_at)).map(_public);
   const latest = rows.filter(r => !(r.event_at && r.event_at > n)).slice(0, PUBLIC_LIMIT).map(_public);
   const out = { upcoming, latest, discordUrl: _discordUrl(), mentions: settings().playerEvents, serverTime: iso(n) };
+  const wn = require('./whatsNew');
+  Object.assign(out, wn.changesView(userId, now, { rows: all }));
   if (userId) {
     const seen = conn().prepare('SELECT seen_at FROM news_reads WHERE user_id = ?').get(userId)?.seen_at ?? null;
     out.seenAt = iso(seen);
-    out.unread = rows.filter(r => !seen || r.publish_at > seen).length;
+    out.unreadNews = rows.filter(r => !seen || r.publish_at > seen).length;
+    out.unread = out.unreadNews + out.changes.unread;   // une seule pastille (cloche) : annonces + nouveautés non lues
     out.prefs = getPrefs(userId);
   }
   return out;
@@ -328,6 +392,7 @@ function listAdmin({ status = 'all', now = new Date() } = {}) {
     return it;
   });
   return { items, counts, settings: settings(), discordUrl: _discordUrl(), categories: CATEGORIES,
+    kinds: KINDS, importances: IMPORTANCES, appLinks: APP_LINKS, audiences: AUDIENCES,
     log: conn().prepare('SELECT * FROM news_log ORDER BY id DESC LIMIT 40').all().map(l => ({ ...l, at: iso(l.at), details: J(l.details, null) })) };
 }
 
@@ -358,12 +423,15 @@ function _get(id) {
 
 function updateItem(id, input = {}) {
   const cur = _get(id);
-  if (cur.source === 'auto' && cur.status !== 'draft') throw new NewsError(409, 'Annonce automatique : archivez-la plutôt que de la modifier.');
+  // Changelog joueur (#102) : corrigible même publié ; l'état de lecture des joueurs n'est pas touché.
+  if (cur.source === 'auto' && cur.status !== 'draft' && !cur.changelog) throw new NewsError(409, 'Annonce automatique : archivez-la plutôt que de la modifier.');
   const item = normalizeInput(input, { partial: cur });
   conn().prepare(`UPDATE news_items SET category = ?, icon = ?, titles = ?, summaries = ?, bodies = ?, link_url = ?, link_labels = ?,
-      event_at = ?, publish_at = ?, expires_at = ?, updated_at = datetime('now') WHERE id = ?`)
+      event_at = ?, publish_at = ?, expires_at = ?, kind = ?, importance = ?, available_at = ?, app_link = ?, audience = ?,
+      updated_at = datetime('now') WHERE id = ?`)
     .run(item.category, item.icon, JSON.stringify(item.titles), JSON.stringify(item.summaries), JSON.stringify(item.bodies),
-      item.linkUrl, JSON.stringify(item.linkLabels), item.eventAt, item.publishAt, item.expiresAt, id);
+      item.linkUrl, JSON.stringify(item.linkLabels), item.eventAt, item.publishAt, item.expiresAt,
+      item.kind, item.importance, item.availableAt, item.appLink, item.audience, id);
   _log(id, 'update', { fields: Object.keys(input).filter(k => k !== 'aiProposalId').slice(0, 12) });
   return getItem(id);
 }
@@ -383,7 +451,8 @@ function publishItem(id, { at = null, now = new Date() } = {}) {
 
 function unpublishItem(id) {
   _get(id);
-  conn().prepare("UPDATE news_items SET status = 'draft', updated_at = datetime('now') WHERE id = ?").run(id);
+  // Retrait explicite : une nouveauté livrée n'est plus republiée automatiquement (#102)
+  conn().prepare("UPDATE news_items SET status = 'draft', auto_publish_at = NULL, updated_at = datetime('now') WHERE id = ?").run(id);
   _log(id, 'unpublish');
   return getItem(id);
 }
@@ -716,6 +785,7 @@ function sync(now = new Date()) {
       try { created += _eventAnnouncements(now); } catch (err) { console.error('[news] événements', err.message); }
     }
     created += _rankFacts(s, now);
+    try { created += require('./whatsNew').publishPending(now); } catch (err) { console.error('[news] changelog', err.message); }
     return { created };
   } catch (err) {
     console.error('[news] sync', err.message);
@@ -743,6 +813,8 @@ function onSave(userId, now = new Date()) {
 function waitJob(id) { return _jobs.get(id) ?? Promise.resolve(); }
 
 module.exports = {
+  KINDS, IMPORTANCES, APP_LINKS, AUDIENCES, CHANGELOG_PREFIX,
+  _internal: { conn, fmt, parse, iso, J, _row, _public, _visible, _log, _texts, _line, _emoji, MAX },
   NewsError, LANGS, CATEGORIES, DEFAULTS, init, settings, updateSettings, validateConfigValue, normalizeInput,
   publicView, markSeen, getPrefs, setPrefs, listAdmin, getItem, createItem, updateItem, publishItem, unpublishItem,
   archiveItem, startProposal, getProposal, listProposals, discardProposal, sync, onSave, waitJob,

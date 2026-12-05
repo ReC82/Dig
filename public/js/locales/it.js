@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1036/1036 textes. Absents → français. */
+/* Italian (preview) : 1067/1067 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -738,7 +738,44 @@ I18n.registerLocale("it", {
   "read_more": "Continua a leggere",
   "title": "Notizie",
   "unread": "{n} da leggere",
-  "upcoming": "In arrivo"
+  "upcoming": "In arrivo",
+  "wn_all_read": "Novità segnate come lette.",
+  "wn_close": "Chiudi (leggi più tardi)",
+  "wn_count_features": {
+   "one": "{n} novità",
+   "other": "{n} novità"
+  },
+  "wn_count_fixes": {
+   "one": "{n} correzione",
+   "other": "{n} correzioni"
+  },
+  "wn_empty_features": "Nessuna novità per ora.",
+  "wn_empty_fixes": "Nessuna correzione per ora.",
+  "wn_features": "✨ Nuove funzioni e contenuti",
+  "wn_fixes": "🛠️ Bug corretti",
+  "wn_important": "Importante",
+  "wn_later": "Leggi più tardi",
+  "wn_later_done": "Conservate nella campanella 🔔: rileggile quando vuoi, su tutti i tuoi dispositivi.",
+  "wn_less": "Nascondi le altre",
+  "wn_load_more": "Mostra altro",
+  "wn_more": "Vedi le altre {n}",
+  "wn_open": "Apri",
+  "wn_open_collection": "Vai a Collezione",
+  "wn_open_daily": "Vai a Missioni",
+  "wn_open_dig": "Torna alla miniera",
+  "wn_open_help": "Vai ad Aiuto",
+  "wn_open_news": "Vai alla campanella",
+  "wn_open_profile": "Vai a Profilo",
+  "wn_open_season": "Vai a Stagione",
+  "wn_open_settings": "Vai a Impostazioni",
+  "wn_open_shop": "Vai al Negozio",
+  "wn_open_upgrades": "Vai a Potenziamenti",
+  "wn_read_all": "Segna tutto come letto",
+  "wn_recap_btn": "📋 Riepilogo ({n} da leggere)",
+  "wn_section": "Che c’è di nuovo?",
+  "wn_tab_features": "✨ Novità ({n})",
+  "wn_tab_fixes": "🛠️ Correzioni ({n})",
+  "wn_title": "Che c’è di nuovo dalla tua ultima visita?"
  },
  "notif": {
   "account_deleted": "Questo account è stato eliminato dall'amministrazione: sei stato disconnesso e i progressi su questo dispositivo sono stati cancellati.",

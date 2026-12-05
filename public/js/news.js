@@ -14,6 +14,12 @@
  *   panneau, ouvert dans un nouvel onglet : le jeu (et le minage) reste dans le sien. Jamais obligatoire.
  * - Mentions publiques : case visible seulement si l'admin a activé les faits joueurs ; décochée
  *   par défaut (accord explicite), retirable à tout moment.
+ * - « Quoi de neuf ? » (#102) : le changelog joueur (✨ nouveautés / 🛠️ corrections) a sa section
+ *   dans le panneau, avec un onglet par type. Au retour d'un joueur inscrit, UN seul récapitulatif
+ *   presque plein écran (jamais une fenêtre par annonce) s'ouvre si le serveur le juge utile
+ *   (nouveauté importante ou longue absence), seulement quand aucune autre fenêtre n'est ouverte et
+ *   que le joueur ne clique pas, au plus une fois par onglet. « Lire plus tard » / ✕ / Échap ne
+ *   lisent rien ; seul « Tout marquer comme lu » accuse la lecture (état serveur par compte).
  */
 const DigNews = (() => {
   const SEEN_KEY = 'dig_news_seen';
@@ -22,6 +28,22 @@ const DigNews = (() => {
   let _loading = null;
   let _lastFocus = null;
   let _seenBefore;          // date « lu jusqu'à » au moment de l'ouverture (repère « Nouveau »)
+  // « Quoi de neuf ? » (#102)
+  const RECAP_SESSION_KEY = 'dig_wn_auto_shown';
+  const TOP_N = 5;
+  let _hooks = { canShow: () => true, go: () => {} };
+  let _tab = 'feature';
+  let _history = null;      // pages supplémentaires de l'historique { feature: [], fix: [] }
+  let _recap = null;
+  let _recapTimer = null;
+  let _recapFocus = null;
+  let _recapMoreOpen = false;
+  // Libellé du bouton « Ouvrir » par écran (clés littérales : contrôle des textes oubliés #59)
+  const OPEN_KEYS = {
+    dig: 'news.wn_open_dig', upgrades: 'news.wn_open_upgrades', collection: 'news.wn_open_collection', daily: 'news.wn_open_daily',
+    shop: 'news.wn_open_shop', season: 'news.wn_open_season', profile: 'news.wn_open_profile', settings: 'news.wn_open_settings',
+    help: 'news.wn_open_help', news: 'news.wn_open_news',
+  };
 
   const $ = id => document.getElementById(id);
   const _ls = {
@@ -45,7 +67,7 @@ const DigNews = (() => {
     if (!_data) return 0;
     if (_logged()) return _data.unread;
     const seen = _ls.get();
-    return [..._data.upcoming, ..._data.latest].filter(i => !seen || i.publishAt > seen).length;
+    return [..._data.upcoming, ..._data.latest, ...(_data.changes?.items || [])].filter(i => !seen || i.publishAt > seen).length;
   }
 
   function _renderBadge() {
@@ -152,6 +174,7 @@ const DigNews = (() => {
       box.append(a, _el('p', 'news-discord-hint', t('news.discord_hint')));
       body.appendChild(box);
     }
+    if (_data.changes?.total) body.appendChild(_changesSection());
     body.appendChild(_section('news.upcoming', _data.upcoming, true));
     body.appendChild(_section('news.latest', _data.latest, false));
     const foot = _el('div', 'news-foot');
@@ -188,7 +211,301 @@ const DigNews = (() => {
     _renderBadge();
   }
 
-  function _onKey(e) { if (e.key === 'Escape') close(); }
+  function _onKey(e) { if (e.key === 'Escape' && $('whatsnew-recap')?.hidden !== false) close(); }
+
+  // ── « Quoi de neuf ? » : section du panneau (#102) ─────────────────────────
+
+  const _isUnread = it => it.state === 'unread' || it.state === 'viewed';
+  const _post = (url, body) => fetch(url, { method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
+
+  /** Une entrée du changelog : icône, titre, date de disponibilité, résumé, bouton vers l'écran concerné. */
+  function _change(it, { onGo, inRecap = false } = {}) {
+    const li = _el('li', `news-item wn-item wn-${it.kind}${_isUnread(it) ? ' is-new' : ''}${it.importance !== 'minor' ? ' is-major' : ''}`);
+    li.dataset.id = it.id;
+    li.appendChild(_el('span', 'news-item-icon', it.icon || (it.kind === 'fix' ? '🛠️' : '✨'))).setAttribute('aria-hidden', 'true');
+    const title = _el('div', 'news-item-title', _txt(it.titles));
+    if (it.importance !== 'minor') title.appendChild(_el('span', 'wn-flag', t('news.wn_important')));
+    if (_isUnread(it) && !inRecap) title.appendChild(_el('span', 'news-item-new', t('news.new')));   // tout y est nouveau
+    li.appendChild(title);
+    li.appendChild(_el('div', 'news-item-meta', _fmtDay(it.availableAt || it.publishAt)));
+    const sum = _txt(it.summaries);
+    if (sum) li.appendChild(_el('p', 'news-item-sum', sum));
+    if (it.appLink && (inRecap || it.appLink !== 'news')) {   // « Voir la cloche » inutile dans la cloche
+      const b = _el('button', 'wn-go', `${t(OPEN_KEYS[it.appLink] || 'news.wn_open')} →`);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        if (_logged() && _isUnread(it)) _post('/api/news/viewed', { ids: [it.id] }).catch(() => {});
+        if (onGo) onGo();
+        _hooks.go(it.appLink);
+      });
+      li.appendChild(b);
+    }
+    return li;
+  }
+
+  function _fmtDay(isoStr) {
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return '';
+    try { return d.toLocaleDateString(I18n.intl ? I18n.intl() : undefined, { day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch { return d.toLocaleDateString(); }
+  }
+
+  function _changesSection() {
+    const wrap = _el('section', 'wn-section');
+    wrap.setAttribute('aria-labelledby', 'wn-section-title');
+    const h = _el('h3', 'news-section-title', t('news.wn_section'));
+    h.id = 'wn-section-title';
+    wrap.appendChild(h);
+    const items = [..._data.changes.items, ...(_history?.feature || []), ...(_history?.fix || [])]
+      .filter((it, i, a) => a.findIndex(x => x.id === it.id) === i);
+    const by = k => items.filter(i => i.kind === k);
+    const count = k => (_logged() ? by(k).filter(_isUnread).length : by(k).length);
+    const tabs = _el('div', 'wn-tabs');
+    tabs.setAttribute('role', 'tablist');
+    for (const k of ['feature', 'fix']) {
+      const b = _el('button', 'wn-tab', t(k === 'feature' ? 'news.wn_tab_features' : 'news.wn_tab_fixes', { n: count(k) }));
+      b.type = 'button';
+      b.id = `wn-tab-${k}`;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(_tab === k));
+      b.setAttribute('aria-controls', 'wn-tabpanel');
+      b.addEventListener('click', () => { _tab = k; _renderPanel(); $(`wn-tab-${k}`)?.focus(); });
+      tabs.appendChild(b);
+    }
+    wrap.appendChild(tabs);
+    const panel = _el('div', 'wn-tabpanel');
+    panel.id = 'wn-tabpanel';
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', `wn-tab-${_tab}`);
+    const list = by(_tab);
+    const actions = _el('div', 'wn-actions');
+    panel.appendChild(actions);
+    if (!list.length) panel.appendChild(_el('p', 'news-empty', t(_tab === 'feature' ? 'news.wn_empty_features' : 'news.wn_empty_fixes')));
+    else {
+      const ul = _el('ul', 'news-list');
+      for (const it of list) ul.appendChild(_change(it, { onGo: close }));
+      panel.appendChild(ul);
+    }
+    if (items.length < _data.changes.total) {
+      const more = _el('button', 'wn-secondary', t('news.wn_load_more'));
+      more.type = 'button';
+      more.addEventListener('click', () => _loadMore(more));
+      panel.appendChild(more);   // en bas de la liste
+    }
+    if (_logged() && _data.changes.unread > 0) {
+      const rec = _el('button', 'wn-primary', t('news.wn_recap_btn', { n: _data.changes.unread }));
+      rec.type = 'button';
+      rec.addEventListener('click', () => openRecap());
+      actions.appendChild(rec);
+      const all = _el('button', 'wn-secondary', t('news.wn_read_all'));
+      all.type = 'button';
+      all.addEventListener('click', async () => { all.disabled = true; await markAllRead(); });
+      actions.appendChild(all);
+    }
+    if (!actions.childNodes.length) actions.remove();
+    wrap.appendChild(panel);
+    return wrap;
+  }
+
+  async function _loadMore(btn) {
+    btn.disabled = true;
+    _history = _history || { feature: [], fix: [] };
+    const have = _history[_tab].length + (_data.changes.items.filter(i => i.kind === _tab).length);
+    try {
+      const r = await fetch(`/api/news/changes?kind=${_tab}&offset=${have}&limit=20`, { credentials: 'same-origin' });
+      if (r.ok) _history[_tab].push(...(await r.json()).items);
+    } catch { /* hors ligne */ }
+    _renderPanel();
+  }
+
+  /** « Tout marquer comme lu » : action explicite, idempotente, pour toutes les entrées non lues. */
+  async function markAllRead() {
+    try {
+      const r = await _post('/api/news/read', { ids: 'all' });
+      if (!r.ok) throw new Error(String(r.status));
+    } catch {
+      _hooks.toast?.(t('news.offline'));
+      return false;
+    }
+    _recap = null;
+    _history = null;
+    await refresh();
+    return true;
+  }
+
+  // ── « Quoi de neuf depuis ta dernière visite ? » : récapitulatif unique (#102) ──
+
+  function _recapEl() {
+    let el = $('whatsnew-recap');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'whatsnew-recap';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', 'wn-recap-title');
+    el.setAttribute('aria-describedby', 'wn-recap-counts');
+    el.innerHTML = '<div id="whatsnew-inner"><div class="wn-head"><div><h2 id="wn-recap-title"></h2>'
+      + '<p id="wn-recap-counts" class="wn-counts"></p></div>'
+      + '<button id="btn-wn-close" class="news-close" type="button">✕</button></div>'
+      + '<div id="wn-recap-body" class="wn-body"></div>'
+      + '<div class="wn-foot"><button id="btn-wn-later" type="button" class="wn-secondary"></button>'
+      + '<button id="btn-wn-read" type="button" class="wn-primary"></button></div></div>';
+    document.body.appendChild(el);
+    $('btn-wn-close').addEventListener('click', () => closeRecap('later'));
+    $('btn-wn-later').addEventListener('click', () => closeRecap('later'));
+    $('btn-wn-read').addEventListener('click', async () => {
+      const b = $('btn-wn-read');
+      b.disabled = true;
+      const ok = await markAllRead();
+      b.disabled = false;
+      if (ok) { closeRecap('read'); _hooks.toast?.(t('news.wn_all_read')); }
+    });
+    el.addEventListener('click', e => { if (e.target === el) closeRecap('later'); });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.stopPropagation(); closeRecap('later'); }
+      if (e.key === 'Tab') {   // focus gardé dans la fenêtre
+        const f = [...el.querySelectorAll('button:not([disabled]), summary')].filter(x => x.getClientRects().length);
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    return el;
+  }
+
+  function _renderRecap() {
+    const el = _recapEl();
+    if (!_recap) return;
+    const feats = _recap.items.filter(i => i.kind === 'feature');
+    const fixes = _recap.items.filter(i => i.kind === 'fix');
+    $('wn-recap-title').textContent = t('news.wn_title');
+    $('wn-recap-counts').textContent = [
+      feats.length ? t('news.wn_count_features', { n: feats.length }) : null,
+      fixes.length ? t('news.wn_count_fixes', { n: fixes.length }) : null,
+    ].filter(Boolean).join(' · ');
+    $('btn-wn-close').setAttribute('aria-label', t('news.wn_close'));
+    $('btn-wn-close').title = t('news.wn_close');
+    $('btn-wn-later').textContent = t('news.wn_later');
+    $('btn-wn-read').textContent = t('news.wn_read_all');
+    const body = $('wn-recap-body');
+    body.textContent = '';
+    const go = () => closeRecap('later');
+    if (feats.length) {
+      const sec = _el('section', 'wn-block');
+      sec.appendChild(_el('h3', 'wn-block-title', `${t('news.wn_features')} (${feats.length})`));
+      const ul = _el('ul', 'news-list');
+      feats.slice(0, TOP_N).forEach(it => ul.appendChild(_change(it, { onGo: go, inRecap: true })));
+      sec.appendChild(ul);
+      if (feats.length > TOP_N) {
+        const rest = _el('ul', 'news-list wn-rest');
+        rest.id = 'wn-rest';
+        rest.hidden = !_recapMoreOpen;
+        feats.slice(TOP_N).forEach(it => rest.appendChild(_change(it, { onGo: go, inRecap: true })));
+        const more = _el('button', 'wn-secondary wn-more', t(_recapMoreOpen ? 'news.wn_less' : 'news.wn_more', { n: feats.length - TOP_N }));
+        more.type = 'button';
+        more.setAttribute('aria-expanded', String(_recapMoreOpen));
+        more.setAttribute('aria-controls', 'wn-rest');
+        more.addEventListener('click', () => {
+          _recapMoreOpen = !_recapMoreOpen;
+          rest.hidden = !_recapMoreOpen;
+          more.setAttribute('aria-expanded', String(_recapMoreOpen));
+          more.textContent = t(_recapMoreOpen ? 'news.wn_less' : 'news.wn_more', { n: feats.length - TOP_N });
+        });
+        sec.append(more, rest);
+      }
+      body.appendChild(sec);
+    }
+    if (fixes.length) {
+      // Corrections visibles mais moins intrusives : repliées, avec leur nombre
+      const det = _el('details', 'wn-block wn-fixes');
+      if (!feats.length) det.open = true;
+      det.appendChild(_el('summary', 'wn-block-title', `${t('news.wn_fixes')} (${fixes.length})`));
+      const ul = _el('ul', 'news-list');
+      fixes.forEach(it => ul.appendChild(_change(it, { onGo: go, inRecap: true })));
+      det.appendChild(ul);
+      body.appendChild(det);
+    }
+    el.setAttribute('aria-label', t('news.wn_title'));
+  }
+
+  /** Ouvre le récapitulatif (depuis la cloche, ou automatiquement au retour). */
+  async function openRecap({ auto = false } = {}) {
+    if (!_recap || !auto) {
+      try {
+        const r = await fetch('/api/news/recap', { credentials: 'same-origin', cache: 'no-store' });
+        if (!r.ok) return false;
+        _recap = await r.json();
+      } catch { return false; }
+    }
+    if (!_recap.total) return false;
+    close();
+    const el = _recapEl();
+    _recapMoreOpen = false;
+    _renderRecap();
+    _recapFocus = document.activeElement;
+    el.hidden = false;
+    document.body.classList.add('wn-open');
+    $('btn-wn-read')?.focus();
+    if (auto) {
+      try { sessionStorage.setItem(RECAP_SESSION_KEY, '1'); } catch { /* stockage indisponible */ }
+      _post('/api/news/recap-shown').catch(() => {});
+    }
+    return true;
+  }
+
+  /** Ferme sans rien lire (« Lire plus tard », ✕, Échap, clic à côté) ou après « Tout marquer comme lu ». */
+  function closeRecap(how = 'later') {
+    const el = $('whatsnew-recap');
+    if (!el || el.hidden) return;
+    el.hidden = true;
+    document.body.classList.remove('wn-open');
+    if (how === 'later' && _logged()) {
+      _post('/api/news/later').catch(() => {});
+      _hooks.toast?.(t('news.wn_later_done'));
+    }
+    if (_recapFocus && typeof _recapFocus.focus === 'function' && document.contains(_recapFocus)) _recapFocus.focus();
+    _renderBadge();
+  }
+
+  const isRecapOpen = () => $('whatsnew-recap')?.hidden === false;
+
+  /**
+   * Retour d'un joueur inscrit (compte et sauvegarde chargés) : le serveur dit si le récapitulatif
+   * mérite de s'ouvrir seul. On attend un moment calme (aucune autre fenêtre, aucun clic récent),
+   * au plus 2 minutes ; sinon la pastille de la cloche suffit.
+   */
+  async function checkRecap() {
+    clearTimeout(_recapTimer);
+    if (!_logged()) return;
+    try {
+      const r = await fetch('/api/news/recap?check=1', { credentials: 'same-origin', cache: 'no-store' });
+      if (!r.ok) return;
+      _recap = await r.json();
+    } catch { return; }
+    let already = false;
+    try { already = sessionStorage.getItem(RECAP_SESSION_KEY) === '1'; } catch { /* stockage indisponible */ }
+    if (!_recap.auto || already) return;
+    let tries = 0;
+    const attempt = () => {
+      if (!_logged() || !_recap?.auto) return;
+      if (_hooks.canShow() && !isRecapOpen() && $('news-panel')?.hidden !== false) { openRecap({ auto: true }); return; }
+      if (++tries < 60) _recapTimer = setTimeout(attempt, 2000);
+    };
+    _recapTimer = setTimeout(attempt, 2500);
+  }
+
+  function hooks(h) { _hooks = { ..._hooks, ...h }; }
+
+  /** Déconnexion : plus de récapitulatif du compte précédent. */
+  function reset() {
+    clearTimeout(_recapTimer);
+    _recap = null;
+    _history = null;
+    closeRecap('none');
+    try { sessionStorage.removeItem(RECAP_SESSION_KEY); } catch { /* stockage indisponible */ }
+  }
 
   async function open() {
     const panel = $('news-panel');
@@ -218,10 +535,10 @@ const DigNews = (() => {
     $('btn-news')?.addEventListener('click', open);
     $('btn-news-close')?.addEventListener('click', close);
     $('news-panel')?.addEventListener('click', e => { if (e.target.id === 'news-panel') close(); });
-    I18n.onLangChange(() => { _renderBadge(); if (!$('news-panel')?.hidden) _renderPanel(); });
+    I18n.onLangChange(() => { _renderBadge(); if (!$('news-panel')?.hidden) _renderPanel(); if (isRecapOpen()) _renderRecap(); });
     refresh();
     setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, POLL_MS);
   }
 
-  return { init, refresh, open, close, discordUrl };
+  return { init, refresh, open, close, discordUrl, hooks, checkRecap, openRecap, closeRecap, isRecapOpen, markAllRead, reset };
 })();

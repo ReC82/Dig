@@ -236,6 +236,67 @@ h1 {
 .news-mentions { display: flex; gap: 8px; align-items: flex-start; font-size: 0.74rem; color: #c9cbd6; line-height: 1.4; }
 .news-mentions input { margin-top: 2px; }
 
+/* ── « Quoi de neuf ? » (#102) : section de la cloche + récapitulatif unique presque plein écran ── */
+.wn-section { margin-top: 8px; }
+.wn-tabs { display: flex; gap: 6px; margin: 0 0 8px; }
+.wn-tab {
+  flex: 1; min-height: 40px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); font-weight: 700; font-size: 0.76rem; cursor: pointer;
+}
+.wn-tab[aria-selected="true"] { color: var(--text); border-color: rgba(245, 197, 24, 0.6); background: rgba(245, 197, 24, 0.1); }
+.wn-tab:focus-visible, .wn-go:focus-visible, .wn-primary:focus-visible, .wn-secondary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.wn-item.wn-fix .news-item-icon { opacity: 0.85; }
+.wn-item.is-major { border-left: 3px solid var(--gold); }
+.wn-flag {
+  display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; font-size: 0.64rem; font-weight: 700;
+  background: rgba(245, 197, 24, 0.16); color: var(--gold); vertical-align: 1px;
+}
+.wn-go {
+  grid-column: 2; justify-self: start; margin-top: 6px; min-height: 36px; padding: 0 10px;
+  border-radius: 8px; border: 1px solid rgba(245, 197, 24, 0.45); background: none;
+  color: var(--gold); font-weight: 700; font-size: 0.74rem; cursor: pointer;
+}
+.wn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.wn-tabpanel > .wn-secondary { margin-top: 10px; }
+.wn-primary, .wn-secondary {
+  min-height: 44px; padding: 0 14px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+}
+.wn-primary { background: var(--gold); color: #1a1408; border: none; }
+.wn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.wn-primary[disabled], .wn-secondary[disabled] { opacity: 0.6; cursor: default; }
+
+#whatsnew-recap {
+  position: fixed; inset: 0; z-index: 530;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex; justify-content: center; align-items: stretch;
+  padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+}
+#whatsnew-recap[hidden] { display: none; }
+#whatsnew-inner {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 16px;
+  width: 100%; max-width: 680px; max-height: 100%;
+  display: flex; flex-direction: column; color: var(--text); font-size: 0.84rem; overflow: hidden;
+}
+.wn-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 14px 14px 8px; border-bottom: 1px solid var(--border); }
+.wn-head h2 { margin: 0; font-size: 1.12rem; color: var(--gold); letter-spacing: 0; text-shadow: none; line-height: 1.3; }
+.wn-counts { margin: 4px 0 0; color: #c9cbd6; font-size: 0.8rem; font-weight: 600; }
+.wn-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 14px; }
+.wn-block { margin-top: 6px; }
+.wn-block + .wn-block { margin-top: 14px; }
+.wn-block-title { font-size: 0.8rem; font-weight: 700; margin: 4px 0 8px; color: var(--text); }
+details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: #c9cbd6; }
+.wn-more { margin: 8px 0; }
+.wn-rest[hidden] { display: none; }
+.wn-foot {
+  display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;
+  padding: 10px 14px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--surface2);
+}
+@media (max-width: 420px) {
+  .wn-foot > button { flex: 1 1 140px; }
+  .wn-head h2 { font-size: 1rem; }
+}
+@media (min-width: 700px) { #whatsnew-recap { padding: 4vh 16px; } }
+
 /* Petits écrans : 40 px de large (44 de haut) et bord plus proche, pour ne pas toucher le titre. */
 @media (max-width: 380px) {
   .header-btns        { right: 4px; gap: 0; }

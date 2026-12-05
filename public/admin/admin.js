@@ -12200,9 +12200,12 @@ function renderNews() {
   for (const it of d.items) {
     const tr = document.createElement('tr');
     const cell = (label, value, cls) => { const td = addCell(tr, value); td.dataset.label = label; if (cls) td.className = cls; return td; };
-    cell('État', NW_STATES[it.state] ?? it.state, 'nw-c-state');
+    cell('État', it.state === 'draft' && it.autoPublishAt ? '⏳ En attente de mise en service' : (NW_STATES[it.state] ?? it.state), 'nw-c-state');
     const t = cell('Annonce', `${it.icon} ${it.titles.fr}`, 'nw-c-title');
     if (it.subject) t.appendChild(aiEl('div', { class: 'muted nw-sub' }, `joueur cité : ${it.subject}`));
+    if (it.kind) t.appendChild(aiEl('div', { class: 'muted nw-sub' },
+      `${it.kind === 'fix' ? '🛠️ Correction' : '✨ Nouveauté'} · ${{ critical: 'critique', major: 'importante', minor: 'mineure' }[it.importance] ?? it.importance}`
+      + `${it.availableAt ? ` · disponible ${nwDate(it.availableAt)}` : ''}${it.audience === 'registered' ? ' · inscrits' : ''}${it.changelog ? ' · changelog du dépôt' : ''}`));
     for (const w of it.warnings) t.appendChild(aiEl('div', { class: 'muted nw-sub' }, `⚠️ ${w}`));
     cell('Catégorie', NW_CATS[it.category] ?? it.category, 'nw-c-nowrap');
     cell('Publication', it.status === 'draft' ? '—' : nwDate(it.publishAt), 'nw-c-nowrap');
@@ -12216,7 +12219,7 @@ function renderNews() {
       act.appendChild(b);
       return b;
     };
-    if (it.source !== 'auto' || it.status === 'draft') btn('Modifier', e => nwOpen(it, e.currentTarget), 'edit');
+    if (it.source !== 'auto' || it.status === 'draft' || it.changelog) btn('Modifier', e => nwOpen(it, e.currentTarget), 'edit');
     if (it.status === 'draft') btn('Publier…', () => nwConfirmAction(it, 'publish'), 'publish');
     if (it.status === 'published') btn('Dépublier…', () => nwConfirmAction(it, 'unpublish'), 'unpublish');
     if (it.status !== 'archived') btn('Archiver…', () => nwConfirmAction(it, 'archive'), 'archive');
@@ -12294,6 +12297,11 @@ function nwFill(item) {
   v('nw-event', nwToLocal(item?.eventAt));
   v('nw-expires', nwToLocal(item?.expiresAt));
   v('nw-link', item?.linkUrl ?? '');
+  v('nw-kind', item?.kind ?? '');                       // « Quoi de neuf ? » (#102)
+  v('nw-importance', item?.importance ?? 'minor');
+  v('nw-available', nwToLocal(item?.availableAt));
+  v('nw-applink', item?.appLink ?? '');
+  v('nw-audience', item?.audience ?? 'all');
   for (const l of NW_LANGS) {
     v(`nw-title-${l}`, item?.titles?.[l]);
     v(`nw-summary-${l}`, item?.summaries?.[l]);
@@ -12309,6 +12317,8 @@ function nwCollect() {
   return {
     category: g('nw-category'), icon: g('nw-icon').trim(), linkUrl: g('nw-link').trim() || null,
     eventAt: nwToUtc(g('nw-event')), expiresAt: nwToUtc(g('nw-expires')),
+    kind: g('nw-kind') || null, importance: g('nw-importance'), availableAt: nwToUtc(g('nw-available')),
+    appLink: g('nw-applink') || null, audience: g('nw-audience'),
     titles: texts('nw-title'), summaries: texts('nw-summary'), bodies: texts('nw-body'), linkLabels: texts('nw-linklabel'),
   };
 }
@@ -12361,7 +12371,8 @@ function nwPreview() {
   for (const el of document.querySelectorAll('#news-dialog .nw-linklabel')) el.classList.toggle('hidden', !it.linkUrl);
   // Résumé des réglages repliés
   const opts = [NW_CATS[it.category] ?? it.category, it.icon || '📰', it.eventAt ? `📅 ${nwDate(it.eventAt)}` : 'sans date',
-    it.expiresAt ? `expire ${nwDate(it.expiresAt)}` : null, it.linkUrl ? '🔗 lien' : 'sans lien'].filter(Boolean);
+    it.expiresAt ? `expire ${nwDate(it.expiresAt)}` : null, it.linkUrl ? '🔗 lien' : 'sans lien',
+    it.kind ? (it.kind === 'fix' ? '🛠️ correction' : '✨ nouveauté') : null].filter(Boolean);
   document.getElementById('nw-opts-sum').textContent = `— ${opts.join(' · ')}`;
   const miss = NW_LANGS.filter(x => x !== 'fr' && !it.titles[x]);
   const w = document.getElementById('nw-warn');

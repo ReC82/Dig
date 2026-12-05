@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-05-cloture-7-decembre-sans-montee",
+  "ticket": 98,
+  "kind": "feature",
+  "importance": "major",
+  "category": "season",
+  "icon": "🛡️",
+  "availableAt": "2026-12-05T19:29:00Z",
+  "link": "season",
+  "titles": {
+    "fr": "Clôture du 7 décembre : pas de changement de ligue",
+    "en": "7 December close: no league changes",
+    "nl": "Afsluiting 7 december: geen competitiewissel",
+    "es": "Cierre del 7 de diciembre: sin cambios de liga"
+  },
+  "summaries": {
+    "fr": "Exceptionnellement, à la clôture de la saison le lundi 7 décembre à 1 h, personne ne monte ni ne descend de ligue. Le classement fonctionne comme d'habitude ; les montées reprennent à la clôture du 14 décembre.",
+    "en": "Exceptionally, at the season close on Monday 7 December at 1 a.m. (Brussels time), nobody moves up or down a league. The ranking works as usual; promotions resume at the 14 December close.",
+    "nl": "Uitzonderlijk stijgt of daalt niemand van competitie bij de afsluiting van het seizoen op maandag 7 december om 1 uur (Brusselse tijd). Het klassement werkt zoals gewoonlijk; promoties gaan verder bij de afsluiting van 14 december.",
+    "es": "Excepcionalmente, en el cierre de temporada del lunes 7 de diciembre a la 1 h (hora de Bruselas), nadie sube ni baja de liga. La clasificación funciona como siempre; los ascensos vuelven en el cierre del 14 de diciembre."
+  }
+}

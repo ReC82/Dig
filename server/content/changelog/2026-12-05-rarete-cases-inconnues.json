@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-05-rarete-cases-inconnues",
+  "ticket": 39,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "❔",
+  "availableAt": "2026-12-05T13:28:00Z",
+  "link": "collection",
+  "titles": {
+    "fr": "Rareté visible sur les cases « ? »",
+    "en": "Rarity shown on \"?\" tiles",
+    "nl": "Zeldzaamheid zichtbaar op \"?\"-vakjes",
+    "es": "Rareza visible en las casillas «?»"
+  },
+  "summaries": {
+    "fr": "Dans Collection, les objets pas encore trouvés montrent maintenant leur rareté, avec le nombre trouvé par rareté. Leur nom et leur image restent une surprise.",
+    "en": "In Collection, items you have not found yet now show their rarity, with how many you found per rarity. Their name and picture stay a surprise.",
+    "nl": "In Collectie tonen voorwerpen die je nog niet vond nu hun zeldzaamheid, met het aantal gevonden per zeldzaamheid. Naam en afbeelding blijven een verrassing.",
+    "es": "En Colección, los objetos que aún no has encontrado muestran ahora su rareza, con cuántos llevas por rareza. Su nombre y su imagen siguen siendo una sorpresa."
+  }
+}

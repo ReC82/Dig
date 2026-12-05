@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-04-noel-sous-la-mine",
+  "ticket": 56,
+  "kind": "feature",
+  "importance": "major",
+  "category": "event",
+  "icon": "🎄",
+  "availableAt": "2026-12-04T13:39:00Z",
+  "link": "collection",
+  "titles": {
+    "fr": "Noël sous la mine : 31 souvenirs",
+    "en": "Christmas under the mine: 31 souvenirs",
+    "nl": "Kerst onder de mijn: 31 souvenirs",
+    "es": "Navidad bajo la mina: 31 recuerdos"
+  },
+  "summaries": {
+    "fr": "31 souvenirs de Noël sont à déterrer jusqu'au 31 décembre. Retrouve-les dans Collection, onglet des souvenirs du mois.",
+    "en": "31 Christmas souvenirs can be dug up until 31 December. Find them in Collection, in the souvenirs of the month.",
+    "nl": "Tot 31 december zijn er 31 kerstsouvenirs op te graven. Je vindt ze in Collectie, bij de souvenirs van de maand.",
+    "es": "Hasta el 31 de diciembre puedes desenterrar 31 recuerdos de Navidad. Los encontrarás en Colección, en los recuerdos del mes."
+  }
+}
