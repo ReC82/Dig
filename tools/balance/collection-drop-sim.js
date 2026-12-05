@@ -110,7 +110,7 @@ function rng(seed) {
  * @returns {Object<string, object>} par barème : part des joueurs ayant chaque objet, la série
  *   complète, la série complète à la fin de chaque jour, et les blocs éligibles rencontrés.
  */
-function run(scaleKeys, profile, { runs = 2000, season = 0, seed = 39, scales: SC = SCALES } = {}) {
+function run(scaleKeys, profile, { runs = 2000, season = 0, seed = 39, scales: SC = SCALES, windowStart = 0 } = {}) {
   const rules = sim.currentRules();
   const acc = Object.fromEntries(scaleKeys.map(k => [k, {
     found: Object.fromEntries(SC[k].items.map(i => [i.id, 0])), all: 0, byDay: new Array(7).fill(0),
@@ -122,7 +122,8 @@ function run(scaleKeys, profile, { runs = 2000, season = 0, seed = 39, scales: S
     const onBlock = (type, depth, t) => {
       if (depth < last) seasonIdx++;                  // nouvelle saison : profondeur remise à 1
       last = depth;
-      const inSeason = seasonIdx === season;
+      // windowStart (s depuis le lundi 00:00) : série publiée en cours de semaine (#39, S49 le 05/12)
+      const inSeason = seasonIdx === season && t >= windowStart;
       if (inSeason) {
         if (type.category === 'gemme' && depth >= 100) g100++;
         if (depth > maxD) maxD = depth;
@@ -169,11 +170,11 @@ const pct = x => (x >= 0.995 && x < 1 ? '> 99 %' : x > 0 && x < 0.005 ? '< 1 %' 
 const PERIODS = [['entrant', [0]], ['debutant', [0, 3]], ['auto', [0, 3]], ['regulier', [0, 3]], ['assidu', [0, 3]]];
 
 /** Tous les profils et saisons du rapport. `onProgress(done, total)` après chaque profil. */
-function runAll(scaleKeys, { runs, scales = SCALES, onProgress } = {}) {
+function runAll(scaleKeys, { runs, scales = SCALES, onProgress, windowStart = 0 } = {}) {
   const results = {};
   const todo = PERIODS.flatMap(([pid, seasons]) => seasons.map(season => [pid, season]));
   todo.forEach(([pid, season], k) => {
-    results[`${pid}|${season}`] = run(scaleKeys, PROFILES[pid], { runs, season, scales });
+    results[`${pid}|${season}`] = run(scaleKeys, PROFILES[pid], { runs, season, scales, windowStart });
     if (onProgress) onProgress(k + 1, todo.length);
   });
   return results;
