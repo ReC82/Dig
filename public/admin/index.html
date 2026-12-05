@@ -3331,6 +3331,41 @@
       <p id="beta-report-msg" class="hidden"></p>
     </div>
 
+    <div class="overview-card" id="referral-card">
+      <h3 class="overview-card-title">🤝 Parrainage (#99)</h3>
+      <p class="muted" style="font-size:0.8rem">Chaque joueur inscrit a un lien personnel (Profil → « Inviter des amis »). Une inscription n'est
+        rattachée qu'à la création d'un NOUVEAU compte. Récompense : fragments au parrain quand le filleul a miné le seuil de blocs
+        manuels validés par le serveur, dans la limite du plafond sur 7 jours glissants. Aucun e-mail de filleul n'est affiché.</p>
+      <p id="referral-state" class="beta-state" role="status"></p>
+      <ul id="referral-totals" class="beta-stats"></ul>
+      <div id="referral-settings" class="form-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+        <label><input type="checkbox" id="ref-enabled"> Parrainage actif (liens + rattachement à l'inscription)</label>
+        <label><input type="checkbox" id="ref-rewards"> Récompenses de parrainage actives (arrêt d'urgence séparé)</label>
+        <label>Fragments par filleul actif<input id="ref-fragments" type="number" min="0" max="10" step="1"></label>
+        <label>Blocs manuels validés avant le crédit<input id="ref-blocks" type="number" min="1" max="10000" step="1"></label>
+        <label>Plafond : filleuls récompensés / parrain / 7 jours<input id="ref-cap" type="number" min="0" max="100" step="1"></label>
+        <label>Mode « sur invitation » : inscriptions par lien / parrain / 7 jours (0 = code d'invitation exigé)<input id="ref-quota" type="number" min="0" max="50" step="1"></label>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" id="btn-referral-save" type="button">Enregistrer le parrainage</button></div>
+      <p id="referral-msg" class="hidden"></p>
+      <details class="beta-sub" open>
+        <summary>Parrains (compteurs agrégés)</summary>
+        <div class="bk-table-wrap"><table class="bk-table"><thead><tr><th scope="col">Parrain</th><th scope="col">Inscrits</th><th scope="col">En attente</th>
+          <th scope="col">Récompensés</th><th scope="col">Fragments</th><th scope="col">Plafond</th><th scope="col">Annulés</th><th scope="col">Dernier</th><th scope="col">Action</th></tr></thead>
+          <tbody id="referral-referrers"></tbody></table></div>
+      </details>
+      <details class="beta-sub">
+        <summary>100 derniers parrainages (audit, annulation)</summary>
+        <div class="bk-table-wrap"><table class="bk-table"><thead><tr><th scope="col">#</th><th scope="col">Parrain</th><th scope="col">Filleul</th><th scope="col">État</th>
+          <th scope="col">Inscription</th><th scope="col">Activation</th><th scope="col">Fragments</th><th scope="col">Versé</th><th scope="col">Action</th></tr></thead>
+          <tbody id="referral-recent"></tbody></table></div>
+      </details>
+      <details class="beta-sub">
+        <summary>Journal du parrainage</summary>
+        <ul id="referral-audit" class="beta-warnings"></ul>
+      </details>
+    </div>
+
     <details class="overview-card beta-adv" id="beta-advanced">
       <summary>Paramètres avancés — lots de codes, bugs connus, mot de passe perdu</summary>
       <p class="muted" style="font-size:0.8rem">Liens créés et testeurs inscrits : bouton « 🗂️ Gérer les invitations et testeurs » ci-dessus.</p>

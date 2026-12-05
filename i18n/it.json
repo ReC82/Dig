@@ -5121,6 +5121,160 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "referral.attached": {
+   "text": "Il tuo account è collegato all’amico che ti ha invitato. Benvenuto!",
+   "src": "443856e38994",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.beta_note": {
+   "text": "Beta: le regole possono cambiare, senza promessa di guadagni futuri. La tua e-mail e i tuoi dati non vengono mai condivisi.",
+   "src": "2d9f01e2eeee",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.cap_rule": {
+   "text": "Prova beta: al massimo {cap} amici premiati ogni 7 giorni; oltre, vengono contati senza frammento.",
+   "src": "ba81f77f291c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.copied": {
+   "text": "Link copiato ✔",
+   "src": "45cfa4491ae4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.copy": {
+   "text": "Copia il link",
+   "src": "fd7903cbd62c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.copy_failed": {
+   "text": "Copia non riuscita: seleziona il link e copialo a mano.",
+   "src": "c9e70ac236b7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.count_capped": {
+   "text": "Contati senza frammento (limite di 7 giorni)",
+   "src": "d650beb604cc",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.count_fragments": {
+   "text": "Frammenti ricevuti",
+   "src": "00ff2fec7d91",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.count_registered": {
+   "text": "Amici iscritti grazie a te",
+   "src": "1f155e0c6c25",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.count_waiting": {
+   "text": "Iscritti che non hanno ancora iniziato",
+   "src": "d85e3310daf3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.credited": {
+   "text": "+{n} frammento/i di invito: un amico invitato ha iniziato a giocare!",
+   "src": "32be802e09b0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.disabled": {
+   "text": "Gli inviti sono in pausa per il momento.",
+   "src": "6061e7ff8dc2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.error": {
+   "text": "Impossibile caricare il tuo link ora. Riprova più tardi.",
+   "src": "4641170cdc04",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.form_notice": {
+   "text": "🤝 Invito di un amico: la tua iscrizione sarà collegata a lui o lei.",
+   "src": "426bce7c1096",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.intro": {
+   "text": "Condividi il tuo link personale con gli amici (SMS, WhatsApp, Discord…). Ogni amico che crea un account da questo link viene collegato al tuo.",
+   "src": "c4df67b1f011",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.link_label": {
+   "text": "Il tuo link di invito",
+   "src": "9fdd292843f5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.no_reward": {
+   "text": "Durante la beta, invitare un amico non dà ancora nessuna ricompensa.",
+   "src": "2f95427a2120",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.reward_rule": {
+   "text": "+{n} frammento per ogni amico che si iscrive e inizia a giocare ({blocks} blocchi scavati a mano, verificati dal server).",
+   "src": "c30c1c226789",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.share": {
+   "text": "Condividi",
+   "src": "a47fedcdb192",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.share_text": {
+   "text": "Vieni a scavare con me su DIG! (gioco gratuito in beta):",
+   "src": "2ede5d7ed50e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.title": {
+   "text": "Invita amici",
+   "src": "9042a238966b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
+  "referral.welcome": {
+   "text": "Un amico ti ha invitato a scoprire DIG! Prova la miniera, poi crea il tuo account per conservare i tuoi progressi.",
+   "src": "8048a6a69fa7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #99, relu)",
+   "at": "2026-12-05T20:30:00.000Z"
+  },
   "relic.ancient_engine.bonus": {
    "text": "+3 danni auto/sec",
    "src": "c6c89025478a",

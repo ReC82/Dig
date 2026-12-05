@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1014/1014 textes. Absents → français. */
+/* Italian (preview) : 1036/1036 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -895,6 +895,30 @@ I18n.registerLocale("it", {
   "legendaire": "Leggendario",
   "peu_commun": "Non comune",
   "rare": "Raro"
+ },
+ "referral": {
+  "attached": "Il tuo account è collegato all’amico che ti ha invitato. Benvenuto!",
+  "beta_note": "Beta: le regole possono cambiare, senza promessa di guadagni futuri. La tua e-mail e i tuoi dati non vengono mai condivisi.",
+  "cap_rule": "Prova beta: al massimo {cap} amici premiati ogni 7 giorni; oltre, vengono contati senza frammento.",
+  "copied": "Link copiato ✔",
+  "copy": "Copia il link",
+  "copy_failed": "Copia non riuscita: seleziona il link e copialo a mano.",
+  "count_capped": "Contati senza frammento (limite di 7 giorni)",
+  "count_fragments": "Frammenti ricevuti",
+  "count_registered": "Amici iscritti grazie a te",
+  "count_waiting": "Iscritti che non hanno ancora iniziato",
+  "credited": "+{n} frammento/i di invito: un amico invitato ha iniziato a giocare!",
+  "disabled": "Gli inviti sono in pausa per il momento.",
+  "error": "Impossibile caricare il tuo link ora. Riprova più tardi.",
+  "form_notice": "🤝 Invito di un amico: la tua iscrizione sarà collegata a lui o lei.",
+  "intro": "Condividi il tuo link personale con gli amici (SMS, WhatsApp, Discord…). Ogni amico che crea un account da questo link viene collegato al tuo.",
+  "link_label": "Il tuo link di invito",
+  "no_reward": "Durante la beta, invitare un amico non dà ancora nessuna ricompensa.",
+  "reward_rule": "+{n} frammento per ogni amico che si iscrive e inizia a giocare ({blocks} blocchi scavati a mano, verificati dal server).",
+  "share": "Condividi",
+  "share_text": "Vieni a scavare con me su DIG! (gioco gratuito in beta):",
+  "title": "Invita amici",
+  "welcome": "Un amico ti ha invitato a scoprire DIG! Prova la miniera, poi crea il tuo account per conservare i tuoi progressi."
  },
  "relic": {
   "ancient_engine": {
