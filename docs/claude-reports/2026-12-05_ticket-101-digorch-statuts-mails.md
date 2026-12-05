@@ -66,8 +66,8 @@ Comportement après installation :
 
 ## 4. Branche, SHA, procédure de test
 
-- Branche : `feature/101-digorch-statuts-mails` ; SHA sur `develop` : voir le commentaire du ticket
-  (fusion de ce rapport).
+- Branche : `feature/101-digorch-statuts-mails` (commit `77dd60d`) ; SHA sur `develop` : `81105fd`
+  (`npm test` complet sur ce SHA : 1177/1177, aucun fichier du jeu modifié).
 - Tests hors ligne (aucun e-mail, aucun label réel, copies dans `/tmp`) :
   `bash docs/claude-reports/ticket-101/run-offline-tests.sh` → 34/34 contrôles #101 + 8/8 #23.
 - Scénarios couverts (point 8 du ticket) : session → tests verts → déploiement vérifié (1 mail ✅,
