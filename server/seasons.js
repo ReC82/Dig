@@ -28,6 +28,7 @@ const blockHp = require('./blockHp');
 const standings = require('./standings');
 const rewardPoints = require('./rewardPoints');
 const seasonThemes = require('./seasonThemes');
+const guestTransfer = require('./guestTransfer');
 const { fmtUtc } = cal;
 
 /** Limite de rattrapage : nombre maximal de saisons enchaînées en une passe (serveur arrêté longtemps). */
@@ -1191,6 +1192,8 @@ function buildCurrentSeasonResponse(userId = null) {
       extSignatures:        userId ? extensionSignatures.forUser(userId, config) : [],
       antiAutoclickEnabled: (config.anti_autoclick_enabled ?? 'true') === 'true',
       economy:              getEconomy(config),
+      // #95 : grande fenêtre « Sauvegardez votre progression » des invités (seuil et espacement en blocs)
+      guestReminder:        guestTransfer.reminderSettings(config),
     },
     player: playerInfo,
   };

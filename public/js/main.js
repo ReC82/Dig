@@ -2412,7 +2412,7 @@ async function _fetchMe() {
   try {
     await _loadAccount();
     // Retour de connexion Google : même chemin qu'une connexion explicite (#18, #28)
-    if (_account) await _syncAfterLogin(_socialResult === 'ok');
+    if (_account) { await _syncAfterLogin(_socialResult === 'ok'); _showGuestOutcome(); }
   } catch (_) {
     _account = null;
     DailyMissions.setLive(null);
@@ -2506,10 +2506,19 @@ async function _doLogout() {
   GameState.setEventBonuses([], null);   // invité : aucun bonus de souvenir (#81)
   _clearCloudMeta();
   Save.purge();
+  clearTimeout(_guestRetryTimer); _guestRetryTimer = null;
+  const guestBack = _restoreGuestBackup();   // partie invitée gardée sur l'appareil (#95), sinon partie vierge
   NotifLog.clear();   // appareil partagé : le joueur suivant ne voit pas l'historique (#26)
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
   DigBeta.clearDraft();   // brouillon de signalement : jamais transmis au joueur suivant (#57)
   _refreshAllAfterReset();
+  if (guestBack) {
+    blockAnimating = false;
+    Blocks.resume(Save.loadedBlock, GameState.depth);
+    renderBlock();
+    renderStats();
+    showAchievement('🗂️', t('guest.restored_toast'));
+  }
   _pollSeason();
 }
 
@@ -2692,6 +2701,129 @@ function _flushCloudOnExit() {
   } catch (_) { /* silencieux */ }
 }
 
+// ── Partie invitée → compte (#95) ─────────────────────────────────────────────
+// Avant une inscription ou une connexion, la partie invitée est copiée (DigGuest.snapshot). Un compte
+// sans sauvegarde la reçoit par POST /api/me/guest-transfer ; un compte déjà joué garde sa partie et la
+// copie invitée reste sur l'appareil (reprise à la déconnexion). La copie n'est effacée qu'après la
+// confirmation du serveur ; le message « progression sauvegardée » n'est affiché qu'à ce moment-là.
+
+let _guestOutcome     = null;   // { kind: 'saved'|'kept'|'failed'|'retry', values } à annoncer au joueur
+let _guestRemindTimer = null;
+let _guestRetryTimer  = null;
+
+function _localSaveData() {
+  try { return JSON.parse(localStorage.getItem(Save.KEY)); } catch (_) { return null; }
+}
+
+/** La grande fenêtre ne s'ouvre que sur l'écran de minage, sans tutoriel, coffre ou autre fenêtre ouverte. */
+function _guestReminderCanShow() {
+  if (_account || Save.disabled || blockAnimating || !isViewActive('dig')) return false;
+  // Parcours guidé en cours : jamais interrompu (la simple carte de proposition passe derrière la fenêtre)
+  if (typeof DigTutorial !== 'undefined' && DigTutorial.isActive() && DigTutorial.currentStep() !== 0) return false;
+  return ![...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
+    .some(d => d.id !== 'guest-modal' && !d.hidden && d.getClientRects().length > 0);
+}
+
+/** Après un bloc cassé sans compte : rappel vérifié une fois l'animation passée (jamais au milieu d'un clic). */
+function _guestReminderSoon() {
+  if (_guestRemindTimer) return;
+  _guestRemindTimer = setTimeout(() => {
+    _guestRemindTimer = null;
+    if (!_account) DigGuest.onBlock(_localSaveData());
+  }, 700);
+}
+
+/** « Je m'inscris et je garde ma progression » : le formulaire d'inscription habituel (Paramètres → Compte). */
+function _openRegisterForm() {
+  Save.save();
+  _accountTab = 'register';
+  switchView('settings');
+  if (isViewActive('settings')) renderSettings();
+  setTimeout(() => {
+    const el = document.getElementById('acc-username');
+    if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); }
+  }, 60);
+}
+
+/**
+ * Envoie la partie invitée au compte connecté (qui n'a pas encore de sauvegarde).
+ * @returns {Promise<'saved'|'adopted'|'fresh'|'retry'|'locked'>}
+ *   saved = transfert confirmé ; adopted = le compte avait déjà une partie (reprise, copie invitée gardée) ;
+ *   fresh = partie invitée refusée (le compte démarre, copie gardée) ; retry = réseau, nouvel essai plus tard.
+ */
+async function _transferGuest(local) {
+  const backup = DigGuest.snapshot(local);
+  const values = DigGuest.values(local);
+  let res = null;
+  try { res = await _apiFetch('POST', '/api/me/guest-transfer', { data: local, transferId: backup.transferId, controllerId: _tabId }); }
+  catch (_) { res = null; }
+  if (res?.ok && res.data?.save) {
+    _applyCloudSave(res.data.save);
+    DigGuest.clearBackup();
+    _guestOutcome = { kind: 'saved', values: DigGuest.values(res.data.save.data) };
+    NotifLog.add({ icon: '✅', type: 'success', text: t('guest.saved_title') });
+    return 'saved';
+  }
+  if (res?.status === 409 && res.data?.code === 'account_has_save') {
+    // Une partie est apparue sur ce compte entre-temps (autre appareil) : elle est reprise, l'invitée reste en copie
+    const r = await _apiFetch('GET', '/api/me/save').catch(() => null);
+    if (!r?.ok || !r.data?.save) { _guestOutcome = { kind: 'retry', values }; return 'retry'; }
+    _applyCloudSave(r.data.save);
+    _guestOutcome = { kind: 'kept', values };
+    return 'adopted';
+  }
+  if (res?.status === 400 && res.data?.code === 'guest_save_invalid') {
+    Save.purge();
+    _refreshAllAfterReset();
+    _guestOutcome = { kind: 'failed', values };
+    NotifLog.add({ icon: '⚠️', type: 'warning', text: t('guest.failed_title') });
+    return 'fresh';
+  }
+  if (res?.status === 409 && res.data?.notController) { _lockPlay(res.data.adminReset ? 'reset' : 'device'); return 'locked'; }
+  _guestOutcome = { kind: 'retry', values };
+  return 'retry';
+}
+
+/** Réseau ou serveur indisponible : nouvel essai (même transferId), la partie continue dans le navigateur. */
+function _scheduleGuestRetry() {
+  if (_guestRetryTimer) return;
+  _guestRetryTimer = setTimeout(async () => {
+    _guestRetryTimer = null;
+    if (!_account || _cloudReady) return;
+    await _syncAfterLogin(false);
+    _showGuestOutcome(true);
+  }, 30_000);
+}
+
+/**
+ * Annonce le résultat du transfert (une seule fois). `quietRetry` : pas de nouveau message pour un
+ * nouvel échec réseau pendant les essais automatiques. Retourne true si un message a été affiché.
+ */
+function _showGuestOutcome(quietRetry = false) {
+  const o = _guestOutcome;
+  _guestOutcome = null;
+  if (!o) return false;
+  if (o.kind === 'retry') {
+    if (quietRetry) return false;
+    showAchievement('⏳', t('guest.retry_toast'), 'warning');
+    NotifLog.add({ icon: '⏳', type: 'warning', text: t('guest.retry_toast') });
+    return true;
+  }
+  DigGuest.show(o.kind, o.values);
+  return true;
+}
+
+/** Déconnexion : la partie invitée gardée sur l'appareil (connexion à un compte déjà joué, refus) est reprise. */
+function _restoreGuestBackup() {
+  const b = DigGuest.backup();
+  if (!b) return false;
+  if (!Save.loadFromData(JSON.parse(JSON.stringify(b.data)))) return false;
+  Relics.applyBonuses();
+  Save.writeLocal(b.data.lastSaveTime ?? Date.now());
+  DigGuest.clearBackup();
+  return true;
+}
+
 /**
  * Synchronise avec le cloud après login/register ou restauration de session.
  * @param {boolean} forceCloud  true = connexion explicite → toujours appliquer le cloud.
@@ -2729,6 +2861,12 @@ async function _syncAfterLogin(forceCloud = false) {
         if (!adopt) _setCloudMeta(revision);
       }
       if (adopt) {
+        // Connexion depuis une partie invitée (#95) : jamais mélangée au compte ni effacée — copie
+        // gardée sur l'appareil (reprise à la déconnexion) et fenêtre d'explication.
+        if (forceCloud && !meta) {
+          const local = _localSaveData();
+          if (DigGuest.hasProgress(local)) { DigGuest.snapshot(local); _guestOutcome = { kind: 'kept', values: DigGuest.values(local) }; }
+        }
         _applyCloudSave(cloud);
         _tutoCloudAdopted = true;   // compte déjà joué ailleurs : pas de tutoriel proposé (#79)
         // Reprise silencieuse (autre appareil, « Jouer ici ») : gardée dans l'historique (#26)
@@ -2737,8 +2875,17 @@ async function _syncAfterLogin(forceCloud = false) {
     } else {
       // Save locale d'un AUTRE compte (session expirée, compte de test supprimé #90) : elle ne
       // passe jamais à un nouveau compte, qui part de zéro. Une partie d'invité (sans compte) reste reprise.
+      let moved = null;
       if (meta && meta.userId !== _account.id) { Save.purge(); _refreshAllAfterReset(); }
-      _clearCloudMeta(); // aucune sauvegarde cloud : la save locale devient celle du compte
+      // Partie invitée (#95) : transfert contrôlé par le serveur (une fois, journalisé, sans point
+      // classé rétroactif), jamais glissée dans une sauvegarde ordinaire
+      else if (!meta && DigGuest.hasProgress(_localSaveData())) moved = await _transferGuest(_localSaveData());
+      if (moved === 'retry' || moved === 'locked') {   // rien n'est envoyé tant que le transfert n'est pas confirmé
+        if (moved === 'retry') _scheduleGuestRetry();
+        return;
+      }
+      if (moved === 'saved' || moved === 'adopted') adopt = true;   // la partie du compte est celle du serveur
+      else _clearCloudMeta(); // aucune sauvegarde cloud : la save locale devient celle du compte
     }
     _hasShownGuestWarning = true; // connecté → plus besoin d'avertir
     _cloudReady = true;
@@ -2879,6 +3026,7 @@ async function _pollSeason() {
     _seasonCpsLimit = data.config?.cpsLimit ?? 8;
     _applyHitLimits(data.config);
     _applyServerEconomy(data.config?.economy);
+    DigGuest.configure(data.config?.guestReminder);   // rappel d'inscription des invités (#95)
     if (data.season.id !== GameState.seasonStats.seasonId && GameState.seasonStats.seasonId !== 0) {
       // Nouvelle saison : sa collection de la semaine n'apparaît au catalogue qu'à sa création (#39)
       Collection.fetchCatalog(() => { if (isViewActive('collection')) renderCollection(); });
@@ -3901,6 +4049,7 @@ function _accountSectionHtml() {
     </div>
     <form class="account-form" id="form-account-login" novalidate>
       ${tab === 'register' ? DigBeta.inviteNoticeHtml() : ''}
+      ${_guestFormNoteHtml(tab)}
       <input class="account-input" id="acc-username" type="text"
         placeholder="${t('account.label_username')}" aria-label="${t('account.label_username')}" autocomplete="username" maxlength="20">
       ${tab === 'register'
@@ -3928,6 +4077,19 @@ function _accountSectionHtml() {
     </form>
     ${tab === 'login' ? _socialLoginHtml() : ''}
   </div>`;
+}
+
+/**
+ * Partie invitée en cours (#95) : ce que deviendra la partie, avant d'envoyer le formulaire.
+ * Inscription : rattachée au nouveau compte ; connexion : jamais mélangée à un compte déjà joué.
+ */
+function _guestFormNoteHtml(tab) {
+  if (_account) return '';
+  const local = _localSaveData();
+  if (!DigGuest.hasProgress(local)) return '';
+  const v = DigGuest.values(local);
+  const key = tab === 'register' ? 'guest.form_register_note' : 'guest.form_login_note';
+  return `<p class="account-hint guest-form-note" id="acc-guest-note">💾 ${escapeHtml(t(key, { coins: v.coins.toLocaleString(I18n.getCurrent()), depth: v.depth }))}</p>`;
 }
 
 /**
@@ -4155,6 +4317,7 @@ function _bindAccountSection(container) {
     }
     await _loadAccount();
     showAchievement('🔑', t('account.reset_ok'));
+    _showGuestOutcome();   // partie invitée gardée ou transférée (#95)
     renderSettings();
   });
   const cancelReset = document.getElementById('btn-account-reset-cancel');
@@ -4253,6 +4416,8 @@ function _bindAccountSection(container) {
     document.getElementById('acc-error').textContent = '';
 
     const registering = _accountTab === 'register';
+    // Partie invitée (#95) : copie de secours AVANT de créer le compte ou de se connecter
+    if (!_account) { Save.save(); const local = _localSaveData(); if (DigGuest.hasProgress(local)) DigGuest.snapshot(local); }
     const error = registering
       ? await _doRegister(username, email, password, invite || undefined)
       : await _doLogin(username, password);
@@ -4263,11 +4428,9 @@ function _bindAccountSection(container) {
     try { await _loadAccount(); } catch (_) { /* l'adresse s'affichera au prochain chargement */ }
     renderSettings();
     // Compte créé (#84) : retour direct au bloc, où le tutoriel est proposé, au lieu de rester
-    // sur Paramètres sans indication de la suite.
-    if (registering) {
-      switchView('dig');
-      showAchievement('✅', t('account.registered_play'));
-    }
+    // sur Paramètres sans indication de la suite. Partie invitée (#95) : résultat réel du transfert.
+    if (registering) switchView('dig');
+    if (!_showGuestOutcome() && registering) showAchievement('✅', t('account.registered_play'));
   });
 }
 
@@ -4907,6 +5070,7 @@ function onBlockHit(cx, cy, ev) {
   renderBlock();
   renderStats();
   Save.save();
+  if (destroyed && !_account) _guestReminderSoon();
 }
 
 function autoDigTick() {
@@ -4918,6 +5082,7 @@ function autoDigTick() {
     const rect = elBlock.getBoundingClientRect();
     handleBlockDestroyed(rect.left + rect.width / 2, rect.top + rect.height / 2, { isAuto: true });
     Save.save();   // bloc suivant et gains enregistrés aussitôt (reprise exacte, #35)
+    if (!_account) _guestReminderSoon();
   }
 
   renderBlock();
@@ -5098,6 +5263,9 @@ function init() {
 
   if (offlineGains) showOfflinePopup(offlineGains);
 
+  // Partie invitée (#95) : grande fenêtre « Sauvegardez votre progression » → formulaire d'inscription habituel
+  DigGuest.init();
+  DigGuest.hooks({ canShow: _guestReminderCanShow, onRegister: _openRegisterForm });
   // Centre d'actualités (#50) : cloche à gauche du logo, pastille des annonces non lues.
   DigNews.init();
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).

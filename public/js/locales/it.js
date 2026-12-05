@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 968/968 textes. Absents → français. */
+/* Italian (preview) : 996/996 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -471,6 +471,36 @@ I18n.registerLocale("it", {
   "territories": "Paesi: {list}",
   "title": "🎁 Negozio dei regali",
   "until": "Fino al {d}"
+ },
+ "guest": {
+  "btn_continue": "Continua senza account",
+  "btn_ok": "Ho capito",
+  "btn_play": "Continua a scavare",
+  "btn_register": "Mi iscrivo e tengo i miei progressi",
+  "failed_text": "Il tuo account è stato creato, ma la tua partita da ospite non è stata collegata. Resta salvata su questo dispositivo e torna se esci dall’account. Il tuo account inizia una nuova partita.",
+  "failed_title": "Partita da ospite non trasferita",
+  "form_login_note": "La tua partita da ospite ({coins} monete, {depth} m) sarà trasferita solo se questo account non ha ancora una partita; altrimenti resta su questo dispositivo.",
+  "form_register_note": "La tua partita attuale ({coins} monete, {depth} m) sarà collegata a questo nuovo account.",
+  "kept_lead": "La tua partita da ospite, salvata su questo dispositivo",
+  "kept_text": "Questo account aveva già una partita: la tua partita da ospite non è stata mescolata. Resta salvata su questo dispositivo e torna se esci dall’account.",
+  "kept_title": "Partita del tuo account caricata",
+  "remind_lead": "Hai già guadagnato…",
+  "remind_note": "Senza account, questa partita esiste solo in questo browser. La classifica della stagione parte dalla creazione dell’account.",
+  "remind_text": "Crea un account per ritrovare la tua partita e continuare su tutti i tuoi dispositivi.",
+  "remind_title": "Salva i tuoi progressi!",
+  "restored_toast": "La tua partita da ospite è tornata su questo dispositivo.",
+  "retry_toast": "Account pronto. Trasferimento della partita in attesa: non si perde nulla, nuovo tentativo automatico.",
+  "saved_lead": "Salvato nel tuo account",
+  "saved_note": "La classifica della stagione conta i tuoi blocchi da adesso.",
+  "saved_text": "La tua partita è ora collegata al tuo account: accedi da un altro dispositivo per ritrovarla.",
+  "saved_title": "Account creato — progressi salvati",
+  "v_blocks": "Blocchi rotti",
+  "v_coins": "Monete",
+  "v_depth": "Profondità",
+  "v_fragments": "Frammenti",
+  "v_gems": "Gemme",
+  "v_level": "Liv.{n}",
+  "v_pickaxe": "Piccone"
  },
  "help": {
   "btn_aria": "Aiuto — come si gioca",

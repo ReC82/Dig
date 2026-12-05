@@ -124,6 +124,7 @@ const playerAdmin = require('./playerAdmin');
 const ads = require('./ads');
 const legal = require('./legal');
 const beta  = require('./beta');
+const guestTransfer = require('./guestTransfer');
 const adminSession = require('./adminSession');
 const { isValidEmail, intParam } = require('./validation');
 const { createMailer } = require('./mailer');
@@ -595,6 +596,44 @@ app.post('/api/me/save', limit.save, (req, res) => {
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
     console.error('[POST /api/me/save]', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+
+/**
+ * POST /api/me/guest-transfer
+ * Body : { data, transferId, controllerId }
+ * Partie invitée du navigateur rattachée au compte connecté (#95), une seule fois, seulement si le
+ * compte n'a encore aucune sauvegarde. Compteurs classés remis à zéro (aucun point rétroactif),
+ * écriture + journal dans une transaction, rejeu idempotent par `transferId`.
+ * Réponses : 200 { ok, revision, save, summary, replayed? } · 409 { code: 'account_has_save' | notController }
+ *            · 400 { code: 'guest_save_invalid', fields } (la partie reste dans le navigateur).
+ */
+app.post('/api/me/guest-transfer', limit.save, (req, res) => {
+  try {
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    const userId = req.session.userId;
+    const { data, transferId, controllerId } = req.body ?? {};
+    if (controllerId !== undefined && !playSession.isValidControllerId(controllerId)) {
+      return res.status(400).json({ error: 'Champ "controllerId" invalide.' });
+    }
+    const r = guestTransfer.transfer(userId, {
+      data, transferId,
+      mayWrite: () => playSession.mayWrite(userId, controllerId),
+      // Collection (#39) : objets « serveur seul » falsifiés retirés, comme pour toute sauvegarde
+      beforeWrite: copy => collectionPity.mergeInto(userId, copy, { strip: true }),
+    });
+    if (r.error === 'invalid_id') return res.status(400).json({ error: 'Champ "transferId" invalide.', code: r.error });
+    if (r.error === 'guest_save_invalid') {
+      logUserEvent(userId, 'guest_save_rejected', { transferId: String(transferId).slice(0, 64), fields: r.fields });
+      return res.status(400).json({ error: 'Partie invitée incohérente : non transférée.', code: r.error, fields: r.fields });
+    }
+    if (r.error === 'not_controller') return res.status(409).json(notControllerBody(userId));
+    if (r.error === 'account_has_save') return res.status(409).json({ error: 'Ce compte a déjà une partie.', code: r.error });
+    res.json({ ok: true, revision: r.version, version: r.version, summary: r.summary, ...(r.replayed ? { replayed: true } : {}),
+      save: savePayload(getUserSave(userId), userId) });
+  } catch (err) {
+    console.error('[POST /api/me/guest-transfer]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
   }
 });
@@ -2028,7 +2067,7 @@ app.put('/api/admin/config', requireAdmin, (req, res) => {
       return res.status(409).json({ error: 'Le prix des coffres se modifie dans 🎲 Coffres & drops (fiche du coffre → brouillon → publication), avec ses récompenses.' });
     }
     // Paramètres économiques bornés (#20), interrupteurs anti-bot (#25) et paramètres de ligue (#19) : appliqués sans redéploiement.
-    const checked = antibot.validateConfigValue(key, value) ?? antibotResponses.validateConfigValue(key, value) ?? autoclickDetector.validateConfigValue(key, value) ?? extensionSignatures.validateConfigValue(key, value) ?? validateLeagueConfigValue(key, value) ?? seasonThemes.validateConfigValue(key, value)
+    const checked = antibot.validateConfigValue(key, value) ?? antibotResponses.validateConfigValue(key, value) ?? autoclickDetector.validateConfigValue(key, value) ?? extensionSignatures.validateConfigValue(key, value) ?? validateLeagueConfigValue(key, value) ?? seasonThemes.validateConfigValue(key, value) ?? guestTransfer.validateConfigValue(key, value)
       ?? validateEconomyValue(key, value);
     if (checked.error) return res.status(400).json({ error: checked.error });
     const previous = getAdminConfig()[key];

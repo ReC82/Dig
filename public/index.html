@@ -289,6 +289,22 @@
     </div>
   </div>
 
+  <!-- ── Partie invitée : « Sauvegardez votre progression » (#95) ───────────── -->
+  <div id="guest-modal" hidden role="dialog" aria-modal="true" aria-labelledby="guest-modal-title" aria-describedby="guest-modal-text">
+    <div id="guest-modal-inner">
+      <div id="guest-modal-icon" aria-hidden="true">💾</div>
+      <h2 id="guest-modal-title"></h2>
+      <p id="guest-modal-text"></p>
+      <p id="guest-modal-lead"></p>
+      <div id="guest-modal-cards"></div>
+      <p id="guest-modal-note"></p>
+      <div id="guest-modal-actions">
+        <button id="btn-guest-primary" type="button"></button>
+        <button id="btn-guest-secondary" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- ── Modale coffre ─────────────────────────────────────────────────────── -->
   <div id="chest-modal" hidden role="dialog" aria-modal="true" aria-labelledby="chest-modal-title">
     <div id="chest-modal-inner">
@@ -428,6 +444,7 @@
   <script src="js/beta.js"></script>
   <script src="js/extProbe.js"></script>
   <script src="js/antibotGate.js"></script>
+  <script src="js/guestProgress.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
