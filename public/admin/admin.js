@@ -11216,8 +11216,114 @@ async function loadBeta({ manual = false } = {}) {
     return;
   }
   renderBeta(res.data);
+  loadReferralAdmin();   // parrainage (#99)
   _betaLoadedAt = new Date();
   if (!manual) { st.className = 'refresh-status'; st.textContent = `✓ Données à jour à ${betaClock(_betaLoadedAt)}`; }
+}
+
+// ── Parrainage bêta (#99) : réglages journalisés, compteurs agrégés, annulation et blocage ─────────────
+const REF_STATUS = {
+  registered: 'Inscrit — en attente d\'activité', credited: 'Récompensé', capped: 'Actif — plafond atteint (sans fragment)',
+  rewards_off: 'Actif — récompenses coupées', blocked: 'Actif — parrain bloqué', revoked: 'Annulé (admin)',
+};
+const _refZone = admZone(document.getElementById('referral-settings'));
+let _referral = null;
+
+function refNode(tag, text = '', attrs = {}) {
+  const n = document.createElement(tag);
+  if (text !== '') n.textContent = String(text);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+}
+function refRow(cells, action = null) {
+  const tr = document.createElement('tr');
+  for (const c of cells) tr.appendChild(refNode('td', c ?? ''));
+  const td = document.createElement('td');
+  if (action) td.appendChild(action);
+  tr.appendChild(td);
+  return tr;
+}
+const refMsg = (text, err = false) => adMessage('referral-msg', text, !err);
+const refDate = v => (v ? String(v).slice(0, 16).replace('T', ' ') + ' UTC' : '—');
+
+function renderReferralAdmin(d) {
+  _referral = d;
+  const s = d.settings, t = d.totals;
+  document.getElementById('referral-state').textContent = `${s.enabled ? '🟢 Parrainage actif' : '⏸️ Parrainage coupé (liens refusés, aucun rattachement)'} · `
+    + `${s.enabled && s.rewardsEnabled && s.rewardFragments > 0 ? `récompense +${s.rewardFragments} fragment(s) après ${s.activationBlocks} blocs manuels validés, au plus ${s.weeklyCap} filleul(s) récompensé(s) / parrain / 7 jours` : 'récompenses coupées'}`;
+  const ul = document.getElementById('referral-totals');
+  ul.textContent = '';
+  for (const line of [
+    `${t.registered} inscription(s) parrainée(s) au total (${t.last7} sur 7 jours)`,
+    `${t.waiting} en attente d'activité · ${t.credited} récompensée(s) · ${t.capped} au-delà du plafond · ${t.revoked} annulée(s)`,
+    `${t.fragments} fragment(s) crédité(s), dont ${t.delivered} versé(s) dans les sauvegardes · ${t.fragments30} sur 30 jours`,
+  ]) ul.appendChild(refNode('li', line));
+  if (!admZoneDirty(_refZone)) {
+    document.getElementById('ref-enabled').checked = s.enabled;
+    document.getElementById('ref-rewards').checked = s.rewardsEnabled;
+    document.getElementById('ref-fragments').value = s.rewardFragments;
+    document.getElementById('ref-blocks').value = s.activationBlocks;
+    document.getElementById('ref-cap').value = s.weeklyCap;
+    document.getElementById('ref-quota').value = s.inviteQuota;
+  }
+  const rb = document.getElementById('referral-referrers');
+  rb.textContent = '';
+  if (!d.referrers.length) rb.appendChild(refRow(['Aucun parrainage pour l\'instant.', '', '', '', '', '', '', '']));
+  for (const r of d.referrers) {
+    const btn = refNode('button', r.blocked ? '↩️ Débloquer' : '⛔ Bloquer', { type: 'button', class: 'btn btn-sm btn-outline' });
+    btn.addEventListener('click', () => referralBlock(r, !r.blocked));
+    rb.appendChild(refRow([`${r.username}${r.blocked ? ' (bloqué)' : ''}`, r.registered, r.waiting, r.credited, r.fragments, r.capped, r.revoked, refDate(r.lastAt)], btn));
+  }
+  const bb = document.getElementById('referral-recent');
+  bb.textContent = '';
+  for (const r of d.recent) {
+    let btn = null;
+    if (r.status !== 'revoked') {
+      btn = refNode('button', '🚫 Annuler', { type: 'button', class: 'btn btn-sm btn-outline' });
+      btn.addEventListener('click', () => referralRevoke(r));
+    }
+    bb.appendChild(refRow([r.id, r.referrer, r.referee, `${REF_STATUS[r.status] ?? r.status}${r.viaInviteQuota ? ' · via quota invitation' : ''}`,
+      refDate(r.createdAt), refDate(r.activatedAt), r.fragments, r.deliveredAt ? refDate(r.deliveredAt) : (r.fragments ? 'en attente' : '—')], btn));
+  }
+  const au = document.getElementById('referral-audit');
+  au.textContent = '';
+  for (const a of d.audit) au.appendChild(refNode('li', `${refDate(a.createdAt)} — ${a.action}${a.actor ? ` (${a.actor})` : ''}${a.details ? ` : ${JSON.stringify(a.details)}` : ''}`));
+}
+
+async function loadReferralAdmin() {
+  const res = await api('GET', '/api/admin/referral');
+  if (!res.ok) { refMsg(`⚠️ Parrainage : échec du chargement (${res.data.error || 'erreur'})`, true); return; }
+  renderReferralAdmin(res.data);
+}
+
+document.getElementById('btn-referral-save').addEventListener('click', async () => {
+  const num = id => Number(document.getElementById(id).value);
+  const body = {
+    enabled: document.getElementById('ref-enabled').checked,
+    rewardsEnabled: document.getElementById('ref-rewards').checked,
+    rewardFragments: num('ref-fragments'), activationBlocks: num('ref-blocks'), weeklyCap: num('ref-cap'), inviteQuota: num('ref-quota'),
+  };
+  const res = await api('PUT', '/api/admin/referral/settings', body);
+  if (!res.ok) { refMsg(`⚠️ ${res.data.error || 'Échec de l\'enregistrement.'}`, true); return; }
+  admZoneClean(_refZone);
+  refMsg('✓ Réglages du parrainage enregistrés (journalisés). Effet immédiat.');
+  await loadReferralAdmin();
+});
+
+async function referralRevoke(r) {
+  if (!await admConfirm({ title: `Annuler le parrainage #${r.id}`, text: `${r.referrer} → ${r.referee}`, danger: true, ok: 'Annuler le parrainage',
+    impact: ['Il n\'est plus compté et ne sera plus récompensé.', 'Un fragment déjà versé dans la sauvegarde du parrain n\'est PAS retiré (aucune réécriture de sauvegarde).'] })) return;
+  const res = await api('POST', `/api/admin/referral/${r.id}/revoke`);
+  refMsg(res.ok ? `✓ Parrainage #${r.id} annulé.` : `⚠️ ${res.data.error || 'Échec.'}`, !res.ok);
+  await loadReferralAdmin();
+}
+
+async function referralBlock(r, block) {
+  if (block && !await admConfirm({ title: `Bloquer le parrainage de ${r.username}`, danger: true, ok: 'Bloquer',
+    impact: ['Son lien cesse immédiatement de fonctionner (inscriptions non rattachées).', 'Ses filleuls en attente ne seront pas récompensés.', 'Son compte et sa partie ne sont pas touchés. Réversible (un nouveau lien sera créé).'] })) return;
+  const res = await api('POST', `/api/admin/referral/referrers/${r.userId}/${block ? 'block' : 'unblock'}`, block ? { reason: 'admin' } : undefined);
+  refMsg(res.ok ? `✓ ${r.username} : parrainage ${block ? 'bloqué' : 'débloqué'}.` : `⚠️ ${res.data.error || 'Échec.'}`, !res.ok);
+  await loadReferralAdmin();
 }
 
 admRefreshButton('btn-refresh-beta', loadBeta, 'Bêta');

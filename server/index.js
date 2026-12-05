@@ -124,6 +124,7 @@ const playerAdmin = require('./playerAdmin');
 const ads = require('./ads');
 const legal = require('./legal');
 const beta  = require('./beta');
+const referral = require('./referral');
 const guestTransfer = require('./guestTransfer');
 const installPrompt = require('./installPrompt');
 const adminSession = require('./adminSession');
@@ -368,8 +369,14 @@ app.post('/api/register', limit.register, async (req, res) => {
 
   // Bêta fermée (#57) : inscriptions fermées ou sur invitation (code vérifié avant le hachage,
   // puis consommé avec la création du compte, dans la même transaction).
+  // Parrainage (#99) : lien d'un ami. En mode invitation, il ne remplace un code que dans le quota admin.
+  const refCode = referral.normalizeCode(req.body?.refCode);
+  const inviteGiven = typeof req.body?.inviteCode === 'string' && req.body.inviteCode.trim() !== '';
+  let referralPass = false;
+  try { referralPass = !!refCode && !inviteGiven && beta.getSettings().registrationMode === 'invite' && referral.opensInviteMode(refCode); }
+  catch (err) { console.error('[register] parrainage', err.message); }
   let inviteCode = null;
-  try { inviteCode = beta.checkRegistration(req.body?.inviteCode); }
+  try { inviteCode = beta.checkRegistration(req.body?.inviteCode, new Date(), { referralPass }); }
   catch (err) {
     if (err instanceof beta.BetaError) return res.status(err.status).json({ error: err.message, code: err.code });
     console.error('[register] invitation', err); return res.status(500).json({ error: 'Erreur serveur.' });
@@ -383,12 +390,23 @@ app.post('/api/register', limit.register, async (req, res) => {
 
   try {
     const hash = await bcrypt.hash(password, 10);
-    const user = beta.registerWithInvite(inviteCode, () => createUser(username, email, hash));
+    const sessionUserId = req.session.userId ?? null;
+    let referred = false;
+    // Attribution dans la transaction de création du compte, jamais ailleurs (#99). Hors quota du
+    // mode invitation, une erreur de parrainage n'empêche pas l'inscription (point de sauvegarde).
+    const afterCreate = !refCode ? null : u => {
+      try { referred = runTransaction(() => referral.attach(u.id, refCode, { sessionUserId, viaInviteQuota: referralPass })).attached; }
+      catch (err) {
+        if (referralPass) throw err;
+        console.error('[register] parrainage', err.message);
+      }
+    };
+    const user = beta.registerWithInvite(inviteCode, () => createUser(username, email, hash), new Date(), { referralPass, afterCreate });
     req.session.userId      = user.id;
     req.session.authVersion = 0;
-    res.json({ user: { id: user.id, username: user.username } });
+    res.json({ user: { id: user.id, username: user.username }, ...(referred ? { referral: { attached: true } } : {}) });
   } catch (err) {
-    if (err instanceof beta.BetaError) return res.status(err.status).json({ error: err.message, code: err.code });
+    if (err instanceof beta.BetaError || err instanceof referral.ReferralError) return res.status(err.status).json({ error: err.message, code: err.code });
     if (/UNIQUE/.test(err.message)) return res.status(409).json({ error: 'Ce nom d\'utilisateur ou cette adresse e-mail est déjà utilisé.' });
     console.error('[register]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
@@ -562,6 +580,9 @@ app.post('/api/me/save', limit.save, (req, res) => {
       try { checkAndRotateSeason(); antibotState = syncPlayerRanking(req.session.userId, data.seasonStats, { telemetry, ip: req.ip, save: data }) ?? null; }
       catch (err) { console.error('[POST /api/me/save] sync saisonnier', err.message); }
     }
+    // Parrainage (#99) : filleul actif (blocs manuels validés ci-dessus) → crédit du parrain, une seule fois
+    try { referral.onSave(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] parrainage', err.message); }
     // Badges honorifiques (#38) : statistiques bornées par la profondeur retenue, attribution unique
     let badgesEarned = [];
     try { badgesEarned = badges.processSave(req.session.userId, data); }
@@ -2720,6 +2741,67 @@ app.get('/api/admin/beta/reports', requireAdmin,
 app.put('/api/admin/beta/reports/:id', requireAdmin,
   betaRoute('PUT /api/admin/beta/reports/:id', req => ({ report: beta.updateReport(req.params.id, req.body) })));
 
+// ── Parrainage bêta (#99) : lien personnel, inscriptions rattachées, +1 fragment par filleul actif ──
+function referralRoute(label, fn) {
+  return (req, res) => {
+    try { res.setHeader('Cache-Control', 'no-store'); res.json(fn(req)); }
+    catch (err) {
+      if (err instanceof referral.ReferralError) return res.status(err.status).json({ error: err.message, code: err.code });
+      console.error(`[${label}]`, err); res.status(500).json({ error: 'Erreur serveur.' });
+    }
+  };
+}
+// État public d'un lien : valable ou non, sans aucune information sur le parrain.
+app.get('/api/referral/:code', limit.inviteCheck,
+  referralRoute('GET /api/referral/:code', req => referral.linkStatus(req.params.code)));
+// Carte « Inviter des amis » : lien, compteurs agrégés, règles en vigueur.
+app.get('/api/me/referral', requireUser,
+  referralRoute('GET /api/me/referral', req => ({ ...referral.playerView(req.session.userId, mailer.baseUrl),
+    referee: referral.refereeInfo(req.session.userId) })));
+/**
+ * POST /api/me/referral/collect — Body : { controllerId }
+ * Verse dans la sauvegarde du parrain les fragments crédités (lecture, crédit, révision et marquage
+ * dans une transaction, comme l'ouverture d'un coffre) : un rejeu ne verse rien de plus.
+ */
+app.post('/api/me/referral/collect', limit.chest, (req, res) => {
+  try {
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    const { controllerId } = req.body ?? {};
+    if (controllerId !== undefined && !playSession.isValidControllerId(controllerId)) {
+      return res.status(400).json({ error: 'Champ "controllerId" invalide.' });
+    }
+    const userId = req.session.userId;
+    const out = runTransaction(() => {
+      if (!playSession.mayWrite(userId, controllerId)) return { status: 409, ...notControllerBody(userId) };
+      if (!referral.pendingDelivery(userId)) return { delivered: 0 };
+      const row = getUserSave(userId);
+      if (!row) return { status: 404, error: 'Sauvegarde introuvable : joue quelques blocs puis réessaie.' };
+      let data;
+      try { data = JSON.parse(row.data); } catch { return { status: 500, error: 'Sauvegarde corrompue.' }; }
+      const d = referral.deliverInto(userId, data);
+      const { version } = upsertUserSave(userId, JSON.stringify(data));
+      logUserEvent(userId, 'referral_fragments_delivered', { fragments: d.fragments, referrals: d.count });
+      return { delivered: d.fragments, count: d.count, revision: version, newRelicFragments: data.relicFragments };
+    });
+    if (out.error) return res.status(out.status).json({ error: out.error, ...(out.notController ? { notController: true } : {}),
+      ...(out.adminReset ? { adminReset: true } : {}) });
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    console.error('[POST /api/me/referral/collect]', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+const referralActor = req => `admin (${req.adminVia})`;
+app.get('/api/admin/referral', requireAdmin, referralRoute('GET /api/admin/referral', () => referral.adminSummary()));
+app.put('/api/admin/referral/settings', requireAdmin,
+  referralRoute('PUT /api/admin/referral/settings', req => ({ settings: referral.updateSettings(req.body, referralActor(req)) })));
+app.post('/api/admin/referral/:id/revoke', requireAdmin,
+  referralRoute('POST /api/admin/referral/:id/revoke', req => ({ ok: true, ...referral.revokeReferral(req.params.id, referralActor(req)) })));
+app.post('/api/admin/referral/referrers/:userId/block', requireAdmin,
+  referralRoute('POST /api/admin/referral/referrers/:userId/block', req => referral.blockReferrer(req.params.userId, req.body?.reason, referralActor(req))));
+app.post('/api/admin/referral/referrers/:userId/unblock', requireAdmin,
+  referralRoute('POST /api/admin/referral/referrers/:userId/unblock', req => referral.unblockReferrer(req.params.userId, referralActor(req))));
+
 /**
  * POST /api/admin/players/:userId/temp-password
  * Mot de passe temporaire pour un joueur qui a perdu le sien tant que les e-mails ne sont pas
@@ -3135,6 +3217,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_COLLECTION_DECISIONS !== 
 // Collections de la semaine (#48, décision du 05/12) : packs conformes publiés automatiquement (puis chaque 10 min via le planificateur)
 if (process.env.NODE_ENV !== 'test') { try { require('./weeklyCollectionsAuto').tick(new Date()); } catch (err) { console.error('[weekly-auto]', err.message); } }
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
+referral.init();                 // parrainage bêta (#99) : tables en ajout seul
 gemLedger.init();                // registre de gemmes de référence, désactivé par défaut (#49)
 economyRules.init();             // règles économiques v1 = valeurs en vigueur, barème A en brouillon (#49)
 gemShop.init();                  // boutique en gemmes, fermée par défaut (#49)

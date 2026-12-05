@@ -466,6 +466,13 @@ h1 {
 }
 .profile-link:hover { background: rgba(255,255,255,0.08); }
 .profile-to-settings { margin-bottom: 10px; }
+/* Parrainage bêta (#99) : carte « Inviter des amis » du Profil */
+.referral-link-row { padding: 0 16px 8px; }
+.referral-link-row .referral-link { width: 100%; box-sizing: border-box; font-size: 0.8rem; margin: 0; }
+.referral-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 6px; }
+.referral-actions .account-submit-btn { flex: 1 1 140px; width: auto; margin: 0; min-height: 44px; }
+.referral-msg { padding: 0 16px; min-height: 1.2em; margin: 0 0 6px; }
+.referral-reward { font-weight: 600; }
 
 /* ── Stats ──────────────────────────────────── */
 #stats {

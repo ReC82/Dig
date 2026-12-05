@@ -2434,8 +2434,16 @@ function _tutoIsFresh() {
 }
 
 async function _doRegister(username, email, password, inviteCode) {
-  const { ok, data } = await _apiFetch('POST', '/api/register', { username, email, password, inviteCode });
-  if (ok) { _account = data.user; DigBeta.clearInvite(); DigNews.refresh(); return null; }
+  // Parrainage (#99) : le code du lien d'un ami part avec l'inscription ; le serveur seul décide du rattachement.
+  const refCode = DigReferral.pending() || undefined;
+  const { ok, data } = await _apiFetch('POST', '/api/register', { username, email, password, inviteCode, refCode });
+  if (ok) {
+    _account = data.user; DigBeta.clearInvite(); DigNews.refresh();
+    DigReferral.clear();   // compte créé : le lien ne sert plus (attribution unique, jamais réécrite)
+    _referralData = null;
+    if (data.referral?.attached) _referralAttached = true;
+    return null;
+  }
   return DigBeta.registerError(data.code) || data.error || t('account.err_generic');
 }
 
@@ -2923,6 +2931,7 @@ async function _syncAfterLogin(forceCloud = false) {
     if (typeof AntibotGate !== 'undefined') AntibotGate.refresh();     // vérification anti-bot en attente (#25 lot C : F5, autre appareil)
     _loadPendingDiscoveries();   // souvenirs d'événement découverts mais pas encore vus (#56 : F5, coupure, autre appareil)
     _loadSouvenirBonuses();      // bonus des souvenirs possédés (#81)
+    _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
   } catch (_) { /* silencieux */ }
 }
@@ -3792,6 +3801,7 @@ function renderProfile() {
         <button type="button" class="profile-link" data-profile-go="season">${t('profile.btn_season')} ›</button>
       </div>
     </section>
+    ${acc ? _referralCardHtml() : ''}
     <section class="settings-section">
       <div class="settings-section-label">${t('profile.privacy_title')}</div>
       <p class="profile-line">${t('profile.public_info')}</p>
@@ -3810,6 +3820,120 @@ function renderProfile() {
   document.getElementById('btn-profile-back').addEventListener('click', () => switchView(_previousView));
 
   if (acc && !(_profileBadges?.uid === acc.id && Date.now() - _profileBadges.at < PROFILE_BADGES_TTL)) _loadProfileBadges();
+  if (acc) _bindReferralCard(container);
+  if (acc && !(_referralData?.uid === acc.id && Date.now() - _referralData.at < REFERRAL_TTL)) _loadReferral();
+}
+
+// ── Parrainage bêta (#99) : carte « Inviter des amis » du Profil ──────────────
+let _referralData = null;       // { uid, at, view } — dernière réponse de GET /api/me/referral
+let _referralReq = 0;
+let _referralAttached = false;  // inscription qui vient d'être rattachée à un parrain
+let _referralCollecting = false;
+const REFERRAL_TTL = 60_000;
+
+function _referralCardHtml() {
+  const d = _referralData?.uid === _account?.id ? _referralData : null;
+  const head = `<div class="settings-section-label">🤝 ${t('referral.title')}</div>`;
+  if (!d) return `<section class="settings-section referral-card" id="referral-card">${head}<p class="profile-line">${t('badges.loading')}</p></section>`;
+  if (d.error) return `<section class="settings-section referral-card" id="referral-card">${head}<p class="profile-line">${t('referral.error')}</p></section>`;
+  const v = d.view;
+  if (!v.enabled || !v.link) return `<section class="settings-section referral-card" id="referral-card">${head}<p class="profile-line">${t('referral.disabled')}</p></section>`;
+  const lang = I18n.intl();
+  const n = x => Number(x || 0).toLocaleString(lang);
+  const r = v.rules || {};
+  const reward = r.rewardsEnabled
+    ? `<p class="profile-line referral-reward">${UiIcons.html('fragments', '🔮')} ${t('referral.reward_rule', { n: r.rewardFragments, blocks: r.activationBlocks })}</p>
+       <p class="profile-note">${t('referral.cap_rule', { cap: r.weeklyCap })}</p>`
+    : `<p class="profile-line">${t('referral.no_reward')}</p>`;
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  return `<section class="settings-section referral-card" id="referral-card">${head}
+    <p class="profile-line">${t('referral.intro')}</p>
+    ${reward}
+    <div class="referral-link-row">
+      <input class="account-input referral-link" id="referral-link" type="text" readonly value="${escapeHtml(v.link)}" aria-label="${escapeHtml(t('referral.link_label'))}">
+    </div>
+    <div class="referral-actions">
+      <button type="button" class="account-submit-btn" id="btn-referral-copy">📋 ${t('referral.copy')}</button>
+      ${canShare ? `<button type="button" class="account-submit-btn referral-share" id="btn-referral-share">📤 ${t('referral.share')}</button>` : ''}
+    </div>
+    <p class="account-msg referral-msg" id="referral-msg" role="status" aria-live="polite"></p>
+    <dl class="profile-stats referral-stats">
+      <div class="profile-stat"><dt>${t('referral.count_registered')}</dt><dd>${n(v.registered)}</dd></div>
+      ${r.rewardsEnabled || v.fragments ? `<div class="profile-stat"><dt>${t('referral.count_fragments')}</dt><dd>${n(v.fragments)}</dd></div>` : ''}
+      ${v.waiting ? `<div class="profile-stat"><dt>${t('referral.count_waiting')}</dt><dd>${n(v.waiting)}</dd></div>` : ''}
+      ${v.capped ? `<div class="profile-stat"><dt>${t('referral.count_capped')}</dt><dd>${n(v.capped)}</dd></div>` : ''}
+    </dl>
+    <p class="profile-note">${t('referral.beta_note')}</p>
+  </section>`;
+}
+
+function _bindReferralCard(container) {
+  const msg = txt => { const el = container.querySelector('#referral-msg'); if (el) el.textContent = txt; };
+  container.querySelector('#btn-referral-copy')?.addEventListener('click', async () => {
+    const input = container.querySelector('#referral-link');
+    if (!input) return;
+    let ok = false;
+    try { await navigator.clipboard.writeText(input.value); ok = true; } catch (_) {
+      try { input.focus(); input.select(); ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    }
+    msg(ok ? t('referral.copied') : t('referral.copy_failed'));
+    if (!ok) { input.focus(); input.select(); }
+  });
+  container.querySelector('#btn-referral-share')?.addEventListener('click', async () => {
+    const link = container.querySelector('#referral-link')?.value;
+    if (!link) return;
+    try { await navigator.share({ title: 'DIG!', text: t('referral.share_text'), url: link }); }
+    catch (_) { /* partage annulé par le joueur */ }
+  });
+}
+
+async function _loadReferral() {
+  const req = ++_referralReq;
+  const uid = _account?.id;
+  let res;
+  try { res = await _apiFetch('GET', '/api/me/referral'); } catch (_) { res = null; }
+  if (req !== _referralReq || uid !== _account?.id) return;
+  _referralData = res?.ok ? { uid, at: Date.now(), view: res.data } : { uid, at: Date.now() - REFERRAL_TTL + 10_000, error: true };
+  if (isViewActive('profile')) _rerenderReferralCard();
+  if (res?.ok && res.data.pendingFragments > 0) _collectReferralFragments();
+}
+
+function _rerenderReferralCard() {
+  const container = document.getElementById('view-profile');
+  const card = container?.querySelector('#referral-card');
+  if (!card) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = _referralCardHtml();
+  const next = tmp.firstElementChild;
+  card.replaceWith(next);
+  _bindReferralCard(container);
+}
+
+/**
+ * Fragments de parrainage crédités par le serveur : versés dans la sauvegarde (même parcours que
+ * l'ouverture d'un coffre : état local envoyé d'abord, puis versement atomique côté serveur).
+ */
+async function _collectReferralFragments() {
+  if (_referralCollecting || !_account || !_cloudReady) return;
+  _referralCollecting = true;
+  try {
+    Save.save();
+    if (await _syncToCloud() === 'adopted') { /* sauvegarde serveur reprise : on verse quand même ci-dessous */ }
+    const { ok, status, data } = await _apiFetch('POST', '/api/me/referral/collect', { controllerId: _tabId });
+    if (!ok) {
+      if (status === 409 && data?.notController) _lockPlay(data.adminReset ? 'reset' : 'device');
+      return;
+    }
+    if (!data.delivered) return;
+    GameState.relicFragments = data.newRelicFragments;
+    if (data.revision) _setCloudMeta(data.revision);
+    renderStats();
+    if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+    Save.save();
+    showAchievement('🤝', t('referral.credited', { n: data.delivered }), 'success');
+    if (_referralData?.view) _referralData.view.pendingFragments = 0;
+  } catch (_) { /* nouvel essai au prochain chargement du Profil ou de la session */ }
+  finally { _referralCollecting = false; }
 }
 
 function _profileBadgesText() {
@@ -4075,6 +4199,7 @@ function _accountSectionHtml() {
     </div>
     <form class="account-form" id="form-account-login" novalidate>
       ${tab === 'register' ? DigBeta.inviteNoticeHtml() : ''}
+      ${tab === 'register' ? DigReferral.noticeHtml() : ''}
       ${_guestFormNoteHtml(tab)}
       <input class="account-input" id="acc-username" type="text"
         placeholder="${t('account.label_username')}" aria-label="${t('account.label_username')}" autocomplete="username" maxlength="20">
@@ -4457,6 +4582,8 @@ function _bindAccountSection(container) {
     // sur Paramètres sans indication de la suite. Partie invitée (#95) : résultat réel du transfert.
     if (registering) switchView('dig');
     if (!_showGuestOutcome() && registering) showAchievement('✅', t('account.registered_play'));
+    // Parrainage (#99) : confirmation du rattachement, sans nom du parrain ni promesse de bonus pour le filleul
+    if (registering && _referralAttached) { _referralAttached = false; showAchievement('🤝', t('referral.attached')); }
   });
 }
 
@@ -5307,6 +5434,11 @@ function init() {
   DigAds.init();
   // Bêta fermée (#57) : bandeau et section « Bêta » seulement si l'admin les active ; un lien
   // d'invitation ouvre directement le formulaire d'inscription, code prérempli.
+  // Parrainage (#99) : lien d'un ami vérifié (valable ou non, rien d'autre) ; accueil une seule fois.
+  DigReferral.check().then(() => {
+    if (!DigReferral.takeWelcome()) return;
+    setTimeout(() => { if (!_account) showAchievement('🤝', t('referral.welcome')); }, 1200);
+  });
   DigBeta.init().then(() => {
     if (DigBeta.pendingInvite() && _account) DigBeta.clearInvite();   // déjà connecté : lien sans objet
     else if (DigBeta.pendingInvite() && !isViewActive('settings')) {

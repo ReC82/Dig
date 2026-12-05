@@ -264,12 +264,14 @@ function inviteStatus(rawCode, now = new Date()) {
  * Vérifie l'inscription AVANT le hachage du mot de passe (refus rapide) : mode et code.
  * Renvoie le code normalisé (ou null). Lève BetaError sinon.
  */
-function checkRegistration(rawCode, now = new Date()) {
+function checkRegistration(rawCode, now = new Date(), { referralPass = false } = {}) {
   const mode = getSettings().registrationMode;
   if (mode === 'closed') throw new BetaError(403, 'Les inscriptions sont fermées pour le moment.', 'registration_closed');
   const given = typeof rawCode === 'string' && rawCode.trim() !== '';
   if (!given) {
-    if (mode === 'invite') throw new BetaError(403, 'Inscription sur invitation : saisis ton code d\'invitation.', 'invite_required');
+    // Parrainage (#99) : en mode invitation, seul un lien de parrainage dans le quota fixé par l'admin
+    // (vérifié et consommé par referral.attach dans la même transaction) remplace le code.
+    if (mode === 'invite' && !referralPass) throw new BetaError(403, 'Inscription sur invitation : saisis ton code d\'invitation.', 'invite_required');
     return null;
   }
   const code = normalizeCode(rawCode);
@@ -284,11 +286,13 @@ function checkRegistration(rawCode, now = new Date()) {
  * Crée le compte et consomme le code dans UNE transaction (deux inscriptions simultanées ne
  * peuvent pas dépasser le nombre d'utilisations). `create()` crée l'utilisateur et le renvoie.
  */
-function registerWithInvite(code, create, now = new Date()) {
+function registerWithInvite(code, create, now = new Date(), { referralPass = false, afterCreate = null } = {}) {
   return db.runTransaction(() => {
     // Mode relu dans la transaction : une fermeture entre-temps est respectée.
-    checkRegistration(code ?? '', now);
+    checkRegistration(code ?? '', now, { referralPass });
     const user = create();
+    // Parrainage (#99) : rattachement dans la même transaction que la création du compte
+    if (afterCreate) afterCreate(user);
     if (code) {
       const info = conn().prepare(`
         UPDATE beta_invites SET uses = uses + 1
