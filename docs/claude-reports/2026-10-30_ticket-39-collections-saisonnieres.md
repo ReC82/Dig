@@ -1,5 +1,99 @@
 # Ticket #39 — Collections saisonnières : objets, fiches narratives et édition admin
 
+# Mise à jour du 05/12/2026, 14 h 40 (Bruxelles) — rareté visible sur les 7 cases de la semaine, même « ? »
+
+Ticket : #39 — [P1] Collections saisonnières — objets, fiches narratives et édition admin — https://github.com/ReC82/Dig/issues/39
+Demande traitée : décision du propriétaire du 05/12 12:08 UTC (https://github.com/ReC82/Dig/issues/39#issuecomment-7437707918). Il demande d'afficher la rareté sur les 7 cases de la collection de la semaine, y compris les « ? », comme pour l'événement mensuel #56.
+
+## A (05/12 bis). État réel
+
+**Déployé en production (SHA 644b281), en attente de recette.** Dans l'onglet Collection, la collection de la semaine (S49 « Le Chemin de Saint-Nicolas ») montre maintenant la rareté de ses 7 cases, qu'elles soient trouvées ou encore « ? ». Une légende indique aussi, pour chaque rareté, le nombre d'objets trouvés sur le total. Classement : **Après lancement** (confort visuel, ne bloque pas le MVP). Comme demandé, ce travail est passé après l'activation de la S49 (déployée à 45fab2b).
+
+## B (05/12 bis). Changements
+
+- **Cases** : chaque case de la collection de la semaine a une bordure et une légère teinte de la couleur de sa rareté. Les couleurs reprennent celles des étiquettes de rareté déjà utilisées dans le jeu : commun gris, peu commun vert, rare bleu, épique violet, légendaire or.
+  - Case « ? » : bordure en pointillés colorés et cercle du « ? » coloré.
+  - Case trouvée : bordure pleine.
+  - Sous le nom, un **libellé texte** indique la rareté (« PEU COMMUN », « RARE »…). La couleur n'est donc jamais le seul indice.
+  - Le libellé lu par les lecteurs d'écran devient « Objet non découvert — rareté : Rare ». Une bulle d'aide affiche la rareté au survol.
+- **Ce qui reste caché** : pour un objet inconnu, le « ? », le texte « À découvrir », le nom, l'image, l'histoire, « Pourquoi cet objet ? » et la source restent masqués. La probabilité n'est affichée nulle part.
+- **Légende et compte** : sous le titre de la série, une pastille par rareté (couleur, point et texte) affiche « trouvés / total ». Exemple pour la S49 : Commun 0/3, Peu commun 0/2, Rare 0/1, Épique —, Légendaire 0/1.
+  - Les 5 raretés figurent toujours dans la légende. Une rareté absente de la série est grisée et affiche « — ».
+  - Les totaux sont calculés sur la vraie série publiée que reçoit le jeu ; rien n'est codé en dur.
+  - Une trouvaille fait passer « 0/3 » à « 1/3 ».
+- **Fiche d'un « ? »** : elle affiche maintenant l'étiquette de rareté. Le titre reste « Objet non découvert » et le texte reste « Personne ne sait encore… » ; le jour de référence s'affiche comme avant.
+- **Module partagé** (`public/js/rarityUi.js`, nouveau) : il fournit les classes CSS `.has-rar.rar-<rareté>`, le libellé accessible, la légende et le compte. Ce même module est prévu pour l'événement mensuel #56, ce qui évite deux rendus différents entre la semaine et le mois. **Les souvenirs du mois (#56) ne sont pas modifiés dans ce lot** : il faudra que le serveur transmette la rareté des souvenirs non trouvés, ce qui relève de #56.
+- **Fichiers** : `public/js/rarityUi.js`, `public/js/main.js` (rendu de l'onglet Collection et fiche), `public/css/style.css`, `public/index.html`, `public/js/i18n.js` (FR/EN/NL/ES), `i18n/it.json` + `public/js/locales/it.js` (IT via `tools/i18n`).
+- **Inchangé** : catalogue, séries publiées, raretés des objets, barème de chance croissante, drops, saisons, sauvegardes. Aucune modification côté serveur.
+
+## C (05/12 bis). SHA, branche, procédure de test
+
+- Branche `feature/39-collections-saisonnieres`, commit 8833878 ; **`develop` 644b281** (merge).
+- Tests automatisés : `npm test` → **1118/1118** sur la branche, sur develop 644b281 et sur la release 644b281. Le nouveau fichier `test/collection-rarity-public-39.test.js` contient 5 tests :
+  - compte par rareté sur la vraie série S49, à l'état 0/7 puis partiellement trouvée ;
+  - repli et échappement des raretés inconnues ;
+  - légende traduite en FR/EN/NL/ES/IT, sans aucun nom d'objet ;
+  - câblage du jeu (rareté publique uniquement pour la collection de la semaine ; fiche « ? » sans détail ; événements inchangés) ;
+  - contraste : libellés ≥ 4,5:1 sur les trois fonds, 5 couleurs distinctes.
+- Essai navigateur : `PW=… CHROME=… BASE=… OUT=… node test/e2e/collection-rarity-public-39.e2e.js`. Il vérifie :
+  - les 7 cases portent les classes de leur rareté du catalogue, un libellé texte et le bon `aria-label` ;
+  - chaque « ? » garde son icône, sans image ;
+  - chaque rareté a une couleur de bordure différente ;
+  - la légende des 5 raretés est exacte à 0 puis à 1 objet trouvé ;
+  - la fiche d'un « ? » affiche la rareté, sans « Pourquoi cet objet ? » ;
+  - aucune carte du mois n'est touchée ;
+  - en 320, 390 et 1280 px : pas de débordement et 0 erreur JS.
+
+## D (05/12 bis). Vérifications, limites, données joueurs
+
+- L'essai a réussi sur une copie de la base de production (branche et release), puis **sur https://dig.lodygames.com** après déploiement. Il se joue en invité : 6 comptes avant, 6 après, aucun compte créé.
+- Limites :
+  - Les couleurs n'ont pas de variante claire : le jeu n'a qu'un thème sombre.
+  - La légende ne concerne que la collection de la semaine. Les séries d'archives (Origines) gardent la règle précédente : rareté visible seulement une fois l'objet trouvé.
+  - Un onglet déjà ouvert affiche le nouveau rendu après F5.
+- Données joueurs : aucune écriture. Les empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` sont identiques avant et après le démarrage sur la copie, et identiques entre la production et la sauvegarde pré-déploiement.
+
+## E (05/12 bis). Déploiement
+
+- **Déployé : 644b281** (05/12 14:28 Bruxelles), via `scripts/deploy.sh` de la release. Passage 45fab2b → 644b281, sans `npm ci` (dépendances inchangées).
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261205-142809-pre-deploy-644b281.sqlite`.
+- Contrôles :
+  - réponse 200 sur dig.lodygames.com et dig.lodylands.com, `/api/version` = `1.0.0+644b281` ;
+  - `rarityUi.js?v=1.0.0+644b281` servi ;
+  - journal sans erreur, `quick_check` ok ;
+  - empreintes joueurs identiques à la sauvegarde ;
+  - aucune génération IA en cours au moment du redémarrage.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 45fab2b` puis `sudo systemctl restart dig`. C'est du code client seul : aucune migration, aucune donnée.
+
+### Test fonctionnel à faire en jeu (PC puis téléphone)
+
+1. F5, puis onglet **Collection**, partie « 📅 Collection de la semaine ». Sous « 🎁 Le Chemin de Saint-Nicolas · x/7 », une ligne de pastilles doit apparaître : **Commun x/3 · Peu commun x/2 · Rare x/1 · Épique — · Légendaire x/1**.
+2. Les 7 cases sont colorées selon leur rareté :
+   - lun. et mar. en vert, libellé PEU COMMUN ;
+   - mer. en bleu, RARE ;
+   - jeu., ven. et sam. en gris, COMMUN ;
+   - dim. en or, LÉGENDAIRE.
+   Les cases « ? » gardent « ? » et « À découvrir », avec une bordure en pointillés.
+3. Toucher une case « ? » : la fiche montre l'étiquette de rareté, « Objet non découvert » et aucune histoire ni source.
+4. Après une trouvaille : la case passe en bordure pleine de la même couleur et la pastille de sa rareté augmente de 1 (ex. Commun 1/3).
+
+## F (05/12 bis). Choix techniques faits seul
+
+- **Module partagé `RarityUi`**, sans dépendance et testé sous Node, pour que #56 reprenne exactement les mêmes classes, couleurs, libellés et légende. C'est ainsi que je comprends la consigne « coordonner avec #56 ».
+- **Palette** : les couleurs reprennent celles des étiquettes `.rarity-badge` déjà vues dans le jeu (fiche, découverte, bloc). Je n'ai créé aucune nouvelle couleur, pour rester cohérent entre la semaine et le mois.
+- **Libellé texte sur chaque case** plutôt qu'un symbole seul : c'est plus clair, et il reste lisible à 320 px (taille réduite sous 360 px).
+- **Légende à 5 pastilles fixes** : une rareté absente affiche « — ». Le joueur voit ainsi d'un coup d'œil qu'il n'y a pas d'épique cette semaine.
+- **Portée** : collection de la saison en cours seulement. Les archives et les événements ne changent pas dans ce lot, faute de décision explicite pour eux.
+
+## G (05/12 bis). Décisions demandées au propriétaire
+
+Aucune nouvelle décision nécessaire pour ce lot. Les questions précédentes restent ouvertes (S51+ dans #48, D1 Origines, illustrations S49/S50).
+
+## H (05/12 bis). Restant à réaliser
+
+- #56 : appliquer `RarityUi` aux souvenirs du mois. Le serveur doit alors transmettre la rareté des souvenirs non trouvés : aujourd'hui, `/api/events` envoie `rarity` seulement pour les objets trouvés. C'est la décision #56 du 05/12, à traiter dans #56.
+- S50 (lundi 07/12) : le même rendu s'appliquera automatiquement, puisqu'il ne dépend que de la série de la saison en cours.
+
 # Mise à jour du 05/12/2026, 13 h 30 (Bruxelles) — S49 « Le Chemin de Saint-Nicolas » publiée et trouvable jusqu'à la fin de la semaine
 
 Ticket : #39 — [P1] Collections saisonnières — objets, fiches narratives et édition admin — https://github.com/ReC82/Dig/issues/39
