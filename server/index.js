@@ -3050,6 +3050,8 @@ seasonThemes.init();             // saisons thématiques : thèmes, noms réserv
 // Collections de la semaine décidées par écrit par le propriétaire (#39, S50 du 04/12) : une seule fois,
 // publication ciblée auditée (brouillon → publishSeries) ; jamais rejouée après un retrait depuis le panel
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_COLLECTION_DECISIONS !== '0') require('./collectionDecisions').applyOwnerDecisions();
+// Collections de la semaine (#48, décision du 05/12) : packs conformes publiés automatiquement (puis chaque 10 min via le planificateur)
+if (process.env.NODE_ENV !== 'test') { try { require('./weeklyCollectionsAuto').tick(new Date()); } catch (err) { console.error('[weekly-auto]', err.message); } }
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
 gemLedger.init();                // registre de gemmes de référence, désactivé par défaut (#49)
 economyRules.init();             // règles économiques v1 = valeurs en vigueur, barème A en brouillon (#49)

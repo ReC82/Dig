@@ -1,0 +1,18 @@
+{
+  "pack": "saison_passage_2027_v1",
+  "preferredWeek": "2026-W53",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "🎆",
+  "names": {
+    "fr": "La Saison du Passage",
+    "en": "The Crossing Season",
+    "nl": "Het seizoen van de overgang",
+    "es": "La Temporada del Cambio de Año"
+  },
+  "taglines": {
+    "fr": "Entre deux années, la mine garde ses surprises : cinéma, charbon porte-bonheur et planète naine.",
+    "en": "Between two years, the mine keeps its surprises: cinema, lucky coal and a dwarf planet.",
+    "nl": "Tussen twee jaren houdt de mijn haar verrassingen: film, geluksbrengende steenkool en een dwergplaneet.",
+    "es": "Entre dos años, la mina guarda sus sorpresas: cine, carbón de la suerte y un planeta enano."
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "pack": "semaine_2026_w53_passage_v1",
+  "week": "2026-W53",
+  "concept": "Collection de la semaine S53 « Le Passage à 2027 » (28/12/2026 → 03/01/2027) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 05/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "passage_2027",
+    "icon": "🎆",
+    "names": {
+      "fr": "Les Trouvailles du Passage",
+      "en": "The New Year Crossing Finds",
+      "nl": "De vondsten van de jaarwisseling",
+      "es": "Los hallazgos del cambio de año"
+    }
+  },
+  "items": [
+    {
+      "id": "pellicule_lumiere",
+      "refDate": "2026-12-28",
+      "rarity": "legendaire",
+      "icon": "🎞️",
+      "names": {
+        "fr": "La pellicule de la première séance",
+        "en": "The first-screening film reel",
+        "nl": "De filmrol van de eerste voorstelling",
+        "es": "La película de la primera sesión"
+      },
+      "stories": {
+        "fr": "Sur cette pellicule, des ouvriers sortent d'une usine. L'un d'eux a pris la mauvaise sortie, puis le mauvais escalier, puis le très mauvais tunnel… et s'est retrouvé dans ta mine. Il cherche toujours la sortie. Prévoir du pop-corn.",
+        "en": "On this film reel, workers walk out of a factory. One of them took the wrong exit, then the wrong staircase, then the very wrong tunnel… and ended up in your mine. He is still looking for the way out. Bring popcorn.",
+        "nl": "Op deze filmrol lopen arbeiders een fabriek uit. Eén van hen nam de verkeerde uitgang, dan de verkeerde trap, dan de heel verkeerde tunnel… en belandde in jouw mijn. Hij zoekt nog steeds de uitgang. Neem popcorn mee.",
+        "es": "En esta película, unos obreros salen de una fábrica. Uno de ellos tomó la salida equivocada, luego la escalera equivocada y luego el túnel muy equivocado… y acabó en tu mina. Todavía busca la salida. Trae palomitas."
+      },
+      "context": {
+        "fr": "28 décembre 1895 : à Paris, au Salon indien du Grand Café, les frères Lumière organisent leur première projection publique payante de films, souvent considérée comme la naissance du cinéma.",
+        "en": "28 December 1895: in Paris, at the Salon Indien du Grand Café, the Lumière brothers hold their first paid public film screening, traditionally seen as the birth of cinema.",
+        "nl": "28 december 1895: in Parijs, in de Salon Indien van het Grand Café, houden de gebroeders Lumière hun eerste betaalde openbare filmvoorstelling, vaak gezien als de geboorte van de film.",
+        "es": "28 de diciembre de 1895: en París, en el Salon Indien del Grand Café, los hermanos Lumière ofrecen su primera proyección pública de pago, considerada tradicionalmente el nacimiento del cine."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Lumi%C3%A8re_brothers",
+      "sourceTitle": "Wikipedia — Lumière brothers"
+    },
+    {
+      "id": "mine_miniature",
+      "refDate": "2026-12-29",
+      "rarity": "rare",
+      "icon": "🔬",
+      "names": {
+        "fr": "La mine miniature",
+        "en": "The miniature mine",
+        "nl": "De minimijn",
+        "es": "La mina en miniatura"
+      },
+      "stories": {
+        "fr": "Au fond de ta mine, il y a une mine plus petite. Et au fond de celle-ci, une autre encore plus petite. Les mineurs miniatures y creusent avec des pioches invisibles. Ils disent qu'il reste beaucoup de place en bas.",
+        "en": "At the bottom of your mine, there is a smaller mine. And at the bottom of that one, an even smaller one. Tiny miners dig there with invisible pickaxes. They say there is plenty of room at the bottom.",
+        "nl": "Onder in jouw mijn zit een kleinere mijn. En daaronder nog een kleinere. Piepkleine mijnwerkers graven er met onzichtbare houwelen. Ze zeggen dat er onderaan nog heel veel plaats is.",
+        "es": "En el fondo de tu mina hay una mina más pequeña. Y en el fondo de esa, otra todavía más pequeña. Unos mineros diminutos cavan allí con picos invisibles. Dicen que abajo queda muchísimo sitio."
+      },
+      "context": {
+        "fr": "29 décembre 1959 : au Caltech, le physicien Richard Feynman donne la conférence « There's Plenty of Room at the Bottom » (« Il y a plein de place en bas »), souvent citée comme l'idée fondatrice des nanotechnologies.",
+        "en": "29 December 1959: at Caltech, physicist Richard Feynman gives the lecture “There's Plenty of Room at the Bottom”, often cited as the founding idea of nanotechnology.",
+        "nl": "29 december 1959: aan Caltech geeft natuurkundige Richard Feynman de lezing “There's Plenty of Room at the Bottom” (“Er is onderaan nog veel plaats”), vaak genoemd als het idee aan de basis van de nanotechnologie.",
+        "es": "29 de diciembre de 1959: en Caltech, el físico Richard Feynman pronuncia la conferencia «There's Plenty of Room at the Bottom» («Hay mucho sitio al fondo»), citada a menudo como la idea fundadora de la nanotecnología."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/There%27s_Plenty_of_Room_at_the_Bottom",
+      "sourceTitle": "Wikipedia — There's Plenty of Room at the Bottom"
+    },
+    {
+      "id": "terrier_mangouste",
+      "refDate": "2026-12-30",
+      "rarity": "commun",
+      "icon": "🐾",
+      "names": {
+        "fr": "L'empreinte de la mangouste",
+        "en": "The mongoose's paw print",
+        "nl": "De pootafdruk van de mangoest",
+        "es": "La huella de la mangosta"
+      },
+      "stories": {
+        "fr": "Une petite mangouste très courageuse est passée par ici en courant. Elle cherchait un serpent, elle a trouvé un tunnel. Elle a laissé cette empreinte et un mot : « Rikk-tikk ! ». Personne n'a compris, mais c'était sûrement poli.",
+        "en": "A very brave little mongoose ran through here. It was looking for a snake and found a tunnel instead. It left this paw print and a note: “Rikk-tikk!”. Nobody understood, but it was surely polite.",
+        "nl": "Een heel dappere kleine mangoest rende hier voorbij. Hij zocht een slang en vond een tunnel. Hij liet deze pootafdruk achter met een briefje: “Rikk-tikk!”. Niemand begreep het, maar het was vast beleefd.",
+        "es": "Una mangosta pequeña y muy valiente pasó corriendo por aquí. Buscaba una serpiente y encontró un túnel. Dejó esta huella y una nota: «¡Rikk-tikk!». Nadie lo entendió, pero seguro que era educado."
+      },
+      "context": {
+        "fr": "30 décembre 1865 : naissance de Rudyard Kipling à Bombay. Son Livre de la jungle (1894) contient « Rikki-Tikki-Tavi », l'histoire d'une jeune mangouste courageuse qui protège une famille contre des cobras.",
+        "en": "30 December 1865: Rudyard Kipling is born in Bombay. His Jungle Book (1894) includes “Rikki-Tikki-Tavi”, the story of a brave young mongoose who protects a family from cobras.",
+        "nl": "30 december 1865: Rudyard Kipling wordt geboren in Bombay. Zijn Jungleboek (1894) bevat “Rikki-Tikki-Tavi”, het verhaal van een dappere jonge mangoest die een gezin beschermt tegen cobra's.",
+        "es": "30 de diciembre de 1865: nace Rudyard Kipling en Bombay. Su Libro de la selva (1894) incluye «Rikki-Tikki-Tavi», la historia de una joven y valiente mangosta que protege a una familia de unas cobras."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Rikki-Tikki-Tavi",
+      "sourceTitle": "Wikipedia — Rikki-Tikki-Tavi"
+    },
+    {
+      "id": "charbon_porte_bonheur",
+      "refDate": "2026-12-31",
+      "rarity": "peu-commun",
+      "icon": "🪨",
+      "names": {
+        "fr": "Le charbon porte-bonheur",
+        "en": "The lucky lump of coal",
+        "nl": "Het geluksbrokje steenkool",
+        "es": "El carbón de la suerte"
+      },
+      "stories": {
+        "fr": "En Écosse, offrir un morceau de charbon au Nouvel An porte bonheur. Ce morceau-là a été offert tellement de fois qu'il est revenu à la mine pour se reposer. Il porte toujours bonheur, mais avec un petit air fatigué.",
+        "en": "In Scotland, giving a lump of coal at New Year brings luck. This one has been given away so many times that it came back to the mine for a rest. It still brings luck, just looking a little tired.",
+        "nl": "In Schotland brengt een brokje steenkool met Nieuwjaar geluk. Dit brokje is zo vaak weggegeven dat het naar de mijn terugkwam om uit te rusten. Het brengt nog steeds geluk, alleen wat vermoeid.",
+        "es": "En Escocia, regalar un trozo de carbón en Año Nuevo trae suerte. Este trozo se ha regalado tantas veces que ha vuelto a la mina a descansar. Sigue trayendo suerte, aunque con cara de cansado."
+      },
+      "context": {
+        "fr": "31 décembre : Hogmanay, le réveillon écossais. Selon la tradition du « first-footing », le premier visiteur de l'année apporte des cadeaux symboliques, comme du charbon, des sablés ou du whisky.",
+        "en": "31 December: Hogmanay, the Scottish New Year's Eve. In the tradition of “first-footing”, the first visitor of the year brings symbolic gifts such as coal, shortbread or whisky.",
+        "nl": "31 december: Hogmanay, de Schotse oudejaarsavond. Volgens de traditie van de “first-footing” brengt de eerste bezoeker van het jaar symbolische geschenken mee, zoals steenkool, shortbread of whisky.",
+        "es": "31 de diciembre: Hogmanay, la Nochevieja escocesa. Según la tradición del «first-footing», el primer visitante del año trae regalos simbólicos, como carbón, galletas de mantequilla o whisky."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Hogmanay",
+      "sourceTitle": "Wikipedia — Hogmanay"
+    },
+    {
+      "id": "caillou_planete_naine",
+      "refDate": "2027-01-01",
+      "rarity": "peu-commun",
+      "icon": "🪐",
+      "names": {
+        "fr": "Le caillou planète naine",
+        "en": "The dwarf-planet pebble",
+        "nl": "Het dwergplaneetsteentje",
+        "es": "El guijarro planeta enano"
+      },
+      "stories": {
+        "fr": "Ce caillou a été appelé planète, puis astéroïde, puis planète naine. Il en a eu assez des changements de nom et s'est réfugié dans ta mine. Ici, tout le monde l'appelle simplement « caillou ». Il est ravi.",
+        "en": "This pebble was called a planet, then an asteroid, then a dwarf planet. Fed up with all the name changes, it took refuge in your mine. Here, everyone just calls it “pebble”. It is delighted.",
+        "nl": "Dit steentje werd eerst planeet genoemd, toen planetoïde, toen dwergplaneet. Het had genoeg van al die naamswijzigingen en vluchtte naar jouw mijn. Hier noemt iedereen het gewoon “steentje”. Het is dolblij.",
+        "es": "A este guijarro lo llamaron planeta, luego asteroide y luego planeta enano. Harto de tanto cambio de nombre, se refugió en tu mina. Aquí todo el mundo lo llama simplemente «guijarro». Está encantado."
+      },
+      "context": {
+        "fr": "1er janvier 1801 : à l'observatoire de Palerme, Giuseppe Piazzi découvre Cérès, premier objet identifié dans la ceinture d'astéroïdes, d'abord annoncé comme une nouvelle planète et aujourd'hui classé planète naine.",
+        "en": "1 January 1801: at Palermo Observatory, Giuseppe Piazzi discovers Ceres, the first object identified in the asteroid belt, first announced as a new planet and now classified as a dwarf planet.",
+        "nl": "1 januari 1801: in de sterrenwacht van Palermo ontdekt Giuseppe Piazzi Ceres, het eerste object in de planetoïdengordel, eerst aangekondigd als nieuwe planeet en nu ingedeeld als dwergplaneet.",
+        "es": "1 de enero de 1801: en el observatorio de Palermo, Giuseppe Piazzi descubre Ceres, el primer objeto identificado en el cinturón de asteroides, anunciado primero como un nuevo planeta y hoy clasificado como planeta enano."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)",
+      "sourceTitle": "Wikipedia — Ceres (dwarf planet)"
+    },
+    {
+      "id": "sonde_distraite",
+      "refDate": "2027-01-02",
+      "rarity": "commun",
+      "icon": "🛰️",
+      "names": {
+        "fr": "La sonde distraite",
+        "en": "The absent-minded probe",
+        "nl": "De verstrooide sonde",
+        "es": "La sonda despistada"
+      },
+      "stories": {
+        "fr": "Cette sonde devait viser la Lune. Elle l'a ratée de quelques milliers de kilomètres, a fait le tour du Soleil et, par un hasard incroyable, a atterri dans ta mine. Elle prétend que c'était prévu depuis le début.",
+        "en": "This probe was supposed to hit the Moon. It missed by a few thousand kilometres, went round the Sun and, by an incredible fluke, landed in your mine. It claims this was the plan all along.",
+        "nl": "Deze sonde moest de maan raken. Ze miste met een paar duizend kilometer, draaide rond de zon en landde door een ongelooflijk toeval in jouw mijn. Ze beweert dat dat van in het begin de bedoeling was.",
+        "es": "Esta sonda tenía que alcanzar la Luna. Falló por unos miles de kilómetros, dio la vuelta al Sol y, por una casualidad increíble, aterrizó en tu mina. Asegura que estaba previsto desde el principio."
+      },
+      "context": {
+        "fr": "2 janvier 1959 : lancement de la sonde soviétique Luna 1. Censée percuter la Lune, elle la manque d'environ 6 000 km à cause d'une erreur de guidage et devient le premier engin à se placer en orbite autour du Soleil.",
+        "en": "2 January 1959: launch of the Soviet probe Luna 1. Meant to impact the Moon, it missed by about 6,000 km because of a guidance error and became the first spacecraft to orbit the Sun.",
+        "nl": "2 januari 1959: lancering van de Sovjetsonde Luna 1. Ze moest op de maan inslaan, miste die door een stuurfout met zo'n 6000 km en werd het eerste ruimtetuig in een baan rond de zon.",
+        "es": "2 de enero de 1959: lanzamiento de la sonda soviética Luna 1. Debía impactar en la Luna, pero falló por unos 6000 km por un error de guiado y se convirtió en la primera nave en orbitar el Sol."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Luna_1",
+      "sourceTitle": "Wikipedia — Luna 1"
+    },
+    {
+      "id": "lanterne_conteur",
+      "refDate": "2027-01-03",
+      "rarity": "commun",
+      "icon": "🏮",
+      "names": {
+        "fr": "La lanterne du conteur",
+        "en": "The storyteller's lantern",
+        "nl": "De lantaarn van de verteller",
+        "es": "El farol del narrador"
+      },
+      "stories": {
+        "fr": "Cette lanterne a éclairé un bureau où l'on inventait des langues, des cartes et des peuples de mineurs barbus. Elle a gardé l'habitude de raconter des histoires très longues. Il faut parfois trois soirées pour une seule.",
+        "en": "This lantern once lit a study where someone invented languages, maps and whole peoples of bearded miners. It kept the habit of telling very long stories. Sometimes one takes three evenings.",
+        "nl": "Deze lantaarn verlichtte ooit een werkkamer waar talen, kaarten en hele volkeren van bebaarde mijnwerkers werden bedacht. Ze houdt nog steeds van heel lange verhalen. Soms duurt er één drie avonden.",
+        "es": "Este farol iluminó un despacho donde alguien inventaba idiomas, mapas y pueblos enteros de mineros barbudos. Le quedó la costumbre de contar historias muy largas. A veces una dura tres noches."
+      },
+      "context": {
+        "fr": "3 janvier 1892 : naissance de J. R. R. Tolkien à Bloemfontein (Afrique du Sud). Philologue et écrivain, il a inventé des langues et des mondes entiers, peuplés notamment de nains mineurs.",
+        "en": "3 January 1892: J. R. R. Tolkien is born in Bloemfontein (South Africa). A philologist and writer, he invented languages and entire worlds, inhabited among others by mining dwarves.",
+        "nl": "3 januari 1892: J. R. R. Tolkien wordt geboren in Bloemfontein (Zuid-Afrika). Als filoloog en schrijver bedacht hij talen en hele werelden, met onder meer dwergen die mijnen graven.",
+        "es": "3 de enero de 1892: nace J. R. R. Tolkien en Bloemfontein (Sudáfrica). Filólogo y escritor, inventó idiomas y mundos enteros, habitados entre otros por enanos mineros."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/J._R._R._Tolkien",
+      "sourceTitle": "Wikipedia — J. R. R. Tolkien"
+    }
+  ]
+}
