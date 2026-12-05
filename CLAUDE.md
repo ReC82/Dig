@@ -1,0 +1,26 @@
+# DIG! — consignes durables pour Claude et les sessions DIGORCH
+
+## Changelog joueur obligatoire (#102, décision du propriétaire du 05/12/2026)
+
+Toute livraison (ticket, PR, session DIGORCH) qui change **réellement** le jeu visible par les
+joueurs — nouvelle fonctionnalité, saison, collection, événement, bonus, économie, règle
+compétitive, accessibilité importante, correction significative — **doit** ajouter une entrée
+`server/content/changelog/<clé>.json` (format : `server/content/changelog/README.md`) :
+
+- **une seule catégorie principale** : `"kind": "feature"` (✨ nouveauté / contenu) ou
+  `"kind": "fix"` (🛠️ correction de bug, formulée « Le problème X est corrigé ») ;
+- importance (`critical` / `major` / `minor`), disponibilité effective (`availableAt`, ou rien pour
+  « à la mise en service »), public (`all` / `registered`) et écran à ouvrir (`link`) ;
+- titre + 1 à 3 phrases simples pour des joueurs non techniques, en FR/EN/NL/ES (tutoiement),
+  sans numéro de ticket, SHA, secret, coût interne, nom de joueur ni promesse de gain réel.
+
+L'annonce n'est publiée qu'après la mise en service confirmée (10 min de service sans retour
+arrière). Rien pour un changement purement technique (refactorisation, tests, migration interne,
+admin, mails admin, réglage non activé, brouillon, essai non public) : l'indiquer dans un message de
+commit par la ligne `Changelog-joueur: aucun (raison)`. N'annonce jamais un ticket ouvert, une PR non
+déployée, un brouillon admin ni un contenu préparé mais pas encore trouvable. Une fonction activée
+plus tard dans le panel s'annonce depuis le panel (📰 Actualités → Type) au moment de l'activation.
+Aucun appel d'IA externe pour rédiger ces entrées au déploiement.
+
+Contrôle : `node scripts/check-player-changelog.js` (CI). Dans le rapport du ticket, cite les
+entrées de changelog ajoutées (ou la raison de leur absence).

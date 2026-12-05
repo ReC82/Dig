@@ -2420,7 +2420,9 @@ async function _fetchMe() {
   }
   if (isViewActive('settings')) renderSettings();
   if (isViewActive('profile'))  renderProfile();
-  DigNews.refresh();   // non lues par compte une fois la session connue (#50)
+  // Non lues par compte une fois la session connue (#50) ; puis « Quoi de neuf ? » au retour (#102),
+  // seulement une fois le compte ET la sauvegarde repris (_syncAfterLogin ci-dessus).
+  DigNews.refresh().then(() => { if (_account) DigNews.checkRecap(); });
   // Tutoriel (#79) : proposé seulement à une première partie, une fois la session et la sauvegarde connues
   if (!_tutoBooted) { _tutoBooted = true; DigTutorial.boot({ account: _account, fresh: _tutoIsFresh() }); }
   // Initialise seasonId et CPS limit même sans compte connecté
@@ -2449,7 +2451,7 @@ async function _doRegister(username, email, password, inviteCode) {
 
 async function _doLogin(username, password) {
   const { ok, data } = await _apiFetch('POST', '/api/login', { username, password });
-  if (ok) { _account = data.user; DigNews.refresh(); return null; }
+  if (ok) { _account = data.user; DigNews.reset(); DigNews.refresh().then(() => _whatsNewAfterLogin()); return null; }
   return data.error || t('account.err_generic');
 }
 
@@ -2508,6 +2510,7 @@ async function _doLogout() {
   Save.save();
   await _syncToCloud();
   await _apiFetch('POST', '/api/logout', { controllerId: _tabId });
+  DigNews.reset();     // plus de récapitulatif du compte précédent (#102)
   DigNews.refresh();   // invité : non lues suivies dans le navigateur (#50)
   _account    = null;
   _cloudReady = false;
@@ -2756,6 +2759,31 @@ function _installPromptCanShow() {
   if ([...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(d => !d.hidden && d.getClientRects().length > 0)) return false;
   return !!_account || DigGuest.settled(GameState.stats.blocksDestroyed, _PAGE_LOADED_AT);
 }
+
+// ── « Quoi de neuf ? » au retour (#102) ───────────────────────────────────────
+// Le récapitulatif unique ne s'ouvre seul qu'à un moment calme : aucune fenêtre (anti-bot, découverte,
+// coffre, rappel d'inscription #95, invitation d'installation #96, tutoriel…), aucun clic depuis 3 s.
+let _lastUserClickAt = 0;
+document.addEventListener('pointerdown', () => { _lastUserClickAt = Date.now(); }, { capture: true, passive: true });
+
+function _whatsNewCanShow() {
+  if (!_account || Save.disabled || blockAnimating || document.visibilityState !== 'visible') return false;
+  if (Date.now() - _lastUserClickAt < 3000) return false;   // minage actif : jamais interrompu
+  if (typeof DigTutorial !== 'undefined' && DigTutorial.isActive()) return false;
+  if (typeof DigInstall !== 'undefined' && DigInstall.isOpen()) return false;
+  if (typeof DigGuest !== 'undefined' && DigGuest.isOpen()) return false;
+  return ![...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
+    .some(d => d.id !== 'whatsnew-recap' && !d.hidden && d.getClientRects().length > 0);
+}
+
+/** Bouton « Ouvrir » d'une nouveauté : l'écran du jeu concerné (liste fermée côté serveur). */
+function _whatsNewGo(link) {
+  if (link === 'news') { DigNews.open(); return; }
+  if (link === 'help') { if (typeof DigHelp !== 'undefined') DigHelp.open(); return; }
+  if (['dig', 'upgrades', 'collection', 'daily', 'shop', 'season', 'profile', 'settings'].includes(link)) switchView(link);
+}
+
+function _whatsNewAfterLogin() { if (_account) DigNews.checkRecap(); }
 
 /** Après un bloc cassé : invitation vérifiée après le rappel d'inscription (700 ms), jamais au milieu d'un clic. */
 function _installPromptSoon() {
@@ -5426,6 +5454,8 @@ function init() {
   DigInstall.hooks({ canShow: _installPromptCanShow, toast: msg => showAchievement('📲', msg, 'success') });
   // Centre d'actualités (#50) : cloche à gauche du logo, pastille des annonces non lues.
   DigNews.init();
+  // « Quoi de neuf ? » (#102) : jamais par-dessus une autre fenêtre (anti-bot, découverte, invité, installation…)
+  DigNews.hooks({ canShow: _whatsNewCanShow, go: _whatsNewGo, toast: msg => showAchievement('📰', msg) });
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).
   DigHelp.init();
   // Aperçu admin de la fenêtre de découverte d'un souvenir (#56) : seulement avec ?apercu-decouverte=1

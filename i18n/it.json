@@ -4197,6 +4197,229 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "news.wn_all_read": {
+   "text": "Novità segnate come lette.",
+   "src": "caea1bbbe22c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_close": {
+   "text": "Chiudi (leggi più tardi)",
+   "src": "1dfebe809be4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_count_features": {
+   "text": {
+    "one": "{n} novità",
+    "other": "{n} novità"
+   },
+   "src": "19b9d716c50e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_count_fixes": {
+   "text": {
+    "one": "{n} correzione",
+    "other": "{n} correzioni"
+   },
+   "src": "0fb26824f24f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_empty_features": {
+   "text": "Nessuna novità per ora.",
+   "src": "9783161407e3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_empty_fixes": {
+   "text": "Nessuna correzione per ora.",
+   "src": "088d637e8a20",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_features": {
+   "text": "✨ Nuove funzioni e contenuti",
+   "src": "d8999a9c6856",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_fixes": {
+   "text": "🛠️ Bug corretti",
+   "src": "38996d3a0478",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_important": {
+   "text": "Importante",
+   "src": "3e0d2dac1681",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_later": {
+   "text": "Leggi più tardi",
+   "src": "cdaa52c280c7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_later_done": {
+   "text": "Conservate nella campanella 🔔: rileggile quando vuoi, su tutti i tuoi dispositivi.",
+   "src": "69494c954000",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_less": {
+   "text": "Nascondi le altre",
+   "src": "d97bf0969030",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_load_more": {
+   "text": "Mostra altro",
+   "src": "2cb2ec3c1fa1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_more": {
+   "text": "Vedi le altre {n}",
+   "src": "767036e57459",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open": {
+   "text": "Apri",
+   "src": "f5fd2a0626a0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_collection": {
+   "text": "Vai a Collezione",
+   "src": "6de3c767d9fd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_daily": {
+   "text": "Vai a Missioni",
+   "src": "95762dcae647",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_dig": {
+   "text": "Torna alla miniera",
+   "src": "2c00a4cb0f7c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_help": {
+   "text": "Vai ad Aiuto",
+   "src": "30e985c19473",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_news": {
+   "text": "Vai alla campanella",
+   "src": "7eb0f0cd9936",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_profile": {
+   "text": "Vai a Profilo",
+   "src": "b1c8aac97028",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_season": {
+   "text": "Vai a Stagione",
+   "src": "6de15ace9623",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_settings": {
+   "text": "Vai a Impostazioni",
+   "src": "ecaaa7baf5e7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_shop": {
+   "text": "Vai al Negozio",
+   "src": "777acf771e91",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_upgrades": {
+   "text": "Vai a Potenziamenti",
+   "src": "5e5cee4add4b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_read_all": {
+   "text": "Segna tutto come letto",
+   "src": "ae90758452c4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_recap_btn": {
+   "text": "📋 Riepilogo ({n} da leggere)",
+   "src": "e29f4292a492",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_section": {
+   "text": "Che c’è di nuovo?",
+   "src": "cde27d0ce9b0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_tab_features": {
+   "text": "✨ Novità ({n})",
+   "src": "e80151baa429",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_tab_fixes": {
+   "text": "🛠️ Correzioni ({n})",
+   "src": "ed48abc3fcb6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_title": {
+   "text": "Che c’è di nuovo dalla tua ultima visita?",
+   "src": "86fff9137d9d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #102, relu)",
+   "at": "2026-12-05T20:38:56.136Z"
+  },
   "notif.account_deleted": {
    "text": "Questo account è stato eliminato dall'amministrazione: sei stato disconnesso e i progressi su questo dispositivo sono stati cancellati.",
    "src": "5593fb3e5078",

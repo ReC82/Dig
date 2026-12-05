@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-04-auto-dig-ne-se-fige-plus",
+  "ticket": 64,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🛠️",
+  "availableAt": "2026-12-04T14:10:00Z",
+  "link": "dig",
+  "titles": {
+    "fr": "Auto-Dig ne se fige plus",
+    "en": "Auto-Dig no longer freezes",
+    "nl": "Auto-Dig loopt niet meer vast",
+    "es": "Auto-Dig ya no se congela"
+  },
+  "summaries": {
+    "fr": "Le problème du Moteur antique (Auto-Dig) qui s'arrêtait quand tu quittais l'écran Mine est corrigé.",
+    "en": "The problem where the Ancient Engine (Auto-Dig) stopped when you left the Mine screen is fixed.",
+    "nl": "Het probleem waarbij de Oude Motor (Auto-Dig) stopte als je het Mijn-scherm verliet, is opgelost.",
+    "es": "Se ha corregido el problema del Motor antiguo (Auto-Dig) que se paraba al salir de la pantalla Mina."
+  }
+}

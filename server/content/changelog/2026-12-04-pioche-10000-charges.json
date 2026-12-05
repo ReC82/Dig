@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-04-pioche-10000-charges",
+  "ticket": 71,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⛏️",
+  "availableAt": "2026-12-04T15:41:00Z",
+  "link": "dig",
+  "titles": {
+    "fr": "Réserve de la pioche doublée",
+    "en": "Pickaxe reserve doubled",
+    "nl": "Reserve van het houweel verdubbeld",
+    "es": "Reserva del pico duplicada"
+  },
+  "summaries": {
+    "fr": "La réserve de base de la pioche passe de 5 000 à 10 000 charges. Elle se recharge toujours d'une charge toutes les 2 secondes, même quand tu ne joues pas.",
+    "en": "The pickaxe's base reserve goes from 5,000 to 10,000 charges. It still refills one charge every 2 seconds, even when you are not playing.",
+    "nl": "De basisreserve van het houweel gaat van 5.000 naar 10.000 ladingen. Er komt nog steeds elke 2 seconden een lading bij, ook als je niet speelt.",
+    "es": "La reserva básica del pico pasa de 5.000 a 10.000 cargas. Sigue recargando una carga cada 2 segundos, incluso cuando no juegas."
+  }
+}

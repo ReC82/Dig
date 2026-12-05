@@ -1,0 +1,21 @@
+{
+  "key": "2026-12-quoi-de-neuf",
+  "ticket": 102,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "📰",
+  "link": "news",
+  "titles": {
+    "fr": "Nouveau : « Quoi de neuf ? »",
+    "en": "New: \"What's new?\"",
+    "nl": "Nieuw: \"Wat is er nieuw?\"",
+    "es": "Nuevo: «¿Qué hay de nuevo?»"
+  },
+  "summaries": {
+    "fr": "Quand tu reviens, un seul récapitulatif résume les nouveautés et corrections depuis ta dernière visite. « Lire plus tard » les garde dans la cloche, sur tous tes appareils.",
+    "en": "When you come back, a single summary lists the new features and fixes since your last visit. \"Read later\" keeps them in the bell, on all your devices.",
+    "nl": "Als je terugkomt, vat één overzicht de nieuwigheden en oplossingen sinds je laatste bezoek samen. \"Later lezen\" bewaart ze in de bel, op al je toestellen.",
+    "es": "Cuando vuelves, un único resumen recoge las novedades y correcciones desde tu última visita. «Leer más tarde» las guarda en la campana, en todos tus dispositivos."
+  }
+}

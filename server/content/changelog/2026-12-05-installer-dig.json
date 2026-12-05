@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-05-installer-dig",
+  "ticket": 96,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "📲",
+  "availableAt": "2026-12-05T18:47:00Z",
+  "link": "help",
+  "titles": {
+    "fr": "Installe Dig sur ton téléphone",
+    "en": "Install Dig on your phone",
+    "nl": "Installeer Dig op je telefoon",
+    "es": "Instala Dig en tu móvil"
+  },
+  "summaries": {
+    "fr": "Sur smartphone, tu peux ajouter Dig à ton écran d'accueil pour l'ouvrir comme une appli. Les étapes sont dans l'Aide (?).",
+    "en": "On a smartphone you can add Dig to your home screen and open it like an app. The steps are in Help (?).",
+    "nl": "Op een smartphone kun je Dig aan je beginscherm toevoegen en openen als een app. De stappen staan in Hulp (?).",
+    "es": "En el móvil puedes añadir Dig a tu pantalla de inicio y abrirlo como una app. Los pasos están en Ayuda (?)."
+  }
+}

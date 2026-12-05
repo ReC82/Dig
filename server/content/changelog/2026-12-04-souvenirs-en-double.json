@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-04-souvenirs-en-double",
+  "ticket": 93,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎁",
+  "availableAt": "2026-12-04T17:18:00Z",
+  "link": "collection",
+  "titles": {
+    "fr": "Souvenirs en double",
+    "en": "Duplicate souvenirs",
+    "nl": "Dubbele souvenirs",
+    "es": "Recuerdos repetidos"
+  },
+  "summaries": {
+    "fr": "Un souvenir déjà trouvé peut retomber, plus rarement, jusqu'à 3 exemplaires. Les doubles s'affichent sur sa fiche ; ils n'augmentent pas son bonus.",
+    "en": "A souvenir you already found can drop again, more rarely, up to 3 copies. Duplicates show on its card; they do not increase its bonus.",
+    "nl": "Een souvenir dat je al vond, kan opnieuw vallen, maar zeldzamer, tot 3 exemplaren. Dubbele staan op de kaart; ze verhogen de bonus niet.",
+    "es": "Un recuerdo que ya encontraste puede volver a caer, más raramente, hasta 3 ejemplares. Los repetidos aparecen en su ficha; no aumentan su bonus."
+  }
+}

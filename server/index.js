@@ -97,6 +97,7 @@ const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
 const badgeAi = require('./badgeAi');
 const news    = require('./news');
+const whatsNew = require('./whatsNew');
 const tutorial = require('./tutorial');
 const monthlyEvents = require('./monthlyEvents');
 const rewardPoints = require('./rewardPoints');
@@ -2490,6 +2491,16 @@ const newsId = req => intParam(req.params.id, { def: 0, min: 1 });
 app.get('/api/news', limit.news, newsRoute('GET /api/news', req => news.publicView(req.session.userId || null)));
 app.post('/api/news/seen', limit.news, requireUser, newsRoute('POST /api/news/seen', req => news.markSeen(req.session.userId)));
 app.put('/api/news/prefs', limit.news, requireUser, newsRoute('PUT /api/news/prefs', req => ({ prefs: news.setPrefs(req.session.userId, req.body ?? {}) })));
+// Nouveautés au retour (#102) : récapitulatif unique, états par annonce, « Lire plus tard », historique paginé
+app.get('/api/news/recap', limit.news, requireUser, newsRoute('GET /api/news/recap',
+  req => whatsNew.recap(req.session.userId, { check: req.query.check === '1' })));
+app.post('/api/news/viewed', limit.news, requireUser, newsRoute('POST /api/news/viewed', req => whatsNew.markViewed(req.session.userId, req.body?.ids)));
+app.post('/api/news/read', limit.news, requireUser, newsRoute('POST /api/news/read', req => whatsNew.markRead(req.session.userId, req.body?.ids)));
+app.post('/api/news/later', limit.news, requireUser, newsRoute('POST /api/news/later', req => whatsNew.later(req.session.userId)));
+app.post('/api/news/recap-shown', limit.news, requireUser, newsRoute('POST /api/news/recap-shown', req => whatsNew.shown(req.session.userId)));
+app.get('/api/news/changes', limit.news, newsRoute('GET /api/news/changes', req => whatsNew.history(req.session.userId || null, {
+  offset: intParam(req.query.offset, { def: 0, min: 0, max: 10000 }), limit: intParam(req.query.limit, { def: 20, min: 1, max: 50 }),
+  kind: String(req.query.kind || '') || null })));
 
 // Tutoriel de première partie (#79) : état par compte (jamais commencé / en cours / terminé / passé).
 app.get('/api/me/tutorial', limit.tutorial, requireUser, (req, res) => {
@@ -3228,6 +3239,8 @@ badges.init();                   // badges honorifiques : tables en ajout seul, 
 badgeAi.init();                  // propositions de badges assistées par IA (#38)
 tutorial.init();                 // tutoriel de première partie : état par compte, table en ajout seul (#79)
 news.init();                     // centre d'actualités : annonces, lu par compte, IA, faits joueurs (#50)
+// Changelog joueur du dépôt (server/content/changelog) → brouillons publiés après confirmation du service (#102)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_CHANGELOG !== '0') whatsNew.importChangelog({ version: APP_VERSION });
 monthlyEvents.init();            // événements mensuels : objets exclusifs, souvenirs permanents, révisions (#56)
 // Événements préparés (server/content/events) → brouillon, une seule fois ; pas en test (bases neuves)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importPrepared();

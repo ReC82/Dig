@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-05-inviter-des-amis",
+  "ticket": 99,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "community",
+  "icon": "🤝",
+  "availableAt": "2026-12-05T20:08:00Z",
+  "link": "profile",
+  "audience": "registered",
+  "titles": {
+    "fr": "Invite tes amis avec ton lien",
+    "en": "Invite your friends with your link",
+    "nl": "Nodig je vrienden uit met je link",
+    "es": "Invita a tus amigos con tu enlace"
+  },
+  "summaries": {
+    "fr": "Dans Profil, « Inviter des amis » te donne un lien personnel à partager. Les règles de la bêta sont expliquées au même endroit.",
+    "en": "In Profile, \"Invite friends\" gives you a personal link to share. The beta rules are explained in the same place.",
+    "nl": "In Profiel geeft \"Vrienden uitnodigen\" je een persoonlijke link om te delen. De bètaregels staan op dezelfde plek.",
+    "es": "En Perfil, «Invitar a amigos» te da un enlace personal para compartir. Las reglas de la beta se explican en el mismo sitio."
+  }
+}

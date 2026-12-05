@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-05-invite-progression-gardee",
+  "ticket": 95,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "💾",
+  "availableAt": "2026-12-05T17:34:00Z",
+  "link": "settings",
+  "titles": {
+    "fr": "Sans compte ? Ta partie est gardée à l'inscription",
+    "en": "No account? Your game is kept when you sign up",
+    "nl": "Geen account? Je spel blijft bewaard bij registratie",
+    "es": "¿Sin cuenta? Tu partida se conserva al registrarte"
+  },
+  "summaries": {
+    "fr": "Si tu joues sans compte, la progression de ton appareil passe dans ton nouveau compte quand tu t'inscris. Un rappel te le propose après quelques blocs.",
+    "en": "If you play without an account, the progress on your device moves into your new account when you sign up. A reminder suggests it after a few blocks.",
+    "nl": "Speel je zonder account, dan gaat de voortgang op je toestel mee naar je nieuwe account wanneer je je registreert. Na een paar blokken krijg je een herinnering.",
+    "es": "Si juegas sin cuenta, el progreso de tu dispositivo pasa a tu nueva cuenta cuando te registras. Un recordatorio te lo propone tras unos bloques."
+  }
+}

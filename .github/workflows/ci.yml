@@ -35,6 +35,13 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Syntaxe des fichiers JavaScript
         run: npm run check
+      # Changelog joueur obligatoire (#102) : entrées valides partout ; sur une branche de ticket ou une PR,
+      # un changement visible des joueurs doit ajouter une entrée (ou déclarer « Changelog-joueur: aucun »).
+      - name: Changelog joueur
+        if: github.event_name == 'pull_request' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop')
+        run: node scripts/check-player-changelog.js
+        env:
+          CHANGELOG_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
       - name: Tests automatisés
         run: npm test
         timeout-minutes: 8

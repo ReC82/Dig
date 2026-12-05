@@ -3616,6 +3616,25 @@
             <label>Expiration (heure locale, facultatif)<input id="nw-expires" type="datetime-local"></label>
             <label class="nw-span">Lien (https://…, facultatif)<input id="nw-link" type="text" inputmode="url" maxlength="300" placeholder="https://"></label>
           </div>
+          <h4 class="nw-wn-h">📰 « Quoi de neuf ? » — nouveautés au retour des joueurs</h4>
+          <p class="muted" style="font-size:0.76rem;margin:0 0 6px">Une annonce avec un type entre dans le récapitulatif unique du retour (et non dans « Dernières actualités »). Une importance « importante » ou « critique » l'ouvre automatiquement une fois. Ne publiez une nouveauté qu'une fois réellement active en jeu.</p>
+          <div class="nw-opts-grid">
+            <label>Type<select id="nw-kind">
+              <option value="">— annonce ordinaire —</option><option value="feature">✨ Nouveauté / contenu</option><option value="fix">🛠️ Correction de bug</option>
+            </select></label>
+            <label>Importance<select id="nw-importance">
+              <option value="minor">Mineure (pastille seulement)</option><option value="major">Importante (récapitulatif)</option><option value="critical">Critique (en tête)</option>
+            </select></label>
+            <label>Disponible en jeu depuis (heure locale)<input id="nw-available" type="datetime-local"></label>
+            <label>Écran à ouvrir<select id="nw-applink">
+              <option value="">— aucun —</option><option value="dig">Mine</option><option value="upgrades">Améliorations</option><option value="collection">Collection</option>
+              <option value="daily">Missions</option><option value="shop">Boutique</option><option value="season">Saison</option><option value="profile">Profil</option>
+              <option value="settings">Paramètres</option><option value="help">Aide</option><option value="news">Cloche (actualités)</option>
+            </select></label>
+            <label>Public<select id="nw-audience">
+              <option value="all">Tous (invités compris)</option><option value="registered">Joueurs inscrits seulement</option>
+            </select></label>
+          </div>
         </details>
         <section class="nw-sec nw-publish hidden" id="nw-publish-row" aria-labelledby="nw-publish-h">
           <h4 id="nw-publish-h">📣 Publication — visible par les joueurs</h4>
