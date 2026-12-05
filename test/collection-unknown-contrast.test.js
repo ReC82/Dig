@@ -49,11 +49,11 @@ test('carte inconnue : contrastes AA sur les deux fonds de la carte et sur la pa
   }
 });
 
-test('carte inconnue : libellé traduit « À découvrir », jamais la rareté ni le nom', () => {
+test('carte inconnue : libellé traduit « À découvrir », jamais le nom (rareté publique : #39 semaine, #56-P événements, 05/12)', () => {
   assert.ok(!main.includes("'???'"), 'plus de « ??? »');
   assert.strictEqual((main.match(/t\('collection\.to_discover'\)/g) || []).length, 2, 'événements + séries de collection');
-  // La rareté n'apparaît en classe qu'une fois l'objet trouvé
-  assert.ok(main.includes("find-rarity-${it.found ? escapeHtml(it.rarity) : 'unknown'}"));
+  // Classe historique find-rarity-* seulement une fois trouvé ; la rareté publique passe par RarityUi (has-rar)
+  assert.ok(main.includes("find-rarity-${it.found ? escapeHtml(RarityUi.normalize(it.rarity)) : 'unknown'}"));
   assert.ok(main.includes("find-rarity-${isFound ? find.rarity || 'commun' : 'unknown'}"));
   const i18n = fs.readFileSync(path.join(ROOT, 'public/js/i18n.js'), 'utf8');
   for (const txt of ['À découvrir', 'To discover', 'Te ontdekken', 'Por descubrir']) assert.ok(i18n.includes(`to_discover: '${txt}'`), txt);

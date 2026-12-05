@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 955/955 textes. Absents → français. */
+/* Italian (preview) : 958/958 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -337,9 +337,12 @@ I18n.registerLocale("it", {
   "bonus_rule": "Un solo bonus per tipo di ricordo, anche con più esemplari. Totale limitato a +{dmg} danno per colpo e +{coins}% di monete.",
   "bonus_title": "✨ Bonus dei tuoi ricordi",
   "count": "{n} / {total} trovati",
+  "disc_bonus": "✨ Bonus sbloccato:",
+  "disc_bonus_dup": "✨ Bonus già sbloccato — questo esemplare in più non moltiplica l’effetto.",
   "disc_commun": "Nuovo ricordo!",
   "disc_continue": "Continua",
   "disc_dup": "Doppione! Ne possiedi {n}. Il suo bonus conta una sola volta.",
+  "disc_dup_short": "Doppione! Ne possiedi {n}.",
   "disc_epique": "Scoperta epica!",
   "disc_event": "Ricordo dell’evento {name}",
   "disc_keep": "Conservato nella tua Collezione, per sempre.",

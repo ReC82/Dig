@@ -2183,6 +2183,20 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "events.disc_bonus": {
+   "text": "✨ Bonus sbloccato:",
+   "src": "1c63e9d224c7",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T14:42:55.627Z"
+  },
+  "events.disc_bonus_dup": {
+   "text": "✨ Bonus già sbloccato — questo esemplare in più non moltiplica l’effetto.",
+   "src": "336f2ab35874",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T14:42:55.628Z"
+  },
   "events.disc_commun": {
    "text": "Nuovo ricordo!",
    "src": "a07fc08c9fda",
@@ -2203,6 +2217,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #93, 04/12, relu)",
    "at": "2026-12-04T16:57:39.451Z"
+  },
+  "events.disc_dup_short": {
+   "text": "Doppione! Ne possiedi {n}.",
+   "src": "eb50b94e33f7",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T14:42:55.628Z"
   },
   "events.disc_epique": {
    "text": "Scoperta epica!",

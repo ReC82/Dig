@@ -1965,6 +1965,15 @@ h1 {
 .disc-desc:empty, .disc-note:empty { display: none; }
 .disc-note { margin: 0; font-size: 0.75rem; color: var(--muted); }
 .disc-more { margin: 0; font-size: 0.75rem; color: var(--gold); }
+/* Bonus débloqué (#81) dans la fenêtre de découverte (décision du propriétaire du 05/12) */
+.disc-bonus { width: 100%; box-sizing: border-box; margin: 2px 0; padding: 8px 10px; border-radius: 10px; text-align: center;
+  border: 1px solid rgba(245, 197, 24, 0.55); background: rgba(245, 197, 24, 0.10); }
+.disc-bonus[hidden] { display: none; }
+.disc-bonus p { margin: 0; overflow-wrap: anywhere; }
+.disc-bonus-head { font-size: 0.85rem; font-weight: 800; color: var(--gold); }
+.disc-bonus-effect { font-size: 0.85rem; line-height: 1.4; color: var(--text); }
+.disc-bonus-state { font-size: 0.72rem; color: var(--muted); }
+.disc-bonus-state.disc-bonus-active { color: #4ade80; font-weight: 700; }
 .disc-more[hidden], .disc-preview[hidden] { display: none; }
 .disc-preview { margin: 0; padding: 4px 10px; border-radius: 8px; font-size: 0.72rem; background: rgba(96,165,250,0.18); color: var(--text); }
 .disc-close {

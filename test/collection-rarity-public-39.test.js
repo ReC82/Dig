@@ -88,8 +88,8 @@ test('jeu : rareté publique seulement pour la collection de la semaine, fiche �
   assert.match(main, /rarity: isFound \? \(find\.rarity \|\| 'commun'\) : \(opts\.publicRarity \? RarityUi\.normalize\(find\.rarity\) : null\)/);
   assert.match(main, /title: isFound \? Collection\.displayName\(find\) : t\('collection\.unknown_title'\)/);
   assert.match(main, /icon\.textContent = isFound \? find\.icon : '\?'/);
-  // Événements mensuels inchangés ici (suivi #56) ; script chargé avant main.js
-  assert.ok(main.includes("find-rarity-${it.found ? escapeHtml(it.rarity) : 'unknown'}"));
+  // Événements mensuels : même module, appliqué depuis #56-P (décision du 05/12) ; script chargé avant main.js
+  assert.ok(main.includes("${RarityUi.cardClass(it.rarity)}"));
   const html = read('public/index.html');
   assert.ok(html.indexOf('js/rarityUi.js') > 0 && html.indexOf('js/rarityUi.js') < html.indexOf('js/main.js'));
 });

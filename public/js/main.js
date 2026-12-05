@@ -1335,7 +1335,34 @@ function _showNextDiscovery() {
   $('discovery-title').textContent = name;
   $('discovery-event').textContent = t('events.disc_event', { name: `${d.eventIcon || '🎉'} ${_badgeText(d.eventNames)}` });
   $('discovery-desc').textContent = _badgeText(d.descs) || '';
-  $('discovery-note').textContent = d.duplicate && d.qty > 1 ? t('events.disc_dup', { n: d.qty }) : t('events.disc_keep');
+  // Bonus #81 débloqué (décision du propriétaire du 05/12) : effet réel envoyé par le serveur (même source que la
+  // fiche Collection), condition jour/matériau, valeur et état à cet instant ; double #93 → ne multiplie pas l'effet.
+  const bonusBox = $('discovery-bonus');
+  bonusBox.textContent = '';
+  bonusBox.hidden = true;
+  const dup = d.duplicate && d.qty > 1;
+  if (d.bonus && typeof MicroBonus !== 'undefined') {
+    const lang = I18n.getCurrent();
+    let effect = '', state = null;
+    try { effect = MicroBonus.describe(d.bonus, lang); state = MicroBonus.stateAt(d.bonus, Date.now(), lang); } catch (_) { effect = ''; }
+    if (effect) {
+      const head = document.createElement('p');
+      head.className = 'disc-bonus-head';
+      head.textContent = t(dup ? 'events.disc_bonus_dup' : 'events.disc_bonus');
+      const eff = document.createElement('p');
+      eff.className = 'disc-bonus-effect';
+      eff.textContent = effect;
+      bonusBox.append(head, eff);
+      if (state && state.text) {
+        const st = document.createElement('p');
+        st.className = `disc-bonus-state disc-bonus-${state.code}`;
+        st.textContent = state.text;
+        bonusBox.appendChild(st);
+      }
+      bonusBox.hidden = false;
+    }
+  }
+  $('discovery-note').textContent = dup ? t(bonusBox.hidden ? 'events.disc_dup' : 'events.disc_dup_short', { n: d.qty }) : t('events.disc_keep');
   $('discovery-more').hidden = !_discQueue.length;
   $('discovery-more').textContent = _discQueue.length ? t('events.disc_more', { n: _discQueue.length }) : '';
   const close = $('btn-discovery-close');
@@ -1390,24 +1417,34 @@ async function renderEvents() {
   el.hidden = false;
   const lang = I18n.getCurrent();
   const fmtDate = iso => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' });
+  // Rareté publique sur chaque case, même « ? » (décision du propriétaire du 05/12) : couleur + libellé texte,
+  // même rendu que la collection de la semaine (RarityUi #39). Rien d'autre n'est révélé avant découverte.
   const card = (ev, it) => {
     const icon = it.found ? (it.image ? `<img src="${escapeHtml(it.image)}" alt="" loading="lazy">` : escapeHtml(it.icon)) : '?';
     const name = it.found ? _badgeText(it.names) : t('collection.to_discover');
-    return `<button type="button" class="find-card${it.found ? ' found' : ''} find-rarity-${it.found ? escapeHtml(it.rarity) : 'unknown'}"`
-      + ` data-ev="${escapeHtml(ev.id)}" data-item="${escapeHtml(it.id)}" aria-label="${escapeHtml(it.found ? name : t('collection.unknown_title'))}">`
+    const rarLabel = t(RarityUi.i18nKey(it.rarity));
+    return `<button type="button" class="find-card${it.found ? ' found' : ''} find-rarity-${it.found ? escapeHtml(RarityUi.normalize(it.rarity)) : 'unknown'} ${RarityUi.cardClass(it.rarity)}"`
+      + ` data-ev="${escapeHtml(ev.id)}" data-item="${escapeHtml(it.id)}" title="${escapeHtml(rarLabel)}"`
+      + ` aria-label="${escapeHtml(RarityUi.cardLabel(it.found ? name : t('collection.unknown_title'), it.rarity, t))}">`
       + `<div class="find-icon">${icon}</div><div class="find-name">${escapeHtml(name)}</div>`
+      + `<div class="find-rar" aria-hidden="true">${escapeHtml(rarLabel)}</div>`
       + (it.found && it.bonus ? `<span class="find-bonus" title="${escapeHtml(MicroBonus.describe(it.bonus, lang))}" aria-hidden="true">✨</span>` : '')
       + (it.found && it.qty > 1 ? `<span class="find-qty" aria-label="${escapeHtml(t('events.owned', { n: it.qty, d: it.qty - 1 }))}">×${Number(it.qty)}</span>` : '') + '</button>';
   };
-  const section = (ev, title, sub) => `<section class="collection-series event-series" data-ev="${escapeHtml(ev.id)}">`
-    + `<h3 class="collection-series-title">${escapeHtml(title)}</h3>${sub ? `<p class="badges-note">${sub}</p>` : ''}`
+  // Compte « trouvés / total » par rareté de l'événement EN COURS : types publiés disponibles (pas les propositions,
+  // pas un objet retiré du tirage) ; un double ne compte pas deux fois (un élément par type). Rien de codé en dur.
+  const raritySummary = ev => `<div class="collection-rarity">${RarityUi.summaryHtml(ev.items.filter(i => !i.retired)
+    .map(i => ({ rarity: i.rarity, found: !!i.found })), t, escapeHtml)}</div>`;
+  const section = (ev, title, sub, summary = false) => `<section class="collection-series event-series" data-ev="${escapeHtml(ev.id)}">`
+    + `<h3 class="collection-series-title">${escapeHtml(title)}</h3>${summary ? raritySummary(ev) : ''}${sub ? `<p class="badges-note">${sub}</p>` : ''}`
     + `<div class="collection-series-grid">${ev.items.map(it => card(ev, it)).join('')}</div></section>`;
   let html = '';
   for (const ev of d.active) {
-    const n = ev.items.filter(i => i.found).length;
-    html += section(ev, `${ev.icon} ${_badgeText(ev.names)} · ${t('events.count', { n, total: ev.items.length })}`,
+    const avail = ev.items.filter(i => !i.retired);
+    const n = avail.filter(i => i.found).length;
+    html += section(ev, `${ev.icon} ${_badgeText(ev.names)} · ${t('events.count', { n, total: avail.length })}`,
       escapeHtml(t('events.until', { date: fmtDate(ev.endsAt) })) + (ev.test ? ` · <strong>${escapeHtml(t('events.test'))}</strong>` : '')
-      + (_badgeText(ev.taglines) ? `<br>${escapeHtml(_badgeText(ev.taglines))}` : '') + `<br>${escapeHtml(t('events.keep'))}`);
+      + (_badgeText(ev.taglines) ? `<br>${escapeHtml(_badgeText(ev.taglines))}` : '') + `<br>${escapeHtml(t('events.keep'))}`, true);
   }
   html += _souvenirBonusSummary(d, lang);
   for (const ev of d.upcoming) html += `<p class="badges-note">${escapeHtml(ev.icon)} ${escapeHtml(t('events.upcoming', { name: _badgeText(ev.names), date: fmtDate(ev.startsAt) }))}</p>`;
@@ -1463,7 +1500,7 @@ function showEventItemSheet(ev, it, active, opener) {
     image: it.image,
     icon: it.icon,
     title: it.found ? _badgeText(it.names) : t('collection.unknown_title'),
-    rarity: it.found ? it.rarity : null,
+    rarity: RarityUi.normalize(it.rarity),   // rareté publique même pour un « ? » (05/12), rien d'autre
     context: `${evName} · ${when}`,
     foundText: it.found && it.foundAt ? t('events.found_on', { date: fmt(it.foundAt) })
       + (it.qty > 1 ? ` · ${t('events.owned', { n: it.qty, d: it.qty - 1 })}` : '') : '',   // #93 : doubles (jamais affiché à ×1)
