@@ -56,7 +56,7 @@ test('Config : chaque réglage créé par le serveur est classé et libellé', (
   }
   assert.deepStrictEqual(Object.keys(ctx.L).sort(), ['cps_limit', 'season_duration']);
   for (const k of Object.keys(ctx.L)) assert.ok(!FIELDS[k], `${k} obsolète ne doit pas être modifiable`);
-  assert.deepStrictEqual([...ctx.G.map(g => g.id)], ['leagues', 'themes', 'economy', 'protection', 'guests']);
+  assert.deepStrictEqual([...ctx.G.map(g => g.id)], ['leagues', 'themes', 'economy', 'protection', 'guests', 'install']);
 });
 
 test('Config : options et bornes alignées sur la validation du serveur', () => {

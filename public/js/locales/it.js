@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 996/996 textes. Absents → français. */
+/* Italian (preview) : 1014/1014 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -650,6 +650,26 @@ I18n.registerLocale("it", {
     "title": "Potenziamenti"
    }
   }
+ },
+ "install": {
+  "btn_close": "Chiudi",
+  "btn_how": "Mostrami come",
+  "btn_install": "Installa Dig",
+  "btn_later": "Più tardi",
+  "btn_never": "Non propormelo più",
+  "help_btn": "Installa Dig",
+  "help_text": "Avvia Dig come un’app, senza cercare il sito.",
+  "help_title": "Installa Dig nella schermata Home",
+  "installed_toast": "Dig è installato nella tua schermata Home.",
+  "note": "Puoi sempre giocare nel browser: è la stessa partita.",
+  "steps_android": "Apri il menu ⋮ del browser|Scegli «Installa app» o «Aggiungi a schermata Home»|Conferma",
+  "steps_desktop": "Fai clic sull’icona di installazione nella barra degli indirizzi|Oppure apri il menu ⋮ → «Installa DIG!»",
+  "steps_inapp": "Apri Dig nel tuo browser (menu ⋯ → «Apri nel browser»)|Poi aggiungilo alla schermata Home da Safari o Chrome",
+  "steps_ios": "Tocca Condividi (il quadrato con una freccia ↑)|Scegli «Aggiungi alla schermata Home» (scorri se serve)|Tocca «Aggiungi»",
+  "steps_lead": "Come fare:",
+  "steps_samsung": "Apri il menu ≡ in basso|Scegli «Aggiungi pagina a», poi «Schermata Home»|Conferma",
+  "text": "Avvia il gioco direttamente dalla schermata Home, senza cercare il sito.",
+  "title": "Installa Dig sul tuo telefono"
  },
  "mission": {
   "break_blocks": {

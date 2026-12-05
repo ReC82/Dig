@@ -1355,6 +1355,10 @@ const CONFIG_GROUPS = [
     guest_reminder_blocks: { label: 'Fenêtre « Sauvegardez votre progression » après N blocs', hint: 'Blocs cassés par un invité avant la grande fenêtre qui propose de créer un compte en gardant sa partie (#95). 0 = jamais. Défaut 20.', type: 'number', min: 0, max: 100000, step: 1 },
     guest_reminder_every:  { label: 'Rappel suivant tous les N blocs', hint: 'Après « Continuer sans compte », nouveau rappel tous les N blocs cassés (10 à 100000, défaut 60) ; jamais pendant le tutoriel ou une autre fenêtre.', type: 'number', min: 10, max: 100000, step: 1 },
   } },
+  { id: 'install', title: '📲 Installation sur l\'écran d\'accueil (smartphone)', fields: {
+    install_prompt_blocks:      { label: 'Invitation « Installer Dig » après N blocs', hint: 'Smartphone seulement, jamais si Dig est déjà installé (#96). Un invité la voit après sa fenêtre « Sauvegardez votre progression », à une visite suivante ; un joueur connecté dès le seuil. 0 = jamais. Défaut 30.', type: 'number', min: 0, max: 100000, step: 1 },
+    install_prompt_snooze_days: { label: 'Reproposer après « Plus tard » (jours)', hint: 'Invitation écartée ou ignorée : reproposée au plus tôt après ce délai (1 à 365, défaut 7). « Ne plus me le proposer » est définitif sur l\'appareil ; l\'entrée « Installer Dig » de l\'Aide reste disponible.', type: 'number', min: 1, max: 365, step: 1 },
+  } },
 ];
 // Paramètres obsolètes : affichés en lecture seule dans « Avancé », valeur et comportement inchangés.
 const CONFIG_LEGACY = {

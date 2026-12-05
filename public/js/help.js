@@ -191,7 +191,8 @@ const DigHelp = (() => {
     body.innerHTML = (translated ? '' : `<p class="help-fallback" role="note">${_esc(t('help.fallback'))}</p>`)
       + `<section class="help-intro" aria-labelledby="help-intro-title"><h3 id="help-intro-title">${_esc(t('help.intro.title'))}</h3>`
       + `<ol class="help-steps">${steps}</ol>`
-      + (typeof DigTutorial !== 'undefined' ? DigTutorial.helpEntryHtml() : '') + '</section>'
+      + (typeof DigTutorial !== 'undefined' ? DigTutorial.helpEntryHtml() : '')
+      + (typeof DigInstall !== 'undefined' ? DigInstall.helpEntryHtml() : '') + '</section>'   // installer Dig (#96)
       + _communityHtml()
       + GROUPS.map(g => `<section class="help-group" aria-labelledby="help-group-${g.id}">`
         + `<h3 class="help-group-title" id="help-group-${g.id}">${_esc(t(`help.groups.${g.id}`))}</h3>`
@@ -264,6 +265,7 @@ const DigHelp = (() => {
     $('help-panel')?.addEventListener('click', e => { if (e.target.id === 'help-panel') close(); });
     $('help-body')?.addEventListener('click', e => {
       if (typeof DigTutorial !== 'undefined' && DigTutorial.onHelpClick(e, close)) return;   // tutoriel (#79)
+      if (typeof DigInstall !== 'undefined' && DigInstall.onHelpClick(e, close)) return;     // installer Dig (#96)
       _onSummary(e);
     });
     document.addEventListener('click', e => {
