@@ -111,9 +111,23 @@ const LEAK = /fragment|bonus|%|gemme|\d+\s*(pi[eè]ce|coin)/i;
       await page.click('#events-panel .help-tip-btn[data-help="monthly"]');
       const mt = await page.evaluate(() => document.getElementById('help-tip').innerText);
       assert.match(mt, /Souvenirs du mois/);
-      assert.match(mt, /plusieurs exemplaires/);
+      assert.match(mt, /×1, ×2, ×3…/);                                   // texte précisé par #56 (05/12)
+      assert.match(mt, /ne disparaît pas à la fin de l'événement/);
+      await page.screenshot({ path: `${OUT}/help-monthly-${w}.png` });
       await page.click('#help-tip .help-tip-close');
       assert.ok(await page.locator('#help-tip').isHidden(), '✕ ferme la bulle');
+      // Fiche Aide (« En savoir plus ») : précisions + plafond RÉEL (MicroBonus.SOUVENIR_CAPS), ou rien s'il est levé
+      await page.click('#events-panel .help-tip-btn[data-help="monthly"]');
+      await page.click('#help-tip .help-tip-more');
+      await page.waitForSelector('#help-topic-monthly[open]');
+      const body = await page.evaluate(() => document.querySelector('#help-topic-monthly').innerText);
+      assert.match(body, /trois exemplaires d'un même souvenir/);
+      assert.match(body, /pas encore ouverts/);
+      const capped = await page.evaluate(() => Object.values(MicroBonus.SOUVENIR_CAPS).every(v => Number.isFinite(v) && v > 0));
+      if (capped) assert.match(body, /Pour l'instant, le total de ces bonus est plafonné : \+0,02 dégât par coup/);
+      else assert.doesNotMatch(body, /plafonné/);
+      await page.screenshot({ path: `${OUT}/help-monthly-sheet-${w}.png` });
+      await page.keyboard.press('Escape');
     }
 
     // 7/7 (simulé côté client uniquement) : complète, toujours aucun détail inventé
