@@ -4115,6 +4115,11 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .souvenir-bonus .collection-series-title { margin-top: 0; }
 .souvenir-bonus-list summary { cursor: pointer; font-size: 0.85rem; padding: 4px 0; }
 .souvenir-bonus-list ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.82rem; line-height: 1.45; overflow-wrap: anywhere; }
+/* #81 (05/12, sans plafond) : total par effet et liste par événement, même taille que les notes */
+.souvenir-bonus-families { margin: 2px 0 8px; padding-left: 18px; font-size: 0.82rem; line-height: 1.45; overflow-wrap: anywhere; }
+.souvenir-bonus-families .souvenir-bonus-sched { opacity: 0.75; }
+.souvenir-bonus-list ul ul { margin: 2px 0 6px; padding-left: 14px; font-size: 1em; }
+.souvenir-bonus-ev { margin-top: 4px; }
 
 /* ── Partie invitée : « Sauvegardez votre progression » (#95) ───────────── */
 #guest-modal {

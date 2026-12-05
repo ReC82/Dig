@@ -37,7 +37,13 @@ const db = require('./db');
 
 const MODES = ['off', 'testers', 'on'];
 /** Plafond de la pioche économe des souvenirs (#81 v2) : part maximale de coups gratuits admise par le contrôle. */
-const SAVE_CAP_PCT = require('../public/js/microBonus').SOUVENIR_CAPS.chargeSavePct;
+/** Pioche économe : borne mathématique (100 % = chaque coup gratuit) ; la part admise est celle du joueur. */
+const SAVE_MAX_PCT = require('../public/js/microBonus').SAFETY_BOUNDS.chargeSavePct;
+/** Part de coups gratuits admise pour ce joueur : somme réelle de ses souvenirs (#81, sans plafond depuis le 05/12). */
+function _savePctFor(userId) {
+  try { return Math.min(SAVE_MAX_PCT, Math.max(0, require('./souvenirEffects').playerTotals(userId).chargeSavePct || 0)); }
+  catch (_) { return 0; }
+}
 const MAX_LEVELS = 12;
 const MAX_TESTERS = 50;
 
@@ -356,10 +362,10 @@ function _anomaly(userId, kind, amount, details, nowMs) {
  *   fast_regen    : réserve remontée plus vite que la recharge sur le temps écoulé + recharges achetées ;
  *   full_hits     : coups à pleine puissance > charges disponibles (réserve précédente + recharge + achats) ;
  *   tree_level    : niveau d'arbre au-delà du barème ;
- *   charge_save   : coups gratuits « pioche économe » (#81 v2) au-delà du plafond des souvenirs
- *                   (SOUVENIR_CAPS.chargeSavePct des coups à pleine puissance, +1 d'arrondi).
- * Les coups gratuits déclarés (`pickaxe.saved`) sont retranchés des coups consommés dans la limite de ce
- * plafond : un joueur avec la pioche économe n'est jamais signalé pour ses coups gratuits légitimes.
+ *   charge_save   : coups gratuits « pioche économe » (#81 v2) au-delà de la part RÉELLE des souvenirs
+ *                   possédés par le joueur (somme sans plafond de collection, ≤ 100 %), +1 d'arrondi.
+ * Les coups gratuits déclarés (`pickaxe.saved`) sont retranchés des coups consommés dans cette limite :
+ * un joueur avec la pioche économe n'est jamais signalé pour ses coups gratuits légitimes.
  * @returns {null | { anomalies: string[] }}
  */
 function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
@@ -396,7 +402,7 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
       const hits = fullHits - prev.full_hits;
       // Pioche économe : coups gratuits admis jusqu'au plafond des souvenirs (jamais au-delà)
       const savedDelta = saved >= (prev.saved ?? 0) ? saved - (prev.saved ?? 0) : 0;
-      const saveMax = Math.floor(hits * SAVE_CAP_PCT / 100) + 1;
+      const saveMax = savedDelta > 0 ? Math.floor(hits * _savePctFor(userId) / 100) + 1 : 1;
       const free = Math.min(savedDelta, saveMax);
       if (savedDelta > saveMax) {
         found.push('charge_save');

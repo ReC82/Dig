@@ -59,8 +59,10 @@ test.after(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('modèle : « % de pièces » validé, cumul plafonné par effet, dégâts bornés par SOUVENIR_CAPS', () => {
-  assert.deepStrictEqual(MicroBonus.SOUVENIR_CAPS, { damage: 0.02, coinsPct: 2, chargeSavePct: 3 });
+test('modèle : « % de pièces » validé, cumul SANS plafond de collection (05/12), bornes techniques seulement', () => {
+  // Décision du propriétaire du 05/12/2026 : plus de plafond de cumul des souvenirs (null = aucun)
+  assert.deepStrictEqual(MicroBonus.SOUVENIR_CAPS, { damage: null, coinsPct: null, chargeSavePct: null });
+  assert.deepStrictEqual(MicroBonus.SAFETY_BOUNDS, { damage: 10000, coinsPct: 1000000, chargeSavePct: 100 });
   const c = MicroBonus.normalize({ kind: 'coins_pct', value: 0.3, target: { type: 'category', id: 'pierre' } });
   assert.deepStrictEqual(c, { kind: 'coins_pct', value: 0.3, target: { type: 'category', id: 'pierre' }, schedule: {} });
   assert.throws(() => MicroBonus.normalize({ kind: 'coins_pct', value: 6 }), /0.05 à 5 % de pièces/);
@@ -79,6 +81,12 @@ test('modèle : « % de pièces » validé, cumul plafonné par effet, dégâts 
   assert.strictEqual(MicroBonus.coinsPct(list, { block: pierre, nowMs: FRI, cap: 2 }), 2);
   assert.strictEqual(MicroBonus.coinsPct(list, { block: terre, nowMs: FRI, cap: 2 }), 1.5);
   assert.strictEqual(MicroBonus.coinsPct(list, { block: pierre, nowMs: FRI }), 2.5);
+  // Bornes techniques des souvenirs : la somme entière passe, sans écrêtage à 2 % ni à 5 %
+  const S = MicroBonus.SAFETY_BOUNDS;
+  assert.strictEqual(MicroBonus.clickDamage(1, list, { block: pierre, nowMs: THU, cap: S.damage }), 1.03);
+  const many = Array.from({ length: 40 }, () => ({ kind: 'coins_pct', value: 0.5, target: { type: 'all' }, schedule: {} }));
+  assert.strictEqual(MicroBonus.coinsPct(many, { block: pierre, nowMs: FRI, cap: S.coinsPct }), 20);
+  assert.strictEqual(MicroBonus.coinsPct(many, { block: pierre, nowMs: FRI, cap: 1e12 }), 20, 'borne > SAFETY_BOUNDS ramenée à SAFETY_BOUNDS');
   // Textes 4 langues
   const d = { kind: 'coins_pct', value: 0.4, target: { type: 'all' }, schedule: { weekdays: [6, 7] } };
   assert.strictEqual(MicroBonus.describe(d, 'fr'), '+0,4 % de pièces sur tous les blocs — les samedis et dimanches');
@@ -90,14 +98,14 @@ test('modèle : « % de pièces » validé, cumul plafonné par effet, dégâts 
   assert.throws(() => drafts.normalizeInput({ label: 'x', effect: { kind: 'coins_pct', value: 1 } }), /seul l'effet « dégâts par coup »/);
 });
 
-test('barème v1 : effets valides, distincts par rareté, jamais au-dessus du plafond seul, rareté croissante', () => {
-  const strength = e => (e.kind === 'damage_flat' ? e.value / MicroBonus.SOUVENIR_CAPS.damage : e.value / MicroBonus.SOUVENIR_CAPS.coinsPct)
+test('barème v1 : effets valides, distincts par rareté, dans les bornes d\'un effet, rareté croissante', () => {
+  const strength = e => (e.kind === 'damage_flat' ? e.value / 0.02 : e.value / 2)   // échelles de référence (anciens plafonds)
     * (e.schedule.weekdays ? e.schedule.weekdays.length / 7 : 1) * (e.target.type === 'all' ? 1 : 0.4);
   const avg = []; const seen = new Set();
   for (const r of ['commun', 'peu-commun', 'rare', 'epique', 'legendaire']) {
     const list = se.BAREME[r].map(e => MicroBonus.normalize(e));
     for (const e of list) {
-      assert.ok(e.kind === 'damage_flat' ? e.value <= MicroBonus.SOUVENIR_CAPS.damage : e.value <= MicroBonus.SOUVENIR_CAPS.coinsPct, `${r} : plafond`);
+      assert.ok(e.value <= MicroBonus.BOUNDS[e.kind][1], `${r} : borne d'un effet`);
       const k = JSON.stringify(e);
       assert.ok(!seen.has(k), `${r} : effet en double ${k}`);
       seen.add(k);
@@ -139,7 +147,8 @@ test('joueur : un bonus par TYPE possédé, doubles sans effet, rien sans souven
   conn().prepare('INSERT INTO monthly_event_finds (user_id, event_id, item_id, found_at) VALUES (?, ?, ?, ?)').run(uid, NOV.id, a.id, '2026-11-05T10:00:00Z');
   const mine = se.forPlayer(uid);
   assert.strictEqual(mine.enabled, true);
-  assert.deepStrictEqual(mine.caps, MicroBonus.SOUVENIR_CAPS);
+  assert.deepStrictEqual(mine.caps, MicroBonus.SAFETY_BOUNDS);
+  assert.strictEqual(mine.stacking, 'uncapped');
   assert.deepStrictEqual([...new Set(mine.bonuses.map(x => x.source.itemId))], [a.id]);
   const perType = mine.bonuses.length;   // 1, ou 2 avec le second effet v2 (rares et plus)
   // 3 exemplaires de plus du même type (#93) : toujours UN bonus
@@ -157,7 +166,7 @@ test('joueur : un bonus par TYPE possédé, doubles sans effet, rien sans souven
   assert.deepStrictEqual(se.forPlayer(other).bonuses, []);
   // Arrêt d'urgence : plus aucun bonus, journalisé ; réactivation
   se.setMode('off', { actor: 'test' });
-  assert.deepStrictEqual(se.forPlayer(uid), { enabled: false, version: se.VERSION, caps: se.CAPS, bonuses: [] });
+  assert.deepStrictEqual(se.forPlayer(uid), { enabled: false, version: se.VERSION, caps: se.CAPS, stacking: 'uncapped', bonuses: [] });
   assert.strictEqual(se.effectForItem(NOV.id, a.id), null);
   se.setMode('on', { actor: 'test' });
   assert.ok(se.effectForItem(NOV.id, a.id));
@@ -165,16 +174,17 @@ test('joueur : un bonus par TYPE possédé, doubles sans effet, rien sans souven
   assert.throws(() => se.setMode('maybe'), /on.*off/);
 });
 
-test('simulation : écart de blocs manuels ≤ 2 % pour tous les profils et ensembles ; pièces ≤ 2 %', () => {
-  const s = se.simulate({ counts: [1, 5, 10, 30, 61] });
+test('simulation (lecture seule) : sans plafond, croissante avec le nombre de souvenirs, projection au-delà des existants', () => {
+  const s = se.simulate({ counts: [1, 5, 10, 30, 61, 100] });
   assert.ok(s.total >= NOV.items.length);
-  assert.ok(s.worstBlocksPct <= 2, `pire écart ${s.worstBlocksPct} %`);
-  for (const r of s.table) {
-    for (const p of Object.values(r.profiles)) {
-      assert.ok(p.capped.blocksMax <= 2 && p.capped.coinsMax <= 2.0001, JSON.stringify(r));
-      assert.ok(p.uncapped.blocksAvg >= p.capped.blocksAvg - 1e-9);
-    }
+  const fort = s.table.filter(r => r.order === 'fort');
+  for (let i = 1; i < fort.length; i++) {
+    for (const k of ['damage', 'coinsPct', 'chargeSavePct']) assert.ok(fort[i].raw[k] >= fort[i - 1].raw[k] - 1e-9, `${k} croissant`);
+    for (const p of Object.keys(fort[i].profiles)) assert.ok(fort[i].profiles[p].blocksAvg >= fort[i - 1].profiles[p].blocksAvg - 1e-9, `${p} croissant`);
   }
+  assert.ok(s.table.filter(r => r.count > s.total).every(r => r.projected));
+  assert.ok(s.table.filter(r => r.count <= s.total).every(r => !r.projected));
+  assert.ok(Number.isFinite(s.worstBlocksPct));
   // Un seul effet à la fois (catalogue) : gain réel chiffré pour chaque souvenir
   const cat = se.catalog();
   const items = cat.find(e => e.id === NOV.id).items;
@@ -184,17 +194,19 @@ test('simulation : écart de blocs manuels ≤ 2 % pour tous les profils et ense
 
 test('serveur : borne anti-bot, route joueur, résumé /api/events ; jeu : entrée unique et pièces reportées', () => {
   const antibot = require('../server/antibot');
-  assert.strictEqual(antibot.MAX_CLICK_DAMAGE, 25.02);
+  assert.strictEqual(antibot.MAX_CLICK_DAMAGE, 25);   // + somme réelle des souvenirs du joueur (maxClickDamageFor)
   const idx = fs.readFileSync(path.join(ROOT, 'server/index.js'), 'utf8');
   assert.match(idx, /app\.get\('\/api\/me\/souvenir-bonuses'/);
   assert.match(idx, /const b = it\.found && byKey\.get/, 'bonus montré seulement pour un souvenir possédé');
-  // GameState.setEventBonuses : effets validés, plafonds jamais au-dessus de SOUVENIR_CAPS
+  // GameState.setEventBonuses : effets validés, bornes jamais au-dessus de SAFETY_BOUNDS (aucun plafond de collection)
   const ctx = { MicroBonus, Date, Math, Number, Array, JSON };
   vm.createContext(ctx);
   vm.runInContext(`${fs.readFileSync(path.join(ROOT, 'public/js/gameState.js'), 'utf8')}\nthis.GS = GameState;`, ctx);
   ctx.GS.setEventBonuses([{ kind: 'damage_flat', value: 0.02, source: { eventId: 'a_b', itemId: 'c_d' } }, { kind: 'bad' }], { damage: 5, coinsPct: 50 });
   assert.strictEqual(ctx.GS.eventBonuses.length, 1);
-  assert.deepStrictEqual({ ...ctx.GS.eventBonusCaps }, { damage: 0.02, coinsPct: 2, chargeSavePct: 0 });
+  assert.deepStrictEqual({ ...ctx.GS.eventBonusCaps }, { damage: 5, coinsPct: 50, chargeSavePct: 100 });
+  ctx.GS.setEventBonuses([{ kind: 'damage_flat', value: 0.02, source: { eventId: 'a_b', itemId: 'c_d' } }], { damage: 1e12, coinsPct: null, chargeSavePct: 500 });
+  assert.deepStrictEqual({ ...ctx.GS.eventBonusCaps }, MicroBonus.SAFETY_BOUNDS);
   ctx.GS.setEventBonuses([], null);
   assert.deepStrictEqual({ ...ctx.GS.eventBonusCaps }, { damage: 0, coinsPct: 0, chargeSavePct: 0 });
   // Pièces : report des fractions (fonction réelle du jeu, extraite de main.js)

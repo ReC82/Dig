@@ -83,7 +83,8 @@ const GameState = {
   // ── Micro-bonus des souvenirs d'événements (#81, décision du propriétaire du 04/12) ─────────────
   // Un effet par TYPE de souvenir possédé, calculé par le serveur (GET /api/me/souvenir-bonuses) ;
   // NON sauvegardé (rechargé au démarrage, après une découverte et périodiquement). Entrée unique :
-  // setEventBonuses, qui valide chaque effet et borne les plafonds à MicroBonus.SOUVENIR_CAPS.
+  // setEventBonuses, qui valide chaque effet. AUCUN plafond de cumul (décision du 05/12/2026) : les
+  // « caps » ne sont plus que les bornes techniques MicroBonus.SAFETY_BOUNDS (inatteignables).
   eventBonuses: [],
   eventBonusCaps: { damage: 0, coinsPct: 0, chargeSavePct: 0 },
   // Fraction de pièces des souvenirs pas encore créditée (#81, 05/12) : SAUVEGARDÉE (F5, reconnexion), < 1 pièce
@@ -91,14 +92,17 @@ const GameState = {
 
   setEventBonuses(list, caps) {
     const ok = [];
-    for (const b of Array.isArray(list) ? list.slice(0, 500) : []) {
+    for (const b of Array.isArray(list) ? list.slice(0, 5000) : []) {
       try { ok.push({ ...MicroBonus.normalize(b), source: b.source }); } catch (_) { /* effet illisible : ignoré */ }
     }
     this.eventBonuses = ok;
+    // Borne du serveur si elle est un nombre fini, sinon la borne technique locale ; jamais au-delà de celle-ci
+    const S = MicroBonus.SAFETY_BOUNDS;
+    const bound = (v, max) => { const n = Number(v); return v != null && Number.isFinite(n) && n >= 0 ? Math.min(n, max) : max; };
     this.eventBonusCaps = ok.length ? {
-      damage: Math.max(0, Math.min(Number(caps?.damage) || 0, MicroBonus.SOUVENIR_CAPS.damage)),
-      coinsPct: Math.max(0, Math.min(Number(caps?.coinsPct) || 0, MicroBonus.SOUVENIR_CAPS.coinsPct)),
-      chargeSavePct: Math.max(0, Math.min(Number(caps?.chargeSavePct) || 0, MicroBonus.SOUVENIR_CAPS.chargeSavePct)),
+      damage: bound(caps?.damage, S.damage),
+      coinsPct: bound(caps?.coinsPct, S.coinsPct),
+      chargeSavePct: bound(caps?.chargeSavePct, S.chargeSavePct),
     } : { damage: 0, coinsPct: 0, chargeSavePct: 0 };
   },
 

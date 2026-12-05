@@ -153,8 +153,11 @@ test('budget : dégâts max par clic et par seconde = valeurs max du client', ()
   const relicMax = type => client.Relics.DEFS.filter(r => r.bonus.type === type)
     .reduce((s, r) => s + Math.max(...r.bonus.values), 0);
   const MicroBonus = require(path.join(ROOT, 'public/js/microBonus.js'));
-  // #81 (04/12) : + plafond des bonus de souvenirs d'événements (+0,02)
-  assert.strictEqual(antibot.MAX_CLICK_DAMAGE, up('pickaxe').maxLevel + relicMax('damage_flat') + MicroBonus.SOUVENIR_CAPS.damage);
+  // #81 (décision du 05/12) : plus de plafond de cumul des souvenirs ; la borne de base n'en contient aucun,
+  // chaque joueur reçoit en plus la somme RÉELLE de ses effets de dégâts (maxClickDamageFor, test souvenir-uncapped-81)
+  assert.strictEqual(antibot.MAX_CLICK_DAMAGE, up('pickaxe').maxLevel + relicMax('damage_flat'));
+  assert.deepStrictEqual(MicroBonus.SOUVENIR_CAPS, { damage: null, coinsPct: null, chargeSavePct: null });
+  assert.strictEqual(antibot.maxClickDamageFor(null), antibot.MAX_CLICK_DAMAGE);
   assert.strictEqual(antibot.MAX_AUTODIG_DPS, up('autodig').maxLevel + relicMax('autodig_bonus'));
   assert.ok(antibot.MAX_HP_REDUCTION >= Math.min(0.9, relicMax('hp_reduction')));
   // Une seule source de dégâts par type : clic (GameState.damage) et Auto-Dig (1 coup par seconde)
@@ -163,14 +166,15 @@ test('budget : dégâts max par clic et par seconde = valeurs max du client', ()
   assert.deepStrictEqual([...main.matchAll(/Blocks\.hit\(([^)]*)\)/g)].map(m => m[1]).sort(), ['dmg', 'strike.damage']);
   // #81 : coup plein = GameState.damage + bonus de souvenirs, plafonné par GameState.eventBonusCaps.damage
   assert.match(main, /const full = MicroBonus\.clickDamage\(GameState\.damage, GameState\.eventBonuses, \{ block: Blocks\.current\.type, cap: GameState\.eventBonusCaps\.damage \}\);\s+(?:\/\/[^\n]*\n\s+)?const savePct = MicroBonus\.chargeSavePct\([^\n]+\n\s+const strike = PickaxeCharges\.hit\(full, Date\.now\(\), savePct\);/);
-  // Les bonus n'entrent dans le jeu QUE par GameState.setEventBonuses, qui borne le plafond à SOUVENIR_CAPS
+  // Les bonus n'entrent dans le jeu QUE par GameState.setEventBonuses, qui borne aux bornes techniques SAFETY_BOUNDS
   for (const f of fs.readdirSync(path.join(ROOT, 'public/js')).filter(x => x.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(ROOT, 'public/js', f), 'utf8');
     const writes = [...src.matchAll(/eventBonus(?:es|Caps)\s*=[^=]|eventBonuses\.(?:push|splice|unshift)/g)].length;
     assert.strictEqual(writes, f === 'gameState.js' ? 2 : 0, `${f} : micro-bonus attribués hors de setEventBonuses`);
   }
   const gs = fs.readFileSync(path.join(ROOT, 'public/js/gameState.js'), 'utf8');
-  assert.match(gs, /Math\.min\(Number\(caps\?\.damage\) \|\| 0, MicroBonus\.SOUVENIR_CAPS\.damage\)/);
+  assert.match(gs, /damage: bound\(caps\?\.damage, S\.damage\)/);
+  assert.match(gs, /const S = MicroBonus\.SAFETY_BOUNDS;/);
   const pick = fs.readFileSync(path.join(ROOT, 'public/js/pickaxeCharges.js'), 'utf8');
   assert.deepStrictEqual([...pick.matchAll(/return \{ damage: ([\w.]+),/g)].map(m => m[1]).sort(), ['1', 'fullDamage', 'fullDamage']);
   assert.match(main, /setInterval\(autoDigTick,\s*1_000\)/);

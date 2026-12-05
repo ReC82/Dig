@@ -15,16 +15,21 @@
  *       coins_pct   : % de pièces des blocs détruits (fractions reportées, jamais d'arrondi gonflé) ;
  *     aucun effet sur les gemmes, fragments, coffres, chances de souvenirs, CAPTCHA, suspensions,
  *     classement direct ou achats ; jamais consommable ni « 15 minutes » ;
- *   - cumul de tous les souvenirs plafonné (MicroBonus.SOUVENIR_CAPS : +0,02 dégât, +2 % de pièces),
- *     pour tous les mois futurs compris : la puissance ne croît pas sans fin avec les événements ;
+ *   - AUCUN plafond de cumul (décision du propriétaire du 05/12/2026, issuecomment-7445082106, qui
+ *     remplace les plafonds +0,02 dégât / +2 % de pièces / 3 % de charges) : chaque TYPE distinct possédé
+ *     donne la totalité de son effet, à vie, et les types distincts s'additionnent d'un mois à l'autre
+ *     (+0,5 pierre en novembre + 0,2 pierre en décembre = +0,7 contre la pierre). Seules les bornes
+ *     techniques MicroBonus.SAFETY_BOUNDS (inatteignables) et la borne mathématique de 100 % de la
+ *     pioche économe subsistent. Aucun nerf automatique : diagnostics en lecture seule (diagnostics()) ;
  *   - barème DÉTERMINISTE par rareté (BAREME), attaché à l'identifiant stable du souvenir et figé
  *     à la première attribution (table souvenir_effects, ajout seul) : ajouter un objet ou un
  *     événement ne change jamais l'effet d'un souvenir déjà attribué ; les futurs mois reçoivent
  *     automatiquement leurs effets au démarrage (sync) ;
  *   - interrupteur global `souvenir_bonus_mode` (admin_config, on/off) : arrêt d'urgence immédiat
  *     depuis l'admin (✨ Micro-bonus), journalisé ; les brouillons ✨ restent des brouillons.
- * Le serveur ne fait que calculer et transmettre la liste ; le jeu applique (main.js), la borne
- * anti-bot MAX_CLICK_DAMAGE inclut le plafond de dégâts.
+ * Le serveur ne fait que calculer et transmettre la liste ; le jeu applique (main.js). Les contrôles
+ * serveur (budget de dégâts antibot, pioche économe #71) utilisent la somme RÉELLE des effets possédés
+ * par le joueur (playerTotals) : un gain légitime n'est jamais pris pour de la triche.
  */
 
 const db = require('./db');
@@ -34,7 +39,9 @@ const conn = () => db.getDb();
 const VERSION = 'v1-2026-12-04';
 /** Barème v2 (05/12/2026) : second effet « pioche économe » AJOUTÉ aux souvenirs rares et plus (aucun effet v1 retiré). */
 const VERSION_V2 = 'v2-2026-12-05';
-const CAPS = MicroBonus.SOUVENIR_CAPS;
+/** Bornes transmises au jeu : techniques seulement (aucun plafond de collection depuis le 05/12). */
+const CAPS = MicroBonus.SAFETY_BOUNDS;
+const STACKING = 'uncapped';
 const MODE_KEY = 'souvenir_bonus_mode';
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
 
@@ -48,7 +55,7 @@ const day = n => ({ weekdays: [n] });   // 1 = lundi … 7 = dimanche (heure de 
 /**
  * Barème v1 (04/12/2026). Pour chaque rareté, une liste d'effets DISTINCTS attribués dans l'ordre aux
  * souvenirs de cette rareté d'un événement (ordre d'affichage, puis identifiant). Plus la rareté
- * est haute, plus l'effet est fort ou large, sans jamais dépasser seul le plafond global :
+ * est haute, plus l'effet est fort ou large (chaque effet s'ajoute en entier, sans plafond de cumul) :
  *   commun     : pièces +0,2 à +0,5 % (souvent ciblées ou le week-end) ;
  *   peu-commun : pièces +0,3 à +0,8 % ou +0,01 dégât sur une famille de blocs ;
  *   rare       : +0,02 dégât sur tous les blocs un jour par semaine, ou pièces +0,5 à +1 % ;
@@ -71,7 +78,7 @@ const BAREME = {
  * souvenirs rares, épiques et légendaires reçoivent EN PLUS un second effet d'une nouvelle famille,
  * « pioche économe » (MicroBonus `charge_save_pct`, #71) : une part des coups manuels à pleine puissance
  * ne consomme pas de charge. Permanent (pas de calendrier), tous les blocs, déterministe (1 coup sur
- * 100/x, report sauvegardé), cumul plafonné à SOUVENIR_CAPS.chargeSavePct (3 %). Distinctif selon la rareté
+ * 100/x, report sauvegardé), cumul SANS plafond de collection (05/12 soir), borné à 100 % (tous gratuits). Distinctif selon la rareté
  * sans être 10× plus fort : rare 0,5 %, épique 1 %, légendaire 2 %. Communs et peu communs : rien de plus
  * (leurs effets v1 de pièces / dégâts ciblés restent). Mêmes règles : un par TYPE possédé, figé à
  * l'attribution (table souvenir_effect_extras, ajout seul), futurs mois couverts par sync().
@@ -227,12 +234,34 @@ function ownedTypes(userId) {
  */
 function forPlayer(userId) {
   const on = mode() === 'on';
-  if (!userId || !on) return { enabled: on, version: VERSION, caps: CAPS, bonuses: [] };
+  if (!userId || !on) return { enabled: on, version: VERSION, caps: CAPS, stacking: STACKING, bonuses: [] };
   const effects = effectMap();
   const bonuses = [];
   for (const k of ownedTypes(userId)) if (effects.has(k)) bonuses.push(..._flat(effects.get(k)));
   bonuses.sort((a, b) => (`${a.source.eventId}/${a.source.itemId}` < `${b.source.eventId}/${b.source.itemId}` ? -1 : 1));
-  return { enabled: true, version: VERSION, versionV2: VERSION_V2, caps: CAPS, bonuses };
+  return { enabled: true, version: VERSION, versionV2: VERSION_V2, caps: CAPS, stacking: STACKING, bonuses };
+}
+
+/**
+ * Sommes des effets POSSÉDÉS par un joueur (un par type), pour les contrôles serveur : borne haute
+ * (tous calendriers et toutes cibles confondus, mode ON ou OFF — un client peut garder quelques
+ * minutes une liste reçue avant un arrêt). Jamais de plafond de collection : le budget de dégâts
+ * (antibot) et la pioche économe (#71) admettent exactement ce que le joueur détient.
+ * @returns {{ types: number, damage: number, coinsPct: number, chargeSavePct: number }}
+ */
+function playerTotals(userId) {
+  const zero = { types: 0, damage: 0, coinsPct: 0, chargeSavePct: 0 };
+  if (!userId) return zero;
+  let owned;
+  try { owned = ownedTypes(userId); } catch (_) { return zero; }
+  if (!owned.size) return zero;
+  const effects = effectMap();
+  const list = [];
+  let types = 0;
+  for (const k of owned) if (effects.has(k)) { types++; list.push(..._flat(effects.get(k))); }
+  const r = rawSums(list);
+  return { types, damage: Math.min(r.damage, CAPS.damage), coinsPct: Math.min(r.coinsPct, CAPS.coinsPct),
+    chargeSavePct: Math.min(r.chargeSavePct, CAPS.chargeSavePct) };
 }
 
 /** Effet d'un souvenir (fiche joueur), seulement s'il est possédé et le mode actif. */
@@ -251,7 +280,7 @@ const PROFILES = [
   { key: 'haut', label: 'Haut niveau', depth: 150, base: 10, luck: 8 },
   { key: 'pire', label: 'Pire cas (pioche 1 à 100 m)', depth: 100, base: 1, luck: 0 },
 ];
-const COUNTS = [1, 5, 10, 30, 61];
+const COUNTS = [1, 10, 30, 61, 100];
 const MONDAY = Date.parse('2026-12-07T12:00:00Z');   // lundi : MONDAY + k jours = jour k+1 (1 = lundi … 7 = dimanche)
 
 /**
@@ -321,7 +350,7 @@ function chargeSession({ capacity = 10000, regenSeconds = 2, resume = 0.1, cps =
     }
     return { hits, full, saved, dmg };
   };
-  const a = run(0), b = run(Math.min(savePct, CAPS.chargeSavePct));
+  const a = run(0), b = run(Math.min(savePct, CAPS.chargeSavePct));   // 100 % au plus : chaque coup gratuit
   const r2 = v => Math.round(v * 100) / 100;
   return { hits: a.hits, fullPct0: r2(a.full / a.hits * 100), fullPct1: r2(b.full / b.hits * 100), saved: b.saved,
     moreDamagePct: r2((b.dmg / a.dmg - 1) * 100) };
@@ -368,8 +397,11 @@ const CAT_NAMES = {
 };
 
 /**
- * Simulation comparative : profils × nombre de souvenirs possédés (1, 5, 10, 30, 61), pour deux ordres
- * d'acquisition — « typique » (les plus fréquents d'abord) et « le plus fort » (légendaires d'abord).
+ * Simulation comparative (lecture seule, pour OBSERVER — jamais de nerf automatique) : profils × nombre de
+ * types de souvenirs possédés (1, 10, 30, 61, 100), pour deux ordres d'acquisition — « typique » (les plus
+ * fréquents d'abord) et « le plus fort » (légendaires d'abord). Sans plafond de cumul (05/12). Au-delà des
+ * souvenirs existants (61 aujourd'hui), PROJECTION : les mois futurs reçoivent le même barème (mêmes
+ * raretés, mêmes effets), la liste est donc reprise depuis le début (`projected: true`).
  */
 function simulate({ counts = COUNTS, profiles = PROFILES } = {}) {
   const effects = effectMap();
@@ -390,18 +422,105 @@ function simulate({ counts = COUNTS, profiles = PROFILES } = {}) {
   const table = [];
   for (const n of counts) {
     for (const [order, list] of Object.entries(orders)) {
-      const set = list.slice(0, n).flatMap(r => _flat(r.e));
-      const raw = rawSums(set);
-      const res = { count: Math.min(n, list.length), order, raw, profiles: {} };
-      for (const p of profiles) res.profiles[p.key] = { capped: profileGain(set, p, { types }), uncapped: profileGain(set, p, { types, caps: { damage: 1, coinsPct: 5 } }) };
+      if (!list.length) continue;
+      const pick = Array.from({ length: n }, (_, i) => list[i % list.length]);
+      const set = pick.flatMap(r => _flat(r.e));
+      const res = { count: n, projected: n > list.length, order, raw: rawSums(set), profiles: {} };
+      for (const p of profiles) res.profiles[p.key] = profileGain(set, p, { types });
       table.push(res);
     }
   }
-  const worst = Math.max(...table.map(r => Math.max(...Object.values(r.profiles).map(p => p.capped.blocksMax))));
+  const worst = table.length ? Math.max(...table.filter(r => !r.projected).map(r => Math.max(...Object.values(r.profiles).map(p => p.blocksMax))), 0) : 0;
   return { profiles, counts, total: rows.length, table, worstBlocksPct: worst };
 }
 
-/** Séances repères de la pioche économe (#71 réglages réels) : 0,5 / 1 / 2 / 3 % (plafond). */
+/**
+ * Familles d'effets (diagnostic) : clé lisible « dégâts · tous les blocs · toujours », « pièces · Pierre ·
+ * le week-end »… Les contributions homogènes s'additionnent ; dégâts absolus et pourcentages ne se mélangent pas.
+ */
+function familyOf(b) {
+  const t = b.target || all;
+  const where = t.type === 'all' ? 'tous les blocs' : t.type === 'category' ? (CAT_NAMES.fr[t.id] || t.id) : `bloc ${t.id}`;
+  const when = Object.keys(b.schedule || {}).length ? MicroBonus.describeSchedule(b.schedule, 'fr') : 'toujours';
+  return `${{ damage_flat: 'Dégâts', coins_pct: 'Pièces %', charge_save_pct: 'Pioche économe %' }[b.kind] || b.kind} · ${where} · ${when}`;
+}
+
+/**
+ * Diagnostics LECTURE SEULE (#81, décision du 05/12/2026 point 4) : gains réels des joueurs, cumuls par
+ * famille, extrêmes et évolution par semaine, pour étudier un éventuel rééquilibrage futur. Ne modifie
+ * rien, n'est lu par aucun calcul du jeu. Identifiants internes des comptes seulement (pas de pseudo).
+ */
+function diagnostics({ nowMs = Date.now(), weeks = 8 } = {}) {
+  const effects = effectMap();
+  let finds = [];
+  try {
+    finds = conn().prepare(`SELECT user_id, event_id, item_id, MIN(at) AS at FROM (
+        SELECT user_id, event_id, item_id, found_at AS at FROM monthly_event_finds
+        UNION ALL SELECT user_id, event_id, item_id, owner_since AS at FROM souvenir_copies) GROUP BY user_id, event_id, item_id`).all();
+  } catch (_) {
+    try { finds = conn().prepare('SELECT user_id, event_id, item_id, found_at AS at FROM monthly_event_finds').all(); } catch (__) { finds = []; }
+  }
+  const byUser = new Map();
+  for (const f of finds) {
+    const k = `${f.event_id}/${f.item_id}`;
+    if (!effects.has(k)) continue;
+    if (!byUser.has(f.user_id)) byUser.set(f.user_id, []);
+    byUser.get(f.user_id).push({ k, at: f.at });
+  }
+  const r2 = v => Math.round(v * 100) / 100;
+  const players = [];
+  const families = new Map();
+  for (const [uid, list] of byUser) {
+    const set = list.flatMap(x => _flat(effects.get(x.k)));
+    const sums = rawSums(set);
+    // Dégâts permanents sur tous les blocs (ce qui compte à chaque coup, quel que soit le jour)
+    const dmgAlways = set.filter(b => b.kind === 'damage_flat' && (b.target?.type || 'all') === 'all' && !Object.keys(b.schedule || {}).length)
+      .reduce((t, b) => t + Math.round(b.value * 100), 0) / 100;
+    const scheduled = set.filter(b => Object.keys(b.schedule || {}).length).length;
+    players.push({ userId: uid, types: list.length, ...sums, dmgAlways, scheduled,
+      chargeSaveEffective: Math.min(sums.chargeSavePct, 100) });
+    for (const b of set) {
+      const f = familyOf(b);
+      const cur = families.get(f) || { family: f, kind: b.kind, effects: 0, total: 0, owners: new Set() };
+      cur.effects++; cur.total += Math.round(b.value * 100); cur.owners.add(uid);
+      families.set(f, cur);
+    }
+  }
+  players.sort((a, b) => b.types - a.types || b.damage - a.damage);
+  const fam = [...families.values()].map(f => ({ family: f.family, kind: f.kind, effects: f.effects, owners: f.owners.size,
+    total: f.total / 100, avgPerOwner: r2(f.total / 100 / (f.owners.size || 1)) })).sort((a, b) => a.family < b.family ? -1 : 1);
+  const stat = key => {
+    const v = players.map(p => p[key]).sort((a, b) => a - b);
+    if (!v.length) return { min: 0, median: 0, max: 0 };
+    return { min: r2(v[0]), median: r2(v[Math.floor((v.length - 1) / 2)]), max: r2(v[v.length - 1]) };
+  };
+  // Évolution : fin de chaque semaine (lundi 00:00 UTC suivant), types possédés et sommes à cette date
+  const evolution = [];
+  const day = 86_400_000;
+  const monday = (() => { const d = new Date(nowMs); const wd = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - wd * day; })();
+  for (let w = weeks - 1; w >= 0; w--) {
+    const end = monday - w * 7 * day + 7 * day;
+    const iso = new Date(end).toISOString();
+    const per = [];
+    for (const [, list] of byUser) {
+      const owned = list.filter(x => String(x.at) < iso);
+      if (!owned.length) continue;
+      const sums = rawSums(owned.flatMap(x => _flat(effects.get(x.k))));
+      per.push({ types: owned.length, ...sums });
+    }
+    const mx = k => r2(Math.max(0, ...per.map(p => p[k])));
+    evolution.push({ weekEnding: new Date(end - day).toISOString().slice(0, 10), players: per.length,
+      maxTypes: Math.max(0, ...per.map(p => p.types)), maxDamage: mx('damage'), maxCoinsPct: mx('coinsPct'), maxChargeSavePct: mx('chargeSavePct') });
+  }
+  return {
+    readOnly: true, stacking: STACKING, players: players.length,
+    stats: { types: stat('types'), damage: stat('damage'), dmgAlways: stat('dmgAlways'), coinsPct: stat('coinsPct'), chargeSavePct: stat('chargeSavePct') },
+    top: players.slice(0, 10), families: fam, evolution,
+    note: 'Lecture seule : aucune valeur n\'est plafonnée ni réduite automatiquement. Toute correction future = décision distincte du propriétaire, mesure avant/après, annonce joueurs et compensation.',
+  };
+}
+
+/** Séances repères de la pioche économe (#71 réglages réels) : 0,5 / 1 / 3 / 5 / 10 % (sans plafond de collection). */
 function chargeSaveTable() {
   let cfg = { capacity: 10000, regenSeconds: 2, resumeThreshold: 0.1 };
   try { const s = require('./pickaxeCharges').getSettings(); cfg = { capacity: s.capacity, regenSeconds: s.regenSeconds, resumeThreshold: s.resumeThreshold }; } catch (_) { /* défauts */ }
@@ -410,17 +529,41 @@ function chargeSaveTable() {
     { key: 'actif', label: 'Joueur actif (5 coups/s, 1 h)', cps: 5, minutes: 60 },
     { key: 'intensif', label: 'Séance intensive (8 coups/s, 2 h)', cps: 8, minutes: 120 },
   ];
-  return { config: cfg, rows: sessions.map(s => ({ ...s, cells: [0.5, 1, 2, 3].map(savePct => ({ savePct,
+  return { config: cfg, rows: sessions.map(s => ({ ...s, cells: [0.5, 1, 3, 5, 10].map(savePct => ({ savePct,
     ...chargeSession({ capacity: cfg.capacity, regenSeconds: cfg.regenSeconds, resume: cfg.resumeThreshold, cps: s.cps, minutes: s.minutes, damage: 3, savePct }) })) })) };
+}
+
+/**
+ * Souvenirs dont l'effet a une CONDITION CALENDAIRE intrinsèque (jour de la semaine, week-end) — point 4 de la
+ * décision du 05/12/2026 : la possession et l'effet sont permanents (rien n'expire avec l'événement), mais
+ * l'effet ne s'applique que les jours indiqués sur la fiche. Liste en lecture seule pour la décision du
+ * propriétaire ; aucun texte ni effet n'est modifié ici.
+ */
+function calendarEffects() {
+  const effects = effectMap();
+  const out = [];
+  for (const ev of _publicEvents()) {
+    for (const it of _items(ev.id)) {
+      const e = effects.get(`${ev.id}/${it.id}`);
+      if (!e || !it.enabled) continue;
+      for (const b of _flat(e)) {
+        if (!Object.keys(b.schedule || {}).length) continue;
+        out.push({ eventId: ev.id, itemId: it.id, name: _json(it.names, {}).fr || it.id, rarity: it.rarity, kind: b.kind, value: b.value,
+          condition: MicroBonus.describeSchedule(b.schedule, 'fr'), text: MicroBonus.describe(b, 'fr'),
+          daysPerWeek: b.schedule.weekdays ? b.schedule.weekdays.length : 7 });
+      }
+    }
+  }
+  return out;
 }
 
 function adminView() {
   return {
-    mode: mode(), version: VERSION, versionV2: VERSION_V2, caps: CAPS, bareme: BAREME, baremeV2: BAREME_V2_EXTRAS, chargeSave: chargeSaveTable(),
-    catalog: catalog(), simulation: simulate(),
+    mode: mode(), version: VERSION, versionV2: VERSION_V2, caps: CAPS, stacking: STACKING, bareme: BAREME, baremeV2: BAREME_V2_EXTRAS, chargeSave: chargeSaveTable(),
+    catalog: catalog(), simulation: simulate(), diagnostics: diagnostics(), calendarEffects: calendarEffects(),
     log: conn().prepare('SELECT * FROM souvenir_effect_log ORDER BY id DESC LIMIT 20').all(),
   };
 }
 
-module.exports = { init, sync, mode, setMode, forPlayer, effectForItem, effectMap, catalog, simulate, profileGain, adminView,
+module.exports = { init, sync, mode, setMode, forPlayer, playerTotals, diagnostics, calendarEffects, familyOf, STACKING, effectForItem, effectMap, catalog, simulate, profileGain, adminView,
   EffectError, BAREME, BAREME_V2_EXTRAS, VERSION, VERSION_V2, CAPS, MODE_KEY, PROFILES, CAT_NAMES, chargeSession, chargeSaveTable, rawSums };

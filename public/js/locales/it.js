@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1089/1089 textes. Absents → français. */
+/* Italian (preview) : 1088/1088 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -340,15 +340,14 @@ I18n.registerLocale("it", {
  "events": {
   "bonus_carry": "{v} moneta in riserva (accreditata appena arriva a 1)",
   "bonus_count": "{n} ricordo/i con un bonus.",
+  "bonus_families": "Totale dei tuoi ricordi, per effetto:",
   "bonus_label": "✨ Bonus",
   "bonus_list": "Vedi il bonus di ogni ricordo",
   "bonus_none": "Ogni ricordo di evento trovato dà un piccolo bonus, sempre o in certi giorni.",
   "bonus_now": "Adesso, su tutti i blocchi: +{dmg} danno per colpo e +{coins}% di monete.",
   "bonus_now_save": "Piccone parsimonioso: il {save}% dei colpi a piena potenza non consuma carica.",
-  "bonus_raw_coins": "Monete: +{raw}% in totale, limitate a +{cap}%",
-  "bonus_raw_dmg": "Danni: +{raw} in totale, limitati a +{cap}",
-  "bonus_raw_save": "Piccone parsimonioso: {raw}% in totale, limitato a {cap}%",
-  "bonus_rule": "Un solo bonus per tipo di souvenir, anche con più esemplari. Totale limitato a +{dmg} danno per colpo, +{coins}% di monete e {save}% di colpi senza carica.",
+  "bonus_part_sched": "(di cui +{v} solo in certi giorni)",
+  "bonus_rule": "Un solo bonus per tipo di ricordo: 2 o 3 esemplari dello stesso danno lo stesso bonus di uno. I bonus di ricordi diversi si sommano, senza tetto, mese dopo mese, e restano tuoi dopo l'evento.",
   "bonus_saved": "{n} carica/cariche già risparmiate",
   "bonus_title": "✨ Bonus dei tuoi ricordi",
   "count": "{n} / {total} trovati",

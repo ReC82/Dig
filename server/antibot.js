@@ -31,10 +31,22 @@ const { normalizeFast } = require('./autoclickDetector');
 // dépasse fait échouer les tests.
 
 /**
- * Dégâts max d'un clic : pioche niveau 15 + Œil du mineur niveau 5 (+10) + plafond des bonus de
- * souvenirs d'événements (#81, +0,02, public/js/microBonus.js SOUVENIR_CAPS).
+ * Dégâts max d'un clic SANS souvenir : pioche niveau 15 + Œil du mineur niveau 5 (+10). Les bonus de
+ * souvenirs d'événements n'ont plus de plafond de cumul (#81, décision du 05/12/2026) : chaque joueur
+ * reçoit en plus la somme RÉELLE de ses effets de dégâts possédés (maxClickDamageFor).
  */
-const MAX_CLICK_DAMAGE = 25 + require('../public/js/microBonus').SOUVENIR_CAPS.damage;
+const MAX_CLICK_DAMAGE = 25;
+
+/**
+ * Dégâts max d'un clic pour CE joueur : MAX_CLICK_DAMAGE + somme de tous ses effets de dégâts de souvenirs
+ * possédés (borne haute : tous jours et toutes cibles confondus). Erreur de lecture → borne de base.
+ */
+function maxClickDamageFor(userId) {
+  try {
+    const extra = require('./souvenirEffects').playerTotals(userId).damage;
+    return MAX_CLICK_DAMAGE + (Number.isFinite(extra) && extra > 0 ? extra : 0);
+  } catch (_) { return MAX_CLICK_DAMAGE; }
+}
 /** Dégâts auto max par seconde : Auto-Dig niveau 6 + Moteur ancien niveau 5 (+14), 1 coup/s. */
 const MAX_AUTODIG_DPS = 20;
 /** Marge sur l'Auto-Dig (minuteries du navigateur en rattrapage), comme #9. */
@@ -146,8 +158,8 @@ function reachableDepth(from, credit, target) {
 }
 
 /** Crédit de dégâts maximal par seconde : clics au rythme `handRate` + Auto-Dig. */
-function maxDamageRate(handRate) {
-  return handRate * MAX_CLICK_DAMAGE + MAX_AUTODIG_DPS * AUTODIG_MARGIN;
+function maxDamageRate(handRate, clickDamage = MAX_CLICK_DAMAGE) {
+  return handRate * clickDamage + MAX_AUTODIG_DPS * AUTODIG_MARGIN;
 }
 
 /**
@@ -167,18 +179,19 @@ function maxDamageRate(handRate) {
  * @param {number} p.target       Profondeur visée (déclarée, déjà bornée par #9)
  * @param {number} p.handRate     Clics/s max (depth_max_cps)
  * @param {boolean} [p.uncapped]  Sans limite de temps ni plafond (estimation de l'écart « expliqué »)
+ * @param {number} [p.clickDamage] Dégâts max d'un clic de CE joueur (maxClickDamageFor ; défaut : sans souvenir)
  * @param {Function} [p.reach]    (from, crédit, target) → { depth, spent } : coût des blocs
  *                                (défaut : PV minimum ; #77 : PV réels recalculés)
  * @returns {{ depth: number, credit: number, refClicks: number, pendingClicks: number }}
  */
-function applyDamageBudget({ fromDepth, credit, claimedClicks, refClicks, dtSecs, target, handRate, uncapped = false, reach = reachableDepth }) {
+function applyDamageBudget({ fromDepth, credit, claimedClicks, refClicks, dtSecs, target, handRate, uncapped = false, reach = reachableDepth, clickDamage = MAX_CLICK_DAMAGE }) {
   const dt       = Math.max(0, dtSecs);
   const ref      = claimedClicks < refClicks ? claimedClicks : refClicks; // compteur revenu en arrière
   const pending  = claimedClicks - ref;
   const credited = uncapped ? pending : Math.min(pending, Math.floor(handRate * CLICK_MARGIN * dt));
-  const cap      = uncapped ? Infinity : maxDamageRate(handRate) * CLICK_MARGIN * DAMAGE_POOL_SECS;
+  const cap      = uncapped ? Infinity : maxDamageRate(handRate, clickDamage) * CLICK_MARGIN * DAMAGE_POOL_SECS;
   const avail    = Math.min(cap, Math.max(0, credit)
-    + credited * MAX_CLICK_DAMAGE
+    + credited * clickDamage
     + dt * MAX_AUTODIG_DPS * AUTODIG_MARGIN);
   const from     = Math.max(1, fromDepth);
   const r        = reach(from, avail, target);
@@ -925,7 +938,7 @@ module.exports = {
   // Lot B
   MAX_CLICK_DAMAGE, MAX_AUTODIG_DPS, AUTODIG_MARGIN, CLICK_MARGIN, MAX_HP_REDUCTION, HP_SCALE_PER_M,
   MIN_HP_SEGMENTS, DAMAGE_POOL_SECS, DAMAGE_LOG_GAP, setMinHpSegments, getMinHpSegments,
-  damageCost, minBlockHp, reachableDepth, maxDamageRate, applyDamageBudget,
+  damageCost, minBlockHp, reachableDepth, maxDamageRate, applyDamageBudget, maxClickDamageFor,
   // Interrupteurs
   getAntibotMode, getDamageBudgetMode, getExactHpMode, validateConfigValue, getHitLimits, HIT_RATE_DEFAULT, HIT_BURST_DEFAULT,
   // Lot A

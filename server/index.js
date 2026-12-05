@@ -2564,10 +2564,11 @@ app.get('/api/events', limit.news, eventRoute('GET /api/events', req => {
       if (b) it.bonus = b;
     }
   }
-  view.souvenirBonus = { enabled: mine.enabled, caps: mine.caps, count: byKey.size };   // souvenirs (types) avec un bonus, pas d'effets
+  // caps = bornes techniques seulement ; stacking 'uncapped' : aucun plafond de cumul (décision du 05/12)
+  view.souvenirBonus = { enabled: mine.enabled, caps: mine.caps, stacking: mine.stacking, count: byKey.size };   // souvenirs (types) avec un bonus, pas d'effets
   return view;
 }));
-// Bonus des souvenirs possédés appliqués par le jeu (#81, 04/12) : un par TYPE, cumul plafonné ; invité ou mode OFF → []
+// Bonus des souvenirs possédés appliqués par le jeu (#81, 04/12) : un par TYPE, types distincts additionnés sans plafond (05/12) ; invité ou mode OFF → []
 app.get('/api/me/souvenir-bonuses', limit.news, (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');

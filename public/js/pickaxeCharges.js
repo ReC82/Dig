@@ -94,7 +94,7 @@ const PickaxeCharges = {
   /**
    * Coup manuel : consomme une charge si possible et renvoie les dégâts du coup.
    * @param {number} fullDamage  dégâts normaux (GameState.damage)
-   * @param {number} savePct     pioche économe des souvenirs (#81 v2), % de coups gratuits (déjà plafonné)
+   * @param {number} savePct     pioche économe des souvenirs (#81 v2), % de coups gratuits (somme des souvenirs, bornée à 100 %)
    * @returns {{ damage: number, full: boolean, emptied: boolean, saved: boolean }}
    */
   hit(fullDamage, now = Date.now(), savePct = 0) {
