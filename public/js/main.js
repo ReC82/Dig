@@ -1649,6 +1649,15 @@ function renderCollection() {
     title.textContent = `${g.series.icon || '📦'} ${Collection.seriesName(g.series)} · ${n}/${g.items.length}`
       + (seasonInfo ? ' · ' + seasonInfo.name : '');
     section.appendChild(title);
+    // Collection de la semaine (décision du 05/12) : rareté publique sur les 7 cases, même « ? »,
+    // avec légende et compte « trouvés / total » par rareté sur la vraie série publiée (RarityUi, partagé avec #56)
+    const publicRarity = week.includes(g);
+    if (publicRarity) {
+      const sum = document.createElement('div');
+      sum.className = 'collection-rarity';
+      sum.innerHTML = RarityUi.summaryHtml(g.items.map(f => ({ rarity: f.rarity, found: owned(f.id) })), t, escapeHtml);
+      section.appendChild(sum);
+    }
     if (!g.archived && g.items.some(f => f.refDate)) {
       const hint = document.createElement('p');
       hint.className = 'badges-note collection-week-days';
@@ -1663,7 +1672,8 @@ function renderCollection() {
       const isFound = owned(find.id);
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `find-card${isFound ? ' found' : ''} find-rarity-${isFound ? find.rarity || 'commun' : 'unknown'}`;
+      card.className = `find-card${isFound ? ' found' : ''} find-rarity-${isFound ? find.rarity || 'commun' : 'unknown'}`
+        + (publicRarity ? ' ' + RarityUi.cardClass(find.rarity) : '');
       card.dataset.item = find.id;
       const icon = document.createElement('div');
       icon.className = 'find-icon';
@@ -1678,14 +1688,23 @@ function renderCollection() {
       name.className = 'find-name';
       name.textContent = isFound ? Collection.displayName(find) : t('collection.to_discover');
       card.append(icon, name);
+      if (publicRarity) {   // texte en plus de la couleur (jamais la couleur seule)
+        const rar = document.createElement('div');
+        rar.className = 'find-rar';
+        rar.setAttribute('aria-hidden', 'true');
+        rar.textContent = t(RarityUi.i18nKey(find.rarity));
+        card.appendChild(rar);
+      }
       if (find.refDate && !g.archived) {   // jour de référence de la semaine (inspiration seulement)
         const day = document.createElement('div');
         day.className = 'find-day';
         day.textContent = _refDayShort(find.refDate);
         card.appendChild(day);
       }
-      card.setAttribute('aria-label', isFound ? Collection.displayName(find) : t('collection.unknown_title'));
-      card.addEventListener('click', () => showFindSheet(find, g.series));
+      const cardName = isFound ? Collection.displayName(find) : t('collection.unknown_title');
+      card.setAttribute('aria-label', publicRarity ? RarityUi.cardLabel(cardName, find.rarity, t) : cardName);
+      if (publicRarity) card.title = t(RarityUi.i18nKey(find.rarity));
+      card.addEventListener('click', () => showFindSheet(find, g.series, { publicRarity }));
       list.appendChild(card);
     }
     section.appendChild(list);
@@ -1764,7 +1783,7 @@ function _syncSouvenirsGuide() {
 }
 
 /** Fiche détaillée d'un objet (#39) : grande image, nom, rareté, série/saison, date, quantité, histoire. */
-function showFindSheet(find, series) {
+function showFindSheet(find, series, opts = {}) {
   const isFound = GameState.collection.includes(find.id);
   const meta = (GameState.collectionMeta || {})[find.id] || null;
   const season = series && series.seasonId != null ? Collection.SEASONS[series.seasonId] : null;
@@ -1788,7 +1807,8 @@ function showFindSheet(find, series) {
     image: find.image,
     icon: find.icon,
     title: isFound ? Collection.displayName(find) : t('collection.unknown_title'),
-    rarity: isFound ? (find.rarity || 'commun') : null,
+    // Rareté publique pour la collection de la semaine (05/12), même avant découverte ; rien d'autre
+    rarity: isFound ? (find.rarity || 'commun') : (opts.publicRarity ? RarityUi.normalize(find.rarity) : null),
     context: series ? `${series.icon || '📦'} ${Collection.seriesName(series)}${season ? ' · ' + season.name : ''}` : '',
     foundText: isFound ? `${found} · ${t('collection.quantity', { n: qty })}` : '',
     story: isFound ? Collection.story(find)
