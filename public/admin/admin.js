@@ -1351,6 +1351,10 @@ const CONFIG_GROUPS = [
     damage_budget_mode:       { label: 'Budget de dégâts (profondeur)', hint: 'off = arrêt ; shadow = observation ; enforce = profondeur plafonnée (#25).', type: 'enum', options: ['off', 'shadow', 'enforce'] },
     exact_hp_mode:            { label: 'Budget aux PV réels des blocs', hint: 'PV de chaque bloc recalculés par le serveur (#77). shadow = calcul et journal seuls (aucun joueur freiné) ; enforce = profondeur plafonnée ; off = arrêt.', type: 'enum', options: ['off', 'shadow', 'enforce'] },
   } },
+  { id: 'guests', title: '👤 Joueurs invités (sans compte)', fields: {
+    guest_reminder_blocks: { label: 'Fenêtre « Sauvegardez votre progression » après N blocs', hint: 'Blocs cassés par un invité avant la grande fenêtre qui propose de créer un compte en gardant sa partie (#95). 0 = jamais. Défaut 20.', type: 'number', min: 0, max: 100000, step: 1 },
+    guest_reminder_every:  { label: 'Rappel suivant tous les N blocs', hint: 'Après « Continuer sans compte », nouveau rappel tous les N blocs cassés (10 à 100000, défaut 60) ; jamais pendant le tutoriel ou une autre fenêtre.', type: 'number', min: 10, max: 100000, step: 1 },
+  } },
 ];
 // Paramètres obsolètes : affichés en lecture seule dans « Avancé », valeur et comportement inchangés.
 const CONFIG_LEGACY = {

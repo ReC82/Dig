@@ -4037,3 +4037,92 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .souvenir-bonus .collection-series-title { margin-top: 0; }
 .souvenir-bonus-list summary { cursor: pointer; font-size: 0.85rem; padding: 4px 0; }
 .souvenir-bonus-list ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.82rem; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* ── Partie invitée : « Sauvegardez votre progression » (#95) ───────────── */
+#guest-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+}
+#guest-modal[hidden] { display: none; }
+#guest-modal-inner {
+  background: var(--surface2);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 24px;
+  width: 100%;
+  max-width: 560px;
+  min-height: min(560px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 28px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  animation: chest-modal-in 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+#guest-modal-icon { font-size: 3rem; line-height: 1; }
+#guest-modal-title { margin: 0; font-size: 1.45rem; font-weight: 900; color: var(--gold); line-height: 1.2; }
+#guest-modal-text { margin: 0; font-size: 1rem; color: var(--text); line-height: 1.45; }
+#guest-modal-lead { margin: 6px 0 0; font-size: 0.85rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+#guest-modal-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.guest-card {
+  background: rgba(245, 197, 24, 0.07);
+  border: 1px solid rgba(245, 197, 24, 0.22);
+  border-radius: 16px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.guest-card-icon { font-size: 1.3rem; line-height: 1; }
+.guest-card-value { font-size: 1.6rem; font-weight: 900; color: var(--text); overflow-wrap: anywhere; line-height: 1.15; }
+.guest-card-label { font-size: 0.8rem; color: var(--muted); }
+#guest-modal-note { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+#guest-modal-note[hidden] { display: none; }
+#guest-modal-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: auto; padding-top: 6px; }
+#btn-guest-primary {
+  width: 100%;
+  min-height: 52px;
+  padding: 14px;
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #1a1a1a;
+  font-weight: 900;
+  font-size: 1.05rem;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#btn-guest-secondary {
+  width: 100%;
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#btn-guest-secondary[hidden] { display: none; }
+#btn-guest-secondary:hover { color: var(--text); }
+@media (min-width: 600px) {
+  #guest-modal-cards { grid-template-columns: 1fr 1fr 1fr; }
+  #guest-modal-inner { padding: 36px 32px 28px; }
+}
+.guest-form-note { color: var(--gold); font-weight: 700; }

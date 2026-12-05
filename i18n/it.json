@@ -2967,6 +2967,202 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "guest.btn_continue": {
+   "text": "Continua senza account",
+   "src": "d3a3789a10e0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.756Z"
+  },
+  "guest.btn_ok": {
+   "text": "Ho capito",
+   "src": "81aec8917990",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.btn_play": {
+   "text": "Continua a scavare",
+   "src": "c61ce633ad13",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.btn_register": {
+   "text": "Mi iscrivo e tengo i miei progressi",
+   "src": "0c8c5ce090c8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.756Z"
+  },
+  "guest.failed_text": {
+   "text": "Il tuo account è stato creato, ma la tua partita da ospite non è stata collegata. Resta salvata su questo dispositivo e torna se esci dall’account. Il tuo account inizia una nuova partita.",
+   "src": "578148813ee0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.failed_title": {
+   "text": "Partita da ospite non trasferita",
+   "src": "0e1f49db5d6f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.form_login_note": {
+   "text": "La tua partita da ospite ({coins} monete, {depth} m) sarà trasferita solo se questo account non ha ancora una partita; altrimenti resta su questo dispositivo.",
+   "src": "0bf9d88bb1ee",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.form_register_note": {
+   "text": "La tua partita attuale ({coins} monete, {depth} m) sarà collegata a questo nuovo account.",
+   "src": "d000e7a775dd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.kept_lead": {
+   "text": "La tua partita da ospite, salvata su questo dispositivo",
+   "src": "f3db8b861e7e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.kept_text": {
+   "text": "Questo account aveva già una partita: la tua partita da ospite non è stata mescolata. Resta salvata su questo dispositivo e torna se esci dall’account.",
+   "src": "7872f2d429a1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.kept_title": {
+   "text": "Partita del tuo account caricata",
+   "src": "43ed257c3d52",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.remind_lead": {
+   "text": "Hai già guadagnato…",
+   "src": "78f9c990c84a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.756Z"
+  },
+  "guest.remind_note": {
+   "text": "Senza account, questa partita esiste solo in questo browser. La classifica della stagione parte dalla creazione dell’account.",
+   "src": "319c76d138ca",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.756Z"
+  },
+  "guest.remind_text": {
+   "text": "Crea un account per ritrovare la tua partita e continuare su tutti i tuoi dispositivi.",
+   "src": "4e7a359261ac",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.755Z"
+  },
+  "guest.remind_title": {
+   "text": "Salva i tuoi progressi!",
+   "src": "7846dcbbb872",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.755Z"
+  },
+  "guest.restored_toast": {
+   "text": "La tua partita da ospite è tornata su questo dispositivo.",
+   "src": "6d828fea29f4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.retry_toast": {
+   "text": "Account pronto. Trasferimento della partita in attesa: non si perde nulla, nuovo tentativo automatico.",
+   "src": "6525c9d2966a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.saved_lead": {
+   "text": "Salvato nel tuo account",
+   "src": "9417a76559f7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.saved_note": {
+   "text": "La classifica della stagione conta i tuoi blocchi da adesso.",
+   "src": "1ebfb20bfd6c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.saved_text": {
+   "text": "La tua partita è ora collegata al tuo account: accedi da un altro dispositivo per ritrovarla.",
+   "src": "9a5789e131e2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.saved_title": {
+   "text": "Account creato — progressi salvati",
+   "src": "89477f9915f0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.758Z"
+  },
+  "guest.v_blocks": {
+   "text": "Blocchi rotti",
+   "src": "ac0b125d3dde",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.v_coins": {
+   "text": "Monete",
+   "src": "9573520bd14d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.v_depth": {
+   "text": "Profondità",
+   "src": "dfe8cf20b9ce",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.v_fragments": {
+   "text": "Frammenti",
+   "src": "45df20871d7f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.v_gems": {
+   "text": "Gemme",
+   "src": "3be328cf5d25",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.v_level": {
+   "text": "Liv.{n}",
+   "src": "c6657750cd41",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
+  "guest.v_pickaxe": {
+   "text": "Piccone",
+   "src": "8c365a9e9e49",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #95, relu)",
+   "at": "2026-12-05T16:46:20.759Z"
+  },
   "help.btn_aria": {
    "text": "Aiuto — come si gioca",
    "src": "8923df1edd87",

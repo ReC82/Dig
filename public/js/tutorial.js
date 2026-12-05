@@ -357,6 +357,7 @@ const DigTutorial = (() => {
 
   const state = () => (_rec ? { ..._rec } : null);
   const isActive = () => _step >= 0;
+  const currentStep = () => _step;   // 0 : simple proposition (carte) ; 1…n : parcours guidé en cours
 
-  return { boot, onAccount, onLogout, start, skip, finish, resume, restart, helpEntryHtml, onHelpClick, state, isActive, STEPS, VERSION, KEY };
+  return { boot, onAccount, onLogout, start, skip, finish, resume, restart, helpEntryHtml, onHelpClick, state, isActive, currentStep, STEPS, VERSION, KEY };
 })();
