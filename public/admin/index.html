@@ -242,6 +242,22 @@
       </details>
     </div>
 
+    <!-- E-mails automatiques de début/fin de saison (#94) -->
+    <div class="overview-card" id="season-mail-card">
+      <h3 class="overview-card-title">E-mails de saison (début et fin)</h3>
+      <p class="muted">Envoyés automatiquement à l'adresse administrateur : au début de chaque saison (collection, images à générer) et après sa clôture réelle (classement intégral figé, tous les joueurs). Un seul e-mail de chaque type par saison.</p>
+      <p>Envoi : <strong id="sm-transport">—</strong></p>
+      <div class="form-actions">
+        <button class="btn btn-outline" id="btn-sm-test">Envoyer un e-mail de TEST (pas la clôture)</button>
+        <button class="btn btn-outline" id="btn-sm-refresh">Rafraîchir</button>
+      </div>
+      <p id="sm-msg" class="success hidden" role="status"></p>
+      <p id="sm-err" class="error hidden" role="alert"></p>
+      <details style="margin-top:8px" open><summary>Journal des envois</summary>
+        <div style="overflow-x:auto;max-width:100%"><table id="sm-log"><thead><tr><th>Créé</th><th>Type</th><th>Saison</th><th>Joueurs inclus</th><th>État</th><th>Essais</th><th>Réponse SMTP / erreur</th><th></th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </div>
+
     <!-- Ligues avec compteurs -->
     <div class="overview-card">
       <h3 class="overview-card-title">Ligues</h3>

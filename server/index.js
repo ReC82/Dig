@@ -2043,6 +2043,41 @@ app.put('/api/admin/config', requireAdmin, (req, res) => {
   } catch (err) { console.error('[PUT /api/admin/config]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
 });
 
+// ── Admin — E-mails de début/fin de saison (#94) ─────────────────────────────
+
+/** Journal des e-mails de saison (état, essais, code SMTP, erreurs résumées), transport sans secret. */
+app.get('/api/admin/season-mails', requireAdmin, (req, res) => {
+  try { res.json(require('./seasonMail').adminView()); }
+  catch (err) { console.error('[GET /api/admin/season-mails]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
+});
+
+/** E-mail de TEST (« pas la clôture ») : aperçu fin + début de la saison active, au destinataire admin. */
+app.post('/api/admin/season-mails/test', requireAdmin, (req, res) => {
+  try {
+    const sm = require('./seasonMail');
+    const key = sm.enqueueTest(new Date());
+    sm.flush(new Date());
+    antibot.logSecurityEvent('admin_action', { details: { action: 'season_mail_test', key }, ip: req.ip });
+    res.json({ ok: true, key, ...sm.adminView() });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error('[POST /api/admin/season-mails/test]', err); res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+
+/** Réessai d'un e-mail en échec (jamais d'un e-mail déjà envoyé). */
+app.post('/api/admin/season-mails/:id/retry', requireAdmin, (req, res) => {
+  try {
+    const sm = require('./seasonMail');
+    sm.retry(intParam(req.params.id, { def: 0, min: 1 }));
+    antibot.logSecurityEvent('admin_action', { details: { action: 'season_mail_retry', id: Number(req.params.id) || null }, ip: req.ip });
+    res.json({ ok: true, ...sm.adminView() });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error('[POST /api/admin/season-mails/:id/retry]', err); res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+
 // ── Admin — Saisons thématiques (#48) ────────────────────────────────────────
 
 function themeRoute(label, fn) {
@@ -3083,6 +3118,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_SOUVENIR_DECISIONS !== '0
 souvenirEffects.init();          // bonus EN JEU des souvenirs : tables en ajout seul (#81, 04/12)
 souvenirEffects.sync();          // un effet figé par souvenir d'événement public (barème v1), nouveaux mois compris
 if (process.env.NODE_ENV !== 'test') setInterval(() => { try { souvenirEffects.sync(); } catch (err) { console.error('[souvenirEffects.sync]', err); } }, 3_600_000).unref();
+require('./seasonMail').init();  // e-mails de début/fin de saison au propriétaire : file persistée, tables en ajout seul (#94)
 playerAdmin.init();              // liste paginée des joueurs, comptes de test et suppression contrôlée (#90)
 testRuns.init();                 // essais de test : instantanés, reset complet, restauration, audit chaîné (#75)
 rewardPoints.ensureDefaults();   // barème proposé v1 en simulation si aucun barème (#33)

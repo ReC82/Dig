@@ -1598,7 +1598,59 @@ async function loadSeasonOverview() {
   // Paramètres
   await loadSeasonParams();
   await loadSeasonEnd();
+  await loadSeasonMails();
 }
+
+// ── E-mails de début/fin de saison (#94) ──────────────────────────────────────
+const SM_KIND = { start: 'Début', end: 'Fin (classement)', test: 'TEST' };
+const SM_STATUS = { pending: 'à envoyer', sending: 'envoi en cours', sent: '✅ envoyé', failed: '❌ échec (abandonné)' };
+function _smMsg(id, text) {
+  for (const k of ['sm-msg', 'sm-err']) { const el = document.getElementById(k); el.classList.add('hidden'); el.textContent = ''; }
+  if (id) { const el = document.getElementById(id); el.textContent = text; el.classList.remove('hidden'); }
+}
+function renderSeasonMails(data) {
+  const t = data.transport ?? {};
+  document.getElementById('sm-transport').textContent = !data.enabled ? 'désactivé'
+    : t.available ? `actif — SMTP administrateur existant, destinataire ${t.recipient ?? '?'}` : `indisponible — ${t.reason ?? '?'} (les e-mails restent en file)`;
+  const tbody = document.querySelector('#sm-log tbody');
+  tbody.innerHTML = '';
+  if (!data.mails?.length) tbody.innerHTML = '<tr><td colspan="8" class="muted">Aucun e-mail pour le moment.</td></tr>';
+  for (const m of data.mails ?? []) {
+    const tr = document.createElement('tr');
+    [m.createdLocal, SM_KIND[m.kind] ?? m.kind, m.seasonName ?? '', m.playersIncluded ?? '', SM_STATUS[m.status] ?? m.status,
+      m.attempts, m.status === 'sent' ? `${m.smtpResponse ?? ''} (${m.sentLocal ?? ''})` : (m.lastError ?? '')].forEach(v => addCell(tr, v));
+    const td = document.createElement('td');
+    if (m.status === 'failed' || (m.status === 'pending' && m.attempts > 0)) {
+      const b = document.createElement('button');
+      b.className = 'btn btn-sm'; b.textContent = 'Réessayer';
+      b.addEventListener('click', async () => {
+        const { ok, data: d } = await api('POST', `/api/admin/season-mails/${m.id}/retry`);
+        if (!ok) return _smMsg('sm-err', d.error ?? 'Réessai impossible.');
+        _smMsg('sm-msg', 'Réessai lancé.'); renderSeasonMails(d);
+      });
+      td.appendChild(b);
+    }
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+}
+async function loadSeasonMails() {
+  const { ok, data } = await api('GET', '/api/admin/season-mails');
+  if (ok) renderSeasonMails(data);
+}
+document.getElementById('btn-sm-refresh').addEventListener('click', () => { _smMsg(); loadSeasonMails(); });
+document.getElementById('btn-sm-test').addEventListener('click', async e => {
+  _smMsg();
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  try {
+    const { ok, data } = await api('POST', '/api/admin/season-mails/test');
+    if (!ok) return _smMsg('sm-err', data.error ?? 'Envoi impossible.');
+    _smMsg('sm-msg', 'E-mail de test mis en file : l\'état s\'affiche ci-dessous (Rafraîchir dans quelques secondes).');
+    renderSeasonMails(data);
+    setTimeout(loadSeasonMails, 8000);
+  } finally { btn.disabled = false; }
+});
 
 async function loadSeasonParams() {
   const { ok, data } = await api('GET', '/api/admin/config');
