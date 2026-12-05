@@ -91,9 +91,9 @@ test('textes FR/EN/NL/ES/IT : règle d\'unicité, case secrète, ×1 — traduit
   assert.strictEqual(c.t('collection.week_unique', { total: 7 }), '7 objets différents à découvrir · un seul exemplaire de chacun');
   assert.match(c.I18n.get('help.topics.weekly.short', 'fr'), /aucun double/);
   assert.match(c.I18n.get('help.topics.weekly.short', 'fr'), /récompense secrète/);
-  assert.match(c.I18n.get('help.topics.monthly.short', 'fr'), /Seuls ces souvenirs peuvent être obtenus en plusieurs exemplaires/);
-  assert.match(c.I18n.get('help.topics.monthly.short', 'fr'), /bonus permanent qui s'ajoute/);
-  assert.match(c.I18n.get('help.topics.monthly.more1', 'fr'), /pas encore ouverts/);
+  assert.match(c.I18n.get('help.topics.monthly.short', 'fr'), /×1, ×2, ×3…, dans une limite par type/);
+  assert.match(c.I18n.get('help.topics.monthly.short', 'fr'), /bonus permanent : il ne disparaît pas/);
+  assert.match(c.I18n.get('help.topics.monthly.more3', 'fr'), /pas encore ouverts/);
 });
 
 test('aide : un ? partagé (DigHelp) à côté de chaque titre, plus de liens d\'ancrage en tête de Collection', () => {

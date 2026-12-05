@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1083/1083 textes. Absents → français. */
+/* Italian (preview) : 1086/1086 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -624,8 +624,11 @@ I18n.registerLocale("it", {
     "title": "Missioni del giorno"
    },
    "monthly": {
-    "more1": "Gli scambi di doppioni tra giocatori arriveranno più avanti: non sono ancora aperti.",
-    "short": "Durante l'evento del mese puoi trovare ricordi esclusivi scavando; li conservi dopo la fine del mese. Ogni tipo di ricordo dà un bonus permanente che si somma a quelli degli altri tipi, compresi quelli dei mesi passati. Solo questi ricordi si possono avere in più esemplari, entro un limite per tipo, e un doppione non moltiplica il bonus.",
+    "cap_note": "Per ora il totale di questi bonus ha un tetto: +{dmg} danno per colpo, +{coins}% di monete e {save}% di cariche risparmiate.",
+    "more1": "Esempio: due ricordi diversi che danno ciascuno un bonus contro la pietra sommano i due bonus; tre esemplari dello stesso ricordo danno lo stesso bonus di uno solo.",
+    "more2": "Alcuni bonus valgono solo a una condizione indicata nella loro scheda (un giorno della settimana, una famiglia di blocchi): restano tuoi e si applicano appena la condizione è soddisfatta.",
+    "more3": "Gli scambi di doppioni tra giocatori arriveranno più avanti: non sono ancora aperti.",
+    "short": "Durante l'evento del mese puoi trovare ricordi esclusivi scavando, e li conservi per sempre. Ogni tipo di ricordo dà il suo bonus permanente: non sparisce alla fine dell'evento e si somma ai bonus di tutti gli altri tipi, compresi quelli dei mesi passati. Lo stesso ricordo può ricadere (×1, ×2, ×3…, entro un limite per tipo), ma un doppione non moltiplica il suo bonus.",
     "title": "Ricordi del mese"
    },
    "pickaxe": {
