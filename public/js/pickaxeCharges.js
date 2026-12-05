@@ -73,13 +73,14 @@ const PickaxeCharges = {
     const p = GameState.pickaxe;
     this._ensureState(now);
     const cap = this.capacity();
+    // Surplus (#71, 05/12) : après une baisse de la base, une réserve au-dessus du maximum est conservée
+    // (jamais rognée) mais ne se recharge pas ; la recharge reprend une fois sous le maximum.
     if (now > p.at) {
-      p.charges = Math.min(cap, p.charges + (now - p.at) / 1000 / this.regenSeconds());
+      if (p.charges < cap) p.charges = Math.min(cap, p.charges + (now - p.at) / 1000 / this.regenSeconds());
       p.at = now;
     } else if (now < p.at - 60_000) {
       p.at = now;   // horloge reculée (autre appareil) : pas de recharge négative ni d'attente
     }
-    if (p.charges > cap) p.charges = cap;
     if (p.depleted && p.charges >= this.resumeAt()) p.depleted = false;
   },
 
@@ -121,6 +122,18 @@ const PickaxeCharges = {
     const p = GameState.pickaxe;
     if (!p.depleted) return 0;
     return Math.max(0, (this.resumeAt() - p.charges) * this.regenSeconds() * 1000);
+  },
+
+  /** Réserve au-dessus du maximum (surplus conservé après une baisse de la base), 0 sinon. */
+  surplus(now = Date.now()) {
+    if (!this.isActive()) return 0;
+    this.sync(now);
+    return Math.max(0, GameState.pickaxe.charges - this.capacity());
+  },
+
+  /** Secondes pour remplir une réserve vide au niveau actuel (capacité × recharge). */
+  fullRefillSeconds() {
+    return this.isActive() ? this.capacity() * this.regenSeconds() : 0;
   },
 
   /** Millisecondes avant la réserve pleine. */
