@@ -85,7 +85,9 @@ const GameState = {
   // NON sauvegardé (rechargé au démarrage, après une découverte et périodiquement). Entrée unique :
   // setEventBonuses, qui valide chaque effet et borne les plafonds à MicroBonus.SOUVENIR_CAPS.
   eventBonuses: [],
-  eventBonusCaps: { damage: 0, coinsPct: 0 },
+  eventBonusCaps: { damage: 0, coinsPct: 0, chargeSavePct: 0 },
+  // Fraction de pièces des souvenirs pas encore créditée (#81, 05/12) : SAUVEGARDÉE (F5, reconnexion), < 1 pièce
+  microCarry: { coins: 0 },
 
   setEventBonuses(list, caps) {
     const ok = [];
@@ -96,7 +98,8 @@ const GameState = {
     this.eventBonusCaps = ok.length ? {
       damage: Math.max(0, Math.min(Number(caps?.damage) || 0, MicroBonus.SOUVENIR_CAPS.damage)),
       coinsPct: Math.max(0, Math.min(Number(caps?.coinsPct) || 0, MicroBonus.SOUVENIR_CAPS.coinsPct)),
-    } : { damage: 0, coinsPct: 0 };
+      chargeSavePct: Math.max(0, Math.min(Number(caps?.chargeSavePct) || 0, MicroBonus.SOUVENIR_CAPS.chargeSavePct)),
+    } : { damage: 0, coinsPct: 0, chargeSavePct: 0 };
   },
 
   // ── Monétisation ─────────────────────────────
@@ -113,6 +116,7 @@ const GameState = {
     charges: null, at: 0, depleted: false,
     capLevel: 0, speedLevel: 0,
     fullHits: 0, refilled: 0, refillCoins: 0,
+    saved: 0, saveCarry: 0,   // pioche économe des souvenirs (#81 v2) : coups gratuits (cumul) et report
   },
 
   // ── Saison compétitive ────────────────────────

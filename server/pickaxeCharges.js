@@ -36,6 +36,8 @@
 const db = require('./db');
 
 const MODES = ['off', 'testers', 'on'];
+/** Plafond de la pioche économe des souvenirs (#81 v2) : part maximale de coups gratuits admise par le contrôle. */
+const SAVE_CAP_PCT = require('../public/js/microBonus').SOUVENIR_CAPS.chargeSavePct;
 const MAX_LEVELS = 12;
 const MAX_TESTERS = 50;
 
@@ -106,6 +108,10 @@ function init() {
     CREATE TRIGGER IF NOT EXISTS trg_pickaxe_charge_audit_no_delete BEFORE DELETE ON pickaxe_charge_audit
       BEGIN SELECT RAISE(ABORT, 'pickaxe_charge_audit est en ajout seul (#71)'); END;
   `);
+  // Pioche économe (#81 v2, 05/12) : coups gratuits déclarés (cumul), colonne AJOUTÉE (idempotent, existant intact)
+  if (!conn().prepare('PRAGMA table_info(pickaxe_charge_state)').all().some(c => c.name === 'saved')) {
+    conn().exec('ALTER TABLE pickaxe_charge_state ADD COLUMN saved INTEGER NOT NULL DEFAULT 0');
+  }
   conn().prepare(`INSERT INTO pickaxe_charge_settings (key, value) VALUES ('config', ?) ON CONFLICT(key) DO NOTHING`)
     .run(JSON.stringify(DEFAULTS));
   applyOwnerDecisions();
@@ -334,7 +340,11 @@ function _anomaly(userId, kind, amount, details, nowMs) {
  *   over_capacity : réserve > capacité du niveau déclaré ;
  *   fast_regen    : réserve remontée plus vite que la recharge sur le temps écoulé + recharges achetées ;
  *   full_hits     : coups à pleine puissance > charges disponibles (réserve précédente + recharge + achats) ;
- *   tree_level    : niveau d'arbre au-delà du barème.
+ *   tree_level    : niveau d'arbre au-delà du barème ;
+ *   charge_save   : coups gratuits « pioche économe » (#81 v2) au-delà du plafond des souvenirs
+ *                   (SOUVENIR_CAPS.chargeSavePct des coups à pleine puissance, +1 d'arrondi).
+ * Les coups gratuits déclarés (`pickaxe.saved`) sont retranchés des coups consommés dans la limite de ce
+ * plafond : un joueur avec la pioche économe n'est jamais signalé pour ses coups gratuits légitimes.
  * @returns {null | { anomalies: string[] }}
  */
 function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
@@ -344,7 +354,7 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
   if (!p || typeof p !== 'object' || !Number.isFinite(p.charges)) return null;
   const capLevel = _int(p.capLevel), speedLevel = _int(p.speedLevel);
   const charges = Math.max(0, p.charges);
-  const fullHits = _int(p.fullHits), refilled = _int(p.refilled);
+  const fullHits = _int(p.fullHits), refilled = _int(p.refilled), saved = _int(p.saved);
   const cap = capacityAt(s, capLevel);
   const regen = regenSecondsAt(s, speedLevel);
   const found = [];
@@ -365,7 +375,16 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
       // Tolérance : 2 charges + 15 s de recharge (requêtes retardées, horloges, arrondis)
       const margin = 2 + 15 / regen;
       const gainMax = elapsedS / regen + bought + margin;
-      const used = fullHits - prev.full_hits;
+      const hits = fullHits - prev.full_hits;
+      // Pioche économe : coups gratuits admis jusqu'au plafond des souvenirs (jamais au-delà)
+      const savedDelta = saved >= (prev.saved ?? 0) ? saved - (prev.saved ?? 0) : 0;
+      const saveMax = Math.floor(hits * SAVE_CAP_PCT / 100) + 1;
+      const free = Math.min(savedDelta, saveMax);
+      if (savedDelta > saveMax) {
+        found.push('charge_save');
+        _anomaly(userId, 'charge_save', savedDelta - saveMax, { saved: savedDelta, hits, max: saveMax, revision }, nowMs);
+      }
+      const used = hits - free;
       const available = Math.min(prev.charges + elapsedS / regen, cap) + bought + margin;
       if (charges - prev.charges + used > gainMax) {
         found.push('fast_regen');
@@ -376,12 +395,12 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
         _anomaly(userId, 'full_hits', used - available, { used, available: Math.floor(available), elapsedS: Math.round(elapsedS), revision }, nowMs);
       }
     }
-    conn().prepare(`INSERT INTO pickaxe_charge_state (user_id, charges, full_hits, refilled, cap_level, speed_level, observed_ms, revision, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+    conn().prepare(`INSERT INTO pickaxe_charge_state (user_id, charges, full_hits, refilled, cap_level, speed_level, observed_ms, revision, saved, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
         ON CONFLICT(user_id) DO UPDATE SET charges = excluded.charges, full_hits = excluded.full_hits, refilled = excluded.refilled,
           cap_level = excluded.cap_level, speed_level = excluded.speed_level, observed_ms = excluded.observed_ms,
-          revision = excluded.revision, updated_at = excluded.updated_at`)
-      .run(userId, Math.min(charges, cap), fullHits, refilled, capLevel, speedLevel, nowMs, _int(revision));
+          revision = excluded.revision, saved = excluded.saved, updated_at = excluded.updated_at`)
+      .run(userId, Math.min(charges, cap), fullHits, refilled, capLevel, speedLevel, nowMs, _int(revision), saved);
     return { anomalies: found };
   });
 }

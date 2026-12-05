@@ -65,6 +65,7 @@ const Save = {
       coinBoost:    { ...GameState.coinBoost },
       monetization:   { ...GameState.monetization },
       pickaxe:        { ...GameState.pickaxe },
+      microCarry:     { coins: GameState.microCarry.coins },   // fraction de pièces des souvenirs (#81, 05/12)
       relicFragments:   GameState.relicFragments,
       relics:           { ...GameState.relics },
       shopChestsBought: { ...GameState.shopChestsBought },
@@ -173,6 +174,8 @@ const Save = {
     GameState.relicFragments = data.relicFragments ?? 0;
 
     GameState.pickaxe = Save.pickaxeFrom(data.pickaxe);
+    // Fraction de pièces des souvenirs (#81, 05/12) : reprise exacte après F5 ou sur un autre appareil, toujours < 1
+    { const c = Number(data.microCarry?.coins); GameState.microCarry = { coins: Number.isFinite(c) && c >= 0 && c < 1 ? c : 0 }; }
 
     const scb = data.shopChestsBought ?? {};
     GameState.shopChestsBought.simple  = scb.simple  ?? 0;
@@ -246,6 +249,7 @@ const Save = {
       charges: num(p.charges), at: num(p.at) ?? 0, depleted: p.depleted === true,
       capLevel: int(p.capLevel), speedLevel: int(p.speedLevel),
       fullHits: int(p.fullHits), refilled: int(p.refilled), refillCoins: int(p.refillCoins),
+      saved: int(p.saved), saveCarry: (num(p.saveCarry) ?? 0) < 1 ? (num(p.saveCarry) ?? 0) : 0,   // pioche économe (#81 v2)
     };
   },
 
@@ -260,6 +264,7 @@ const Save = {
     GameState.reset();
     GameState.monetization = { adLastWatched: 0, pickaxeSkin: null };
     GameState.pickaxe      = Save.pickaxeFrom(null);
+    GameState.microCarry   = { coins: 0 };
     GameState.seasonStats  = { seasonId: 0, maxDepth: 0, manualBlocks: 0, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
     GameState.blockSeed    = 0;
     GameState.blockSeq     = 0;

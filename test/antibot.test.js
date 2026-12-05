@@ -162,7 +162,7 @@ test('budget : dégâts max par clic et par seconde = valeurs max du client', ()
   // Pioche à charges (#71) : le coup manuel passe par PickaxeCharges.hit(GameState.damage), qui renvoie ces dégâts ou 1
   assert.deepStrictEqual([...main.matchAll(/Blocks\.hit\(([^)]*)\)/g)].map(m => m[1]).sort(), ['dmg', 'strike.damage']);
   // #81 : coup plein = GameState.damage + bonus de souvenirs, plafonné par GameState.eventBonusCaps.damage
-  assert.match(main, /const full = MicroBonus\.clickDamage\(GameState\.damage, GameState\.eventBonuses, \{ block: Blocks\.current\.type, cap: GameState\.eventBonusCaps\.damage \}\);\s+const strike = PickaxeCharges\.hit\(full\);/);
+  assert.match(main, /const full = MicroBonus\.clickDamage\(GameState\.damage, GameState\.eventBonuses, \{ block: Blocks\.current\.type, cap: GameState\.eventBonusCaps\.damage \}\);\s+(?:\/\/[^\n]*\n\s+)?const savePct = MicroBonus\.chargeSavePct\([^\n]+\n\s+const strike = PickaxeCharges\.hit\(full, Date\.now\(\), savePct\);/);
   // Les bonus n'entrent dans le jeu QUE par GameState.setEventBonuses, qui borne le plafond à SOUVENIR_CAPS
   for (const f of fs.readdirSync(path.join(ROOT, 'public/js')).filter(x => x.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(ROOT, 'public/js', f), 'utf8');

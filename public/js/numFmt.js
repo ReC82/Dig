@@ -4,27 +4,28 @@
  *
  * Les calculs du moteur se font au centième près (GameState.toCents, Blocks.hit) ; cet affichage
  * n'arrondit QUE le texte montré :
- *   - par défaut, entier : dégâts arrondis au plus proche (1,25 → « 1 »), PV arrondis à l'entier
- *     supérieur (0,25 PV restant → « 1 », jamais « 0 » tant que le bloc tient) ;
- *   - option « Afficher les valeurs précises » (Paramètres, mémorisée sur l'appareil, OFF par
- *     défaut) : jusqu'à 2 décimales, sans zéros inutiles, séparateur de la langue (FR 1,25 ; EN 1.25).
- * Une valeur positive inférieure à 1 n'est jamais affichée « 0 » : elle garde ses décimales.
+ *   - PAR DÉFAUT depuis le 05/12/2026 (demande du propriétaire, issuecomment-7439652608) : valeurs
+ *     exactes, au plus 2 décimales, sans zéros inutiles, séparateur de la langue (FR « 10 », « 10,5 »,
+ *     « 10,05 » ; EN 10.05) — les micro-bonus des souvenirs (+0,01 / +0,02) se voient pendant le minage ;
+ *   - option « Afficher les valeurs précises » décochée (Paramètres, mémorisée sur l'appareil) : entier,
+ *     dégâts arrondis au plus proche (1,25 → « 1 »), PV arrondis à l'entier supérieur (0,25 PV restant
+ *     → « 1 », jamais « 0 » tant que le bloc tient).
+ * Une valeur positive inférieure à 1 n'est jamais affichée « 0 » : elle garde ses décimales. Les
+ * compteurs entiers (blocs détruits, coffres, quantités) ne passent jamais par ce module.
  */
 const NumFmt = {
 
   PREF_KEY: 'dig.precise',
 
-  /** Option « Afficher les valeurs précises » (false si le stockage est indisponible). */
+  /** Option « Afficher les valeurs précises » : ACTIVE par défaut (05/12), « 0 » mémorisé = arrondi choisi par le joueur. */
   isPrecise() {
-    try { return typeof localStorage !== 'undefined' && localStorage.getItem(this.PREF_KEY) === '1'; }
-    catch (_) { return false; }
+    try { return typeof localStorage === 'undefined' || localStorage.getItem(this.PREF_KEY) !== '0'; }
+    catch (_) { return true; }
   },
 
   setPrecise(on) {
-    try {
-      if (on) localStorage.setItem(this.PREF_KEY, '1');
-      else localStorage.removeItem(this.PREF_KEY);
-    } catch (_) { /* stockage indisponible : option non mémorisée */ }
+    try { localStorage.setItem(this.PREF_KEY, on ? '1' : '0'); }
+    catch (_) { /* stockage indisponible : option non mémorisée */ }
   },
 
   _lang() { return typeof I18n !== 'undefined' ? I18n.getCurrent() : 'fr'; },

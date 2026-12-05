@@ -141,7 +141,7 @@ test('capacité 10 000 (04/12) : acheteurs gardent leur multiplicateur, aucune c
   // Pioche émoussée : 1 dégât, jamais bloquée
   GameState.pickaxe.charges = 1;
   P.hit(20, t0 + 24 * 3600_000);
-  assert.deepStrictEqual(plain(P.hit(20, t0 + 24 * 3600_000)), { damage: 1, full: false, emptied: false });
+  assert.deepStrictEqual(plain(P.hit(20, t0 + 24 * 3600_000)), { damage: 1, full: false, emptied: false, saved: false });
   // Recharges : 10/25/50 % = 1 000 / 2 500 / 5 000 charges, même prix par charge qu'avant
   GameState.pickaxe.charges = 0;
   GameState.depth = 1;
@@ -209,7 +209,7 @@ test('drapeau : testeurs par pseudo (casse ignorée), tous, OFF = arrêt d\'urge
 test('moteur : 1 charge par coup plein, émoussée à 1 dégât sans consommer, reprise au seuil, recharge hors ligne', () => {
   const { GameState, PickaxeCharges: P } = loadClient();
   const t0 = 1_000_000;
-  assert.deepStrictEqual(plain(P.hit(12, t0)), { damage: 12, full: true, emptied: false }, 'inactif : jeu inchangé');
+  assert.deepStrictEqual(plain(P.hit(12, t0)), { damage: 12, full: true, emptied: false, saved: false }, 'inactif : jeu inchangé');
   assert.strictEqual(GameState.pickaxe.charges, null, 'inactif : réserve non touchée');
   P.applyConfig(cfg({ capacity: 20, regenSeconds: 10, resumeThreshold: 0.25 }), t0);
   assert.strictEqual(GameState.pickaxe.charges, 20, 'première activation : réserve pleine');
@@ -217,7 +217,7 @@ test('moteur : 1 charge par coup plein, émoussée à 1 dégât sans consommer, 
   for (let i = 0; i < 20; i++) { const h = P.hit(12, t0); if (h.full) full++; if (i === 19) assert.strictEqual(h.emptied, true); }
   assert.strictEqual(full, 20);
   assert.strictEqual(GameState.pickaxe.fullHits, 20);
-  assert.deepStrictEqual(plain(P.hit(12, t0)), { damage: 1, full: false, emptied: false }, 'émoussée : 1 dégât');
+  assert.deepStrictEqual(plain(P.hit(12, t0)), { damage: 1, full: false, emptied: false, saved: false }, 'émoussée : 1 dégât');
   assert.strictEqual(GameState.pickaxe.charges, 0, 'émoussée : aucun coup ne consomme');
   assert.strictEqual(P.resumeAt(), 5);
   assert.strictEqual(P.msUntilResume(t0), 50_000);
@@ -350,7 +350,7 @@ test('boutique : skins de pioche remplacés par « Pioche et entretien », droit
   // Un éventuel skin possédé reste affiché sur le bloc (aucun droit retiré)
   assert.match(main, /elBlock\.classList\.add\(`skin-\$\{skin\}`\)/);
   // Coup de pioche : dégâts fournis par la réserve, Auto-Dig inchangé
-  assert.match(main, /const strike = PickaxeCharges\.hit\(full\);\s+const destroyed = Blocks\.hit\(strike\.damage\);/);
+  assert.match(main, /const strike = PickaxeCharges\.hit\(full, Date\.now\(\), savePct\);\s+const destroyed = Blocks\.hit\(strike\.damage\);/);
   const auto = main.slice(main.indexOf('function autoDigTick'), main.indexOf('function coordsFrom'));
   assert.doesNotMatch(auto, /PickaxeCharges/);
   // Achat en gemmes : confirmation avec coût et gain affichés avant achat

@@ -24,17 +24,21 @@
   /**
    * Effets connus. `damage_flat` : dégâts ajoutés à un COUP MANUEL (valeur en dégâts, au centième).
    * `coins_pct` : pièces des blocs détruits, en POURCENT (0,3 = +0,3 %), au centième (#81, 04/12).
+   * `charge_save_pct` : « pioche économe » (#81 v2, demande du propriétaire du 05/12) — part des coups
+   * MANUELS à pleine puissance qui ne consomment pas de charge (#71), en POURCENT (1 = 1 coup sur 100),
+   * déterministe (report de fraction sauvegardé, jamais de hasard) ; sans effet si la pioche à charges
+   * est inactive ou émoussée ; jamais de charge ajoutée ni de recharge accélérée.
    */
-  const KINDS = ['damage_flat', 'coins_pct'];
+  const KINDS = ['damage_flat', 'coins_pct', 'charge_save_pct'];
   /** Bornes par effet : [min, max d'un bonus, plafond absolu du cumul]. */
-  const BOUNDS = { damage_flat: [0.01, 1, 1], coins_pct: [0.05, 5, 5] };
+  const BOUNDS = { damage_flat: [0.01, 1, 1], coins_pct: [0.05, 5, 5], charge_save_pct: [0.1, 5, 5] };
   /**
    * Plafonds EN JEU des bonus de souvenirs d'événements (#81, décision du propriétaire du 04/12/2026) :
    * cumul de TOUS les souvenirs possédés, à un instant, pour un bloc. Calibrés pour que l'écart de
    * blocs détruits à la main reste ≤ 2 % (pioche 1, pire cas) : +0,02 dégât par coup, +2 % de pièces.
    * La borne anti-bot MAX_CLICK_DAMAGE (server/antibot.js) inclut le plafond de dégâts.
    */
-  const SOUVENIR_CAPS = Object.freeze({ damage: 0.02, coinsPct: 2 });
+  const SOUVENIR_CAPS = Object.freeze({ damage: 0.02, coinsPct: 2, chargeSavePct: 3 });
   const CATEGORIES = ['terre', 'pierre', 'minerai', 'coffre', 'gemme'];
   /** Bornes d'un bonus et du cumul (dégâts par coup). */
   const VALUE_MIN = 0.01;
@@ -81,14 +85,15 @@
   function normalize(input) {
     const b = input && typeof input === 'object' ? input : {};
     const kind = b.kind ?? 'damage_flat';
-    if (!KINDS.includes(kind)) throw new MicroBonusError('Type d\'effet inconnu (« dégâts par coup » ou « % de pièces »).');
+    if (!KINDS.includes(kind)) throw new MicroBonusError('Type d\'effet inconnu (« dégâts par coup », « % de pièces » ou « % de charges économisées »).');
     const [vMin, vMax] = BOUNDS[kind];
     const raw = Number(b.value);
     if (!Number.isFinite(raw)) throw new MicroBonusError('Intensité : nombre attendu.');
     const c = cents(raw);
     if (Math.abs(raw * 100 - c) > 1e-6) throw new MicroBonusError('Intensité : au plus 2 décimales (ex. 0,25).');
     if (c < cents(vMin) || c > cents(vMax)) {
-      throw new MicroBonusError(kind === 'coins_pct' ? `Intensité : de ${vMin} à ${vMax} % de pièces.` : `Intensité : de ${vMin} à ${vMax} dégât par coup.`);
+      throw new MicroBonusError(kind === 'coins_pct' ? `Intensité : de ${vMin} à ${vMax} % de pièces.`
+        : kind === 'charge_save_pct' ? `Intensité : de ${vMin} à ${vMax} % de charges économisées.` : `Intensité : de ${vMin} à ${vMax} dégât par coup.`);
     }
 
     const t = b.target && typeof b.target === 'object' ? b.target : { type: 'all' };
@@ -184,12 +189,31 @@
     return total(bonuses, { ...(ctx || {}), kind: 'coins_pct' });
   }
 
+  /** Pourcentage de coups à pleine puissance sans consommation de charge (plafonné) pour ce bloc à cet instant. */
+  function chargeSavePct(bonuses, ctx) {
+    return total(bonuses, { ...(ctx || {}), kind: 'charge_save_pct' });
+  }
+
+  /**
+   * Pioche économe (#81 v2) : avance le report de `pct` % et dit si CE coup est gratuit. Déterministe :
+   * 2 % = exactement 1 coup sur 50, jamais de tirage. `carry` ∈ [0, 1) est sauvegardé (F5, autre appareil).
+   * @returns {{ free: boolean, carry: number }}
+   */
+  function chargeSaveStep(carry, pct) {
+    const c0 = Number.isFinite(carry) && carry >= 0 && carry < 1 ? carry : 0;
+    if (!(pct > 0)) return { free: false, carry: c0 };
+    const c = c0 + Math.min(Number(pct), BOUNDS.charge_save_pct[2]) / 100;
+    if (c >= 1 - 1e-9) return { free: true, carry: Math.max(0, c - 1) };
+    return { free: false, carry: c };
+  }
+
   // ── Textes (aperçu admin ; fiche objet du joueur le jour où un effet sera activé) ──────────────
 
   const TXT = {
     fr: {
       catNames: { terre: 'Terre', pierre: 'Pierre', minerai: 'Minerai', coffre: 'Coffre', gemme: 'Gemme' },
       gain: (v, n) => `+${v} dégât${n < 2 ? '' : 's'} par coup`, coins: v => `+${v} % de pièces`,
+      save: v => `Pioche économe : ${v} % des coups à pleine puissance sans consommer de charge`,
       all: 'sur tous les blocs', cat: n => `sur les blocs de la catégorie « ${n} »`, block: n => `sur le bloc « ${n} »`,
       always: 'toujours', from: d => `à partir du ${d}`, to: d => `jusqu'au ${d}`, range: (a, b) => `du ${a} au ${b}`,
       months: m => `en ${m}`, weekdays: w => `les ${w}`,
@@ -202,6 +226,7 @@
     en: {
       catNames: { terre: 'Dirt', pierre: 'Stone', minerai: 'Ore', coffre: 'Chest', gemme: 'Gem' },
       gain: v => `+${v} damage per hit`, coins: v => `+${v}% coins`,
+      save: v => `Thrifty pickaxe: ${v}% of full-power hits use no charge`,
       all: 'on every block', cat: n => `on “${n}” blocks`, block: n => `on “${n}”`,
       always: 'always', from: d => `from ${d}`, to: d => `until ${d}`, range: (a, b) => `from ${a} to ${b}`,
       months: m => `in ${m}`, weekdays: w => `on ${w}`,
@@ -214,6 +239,7 @@
     nl: {
       catNames: { terre: 'Aarde', pierre: 'Steen', minerai: 'Erts', coffre: 'Kist', gemme: 'Edelsteen' },
       gain: v => `+${v} schade per slag`, coins: v => `+${v}% munten`,
+      save: v => `Zuinig houweel: ${v}% van de slagen op volle kracht kost geen lading`,
       all: 'op alle blokken', cat: n => `op blokken van het type „${n}”`, block: n => `op het blok „${n}”`,
       always: 'altijd', from: d => `vanaf ${d}`, to: d => `tot ${d}`, range: (a, b) => `van ${a} tot ${b}`,
       months: m => `in ${m}`, weekdays: w => `op ${w}`,
@@ -226,6 +252,7 @@
     es: {
       catNames: { terre: 'Tierra', pierre: 'Piedra', minerai: 'Mineral', coffre: 'Cofre', gemme: 'Gema' },
       gain: v => `+${v} de daño por golpe`, coins: v => `+${v} % de monedas`,
+      save: v => `Pico ahorrador: el ${v} % de los golpes a plena potencia no gasta carga`,
       all: 'en todos los bloques', cat: n => `en los bloques de tipo «${n}»`, block: n => `en el bloque «${n}»`,
       always: 'siempre', from: d => `desde el ${d}`, to: d => `hasta el ${d}`, range: (a, b) => `del ${a} al ${b}`,
       months: m => `en ${m}`, weekdays: w => `los ${w}`,
@@ -282,8 +309,23 @@
     const where = t.type === 'category' ? x.cat(names.categories?.[t.id] || x.catNames?.[t.id] || t.id)
       : t.type === 'block' ? x.block(names.blocks?.[t.id] || t.id) : x.all;
     const when = describeSchedule(bonus.schedule, lang);
+    const extras = Array.isArray(bonus.extras) ? bonus.extras.filter(e => e && KINDS.includes(e.kind)) : [];
+    const more = extras.length ? ` + ${extras.map(e => describe({ ...e, extras: null }, lang, names)).join(' + ')}` : '';
+    if (bonus.kind === 'charge_save_pct') {   // vaut pour tous les blocs : pas de « sur tous les blocs »
+      return `${x.save(_num(bonus.value, lang))}${t.type === 'all' ? '' : ` ${where}`}${when === x.always ? '' : ` — ${when}`}${more}`;
+    }
     const gain = bonus.kind === 'coins_pct' ? x.coins(_num(bonus.value, lang)) : x.gain(_num(bonus.value, lang), bonus.value);
-    return `${gain} ${where}${when === x.always ? '' : ` — ${when}`}`;
+    return `${gain} ${where}${when === x.always ? '' : ` — ${when}`}${more}`;
+  }
+
+  /**
+   * Effet + état de CHAQUE effet (05/12) : « +0,02 dégât … — les lundis (Inactif — actif les lundis) + Pioche
+   * économe : 0,5 % … (Actif actuellement) ». Le second effet v2 a son propre état : jamais celui du principal.
+   */
+  function describeWithState(bonus, lang = 'fr', nowMs = Date.now(), names = {}) {
+    const one = e => `${describe({ ...e, extras: null }, lang, names)} (${stateAt(e, nowMs, lang).text})`;
+    const extras = Array.isArray(bonus.extras) ? bonus.extras.filter(e => e && KINDS.includes(e.kind)) : [];
+    return [bonus, ...extras].map(one).join(' + ');
   }
 
   /** État à cet instant : { code: active | inactive | ended | upcoming, text }. */
@@ -325,7 +367,7 @@
 
   const MicroBonus = {
     TZ, KINDS, BOUNDS, CATEGORIES, VALUE_MIN, VALUE_MAX, STACK_CAP, SOUVENIR_CAPS, MicroBonusError,
-    normalize, brusselsDay, isActiveAt, appliesTo, total, clickDamage, coinsPct, describe, describeSchedule, stateAt, nextChange, describeNext,
+    normalize, brusselsDay, isActiveAt, appliesTo, total, clickDamage, coinsPct, chargeSavePct, chargeSaveStep, describe, describeWithState, describeSchedule, stateAt, nextChange, describeNext,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = MicroBonus;

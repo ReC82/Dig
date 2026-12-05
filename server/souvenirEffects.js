@@ -32,6 +32,8 @@ const MicroBonus = require('../public/js/microBonus');
 
 const conn = () => db.getDb();
 const VERSION = 'v1-2026-12-04';
+/** Barème v2 (05/12/2026) : second effet « pioche économe » AJOUTÉ aux souvenirs rares et plus (aucun effet v1 retiré). */
+const VERSION_V2 = 'v2-2026-12-05';
 const CAPS = MicroBonus.SOUVENIR_CAPS;
 const MODE_KEY = 'souvenir_bonus_mode';
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
@@ -63,6 +65,20 @@ const BAREME = {
   legendaire: [D(0.02), C(1), C(1.2)],
 };
 
+/**
+ * Barème v2 (demande du propriétaire du 05/12/2026, issuecomment-7437680359 et -7437708323) : diversifier
+ * l'intérêt de collectionner SANS déposséder personne. Chaque souvenir garde son effet v1 (figé) et les
+ * souvenirs rares, épiques et légendaires reçoivent EN PLUS un second effet d'une nouvelle famille,
+ * « pioche économe » (MicroBonus `charge_save_pct`, #71) : une part des coups manuels à pleine puissance
+ * ne consomme pas de charge. Permanent (pas de calendrier), tous les blocs, déterministe (1 coup sur
+ * 100/x, report sauvegardé), cumul plafonné à SOUVENIR_CAPS.chargeSavePct (3 %). Distinctif selon la rareté
+ * sans être 10× plus fort : rare 0,5 %, épique 1 %, légendaire 2 %. Communs et peu communs : rien de plus
+ * (leurs effets v1 de pièces / dégâts ciblés restent). Mêmes règles : un par TYPE possédé, figé à
+ * l'attribution (table souvenir_effect_extras, ajout seul), futurs mois couverts par sync().
+ */
+const S = value => ({ kind: 'charge_save_pct', value, target: all, schedule: {} });
+const BAREME_V2_EXTRAS = { rare: [S(0.5)], epique: [S(1)], legendaire: [S(2)] };
+
 class EffectError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
@@ -77,6 +93,15 @@ function init(c = conn()) {
       version     TEXT NOT NULL,
       created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
       PRIMARY KEY (event_id, item_id)
+    );
+    CREATE TABLE IF NOT EXISTS souvenir_effect_extras (
+      event_id    TEXT NOT NULL,
+      item_id     TEXT NOT NULL,
+      slot        INTEGER NOT NULL,
+      effect      TEXT NOT NULL,
+      version     TEXT NOT NULL,
+      created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+      PRIMARY KEY (event_id, item_id, slot)
     );
     CREATE TABLE IF NOT EXISTS souvenir_effect_log (
       id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -142,25 +167,53 @@ function sync() {
       }
     }
     if (added) _log('sync', { added, version: VERSION });
+    // v2 : second effet des rares/épiques/légendaires (ajout seul : un souvenir déjà doté n'est jamais modifié)
+    const hasX = conn().prepare('SELECT 1 FROM souvenir_effect_extras WHERE event_id = ? AND item_id = ? AND slot = 1');
+    const insX = conn().prepare('INSERT INTO souvenir_effect_extras (event_id, item_id, slot, effect, version) VALUES (?, ?, 1, ?, ?)');
+    let extras = 0;
+    for (const r of conn().prepare('SELECT event_id, item_id, rarity FROM souvenir_effects ORDER BY event_id, item_id').all()) {
+      const list = BAREME_V2_EXTRAS[r.rarity];
+      if (!list || hasX.get(r.event_id, r.item_id)) continue;
+      insX.run(r.event_id, r.item_id, JSON.stringify(MicroBonus.normalize(list[0])), VERSION_V2);
+      extras++;
+    }
+    if (extras) _log('sync_v2', { added: extras, version: VERSION_V2, kind: 'charge_save_pct' });
+    added += extras;
   });
   return added;
 }
 
-/** Map 'événement/objet' → effet attribué (événements publics seulement). */
+/**
+ * Map 'événement/objet' → effet attribué (événements publics seulement). Un second effet v2 éventuel est
+ * joint dans `extras` (même source) : la fiche et la fenêtre de découverte décrivent les deux.
+ */
 function effectMap() {
   const m = new Map();
-  let pub, rows;
+  let pub, rows, xrows = [];
   try {
     pub = new Set(_publicEvents().map(e => e.id));
     rows = conn().prepare('SELECT event_id, item_id, effect FROM souvenir_effects').all();
   } catch (_) { return m; }   // tables absentes (module non initialisé : scripts, tests isolés) → aucun effet
+  try { xrows = conn().prepare('SELECT event_id, item_id, effect FROM souvenir_effect_extras ORDER BY slot').all(); } catch (_) { xrows = []; }
   for (const r of rows) {
     if (!pub.has(r.event_id)) continue;
     const e = _json(r.effect, null);
     if (e && MicroBonus.KINDS.includes(e.kind)) m.set(`${r.event_id}/${r.item_id}`, { ...e, source: { eventId: r.event_id, itemId: r.item_id } });
   }
+  for (const r of xrows) {
+    const base = m.get(`${r.event_id}/${r.item_id}`);
+    const e = _json(r.effect, null);
+    if (!base || !e || !MicroBonus.KINDS.includes(e.kind)) continue;
+    (base.extras ??= []).push({ kind: e.kind, value: e.value, target: e.target, schedule: e.schedule });
+  }
   return m;
 }
+
+/** Vue d'un effet pour le joueur ou l'admin (sans la source), second effet v2 compris. */
+const _view = e => ({ kind: e.kind, value: e.value, target: e.target, schedule: e.schedule, ...(e.extras?.length ? { extras: e.extras } : {}) });
+
+/** Liste à plat (moteur du jeu) : l'effet principal puis ses effets v2, chacun avec sa source. */
+const _flat = e => [e, ...(e.extras || []).map(x => ({ ...x, source: e.source }))].map(b => { const { extras, ...rest } = b; return rest; });
 
 /** Types possédés (quantité > 0), #93 compris : découverte ou exemplaire reçu. */
 function ownedTypes(userId) {
@@ -177,16 +230,16 @@ function forPlayer(userId) {
   if (!userId || !on) return { enabled: on, version: VERSION, caps: CAPS, bonuses: [] };
   const effects = effectMap();
   const bonuses = [];
-  for (const k of ownedTypes(userId)) if (effects.has(k)) bonuses.push(effects.get(k));
+  for (const k of ownedTypes(userId)) if (effects.has(k)) bonuses.push(..._flat(effects.get(k)));
   bonuses.sort((a, b) => (`${a.source.eventId}/${a.source.itemId}` < `${b.source.eventId}/${b.source.itemId}` ? -1 : 1));
-  return { enabled: true, version: VERSION, caps: CAPS, bonuses };
+  return { enabled: true, version: VERSION, versionV2: VERSION_V2, caps: CAPS, bonuses };
 }
 
 /** Effet d'un souvenir (fiche joueur), seulement s'il est possédé et le mode actif. */
 function effectForItem(eventId, itemId) {
   if (mode() !== 'on') return null;
   const e = effectMap().get(`${eventId}/${itemId}`);
-  return e ? { kind: e.kind, value: e.value, target: e.target, schedule: e.schedule } : null;
+  return e ? _view(e) : null;
 }
 
 // ── Simulation (moteur réel : simulateur #81 audité, PV et nature tirés séparément #32) ──
@@ -235,9 +288,43 @@ function profileGain(bonuses, { depth, base, luck = 0 }, { caps = CAPS, types = 
 
 /** Somme brute (sans plafond) d'un ensemble, pour montrer ce que le plafond retient. */
 function rawSums(bonuses) {
-  let damage = 0, coins = 0;
-  for (const b of bonuses) (b.kind === 'damage_flat' ? (damage += Math.round(b.value * 100)) : (coins += Math.round(b.value * 100)));
-  return { damage: damage / 100, coinsPct: coins / 100 };
+  let damage = 0, coins = 0, save = 0;
+  for (const b of bonuses) {
+    const c = Math.round(b.value * 100);
+    if (b.kind === 'damage_flat') damage += c; else if (b.kind === 'coins_pct') coins += c; else if (b.kind === 'charge_save_pct') save += c;
+  }
+  return { damage: damage / 100, coinsPct: coins / 100, chargeSavePct: save / 100 };
+}
+
+/**
+ * Pioche économe (#71 × #81 v2) : effet réel sur une séance de minage manuel. Coups à `cps` par seconde
+ * pendant `minutes`, réserve pleine au départ (capacité `capacity`, 1 charge toutes les `regenSeconds` s,
+ * reprise des bonus à `resume` de la réserve). Renvoie la part des coups à pleine puissance et les blocs
+ * détruits en plus (dégâts pleins `damage` contre 1 émoussé), avec et sans `savePct` % de coups gratuits.
+ * Simulation pas à pas, déterministe (même règle que le jeu : 1 coup gratuit sur 100/x).
+ */
+function chargeSession({ capacity = 10000, regenSeconds = 2, resume = 0.1, cps = 5, minutes = 60, damage = 3, savePct = 0 } = {}) {
+  const run = pct => {
+    let charges = capacity, depleted = false, carry = 0, full = 0, dmg = 0, saved = 0;
+    const hits = Math.round(cps * minutes * 60);
+    const regenPerHit = 1 / cps / regenSeconds;
+    for (let i = 0; i < hits; i++) {
+      charges = Math.min(capacity, charges + regenPerHit);
+      if (depleted && charges >= Math.max(1, Math.ceil(resume * capacity))) depleted = false;
+      if (!depleted && charges >= 1) {
+        const st = MicroBonus.chargeSaveStep(carry, pct);
+        carry = st.carry;
+        if (st.free) saved++; else charges -= 1;
+        if (charges < 1) depleted = true;
+        full++; dmg += damage;
+      } else dmg += 1;
+    }
+    return { hits, full, saved, dmg };
+  };
+  const a = run(0), b = run(Math.min(savePct, CAPS.chargeSavePct));
+  const r2 = v => Math.round(v * 100) / 100;
+  return { hits: a.hits, fullPct0: r2(a.full / a.hits * 100), fullPct1: r2(b.full / b.hits * 100), saved: b.saved,
+    moreDamagePct: r2((b.dmg / a.dmg - 1) * 100) };
 }
 
 /** Catalogue complet : un effet par souvenir des événements publics, avec gain réel en chiffres. */
@@ -263,9 +350,9 @@ function catalog({ withGain = true } = {}) {
       const names = _json(it.names, {});
       const row = { eventId: ev.id, itemId: it.id, icon: it.icon, name: names.fr || it.id, rarity: it.rarity, chancePct: it.chance_pct,
         enabled: !!it.enabled, proposal: !!it.proposal, owners: owners.get(k) || 0,
-        effect: e ? { kind: e.kind, value: e.value, target: e.target, schedule: e.schedule } : null,
+        effect: e ? _view(e) : null,
         texts: e ? Object.fromEntries(['fr', 'en', 'nl', 'es'].map(l => [l, MicroBonus.describe(e, l, { categories: CAT_NAMES[l] })])) : null };
-      if (e && withGain) row.gain = ref.map(p => ({ profile: p.key, ...profileGain([e], p, { types }) }));
+      if (e && withGain) row.gain = ref.map(p => ({ profile: p.key, ...profileGain(_flat(e), p, { types }) }));
       items.push(row);
     }
     out.push({ id: ev.id, icon: ev.icon, name: evNames.fr || ev.id, status: ev.status, startsAt: ev.starts_at, endsAt: ev.ends_at, items });
@@ -303,7 +390,7 @@ function simulate({ counts = COUNTS, profiles = PROFILES } = {}) {
   const table = [];
   for (const n of counts) {
     for (const [order, list] of Object.entries(orders)) {
-      const set = list.slice(0, n).map(r => r.e);
+      const set = list.slice(0, n).flatMap(r => _flat(r.e));
       const raw = rawSums(set);
       const res = { count: Math.min(n, list.length), order, raw, profiles: {} };
       for (const p of profiles) res.profiles[p.key] = { capped: profileGain(set, p, { types }), uncapped: profileGain(set, p, { types, caps: { damage: 1, coinsPct: 5 } }) };
@@ -314,13 +401,26 @@ function simulate({ counts = COUNTS, profiles = PROFILES } = {}) {
   return { profiles, counts, total: rows.length, table, worstBlocksPct: worst };
 }
 
+/** Séances repères de la pioche économe (#71 réglages réels) : 0,5 / 1 / 2 / 3 % (plafond). */
+function chargeSaveTable() {
+  let cfg = { capacity: 10000, regenSeconds: 2, resumeThreshold: 0.1 };
+  try { const s = require('./pickaxeCharges').getSettings(); cfg = { capacity: s.capacity, regenSeconds: s.regenSeconds, resumeThreshold: s.resumeThreshold }; } catch (_) { /* défauts */ }
+  const sessions = [
+    { key: 'calme', label: 'Joueur calme (2 coups/s, 30 min)', cps: 2, minutes: 30 },
+    { key: 'actif', label: 'Joueur actif (5 coups/s, 1 h)', cps: 5, minutes: 60 },
+    { key: 'intensif', label: 'Séance intensive (8 coups/s, 2 h)', cps: 8, minutes: 120 },
+  ];
+  return { config: cfg, rows: sessions.map(s => ({ ...s, cells: [0.5, 1, 2, 3].map(savePct => ({ savePct,
+    ...chargeSession({ capacity: cfg.capacity, regenSeconds: cfg.regenSeconds, resume: cfg.resumeThreshold, cps: s.cps, minutes: s.minutes, damage: 3, savePct }) })) })) };
+}
+
 function adminView() {
   return {
-    mode: mode(), version: VERSION, caps: CAPS, bareme: BAREME,
+    mode: mode(), version: VERSION, versionV2: VERSION_V2, caps: CAPS, bareme: BAREME, baremeV2: BAREME_V2_EXTRAS, chargeSave: chargeSaveTable(),
     catalog: catalog(), simulation: simulate(),
     log: conn().prepare('SELECT * FROM souvenir_effect_log ORDER BY id DESC LIMIT 20').all(),
   };
 }
 
 module.exports = { init, sync, mode, setMode, forPlayer, effectForItem, effectMap, catalog, simulate, profileGain, adminView,
-  EffectError, BAREME, VERSION, CAPS, MODE_KEY, PROFILES, CAT_NAMES };
+  EffectError, BAREME, BAREME_V2_EXTRAS, VERSION, VERSION_V2, CAPS, MODE_KEY, PROFILES, CAT_NAMES, chargeSession, chargeSaveTable, rawSums };

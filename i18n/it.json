@@ -2127,6 +2127,13 @@
    "by": "claude-opus-5-5",
    "at": "2026-12-04T12:19:56.924Z"
   },
+  "events.bonus_carry": {
+   "text": "{v} moneta in riserva (accreditata appena arriva a 1)",
+   "src": "65bafcb78591",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.148Z"
+  },
   "events.bonus_count": {
    "text": "{n} ricordo/i con un bonus.",
    "src": "02833912d8fe",
@@ -2162,12 +2169,47 @@
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-04T17:00:00.000Z"
   },
-  "events.bonus_rule": {
-   "text": "Un solo bonus per tipo di ricordo, anche con più esemplari. Totale limitato a +{dmg} danno per colpo e +{coins}% di monete.",
-   "src": "d281a9944758",
+  "events.bonus_now_save": {
+   "text": "Piccone parsimonioso: il {save}% dei colpi a piena potenza non consuma carica.",
+   "src": "38fc08f0e1e7",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #81)",
-   "at": "2026-12-04T17:00:00.000Z"
+   "at": "2026-12-05T15:09:48.148Z"
+  },
+  "events.bonus_raw_coins": {
+   "text": "Monete: +{raw}% in totale, limitate a +{cap}%",
+   "src": "ad9819ac6e6d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.148Z"
+  },
+  "events.bonus_raw_dmg": {
+   "text": "Danni: +{raw} in totale, limitati a +{cap}",
+   "src": "427684fdf05b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.148Z"
+  },
+  "events.bonus_raw_save": {
+   "text": "Piccone parsimonioso: {raw}% in totale, limitato a {cap}%",
+   "src": "9700d38fe10e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.148Z"
+  },
+  "events.bonus_rule": {
+   "text": "Un solo bonus per tipo di souvenir, anche con più esemplari. Totale limitato a +{dmg} danno per colpo, +{coins}% di monete e {save}% di colpi senza carica.",
+   "src": "1e84b820ad7f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.147Z"
+  },
+  "events.bonus_saved": {
+   "text": "{n} carica/cariche già risparmiate",
+   "src": "78e9d755c45f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.148Z"
   },
   "events.bonus_title": {
    "text": "✨ Bonus dei tuoi ricordi",
@@ -3854,6 +3896,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "notif.charge_saved_float": {
+   "text": "✨ carica risparmiata",
+   "src": "3c49046af013",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.153Z"
+  },
   "notif.chest_float": {
    "text": "📦 FORZIERE!",
    "src": "3b3ff3da2085",
@@ -3965,6 +4014,27 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "notif.souvenir_coin_acc": {
+   "text": "✨ +{part} (riserva {carry})",
+   "src": "d20893ef5601",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.149Z"
+  },
+  "notif.souvenir_coin_credit": {
+   "text": "✨ +{part} → +{n} 💰",
+   "src": "a0e23c303805",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.152Z"
+  },
+  "notif.souvenir_lt": {
+   "text": "< {v}",
+   "src": "5ea578ba9574",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.152Z"
   },
   "pickaxe.blunt": {
    "text": "🪫 Piccone spuntato: 1 danno per colpo — bonus di nuovo attivi tra {time}",
@@ -5500,11 +5570,11 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "settings.precise_hint": {
-   "text": "Danni e PV con i decimali (es. 1,25). Disattivato: valori arrotondati all'intero; i danni reali restano esatti.",
-   "src": "4aa602b217e1",
+   "text": "Danni e PV con i decimali, al massimo due (es. 1,25). Attivo per impostazione predefinita. Disattivato: valori arrotondati all'intero; i danni reali restano esatti.",
+   "src": "6a691cb8e2bb",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #81, relu)",
-   "at": "2026-11-05T18:57:12.241Z"
+   "by": "claude-opus-5-5 (session #81)",
+   "at": "2026-12-05T15:09:48.153Z"
   },
   "settings.precise_label": {
    "text": "Mostra i valori precisi",

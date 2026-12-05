@@ -460,7 +460,7 @@ test('HTTP : admin protégé, événement TEST planifié, objet tiré à la sauv
     assert.strictEqual((await fetch(`${BASE}/api/admin/events`)).status, 401);
     const guest = await (await fetch(`${BASE}/api/events`)).json();
     // #81 (04/12) : résumé des bonus de souvenirs ; invité → aucun bonus
-    assert.deepStrictEqual(guest, { active: [], upcoming: [], souvenirs: [], souvenirBonus: { enabled: true, caps: { damage: 0.02, coinsPct: 2 }, count: 0 } });
+    assert.deepStrictEqual(guest, { active: [], upcoming: [], souvenirs: [], souvenirBonus: { enabled: true, caps: { damage: 0.02, coinsPct: 2, chargeSavePct: 3 }, count: 0 } });
 
     const reg = await fetch(`${BASE}/api/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: 'evhttp', email: 'evhttp@example.invalid', password: 'secret123' }) });
