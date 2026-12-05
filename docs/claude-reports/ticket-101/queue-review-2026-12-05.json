@@ -1,0 +1,206 @@
+{
+ "99": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "677e0f8",
+  "lot": "parrainage bêta"
+ },
+ "98": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "f7090c6",
+  "lot": "pause promotions S49",
+  "next_action": "Contrôler la clôture S49 du lundi 07/12 01:00."
+ },
+ "96": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "433b9ba",
+  "lot": "invitation Installer Dig"
+ },
+ "95": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "c12e6a1",
+  "lot": "transfert invité → compte"
+ },
+ "94": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "109efaa",
+  "lot": "e-mails début/fin de saison",
+  "next_action": "Contrôler les e-mails end:12/start:13 après le 07/12 01:00."
+ },
+ "92": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "40ca9fb",
+  "lot": "signatures d'extensions (#92-A/B validés)"
+ },
+ "91": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "fabf0ce",
+  "lot": "lot 1 autoclickers",
+  "next_action": "Lot 2 (gigue, client modifié) après la compétition du 07–13/12."
+ },
+ "81": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "0acfbdd",
+  "lot": "bonus souvenirs v1 + pioche économe v2"
+ },
+ "77": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "87e54b0",
+  "lot": "PV réels en shadow (recette A–D validée)",
+  "next_action": "exact_hp_mode reste shadow ; enforce = décision séparée."
+ },
+ "76": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "63c84ee",
+  "lot": "#76-D aide à la correction admin"
+ },
+ "66": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "e8c345a",
+  "lot": "visuels des six coffres"
+ },
+ "65": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "7a5eb04",
+  "lot": "images IA des souvenirs"
+ },
+ "64": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "104ab86",
+  "lot": "#64-D effets des reliques"
+ },
+ "50": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "3b782db",
+  "lot": "#50-J/K validés (Discord)"
+ },
+ "48": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "730b549",
+  "lot": "#48-H auto-publication hebdo",
+  "next_action": "Packs 2027-W01 et suivants à préparer."
+ },
+ "25": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "611cf30",
+  "lot": "#25-G validé",
+  "next_action": "Lot D après lancement."
+ },
+ "93": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "a6335db",
+  "lot": "doubles des souvenirs",
+  "next_action": "Échanges entre joueurs : chantier séparé, OFF."
+ },
+ "71": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "883ce2d",
+  "lot": "10 000 charges",
+  "next_action": "Décision ouverte : limite des recharges en pièces (reco : 3/jour)."
+ },
+ "39": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "644b281",
+  "lot": "raretés visibles S49",
+  "next_action": "Décision ouverte : D1 (drops Origines)."
+ },
+ "56": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "a9e7b5e",
+  "lot": "raretés événement + Noël",
+  "next_action": "Décision ouverte : budget calendrier IA 2027."
+ },
+ "19": {
+  "status": "WAITING_OWNER",
+  "deployed_sha": "7b2ea8f",
+  "lot": "min. 3 joueurs par ligue",
+  "next_action": "Activation du paquet ligues après lancement (décision)."
+ },
+ "84": {
+  "status": "READY",
+  "next_action": "Intégrer et déployer 4648133 (4 textes FR des coffres, réversible, aucune donnée) — règle #101 §5."
+ },
+ "88": {
+  "status": "BLOCKED",
+  "owner_action": "Choisir le barème des coffres à publier (reco : S, boutique sans fragments)."
+ },
+ "49": {
+  "status": "BLOCKED",
+  "owner_action": "Choisir le barème économique à publier (reco : S)."
+ },
+ "37": {
+  "status": "BLOCKED",
+  "owner_action": "Gemmes : ajouter « chance × quantité » par bloc sans changer les valeurs (reco : oui)."
+ },
+ "34": {
+  "status": "BLOCKED",
+  "owner_action": "Premier article réel de la boutique et son prix (reco : titre honorifique à 20 pts)."
+ },
+ "30": {
+  "status": "BLOCKED",
+  "owner_action": "Délai entre deux gains au concours : 0 ou 4 saisons (reco : 4)."
+ },
+ "27": {
+  "status": "BLOCKED",
+  "owner_action": "Vérification juridique avant tout lot de valeur réelle (rien à faire tant que les lots sont OFF)."
+ },
+ "43": {
+  "status": "BLOCKED",
+  "owner_action": "Fournisseur SMTP du jeu + DNS d'envoi (reco : Brevo UE, no-reply@mail.lodygames.com)."
+ },
+ "45": {
+  "status": "BLOCKED",
+  "owner_action": "Régie publicitaire externe : rester OFF ou confirmer la régie (reco : OFF)."
+ },
+ "59": {
+  "status": "BLOCKED",
+  "owner_action": "Activer l'italien pour tous après la relecture du collègue (reco : oui)."
+ },
+ "67": {
+  "status": "BLOCKED",
+  "owner_action": "Garder ou retirer les 5 pictogrammes appliqués en jeu le 10/11 (choix visuel du propriétaire)."
+ },
+ "68": {
+  "status": "BLOCKED",
+  "owner_action": "Barème du bonus « trois missions » (reco : paliers proposés)."
+ },
+ "74": {
+  "status": "BLOCKED",
+  "owner_action": "Cadence maximale de frappe : 10, 12 ou 15 coups/s (reco : 12)."
+ },
+ "75": {
+  "status": "BLOCKED",
+  "owner_action": "Masquer le bouton joueur « Réinitialiser la partie » pendant la bêta (reco : oui)."
+ },
+ "85": {
+  "status": "BLOCKED",
+  "owner_action": "Fragments contre de l'argent : scénario 1 (lot de bienvenue) ou 2 (aucun) — reco : 2."
+ },
+ "36": {
+  "status": "BLOCKED",
+  "owner_action": "Installer en sudo le drop-in d'envoi S3 (commandes dans le ticket)."
+ },
+ "52": {
+  "status": "BLOCKED",
+  "owner_action": "Après lancement — stocks et bâtiments : permanents plafonnés ou saisonniers ?"
+ },
+ "53": {
+  "status": "BLOCKED",
+  "owner_action": "Après lancement — statut OG : variante A, B ou A+B (reco : A+B) ?"
+ },
+ "54": {
+  "status": "BLOCKED",
+  "owner_action": "Après lancement — définition du bonus +0,1 des pioches du top (reco : dégâts ×1,1 rares)."
+ },
+ "55": {
+  "status": "BLOCKED",
+  "owner_action": "Après lancement — NFT : rien, pioches numérotées hors blockchain, ou NFT ?"
+ },
+ "58": {
+  "status": "BLOCKED",
+  "owner_action": "Après lancement — ordre mesure → records → découvertes → objectifs ?"
+ },
+ "82": {
+  "status": "BLOCKED",
+  "owner_action": "Après lancement — lancer l'étude détaillée des équipes ?"
+ }
+}

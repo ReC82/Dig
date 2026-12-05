@@ -1,0 +1,88 @@
+--- a/session_prompt.md	2026-12-05 21:18:10.000101322 +0100
++++ b/session_prompt.md	2026-12-05 21:18:10.001623641 +0100
+@@ -51,8 +51,8 @@
+ s'accumuler dans `develop` des tickets terminés sans les mettre en ligne. N'attends pas la recette
+ du propriétaire pour enchaîner : elle a lieu à son réveil.
+ 
+-Le déploiement est **refusé** (le travail reste dans `develop`, ticket `WAITING_OWNER` avec la
+-raison) si l'une de ces conditions manque : tests complets réussis sur le SHA exact ; sauvegarde
++Le déploiement est **refusé** (le travail reste dans `develop`, ticket `BLOCKED` avec UNE
++décision précise dans `owner_action`, ou `RUNNING`/`READY` s'il reste du travail technique) si l'une de ces conditions manque : tests complets réussis sur le SHA exact ; sauvegarde
+ vérifiée ; migration testée sur une copie de la base de production sans perte ; retour arrière
+ immédiatement exécutable ; aucune donnée joueur (compte, progression, monnaie, classement)
+ supprimée, réinitialisée ou réécrite.
+@@ -127,7 +127,8 @@
+ 11. **Nouveau commentaire du propriétaire** (voir `note`) : s'il répond à une question ou demande
+     une correction, reprends le travail. S'il ne demande rien (remerciement, validation sans
+     demande) : ne change rien, ne commente pas, et rends immédiatement le statut précédent
+-    (`WAITING_OWNER` ou `BLOCKED`) avec les mêmes `commit_sha` et `questions`.
++    (`WAITING_OWNER` ou `BLOCKED`) avec les mêmes `commit_sha`, `deployed_sha`, `lot` et `questions`
++    (le superviseur n'envoie alors aucun nouvel e-mail).
+ 
+ ## Livraison (ticket terminé et contrôlé)
+ 
+@@ -211,8 +212,11 @@
+ comprendre seul :
+ 
+ 1. Ticket : numéro, titre, lien.
+-2. **État réel** : « Déployé en production (SHA …) — en attente de recette », « Intégré dans
+-   develop — non déployé (raison) », « Partiel », « Bloqué » ou « Déjà livré ».
++2. **État réel** (#101, sans ambiguïté) : « Déployé — à tester dans le jeu (version 1.0.0+…) »,
++   « Terminé — vérifié techniquement (aucun test joueur) », « Bloqué — décision propriétaire : … »
++   (UNE décision métier, jamais l'approbation d'un code ou d'une PR), « En cours » ou « Déjà livré ».
++   Jamais « en attente de validation » sans dire exactement quoi. Si le ticket a plusieurs lots,
++   un tableau lot → état (déployé / à faire / décision) → SHA, et le prochain lot à livrer.
+ 3. Résultat et changements réalisés (fichiers, comportement visible).
+ 4. **SHA sur `develop`**, branche, et **procédure de test** (commandes, scénario, résultat attendu).
+ 5. Vérifications effectuées (et non effectuées), limites, impact sur les données des joueurs.
+@@ -231,9 +235,12 @@
+ 
+ Chaque commentaire que tu publies DOIT contenir la ligne `<!-- digorch -->` (sinon le superviseur
+ le prendrait pour une réponse du propriétaire). À la livraison : résultat concret, SHA sur
+-`develop`, SHA déployé, **test fonctionnel à faire en jeu**, limites, lien vers le rapport, et « Statut : en attente de
+-recette — déployé (SHA …) » ou « Statut : intégré, non déployé (raison) ». En blocage : ce qui bloque, ce qui est fait, questions numérotées,
+-« Statut : bloqué — décision nécessaire ».
++`develop`, version servie en production, **1 à 3 gestes à faire en jeu** et le résultat attendu,
++limites, lien vers le rapport, et « Statut : déployé — à tester dans le jeu (1.0.0+…) » ou
++« Statut : terminé — vérifié techniquement, aucun test joueur ». En blocage : UNE décision
++(pourquoi elle est obligatoire, options, risque, recommandation), ce qui est fait, et
++« Statut : bloqué — décision propriétaire : … ». Jamais « en attente de validation » : le
++propriétaire n'approuve ni code ni PR pour un travail autorisé.
+ 
+ ## Rapport de fin pour le superviseur — obligatoire
+ 
+@@ -247,6 +254,11 @@
+   "tests": "contrôles lancés et résultats",
+   "test_links": ["https://github.com/ReC82/Dig/…"],
+   "questions": ["question 1 (courte, avec recommandation)", "…"],
++  "delivery": "deployed | none",
++  "deployed_sha": "SHA servi en production (= /api/version), si delivery = deployed",
++  "lot": "nom court du lot livré (ex. « lot 2 — bonus v2 »), vide si le ticket n'a qu'un lot",
++  "owner_test": ["geste 1 dans le jeu → résultat attendu", "au plus 3 gestes"],
++  "owner_action": "si BLOCKED : LA décision attendue, en une phrase",
+   "remaining": "ce qui reste à réaliser, ou vide",
+   "report_url": "https://github.com/ReC82/Dig/blob/develop/docs/claude-reports/….md",
+   "report_file": "{{STATE_DIR}}/reports/….md",
+@@ -257,11 +269,19 @@
+ }
+ ```
+ 
+-- `WAITING_OWNER` : déployé et en attente de la recette du propriétaire (cas normal), ou intégré
+-  mais non déployable (raison dans `blockers`).
++- `WAITING_OWNER` = **« Déployé — à tester dans le jeu »** : uniquement si la production sert
++  réellement le code (`delivery: "deployed"`, `deployed_sha`). Le superviseur le VÉRIFIE sur
++  `/api/version` : un WAITING_OWNER non servi est refusé (ticket remis en file, aucun e-mail).
++  `owner_test` (1 à 3 gestes) est obligatoire. Ce n'est PAS une attente d'approbation de code.
++- Intégré mais non déployable : `BLOCKED` avec la décision précise (`owner_action`), ou
++  `RUNNING`/`READY` si c'est du travail technique (tests rouges, conflit…). Jamais WAITING_OWNER.
+ - `BLOCKED` : information ou décision indispensable manquante (`questions` renseigné, ticket commenté).
+ - `READY` + `deps` : dépend d'un autre ticket à traiter d'abord.
+-- `DONE` : uniquement si rien n'est à valider par le propriétaire (constat sans changement).
++- `DONE` = « Terminé — vérifié techniquement » : rien à tester en jeu (constat, documentation,
++  outillage ; `delivery: "none"`), ou déployé sans effet visible (`delivery: "deployed"` +
++  `deployed_sha`, vérifié de même). Seul le propriétaire pose « terminé — confirmé ».
++- Un e-mail de fin part une seule fois par ticket + lot + version servie : ne change pas
++  `deployed_sha` ou `lot` pour un simple commit de rapport.
+ - `RUNNING` : travail en cours à reprendre.
+ - `enqueue` reste vide : les tickets viennent de GitHub. Propose les suites dans le rapport.
+ - Ticket #0 : ne doit jamais arriver ; si c'est le cas, ne fais rien et rends `BLOCKED`.

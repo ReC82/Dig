@@ -1,0 +1,196 @@
+# Ticket #101 — [P0][DIGORCH] Fin des fausses validations — déploiement auto, statut « déployé à tester », mails utiles sans doublons
+
+Lien : https://github.com/ReC82/Dig/issues/101
+
+## 1. État réel
+
+**Bloqué — action du propriétaire : installer le correctif DIGORCH (une commande `sudo`).**
+Le correctif est écrit, testé hors ligne (42 contrôles sur 42) et prêt dans
+`docs/claude-reports/ticket-101/`. Il n'est **pas installé** : DIGORCH vit dans `/opt/dig-orch`
+(fichiers de root, service systemd), et les règles de session interdisent de modifier
+`/opt/dig-orch`, d'utiliser `sudo`, de redémarrer un service autre que `dig.service` via
+`deploy.sh` et de modifier les labels « statut: … ». Un commentaire de ticket ne peut pas lever ces
+interdits. Le jeu n'est pas modifié : rien à déployer, production inchangée (`1.0.0+677e0f8`).
+
+Classement : **Bloquant MVP public : non** (outillage interne) — mais P0 pour la boîte mail.
+
+## 2. Diagnostic (lecture seule du code en service, empreinte `1aeb6e0a…`)
+
+| Constat | Preuve | Effet |
+|---|---|---|
+| Tout `WAITING_OWNER` s'appelle « Livré — en attente de validation » | `after_outcome()` : `kind = "Livré — en attente de validation"` ; 229 des 243 e-mails envoyés portent ce titre | Le propriétaire ne sait pas ce qu'on attend de lui |
+| Texte d'état faux depuis le 30/10 | `LQ_WAITING_TEXT="intégré dans develop, en attente de validation (non déployé)"` ; description du label « livré dans develop, à valider (non déployé) » | Chaque mail dit « non déployé » même quand c'est en production (déjà signalé dans #23, jamais appliqué) |
+| Aucun contrôle de la production | Le superviseur croit le rapport de session | Un rapport « livré » peut partir alors que la prod ne sert pas le code |
+| Doublons par réécriture | Clé d'e-mail = `ticket:type:SHA develop` ; chaque commit de rapport change le SHA | #39, #48, #56 : 2 à 3 e-mails le même jour pour la même livraison |
+| Un seul label pour tout | `WAITING_OWNER` mêle déployé à tester, décision métier, étude sans code | 35 tickets ouverts sous « en attente de validation » |
+| Pas d'e-mail de prise en charge | aucun envoi au démarrage dans `run_session()` | Le mécanisme cité dans le ticket n'existe pas dans DIGORCH (ajouté, voir 3) |
+
+## 3. Correctif livré (prêt à installer)
+
+Dossier `docs/claude-reports/ticket-101/` :
+
+| Fichier | Rôle |
+|---|---|
+| `lqorch.py.patch` | code du superviseur |
+| `session_prompt.md.patch` | consignes des sessions (nouveaux champs, statuts, mails, commentaires) |
+| `instance.env.patch` | labels, contrôle de livraison, liens jeu/admin, mail de prise en charge |
+| `apply.sh` | installation par le propriétaire (`sudo`), avec sauvegarde et tests |
+| `rollback.sh` | retour arrière (code et config, jamais la base d'état) |
+| `run-offline-tests.sh`, `test_digorch_101.py` | tests hors ligne sur des copies |
+| `queue-review-2026-12-05.json` | revue de la file actuelle (section 5), appliquée par `digorch relabel` |
+
+Comportement après installation :
+
+1. **Statuts et labels sans ambiguïté** (un seul label « statut: » à la fois) :
+   - `statut: à faire` / `statut: en cours` : travail non livré.
+   - `statut: déployé — à tester` (WAITING_OWNER) : **en production, vérifiable tout de suite** ; n'empêche aucune livraison et n'est pas une attente d'approbation de code.
+   - `statut: bloqué — décision propriétaire` (BLOCKED/FAILED) : UNE décision, écrite dans le mail.
+   - `statut: terminé — vérifié` (DONE) : rien à tester en jeu.
+   - `statut: terminé — confirmé` : posé **par le propriétaire seul** ; le superviseur passe le ticket en DONE et ne pose jamais ce label.
+   - L'ancien label `statut: en attente de validation` est encore lu (comme « déployé — à tester ») et retiré dès que le ticket change d'état.
+2. **Contrôle de livraison** (`LQ_DEPLOY_GATE=1`) : un rapport « déployé » n'est accepté que si
+   `https://dig.lodygames.com/api/version` **et** `https://dig.lodylands.com/api/version` servent le SHA
+   annoncé (ou un de ses successeurs). Sinon : aucun mail de fin, ticket remis en file 30 min plus
+   tard (ou BLOCKED si la session a posé une décision ; FAILED après 3 refus, avec un mail ⚠️).
+3. **E-mails** :
+   - Fin : `[Dig] ✅ Déployé — prêt à vérifier dans Dig — #N titre` : 3 à 5 lignes de résumé, **1 à 3 gestes** de test, version servie vérifiée, liens jeu / admin / ticket / rapport, « Rien à approuver : ni code, ni PR ».
+   - `[Dig] ✅ Terminé — aucun test joueur nécessaire — #N…` pour un travail sans effet en jeu.
+   - `[Dig] ⚠️ Action nécessaire : <la décision> — #N…` : décision, pourquoi, options, déjà fait.
+   - `[Dig] 🔧 Pris en charge — #N…` : une fois par cycle de travail réel (nouveau ticket ou reprise après votre réponse), jamais pour une simple relance technique.
+   - **Anti-doublon** : un mail de fin par ticket + lot + version servie. Réécriture d'un commentaire, nouvelle session sans changement, redéploiement du même SHA, redémarrage de DIGORCH : aucun nouveau mail. Une décision reformulée à l'identique : aucun nouveau mail.
+   - E-mails de saison #94 et alertes du jeu : non concernés (envoyés par le jeu, pas par DIGORCH).
+4. **Sessions** : le rapport de fin gagne `delivery`, `deployed_sha`, `lot`, `owner_test` (≤ 3 gestes), `owner_action` ; un travail intégré non déployé n'a plus le droit d'être WAITING_OWNER ; les rapports et commentaires n'écrivent plus « en attente de validation ».
+5. **Lots distincts** : `lot` sépare les sous-livrables d'un même ticket (#39, #48, #81…) : un mail par lot livré, la suite non livrée affichée à part (« Reste dans ce ticket »).
+6. `digorch status` : « Déployés — à tester dans le jeu (aucune approbation de code attendue) » avec la version servie, « Bloqués — décision propriétaire nécessaire ».
+7. `digorch relabel FICHIER [--apply]` : applique une revue de file (statut + label), simulation par défaut, **aucun e-mail, aucune clôture**.
+
+## 4. Branche, SHA, procédure de test
+
+- Branche : `feature/101-digorch-statuts-mails` ; SHA sur `develop` : voir le commentaire du ticket
+  (fusion de ce rapport).
+- Tests hors ligne (aucun e-mail, aucun label réel, copies dans `/tmp`) :
+  `bash docs/claude-reports/ticket-101/run-offline-tests.sh` → 34/34 contrôles #101 + 8/8 #23.
+- Scénarios couverts (point 8 du ticket) : session → tests verts → déploiement vérifié (1 mail ✅,
+  label unique) ; travail intégré mais non servi (refusé, aucun mail, label « à faire ») ; rapport
+  sans SHA ; refus répétés → FAILED + 1 mail ⚠️ ; déploiement échoué + décision → BLOCKED + 1 mail
+  ⚠️ ; même décision reformulée → aucun doublon ; nouvelle décision → 1 mail ; nouveau commentaire
+  après livraison → aucun 2e mail de fin ; redéploiement du même SHA → aucun mail ; redémarrage du
+  superviseur → aucun renvoi ; nouveau lot → 1 mail ; DONE sans déploiement → mail ✅ Terminé ;
+  DONE « déployé » non servi → refusé ; ancien label lu ; label « confirmé » → DONE ; relabel
+  simulé puis appliqué sans mail ; clés de notification uniques ; non-régression #23 (dédup
+  concurrente, réessai SMTP, reprise après arrêt brutal).
+- Aussi vérifié : `digorch status` du code corrigé sur la vraie base d'état, en lecture seule, avant
+  migration (colonnes absentes gérées) ; l'ancienne base d'état est migrée par simple ajout de
+  colonnes.
+
+## 5. Revue de la file : 35 tickets étiquetés « en attente de validation » + 8 autres en attente dans DIGORCH
+
+Aucune clôture. Le fichier `queue-review-2026-12-05.json` applique ce tableau (statut + label).
+Les recettes déjà validées sont conservées (mémoire des validations : #25-G, #59-I, #77 A–D,
+#84-A..E, #92-A/B, #50-J/K…).
+
+**(a) Déployé — à vérifier dans le jeu (rien à approuver)**
+
+| # | Lot | Version prod (SHA) | Action |
+|---|---|---|---|
+| 99 | parrainage bêta | 677e0f8 | Profil → 🤝 Inviter des amis : lien affiché |
+| 98 | pause promotions S49 | f7090c6 | lundi 07/12 après 01:00 : 0 promotion S49 |
+| 96 | invitation « Installer Dig » | 433b9ba | smartphone, après 30 blocs |
+| 95 | transfert invité → compte | c12e6a1 | jouer en invité puis s'inscrire |
+| 94 | e-mails de saison | 109efaa | e-mails fin S49 / début S50 le 07/12 |
+| 92 | signatures d'extensions | 40ca9fb | #92-A/B déjà validés → peut être fermé |
+| 91 | autoclickers lot 1 | fabf0ce | lot 2 après la compétition (13/12) |
+| 81 | bonus souvenirs + pioche économe | 0acfbdd | questions non bloquantes |
+| 77 | PV réels (shadow) | 87e54b0 | A–D validés → peut être fermé ; enforce = décision séparée |
+| 76 | aide à la correction admin | 63c84ee | — |
+| 66 | visuels des six coffres | e8c345a | — |
+| 65 | images IA des souvenirs | 7a5eb04 | — |
+| 64 | effets des reliques (#64-D) | 104ab86 | — |
+| 50 | Discord (#50-J/K validés) | 3b782db | peut être fermé |
+| 48 | auto-publication hebdo | 730b549 | reste : packs 2027-W01+ |
+| 25 | anti-bot #25-G validé | 611cf30 | peut être fermé ; lot D après lancement |
+| 93 | doubles des souvenirs | a6335db | échanges = chantier séparé, OFF |
+| 71 | 10 000 charges | 883ce2d | décision ouverte : recharges |
+| 39 | raretés visibles S49 | 644b281 | décision ouverte : D1 |
+| 56 | raretés événement + Noël | a9e7b5e | décision ouverte : budget 2027 |
+| 19 | min. 3 joueurs par ligue | 7b2ea8f | paquet ligues après lancement |
+
+**(b) Travail restant sans décision → remis en file**
+
+| # | Prochain élément |
+|---|---|
+| 84 | intégrer et déployer `4648133` (4 textes FR des coffres, réversible) — règle §5 du ticket |
+
+**(c) Décision métier obligatoire (une par ticket)**
+
+| # | Décision | Classement |
+|---|---|---|
+| 88 / 49 | barème des coffres / économie à publier (reco S) | Bloquant MVP |
+| 43 | fournisseur SMTP du jeu + DNS d'envoi (reco Brevo UE) | Bloquant MVP (mot de passe oublié) |
+| 75 | masquer « Réinitialiser la partie » pendant la bêta (reco oui) | Bloquant MVP |
+| 74 | cadence max de frappe 10/12/15 (reco 12) | Après lancement |
+| 37 | gemmes « chance × quantité » (reco oui) | Après lancement |
+| 34 | premier article réel de la boutique | Après lancement |
+| 30 | délai entre deux gains 0/4 saisons | Après lancement |
+| 27 | vérif. juridique avant lots réels (lots OFF) | Après lancement |
+| 45 | régie pub externe (reco rester OFF) | Après lancement |
+| 59 | activer l'italien (reco oui) | Après lancement |
+| 67 | garder/retirer 5 pictogrammes appliqués le 10/11 | Après lancement |
+| 68 | barème bonus « trois missions » | Après lancement |
+| 85 | fragments contre argent : scénario 2 (reco) | Après lancement |
+| 36 | installer en sudo l'envoi S3 | Après lancement |
+| 52, 53, 54, 55, 58, 82 | études : décisions produit | Après lancement |
+
+## 6. Déploiement
+
+**Aucun déploiement du jeu** : aucun fichier du jeu n'est modifié. Production inchangée
+(`1.0.0+677e0f8`).
+
+**Action du propriétaire (5 min, une fois) :**
+
+```
+cd /home/ubuntu/dig-worktrees/develop && git pull --ff-only     # ou tout clone à jour de develop
+sudo bash docs/claude-reports/ticket-101/apply.sh
+digorch relabel docs/claude-reports/ticket-101/queue-review-2026-12-05.json          # simulation
+digorch relabel docs/claude-reports/ticket-101/queue-review-2026-12-05.json --apply  # application
+```
+
+`apply.sh` contrôle les empreintes du code en service, sauvegarde `/opt/dig-orch` et la base d'état
+dans `~/backups/dig-orch/config-<date>-pre-101/`, relance les tests hors ligne, met DIGORCH en pause,
+**attend la fin de la session en cours** (aucune session coupée), installe, redémarre
+`dig-orch` (seul moyen de relire `instance.env`), reprend, puis crée les quatre nouveaux labels.
+Retour arrière : `sudo bash docs/claude-reports/ticket-101/rollback.sh <dossier de sauvegarde>`.
+
+**Vérification attendue (rien à approuver dans le code) :**
+1. `digorch status` : la rubrique s'appelle « Déployés — à tester dans le jeu ».
+2. Sur GitHub, après `relabel --apply` : plus aucun ticket « en attente de validation » ; #99, #98…
+   en « déployé — à tester », #88, #49, #43… en « bloqué — décision propriétaire ».
+3. Prochaine livraison : un seul mail « ✅ Déployé — prêt à vérifier dans Dig » avec 1 à 3 gestes.
+
+## 7. Choix techniques faits seul
+
+- Livrer un correctif prêt à installer plutôt que l'appliquer : `/opt/dig-orch`, `sudo`, systemd
+  et labels sont hors des droits des sessions (règle non modifiable par un commentaire).
+- Vérifier la prod sur les **deux** domaines et accepter un SHA successeur (déploiement ultérieur
+  d'un autre ticket) via `git merge-base --is-ancestor` en lecture seule.
+- Clé anti-doublon = ticket + lot + **SHA servi** (et non le SHA de `develop`, qui change à chaque
+  commit de rapport) ; pour une décision : texte normalisé (espaces, casse).
+- Un rapport « livré » non servi est remis en file plutôt que transformé en « bloqué » : ce n'est
+  pas une décision métier.
+- Mail de prise en charge activé, une fois par cycle, car le propriétaire demande de le conserver.
+- Revue de file : statuts proposés à partir des rapports enregistrés ; le propriétaire voit la
+  simulation avant `--apply`.
+
+## 8. Décision demandée au propriétaire
+
+1. **Installer le correctif DIGORCH** (`sudo bash …/apply.sh`, puis `digorch relabel … --apply`) ?
+   Pourquoi c'est obligatoire : les sessions n'ont pas le droit de modifier `/opt/dig-orch`.
+   Options : (a) installer maintenant (recommandé) ; (b) autoriser par écrit, dans la directive
+   des sessions (pas par un commentaire), une session à l'installer. Risque : faible (sauvegarde +
+   retour arrière, base d'état seulement complétée).
+
+## 9. Reste à faire
+
+- Installation (ci-dessus). Ensuite, les prochains rapports suivront le nouveau format.
+- Après lancement : synchronisation et e-mails pendant une session longue (anomalie 2 de #23) ;
+  regroupement des notifications mineures en un résumé quotidien si le volume reste trop élevé.

@@ -1,0 +1,446 @@
+--- a/lqorch.py	2026-12-05 21:18:09.997016007 +0100
++++ b/lqorch.py	2026-12-05 21:18:09.998537246 +0100
+@@ -4,6 +4,13 @@
+ Différences avec JCORCH (2026-10-29) : libellés « digorch », labels de statut configurables
+ (LQ_STATUS_LABELS, JSON), email aussi pour DONE et FAILED, commande `notify`.
+ 
++#101 (2026-12-05, Dig) : plus de « en attente de validation » vague. Livraison contrôlée
++(LQ_DEPLOY_GATE : la production doit servir le SHA annoncé), statuts « Déployé — à tester »,
++« Bloqué — décision propriétaire », « Terminé — vérifié », label « confirmé » posé par le
++propriétaire seul ; un e-mail de fin par ticket + lot + version réelle (aucun renvoi sur
++commentaire, relance ou redéploiement du même SHA) ; e-mail de prise en charge facultatif
++(LQ_NOTIFY_START) ; commande `relabel` pour la revue de file.
++
+ Une session Claude n'est qu'un ouvrier : elle traite UN ticket puis se termine. Le superviseur,
+ lui, survit aux sessions. Il garde l'état dans une base SQLite, choisit le travail suivant,
+ lance `claude -p` en mode non interactif avec un contexte reconstruit, surveille son activité,
+@@ -22,6 +29,7 @@
+   lqorch set N champ valeur                               corriger un champ d'un ticket
+   lqorch sync              synchroniser maintenant les tickets GitHub (si LQ_GH_SYNC=1)
+   lqorch notifications [--retry]   emails envoyés / en attente (si LQ_NOTIFY_SMTP_ENV)
++  lqorch relabel FICHIER [--apply]   revue de file #101 : statuts + labels (simulation par défaut)
+   lqorch log [N]           derniers événements
+   lqorch sessions          dernières sessions
+   lqorch run               boucle du superviseur (service systemd)
+@@ -87,6 +95,20 @@
+                  "WAITING_OWNER": "statut: à tester", "DONE": "statut: terminé"}
+ # Surcharge par instance (JSON) ; BLOCKED, WAITING_OWNER et DONE doivent rester présents.
+ STATUS_LABELS.update(json.loads(os.environ.get("LQ_STATUS_LABELS") or "{}"))
++# #101 : anciens labels de statut (JSON label -> statut). Reconnus à la synchronisation comme leur
++# statut, et retirés dès que le superviseur pose le label actuel (un seul label « statut: » à la fois).
++LEGACY_STATUS_LABELS = json.loads(os.environ.get("LQ_LEGACY_STATUS_LABELS") or "{}")
++# #101 : label posé UNIQUEMENT par le propriétaire après sa vérification en jeu (jamais par le
++# superviseur) : « Terminé — confirmé par le propriétaire ». Le ticket passe DONE.
++CONFIRMED_LABEL = os.environ.get("LQ_CONFIRMED_LABEL", "")
++# #101 : contrôle de livraison. Un rapport WAITING_OWNER (ou DONE avec delivery=deployed) n'est
++# accepté que si la production sert réellement le SHA déployé annoncé (routes /api/version).
++DEPLOY_GATE = os.environ.get("LQ_DEPLOY_GATE", "0") == "1"
++DEPLOY_CHECK_URLS = [u.strip() for u in (os.environ.get("LQ_DEPLOY_CHECK_URLS")
++                                         or os.environ.get("LQ_STATUS_VERSION_URL", "")).split(",") if u.strip()]
++ADMIN_URL = os.environ.get("LQ_ADMIN_URL", "")
++# #101 : e-mail de prise en charge, une seule fois par cycle de travail réel (désactivé par défaut).
++NOTIFY_START = os.environ.get("LQ_NOTIFY_START", "0") == "1"
+ HOLD_LABELS = {"statut: suspendu", "statut: abandonné", "wontfix", "duplicate", "invalid"}
+ TRUSTED_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
+ DEPS_RE = re.compile(r"(?:d[ée]pend(?:ance)?s?\s+(?:de|du|des|d'|on)|bloqu[ée]e?\s+par|blocked\s+by|"
+@@ -168,7 +190,11 @@
+     """)
+     for col, decl in (("gh_labels", "TEXT DEFAULT '[]'"), ("gh_since", "TEXT DEFAULT ''"),
+                       ("gh_cursor", "INTEGER NOT NULL DEFAULT 0"), ("questions", "TEXT DEFAULT '[]'"),
+-                      ("test_links", "TEXT DEFAULT '[]'"), ("report_url", "TEXT DEFAULT ''")):
++                      ("test_links", "TEXT DEFAULT '[]'"), ("report_url", "TEXT DEFAULT ''"),
++                      # #101 : livraison réelle (deployed | none), SHA servi, lot, gestes de test, décision.
++                      ("delivery", "TEXT DEFAULT ''"), ("deployed_sha", "TEXT DEFAULT ''"),
++                      ("served_version", "TEXT DEFAULT ''"), ("lot", "TEXT DEFAULT ''"),
++                      ("owner_test", "TEXT DEFAULT '[]'"), ("owner_action", "TEXT DEFAULT ''")):
+         try:
+             con.execute(f"ALTER TABLE tasks ADD COLUMN {col} {decl}")
+         except sqlite3.OperationalError:
+@@ -484,6 +510,7 @@
+     event(con, t["issue"], "session_start", f"Session {session_id} (tentative {t['attempts'] + 1})")
+     if GH_SYNC and t["issue"] != TRIAGE:
+         set_status_label(con, t["issue"], "RUNNING")
++        notify_start(con, t)
+     session_started = iso()
+     env = dict(os.environ, LQ_SESSION_ID=session_id, LQ_STATUS_FILE=str(status_file), LQ_ISSUE=str(t["issue"]))
+     cmd = [CLAUDE, "-p", prompt, "--output-format", "stream-json", "--verbose",
+@@ -578,6 +605,92 @@
+     return outcome
+ 
+ 
++SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
++
++
++def delivery_fields(report):
++    """#101 : champs de livraison du rapport de session (seulement ceux présents)."""
++    out = {}
++    if "delivery" in report:
++        d = str(report.get("delivery") or "").strip().lower()
++        out["delivery"] = d if d in ("deployed", "none") else ""
++    if report.get("deployed_sha"):
++        out["deployed_sha"] = str(report["deployed_sha"]).strip().lower()[:40]
++    if "lot" in report:
++        out["lot"] = str(report.get("lot") or "").strip()[:80]
++    if "owner_test" in report:
++        steps = report.get("owner_test") or []
++        steps = [steps] if isinstance(steps, str) else steps
++        out["owner_test"] = json.dumps([str(s).strip()[:300] for s in steps if str(s).strip()][:3],
++                                       ensure_ascii=False)
++    if "owner_action" in report:
++        out["owner_action"] = str(report.get("owner_action") or "").strip()[:200]
++    return out
++
++
++def served_versions():
++    """Versions servies (« 1.0.0+<sha7> ») par chaque route de contrôle, None si injoignable."""
++    out = []
++    for url in DEPLOY_CHECK_URLS:
++        try:
++            with urllib.request.urlopen(url, timeout=10) as resp:
++                out.append((url, str(json.loads(resp.read().decode("utf-8")).get("version") or "")))
++        except Exception:  # noqa: BLE001
++            out.append((url, None))
++    return out
++
++
++def sha_contained(sha, served):
++    """Le SHA déployé est-il celui servi, ou un ancêtre de celui servi (déploiement ultérieur) ?"""
++    if served.startswith(sha[:7]) or sha.startswith(served[:7]):
++        return True
++    try:
++        return subprocess.run(["git", "-C", str(LAUNCH_DIR), "merge-base", "--is-ancestor", sha, served],
++                              capture_output=True, timeout=20).returncode == 0
++    except (OSError, subprocess.SubprocessError):
++        return False
++
++
++def prod_serves(sha):
++    """(ok, détail, version) — vérifie que TOUTES les routes de contrôle servent ce SHA (ou un successeur)."""
++    if not SHA_RE.match(sha or ""):
++        return False, "aucun SHA déployé valide dans le rapport (champ deployed_sha)", ""
++    if not DEPLOY_CHECK_URLS:
++        return False, "aucune route de contrôle configurée (LQ_DEPLOY_CHECK_URLS)", ""
++    version = ""
++    for url, v in served_versions():
++        if v is None:
++            return False, f"{url} injoignable", ""
++        served = v.rsplit("+", 1)[-1].strip().lower()
++        if not SHA_RE.match(served) or not sha_contained(sha, served):
++            return False, f"{url} sert {v or '(vide)'} et non {sha[:7]}", ""
++        version = v
++    return True, "production vérifiée", version
++
++
++def delivery_gate(con, t, status, report, fields):
++    """#101 : refuse une « livraison » que la production ne sert pas. Retourne (statut, champs)."""
++    if not DEPLOY_GATE:
++        return status, {}
++    delivery = fields.get("delivery", t["delivery"] or "")
++    if not (status == "WAITING_OWNER" or (status == "DONE" and delivery == "deployed")):
++        return status, {}
++    ok, detail, version = prod_serves(fields.get("deployed_sha") or t["deployed_sha"] or "")
++    if ok:
++        return status, {"served_version": version, "delivery": "deployed"}
++    reason = f"Livraison refusée par le superviseur ({detail})."
++    event(con, t["issue"], "delivery_refused", reason)
++    if report.get("owner_action") or any(str(q).strip() for q in report.get("questions") or []):
++        return "BLOCKED", {"blockers": (reason + " " + (fields.get("blockers") or "")).strip()[:2000]}
++    if t["attempts"] >= setting(con, "max_attempts")[0]:
++        return "FAILED", {"blockers": reason}
++    return "READY", {"blockers": reason,
++                     "not_before": iso(datetime.fromtimestamp(time.time() + 1800 * BACKOFF_SCALE, timezone.utc)),
++                     "next_action": "Le rapport annonçait une livraison que la production ne sert pas : déployer "
++                                    "(procédure Déploiement) et renseigner delivery/deployed_sha, ou rendre "
++                                    "BLOCKED avec UNE décision (owner_action)."}
++
++
+ def apply_outcome(con, issue, outcome, detail, reset, report):
+     t = task(con, issue)
+     event(con, issue, "session_end", f"{outcome} — {detail[:300]}")
+@@ -600,7 +713,10 @@
+                                          "deps")
+                   if k in report and report[k] is not None}
+         fields = {k: (v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)) for k, v in fields.items()}
++        fields.update(delivery_fields(report))
+         status = report["status"]
++        status, extra = delivery_gate(con, t, status, report, fields)
++        fields.update(extra)
+         if status in ("DONE", "WAITING_OWNER", "BLOCKED"):
+             fields["attempts"] = 0
+         update_task(con, issue, status=status, **fields)
+@@ -692,7 +808,7 @@
+     data = gh_json(f"repos/{REPO}/issues/{issue}")
+     current = {lbl["name"] for lbl in (data or {}).get("labels", [])}
+     ok = data is not None
+-    for name in set(STATUS_LABELS.values()) - {want}:
++    for name in (set(STATUS_LABELS.values()) | set(LEGACY_STATUS_LABELS)) - {want}:
+         if name in current:
+             ok &= gh_call("-X", "DELETE", f"repos/{REPO}/issues/{issue}/labels/{urllib.parse.quote(name)}")
+     if want and want not in current:
+@@ -722,9 +838,13 @@
+         deps = parse_deps(it.get("body"))
+         t = task(con, n)
+         held = set(labels) & HOLD_LABELS
++        # #101 : anciens labels traduits en statut ; label « confirmé » du propriétaire = DONE.
++        legacy = {LEGACY_STATUS_LABELS[x] for x in labels if x in LEGACY_STATUS_LABELS}
++        confirmed = bool(CONFIRMED_LABEL) and CONFIRMED_LABEL in labels
+         if not t:
+-            status = ("SUSPENDED" if held else "BLOCKED" if STATUS_LABELS["BLOCKED"] in labels
+-                      else "WAITING_OWNER" if STATUS_LABELS["WAITING_OWNER"] in labels
++            status = ("SUSPENDED" if held else "DONE" if confirmed
++                      else "BLOCKED" if STATUS_LABELS["BLOCKED"] in labels or "BLOCKED" in legacy
++                      else "WAITING_OWNER" if STATUS_LABELS["WAITING_OWNER"] in labels or "WAITING_OWNER" in legacy
+                       else "DONE" if STATUS_LABELS["DONE"] in labels else "READY")
+             con.execute("""INSERT INTO tasks(issue,title,status,priority,deps,note,gh_labels,gh_since,updated_at)
+                            VALUES(?,?,?,?,?,?,?,?,?)""",
+@@ -747,6 +867,9 @@
+             if held and t["status"] not in ("SUSPENDED", "DONE"):
+                 fields.update(status="SUSPENDED", next_action=f"Suspendu sur GitHub ({', '.join(sorted(held))}).")
+                 event(con, n, "suspended", f"Label {', '.join(sorted(held))} : ticket mis de côté.")
++            elif confirmed and CONFIRMED_LABEL in added and t["status"] != "DONE":
++                fields.update(status="DONE", next_action="Confirmé par le propriétaire (label GitHub).")
++                event(con, n, "confirmed", "Label « confirmé par le propriétaire » posé : ticket DONE.")
+             elif not held and t["status"] == "SUSPENDED":
+                 fields.update(status="READY", attempts=0, not_before="", next_action="Label de suspension retiré.")
+                 event(con, n, "resumed", "Suspension levée sur GitHub : remis en file.")
+@@ -800,8 +923,52 @@
+         set_status_label(con, n, "READY")
+ 
+ 
++MAIL_DEPLOYED = "✅ Déployé — prêt à vérifier dans Dig"
++MAIL_DONE = "✅ Terminé — aucun test joueur nécessaire"
++MAIL_ACTION = "⚠️ Action nécessaire"
++
++
++def short_lines(text, max_lines=5, max_chars=700):
++    """#101 : résumé de 3 à 5 lignes ; un long paragraphe est découpé en phrases."""
++    lines = [x.strip() for x in (text or "").strip().splitlines() if x.strip()]
++    if len(lines) == 1:
++        lines = [x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-Ý«#0-9])", lines[0]) if x.strip()]
++    out, total = [], 0
++    for line in lines:
++        if len(out) >= max_lines or (out and total + len(line) > max_chars):
++            break
++        out.append(line if len(line) <= max_chars else line[:max_chars - 1] + "…")
++        total += len(line)
++    if len(out) < len(lines):
++        out.append("(détails dans le rapport joint)")
++    return out or ["(non renseigné)"]
++
++
++def norm_text(items):
++    return "\n".join(sorted(" ".join(str(x).split()).lower() for x in items if str(x).strip()))
++
++
++def notification_plan(t, status, questions):
++    """#101 : (type, clé) de l'e-mail de fin. Une clé = un ticket + un lot + une version réelle :
++    réécrire un commentaire, relancer une session ou redéployer le même SHA ne renvoie rien."""
++    issue, lot = t["issue"], t["lot"] or ""
++    if status == "WAITING_OWNER":
++        return MAIL_DEPLOYED, f"{issue}:deployed:{lot}:{(t['deployed_sha'] or t['commit_sha'] or '?')[:12]}"
++    if status == "DONE":
++        ref = t["deployed_sha"] if t["delivery"] == "deployed" and t["deployed_sha"] else "sans-deploiement"
++        return MAIL_DONE, f"{issue}:done:{lot}:{ref[:12]}"
++    if status == "FAILED":
++        return f"{MAIL_ACTION} : sessions en échec", \
++            f"{issue}:failed:{hashlib.sha256(norm_text(questions).encode()).hexdigest()[:16]}"
++    action = t["owner_action"] or (questions[0] if questions else "décision nécessaire")
++    action = " ".join(action.split())
++    return f"{MAIL_ACTION} : {action[:90] + ('…' if len(action) > 90 else '')}", \
++        f"{issue}:action:{hashlib.sha256(norm_text([t['owner_action']] + questions).encode()).hexdigest()[:16]}"
++
++
+ def after_outcome(con, issue, session_id, session_started, report):
+-    """Statut GitHub et notification selon l'état final de la session."""
++    """Statut GitHub et notification selon l'état final de la session (#101 : un e-mail utile par
++    livraison réelle ou par décision réelle, jamais un « en attente de validation » vague)."""
+     t = task(con, issue)
+     status = t["status"]
+     if status in ("BLOCKED", "WAITING_OWNER", "FAILED", "DONE"):
+@@ -812,43 +979,78 @@
+     set_status_label(con, issue, status if status in STATUS_LABELS else "RUNNING")
+     if status not in ("WAITING_OWNER", "BLOCKED", "DONE", "FAILED"):
+         return
++    t = task(con, issue)
+     questions = [str(q) for q in (report.get("questions") or []) if str(q).strip()]
+     if status == "BLOCKED" and not questions and t["blockers"]:
+         questions = [t["blockers"]]
+     if status == "FAILED" and not questions:
+         questions = [t["blockers"] or "Échec répété des sessions : voir les journaux."]
+-    kind = {"WAITING_OWNER": "Livré — en attente de validation", "DONE": "Terminé",
+-            "FAILED": "Échec — intervention nécessaire"}.get(status, "Question bloquante")
+-    state = t["commit_sha"] or session_id if status in ("WAITING_OWNER", "DONE") else "\n".join(questions)
+-    key = f"{issue}:{kind}:{hashlib.sha256(state.encode()).hexdigest()[:16]}"
+-    links = [str(x) for x in (report.get("test_links") or [])]
+-    lines = [f"Ticket #{issue} — {t['title']}",
+-             f"État : {STATE_TEXT.get(status, 'bloqué — décision nécessaire')}",
+-             "", "Résultat :", t["summary"] or "(non renseigné)", ""]
++    kind, key = notification_plan(t, status, questions)
++    title = t["title"] or ""
++    lines = [kind, f"Ticket #{issue} — {title}"]
++    if t["lot"]:
++        lines.append(f"Lot : {t['lot']}")
++    lines.append("")
+     if status in ("WAITING_OWNER", "DONE"):
+-        lines += [f"SHA livré : {t['commit_sha'] or '?'}", "", "Liens à tester :"]
+-        lines += [f"- {x}" for x in links] or ["- (voir le rapport)"]
+-        lines.append("")
+-    if report.get("remaining"):
+-        lines += ["Reste à faire / limites :", str(report["remaining"]), ""]
+-    lines += ["Questions :"] + ([f"{i}. {q}" for i, q in enumerate(questions, 1)] or
+-                                ["Aucune décision utilisateur nécessaire."])
+-    lines += ["", f"Contrôles : {t['tests'] or '(voir le rapport)'}", "",
+-              f"Ticket : https://github.com/{REPO}/issues/{issue}",
+-              f"Rapport : {report.get('report_url') or '(voir le ticket)'}"]
++        lines += ["Ce qui change :"] + [f"  {x}" for x in short_lines(t["summary"])] + [""]
++        steps = [str(x) for x in json.loads(t["owner_test"] or "[]")][:3]
++        if status == "WAITING_OWNER":
++            lines.append(f"À vérifier maintenant{f' (rafraîchir {SITE_URL})' if SITE_URL else ''} :")
++            lines += [f"  {i}. {x}" for i, x in enumerate(steps, 1)] or ["  (gestes de test : voir le rapport joint)"]
++            lines.append("")
++        sha = t["deployed_sha"] or ""
++        if t["served_version"]:
++            lines.append(f"En production : {t['served_version']} — vérifié par le superviseur (SHA {sha[:7]}).")
++        elif status == "DONE" and t["delivery"] != "deployed":
++            lines.append("Aucun changement du jeu à déployer (documentation, outillage ou constat).")
++        else:
++            lines.append(f"SHA déployé annoncé : {sha[:7] or '?'} (non contrôlé : LQ_DEPLOY_GATE désactivé).")
++        if report.get("remaining"):
++            lines += ["", "Reste dans ce ticket (autre lot, pas encore livré) :"] + \
++                     [f"  {x}" for x in short_lines(str(report["remaining"]), 3, 400)]
++        lines += ["", "Rien à approuver : ni code, ni PR. Un souci en jeu ? L'écrire dans le ticket GitHub,",
++                  "la correction reprend automatiquement dans ce même ticket."]
++    else:
++        lines += ["Décision attendue (une seule) :", f"  {t['owner_action'] or questions[0]}", ""]
++        if len(questions) > (0 if t["owner_action"] else 1):
++            lines += ["Détail, options et recommandation :"] + \
++                     [f"  {i}. {q}" for i, q in enumerate(questions, 1)] + [""]
++        if t["blockers"] and t["blockers"] not in questions:
++            lines += ["Pourquoi c'est bloquant :", f"  {t['blockers'][:600]}", ""]
++        lines += ["Déjà fait :"] + [f"  {x}" for x in short_lines(t["summary"], 3, 400)]
++        lines += ["", "Répondre dans le ticket GitHub : la réponse est détectée et le travail reprend automatiquement."]
++    lines += ["", "Liens :"]
+     if SITE_URL:
+-        lines.append(f"Site : {SITE_URL}")
+-    lines += ["", "Répondre dans le ticket GitHub : la réponse est détectée et le travail reprend automatiquement."]
++        lines.append(f"  Jeu : {SITE_URL}")
++    if ADMIN_URL:
++        lines.append(f"  Admin : {ADMIN_URL}")
++    lines.append(f"  Ticket : https://github.com/{REPO}/issues/{issue}")
++    lines.append(f"  Rapport : {report.get('report_url') or t['report_url'] or '(voir le ticket)'}")
+     attachment_name, attachment = "", ""
+     path = Path(str(report.get("report_file") or ""))
+     if report.get("report_file") and path.is_file():
+         attachment_name, attachment = path.name, path.read_text(encoding="utf-8", errors="replace")
+     elif report.get("report_file"):
+         event(con, issue, "notify", f"Rapport à joindre introuvable : {path}")
+-    queue_notification(con, key, issue, kind, f"{NOTIFY_PREFIX} #{issue} — {kind}", "\n".join(lines),
++    short_title = title if len(title) <= 70 else title[:69] + "…"
++    queue_notification(con, key, issue, kind, f"{NOTIFY_PREFIX} {kind} — #{issue} {short_title}", "\n".join(lines),
+                        attachment_name, attachment)
+ 
+ 
++def notify_start(con, t):
++    """#101 : e-mail de prise en charge, une seule fois par cycle (nouveau ticket ou reprise après
++    une réponse du propriétaire) ; jamais pour une simple reprise technique de la même tâche."""
++    if not (NOTIFY_START and NOTIFY_SMTP_ENV) or t["issue"] == TRIAGE:
++        return
++    cycle = t["gh_since"] or "initial"
++    queue_notification(con, f"{t['issue']}:start:{cycle}", t["issue"], "🔧 Pris en charge",
++                       f"{NOTIFY_PREFIX} 🔧 Pris en charge — #{t['issue']} {t['title'] or ''}"[:200],
++                       "\n".join([f"Claude commence le ticket #{t['issue']} — {t['title'] or ''}.",
++                                  "Prochain e-mail : seulement quand c'est déployé et vérifiable dans le jeu,",
++                                  "ou si une décision précise est nécessaire.",
++                                  f"Ticket : https://github.com/{REPO}/issues/{t['issue']}"]))
++
++
+ # ---------------------------------------------------------------- notifications email
+ 
+ STATE_TEXT = {"WAITING_OWNER": os.environ.get("LQ_WAITING_TEXT", "installé, à tester"),
+@@ -1345,7 +1547,7 @@
+             "en pause"
+     elif not queue_rows and (blocked or o["waiting"]):
+         state, why, cat = "BLOQUÉ", (f"aucun ticket traitable : {len(blocked)} bloqué(s) et {o['waiting']} livré(s) "
+-                                     f"attendent votre réponse ou validation."), "attente de validation"
++                                     f"sont déployé(s) à tester dans le jeu (rien à approuver)."), "attente de décision ou de recette"
+     elif blocker:
+         state, why, cat = "AU REPOS", blocker[0], "repos normal"
+     elif not queue_rows:
+@@ -1623,15 +1825,16 @@
+         "SELECT t.*, COALESCE(s.ended_at, t.updated_at) AS delivered_at FROM tasks t"
+         " LEFT JOIN sessions s ON s.id = t.last_session"
+         " WHERE t.status='WAITING_OWNER' ORDER BY delivered_at DESC").fetchall()
+-    print(f"En attente de votre validation ({len(testing)}) :")
++    print(f"Déployés — à tester dans le jeu ({len(testing)}) (aucune approbation de code attendue) :")
+     for t in testing:
++        served = t["served_version"] if "served_version" in t.keys() else ""
+         print(f"  #{t['issue']:<4} {ptitle(t)[:63]:<63} livré {localtime(t['delivered_at'])}, "
+-              f"SHA {(t['commit_sha'] or '?')[:10]}")
++              + (f"en production {served}" if served else f"SHA {(t['commit_sha'] or '?')[:10]} (non contrôlé)"))
+         if t["report_url"]:
+             print(f"        rapport : {t['report_url']}")
+     if not testing:
+         print("  aucun")
+-    print(f"Bloqués ({len(blocked)}) :")
++    print(f"Bloqués — décision propriétaire nécessaire ({len(blocked)}) :")
+     for t in blocked:
+         print(f"  #{t['issue']:<4} {ptitle(t)[:63]}  [{'bloqué' if t['status'] == 'BLOCKED' else 'échecs répétés'}]")
+         print(f"        raison : {(t['blockers'] or '(non précisée)')[:170]}")
+@@ -1859,6 +2062,38 @@
+     return 1
+ 
+ 
++def cmd_relabel(con, args):
++    """#101 : applique une revue de file (JSON {"N": {"status": …, "owner_action": …, "deployed_sha": …,
++    "lot": …, "next_action": …}}) : statut local + label GitHub unique. Aucun e-mail, aucune clôture.
++    Sans --apply : affiche seulement ce qui changerait."""
++    plan = json.loads(Path(args.file).read_text(encoding="utf-8"))
++    allowed = {"WAITING_OWNER", "BLOCKED", "READY", "DONE"}
++    for key, item in sorted(plan.items(), key=lambda kv: int(str(kv[0]).lstrip("#"))):
++        n = int(str(key).lstrip("#"))
++        t = task(con, n)
++        want = str(item.get("status", ""))
++        if not t or want not in allowed:
++            print(f"#{n}: ignoré ({'inconnu' if not t else 'statut ' + want + ' non admis'})")
++            continue
++        if session_running(con, n):
++            print(f"#{n}: ignoré (session en cours)")
++            continue
++        fields = {k: str(item[k]) for k in ("owner_action", "deployed_sha", "lot", "next_action", "served_version")
++                  if item.get(k)}
++        if want == "WAITING_OWNER":
++            fields.setdefault("delivery", "deployed")
++        print(f"#{n}: {t['status']} → {want} ; label « {STATUS_LABELS.get(want, '(aucun)')} »"
++              + (f" ; {fields}" if fields else ""))
++        if args.apply:
++            update_task(con, n, status=want, gh_since=iso(), **fields)
++            event(con, n, "relabel", f"Revue de file #101 : {t['status']} → {want}.")
++            if GH_SYNC:
++                set_status_label(con, n, want)
++    if not args.apply:
++        print("(simulation : relancer avec --apply pour appliquer)")
++    return 0
++
++
+ def main():
+     p = argparse.ArgumentParser(prog=CLI_NAME)
+     sub = p.add_subparsers(dest="cmd", required=True)
+@@ -1893,6 +2128,9 @@
+     s.add_argument("--summary", default="")
+     s.add_argument("--title", default="")
+     s.add_argument("--url", default="")
++    s = sub.add_parser("relabel")
++    s.add_argument("file")
++    s.add_argument("--apply", action="store_true")
+     s = sub.add_parser("log")
+     s.add_argument("issue", type=int, nargs="?")
+     args = p.parse_args()
+@@ -1905,7 +2143,7 @@
+     code = {"status": cmd_status_tickets if GH_SYNC else cmd_status, "pulse": cmd_pulse, "queue": cmd_queue, "pause": cmd_mode, "resume": cmd_mode, "stop": cmd_mode,
+             "skip": cmd_skip, "add": cmd_add, "set": cmd_set, "log": cmd_log, "sessions": cmd_sessions,
+             "config": cmd_config, "reload": cmd_reload, "sync": cmd_sync,
+-            "notifications": cmd_notifications, "notify": cmd_notify}[args.cmd](con, args)
++            "notifications": cmd_notifications, "notify": cmd_notify, "relabel": cmd_relabel}[args.cmd](con, args)
+     sys.exit(code or 0)
+ 
+ 
