@@ -1,5 +1,95 @@
 # Ticket #39 — Collections saisonnières : objets, fiches narratives et édition admin
 
+# Mise à jour du 05/12/2026, 23 h 00 (Bruxelles) — case « Récompense secrète », objets de la semaine uniques, ? d'aide par rubrique
+
+Ticket : #39 — [P1] Collections saisonnières — objets, fiches narratives et édition admin — https://github.com/ReC82/Dig/issues/39
+Demandes traitées : deux commentaires du propriétaire du 05/12 au soir :
+- https://github.com/ReC82/Dig/issues/39#issuecomment-7445033165 (7 objets strictement uniques, grande case de récompense) ;
+- https://github.com/ReC82/Dig/issues/39#issuecomment-7445082487 (supprimer les liens d'ancrage, un « ? » d'aide par rubrique).
+
+## A (05/12 ter). État réel
+
+**Déployé en production (SHA a533a46), en attente de recette.** Classement : **Après lancement**. C'est du confort et de la lisibilité, ça ne bloque pas le MVP. La case est aussi la vitrine de #100 pour la S50 du 07/12.
+
+## B (05/12 ter). Changements visibles
+
+1. **Objets de la semaine strictement uniques.**
+   - *Audit* : tous les tirages ignoraient déjà un objet possédé (tirage du navigateur, chance croissante du serveur `collectionPity`, coffres de boutique). La base de production ne contient aucun objet de collection en plusieurs exemplaires (lecture d'une copie).
+   - *Garde ajoutée* : `Collection.add` (public/js/collection.js) ne crée plus jamais de copie. Un objet déjà possédé est refusé, sa date et sa saison d'origine restent celles de la découverte.
+   - *Affichage* : sous le titre de la série, la ligne « 7 objets différents à découvrir · un seul exemplaire de chacun » apparaît. Le total vient de la vraie série.
+   - *Fiche d'un objet de collection* : la ligne « Quantité » est retirée.
+2. **Grande case « 🎁 Récompense secrète »** (public/js/main.js `_weeklyRewardTile`, `showWeeklyRewardSheet`).
+   - *Place* : au-dessus des 7 cartes. Elle est plus large et plus haute qu'une carte, en pointillés dorés, avec un cadenas, une barre de progression et « x/7 ».
+   - *Hors compteur* : elle ne compte ni dans le « x/7 » du titre ni dans la légende de rareté, et ce n'est pas un 8e objet à miner.
+   - *Avant 7/7* : au toucher, une fiche explique la règle : « Trouve les 7 objets différents de cette semaine pour débloquer un objet exclusif et sa récompense. Ce qu'elle contient reste secret jusque-là. » Aucun type, effet, montant, fragment ni chiffre n'apparaît. Le navigateur ne reçoit d'ailleurs aucune donnée sur la récompense.
+   - *À 7/7* : « Collection complète ! La récompense secrète se débloque ici. »
+   - *Raccord #100* : le serveur fournira le trophée dans `GameState.weeklyTrophies[<id de série>] = { icon, names, descs, effect, at }`. La case et la fiche montrent alors son vrai nom, sa description, son effet et sa date. Ce chemin est vérifié dans l'essai navigateur avec un trophée fictif injecté localement.
+   - *Archives* : la case n'y apparaît que pour une collection complète.
+3. **Souvenirs du mois.**
+   - *Exemplaires* : chaque souvenir possédé affiche son nombre d'exemplaires, ×1 compris (carte et fiche « Possédé ×1 »). Au-delà, l'affichage reste « Possédé ×3 · doubles disponibles ×2 ».
+   - *Titre* : la rubrique s'intitule maintenant « 🎉 Souvenirs du mois » (pictogramme #67 « evenements » conservé).
+4. **Tête de l'onglet Collection.**
+   - *Liens retirés* : les deux gros boutons d'ancrage « Collection de la semaine » / « Souvenirs du mois » et leur espace sont supprimés. Les rubriques et leurs titres restent.
+   - *Aide* : à côté de chaque titre, un petit « ? » (même composant que les autres aides, `DigHelp`, nouvelles rubriques `weekly` et `monthly`). Il ouvre une bulle qui se ferme par ✕, Échap ou un toucher à côté. Il n'y a pas de défilement brusque ni de section repliée.
+   - *Bulle « Collection de la semaine »* : 7 objets différents, un seul exemplaire, aucun double ; les 7 débloquent la récompense secrète, dévoilée seulement à ce moment-là ; objets consultables après la saison.
+   - *Bulle « Souvenirs du mois »* : objets de l'événement, gardés après le mois. Chaque type donne un bonus permanent qui s'ajoute à ceux des autres types, mois passés compris. Seuls ces souvenirs existent en plusieurs exemplaires (limite par type) et un double ne multiplie pas le bonus. Les échanges viendront plus tard et ne sont pas encore ouverts.
+   - *Langues* : FR, EN, NL, ES et IT (pilote).
+5. **Changelog joueur** : `server/content/changelog/2026-12-05-recompense-secrete-semaine.json` (feature, minor, lien Collection, FR/EN/NL/ES). Il ne promet aucun contenu de récompense.
+
+Inchangés : chances, raretés, tirages, catalogue, rotation automatique #48, plafonds des bonus #81, doubles #93, serveur.
+
+## C (05/12 ter). SHA, branche, procédure de test
+
+- Branche `feature/39-collections-saisonnieres`, commit 80d231c ; **develop a533a46** (fusion) ; déployé **a533a46**.
+- `npm test` : **1196/1196** sur la branche, sur develop et sur la release.
+- Nouveau test `test/collection-weekly-unique-reward-39.test.js`, 6 tests : tirage sans copie, gardes serveur, textes en 5 langues sans fuite, ? partagés, case avant la grille et hors compteur, ×1.
+- Tests ajustés : `collection-catalog` (plus de n = 2), `collection-origins-archive-39n` (plus de repères), `help` (? weekly/monthly), `monthly-events-coverage` (titre « Souvenirs du mois »).
+- Essai Chromium : `test/e2e/collection-weekly-reward-39.e2e.js` (commande en tête du fichier).
+
+## D (05/12 ter). Vérifications, limites, données joueurs
+
+- **Essai Chromium sur copie de la base** puis **sur https://dig.lodygames.com** (invité, aucun compte créé : 6 comptes avant et après), en 320, 390 et 1280 px, plus EN :
+  - plus de liens d'ancrage ; ? semaine et mois présents, fermeture Échap, extérieur et ✕ ;
+  - case au-dessus de la grille et plus grande qu'une carte, toujours 7 cartes ;
+  - 0/7 verrouillée sans fuite, puis 7/7 « complète » (ajout simulé dans le navigateur seulement), puis trophée fictif affiché ;
+  - fiche d'un objet trouvé sans « Quantité » ; pas de débordement horizontal, 0 erreur JS.
+- **Données** : aucune migration, aucun changement serveur. Empreintes des 6 tables joueurs identiques avant et après démarrage sur la copie, et identiques entre la sauvegarde pré-déploiement et la base en service.
+- **Limite 1** : la popup unique « Collection terminée ! », le trophée, son bonus et le fragment relèvent de #100, pas encore livré. D'ici là, un joueur à 7/7 voit « Collection complète », sans contenu inventé.
+- **Limite 2** : la bulle « Souvenirs du mois » dit que les bonus de types distincts s'ajoutent, sans affirmer « sans plafond ». Les plafonds actuels (+0,02 / +2 % / 3 %) sont encore en service tant que #81 ne les a pas retirés (décision du 05/12 20:45 dans #81). Le bilan des bonus les affiche toujours honnêtement.
+
+## E (05/12 ter). Déploiement
+
+- SHA déployé **a533a46** (bf82e45 → a533a46, sans `npm ci`).
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261205-225651-pre-deploy-a533a46.sqlite`.
+- Après déploiement : 200 et `1.0.0+a533a46` sur les deux domaines, `quick_check` ok, journal sans erreur, empreintes identiques à la sauvegarde.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep bf82e45` puis `sudo systemctl restart dig` (aucune migration à défaire).
+
+**Test fonctionnel à faire par le propriétaire (téléphone puis PC)** :
+1. Ouvre **Collection**. En haut, plus de gros boutons « Collection de la semaine / Souvenirs du mois » : le titre « 📅 Collection de la semaine » suivi d'un petit « ? » vient directement.
+2. Touche le « ? » : une bulle explique « 7 objets différents… aucun double… récompense secrète ». Ferme-la par ✕, Échap ou en touchant à côté.
+3. Sous le titre de la S49, lis « 7 objets différents à découvrir · un seul exemplaire de chacun ». Juste dessous, la grande case dorée « 🎁 Récompense secrète » montre un cadenas et ta progression x/7. Les 7 cartes sont en dessous, rareté visible, inchangées.
+4. Touche la grande case : la fiche explique la règle sans dire ce que contient la récompense (ni fragment, ni bonus, ni chiffre).
+5. Plus bas, « 🎉 Souvenirs du mois » a aussi son « ? ». Chaque souvenir que tu possèdes affiche ×1 (ou ×2, ×3…), et sa fiche indique « Possédé ×1 ».
+6. Touche un objet de la semaine déjà trouvé : la fiche n'affiche plus « Quantité ».
+
+Résultat attendu : tout ce qui précède, et aucun changement des chances ni des objets.
+
+## F (05/12 ter). Choix techniques faits seul
+
+- **Réutilisation de `DigHelp.tipHtml`** (aide #78) plutôt qu'un nouveau composant : c'est le « composant partagé d'aide » demandé, déjà accessible et testé. Les deux nouvelles rubriques apparaissent aussi dans la fiche « Comment jouer ? ».
+- **Contrat `GameState.weeklyTrophies`** préparé pour #100. Avant 7/7, aucune donnée de récompense n'existe côté client : rien ne peut fuir par le DOM, l'API ou les traductions.
+- **Texte d'attente à 7/7** (« se débloque ici ») plutôt qu'un faux trophée. Il reste vrai avant et après #100, qui prévoit l'attribution rétroactive d'une collection complète.
+- **Pas de garde côté serveur** sur `collectionMeta.n` : l'audit montre que les tirages serveur excluent déjà les objets possédés et qu'aucune donnée de production n'est en double. Réécrire des sauvegardes aurait été une modification de données sans nécessité.
+
+## G (05/12 ter). Décisions demandées au propriétaire
+
+Aucune nouvelle décision pour ce lot. Les questions précédentes restent ouvertes : S51+ dans #48, D1 Origines, illustrations S49/S50.
+
+## H (05/12 ter). Restant à réaliser
+
+- **#100** : attribution serveur du trophée à 7/7, popup unique, fragment, bonus permanent, puis remplissage de `GameState.weeklyTrophies` (la case l'affichera sans autre changement).
+- **#81** : retrait des plafonds (décision du 05/12). Une fois fait, la bulle « Souvenirs du mois » pourra dire explicitement « sans plafond ».
+
 # Mise à jour du 05/12/2026, 14 h 40 (Bruxelles) — rareté visible sur les 7 cases de la semaine, même « ? »
 
 Ticket : #39 — [P1] Collections saisonnières — objets, fiches narratives et édition admin — https://github.com/ReC82/Dig/issues/39
