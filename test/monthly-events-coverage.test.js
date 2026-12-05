@@ -287,7 +287,8 @@ function playerPanel(payload) {
     console, Intl, Date, JSON, Math, Object, Array, Number, String, Boolean, Set, Map, Promise, setTimeout,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
     navigator: { language: 'fr-BE', languages: ['fr-BE'] },
-    UiIcons: require('../public/js/uiIcons.js'),   // pictogrammes de l'atelier (#67) : emoji d'origine ici
+    UiIcons: require('../public/js/uiIcons.js'),
+    RarityUi: require('../public/js/rarityUi.js'),   // rareté publique des cases (#56-P, 05/12)   // pictogrammes de l'atelier (#67) : emoji d'origine ici
     location: { search: '', href: 'https://dig.example/' },
     document: { documentElement: {}, querySelectorAll: () => [], getElementById: id => (id === 'events-panel' ? el : null),
       head: { appendChild: () => {} }, createElement: () => ({}) },
@@ -354,7 +355,10 @@ test('rendu joueur : panneau traduit en FR/EN/NL/ES (IT : textes du jeu traduits
   }
   const fr = (await panel.render('fr')).innerHTML;
   assert.ok(fr.includes('<div class="find-name">Clochette &quot;fêlée&quot; &amp; cie</div>'), 'nom de la carte échappé');
-  assert.ok(fr.includes('aria-label="Clochette &quot;fêlée&quot; &amp; cie"'), 'libellé accessible échappé');
+  assert.ok(fr.includes('aria-label="Clochette &quot;fêlée&quot; &amp; cie — rareté : Commun"'), 'libellé accessible échappé');
+  // #56-P (05/12) : le « ? » porte sa rareté (classe + libellé), jamais son nom
+  assert.ok(fr.includes('aria-label="Objet non découvert — rareté : Commun"'), 'rareté du « ? »');
+  assert.ok(fr.includes('class="rarity-summary"'), 'compte par rareté');
   assert.ok(!fr.includes('"fêlée"'), 'aucun guillemet brut');
   assert.ok(fr.includes('Ancien &lt;script&gt;'), 'souvenir échappé');
   assert.ok(!fr.includes('<script>') && !fr.includes('" onerror='), 'aucune injection');

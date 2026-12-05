@@ -957,10 +957,23 @@ function processSave(userId, { nowMs = Date.now(), rand = _rand } = {}) {
 
 const MAX_PENDING_DISCOVERIES = 10;
 
-/** Ce que la fenêtre affiche : image PUBLIÉE (sinon emoji), noms, rareté, événement, description courte. */
-function _discoveryView(id, ev, it, { duplicate = false, qty = 1 } = {}) {
+/**
+ * Effet en jeu réel du souvenir (#81) pour la fenêtre de découverte (décision du propriétaire du 05/12) :
+ * même source que la fiche Collection et le jeu (souvenirEffects, effet publié, mode global ON), sinon null.
+ * `effects` : table déjà lue (plusieurs découvertes), sinon lecture ponctuelle.
+ */
+function _discoveryBonus(ev, it, effects) {
+  try {
+    if (effects) { const e = effects.get(`${ev.id}/${it.id}`); return e ? { kind: e.kind, value: e.value, target: e.target, schedule: e.schedule } : null; }
+    return require('./souvenirEffects').effectForItem(ev.id, it.id);
+  } catch (_) { return null; }   // module des effets indisponible : la fenêtre s'affiche sans bonus, jamais d'erreur au minage
+}
+
+/** Ce que la fenêtre affiche : image PUBLIÉE (sinon emoji), noms, rareté, événement, description courte, bonus réel (#81). */
+function _discoveryView(id, ev, it, { duplicate = false, qty = 1, effects = null } = {}) {
+  const bonus = _discoveryBonus(ev, it, effects);
   return { discoveryId: id, eventId: ev.id, itemId: it.id, icon: it.icon, image: it.publishedImage ?? null, names: it.names, descs: it.descs,
-    rarity: it.rarity, eventIcon: ev.icon, eventNames: ev.names, ...(duplicate ? { duplicate: true, qty } : {}) };
+    rarity: it.rarity, eventIcon: ev.icon, eventNames: ev.names, ...(bonus ? { bonus } : {}), ...(duplicate ? { duplicate: true, qty } : {}) };
 }
 
 /** Enregistre une acquisition réelle à présenter (appelé DANS la transaction du tirage : tout ou rien). */
@@ -979,11 +992,15 @@ function pendingDiscoveries(userId) {
     .all(userId, MAX_PENDING_DISCOVERIES);
   const evs = new Map();
   const out = [];
+  let effects = null;
+  if (rows.length) {
+    try { const se = require('./souvenirEffects'); effects = se.mode() === 'on' ? se.effectMap() : new Map(); } catch (_) { effects = new Map(); }
+  }
   for (const r of rows) {
     if (!evs.has(r.event_id)) evs.set(r.event_id, getEvent(r.event_id));
     const ev = evs.get(r.event_id);
     const it = ev && ev.items.find(i => i.id === r.item_id);
-    if (it) out.push(_discoveryView(r.id, ev, it, { duplicate: !!r.duplicate, qty: r.qty }));
+    if (it) out.push(_discoveryView(r.id, ev, it, { duplicate: !!r.duplicate, qty: r.qty, effects }));
   }
   return out;
 }
@@ -1010,6 +1027,9 @@ function publicView(userId = null, nowMs = Date.now()) {
   const loreOf = new Map();
   const itemView = (ev, it) => {
     const at = foundAt.get(`${ev.id}/${it.id}`) ?? null;
+    // Rareté publique même pour un « ? » (décision du propriétaire du 05/12) ; rien d'autre avant découverte.
+    // `retired` : objet trouvé puis retiré du tirage → affiché au joueur, mais hors du compte par rareté.
+    const retired = !(it.enabled && !it.proposal);
     if (!at) return { id: it.id, found: false, rarity: it.rarity };
     // Image PUBLIÉE seulement (#65) : celle du brouillon n'est jamais montrée au joueur ; sinon l'emoji.
     // « Pourquoi cet objet ? » (#86) : seulement après découverte, et seulement vérifiée.
@@ -1017,6 +1037,7 @@ function publicView(userId = null, nowMs = Date.now()) {
     const lore = _publicLore(loreOf.get(ev.id)[it.id]);
     const q = inv[`${ev.id}/${it.id}`];
     return { id: it.id, found: true, foundAt: at, icon: it.icon, image: it.publishedImage, names: it.names, descs: it.descs, rarity: it.rarity, ...(lore ? { lore } : {}),
+      ...(retired ? { retired: true } : {}),
       ...(q && q.qty > 1 ? { qty: q.qty, tradeable: q.tradeable, discovered: q.discovered, copies: q.copies.slice(0, 10) } : {}) };
   };
   const active = activeFor(userId, nowMs).map(ev => ({ id: ev.id, icon: ev.icon, names: ev.names, taglines: ev.taglines, startsAt: ev.startsAt,
