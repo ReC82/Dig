@@ -2029,6 +2029,34 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "collection.rarity_aria": {
+   "text": "{name} — rarità: {rarity}",
+   "src": "038967e7937f",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T12:50:11.027Z"
+  },
+  "collection.rarity_count_aria": {
+   "text": "{rarity}: {found} trovato/i su {total}",
+   "src": "8ff251bfe931",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T12:50:11.027Z"
+  },
+  "collection.rarity_none_aria": {
+   "text": "{rarity}: nessun oggetto in questa collezione",
+   "src": "f4bcba1dda8b",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T12:50:11.027Z"
+  },
+  "collection.rarity_summary": {
+   "text": "Rarità della collezione: trovati / totale",
+   "src": "e5245e6a016f",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-05T12:50:11.027Z"
+  },
   "collection.ref_any_day": {
    "text": "Trovabile ogni giorno della settimana, non solo quel giorno.",
    "src": "7ff80ed547fe",

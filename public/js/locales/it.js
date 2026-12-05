@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 951/951 textes. Absents → français. */
+/* Italian (preview) : 955/955 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -313,6 +313,10 @@ I18n.registerLocale("it", {
   "month_none": "Nessun evento in questo momento.",
   "month_title": "🎉 Ricordi del mese",
   "quantity": "Quantità: {n}",
+  "rarity_aria": "{name} — rarità: {rarity}",
+  "rarity_count_aria": "{rarity}: {found} trovato/i su {total}",
+  "rarity_none_aria": "{rarity}: nessun oggetto in questa collezione",
+  "rarity_summary": "Rarità della collezione: trovati / totale",
   "ref_any_day": "Trovabile ogni giorno della settimana, non solo quel giorno.",
   "ref_day": "Giorno di riferimento: {date}",
   "series_origins": "Collezione delle origini",

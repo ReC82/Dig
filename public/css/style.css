@@ -1816,6 +1816,29 @@ h1 {
 .find-day { font-size: 0.52rem; color: #a3a9bb; line-height: 1.1; text-transform: capitalize; }
 .collection-week-days { margin: 0 0 6px; }
 
+/* Rareté publique des cases (#39, décision du propriétaire du 05/12 ; même rendu prévu pour #56) :
+   bordure + teinte + libellé texte sur chaque case de la collection de la semaine, trouvée ou « ? ».
+   Palette identique à .rarity-badge ; libellé ≥ 4,5:1 et bordure ≥ 3:1 sur --surface/--surface2/--bg. */
+.has-rar.rar-commun     { --rar: #9ca3af; }
+.has-rar.rar-peu-commun { --rar: #4ade80; }
+.has-rar.rar-rare       { --rar: #60a5fa; }
+.has-rar.rar-epique     { --rar: #c084fc; }
+.has-rar.rar-legendaire { --rar: #f5c518; }
+.find-card.has-rar { position: relative; border: 2px solid var(--rar);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--rar) 16%, var(--surface2)), var(--surface)); }
+.find-card.has-rar:not(.found) { border-style: dashed; }
+.find-card.has-rar:not(.found):hover, .find-card.has-rar:focus-visible { border-color: var(--rar); }
+.find-card.has-rar:not(.found) .find-icon { border-color: var(--rar); }
+.find-rar { font-size: 0.5rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; line-height: 1.1; color: var(--rar); }
+.rarity-summary { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 8px; padding: 0; }
+.rar-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 20px; font-size: 0.62rem; font-weight: 700;
+  border: 1px solid var(--rar); color: var(--rar); background: color-mix(in srgb, var(--rar) 12%, transparent); white-space: nowrap; }
+.rar-chip b { color: var(--text); font-weight: 800; }
+.rar-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rar); flex: none; }
+.rar-chip.rar-absent { border-style: dashed; color: #a3a9bb; background: none; }
+.rar-chip.rar-absent b { color: #a3a9bb; }
+@media (max-width: 360px) { .find-rar { font-size: 0.45rem; letter-spacing: 0; } .rar-chip { font-size: 0.58rem; padding: 2px 6px; } }
+
 /* Fiche d'objet (#39) */
 #find-modal {
   position: fixed;
