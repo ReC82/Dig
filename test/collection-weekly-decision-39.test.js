@@ -90,7 +90,7 @@ test('décision : brouillon périmé → rien écrit, retentée ; puis publicati
   // Périmé : le brouillon part d'une version plus ancienne
   const v1 = catalog.getPublished().version;
   conn().prepare('UPDATE collection_catalog_draft SET based_on = ? WHERE id = 1').run(v1 - 1);
-  const err = dec.applyOwnerDecisions(undefined, { now: BEFORE_MONDAY });
+  const err = dec.applyOwnerDecisions([D], { now: BEFORE_MONDAY });
   assert.strictEqual(err[0].outcome, 'error');
   assert.strictEqual(catalog.getPublished().version, v1);
   assert.ok(!catalog.getDraft().series.some(s => s.id === 'grottes_et_des'), 'transaction annulée');
@@ -98,7 +98,7 @@ test('décision : brouillon périmé → rien écrit, retentée ; puis publicati
   conn().prepare('UPDATE collection_catalog_draft SET based_on = ? WHERE id = 1').run(v1);
 
   const draftBefore = catalog.getDraft();
-  const r = dec.applyOwnerDecisions(undefined, { now: BEFORE_MONDAY });
+  const r = dec.applyOwnerDecisions([D], { now: BEFORE_MONDAY });
   assert.deepStrictEqual(r.map(x => x.outcome), ['applied']);
   const p = catalog.getPublished();
   assert.strictEqual(p.version, v1 + 1);
@@ -112,7 +112,7 @@ test('décision : brouillon périmé → rien écrit, retentée ; puis publicati
   assert.strictEqual(strip(draftAfter), strip(draftBefore));
   assert.ok(catalog.listAudit().some(a => a.action === 'publish_series' && a.details.seriesId === 'grottes_et_des' && a.details.dropsConfirmed.length === 7));
   // Jamais rejouée
-  assert.deepStrictEqual(dec.applyOwnerDecisions(undefined, { now: BEFORE_MONDAY }), []);
+  assert.deepStrictEqual(dec.applyOwnerDecisions([D], { now: BEFORE_MONDAY }), []);
   assert.strictEqual(catalog.getPublished().version, v1 + 1);
 });
 

@@ -1,0 +1,131 @@
+{
+  "pack": "semaine_2026_w49_saint_nicolas_v1",
+  "week": "2026-W49",
+  "concept": "Collection de la semaine S49 « Le Chemin de Saint-Nicolas » (30/11 → 06/12/2026), publiée le 05/12 sur décision du propriétaire (#39, issuecomment-7437489895) pour la durée restante de la semaine. Les 6 objets préparés le 23/11 sont conservés tels quels (textes, illustrations déjà appliquées) ; un 7e objet est ajouté (sainte Barbe, patronne des mineurs, 4 décembre). Un jour de référence par objet, du lundi au dimanche : inspiration seulement, les 7 objets sont trouvables jusqu'à la fin de la semaine.",
+  "series": {
+    "id": "chemin_saint_nicolas",
+    "icon": "🎁",
+    "names": { "fr": "Le Chemin de Saint-Nicolas", "en": "Saint Nicholas's Trail", "nl": "Het spoor van de Sint", "es": "El camino de San Nicolás" }
+  },
+  "items": [
+    {
+      "id": "speculoos_cavalier", "refDate": "2026-11-30", "rarity": "peu-commun", "icon": "🍪",
+      "names": { "fr": "Le spéculoos décapité", "en": "The headless speculoos", "nl": "De onthoofde speculaas", "es": "El speculoos sin cabeza" },
+      "stories": {
+        "fr": "Les spéculoos de la Saint-Nicolas sont souvent moulés en forme de personnages. Celui-ci représentait un cavalier très digne, avant qu'une souris gourmande ne lui croque la tête. Il garde depuis un air un peu étonné… enfin, on suppose.",
+        "en": "Saint Nicholas speculoos are often moulded into little figures. This one showed a very dignified rider, until a greedy mouse nibbled off his head. He has looked rather surprised ever since… or so we assume.",
+        "nl": "Sinterklaasspeculaas wordt vaak in de vorm van figuurtjes gebakken. Deze stelde een heel deftige ruiter voor, tot een snoepgrage muis zijn hoofd eraf knabbelde. Sindsdien kijkt hij nogal verbaasd… veronderstellen we.",
+        "es": "Los speculoos de San Nicolás suelen tener forma de figuritas. Este representaba a un jinete muy digno, hasta que un ratón goloso le mordisqueó la cabeza. Desde entonces tiene cara de sorpresa… o eso suponemos."
+      },
+      "context": {
+        "fr": "Semaine de la Saint-Nicolas : en Belgique, le saint dépose dans les souliers des enfants sages des figurines en chocolat et des spéculoos à son effigie, biscuits épicés pressés dans des moules en bois.",
+        "en": "Saint Nicholas week: in Belgium, the saint leaves chocolate figures and speculoos in his likeness in good children's shoes — spiced biscuits pressed into carved wooden moulds.",
+        "nl": "Sinterklaasweek: in België legt de Sint chocoladefiguurtjes en speculaas met zijn beeltenis in de schoenen van brave kinderen — kruidige koekjes, gedrukt in houten vormen.",
+        "es": "Semana de San Nicolás: en Bélgica, el santo deja en los zapatos de los niños buenos figuritas de chocolate y speculoos con su imagen, galletas especiadas prensadas en moldes de madera."
+      },
+      "sourceUrl": "https://fr.wikipedia.org/wiki/Saint-Nicolas_(f%C3%AAte)", "sourceTitle": "Wikipédia — Saint-Nicolas (fête)"
+    },
+    {
+      "id": "mandarine_voyageuse", "refDate": "2026-12-01", "rarity": "peu-commun", "icon": "🍊",
+      "names": { "fr": "La mandarine voyageuse", "en": "The travelling tangerine", "nl": "De reizende mandarijn", "es": "La mandarina viajera" },
+      "stories": {
+        "fr": "Autrefois, une mandarine dans la chaussure était un vrai trésor d'hiver. Celle-ci serait passée de chaussure en chaussure pendant un siècle sans que personne n'ose la manger. Elle est aujourd'hui officiellement trop précieuse… et un peu trop sèche.",
+        "en": "Long ago, a tangerine in your shoe was a real winter treasure. Rumour has it this one went from shoe to shoe for a century without anyone daring to eat it. Today it is officially too precious… and a little too dry.",
+        "nl": "Vroeger was een mandarijn in je schoen een echte winterschat. Deze zou een eeuw lang van schoen tot schoen zijn gegaan zonder dat iemand hem durfde op te eten. Vandaag is hij officieel te kostbaar… en een tikje te droog.",
+        "es": "Antiguamente, una mandarina en el zapato era un verdadero tesoro de invierno. Dicen que esta pasó de zapato en zapato durante un siglo sin que nadie se atreviera a comérsela. Hoy es oficialmente demasiado valiosa… y un poco demasiado seca."
+      },
+      "context": {
+        "fr": "Tradition : lors de sa tournée, saint Nicolas distribue une orange et du pain d'épices. La légende la plus connue du saint raconte qu'il offrit en secret de l'or à trois jeunes filles trop pauvres pour se marier.",
+        "en": "Tradition: on his rounds, Saint Nicholas hands out an orange and gingerbread. The saint's best-known legend tells how he secretly gave gold to three young women too poor to marry.",
+        "nl": "Traditie: op zijn ronde deelt Sint-Nicolaas een sinaasappel en peperkoek uit. De bekendste legende over de heilige vertelt hoe hij in het geheim goud gaf aan drie meisjes die te arm waren om te trouwen.",
+        "es": "Tradición: en su recorrido, san Nicolás reparte una naranja y pan de especias. Su leyenda más conocida cuenta que regaló oro en secreto a tres jóvenes demasiado pobres para casarse."
+      },
+      "sourceUrl": "https://fr.wikipedia.org/wiki/Nicolas_de_Myre", "sourceTitle": "Wikipédia — Nicolas de Myre"
+    },
+    {
+      "id": "mitre_trop_grande", "refDate": "2026-12-02", "rarity": "rare", "icon": "🧢",
+      "names": { "fr": "La mitre trop grande", "en": "The oversized mitre", "nl": "De veel te grote mijter", "es": "La mitra demasiado grande" },
+      "stories": {
+        "fr": "On raconte qu'un apprenti saint Nicolas avait commandé une mitre trois tailles trop grande. Elle lui tombait sur le nez à chaque pas, si bien qu'il a distribué les cadeaux à l'aveuglette. Les enfants ont adoré, les parents beaucoup moins.",
+        "en": "They say an apprentice Saint Nicholas once ordered a mitre three sizes too big. It slid over his nose at every step, so he handed out presents blindly. The children loved it; the parents, much less.",
+        "nl": "Men vertelt dat een leerling-Sinterklaas ooit een mijter bestelde die drie maten te groot was. Bij elke stap zakte hij over zijn neus, dus deelde hij de cadeautjes blindelings uit. De kinderen vonden het geweldig, de ouders een stuk minder.",
+        "es": "Dicen que un aprendiz de san Nicolás encargó una vez una mitra tres tallas más grande. Se le caía sobre la nariz a cada paso, así que repartió los regalos a ciegas. A los niños les encantó; a los padres, bastante menos."
+      },
+      "context": {
+        "fr": "Saint Nicolas fut évêque de Myre, en Lycie (l'actuelle Turquie), au IVe siècle : d'où la mitre et la crosse de son costume. Sa légende raconte que les évêques voulurent lui poser la mitre sur la tête malgré son humilité.",
+        "en": "Saint Nicholas was bishop of Myra, in Lycia (today's Turkey), in the 4th century — hence the mitre and crozier of his costume. Legend says the bishops insisted on placing the mitre on his head despite his humility.",
+        "nl": "Sint-Nicolaas was in de 4e eeuw bisschop van Myra, in Lycië (het huidige Turkije) — vandaar de mijter en de staf van zijn kostuum. Volgens de legende wilden de bisschoppen hem ondanks zijn nederigheid de mijter opzetten.",
+        "es": "San Nicolás fue obispo de Mira, en Licia (la actual Turquía), en el siglo IV: de ahí la mitra y el báculo de su traje. Cuenta la leyenda que los obispos quisieron ponerle la mitra pese a su humildad."
+      },
+      "sourceUrl": "https://fr.wikipedia.org/wiki/Nicolas_de_Myre", "sourceTitle": "Wikipédia — Nicolas de Myre"
+    },
+    {
+      "id": "carotte_ane_nicolas", "refDate": "2026-12-03", "rarity": "commun", "icon": "🥕",
+      "names": { "fr": "La carotte de l'âne", "en": "The donkey's carrot", "nl": "De wortel voor de ezel", "es": "La zanahoria del burro" },
+      "stories": {
+        "fr": "En Belgique et dans le nord-est de la France, les enfants laissent une carotte pour l'âne de saint Nicolas. Celle-ci n'a jamais été mangée : l'âne, rassasié après mille maisons, l'a discrètement enterrée pour plus tard.",
+        "en": "In Belgium and north-eastern France, children leave a carrot for Saint Nicholas's donkey. This one was never eaten: the donkey, full after a thousand houses, discreetly buried it for later.",
+        "nl": "In Wallonië en Noordoost-Frankrijk laten kinderen een wortel achter voor de ezel van Sint-Niklaas. Deze is nooit opgegeten: de ezel, voldaan na duizend huizen, heeft hem stiekem begraven voor later.",
+        "es": "En Bélgica y el noreste de Francia, los niños dejan una zanahoria para el burro de san Nicolás. Esta nunca se la comió nadie: el burro, lleno tras mil casas, la enterró discretamente para más tarde."
+      },
+      "context": {
+        "fr": "Tradition : chez les francophones, saint Nicolas voyage avec un âne. Les enfants lui préparent le soir du foin, de la paille ou une carotte, et un bol d'eau ou de lait devant la cheminée.",
+        "en": "Tradition: in French-speaking regions, Saint Nicholas travels with a donkey. In the evening, children leave it hay, straw or a carrot, and a bowl of water or milk by the fireplace.",
+        "nl": "Traditie: in Franstalige streken reist Sint-Nicolaas met een ezel. 's Avonds zetten de kinderen hooi, stro of een wortel klaar, en een kom water of melk bij de schouw.",
+        "es": "Tradición: en las regiones francófonas, san Nicolás viaja con un burro. Por la noche, los niños le dejan heno, paja o una zanahoria, y un cuenco de agua o leche junto a la chimenea."
+      },
+      "sourceUrl": "https://fr.wikipedia.org/wiki/Saint-Nicolas_(f%C3%AAte)", "sourceTitle": "Wikipédia — Saint-Nicolas (fête)"
+    },
+    {
+      "id": "lampe_sainte_barbe", "refDate": "2026-12-04", "rarity": "commun", "icon": "🪔",
+      "names": { "fr": "La lampe de la Sainte-Barbe", "en": "The Saint Barbara lamp", "nl": "De lamp van Sint-Barbara", "es": "La lámpara de Santa Bárbara" },
+      "stories": {
+        "fr": "Le 4 décembre, les mineurs fêtent sainte Barbe. Cette vieille lampe a été accrochée si fièrement au mur pour la fête qu'elle a oublié de redescendre avec l'équipe. Elle brille encore un peu, par principe, en attendant l'année prochaine.",
+        "en": "On 4 December, miners celebrate Saint Barbara. This old lamp was hung up on the wall so proudly for the festivities that it forgot to go back down with the shift. It still glows a little, on principle, waiting for next year.",
+        "nl": "Op 4 december vieren de mijnwerkers Sint-Barbara. Deze oude lamp werd voor het feest zo trots aan de muur gehangen dat ze vergat met de ploeg mee naar beneden te gaan. Ze brandt nog een beetje, uit principe, in afwachting van volgend jaar.",
+        "es": "El 4 de diciembre, los mineros celebran a santa Bárbara. Esta vieja lámpara se colgó con tanto orgullo en la pared para la fiesta que se olvidó de bajar con el turno. Todavía brilla un poco, por principio, esperando al año que viene."
+      },
+      "context": {
+        "fr": "4 décembre : Sainte-Barbe, fête traditionnelle des mineurs, dont elle est la patronne, notamment dans les anciens bassins houillers de Belgique et du nord de la France. On la représente parfois avec une lampe de mineur.",
+        "en": "4 December: Saint Barbara's Day, the traditional feast of miners — she is their patron saint — especially in the former coalfields of Belgium and northern France. She is sometimes depicted with a miner's lamp.",
+        "nl": "4 december: Sint-Barbara, het traditionele feest van de mijnwerkers, van wie zij de beschermheilige is, vooral in de vroegere steenkoolbekkens van België en Noord-Frankrijk. Ze wordt soms afgebeeld met een mijnlamp.",
+        "es": "4 de diciembre: Santa Bárbara, fiesta tradicional de los mineros, de quienes es patrona, sobre todo en las antiguas cuencas hulleras de Bélgica y el norte de Francia. A veces se la representa con una lámpara de minero."
+      },
+      "sourceUrl": "https://fr.wikipedia.org/wiki/Barbe_d%27H%C3%A9liopolis", "sourceTitle": "Wikipédia — Barbe d'Héliopolis"
+    },
+    {
+      "id": "chaussure_cheminee", "refDate": "2026-12-05", "rarity": "commun", "icon": "👞",
+      "names": { "fr": "La chaussure près de la cheminée", "en": "The shoe by the fireplace", "nl": "De schoen bij de schouw", "es": "El zapato junto a la chimenea" },
+      "stories": {
+        "fr": "La veille du grand jour, on dépose sa chaussure près de la cheminée. Celle-ci a été posée si loin du feu, par prudence, qu'elle a fini au fond de la mine. Elle attend toujours ses friandises, la semelle pleine d'espoir.",
+        "en": "On the eve of the big day, children put a shoe by the fireplace. This one was placed so far from the fire, just to be safe, that it ended up at the bottom of the mine. It is still waiting for its treats, its sole full of hope.",
+        "nl": "De avond voor het grote feest zet je je schoen bij de schouw. Deze werd voor de zekerheid zo ver van het vuur gezet dat hij onder in de mijn terechtkwam. Hij wacht nog altijd op zijn snoepgoed, de zool vol hoop.",
+        "es": "La víspera del gran día, se deja el zapato junto a la chimenea. Este lo pusieron tan lejos del fuego, por prudencia, que acabó en el fondo de la mina. Todavía espera sus golosinas, con la suela llena de esperanza."
+      },
+      "context": {
+        "fr": "5 décembre au soir : veille de la Saint-Nicolas. Les enfants placent leurs chaussures nettoyées près de la cheminée ; au matin du 6, ils y cherchent cadeaux et friandises. Aux Pays-Bas, c'est la « soirée des paquets » (pakjesavond).",
+        "en": "Evening of 5 December: Saint Nicholas Eve. Children put their cleaned shoes by the fireplace; on the morning of the 6th, they look for presents and treats in them. In the Netherlands, it is “presents evening” (pakjesavond).",
+        "nl": "Avond van 5 december: de vooravond van Sinterklaas. Kinderen zetten hun gepoetste schoenen bij de schouw; op de ochtend van de 6e zoeken ze er cadeautjes en snoep in. In Nederland is het pakjesavond.",
+        "es": "Noche del 5 de diciembre: víspera de San Nicolás. Los niños dejan sus zapatos limpios junto a la chimenea; la mañana del 6 buscan en ellos regalos y golosinas. En los Países Bajos es la «noche de los paquetes» (pakjesavond)."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Sinterklaas", "sourceTitle": "Wikipedia — Sinterklaas"
+    },
+    {
+      "id": "crosse_saint_nicolas", "refDate": "2026-12-06", "rarity": "legendaire", "icon": "✨",
+      "names": { "fr": "La crosse dorée du Grand Saint", "en": "The Great Saint's golden crozier", "nl": "De gouden staf van de Sint", "es": "El báculo dorado del Gran Santo" },
+      "stories": {
+        "fr": "On raconte que saint Nicolas avait planté sa crosse dans la neige pour aider son âne à grimper sur un toit glissant, puis qu'il l'a oubliée là. La neige a fondu, la crosse a glissé, et elle a creusé jusqu'ici toute seule. Elle brille encore de fierté.",
+        "en": "Legend has it that Saint Nicholas planted his crozier in the snow to help his donkey up a slippery roof, then forgot it there. The snow melted, the crozier slid, and it dug its own way down here. It still shines with pride.",
+        "nl": "Men zegt dat de Sint zijn staf in de sneeuw plantte om zijn rijdier een glad dak op te helpen, en hem daarna vergat. De sneeuw smolt, de staf gleed weg en groef zich helemaal alleen tot hier. Hij glanst nog steeds van trots.",
+        "es": "Cuenta la leyenda que san Nicolás clavó su báculo en la nieve para ayudar a su burro a subir a un tejado resbaladizo, y luego lo olvidó allí. La nieve se derritió, el báculo resbaló y excavó solo hasta aquí. Todavía brilla de orgullo."
+      },
+      "context": {
+        "fr": "6 décembre : fête de saint Nicolas, célébrée notamment en Belgique, au Luxembourg, aux Pays-Bas, en Allemagne, en Lorraine et en Alsace. La tradition situe la mort de Nicolas de Myre en 343.",
+        "en": "6 December: Saint Nicholas Day, celebrated notably in Belgium, Luxembourg, the Netherlands, Germany, Lorraine and Alsace. Tradition places the death of Nicholas of Myra in 343.",
+        "nl": "6 december: feest van Sint-Nicolaas, onder meer gevierd in België, Luxemburg, Nederland, Duitsland, Lotharingen en de Elzas. Volgens de overlevering stierf Nicolaas van Myra in 343.",
+        "es": "6 de diciembre: fiesta de San Nicolás, celebrada sobre todo en Bélgica, Luxemburgo, los Países Bajos, Alemania, Lorena y Alsacia. La tradición sitúa la muerte de Nicolás de Mira en el año 343."
+      },
+      "sourceUrl": "https://fr.wikipedia.org/wiki/Nicolas_de_Myre", "sourceTitle": "Wikipédia — Nicolas de Myre"
+    }
+  ]
+}

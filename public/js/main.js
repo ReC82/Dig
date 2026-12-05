@@ -1657,7 +1657,9 @@ function renderCollection() {
     }
     const list = document.createElement('div');
     list.className = 'collection-series-grid';
-    for (const find of g.items) {
+    // Collection de la semaine : cartes dans l'ordre des jours (lundi → dimanche) quand chaque objet a son jour
+    const ordered = g.items.every(f => f.refDate) ? [...g.items].sort((a, b) => a.refDate.localeCompare(b.refDate)) : g.items;
+    for (const find of ordered) {
       const isFound = owned(find.id);
       const card = document.createElement('button');
       card.type = 'button';

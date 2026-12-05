@@ -47,6 +47,20 @@ const OWNER_DECISIONS = [
     preset: 'croissant',
     note: 'Décision du propriétaire #39 (04/12/2026, issuecomment-7415482495) : collection de la semaine S50 « Grottes et dés », 7 objets, chance croissante',
   },
+  // #39, commentaire du propriétaire du 05/12/2026 (issuecomment-7437489895) : « publier/activer réellement
+  // les 7 objets [du Chemin de Saint-Nicolas] pour la durée RESTANTE de S49 […] sans nécessiter un clic ou
+  // une nouvelle approbation » ; « l'absence d'images ne constitue jamais un blocage ». Les 6 objets
+  // préparés le 23/11 restent tels quels dans le brouillon (textes et illustrations appliquées le 04/12
+  // conservés, ni supprimés ni recréés) ; seuls s'y ajoutent le jour de référence, le contexte, la source,
+  // le barème « chance croissante » et « trouvable ». 7e objet ajouté : lampe_sainte_barbe (4 décembre).
+  // La série reste rattachée à la saison 49 déjà en cours (fin habituelle dimanche 06/12 23:59:59 UTC) :
+  // drops dès la publication, rien d'antidaté (curseur de chance croissante recalé sans tirage).
+  {
+    id: 'issue39-s49-saint-nicolas-publish-2026-12-05',
+    file: '2026-w49-saint-nicolas.json',
+    preset: 'croissant',
+    note: 'Décision du propriétaire #39 (05/12/2026, issuecomment-7437489895) : collection de la semaine S49 « Chemin de Saint-Nicolas », 7 objets, chance croissante, durée restante de la semaine',
+  },
 ];
 
 function loadPack(file, dir = CONTENT_DIR) {
@@ -84,13 +98,17 @@ function _apply(d, pack) {
     throw new Error(`brouillon basé sur la version ${draft.basedOn}, version en vigueur ${published.version}`);
   }
   const existing = draft?.series.find(s => s.id === sid);
+  // Saison déjà rattachée dans le brouillon (ex. S49, saison en cours) : conservée ; sinon semaine du pack
   catalog.upsertDraftSeries({ ...(existing ?? { names: pack.series.names, icon: pack.series.icon, active: true }),
-    id: sid, seasonId: null, seasonWeek: pack.week });
+    id: sid, ...(existing?.seasonId != null ? { seasonId: existing.seasonId } : { seasonId: null, seasonWeek: pack.week }) });
   const inDraft = new Map((draft?.items ?? []).map(i => [i.id, i]));
   for (const it of packItems(pack, d.preset)) {
     const cur = inDraft.get(it.id);
     if (cur && cur.seriesId !== sid) throw new Error(`identifiant « ${it.id} » déjà utilisé par la série ${cur.seriesId}`);
-    catalog.upsertDraftItem(cur ? { ...cur, drop: it.drop, dropEnabled: true, active: true } : it);
+    // Objet déjà au brouillon : textes et illustration conservés ; ancrage éditorial ajouté s'il manque
+    catalog.upsertDraftItem(cur ? { ...cur, drop: it.drop, dropEnabled: true, active: true,
+      refDate: cur.refDate ?? it.refDate, context: cur.context ?? it.context,
+      sourceUrl: cur.sourceUrl ?? it.sourceUrl, sourceTitle: cur.sourceUrl ? cur.sourceTitle : it.sourceTitle } : it);
   }
   const r = catalog.publishSeries(sid, { note: d.note, expectedBasedOn: published.version, confirmDrops: true });
   // Thème #48 de la semaine : désormais porteur de cette série (affichage admin Ligues & Saisons)
