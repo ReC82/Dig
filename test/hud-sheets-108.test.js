@@ -288,7 +288,7 @@ test('fiche Pioche : 0, 1, 5, 30 et 100 bonus — rendu complet, compte exact, a
     assert.strictEqual(m.total, c.MB.clickDamage(c.GS.damage, c.GS.eventBonuses, { block: pierre, cap: c.GS.eventBonusCaps.damage }));
     if (!n) assert.match(h, /Aucun bonus/);
     else {
-      assert.match(h, n === 1 ? /Voir le bonus/ : new RegExp(`Voir les ${n} bonus`));
+      assert.match(h, n === 1 ? /Voir 1 bonus/ : new RegExp(`Voir les ${n} bonus`));
       assert.strictEqual((h.match(/class="hud-item( on)?"/g) || []).length, n);
     }
     assert.ok(!/undefined|NaN|hud\.[a-z_]+/.test(h));

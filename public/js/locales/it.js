@@ -879,7 +879,7 @@ I18n.registerLocale("it", {
   "p_total": "Prossimo colpo",
   "p_total_block": "Prossimo colpo su «{block}»",
   "see_all": {
-   "one": "Vedi il bonus",
+   "one": "Vedi {n} bonus",
    "other": "Vedi tutti i {n} bonus"
   },
   "souvenir": "Ricordo",

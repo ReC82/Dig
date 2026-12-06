@@ -126,6 +126,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await tap('[data-hud-go="relics"]');
     await pause(500);
     check(tag, 'D « Voir les reliques » → Collection', await page.evaluate(() => isViewActive('collection') && document.getElementById('hud-modal').hidden));
+    // Le coup de B a pu ouvrir un coffre (bloc tiré au hasard) : sa fenêtre de gain se ferme comme le ferait le joueur
+    await page.evaluate(() => { const c = document.getElementById('chest-modal'); if (c && !c.hidden) c.hidden = true; });
     await page.click('.nav-btn[data-view="dig"]');
 
     // E. Fiche réaliste et longue, comme sur la capture du propriétaire

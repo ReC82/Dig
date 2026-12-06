@@ -5258,13 +5258,13 @@
   },
   "hud.see_all": {
    "text": {
-    "one": "Vedi il bonus",
+    "one": "Vedi {n} bonus",
     "other": "Vedi tutti i {n} bonus"
    },
-   "src": "020b52bbea57",
+   "src": "cb9b92c12ccd",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #108, relu)",
-   "at": "2026-12-06T10:49:12.720Z"
+   "at": "2026-12-06T11:28:28.240Z"
   },
   "hud.souvenir": {
    "text": "Ricordo",
