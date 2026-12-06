@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1178/1178 textes. Absents → français. */
+/* Italian (preview) : 1188/1188 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -790,6 +790,16 @@ I18n.registerLocale("it", {
   "text": "Avvia il gioco direttamente dalla schermata Home, senza cercare il sito.",
   "title": "Installa Dig sul tuo telefono"
  },
+ "minelog": {
+  "btn": "Diario",
+  "empty": "Ancora nessun evento di scavo. Ritrovamenti, gemme, forzieri e frammenti appariranno qui.",
+  "filter_all": "Tutto",
+  "filter_aria": "Mostra",
+  "filter_mine": "⛏ Scavo",
+  "local_note": "Gli ultimi {n} messaggi utili, salvati solo su questo dispositivo (cancellati alla disconnessione). I danni non vengono registrati.",
+  "open": "Diario di scavo",
+  "title": "📜 Diario"
+ },
  "mission": {
   "break_blocks": {
    "desc": "Rompi {t} blocchi",
@@ -902,6 +912,7 @@ I18n.registerLocale("it", {
   "boost_activated": "Boost ×{mult} attivo!",
   "charge_saved_float": "✨ carica risparmiata",
   "chest_float": "📦 FORZIERE!",
+  "chest_log": "{name}: {reward}",
   "cloud_resumed": "Progressi ripresi dal server (altro dispositivo o intervento admin).",
   "cloud_save_error": "Salvataggio online impossibile per ora: i tuoi progressi restano salvati su questo dispositivo, nuovo tentativo automatico.",
   "cloud_save_restored": "Salvataggio online ripristinato.",
@@ -910,6 +921,7 @@ I18n.registerLocale("it", {
   "damage_float": "-{amount}",
   "find_drop": "{name} trovato!",
   "gem_float": "✨ GEMMA!",
+  "gem_log": "Gemma trovata: +1 💎 ({name})",
   "gems_added": "💎 +{amount}",
   "mission_done": "Missione: {parts}!",
   "quest_done": "{name} completato!",

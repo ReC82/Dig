@@ -167,6 +167,7 @@ function gameWindow({ search = '', hash = '', stored = {} } = {}) {
   const cut = (from, to) => { const a = main.indexOf(from), b = main.indexOf(to, a); assert.ok(a >= 0 && b > a, from); return main.slice(a, b); };
   Object.assign(ctx, {
     _account: { id: 1 }, isViewActive: () => false, renderEvents: () => {}, setNavBadge: () => {}, showAchievement: (...a) => calls.push(['toast', ...a]),
+    _logMineEvent: (...a) => calls.push(['log', ...a]),   // Journal du minage (#106)
     _apiFetch: async (method, url, body) => { calls.push([method, url, body]); return { ok: true, data: { discoveries: ctx.__pending || [] } }; },
   });
   vm.runInContext([

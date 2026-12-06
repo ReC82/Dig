@@ -4661,6 +4661,62 @@
    "by": "claude-opus-5-5 (session #96, relu)",
    "at": "2026-12-05T17:42:17.829Z"
   },
+  "minelog.btn": {
+   "text": "Diario",
+   "src": "87fb85425ae8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
+  },
+  "minelog.empty": {
+   "text": "Ancora nessun evento di scavo. Ritrovamenti, gemme, forzieri e frammenti appariranno qui.",
+   "src": "0e433f99caf3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
+  },
+  "minelog.filter_all": {
+   "text": "Tutto",
+   "src": "f14fe178f932",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
+  },
+  "minelog.filter_aria": {
+   "text": "Mostra",
+   "src": "a6f8ba1c0c10",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
+  },
+  "minelog.filter_mine": {
+   "text": "⛏ Scavo",
+   "src": "bf6814fbc020",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
+  },
+  "minelog.local_note": {
+   "text": "Gli ultimi {n} messaggi utili, salvati solo su questo dispositivo (cancellati alla disconnessione). I danni non vengono registrati.",
+   "src": "0200b750e56f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
+  },
+  "minelog.open": {
+   "text": "Diario di scavo",
+   "src": "901ba62190c9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
+  },
+  "minelog.title": {
+   "text": "📜 Diario",
+   "src": "ca3edfbb9e20",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
+  },
   "mission.break_blocks.desc": {
    "text": "Rompi {t} blocchi",
    "src": "f463c526e562",
@@ -5204,6 +5260,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "notif.chest_log": {
+   "text": "{name}: {reward}",
+   "src": "da70906a59e4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
+  },
   "notif.cloud_resumed": {
    "text": "Progressi ripresi dal server (altro dispositivo o intervento admin).",
    "src": "7d583d20b45b",
@@ -5259,6 +5322,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "notif.gem_log": {
+   "text": "Gemma trovata: +1 💎 ({name})",
+   "src": "daf5601bce1f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #106, relu)",
+   "at": "2026-12-06T04:16:30.452Z"
   },
   "notif.gems_added": {
    "text": "💎 +{amount}",

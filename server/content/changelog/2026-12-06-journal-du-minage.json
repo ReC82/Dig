@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-journal-du-minage",
+  "ticket": 106,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "📜",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Nouveau Journal du minage : ne rate plus un gain",
+    "en": "New mining log: never miss a reward again",
+    "nl": "Nieuw mijnlogboek: mis nooit meer een beloning",
+    "es": "Nuevo diario de minería: no te pierdas ninguna recompensa"
+  },
+  "summaries": {
+    "fr": "Les trouvailles, gemmes, coffres et fragments s'affichent maintenant en haut de l'écran pendant 5 secondes, même quand tu mines vite. Touche 📜 Journal à côté du bloc pour relire les 200 derniers événements, gardés sur cet appareil.",
+    "en": "Finds, gems, chests and fragments now show at the top of the screen for 5 seconds, even when you mine fast. Tap 📜 Log next to the block to read the last 200 events, kept on this device.",
+    "nl": "Vondsten, edelstenen, kisten en fragmenten verschijnen nu 5 seconden bovenaan het scherm, ook als je snel mijnt. Tik op 📜 Logboek naast het blok om de laatste 200 gebeurtenissen te herlezen, bewaard op dit toestel.",
+    "es": "Los hallazgos, gemas, cofres y fragmentos aparecen ahora arriba de la pantalla durante 5 segundos, aunque mines rápido. Toca 📜 Diario junto al bloque para releer los últimos 200 eventos, guardados en este dispositivo."
+  }
+}

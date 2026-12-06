@@ -1245,9 +1245,9 @@ function _onBadgesEarned(list) {
   fresh.forEach(b => _badgeToasted.add(b.id));
   if (fresh.length > 3) {
     // Plusieurs badges d'un coup (paliers repris des données déjà prouvées) : un seul message, pas une rafale
-    showAchievement('🏅', t('badges.toast_many', { n: fresh.length }), 'success');
+    showAchievement('🏅', t('badges.toast_many', { n: fresh.length }), 'success', { cat: 'mine' });
   } else {
-    fresh.forEach((b, i) => setTimeout(() => showAchievement('🏅', t('badges.toast', { name: _badgeText(b.names) || b.id }), 'success'), i * 600));
+    fresh.forEach((b, i) => setTimeout(() => showAchievement('🏅', t('badges.toast', { name: _badgeText(b.names) || b.id }), 'success', { cat: 'mine', key: `badge:${b.id}` }), i * 600));
   }
   const ids = list.map(b => b && b.id).filter(id => typeof id === 'string');
   if (ids.length) _apiFetch('POST', '/api/me/badges/seen', { ids }).catch(() => {});   // échec : renvoyé à la prochaine sauvegarde
@@ -1262,7 +1262,7 @@ function _onEventFinds(list) {
   // #56 (10/11) : chaque acquisition confirmée par le serveur ouvre la fenêtre de découverte ; repli toast sans identifiant
   list.forEach((f, i) => {
     if (Number.isSafeInteger(f && f.discoveryId)) return;
-    setTimeout(() => showAchievement(f.icon || '🎁', t('events.toast', { name: _badgeText(f.names) }), 'success'), i * 600);
+    setTimeout(() => showAchievement(f.icon || '🎁', t('events.toast', { name: _badgeText(f.names) }), 'success', { cat: 'mine' }), i * 600);
   });
   _queueDiscoveries(list.filter(f => Number.isSafeInteger(f && f.discoveryId)));
   _loadSouvenirBonuses();   // nouveau type possédé → son bonus s'applique aussitôt (#81)
@@ -1288,7 +1288,11 @@ function _queueDiscoveries(list) {
     if (!d || typeof d !== 'object') continue;
     const id = d.discoveryId;
     if (!d.preview && (!Number.isSafeInteger(id) || _discSeen.has(id))) continue;
-    if (!d.preview) _discSeen.add(id);
+    if (!d.preview) {
+      _discSeen.add(id);
+      // Journal (#106) : noté une seule fois par découverte, même si le serveur la représente (F5)
+      _logMineEvent(String(d.icon || '🎁').slice(0, 8), t('events.toast', { name: _badgeText(d.names) || d.itemId || '' }), 'success', `disc:${id}`);
+    }
     _discQueue.push(d);
   }
   _showNextDiscovery();
@@ -2168,7 +2172,7 @@ async function _claimFestive(id, attempt = 0) {
       if (DigFestive.pending && DigFestive.pending.id === id) DigFestive.pending = null;
       if (DigFestive.counts) DigFestive.counts.found += 1;
       const type = Blocks.byId(data.typeId);
-      showAchievement('🎁', t('festive.claimed_toast', { n: data.delivered, name: type ? Blocks.displayName(type) : '' }), 'success');
+      showAchievement('🎁', t('festive.claimed_toast', { n: data.delivered, name: type ? Blocks.displayName(type) : '' }), 'success', { cat: 'mine', key: `festive:${id}` });
       renderStats();
       if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
       Save.save();
@@ -2182,7 +2186,7 @@ async function _claimFestive(id, attempt = 0) {
       return;
     }
     // Vérification anti-bot, arrêt d'urgence, bloc pas encore validé : le bloc festif reviendra plus tard
-    showAchievement('🎄', t('festive.claim_later'), 'warning');
+    showAchievement('🎄', t('festive.claim_later'), 'warning', { cat: 'mine' });
   } catch (_) { /* hors ligne : le bloc festif en attente reviendra */ }
   finally { if (!retry && _festiveClaiming === id) _festiveClaiming = null; }
 }
@@ -2194,7 +2198,7 @@ function _celebrateWeeklyTrophy(tr) {
   const lang = I18n.getCurrent();
   const name = _badgeText(tr.names) || t('collection.reward_title');
   const series = (Collection.SERIES || []).find(s => s.id === tr.seriesId);
-  showAchievement('🏆', t('collection.trophy_toast', { name }), 'success');   // historique des notifications (#26)
+  showAchievement('🏆', t('collection.trophy_toast', { name }), 'success', { cat: 'mine' });   // historique des notifications (#26)
   const show = () => {
     const modal = document.getElementById('find-modal');
     if (modal && !modal.hidden) { setTimeout(show, 1500); return; }   // une autre fiche est ouverte : après
@@ -2878,6 +2882,7 @@ async function _doLogout() {
   clearTimeout(_guestRetryTimer); _guestRetryTimer = null;
   const guestBack = _restoreGuestBackup();   // partie invitée gardée sur l'appareil (#95), sinon partie vierge
   NotifLog.clear();   // appareil partagé : le joueur suivant ne voit pas l'historique (#26)
+  _updateMinelogDot();
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
   DigBeta.clearDraft();   // brouillon de signalement : jamais transmis au joueur suivant (#57)
   _refreshAllAfterReset();
@@ -2987,7 +2992,7 @@ async function _pushSave(retry) {
     // Collection hebdomadaire complète (#100) : trophée attribué par le serveur à cette sauvegarde
     if (Array.isArray(res.data.weeklyTrophies) && res.data.weeklyTrophies.length) _onWeeklyTrophies(res.data.weeklyTrophies);
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
-    if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) NotifLog.add({ icon: '🎄', type: 'success', text: t('festive.spawn_log') });
+    if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', key: `festive-spawn:${res.data.festiveSpawn.id}` });
     // Collection à chance croissante (#39) : objet tiré par le serveur, ajouté et annoncé comme un drop
     if (Array.isArray(res.data.collectionFinds) && res.data.collectionFinds.length) {
       Collection.addServerFinds(res.data.collectionFinds).forEach((f, i) => setTimeout(() => handleFindDrop(f), i * 600));
@@ -4594,10 +4599,12 @@ function _bindLangPicker(container) {
 
 // ── Historique des notifications (Paramètres, #26) ──────────────────────────
 
-function _refreshNotifHistory() {
-  const box = document.getElementById('notif-history');
-  if (!box) return;
-  const entries = NotifLog.list();
+var _notifFilter = 'all';   // Paramètres : 'all' | 'mine' (#106)
+var _minelogFilter = 'mine';   // Journal : minage par défaut
+
+/** Liste HTML de l'historique (#26), filtrée par catégorie (#106). */
+function _notifListHtml(filter, clearId) {
+  const entries = NotifLog.list(filter === 'mine' ? { cat: 'mine' } : undefined);
   const lang = I18n.getCurrent();
   const when = at => {
     try { return new Date(at).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'medium' }); }
@@ -4615,18 +4622,105 @@ function _refreshNotifHistory() {
       <div class="notif-text">${escapeHtml(e.icon)} ${escapeHtml(e.text)}</div>
     </li>`;
   }).join('');
-  box.innerHTML = `
-    <div class="settings-section-label">${t('settings.notif_title')}</div>
+  const btn = (f, label) => `<button type="button" data-notif-filter="${f}" aria-pressed="${filter === f}">${label}</button>`;
+  return `
+    <div class="notif-filter" role="group" aria-label="${escapeHtml(t('minelog.filter_aria'))}">
+      ${btn('mine', t('minelog.filter_mine'))}${btn('all', t('minelog.filter_all'))}
+    </div>
+    <p class="notif-local-note">${t('minelog.local_note', { n: NotifLog.MAX })}</p>
     ${entries.length
       ? `<ul class="notif-list">${items}</ul>
-         <button class="notif-clear-btn" id="btn-notif-clear">${t('settings.notif_clear')}</button>`
-      : `<p class="notif-empty">${t('settings.notif_empty')}</p>`}`;
-  box.querySelector('#btn-notif-clear')?.addEventListener('click', () => {
+         <button class="notif-clear-btn" id="${clearId}">${t('settings.notif_clear')}</button>`
+      : `<p class="notif-empty">${t(filter === 'mine' ? 'minelog.empty' : 'settings.notif_empty')}</p>`}`;
+}
+
+/** Filtre et bouton Effacer d'une liste rendue par _notifListHtml. */
+function _wireNotifList(box, clearId, setFilter, rerender) {
+  box.querySelectorAll('[data-notif-filter]').forEach(b => b.addEventListener('click', () => {
+    const f = b.dataset.notifFilter;
+    setFilter(f);
+    rerender();
+    box.querySelector(`[data-notif-filter="${f}"]`)?.focus();
+  }));
+  box.querySelector(`#${clearId}`)?.addEventListener('click', () => {
     if (!confirm(t('settings.notif_clear_confirm'))) return;
     NotifLog.clear();
     _refreshNotifHistory();
+    if (_minelogOpen()) _renderMinelog();
+    _updateMinelogDot();
   });
 }
+
+function _refreshNotifHistory() {
+  const box = document.getElementById('notif-history');
+  if (!box) return;
+  box.innerHTML = `<div class="settings-section-label">${t('settings.notif_title')}</div>${_notifListHtml(_notifFilter, 'btn-notif-clear')}`;
+  _wireNotifList(box, 'btn-notif-clear', f => { _notifFilter = f; }, _refreshNotifHistory);
+}
+
+// ── Journal du minage (#106) : accès direct depuis l'écran Dig, la partie continue derrière ──
+var MINELOG_SEEN_KEY = 'dig_minelog_seen';   // var : lu par showAchievement, appelable avant cette ligne au démarrage
+let _minelogOpener = null;
+
+function _minelogOpen() { const p = document.getElementById('minelog-panel'); return !!p && !p.hidden; }
+
+function _renderMinelog() {
+  const body = document.getElementById('minelog-body');
+  if (!body) return;
+  body.innerHTML = _notifListHtml(_minelogFilter, 'btn-minelog-clear');
+  _wireNotifList(body, 'btn-minelog-clear', f => { _minelogFilter = f; }, _renderMinelog);
+}
+
+/** Pastille : nouveaux événements de minage depuis la dernière ouverture du Journal. */
+function _updateMinelogDot() {
+  const dot = document.querySelector('#btn-minelog .minelog-dot');
+  if (!dot) return;
+  let seen = 0;
+  try { seen = Number(localStorage.getItem(MINELOG_SEEN_KEY)) || 0; } catch (_) {}
+  dot.hidden = _minelogOpen() || NotifLog.countSince(seen, { cat: 'mine' }) === 0;
+}
+
+function _onMinelogKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); closeMinelog(); return; }
+  if (e.key !== 'Tab') return;
+  const inner = document.getElementById('minelog-panel-inner');
+  const f = [...inner.querySelectorAll('button')].filter(x => x.offsetParent);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && (document.activeElement === first || !inner.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+function openMinelog() {
+  const panel = document.getElementById('minelog-panel');
+  if (!panel) return;
+  _minelogOpener = document.activeElement;
+  _renderMinelog();
+  panel.hidden = false;
+  try { localStorage.setItem(MINELOG_SEEN_KEY, String(Date.now())); } catch (_) {}
+  _updateMinelogDot();
+  document.getElementById('btn-minelog')?.setAttribute('aria-expanded', 'true');
+  document.addEventListener('keydown', _onMinelogKey);
+  document.getElementById('minelog-body').scrollTop = 0;
+  document.getElementById('btn-minelog-close')?.focus({ preventScroll: true });
+}
+
+function closeMinelog() {
+  const panel = document.getElementById('minelog-panel');
+  if (!panel || panel.hidden) return;
+  panel.hidden = true;
+  try { localStorage.setItem(MINELOG_SEEN_KEY, String(Date.now())); } catch (_) {}
+  _updateMinelogDot();
+  document.getElementById('btn-minelog')?.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('keydown', _onMinelogKey);
+  const o = _minelogOpener;
+  _minelogOpener = null;
+  if (o && o.isConnected && typeof o.focus === 'function') o.focus({ preventScroll: true });
+}
+
+document.getElementById('btn-minelog')?.addEventListener('click', () => (_minelogOpen() ? closeMinelog() : openMinelog()));
+document.getElementById('btn-minelog-close')?.addEventListener('click', closeMinelog);
+document.getElementById('minelog-panel')?.addEventListener('click', e => { if (e.target.id === 'minelog-panel') closeMinelog(); });
 
 // ── Section compte (Paramètres) ─────────────────────────────────────────────
 
@@ -5246,25 +5340,36 @@ function _fillShopGrid(gridId, items) {
 // ── Notifications ─────────────────────────────────────────────────────────────
 
 /**
- * Toast de notification, aussi enregistré dans l'historique de Paramètres (#26).
+ * Message d'événement, aussi enregistré dans l'historique de Paramètres (#26) et le Journal (#106).
+ * Affiché dans la zone d'événements (DigToasts : 5 s, 2 au plus, regroupés ×N) et non plus comme
+ * un texte flottant de 2,4 s perdu sous les « −19 ».
  * @param {string} [type]  info | success | warning | error (déduit de l'icône sinon)
+ * @param {{ cat?: 'mine', key?: string }} [opts]  cat 'mine' : événement de la partie (filtre Minage) ;
+ *        key : identifiant d'un événement unique — déjà noté (F5, autre onglet) → ni note ni message
  */
-function showAchievement(icon, text, type) {
-  NotifLog.add({ icon, text, type });
+function showAchievement(icon, text, type, opts) {
+  const noted = NotifLog.add({ icon, text, type, cat: opts?.cat, key: opts?.key });
+  if (!noted && opts?.key) return;
+  _onNotifLogged();
+  DigToasts.show({ icon, text, type: type || NotifLog.typeForIcon(icon) });
+}
+
+/** Note un événement de minage dans le Journal sans message à l'écran (fenêtre déjà affichée : coffre, découverte). */
+function _logMineEvent(icon, text, type = 'success', key) {
+  if (NotifLog.add({ icon, text, type, cat: 'mine', key })) _onNotifLogged();
+}
+
+/** Historique ouvert (Paramètres ou Journal) relu ; pastille du bouton Journal. */
+function _onNotifLogged() {
   if (isViewActive('settings')) _refreshNotifHistory();
-  const el = document.createElement('div');
-  el.className   = 'float-text achievement';
-  el.textContent = `${icon} ${text}`;
-  el.style.left  = `${window.innerWidth / 2}px`;
-  el.style.top   = `${window.innerHeight * 0.20}px`;
-  document.body.appendChild(el);
-  el.addEventListener('animationend', () => el.remove(), { once: true });
+  if (_minelogOpen()) _renderMinelog();
+  _updateMinelogDot();
 }
 
 function handleQuestsCompleted(completed) {
   if (completed.length === 0) return;
   completed.forEach((q, i) => {
-    setTimeout(() => showAchievement('🎯', t('notif.quest_done', { name: t(q.name) })), i * 500);
+    setTimeout(() => showAchievement('🎯', t('notif.quest_done', { name: t(q.name) }), undefined, { cat: 'mine' }), i * 500);
   });
   renderStats();
   if (isViewActive('upgrades')) renderQuests();
@@ -5272,7 +5377,7 @@ function handleQuestsCompleted(completed) {
 }
 
 function handleFindDrop(find) {
-  showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }));
+  showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', { cat: 'mine' });
   // #39-N : objet d'une série rangée aux archives (origines…) → archives dépliées pour le retrouver
   const known = find && Collection.getById(find.id);
   const sid = known ? (known.seriesId || 'origines') : null;
@@ -5307,6 +5412,11 @@ function spawnParticles(color) {
 
 // ── Textes flottants ──────────────────────────────────────────────────────────
 
+// Rafales de clics (#106) : au plus DMG_FLOAT_MAX « −19 » à l'écran ; le plus ancien laisse la place.
+// Affichage seulement : les dégâts réels sont appliqués avant, dans onBlockHit.
+var DMG_FLOAT_MAX = 6;
+var _dmgFloats = [];
+
 function spawnFloatText(text, cssClass, cx, cy) {
   const el = document.createElement('div');
   el.className   = `float-text ${cssClass}`;
@@ -5314,7 +5424,15 @@ function spawnFloatText(text, cssClass, cx, cy) {
   el.style.left  = `${cx + (Math.random() * 24 - 12)}px`;
   el.style.top   = `${cy - 8}px`;
   document.body.appendChild(el);
-  el.addEventListener('animationend', () => el.remove(), { once: true });
+  const isDmg = /(^|\s)dmg(\s|$)/.test(cssClass);
+  if (isDmg) {
+    _dmgFloats.push(el);
+    while (_dmgFloats.length > DMG_FLOAT_MAX) _dmgFloats.shift().remove();
+  }
+  el.addEventListener('animationend', () => {
+    el.remove();
+    if (isDmg) { const i = _dmgFloats.indexOf(el); if (i >= 0) _dmgFloats.splice(i, 1); }
+  }, { once: true });
 }
 
 // ── Gains offline ────────────────────────────────────────────────────────────
@@ -5408,6 +5526,8 @@ function showChestPopup(chestType, reward) {
   rewardEl.textContent = Chests.rewardLabel(reward);
 
   modal.hidden = false;
+  // Journal (#106) : le contenu du coffre reste consultable après la fermeture de la fenêtre
+  _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }));
 
   collectBtn.onclick = () => {
     modal.hidden = true;
@@ -5470,7 +5590,7 @@ function renderCharges() {
       : t('pickaxe.gauge', { n: _fmtN(p.charges), cap: _fmtN(cap), sec: _fmtS(PickaxeCharges.regenSeconds()) });
   document.getElementById('btn-pick-refill').hidden = !(PickaxeCharges.config.refillPacks || []).length || p.charges >= cap - 1;
   // Fin de panne : bonus de la pioche de retour (une seule annonce)
-  if (_pickWasBlunt && !blunt) { showAchievement('⛏', t('pickaxe.resumed_toast'), 'success'); renderStats(); }
+  if (_pickWasBlunt && !blunt) { showAchievement('⛏', t('pickaxe.resumed_toast'), 'success', { cat: 'mine' }); renderStats(); }
   _pickWasBlunt = blunt;
 }
 
@@ -5683,7 +5803,10 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
 
     spawnFloatText(t('notif.coin_float', { amount: reward }), 'coin', cx + 14, cy - 24);
     _souvenirCoinFloat(sc, cx, cy);   // ✨ unique : part des souvenirs, réserve ou pièce créditée (#81, 05/12)
-    if (type.isGem) spawnFloatText(t('notif.gem_float'), 'gem', cx, cy - 55);
+    if (type.isGem) {
+      spawnFloatText(t('notif.gem_float'), 'gem', cx, cy - 55);
+      showAchievement('💎', t('notif.gem_log', { name: Blocks.displayName(type) }), 'success', { cat: 'mine' });   // #106
+    }
     handleQuestsCompleted(Quests.checkAll());
     updateDailyBadge();
 
@@ -5761,7 +5884,7 @@ function onBlockHit(cx, cy, ev) {
   }
   if (strike.emptied) {
     _pickWasBlunt = true;
-    showAchievement('🪫', t('pickaxe.emptied_toast', { n: PickaxeCharges.resumeAt(), time: _fmtWait(PickaxeCharges.msUntilResume()) }), 'warning');
+    showAchievement('🪫', t('pickaxe.emptied_toast', { n: PickaxeCharges.resumeAt(), time: _fmtWait(PickaxeCharges.msUntilResume()) }), 'warning', { cat: 'mine' });
   }
   renderCharges();
 
@@ -5981,6 +6104,7 @@ function init() {
   DigNews.init();
   // « Quoi de neuf ? » (#102) : jamais par-dessus une autre fenêtre (anti-bot, découverte, invité, installation…)
   DigNews.hooks({ canShow: _whatsNewCanShow, go: _whatsNewGo, toast: msg => showAchievement('📰', msg) });
+  _updateMinelogDot();   // pastille du Journal (#106) : événements notés depuis la dernière lecture
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).
   DigHelp.init();
   // Aperçu admin de la fenêtre de découverte d'un souvenir (#56) : seulement avec ?apercu-decouverte=1
