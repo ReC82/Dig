@@ -333,3 +333,49 @@ fera qu'une simulation.
 
 **Classement** : Après lancement (outillage interne, n'affecte pas le jeu).
 **Changelog joueur** : aucun (outillage interne DIGORCH).
+
+---
+
+## Mise à jour du 06/12/2026, 18 h 40 : feu vert renouvelé par le propriétaire (commentaire de 17 h 10)
+
+**État réel : bloqué. Installation non effectuée : il faut une directive d'un opérateur extérieur à la session.**
+
+Le feu vert du propriétaire est noté comme **définitif**. Il couvre la sauvegarde, `apply.sh`, le
+redémarrage contrôlé, la mise à jour des labels après un audit actualisé, l'e-mail « 🔧 Travail
+démarré » et un e-mail de fin unique. Il ne sera pas redemandé. Le SMTP n'est pas en cause : les
+e-mails partent déjà, il ne reste qu'à activer celui du début de session.
+
+### Nouvelle vérification (lecture seule, 06/12 18 h 37)
+- Directive en service : `/opt/dig-orch/session_prompt.md` n'a pas changé (md5 `bb4fda1a…`, modifiée
+  le 30/10). Elle interdit toujours aux sessions de toucher à `/opt/dig-orch` et aux unités systemd.
+  `lqorch.py` est lui aussi inchangé (`1aeb6e0a…`). Les contrôles d'`apply.sh` passeront donc toujours.
+- Aucune voie administrateur extérieure à la session : pas de timer ni de cron pour DIGORCH (seuls
+  des timers d'autres projets, `dig-backup` et certbot), pas de crontab ubuntu, 0 runner GitHub
+  auto-hébergé.
+- `amazon-ssm-agent` (snap) est **actif** sur l'instance : **Session Manager** reste donc la voie
+  sans SSH à privilégier (détails dans le rapport #105, § 2).
+- `apply.sh` attend toujours la fin de la session Claude en cours (étape 4/7). Lancé depuis une
+  session, il s'attendrait lui-même. Il n'a donc pas été lancé.
+
+Conformément à la consigne du propriétaire, **rien n'a été installé**. Aucun e-mail de test n'a été
+envoyé, aucun label modifié, aucune règle `NOPASSWD:ALL` ajoutée. L'inventaire
+`queue-review-2026-12-05.json` (périmé) n'a pas été appliqué.
+
+### Méthode viable sans SSH (une seule fois, environ 5 minutes)
+1. Console AWS → EC2 → l'instance du serveur → **Se connecter** → onglet **Session Manager** (ou
+   **EC2 Instance Connect** si Session Manager n'est pas proposé, ce qui arrive si l'instance n'a
+   pas de rôle IAM SSM).
+2. Dans le terminal du navigateur :
+   ```
+   sudo -iu ubuntu git -C /home/ubuntu/dig-worktrees/develop pull --ff-only
+   sudo bash /home/ubuntu/dig-worktrees/develop/docs/claude-reports/ticket-101/apply.sh
+   ```
+3. Garder l'onglet ouvert jusqu'à « 7/7 ». Le script attend au plus 2 h 10 la fin de la session en
+   cours, puis installe, redémarre `dig-orch` et revient seul en arrière en cas d'échec.
+
+### Recette (inchangée)
+`digorch status` doit montrer le code patché. À la session suivante, il doit partir **un seul**
+e-mail « [Dig] 🔧 DIG #N — Travail démarré — … · lot … », puis un e-mail de fin portant le même lot.
+Tant que ce n'est pas constaté, #101 n'est ni installé ni actif.
+
+Classement : Après lancement (outillage interne). Changelog joueur : aucun (outillage interne DIGORCH).
