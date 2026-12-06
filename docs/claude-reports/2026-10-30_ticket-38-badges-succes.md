@@ -7,7 +7,7 @@
 
 ## 1. État réel
 
-**Déployé en production (SHA `8d03dbb`) — en attente de recette.** Dernier lot (04/11/2026, 16:56 Bruxelles) : recettes #38-C/#38-E du propriétaire — fiche détail au clic sur un badge, notification de déblocage unique, critère traduit dans toutes les langues ; voir la section « 04/11/2026 » en fin de document. Lot précédent : refonte de la fiche badge demandée lors de la recette #38-A du 03/11, mise en ligne le 03/11/2026 à 22:02 (Bruxelles) ; voir la section « 03/11/2026 (soir) » en fin de document. Lot précédent : ergonomie de la création IA (`a7919e6`, 03/11 à 06:51). Première livraison : `bee0df4`, mise en ligne le 30/10/2026 à 22:02 (Bruxelles). Lot du 31/10 (UX commune et création par IA) : `6e6f58a`, mis en ligne le 31/10/2026 à 22:55. Voir la section datée du 31/10 en fin de document.
+**Déployé en production (SHA `b2135a3`) — en attente de recette.** Dernier lot (06/12/2026, 02:26 Bruxelles) : **lot 2 demandé par le propriétaire le 05/12** — catalogue étendu (65 nouveaux badges visibles), séries de jours consécutifs, rubrique **Profil → Badges et succès**, badges épinglés ; voir la section « 06/12/2026 » en fin de document. Lots précédents : recettes #38-C/#38-E (`8d03dbb`, 04/11), recette #38-A (03/11), création IA (`a7919e6`, 03/11), UX commune (`6e6f58a`, 31/10), première livraison (`bee0df4`, 30/10). Recettes #38-E/F/G validées par le propriétaire.
 
 ## 2. Résultat
 
@@ -546,3 +546,96 @@ Aucune nouvelle décision n'est nécessaire pour ce lot. Les trois questions dé
 ### Reste à réaliser (Après lancement)
 - Les traductions IT des nouveaux textes sont des traductions IA relues par la session, à faire relire par un locuteur natif avec le reste du pilote (#59).
 - Signalé, non fait : la liste des badges du joueur n'affiche pas encore l'objectif sous chaque carte (il est dans la fiche). À ajouter seulement si le propriétaire le souhaite.
+
+## Mise à jour du 06/12/2026 — lot 2 : catalogue étendu, séries de jours, Profil → Badges et succès
+
+Ticket : #38 — [P2] Badges et succès honorifiques — https://github.com/ReC82/Dig/issues/38
+Demande : commentaire du propriétaire du 05/12/2026 (« étoffer massivement les badges de progression, les mettre en avant dans le Profil »).
+
+### État réel
+**Déployé en production (SHA `b2135a3`, 06/12/2026 à 02:26 Bruxelles) — en attente de recette.**
+SHA sur `develop` : `b2135a3` (merge de `feature/38-badges-succes`, commit `2cc2a99`). Classement : **Après lancement**.
+
+### Ce que voit le joueur
+- **Profil → 🏅 Badges et succès** (nouvel emplacement principal, sous « Progression ») :
+  - décompte « n / total obtenus » et rappel « badges honorifiques » ;
+  - **série de jours** : 🔥 « Série : n jour(s) de suite », record, jours actifs cumulés, « Aujourd'hui est compté ✓ » ou « Casse au moins un bloc à la main aujourd'hui pour faire durer ta série », « Série suivie depuis le 06/12/2026 » ;
+  - **Mes badges épinglés (n/3)**, **Dernier badge obtenu**, **Prochains objectifs** (les 3 badges les plus avancés) ;
+  - les badges **par catégorie** (Série de jours, Fidélité, Profondeur, Minage, Exploration, Coffres, Saisons, Événement) avec « obtenus / total » ; dans chaque famille de critère, seuls les paliers obtenus et le **prochain palier** sont affichés, les suivants sont repliés (« Voir les n paliers suivants ») ;
+  - **cartes colorées par palier** (liseré bronze, argent, or, turquoise, violet) ;
+  - fiche au clic inchangée (#38-E/F/G) + bouton **📌 Épingler dans mon profil** pour un badge obtenu (3 au plus, message clair au-delà ; « Retirer de mes badges épinglés »).
+- **Collection** : le panneau complet est remplacé par un lien secondaire « Voir mes badges et succès dans le Profil › » (le bouton Retour ramène à la Collection).
+- Plusieurs badges obtenus d'un coup (cas des paliers repris des données déjà prouvées) : **un seul message** « n nouveaux badges débloqués ! », au lieu d'une rafale.
+- Textes en FR/EN/NL/ES (+ pilote italien). Aucune image IA générée : emojis provisoires.
+
+### Catalogue publié (honorifique, aucun boost)
+| Famille | Paliers actifs | Critère |
+|---|---|---|
+| Profondeur | 10, 50, 100, 250, 500, 1 000 m (2 500 m en brouillon) | profondeur retenue par le serveur (par saison, record) |
+| Pierre | 10, 100, 1 000, 10 000, 100 000 | blocs de pierre minés |
+| Terre / Minerais / Gemmes | 10, 100, 1 000, 10 000 chacun | somme des types de la famille du catalogue #37 |
+| Charbon / Or / Diamant | 10, 100, 1 000 chacun | blocs du type |
+| Blocs cassés à la main | 100, 1 000, 10 000, 100 000 | blocs **manuels validés** par le serveur (classement #73), jamais l'Auto-Dig ni les clics bruts |
+| Exploration | 5, 10, 15, 20 types | types distincts |
+| Coffres | 1, 10, 50, 100, 500, 1 000 | coffres **trouvés en minant** (les coffres achetés ne comptent pas : aucune incitation à dépenser) |
+| Série | 3, 7, 14, 30, 60, 100, 180, 365 jours de suite | record de jours actifs consécutifs |
+| Fidélité | 7, 30, 100, 365 jours | jours actifs cumulés (pas forcément consécutifs) |
+| Saisons | classé 1, 5, 10, 25, 52 fois ; podium 1, 5 ; victoire 1, 5, 10 | classements officiels **figés** à la clôture (`season_standings`, #29/#73) |
+
+70 badges au total : 68 actifs, 2 brouillons (`blocs_1000`, qui compte aussi l'Auto-Dig, remplacé par « manuel_1000 » ; `profondeur_2500`, hors de portée avec la remise à zéro hebdomadaire de la profondeur). Les deux badges d'origine (« Cent mètres sous terre », « Tailleur de pierre ») et toutes les dates d'obtention sont inchangés.
+
+### Journée active et série (règles serveur)
+- **Journée active** = jour civil Europe/Brussels (horloge du **serveur**) où les blocs cassés à la main **et validés** par le serveur ont augmenté. Un onglet ouvert, l'Auto-Dig seul, une connexion ou des blocs refusés par l'anti-autoclic ne comptent pas. Plusieurs sauvegardes, F5 ou appareils le même jour = **une seule** journée.
+- Série : +1 si la journée active précédente est la veille (veille calculée sur le calendrier : insensible au changement d'heure, la journée de 25 h du 25/10 est testée), sinon retour à 1 ; record conservé. Une date antérieure (rejeu) ne compte rien. La série affichée est 0 si le dernier jour actif n'est ni aujourd'hui ni hier.
+- **Aucune série passée inventée** : suivi depuis la mise en service (06/12/2026), affiché « Série suivie depuis le … ». 30 jours de suite = 30 journées actives consécutives, pas un mois calendaire.
+- « Jours actifs » (fidélité) suit la même définition à partir de maintenant ; les jours comptés depuis le 30/10 (au moins un bloc miné) sont conservés.
+
+### Données reprises (rétroattribution prouvée uniquement)
+- Blocs manuels validés : repris des classements persistés (`season_rankings`, somme des saisons de MIN(validés, déclarés)) — 5 joueurs ; ils servent aussi de référence pour détecter la prochaine journée active (pas de journée offerte).
+- Saisons, podiums, victoires : `season_standings` figés (éligible, rang attribué).
+- Les badges correspondants sont attribués à la **prochaine sauvegarde** de chaque joueur (notification groupée). Exemple vérifié sur une copie de la base : le compte le plus actif reçoit 17 nouveaux badges, dont « Champion de la semaine » et « Quintuple champion » (6 saisons gagnées sur les classements officiels, souvent avec 1 ou 2 joueurs classés — voir question 2).
+
+### Changements (fichiers)
+- `server/badges.js` : 6 conditions (`blocks_of_family`, `manual_blocks`, `streak_days`, `seasons_played`, `season_podiums`, `season_wins`), catégories `serie`/`competition`, lot 2 (`SEED_V2`, publié une seule fois via `badge_meta.seeded_v2`, brouillons activés seulement s'ils n'ont jamais été touchés dans le panel), journée active/série, paliers (`tier`, `group`) et résumé de série dans la vue joueur, badges épinglés (`setPinned`, 3 max), notifications renvoyées jusqu'à 100.
+- `server/index.js` : `POST /api/me/badges/pin`. `server/badgeAi.js` : nouvelles métriques connues de la création IA.
+- `public/js/main.js`, `public/index.html`, `public/css/style.css` : Profil → Badges et succès, lien Collection, message groupé, bouton Épingler dans la fiche.
+- `public/js/i18n.js`, `i18n/it.json` + `public/js/locales/it.js` : textes FR/EN/NL/ES/IT ; aide « Badges » mise à jour (badges dans le Profil).
+- `public/admin/*` : nouvelles conditions et sélecteur « Famille de blocs » dans la fiche badge, explications des métriques.
+- Schéma (ajout seul, idempotent) : colonne `player_badges.pinned_at`, index `idx_season_rankings_user`, lignes `badge_player_stats` (`manual_blocks`, `manual_seen`, `streak_current`, `streak_best`, `seasons_played`, `season_podiums`, `season_wins`). Aucune table économique, de compte, de sauvegarde ni de classement modifiée.
+- Changelog joueur : `server/content/changelog/2026-12-06-badges-et-series.json` (✨ nouveauté, `major`, comptes inscrits, lien Profil) — publiée automatiquement après 10 minutes de service.
+
+### Tests
+- `npm test` : **1232/1232** (branche, puis release `b2135a3`). Nouveau `test/badges-v2-38.test.js` (16 tests : catalogue, idempotence, brouillon touché, reprise prouvée, journée active sans Auto-Dig ni blocs refusés, 23:59→00:01, UTC trompeur, changement d'heure, horloge reculée, correction admin à la baisse, saisons officielles, familles, paliers, épinglage, événement de série, message groupé, « aujourd'hui compté »).
+- Navigateur (Chromium, PC 1280×900 et smartphone 390×844, serveur de test port 3101) : `test/e2e/badge-profile-38.e2e.js` **48/48** ; `badge-player.e2e.js` (#38-E, adapté au Profil) **62/62** ; `profile-settings.e2e.js` **48/48** (un seul appel badges pour deux ouvertures ; le tutoriel #79 y est désormais passé d'office).
+- Migration testée sur une copie de la base de production : 62 badges ajoutés, 4 brouillons activés, reprise de 5 joueurs, ré-init sans effet ; empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques avant/après démarrage. Copie supprimée.
+
+### Déploiement
+- SHA déployé : `b2135a3` (876fb71 → b2135a3), `scripts/deploy.sh` de la release ; sauvegarde vérifiée `~/backups/dig/dig-20261206-022624-pre-deploy-b2135a3.sqlite`.
+- Vérifié : dig.lodygames.com et dig.lodylands.com → 200 et `/api/version` = `1.0.0+b2135a3` ; journal sans erreur ; `pragma quick_check` = ok ; empreintes joueurs identiques à la sauvegarde ; contrôle invité PC/mobile en production (rubrique Profil et lien Collection présents, aucune erreur console).
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 876fb71` + `sudo systemctl restart dig` (les colonnes/lignes ajoutées sont ignorées par l'ancien code ; badges obtenus conservés).
+
+### Test fonctionnel à faire par le propriétaire (court)
+1. Connecté, ouvrir **Profil (icône personne)** → rubrique **🏅 Badges et succès** : vérifier la série (probablement « 0 » ou « 1 » aujourd'hui), le dernier badge, les 3 prochains objectifs et les catégories.
+2. Jouer une minute (casser des blocs **à la main**) : un message « n nouveaux badges débloqués ! » (ou un toast par badge s'il y en a 3 au plus) ; la série passe à « 1 jour » avec « Aujourd'hui est compté ✓ ».
+3. Ouvrir un badge obtenu → **📌 Épingler dans mon profil** : il apparaît dans « Mes badges épinglés (1/3) ». Essayer d'en épingler un 4e : bouton désactivé avec explication.
+4. Dans une catégorie, « Voir les n paliers suivants » puis « Masquer ».
+5. Onglet **Collection** : en bas, le lien « Voir mes badges et succès dans le Profil › » ouvre la rubrique ; « Retour » revient à la Collection.
+6. Demain, rejouer à la main : « Série : 2 jours de suite ».
+Résultat attendu : aucun gain de pièces/gemmes/fragments, badges d'origine et dates intacts.
+
+### Choix techniques faits seul
+- Journée active fondée sur les blocs manuels **validés** du classement (#73) plutôt que sur une simple requête authentifiée : c'est la seule preuve serveur d'une action du joueur qui exclut l'Auto-Dig et les autoclickers.
+- Badges de saisons sur le rang **global** figé (`season_standings.rank`), éligibles seulement ; aucun badge de promotion de ligue dans ce lot (rien ne sanctionne l'absence de promotion S49/#98).
+- Familles de blocs calculées à partir du catalogue publié (#37), jamais stockées : un type ajouté à une famille compte automatiquement.
+- Compteur de blocs manuels honorifique jamais en baisse (correction admin à la baisse : badge et compteur conservés).
+- Lot publié actif d'office (« sans attendre une validation par badge ») ; brouillons modifiés dans le panel jamais réactivés ; tout reste désactivable dans le panel.
+- Badge « Collection » : simple lien secondaire, l'emplacement principal est le Profil.
+
+### Décisions demandées au propriétaire
+1. **Boosts des badges de prestige** (lot 3) : je propose de les réserver à 5 badges (Série 100/180/365, « Infatigable » 100 000 blocs manuels, « Légende des saisons » 10 victoires), avec un effet de confort via le moteur #81 (ex. +2 % de dégâts chacun, cumul des badges plafonné à +5 %, interrupteur d'arrêt d'urgence), simulé avant activation. **Reco : valider ce principe (liste + +2 %, plafond +5 %) ; rien n'est activé d'ici là.**
+2. **Victoires avec peu de joueurs** : les victoires/podiums comptent toute saison officielle, même avec 1 ou 2 joueurs classés (bêta). Garder, ou n'attribuer que si ≥ 3 joueurs classés ? **Reco : garder pour la bêta (les badges déjà mérités restent), ajouter le minimum de 3 joueurs pour les saisons futures si tu le souhaites.**
+
+### Reste à réaliser (tout « Après lancement »)
+- Lot 3 : badges collections/souvenirs distincts (#39/#93, copies non comptées), promotions de ligue (#19, hors semaine de test S50), niveaux de pioche/réserve (#71) et missions si statistiques autoritatives, badges honorifiques spéciaux (bêta, ancienneté, anniversaire de compte).
+- Admin : création par lots et aperçu de lot ; badges épinglés visibles à côté du pseudo / sur la fiche publique (#107).
+- Boosts de prestige (après la décision 1), images IA des badges (sur action du propriétaire seulement).
