@@ -1501,7 +1501,9 @@ async function renderEvents() {
   }
   // Titre réel « Souvenirs du mois » + ? d'aide partagé (05/12 : les repères d'ancrage en tête d'onglet sont retirés)
   el.innerHTML = `<div class="collection-week-head"><h3 class="collection-week-title" id="collection-month">${UiIcons.lead('evenements', escapeHtml(t('collection.month_title')))}</h3>`
-    + `${typeof DigHelp !== 'undefined' ? DigHelp.tipHtml('monthly') : ''}</div>${html}`;
+    + `${typeof DigHelp !== 'undefined' ? DigHelp.tipHtml('monthly') : ''}</div>`
+    // #93 (règle du propriétaire du 05/12) : légende courte, pendant de « 7 objets différents · un seul exemplaire »
+    + `<p class="badges-note collection-month-rule">${escapeHtml(t('collection.month_rule'))}</p>${html}`;
   const all = [...d.active.map(ev => ({ ev, active: true })), ...d.souvenirs.map(ev => ({ ev, active: false }))];
   el.querySelectorAll('.find-card').forEach(b => b.addEventListener('click', () => {
     const entry = all.find(e => e.ev.id === b.dataset.ev);

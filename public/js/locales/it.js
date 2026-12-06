@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1160/1160 textes. Absents → français. */
+/* Italian (preview) : 1161/1161 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -344,6 +344,7 @@ I18n.registerLocale("it", {
   "found_on": "Trovato il {date}",
   "month_hint": "Oggetti degli eventi del mese, indipendenti dalle collezioni settimanali.",
   "month_none": "Nessun evento in questo momento.",
+  "month_rule": "Quantità ×1, ×2, ×3… per ricordo · un doppione non moltiplica il suo bonus · i doppioni sono conservati per gli scambi (non ancora aperti)",
   "month_title": "🎉 Ricordi del mese",
   "quantity": "Quantità: {n}",
   "rarity_aria": "{name} — rarità: {rarity}",

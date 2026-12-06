@@ -80,12 +80,46 @@ function serverFinds(userId) {
 }
 
 /**
+ * Objets de collection (#39 + règle du propriétaire du 05/12, #93) : UN SEUL exemplaire par joueur, jamais de
+ * double — le mécanisme ×N est réservé aux souvenirs d'événements mensuels (souvenirInventory). Le jeu, la chance
+ * croissante et les coffres ne créent déjà jamais de copie ; ce garde-fou couvre une sauvegarde envoyée par un
+ * ancien client ou via l'API : identifiant en double dans `collection` → une seule entrée ; `collectionMeta.n` > 1
+ * → 1. L'objet reste possédé (rien n'est retiré) et la correction est journalisée (user_events), jamais silencieuse.
+ * @returns {{ ids: string[], meta: string[] } | null} corrections faites, ou null
+ */
+function enforceUnique(userId, data) {
+  if (!data || typeof data !== 'object') return null;
+  const ids = [], meta = [];
+  if (Array.isArray(data.collection)) {
+    const seen = new Set();
+    const out = [];
+    for (const id of data.collection) {
+      if (seen.has(id)) { if (!ids.includes(id)) ids.push(id); continue; }
+      seen.add(id); out.push(id);
+    }
+    if (ids.length) data.collection = out;
+  }
+  const m = data.collectionMeta;
+  if (m && typeof m === 'object' && !Array.isArray(m)) {
+    for (const [id, v] of Object.entries(m)) {
+      if (v && typeof v === 'object' && typeof v.n === 'number' && v.n > 1) { meta.push(id); m[id] = { ...v, n: 1 }; }
+    }
+  }
+  if (!ids.length && !meta.length) return null;
+  const fix = { ids: ids.slice(0, 20), meta: meta.slice(0, 20) };
+  try { if (userId != null) db.logUserEvent(userId, 'collection_unique_normalized', fix); }
+  catch (err) { console.error('[collectionPity] journal', err.message); }
+  return fix;
+}
+
+/**
  * Sauvegarde (objet `data`, modifié en place) : ajoute les objets trouvés par le serveur qui y
  * manquent et, avec `strip`, retire ceux que seul le serveur peut donner sans les avoir donnés
  * (sauvegarde falsifiée). Un objet déjà tombé dans le jeu avant sa chance croissante est conservé.
  */
 function mergeInto(userId, data, { strip = false } = {}) {
   if (!data || typeof data !== 'object') return data;
+  if (strip) enforceUnique(userId, data);
   const finds = serverFinds(userId);
   if (strip && Array.isArray(data.collection)) {
     const only = require('./collectionCatalog').serverOnlyIds();
@@ -253,6 +287,7 @@ function simulationStatus() {
 }
 
 module.exports = {
+  enforceUnique,
   init, chanceAt, liveItems, serverFinds, mergeInto, processSave, adminStats,
   simulationScales, startSimulation, simulationStatus, PityError, MAX_BLOCKS_PER_SAVE,
 };

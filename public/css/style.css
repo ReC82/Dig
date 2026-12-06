@@ -1826,6 +1826,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .collection-week-head { display: flex; align-items: center; gap: 2px; margin: 0; }
 .collection-week-head .help-tip-btn { margin-left: 0; }
 .collection-week-unique { margin: -4px 0 8px; }
+.collection-month-rule { margin: -4px 0 8px; }   /* #93 : légende des souvenirs du mois (×N) */
 /* Grande case « Récompense secrète » (05/12) : au-dessus des 7 cartes, hors compteur */
 .weekly-reward {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; margin: 0 0 10px;
