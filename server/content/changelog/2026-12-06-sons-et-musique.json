@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-sons-et-musique",
+  "ticket": 97,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔊",
+  "link": "settings",
+  "audience": "all",
+  "titles": {
+    "fr": "Sons de pioche et musique d'ambiance, à activer si tu veux",
+    "en": "Pickaxe sounds and background music, if you want them",
+    "nl": "Houweelgeluiden en achtergrondmuziek, als je dat wilt",
+    "es": "Sonidos del pico y música de fondo, si los quieres"
+  },
+  "summaries": {
+    "fr": "Chaque coup peut maintenant faire un petit bruit différent selon le matériau, et une musique douce peut t'accompagner. Les deux sont éteints par défaut : active-les et règle leur volume dans Paramètres → Sons et musique.",
+    "en": "Every hit can now make a small sound that depends on the material, and soft music can keep you company. Both are off by default: turn them on and set their volume in Settings → Sound and music.",
+    "nl": "Elke slag kan nu een klein geluidje maken dat afhangt van het materiaal, en zachte muziek kan je gezelschap houden. Beide staan standaard uit: zet ze aan en regel het volume in Instellingen → Geluid en muziek.",
+    "es": "Cada golpe puede hacer ahora un pequeño sonido según el material, y una música suave puede acompañarte. Ambos están desactivados por defecto: actívalos y ajusta su volumen en Ajustes → Sonido y música."
+  }
+}

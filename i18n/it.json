@@ -1052,6 +1052,62 @@
    "by": "claude-opus-5-5 (session #25, relu)",
    "at": "2026-11-06T18:13:49.876Z"
   },
+  "audio.music_hint": {
+   "text": "Musica dolce e discreta mentre scavi. Disattivata per impostazione predefinita; parte solo dopo un tocco e si ferma quando lasci la scheda.",
+   "src": "7672bb169755",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #97, relu)",
+   "at": "2026-12-06T06:12:21.668Z"
+  },
+  "audio.music_label": {
+   "text": "🎵 Musica di sottofondo",
+   "src": "f69c978d106b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #97, relu)",
+   "at": "2026-12-06T06:12:21.668Z"
+  },
+  "audio.sfx_hint": {
+   "text": "Un piccolo suono a ogni colpo, diverso per ogni materiale (terra, pietra, minerale, gemma, forziere). Disattivato per impostazione predefinita. Impostazione di questo dispositivo.",
+   "src": "98c510b95581",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #97, relu)",
+   "at": "2026-12-06T06:12:21.668Z"
+  },
+  "audio.sfx_label": {
+   "text": "🔊 Suoni del piccone",
+   "src": "296721dd4a1b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #97, relu)",
+   "at": "2026-12-06T06:12:21.668Z"
+  },
+  "audio.title": {
+   "text": "🔊 Suoni e musica",
+   "src": "e30e2cb4d0e4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #97, relu)",
+   "at": "2026-12-06T06:12:21.668Z"
+  },
+  "audio.try": {
+   "text": "▶ Ascolta i suoni",
+   "src": "d94982d1dc10",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #97, relu)",
+   "at": "2026-12-06T06:12:21.668Z"
+  },
+  "audio.unsupported": {
+   "text": "Il tuo browser non può riprodurre i suoni del gioco.",
+   "src": "29887b67da45",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #97, relu)",
+   "at": "2026-12-06T06:12:21.668Z"
+  },
+  "audio.volume": {
+   "text": "Volume sonoro",
+   "src": "429bd43d726d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #97, relu)",
+   "at": "2026-12-06T06:12:21.668Z"
+  },
   "badges.active_days": {
    "text": "Giorni attivi: {n}",
    "src": "1707a0ff824c",
