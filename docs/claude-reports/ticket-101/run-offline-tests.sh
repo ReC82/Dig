@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests hors ligne du correctif #101 : applique les patchs sur des COPIES de /opt/dig-orch dans /tmp,
-# lance les 34 contrôles #101 et les 8 contrôles #23 (non-régression). Aucun e-mail, aucun label réel.
+# lance les 44 contrôles #101 et les 8 contrôles #23 (non-régression). Aucun e-mail, aucun label réel.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=${SRC:-/opt/dig-orch}

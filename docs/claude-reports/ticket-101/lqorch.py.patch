@@ -1,5 +1,5 @@
---- a/lqorch.py	2026-12-05 21:18:09.997016007 +0100
-+++ b/lqorch.py	2026-12-05 21:18:09.998537246 +0100
+--- a/lqorch.py	2026-12-06 16:03:39.046700836 +0100
++++ b/lqorch.py	2026-12-06 16:05:12.054064568 +0100
 @@ -4,6 +4,13 @@
  Différences avec JCORCH (2026-10-29) : libellés « digorch », labels de statut configurables
  (LQ_STATUS_LABELS, JSON), email aussi pour DONE et FAILED, commande `notify`.
@@ -43,7 +43,7 @@
  HOLD_LABELS = {"statut: suspendu", "statut: abandonné", "wontfix", "duplicate", "invalid"}
  TRUSTED_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
  DEPS_RE = re.compile(r"(?:d[ée]pend(?:ance)?s?\s+(?:de|du|des|d'|on)|bloqu[ée]e?\s+par|blocked\s+by|"
-@@ -168,7 +190,11 @@
+@@ -168,7 +190,13 @@
      """)
      for col, decl in (("gh_labels", "TEXT DEFAULT '[]'"), ("gh_since", "TEXT DEFAULT ''"),
                        ("gh_cursor", "INTEGER NOT NULL DEFAULT 0"), ("questions", "TEXT DEFAULT '[]'"),
@@ -52,19 +52,31 @@
 +                      # #101 : livraison réelle (deployed | none), SHA servi, lot, gestes de test, décision.
 +                      ("delivery", "TEXT DEFAULT ''"), ("deployed_sha", "TEXT DEFAULT ''"),
 +                      ("served_version", "TEXT DEFAULT ''"), ("lot", "TEXT DEFAULT ''"),
-+                      ("owner_test", "TEXT DEFAULT '[]'"), ("owner_action", "TEXT DEFAULT ''")):
++                      ("owner_test", "TEXT DEFAULT '[]'"), ("owner_action", "TEXT DEFAULT ''"),
++                      # #101 (06/12) : identité du lot de travail réel, commune aux e-mails de début et de fin.
++                      ("work_cycle", "TEXT DEFAULT ''"), ("work_lot", "TEXT DEFAULT ''")):
          try:
              con.execute(f"ALTER TABLE tasks ADD COLUMN {col} {decl}")
          except sqlite3.OperationalError:
-@@ -484,6 +510,7 @@
+@@ -484,6 +512,7 @@
      event(con, t["issue"], "session_start", f"Session {session_id} (tentative {t['attempts'] + 1})")
      if GH_SYNC and t["issue"] != TRIAGE:
          set_status_label(con, t["issue"], "RUNNING")
-+        notify_start(con, t)
++    work_lot(con, t)
      session_started = iso()
      env = dict(os.environ, LQ_SESSION_ID=session_id, LQ_STATUS_FILE=str(status_file), LQ_ISSUE=str(t["issue"]))
      cmd = [CLAUDE, "-p", prompt, "--output-format", "stream-json", "--verbose",
-@@ -578,6 +605,92 @@
+@@ -500,6 +529,9 @@
+                                 stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
+         con.execute("UPDATE sessions SET pid=? WHERE id=?", (proc.pid, session_id))
+         con.commit()
++        # #101 (06/12) : « Travail démarré » seulement une fois la session Claude réellement lancée.
++        if GH_SYNC and t["issue"] != TRIAGE:
++            notify_start(con, task(con, t["issue"]))
+         lines = queue.Queue()
+ 
+         def pump():
+@@ -578,6 +610,92 @@
      return outcome
  
  
@@ -157,7 +169,7 @@
  def apply_outcome(con, issue, outcome, detail, reset, report):
      t = task(con, issue)
      event(con, issue, "session_end", f"{outcome} — {detail[:300]}")
-@@ -600,7 +713,10 @@
+@@ -600,7 +718,10 @@
                                           "deps")
                    if k in report and report[k] is not None}
          fields = {k: (v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)) for k, v in fields.items()}
@@ -168,7 +180,7 @@
          if status in ("DONE", "WAITING_OWNER", "BLOCKED"):
              fields["attempts"] = 0
          update_task(con, issue, status=status, **fields)
-@@ -692,7 +808,7 @@
+@@ -692,7 +813,7 @@
      data = gh_json(f"repos/{REPO}/issues/{issue}")
      current = {lbl["name"] for lbl in (data or {}).get("labels", [])}
      ok = data is not None
@@ -177,7 +189,7 @@
          if name in current:
              ok &= gh_call("-X", "DELETE", f"repos/{REPO}/issues/{issue}/labels/{urllib.parse.quote(name)}")
      if want and want not in current:
-@@ -722,9 +838,13 @@
+@@ -722,9 +843,13 @@
          deps = parse_deps(it.get("body"))
          t = task(con, n)
          held = set(labels) & HOLD_LABELS
@@ -193,7 +205,7 @@
                        else "DONE" if STATUS_LABELS["DONE"] in labels else "READY")
              con.execute("""INSERT INTO tasks(issue,title,status,priority,deps,note,gh_labels,gh_since,updated_at)
                             VALUES(?,?,?,?,?,?,?,?,?)""",
-@@ -747,6 +867,9 @@
+@@ -747,6 +872,9 @@
              if held and t["status"] not in ("SUSPENDED", "DONE"):
                  fields.update(status="SUSPENDED", next_action=f"Suspendu sur GitHub ({', '.join(sorted(held))}).")
                  event(con, n, "suspended", f"Label {', '.join(sorted(held))} : ticket mis de côté.")
@@ -203,7 +215,7 @@
              elif not held and t["status"] == "SUSPENDED":
                  fields.update(status="READY", attempts=0, not_before="", next_action="Label de suspension retiré.")
                  event(con, n, "resumed", "Suspension levée sur GitHub : remis en file.")
-@@ -800,8 +923,52 @@
+@@ -800,8 +928,52 @@
          set_status_label(con, n, "READY")
  
  
@@ -257,7 +269,7 @@
      t = task(con, issue)
      status = t["status"]
      if status in ("BLOCKED", "WAITING_OWNER", "FAILED", "DONE"):
-@@ -812,43 +979,78 @@
+@@ -812,43 +984,155 @@
      set_status_label(con, issue, status if status in STATUS_LABELS else "RUNNING")
      if status not in ("WAITING_OWNER", "BLOCKED", "DONE", "FAILED"):
          return
@@ -278,6 +290,8 @@
 +    kind, key = notification_plan(t, status, questions)
 +    title = t["title"] or ""
 +    lines = [kind, f"Ticket #{issue} — {title}"]
++    if t["work_lot"]:
++        lines.append(f"Lot de travail : {t['work_lot']} (même identifiant que l'e-mail « Travail démarré »)")
 +    if t["lot"]:
 +        lines.append(f"Lot : {t['lot']}")
 +    lines.append("")
@@ -336,28 +350,103 @@
          event(con, issue, "notify", f"Rapport à joindre introuvable : {path}")
 -    queue_notification(con, key, issue, kind, f"{NOTIFY_PREFIX} #{issue} — {kind}", "\n".join(lines),
 +    short_title = title if len(title) <= 70 else title[:69] + "…"
-+    queue_notification(con, key, issue, kind, f"{NOTIFY_PREFIX} {kind} — #{issue} {short_title}", "\n".join(lines),
++    lot_tag = f" · lot {t['work_lot']}" if t["work_lot"] else ""
++    queue_notification(con, key, issue, kind, f"{NOTIFY_PREFIX} {kind} — DIG #{issue} {short_title}{lot_tag}",
++                       "\n".join(lines),
                         attachment_name, attachment)
  
  
++OWNER_TZ = os.environ.get("LQ_OWNER_TZ", "Europe/Brussels")
++
++
++def owner_time(dt=None):
++    """#101 (06/12) : horodatage lisible à l'heure de Bruxelles (fuseau du propriétaire)."""
++    try:
++        tz = ZoneInfo(OWNER_TZ)
++    except (ZoneInfoNotFoundError, ValueError):
++        tz = timezone.utc
++    return (dt or now()).astimezone(tz)
++
++
++def work_lot(con, t):
++    """#101 (06/12) : un lot = un cycle de travail réel (nouveau ticket, ou reprise après une réponse
++    du propriétaire). Une relance technique du même cycle garde le même lot. Renvoie le lot."""
++    cycle = t["gh_since"] or "initial"
++    if t["work_cycle"] == cycle and t["work_lot"]:
++        return t["work_lot"]
++    base = lot = f"{t['issue']}-{owner_time().strftime('%d%m-%H%M')}"
++    n = 1
++    while lot == t["work_lot"] or con.execute("SELECT 1 FROM notifications WHERE key=?",
++                                              (f"{t['issue']}:start:{lot}",)).fetchone():
++        n += 1
++        lot = f"{base}-{n}"
++    update_task(con, t["issue"], work_cycle=cycle, work_lot=lot)
++    return lot
++
++
++def clean_sentences(text, max_sentences=2, max_chars=320):
++    """Une ou deux phrases du texte d'un ticket, sans Markdown, pour un e-mail court."""
++    keep = []
++    for line in (text or "").splitlines():
++        line = line.strip()
++        if not line or line.startswith(("#", "|", "```", "<!--", ">", "---")):
++            continue
++        line = re.sub(r"^([-*+]|\d+[.)])\s+", "", line)
++        line = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", line)
++        line = re.sub(r"[*_`]+", "", line).strip()
++        if line:
++            keep.append(line)
++        if sum(len(x) for x in keep) > max_chars * 2:
++            break
++    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", " ".join(keep)) if x.strip()]
++    out = " ".join(sentences[:max_sentences])
++    return out if len(out) <= max_chars else out[:max_chars - 1].rstrip() + "…"
++
++
++def start_summary(t):
++    """Résumé de la tâche en 1 ou 2 phrases : reprise (commentaire du propriétaire) ou début du ticket.
++    Texte du ticket uniquement, aucun appel d'IA, aucun délai estimé."""
++    note = t["note"] or ""
++    m = re.search(r"https://github\.com/\S+#issuecomment-\d+", note)
++    if m:
++        return f"Reprise après votre commentaire ({m.group(0)}) : le lire et le traiter dans ce même ticket."
++    data = gh_json(f"repos/{REPO}/issues/{t['issue']}") or {}
++    return clean_sentences(data.get("body") or "") or (t["next_action"] or t["title"] or "")
++
++
 +def notify_start(con, t):
-+    """#101 : e-mail de prise en charge, une seule fois par cycle (nouveau ticket ou reprise après
-+    une réponse du propriétaire) ; jamais pour une simple reprise technique de la même tâche."""
++    """#101 : e-mail « 🔧 Travail démarré », envoyé quand la session Claude est réellement lancée,
++    une seule fois par ticket + lot (une relance technique, un commentaire de rapport ou la
++    synchronisation GitHub ne renvoient rien). Désactivé par défaut (LQ_NOTIFY_START=1)."""
 +    if not (NOTIFY_START and NOTIFY_SMTP_ENV) or t["issue"] == TRIAGE:
 +        return
-+    cycle = t["gh_since"] or "initial"
-+    queue_notification(con, f"{t['issue']}:start:{cycle}", t["issue"], "🔧 Pris en charge",
-+                       f"{NOTIFY_PREFIX} 🔧 Pris en charge — #{t['issue']} {t['title'] or ''}"[:200],
-+                       "\n".join([f"Claude commence le ticket #{t['issue']} — {t['title'] or ''}.",
-+                                  "Prochain e-mail : seulement quand c'est déployé et vérifiable dans le jeu,",
-+                                  "ou si une décision précise est nécessaire.",
-+                                  f"Ticket : https://github.com/{REPO}/issues/{t['issue']}"]))
++    issue, title = t["issue"], t["title"] or ""
++    lot = t["work_lot"] or work_lot(con, t)
++    short_title = title if len(title) <= 70 else title[:69] + "…"
++    body = [f"🔧 Travail démarré — DIG #{issue}",
++            f"Ticket : #{issue} — {title}",
++            f"Priorité : P{t['priority'] // 10}",
++            f"Démarré le : {owner_time().strftime('%d/%m/%Y à %H:%M')} (heure de Bruxelles)",
++            f"Lot de travail : {lot} (le prochain e-mail de ce ticket portera le même identifiant)",
++            "État : En cours",
++            "",
++            "Tâche :",
++            f"  {start_summary(t)}",
++            "",
++            "Prochain e-mail : seulement quand le résultat est vérifié (déployé et servi en production,",
++            "ou terminé sans déploiement), ou si une décision de votre part est nécessaire.",
++            "Suivi en direct : digorch status.",
++            "",
++            f"Ticket : https://github.com/{REPO}/issues/{issue}"]
++    queue_notification(con, f"{issue}:start:{lot}", issue, "🔧 Travail démarré",
++                       f"{NOTIFY_PREFIX} 🔧 DIG #{issue} — Travail démarré — {short_title} · lot {lot}",
++                       "\n".join(body))
 +
 +
  # ---------------------------------------------------------------- notifications email
  
  STATE_TEXT = {"WAITING_OWNER": os.environ.get("LQ_WAITING_TEXT", "installé, à tester"),
-@@ -1345,7 +1547,7 @@
+@@ -1345,7 +1629,7 @@
              "en pause"
      elif not queue_rows and (blocked or o["waiting"]):
          state, why, cat = "BLOQUÉ", (f"aucun ticket traitable : {len(blocked)} bloqué(s) et {o['waiting']} livré(s) "
@@ -366,7 +455,7 @@
      elif blocker:
          state, why, cat = "AU REPOS", blocker[0], "repos normal"
      elif not queue_rows:
-@@ -1623,15 +1825,16 @@
+@@ -1623,15 +1907,16 @@
          "SELECT t.*, COALESCE(s.ended_at, t.updated_at) AS delivered_at FROM tasks t"
          " LEFT JOIN sessions s ON s.id = t.last_session"
          " WHERE t.status='WAITING_OWNER' ORDER BY delivered_at DESC").fetchall()
@@ -386,7 +475,7 @@
      for t in blocked:
          print(f"  #{t['issue']:<4} {ptitle(t)[:63]}  [{'bloqué' if t['status'] == 'BLOCKED' else 'échecs répétés'}]")
          print(f"        raison : {(t['blockers'] or '(non précisée)')[:170]}")
-@@ -1859,6 +2062,38 @@
+@@ -1859,6 +2144,38 @@
      return 1
  
  
@@ -425,7 +514,7 @@
  def main():
      p = argparse.ArgumentParser(prog=CLI_NAME)
      sub = p.add_subparsers(dest="cmd", required=True)
-@@ -1893,6 +2128,9 @@
+@@ -1893,6 +2210,9 @@
      s.add_argument("--summary", default="")
      s.add_argument("--title", default="")
      s.add_argument("--url", default="")
@@ -435,7 +524,7 @@
      s = sub.add_parser("log")
      s.add_argument("issue", type=int, nargs="?")
      args = p.parse_args()
-@@ -1905,7 +2143,7 @@
+@@ -1905,7 +2225,7 @@
      code = {"status": cmd_status_tickets if GH_SYNC else cmd_status, "pulse": cmd_pulse, "queue": cmd_queue, "pause": cmd_mode, "resume": cmd_mode, "stop": cmd_mode,
              "skip": cmd_skip, "add": cmd_add, "set": cmd_set, "log": cmd_log, "sessions": cmd_sessions,
              "config": cmd_config, "reload": cmd_reload, "sync": cmd_sync,
