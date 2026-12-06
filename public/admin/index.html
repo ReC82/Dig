@@ -3366,6 +3366,40 @@
       </details>
     </div>
 
+    <div class="overview-card" id="discord-admin-card">
+      <h3 class="overview-card-title">🎮 Liaison Discord (#104)</h3>
+      <p class="muted" style="font-size:0.8rem">Le joueur connecté lie son compte Discord depuis Profil → « Comptes liés » (OAuth2 Discord, scope
+        <code>identify</code> seul : ni e-mail, ni serveurs, ni messages). Clé = identifiant Discord permanent, jamais le pseudo. Fragment de bienvenue :
+        au plus UN à vie par compte DIG! ET par compte Discord ; un fragment déjà versé n'est jamais retiré. Aucun lien avec le parrainage.</p>
+      <p id="discord-admin-config" class="beta-state" role="status"></p>
+      <ul id="discord-admin-totals" class="beta-stats"></ul>
+      <div id="discord-admin-settings" class="form-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+        <label><input type="checkbox" id="dc-enabled"> Liaison Discord ouverte (décocher = pause immédiate, retrait toujours possible)</label>
+        <label><input type="checkbox" id="dc-rewards"> Fragment de bienvenue actif (arrêt d'urgence séparé)</label>
+        <label>Fragments pour une nouvelle liaison<input id="dc-fragments" type="number" min="0" max="10" step="1"></label>
+        <label>Âge minimal du compte Discord pour le fragment (jours)<input id="dc-age" type="number" min="0" max="365" step="1"></label>
+        <label>Plafond : fragments de bienvenue accordés / 24 h (tous joueurs)<input id="dc-cap" type="number" min="0" max="1000" step="1"></label>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" id="btn-discord-admin-save" type="button">Enregistrer la liaison Discord</button></div>
+      <p id="discord-admin-msg" class="hidden"></p>
+      <details class="beta-sub" open>
+        <summary>100 dernières liaisons actives</summary>
+        <div class="bk-table-wrap"><table class="bk-table"><thead><tr><th scope="col">Joueur</th><th scope="col">Discord (affiché)</th><th scope="col">ID technique</th>
+          <th scope="col">Compte Discord créé</th><th scope="col">Lié le</th><th scope="col">Fragment</th><th scope="col">Action</th></tr></thead>
+          <tbody id="discord-admin-links"></tbody></table></div>
+      </details>
+      <details class="beta-sub">
+        <summary>100 dernières tentatives (refus, annulations, erreurs)</summary>
+        <div class="bk-table-wrap"><table class="bk-table"><thead><tr><th scope="col">Date</th><th scope="col">Joueur</th><th scope="col">Résultat</th>
+          <th scope="col">ID Discord</th><th scope="col">Détail</th><th scope="col"></th></tr></thead>
+          <tbody id="discord-admin-attempts"></tbody></table></div>
+      </details>
+      <details class="beta-sub">
+        <summary>Journal des réglages et versements</summary>
+        <ul id="discord-admin-audit" class="beta-warnings"></ul>
+      </details>
+    </div>
+
     <details class="overview-card beta-adv" id="beta-advanced">
       <summary>Paramètres avancés — lots de codes, bugs connus, mot de passe perdu</summary>
       <p class="muted" style="font-size:0.8rem">Liens créés et testeurs inscrits : bouton « 🗂️ Gérer les invitations et testeurs » ci-dessus.</p>

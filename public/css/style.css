@@ -534,6 +534,15 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .referral-actions .account-submit-btn { flex: 1 1 140px; width: auto; margin: 0; min-height: 44px; }
 .referral-msg { padding: 0 16px; min-height: 1.2em; margin: 0 0 6px; }
 .referral-reward { font-weight: 600; }
+/* Compte Discord lié (#104) */
+.discord-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 2px 16px 6px; }
+.discord-title { font-weight: 700; }
+.discord-state { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
+.discord-state.is-linked { color: inherit; font-weight: 600; }
+.discord-bonus { font-weight: 600; }
+.discord-card > .account-link-btn { margin: 0 12px 6px; min-height: 44px; }
+.discord-card > .discord-link-btn { width: calc(100% - 32px); margin: 4px 16px 8px; min-height: 44px; }
+.discord-card > .account-msg { padding: 0 16px; margin: 0 0 6px; min-height: 1.2em; }
 
 /* ── Stats ──────────────────────────────────── */
 #stats {

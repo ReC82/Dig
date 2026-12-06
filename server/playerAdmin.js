@@ -67,6 +67,8 @@ const BLOCKERS = [
 const KEEP = [
   { table: 'player_test_run_audit', label: 'journal d\'audit des essais de test (#75)' },
   { table: 'x_link_history',        label: 'historique des liaisons X (anti-abus)' },
+  { table: 'discord_link_history',  label: 'historique des liaisons Discord (anti-abus, #104)' },
+  { table: 'discord_link_rewards',  label: 'fragment de bienvenue Discord (un seul par identifiant Discord, #104)' },
   { table: 'shop_audit',            label: 'journal de la boutique de cadeaux' },
   { table: 'news_items',            label: 'actualités publiées (le pseudo n\'y apparaît plus)', col: 'subject_user_id' },
   { table: 'bug_reports',           label: 'retours bêta (rendus anonymes)' },
@@ -78,7 +80,7 @@ const ARCHIVED = ['security_events', 'anticheat_logs', 'antibot_save_samples', '
 const LABELS = {
   user_saves: 'sauvegarde cloud (pièces, profondeur, gemmes, fragments, reliques, inventaire)',
   season_rankings: 'classement de la saison en cours', player_click_tracking: 'suivi des clics', player_depth_tracking: 'suivi de profondeur',
-  auth_tokens: 'liens e-mail (vérification, mot de passe)', user_identities: 'connexions Google', user_x_links: 'compte X lié',
+  auth_tokens: 'liens e-mail (vérification, mot de passe)', user_identities: 'connexions Google', user_x_links: 'compte X lié', discord_links: 'compte Discord lié', discord_link_attempts: 'tentatives de liaison Discord',
   play_controllers: 'session de jeu (onglets ouverts)', player_badges: 'badges', badge_player_stats: 'statistiques de badges',
   badge_tracking: 'suivi des badges', badge_event_baselines: 'repères des badges', gem_accounts: 'solde de gemmes de référence',
   gem_ledger: 'registre de gemmes', gem_shop_purchases: 'achats en gemmes', collection_pity: 'collection (chance croissante)',
