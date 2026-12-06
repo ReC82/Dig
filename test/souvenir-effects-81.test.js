@@ -227,5 +227,6 @@ test('serveur : borne anti-bot, route joueur, résumé /api/events ; jeu : entr�
   for (let k = 0; k < 1000; k++) extra += c2.f(5, { id: 'pierre', category: 'pierre' }).whole;
   assert.strictEqual(extra, 25, '+0,5 % de 5 000 pièces = 25, jamais +1 par bloc');
   assert.strictEqual(c2.f(0, { category: 'coffre' }).whole, 0);
-  assert.match(main, /const sc = _souvenirCoins\(baseReward, type\);\n\s+const reward = Math\.ceil\(baseReward \* Upgrades\.getRewardMultiplier\(\) \* GameState\.getCoinBoostMultiplier\(\)\) \+ sc\.whole;/);
+  // #68 (06/12) : le bonus du jour des missions s'ajoute à la même chaîne (facteur distinct, commentaire possible)
+  assert.match(main, /const sc = _souvenirCoins\(baseReward, type\);\n(?:\s*\/\/[^\n]*\n)?\s+const reward = Math\.ceil\(baseReward \* Upgrades\.getRewardMultiplier\(\) \* GameState\.getCoinBoostMultiplier\(\) \* _dayBoostMult\(\)\) \+ sc\.whole;/);
 });

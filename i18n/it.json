@@ -4710,6 +4710,13 @@
    "by": "claude-opus-5-5 (session #108, relu)",
    "at": "2026-12-06T05:43:27.793Z"
   },
+  "hud.c_day_boost": {
+   "text": "Bonus del giorno (ancora {t})",
+   "src": "5d2eb65d3e11",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
   "hud.c_earned": {
    "text": "Guadagnate scavando (in totale)",
    "src": "f14c0da6137d",
@@ -6137,6 +6144,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "notif.day_bonus": {
+   "text": "Bonus del giorno: +{pct} % di monete scavando per {t}!",
+   "src": "d6ed8c265a74",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
   },
   "notif.find_drop": {
    "text": "{name} trovato!",
@@ -9199,6 +9213,34 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "ui.day_bonus_active": {
+   "text": "+{pct} % di monete scavando — ancora {t}.",
+   "src": "47e55541a4a4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.day_bonus_done": {
+   "text": "Bonus del giorno ottenuto ✓ Torna domani per il prossimo.",
+   "src": "422e1cf75778",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.day_bonus_locked": {
+   "text": "Ancora {n} missione/i da riscattare per +{pct} % di monete scavando per {h} h.",
+   "src": "058f6ff480db",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.day_bonus_title": {
+   "text": "🎁 Bonus del giorno",
+   "src": "c22aa5e9a603",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
   "ui.device_inactive_text": {
    "text": "Il tuo account sta giocando altrove (altro dispositivo, browser o app). I tuoi progressi sono al sicuro: tocca «Gioca qui» per riprendere esattamente da dove eri rimasto.",
    "src": "eb23371fe20e",
@@ -9254,6 +9296,55 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.mission_tier.challenge": {
+   "text": "Sfida",
+   "src": "a1c722e848d7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.mission_tier.easy": {
+   "text": "Semplice",
+   "src": "2fd1075f11da",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.mission_tier.hard": {
+   "text": "Impegnativa",
+   "src": "b905e697dfe2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.mission_tier.mid": {
+   "text": "Intermedia",
+   "src": "45e0fc479ebd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.missions_claimed_list": {
+   "text": "{n} missione/i riscattata/e",
+   "src": "8cbb6103cee3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.missions_next": {
+   "text": "Nuove tra {t}",
+   "src": "8facd1f8320e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.missions_progress": {
+   "text": "Missioni: {n} / {total}",
+   "src": "e3994a99b9f7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
   },
   "ui.offline_duration": {
    "text": "Assente {dur}",
@@ -9346,6 +9437,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.reward_factor.day": {
+   "text": "Bonus del giorno (missioni)",
+   "src": "01dbefa01eb7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 06/12)",
+   "at": "2026-12-06T16:34:12.927Z"
   },
   "ui.reward_factor.event": {
    "text": "Bonus monete del gioco",

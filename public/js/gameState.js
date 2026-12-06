@@ -91,6 +91,9 @@ const GameState = {
   microCarry: { coins: 0 },
   // Trophées de collection hebdomadaire complète (#100) : { <série>: vue serveur }. NON sauvegardé : le serveur fait foi.
   weeklyTrophies: {},
+  // 🎁 Bonus du jour des missions (#68, 06/12) : { pct, endsAt } reçu du serveur (missions, réclamation,
+  // GET /api/me/souvenir-bonuses). NON sauvegardé : le serveur fait foi ; pièces des blocs détruits seulement.
+  dayBoost: { pct: 0, endsAt: 0 },
 
   setEventBonuses(list, caps) {
     const ok = [];
@@ -165,6 +168,18 @@ const GameState = {
 
   getCoinBoostMultiplier() {
     return (this.coinBoost.expiresAt > Date.now()) ? this.coinBoost.multiplier : 1;
+  },
+
+  /** Bonus du jour (#68) : vue serveur { pct, endsAt } ou null. Borné (1–25 %, au plus 48 h d'avance). */
+  setDayBoost(view, now = Date.now()) {
+    const pct = Number(view && view.pct), end = Number(view && view.endsAt);
+    this.dayBoost = (Number.isFinite(pct) && pct > 0 && pct <= 25 && Number.isFinite(end) && end > now && end <= now + 49 * 3_600_000)
+      ? { pct, endsAt: end } : { pct: 0, endsAt: 0 };
+  },
+
+  /** Multiplicateur du bonus du jour sur les pièces des blocs détruits (1 si inactif ou expiré). */
+  getDayBoostMultiplier(now = Date.now()) {
+    return this.dayBoost && this.dayBoost.endsAt > now && this.dayBoost.pct > 0 ? 1 + this.dayBoost.pct / 100 : 1;
   },
 
   /**

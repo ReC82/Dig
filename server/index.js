@@ -1679,6 +1679,10 @@ app.put('/api/admin/missions/draft/rotation', requireAdmin, catalogRoute('PUT /a
 app.put('/api/admin/missions/draft/set-bonus', requireAdmin, catalogRoute('PUT /api/admin/missions/draft/set-bonus',
   req => missionCatalog.setDraftSetBonus(req.body?.setBonus)));
 
+// 🎁 Bonus du jour (#68, 06/12) : boost de pièces en brouillon, appliqué seulement après publication (comptes en mode serveur)
+app.put('/api/admin/missions/draft/day-boost', requireAdmin, catalogRoute('PUT /api/admin/missions/draft/day-boost',
+  req => missionCatalog.setDraftDayBoost(req.body?.dayBoost)));
+
 app.post('/api/admin/missions/draft/proposal', requireAdmin, catalogRoute('POST /api/admin/missions/draft/proposal',
   () => missionCatalog.loadProposalIntoDraft()));
 
@@ -2444,7 +2448,8 @@ app.post('/api/me/missions/claim', limit.chest, requireUser, (req, res) => {
       try { gemLedger.credit(userId, r.reward.gems, `mission:${missionsLive.today()}:${r.slot}`, { reason: 'daily_mission' }); }
       catch (err) { if (err.code !== 'no_account') console.error('[POST /api/me/missions/claim] gemmes', err.message); }
     }
-    res.json({ ok: true, replayed: r.replayed, reward: r.reward, newCoins: r.coins, newGems: r.gems, revision: r.revision });
+    res.json({ ok: true, replayed: r.replayed, reward: r.reward, newCoins: r.coins, newGems: r.gems, revision: r.revision,
+      bonusGranted: !!r.bonusGranted, boost: r.boost ?? null });
   } catch (err) {
     console.error('[POST /api/me/missions/claim]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
@@ -2628,7 +2633,10 @@ app.get('/api/me/souvenir-bonuses', limit.news, (req, res) => {
     res.set('Cache-Control', 'no-store');
     const fp = souvenirEffects.forPlayer(req.session.userId || null);
     // #108 : noms et icônes des souvenirs possédés porteurs d'un effet (fiche « Ta pioche »), jamais d'inconnu
-    res.json({ ok: true, ...fp, labels: souvenirEffects.labelsFor(fp.bonuses) });
+    // 🎁 Bonus du jour des missions (#68, 06/12) : boost de pièces acquis en cours (sinon null), appliqué par le jeu
+    let dayBoost = null;
+    try { dayBoost = missionsLive.activeBoost(req.session.userId || null); } catch (_) { dayBoost = null; }
+    res.json({ ok: true, ...fp, labels: souvenirEffects.labelsFor(fp.bonuses), dayBoost });
   } catch (err) { console.error('[GET /api/me/souvenir-bonuses]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
 });
 // Fenêtre de découverte (#56, 10/11) : acquisitions réelles pas encore fermées, puis acquittement par le joueur

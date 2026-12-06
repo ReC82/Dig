@@ -51,6 +51,14 @@ const code = fn => { try { fn(); return 0; } catch (e) { if (!(e instanceof cata
 const clone = x => JSON.parse(JSON.stringify(x));
 const pubMission = id => clone(catalog.getPublished().missions.find(m => m.id === id));
 const profile = id => clone(catalog.PROFILES.find(p => p.id === id));
+// Rotation adaptative SANS paliers (proposition du 04/11, avant les paliers du 06/12) : toujours prise en charge
+const OLD_ROT = { mode: 'adaptive', perDay: 3, maxPerCategory: 2, repeatDays: 2, repeatFactor: 0.25, perPlayer: true, dayBlocks: 100, timezone: 'Europe/Brussels' };
+/** Simulation de la proposition avec la rotation adaptative sans paliers (brouillon temporaire, supprimé ensuite). */
+function simOld(opts) {
+  catalog.loadProposalIntoDraft();
+  catalog.setDraftRotation(OLD_ROT);
+  try { return catalog.simulate({ ...opts, source: 'draft' }); } finally { catalog.discardDraft(); }
+}
 const dates = (start, n) => Array.from({ length: n }, (_, i) => new Date(Date.parse(`${start}T12:00:00Z`) + i * 864e5).toISOString().slice(0, 10));
 
 test('version 1 : les six missions du jeu à l\'identique, textes FR/EN/NL/ES, migration idempotente', () => {
@@ -143,6 +151,7 @@ test('proposition adaptative : chargée dans le brouillon seulement sur demande,
   assert.strictEqual(d.rotation.mode, 'adaptive');
   for (const m of d.missions) {
     const p = pubBefore.missions.find(x => x.id === m.id);
+    if (!p) { assert.ok(catalog.PROPOSAL.newMissions.some(n => n.id === m.id), `${m.id} : mission à compteur serveur proposée (06/12)`); continue; }
     assert.deepStrictEqual(m.reward, p.reward, `${m.id} : récompense inchangée`);
     assert.deepStrictEqual([m.names, m.descs, m.icon], [p.names, p.descs, p.icon]);
   }
@@ -151,7 +160,7 @@ test('proposition adaptative : chargée dans le brouillon seulement sur demande,
 });
 
 test('rotation adaptative : débutant 20 m / avancé 250 m, deux journées, objectifs adaptés et missions impossibles écartées', () => {
-  const sim = catalog.simulate({ source: 'proposal', days: 2, start: '2026-11-05', profiles: [{ id: 'debutant' }, { id: 'avance' }] });
+  const sim = simOld({ days: 2, start: '2026-11-05', profiles: [{ id: 'debutant' }, { id: 'avance' }] });
   const [deb, adv] = sim.profiles;
   assert.deepStrictEqual([deb.profile.depth, adv.profile.depth], [20, 250]);
   for (const p of [deb, adv]) {
@@ -174,17 +183,18 @@ test('rotation adaptative : débutant 20 m / avancé 250 m, deux journées, obje
   // Objectifs selon la tranche de profondeur
   const prop = catalog.PROPOSAL.missions;
   const all = (p, type) => p.plan.flatMap(d => d.missions).filter(m => m.type === type).map(m => m.target);
-  const deep = catalog.simulate({ source: 'proposal', days: 14, start: '2026-11-05', profiles: [{ id: 'debutant' }, { id: 'avance' }] });
+  const deep = simOld({ days: 14, start: '2026-11-05', profiles: [{ id: 'debutant' }, { id: 'avance' }] });
   for (const t of all(deep.profiles[0], 'earn_coins')) assert.ok(prop.earn_coins.bands[0].targets.includes(t));
   for (const t of all(deep.profiles[1], 'earn_coins')) assert.ok(prop.earn_coins.bands[2].targets.includes(t), `250 m → tranche 150 m (${t})`);
   assert.ok(deep.profiles.every(p => p.stats.distinctDays >= 10), 'variété sur 14 jours');
   // Reproductible
-  assert.deepStrictEqual(catalog.simulate({ source: 'proposal', days: 2, start: '2026-11-05', profiles: [{ id: 'debutant' }, { id: 'avance' }] }), sim);
+  const again = simOld({ days: 2, start: '2026-11-05', profiles: [{ id: 'debutant' }, { id: 'avance' }] });
+  assert.deepStrictEqual(again.profiles, sim.profiles);
 });
 
 test('rotation adaptative : plafond de la journée de référence, anti-répétition, rotation par joueur', () => {
   const missions = catalog.getPublished().missions.filter(m => m.active).map(m => ({ ...m, ...clone(catalog.PROPOSAL.missions[m.id]) }));
-  const rot = { ...catalog.PROPOSAL.rotation };
+  const rot = { ...OLD_ROT };
   const p = profile('regulier');
   // Une journée de 10 blocs ne permet ni 20 blocs ni 20 m : objectifs écartés ou plafonnés
   const tiny = catalog.eligibility(missions.find(m => m.id === 'break_blocks'), p, { ...rot, dayBlocks: 10 });
@@ -312,7 +322,7 @@ test('routes : administration protégée, aperçu et simulateur sans écriture',
   const view = await call('GET', '/api/admin/missions');
   assert.strictEqual(view.status, 200);
   assert.strictEqual(view.body.live, false);
-  assert.deepStrictEqual(Object.keys(view.body.types).sort(), ['break_blocks', 'buy_upgrades', 'depth_gain', 'earn_coins', 'find_gems', 'open_chests']);
+  assert.deepStrictEqual(Object.keys(view.body.types).sort(), ['break_blocks', 'break_manual', 'buy_upgrades', 'depth_gain', 'earn_coins', 'find_gems', 'mine_ores', 'open_chests']);
   assert.ok(view.body.unavailable.length >= 3);
   const gems = view.body.published.missions.find(m => m.id === 'find_gems');
   assert.strictEqual((await call('PUT', '/api/admin/missions/draft/missions/autre', { mission: gems })).status, 400, 'identifiant incohérent');

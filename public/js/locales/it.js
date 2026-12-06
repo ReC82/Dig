@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1374/1374 textes. Absents → français. */
+/* Italian (preview) : 1388/1388 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -798,6 +798,7 @@ I18n.registerLocale("it", {
   "c_capped": "Limite raggiunto: +{v}% applicato.",
   "c_carry": "Riserva in attesa",
   "c_carry_v": "{v} moneta",
+  "c_day_boost": "Bonus del giorno (ancora {t})",
   "c_earned": "Guadagnate scavando (in totale)",
   "c_event": "Impostazione della stagione",
   "c_ex_base": "Monete del blocco",
@@ -1046,6 +1047,7 @@ I18n.registerLocale("it", {
   "coin_float": "+{amount} 💰",
   "daily_reward": "Giorno {day}: {parts}!",
   "damage_float": "-{amount}",
+  "day_bonus": "Bonus del giorno: +{pct} % di monete scavando per {t}!",
   "find_drop": "{name} trovato!",
   "gem_float": "✨ GEMMA!",
   "gem_log": "Gemma trovata: +1 💎 ({name})",
@@ -1595,6 +1597,10 @@ I18n.registerLocale("it", {
   },
   "daily_streak_day": "Giorno {n} di 7",
   "daily_title": "Accesso giornaliero",
+  "day_bonus_active": "+{pct} % di monete scavando — ancora {t}.",
+  "day_bonus_done": "Bonus del giorno ottenuto ✓ Torna domani per il prossimo.",
+  "day_bonus_locked": "Ancora {n} missione/i da riscattare per +{pct} % di monete scavando per {h} h.",
+  "day_bonus_title": "🎁 Bonus del giorno",
   "device_inactive_text": "Il tuo account sta giocando altrove (altro dispositivo, browser o app). I tuoi progressi sono al sicuro: tocca «Gioca qui» per riprendere esattamente da dove eri rimasto.",
   "device_inactive_title": "Partita aperta su un altro dispositivo",
   "guest_warning": "Accedi per salvare i tuoi progressi!",
@@ -1603,6 +1609,15 @@ I18n.registerLocale("it", {
   "mission_live_test": "🧪 Modalità test: missioni del server",
   "mission_progress": "{done} / {target}",
   "mission_reward": "Ricompensa:",
+  "mission_tier": {
+   "challenge": "Sfida",
+   "easy": "Semplice",
+   "hard": "Impegnativa",
+   "mid": "Intermedia"
+  },
+  "missions_claimed_list": "{n} missione/i riscattata/e",
+  "missions_next": "Nuove tra {t}",
+  "missions_progress": "Missioni: {n} / {total}",
   "offline_duration": "Assente {dur}",
   "offline_duration_cap": "Assente {full} (limitato a {capped})",
   "offline_reward": "💰 +{coins} monete",
@@ -1624,6 +1639,7 @@ I18n.registerLocale("it", {
   "reward_factor": {
    "bag": "Sacca",
    "boost": "Bonus temporaneo",
+   "day": "Bonus del giorno (missioni)",
    "event": "Bonus monete del gioco",
    "relic": "Reliquia (monete)"
   },

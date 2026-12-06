@@ -15155,7 +15155,16 @@ const MQ_LANGS = [...DigLanguages.ACTIVE]; // registre des langues (#59)
 const MQ_FIELDS = { names: 'Noms', descs: 'Textes', icon: 'Icône', image: 'Image', active: 'Active', type: 'Type', category: 'Catégorie',
   weight: 'Poids', minAccountDays: 'Ancienneté min.', maxAccountDays: 'Ancienneté max.', bands: 'Objectifs par profondeur', reward: 'Récompense' };
 const MQ_ROT_LABELS = { mode: 'Mode', perDay: 'Missions par jour', maxPerCategory: 'Au plus par catégorie', repeatDays: 'Anti-répétition (jours)',
-  repeatFactor: 'Anti-répétition (poids)', perPlayer: 'Propre à chaque joueur', dayBlocks: 'Journée de référence (blocs)', timezone: 'Changement de jour' };
+  repeatFactor: 'Anti-répétition (poids)', perPlayer: 'Propre à chaque joueur', dayBlocks: 'Journée de référence (blocs)', timezone: 'Changement de jour',
+  graded: 'Paliers de difficulté' };
+/** Paliers de difficulté (06/12) : « dès 1 m : 5 missions (F F I D Défi) · … · récompense 5 % ». */
+function mqGradedText(g) {
+  if (!g) return 'aucun (objectifs des tranches de chaque mission)';
+  return g.bands.map(b => `dès ${b.fromDepth} m : ${b.tiers.length} missions (${b.tiers.map(t => _mq?.tiers?.[t]?.label ?? t).join(' → ')})${b.dayBlocks ? `, journée de ${b.dayBlocks} blocs` : ''}`).join(' · ')
+    + ` · récompense ${Math.round(g.rewardShare * 1000) / 10} % des pièces du travail demandé`;
+}
+const mqDayBoostText = b => (b && b.enabled ? `activé : +${b.coinsPct} % de pièces en minant pendant ${b.hours} h`
+  : b && b.coinsPct ? `désactivé (préparé : +${b.coinsPct} % pendant ${b.hours} h)` : 'aucun');
 
 const mqWorking = () => _mq?.draft?.missions ?? _mq?.published?.missions ?? [];
 const mqRotation = () => _mq?.draft?.rotation ?? _mq?.published?.rotation ?? null;
@@ -15175,6 +15184,7 @@ function mqRotValue(k, v) {
   if (k === 'perPlayer') return v ? 'oui' : 'non (même rotation pour tous)';
   if (k === 'timezone') return v === 'browser' ? 'minuit du navigateur' : 'minuit Europe/Bruxelles';
   if (k === 'dayBlocks') return v ? `${v} blocs` : 'aucun plafond';
+  if (k === 'graded') return mqGradedText(v);
   return String(v);
 }
 function mqFieldText(field, v) {
@@ -15226,6 +15236,7 @@ async function loadMissions() {
   mqRenderDraft();
   mqRenderList();
   mqRenderRotation();
+  mqRenderDayBoost();
   mqRenderBonus();
   mqRenderVersions();
   loadMissionAudit();
@@ -15339,7 +15350,16 @@ async function mqInspectPlayer() {
     const grid = aiEl('div', { class: 'mq-insp-cards' });
     for (const m of t.missions) grid.appendChild(mqInspectCard(m));
     out.appendChild(grid);
+    // 🎁 Bonus du jour (06/12) : attribution d'aujourd'hui et boost en cours
+    const b = data.dayBonus;
+    if (b && (b.enabled || b.earned)) {
+      const n = t.missions.filter(m => m.claimed).length;
+      out.appendChild(aiEl('p', { class: 'muted' }, b.earned
+        ? `🎁 Bonus du jour obtenu le ${admBrussels(mqMsUtc(b.earned.grantedAt))} : +${b.earned.pct} % jusqu'au ${admBrussels(mqMsUtc(b.earned.endsAt))}${b.earned.details?.extended ? ' (prolongation d\'un bonus en cours)' : ''}.`
+        : `🎁 Bonus du jour verrouillé : ${n}/${t.missions.length} missions réclamées (+${b.coinsPct} % pendant ${b.hours} h à la dernière).`));
+    }
   }
+  if (data.boost && !(data.dayBonus?.earned)) out.appendChild(aiEl('p', { class: 'muted' }, `Boost du jour en cours (journée du ${data.boost.day}) : +${data.boost.pct} % jusqu'au ${admBrussels(mqMsUtc(data.boost.endsAt))}.`));
   // Métadonnées techniques repliées : identifiants, heures, compte, historique brut
   const det = aiEl('details', { class: 'mq-insp-details' });
   det.appendChild(aiEl('summary', {}, 'Détails'));
@@ -15358,6 +15378,9 @@ async function mqInspectPlayer() {
   out.appendChild(det);
 }
 
+/** Millisecondes → « AAAA-MM-JJ HH:MM:SS » UTC (format attendu par admBrussels). */
+const mqMsUtc = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+
 const MQ_INSP_STATE = { claimed: 'Réclamée', done: 'Terminée — à réclamer', progress: 'En cours' };
 
 /** Carte compacte d'une mission inspectée : nom et objectif tels que dans le jeu, progression, récompense, statut (#68-F). */
@@ -15369,7 +15392,7 @@ function mqInspectCard(m) {
   const ico = aiEl('span', { class: 'mq-insp-ico', 'aria-hidden': 'true' });
   if (m.image) ico.appendChild(aiEl('img', { src: m.image, alt: '' })); else ico.textContent = m.icon ?? '🎯';
   const txt = aiEl('div', { class: 'mq-insp-card-txt' });
-  txt.append(aiEl('strong', {}, m.name ?? m.id), aiEl('div', { class: 'muted' }, m.text ?? `Objectif : ${m.target}`));
+  txt.append(aiEl('strong', {}, `${m.name ?? m.id}${m.tierLabel ? ` · ${m.tierLabel}` : ''}`), aiEl('div', { class: 'muted' }, m.text ?? `Objectif : ${m.target}`));
   top.append(ico, txt);
   card.appendChild(top);
   const pct = m.target > 0 ? Math.min(100, Math.round((m.progress / m.target) * 100)) : 100;
@@ -15405,7 +15428,7 @@ function mqRenderDraft() {
   body.textContent = '';
   for (const c of d.changes) {
     const m = d.missions.find(x => x.id === c.id) ?? {};
-    const name = c.kind === 'rotation' ? '🔁 Rotation' : c.kind === 'setBonus' ? '🎁 Bonus trois missions' : `${m.icon ?? ''} ${m.names?.fr ?? c.id}`;
+    const name = c.kind === 'rotation' ? '🔁 Rotation' : c.kind === 'setBonus' ? '🎁 Bonus trois missions' : c.kind === 'dayBoost' ? '🎁 Bonus du jour' : `${m.icon ?? ''} ${m.names?.fr ?? c.id}`;
     if (c.kind === 'added') {
       const tr = body.insertRow();
       addCell(tr, name); addCell(tr, 'nouvelle mission'); addCell(tr, '—'); addCell(tr, `${mqType(m.type)?.label ?? m.type} · ${mqBandsText(m.bands)}`);
@@ -15413,6 +15436,12 @@ function mqRenderDraft() {
     }
     for (const f of c.fields) {
       const tr = body.insertRow();
+      if (c.kind === 'dayBoost') {
+        const lbl = { enabled: 'Activé', coinsPct: 'Pièces en plus (%)', hours: 'Durée (h)' }[f.field] ?? f.field;
+        addCell(tr, name); addCell(tr, lbl);
+        addCell(tr, f.field === 'enabled' ? (f.before ? 'oui' : 'non') : String(f.before ?? '—')); addCell(tr, f.field === 'enabled' ? (f.after ? 'oui' : 'non') : String(f.after ?? '—'));
+        continue;
+      }
       if (c.kind === 'setBonus') {
         addCell(tr, name); addCell(tr, f.field === 'enabled' ? 'Activé' : 'Paliers');
         addCell(tr, mqBonusText(f.field, f.before)); addCell(tr, mqBonusText(f.field, f.after));
@@ -15466,8 +15495,48 @@ function mqRenderRotation() {
   document.getElementById('mq-rot-src').textContent = _mq.draft?.changes?.some(c => c.kind === 'rotation') ? '— brouillon (non publié)' : `— version ${_mq.published.version}`;
   const ul = document.getElementById('mq-rot-view');
   ul.textContent = '';
-  for (const k of Object.keys(MQ_ROT_LABELS)) ul.appendChild(aiEl('li', {}, `${MQ_ROT_LABELS[k]} : ${mqRotValue(k, rot[k])}`));
+  for (const k of Object.keys(MQ_ROT_LABELS)) {
+    if (k === 'perDay' && rot.graded) continue;   // nombre de missions donné par les paliers
+    ul.appendChild(aiEl('li', {}, `${MQ_ROT_LABELS[k]} : ${mqRotValue(k, rot[k])}`));
+  }
 }
+
+// ── 🎁 Bonus du jour (06/12) : boost de pièces une fois par jour, versionné avec le catalogue ──
+
+const mqDayBoost = () => _mq?.draft?.dayBoost ?? _mq?.published?.dayBoost ?? { enabled: false, coinsPct: 0, hours: 0 };
+function mqRenderDayBoost() {
+  const b = mqDayBoost();
+  document.getElementById('mq-dayboost-src').textContent = _mq.draft?.changes?.some(c => c.kind === 'dayBoost') ? '— brouillon (non publié)' : `— version ${_mq.published.version}`;
+  document.getElementById('mq-dayboost-state').textContent = `${mqDayBoostText(b).replace(/^./, c => c.toUpperCase())}.`
+    + (b.enabled && !_mq.draft?.changes?.some(c => c.kind === 'dayBoost') ? ' Effectif pour les comptes en mode serveur (Pilote / Tous).' : '');
+}
+let _mqDayBoostSnap = '';
+function mqDayBoostFill(b) {
+  document.getElementById('mq-dayboost-enabled').checked = !!b.enabled;
+  document.getElementById('mq-dayboost-pct').value = b.coinsPct ? String(b.coinsPct) : '';
+  document.getElementById('mq-dayboost-hours').value = b.hours ? String(b.hours) : '';
+}
+function mqDayBoostRead() {
+  const v = id => { const x = document.getElementById(id).value; return x === '' ? 0 : Number(x); };
+  return { enabled: document.getElementById('mq-dayboost-enabled').checked, coinsPct: v('mq-dayboost-pct'), hours: v('mq-dayboost-hours') };
+}
+admDialogSetup('mq-dayboost-dialog', { dirty: () => JSON.stringify(mqDayBoostRead()) !== _mqDayBoostSnap, keep: 'Enregistrer dans le brouillon' });
+document.getElementById('btn-mq-dayboost').addEventListener('click', e => {
+  if (!_mq) return;
+  mqDayBoostFill(mqDayBoost());
+  document.getElementById('mq-dayboost-issues').classList.add('hidden');
+  _mqDayBoostSnap = JSON.stringify(mqDayBoostRead());
+  admDialogOpen('mq-dayboost-dialog', e.currentTarget, 'mq-dayboost-enabled');
+});
+document.getElementById('btn-mq-dayboost-proposal').addEventListener('click', () => mqDayBoostFill(_mq.proposal.dayBoost));
+document.getElementById('btn-mq-dayboost-save').addEventListener('click', async () => {
+  const { ok, data } = await api('PUT', '/api/admin/missions/draft/day-boost', { dayBoost: mqDayBoostRead() });
+  if (!ok) return mqIssues(data, 'mq-dayboost-issues');
+  _mqDayBoostSnap = JSON.stringify(mqDayBoostRead());
+  document.getElementById('mq-dayboost-dialog').close();
+  ptMessage('mq-msg', data.draftDropped ? 'Bonus du jour identique à la version en vigueur : aucun brouillon en attente.' : 'Bonus du jour enregistré dans le brouillon. Rien ne change en jeu avant publication.', true);
+  loadMissions();
+});
 
 // ── Bonus trois missions (05/11) : brouillon seulement, non lu par le jeu ──
 
@@ -15690,15 +15759,27 @@ async function mqPreview() {
     : `Rotation adaptative du brouillon (journée de référence de ${data.rotationUsed.dayBlocks} blocs).`;
   // Une ligne lisible par profil (« 20 m : indisponible — … », « 100 m : disponible — objectifs 1 / 2 / 3 »), détail replié.
   for (const r of data.rows) {
+    // Rotation graduée (06/12) : disponibilité = au moins un palier faisable ; objectifs par palier
+    const tiers = (r.tiers ?? []).filter(x => x.target != null);
+    if (r.tiers) {
+      r.ok = tiers.length > 0;
+      if (!r.ok && !r.reason) r.reason = 'aucun palier faisable à cette profondeur';
+    }
     const row = aiEl('details', { class: `mq-pv ${r.ok ? 'mq-pv--ok' : 'mq-pv--no'}` });
     const s = aiEl('summary');
     s.appendChild(aiEl('span', { class: 'mq-pv-who' }, `${r.profile.depth} m`));
     s.appendChild(aiEl('span', { class: `mq-badge ${r.ok ? 'mq-badge--ok' : 'mq-badge--no'}` }, r.ok ? 'disponible' : 'indisponible'));
-    s.appendChild(aiEl('span', { class: 'mq-pv-what' }, r.ok ? `objectifs ${r.targets.join(' / ')}` : mqReasonText(r.reason)));
+    s.appendChild(aiEl('span', { class: 'mq-pv-what' }, !r.ok ? mqReasonText(r.reason)
+      : r.tiers ? tiers.map(x => `${x.label} ${x.target}`).join(' · ') : `objectifs ${r.targets.join(' / ')}`));
     row.appendChild(s);
     const d = aiEl('div', { class: 'mq-pv-detail' });
     d.appendChild(aiEl('p', {}, `Profil ${r.profile.label} : ${r.profile.depth} m, compte de ${r.profile.accountDays} jour(s).`));
-    if (r.ok) {
+    if (r.ok && r.tiers) {
+      const ul = aiEl('ul');
+      for (const x of tiers) ul.appendChild(aiEl('li', {}, `${x.label} : « ${mqFill(m.descs?.fr, x.target)} » → ${mqGain(x.reward.coins, x.reward.gems)}`));
+      d.appendChild(ul);
+      d.appendChild(aiEl('p', { class: 'muted' }, 'Objectifs calculés pour ce profil (part de la journée de référence par palier, chances réelles des blocs).'));
+    } else if (r.ok) {
       const ul = aiEl('ul');
       for (const x of r.rewards) ul.appendChild(aiEl('li', {}, `« ${x.text} » → ${mqGain(x.coins, x.gems)}`));
       d.appendChild(ul);
@@ -15854,6 +15935,9 @@ function mqRotRead() {
   const r = { mode: document.getElementById('mq-rot-mode').value, timezone: document.getElementById('mq-rot-timezone').value,
     perPlayer: document.getElementById('mq-rot-perPlayer').checked };
   for (const k of MQ_ROT_KEYS) r[k] = Number(document.getElementById(`mq-rot-${k}`).value);
+  // Paliers de difficulté (06/12) : conservés tels quels (chargés par la proposition graduée)
+  const g = mqRotation()?.graded;
+  if (g && r.mode === 'adaptive') r.graded = g;
   return r;
 }
 admDialogSetup('mq-rot-dialog', { dirty: () => JSON.stringify(mqRotRead()) !== _mqRotSnap, keep: 'Enregistrer dans le brouillon' });
@@ -15880,9 +15964,9 @@ document.getElementById('btn-mq-rot-save').addEventListener('click', async () =>
   loadMissions();
 });
 document.getElementById('btn-mq-proposal').addEventListener('click', async () => {
-  if (!await admConfirm({ title: 'Charger la proposition adaptative dans le brouillon ?',
-    text: 'Objectifs par tranche de profondeur, poids et rotation adaptative (par joueur, anti-répétition, journée de référence) sont écrits dans le BROUILLON des six missions d\'origine.',
-    impact: ['Rien n\'est publié ni visible en jeu.', 'Récompenses par unité inchangées ; textes, icônes et missions ajoutées conservés.', 'Annulable : « Abandonner le brouillon ».'],
+  if (!await admConfirm({ title: 'Charger la proposition graduée dans le brouillon ?',
+    text: '5 à 7 missions par jour selon la profondeur (Facile → Intermédiaire → Difficile → Défi), objectifs calculés pour chaque joueur, rotation par joueur et anti-répétition, 2 missions à compteur serveur (blocs à la main, minerais) et le bonus du jour proposé (+10 % de pièces en minant pendant 24 h).',
+    impact: ['Rien n\'est publié ni visible en jeu.', 'Textes, icônes et images des missions existantes conservés.', 'Annulable : « Abandonner le brouillon ».'],
     ok: 'Charger dans le brouillon' })) return;
   const { ok, data } = await api('POST', '/api/admin/missions/draft/proposal');
   ptMessage('mq-msg', ok ? 'Proposition chargée dans le brouillon : comparez-la dans le simulateur (source « Brouillon »).' : [data.error, ...(data.details ?? [])].filter(Boolean).join(' '), ok);
@@ -15953,6 +16037,18 @@ function mqSimProfile(p, data, nameOf) {
     box.appendChild(bx);
   }
 
+  // 🎁 Bonus du jour (06/12) : boost de pièces, chiffré à part
+  const db2 = s.dayBoost;
+  if (db2 && (db2.enabled || db2.coinsPct)) {
+    const bx = aiEl('div', { class: 'mq-sim-bonus' });
+    bx.appendChild(aiEl('span', { class: `mq-badge ${db2.enabled ? 'mq-badge--ok' : 'mq-badge--sim'}` }, db2.enabled ? 'Bonus du jour activé dans cette source' : 'Bonus du jour désactivé dans cette source'));
+    bx.appendChild(aiEl('p', {}, `🎁 +${db2.coinsPct} % de pièces en minant pendant ${db2.hours} h · journées où tout est atteignable : ${db2.daysAllDone}/${days}`
+      + ` · chance moyenne de tout réussir (coffres, gemmes, minerais aléatoires) : ${Math.round(db2.avgChanceAllDone * 100)} %.`));
+    if (db2.enabled) bx.appendChild(aiEl('p', { class: 'muted' }, `Valeur d'un boost si le joueur mine autant le lendemain : ≈ ${mqGain(db2.coinsPerDayIfActive, 0)} ; `
+      + `au plus +${Math.round(db2.coinsVsMining * 1000) / 10} % des pièces du minage sur la période. Aucun effet sur les gemmes, coffres ni le classement.`));
+    box.appendChild(bx);
+  }
+
   for (const [i, d] of p.plan.entries()) {
     const ok = d.missions.filter(m => m.done).length;
     const coins = d.missions.filter(m => m.done).reduce((t, m) => t + m.reward.coins, 0), gems = d.missions.filter(m => m.done).reduce((t, m) => t + m.reward.gems, 0);
@@ -15971,7 +16067,9 @@ function mqSimProfile(p, data, nameOf) {
       t.appendChild(aiEl('strong', {}, m.name || nameOf(m.id)));
       t.appendChild(aiEl('span', {}, m.text));
       const tags = aiEl('span', { class: 'mq-sim-tags' });
+      if (m.tier) tags.appendChild(aiEl('span', { class: 'mq-badge' }, _mq?.tiers?.[m.tier]?.label ?? m.tier));
       tags.appendChild(aiEl('span', { class: `mq-badge ${m.done ? 'mq-badge--ok' : 'mq-badge--no'}` }, m.done ? '✓ atteignable' : '✗ non atteignable'));
+      if (m.chance != null && m.chance > 0 && m.chance < 1) tags.appendChild(aiEl('span', { class: 'mq-badge' }, `chance ${Math.round(m.chance * 100)} %`));
       if (m.repeated) tags.appendChild(aiEl('span', { class: 'mq-badge' }, 'reprise de la veille'));
       t.appendChild(tags);
       if (!m.done) t.appendChild(aiEl('small', { class: 'mq-sim-why' }, m.expected == null ? 'Activité estimée inconnue pour ce type : comptée non atteignable.'
@@ -15988,7 +16086,7 @@ function mqSimProfile(p, data, nameOf) {
   const det = aiEl('details', { class: 'mq-sim-more' });
   det.appendChild(aiEl('summary', {}, 'Détails / Pourquoi ?'));
   const dl = aiEl('ul');
-  dl.appendChild(aiEl('li', {}, `Activité estimée par jour : ${mqNum(p.activity.meters)} m, ${mqNum(p.activity.chests)} coffres minés, ${mqNum(p.activity.gems)} gemmes, ${mqNum(p.activity.coins)} pièces (hors reliques et boosts ; hypothèse 1 bloc = 1 m).`));
+  dl.appendChild(aiEl('li', {}, `Activité estimée par jour : ${mqNum(p.activity.meters)} m, ${mqNum(p.activity.chests)} coffres minés, ${mqNum(p.activity.gems)} gemmes, ${mqNum(p.activity.ores ?? 0)} minerais, ${mqNum(p.activity.coins)} pièces (hors reliques et boosts ; hypothèse 1 bloc = 1 m).`));
   dl.appendChild(aiEl('li', {}, `Profil : compte de ${p.profile.accountDays} jour(s).`));
   for (const d of p.plan) {
     if (!d.excluded.length) continue;

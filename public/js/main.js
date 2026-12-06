@@ -733,13 +733,13 @@ function renderBlock() {
     rewardHtml   = `<span class="reward-chest">${icons} ${t('ui.chest_loot')}</span>`;
   } else {
     // Bloc normal : base × multiplicateurs actifs = total réel (#20)
-    const { base, factors, total } = Upgrades.getRewardBreakdown(b.reward, GameState.getCoinBoostMultiplier());
+    const { base, factors, total } = Upgrades.getRewardBreakdown(b.reward, GameState.getCoinBoostMultiplier(), _dayBoostMult());
     // Montants entiers en toutes lettres (séparateurs de milliers, jamais abrégés) ; en cas de
     // manque de place, retour à la ligne entre deux facteurs, « = total » toujours d'un seul tenant.
     const lang = I18n.getCurrent();
     const coin = UiIcons.html('pieces', '💰');
     if (factors.length > 0) {
-      const ICONS = { bag: '🎒', relic: '💛', event: '✨', boost: '⚡' };
+      const ICONS = { bag: '🎒', relic: '💛', event: '✨', boost: '⚡', day: '🎁' };
       const fmt   = m => Number(m).toLocaleString(lang, { maximumFractionDigits: 3 });
       rewardHtml = `<span class="reward-base">${coin} ${base.toLocaleString(lang)}</span>`
                  + factors.map(f =>
@@ -1306,6 +1306,7 @@ async function _loadSouvenirBonuses() {
   if (!_account) { GameState.setEventBonuses([], null); GameState.eventBonusLabels = {}; return; }
   let res;
   try { res = await _apiFetch('GET', '/api/me/souvenir-bonuses'); } catch (_) { return; }
+  if (res && res.ok && typeof GameState !== 'undefined' && typeof GameState.setDayBoost === 'function') GameState.setDayBoost(res.data.dayBoost);   // 🎁 bonus du jour (#68), même hors mode serveur
   if (res && res.ok && Array.isArray(res.data.bonuses)) {
     GameState.setEventBonuses(res.data.bonuses, res.data.caps);
     GameState.eventBonusLabels = res.data.labels && typeof res.data.labels === 'object' ? res.data.labels : {};   // #108 : noms des souvenirs possédés
@@ -1313,6 +1314,11 @@ async function _loadSouvenirBonuses() {
   }
 }
 if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden) _loadSouvenirBonuses(); }, 600_000);
+
+/** 🎁 Multiplicateur du bonus du jour des missions (#68) ; 1 si absent ou expiré. */
+function _dayBoostMult() {
+  return typeof GameState.getDayBoostMultiplier === 'function' ? GameState.getDayBoostMultiplier() : 1;
+}
 
 /**
  * Pièces en plus d'un bloc détruit (bonus « % de pièces » des souvenirs, sans plafond de cumul) : la fraction est
@@ -1324,7 +1330,8 @@ if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden)
 function _souvenirCoins(baseReward, type) {
   const pct = MicroBonus.coinsPct(GameState.eventBonuses, { block: type, cap: GameState.eventBonusCaps.coinsPct });
   if (!(pct > 0) || !(baseReward > 0)) return { part: 0, whole: 0, carry: GameState.microCarry.coins };
-  const part = baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * pct / 100;
+  const day = typeof GameState.getDayBoostMultiplier === 'function' ? GameState.getDayBoostMultiplier() : 1;   // 🎁 #68
+  const part = baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * day * pct / 100;
   let carry = (Number(GameState.microCarry.coins) || 0) + part;
   const whole = Math.floor(carry + 1e-9);
   carry = Math.max(0, carry - whole);
@@ -2604,16 +2611,29 @@ function renderDailyMissions() {
   _loadLiveMissions();          // missions du serveur si le drapeau est actif pour ce compte (#68)
 
   list.innerHTML = '';
+  const items = DailyMissions.items();
+  const { claimed: nClaimed, total } = DailyMissions.counts();
 
-  DailyMissions.items().forEach(m => {
+  // En-tête compact (#68, 06/12) : progression globale x/N et, en mode serveur, prochain changement de jour
+  const head = document.createElement('div');
+  head.className = 'missions-head';
+  const live = DailyMissions._live;
+  const next = live && live.nextDayAt ? t('ui.missions_next', { t: _fmtDuration(live.nextDayAt - Date.now()) }) : '';
+  head.innerHTML = `<span class="missions-head-count">${escapeHtml(t('ui.missions_progress', { n: nClaimed, total }))}</span>`
+    + `<span class="missions-head-bar" aria-hidden="true"><span style="width:${total ? Math.round(nClaimed / total * 100) : 0}%"></span></span>`
+    + (next ? `<span class="missions-head-next">${escapeHtml(next)}</span>` : '');
+  list.appendChild(head);
+
+  const done = [];
+  items.forEach(m => {
     const idx      = m.idx;
     const progress = DailyMissions.getProgress(idx);
     const pct      = Math.min(100, m.target > 0 ? Math.round((progress / m.target) * 100) : 100);
-    const done     = DailyMissions.isDone(idx);
+    const isDone   = DailyMissions.isDone(idx);
     const claimed  = m.claimed;
 
     const rewardParts = [];
-    if (m.reward.coins > 0) rewardParts.push(`${UiIcons.html('pieces', '💰')}\u202f${m.reward.coins}`);
+    if (m.reward.coins > 0) rewardParts.push(`${UiIcons.html('pieces', '💰')}\u202f${m.reward.coins.toLocaleString(I18n.getCurrent())}`);
     if (m.reward.gems  > 0) rewardParts.push(`${UiIcons.html('gemmes', '💎')}\u202f${m.reward.gems}`);
     // Libellé accessible en texte seul : le HTML des pictogrammes (<img … alt="">) dans un attribut le coupait (« 500"> Réclamer », #68-G)
     const rewardLabel = [m.reward.coins > 0 ? `💰 ${m.reward.coins}` : '', m.reward.gems > 0 ? `💎 ${m.reward.gems}` : ''].filter(Boolean).join(' + ');
@@ -2621,31 +2641,45 @@ function renderDailyMissions() {
     const icon = m.image
       ? `<img class="ui-ico" src="${escapeHtml(m.image)}" alt="" aria-hidden="true" draggable="false">`
       : UiIcons.html(`mission_${m.id}`, m.icon);
+    // Palier de difficulté (missions graduées du serveur, 06/12)
+    const tier = m.tier ? `<span class="mission-tier mission-tier-${escapeHtml(m.tier)}">${escapeHtml(t(`ui.mission_tier.${m.tier}`))}</span>` : '';
+
+    // Mission réclamée : une seule ligne, montant réellement reçu conservé (06/12)
+    if (claimed) {
+      const line = document.createElement('li');
+      line.className = 'mission-line';
+      line.innerHTML = `<span class="mission-line-check" aria-hidden="true">✓</span><span class="mission-icon">${icon}</span>`
+        + `<span class="mission-line-text">${escapeHtml(m.desc)}</span>${tier}`
+        + `<span class="mission-line-reward">${rewardParts.join(' + ')}</span>`
+        + `<span class="sr-only">${escapeHtml(t('ui.mission_claimed'))}</span>`;
+      done.push(line);
+      return;
+    }
 
     const card = document.createElement('div');
-    card.className = `mission-card${claimed ? ' mission-claimed' : done ? ' mission-done' : ''}`;
+    card.className = `mission-card${isDone ? ' mission-done' : ''}`;
     card.innerHTML = `
       <div class="mission-header">
         <span class="mission-icon">${icon}</span>
         <div class="mission-info">
-          <div class="mission-name">${escapeHtml(m.name)}</div>
+          <div class="mission-name">${escapeHtml(m.name)} ${tier}</div>
           <div class="mission-desc">${escapeHtml(m.desc)}</div>
         </div>
-        <div class="mission-count">${claimed ? '✓' : t('ui.mission_progress', { done: progress, target: m.target })}</div>
+        <div class="mission-count">${t('ui.mission_progress', { done: progress, target: m.target })}</div>
       </div>
       <div class="mission-progress-wrap">
         <div class="mission-progress-bar" style="width:${pct}%"></div>
       </div>
       <div class="mission-footer">
-        <div class="mission-reward-text">${t('ui.mission_reward')} <span>${rewardParts.join(' + ')}</span></div>
-        <button class="mission-claim-btn${claimed ? ' mission-claimed-btn' : ''}"
-          ${(!done || claimed) ? 'disabled' : ''}
-          aria-label="${escapeHtml(claimed ? t('ui.mission_claimed') : t('ui.btn_mission_claim_aria', { reward: rewardLabel }))}">
-          ${claimed ? t('ui.mission_claimed') : t('ui.btn_mission_claim')}
+        <div class="mission-reward-text"><span>${rewardParts.join(' + ')}</span></div>
+        <button class="mission-claim-btn"
+          ${!isDone ? 'disabled' : ''}
+          aria-label="${escapeHtml(t('ui.btn_mission_claim_aria', { reward: rewardLabel }))}">
+          ${t('ui.btn_mission_claim')}
         </button>
       </div>`;
 
-    if (done && !claimed) {
+    if (isDone) {
       const btn = card.querySelector('.mission-claim-btn');
       btn.addEventListener('click', () => {
         if (DailyMissions.isLive()) { _claimLiveMission(idx, btn); return; }
@@ -2656,6 +2690,16 @@ function renderDailyMissions() {
     list.appendChild(card);
   });
 
+  if (done.length) {
+    const ul = document.createElement('ul');
+    ul.className = 'mission-lines';
+    ul.setAttribute('aria-label', t('ui.missions_claimed_list', { n: done.length }));
+    done.forEach(li => ul.appendChild(li));
+    list.appendChild(ul);
+  }
+
+  _renderDayBonusTile(list, nClaimed, total);
+
   // Repère de recette (#68-E) : seuls les comptes pilotes reçoivent `pilot: true`, jamais en mode « tous »
   if (DailyMissions._live?.pilot) {
     const note = document.createElement('p');
@@ -2664,6 +2708,49 @@ function renderDailyMissions() {
     list.appendChild(note);
   }
 }
+
+/** Durée lisible « 5 h 12 » / « 12 min » (au moins 1 min). */
+function _fmtDuration(ms) {
+  const min = Math.max(1, Math.ceil((Number(ms) || 0) / 60_000));
+  const h = Math.floor(min / 60), m = min % 60;
+  return h ? `${h}\u202fh\u202f${String(m).padStart(2, '0')}` : `${m}\u202fmin`;
+}
+
+/**
+ * Case « 🎁 Bonus du jour » (#68, 06/12) : visible seulement quand le serveur l'a activé pour ce compte.
+ * Verrouillée tant que toutes les missions ne sont pas réclamées ; ensuite boost actif et durée restante.
+ * Aucun montant inventé : le pourcentage et la durée viennent du serveur.
+ */
+function _renderDayBonusTile(list, nClaimed, total) {
+  const b = DailyMissions.dayBonus();
+  const boost = _dayBoostMult() > 1 ? GameState.dayBoost : null;
+  if (!b && !boost) return;
+  const tile = document.createElement('div');
+  let state, text;
+  if (b && !b.earned) {
+    state = 'locked';
+    text = t('ui.day_bonus_locked', { n: total - nClaimed, pct: _fmtPct(b.coinsPct), h: b.hours });
+  } else if (boost) {
+    state = 'active';
+    text = t('ui.day_bonus_active', { pct: _fmtPct(boost.pct), t: _fmtDuration(boost.endsAt - Date.now()) });
+  } else {
+    state = 'done';
+    text = t('ui.day_bonus_done');
+  }
+  tile.className = `day-bonus day-bonus-${state}`;
+  tile.innerHTML = `<span class="day-bonus-icon" aria-hidden="true">${state === 'locked' ? '🔒' : '🎁'}</span>`
+    + `<div class="day-bonus-body"><div class="day-bonus-title">${escapeHtml(t('ui.day_bonus_title'))}`
+    + `<span class="day-bonus-count">${nClaimed}/${total}</span></div><div class="day-bonus-text">${escapeHtml(text)}</div>`
+    + '</div>';
+  // Boost encore actif (journée précédente) pendant que la case du jour est verrouillée
+  if (state === 'locked' && boost) {
+    tile.querySelector('.day-bonus-body').insertAdjacentHTML('beforeend',
+      `<div class="day-bonus-text day-bonus-still">${escapeHtml(t('ui.day_bonus_active', { pct: _fmtPct(boost.pct), t: _fmtDuration(boost.endsAt - Date.now()) }))}</div>`);
+  }
+  list.appendChild(tile);
+}
+
+const _fmtPct = v => Number(v).toLocaleString(I18n.getCurrent(), { maximumFractionDigits: 1 });
 
 /**
  * Réclamation des missions du navigateur (mode OFF). Compte connecté : état serveur relu d'abord,
@@ -2711,6 +2798,9 @@ async function _loadLiveMissions(force = false) {
     if (!ok) return;
     const was = DailyMissions.isLive();
     const marked = DailyMissions.setLive(data);
+    const hadBoost = _dayBoostMult() > 1;
+    if (typeof GameState.setDayBoost === 'function') GameState.setDayBoost(data && data.boost);   // 🎁 bonus du jour (#68) : le serveur fait foi
+    if (hadBoost !== _dayBoostMult() > 1) { try { renderStats(); renderBlock(); } catch (_) { /* jeu pas encore affiché */ } }
     if (was || DailyMissions.isLive() || marked) {
       if (isViewActive('daily')) { const l = document.getElementById('daily-missions-list'); if (l) _renderMissionsOnly(); }
       updateDailyBadge();
@@ -2756,6 +2846,14 @@ async function _claimLiveMission(idx, btn) {
   m.claimed = true;
   m.reward = data.reward;
   DailyMissions.markServerClaimed(m);   // mission du navigateur de même identifiant : payée (#83)
+  // 🎁 Bonus du jour (#68, 06/12) : attribué par le serveur avec la dernière mission (une fois par jour)
+  if (data.boost !== undefined && typeof GameState.setDayBoost === 'function') GameState.setDayBoost(data.boost);
+  if (data.bonusGranted && live.dayBonus) {
+    live.dayBonus.earned = true;
+    const bst = GameState.dayBoost;
+    showAchievement('🎁', t('notif.day_bonus', { pct: _fmtPct(bst.pct), t: _fmtDuration(bst.endsAt - Date.now()) }), 'success');
+    try { renderBlock(); } catch (_) { /* écran de minage absent */ }
+  }
   if (data.replayed) { _renderMissionsOnly(); renderStats(); updateDailyBadge(); Save.save(); return; }
   _afterMissionClaim(data.reward);
 }
@@ -6063,7 +6161,8 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   } else {
     // ── Bloc normal ────────────────────────────────────────────────────────
     const sc = _souvenirCoins(baseReward, type);
-    const reward = Math.ceil(baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier()) + sc.whole;
+    // 🎁 Bonus du jour des missions (#68) : même chaîne que le boost ×2 (#47), jamais sur coffres, gemmes ni hors ligne
+    const reward = Math.ceil(baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * _dayBoostMult()) + sc.whole;
     GameState.addCoins(reward);
     GameState.recordDestroy(reward, type);
 

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-missions-du-jour-compactes",
+  "ticket": 68,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎯",
+  "link": "daily",
+  "audience": "all",
+  "titles": {
+    "fr": "Missions du jour plus lisibles",
+    "en": "Easier-to-read daily missions",
+    "nl": "Overzichtelijkere dagmissies",
+    "es": "Misiones del día más claras"
+  },
+  "summaries": {
+    "fr": "En haut de l'onglet Quotidien, tu vois d'un coup d'œil combien de missions tu as réclamées. Les missions déjà réclamées tiennent sur une seule ligne, avec la récompense reçue.",
+    "en": "At the top of the Daily tab, you can see at a glance how many missions you have claimed. Missions already claimed fit on a single line, with the reward you received.",
+    "nl": "Bovenaan het tabblad Dagelijks zie je in één oogopslag hoeveel missies je hebt geclaimd. Geclaimde missies passen op één regel, met de ontvangen beloning.",
+    "es": "Arriba de la pestaña Diario ves de un vistazo cuántas misiones has reclamado. Las misiones ya reclamadas ocupan una sola línea, con la recompensa recibida."
+  }
+}

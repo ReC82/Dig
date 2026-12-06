@@ -77,6 +77,7 @@ const DailyMissions = {
   _live: null,
 
   /** Compteur local suivi par un type de mission du catalogue serveur. */
+  // Compteurs du serveur seul (#68, 06/12 : blocs manuels validés, minerais) : aucune estimation locale
   _COUNTER: { break_blocks: 'blocksDestroyed', earn_coins: 'totalCoinsEarned', open_chests: 'chestsFound',
     buy_upgrades: 'totalUpgradesBought', find_gems: 'gemsFound', depth_gain: 'depth' },
 
@@ -116,6 +117,18 @@ const DailyMissions = {
   },
   isLive() { return !!this._live; },
 
+  /** Case « 🎁 Bonus du jour » (#68, 06/12) : vue serveur si le bonus est activé, sinon null (jeu hors serveur). */
+  dayBonus() {
+    const b = this._live && this._live.dayBonus;
+    return b && b.enabled ? b : null;
+  },
+
+  /** Missions réclamées / total (mode serveur ou navigateur). */
+  counts() {
+    const list = this.items();
+    return { claimed: list.filter(m => m.claimed).length, total: list.length };
+  },
+
   _counter(type) {
     const k = this._COUNTER[type];
     if (!k) return 0;
@@ -134,7 +147,7 @@ const DailyMissions = {
     if (this._live) {
       return this._live.missions.map((m, idx) => ({
         idx, id: m.id, icon: m.icon, image: m.image, name: this._text(m.names, m.target), desc: this._text(m.descs, m.target),
-        target: m.target, reward: m.reward, claimed: m.claimed,
+        target: m.target, reward: m.reward, claimed: m.claimed, tier: m.tier || null,
       }));
     }
     return GameState.dailyMissions.missions.map((m, idx) => {

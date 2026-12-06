@@ -90,11 +90,43 @@ const TYPES = {
     validation: 'Profondeur bornée côté serveur (règle de profondeur, #29 et #35).',
     limits: 'La profondeur repart à 1 m à chaque saison : la progression du jour est conservée.',
   },
+  // Compteurs SERVEUR (06/12, demande du propriétaire : « blocs manuels confirmés », minerais réellement minés).
+  // `serverOnly` : jamais calculés par le navigateur ; tirés seulement par le moteur serveur (missionsLive).
+  break_manual: {
+    label: 'Casser des blocs à la main', unit: 'blocs', category: 'minage', cap: 5000, stat: 'serveur : blocs manuels validés (#73)',
+    event: 'Chaque bloc cassé à la main ET validé par le serveur (classement #73) ; l\'Auto-Dig ne compte jamais.',
+    validation: 'Compteur du serveur uniquement (MIN(blocs manuels, blocs manuels effectifs) du classement) : aucune valeur du navigateur.',
+    limits: 'Moteur serveur seulement (Pilote / Tous) ; le jeu hors serveur ne le propose pas.',
+    serverOnly: true,
+  },
+  mine_ores: {
+    label: 'Miner des minerais', unit: 'minerais', category: 'tresors', cap: 2000, stat: 'serveur : blocs « minerai » validés (#38)',
+    event: 'Chaque bloc de catégorie « minerai » (charbon, fer, or…) crédité par le serveur (blocs bornés par la profondeur retenue).',
+    validation: 'Compteur du serveur uniquement (statistiques des badges, #38) : aucune valeur du navigateur.',
+    limits: 'Moteur serveur seulement ; aucun minerai avant la profondeur minimale des blocs « minerai ».',
+    blockCategory: 'minerai', serverOnly: true,
+  },
 };
+
+/**
+ * Paliers de difficulté (06/12, demande du propriétaire : « Facile → Intermédiaire → Difficile → Défi »).
+ * `share` = part de la journée de référence (rotation.dayBlocks) nécessaire pour réussir la mission ;
+ * l'objectif est calculé pour le profil réel du joueur (profondeur, Chance, Sac) avec le catalogue de
+ * blocs publié. Les missions avancent toutes en même temps : finir le Défi ≈ finir la journée.
+ */
+const TIERS = {
+  easy:      { label: 'Facile',        share: 0.15, rank: 1 },
+  mid:       { label: 'Intermédiaire', share: 0.35, rank: 2 },
+  hard:      { label: 'Difficile',     share: 0.6,  rank: 3 },
+  challenge: { label: 'Défi',          share: 0.9,  rank: 4 },
+};
+/** Seuil de réussite d'un objectif aléatoire (coffres, gemmes, minerais) : P(compteur ≥ objectif) ≥ 75 %. */
+const RANDOM_CONFIDENCE = 0.75;
+/** « Acheter des améliorations » ne dépend pas du minage : seulement Facile (1) et Intermédiaire (2). */
+const UPGRADE_TIER_TARGET = { easy: 1, mid: 2 };
 
 /** Demandes du ticket sans compteur dans le moteur : non proposées, avec la raison (étape B). */
 const UNAVAILABLE = [
-  { id: 'break_manual', label: 'Casser X blocs à la main (hors Auto-Dig)', reason: 'Aucun compteur séparé : il faut un compteur « clics manuels » dans le moteur et la sauvegarde.' },
   { id: 'open_shop_chests', label: 'Ouvrir X coffres achetés', reason: 'Les achats de coffres sont connus du serveur (boutique de coffres) mais pas du compteur du jour ; à brancher à l\'activation.' },
   { id: 'collect_fragments', label: 'Collecter X fragments de relique', reason: 'Pas de cumul des fragments gagnés (seul le solde est sauvegardé).' },
   { id: 'use_pickaxe', label: 'Utiliser une pioche / ses charges', reason: 'Dépend de la pioche à charges (#71), pas encore livrée.' },
@@ -103,15 +135,17 @@ const UNAVAILABLE = [
 /** Réglages de rotation : bornes et sens (documentés dans le panel). */
 const ROTATION_FIELDS = {
   mode:           'origin = tirage uniforme commun à tous (jeu actuel) ; adaptive = pondéré, par joueur, selon la progression',
-  perDay:         'Missions par jour (1 à 5)',
+  perDay:         'Missions par jour (1 à 7)',
   maxPerCategory: 'Au plus N missions d\'une même catégorie le même jour',
   repeatDays:     'Fenêtre anti-répétition : jours précédents examinés (0 à 7)',
   repeatFactor:   'Poids d\'une mission déjà tirée dans la fenêtre (0 = exclue si possible, 1 = aucun effet)',
   perPlayer:      'Rotation propre à chaque joueur (sinon la même pour tous)',
   dayBlocks:      'Référence de blocs cassés par jour pour plafonner les objectifs atteignables (coffres, gemmes, mètres, blocs)',
   timezone:       'Changement de jour : « browser » (minuit du navigateur, jeu actuel) ou « Europe/Brussels »',
+  graded:         'Paliers de difficulté par profondeur (Facile → Défi) et part de récompense ; vide = objectifs des tranches',
 };
 const ORIGIN_ROTATION = { mode: 'origin', perDay: 3, maxPerCategory: 5, repeatDays: 0, repeatFactor: 1, perPlayer: false, dayBlocks: 0, timezone: 'browser' };
+const GRADED_LIMITS = { maxBands: 6, minPerDay: 1, maxPerDay: 7, rewardShare: [0, 0.5] };
 
 /**
  * Bonus « toutes les missions du jour réussies » (arbitrage du propriétaire du 05/11) : accessible à
@@ -122,6 +156,18 @@ const ORIGIN_ROTATION = { mode: 'origin', perDay: 3, maxPerCategory: 5, repeatDa
  */
 const SET_BONUS_LIMITS = { maxBands: 6, coins: [0, 1_000_000], gems: [0, 3] };
 const ORIGIN_SET_BONUS = { enabled: false, bands: [] };
+
+/**
+ * « 🎁 Bonus du jour » (demande du propriétaire du 06/12/2026) : quand TOUTES les missions du jour sont
+ * réclamées, UNE fois par compte et par journée (Europe/Brussels), un boost temporaire de pièces gagnées
+ * en minant (blocs détruits ; jamais le gain hors ligne, les coffres, les gemmes, les fragments, les
+ * dégâts ni le classement des blocs manuels #73). Versionné avec le catalogue (brouillon → publication
+ * → retour arrière). Lu par le moteur serveur (missionsLive) seulement pour les comptes en mode serveur.
+ * Un nouveau bonus ne s'additionne jamais à un bonus du jour encore actif : il le PROLONGE (règle #47).
+ * Absent des versions publiées avant ce réglage = désactivé.
+ */
+const DAY_BOOST_LIMITS = { coinsPct: [1, 25], hours: [1, 48] };
+const ORIGIN_DAY_BOOST = { enabled: false, coinsPct: 0, hours: 0 };
 
 class CatalogError extends Error {
   constructor(status, message, details) { super(message); this.status = status; this.details = details; }
@@ -191,7 +237,33 @@ function originMissions() {
  * les objectifs suivent la profondeur et la rotation devient pondérée, par joueur, anti-répétition.
  */
 const PROPOSAL = {
-  rotation: { mode: 'adaptive', perDay: 3, maxPerCategory: 2, repeatDays: 2, repeatFactor: 0.25, perPlayer: true, dayBlocks: 100, timezone: 'Europe/Brussels' },
+  // 06/12 (demande du propriétaire) : 5 à 7 missions graduées selon la profondeur, objectifs calculés pour le
+  // profil réel ; journée de référence 120 blocs (télémétrie : 107 à 170 blocs par jour de jeu chez les joueurs
+  // actifs, 60 à 100 retenus pour ne jamais exiger une longue séance) ; récompense = 5 % des pièces que rapporte le
+// travail demandé (chiffres : rapport #68 du 06/12).
+  // Journée de référence par tranche : 60 blocs pour un débutant (séance courte, blocs tendres), 100 ensuite :
+  // le Défi (90 %) = 54 puis 90 blocs, soit environ 30 à 40 min de jeu actif (130 à 200 m/h, rapport #49).
+  rotation: { mode: 'adaptive', perDay: 7, maxPerCategory: 3, repeatDays: 2, repeatFactor: 0.25, perPlayer: true, dayBlocks: 100, timezone: 'Europe/Brussels',
+    graded: { rewardShare: 0.05, bands: [
+      { fromDepth: 1, dayBlocks: 60, tiers: ['easy', 'easy', 'mid', 'hard', 'challenge'] },
+      { fromDepth: 100, tiers: ['easy', 'easy', 'mid', 'mid', 'hard', 'challenge'] },
+      { fromDepth: 250, tiers: ['easy', 'easy', 'mid', 'mid', 'hard', 'hard', 'challenge'] },
+    ] } },
+  // Bonus du jour proposé (06/12) : +10 % de pièces en minant pendant 24 h, prolongé (jamais cumulé) — à valider
+  dayBoost: { enabled: true, coinsPct: 10, hours: 24 },
+  // Missions à compteur serveur ajoutées au brouillon si absentes
+  newMissions: [
+    { id: 'break_manual', active: true, type: 'break_manual', category: 'minage', icon: '✋', image: null,
+      names: { fr: 'À la main', en: 'By hand', nl: 'Met de hand', es: 'A mano' },
+      descs: { fr: 'Casser {t} blocs à la main', en: 'Break {t} blocks by hand', nl: '{t} blokken met de hand breken', es: 'Romper {t} bloques a mano' },
+      weight: 10, minAccountDays: 0, maxAccountDays: null, bands: [{ fromDepth: 1, targets: [20, 40, 60, 100] }],
+      reward: { coinsPerUnit: 4, gems: 0, gemsFromTarget: 1 } },
+    { id: 'mine_ores', active: true, type: 'mine_ores', category: 'tresors', icon: '🪙', image: null,
+      names: { fr: 'Prospecteur', en: 'Prospector', nl: 'Goudzoeker', es: 'Prospector' },
+      descs: { fr: 'Miner {t} minerai{s}', en: 'Mine {t} ore{s}', nl: '{t} erts mijnen', es: 'Extraer {t} mineral(es)' },
+      weight: 8, minAccountDays: 0, maxAccountDays: null, bands: [{ fromDepth: 1, targets: [3, 5, 10, 20] }],
+      reward: { coinsPerUnit: 30, gems: 0, gemsFromTarget: 1 } },
+  ],
   // Bonus trois missions proposé le 05/11 (chiffres : rapport #68) — désactivé jusqu'à validation
   setBonus: { enabled: false, bands: [
     { fromDepth: 1, coins: 300, gems: 1 }, { fromDepth: 50, coins: 2000, gems: 1 },
@@ -276,16 +348,17 @@ function _audit(action, version, details) {
 let _published = null;
 function _invalidate() { _published = null; }
 const _originSetBonus = () => ({ ...ORIGIN_SET_BONUS, bands: [] });
+const _originDayBoost = () => ({ ...ORIGIN_DAY_BOOST });
 
 function _row(r) {
   if (!r) return null;
   const c = JSON.parse(r.content);
-  return { version: r.version, missions: c.missions, rotation: c.rotation, setBonus: c.setBonus ?? _originSetBonus(), source: r.source, note: r.note, fromVersion: r.from_version, createdAt: r.created_at };
+  return { version: r.version, missions: c.missions, rotation: c.rotation, setBonus: c.setBonus ?? _originSetBonus(), dayBoost: c.dayBoost ?? _originDayBoost(), source: r.source, note: r.note, fromVersion: r.from_version, createdAt: r.created_at };
 }
 
 function getPublished() {
   if (!_published) _published = _row(conn().prepare('SELECT * FROM mission_catalog_versions ORDER BY version DESC LIMIT 1').get());
-  return _published ?? { version: 0, missions: originMissions(), rotation: { ...ORIGIN_ROTATION }, setBonus: _originSetBonus(), source: 'origin' };
+  return _published ?? { version: 0, missions: originMissions(), rotation: { ...ORIGIN_ROTATION }, setBonus: _originSetBonus(), dayBoost: _originDayBoost(), source: 'origin' };
 }
 
 function getVersion(version) {
@@ -300,7 +373,7 @@ function getDraft() {
   const r = conn().prepare('SELECT * FROM mission_catalog_draft WHERE id = 1').get();
   if (!r) return null;
   const c = JSON.parse(r.content);
-  return { missions: c.missions, rotation: c.rotation, setBonus: c.setBonus ?? _originSetBonus(), basedOn: r.based_on, updatedAt: r.updated_at };
+  return { missions: c.missions, rotation: c.rotation, setBonus: c.setBonus ?? _originSetBonus(), dayBoost: c.dayBoost ?? _originDayBoost(), basedOn: r.based_on, updatedAt: r.updated_at };
 }
 
 function publishedIds() {
@@ -396,10 +469,77 @@ function normalizeRotation(input) {
   if (!Number.isFinite(repeatFactor) || repeatFactor < 0 || repeatFactor > 1) throw new CatalogError(400, 'Rotation : poids anti-répétition de 0 à 1.');
   const timezone = r.timezone === 'Europe/Brussels' ? 'Europe/Brussels' : r.timezone === 'browser' ? 'browser' : null;
   if (!timezone) throw new CatalogError(400, 'Rotation : changement de jour « browser » ou « Europe/Brussels ».');
+  const graded = normalizeGraded(r.graded);
+  if (graded && mode !== 'adaptive') throw new CatalogError(400, 'Rotation : les paliers de difficulté exigent le mode « adaptive ».');
+  if (graded && !(Number(r.dayBlocks) > 0)) throw new CatalogError(400, 'Rotation : les paliers de difficulté exigent une journée de référence (blocs) > 0.');
   return {
-    mode, perDay: n('perDay', 1, 5), maxPerCategory: n('maxPerCategory', 1, 5), repeatDays: n('repeatDays', 0, 7),
-    repeatFactor: _round(repeatFactor), perPlayer: r.perPlayer === true, dayBlocks: n('dayBlocks', 0, 20000), timezone,
+    mode, perDay: n('perDay', 1, GRADED_LIMITS.maxPerDay), maxPerCategory: n('maxPerCategory', 1, GRADED_LIMITS.maxPerDay), repeatDays: n('repeatDays', 0, 7),
+    repeatFactor: _round(repeatFactor), perPlayer: r.perPlayer === true, dayBlocks: n('dayBlocks', 0, 20000), timezone, ...(graded ? { graded } : {}),
   };
+}
+
+/**
+ * Paliers de difficulté (06/12) : null (objectifs des tranches, comportement d'avant) ou
+ * { bands: [{ fromDepth, tiers: ['easy', 'easy', 'mid', …] }], rewardShare }. Le nombre de missions du
+ * jour = nombre de paliers de la tranche de profondeur du joueur (5 à 7 selon la progression).
+ * `rewardShare` : récompense en pièces = part des pièces que rapporte le travail demandé (indexée sur la
+ * profondeur, jamais un pourcentage du solde) ; 0 = barème par unité de la mission.
+ */
+function normalizeGraded(input) {
+  if (input == null || input === false) return null;
+  if (typeof input !== 'object') throw new CatalogError(400, 'Paliers de difficulté : objet attendu.');
+  const raw = Array.isArray(input.bands) ? input.bands : [];
+  if (!raw.length || raw.length > GRADED_LIMITS.maxBands) throw new CatalogError(400, `Paliers de difficulté : 1 à ${GRADED_LIMITS.maxBands} tranches.`);
+  const bands = raw.map((b, i) => {
+    const fromDepth = Number(b?.fromDepth);
+    if (!_isInt(fromDepth, 1, DEPTH_MAX)) throw new CatalogError(400, `Paliers de difficulté, tranche ${i + 1} : profondeur entière de 1 à ${DEPTH_MAX}.`);
+    const tiers = Array.isArray(b?.tiers) ? b.tiers.map(String) : [];
+    if (tiers.length < GRADED_LIMITS.minPerDay || tiers.length > GRADED_LIMITS.maxPerDay) throw new CatalogError(400, `Paliers de difficulté, dès ${fromDepth} m : ${GRADED_LIMITS.minPerDay} à ${GRADED_LIMITS.maxPerDay} missions.`);
+    for (const t of tiers) if (!TIERS[t]) throw new CatalogError(400, `Paliers de difficulté, dès ${fromDepth} m : palier « ${t.slice(0, 20)} » inconnu (${Object.keys(TIERS).join(', ')}).`);
+    // Journée de référence propre à la tranche (débutants : séance plus courte) ; absente = celle de la rotation
+    const dayBlocks = b?.dayBlocks == null || b.dayBlocks === '' ? null : Number(b.dayBlocks);
+    if (dayBlocks != null && !_isInt(dayBlocks, 10, 20000)) throw new CatalogError(400, `Paliers de difficulté, dès ${fromDepth} m : journée de référence entière de 10 à 20 000 blocs.`);
+    return { fromDepth, tiers: [...tiers].sort((a, c) => TIERS[a].rank - TIERS[c].rank), ...(dayBlocks != null ? { dayBlocks } : {}) };
+  });
+  for (let i = 1; i < bands.length; i++) {
+    if (bands[i].fromDepth <= bands[i - 1].fromDepth) throw new CatalogError(400, 'Paliers de difficulté : profondeurs strictement croissantes.');
+  }
+  if (bands[0].fromDepth !== 1) throw new CatalogError(400, 'Paliers de difficulté : la première tranche commence à 1 m (débutants compris).');
+  const rewardShare = Number(input.rewardShare ?? 0);
+  if (!Number.isFinite(rewardShare) || rewardShare < GRADED_LIMITS.rewardShare[0] || rewardShare > GRADED_LIMITS.rewardShare[1]) {
+    throw new CatalogError(400, `Paliers de difficulté : part de récompense de ${GRADED_LIMITS.rewardShare[0]} à ${GRADED_LIMITS.rewardShare[1]}.`);
+  }
+  return { bands, rewardShare: _round(rewardShare) };
+}
+
+/** Tranche de paliers pour une profondeur (null = rotation sans paliers). */
+function gradedBand(rotation, depth) {
+  const g = rotation?.graded;
+  if (!g) return null;
+  return [...g.bands].reverse().find(b => depth >= b.fromDepth) ?? g.bands[0];
+}
+/** Paliers du jour pour une profondeur (null = rotation sans paliers). */
+function tiersFor(rotation, depth) {
+  return gradedBand(rotation, depth)?.tiers ?? null;
+}
+
+/** Nombre maximal de missions par jour d'une rotation (paliers compris). */
+function maxPerDay(rotation) {
+  return rotation?.graded ? Math.max(...rotation.graded.bands.map(b => b.tiers.length)) : (rotation?.perDay ?? 0);
+}
+
+/** Bonus du jour : boost de pièces borné, désactivé par défaut. */
+function normalizeDayBoost(input) {
+  const b = input ?? {};
+  const enabled = b.enabled === true;
+  const coinsPct = Number(b.coinsPct ?? 0), hours = Number(b.hours ?? 0);
+  if (!enabled && !coinsPct && !hours) return _originDayBoost();
+  const [pMin, pMax] = DAY_BOOST_LIMITS.coinsPct, [hMin, hMax] = DAY_BOOST_LIMITS.hours;
+  if (!Number.isFinite(coinsPct) || coinsPct < pMin || coinsPct > pMax || Math.round(coinsPct * 10) !== coinsPct * 10) {
+    throw new CatalogError(400, `Bonus du jour : pièces en plus de ${pMin} à ${pMax} % (au dixième).`);
+  }
+  if (!_isInt(hours, hMin, hMax)) throw new CatalogError(400, `Bonus du jour : durée entière de ${hMin} à ${hMax} heures.`);
+  return { enabled, coinsPct, hours };
 }
 
 /** Bonus trois missions : paliers croissants par profondeur, montants bornés. */
@@ -434,13 +574,15 @@ function setBonusFor(setBonus, depth) {
  * Valide un catalogue complet (brouillon avant publication).
  * @returns {{ errors: string[], warnings: string[], missions: object[], rotation: object|null }}
  */
-function validateCatalog(raw, rotationRaw, { requiredIds = publishedIds(), setBonus: setBonusRaw = ORIGIN_SET_BONUS } = {}) {
+function validateCatalog(raw, rotationRaw, { requiredIds = publishedIds(), setBonus: setBonusRaw = ORIGIN_SET_BONUS, dayBoost: dayBoostRaw = ORIGIN_DAY_BOOST } = {}) {
   const errors = [], warnings = [];
-  let rotation = null, setBonus = null;
+  let rotation = null, setBonus = null, dayBoost = null;
+  try { dayBoost = normalizeDayBoost(dayBoostRaw); } catch (err) { if (!(err instanceof CatalogError)) throw err; errors.push(err.message); }
+  if (dayBoost?.enabled) warnings.push(`Bonus du jour activé : +${dayBoost.coinsPct} % de pièces en minant pendant ${dayBoost.hours} h, une fois par jour, pour les comptes en mode serveur (Pilote ou Tous).`);
   try { rotation = normalizeRotation(rotationRaw); } catch (err) { if (!(err instanceof CatalogError)) throw err; errors.push(err.message); }
   try { setBonus = normalizeSetBonus(setBonusRaw); } catch (err) { if (!(err instanceof CatalogError)) throw err; errors.push(err.message); }
   if (setBonus?.enabled) warnings.push('Bonus trois missions activé : le jeu ne l\'applique pas encore (moteur à brancher après validation du barème).');
-  if (!Array.isArray(raw) || !raw.length) return { errors: [...errors, 'Catalogue vide.'], warnings, missions: [], rotation, setBonus };
+  if (!Array.isArray(raw) || !raw.length) return { errors: [...errors, 'Catalogue vide.'], warnings, missions: [], rotation, setBonus, dayBoost };
   if (raw.length > MAX_MISSIONS) errors.push(`Au plus ${MAX_MISSIONS} missions.`);
   const missions = [];
   const seen = new Set();
@@ -459,7 +601,10 @@ function validateCatalog(raw, rotationRaw, { requiredIds = publishedIds(), setBo
     if (!seen.has(id)) errors.push(`« ${id} » est déjà publiée : elle ne peut pas être supprimée, seulement archivée.`);
   }
   const active = missions.filter(x => x.active);
-  if (rotation && active.length < rotation.perDay) errors.push(`${rotation.perDay} missions par jour mais seulement ${active.length} mission(s) active(s).`);
+  if (rotation && active.length < maxPerDay(rotation)) errors.push(`${maxPerDay(rotation)} missions par jour mais seulement ${active.length} mission(s) active(s).`);
+  if (rotation?.mode === 'origin' && missions.some(x => x.active && TYPES[x.type]?.serverOnly)) {
+    warnings.push('Rotation « origin » : une mission à compteur serveur active peut être tirée (comptes en mode serveur seulement).');
+  }
   for (const x of missions) {
     if (!x.active) warnings.push(`« ${x.id} » est archivée : plus jamais tirée ; une mission déjà attribuée aujourd'hui reste réclamable.`);
     for (const l of LANGS) {
@@ -470,7 +615,7 @@ function validateCatalog(raw, rotationRaw, { requiredIds = publishedIds(), setBo
   if (rotation?.mode === 'origin' && missions.some(x => x.bands.length > 1)) {
     warnings.push('Rotation « origin » : seule la première tranche de profondeur est utilisée (comme le jeu actuel).');
   }
-  return { errors, warnings, missions, rotation, setBonus };
+  return { errors, warnings, missions, rotation, setBonus, dayBoost };
 }
 
 /** Écarts entre deux catalogues, champ par champ (missions + réglages de rotation). */
@@ -492,21 +637,26 @@ function diff(from, to) {
     const bf = ['enabled', 'bands'].filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(k => ({ field: k, before: a[k], after: b[k] }));
     if (bf.length) changes.push({ id: '(bonus)', kind: 'setBonus', fields: bf });
   }
+  if (from.dayBoost !== undefined || to.dayBoost !== undefined) {
+    const a = from.dayBoost ?? ORIGIN_DAY_BOOST, b = to.dayBoost ?? ORIGIN_DAY_BOOST;
+    const bf = ['enabled', 'coinsPct', 'hours'].filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(k => ({ field: k, before: a[k], after: b[k] }));
+    if (bf.length) changes.push({ id: '(bonus du jour)', kind: 'dayBoost', fields: bf });
+  }
   return changes;
 }
 
 // ── Brouillon, publication, retour arrière ────────────────────────────────────
 
-function _saveDraft(missions, rotation, basedOn, setBonus) {
+function _saveDraft(missions, rotation, basedOn, setBonus, dayBoost) {
   conn().prepare(`INSERT INTO mission_catalog_draft (id, content, based_on, updated_at) VALUES (1, ?, ?, datetime('now'))
     ON CONFLICT(id) DO UPDATE SET content = excluded.content, based_on = excluded.based_on, updated_at = excluded.updated_at`)
-    .run(JSON.stringify({ missions, rotation, setBonus: setBonus ?? _originSetBonus() }), basedOn);
+    .run(JSON.stringify({ missions, rotation, setBonus: setBonus ?? _originSetBonus(), dayBoost: dayBoost ?? _originDayBoost() }), basedOn);
 }
 
 function _draftOrCurrent() {
   const current = getPublished();
   // Copie : la version en vigueur est en cache et ne doit jamais être modifiée en place
-  return getDraft() ?? { ...JSON.parse(JSON.stringify({ missions: current.missions, rotation: current.rotation, setBonus: current.setBonus })), basedOn: current.version };
+  return getDraft() ?? { ...JSON.parse(JSON.stringify({ missions: current.missions, rotation: current.rotation, setBonus: current.setBonus, dayBoost: current.dayBoost })), basedOn: current.version };
 }
 
 /** Brouillon identique à la version en vigueur : supprimé (aucun changement en attente). */
@@ -529,7 +679,7 @@ function upsertDraftMission(input) {
     if (i < 0 && draft.missions.length >= MAX_MISSIONS) throw new CatalogError(400, `Au plus ${MAX_MISSIONS} missions.`);
     const before = i >= 0 ? draft.missions[i] : null;
     if (i >= 0) draft.missions[i] = x; else draft.missions.push(x);
-    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus);
+    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost);
     _audit(i >= 0 ? 'draft_update' : 'draft_add', null, { id: x.id, changes: before ? diff({ missions: [before] }, { missions: [x] })[0]?.fields ?? [] : null });
     return { mission: x, draftDropped: _dropIfClean() };
   })();
@@ -541,7 +691,7 @@ function setDraftRotation(input) {
   return conn().transaction(() => {
     const draft = _draftOrCurrent();
     const changes = diff({ missions: [], rotation: draft.rotation }, { missions: [], rotation }).flatMap(c => c.fields);
-    _saveDraft(draft.missions, rotation, draft.basedOn, draft.setBonus);
+    _saveDraft(draft.missions, rotation, draft.basedOn, draft.setBonus, draft.dayBoost);
     _audit('draft_rotation', null, { changes });
     return { rotation, draftDropped: _dropIfClean() };
   })();
@@ -553,9 +703,21 @@ function setDraftSetBonus(input) {
   return conn().transaction(() => {
     const draft = _draftOrCurrent();
     const changes = diff({ missions: [], setBonus: draft.setBonus }, { missions: [], setBonus }).flatMap(c => c.fields);
-    _saveDraft(draft.missions, draft.rotation, draft.basedOn, setBonus);
+    _saveDraft(draft.missions, draft.rotation, draft.basedOn, setBonus, draft.dayBoost);
     _audit('draft_set_bonus', null, { changes });
     return { setBonus, draftDropped: _dropIfClean() };
+  })();
+}
+
+/** Modifie le bonus du jour dans le brouillon (appliqué seulement après publication, comptes en mode serveur). */
+function setDraftDayBoost(input) {
+  const dayBoost = normalizeDayBoost(input);
+  return conn().transaction(() => {
+    const draft = _draftOrCurrent();
+    const changes = diff({ missions: [], dayBoost: draft.dayBoost }, { missions: [], dayBoost }).flatMap(c => c.fields);
+    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, dayBoost);
+    _audit('draft_day_boost', null, { changes });
+    return { dayBoost, draftDropped: _dropIfClean() };
   })();
 }
 
@@ -570,12 +732,18 @@ function loadProposalIntoDraft() {
       const p = PROPOSAL.missions[m.id];
       if (p) Object.assign(m, JSON.parse(JSON.stringify(p)));
     }
+    // Missions à compteur serveur (06/12) : ajoutées si absentes (une mission déjà présente garde ses textes et son image)
+    const added = [];
+    for (const nm of PROPOSAL.newMissions) {
+      if (!draft.missions.some(m => m.id === nm.id)) { draft.missions.push(JSON.parse(JSON.stringify(nm))); added.push(nm.id); }
+    }
     // Bonus trois missions : paliers proposés, état (activé ou non) du brouillon conservé
     const setBonus = { ...JSON.parse(JSON.stringify(PROPOSAL.setBonus)), enabled: draft.setBonus?.enabled === true };
-    const v = validateCatalog(draft.missions, PROPOSAL.rotation, { setBonus });
+    const dayBoost = { ...PROPOSAL.dayBoost };
+    const v = validateCatalog(draft.missions, PROPOSAL.rotation, { setBonus, dayBoost });
     if (v.errors.length) throw new CatalogError(400, 'Proposition incompatible avec le brouillon.', v.errors);
-    _saveDraft(v.missions, v.rotation, draft.basedOn, v.setBonus);
-    _audit('draft_proposal', null, { missions: Object.keys(PROPOSAL.missions) });
+    _saveDraft(v.missions, v.rotation, draft.basedOn, v.setBonus, v.dayBoost);
+    _audit('draft_proposal', null, { missions: Object.keys(PROPOSAL.missions), added });
     return { draftDropped: _dropIfClean() };
   })();
 }
@@ -589,7 +757,7 @@ function revertDraftMission(id) {
     const i = draft ? draft.missions.findIndex(m => m.id === id) : -1;
     if (i < 0 || !diff({ missions: [pub] }, { missions: [draft.missions[i]] }).length) throw new CatalogError(409, `« ${id} » n'a aucune modification dans le brouillon.`);
     draft.missions[i] = pub;
-    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus);
+    _saveDraft(draft.missions, draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost);
     _audit('draft_revert', null, { id });
     return { mission: pub, draftDropped: _dropIfClean() };
   })();
@@ -601,7 +769,7 @@ function removeDraftMission(id) {
     if (publishedIds().has(id)) throw new CatalogError(409, `« ${id} » est déjà publiée : archivez-la au lieu de la supprimer.`);
     const draft = getDraft();
     if (!draft || !draft.missions.some(m => m.id === id)) throw new CatalogError(404, 'Mission absente du brouillon.');
-    _saveDraft(draft.missions.filter(m => m.id !== id), draft.rotation, draft.basedOn, draft.setBonus);
+    _saveDraft(draft.missions.filter(m => m.id !== id), draft.rotation, draft.basedOn, draft.setBonus, draft.dayBoost);
     _audit('draft_remove', null, { id });
     _dropIfClean();
   })();
@@ -622,13 +790,13 @@ function publishDraft({ note, expectedBasedOn } = {}) {
     if (draft.basedOn !== current.version || (expectedBasedOn != null && Number(expectedBasedOn) !== current.version)) {
       throw new CatalogError(409, `Le brouillon part de la version ${draft.basedOn}, la version en vigueur est la ${current.version} : rechargez.`);
     }
-    const v = validateCatalog(draft.missions, draft.rotation, { setBonus: draft.setBonus });
+    const v = validateCatalog(draft.missions, draft.rotation, { setBonus: draft.setBonus, dayBoost: draft.dayBoost });
     if (v.errors.length) throw new CatalogError(400, 'Brouillon invalide.', v.errors);
     const changes = diff(current, v);
     if (!changes.length) throw new CatalogError(409, 'Aucun changement par rapport à la version en vigueur.');
     const version = current.version + 1;
     conn().prepare("INSERT INTO mission_catalog_versions (version, content, source, note, from_version) VALUES (?, ?, 'publish', ?, ?)")
-      .run(version, JSON.stringify({ missions: v.missions, rotation: v.rotation, setBonus: v.setBonus }), _text(note, 300) || null, current.version);
+      .run(version, JSON.stringify({ missions: v.missions, rotation: v.rotation, setBonus: v.setBonus, dayBoost: v.dayBoost }), _text(note, 300) || null, current.version);
     conn().prepare('DELETE FROM mission_catalog_draft WHERE id = 1').run();
     _audit('publish', version, { changes });
     return { version, changes, warnings: v.warnings };
@@ -646,11 +814,11 @@ function rollbackTo(target, { note } = {}) {
     if (old.version === current.version) throw new CatalogError(409, 'Cette version est déjà en vigueur.');
     const ids = new Set(old.missions.map(x => x.id));
     const missions = [...old.missions, ...current.missions.filter(x => !ids.has(x.id)).map(x => ({ ...x, active: false }))];
-    const v = validateCatalog(missions, old.rotation, { setBonus: old.setBonus });
+    const v = validateCatalog(missions, old.rotation, { setBonus: old.setBonus, dayBoost: old.dayBoost });
     if (v.errors.length) throw new CatalogError(400, 'Retour arrière impossible.', v.errors);
     const version = current.version + 1;
     conn().prepare("INSERT INTO mission_catalog_versions (version, content, source, note, from_version) VALUES (?, ?, 'rollback', ?, ?)")
-      .run(version, JSON.stringify({ missions: v.missions, rotation: v.rotation, setBonus: v.setBonus }), _text(note, 300) || `Retour à la version ${old.version}`, old.version);
+      .run(version, JSON.stringify({ missions: v.missions, rotation: v.rotation, setBonus: v.setBonus, dayBoost: v.dayBoost }), _text(note, 300) || `Retour à la version ${old.version}`, old.version);
     conn().prepare('DELETE FROM mission_catalog_draft WHERE id = 1').run();
     _audit('rollback', version, { to: old.version, changes: diff(current, v) });
     return { version, restored: old.version };
@@ -709,7 +877,7 @@ function expectedPerDay(profile, blocks, types = _blockTypes()) {
   const luck = profile.upgrades?.luck ?? 0;
   const bag = 1 + (profile.upgrades?.bag ?? 0) * 0.3;
   const byId = new Map(types.map(t => [t.id, t]));
-  const out = { blocks, meters: blocks, chests: 0, gems: 0, coins: 0 };
+  const out = { blocks, meters: blocks, chests: 0, gems: 0, ores: 0, coins: 0 };
   if (!blocks) return out;
   const step = Math.max(1, Math.ceil(blocks / 60));
   for (let b = 0; b < blocks; b += step) {
@@ -719,10 +887,11 @@ function expectedPerDay(profile, blocks, types = _blockTypes()) {
       const t = byId.get(o.id);
       if (t.category === 'coffre') out.chests += o.p * n;
       if (t.category === 'gemme' && t.gemReward !== false) out.gems += o.p * n;
+      if (t.category === 'minerai') out.ores += o.p * n;
       out.coins += o.p * n * Math.ceil(t.reward * (1 + (d - 1) * 0.05)) * bag;
     }
   }
-  out.chests = _round(out.chests); out.gems = _round(out.gems); out.coins = Math.round(out.coins);
+  out.chests = _round(out.chests); out.gems = _round(out.gems); out.ores = _round(out.ores); out.coins = Math.round(out.coins);
   return out;
 }
 
@@ -735,7 +904,9 @@ function _remainingUpgrades(profile) {
 function _expectedCount(type, exp) {
   switch (type) {
     case 'break_blocks': return exp.blocks;
+    case 'break_manual': return exp.blocks;
     case 'depth_gain': return exp.meters;
+    case 'mine_ores': return exp.ores;
     case 'open_chests': return exp.chests;
     case 'find_gems': return exp.gems;
     case 'earn_coins': return exp.coins;
@@ -795,6 +966,7 @@ function _rng(seed) {
 function planDay(catalog, { date, profile, playerKey = '', history = [] }) {
   const { missions, rotation } = catalog;
   if (rotation.mode === 'origin') return { missions: _planOrigin(missions, rotation, date), excluded: [] };
+  if (rotation.graded) return _planGraded(catalog, { date, profile, playerKey, history });
   const rand = _rng(_hash(rotation.perPlayer ? `${date}|${playerKey}` : date));
   const exp = rotation.dayBlocks > 0 ? expectedPerDay(profile, rotation.dayBlocks) : null;
   // Anti-répétition dégressive : tirée hier → × facteur ; il y a k jours → × facteur^((N−k+1)/N)
@@ -824,6 +996,129 @@ function planDay(catalog, { date, profile, playerKey = '', history = [] }) {
     out.push({ id: pick.m.id, type: pick.m.type, target, reward: rewardFor(pick.m, target) });
   }
   return { missions: out, excluded };
+}
+
+/** P(X ≥ k) pour X ~ Poisson(lambda). */
+function _poissonAtLeast(lambda, k) {
+  if (k <= 0) return 1;
+  let term = Math.exp(-lambda), cdf = term;
+  for (let i = 1; i < k; i++) { term *= lambda / i; cdf += term; }
+  return Math.max(0, 1 - cdf);
+}
+
+/** Arrondi « lisible » vers le bas : 2 chiffres significatifs (1 234 → 1 200 ; 87 → 85 au-delà de 20). */
+function _nice(n) {
+  if (n < 20) return Math.max(1, Math.floor(n));
+  if (n < 100) return Math.floor(n / 5) * 5;
+  const p = 10 ** (Math.floor(Math.log10(n)) - 1);
+  return Math.floor(n / p) * p;
+}
+
+/**
+ * Objectif d'une mission pour un palier (06/12) : null si la mission n'est pas faisable à ce palier.
+ *   - blocs / mètres / blocs manuels : part du palier × journée de référence ;
+ *   - pièces : 80 % des pièces attendues des blocs (Sac compris ; reliques, boosts et souvenirs NON comptés : prudent) ;
+ *   - coffres, gemmes, minerais (aléatoires) : plus grand objectif atteint au moins 3 fois sur 4 (loi de Poisson,
+ *     chances réelles du catalogue de blocs publié à la profondeur et à la Chance du joueur) ;
+ *   - améliorations : Facile 1, Intermédiaire 2 (jamais plus que les niveaux restants), aucun palier plus haut.
+ */
+function gradedTarget(type, tier, profile, exp) {
+  const def = TYPES[type];
+  if (!def) return null;
+  if (type === 'buy_upgrades') {
+    const t = UPGRADE_TIER_TARGET[tier];
+    return t && _remainingUpgrades(profile) >= t ? t : null;
+  }
+  let n = null;
+  if (type === 'break_blocks' || type === 'break_manual' || type === 'depth_gain') n = _nice(exp.blocks);
+  else if (type === 'earn_coins') n = exp.coins > 0 ? _nice(exp.coins * 0.8) : null;
+  else {
+    const lambda = _expectedCount(type, exp);
+    if (!(lambda > 0)) return null;
+    let k = 0;
+    while (k < def.cap && _poissonAtLeast(lambda, k + 1) >= RANDOM_CONFIDENCE) k++;
+    n = k || null;
+  }
+  return n == null ? null : Math.min(n, def.cap);
+}
+
+/**
+ * Récompense d'une mission graduée : pièces = part (`rewardShare`) des pièces que rapporte le travail demandé
+ * au palier (indexée sur la profondeur, jamais sur le solde ; au moins 10) ; gemmes = barème de la mission.
+ * `rewardShare` = 0 : barème par unité de la mission (comportement d'avant).
+ */
+function gradedReward(m, target, tier, exp, rewardShare) {
+  const base = rewardFor(m, target);
+  if (!(rewardShare > 0)) return base;
+  return { coins: Math.max(10, Math.round(exp.coins * rewardShare)), gems: base.gems };
+}
+/** Missions qui comptent toutes des blocs cassés (1 bloc = 1 m) : au plus 2 le même jour (diversité). */
+const BLOCK_LIKE = new Set(['break_blocks', 'break_manual', 'depth_gain']);
+const MAX_BLOCK_LIKE = 2;
+/** Nombre minimal de missions graduées visé (débutants compris) quand les paliers en demandent au moins autant. */
+const MIN_GRADED = 5;
+
+/**
+ * Rotation graduée (06/12) : un emplacement par palier (Facile → Défi) de la tranche de profondeur du
+ * joueur ; pour chaque emplacement, tirage pondéré (poids × anti-répétition, plafond par catégorie,
+ * missions distinctes) parmi les missions faisables à CE palier ; objectif calculé (gradedTarget).
+ */
+function _planGraded(catalog, { date, profile, playerKey, history }) {
+  const { missions, rotation } = catalog;
+  const band = gradedBand(rotation, profile.depth);
+  const tiers = band.tiers;
+  const refBlocks = band.dayBlocks ?? rotation.dayBlocks;
+  const rand = _rng(_hash(rotation.perPlayer ? `${date}|${playerKey}|graded` : `${date}|graded`));
+  const penalty = (id) => history.slice(0, rotation.repeatDays).reduce((f, ids, k) =>
+    (ids.includes(id) ? f * rotation.repeatFactor ** ((rotation.repeatDays - k) / rotation.repeatDays) : f), 1);
+  const expBy = {};
+  for (const t of new Set(tiers)) expBy[t] = expectedPerDay(profile, Math.max(1, Math.round(refBlocks * TIERS[t].share)));
+  const excluded = [];
+  const base = [];
+  for (const m of missions) {
+    if (!m.active) continue;
+    const days = profile.accountDays ?? 0;
+    let reason = null;
+    if (days < m.minAccountDays) reason = `compte de moins de ${m.minAccountDays} jour(s)`;
+    else if (m.maxAccountDays != null && days > m.maxAccountDays) reason = `compte de plus de ${m.maxAccountDays} jour(s)`;
+    else if (profile.depth < m.bands[0].fromDepth) reason = `profondeur < ${m.bands[0].fromDepth} m`;
+    else {
+      const def = TYPES[m.type];
+      if (def.blockCategory && !_blockTypes().some(t => t.active !== false && t.category === def.blockCategory && (def.blockCategory !== 'gemme' || t.gemReward !== false) && profile.depth >= t.minDepth)) {
+        reason = `aucun bloc « ${def.blockCategory} » à ${profile.depth} m`;
+      }
+    }
+    if (reason) { excluded.push({ id: m.id, reason }); continue; }
+    base.push({ m, w: m.weight * penalty(m.id) });
+  }
+  // Les plus difficiles d'abord : le Défi choisit en premier parmi les missions faisables à ce niveau
+  const order = tiers.map((t, i) => ({ t, i })).sort((a, b) => TIERS[b.t].rank - TIERS[a.t].rank || a.i - b.i);
+  const picked = new Array(tiers.length).fill(null);
+  const used = new Set();
+  const perCat = {};
+  // Trois passes : avec les règles de diversité, puis (emplacements restés vides seulement) sans plafond par
+  // catégorie. Une 3e mission « blocs » n'est admise que pour garder au moins MIN_GRADED missions (débutant à
+  // 5 m : trop peu de types faisables). Sinon l'emplacement reste vide : 6 missions plutôt qu'un doublon déguisé.
+  const minCount = Math.min(MIN_GRADED, tiers.length);
+  for (const pass of ['strict', 'any_category', 'extra_block']) for (const { t, i } of order) {
+    if (picked[i]) continue;
+    if (pass === 'extra_block' && picked.filter(Boolean).length >= minCount) break;
+    const blockLike = [...used].filter(id => BLOCK_LIKE.has(base.find(p => p.m.id === id)?.m.type)).length;
+    let cand = base.filter(p => !used.has(p.m.id)
+        && (pass !== 'strict' || (perCat[p.m.category] ?? 0) < rotation.maxPerCategory)
+        && (!BLOCK_LIKE.has(p.m.type) || blockLike < MAX_BLOCK_LIKE || pass === 'extra_block'))
+      .map(p => ({ ...p, target: gradedTarget(p.m.type, t, profile, expBy[t]) })).filter(p => p.target != null);
+    if (!cand.length) continue;
+    if (!cand.some(p => p.w > 0)) cand = cand.map(p => ({ ...p, w: p.m.weight * 0.01 }));
+    const total = cand.reduce((s2, p) => s2 + p.w, 0);
+    let r = rand() * total;
+    let pick = cand[cand.length - 1];
+    for (const p of cand) { r -= p.w; if (r <= 0) { pick = p; break; } }
+    used.add(pick.m.id);
+    perCat[pick.m.category] = (perCat[pick.m.category] ?? 0) + 1;
+    picked[i] = { id: pick.m.id, type: pick.m.type, target: pick.target, tier: t, reward: gradedReward(pick.m, pick.target, t, expBy[t], rotation.graded.rewardShare) };
+  }
+  return { missions: picked.filter(Boolean), excluded, tiers };
 }
 
 function _addDays(dateStr, n) {
@@ -874,6 +1169,8 @@ function simulate({ source = 'draft', profiles = PROFILES, days = 7, start = nul
       let repeats = 0, completed = 0, assigned = 0, coins = 0, gems = 0;
       const bonusBand = setBonusFor(cat.setBonus, profile.depth);
       const bonus = { daysAllDone: 0, coins: 0, gems: 0 };
+      // Bonus du jour (06/12) : journées où tout est réussi (estimation) et chance moyenne d'y arriver
+      const boost = { daysAllDone: 0, chanceSum: 0 };
       const plan = [];
       for (let i = 0; i < Number(days); i++) {
         const date = _addDays(startDate, i);
@@ -883,18 +1180,24 @@ function simulate({ source = 'draft', profiles = PROFILES, days = 7, start = nul
           const m = cat.missions.find(y => y.id === x.id);
           const expected = x.type === 'buy_upgrades' ? Math.min(_remainingUpgrades(profile), 3) : _expectedCount(x.type, activity);
           const done = expected != null && expected >= x.target;
+          // Chance de réussite : loi de Poisson pour les compteurs aléatoires, sinon 0 ou 1
+          const random = ['open_chests', 'find_gems', 'mine_ores'].includes(x.type);
+          const chance = random && expected != null ? _round(_poissonAtLeast(expected, x.target)) : (done ? 1 : 0);
           freq[x.id] = (freq[x.id] ?? 0) + 1;
           cats[m.category] = (cats[m.category] ?? 0) + 1;
           if (prev.has(x.id)) repeats++;
           assigned++;
           if (done) { completed++; coins += x.reward.coins; gems += x.reward.gems; }
-          return { ...x, name: m.names.fr, icon: m.icon, image: m.image, text: _fill(m.descs.fr, x.target), expected: expected == null ? null : _round(expected), done, repeated: prev.has(x.id) };
+          return { ...x, name: m.names.fr, icon: m.icon, image: m.image, text: _fill(m.descs.fr, x.target), expected: expected == null ? null : _round(expected), done, chance, repeated: prev.has(x.id) };
         });
         distinctSets.add(missions.map(x => `${x.id}:${x.target}`).sort().join(','));
         // Bonus trois missions : toutes les missions du jour réussies (chiffré même s'il est désactivé)
         const allDone = rows.length > 0 && rows.every(x => x.done);
         if (allDone) { bonus.daysAllDone++; bonus.coins += bonusBand?.coins ?? 0; bonus.gems += bonusBand?.gems ?? 0; }
-        plan.push({ date, missions: rows, excluded, allDone, setBonus: allDone ? bonusBand : null });
+        const allChance = rows.length ? _round(rows.reduce((p, x) => p * x.chance, 1)) : 0;
+        if (allDone) boost.daysAllDone++;
+        boost.chanceSum += allChance;
+        plan.push({ date, missions: rows, excluded, allDone, allChance, setBonus: allDone ? bonusBand : null });
         history.unshift(missions.map(x => x.id));
       }
       return {
@@ -904,7 +1207,12 @@ function simulate({ source = 'draft', profiles = PROFILES, days = 7, start = nul
           // Coût du bonus rapporté à l'activité du profil (pièces des blocs, gemmes trouvées) sur la période
           setBonus: { enabled: cat.setBonus?.enabled === true, band: bonusBand, ...bonus,
             coinsVsMining: activity.coins ? _round(bonus.coins / (activity.coins * Number(days))) : null,
-            gemsVsMining: activity.gems ? _round(bonus.gems / (activity.gems * Number(days))) : null } },
+            gemsVsMining: activity.gems ? _round(bonus.gems / (activity.gems * Number(days))) : null },
+          // Bonus du jour : +X % des pièces des blocs pendant la durée du boost, si le joueur mine dans cette fenêtre.
+          // Estimation haute : toute l'activité du lendemain tombe dans la fenêtre (24 h). Jamais de gemme ni de bloc classé.
+          dayBoost: { ...(cat.dayBoost ?? ORIGIN_DAY_BOOST), daysAllDone: boost.daysAllDone, avgChanceAllDone: _round(boost.chanceSum / Number(days)),
+            coinsPerDayIfActive: cat.dayBoost?.enabled ? Math.round(activity.coins * cat.dayBoost.coinsPct / 100) : 0,
+            coinsVsMining: cat.dayBoost?.enabled ? _round(cat.dayBoost.coinsPct / 100 * boost.daysAllDone / Number(days)) : 0 } },
       };
     }),
   };
@@ -916,14 +1224,16 @@ function _fill(desc, n) {
 
 function _sourceCatalog(source) {
   const pub = getPublished();
-  if (source === 'published') return { version: pub.version, missions: pub.missions, rotation: pub.rotation, setBonus: pub.setBonus };
+  if (source === 'published') return { version: pub.version, missions: pub.missions, rotation: pub.rotation, setBonus: pub.setBonus, dayBoost: pub.dayBoost };
   const draft = getDraft();
-  const base = draft ? { version: `brouillon (base v${draft.basedOn})`, missions: draft.missions, rotation: draft.rotation, setBonus: draft.setBonus }
-    : { version: pub.version, missions: pub.missions, rotation: pub.rotation, setBonus: pub.setBonus };
+  const base = draft ? { version: `brouillon (base v${draft.basedOn})`, missions: draft.missions, rotation: draft.rotation, setBonus: draft.setBonus, dayBoost: draft.dayBoost }
+    : { version: pub.version, missions: pub.missions, rotation: pub.rotation, setBonus: pub.setBonus, dayBoost: pub.dayBoost };
   if (source === 'draft') return base;
   if (source === 'proposal') {
     const missions = JSON.parse(JSON.stringify(base.missions)).map(m => (PROPOSAL.missions[m.id] ? { ...m, ...JSON.parse(JSON.stringify(PROPOSAL.missions[m.id])) } : m));
-    return { version: `proposition sur ${base.version}`, missions, rotation: { ...PROPOSAL.rotation }, setBonus: JSON.parse(JSON.stringify(PROPOSAL.setBonus)) };
+    for (const nm of PROPOSAL.newMissions) if (!missions.some(m => m.id === nm.id)) missions.push(JSON.parse(JSON.stringify(nm)));
+    return { version: `proposition sur ${base.version}`, missions, rotation: JSON.parse(JSON.stringify(PROPOSAL.rotation)),
+      setBonus: JSON.parse(JSON.stringify(PROPOSAL.setBonus)), dayBoost: { ...PROPOSAL.dayBoost } };
   }
   throw new CatalogError(400, 'Simulation : source « published », « draft » ou « proposal ».');
 }
@@ -943,8 +1253,15 @@ function previewMission(input, { rotation = null } = {}) {
       const profile = _profile(p0);
       const e = eligibility(m, profile, adaptive);
       const targets = e.ok ? e.targets : [];
+      // Rotation graduée (06/12) : objectif et récompense à chaque palier pour ce profil (null = pas à ce palier)
+      const tiers = adaptive.graded ? Object.keys(TIERS).map(t => {
+        const exp = expectedPerDay(profile, Math.max(1, Math.round((gradedBand(adaptive, profile.depth)?.dayBlocks ?? adaptive.dayBlocks) * TIERS[t].share)));
+        const reachable = e.band && !(e.reason && /profondeur|aucun bloc|compte|archivée/.test(e.reason));
+        const target = reachable ? gradedTarget(m.type, t, profile, exp) : null;
+        return { tier: t, label: TIERS[t].label, target, reward: target == null ? null : gradedReward(m, target, t, exp, adaptive.graded.rewardShare) };
+      }) : null;
       return { profile: { id: profile.id, label: profile.label, depth: profile.depth, accountDays: profile.accountDays }, ok: e.ok, reason: e.reason ?? null,
-        bandFrom: e.band?.fromDepth ?? null, cap: e.cap ?? null, targets,
+        bandFrom: e.band?.fromDepth ?? null, cap: e.cap ?? null, targets, tiers,
         rewards: targets.map(t => ({ target: t, ...rewardFor(m, t), text: _fill(m.descs.fr, t) })) };
     }),
   };
@@ -954,7 +1271,7 @@ function previewMission(input, { rotation = null } = {}) {
 function buildAdminView() {
   const published = getPublished();
   const draft = getDraft();
-  const validation = draft ? validateCatalog(draft.missions, draft.rotation, { setBonus: draft.setBonus }) : null;
+  const validation = draft ? validateCatalog(draft.missions, draft.rotation, { setBonus: draft.setBonus, dayBoost: draft.dayBoost }) : null;
   const changes = draft ? diff(published, validation) : [];
   const pending = draft && (changes.length || draft.basedOn !== published.version || draft.missions.length !== published.missions.length);
   return {
@@ -964,6 +1281,7 @@ function buildAdminView() {
     publishedIds: [...publishedIds()],
     versions: listVersions(),
     types: TYPES, unavailable: UNAVAILABLE, categories: CATEGORIES, rotationFields: ROTATION_FIELDS, setBonusLimits: SET_BONUS_LIMITS,
+    tiers: TIERS, gradedLimits: GRADED_LIMITS, dayBoostLimits: DAY_BOOST_LIMITS,
     proposal: PROPOSAL, profiles: PROFILES, upgradeMax: UPGRADE_MAX,
     langs: LANGS,
     limits: { maxMissions: MAX_MISSIONS, maxBands: MAX_BANDS, maxTargets: MAX_TARGETS },
@@ -972,6 +1290,7 @@ function buildAdminView() {
 
 module.exports = {
   CatalogError, TYPES, UNAVAILABLE, CATEGORIES, ROTATION_FIELDS, ORIGIN_ROTATION, ORIGIN_SET_BONUS, SET_BONUS_LIMITS, PROPOSAL, PROFILES, LANGS,
+  TIERS, GRADED_LIMITS, DAY_BOOST_LIMITS, ORIGIN_DAY_BOOST, normalizeGraded, normalizeDayBoost, gradedBand, tiersFor, maxPerDay, gradedTarget, setDraftDayBoost,
   init, clientMissions, originMissions, getPublished, getVersion, getDraft, listVersions, publishedIds, isLive,
   normalizeMission, normalizeRotation, normalizeSetBonus, setBonusFor, validateCatalog, diff,
   upsertDraftMission, setDraftRotation, setDraftSetBonus, loadProposalIntoDraft, revertDraftMission, removeDraftMission, discardDraft,
