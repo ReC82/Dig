@@ -4725,6 +4725,7 @@ function renderSettings() {
         <span>${t('festive.snow_label')}</span></label>
       <p class="settings-hint">${t('festive.snow_hint')}</p>` : ''}
     </div>
+    ${DigAudio.settingsSectionHtml(t)}
     ${DigBeta.settingsSectionHtml()}
     <div class="settings-section" id="notif-history"></div>
     ${DigAds.settingsSectionHtml()}
@@ -4745,6 +4746,8 @@ function renderSettings() {
   });
   // Neige de décembre (#103) : réglage de cet appareil, indépendant des sons
   document.getElementById('opt-snow')?.addEventListener('change', e => DigFestive.setSnowAllowed(e.target.checked));
+  // Sons de pioche et musique (#97) : deux réglages indépendants de cet appareil, éteints par défaut
+  DigAudio.bindSettings(container);
   _refreshNotifHistory();
   DigAds.bindSettings(container, renderSettings);
   DigBeta.bindSettings(container, !!_account);
@@ -6072,6 +6075,8 @@ function onBlockHit(cx, cy, ev) {
   void elBlock.offsetWidth;
   elBlock.classList.add('anim-hit');
   elBlock.addEventListener('animationend', () => elBlock.classList.remove('anim-hit'), { once: true });
+  // Son de pioche (#97) : un seul par coup validé, aligné sur l'animation ; rien si le joueur ne l'a pas activé
+  DigAudio.hit(Blocks.current.type, { blunt: !strike.full, destroyed });
 
   spawnFloatText(t('notif.damage_float', { amount: NumFmt.damage(strike.damage) }), strike.full ? 'dmg' : 'dmg dmg-blunt', cx, cy);
   if (strike.saved) {   // coup gratuit de la pioche économe : signalé au plus une fois par seconde

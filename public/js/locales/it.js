@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1326/1326 textes. Absents → français. */
+/* Italian (preview) : 1334/1334 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -156,6 +156,16 @@ I18n.registerLocale("it", {
   "time_up": "Tempo scaduto. Chiedi un altro enigma (nessuna sanzione).",
   "timer": "Verifica: ancora {time}",
   "title": "Piccola verifica"
+ },
+ "audio": {
+  "music_hint": "Musica dolce e discreta mentre scavi. Disattivata per impostazione predefinita; parte solo dopo un tocco e si ferma quando lasci la scheda.",
+  "music_label": "🎵 Musica di sottofondo",
+  "sfx_hint": "Un piccolo suono a ogni colpo, diverso per ogni materiale (terra, pietra, minerale, gemma, forziere). Disattivato per impostazione predefinita. Impostazione di questo dispositivo.",
+  "sfx_label": "🔊 Suoni del piccone",
+  "title": "🔊 Suoni e musica",
+  "try": "▶ Ascolta i suoni",
+  "unsupported": "Il tuo browser non può riprodurre i suoni del gioco.",
+  "volume": "Volume sonoro"
  },
  "badges": {
   "active_days": "Giorni attivi: {n}",

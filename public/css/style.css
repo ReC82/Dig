@@ -4079,6 +4079,11 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .settings-toggle { display: flex; align-items: center; gap: 10px; margin: 0 16px 6px; min-height: 44px; cursor: pointer; }
 .settings-toggle input { width: 20px; height: 20px; accent-color: var(--gold); flex: none; }
 .settings-hint { font-size: 0.8rem; color: var(--muted); margin: 0 16px 14px; }
+.settings-audio-vol { display: flex; align-items: center; gap: 10px; margin: 0 16px 8px 46px; min-height: 44px; font-size: 0.85rem; }
+.settings-audio-vol[hidden] { display: none; }
+.settings-audio-vol input[type="range"] { flex: 1; min-width: 0; accent-color: var(--gold); min-height: 32px; }
+.settings-audio-vol output { min-width: 3.2em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.settings-audio-try { margin: -6px 16px 14px; min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: transparent; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
 
 /* Repère discret des comptes pilotes (#68-E) */
 .mission-live-test { margin: 6px 0 0; text-align: center; font-size: 0.7rem; opacity: 0.6; }
