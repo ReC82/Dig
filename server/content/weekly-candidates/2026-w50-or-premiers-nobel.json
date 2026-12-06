@@ -1,0 +1,226 @@
+{
+  "pack": "semaine_2026_w50_or_premiers_nobel_candidat_v1",
+  "week": "2026-W50",
+  "status": "candidate",
+  "_note": "CANDIDAT #112 (06/12/2026) — NON PUBLIÉ, en attente de validation du propriétaire (textes + 8 images). Ne jamais planifier ni publier tel quel. Ce dossier (weekly-candidates) n'est PAS lu par la publication automatique #48. Remplacement de « Grottes et dés » seulement après validation écrite, selon la stratégie du rapport #112.",
+  "concept": "Collection de la semaine S50 « L'Or des Premiers Nobel » (07 → 13/12/2026) : sept objets autour de la toute première remise des prix Nobel, le 10 décembre 1901 (cinq domaines, six lauréats, prix de la paix partagé). Le seul fait daté de la semaine est le 10 décembre ; le « jour de référence » de chaque objet n'est que sa place dans la semaine. Les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "or_premiers_nobel",
+    "icon": "🏅",
+    "names": {
+      "fr": "L'Or des Premiers Nobel",
+      "en": "The Gold of the First Nobels",
+      "nl": "Het goud van de eerste Nobels",
+      "es": "El oro de los primeros Nobel"
+    }
+  },
+  "trophy": {
+    "id": "nobel_premiere_medaille",
+    "icon": "🏅",
+    "names": {
+      "fr": "La Première Médaille d'Or",
+      "en": "The First Gold Medal",
+      "nl": "De eerste gouden medaille",
+      "es": "La primera medalla de oro"
+    },
+    "stories": {
+      "fr": "Une grande médaille dorée imaginée par les mineurs en hommage aux tout premiers lauréats. Ce n'est pas une vraie médaille Nobel : celles-là ne se trouvent pas au fond d'une mine. Mais celle-ci, tu l'as gagnée en réunissant les sept objets.",
+      "en": "A large golden medal imagined by miners as a tribute to the very first laureates. It isn't a real Nobel medal: those can't be found at the bottom of a mine. But you earned this one by gathering all seven items.",
+      "nl": "Een grote gouden medaille, door mijnwerkers bedacht als eerbetoon aan de allereerste laureaten. Het is geen echte Nobelmedaille: die vind je niet onder in een mijn. Maar deze heb jij verdiend door alle zeven voorwerpen te verzamelen.",
+      "es": "Una gran medalla dorada que los mineros imaginaron en homenaje a los primerísimos galardonados. No es una medalla Nobel de verdad: esas no se encuentran en el fondo de una mina. Pero esta te la has ganado reuniendo los siete objetos."
+    },
+    "context": {
+      "fr": "Le 10 décembre 1901, les premiers prix Nobel sont remis à Stockholm et à Christiania (aujourd'hui Oslo), cinq ans jour pour jour après la mort d'Alfred Nobel.",
+      "en": "On 10 December 1901, the first Nobel Prizes were awarded in Stockholm and in Christiania (now Oslo), five years to the day after Alfred Nobel's death.",
+      "nl": "Op 10 december 1901 werden de eerste Nobelprijzen uitgereikt in Stockholm en in Christiania (nu Oslo), precies vijf jaar na de dood van Alfred Nobel.",
+      "es": "El 10 de diciembre de 1901 se entregaron los primeros premios Nobel en Estocolmo y en Christiania (hoy Oslo), cinco años exactos después de la muerte de Alfred Nobel."
+    },
+    "sourceUrl": "https://www.nobelprize.org/prizes/facts/nobel-prize-facts/",
+    "sourceTitle": "NobelPrize.org — Nobel Prize facts",
+    "reward": "moteur #100 inchangé : +1 % de pièces permanent (coins_pct v1) + 1 fragment, une seule fois par compte ; secret avant 7/7"
+  },
+  "items": [
+    {
+      "id": "nobel_testament_alfred",
+      "refDate": "2026-12-07",
+      "rarity": "legendaire",
+      "icon": "📜",
+      "names": {
+        "fr": "Le Testament d'Alfred",
+        "en": "Alfred's Will",
+        "nl": "Het testament van Alfred",
+        "es": "El testamento de Alfred"
+      },
+      "stories": {
+        "fr": "Plié avec soin et scellé de cire rouge, ce testament a changé l'histoire des sciences. Celui-ci n'est qu'une copie tombée dans ta mine : l'original est bien à l'abri. Et non, il ne lègue rien aux mineurs. On a relu deux fois.",
+        "en": "Carefully folded and sealed with red wax, this will changed the history of science. This one is just a copy that fell into your mine: the original is safely tucked away. And no, it leaves nothing to miners. We read it twice.",
+        "nl": "Zorgvuldig gevouwen en verzegeld met rode lak: dit testament veranderde de geschiedenis van de wetenschap. Dit is maar een kopie die in jouw mijn viel; het origineel ligt veilig opgeborgen. En nee, mijnwerkers erven niets. We hebben het twee keer gelezen.",
+        "es": "Doblado con cuidado y sellado con lacre rojo, este testamento cambió la historia de la ciencia. Este es solo una copia que cayó en tu mina: el original está a buen recaudo. Y no, no deja nada a los mineros. Lo hemos leído dos veces."
+      },
+      "context": {
+        "fr": "27 novembre 1895 : Alfred Nobel signe à Paris son dernier testament et lègue l'essentiel de sa fortune à cinq prix (physique, chimie, physiologie ou médecine, littérature, paix). Il meurt le 10 décembre 1896 ; les premiers prix sont remis le 10 décembre 1901.",
+        "en": "27 November 1895: Alfred Nobel signs his last will in Paris, leaving most of his fortune to five prizes (physics, chemistry, physiology or medicine, literature, peace). He dies on 10 December 1896; the first prizes are awarded on 10 December 1901.",
+        "nl": "27 november 1895: Alfred Nobel ondertekent in Parijs zijn laatste testament en laat het grootste deel van zijn fortuin na aan vijf prijzen (natuurkunde, scheikunde, fysiologie of geneeskunde, literatuur, vrede). Hij sterft op 10 december 1896; de eerste prijzen worden uitgereikt op 10 december 1901.",
+        "es": "27 de noviembre de 1895: Alfred Nobel firma en París su último testamento y deja la mayor parte de su fortuna a cinco premios (física, química, fisiología o medicina, literatura y paz). Muere el 10 de diciembre de 1896; los primeros premios se entregan el 10 de diciembre de 1901."
+      },
+      "sourceUrl": "https://www.nobelprize.org/alfred-nobel/alfred-nobels-will/",
+      "sourceTitle": "NobelPrize.org — The will (Alfred Nobel)"
+    },
+    {
+      "id": "nobel_plaque_rayons_x",
+      "refDate": "2026-12-08",
+      "rarity": "commun",
+      "icon": "🩻",
+      "names": {
+        "fr": "La Plaque aux Rayons X",
+        "en": "The X-Ray Plate",
+        "nl": "De röntgenplaat",
+        "es": "La placa de rayos X"
+      },
+      "stories": {
+        "fr": "Une vieille plaque qui montre l'intérieur de tout ce qu'on pose dessus. Les mineurs s'en servent pour voir à travers les rochers. Résultat le plus fréquent : encore du rocher. Mais du rocher vu de l'intérieur, c'est quand même la classe.",
+        "en": "An old plate that shows the inside of whatever you put on it. Miners use it to see through rocks. Most common result: more rock. But rock seen from the inside is still pretty classy.",
+        "nl": "Een oude plaat die de binnenkant laat zien van alles wat je erop legt. Mijnwerkers gebruiken hem om door rotsen te kijken. Meest voorkomende resultaat: nog meer rots. Maar rots van binnenuit bekeken, dat blijft toch stijlvol.",
+        "es": "Una vieja placa que muestra el interior de todo lo que se pone encima. Los mineros la usan para ver a través de las rocas. Resultado más habitual: más roca. Pero roca vista por dentro, que sigue teniendo su estilo."
+      },
+      "context": {
+        "fr": "10 décembre 1901 : premier prix Nobel de physique pour l'Allemand Wilhelm Conrad Röntgen, récompensé pour la découverte des rayons qui portent son nom. Les rayons X deviennent vite un outil pour examiner l'intérieur du corps.",
+        "en": "10 December 1901: the first Nobel Prize in Physics goes to Germany's Wilhelm Conrad Röntgen for discovering the rays later named after him. X-rays quickly became a tool to examine the inside of the body.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor natuurkunde gaat naar de Duitser Wilhelm Conrad Röntgen, voor de ontdekking van de stralen die naar hem genoemd zijn. Röntgenstralen worden al snel een middel om de binnenkant van het lichaam te bekijken.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de Física es para el alemán Wilhelm Conrad Röntgen, por descubrir los rayos que llevan su nombre. Los rayos X pronto sirvieron para examinar el interior del cuerpo."
+      },
+      "sourceUrl": "https://www.nobelprize.org/prizes/physics/1901/rontgen/facts/",
+      "sourceTitle": "NobelPrize.org — Wilhelm Conrad Röntgen, Facts"
+    },
+    {
+      "id": "nobel_fiole_osmose",
+      "refDate": "2026-12-09",
+      "rarity": "peu-commun",
+      "icon": "🧪",
+      "names": {
+        "fr": "La Fiole d'Osmose",
+        "en": "The Osmosis Vial",
+        "nl": "Het osmoseflesje",
+        "es": "El frasco de ósmosis"
+      },
+      "stories": {
+        "fr": "Dans cette fiole, l'eau traverse toute seule une fine membrane. Personne ne la pousse : elle file simplement là où c'est plus salé. Un peu comme toi devant un paquet de chips.",
+        "en": "In this vial, water crosses a thin membrane all by itself. Nobody pushes it: it simply heads to where things are saltier. A bit like you in front of a bag of crisps.",
+        "nl": "In dit flesje steekt het water helemaal vanzelf een dun vlies over. Niemand duwt het: het gaat gewoon naar waar het zouter is. Een beetje zoals jij voor een zak chips.",
+        "es": "En este frasco, el agua atraviesa sola una fina membrana. Nadie la empuja: simplemente va hacia donde hay más sal. Un poco como tú delante de una bolsa de patatas fritas."
+      },
+      "context": {
+        "fr": "10 décembre 1901 : premier prix Nobel de chimie pour le Néerlandais Jacobus H. van 't Hoff, récompensé pour la découverte des lois de la dynamique chimique et de la pression osmotique dans les solutions.",
+        "en": "10 December 1901: the first Nobel Prize in Chemistry goes to the Dutchman Jacobus H. van 't Hoff for discovering the laws of chemical dynamics and osmotic pressure in solutions.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor scheikunde gaat naar de Nederlander Jacobus H. van 't Hoff, voor de ontdekking van de wetten van de chemische dynamica en de osmotische druk in oplossingen.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de Química es para el neerlandés Jacobus H. van 't Hoff, por descubrir las leyes de la dinámica química y la presión osmótica en las disoluciones."
+      },
+      "sourceUrl": "https://www.nobelprize.org/prizes/chemistry/1901/hoff/facts/",
+      "sourceTitle": "NobelPrize.org — Jacobus H. van 't Hoff, Facts"
+    },
+    {
+      "id": "nobel_ampoule_serum",
+      "refDate": "2026-12-10",
+      "rarity": "rare",
+      "icon": "💉",
+      "names": {
+        "fr": "L'Ampoule du Sérum",
+        "en": "The Serum Ampoule",
+        "nl": "De serumampul",
+        "es": "La ampolla de suero"
+      },
+      "stories": {
+        "fr": "Une petite ampoule de verre, étiquetée à la main. Elle a l'air fragile, mais elle a sauvé plus de monde qu'une armée de pioches. Ne la secoue pas : elle déteste les mineurs pressés.",
+        "en": "A small hand-labelled glass ampoule. It looks fragile, but it has saved more people than an army of pickaxes. Don't shake it: it hates miners in a hurry.",
+        "nl": "Een klein glazen ampulletje met een handgeschreven etiket. Het lijkt breekbaar, maar het heeft meer mensen gered dan een leger houwelen. Niet schudden: het heeft een hekel aan gehaaste mijnwerkers.",
+        "es": "Una pequeña ampolla de vidrio etiquetada a mano. Parece frágil, pero ha salvado a más gente que un ejército de picos. No la agites: odia a los mineros con prisas."
+      },
+      "context": {
+        "fr": "10 décembre 1901 : premier prix Nobel de physiologie ou médecine pour l'Allemand Emil von Behring, pour ses travaux sur la sérothérapie, en particulier contre la diphtérie : « une arme victorieuse contre la maladie et la mort ».",
+        "en": "10 December 1901: the first Nobel Prize in Physiology or Medicine goes to Germany's Emil von Behring for his work on serum therapy, especially against diphtheria: “a victorious weapon against illness and deaths”.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor fysiologie of geneeskunde gaat naar de Duitser Emil von Behring, voor zijn werk aan serumtherapie, vooral tegen difterie: „een zegevierend wapen tegen ziekte en dood”.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de Fisiología o Medicina es para el alemán Emil von Behring, por sus trabajos sobre la sueroterapia, sobre todo contra la difteria: «un arma victoriosa contra la enfermedad y la muerte»."
+      },
+      "sourceUrl": "https://www.nobelprize.org/prizes/medicine/1901/behring/facts/",
+      "sourceTitle": "NobelPrize.org — Emil von Behring, Facts"
+    },
+    {
+      "id": "nobel_manuscrit_poete",
+      "refDate": "2026-12-11",
+      "rarity": "commun",
+      "icon": "🪶",
+      "names": {
+        "fr": "Le Manuscrit du Poète",
+        "en": "The Poet's Manuscript",
+        "nl": "Het manuscript van de dichter",
+        "es": "El manuscrito del poeta"
+      },
+      "stories": {
+        "fr": "Un feuillet couvert de vers, de ratures et d'une tache d'encre en forme de cœur. Le poète a cherché la rime parfaite pendant des heures. Il l'a trouvée au fond d'une mine : elle rimait avec « pioche ». Et avec « brioche », pour le goûter.",
+        "en": "A sheet covered with verses, crossings-out and a heart-shaped ink blot. The poet spent hours looking for the perfect rhyme. He found it at the bottom of a mine: it rhymed with “pick”. And with “cake”, almost, for teatime.",
+        "nl": "Een blad vol verzen, doorhalingen en een inktvlek in de vorm van een hartje. De dichter zocht urenlang naar het perfecte rijm. Hij vond het onder in een mijn: het rijmde op „houweel”. En op „kaneel”, voor bij de koffie.",
+        "es": "Una hoja llena de versos, tachones y una mancha de tinta con forma de corazón. El poeta buscó la rima perfecta durante horas. La encontró en el fondo de una mina: rimaba con «pico». Y con «rico», para la merienda."
+      },
+      "context": {
+        "fr": "10 décembre 1901 : premier prix Nobel de littérature pour le poète français Sully Prudhomme, salué pour une poésie « d'un idéalisme élevé » et d'une « perfection artistique », alliant le cœur et l'intelligence.",
+        "en": "10 December 1901: the first Nobel Prize in Literature goes to the French poet Sully Prudhomme, praised for poetry of “lofty idealism” and “artistic perfection”, combining heart and intellect.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor literatuur gaat naar de Franse dichter Sully Prudhomme, geprezen om poëzie van „verheven idealisme” en „artistieke perfectie”, die hart en verstand verenigt.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de Literatura es para el poeta francés Sully Prudhomme, elogiado por una poesía de «elevado idealismo» y «perfección artística», que une corazón e intelecto."
+      },
+      "sourceUrl": "https://www.nobelprize.org/prizes/literature/1901/prudhomme/facts/",
+      "sourceTitle": "NobelPrize.org — Sully Prudhomme, Facts"
+    },
+    {
+      "id": "nobel_insigne_croix_rouge",
+      "refDate": "2026-12-12",
+      "rarity": "peu-commun",
+      "icon": "⛑️",
+      "names": {
+        "fr": "L'Insigne de la Croix-Rouge",
+        "en": "The Red Cross Badge",
+        "nl": "Het Rode Kruis-insigne",
+        "es": "La insignia de la Cruz Roja"
+      },
+      "stories": {
+        "fr": "Un vieil insigne rouge et blanc, un peu cabossé, qui a dû voir passer beaucoup de monde. Dans la mine, il a gardé ses bonnes habitudes : il aide tout le monde, sans demander de quel côté du filon on creuse.",
+        "en": "An old, slightly dented red-and-white badge that must have seen a lot of people go by. Down the mine, it kept its good habits: it helps everyone, without asking which side of the seam they dig on.",
+        "nl": "Een oud, wat gedeukt rood-wit insigne dat veel mensen voorbij heeft zien komen. In de mijn hield het zijn goede gewoonten: het helpt iedereen, zonder te vragen aan welke kant van de ader je graaft.",
+        "es": "Una vieja insignia roja y blanca, algo abollada, que ha debido de ver pasar a mucha gente. En la mina conservó sus buenas costumbres: ayuda a todo el mundo, sin preguntar de qué lado de la veta se cava."
+      },
+      "context": {
+        "fr": "10 décembre 1901 : le premier prix Nobel de la paix est partagé. Une moitié revient au Suisse Henry Dunant, fondateur du Comité international de la Croix-Rouge, après avoir vu les blessés de la bataille de Solferino en 1859.",
+        "en": "10 December 1901: the first Nobel Peace Prize is shared. One half goes to the Swiss Henry Dunant, founder of the International Committee of the Red Cross, who had seen the wounded of the Battle of Solferino in 1859.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor de vrede wordt gedeeld. De ene helft gaat naar de Zwitser Henry Dunant, oprichter van het Internationaal Comité van het Rode Kruis, die in 1859 de gewonden van de slag bij Solferino had gezien.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de la Paz se comparte. La mitad es para el suizo Henry Dunant, fundador del Comité Internacional de la Cruz Roja, que había visto a los heridos de la batalla de Solferino en 1859."
+      },
+      "sourceUrl": "https://www.nobelprize.org/prizes/peace/1901/dunant/facts/",
+      "sourceTitle": "NobelPrize.org — Henry Dunant, Facts"
+    },
+    {
+      "id": "nobel_rameau_paix",
+      "refDate": "2026-12-13",
+      "rarity": "peu-commun",
+      "icon": "🫒",
+      "names": {
+        "fr": "Le Rameau de la Paix",
+        "en": "The Olive Branch of Peace",
+        "nl": "De olijftak van de vrede",
+        "es": "La rama de olivo de la paz"
+      },
+      "stories": {
+        "fr": "Un rameau d'olivier, symbole de paix depuis l'Antiquité. Il apparaît chaque fois que deux mineurs se disputent le même filon. On le pose entre eux, et tout le monde partage. Enfin, presque.",
+        "en": "An olive branch, a symbol of peace since Antiquity. It shows up whenever two miners argue over the same seam. You place it between them, and everyone shares. Well, almost.",
+        "nl": "Een olijftak, al sinds de oudheid een symbool van vrede. Hij duikt op telkens als twee mijnwerkers ruziën over dezelfde ader. Je legt hem tussen hen in, en iedereen deelt. Nou ja, bijna.",
+        "es": "Una rama de olivo, símbolo de paz desde la Antigüedad. Aparece cada vez que dos mineros se pelean por la misma veta. Se coloca entre ellos y todos comparten. Bueno, casi."
+      },
+      "context": {
+        "fr": "10 décembre 1901 : l'autre moitié du premier prix Nobel de la paix va au Français Frédéric Passy, pour une vie consacrée aux conférences de paix, à la diplomatie et à l'arbitrage. Le rameau n'est ici qu'un symbole de son combat.",
+        "en": "10 December 1901: the other half of the first Nobel Peace Prize goes to the Frenchman Frédéric Passy, for a lifetime of work for peace conferences, diplomacy and arbitration. The branch is only a symbol of his cause.",
+        "nl": "10 december 1901: de andere helft van de eerste Nobelprijs voor de vrede gaat naar de Fransman Frédéric Passy, voor een leven lang werk voor vredesconferenties, diplomatie en arbitrage. De tak is hier enkel een symbool van zijn strijd.",
+        "es": "10 de diciembre de 1901: la otra mitad del primer Premio Nobel de la Paz es para el francés Frédéric Passy, por toda una vida dedicada a las conferencias de paz, la diplomacia y el arbitraje. La rama es solo un símbolo de su lucha."
+      },
+      "sourceUrl": "https://www.nobelprize.org/prizes/peace/1901/passy/facts/",
+      "sourceTitle": "NobelPrize.org — Frédéric Passy, Facts"
+    }
+  ]
+}

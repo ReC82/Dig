@@ -1,0 +1,214 @@
+{
+  "id": "candidat_s50_nobel",
+  "icon": "🏅",
+  "audience": "test",
+  "testers": [],
+  "startsAt": "2026-12-07T00:00",
+  "endsAt": "2026-12-14T00:00",
+  "names": {
+    "fr": "L'Or des Premiers Nobel",
+    "en": "The Gold of the First Nobels",
+    "nl": "Het goud van de eerste Nobels",
+    "es": "El oro de los primeros Nobel"
+  },
+  "taglines": {
+    "fr": "CANDIDAT S50 (#112) — brouillon de recette des 8 images, jamais publié ni planifié.",
+    "en": "S50 CANDIDATE (#112) — review draft for the 8 images, never published or scheduled.",
+    "nl": "KANDIDAAT S50 (#112) — conceptversie voor de 8 afbeeldingen, nooit gepubliceerd of gepland.",
+    "es": "CANDIDATO S50 (#112) — borrador de revisión de las 8 imágenes, nunca publicado ni programado."
+  },
+  "items": [
+    {
+      "id": "nobel_testament_alfred",
+      "icon": "📜",
+      "rarity": "legendaire",
+      "chancePct": 0.001,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": false,
+      "names": {
+        "fr": "Le Testament d'Alfred",
+        "en": "Alfred's Will",
+        "nl": "Het testament van Alfred",
+        "es": "El testamento de Alfred"
+      },
+      "descs": {
+        "fr": "Plié avec soin et scellé de cire rouge, ce testament a changé l'histoire des sciences. Celui-ci n'est qu'une copie tombée dans ta mine : l'original est bien à l'abri. Et non, il ne lègue rien aux mineurs. On a relu deux fois.",
+        "en": "Carefully folded and sealed with red wax, this will changed the history of science. This one is just a copy that fell into your mine: the original is safely tucked away. And no, it leaves nothing to miners. We read it twice.",
+        "nl": "Zorgvuldig gevouwen en verzegeld met rode lak: dit testament veranderde de geschiedenis van de wetenschap. Dit is maar een kopie die in jouw mijn viel; het origineel ligt veilig opgeborgen. En nee, mijnwerkers erven niets. We hebben het twee keer gelezen.",
+        "es": "Doblado con cuidado y sellado con lacre rojo, este testamento cambió la historia de la ciencia. Este es solo una copia que cayó en tu mina: el original está a buen recaudo. Y no, no deja nada a los mineros. Lo hemos leído dos veces."
+      },
+      "brief": "A folded antique handwritten paper document, slightly yellowed, tied with a thin dark-red ribbon and closed by a round red wax seal; the handwriting is only suggested by fine illegible wavy ink lines (no readable text, no letters, no signature); a stylised facsimile, not a real document.",
+      "refDate": "12-10",
+      "inspiration": "Position 1 — 2026-12-07 · NobelPrize.org — The will (Alfred Nobel)"
+    },
+    {
+      "id": "nobel_plaque_rayons_x",
+      "icon": "🩻",
+      "rarity": "commun",
+      "chancePct": 0.001,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": false,
+      "names": {
+        "fr": "La Plaque aux Rayons X",
+        "en": "The X-Ray Plate",
+        "nl": "De röntgenplaat",
+        "es": "La placa de rayos X"
+      },
+      "descs": {
+        "fr": "Une vieille plaque qui montre l'intérieur de tout ce qu'on pose dessus. Les mineurs s'en servent pour voir à travers les rochers. Résultat le plus fréquent : encore du rocher. Mais du rocher vu de l'intérieur, c'est quand même la classe.",
+        "en": "An old plate that shows the inside of whatever you put on it. Miners use it to see through rocks. Most common result: more rock. But rock seen from the inside is still pretty classy.",
+        "nl": "Een oude plaat die de binnenkant laat zien van alles wat je erop legt. Mijnwerkers gebruiken hem om door rotsen te kijken. Meest voorkomende resultaat: nog meer rots. Maar rots van binnenuit bekeken, dat blijft toch stijlvol.",
+        "es": "Una vieja placa que muestra el interior de todo lo que se pone encima. Los mineros la usan para ver a través de las rocas. Resultado más habitual: más roca. Pero roca vista por dentro, que sigue teniendo su estilo."
+      },
+      "brief": "An old rectangular glass photographic plate in a thin dark wooden frame, showing a pale glowing bluish-white silhouette of the bones of a human hand on a dark background; one slightly chipped corner; no text.",
+      "refDate": "12-10",
+      "inspiration": "Position 2 — 2026-12-08 · NobelPrize.org — Wilhelm Conrad Röntgen, Facts"
+    },
+    {
+      "id": "nobel_fiole_osmose",
+      "icon": "🧪",
+      "rarity": "peu-commun",
+      "chancePct": 0.001,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": false,
+      "names": {
+        "fr": "La Fiole d'Osmose",
+        "en": "The Osmosis Vial",
+        "nl": "Het osmoseflesje",
+        "es": "El frasco de ósmosis"
+      },
+      "descs": {
+        "fr": "Dans cette fiole, l'eau traverse toute seule une fine membrane. Personne ne la pousse : elle file simplement là où c'est plus salé. Un peu comme toi devant un paquet de chips.",
+        "en": "In this vial, water crosses a thin membrane all by itself. Nobody pushes it: it simply heads to where things are saltier. A bit like you in front of a bag of crisps.",
+        "nl": "In dit flesje steekt het water helemaal vanzelf een dun vlies over. Niemand duwt het: het gaat gewoon naar waar het zouter is. Een beetje zoals jij voor een zak chips.",
+        "es": "En este frasco, el agua atraviesa sola una fina membrana. Nadie la empuja: simplemente va hacia donde hay más sal. Un poco como tú delante de una bolsa de patatas fritas."
+      },
+      "brief": "A small round-bottomed laboratory glass vial with a cork stopper, filled with clear pale-blue liquid at two different levels separated by a thin vertical membrane, a few tiny bubbles; early 1900s laboratory glassware; no label, no text.",
+      "refDate": "12-10",
+      "inspiration": "Position 3 — 2026-12-09 · NobelPrize.org — Jacobus H. van 't Hoff, Facts"
+    },
+    {
+      "id": "nobel_ampoule_serum",
+      "icon": "💉",
+      "rarity": "rare",
+      "chancePct": 0.001,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": false,
+      "names": {
+        "fr": "L'Ampoule du Sérum",
+        "en": "The Serum Ampoule",
+        "nl": "De serumampul",
+        "es": "La ampolla de suero"
+      },
+      "descs": {
+        "fr": "Une petite ampoule de verre, étiquetée à la main. Elle a l'air fragile, mais elle a sauvé plus de monde qu'une armée de pioches. Ne la secoue pas : elle déteste les mineurs pressés.",
+        "en": "A small hand-labelled glass ampoule. It looks fragile, but it has saved more people than an army of pickaxes. Don't shake it: it hates miners in a hurry.",
+        "nl": "Een klein glazen ampulletje met een handgeschreven etiket. Het lijkt breekbaar, maar het heeft meer mensen gered dan een leger houwelen. Niet schudden: het heeft een hekel aan gehaaste mijnwerkers.",
+        "es": "Una pequeña ampolla de vidrio etiquetada a mano. Parece frágil, pero ha salvado a más gente que un ejército de picos. No la agites: odia a los mineros con prisas."
+      },
+      "brief": "A small sealed old glass ampoule with a pointed glass tip, containing amber-golden serum, with a blank yellowed paper tag tied around its neck by a thin string; early 1900s pharmacy look; no readable text.",
+      "refDate": "12-10",
+      "inspiration": "Position 4 — 2026-12-10 · NobelPrize.org — Emil von Behring, Facts"
+    },
+    {
+      "id": "nobel_manuscrit_poete",
+      "icon": "🪶",
+      "rarity": "commun",
+      "chancePct": 0.001,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": false,
+      "names": {
+        "fr": "Le Manuscrit du Poète",
+        "en": "The Poet's Manuscript",
+        "nl": "Het manuscript van de dichter",
+        "es": "El manuscrito del poeta"
+      },
+      "descs": {
+        "fr": "Un feuillet couvert de vers, de ratures et d'une tache d'encre en forme de cœur. Le poète a cherché la rime parfaite pendant des heures. Il l'a trouvée au fond d'une mine : elle rimait avec « pioche ». Et avec « brioche », pour le goûter.",
+        "en": "A sheet covered with verses, crossings-out and a heart-shaped ink blot. The poet spent hours looking for the perfect rhyme. He found it at the bottom of a mine: it rhymed with “pick”. And with “cake”, almost, for teatime.",
+        "nl": "Een blad vol verzen, doorhalingen en een inktvlek in de vorm van een hartje. De dichter zocht urenlang naar het perfecte rijm. Hij vond het onder in een mijn: het rijmde op „houweel”. En op „kaneel”, voor bij de koffie.",
+        "es": "Una hoja llena de versos, tachones y una mancha de tinta con forma de corazón. El poeta buscó la rima perfecta durante horas. La encontró en el fondo de una mina: rimaba con «pico». Y con «rico», para la merienda."
+      },
+      "brief": "A single sheet of old cream paper, slightly curled at the corners, covered with neat lines of verse suggested only by fine illegible ink strokes, a few crossed-out words and a small heart-shaped ink blot; no readable text.",
+      "refDate": "12-10",
+      "inspiration": "Position 5 — 2026-12-11 · NobelPrize.org — Sully Prudhomme, Facts"
+    },
+    {
+      "id": "nobel_insigne_croix_rouge",
+      "icon": "⛑️",
+      "rarity": "peu-commun",
+      "chancePct": 0.001,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": false,
+      "names": {
+        "fr": "L'Insigne de la Croix-Rouge",
+        "en": "The Red Cross Badge",
+        "nl": "Het Rode Kruis-insigne",
+        "es": "La insignia de la Cruz Roja"
+      },
+      "descs": {
+        "fr": "Un vieil insigne rouge et blanc, un peu cabossé, qui a dû voir passer beaucoup de monde. Dans la mine, il a gardé ses bonnes habitudes : il aide tout le monde, sans demander de quel côté du filon on creuse.",
+        "en": "An old, slightly dented red-and-white badge that must have seen a lot of people go by. Down the mine, it kept its good habits: it helps everyone, without asking which side of the seam they dig on.",
+        "nl": "Een oud, wat gedeukt rood-wit insigne dat veel mensen voorbij heeft zien komen. In de mijn hield het zijn goede gewoonten: het helpt iedereen, zonder te vragen aan welke kant van de ader je graaft.",
+        "es": "Una vieja insignia roja y blanca, algo abollada, que ha debido de ver pasar a mucha gente. En la mina conservó sus buenas costumbres: ayuda a todo el mundo, sin preguntar de qué lado de la veta se cava."
+      },
+      "brief": "A round vintage enamel lapel pin, white enamel field with a bold red cross shape, thin polished brass rim, slightly worn and dented; stylised, no text.",
+      "refDate": "12-10",
+      "inspiration": "Position 6 — 2026-12-12 · NobelPrize.org — Henry Dunant, Facts"
+    },
+    {
+      "id": "nobel_rameau_paix",
+      "icon": "🫒",
+      "rarity": "peu-commun",
+      "chancePct": 0.001,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": false,
+      "names": {
+        "fr": "Le Rameau de la Paix",
+        "en": "The Olive Branch of Peace",
+        "nl": "De olijftak van de vrede",
+        "es": "La rama de olivo de la paz"
+      },
+      "descs": {
+        "fr": "Un rameau d'olivier, symbole de paix depuis l'Antiquité. Il apparaît chaque fois que deux mineurs se disputent le même filon. On le pose entre eux, et tout le monde partage. Enfin, presque.",
+        "en": "An olive branch, a symbol of peace since Antiquity. It shows up whenever two miners argue over the same seam. You place it between them, and everyone shares. Well, almost.",
+        "nl": "Een olijftak, al sinds de oudheid een symbool van vrede. Hij duikt op telkens als twee mijnwerkers ruziën over dezelfde ader. Je legt hem tussen hen in, en iedereen deelt. Nou ja, bijna.",
+        "es": "Una rama de olivo, símbolo de paz desde la Antigüedad. Aparece cada vez que dos mineros se pelean por la misma veta. Se coloca entre ellos y todos comparten. Bueno, casi."
+      },
+      "brief": "A single small olive branch with slender silver-green leaves and three small green olives, its stem tied with a thin white ribbon bow; symbolic and elegant; no text.",
+      "refDate": "12-10",
+      "inspiration": "Position 7 — 2026-12-13 · NobelPrize.org — Frédéric Passy, Facts"
+    },
+    {
+      "id": "nobel_premiere_medaille",
+      "icon": "🏅",
+      "rarity": "legendaire",
+      "chancePct": 0.001,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": false,
+      "names": {
+        "fr": "La Première Médaille d'Or",
+        "en": "The First Gold Medal",
+        "nl": "De eerste gouden medaille",
+        "es": "La primera medalla de oro"
+      },
+      "descs": {
+        "fr": "Une grande médaille dorée imaginée par les mineurs en hommage aux tout premiers lauréats. Ce n'est pas une vraie médaille Nobel : celles-là ne se trouvent pas au fond d'une mine. Mais celle-ci, tu l'as gagnée en réunissant les sept objets.",
+        "en": "A large golden medal imagined by miners as a tribute to the very first laureates. It isn't a real Nobel medal: those can't be found at the bottom of a mine. But you earned this one by gathering all seven items.",
+        "nl": "Een grote gouden medaille, door mijnwerkers bedacht als eerbetoon aan de allereerste laureaten. Het is geen echte Nobelmedaille: die vind je niet onder in een mijn. Maar deze heb jij verdiend door alle zeven voorwerpen te verzamelen.",
+        "es": "Una gran medalla dorada que los mineros imaginaron en homenaje a los primerísimos galardonados. No es una medalla Nobel de verdad: esas no se encuentran en el fondo de una mina. Pero esta te la has ganado reuniendo los siete objetos."
+      },
+      "brief": "A large round shiny gold medal with a raised laurel-wreath border and an abstract stylised human profile in the centre (imaginary design, not a copy of any real official medal), hanging from a short blue-and-gold ribbon; no text, no letters, no numbers.",
+      "refDate": "12-10",
+      "inspiration": "Position 8 — trophée 7/7 (non minable) · NobelPrize.org — Nobel Prize facts"
+    }
+  ]
+}
