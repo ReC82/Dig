@@ -3451,6 +3451,22 @@ process.on('uncaughtException', (err) => {
 });
 process.on('unhandledRejection', (r) => console.error('[unhandledRejection]', r));
 
+// Arrêt sur SIGTERM / SIGINT (#111) : gestionnaire PERMANENT. Sans lui, session-file-store
+// (write-file-atomic → signal-exit) n'installe un gestionnaire SIGTERM que pendant l'écriture d'une
+// session puis le retire : un SIGTERM reçu dans cette fenêtre était perdu et le serveur continuait
+// de tourner (CI GitHub bloquée 120 s, et `systemctl stop` ramené au SIGKILL après 90 s).
+// Le gestionnaire s'exécute entre deux tâches : jamais au milieu d'une transaction SQLite synchrone.
+let _stopping = false;
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    if (_stopping) return;
+    _stopping = true;
+    console.log(`[arrêt] ${sig} reçu : fermeture de la base puis sortie.`);
+    try { getDb().close(); } catch (err) { console.error('[arrêt] fermeture de la base :', err.message); }
+    process.exit(0);
+  });
+}
+
 // Initialise la base (crée server/data/ + tables si absents)
 initDb();
 blockCatalog.init();             // catalogue de blocs v1 = 14 blocs d'origine, budget anti-bot (#37)

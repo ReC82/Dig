@@ -24,3 +24,15 @@ Aucun appel d'IA externe pour rédiger ces entrées au déploiement.
 
 Contrôle : `node scripts/check-player-changelog.js` (CI). Dans le rapport du ticket, cite les
 entrées de changelog ajoutées (ou la raison de leur absence).
+
+## CI GitHub Actions dans chaque rapport (#111, demande du propriétaire du 06/12/2026)
+
+Un `npm test` local vert ne prouve pas que GitHub Actions est vert (le runner n'a pas
+`~/.config/dig/openai.env`, il est plus lent, etc.). Après chaque push livré (branche, `develop`,
+`main`), lance `node scripts/ci-status.js <sha>` une fois les runs terminés et écris dans le rapport
+et le commentaire, **séparément** : tests locaux · GitHub Actions (URL du run, conclusion, test en
+échec) · version réellement servie (`/api/version`). Ne dis jamais « terminé » ou « tout est vert »
+avec un run distant rouge : nomme l'échec, corrige-le dans le même ticket s'il vient du ticket, sinon
+signale-le. Un run historique rouge sur un SHA remplacé ne bloque pas une version saine déjà déployée.
+Teste aussi sans le fichier de clé IA : `HOME=$(mktemp -d) npm test`. Un run `cancelled` est
+normal (push plus récent sur la même branche, `concurrency: cancel-in-progress`).

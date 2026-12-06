@@ -167,10 +167,14 @@ test('limite de débit d\'OpenAI : message clair « pas par Dig », délai affic
 });
 
 test('appels texte (blockAi) : quota de 40 / 24 h inchangé', async () => {
+  // #111 : transport factice AVANT de lire le statut. Sans fichier ~/.config/dig/openai.env (runner GitHub),
+  // status() répond { configured: false } sans callsToday : la boucle n'insérait alors rien et la CI échouait.
+  blockAi.setFakeTransport({ json: async () => ({ data: {} }) });
   const ins = conn().prepare("INSERT INTO block_ai_calls (kind, model, ok, cost_usd) VALUES ('test', 'fake', 1, 0)");
   const n = blockAi.status().callsToday;
+  assert.ok(Number.isInteger(n), JSON.stringify(blockAi.status()));
   for (let i = n; i < 40; i++) ins.run();
-  blockAi.setFakeTransport({ json: async () => ({ data: {} }) });
+  assert.strictEqual(blockAi.status().callsToday, 40);
   await assert.rejects(blockAi.guardedJson({ kind: 'x', source: 'test', name: 'x', schema: {}, messages: [] }), e => e.status === 429 && /40 appels/.test(e.message));
   blockAi.setFakeTransport(null);
 });
