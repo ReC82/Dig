@@ -89,6 +89,8 @@ const GameState = {
   eventBonusCaps: { damage: 0, coinsPct: 0, chargeSavePct: 0 },
   // Fraction de pièces des souvenirs pas encore créditée (#81, 05/12) : SAUVEGARDÉE (F5, reconnexion), < 1 pièce
   microCarry: { coins: 0 },
+  // Trophées de collection hebdomadaire complète (#100) : { <série>: vue serveur }. NON sauvegardé : le serveur fait foi.
+  weeklyTrophies: {},
 
   setEventBonuses(list, caps) {
     const ok = [];

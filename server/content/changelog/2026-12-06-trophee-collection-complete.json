@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-trophee-collection-complete",
+  "ticket": 100,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏆",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Collection de la semaine : la récompense secrète se débloque à 7/7",
+    "en": "This week's collection: the secret reward unlocks at 7/7",
+    "nl": "Collectie van de week: de geheime beloning ontgrendelt bij 7/7",
+    "es": "Colección de la semana: la recompensa secreta se desbloquea con 7/7"
+  },
+  "summaries": {
+    "fr": "Trouve les 7 objets différents de la semaine pour gagner un trophée exclusif et sa récompense, une seule fois par collection. Ce qu'elle contient reste une surprise jusqu'au 7e objet, et elle reste à toi pour toujours.",
+    "en": "Find the week's 7 different items to win an exclusive trophy and its reward, only once per collection. What it contains stays a surprise until the 7th item, and it stays yours forever.",
+    "nl": "Vind de 7 verschillende voorwerpen van de week en win een exclusieve trofee met zijn beloning, één keer per collectie. Wat erin zit blijft een verrassing tot het 7e voorwerp, en hij blijft voor altijd van jou.",
+    "es": "Encuentra los 7 objetos diferentes de la semana para ganar un trofeo exclusivo y su recompensa, una sola vez por colección. Lo que contiene es una sorpresa hasta el 7.º objeto, y es tuyo para siempre."
+  }
+}

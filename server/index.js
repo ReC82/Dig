@@ -93,6 +93,7 @@ const iconStudio   = require('./iconStudio');
 const collectionCatalog = require('./collectionCatalog');
 const collectionAi = require('./collectionAi');
 const collectionPity = require('./collectionPity');
+const weeklyTrophies = require('./weeklyTrophies');
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
 const badgeAi = require('./badgeAi');
@@ -606,6 +607,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let collectionFinds = [];
     try { collectionFinds = collectionPity.processSave(req.session.userId, data); }
     catch (err) { console.error('[POST /api/me/save] collection', err.message); }
+    // Collection hebdomadaire complète (#100) : trophée + bonus + fragment(s), une seule fois par compte et par série
+    let weeklyTrophiesEarned = [];
+    try { weeklyTrophiesEarned = weeklyTrophies.evaluate(req.session.userId, data); }
+    catch (err) { console.error('[POST /api/me/save] trophées hebdomadaires', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée
@@ -622,7 +627,8 @@ app.post('/api/me/save', limit.save, (req, res) => {
     try { if (gemLedger.observeSave(req.session.userId, data, { revision: version })) gemsAuthoritative = gemLedger.authoritativeBalance(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
-      ...(collectionFinds.length ? { collectionFinds } : {}), ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}),
+      ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
+      ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
     console.error('[POST /api/me/save]', err);
@@ -2572,6 +2578,7 @@ app.get('/api/events', limit.news, eventRoute('GET /api/events', req => {
   // Liste à plat (effet principal puis second effet v2 « pioche économe », même source) → un bonus par fiche
   const byKey = new Map();
   for (const b of mine.bonuses) {
+    if (!b.source || b.source.eventId == null) continue;   // trophée hebdomadaire (#100) : affiché dans Collection, pas ici
     const k = `${b.source.eventId}/${b.source.itemId}`;
     const e = { kind: b.kind, value: b.value, target: b.target, schedule: b.schedule };
     if (!byKey.has(k)) byKey.set(k, e); else (byKey.get(k).extras ??= []).push(e);
@@ -2822,6 +2829,77 @@ app.post('/api/me/referral/collect', limit.chest, (req, res) => {
   }
 });
 const referralActor = req => `admin (${req.adminVia})`;
+
+// ── Trophées de collection hebdomadaire complète (#100) ───────────────────────
+// Seuls les trophées OBTENUS par le joueur connecté sont décrits (récompense secrète avant 7/7).
+app.get('/api/me/weekly-trophies', limit.news, (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    res.json({ ok: true, ...weeklyTrophies.forPlayer(req.session.userId) });
+  } catch (err) { console.error('[GET /api/me/weekly-trophies]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
+});
+// Popup « Collection terminée ! » vue : plus jamais remontrée (tous appareils)
+app.post('/api/me/weekly-trophies/:seriesId/seen', limit.news, (req, res) => {
+  try {
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    const id = String(req.params.seriesId || '');
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(id)) return res.status(400).json({ error: 'Série invalide.' });
+    res.json({ ok: true, changed: weeklyTrophies.markSeen(req.session.userId, id) });
+  } catch (err) { console.error('[POST /api/me/weekly-trophies/seen]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
+});
+/**
+ * POST /api/me/weekly-trophies/collect — Body : { controllerId }
+ * Verse dans la sauvegarde les fragments des trophées obtenus (lecture, crédit, révision et marquage dans
+ * une transaction, comme Discord #104 / parrainage #99) : un rejeu ne verse rien de plus.
+ */
+app.post('/api/me/weekly-trophies/collect', limit.chest, (req, res) => {
+  try {
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    const { controllerId } = req.body ?? {};
+    if (controllerId !== undefined && !playSession.isValidControllerId(controllerId)) {
+      return res.status(400).json({ error: 'Champ "controllerId" invalide.' });
+    }
+    const userId = req.session.userId;
+    const out = runTransaction(() => {
+      if (!playSession.mayWrite(userId, controllerId)) return { status: 409, ...notControllerBody(userId) };
+      if (!weeklyTrophies.pendingDelivery(userId)) return { delivered: 0 };
+      const row = getUserSave(userId);
+      if (!row) return { status: 404, error: 'Sauvegarde introuvable : joue quelques blocs puis réessaie.' };
+      let data;
+      try { data = JSON.parse(row.data); } catch { return { status: 500, error: 'Sauvegarde corrompue.' }; }
+      const d = weeklyTrophies.deliverInto(userId, data);
+      const { version } = upsertUserSave(userId, JSON.stringify(data));
+      logUserEvent(userId, 'weekly_trophy_fragments_delivered', { fragments: d.fragments, series: d.series });
+      return { delivered: d.fragments, revision: version, newRelicFragments: data.relicFragments };
+    });
+    if (out.error) return res.status(out.status).json({ error: out.error, ...(out.notController ? { notController: true } : {}),
+      ...(out.adminReset ? { adminReset: true } : {}) });
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    console.error('[POST /api/me/weekly-trophies/collect]', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+function trophyRoute(label, fn) {
+  return (req, res) => {
+    try { res.setHeader('Cache-Control', 'no-store'); res.json(fn(req)); }
+    catch (err) {
+      if (err instanceof weeklyTrophies.TrophyError) return res.status(err.status).json({ error: err.message });
+      console.error(`[${label}]`, err); res.status(500).json({ error: 'Erreur serveur.' });
+    }
+  };
+}
+// Admin (#100) : état, attributions, journal, simulation ; arrêt d'urgence et nombre de fragments journalisés
+app.get('/api/admin/weekly-trophies', requireAdmin, trophyRoute('GET /api/admin/weekly-trophies', () => weeklyTrophies.adminView()));
+app.put('/api/admin/weekly-trophies/settings', requireAdmin, trophyRoute('PUT /api/admin/weekly-trophies/settings', req => {
+  const actor = referralActor(req);
+  if (req.body?.mode !== undefined) weeklyTrophies.setMode(String(req.body.mode), { actor });
+  if (req.body?.fragments !== undefined) weeklyTrophies.setFragments(req.body.fragments, { actor });
+  return weeklyTrophies.adminView();
+}));
+app.post('/api/admin/weekly-trophies/audit', requireAdmin, trophyRoute('POST /api/admin/weekly-trophies/audit',
+  req => weeklyTrophies.retroAudit({ dryRun: req.body?.dryRun !== false })));
 
 /**
  * POST /api/me/discord/collect — Body : { controllerId }
@@ -3301,6 +3379,12 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_COLLECTION_DECISIONS !== 
 if (process.env.NODE_ENV !== 'test') { try { require('./weeklyCollectionsAuto').tick(new Date()); } catch (err) { console.error('[weekly-auto]', err.message); } }
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
 referral.init();                 // parrainage bêta (#99) : tables en ajout seul
+weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul
+// Rétroactivité contrôlée (#100) : sauvegardes déjà à 7/7 → trophée unique (source « retro »), mêmes contrôles
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_WEEKLY_TROPHY_RETRO !== '0') {
+  try { const r = weeklyTrophies.retroAudit(); if (r.awarded.length) console.log(`[weeklyTrophies] rétroactif : ${r.awarded.length} trophée(s)`); }
+  catch (err) { console.error('[weeklyTrophies.retroAudit]', err.message); }
+}
 discordLink.init();              // compte Discord lié + fragment de bienvenue unique (#104) : tables en ajout seul
 gemLedger.init();                // registre de gemmes de référence, désactivé par défaut (#49)
 economyRules.init();             // règles économiques v1 = valeurs en vigueur, barème A en brouillon (#49)

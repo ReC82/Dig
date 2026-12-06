@@ -3738,6 +3738,21 @@
       <p class="muted" style="font-size:0.8rem" id="sd-audit"></p>
       <p id="sd-msg" class="hidden"></p>
     </div>
+    <!-- #100 : trophée de collection hebdomadaire complète (7/7) — attribution unique, bonus permanent, fragments. -->
+    <div class="overview-card" id="wt-card">
+      <h3 class="overview-card-title">🏆 Trophées de collection hebdomadaire complète (7/7)</h3>
+      <p id="wt-status" class="contest-banner"></p>
+      <p><button class="btn btn-outline" id="btn-wt-toggle" type="button">…</button> <span class="muted" style="font-size:0.8rem">Arrêt d'urgence : sur OFF, plus aucun trophée n'est attribué et leurs bonus ne s'appliquent plus (au plus tard 10 min après). Les trophées déjà obtenus restent acquis ; ils reprennent effet au retour sur ON.</span></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Fragments par collection complétée (0 à 2)<br><input type="number" id="wt-fragments" min="0" max="2" step="1" style="width:6em"></label>
+        <button class="btn" id="btn-wt-save" type="button">Enregistrer</button>
+        <button class="btn btn-outline" id="btn-wt-audit" type="button">🔎 Contrôle rétroactif (lecture seule)</button>
+      </div>
+      <p class="muted" style="font-size:0.8rem" id="wt-rules"></p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Trophées obtenus</th><th>Simulation : pièces en plus</th><th>Blocs manuels en plus</th><th>Fragments versés</th></tr></thead><tbody id="wt-sim"></tbody></table></div>
+      <details class="mb-fold"><summary>Attributions récentes et journal</summary><div style="overflow-x:auto"><table><thead><tr><th>Date (UTC)</th><th>Joueur</th><th>Collection</th><th>Source</th><th>Fragments</th></tr></thead><tbody id="wt-recent"></tbody></table></div><p class="muted" style="font-size:0.78rem" id="wt-log"></p></details>
+      <p id="wt-msg" class="hidden"></p>
+    </div>
     <p class="contest-banner">🔒 Brouillons ci-dessous : outil de préparation, jamais transmis aux joueurs. Seuls les bonus de la carte « EN JEU » ci-dessus s'appliquent.</p>
     <div class="overview-card">
       <p class="muted" style="font-size:0.8rem">Un micro-bonus ajoute quelques centièmes de dégât à chaque <strong>coup manuel</strong> (pas à l'Auto-Dig ni à la pioche émoussée), sur tous les blocs, une catégorie ou un bloc, selon un calendrier en heure de Bruxelles (dates, mois, jours de la semaine — conditions cumulées). Intensité de <span id="mb-limit-min">0,01</span> à <span id="mb-limit-max">1</span> par bonus, cumul plafonné à <span id="mb-limit-cap">1</span>. Lier un souvenir d'événement ne modifie ni l'objet, ni ses chances, ni ses détenteurs. Cliquez sur une ligne pour ouvrir la fiche.</p>

@@ -16313,8 +16313,10 @@ function renderMicroBonus(data) {
 }
 
 async function loadMicroBonus() {
-  const [r, se, sd] = await Promise.all([api('GET', '/api/admin/micro-bonuses'), api('GET', '/api/admin/souvenir-effects'), api('GET', '/api/admin/souvenirs')]);
+  const [r, se, sd, wt] = await Promise.all([api('GET', '/api/admin/micro-bonuses'), api('GET', '/api/admin/souvenir-effects'), api('GET', '/api/admin/souvenirs'),
+    api('GET', '/api/admin/weekly-trophies')]);
   if (se.ok) renderSouvenirEffects(se.data); else adMessage('se-msg', se.data.error || 'Erreur lors du chargement.', false);
+  if (wt.ok) renderWeeklyTrophies(wt.data); else adMessage('wt-msg', wt.data.error || 'Erreur lors du chargement.', false);
   if (sd.ok) renderSouvenirDuplicates(sd.data); else adMessage('sd-msg', sd.data.error || 'Erreur lors du chargement.', false);
   if (!r.ok) { adMessage('mb-msg', r.data.error || 'Erreur lors du chargement.', false); return; }
   renderMicroBonus(r.data);
@@ -16486,6 +16488,66 @@ document.getElementById('btn-sd-save').addEventListener('click', async () => {
   const { ok, data } = await api('PUT', '/api/admin/souvenirs/settings', { settings: { dup_default_factor_pm: factor, dup_default_max_copies: max }, confirm: true });
   adMessage('sd-msg', ok ? 'Barème des doubles enregistré.' : (data.error || 'Erreur.'), ok);
   if (ok) loadMicroBonus();
+});
+// ── Trophées de collection hebdomadaire complète (#100) ──
+let _wt = null;
+function renderWeeklyTrophies(d) {
+  _wt = d;
+  const on = d.mode === 'on';
+  document.getElementById('wt-status').textContent = on
+    ? `✅ ACTIF — à 7/7, chaque compte inscrit reçoit UNE fois par collection : un trophée (objet séparé, pas un 8e objet à miner), le bonus « ${d.effectText} » (permanent, additif entre saisons, sans plafond) et ${d.fragments} fragment(s). Obtenus : ${d.totals.trophies} trophée(s), ${d.totals.players} joueur(s), ${d.totals.delivered} fragment(s) versé(s), ${d.totals.pending} en attente.`
+    : `⛔ ARRÊTÉ — aucun trophée attribué, aucun bonus de trophée appliqué. Déjà obtenus : ${d.totals.trophies}.`;
+  const btn = document.getElementById('btn-wt-toggle');
+  btn.textContent = on ? '⛔ Arrêter les trophées (OFF)' : '✅ Réactiver les trophées (ON)';
+  btn.className = on ? 'btn btn-danger' : 'btn btn-primary';
+  document.getElementById('wt-fragments').value = String(d.fragments);
+  document.getElementById('wt-rules').textContent = `Règles : les 7 types DISTINCTS publiés de la collection, trouvés pendant sa saison (une copie ne compte jamais ; objets à chance croissante reconnus seulement s'ils ont été tirés par le serveur) ; `
+    + `attribution atomique unique par compte et par collection (rejeu, F5, onglets, appareils : rien de plus) ; fragments versés une fois dans la sauvegarde ; distinct de la consolation des coffres (#49). `
+    + `Collections concernées : ${d.series.map(x => `${x.icon || ''} ${x.name} (saison ${x.seasonId}, ${x.items} objets)`).join(' ; ') || 'aucune'}. Barème ${d.version}.`;
+  const sim = document.getElementById('wt-sim');
+  sim.textContent = '';
+  for (const r of d.simulation) {
+    const tr = document.createElement('tr');
+    mbCell(tr, String(r.trophies));
+    mbCell(tr, `+${seFr(r.coinsPct)} % (moyen : ${seFr(r.profiles.moyen.coinsAvg)} %)`);
+    mbCell(tr, `${seFr(r.profiles.moyen.blocksAvg)} %`);
+    mbCell(tr, String(r.fragments));
+    sim.appendChild(tr);
+  }
+  const tb = document.getElementById('wt-recent');
+  tb.textContent = '';
+  if (!d.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucun trophée attribué pour l\'instant.'); tb.appendChild(tr); }
+  for (const r of d.recent) {
+    const tr = document.createElement('tr');
+    mbCell(tr, r.earnedAt); mbCell(tr, r.username || `#${r.userId}`); mbCell(tr, r.seriesId); mbCell(tr, r.source === 'retro' ? 'rétroactif' : 'en jeu');
+    mbCell(tr, `${r.fragments} (${r.fragmentsStatus === 'delivered' ? 'versé' : r.fragmentsStatus === 'pending' ? 'en attente' : '—'})`);
+    tb.appendChild(tr);
+  }
+  document.getElementById('wt-log').textContent = d.log.slice(0, 10).map(l => `${l.createdAt} ${l.action}${l.actor ? ` (${l.actor})` : ''}${l.details ? ` ${JSON.stringify(l.details)}` : ''}`).join(' · ');
+}
+document.getElementById('btn-wt-toggle').addEventListener('click', async () => {
+  if (!_wt) return;
+  const to = _wt.mode === 'on' ? 'off' : 'on';
+  const okAsk = await admAsk(to === 'off' ? 'Arrêter les trophées de collection ?\nPlus aucun trophée attribué et leurs bonus ne s\'appliquent plus. Les trophées obtenus restent acquis.'
+    : 'Réactiver les trophées de collection ?\nLes collections complètes reçoivent leur trophée à la prochaine sauvegarde ; les bonus reprennent.');
+  if (!okAsk) return;
+  const { ok, data } = await api('PUT', '/api/admin/weekly-trophies/settings', { mode: to });
+  adMessage('wt-msg', ok ? (data.mode === 'on' ? 'Trophées ACTIFS.' : 'Trophées ARRÊTÉS.') : (data.error || 'Erreur.'), ok);
+  if (ok) renderWeeklyTrophies(data);
+});
+document.getElementById('btn-wt-save').addEventListener('click', async () => {
+  if (!_wt) return;
+  const n = Number(document.getElementById('wt-fragments').value);
+  if (!Number.isInteger(n) || n < 0 || n > 2) { adMessage('wt-msg', 'Fragments : entier de 0 à 2.', false); return; }
+  const okAsk = await admAsk(`Fragments par collection complétée : ${n} ?\nS'applique aux PROCHAINS trophées seulement ; rien n'est retiré ni ajouté aux trophées déjà obtenus.`);
+  if (!okAsk) return;
+  const { ok, data } = await api('PUT', '/api/admin/weekly-trophies/settings', { fragments: n });
+  adMessage('wt-msg', ok ? 'Réglage enregistré.' : (data.error || 'Erreur.'), ok);
+  if (ok) renderWeeklyTrophies(data);
+});
+document.getElementById('btn-wt-audit').addEventListener('click', async () => {
+  const { ok, data } = await api('POST', '/api/admin/weekly-trophies/audit', { dryRun: true });
+  adMessage('wt-msg', ok ? `Contrôle (lecture seule) : ${data.scanned} sauvegarde(s), ${data.awarded.length} collection(s) complète(s) sans trophée, ${data.partial.length} à un objet près.` : (data.error || 'Erreur.'), ok);
 });
 admRefreshButton('btn-mb-refresh', loadMicroBonus, 'Micro-bonus');
 
