@@ -19,7 +19,9 @@
  *     confirmation explicite (`override`), tracée ;
  *   - clé API uniquement côté serveur (infrastructure #22 : ~/.config/dig/openai.env, clé lue sur
  *     place, jamais renvoyée ni journalisée) ; erreurs masquées ;
- *   - une génération à la fois, quota d'images par 24 h, coût de chaque appel journalisé
+ *   - une génération à la fois, coût de chaque appel journalisé ; génération MANUELLE (une image par clic
+ *     de l'admin, « Refaire » compris) sans quota interne depuis la décision du 06/12 (#110) : le
+ *     propriétaire pilote lui-même la dépense ; quota de 40 images par 24 h conservé pour les lots seuls
  *     (journal partagé ~/.local/state/dig-icons/ledger.jsonl) ; plafond de dépense DÉSACTIVÉ par
  *     défaut depuis la décision du 03/11, réactivable dans ⚙ Config → Budget IA (server/aiSpendCap.js),
  *     lots refusés tant qu'aucun plafond n'est actif ;
@@ -48,7 +50,9 @@ const aiSpendCap = require('./aiSpendCap');
 const { APP_VERSION } = require('./version');
 
 const ROOT = path.join(__dirname, '..');
-const MAX_IMAGES_PER_DAY = 40;
+// #110 (décision du 06/12) : plus aucun quota journalier pour les images lancées à la main par l'admin
+// (une image par clic). Le quota ne protège plus que les lots (génération d'une collection entière).
+const MAX_BATCH_IMAGES_PER_DAY = 40;
 const INSTRUCTION_MAX = 1000;   // consigne artistique réelle (recette du 02/11 : 300 trop court)
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const SHA_RE = /^[a-f0-9]{16}$/;
@@ -190,6 +194,11 @@ function _imagesToday() {
   return conn().prepare("SELECT COUNT(*) n FROM icon_studio_calls WHERE created_at >= datetime('now', '-1 day') AND target NOT LIKE 'check:%'").get().n;
 }
 
+/** Coût des images (et de leurs contrôles du sujet) des dernières 24 h : information, jamais un blocage (#110). */
+function _imagesTodayUsd() {
+  return +conn().prepare("SELECT COALESCE(SUM(cost_usd), 0) s FROM icon_studio_calls WHERE created_at >= datetime('now', '-1 day')").get().s.toFixed(4);
+}
+
 // Réservation par image (retour du 03/11) : l'estimation configurée (0,25 USD) triplait le coût réel
 // constaté (≈ 0,082 USD) et bloquait les lots bien avant le plafond. Dès 2 images réellement facturées,
 // la réservation devient le plus cher des 5 derniers coûts mesurés + 25 % (arrondi au cent supérieur),
@@ -250,7 +259,7 @@ function status() {
       if (!fs.existsSync(cfg.keyFile)) throw new Error('fichier de clé introuvable');
     }
     return { configured: true, fake: !!cfg.fake, imageModel: cfg.editModel || cfg.model, imageProcessing: _sharpAvailable(),
-      imagesToday: _imagesToday(), maxImagesPerDay: MAX_IMAGES_PER_DAY, ...budget(cfg),
+      imagesToday: _imagesToday(), imagesTodayUsd: _imagesTodayUsd(), manualDailyQuota: null, maxBatchImagesPerDay: MAX_BATCH_IMAGES_PER_DAY, ...budget(cfg),
       reference: _reference() ? path.relative(ROOT, _reference()) : null };
   } catch (err) {
     const cap = aiSpendCap.policy();
@@ -882,9 +891,15 @@ function setBrief(key, input = {}) {
   return _briefFor(t);
 }
 
-function _checkBudget(images, extraUsd = 0) {
-  if (_imagesToday() + images > MAX_IMAGES_PER_DAY) {
-    throw new StudioError(429, `Quota : ${MAX_IMAGES_PER_DAY} images par 24 h (${_imagesToday()} déjà générées).`);
+/**
+ * Vérifications avant un appel payant. `batch` : génération enchaînée d'une collection (lot) — seule
+ * concernée par le quota de 40 images / 24 h. Une image lancée par un clic de l'admin n'a plus de quota
+ * interne (#110) ; restent la configuration, le plafond de dépense s'il a été réactivé, une génération à la fois.
+ */
+function _checkBudget(images, extraUsd = 0, { batch = false } = {}) {
+  if (batch && _imagesToday() + images > MAX_BATCH_IMAGES_PER_DAY) {
+    throw new StudioError(429, `Génération par lot : ${MAX_BATCH_IMAGES_PER_DAY} images par 24 h au plus (${_imagesToday()} déjà générées). `
+      + 'Les images lancées une par une (« Générer une image ») ne sont pas limitées.');
   }
   let cfg;
   try { cfg = config(); } catch (err) { throw new StudioError(503, `API d'images non configurée : ${oa().redact(String(err.message).replace(os.homedir(), '~'))}`); }
@@ -911,7 +926,7 @@ function _logCall({ target, model, ok, error = null, cost, durationMs, usage = n
 
 /** Un appel image + contrôles + stockage. Rend { sha } ou lève. Toujours journalisé. */
 async function _generateOne(t, brief, { instruction = '', basedOn = null, acknowledged, batch = null } = {}) {
-  const { cfg } = _checkBudget(1, _identity(t) ? _checkEst() : 0);
+  const { cfg } = _checkBudget(1, _identity(t) ? _checkEst() : 0, { batch: !!batch });
   const identity = _identity(t);
   const prompt = buildPrompt(t.kind, brief, instruction, _promptIdentity(t));
   const started = Date.now();
@@ -929,6 +944,8 @@ async function _generateOne(t, brief, { instruction = '', basedOn = null, acknow
   } catch (err) {
     const msg = oa().redact(String(err.message || err)).slice(0, 300);
     _logCall({ target: t.key, model: cfg.editModel || cfg.model, ok: false, error: msg, cost: { cost_usd: 0, basis: 'échec' }, durationMs: Date.now() - started });
+    const provider = providerLimit(msg);
+    if (provider) throw new StudioError(429, provider);
     throw new StudioError(502, `Échec de la génération : ${msg}`);
   }
   // L'image a été facturée : l'appel est journalisé avec son coût, même si les contrôles la refusent.
@@ -945,6 +962,22 @@ async function _generateOne(t, brief, { instruction = '', basedOn = null, acknow
   _event(t.key, 'generated', sha, { costUsd: cost.cost_usd, ...(identity ? { identity: identity.name } : {}), ...(instruction ? { instruction } : {}), ...(basedOn ? { basedOn } : {}), ...(batch ? { batch } : {}) });
   const check = identity ? await _checkSubject(t, sha, done.webp, brief) : null;
   return { sha, costUsd: cost.cost_usd + (check?.costUsd ?? 0), imageUsd: cost.cost_usd, durationMs: Date.now() - started, check };
+}
+
+/**
+ * Limite imposée par OpenAI (réponse 429 du fournisseur, #110) : message clair, distinct de tout
+ * contrôle de Dig. Rien n'est contourné ni relancé automatiquement. Rend null pour une autre erreur.
+ */
+function providerLimit(msg) {
+  const m = /^OpenAI 429\b(.*)$/s.exec(String(msg || ''));
+  if (!m) return null;
+  const wait = /réessayer après (\d+) s/.exec(m[1]);
+  if (/insufficient_quota|billing/i.test(m[1])) {
+    return 'Refus d\'OpenAI (pas de Dig) : crédit ou limite de dépense du compte OpenAI atteint. '
+      + 'Vérifiez la facturation du compte OpenAI ; aucune image n\'a été facturée par cet essai.';
+  }
+  return `Limite de débit imposée par OpenAI (pas par Dig) : réessayez ${wait ? `dans ${wait[1]} s` : 'dans une minute'}. `
+    + 'Aucune image n\'a été facturée par cet essai.';
 }
 
 // ── Contrôle du sujet : l'image représente-t-elle l'objet demandé ? ──────────
@@ -1132,7 +1165,7 @@ function generateSeries(seriesId, { client = null } = {}) {
       + 'ouvrez chaque objet et cliquez « Générer une image », une image par clic. Un plafond se réactive dans ⚙ Config → Budget IA.');
   }
   if (!plan.todo) throw new StudioError(409, 'Aucun objet à générer dans cette collection : chaque objet a déjà une image ou une proposition à examiner.');
-  _checkBudget(1, _checkEst());      // au moins une image possible, sinon refus immédiat expliqué
+  _checkBudget(1, _checkEst(), { batch: true });      // au moins une image possible, sinon refus immédiat expliqué
   const job = { id: ++_jobSeq, kind: 'series', status: 'running', target: `series:${seriesId}`, seriesId, name: plan.name,
     startedAt: new Date().toISOString(), finishedAt: null, estimatedUsd: plan.estTotalUsd, spentUsd: 0, cancelRequested: false, stopReason: null,
     items: plan.items.map(i => ({ key: i.key, name: i.name, state: i.state === 'todo' ? 'pending' : i.state, reason: i.reason,
@@ -1385,5 +1418,5 @@ function subjectCheck(key, { instruction = '', subject = null, details = null } 
 
 module.exports = {
   StudioError, UI_TARGETS, uiOrigin, init, status, setSpendCap, listTargets, getTarget, setBrief, generate, jobView, waitJob,
-  upload, mark, apply, subjectCheck, uiIconMap, chestTargets, UI_PROMPT_VERSION, promptSummary, reserveFromCosts, listCalls, overview, seriesPlan, generateSeries, cancelJob, checkAsset, PROMPT_VERSION, getImage, buildPrompt, setFakeTransport, fakeIconPng, imageUrl,
+  upload, mark, apply, subjectCheck, uiIconMap, chestTargets, UI_PROMPT_VERSION, promptSummary, reserveFromCosts, listCalls, overview, seriesPlan, generateSeries, cancelJob, checkAsset, PROMPT_VERSION, getImage, buildPrompt, setFakeTransport, fakeIconPng, imageUrl, providerLimit,
 };

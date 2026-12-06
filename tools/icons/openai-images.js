@@ -170,7 +170,10 @@ async function callImages(cfg, req, { fetchImpl = fetch, timeoutMs = 180000 } = 
   try { data = JSON.parse(text); } catch { data = null; }
   if (!res.ok) {
     const err = (data && data.error) || {};
-    throw new Error(`OpenAI ${res.status} ${err.type || ''} ${err.code || ''} : ${redact((err.message || text).slice(0, 300), key)}`);
+    // Délai indiqué par le fournisseur en cas de limitation (#110) : affiché, jamais contourné
+    const ra = res.status === 429 && res.headers && typeof res.headers.get === 'function' ? Number(res.headers.get('retry-after')) : NaN;
+    const wait = Number.isFinite(ra) && ra > 0 ? ` (réessayer après ${Math.ceil(ra)} s)` : '';
+    throw new Error(`OpenAI ${res.status} ${err.type || ''} ${err.code || ''}${wait} : ${redact((err.message || text).slice(0, 300), key)}`);
   }
   const b64 = data && data.data && data.data[0] && data.data[0].b64_json;
   if (!b64) throw new Error('réponse OpenAI sans image (data[0].b64_json)');

@@ -132,7 +132,8 @@ function createRateLimiters(env = process.env) {
     }),
 
     // Atelier d'icônes du panel (#40) : actions qui modifient ou dépensent (en plus de la clé
-    // admin, du quota d'images par 24 h et du plafond de dépense du module).
+    // admin, d'une génération à la fois et du plafond de dépense s'il est réactivé ; plus de quota
+    // journalier pour les images manuelles depuis #110).
     icons: rateLimit({
       ...common,
       windowMs: 15 * MINUTE,
