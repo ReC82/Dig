@@ -9597,6 +9597,42 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "ui.daily_amount_boost": {
+   "text": "boost monete ×{mult} per {minutes} min",
+   "src": "08f156093544",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_amount_coins": {
+   "text": {
+    "$n": "n",
+    "one": "{amount} moneta",
+    "other": "{amount} monete"
+   },
+   "src": "18cad21ebc29",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_amount_gems": {
+   "text": {
+    "$n": "n",
+    "one": "{amount} gemma",
+    "other": "{amount} gemme"
+   },
+   "src": "f27c8b9299f5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_amount_none": {
+   "text": "niente",
+   "src": "cc63a6d26432",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
   "ui.daily_btn_claim": {
    "text": "Riscuoti la ricompensa",
    "src": "a264fc609eac",
@@ -9604,12 +9640,82 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "ui.daily_chip_available": {
+   "text": "Da riscuotere",
+   "src": "95599aeb6fc6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_chip_claimed": {
+   "text": "Riscosso",
+   "src": "318026d2a759",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_chip_received": {
+   "text": "Ricevuto",
+   "src": "5bf270db089c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_chip_upcoming": {
+   "text": "In arrivo",
+   "src": "c84dbc385ed0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
   "ui.daily_claimed_msg": {
    "text": "✓ Ricompensa riscossa!",
    "src": "31acf8344cd5",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.daily_history_day": {
+   "text": "Giorno {n}",
+   "src": "6c29d41f8999",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_history_empty": {
+   "text": "Ancora nessuna ricevuta registrata.",
+   "src": "5f32d6457e39",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_history_loading": {
+   "text": "Caricamento…",
+   "src": "f1064fdbc651",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_history_note_account": {
+   "text": "Ricevute registrate sul tuo account da dicembre 2026. Le riscossioni precedenti non sono elencate.",
+   "src": "4daac3201bd5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_history_note_local": {
+   "text": "Ricevute registrate in questo browser da dicembre 2026. Crea un account per ritrovarle ovunque.",
+   "src": "11a2047ca5ec",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_history_title": {
+   "text": "Storico delle ricompense",
+   "src": "c0d469d4e036",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
   },
   "ui.daily_next_msg": {
    "text": "Torna domani per continuare la serie.",
@@ -9647,6 +9753,83 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "ui.daily_sheet_boost_detail": {
+   "text": "Boost: le tue monete sono moltiplicate per {mult} per {minutes} minuti.",
+   "src": "e3d280b432d6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_sheet_nominal": {
+   "text": "Previsto dalla tabella",
+   "src": "9841424099f1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_sheet_nominal_note": {
+   "text": "Riscosso prima della registrazione delle ricevute: è l'importo previsto per questo giorno, non una ricevuta registrata.",
+   "src": "e5e34cda83b3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_sheet_received": {
+   "text": "Ricevuto",
+   "src": "5bf270db089c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_sheet_reward": {
+   "text": "Ricompensa",
+   "src": "fdbe698f0c50",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_sheet_upcoming_note": {
+   "text": "Se salti un giorno, la serie ricomincia dal giorno 1.",
+   "src": "5152e0b4da7c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_status_available": {
+   "text": "Da riscuotere oggi",
+   "src": "13eaba95b216",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_status_claimed_nominal": {
+   "text": "Riscosso il {date}",
+   "src": "4242857fa16d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_status_received": {
+   "text": "Ricevuto il {date}",
+   "src": "5f31f3f767fa",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_status_upcoming": {
+   "text": "In arrivo",
+   "src": "c84dbc385ed0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_status_upcoming_on": {
+   "text": "In arrivo: {date} se torni ogni giorno",
+   "src": "04389f1d2603",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
   "ui.daily_streak_day": {
    "text": "Giorno {n} di 7",
    "src": "fdaff31f427d",
@@ -9654,12 +9837,33 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "ui.daily_tap_hint": {
+   "text": "Tocca un giorno per vedere la sua ricompensa esatta.",
+   "src": "4a753d66254f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
   "ui.daily_title": {
    "text": "Accesso giornaliero",
    "src": "0aa462606e4c",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.daily_today_line": {
+   "text": "Oggi: {parts}",
+   "src": "d0449c1ea00d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
+  },
+  "ui.daily_today_nominal": {
+   "text": "Giorno {n} riscosso: {parts} (tabella ricompense)",
+   "src": "424dff5b1025",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #116, relu)",
+   "at": "2026-12-06T22:30:00.000Z"
   },
   "ui.day_bonus_active": {
    "text": "+{pct} % di monete scavando — ancora {t}.",

@@ -64,8 +64,91 @@ const Daily = {
 
     GameState.daily.lastClaimDate = this.getToday();
     GameState.daily.streakDay     = day;
+    this.record({ date: GameState.daily.lastClaimDate, day, reward });
 
     return { reward, day };
+  },
+
+  // ── Reçus (#116) ──────────────────────────────────────────────────────────
+  // Reçus gardés dans la sauvegarde (synchronisée sur le compte) : date, jour et montant réellement
+  // crédité par claim() ci-dessus. Aucun reçu n'est fabriqué pour une réclamation d'avant #116.
+
+  HISTORY_MAX: 30,
+
+  record({ date, day, reward }) {
+    const list = Array.isArray(GameState.daily.history) ? GameState.daily.history : [];
+    if (list.some(h => h.date === date)) return;   // un seul reçu par date (rejeu impossible)
+    list.unshift({
+      date, day,
+      coins: reward.coins > 0 ? reward.coins : 0,
+      gems:  reward.gems  > 0 ? reward.gems  : 0,
+      boost: reward.boost ? { mult: reward.boost.mult, minutes: reward.boost.minutes } : null,
+    });
+    GameState.daily.history = list.slice(0, this.HISTORY_MAX);
+  },
+
+  /** Reçus valides (sauvegarde lue telle quelle, entrées invalides ignorées), plus récents d'abord. */
+  sanitizeHistory(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    const seen = new Set();
+    for (const h of raw) {
+      if (!h || typeof h !== 'object' || typeof h.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(h.date) || seen.has(h.date)) continue;
+      const day = Number(h.day);
+      if (!Number.isInteger(day) || day < 1 || day > 7) continue;
+      const num = v => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
+      const b = h.boost && typeof h.boost === 'object' && Number(h.boost.mult) > 1 && Number(h.boost.minutes) > 0
+        ? { mult: Number(h.boost.mult), minutes: Number(h.boost.minutes) } : null;
+      seen.add(h.date);
+      out.push({ date: h.date, day, coins: num(h.coins), gems: Math.trunc(num(h.gems)), boost: b });
+    }
+    out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    return out.slice(0, this.HISTORY_MAX);
+  },
+
+  /** Reçu d'une date précise (ou null). */
+  receiptFor(date) {
+    const list = Array.isArray(GameState.daily.history) ? GameState.daily.history : [];
+    return list.find(h => h.date === date) ?? null;
+  },
+
+  /** Date (AAAA-MM-JJ) décalée de `delta` jours depuis `iso` (calendrier civil, sans fuseau). */
+  shiftDate(iso, delta) {
+    const d = new Date(`${iso}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + delta);
+    return d.toISOString().slice(0, 10);
+  },
+
+  /**
+   * État des 7 cases de la série en cours (#116) : pour chaque jour, statut et date.
+   *   - received  : réclamé dans la série en cours (date = jour de réclamation) ;
+   *   - available : à réclamer aujourd'hui ;
+   *   - upcoming  : à venir (date prévue si la série continue).
+   * Même logique que l'affichage existant (série continue si réclamé hier ou aujourd'hui).
+   */
+  cells() {
+    const today = this.getToday();
+    const last = GameState.daily.lastClaimDate;
+    const lastDay = GameState.daily.streakDay;
+    const claimedToday = last === today;
+    const continues = last === this.getYesterday();
+    const nextDay = this.getNextDay();
+    const out = [];
+    for (let i = 1; i <= 7; i++) {
+      let state, date;
+      if (claimedToday) {
+        state = i <= lastDay ? 'received' : 'upcoming';
+        date = this.shiftDate(today, i - lastDay);
+      } else if (continues && i < nextDay) {
+        state = 'received';
+        date = this.shiftDate(last, i - lastDay);
+      } else {
+        state = i === nextDay ? 'available' : 'upcoming';
+        date = this.shiftDate(today, i - nextDay);
+      }
+      out.push({ day: i, state, date, reward: this.REWARDS[i - 1], receipt: state === 'received' ? this.receiptFor(date) : null });
+    }
+    return out;
   },
 
   // ── Boost ─────────────────────────────────────────────────────────────────

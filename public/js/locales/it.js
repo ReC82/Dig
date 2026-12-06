@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1452/1452 textes. Absents → français. */
+/* Italian (preview) : 1480/1480 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1645,8 +1645,30 @@ I18n.registerLocale("it", {
    "other": "{found} / {total} trovati"
   },
   "confirm_reset": "Ricominciare la partita?\nPerderai tutte le monete, le gemme, i potenziamenti, le reliquie, gli obiettivi, le scoperte e la serie giornaliera.",
+  "daily_amount_boost": "boost monete ×{mult} per {minutes} min",
+  "daily_amount_coins": {
+   "$n": "n",
+   "one": "{amount} moneta",
+   "other": "{amount} monete"
+  },
+  "daily_amount_gems": {
+   "$n": "n",
+   "one": "{amount} gemma",
+   "other": "{amount} gemme"
+  },
+  "daily_amount_none": "niente",
   "daily_btn_claim": "Riscuoti la ricompensa",
+  "daily_chip_available": "Da riscuotere",
+  "daily_chip_claimed": "Riscosso",
+  "daily_chip_received": "Ricevuto",
+  "daily_chip_upcoming": "In arrivo",
   "daily_claimed_msg": "✓ Ricompensa riscossa!",
+  "daily_history_day": "Giorno {n}",
+  "daily_history_empty": "Ancora nessuna ricevuta registrata.",
+  "daily_history_loading": "Caricamento…",
+  "daily_history_note_account": "Ricevute registrate sul tuo account da dicembre 2026. Le riscossioni precedenti non sono elencate.",
+  "daily_history_note_local": "Ricevute registrate in questo browser da dicembre 2026. Crea un account per ritrovarle ovunque.",
+  "daily_history_title": "Storico delle ricompense",
   "daily_next_msg": "Torna domani per continuare la serie.",
   "daily_reward_boost": "⚡ Monete ×{mult} per {minutes} min",
   "daily_reward_coins": {
@@ -1659,8 +1681,22 @@ I18n.registerLocale("it", {
    "one": "💎 {amount} gemma",
    "other": "💎 {amount} gemme"
   },
+  "daily_sheet_boost_detail": "Boost: le tue monete sono moltiplicate per {mult} per {minutes} minuti.",
+  "daily_sheet_nominal": "Previsto dalla tabella",
+  "daily_sheet_nominal_note": "Riscosso prima della registrazione delle ricevute: è l'importo previsto per questo giorno, non una ricevuta registrata.",
+  "daily_sheet_received": "Ricevuto",
+  "daily_sheet_reward": "Ricompensa",
+  "daily_sheet_upcoming_note": "Se salti un giorno, la serie ricomincia dal giorno 1.",
+  "daily_status_available": "Da riscuotere oggi",
+  "daily_status_claimed_nominal": "Riscosso il {date}",
+  "daily_status_received": "Ricevuto il {date}",
+  "daily_status_upcoming": "In arrivo",
+  "daily_status_upcoming_on": "In arrivo: {date} se torni ogni giorno",
   "daily_streak_day": "Giorno {n} di 7",
+  "daily_tap_hint": "Tocca un giorno per vedere la sua ricompensa esatta.",
   "daily_title": "Accesso giornaliero",
+  "daily_today_line": "Oggi: {parts}",
+  "daily_today_nominal": "Giorno {n} riscosso: {parts} (tabella ricompense)",
   "day_bonus_active": "+{pct} % di monete scavando — ancora {t}.",
   "day_bonus_done": "Bonus del giorno ottenuto ✓ Torna domani per il prossimo.",
   "day_bonus_locked": "Ancora {n} missione/i da riscattare per +{pct} % di monete scavando per {h} h.",

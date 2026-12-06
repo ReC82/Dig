@@ -64,7 +64,7 @@ const Save = {
       collectionMeta: { ...GameState.collectionMeta },
       quests:       { ...GameState.quests },
       stats:        { ...GameState.stats, minedByType: { ...GameState.stats.minedByType } },
-      daily:        { ...GameState.daily },
+      daily:        { ...GameState.daily, history: Array.isArray(GameState.daily.history) ? GameState.daily.history.map(h => ({ ...h })) : [] },
       coinBoost:    { ...GameState.coinBoost },
       monetization:   { ...GameState.monetization },
       pickaxe:        { ...GameState.pickaxe },
@@ -167,6 +167,7 @@ const Save = {
     const dd = data.daily ?? {};
     GameState.daily.lastClaimDate = dd.lastClaimDate ?? null;
     GameState.daily.streakDay     = dd.streakDay     ?? 0;
+    GameState.daily.history       = typeof Daily !== 'undefined' && Daily.sanitizeHistory ? Daily.sanitizeHistory(dd.history) : [];   // reçus de connexion (#116)
 
     const cb = data.coinBoost ?? {};
     GameState.coinBoost.multiplier = cb.multiplier ?? 1;

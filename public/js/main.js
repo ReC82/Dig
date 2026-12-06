@@ -2831,51 +2831,53 @@ function renderDaily() {
   const container = document.getElementById('view-daily');
   if (!container) return;
 
-  const today           = Daily.getToday();
-  const yesterday       = Daily.getYesterday();
-  const last            = GameState.daily.lastClaimDate;
-  const lastDay         = GameState.daily.streakDay;
-  const claimedToday    = (last === today);
-  const streakContinues = (last === yesterday);
-  const nextDay         = Daily.getNextDay();
-  const available       = Daily.isAvailable();
+  const available = Daily.isAvailable();
+  const nextDay   = Daily.getNextDay();
+  const cells     = Daily.cells();
+  const historyWasOpen = !!container.querySelector('details.daily-history[open]');
 
+  // Les 7 cases : boutons ouvrant la fiche du jour (montant exact, statut, date) — #116
   let html = `<div class="view-title-bar">${UiIcons.lead('quotidien', t('ui.view_daily'))}</div><div class="daily-title">${t('ui.daily_title')}${DigHelp.tipHtml('daily')}</div><div class="streak-row">`;
-  for (let i = 1; i <= 7; i++) {
-    let state;
-    if (claimedToday) {
-      state = i < lastDay ? 'done' : i === lastDay ? 'claimed-today' : 'upcoming';
-    } else {
-      const done = streakContinues && i < nextDay;
-      state = done ? 'done' : i === nextDay ? 'available' : 'upcoming';
-    }
-    const r = Daily.REWARDS[i - 1];
+  for (const c of cells) {
+    const state = c.state === 'received' ? (c.date === Daily.getToday() ? 'claimed-today' : 'done') : c.state;
+    const r = c.reward;
     html += `
-      <div class="streak-day ${state}">
-        <div class="streak-circle">${(state === 'done' || state === 'claimed-today') ? '✓' : i}</div>
-        <div class="streak-icon">${UiIcons.html(DAILY_ICON_IDS[r.icon] ?? '', r.icon)}</div>
-      </div>`;
+      <button type="button" class="streak-day ${state}" data-day="${c.day}" aria-haspopup="dialog"
+        aria-label="${escapeHtml(_dailyCellAria(c))}">
+        <span class="streak-circle" aria-hidden="true">${c.state === 'received' ? '✓' : c.day}</span>
+        <span class="streak-icon" aria-hidden="true">${UiIcons.html(DAILY_ICON_IDS[r.icon] ?? '', r.icon)}</span>
+      </button>`;
   }
-  html += `</div>`;
+  html += `</div><div class="daily-tap-hint">${escapeHtml(t('ui.daily_tap_hint'))}</div>`;
 
   if (available) {
     const r = Daily.REWARDS[nextDay - 1];
-    const parts = [];
-    if (r.coins > 0) parts.push(UiIcons.lead('pieces', t('ui.daily_reward_coins', { amount: r.coins, s: r.coins > 1 ? 's' : '' })));
-    if (r.gems  > 0) parts.push(UiIcons.lead('gemmes', t('ui.daily_reward_gems',  { amount: r.gems,  s: r.gems  > 1 ? 's' : '' })));
-    if (r.boost) parts.push(UiIcons.lead('boost', t('ui.daily_reward_boost', { mult: r.boost.mult, minutes: r.boost.minutes })));
-
     html += `
       <div class="daily-reward-box">
         <div class="daily-reward-day">${t('ui.daily_streak_day', { n: nextDay })}</div>
-        <div class="daily-reward-items">${parts.join(' + ')}</div>
+        <div class="daily-reward-items">${_dailyRewardParts(r).join(' + ')}</div>
       </div>
       <button class="claim-btn" id="btn-claim">${t('ui.daily_btn_claim')}</button>`;
   } else {
+    // Réclamé : une seule ligne « Aujourd'hui : +X · +Y » (montant du reçu, sinon montant prévu du barème)
+    const today = cells.find(c => c.state === 'received' && c.date === Daily.getToday());
+    const rec = today?.receipt;
+    const txt = rec
+      ? t('ui.daily_today_line', { parts: _dailyPlainParts(rec, '+').join(' · ') })
+      : t('ui.daily_today_nominal', { n: today?.day ?? GameState.daily.streakDay, parts: _dailyPlainParts(today?.reward ?? Daily.REWARDS[0], '').join(' · ') });
     html += `
-      <div class="daily-claimed-msg"><span class="claimed-check">✓</span>${t('ui.daily_claimed_msg').replace(/^\s*✓\s*/, '')}</div>
+      <button type="button" class="daily-today-line" id="btn-daily-today" aria-haspopup="dialog">
+        <span class="claimed-check" aria-hidden="true">✓</span><span>${escapeHtml(txt)}</span>
+      </button>
       <div class="daily-next-msg">${t('ui.daily_next_msg')}</div>`;
   }
+
+  // Historique replié (#116) : journal du serveur pour un compte, reçus de ce navigateur pour un invité
+  html += `
+    <details class="daily-history"${historyWasOpen ? ' open' : ''}>
+      <summary>${escapeHtml(t('ui.daily_history_title'))}</summary>
+      <div class="daily-history-body" id="daily-history-body"></div>
+    </details>`;
 
   // ── Section missions du jour ────────────────────────────────────────────
   html += `
@@ -2883,6 +2885,16 @@ function renderDaily() {
     <div id="daily-missions-list"></div>`;
 
   container.innerHTML = html;
+
+  container.querySelectorAll('.streak-row .streak-day').forEach(btn => {
+    btn.addEventListener('click', () => _openDailyDaySheet(Number(btn.dataset.day), btn));
+  });
+  document.getElementById('btn-daily-today')?.addEventListener('click', e => {
+    _openDailyDaySheet(GameState.daily.streakDay, e.currentTarget);
+  });
+  const hist = container.querySelector('details.daily-history');
+  hist.addEventListener('toggle', () => { if (hist.open) _renderDailyHistory(); });
+  if (hist.open) _renderDailyHistory();
 
   if (available) {
     document.getElementById('btn-claim').addEventListener('click', () => {
@@ -2895,6 +2907,7 @@ function renderDaily() {
       if (reward.boost) parts.push(`⚡ ×${reward.boost.mult}`);
       showAchievement('📅', t('notif.daily_reward', { day, parts: parts.join(' + ') }));
       if (reward.boost) renderBoostBanner();
+      _dailyServerHistory = null;   // le journal du serveur sera relu après la prochaine sauvegarde
       renderDaily();      // reconstruit tout + missions
       renderStats();
       updateDailyBadge();
@@ -2904,6 +2917,144 @@ function renderDaily() {
   }
 
   renderDailyMissions();   // injecte les cards dans #daily-missions-list
+}
+
+/** Montants d'une récompense de connexion, avec pictogrammes (HTML sûr : nombres et textes traduits). */
+function _dailyRewardParts(r) {
+  const parts = [];
+  if (r.coins > 0) parts.push(UiIcons.lead('pieces', t('ui.daily_reward_coins', { amount: _dailyNum(r.coins), s: r.coins > 1 ? 's' : '' })));
+  if (r.gems  > 0) parts.push(UiIcons.lead('gemmes', t('ui.daily_reward_gems',  { amount: r.gems,  s: r.gems  > 1 ? 's' : '' })));
+  if (r.boost) parts.push(UiIcons.lead('boost', t('ui.daily_reward_boost', { mult: r.boost.mult, minutes: r.boost.minutes })));
+  return parts;
+}
+
+/** Montants en texte seul (« 150 pièces », « 1 gemme », « boost ×2 · 5 min »), préfixe « + » facultatif. */
+function _dailyPlainParts(r, plus = '') {
+  const parts = [];
+  if (r.coins > 0) parts.push(plus + t('ui.daily_amount_coins', { amount: _dailyNum(r.coins), n: r.coins }));
+  if (r.gems  > 0) parts.push(plus + t('ui.daily_amount_gems',  { amount: r.gems, n: r.gems }));
+  if (r.boost) parts.push(t('ui.daily_amount_boost', { mult: r.boost.mult, minutes: r.boost.minutes }));
+  if (!parts.length) parts.push(t('ui.daily_amount_none'));
+  return parts;
+}
+
+/** Pièces : jusqu'à 2 décimales (#113), séparateurs de la langue. */
+function _dailyNum(v) {
+  return Number(v).toLocaleString(I18n.intl(), { maximumFractionDigits: 2 });
+}
+
+/** Date civile longue (« samedi 5 décembre »). */
+function _dailyDate(iso) { return iso ? _refDayLong(iso) : ''; }
+
+function _dailyStatusText(c) {
+  if (c.state === 'received') {
+    return c.receipt ? t('ui.daily_status_received', { date: _dailyDate(c.date) })
+      : t('ui.daily_status_claimed_nominal', { date: _dailyDate(c.date) });
+  }
+  if (c.state === 'available') return t('ui.daily_status_available');
+  return c.date ? t('ui.daily_status_upcoming_on', { date: _dailyDate(c.date) }) : t('ui.daily_status_upcoming');
+}
+
+function _dailyCellAria(c) {
+  const amounts = _dailyPlainParts(c.receipt ?? c.reward).join(', ');
+  return `${t('ui.daily_streak_day', { n: c.day })} — ${amounts} — ${_dailyStatusText(c)}`;
+}
+
+/** Fiche d'un jour de la série : montant exact, statut, date ; jamais de bouton de réclamation (#116). */
+function _openDailyDaySheet(day, opener) {
+  const c = Daily.cells().find(x => x.day === day);
+  if (!c) return;
+  const r = c.reward;
+  const got = c.receipt;
+  const extra = [];
+  if (got) {
+    extra.push({ label: t('ui.daily_sheet_received'), text: _dailyPlainParts(got, '+').join(' · ') });
+  } else {
+    extra.push({ label: t(c.state === 'received' ? 'ui.daily_sheet_nominal' : 'ui.daily_sheet_reward'), text: _dailyPlainParts(r).join(' · ') });
+  }
+  if ((got ?? r).boost) {
+    const b = (got ?? r).boost;
+    extra.push({ text: t('ui.daily_sheet_boost_detail', { mult: b.mult, minutes: b.minutes }), note: true });
+  }
+  if (c.state === 'received' && !got) extra.push({ text: t('ui.daily_sheet_nominal_note'), note: true });
+  if (c.state === 'upcoming') extra.push({ text: t('ui.daily_sheet_upcoming_note'), note: true });
+  const chip = c.state === 'received'
+    ? { text: t(got ? 'ui.daily_chip_received' : 'ui.daily_chip_claimed'), cls: 'badge-status-earned' }
+    : c.state === 'available' ? { text: t('ui.daily_chip_available'), cls: 'badge-status-earned' }
+      : { text: t('ui.daily_chip_upcoming'), cls: 'badge-status-locked' };
+  _openItemSheet({
+    found: true,
+    icon: r.icon,
+    title: t('ui.daily_streak_day', { n: c.day }),
+    chip,
+    context: t('ui.daily_title'),
+    foundText: _dailyStatusText(c),
+    story: '',
+    extra,
+  }, opener);
+}
+
+let _dailyServerHistory = null;   // { entries, total } lu sur /api/me/daily/history (compte connecté)
+
+/** Contenu de la fenêtre « Historique » (lecture seule : aucune réclamation possible ici). */
+async function _renderDailyHistory() {
+  const body = document.getElementById('daily-history-body');
+  if (!body) return;
+  let entries = null;
+  let attested = false;
+  if (_account) {
+    if (!_dailyServerHistory) {
+      body.textContent = t('ui.daily_history_loading');
+      try {
+        const r = await _apiFetch('GET', '/api/me/daily/history');
+        if (r.ok && Array.isArray(r.data?.entries)) _dailyServerHistory = r.data;
+      } catch (_) { /* hors ligne : reçus de ce navigateur */ }
+    }
+    if (_dailyServerHistory) { entries = _dailyServerHistory.entries; attested = true; }
+  }
+  const local = Array.isArray(GameState.daily.history) ? GameState.daily.history : [];
+  if (!entries) entries = local;
+  else {
+    // Réclamation de ce navigateur pas encore reçue par le serveur (sauvegarde en cours) : ajoutée, une fois par date
+    const known = new Set(entries.map(e => e.date));
+    entries = [...entries, ...local.filter(e => !known.has(e.date))].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  }
+  const cur = document.getElementById('daily-history-body');
+  if (!cur) return;
+  cur.textContent = '';
+  if (!entries.length) {
+    const p = document.createElement('p');
+    p.className = 'daily-history-empty';
+    p.textContent = t('ui.daily_history_empty');
+    cur.appendChild(p);
+  } else {
+    const ul = document.createElement('ul');
+    ul.className = 'daily-history-list';
+    for (const e of entries) {
+      const li = document.createElement('li');
+      const d = document.createElement('span');
+      d.className = 'dh-date';
+      d.textContent = _refDayShortMonth(e.date);
+      const day = document.createElement('span');
+      day.className = 'dh-day';
+      day.textContent = t('ui.daily_history_day', { n: e.day });
+      const amt = document.createElement('span');
+      amt.className = 'dh-amount';
+      amt.textContent = _dailyPlainParts(e, '+').join(' · ');
+      li.append(d, day, amt);
+      ul.appendChild(li);
+    }
+    cur.appendChild(ul);
+  }
+  const note = document.createElement('p');
+  note.className = 'daily-history-note';
+  note.textContent = t(attested ? 'ui.daily_history_note_account' : 'ui.daily_history_note_local');
+  cur.appendChild(note);
+}
+
+/** « sam. 5 déc. » : date courte avec mois (historique). */
+function _refDayShortMonth(iso) {
+  return _refDate(iso).toLocaleDateString(I18n.intl(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 }
 
 // ── Rendu reliques ────────────────────────────────────────────────────────────
