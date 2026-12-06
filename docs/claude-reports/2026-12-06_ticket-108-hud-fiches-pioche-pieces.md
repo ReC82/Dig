@@ -155,3 +155,96 @@ Aucune décision utilisateur nécessaire.
   Collection → Événements.
 - Si des bonus de badges (#38) ou des boosts de dégâts sont un jour activés, ajouter leur ligne dans
   la fiche Pioche (le modèle a la place prévue).
+
+---
+
+## Suite du 06/12/2026 (après-midi) — recette du propriétaire : fiche « Ta pioche » sur Android
+
+Ticket : #108 — https://github.com/ReC82/Dig/issues/108 (commentaire du propriétaire du 06/12, 11:23).
+
+### État réel
+
+**Déployé en production (SHA `130e55b`) — en attente de recette.**
+
+### Cause du bug « Auto-Dig lettre par lettre »
+
+Chaque ligne de fiche était un flex `libellé | valeur` où la valeur ne pouvait pas rétrécir
+(`flex-shrink: 0`) et le libellé pouvait se couper n'importe où (`overflow-wrap: anywhere`). La ligne
+Auto-Dig mettait une PHRASE entière dans la colonne valeur (« À 6 dégâts par seconde, sans les bonus des
+objets… ») : sur téléphone elle prenait toute la largeur et écrasait « Auto-Dig » à une lettre par ligne.
+
+### Ce qui change en jeu
+
+- **Correctif** : chaque ligne est une grille « libellé (colonne souple) | valeur courte » ; la valeur ne
+  contient plus jamais de phrase (Auto-Dig = « 6 / s »). Les explications sont des aides **?** repliées,
+  ouvertes au toucher (zone tactile 44 px).
+- **En-tête fixe** (titre + ✕ 44 px) et contenu qui défile dedans ; bouton « Fermer » en bas ; Échap,
+  clic extérieur et bouton Retour Android ferment toujours.
+- **Synthèse en haut** : « ⛏ Niveau 15 / 15 — **23,01 dégâts contre « Pierre »** » + pastilles
+  Base 15 · Reliques +8 · ✨ Collection +0,01 (valeurs du moteur `MicroBonus.clickDamage`, aucune addition inventée).
+- **Sections** en cartes : ⚔️ Dégâts (niveau, base, reliques détaillées, dégâts de la pioche, bonus actifs,
+  prochain coup) ; ✨ Bonus de collection (« Actifs contre « Pierre » : 1 sur 5 » + aide qui explique
+  pourquoi les autres ne comptent pas maintenant) ; 🔋 Réserve et recharge (barre de progression,
+  recharge, plein dans, pioche économe) ; Autres effets (résistance −10 %, 🤖 Auto-Dig 6 / s).
+- **Liste des bonus nommée** : « Voir les 5 bonus » ouvre deux groupes « Actifs maintenant » puis
+  « Pas actifs maintenant », chaque ligne avec l'icône et le **nom du souvenir possédé**, son événement,
+  sa condition (« Terre seulement », « les jeudis ») et sa contribution. Rien n'est masqué ni plafonné
+  (décision #81 respectée). Les souvenirs inconnus ne sont jamais décrits.
+- Liens « Ouvrir les Améliorations » et « Ouvrir la Collection ». Fiche Pièces rangée de la même façon.
+
+### Fichiers
+
+`public/js/hudSheets.js`, `public/css/style.css`, `public/index.html`, `public/js/main.js` (charge les
+noms), `public/js/i18n.js` + italien (`i18n/it.json`, `public/js/locales/it.js`),
+`server/souvenirEffects.js` (`labelsFor` : noms/icônes des souvenirs **possédés**, lecture seule),
+`server/index.js` (`GET /api/me/souvenir-bonuses` renvoie aussi `labels`), tests
+`test/hud-sheets-108.test.js`, `test/souvenir-effects-81.test.js`, `test/e2e/hud-sheets-108.e2e.js`,
+changelog `server/content/changelog/2026-12-06-fiche-pioche-lisible.json` (catégorie 🛠️ correction).
+Aucun moteur (dégâts, pioche, réserve, reliques, prix), aucune sauvegarde, aucune table modifiés.
+
+### SHA, branche, tests
+
+- Branche `feature/108-hud-fiches-pioche-pieces` (`809f141`), **develop `130e55b`**.
+- `npm test` 1304/1304 sur la branche et sur la release `130e55b`.
+- Unitaires : fiche avec 0, 1, 5, 30 et 100 bonus, total = moteur, noms des seuls souvenirs possédés.
+- e2e Chromium **160/160** à **320×640, 360×800, 390×844, 430×932, 1280×900** : état réaliste de la
+  capture (Nv.15, relique +8, 5 souvenirs dont 1 actif, réserve 7 454 / 7 500, Auto-Dig 6/s, −10 %),
+  aucune ligne écrasée (libellé < 60 px ou plus haut que large), aucun défilement horizontal, ✕ et fin
+  de fiche atteignables, FR/NL/EN/ES, texte agrandi 130 % + 100 bonus, Échap/extérieur/Retour.
+- Copie de la base de production : démarrage OK, empreintes des 6 tables identiques.
+
+### Déploiement
+
+- `main` avancé `4925d13 → 130e55b` ; sauvegarde vérifiée
+  `~/backups/dig/dig-20261206-125009-pre-deploy-130e55b.sqlite`.
+- Après : 2 domaines 200 + `1.0.0+130e55b`, journal sans erreur, `quick_check` ok, empreintes = sauvegarde ;
+  essai navigateur en production (lecture seule, 360 et 1280) : fiche ouverte/fermée, 0 erreur JS.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 4925d13` + `sudo systemctl restart dig` (aucune donnée).
+
+### Test à faire sur téléphone (2 gestes)
+
+1. Touche **PIOCHE** en haut : la fiche commence par « Niveau 15 / 15 — 23,01 dégâts contre « Pierre » » ;
+   descends jusqu'à **Autres effets** : « 🤖 Auto-Dig … 6 / s » tient sur une ligne, sans lettres empilées ;
+   le ✕ reste visible en haut pendant le défilement.
+2. Dans **Bonus de collection**, touche « Voir les 5 bonus » : tes souvenirs apparaissent **par leur nom**,
+   rangés en « Actifs maintenant » puis « Pas actifs maintenant » avec leur condition (ex. « Terre
+   seulement », « les jeudis »). Bouton Retour du téléphone : la fiche se ferme, le jeu reste.
+
+Classement : **Après lancement** (lisibilité), le correctif d'affichage était le point P0 du lot.
+
+### Choix faits seul
+
+- Les noms des souvenirs viennent du serveur (types **possédés** seulement) plutôt que du catalogue
+  public, pour ne rien révéler d'inconnu (règle de rareté publique du 05/12).
+- Explications longues en aides « ? » repliées plutôt qu'en lignes, pour ne plus répéter le même texte.
+- Les chiffres flottants du minage (« +4 💰 ») et le bandeau invité passent au-dessus de toutes les
+  fenêtres du jeu, celle-ci comprise : comportement commun existant, non modifié ici (signalé).
+
+### Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire.
+
+### Restant
+
+- (Après lancement) Les chiffres flottants du minage s'affichent par-dessus toutes les fenêtres ouvertes ;
+  à traiter globalement si gênant (hors périmètre de ce ticket).
