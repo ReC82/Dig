@@ -6,7 +6,8 @@ Lien : https://github.com/ReC82/Dig/issues/118 · Branche : `fix/118-comptage-bl
 
 ### 1. État réel
 
-Voir la section « Déploiement » plus bas pour le SHA réellement servi. En bref :
+**Déployé en production (SHA `2edd9e0`) — en attente de recette et des décisions 1 et 2.**
+La règle de classement en service reste **inchangée** (`last_hit`). En bref :
 
 - **Audit fait et chiffré** : il n'y a **aucune perte silencieuse** dans la chaîne jeu → sauvegarde → serveur → classement.
   Les écarts « profondeur ≫ blocs manuels » viennent de **trois règles existantes** (dont une
@@ -118,6 +119,39 @@ mesurée entre deux sauvegardes. Le joueur A n'en a eu aucune.
 **Impact sur les données des joueurs : aucun.** Aucun score, classement, récompense ou sauvegarde
 réécrit, rien de rétroactif. Les sauvegardes gagnent un champ `block.handHit` seulement quand il
 est vrai. Un réglage ajouté.
+
+### Déploiement
+
+- **SHA sur `develop` et déployé : `2edd9e0`** (merge de `1a0b409` + rapport `041274c`), le 06/12 à
+  19:33 (Bruxelles), 5 h 30 avant la rotation.
+- Tests : `npm test` complet sur le SHA exact (release, sans fichier de clé IA, `HOME` vide) :
+  **1340/1340**. Même résultat sur la branche. Essai navigateur #118 : 4 passages verts.
+- Copie de la base de production démarrée en mode production (port 3122) : santé OK, version
+  `1.0.0+2edd9e0`, empreintes des 6 tables joueurs **identiques** avant/après ; seul ajout : le
+  réglage `manual_block_rule = last_hit`. Copie supprimée.
+- `scripts/deploy.sh` (de la release) : sauvegarde vérifiée
+  `~/backups/dig/dig-20261206-193347-pre-deploy-2edd9e0.sqlite`, `npm ci` inutile (lock inchangé),
+  santé + version OK.
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+2edd9e0` ;
+  `/api/seasons/current` → `manualBlockRule: last_hit` ; journal sans erreur ; `quick_check` = ok ;
+  empreintes joueurs **identiques** à la sauvegarde pré-déploiement ; visite navigateur 1280×900 et
+  390×844 sans erreur JavaScript.
+- **GitHub Actions** : `develop` 2edd9e0 success (https://github.com/ReC82/Dig/actions/runs/47684793344) ;
+  `main` 2edd9e0 : voir le commentaire du ticket (run 47686034793 en cours à l'écriture).
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep a8c7206` + `sudo systemctl restart dig`
+  (aucune migration à défaire ; le réglage ajouté est ignoré par l'ancienne version).
+
+### Test fonctionnel à faire par le propriétaire (5 min)
+
+1. Panel → Config → **Ligues & saisons** : la ligne « Blocs mixtes (main puis Auto-Dig) » affiche `last_hit`.
+2. En jeu (compte avec Auto-Dig) : Saison → noter « Blocs manuels ». Taper **une fois** un bloc, laisser
+   l'Auto-Dig le finir. Attendu en `last_hit` : blocs manuels **inchangés** (bloc compté Auto-Dig).
+3. Facultatif, sur un compte de test, si tu veux voir l'autre règle : mettre `any_hit` dans le panel,
+   recharger le jeu (F5), refaire l'étape 2 → blocs manuels **+1**, une seule fois, même si tu fais F5
+   entre ton coup et la fin par l'Auto-Dig. **Remettre `last_hit`** si tu n'as pas encore décidé : le
+   réglage vaut pour tous les joueurs.
+4. Profondeur ≠ blocs : la profondeur avance d'1 m pour **chaque** bloc cassé (manuel, Auto-Dig, coup
+   suspect, coffre, invité) ; le classement ne compte que les blocs manuels validés.
 
 ### 6. Préflight S49 → S50 (demande du 06/12 soir), lecture seule — **GO**
 
