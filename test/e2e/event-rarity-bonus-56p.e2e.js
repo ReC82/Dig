@@ -1,4 +1,6 @@
 /**
+ * ⚠ Mise en page d'avant le 06/12 : titres, ligne « un seul exemplaire » et pastilles libellées ont été compactés
+ * (retour du propriétaire du 06/12). Essai à jour : test/e2e/collection-compact-39.e2e.js.
  * Essai navigateur #56-P (décisions du propriétaire du 05/12) :
  *  (1) Collection → Événements : chaque case de l'événement en cours porte la couleur ET le libellé de sa
  *      rareté, même « ? » (classes == /api/events), légende 5 raretés « trouvés / total » == objets

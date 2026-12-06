@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-collection-semaine-compacte",
+  "ticket": 39,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧭",
+  "link": "collection",
+  "audience": "all",
+  "titles": {
+    "fr": "Collection plus lisible sur téléphone",
+    "en": "A clearer Collection on your phone",
+    "nl": "Collectie duidelijker op je telefoon",
+    "es": "Colección más clara en el móvil"
+  },
+  "summaries": {
+    "fr": "Les objets de la semaine apparaissent tout de suite, sous un seul titre. Ta progression x/7 s'affiche dans la case « Récompense secrète », et les raretés tiennent sur une ligne : touche une pastille pour voir son nom. Les règles restent dans le petit ?.",
+    "en": "This week's items now show up right away, under a single title. Your x/7 progress is shown in the \"Secret reward\" tile, and rarities fit on one line: tap a dot to see its name. The rules are still in the small ?.",
+    "nl": "De voorwerpen van de week verschijnen meteen, onder één titel. Je voortgang x/7 staat in het vak \"Geheime beloning\", en de zeldzaamheden passen op één regel: tik op een bolletje voor de naam. De regels staan nog altijd in het kleine ?.",
+    "es": "Los objetos de la semana aparecen enseguida, bajo un solo título. Tu progreso x/7 se muestra en la casilla «Recompensa secreta» y las rarezas caben en una línea: toca un punto para ver su nombre. Las reglas siguen en el pequeño ?."
+  }
+}

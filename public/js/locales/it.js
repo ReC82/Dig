@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1363/1363 textes. Absents → français. */
+/* Italian (preview) : 1374/1374 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -359,18 +359,28 @@ I18n.registerLocale("it", {
   "quantity": "Quantità: {n}",
   "rarity_aria": "{name} — rarità: {rarity}",
   "rarity_count_aria": "{rarity}: {found} trovato/i su {total}",
+  "rarity_def_commun": "La rarità più frequente: questi oggetti escono più spesso.",
+  "rarity_def_epique": "Molto raro: un bel ritrovamento.",
+  "rarity_def_legendaire": "La rarità più rara: un ritrovamento eccezionale.",
+  "rarity_def_peu_commun": "Un po' meno frequente di comune.",
+  "rarity_def_rare": "Più difficile da trovare: bisogna scavare di più.",
   "rarity_none_aria": "{rarity}: nessun oggetto in questa collezione",
+  "rarity_pop_count": "{found}/{total} trovati",
   "rarity_summary": "Rarità della collezione: trovati / totale",
   "ref_any_day": "Trovabile ogni giorno della settimana, non solo quel giorno.",
   "ref_day": "Giorno di riferimento: {date}",
   "reward_complete": "Collezione completa! La ricompensa segreta si sblocca qui.",
   "reward_complete_story": "Bravo, hai trovato tutti gli oggetti di questa settimana! La tua ricompensa segreta si svela qui, una sola volta, appena viene sbloccata.",
+  "reward_done_short": "Collezione completa!",
+  "reward_label": "Ricompensa segreta",
   "reward_locked": "Completa i {total} oggetti per sbloccarla",
   "reward_note": "Questa casella non conta nel totale e non si trova scavando.",
   "reward_progress": "{n}/{total} oggetti trovati",
   "reward_story": "Trova i {total} oggetti diversi di questa settimana per sbloccare un oggetto esclusivo e la sua ricompensa. Il contenuto resta segreto fino ad allora.",
   "reward_title": "🎁 Ricompensa segreta",
+  "reward_to_unlock": "Da sbloccare",
   "reward_unlocked": "Sbloccata — collezione completa!",
+  "reward_unlocked_short": "Sbloccata",
   "series_origins": "Collezione delle origini",
   "to_discover": "Da scoprire",
   "trophy_done_title": "Collezione completata!",
@@ -774,8 +784,9 @@ I18n.registerLocale("it", {
     "title": "Potenziamenti"
    },
    "weekly": {
-    "more1": "La casella grande non conta nel totale e non si trova scavando.",
-    "short": "Ogni settimana (una stagione) ci sono 7 oggetti diversi da scoprire scavando, ciascuno in un solo esemplare: nessun doppione. Trovali tutti e 7 per sbloccare la ricompensa segreta della casella grande, svelata solo in quel momento. Gli oggetti vinti restano tuoi e si possono consultare anche dopo la fine della stagione.",
+    "more1": "La casella « Ricompensa segreta » non conta nel totale e non si trova scavando.",
+    "more2": "Ogni oggetto ha il suo giorno della settimana (indicato sulla sua casella), ma tutti e 7 si possono trovare ogni giorno, dal lunedì alla domenica. I pallini colorati contano gli oggetti trovati per rarità: toccane uno per vederne il nome.",
+    "short": "Ogni settimana (una stagione) ci sono 7 oggetti diversi da scoprire scavando, ciascuno in un solo esemplare: nessun doppione. Trovali tutti e 7 per sbloccare la ricompensa segreta, svelata solo in quel momento. Gli oggetti vinti restano tuoi e si possono consultare anche dopo la fine della stagione.",
     "title": "Collezione della settimana"
    }
   }

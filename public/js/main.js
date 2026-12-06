@@ -1847,46 +1847,56 @@ function renderCollection() {
   const curSeason = Collection.currentSeasonId();
   const week = current.filter(g => g.series.seasonId != null && g.series.seasonId === curSeason);
 
-  const found = current.reduce((n, g) => n + g.items.filter(f => owned(f.id)).length, 0);
-  const total = current.reduce((n, g) => n + g.items.length, 0);
-  if (header) header.textContent = total ? t('ui.collection_header', { found, total, s: found !== 1 ? 's' : '' }) : '';
+  // Retour du 06/12 : plus de compteur général « 6/7 trouvées » (le x/7 n'apparaît qu'une fois, dans la case secrète)
+  if (header) header.textContent = '';
 
   const seriesSection = g => {
     const section = document.createElement('section');
     section.className = 'collection-series';
     section.dataset.series = g.series.id;
-    const title = document.createElement('h3');
-    title.className = 'collection-series-title';
     const n = g.items.filter(f => owned(f.id)).length;
     const seasonInfo = g.series.seasonId != null ? Collection.SEASONS[g.series.seasonId] : null;
-    title.textContent = `${g.series.icon || '📦'} ${Collection.seriesName(g.series)} · ${n}/${g.items.length}`
-      + (seasonInfo ? ' · ' + seasonInfo.name : '');
-    section.appendChild(title);
-    // Collection de la semaine (décision du 05/12) : rareté publique sur les 7 cases, même « ? »,
-    // avec légende et compte « trouvés / total » par rareté sur la vraie série publiée (RarityUi, partagé avec #56)
     const publicRarity = week.includes(g);
+    const weekly = g.series.seasonId != null;
+    // Retour du 06/12 : collection hebdomadaire = UN seul titre (nom de la série + saison discrète + ?), le x/7
+    // seulement dans la case secrète ; les autres séries (archives, permanentes) gardent « nom · x/y · saison »
+    if (weekly && !g.archived) {
+      const head = document.createElement('div');
+      head.className = 'collection-week-head collection-week-bar';
+      const title = document.createElement('h3');
+      title.className = 'collection-week-title';
+      if (publicRarity) title.id = 'collection-week';
+      title.textContent = `${g.series.icon || '📦'} ${Collection.seriesName(g.series)}`;
+      head.appendChild(title);
+      head.insertAdjacentHTML('beforeend', DigHelp.tipHtml('weekly'));
+      section.appendChild(head);
+      if (title.id) section.setAttribute('aria-labelledby', title.id);
+    } else {
+      const title = document.createElement('h3');
+      title.className = 'collection-series-title';
+      title.textContent = `${g.series.icon || '📦'} ${Collection.seriesName(g.series)} · ${n}/${g.items.length}`
+        + (seasonInfo ? ' · ' + seasonInfo.name : '');
+      section.appendChild(title);
+    }
+    // Collection de la semaine (décision du 05/12) : rareté publique sur les 7 cases, même « ? », avec pastilles
+    // compactes « • trouvés/total » par rareté présente dans la vraie série publiée (RarityUi, partagé avec #56)
     if (publicRarity) {
       const sum = document.createElement('div');
       sum.className = 'collection-rarity';
       sum.innerHTML = RarityUi.summaryHtml(g.items.map(f => ({ rarity: f.rarity, found: owned(f.id) })), t, escapeHtml);
+      // Saison discrète, au bout de la ligne des pastilles (place libre ; jamais une ligne de plus)
+      if (seasonInfo && weekly && !g.archived) {
+        const tag = document.createElement('span');
+        tag.className = 'collection-week-season';
+        tag.textContent = seasonInfo.name;
+        sum.appendChild(tag);
+      }
       section.appendChild(sum);
     }
-    // Collection hebdomadaire (05/12) : règle explicite « objets différents, un seul exemplaire de chacun »
-    const weekly = g.series.seasonId != null;
-    if (weekly && !g.archived) {
-      const rule = document.createElement('p');
-      rule.className = 'badges-note collection-week-unique';
-      rule.textContent = t('collection.week_unique', { total: g.items.length });
-      section.appendChild(rule);
-    }
-    // Grande case « Récompense secrète » au-dessus des cartes (hors compteur, pas un objet à miner)
+    // Retour du 06/12 : les règles « 7 objets différents, un exemplaire de chacun » et « un objet par jour » ne
+    // sont plus répétées ici : elles restent dans le ? « Collection de la semaine » (weekly) et la fiche d'objet
+    // Case « Récompense secrète » au-dessus des cartes (hors compteur, pas un objet à miner)
     if (weekly && (!g.archived || n === g.items.length || _weeklyTrophy(g.series))) section.appendChild(_weeklyRewardTile(g, n));
-    if (!g.archived && g.items.some(f => f.refDate)) {
-      const hint = document.createElement('p');
-      hint.className = 'badges-note collection-week-days';
-      hint.textContent = t('collection.week_days');
-      section.appendChild(hint);
-    }
     const list = document.createElement('div');
     list.className = 'collection-series-grid';
     // Collection de la semaine : cartes dans l'ordre des jours (lundi → dimanche) quand chaque objet a son jour
@@ -1936,17 +1946,18 @@ function renderCollection() {
 
   // 1. Collection de la semaine (+ séries permanentes encore actives autres que les origines)
   grid.innerHTML = '';
-  // Titre réel de la rubrique + petit ? d'aide (composant partagé DigHelp, 05/12)
-  const weekHead = document.createElement('div');
-  weekHead.className = 'collection-week-head';
-  const weekTitle = document.createElement('h3');
-  weekTitle.className = 'collection-week-title';
-  weekTitle.id = 'collection-week';
-  weekTitle.textContent = t('collection.week_title');
-  weekHead.appendChild(weekTitle);
-  weekHead.insertAdjacentHTML('beforeend', DigHelp.tipHtml('weekly'));
-  grid.appendChild(weekHead);
+  // Pas de série cette semaine : titre de rubrique « Collection de la semaine » + ? d'aide + « Pas de collection ».
+  // Sinon, le titre principal est le nom de la série (retour du 06/12 : jamais trois titres équivalents).
   if (!week.length) {
+    const weekHead = document.createElement('div');
+    weekHead.className = 'collection-week-head';
+    const weekTitle = document.createElement('h3');
+    weekTitle.className = 'collection-week-title';
+    weekTitle.id = 'collection-week';
+    weekTitle.textContent = t('collection.week_title');
+    weekHead.appendChild(weekTitle);
+    weekHead.insertAdjacentHTML('beforeend', DigHelp.tipHtml('weekly'));
+    grid.appendChild(weekHead);
     const none = document.createElement('p');
     none.className = 'badges-note collection-week-none';
     none.textContent = t('collection.week_none');
@@ -1997,25 +2008,25 @@ function _weeklyRewardTile(g, n) {
   tile.type = 'button';
   tile.className = `weekly-reward${done ? ' done' : ' locked'}${trophy ? ' unlocked' : ''}`;
   tile.dataset.series = g.series.id;
+  // Retour du 06/12 : case mince — cadenas, « Récompense secrète », courte mention, barre fine et le SEUL x/7
   const art = document.createElement('div');
   art.className = 'weekly-reward-art';
   art.setAttribute('aria-hidden', 'true');
   art.textContent = trophy ? (trophy.icon || '🏆') : done ? '🎁' : '🔒';
   const body = document.createElement('div');
   body.className = 'weekly-reward-body';
-  const title = document.createElement('div');
+  const line = document.createElement('div');
+  line.className = 'weekly-reward-line';
+  const title = document.createElement('span');
   title.className = 'weekly-reward-title';
-  title.textContent = trophy ? _badgeText(trophy.names) || t('collection.reward_title') : t('collection.reward_title');
-  const sub = document.createElement('div');
+  title.textContent = trophy ? _badgeText(trophy.names) || t('collection.reward_label') : t('collection.reward_label');
+  const sub = document.createElement('span');
   sub.className = 'weekly-reward-sub';
-  sub.textContent = done ? t(trophy ? 'collection.reward_unlocked' : 'collection.reward_complete') : t('collection.reward_locked', { total });
+  sub.textContent = t(trophy ? 'collection.reward_unlocked_short' : done ? 'collection.reward_done_short' : 'collection.reward_to_unlock');
+  line.append(title, sub);
   const bar = document.createElement('div');
   bar.className = 'weekly-reward-bar';
-  bar.setAttribute('role', 'progressbar');
-  bar.setAttribute('aria-valuemin', '0');
-  bar.setAttribute('aria-valuemax', String(total));
-  bar.setAttribute('aria-valuenow', String(Math.min(n, total)));
-  bar.setAttribute('aria-label', t('collection.reward_progress', { n: Math.min(n, total), total }));
+  bar.setAttribute('aria-hidden', 'true');
   const fill = document.createElement('span');
   fill.style.width = `${total ? Math.round((Math.min(n, total) / total) * 100) : 0}%`;
   bar.appendChild(fill);
@@ -2023,11 +2034,47 @@ function _weeklyRewardTile(g, n) {
   count.className = 'weekly-reward-count';
   count.textContent = `${Math.min(n, total)}/${total}`;
   count.setAttribute('aria-hidden', 'true');
-  body.append(title, sub, bar);
+  body.append(line, bar);
   tile.append(art, body, count);
   tile.setAttribute('aria-label', `${title.textContent} — ${sub.textContent} — ${t('collection.reward_progress', { n: Math.min(n, total), total })}`);
   tile.addEventListener('click', () => showWeeklyRewardSheet(g, n, tile));
   return tile;
+}
+
+/**
+ * Pastilles de rareté compactes (retour du 06/12) : « • 3/3 » sans libellé ; au toucher / clic / Entrée,
+ * une petite bulle sous la ligne donne le nom de la rareté, trouvés / total et une définition brève.
+ * Une seule bulle ouverte ; fermée par un 2e appui, Échap, un appui ailleurs ou un nouveau rendu.
+ * Partagé par la collection de la semaine et les souvenirs du mois (RarityUi).
+ */
+function _closeRarityPop(focusChip = false) {
+  const pop = document.querySelector('.rar-pop');
+  if (!pop) return;
+  const chip = document.querySelector('.rar-chip[aria-expanded="true"]');
+  pop.remove();
+  if (chip) { chip.setAttribute('aria-expanded', 'false'); chip.removeAttribute('aria-controls'); if (focusChip) chip.focus(); }
+}
+function _initRarityChips() {
+  document.addEventListener('click', e => {
+    const chip = e.target.closest?.('.rar-chip[data-rarity]');
+    if (!chip) { if (!e.target.closest?.('.rar-pop')) _closeRarityPop(); return; }
+    const wasOpen = chip.getAttribute('aria-expanded') === 'true';
+    _closeRarityPop();
+    if (wasOpen) return;
+    const box = chip.closest('.collection-rarity');
+    if (!box) return;
+    const pop = document.createElement('div');
+    pop.className = 'rar-pop';
+    pop.id = 'rar-pop';
+    pop.setAttribute('role', 'status');   // annoncée par les lecteurs d'écran à l'ouverture
+    pop.innerHTML = RarityUi.popoverHtml(chip.dataset.rarity, Number(chip.dataset.found), Number(chip.dataset.total), t, escapeHtml);
+    box.appendChild(pop);
+    chip.setAttribute('aria-expanded', 'true');
+    chip.setAttribute('aria-controls', 'rar-pop');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.querySelector('.rar-pop')) _closeRarityPop(true);
+  }, true);   // phase de capture : passe avant les raccourcis clavier du jeu
 }
 
 /** Trophée #100 déjà attribué par le serveur pour cette série (absent tant que #100 n'est pas livré). */
@@ -6328,6 +6375,7 @@ function init() {
   _updateMinelogDot();   // pastille du Journal (#106) : événements notés depuis la dernière lecture
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).
   DigHelp.init();
+  _initRarityChips();   // pastilles de rareté compactes + bulle (#39, retour du 06/12)
   // Fiches de la barre du haut (#108) : « Améliorations » / « Boutique » depuis une fiche changent d'onglet
   if (typeof HudSheets !== 'undefined') HudSheets.init(v => {
     if (v !== 'relics') { switchView(v); return; }

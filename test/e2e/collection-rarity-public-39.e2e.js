@@ -1,4 +1,6 @@
 /**
+ * ⚠ Mise en page d'avant le 06/12 : titres, ligne « un seul exemplaire » et pastilles libellées ont été compactés
+ * (retour du propriétaire du 06/12). Essai à jour : test/e2e/collection-compact-39.e2e.js.
  * Essai navigateur #39 (décision du propriétaire du 05/12) — rareté visible sur les 7 cases de la
  * collection de la semaine, y compris les « ? ».
  *  - catalogue réel du serveur (aucune interception) ; compte invité neuf ;

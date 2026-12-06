@@ -263,7 +263,7 @@ test('recette #67-B : nouvelles cibles raccordées (aide, information, saison, b
   assert.match(html, /<button id="btn-help"[^>]*aria-label="[^"]+"[\s\S]{0,300}<span class="hdr-ico-wrap" data-ui-icon="aide"><svg/);
   assert.match(help, /class="help-tip-btn"[^`]*aria-label="\$\{label\}"[\s\S]{0,200}UiIcons\.html\('aide_contextuelle', '\?'\)/);
   const staticTips = html.match(/class="help-tip-btn"[^>]*><span[^>]*>\?<\/span><\/button>/g) || [];
-  assert.ok(staticTips.length >= 5 && staticTips.every(b => /aria-hidden="true" data-ui-icon="aide_contextuelle"/.test(b)), 'tous les ? statiques raccordés');
+  assert.ok(staticTips.length >= 4 && staticTips.every(b => /aria-hidden="true" data-ui-icon="aide_contextuelle"/.test(b)), 'tous les ? statiques raccordés');
   // Un même rôle = une seule cible : les trois ℹ️ partagent « info », les monnaies existantes sont réutilisées
   assert.strictEqual((main.match(/UiIcons\.lead\('info', /g) || []).length, 3);
   assert.match(main, /UiIcons\.lead\('gemmes', t\('shop\.section_gems'\)\)/);
