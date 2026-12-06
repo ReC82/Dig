@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1161/1161 textes. Absents → français. */
+/* Italian (preview) : 1167/1167 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -363,6 +363,12 @@ I18n.registerLocale("it", {
   "reward_unlocked": "Sbloccata — collezione completa!",
   "series_origins": "Collezione delle origini",
   "to_discover": "Da scoprire",
+  "trophy_done_title": "Collezione completata!",
+  "trophy_fragments_done": "+{n} 🔮 — nella tua riserva",
+  "trophy_fragments_label": "Frammenti di reliquia",
+  "trophy_fragments_pending": "+{n} 🔮 — in arrivo nella tua riserva",
+  "trophy_rule": "Un solo trofeo per collezione e per account. Il suo bonus è permanente e si somma a quelli degli altri trofei e souvenir.",
+  "trophy_toast": "Collezione completata! {name} sbloccato",
   "unknown_archived": "Questo oggetto apparteneva a una stagione conclusa: non è stato trovato in tempo.",
   "unknown_story": "Nessuno sa ancora cosa si nasconda qui… Continua a scavare!",
   "unknown_title": "Oggetto non scoperto",

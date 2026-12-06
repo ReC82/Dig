@@ -234,12 +234,21 @@ function ownedTypes(userId) {
  */
 function forPlayer(userId) {
   const on = mode() === 'on';
-  if (!userId || !on) return { enabled: on, version: VERSION, caps: CAPS, stacking: STACKING, bonuses: [] };
+  // Trophées de collection hebdomadaire complète (#100) : même moteur, AJOUTÉS sans plafond (décision du 05/12),
+  // interrupteur propre (weekly_trophy_mode) ; source { trophy: <série> } — jamais confondus avec un souvenir.
+  const trophies = _trophyBonuses(userId);
+  if (!userId || !on) return { enabled: on, version: VERSION, caps: CAPS, stacking: STACKING, bonuses: trophies };
   const effects = effectMap();
   const bonuses = [];
   for (const k of ownedTypes(userId)) if (effects.has(k)) bonuses.push(..._flat(effects.get(k)));
   bonuses.sort((a, b) => (`${a.source.eventId}/${a.source.itemId}` < `${b.source.eventId}/${b.source.itemId}` ? -1 : 1));
+  bonuses.push(...trophies);
   return { enabled: true, version: VERSION, versionV2: VERSION_V2, caps: CAPS, stacking: STACKING, bonuses };
+}
+
+function _trophyBonuses(userId) {
+  if (!userId) return [];
+  try { return require('./weeklyTrophies').bonuses(userId); } catch (_) { return []; }
 }
 
 /**
@@ -252,11 +261,14 @@ function forPlayer(userId) {
 function playerTotals(userId) {
   const zero = { types: 0, damage: 0, coinsPct: 0, chargeSavePct: 0 };
   if (!userId) return zero;
+  // Trophées hebdomadaires possédés (#100) : comptés dans la borne haute, comme un souvenir (mode ON ou OFF)
+  let trophies = [];
+  try { trophies = require('./weeklyTrophies').ownedEffects(userId); } catch (_) { trophies = []; }
   let owned;
-  try { owned = ownedTypes(userId); } catch (_) { return zero; }
-  if (!owned.size) return zero;
+  try { owned = ownedTypes(userId); } catch (_) { owned = new Set(); }
+  if (!owned.size && !trophies.length) return zero;
   const effects = effectMap();
-  const list = [];
+  const list = [...trophies];
   let types = 0;
   for (const k of owned) if (effects.has(k)) { types++; list.push(..._flat(effects.get(k))); }
   const r = rawSums(list);

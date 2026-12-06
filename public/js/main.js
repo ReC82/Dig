@@ -1867,7 +1867,7 @@ function renderCollection() {
       section.appendChild(rule);
     }
     // Grande case « Récompense secrète » au-dessus des cartes (hors compteur, pas un objet à miner)
-    if (weekly && (!g.archived || n === g.items.length)) section.appendChild(_weeklyRewardTile(g, n));
+    if (weekly && (!g.archived || n === g.items.length || _weeklyTrophy(g.series))) section.appendChild(_weeklyRewardTile(g, n));
     if (!g.archived && g.items.some(f => f.refDate)) {
       const hint = document.createElement('p');
       hint.className = 'badges-note collection-week-days';
@@ -1975,8 +1975,11 @@ function renderCollection() {
  */
 function _weeklyRewardTile(g, n) {
   const total = g.items.length;
+  // Trophée attribué par le serveur (#100) : seulement à un 7/7 réel ; il fait foi même si cet onglet n'a pas
+  // encore reçu un objet tiré par le serveur (réinjecté à la prochaine lecture de la sauvegarde)
+  const trophy = _weeklyTrophy(g.series);
+  if (trophy) n = total;
   const done = total > 0 && n >= total;
-  const trophy = done ? _weeklyTrophy(g.series) : null;
   const tile = document.createElement('button');
   tile.type = 'button';
   tile.className = `weekly-reward${done ? ' done' : ' locked'}${trophy ? ' unlocked' : ''}`;
@@ -2024,8 +2027,11 @@ function _weeklyTrophy(series) {
 /** Fiche de la case « Récompense secrète » : règle seule avant 7/7, contenu réel seulement une fois débloqué. */
 function showWeeklyRewardSheet(g, n, opener) {
   const total = g.items.length;
+  // Trophée attribué par le serveur (#100) : seulement à un 7/7 réel ; il fait foi même si cet onglet n'a pas
+  // encore reçu un objet tiré par le serveur (réinjecté à la prochaine lecture de la sauvegarde)
+  const trophy = _weeklyTrophy(g.series);
+  if (trophy) n = total;
   const done = total > 0 && n >= total;
-  const trophy = done ? _weeklyTrophy(g.series) : null;
   const season = g.series.seasonId != null ? Collection.SEASONS[g.series.seasonId] : null;
   const lang = I18n.getCurrent();
   _openItemSheet({
@@ -2038,9 +2044,100 @@ function showWeeklyRewardSheet(g, n, opener) {
       : t('collection.reward_progress', { n: Math.min(n, total), total }),
     story: trophy ? (_badgeText(trophy.descs) || t('collection.reward_unlocked'))
       : t(done ? 'collection.reward_complete_story' : 'collection.reward_story', { total }),
-    extra: trophy && trophy.effect ? [{ label: t('events.bonus_label'), text: String(trophy.effect) }]
-      : [{ text: t('collection.reward_note'), note: true }],
+    extra: trophy ? _weeklyTrophyLines(trophy, lang) : [{ text: t('collection.reward_note'), note: true }],
   }, opener);
+}
+
+/** Lignes de la fiche d'un trophée obtenu (#100) : bonus réel (permanent, cumulable), fragment(s), règle. */
+function _weeklyTrophyLines(trophy, lang = I18n.getCurrent()) {
+  const lines = [];
+  const e = trophy.effect;
+  if (e && typeof e === 'object') {
+    let text = '';
+    try { text = MicroBonus.describe(e, lang); } catch (_) { text = ''; }
+    if (text) lines.push({ label: t('events.bonus_label'), text });
+  } else if (e) lines.push({ label: t('events.bonus_label'), text: String(e) });
+  if (Number(trophy.fragments) > 0) {
+    lines.push({ label: t('collection.trophy_fragments_label'),
+      text: t(trophy.fragmentsDelivered ? 'collection.trophy_fragments_done' : 'collection.trophy_fragments_pending', { n: Number(trophy.fragments) }) });
+  }
+  lines.push({ text: t('collection.trophy_rule'), note: true });
+  return lines;
+}
+
+// ── Trophées de collection hebdomadaire complète (#100) ───────────────────────
+// Le serveur attribue le trophée UNE fois (sauvegarde à 7/7) ; le jeu charge les trophées obtenus, verse les
+// fragments en attente (transaction serveur, rejeu sans effet) et montre la fenêtre « Collection terminée ! »
+// une seule fois (acquittement serveur : pas de nouvelle fenêtre sur un autre appareil ni après F5).
+let _trophyCollecting = false;
+const _trophyCelebrated = new Set();
+
+async function _loadWeeklyTrophies() {
+  if (!_account) { GameState.weeklyTrophies = {}; return; }
+  let res;
+  try { res = await _apiFetch('GET', '/api/me/weekly-trophies'); } catch (_) { return; }
+  if (!res || !res.ok || !res.data || typeof res.data.trophies !== 'object') return;
+  GameState.weeklyTrophies = res.data.trophies || {};
+  if (isViewActive('collection')) renderCollection();
+  if (res.data.pendingFragments > 0) await _collectTrophyFragments();
+  for (const tr of Object.values(GameState.weeklyTrophies)) if (tr && !tr.seen) _celebrateWeeklyTrophy(tr);
+}
+
+/** Trophées reçus dans la réponse d'une sauvegarde (attribution à l'instant). */
+function _onWeeklyTrophies(list) {
+  GameState.weeklyTrophies = GameState.weeklyTrophies && typeof GameState.weeklyTrophies === 'object' ? GameState.weeklyTrophies : {};
+  for (const tr of list) if (tr && typeof tr.seriesId === 'string') GameState.weeklyTrophies[tr.seriesId] = tr;
+  _loadSouvenirBonuses();   // le bonus du trophée s'applique aussitôt (même moteur que les souvenirs #81)
+  _loadWeeklyTrophies();    // fragments versés, puis fenêtre « Collection terminée ! »
+}
+
+async function _collectTrophyFragments() {
+  if (_trophyCollecting || !_account || !_cloudReady) return;
+  _trophyCollecting = true;
+  try {
+    Save.save();
+    await _syncToCloud();
+    const { ok, status, data } = await _apiFetch('POST', '/api/me/weekly-trophies/collect', { controllerId: _tabId });
+    if (!ok) {
+      if (status === 409 && data?.notController) _lockPlay(data.adminReset ? 'reset' : 'device');
+      return;
+    }
+    if (!data.delivered) return;
+    GameState.relicFragments = data.newRelicFragments;
+    if (data.revision) _setCloudMeta(data.revision);
+    for (const tr of Object.values(GameState.weeklyTrophies || {})) if (tr && tr.fragments > 0) tr.fragmentsDelivered = true;
+    renderStats();
+    if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+    Save.save();
+  } catch (_) { /* nouvel essai au prochain chargement */ }
+  finally { _trophyCollecting = false; }
+}
+
+/** Fenêtre unique « Collection terminée ! » : vrai trophée, bonus réel, fragment(s). */
+function _celebrateWeeklyTrophy(tr) {
+  if (!tr || _trophyCelebrated.has(tr.seriesId)) return;
+  _trophyCelebrated.add(tr.seriesId);
+  const lang = I18n.getCurrent();
+  const name = _badgeText(tr.names) || t('collection.reward_title');
+  const series = (Collection.SERIES || []).find(s => s.id === tr.seriesId);
+  showAchievement('🏆', t('collection.trophy_toast', { name }), 'success');   // historique des notifications (#26)
+  const show = () => {
+    const modal = document.getElementById('find-modal');
+    if (modal && !modal.hidden) { setTimeout(show, 1500); return; }   // une autre fiche est ouverte : après
+    _openItemSheet({
+      found: true,
+      icon: tr.icon || '🏆',
+      title: `${t('collection.trophy_done_title')} ${name}`,
+      context: series ? `${series.icon || '📦'} ${Collection.seriesName(series)}` : '',
+      foundText: Number.isFinite(Date.parse(tr.at))
+        ? t('collection.found_on', { date: new Date(tr.at).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }) }) : '',
+      story: _badgeText(tr.descs) || '',
+      extra: _weeklyTrophyLines(tr, lang),
+    }, document.activeElement);
+    _apiFetch('POST', `/api/me/weekly-trophies/${encodeURIComponent(tr.seriesId)}/seen`).catch(() => {});
+    tr.seen = true;
+  };
+  show();
 }
 
 /** Fiche détaillée d'un objet (#39) : grande image, nom, rareté, série/saison, date, quantité, histoire. */
@@ -2813,6 +2910,8 @@ async function _pushSave(retry) {
     _antibotRecipe = res.data.antibotRecipe === true;
     if (Array.isArray(res.data.badgesEarned) && res.data.badgesEarned.length) _onBadgesEarned(res.data.badgesEarned);
     if (Array.isArray(res.data.eventFinds) && res.data.eventFinds.length) _onEventFinds(res.data.eventFinds);
+    // Collection hebdomadaire complète (#100) : trophée attribué par le serveur à cette sauvegarde
+    if (Array.isArray(res.data.weeklyTrophies) && res.data.weeklyTrophies.length) _onWeeklyTrophies(res.data.weeklyTrophies);
     // Collection à chance croissante (#39) : objet tiré par le serveur, ajouté et annoncé comme un drop
     if (Array.isArray(res.data.collectionFinds) && res.data.collectionFinds.length) {
       Collection.addServerFinds(res.data.collectionFinds).forEach((f, i) => setTimeout(() => handleFindDrop(f), i * 600));
@@ -3145,6 +3244,7 @@ async function _syncAfterLogin(forceCloud = false) {
     if (typeof AntibotGate !== 'undefined') AntibotGate.refresh();     // vérification anti-bot en attente (#25 lot C : F5, autre appareil)
     _loadPendingDiscoveries();   // souvenirs d'événement découverts mais pas encore vus (#56 : F5, coupure, autre appareil)
     _loadSouvenirBonuses();      // bonus des souvenirs possédés (#81)
+    _loadWeeklyTrophies();       // trophées de collection complète (#100) : fragments en attente, fenêtre unique
     _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
   } catch (_) { /* silencieux */ }

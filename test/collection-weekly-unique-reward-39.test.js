@@ -117,7 +117,8 @@ test('case secrète : au-dessus des cartes, hors compteur, aucune donnée de ré
   assert.match(main, /const n = g\.items\.filter\(f => owned\(f\.id\)\)\.length;/);
   assert.match(main, /RarityUi\.summaryHtml\(g\.items\.map/);
   // Contenu réel seulement via le trophée attribué (#100) ; sinon textes génériques
-  assert.match(main, /const trophy = done \? _weeklyTrophy\(g\.series\) : null;/);
+  // (#100 livré : le trophée n'existe qu'après un 7/7 réel côté serveur, il fait foi sur la case)
+  assert.match(main, /const trophy = _weeklyTrophy\(g\.series\);\n  if \(trophy\) n = total;/);
   assert.match(main, /GameState\.weeklyTrophies/);
   // Fiche d'un objet de collection : plus de « Quantité » (un seul exemplaire)
   assert.doesNotMatch(main, /collection\.quantity/);
