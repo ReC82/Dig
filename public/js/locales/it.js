@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1388/1388 textes. Absents → français. */
+/* Italian (preview) : 1389/1389 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -793,7 +793,7 @@ I18n.registerLocale("it", {
  },
  "hud": {
   "c_bag": "Sacca (liv. {n})",
-  "c_balance": "Saldo",
+  "c_balance": "Saldo esatto",
   "c_boost": "Boost temporaneo (ancora {t})",
   "c_capped": "Limite raggiunto: +{v}% applicato.",
   "c_carry": "Riserva in attesa",
@@ -802,21 +802,22 @@ I18n.registerLocale("it", {
   "c_earned": "Guadagnate scavando (in totale)",
   "c_event": "Impostazione della stagione",
   "c_ex_base": "Monete del blocco",
-  "c_ex_carry": "Riserva dopo questo blocco: {v} moneta.",
+  "c_ex_carry": "Una parte inferiore a {v} viene conservata e aggiunta appena raggiunge {v}.",
   "c_ex_chest": "Il blocco attuale è un forziere: le sue ricompense sono estratte a sorte, senza questo calcolo.",
-  "c_ex_credited": "Monete accreditate ora",
+  "c_ex_credited": "Accreditato per questo blocco",
   "c_ex_mult": "Con i tuoi moltiplicatori ({m})",
-  "c_ex_part": "Oggetti da collezione (verso la riserva)",
+  "c_ex_part": "Oggetti da collezione",
   "c_ex_round": "{raw} → {v}",
   "c_ex_title": "Esempio con il blocco attuale",
   "c_ex_title_block": "Esempio: blocco «{block}»",
-  "c_extra_help": "Questo bonus in % è calcolato a parte. Vengono accreditate solo monete intere; la frazione resta in riserva per i blocchi successivi.",
+  "c_extra_help": "Questo bonus in % è calcolato a parte e accreditato al centesimo sul tuo saldo. Una parte inferiore a 0,01 viene conservata e aggiunta appena raggiunge 0,01.",
   "c_extra_title": "Bonus degli oggetti da collezione",
   "c_formula": "Monete di un blocco distrutto = monete del blocco × i tuoi moltiplicatori, arrotondate per eccesso.",
   "c_mult_title": "Moltiplicatori attivi",
   "c_mult_total": "Moltiplicatore totale",
   "c_relics": "Reliquie",
   "c_season": "Le monete pagano i potenziamenti della stagione. Il tuo saldo torna a 0 a ogni nuova stagione.",
+  "c_sub_help": "Una frazione inferiore a {v} moneta è in corso: verrà aggiunta al saldo appena raggiunge {v}.",
   "c_title": "Le tue monete",
   "cats": {
    "coffre": "Forziere",
@@ -1058,8 +1059,8 @@ I18n.registerLocale("it", {
   "relic_upgraded": "{name} livello {n}!",
   "save_conflict": "Progressi aggiornati dal server (altro dispositivo o intervento admin).",
   "skin_activated": "Skin attivata!",
-  "souvenir_coin_acc": "✨ +{part} (riserva {carry})",
-  "souvenir_coin_credit": "✨ +{part} → +{n} 💰",
+  "souvenir_coin_acc": "✨ {part}",
+  "souvenir_coin_credit": "✨ +{part} 💰",
   "souvenir_lt": "< {v}"
  },
  "pcard": {

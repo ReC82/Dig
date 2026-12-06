@@ -81,7 +81,7 @@ const HudSheets = (() => {
 
   /**
    * Décomposition des pièces : facteurs du moteur (Upgrades.getRewardMultiplier × boost), bonus
-   * « % de pièces » des souvenirs/trophées (crédités en pièces entières, fraction en réserve) et
+   * « % de pièces » des souvenirs/trophées (crédités au centime, #113 ; fraction < 0,01 gardée) et
    * exemple chiffré sur le bloc actuel, calculé comme la destruction du bloc (main.js).
    */
   function coinsModel(nowMs = Date.now()) {
@@ -105,21 +105,23 @@ const HudSheets = (() => {
     const pct = list.length ? MicroBonus.coinsPct(list, { block, cap: GameState.eventBonusCaps?.coinsPct, nowMs }) : 0;
     const souvenirs = _group(list.filter(b => !isTrophy(b)), 'coins_pct', block, nowMs, 'coinsPct');
     const trophies = _group(list.filter(isTrophy), 'coins_pct', block, nowMs, 'coinsPct');
-    const carry = Number(GameState.microCarry?.coins) || 0;
+    const sub = Number.isSafeInteger(GameState.coinSub) ? GameState.coinSub : 0;
     let example = null;
     if (cur && block && !block.isChest && cur.reward > 0) {
       const main = Math.ceil(cur.reward * mult);   // même expression que la destruction du bloc
       const part = pct > 0 ? cur.reward * mult * pct / 100 : 0;
-      const whole = Math.floor(carry + part + EPS);
-      example = { base: cur.reward, raw: cur.reward * mult, main, part, whole, credited: main + whole, carryAfter: Math.max(0, carry + part - whole) };
+      // Même quantification que le moteur (main.js _souvenirCoins → GameState.addMicroCoins)
+      const pv = GameState.previewMicroCoins(part * 1_000_000, sub);
+      example = { base: cur.reward, raw: cur.reward * mult, main, part, partCents: pv.cents,
+        creditedCents: main * 100 + pv.cents, fractional: part > 0 && Math.round(part * 1_000_000) % GameState.SUB_PER_CENT !== 0 };
     }
     return {
-      balance: GameState.coins, earned: GameState.stats?.totalCoinsEarned ?? 0,
+      balanceCents: GameState.coinsCents, sub, earned: GameState.stats?.totalCoinsEarned ?? 0,
       bagLevel, bagMult, bagSuspended: Upgrades.isEffectSuspended('bag'),
       relicPct, relics, eventMult, boostActive, boostMult, boostMs: boostActive ? GameState.coinBoost.expiresAt - nowMs : 0,
       dayActive, dayMult, dayMs: dayActive ? GameState.dayBoost.endsAt - nowMs : 0, dayPct: dayActive ? GameState.dayBoost.pct : 0,
       mult, pct, souvenirs, trophies, capped: GameState.normAmount(souvenirs.value + trophies.value) > pct + EPS,
-      carry, example, chest: !!block?.isChest,
+      example, chest: !!block?.isChest,
       blockName: block && typeof Blocks.displayName === 'function' ? Blocks.displayName(block) : null,
     };
   }
@@ -298,7 +300,9 @@ const HudSheets = (() => {
 
   function coinsHtml(m) {
     const block = (typeof Blocks !== 'undefined' && Blocks.current) ? Blocks.current.type : null;
-    const head = `<ul class="hud-rows">${row(`<b>${esc(t('hud.c_balance'))}</b>`, `<b class="hud-coins">${int(m.balance)}</b>`, 'hud-row-total')}`
+    // Solde exact au centime (#113) ; la fraction < 0,01 en cours n'apparaît que dans l'aide « ? » repliée
+    const subTip = m.sub > 0 ? ['csub', esc(t('hud.c_sub_help', { v: NumFmt.exact(0.01) }))] : null;
+    const head = `<ul class="hud-rows">${row(`<b>${esc(t('hud.c_balance'))}</b>`, `<b class="hud-coins">${esc(NumFmt.coinsExact(m.balanceCents))}</b>`, 'hud-row-total', subTip)}`
       + `${row(esc(t('hud.c_earned')), int(m.earned))}</ul>`;
     const f = [
       row(`🎒 ${esc(t('hud.c_bag', { n: m.bagLevel }))}`, `${mult(m.bagMult)}${m.bagSuspended ? ` ${muted(`(${esc(t('hud.p_suspended'))})`)}` : ''}`),
@@ -316,8 +320,7 @@ const HudSheets = (() => {
     if (owned) {
       const actv = m.souvenirs.active + m.trophies.active;
       svHtml = card(`✨ ${esc(t('hud.c_extra_title'))}`,
-        `<ul class="hud-rows">${row(esc(t('hud.p_coll_count', { a: actv, n: owned })), `+${num(m.pct)} %`, '', ['cextra', esc(t('hud.c_extra_help'))])}`
-        + `${row(esc(t('hud.c_carry')), esc(t('hud.c_carry_v', { v: num(m.carry) })))}</ul>`
+        `<ul class="hud-rows">${row(esc(t('hud.p_coll_count', { a: actv, n: owned })), `+${num(m.pct)} %`, '', ['cextra', esc(t('hud.c_extra_help'))])}</ul>`
         + (m.capped ? note(esc(t('hud.c_capped', { v: num(m.pct) }))) : '')
         + bonusList('coins', [m.souvenirs, m.trophies], block, ' %'), 'coll');
     }
@@ -326,9 +329,9 @@ const HudSheets = (() => {
       const e = m.example;
       const lines = [row(esc(t('hud.c_ex_base')), int(e.base)), row(esc(t('hud.c_ex_mult', { m: mult(m.mult) })), esc(t('hud.c_ex_round', { raw: num(e.raw), v: int(e.main) })))];
       if (e.part > 0) lines.push(row(`✨ ${esc(t('hud.c_ex_part'))}`, `+${num(e.part)}`));
-      lines.push(row(`<b>${esc(t('hud.c_ex_credited'))}</b>`, `<b class="hud-coins">${int(e.credited)}</b>`, 'hud-row-total'));
+      lines.push(row(`<b>${esc(t('hud.c_ex_credited'))}</b>`, `<b class="hud-coins">${esc(NumFmt.coinsExact(e.creditedCents))}</b>`, 'hud-row-total'));
       ex = card(esc(m.blockName ? t('hud.c_ex_title_block', { block: m.blockName }) : t('hud.c_ex_title')), `<ul class="hud-rows">${lines.join('')}</ul>`
-        + (e.part > 0 ? note(esc(t('hud.c_ex_carry', { v: num(e.carryAfter) }))) : ''), 'ex');
+        + (e.fractional ? note(esc(t('hud.c_ex_carry', { v: NumFmt.exact(0.01) }))) : ''), 'ex');
     } else if (m.chest) {
       ex = note(esc(t('hud.c_ex_chest')));
     }

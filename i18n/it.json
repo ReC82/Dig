@@ -4676,11 +4676,11 @@
    "at": "2026-12-06T05:43:27.793Z"
   },
   "hud.c_balance": {
-   "text": "Saldo",
-   "src": "a89a4a432b96",
+   "text": "Saldo esatto",
+   "src": "0a58c78a4d3c",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #108, relu)",
-   "at": "2026-12-06T05:43:27.793Z"
+   "by": "claude-opus-5-5 (session #113, relu)",
+   "at": "2026-12-06T19:02:17.269Z"
   },
   "hud.c_boost": {
    "text": "Boost temporaneo (ancora {t})",
@@ -4739,11 +4739,11 @@
    "at": "2026-12-06T05:43:27.793Z"
   },
   "hud.c_ex_carry": {
-   "text": "Riserva dopo questo blocco: {v} moneta.",
-   "src": "db80cf5d64c4",
+   "text": "Una parte inferiore a {v} viene conservata e aggiunta appena raggiunge {v}.",
+   "src": "248f34f4f242",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #108, relu)",
-   "at": "2026-12-06T05:43:27.793Z"
+   "by": "claude-opus-5-5 (session #113, relu)",
+   "at": "2026-12-06T19:02:17.270Z"
   },
   "hud.c_ex_chest": {
    "text": "Il blocco attuale è un forziere: le sue ricompense sono estratte a sorte, senza questo calcolo.",
@@ -4753,11 +4753,11 @@
    "at": "2026-12-06T05:43:27.793Z"
   },
   "hud.c_ex_credited": {
-   "text": "Monete accreditate ora",
-   "src": "b7ef0e1386a3",
+   "text": "Accreditato per questo blocco",
+   "src": "f58a5d2a9d8c",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #108, relu)",
-   "at": "2026-12-06T05:43:27.793Z"
+   "by": "claude-opus-5-5 (session #113, relu)",
+   "at": "2026-12-06T19:02:17.270Z"
   },
   "hud.c_ex_mult": {
    "text": "Con i tuoi moltiplicatori ({m})",
@@ -4767,11 +4767,11 @@
    "at": "2026-12-06T05:43:27.793Z"
   },
   "hud.c_ex_part": {
-   "text": "Oggetti da collezione (verso la riserva)",
-   "src": "f548b31f28fb",
+   "text": "Oggetti da collezione",
+   "src": "09753ab373ae",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #108, relu)",
-   "at": "2026-12-06T05:43:27.793Z"
+   "by": "claude-opus-5-5 (session #113, relu)",
+   "at": "2026-12-06T19:02:17.270Z"
   },
   "hud.c_ex_round": {
    "text": "{raw} → {v}",
@@ -4795,11 +4795,11 @@
    "at": "2026-12-06T10:49:12.720Z"
   },
   "hud.c_extra_help": {
-   "text": "Questo bonus in % è calcolato a parte. Vengono accreditate solo monete intere; la frazione resta in riserva per i blocchi successivi.",
-   "src": "183675413d25",
+   "text": "Questo bonus in % è calcolato a parte e accreditato al centesimo sul tuo saldo. Una parte inferiore a 0,01 viene conservata e aggiunta appena raggiunge 0,01.",
+   "src": "c47d1f6671ac",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #108, relu)",
-   "at": "2026-12-06T05:43:27.793Z"
+   "by": "claude-opus-5-5 (session #113, relu)",
+   "at": "2026-12-06T19:02:17.270Z"
   },
   "hud.c_extra_title": {
    "text": "Bonus degli oggetti da collezione",
@@ -4842,6 +4842,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #108, relu)",
    "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_sub_help": {
+   "text": "Una frazione inferiore a {v} moneta è in corso: verrà aggiunta al saldo appena raggiunge {v}.",
+   "src": "a3288e5c0e01",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #113, relu)",
+   "at": "2026-12-06T19:02:17.270Z"
   },
   "hud.c_title": {
    "text": "Le tue monete",
@@ -6223,18 +6230,18 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "notif.souvenir_coin_acc": {
-   "text": "✨ +{part} (riserva {carry})",
-   "src": "d20893ef5601",
+   "text": "✨ {part}",
+   "src": "dd3cc9ef2d07",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #81)",
-   "at": "2026-12-05T15:09:48.149Z"
+   "by": "claude-opus-5-5 (session #113, relu)",
+   "at": "2026-12-06T19:02:17.270Z"
   },
   "notif.souvenir_coin_credit": {
-   "text": "✨ +{part} → +{n} 💰",
-   "src": "a0e23c303805",
+   "text": "✨ +{part} 💰",
+   "src": "3095ea40f90f",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #81)",
-   "at": "2026-12-05T15:09:48.152Z"
+   "by": "claude-opus-5-5 (session #113, relu)",
+   "at": "2026-12-06T19:02:17.270Z"
   },
   "notif.souvenir_lt": {
    "text": "< {v}",

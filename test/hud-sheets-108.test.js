@@ -116,7 +116,7 @@ test('pièces : sac, relique, boost, souvenir en % avec report = crédit réel d
   c.R.applyBonuses();
   const now = Date.now();
   c.GS.coinBoost = { multiplier: 2, expiresAt: now + 90_000 };
-  c.GS.microCarry.coins = 0.9;
+  c.GS.coinSub = 9000;   // 0,009 pièce en cours (#113)
   c.Blocks.current = { type: pierre, reward: 13 };
   c.GS.setEventBonuses([bonus('coins_pct', 0.5, { type: 'all' }, { source: { eventId: 'noel_2026', itemId: 'objet_a' } })], null);
   const m = c.H.coinsModel(now);
@@ -127,19 +127,22 @@ test('pièces : sac, relique, boost, souvenir en % avec report = crédit réel d
   assert.strictEqual(m.boostActive, true);
   assert.ok(m.boostMs > 0 && m.boostMs <= 90_000);
   assert.strictEqual(m.pct, 0.5);
-  // Destruction du bloc (main.js) : ceil(base × mult × boost) + pièces entières du report des souvenirs
+  // Destruction du bloc (main.js) : ceil(base × mult × boost) + part des souvenirs créditée au centime (#113),
+  // avec la fraction < 0,01 déjà en cours (même calcul que GameState.addMicroCoins)
   const main = Math.ceil(13 * mult);
   const part = 13 * mult * 0.5 / 100;
-  const whole = Math.floor(0.9 + part + 1e-9);
+  const cents = Math.floor((9000 + Math.round(part * 1e6)) / 10000);
   assert.strictEqual(m.example.main, main);
-  assert.strictEqual(m.example.whole, whole);
-  assert.strictEqual(m.example.credited, main + whole);
-  assert.ok(m.example.carryAfter >= 0 && m.example.carryAfter < 1);
+  assert.strictEqual(m.example.partCents, cents);
+  assert.strictEqual(m.example.creditedCents, main * 100 + cents);
+  c.GS.addCoins(main);
+  assert.strictEqual(c.GS.addMicroCoins(part * 1e6), cents);
+  assert.strictEqual(c.GS.coinsCents, main * 100 + cents);
   // Aucun bonus : exemple = récompense affichée sous le bloc
   const c2 = client();
   c2.Blocks.current = { type: pierre, reward: 7 };
   const m2 = c2.H.coinsModel();
-  assert.strictEqual(m2.example.credited, 7);
+  assert.strictEqual(m2.example.creditedCents, 700);
   assert.strictEqual(m2.pct, 0);
   assert.strictEqual(m2.souvenirs.owned, 0);
 });

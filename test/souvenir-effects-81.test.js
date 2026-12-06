@@ -219,14 +219,20 @@ test('serveur : borne anti-bot, route joueur, résumé /api/events ; jeu : entr�
   // Pièces : report des fractions (fonction réelle du jeu, extraite de main.js)
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   const fn = main.slice(main.indexOf('async function _loadSouvenirBonuses'), main.indexOf('async function _loadPendingDiscoveries'));
-  const c2 = { MicroBonus, Math, Number, GameState: { eventBonuses: [{ kind: 'coins_pct', value: 0.5, target: { type: 'all' }, schedule: {} }], eventBonusCaps: { coinsPct: 2 }, getCoinBoostMultiplier: () => 1, microCarry: { coins: 0 } },
-    Upgrades: { getRewardMultiplier: () => 1 }, document: { hidden: true } };
+  // #113 : portefeuille réel (centimes + fraction < 0,01), plus de réserve de pièces entières
+  const GS = ctx.GS;
+  GS.eventBonuses = [{ kind: 'coins_pct', value: 0.5, target: { type: 'all' }, schedule: {} }];
+  GS.eventBonusCaps = { damage: 0, coinsPct: 2, chargeSavePct: 0 };
+  GS.coinsCents = 0; GS.coinSub = 0;
+  const c2 = { MicroBonus, Math, Number, GameState: GS, Upgrades: { getRewardMultiplier: () => 1 }, document: { hidden: true } };
   vm.createContext(c2);
   vm.runInContext(`${fn.replace(/^if \(typeof setInterval.*$/m, '')}\nthis.f = _souvenirCoins;`, c2);
   let extra = 0;
-  for (let k = 0; k < 1000; k++) extra += c2.f(5, { id: 'pierre', category: 'pierre' }).whole;
-  assert.strictEqual(extra, 25, '+0,5 % de 5 000 pièces = 25, jamais +1 par bloc');
-  assert.strictEqual(c2.f(0, { category: 'coffre' }).whole, 0);
+  for (let k = 0; k < 1000; k++) extra += c2.f(5, { id: 'pierre', category: 'pierre' }).cents;
+  assert.strictEqual(extra, 2500, '+0,5 % de 5 000 pièces = 25,00, jamais arrondi vers le haut à chaque bloc');
+  assert.strictEqual(GS.coinsCents, 2500);
+  assert.strictEqual(GS.coinSub, 0);
+  assert.strictEqual(c2.f(0, { category: 'coffre' }).cents, 0);
   // #68 (06/12) : le bonus du jour des missions s'ajoute à la même chaîne (facteur distinct, commentaire possible)
-  assert.match(main, /const sc = _souvenirCoins\(baseReward, type\);\n(?:\s*\/\/[^\n]*\n)?\s+const reward = Math\.ceil\(baseReward \* Upgrades\.getRewardMultiplier\(\) \* GameState\.getCoinBoostMultiplier\(\) \* _dayBoostMult\(\)\) \+ sc\.whole;/);
+  assert.match(main, /const sc = _souvenirCoins\(baseReward, type\);\n(?:\s*\/\/[^\n]*\n)*\s+const reward = Math\.ceil\(baseReward \* Upgrades\.getRewardMultiplier\(\) \* GameState\.getCoinBoostMultiplier\(\) \* _dayBoostMult\(\)\);/);
 });

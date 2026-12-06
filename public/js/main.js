@@ -594,7 +594,9 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 // ── Rendu stats ───────────────────────────────────────────────────────────────
 
 function renderStats() {
-  elCoins.textContent  = GameState.coins;
+  // Barre du haut : format court (68K, 1,68M) ; le montant exact au centime est dans la fiche Pièces (#113)
+  elCoins.textContent  = NumFmt.coinsCompact(GameState.coinsCents);
+  elCoins.title        = NumFmt.coinsExact(GameState.coinsCents);
   elGems.textContent   = GameState.gems;
   elRelics.textContent = GameState.relicFragments;
   elDepth.textContent  = t('stats.depth_val', { n: GameState.depth });
@@ -909,7 +911,7 @@ function renderShopChests() {
   for (const def of Balance.SHOP_CHESTS) {
     const bought    = GameState.shopChestsBought[def.id] ?? 0;
     const maxed     = def.maxPerSeason !== null && bought >= def.maxPerSeason;
-    const canAfford = !maxed && GameState.coins >= def.cost;
+    const canAfford = !maxed && GameState.canAfford(def.cost);
 
     const card = document.createElement('div');
     card.className = `shop-chest-card${canAfford ? ' can-afford' : ''}${maxed ? ' maxed' : ''}`;
@@ -963,7 +965,7 @@ async function openShopChest(chestId) {
   if (!def) return;
 
   // Validation préventive côté client (évite un aller-retour inutile)
-  if (GameState.coins < def.cost) return;
+  if (!GameState.canAfford(def.cost)) return;
   const bought = GameState.shopChestsBought[chestId] ?? 0;
   if (def.maxPerSeason !== null && bought >= def.maxPerSeason) return;
 
@@ -989,7 +991,7 @@ async function openShopChest(chestId) {
     }
 
     // Appliquer l'état retourné par le serveur (source de vérité)
-    GameState.coins          = data.newCoins;
+    _applyServerCoins(data);
     GameState.relicFragments = data.newRelicFragments;
     GameState.shopChestsBought[chestId] = data.boughtThisSeason;
     if (Number.isInteger(data.cost)) def.cost = data.cost;
@@ -999,8 +1001,7 @@ async function openShopChest(chestId) {
   } else {
     // ── Mode anonyme : tirage côté client, avec la table publiée par le serveur ──
     if (!def.table && !(await _loadChestCatalog())) { showAchievement('❌', t('ui.shop_chest_error')); return; }
-    if (GameState.coins < def.cost) return;
-    GameState.spendCoins(def.cost);
+    if (!GameState.spendCoins(def.cost)) return;
     GameState.shopChestsBought[chestId] = bought + 1;
     reward = _rollShopChestClient(chestId, def);
   }
@@ -1325,39 +1326,41 @@ function _dayBoostMult() {
 }
 
 /**
- * Pièces en plus d'un bloc détruit (bonus « % de pièces » des souvenirs, sans plafond de cumul) : la fraction est
- * reportée sur les blocs suivants, jamais arrondie vers le haut (+0,2 % sur 5 pièces ≠ +1 pièce). Le
- * report est SAUVEGARDÉ (GameState.microCarry, 05/12) : rien n'est perdu au F5 ni en changeant d'appareil.
- * @returns {{ part: number, whole: number, carry: number }} gain calculé du bloc, pièces entières
- *          créditées maintenant, fraction restant en réserve (toujours < 1)
+ * Pièces en plus d'un bloc détruit (bonus « % de pièces » des souvenirs et trophées, sans plafond de cumul) :
+ * le gain combiné (Sac × reliques × boosts × bonus du jour × %) est calculé en UNE fois, puis converti en
+ * millionièmes de pièce (#113) : les centimes atteints sont crédités tout de suite dans le solde
+ * (10 + 1 % = 10,10), la fraction plus petite que 0,01 reste dans GameState.coinSub (sauvegardée) et
+ * s'ajoute dès qu'elle atteint un centime. Jamais d'arrondi vers le haut, rien de perdu au F5.
+ * @returns {{ part: number, cents: number }} gain calculé du bloc (pièces), centimes crédités maintenant
  */
 function _souvenirCoins(baseReward, type) {
   const pct = MicroBonus.coinsPct(GameState.eventBonuses, { block: type, cap: GameState.eventBonusCaps.coinsPct });
-  if (!(pct > 0) || !(baseReward > 0)) return { part: 0, whole: 0, carry: GameState.microCarry.coins };
+  if (!(pct > 0) || !(baseReward > 0)) return { part: 0, cents: 0 };
   const day = typeof GameState.getDayBoostMultiplier === 'function' ? GameState.getDayBoostMultiplier() : 1;   // 🎁 #68
   const part = baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * day * pct / 100;
-  let carry = (Number(GameState.microCarry.coins) || 0) + part;
-  const whole = Math.floor(carry + 1e-9);
-  carry = Math.max(0, carry - whole);
-  GameState.microCarry.coins = carry < 1 ? carry : 0;
-  return { part, whole, carry: GameState.microCarry.coins };
+  return { part, cents: GameState.addMicroCoins(part * 1_000_000) };
 }
 
 /**
- * Gain des souvenirs affiché pendant le minage (05/12) : UNE seule étiquette ✨ pour la somme des bonus
- * de pièces des souvenirs (distincte du Sac et des boosts, déjà dans le « +N 💰 »), au plus 2 décimales.
- * Jamais « +0,00 » : sous 0,01, « < 0,01 » ; la réserve explique que la fraction n'est pas perdue.
+ * Gain des souvenirs affiché pendant le minage : UNE seule étiquette ✨ pour la part des bonus « % de
+ * pièces » (distincte du Sac et des boosts, déjà dans le « +N 💰 »). Montant réellement crédité au centime
+ * (« ✨ +0,10 ») ; sous 0,01, « ✨ < 0,01 » sans jamais afficher « +0 » (#113).
  */
 let _souvenirFloatMs = 0;
 function _souvenirCoinFloat(sc, cx, cy) {
   if (!(sc.part > 0)) return;
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  if (!sc.whole && now - _souvenirFloatMs < 400) return;   // pression de clics : pas d'empilement d'étiquettes
+  if (!sc.cents && now - _souvenirFloatMs < 400) return;   // pression de clics : pas d'empilement d'étiquettes
   _souvenirFloatMs = now;
-  const part = sc.part >= 0.005 ? NumFmt.exact(sc.part) : t('notif.souvenir_lt', { v: NumFmt.exact(0.01) });
-  const text = sc.whole > 0 ? t('notif.souvenir_coin_credit', { part, n: sc.whole })
-    : t('notif.souvenir_coin_acc', { part, carry: NumFmt.exact(Math.floor(sc.carry * 100) / 100) });
+  const text = sc.cents > 0 ? t('notif.souvenir_coin_credit', { part: NumFmt.coinsExact(sc.cents) })
+    : t('notif.souvenir_coin_acc', { part: t('notif.souvenir_lt', { v: NumFmt.exact(0.01) }) });
   spawnFloatText(text, 'coin coin-souvenir', cx - 10, cy - 52);
+}
+
+/** Solde renvoyé par le serveur (coffre acheté, mission déjà payée) : centimes exacts si fournis (#113). */
+function _applyServerCoins(data) {
+  if (Number.isSafeInteger(data?.newCoinsCents) && data.newCoinsCents >= 0) GameState.coinsCents = data.newCoinsCents;
+  else GameState.coins = data?.newCoins ?? 0;
 }
 
 async function _loadPendingDiscoveries() {
@@ -1576,17 +1579,14 @@ function _souvenirBonusSummary(d, lang) {
       .map(f => `<li>${escapeHtml(MicroBonus.describe({ kind: f.kind, value: f.all / 100, target: f.target, schedule: {} }, lang))}`
         + `${f.sched ? ` <span class="souvenir-bonus-sched">${escapeHtml(t('events.bonus_part_sched', { v: fmt(f.sched / 100) }))}</span>` : ''}</li>`).join('');
     const saved = Number(GameState.pickaxe?.saved) || 0;
-    const carry = Number(GameState.microCarry?.coins) || 0;
     const evRows = groups.map(g => `<li class="souvenir-bonus-ev"><b>${escapeHtml(g.ev.icon || '')} ${escapeHtml(_badgeText(g.ev.names))}</b> · ${g.items.length}<ul>`
       + g.items.map(it => `<li><b>${escapeHtml(_badgeText(it.names))}</b> — ${escapeHtml(MicroBonus.describeWithState(it.bonus, lang, Date.now()))}</li>`).join('')
       + '</ul></li>').join('');
     body = `<p class="badges-note">${escapeHtml(t('events.bonus_count', { n: owned.length }))} ${escapeHtml(t('events.bonus_now', { dmg: fmt(dmg), coins: fmt(coins) }))}`
       + `${save > 0 ? ` ${escapeHtml(t('events.bonus_now_save', { save: fmt(save) }))}` : ''}</p>`
       + `<p class="badges-note"><b>${escapeHtml(t('events.bonus_families'))}</b></p><ul class="souvenir-bonus-families">${famRows}</ul>`
-      + (saved > 0 || carry >= 0.01 ? `<p class="badges-note">${escapeHtml([
-        ...(saved > 0 ? [t('events.bonus_saved', { n: saved })] : []),
-        ...(carry >= 0.01 ? [t('events.bonus_carry', { v: fmt(Math.floor(carry * 100) / 100) })] : []),
-      ].join(' · '))}</p>` : '')
+      // Plus de « réserve » de pièces (#113) : la part des souvenirs est créditée au centime dans le solde
+      + (saved > 0 ? `<p class="badges-note">${escapeHtml(t('events.bonus_saved', { n: saved }))}</p>` : '')
       + `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_list'))}</summary><ul>${evRows}</ul></details>`;
   }
   return `<section class="souvenir-bonus" id="souvenir-bonus"><h3 class="collection-series-title">${escapeHtml(t('events.bonus_title'))}</h3>${body}`
@@ -2839,7 +2839,7 @@ async function _claimLiveMission(idx, btn) {
   }
   if (data.replayed) {
     // Déjà réclamée (autre onglet ou appareil) : l'état du serveur fait foi
-    GameState.coins = data.newCoins;
+    _applyServerCoins(data);
     GameState.gems  = data.newGems;
   } else {
     // Gains locaux faits pendant la requête conservés : on ajoute seulement la récompense
@@ -5210,7 +5210,7 @@ function _guestFormNoteHtml(tab) {
   if (!DigGuest.hasProgress(local)) return '';
   const v = DigGuest.values(local);
   const key = tab === 'register' ? 'guest.form_register_note' : 'guest.form_login_note';
-  return `<p class="account-hint guest-form-note" id="acc-guest-note">💾 ${escapeHtml(t(key, { coins: v.coins.toLocaleString(I18n.getCurrent()), depth: v.depth }))}</p>`;
+  return `<p class="account-hint guest-form-note" id="acc-guest-note">💾 ${escapeHtml(t(key, { coins: NumFmt.coinsExact(Math.round(v.coins * 100)), depth: v.depth }))}</p>`;
 }
 
 /**
@@ -6168,9 +6168,11 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     // ── Bloc normal ────────────────────────────────────────────────────────
     const sc = _souvenirCoins(baseReward, type);
     // 🎁 Bonus du jour des missions (#68) : même chaîne que le boost ×2 (#47), jamais sur coffres, gemmes ni hors ligne
-    const reward = Math.ceil(baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * _dayBoostMult()) + sc.whole;
+    // Gain principal inchangé (entier, #113 : ni barème ni arrondi modifiés) ; la part des souvenirs est déjà
+    // créditée au centime par _souvenirCoins (statistique « pièces gagnées » : pièces entières, sans perte)
+    const reward = Math.ceil(baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * _dayBoostMult());
     GameState.addCoins(reward);
-    GameState.recordDestroy(reward, type);
+    GameState.recordDestroy(reward + GameState.earnedFromCents(sc.cents), type);
 
     spawnFloatText(t('notif.coin_float', { amount: reward }), 'coin', cx + 14, cy - 24);
     _souvenirCoinFloat(sc, cx, cy);   // ✨ unique : part des souvenirs, réserve ou pièce créditée (#81, 05/12)

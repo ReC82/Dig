@@ -27,6 +27,9 @@
  *         + pickaxe { charges, at, depleted, capLevel, speedLevel, fullHits, refilled, refillCoins }
  *         facultatif (#71 : pioche à charges ; absent = réserve pleine à l'activation, niveaux 0 —
  *         sans changement de version)
+ *         + coinsCents, coinSub, walletV: 2 (#113 : portefeuille au centime réel ; `coins` = coinsCents / 100
+ *         gardé pour les anciens lecteurs ; ancien reliquat microCarry converti une fois, puis écrit à 0 —
+ *         sans changement de version, voir GameState.walletFromSave)
  */
 const Save = {
 
@@ -51,7 +54,7 @@ const Save = {
     return {
       saveVersion:  this.SAVE_VERSION,
       lastSaveTime,
-      coins:        GameState.coins,
+      ...GameState.walletFields(GameState.coinsCents, GameState.coinSub),   // portefeuille au centime (#113)
       gems:         GameState.gems,
       depth:        GameState.depth,
       pickaxeLevel: GameState.pickaxeLevel,
@@ -65,7 +68,7 @@ const Save = {
       coinBoost:    { ...GameState.coinBoost },
       monetization:   { ...GameState.monetization },
       pickaxe:        { ...GameState.pickaxe },
-      microCarry:     { coins: GameState.microCarry.coins },   // fraction de pièces des souvenirs (#81, 05/12)
+      microCarry:     { coins: 0 },   // ancien reliquat (#81) : converti en centimes + coinSub depuis #113
       relicFragments:   GameState.relicFragments,
       relics:           { ...GameState.relics },
       shopChestsBought: { ...GameState.shopChestsBought },
@@ -133,7 +136,8 @@ const Save = {
   _applyParsed(data) {
     this.loadedSaveTime = data.lastSaveTime ?? null;
 
-    GameState.coins        = data.coins        ?? 0;
+    // Portefeuille au centime (#113) : ancien reliquat microCarry converti UNE fois (pièces + centimes + coinSub)
+    { const w = GameState.walletFromSave(data); GameState.coinsCents = w.cents; GameState.coinSub = w.sub; }
     GameState.gems         = data.gems          ?? 0;
     GameState.depth        = data.depth         ?? 1;
     GameState.pickaxeLevel = data.pickaxeLevel  ?? 1;
@@ -154,6 +158,7 @@ const Save = {
     const s = data.stats ?? {};
     GameState.stats.blocksDestroyed     = s.blocksDestroyed     ?? 0;
     GameState.stats.totalCoinsEarned    = s.totalCoinsEarned    ?? 0;
+    GameState.stats.earnedCentsCarry    = Number.isSafeInteger(s.earnedCentsCarry) && s.earnedCentsCarry >= 0 && s.earnedCentsCarry < 100 ? s.earnedCentsCarry : 0;   // #113
     GameState.stats.gemsFound           = s.gemsFound           ?? 0;
     GameState.stats.chestsFound         = s.chestsFound         ?? 0;
     GameState.stats.totalUpgradesBought = s.totalUpgradesBought ?? 0;
@@ -174,8 +179,8 @@ const Save = {
     GameState.relicFragments = data.relicFragments ?? 0;
 
     GameState.pickaxe = Save.pickaxeFrom(data.pickaxe);
-    // Fraction de pièces des souvenirs (#81, 05/12) : reprise exacte après F5 ou sur un autre appareil, toujours < 1
-    { const c = Number(data.microCarry?.coins); GameState.microCarry = { coins: Number.isFinite(c) && c >= 0 && c < 1 ? c : 0 }; }
+    // Ancien reliquat de pièces (#81) : déjà intégré au portefeuille ci-dessus (#113), jamais recompté
+    GameState.microCarry = { coins: 0 };
 
     const scb = data.shopChestsBought ?? {};
     GameState.shopChestsBought.simple  = scb.simple  ?? 0;
@@ -265,6 +270,7 @@ const Save = {
     GameState.monetization = { adLastWatched: 0, pickaxeSkin: null };
     GameState.pickaxe      = Save.pickaxeFrom(null);
     GameState.microCarry   = { coins: 0 };
+    GameState.coinSub      = 0;
     GameState.seasonStats  = { seasonId: 0, maxDepth: 0, manualBlocks: 0, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
     GameState.blockSeed    = 0;
     GameState.blockSeq     = 0;

@@ -259,7 +259,7 @@ const Upgrades = {
     if (this.isPurchaseSuspended(id)) return false;
     const cost = this.getCost(id);
     if (!cost) return false;
-    if (cost.coins > 0 && GameState.coins < cost.coins) return false;
+    if (cost.coins > 0 && !GameState.canAfford(cost.coins)) return false;   // centimes entiers (#113)
     if (cost.gems  > 0 && GameState.gems  < cost.gems)  return false;
     return true;
   },
@@ -268,7 +268,7 @@ const Upgrades = {
     if (!this.canAfford(id)) return false;
 
     const cost = this.getCost(id);
-    if (cost.coins > 0) GameState.spendCoins(cost.coins);
+    if (cost.coins > 0 && !GameState.spendCoins(cost.coins)) return false;
     if (cost.gems  > 0) GameState.spendGems(cost.gems);
 
     if (id === 'pickaxe') {

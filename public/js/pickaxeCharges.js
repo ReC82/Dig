@@ -170,7 +170,7 @@ const PickaxeCharges = {
     const nominal = Math.round(cap * pct / 100);
     const add = Math.min(room, nominal);
     const cost = this.refillCost(add);
-    return { pct, add, nominal, fill: nominal >= room, cost, affordable: add > 0 && GameState.coins >= cost };
+    return { pct, add, nominal, fill: nominal >= room, cost, affordable: add > 0 && GameState.canAfford(cost) };
   },
 
   /**
@@ -207,7 +207,7 @@ const PickaxeCharges = {
     if (!o.affordable || !(o.cost <= maxCost)) return null;
     const p = GameState.pickaxe;
     const cap = this.capacity();
-    GameState.spendCoins(o.cost);
+    if (!GameState.spendCoins(o.cost)) return null;   // fonds comparés en centimes (#113)
     // Compléter la réserve : la fraction de charge en cours de recharge (< 1) est offerte, la réserve
     // affiche bien son maximum ; seules les charges entières sont facturées et comptées.
     p.charges = o.fill ? Math.max(p.charges, cap) : Math.min(cap, p.charges + o.add);

@@ -299,7 +299,8 @@ test('liaison : PKCE + state, scope identify, jeton révoqué et jamais stocké,
     assert.strictEqual(c1.data.delivered + c2.data.delivered, 1, JSON.stringify([c1.data, c2.data]));
     assert.strictEqual((await a.req('POST', '/api/me/discord/collect', {})).data.delivered, 0);
     const after = JSON.parse(d.prepare('SELECT data FROM user_saves WHERE user_id = ?').get(alice.id).data);
-    assert.deepStrictEqual(after, { ...save, relicFragments: 3 });
+    // Portefeuille au centime (#113) : la sauvegarde est écrite au format 2 (mêmes pièces, champs exacts ajoutés)
+    assert.deepStrictEqual(after, { ...save, relicFragments: 3, coinsCents: save.coins * 100, coinSub: 0, walletV: 2, microCarry: { coins: 0 } });
 
     // Rejouer le retour (state à usage unique) : refusé, rien de plus.
     assert.strictEqual(resultOf((await a.get(a.lastCallback)).location), 'expired');
