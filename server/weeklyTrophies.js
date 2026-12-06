@@ -369,7 +369,7 @@ function adminView() {
 }
 
 module.exports = {
-  init, mode, setMode, fragmentsSetting, setFragments, weeklySeries, trophyFor, evaluate, forPlayer, bonuses, ownedEffects,
+  init, mode, setMode, fragmentsSetting, setFragments, weeklySeries, trophyFor, evaluate, ownedLegit: _ownedLegit, forPlayer, bonuses, ownedEffects,
   pendingDelivery, deliverInto, markSeen, retroAudit, simulate, adminView, TrophyError,
   MODE_KEY, FRAGMENTS_KEY, DEFAULT_FRAGMENTS, MAX_FRAGMENTS, VERSION, EFFECT_V1,
 };

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-fiche-joueur-classement",
+  "ticket": 107,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🪪",
+  "link": "season",
+  "audience": "all",
+  "titles": {
+    "fr": "Touche un joueur du classement pour voir sa fiche",
+    "en": "Tap a player in the leaderboard to see their card",
+    "nl": "Tik op een speler in het klassement om de spelerskaart te zien",
+    "es": "Toca a un jugador de la clasificación para ver su ficha"
+  },
+  "summaries": {
+    "fr": "Dans l'onglet Saison, touche le pseudo d'un joueur : sa fiche s'ouvre avec son rang, ses blocs de la saison, sa pioche, ses collections, ses bonus et ses badges. Ton e-mail et tes soldes restent privés. Retour au même endroit du classement en un geste.",
+    "en": "In the Season tab, tap a player's name: their card opens with their rank, season blocks, pickaxe, collections, bonuses and badges. Your email and balances stay private. One tap brings you back to the same spot in the leaderboard.",
+    "nl": "Tik in het tabblad Seizoen op de naam van een speler: de spelerskaart toont rang, blokken van het seizoen, houweel, collecties, bonussen en badges. Je e-mail en saldi blijven privé. Met één tik ben je terug op dezelfde plek.",
+    "es": "En la pestaña Temporada, toca el nombre de un jugador: verás su puesto, sus bloques, su pico, sus colecciones, sus bonificaciones y sus insignias. Tu correo y tus saldos siguen privados. Un toque te devuelve al mismo lugar."
+  }
+}

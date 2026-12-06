@@ -4070,14 +4070,209 @@ function _leaderboardHtml(data) {
       const medal  = row.rank >= 1 && row.rank <= 3 ? _medalHtml(row.rank) : `#${escapeHtml(row.rank)}`;
       const league = row.league ? `<span class="lb-league">${escapeHtml(row.league.icon)}</span>` : '';
       const isMe   = _account && row.username === _account.username;
-      return `<div class="lb-row${isMe ? ' lb-row-me' : ''}">
+      // Ligne entière cliquable (#107) : fiche publique par identifiant stable (un renommage ne casse rien)
+      const tag    = row.userId ? 'button' : 'div';
+      const open   = row.userId ? ` type="button" data-player-id="${escapeHtml(row.userId)}" aria-label="${escapeHtml(t('pcard.open', { name: row.username }))}"` : '';
+      return `<${tag} class="lb-row${isMe ? ' lb-row-me' : ''}${row.userId ? ' lb-row-btn' : ''}"${open}>
         <span class="lb-rank">${medal}</span>
         <span class="lb-name">${league}${escapeHtml(row.username)}</span>
         <span class="lb-blocks" title="${escapeHtml(t('season.blocks_label'))}">${escapeHtml(row.manualBlocks)}<span class="sr-only"> ${t('season.blocks_label')}</span></span>
         <span class="lb-depth">${t('season.last.depth', { n: escapeHtml(row.maxDepth) })}</span>
-      </div>`;
+      </${tag}>`;
   }).join('');
 }
+
+// ── Fiche publique d'un joueur (#107) ────────────────────────────────────────
+// Ouverte au toucher d'une ligne du classement, dans une fenêtre par-dessus l'onglet Saison : le
+// classement (défilement, saison) et le minage restent en place ; « Retour » rend le focus à la ligne.
+// Une requête à la demande par fiche (jamais une par ligne), gardée 30 s ; aucune action de modification.
+
+const PCARD_TTL = 30_000;
+const _pcardCache = new Map();   // userId → { at, profile }
+let _pcardReq = 0;
+
+function _pcardNum(v, digits = 0) {
+  return Number(v || 0).toLocaleString(I18n.intl(), { maximumFractionDigits: digits });
+}
+
+function _pcardDate(ymd) {
+  if (!ymd) return '';
+  const d = new Date(`${ymd}T12:00:00Z`);
+  return isNaN(d) ? '' : d.toLocaleDateString(I18n.intl(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
+}
+
+const _pcardStat = (label, value) => `<div class="pcard-stat"><dt>${label}</dt><dd>${value}</dd></div>`;
+
+function _pcardBonusLines(sums, { charges = true } = {}) {
+  const out = [];
+  const val = (k, v) => _pcardNum(v, 2);
+  const line = (key, owned, active, note = '') => {
+    if (!(owned > 0)) return;
+    const today = active !== owned ? ` <span class="pcard-muted">(${t('pcard.b_today', { v: val(key, active) })})</span>` : '';
+    out.push(`<li>${t(key, { v: val(key, owned) })}${today}${note}</li>`);
+  };
+  line('pcard.b_damage', sums.owned.damage, sums.active.damage);
+  line('pcard.b_coins', sums.owned.coinsPct, sums.active.coinsPct);
+  line('pcard.b_save', sums.owned.chargeSavePct, sums.active.chargeSavePct,
+    charges ? '' : ` <span class="pcard-muted">(${t('pcard.b_charges_off')})</span>`);
+  return out.join('');
+}
+
+function _pcardRelicLine(r) {
+  const pct = ['coins_pct', 'luck_pct', 'hp_reduction'].includes(r.effect);
+  const v = _pcardNum(pct ? r.value * 100 : r.value, 2);
+  const key = `pcard.r_${r.effect}`;
+  const effect = t(key) !== key ? t(key, { v }) : '';
+  const name = escapeHtml(_loc(r.names) || r.id);
+  return `<li>${escapeHtml(r.icon || '✨')} <strong>${name}</strong> <span class="pcard-muted">${t('pcard.level_short', { n: escapeHtml(r.level) })}</span>${effect ? ` — ${effect}` : ''}</li>`;
+}
+
+function _playerCardHtml(p) {
+  const initial = (Array.from(String(p.username).trim())[0] || '?').toUpperCase();
+  const s = p.season;
+  const league = s?.league ? `${escapeHtml(s.league.icon)} ${escapeHtml(s.league.name)}` : t('season.no_league');
+  const rankTxt = s?.ranked && s.rank != null ? t('season.rank', { n: escapeHtml(s.rank) }) : t('pcard.not_ranked');
+  const inLeague = s?.ranked && s.rankInLeague != null && s.league ? ` · ${t('pcard.rank_in_league', { n: escapeHtml(s.rankInLeague) })}` : '';
+  const self = p.self ? `<button type="button" class="account-submit-btn pcard-self" data-pcard-self>${t('pcard.my_full_profile')}</button>` : '';
+
+  const head = `
+    <div class="pcard-head">
+      <div class="profile-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
+      <div class="pcard-id">
+        <h2 id="player-modal-title" class="pcard-name">${escapeHtml(p.username)}${p.self ? ` <span class="pcard-you">${t('pcard.you')}</span>` : ''}</h2>
+        ${p.memberSince ? `<div class="pcard-muted">${escapeHtml(t('pcard.member_since', { date: _pcardDate(p.memberSince) }))}</div>` : ''}
+        <div class="pcard-rank">${rankTxt}${inLeague} · ${t('season.league_label')} : ${league}</div>
+      </div>
+    </div>`;
+
+  const key = [
+    _pcardStat(t('pcard.season_blocks'), `<strong class="pcard-gold">${_pcardNum(s?.manualBlocks)}</strong>`),
+    _pcardStat(t('pcard.season_depth'), t('season.last.depth', { n: _pcardNum(s?.maxDepth) })),
+    p.pickaxe ? _pcardStat(t('pcard.pickaxe'), t('pcard.level_short', { n: _pcardNum(p.pickaxe.level) })) : '',
+    p.lifetime ? _pcardStat(t('pcard.lt_chests'), _pcardNum(p.lifetime.chestsMined)) : '',
+  ].join('');
+  const keyHtml = `<p class="pcard-season-name">${escapeHtml(s?.name ?? '—')}</p>
+    <dl class="pcard-stats">${key}</dl>
+    <p class="pcard-note">${t('pcard.rank_rule')}</p>`;
+
+  const sections = [];
+  const L = p.lifetime;
+  if (L) {
+    const rows = [
+      _pcardStat(t('pcard.lt_manual'), _pcardNum(L.manualBlocks)),
+      _pcardStat(t('pcard.lt_best_depth'), t('season.last.depth', { n: _pcardNum(L.bestDepth) })),
+      _pcardStat(t('pcard.lt_seasons'), _pcardNum(L.seasonsWithBlocks)),
+      L.seasonsRanked ? _pcardStat(t('pcard.lt_ranked'), _pcardNum(L.seasonsRanked)) : '',
+      L.seasonsRanked ? _pcardStat(t('pcard.lt_podiums'), _pcardNum(L.podiums)) : '',
+      L.seasonsRanked ? _pcardStat(t('pcard.lt_wins'), _pcardNum(L.wins)) : '',
+      L.bestRank != null ? _pcardStat(t('pcard.lt_best_rank'), t('season.rank', { n: escapeHtml(L.bestRank) })) : '',
+      _pcardStat(t('pcard.lt_blocks'), _pcardNum(L.blocksValidated)),
+      _pcardStat(t('pcard.lt_days'), _pcardNum(L.activeDays)),
+      _pcardStat(t('pcard.lt_streak'), _pcardNum(L.bestStreak)),
+    ].join('');
+    sections.push(`<details class="pcard-sec"><summary>${t('pcard.lifetime')}</summary>
+      <dl class="pcard-stats">${rows}</dl>
+      ${L.trackedSince ? `<p class="pcard-note">${escapeHtml(t('pcard.lt_since', { date: _pcardDate(L.trackedSince) }))}</p>` : ''}</details>`);
+  }
+  if (p.pickaxe) {
+    const up = ['luck', 'bag', 'autodig'].map(k => _pcardStat(escapeHtml(t(`upgrade.${k}.name`)), t('pcard.level_short', { n: _pcardNum(p.pickaxe.upgrades?.[k]) }))).join('');
+    sections.push(`<details class="pcard-sec"><summary>${t('pcard.pickaxe_title')}</summary>
+      <dl class="pcard-stats">${_pcardStat(t('pcard.pickaxe'), t('pcard.level_short', { n: _pcardNum(p.pickaxe.level) }))}
+        ${_pcardStat(t('pcard.damage'), _pcardNum(p.pickaxe.damage, 2))}${up}</dl></details>`);
+  }
+  const C = p.collections;
+  if (C) {
+    const w = C.weekly, m = C.monthly;
+    const rows = [];
+    if (w?.current) rows.push(_pcardStat(`${escapeHtml(w.current.icon)} ${escapeHtml(_loc(w.current.names) || t('pcard.weekly_now'))}`, `${_pcardNum(w.current.owned)} / ${_pcardNum(w.current.total)}`));
+    if (w) rows.push(_pcardStat(t('pcard.weekly_total'), _pcardNum(w.typesTotal)));
+    if (m?.current) rows.push(_pcardStat(`${escapeHtml(m.current.icon || '🎁')} ${escapeHtml(_loc(m.current.names) || t('pcard.monthly_now'))}`, `${_pcardNum(m.current.owned)} / ${_pcardNum(m.current.total)}`));
+    if (m) rows.push(_pcardStat(t('pcard.monthly_total'), _pcardNum(m.types)));
+    const rar = m?.rarities ? Object.entries(m.rarities).filter(([, n]) => n > 0)
+      .map(([r, n]) => `<span class="pcard-rar rarity-badge rarity-${escapeHtml(r)}">${escapeHtml(t(RarityUi.i18nKey(r)))} × ${_pcardNum(n)}</span>`).join(' ') : '';
+    const tro = (w?.trophies || []).map(x => `<li>${escapeHtml(x.icon || '🏆')} ${escapeHtml(_loc(x.names) || x.seriesId)}${x.at ? ` <span class="pcard-muted">· ${escapeHtml(_pcardDate(x.at))}</span>` : ''}</li>`).join('');
+    sections.push(`<details class="pcard-sec"><summary>${t('pcard.collections')}</summary>
+      <dl class="pcard-stats">${rows.join('')}</dl>
+      ${rar ? `<p class="pcard-line">${t('pcard.rarities')} : ${rar}</p>` : ''}
+      ${tro ? `<p class="pcard-line">${t('pcard.trophies')}</p><ul class="pcard-list">${tro}</ul>` : ''}</details>`);
+  }
+  const B = p.bonuses;
+  if (B) {
+    const parts = [];
+    const sv = B.souvenirs, tr = B.trophies;
+    if (sv?.count) {
+      parts.push(`<p class="pcard-line"><strong>${t('pcard.b_souvenirs', { n: _pcardNum(sv.types) })}</strong>${B.enabled ? '' : ` <span class="pcard-muted">(${t('pcard.bonus_off')})</span>`}</p>
+        <ul class="pcard-list">${_pcardBonusLines(sv, { charges: B.chargesActive })}</ul>`);
+    }
+    if (tr?.count) parts.push(`<p class="pcard-line"><strong>${t('pcard.b_trophies', { n: _pcardNum(tr.count) })}</strong></p><ul class="pcard-list">${_pcardBonusLines(tr, { charges: B.chargesActive })}</ul>`);
+    if (B.relics?.length) parts.push(`<p class="pcard-line"><strong>${t('pcard.relics')}</strong></p><ul class="pcard-list">${B.relics.map(_pcardRelicLine).join('')}</ul>`);
+    if ((sv?.targeted || tr?.targeted)) parts.push(`<p class="pcard-note">${t('pcard.b_targeted')}</p>`);
+    sections.push(`<details class="pcard-sec"><summary>${t('pcard.bonuses')}</summary>
+      ${parts.length ? parts.join('') + `<p class="pcard-note">${t('pcard.b_note')}</p>` : `<p class="pcard-line">${t('pcard.b_none')}</p>`}</details>`);
+  }
+  const G = p.badges;
+  if (G) {
+    const list = (G.highlights || []).map(b => {
+      const name = escapeHtml(_loc(b.names) || b.id);
+      const icon = b.image ? `<img src="${escapeHtml(b.image)}" alt="" width="28" height="28" loading="lazy">` : `<span aria-hidden="true">${escapeHtml(b.icon || '🏅')}</span>`;
+      return `<li class="pcard-badge" title="${escapeHtml(_loc(b.descriptions) || '')}">${icon}<span>${name}${b.pinned ? ` <span class="pcard-muted">· ${t('pcard.pinned')}</span>` : ''}</span></li>`;
+    }).join('');
+    sections.push(`<details class="pcard-sec" open><summary>${t('pcard.badges')} · ${_pcardNum(G.earned)}</summary>
+      ${list ? `<ul class="pcard-badges">${list}</ul>` : `<p class="pcard-line">${t('pcard.badges_none')}</p>`}</details>`);
+  }
+  return `${head}${keyHtml}${sections.join('')}${self}`;
+}
+
+async function _openPlayerCard(userId, opener) {
+  const modal = document.getElementById('player-modal');
+  const body  = document.getElementById('player-modal-body');
+  const close = document.getElementById('btn-player-modal-close');
+  if (!modal || !body || !Number.isSafeInteger(userId)) return;
+  const hide = () => {
+    modal.hidden = true;
+    _pcardReq++;
+    // La ligne a pu être redessinée par l'actualisation du classement : on retrouve la même
+    const back = opener?.isConnected ? opener : document.querySelector(`#view-season [data-player-id="${userId}"]`);
+    try { back?.focus({ preventScroll: true }); } catch (_) {}
+  };
+  close.onclick = hide;
+  modal.onclick = e => {
+    if (e.target === modal) { hide(); return; }
+    if (e.target.closest?.('[data-pcard-self]')) { hide(); switchView('profile'); return; }
+    if (e.target.closest?.('[data-pcard-retry]')) { _pcardCache.delete(userId); _openPlayerCard(userId, opener); }
+  };
+  modal.onkeydown = e => { if (e.key === 'Escape') hide(); };
+  modal.hidden = false;
+  const req = ++_pcardReq;
+  const cached = _pcardCache.get(userId);
+  if (cached && Date.now() - cached.at < PCARD_TTL) {
+    body.innerHTML = _playerCardHtml(cached.profile);
+  } else {
+    body.innerHTML = `<h2 id="player-modal-title" class="pcard-name">${t('pcard.title')}</h2><p class="season-loading">${t('season.loading')}</p>`;
+    let profile = null, code = null;
+    try {
+      const { ok, status, data } = await _apiFetch('GET', `/api/players/${userId}/profile`);
+      if (ok && data?.profile) profile = data.profile; else code = status === 404 ? 'not_found' : (status === 429 ? 'busy' : 'error');
+    } catch (_) { code = 'error'; }
+    if (req !== _pcardReq || modal.hidden) return;
+    if (profile) {
+      _pcardCache.set(userId, { at: Date.now(), profile });
+      if (_pcardCache.size > 100) _pcardCache.delete(_pcardCache.keys().next().value);
+      body.innerHTML = _playerCardHtml(profile);
+    } else {
+      body.innerHTML = `<h2 id="player-modal-title" class="pcard-name">${t('pcard.title')}</h2>
+        <p class="pcard-line" role="alert">${t(code === 'not_found' ? 'pcard.not_found' : code === 'busy' ? 'pcard.busy' : 'pcard.error')}</p>
+        ${code === 'not_found' ? '' : `<button type="button" class="account-link-btn" data-pcard-retry>${t('pcard.retry')}</button>`}`;
+    }
+  }
+  close.focus({ preventScroll: true });
+}
+
+document.addEventListener('click', (e) => {
+  const row = e.target.closest?.('[data-player-id]');
+  if (!row || !row.closest('#view-season')) return;
+  _openPlayerCard(Number(row.dataset.playerId), row);
+});
 
 // Actualisation de l'onglet Saison lorsqu'il est affiché : après chaque sauvegarde cloud
 // réussie (≤ 1 toutes les 12 s pendant le minage) et toutes les 30 s sinon (progression des

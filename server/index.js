@@ -97,6 +97,7 @@ const weeklyTrophies = require('./weeklyTrophies');
 const festive = require('./festive');
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
+const publicProfile = require('./publicProfile');
 const badgeAi = require('./badgeAi');
 const news    = require('./news');
 const whatsNew = require('./whatsNew');
@@ -898,6 +899,28 @@ app.get('/api/seasons/:id/standings', (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('[GET /api/seasons/:id/standings]', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+
+// ── Fiche publique d'un joueur (#107) ─────────────────────────────────────────
+
+/**
+ * GET /api/players/:id/profile
+ * Fiche publique ouverte depuis le classement (identifiant stable de la ligne : un changement de pseudo
+ * ne casse pas le lien). Liste blanche de champs (server/publicProfile.js) : jamais d'e-mail, de solde,
+ * de compte lié, de statut anti-bot ni de sauvegarde brute. `self` : c'est la fiche du visiteur.
+ */
+app.get('/api/players/:id/profile', limit.profile, (req, res) => {
+  try {
+    const id = /^\d{1,12}$/.test(String(req.params.id)) ? Number(req.params.id) : NaN;
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: 'Identifiant de joueur invalide.' });
+    const profile = publicProfile.build(id);
+    if (!profile) return res.status(404).json({ error: 'Joueur introuvable.', code: 'not_found' });
+    res.set('Cache-Control', 'private, max-age=30');
+    res.json({ profile: { ...profile, self: req.session.userId === id } });
+  } catch (err) {
+    console.error('[GET /api/players/:id/profile]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
   }
 });

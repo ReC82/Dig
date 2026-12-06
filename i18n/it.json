@@ -5400,6 +5400,447 @@
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-05T15:09:48.152Z"
   },
+  "pcard.b_charges_off": {
+   "text": "nessun effetto finché il piccone a cariche è disattivato",
+   "src": "c4061d3b0ec1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.b_coins": {
+   "text": "+{v}% di monete",
+   "src": "46ec80b4b08e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.b_damage": {
+   "text": "+{v} danni per colpo manuale",
+   "src": "9eeafca064ef",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.b_none": {
+   "text": "Ancora nessun bonus.",
+   "src": "cc3413ddc004",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.b_note": {
+   "text": "Valori reali calcolati dal server; un bonus posseduto è attivo solo durante il suo periodo.",
+   "src": "992365f86f41",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.b_save": {
+   "text": "{v}% di colpi senza carica (piccone parsimonioso)",
+   "src": "7fa0a58220c1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.b_souvenirs": {
+   "text": "Souvenir ({n} tipi)",
+   "src": "41330beee890",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.b_targeted": {
+   "text": "Alcuni bonus valgono solo per certi blocchi o in certi giorni.",
+   "src": "30e248e49137",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.b_today": {
+   "text": "oggi: {v}",
+   "src": "11feebb5cb35",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.b_trophies": {
+   "text": "Trofei ({n})",
+   "src": "92a244262fd0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.badges": {
+   "text": "Distintivi",
+   "src": "fe0797ee76bc",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.badges_none": {
+   "text": "Ancora nessun distintivo.",
+   "src": "211ece325cfd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.bonus_off": {
+   "text": "in pausa per ora",
+   "src": "2ed6be95392c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.bonuses": {
+   "text": "Bonus del giocatore",
+   "src": "fe81546697f0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.busy": {
+   "text": "Troppe schede aperte insieme: riprova tra un minuto.",
+   "src": "ac8e31c8dd7d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.close": {
+   "text": "Torna alla classifica",
+   "src": "f1885d38a6eb",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.collections": {
+   "text": "Raccolte",
+   "src": "135af27a14a4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.damage": {
+   "text": "Danni per colpo (piccone + reliquie)",
+   "src": "12dd13b9313f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.error": {
+   "text": "Impossibile caricare questa scheda al momento.",
+   "src": "5557f9e4a1ed",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.level_short": {
+   "text": "liv. {n}",
+   "src": "d1102fffb756",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lifetime": {
+   "text": "Carriera e palmarès",
+   "src": "c6fe8e037e18",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.loading": {
+   "text": "Caricamento…",
+   "src": "f1064fdbc651",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_best_depth": {
+   "text": "Record di profondità",
+   "src": "f9a1139150a8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_best_rank": {
+   "text": "Miglior posto finale",
+   "src": "7bf53b54ae86",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_blocks": {
+   "text": "Blocchi distrutti (Auto-Dig compreso)",
+   "src": "99379633b5c6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_chests": {
+   "text": "Forzieri trovati scavando",
+   "src": "ff82b6e8e1ce",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_days": {
+   "text": "Giorni attivi",
+   "src": "33b44016a419",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_manual": {
+   "text": "Blocchi manuali convalidati (tutte le stagioni)",
+   "src": "c8682f0c0c7c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_podiums": {
+   "text": "Podi",
+   "src": "b7c552e0ca92",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_ranked": {
+   "text": "Classifiche finali ufficiali",
+   "src": "0ddfafad9805",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_seasons": {
+   "text": "Stagioni giocate",
+   "src": "ae3fa495b06f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_since": {
+   "text": "Blocchi convalidati, forzieri, giorni attivi e serie contati dal {date}.",
+   "src": "372b0e9a0fd7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_streak": {
+   "text": "Serie migliore (giorni)",
+   "src": "7040a4d6e6fa",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.lt_wins": {
+   "text": "Vittorie",
+   "src": "005bf4780d65",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.member_since": {
+   "text": "Membro dal {date}",
+   "src": "f2aa7fbefffa",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.monthly_now": {
+   "text": "Souvenir dell'evento in corso",
+   "src": "a742210f66ad",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.monthly_total": {
+   "text": "Tipi di souvenir scoperti",
+   "src": "b7d94e2c1e1a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.my_full_profile": {
+   "text": "Vedi il mio profilo completo ›",
+   "src": "4c513f99c3a7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.not_found": {
+   "text": "Questo giocatore non ha una scheda pubblica (account eliminato o ospite).",
+   "src": "a1ce1ba61331",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.not_ranked": {
+   "text": "Non ancora in classifica in questa stagione",
+   "src": "5382e970d208",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.open": {
+   "text": "Vedi la scheda di {name}",
+   "src": "184bc19f3649",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.pickaxe": {
+   "text": "Piccone",
+   "src": "8c365a9e9e49",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.pickaxe_title": {
+   "text": "Piccone e potenziamenti",
+   "src": "53c929fb3959",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.pinned": {
+   "text": "preferito",
+   "src": "eb59e1009a7f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.r_autodig_bonus": {
+   "text": "+{v} danni/s con Auto-Dig",
+   "src": "913d054f1083",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.r_coins_pct": {
+   "text": "+{v}% di monete",
+   "src": "46ec80b4b08e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.r_damage_flat": {
+   "text": "+{v} danni per colpo",
+   "src": "c480b8494cf2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.r_hp_reduction": {
+   "text": "−{v}% di PV dei blocchi",
+   "src": "dc8d1fff45cd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.r_luck_pct": {
+   "text": "+{v}% di fortuna (blocchi rari)",
+   "src": "162bf183631a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.r_relic_fragment_bonus": {
+   "text": "+{v} frammento/i per forziere",
+   "src": "b017fffcb798",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.rank_in_league": {
+   "text": "{n}º nella sua lega",
+   "src": "ff257a24b1c4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.rank_rule": {
+   "text": "Il posto conta solo i blocchi rotti a mano e convalidati; la profondità è mostrata a parte.",
+   "src": "fbf99510a349",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.rarities": {
+   "text": "Souvenir per rarità",
+   "src": "5ca33853411f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.relics": {
+   "text": "Reliquie",
+   "src": "fb214b3eef03",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.retry": {
+   "text": "Riprova",
+   "src": "e17b2b111ef4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.season_blocks": {
+   "text": "Blocchi manuali (stagione)",
+   "src": "12fe7dccd0d3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.season_depth": {
+   "text": "Profondità max (stagione)",
+   "src": "32c1cd361d73",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.season_title": {
+   "text": "Stagione {name}",
+   "src": "504e004731bd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.title": {
+   "text": "Scheda del giocatore",
+   "src": "718ada0491a4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.trophies": {
+   "text": "Trofei di raccolta completa",
+   "src": "b23cbb5c3097",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.weekly_now": {
+   "text": "Raccolta della settimana",
+   "src": "5c28bc0e0652",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.weekly_total": {
+   "text": "Oggetti settimanali trovati (totale)",
+   "src": "5673c14dfca6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.you": {
+   "text": "Sei tu",
+   "src": "6052fb86a433",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
+  },
   "pickaxe.blunt": {
    "text": "🪫 Piccone spuntato: 1 danno per colpo — bonus di nuovo attivi tra {time}",
    "src": "b2a45fa2a210",
@@ -5940,11 +6381,11 @@
    "at": "2026-11-04T18:21:40.239Z"
   },
   "profile.private_info": {
-   "text": "Privato: il tuo indirizzo e-mail, le statistiche, i badge e i punti sono visibili solo a te.",
-   "src": "62d5ca576e87",
+   "text": "Privato: il tuo indirizzo e-mail, gli account collegati, i saldi (monete, gemme, frammenti, punti) e gli inviti li vedi solo tu.",
+   "src": "32e570265140",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #63, relu)",
-   "at": "2026-11-04T18:21:40.239Z"
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
   },
   "profile.progress_title": {
    "text": "Progressi",
@@ -5954,11 +6395,11 @@
    "at": "2026-11-04T18:21:40.238Z"
   },
   "profile.public_info": {
-   "text": "Pubblico: il tuo nome utente, la tua profondità e i blocchi scavati compaiono nella classifica della stagione.",
-   "src": "9683bd873046",
+   "text": "Pubblico: il tuo nome utente, il tuo posto, i tuoi blocchi e la tua profondità in classifica, e la tua scheda del giocatore (data d'iscrizione, statistiche di gioco, piccone, raccolte, bonus e distintivi ottenuti).",
+   "src": "3354297f834f",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #63, relu)",
-   "at": "2026-11-04T18:21:40.239Z"
+   "by": "claude-opus-5-5 (session #107, relu)",
+   "at": "2026-12-06T04:55:27.999Z"
   },
   "profile.rewards_title": {
    "text": "Badge e stagione",
