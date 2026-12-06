@@ -109,9 +109,9 @@ function inventory(view) {
     check(tag, 'B ? de l\'en-tête : ouverture au clavier', await page.getAttribute('#btn-help', 'aria-expanded') === 'true');
     await page.keyboard.press('Escape');
 
-    // C. Carte FRAGS : libellé seul, comme les cinq autres cartes
+    // C. Carte FRAGS : libellé seul, comme les quatre autres cartes (#108 : pioche et dégâts réunis)
     const labels = await page.$$eval('#stats .stat .label', ls => ls.map(l => l.textContent.trim()));
-    check(tag, 'C barre du haut : aucun pictogramme dans les libellés (FRAGS compris)', labels.length === 6 && labels.every(l => !/\p{Extended_Pictographic}/u.test(l)) && labels[5] === 'Frags', labels.join(' | '));
+    check(tag, 'C barre du haut : aucun pictogramme dans les libellés (FRAGS compris)', labels.length === 5 && labels.every(l => !/\p{Extended_Pictographic}/u.test(l)) && labels[4] === 'Frags', labels.join(' | '));
     check(tag, 'C barre du haut : valeur FRAGS conservée', (await page.textContent('#stat-relics')).trim() !== '');
 
     // Dig : bouton « Doubler »

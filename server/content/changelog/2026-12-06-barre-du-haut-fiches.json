@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-barre-du-haut-fiches",
+  "ticket": 108,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Touche tes compteurs pour voir le détail",
+    "en": "Tap your counters to see the details",
+    "nl": "Tik op je tellers voor de details",
+    "es": "Toca tus contadores para ver el detalle"
+  },
+  "summaries": {
+    "fr": "Le niveau de ta pioche et tes dégâts sont maintenant réunis en haut de l'écran. Touche la pioche pour voir d'où viennent tes dégâts (niveau, reliques, objets de collection, réserve), ou tes pièces pour voir tes multiplicateurs et ce qui est vraiment crédité.",
+    "en": "Your pickaxe level and damage are now shown together at the top of the screen. Tap the pickaxe to see where your damage comes from (level, relics, collection items, reserve), or your coins to see your multipliers and what is really credited.",
+    "nl": "Het niveau van je houweel en je schade staan nu samen bovenaan het scherm. Tik op het houweel om te zien waar je schade vandaan komt (niveau, relikwieën, verzamelobjecten, reserve), of op je munten voor je vermenigvuldigers en wat echt wordt bijgeschreven.",
+    "es": "El nivel de tu pico y tu daño ahora aparecen juntos arriba de la pantalla. Toca el pico para ver de dónde viene tu daño (nivel, reliquias, objetos de colección, reserva), o tus monedas para ver tus multiplicadores y lo que realmente se abona."
+  }
+}

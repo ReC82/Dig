@@ -4535,6 +4535,531 @@
    "by": "claude-opus-5-5",
    "at": "2026-12-05T21:20:31.613Z"
   },
+  "hud.c_bag": {
+   "text": "Sacca (liv. {n})",
+   "src": "1df6567c4edb",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_balance": {
+   "text": "Saldo",
+   "src": "a89a4a432b96",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_boost": {
+   "text": "Boost temporaneo (ancora {t})",
+   "src": "5e46c889eb51",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_capped": {
+   "text": "Limite raggiunto: +{v}% applicato.",
+   "src": "0c916dedcd01",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_carry": {
+   "text": "Riserva in attesa",
+   "src": "0ef09a09fad6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_carry_v": {
+   "text": "{v} moneta",
+   "src": "6a37662cbd2e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_earned": {
+   "text": "Guadagnate scavando (in totale)",
+   "src": "f14c0da6137d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_event": {
+   "text": "Impostazione della stagione",
+   "src": "3b57095b04a8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_ex_base": {
+   "text": "Monete del blocco",
+   "src": "64583e8cbe77",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_ex_carry": {
+   "text": "Riserva dopo questo blocco: {v} moneta.",
+   "src": "db80cf5d64c4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_ex_chest": {
+   "text": "Il blocco attuale è un forziere: le sue ricompense sono estratte a sorte, senza questo calcolo.",
+   "src": "36b6a03acdd6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_ex_credited": {
+   "text": "Monete accreditate ora",
+   "src": "b7ef0e1386a3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_ex_mult": {
+   "text": "Con i tuoi moltiplicatori ({m})",
+   "src": "5bf339b47883",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_ex_part": {
+   "text": "Oggetti da collezione (verso la riserva)",
+   "src": "f548b31f28fb",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_ex_round": {
+   "text": "{raw} → {v}",
+   "src": "f4a35e248b14",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_ex_title": {
+   "text": "Esempio con il blocco attuale",
+   "src": "9c63b8e9094e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_extra_help": {
+   "text": "Questo bonus in % è calcolato a parte. Vengono accreditate solo monete intere; la frazione resta in riserva per i blocchi successivi.",
+   "src": "183675413d25",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_extra_title": {
+   "text": "Bonus degli oggetti da collezione",
+   "src": "aff09b4126ba",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_formula": {
+   "text": "Monete di un blocco distrutto = monete del blocco × i tuoi moltiplicatori, arrotondate per eccesso.",
+   "src": "766f3e661d5e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_mult_title": {
+   "text": "Moltiplicatori attivi",
+   "src": "2063a18a34b9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_mult_total": {
+   "text": "Moltiplicatore totale",
+   "src": "bea91fe80d14",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_relics": {
+   "text": "Reliquie",
+   "src": "fb214b3eef03",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_season": {
+   "text": "Le monete pagano i potenziamenti della stagione. Il tuo saldo torna a 0 a ogni nuova stagione.",
+   "src": "1604a2713e96",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_souvenirs": {
+   "text": "Ricordi attivi qui: {n}",
+   "src": "f805d1e901b6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_title": {
+   "text": "Le tue monete",
+   "src": "0f52f10f3c18",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.c_trophies": {
+   "text": "Trofei attivi qui: {n}",
+   "src": "104f1e220085",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.close": {
+   "text": "✕ Chiudi",
+   "src": "77fc33fbbad8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.d_help": {
+   "text": "Ogni blocco distrutto ti fa scendere di 1 m. Più in basso i blocchi resistono di più ma rendono di più, e compaiono nuovi blocchi. La profondità torna a 1 m a ogni stagione.",
+   "src": "47c8fbc40123",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.d_max": {
+   "text": "Record della stagione",
+   "src": "ff5705648788",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.d_now": {
+   "text": "Profondità attuale",
+   "src": "0fb28d062821",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.d_title": {
+   "text": "Profondità",
+   "src": "dfe8cf20b9ce",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.details": {
+   "text": "Vedi i dettagli ({n})",
+   "src": "a3de23baa051",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.dur_hm": {
+   "text": "{h} h {m}",
+   "src": "a06f71193c53",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.dur_ms": {
+   "text": "{m} min {sec} s",
+   "src": "a57a1e137858",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.dur_s": {
+   "text": "{sec} s",
+   "src": "c66aa0d2c3a0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.f_from": {
+   "text": "Li trovi nei forzieri, puoi comprarli nei Potenziamenti e alcune ricompense li danno.",
+   "src": "7c7ff47d864e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.f_none": {
+   "text": "Ancora nessuna reliquia sbloccata.",
+   "src": "d808f6559bff",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.f_relics": {
+   "text": "Le tue reliquie ({n})",
+   "src": "db237ecea486",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.f_title": {
+   "text": "I tuoi frammenti",
+   "src": "5a8e0a268b99",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.f_use": {
+   "text": "I frammenti sbloccano e migliorano le reliquie: bonus permanenti che conservi da una stagione all'altra.",
+   "src": "23fd83d546f8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.g_found": {
+   "text": "Blocchi di gemma scavati",
+   "src": "2d03097c6c75",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.g_from": {
+   "text": "Le guadagni scavando blocchi di gemma, con la ricompensa giornaliera, le missioni e gli obiettivi.",
+   "src": "68a0454987b5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.g_title": {
+   "text": "Le tue gemme",
+   "src": "1ad79490ccb9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.g_use": {
+   "text": "Pagano alcuni potenziamenti (prezzo con 💎). A una nuova stagione, le conservi fino a un limite.",
+   "src": "b8d546fc55b8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.go_relics": {
+   "text": "Vedi le reliquie",
+   "src": "7fc823952b6e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.go_upgrades": {
+   "text": "Apri i Potenziamenti",
+   "src": "ee1aa026f375",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.open": {
+   "text": "Vedi i dettagli",
+   "src": "877a72a286ec",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_autodig": {
+   "text": "Auto-Dig",
+   "src": "198d21e99b19",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_autodig_v": {
+   "text": "{v} danni al secondo, senza i bonus degli oggetti",
+   "src": "5f3a67c7c23d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_base_help": {
+   "text": "Danni base = quello che dà il livello del tuo piccone. Le reliquie aggiungono un bonus permanente che conservi da una stagione all'altra.",
+   "src": "52b07e23eb88",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_base_total": {
+   "text": "Danni del piccone",
+   "src": "0cc536daac8a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_blunt": {
+   "text": "Piccone smussato: 1 danno per colpo, senza bonus, finché non si ricarica (normalmente {v}).",
+   "src": "d55b057a9d5b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_bonus_title": {
+   "text": "Bonus degli oggetti da collezione",
+   "src": "aff09b4126ba",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_capped": {
+   "text": "Bonus calcolato: +{raw}, applicato: +{v} (limite raggiunto).",
+   "src": "67d2c9719ccc",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_charges": {
+   "text": "Cariche",
+   "src": "97d968d9983f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_charges_help": {
+   "text": "Ogni colpo a piena potenza usa 1 carica. Il piccone parsimonioso non cambia i danni: fa durare la riserva.",
+   "src": "a1e40c2cdac3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_charges_title": {
+   "text": "Riserva del piccone",
+   "src": "0028af395331",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_conditional": {
+   "text": "{n} bonus non si applica/no ora: altra famiglia di blocco o altro giorno (bonus condizionale).",
+   "src": "f1c3699a614c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_full_in": {
+   "text": "Riserva piena tra",
+   "src": "54fc354e2b7b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_hp_reduction": {
+   "text": "Resistenza dei blocchi (reliquia)",
+   "src": "a99832c71f7d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_level": {
+   "text": "Livello attuale (torna a 1 a ogni stagione)",
+   "src": "8a6ffee13701",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_level_dmg": {
+   "text": "Danni base del livello",
+   "src": "dbd395a39956",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_no_bonus": {
+   "text": "Ancora nessun bonus da oggetti da collezione.",
+   "src": "cfb88b62b5cb",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_other_title": {
+   "text": "Altri effetti",
+   "src": "1c44e412138c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_regen": {
+   "text": "Ricarica",
+   "src": "5cbf4befe1e3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_regen_v": {
+   "text": "1 carica ogni {sec} s",
+   "src": "40fbc580721d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_relics": {
+   "text": "Reliquie (bonus permanente)",
+   "src": "c647b29eec5d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_resume": {
+   "text": "Piena potenza tra",
+   "src": "b4c203067892",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_save": {
+   "text": "Piccone parsimonioso (colpi senza carica)",
+   "src": "481f67ee0453",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_souvenirs": {
+   "text": "Ricordi attivi qui: {n}",
+   "src": "f805d1e901b6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_suspended": {
+   "text": "effetto sospeso",
+   "src": "5e0aca7af6cd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_title": {
+   "text": "Il tuo piccone",
+   "src": "97844aa28903",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_total": {
+   "text": "Danni del prossimo colpo",
+   "src": "7b327773fd8e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_total_block": {
+   "text": "Danni del prossimo colpo su «{block}»",
+   "src": "f3216d73a433",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_trophies": {
+   "text": "Trofei attivi qui: {n}",
+   "src": "104f1e220085",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #108, relu)",
+   "at": "2026-12-06T05:43:27.793Z"
+  },
   "install.btn_close": {
    "text": "Chiudi",
    "src": "50eadd29b11c",

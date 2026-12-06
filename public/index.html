@@ -67,31 +67,33 @@
       </div>
     </header>
 
+    <!-- #108 : chaque compteur ouvre sa fiche (une seule à la fois) ; niveau de pioche et dégâts réunis -->
     <div id="stats">
-      <div class="stat">
-        <span class="label" data-i18n="stats.coins">Coins</span>
-        <span id="stat-coins">0</span>
-      </div>
-      <div class="stat">
+      <button type="button" class="stat stat-btn" data-hud="coins" aria-haspopup="dialog" aria-controls="hud-modal" aria-expanded="false"
+        title="Voir le détail" data-i18n-title="hud.open">
+        <span class="label" data-i18n="stats.coins">Pièces</span>
+        <span id="stat-coins" class="stat-val">0</span>
+      </button>
+      <button type="button" class="stat stat-btn" data-hud="gems" aria-haspopup="dialog" aria-controls="hud-modal" aria-expanded="false"
+        title="Voir le détail" data-i18n-title="hud.open">
         <span class="label" data-i18n="stats.gems">Gemmes</span>
-        <span id="stat-gems">0</span>
-      </div>
-      <div class="stat">
+        <span id="stat-gems" class="stat-val">0</span>
+      </button>
+      <button type="button" class="stat stat-btn" data-hud="depth" aria-haspopup="dialog" aria-controls="hud-modal" aria-expanded="false"
+        title="Voir le détail" data-i18n-title="hud.open">
         <span class="label" data-i18n="stats.depth">Prof.</span>
-        <span id="stat-depth">1&nbsp;m</span>
-      </div>
-      <div class="stat">
+        <span id="stat-depth" class="stat-val">1&nbsp;m</span>
+      </button>
+      <button type="button" class="stat stat-btn stat-pick" data-hud="pickaxe" aria-haspopup="dialog" aria-controls="hud-modal" aria-expanded="false"
+        title="Voir le détail" data-i18n-title="hud.open">
         <span class="label" data-i18n="stats.pickaxe">Pioche</span>
-        <span id="stat-pickaxe">Nv.1</span>
-      </div>
-      <div class="stat">
-        <span class="label" data-i18n="stats.damage">Dégâts</span>
-        <span id="stat-damage">1</span>
-      </div>
-      <div class="stat">
-        <span class="label" data-i18n="stats.relics">Reliques</span>
-        <span id="stat-relics">0</span>
-      </div>
+        <span class="stat-val stat-pick-val"><span id="stat-pickaxe">Nv.1</span><span class="stat-sep" aria-hidden="true">·</span><span id="stat-damage">1</span></span>
+      </button>
+      <button type="button" class="stat stat-btn" data-hud="frags" aria-haspopup="dialog" aria-controls="hud-modal" aria-expanded="false"
+        title="Voir le détail" data-i18n-title="hud.open">
+        <span class="label" data-i18n="stats.relics">Frags</span>
+        <span id="stat-relics" class="stat-val">0</span>
+      </button>
     </div>
 
     <!-- Bannière boost -->
@@ -335,6 +337,14 @@
     </div>
   </div>
 
+  <!-- ── Fiches de la barre du haut : pioche, pièces, gemmes, profondeur, fragments (#108) ── -->
+  <div id="hud-modal" hidden role="dialog" aria-modal="true" aria-labelledby="hud-modal-title">
+    <div id="hud-modal-inner">
+      <div id="hud-modal-body" aria-live="polite"></div>
+      <button id="btn-hud-modal-close" type="button" class="settings-back-btn" data-i18n="hud.close">✕ Fermer</button>
+    </div>
+  </div>
+
   <!-- ── Fiche publique d'un joueur, ouverte depuis le classement (#107) ──────── -->
   <div id="player-modal" hidden role="dialog" aria-modal="true" aria-labelledby="player-modal-title">
     <div id="player-modal-inner">
@@ -474,6 +484,7 @@
   <script src="js/guestProgress.js"></script>
   <script src="js/installPrompt.js"></script>
   <script src="js/festive.js"></script>
+  <script src="js/hudSheets.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
