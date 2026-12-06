@@ -6604,6 +6604,27 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
+  "pickaxe.refill_fill_desc": {
+   "text": "+{add} colpi per {cost} monete: riserva piena ({cap})",
+   "src": "0565ec65a8f2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #109, relu)",
+   "at": "2026-12-06T09:51:14.911Z"
+  },
+  "pickaxe.refill_fill_name": {
+   "text": "Completa la riserva",
+   "src": "b0799742f504",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #109, relu)",
+   "at": "2026-12-06T09:51:14.911Z"
+  },
+  "pickaxe.refill_fill_same": {
+   "text": "Uguale per {packs}: la riserva è quasi piena.",
+   "src": "45c57e896c10",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #109, relu)",
+   "at": "2026-12-06T09:51:14.911Z"
+  },
   "pickaxe.refill_full": {
    "text": "Riserva piena",
    "src": "8b2dab1f995f",
@@ -6617,6 +6638,20 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
+  },
+  "pickaxe.refill_price_changed": {
+   "text": "Il prezzo della ricarica è cambiato (profondità): non è stato addebitato nulla, controlla il nuovo prezzo.",
+   "src": "8f3b51c9f1ef",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #109, relu)",
+   "at": "2026-12-06T09:51:14.911Z"
+  },
+  "pickaxe.refill_price_help": {
+   "text": "Prezzo attuale: {price} monete per colpo a {depth} m (segue la profondità, come i guadagni dei blocchi). Paghi solo i colpi che entrano nella riserva.",
+   "src": "2b8a5f3b9c3d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #109, relu)",
+   "at": "2026-12-06T09:51:14.911Z"
   },
   "pickaxe.resumed_toast": {
    "text": "Piccone affilato: i suoi bonus sono tornati.",
