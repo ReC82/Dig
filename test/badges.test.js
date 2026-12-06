@@ -344,7 +344,7 @@ test('client : compteur par type, section Badges, textes FR/EN/NL, rendu échapp
   const saveJs = fs.readFileSync(path.join(ROOT, 'public/js/save.js'), 'utf8');
   assert.match(main, /GameState\.stats\.minedByType\[minedId\]/);
   assert.match(main, /badgesEarned/);
-  assert.match(main, /'<div id="badges-panel" aria-live="polite"><\/div>'/, 'panneau des badges : Profil (décision du 05/12)');
+  assert.match(main, /'<div id="badges-panel" aria-live="polite"><\/div>'/, 'panneau des badges : Profil → Badges (décision du 05/12, vue dédiée #115)');
   assert.match(saveJs, /minedByType/);
   assert.strictEqual((i18n.match(/toast: '(Badge débloqué|Badge unlocked|Badge vrijgespeeld|Insignia desbloqueada)/g) || []).length, 4);
   const fn = main.slice(main.indexOf('function _badgeCardHtml'), main.indexOf('// ── Rendu collection'));

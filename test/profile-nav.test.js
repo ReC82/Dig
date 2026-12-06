@@ -37,7 +37,7 @@ test('navigation : les vues d\'en-tête laissent l\'onglet du bas intact (retour
   assert.match(main, /const HEADER_VIEWS = \{ profile: 'btn-account', settings: 'btn-settings' \};/);
   assert.match(sw, /if \(!\(viewId in HEADER_VIEWS\)\)/);
   assert.match(sw, /setAttribute\('aria-current', 'page'\)/);
-  assert.match(sw, /if \(viewId === 'profile'\) \{\s*renderProfile\(\);/);
+  assert.match(sw, /if \(viewId === 'profile'\) \{[\s\S]{0,160}renderProfile\(\{ tab: opts\.profileTab \|\| 'overview'/);   // #115 : Aperçu par défaut
   const toggle = fnBody('_toggleHeaderView');
   assert.match(toggle, /if \(isViewActive\(viewId\)\) \{ switchView\(_previousView, \{ keepCollectionTab: true \}\); return; \}/);   // #114 : onglet de Collection conservé au retour
   assert.match(toggle, /_previousView = activeBtn \? activeBtn\.dataset\.view : 'dig';/);
@@ -46,7 +46,8 @@ test('navigation : les vues d\'en-tête laissent l\'onglet du bas intact (retour
 });
 
 test('Profil : lecture seule, sans réglage du compte ; Paramètres : sans statistiques du profil', () => {
-  const profile = fnBody('renderProfile');
+  // #115 : le Profil est rendu par plusieurs fonctions (Aperçu, Badges, Compte) : toute la section est contrôlée
+  const profile = main.slice(main.indexOf('// ── Rendu profil (#63'), main.indexOf('// ── Compte Discord lié'));
   for (const forbidden of [/<input/, /<form/, /password/i, /btn-account-logout/, /lang-picker/, /notif-history/, /_account\.email\b|acc\.email\b/]) {
     assert.doesNotMatch(profile, forbidden, `Profil : ${forbidden}`);
   }

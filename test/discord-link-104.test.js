@@ -468,7 +468,7 @@ test('jeu : carte Profil « Comptes liés », retour ?discord=, versement ; text
   assert.ok(main.includes("'/api/discord/link/start'"));
   assert.ok(main.includes("'/api/me/discord/collect'"));
   assert.ok(main.includes("params.get('discord')"));
-  assert.ok(/_discordCardHtml\(\)[\s\S]{0,40}_referralCardHtml\(\)/.test(main), 'carte Discord dans le Profil');
+  assert.ok(/_profSub === 'discord'\) return [^\n]*_discordCardHtml\(\)/.test(main) && /_profSub === 'referral'\) return [^\n]*_referralCardHtml\(\)/.test(main), 'cartes Discord et parrainage : sous-vues de Profil → Compte (#115)');
   assert.ok(!/discord[^\n]*email/i.test(main.split('// ── Compte Discord lié (#104)')[1].split('// ── Parrainage bêta')[0]), 'aucune adresse Discord affichée');
   const i18n = fs.readFileSync(path.join(ROOT, 'public/js/i18n.js'), 'utf8');
   assert.strictEqual((i18n.match(/\n {6}discord: \{/g) || []).length, 4, 'FR/EN/NL/ES');
