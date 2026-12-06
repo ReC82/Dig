@@ -43,6 +43,7 @@ let _mailEnabled          = false;   // e-mails de compte disponibles côté ser
 let _resetToken           = null;    // jeton du lien « mot de passe oublié » ouvert (#28)
 let _social               = null;    // connexion Google (#28) : null = désactivée côté serveur
 let _socialResult         = null;    // résultat du retour Google (?social=…), lu au chargement
+let _discordStatus        = null;    // compte Discord lié (#104) : { available, reason, linked, rule, bonus, pendingFragments }
 let _xStatus              = null;    // compte X lié (#51) : { available, linked, reward } ou null
 const SOCIAL_SEEN_KEY     = 'dig.socialLinked'; // un compte Google a été lié sur cet appareil
 let _hasShownGuestWarning = false;   // avertissement affiché une seule fois par session
@@ -2494,13 +2495,14 @@ async function _loadAccount() {
   _mailEnabled = ok && !!data.mail;
   _social      = ok ? (data.social ?? null) : null;
   _xStatus     = ok ? (data.x ?? null) : null;
+  _discordStatus = ok ? (data.discord ?? null) : null;
 }
 
 async function _fetchMe() {
   try {
     await _loadAccount();
     // Retour de connexion Google : même chemin qu'une connexion explicite (#18, #28)
-    if (_account) { await _syncAfterLogin(_socialResult === 'ok'); _showGuestOutcome(); }
+    if (_account) { await _syncAfterLogin(_socialResult === 'ok'); _showGuestOutcome(); _collectDiscordFragments(); }
   } catch (_) {
     _account = null;
     DailyMissions.setLive(null);
@@ -2552,7 +2554,9 @@ function _handleAccountLinks() {
   const reset  = params.get('reset');
   const social = params.get('social');
   const xlink  = params.get('xlink');
-  if (!verify && !reset && !social && !xlink) return;
+  const discord = params.get('discord');
+  if (!verify && !reset && !social && !xlink && !discord) return;
+  params.delete('discord');
   params.delete('verify');
   params.delete('reset');
   params.delete('social');
@@ -2574,6 +2578,13 @@ function _handleAccountLinks() {
     const key = `account.x_msg_${xlink}`;
     showAchievement(xlink === 'linked' ? '𝕏' : '⚠️', t(key) !== key ? t(key) : t('account.x_msg_error'));
     switchView('settings');
+  }
+  // Retour de liaison Discord (#104) : message, puis Profil (carte « Discord »).
+  if (discord && /^[a-z]{1,20}$/.test(discord)) {
+    const key = `discord.msg_${discord}`;
+    const good = discord === 'linked' || discord === 'refreshed';
+    showAchievement(good ? '🎮' : (discord === 'cancelled' ? 'ℹ️' : '⚠️'), t(key) !== key ? t(key) : t('discord.msg_error'), good ? 'success' : undefined);
+    switchView('profile');
   }
   if (reset) {
     _resetToken = reset;
@@ -3869,8 +3880,9 @@ function renderProfile() {
     if (!isNaN(d)) since = `<div class="profile-since">${escapeHtml(t('profile.member_since', {
       date: d.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' }) }))}</div>`;
   }
-  const x = acc && _xStatus?.linked
-    ? `<span class="profile-x">𝕏 @${escapeHtml(_xStatus.linked.username)} · ${t('account.x_verified')}</span>` : '';
+  const x = (acc && _xStatus?.linked
+    ? `<span class="profile-x">𝕏 @${escapeHtml(_xStatus.linked.username)} · ${t('account.x_verified')}</span>` : '')
+    + (acc && _discordStatus?.linked ? `<span class="profile-x">🎮 ${escapeHtml(_discordStatus.linked.name)}</span>` : '');
 
   const st = GameState.stats || {};
   const relics = Object.values(GameState.relics || {}).filter(l => l > 0).length;
@@ -3916,6 +3928,7 @@ function renderProfile() {
         <button type="button" class="profile-link" data-profile-go="season">${t('profile.btn_season')} ›</button>
       </div>
     </section>
+    ${acc ? _discordCardHtml() : ''}
     ${acc ? _referralCardHtml() : ''}
     <section class="settings-section">
       <div class="settings-section-label">${t('profile.privacy_title')}</div>
@@ -3936,7 +3949,147 @@ function renderProfile() {
 
   if (acc && !(_profileBadges?.uid === acc.id && Date.now() - _profileBadges.at < PROFILE_BADGES_TTL)) _loadProfileBadges();
   if (acc) _bindReferralCard(container);
+  if (acc) _bindDiscordCard(container);
+  if (acc && _discordStatus?.pendingFragments > 0) _collectDiscordFragments();
   if (acc && !(_referralData?.uid === acc.id && Date.now() - _referralData.at < REFERRAL_TTL)) _loadReferral();
+}
+
+// ── Compte Discord lié (#104) : carte « Comptes liés » du Profil ──────────────
+// Liaison OAuth2 Discord (scope identify) d'un compte DIG! déjà connecté ; aucun e-mail Discord.
+// Le serveur décide seul du fragment de bienvenue (un seul à vie par compte et par compte Discord).
+let _discordBusy = false;
+let _discordCollecting = false;
+
+function _discordDate(v) {
+  if (!v) return '';
+  const d = new Date(String(v).replace(' ', 'T') + (String(v).includes('Z') ? '' : 'Z'));
+  return isNaN(d) ? '' : d.toLocaleDateString(I18n.intl(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
+}
+
+function _discordCardHtml() {
+  const d = _discordStatus;
+  const head = `<div class="settings-section-label">🔗 ${t('discord.section')}</div>`;
+  const title = `<div class="discord-row"><span class="discord-title">🎮 Discord</span>`;
+  if (!d) return `<section class="settings-section discord-card" id="discord-card">${head}${title}<span class="discord-state">${t('discord.not_linked')}</span></div></section>`;
+  const privacy = `<p class="profile-note">${t('discord.privacy')}</p>`;
+  const frag = UiIcons.html('fragments', '🔮');
+  let bonus = '';
+  if (d.bonus && d.bonus.status !== 'revoked') {
+    bonus = `<p class="profile-line discord-bonus">${frag} ${t(d.bonus.delivered ? 'discord.bonus_received' : 'discord.bonus_pending',
+      { n: d.bonus.fragments, date: _discordDate(d.bonus.creditedAt) })}</p>`;
+  } else if (d.linked?.rewardNote && d.linked.rewardNote !== 'credited') {
+    const key = `discord.note_${d.linked.rewardNote}`;
+    bonus = t(key) !== key ? `<p class="profile-note">${t(key, { days: d.rule?.minAccountDays })}</p>` : '';
+  }
+  if (d.linked) {
+    return `<section class="settings-section discord-card" id="discord-card">${head}${title}
+        <span class="discord-state is-linked">${t('discord.linked_as', { name: escapeHtml(d.linked.name) })}</span></div>
+      <p class="profile-note">${t('discord.linked_since', { date: _discordDate(d.linked.linkedAt) })}</p>
+      ${bonus}
+      ${d.available ? `<button type="button" class="account-link-btn" id="btn-discord-refresh">${t('discord.btn_refresh')}</button>` : ''}
+      <details class="account-details">
+        <summary>${t('discord.unlink_title')}</summary>
+        <form class="account-form" id="form-discord-unlink" novalidate>
+          ${_accInput('acc-discord-unlink-password', 'password', t('account.label_password'), 'current-password')}
+          <p class="account-hint">${t('discord.unlink_hint')}</p>
+          <button type="submit" class="account-submit-btn" id="btn-discord-unlink">${t('discord.btn_unlink')}</button>
+          <p class="account-msg" id="acc-discord-unlink-msg" role="status"></p>
+        </form>
+      </details>
+      ${privacy}
+    </section>`;
+  }
+  if (!d.available) {
+    return `<section class="settings-section discord-card" id="discord-card">${head}${title}
+        <span class="discord-state">${t('discord.not_linked')}</span></div>
+      <p class="profile-line">${t(d.reason === 'paused' ? 'discord.paused' : 'discord.soon')}</p>
+    </section>`;
+  }
+  const rule = d.rule?.rewardsEnabled
+    ? `<p class="profile-line discord-bonus">${frag} ${t('discord.reward_rule', { n: d.rule.fragments })}</p>
+       ${d.rule.minAccountDays > 0 ? `<p class="profile-note">${t('discord.reward_age', { days: d.rule.minAccountDays })}</p>` : ''}`
+    : '';
+  return `<section class="settings-section discord-card" id="discord-card">${head}${title}
+      <span class="discord-state">${t('discord.not_linked')}</span></div>
+    <p class="profile-line">${t('discord.intro')}</p>
+    ${bonus || rule}
+    <button type="button" class="account-submit-btn discord-link-btn" id="btn-discord-link">${t('discord.btn_link')}</button>
+    <p class="account-msg" id="discord-msg" role="status" aria-live="polite"></p>
+    ${privacy}
+  </section>`;
+}
+
+function _rerenderDiscordCard() {
+  const container = document.getElementById('view-profile');
+  const card = container?.querySelector('#discord-card');
+  if (!card) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = _discordCardHtml();
+  card.replaceWith(tmp.firstElementChild);
+  _bindDiscordCard(container);
+}
+
+/** Départ vers le consentement Discord : dernier enregistrement local et cloud, puis navigation. */
+async function _startDiscordLink() {
+  if (_discordBusy || !_account) return;
+  _discordBusy = true;
+  const msg = txt => { const el = document.getElementById('discord-msg'); if (el) { el.textContent = txt; el.classList.add('is-error'); } };
+  try {
+    const { ok, data } = await _apiFetch('POST', '/api/discord/link/start', {});
+    if (!ok || !data?.url) {
+      const key = `discord.start_${data?.code || 'error'}`;
+      msg(t(key) !== key ? t(key) : t('discord.msg_error'));
+      return;
+    }
+    Save.save();
+    await _syncToCloud();
+    location.assign(data.url);
+  } catch (_) { msg(t('discord.msg_error')); }
+  finally { _discordBusy = false; }
+}
+
+function _bindDiscordCard(container) {
+  container.querySelector('#btn-discord-link')?.addEventListener('click', _startDiscordLink);
+  container.querySelector('#btn-discord-refresh')?.addEventListener('click', _startDiscordLink);
+  _onAccountSubmit('form-discord-unlink', 'acc-discord-unlink-msg', async () => {
+    const password = document.getElementById('acc-discord-unlink-password')?.value || '';
+    if (!password) return { ok: false, text: t('discord.unlink_password') };
+    const { ok, data } = await _apiFetch('POST', '/api/discord/unlink', { password });
+    if (!ok) return { ok: false, text: data?.code === 'password' ? t('discord.unlink_wrong') : (data?.error || t('account.err_generic')) };
+    await _loadAccount();
+    showAchievement('🎮', t('discord.unlinked'));
+    if (isViewActive('profile')) renderProfile();
+    return { ok: true, text: t('discord.unlinked') };
+  });
+}
+
+/**
+ * Fragment de bienvenue Discord crédité par le serveur : versé dans la sauvegarde (même parcours que
+ * le parrainage : état local envoyé d'abord, puis versement atomique côté serveur, rejeu sans effet).
+ */
+async function _collectDiscordFragments() {
+  if (_discordCollecting || !_account || !_cloudReady || !(_discordStatus?.pendingFragments > 0)) return;
+  _discordCollecting = true;
+  try {
+    Save.save();
+    await _syncToCloud();
+    const { ok, status, data } = await _apiFetch('POST', '/api/me/discord/collect', { controllerId: _tabId });
+    if (!ok) {
+      if (status === 409 && data?.notController) _lockPlay(data.adminReset ? 'reset' : 'device');
+      return;
+    }
+    if (_discordStatus) _discordStatus.pendingFragments = 0;
+    if (!data.delivered) return;
+    GameState.relicFragments = data.newRelicFragments;
+    if (data.revision) _setCloudMeta(data.revision);
+    renderStats();
+    if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+    Save.save();
+    if (_discordStatus?.bonus) _discordStatus.bonus.delivered = true;
+    showAchievement('🎮', t('discord.credited', { n: data.delivered }), 'success');
+    if (isViewActive('profile')) _rerenderDiscordCard();
+  } catch (_) { /* nouvel essai au prochain chargement du Profil ou de la session */ }
+  finally { _discordCollecting = false; }
 }
 
 // ── Parrainage bêta (#99) : carte « Inviter des amis » du Profil ──────────────

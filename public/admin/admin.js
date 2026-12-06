@@ -11217,6 +11217,7 @@ async function loadBeta({ manual = false } = {}) {
   }
   renderBeta(res.data);
   loadReferralAdmin();   // parrainage (#99)
+  loadDiscordAdmin();    // liaison Discord (#104)
   _betaLoadedAt = new Date();
   if (!manual) { st.className = 'refresh-status'; st.textContent = `✓ Données à jour à ${betaClock(_betaLoadedAt)}`; }
 }
@@ -11324,6 +11325,88 @@ async function referralBlock(r, block) {
   const res = await api('POST', `/api/admin/referral/referrers/${r.userId}/${block ? 'block' : 'unblock'}`, block ? { reason: 'admin' } : undefined);
   refMsg(res.ok ? `✓ ${r.username} : parrainage ${block ? 'bloqué' : 'débloqué'}.` : `⚠️ ${res.data.error || 'Échec.'}`, !res.ok);
   await loadReferralAdmin();
+}
+
+// ── Liaison Discord (#104) : configuration serveur (sans secret), réglages journalisés, liaisons, tentatives ──
+const DC_REASON = {
+  off: 'DISCORD_LINKING_ENABLED absent ou « off » dans /etc/dig/dig.env',
+  incomplete: 'DISCORD_CLIENT_ID ou DISCORD_CLIENT_SECRET manquant dans /etc/dig/dig.env',
+  invalid: 'réglage serveur invalide (voir journalctl -u dig, ligne [discord])',
+};
+const DC_NOTE = {
+  credited: 'crédité', already_rewarded: 'déjà reçu (compte)', discord_already_rewarded: 'déjà donné (Discord)',
+  rewards_off: 'récompense coupée', account_too_new: 'Discord trop récent', daily_cap: 'plafond 24 h',
+};
+const _dcZone = admZone(document.getElementById('discord-admin-settings'));
+const dcMsg = (text, err = false) => adMessage('discord-admin-msg', text, !err);
+
+function renderDiscordAdmin(d) {
+  const c = d.config, s = d.settings, t = d.totals;
+  document.getElementById('discord-admin-config').textContent = !c.configured
+    ? `⚪ Non disponible pour les joueurs (carte « bientôt ») : ${DC_REASON[c.reason] ?? c.reason}.`
+    : `${s.enabled ? '🟢 Liaison ouverte' : '⏸️ Liaison en pause (admin)'}${c.restrictedTo ? ` · réservée à ${c.restrictedTo} compte(s) (DISCORD_LINK_USERS)` : ' · tous les joueurs connectés'}`
+      + ` · PKCE ${c.pkce ? 'oui' : 'non'} · adresses de retour à déclarer chez Discord : ${c.callbacks.join(' , ') || '—'}`;
+  const ul = document.getElementById('discord-admin-totals');
+  ul.textContent = '';
+  for (const line of [
+    `${t.linked} compte(s) lié(s) actuellement · ${t.everLinked} liaison(s) au total (historique)`,
+    `${t.rewarded} fragment(s) de bienvenue accordé(s) (${t.fragments} fragment(s), dont ${t.delivered} versé(s)) · ${t.rewarded24h} sur 24 h / plafond ${s.dailyCap}`,
+    `${t.refused7d} tentative(s) refusée(s), annulée(s) ou en erreur sur 7 jours`,
+    s.rewardsEnabled && s.rewardFragments > 0 ? `Règle actuelle : +${s.rewardFragments} fragment, compte Discord d'au moins ${s.minAccountDays} jour(s)` : 'Fragment de bienvenue coupé',
+  ]) ul.appendChild(refNode('li', line));
+  if (!admZoneDirty(_dcZone)) {
+    document.getElementById('dc-enabled').checked = s.enabled;
+    document.getElementById('dc-rewards').checked = s.rewardsEnabled;
+    document.getElementById('dc-fragments').value = s.rewardFragments;
+    document.getElementById('dc-age').value = s.minAccountDays;
+    document.getElementById('dc-cap').value = s.dailyCap;
+  }
+  const lb = document.getElementById('discord-admin-links');
+  lb.textContent = '';
+  if (!d.links.length) lb.appendChild(refRow(['Aucune liaison pour l\'instant.', '', '', '', '', '']));
+  for (const l of d.links) {
+    const btn = refNode('button', '🔌 Retirer', { type: 'button', class: 'btn btn-sm btn-outline' });
+    btn.addEventListener('click', () => discordAdminUnlink(l));
+    const reward = l.rewardStatus === 'revoked' ? 'annulé (admin)'
+      : l.fragments ? `+${l.fragments} ${l.deliveredAt ? `versé ${refDate(l.deliveredAt)}` : 'en attente de versement'}` : (DC_NOTE[l.rewardNote] ?? '—');
+    lb.appendChild(refRow([l.username, `${l.displayName || l.discordUsername} (@${l.discordUsername})`, l.discordUserId,
+      l.discordCreatedAt ? String(l.discordCreatedAt).slice(0, 10) : '—', refDate(l.linkedAt), reward], btn));
+  }
+  const ab = document.getElementById('discord-admin-attempts');
+  ab.textContent = '';
+  for (const a of d.attempts) ab.appendChild(refRow([refDate(a.createdAt), a.username || (a.userId ? `#${a.userId}` : '—'), a.result, a.discordUserId || '', a.detail || '']));
+  const au = document.getElementById('discord-admin-audit');
+  au.textContent = '';
+  for (const a of d.audit) au.appendChild(refNode('li', `${refDate(a.createdAt)} — ${a.action}${a.actor ? ` (${a.actor})` : ''}${a.details ? ` : ${JSON.stringify(a.details)}` : ''}`));
+}
+
+async function loadDiscordAdmin() {
+  const res = await api('GET', '/api/admin/discord');
+  if (!res.ok) { dcMsg(`⚠️ Discord : échec du chargement (${res.data.error || 'erreur'})`, true); return; }
+  renderDiscordAdmin(res.data);
+}
+
+document.getElementById('btn-discord-admin-save').addEventListener('click', async () => {
+  const num = id => Number(document.getElementById(id).value);
+  const res = await api('PUT', '/api/admin/discord/settings', {
+    enabled: document.getElementById('dc-enabled').checked,
+    rewardsEnabled: document.getElementById('dc-rewards').checked,
+    rewardFragments: num('dc-fragments'), minAccountDays: num('dc-age'), dailyCap: num('dc-cap'),
+  });
+  if (!res.ok) { dcMsg(`⚠️ ${res.data.error || 'Échec de l\'enregistrement.'}`, true); return; }
+  admZoneClean(_dcZone);
+  dcMsg('✓ Réglages Discord enregistrés (journalisés). Effet immédiat pour les NOUVELLES liaisons ; rien n\'est retiré aux joueurs.');
+  await loadDiscordAdmin();
+});
+
+async function discordAdminUnlink(l) {
+  if (!await admConfirm({ title: `Retirer la liaison Discord de ${l.username}`, text: `${l.displayName || l.discordUsername} (@${l.discordUsername})`, danger: true, ok: 'Retirer la liaison',
+    impact: ['La liaison est retirée et notée dans l\'historique (ce Discord ne peut pas être lié à un autre compte pendant 30 jours).',
+      'Un fragment de bienvenue pas encore versé est annulé ; un fragment déjà versé n\'est PAS retiré (aucune réécriture de sauvegarde).',
+      'Le compte et la partie du joueur ne sont pas touchés. Une nouvelle liaison ne redonne jamais de fragment.'] })) return;
+  const res = await api('POST', `/api/admin/discord/links/${l.userId}/unlink`);
+  dcMsg(res.ok ? `✓ Liaison Discord de ${l.username} retirée.` : `⚠️ ${res.data.error || 'Échec.'}`, !res.ok);
+  await loadDiscordAdmin();
 }
 
 admRefreshButton('btn-refresh-beta', loadBeta, 'Bêta');

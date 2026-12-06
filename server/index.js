@@ -134,6 +134,7 @@ const { createMailer } = require('./mailer');
 const { registerAccountRoutes, authVersionGuard, publicAccount } = require('./accountRoutes');
 const { resolveSocialConfig, registerSocialRoutes } = require('./socialAuth');
 const xLink = require('./xLink');
+const discordLink = require('./discordLink');
 
 // Secrets : refus de démarrer en production sans SESSION_SECRET solide (#12)
 let SESSION_SECRET, ADMIN_SECRET;
@@ -173,6 +174,9 @@ const socialConfig = resolveSocialConfig(process.env, { publicBaseUrl: mailer.ba
 let social;   // routes enregistrées plus bas, après les routes de compte
 const xConfig = xLink.resolveXConfig(process.env, { publicBaseUrl: mailer.baseUrl });
 let xStatus;  // compte X lié (#51), routes enregistrées avec celles de Google
+const discordConfig = discordLink.resolveDiscordConfig(process.env, { publicBaseUrl: mailer.baseUrl });
+let discordStatus;  // compte Discord lié (#104), routes enregistrées avec celles de X
+if (discordConfig.enabled) console.log(`[discord] liaison de compte Discord ouverte${discordConfig.users.size ? ` (${discordConfig.users.size} compte(s) autorisé(s))` : ''}`);
 if (xConfig.enabled) console.log(`[x] liaison de compte X : mode ${xConfig.mode}${xConfig.users.size ? ` (${xConfig.users.size} compte(s) autorisé(s))` : ''}`);
 if (socialConfig.enabled) console.log(`[social] connexion Google : mode ${socialConfig.mode}${socialConfig.users.size ? ` (${socialConfig.users.size} compte(s) autorisé(s))` : ''}`);
 
@@ -459,11 +463,11 @@ app.get('/api/me', (req, res) => {
       // Compte supprimé (#90) : signalé une seule fois, le client a purgé sa sauvegarde locale
       const accountDeleted = req.session.accountDeleted === true;
       if (accountDeleted) delete req.session.accountDeleted;
-      return res.json({ user: null, mail, social: social.describe(req, null), x: xStatus.describe(null), ...(accountDeleted ? { accountDeleted } : {}) });
+      return res.json({ user: null, mail, social: social.describe(req, null), x: xStatus.describe(null), discord: discordStatus.describe(null), ...(accountDeleted ? { accountDeleted } : {}) });
     }
     const user = getUserAuth(req.session.userId);
     if (!user) { req.session.destroy(() => {}); return res.json({ user: null, mail }); }
-    res.json({ user: publicAccount(user), mail, social: social.describe(req, user), x: xStatus.describe(user) });
+    res.json({ user: publicAccount(user), mail, social: social.describe(req, user), x: xStatus.describe(user), discord: discordStatus.describe(user) });
   } catch (err) {
     console.error('[GET /api/me]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
@@ -490,6 +494,9 @@ social = registerSocialRoutes(app, { limit, mailer, config: socialConfig });
 
 // Compte X lié : statut social vérifié, récompense hebdomadaire désactivée (#51)
 xStatus = xLink.registerXRoutes(app, { limit, config: xConfig });
+
+// Compte Discord lié (OAuth2 identify) + 1 fragment de bienvenue unique (#104)
+discordStatus = discordLink.registerDiscordRoutes(app, { limit, config: discordConfig });
 
 
 // ── Routes sauvegardes cloud (liées au compte) ────────────────────────────────
@@ -2804,6 +2811,59 @@ app.post('/api/me/referral/collect', limit.chest, (req, res) => {
   }
 });
 const referralActor = req => `admin (${req.adminVia})`;
+
+/**
+ * POST /api/me/discord/collect — Body : { controllerId }
+ * Verse dans la sauvegarde le fragment de bienvenue Discord crédité (#104) : lecture, crédit,
+ * révision et marquage dans une transaction (comme le parrainage) ; un rejeu ne verse rien de plus.
+ */
+app.post('/api/me/discord/collect', limit.chest, (req, res) => {
+  try {
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    const { controllerId } = req.body ?? {};
+    if (controllerId !== undefined && !playSession.isValidControllerId(controllerId)) {
+      return res.status(400).json({ error: 'Champ "controllerId" invalide.' });
+    }
+    const userId = req.session.userId;
+    const out = runTransaction(() => {
+      if (!playSession.mayWrite(userId, controllerId)) return { status: 409, ...notControllerBody(userId) };
+      if (!discordLink.pendingDelivery(userId)) return { delivered: 0 };
+      const row = getUserSave(userId);
+      if (!row) return { status: 404, error: 'Sauvegarde introuvable : joue quelques blocs puis réessaie.' };
+      let data;
+      try { data = JSON.parse(row.data); } catch { return { status: 500, error: 'Sauvegarde corrompue.' }; }
+      const d = discordLink.deliverInto(userId, data);
+      const { version } = upsertUserSave(userId, JSON.stringify(data));
+      logUserEvent(userId, 'discord_fragment_delivered', { fragments: d.fragments });
+      return { delivered: d.fragments, revision: version, newRelicFragments: data.relicFragments };
+    });
+    if (out.error) return res.status(out.status).json({ error: out.error, ...(out.notController ? { notController: true } : {}),
+      ...(out.adminReset ? { adminReset: true } : {}) });
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    console.error('[POST /api/me/discord/collect]', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+// Admin Discord (#104) : configuration (sans secret), réglages journalisés, liaisons, tentatives, retrait.
+function discordRoute(label, fn) {
+  return (req, res) => {
+    try { res.setHeader('Cache-Control', 'no-store'); res.json(fn(req)); }
+    catch (err) {
+      if (err instanceof discordLink.DiscordError) return res.status(err.status).json({ error: err.message, code: err.code });
+      console.error(`[${label}]`, err); res.status(500).json({ error: 'Erreur serveur.' });
+    }
+  };
+}
+app.get('/api/admin/discord', requireAdmin, discordRoute('GET /api/admin/discord', () => discordLink.adminSummary(discordConfig)));
+app.put('/api/admin/discord/settings', requireAdmin,
+  discordRoute('PUT /api/admin/discord/settings', req => ({ settings: discordLink.updateSettings(req.body, referralActor(req)) })));
+app.post('/api/admin/discord/links/:userId/unlink', requireAdmin, discordRoute('POST /api/admin/discord/links/:userId/unlink', req => {
+  const userId = parseInt(req.params.userId, 10);
+  if (!Number.isSafeInteger(userId)) throw new discordLink.DiscordError(400, 'userId invalide.');
+  if (!discordLink.unlinkAccount(userId, 'admin', referralActor(req))) throw new discordLink.DiscordError(404, 'Aucune liaison Discord pour ce joueur.');
+  return { ok: true };
+}));
 app.get('/api/admin/referral', requireAdmin, referralRoute('GET /api/admin/referral', () => referral.adminSummary()));
 app.put('/api/admin/referral/settings', requireAdmin,
   referralRoute('PUT /api/admin/referral/settings', req => ({ settings: referral.updateSettings(req.body, referralActor(req)) })));
@@ -3230,6 +3290,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_COLLECTION_DECISIONS !== 
 if (process.env.NODE_ENV !== 'test') { try { require('./weeklyCollectionsAuto').tick(new Date()); } catch (err) { console.error('[weekly-auto]', err.message); } }
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
 referral.init();                 // parrainage bêta (#99) : tables en ajout seul
+discordLink.init();              // compte Discord lié + fragment de bienvenue unique (#104) : tables en ajout seul
 gemLedger.init();                // registre de gemmes de référence, désactivé par défaut (#49)
 economyRules.init();             // règles économiques v1 = valeurs en vigueur, barème A en brouillon (#49)
 gemShop.init();                  // boutique en gemmes, fermée par défaut (#49)

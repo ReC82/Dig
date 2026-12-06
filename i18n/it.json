@@ -2190,6 +2190,286 @@
    "by": "claude-opus-5-5",
    "at": "2026-12-05T21:20:31.613Z"
   },
+  "discord.bonus_pending": {
+   "text": "+{n} frammento di benvenuto: sta arrivando nella tua partita.",
+   "src": "9d6240a2fc09",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.bonus_received": {
+   "text": "+{n} frammento di benvenuto ricevuto il {date}.",
+   "src": "2cbb03060795",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.btn_link": {
+   "text": "Collega il mio account Discord",
+   "src": "d5e8a47ad621",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.btn_refresh": {
+   "text": "Aggiorna il mio nome Discord",
+   "src": "2ee0fcf66aa8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.btn_unlink": {
+   "text": "Rimuovi Discord",
+   "src": "d161f527daa1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.credited": {
+   "text": "+{n} frammento di benvenuto: grazie per aver collegato Discord!",
+   "src": "2e4b3f24f26d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.intro": {
+   "text": "Collega il tuo account Discord al tuo account DIG! tramite la pagina ufficiale di Discord. Il tuo accesso abituale a DIG! non cambia.",
+   "src": "1bdeb59a9796",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.linked_as": {
+   "text": "Discord collegato: {name}",
+   "src": "bc85b5f58ec8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.linked_since": {
+   "text": "Collegato il {date}",
+   "src": "7b1ba56bda22",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_already": {
+   "text": "Un altro account Discord è già collegato: rimuovilo prima.",
+   "src": "db633fab95ff",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_cancelled": {
+   "text": "Collegamento Discord annullato: non è cambiato nulla.",
+   "src": "fde5c044986f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_cooldown": {
+   "text": "Questo account Discord è stato rimosso di recente da un altro account DIG!: riprova più tardi.",
+   "src": "a0ce072adcf1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_error": {
+   "text": "Collegamento Discord non riuscito: non è cambiato nulla. Riprova più tardi.",
+   "src": "8e210d2a705b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_expired": {
+   "text": "La richiesta è scaduta o è stata aperta altrove: ricomincia dal tuo Profilo.",
+   "src": "63b2e189dde7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_linked": {
+   "text": "Account Discord collegato!",
+   "src": "c19458560deb",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_refreshed": {
+   "text": "Nome Discord aggiornato.",
+   "src": "bede76067805",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_switch": {
+   "text": "Hai rimosso un altro account Discord da poco: aspetta qualche giorno prima di collegarne uno nuovo.",
+   "src": "e2142039540f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_taken": {
+   "text": "Questo account Discord è già collegato a un altro account DIG!.",
+   "src": "8e2917a5a371",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.msg_unavailable": {
+   "text": "Il collegamento con Discord non è disponibile ora.",
+   "src": "ac235e9fd34d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.not_linked": {
+   "text": "Non collegato",
+   "src": "d0c0c8475c24",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.note_account_too_new": {
+   "text": "Nessun frammento: il tuo account Discord aveva meno di {days} giorni al momento del collegamento.",
+   "src": "ac27e788aef9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.note_already_rewarded": {
+   "text": "Questo account ha già ricevuto il suo frammento di benvenuto.",
+   "src": "832c71711e28",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.note_daily_cap": {
+   "text": "Nessun frammento: i regali del giorno erano esauriti al momento del collegamento.",
+   "src": "0aee56d60bb0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.note_discord_already_rewarded": {
+   "text": "Questo account Discord ha già dato il suo frammento di benvenuto a un account DIG!.",
+   "src": "b31a2d3ff854",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.note_rewards_off": {
+   "text": "Nessun frammento di benvenuto al momento del collegamento.",
+   "src": "7199097eaff1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.paused": {
+   "text": "Il collegamento con Discord è in pausa per ora.",
+   "src": "1704424d2c49",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.privacy": {
+   "text": "DIG! riceve solo il tuo ID e il tuo nome utente Discord: niente e-mail, server, messaggi o contatti.",
+   "src": "a206cd1f1b6a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.reward_age": {
+   "text": "Il frammento è riservato agli account Discord creati da almeno {days} giorni.",
+   "src": "ef375cc6fe7b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.reward_rule": {
+   "text": "+{n} frammento, una sola volta, al tuo primo collegamento.",
+   "src": "d84ee2572753",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.section": {
+   "text": "Account collegati",
+   "src": "d63f151c7454",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.725Z"
+  },
+  "discord.soon": {
+   "text": "Il collegamento con Discord arriverà presto.",
+   "src": "3de8115e2a81",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.start_login": {
+   "text": "Accedi prima a DIG!.",
+   "src": "1c7b02728705",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.start_origin": {
+   "text": "Apri DIG! dal suo indirizzo ufficiale per collegare Discord.",
+   "src": "c1c2588c44e8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.start_paused": {
+   "text": "Il collegamento con Discord è in pausa per ora.",
+   "src": "1704424d2c49",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.start_soon": {
+   "text": "Il collegamento con Discord arriverà presto.",
+   "src": "3de8115e2a81",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.unlink_hint": {
+   "text": "È richiesta la tua password DIG!. La partita e il frammento già ricevuto restano; un nuovo collegamento non dà un altro frammento.",
+   "src": "f26a9d296429",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.unlink_password": {
+   "text": "Inserisci la password.",
+   "src": "8bd4c692ce96",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.unlink_title": {
+   "text": "Rimuovi il collegamento Discord",
+   "src": "23a436c2cbfb",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.unlink_wrong": {
+   "text": "Password errata.",
+   "src": "015c698af2a7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
+  "discord.unlinked": {
+   "text": "Collegamento Discord rimosso.",
+   "src": "595bb748b115",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #104)",
+   "at": "2026-12-05T23:56:17.726Z"
+  },
   "events.bonus_carry": {
    "text": "{v} moneta in riserva (accreditata appena arriva a 1)",
    "src": "65bafcb78591",

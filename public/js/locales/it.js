@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1088/1088 textes. Absents → français. */
+/* Italian (preview) : 1128/1128 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -336,6 +336,48 @@ I18n.registerLocale("it", {
   "week_none": "Nessuna collezione questa settimana.",
   "week_title": "📅 Collezione della settimana",
   "week_unique": "{total} oggetti diversi da scoprire · un solo esemplare di ciascuno"
+ },
+ "discord": {
+  "bonus_pending": "+{n} frammento di benvenuto: sta arrivando nella tua partita.",
+  "bonus_received": "+{n} frammento di benvenuto ricevuto il {date}.",
+  "btn_link": "Collega il mio account Discord",
+  "btn_refresh": "Aggiorna il mio nome Discord",
+  "btn_unlink": "Rimuovi Discord",
+  "credited": "+{n} frammento di benvenuto: grazie per aver collegato Discord!",
+  "intro": "Collega il tuo account Discord al tuo account DIG! tramite la pagina ufficiale di Discord. Il tuo accesso abituale a DIG! non cambia.",
+  "linked_as": "Discord collegato: {name}",
+  "linked_since": "Collegato il {date}",
+  "msg_already": "Un altro account Discord è già collegato: rimuovilo prima.",
+  "msg_cancelled": "Collegamento Discord annullato: non è cambiato nulla.",
+  "msg_cooldown": "Questo account Discord è stato rimosso di recente da un altro account DIG!: riprova più tardi.",
+  "msg_error": "Collegamento Discord non riuscito: non è cambiato nulla. Riprova più tardi.",
+  "msg_expired": "La richiesta è scaduta o è stata aperta altrove: ricomincia dal tuo Profilo.",
+  "msg_linked": "Account Discord collegato!",
+  "msg_refreshed": "Nome Discord aggiornato.",
+  "msg_switch": "Hai rimosso un altro account Discord da poco: aspetta qualche giorno prima di collegarne uno nuovo.",
+  "msg_taken": "Questo account Discord è già collegato a un altro account DIG!.",
+  "msg_unavailable": "Il collegamento con Discord non è disponibile ora.",
+  "not_linked": "Non collegato",
+  "note_account_too_new": "Nessun frammento: il tuo account Discord aveva meno di {days} giorni al momento del collegamento.",
+  "note_already_rewarded": "Questo account ha già ricevuto il suo frammento di benvenuto.",
+  "note_daily_cap": "Nessun frammento: i regali del giorno erano esauriti al momento del collegamento.",
+  "note_discord_already_rewarded": "Questo account Discord ha già dato il suo frammento di benvenuto a un account DIG!.",
+  "note_rewards_off": "Nessun frammento di benvenuto al momento del collegamento.",
+  "paused": "Il collegamento con Discord è in pausa per ora.",
+  "privacy": "DIG! riceve solo il tuo ID e il tuo nome utente Discord: niente e-mail, server, messaggi o contatti.",
+  "reward_age": "Il frammento è riservato agli account Discord creati da almeno {days} giorni.",
+  "reward_rule": "+{n} frammento, una sola volta, al tuo primo collegamento.",
+  "section": "Account collegati",
+  "soon": "Il collegamento con Discord arriverà presto.",
+  "start_login": "Accedi prima a DIG!.",
+  "start_origin": "Apri DIG! dal suo indirizzo ufficiale per collegare Discord.",
+  "start_paused": "Il collegamento con Discord è in pausa per ora.",
+  "start_soon": "Il collegamento con Discord arriverà presto.",
+  "unlink_hint": "È richiesta la tua password DIG!. La partita e il frammento già ricevuto restano; un nuovo collegamento non dà un altro frammento.",
+  "unlink_password": "Inserisci la password.",
+  "unlink_title": "Rimuovi il collegamento Discord",
+  "unlink_wrong": "Password errata.",
+  "unlinked": "Collegamento Discord rimosso."
  },
  "events": {
   "bonus_carry": "{v} moneta in riserva (accreditata appena arriva a 1)",

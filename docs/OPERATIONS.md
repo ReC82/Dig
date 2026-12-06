@@ -342,6 +342,67 @@ pour les tests uniquement, refusées en production. Limite : `RATE_SOCIAL_MAX` (
 liaisons restent en base sans effet. **Journal** : `user_events` reçoit `x_linked`,
 `x_unlinked`, `x_link_refused` (raison) ; `x_link_history` garde chaque liaison et sa fin.
 
+## Compte Discord lié + 1 fragment de bienvenue (ticket #104)
+
+**Fermé par défaut** (`DISCORD_LINKING_ENABLED` absent ou `off`) : Profil → « Comptes liés »
+affiche « 🎮 Discord — Non lié · La liaison avec Discord arrive bientôt », sans bouton ; les routes
+`/api/discord/link/start` et `/api/discord/callback` répondent 404 ; aucun appel à Discord.
+
+Ouvert : un joueur **déjà connecté** clique « Lier mon compte Discord », accepte sur la page officielle
+de Discord (OAuth2 code + PKCE + `state` à usage unique, scope **`identify` seul** : ni e-mail, ni
+serveurs, ni messages, ni bot), et revient sur DIG! avec « Discord lié : <nom> ». DIG! lit une fois
+`GET /users/@me`, **révoque le jeton aussitôt** et n'en garde aucun. Clé = identifiant Discord
+permanent ; le pseudo ne sert qu'à l'affichage (« Actualiser mon pseudo Discord »). Aucun compte
+créé, aucune connexion « avec Discord », aucune fusion, aucun lien avec le parrainage (#99).
+
+Fragment de bienvenue : **1 par défaut, une seule fois à vie par compte DIG! ET par compte
+Discord** (table `discord_link_rewards`, deux contraintes d'unicité), versé dans la partie par
+`POST /api/me/discord/collect` (transaction, rejeu sans effet). Pas de fragment (droit non consommé)
+si le compte Discord a moins de 7 jours (date lue dans l'identifiant), si les récompenses sont coupées
+ou si le plafond de 50 fragments / 24 h (tous joueurs) est atteint. Retrait : mot de passe DIG!
+exigé ; fragment et historique conservés ; une nouvelle liaison ne redonne rien. Un Discord retiré ne
+peut pas être lié à un autre compte DIG! avant 30 jours ; un compte DIG! ne change pas de Discord
+avant 7 jours.
+
+Admin → Bêta fermée → « 🎮 Liaison Discord » : état de la configuration (sans secret) et adresses de
+retour exactes, pause immédiate, fragment actif/coupé, montant (0–10), âge minimal (0–365 j), plafond
+24 h (0–1000), 100 dernières liaisons (ID technique), tentatives et refus, retrait en cas d'abus
+(un fragment pas encore versé est annulé ; un fragment versé n'est jamais retiré). Réglages journalisés.
+
+### Mise en service par le propriétaire (≈ 5 min, gratuit)
+
+1. https://discord.com/developers/applications → **New Application** (nom : DIG!) → onglet
+   **OAuth2** :
+   - **Redirects** → ajouter exactement `https://dig.lodygames.com/api/discord/callback` et
+     `https://dig.lodylands.com/api/discord/callback` → **Save Changes** ;
+   - laisser **Public Client** désactivé ; aucun bot, aucun serveur Discord nécessaire ;
+   - copier le **Client ID** ; **Reset Secret** → copier le **Client Secret** (affiché une fois).
+2. Sur le serveur, sans afficher le secret :
+
+   ```
+   sudo cp -p /etc/dig/dig.env /etc/dig/dig.env.avant-discord-$(date +%Y%m%d-%H%M%S)
+   read -rp 'Client ID Discord : ' ID; read -rsp 'Client Secret Discord : ' S; echo
+   printf 'DISCORD_LINKING_ENABLED=on\nDISCORD_CLIENT_ID=%s\nDISCORD_CLIENT_SECRET=%s\n' "$ID" "$S" | sudo tee -a /etc/dig/dig.env >/dev/null
+   unset ID S
+   sudo systemctl restart dig
+   journalctl -u dig --since -2min | grep '\[discord\]'   # → « liaison de compte Discord ouverte »
+   ```
+
+   Pour un essai réservé à ton compte d'abord : ajouter aussi `DISCORD_LINK_USERS=<ton pseudo DIG!>`
+   (les autres voient « bientôt »), puis retirer la ligne après recette.
+3. Admin → Bêta fermée → « 🎮 Liaison Discord » doit afficher « 🟢 Liaison ouverte » et les deux
+   adresses de retour ci-dessus.
+
+Autres variables : `DISCORD_ORIGINS` (défaut : les deux domaines du jeu, https seulement en
+production) ; `DISCORD_PKCE=off` (secours si Discord refusait PKCE) ; `DISCORD_OAUTH_BASE` /
+`DISCORD_API_BASE` pour les tests uniquement, refusées en production. Limite : `RATE_SOCIAL_MAX`.
+
+**Retour arrière** : décocher « Liaison Discord ouverte » dans l'admin (immédiat), ou
+`DISCORD_LINKING_ENABLED=off` puis `sudo systemctl restart dig`. Les liaisons restent en base sans
+effet ; le retrait reste possible. **Journaux** : `discord_link_attempts` (tentatives, refus, raison),
+`discord_link_history`, `discord_link_audit` (réglages, versements), `user_events`
+(`discord_linked`, `discord_unlinked`, `discord_link_refused`, `discord_fragment_delivered`).
+
 ## Rejouer un test avec le même compte (ticket #75)
 
 Admin → Économie & joueurs → fiche du joueur → **🧪 Essais de test** :
