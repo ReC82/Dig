@@ -105,7 +105,9 @@ test('Budget IA : état de génération d\'abord, coûts avec période et périm
   const f = fn('loadAiBudget');
   assert.ok(f.indexOf('state.textContent = text') < f.indexOf("row(`Coût observé"));
   assert.match(f, /s\.budgetReached \? \['blocked'/);
-  assert.match(f, /quotaFull \? \['blocked'/);
+  // #110 : plus de blocage par quota d'images (information « Images générées sur 24 h » seulement)
+  assert.doesNotMatch(f, /quotaFull/);
+  assert.match(f, /row\('Images générées sur 24 h'/);
   assert.match(f, /data\.job\?\.status === 'running' \? \['busy'/);
   assert.match(f, /mois UTC, tout Dig/);
   assert.match(f, /row\('Dernière image'/);

@@ -8423,7 +8423,7 @@ async function loadIcons() {
   const s = data.status;
   document.getElementById('ic-tech').textContent = s.configured
     ? `Modèle ${s.imageModel}${s.fake ? ' (mode test)' : ''} · ${s.lastImage ? `coût réel de la dernière image : ${Number(s.lastImage.cost_usd).toFixed(4)} USD · ` : ''}${icReserveText(s)} · `
-      + `${s.capEnabled ? `plafond ${Number(s.capUsd).toFixed(2)} USD (⚙ Config)` : 'aucun plafond bloquant'} · ${s.imagesToday}/${s.maxImagesPerDay} images sur 24 h · référence de style : ${s.reference ?? 'aucune'}.`
+      + `${s.capEnabled ? `plafond ${Number(s.capUsd).toFixed(2)} USD (⚙ Config)` : 'aucun plafond bloquant (⚙ Config → Budget IA)'} · images générées sur 24 h : ${s.imagesToday ?? 0} (${Number(s.imagesTodayUsd ?? 0).toFixed(4)} USD, sans quota) · référence de style : ${s.reference ?? 'aucune'}.`
     : `API non configurée : ${s.reason}.`;
   const cb = document.getElementById('ic-calls-body');
   cb.textContent = '';
@@ -9574,10 +9574,8 @@ async function loadAiBudget() {
   const usd = v => `${Number(v).toFixed(4)} USD`;
   const tt = s.totals ?? {};
   const month = tt.month ? new Date(`${tt.month}-15T00:00:00Z`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-  const quotaFull = s.imagesToday >= s.maxImagesPerDay;
   const [kind, text] = data.job?.status === 'running' ? ['busy', `⏳ Une génération est en cours (${data.job.name ?? 'image'}) : une seule à la fois.`]
     : s.budgetReached ? ['blocked', '⛔ Génération bloquée par le plafond de dépense (détail ci-dessous).']
-    : quotaFull ? ['blocked', `⛔ Images bloquées jusqu'à demain : quota de ${s.maxImagesPerDay} images sur 24 h atteint.`]
     : ['ok', '✅ Génération possible. Rien ne part sans votre clic : une image par clic, un appel à la fois, aucune génération en lot.'];
   state.textContent = text;
   state.className = `aib-state aib-state--${kind}`;
@@ -9585,7 +9583,8 @@ async function loadAiBudget() {
   row(`Coût observé — ${month || 'ce mois-ci'} (mois UTC, tout Dig)`, `${usd(tt.monthUsd ?? 0)} — ${tt.monthCalls ?? 0} appel(s)`);
   row('Cumul journalisé', `${usd(tt.totalUsd ?? s.globalSpentUsd)} — ${tt.calls ?? 0} appel(s)${tt.since ? ` depuis le ${icWhen(tt.since)}` : ''} · images ${usd(tt.imagesUsd ?? 0)}, textes ${usd(tt.textUsd ?? 0)}, dont atelier d'icônes ${usd(s.studioSpentUsd)}`);
   row('Dernière image', s.lastImage ? `${usd(s.lastImage.cost_usd)} (calculé après l'appel)` : 'aucune');
-  row('Limites', `${s.capEnabled ? `plafond bloquant ${Number(s.capUsd).toFixed(2)} USD (il reste ${usd(s.remainingUsd)})` : 'aucun plafond bloquant'} · ${s.imagesToday}/${s.maxImagesPerDay} images sur 24 h`);
+  row('Images générées sur 24 h', `${s.imagesToday ?? 0} image(s) — ${usd(s.imagesTodayUsd ?? 0)} (information, aucun quota pour les images lancées à la main)`);
+  row('Limites', `${s.capEnabled ? `plafond bloquant ${Number(s.capUsd).toFixed(2)} USD (il reste ${usd(s.remainingUsd)})` : 'aucun plafond bloquant'} · une image par clic, un appel à la fois`);
   if (s.capEnabled) row('Avant chaque image', icReserveText(s) || '—');
   meter.classList.toggle('hidden', !s.capEnabled);
   document.getElementById('aib-meter').style.width = `${Math.min(100, s.capEnabled && s.capUsd ? (s.globalSpentUsd / s.capUsd) * 100 : 0)}%`;
@@ -12160,7 +12159,7 @@ function stMore(data) {
   const b = data.imageBudget;
   box.appendChild(aiEl('h4', {}, 'Images (atelier d\'icônes)'));
   box.appendChild(aiEl('p', { class: 'muted st-small' }, !b ? 'Atelier indisponible.' : b.configured === false ? `API d'images non configurée : ${b.reason ?? ''}`
-    : `Dépensé atelier : ${b.studioSpentUsd ?? 0} $ · ${b.capEnabled ? `plafond ${b.capUsd} $, reste ${b.remainingUsd ?? '—'} $` : 'aucun plafond bloquant'} · aujourd'hui ${b.imagesToday ?? 0}/${b.maxImagesPerDay ?? '—'} images. Aucune image n'est générée automatiquement : lancement par « Illustrer ».`));
+    : `Dépensé atelier : ${b.studioSpentUsd ?? 0} $ · ${b.capEnabled ? `plafond ${b.capUsd} $, reste ${b.remainingUsd ?? '—'} $` : 'aucun plafond bloquant'} · images sur 24 h : ${b.imagesToday ?? 0} (${Number(b.imagesTodayUsd ?? 0).toFixed(4)} $, sans quota). Aucune image n'est générée automatiquement : lancement par « Illustrer ».`));
   // Journal
   box.appendChild(aiEl('h4', {}, 'Journal'));
   const jl = aiEl('ul', { class: 'st-list st-journal' });
