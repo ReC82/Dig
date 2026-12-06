@@ -301,6 +301,7 @@ function playerPanel(payload) {
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   const cut = (from, to) => { const a = main.indexOf(from), b = main.indexOf(to, a); assert.ok(a >= 0 && b > a, from); return main.slice(a, b); };
   vm.runInContext([
+    "let _collTab = 'events';",   // #114 : vue Événements de Collection affichée
     cut('function _badgeText(map)', '/** Critère d\'un badge'),
     cut('let _eventsReq = 0;', '/** Fiche dédiée d\'un objet d\'événement'),
     'this.renderEvents = renderEvents; this._badgeText = _badgeText;',
@@ -339,13 +340,17 @@ test('rendu joueur : panneau traduit en FR/EN/NL/ES (IT : textes du jeu traduits
     const el = await panel.render(lang);
     const html = el.innerHTML;
     assert.strictEqual(el.hidden, false, lang);
-    assert.ok(html.includes(`🎊 ${fete} · `), `${lang} : nom de l'événement dans la langue (repli FR pour IT)`);
-    for (const key of ['collection.month_title', 'events.souvenirs', 'events.keep']) {   // 05/12 : titre réel « Souvenirs du mois »
+    // #114 : UN en-tête « 🎊 Fête · 1/2 » (un seul compteur), « Jusqu'au … » court ; mois passés en tuiles
+    assert.ok(html.includes(`🎊 ${fete} · 1/2</h3>`), `${lang} : nom de l'événement + compteur dans la langue (repli FR pour IT)`);
+    for (const key of ['events.past_title']) {
       const txt = panel.t(key);
       assert.ok(txt && txt !== key, `${lang} : ${key} traduit`);
       assert.ok(html.includes(txt.replace(/&/g, '&amp;').replace(/'/g, '&#39;')), `${lang} : ${key} affiché`);
     }
-    assert.ok(html.includes(panel.t('events.count', { n: 1, total: 2 })), `${lang} : compteur 1 / 2`);
+    // Règles et accroche seulement dans ? / fiche de l'événement (retour du 06/12)
+    for (const key of ['events.keep', 'collection.month_rule', 'events.bonus_rule']) assert.ok(!html.includes(panel.t(key).replace(/'/g, '&#39;')), `${lang} : ${key} absent de la vue`);
+    assert.ok(!html.includes('Creusez'), `${lang} : accroche absente de la vue`);
+    assert.strictEqual((html.match(/ · 1\/2/g) || []).length, 1, `${lang} : un seul compteur x/y pour le mois en cours`);
     const todo = panel.t('collection.to_discover');
     assert.ok(todo && todo !== 'collection.to_discover' && html.includes(`<div class="find-name">${todo}</div>`), `${lang} : objet non trouvé « ${todo} »`);
     assert.ok(!html.includes('???'), `${lang} : plus de « ??? » illisible`);
@@ -362,14 +367,16 @@ test('rendu joueur : panneau traduit en FR/EN/NL/ES (IT : textes du jeu traduits
   assert.ok(!fr.includes('"fêlée"'), 'aucun guillemet brut');
   assert.ok(fr.includes('Ancien &lt;script&gt;'), 'souvenir échappé');
   assert.ok(!fr.includes('<script>') && !fr.includes('" onerror='), 'aucune injection');
-  assert.ok(fr.includes('src="/img/x.png&quot; onerror=&quot;alert(1)"'), 'image publiée en <img>, attribut échappé');
+  // #114 : mois passé = une tuile (grille non préchargée) ; total inconnu du serveur → repli sur les objets reçus
+  assert.ok(fr.includes('data-month="old"') && fr.includes('<span class="month-tile-count" aria-hidden="true">1/1</span>'), 'tuile du mois passé');
+  assert.ok(!fr.includes('Bougie'), 'grille du mois passé non rendue tant que la tuile est fermée');
   assert.ok(!fr.includes('TEST'), 'événement public : pas de mention TEST');
 
-  // Rien à afficher : panneau masqué
+  // Rien à afficher (#114 : la vue Événements est un onglet) : « Aucun événement en ce moment. »
   const empty = playerPanel({ active: [], upcoming: [], souvenirs: [] });
   const el = await empty.render('fr');
-  assert.strictEqual(el.hidden, true);
-  assert.strictEqual(el.innerHTML, '');
+  assert.strictEqual(el.hidden, false);
+  assert.ok(el.innerHTML.includes(empty.t('collection.month_none')));
   // Repli des textes d'événement : langue absente → français, carte vide → ''
   assert.strictEqual(empty.text({ fr: 'Bonjour' }), 'Bonjour');
   assert.strictEqual(empty.text(null), '');

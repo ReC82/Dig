@@ -27,7 +27,7 @@ function fnBody(name) {
 }
 
 test('événements : clic → fiche dédiée, aucune description inline', () => {
-  const render = fnBody('renderEvents');
+  const render = fnBody('_bindEventsPanel');   // #114 : clics délégués de la vue Événements
   assert.ok(!/event-item-desc/.test(main), 'plus de paragraphe de description sous les cartes');
   assert.match(render, /showEventItemSheet\(/);
   const sheet = fnBody('showEventItemSheet');

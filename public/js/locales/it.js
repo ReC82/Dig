@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1389/1389 textes. Absents → français. */
+/* Italian (preview) : 1416/1416 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -382,6 +382,10 @@ I18n.registerLocale("it", {
   "reward_unlocked": "Sbloccata — collezione completa!",
   "reward_unlocked_short": "Sbloccata",
   "series_origins": "Collezione delle origini",
+  "tab_events": "🎉 Eventi",
+  "tab_relics": "✨ Reliquie",
+  "tab_week": "📅 Settimana",
+  "tabs_aria": "Scegli una collezione",
   "to_discover": "Da scoprire",
   "trophy_done_title": "Collezione completata!",
   "trophy_fragments_done": "+{n} 🔮 — nella tua riserva",
@@ -441,17 +445,31 @@ I18n.registerLocale("it", {
  },
  "events": {
   "bonus_carry": "{v} moneta in riserva (accreditata appena arriva a 1)",
+  "bonus_cond": "Con condizioni (altri giorni)",
   "bonus_count": "{n} ricordo/i con un bonus.",
   "bonus_families": "Totale dei tuoi ricordi, per effetto:",
+  "bonus_hide": "Nascondi i dettagli",
   "bonus_label": "✨ Bonus",
   "bonus_list": "Vedi il bonus di ogni ricordo",
+  "bonus_more_cond": "+{n} con condizioni",
   "bonus_none": "Ogni ricordo di evento trovato dà un piccolo bonus, sempre o in certi giorni.",
+  "bonus_none_today": "Nessun bonus attivo oggi.",
   "bonus_now": "Adesso, su tutti i blocchi: +{dmg} danno per colpo e +{coins}% di monete.",
   "bonus_now_save": "Piccone parsimonioso: il {save}% dei colpi a piena potenza non consuma carica.",
   "bonus_part_sched": "(di cui +{v} solo in certi giorni)",
   "bonus_rule": "Un solo bonus per tipo di ricordo: 2 o 3 esemplari dello stesso danno lo stesso bonus di uno. I bonus di ricordi diversi si sommano, senza tetto, mese dopo mese, e restano tuoi dopo l'evento.",
   "bonus_saved": "{n} carica/cariche già risparmiate",
+  "bonus_see_all": "Vedi tutti i miei bonus",
   "bonus_title": "✨ Bonus dei tuoi ricordi",
+  "bonus_today": "Attivi oggi",
+  "bonus_totals": "Totale di {n} ricordo/i, per effetto:",
+  "chip_charge_save_pct": "{v}% di colpi senza carica",
+  "chip_coins_pct": "+{v}% di monete",
+  "chip_damage_flat": "+{v} danno per colpo",
+  "chip_short_charge_save_pct": "{v}%",
+  "chip_short_coins_pct": "+{v}%",
+  "chip_short_damage_flat": "+{v}",
+  "chip_target": "{target} {v}",
   "count": "{n} / {total} trovati",
   "disc_bonus": "✨ Bonus sbloccato:",
   "disc_bonus_dup": "✨ Bonus già sbloccato — questo esemplare in più non moltiplica l’effetto.",
@@ -472,12 +490,17 @@ I18n.registerLocale("it", {
   "ended": "Terminato il {date}",
   "found_on": "Trovato il {date}",
   "keep": "Gli oggetti trovati restano nella tua collezione anche dopo l’evento.",
+  "load_error": "Ricordi non disponibili al momento.",
   "lore_new_tab": "(si apre in una nuova scheda)",
   "lore_source": "Fonte: {title}",
   "lore_title": "Perché questo oggetto?",
   "lore_yearly": "Ogni anno il {date}",
   "owned": "Posseduto ×{n} · doppioni disponibili ×{d}",
   "owned_one": "Posseduto ×1",
+  "past_back": "Mesi precedenti",
+  "past_tile_aria": "{name} — {n} su {total} trovati",
+  "past_title": "Mesi precedenti",
+  "past_year": "{year} · {n} mese/i",
   "prov_found": "scoperto il {date}",
   "prov_label": "Provenienza",
   "prov_mined": "doppione trovato scavando il {date}",
@@ -713,7 +736,7 @@ I18n.registerLocale("it", {
    },
    "events": {
     "more1": "Questi ricordi del mese sono indipendenti dalle collezioni settimanali.",
-    "short": "Un evento dura un tempo limitato e aggiunge oggetti esclusivi da trovare scavando. Quando c'è un evento in corso, la sua sezione appare nella scheda {tab_collection}, sotto la collezione della settimana, con la data di fine. Gli oggetti trovati restano poi nei tuoi ricordi degli eventi.",
+    "short": "Un evento dura un tempo limitato e aggiunge oggetti esclusivi da trovare scavando. Quando c'è un evento in corso, la sua sezione appare nella scheda {tab_collection}, vista «Eventi», con la data di fine. Gli oggetti trovati restano poi nei tuoi ricordi degli eventi.",
     "title": "Eventi"
    },
    "festive": {
@@ -1339,7 +1362,11 @@ I18n.registerLocale("it", {
    "bonus": "+1 frammento per forziere",
    "desc": "Attira i frammenti dalle profondità. I forzieri ne danno di più.",
    "name": "Calamita di schegge"
-  }
+  },
+  "sheet_effect": "Effetto attuale",
+  "sheet_first": "Effetto al livello 1",
+  "sheet_locked": "Da sbloccare",
+  "sheet_next": "Livello successivo"
  },
  "season": {
   "blocks_label": "Blocchi distrutti a mano",

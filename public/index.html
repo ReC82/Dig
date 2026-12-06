@@ -167,19 +167,32 @@
 
     <!-- Vue Collection -->
     <div id="view-collection" class="view hidden">
-      <!-- Retour du 06/12 : pas de petit titre « Collection » répétant l'onglet (gardé pour les lecteurs d'écran) ;
-           le titre visible est le nom de la série de la semaine. Collection des origines dans les archives repliées. -->
+      <!-- Retour du 06/12 : pas de petit titre « Collection » répétant l'onglet (gardé pour les lecteurs d'écran). -->
       <h2 class="sr-only"><span data-i18n="ui.view_collection" data-ui-lead="collection">📦 Collection</span></h2>
-      <div id="collection-header" hidden></div>
-      <div id="collection-grid"></div>
-      <div id="events-panel" aria-live="polite" hidden></div>
-      <div id="collection-archives"></div>
-      <div class="section-divider" style="margin-top:22px"><span data-i18n="ui.section_relics" data-ui-lead="reliques">✨ Reliques</span><button type="button" class="help-tip-btn" data-help="relics" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-tip"><span aria-hidden="true" data-ui-icon="aide_contextuelle">?</span></button></div>
-      <div id="relics-info"></div>
-      <div id="relics-grid"></div>
-      <div class="section-divider" style="margin-top:22px"><span data-i18n="badges.section" data-ui-lead="badges">🏅 Badges et succès</span><button type="button" class="help-tip-btn" data-help="badges" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-tip"><span aria-hidden="true" data-ui-icon="aide_contextuelle">?</span></button></div>
-      <!-- Décision du 05/12 : les badges vivent dans Profil → Badges et succès ; ici, un lien secondaire -->
-      <p class="badges-note"><button type="button" class="profile-link" id="btn-collection-badges"><span data-i18n="badges.see_in_profile">Voir mes badges et succès dans le Profil</span> ›</button></p>
+      <!-- #114 (complément du propriétaire du 06/12) : trois onglets EN HAUT — Semaine (par défaut) | Événements | Reliques.
+           Un onglet n'affiche que sa vue ; les vues masquées sont vidées (aucune grande grille cachée dans le DOM). -->
+      <div class="coll-tabs" id="collection-tabs" role="tablist" data-i18n-aria="collection.tabs_aria" aria-label="Collections">
+        <button type="button" class="coll-tab is-active" role="tab" id="coll-tab-week" data-coll-tab="week" aria-controls="coll-panel-week" aria-selected="true" tabindex="0"><span data-i18n="collection.tab_week">📅 Semaine</span></button>
+        <button type="button" class="coll-tab" role="tab" id="coll-tab-events" data-coll-tab="events" aria-controls="coll-panel-events" aria-selected="false" tabindex="-1"><span data-i18n="collection.tab_events" data-ui-lead="evenements">🎉 Événements</span></button>
+        <button type="button" class="coll-tab" role="tab" id="coll-tab-relics" data-coll-tab="relics" aria-controls="coll-panel-relics" aria-selected="false" tabindex="-1"><span data-i18n="collection.tab_relics" data-ui-lead="reliques">✨ Reliques</span></button>
+      </div>
+      <!-- Semaine : collection de la semaine compacte (#39), archives hebdomadaires repliées, lien vers les badges -->
+      <div class="coll-panel" id="coll-panel-week" role="tabpanel" aria-labelledby="coll-tab-week">
+        <div id="collection-header" hidden></div>
+        <div id="collection-grid"></div>
+        <div id="collection-archives"></div>
+        <!-- Décision du 05/12 : les badges vivent dans Profil → Badges et succès ; ici, un lien secondaire -->
+        <p class="badges-note"><button type="button" class="profile-link" id="btn-collection-badges"><span data-i18n="badges.see_in_profile">Voir mes badges et succès dans le Profil</span> ›</button></p>
+      </div>
+      <!-- Événements : mois en cours, résumé compact des bonus, une tuile par mois passé (#114) -->
+      <div class="coll-panel" id="coll-panel-events" role="tabpanel" aria-labelledby="coll-tab-events" hidden>
+        <div id="events-panel"></div>
+      </div>
+      <!-- Reliques : vue de premier niveau (#114) -->
+      <div class="coll-panel" id="coll-panel-relics" role="tabpanel" aria-labelledby="coll-tab-relics" hidden>
+        <div class="collection-week-head relics-head"><h3 class="collection-week-title" id="relics-info"></h3><button type="button" class="help-tip-btn" data-help="relics" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-tip"><span aria-hidden="true" data-ui-icon="aide_contextuelle">?</span></button></div>
+        <div id="relics-grid"></div>
+      </div>
     </div>
 
     <!-- Vue Quotidien -->

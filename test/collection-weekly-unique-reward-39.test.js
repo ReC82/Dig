@@ -105,7 +105,9 @@ test('aide : un ? partagé (DigHelp) à côté de chaque titre, plus de liens d\
   assert.match(help, /\['weekly', '📅'\], \['monthly', '🎉'\]/);
   assert.match(main, /weekHead\.insertAdjacentHTML\('beforeend', DigHelp\.tipHtml\('weekly'\)\)/);
   assert.match(main, /DigHelp\.tipHtml\('monthly'\)/);
-  assert.match(main, /id="collection-month">\$\{UiIcons\.lead\('evenements', escapeHtml\(t\('collection\.month_title'\)\)\)\}/);   // pictogramme #67 conservé
+  // #114 : le titre du mois en cours est le nom de l'événement (« 🎄 Noël… · 11/31 ») ; « Souvenirs du mois »
+  // (pictogramme #67 conservé) ne sert plus que lorsqu'aucun événement n'est en cours
+  assert.match(main, /data-month-head="1">\$\{UiIcons\.lead\('evenements', escapeHtml\(t\('collection\.month_title'\)\)\)\}/);
 });
 
 test('case secrète : au-dessus des cartes, hors compteur, aucune donnée de récompense côté client avant #100', () => {
