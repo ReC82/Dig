@@ -2655,7 +2655,7 @@ async function viewPlayerSave(userId, username) {
   pdSummary(s);
   if (!s) { card.classList.remove('hidden'); loadTestRuns(userId); pdReveal(card); return; }
 
-  document.getElementById('pd-coins').textContent   = (s.coins ?? 0).toLocaleString();
+  document.getElementById('pd-coins').textContent   = (s.coins ?? 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.getElementById('pd-depth').textContent   = `${s.depth ?? 1} m`;
   document.getElementById('pd-pickaxe').textContent = s.pickaxeLevel ?? 1;
   document.getElementById('pd-gems').textContent    = s.gems ?? 0;
@@ -2698,7 +2698,7 @@ function pdSummary(s) {
   item('🧪 Essai', '…', 'pd-sum-run');
   if (!s) { item('📈 Sauvegarde', 'aucune sauvegarde cloud'); return; }
   item('⛏ Profondeur', `${s.depth ?? 1} m`);
-  item('💰 Pièces', (s.coins ?? 0).toLocaleString());
+  item('💰 Pièces', (s.coins ?? 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   item('💎 Gemmes', String(s.gems ?? 0));
   item('🪨 Pioche', `niv. ${s.pickaxeLevel ?? 1}`);
   item('⬆ Auto-Dig', `niv. ${s.upgrades?.autodig ?? 0}`);

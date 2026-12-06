@@ -6,7 +6,14 @@
 const GameState = {
 
   // ── Ressources ──────────────────────────────
-  coins:          0,
+  // Portefeuille au centime réel (#113, 06/12) : `coinsCents` (entier) fait foi ; `coins` n'est qu'une vue en
+  // pièces (coinsCents / 100) pour l'affichage et les anciens appels. `coinSub` = fraction plus petite que
+  // 0,01 pièce en cours d'accumulation (bonus « % de pièces »), en millionièmes de pièce (0 … 9 999),
+  // créditée dès qu'elle atteint un centime. Aucun calcul de règle n'utilise de flottant accumulé.
+  coinsCents:     0,
+  coinSub:        0,
+  get coins()  { return this.coinsCents / 100; },
+  set coins(v) { const n = Number(v); this.coinsCents = Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0; },
   gems:           0,
   relicFragments: 0,
 
@@ -42,6 +49,7 @@ const GameState = {
   stats: {
     blocksDestroyed:     0,
     totalCoinsEarned:    0,
+    earnedCentsCarry:    0,   // centimes des bonus % pas encore comptés en pièce entière dans la statistique (#113)
     gemsFound:           0,
     chestsFound:         0,
     totalUpgradesBought: 0,
@@ -87,7 +95,8 @@ const GameState = {
   // « caps » ne sont plus que les bornes techniques MicroBonus.SAFETY_BOUNDS (inatteignables).
   eventBonuses: [],
   eventBonusCaps: { damage: 0, coinsPct: 0, chargeSavePct: 0 },
-  // Fraction de pièces des souvenirs pas encore créditée (#81, 05/12) : SAUVEGARDÉE (F5, reconnexion), < 1 pièce
+  // Ancien reliquat de pièces des souvenirs (#81, 05/12, < 1 pièce) : depuis #113 il est converti à la lecture
+  // de la sauvegarde (centimes + coinSub) et vaut toujours 0 ; gardé pour les sauvegardes et clients anciens.
   microCarry: { coins: 0 },
   // Trophées de collection hebdomadaire complète (#100) : { <série>: vue serveur }. NON sauvegardé : le serveur fait foi.
   weeklyTrophies: {},
@@ -151,12 +160,91 @@ const GameState = {
   /** Quantité de dégâts/PV ramenée au centième, jamais négative (entiers inchangés). */
   normAmount(v) { return Math.max(0, this.toCents(v)) / 100; },
 
-  addCoins(amount)   { this.coins += amount; },
-  spendCoins(amount) { this.coins -= amount; },
+  // ── Portefeuille au centime (#113) ───────────
+  /** Millionièmes de pièce par centime : granularité des fractions plus petites que 0,01. */
+  SUB_PER_CENT: 10_000,
+  /** Montant en pièces (prix, récompense) → centimes entiers ; 10,1 → 1010. */
+  coinsToCents(v) { const n = Number(v); return Number.isFinite(n) ? Math.round(n * 100) : 0; },
+  /** Crédite un montant en pièces (entier ou au centime). */
+  addCoins(amount)   { this.addCents(this.coinsToCents(amount)); },
+  addCents(cents)    { const c = Math.trunc(Number(cents)) || 0; if (c > 0) this.coinsCents += c; },
+  /** Fonds suffisants, comparés en centimes entiers (9,99 ne paie jamais 10). */
+  canAfford(amount)  { return this.coinsCents >= this.coinsToCents(amount); },
+  /** Débite un prix ; refusé (false, rien débité) si les fonds manquent. */
+  spendCoins(amount) {
+    const c = this.coinsToCents(amount);
+    if (!(c >= 0) || this.coinsCents < c) return false;
+    this.coinsCents -= c;
+    return true;
+  },
+  /**
+   * Ajoute une fraction de pièce exprimée en millionièmes (bonus « % de pièces » calculé en une fois) :
+   * crédite les centimes entiers atteints, garde le reste dans coinSub. @returns centimes crédités
+   */
+  addMicroCoins(micro) {
+    const m = Math.round(Number(micro));
+    if (!(m > 0)) return 0;
+    const total = this.coinSub + m;
+    const cents = Math.floor(total / this.SUB_PER_CENT);
+    this.coinSub = total - cents * this.SUB_PER_CENT;
+    this.coinsCents += cents;
+    return cents;
+  },
+  /** Même calcul que addMicroCoins, sans rien modifier (fiche Pièces #108). */
+  previewMicroCoins(micro, sub = this.coinSub) {
+    const m = Math.max(0, Math.round(Number(micro)) || 0);
+    const total = sub + m;
+    const cents = Math.floor(total / this.SUB_PER_CENT);
+    return { cents, subAfter: total - cents * this.SUB_PER_CENT };
+  },
+  /**
+   * Portefeuille lu dans une sauvegarde (client ET serveur, #113) — fonction pure, idempotente :
+   *  - format 2 (`walletV: 2`) : `coinsCents` + `coinSub` (si `coins` a été modifié seul par un ancien outil,
+   *    c'est `coins` qui fait foi, au centime) ; l'ancien `microCarry` est ignoré (déjà converti) ;
+   *  - ancien format : coinsCents = 100·coins + ⌊100·r⌋ et coinSub = reste de r (r = microCarry.coins,
+   *    reliquat < 1 pièce du MÊME portefeuille), jamais compté deux fois puisque la sauvegarde écrite
+   *    ensuite est au format 2 avec microCarry à 0.
+   * @returns {{ cents: number, sub: number, migrated: boolean, legacy: { coins: number, carry: number } | null }}
+   */
+  walletFromSave(data) {
+    const d = data && typeof data === 'object' ? data : {};
+    const SUB = 10_000;
+    const n = Number(d.coins);
+    const fromCoins = Number.isFinite(n) && n > 0 ? Math.round(n * 100) : 0;
+    const okSub = v => Number.isSafeInteger(v) && v >= 0 && v < SUB;
+    if (d.walletV === 2 && Number.isSafeInteger(d.coinsCents) && d.coinsCents >= 0) {
+      const cents = d.coins === undefined || fromCoins === d.coinsCents ? d.coinsCents : fromCoins;
+      return { cents, sub: okSub(d.coinSub) ? d.coinSub : 0, migrated: false, legacy: null };
+    }
+    const r = Number(d.microCarry && d.microCarry.coins);
+    const carry = Number.isFinite(r) && r > 0 && r < 1 ? r : 0;
+    // Reliquat en millionièmes (arrondi à la granularité interne), puis séparé en centimes et reste
+    const micro = Math.round(carry * 1_000_000);
+    const carryCents = Math.floor(micro / SUB);
+    return { cents: fromCoins + carryCents, sub: micro - carryCents * SUB, migrated: true,
+      legacy: { coins: Number.isFinite(n) ? n : 0, carry } };
+  },
+  /** Champs du portefeuille à écrire dans une sauvegarde (format 2). */
+  walletFields(cents, sub) {
+    return { coins: cents / 100, coinsCents: cents, coinSub: sub, walletV: 2 };
+  },
   spendGems(amount)  { this.gems  -= amount; },
   nextDepth() {
     this.depth += 1;
     if (this.depth > this.seasonStats.maxDepth) this.seasonStats.maxDepth = this.depth;
+  },
+
+  /**
+   * Statistique « pièces gagnées » (entière, missions « gagner N pièces ») : les centimes des bonus % s'y
+   * ajoutent par pièce entière complète (stats.earnedCentsCarry < 100, sauvegardé) — même total qu'avant #113.
+   * @returns pièces entières à ajouter à totalCoinsEarned
+   */
+  earnedFromCents(cents) {
+    const c = Math.max(0, Math.trunc(Number(cents)) || 0);
+    if (!c) return 0;
+    const total = (Number.isSafeInteger(this.stats.earnedCentsCarry) ? this.stats.earnedCentsCarry : 0) + c;
+    this.stats.earnedCentsCarry = total % 100;
+    return Math.floor(total / 100);
   },
 
   recordDestroy(reward, type) {
@@ -199,6 +287,7 @@ const GameState = {
 
   reset() {
     this.coins          = 0;
+    this.coinSub        = 0;   // fraction < 0,01 du portefeuille remis à zéro (#113)
     this.gems           = 0;
     this.relicFragments = 0;
     this.depth          = 1;
@@ -210,7 +299,7 @@ const GameState = {
     this.collectionMeta    = {};
     this.quests       = {};
     this.stats        = {
-      blocksDestroyed: 0, totalCoinsEarned: 0,
+      blocksDestroyed: 0, totalCoinsEarned: 0, earnedCentsCarry: 0,
       gemsFound: 0, chestsFound: 0, totalUpgradesBought: 0, minedByType: {},
     };
     this.daily        = { lastClaimDate: null, streakDay: 0 };
@@ -223,3 +312,6 @@ const GameState = {
     // pickaxe préservé (#71) : niveaux achetés en gemmes et réserve de coups
   },
 };
+
+// Serveur (#113) : même lecture du portefeuille que le jeu (GameState.walletFromSave), sans autre dépendance
+if (typeof module !== 'undefined' && module.exports) module.exports = GameState;

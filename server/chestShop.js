@@ -35,6 +35,7 @@
  */
 
 const { DEFAULT_CHEST_COSTS, getEconomy, relicFragmentBonus, shardMagnetBonusValues } = require('./economy');
+const Wallet = require('./wallet');
 
 const COLLECTION_ITEM_IDS = [
   'fossil', 'crystal', 'ancient_coin', 'relic',
@@ -127,8 +128,8 @@ function rollChest(chestId, data, config = {}) {
   const economy = getEconomy(config);
   const cost    = economy.chestCosts[chestId] ?? def.cost;
 
-  const coins = data.coins ?? 0;
-  if (coins < cost) throw new Error('Coins insuffisants.');
+  // Portefeuille au centime (#113) : comparaison et débit en centimes entiers
+  if (Wallet.read(data).cents < Wallet.toCents(cost)) throw new Error('Coins insuffisants.');
 
   if (!data.shopChestsBought) data.shopChestsBought = {};
   const alreadyBought = data.shopChestsBought[chestId] ?? 0;
@@ -139,7 +140,7 @@ function rollChest(chestId, data, config = {}) {
   const fragMult = economy.fragmentDropMultiplier;
 
   // Déduire le coût
-  data.coins = coins - cost;
+  Wallet.debit(data, cost);
 
   // Enregistrer l'achat
   data.shopChestsBought[chestId] = alreadyBought + 1;
@@ -151,7 +152,7 @@ function rollChest(chestId, data, config = {}) {
 
   if (entry.type === 'coins') {
     reward.amount = _rand(entry.min, entry.max);
-    data.coins   += reward.amount;
+    Wallet.credit(data, reward.amount);
     if (data.stats) data.stats.totalCoinsEarned = (data.stats.totalCoinsEarned ?? 0) + reward.amount;
 
   } else if (entry.type === 'relics') {

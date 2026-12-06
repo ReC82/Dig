@@ -59,7 +59,7 @@ const DigGuest = (() => {
   /** Chiffres affichés, lus dans une sauvegarde (jamais estimés). */
   function values(d) {
     return {
-      coins: Math.floor(d?.coins ?? 0), depth: d?.depth ?? 1, pickaxeLevel: d?.pickaxeLevel ?? 1,
+      coins: typeof GameState !== 'undefined' ? GameState.walletFromSave(d).cents / 100 : Math.round(Number(d?.coins ?? 0) * 100) / 100, depth: d?.depth ?? 1, pickaxeLevel: d?.pickaxeLevel ?? 1,
       gems: d?.gems ?? 0, fragments: d?.relicFragments ?? d?.fragments ?? 0, blocks: d?.stats?.blocksDestroyed ?? d?.blocks ?? 0,
     };
   }
@@ -112,7 +112,7 @@ const DigGuest = (() => {
 
   function _cards(v) {
     const items = [
-      ['🪙', t('guest.v_coins'), _fmt(v.coins)],
+      ['🪙', t('guest.v_coins'), typeof NumFmt !== 'undefined' ? NumFmt.coinsExact(Math.round(v.coins * 100)) : _fmt(v.coins)],
       ['⛏', t('guest.v_depth'), t('stats.depth_val', { n: _fmt(v.depth) })],
       ['⚒️', t('guest.v_pickaxe'), t('guest.v_level', { n: _fmt(v.pickaxeLevel) })],
       ['🧱', t('guest.v_blocks'), _fmt(v.blocks)],

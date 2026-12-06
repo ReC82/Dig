@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-pieces-au-centime",
+  "ticket": 113,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "💰",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Tes pièces comptent maintenant au centime",
+    "en": "Your coins now count to the cent",
+    "nl": "Je munten tellen nu tot op de cent",
+    "es": "Tus monedas ahora cuentan al céntimo"
+  },
+  "summaries": {
+    "fr": "Les petits bonus de pièces de tes objets de collection et trophées arrivent tout de suite dans ton solde : 10 pièces + 1 % donnent 10,10. En haut de l'écran, le compteur est raccourci (68K, 1,68M) ; touche-le pour voir ton solde exact.",
+    "en": "The small coin bonuses from your collection items and trophies now go straight into your balance: 10 coins + 1% gives 10.10. At the top of the screen the counter is shortened (68K, 1.68M); tap it to see your exact balance.",
+    "nl": "De kleine muntbonussen van je verzamelobjecten en trofeeën komen nu meteen in je saldo: 10 munten + 1 % geeft 10,10. Bovenaan het scherm is de teller ingekort (68K, 1,68M); tik erop om je exacte saldo te zien.",
+    "es": "Los pequeños bonus de monedas de tus objetos de colección y trofeos llegan ahora directamente a tu saldo: 10 monedas + 1 % dan 10,10. Arriba de la pantalla el contador se acorta (68K, 1,68M); tócalo para ver tu saldo exacto."
+  }
+}

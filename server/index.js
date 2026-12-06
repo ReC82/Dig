@@ -65,6 +65,7 @@ const {
   correctSeasonRanking,
   insertAntiCheatLog,
 } = require('./db');
+const Wallet = require('./wallet');   // portefeuille au centime (#113)
 
 const {
   checkAndRotateSeason,
@@ -577,6 +578,14 @@ app.post('/api/me/save', limit.save, (req, res) => {
       if (doubled) {
         logUserEvent(req.session.userId, 'daily_mission_double_claim_blocked', doubled);
         return { conflict: true, current };
+      }
+      // Portefeuille au centime (#113) : sauvegarde écrite au format 2 (ancien onglet : conversion pure, rejouable).
+      // Premier passage du compte au format 2 : journal d'audit (ancien solde + reliquat → centimes obtenus).
+      const w = Wallet.normalize(data);
+      if (prevData && prevData.walletV !== 2) {
+        const old = Wallet.read(prevData);
+        logUserEvent(req.session.userId, 'wallet_cents_migrated', { fromCoins: old.legacy?.coins ?? null, fromCarry: old.legacy?.carry ?? null,
+          expectedCents: old.cents, expectedSub: old.sub, cents: w.cents, sub: w.sub, legacyClient: w.migrated });
       }
       return upsertUserSave(req.session.userId, JSON.stringify(data), { expectedVersion: baseRevision });
     });
@@ -2450,7 +2459,7 @@ app.post('/api/me/missions/claim', limit.chest, requireUser, (req, res) => {
       try { gemLedger.credit(userId, r.reward.gems, `mission:${missionsLive.today()}:${r.slot}`, { reason: 'daily_mission' }); }
       catch (err) { if (err.code !== 'no_account') console.error('[POST /api/me/missions/claim] gemmes', err.message); }
     }
-    res.json({ ok: true, replayed: r.replayed, reward: r.reward, newCoins: r.coins, newGems: r.gems, revision: r.revision,
+    res.json({ ok: true, replayed: r.replayed, reward: r.reward, newCoins: r.coins, newCoinsCents: r.coinsCents, newGems: r.gems, revision: r.revision,
       bonusGranted: !!r.bonusGranted, boost: r.boost ?? null });
   } catch (err) {
     console.error('[POST /api/me/missions/claim]', err);
@@ -2526,6 +2535,7 @@ app.post('/api/me/shop/chest/open', limit.chest, (req, res) => {
       boughtThisSeason:  result.boughtThisSeason,
       cost:              result.cost,
       newCoins:          data.coins,
+      newCoinsCents:     data.coinsCents,   // solde exact au centime (#113)
       newRelicFragments: data.relicFragments ?? 0,
     });
   } catch (err) {
@@ -3180,7 +3190,8 @@ app.get('/api/admin/players/:userId/save', requireAdmin, (req, res) => {
     catch { return res.status(500).json({ error: 'Sauvegarde corrompue.' }); }
 
     const summary = {
-      coins:           data.coins           ?? 0,
+      coins:           Wallet.coinsOf(data),            // solde exact au centime (#113)
+      coinsCents:      Wallet.read(data).cents,
       depth:           data.depth           ?? 1,
       pickaxeLevel:    data.pickaxeLevel     ?? 1,
       damage:          data.damage           ?? 1,
@@ -3232,7 +3243,7 @@ app.post('/api/admin/players/:userId/season-reset', requireAdmin, (req, res) => 
     const activeSeason = getActiveSeason();
 
     // Reset saisonnier — conserve tout le reste
-    data.coins        = 0;
+    Wallet.write(data, 0, Wallet.read(data).sub);   // pièces à 0 au centime (#113), fraction < 0,01 gardée comme l'ancien reliquat
     data.depth        = 1;
     data.pickaxeLevel = 1;
     data.damage       = 1;

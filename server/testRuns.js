@@ -28,6 +28,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const Wallet = require('./wallet');
 const db = require('./db');
 const gemLedger = require('./gemLedger');
 
@@ -267,7 +268,7 @@ function computeStats(state, { startedAt, endedAt, fromMarks = {}, toMarks = nul
     pickaxeLevel: _int(d.pickaxeLevel ?? 1),
     autodigLevelEnd: _int(d.upgrades?.autodig),
     autodigLevelMaxSeen: autodigMaxSeen === null ? null : Math.max(autodigMaxSeen, _int(d.upgrades?.autodig)),
-    coins: _int(d.coins),
+    coins: Wallet.coinsOf(d),   // solde exact au centime (#113)
     coinsEarned: _int(st.totalCoinsEarned),
     gems: _int(d.gems),
     gemsFound: _int(st.gemsFound),

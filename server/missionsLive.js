@@ -53,6 +53,7 @@
 'use strict';
 
 const db = require('./db');
+const Wallet = require('./wallet');
 const missionCatalog = require('./missionCatalog');
 
 const MODES = ['off', 'pilot', 'on'];
@@ -542,7 +543,7 @@ function claim(userId, { slot, day = null, mayWrite = () => true, nowMs = Date.n
     if (!m) throw new MissionError(400, 'Mission inconnue.', 'bad_slot');
     const prev = conn().prepare('SELECT * FROM daily_mission_claims WHERE user_id = ? AND day = ? AND slot = ?').get(userId, current, slot);
     if (prev) {
-      return { replayed: true, slot, reward: { coins: prev.coins, gems: prev.gems }, coins: data.coins, gems: data.gems, revision: saveRow.version,
+      return { replayed: true, slot, reward: { coins: prev.coins, gems: prev.gems }, coins: Wallet.coinsOf(data), coinsCents: Wallet.read(data).cents, gems: data.gems, revision: saveRow.version,
         bonusGranted: false, boost: activeBoost(userId, { nowMs }) };
     }
     // Déjà réclamée aujourd'hui par le navigateur (avant le passage en mode serveur) : pas de second paiement (#83)
@@ -558,7 +559,7 @@ function claim(userId, { slot, day = null, mayWrite = () => true, nowMs = Date.n
       if (dayRow.counters[m.type].gained > validated) details.overValidated = { declared: dayRow.counters[m.type].gained, validated };
     }
     const reward = { coins: _nat(m.reward?.coins), gems: _nat(m.reward?.gems) };
-    data.coins = _nat(Number(data.coins)) + reward.coins;
+    Wallet.credit(data, reward.coins);   // portefeuille au centime (#113) : jamais d'arrondi du solde
     data.gems = _nat(Number(data.gems)) + reward.gems;
     // Mémo dans la sauvegarde (affichage hors ligne, anciens écrans) ; la table des réclamations fait foi
     const dm = data.dailyMissions && typeof data.dailyMissions === 'object' ? data.dailyMissions : {};
@@ -574,7 +575,7 @@ function claim(userId, { slot, day = null, mayWrite = () => true, nowMs = Date.n
     db.logUserEvent(userId, 'daily_mission_claim', { day: current, slot, missionId: m.id, target: m.target, ...reward });
     // Dernière mission du jour : bonus du jour attribué dans la même transaction (une fois par compte et par jour)
     const bonus = _maybeGrantBonus(userId, dayRow, data, nowMs);
-    return { replayed: false, slot, reward, coins: data.coins, gems: data.gems, revision: version, bonusGranted: bonus.granted, boost: bonus.boost };
+    return { replayed: false, slot, reward, coins: data.coins, coinsCents: data.coinsCents, gems: data.gems, revision: version, bonusGranted: bonus.granted, boost: bonus.boost };
   });
 }
 

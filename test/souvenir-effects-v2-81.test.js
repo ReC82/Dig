@@ -258,43 +258,44 @@ test('affichage : exact par défaut (≤ 2 décimales), arrondi sur choix ; piè
   assert.strictEqual(NumFmt.damage(3.02, false), '3');
   NumFmt.setPrecise(true);
   assert.strictEqual(NumFmt.isPrecise(), true);
-  // report des pièces sauvegardé et relu (F5, autre appareil)
-  GameState.microCarry.coins = 0.42;
+  // #113 (06/12) : la part des souvenirs est créditée au centime ; seule la fraction < 0,01 (coinSub) est
+  // sauvegardée et relue (F5, autre appareil) ; l'ancien reliquat microCarry est écrit à 0
+  GameState.coinSub = 4200;
   const data = JSON.parse(JSON.stringify(Save.serialize(Date.now())));
-  assert.deepStrictEqual(data.microCarry, { coins: 0.42 });
-  // étiquette ✨ : code réel extrait de main.js
+  assert.deepStrictEqual(data.microCarry, { coins: 0 });
+  assert.strictEqual(data.coinSub, 4200);
+  GameState.coinSub = 0;
+  // étiquette ✨ : code réel extrait de main.js, portefeuille réel (GameState)
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   const fn = main.slice(main.indexOf('async function _loadSouvenirBonuses'), main.indexOf('async function _loadPendingDiscoveries'));
   const floats = [];
   const tr = (k, p) => `${k}:${JSON.stringify(p)}`;
   let clock = 10_000;
-  const c = { MicroBonus, Math, Number, NumFmt: { exact: v => String(Math.round(v * 100) / 100).replace('.', ',') }, t: tr,
+  GameState.eventBonuses = [{ kind: 'coins_pct', value: 0.5, target: { type: 'all' }, schedule: {} }];
+  GameState.eventBonusCaps = { damage: 0, coinsPct: 2, chargeSavePct: 0 };
+  GameState.coinsCents = 0;
+  const c = { MicroBonus, Math, Number, NumFmt: { exact: v => String(Math.round(v * 100) / 100).replace('.', ','), coinsExact: v => (v / 100).toFixed(2).replace('.', ',') }, t: tr,
     performance: { now: () => clock }, spawnFloatText: (txt, cls) => floats.push([txt, cls]), document: { hidden: true },
-    GameState: { eventBonuses: [{ kind: 'coins_pct', value: 0.5, target: { type: 'all' }, schedule: {} }], eventBonusCaps: { coinsPct: 2 }, getCoinBoostMultiplier: () => 1, microCarry: { coins: 0.9 } },
-    Upgrades: { getRewardMultiplier: () => 1 } };
+    GameState, Upgrades: { getRewardMultiplier: () => 1 } };
   vm.createContext(c);
   vm.runInContext(`${fn.replace(/^if \(typeof setInterval.*$/m, '')}\nthis.coins = _souvenirCoins; this.float = _souvenirCoinFloat;`, c);
-  // base 10, +0,5 % = +0,05 : réserve 0,95, rien crédité
+  // base 10, +0,5 % = +0,05 : crédité tout de suite dans le solde (plus de réserve)
   let sc = c.coins(10, { id: 'pierre', category: 'pierre' });
-  assert.deepStrictEqual({ whole: sc.whole, part: +sc.part.toFixed(4), carry: +sc.carry.toFixed(4) }, { whole: 0, part: 0.05, carry: 0.95 });
+  assert.deepStrictEqual({ cents: sc.cents, part: +sc.part.toFixed(4) }, { cents: 5, part: 0.05 });
+  assert.strictEqual(GameState.coinsCents, 5);
   c.float(sc, 0, 0);
-  assert.deepStrictEqual(floats.pop(), ['notif.souvenir_coin_acc:{"part":"0,05","carry":"0,95"}', 'coin coin-souvenir']);
-  // le bloc suivant franchit 1 : une pièce créditée, réserve 0
+  assert.deepStrictEqual(floats.pop(), ['notif.souvenir_coin_credit:{"v":"0,05"}', 'coin coin-souvenir']);
+  // gain minuscule (0,001) : rien crédité, fraction gardée, jamais « +0,00 »
   clock += 1000;
-  sc = c.coins(10, { id: 'pierre', category: 'pierre' });
-  assert.strictEqual(sc.whole, 1);
+  GameState.eventBonuses = [{ kind: 'coins_pct', value: 0.1, target: { type: 'all' }, schedule: {} }];
+  sc = c.coins(1, { id: 'terre', category: 'terre' });
+  assert.strictEqual(sc.cents, 0);
+  assert.strictEqual(GameState.coinSub, 1000);
   c.float(sc, 0, 0);
-  assert.deepStrictEqual(floats.pop(), ['notif.souvenir_coin_credit:{"part":"0,05","n":1}', 'coin coin-souvenir']);
-  // gain minuscule : jamais « +0,00 »
-  clock += 1000;
-  sc = c.coins(1, { id: 'terre', category: 'terre' });   // 0,005
-  c.GameState.eventBonuses = [{ kind: 'coins_pct', value: 0.1, target: { type: 'all' }, schedule: {} }];
-  sc = c.coins(1, { id: 'terre', category: 'terre' });   // 0,001
-  c.float(sc, 0, 0);
-  assert.match(floats.pop()[0], /^notif\.souvenir_coin_acc:\{"part":"notif\.souvenir_lt:/);
-  // pression de clics : pas de seconde étiquette dans les 400 ms (sauf pièce créditée)
+  assert.match(floats.pop()[0], /^notif\.souvenir_coin_acc:\{"v":"notif\.souvenir_lt:/);
+  // pression de clics : pas de seconde étiquette dans les 400 ms (sauf centimes crédités)
   const n = floats.length;
-  c.float(c.coins(10, { id: 'pierre', category: 'pierre' }), 0, 0);
+  c.float(c.coins(1, { id: 'terre', category: 'terre' }), 0, 0);
   assert.strictEqual(floats.length, n, 'pas d\'empilement');
   // une seule étiquette ✨ par bloc, ajoutée à côté du « +N 💰 » (qui inclut les pièces créditées)
   assert.match(main, /spawnFloatText\(t\('notif\.coin_float', \{ amount: reward \}\), 'coin', cx \+ 14, cy - 24\);\n\s+_souvenirCoinFloat\(sc, cx, cy\);/);

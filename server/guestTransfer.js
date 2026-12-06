@@ -21,6 +21,7 @@
  */
 
 const db = require('./db');
+const Wallet = require('./wallet');
 
 const EVENT = 'guest_save_transferred';
 const ID_RE = /^[a-z0-9-]{8,64}$/i;
@@ -87,7 +88,7 @@ function sanitize(data, transferId, now = new Date()) {
 function summary(data) {
   const ss = data.seasonStats && typeof data.seasonStats === 'object' ? data.seasonStats : {};
   return {
-    coins: Math.floor(data.coins ?? 0), gems: data.gems ?? 0, fragments: data.relicFragments ?? 0,
+    coins: Wallet.coinsOf(data), gems: data.gems ?? 0, fragments: data.relicFragments ?? 0,
     depth: data.depth, pickaxeLevel: data.pickaxeLevel ?? 1, blocks: data.stats?.blocksDestroyed ?? 0,
     guestManualBlocks: Number.isSafeInteger(ss.manualBlocks) ? ss.manualBlocks : 0,
   };
