@@ -2,6 +2,158 @@
 
 Lien : https://github.com/ReC82/Dig/issues/68
 
+## Session du 06/12/2026, soir (DIGORCH) — missions graduées 5 à 7 par jour + 🎁 Bonus du jour (capacité livrée, chiffres proposés, rien d'activé)
+
+**État réel : Déployé en production (SHA `a8c7206`), en attente de décision du propriétaire.** Le moteur serveur des missions reste en mode **Désactivé** (pilote : compte 2). Le catalogue publié reste la **v1** (3 missions par jour). Les missions graduées et le bonus du jour sont **prêts mais pas actifs** : ils n'existent que dans « Charger la proposition ». Aucun joueur n'a reçu de bonus (table `daily_mission_bonus` vide). Seul l'**affichage compact** de l'onglet Quotidien est visible par tous dès maintenant.
+
+### Origine
+[Commentaire du propriétaire du 06/12 à 14:45](https://github.com/ReC82/Dig/issues/68#issuecomment-7459258702). Demande, sur le moteur #68 existant :
+- 5 à 7 missions graduées (Facile → Intermédiaire → Difficile → Défi), réalistes et chiffrées par simulation ;
+- un en-tête « x/N » et des missions réclamées sur une ligne ;
+- un « 🎁 Bonus du jour » (+10 % de pièces en minant pendant 24 h, une fois par compte et par date de Bruxelles), visible dans le gain et dans la fiche Pièces ;
+- l'idempotence ;
+- #68-I/J/K et #83 intacts ;
+- les chiffres à proposer sans les activer.
+
+### Audit du moteur existant (point 1)
+- **Modes OFF / Pilote / Tous** : inchangés et testés. En OFF, le navigateur garde ses 3 missions. En Pilote, seuls les comptes pilotes passent par le serveur. En Tous, tout le monde y passe. Un changement de mode ne crée ni ne supprime aucune carte.
+- **Compteurs** : instantané au début de la journée, puis progression = valeur actuelle − instantané. Deux nouveaux compteurs serveur :
+  - « blocs cassés à la main » : blocs manuels confirmés du classement #73, `MIN(effective_manual_blocks, manual_blocks)`, donc sans autoclic ;
+  - « minerais minés » : compteurs de blocs par type des badges, catégorie minerai du catalogue des blocs publié.
+- **Rotation et paiement** :
+  - la sélection du jour est stable (graine = compte + date de Bruxelles) ;
+  - une réclamation est enregistrée une seule fois (clé compte + jour + case) ; un rejeu renvoie le même montant sans crédit ;
+  - #83 : une mission payée par le serveur reste « Réclamée » après un retour en OFF, et la sauvegarde d'une ancienne page qui la réclame est refusée (409).
+  - Aucune carte supprimée, dupliquée ou recréditée dans les essais.
+
+### Changements
+- **Catalogue** (`server/missionCatalog.js`)
+  - Paliers `easy / mid / hard / challenge`.
+  - Rotation « graduée » par tranches de profondeur :
+    - 1 m : F F I D Défi, journée de référence de 60 blocs ;
+    - 100 m : F F I I D Défi ;
+    - 250 m : F F I I D D Défi.
+  - Journée de référence globale : 100 blocs. 1 à 7 missions par jour.
+  - Cibles calculées par palier à partir de la journée de référence :
+    - part de la journée : 15 %, 35 %, 60 % et 90 % ;
+    - pour les tirages aléatoires (coffres, gemmes, minerais), quantile de Poisson réussi dans ≥ 75 % des cas ;
+    - améliorations seulement en Facile/Intermédiaire et dans la limite des niveaux restants.
+  - Récompense = 5 % des pièces de la journée de référence (minimum 10). Les gemmes suivent la règle propre à chaque mission.
+  - Au plus 2 missions « de blocs » par jour.
+  - Exclusions par ancienneté du compte, par profondeur et par catégorie de blocs disponible.
+  - Réglage **`dayBoost`** versionné comme le reste (brouillon, publication, retour arrière, journal d'audit).
+  - Deux nouvelles missions dans la proposition : ✋ « À la main » et 🪙 « Prospecteur » (FR/EN/NL/ES).
+- **Moteur serveur** (`server/missionsLive.js`)
+  - Nouvelle table additive `daily_mission_bonus` : clé primaire compte + jour, et un déclencheur qui interdit toute modification.
+  - Le bonus est accordé dans la transaction de la **dernière** réclamation du jour. Les missions réclamées par le navigateur avant un passage en Pilote comptent.
+  - Cumul selon #47 : la durée s'ajoute au temps restant (plafond 2 × la durée) et on garde le pourcentage le plus fort. Un bonus en cours n'est jamais raccourci.
+  - Coupe-circuit : le bonus n'est accordé que si la version du jour **et** la version publiée l'activent. Republier sans bonus l'arrête pour les nouvelles attributions ; les bonus déjà accordés vont à leur terme.
+- **Jeu** (`main.js`, `gameState.js`, `upgrades.js`, `hudSheets.js`, `dailyMissions.js`, `style.css`)
+  - Multiplicateur « 🎁 » appliqué aux pièces minées. Il apparaît dans le détail de la récompense du bloc (« 💰 185 × 🎁 1,1 = 💰 204 ») et sur une ligne de la fiche Pièces (#108/#113) avec le temps restant.
+  - Aucun effet sur les blocs manuels du classement #73, sur les gemmes ni sur la boutique.
+  - En-tête « Missions : x / N » avec barre et « Nouvelles dans … ».
+  - Cartes compactes avec pastille de palier ; missions réclamées sur une ligne avec le montant reçu.
+  - Tuile 🎁 en trois états : verrouillée (« Encore N mission(s)… »), active (« encore 23 h 40 ») ou obtenue.
+  - Textes en FR/EN/NL/ES, plus l'aperçu IT.
+- **Admin → 🎯 Missions**
+  - Carte et fenêtre « 🎁 Bonus du jour » : activé, %, heures, « Valeurs proposées », enregistrement dans le brouillon.
+  - Le diff du brouillon montre le bonus.
+  - Aperçu des cibles et récompenses par palier.
+  - Simulateur avec pastille de palier, chance de réussite et bloc 🎁 (jours complets, valeur du bonus en % du minage).
+  - L'inspection d'un joueur affiche le palier et le bonus.
+
+### Proposition chiffrée (point 2) — simulation sur la télémétrie réelle, 28 jours
+Télémétrie des sauvegardes de production :
+- les joueurs actifs cassent 107 à 170 blocs par jour joué ;
+- environ 6,5 à 8,7 % des blocs sont des coffres et 3 à 4,6 % des gemmes.
+
+| Profil | Missions/jour | Jours complets | Chance moyenne « tout fini » | Récompenses/jour (en % du minage) |
+|---|---|---|---|---|
+| Débutant J1 (5 m, 60 blocs) | 5 | 28/28 | 97 % | 331 💰 (6,4 %) |
+| Régulier (100 m, 120 blocs) | 5,8 | 28/28 | 97 % | 18 738 💰 (8,1 %) + 0,82 💎 |
+| Avancé (340 m, 150 blocs) | 6,5 | — | 99 % | 8,7 % |
+| Niv. 15 à 439 m (110 blocs) | 6,5 | — | 96 % | 295 532 💰 (12,5 %) + 1,21 💎 |
+| Avancé, 30 min seulement (60 blocs) | 6,5 | 5/28 | 15 % | — |
+
+Exemple de journée à 439 m :
+- Acheter 1 amélioration
+- Casser 15 blocs à la main
+- Ouvrir 2 coffres
+- Miner 9 minerais
+- Trouver 2 gemmes (+1 💎)
+- Gagner 930 000 pièces
+- **Défi** « Creuser 90 m » (≈ 30 à 40 min)
+
+Le bonus vaut au plus +10 % des pièces minées pendant 24 h. Aucun objectif ne demande de dépenser des gemmes ou de l'argent, aucun ne dépend d'un drop improbable, et aucun ne se fait en autoclic : les blocs manuels sont ceux confirmés par #73.
+
+### Simulations et essais (point 7)
+- **Tests locaux** : `npm test` **1329/1329** sur la branche (`4665c5a`) et sur `develop` (`a8c7206`). Même résultat sans fichier de clé IA (`HOME=$(mktemp -d) npm test`).
+  - Nouveau `test/missions-graded-68.test.js` : validation, rotation graduée, simulateur, attribution du bonus, cumul, OFF, changement de jour, coupe-circuit par publication, multiplicateur client et fiche Pièces.
+- **Navigateur** (`test/e2e/missions-graded.e2e.js`, base de test, port 3101) :
+  - FR en PC 1280, mobile 390 et petit 320 : 6 missions graduées, tuile verrouillée, dernière réclamation → bonus actif « encore 24 h 00 », ligne 🎁 dans la fiche Pièces, F5 → bonus toujours actif et rejeu sans seconde attribution ;
+  - EN/NL/ES en 390 seulement : 6 missions et tuile verrouillée traduite ;
+  - captures admin.
+- **#83** (`test/e2e/missions-live.e2e.js`, adapté à l'affichage compact) : **OK 3 fois sur 3** en PC et mobile.
+  - Correction de l'essai lui-même : il attend désormais que la page ait envoyé ses missions au serveur. Sans cela, il copiait parfois une sauvegarde sans date et le cas 409 n'était pas vraiment testé. Ce n'était pas un défaut du jeu.
+- **Cas couverts** :
+  - débutant, régulier et avancé ;
+  - 0/N ;
+  - double réclamation (F5, autre client → rejeu) ;
+  - OFF, Pilote et Tous ;
+  - changement de jour ;
+  - bonus et reconnexion ;
+  - invité → inscrit, par la même règle serveur (bonus lié au compte et au jour).
+- **Captures** dans `docs/claude-reports/img/2026-12-06_ticket-68-*.png` (14 fichiers).
+- **GitHub Actions** (#111) : tous **success**.
+  - Branche `4665c5a` : https://github.com/ReC82/Dig/actions/runs/47677868799
+  - `develop` `a8c7206` : https://github.com/ReC82/Dig/actions/runs/47679034389
+  - `main` `a8c7206` : https://github.com/ReC82/Dig/actions/runs/47679360383
+
+### Déploiement
+- **Version servie** : `/api/version` = `1.0.0+a8c7206` sur dig.lodygames.com et dig.lodylands.com (HTTP 200).
+- **Avant le déploiement** :
+  - copie de la base de production (`.backup`) démarrée avec la release en `NODE_ENV=production` sur le port 3122 : `/health` ok, version `1.0.0+a8c7206` ;
+  - seul changement : création de la table `daily_mission_bonus`, de son index et de son déclencheur ;
+  - empreintes identiques avant et après pour `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, `daily_mission_days`, `daily_mission_claims`, `mission_catalog_versions` et `mission_live_settings`. Copie supprimée.
+- Aucune génération IA en cours (dernière activité de l'atelier d'icônes à 12:07 UTC).
+- **Déploiement** : `main` avancé de `4769c5f` à `a8c7206`, puis `scripts/deploy.sh` depuis la release. Sauvegarde vérifiée : `~/backups/dig/dig-20261206-182854-pre-deploy-a8c7206.sqlite`.
+- **Après le déploiement** :
+  - journal sans erreur, `quick_check` ok ;
+  - empreintes identiques à la sauvegarde, en dehors de la nouvelle table vide ;
+  - mode des missions toujours `off`, pilotes `[2]` ;
+  - essai Chromium invité en production (390 et 1280) : « Missions : 0 / 3 », 3 cartes compactes, aucune erreur de page, tuile 🎁 absente comme prévu en mode Désactivé.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 4769c5f`, puis redémarrage. La table vide resterait, sans effet. Les bonus éventuellement accordés d'ici là iraient à leur terme : ils sont figés.
+
+### Changelog joueur
+Entrée ajoutée : `server/content/changelog/2026-12-06-missions-du-jour-compactes.json` (« Missions du jour plus lisibles », feature, minor).
+
+Les missions graduées et le Bonus du jour ne sont **pas annoncés**, car ils ne sont pas actifs. Ils s'annonceront depuis le panel (📰 Actualités) au moment de leur publication.
+
+### Test fonctionnel à faire par le propriétaire (10 min)
+1. Jeu (**Ctrl+F5**) → Quotidien. Attendu : « Missions : x / 3 » en haut ; après une réclamation, la mission tient sur une ligne avec le montant reçu.
+2. /admin/ → 🎯 Missions → **Charger la proposition** (rien n'est publié), puis le simulateur :
+   - les 5 à 7 missions par jour et leur palier ;
+   - les chances de réussite ;
+   - le bloc 🎁.
+   Ensuite, carte « 🎁 Bonus du jour » : 10 % / 24 h.
+3. Si les chiffres conviennent : **Publier**, mettre **Pilote** sur votre compte, puis jouer la journée jusqu'à 6/6 ou 7/7. Attendu :
+   - la tuile 🎁 passe à « +10 % … encore 24 h » ;
+   - la récompense d'un bloc montre « × 🎁 1,1 » ;
+   - la fiche Pièces affiche la ligne 🎁 ;
+   - après F5, le bonus est toujours là, sans seconde attribution.
+
+**Classement : Après lancement.**
+
+### Décisions demandées
+1. **Chiffres** : bonus +10 % / 24 h, récompenses à 5 % de la journée de référence, paliers 15/35/60/90 %, journées de référence de 60 blocs (débutant) et 100 blocs. À valider ou à ajuster dans l'admin.
+2. **Publication** de la proposition graduée, puis essai en **Pilote** sur votre compte.
+3. Ensuite, passage en **Tous**. C'est seulement à ce moment-là que l'annonce joueur sera faite.
+
+### Reste à faire
+- Recette et décisions ci-dessus.
+- Captures EN/NL/ES en 320 et 1280 non faites (seulement en 390).
+- Les blocs « événement » ne comptent pas dans « minerais ».
+
 ## Session du 06/11/2026, début d'après-midi (DIGORCH) — recette #68-F/#68-G : inspection en cartes, bouton « Réclamer », coche unique
 
 **État réel : Déployé en production (SHA `3684330`) — en attente de recette.** Présentation seule : aucun calcul, barème, bonus, tirage, mission déjà attribuée ni état du drapeau modifié (il est toujours sur **Désactivé**). Aucune migration.
