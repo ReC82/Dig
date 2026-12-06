@@ -3753,6 +3753,25 @@
       <details class="mb-fold"><summary>Attributions récentes et journal</summary><div style="overflow-x:auto"><table><thead><tr><th>Date (UTC)</th><th>Joueur</th><th>Collection</th><th>Source</th><th>Fragments</th></tr></thead><tbody id="wt-recent"></tbody></table></div><p class="muted" style="font-size:0.78rem" id="wt-log"></p></details>
       <p id="wt-msg" class="hidden"></p>
     </div>
+    <!-- #103 : décembre festif — neige légère et blocs festifs rares à 1 fragment garanti (serveur seul). -->
+    <div class="overview-card" id="fv-card">
+      <h3 class="overview-card-title">🎄 Décembre festif : neige et blocs festifs</h3>
+      <p id="fv-status" class="contest-banner"></p>
+      <p><button class="btn btn-outline" id="btn-fv-toggle" type="button">…</button> <button class="btn btn-outline" id="btn-fv-snow" type="button">…</button> <span class="muted" style="font-size:0.8rem">Arrêt d'urgence : sur OFF, plus aucun bloc festif n'apparaît ni n'est payé (dès la sauvegarde suivante). La neige se règle à part ; les joueurs peuvent aussi la masquer sur leur appareil.</span></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Intensité de la neige<br><select id="fv-intensity"><option value="light">Légère (≈ 12 flocons)</option><option value="normal">Normale (≈ 20 flocons)</option></select></label>
+        <label>Chance par bloc manuel validé (‰)<br><input type="number" id="fv-chance" min="0" max="100" step="1" style="width:6em"></label>
+        <label>Plafond par jour<br><input type="number" id="fv-daily" min="0" max="10" step="1" style="width:5em"></label>
+        <label>Plafond sur la période<br><input type="number" id="fv-period" min="0" max="100" step="1" style="width:5em"></label>
+        <label>Début (UTC)<br><input type="datetime-local" id="fv-start"></label>
+        <label>Fin (UTC, exclue)<br><input type="datetime-local" id="fv-end"></label>
+        <button class="btn" id="btn-fv-save" type="button">Enregistrer</button>
+      </div>
+      <p class="muted" style="font-size:0.8rem" id="fv-rules"></p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Profil (blocs manuels validés / jour)</th><th>Blocs festifs / jour</th><th>Fragments sur la période (plafond compris)</th></tr></thead><tbody id="fv-sim"></tbody></table></div>
+      <details class="mb-fold"><summary>Blocs festifs récents, par jour, journal</summary><div style="overflow-x:auto"><table><thead><tr><th>Apparu (UTC)</th><th>Joueur</th><th>Bloc</th><th>État</th><th>Payé (UTC)</th></tr></thead><tbody id="fv-recent"></tbody></table></div><p class="muted" style="font-size:0.78rem" id="fv-days"></p><p class="muted" style="font-size:0.78rem" id="fv-log"></p></details>
+      <p id="fv-msg" class="hidden"></p>
+    </div>
     <p class="contest-banner">🔒 Brouillons ci-dessous : outil de préparation, jamais transmis aux joueurs. Seuls les bonus de la carte « EN JEU » ci-dessus s'appliquent.</p>
     <div class="overview-card">
       <p class="muted" style="font-size:0.8rem">Un micro-bonus ajoute quelques centièmes de dégât à chaque <strong>coup manuel</strong> (pas à l'Auto-Dig ni à la pioche émoussée), sur tous les blocs, une catégorie ou un bloc, selon un calendrier en heure de Bruxelles (dates, mois, jours de la semaine — conditions cumulées). Intensité de <span id="mb-limit-min">0,01</span> à <span id="mb-limit-max">1</span> par bonus, cumul plafonné à <span id="mb-limit-cap">1</span>. Lier un souvenir d'événement ne modifie ni l'objet, ni ses chances, ni ses détenteurs. Cliquez sur une ligne pour ouvrir la fiche.</p>

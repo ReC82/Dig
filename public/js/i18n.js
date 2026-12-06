@@ -269,6 +269,12 @@ const I18n = (() => {
             title: 'Badges',
             short: 'Les badges marquent des étapes de ta progression. Ils sont honorifiques : ils ne donnent ni pièces, ni gemmes, ni points. Tu les retrouves dans ton profil, rubrique « Badges et succès », avec ta série de jours consécutifs.',
           },
+          festive: {   // décembre festif (#103)
+            title: 'Décembre festif',
+            short: 'En décembre, il neige dans la mine et des blocs festifs rares apparaissent parfois en creusant : bonhomme de neige, boule de neige, paquet cadeau, pain d\'épices, bonnet de Noël et bouchon de réveillon. Casse-en un toi-même : il te rapporte un fragment garanti, en plus de ses pièces.',
+            more1: 'Les blocs festifs apparaissent seulement en cassant des blocs à la main, au plus {daily} par jour et {period} pour tout le mois. L\'Auto-Dig s\'arrête devant eux : c\'est à toi de les casser.',
+            more2: 'La neige se coupe dans Paramètres → Affichage. Tout s\'arrête à la fin de décembre, à minuit (heure de Bruxelles) ; les fragments gagnés restent à toi.',
+          },
           season: {
             title: 'Saison',
             short: 'Le jeu avance par saisons de durée limitée ; l\'onglet {tab_season} affiche le thème et la date de fin. À la fin d\'une saison, pièces, profondeur, améliorations et boosts repartent à zéro. Gemmes, fragments, reliques, bonus permanents et points de récompense sont conservés.',
@@ -966,6 +972,15 @@ const I18n = (() => {
         private_info:    'Privé : ton adresse e-mail, tes statistiques, tes badges et tes points ne sont visibles que par toi.',
         btn_settings:    'Paramètres du compte ›',
       },
+      festive: {   // décembre festif (#103)
+        block_hint: '🎄 Bloc festif : casse-le toi-même pour gagner 1 🔮 garanti !',
+        autodig_hint: '(l\'Auto-Dig l\'attend)',
+        claimed_toast: 'Bloc festif cassé : +{n} 🔮 fragment ! {name}',
+        claim_later: 'Ton bloc festif n\'a pas encore pu être validé : il reviendra un peu plus tard.',
+        spawn_log: 'Un bloc festif est apparu dans ta mine !',
+        snow_label: '❄️ Neige de décembre',
+        snow_hint: 'Petits flocons derrière le bloc pendant les fêtes. Réglage de cet appareil.',
+      },
       settings: {
         display_title:  'Affichage',
         precise_label:  'Afficher les valeurs précises',
@@ -1482,6 +1497,12 @@ const I18n = (() => {
           badges: {
             title: 'Badges',
             short: 'Badges mark milestones in your progress. They are honorary: they give no coins, gems or points. You can find them in your profile, under “Badges & achievements”, along with your daily streak.',
+          },
+          festive: {   // décembre festif (#103)
+            title: 'Festive December',
+            short: 'In December it snows in the mine and rare festive blocks sometimes show up while you dig: snowman, snowball, gift box, gingerbread, Santa hat and party popper cork. Break one yourself: it gives you one guaranteed fragment, on top of its coins.',
+            more1: 'Festive blocks only show up when you break blocks by hand, at most {daily} per day and {period} for the whole month. Auto-Dig stops in front of them: you have to break them yourself.',
+            more2: 'You can turn the snow off in Settings → Display. Everything ends on 31 December at midnight (Brussels time); the fragments you earned are yours to keep.',
           },
           season: {
             title: 'Season',
@@ -2179,6 +2200,15 @@ const I18n = (() => {
         private_info:    'Private: your email address, stats, badges and points are visible only to you.',
         btn_settings:    'Account settings ›',
       },
+      festive: {   // décembre festif (#103)
+        block_hint: '🎄 Festive block: break it yourself to get 1 guaranteed 🔮!',
+        autodig_hint: '(Auto-Dig waits for you)',
+        claimed_toast: 'Festive block broken: +{n} 🔮 fragment! {name}',
+        claim_later: 'Your festive block could not be validated yet: it will come back a little later.',
+        spawn_log: 'A festive block appeared in your mine!',
+        snow_label: '❄️ December snow',
+        snow_hint: 'Small snowflakes behind the block during the holidays. Setting for this device.',
+      },
       settings: {
         display_title:  'Display',
         precise_label:  'Show precise values',
@@ -2695,6 +2725,12 @@ const I18n = (() => {
           badges: {
             title: 'Badges',
             short: 'Badges markeren stappen in je voortgang. Ze zijn eervol: ze leveren geen munten, edelstenen of punten op. Je vindt ze in je profiel, onder ‘Badges en prestaties’, samen met je dagenreeks.',
+          },
+          festive: {   // décembre festif (#103)
+            title: 'Feestelijk december',
+            short: 'In december sneeuwt het in de mijn en verschijnen er soms zeldzame feestblokken terwijl je graaft: sneeuwpop, sneeuwbal, cadeaupakje, peperkoek, kerstmuts en feestkurk. Breek er zelf een: je krijgt één gegarandeerd fragment, bovenop de munten.',
+            more1: 'Feestblokken verschijnen alleen als je blokken met de hand breekt, hoogstens {daily} per dag en {period} voor de hele maand. Auto-Dig stopt ervoor: je moet ze zelf breken.',
+            more2: 'De sneeuw zet je uit in Instellingen → Weergave. Alles stopt op 31 december om middernacht (Brusselse tijd); verdiende fragmenten blijven van jou.',
           },
           season: {
             title: 'Seizoen',
@@ -3392,6 +3428,15 @@ const I18n = (() => {
         private_info:    'Privé: je e-mailadres, statistieken, badges en punten zie alleen jij.',
         btn_settings:    'Accountinstellingen ›',
       },
+      festive: {   // décembre festif (#103)
+        block_hint: '🎄 Feestblok: breek het zelf voor 1 gegarandeerd 🔮!',
+        autodig_hint: '(Auto-Dig wacht op jou)',
+        claimed_toast: 'Feestblok gebroken: +{n} 🔮 fragment! {name}',
+        claim_later: 'Je feestblok kon nog niet bevestigd worden: het komt iets later terug.',
+        spawn_log: 'Er is een feestblok in je mijn verschenen!',
+        snow_label: '❄️ Decembersneeuw',
+        snow_hint: 'Kleine sneeuwvlokjes achter het blok tijdens de feestdagen. Instelling voor dit toestel.',
+      },
       settings: {
         display_title:  'Weergave',
         precise_label:  'Precieze waarden tonen',
@@ -3908,6 +3953,12 @@ const I18n = (() => {
           badges: {
             title: 'Insignias',
             short: 'Las insignias marcan etapas de tu progreso. Son honoríficas: no dan monedas, ni gemas, ni puntos. Las encontrarás en tu perfil, en «Insignias y logros», junto con tu racha de días.',
+          },
+          festive: {   // décembre festif (#103)
+            title: 'Diciembre festivo',
+            short: 'En diciembre nieva en la mina y a veces aparecen bloques festivos raros mientras cavas: muñeco de nieve, bola de nieve, paquete de regalo, pan de jengibre, gorro de Papá Noel y corcho de Nochevieja. Rompe uno tú mismo: te da un fragmento garantizado, además de sus monedas.',
+            more1: 'Los bloques festivos solo aparecen al romper bloques a mano, como máximo {daily} al día y {period} en todo el mes. El Auto-Dig se detiene ante ellos: tienes que romperlos tú.',
+            more2: 'Puedes quitar la nieve en Ajustes → Visualización. Todo termina el 31 de diciembre a medianoche (hora de Bruselas); los fragmentos ganados son tuyos.',
           },
           season: {
             title: 'Temporada',
@@ -4604,6 +4655,15 @@ const I18n = (() => {
         public_info:     'Público: tu nombre de usuario, tu profundidad y tus bloques minados aparecen en la clasificación de la temporada.',
         private_info:    'Privado: tu correo electrónico, tus estadísticas, tus insignias y tus puntos solo los ves tú.',
         btn_settings:    'Ajustes de la cuenta ›',
+      },
+      festive: {   // décembre festif (#103)
+        block_hint: '🎄 Bloque festivo: ¡rómpelo tú mismo para ganar 1 🔮 garantizado!',
+        autodig_hint: '(el Auto-Dig te espera)',
+        claimed_toast: 'Bloque festivo roto: ¡+{n} 🔮 fragmento! {name}',
+        claim_later: 'Tu bloque festivo aún no se ha podido validar: volverá un poco más tarde.',
+        spawn_log: '¡Ha aparecido un bloque festivo en tu mina!',
+        snow_label: '❄️ Nieve de diciembre',
+        snow_hint: 'Pequeños copos detrás del bloque durante las fiestas. Ajuste de este dispositivo.',
       },
       settings: {
         display_title:  'Visualización',

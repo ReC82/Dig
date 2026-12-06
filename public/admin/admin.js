@@ -16315,6 +16315,7 @@ function renderMicroBonus(data) {
 async function loadMicroBonus() {
   const [r, se, sd, wt] = await Promise.all([api('GET', '/api/admin/micro-bonuses'), api('GET', '/api/admin/souvenir-effects'), api('GET', '/api/admin/souvenirs'),
     api('GET', '/api/admin/weekly-trophies')]);
+  api('GET', '/api/admin/festive').then(fv => { if (fv.ok) renderFestive(fv.data); else adMessage('fv-msg', fv.data.error || 'Erreur lors du chargement.', false); });
   if (se.ok) renderSouvenirEffects(se.data); else adMessage('se-msg', se.data.error || 'Erreur lors du chargement.', false);
   if (wt.ok) renderWeeklyTrophies(wt.data); else adMessage('wt-msg', wt.data.error || 'Erreur lors du chargement.', false);
   if (sd.ok) renderSouvenirDuplicates(sd.data); else adMessage('sd-msg', sd.data.error || 'Erreur lors du chargement.', false);
@@ -16548,6 +16549,73 @@ document.getElementById('btn-wt-save').addEventListener('click', async () => {
 document.getElementById('btn-wt-audit').addEventListener('click', async () => {
   const { ok, data } = await api('POST', '/api/admin/weekly-trophies/audit', { dryRun: true });
   adMessage('wt-msg', ok ? `Contrôle (lecture seule) : ${data.scanned} sauvegarde(s), ${data.awarded.length} collection(s) complète(s) sans trophée, ${data.partial.length} à un objet près.` : (data.error || 'Erreur.'), ok);
+});
+// ── Décembre festif (#103) : neige et blocs festifs à 1 fragment garanti ──
+let _fv = null;
+const fvLocal = iso => (iso ? String(iso).slice(0, 16) : '');
+const FV_STATUS = { pending: 'en attente', delivered: 'payé (1 🔮)', expired: 'expiré' };
+function renderFestive(d) {
+  _fv = d;
+  const s = d.settings, on = s.mode === 'on', snow = s.snow === 'on';
+  document.getElementById('fv-status').textContent = `${d.open ? '📅 Période OUVERTE' : '📅 Hors période'} (${s.startsAt} → ${s.endsAt}, UTC) — `
+    + `${on ? '✅ blocs festifs ACTIFS' : '⛔ blocs festifs ARRÊTÉS'} · ${snow ? '❄️ neige affichée' : '🚫 neige coupée'}. `
+    + `Apparus : ${d.totals.issued} (${d.totals.players} joueur(s)) · payés : ${d.totals.delivered} (${d.totals.fragments} 🔮) · en attente : ${d.totals.pending} · expirés : ${d.totals.expired}.`;
+  const bt = document.getElementById('btn-fv-toggle');
+  bt.textContent = on ? '⛔ Arrêter les blocs festifs (OFF)' : '✅ Réactiver les blocs festifs (ON)';
+  bt.className = on ? 'btn btn-danger' : 'btn btn-primary';
+  document.getElementById('btn-fv-snow').textContent = snow ? '🚫 Couper la neige' : '❄️ Afficher la neige';
+  document.getElementById('fv-intensity').value = s.snowIntensity;
+  document.getElementById('fv-chance').value = String(s.chancePerMille);
+  document.getElementById('fv-daily').value = String(s.dailyCap);
+  document.getElementById('fv-period').value = String(s.periodCap);
+  document.getElementById('fv-start').value = fvLocal(s.startsAt);
+  document.getElementById('fv-end').value = fvLocal(s.endsAt);
+  document.getElementById('fv-rules').textContent = `Règles : apparition tirée par le SERVEUR sur les blocs cassés à la main et validés (classement #73), jamais l'Auto-Dig ; `
+    + `un seul bloc festif en attente par joueur ; plafond atteint = plus aucun bloc festif ; ${d.fragments} fragment versé une seule fois par bloc, `
+    + `seulement si un bloc manuel validé suit son apparition et sans vérification anti-bot en cours. Blocs hors tirage ordinaire (catalogue #37, inactifs) : `
+    + `${d.types.map(x => `${x.icon} ${x.name}`).join(', ') || 'aucun publié'}. Barème ${d.version}.`;
+  const sim = document.getElementById('fv-sim');
+  sim.textContent = '';
+  for (const p of d.simulation.profiles) {
+    const tr = document.createElement('tr');
+    mbCell(tr, `${p.label} — ${p.blocks}`); mbCell(tr, String(p.perDay)); mbCell(tr, `${p.perPeriod} (sur ${d.simulation.periodDays} j)`);
+    sim.appendChild(tr);
+  }
+  const tb = document.getElementById('fv-recent');
+  tb.textContent = '';
+  if (!d.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucun bloc festif pour l\'instant.'); tb.appendChild(tr); }
+  const names = new Map(d.types.map(x => [x.id, `${x.icon} ${x.name}`]));
+  for (const r of d.recent) {
+    const tr = document.createElement('tr');
+    mbCell(tr, r.issuedAt); mbCell(tr, r.username || `#${r.userId}`); mbCell(tr, names.get(r.typeId) || r.typeId);
+    mbCell(tr, FV_STATUS[r.status] || r.status); mbCell(tr, r.claimedAt || '—');
+    tb.appendChild(tr);
+  }
+  document.getElementById('fv-days').textContent = d.byDay.length ? `Par jour (Bruxelles) : ${d.byDay.map(x => `${x.day} : ${x.issued} apparu(s), ${x.delivered} payé(s)`).join(' · ')}` : '';
+  document.getElementById('fv-log').textContent = d.log.slice(0, 10).map(l => `${l.createdAt} ${l.action}${l.actor ? ` (${l.actor})` : ''}${l.details ? ` ${JSON.stringify(l.details)}` : ''}`).join(' · ');
+}
+async function fvPut(body, okText) {
+  const { ok, data } = await api('PUT', '/api/admin/festive/settings', body);
+  if (ok) renderFestive(data);
+  adMessage('fv-msg', ok ? okText : (data.error || 'Erreur.'), ok);
+}
+document.getElementById('btn-fv-toggle').addEventListener('click', async () => {
+  if (!_fv) return;
+  const to = _fv.settings.mode === 'on' ? 'off' : 'on';
+  if (to === 'off' && !await admConfirm({ title: 'Arrêter les blocs festifs ?', text: 'Plus aucun bloc festif n\'apparaîtra ni ne sera payé (dès la sauvegarde suivante des joueurs).',
+    impact: ['Les fragments déjà versés restent acquis.', 'La neige n\'est pas concernée (bouton séparé).'], ok: 'Arrêter', danger: true })) return;
+  fvPut({ mode: to }, to === 'on' ? 'Blocs festifs ACTIFS.' : 'Blocs festifs ARRÊTÉS.');
+});
+document.getElementById('btn-fv-snow').addEventListener('click', () => {
+  if (!_fv) return;
+  const to = _fv.settings.snow === 'on' ? 'off' : 'on';
+  fvPut({ snow: to }, to === 'on' ? 'Neige affichée (au plus tard 30 min chez les joueurs déjà connectés).' : 'Neige coupée (au plus tard 30 min chez les joueurs déjà connectés).');
+});
+document.getElementById('btn-fv-save').addEventListener('click', () => {
+  const num = id => Number(document.getElementById(id).value);
+  const iso = id => { const v = document.getElementById(id).value; return v ? `${v}:00.000Z` : undefined; };
+  fvPut({ snowIntensity: document.getElementById('fv-intensity').value, chancePerMille: num('fv-chance'), dailyCap: num('fv-daily'),
+    periodCap: num('fv-period'), startsAt: iso('fv-start'), endsAt: iso('fv-end') }, 'Réglages enregistrés (journalisés).');
 });
 admRefreshButton('btn-mb-refresh', loadMicroBonus, 'Micro-bonus');
 

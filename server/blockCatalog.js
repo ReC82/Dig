@@ -216,6 +216,18 @@ const CONTENT_MIGRATIONS = [
   },
 ];
 
+// Décembre festif (#103) : 6 blocs festifs ajoutés au catalogue, inactifs pour le tirage ordinaire
+CONTENT_MIGRATIONS.push({
+  key: 'festive-december-2026',
+  note: 'Décembre festif (#103) : 6 blocs festifs (apparition décidée par le serveur, 1 fragment garanti), hors tirage ordinaire',
+  rebaseDraft: true,   // brouillon admin en cours (ex. images du 05/12) : mêmes ajouts, gardé publiable
+  apply: types => {
+    const ids = new Set(types.map(t => t.id));
+    const festive = require('./festive').FESTIVE_TYPES;
+    return [...types, ...festive.filter(t => !ids.has(t.id)).map(t => ({ ...t, names: { ...t.names } }))];
+  },
+});
+
 function _runContentMigrations() {
   for (const m of CONTENT_MIGRATIONS) {
     conn().transaction(() => {
@@ -232,6 +244,16 @@ function _runContentMigrations() {
         _invalidate();
       }
       _audit(`content:${m.key}`, version, { changes });
+      // Brouillon de l'admin parti de la version précédente : mêmes ajouts, base avancée (ses saisies sont gardées,
+      // sinon il ne serait plus publiable : « rechargez »). Uniquement pour une migration qui ne fait qu'ajouter.
+      const draft = version && m.rebaseDraft ? getDraft() : null;
+      if (draft && draft.basedOn === current.version) {
+        const dv = validateCatalog(m.apply(draft.types.map(t => ({ ...t }))));
+        if (!dv.errors.length) {
+          _saveDraft(dv.types, version);
+          _audit('draft_rebase', version, { from: current.version, added: diff(draft.types, dv.types).map(c => c.id) });
+        }
+      }
     })();
   }
 }
@@ -366,6 +388,8 @@ function normalizeType(input, { legacyIds = new Set(originTypes().map(t => t.id)
   // Champs de l'étape B présents seulement s'ils servent (écarts lisibles avec les versions précédentes)
   if (fadeFrom !== null) Object.assign(t, { fadeFrom, fadeWeight });
   if (category === 'gemme' && input.gemReward === false) t.gemReward = false;
+  // Bloc festif (#103) : jamais dans le tirage ordinaire (toujours inactif) ; apparition décidée par le serveur
+  if (input.festive === true) { t.festive = true; t.active = false; }
   return t;
 }
 
