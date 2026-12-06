@@ -234,8 +234,10 @@ test('#68-G : bouton Réclamer sans HTML de pictogramme dans un attribut ; une s
   assert.doesNotMatch(aria[1], /rewardParts/);
   const block = main.slice(main.indexOf('const rewardLabel'), main.indexOf('\n', main.indexOf('const rewardLabel')));
   assert.doesNotMatch(block, /UiIcons/, 'libellé en texte seul');
-  // Pastille ✓ + message traduit qui commence déjà par ✓ → une seule coche affichée
-  assert.match(main, /<span class="claimed-check">✓<\/span>\$\{t\('ui\.daily_claimed_msg'\)\.replace\(\/\^\\s\*✓\\s\*\/, ''\)\}/);
+  // Une seule coche : depuis #116, ligne « ✓ Aujourd'hui : … » (pastille ✓ + texte traduit sans ✓)
+  assert.match(main, /<span class="claimed-check" aria-hidden="true">✓<\/span><span>\$\{escapeHtml\(txt\)\}<\/span>/);
+  const I18nSrc = fs.readFileSync(path.join(ROOT, 'public/js/i18n.js'), 'utf8');
+  for (const m of I18nSrc.matchAll(/daily_today_(?:line|nominal): "([^"]*)"/g)) assert.doesNotMatch(m[1], /✓/);
 });
 
 test('rotation adaptative : par joueur, adaptée à la profondeur, anti-répétition sur l\'historique du joueur', () => {
