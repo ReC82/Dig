@@ -4229,6 +4229,8 @@ async function _pollSeason() {
 // Lecture seule : aucune écriture, aucun changement de règle, de barème, de classement ni de saison.
 
 const SEASON_TABS = ['ranking', 'rewards', 'history'];
+// Pictogrammes d'interface remplaçables depuis l'atelier (#67) : emoji d'origine sans image appliquée
+const SEASON_TAB_ICONS = { ranking: 'saison', rewards: 'points_recompense', history: 'saison_resultat' };
 let _seasTab = 'ranking';
 let _seasSub = null;            // 'rules' : sous-vue « Comprendre les saisons »
 let _seasHist = false;          // une entrée d'historique couvre l'état « hors Classement » (retour Android)
@@ -4314,7 +4316,7 @@ function renderSeasonView(apiData, lbData) {
 
 function _seasonTabsHtml() {
   return `<div class="coll-tabs season-tabs" id="season-tabs" role="tablist" aria-label="${escapeHtml(t('season.tabs_aria'))}">${SEASON_TABS.map(k =>
-    `<button type="button" class="coll-tab${k === _seasTab ? ' is-active' : ''}" role="tab" id="season-tab-${k}" data-season-tab="${k}" aria-controls="season-panel" aria-selected="${k === _seasTab}" tabindex="${k === _seasTab ? 0 : -1}">${escapeHtml(t(`season.tab_${k}`))}</button>`).join('')}</div>`;
+    `<button type="button" class="coll-tab${k === _seasTab ? ' is-active' : ''}" role="tab" id="season-tab-${k}" data-season-tab="${k}" aria-controls="season-panel" aria-selected="${k === _seasTab}" tabindex="${k === _seasTab ? 0 : -1}">${UiIcons.lead(SEASON_TAB_ICONS[k], escapeHtml(t(`season.tab_${k}`)))}</button>`).join('')}</div>`;
 }
 
 function _seasonPanelHtml() {
@@ -4417,7 +4419,7 @@ function _seasonRankingHtml() {
       </div>`;
     links.push(`<li><button type="button" class="season-link" data-season-next aria-expanded="${_seasNextOpen}" aria-controls="season-next-more"><span aria-hidden="true">⏭</span> ${t('season.next_line', { date, name: escapeHtml(_loc(next.theme.names)) })}</button>${more}</li>`);
   }
-  links.push(`<li><button type="button" class="season-link" data-season-sub="rules" id="season-rules-row"><span aria-hidden="true">❓</span> ${t('season.rules.open')} ›</button></li>`);
+  links.push(`<li><button type="button" class="season-link" data-season-sub="rules" id="season-rules-row">${UiIcons.lead('info', `ℹ️ ${t('season.rules.open')}`)} ›</button></li>`);
 
   return `
     <h3 class="season-rank-title">${titleHtml}${DigHelp.tipHtml('ranking')}</h3>

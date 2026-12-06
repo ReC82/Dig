@@ -269,7 +269,9 @@ test('recette #67-B : nouvelles cibles raccordées (aide, information, saison, b
   assert.strictEqual((main.match(/UiIcons\.lead\('info', /g) || []).length, 3);
   assert.match(main, /UiIcons\.lead\('gemmes', t\('shop\.section_gems'\)\)/);
   assert.match(main, /UiIcons\.lead\('boost', t\('shop\.section_boosts'\)\)/);
-  assert.match(main, /UiIcons\.lead\('saison_resultat', t\('season\.last\.title'/);
+  // #117 : le résultat des saisons passées vit dans l'onglet « Historique » (pictogramme de l'onglet)
+  assert.match(main, /history: 'saison_resultat'/);
+  assert.match(main, /UiIcons\.lead\(SEASON_TAB_ICONS\[k\], escapeHtml\(t\(`season\.tab_\$\{k\}`\)\)\)/);
   assert.match(main, /UiIcons\.html\('saison_theme', season\.theme\.icon/);
   assert.match(main, /gems_5: 'pack_gems_5', gems_20: 'pack_gems_20', gems_60: 'pack_gems_60', boost_x3_30m: 'boost'/);
   for (const id of ['pioche_reserve', 'pioche_vitesse', 'pioche_recharge', 'pioche_entretien']) assert.ok(main.includes(`'${id}'`), id);
