@@ -1,6 +1,6 @@
 /**
  * Parcours Chromium réels de la recette #38-E (PC 1280×900 et smartphone 390×844), côté joueur :
- *  A. Collection → Badges : un clic sur un badge ouvre la fiche (même fenêtre que les objets de collection #39) —
+ *  A. Profil → Badges et succès (décision du 05/12 ; avant : Collection → Badges) : un clic sur un badge ouvre la fiche (même fenêtre que les objets de collection #39) —
  *     grande icône (repli emoji), nom et description localisés, catégorie, objectif traduit (#38-C : « Depth ≥ 100 m »
  *     en anglais), progression chiffrée si non acquis, date si obtenu, statut, rappel honorifique ; badge secret sans
  *     objectif révélé ; fermeture bouton / Échap / clic hors fenêtre, focus rendu à la carte.
@@ -64,9 +64,9 @@ async function login(ctx, page, name) {
     await page.goto(BASE);
     const pick = page.locator('.lang-pick-btn[data-lang="en"]');
     if (await pick.isVisible().catch(() => false)) await pick.click();
-    await page.click('.nav-btn[data-view="collection"]');
-    await page.waitForSelector('.badge-card[data-badge="profondeur_100"]', { timeout: 8000 });
-    const card = page.locator('.badge-card[data-badge="profondeur_100"]');
+    await page.click('#btn-account');
+    await page.waitForSelector('.badges-cat .badge-card[data-badge="profondeur_100"]', { timeout: 8000 });
+    const card = page.locator('.badges-cat .badge-card[data-badge="profondeur_100"]');
     await card.scrollIntoViewIfNeeded();
     await card.click();
     await page.waitForSelector('#find-modal:not([hidden])');
@@ -97,7 +97,7 @@ async function login(ctx, page, name) {
     check(tag, 'Échap ferme', await page.locator('#find-modal').isHidden());
     check(tag, 'focus rendu à la carte', await card.evaluate(e => e === document.activeElement));
 
-    const locked = page.locator('.badge-card[data-badge="pierre_100"]');
+    const locked = page.locator('.badges-cat .badge-card[data-badge="pierre_100"]');
     await locked.click();
     await page.waitForTimeout(300);   // image absente → repli emoji
     s = await read();
@@ -111,7 +111,7 @@ async function login(ctx, page, name) {
     await page.mouse.click(5, 5);   // clic hors fenêtre
     check(tag, 'clic hors fenêtre ferme', await page.locator('#find-modal').isHidden());
 
-    await page.click('.badge-card[data-badge="secret_x"]');
+    await page.click('.badges-cat .badge-card[data-badge="secret_x"]');
     s = await read();
     check(tag, 'secret : aucun objectif révélé', /Secret goal/.test(s.extra) && !/≥/.test(s.extra), s.extra.replace(/\n/g, ' | '));
     check(tag, 'secret : titre générique', s.title === 'Secret badge', s.title);

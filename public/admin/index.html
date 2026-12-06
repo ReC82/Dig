@@ -3140,9 +3140,19 @@
                   <option value="blocks_total">Blocs minés (total)</option>
                   <option value="distinct_types">Types de blocs différents minés</option>
                   <option value="chests_opened">Coffres ouverts en minant</option>
-                  <option value="play_days">Jours de jeu distincts</option>
+                  <option value="play_days">Jours actifs (cumulés)</option>
+                  <option value="streak_days">Jours actifs consécutifs (série, record)</option>
+                  <option value="manual_blocks">Blocs cassés à la main (validés, hors Auto-Dig)</option>
+                  <option value="blocks_of_family">Blocs d'une famille minés</option>
+                  <option value="seasons_played">Saisons classées à la clôture</option>
+                  <option value="season_podiums">Podiums de saison (top 3 final)</option>
+                  <option value="season_wins">Saisons gagnées (1re place finale)</option>
                 </select></label>
                 <label id="bg-block-label">Type de bloc<select id="bg-block"></select></label>
+                <label id="bg-family-label" class="hidden">Famille de blocs<select id="bg-family">
+                  <option value="terre">Terre</option><option value="pierre">Pierre</option>
+                  <option value="minerai">Minerais</option><option value="gemme">Gemmes</option>
+                </select></label>
                 <label>Seuil<input id="bg-threshold" type="number" min="1" value="100"></label>
               </div>
               <p id="bg-metric-help" class="muted" style="font-size:0.75rem;margin:6px 0 0"></p>

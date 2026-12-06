@@ -9609,6 +9609,8 @@ const BG_LANGS = [...DigLanguages.ACTIVE]; // registre des langues (#59)
 const BG_COND = {
   max_depth: 'Profondeur ≥ {n} m', blocks_of_type: '{block} ≥ {n}', blocks_total: 'Blocs minés ≥ {n}',
   distinct_types: 'Types différents ≥ {n}', chests_opened: 'Coffres ouverts ≥ {n}', play_days: 'Jours de jeu ≥ {n}',
+  blocks_of_family: '{block} ≥ {n}', manual_blocks: 'Blocs cassés à la main ≥ {n}', streak_days: 'Jours de suite ≥ {n}',
+  seasons_played: 'Saisons classées ≥ {n}', season_podiums: 'Podiums ≥ {n}', season_wins: 'Saisons gagnées ≥ {n}',
 };
 const BG_METRIC_FR = {
   max_depth: 'Profondeur maximale retenue par le serveur (mètres).',
@@ -9616,8 +9618,15 @@ const BG_METRIC_FR = {
   blocks_of_type: 'Blocs d\'un type précis minés (type publié et atteignable).',
   distinct_types: 'Nombre de types de blocs différents minés au moins une fois.',
   chests_opened: 'Coffres ouverts en minant (les coffres achetés en boutique ne comptent pas).',
-  play_days: 'Jours calendaires distincts (Bruxelles, pas forcément consécutifs) avec au moins un bloc miné.',
+  play_days: 'Jours actifs distincts (Bruxelles, pas forcément consécutifs) : au moins un bloc cassé à la main et validé ce jour-là (depuis le 05/12 ; avant : un bloc miné).',
+  streak_days: 'Record de jours actifs consécutifs (Bruxelles, horloge du serveur ; Auto-Dig seul ou simple connexion ne comptent pas). Suivi depuis la mise en service du lot 2, aucune série passée inventée.',
+  manual_blocks: 'Blocs cassés à la main et validés par le serveur (classement #73), toutes saisons ; jamais les clics bruts ni l\'Auto-Dig.',
+  blocks_of_family: 'Somme des blocs minés des types d\'une famille du catalogue (terre, pierre, minerais, gemmes).',
+  seasons_played: 'Saisons clôturées où le joueur figure au classement officiel figé (éligible, rang attribué).',
+  season_podiums: 'Saisons clôturées terminées dans le top 3 du classement officiel figé.',
+  season_wins: 'Saisons clôturées terminées à la 1re place du classement officiel figé.',
 };
+const BG_FAMILY_FR = { terre: 'Terre', pierre: 'Pierre', minerai: 'Minerais', gemme: 'Gemmes' };
 const BG_STATUS = { active: 'actif', inactive: 'désactivé', archived: 'archivé' };
 const BG_AI_STATE = { pending: '⏳ génération en cours', open: 'à relire', error: 'échec', in_draft: 'badge créé (désactivé)' };
 const BG_IMAGE_RE = /^(\/assets\/[A-Za-z0-9_\-/.]+\.(webp|png|svg)|\/media\/(blocks|icons)\/[a-f0-9]{16}\.webp|\/api\/collections\/images\/[0-9a-f]{64}\.(png|jpg|webp))$/;
@@ -9636,8 +9645,10 @@ function bgCondLabel(b, lang = 'fr') {
   const tpl = I18n.get(`badges.cond.${b.condition}`, lang) || I18n.get(`badges.cond.${b.condition}`, 'fr') || BG_COND[b.condition] || b.condition;
   const blockName = bt ? (bt.names?.[lang] || I18n.get(`block.${bt.id}`, lang) || bt.name) : '';
   const intl = DigLanguages.get(lang)?.intl || lang;
+  const family = b.condition === 'blocks_of_family'
+    ? (I18n.get(`badges.family.${b.blockId}`, lang) || BG_FAMILY_FR[b.blockId] || b.blockId || '?') : null;
   return tpl.replace('{n}', Number(b.threshold).toLocaleString(intl))
-    .replace('{block}', bt ? `${bt.icon} ${blockName}` : (b.blockId || '?'));
+    .replace('{block}', family ?? (bt && b.condition === 'blocks_of_type' ? `${bt.icon} ${blockName}` : (b.blockId || '?')));
 }
 
 function bgArt(el, image, icon, size) {
@@ -9661,7 +9672,7 @@ function bgReadForm() {
   }
   return {
     id: v('bg-id'), category: v('bg-category'), condition: v('bg-condition'),
-    blockId: v('bg-condition') === 'blocks_of_type' ? v('bg-block') : null,
+    blockId: v('bg-condition') === 'blocks_of_type' ? v('bg-block') : v('bg-condition') === 'blocks_of_family' ? v('bg-family') : null,
     threshold: Number(v('bg-threshold')), icon: v('bg-icon'), image: v('bg-image') || null,
     visibility: v('bg-visibility'),
     startsAt: v('bg-starts') || null, endsAt: v('bg-ends') || null, sort: Number(v('bg-sort')) || 0,
@@ -9674,7 +9685,8 @@ function bgFillForm(b) {
   set('bg-id', b?.id);
   set('bg-category', b?.category ?? _bgData?.categories?.[0]);
   set('bg-condition', b?.condition ?? 'max_depth');
-  set('bg-block', b?.blockId ?? 'pierre');
+  set('bg-block', b?.condition === 'blocks_of_family' ? 'pierre' : (b?.blockId ?? 'pierre'));
+  set('bg-family', b?.condition === 'blocks_of_family' ? b.blockId : 'minerai');
   set('bg-threshold', b?.threshold ?? 100); set('bg-icon', b?.icon ?? '🏅'); set('bg-image', b?.image);
   set('bg-visibility', b?.visibility ?? 'visible');
   set('bg-starts', b?.startsAt); set('bg-ends', b?.endsAt); set('bg-sort', b?.sort ?? 0);
@@ -9688,6 +9700,8 @@ function bgToggleBlock() {
   const cond = document.getElementById('bg-condition').value;
   document.getElementById('bg-block').disabled = cond !== 'blocks_of_type' || _bgRO;
   document.getElementById('bg-block-label').classList.toggle('hidden', cond !== 'blocks_of_type');
+  document.getElementById('bg-family').disabled = cond !== 'blocks_of_family' || _bgRO;
+  document.getElementById('bg-family-label').classList.toggle('hidden', cond !== 'blocks_of_family');
   document.getElementById('bg-metric-help').textContent = BG_METRIC_FR[cond] ?? '';
   bgLivePreview();
 }

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-badges-et-series",
+  "ticket": 38,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏅",
+  "link": "profile",
+  "audience": "registered",
+  "titles": {
+    "fr": "Plus de 60 nouveaux badges et ta série de jours dans le Profil",
+    "en": "Over 60 new badges and your daily streak in your Profile",
+    "nl": "Meer dan 60 nieuwe badges en je dagenreeks in je Profiel",
+    "es": "Más de 60 insignias nuevas y tu racha de días en tu Perfil"
+  },
+  "summaries": {
+    "fr": "Profondeur, pierre, minerais, gemmes, coffres, blocs cassés à la main, saisons : de nouveaux paliers t'attendent dans Profil → Badges et succès. Casse au moins un bloc à la main chaque jour pour faire grandir ta série, et épingle tes 3 badges favoris.",
+    "en": "Depth, stone, ores, gems, chests, blocks broken by hand, seasons: new tiers await you in Profile → Badges & achievements. Break at least one block by hand every day to grow your streak, and pin your 3 favourite badges.",
+    "nl": "Diepte, steen, ertsen, edelstenen, kisten, met de hand gebroken blokken, seizoenen: nieuwe niveaus wachten op je in Profiel → Badges en prestaties. Breek elke dag minstens één blok met de hand om je reeks te laten groeien, en zet je 3 favoriete badges vast.",
+    "es": "Profundidad, piedra, minerales, gemas, cofres, bloques rotos a mano, temporadas: nuevos niveles te esperan en Perfil → Insignias y logros. Rompe al menos un bloque a mano cada día para hacer crecer tu racha, y fija tus 3 insignias favoritas."
+  }
+}

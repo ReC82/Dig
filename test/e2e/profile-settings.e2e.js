@@ -27,7 +27,8 @@ const check = (tag, name, cond, extra = '') => { results.push(`${cond ? 'OK  ' :
   const browser = await chromium.launch({ executablePath: `${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux64/chrome` });
   for (const [w, h, tag] of [[1280, 900, 'pc'], [390, 844, 'mob']]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: tag === 'mob', isMobile: tag === 'mob' });
-    await ctx.addInitScript(() => localStorage.setItem('dig_lang', 'fr'));
+    // Tutoriel facultatif (#79) déjà passé : sa carte ne doit pas masquer les boutons testés ici
+    await ctx.addInitScript(() => { localStorage.setItem('dig_lang', 'fr'); localStorage.setItem('dig_tutorial', JSON.stringify({ v: 1, state: 'skipped', step: 0 })); });
     const page = await ctx.newPage();
     const errors = [];
     let badgeCalls = 0, navigations = 0;

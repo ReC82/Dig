@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1128/1128 textes. Absents → français. */
+/* Italian (preview) : 1160/1160 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -158,23 +158,33 @@ I18n.registerLocale("it", {
   "title": "Piccola verifica"
  },
  "badges": {
+  "active_days": "Giorni attivi: {n}",
   "archived": "Ritirato",
   "cat": {
    "coffres": "Forzieri",
+   "competition": "Stagioni",
    "evenement": "Evento",
    "exploration": "Esplorazione",
    "fidelite": "Fedeltà",
    "minage": "Scavo",
-   "profondeur": "Profondità"
+   "profondeur": "Profondità",
+   "serie": "Serie di giorni"
   },
+  "cat_count": "{n} / {total}",
   "category": "Categoria",
   "cond": {
+   "blocks_of_family": "{block}: blocchi rotti ≥ {n}",
    "blocks_of_type": "{block}: blocchi rotti ≥ {n}",
    "blocks_total": "Blocchi rotti ≥ {n}",
    "chests_opened": "Forzieri aperti scavando ≥ {n}",
    "distinct_types": "Tipi di blocco diversi ≥ {n}",
+   "manual_blocks": "Blocchi rotti a mano ≥ {n}",
    "max_depth": "Profondità ≥ {n} m",
-   "play_days": "Giorni di gioco ≥ {n}"
+   "play_days": "Giorni di gioco ≥ {n}",
+   "season_podiums": "Podi di stagione ≥ {n}",
+   "season_wins": "Stagioni vinte ≥ {n}",
+   "seasons_played": "Stagioni in classifica ≥ {n}",
+   "streak_days": "Giorni di fila ≥ {n}"
   },
   "count": "{n} / {total} ottenuti",
   "criterion": "Obiettivo",
@@ -182,20 +192,43 @@ I18n.registerLocale("it", {
   "empty": "Nessun badge per ora.",
   "error": "Badge non disponibili al momento.",
   "event_until": "Evento fino al {date}",
+  "family": {
+   "gemme": "Gemme",
+   "minerai": "Minerali",
+   "pierre": "Pietra",
+   "terre": "Terra"
+  },
   "hidden": "Badge segreto",
   "hidden_crit": "Obiettivo segreto: continua a scavare.",
   "hidden_desc": "Continua a scavare per scoprirlo.",
   "honorary": "Badge onorifico: non dà monete, gemme, frammenti né punti.",
   "intro": "Badge onorifici: non danno né monete, né gemme, né punti. Registrati dal {date}.",
+  "latest_title": "Ultimo badge ottenuto",
+  "less": "Nascondi i livelli successivi",
   "loading": "Caricamento dei badge…",
   "login": "Accedi per seguire i tuoi badge.",
+  "more": "Vedi i {n} livelli successivi",
+  "next_title": "Prossimi obiettivi",
   "open": "Vedi il badge {name}",
+  "pin": "📌 Fissa nel mio profilo",
+  "pin_limit": "Al massimo tre badge fissati: togline prima uno.",
+  "pinned_tag": "📌 Fissato",
+  "pinned_title": "I miei badge fissati ({n}/{max})",
   "progress": "{value} / {target}",
   "progress_label": "Progressi: {value} / {target}",
   "section": "🏅 Badge e traguardi",
+  "see_in_profile": "Vedi i miei badge e successi nel Profilo",
   "status_earned": "Ottenuto",
   "status_locked": "Da sbloccare",
-  "toast": "Badge sbloccato: {name}!"
+  "streak_best": "Record: {n}",
+  "streak_current": "Serie: {n} giorno/i di fila",
+  "streak_since": "Serie seguita dal {date}.",
+  "streak_title": "Serie di giorni",
+  "streak_today_ok": "Oggi è contato ✓",
+  "streak_today_todo": "Rompi almeno un blocco a mano oggi per far durare la tua serie.",
+  "toast": "Badge sbloccato: {name}!",
+  "toast_many": "{n} nuovi badge sbloccati! Li trovi nel tuo profilo.",
+  "unpin": "Togli dai miei badge fissati"
  },
  "beta": {
   "banner": "🧪 BETA — gioco in sviluppo",
@@ -607,7 +640,7 @@ I18n.registerLocale("it", {
     "title": "Auto-Dig"
    },
    "badges": {
-    "short": "I badge segnano le tappe dei tuoi progressi. Sono onorifici: non danno monete, gemme né punti. Li trovi nella scheda {tab_collection} e nel tuo profilo.",
+    "short": "I badge segnano le tappe dei tuoi progressi. Sono onorifici: non danno monete, gemme né punti. Li trovi nel tuo profilo, alla voce «Badge e successi», insieme alla tua serie di giorni consecutivi.",
     "title": "Badge"
    },
    "boosts": {
@@ -952,6 +985,7 @@ I18n.registerLocale("it", {
   "progress_title": "Progressi",
   "public_info": "Pubblico: il tuo nome utente, la tua profondità e i blocchi scavati compaiono nella classifica della stagione.",
   "rewards_title": "Badge e stagione",
+  "season_title": "Stagione",
   "stat_blocks": "Blocchi distrutti",
   "stat_chests": "Forzieri trovati",
   "stat_coins": "Monete guadagnate in totale",
