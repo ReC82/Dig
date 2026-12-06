@@ -96,6 +96,7 @@ const collectionCatalog = require('./collectionCatalog');
 const collectionAi = require('./collectionAi');
 const collectionPity = require('./collectionPity');
 const weeklyTrophies = require('./weeklyTrophies');
+const dailyLogin = require('./dailyLogin');
 const festive = require('./festive');
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
@@ -587,7 +588,13 @@ app.post('/api/me/save', limit.save, (req, res) => {
         logUserEvent(req.session.userId, 'wallet_cents_migrated', { fromCoins: old.legacy?.coins ?? null, fromCarry: old.legacy?.carry ?? null,
           expectedCents: old.cents, expectedSub: old.sub, cents: w.cents, sub: w.sub, legacyClient: w.migrated });
       }
-      return upsertUserSave(req.session.userId, JSON.stringify(data), { expectedVersion: baseRevision });
+      const saved = upsertUserSave(req.session.userId, JSON.stringify(data), { expectedVersion: baseRevision });
+      // Connexion quotidienne (#116) : réclamation notée dans le journal en ajout seul, seulement si la sauvegarde est acceptée
+      if (saved && !saved.conflict) {
+        try { dailyLogin.observeSave(req.session.userId, prevData, data, { revision: saved.version }); }
+        catch (err) { console.error('[POST /api/me/save] connexion quotidienne', err.message); }
+      }
+      return saved;
     });
     if (result.notController) return res.status(409).json(notControllerBody(req.session.userId));
     if (result.conflict) {
@@ -649,6 +656,21 @@ app.post('/api/me/save', limit.save, (req, res) => {
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
     console.error('[POST /api/me/save]', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+
+/**
+ * GET /api/me/daily/history
+ * Récompenses de connexion quotidienne notées par le serveur depuis #116 (plus récentes d'abord).
+ * Lecture seule : aucune réclamation ni aucun crédit ne passe par cette route.
+ */
+app.get('/api/me/daily/history', (req, res) => {
+  try {
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    res.json(dailyLogin.historyFor(req.session.userId, { limit: req.query.limit }));
+  } catch (err) {
+    console.error('[GET /api/me/daily/history]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
   }
 });
@@ -3512,6 +3534,7 @@ if (process.env.NODE_ENV !== 'test') { try { require('./weeklyCollectionsAuto').
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
 referral.init();                 // parrainage bêta (#99) : tables en ajout seul
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
+dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul
 // Rétroactivité contrôlée (#100) : sauvegardes déjà à 7/7 → trophée unique (source « retro »), mêmes contrôles
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_WEEKLY_TROPHY_RETRO !== '0') {

@@ -2247,6 +2247,37 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .claimed-check { margin-right: 5px; }
 .daily-next-msg { text-align: center; font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
 
+/* Connexion quotidienne (#116) : cases touchables, ligne « Aujourd'hui », historique replié */
+button.streak-day {
+  background: none; border: 0; padding: 4px 0; margin: 0; font: inherit; color: inherit; cursor: pointer;
+  border-radius: 10px; min-width: 0; min-height: 44px; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+button.streak-day:hover .streak-circle { filter: brightness(1.2); }
+button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.streak-row { margin-bottom: 6px; }
+.daily-tap-hint { text-align: center; font-size: 0.66rem; color: var(--muted); margin-bottom: 14px; }
+.daily-today-line {
+  display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%;
+  padding: 10px 12px; margin: 0; border-radius: 12px; cursor: pointer; font: inherit;
+  font-size: 0.88rem; font-weight: 700; color: var(--green);
+  background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3); overflow-wrap: anywhere;
+}
+.daily-today-line:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.daily-history { margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; }
+.daily-history > summary { cursor: pointer; padding: 10px 0; font-size: 0.78rem; font-weight: 700; color: var(--muted); min-height: 24px; }
+.daily-history[open] > summary { color: var(--text); }
+.daily-history-body { padding-bottom: 10px; }
+.daily-history-list { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+.daily-history-list li {
+  display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: baseline;
+  padding: 6px 0; border-top: 1px solid var(--border); font-size: 0.76rem;
+}
+.daily-history-list li:first-child { border-top: 0; }
+.daily-history-list .dh-date { color: var(--muted); white-space: nowrap; }
+.daily-history-list .dh-day { color: var(--muted); white-space: nowrap; }
+.daily-history-list .dh-amount { text-align: right; color: var(--gold); font-weight: 700; overflow-wrap: anywhere; }
+.daily-history-empty, .daily-history-note { font-size: 0.7rem; color: var(--muted); margin: 6px 0 0; }
+
 /* ── Reliques ────────────────────────────────── */
 #relics-info {
   font-size: 0.68rem;

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-connexion-quotidienne-montants",
+  "ticket": 116,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "📅",
+  "link": "daily",
+  "audience": "all",
+  "titles": {
+    "fr": "Connexion quotidienne : vois combien tu reçois chaque jour",
+    "en": "Daily login: see how much you get each day",
+    "nl": "Dagelijkse aanmelding: zie hoeveel je elke dag krijgt",
+    "es": "Conexión diaria: mira cuánto recibes cada día"
+  },
+  "summaries": {
+    "fr": "Touche un des 7 jours pour voir sa récompense exacte et quand tu l'as reçue. Après ta réclamation, une ligne rappelle ce que tu as gagné aujourd'hui, et un historique replié garde tes reçus à partir de maintenant.",
+    "en": "Tap any of the 7 days to see its exact reward and when you received it. After you claim, one line shows what you got today, and a folded history keeps your receipts from now on.",
+    "nl": "Tik op een van de 7 dagen om de exacte beloning te zien en wanneer je die kreeg. Na het claimen toont één regel wat je vandaag kreeg, en een ingeklapte geschiedenis bewaart je ontvangsten vanaf nu.",
+    "es": "Toca cualquiera de los 7 días para ver su recompensa exacta y cuándo la recibiste. Después de reclamar, una línea muestra lo que ganaste hoy, y un historial plegado guarda tus recibos a partir de ahora."
+  }
+}

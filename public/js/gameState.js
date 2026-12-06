@@ -60,6 +60,7 @@ const GameState = {
   daily: {
     lastClaimDate: null,
     streakDay:     0,
+    history:       [],   // reçus de connexion [{ date, day, coins, gems, boost }] (#116)
   },
 
   // ── Missions quotidiennes ─────────────────────
@@ -302,7 +303,7 @@ const GameState = {
       blocksDestroyed: 0, totalCoinsEarned: 0, earnedCentsCarry: 0,
       gemsFound: 0, chestsFound: 0, totalUpgradesBought: 0, minedByType: {},
     };
-    this.daily        = { lastClaimDate: null, streakDay: 0 };
+    this.daily        = { lastClaimDate: null, streakDay: 0, history: [] };
     this.relics        = {};
     this.relicBonuses  = { damageFlat: 0, coinsPct: 0, relicFragmentBonus: 0, luckPct: 0, hpReduction: 0, autodigBonus: 0 };
     this.dailyMissions = { date: null, missions: [], baselineStats: null };
