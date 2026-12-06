@@ -1,3 +1,48 @@
+# Ticket #112 — [P0][S50] « L'Or des Premiers Nobel »
+
+## Mise à jour du 06/12/2026, 18 h 45 — Nobel reporté, S50 « Grottes et dés » conservée
+
+**État réel : candidat Nobel mis en attente sur décision du propriétaire, rien n'est publié, rien n'est généré.
+Production inchangée (`1.0.0+a8c7206`). Aucun déploiement dans cette session.**
+
+Le propriétaire a d'abord donné un feu vert complet (commentaire du 06/12 à 16:09), puis a changé de plan
+(commentaire du 06/12 à 17:13) : garder « Grottes et dés » pour la S50 avec son calendrier, reporter les
+Nobel à une saison ultérieure sans date, suspendre les générations et la publication, et vérifier que la
+rotation S50 est intacte. La décision la plus récente s'applique. Cette session n'a donc rien généré ni publié.
+
+**Vérification en lecture seule de la production (06/12, 18 h 40, Bruxelles)**
+- Saison en cours : id 12 « Saison 49-2026 », `active`, fin `2026-12-06 23:59:59` UTC, soit lundi 07/12 à 00:59:59 à Bruxelles.
+- Thème S50 : `season_themes` id 6, semaine `2026-W50`, début prévu `2026-12-07 00:00:00` UTC, série
+  `grottes_et_des`, statut `prepared`. La rotation le passera en `active`.
+- Catalogue publié v12 : la série `grottes_et_des` est présente avec ses 7 objets. Les seules mentions de
+  « Nobel » viennent de l'objet `meche_nobel` (« La mèche du prix Nobel »), qui appartient à Grottes. Aucun objet
+  du candidat Nobel n'est dans le catalogue publié. Il n'y aura donc jamais 14 cartes en S50.
+- Le pack candidat `server/content/weekly-candidates/2026-w50-or-premiers-nobel.json` n'est lu par aucune
+  publication automatique (celle-ci ne lit que `server/content/weekly-collections/`).
+- Événement `candidat_s50_nobel` : `draft`, public `test`, sans testeur. Ses 8 objets sont désactivés
+  (0 sur 8) et personne n'en a trouvé (0 trouvaille). Il est invisible pour les joueurs.
+- Atelier d'icônes : aucun appel de génération depuis 12:07 le 06/12. **Aucune image Nobel n'a été générée,
+  aucune dépense n'a été engagée.**
+- Sauvegarde quotidienne `dig-backup.timer` : prochain passage lundi 07/12 à 03:30.
+
+**Choix faits par la session** : le candidat (pack, brouillon inerte, 8 consignes d'image, fiche « Le Souvenir de
+Solferino » et trophée « La Première Médaille d'Or », validés le 06/12 à 16:09) est **conservé tel quel** pour une
+future saison. Il ne coûte rien, ne s'affiche nulle part, et le supprimer ferait perdre le travail validé. Aucun code
+n'a été modifié et aucune entrée de changelog joueur n'est ajoutée, car rien n'a changé pour les joueurs
+(`Changelog-joueur: aucun (rapport seul)`).
+
+**Test à faire par le propriétaire** : lundi 07/12 après 01:00, ouvrir le jeu, puis l'onglet Saison/Collection.
+Résultat attendu : la saison S50 s'appelle « Grottes et dés » et propose 7 cartes « ? » (pas 14), sans aucune
+carte Nobel en dehors de « La mèche du prix Nobel ».
+
+**Décisions demandées** : aucune pour la S50. Quand tu voudras programmer les Nobel, indique la semaine visée.
+La suite se fera alors en trois étapes : générer les 8 images (≈ 0,66 USD, autorisation du 06/12 à reconfirmer à
+ce moment-là), copier le pack dans `weekly-collections/` pour la semaine choisie, puis publier.
+
+**Classement** : après lancement (contenu, ne bloque pas le MVP).
+
+---
+
 # Ticket #112 — [P0][S50] « L'Or des Premiers Nobel » : 7 objets + 8 images IA, trophée secret, validation AVANT publication
 
 Ticket : https://github.com/ReC82/Dig/issues/112 — rapport du 06/12/2026 (session DIGORCH autonome).
