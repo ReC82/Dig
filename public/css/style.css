@@ -4850,3 +4850,79 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .prof-row-chev { color: var(--gold); font-size: 1.2rem; }
 .prof-sub-back { margin: 0 0 10px; }
 .prof-panel { margin-bottom: 12px; }
+
+/* ── Saison compacte (#117) : titre court, onglets Classement | Récompenses | Historique ─────────────
+   Un seul panneau dans le DOM ; les onglets reprennent le style de Collection (#114) et restent collés en
+   haut de la vue pendant le défilement (jamais sous le HUD : la vue Saison n'a pas de HUD fixe). */
+.season-title-bar {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 0.95rem; text-transform: none; letter-spacing: 0; color: var(--text);
+  padding-bottom: 6px;
+}
+.season-title { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.season-title-icon .ui-ico { width: 1.2em; height: 1.2em; vertical-align: -0.2em; }
+.season-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 6px; }
+.season-chip {
+  min-height: 36px; padding: 4px 12px; border-radius: 999px;
+  font: inherit; font-size: 0.8rem; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+}
+.season-chip:focus-visible, .season-link:focus-visible, .season-arch-row:focus-visible, .season-more:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.season-ends[aria-expanded="true"] { border-color: rgba(245, 197, 24, 0.6); }
+.season-ends-at { text-align: center; font-size: 0.78rem; color: var(--muted); margin: 0 0 8px; }
+.season-ends-at[hidden], .season-next-more[hidden] { display: none; }
+.season-tabs { top: -16px; margin: 4px -16px 12px; }
+.season-panel { display: flex; flex-direction: column; gap: 10px; }
+.season-panel > * { margin-top: 0; margin-bottom: 0; }
+.season-rank-title {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+  margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--text); line-height: 1.3;
+}
+.season-rank-title strong { color: var(--gold); }
+.season-rank-title .help-tip-btn { margin-left: auto; }
+.season-panel .season-hint { margin: 0; }
+.lb-gap { text-align: center; color: var(--muted); line-height: 1; padding: 2px 0; }
+.season-more {
+  min-height: 44px; width: 100%; margin-top: 6px; border-radius: 10px;
+  font: inherit; font-size: 0.82rem; color: var(--text);
+  background: var(--surface); border: 1px dashed var(--border); cursor: pointer;
+}
+.season-more:disabled { opacity: 0.6; cursor: wait; }
+.season-links { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.season-link {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px; width: 100%; min-height: 44px;
+  padding: 8px 12px; border-radius: 10px; text-align: left;
+  font: inherit; font-size: 0.85rem; color: var(--text);
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border); cursor: pointer;
+}
+.season-link-go { margin-left: auto; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+.season-next-more { padding: 6px 12px 2px; }
+.season-next-more p { margin: 2px 0; }
+.season-rules-title { margin: 0; font-size: 1rem; }
+.season-rules-intro { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.season-rules-sec { border-radius: 10px; padding: 10px 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+.season-rules-sec h4 { margin: 0 0 6px; }
+.season-pts-card .points-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.95rem; }
+.season-pts-card .points-title .help-tip-btn { margin-left: auto; }
+.season-pts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.season-pts-cell { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,0.18); min-width: 0; }
+.season-pts-cell dt { font-size: 0.72rem; color: var(--muted); }
+.season-pts-cell dd { margin: 2px 0 0; font-size: 1.05rem; font-weight: 700; color: var(--text); }
+.season-pts-est dd { color: #c4b5fd; }
+.season-gifts-soon { margin: 0; font-size: 0.82rem; color: var(--muted); padding: 6px 2px; }
+.season-arch-hint { margin: 0; font-size: 0.78rem; color: var(--muted); }
+.season-arch { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.season-arch-row {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; width: 100%; min-height: 44px;
+  padding: 8px 12px; border-radius: 10px; text-align: left;
+  font: inherit; font-size: 0.85rem; color: var(--text);
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border); cursor: pointer;
+}
+.season-arch-row[aria-expanded="true"] { border-color: rgba(245, 197, 24, 0.5); }
+.season-arch-name { min-width: 0; overflow-wrap: anywhere; }
+.season-arch-date { grid-column: 1; font-size: 0.74rem; color: var(--muted); }
+.season-arch-place { grid-column: 2; grid-row: 1 / span 2; font-weight: 700; color: var(--gold); white-space: nowrap; }
+.season-arch-detail { padding: 6px 4px 4px 12px; font-size: 0.82rem; }
+.season-arch-detail .last-mine { margin: 0 0 4px; font-weight: 600; }
+.season-year > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 4px; font-weight: 700; }
+.season-year[open] > summary { margin-bottom: 4px; }

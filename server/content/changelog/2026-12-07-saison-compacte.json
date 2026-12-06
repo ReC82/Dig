@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-07-saison-compacte",
+  "ticket": 117,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏆",
+  "link": "season",
+  "audience": "all",
+  "titles": {
+    "fr": "Saison plus claire : Classement, Récompenses et Historique",
+    "en": "A clearer Season tab: Leaderboard, Rewards and History",
+    "nl": "Duidelijker seizoen: Klassement, Beloningen en Geschiedenis",
+    "es": "Temporada más clara: Clasificación, Recompensas e Historial"
+  },
+  "summaries": {
+    "fr": "L'onglet Saison s'ouvre sur le classement, avec ton rang et ta ligue sur une ligne. Tes points crédités et l'estimation de fin de saison sont dans Récompenses ; chaque saison passée tient sur une ligne dans Historique, touche-la pour voir le podium.",
+    "en": "The Season tab opens on the leaderboard, with your rank and league on one line. Your credited points and the end-of-season estimate are in Rewards; each past season fits on one line in History, tap it to see the podium.",
+    "nl": "Het tabblad Seizoen opent op het klassement, met je rang en liga op één regel. Je bijgeschreven punten en de schatting voor het einde van het seizoen staan bij Beloningen; elk vorig seizoen past op één regel in Geschiedenis, tik erop voor het podium.",
+    "es": "La pestaña Temporada se abre en la clasificación, con tu puesto y tu liga en una línea. Tus puntos acreditados y la estimación de fin de temporada están en Recompensas; cada temporada pasada cabe en una línea en Historial, tócala para ver el podio."
+  }
+}

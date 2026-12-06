@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1480/1480 textes. Absents → français. */
+/* Italian (preview) : 1514/1514 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -621,6 +621,7 @@ I18n.registerLocale("it", {
   "s_delivered": "Consegnato",
   "s_pending": "In attesa",
   "s_processing": "In preparazione",
+  "soon": "Regali in arrivo: nel frattempo i tuoi punti restano sul tuo account.",
   "stock": "Disponibili: {n}",
   "territories": "Paesi: {list}",
   "title": "🎁 Negozio dei regali",
@@ -1212,6 +1213,10 @@ I18n.registerLocale("it", {
  },
  "points": {
   "balance": "Saldo:",
+  "balance_sim": "Saldo (anteprima)",
+  "credited": "Già accreditati",
+  "estimate": "Stima di fine stagione",
+  "estimate_note": "Solo una stima: niente è definitivo prima della chiusura, la classifica può ancora cambiare.",
   "history_empty": "Nessun movimento per ora.",
   "history_toggle": "Cronologia",
   "k_admin_credit": "Rettifica",
@@ -1225,6 +1230,7 @@ I18n.registerLocale("it", {
   "potential_none": "Rompi blocchi a mano e scendi in profondità per guadagnare punti a fine stagione.",
   "pts": "{n} pt",
   "rules": "Punti conservati da una stagione all’altra. Non convertibili in monete, gemme o denaro, non trasferibili. Si scambiano nel negozio dei regali qui sotto.",
+  "rules_short": "I punti si conservano da una stagione all'altra. Non si possono convertire in monete, gemme o denaro e non sono trasferibili.",
   "scale_toggle": "Tabella di fine stagione",
   "shop_link": "🎁 Apri il negozio dei regali ({n} articoli)",
   "sim_award": "simulazione",
@@ -1405,9 +1411,21 @@ I18n.registerLocale("it", {
   "sheet_next": "Livello successivo"
  },
  "season": {
+  "arch": {
+   "count": {
+    "one": "{n} stagione",
+    "other": "{n} stagioni"
+   },
+   "empty": "Nessuna stagione ancora conclusa.",
+   "hint": "Tocca una stagione per vedere il podio e il tuo risultato ufficiale.",
+   "more": "Carica le stagioni precedenti",
+   "no_snapshot": "Per questa stagione non è stata pubblicata una classifica congelata.",
+   "place": "#{rank} su {n}"
+  },
   "blocks_label": "Blocchi distrutti a mano",
   "collection": "Collezione della stagione: {name} ({n} oggetti)",
   "depth_label": "Prof. max",
+  "details": "Dettagli",
   "empty": "Nessun giocatore attivo per ora.",
   "ends_at": "Fine: {date}",
   "ends_in": "Fine tra {d}g {h}h",
@@ -1460,6 +1478,7 @@ I18n.registerLocale("it", {
   "lb": {
    "blocks": "Blocchi a mano",
    "depth": "Prof.",
+   "more": "Mostra i {n} successivi (su {total})",
    "player": "Giocatore",
    "rule": "La posizione dipende solo dai blocchi distrutti a mano e convalidati dal server. L’Auto-Dig non conta; la profondità è indicata a titolo informativo."
   },
@@ -1468,6 +1487,7 @@ I18n.registerLocale("it", {
   "league_hint": "La tua lega è un livello duraturo: si sale con la promozione a fine stagione. Il tema, invece, cambia ogni settimana.",
   "league_label": "Lega",
   "league_level": "livello {n}",
+  "league_short": "Lega {name}",
   "loading": "Caricamento…",
   "merit": {
    "freeze": "Il {date} la classifica viene congelata e pubblicata con un’impronta di controllo: non cambia più.",
@@ -1479,6 +1499,7 @@ I18n.registerLocale("it", {
   "new_season": "Nuova stagione! Buona fortuna a tutti!",
   "new_season_named": "Nuova stagione: {name}! Buona fortuna a tutti!",
   "next_collection": "Da scoprire: {name} — {n} oggetti da trovare",
+  "next_line": "Prossima stagione · {date} · {name}",
   "next_starts": "Inizio: {date}",
   "next_title": "Prossima stagione: {name}",
   "no_league": "Non classificato",
@@ -1486,8 +1507,28 @@ I18n.registerLocale("it", {
   "not_connected": "Accedi per partecipare alla classifica, guadagnare punti premio e accedere al negozio dei regali!",
   "not_ranked": "Non ancora in classifica",
   "period": "Dal {start} al {end}",
+  "pts_possible": "+{n} possibili se la classifica non cambia",
+  "pts_possible_sim": "+{n} in anteprima se la classifica non cambia",
   "rank": "Posizione #{n}",
+  "rank_of": "Posizione #{n}/{total}",
   "retry": "Riprova",
+  "rules": {
+   "depth": "La profondità è mostrata solo a titolo informativo: non conta per la posizione.",
+   "intro": "Una stagione dura di solito una settimana. Alla fine la classifica viene congelata, i punti vengono assegnati e inizia una nuova stagione.",
+   "k_collections": "Collezioni, souvenir e distintivi",
+   "k_gems_cap": "Gemme, fino a {n} (l'eccedenza viene tolta)",
+   "open": "Capire le stagioni",
+   "r_boosts": "Boost di monete in corso (si ferma)",
+   "r_upgrades": "Potenziamenti e livello del piccone",
+   "rewards_title": "🏅 Ricompense",
+   "title": "❓ Capire le stagioni"
+  },
+  "see_collection": "Vedi la collezione",
+  "short_name": "Stagione {n}",
+  "tab_history": "📜 Storico",
+  "tab_ranking": "🏆 Classifica",
+  "tab_rewards": "🏅 Ricompense",
+  "tabs_aria": "Viste della stagione",
   "theme_label": "Tema della settimana",
   "title": "Stagione",
   "your_stats": "Le tue statistiche"

@@ -3961,6 +3961,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "giftshop.soon": {
+   "text": "Regali in arrivo: nel frattempo i tuoi punti restano sul tuo account.",
+   "src": "3b020d94cce1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
   "giftshop.stock": {
    "text": "Disponibili: {n}",
    "src": "e18b2cbc1710",
@@ -7258,6 +7265,34 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "points.balance_sim": {
+   "text": "Saldo (anteprima)",
+   "src": "0ced7ed34899",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "points.credited": {
+   "text": "Già accreditati",
+   "src": "01cd03f2b4c4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "points.estimate": {
+   "text": "Stima di fine stagione",
+   "src": "d836412aaae3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "points.estimate_note": {
+   "text": "Solo una stima: niente è definitivo prima della chiusura, la classifica può ancora cambiare.",
+   "src": "456abddd832f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
   "points.history_empty": {
    "text": "Nessun movimento per ora.",
    "src": "0cbf2fb2c8ed",
@@ -7348,6 +7383,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "points.rules_short": {
+   "text": "I punti si conservano da una stagione all'altra. Non si possono convertire in monete, gemme o denaro e non sono trasferibili.",
+   "src": "7ca77b364a91",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
   },
   "points.scale_toggle": {
    "text": "Tabella di fine stagione",
@@ -8295,6 +8337,51 @@
    "by": "claude-opus-5-5 (session #114, relu)",
    "at": "2026-12-06T19:57:28.165Z"
   },
+  "season.arch.count": {
+   "text": {
+    "one": "{n} stagione",
+    "other": "{n} stagioni"
+   },
+   "src": "554d3c852a0b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.arch.empty": {
+   "text": "Nessuna stagione ancora conclusa.",
+   "src": "923a3cf39466",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.arch.hint": {
+   "text": "Tocca una stagione per vedere il podio e il tuo risultato ufficiale.",
+   "src": "7ca4406d2b74",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.arch.more": {
+   "text": "Carica le stagioni precedenti",
+   "src": "e638260762b3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.arch.no_snapshot": {
+   "text": "Per questa stagione non è stata pubblicata una classifica congelata.",
+   "src": "2a638e8415aa",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.arch.place": {
+   "text": "#{rank} su {n}",
+   "src": "2a11ebf24b9a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:37:25.056Z"
+  },
   "season.blocks_label": {
    "text": "Blocchi distrutti a mano",
    "src": "1ef3f575252b",
@@ -8315,6 +8402,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "season.details": {
+   "text": "Dettagli",
+   "src": "36ecd6052653",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
   },
   "season.empty": {
    "text": "Nessun giocatore attivo per ora.",
@@ -8609,6 +8703,13 @@
    "by": "claude-opus-5-5 (session #73)",
    "at": "2026-11-04T23:00:00.000Z"
   },
+  "season.lb.more": {
+   "text": "Mostra i {n} successivi (su {total})",
+   "src": "4303c88ae0a3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
   "season.lb.player": {
    "text": "Giocatore",
    "src": "a65f1997d3d5",
@@ -8657,6 +8758,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "season.league_short": {
+   "text": "Lega {name}",
+   "src": "d7754fa41948",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
   },
   "season.loading": {
    "text": "Caricamento…",
@@ -8721,6 +8829,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "season.next_line": {
+   "text": "Prossima stagione · {date} · {name}",
+   "src": "9a8b6af6a903",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
   "season.next_starts": {
    "text": "Inizio: {date}",
    "src": "39355056d581",
@@ -8770,6 +8885,20 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "season.pts_possible": {
+   "text": "+{n} possibili se la classifica non cambia",
+   "src": "38f913e9c7d7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.pts_possible_sim": {
+   "text": "+{n} in anteprima se la classifica non cambia",
+   "src": "a9058d33c466",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
   "season.rank": {
    "text": "Posizione #{n}",
    "src": "d493f243c131",
@@ -8777,12 +8906,124 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "season.rank_of": {
+   "text": "Posizione #{n}/{total}",
+   "src": "4acb75248f2f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
   "season.retry": {
    "text": "Riprova",
    "src": "e17b2b111ef4",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "season.rules.depth": {
+   "text": "La profondità è mostrata solo a titolo informativo: non conta per la posizione.",
+   "src": "6e64af6eaedc",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.rules.intro": {
+   "text": "Una stagione dura di solito una settimana. Alla fine la classifica viene congelata, i punti vengono assegnati e inizia una nuova stagione.",
+   "src": "1d4e792f9cb4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.rules.k_collections": {
+   "text": "Collezioni, souvenir e distintivi",
+   "src": "9c09721b82da",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.rules.k_gems_cap": {
+   "text": "Gemme, fino a {n} (l'eccedenza viene tolta)",
+   "src": "05a3c159535c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.rules.open": {
+   "text": "Capire le stagioni",
+   "src": "4ff48f97bd62",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.rules.r_boosts": {
+   "text": "Boost di monete in corso (si ferma)",
+   "src": "54317d35ff16",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.rules.r_upgrades": {
+   "text": "Potenziamenti e livello del piccone",
+   "src": "37916bb0f9a2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.rules.rewards_title": {
+   "text": "🏅 Ricompense",
+   "src": "0e687f1eb2a9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.rules.title": {
+   "text": "❓ Capire le stagioni",
+   "src": "5ef1edebe4c0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.see_collection": {
+   "text": "Vedi la collezione",
+   "src": "ab02781ec507",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.short_name": {
+   "text": "Stagione {n}",
+   "src": "d73ea7244896",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.tab_history": {
+   "text": "📜 Storico",
+   "src": "5ccd69fdf9c2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.tab_ranking": {
+   "text": "🏆 Classifica",
+   "src": "c042063d2358",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.tab_rewards": {
+   "text": "🏅 Ricompense",
+   "src": "0e687f1eb2a9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
+  },
+  "season.tabs_aria": {
+   "text": "Viste della stagione",
+   "src": "a78645941783",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #117, relu)",
+   "at": "2026-12-06T22:30:50.254Z"
   },
   "season.theme_label": {
    "text": "Tema della settimana",

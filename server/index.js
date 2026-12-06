@@ -83,6 +83,7 @@ const {
 const { normalizeDate, parseUtc, endBefore } = require('./seasonCalendar');
 const seasonEnd = require('./seasonEnd');
 const standings = require('./standings');
+const seasonArchive = require('./seasonArchive');
 const contest   = require('./contest');
 const shop      = require('./shop');
 const blockCatalog = require('./blockCatalog');
@@ -852,6 +853,21 @@ app.get('/api/seasons/current', (req, res) => {
     res.json(buildCurrentSeasonResponse(userId));
   } catch (err) {
     console.error('[GET /api/seasons/current]', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+
+/**
+ * GET /api/seasons/archive?page=1
+ * Archives de l'onglet Saison (#117) : saisons closes, une ligne compacte chacune, place officielle
+ * (classement figé) du joueur connecté. Lecture seule, paginée, chargée à la demande.
+ */
+app.get('/api/seasons/archive', (req, res) => {
+  try {
+    const page = intParam(req.query.page, { def: 1, min: 1 });
+    res.json(seasonArchive.list({ page, userId: req.session.userId ?? null }));
+  } catch (err) {
+    console.error('[GET /api/seasons/archive]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
   }
 });
