@@ -34,6 +34,20 @@
  *     est refusée (guardSave → 409 conflit, la version serveur est reprise) : aucun crédit local.
  *   - Une mission déjà réclamée par le navigateur aujourd'hui (sauvegarde serveur) n'est pas payée
  *     une seconde fois par le serveur (passage OFF → pilote / tous).
+ *
+ * Missions graduées et « 🎁 Bonus du jour » (demande du propriétaire du 06/12/2026) :
+ *   - le palier (Facile → Défi) est enregistré avec chaque mission attribuée (jamais recalculé) ;
+ *   - compteurs SERVEUR `break_manual` (blocs cassés à la main validés, classement #73) et `mine_ores`
+ *     (blocs « minerai » crédités, statistiques #38) : aucune valeur du navigateur ;
+ *   - quand TOUTES les missions du jour sont réclamées : UNE attribution par compte et par journée
+ *     (clé primaire joueur + jour, ajout seul), dans la transaction de la dernière réclamation, d'un boost
+ *     de pièces gagnées en minant (+X % pendant N heures, réglage `dayBoost` du catalogue). Il faut que le
+ *     bonus soit activé dans la version qui a attribué la journée ET dans la version en vigueur (retour
+ *     arrière = arrêt immédiat des nouvelles attributions). Un boost déjà acquis reste acquis jusqu'à son terme ;
+ *   - empilement (#47) : jamais deux pourcentages additionnés ; un nouveau bonus AJOUTE sa durée au temps
+ *     restant (plafond 2 × durée) et garde le pourcentage le plus fort ;
+ *   - sans effet sur les gemmes, fragments, dégâts, coffres, gain hors ligne ni sur le classement des blocs
+ *     manuels (#73) : seul le jeu multiplie les pièces des blocs détruits pendant la fenêtre.
  */
 
 'use strict';
@@ -55,6 +69,23 @@ const COUNTERS = {
   find_gems:    d => d?.stats?.gemsFound,
   depth_gain:   d => d?.depth,
 };
+/** Compteurs du SERVEUR (06/12) : lus en base, jamais dans la sauvegarde. */
+const SERVER_COUNTERS = {
+  // Blocs cassés à la main ET validés (classement #73, toutes saisons) : la même règle que le badge « manual_blocks »
+  break_manual: userId => conn().prepare(`SELECT COALESCE(SUM(MIN(effective_manual_blocks, manual_blocks)), 0) AS n
+      FROM season_rankings WHERE user_id = ?`).get(userId).n,
+  // Blocs « minerai » crédités par le serveur (badges #38, bornés par la profondeur retenue)
+  mine_ores: userId => {
+    const ids = _oreIds();
+    if (!ids.length) return 0;
+    return conn().prepare(`SELECT COALESCE(SUM(value), 0) AS n FROM badge_player_stats WHERE user_id = ? AND stat IN (${ids.map(() => '?').join(',')})`)
+      .get(userId, ...ids.map(id => `blocks:${id}`)).n;
+  },
+};
+function _oreIds() {
+  try { return require('./blockCatalog').getPublished().types.filter(t => t.category === 'minerai').map(t => t.id); }
+  catch (_) { return []; }
+}
 /** Types dont le gain est comparé aux blocs validés par le serveur (observation, #38). */
 const BLOCK_BOUND = new Set(['break_blocks', 'depth_gain']);
 
@@ -109,6 +140,22 @@ function init() {
     );
     CREATE TRIGGER IF NOT EXISTS trg_daily_mission_claims_no_update BEFORE UPDATE ON daily_mission_claims
       BEGIN SELECT RAISE(ABORT, 'daily_mission_claims est en ajout seul (#68)'); END;
+    -- Bonus du jour (06/12) : une ligne par compte et par journée, en ajout seul
+    CREATE TABLE IF NOT EXISTS daily_mission_bonus (
+      user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      day             TEXT    NOT NULL,
+      catalog_version INTEGER NOT NULL,
+      coins_pct       REAL    NOT NULL,
+      hours           INTEGER NOT NULL,
+      granted_ms      INTEGER NOT NULL,
+      ends_ms         INTEGER NOT NULL,
+      details         TEXT,
+      created_at      TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, day)
+    );
+    CREATE INDEX IF NOT EXISTS idx_daily_mission_bonus_user ON daily_mission_bonus (user_id, granted_ms DESC);
+    CREATE TRIGGER IF NOT EXISTS trg_daily_mission_bonus_no_update BEFORE UPDATE ON daily_mission_bonus
+      BEGIN SELECT RAISE(ABORT, 'daily_mission_bonus est en ajout seul (#68)'); END;
   `);
   _cache = null;
 }
@@ -208,6 +255,9 @@ const _nat = v => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
 function _readCounters(userId, data) {
   const out = {};
   for (const [type, get] of Object.entries(COUNTERS)) out[type] = _nat(Number(get(data)));
+  for (const [type, get] of Object.entries(SERVER_COUNTERS)) {
+    try { out[type] = _nat(Number(get(userId))); } catch (_) { out[type] = 0; }
+  }
   let validated = 0;
   try { validated = conn().prepare("SELECT value FROM badge_player_stats WHERE user_id = ? AND stat = 'blocks_total'").get(userId)?.value ?? 0; }
   catch (_) { validated = 0; }
@@ -260,7 +310,7 @@ function ensureDay(userId, { nowMs = Date.now() } = {}) {
   const catalog = missionCatalog.getPublished();
   const profile = _profile(userId, data, nowMs);
   const plan = missionCatalog.planDay(catalog, { date: day, profile, playerKey: String(userId), history: _history(userId, day) });
-  const missions = plan.missions.map((m, slot) => ({ slot, id: m.id, type: m.type, target: m.target, reward: m.reward }));
+  const missions = plan.missions.map((m, slot) => ({ slot, id: m.id, type: m.type, target: m.target, ...(m.tier ? { tier: m.tier } : {}), reward: m.reward }));
   const raw = _readCounters(userId, data);
   // Compteurs : `last` = dernière valeur vue, `gained` = progression cumulée du jour (jamais en baisse)
   const counters = {};
@@ -362,6 +412,67 @@ function _claims(userId, day) {
   return new Map(conn().prepare('SELECT * FROM daily_mission_claims WHERE user_id = ? AND day = ?').all(userId, day).map(c => [c.slot, c]));
 }
 
+// ── 🎁 Bonus du jour (06/12) ──────────────────────────────────────────────────
+
+/** Réglage du bonus du jour applicable à une journée attribuée (version du jour ET version en vigueur). */
+function _dayBoostConfig(dayRow) {
+  const pub = missionCatalog.getPublished();
+  const ver = missionCatalog.getVersion(dayRow.catalog_version) ?? pub;
+  const cfg = ver.dayBoost ?? missionCatalog.ORIGIN_DAY_BOOST;
+  const enabled = cfg.enabled === true && pub.dayBoost?.enabled === true && cfg.coinsPct > 0 && cfg.hours > 0;
+  return { enabled, coinsPct: Number(cfg.coinsPct) || 0, hours: Number(cfg.hours) || 0 };
+}
+
+/** Boost du jour en cours (acquis : reste valable jusqu'à son terme, quel que soit le mode). */
+function activeBoost(userId, { nowMs = Date.now() } = {}) {
+  if (!userId) return null;
+  let r;
+  try {
+    r = conn().prepare('SELECT day, coins_pct AS pct, ends_ms AS endsAt FROM daily_mission_bonus WHERE user_id = ? ORDER BY granted_ms DESC LIMIT 1').get(userId);
+  } catch (_) { return null; }   // table absente (module non initialisé : scripts, tests isolés)
+  return r && r.endsAt > nowMs ? { pct: r.pct, endsAt: r.endsAt, day: r.day } : null;
+}
+
+/** Missions du jour toutes réclamées (par le serveur, ou par le navigateur avant le passage en mode serveur) ? */
+function _allClaimed(userId, dayRow, data) {
+  if (!dayRow?.missions?.length) return false;
+  const claims = _claims(userId, dayRow.day);
+  const byBrowser = browserClaimed(data, dayRow.day);
+  return dayRow.missions.every(m => claims.has(m.slot) || byBrowser.has(m.id));
+}
+
+/**
+ * Attribue le bonus du jour si toutes les missions sont réclamées (dans la transaction de l'appelant).
+ * Idempotent : INSERT OR IGNORE sur joueur + jour. Empilement #47 : durée ajoutée au temps restant
+ * (plafond 2 × durée), pourcentage le plus fort conservé, jamais additionné.
+ * @returns {{ granted: boolean, boost: object|null }}
+ */
+function _maybeGrantBonus(userId, dayRow, data, nowMs) {
+  const cfg = _dayBoostConfig(dayRow);
+  if (!cfg.enabled) return { granted: false, boost: activeBoost(userId, { nowMs }) };
+  if (conn().prepare('SELECT 1 FROM daily_mission_bonus WHERE user_id = ? AND day = ?').get(userId, dayRow.day)) {
+    return { granted: false, boost: activeBoost(userId, { nowMs }) };
+  }
+  if (!_allClaimed(userId, dayRow, data)) return { granted: false, boost: activeBoost(userId, { nowMs }) };
+  const prev = activeBoost(userId, { nowMs });
+  const span = cfg.hours * 3_600_000;
+  const endsMs = Math.min(Math.max(nowMs, prev?.endsAt ?? 0) + span, nowMs + 2 * span);
+  const pct = Math.max(cfg.coinsPct, prev?.pct ?? 0);
+  const res = conn().prepare(`INSERT OR IGNORE INTO daily_mission_bonus (user_id, day, catalog_version, coins_pct, hours, granted_ms, ends_ms, details)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(userId, dayRow.day, dayRow.catalog_version, pct, cfg.hours, nowMs, endsMs, prev ? JSON.stringify({ extended: { from: prev.endsAt, pct: prev.pct } }) : null);
+  if (res.changes) db.logUserEvent(userId, 'daily_mission_bonus', { day: dayRow.day, pct, hours: cfg.hours, endsAt: new Date(endsMs).toISOString(), extended: !!prev });
+  return { granted: res.changes > 0, boost: activeBoost(userId, { nowMs }) };
+}
+
+/** État de la case « 🎁 Bonus du jour » pour le joueur. */
+function _dayBonusView(userId, dayRow, nowMs, claimedCount) {
+  const cfg = _dayBoostConfig(dayRow);
+  const row = conn().prepare('SELECT coins_pct AS pct, ends_ms AS endsAt, granted_ms AS grantedAt FROM daily_mission_bonus WHERE user_id = ? AND day = ?').get(userId, dayRow.day);
+  return { enabled: cfg.enabled, coinsPct: cfg.coinsPct, hours: cfg.hours, total: dayRow.missions.length, claimed: claimedCount,
+    earned: !!row, ...(row ? { earnedAt: row.grantedAt } : {}) };
+}
+
 /**
  * Vue joueur : missions du jour, progression serveur, état réclamé, textes et visuel du catalogue.
  * `base` = compteurs à la dernière sauvegarde serveur : le navigateur affiche `progress` + ce qu'il a
@@ -371,13 +482,21 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   if (!isLiveFor(userId)) {
     // Missions du navigateur : celles déjà payées par le serveur (aujourd'hui, hier) restent « réclamées » (#83)
     const paid = paidByServer(userId, [today(nowMs), today(nowMs - 86_400_000)]);
-    return Object.keys(paid).length ? { live: false, paid } : { live: false };
+    // Boost du jour acquis en mode serveur : reste appliqué jusqu'à son terme (jamais retiré par un retour OFF)
+    const boost = activeBoost(userId, { nowMs });
+    return { live: false, ...(Object.keys(paid).length ? { paid } : {}), ...(boost ? { boost } : {}) };
   }
-  const row = db.runTransaction(() => ensureDay(userId, { nowMs }));
-  if (!row) return { live: true, pilot: getMode() === 'pilot', day: today(nowMs), missions: [] };
+  // Attribution du jour, puis rattrapage idempotent du bonus (dernière mission réclamée par le navigateur avant le passage serveur)
+  const { row, boost } = db.runTransaction(() => {
+    const r = ensureDay(userId, { nowMs });
+    if (!r) return { row: null, boost: activeBoost(userId, { nowMs }) };
+    return { row: r, boost: _maybeGrantBonus(userId, r, _saveData(userId).data, nowMs).boost };
+  });
+  if (!row) return { live: true, pilot: getMode() === 'pilot', day: today(nowMs), missions: [], ...(boost ? { boost } : {}) };
   const claims = _claims(userId, row.day);
   // Réclamées plus tôt aujourd'hui par le navigateur (mode OFF) : déjà payées, jamais reproposées (#83)
   const byBrowser = browserClaimed(_saveData(userId).data, row.day);
+  const claimedCount = row.missions.filter(m => claims.has(m.slot) || byBrowser.has(m.id)).length;
   const version = missionCatalog.getVersion(row.catalog_version) ?? missionCatalog.getPublished();
   const defs = new Map((version.missions ?? []).map(m => [m.id, m]));
   return {
@@ -385,13 +504,17 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     // Mode pilote : le jeu peut afficher un repère discret « mode test » (seuls les comptes listés reçoivent live:true)
     pilot: getMode() === 'pilot',
     day: row.day,
+    // Prochaine journée (minuit Europe/Brussels, horloge du serveur) : affichage « nouvelles missions dans … »
+    nextDayAt: _nextDayMs(nowMs),
     catalogVersion: row.catalog_version,
+    dayBonus: _dayBonusView(userId, row, nowMs, claimedCount),
+    ...(boost ? { boost } : {}),
     missions: row.missions.map(m => {
       const def = defs.get(m.id) ?? {};
       const c = claims.get(m.slot);
       const done = !!c || byBrowser.has(m.id);
       return {
-        slot: m.slot, id: m.id, type: m.type, target: m.target, reward: c ? { coins: c.coins, gems: c.gems } : m.reward,
+        slot: m.slot, id: m.id, type: m.type, target: m.target, ...(m.tier ? { tier: m.tier } : {}), reward: c ? { coins: c.coins, gems: c.gems } : m.reward,
         progress: done ? m.target : _progress(row, m), base: row.counters[m.type]?.last ?? 0, claimed: done,
         ...(!c && done ? { claimedBy: 'browser' } : {}),
         icon: def.icon ?? '🎯', image: def.image ?? null, names: def.names ?? {}, descs: def.descs ?? {},
@@ -419,7 +542,8 @@ function claim(userId, { slot, day = null, mayWrite = () => true, nowMs = Date.n
     if (!m) throw new MissionError(400, 'Mission inconnue.', 'bad_slot');
     const prev = conn().prepare('SELECT * FROM daily_mission_claims WHERE user_id = ? AND day = ? AND slot = ?').get(userId, current, slot);
     if (prev) {
-      return { replayed: true, slot, reward: { coins: prev.coins, gems: prev.gems }, coins: data.coins, gems: data.gems, revision: saveRow.version };
+      return { replayed: true, slot, reward: { coins: prev.coins, gems: prev.gems }, coins: data.coins, gems: data.gems, revision: saveRow.version,
+        bonusGranted: false, boost: activeBoost(userId, { nowMs }) };
     }
     // Déjà réclamée aujourd'hui par le navigateur (avant le passage en mode serveur) : pas de second paiement (#83)
     if (browserClaimed(data, current).has(m.id)) throw new MissionError(409, 'Mission déjà réclamée aujourd\'hui.', 'already_claimed');
@@ -448,8 +572,19 @@ function claim(userId, { slot, day = null, mayWrite = () => true, nowMs = Date.n
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(userId, current, slot, m.id, m.target, reward.coins, reward.gems, progress, version, Object.keys(details).length ? JSON.stringify(details) : null);
     db.logUserEvent(userId, 'daily_mission_claim', { day: current, slot, missionId: m.id, target: m.target, ...reward });
-    return { replayed: false, slot, reward, coins: data.coins, gems: data.gems, revision: version };
+    // Dernière mission du jour : bonus du jour attribué dans la même transaction (une fois par compte et par jour)
+    const bonus = _maybeGrantBonus(userId, dayRow, data, nowMs);
+    return { replayed: false, slot, reward, coins: data.coins, gems: data.gems, revision: version, bonusGranted: bonus.granted, boost: bonus.boost };
   });
+}
+
+/** Instant (ms) du prochain minuit Europe/Brussels. */
+function _nextDayMs(nowMs) {
+  const d = today(nowMs);
+  let lo = nowMs, hi = nowMs + 26 * 3_600_000;
+  // Recherche du premier instant où la date de Bruxelles change (insensible aux changements d'heure)
+  while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (today(mid) === d) lo = mid; else hi = mid; }
+  return hi;
 }
 
 /**
@@ -502,15 +637,21 @@ function inspectPlayer(query, { nowMs = Date.now() } = {}) {
         const c = claims.get(m.slot);
         const def = defs.get(m.id);
         // Nom et objectif tels que le joueur les lit (textes FR du catalogue de la version attribuée), icône du catalogue (#68-F)
-        return { ...m, name: def?.names?.fr ?? null, text: def?.descs?.fr ? def.descs.fr.replace(/\{t\}/g, m.target).replace(/\{s\}/g, m.target > 1 ? 's' : '') : null,
+        return { ...m, tierLabel: m.tier ? missionCatalog.TIERS[m.tier]?.label ?? m.tier : null, name: def?.names?.fr ?? null, text: def?.descs?.fr ? def.descs.fr.replace(/\{t\}/g, m.target).replace(/\{s\}/g, m.target > 1 ? 's' : '') : null,
           icon: def?.icon ?? '🎯', image: def?.image ?? null, progress: c ? m.target : _progress(row, m), claimed: !!c,
           claimedAt: c?.claimed_at ?? null, claimReward: c ? { coins: c.coins, gems: c.gems } : null,
           claimDetails: c?.details ? JSON.parse(c.details) : null };
       }),
     } : null,
     history: days,
+    // Bonus du jour (06/12) : attribution d'aujourd'hui et boost en cours
+    dayBonus: row ? (() => {
+      const b = conn().prepare('SELECT coins_pct AS pct, hours, granted_ms AS grantedAt, ends_ms AS endsAt, details FROM daily_mission_bonus WHERE user_id = ? AND day = ?').get(u.id, day);
+      return { ..._dayBoostConfig(row), earned: b ? { ...b, details: b.details ? JSON.parse(b.details) : null } : null };
+    })() : null,
+    boost: activeBoost(u.id, { nowMs }),
   };
 }
 
 module.exports = { MissionError, MODES, TZ, init, getSettings, getMode, isLiveFor, setSettings, adminSettings, listAudit,
-  today, ensureDay, observeSave, playerView, claim, sourceFor, inspectPlayer, paidByServer, browserClaimed, mergeInto, guardSave };
+  today, ensureDay, observeSave, playerView, claim, sourceFor, inspectPlayer, paidByServer, browserClaimed, mergeInto, guardSave, activeBoost };

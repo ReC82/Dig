@@ -300,14 +300,15 @@ const Upgrades = {
    * calculé avec la même expression que la destruction du bloc (main.js).
    * @returns {{ base: number, factors: {key: string, mult: number}[], total: number }}
    */
-  getRewardBreakdown(blockReward, boostMult = 1) {
+  getRewardBreakdown(blockReward, boostMult = 1, dayMult = 1) {
     const factors = [
       { key: 'bag',   mult: 1 + this.effectiveLevel('bag') * this.BAG_PER_LEVEL },
       { key: 'relic', mult: 1 + (GameState.relicBonuses?.coinsPct ?? 0) },
       { key: 'event', mult: Balance.economy.coinGainMultiplier },
       { key: 'boost', mult: boostMult },
+      { key: 'day',   mult: dayMult },   // 🎁 bonus du jour des missions (#68, 06/12)
     ].filter(f => Math.abs(f.mult - 1) > 1e-9);
-    const total = Math.ceil(blockReward * this.getRewardMultiplier() * boostMult);
+    const total = Math.ceil(blockReward * this.getRewardMultiplier() * boostMult * dayMult);
     return { base: blockReward, factors, total };
   },
 

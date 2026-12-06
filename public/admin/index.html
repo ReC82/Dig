@@ -2672,9 +2672,18 @@
       <ul id="mq-rot-view" style="font-size:0.8rem;margin:4px 0"></ul>
       <div class="form-actions">
         <button class="btn btn-outline" id="btn-mq-rotation" type="button">Modifier la rotation…</button>
-        <button class="btn btn-outline" id="btn-mq-proposal" type="button">Charger la proposition adaptative dans le brouillon…</button>
+        <button class="btn btn-outline" id="btn-mq-proposal" type="button">Charger la proposition graduée dans le brouillon…</button>
       </div>
-      <p class="muted" style="font-size:0.72rem;margin:4px 0 0">La proposition adapte les objectifs à la profondeur (tranches) et rend la rotation pondérée, propre à chaque joueur et anti-répétition. Les récompenses <em>par unité</em> restent celles du jeu. Rien n'est publié : comparez d'abord dans le simulateur (source « Proposition »).</p>
+      <p class="muted" style="font-size:0.72rem;margin:4px 0 0">La proposition graduée (06/12) donne 5 à 7 missions par jour selon la profondeur, de Facile à Défi, avec des objectifs calculés pour chaque joueur (part d'une journée de référence, chances réelles des blocs) et une récompense en pièces indexée sur la profondeur. Rotation pondérée, propre à chaque joueur, anti-répétition. Rien n'est publié : comparez d'abord dans le simulateur (source « Proposition graduée »).</p>
+    </div>
+
+    <div class="overview-card" id="mq-dayboost">
+      <h3 class="overview-card-title">🎁 Bonus du jour (boost de pièces) <span id="mq-dayboost-src" class="muted"></span></h3>
+      <p id="mq-dayboost-state" style="font-size:0.8rem;margin:4px 0"></p>
+      <div class="form-actions">
+        <button class="btn btn-outline" id="btn-mq-dayboost" type="button">Modifier le bonus du jour…</button>
+      </div>
+      <p class="muted" style="font-size:0.72rem;margin:4px 0 0">Quand <strong>toutes</strong> les missions du jour sont réclamées : <strong>une fois</strong> par compte et par journée (Bruxelles), +X % de pièces gagnées <strong>en minant</strong> pendant N heures. Jamais sur les gemmes, fragments, coffres, gain hors ligne ni le classement des blocs manuels. Un nouveau bonus <strong>prolonge</strong> celui en cours (durée ajoutée, plafond 2 × durée), sans additionner les pourcentages (règle #47). Appliqué seulement aux comptes en mode serveur (Pilote / Tous), après publication.</p>
     </div>
 
     <div class="overview-card" id="mq-bonus">
@@ -2691,7 +2700,7 @@
       <h3 class="overview-card-title">🧪 Simulateur de rotation</h3>
       <p class="muted" style="font-size:0.75rem;margin:0 0 6px">Aucune écriture : calcule les missions de journées successives pour des profils types, avec l'historique anti-répétition et une complétion estimée (activité du profil : 1 bloc = 1 m, catalogue de blocs publié, Chance et Sac du profil).</p>
       <div class="nw-opts-grid">
-        <label>Source<select id="mq-sim-source"><option value="published">Version en vigueur</option><option value="draft">Brouillon</option><option value="proposal">Proposition adaptative</option></select></label>
+        <label>Source<select id="mq-sim-source"><option value="published">Version en vigueur</option><option value="draft">Brouillon</option><option value="proposal">Proposition graduée (06/12)</option></select></label>
         <label>Premier jour<input id="mq-sim-start" type="date"></label>
         <label>Nombre de jours<input id="mq-sim-days" type="number" min="1" max="31" step="1" value="2"></label>
       </div>
@@ -2870,6 +2879,27 @@
       </div>
     </dialog>
 
+    <dialog id="mq-dayboost-dialog" class="bk-dialog adm-dialog adm-dialog--narrow" aria-labelledby="mq-dayboost-title">
+      <div class="section-header bk-dialog-head">
+        <h3 class="overview-card-title" id="mq-dayboost-title">🎁 Bonus du jour</h3>
+        <button type="button" class="btn btn-outline" data-close aria-label="Fermer">✕ Fermer</button>
+      </div>
+      <ul id="mq-dayboost-issues" class="error hidden"></ul>
+      <label class="adm-check"><input id="mq-dayboost-enabled" type="checkbox"> Activé (après publication, comptes en mode serveur)</label>
+      <div class="nw-opts-grid">
+        <label>Pièces en plus (%)<input id="mq-dayboost-pct" type="number" min="1" max="25" step="0.5"></label>
+        <label>Durée (heures)<input id="mq-dayboost-hours" type="number" min="1" max="48" step="1"></label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-outline" id="btn-mq-dayboost-proposal" type="button">Remplir avec la proposition</button>
+      </div>
+      <p class="muted" style="font-size:0.72rem">1 à 25 % (au dixième), 1 à 48 heures. Vide et non coché : aucun bonus. Le simulateur chiffre la part des pièces du minage.</p>
+      <div class="form-actions bk-dialog-foot">
+        <button class="btn btn-primary" id="btn-mq-dayboost-save" type="button">Enregistrer dans le brouillon</button>
+        <button class="btn btn-outline" type="button" data-close>Fermer</button>
+      </div>
+    </dialog>
+
     <dialog id="mq-rot-dialog" class="bk-dialog adm-dialog adm-dialog--narrow" aria-labelledby="mq-rot-title">
       <div class="section-header bk-dialog-head">
         <h3 class="overview-card-title" id="mq-rot-title">Rotation des missions</h3>
@@ -2878,8 +2908,8 @@
       <ul id="mq-rot-issues" class="error hidden"></ul>
       <div class="nw-opts-grid">
         <label>Mode<select id="mq-rot-mode"><option value="origin">Origine (jeu actuel)</option><option value="adaptive">Adaptative</option></select></label>
-        <label>Missions par jour<input id="mq-rot-perDay" type="number" min="1" max="5" step="1"></label>
-        <label>Au plus par catégorie<input id="mq-rot-maxPerCategory" type="number" min="1" max="5" step="1"></label>
+        <label>Missions par jour<input id="mq-rot-perDay" type="number" min="1" max="7" step="1"></label>
+        <label>Au plus par catégorie<input id="mq-rot-maxPerCategory" type="number" min="1" max="7" step="1"></label>
         <label>Anti-répétition : jours examinés<input id="mq-rot-repeatDays" type="number" min="0" max="7" step="1"></label>
         <label>Anti-répétition : poids (0 à 1)<input id="mq-rot-repeatFactor" type="number" min="0" max="1" step="0.05"></label>
         <label>Journée de référence (blocs)<input id="mq-rot-dayBlocks" type="number" min="0" max="20000" step="10"></label>

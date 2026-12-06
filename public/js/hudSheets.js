@@ -97,7 +97,10 @@ const HudSheets = (() => {
     const eventMult = Balance.economy.coinGainMultiplier;
     const boostActive = GameState.coinBoost && GameState.coinBoost.expiresAt > nowMs;
     const boostMult = boostActive ? GameState.coinBoost.multiplier : 1;
-    const mult = Upgrades.getRewardMultiplier() * boostMult;
+    // 🎁 Bonus du jour des missions (#68) : multiplicateur distinct du boost ×2, avec durée restante
+    const dayMult = typeof GameState.getDayBoostMultiplier === 'function' ? GameState.getDayBoostMultiplier(nowMs) : 1;
+    const dayActive = dayMult > 1;
+    const mult = Upgrades.getRewardMultiplier() * boostMult * dayMult;
     const list = Array.isArray(GameState.eventBonuses) ? GameState.eventBonuses : [];
     const pct = list.length ? MicroBonus.coinsPct(list, { block, cap: GameState.eventBonusCaps?.coinsPct, nowMs }) : 0;
     const souvenirs = _group(list.filter(b => !isTrophy(b)), 'coins_pct', block, nowMs, 'coinsPct');
@@ -114,6 +117,7 @@ const HudSheets = (() => {
       balance: GameState.coins, earned: GameState.stats?.totalCoinsEarned ?? 0,
       bagLevel, bagMult, bagSuspended: Upgrades.isEffectSuspended('bag'),
       relicPct, relics, eventMult, boostActive, boostMult, boostMs: boostActive ? GameState.coinBoost.expiresAt - nowMs : 0,
+      dayActive, dayMult, dayMs: dayActive ? GameState.dayBoost.endsAt - nowMs : 0, dayPct: dayActive ? GameState.dayBoost.pct : 0,
       mult, pct, souvenirs, trophies, capped: GameState.normAmount(souvenirs.value + trophies.value) > pct + EPS,
       carry, example, chest: !!block?.isChest,
       blockName: block && typeof Blocks.displayName === 'function' ? Blocks.displayName(block) : null,
@@ -305,6 +309,7 @@ const HudSheets = (() => {
     }
     if (Math.abs(m.eventMult - 1) > EPS) f.push(row(`✨ ${esc(t('hud.c_event'))}`, mult(m.eventMult)));
     if (m.boostActive) f.push(row(`⚡ ${esc(t('hud.c_boost', { t: dur(m.boostMs) }))}`, mult(m.boostMult)));
+    if (m.dayActive) f.push(row(`🎁 ${esc(t('hud.c_day_boost', { t: dur(m.dayMs) }))}`, mult(m.dayMult)));
     f.push(row(`<b>${esc(t('hud.c_mult_total'))}</b>`, `<b>${mult(m.mult)}</b>`, 'hud-row-sum', ['formula', esc(t('hud.c_formula'))]));
     let svHtml = '';
     const owned = m.souvenirs.owned + m.trophies.owned;
@@ -495,7 +500,7 @@ const HudSheets = (() => {
     });
   }
 
-  return { init, open, close, refresh, isOpen, pickaxeModel, coinsModel, bonusItems, num };
+  return { init, open, close, refresh, isOpen, pickaxeModel, coinsModel, coinsHtml, bonusItems, num };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = HudSheets;

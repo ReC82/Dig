@@ -118,7 +118,7 @@ async function steps(browser, tag, viewport) {
   const coins0 = await game.evaluate(() => GameState.coins);
   const reward = view.missions[0].reward.coins;
   await game.locator('#daily-missions-list .mission-claim-btn').first().click();
-  await game.waitForSelector('#daily-missions-list .mission-card.mission-claimed');
+  await game.waitForSelector('#daily-missions-list .mission-line');   // réclamée : une seule ligne (#68, 06/12)
   const coins1 = await game.evaluate(() => GameState.coins);
   assert.ok(coins1 - coins0 >= reward, `crédit ${coins1 - coins0} ≥ ${reward}`);
   await game.screenshot({ path: `${SHOTS}/${tag}-3-reclamee.png` });
@@ -129,8 +129,9 @@ async function steps(browser, tag, viewport) {
   await game.waitForFunction(() => typeof DailyMissions !== 'undefined' && DailyMissions.isLive(), null, { timeout: 15000 });
   await game.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await game.click('.nav-btn[data-view="daily"]');
-  await game.waitForSelector('#daily-missions-list .mission-card.mission-claimed');
-  assert.strictEqual(await game.locator('#daily-missions-list .mission-card.mission-claimed').count(), 1);
+  await game.waitForSelector('#daily-missions-list .mission-line');
+  assert.strictEqual(await game.locator('#daily-missions-list .mission-line').count(), 1);
+  assert.match(await game.textContent('#daily-missions-list .missions-head'), /1\s*\/\s*3/, 'progression globale x/N');
   const replay = await player('POST', '/api/me/missions/claim', { slot: 0, day: view.day });
   assert.ok(replay.body.replayed === true || replay.status === 409, JSON.stringify(replay.body));
   log(`${tag} : F5 — toujours réclamée ; nouvelle réclamation = rejeu sans crédit`);
@@ -154,9 +155,10 @@ async function steps(browser, tag, viewport) {
   await game.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await game.click('.nav-btn[data-view="daily"]');
   const idx = await game.evaluate(id => GameState.dailyMissions.missions.findIndex(m => m.id === id), paidId);
-  const card = game.locator('#daily-missions-list .mission-card').nth(idx);
-  await card.locator('.mission-claim-btn[disabled]').waitFor();
-  assert.match(await card.getAttribute('class'), /mission-claimed/);
+  const paidDesc = await game.evaluate(i => DailyMissions.items()[i].desc, idx);
+  await game.locator('#daily-missions-list .mission-line', { hasText: paidDesc }).waitFor();
+  assert.strictEqual(await game.locator('#daily-missions-list .mission-card').count(), 2, 'réclamée : une ligne, pas une carte');
+  const card = game.locator('#daily-missions-list .mission-card', { hasText: paidDesc });
   await game.screenshot({ path: `${SHOTS}/${tag}-5-off-reclamee.png` });
   log(`${tag} : mode OFF après F5 — « ${paidId} » affichée Réclamé, bouton inactif`);
   // Ancien état local (non réclamé, comme le compte de la recette #68-H) : le clic relit le serveur, aucun crédit
@@ -167,10 +169,18 @@ async function steps(browser, tag, viewport) {
     DailyMissions._paid = {}; _liveMissionsAt = Date.now(); renderDailyMissions(); return GameState.coins; }, idx);
   await card.locator('.mission-claim-btn:not([disabled])').click();
   await game.waitForFunction(i => GameState.dailyMissions.missions[i].serverPaid === true, idx);
-  await card.locator('.mission-claim-btn[disabled]').waitFor();
+  await game.locator('#daily-missions-list .mission-line', { hasText: paidDesc }).waitFor();
   assert.strictEqual(await game.evaluate(() => GameState.coins), local0, 'aucun crédit local');
   // Ancienne page (sans correctif) : sauvegarde « réclamée » + récompense → refusée par le serveur
-  const cur = (await player('GET', '/api/me/save')).body.save;
+  // La page doit d'abord avoir envoyé ses missions du jour au serveur (sinon la copie serait sans date)
+  let cur;
+  for (let i = 0; i < 40; i++) {
+    cur = (await player('GET', '/api/me/save')).body.save;
+    if (cur.data.dailyMissions?.missions?.some(m => m.id === paidId)) break;
+    await game.evaluate(() => Save.save());
+    await game.waitForTimeout(500);
+  }
+  assert.ok(cur.data.dailyMissions.missions.some(m => m.id === paidId), 'missions du jour synchronisées');
   const dm = { ...cur.data.dailyMissions, missions: cur.data.dailyMissions.missions.map(m => (m.id === paidId ? { ...m, claimed: true, serverPaid: undefined } : m)) };
   const dbl = await game.evaluate(async body => {
     const res = await fetch('/api/me/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, controllerId: _tabId }) });
