@@ -60,12 +60,14 @@ def new_task(n, title, status="READY", labels=()):
     LABELS[n] = set(labels)
 
 
-def session(n, report, outcome="COMPLETED"):
+def session(n, report, outcome="COMPLETED", launched=True):
     """Simule une session complète : démarrage (label en cours, e-mail de prise en charge), puis fin."""
     t = L.task(con, n)
     L.update_task(con, n, status="RUNNING", attempts=t["attempts"] + 1)
     L.set_status_label(con, n, "RUNNING")
-    L.notify_start(con, L.task(con, n))
+    L.work_lot(con, L.task(con, n))           # comme run_session : lot fixé avant le lancement
+    if launched:                               # e-mail seulement une fois la session lancée
+        L.notify_start(con, L.task(con, n))
     started = L.iso()
     L.apply_outcome(con, n, outcome, "", None, report)
     L.after_outcome(con, n, "sess", started, report)
@@ -98,13 +100,44 @@ ok("4. geste 4" not in body and "3. S'inscrire" in body, "au plus 3 gestes de te
 ok("Rien à approuver : ni code, ni PR" in body and "1.0.0+aaaaaaa" in body and "https://dig.lodygames.com/admin/" in body,
    "mail : version prod vérifiée, liens jeu/admin, aucune approbation de code")
 ok("validation" not in body.lower() and "validation" not in m[0][0].lower(), "aucun « en attente de validation »")
-ok(len(mails(99, "🔧 Pris en charge")) == 1, "1 e-mail de prise en charge")
+st = mails(99, "🔧 DIG #99 — Travail démarré")
+ok(len(st) == 1, f"1 e-mail « 🔧 DIG #99 — Travail démarré » ({len(st)})")
+sb = st[0][1] if st else ""
+lot1 = L.task(con, 99)["work_lot"]
+ok(all(x in sb for x in ("Priorité : P0", "(heure de Bruxelles)", "État : En cours",
+                          "https://github.com/ReC82/Dig/issues/99", "Tâche :", f"Lot de travail : {lot1}")),
+   "début : numéro, titre, priorité, heure de Bruxelles, lot, état En cours, résumé, lien")
+ok("estim" not in sb.lower() and "délai" not in sb.lower(), "début : aucun délai estimé inventé")
+ok(lot1 and st[0][0].endswith(f"lot {lot1}") and m and m[0][0].endswith(f"lot {lot1}") and f"Lot de travail : {lot1}" in body,
+   f"même identité de lot dans les objets début/fin ({lot1})")
+ok(SENT.index(st[0]) < SENT.index(m[0]), "le mail de début part avant le mail de fin")
+
+# 1 bis) relance technique dans le même cycle (session coupée, reprise auto) → un seul « Travail démarré », même lot
+new_task(98, "Relance interne", labels={"statut: à faire"})
+session(98, dict(status="RUNNING", next_action="reprendre"), outcome="TIMEOUT")
+lot98 = L.task(con, 98)["work_lot"]
+L.update_task(con, 98, status="READY")
+session(98, dict(status="RUNNING", next_action="reprendre"), outcome="TIMEOUT")
+ok(len(mails(98, "🔧")) == 1 and L.task(con, 98)["work_lot"] == lot98, "relance/retry interne : aucun doublon de début, même lot")
+# 1 ter) session qui ne démarre pas → aucun mail de début ; l'appel est placé après le lancement réel
+import inspect
+src = inspect.getsource(L.run_session)
+ok(src.index("subprocess.Popen") < src.index("notify_start("), "run_session : « Travail démarré » après Popen (session réellement lancée)")
+new_task(97, "Session jamais lancée", labels={"statut: à faire"})
+session(97, dict(status="BLOCKED", summary="x", questions=["q ?"]), launched=False)
+ok(not mails(97, "🔧"), "session non démarrée : aucun mail « démarré »")
+# 1 quater) résumé de tâche : tiré du ticket (sans Markdown), ou reprise après commentaire
+ok(L.clean_sentences("## Titre\n**But** : lier le [compte](http://x) Discord. Deuxième phrase ici. Troisième.\n- puce")
+   == "But : lier le compte Discord. Deuxième phrase ici.", "résumé : 2 phrases propres du ticket")
+ok("issuecomment-42" in L.start_summary(dict(L.task(con, 99), note="Nouveau commentaire : https://github.com/ReC82/Dig/issues/99#issuecomment-42 — le lire")),
+   "résumé de reprise : lien du commentaire du propriétaire")
 
 # 2) nouveau commentaire du propriétaire après livraison → reprise → même SHA → aucun nouvel e-mail de fin
 L.update_task(con, 99, status="READY", gh_since=L.iso())
 t = session(99, dict(REPORT, summary="Commentaire lu : rien à changer."))
 ok(len(mails(99, "✅")) == 1, f"commentaire après livraison, même SHA : pas de 2e e-mail de fin ({len(mails(99, '✅'))})")
 ok(len(mails(99, "🔧")) == 2, "nouvelle prise en charge seulement car nouveau cycle (réponse du propriétaire)")
+ok(L.task(con, 99)["work_lot"] != lot1, "nouveau cycle → nouvel identifiant de lot (même minute : suffixe)")
 
 # 3) redéploiement du même SHA (même lot) → aucun e-mail
 SERVED["v"] = "1.0.0+aaaaaaa"
@@ -116,6 +149,7 @@ L = load(); con = L.db()
 L.flush_notifications(con)
 session(99, REPORT)
 ok(len(mails(99, "✅")) == 1, "redémarrage du superviseur : aucun renvoi")
+ok(len(mails(99, "🔧")) == 2, "redémarrage du superviseur : aucun « Travail démarré » renvoyé")
 
 # 5) nouveau lot réellement livré (autre SHA) → un seul nouvel e-mail
 SERVED["v"] = "1.0.0+ccccccc"

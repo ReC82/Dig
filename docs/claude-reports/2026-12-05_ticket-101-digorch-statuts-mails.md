@@ -194,3 +194,82 @@ Retour arrière : `sudo bash docs/claude-reports/ticket-101/rollback.sh <dossier
 - Installation (ci-dessus). Ensuite, les prochains rapports suivront le nouveau format.
 - Après lancement : synchronisation et e-mails pendant une session longue (anomalie 2 de #23) ;
   regroupement des notifications mineures en un résumé quotidien si le volume reste trop élevé.
+
+---
+
+## Mise à jour du 06/12/2026 — e-mail « 🔧 Travail démarré » conforme aux critères du propriétaire
+
+Suite au commentaire du propriétaire du 06/12 (https://github.com/ReC82/Dig/issues/101#issuecomment-7459433737).
+
+### 1. État réel
+
+**Bloqué — installation par un opérateur autorisé, hors session.** Le correctif est mis à jour et
+testé hors ligne, mais **toujours pas installé** : `/opt/dig-orch/lqorch.py` est inchangé (empreinte
+`1aeb6e0a…`, fichier du 30/10). Aucun e-mail « Travail démarré » n'est donc envoyé aujourd'hui.
+Le jeu n'est pas modifié : rien à déployer (production `1.0.0+20de8eb`, inchangée par cette session).
+Classement : **Après lancement** pour le jeu ; P0 pour le suivi du propriétaire.
+
+### 2. Ce qui change dans le correctif (`ticket-101/lqorch.py.patch`, `test_digorch_101.py`)
+
+L'e-mail de prise en charge existait déjà dans le correctif (« 🔧 Pris en charge »), mais il ne
+remplissait pas tous les critères. Il est corrigé :
+
+| Critère du propriétaire | Avant (05/12) | Maintenant |
+| --- | --- | --- |
+| Objet « 🔧 DIG #N — Travail démarré » | « 🔧 Pris en charge — #N » | `[Dig] 🔧 DIG #N — Travail démarré — <titre> · lot <id>` |
+| Envoyé seulement si la session est **réellement** lancée | envoyé avant le lancement | envoyé juste après le lancement effectif du processus Claude (après `Popen`) ; échec de lancement = aucun e-mail |
+| Numéro, titre, priorité, heure de Bruxelles, lien, résumé 1–2 phrases, état « En cours » | titre + lien seulement | tout est présent ; résumé tiré du texte du ticket (2 phrases, sans Markdown) ou, pour une reprise, le lien du commentaire du propriétaire ; aucun délai estimé ; aucun appel d'IA |
+| Un seul e-mail par ticket + lot ; relance interne, commit de rapport, synchronisation : pas de doublon | clé par cycle | clé `ticket:start:lot` ; une relance technique du même cycle garde le même lot ; redémarrage du superviseur : aucun renvoi |
+| Nouveau lot = nouvelle prise en charge clairement identifiée | cycle sans identifiant visible | identifiant de lot lisible (`112-0612-1605` = ticket-jour/mois-heure de Bruxelles, suffixe `-2` si collision) |
+| Même identité de lot dans les e-mails de début et de fin | non | les e-mails ✅ Déployé / ✅ Terminé / ⚠️ Action nécessaire portent `· lot <id>` dans l'objet et « Lot de travail : <id> » dans le texte |
+| Pas d'e-mails rétroactifs | — | aucun envoi à l'installation : uniquement au prochain lancement réel de session |
+| Ticket en file sans travail actif : état exact dans `digorch status` | existait | inchangé (aucun e-mail « travail actif » fabriqué) |
+| Même SMTP, aucun nouveau service ni secret | oui | oui (fichier SMTP de PlugAdmin, lu sur place) |
+
+Exemple réel produit par le code corrigé (faux SMTP) :
+
+```
+Objet : [Dig] 🔧 DIG #112 — Travail démarré — [P0][S50] « L'Or des Premiers Nobel » — préparer 7 objets · lot 112-0612-1605
+
+🔧 Travail démarré — DIG #112
+Ticket : #112 — [P0][S50] « L'Or des Premiers Nobel » — préparer 7 objets
+Priorité : P0
+Démarré le : 06/12/2026 à 16:05 (heure de Bruxelles)
+Lot de travail : 112-0612-1605 (le prochain e-mail de ce ticket portera le même identifiant)
+État : En cours
+
+Tâche :
+  <deux premières phrases du ticket>
+
+Prochain e-mail : seulement quand le résultat est vérifié (déployé et servi en production,
+ou terminé sans déploiement), ou si une décision de votre part est nécessaire.
+Suivi en direct : digorch status.
+
+Ticket : https://github.com/ReC82/Dig/issues/112
+```
+
+### 3. Tests (hors ligne, copies, faux SMTP, faux GitHub)
+
+- `bash docs/claude-reports/ticket-101/run-offline-tests.sh` : patchs appliqués proprement sur une
+  copie de `/opt/dig-orch` (empreintes d'origine inchangées) ; **#101 : 44/44** (34 précédents +
+  10 nouveaux : objet, contenu, absence de délai estimé, même lot début/fin, début avant fin, relance
+  interne sans doublon, session non lancée sans e-mail, ordre Popen → e-mail, résumé propre,
+  résumé de reprise) ; **non-régression #23 : 8/8**.
+- `status` du code corrigé sur une **copie** de la base d'état réelle : OK.
+- Pas de `npm test` : aucun fichier du jeu modifié.
+
+### 4. Ce qui reste à faire (hors session)
+
+1. **Installation par un opérateur autorisé** (le propriétaire, dans un terminal, pas une session
+   Claude) : `git -C /home/ubuntu/dig-worktrees/develop pull --ff-only`, puis
+   `sudo bash /home/ubuntu/dig-worktrees/develop/docs/claude-reports/ticket-101/apply.sh`
+   (contrôle des empreintes, sauvegarde, tests hors ligne, pause, attente de la fin de session,
+   installation, redémarrage de `dig-orch`, reprise, labels). Retour arrière :
+   `sudo bash …/rollback.sh <dossier de sauvegarde affiché>`.
+2. Puis `digorch relabel …/queue-review-2026-12-05.json` (simulation) et `--apply`.
+3. **Recette du propriétaire** : à la session suivante, recevoir « 🔧 DIG #N — Travail démarré »
+   pendant que `digorch status` montre la session en cours, puis l'e-mail de fin avec le même
+   `lot`. Vérifier qu'une relance ne renvoie rien.
+
+Décision demandée : la même qu'au 05/12 (installer via `apply.sh`, hors session). Recommandation :
+oui, maintenant.
