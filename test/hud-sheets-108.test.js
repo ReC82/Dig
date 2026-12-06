@@ -200,3 +200,97 @@ test('barre du haut : 5 compteurs cliquables, niveau et dégâts réunis dans UN
   assert.ok(/id="hud-modal"[^>]*role="dialog"[^>]*aria-modal="true"/.test(html));
   assert.ok(html.indexOf('js/hudSheets.js') > 0 && html.indexOf('js/hudSheets.js') < html.indexOf('js/main.js'));
 });
+
+// ── Refonte du 06/12 (retour du propriétaire : Auto-Dig empilé lettre par lettre, fiche peu lisible) ──
+
+function renderPickaxe(c) {
+  return vm.runInContext(`(() => {
+    const fake = { hidden: true, innerHTML: '', textContent: '', scrollTop: 0, querySelectorAll: () => [], querySelector: () => null, contains: () => false, addEventListener() {}, focus() {} };
+    document.getElementById = () => fake; document.querySelector = () => null; document.addEventListener = () => {}; document.removeEventListener = () => {};
+    document.activeElement = null;
+    HudSheets.open('pickaxe'); const h = fake.innerHTML; HudSheets.close(); return h;
+  })()`, Object.assign(c, { history: { pushState() {}, state: null, back() {} }, window: { addEventListener() {}, removeEventListener() {} },
+    setInterval: () => 1, clearInterval() {} }));
+}
+
+test('fiche Pioche : souvenirs NOMMÉS, actifs puis pas actifs, condition courte, compte « 1 sur 5 » expliqué', () => {
+  const c = client();
+  c.GS.pickaxeLevel = 15;
+  c.GS.relics = { eye_of_miner: 4 };
+  c.R.applyBonuses();
+  c.Blocks.current = { type: pierre, reward: 10 };
+  const thu = Date.parse('2026-12-10T11:00:00Z');   // jeudi
+  const sun = Date.parse('2026-12-06T11:00:00Z');   // dimanche
+  const src = id => ({ source: { eventId: 'noel_2026', itemId: `obj_${id}` } });
+  c.GS.setEventBonuses([
+    bonus('damage_flat', 0.01, { type: 'category', id: 'pierre' }, src('a')),
+    bonus('damage_flat', 0.02, { type: 'category', id: 'terre' }, src('b')),
+    { kind: 'damage_flat', value: 0.03, target: { type: 'all' }, schedule: { weekdays: [4] }, ...src('c') },
+    { kind: 'damage_flat', value: 0.02, target: { type: 'all' }, schedule: { weekdays: [4, 5] }, ...src('d') },
+    bonus('damage_flat', 0.04, { type: 'category', id: 'minerai' }, src('e')),
+  ], null);
+  c.GS.eventBonusLabels = { 'noel_2026/obj_a': { icon: '🎄', names: { fr: 'Boule de Noël' }, eventIcon: '🎅', eventNames: { fr: 'Noël' } } };
+  const m = c.H.pickaxeModel(sun);
+  assert.strictEqual(m.souvenirs.owned, 5);
+  assert.strictEqual(m.souvenirs.active, 1);
+  assert.strictEqual(m.total, 23.01);   // 15 + relique 8 + 0,01 : même appel que le coup
+  assert.strictEqual(m.total, c.MB.clickDamage(c.GS.damage, c.GS.eventBonuses, { block: pierre, cap: c.GS.eventBonusCaps.damage, nowMs: sun }));
+  const items = vm.runInContext('HudSheets', c).bonusItems(m.souvenirs, pierre, sun);
+  assert.strictEqual(items[0].name, 'Boule de Noël');
+  assert.strictEqual(items[0].from, '🎅 Noël');
+  assert.ok(items[0].active);
+  assert.strictEqual(items[1].cond, 'Terre seulement');
+  assert.strictEqual(items[1].why, 'block');
+  assert.strictEqual(items[2].cond, 'les jeudis');
+  assert.strictEqual(items[2].why, 'time');
+  assert.strictEqual(items[3].cond, 'les jeudis et vendredis');
+  // Souvenir sans nom connu : « Souvenir », jamais un identifiant interne
+  assert.strictEqual(items[1].name, 'Souvenir');
+  // Le jeudi, les bonus « jeudi » passent dans les actifs, sans rien perdre
+  assert.strictEqual(c.H.pickaxeModel(thu).souvenirs.active, 3);
+  // Rendu : synthèse, compte expliqué, deux groupes
+  const h = renderPickaxe(c);
+  assert.match(h, /Niveau 15/);
+  assert.match(h, /<b class="hud-dmg">23,01<\/b> <span>dégâts contre «\sPierre\s»<\/span>/);
+  assert.match(h, /Base 15/);
+  assert.match(h, /Reliques \+8/);
+  assert.match(h, /Actifs contre «\sPierre\s» : 1 sur 5/);
+  assert.match(h, /Voir les 5 bonus/);
+  assert.ok(h.indexOf('Actifs maintenant (1)') < h.indexOf('Pas actifs maintenant (4)'));
+});
+
+test('fiche Pioche : la colonne valeur ne contient jamais de phrase (cause de « Auto-Dig » lettre par lettre)', () => {
+  for (const lang of ['fr', 'en', 'nl', 'es']) {
+    const c = client({ lang });
+    c.GS.pickaxeLevel = 15;
+    c.GS.upgrades.autodig = 3;
+    c.GS.relics = { eye_of_miner: 4 };
+    c.R.applyBonuses();
+    c.Blocks.current = { type: pierre, reward: 10 };
+    const h = renderPickaxe(c);
+    const vals = [...h.matchAll(/<span class="hud-row-v">(.*?)<\/span><\/li>/g)].map(x => x[1].replace(/<[^>]+>/g, ''));
+    assert.ok(vals.length >= 4, lang);
+    for (const v of vals) assert.ok(v.length <= 20, `${lang} : valeur trop longue « ${v} »`);
+    assert.match(h, /Auto-Dig/);
+  }
+});
+
+test('fiche Pioche : 0, 1, 5, 30 et 100 bonus — rendu complet, compte exact, aucune valeur inventée', () => {
+  for (const n of [0, 1, 5, 30, 100]) {
+    const c = client();
+    c.Blocks.current = { type: pierre, reward: 10 };
+    const list = [];
+    for (let i = 0; i < n; i++) list.push(bonus('damage_flat', 0.01, i % 2 ? { type: 'category', id: 'terre' } : { type: 'all' }, { source: { eventId: 'ev_test', itemId: `it_${i}` } }));
+    c.GS.setEventBonuses(list, null);
+    const m = c.H.pickaxeModel();
+    const h = renderPickaxe(c);
+    assert.strictEqual(m.souvenirs.owned, n);
+    assert.strictEqual(m.total, c.MB.clickDamage(c.GS.damage, c.GS.eventBonuses, { block: pierre, cap: c.GS.eventBonusCaps.damage }));
+    if (!n) assert.match(h, /Aucun bonus/);
+    else {
+      assert.match(h, n === 1 ? /Voir le bonus/ : new RegExp(`Voir les ${n} bonus`));
+      assert.strictEqual((h.match(/class="hud-item( on)?"/g) || []).length, n);
+    }
+    assert.ok(!/undefined|NaN|hud\.[a-z_]+/.test(h));
+  }
+});

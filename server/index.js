@@ -2626,7 +2626,9 @@ app.get('/api/events', limit.news, eventRoute('GET /api/events', req => {
 app.get('/api/me/souvenir-bonuses', limit.news, (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    res.json({ ok: true, ...souvenirEffects.forPlayer(req.session.userId || null) });
+    const fp = souvenirEffects.forPlayer(req.session.userId || null);
+    // #108 : noms et icônes des souvenirs possédés porteurs d'un effet (fiche « Ta pioche »), jamais d'inconnu
+    res.json({ ok: true, ...fp, labels: souvenirEffects.labelsFor(fp.bonuses) });
   } catch (err) { console.error('[GET /api/me/souvenir-bonuses]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
 });
 // Fenêtre de découverte (#56, 10/11) : acquisitions réelles pas encore fermées, puis acquittement par le joueur

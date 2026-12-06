@@ -116,10 +116,14 @@ const HudSheets = (() => {
       relicPct, relics, eventMult, boostActive, boostMult, boostMs: boostActive ? GameState.coinBoost.expiresAt - nowMs : 0,
       mult, pct, souvenirs, trophies, capped: GameState.normAmount(souvenirs.value + trophies.value) > pct + EPS,
       carry, example, chest: !!block?.isChest,
+      blockName: block && typeof Blocks.displayName === 'function' ? Blocks.displayName(block) : null,
     };
   }
 
   // ── Rendu ──────────────────────────────────────────────────────────────────
+  // Composants communs (retour du propriétaire du 06/12) : une ligne = libellé COURT à gauche,
+  // valeur COURTE alignée à droite (jamais de phrase dans la colonne valeur : c'est ce qui écrasait le
+  // libellé « Auto-Dig » lettre par lettre sur téléphone). Les explications sont des aides « ? » repliées.
 
   const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(String(s)) : String(s));
   const lang = () => (typeof I18n !== 'undefined' ? I18n.getCurrent() : 'fr');
@@ -139,84 +143,178 @@ const HudSheets = (() => {
     return t('hud.dur_s', { sec: r });
   }
 
-  const row = (label, value, cls = '') => `<li class="hud-row${cls ? ` ${cls}` : ''}"><span class="hud-row-l">${label}</span><span class="hud-row-v">${value}</span></li>`;
+  /** Aides « ? » ouvertes (conservées entre deux actualisations de la fiche). */
+  const _tips = new Set();
+  const tipBtn = k => `<button type="button" class="hud-tip-btn" data-hud-tip="${k}" aria-expanded="${_tips.has(k)}" aria-controls="hud-tip-${k}" aria-label="${esc(t('hud.tip'))}">?</button>`;
+  const tipTxt = (k, txt) => (_tips.has(k) ? `<li class="hud-tip" id="hud-tip-${k}">${txt}</li>` : '');
+  /** Ligne : libellé (avec aide facultative), valeur courte. `tip` = [clé, texte déjà échappé]. */
+  function row(label, value, cls = '', tip = null) {
+    return `<li class="hud-row${cls ? ` ${cls}` : ''}"><span class="hud-row-l">${label}${tip ? ` ${tipBtn(tip[0])}` : ''}</span><span class="hud-row-v">${value}</span></li>`
+      + (tip ? tipTxt(tip[0], tip[1]) : '');
+  }
   const note = (txt) => `<p class="hud-note">${txt}</p>`;
+  const card = (title, inner, k = '') => `<section class="hud-card"${k ? ` data-sec="${k}"` : ''}>${title ? `<h3 class="hud-h">${title}</h3>` : ''}${inner}</section>`;
+  const muted = s => `<span class="hud-muted">${s}</span>`;
 
-  function _bonusDetails(key, g) {
-    if (!g.owned) return '';
-    const items = g.items.map(b => `<li>${esc(MicroBonus.describeWithState(b, lang(), Date.now()))}</li>`).join('');
-    return `<li class="hud-row-more"><details class="hud-more" data-k="${key}"><summary>${esc(t('hud.details', { n: g.owned }))}</summary><ul class="hud-sub">${items}</ul></details></li>`;
+  /** Nom court d'une cible (« Terre », « Pierre ») pour « Terre seulement ». */
+  function _targetName(tg) {
+    if (!tg || tg.type === 'all') return null;
+    if (tg.type === 'category') return t(`hud.cats.${tg.id}`) || tg.id;
+    const bt = typeof Blocks !== 'undefined' && typeof Blocks.byId === 'function' ? Blocks.byId(tg.id) : null;
+    return bt && typeof Blocks.displayName === 'function' ? Blocks.displayName(bt) : tg.id;
+  }
+
+  /**
+   * Bonus d'une famille, un par effet possédé : nom et icône du souvenir (ou du trophée) quand le jeu les
+   * connaît, contribution, condition propre à l'effet (« Terre seulement · les jeudis ») et état contre le
+   * bloc actuel MAINTENANT (mêmes tests que le moteur : appliesTo + isActiveAt).
+   */
+  function bonusItems(g, block, nowMs = Date.now()) {
+    const L = lang();
+    const labels = GameState.eventBonusLabels || {};
+    const trophies = GameState.weeklyTrophies || {};
+    return g.items.map(b => {
+      const src = b.source || {};
+      let icon = '✨', name = null, from = null;
+      if (src.trophy) {
+        const tr = trophies[src.trophy];
+        icon = (tr && tr.icon) || '🏆';
+        name = tr ? (tr.names?.[L] || tr.names?.fr || null) : null;
+        name ??= t('hud.trophy');
+      } else if (src.eventId) {
+        const lb = labels[`${src.eventId}/${src.itemId}`];
+        if (lb) {
+          icon = lb.icon || '🎁';
+          name = lb.names?.[L] || lb.names?.fr || null;
+          from = lb.eventNames?.[L] || lb.eventNames?.fr || null;
+          if (from && lb.eventIcon) from = `${lb.eventIcon} ${from}`;
+        }
+      }
+      const where = _targetName(b.target);
+      const s = b.schedule || {};
+      const st = MicroBonus.stateAt(b, nowMs, L);
+      const fits = MicroBonus.appliesTo(b, block);
+      const cond = [];
+      if (where) cond.push(t('hud.only', { x: where }));
+      if (st.code === 'ended' || st.code === 'upcoming') cond.push(st.text);
+      else if (Object.keys(s).length) cond.push(MicroBonus.describeSchedule(s, L));
+      return {
+        icon, name: name || t('hud.souvenir'), from, value: b.value, kind: b.kind,
+        active: fits && st.code === 'active',
+        cond: cond.join(' · '),
+        why: !fits ? 'block' : (st.code === 'active' ? '' : 'time'),
+      };
+    });
+  }
+
+  function _itemLi(it, unit) {
+    const sub = [it.from, it.cond].filter(Boolean).map(esc).join(' · ');
+    return `<li class="hud-item${it.active ? ' on' : ''}"><span class="hud-item-ic" aria-hidden="true">${esc(it.icon)}</span>`
+      + `<span class="hud-item-t"><span class="hud-item-n">${esc(it.name)}</span>${sub ? `<span class="hud-item-s">${sub}</span>` : ''}</span>`
+      + `<span class="hud-item-v">+${num(it.value)}${unit}</span></li>`;
+  }
+
+  /** Liste dépliable : « Actifs maintenant » puis « Pas actifs maintenant » (jamais masqués). */
+  function bonusList(key, groups, block, unit = '') {
+    const all = groups.flatMap(g => bonusItems(g, block));
+    if (!all.length) return '';
+    const on = all.filter(i => i.active), off = all.filter(i => !i.active);
+    const part = (title, list) => (list.length ? `<p class="hud-group">${esc(title)} (${list.length})</p><ul class="hud-items">${list.map(i => _itemLi(i, unit)).join('')}</ul>` : '');
+    return `<details class="hud-more" data-k="${key}"><summary>${esc(t('hud.see_all', { n: all.length }))}</summary>`
+      + part(t('hud.g_on'), on) + part(t('hud.g_off'), off) + '</details>';
   }
 
   function pickaxeHtml(m) {
-    const lv = esc(t('stats.pickaxe_val', { n: m.level }));
-    const rows = [
-      row(esc(t('hud.p_level')), `${lv}${m.maxLevel ? ` <span class="hud-muted">/ ${esc(m.maxLevel)}</span>` : ''}`),
-      row(esc(t('hud.p_level_dmg')), `${num(m.levelDamage)}${m.suspended ? ` <span class="hud-muted">(${esc(t('hud.p_suspended'))})</span>` : ''}`),
+    const block = (typeof Blocks !== 'undefined' && Blocks.current) ? Blocks.current.type : null;
+    const bonusVal = GameState.normAmount(m.souvenirs.value + m.trophies.value);
+    // ── Synthèse
+    const chips = [`<span class="hud-chip">${esc(t('hud.p_chip_base'))} ${num(m.levelDamage)}</span>`];
+    if (m.relicFlat > 0) chips.push(`<span class="hud-chip">${esc(t('hud.p_chip_relics'))} +${num(m.relicFlat)}</span>`);
+    if (m.applied > 0) chips.push(`<span class="hud-chip hud-chip-gold">✨ ${esc(t('hud.p_chip_coll'))} +${num(m.applied)}</span>`);
+    const unit = m.blockName ? t('hud.p_hero_block', { block: m.blockName }) : t('hud.p_hero');
+    const hero = `<div class="hud-hero"><p class="hud-hero-lv">⛏ ${esc(t('hud.p_hero_lv', { n: m.level }))}${m.maxLevel ? ` ${muted(`/ ${esc(m.maxLevel)}`)}` : ''}</p>`
+      + `<p class="hud-hero-dmg"><b class="hud-dmg">${num(m.total)}</b> <span>${esc(unit)}</span></p>`
+      + `<p class="hud-chips">${chips.join('')}</p>`
+      + (m.blunt ? `<p class="hud-hero-warn">🪫 ${esc(t('hud.p_blunt', { v: num(m.full) }))}</p>` : '')
+      + '</div>';
+
+    // ── Dégâts
+    const d = [
+      row(esc(t('hud.p_level')), `${esc(t('stats.pickaxe_val', { n: m.level }))}${m.maxLevel ? ` ${muted(`/ ${esc(m.maxLevel)}`)}` : ''}`, '', ['level', esc(t('hud.p_level_help'))]),
+      row(esc(t('hud.p_level_dmg')), `${num(m.levelDamage)}${m.suspended ? ` ${muted(`(${esc(t('hud.p_suspended'))})`)}` : ''}`),
     ];
     if (m.relicFlat > 0 || m.relics.length) {
-      rows.push(row(esc(t('hud.p_relics')), `+${num(m.relicFlat)}`));
+      d.push(row(esc(t('hud.p_relics')), `+${num(m.relicFlat)}`, '', ['relics', esc(t('hud.p_relics_help'))]));
+      for (const r of m.relics) d.push(row(`${esc(r.icon)} ${esc(r.name)} ${muted(esc(t('stats.pickaxe_val', { n: r.level })))}`, `+${num(r.value)}`, 'hud-row-sub'));
     }
-    let sub = '';
-    if (m.relics.length) {
-      sub = `<ul class="hud-sub">${m.relics.map(r => `<li>${esc(r.icon)} ${esc(r.name)} <span class="hud-muted">${esc(t('stats.pickaxe_val', { n: r.level }))}</span> : +${num(r.value)}</li>`).join('')}</ul>`;
-    }
-    const base = row(`<b>${esc(t('hud.p_base_total'))}</b>`, `<b>${num(m.base)}</b>`, 'hud-row-sum');
-    const bonus = [];
-    if (m.souvenirs.owned) bonus.push(row(`✨ ${esc(t('hud.p_souvenirs', { n: m.souvenirs.active }))}`, `+${num(m.souvenirs.value)}`) + _bonusDetails('ds', m.souvenirs));
-    if (m.trophies.owned) bonus.push(row(`🏆 ${esc(t('hud.p_trophies', { n: m.trophies.active }))}`, `+${num(m.trophies.value)}`) + _bonusDetails('dt', m.trophies));
-    const cond = m.souvenirs.owned - m.souvenirs.active + m.trophies.owned - m.trophies.active;
-    const extra = [];
-    if (cond > 0) extra.push(note(esc(t('hud.p_conditional', { n: cond }))));
-    if (m.capped) extra.push(note(esc(t('hud.p_capped', { raw: num(m.raw), v: num(m.applied) }))));
-    if (!bonus.length) extra.push(note(esc(t('hud.p_no_bonus'))));
+    d.push(row(esc(t('hud.p_base_total')), num(m.base), 'hud-row-sum'));
+    if (m.souvenirs.owned || m.trophies.owned) d.push(row(`✨ ${esc(t('hud.p_coll_active'))}`, `+${num(m.applied)}`));
     const totalLbl = m.blockName ? t('hud.p_total_block', { block: m.blockName }) : t('hud.p_total');
-    let total = row(`<b>${esc(totalLbl)}</b>`, `<b class="hud-dmg">${num(m.total)}</b>`, 'hud-row-total');
-    if (m.blunt) total += note(`🪫 ${esc(t('hud.p_blunt', { v: num(m.full) }))}`);
+    d.push(row(`<b>${esc(totalLbl)}</b>`, `<b class="hud-dmg">${num(m.total)}</b>`, 'hud-row-total'));
+    let dmg = `<ul class="hud-rows">${d.join('')}</ul>`;
+    if (m.capped) dmg += note(esc(t('hud.p_capped', { raw: num(m.raw), v: num(m.applied) })));
+
+    // ── Bonus de collection
+    const owned = m.souvenirs.owned + m.trophies.owned;
+    const actv = m.souvenirs.active + m.trophies.active;
+    let coll;
+    if (!owned) coll = note(esc(t('hud.p_no_bonus')));
+    else {
+      coll = `<ul class="hud-rows">${row(esc(m.blockName ? t('hud.p_coll_count_block', { a: actv, n: owned, block: m.blockName }) : t('hud.p_coll_count', { a: actv, n: owned })),
+        `+${num(bonusVal)}`, '', ['coll', esc(t('hud.p_coll_help'))])}</ul>`
+        + bonusList('dmg', [m.souvenirs, m.trophies], block);
+    }
+
+    // ── Réserve et recharge
     let ch = '';
     if (m.charges) {
       const c = m.charges;
-      const lines = [row(esc(t('hud.p_charges')), `${int(c.now)} / ${int(c.max)}`),
+      const pct = c.max > 0 ? Math.max(0, Math.min(100, (c.now / c.max) * 100)) : 0;
+      const lines = [row(esc(t('hud.p_charges')), `${int(c.now)} / ${int(c.max)}`, '', ['charges', esc(t('hud.p_charges_help'))]),
         row(esc(t('hud.p_regen')), esc(t('hud.p_regen_v', { sec: Number(c.regenSeconds).toLocaleString(lang(), { maximumFractionDigits: 1 }) })))];
       if (c.depleted && c.resumeMs > 0) lines.push(row(esc(t('hud.p_resume')), esc(dur(c.resumeMs))));
       else if (c.fullMs > 0) lines.push(row(esc(t('hud.p_full_in')), esc(dur(c.fullMs))));
-      if (c.savePct > 0) lines.push(row(esc(t('hud.p_save')), `${num(c.savePct)} %`));
-      ch = `<h3 class="hud-h">${esc(t('hud.p_charges_title'))}</h3><ul class="hud-rows">${lines.join('')}</ul>`
-        + note(esc(t('hud.p_charges_help')));
+      if (c.savePct > 0) lines.push(row(esc(t('hud.p_save')), `${num(c.savePct)} %`, '', ['save', esc(t('hud.p_save_help'))]));
+      const bar = `<div class="hud-bar${c.depleted ? ' low' : ''}" role="progressbar" aria-label="${esc(t('hud.p_charges'))}" aria-valuemin="0" aria-valuemax="${c.max}" aria-valuenow="${c.now}"><span style="width:${pct.toFixed(1)}%"></span></div>`;
+      ch = card(`🔋 ${esc(t('hud.p_charges_title'))}`, bar + `<ul class="hud-rows">${lines.join('')}</ul>`, 'charges');
     }
+    // ── Autres effets
     const other = [];
-    if (m.hpReduction > 0) other.push(row(esc(t('hud.p_hp_reduction')), `−${num(m.hpReduction * 100)} %`));
-    if (m.autodig > 0) other.push(row(esc(t('hud.p_autodig')), esc(t('hud.p_autodig_v', { v: num(m.autodig) }))));
-    return `<h2 id="hud-modal-title" class="hud-title">⛏ ${esc(t('hud.p_title'))}</h2>`
-      + `<ul class="hud-rows">${rows.join('')}</ul>${sub}<ul class="hud-rows">${base}</ul>`
-      + note(esc(t('hud.p_base_help')))
-      + (bonus.length ? `<h3 class="hud-h">${esc(t('hud.p_bonus_title'))}</h3><ul class="hud-rows">${bonus.join('')}</ul>` : '')
-      + extra.join('')
-      + `<ul class="hud-rows">${total}</ul>`
+    if (m.hpReduction > 0) other.push(row(esc(t('hud.p_hp_reduction')), `−${num(m.hpReduction * 100)} %`, '', ['hp', esc(t('hud.p_hp_help'))]));
+    if (m.autodig > 0) other.push(row(`🤖 ${esc(t('hud.p_autodig'))}`, esc(t('hud.p_autodig_short', { v: num(m.autodig) })), '', ['autodig', esc(t('hud.p_autodig_help'))]));
+
+    return hero
+      + card(`⚔️ ${esc(t('hud.p_dmg_title'))}`, dmg, 'dmg')
+      + card(`✨ ${esc(t('hud.p_bonus_title'))}`, coll, 'coll')
       + ch
-      + (other.length ? `<h3 class="hud-h">${esc(t('hud.p_other_title'))}</h3><ul class="hud-rows">${other.join('')}</ul>` : '')
-      + `<button type="button" class="account-link-btn hud-go" data-hud-go="upgrades">${esc(t('hud.go_upgrades'))}</button>`;
+      + (other.length ? card(esc(t('hud.p_other_title')), `<ul class="hud-rows">${other.join('')}</ul>`, 'other') : '')
+      + `<div class="hud-links"><button type="button" class="account-link-btn hud-go" data-hud-go="upgrades">${esc(t('hud.go_upgrades'))}</button>`
+      + `<button type="button" class="account-link-btn hud-go" data-hud-go="collection">${esc(t('hud.go_collection'))}</button></div>`;
   }
 
   function coinsHtml(m) {
+    const block = (typeof Blocks !== 'undefined' && Blocks.current) ? Blocks.current.type : null;
+    const head = `<ul class="hud-rows">${row(`<b>${esc(t('hud.c_balance'))}</b>`, `<b class="hud-coins">${int(m.balance)}</b>`, 'hud-row-total')}`
+      + `${row(esc(t('hud.c_earned')), int(m.earned))}</ul>`;
     const f = [
-      row(`🎒 ${esc(t('hud.c_bag', { n: m.bagLevel }))}`, `${mult(m.bagMult)}${m.bagSuspended ? ` <span class="hud-muted">(${esc(t('hud.p_suspended'))})</span>` : ''}`),
+      row(`🎒 ${esc(t('hud.c_bag', { n: m.bagLevel }))}`, `${mult(m.bagMult)}${m.bagSuspended ? ` ${muted(`(${esc(t('hud.p_suspended'))})`)}` : ''}`),
     ];
-    if (m.relicPct > 0 || m.relics.length) f.push(row(`💛 ${esc(t('hud.c_relics'))}`, mult(1 + m.relicPct)));
+    if (m.relicPct > 0 || m.relics.length) {
+      f.push(row(`💛 ${esc(t('hud.c_relics'))}`, mult(1 + m.relicPct)));
+      for (const r of m.relics) f.push(row(`${esc(r.icon)} ${esc(r.name)} ${muted(esc(t('stats.pickaxe_val', { n: r.level })))}`, `+${num(r.value * 100)} %`, 'hud-row-sub'));
+    }
     if (Math.abs(m.eventMult - 1) > EPS) f.push(row(`✨ ${esc(t('hud.c_event'))}`, mult(m.eventMult)));
     if (m.boostActive) f.push(row(`⚡ ${esc(t('hud.c_boost', { t: dur(m.boostMs) }))}`, mult(m.boostMult)));
-    f.push(row(`<b>${esc(t('hud.c_mult_total'))}</b>`, `<b>${mult(m.mult)}</b>`, 'hud-row-sum'));
-    const relicSub = m.relics.length
-      ? `<ul class="hud-sub">${m.relics.map(r => `<li>${esc(r.icon)} ${esc(r.name)} <span class="hud-muted">${esc(t('stats.pickaxe_val', { n: r.level }))}</span> : +${num(r.value * 100)} %</li>`).join('')}</ul>` : '';
-    const sv = [];
-    if (m.souvenirs.owned) sv.push(row(`✨ ${esc(t('hud.c_souvenirs', { n: m.souvenirs.active }))}`, `+${num(m.souvenirs.value)} %`) + _bonusDetails('cs', m.souvenirs));
-    if (m.trophies.owned) sv.push(row(`🏆 ${esc(t('hud.c_trophies', { n: m.trophies.active }))}`, `+${num(m.trophies.value)} %`) + _bonusDetails('ct', m.trophies));
+    f.push(row(`<b>${esc(t('hud.c_mult_total'))}</b>`, `<b>${mult(m.mult)}</b>`, 'hud-row-sum', ['formula', esc(t('hud.c_formula'))]));
     let svHtml = '';
-    if (sv.length) {
-      svHtml = `<h3 class="hud-h">${esc(t('hud.c_extra_title'))}</h3><ul class="hud-rows">${sv.join('')}</ul>`
-        + note(esc(t('hud.c_extra_help')))
+    const owned = m.souvenirs.owned + m.trophies.owned;
+    if (owned) {
+      const actv = m.souvenirs.active + m.trophies.active;
+      svHtml = card(`✨ ${esc(t('hud.c_extra_title'))}`,
+        `<ul class="hud-rows">${row(esc(t('hud.p_coll_count', { a: actv, n: owned })), `+${num(m.pct)} %`, '', ['cextra', esc(t('hud.c_extra_help'))])}`
+        + `${row(esc(t('hud.c_carry')), esc(t('hud.c_carry_v', { v: num(m.carry) })))}</ul>`
         + (m.capped ? note(esc(t('hud.c_capped', { v: num(m.pct) }))) : '')
-        + `<ul class="hud-rows">${row(esc(t('hud.c_carry')), esc(t('hud.c_carry_v', { v: num(m.carry) })))}</ul>`;
+        + bonusList('coins', [m.souvenirs, m.trophies], block, ' %'), 'coll');
     }
     let ex = '';
     if (m.example) {
@@ -224,57 +322,52 @@ const HudSheets = (() => {
       const lines = [row(esc(t('hud.c_ex_base')), int(e.base)), row(esc(t('hud.c_ex_mult', { m: mult(m.mult) })), esc(t('hud.c_ex_round', { raw: num(e.raw), v: int(e.main) })))];
       if (e.part > 0) lines.push(row(`✨ ${esc(t('hud.c_ex_part'))}`, `+${num(e.part)}`));
       lines.push(row(`<b>${esc(t('hud.c_ex_credited'))}</b>`, `<b class="hud-coins">${int(e.credited)}</b>`, 'hud-row-total'));
-      ex = `<h3 class="hud-h">${esc(t('hud.c_ex_title'))}</h3><ul class="hud-rows">${lines.join('')}</ul>`
-        + (e.part > 0 ? note(esc(t('hud.c_ex_carry', { v: num(e.carryAfter) }))) : '');
+      ex = card(esc(m.blockName ? t('hud.c_ex_title_block', { block: m.blockName }) : t('hud.c_ex_title')), `<ul class="hud-rows">${lines.join('')}</ul>`
+        + (e.part > 0 ? note(esc(t('hud.c_ex_carry', { v: num(e.carryAfter) }))) : ''), 'ex');
     } else if (m.chest) {
       ex = note(esc(t('hud.c_ex_chest')));
     }
-    return `<h2 id="hud-modal-title" class="hud-title">💰 ${esc(t('hud.c_title'))}</h2>`
-      + `<ul class="hud-rows">${row(`<b>${esc(t('hud.c_balance'))}</b>`, `<b class="hud-coins">${int(m.balance)}</b>`, 'hud-row-total')}`
-      + `${row(esc(t('hud.c_earned')), int(m.earned))}</ul>`
-      + note(esc(t('hud.c_formula')))
-      + `<h3 class="hud-h">${esc(t('hud.c_mult_title'))}</h3><ul class="hud-rows">${f.join('')}</ul>${relicSub}`
+    return card('', head) + card(`🎒 ${esc(t('hud.c_mult_title'))}`, `<ul class="hud-rows">${f.join('')}</ul>`, 'mult')
       + svHtml + ex
       + note(esc(t('hud.c_season')))
-      + `<button type="button" class="account-link-btn hud-go" data-hud-go="upgrades">${esc(t('hud.go_upgrades'))}</button>`;
+      + `<div class="hud-links"><button type="button" class="account-link-btn hud-go" data-hud-go="upgrades">${esc(t('hud.go_upgrades'))}</button></div>`;
   }
 
   function gemsHtml() {
-    return `<h2 id="hud-modal-title" class="hud-title">💎 ${esc(t('hud.g_title'))}</h2>`
-      + `<ul class="hud-rows">${row(`<b>${esc(t('hud.c_balance'))}</b>`, `<b class="hud-gems">${int(GameState.gems)}</b>`, 'hud-row-total')}`
-      + `${row(esc(t('hud.g_found')), int(GameState.stats?.gemsFound ?? 0))}</ul>`
+    return card('', `<ul class="hud-rows">${row(`<b>${esc(t('hud.c_balance'))}</b>`, `<b class="hud-gems">${int(GameState.gems)}</b>`, 'hud-row-total')}`
+      + `${row(esc(t('hud.g_found')), int(GameState.stats?.gemsFound ?? 0))}</ul>`)
       + note(esc(t('hud.g_from'))) + note(esc(t('hud.g_use')))
-      + `<button type="button" class="account-link-btn hud-go" data-hud-go="upgrades">${esc(t('hud.go_upgrades'))}</button>`;
+      + `<div class="hud-links"><button type="button" class="account-link-btn hud-go" data-hud-go="upgrades">${esc(t('hud.go_upgrades'))}</button></div>`;
   }
 
   function depthHtml() {
     const d = n => esc(t('stats.depth_val', { n: int(n) }));
-    return `<h2 id="hud-modal-title" class="hud-title">⬇ ${esc(t('hud.d_title'))}</h2>`
-      + `<ul class="hud-rows">${row(`<b>${esc(t('hud.d_now'))}</b>`, `<b>${d(GameState.depth)}</b>`, 'hud-row-total')}`
-      + `${row(esc(t('hud.d_max')), d(Math.max(GameState.seasonStats?.maxDepth || 0, GameState.depth)))}</ul>`
+    return card('', `<ul class="hud-rows">${row(`<b>${esc(t('hud.d_now'))}</b>`, `<b>${d(GameState.depth)}</b>`, 'hud-row-total')}`
+      + `${row(esc(t('hud.d_max')), d(Math.max(GameState.seasonStats?.maxDepth || 0, GameState.depth)))}</ul>`)
       + note(esc(t('hud.d_help')));
   }
 
   function fragsHtml() {
     const owned = Relics.DEFS.filter(d => Relics.getLevel(d.id) >= 1);
     const list = owned.length
-      ? `<ul class="hud-sub">${owned.map(d => `<li>${esc(d.icon || '✨')} ${esc(Relics.displayName(d))} <span class="hud-muted">${esc(t('stats.pickaxe_val', { n: Relics.getLevel(d.id) }))}</span> — ${esc(Relics.formatBonus(d, Relics.getLevel(d.id)))}</li>`).join('')}</ul>`
+      ? `<ul class="hud-items">${owned.map(d => `<li class="hud-item on"><span class="hud-item-ic" aria-hidden="true">${esc(d.icon || '✨')}</span>`
+        + `<span class="hud-item-t"><span class="hud-item-n">${esc(Relics.displayName(d))} ${muted(esc(t('stats.pickaxe_val', { n: Relics.getLevel(d.id) })))}</span>`
+        + `<span class="hud-item-s">${esc(Relics.formatBonus(d, Relics.getLevel(d.id)))}</span></span></li>`).join('')}</ul>`
       : note(esc(t('hud.f_none')));
-    return `<h2 id="hud-modal-title" class="hud-title">🔮 ${esc(t('hud.f_title'))}</h2>`
-      + `<ul class="hud-rows">${row(`<b>${esc(t('hud.c_balance'))}</b>`, `<b class="hud-frags">${int(GameState.relicFragments)}</b>`, 'hud-row-total')}</ul>`
+    return card('', `<ul class="hud-rows">${row(`<b>${esc(t('hud.c_balance'))}</b>`, `<b class="hud-frags">${int(GameState.relicFragments)}</b>`, 'hud-row-total')}</ul>`)
       + note(esc(t('hud.f_use'))) + note(esc(t('hud.f_from')))
-      + `<h3 class="hud-h">${esc(t('hud.f_relics', { n: owned.length }))}</h3>${list}`
-      + `<button type="button" class="account-link-btn hud-go" data-hud-go="relics">${esc(t('hud.go_relics'))}</button>`;
+      + card(esc(t('hud.f_relics', { n: owned.length })), list, 'relics')
+      + `<div class="hud-links"><button type="button" class="account-link-btn hud-go" data-hud-go="relics">${esc(t('hud.go_relics'))}</button></div>`;
   }
 
+  /** Chaque fiche : titre (en-tête fixe de la fenêtre) + contenu défilant. */
   const RENDER = {
-    pickaxe: () => pickaxeHtml(pickaxeModel()),
-    coins: () => coinsHtml(coinsModel()),
-    gems: gemsHtml,
-    depth: depthHtml,
-    frags: fragsHtml,
+    pickaxe: () => ({ title: `⛏ ${t('hud.p_title')}`, body: pickaxeHtml(pickaxeModel()) }),
+    coins: () => ({ title: `💰 ${t('hud.c_title')}`, body: coinsHtml(coinsModel()) }),
+    gems: () => ({ title: `💎 ${t('hud.g_title')}`, body: gemsHtml() }),
+    depth: () => ({ title: `⬇ ${t('hud.d_title')}`, body: depthHtml() }),
+    frags: () => ({ title: `🔮 ${t('hud.f_title')}`, body: fragsHtml() }),
   };
-
   // ── Fenêtre ─────────────────────────────────────────────────────────────────
 
   let _kind = null;
@@ -289,18 +382,25 @@ const HudSheets = (() => {
   function _paint(force) {
     const body = $('hud-modal-body');
     if (!body || !_kind) return;
-    const html = RENDER[_kind]();
+    const { title, body: html } = RENDER[_kind]();
     if (!force && html === _last) return;
-    // Conserve les détails dépliés et le focus entre deux actualisations
+    // Conserve les détails dépliés, le focus et la position de lecture entre deux actualisations
     const openK = [...body.querySelectorAll('details[open][data-k]')].map(d => d.dataset.k);
     const act = document.activeElement && body.contains(document.activeElement) ? document.activeElement : null;
     const focusK = act ? act.closest('details')?.dataset.k : null;
     const focusGo = act ? act.dataset?.hudGo : null;
+    const focusTip = act ? act.dataset?.hudTip : null;
+    const scroll = $('hud-modal-scroll');
+    const top = scroll ? scroll.scrollTop : 0;
     _last = html;
+    const h = $('hud-modal-title');
+    if (h && h.textContent !== title) h.textContent = title;
     body.innerHTML = html;
     for (const k of openK) { const d = body.querySelector(`details[data-k="${k}"]`); if (d) d.open = true; }
-    if (focusK) body.querySelector(`details[data-k="${focusK}"] > summary`)?.focus({ preventScroll: true });
+    if (focusTip) body.querySelector(`[data-hud-tip="${focusTip}"]`)?.focus({ preventScroll: true });
+    else if (focusK) body.querySelector(`details[data-k="${focusK}"] > summary`)?.focus({ preventScroll: true });
     else if (focusGo) body.querySelector(`[data-hud-go="${focusGo}"]`)?.focus({ preventScroll: true });
+    if (scroll) scroll.scrollTop = top;
   }
 
   function _onKey(e) {
@@ -326,20 +426,24 @@ const HudSheets = (() => {
     const gate = $('antibot-modal');
     if (gate && !gate.hidden) return false;
     if (typeof closeMinelog === 'function') closeMinelog();
-    if (_kind && _kind !== kind) _setExpanded(false);
+    const _kindChanged = !!_kind && _kind !== kind;
+    if (_kindChanged) _setExpanded(false);
     const first = !_kind;
     _kind = kind;
     _opener = opener || _opener;
     _setExpanded(true);
+    if (first || _kindChanged) { _tips.clear(); }
     _paint(true);
     modal.hidden = false;
+    const sc = $('hud-modal-scroll');
+    if (sc && (first || _kindChanged)) sc.scrollTop = 0;
     if (first) {
       document.addEventListener('keydown', _onKey);
       // Bouton Retour du téléphone : ferme la fiche au lieu de quitter le jeu
       try { history.pushState({ digHud: 1 }, ''); _hist = true; window.addEventListener('popstate', _onPop); } catch (_) { _hist = false; }
       _timer = setInterval(() => { if (!document.hidden) _paint(false); }, 1000);
     }
-    $('btn-hud-modal-close')?.focus({ preventScroll: true });
+    $('btn-hud-modal-x')?.focus({ preventScroll: true });
     return true;
   }
 
@@ -375,14 +479,23 @@ const HudSheets = (() => {
       b.addEventListener('click', () => open(b.dataset.hud, b));
     });
     $('btn-hud-modal-close')?.addEventListener('click', close);
+    $('btn-hud-modal-x')?.addEventListener('click', close);
     modal.addEventListener('click', e => {
       if (e.target === modal) { close(); return; }
+      const tip = e.target.closest?.('[data-hud-tip]');
+      if (tip) {
+        const k = tip.dataset.hudTip;
+        if (_tips.has(k)) _tips.delete(k); else _tips.add(k);
+        tip.focus({ preventScroll: true });
+        _paint(true);
+        return;
+      }
       const g = e.target.closest?.('[data-hud-go]');
       if (g) { const v = g.dataset.hudGo; close(); if (typeof go === 'function') go(v); }
     });
   }
 
-  return { init, open, close, refresh, isOpen, pickaxeModel, coinsModel, num };
+  return { init, open, close, refresh, isOpen, pickaxeModel, coinsModel, bonusItems, num };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = HudSheets;

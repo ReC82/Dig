@@ -159,6 +159,13 @@ test('joueur : un bonus par TYPE possédé, doubles sans effet, rien sans souven
   // Exemplaire reçu d'un AUTRE type (échange #93) : son bonus s'ajoute
   ins.run(NOV.id, b.id, uid, 't81-b', other);
   assert.deepStrictEqual([...new Set(se.forPlayer(uid).bonuses.map(x => x.source.itemId))].sort(), [a.id, b.id].sort());
+  // #108 : noms et icônes des SEULS types possédés (fiche « Ta pioche ») ; aucun souvenir inconnu révélé
+  const labels = se.labelsFor(se.forPlayer(uid).bonuses);
+  assert.deepStrictEqual(Object.keys(labels).sort(), [`${NOV.id}/${a.id}`, `${NOV.id}/${b.id}`].sort());
+  assert.strictEqual(labels[`${NOV.id}/${a.id}`].names.fr, a.names.fr);
+  assert.ok(labels[`${NOV.id}/${a.id}`].eventNames.fr && labels[`${NOV.id}/${a.id}`].icon);
+  assert.deepStrictEqual(se.labelsFor([]), {});
+  assert.deepStrictEqual(se.labelsFor(se.forPlayer(null).bonuses), {});
   // Aucun souvenir, invité, événement test possédé : rien
   assert.deepStrictEqual(se.forPlayer(other).bonuses, []);
   assert.deepStrictEqual(se.forPlayer(null).bonuses, []);

@@ -246,6 +246,29 @@ function forPlayer(userId) {
   return { enabled: true, version: VERSION, versionV2: VERSION_V2, caps: CAPS, stacking: STACKING, bonuses };
 }
 
+/**
+ * Noms et icônes des souvenirs POSSÉDÉS qui portent un effet (#108, fiche « Ta pioche ») : clé
+ * 'événement/objet' → { icon, names, eventIcon, eventNames }. Seuls les types déjà détenus par le joueur
+ * sont décrits (aucun souvenir inconnu révélé) ; jamais d'image de brouillon ni de donnée d'administration.
+ */
+function labelsFor(bonuses) {
+  const keys = new Set((bonuses || []).filter(b => b && b.source && b.source.eventId).map(b => `${b.source.eventId}/${b.source.itemId}`));
+  const out = {};
+  if (!keys.size) return out;
+  try {
+    for (const ev of _publicEvents()) {
+      let evNames = null;
+      for (const it of _items(ev.id)) {
+        const k = `${ev.id}/${it.id}`;
+        if (!keys.has(k)) continue;
+        evNames ??= _json(ev.names, {});
+        out[k] = { icon: String(it.icon || '🎁').slice(0, 16), names: _json(it.names, {}), eventIcon: String(ev.icon || '🎉').slice(0, 16), eventNames: evNames };
+      }
+    }
+  } catch (_) { /* tables absentes : la fiche retombe sur la description de l'effet */ }
+  return out;
+}
+
 function _trophyBonuses(userId) {
   if (!userId) return [];
   try { return require('./weeklyTrophies').bonuses(userId); } catch (_) { return []; }
@@ -577,5 +600,5 @@ function adminView() {
   };
 }
 
-module.exports = { init, sync, mode, setMode, forPlayer, playerTotals, diagnostics, calendarEffects, familyOf, STACKING, effectForItem, effectMap, catalog, simulate, profileGain, adminView,
+module.exports = { init, sync, mode, setMode, forPlayer, labelsFor, playerTotals, diagnostics, calendarEffects, familyOf, STACKING, effectForItem, effectMap, catalog, simulate, profileGain, adminView,
   EffectError, BAREME, BAREME_V2_EXTRAS, VERSION, VERSION_V2, CAPS, MODE_KEY, PROFILES, CAT_NAMES, chargeSession, chargeSaveTable, rawSums };
