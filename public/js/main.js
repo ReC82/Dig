@@ -1975,8 +1975,11 @@ function renderCollection() {
  */
 function _weeklyRewardTile(g, n) {
   const total = g.items.length;
+  // Trophée attribué par le serveur (#100) : seulement à un 7/7 réel ; il fait foi même si cet onglet n'a pas
+  // encore reçu un objet tiré par le serveur (réinjecté à la prochaine lecture de la sauvegarde)
+  const trophy = _weeklyTrophy(g.series);
+  if (trophy) n = total;
   const done = total > 0 && n >= total;
-  const trophy = done ? _weeklyTrophy(g.series) : null;
   const tile = document.createElement('button');
   tile.type = 'button';
   tile.className = `weekly-reward${done ? ' done' : ' locked'}${trophy ? ' unlocked' : ''}`;
@@ -2024,8 +2027,11 @@ function _weeklyTrophy(series) {
 /** Fiche de la case « Récompense secrète » : règle seule avant 7/7, contenu réel seulement une fois débloqué. */
 function showWeeklyRewardSheet(g, n, opener) {
   const total = g.items.length;
+  // Trophée attribué par le serveur (#100) : seulement à un 7/7 réel ; il fait foi même si cet onglet n'a pas
+  // encore reçu un objet tiré par le serveur (réinjecté à la prochaine lecture de la sauvegarde)
+  const trophy = _weeklyTrophy(g.series);
+  if (trophy) n = total;
   const done = total > 0 && n >= total;
-  const trophy = done ? _weeklyTrophy(g.series) : null;
   const season = g.series.seasonId != null ? Collection.SEASONS[g.series.seasonId] : null;
   const lang = I18n.getCurrent();
   _openItemSheet({
