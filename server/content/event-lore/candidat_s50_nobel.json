@@ -1,0 +1,110 @@
+{
+  "eventId": "candidat_s50_nobel",
+  "_note": "#112 (06/12/2026) — sources NobelPrize.org relues le 06/12/2026 (pages chargées, motivations citées). Candidat non publié.",
+  "items": {
+    "nobel_testament_alfred": {
+      "refDate": "12-10",
+      "historicDate": "1895-11-27",
+      "sourceUrl": "https://www.nobelprize.org/alfred-nobel/alfred-nobels-will/",
+      "sourceTitle": "NobelPrize.org — The will (Alfred Nobel)",
+      "verified": true,
+      "explains": {
+        "fr": "27 novembre 1895 : Alfred Nobel signe à Paris son dernier testament et lègue l'essentiel de sa fortune à cinq prix (physique, chimie, physiologie ou médecine, littérature, paix). Il meurt le 10 décembre 1896 ; les premiers prix sont remis le 10 décembre 1901.",
+        "en": "27 November 1895: Alfred Nobel signs his last will in Paris, leaving most of his fortune to five prizes (physics, chemistry, physiology or medicine, literature, peace). He dies on 10 December 1896; the first prizes are awarded on 10 December 1901.",
+        "nl": "27 november 1895: Alfred Nobel ondertekent in Parijs zijn laatste testament en laat het grootste deel van zijn fortuin na aan vijf prijzen (natuurkunde, scheikunde, fysiologie of geneeskunde, literatuur, vrede). Hij sterft op 10 december 1896; de eerste prijzen worden uitgereikt op 10 december 1901.",
+        "es": "27 de noviembre de 1895: Alfred Nobel firma en París su último testamento y deja la mayor parte de su fortuna a cinco premios (física, química, fisiología o medicina, literatura y paz). Muere el 10 de diciembre de 1896; los primeros premios se entregan el 10 de diciembre de 1901."
+      }
+    },
+    "nobel_plaque_rayons_x": {
+      "refDate": "12-10",
+      "historicDate": "1901-12-10",
+      "sourceUrl": "https://www.nobelprize.org/prizes/physics/1901/rontgen/facts/",
+      "sourceTitle": "NobelPrize.org — Wilhelm Conrad Röntgen, Facts",
+      "verified": true,
+      "explains": {
+        "fr": "10 décembre 1901 : premier prix Nobel de physique pour l'Allemand Wilhelm Conrad Röntgen, récompensé pour la découverte des rayons qui portent son nom. Les rayons X deviennent vite un outil pour examiner l'intérieur du corps.",
+        "en": "10 December 1901: the first Nobel Prize in Physics goes to Germany's Wilhelm Conrad Röntgen for discovering the rays later named after him. X-rays quickly became a tool to examine the inside of the body.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor natuurkunde gaat naar de Duitser Wilhelm Conrad Röntgen, voor de ontdekking van de stralen die naar hem genoemd zijn. Röntgenstralen worden al snel een middel om de binnenkant van het lichaam te bekijken.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de Física es para el alemán Wilhelm Conrad Röntgen, por descubrir los rayos que llevan su nombre. Los rayos X pronto sirvieron para examinar el interior del cuerpo."
+      }
+    },
+    "nobel_fiole_osmose": {
+      "refDate": "12-10",
+      "historicDate": "1901-12-10",
+      "sourceUrl": "https://www.nobelprize.org/prizes/chemistry/1901/hoff/facts/",
+      "sourceTitle": "NobelPrize.org — Jacobus H. van 't Hoff, Facts",
+      "verified": true,
+      "explains": {
+        "fr": "10 décembre 1901 : premier prix Nobel de chimie pour le Néerlandais Jacobus H. van 't Hoff, récompensé pour la découverte des lois de la dynamique chimique et de la pression osmotique dans les solutions.",
+        "en": "10 December 1901: the first Nobel Prize in Chemistry goes to the Dutchman Jacobus H. van 't Hoff for discovering the laws of chemical dynamics and osmotic pressure in solutions.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor scheikunde gaat naar de Nederlander Jacobus H. van 't Hoff, voor de ontdekking van de wetten van de chemische dynamica en de osmotische druk in oplossingen.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de Química es para el neerlandés Jacobus H. van 't Hoff, por descubrir las leyes de la dinámica química y la presión osmótica en las disoluciones."
+      }
+    },
+    "nobel_ampoule_serum": {
+      "refDate": "12-10",
+      "historicDate": "1901-12-10",
+      "sourceUrl": "https://www.nobelprize.org/prizes/medicine/1901/behring/facts/",
+      "sourceTitle": "NobelPrize.org — Emil von Behring, Facts",
+      "verified": true,
+      "explains": {
+        "fr": "10 décembre 1901 : premier prix Nobel de physiologie ou médecine pour l'Allemand Emil von Behring, pour ses travaux sur la sérothérapie, en particulier contre la diphtérie : « une arme victorieuse contre la maladie et la mort ».",
+        "en": "10 December 1901: the first Nobel Prize in Physiology or Medicine goes to Germany's Emil von Behring for his work on serum therapy, especially against diphtheria: “a victorious weapon against illness and deaths”.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor fysiologie of geneeskunde gaat naar de Duitser Emil von Behring, voor zijn werk aan serumtherapie, vooral tegen difterie: „een zegevierend wapen tegen ziekte en dood”.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de Fisiología o Medicina es para el alemán Emil von Behring, por sus trabajos sobre la sueroterapia, sobre todo contra la difteria: «un arma victoriosa contra la enfermedad y la muerte»."
+      }
+    },
+    "nobel_manuscrit_poete": {
+      "refDate": "12-10",
+      "historicDate": "1901-12-10",
+      "sourceUrl": "https://www.nobelprize.org/prizes/literature/1901/prudhomme/facts/",
+      "sourceTitle": "NobelPrize.org — Sully Prudhomme, Facts",
+      "verified": true,
+      "explains": {
+        "fr": "10 décembre 1901 : premier prix Nobel de littérature pour le poète français Sully Prudhomme, salué pour une poésie « d'un idéalisme élevé » et d'une « perfection artistique », alliant le cœur et l'intelligence.",
+        "en": "10 December 1901: the first Nobel Prize in Literature goes to the French poet Sully Prudhomme, praised for poetry of “lofty idealism” and “artistic perfection”, combining heart and intellect.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor literatuur gaat naar de Franse dichter Sully Prudhomme, geprezen om poëzie van „verheven idealisme” en „artistieke perfectie”, die hart en verstand verenigt.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de Literatura es para el poeta francés Sully Prudhomme, elogiado por una poesía de «elevado idealismo» y «perfección artística», que une corazón e intelecto."
+      }
+    },
+    "nobel_insigne_croix_rouge": {
+      "refDate": "12-10",
+      "historicDate": "1901-12-10",
+      "sourceUrl": "https://www.nobelprize.org/prizes/peace/1901/dunant/facts/",
+      "sourceTitle": "NobelPrize.org — Henry Dunant, Facts",
+      "verified": true,
+      "explains": {
+        "fr": "10 décembre 1901 : le premier prix Nobel de la paix est partagé. Une moitié revient au Suisse Henry Dunant, fondateur du Comité international de la Croix-Rouge, après avoir vu les blessés de la bataille de Solferino en 1859.",
+        "en": "10 December 1901: the first Nobel Peace Prize is shared. One half goes to the Swiss Henry Dunant, founder of the International Committee of the Red Cross, who had seen the wounded of the Battle of Solferino in 1859.",
+        "nl": "10 december 1901: de eerste Nobelprijs voor de vrede wordt gedeeld. De ene helft gaat naar de Zwitser Henry Dunant, oprichter van het Internationaal Comité van het Rode Kruis, die in 1859 de gewonden van de slag bij Solferino had gezien.",
+        "es": "10 de diciembre de 1901: el primer Premio Nobel de la Paz se comparte. La mitad es para el suizo Henry Dunant, fundador del Comité Internacional de la Cruz Roja, que había visto a los heridos de la batalla de Solferino en 1859."
+      }
+    },
+    "nobel_rameau_paix": {
+      "refDate": "12-10",
+      "historicDate": "1901-12-10",
+      "sourceUrl": "https://www.nobelprize.org/prizes/peace/1901/passy/facts/",
+      "sourceTitle": "NobelPrize.org — Frédéric Passy, Facts",
+      "verified": true,
+      "explains": {
+        "fr": "10 décembre 1901 : l'autre moitié du premier prix Nobel de la paix va au Français Frédéric Passy, pour une vie consacrée aux conférences de paix, à la diplomatie et à l'arbitrage. Le rameau n'est ici qu'un symbole de son combat.",
+        "en": "10 December 1901: the other half of the first Nobel Peace Prize goes to the Frenchman Frédéric Passy, for a lifetime of work for peace conferences, diplomacy and arbitration. The branch is only a symbol of his cause.",
+        "nl": "10 december 1901: de andere helft van de eerste Nobelprijs voor de vrede gaat naar de Fransman Frédéric Passy, voor een leven lang werk voor vredesconferenties, diplomatie en arbitrage. De tak is hier enkel een symbool van zijn strijd.",
+        "es": "10 de diciembre de 1901: la otra mitad del primer Premio Nobel de la Paz es para el francés Frédéric Passy, por toda una vida dedicada a las conferencias de paz, la diplomacia y el arbitraje. La rama es solo un símbolo de su lucha."
+      }
+    },
+    "nobel_premiere_medaille": {
+      "refDate": "12-10",
+      "historicDate": "1901-12-10",
+      "sourceUrl": "https://www.nobelprize.org/prizes/facts/nobel-prize-facts/",
+      "sourceTitle": "NobelPrize.org — Nobel Prize facts",
+      "verified": true,
+      "explains": {
+        "fr": "Le 10 décembre 1901, les premiers prix Nobel sont remis à Stockholm et à Christiania (aujourd'hui Oslo), cinq ans jour pour jour après la mort d'Alfred Nobel.",
+        "en": "On 10 December 1901, the first Nobel Prizes were awarded in Stockholm and in Christiania (now Oslo), five years to the day after Alfred Nobel's death.",
+        "nl": "Op 10 december 1901 werden de eerste Nobelprijzen uitgereikt in Stockholm en in Christiania (nu Oslo), precies vijf jaar na de dood van Alfred Nobel.",
+        "es": "El 10 de diciembre de 1901 se entregaron los primeros premios Nobel en Estocolmo y en Christiania (hoy Oslo), cinco años exactos después de la muerte de Alfred Nobel."
+      }
+    }
+  }
+}
