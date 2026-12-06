@@ -593,7 +593,7 @@ SHA sur `develop` : `b2135a3` (merge de `feature/38-badges-succes`, commit `2cc2
 ### Données reprises (rétroattribution prouvée uniquement)
 - Blocs manuels validés : repris des classements persistés (`season_rankings`, somme des saisons de MIN(validés, déclarés)) — 5 joueurs ; ils servent aussi de référence pour détecter la prochaine journée active (pas de journée offerte).
 - Saisons, podiums, victoires : `season_standings` figés (éligible, rang attribué).
-- Les badges correspondants sont attribués à la **prochaine sauvegarde** de chaque joueur (notification groupée). Exemple vérifié sur une copie de la base : le compte le plus actif reçoit 17 nouveaux badges, dont « Champion de la semaine » et « Quintuple champion » (6 saisons gagnées sur les classements officiels, souvent avec 1 ou 2 joueurs classés — voir question 2).
+- Les badges correspondants sont attribués à la **prochaine sauvegarde** de chaque joueur (notification groupée). Exemple vérifié sur une copie de la base : le compte le plus actif reçoit 23 nouveaux badges, dont « Champion de la semaine » et « Quintuple champion » (6 saisons gagnées sur les classements officiels, souvent avec 1 ou 2 joueurs classés — voir question 2).
 
 ### Changements (fichiers)
 - `server/badges.js` : 6 conditions (`blocks_of_family`, `manual_blocks`, `streak_days`, `seasons_played`, `season_podiums`, `season_wins`), catégories `serie`/`competition`, lot 2 (`SEED_V2`, publié une seule fois via `badge_meta.seeded_v2`, brouillons activés seulement s'ils n'ont jamais été touchés dans le panel), journée active/série, paliers (`tier`, `group`) et résumé de série dans la vue joueur, badges épinglés (`setPinned`, 3 max), notifications renvoyées jusqu'à 100.
