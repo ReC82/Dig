@@ -1052,6 +1052,13 @@
    "by": "claude-opus-5-5 (session #25, relu)",
    "at": "2026-11-06T18:13:49.876Z"
   },
+  "badges.active_days": {
+   "text": "Giorni attivi: {n}",
+   "src": "1707a0ff824c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
   "badges.archived": {
    "text": "Ritirato",
    "src": "b7ec3a1ce2d2",
@@ -1065,6 +1072,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #38, relu)",
    "at": "2026-11-04T15:31:00.481Z"
+  },
+  "badges.cat.competition": {
+   "text": "Stagioni",
+   "src": "1885b7fff83c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
   },
   "badges.cat.evenement": {
    "text": "Evento",
@@ -1101,12 +1115,33 @@
    "by": "claude-opus-5-5 (session #38, relu)",
    "at": "2026-11-04T15:31:00.481Z"
   },
+  "badges.cat.serie": {
+   "text": "Serie di giorni",
+   "src": "12ec026edba3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.cat_count": {
+   "text": "{n} / {total}",
+   "src": "01f0ea3581da",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
   "badges.category": {
    "text": "Categoria",
    "src": "4e9402180f2a",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #38, relu)",
    "at": "2026-11-04T15:31:00.481Z"
+  },
+  "badges.cond.blocks_of_family": {
+   "text": "{block}: blocchi rotti ≥ {n}",
+   "src": "a3056a121ad8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
   },
   "badges.cond.blocks_of_type": {
    "text": "{block}: blocchi rotti ≥ {n}",
@@ -1136,6 +1171,13 @@
    "by": "claude-opus-5-5 (session #38, relu)",
    "at": "2026-11-04T15:31:00.481Z"
   },
+  "badges.cond.manual_blocks": {
+   "text": "Blocchi rotti a mano ≥ {n}",
+   "src": "b6a6e7018edc",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
   "badges.cond.max_depth": {
    "text": "Profondità ≥ {n} m",
    "src": "16434e124403",
@@ -1149,6 +1191,34 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #38, relu)",
    "at": "2026-11-04T15:31:00.481Z"
+  },
+  "badges.cond.season_podiums": {
+   "text": "Podi di stagione ≥ {n}",
+   "src": "125fb1fc3f35",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.cond.season_wins": {
+   "text": "Stagioni vinte ≥ {n}",
+   "src": "3738db875d87",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.cond.seasons_played": {
+   "text": "Stagioni in classifica ≥ {n}",
+   "src": "ab23da3be73f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.cond.streak_days": {
+   "text": "Giorni di fila ≥ {n}",
+   "src": "d3d7c8865d1f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
   },
   "badges.count": {
    "text": "{n} / {total} ottenuti",
@@ -1192,6 +1262,34 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "badges.family.gemme": {
+   "text": "Gemme",
+   "src": "3be328cf5d25",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.family.minerai": {
+   "text": "Minerali",
+   "src": "d69ef1f0c96b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.family.pierre": {
+   "text": "Pietra",
+   "src": "dad08b9dd198",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.family.terre": {
+   "text": "Terra",
+   "src": "5737e7bba06b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
   "badges.hidden": {
    "text": "Badge segreto",
    "src": "4d465b232c18",
@@ -1227,6 +1325,20 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "badges.latest_title": {
+   "text": "Ultimo badge ottenuto",
+   "src": "3ee6345f2986",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.less": {
+   "text": "Nascondi i livelli successivi",
+   "src": "a547d488a10e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
   "badges.loading": {
    "text": "Caricamento dei badge…",
    "src": "e2b32f01136c",
@@ -1241,12 +1353,54 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "badges.more": {
+   "text": "Vedi i {n} livelli successivi",
+   "src": "cc3fe7e5ab59",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.next_title": {
+   "text": "Prossimi obiettivi",
+   "src": "384c3ec23794",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
   "badges.open": {
    "text": "Vedi il badge {name}",
    "src": "5e4ffa51033e",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #38, relu)",
    "at": "2026-11-04T15:31:00.481Z"
+  },
+  "badges.pin": {
+   "text": "📌 Fissa nel mio profilo",
+   "src": "96bf5b7e1bc9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.pin_limit": {
+   "text": "Al massimo tre badge fissati: togline prima uno.",
+   "src": "12227a7ff679",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.pinned_tag": {
+   "text": "📌 Fissato",
+   "src": "b93e27562ee2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.pinned_title": {
+   "text": "I miei badge fissati ({n}/{max})",
+   "src": "acad56645f16",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
   },
   "badges.progress": {
    "text": "{value} / {target}",
@@ -1269,6 +1423,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "badges.see_in_profile": {
+   "text": "Vedi i miei badge e successi nel Profilo",
+   "src": "73a9d874fc61",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
   "badges.status_earned": {
    "text": "Ottenuto",
    "src": "865bcd472bfa",
@@ -1283,12 +1444,68 @@
    "by": "claude-opus-5-5 (session #38, relu)",
    "at": "2026-11-04T15:31:00.481Z"
   },
+  "badges.streak_best": {
+   "text": "Record: {n}",
+   "src": "97ca0ab6a7d1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.streak_current": {
+   "text": "Serie: {n} giorno/i di fila",
+   "src": "39216e8d9086",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.streak_since": {
+   "text": "Serie seguita dal {date}.",
+   "src": "054acb83c86d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.streak_title": {
+   "text": "Serie di giorni",
+   "src": "12ec026edba3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.streak_today_ok": {
+   "text": "Oggi è contato ✓",
+   "src": "940fa7e2227f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
+  "badges.streak_today_todo": {
+   "text": "Rompi almeno un blocco a mano oggi per far durare la tua serie.",
+   "src": "b8344045950f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
+  },
   "badges.toast": {
    "text": "Badge sbloccato: {name}!",
    "src": "30b7faddcfd3",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #38, relu)",
    "at": "2026-11-04T15:31:00.481Z"
+  },
+  "badges.toast_many": {
+   "text": "{n} nuovi badge sbloccati! Li trovi nel tuo profilo.",
+   "src": "4301323fb886",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T01:07:28.386Z"
+  },
+  "badges.unpin": {
+   "text": "Togli dai miei badge fissati",
+   "src": "4ce79e001911",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
   },
   "beta.banner": {
    "text": "🧪 BETA — gioco in sviluppo",
@@ -3738,11 +3955,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.badges.short": {
-   "text": "I badge segnano le tappe dei tuoi progressi. Sono onorifici: non danno monete, gemme né punti. Li trovi nella scheda {tab_collection} e nel tuo profilo.",
-   "src": "39b498fd3934",
+   "text": "I badge segnano le tappe dei tuoi progressi. Sono onorifici: non danno monete, gemme né punti. Li trovi nel tuo profilo, alla voce «Badge e successi», insieme alla tua serie di giorni consecutivi.",
+   "src": "d04989ca11af",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
   },
   "help.topics.badges.title": {
    "text": "Badge",
@@ -5553,6 +5770,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #63, relu)",
    "at": "2026-11-04T18:21:40.239Z"
+  },
+  "profile.season_title": {
+   "text": "Stagione",
+   "src": "db9cef872dd5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #38)",
+   "at": "2026-12-06T00:49:47.732Z"
   },
   "profile.stat_blocks": {
    "text": "Blocchi distrutti",

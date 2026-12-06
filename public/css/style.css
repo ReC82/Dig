@@ -3623,6 +3623,28 @@ header {
   margin: 6px 6px 0 0;
 }
 
+/* Profil → Badges et succès (05/12) : paliers colorés, série de jours, sous-titres, favoris */
+.badge-card.tier-1 { border-left: 4px solid #b87333; }
+.badge-card.tier-2 { border-left: 4px solid #b8c2cc; }
+.badge-card.tier-3 { border-left: 4px solid var(--gold); }
+.badge-card.tier-4 { border-left: 4px solid #2dd4bf; }
+.badge-card.tier-5 { border-left: 4px solid #c084fc; }
+.badge-tag-pin { color: var(--gold); border-color: rgba(245, 197, 24, 0.4); }
+.badges-subtitle { font-size: 0.78rem; font-weight: 700; color: var(--text); margin: 14px 0 8px; }
+.badges-cat { margin-top: 6px; }
+.badges-more { margin: 2px 0 6px; }
+.badge-streak {
+  background: var(--surface); border: 1px solid rgba(245, 197, 24, 0.3); border-radius: 14px;
+  padding: 12px 14px; margin: 4px 0 6px; text-align: center;
+}
+.badge-streak-main { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.badge-streak-flame { font-size: 1.8rem; line-height: 1; }
+.badge-streak-n { font-size: 1.05rem; font-weight: 800; color: var(--gold); }
+.badge-streak-sub { font-size: 0.74rem; color: var(--text); opacity: 0.85; margin-top: 4px; }
+.badge-streak-since { font-size: 0.66rem; color: var(--muted); margin-top: 4px; }
+#find-modal-extra .fm-action { margin-top: 10px; }
+.profile-badges-section .settings-section-label { display: flex; align-items: center; gap: 6px; }
+
 /* Aperçu d'emblème généré dans l'atelier (#41, ?logo=media:…) : emblème + mot « DIG! ». */
 #game-logo.logo-preview-emblem { display: flex; align-items: center; gap: 6px; line-height: 1; font-size: 1.9rem; }
 #game-logo.logo-preview-emblem img { height: 38px; width: 38px; }

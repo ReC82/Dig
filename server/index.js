@@ -1111,6 +1111,17 @@ app.post('/api/me/badges/seen', limit.save, (req, res) => {
   } catch (err) { console.error('[POST /api/me/badges/seen]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
 });
 
+// Badges épinglés (favoris, 3 au plus, badges obtenus seulement) : mis en avant dans le Profil.
+app.post('/api/me/badges/pin', limit.save, (req, res) => {
+  try {
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    res.json({ ok: true, ...badges.setPinned(req.session.userId, req.body?.id, req.body?.pinned === true) });
+  } catch (err) {
+    if (err instanceof badges.BadgeError) return res.status(err.status).json({ error: err.message, details: err.details });
+    console.error('[POST /api/me/badges/pin]', err); res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+
 function badgeRoute(label, fn) {
   return (req, res) => {
     try { res.json(fn(req)); }

@@ -57,7 +57,19 @@ test.before(() => {
   badges.init();
   season = db.getActiveSeason();
   assert.ok(season, 'saison active du seed');
+  // Ces tests portent sur le moteur d'origine : le lot 2 (05/12, test/badges-v2-38.test.js) est remis
+  // dans l'état de la première série (désactivé) pour garder des attributions lisibles.
+  const off = db.getDb().prepare("UPDATE badges SET status = 'inactive' WHERE id = ?");
+  for (const b of badges.SEED_V2) off.run(b.id);
+  for (const id of badges.V2_ACTIVATE) off.run(id);
 });
+
+/** Blocs cassés à la main et validés au classement (#73) : base des journées actives depuis le lot 2. */
+function setManual(userId, n, seasonId = season.id) {
+  db.getDb().prepare(`INSERT INTO season_rankings (season_id, user_id, manual_blocks, effective_manual_blocks) VALUES (?, ?, ?, ?)
+      ON CONFLICT(season_id, user_id) DO UPDATE SET manual_blocks = excluded.manual_blocks, effective_manual_blocks = excluded.effective_manual_blocks`)
+    .run(seasonId, userId, n, n);
+}
 
 test.after(() => {
   db.getDb().close();
@@ -65,8 +77,9 @@ test.after(() => {
 });
 
 test('première série : seuls « 100 m » et « pierre ×100 » sont actifs ; init idempotent sans écraser l\'admin', () => {
-  const list = badges.listBadges();
+  const list = badges.listBadges().filter(b => badges.SEED.some(x => x.id === b.id));
   assert.strictEqual(list.length, badges.SEED.length);
+  assert.strictEqual(badges.listBadges().length, badges.SEED.length + badges.SEED_V2.length);
   assert.deepStrictEqual(list.filter(b => b.status === 'active').map(b => b.id).sort(), ['pierre_100', 'profondeur_100']);
   const stone = list.find(b => b.id === 'pierre_100');
   assert.strictEqual(stone.condition, 'blocks_of_type');
@@ -74,7 +87,7 @@ test('première série : seuls « 100 m » et « pierre ×100 » sont actifs ; i
   for (const b of list) for (const l of ['fr', 'en', 'nl']) assert.ok(b.names[l] && b.descriptions[l], `${b.id} ${l}`);
   badges.setStatus('profondeur_1000', 'archived');
   badges.init();
-  assert.strictEqual(badges.listBadges().length, badges.SEED.length);
+  assert.strictEqual(badges.listBadges().length, badges.SEED.length + badges.SEED_V2.length);
   assert.strictEqual(badges.getBadgeRow('profondeur_1000').status, 'archived');
   badges.setStatus('profondeur_1000', 'inactive');
 });
@@ -156,9 +169,12 @@ test('compteur remis à zéro côté client : nouvelle référence, aucun crédi
 test('total, coffres, types distincts et jours de jeu (Europe/Brussels)', () => {
   const u = newUser();
   setAccepted(u, 40);
+  setManual(u, 10);
   save(u, { terre_meuble: 10, pierre: 5, vieille_caisse: 2, coffre_bois: 1 }, T0);
+  setManual(u, 15);
   save(u, { terre_meuble: 12, pierre: 5, vieille_caisse: 2, coffre_bois: 1 }, T0 + 3600e3);   // même jour
   setAccepted(u, 60);
+  setManual(u, 16);
   save(u, { terre_meuble: 13, pierre: 5, vieille_caisse: 2, coffre_bois: 1 }, T0 + 86400e3);  // lendemain
   save(u, { terre_meuble: 13, pierre: 5, vieille_caisse: 2, coffre_bois: 1 }, T0 + 2 * 86400e3); // rien de miné
   const s = stats(u);
@@ -328,10 +344,10 @@ test('client : compteur par type, section Badges, textes FR/EN/NL, rendu échapp
   const saveJs = fs.readFileSync(path.join(ROOT, 'public/js/save.js'), 'utf8');
   assert.match(main, /GameState\.stats\.minedByType\[minedId\]/);
   assert.match(main, /badgesEarned/);
-  assert.match(html, /id="badges-panel"/);
+  assert.match(main, /'<div id="badges-panel" aria-live="polite"><\/div>'/, 'panneau des badges : Profil (décision du 05/12)');
   assert.match(saveJs, /minedByType/);
   assert.strictEqual((i18n.match(/toast: '(Badge débloqué|Badge unlocked|Badge vrijgespeeld|Insignia desbloqueada)/g) || []).length, 4);
-  const fn = main.slice(main.indexOf('async function renderBadges'), main.indexOf('// ── Rendu collection'));
+  const fn = main.slice(main.indexOf('function _badgeCardHtml'), main.indexOf('// ── Rendu collection'));
   for (const field of ['name', 'desc', 'b.icon']) assert.ok(fn.includes(`escapeHtml(${field})`), field);
 });
 
@@ -352,7 +368,7 @@ test('recette #38-C/E : critère traduit dans toutes les langues, fiche au clic,
   const sheet = main.slice(main.indexOf('function _openItemSheet'), main.indexOf('// ── Rendu quotidien'));
   assert.ok(!/innerHTML\s*=\s*[^'`]/.test(sheet.replace("rarity.innerHTML = '';", '')), 'fiche : texte seul');
   assert.match(main, /class="badge-card[^"]*" data-badge=/);
-  assert.match(main, /showBadgeSheet\(b, card\)/);
+  assert.match(main, /showBadgeSheet\(b, card[,)]/);
   assert.match(main, /'\/api\/me\/badges\/seen'/);
   assert.match(main, /showAchievement\('🏅', t\('badges\.toast'/);
 });

@@ -492,7 +492,6 @@ function switchView(viewId) {
     renderCollection();
     renderEvents();
     renderRelics();
-    renderBadges();
     // Badge : effacer seulement si aucune relique n'est désormais abordable/améliorable
     if (!Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) clearNavBadge('collection');
   }
@@ -1221,8 +1220,8 @@ function _badgeText(map) {
 /** Critère d'un badge dans la langue du joueur (recette #38-C) : « Depth ≥ 100 m », « Profondeur ≥ 100 m »… */
 function badgeCriterionText(c) {
   if (!c || !c.condition) return '';
-  const type = c.blockId && typeof Blocks !== 'undefined' ? Blocks.byId(c.blockId) : null;
-  const block = type ? Blocks.displayName(type) : (c.blockId || '');
+  const type = c.condition === 'blocks_of_type' && c.blockId && typeof Blocks !== 'undefined' ? Blocks.byId(c.blockId) : null;
+  const block = c.condition === 'blocks_of_family' ? t(`badges.family.${c.blockId}`) : (type ? Blocks.displayName(type) : (c.blockId || ''));
   const key = `badges.cond.${c.condition}`;
   return I18n.has(key) || I18n.has(key, 'fr') ? t(key, { n: Number(c.threshold).toLocaleString(I18n.intl()), block }) : '';
 }
@@ -1236,13 +1235,17 @@ function badgeCriterionText(c) {
 const _badgeToasted = new Set();
 function _onBadgesEarned(list) {
   const fresh = list.filter(b => b && typeof b.id === 'string' && !_badgeToasted.has(b.id));
-  fresh.forEach((b, i) => {
-    _badgeToasted.add(b.id);
-    setTimeout(() => showAchievement('🏅', t('badges.toast', { name: _badgeText(b.names) || b.id }), 'success'), i * 600);
-  });
+  fresh.forEach(b => _badgeToasted.add(b.id));
+  if (fresh.length > 3) {
+    // Plusieurs badges d'un coup (paliers repris des données déjà prouvées) : un seul message, pas une rafale
+    showAchievement('🏅', t('badges.toast_many', { n: fresh.length }), 'success');
+  } else {
+    fresh.forEach((b, i) => setTimeout(() => showAchievement('🏅', t('badges.toast', { name: _badgeText(b.names) || b.id }), 'success'), i * 600));
+  }
   const ids = list.map(b => b && b.id).filter(id => typeof id === 'string');
   if (ids.length) _apiFetch('POST', '/api/me/badges/seen', { ids }).catch(() => {});   // échec : renvoyé à la prochaine sauvegarde
-  if (isViewActive('collection')) renderBadges();
+  if (isViewActive('profile')) renderBadges({ force: true });
+  else _badgesCache = null;   // prochain affichage du Profil : badges relus
 }
 
 // ── Événements mensuels (#56) ─────────────────────────────────────────────────
@@ -1644,59 +1647,130 @@ function _renderLore(box, lore) {
 }
 
 let _badgesReq = 0;
-async function renderBadges() {
+let _badgesCache = null;                 // { uid, at, data } — dernière vue /api/me/badges (partagée Profil)
+const _badgesOpenCats = new Set();       // catégories dépliées (« autres paliers »), gardées entre deux rendus
+const BADGE_CAT_ORDER = ['serie', 'fidelite', 'profondeur', 'minage', 'exploration', 'coffres', 'competition', 'evenement'];
+
+/** Charge la vue des badges (gardée une minute sauf `force`) ; null en cas d'échec. */
+async function _fetchBadges(force = false) {
+  const uid = _account?.id;
+  if (!force && _badgesCache?.uid === uid && Date.now() - _badgesCache.at < PROFILE_BADGES_TTL) return _badgesCache.data;
+  let res;
+  try { res = await _apiFetch('GET', '/api/me/badges'); } catch (_) { res = null; }
+  if (!res?.ok || uid !== _account?.id) return null;
+  _badgesCache = { uid, at: Date.now(), data: res.data };
+  const list = res.data.badges || [];
+  _profileBadges = { uid, at: Date.now(), earned: list.filter(b => b.earned).length, total: list.length };
+  return res.data;
+}
+
+function _badgeCardHtml(b, fmtDate, fmtNum) {
+  const name = b.hidden ? t('badges.hidden') : _badgeText(b.names);
+  const desc = b.hidden ? t('badges.hidden_desc') : _badgeText(b.descriptions);
+  const icon = b.image ? `<img src="${escapeHtml(b.image)}" alt="" width="40" height="40" loading="lazy">` : escapeHtml(b.icon);
+  let foot = '';
+  if (b.earned) foot = `<div class="badge-date">${escapeHtml(t('badges.earned_on', { date: fmtDate(b.earnedAt) }))}</div>`;
+  else if (b.progress) {
+    const pct = Math.round((b.progress.value / b.progress.target) * 100);
+    foot = `<div class="badge-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${b.progress.target}" aria-valuenow="${b.progress.value}"><span style="width:${pct}%"></span></div>`
+      + `<div class="badge-progress">${escapeHtml(t('badges.progress', { value: fmtNum(b.progress.value), target: fmtNum(b.progress.target) }))}</div>`;
+  }
+  const tags = (b.pinned ? `<span class="badge-tag badge-tag-pin">${escapeHtml(t('badges.pinned_tag'))}</span>` : '')
+    + (b.event && !b.earned && b.event.endsAt ? `<span class="badge-tag">${escapeHtml(t('badges.event_until', { date: fmtDate(b.event.endsAt) }))}</span>` : '')
+    + (b.archived ? `<span class="badge-tag">${escapeHtml(t('badges.archived'))}</span>` : '');
+  const tier = Math.min(5, Math.max(0, Number(b.tier) || 0));
+  return `<button type="button" class="badge-card${b.earned ? ' earned' : ''}${tier ? ` tier-${tier}` : ''}" data-badge="${escapeHtml(b.id)}" aria-label="${escapeHtml(t('badges.open', { name }))}">
+      <div class="badge-icon" aria-hidden="true">${icon}</div>
+      <div class="badge-body"><div class="badge-name">${escapeHtml(name)}</div>
+        <div class="badge-desc">${escapeHtml(desc)}</div>${tags}${foot}</div></button>`;
+}
+
+/**
+ * Profil → Badges et succès (décision du 05/12) : résumé (obtenus / total, série de jours, dernier badge,
+ * 3 prochains objectifs, favoris épinglés) puis les badges rangés par catégorie. Dans chaque famille de
+ * critère, seuls les paliers obtenus et le prochain palier sont affichés ; les suivants sont repliés.
+ */
+async function renderBadges({ force = false } = {}) {
   const el = document.getElementById('badges-panel');
   if (!el) return;
   if (!_account) { el.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.login'))}</p>`; return; }
   const req = ++_badgesReq;
   if (!el.dataset.loaded) el.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.loading'))}</p>`;
-  let res;
-  try { res = await _apiFetch('GET', '/api/me/badges'); } catch (_) { res = null; }
-  if (req !== _badgesReq) return;
-  if (!res || !res.ok) { el.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.error'))}</p>`; return; }
+  const data = await _fetchBadges(force);
+  if (req !== _badgesReq || !document.contains(el)) return;
+  const countEl = document.getElementById('profile-badges');
+  if (countEl) countEl.textContent = _profileBadgesText();
+  if (!data) { el.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.error'))}</p>`; return; }
   el.dataset.loaded = '1';
-  const { badges = [], activatedAt } = res.data;
-  _profileBadges = { uid: _account?.id, at: Date.now(), earned: badges.filter(b => b.earned).length, total: badges.length };
-  const lang = I18n.getCurrent();
+  const { badges = [], activatedAt, streak = null, activeDays = 0, maxPinned = 3 } = data;
+  const lang = I18n.intl();
   const fmtDate = iso => new Date(iso).toLocaleDateString(lang);
   const fmtNum  = n => Number(n).toLocaleString(lang);
-  const earned  = badges.filter(b => b.earned).length;
-  // Obtenus d'abord (plus récents en tête), puis à obtenir (les plus avancés en tête)
-  const sorted = [...badges].sort((a, b) => (b.earned - a.earned)
-    || (a.earned ? String(b.earnedAt).localeCompare(String(a.earnedAt))
-      : (b.progress.value / b.progress.target) - (a.progress.value / a.progress.target)));
-  const cards = sorted.map(b => {
-    const name = b.hidden ? t('badges.hidden') : _badgeText(b.names);
-    const desc = b.hidden ? t('badges.hidden_desc') : _badgeText(b.descriptions);
-    const icon = b.image ? `<img src="${escapeHtml(b.image)}" alt="" width="40" height="40" loading="lazy">` : escapeHtml(b.icon);
-    let foot = '';
-    if (b.earned) foot = `<div class="badge-date">${escapeHtml(t('badges.earned_on', { date: fmtDate(b.earnedAt) }))}</div>`;
-    else if (b.progress) {
-      const pct = Math.round((b.progress.value / b.progress.target) * 100);
-      foot = `<div class="badge-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${b.progress.target}" aria-valuenow="${b.progress.value}"><span style="width:${pct}%"></span></div>`
-        + `<div class="badge-progress">${escapeHtml(t('badges.progress', { value: fmtNum(b.progress.value), target: fmtNum(b.progress.target) }))}</div>`;
-    }
-    const tags = (b.event && !b.earned && b.event.endsAt ? `<span class="badge-tag">${escapeHtml(t('badges.event_until', { date: fmtDate(b.event.endsAt) }))}</span>` : '')
-      + (b.archived ? `<span class="badge-tag">${escapeHtml(t('badges.archived'))}</span>` : '');
-    return `<button type="button" class="badge-card${b.earned ? ' earned' : ''}" data-badge="${escapeHtml(b.id)}" aria-label="${escapeHtml(t('badges.open', { name }))}">
-      <div class="badge-icon" aria-hidden="true">${icon}</div>
-      <div class="badge-body"><div class="badge-name">${escapeHtml(name)}</div>
-        <div class="badge-desc">${escapeHtml(desc)}</div>${tags}${foot}</div></button>`;
-  }).join('');
-  el.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.count', { n: earned, total: badges.length }))}`
-    + (activatedAt ? ` · ${escapeHtml(t('badges.intro', { date: fmtDate(activatedAt) }))}` : '') + '</p>'
-    + (badges.length ? `<div class="badges-grid">${cards}</div>` : `<p class="badges-note">${escapeHtml(t('badges.empty'))}</p>`);
+  const earned  = badges.filter(b => b.earned);
+  const ratio = b => (b.progress ? b.progress.value / b.progress.target : 0);
+
+  // Résumé : série, dernier badge, prochains objectifs, favoris
+  // Décompte « n / total obtenus » : ligne #profile-badges juste au-dessus (pas répété ici)
+  let html = activatedAt ? `<p class="badges-note">${escapeHtml(t('badges.intro', { date: fmtDate(activatedAt) }))}</p>` : '';
+  if (streak) {
+    const flame = streak.current > 0 ? '🔥' : '🪨';
+    html += `<div class="badge-streak" role="group" aria-label="${escapeHtml(t('badges.streak_title'))}">
+      <div class="badge-streak-main"><span class="badge-streak-flame" aria-hidden="true">${flame}</span>
+        <span class="badge-streak-n">${escapeHtml(t('badges.streak_current', { n: fmtNum(streak.current) }))}</span></div>
+      <div class="badge-streak-sub">${escapeHtml(t('badges.streak_best', { n: fmtNum(streak.best) }))} · ${escapeHtml(t('badges.active_days', { n: fmtNum(activeDays) }))}</div>
+      <div class="badge-streak-sub">${escapeHtml(streak.today ? t('badges.streak_today_ok') : t('badges.streak_today_todo'))}</div>
+      ${streak.since ? `<div class="badge-streak-since">${escapeHtml(t('badges.streak_since', { date: fmtDate(streak.since) }))}</div>` : ''}
+    </div>`;
+  }
+  const pinned = earned.filter(b => b.pinned);
+  const latest = [...earned].sort((a, b) => String(b.earnedAt).localeCompare(String(a.earnedAt)))[0];
+  const next = badges.filter(b => !b.earned && !b.hidden && b.progress).sort((a, b) => ratio(b) - ratio(a) || a.progress.target - b.progress.target).slice(0, 3);
+  if (pinned.length) html += `<div class="badges-subtitle">${escapeHtml(t('badges.pinned_title', { n: pinned.length, max: maxPinned }))}</div><div class="badges-grid">${pinned.map(b => _badgeCardHtml(b, fmtDate, fmtNum)).join('')}</div>`;
+  if (latest) html += `<div class="badges-subtitle">${escapeHtml(t('badges.latest_title'))}</div><div class="badges-grid">${_badgeCardHtml(latest, fmtDate, fmtNum)}</div>`;
+  if (next.length) html += `<div class="badges-subtitle">${escapeHtml(t('badges.next_title'))}</div><div class="badges-grid">${next.map(b => _badgeCardHtml(b, fmtDate, fmtNum)).join('')}</div>`;
+
+  // Catalogue par catégorie : paliers obtenus + prochain palier de chaque famille ; suite repliée
+  const cats = [...new Set([...BADGE_CAT_ORDER, ...badges.map(b => b.category)])].filter(c => badges.some(b => b.category === c));
+  for (const cat of cats) {
+    const list = badges.filter(b => b.category === cat).sort((a, b) => (a.tier || 0) - (b.tier || 0));
+    const nextOf = new Map();
+    for (const b of list) if (!b.earned && b.group && !nextOf.has(b.group)) nextOf.set(b.group, b.id);
+    const main = list.filter(b => b.earned || !b.group || nextOf.get(b.group) === b.id);
+    const rest = list.filter(b => !main.includes(b));
+    const open = _badgesOpenCats.has(cat);
+    const label = I18n.has(`badges.cat.${cat}`, 'fr') ? t(`badges.cat.${cat}`) : cat;
+    html += `<div class="badges-cat"><div class="badges-subtitle">${escapeHtml(label)} · ${escapeHtml(t('badges.cat_count', { n: list.filter(b => b.earned).length, total: list.length }))}</div>`
+      + `<div class="badges-grid">${(open ? list : main).map(b => _badgeCardHtml(b, fmtDate, fmtNum)).join('')}</div>`
+      + (rest.length ? `<button type="button" class="profile-link badges-more" data-badges-cat="${escapeHtml(cat)}" aria-expanded="${open}">${escapeHtml(open ? t('badges.less') : t('badges.more', { n: rest.length }))}</button>` : '')
+      + '</div>';
+  }
+  if (!badges.length) html += `<p class="badges-note">${escapeHtml(t('badges.empty'))}</p>`;
+  el.innerHTML = html;
   el.querySelectorAll('.badge-card').forEach(card => card.addEventListener('click', () => {
     const b = badges.find(x => x.id === card.dataset.badge);
-    if (b) showBadgeSheet(b, card);
+    if (b) showBadgeSheet(b, card, { pinnedCount: pinned.length, maxPinned });
   }));
+  el.querySelectorAll('[data-badges-cat]').forEach(btn => btn.addEventListener('click', () => {
+    const c = btn.dataset.badgesCat;
+    if (_badgesOpenCats.has(c)) _badgesOpenCats.delete(c); else _badgesOpenCats.add(c);
+    renderBadges();
+  }));
+}
+
+/** Épingle / désépingle un badge obtenu (3 au plus), puis relit la vue. */
+async function _toggleBadgePin(b) {
+  let res;
+  try { res = await _apiFetch('POST', '/api/me/badges/pin', { id: b.id, pinned: !b.pinned }); } catch (_) { res = null; }
+  if (!res?.ok) { showAchievement('📌', t(res?.data?.details?.includes('pin_limit') ? 'badges.pin_limit' : 'badges.error'), 'warning'); return; }
+  document.getElementById('find-modal').hidden = true;
+  renderBadges({ force: true });
 }
 
 /** « Libellé : valeur » en français, « Label: value » ailleurs. */
 function _labelSep() { return I18n.getCurrent() === 'fr' ? '\u00a0: ' : ': '; }
 
 /** Fiche d'un badge au clic (recette #38-E) : même fenêtre que les objets de collection (#39). */
-function showBadgeSheet(b, opener) {
+function showBadgeSheet(b, opener, pins = null) {
   const fmtNum = n => Number(n).toLocaleString(I18n.intl());
   const fmtDay = iso => new Date(iso).toLocaleDateString(I18n.intl(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
   const extra = [];
@@ -1709,6 +1783,10 @@ function showBadgeSheet(b, opener) {
   if (b.event && !b.earned && b.event.endsAt) extra.push({ text: t('badges.event_until', { date: fmtDay(b.event.endsAt) }), note: true });
   if (b.archived) extra.push({ text: t('badges.archived'), note: true });
   extra.push({ text: t('badges.honorary'), note: true });
+  if (b.earned && pins) {
+    const full = !b.pinned && pins.pinnedCount >= pins.maxPinned;
+    extra.push({ action: { text: b.pinned ? t('badges.unpin') : (full ? t('badges.pin_limit') : t('badges.pin')), disabled: full, onClick: () => _toggleBadgePin(b) } });
+  }
   _openItemSheet({
     found: !b.hidden,
     image: b.image,
@@ -2045,6 +2123,14 @@ function _openItemSheet(o, opener) {
   const extra = $('find-modal-extra');
   extra.textContent = '';
   for (const line of o.extra || []) {
+    if (line.action) {   // bouton d'action de la fiche (épingler un badge)
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'profile-link fm-action';
+      btn.textContent = line.action.text; btn.disabled = !!line.action.disabled;
+      btn.addEventListener('click', line.action.onClick);
+      extra.appendChild(btn);
+      continue;
+    }
     const div = document.createElement('div');
     div.className = line.note ? 'fm-note' : 'fm-line';
     if (line.label) { const b = document.createElement('b'); b.textContent = `${line.label}${_labelSep()}`; div.appendChild(b); }
@@ -3919,12 +4005,15 @@ function renderProfile() {
       <dl class="profile-stats">${rows}</dl>
       <p class="profile-note">${t('profile.device_note')}</p>
     </section>
-    <section class="settings-section">
-      <div class="settings-section-label">${t('profile.rewards_title')}</div>
+    <section class="settings-section profile-badges-section" id="profile-badges-section" aria-labelledby="profile-badges-title">
+      <div class="settings-section-label" id="profile-badges-title">${t('badges.section')} ${DigHelp.tipHtml('badges')}</div>
       <p class="profile-line" id="profile-badges">${acc ? _profileBadgesText() : t('badges.login')}</p>
+      ${acc ? '<div id="badges-panel" aria-live="polite"></div>' : ''}
+    </section>
+    <section class="settings-section">
+      <div class="settings-section-label">${t('profile.season_title')}</div>
       ${pts}
       <div class="profile-links">
-        <button type="button" class="profile-link" data-profile-go="badges">${t('profile.btn_badges')} ›</button>
         <button type="button" class="profile-link" data-profile-go="season">${t('profile.btn_season')} ›</button>
       </div>
     </section>
@@ -3942,12 +4031,10 @@ function renderProfile() {
     const go = btn.dataset.profileGo;
     if (go === 'settings') { switchView('settings'); return; }
     if (go === 'season') { switchView('season'); return; }
-    switchView('collection');
-    document.getElementById('badges-panel')?.scrollIntoView({ block: 'start' });
   }));
   document.getElementById('btn-profile-back').addEventListener('click', () => switchView(_previousView));
 
-  if (acc && !(_profileBadges?.uid === acc.id && Date.now() - _profileBadges.at < PROFILE_BADGES_TTL)) _loadProfileBadges();
+  if (acc) renderBadges();   // une seule lecture /api/me/badges par PROFILE_BADGES_TTL (cache partagé)
   if (acc) _bindReferralCard(container);
   if (acc) _bindDiscordCard(container);
   if (acc && _discordStatus?.pendingFragments > 0) _collectDiscordFragments();
@@ -4209,20 +4296,6 @@ function _profileBadgesText() {
   if (!b || b.uid !== _account?.id) return t('badges.loading');
   if (b.error) return t('badges.error');
   return t('badges.count', { n: b.earned, total: b.total });
-}
-
-async function _loadProfileBadges() {
-  const req = ++_profileBadgesReq;
-  const uid = _account?.id;
-  let res;
-  try { res = await _apiFetch('GET', '/api/me/badges'); } catch (_) { res = null; }
-  if (req !== _profileBadgesReq || uid !== _account?.id) return;
-  const badges = res?.ok ? (res.data.badges || []) : null;
-  _profileBadges = badges
-    ? { uid, at: Date.now(), earned: badges.filter(b => b.earned).length, total: badges.length }
-    : { uid, at: 0, error: true };
-  const el = document.getElementById('profile-badges');
-  if (el && isViewActive('profile')) el.textContent = _profileBadgesText();
 }
 
 // ── Rendu paramètres ─────────────────────────────────────────────────────────
@@ -5589,6 +5662,11 @@ function _toggleHeaderView(viewId) {
 }
 document.getElementById('btn-settings').addEventListener('click', () => _toggleHeaderView('settings'));
 document.getElementById('btn-account').addEventListener('click', () => _toggleHeaderView('profile'));
+// Collection → lien secondaire vers Profil → Badges et succès (« Retour » ramène à la Collection)
+document.getElementById('btn-collection-badges')?.addEventListener('click', () => {
+  _toggleHeaderView('profile');
+  requestAnimationFrame(() => document.getElementById('profile-badges-section')?.scrollIntoView({ block: 'start' }));
+});
 
 // Reset
 elResetBtn.addEventListener('click', () => {
@@ -5660,7 +5738,7 @@ function init() {
     if (isViewActive('settings'))   renderSettings();
     if (isViewActive('profile'))    renderProfile();
     if (isViewActive('upgrades'))   { renderUpgrades(); renderShopChests(); renderQuests(); }
-    if (isViewActive('collection')) { renderCollection(); renderRelics(); renderBadges(); }
+    if (isViewActive('collection')) { renderCollection(); renderRelics(); }
     if (isViewActive('daily'))      renderDaily();
     if (isViewActive('shop'))       renderShop();
   });
