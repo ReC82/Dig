@@ -8,7 +8,8 @@
 
 ### 1. État réel
 
-_Voir la section « Déploiement » ci-dessous (complétée après la mise en ligne)._
+**Déployé en production (SHA `1642f7e`) — en attente de recette.**
+SHA sur `develop` : `1642f7e` (merge de `54a0920`, branche `feature/106-journal-minage`).
 
 ### 2. Audit (cause du problème signalé)
 
@@ -76,7 +77,18 @@ Fichiers : `public/js/eventToasts.js` (nouveau), `public/js/notifLog.js`, `publi
   sans clic capté ; gemme notée une fois ; aucun dégât noté ; Journal retrouve la gemme 30 s après ; heure
   affichée ; tient dans l'écran ; Échap ferme ; le bouton Journal ne compte aucun coup ; F5 sans doublon ;
   205 événements → 200 ; Effacer → message explicite ; **0 erreur console**.
-- `npm test` complet : voir la section Déploiement.
+- `npm test` complet : **1260/1260** sur la branche puis sur la release `1642f7e` (3 échecs au premier passage,
+  corrigés avant commit : 10 traductions du pilote italien manquantes, bouchon `_logMineEvent` dans
+  `test/monthly-events-discovery.test.js`). `npm run check` OK. `node scripts/check-player-changelog.js` : 19 valides.
+
+Procédure de test locale :
+
+```
+DB_FILE=test-106.sqlite PORT=3106 node server/index.js
+node --test test/mine-log-106.test.js test/notif-log.test.js
+DIG_E2E_BASE=http://127.0.0.1:3106 NODE_PATH=<playwright-core> node test/e2e/mine-log-106.e2e.js
+#   DIG_E2E_BURST_S=12 : rafale plus courte ; DIG_E2E_ONLY=mob,m320 : formats choisis
+```
 
 ### 5. Limites, impact sur les données
 
@@ -86,6 +98,30 @@ Fichiers : `public/js/eventToasts.js` (nouveau), `public/js/notifLog.js`, `publi
   l'interface). Un stockage serveur n'a pas été jugé indispensable.
 - Le PWA installé utilise les mêmes fichiers : pas de test séparé en mode installé.
 - Le « 30 s après » a été vérifié sur PC ; sur mobile l'attente du test est de 18 s (vidage de la file).
+
+### 6. Déploiement
+
+- SHA déployé : **`1642f7e`** (avance rapide de `main` 8ae0b9c → 1642f7e, `scripts/deploy.sh` de la release).
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261206-053511-pre-deploy-1642f7e.sqlite`.
+- Avant : copie de la base de production démarrée en mode production (port 3122) → `/health` OK,
+  `/api/version` = `1.0.0+1642f7e`, empreintes (lignes + hachage des colonnes) de `users`, `user_saves`,
+  `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** avant/après ; copie supprimée.
+- Après : dig.lodygames.com et dig.lodylands.com → 200, version `1.0.0+1642f7e` ; journal du service sans
+  erreur ; `pragma quick_check` = ok ; empreintes identiques à la sauvegarde pré-déploiement ; essai Chromium
+  en production (PC 1280×900 et 390×844, sans miner) : bouton Journal visible, volet ouvert, 0 erreur.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 8ae0b9c` + `sudo systemctl restart dig` (aucune
+  migration, aucun changement de dépendances).
+
+**Test fonctionnel à faire par le propriétaire (2 minutes, PC ou téléphone) :**
+
+1. Ouvre Dig (F5 si l'onglet était déjà ouvert) et mine **vite** pendant une trentaine de secondes.
+2. Attendu : les « −N » restent sur le bloc, peu nombreux ; quand un objectif, une trouvaille, une gemme ou un
+   bloc festif tombe, un encadré apparaît **en haut** (sur la ligne Pièces/Gemmes…) et reste ~5 s, sans gêner
+   les clics sur le bloc. Deux messages au plus ; un message répété affiche ×2, ×3.
+3. Une pastille jaune apparaît sur **📜 Journal** (au-dessus du bloc, à droite). Attends 30 s, touche-le :
+   le message est là, avec l'heure, filtre **⛏ Minage** ; **Tout** montre aussi les messages de compte.
+   Aucun dégât n'y figure. Un coffre ouvert y apparaît avec son contenu.
+4. F5 : le Journal est toujours là, sans doublon. (Il est propre à l'appareil et se vide à la déconnexion.)
 
 ### 7. Choix techniques faits seul
 
