@@ -1,4 +1,6 @@
 /**
+ * ⚠ Mise en page d'avant le 06/12 : titres, ligne « un seul exemplaire » et pastilles libellées ont été compactés
+ * (retour du propriétaire du 06/12). Essai à jour : test/e2e/collection-compact-39.e2e.js.
  * Essai navigateur #39 (décisions du propriétaire du 05/12, soir) — collection de la semaine :
  *  - plus de liens d'ancrage en tête de Collection ; ? d'aide à côté de « Collection de la semaine »
  *    (et de « Souvenirs du mois » si un événement est affiché), bulle fermée par ✕ / Échap / extérieur ;

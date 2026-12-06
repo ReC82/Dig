@@ -1835,8 +1835,9 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 #collection-grid {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
+#view-collection > #collection-header[hidden] { display: none; }
 
 /* Séries de collection (#39) */
 .collection-series-title,
@@ -1853,26 +1854,31 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 /* #39-N : titres « Collection de la semaine » / « Souvenirs du mois » + ? d'aide (05/12 : plus de repères d'ancrage) */
 .collection-week-head { display: flex; align-items: center; gap: 2px; margin: 0; }
 .collection-week-head .help-tip-btn { margin-left: 0; }
-.collection-week-unique { margin: -4px 0 8px; }
+/* Retour du 06/12 : UN titre (nom de la série + ? + saison discrète) au lieu de trois */
+.collection-week-bar { flex-wrap: wrap; column-gap: 2px; row-gap: 0; margin: 0 0 2px; }
+.collection-week-bar .collection-week-title { font-size: 0.92rem; font-weight: 800; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
+.collection-week-season { font-size: 0.66rem; color: var(--muted); margin-left: auto; white-space: nowrap; padding-left: 6px; align-self: center; }
 .collection-month-rule { margin: -4px 0 8px; }   /* #93 : légende des souvenirs du mois (×N) */
-/* Grande case « Récompense secrète » (05/12) : au-dessus des 7 cartes, hors compteur */
+/* Case « Récompense secrète » (05/12 ; mince depuis le retour du 06/12) : au-dessus des 7 cartes, hors légende,
+   seul endroit du compteur x/7. Cible tactile ≥ 44 px. */
 .weekly-reward {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; margin: 0 0 10px;
-  padding: 12px 14px; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 0 0 10px;
+  padding: 6px 12px 6px 8px; text-align: left; font: inherit; color: var(--text); cursor: pointer;
   background: linear-gradient(135deg, rgba(245,197,24,0.10), rgba(168,85,247,0.10)), var(--surface);
-  border: 2px dashed rgba(245,197,24,0.55); border-radius: 14px;
+  border: 1.5px dashed rgba(245,197,24,0.55); border-radius: 12px;
 }
 .weekly-reward.done { border-style: solid; border-color: rgba(245,197,24,0.85); }
 .weekly-reward:hover, .weekly-reward:focus-visible { border-color: var(--gold, #f5c518); }
-.weekly-reward-art { font-size: 2rem; line-height: 1; flex: 0 0 auto; width: 48px; height: 48px; display: grid; place-items: center;
-  border-radius: 12px; background: rgba(0,0,0,0.25); }
-.weekly-reward-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.weekly-reward-title { font-size: 0.9rem; font-weight: 800; }
-.weekly-reward-sub { font-size: 0.74rem; color: #c9c9d8; line-height: 1.35; }
-.weekly-reward-bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.10); overflow: hidden; }
+.weekly-reward:focus-visible { outline: 2px solid var(--gold, #f5c518); outline-offset: 2px; }
+.weekly-reward-art { font-size: 1.2rem; line-height: 1; flex: 0 0 auto; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 8px; background: rgba(0,0,0,0.25); }
+.weekly-reward-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.weekly-reward-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.weekly-reward-title { font-size: 0.82rem; font-weight: 800; }
+.weekly-reward-sub { font-size: 0.68rem; color: #c9c9d8; }
+.weekly-reward-bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.10); overflow: hidden; }
 .weekly-reward-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #f5c518, #a855f7); }
 .weekly-reward-count { flex: 0 0 auto; font-size: 1rem; font-weight: 800; color: var(--gold, #f5c518); font-variant-numeric: tabular-nums; }
-@media (max-width: 360px) { .weekly-reward { gap: 8px; padding: 10px; } .weekly-reward-art { width: 40px; height: 40px; font-size: 1.6rem; } }
 .collection-week-title { font-size: 0.8rem; font-weight: 700; color: var(--text); margin: 0; letter-spacing: 0.3px; }
 .collection-week-title:focus { outline: none; }
 .collection-week-none { margin: -8px 0 0; }
@@ -1948,14 +1954,29 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .find-card.has-rar:not(.found):hover, .find-card.has-rar:focus-visible { border-color: var(--rar); }
 .find-card.has-rar:not(.found) .find-icon { border-color: var(--rar); }
 .find-rar { font-size: 0.5rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; line-height: 1.1; color: var(--rar); }
-.rarity-summary { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 8px; padding: 0; }
-.rar-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 20px; font-size: 0.62rem; font-weight: 700;
-  border: 1px solid var(--rar); color: var(--rar); background: color-mix(in srgb, var(--rar) 12%, transparent); white-space: nowrap; }
-.rar-chip b { color: var(--text); font-weight: 800; }
-.rar-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rar); flex: none; }
-.rar-chip.rar-absent { border-style: dashed; color: #a3a9bb; background: none; }
-.rar-chip.rar-absent b { color: #a3a9bb; }
-@media (max-width: 360px) { .find-rar { font-size: 0.45rem; letter-spacing: 0; } .rar-chip { font-size: 0.58rem; padding: 2px 6px; } }
+.collection-rarity { display: flex; flex-wrap: wrap; align-items: center; }
+.collection-rarity > .rarity-summary { flex: 0 1 auto; }
+.collection-rarity > .rar-pop { flex: 1 0 100%; }
+/* Pastilles compactes (retour du 06/12) : point coloré + trouvés/total, raretés présentes seulement ; le nom est dans
+   l'intitulé accessible et dans la bulle. Bouton ≥ 44×36 px (pastille visuelle plus petite, centrée). */
+.rarity-summary { list-style: none; display: flex; flex-wrap: wrap; gap: 0 4px; margin: -2px 0 4px; padding: 0; }
+.rarity-summary > li { display: contents; }
+.rar-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 36px; padding: 0 2px;
+  background: none; border: 0; font: inherit; cursor: pointer; color: var(--rar); -webkit-tap-highlight-color: transparent; }
+.rar-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 800;
+  border: 1px solid var(--rar); background: color-mix(in srgb, var(--rar) 12%, transparent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rar-pill b { color: var(--text); font-weight: 800; }
+.rar-chip[aria-expanded="true"] .rar-pill { background: color-mix(in srgb, var(--rar) 30%, transparent); }
+.rar-chip:focus-visible { outline: none; }
+.rar-chip:focus-visible .rar-pill { outline: 2px solid var(--gold); outline-offset: 2px; }
+.rar-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rar); flex: none; }
+.rar-pop { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border);
+  font-size: 0.72rem; line-height: 1.35; color: var(--text); }
+.rar-pop-head { display: flex; align-items: center; gap: 6px; }
+.rar-pop-head strong { color: var(--rar); }
+.rar-pop-count { color: var(--muted); }
+.rar-pop-def { margin: 3px 0 0; color: #c9c9d8; }
+@media (max-width: 360px) { .find-rar { font-size: 0.45rem; letter-spacing: 0; } .rar-pill { font-size: 0.68rem; padding: 3px 7px; } }
 
 /* Fiche d'objet (#39) */
 #find-modal {

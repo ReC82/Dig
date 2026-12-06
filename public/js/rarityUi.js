@@ -3,7 +3,7 @@
  *
  * Partagé par la collection de la semaine (#39) et prévu pour l'événement mensuel (#56, même
  * décision du 05/12) afin d'éviter deux rendus divergents : mêmes classes CSS `.has-rar.rar-<rareté>`
- * (palette de `.rarity-badge`), même libellé accessible, même légende « trouvés / total ».
+ * (palette de `.rarity-badge`), même libellé accessible, mêmes pastilles compactes « • trouvés/total » (06/12).
  *
  * Règle : la RARETÉ d'un objet publié est publique, même pour une case « ? ». Rien d'autre n'est
  * révélé (nom, image, description, probabilité, conditions). Les totaux viennent de la VRAIE liste
@@ -40,28 +40,37 @@
   }
 
   /**
-   * Légende + mini-compte : une pastille par rareté « Rare 0/1 » (couleur ET texte), les raretés
-   * absentes de la série restent dans la légende, grisées, avec « — ».
-   * `t(key, vars)` traduit, `esc` échappe le HTML. Renvoie une chaîne HTML.
+   * Pastilles compactes (retour du propriétaire du 06/12) : une pastille par rareté PRÉSENTE dans la série,
+   * « point coloré + trouvés/total » sans libellé visible ; le nom de la rareté reste dans l'intitulé accessible
+   * (« Commun : 3 trouvé(s) sur 3 ») et dans la petite bulle ouverte au toucher (popoverHtml). Une rareté
+   * absente de la série n'est pas affichée. `t(key, vars)` traduit, `esc` échappe le HTML. Renvoie du HTML.
    */
   function summaryHtml(items, t, esc) {
-    const rows = counts(items);
-    const chips = rows.map(c => {
-      const label = t(i18nKey(c.rarity));
-      const absent = c.total === 0;
-      const aria = absent ? t('collection.rarity_none_aria', { rarity: label })
-        : t('collection.rarity_count_aria', { rarity: label, found: c.found, total: c.total });
-      return `<li class="rar-chip has-rar rar-${c.rarity}${absent ? ' rar-absent' : ''}" aria-label="${esc(aria)}" title="${esc(aria)}">`
-        + `<span class="rar-dot" aria-hidden="true"></span><span aria-hidden="true">${esc(label)} `
-        + `<b>${absent ? '—' : `${c.found}/${c.total}`}</b></span></li>`;
+    const chips = counts(items).filter(c => c.total > 0).map(c => {
+      const aria = t('collection.rarity_count_aria', { rarity: t(i18nKey(c.rarity)), found: c.found, total: c.total });
+      return `<li><button type="button" class="rar-chip has-rar rar-${c.rarity}${c.found >= c.total ? ' rar-full' : ''}"`
+        + ` data-rarity="${c.rarity}" data-found="${c.found}" data-total="${c.total}" aria-expanded="false" aria-label="${esc(aria)}">`
+        + `<span class="rar-pill" aria-hidden="true"><span class="rar-dot"></span><b>${c.found}/${c.total}</b></span></button></li>`;
     }).join('');
     return `<ul class="rarity-summary" aria-label="${esc(t('collection.rarity_summary'))}">${chips}</ul>`;
+  }
+
+  /** Définition brève de chaque rareté (clés littérales : contrôlées par les tests i18n). */
+  const DEF_KEYS = { commun: 'collection.rarity_def_commun', 'peu-commun': 'collection.rarity_def_peu_commun',
+    rare: 'collection.rarity_def_rare', epique: 'collection.rarity_def_epique', legendaire: 'collection.rarity_def_legendaire' };
+
+  /** Contenu de la petite bulle d'une pastille : nom de la rareté, trouvés / total, définition brève. */
+  function popoverHtml(rarity, found, total, t, esc) {
+    const r = normalize(rarity);
+    return `<div class="rar-pop-head has-rar rar-${r}"><span class="rar-dot" aria-hidden="true"></span>`
+      + `<strong>${esc(t(i18nKey(r)))}</strong> <span class="rar-pop-count">${esc(t('collection.rarity_pop_count', { found, total }))}</span></div>`
+      + `<p class="rar-pop-def">${esc(t(DEF_KEYS[r]))}</p>`;
   }
 
   /** Libellé accessible d'une carte : « À découvrir — rareté : Rare ». */
   function cardLabel(name, r, t) { return t('collection.rarity_aria', { name, rarity: t(i18nKey(r)) }); }
 
-  const RarityUi = { ORDER, normalize, i18nKey, cardClass, counts, summaryHtml, cardLabel };
+  const RarityUi = { ORDER, normalize, i18nKey, cardClass, counts, summaryHtml, popoverHtml, cardLabel };
   if (typeof module !== 'undefined' && module.exports) module.exports = RarityUi;
   else root.RarityUi = RarityUi;
 })(typeof window !== 'undefined' ? window : this);

@@ -52,7 +52,7 @@ test('rareté inconnue ou absente : repli « commun », jamais une classe arbitr
   assert.strictEqual(RarityUi.i18nKey('peu-commun'), 'rarity.peu_commun');
 });
 
-test('légende : couleur ET texte, libellés accessibles traduits, aucun nom d\'objet divulgué (FR/EN/NL/ES/IT)', () => {
+test('pastilles compactes (06/12) : point + x/y, nom de la rareté dans l\'intitulé et la bulle, aucun nom d\'objet divulgué (FR/EN/NL/ES/IT)', () => {
   const I18n = i18n();
   const items = s49.items.map(it => ({ rarity: it.rarity, found: it.id === 'carotte_ane_nicolas' }));
   const seen = new Set();
@@ -64,9 +64,22 @@ test('légende : couleur ET texte, libellés accessibles traduits, aucun nom d\'
       assert.ok(I18n.has(k, lang), `${lang} ${k}`);
     }
     const html = RarityUi.summaryHtml(items, t, esc);
-    assert.strictEqual((html.match(/<li /g) || []).length, 5, lang);
-    assert.match(html, /1\/3/); assert.match(html, /0\/2/); assert.match(html, /0\/1/);
-    assert.match(html, /rar-epique rar-absent/);
+    // Retour du propriétaire du 06/12 : raretés présentes seulement (S49 : pas d'épique), boutons ≥ cible tactile
+    assert.strictEqual((html.match(/<li>/g) || []).length, 4, lang);
+    assert.strictEqual((html.match(/<button type="button" class="rar-chip /g) || []).length, 4, lang);
+    assert.match(html, /<b>1\/3<\/b>/); assert.match(html, /<b>0\/2<\/b>/); assert.match(html, /<b>0\/1<\/b>/);
+    assert.doesNotMatch(html, /rar-epique|rar-absent|—/);
+    // Libellé « Commun », « Peu commun »… plus affiché en clair : seulement dans aria-label (jamais la couleur seule)
+    const visible = html.replace(/<[^>]+>/g, ' ');
+    for (const r of RarityUi.ORDER) assert.ok(!visible.includes(t(RarityUi.i18nKey(r))), `${lang} : libellé ${r} masqué`);
+    assert.match(html, /aria-expanded="false"/);
+    // Bulle : nom, trouvés / total, définition brève, traduits
+    for (const r of RarityUi.ORDER) {
+      const pop = RarityUi.popoverHtml(r, 1, 3, t, esc);
+      assert.ok(pop.includes(esc(t(RarityUi.i18nKey(r)))), `${lang} bulle ${r}`);
+      assert.ok(pop.includes('1/3'), `${lang} bulle compte`);
+      assert.ok(!/collection\.rarity_def|\{(found|total)\}/.test(pop), `${lang} bulle ${r} : définition traduite`);
+    }
     assert.ok(html.includes(esc(t('collection.rarity_count_aria', { rarity: t('rarity.commun'), found: 1, total: 3 }))), lang);
     assert.ok(!/\{(rarity|found|total)\}/.test(html), `${lang} : variables remplacées`);
     seen.add(html);

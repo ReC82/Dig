@@ -2323,12 +2323,54 @@
    "by": "claude-opus-5-5",
    "at": "2026-12-05T12:50:11.027Z"
   },
+  "collection.rarity_def_commun": {
+   "text": "La rarità più frequente: questi oggetti escono più spesso.",
+   "src": "9e1b36e89a1c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
+  },
+  "collection.rarity_def_epique": {
+   "text": "Molto raro: un bel ritrovamento.",
+   "src": "27919dde51ea",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
+  },
+  "collection.rarity_def_legendaire": {
+   "text": "La rarità più rara: un ritrovamento eccezionale.",
+   "src": "501156f56ffc",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
+  },
+  "collection.rarity_def_peu_commun": {
+   "text": "Un po' meno frequente di comune.",
+   "src": "3039fbc3ec72",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
+  },
+  "collection.rarity_def_rare": {
+   "text": "Più difficile da trovare: bisogna scavare di più.",
+   "src": "293115b94d04",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
+  },
   "collection.rarity_none_aria": {
    "text": "{rarity}: nessun oggetto in questa collezione",
    "src": "f4bcba1dda8b",
    "origin": "ai",
    "by": "claude-opus-5-5",
    "at": "2026-12-05T12:50:11.027Z"
+  },
+  "collection.rarity_pop_count": {
+   "text": "{found}/{total} trovati",
+   "src": "16b406377a7a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
   },
   "collection.rarity_summary": {
    "text": "Rarità della collezione: trovati / totale",
@@ -2365,6 +2407,20 @@
    "by": "claude-opus-5-5",
    "at": "2026-12-05T21:20:31.613Z"
   },
+  "collection.reward_done_short": {
+   "text": "Collezione completa!",
+   "src": "364d11456e05",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
+  },
+  "collection.reward_label": {
+   "text": "Ricompensa segreta",
+   "src": "1b78b0d60bc8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
+  },
   "collection.reward_locked": {
    "text": "Completa i {total} oggetti per sbloccarla",
    "src": "9df12278c6db",
@@ -2400,12 +2456,26 @@
    "by": "claude-opus-5-5",
    "at": "2026-12-05T21:20:31.613Z"
   },
+  "collection.reward_to_unlock": {
+   "text": "Da sbloccare",
+   "src": "12cf515f046b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
+  },
   "collection.reward_unlocked": {
    "text": "Sbloccata — collezione completa!",
    "src": "e3534ef5e7df",
    "origin": "ai",
    "by": "claude-opus-5-5",
    "at": "2026-12-05T21:20:31.613Z"
+  },
+  "collection.reward_unlocked_short": {
+   "text": "Sbloccata",
+   "src": "83b62b856449",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
   },
   "collection.series_origins": {
    "text": "Collezione delle origini",
@@ -4571,18 +4641,25 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.weekly.more1": {
-   "text": "La casella grande non conta nel totale e non si trova scavando.",
-   "src": "9cd25e79f8d7",
+   "text": "La casella « Ricompensa segreta » non conta nel totale e non si trova scavando.",
+   "src": "fdd48a03587b",
    "origin": "ai",
-   "by": "claude-opus-5-5",
-   "at": "2026-12-05T21:20:31.613Z"
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
+  },
+  "help.topics.weekly.more2": {
+   "text": "Ogni oggetto ha il suo giorno della settimana (indicato sulla sua casella), ma tutti e 7 si possono trovare ogni giorno, dal lunedì alla domenica. I pallini colorati contano gli oggetti trovati per rarità: toccane uno per vederne il nome.",
+   "src": "93a5eba053b9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
   },
   "help.topics.weekly.short": {
-   "text": "Ogni settimana (una stagione) ci sono 7 oggetti diversi da scoprire scavando, ciascuno in un solo esemplare: nessun doppione. Trovali tutti e 7 per sbloccare la ricompensa segreta della casella grande, svelata solo in quel momento. Gli oggetti vinti restano tuoi e si possono consultare anche dopo la fine della stagione.",
-   "src": "89f41ee5c669",
+   "text": "Ogni settimana (una stagione) ci sono 7 oggetti diversi da scoprire scavando, ciascuno in un solo esemplare: nessun doppione. Trovali tutti e 7 per sbloccare la ricompensa segreta, svelata solo in quel momento. Gli oggetti vinti restano tuoi e si possono consultare anche dopo la fine della stagione.",
+   "src": "e957ba801b96",
    "origin": "ai",
-   "by": "claude-opus-5-5",
-   "at": "2026-12-05T21:20:31.613Z"
+   "by": "claude-opus-5-5 (session #39, relu)",
+   "at": "2026-12-06T11:57:36.199Z"
   },
   "help.topics.weekly.title": {
    "text": "Collezione della settimana",
