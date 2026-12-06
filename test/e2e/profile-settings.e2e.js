@@ -47,7 +47,7 @@ const check = (tag, name, cond, extra = '') => { results.push(`${cond ? 'OK  ' :
     await tap('#btn-account');
     check(tag, 'A personne → Profil', await visible('view-profile') && !(await visible('view-settings')));
     const prof = await page.textContent('#view-profile');
-    check(tag, 'A Profil invité : titre, « Invité », progression', /Profil/.test(prof) && /Invité/.test(prof) && /Profondeur/.test(prof) && /Blocs détruits/.test(prof));
+    check(tag, 'A Profil invité : titre, « Invité », progression', /Aperçu/.test(prof) && /Invité/.test(prof) && /Profondeur/.test(prof) && /Blocs détruits/.test(prof));
     check(tag, 'A Profil sans réglage (pas de champ, pas de langue)', await page.$$eval('#view-profile input, #view-profile #lang-current, #view-profile #btn-account-logout', e => e.length) === 0);
     check(tag, 'A bouton Profil actif', await page.getAttribute('#btn-account', 'aria-current') === 'page' && !(await page.getAttribute('#btn-settings', 'aria-current')));
     await page.screenshot({ path: `${SHOTS}/63-${tag}-profil-invite.png`, fullPage: false });
@@ -83,17 +83,18 @@ const check = (tag, name, cond, extra = '') => { results.push(`${cond ? 'OK  ' :
     await page.waitForFunction(() => typeof _account !== 'undefined' && _account);
     badgeCalls = 0;
     await tap('#btn-account');
-    await page.waitForFunction(() => /obtenus/.test(document.getElementById('profile-badges')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => /badges/.test(document.querySelector('#badges-summary .bsum-count')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});   // #115 : carte courte
     const p2 = await page.textContent('#view-profile');
     check(tag, 'C pseudo affiché', p2.includes(name));
     check(tag, 'C « Membre depuis » (date d\'inscription)', /Membre depuis le \d+ \S+ \d{4}/.test(p2));
-    check(tag, 'C décompte des badges', /\d+ \/ \d+ obtenus/.test(p2), (await page.textContent('#profile-badges')));
+    check(tag, 'C décompte des badges', /\d+ \/ \d+ badges/.test(p2), (await page.textContent('#badges-summary')));
     check(tag, 'C e-mail absent du Profil', !p2.includes('@example.invalid'));
     await page.screenshot({ path: `${SHOTS}/63-${tag}-profil-connecte.png`, fullPage: true });
     await tap('#btn-profile-back');
     await tap('#btn-account');
     check(tag, 'C un seul appel badges pour deux ouvertures rapprochées', badgeCalls === 1, `${badgeCalls} appel(s)`);
-    await tap('.profile-to-settings');
+    await tap('#prof-tab-account');   // #115 : Compte → Paramètres du compte
+    await tap('#prof-row-settings');
     check(tag, 'C Profil → Paramètres du compte', await visible('view-settings'));
     check(tag, 'C déconnexion dans Paramètres', !!(await page.$('#view-settings #btn-account-logout')));
     await page.screenshot({ path: `${SHOTS}/63-${tag}-parametres.png`, fullPage: false });

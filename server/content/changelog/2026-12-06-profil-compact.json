@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-profil-compact",
+  "ticket": 115,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "👤",
+  "link": "profile",
+  "audience": "all",
+  "titles": {
+    "fr": "Profil plus court : Aperçu, Badges et Compte",
+    "en": "A shorter Profile: Overview, Badges and Account",
+    "nl": "Korter profiel: Overzicht, Badges en Account",
+    "es": "Perfil más corto: Resumen, Insignias y Cuenta"
+  },
+  "summaries": {
+    "fr": "Ton profil tient sur un écran : tes chiffres clés, tes badges épinglés et ton prochain objectif. Tous tes badges ont leur propre onglet avec des filtres, et tes comptes liés, l'invitation d'amis et les paramètres sont dans l'onglet Compte.",
+    "en": "Your profile fits on one screen: your key figures, your pinned badges and your next goal. All your badges have their own tab with filters, and linked accounts, inviting friends and settings are in the Account tab.",
+    "nl": "Je profiel past op één scherm: je belangrijkste cijfers, je vastgezette badges en je volgende doel. Al je badges hebben een eigen tabblad met filters, en gekoppelde accounts, vrienden uitnodigen en instellingen staan in het tabblad Account.",
+    "es": "Tu perfil cabe en una pantalla: tus cifras clave, tus insignias fijadas y tu siguiente objetivo. Todas tus insignias tienen su propia pestaña con filtros, y las cuentas vinculadas, invitar amigos y los ajustes están en la pestaña Cuenta."
+  }
+}

@@ -287,7 +287,7 @@ test('client et admin : Profil → Badges et succès, lien secondaire en Collect
   const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
   const i18n = fs.readFileSync(path.join(ROOT, 'public/js/i18n.js'), 'utf8');
   const adminHtml = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8');
-  const profile = main.slice(main.indexOf('function renderProfile()'), main.indexOf('// ── Compte Discord lié'));
+  const profile = main.slice(main.indexOf('// ── Rendu profil (#63'), main.indexOf('// ── Compte Discord lié'));
   assert.match(profile, /id="badges-panel"/, 'panneau des badges dans le Profil');
   assert.match(profile, /renderBadges\(\)/);
   assert.doesNotMatch(html, /id="badges-panel"/, 'plus de panneau complet dans la Collection');

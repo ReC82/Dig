@@ -4746,3 +4746,76 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .sb-row-fx { font-size: 0.74rem; color: #c9c9d8; overflow-wrap: anywhere; }
 .month-year-group { margin-top: 6px; }
 .month-year-group > summary.month-year { cursor: pointer; min-height: 36px; display: flex; align-items: center; margin: 4px 0; }
+
+/* ── Profil compact (#115) : Aperçu | Badges | Compte ───────────────────────
+   Sélecteur collé en haut (mêmes touches que la Collection #114) ; un seul panneau dans le DOM. */
+.prof-tabs { margin-bottom: 12px; }
+.prof-panel > .settings-section:first-child { margin-top: 0; }
+.profile-card { padding: 12px 14px; }
+.profile-card .profile-avatar { width: 46px; height: 46px; font-size: 1.25rem; }
+.profile-stats { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+@media (max-width: 359px) { .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.profile-stat { padding: 6px 8px; }
+.profile-stat dd.profile-stat-sub { margin: 1px 0 0; font-size: 0.64rem; font-weight: 500; color: var(--muted); }
+.profile-links .profile-link { flex: 1 1 auto; }
+/* Carte courte des badges (Aperçu) */
+.badges-summary { padding: 0 16px 8px; }
+.badges-summary .badges-note { text-align: left; margin: 0 0 6px; }
+.bsum-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; }
+.bsum-count { font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.bsum-streak { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+.bsum-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.bsum-label { font-size: 0.7rem; color: var(--muted); }
+.bsum-minis { display: flex; gap: 6px; }
+.badge-mini {
+  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.35rem; border-radius: 10px; cursor: pointer; padding: 0;
+  background: rgba(245, 197, 24, 0.10); border: 1px solid rgba(245, 197, 24, 0.45); color: inherit;
+}
+.badge-mini img { width: 32px; height: 32px; object-fit: contain; }
+.badge-mini:focus-visible, .bsum-next:focus-visible, .prof-row:focus-visible, .bcat-head:focus-visible, .bpanel-filter:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.bsum-next {
+  display: block; width: 100%; min-height: 44px; padding: 6px 10px; text-align: left; cursor: pointer;
+  font: inherit; color: var(--text); background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px;
+}
+.bsum-next-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.bsum-next-name { font-size: 0.82rem; font-weight: 700; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.bsum-next-val { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bsum-next .badge-bar { display: block; margin-top: 5px; }
+/* Vue dédiée Badges */
+.bpanel-streak { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.03); }
+.bpanel-streak-main { font-weight: 800; font-size: 0.9rem; }
+.bpanel-streak-sub { font-size: 0.72rem; color: var(--muted); }
+.bpanel-filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 8px; }
+.bpanel-filter {
+  min-height: 44px; min-width: 0; padding: 4px; border-radius: 10px; cursor: pointer;
+  font: inherit; font-size: 0.76rem; font-weight: 700; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--border); overflow-wrap: anywhere;
+}
+.bpanel-filter.is-active { color: var(--text); border-color: rgba(245, 197, 24, 0.7); background: rgba(245, 197, 24, 0.12); }
+.bpanel-search { width: 100%; box-sizing: border-box; margin: 0 0 10px; min-height: 44px; }
+.bcat-head {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; cursor: pointer;
+  font: inherit; color: var(--text); text-align: left;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.bcat-name { flex: 1 1 auto; font-weight: 700; font-size: 0.84rem; min-width: 0; overflow-wrap: anywhere; }
+.bcat-count { font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bcat-chev { color: var(--gold); }
+.badges-cat .badges-grid { margin-top: 8px; }
+.bpanel-intro { margin-top: 12px; }
+/* Compte : une ligne par entrée, sous-vues Discord / parrainage */
+.prof-rows { display: flex; flex-direction: column; gap: 6px; }
+.prof-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; cursor: pointer;
+  font: inherit; color: var(--text); text-align: left;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+}
+.prof-row:hover { background: rgba(255,255,255,0.06); }
+.prof-row-ico { font-size: 1.25rem; width: 1.6em; text-align: center; flex-shrink: 0; }
+.prof-row-main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.prof-row-title { font-weight: 700; font-size: 0.88rem; }
+.prof-row-state { font-size: 0.74rem; color: var(--muted); overflow-wrap: anywhere; }
+.prof-row-chev { color: var(--gold); font-size: 1.2rem; }
+.prof-sub-back { margin: 0 0 10px; }
+.prof-panel { margin-bottom: 12px; }

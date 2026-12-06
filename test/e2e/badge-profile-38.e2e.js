@@ -1,4 +1,7 @@
 /**
+ * ⚠️ Mise en page remplacée par #115 (Profil en onglets Aperçu | Badges | Compte) : parcours à jour dans
+ * test/e2e/profile-compact-115.e2e.js. Gardé pour l’historique du lot 2 des badges (sélecteurs d’avant #115).
+ *
  * Parcours Chromium réels du lot 2 des badges (décision du propriétaire du 05/12/2026), PC 1280×900 et
  * smartphone 390×844, langue FR :
  *  A. Profil → Badges et succès : série de jours (en cours, record, jours actifs, « suivi depuis »), dernier badge,

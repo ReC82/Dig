@@ -85,6 +85,8 @@ const snowflake = (days, n) => String(((BigInt(Date.now() - days * 86400000) - 1
 
     // A. Carte non liée
     await tap('#btn-account');
+    await tap('#prof-tab-account');   // #115 : Compte → Comptes liés (sous-vue)
+    await tap('#prof-row-discord');
     await page.waitForSelector('#discord-card');
     const card = await page.textContent('#discord-card');
     check(tag, 'A carte « Comptes liés » + Discord non lié', /Comptes liés/.test(card) && /Discord/.test(card) && /Non lié/.test(card), card.slice(0, 120));
@@ -123,6 +125,8 @@ const snowflake = (days, n) => String(((BigInt(Date.now() - days * 86400000) - 1
     await page.reload();
     await page.waitForSelector('#block-name:not(:empty)');
     await tap('#btn-account');
+    await tap('#prof-tab-account');
+    await tap('#prof-row-discord');
     await page.waitForSelector('#btn-discord-refresh');
     fake.user = { ...fake.user, global_name: `Renommé ${tag}` };
     await Promise.all([page.waitForURL(u => String(u).startsWith(BASE) && !String(u).includes('discord='), { timeout: 15000 }), tap('#btn-discord-refresh')]);

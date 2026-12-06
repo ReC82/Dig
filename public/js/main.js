@@ -461,13 +461,14 @@ const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings' };
 
 /**
  * @param {string} viewId
- * @param {object} [opts]  Collection (#114) : `collectionTab` ('week' | 'events' | 'relics') ouvre cette vue,
+ * @param {object} [opts]  Profil (#115) : `profileTab`, `profileSub`. Collection (#114) : `collectionTab` ('week' | 'events' | 'relics') ouvre cette vue,
  *   `eventId` ouvre ce mois ; `keepCollectionTab` (retour d'une vue de l'en-tête) garde l'onglet en cours.
  *   Sans option, Collection s'ouvre toujours sur « Semaine » (décision du propriétaire du 06/12).
  */
 function switchView(viewId, opts = {}) {
   if (!opts || typeof opts !== 'object') opts = {};
   if (viewId !== 'collection') _leaveCollectionTab();
+  if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu, entrée d'historique retirée
   if (viewId !== 'season') _goGiftShop = false;   // guide des boutiques : intention abandonnée
   if (viewId !== 'dig' && typeof DigInstall !== 'undefined') DigInstall.hide();   // invitation #96 : écran de minage seulement
   // Les vues de l'en-tête ne touchent pas la nav : l'onglet d'origine reste actif pour le retour
@@ -521,7 +522,8 @@ function switchView(viewId, opts = {}) {
     renderSettings();
   }
   if (viewId === 'profile') {
-    renderProfile();
+    // #115 : Aperçu par défaut ; `profileTab` ('badges' | 'account') et `profileSub` ('discord' | 'referral')
+    renderProfile({ tab: opts.profileTab || 'overview', sub: opts.profileSub || null });
   }
 }
 
@@ -1899,9 +1901,16 @@ const _badgesOpenCats = new Set();       // catégories dépliées (« autres pa
 const BADGE_CAT_ORDER = ['serie', 'fidelite', 'profondeur', 'minage', 'exploration', 'coffres', 'competition', 'evenement'];
 
 /** Charge la vue des badges (gardée une minute sauf `force`) ; null en cas d'échec. */
+let _badgesInflight = null;   // { uid, p } — lecture en cours, partagée par les rendus simultanés (#115)
 async function _fetchBadges(force = false) {
   const uid = _account?.id;
   if (!force && _badgesCache?.uid === uid && Date.now() - _badgesCache.at < PROFILE_BADGES_TTL) return _badgesCache.data;
+  if (!force && _badgesInflight?.uid === uid) return _badgesInflight.p;
+  const p = _fetchBadgesNow(uid);
+  _badgesInflight = { uid, p };
+  try { return await p; } finally { if (_badgesInflight?.p === p) _badgesInflight = null; }
+}
+async function _fetchBadgesNow(uid) {
   let res;
   try { res = await _apiFetch('GET', '/api/me/badges'); } catch (_) { res = null; }
   if (!res?.ok || uid !== _account?.id) return null;
@@ -1933,66 +1942,162 @@ function _badgeCardHtml(b, fmtDate, fmtNum) {
 }
 
 /**
- * Profil → Badges et succès (décision du 05/12) : résumé (obtenus / total, série de jours, dernier badge,
- * 3 prochains objectifs, favoris épinglés) puis les badges rangés par catégorie. Dans chaque famille de
- * critère, seuls les paliers obtenus et le prochain palier sont affichés ; les suivants sont repliés.
+ * Badges et succès (#38), refonte compacte #115 (retour du propriétaire du 06/12) :
+ * - Profil → Aperçu : UNE carte courte (#badges-summary) — décompte, série de minage, 3 épinglés ou le
+ *   dernier badge, UN prochain objectif avec sa barre, accès « Voir mes badges » ;
+ * - Profil → Badges (#badges-panel) : vue dédiée, filtres Obtenus / En cours / Tous, recherche, catégories
+ *   repliées (aucune carte pré-affichée) ; dans une catégorie ouverte, seuls les paliers obtenus et le
+ *   prochain palier de chaque famille, les suivants repliés. Règles d'attribution et données inchangées.
  */
-async function renderBadges({ force = false } = {}) {
-  const el = document.getElementById('badges-panel');
-  if (!el) return;
-  if (!_account) { el.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.login'))}</p>`; return; }
-  const req = ++_badgesReq;
-  if (!el.dataset.loaded) el.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.loading'))}</p>`;
-  const data = await _fetchBadges(force);
-  if (req !== _badgesReq || !document.contains(el)) return;
-  const countEl = document.getElementById('profile-badges');
-  if (countEl) countEl.textContent = _profileBadgesText();
-  if (!data) { el.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.error'))}</p>`; return; }
-  el.dataset.loaded = '1';
-  const { badges = [], activatedAt, streak = null, activeDays = 0, maxPinned = 3 } = data;
-  const lang = I18n.intl();
-  const fmtDate = iso => new Date(iso).toLocaleDateString(lang);
-  const fmtNum  = n => Number(n).toLocaleString(lang);
-  const earned  = badges.filter(b => b.earned);
-  const ratio = b => (b.progress ? b.progress.value / b.progress.target : 0);
+const BADGE_FILTERS = ['earned', 'progress', 'all'];
+let _badgesFilter = 'all';
+let _badgesQuery = '';
+const _badgesMoreCats = new Set();      // catégories dont les paliers suivants sont dépliés
 
-  // Résumé : série, dernier badge, prochains objectifs, favoris
-  // Décompte « n / total obtenus » : ligne #profile-badges juste au-dessus (pas répété ici)
-  let html = activatedAt ? `<p class="badges-note">${escapeHtml(t('badges.intro', { date: fmtDate(activatedAt) }))}</p>` : '';
-  if (streak) {
-    const flame = streak.current > 0 ? '🔥' : '🪨';
-    html += `<div class="badge-streak" role="group" aria-label="${escapeHtml(t('badges.streak_title'))}">
-      <div class="badge-streak-main"><span class="badge-streak-flame" aria-hidden="true">${flame}</span>
-        <span class="badge-streak-n">${escapeHtml(t('badges.streak_current', { n: fmtNum(streak.current) }))}</span></div>
-      <div class="badge-streak-sub">${escapeHtml(t('badges.streak_best', { n: fmtNum(streak.best) }))} · ${escapeHtml(t('badges.active_days', { n: fmtNum(activeDays) }))}</div>
-      <div class="badge-streak-sub">${escapeHtml(streak.today ? t('badges.streak_today_ok') : t('badges.streak_today_todo'))}</div>
-      ${streak.since ? `<div class="badge-streak-since">${escapeHtml(t('badges.streak_since', { date: fmtDate(streak.since) }))}</div>` : ''}
-    </div>`;
+function _badgesFmt() {
+  const lang = I18n.intl();
+  return { fmtDate: iso => new Date(iso).toLocaleDateString(lang), fmtNum: n => Number(n).toLocaleString(lang) };
+}
+const _badgeRatio = b => (b.progress ? b.progress.value / b.progress.target : 0);
+/** Prochains objectifs : badges visibles non obtenus, les plus avancés d'abord. */
+function _badgesNext(badges) {
+  return badges.filter(b => !b.earned && !b.hidden && b.progress)
+    .sort((a, b) => _badgeRatio(b) - _badgeRatio(a) || a.progress.target - b.progress.target);
+}
+function _badgeMiniHtml(b) {
+  const name = b.hidden ? t('badges.hidden') : _badgeText(b.names);
+  const icon = b.image ? `<img src="${escapeHtml(b.image)}" alt="" width="32" height="32" loading="lazy">` : escapeHtml(b.icon);
+  return `<button type="button" class="badge-mini${b.earned ? ' earned' : ''}" data-badge="${escapeHtml(b.id)}" aria-label="${escapeHtml(t('badges.open', { name }))}" title="${escapeHtml(name)}"><span aria-hidden="true">${icon}</span></button>`;
+}
+
+async function renderBadges({ force = false } = {}) {
+  const summary = document.getElementById('badges-summary');
+  const el = document.getElementById('badges-panel');
+  if (!summary && !el) return;
+  if (!_account) {
+    for (const box of [summary, el]) if (box) box.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.login'))}</p>`;
+    return;
   }
+  const req = ++_badgesReq;
+  for (const box of [summary, el]) if (box && !box.dataset.loaded) box.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.loading'))}</p>`;
+  const data = await _fetchBadges(force);
+  if (req !== _badgesReq) return;
+  _renderProfileManualTile(data);
+  const s = document.getElementById('badges-summary');
+  const p = document.getElementById('badges-panel');
+  if (!data) { for (const box of [s, p]) if (box) box.innerHTML = `<p class="badges-note">${escapeHtml(t('badges.error'))}</p>`; return; }
+  if (s) _renderBadgesSummary(s, data);
+  if (p) _renderBadgesPanel(p, data);
+  // #115 : retour sur l'Aperçu — la carte remplie rend sa hauteur à la vue, le défilement d'avant est ré-appliqué
+  if (s && _profPendingScroll !== null) {
+    const view = document.getElementById('view-profile');
+    if (view) view.scrollTop = _profPendingScroll;
+    _profPendingScroll = null;
+  }
+}
+
+/** Aperçu : une seule carte courte. */
+function _renderBadgesSummary(el, data) {
+  el.dataset.loaded = '1';
+  const { badges = [], streak = null, maxPinned = 3 } = data;
+  const { fmtNum } = _badgesFmt();
+  const earned = badges.filter(b => b.earned);
   const pinned = earned.filter(b => b.pinned);
   const latest = [...earned].sort((a, b) => String(b.earnedAt).localeCompare(String(a.earnedAt)))[0];
-  const next = badges.filter(b => !b.earned && !b.hidden && b.progress).sort((a, b) => ratio(b) - ratio(a) || a.progress.target - b.progress.target).slice(0, 3);
-  if (pinned.length) html += `<div class="badges-subtitle">${escapeHtml(t('badges.pinned_title', { n: pinned.length, max: maxPinned }))}</div><div class="badges-grid">${pinned.map(b => _badgeCardHtml(b, fmtDate, fmtNum)).join('')}</div>`;
-  if (latest) html += `<div class="badges-subtitle">${escapeHtml(t('badges.latest_title'))}</div><div class="badges-grid">${_badgeCardHtml(latest, fmtDate, fmtNum)}</div>`;
-  if (next.length) html += `<div class="badges-subtitle">${escapeHtml(t('badges.next_title'))}</div><div class="badges-grid">${next.map(b => _badgeCardHtml(b, fmtDate, fmtNum)).join('')}</div>`;
-
-  // Catalogue par catégorie : paliers obtenus + prochain palier de chaque famille ; suite repliée
-  const cats = [...new Set([...BADGE_CAT_ORDER, ...badges.map(b => b.category)])].filter(c => badges.some(b => b.category === c));
-  for (const cat of cats) {
-    const list = badges.filter(b => b.category === cat).sort((a, b) => (a.tier || 0) - (b.tier || 0));
-    const nextOf = new Map();
-    for (const b of list) if (!b.earned && b.group && !nextOf.has(b.group)) nextOf.set(b.group, b.id);
-    const main = list.filter(b => b.earned || !b.group || nextOf.get(b.group) === b.id);
-    const rest = list.filter(b => !main.includes(b));
-    const open = _badgesOpenCats.has(cat);
-    const label = I18n.has(`badges.cat.${cat}`, 'fr') ? t(`badges.cat.${cat}`) : cat;
-    html += `<div class="badges-cat"><div class="badges-subtitle">${escapeHtml(label)} · ${escapeHtml(t('badges.cat_count', { n: list.filter(b => b.earned).length, total: list.length }))}</div>`
-      + `<div class="badges-grid">${(open ? list : main).map(b => _badgeCardHtml(b, fmtDate, fmtNum)).join('')}</div>`
-      + (rest.length ? `<button type="button" class="profile-link badges-more" data-badges-cat="${escapeHtml(cat)}" aria-expanded="${open}">${escapeHtml(open ? t('badges.less') : t('badges.more', { n: rest.length }))}</button>` : '')
-      + '</div>';
+  const shown = pinned.length ? pinned : (latest ? [latest] : []);
+  const next = _badgesNext(badges)[0];
+  let html = `<div class="bsum-head"><span class="bsum-count">🏅 ${escapeHtml(t('badges.sum_count', { n: fmtNum(earned.length), total: fmtNum(badges.length) }))}</span>`;
+  if (streak) html += `<span class="bsum-streak" title="${escapeHtml(t('badges.streak_title'))}">${streak.current > 0 ? '🔥' : '🪨'} ${escapeHtml(t('badges.sum_streak', { n: fmtNum(streak.current) }))}</span>`;
+  html += '</div>';
+  if (shown.length) {
+    html += `<div class="bsum-row"><span class="bsum-label">${escapeHtml(pinned.length ? t('badges.sum_pinned', { n: pinned.length, max: maxPinned }) : t('badges.latest_title'))}</span>`
+      + `<span class="bsum-minis">${shown.map(_badgeMiniHtml).join('')}</span></div>`;
+  }
+  if (next) {
+    const pct = Math.round(_badgeRatio(next) * 100);
+    html += `<button type="button" class="bsum-next" data-badge="${escapeHtml(next.id)}" aria-label="${escapeHtml(t('badges.open', { name: _badgeText(next.names) }))}">
+      <span class="bsum-next-top"><span class="bsum-label">${escapeHtml(t('badges.sum_next'))}</span>
+        <span class="bsum-next-name">${escapeHtml(next.icon || '')} ${escapeHtml(_badgeText(next.names))}</span>
+        <span class="bsum-next-val">${escapeHtml(t('badges.progress', { value: fmtNum(next.progress.value), target: fmtNum(next.progress.target) }))}</span></span>
+      <span class="badge-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${next.progress.target}" aria-valuenow="${next.progress.value}"><span style="width:${pct}%"></span></span>
+    </button>`;
   }
   if (!badges.length) html += `<p class="badges-note">${escapeHtml(t('badges.empty'))}</p>`;
   el.innerHTML = html;
+  el.querySelectorAll('[data-badge]').forEach(btn => btn.addEventListener('click', () => {
+    const b = badges.find(x => x.id === btn.dataset.badge);
+    if (b) showBadgeSheet(b, btn, { pinnedCount: pinned.length, maxPinned });
+  }));
+}
+
+/** Vue dédiée Profil → Badges. */
+function _renderBadgesPanel(el, data) {
+  const first = !el.dataset.loaded;
+  el.dataset.loaded = '1';
+  const { badges = [], activatedAt, streak = null, activeDays = 0, maxPinned = 3 } = data;
+  const { fmtDate, fmtNum } = _badgesFmt();
+  const earned = badges.filter(b => b.earned);
+  const pinned = earned.filter(b => b.pinned);
+  const inProgress = badges.filter(b => !b.earned && !b.hidden);
+  const counts = { earned: earned.length, progress: inProgress.length, all: badges.length };
+  const keep = b => _badgesFilter === 'earned' ? b.earned : _badgesFilter === 'progress' ? (!b.earned && !b.hidden) : true;
+  // Focus conservé d'un rendu à l'autre (catégorie dépliée, filtre, recherche)
+  const active = document.activeElement;
+  const focusKey = active && el.contains(active)
+    ? (active.dataset.badgesCat ? `[data-badges-cat="${CSS.escape(active.dataset.badgesCat)}"]`
+      : active.dataset.badgesMore ? `[data-badges-more="${CSS.escape(active.dataset.badgesMore)}"]`
+      : active.dataset.badgesFilter ? `[data-badges-filter="${CSS.escape(active.dataset.badgesFilter)}"]`
+      : active.id === 'badges-search' ? '#badges-search' : null) : null;
+
+  let html = '';
+  if (streak) {
+    html += `<div class="bpanel-streak" role="group" aria-label="${escapeHtml(t('badges.streak_title'))}">
+      <span class="bpanel-streak-main">${streak.current > 0 ? '🔥' : '🪨'} ${escapeHtml(t('badges.streak_current', { n: fmtNum(streak.current) }))}</span>
+      <span class="bpanel-streak-sub">${escapeHtml(t('badges.streak_best', { n: fmtNum(streak.best) }))} · ${escapeHtml(t('badges.active_days', { n: fmtNum(activeDays) }))}</span>
+      <span class="bpanel-streak-sub">${escapeHtml(streak.today ? t('badges.streak_today_ok') : t('badges.streak_today_todo'))}</span>
+    </div>`;
+  }
+  html += `<div class="bpanel-filters" role="group" aria-label="${escapeHtml(t('badges.show_aria'))}">${BADGE_FILTERS.map(f =>
+    `<button type="button" class="bpanel-filter${f === _badgesFilter ? ' is-active' : ''}" data-badges-filter="${f}" aria-pressed="${f === _badgesFilter}">${escapeHtml(t(`badges.show_${f}`, { n: fmtNum(counts[f]) }))}</button>`).join('')}</div>`;
+  html += `<input type="search" class="account-input bpanel-search" id="badges-search" value="${escapeHtml(_badgesQuery)}" placeholder="${escapeHtml(t('badges.search'))}" aria-label="${escapeHtml(t('badges.search'))}" autocomplete="off" enterkeyhint="search">`;
+
+  const q = _badgesQuery.trim().toLocaleLowerCase();
+  if (q) {
+    const hits = badges.filter(b => keep(b) && !b.hidden && `${_badgeText(b.names)} ${_badgeText(b.descriptions)}`.toLocaleLowerCase().includes(q));
+    html += hits.length ? `<div class="badges-grid">${hits.map(b => _badgeCardHtml(b, fmtDate, fmtNum)).join('')}</div>`
+      : `<p class="badges-note">${escapeHtml(t('badges.search_none'))}</p>`;
+  } else {
+    if (pinned.length && _badgesFilter !== 'progress') {
+      html += `<div class="badges-subtitle">${escapeHtml(t('badges.pinned_title', { n: pinned.length, max: maxPinned }))}</div><div class="badges-grid">${pinned.map(b => _badgeCardHtml(b, fmtDate, fmtNum)).join('')}</div>`;
+    }
+    // Catégories repliées : en-tête « Profondeur · 3 / 9 », cartes seulement une fois dépliée
+    const cats = [...new Set([...BADGE_CAT_ORDER, ...badges.map(b => b.category)])].filter(c => badges.some(b => b.category === c && keep(b)));
+    for (const cat of cats) {
+      const all = badges.filter(b => b.category === cat).sort((a, b) => (a.tier || 0) - (b.tier || 0));
+      const list = all.filter(keep);
+      const open = _badgesOpenCats.has(cat);
+      const label = I18n.has(`badges.cat.${cat}`, 'fr') ? t(`badges.cat.${cat}`) : cat;
+      const panelId = `bcat-${cat.replace(/[^a-z0-9_-]/gi, '')}`;
+      html += `<div class="badges-cat"><button type="button" class="bcat-head" data-badges-cat="${escapeHtml(cat)}" aria-expanded="${open}" aria-controls="${panelId}">
+          <span class="bcat-name">${escapeHtml(label)}</span><span class="bcat-count">${escapeHtml(t('badges.cat_count', { n: all.filter(b => b.earned).length, total: all.length }))}</span>
+          <span class="bcat-chev" aria-hidden="true">${open ? '▾' : '▸'}</span></button>`;
+      if (open) {
+        const nextOf = new Map();
+        for (const b of all) if (!b.earned && b.group && !nextOf.has(b.group)) nextOf.set(b.group, b.id);
+        const main = list.filter(b => b.earned || !b.group || nextOf.get(b.group) === b.id);
+        const rest = list.filter(b => !main.includes(b));
+        const more = _badgesMoreCats.has(cat);
+        html += `<div id="${panelId}"><div class="badges-grid">${(more ? list : main).map(b => _badgeCardHtml(b, fmtDate, fmtNum)).join('')}</div>`
+          + (rest.length ? `<button type="button" class="profile-link badges-more" data-badges-more="${escapeHtml(cat)}" aria-expanded="${more}">${escapeHtml(more ? t('badges.less') : t('badges.more', { n: rest.length }))}</button>` : '')
+          + '</div>';
+      }
+      html += '</div>';
+    }
+    if (!cats.length) html += `<p class="badges-note">${escapeHtml(t(badges.length ? 'badges.show_none' : 'badges.empty'))}</p>`;
+  }
+  if (activatedAt) html += `<p class="badges-note bpanel-intro">${escapeHtml(t('badges.intro', { date: fmtDate(activatedAt) }))}</p>`;
+  el.innerHTML = html;
+
   el.querySelectorAll('.badge-card').forEach(card => card.addEventListener('click', () => {
     const b = badges.find(x => x.id === card.dataset.badge);
     if (b) showBadgeSheet(b, card, { pinnedCount: pinned.length, maxPinned });
@@ -2002,6 +2107,29 @@ async function renderBadges({ force = false } = {}) {
     if (_badgesOpenCats.has(c)) _badgesOpenCats.delete(c); else _badgesOpenCats.add(c);
     renderBadges();
   }));
+  el.querySelectorAll('[data-badges-more]').forEach(btn => btn.addEventListener('click', () => {
+    const c = btn.dataset.badgesMore;
+    if (_badgesMoreCats.has(c)) _badgesMoreCats.delete(c); else _badgesMoreCats.add(c);
+    renderBadges();
+  }));
+  el.querySelectorAll('[data-badges-filter]').forEach(btn => btn.addEventListener('click', () => {
+    if (_badgesFilter === btn.dataset.badgesFilter) return;
+    _badgesFilter = btn.dataset.badgesFilter;
+    renderBadges();
+  }));
+  const search = el.querySelector('#badges-search');
+  let timer = null;
+  search?.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { _badgesQuery = search.value.slice(0, 40); renderBadges(); }, 200);
+  });
+  if (focusKey) {
+    const target = el.querySelector(focusKey);
+    if (target) {
+      target.focus({ preventScroll: true });
+      if (target.id === 'badges-search') { const n = target.value.length; try { target.setSelectionRange(n, n); } catch (_) {} }
+    }
+  } else if (first) { /* premier affichage : focus laissé sur l'onglet */ }
 }
 
 /** Épingle / désépingle un badge obtenu (3 au plus), puis relit la vue. */
@@ -3314,7 +3442,7 @@ function _handleAccountLinks() {
     const key = `discord.msg_${discord}`;
     const good = discord === 'linked' || discord === 'refreshed';
     showAchievement(good ? '🎮' : (discord === 'cancelled' ? 'ℹ️' : '⚠️'), t(key) !== key ? t(key) : t('discord.msg_error'), good ? 'success' : undefined);
-    switchView('profile');
+    switchView('profile', { profileTab: 'account', profileSub: 'discord' });   // #115 : Compte → Comptes liés
   }
   if (reset) {
     _resetToken = reset;
@@ -4790,22 +4918,80 @@ async function _openSeasonView() {
   if (el && isViewActive('season')) el.innerHTML = `<div class="view-title-bar">${t('season.title')}</div>${_seasonErrorHtml()}`;
 }
 
-// ── Rendu profil (#63) ───────────────────────────────────────────────────────
-// Vue distincte des Paramètres : identité, progression et badges, rien de modifiable ici. Uniquement
-// des données existantes (sauvegarde locale, compte, badges) ; un seul appel réseau éventuel (badges,
-// partagé avec la Collection et gardé une minute), les points de saison seulement s'ils sont déjà chargés.
+// ── Rendu profil (#63, refonte compacte #115) ────────────────────────────────
+// Vue distincte des Paramètres, lecture seule. Sélecteur « Aperçu | Badges | Compte » en haut de la vue ;
+// UN seul panneau rendu à la fois (les deux autres ne sont pas dans le DOM). Aperçu : identité, 6 chiffres,
+// « Toutes mes statistiques » (fiche), carte courte des badges. Badges : vue dédiée (filtres, recherche,
+// catégories repliées). Compte : une ligne par entrée (Comptes liés, Inviter des amis, Paramètres,
+// Confidentialité) ; Discord et parrainage s'ouvrent dans une sous-vue. Retour Android / Échap : un niveau
+// plus haut (sous-vue → Compte → Aperçu), défilement et focus de l'Aperçu restaurés.
+// Données : uniquement l'existant (sauvegarde locale, compte, badges, parrainage, Discord) ; un seul appel
+// badges partagé et gardé une minute, les points de saison seulement s'ils sont déjà chargés.
 
 let _profileBadges = null;   // { uid, at, earned, total } — dernier décompte des badges du compte
-let _profileBadgesReq = 0;
 const PROFILE_BADGES_TTL = 60_000;
+const PROFILE_TABS = ['overview', 'badges', 'account'];
+const PROFILE_SUBS = ['discord', 'referral'];
+let _profTab = 'overview';
+let _profSub = null;          // sous-vue de Compte : 'discord' | 'referral'
+let _profHist = false;        // une entrée d'historique couvre l'état « hors Aperçu » (retour Android)
+let _profSkipPop = false;
+let _profScroll = 0;          // défilement de l'Aperçu, restauré au retour
+let _profReturn = null;       // sélecteur refocalisé au retour sur l'Aperçu / la liste Compte
+let _profPendingScroll = null; // défilement de l'Aperçu à ré-appliquer une fois la carte des badges remplie
 
-function renderProfile() {
+function _profileTabsHtml() {
+  return `<div class="coll-tabs prof-tabs" id="profile-tabs" role="tablist" aria-label="${escapeHtml(t('profile.tabs_aria'))}">${PROFILE_TABS.map(k =>
+    `<button type="button" class="coll-tab${k === _profTab ? ' is-active' : ''}" role="tab" id="prof-tab-${k}" data-prof-tab="${k}" aria-controls="prof-panel" aria-selected="${k === _profTab}" tabindex="${k === _profTab ? 0 : -1}">${escapeHtml(t(`profile.tab_${k}`))}</button>`).join('')}</div>`;
+}
+
+/**
+ * @param {object} [o] `tab` : ouvre cet onglet (sinon l'onglet en cours est gardé : langue, compte relu) ;
+ *   `sub` : sous-vue de Compte ('discord' | 'referral').
+ */
+function renderProfile({ tab = null, sub = null } = {}) {
   const container = document.getElementById('view-profile');
   if (!container) return;
+  if (tab) {
+    _profTab = PROFILE_TABS.includes(tab) ? tab : 'overview';
+    _profSub = _profTab === 'account' && PROFILE_SUBS.includes(sub) ? sub : null;
+    _profScroll = 0; _profReturn = null;
+  }
+  const acc = _account;
+  container.innerHTML = `${_profileTabsHtml()}
+    <div class="prof-panel" id="prof-panel" role="tabpanel" aria-labelledby="prof-tab-${_profTab}"></div>
+    <button type="button" class="settings-back-btn" id="btn-profile-back">${t('settings.btn_back')}</button>`;
+  if (!container.dataset.bound) {
+    container.dataset.bound = '1';
+    container.addEventListener('click', _onProfileClick);
+    container.addEventListener('keydown', _onProfileKey);
+  }
+  _renderProfilePanel();
+
+  if (acc && _discordStatus?.pendingFragments > 0) _collectDiscordFragments();
+  if (acc && !(_referralData?.uid === acc.id && Date.now() - _referralData.at < REFERRAL_TTL)) _loadReferral();
+}
+
+function _renderProfilePanel() {
+  const panel = document.getElementById('prof-panel');
+  if (!panel) return;
+  panel.setAttribute('aria-labelledby', `prof-tab-${_profTab}`);
+  if (_profTab === 'overview') panel.innerHTML = _profileOverviewHtml();
+  else if (_profTab === 'badges') panel.innerHTML = _account ? '<div id="badges-panel" aria-live="polite"></div>' : `<p class="badges-note">${escapeHtml(t('badges.login'))}</p>`;
+  else panel.innerHTML = _profileAccountHtml();
+  if (_account && _profTab !== 'account') renderBadges();   // une lecture /api/me/badges par PROFILE_BADGES_TTL (cache partagé)
+  if (_profTab === 'account') {
+    const container = document.getElementById('view-profile');
+    if (_profSub === 'referral') _bindReferralCard(container);
+    if (_profSub === 'discord') _bindDiscordCard(container);
+  }
+  _syncProfileHist();
+}
+
+function _profileOverviewHtml() {
   const lang = I18n.intl();
   const n = v => Number(v || 0).toLocaleString(lang);
   const acc = _account;
-
   const name = acc ? acc.username : t('profile.guest');
   const initial = (Array.from(String(name).trim())[0] || '?').toUpperCase();
   let since = '';
@@ -4818,26 +5004,20 @@ function renderProfile() {
     ? `<span class="profile-x">𝕏 @${escapeHtml(_xStatus.linked.username)} · ${t('account.x_verified')}</span>` : '')
     + (acc && _discordStatus?.linked ? `<span class="profile-x">🎮 ${escapeHtml(_discordStatus.linked.name)}</span>` : '');
 
+  // 6 chiffres utiles ; pioche et dégâts (déjà dans le HUD) et le reste dans « Toutes mes statistiques »
   const st = GameState.stats || {};
-  const relics = Object.values(GameState.relics || {}).filter(l => l > 0).length;
-  const rows = [
-    ['profile.stat_depth',    t('stats.depth_val', { n: GameState.depth })],
-    ['profile.stat_pickaxe',  t('stats.pickaxe_val', { n: GameState.pickaxeLevel })],
-    ['profile.stat_damage',   NumFmt.damage(GameState.damage)],
-    ['profile.stat_blocks',   n(st.blocksDestroyed)],
-    ['profile.stat_coins',    n(st.totalCoinsEarned)],
-    ['profile.stat_chests',   n(st.chestsFound)],
-    ['profile.stat_gems',     n(st.gemsFound)],
-    ['profile.stat_relics',   n(relics)],
-    ['profile.stat_collection', n((GameState.collection || []).length)],
-    ['profile.stat_streak',   n(GameState.daily?.streakDay)],
-  ].map(([k, v]) => `<div class="profile-stat"><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('');
+  const record = Math.max(GameState.seasonStats?.maxDepth || 0, GameState.depth);
+  const tile = (k, v, sub = '', id = '') => `<div class="profile-stat"${id ? ` id="${id}"` : ''}><dt>${t(k)}</dt><dd>${v}</dd>${sub ? `<dd class="profile-stat-sub">${sub}</dd>` : ''}</div>`;
+  const tiles = [
+    tile('profile.stat_depth_now', t('stats.depth_val', { n: GameState.depth }), record > GameState.depth ? escapeHtml(t('profile.depth_record', { n: n(record) })) : ''),
+    acc ? tile('profile.stat_manual', _profileManualText(), escapeHtml(t('profile.stat_manual_sub')), 'prof-manual') : '',
+    tile('profile.stat_blocks_all', n(st.blocksDestroyed), escapeHtml(t('profile.stat_blocks_all_sub'))),
+    tile('profile.stat_chests', n(st.chestsFound)),
+    tile('profile.stat_collection', n((GameState.collection || []).length)),
+    tile('profile.stat_relics', n(Object.values(GameState.relics || {}).filter(l => l > 0).length)),
+  ].join('');
 
-  const pts = acc && _pointsData ? `<p class="profile-line">${t('points.balance')} <strong>${t('points.pts', { n: n(_pointsData.balance) })}</strong></p>` : '';
-
-  container.innerHTML = `
-    <div class="view-title-bar">${t('profile.title')}</div>
-    <section class="settings-section profile-card" aria-label="${escapeHtml(t('profile.identity'))}">
+  return `<section class="settings-section profile-card" aria-label="${escapeHtml(t('profile.identity'))}">
       <div class="profile-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
       <div class="profile-id">
         <div class="profile-name">${escapeHtml(name)}</div>
@@ -4848,45 +5028,209 @@ function renderProfile() {
       <p class="profile-line">${t('profile.guest_hint')}</p>
       <button type="button" class="account-submit-btn profile-action" data-profile-go="settings">${t('profile.btn_login')}</button>
     </section>`}
-    <section class="settings-section">
-      <div class="settings-section-label">${t('profile.progress_title')}</div>
-      <dl class="profile-stats">${rows}</dl>
-      <p class="profile-note">${t('profile.device_note')}</p>
+    <section class="settings-section" aria-labelledby="prof-progress-title">
+      <div class="settings-section-label" id="prof-progress-title">${t('profile.progress_title')}</div>
+      <dl class="profile-stats">${tiles}</dl>
+      <div class="profile-links"><button type="button" class="profile-link" data-profile-go="stats" id="btn-profile-stats">📊 ${t('profile.btn_all_stats')}</button></div>
     </section>
-    <section class="settings-section profile-badges-section" id="profile-badges-section" aria-labelledby="profile-badges-title">
+    ${acc ? `<section class="settings-section profile-badges-section" id="profile-badges-section" aria-labelledby="profile-badges-title">
       <div class="settings-section-label" id="profile-badges-title">${t('badges.section')} ${DigHelp.tipHtml('badges')}</div>
-      <p class="profile-line" id="profile-badges">${acc ? _profileBadgesText() : t('badges.login')}</p>
-      ${acc ? '<div id="badges-panel" aria-live="polite"></div>' : ''}
-    </section>
-    <section class="settings-section">
-      <div class="settings-section-label">${t('profile.season_title')}</div>
-      ${pts}
-      <div class="profile-links">
-        <button type="button" class="profile-link" data-profile-go="season">${t('profile.btn_season')} ›</button>
-      </div>
-    </section>
-    ${acc ? _discordCardHtml() : ''}
-    ${acc ? _referralCardHtml() : ''}
-    <section class="settings-section">
-      <div class="settings-section-label">${t('profile.privacy_title')}</div>
-      <p class="profile-line">${t('profile.public_info')}</p>
-      <p class="profile-line">${t('profile.private_info')}</p>
-    </section>
-    <button type="button" class="settings-back-btn profile-to-settings" data-profile-go="settings">${t('profile.btn_settings')}</button>
-    <button type="button" class="settings-back-btn" id="btn-profile-back">${t('settings.btn_back')}</button>`;
+      <div id="badges-summary" class="badges-summary" aria-live="polite"></div>
+      <div class="profile-links"><button type="button" class="profile-link" data-prof-tab-go="badges" id="btn-profile-badges">${t('profile.btn_badges')} ›</button></div>
+    </section>` : ''}`;
+}
 
-  container.querySelectorAll('[data-profile-go]').forEach(btn => btn.addEventListener('click', () => {
-    const go = btn.dataset.profileGo;
-    if (go === 'settings') { switchView('settings'); return; }
-    if (go === 'season') { switchView('season'); return; }
-  }));
-  document.getElementById('btn-profile-back').addEventListener('click', () => switchView(_previousView, { keepCollectionTab: true }));
+/** Blocs cassés à la main validés par le serveur (toutes saisons, même compteur que les badges). */
+function _profileManualText() {
+  const d = _badgesCache?.uid === _account?.id ? _badgesCache.data : null;
+  return d && Number.isFinite(Number(d.manualBlocks)) ? Number(d.manualBlocks).toLocaleString(I18n.intl()) : '…';
+}
+function _renderProfileManualTile(data) {
+  const dd = document.querySelector('#prof-manual dd');
+  if (dd) dd.textContent = data ? _profileManualText() : '—';
+}
 
-  if (acc) renderBadges();   // une seule lecture /api/me/badges par PROFILE_BADGES_TTL (cache partagé)
-  if (acc) _bindReferralCard(container);
-  if (acc) _bindDiscordCard(container);
-  if (acc && _discordStatus?.pendingFragments > 0) _collectDiscordFragments();
-  if (acc && !(_referralData?.uid === acc.id && Date.now() - _referralData.at < REFERRAL_TTL)) _loadReferral();
+/** « Toutes mes statistiques » : fiche (aucune grande grille dans le défilement du Profil). */
+function _showProfileStats(opener) {
+  const lang = I18n.intl();
+  const n = v => Number(v || 0).toLocaleString(lang);
+  const st = GameState.stats || {};
+  const ss = GameState.seasonStats || {};
+  const acc = _account;
+  const bd = acc && _badgesCache?.uid === acc.id ? _badgesCache.data : null;
+  const line = (k, v) => ({ label: t(k), text: String(v) });
+  const extra = [
+    line('profile.stat_depth_now', t('stats.depth_val', { n: GameState.depth })),
+    line('profile.stat_depth_record', t('stats.depth_val', { n: Math.max(ss.maxDepth || 0, GameState.depth) })),
+    line('profile.stat_pickaxe', t('stats.pickaxe_val', { n: GameState.pickaxeLevel })),
+    line('profile.stat_damage', NumFmt.damage(GameState.damage)),
+    ...(bd ? [{ label: `${t('profile.stat_manual')} (${t('profile.stat_manual_sub')})`, text: n(bd.manualBlocks) }] : []),
+    line('profile.stat_manual_season', n(ss.manualBlocks)),
+    line('profile.stat_blocks_all', n(st.blocksDestroyed)),
+    line('profile.stat_coins', n(st.totalCoinsEarned)),
+    line('profile.stat_chests', n(st.chestsFound)),
+    line('profile.stat_gems', n(st.gemsFound)),
+    line('profile.stat_relics', n(Object.values(GameState.relics || {}).filter(l => l > 0).length)),
+    line('profile.stat_collection', n((GameState.collection || []).length)),
+    line('profile.stat_daily_day', GameState.daily?.streakDay > 0 ? t('profile.daily_day_val', { n: n(GameState.daily.streakDay), max: 7 }) : '—'),
+    ...(bd?.streak ? [line('profile.stat_mining_streak', t('profile.days_val', { n: n(bd.streak.current) })),
+      line('profile.stat_active_days', n(bd.activeDays))] : []),
+    ...(acc && _pointsData ? [line('points.balance', t('points.pts', { n: n(_pointsData.balance) }))] : []),
+    { text: t('profile.stats_note'), note: true },
+  ];
+  _openItemSheet({ found: true, icon: '📊', title: t('profile.btn_all_stats'), extra }, opener);
+}
+
+/** Compte : une ligne par entrée ; Discord et parrainage dans une sous-vue. */
+function _profileAccountHtml() {
+  const acc = _account;
+  if (acc && _profSub === 'discord') return `<button type="button" class="profile-link prof-sub-back" data-prof-sub-back="1">‹ ${t('profile.tab_account')}</button>${_discordCardHtml()}`;
+  if (acc && _profSub === 'referral') return `<button type="button" class="profile-link prof-sub-back" data-prof-sub-back="1">‹ ${t('profile.tab_account')}</button>${_referralCardHtml()}`;
+  const row = (attrs, icon, title, state) => `<button type="button" class="prof-row" ${attrs}>
+      <span class="prof-row-ico" aria-hidden="true">${icon}</span>
+      <span class="prof-row-main"><span class="prof-row-title">${title}</span>${state ? `<span class="prof-row-state">${state}</span>` : ''}</span>
+      <span class="prof-row-chev" aria-hidden="true">›</span></button>`;
+  return `<nav class="prof-rows" aria-label="${escapeHtml(t('profile.tab_account'))}">
+    ${acc ? row('data-prof-sub="discord" id="prof-row-discord"', '🎮', t('profile.row_linked'), _profileDiscordState()) : ''}
+    ${acc ? row('data-prof-sub="referral" id="prof-row-referral"', '🤝', t('referral.title'), _profileReferralState()) : ''}
+    ${row('data-profile-go="settings" id="prof-row-settings"', '⚙️', acc ? t('profile.row_settings') : t('profile.btn_login'), '')}
+    ${row('data-profile-go="privacy" id="prof-row-privacy"', '🔒', t('profile.privacy_title'), escapeHtml(t('profile.row_privacy_state')))}
+  </nav>`;
+}
+
+function _profileDiscordState() {
+  const d = _discordStatus;
+  if (d?.linked) return t('discord.linked_as', { name: escapeHtml(d.linked.name) });
+  if (d && !d.available) return escapeHtml(t('profile.discord_soon'));
+  return escapeHtml(t('discord.not_linked'));
+}
+function _profileReferralState() {
+  const d = _referralData?.uid === _account?.id ? _referralData : null;
+  if (!d) return escapeHtml(t('badges.loading'));
+  if (d.error) return escapeHtml(t('referral.error'));
+  if (!d.view?.enabled || !d.view?.link) return escapeHtml(t('profile.referral_off'));
+  return escapeHtml(t('profile.referral_count', { n: Number(d.view.registered || 0).toLocaleString(I18n.intl()) }));
+}
+
+/** Lignes de Compte relues (statut Discord / parrainage arrivé après le rendu). */
+function _refreshProfileAccountRows() {
+  if (!isViewActive('profile') || _profTab !== 'account' || _profSub) return;
+  const panel = document.getElementById('prof-panel');
+  if (!panel) return;
+  const had = document.activeElement?.id;
+  panel.innerHTML = _profileAccountHtml();
+  if (had && panel.querySelector(`#${CSS.escape(had)}`)) panel.querySelector(`#${CSS.escape(had)}`).focus({ preventScroll: true });
+}
+
+function _setProfileTab(tab, { focus = false, returnTo = null } = {}) {
+  if (!PROFILE_TABS.includes(tab)) tab = 'overview';
+  const view = document.getElementById('view-profile');
+  if (_profTab === 'overview' && tab !== 'overview' && view) { _profScroll = view.scrollTop; _profReturn = returnTo; }
+  const fromTab = _profTab;
+  _profTab = tab;
+  _profSub = null;
+  for (const k of PROFILE_TABS) {
+    const btn = document.getElementById(`prof-tab-${k}`);
+    if (!btn) continue;
+    const on = k === tab;
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    btn.classList.toggle('is-active', on);
+  }
+  _profPendingScroll = tab === 'overview' && fromTab !== 'overview' ? _profScroll : null;
+  _renderProfilePanel();
+  if (view) view.scrollTop = _profPendingScroll ?? 0;
+  if (tab === 'overview' && _profReturn) {
+    const el = document.querySelector(_profReturn);
+    _profReturn = null;
+    if (el) { el.focus({ preventScroll: true }); return; }
+  }
+  if (focus) document.getElementById(`prof-tab-${tab}`)?.focus({ preventScroll: true });
+}
+
+function _openProfileSub(sub) {
+  if (!PROFILE_SUBS.includes(sub) || !_account) return;
+  _profSub = sub;
+  _renderProfilePanel();
+  const view = document.getElementById('view-profile');
+  if (view) view.scrollTop = 0;
+  document.querySelector('#prof-panel .prof-sub-back')?.focus({ preventScroll: true });
+}
+
+function _closeProfileSub() {
+  const sub = _profSub;
+  if (!sub) return;
+  _profSub = null;
+  _renderProfilePanel();
+  document.getElementById(`prof-row-${sub}`)?.focus({ preventScroll: true });
+}
+
+/** Un niveau plus haut : sous-vue → liste Compte → Aperçu. false si déjà à l'Aperçu. */
+function _profileUp() {
+  if (_profSub) { _closeProfileSub(); return true; }
+  if (_profTab !== 'overview') { _setProfileTab('overview', { focus: true }); return true; }
+  return false;
+}
+
+/** Retour Android : une entrée d'historique tant que le Profil n'est pas à l'Aperçu. */
+function _syncProfileHist() {
+  const root = _profTab === 'overview' && !_profSub;
+  if (!root && !_profHist && isViewActive('profile')) {
+    try { history.pushState({ digProfile: 1 }, ''); _profHist = true; } catch (_) { _profHist = false; }
+  } else if (root && _profHist) {
+    _profHist = false;
+    _profSkipPop = true;
+    try { history.back(); } catch (_) { _profSkipPop = false; }
+  }
+}
+
+/** On quitte la vue Profil : Aperçu par défaut au prochain affichage, entrée d'historique retirée. */
+function _leaveProfile() {
+  _profTab = 'overview'; _profSub = null; _profReturn = null; _profScroll = 0;
+  if (_profHist) {
+    _profHist = false;
+    _profSkipPop = true;
+    try { history.back(); } catch (_) { _profSkipPop = false; }
+  }
+}
+
+window.addEventListener?.('popstate', () => {
+  if (_profSkipPop) { _profSkipPop = false; return; }
+  if (history.state && history.state.digProfile) return;   // fiche du HUD (#108) refermée par-dessus le Profil
+  if (!_profHist) return;
+  _profHist = false;
+  if (isViewActive('profile')) _profileUp();   // re-pousse une entrée s'il reste un niveau (sous-vue → Compte)
+});
+
+function _onProfileClick(e) {
+  const tabBtn = e.target.closest('[data-prof-tab]');
+  if (tabBtn) { if (tabBtn.dataset.profTab !== _profTab || _profSub) _setProfileTab(tabBtn.dataset.profTab); return; }
+  const go = e.target.closest('[data-prof-tab-go]');
+  if (go) { _setProfileTab(go.dataset.profTabGo, { returnTo: go.id ? `#${go.id}` : null }); document.getElementById(`prof-tab-${_profTab}`)?.focus({ preventScroll: true }); return; }
+  const sub = e.target.closest('[data-prof-sub]');
+  if (sub) { _openProfileSub(sub.dataset.profSub); return; }
+  if (e.target.closest('[data-prof-sub-back]')) { _profileUp(); return; }
+  const act = e.target.closest('[data-profile-go]');
+  if (act) {
+    const k = act.dataset.profileGo;
+    if (k === 'settings') switchView('settings');
+    else if (k === 'stats') _showProfileStats(act);
+    else if (k === 'privacy') _openItemSheet({ found: true, icon: '🔒', title: t('profile.privacy_title'), story: t('profile.public_info'), extra: [{ text: t('profile.private_info') }] }, act);
+    return;
+  }
+  if (e.target.closest('#btn-profile-back')) switchView(_previousView, { keepCollectionTab: true });
+}
+
+function _onProfileKey(e) {
+  if (e.key === 'Escape' && !e.target.closest?.('input, textarea') && _profileUp()) { e.preventDefault(); return; }
+  if (e.key === 'Escape' && e.target.id === 'badges-search' && !e.target.value && _profileUp()) { e.preventDefault(); return; }
+  if (!e.target.closest?.('#profile-tabs')) return;
+  // Clavier (motif « tablist ») : ← → Début Fin, activation immédiate
+  const i = PROFILE_TABS.indexOf(_profTab);
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: PROFILE_TABS.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  _setProfileTab(PROFILE_TABS[(next + PROFILE_TABS.length) % PROFILE_TABS.length], { focus: true });
 }
 
 // ── Compte Discord lié (#104) : carte « Comptes liés » du Profil ──────────────
@@ -4957,7 +5301,7 @@ function _discordCardHtml() {
 function _rerenderDiscordCard() {
   const container = document.getElementById('view-profile');
   const card = container?.querySelector('#discord-card');
-  if (!card) return;
+  if (!card) { _refreshProfileAccountRows(); return; }
   const tmp = document.createElement('div');
   tmp.innerHTML = _discordCardHtml();
   card.replaceWith(tmp.firstElementChild);
@@ -5104,7 +5448,7 @@ async function _loadReferral() {
 function _rerenderReferralCard() {
   const container = document.getElementById('view-profile');
   const card = container?.querySelector('#referral-card');
-  if (!card) return;
+  if (!card) { _refreshProfileAccountRows(); return; }
   const tmp = document.createElement('div');
   tmp.innerHTML = _referralCardHtml();
   const next = tmp.firstElementChild;
@@ -5137,13 +5481,6 @@ async function _collectReferralFragments() {
     if (_referralData?.view) _referralData.view.pendingFragments = 0;
   } catch (_) { /* nouvel essai au prochain chargement du Profil ou de la session */ }
   finally { _referralCollecting = false; }
-}
-
-function _profileBadgesText() {
-  const b = _profileBadges;
-  if (!b || b.uid !== _account?.id) return t('badges.loading');
-  if (b.error) return t('badges.error');
-  return t('badges.count', { n: b.earned, total: b.total });
 }
 
 // ── Rendu paramètres ─────────────────────────────────────────────────────────
@@ -6668,18 +7005,18 @@ document.getElementById('btn-bonus-boost').addEventListener('click', () => {
 
 // En-tête (#63) : personne → Profil, engrenage → Paramètres. Un second appui sur le bouton de la
 // vue ouverte ramène à l'onglet d'origine (la nav du bas n'a pas changé : bloc et partie intacts).
-function _toggleHeaderView(viewId) {
+function _toggleHeaderView(viewId, opts = {}) {
   if (isViewActive(viewId)) { switchView(_previousView, { keepCollectionTab: true }); return; }
   const activeBtn = document.querySelector('.nav-btn.active');
   _previousView = activeBtn ? activeBtn.dataset.view : 'dig';
-  switchView(viewId);
+  switchView(viewId, opts);
 }
 document.getElementById('btn-settings').addEventListener('click', () => _toggleHeaderView('settings'));
 document.getElementById('btn-account').addEventListener('click', () => _toggleHeaderView('profile'));
-// Collection → lien secondaire vers Profil → Badges et succès (« Retour » ramène à la Collection)
+// Collection → lien secondaire vers Profil → Badges (vue dédiée #115 ; « Retour » ramène à la Collection)
 document.getElementById('btn-collection-badges')?.addEventListener('click', () => {
-  _toggleHeaderView('profile');
-  requestAnimationFrame(() => document.getElementById('profile-badges-section')?.scrollIntoView({ block: 'start' }));
+  _toggleHeaderView('profile', { profileTab: 'badges' });
+  document.getElementById('prof-tab-badges')?.focus({ preventScroll: true });
 });
 
 // Reset
