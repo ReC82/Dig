@@ -48,6 +48,10 @@ let _xStatus              = null;    // compte X lié (#51) : { available, linke
 const SOCIAL_SEEN_KEY     = 'dig.socialLinked'; // un compte Google a été lié sur cet appareil
 let _hasShownGuestWarning = false;   // avertissement affiché une seule fois par session
 let _seasonCpsLimit       = 8;       // seuil CPS récupéré depuis le serveur
+// Règle des blocs mixtes (#118, réglage admin manual_block_rule) : 'last_hit' (défaut) = le coup qui détruit
+// décide ; 'any_hit' = un bloc touché par au moins un coup manuel non suspect compte comme manuel même si
+// l'Auto-Dig le termine. Avant la réponse du serveur : règle par défaut (comportement historique).
+let _manualBlockRule      = 'last_hit';
 // Limiteur de frappes (#74) : au-delà d'une cadence humaine soutenue, un coup ne fait aucun dégât
 let _hitRate  = 12;                   // coups/s soutenus (config serveur manual_hit_rate)
 let _hitBurst = 36;                   // rafale tolérée (config serveur manual_hit_burst)
@@ -3601,6 +3605,7 @@ async function _pollSeason() {
     const { ok, data } = await _apiFetch('GET', '/api/seasons/current');
     if (!ok || !data.season) return;
     _seasonCpsLimit = data.config?.cpsLimit ?? 8;
+    _manualBlockRule = data.config?.manualBlockRule === 'any_hit' ? 'any_hit' : 'last_hit';
     _applyHitLimits(data.config);
     _applyServerEconomy(data.config?.economy);
     DigGuest.configure(data.config?.guestReminder);   // rappel d'inscription des invités (#95)
@@ -4454,6 +4459,7 @@ async function _openSeasonView() {
     const { ok, data } = await _apiFetch('GET', '/api/seasons/current');
     if (ok && data.season) {
       _seasonCpsLimit = data.config?.cpsLimit ?? 8;
+      _manualBlockRule = data.config?.manualBlockRule === 'any_hit' ? 'any_hit' : 'last_hit';
     _applyHitLimits(data.config);
       _applyServerEconomy(data.config?.economy);
       _seasonRefreshAt = Date.now();
@@ -6236,6 +6242,8 @@ function onBlockHit(cx, cy, ev) {
   const savePct = MicroBonus.chargeSavePct(GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.chargeSavePct });
   const strike = PickaxeCharges.hit(full, Date.now(), savePct);
   const destroyed = Blocks.hit(strike.damage);
+  // Contribution manuelle au bloc (#118) : coup non suspect, même émoussé ; sert à la règle des blocs mixtes
+  if (!suspicious) Blocks.current.handHit = true;
 
   elBlock.classList.remove('anim-hit');
   void elBlock.offsetWidth;
@@ -6264,6 +6272,11 @@ function onBlockHit(cx, cy, ev) {
   if (destroyed) _installPromptSoon();
 }
 
+/** Bloc terminé par l'Auto-Dig mais touché à la main : compté manuel seulement sous la règle 'any_hit' (#118). */
+function _isMixedManual(block) {
+  return Blocks.autoBreakCountsManual(block, _manualBlockRule);
+}
+
 function autoDigTick() {
   const dmg = Upgrades.getAutoDigDamage();
   if (dmg === 0 || blockAnimating || Save.disabled) return;   // Auto-Dig arrêté sans la main (#35)
@@ -6272,7 +6285,9 @@ function autoDigTick() {
   const destroyed = Blocks.hit(dmg);
   if (destroyed) {
     const rect = elBlock.getBoundingClientRect();
-    handleBlockDestroyed(rect.left + rect.width / 2, rect.top + rect.height / 2, { isAuto: true });
+    // Bloc mixte (#118) : compté manuel (une seule fois) si la règle 'any_hit' est active et qu'un coup manuel l'a touché
+    const mixed = _isMixedManual(Blocks.current);
+    handleBlockDestroyed(rect.left + rect.width / 2, rect.top + rect.height / 2, mixed ? { isManual: true } : { isAuto: true });
     Save.save();   // bloc suivant et gains enregistrés aussitôt (reprise exacte, #35)
     if (!_account) _guestReminderSoon();
     _installPromptSoon();

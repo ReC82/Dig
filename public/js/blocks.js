@@ -353,15 +353,27 @@ const Blocks = {
     const hpReduct   = GameState.relicBonuses?.hpReduction ?? 0;
     const hp         = Math.ceil(hpType.hpBase * scale * (1 - hpReduct));
     const reward = Math.ceil(type.reward  * (1 + (depth - 1) * 0.05));
-    this.current = { type, hp, maxHp: hp, reward, depth, seq };
+    // handHit (#118) : au moins un coup manuel non suspect a touché ce bloc (règle « blocs mixtes »)
+    this.current = { type, hp, maxHp: hp, reward, depth, seq, handHit: false };
     return this.current;
+  },
+
+  /**
+   * Bloc détruit par l'Auto-Dig : compté comme MANUEL ? (#118, règle des blocs mixtes)
+   * 'last_hit' (défaut, historique) → jamais ; 'any_hit' → oui si au moins un coup manuel non suspect l'a touché.
+   * Le bloc reste compté une seule fois (manuel OU auto), jamais les deux.
+   */
+  autoBreakCountsManual(block, rule) {
+    return rule === 'any_hit' && !!block && block.handHit === true;
   },
 
   /** État du bloc courant pour la sauvegarde (null : aucun bloc). */
   snapshot() {
     const c = this.current;
     if (!c) return null;
-    return { name: c.type.name, hp: c.hp, maxHp: c.maxHp, reward: c.reward, depth: c.depth, seq: c.seq };
+    const snap = { name: c.type.name, hp: c.hp, maxHp: c.maxHp, reward: c.reward, depth: c.depth, seq: c.seq };
+    if (c.handHit) snap.handHit = true;   // #118 : contribution manuelle conservée après F5 / reprise
+    return snap;
   },
 
   /**
@@ -382,7 +394,7 @@ const Blocks = {
     // PV restants ramenés au centième (#81) : une sauvegarde entière est reprise à l'identique
     const hp = Math.max(0, this._cents(saved.hp)) / 100;
     if (!(hp > 0)) { this.spawn(depth); return false; }
-    this.current = { type, hp, maxHp: saved.maxHp, reward: saved.reward, depth, seq: saved.seq };
+    this.current = { type, hp, maxHp: saved.maxHp, reward: saved.reward, depth, seq: saved.seq, handHit: saved.handHit === true };
     return true;
   },
 

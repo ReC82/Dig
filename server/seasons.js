@@ -139,6 +139,27 @@ function validateLeagueConfigValue(key, raw) {
 }
 
 /**
+ * Règle des blocs mixtes (#118) — un bloc touché à la main puis terminé par l'Auto-Dig :
+ *   - 'last_hit' (défaut, règle historique #73) : le coup qui détruit décide ; Auto-Dig → bloc auto ;
+ *   - 'any_hit' : au moins un coup manuel non suspect sur ce bloc → compté UNE fois comme manuel.
+ * Seul le client applique la règle (le serveur reçoit des compteurs) ; les contrôles serveur restent
+ * identiques (blocs manuels ≤ clics, cadence #10, profondeur #9/#25/#77). Changement de règle = décision
+ * du propriétaire (équité : un coup par bloc + Auto-Dig suffirait en 'any_hit') ; jamais rétroactif.
+ */
+const MANUAL_BLOCK_RULES = Object.freeze(['last_hit', 'any_hit']);
+
+function manualBlockRule(config) {
+  return String(config?.manual_block_rule ?? '').trim() === 'any_hit' ? 'any_hit' : 'last_hit';
+}
+
+/** Validation PUT /api/admin/config de manual_block_rule ; null si ce n'est pas cette clé. */
+function validateManualBlockRule(key, raw) {
+  if (key !== 'manual_block_rule') return null;
+  const v = String(raw).trim();
+  return MANUAL_BLOCK_RULES.includes(v) ? { value: v } : { error: 'manual_block_rule : last_hit ou any_hit attendu.' };
+}
+
+/**
  * Pauses ponctuelles des promotions (#98, décision écrite du propriétaire du 05/12/2026).
  * Chaque entrée vise UNE saison précise, identifiée par son ID exact ET son nom ET son début
  * (production : id 12 = « Saison 49-2026 », 30/11/2026 → 06/12/2026 23:59:59 UTC). Les trois
@@ -432,7 +453,8 @@ function _toCount(v) {
  *  2. Δt < 3 s → rien n'est décidé : la référence n'est pas avancée, les clics sont cumulés
  *     et évalués à la sauvegarde suivante (plus de contournement par sauvegardes rapprochées).
  *  3. Δblocs > Δclics est impossible (un bloc manuel exige un clic) : l'excédent est refusé,
- *     en particulier Δclics = 0 avec Δblocs > 0 (manualClicks inchangé).
+ *     en particulier Δclics = 0 avec Δblocs > 0 (manualClicks inchangé). Exception bornée (#118) : règle
+ *     des blocs mixtes 'any_hit' → au plus un clic de la fenêtre précédente reporté (bloc en cours).
  *  4. CPS = Δclics / min(Δt, 120 s) ; au-delà de max_effective_cps → réduction proportionnelle,
  *     sans jamais accepter plus de max_effective_cps × fenêtre blocs.
  *  5. Journalise l'événement si réduit ou refusé.
@@ -500,7 +522,11 @@ function processAntiCheat(userId, seasonId, seasonStats, config, username, nowMs
     return { effectiveManualBlocks: accepted, action: 'pending' };
   }
 
-  const validBlocks    = Math.min(deltaBlocks, deltaClicks);
+  // Blocs mixtes (#118, règle 'any_hit') : le coup manuel peut tomber dans la sauvegarde précédente et l'Auto-Dig
+  // finir le bloc dans celle-ci. Un seul bloc est en cours à la fois : au plus UN clic reporté, et seulement si
+  // le cumul déclaré a un clic d'avance sur les blocs (total blocs manuels ≤ total clics, toujours vrai).
+  const carry          = manualBlockRule(config) === 'any_hit' && tracking.last_manual_clicks > tracking.last_blocks ? 1 : 0;
+  const validBlocks    = Math.min(deltaBlocks, deltaClicks + carry);
   const windowSecs     = Math.min(deltaSecs, AC_MAX_WINDOW_SECS);
   const inferredCps    = deltaClicks / windowSecs;
   // Minimum 10 % pour ne jamais bloquer totalement un joueur, mais jamais plus que
@@ -1230,6 +1256,7 @@ function buildCurrentSeasonResponse(userId = null) {
     config: {
       gemsCap:              parseInt(config.gems_cap          ?? '100',  10),
       cpsLimit:             parseInt(config.max_effective_cps ?? config.cps_limit ?? '8', 10),
+      manualBlockRule:      manualBlockRule(config),   // #118 : règle des blocs mixtes (main + Auto-Dig)
       hitRate:              antibot.getHitLimits(config).rate,
       hitBurst:             antibot.getHitLimits(config).burst,
       // #91 : le jeu envoie sa sauvegarde dès N coups au même pixel (vérification en secondes)
@@ -1347,6 +1374,9 @@ module.exports = {
   getPromotionPause,
   PROMOTION_PAUSES,
   validateLeagueConfigValue,
+  manualBlockRule,
+  validateManualBlockRule,
+  MANUAL_BLOCK_RULES,
   planNextSeason,
   isWithinSeason,
   startSeasonScheduler,
