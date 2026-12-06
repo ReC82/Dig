@@ -31,6 +31,7 @@ let blockAnimating = false;
 const BLOCK_BREAK_FALLBACK_MS = 600;
 const BLOCK_SPAWN_FALLBACK_MS = 700;
 let toastTimer     = null;
+let _collTab = 'week';         // vue affichée dans Collection (#114) : 'week' | 'events' | 'relics'
 let _previousView  = 'dig';   // vue à restaurer quand on ferme le profil ou les paramètres
 let _account              = null;    // { id, username, email, emailVerified } si connecté, null sinon
 // Tutoriel de première partie (#79) : partie neuve à l'ouverture ; sauvegarde du compte reprise depuis
@@ -458,7 +459,15 @@ let _goGiftShop = false;   // guide des boutiques (#34) : ouvrir la carte cadeau
 // Vues ouvertes depuis l'en-tête (#63) : Profil (personne) et Paramètres (engrenage)
 const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings' };
 
-function switchView(viewId) {
+/**
+ * @param {string} viewId
+ * @param {object} [opts]  Collection (#114) : `collectionTab` ('week' | 'events' | 'relics') ouvre cette vue,
+ *   `eventId` ouvre ce mois ; `keepCollectionTab` (retour d'une vue de l'en-tête) garde l'onglet en cours.
+ *   Sans option, Collection s'ouvre toujours sur « Semaine » (décision du propriétaire du 06/12).
+ */
+function switchView(viewId, opts = {}) {
+  if (!opts || typeof opts !== 'object') opts = {};
+  if (viewId !== 'collection') _leaveCollectionTab();
   if (viewId !== 'season') _goGiftShop = false;   // guide des boutiques : intention abandonnée
   if (viewId !== 'dig' && typeof DigInstall !== 'undefined') DigInstall.hide();   // invitation #96 : écran de minage seulement
   // Les vues de l'en-tête ne touchent pas la nav : l'onglet d'origine reste actif pour le retour
@@ -493,9 +502,8 @@ function switchView(viewId) {
     clearNavBadge('upgrades');
   }
   if (viewId === 'collection') {
-    renderCollection();
-    renderEvents();
-    renderRelics();
+    // Un seul onglet rendu à la fois (#114) : les deux autres vues sont vidées
+    _setCollectionTab(opts.collectionTab || (opts.keepCollectionTab ? _collTab : 'week'), { eventId: opts.eventId || null });
     // Badge : effacer seulement si aucune relique n'est désormais abordable/améliorable
     if (!Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) clearNavBadge('collection');
   }
@@ -1272,7 +1280,7 @@ function _onEventFinds(list) {
   });
   _queueDiscoveries(list.filter(f => Number.isSafeInteger(f && f.discoveryId)));
   _loadSouvenirBonuses();   // nouveau type possédé → son bonus s'applique aussitôt (#81)
-  if (isViewActive('collection')) renderEvents();
+  if (isViewActive('collection')) renderEvents({ force: true });
   else setNavBadge('collection');
 }
 
@@ -1463,7 +1471,7 @@ function _closeDiscovery() {
   const back = _discOpener;
   _discOpener = null;
   if (back && typeof back.focus === 'function' && document.contains(back)) back.focus();
-  if (isViewActive('collection')) renderEvents();
+  if (isViewActive('collection')) renderEvents({ force: true });
 }
 
 /** Aperçu admin (?apercu-decouverte=1#apercu=…) : objet préparé par le panel, passé dans le fragment d'URL ; rien n'est envoyé au serveur. */
@@ -1478,119 +1486,332 @@ function _discoveryPreviewFromAdmin() {
 }
 
 let _eventsReq = 0;
-async function renderEvents() {
-  const el = document.getElementById('events-panel');
-  if (!el) return;
-  const req = ++_eventsReq;
-  let res;
-  try { res = await _apiFetch('GET', '/api/events'); } catch (_) { res = null; }
-  if (req !== _eventsReq) return;
-  const d = res && res.ok ? res.data : null;
-  if (!d || (!d.active.length && !d.upcoming.length && !d.souvenirs.length)) { el.innerHTML = ''; el.hidden = true; return; }
-  el.hidden = false;
-  const lang = I18n.getCurrent();
-  const fmtDate = iso => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' });
-  // Rareté publique sur chaque case, même « ? » (décision du propriétaire du 05/12) : couleur + libellé texte,
-  // même rendu que la collection de la semaine (RarityUi #39). Rien d'autre n'est révélé avant découverte.
-  const card = (ev, it) => {
-    const icon = it.found ? (it.image ? `<img src="${escapeHtml(it.image)}" alt="" loading="lazy">` : escapeHtml(it.icon)) : '?';
-    const name = it.found ? _badgeText(it.names) : t('collection.to_discover');
-    const rarLabel = t(RarityUi.i18nKey(it.rarity));
-    return `<button type="button" class="find-card${it.found ? ' found' : ''} find-rarity-${it.found ? escapeHtml(RarityUi.normalize(it.rarity)) : 'unknown'} ${RarityUi.cardClass(it.rarity)}"`
-      + ` data-ev="${escapeHtml(ev.id)}" data-item="${escapeHtml(it.id)}" title="${escapeHtml(rarLabel)}"`
-      + ` aria-label="${escapeHtml(RarityUi.cardLabel(it.found ? name : t('collection.unknown_title'), it.rarity, t))}">`
-      + `<div class="find-icon">${icon}</div><div class="find-name">${escapeHtml(name)}</div>`
-      + `<div class="find-rar" aria-hidden="true">${escapeHtml(rarLabel)}</div>`
-      + (it.found && it.bonus ? `<span class="find-bonus" title="${escapeHtml(MicroBonus.describe(it.bonus, lang))}" aria-hidden="true">✨</span>` : '')
-      // #93 + décision du 05/12 : ×1, ×2, ×3… affiché pour chaque souvenir possédé, ×1 compris (jamais en collection hebdomadaire)
-      + (it.found ? `<span class="find-qty" aria-label="${escapeHtml(_ownedLabel(it.qty))}">×${Math.max(1, Number(it.qty) || 1)}</span>` : '') + '</button>';
-  };
-  // Compte « trouvés / total » par rareté de l'événement EN COURS : types publiés disponibles (pas les propositions,
-  // pas un objet retiré du tirage) ; un double ne compte pas deux fois (un élément par type). Rien de codé en dur.
-  const raritySummary = ev => `<div class="collection-rarity">${RarityUi.summaryHtml(ev.items.filter(i => !i.retired)
-    .map(i => ({ rarity: i.rarity, found: !!i.found })), t, escapeHtml)}</div>`;
-  const section = (ev, title, sub, summary = false) => `<section class="collection-series event-series" data-ev="${escapeHtml(ev.id)}">`
-    + `<h3 class="collection-series-title">${escapeHtml(title)}</h3>${summary ? raritySummary(ev) : ''}${sub ? `<p class="badges-note">${sub}</p>` : ''}`
-    + `<div class="collection-series-grid">${ev.items.map(it => card(ev, it)).join('')}</div></section>`;
-  let html = '';
-  for (const ev of d.active) {
-    const avail = ev.items.filter(i => !i.retired);
-    const n = avail.filter(i => i.found).length;
-    html += section(ev, `${ev.icon} ${_badgeText(ev.names)} · ${t('events.count', { n, total: avail.length })}`,
-      escapeHtml(t('events.until', { date: fmtDate(ev.endsAt) })) + (ev.test ? ` · <strong>${escapeHtml(t('events.test'))}</strong>` : '')
-      + (_badgeText(ev.taglines) ? `<br>${escapeHtml(_badgeText(ev.taglines))}` : '') + `<br>${escapeHtml(t('events.keep'))}`, true);
-  }
-  html += _souvenirBonusSummary(d, lang);
-  for (const ev of d.upcoming) html += `<p class="badges-note">${escapeHtml(ev.icon)} ${escapeHtml(t('events.upcoming', { name: _badgeText(ev.names), date: fmtDate(ev.startsAt) }))}</p>`;
-  if (d.souvenirs.length) {
-    html += `<h3 class="collection-archives-title">${escapeHtml(t('events.souvenirs'))}</h3>`;
-    for (const ev of d.souvenirs) html += section(ev, `${ev.icon} ${_badgeText(ev.names)} · ${ev.items.length}`, '');
-  }
-  // Titre réel « Souvenirs du mois » + ? d'aide partagé (05/12 : les repères d'ancrage en tête d'onglet sont retirés)
-  el.innerHTML = `<div class="collection-week-head"><h3 class="collection-week-title" id="collection-month">${UiIcons.lead('evenements', escapeHtml(t('collection.month_title')))}</h3>`
-    + `${typeof DigHelp !== 'undefined' ? DigHelp.tipHtml('monthly') : ''}</div>`
-    // #93 (règle du propriétaire du 05/12) : légende courte, pendant de « 7 objets différents · un seul exemplaire »
-    + `<p class="badges-note collection-month-rule">${escapeHtml(t('collection.month_rule'))}</p>${html}`;
-  const all = [...d.active.map(ev => ({ ev, active: true })), ...d.souvenirs.map(ev => ({ ev, active: false }))];
-  el.querySelectorAll('.find-card').forEach(b => b.addEventListener('click', () => {
-    const entry = all.find(e => e.ev.id === b.dataset.ev);
-    const it = entry && entry.ev.items.find(i => i.id === b.dataset.item);
-    if (it) showEventItemSheet(entry.ev, it, entry.active, b);
-  }));
+let _eventsData = null;        // dernière réponse GET /api/events (vue Événements, #114)
+let _eventsMonth = null;       // mois passé ouvert (id d'événement) ou null : liste des tuiles
+let _eventsMonthHist = false;  // une entrée d'historique a été poussée pour le mois ouvert (retour Android)
+let _eventsMonthScroll = 0;    // défilement de la vue avant l'ouverture d'un mois (restauré au retour)
+let _eventsBonusOpen = false;  // « Voir tous mes bonus » déplié
+let _eventsAt = 0;             // heure de la dernière lecture réussie
+let _eventsUid = null;         // compte de cette lecture
+const EVENTS_CACHE_MS = 30_000;
+
+/** Date de fin courte et exacte (« 31/12 ») : dernier instant de l'événement, heure de Bruxelles (#114). */
+function _eventDayShort(iso, lang = I18n.intl()) {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '';
+  // ends_at = minuit du lendemain (ex. 01/01 00:00) : le dernier jour trouvable est la veille
+  return new Date(ms - 1).toLocaleDateString(lang, { day: '2-digit', month: '2-digit', timeZone: 'Europe/Brussels' });
+}
+function _eventDayLong(iso, lang = I18n.intl()) {
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return '';
+  return new Date(ms - 1).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
+}
+
+/** Types distincts trouvés / total publié d'un événement (un double ne compte pas deux fois, un objet retiré non plus). */
+function _eventCount(ev) {
+  const counted = ev.items.filter(i => !i.retired);
+  const n = counted.filter(i => i.found).length;
+  const total = Number.isInteger(ev.total) && ev.total >= n ? ev.total : counted.length;
+  return { n, total };
+}
+
+/** Carte d'un souvenir (case « ? » : rareté seule, décision du 05/12 ; ×N seulement pour un souvenir possédé, #93). */
+function _eventCardHtml(ev, it, lang) {
+  const icon = it.found ? (it.image ? `<img src="${escapeHtml(it.image)}" alt="" loading="lazy">` : escapeHtml(it.icon)) : '?';
+  const name = it.found ? _badgeText(it.names) : t('collection.to_discover');
+  const rarLabel = t(RarityUi.i18nKey(it.rarity));
+  return `<button type="button" class="find-card${it.found ? ' found' : ''} find-rarity-${it.found ? escapeHtml(RarityUi.normalize(it.rarity)) : 'unknown'} ${RarityUi.cardClass(it.rarity)}"`
+    + ` data-ev="${escapeHtml(ev.id)}" data-item="${escapeHtml(it.id)}" title="${escapeHtml(rarLabel)}"`
+    + ` aria-label="${escapeHtml(RarityUi.cardLabel(it.found ? name : t('collection.unknown_title'), it.rarity, t))}">`
+    + `<div class="find-icon">${icon}</div><div class="find-name">${escapeHtml(name)}</div>`
+    + `<div class="find-rar" aria-hidden="true">${escapeHtml(rarLabel)}</div>`
+    + (it.found && it.bonus ? `<span class="find-bonus" title="${escapeHtml(MicroBonus.describe(it.bonus, lang))}" aria-hidden="true">✨</span>` : '')
+    // #93 + décision du 05/12 : ×1, ×2, ×3… affiché pour chaque souvenir possédé, ×1 compris (jamais en collection hebdomadaire)
+    + (it.found ? `<span class="find-qty" aria-label="${escapeHtml(_ownedLabel(it.qty))}">×${Math.max(1, Number(it.qty) || 1)}</span>` : '') + '</button>';
 }
 
 /**
- * Résumé « ✨ Bonus de tes souvenirs » (#81, 04/12 ; sans plafond depuis la décision du 05/12/2026) :
- * bonus appliqués maintenant (tous les blocs), total de chaque famille d'effets (dégâts, pièces, pioche
- * économe, par cible : les contributions homogènes s'additionnent, jamais dégâts et % mélangés), règle
- * « un bonus par type », puis la liste repliée par événement / mois avec la contribution de CHAQUE souvenir.
+ * Vue « 🎉 Événements » de Collection (#114, retour du propriétaire du 06/12) :
+ *  1. mois EN COURS : un seul en-tête « 🎄 Noël sous la mine · 11/31 » + ?, pastilles de rareté et « Jusqu'au 31/12 »
+ *     (touche → fiche de l'événement), puis la grille complète (×1/×2/×3 sur les cartes possédées) ;
+ *  2. résumé ultra-compact des bonus (quelques lignes ; détail seulement sur demande) ;
+ *  3. mois passés : UNE tuile par mois « 🏛️ Novembre… · 9/30 » ; toucher ouvre la grille du mois à la place de la
+ *     liste, avec retour (bouton, Échap, retour Android) et défilement restauré. Une seule grille passée dans le DOM.
+ * Règles (doubles, bonus permanents, cumul) : seulement dans le ? « Souvenirs du mois » et la fiche des objets.
+ */
+async function renderEvents({ force = false } = {}) {
+  const el = document.getElementById('events-panel');
+  if (!el) return;
+  if (_collTab !== 'events') { el.innerHTML = ''; return; }   // vue masquée : rien dans le DOM
+  // Alterner les onglets ne relit pas le serveur pendant 30 s (limite partagée avec les actualités) ;
+  // une découverte ou un double force la relecture
+  const uid = typeof _account !== 'undefined' && _account ? _account.id : null;   // autre compte : relecture
+  if (!force && _eventsData && _eventsUid === uid && Date.now() - _eventsAt < EVENTS_CACHE_MS) { el.hidden = false; _drawEvents(el); return; }
+  const req = ++_eventsReq;
+  let res;
+  try { res = await _apiFetch('GET', '/api/events'); } catch (_) { res = null; }
+  if (req !== _eventsReq || _collTab !== 'events') return;
+  const d = res && res.ok && res.data && Array.isArray(res.data.active) ? res.data : null;
+  el.hidden = false;
+  if (!d) {
+    _eventsData = null;
+    el.innerHTML = `<p class="badges-note">${escapeHtml(t('events.load_error'))}</p>`;
+    return;
+  }
+  _eventsData = d;
+  _eventsAt = Date.now();
+  _eventsUid = uid;
+  if (_eventsMonth && !(d.souvenirs || []).some(ev => ev.id === _eventsMonth)) _eventsMonth = null;
+  _drawEvents(el);
+}
+
+function _drawEvents(el = document.getElementById('events-panel')) {
+  const d = _eventsData;
+  if (!el || !d) return;
+  const lang = I18n.getCurrent();
+  const intl = I18n.intl();
+  const help = typeof DigHelp !== 'undefined' ? DigHelp.tipHtml('monthly') : '';
+  let html = '';
+  // 1. Mois en cours (normalement un seul événement ; le ? n'est donné qu'une fois)
+  d.active.forEach((ev, i) => {
+    const { n, total } = _eventCount(ev);
+    const until = _eventDayShort(ev.endsAt, intl);
+    html += `<section class="collection-series event-series" data-ev="${escapeHtml(ev.id)}" aria-labelledby="ev-title-${i}">`
+      + `<div class="collection-week-head collection-week-bar"><h3 class="collection-week-title" id="ev-title-${i}"${i === 0 ? ' data-month-head="1"' : ''}>`
+      + `${escapeHtml(ev.icon || '🎉')} ${escapeHtml(_badgeText(ev.names))} · ${n}/${total}</h3>${i === 0 ? help : ''}</div>`
+      + `<div class="collection-rarity">${RarityUi.summaryHtml(ev.items.filter(i => !i.retired).map(i => ({ rarity: i.rarity, found: !!i.found })), t, escapeHtml)}`
+      + `<button type="button" class="collection-week-season ev-until" data-ev-sheet="${escapeHtml(ev.id)}">${escapeHtml(t('events.until', { date: until }))}`
+      + `${ev.test ? ' · TEST' : ''}</button></div>`
+      + `<div class="collection-series-grid">${ev.items.map(it => _eventCardHtml(ev, it, lang)).join('')}</div></section>`;
+  });
+  if (!d.active.length) {
+    html += `<div class="collection-week-head"><h3 class="collection-week-title" data-month-head="1">${UiIcons.lead('evenements', escapeHtml(t('collection.month_title')))}</h3>${help}</div>`
+      + `<p class="badges-note">${escapeHtml(t('collection.month_none'))}</p>`;
+  }
+  // 2. Résumé compact des bonus
+  html += _souvenirBonusSummary(d, lang);
+  // Événement annoncé (J-7) : une ligne
+  for (const ev of d.upcoming || []) html += `<p class="badges-note">${escapeHtml(ev.icon)} ${escapeHtml(t('events.upcoming', { name: _badgeText(ev.names), date: new Date(ev.startsAt).toLocaleDateString(intl, { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' }) }))}</p>`;
+  // 3. Mois passés
+  html += `<div id="month-archives">${_monthArchivesHtml(d, lang)}</div>`;
+  el.innerHTML = html;
+  _bindEventsPanel(el);
+}
+
+/** Mois passés : liste de tuiles (repliée par défaut) ou grille du mois ouvert. */
+function _monthArchivesHtml(d, lang) {
+  const past = [...(d.souvenirs || [])].sort((a, b) => String(b.endsAt).localeCompare(String(a.endsAt)));
+  if (!past.length) return '';
+  const intl = I18n.intl();
+  const open = _eventsMonth && past.find(ev => ev.id === _eventsMonth);
+  if (open) {
+    const { n, total } = _eventCount(open);
+    return `<section class="month-detail" aria-labelledby="month-detail-title">`
+      + `<button type="button" class="profile-link month-back" data-month-back="1">‹ ${escapeHtml(t('events.past_back'))}</button>`
+      + `<div class="collection-week-head collection-week-bar"><h3 class="collection-week-title" id="month-detail-title" tabindex="-1">`
+      + `${escapeHtml(open.icon || '🎉')} ${escapeHtml(_badgeText(open.names))} · ${n}/${total}</h3></div>`
+      + `<div class="collection-rarity"><span class="collection-week-season">${escapeHtml(t('events.ended', { date: _eventDayShort(open.endsAt, intl) }))}</span></div>`
+      + `<div class="collection-series-grid">${open.items.map(it => _eventCardHtml(open, it, lang)).join('')}</div></section>`;
+  }
+  // Années : un intertitre seulement quand les archives couvrent plusieurs années
+  const year = ev => new Date(Date.parse(ev.startsAt || ev.endsAt) - (ev.startsAt ? 0 : 1)).toLocaleDateString('en-GB', { year: 'numeric', timeZone: 'Europe/Brussels' });
+  const years = [...new Set(past.map(year))];
+  let html = `<h3 class="collection-archives-title month-archives-title">${escapeHtml(t('events.past_title'))}</h3>`;
+  years.forEach((y, yi) => {
+    const list = past.filter(e => year(e) === y);
+    // Plusieurs années : la plus récente ouverte, les précédentes repliées (« 2025 · 12 mois »)
+    if (yi > 0) html += `<details class="month-year-group"><summary class="month-year">${escapeHtml(t('events.past_year', { year: y, n: list.length }))}</summary>`;
+    else if (years.length > 1) html += `<h4 class="month-year">${escapeHtml(y)}</h4>`;
+    html += '<div class="month-tiles">';
+    for (const ev of list) {
+      const { n, total } = _eventCount(ev);
+      const name = _badgeText(ev.names);
+      html += `<button type="button" class="month-tile" data-month="${escapeHtml(ev.id)}" aria-label="${escapeHtml(t('events.past_tile_aria', { name, n, total }))}">`
+        + `<span class="month-tile-icon" aria-hidden="true">${escapeHtml(ev.icon || '🎉')}</span>`
+        + `<span class="month-tile-name">${escapeHtml(name)}</span><span class="month-tile-count" aria-hidden="true">${n}/${total}</span></button>`;
+    }
+    html += yi > 0 ? '</div></details>' : '</div>';
+  });
+  return html;
+}
+
+function _bindEventsPanel(el) {
+  const d = _eventsData;
+  const all = [...d.active.map(ev => ({ ev, active: true })), ...(d.souvenirs || []).map(ev => ({ ev, active: false }))];
+  el.onclick = e => {
+    const card = e.target.closest?.('.find-card[data-ev]');
+    if (card) {
+      const entry = all.find(x => x.ev.id === card.dataset.ev);
+      const it = entry && entry.ev.items.find(i => i.id === card.dataset.item);
+      if (it) showEventItemSheet(entry.ev, it, entry.active, card);
+      return;
+    }
+    const sheet = e.target.closest?.('[data-ev-sheet]');
+    if (sheet) { const ev = d.active.find(x => x.id === sheet.dataset.evSheet); if (ev) _showEventSheet(ev, sheet); return; }
+    const tile = e.target.closest?.('.month-tile[data-month]');
+    if (tile) { _openEventMonth(tile.dataset.month); return; }
+    if (e.target.closest?.('[data-month-back]')) { _closeEventMonth(); return; }
+    const row = e.target.closest?.('[data-sb-ev]');
+    if (row) {
+      const entry = all.find(x => x.ev.id === row.dataset.sbEv);
+      const it = entry && entry.ev.items.find(i => i.id === row.dataset.sbItem);
+      if (it) showEventItemSheet(entry.ev, it, entry.active, row);
+      return;
+    }
+    const more = e.target.closest?.('[data-sb-toggle]');
+    if (more) {
+      _eventsBonusOpen = !_eventsBonusOpen;
+      const box = document.getElementById('souvenir-bonus');
+      if (box) box.outerHTML = _souvenirBonusSummary(d, I18n.getCurrent());
+      document.querySelector('#souvenir-bonus [data-sb-toggle]')?.focus();
+    }
+  };
+}
+
+function _viewScroller() { return document.getElementById('view-collection'); }
+
+/** Ouvre la grille d'un mois passé à la place des tuiles (une seule grille passée dans le DOM). */
+function _openEventMonth(id, { push = true } = {}) {
+  if (!_eventsData || !(_eventsData.souvenirs || []).some(ev => ev.id === id)) return;
+  const sc = _viewScroller();
+  _eventsMonthScroll = sc ? sc.scrollTop : 0;
+  _eventsMonth = id;
+  const box = document.getElementById('month-archives');
+  if (!box) return;
+  box.innerHTML = _monthArchivesHtml(_eventsData, I18n.getCurrent());
+  if (push && !_eventsMonthHist) {
+    try { history.pushState({ digMonth: id }, ''); _eventsMonthHist = true; } catch (_) { _eventsMonthHist = false; }
+  }
+  const title = document.getElementById('month-detail-title');
+  if (title) { title.scrollIntoView?.({ block: 'start' }); title.focus({ preventScroll: true }); }
+}
+
+/** Retour à la liste des mois : tuile du mois refocalisée, défilement d'avant restauré. */
+function _closeEventMonth({ fromPop = false } = {}) {
+  if (!_eventsMonth) return;
+  if (_eventsMonthHist && !fromPop) {   // l'entrée d'historique est consommée : popstate referme le mois
+    _eventsMonthHist = false;
+    _eventsMonthSkipPop = true;
+    try { history.back(); } catch (_) { /* rien */ }
+  }
+  if (fromPop) _eventsMonthHist = false;
+  const id = _eventsMonth;
+  _eventsMonth = null;
+  const box = document.getElementById('month-archives');
+  if (!box || !_eventsData) return;
+  box.innerHTML = _monthArchivesHtml(_eventsData, I18n.getCurrent());
+  const sc = _viewScroller();
+  if (sc) sc.scrollTop = _eventsMonthScroll;
+  box.querySelector(`.month-tile[data-month="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+}
+let _eventsMonthSkipPop = false;
+window.addEventListener?.('popstate', () => {
+  if (_eventsMonthSkipPop) { _eventsMonthSkipPop = false; return; }
+  // Retour depuis une fiche du HUD (#108) ouverte par-dessus : on revient SUR l'entrée du mois, il reste ouvert
+  if (history.state && history.state.digMonth === _eventsMonth) return;
+  if (_eventsMonth && _eventsMonthHist) _closeEventMonth({ fromPop: true });
+});
+
+/** Fiche de l'événement en cours (« Jusqu'au 31/12 ») : phrase d'accroche, date exacte, objets gardés à vie. */
+function _showEventSheet(ev, opener) {
+  const { n, total } = _eventCount(ev);
+  _openItemSheet({
+    found: true,
+    icon: ev.icon || '🎉',
+    title: _badgeText(ev.names),
+    context: t('events.until', { date: _eventDayLong(ev.endsAt) }) + (ev.test ? ` · ${t('events.test')}` : ''),
+    foundText: t('events.count', { n, total }),
+    story: _badgeText(ev.taglines),
+    extra: [{ text: t('events.keep'), note: true }],
+  }, opener);
+}
+
+/**
+ * Résumé « ✨ Bonus de tes souvenirs » (#81 ; refonte compacte #114) : quelques lignes, chiffres du vrai moteur
+ * (MicroBonus, calendrier de Bruxelles, AUCUN plafond de cumul depuis le 05/12) :
+ *  - les bonus ACTIFS AUJOURD'HUI regroupés par effet et par cible (somme exacte en centièmes) ;
+ *  - « +N bonus sous conditions » (autres jours) sans prétendre qu'ils jouent maintenant ;
+ *  - « Voir tous mes bonus » → une seule vue : totaux par effet (dont part « certains jours »), puis les listes
+ *    « Actifs aujourd'hui » et « Sous conditions » repliées ; chaque ligne ouvre la fiche du souvenir.
+ * Les bonus ne changent pas : ce n'est qu'un affichage (le jeu et le serveur calculent ailleurs).
  */
 function _souvenirBonusSummary(d, lang) {
   const sb = d.souvenirBonus;
   if (!sb || !sb.enabled) return '';
   const fmt = v => Number(v).toLocaleString(lang, { maximumFractionDigits: 2 });
-  const groups = [];
-  for (const ev of [...d.active, ...d.souvenirs]) {
-    const items = ev.items.filter(it => it.found && it.bonus);
-    if (items.length) groups.push({ ev, items });
+  const now = Date.now();
+  const entries = [];
+  for (const ev of [...d.active, ...(d.souvenirs || [])]) {
+    for (const it of ev.items) {
+      if (!it.found || !it.bonus) continue;
+      for (const b of [it.bonus, ...(Array.isArray(it.bonus.extras) ? it.bonus.extras : [])]) {
+        if (b && MicroBonus.KINDS.includes(b.kind) && b.value > 0) entries.push({ ev, it, b: { ...b, extras: null } });
+      }
+    }
   }
-  const owned = groups.flatMap(g => g.items);
-  let body;
-  if (!owned.length) body = `<p class="badges-note">${escapeHtml(t('events.bonus_none'))}</p>`;
-  else {
-    const list = owned.flatMap(it => [it.bonus, ...(Array.isArray(it.bonus.extras) ? it.bonus.extras : [])]);
-    const S = MicroBonus.SAFETY_BOUNDS;
-    const dmg = MicroBonus.total(list, { block: null, kind: 'damage_flat', cap: S.damage });
-    const coins = MicroBonus.coinsPct(list, { block: null, cap: S.coinsPct });
-    const save = MicroBonus.chargeSavePct(list, { block: null, cap: S.chargeSavePct });
-    // Familles : même effet et même cible → somme exacte (centièmes entiers) ; part « certains jours » à part
+  const head = `<h3 class="collection-series-title">${escapeHtml(t('events.bonus_title'))}</h3>`;
+  if (!entries.length) return `<section class="souvenir-bonus" id="souvenir-bonus">${head}<p class="badges-note">${escapeHtml(t('events.bonus_none'))}</p></section>`;
+  const order = { damage_flat: 0, coins_pct: 1, charge_save_pct: 2 };
+  const icon = { damage_flat: '⚔️', coins_pct: '💰', charge_save_pct: '🔋' };
+  const targetName = tg => {
+    if (!tg || tg.type === 'all') return '';
+    if (tg.type === 'block' && I18n.has(`block.${tg.id}`, 'fr')) return t(`block.${tg.id}`);
+    return MicroBonus.targetLabel ? MicroBonus.targetLabel(tg, lang) : tg.id;
+  };
+  // Familles « effet + cible » : somme exacte en centièmes (jamais dégâts et % mélangés)
+  const families = list => {
     const fam = new Map();
-    for (const b of list) {
+    for (const { b } of list) {
       const tg = b.target || { type: 'all' };
       const key = `${b.kind}|${tg.type}|${tg.id || ''}`;
-      const f = fam.get(key) || { kind: b.kind, target: tg, all: 0, sched: 0 };
+      const f = fam.get(key) || { kind: b.kind, target: tg, c: 0, sched: 0 };
       const c = Math.round(Number(b.value) * 100);
-      f.all += c;
+      f.c += c;
       if (Object.keys(b.schedule || {}).length) f.sched += c;
       fam.set(key, f);
     }
-    const order = { damage_flat: 0, coins_pct: 1, charge_save_pct: 2 };
-    const famRows = [...fam.values()].sort((a, b) => order[a.kind] - order[b.kind] || (a.target.type === 'all' ? -1 : 1))
-      .map(f => `<li>${escapeHtml(MicroBonus.describe({ kind: f.kind, value: f.all / 100, target: f.target, schedule: {} }, lang))}`
-        + `${f.sched ? ` <span class="souvenir-bonus-sched">${escapeHtml(t('events.bonus_part_sched', { v: fmt(f.sched / 100) }))}</span>` : ''}</li>`).join('');
+    return [...fam.values()].sort((a, b) => order[a.kind] - order[b.kind] || (a.target.type === 'all' ? -1 : b.target.type === 'all' ? 1 : 0));
+  };
+  const chipText = f => {
+    const where = targetName(f.target);
+    return `${icon[f.kind]} ${t(`events.chip_${f.kind}`, { v: fmt(f.c / 100) })}${where ? ` · ${where}` : ''}`;
+  };
+  // UNE ligne par effet (3 au plus) : « 💰 +2,8 % de pièces · Terre +0,6 % · Pierre +0,3 % »
+  const kindLines = fams => Object.keys(order).map(kind => {
+    const fs = fams.filter(f => f.kind === kind);
+    if (!fs.length) return '';
+    const all = fs.find(f => f.target.type === 'all');
+    const parts = fs.filter(f => f !== all);
+    const head = all || parts.shift();
+    return [chipText(head), ...parts.map(f => t('events.chip_target', { target: targetName(f.target), v: t(`events.chip_short_${f.kind}`, { v: fmt(f.c / 100) }) }))].join(' · ');
+  }).filter(Boolean);
+  const active = entries.filter(e => MicroBonus.isActiveAt(e.b, now));
+  const cond = entries.filter(e => !MicroBonus.isActiveAt(e.b, now));
+  const chips = kindLines(families(active));
+  let html = `<section class="souvenir-bonus compact" id="souvenir-bonus">${head}`;
+  html += chips.length
+    ? `<ul class="sb-chips" aria-label="${escapeHtml(t('events.bonus_today'))}">${chips.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`
+    : `<p class="badges-note">${escapeHtml(t('events.bonus_none_today'))}</p>`;
+  html += `<div class="sb-foot">${cond.length ? `<span class="sb-cond">${escapeHtml(t('events.bonus_more_cond', { n: cond.length }))}</span>` : ''}`
+    + `<button type="button" class="profile-link sb-toggle" data-sb-toggle="1" aria-expanded="${_eventsBonusOpen}" aria-controls="sb-detail">`
+    + `${escapeHtml(t(_eventsBonusOpen ? 'events.bonus_hide' : 'events.bonus_see_all'))} ${_eventsBonusOpen ? '▴' : '›'}</button></div>`;
+  if (_eventsBonusOpen) {
+    const row = e => `<li><button type="button" class="sb-row" data-sb-ev="${escapeHtml(e.ev.id)}" data-sb-item="${escapeHtml(e.it.id)}">`
+      + `<span class="sb-row-name">${escapeHtml(e.ev.icon || '')} ${escapeHtml(_badgeText(e.it.names))}</span>`
+      + `<span class="sb-row-fx">${escapeHtml(MicroBonus.describe(e.b, lang))}</span></button></li>`;
+    const totals = families(entries).map(f => `<li>${escapeHtml(chipText(f))}`
+      + `${f.sched ? ` <span class="souvenir-bonus-sched">${escapeHtml(t('events.bonus_part_sched', { v: fmt(f.sched / 100) }))}</span>` : ''}</li>`).join('');
     const saved = Number(GameState.pickaxe?.saved) || 0;
-    const evRows = groups.map(g => `<li class="souvenir-bonus-ev"><b>${escapeHtml(g.ev.icon || '')} ${escapeHtml(_badgeText(g.ev.names))}</b> · ${g.items.length}<ul>`
-      + g.items.map(it => `<li><b>${escapeHtml(_badgeText(it.names))}</b> — ${escapeHtml(MicroBonus.describeWithState(it.bonus, lang, Date.now()))}</li>`).join('')
-      + '</ul></li>').join('');
-    body = `<p class="badges-note">${escapeHtml(t('events.bonus_count', { n: owned.length }))} ${escapeHtml(t('events.bonus_now', { dmg: fmt(dmg), coins: fmt(coins) }))}`
-      + `${save > 0 ? ` ${escapeHtml(t('events.bonus_now_save', { save: fmt(save) }))}` : ''}</p>`
-      + `<p class="badges-note"><b>${escapeHtml(t('events.bonus_families'))}</b></p><ul class="souvenir-bonus-families">${famRows}</ul>`
+    html += `<div class="sb-detail" id="sb-detail">`
+      + `<p class="sb-sub">${escapeHtml(t('events.bonus_totals', { n: new Set(entries.map(e => `${e.ev.id}/${e.it.id}`)).size }))}</p><ul class="souvenir-bonus-families">${totals}</ul>`
       // Plus de « réserve » de pièces (#113) : la part des souvenirs est créditée au centime dans le solde
       + (saved > 0 ? `<p class="badges-note">${escapeHtml(t('events.bonus_saved', { n: saved }))}</p>` : '')
-      + `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_list'))}</summary><ul>${evRows}</ul></details>`;
+      + `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_today'))} · ${active.length}</summary><ul>${active.map(row).join('')}</ul></details>`
+      + (cond.length ? `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_cond'))} · ${cond.length}</summary><ul>${cond.map(row).join('')}</ul></details>` : '')
+      + '</div>';
   }
-  return `<section class="souvenir-bonus" id="souvenir-bonus"><h3 class="collection-series-title">${escapeHtml(t('events.bonus_title'))}</h3>${body}`
-    + `<p class="badges-note">${escapeHtml(t('events.bonus_rule'))}</p></section>`;
+  return `${html}</section>`;
 }
 
 /** « Possédé ×1 » / « Possédé ×3 · doubles disponibles ×2 » (souvenirs du mois uniquement). */
@@ -1826,6 +2047,76 @@ function showBadgeSheet(b, opener, pins = null) {
   }, opener);
 }
 
+// ── Onglets de Collection (#114) ─────────────────────────────────────────────
+
+const COLLECTION_TABS = ['week', 'events', 'relics'];
+
+/**
+ * Affiche UNE vue de Collection (Semaine | Événements | Reliques) : onglet sélectionné (aria-selected, focus
+ * itinérant), panneau visible, et les deux autres vidés — aucune grande grille cachée ne reste dans le DOM.
+ * Pas de rechargement ni de sauvegarde : le minage continue. `eventId` : ouvre ce mois (souvenir passé).
+ */
+function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
+  if (!COLLECTION_TABS.includes(tab)) tab = 'week';
+  if (tab !== _collTab) _leaveCollectionTab();
+  _collTab = tab;
+  for (const k of COLLECTION_TABS) {
+    const btn = document.getElementById(`coll-tab-${k}`);
+    const panel = document.getElementById(`coll-panel-${k}`);
+    const on = k === tab;
+    if (btn) {
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+      btn.classList.toggle('is-active', on);
+      if (on && focus) btn.focus();
+    }
+    if (panel) panel.hidden = !on;
+  }
+  const view = document.getElementById('view-collection');
+  if (view) view.scrollTop = 0;
+  // Vider les vues masquées
+  if (tab !== 'week') { for (const id of ['collection-grid', 'collection-archives']) { const el = document.getElementById(id); if (el) el.innerHTML = ''; } }
+  if (tab !== 'events') { const el = document.getElementById('events-panel'); if (el) { el.innerHTML = ''; el.onclick = null; } }
+  if (tab !== 'relics') { const el = document.getElementById('relics-grid'); if (el) el.innerHTML = ''; }
+  if (tab === 'week') renderCollection();
+  else if (tab === 'events') {
+    if (eventId) _eventsMonth = eventId;
+    renderEvents();
+  } else renderRelics();
+}
+
+/** On quitte la vue Événements (autre onglet ou autre écran) : mois refermé, entrée d'historique retirée. */
+function _leaveCollectionTab() {
+  if (_collTab !== 'events') return;
+  _eventsReq++;   // réponse en vol ignorée
+  _eventsBonusOpen = false;
+  if (_eventsMonth) {
+    _eventsMonth = null;
+    if (_eventsMonthHist) {
+      _eventsMonthHist = false;
+      _eventsMonthSkipPop = true;
+      try { history.back(); } catch (_) { _eventsMonthSkipPop = false; }
+    }
+  }
+}
+
+function _initCollectionTabs() {
+  const list = document.getElementById('collection-tabs');
+  if (!list) return;
+  list.addEventListener('click', e => {
+    const btn = e.target.closest('[data-coll-tab]');
+    if (btn && btn.dataset.collTab !== _collTab) _setCollectionTab(btn.dataset.collTab);
+  });
+  // Clavier (motif « tablist » WAI-ARIA) : ← → Début Fin, activation immédiate
+  list.addEventListener('keydown', e => {
+    const i = COLLECTION_TABS.indexOf(_collTab);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: COLLECTION_TABS.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    _setCollectionTab(COLLECTION_TABS[(next + COLLECTION_TABS.length) % COLLECTION_TABS.length], { focus: true });
+  });
+}
+
 // ── Rendu collection ──────────────────────────────────────────────────────────
 
 // Séries rangées d'office dans les archives repliées (#39-N, décision du propriétaire du 10/11) :
@@ -1844,6 +2135,7 @@ function renderCollection() {
   const grid   = document.getElementById('collection-grid');
   const header = document.getElementById('collection-header');
   if (!grid) return;
+  if (_collTab !== 'week') return;   // #114 : vue Semaine masquée → rien à rendre
 
   // Objet inactif non possédé : masqué. Série désactivée : visible si le joueur en possède un objet.
   const owned = id => GameState.collection.includes(id);
@@ -2492,6 +2784,7 @@ function renderRelics() {
   const grid = document.getElementById('relics-grid');
   const info = document.getElementById('relics-info');
   if (!grid) return;
+  if (_collTab !== 'relics') { grid.innerHTML = ''; return; }   // #114 : vue Reliques masquée
 
   const unlockedCount = Object.values(GameState.relics).filter(l => l >= 1).length;
   const totalCount    = Relics.DEFS.filter(d => Relics.isVisible(d)).length;
@@ -2558,7 +2851,7 @@ function renderRelics() {
 
     card.innerHTML = `
       <div class="relic-icon">${def.image ? `<img src="${escapeHtml(def.image)}" alt="" width="40" height="40" loading="lazy">` : escapeHtml(def.icon)}</div>
-      <div class="relic-name">${escapeHtml(Relics.displayName(def))}${levelChip}</div>
+      <div class="relic-name"><button type="button" class="relic-name-btn" aria-haspopup="dialog">${escapeHtml(Relics.displayName(def))}</button>${levelChip}</div>
       <div class="relic-bonus">${Relics.formatBonus(def, level)}</div>
       ${actionHtml}`;
 
@@ -2567,6 +2860,11 @@ function renderRelics() {
         clearNavBadge('collection');
       }
     };
+
+    // #114 : fiche de la relique (description, effet actuel, niveau suivant) au toucher de son nom ou de son icône
+    const openSheet = () => showRelicSheet(def, card.querySelector('.relic-name-btn'));
+    card.querySelector('.relic-name-btn').addEventListener('click', openSheet);
+    card.querySelector('.relic-icon').addEventListener('click', openSheet);
 
     if (!unlocked && canUnlock) {
       card.querySelector('.relic-unlock-btn').addEventListener('click', () => {
@@ -2592,6 +2890,24 @@ function renderRelics() {
 
     grid.appendChild(card);
   }
+}
+
+/** Fiche d'une relique (#114) : mêmes données que la carte (aucun prix ni effet inventé), texte seul. */
+function showRelicSheet(def, opener) {
+  const level = Relics.getLevel(def.id);
+  const extra = [];
+  if (level >= 1) extra.push({ label: t('relic.sheet_effect'), text: Relics.formatBonus(def, level) });
+  else extra.push({ label: t('relic.sheet_first'), text: Relics.formatBonus(def, 1) });
+  if (level >= 1 && level < def.maxLevel) extra.push({ label: t('relic.sheet_next'), text: Relics.formatBonus(def, level + 1) });
+  _openItemSheet({
+    found: true,
+    image: def.image || null,
+    icon: def.icon,
+    title: Relics.displayName(def),
+    context: level >= 1 ? t('relic.level_label', { cur: level, max: def.maxLevel }) : t('relic.sheet_locked'),
+    story: Relics.displayDesc(def),
+    extra,
+  }, opener);
 }
 
 // ── Badge Quotidien ───────────────────────────────────────────────────────────
@@ -4564,7 +4880,7 @@ function renderProfile() {
     if (go === 'settings') { switchView('settings'); return; }
     if (go === 'season') { switchView('season'); return; }
   }));
-  document.getElementById('btn-profile-back').addEventListener('click', () => switchView(_previousView));
+  document.getElementById('btn-profile-back').addEventListener('click', () => switchView(_previousView, { keepCollectionTab: true }));
 
   if (acc) renderBadges();   // une seule lecture /api/me/badges par PROFILE_BADGES_TTL (cache partagé)
   if (acc) _bindReferralCard(container);
@@ -4906,7 +5222,7 @@ function renderSettings() {
 
   // Retour à la vue précédente
   document.getElementById('btn-settings-back')
-    .addEventListener('click', () => switchView(_previousView));
+    .addEventListener('click', () => switchView(_previousView, { keepCollectionTab: true }));
 }
 
 /** Ouverture/fermeture du sélecteur de langue compact (#42) : clic, Échap, clic à l'extérieur. */
@@ -6353,7 +6669,7 @@ document.getElementById('btn-bonus-boost').addEventListener('click', () => {
 // En-tête (#63) : personne → Profil, engrenage → Paramètres. Un second appui sur le bouton de la
 // vue ouverte ramène à l'onglet d'origine (la nav du bas n'a pas changé : bloc et partie intacts).
 function _toggleHeaderView(viewId) {
-  if (isViewActive(viewId)) { switchView(_previousView); return; }
+  if (isViewActive(viewId)) { switchView(_previousView, { keepCollectionTab: true }); return; }
   const activeBtn = document.querySelector('.nav-btn.active');
   _previousView = activeBtn ? activeBtn.dataset.view : 'dig';
   switchView(viewId);
@@ -6492,11 +6808,11 @@ function init() {
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).
   DigHelp.init();
   _initRarityChips();   // pastilles de rareté compactes + bulle (#39, retour du 06/12)
+  _initCollectionTabs();   // Collection : Semaine | Événements | Reliques (#114)
   // Fiches de la barre du haut (#108) : « Améliorations » / « Boutique » depuis une fiche changent d'onglet
   if (typeof HudSheets !== 'undefined') HudSheets.init(v => {
     if (v !== 'relics') { switchView(v); return; }
-    switchView('collection');   // les reliques vivent dans l'onglet Collection
-    document.getElementById('relics-info')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    switchView('collection', { collectionTab: 'relics' });   // #114 : directement la vue Reliques de Collection
   });
   // Aperçu admin de la fenêtre de découverte d'un souvenir (#56) : seulement avec ?apercu-decouverte=1
   _discoveryPreviewFromAdmin();

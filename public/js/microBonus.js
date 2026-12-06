@@ -332,6 +332,15 @@
     return `${gain} ${where}${when === x.always ? '' : ` — ${when}`}${more}`;
   }
 
+  /** Nom court de la cible (« Pierre », « blocs Minerai »…) ; '' pour tous les blocs (#114, résumé compact). */
+  function targetLabel(target, lang = 'fr', names = {}) {
+    const x = TXT[lang] || TXT.en;
+    const t = target || { type: 'all' };
+    if (t.type === 'category') return names.categories?.[t.id] || x.catNames?.[t.id] || t.id;
+    if (t.type === 'block') return names.blocks?.[t.id] || t.id;
+    return '';
+  }
+
   /**
    * Effet + état de CHAQUE effet (05/12) : « +0,02 dégât … — les lundis (Inactif — actif les lundis) + Pioche
    * économe : 0,5 % … (Actif actuellement) ». Le second effet v2 a son propre état : jamais celui du principal.
@@ -381,7 +390,7 @@
 
   const MicroBonus = {
     TZ, KINDS, BOUNDS, CATEGORIES, VALUE_MIN, VALUE_MAX, STACK_CAP, SOUVENIR_CAPS, SAFETY_BOUNDS, MicroBonusError,
-    normalize, brusselsDay, isActiveAt, appliesTo, total, clickDamage, coinsPct, chargeSavePct, chargeSaveStep, describe, describeWithState, describeSchedule, stateAt, nextChange, describeNext,
+    normalize, brusselsDay, isActiveAt, appliesTo, total, clickDamage, coinsPct, chargeSavePct, chargeSaveStep, describe, describeWithState, targetLabel, describeSchedule, stateAt, nextChange, describeNext,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = MicroBonus;

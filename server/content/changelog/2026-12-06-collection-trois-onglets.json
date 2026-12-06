@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-collection-trois-onglets",
+  "ticket": 114,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🗂️",
+  "link": "collection",
+  "audience": "all",
+  "titles": {
+    "fr": "Collection : Semaine, Événements et Reliques en un toucher",
+    "en": "Collection: Week, Events and Relics in one tap",
+    "nl": "Collectie: Week, Evenementen en Relikwieën met één tik",
+    "es": "Colección: Semana, Eventos y Reliquias con un toque"
+  },
+  "summaries": {
+    "fr": "En haut de Collection, choisis Semaine, Événements ou Reliques. Les souvenirs des mois passés sont rangés dans une tuile par mois : touche-la pour revoir ses objets. Tes bonus de souvenirs tiennent en quelques lignes, avec le détail sur demande.",
+    "en": "At the top of Collection, pick Week, Events or Relics. Keepsakes from past months are tidied into one tile per month: tap it to see its items again. Your keepsake bonuses fit in a few lines, with details when you want them.",
+    "nl": "Bovenaan in Collectie kies je Week, Evenementen of Relikwieën. Herinneringen van vorige maanden staan in één tegel per maand: tik erop om de voorwerpen terug te zien. Je herinneringsbonussen passen in een paar regels, met details als je dat wilt.",
+    "es": "Arriba en Colección, elige Semana, Eventos o Reliquias. Los recuerdos de meses pasados se guardan en una casilla por mes: tócala para volver a ver sus objetos. Tus bonus de recuerdos caben en pocas líneas, con el detalle cuando quieras."
+  }
+}

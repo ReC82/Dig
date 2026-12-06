@@ -124,7 +124,7 @@ test('tirage réel (processSave) : la découverte renvoyée au jeu porte le bonu
 
 test('jeu : cases et fiche « ? » avec rareté seulement, résumé par rareté, popup bonus (FR/EN/NL/ES/IT)', () => {
   const main = read('public/js/main.js');
-  const render = main.slice(main.indexOf('async function renderEvents()'), main.indexOf('function _souvenirBonusSummary('));
+  const render = main.slice(main.indexOf('function _eventCardHtml('), main.indexOf('function _souvenirBonusSummary('));   // #114
   assert.match(render, /RarityUi\.cardClass\(it\.rarity\)/);
   assert.match(render, /class="find-rar"/);
   assert.match(render, /RarityUi\.cardLabel\(/);

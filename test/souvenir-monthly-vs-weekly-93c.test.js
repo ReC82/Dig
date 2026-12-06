@@ -135,6 +135,9 @@ test('UX : légende des souvenirs du mois (×N, doubles pour les échanges) en F
   }
   assert.match(read('public/js/locales/it.js'), /"month_rule": "Quantità ×1, ×2, ×3/);
   const main = read('public/js/main.js');
-  assert.match(main, /collection-month-rule">\$\{escapeHtml\(t\('collection\.month_rule'\)\)\}/);
+  // #114 (retour du propriétaire du 06/12) : la règle des doubles n'est plus un paragraphe de la vue, seulement
+  // dans le ? « Souvenirs du mois » (help.topics.monthly : ×1, ×2, ×3…, un double ne multiplie pas son bonus)
+  assert.doesNotMatch(main, /t\('collection\.month_rule'\)/);
+  for (const l of ['fr', 'en', 'nl', 'es']) assert.match(T[l].help.topics.monthly.short, /×1, ×2, ×3/, `${l} : règle dans le ?`);
   assert.match(main, /×\$\{Math\.max\(1, Number\(it\.qty\) \|\| 1\)\}/, 'carte : ×1 explicite');
 });

@@ -39,7 +39,7 @@ test('navigation : les vues d\'en-tête laissent l\'onglet du bas intact (retour
   assert.match(sw, /setAttribute\('aria-current', 'page'\)/);
   assert.match(sw, /if \(viewId === 'profile'\) \{\s*renderProfile\(\);/);
   const toggle = fnBody('_toggleHeaderView');
-  assert.match(toggle, /if \(isViewActive\(viewId\)\) \{ switchView\(_previousView\); return; \}/);
+  assert.match(toggle, /if \(isViewActive\(viewId\)\) \{ switchView\(_previousView, \{ keepCollectionTab: true \}\); return; \}/);   // #114 : onglet de Collection conservé au retour
   assert.match(toggle, /_previousView = activeBtn \? activeBtn\.dataset\.view : 'dig';/);
   // Langue changée ou compte relu : la vue Profil ouverte est re-rendue
   assert.match(main, /if \(isViewActive\('profile'\)\)\s+renderProfile\(\);/);

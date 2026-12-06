@@ -1054,7 +1054,10 @@ function publicView(userId = null, nowMs = Date.now()) {
     if (activeIds.has(evId)) continue;
     const ev = getEvent(evId, nowMs);
     if (!ev) continue;
-    souvenirs.push({ id: ev.id, icon: ev.icon, names: ev.names, endsAt: ev.endsAt,
+    // #114 : `total` = types publiés de l'événement (vrai dénominateur « trouvés / total » de la tuile du mois),
+    // sans rien révéler des objets non trouvés ; seuls les objets possédés sont envoyés
+    souvenirs.push({ id: ev.id, icon: ev.icon, names: ev.names, startsAt: ev.startsAt, endsAt: ev.endsAt,
+      total: ev.items.filter(i => i.enabled && !i.proposal).length,
       items: ev.items.filter(i => foundAt.has(`${ev.id}/${i.id}`)).map(i => itemView(ev, i)) });
   }
   return { active, upcoming, souvenirs };

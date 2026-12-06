@@ -4682,3 +4682,67 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
   .hud-row { padding: 6px; column-gap: 8px; }
   .hud-row-sub { padding-left: 14px; }
 }
+
+/* ── Collection : onglets Semaine | Événements | Reliques (#114) ─────────────
+   Trois touches de largeur égale, collées en haut de la vue pendant le défilement ; jamais des ancres. */
+.coll-tabs {
+  position: sticky; top: -16px; z-index: 5;   /* Chrome soustrait le padding de la vue : collée tout en haut */
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
+  margin: -16px -16px 14px; padding: 6px 12px;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.coll-tab {
+  min-height: 44px; min-width: 0; padding: 4px; border-radius: 10px;
+  font: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1.15; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+  overflow: hidden; overflow-wrap: break-word; hyphens: auto;   /* 320 px : « 🎉 / Evenementen » sur 2 lignes, jamais tronqué */
+}
+.coll-tab .ui-ico { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
+.coll-tab.is-active, .coll-tab[aria-selected="true"] { color: var(--text); border-color: rgba(245, 197, 24, 0.7); background: rgba(245, 197, 24, 0.12); }
+.coll-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+@media (max-width: 340px) { .coll-tab { font-size: 0.72rem; padding: 6px 2px; } }
+.coll-panel[hidden] { display: none !important; }
+#coll-panel-events #events-panel { margin-bottom: 8px; }
+.relics-head { margin: 0 0 10px; }
+.relics-head .collection-week-title { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.relic-name-btn { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; }
+.relic-name-btn:hover, .relic-name-btn:focus-visible { text-decoration: underline; }
+.relic-icon { cursor: pointer; }
+/* Mois en cours : « Jusqu'au 31/12 » = petit bouton discret (ouvre la fiche de l'événement) */
+button.collection-week-season { font: inherit; font-size: 0.66rem; background: none; border: 0; cursor: pointer; text-decoration: underline dotted; min-height: 24px; }
+/* Mois passés : une tuile par mois, ouvrable */
+.month-archives-title { margin: 4px 0 8px; }
+.month-year { font-size: 0.7rem; color: var(--muted); margin: 10px 0 6px; font-weight: 700; }
+.month-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.month-tile {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; min-width: 0; padding: 6px 10px;
+  font: inherit; color: var(--text); text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+}
+.month-tile:hover, .month-tile:focus-visible { border-color: rgba(245, 197, 24, 0.6); }
+.month-tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.month-tile-icon { font-size: 1.3rem; line-height: 1; flex: 0 0 auto; }
+.month-tile-name { flex: 1 1 auto; min-width: 0; font-size: 0.76rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.month-tile-count { flex: 0 0 auto; font-size: 0.82rem; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.month-back { display: inline-block; min-height: 40px; padding: 8px 0; margin: 0 0 4px; }
+.month-detail .collection-week-title:focus { outline: none; }
+/* Résumé ultra-compact des bonus de souvenirs */
+.souvenir-bonus.compact { margin: 0; padding: 8px 10px; }
+.souvenir-bonus.compact .collection-series-title { margin: 0 0 4px; }
+.sb-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.sb-chips li { font-size: 0.76rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(250, 204, 21, 0.25); border-radius: 10px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 4px; font-size: 0.74rem; }
+.sb-cond { color: #c9c9d8; }
+.sb-toggle { margin-left: auto; min-height: 36px; }
+.sb-detail { margin-top: 6px; border-top: 1px solid rgba(250, 204, 21, 0.2); padding-top: 6px; }
+.sb-sub { font-size: 0.76rem; font-weight: 700; margin: 0 0 2px; }
+.souvenir-bonus-list ul { list-style: none; padding-left: 0; }
+.sb-row { display: flex; flex-direction: column; align-items: flex-start; width: 100%; gap: 1px; padding: 5px 2px; min-height: 40px;
+  font: inherit; color: var(--text); text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.sb-row:hover .sb-row-name, .sb-row:focus-visible .sb-row-name { text-decoration: underline; }
+.sb-row-name { font-weight: 700; font-size: 0.8rem; }
+.sb-row-fx { font-size: 0.74rem; color: #c9c9d8; overflow-wrap: anywhere; }
+.month-year-group { margin-top: 6px; }
+.month-year-group > summary.month-year { cursor: pointer; min-height: 36px; display: flex; align-items: center; margin: 4px 0; }

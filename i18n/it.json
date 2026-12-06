@@ -2484,6 +2484,34 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "collection.tab_events": {
+   "text": "🎉 Eventi",
+   "src": "981308f1fdee",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "collection.tab_relics": {
+   "text": "✨ Reliquie",
+   "src": "bca7071cf903",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "collection.tab_week": {
+   "text": "📅 Settimana",
+   "src": "7b36a70df72a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "collection.tabs_aria": {
+   "text": "Scegli una collezione",
+   "src": "f15f8ba9734f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
   "collection.to_discover": {
    "text": "Da scoprire",
    "src": "f9b057bc7d79",
@@ -2869,6 +2897,13 @@
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-05T15:09:48.148Z"
   },
+  "events.bonus_cond": {
+   "text": "Con condizioni (altri giorni)",
+   "src": "b5612adb48f5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
   "events.bonus_count": {
    "text": "{n} ricordo/i con un bonus.",
    "src": "02833912d8fe",
@@ -2882,6 +2917,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-05T23:22:02.380Z"
+  },
+  "events.bonus_hide": {
+   "text": "Nascondi i dettagli",
+   "src": "252523b863d7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
   },
   "events.bonus_label": {
    "text": "✨ Bonus",
@@ -2897,12 +2939,26 @@
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-04T17:00:00.000Z"
   },
+  "events.bonus_more_cond": {
+   "text": "+{n} con condizioni",
+   "src": "a7c5bd070758",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
   "events.bonus_none": {
    "text": "Ogni ricordo di evento trovato dà un piccolo bonus, sempre o in certi giorni.",
    "src": "772d166f0261",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-04T17:00:00.000Z"
+  },
+  "events.bonus_none_today": {
+   "text": "Nessun bonus attivo oggi.",
+   "src": "b42b5f664006",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
   },
   "events.bonus_now": {
    "text": "Adesso, su tutti i blocchi: +{dmg} danno per colpo e +{coins}% di monete.",
@@ -2939,12 +2995,82 @@
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-05T15:09:48.148Z"
   },
+  "events.bonus_see_all": {
+   "text": "Vedi tutti i miei bonus",
+   "src": "a282c382cde3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
   "events.bonus_title": {
    "text": "✨ Bonus dei tuoi ricordi",
    "src": "ee7b7f54a335",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #81)",
    "at": "2026-12-04T17:00:00.000Z"
+  },
+  "events.bonus_today": {
+   "text": "Attivi oggi",
+   "src": "3b4a7bf58fab",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "events.bonus_totals": {
+   "text": "Totale di {n} ricordo/i, per effetto:",
+   "src": "62ce63709e3f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "events.chip_charge_save_pct": {
+   "text": "{v}% di colpi senza carica",
+   "src": "7b0f6a0d9132",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "events.chip_coins_pct": {
+   "text": "+{v}% di monete",
+   "src": "46ec80b4b08e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "events.chip_damage_flat": {
+   "text": "+{v} danno per colpo",
+   "src": "62aac6171158",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "events.chip_short_charge_save_pct": {
+   "text": "{v}%",
+   "src": "c41740e5790d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T20:02:05.131Z"
+  },
+  "events.chip_short_coins_pct": {
+   "text": "+{v}%",
+   "src": "200f5b9ad915",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T20:02:05.131Z"
+  },
+  "events.chip_short_damage_flat": {
+   "text": "+{v}",
+   "src": "0b350a3f6a2c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T20:02:05.131Z"
+  },
+  "events.chip_target": {
+   "text": "{target} {v}",
+   "src": "5cc2ace55d69",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T20:02:05.131Z"
   },
   "events.count": {
    "text": "{n} / {total} trovati",
@@ -3086,6 +3212,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "events.load_error": {
+   "text": "Ricordi non disponibili al momento.",
+   "src": "4fc338d9d45f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
   "events.lore_new_tab": {
    "text": "(si apre in una nuova scheda)",
    "src": "5adbbe33ad8a",
@@ -3127,6 +3260,34 @@
    "origin": "ai",
    "by": "claude-opus-5-5",
    "at": "2026-12-05T21:20:31.613Z"
+  },
+  "events.past_back": {
+   "text": "Mesi precedenti",
+   "src": "3792b7cca7a4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "events.past_tile_aria": {
+   "text": "{name} — {n} su {total} trovati",
+   "src": "e861333106b0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "events.past_title": {
+   "text": "Mesi precedenti",
+   "src": "3792b7cca7a4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "events.past_year": {
+   "text": "{year} · {n} mese/i",
+   "src": "4bf67113a189",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T20:10:21.088Z"
   },
   "events.prov_found": {
    "text": "scoperto il {date}",
@@ -4340,11 +4501,11 @@
    "at": "2026-12-04T12:19:56.924Z"
   },
   "help.topics.events.short": {
-   "text": "Un evento dura un tempo limitato e aggiunge oggetti esclusivi da trovare scavando. Quando c'è un evento in corso, la sua sezione appare nella scheda {tab_collection}, sotto la collezione della settimana, con la data di fine. Gli oggetti trovati restano poi nei tuoi ricordi degli eventi.",
-   "src": "4ba59b9b8a56",
+   "text": "Un evento dura un tempo limitato e aggiunge oggetti esclusivi da trovare scavando. Quando c'è un evento in corso, la sua sezione appare nella scheda {tab_collection}, vista «Eventi», con la data di fine. Gli oggetti trovati restano poi nei tuoi ricordi degli eventi.",
+   "src": "b6f9cd419904",
    "origin": "ai",
-   "by": "claude-opus-5-5",
-   "at": "2026-12-04T12:19:56.924Z"
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:31.395Z"
   },
   "help.topics.events.title": {
    "text": "Eventi",
@@ -7853,6 +8014,34 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "relic.sheet_effect": {
+   "text": "Effetto attuale",
+   "src": "9e31a88154d2",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "relic.sheet_first": {
+   "text": "Effetto al livello 1",
+   "src": "8cd1d4ac99ff",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "relic.sheet_locked": {
+   "text": "Da sbloccare",
+   "src": "12cf515f046b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
+  },
+  "relic.sheet_next": {
+   "text": "Livello successivo",
+   "src": "b83baaf4dcd6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #114, relu)",
+   "at": "2026-12-06T19:57:28.165Z"
   },
   "season.blocks_label": {
    "text": "Blocchi distrutti a mano",
