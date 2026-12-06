@@ -49,7 +49,8 @@ test('migrations de contenu : v2 = 8 minerais, atténuation de surface déjà da
   catalog.init();
   const versions = conn().prepare('SELECT version, source FROM block_catalog_versions ORDER BY version').all();
   // Base neuve : l'origine (blocks.js) est déjà sans borne (#22), la migration « surface-fade » n'a rien à publier
-  assert.deepStrictEqual(versions.map(v => v.version), [1, 2]);
+  // v3 : blocs festifs de décembre (#103), inactifs pour le tirage ordinaire
+  assert.deepStrictEqual(versions.map(v => v.version), [1, 2, 3]);
   assert.strictEqual(catalog.getVersion(1).types.length, 14, 'v1 intacte');
   const v2 = catalog.getVersion(2).types;
   assert.strictEqual(v2.length, 22);
@@ -62,13 +63,14 @@ test('migrations de contenu : v2 = 8 minerais, atténuation de surface déjà da
   // v2 : les 14 blocs d'origine inchangés
   assert.deepStrictEqual(catalog.diff(catalog.getVersion(1).types, v2).map(c => c.kind), Array(8).fill('added'));
   const v3 = catalog.getPublished();
-  assert.strictEqual(v3.version, 2);
+  assert.strictEqual(v3.version, 3);
+  assert.deepStrictEqual(catalog.diff(v2, v3.types).map(c => c.kind), Array(6).fill('added'), 'v3 : seulement les 6 blocs festifs ajoutés');
   const terre = v3.types.find(t => t.id === 'terre_meuble'), argile = v3.types.find(t => t.id === 'argile');
   assert.deepStrictEqual([terre.maxDepth, terre.fadeFrom, terre.fadeWeight], [null, 12, 2.1]);
   assert.deepStrictEqual([argile.maxDepth, argile.fadeFrom, argile.fadeWeight], [null, 22, 1.35]);
   assert.strictEqual(catalog.validateCatalog(v3.types).errors.length, 0);
   assert.deepStrictEqual(catalog.listAudit().filter(a => a.action.startsWith('content:')).map(a => [a.action, a.version]),
-    [['content:surface-fade', null], ['content:step-b-ores', 2]]);
+    [['content:festive-december-2026', 3], ['content:surface-fade', null], ['content:step-b-ores', 2]]);
 });
 
 test('probabilités : bloc débloqué toujours possible, surface ≈ 2 % en profondeur, client = serveur', () => {

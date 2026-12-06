@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-decembre-festif",
+  "ticket": 103,
+  "kind": "feature",
+  "importance": "major",
+  "category": "event",
+  "icon": "❄️",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "❄️ Il neige dans la mine ! Des blocs festifs apparaissent en décembre",
+    "en": "❄️ It's snowing in the mine! Festive blocks show up in December",
+    "nl": "❄️ Het sneeuwt in de mijn! In december verschijnen feestblokken",
+    "es": "❄️ ¡Nieva en la mina! En diciembre aparecen bloques festivos"
+  },
+  "summaries": {
+    "fr": "Jusqu'au 31 décembre, des blocs festifs rares apparaissent quand tu casses des blocs à la main (compte requis, 2 par jour au plus). Casse-en un toi-même : 1 fragment garanti. La neige se coupe dans Paramètres → Affichage.",
+    "en": "Until 31 December, rare festive blocks show up when you break blocks by hand (account needed, 2 per day at most). Break one yourself: 1 guaranteed fragment. You can turn the snow off in Settings → Display.",
+    "nl": "Tot 31 december verschijnen zeldzame feestblokken als je blokken met de hand breekt (account nodig, hoogstens 2 per dag). Breek er zelf een: 1 gegarandeerd fragment. De sneeuw zet je uit in Instellingen → Weergave.",
+    "es": "Hasta el 31 de diciembre aparecen bloques festivos raros al romper bloques a mano (necesitas cuenta, 2 al día como máximo). Rompe uno tú mismo: 1 fragmento garantizado. Puedes quitar la nieve en Ajustes → Visualización."
+  }
+}

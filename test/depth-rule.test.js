@@ -107,9 +107,10 @@ test('historique de production (bornes 12 / 22 m en v1) : migrations et retour a
   catalog.rollbackTo(v2);
 });
 
-test('serveur et client, catalogue publié (22 types) : dès X m, P > 0 à 500 / 5 000 / 100 000 m', () => {
+test('serveur et client, catalogue publié (22 types tirables + 6 festifs #103) : dès X m, P > 0 à 500 / 5 000 / 100 000 m', () => {
   const pub = catalog.getPublished();
-  assert.strictEqual(pub.types.length, 22);
+  assert.strictEqual(pub.types.length, 28);
+  assert.strictEqual(pub.types.filter(t => t.active).length, 22, 'les 6 blocs festifs (#103) restent hors tirage');
   assert.ok(pub.types.every(t => t.maxDepth === null));
   checkRule(pub.types, (d, luck) => new Map(catalog.odds(pub.types, d, luck).map(e => [e.id, e.p])), 'serveur');
   const B = loadClient();

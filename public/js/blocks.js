@@ -189,6 +189,8 @@ const Blocks = {
       hpBase, reward, minDepth, weight,
       fadeFrom: fadeFrom !== null && fadeWeight > 0 ? fadeFrom : null, fadeWeight,
       active: c.active !== false, isChest: c.category === 'coffre', isGem: c.category === 'gemme' && c.gemReward !== false,
+      // Bloc festif (#103) : jamais tiré ici (inactif) ; seul le serveur le fait apparaître
+      ...(c.festive === true ? { festive: true } : {}),
     };
   },
 
@@ -340,10 +342,12 @@ const Blocks = {
    *     jamais la descente (PV moyens identiques à Chance 0).
    * Les deux tirages sont reproductibles (graine + numéro du bloc, #35).
    */
-  spawn(depth) {
+  spawn(depth, { forceType = null } = {}) {
     const seq        = (Number.isSafeInteger(GameState.blockSeq) && GameState.blockSeq >= 0 ? GameState.blockSeq : 0) + 1;
     GameState.blockSeq = seq;
-    const type       = this._pickType(depth, this.luckMultiplier(), this.rng(seq, 'type'));
+    // Bloc festif décidé par le serveur (#103) : seule son apparence et sa récompense changent ; ses PV sont
+    // ceux du tirage ordinaire de ce rang (aucune puissance de classement en plus ni en moins)
+    const type       = forceType || this._pickType(depth, this.luckMultiplier(), this.rng(seq, 'type'));
     const hpType     = this._pickType(depth, 1, this.rng(seq, 'hp'));
     const scale      = 1 + (depth - 1) * 0.12;
     const hpReduct   = GameState.relicBonuses?.hpReduction ?? 0;

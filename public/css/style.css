@@ -4301,3 +4301,49 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
   #install-card .install-actions { margin-top: 8px; gap: 2px; }
   #install-card .install-btn-main { min-height: 44px; }
 }
+
+/* ── Décembre festif (#103) : neige légère et bloc festif ──────────────────────
+   Flocons en CSS pur (transform seulement, aucun calcul JS par image), derrière le contenu de la Mine :
+   jamais au-dessus du bloc, des menus ni des fenêtres ; aucun clic intercepté. */
+#view-dig { position: relative; }
+#block-container { position: relative; z-index: 1; }
+#snow-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  contain: strict;
+}
+#snow-layer .snowflake {
+  position: absolute;
+  top: -12px;
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o, 0.6);
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
+  animation: dig-snow-fall var(--d, 12s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+#snow-layer.is-paused .snowflake { animation-play-state: paused; }
+@keyframes dig-snow-fall {
+  from { transform: translate3d(0, -12px, 0); }
+  to   { transform: translate3d(var(--drift, 0px), 100vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #snow-layer { display: none; }
+}
+#block.is-festive {
+  border-color: rgba(253, 230, 138, 0.75);
+  box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.25), 0 12px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.16);
+}
+.festive-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: #fde68a;
+  font-weight: 600;
+  text-align: center;
+}

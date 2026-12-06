@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1167/1167 textes. Absents → français. */
+/* Italian (preview) : 1178/1178 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -470,6 +470,15 @@ I18n.registerLocale("it", {
   "until": "Fino al {date}",
   "upcoming": "Presto: {name} — dal {date}"
  },
+ "festive": {
+  "autodig_hint": "(l'Auto-Dig ti aspetta)",
+  "block_hint": "🎄 Blocco festivo: rompilo da solo per ottenere 1 🔮 garantito!",
+  "claim_later": "Il tuo blocco festivo non è ancora stato convalidato: tornerà un po' più tardi.",
+  "claimed_toast": "Blocco festivo rotto: +{n} 🔮 frammento! {name}",
+  "snow_hint": "Piccoli fiocchi dietro il blocco durante le feste. Impostazione di questo dispositivo.",
+  "snow_label": "❄️ Neve di dicembre",
+  "spawn_log": "Un blocco festivo è apparso nella tua miniera!"
+ },
  "find": {
   "coin": {
    "desc": "Una moneta di una civiltà dimenticata da tempo.",
@@ -686,6 +695,12 @@ I18n.registerLocale("it", {
     "more1": "Questi ricordi del mese sono indipendenti dalle collezioni settimanali.",
     "short": "Un evento dura un tempo limitato e aggiunge oggetti esclusivi da trovare scavando. Quando c'è un evento in corso, la sua sezione appare nella scheda {tab_collection}, sotto la collezione della settimana, con la data di fine. Gli oggetti trovati restano poi nei tuoi ricordi degli eventi.",
     "title": "Eventi"
+   },
+   "festive": {
+    "more1": "I blocchi festivi compaiono solo rompendo blocchi a mano, al massimo {daily} al giorno e {period} per tutto il mese. L'Auto-Dig si ferma davanti a loro: tocca a te romperli.",
+    "more2": "La neve si disattiva in Impostazioni → Visualizzazione. Tutto finisce alla fine di dicembre, a mezzanotte (ora di Bruxelles); i frammenti guadagnati restano tuoi.",
+    "short": "A dicembre nevica nella miniera e a volte, scavando, compaiono rari blocchi festivi: pupazzo di neve, palla di neve, pacco regalo, pan di zenzero, berretto di Babbo Natale e tappo di Capodanno. Rompine uno da solo: ti dà un frammento garantito, oltre alle sue monete.",
+    "title": "Dicembre in festa"
    },
    "fragments": {
     "short": "I frammenti (🔮) si trovano soprattutto nei forzieri. Puoi anche comprarne alcuni con le monete nella scheda {tab_upgrades}, in numero limitato per stagione. Servono a sbloccare e potenziare le reliquie e non scompaiono mai, nemmeno a fine stagione.",

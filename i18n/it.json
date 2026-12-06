@@ -3079,6 +3079,55 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "festive.autodig_hint": {
+   "text": "(l'Auto-Dig ti aspetta)",
+   "src": "c9359a712b9d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.962Z"
+  },
+  "festive.block_hint": {
+   "text": "🎄 Blocco festivo: rompilo da solo per ottenere 1 🔮 garantito!",
+   "src": "eda4e15e98a1",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.962Z"
+  },
+  "festive.claim_later": {
+   "text": "Il tuo blocco festivo non è ancora stato convalidato: tornerà un po' più tardi.",
+   "src": "24e65cfa1e44",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.962Z"
+  },
+  "festive.claimed_toast": {
+   "text": "Blocco festivo rotto: +{n} 🔮 frammento! {name}",
+   "src": "08a9e29afe4a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.962Z"
+  },
+  "festive.snow_hint": {
+   "text": "Piccoli fiocchi dietro il blocco durante le feste. Impostazione di questo dispositivo.",
+   "src": "70247b0f0013",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.963Z"
+  },
+  "festive.snow_label": {
+   "text": "❄️ Neve di dicembre",
+   "src": "6ef1d2700309",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.963Z"
+  },
+  "festive.spawn_log": {
+   "text": "Un blocco festivo è apparso nella tua miniera!",
+   "src": "89ba450403e7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.962Z"
+  },
   "find.coin.desc": {
    "text": "Una moneta di una civiltà dimenticata da tempo.",
    "src": "f038d4a70723",
@@ -4177,6 +4226,34 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #78, relu)",
    "at": "2026-11-05T17:00:00.000Z"
+  },
+  "help.topics.festive.more1": {
+   "text": "I blocchi festivi compaiono solo rompendo blocchi a mano, al massimo {daily} al giorno e {period} per tutto il mese. L'Auto-Dig si ferma davanti a loro: tocca a te romperli.",
+   "src": "43276f63a744",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.961Z"
+  },
+  "help.topics.festive.more2": {
+   "text": "La neve si disattiva in Impostazioni → Visualizzazione. Tutto finisce alla fine di dicembre, a mezzanotte (ora di Bruxelles); i frammenti guadagnati restano tuoi.",
+   "src": "91d1b0cfc68c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.962Z"
+  },
+  "help.topics.festive.short": {
+   "text": "A dicembre nevica nella miniera e a volte, scavando, compaiono rari blocchi festivi: pupazzo di neve, palla di neve, pacco regalo, pan di zenzero, berretto di Babbo Natale e tappo di Capodanno. Rompine uno da solo: ti dà un frammento garantito, oltre alle sue monete.",
+   "src": "a623dc5ff353",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.961Z"
+  },
+  "help.topics.festive.title": {
+   "text": "Dicembre in festa",
+   "src": "d8fa99179a04",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #103, relu)",
+   "at": "2026-12-06T03:11:14.960Z"
   },
   "help.topics.fragments.short": {
    "text": "I frammenti (🔮) si trovano soprattutto nei forzieri. Puoi anche comprarne alcuni con le monete nella scheda {tab_upgrades}, in numero limitato per stagione. Servono a sbloccare e potenziare le reliquie e non scompaiono mai, nemmeno a fine stagione.",

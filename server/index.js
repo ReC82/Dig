@@ -94,6 +94,7 @@ const collectionCatalog = require('./collectionCatalog');
 const collectionAi = require('./collectionAi');
 const collectionPity = require('./collectionPity');
 const weeklyTrophies = require('./weeklyTrophies');
+const festive = require('./festive');
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
 const badgeAi = require('./badgeAi');
@@ -611,6 +612,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let weeklyTrophiesEarned = [];
     try { weeklyTrophiesEarned = weeklyTrophies.evaluate(req.session.userId, data); }
     catch (err) { console.error('[POST /api/me/save] trophées hebdomadaires', err.message); }
+    // Décembre festif (#103) : bloc festif tiré par le serveur sur les blocs manuels validés ci-dessus (plafonds)
+    let festiveSpawn = null;
+    try { festiveSpawn = festive.processSave(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] blocs festifs', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée
@@ -628,6 +633,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
+      ...(festiveSpawn ? { festiveSpawn } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
@@ -2901,6 +2907,70 @@ app.put('/api/admin/weekly-trophies/settings', requireAdmin, trophyRoute('PUT /a
 app.post('/api/admin/weekly-trophies/audit', requireAdmin, trophyRoute('POST /api/admin/weekly-trophies/audit',
   req => weeklyTrophies.retroAudit({ dryRun: req.body?.dryRun !== false })));
 
+// ── Décembre festif (#103) : neige et blocs festifs à fragment garanti ────────
+// Configuration publique (neige, période) : aussi pour les parties invitées (neige seulement)
+app.get('/api/festive/config', limit.news, (_req, res) => {
+  try { res.set('Cache-Control', 'no-cache'); res.json(festive.publicConfig()); }
+  catch (err) { console.error('[GET /api/festive/config]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
+});
+// Joueur connecté : bloc festif en attente (F5, autre appareil : le même revient), compteurs du jour et de la période
+app.get('/api/me/festive', limit.news, (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    res.json({ ok: true, ...festive.forPlayer(req.session.userId) });
+  } catch (err) { console.error('[GET /api/me/festive]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
+});
+/**
+ * POST /api/me/festive/claim — Body : { id, controllerId }
+ * Bloc festif cassé à la main : contrôles serveur (bloc en attente du joueur, période, bloc manuel validé depuis
+ * son apparition, aucune vérification anti-bot), +1 fragment écrit dans la sauvegarde, révision et marquage dans
+ * une transaction (comme Discord #104) : un rejeu, un double clic ou un autre onglet ne versent rien de plus.
+ */
+app.post('/api/me/festive/claim', limit.chest, (req, res) => {
+  try {
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.' });
+    const { id, controllerId } = req.body ?? {};
+    if (controllerId !== undefined && !playSession.isValidControllerId(controllerId)) {
+      return res.status(400).json({ error: 'Champ "controllerId" invalide.' });
+    }
+    const userId = req.session.userId;
+    const out = runTransaction(() => {
+      if (!playSession.mayWrite(userId, controllerId)) return { status: 409, ...notControllerBody(userId) };
+      const row = getUserSave(userId);
+      if (!row) return { status: 404, error: 'Sauvegarde introuvable : joue quelques blocs puis réessaie.' };
+      let data;
+      try { data = JSON.parse(row.data); } catch { return { status: 500, error: 'Sauvegarde corrompue.' }; }
+      const d = festive.claimInto(userId, id, data);
+      const { version } = upsertUserSave(userId, JSON.stringify(data));
+      logUserEvent(userId, 'festive_fragment_delivered', { fragments: d.fragments, typeId: d.typeId });
+      return { delivered: d.fragments, typeId: d.typeId, revision: version, newRelicFragments: data.relicFragments };
+    });
+    if (out.error) return res.status(out.status).json({ error: out.error, ...(out.notController ? { notController: true } : {}),
+      ...(out.adminReset ? { adminReset: true } : {}) });
+    res.json({ ok: true, ...out });
+  } catch (err) {
+    if (err instanceof festive.FestiveError) return res.status(err.status).json({ error: err.message, code: err.code });
+    console.error('[POST /api/me/festive/claim]', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
+});
+function festiveRoute(label, fn) {
+  return (req, res) => {
+    try { res.setHeader('Cache-Control', 'no-store'); res.json(fn(req)); }
+    catch (err) {
+      if (err instanceof festive.FestiveError) return res.status(err.status).json({ error: err.message });
+      console.error(`[${label}]`, err); res.status(500).json({ error: 'Erreur serveur.' });
+    }
+  };
+}
+// Admin (#103) : état, réglages journalisés (ON/OFF, neige, intensité, période, chance, plafonds), simulation
+app.get('/api/admin/festive', requireAdmin, festiveRoute('GET /api/admin/festive', () => festive.adminView()));
+app.put('/api/admin/festive/settings', requireAdmin, festiveRoute('PUT /api/admin/festive/settings', req => {
+  festive.updateSettings(req.body ?? {}, { actor: referralActor(req) });
+  return festive.adminView();
+}));
+
 /**
  * POST /api/me/discord/collect — Body : { controllerId }
  * Verse dans la sauvegarde le fragment de bienvenue Discord crédité (#104) : lecture, crédit,
@@ -3379,6 +3449,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_COLLECTION_DECISIONS !== 
 if (process.env.NODE_ENV !== 'test') { try { require('./weeklyCollectionsAuto').tick(new Date()); } catch (err) { console.error('[weekly-auto]', err.message); } }
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
 referral.init();                 // parrainage bêta (#99) : tables en ajout seul
+festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul
 // Rétroactivité contrôlée (#100) : sauvegardes déjà à 7/7 → trophée unique (source « retro »), mêmes contrôles
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_WEEKLY_TROPHY_RETRO !== '0') {

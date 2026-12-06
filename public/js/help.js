@@ -21,7 +21,7 @@ const DigHelp = (() => {
   const GROUPS = [
     { id: 'basics',    topics: [['play', '⛏'], ['pickaxe', '🪓'], ['depth', '📏'], ['upgrades', '⚙'], ['autodig', '🤖']] },
     { id: 'resources', topics: [['coins', '💰'], ['gems', '💎'], ['fragments', '🔮'], ['boosts', '⚡']] },
-    { id: 'finds',     topics: [['chests', '📦'], ['collection', '📿'], ['weekly', '📅'], ['monthly', '🎉'], ['events', '🎉'], ['relics', '✨'], ['badges', '🏅']] },
+    { id: 'finds',     topics: [['chests', '📦'], ['collection', '📿'], ['weekly', '📅'], ['monthly', '🎉'], ['events', '🎉'], ['relics', '✨'], ['badges', '🏅'], ['festive', '🎄']] },
     { id: 'season',    topics: [['season', '🗓'], ['ranking', '🏆'], ['leagues', '🎖'], ['points', '🎁']] },
     { id: 'daily',     topics: [['daily', '📅'], ['missions', '🎯']] },
   ];
@@ -41,6 +41,9 @@ const DigHelp = (() => {
     tab_upgrades: t('nav.upgrades'), tab_collection: t('nav.collection'), tab_daily: t('nav.daily'), tab_season: t('season.title'),
     btn_double: t('ui.btn_watch_ad'), btn_claim: t('ui.btn_mission_claim'), btn_odds: _bare(t('chest_odds.btn')),
     btn_here: t('ui.btn_play_here'),
+    // Plafonds réels des blocs festifs (#103), tels qu'annoncés par le serveur
+    daily: (typeof DigFestive !== 'undefined' ? DigFestive.config?.festive?.dailyCap : null) ?? 2,
+    period: (typeof DigFestive !== 'undefined' ? DigFestive.config?.festive?.periodCap : null) ?? 15,
   });
   const _txt = key => t(key, _params());
   /** true si la clé existe (langue courante ou repli français). */
@@ -180,6 +183,9 @@ const DigHelp = (() => {
 
   // ── Fiche Aide ──────────────────────────────────────────────────────────────
 
+  /** Rubrique saisonnière (#103) : « Décembre festif » seulement pendant la période annoncée par le serveur. */
+  const _shown = id => id !== 'festive' || (typeof DigFestive !== 'undefined' && DigFestive.festiveOn());
+
   function _topicHtml(id) {
     const tp = TOPICS[id];
     const extra = more(id);
@@ -213,7 +219,7 @@ const DigHelp = (() => {
       + _communityHtml()
       + GROUPS.map(g => `<section class="help-group" aria-labelledby="help-group-${g.id}">`
         + `<h3 class="help-group-title" id="help-group-${g.id}">${_esc(t(`help.groups.${g.id}`))}</h3>`
-        + g.topics.map(([id]) => _topicHtml(id)).join('') + '</section>').join('')
+        + g.topics.filter(([id]) => _shown(id)).map(([id]) => _topicHtml(id)).join('') + '</section>').join('')
       + `<section class="help-group" aria-labelledby="help-group-faq"><h3 class="help-group-title" id="help-group-faq">${_esc(t('help.groups.faq'))}</h3>`
       + FAQ.map(f => `<details class="help-topic help-faq" id="help-faq-${f}"><summary><span>${_esc(_txt(`help.faq.${f}.q`))}</span></summary>`
         + `<div class="help-topic-body"><p>${_esc(_txt(`help.faq.${f}.a`))}</p></div></details>`).join('')

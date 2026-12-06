@@ -750,6 +750,13 @@ function renderBlock() {
     }
   }
   elBlockReward.innerHTML = `${t('ui.reward_label')} : ${rewardHtml}`;
+  // Bloc festif (#103) : seulement s'il est relié à un bloc en attente côté serveur (jamais une promesse non payée)
+  const festive = !!b.festiveId;
+  elBlock.classList.toggle('is-festive', festive);
+  if (festive) {
+    elBlockReward.insertAdjacentHTML('beforeend', `<span class="festive-hint">${escapeHtml(t('festive.block_hint'))}`
+      + (Upgrades.getAutoDigDamage() > 0 ? ` ${escapeHtml(t('festive.autodig_hint'))}` : '') + '</span>');
+  }
 }
 
 // ── Rendu upgrades ────────────────────────────────────────────────────────────
@@ -2113,6 +2120,73 @@ async function _collectTrophyFragments() {
   finally { _trophyCollecting = false; }
 }
 
+// ── Décembre festif (#103) : neige et blocs festifs à fragment garanti ───────
+// Le serveur décide de l'apparition (sauvegarde) et paie le fragment (claim) ; ce code ne fait qu'afficher.
+let _festiveClaiming = null;
+
+async function _loadFestiveConfig() {
+  try {
+    const { ok, data } = await _apiFetch('GET', '/api/festive/config');
+    if (!ok) return;
+    const wasOn = DigFestive.festiveOn();
+    DigFestive.applyConfig(data);
+    if (wasOn && !DigFestive.festiveOn() && Blocks.current && Blocks.current.festiveId) { delete Blocks.current.festiveId; renderBlock(); }
+  } catch (_) { /* hors ligne : rien ne change */ }
+}
+
+async function _loadFestive() {
+  if (!_account) return;
+  let res;
+  try { res = await _apiFetch('GET', '/api/me/festive'); } catch (_) { return; }
+  if (!res || !res.ok || !res.data) return;
+  DigFestive.applyPlayer(res.data);
+  // Reprise (F5, autre appareil) : le bloc courant est-il le bloc festif en attente ?
+  if (Blocks.current && !Blocks.current.festiveId && DigFestive.link(Blocks.current)) renderBlock();
+}
+
+/** Prochain bloc festif à faire apparaître (décidé par le serveur), ou null. */
+function _festiveNext() {
+  const p = DigFestive.pending;
+  if (!_account || !p || !DigFestive.festiveOn() || p.id === _festiveClaiming) return null;
+  const type = Blocks.byId(p.typeId);
+  return type && type.festive ? { id: p.id, type } : null;
+}
+
+/** Bloc festif cassé à la main : sauvegarde validée, puis fragment versé par le serveur (une seule fois). */
+async function _claimFestive(id, attempt = 0) {
+  if (!_account || !_cloudReady) return;
+  if (attempt === 0 && _festiveClaiming === id) return;
+  _festiveClaiming = id;
+  let retry = false;
+  try {
+    Save.save();
+    await _syncToCloud();
+    const { ok, status, data } = await _apiFetch('POST', '/api/me/festive/claim', { id, controllerId: _tabId });
+    if (ok && data.delivered) {
+      GameState.relicFragments = data.newRelicFragments;
+      if (data.revision) _setCloudMeta(data.revision);
+      if (DigFestive.pending && DigFestive.pending.id === id) DigFestive.pending = null;
+      if (DigFestive.counts) DigFestive.counts.found += 1;
+      const type = Blocks.byId(data.typeId);
+      showAchievement('🎁', t('festive.claimed_toast', { n: data.delivered, name: type ? Blocks.displayName(type) : '' }), 'success');
+      renderStats();
+      if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+      Save.save();
+      return;
+    }
+    if (status === 409 && data?.notController) { _lockPlay(data.adminReset ? 'reset' : 'device'); return; }
+    const code = data?.code;
+    if (code === 'not_validated' && attempt < 3) { retry = true; setTimeout(() => _claimFestive(id, attempt + 1), 5000); return; }
+    if (['already_claimed', 'expired', 'not_found', 'invalid'].includes(code)) {
+      if (DigFestive.pending && DigFestive.pending.id === id) DigFestive.pending = null;
+      return;
+    }
+    // Vérification anti-bot, arrêt d'urgence, bloc pas encore validé : le bloc festif reviendra plus tard
+    showAchievement('🎄', t('festive.claim_later'), 'warning');
+  } catch (_) { /* hors ligne : le bloc festif en attente reviendra */ }
+  finally { if (!retry && _festiveClaiming === id) _festiveClaiming = null; }
+}
+
 /** Fenêtre unique « Collection terminée ! » : vrai trophée, bonus réel, fragment(s). */
 function _celebrateWeeklyTrophy(tr) {
   if (!tr || _trophyCelebrated.has(tr.seriesId)) return;
@@ -2809,7 +2883,7 @@ async function _doLogout() {
   _refreshAllAfterReset();
   if (guestBack) {
     blockAnimating = false;
-    Blocks.resume(Save.loadedBlock, GameState.depth);
+    Blocks.resume(Save.loadedBlock, GameState.depth); DigFestive.link(Blocks.current);
     renderBlock();
     renderStats();
     showAchievement('🗂️', t('guest.restored_toast'));
@@ -2912,6 +2986,8 @@ async function _pushSave(retry) {
     if (Array.isArray(res.data.eventFinds) && res.data.eventFinds.length) _onEventFinds(res.data.eventFinds);
     // Collection hebdomadaire complète (#100) : trophée attribué par le serveur à cette sauvegarde
     if (Array.isArray(res.data.weeklyTrophies) && res.data.weeklyTrophies.length) _onWeeklyTrophies(res.data.weeklyTrophies);
+    // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
+    if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) NotifLog.add({ icon: '🎄', type: 'success', text: t('festive.spawn_log') });
     // Collection à chance croissante (#39) : objet tiré par le serveur, ajouté et annoncé comme un drop
     if (Array.isArray(res.data.collectionFinds) && res.data.collectionFinds.length) {
       Collection.addServerFinds(res.data.collectionFinds).forEach((f, i) => setTimeout(() => handleFindDrop(f), i * 600));
@@ -2958,7 +3034,7 @@ function _applyCloudSave(cloudSave) {
   Relics.applyBonuses();
   // Bloc sauvegardé repris à l'identique (#35), sans animation (évite le double-spawn)
   blockAnimating = false;
-  Blocks.resume(Save.loadedBlock, GameState.depth);
+  Blocks.resume(Save.loadedBlock, GameState.depth); DigFestive.link(Blocks.current);
   // Même sérialisation que Save.save() (seasonStats, shopChestsBought et bloc compris)
   Save.writeLocal(cloudData.lastSaveTime ?? Date.now());
   _setCloudMeta(cloudSave.revision ?? cloudSave.version);
@@ -3246,6 +3322,7 @@ async function _syncAfterLogin(forceCloud = false) {
     _loadSouvenirBonuses();      // bonus des souvenirs possédés (#81)
     _loadWeeklyTrophies();       // trophées de collection complète (#100) : fragments en attente, fenêtre unique
     _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
+    _loadFestive();              // décembre festif (#103) : bloc festif en attente (F5, autre appareil)
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
   } catch (_) { /* silencieux */ }
 }
@@ -4443,6 +4520,9 @@ function renderSettings() {
       <label class="settings-toggle"><input type="checkbox" id="opt-precise"${NumFmt.isPrecise() ? ' checked' : ''}>
         <span>${t('settings.precise_label')}</span></label>
       <p class="settings-hint">${t('settings.precise_hint')}</p>
+      ${DigFestive.snowSeason() ? `<label class="settings-toggle"><input type="checkbox" id="opt-snow"${DigFestive.snowAllowed() ? ' checked' : ''}>
+        <span>${t('festive.snow_label')}</span></label>
+      <p class="settings-hint">${t('festive.snow_hint')}</p>` : ''}
     </div>
     ${DigBeta.settingsSectionHtml()}
     <div class="settings-section" id="notif-history"></div>
@@ -4462,6 +4542,8 @@ function renderSettings() {
     renderStats();
     if (Blocks.current) renderBlock();
   });
+  // Neige de décembre (#103) : réglage de cet appareil, indépendant des sons
+  document.getElementById('opt-snow')?.addEventListener('change', e => DigFestive.setSnowAllowed(e.target.checked));
   _refreshNotifHistory();
   DigAds.bindSettings(container, renderSettings);
   DigBeta.bindSettings(container, !!_account);
@@ -5497,7 +5579,10 @@ function nextBlock() {
 }
 
 function spawnBlock() {
-  Blocks.spawn(GameState.depth);
+  // Bloc festif (#103) décidé par le serveur : il prend la place du bloc suivant (même PV qu'un bloc ordinaire)
+  const fest = _festiveNext();
+  Blocks.spawn(GameState.depth, fest ? { forceType: fest.type } : undefined);
+  if (fest) Blocks.current.festiveId = fest.id;
   elBlock.classList.remove(
     'anim-break','anim-hit','crack-1','crack-2','crack-3','hp-critical',
     'skin-golden','skin-diamond'
@@ -5552,8 +5637,11 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     GameState.seasonStats.suspiciousBlocks = (GameState.seasonStats.suspiciousBlocks || 0) + 1;
   }
 
-  const { reward: baseReward, type } = Blocks.current;
+  const { reward: baseReward, type, festiveId } = Blocks.current;
   const depth = GameState.depth;
+  // Bloc festif (#103) : fragment demandé au serveur seulement s'il a été cassé À LA MAIN (coup non suspect).
+  // Sinon, le bloc festif en attente revient comme bloc suivant (aucun fragment perdu ni gagné).
+  if (festiveId && isManual) _claimFestive(festiveId);
   // Compteur cumulé par type pour les badges (#38) : le serveur ne crédite que l'écart, borné
   const minedId = Blocks.idOf(type);
   if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
@@ -5689,6 +5777,7 @@ function onBlockHit(cx, cy, ev) {
 function autoDigTick() {
   const dmg = Upgrades.getAutoDigDamage();
   if (dmg === 0 || blockAnimating || Save.disabled) return;   // Auto-Dig arrêté sans la main (#35)
+  if (Blocks.current && Blocks.current.festiveId) return;     // bloc festif (#103) : à casser soi-même, l'Auto-Dig attend
 
   const destroyed = Blocks.hit(dmg);
   if (destroyed) {
@@ -5873,7 +5962,7 @@ function init() {
   renderQuests();
   renderBoostBanner();
   updateAdButtonState();
-  Blocks.resume(Save.loadedBlock, GameState.depth);   // bloc sauvegardé repris à l'identique (#35)
+  Blocks.resume(Save.loadedBlock, GameState.depth); DigFestive.link(Blocks.current);   // bloc sauvegardé repris à l'identique (#35)
   renderBlock();
   renderStats();
 
@@ -5925,6 +6014,10 @@ function init() {
   IconLibrary.load(() => { if (Blocks.current) renderBlock(); });
   // Catalogue de blocs publié (#37) : s'applique aux prochains blocs, le bloc courant est conservé.
   Blocks.fetchCatalog(() => { if (Blocks.current && isViewActive('dig')) renderBlock(); });
+  // Décembre festif (#103) : neige (aussi pour les parties invitées), configuration relue toutes les 30 min
+  DigFestive.bind();
+  _loadFestiveConfig();
+  setInterval(_loadFestiveConfig, 30 * 60_000);
   Relics.fetchCatalog(() => { renderRelics(); renderStats(); });
   // Barème et suspension d'urgence des améliorations (#69) : relus chaque minute ; niveaux possédés et
   // bloc en cours conservés, seuls les effets, prix et cartes sont recalculés.
