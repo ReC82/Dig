@@ -1,5 +1,86 @@
 # Ticket #39 — Collections saisonnières : objets, fiches narratives et édition admin
 
+# Mise à jour du 06/12/2026, 13 h 45 (Bruxelles) — collection de la semaine compactée sur téléphone
+
+Ticket : #39 — [P1] Collections saisonnières — objets, fiches narratives et édition admin — https://github.com/ReC82/Dig/issues/39
+Demande traitée : retour de recette du propriétaire du 06/12 12:39 (capture mobile) — https://github.com/ReC82/Dig/issues/39#issuecomment-7456774438
+
+## A (06/12). État réel
+
+**Déployé en production (SHA 66d767b), en attente de recette.** Classement : **Après lancement** (P1 UX bêta, lisibilité ; ne bloque pas le MVP).
+
+## B (06/12). Changements visibles (onglet Collection)
+
+| Avant (capture du propriétaire) | Maintenant |
+|---|---|
+| Petit titre « 📦 COLLECTION » + ? en haut de la page | Retiré (l'onglet du bas suffit) ; titre gardé invisible pour les lecteurs d'écran |
+| « 6/7 trouvées » sous ce titre | Retiré |
+| « 📅 Collection de la semaine » + ? | Plus un 2e titre : seulement quand il n'y a pas de série cette semaine (« Pas de collection cette semaine ») |
+| « 🎁 Le Chemin de Saint-Nicolas · 6/7 · Saison 49-2026 » | **UN titre** : « 🎁 Le Chemin de Saint-Nicolas » + **?** (aide « Collection de la semaine ») ; « Saison 49-2026 » en petit gris au bout de la ligne des raretés |
+| Pastilles « Commun 3/3 », « Peu commun 2/2 »… dont « Épique — » | **Point coloré + 3/3** seulement, raretés présentes seulement (plus de « Épique — »). Au toucher : petite bulle « Commun · 3/3 trouvé(s) » + définition d'une ligne ; 2e toucher, Échap ou toucher ailleurs la ferment. Lecteur d'écran : « Commun : 3 trouvé(s) sur 3 » |
+| Ligne « 7 objets différents à découvrir · un seul exemplaire de chacun » | Retirée de la vue ; règle déjà dans le ? (« chacun en un seul exemplaire : aucun double ») |
+| Grande case secrète (cadenas 48 px, phrase « Complète les 7 objets pour la débloquer ») | **Case mince** : cadenas, « Récompense secrète · À débloquer », barre fine et le **seul « 6/7 »** de la zone. Fiche au toucher inchangée (règle seule, rien de révélé) |
+| Ligne « Un objet par jour de la semaine — tous trouvables du lundi au dimanche » | Retirée ; règle ajoutée au ? (« Plus » → nouveau paragraphe), et le jour reste sur chaque carte et dans la fiche |
+
+Les 7 cartes (image, nom, rareté, jour, état « ? ») sont inchangées. Les pastilles compactes s'appliquent aussi aux souvenirs du mois (même module `RarityUi`) ; le reste de la rubrique mensuelle est inchangé.
+
+**Gain vertical mesuré** (haut de la vue Collection → haut de la 1re carte, état 6/7, FR) :
+
+| Largeur | Avant | Après | Gain |
+|---|---|---|---|
+| 320 px | 380 px | 147 px | −233 px (−61 %) |
+| 360 px | 364 px | 135 px | −229 px (−63 %) |
+| 390 px | 340 px | 132 px | −208 px (−61 %) |
+| 430 px | 325 px | 132 px | −193 px (−59 %) |
+| 1280 px | 325 px | 132 px | −193 px (−59 %) |
+
+EN/NL/ES/IT : 132 à 147 px selon la largeur, états 0/7, 6/7 et 7/7 compris (à 320 px, « Saison 49-2026 » passe sous les pastilles).
+
+Fichiers : `public/js/main.js` (`renderCollection`, `_weeklyRewardTile`, `_initRarityChips`), `public/js/rarityUi.js` (`summaryHtml`, `popoverHtml`), `public/index.html`, `public/css/style.css`, `public/js/i18n.js` + `i18n/it.json` / `public/js/locales/it.js` (10 textes + 1 paragraphe d'aide, 5 langues), changelog joueur `server/content/changelog/2026-12-06-collection-semaine-compacte.json`.
+
+## C (06/12). SHA, branche, procédure de test
+
+- Branche `feature/39-collections-saisonnieres`, commit 130ea42 ; **develop 66d767b** (fusion) ; **déployé 66d767b**.
+- `npm test` : 1308/1308 sur la release 66d767b. Nouveau `test/collection-compact-39.test.js` (4 tests) ; mis à jour : `collection-rarity-public-39`, `help` (le ? « collection » n'est plus dans la page), `ui-icons` (4 ? statiques au lieu de 5).
+- Essai navigateur `test/e2e/collection-compact-39.e2e.js` (hors `npm test`) : FR/EN/NL/ES/IT × 320/360/390/430/1280 px × 0/7, 6/7, 7/7 sur une copie de la base de production (75 cas) puis en production (FR/EN) : un seul titre, un seul « x/7 », aucune phrase de règle, pastilles ≥ 44×36 px avec nom dans l'intitulé accessible, case ≥ 44 px, pas de débordement, bulle de chaque pastille, Entrée/Échap (focus rendu), toucher ailleurs, ? weekly, fiche secrète sans fragment/bonus/% — 0 erreur JS, aucun compte créé.
+
+## D (06/12). Vérifications, limites, données joueurs
+
+- Aucune modification serveur, base, chance, tirage, trophée (#100), fragment, bonus, saison ni rotation. Les règles (7 uniques, pas de doubles, trophée à 7/7, ×1/×2 du mois) sont inchangées et restent dans le ? et les fiches.
+- Limite : à 320 px avec 4 raretés, « Saison 49-2026 » prend une petite ligne sous les pastilles.
+- Non fait : lecteur d'écran réel (seuls rôles/intitulés vérifiés), tablette physique.
+- Les anciens essais `collection-weekly-reward-39`, `collection-rarity-public-39`, `event-rarity-bonus-56p` (e2e) décrivent l'ancienne mise en page : annotés, remplacés par le nouvel essai.
+
+## E (06/12). Déploiement
+
+- Copie de la base de production : empreintes des 6 tables identiques avant/après démarrage de la release.
+- `main` avancé 130e55b → 66d767b ; `scripts/deploy.sh` : sauvegarde vérifiée `~/backups/dig/dig-20261206-133800-pre-deploy-66d767b.sqlite`, santé et version OK.
+- Après déploiement : 200 et `1.0.0+66d767b` sur dig.lodygames.com et dig.lodylands.com ; journal sans erreur ; `quick_check` ok ; empreintes joueurs identiques à la sauvegarde.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 130e55b` + redémarrage (aucune migration).
+
+**Test à faire en jeu (téléphone)** : ouvrir Collection.
+1. En haut : directement « 🎁 Le Chemin de Saint-Nicolas » + ?, puis une ligne de pastilles « • 3/3 • 2/2 … » et « Saison 49-2026 » en petit ; aucun « COLLECTION », aucun « Collection de la semaine », aucun « x/7 trouvées ».
+2. Toucher une pastille → petite bulle (nom de la rareté, trouvés/total, une phrase) ; toucher à nouveau → elle se ferme.
+3. La case « Récompense secrète » est fine et montre le seul « x/7 » ; la toucher → même fiche qu'avant.
+4. Toucher le ? à côté du titre → règle « un seul exemplaire, aucun double » ; « Plus » → paragraphe « un objet par jour… du lundi au dimanche ».
+5. Les 7 cartes apparaissent beaucoup plus haut qu'avant.
+À noter : la S49 se termine ce soir (dim. 06/12, 23:59:59 UTC) ; dès lundi, la même mise en page s'applique à la S50.
+
+## F (06/12). Choix techniques faits seul
+
+- Saison affichée au bout de la ligne des pastilles (place libre) plutôt que sur une ligne à part : une ligne de moins de 320 à 430 px.
+- Pastilles : bouton 44×36 px minimum (pastille visible plus petite) — compromis entre « ~44 px » et « pas de pastilles géantes ».
+- Bulle en `role="status"` (annoncée à l'ouverture), une seule à la fois, sous la ligne des pastilles (jamais par-dessus les cartes).
+- La phrase mensuelle « Quantité ×1, ×2, ×3… » n'a pas été retirée : la demande visait la zone hebdomadaire ; seules les pastilles mensuelles ont été simplifiées.
+
+## G (06/12). Décisions demandées au propriétaire
+
+Aucune nouvelle décision pour ce lot. Questions précédentes toujours ouvertes : S51+ dans #48, D1 Origines, illustrations S49/S50.
+
+## H (06/12). Restant à réaliser
+
+- Rien pour cette demande. Suggestion (non faite, hors périmètre) : appliquer le même allègement à la rubrique « Souvenirs du mois » (titre + phrase ×1/×2 + date + description occupent beaucoup de hauteur).
+
 # Mise à jour du 05/12/2026, 23 h 00 (Bruxelles) — case « Récompense secrète », objets de la semaine uniques, ? d'aide par rubrique
 
 Ticket : #39 — [P1] Collections saisonnières — objets, fiches narratives et édition admin — https://github.com/ReC82/Dig/issues/39
