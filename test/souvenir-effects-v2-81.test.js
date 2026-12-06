@@ -284,7 +284,7 @@ test('affichage : exact par défaut (≤ 2 décimales), arrondi sur choix ; piè
   assert.deepStrictEqual({ cents: sc.cents, part: +sc.part.toFixed(4) }, { cents: 5, part: 0.05 });
   assert.strictEqual(GameState.coinsCents, 5);
   c.float(sc, 0, 0);
-  assert.deepStrictEqual(floats.pop(), ['notif.souvenir_coin_credit:{"part":"0,05"}', 'coin coin-souvenir']);
+  assert.deepStrictEqual(floats.pop(), ['notif.souvenir_coin_credit:{"v":"0,05"}', 'coin coin-souvenir']);
   // gain minuscule (0,001) : rien crédité, fraction gardée, jamais « +0,00 »
   clock += 1000;
   GameState.eventBonuses = [{ kind: 'coins_pct', value: 0.1, target: { type: 'all' }, schedule: {} }];
@@ -292,7 +292,7 @@ test('affichage : exact par défaut (≤ 2 décimales), arrondi sur choix ; piè
   assert.strictEqual(sc.cents, 0);
   assert.strictEqual(GameState.coinSub, 1000);
   c.float(sc, 0, 0);
-  assert.match(floats.pop()[0], /^notif\.souvenir_coin_acc:\{"part":"notif\.souvenir_lt:/);
+  assert.match(floats.pop()[0], /^notif\.souvenir_coin_acc:\{"v":"notif\.souvenir_lt:/);
   // pression de clics : pas de seconde étiquette dans les 400 ms (sauf centimes crédités)
   const n = floats.length;
   c.float(c.coins(1, { id: 'terre', category: 'terre' }), 0, 0);

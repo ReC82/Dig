@@ -1352,8 +1352,8 @@ function _souvenirCoinFloat(sc, cx, cy) {
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
   if (!sc.cents && now - _souvenirFloatMs < 400) return;   // pression de clics : pas d'empilement d'étiquettes
   _souvenirFloatMs = now;
-  const text = sc.cents > 0 ? t('notif.souvenir_coin_credit', { part: NumFmt.coinsExact(sc.cents) })
-    : t('notif.souvenir_coin_acc', { part: t('notif.souvenir_lt', { v: NumFmt.exact(0.01) }) });
+  const text = sc.cents > 0 ? t('notif.souvenir_coin_credit', { v: NumFmt.coinsExact(sc.cents) })
+    : t('notif.souvenir_coin_acc', { v: t('notif.souvenir_lt', { v: NumFmt.exact(0.01) }) });
   spawnFloatText(text, 'coin coin-souvenir', cx - 10, cy - 52);
 }
 

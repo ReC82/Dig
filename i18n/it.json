@@ -6230,18 +6230,18 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "notif.souvenir_coin_acc": {
-   "text": "✨ {part}",
-   "src": "dd3cc9ef2d07",
+   "text": "✨ {v}",
+   "src": "0dbaf0f470c8",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #113, relu)",
-   "at": "2026-12-06T19:02:17.270Z"
+   "at": "2026-12-06T19:14:16.125Z"
   },
   "notif.souvenir_coin_credit": {
-   "text": "✨ +{part} 💰",
-   "src": "3095ea40f90f",
+   "text": "✨ +{v} 💰",
+   "src": "a15b5f4e632b",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #113, relu)",
-   "at": "2026-12-06T19:02:17.270Z"
+   "at": "2026-12-06T19:14:16.126Z"
   },
   "notif.souvenir_lt": {
    "text": "< {v}",

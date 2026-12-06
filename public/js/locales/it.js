@@ -1059,8 +1059,8 @@ I18n.registerLocale("it", {
   "relic_upgraded": "{name} livello {n}!",
   "save_conflict": "Progressi aggiornati dal server (altro dispositivo o intervento admin).",
   "skin_activated": "Skin attivata!",
-  "souvenir_coin_acc": "✨ {part}",
-  "souvenir_coin_credit": "✨ +{part} 💰",
+  "souvenir_coin_acc": "✨ {v}",
+  "souvenir_coin_credit": "✨ +{v} 💰",
   "souvenir_lt": "< {v}"
  },
  "pcard": {
