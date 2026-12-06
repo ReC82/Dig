@@ -151,28 +151,66 @@ const PickaxeCharges = {
     return Math.ceil(add * (this.config?.refillCoinsPerCharge ?? 0) * (1 + (d - 1) * 0.05));
   },
 
+  /** Prix d'une charge (non arrondi) à cette profondeur : affiché pour expliquer le tarif (#109). */
+  refillPricePerCharge(depth = GameState.depth) {
+    const d = Number.isFinite(depth) && depth >= 1 ? Math.floor(depth) : 1;
+    return (this.config?.refillCoinsPerCharge ?? 0) * (1 + (d - 1) * 0.05);
+  },
+
   /**
    * Offre d'une formule (+pct % de la capacité) : charges RÉELLEMENT ajoutées (plafonnées par la place
-   * libre) et coût proportionnel, jamais de surfacturation près du maximum.
-   * @returns {{ pct, add, cost, affordable }}
+   * libre, en charges entières) et coût proportionnel, jamais de surfacturation près du maximum.
+   * `fill` : la formule est plafonnée par la place libre (elle complète la réserve).
+   * @returns {{ pct, add, nominal, fill, cost, affordable }}
    */
   refillOffer(pct, now = Date.now()) {
     this.sync(now);
     const cap = this.capacity();
     const room = Math.max(0, Math.floor(cap - GameState.pickaxe.charges));
-    const add = Math.min(room, Math.round(cap * pct / 100));
+    const nominal = Math.round(cap * pct / 100);
+    const add = Math.min(room, nominal);
     const cost = this.refillCost(add);
-    return { pct, add, cost, affordable: add > 0 && GameState.coins >= cost };
+    return { pct, add, nominal, fill: nominal >= room, cost, affordable: add > 0 && GameState.coins >= cost };
   },
 
-  /** Achète une recharge partielle. @returns {object|null} l'offre appliquée, null si refusée */
-  buyRefill(pct, now = Date.now()) {
+  /**
+   * Offres à afficher (#109) : les formules qui entrent entières dans la réserve, puis UNE seule offre
+   * « Compléter la réserve » pour toutes celles que la place libre ramène au même nombre de charges
+   * (même quantité, même prix : jamais trois choix trompeurs). `same` liste les formules regroupées ;
+   * l'achat passe par la plus petite d'entre elles (même résultat que les autres).
+   * @returns {Array<{ pct, add, nominal, fill, cost, affordable, same: number[] }>}
+   */
+  refillOffers(now = Date.now()) {
+    if (!this.isActive()) return [];
+    const out = [];
+    let fill = null;
+    for (const pct of this.config.refillPacks || []) {
+      const o = this.refillOffer(pct, now);
+      if (!o.fill) { out.push({ ...o, same: [pct] }); continue; }
+      if (fill) fill.same.push(pct);
+      else fill = { ...o, same: [pct] };
+    }
+    if (fill) out.push(fill);
+    return out;
+  },
+
+  /**
+   * Achète une recharge partielle au prix recalculé à l'instant de l'achat (la recharge automatique a pu
+   * avancer : jamais de paiement pour une charge déjà revenue seule).
+   * @param {number} [maxCost]  devis affiché : refus si le prix recalculé est plus élevé (profondeur
+   *                            gagnée entre-temps) — le joueur ne paie jamais plus que le devis vu.
+   * @returns {object|null} l'offre appliquée, null si refusée (rien n'est débité)
+   */
+  buyRefill(pct, now = Date.now(), maxCost = Infinity) {
     if (!this.isActive() || !(this.config.refillPacks || []).includes(pct)) return null;
     const o = this.refillOffer(pct, now);
-    if (!o.affordable) return null;
+    if (!o.affordable || !(o.cost <= maxCost)) return null;
     const p = GameState.pickaxe;
+    const cap = this.capacity();
     GameState.spendCoins(o.cost);
-    p.charges = Math.min(this.capacity(), p.charges + o.add);
+    // Compléter la réserve : la fraction de charge en cours de recharge (< 1) est offerte, la réserve
+    // affiche bien son maximum ; seules les charges entières sont facturées et comptées.
+    p.charges = o.fill ? Math.max(p.charges, cap) : Math.min(cap, p.charges + o.add);
     p.refilled = (p.refilled || 0) + o.add;
     p.refillCoins = (p.refillCoins || 0) + o.cost;
     if (p.depleted && p.charges >= this.resumeAt()) p.depleted = false;

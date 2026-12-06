@@ -5433,7 +5433,7 @@ function renderShop() {
   _fillShopGrid('shop-grid-gems',   gems);
   // Pioche et entretien (#71) : remplace les skins de pioche (aucun skin vendu ni possédé)
   container.querySelectorAll('[data-pick-tree]').forEach(b => b.addEventListener('click', () => _buyPickaxeTree(b.dataset.pickTree)));
-  container.querySelectorAll('[data-pick-refill]').forEach(b => b.addEventListener('click', () => _buyPickaxeRefill(Number(b.dataset.pickRefill))));
+  container.querySelectorAll('[data-pick-refill]').forEach(b => b.addEventListener('click', () => _buyPickaxeRefill(Number(b.dataset.pickRefill), Number(b.dataset.pickCost))));
   _fillShopGrid('shop-grid-boosts', boosts);
   container.querySelector('[data-fragpack-buy]')?.addEventListener('click', _buyFragmentPack);
   _refreshFragmentPack();
@@ -5836,17 +5836,27 @@ function _pickaxeShopHtml() {
       <button type="button" class="shop-btn" data-pick-tree="${kind}" ${o && o.affordable ? '' : 'disabled'}>${label}</button>
     </div>`;
   };
-  const packs = PickaxeCharges.config.refillPacks || [];
-  const refill = pct => {
-    const o = PickaxeCharges.refillOffer(pct);
+  // Recharges (#109) : une carte par formule qui entre entière dans la réserve, et une seule carte
+  // « Compléter la réserve » quand plusieurs formules reviennent au même (même quantité, même prix).
+  const offers = PickaxeCharges.refillOffers();
+  const refill = o => {
     const label = !o.add ? t('pickaxe.refill_full') : o.affordable ? t('pickaxe.btn_coins', { cost: _fmtN(o.cost) }) : t('pickaxe.not_enough_coins', { cost: _fmtN(o.cost) });
+    const name = o.fill ? t('pickaxe.refill_fill_name') : t('pickaxe.refill_name', { pct: o.pct });
+    const desc = !o.add ? t('pickaxe.shop_status_full', { cap: _fmtN(cap) })
+      : o.fill ? t('pickaxe.refill_fill_desc', { add: _fmtN(o.add), cost: _fmtN(o.cost), cap: _fmtN(cap) })
+      : t('pickaxe.refill_desc', { add: _fmtN(o.add), cost: _fmtN(o.cost) });
+    const same = o.add && o.same.length > 1
+      ? `<div class="shop-item-label pick-refill-same">${t('pickaxe.refill_fill_same', { packs: o.same.map(x => `+${x} %`).join(' · ') })}</div>` : '';
     return `<div class="shop-card pick-card">
       <div class="shop-item-icon" aria-hidden="true">${UiIcons.html('pioche_recharge', '⚡')}</div>
-      <div class="shop-item-name">${t('pickaxe.refill_name', { pct })}</div>
-      <div class="shop-item-label">${o.add ? t('pickaxe.refill_desc', { add: _fmtN(o.add), cost: _fmtN(o.cost) }) : t('pickaxe.refill_full')}</div>
-      <button type="button" class="shop-btn" data-pick-refill="${pct}" ${o.affordable ? '' : 'disabled'}>${label}</button>
+      <div class="shop-item-name">${name}</div>
+      <div class="shop-item-label">${desc}</div>${same}
+      <button type="button" class="shop-btn" data-pick-refill="${o.pct}" data-pick-cost="${o.cost}" ${o.affordable ? '' : 'disabled'}>${label}</button>
     </div>`;
   };
+  const ppc = PickaxeCharges.refillPricePerCharge();
+  const priceHelp = offers.length ? `<p class="pick-shop-help">${t('pickaxe.refill_price_help', {
+    price: ppc.toLocaleString(I18n.getCurrent(), { maximumFractionDigits: 2 }), depth: _fmtN(Math.max(1, GameState.depth || 1)) })}</p>` : '';
   return `<div class="section-divider" id="shop-pickaxe"><span>${UiIcons.lead('pioche_entretien', t('pickaxe.shop_section'))}</span></div>
     <div class="pick-shop-intro">
       <p class="pick-shop-status${p.depleted ? ' is-blunt' : ''}">${status}</p>
@@ -5855,8 +5865,8 @@ function _pickaxeShopHtml() {
     </div>
     <p class="pick-shop-sub">${t('pickaxe.shop_permanent')}</p>
     <div class="shop-grid shop-grid-2">${tree('cap')}${tree('speed')}</div>
-    ${packs.length ? `<p class="pick-shop-sub">${t('pickaxe.shop_refills')}</p>
-    <div class="shop-grid">${packs.map(refill).join('')}</div>` : ''}`;
+    ${offers.length ? `<p class="pick-shop-sub">${t('pickaxe.shop_refills')}</p>${priceHelp}
+    <div class="shop-grid${offers.length < 3 ? ' shop-grid-2' : ''}">${offers.map(refill).join('')}</div>` : ''}`;
 }
 
 async function _buyPickaxeTree(kind) {
@@ -5877,12 +5887,21 @@ async function _buyPickaxeTree(kind) {
 }
 
 let _pickRefillAt = 0;
-function _buyPickaxeRefill(pct) {
+function _buyPickaxeRefill(pct, shownCost) {
   // Garde-fou double achat (#71, 05/12) : un double toucher rapide n'achète qu'une recharge
   const now = Date.now();
   if (now - _pickRefillAt < 1000) return;
   _pickRefillAt = now;
-  const o = PickaxeCharges.buyRefill(pct);
+  // Devis affiché = plafond du débit (#109) : si le prix a monté depuis l'affichage (profondeur gagnée
+  // par l'Auto-Dig), rien n'est débité et la boutique montre le nouveau devis.
+  const maxCost = Number.isFinite(shownCost) && shownCost > 0 ? shownCost : Infinity;
+  const quote = PickaxeCharges.refillOffer(pct, now);
+  if (quote.add > 0 && quote.cost > maxCost) {
+    showAchievement('⚡', t('pickaxe.refill_price_changed'), 'warning');
+    renderShop();
+    return;
+  }
+  const o = PickaxeCharges.buyRefill(pct, now, maxCost);
   if (!o) { renderShop(); return; }
   showAchievement('⚡', t('pickaxe.bought_refill', { add: _fmtN(o.add) }), 'success');
   Save.save();

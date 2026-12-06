@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-recharges-pioche-pres-du-plein",
+  "ticket": 109,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⚡",
+  "link": "shop",
+  "audience": "all",
+  "titles": {
+    "fr": "Recharges de pioche plus claires quand la réserve est presque pleine",
+    "en": "Clearer pickaxe recharges when nearly full",
+    "nl": "Duidelijkere opladingen van je pikhouweel als hij bijna vol is",
+    "es": "Recargas del pico más claras cuando está casi lleno"
+  },
+  "summaries": {
+    "fr": "Le problème des trois recharges identiques quand ta réserve est presque pleine est corrigé : tu vois une seule offre « Compléter la réserve ». Le prix par coup, qui suit ta profondeur, est affiché, et tu ne paies jamais plus que le prix montré.",
+    "en": "The problem of three identical recharges when your reserve is almost full is fixed: you now see a single \"Top up the reserve\" offer. The price per strike, which follows your depth, is shown, and you never pay more than the displayed price.",
+    "nl": "Het probleem van drie identieke opladingen als je reserve bijna vol is, is opgelost: je ziet nu één aanbod \"Reserve aanvullen\". De prijs per slag, die je diepte volgt, wordt getoond en je betaalt nooit meer dan de getoonde prijs.",
+    "es": "El problema de las tres recargas idénticas cuando tu reserva está casi llena está corregido: ahora ves una sola oferta «Completar la reserva». Se muestra el precio por golpe, que sigue tu profundidad, y nunca pagas más que el precio mostrado."
+  }
+}
