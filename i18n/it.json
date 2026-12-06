@@ -2232,6 +2232,13 @@
    "by": "claude-opus-5-5",
    "at": "2026-12-04T12:19:56.924Z"
   },
+  "collection.month_rule": {
+   "text": "Quantità ×1, ×2, ×3… per ricordo · un doppione non moltiplica il suo bonus · i doppioni sono conservati per gli scambi (non ancora aperti)",
+   "src": "df7db2ea2977",
+   "origin": "ai",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-06T01:43:05.371Z"
+  },
   "collection.month_title": {
    "text": "🎉 Ricordi del mese",
    "src": "83d890b89996",

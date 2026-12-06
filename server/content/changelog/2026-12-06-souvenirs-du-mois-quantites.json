@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-souvenirs-du-mois-quantites",
+  "ticket": 93,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎉",
+  "link": "collection",
+  "audience": "all",
+  "titles": {
+    "fr": "Souvenirs du mois : la quantité de chaque souvenir expliquée",
+    "en": "This month's keepsakes: the quantity of each keepsake explained",
+    "nl": "Herinneringen van de maand: het aantal van elke herinnering uitgelegd",
+    "es": "Recuerdos del mes: la cantidad de cada recuerdo, explicada"
+  },
+  "summaries": {
+    "fr": "Dans Collection, chaque souvenir du mois affiche sa quantité : ×1, ×2, ×3. Un double ne multiplie pas son bonus et il est gardé pour les échanges, pas encore ouverts. Les objets de la collection de la semaine restent uniques : un seul exemplaire de chacun.",
+    "en": "In Collection, each keepsake of the month shows its quantity: ×1, ×2, ×3. A duplicate doesn't multiply its bonus and is kept for trading, which isn't open yet. Items in this week's collection stay unique: only one copy of each.",
+    "nl": "In Collectie toont elke herinnering van de maand haar aantal: ×1, ×2, ×3. Een dubbele vermenigvuldigt de bonus niet en wordt bewaard om te ruilen, wat nog niet open is. De voorwerpen van de collectie van de week blijven uniek: van elk maar één exemplaar.",
+    "es": "En Colección, cada recuerdo del mes muestra su cantidad: ×1, ×2, ×3. Un duplicado no multiplica su bonificación y se guarda para intercambiar, algo aún no disponible. Los objetos de la colección de la semana siguen siendo únicos: un solo ejemplar de cada uno."
+  }
+}

@@ -361,6 +361,9 @@ function quantities(userId) {
  * @returns {number|null} nouvelle quantité possédée, ou null si la borne est atteinte.
  */
 function mintDuplicate(userId, eventId, itemId, rule, { nowMs = Date.now(), depth = null } = {}) {
+  // Règle du propriétaire du 05/12 : seuls les souvenirs d'événements MENSUELS ont des doubles. Un objet de la
+  // collection de la semaine (#39/#48/#100) ou tout autre identifiant inconnu n'en reçoit jamais, quel que soit l'appelant.
+  if (!conn().prepare('SELECT 1 FROM monthly_event_items WHERE event_id = ? AND id = ?').get(eventId, itemId)) return null;
   const minted = conn().prepare("SELECT COUNT(*) AS n FROM souvenir_copies WHERE first_owner_id = ? AND event_id = ? AND item_id = ? AND origin = 'duplicate'")
     .get(userId, eventId, itemId).n;
   if (minted >= Math.min(rule.maxCopies, HARD_MAX_COPIES) - 1) return null;
