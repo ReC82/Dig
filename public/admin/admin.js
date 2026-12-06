@@ -16075,6 +16075,7 @@ admRefreshButton('btn-refresh-missions', loadMissions, 'Missions');
 const PK_KIND = {
   over_capacity: 'Réserve au-dessus de la capacité', fast_regen: 'Recharge trop rapide',
   full_hits: 'Coups pleins sans charge', tree_level: 'Niveau d\'arbre hors barème',
+  refill_overpaid: 'Recharge payée au-dessus du tarif', refill_underpaid: 'Recharge payée sous le tarif',
 };
 const _pkZone = admZone(document.getElementById('pk-settings-card'));
 let _pk = null;

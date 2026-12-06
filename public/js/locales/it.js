@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1334/1334 textes. Absents → français. */
+/* Italian (preview) : 1339/1339 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1112,8 +1112,13 @@ I18n.registerLocale("it", {
   "not_enough_coins": "{cost} 🪙 (non bastano)",
   "not_enough_gems": "{price} 💎 (non bastano)",
   "refill_desc": "+{add} colpi per {cost} monete",
+  "refill_fill_desc": "+{add} colpi per {cost} monete: riserva piena ({cap})",
+  "refill_fill_name": "Completa la riserva",
+  "refill_fill_same": "Uguale per {packs}: la riserva è quasi piena.",
   "refill_full": "Riserva piena",
   "refill_name": "Ricarica +{pct}%",
+  "refill_price_changed": "Il prezzo della ricarica è cambiato (profondità): non è stato addebitato nulla, controlla il nuovo prezzo.",
+  "refill_price_help": "Prezzo attuale: {price} monete per colpo a {depth} m (segue la profondità, come i guadagni dei blocchi). Paghi solo i colpi che entrano nella riserva.",
   "resumed_toast": "Piccone affilato: i suoi bonus sono tornati.",
   "seconds": "{n} s",
   "shop_full_time": "Ricarica: +1 colpo ogni {sec} s, anche offline. Riserva vuota → piena ({cap} colpi): {time}.",

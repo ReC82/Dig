@@ -118,6 +118,11 @@ function init() {
   if (!conn().prepare('PRAGMA table_info(pickaxe_charge_state)').all().some(c => c.name === 'saved')) {
     conn().exec('ALTER TABLE pickaxe_charge_state ADD COLUMN saved INTEGER NOT NULL DEFAULT 0');
   }
+  // Contrôle du prix des recharges (#109, 06/12) : pièces dépensées déclarées (cumul), colonne AJOUTÉE
+  // (NULL = pas encore observée : aucune comparaison tant qu'il n'y a pas de référence)
+  if (!conn().prepare('PRAGMA table_info(pickaxe_charge_state)').all().some(c => c.name === 'refill_coins')) {
+    conn().exec('ALTER TABLE pickaxe_charge_state ADD COLUMN refill_coins INTEGER');
+  }
   conn().prepare(`INSERT INTO pickaxe_charge_settings (key, value) VALUES ('config', ?) ON CONFLICT(key) DO NOTHING`)
     .run(JSON.stringify(DEFAULTS));
   applyOwnerDecisions();
@@ -363,7 +368,10 @@ function _anomaly(userId, kind, amount, details, nowMs) {
  *   full_hits     : coups à pleine puissance > charges disponibles (réserve précédente + recharge + achats) ;
  *   tree_level    : niveau d'arbre au-delà du barème ;
  *   charge_save   : coups gratuits « pioche économe » (#81 v2) au-delà de la part RÉELLE des souvenirs
- *                   possédés par le joueur (somme sans plafond de collection, ≤ 100 %), +1 d'arrondi.
+ *                   possédés par le joueur (somme sans plafond de collection, ≤ 100 %), +1 d'arrondi ;
+ *   refill_overpaid / refill_underpaid (#109) : pièces dépensées en recharges depuis la dernière observation
+ *                   au-dessus du tarif à la profondeur sauvegardée (surfacturation : ne doit jamais arriver)
+ *                   ou au-dessous du tarif à 1 m (recharge non payée). Observation seule, comme les autres écarts.
  * Les coups gratuits déclarés (`pickaxe.saved`) sont retranchés des coups consommés dans cette limite :
  * un joueur avec la pioche économe n'est jamais signalé pour ses coups gratuits légitimes.
  * @returns {null | { anomalies: string[] }}
@@ -376,6 +384,8 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
   const capLevel = _int(p.capLevel), speedLevel = _int(p.speedLevel);
   const charges = Math.max(0, p.charges);
   const fullHits = _int(p.fullHits), refilled = _int(p.refilled), saved = _int(p.saved);
+  const refillCoins = Number.isSafeInteger(p.refillCoins) && p.refillCoins >= 0 ? p.refillCoins : null;
+  const depth = Number.isFinite(data.depth) && data.depth >= 1 ? data.depth : 1;
   const cap = capacityAt(s, capLevel);
   const regen = regenSecondsAt(s, speedLevel);
   const found = [];
@@ -418,13 +428,28 @@ function observeSave(userId, data, { revision = 0, nowMs = Date.now() } = {}) {
         found.push('full_hits');
         _anomaly(userId, 'full_hits', used - available, { used, available: Math.floor(available), elapsedS: Math.round(elapsedS), revision }, nowMs);
       }
+      // Prix des recharges (#109) : la profondeur ne fait que croître entre deux sauvegardes, le tarif à la
+      // profondeur sauvegardée est donc un plafond ; le tarif à 1 m est un plancher. ±1 pièce par achat (arrondi).
+      if (refillCoins !== null && prev.refill_coins !== null && prev.refill_coins !== undefined && refillCoins >= prev.refill_coins) {
+        const paid = refillCoins - prev.refill_coins;
+        const slack = 2 + Math.ceil(bought / 100);   // arrondi à la pièce supérieure de chaque achat (une sauvegarde suit chaque achat)
+        const most = refillCost(s, bought, depth) + slack;
+        const least = bought > 0 ? Math.max(0, refillCost(s, bought, 1) - slack) : 0;
+        if (paid > most) {
+          found.push('refill_overpaid');
+          _anomaly(userId, 'refill_overpaid', paid - most, { paid, bought, depth: Math.floor(depth), max: most, revision }, nowMs);
+        } else if (paid < least) {
+          found.push('refill_underpaid');
+          _anomaly(userId, 'refill_underpaid', least - paid, { paid, bought, min: least, revision }, nowMs);
+        }
+      }
     }
-    conn().prepare(`INSERT INTO pickaxe_charge_state (user_id, charges, full_hits, refilled, cap_level, speed_level, observed_ms, revision, saved, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+    conn().prepare(`INSERT INTO pickaxe_charge_state (user_id, charges, full_hits, refilled, cap_level, speed_level, observed_ms, revision, saved, refill_coins, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
         ON CONFLICT(user_id) DO UPDATE SET charges = excluded.charges, full_hits = excluded.full_hits, refilled = excluded.refilled,
           cap_level = excluded.cap_level, speed_level = excluded.speed_level, observed_ms = excluded.observed_ms,
-          revision = excluded.revision, saved = excluded.saved, updated_at = excluded.updated_at`)
-      .run(userId, Math.min(charges, ceiling), fullHits, refilled, capLevel, speedLevel, nowMs, _int(revision), saved);
+          revision = excluded.revision, saved = excluded.saved, refill_coins = excluded.refill_coins, updated_at = excluded.updated_at`)
+      .run(userId, Math.min(charges, ceiling), fullHits, refilled, capLevel, speedLevel, nowMs, _int(revision), saved, refillCoins);
     return { anomalies: found };
   });
 }

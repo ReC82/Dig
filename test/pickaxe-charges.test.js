@@ -558,3 +558,108 @@ test('HTTP : config par joueur, routes admin protégées, observation à la sauv
     await new Promise(r => { server.once('exit', r); server.kill('SIGTERM'); });
   }
 });
+
+// ── #109 : recharges près du plein, devis = débit, contrôle serveur du prix ─────
+test('#109 recharges : capture 7 191 / 7 500 à 416 m → une seule offre « Compléter », 308 coups pour 20 097 pièces', () => {
+  const { GameState, PickaxeCharges: P } = loadClient();
+  const t0 = 1_000_000;
+  P.applyConfig(cfg({ capacity: 5000, regenSeconds: 10 }), t0);
+  Object.assign(GameState.pickaxe, { capLevel: 1, speedLevel: 1, charges: 7191.4, at: t0, depleted: false });
+  GameState.depth = 416;
+  GameState.coins = 632_898;
+  assert.strictEqual(P.capacity(), 7500);
+  assert.strictEqual(P.refillPricePerCharge(), 65.25, '3 pièces × (1 + 5 % × 415 m)');
+  const offers = plain(P.refillOffers(t0));
+  assert.strictEqual(offers.length, 1, 'les trois formules plafonnées deviennent UNE offre');
+  assert.deepStrictEqual([offers[0].fill, offers[0].add, offers[0].cost, offers[0].same], [true, 308, 20097, [10, 25, 50]]);
+  assert.strictEqual(offers[0].cost, pk.refillCost(pk.getSettings(), 308, 416), 'même devis que le serveur');
+  const o = P.buyRefill(offers[0].pct, t0, offers[0].cost);
+  assert.deepStrictEqual([o.add, o.cost], [308, 20097]);
+  assert.strictEqual(GameState.coins, 632_898 - 20097, 'débit = devis affiché, ni plus ni moins');
+  assert.strictEqual(GameState.pickaxe.charges, 7500, 'réserve pleine, jamais au-delà (fraction en cours offerte)');
+  assert.strictEqual(GameState.pickaxe.refilled, 308, 'seules les charges entières sont facturées et comptées');
+  assert.strictEqual(P.buyRefill(10, t0 + 5, Infinity), null, 'double toucher / autre onglet : réserve pleine, rien à acheter');
+  assert.strictEqual(GameState.coins, 632_898 - 20097);
+});
+
+test('#109 recharges : 0 / 50 / 90 / 99 % / plein sur 7 500 et 5 000, quantités distinctes quand la place le permet', () => {
+  const { GameState, PickaxeCharges: P } = loadClient();
+  const t0 = 2_000_000;
+  P.applyConfig(cfg({ capacity: 5000, regenSeconds: 10 }), t0);
+  GameState.depth = 416;
+  GameState.coins = 10_000_000;
+  const view = (charges, capLevel = 1) => {
+    Object.assign(GameState.pickaxe, { capLevel, charges, at: t0, depleted: false });
+    return plain(P.refillOffers(t0)).map(o => [o.pct, o.add, o.cost, o.fill, o.same.join('/')]);
+  };
+  assert.deepStrictEqual(view(0), [[10, 750, 48938, false, '10'], [25, 1875, 122344, false, '25'], [50, 3750, 244688, false, '50']],
+    'réserve vide : 750 / 1 875 / 3 750, trois offres distinctes');
+  assert.deepStrictEqual(view(100), [[10, 750, 48938, false, '10'], [25, 1875, 122344, false, '25'], [50, 3750, 244688, false, '50']]);
+  assert.deepStrictEqual(view(3750), [[10, 750, 48938, false, '10'], [25, 1875, 122344, false, '25'], [50, 3750, 244688, true, '50']], '50 %');
+  assert.deepStrictEqual(view(6750), [[10, 750, 48938, true, '10/25/50']], '90 % : une seule offre');
+  assert.deepStrictEqual(view(7425), [[10, 75, 4894, true, '10/25/50']], '99 %');
+  assert.deepStrictEqual(view(7500), [[10, 0, 0, true, '10/25/50']], 'pleine : une seule carte « réserve pleine »');
+  assert.strictEqual(plain(P.refillOffers(t0))[0].affordable, false);
+  assert.deepStrictEqual(view(4000), [[10, 750, 48938, false, '10'], [25, 1875, 122344, false, '25'], [50, 3500, 228375, true, '50']],
+    'seule la formule plafonnée devient « Compléter », les autres restent distinctes');
+  assert.deepStrictEqual(view(0, 0), [[10, 500, 32625, false, '10'], [25, 1250, 81563, false, '25'], [50, 2500, 163125, false, '50']], 'base 5 000');
+  assert.deepStrictEqual(view(4600, 0), [[10, 400, 26100, true, '10/25/50']], 'base 5 000 à 92 %');
+  // Prix toujours proportionnel aux charges livrées : jamais plus cher par charge qu'une formule entière
+  for (const c of [0, 1234.5, 3750, 6000.9, 7000, 7499.2]) {
+    for (const o of plain((view(c), P.refillOffers(t0)))) if (o.add) assert.ok(o.cost <= Math.ceil(o.add * 65.25), `${c} : ${o.pct}`);
+  }
+});
+
+test('#109 recharges : prix recalculé à l\'achat, jamais au-dessus du devis affiché, régénération déduite', () => {
+  const { GameState, PickaxeCharges: P } = loadClient();
+  const t0 = 3_000_000;
+  P.applyConfig(cfg({ capacity: 5000, regenSeconds: 10 }), t0);
+  Object.assign(GameState.pickaxe, { capLevel: 1, speedLevel: 1, charges: 7191, at: t0, depleted: false });
+  GameState.depth = 416;
+  GameState.coins = 1_000_000;
+  const shown = plain(P.refillOffers(t0))[0];
+  assert.deepStrictEqual([shown.add, shown.cost], [309, 20163]);
+  // 30 s plus tard (recharge 9 s) : 3 charges sont revenues seules → elles ne sont pas facturées
+  const o = P.buyRefill(shown.pct, t0 + 30_000, shown.cost);
+  assert.deepStrictEqual([o.add, o.cost], [305, Math.ceil(305 * 65.25)]);
+  assert.strictEqual(GameState.coins, 1_000_000 - o.cost);
+  assert.strictEqual(GameState.pickaxe.charges, 7500);
+  // Profondeur gagnée (Auto-Dig) entre l'affichage et le clic : refus, rien n'est débité
+  GameState.pickaxe.charges = 0;
+  const quote = plain(P.refillOffer(25, t0 + 30_000));
+  GameState.depth = 420;
+  const before = GameState.coins;
+  assert.strictEqual(P.buyRefill(25, t0 + 30_000, quote.cost), null, 'prix monté : achat refusé');
+  assert.deepStrictEqual([GameState.coins, GameState.pickaxe.charges, GameState.pickaxe.refilled], [before, 0, 305]);
+  assert.ok(P.buyRefill(25, t0 + 30_000, P.refillOffer(25, t0 + 30_000).cost), 'nouveau devis accepté');
+  GameState.coins = 5;
+  GameState.pickaxe.charges = 0;
+  assert.strictEqual(P.buyRefill(10, t0 + 30_000), null, 'pièces insuffisantes');
+  assert.strictEqual(GameState.coins, 5);
+});
+
+test('#109 serveur : pièces de recharge contrôlées (surfacturation / sous-paiement), colonne ajoutée idempotente', () => {
+  pk.init();   // idempotent avec la nouvelle colonne
+  const cols = db.getDb().prepare('PRAGMA table_info(pickaxe_charge_state)').all().map(c => c.name);
+  assert.ok(cols.includes('refill_coins'));
+  const u = newUser();
+  pk.saveSettings({ mode: 'testers', testers: String(u) });
+  const s = pk.getSettings();
+  const t0 = Date.now();
+  const cap = pk.capacityAt(s, 1);
+  let at = t0;
+  const send = (charges, refilled, refillCoins, depth = 416) => pk.observeSave(u,
+    { depth, pickaxe: { charges, fullHits: 0, refilled, refillCoins, capLevel: 1, speedLevel: 1 } }, { nowMs: (at += 1000) }).anomalies;
+  assert.deepStrictEqual(send(cap - 309, 0, 0), []);
+  assert.deepStrictEqual(send(cap, 308, pk.refillCost(s, 308, 416)), [], 'achat au tarif');
+  assert.deepStrictEqual(send(cap, 308, pk.refillCost(s, 308, 416)), [], 'rien acheté');
+  assert.deepStrictEqual(send(cap, 616, pk.refillCost(s, 308, 416) * 2 + 500), ['refill_overpaid']);
+  assert.strictEqual(anomalies(u, 'refill_overpaid').length, 1);
+  assert.deepStrictEqual(send(cap, 1616, pk.refillCost(s, 308, 416) * 2 + 500 + 10), ['refill_underpaid']);
+  // Ancienne sauvegarde sans compteur de pièces : aucune comparaison
+  const v = newUser();
+  pk.saveSettings({ mode: 'testers', testers: `${u},${v}` });
+  pk.observeSave(v, { depth: 10, pickaxe: { charges: 100, fullHits: 0, refilled: 0, capLevel: 0, speedLevel: 0 } }, { nowMs: t0 });
+  assert.deepStrictEqual(pk.observeSave(v, { depth: 10, pickaxe: { charges: 600, fullHits: 0, refilled: 500, refillCoins: 2175, capLevel: 0, speedLevel: 0 } }, { nowMs: t0 + 1000 }).anomalies, []);
+  pk.saveSettings({ mode: 'off', testers: '' });
+});
