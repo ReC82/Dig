@@ -2,6 +2,79 @@
 
 Lien : https://github.com/ReC82/Dig/issues/93 — branche `feature/93-souvenirs-doublons-echanges`.
 
+## 06/12/2026 — Règle ferme du 05/12 : doubles réservés aux souvenirs du MOIS, objets de la semaine uniques
+
+**Ticket :** #93 — [P1] Souvenirs d'événements — doublons en inventaire et échanges sécurisés entre joueurs — https://github.com/ReC82/Dig/issues/93
+**Commentaire traité :** https://github.com/ReC82/Dig/issues/93#issuecomment-7445032730 (propriétaire, 05/12 21:41)
+
+### 1. État réel
+
+**Déployé en production (SHA `95b2751`, 06/12 03:03) — en attente de recette.** Classement : **Après lancement** (clarté et garde-fou ; rien de bloquant pour le MVP).
+
+### 2. Réconciliation (déjà livré avant cette session)
+
+Une partie de la règle avait déjà été livrée par la session #39 du 05/12 au soir (`80d231c`, en production depuis `a533a46`) :
+- souvenirs du mois : **×1 affiché** sur la carte (plus masqué) et « Possédé ×1 » sur la fiche ; « Possédé ×N · doubles disponibles ×(N−1) » au-delà ;
+- collection de la semaine : 7 objets distincts, **un seul exemplaire**, ligne « 7 objets différents à découvrir · un seul exemplaire de chacun », grande case « Récompense secrète » hors liste (future place du trophée #100), plus de « Quantité » sur la fiche ;
+- ? d'aide séparés « Collection de la semaine » / « Souvenirs du mois ».
+
+Rien de cela n'a été refait.
+
+### 3. Ce qui a été ajouté (06/12)
+
+| Demande du propriétaire | Réalisation |
+|---|---|
+| Légende courte côté « Souvenirs du mois » | Nouvelle ligne sous le titre (FR/EN/NL/ES/IT) : « Quantité ×1, ×2, ×3… par souvenir · un double ne multiplie pas son bonus · les doubles sont gardés pour les échanges (pas encore ouverts) » — pendant visuel de la ligne hebdo. |
+| Ne jamais appliquer les doubles mensuels aux hebdos, « y compris via API / système futur » | `souvenirInventory.mintDuplicate` refuse désormais tout ce qui n'est pas un objet de `monthly_event_items` (objet hebdo, identifiant inconnu), quel que soit l'appelant. Les échanges (OFF) n'acceptaient déjà que des souvenirs mensuels. |
+| Sauvegarde envoyée par un ancien client / l'API / réinitialisation client | À l'écriture d'une sauvegarde, un identifiant d'objet de collection répété ou `collectionMeta.n > 1` est ramené à **un** exemplaire ; l'objet reste possédé (rien retiré) et la correction est **journalisée** (`user_events` `collection_unique_normalized`). La lecture ne réécrit jamais rien. |
+| Drop d'un objet hebdo déjà possédé ⇒ rien | Vérifié : jeu (`Collection.tryDrop/add`), chance croissante serveur (`collection_pity` clé joueur+objet, objet possédé ignoré), coffres (seulement un objet manquant). |
+| Bonus #81 une fois par type | Inchangé (déjà le cas) ; testé : bonus et totaux serveur identiques à ×1 et ×3. |
+| Stock ancien de doubles hebdo | **Audit de la copie de production (06/12) : 0 sauvegarde avec objet en double, 0 `n > 1`, 0 doublon `collection_pity`, 0 exemplaire `souvenir_copies` (aucun double mensuel encore tiré), 0 copie hors souvenir mensuel.** Rien à signaler, rien supprimé. |
+
+Inchangé : probabilités des premières découvertes, barème des doubles (0,05 / 3 exemplaires), échanges **OFF**, plafonds, coffres.
+
+Fichiers : `public/js/main.js`, `public/js/i18n.js`, `public/js/locales/it.js`, `i18n/it.json`, `public/css/style.css`, `server/souvenirInventory.js`, `server/collectionPity.js`, `test/souvenir-monthly-vs-weekly-93c.test.js` (nouveau), `server/content/changelog/2026-12-06-souvenirs-du-mois-quantites.json` (nouveau).
+
+### 4. SHA, branche, procédure de test
+
+- Branche `feature/93-souvenirs-doublons-echanges` (commit `100839e`), **develop `95b2751`** (arbre identique à la branche testée).
+- `npm test` → 1237/1237 (branche et release `95b2751`). Nouveau test `test/souvenir-monthly-vs-weekly-93c.test.js` 5/5 : ×1→×2→×3 et plafond, bonus identiques ×1/×3, refus des doubles pour objets hebdo/inconnus, sauvegarde falsifiée normalisée + journalisée (et lecture intacte), drops hebdo d'un objet possédé, légende en 5 langues + ×1 sur la carte.
+- `node scripts/check-player-changelog.js` → 16 entrées valides.
+
+### 5. Vérifications
+
+- Copie de prod sur le port 3123 + Chromium 390×844 et 1280×900 : légende mensuelle et ligne hebdo affichées, aucun débordement, 0 erreur JS.
+- Copie de prod (release) port 3122 en mode production : santé, version `1.0.0+95b2751`, empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques avant/après démarrage.
+- Non vérifié : un vrai double mensuel en jeu (aucun n'a encore été tiré en production) ; le test unitaire couvre ×2/×3.
+- Données joueurs : aucune migration, aucune écriture sur les sauvegardes existantes.
+
+### 6. Déploiement
+
+- `main` avancé `b2135a3 → 95b2751` ; `scripts/deploy.sh` de la release : sauvegarde vérifiée `~/backups/dig/dig-20261206-030332-pre-deploy-95b2751.sqlite`, « OK : 95b2751 en service ».
+- Après : dig.lodygames.com et dig.lodylands.com 200 + `1.0.0+95b2751` ; journal sans erreur ; `quick_check` ok ; empreintes joueurs = sauvegarde pré-déploiement ; Chromium prod 390/1280 0 erreur.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep b2135a3` + `sudo systemctl restart dig` (pas de npm ci : lock inchangé).
+
+**Test fonctionnel à faire (≈ 2 min, téléphone puis PC) :**
+1. Collection → descendre à « 🎉 Souvenirs du mois » : juste sous le titre, la ligne « Quantité ×1, ×2, ×3… par souvenir · un double ne multiplie pas son bonus · les doubles sont gardés pour les échanges (pas encore ouverts) ».
+2. Un souvenir de Noël déjà trouvé affiche **×1** en coin de carte ; sa fiche dit « Possédé ×1 ». (Un ×2 apparaîtra au premier double tiré : la fiche dira « Possédé ×2 · doubles disponibles ×1 », bonus identique.)
+3. Plus haut, « Collection de la semaine » : ligne « 7 objets différents à découvrir · un seul exemplaire de chacun », aucune quantité sur les cartes ni la fiche.
+
+### 7. Choix techniques faits seul
+
+- Normaliser plutôt que refuser une sauvegarde portant un objet hebdo en double : refuser bloquerait toute la partie du joueur pour un détail ; la normalisation garde l'objet (×1) et laisse une trace.
+- Garde-fou dans `mintDuplicate` par lecture de `monthly_event_items` (une requête indexée par clé primaire) : protège tout appelant futur (échanges, coffres, admin) sans dépendre de l'appelant actuel.
+- Légende en texte simple, même style que la ligne hebdo (pas de nouveau composant).
+
+### 8. Décisions demandées au propriétaire
+
+Aucune nouvelle décision nécessaire. Questions déjà ouvertes, non bloquantes : (1) conditions des échanges (compte ≥ 7 j, ≥ 500 blocs, 10/24 h, 48 h — recommandé) ; (2) souvenir exclusif échangeable avec un joueur absent du mois (oui recommandé, doubles authentiques seulement) ; (3) barème 0,05 / 3 exemplaires ajustable dans le panel après observation.
+
+### 9. Reste à réaliser
+
+Échanges entre joueurs (interface, activation) : chantier séparé, toujours OFF. Trophée 7/7 : ticket #100.
+
+---
+
 ## 04/12/2026 — Doubles des souvenirs mensuels EN SERVICE (décision du propriétaire du 04/12)
 
 Décision lue : https://github.com/ReC82/Dig/issues/93#issuecomment-7415763334 (propriétaire, 04/12 15:22 UTC).
