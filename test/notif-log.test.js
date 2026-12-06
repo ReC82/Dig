@@ -83,12 +83,12 @@ test('effacement, texte vide ignoré, stockage corrompu ou indisponible sans err
 
 test('jeu : toasts historisés, « Sauvegardé » exclu, section Paramètres et traductions', () => {
   const main = read('public/js/main.js');
-  assert.match(main, /function showAchievement\(icon, text, type\) \{\s*NotifLog\.add\(/);
+  assert.match(main, /function showAchievement\(icon, text, type, opts\) \{\s*const noted = NotifLog\.add\(/);
   assert.doesNotMatch(main.match(/function showSaveToast\(\) \{[\s\S]*?\n\}/)[0], /NotifLog/);
   assert.match(main, /id="notif-history"/);
   assert.match(main, /escapeHtml\(e\.text\)/);
   assert.match(read('public/css/style.css'), /#view-dig\.hidden \{ display: none; \}/, 'vue Dig masquée hors onglet Dig');
-  assert.match(read('public/index.html'), /<script src="js\/notifLog\.js"><\/script>\s*<script src="js\/save\.js">/);
+  assert.match(read('public/index.html'), /<script src="js\/notifLog\.js"><\/script>\s*<script src="js\/eventToasts\.js"><\/script>\s*<script src="js\/save\.js">/);
 
   const i18n = read('public/js/i18n.js');
   for (const key of ['notif_title', 'notif_empty', 'notif_clear', 'notif_clear_confirm', 'notif_type_info',

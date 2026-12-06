@@ -106,6 +106,12 @@
     <div id="view-dig" class="view">
       <div id="block-container">
 
+        <!-- Journal des événements du minage (#106) : hors du bloc, ne détourne aucun coup -->
+        <button id="btn-minelog" type="button" aria-haspopup="dialog" aria-controls="minelog-panel" aria-expanded="false"
+          aria-label="Journal du minage" title="Journal du minage" data-i18n-aria="minelog.open" data-i18n-title="minelog.open">
+          <span aria-hidden="true">📜</span><span class="minelog-label" data-i18n="minelog.btn">Journal</span><span class="minelog-dot" hidden></span>
+        </button>
+
         <div id="block-header">
           <div id="block-name"></div>
           <div id="block-rarity"></div>
@@ -386,6 +392,17 @@
     </div>
   </div>
 
+  <!-- ── Journal du minage (#106) : derniers événements utiles, stockés sur cet appareil ; la partie continue ── -->
+  <div id="minelog-panel" hidden role="dialog" aria-modal="true" aria-labelledby="minelog-panel-title">
+    <div id="minelog-panel-inner">
+      <div class="help-head">
+        <h2 id="minelog-panel-title" data-i18n="minelog.title">📜 Journal</h2>
+        <button id="btn-minelog-close" class="help-close" type="button" aria-label="Fermer" data-i18n-aria="news.close">✕</button>
+      </div>
+      <div id="minelog-body"></div>
+    </div>
+  </div>
+
   <!-- ── Aide du joueur (#78) : fiche par-dessus le jeu, qui continue de tourner ; rien n'est enregistré ── -->
   <div id="help-panel" hidden role="dialog" aria-modal="true" aria-labelledby="help-panel-title">
     <div id="help-panel-inner">
@@ -435,6 +452,7 @@
   <script src="js/pickaxeCharges.js"></script>
   <script src="js/chests.js"></script>
   <script src="js/notifLog.js"></script>
+  <script src="js/eventToasts.js"></script>
   <script src="js/save.js"></script>
   <script src="js/news.js"></script>
   <script src="js/help.js"></script>

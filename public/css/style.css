@@ -471,6 +471,15 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   touch-action: manipulation;
 }
 .notif-clear-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+/* Filtre Minage / Tout (#106) */
+.notif-filter { display: flex; gap: 6px; padding: 0 16px 10px; flex-wrap: wrap; }
+.notif-filter button {
+  min-height: 34px; padding: 4px 12px; border-radius: 999px; cursor: pointer; touch-action: manipulation;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  font: inherit; font-size: 0.8rem; font-weight: 700;
+}
+.notif-filter button[aria-pressed="true"] { color: #1a1407; background: var(--gold); border-color: var(--gold); }
+.notif-local-note { margin: 0; padding: 0 16px 10px; font-size: 0.72rem; color: var(--muted); }
 
 .settings-back-btn {
   display: flex;
@@ -1304,7 +1313,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   animation: float-up 0.8s ease-out forwards;
 }
 
-.float-text.dmg   { color: #f87171; font-size: 0.95rem; }
+.float-text.dmg   { color: #f87171; font-size: 0.95rem; z-index: 998; }   /* sous gemme/coffre/✨ : « −19 » ne les masque plus (#106) */
 .float-text.coin  { color: var(--gold); font-size: 1.15rem; }
 .float-text.gem   { color: var(--purple); font-size: 1.3rem; }
 .float-text.chest { color: #fb923c; font-size: 1.2rem; }
@@ -4346,4 +4355,67 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
   color: #fde68a;
   font-weight: 600;
   text-align: center;
+}
+
+/* ── Événements du minage (#106) ─────────────────────────────────────────────
+   Zone fixe en haut (sur la ligne des compteurs) : jamais sur le bloc ni sur les boutons,
+   aucun clic capté ; 2 messages au plus, 5 s chacun, tout reste dans le Journal. */
+#event-toasts {
+  position: fixed; z-index: 999; pointer-events: none;
+  top: calc(env(safe-area-inset-top, 0px) + 62px); left: 50%; transform: translateX(-50%);
+  width: min(420px, calc(100vw - 20px));
+  display: flex; flex-direction: column; gap: 6px; align-items: center;
+}
+.evt-toast {
+  display: flex; align-items: center; gap: 8px; max-width: 100%;
+  padding: 7px 12px; border-radius: 12px;
+  background: rgba(17, 18, 28, 0.94); border: 1px solid rgba(245, 197, 24, 0.55);
+  border-left-width: 4px; box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+  color: var(--text); font-size: 0.86rem; font-weight: 700; line-height: 1.3;
+  animation: evt-in 0.22s ease-out;
+  transition: opacity 0.3s;
+}
+.evt-toast.evt-success { border-left-color: #4caf50; }
+.evt-toast.evt-warning { border-color: rgba(245, 197, 24, 0.8); border-left-color: #f5c518; }
+.evt-toast.evt-error   { border-color: rgba(224, 85, 85, 0.8); border-left-color: #e05555; }
+.evt-toast.evt-out { opacity: 0; }
+.evt-icon  { font-size: 1.1rem; flex: 0 0 auto; }
+.evt-text  { overflow-wrap: anywhere; }
+.evt-count { flex: 0 0 auto; padding: 1px 6px; border-radius: 999px; background: var(--gold); color: #1a1407; font-size: 0.72rem; }
+@keyframes evt-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* Bouton « Journal » de l'écran de minage : hors du bloc, ne détourne aucun coup */
+#btn-minelog {
+  position: absolute; top: -6px; right: 4px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 4px;
+  min-width: 40px; min-height: 36px; padding: 4px 9px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  font: inherit; font-size: 0.75rem; font-weight: 700; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#btn-minelog:hover, #btn-minelog:focus-visible { color: var(--text); border-color: var(--gold); }
+#btn-minelog .minelog-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+#btn-minelog .minelog-dot[hidden] { display: none; }
+@media (max-width: 400px) { #btn-minelog .minelog-label { display: none; } }
+
+/* Journal : même gabarit que l'Aide ; la partie continue derrière */
+#minelog-panel {
+  position: fixed; inset: 0; z-index: 525;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+}
+#minelog-panel[hidden] { display: none; }
+#minelog-panel-inner {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 16px;
+  width: 100%; max-width: 440px; max-height: calc(100dvh - 20px);
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: 12px 0 4px; color: var(--text);
+}
+#minelog-panel .help-head { padding: 0 14px; }
+#minelog-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+#minelog-body .notif-list { max-height: none; overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .evt-toast { animation: rm-fade-in 0.2s ease-out; }
 }
