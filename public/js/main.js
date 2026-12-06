@@ -610,6 +610,7 @@ function renderStats() {
   elPickaxe.textContent = t('stats.pickaxe_val', { n: GameState.pickaxeLevel }) + skinIcon;
 
   updateUpgradeButtonStates();
+  if (typeof HudSheets !== 'undefined') HudSheets.refresh();   // fiche ouverte (#108) : suit l'état, sans requête réseau
 }
 
 // ── Rendu boost banner ────────────────────────────────────────────────────────
@@ -6302,6 +6303,12 @@ function init() {
   _updateMinelogDot();   // pastille du Journal (#106) : événements notés depuis la dernière lecture
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).
   DigHelp.init();
+  // Fiches de la barre du haut (#108) : « Améliorations » / « Boutique » depuis une fiche changent d'onglet
+  if (typeof HudSheets !== 'undefined') HudSheets.init(v => {
+    if (v !== 'relics') { switchView(v); return; }
+    switchView('collection');   // les reliques vivent dans l'onglet Collection
+    document.getElementById('relics-info')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
   // Aperçu admin de la fenêtre de découverte d'un souvenir (#56) : seulement avec ?apercu-decouverte=1
   _discoveryPreviewFromAdmin();
   // Publicité (#45) : désactivée par défaut ; bannière haute seulement si le serveur l'autorise ici.

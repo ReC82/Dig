@@ -1,0 +1,202 @@
+'use strict';
+/**
+ * #108 — Barre du haut : pioche (niveau + dégâts réunis) et fiches cliquables.
+ * Les fiches doivent donner EXACTEMENT les montants du moteur du jeu (coup manuel, destruction d'un
+ * bloc) : on charge les vrais modules du navigateur et on compare au calcul de main.js.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+function client({ lang = 'fr' } = {}) {
+  const store = new Map();
+  const ctx = {
+    console, Intl, URLSearchParams, Math, Date, JSON,
+    location: { search: '' },
+    localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
+    document: { documentElement: {}, querySelectorAll: () => [], head: { appendChild() {} }, createElement: () => ({}), getElementById: () => null },
+  };
+  ctx.self = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('public/js/languages.js'), ctx);
+  vm.runInContext(`${read('public/js/i18n.js')}\n;this.I18n = I18n; this.t = t;`, ctx);
+  ctx.I18n.setLang(lang);
+  for (const f of ['escapeHtml.js', 'balance.js', 'gameState.js', 'numFmt.js', 'microBonus.js', 'upgrades.js', 'relics.js', 'pickaxeCharges.js', 'hudSheets.js']) {
+    vm.runInContext(read(`public/js/${f}`), ctx, { filename: f });
+  }
+  vm.runInContext(`this.Blocks = { current: null, displayName: t => t.name };
+    this.GS = GameState; this.H = HudSheets; this.MB = MicroBonus; this.PC = PickaxeCharges; this.R = Relics; this.U = Upgrades; this.B = Balance;`, ctx);
+  return ctx;
+}
+
+const pierre = { name: 'Pierre', category: 'pierre', isChest: false };
+const bonus = (kind, value, target = { type: 'all' }, extra = {}) => ({ kind, value, target, schedule: {}, ...extra });
+
+test('pioche niveau 1 sans aucun bonus : 1 dégât, aucun bonus inventé', () => {
+  const c = client();
+  c.Blocks.current = { type: pierre, reward: 10 };
+  const m = c.H.pickaxeModel();
+  assert.strictEqual(m.level, 1);
+  assert.strictEqual(m.levelDamage, 1);
+  assert.strictEqual(m.relicFlat, 0);
+  assert.strictEqual(m.total, 1);
+  assert.strictEqual(m.souvenirs.owned + m.trophies.owned, 0);
+  assert.strictEqual(m.charges, null);
+});
+
+test('pioche améliorée + relique + souvenirs (dont un conditionnel) + trophée = dégâts réels du coup', () => {
+  const c = client();
+  c.GS.pickaxeLevel = 5;
+  c.GS.relics = { eye_of_miner: 2 };
+  c.R.applyBonuses();
+  c.Blocks.current = { type: pierre, reward: 10 };
+  c.GS.setEventBonuses([
+    bonus('damage_flat', 0.05, { type: 'all' }, { source: { eventId: 'noel_2026', itemId: 'objet_a' } }),
+    bonus('damage_flat', 0.02, { type: 'category', id: 'minerai' }, { source: { eventId: 'noel_2026', itemId: 'objet_b' } }),
+    bonus('damage_flat', 0.01, { type: 'all' }, { source: { trophy: '2026-W49' } }),
+    bonus('coins_pct', 1, { type: 'all' }, { source: { eventId: 'noel_2026', itemId: 'objet_c' } }),
+  ], null);
+  const m = c.H.pickaxeModel();
+  // Même expression que onBlockHit (main.js)
+  const engine = c.MB.clickDamage(c.GS.damage, c.GS.eventBonuses, { block: pierre, cap: c.GS.eventBonusCaps.damage });
+  assert.strictEqual(m.total, engine);
+  assert.strictEqual(m.total, 9.06);
+  assert.strictEqual(m.levelDamage, 5);
+  assert.strictEqual(m.relicFlat, 4);
+  assert.strictEqual(m.base, 9);
+  assert.deepStrictEqual([m.souvenirs.owned, m.souvenirs.active, m.souvenirs.value], [2, 1, 0.05]);
+  assert.deepStrictEqual([m.trophies.owned, m.trophies.active, m.trophies.value], [1, 1, 0.01]);
+  assert.strictEqual(m.capped, false);
+  // Décomposition = total (aucune addition « naïve » qui s'écarterait du moteur)
+  assert.strictEqual(c.GS.normAmount(m.levelDamage + m.relicFlat + m.souvenirs.value + m.trophies.value), m.total);
+});
+
+test('effet de la pioche suspendu (#69) : dégâts du niveau 1, niveau possédé affiché', () => {
+  const c = client();
+  c.GS.pickaxeLevel = 7;
+  c.U.controls = { pickaxe: { effects: true } };
+  c.R.applyBonuses();
+  const m = c.H.pickaxeModel();
+  assert.strictEqual(m.level, 7);
+  assert.strictEqual(m.suspended, true);
+  assert.strictEqual(m.levelDamage, 1);
+  assert.strictEqual(m.total, 1);
+});
+
+test('pioche à charges émoussée (#71) : 1 dégât affiché, puissance normale rappelée, réserve', () => {
+  const c = client();
+  c.GS.pickaxeLevel = 4;
+  c.R.applyBonuses();
+  c.PC.applyConfig({ enabled: true, capacity: 100, regenSeconds: 10, capacityMult: [1, 1.5], speedMult: [1, 0.8], resumeThreshold: 0.2, refillPacks: [] });
+  const now = Date.now();
+  Object.assign(c.GS.pickaxe, { charges: 0.5, at: now, depleted: true });
+  const m = c.H.pickaxeModel(now);
+  assert.strictEqual(m.blunt, true);
+  assert.strictEqual(m.total, 1);
+  assert.strictEqual(m.full, 4);
+  assert.strictEqual(m.charges.max, 100);
+  assert.strictEqual(m.charges.now, 0);
+  assert.ok(m.charges.resumeMs > 0);
+  // Réserve pleine : pleine puissance
+  Object.assign(c.GS.pickaxe, { charges: 100, at: now, depleted: false });
+  const m2 = c.H.pickaxeModel(now);
+  assert.strictEqual(m2.blunt, false);
+  assert.strictEqual(m2.total, 4);
+});
+
+test('pièces : sac, relique, boost, souvenir en % avec report = crédit réel de la destruction du bloc', () => {
+  const c = client();
+  c.GS.upgrades.bag = 2;
+  c.GS.relics = { golden_heart: 1 };
+  c.R.applyBonuses();
+  const now = Date.now();
+  c.GS.coinBoost = { multiplier: 2, expiresAt: now + 90_000 };
+  c.GS.microCarry.coins = 0.9;
+  c.Blocks.current = { type: pierre, reward: 13 };
+  c.GS.setEventBonuses([bonus('coins_pct', 0.5, { type: 'all' }, { source: { eventId: 'noel_2026', itemId: 'objet_a' } })], null);
+  const m = c.H.coinsModel(now);
+  const mult = c.U.getRewardMultiplier() * 2;
+  assert.ok(Math.abs(m.mult - mult) < 1e-12);
+  assert.strictEqual(m.bagMult, 1 + 2 * c.U.BAG_PER_LEVEL);
+  assert.ok(m.relicPct > 0);
+  assert.strictEqual(m.boostActive, true);
+  assert.ok(m.boostMs > 0 && m.boostMs <= 90_000);
+  assert.strictEqual(m.pct, 0.5);
+  // Destruction du bloc (main.js) : ceil(base × mult × boost) + pièces entières du report des souvenirs
+  const main = Math.ceil(13 * mult);
+  const part = 13 * mult * 0.5 / 100;
+  const whole = Math.floor(0.9 + part + 1e-9);
+  assert.strictEqual(m.example.main, main);
+  assert.strictEqual(m.example.whole, whole);
+  assert.strictEqual(m.example.credited, main + whole);
+  assert.ok(m.example.carryAfter >= 0 && m.example.carryAfter < 1);
+  // Aucun bonus : exemple = récompense affichée sous le bloc
+  const c2 = client();
+  c2.Blocks.current = { type: pierre, reward: 7 };
+  const m2 = c2.H.coinsModel();
+  assert.strictEqual(m2.example.credited, 7);
+  assert.strictEqual(m2.pct, 0);
+  assert.strictEqual(m2.souvenirs.owned, 0);
+});
+
+test('pièces : coffre = pas d’exemple chiffré (tirage au sort)', () => {
+  const c = client();
+  c.Blocks.current = { type: { name: 'Coffre', isChest: true }, reward: 0 };
+  const m = c.H.coinsModel();
+  assert.strictEqual(m.example, null);
+  assert.strictEqual(m.chest, true);
+});
+
+test('affichage : au plus 2 décimales, une petite fraction réelle n’est jamais « 0 »', () => {
+  const c = client();
+  assert.strictEqual(c.H.num(1.234), '1,23');
+  assert.strictEqual(c.H.num(0.001), '< 0,01');
+  assert.strictEqual(c.H.num(0), '0');
+});
+
+test('rendu des 5 fiches dans les 4 langues : aucun texte manquant', () => {
+  for (const lang of ['fr', 'en', 'nl', 'es']) {
+    const c = client({ lang });
+    c.GS.pickaxeLevel = 3;
+    c.GS.relics = { eye_of_miner: 1 };
+    c.R.applyBonuses();
+    c.Blocks.current = { type: pierre, reward: 10 };
+    c.GS.setEventBonuses([bonus('damage_flat', 0.05, { type: 'all' }, { source: { eventId: 'noel_2026', itemId: 'objet_a' } }),
+      bonus('coins_pct', 0.3, { type: 'all' }, { source: { trophy: 's' } })], null);
+    const html = vm.runInContext(`(() => {
+      const out = [];
+      const fake = { hidden: true, innerHTML: '', querySelectorAll: () => [], querySelector: () => null, contains: () => false, addEventListener() {}, focus() {} };
+      document.getElementById = () => fake; document.querySelector = () => null; document.addEventListener = () => {}; document.removeEventListener = () => {};
+      document.activeElement = null;
+      for (const k of ['pickaxe', 'coins', 'gems', 'depth', 'frags']) { HudSheets.open(k); out.push(fake.innerHTML); }
+      HudSheets.close();
+      return out;
+    })()`, Object.assign(c, { history: { pushState() {}, state: null, back() {} }, window: { addEventListener() {}, removeEventListener() {} },
+      setInterval: () => 1, clearInterval() {} }));
+    assert.strictEqual(html.length, 5);
+    for (const h of html) {
+      assert.ok(h.length > 100, lang);
+      assert.ok(!/hud\.[a-z_]+/.test(h), `${lang} : clé non traduite ${h.match(/hud\.[a-z_]+/)}`);
+      assert.ok(!/undefined|NaN/.test(h), `${lang} : ${h}`);
+    }
+    assert.match(html[0], /5,05|5\.05/);   // niveau 3 + relique 2 + souvenir 0,05
+  }
+});
+
+test('barre du haut : 5 compteurs cliquables, niveau et dégâts réunis dans UNE seule zone', () => {
+  const html = read('public/index.html');
+  const stats = html.slice(html.indexOf('<div id="stats">'), html.indexOf('<!-- Bannière boost -->'));
+  const tiles = stats.match(/<button type="button" class="stat stat-btn[^"]*" data-hud="([a-z]+)"/g) || [];
+  assert.strictEqual(tiles.length, 5);
+  assert.deepStrictEqual(tiles.map(t => t.match(/data-hud="([a-z]+)"/)[1]), ['coins', 'gems', 'depth', 'pickaxe', 'frags']);
+  const pick = stats.slice(stats.indexOf('data-hud="pickaxe"'), stats.indexOf('data-hud="frags"'));
+  assert.ok(pick.includes('id="stat-pickaxe"') && pick.includes('id="stat-damage"'));
+  assert.ok(!stats.includes('data-i18n="stats.damage"'), 'plus de compteur « Dégâts » séparé');
+  assert.ok(/id="hud-modal"[^>]*role="dialog"[^>]*aria-modal="true"/.test(html));
+  assert.ok(html.indexOf('js/hudSheets.js') > 0 && html.indexOf('js/hudSheets.js') < html.indexOf('js/main.js'));
+});
