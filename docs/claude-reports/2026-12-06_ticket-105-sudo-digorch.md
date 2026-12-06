@@ -102,3 +102,75 @@ Le retirer, ou non, reste une décision du propriétaire.
 - Optionnel : script `dig-orch-install` + règle sudoers restreinte (après décision 2).
 
 Classement : **Après lancement** (outillage de supervision, sans effet sur le jeu ni les joueurs).
+
+---
+
+## Mise à jour du 06/12/2026, 17 h 10 : réponse au commentaire du propriétaire (16 h 00)
+
+**État réel : bloqué. #101 n'est PAS installé.** `lqorch.py` et `session_prompt.md` ont toujours les
+empreintes attendues `1aeb6e0a` et `bb4fda1a` : le patch reste applicable. `dig-orch` est actif,
+aucun label n'a été modifié et aucun e-mail n'a été envoyé.
+
+**Accusé de réception.** L'accord métier du propriétaire pour une intervention unique et ciblée
+(installer #101 et redémarrer DIGORCH) est noté. Il ne sera plus redemandé.
+
+### 1. Existe-t-il déjà un mécanisme autorisé qui s'exécute hors session ?
+
+Contrôles faits en lecture seule. Pour Dig, la réponse est **non** :
+
+| Piste | Constat |
+|---|---|
+| GitHub Actions | `ci.yml` seul, `runs-on: ubuntu-latest` (machine GitHub). Le dépôt n'a aucun runner auto-hébergé (0 runner). Aucune action ne peut agir sur ce serveur. |
+| Timers / services | `dig-backup.timer` (sauvegarde de la base) et les `*-notify.timer` des autres projets. Aucun service opérateur ni tâche de maintenance pour DIGORCH. |
+| `digorch` | Sous-commandes `status/pause/resume/config/set/…` : aucune ne permet d'installer un correctif. `config` ne règle que les quotas. |
+| sudoers | `ubuntu` : `NOPASSWD: ALL`. Aucune commande ciblée (`/usr/local/sbin/dig-orch-install` n'existe pas). Ces droits restent interdits par la directive de session. |
+
+Comme la #101 (`ee2236f`), je n'ai donc rien exécuté. Je n'ai ni lancé `apply.sh` depuis la session
+(il attendrait sa propre fin), ni utilisé sudo pour agir.
+
+### 2. Option à distance SANS SSH personnel : disponible
+
+Deux accès en navigateur depuis la console AWS (ordinateur ou téléphone), sans clé SSH :
+
+- **AWS Systems Manager → Session Manager** (recommandé). L'agent `amazon-ssm-agent` est actif sur
+  l'instance (région `us-east-1`, profil d'instance `dig-backup-ec2`). Son journal montre une
+  connexion active au service (« websocket pinger » du 06/12 à 16 h 30). La session est donc très
+  probablement ouvrable. Je n'ai fait aucun appel AWS pour le confirmer, conformément à la directive.
+- **EC2 → Se connecter → EC2 Instance Connect**. Le paquet `ec2-instance-connect` est installé et
+  branché sur sshd. Il faut que le groupe de sécurité accepte la plage EC2 Instance Connect de
+  `us-east-1` ; je n'ai pas pu le vérifier.
+
+Commandes à coller dans ce terminal navigateur. Ce terminal est indépendant de DIGORCH : il n'y a
+donc pas d'interblocage. `apply.sh` met DIGORCH en pause, attend la fin de la session en cours puis
+reprend.
+
+```
+sudo -iu ubuntu bash -c 'cd /home/ubuntu/Dig && git fetch origin && git worktree add --detach /tmp/dig-101 origin/develop'
+sudo bash /tmp/dig-101/docs/claude-reports/ticket-101/apply.sh
+digorch status
+```
+
+Ce que fait `apply.sh`, audité : vérification des empreintes, sauvegarde horodatée, patch sur une
+copie, tests hors ligne, installation, redémarrage de `dig-orch` et création de 4 labels. En cas de
+problème : `sudo bash /tmp/dig-101/docs/claude-reports/ticket-101/rollback.sh`.
+
+### 3. Reclassement `queue-review-2026-12-05.json` : PÉRIMÉ
+
+`apply.sh` ne fait qu'**afficher** les deux commandes `digorch relabel` ; il ne les exécute pas.
+**Ne pas les lancer telles quelles.** Après l'installation, la prochaine session (#101 ou #105) doit
+recalculer le reclassement à partir de l'état réel des tickets, le soumettre en simulation, puis
+l'appliquer. Rien n'est relabellisé en masse à partir de l'état du 05/12.
+
+### 4. Seule question bloquante
+
+> Une personne ou un mécanisme ayant autorité sur la directive `/opt/dig-orch/session_prompt.md`
+> doit, au choix : **(a)** lancer le script depuis un contexte administrateur extérieur, par exemple
+> Session Manager dans la console AWS avec les commandes du § 2 (recommandé, sans SSH) ; ou
+> **(b)** autoriser dans cette directive une commande d'installation ciblée.
+
+Après l'option (a), la session suivante vérifiera : `digorch status`, empreintes des fichiers
+installés, un seul e-mail 🔧 à la prise en charge suivante puis un seul ✅ à la fin, aucun e-mail
+rétroactif. Elle fera ensuite le relabel recalculé.
+
+Classement : **Après lancement** (outillage de supervision, sans effet sur le jeu).
+Changelog joueur : aucun (outillage interne DIGORCH, rapport seulement).
