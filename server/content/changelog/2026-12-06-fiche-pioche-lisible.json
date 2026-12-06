@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-06-fiche-pioche-lisible",
+  "ticket": 108,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Fiche « Ta pioche » plus claire sur téléphone",
+    "en": "Clearer “Your pickaxe” sheet on phones",
+    "nl": "Duidelijker overzicht « Je houweel » op de telefoon",
+    "es": "Ficha «Tu pico» más clara en el móvil"
+  },
+  "summaries": {
+    "fr": "Le problème de la ligne Auto-Dig écrite lettre par lettre sur téléphone est corrigé. La fiche commence par tes dégâts contre le bloc actuel, range tout en sections courtes et donne le nom de chaque souvenir, actif maintenant ou non.",
+    "en": "The Auto-Dig line written one letter per line on phones is fixed. The sheet now starts with your damage against the current block, groups everything in short sections and shows the name of each souvenir, active right now or not.",
+    "nl": "Het probleem van de regel Auto-Dig die op de telefoon letter per letter stond, is opgelost. Het overzicht begint met je schade tegen het huidige blok, staat in korte blokken en toont de naam van elk souvenir, nu actief of niet.",
+    "es": "El problema de la línea Auto-Dig escrita letra por letra en el móvil está corregido. La ficha empieza con tu daño contra el bloque actual, lo ordena todo en secciones cortas y muestra el nombre de cada recuerdo, activo ahora o no."
+  }
+}

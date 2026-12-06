@@ -340,8 +340,14 @@
   <!-- ── Fiches de la barre du haut : pioche, pièces, gemmes, profondeur, fragments (#108) ── -->
   <div id="hud-modal" hidden role="dialog" aria-modal="true" aria-labelledby="hud-modal-title">
     <div id="hud-modal-inner">
-      <div id="hud-modal-body" aria-live="polite"></div>
-      <button id="btn-hud-modal-close" type="button" class="settings-back-btn" data-i18n="hud.close">✕ Fermer</button>
+      <div class="hud-head">
+        <h2 id="hud-modal-title" class="hud-title"></h2>
+        <button id="btn-hud-modal-x" type="button" class="hud-x" aria-label="Fermer" data-i18n-aria="hud.close_short">✕</button>
+      </div>
+      <div id="hud-modal-scroll">
+        <div id="hud-modal-body"></div>
+        <button id="btn-hud-modal-close" type="button" class="settings-back-btn" data-i18n="hud.close">✕ Fermer</button>
+      </div>
     </div>
   </div>
 

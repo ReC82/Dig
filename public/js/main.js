@@ -1303,11 +1303,12 @@ function _queueDiscoveries(list) {
 // Calculés par le serveur (un par TYPE possédé, mode global OFF → aucun) ; rechargés au démarrage,
 // après chaque découverte et toutes les 10 minutes (autre appareil, échange #93, arrêt d'urgence).
 async function _loadSouvenirBonuses() {
-  if (!_account) { GameState.setEventBonuses([], null); return; }
+  if (!_account) { GameState.setEventBonuses([], null); GameState.eventBonusLabels = {}; return; }
   let res;
   try { res = await _apiFetch('GET', '/api/me/souvenir-bonuses'); } catch (_) { return; }
   if (res && res.ok && Array.isArray(res.data.bonuses)) {
     GameState.setEventBonuses(res.data.bonuses, res.data.caps);
+    GameState.eventBonusLabels = res.data.labels && typeof res.data.labels === 'object' ? res.data.labels : {};   // #108 : noms des souvenirs possédés
     try { renderStats(); } catch (_) { /* jeu pas encore affiché : l'en-tête sera rendu au démarrage */ }
   }
 }
