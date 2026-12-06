@@ -273,3 +273,63 @@ Ticket : https://github.com/ReC82/Dig/issues/112
 
 Décision demandée : la même qu'au 05/12 (installer via `apply.sh`, hors session). Recommandation :
 oui, maintenant.
+
+## Mise à jour du 06/12/2026 (17 h) — recherche d'une voie d'installation administrateur indépendante
+
+**Ticket** : #101 — https://github.com/ReC82/Dig/issues/101 (lié : #105).
+**État réel : Bloqué** — correctif prêt sur `develop` (dossier `docs/claude-reports/ticket-101/`,
+inchangé depuis `b70aa0e`), **toujours NON installé**. Jeu non modifié.
+
+Accusé de réception : le consentement du propriétaire à une installation ponctuelle et ciblée de #101
+(commentaires du 06/12 sur #101 et #105) est bien noté ; il n'est **pas** redemandé ici.
+
+### Ce qui a été vérifié (lecture seule, aucune commande sudo, rien modifié dans /opt ni systemd)
+
+| Voie possible hors session Claude | Constat |
+|---|---|
+| Unité `.path` / timer / service de maintenance propre à DIGORCH | **Aucune**. Unités Dig : `dig`, `dig-backup(.timer)`, `dig-orch`, `dig-orch-console`. Les unités `.path` existantes (`factflip-restart`, `lodygames-web-switch`, `yakkatools-switch`) appartiennent à d'autres projets : hors périmètre, non utilisées. |
+| Crontab ubuntu / `/etc/cron.d` | Aucune tâche Dig/DIGORCH. |
+| Runner GitHub Actions auto-hébergé | `actions/runners` = 0 ; `ci.yml` n'utilise ni runner local, ni sudo, ni `/opt`. |
+| Fonction de DIGORCH lui-même | `lqorch.py` n'a qu'un `reload` (relit le code **déjà installé**) : aucune commande d'installation, aucun crochet pré/post-session. `dig-orch.service` tourne en `User=ubuntu`, sans droit d'écrire `/opt/dig-orch` (root). |
+| Outil d'administration (Ansible, etc.) | Aucun processus de ce type. |
+
+Le correctif reste installable tel quel : empreintes en service inchangées (`lqorch.py`
+`1aeb6e0a…`, `session_prompt.md` `bb4fda1a…`), donc les contrôles d'`apply.sh` passeront.
+
+### Restriction résiduelle exacte
+
+Le compte ubuntu peut techniquement utiliser `sudo -n` (rapport #105), mais la directive en service
+`/opt/dig-orch/session_prompt.md` interdit aux sessions de toucher à `/opt/dig-orch` et aux unités
+systemd ; un commentaire GitHub ne la modifie pas (le propriétaire le confirme). De plus `apply.sh`
+attend la fin de la session Claude en cours : lancé depuis une session, il s'attendrait lui-même.
+**Aucune voie autorisée et indépendante n'existe aujourd'hui** : rien n'a été installé, aucun e-mail
+de test envoyé, aucun label modifié.
+
+### Voie de déblocage (une seule action, sans SSH personnel si un autre accès existe)
+
+Une personne ou un mécanisme ayant autorité sur le serveur (console AWS « EC2 Instance Connect » /
+« Session Manager » dans le navigateur si activée, ou tout terminal administrateur) lance, **hors
+session Claude** :
+
+```
+git -C /home/ubuntu/dig-worktrees/develop pull --ff-only
+sudo bash /home/ubuntu/dig-worktrees/develop/docs/claude-reports/ticket-101/apply.sh
+```
+
+Le script sauvegarde, teste hors ligne, met DIGORCH en pause, attend la fin de la session en cours,
+installe, redémarre `dig-orch` et revient seul en arrière en cas d'échec (`rollback.sh` fourni).
+Alternative pérenne (#105, point 3) : une règle sudoers **restreinte à cette seule commande** et une
+modification de la directive l'autorisant, posées par l'administrateur.
+
+**À ne pas faire** : `digorch relabel …/queue-review-2026-12-05.json --apply`. Cet inventaire du 05/12
+est **périmé** (le propriétaire l'a signalé) ; `apply.sh` ne l'applique pas (il l'affiche seulement en
+suggestion). Après l'installation, la prochaine session #101 le recalculera sur l'état réel et ne
+fera qu'une simulation.
+
+### Recette après installation
+1. `digorch status` : service actif, code installé = patché.
+2. À la session suivante : **un seul** e-mail « [Dig] 🔧 DIG #N — Travail démarré — … · lot … »,
+   puis un e-mail de fin portant le même lot ; aucun e-mail rétroactif.
+
+**Classement** : Après lancement (outillage interne, n'affecte pas le jeu).
+**Changelog joueur** : aucun (outillage interne DIGORCH).
