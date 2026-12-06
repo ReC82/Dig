@@ -1029,6 +1029,7 @@ function initDb() {
   cfgStmt.run('difficulty_coefficient',       '0.45');
   cfgStmt.run('min_active_players_per_league','10');
   cfgStmt.run('anti_autoclick_enabled',       'true');
+  cfgStmt.run('manual_block_rule',            'last_hit');   // #118 : blocs mixtes main + Auto-Dig (règle historique)
   // Validation serveur de la profondeur (ticket #9)
   cfgStmt.run('depth_validation_enabled',     'true');
   cfgStmt.run('depth_max_cps',                '20');    // clics/s max retenus pour la progression

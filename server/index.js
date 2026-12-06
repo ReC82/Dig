@@ -77,6 +77,7 @@ const {
   buildActiveSeasonLeaderboard,
   startSeasonScheduler,
   validateLeagueConfigValue,
+  validateManualBlockRule,
 } = require('./seasons');
 const { normalizeDate, parseUtc, endBefore } = require('./seasonCalendar');
 const seasonEnd = require('./seasonEnd');
@@ -2149,6 +2150,7 @@ app.put('/api/admin/config', requireAdmin, (req, res) => {
     // Paramètres économiques bornés (#20), interrupteurs anti-bot (#25) et paramètres de ligue (#19) : appliqués sans redéploiement.
     const checked = antibot.validateConfigValue(key, value) ?? antibotResponses.validateConfigValue(key, value) ?? autoclickDetector.validateConfigValue(key, value) ?? extensionSignatures.validateConfigValue(key, value) ?? validateLeagueConfigValue(key, value) ?? seasonThemes.validateConfigValue(key, value) ?? guestTransfer.validateConfigValue(key, value)
       ?? installPrompt.validateConfigValue(key, value)
+      ?? validateManualBlockRule(key, value)
       ?? validateEconomyValue(key, value);
     if (checked.error) return res.status(400).json({ error: checked.error });
     const previous = getAdminConfig()[key];

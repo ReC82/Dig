@@ -1309,6 +1309,7 @@ const CONFIG_GROUPS = [
     difficulty_coefficient:        { label: 'Coefficient de difficulté par ligue', hint: 'Difficulté ajoutée à chaque ligue supérieure (0 ou plus).', type: 'number', min: 0, step: 0.01 },
     min_active_players_per_league: { label: 'Joueurs actifs minimum pour promouvoir', hint: 'En dessous de ce nombre de joueurs actifs, une ligue n\'a pas de promus (entier ≥ 1).', type: 'number', min: 1, step: 1 },
     gems_cap:                      { label: 'Plafond de gemmes en fin de saison', hint: 'Gemmes conservées au maximum par joueur à la clôture.', type: 'number', min: 0, step: 1 },
+    manual_block_rule:             { label: 'Blocs mixtes (main puis Auto-Dig)', hint: 'last_hit = le coup qui casse le bloc décide (règle historique : terminé par l\'Auto-Dig → bloc auto). any_hit = un bloc touché par au moins un coup manuel non suspect compte UNE fois comme manuel, même si l\'Auto-Dig le termine. Décision du propriétaire, jamais rétroactive (#118).', type: 'enum', options: ['last_hit', 'any_hit'] },
   } },
   { id: 'themes', title: '🎭 Thèmes de saison', fields: {
     season_themes_public:  { label: 'Thèmes visibles des joueurs', hint: 'Affiche le nom et le thème de la saison dans le jeu.', type: 'bool' },
@@ -1326,7 +1327,7 @@ const CONFIG_GROUPS = [
   } },
   { id: 'protection', title: '🛡 Protections (anti-triche)', fields: {
     anti_autoclick_enabled:   { label: 'Anti-autoclicker', hint: 'Contrôle la cadence de clics des sauvegardes.', type: 'bool' },
-    max_effective_cps:        { label: 'Clics/s max avant exclusion du classement', hint: 'Au-delà, le joueur est retiré du classement de la saison.', type: 'number', min: 1, step: 1 },
+    max_effective_cps:        { label: 'Clics/s max avant exclusion du classement', hint: 'Au-delà (moyenne sur 3 s), un bloc cassé par un coup est compté « suspect » et non manuel par le jeu, et le serveur réduit les blocs manuels validés de la fenêtre. Le joueur n\'est pas retiré du classement (#118).', type: 'number', min: 1, step: 1 },
     depth_validation_enabled: { label: 'Validation serveur de la profondeur', hint: 'Le serveur recalcule la profondeur atteignable.', type: 'bool' },
     depth_max_cps:            { label: 'Clics/s max retenus pour la profondeur', hint: 'Cadence maximale prise en compte par la validation de profondeur.', type: 'number', min: 1, step: 1 },
     manual_hit_rate:          { label: 'Coups/s max (cadence de frappe)', hint: 'Au-delà, un coup ne fait aucun dégât ni gain et n\'est pas crédité par le serveur (#74). 4 à 30.', type: 'number', min: 4, max: 30, step: 1 },
