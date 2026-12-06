@@ -1,6 +1,7 @@
 /**
- * Onglet Saison (ticket #31) : résultat figé de la saison précédente (#29), points crédités
- * (#33), accès boutique (#34), règles du mérite, états vide / non participant / erreur.
+ * Onglet Saison (ticket #31) : résultat figé d'une saison close (#29), points crédités (#33), règles du
+ * mérite, états non participant / non classé. Depuis #117, ce détail s'ouvre au toucher d'une saison dans
+ * l'onglet Historique (_standingsDetailHtml) ; la mise en page de l'onglet est testée par season-compact-117.
  * Le bloc de rendu de public/js/main.js est exécuté seul, avec les vraies traductions.
  * Lancer : npm test
  */
@@ -36,7 +37,7 @@ function load({ account = { username: 'lody' }, points = null, lang = 'fr' } = {
   ctx.t = (k, p) => ctx.I18n.t(k, p);
   ctx._account = account;
   ctx._pointsData = points;
-  vm.runInContext(`${main.slice(start, end)}\nthis.setLast = v => { _lastResult = v; };\nthis.html = () => _lastResultHtml();`, ctx);
+  vm.runInContext(`${main.slice(start, end)}\nlet _last = null;\nthis.setLast = v => { _last = v; };\nthis.html = () => _standingsDetailHtml(_last.data);\nthis.errorHtml = () => _seasonErrorHtml();`, ctx);
   return ctx;
 }
 
@@ -56,7 +57,6 @@ test('résultat figé : podium échappé, rang du joueur, points crédités, pre
   const ctx = load({ points: { mode: 'live', awards: [{ seasonId: 6, mode: 'live', points: 117 }] } });
   ctx.setLast({ state: 'ok', data: DATA });
   const h = ctx.html();
-  assert.match(h, /Résultat — Saison 44-2026/);
   assert.match(h, /4 participant\(s\) · 3 classé\(s\)/);
   assert.ok(h.includes('alice&lt;b&gt;') && !h.includes('alice<b>'), 'pseudonyme échappé');
   assert.match(h, /Compte supprimé/);
@@ -99,15 +99,12 @@ test('résultat figé : simulation, non participant, non classé, visiteur', () 
   assert.ok(!h.includes('Ton résultat') && !h.includes('pas participé'));
 });
 
-test('résultat figé : aucun participant, pas encore de saison figée, erreur avec Réessayer', () => {
+test('résultat figé : aucun participant ; message d\'erreur avec Réessayer', () => {
   const ctx = load();
   ctx.setLast({ state: 'ok', data: { ...DATA, snapshot: { ...DATA.snapshot, participants: 0, eligible: 0 }, standings: [], me: null } });
   assert.match(ctx.html(), /Aucun participant classé : pas de vainqueur ni de points/);
-  ctx.setLast({ state: 'none' });
-  assert.strictEqual(ctx.html(), '');
-  ctx.setLast({ state: 'error' });
-  assert.match(ctx.html(), /role="alert"/);
-  assert.match(ctx.html(), /data-season-retry/);
+  assert.match(ctx.errorHtml(), /role="alert"/);
+  assert.match(ctx.errorHtml(), /data-season-retry/);
 });
 
 test('traductions EN/NL du résultat figé', () => {
@@ -118,19 +115,11 @@ test('traductions EN/NL du résultat figé', () => {
   }
 });
 
-test('onglet Saison branché : carte du résultat, règles du mérite, accès boutique, erreur', () => {
+test('onglet Saison branché : règles du mérite dans « Comprendre les saisons », erreur avec Réessayer', () => {
   const main = read('public/js/main.js');
-  // Recette #84-D : rang puis classement tout de suite ; points (boutique comprise) repliés sur une
-  // ligne, annonce de la saison suivante, puis résultat archivé
-  assert.match(main, /\$\{playerHtml\}\s*<h3 class="season-section-title">[\s\S]*?id="\$\{lbId\}"[\s\S]*?<div id="season-points">\$\{_pointsHtml\(\)\}<\/div>\s*\$\{_nextSeasonHtml\(apiData\.next\)\}\s*<div id="season-last">/);
-  assert.ok(!main.includes('<div id="season-shop">${_shopHtml()}</div>\n    ${infoHtml}'), 'plus de boutique en double en bas');
-  assert.match(main, /<details class="points-card last-card season-fold"\$\{foldOpen\}>/);
-  assert.match(main, /<details class="points-card shop-card season-fold"\$\{foldOpen\}>/);
-  assert.match(main, /<details class="points-card points-fold season-fold"\$\{foldOpen\}>/);
-  assert.match(main, /if \(fold\) fold\.open = true;/);
-  assert.match(main, /sh\.open = true;/);
+  const rules = main.slice(main.indexOf('function _seasonRulesHtml('), main.indexOf('// ── Onglet Historique'));
   for (const k of ['season.merit.join', 'season.merit.order', 'season.merit.freeze', 'season.merit.points'])
-    assert.ok(main.includes(`t('${k}'`), k);
+    assert.ok(rules.includes(`t('${k}'`), k);
   assert.ok(!main.includes('data-scroll-shop'), 'lien « Ouvrir la boutique » en double retiré (#84-D)');
   assert.match(main, /el\.innerHTML = `<div class="view-title-bar">\$\{t\('season\.title'\)\}<\/div>\$\{_seasonErrorHtml\(\)\}`/);
   const fr = read('public/js/i18n.js');

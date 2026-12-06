@@ -469,7 +469,7 @@ function switchView(viewId, opts = {}) {
   if (!opts || typeof opts !== 'object') opts = {};
   if (viewId !== 'collection') _leaveCollectionTab();
   if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu, entrée d'historique retirée
-  if (viewId !== 'season') _goGiftShop = false;   // guide des boutiques : intention abandonnée
+  if (viewId !== 'season') { _goGiftShop = false; _leaveSeason(); }   // guide des boutiques : intention abandonnée ; #117 : Classement au retour
   if (viewId !== 'dig' && typeof DigInstall !== 'undefined') DigInstall.hide();   // invitation #96 : écran de minage seulement
   // Les vues de l'en-tête ne touchent pas la nav : l'onglet d'origine reste actif pour le retour
   if (!(viewId in HEADER_VIEWS)) {
@@ -516,7 +516,9 @@ function switchView(viewId, opts = {}) {
     renderShop();
   }
   if (viewId === 'season') {
-    _openSeasonView();
+    // #117 : Classement par défaut ; `seasonTab` ('rewards' | 'history') ouvre cet onglet
+    if (opts.seasonTab) { _seasTab = SEASON_TABS.includes(opts.seasonTab) ? opts.seasonTab : 'ranking'; _seasSub = null; }
+    _openSeasonView().then(() => _syncSeasonHist());
   }
   if (viewId === 'settings') {
     renderSettings();
@@ -558,23 +560,22 @@ function _goToShop(id) {
     switchView('shop');
   } else {
     _goGiftShop = true;   // tenu jusqu'au rendu de la carte (compte et catalogue chargés en asynchrone)
-    switchView('season');
+    switchView('season', { seasonTab: 'rewards' });   // onglet Récompenses (#117)
     _revealGiftShop();
   }
 }
 
 function _revealGiftShop() {
   if (!_goGiftShop) return;
-  const sh = document.querySelector('#season-shop .shop-card');
+  // Onglet Récompenses (#117) : la boutique si elle a des articles, sinon la ligne « Cadeaux à venir »
+  const sh = document.querySelector('#season-shop .shop-card') || document.querySelector('#view-season .season-gifts-soon');
   if (!sh) return;
   _goGiftShop = false;
-  const fold = sh.closest('.points-fold');
-  if (fold) fold.open = true;   // boutique rangée dans les points de récompense (#84-D)
-  sh.open = true;
+  if (sh.tagName === 'DETAILS') sh.open = true;
   // Défilement immédiat : un défilement animé était annulé quand la vue Saison se re-rendait pendant
   // l'animation (scrollTop mémorisé à mi-course puis restauré) — carte restée hors écran sur téléphone.
   sh.scrollIntoView({ block: 'start' });
-  sh.querySelector('summary')?.focus({ preventScroll: true });
+  (sh.querySelector('summary') || sh).focus({ preventScroll: true });
 }
 
 document.addEventListener('click', e => {
@@ -4218,7 +4219,46 @@ async function _pollSeason() {
   } catch (err) { console.warn('[saison] synchronisation impossible', err); }
 }
 
-// ── Rendu vue Saison ─────────────────────────────────────────────────────────
+// ── Rendu vue Saison (refonte compacte #117) ─────────────────────────────────
+// En-tête court : « Saison 49 · <thème réel> », « ⏳ Fin dans … » (date exacte au toucher), lien vers la
+// collection de la semaine. Puis trois onglets légers « Classement | Récompenses | Historique » : UN seul
+// panneau rendu à la fois (les autres ne sont pas dans le DOM), jamais des ancres. Classement par défaut :
+// rang + ligue sur une ligne, classement paginé (fiche publique #107 au toucher), puis trois lignes courtes
+// (points, prochaine saison telle que servie par le serveur, « Comprendre les saisons »). Règles dans une
+// sous-vue. Retour Android / Échap : un niveau plus haut (règles → onglet → Classement).
+// Lecture seule : aucune écriture, aucun changement de règle, de barème, de classement ni de saison.
+
+const SEASON_TABS = ['ranking', 'rewards', 'history'];
+let _seasTab = 'ranking';
+let _seasSub = null;            // 'rules' : sous-vue « Comprendre les saisons »
+let _seasHist = false;          // une entrée d'historique couvre l'état « hors Classement » (retour Android)
+let _seasSkipPop = false;
+let _seasData = null;           // dernière réponse de GET /api/seasons/current
+let _seasLb = null;             // { seasonId, rows, page, totalPages, total, state }
+let _seasLbBusy = false;
+const SEASON_LB_FIRST = 10;     // lignes montrées d'abord : le reste par « Voir les suivants » (pas un simple podium)
+let _seasLbLimit = SEASON_LB_FIRST;
+let _seasEndsOpen = false;      // date exacte de fin affichée
+let _seasNextOpen = false;      // détails de la saison suivante dépliés
+let _seasArch = null;           // archives : { rows, page, totalPages, total, state }
+let _seasArchBusy = false;
+const _seasArchOpen = new Set();       // saisons archivées dépliées (identifiant)
+const _seasArchDetail = new Map();     // identifiant → { state: 'loading'|'ok'|'none'|'error', data }
+const _seasYears = new Map();          // année → dépliée (true/false) ; la plus récente l'est par défaut
+
+/** « Saison 49-2026 » → « Saison 49 » (année dans les dates) ; « Saison 44-2026 · 2 » → « Saison 44 · 2 ». */
+function _seasonShortName(name) {
+  const m = /^Saison (\d+)-\d{4}( · \d+)?$/.exec(String(name ?? ''));
+  return m ? t('season.short_name', { n: m[1] }) + (m[2] ?? '') : String(name ?? '');
+}
+
+/** « Fin dans 2j 4h » / « Fin dans 9h 10min » (dernières 24 h, fin exceptionnelle #44). */
+function _seasonEndsIn(diffMs) {
+  const d = Math.max(0, Math.floor(diffMs / 86_400_000));
+  const h = Math.max(0, Math.floor((diffMs % 86_400_000) / 3_600_000));
+  const m = Math.max(0, Math.floor((diffMs % 3_600_000) / 60_000));
+  return d ? t('season.ends_in', { d, h }) : t('season.ends_in_hm', { h, m });
+}
 
 /**
  * @param {object} apiData    Réponse de GET /api/seasons/current
@@ -4234,111 +4274,439 @@ function renderSeasonView(apiData, lbData) {
     return;
   }
 
-  const { season, config, player } = apiData;
-  const endDate  = new Date(String(season.endAt).replace(' ', 'T') + (season.endAt.includes('Z') ? '' : 'Z'));
-  const diffMs   = endDate - Date.now();
-  const diffDays = Math.max(0, Math.floor(diffMs / 86_400_000));
-  const diffHrs  = Math.max(0, Math.floor((diffMs % 86_400_000) / 3_600_000));
-  const diffMin  = Math.max(0, Math.floor((diffMs % 3_600_000) / 60_000));
-  // Dernières 24 h : heures et minutes (fin exceptionnelle #44) ; date de fin en heure locale
-  const endsIn   = (diffDays ? t('season.ends_in', { d: diffDays, h: diffHrs }) : t('season.ends_in_hm', { h: diffHrs, m: diffMin }))
-    + ' · ' + t('season.ends_at', { date: escapeHtml(endDate.toLocaleString(I18n.getCurrent(), { dateStyle: 'medium', timeStyle: 'short' })) });
+  _seasData = apiData;
+  const { season } = apiData;
+  if (lbData) _setSeasonLb(season.id, lbData);
+  else if (_seasLb && _seasLb.seasonId !== season.id) _seasLb = null;
+
+  const endDate = new Date(String(season.endAt).replace(' ', 'T') + (season.endAt.includes('Z') ? '' : 'Z'));
+  const diffMs  = endDate - Date.now();
   _scheduleSeasonEndPoll(diffMs);
+  const endsAt  = escapeHtml(endDate.toLocaleString(I18n.getCurrent(), { dateStyle: 'full', timeStyle: 'short' }));
 
-  let playerHtml = '';
-  if (!_account) {
-    playerHtml = `<p class="season-hint">${t('season.not_connected')}</p>`;
-  } else if (!player || !player.isActive) {
-    playerHtml = `<p class="season-hint">${t('season.not_active')}</p>`;
-  } else {
-    // Ligue = palier durable (promotions #19), à ne pas confondre avec le thème de la saison (#48)
-    const leagueBadge = player.league
-      ? `<span class="season-league-badge" title="${escapeHtml(t('season.league_hint'))}">${t('season.league_label')} : ${escapeHtml(player.league.icon)} ${escapeHtml(player.league.name)}`
-        + `${player.league.level != null ? ` <span class="muted">· ${t('season.league_level', { n: escapeHtml(player.league.level + 1) })}</span>` : ''}</span>`
-      : `<span class="season-league-badge muted">${t('season.league_label')} : ${t('season.no_league')}</span>`;
-    playerHtml = `
-      <div class="season-player-card">
-        <div class="season-player-card-top">
-          <div class="season-player-rank">${player.rank != null ? t('season.rank', { n: escapeHtml(player.rank) }) : t('season.not_ranked')}</div>
-          ${leagueBadge}${DigHelp.tipHtml('leagues')}
-        </div>
-        <div class="season-player-stats">
-          <span class="season-player-score">${t('season.blocks_label')} : <strong>${escapeHtml(player.manualBlocks)}</strong></span>
-          <span class="season-player-depth muted">${t('season.depth_label')} : ${t('season.last.depth', { n: escapeHtml(player.maxDepth) })}</span>
-        </div>
-      </div>`;
-  }
+  const themeName = season.theme ? _loc(season.theme.names) : '';
+  const icon  = season.theme?.icon ? `<span class="season-title-icon" aria-hidden="true">${UiIcons.html('saison_theme', season.theme.icon)}</span> ` : '';
+  const title = escapeHtml(_seasonShortName(season.name)) + (themeName ? ` · ${escapeHtml(themeName)}` : '');
+  // Collection de la semaine (#39) : un lien, jamais son thème ni son nombre d'objets répétés ici
+  const col = season.collection
+    ? `<button type="button" class="season-chip" data-season-collection>${escapeHtml(season.collection.icon || '📖')} ${t('season.see_collection')} ›</button>` : '';
 
-  // Section info saison (collapsible) — reste ouverte lors d'une actualisation
-  const infoOpen = el.querySelector('.season-info-card')?.open ? ' open' : '';
-  const infoHtml = `
-    <details class="season-info-card"${infoOpen}>
-      <summary class="season-info-toggle">${UiIcons.lead('info', t('season.info.toggle'))}</summary>
-      <div class="season-info-body">
-        <p class="season-info-intro">${t('season.info.intro')}</p>
-        <div class="season-info-grid">
-          <div class="season-info-col season-info-col-reset">
-            <div class="season-info-col-title">${t('season.info.reset_title')}</div>
-            <ul class="season-info-list">
-              <li>${UiIcons.html('pieces', '💰')} ${t('season.info.r_coins')}</li>
-              <li>⛏ ${t('season.info.r_depth')}</li>
-              <li>⬆ ${t('season.info.r_upgrades')}</li>
-              <li>${UiIcons.html('boost', '⚡')} ${t('season.info.r_boosts')}</li>
-              <li>${UiIcons.html('saison', '🏆')} ${t('season.info.r_rank')}</li>
-            </ul>
-          </div>
-          <div class="season-info-col season-info-col-kept">
-            <div class="season-info-col-title">${t('season.info.kept_title')}</div>
-            <ul class="season-info-list">
-              <li>${UiIcons.html('gemmes', '💎')} ${t('season.info.k_gems')}</li>
-              <li>${UiIcons.html('fragments', '🔮')} ${t('season.info.k_frags')}</li>
-              <li>${UiIcons.html('reliques', '✨')} ${t('season.info.k_relics')}</li>
-              <li>🎁 ${t('season.info.k_bonuses')}</li>
-              <li>${UiIcons.html('points_recompense', '🏅')} ${t('season.info.k_points')}</li>
-            </ul>
-          </div>
-        </div>
-        <div class="season-info-col-title">${t('season.merit.title')}</div>
-        <ul class="season-info-list season-merit-list">
-          <li>${t('season.merit.join')}</li>
-          <li>${t('season.merit.order')}</li>
-          <li>${t('season.merit.freeze', { date: escapeHtml(_fmtUtc(season.endAt, { dateStyle: 'medium', timeStyle: 'short' })) })}</li>
-          <li>${t('season.merit.points')}</li>
-        </ul>
-      </div>
-    </details>`;
-
-  // Saison en cours, fin, rang du joueur puis classement tout de suite (recette #84-D du 08/11) ;
-  // points de récompense et boutique de cadeaux repliés sur une ligne, annonce de la saison
-  // suivante, résultat archivé, explications et historique en dessous.
-  const lbId = 'season-lb-body';
   const scrollTop = el.scrollTop;
-  const historyOpen = !!el.querySelector('.season-history')?.open;
   el.innerHTML = `
-    <div class="view-title-bar"><span>${t('season.title')} — ${escapeHtml(season.name)}</span>${DigHelp.tipHtml('season')}</div>
-    ${_seasonThemeHtml(season)}
-    <p class="season-ends-in">${endsIn}</p>
-    ${playerHtml}
-    <h3 class="season-section-title">${t('season.leaderboard_blocks')}${DigHelp.tipHtml('ranking')}</h3>
-    <p class="season-lb-rule">${t('season.lb.rule')}</p>
-    <div class="season-leaderboard" id="${lbId}">
-      ${lbData ? _leaderboardHtml(lbData) : `<p class="season-loading">${t('season.loading')}</p>`}
+    <div class="view-title-bar season-title-bar"><span class="season-title" title="${escapeHtml(season.name)}">${icon}${title}</span>${DigHelp.tipHtml('season')}</div>
+    <div class="season-meta">
+      <button type="button" class="season-chip season-ends" data-season-ends aria-expanded="${_seasEndsOpen}" aria-controls="season-ends-at"><span aria-hidden="true">⏳</span> ${_seasonEndsIn(diffMs)}</button>
+      ${col}
     </div>
-    <div id="season-points">${_pointsHtml()}</div>
-    ${_nextSeasonHtml(apiData.next)}
-    <div id="season-last">${_lastResultHtml()}</div>
-    ${infoHtml}
-    ${_seasonHistoryHtml(apiData.history, historyOpen)}`;
+    <p class="season-ends-at" id="season-ends-at"${_seasEndsOpen ? '' : ' hidden'}>${t('season.ends_at', { date: endsAt })}</p>
+    ${_seasonTabsHtml()}
+    <div class="season-panel" id="season-panel" role="tabpanel" aria-labelledby="season-tab-${_seasTab}">${_seasonPanelHtml()}</div>`;
   el.scrollTop = scrollTop;
-  _revealGiftShop();
+  if (!el.dataset.bound) {
+    el.dataset.bound = '1';
+    el.addEventListener('click', _onSeasonClick);
+    el.addEventListener('keydown', _onSeasonKey);
+    el.addEventListener('toggle', _onSeasonToggle, true);   // années des archives : état gardé au re-rendu
+  }
   _markSeasonAnnouncementSeen(apiData.next);
-
-  if (!lbData) _loadLeaderboard(season.id, lbId);
-  if (!_pointsData && _account) _loadPoints();
-  if (!_lastResult) _loadLastResult();
+  _afterSeasonPanel();
 }
 
-// ── Thème de la saison, annonce de la suivante, historique (#48) ─────────────
+function _seasonTabsHtml() {
+  return `<div class="coll-tabs season-tabs" id="season-tabs" role="tablist" aria-label="${escapeHtml(t('season.tabs_aria'))}">${SEASON_TABS.map(k =>
+    `<button type="button" class="coll-tab${k === _seasTab ? ' is-active' : ''}" role="tab" id="season-tab-${k}" data-season-tab="${k}" aria-controls="season-panel" aria-selected="${k === _seasTab}" tabindex="${k === _seasTab ? 0 : -1}">${escapeHtml(t(`season.tab_${k}`))}</button>`).join('')}</div>`;
+}
+
+function _seasonPanelHtml() {
+  if (!_seasData) return '';
+  if (_seasSub === 'rules') return _seasonRulesHtml();
+  if (_seasTab === 'rewards') return `<div id="season-points">${_pointsHtml()}</div>`;
+  if (_seasTab === 'history') return _seasonArchiveHtml();
+  return _seasonRankingHtml();
+}
+
+/** Re-rend seulement le panneau (onglet, sous-vue, données arrivées) ; défilement gardé si demandé. */
+function _renderSeasonPanel({ keepScroll = false } = {}) {
+  const el = document.getElementById('view-season');
+  const panel = document.getElementById('season-panel');
+  if (!el || !panel) return;
+  const st = el.scrollTop;
+  panel.setAttribute('aria-labelledby', `season-tab-${_seasTab}`);
+  panel.innerHTML = _seasonPanelHtml();
+  if (keepScroll) el.scrollTop = st;
+  _afterSeasonPanel();
+}
+
+/** Données manquantes du panneau affiché, chargées à la demande (une requête à la fois). */
+function _afterSeasonPanel() {
+  if (!_seasData || !isViewActive('season')) return;
+  if (_seasSub) return;
+  if (_seasTab === 'ranking' && !_seasLb) _loadLeaderboard(_seasData.season.id);
+  if (_seasTab !== 'history' && _account && !_pointsData) _loadPoints();
+  if (_seasTab === 'history' && !_seasArch) _loadSeasonArchive(1);
+  if (_seasTab === 'rewards') _revealGiftShop();
+}
+
+// ── Onglet Classement ─────────────────────────────────────────────────────────
+
+/** « 🏆 Ligue Mimosa · Rang #1/3 » : une ligne, palier seulement au-delà du premier. */
+function _seasonRankTitleHtml(player) {
+  const n = v => Number(v).toLocaleString(I18n.getCurrent());
+  const parts = [];
+  const lg = player.league;
+  if (lg) parts.push(`${escapeHtml(lg.icon ?? '')} ${t('season.league_short', { name: escapeHtml(lg.name) })}`
+    + (lg.level > 0 ? ` <span class="muted">· ${t('season.league_level', { n: n(lg.level + 1) })}</span>` : ''));
+  const total = _seasLb?.state === 'ok' ? _seasLb.total : null;
+  if (player.rank == null) parts.push(t('season.not_ranked'));
+  // Le total est celui du classement général affiché : « /n » seulement quand le rang est le rang général
+  else if (total && player.rank === player.rankGlobal) parts.push(`<strong>${t('season.rank_of', { n: n(player.rank), total: n(total) })}</strong>`);
+  else parts.push(`<strong>${t('season.rank', { n: n(player.rank) })}</strong>`);
+  return `<span aria-hidden="true">🏆</span> ${parts.join(' · ')}`;
+}
+
+function _seasonRankingHtml() {
+  const { player } = _seasData;
+  const n = v => Number(v).toLocaleString(I18n.getCurrent());
+  let head;
+  if (!_account) head = `<p class="season-hint">${t('season.not_connected')}</p>`;
+  else if (!player || !player.isActive) head = `<p class="season-hint">${t('season.not_active')}</p>`;
+  else head = '';
+  const titleHtml = _account && player?.isActive ? _seasonRankTitleHtml(player) : `<span aria-hidden="true">🏆</span> ${t('season.leaderboard')}`;
+
+  const lb = _seasLb;
+  let body;
+  if (!lb) body = `<p class="season-loading">${t('season.loading')}</p>`;
+  else if (lb.state === 'error') body = `<p class="season-error" role="alert">${t('season.error')}
+      <button type="button" class="season-retry-btn" data-season-lb-retry>${t('season.retry')}</button></p>`;
+  else {
+    const shown = lb.rows.slice(0, _seasLbLimit);
+    body = _leaderboardHtml({ leaderboard: shown });
+    // Joueur au-delà des lignes affichées : sa ligne à la suite, sans tout dérouler
+    const meRow = _account && player?.isActive && player.rankGlobal != null && shown.length
+      && !shown.some(r => r.username === _account.username);
+    if (meRow) body += `<div class="lb-gap" aria-hidden="true">⋯</div>` + _lbRowHtml({
+      rank: player.rankGlobal, username: _account.username, userId: _account.id ?? null,
+      manualBlocks: player.manualBlocks, maxDepth: player.maxDepth, league: player.league });
+    const left = lb.total - shown.length;
+    if (left > 0 && (shown.length < lb.rows.length || lb.page < lb.totalPages)) {
+      body += `<button type="button" class="season-more" data-season-lb-more${_seasLbBusy ? ' disabled' : ''}>${t('season.lb.more', { n: n(Math.min(left, 50)), total: n(lb.total) })}</button>`;
+    }
+  }
+
+  // Ligne des points juste sous le rang (visible au premier écran), puis en bas : prochaine saison, règles
+  let ptsLine = '';
+  const links = [];
+  if (_account) {
+    const d = _pointsData;
+    let txt = `${t('points.title')} ›`;
+    if (d) {
+      const pot = d.potential;
+      txt = `<span aria-hidden="true">🏅</span> <strong>${t('points.pts', { n: n(d.balance) })}</strong>`
+        + (pot && pot.rank && pot.points > 0 ? ` · ${t(d.mode === 'live' ? 'season.pts_possible' : 'season.pts_possible_sim', { n: n(pot.points) })}` : '')
+        + ` <span class="season-link-go">${t('season.details')} ›</span>`;
+    }
+    ptsLine = `<button type="button" class="season-link season-pts-line" data-season-tab-go="rewards">${txt}</button>`;
+  }
+  const next = _seasData.next;
+  if (next?.theme) {
+    const date = escapeHtml(_fmtUtc(next.startAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+    const more = `<div class="season-next-more" id="season-next-more"${_seasNextOpen ? '' : ' hidden'}>
+        <p class="season-next-tagline">${escapeHtml(next.theme.icon ?? '')} ${escapeHtml(_loc(next.theme.taglines))}</p>
+        <p class="season-next-date">${t('season.next_starts', { date: escapeHtml(_fmtUtc(next.startAt, { dateStyle: 'full', timeStyle: 'short' })) })}</p>
+        ${next.collection ? `<p class="season-next-collection">${escapeHtml(next.collection.icon ?? '')} ${t('season.next_collection', { name: escapeHtml(_loc(next.collection.names)), n: escapeHtml(next.collection.count) })}</p>` : ''}
+      </div>`;
+    links.push(`<li><button type="button" class="season-link" data-season-next aria-expanded="${_seasNextOpen}" aria-controls="season-next-more"><span aria-hidden="true">⏭</span> ${t('season.next_line', { date, name: escapeHtml(_loc(next.theme.names)) })}</button>${more}</li>`);
+  }
+  links.push(`<li><button type="button" class="season-link" data-season-sub="rules" id="season-rules-row"><span aria-hidden="true">❓</span> ${t('season.rules.open')} ›</button></li>`);
+
+  return `
+    <h3 class="season-rank-title">${titleHtml}${DigHelp.tipHtml('ranking')}</h3>
+    ${head}${ptsLine}
+    <div class="season-leaderboard" id="season-lb-body">${body}</div>
+    <ul class="season-links">${links.join('')}</ul>`;
+}
+
+// ── Sous-vue « Comprendre les saisons » ──────────────────────────────────────
+// Règles exactes du code : remise à zéro du client à la rotation (_applySeasonReset), plafond de gemmes
+// envoyé par le serveur (config.gemsCap), classement figé (#29), barème des points (#33).
+
+function _seasonRulesHtml() {
+  const cap = Number(_seasData?.config?.gemsCap);
+  const gems = Number.isFinite(cap) && cap >= 0 ? t('season.rules.k_gems_cap', { n: cap.toLocaleString(I18n.getCurrent()) }) : t('season.info.k_gems');
+  const giftsSoon = _shopData && !_shopData.items.length;
+  const end = _seasData?.season?.endAt;
+  return `
+    <button type="button" class="profile-link prof-sub-back" data-season-sub-back>‹ ${t('season.title')}</button>
+    <h3 class="season-rules-title">${t('season.rules.title')}</h3>
+    <p class="season-rules-intro">${t('season.rules.intro')}</p>
+    <section class="season-rules-sec season-info-col-reset">
+      <h4 class="season-info-col-title">${t('season.info.reset_title')}</h4>
+      <ul class="season-info-list">
+        <li>${UiIcons.html('pieces', '💰')} ${t('season.info.r_coins')}</li>
+        <li>⛏ ${t('season.info.r_depth')}</li>
+        <li>⬆ ${t('season.rules.r_upgrades')}</li>
+        <li>${UiIcons.html('boost', '⚡')} ${t('season.rules.r_boosts')}</li>
+        <li>${UiIcons.html('saison', '🏆')} ${t('season.info.r_rank')}</li>
+      </ul>
+    </section>
+    <section class="season-rules-sec season-info-col-kept">
+      <h4 class="season-info-col-title">${t('season.info.kept_title')}</h4>
+      <ul class="season-info-list">
+        <li>${UiIcons.html('gemmes', '💎')} ${gems}</li>
+        <li>${UiIcons.html('fragments', '🔮')} ${t('season.info.k_frags')}</li>
+        <li>${UiIcons.html('reliques', '✨')} ${t('season.info.k_relics')}</li>
+        <li>🎁 ${t('season.info.k_bonuses')}</li>
+        <li>📖 ${t('season.rules.k_collections')}</li>
+        <li>${UiIcons.html('points_recompense', '🏅')} ${t('season.info.k_points')}</li>
+      </ul>
+    </section>
+    <section class="season-rules-sec">
+      <h4 class="season-info-col-title">${t('season.merit.title')}</h4>
+      <ul class="season-info-list season-merit-list">
+        <li>${t('season.merit.join')}</li>
+        <li>${t('season.merit.order')}</li>
+        <li>${t('season.rules.depth')}</li>
+        <li>${t('season.league_hint')}${DigHelp.tipHtml('leagues')}</li>
+        ${end ? `<li>${t('season.merit.freeze', { date: escapeHtml(_fmtUtc(end, { dateStyle: 'medium', timeStyle: 'short' })) })}</li>` : ''}
+      </ul>
+    </section>
+    <section class="season-rules-sec">
+      <h4 class="season-info-col-title">${t('season.rules.rewards_title')}</h4>
+      <ul class="season-info-list">
+        <li>${t('season.merit.points')}</li>
+        <li>${t('points.rules_short')}</li>
+        ${giftsSoon ? `<li>🎁 ${t('giftshop.soon')}</li>` : ''}
+      </ul>
+    </section>`;
+}
+
+// ── Onglet Historique : archives compactes, détail au toucher ────────────────
+
+async function _loadSeasonArchive(page) {
+  if (_seasArchBusy) return;
+  _seasArchBusy = true;
+  if (!_seasArch) _seasArch = { rows: [], page: 0, totalPages: 1, total: 0, state: 'loading' };
+  try {
+    const { ok, data } = await _apiFetch('GET', `/api/seasons/archive?page=${encodeURIComponent(page)}`);
+    if (ok && Array.isArray(data?.seasons)) {
+      const known = new Set(_seasArch.rows.map(r => r.id));
+      _seasArch = { rows: _seasArch.rows.concat(data.seasons.filter(s => !known.has(s.id))), page: data.page, totalPages: data.totalPages, total: data.total, state: 'ok' };
+    } else _seasArch = { ..._seasArch, state: 'error' };
+  } catch (_) { _seasArch = { ..._seasArch, state: 'error' }; }
+  finally { _seasArchBusy = false; }
+  if (isViewActive('season') && _seasTab === 'history' && !_seasSub) _renderSeasonPanel({ keepScroll: true });
+}
+
+async function _loadSeasonStandings(seasonId) {
+  _seasArchDetail.set(seasonId, { state: 'loading' });
+  let v;
+  try {
+    const res = await _apiFetch('GET', `/api/seasons/${encodeURIComponent(seasonId)}/standings`);
+    v = res.ok ? { state: 'ok', data: res.data } : res.status === 404 ? { state: 'none' } : { state: 'error' };
+  } catch (_) { v = { state: 'error' }; }
+  _seasArchDetail.set(seasonId, v);
+  if (isViewActive('season') && _seasTab === 'history' && !_seasSub) _renderSeasonPanel({ keepScroll: true });
+}
+
+/** Année d'une saison archivée : celle de sa fin, en heure locale. */
+function _archYear(s) {
+  const d = new Date(String(s.endAt ?? '').replace(' ', 'T') + 'Z');
+  return isNaN(d) ? '' : String(d.getFullYear());
+}
+
+/** « 23 – 29 nov. » (même mois) / « 26 oct. – 1 nov. » ; heure ajoutée si la saison a duré moins d'une semaine. */
+function _archDates(s) {
+  const lang = I18n.getCurrent();
+  const p = v => new Date(String(v ?? '').replace(' ', 'T') + 'Z');
+  const a = p(s.startAt), b = p(s.endAt);
+  if (isNaN(a) || isNaN(b)) return '';
+  const short = (b - a) < 6 * 86_400_000;   // clôture exceptionnelle (#44) : heures visibles
+  const o = short ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' };
+  return `${a.toLocaleString(lang, o)} – ${b.toLocaleString(lang, o)}`;
+}
+
+function _archRowHtml(s) {
+  const n = v => Number(v).toLocaleString(I18n.getCurrent());
+  const open = _seasArchOpen.has(s.id);
+  const theme = s.theme ? ` · ${escapeHtml(s.theme.icon ?? '')} ${escapeHtml(_loc(s.theme.names))}` : '';
+  // Place officielle : seulement depuis le classement figé (aucune place inventée)
+  const place = s.me && s.me.eligible && s.me.rank != null && s.eligible
+    ? `<span class="season-arch-place">${t('season.arch.place', { rank: n(s.me.rank), n: n(s.eligible) })}</span>` : '';
+  return `<li class="season-arch-item">
+    <button type="button" class="season-arch-row" data-season-arch="${escapeHtml(s.id)}" aria-expanded="${open}"${open ? ` aria-controls="season-arch-${escapeHtml(s.id)}"` : ''}>
+      <span class="season-arch-name"><strong>${escapeHtml(_seasonShortName(s.name))}</strong>${theme}</span>
+      <span class="season-arch-date">${escapeHtml(_archDates(s))}</span>
+      ${place}
+    </button>
+    ${open ? `<div class="season-arch-detail" id="season-arch-${escapeHtml(s.id)}">${_archDetailHtml(s)}</div>` : ''}
+  </li>`;
+}
+
+function _archDetailHtml(s) {
+  const v = _seasArchDetail.get(s.id);
+  if (!v || v.state === 'loading') return `<p class="season-loading">${t('season.loading')}</p>`;
+  if (v.state === 'none') return `<p class="points-note">${t('season.arch.no_snapshot')}</p>`;
+  if (v.state === 'error') return `<p class="season-error" role="alert">${t('season.error')}
+    <button type="button" class="season-retry-btn" data-season-arch="${escapeHtml(s.id)}" data-season-arch-retry>${t('season.retry')}</button></p>`;
+  return _standingsDetailHtml(v.data);
+}
+
+function _seasonArchiveHtml() {
+  const a = _seasArch;
+  if (!a || (a.state === 'loading' && !a.rows.length)) return `<p class="season-loading">${t('season.loading')}</p>`;
+  if (a.state === 'error' && !a.rows.length) return `<p class="season-error" role="alert">${t('season.error')}
+    <button type="button" class="season-retry-btn" data-season-arch-reload>${t('season.retry')}</button></p>`;
+  if (!a.rows.length) return `<p class="season-empty">${t('season.arch.empty')}</p>`;
+  const years = [...new Set(a.rows.map(_archYear))];
+  const lists = years.map((y, i) => {
+    const rows = a.rows.filter(s => _archYear(s) === y);
+    const items = `<ul class="season-arch">${rows.map(_archRowHtml).join('')}</ul>`;
+    if (years.length === 1) return items;
+    const open = _seasYears.has(y) ? _seasYears.get(y) : i === 0;
+    return `<details class="season-year" data-season-year="${escapeHtml(y)}"${open ? ' open' : ''}>
+      <summary>${escapeHtml(y)} <span class="muted">· ${t('season.arch.count', { n: rows.length })}</span></summary>${items}</details>`;
+  }).join('');
+  const more = a.page < a.totalPages
+    ? `<button type="button" class="season-more" data-season-arch-more${_seasArchBusy ? ' disabled' : ''}>${t('season.arch.more')}</button>` : '';
+  const err = a.state === 'error' ? `<p class="season-error" role="alert">${t('season.error')}</p>` : '';
+  return `<p class="season-arch-hint">${t('season.arch.hint')}</p>${lists}${err}${more}`;
+}
+
+// ── Navigation : onglets, sous-vue, retour Android ───────────────────────────
+
+function _setSeasonTab(tab, { focus = false } = {}) {
+  _seasTab = SEASON_TABS.includes(tab) ? tab : 'ranking';
+  _seasSub = null;
+  for (const k of SEASON_TABS) {
+    const btn = document.getElementById(`season-tab-${k}`);
+    if (!btn) continue;
+    const on = k === _seasTab;
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    btn.classList.toggle('is-active', on);
+    if (on && focus) btn.focus({ preventScroll: true });
+  }
+  const el = document.getElementById('view-season');
+  if (el) el.scrollTop = 0;
+  _renderSeasonPanel();
+  _syncSeasonHist();
+}
+
+function _openSeasonRules() {
+  _seasSub = 'rules';
+  _renderSeasonPanel();
+  const el = document.getElementById('view-season');
+  if (el) el.scrollTop = 0;
+  document.querySelector('#season-panel .prof-sub-back')?.focus({ preventScroll: true });
+  _syncSeasonHist();
+}
+
+/** Un niveau plus haut : règles → onglet, onglet → Classement. false si déjà au Classement. */
+function _seasonUp() {
+  if (_seasSub) {
+    _seasSub = null;
+    _renderSeasonPanel();
+    document.getElementById('season-rules-row')?.focus({ preventScroll: true });
+    _syncSeasonHist();
+    return true;
+  }
+  if (_seasTab !== 'ranking') { _setSeasonTab('ranking', { focus: true }); return true; }
+  return false;
+}
+
+function _syncSeasonHist() {
+  const root = _seasTab === 'ranking' && !_seasSub;
+  if (!root && !_seasHist && isViewActive('season')) {
+    try { history.pushState({ digSeason: 1 }, ''); _seasHist = true; } catch (_) { _seasHist = false; }
+  } else if (root && _seasHist) {
+    _seasHist = false;
+    _seasSkipPop = true;
+    try { history.back(); } catch (_) { _seasSkipPop = false; }
+  }
+}
+
+/** On quitte l'onglet Saison : Classement au prochain affichage, entrée d'historique retirée. */
+function _leaveSeason() {
+  _seasTab = 'ranking'; _seasSub = null; _seasNextOpen = false; _seasEndsOpen = false; _seasLbLimit = SEASON_LB_FIRST;
+  if (_seasHist) {
+    _seasHist = false;
+    _seasSkipPop = true;
+    try { history.back(); } catch (_) { _seasSkipPop = false; }
+  }
+}
+
+window.addEventListener?.('popstate', () => {
+  if (_seasSkipPop) { _seasSkipPop = false; return; }
+  if (history.state && history.state.digSeason) return;   // fiche refermée par-dessus l'onglet Saison
+  if (!_seasHist) return;
+  _seasHist = false;
+  if (isViewActive('season')) _seasonUp();   // re-pousse une entrée s'il reste un niveau (règles → onglet)
+});
+
+function _onSeasonToggle(e) {
+  const y = e.target?.dataset?.seasonYear;
+  if (y != null) _seasYears.set(y, !!e.target.open);
+}
+
+function _onSeasonClick(e) {
+  const tab = e.target.closest('[data-season-tab]');
+  if (tab) { if (tab.dataset.seasonTab !== _seasTab || _seasSub) _setSeasonTab(tab.dataset.seasonTab); return; }
+  const go = e.target.closest('[data-season-tab-go]');
+  if (go) { _setSeasonTab(go.dataset.seasonTabGo); document.getElementById(`season-tab-${_seasTab}`)?.focus({ preventScroll: true }); return; }
+  if (e.target.closest('[data-season-sub]')) { _openSeasonRules(); return; }
+  if (e.target.closest('[data-season-sub-back]')) { _seasonUp(); return; }
+  const ends = e.target.closest('[data-season-ends]');
+  if (ends) {
+    _seasEndsOpen = !_seasEndsOpen;
+    ends.setAttribute('aria-expanded', String(_seasEndsOpen));
+    const at = document.getElementById('season-ends-at');
+    if (at) at.hidden = !_seasEndsOpen;
+    return;
+  }
+  const nx = e.target.closest('[data-season-next]');
+  if (nx) {
+    _seasNextOpen = !_seasNextOpen;
+    nx.setAttribute('aria-expanded', String(_seasNextOpen));
+    const more = document.getElementById('season-next-more');
+    if (more) more.hidden = !_seasNextOpen;
+    return;
+  }
+  if (e.target.closest('[data-season-collection]')) { switchView('collection', { collectionTab: 'week' }); return; }
+  if (e.target.closest('[data-season-lb-more]')) {
+    // Lignes déjà chargées d'abord ; la page suivante (50) seulement quand il n'en reste plus
+    _seasLbLimit += 50;
+    if (_seasLb && _seasLb.rows.length < _seasLbLimit && _seasLb.page < _seasLb.totalPages) _loadLeaderboard(_seasData?.season?.id, _seasLb.page + 1);
+    else _renderSeasonPanel({ keepScroll: true });
+    return;
+  }
+  if (e.target.closest('[data-season-lb-retry]')) { _seasLb = null; _renderSeasonPanel({ keepScroll: true }); return; }
+  if (e.target.closest('[data-season-arch-more]')) { _loadSeasonArchive((_seasArch?.page ?? 0) + 1); return; }
+  if (e.target.closest('[data-season-arch-reload]')) { _seasArch = null; _renderSeasonPanel({ keepScroll: true }); return; }
+  const arch = e.target.closest('[data-season-arch]');
+  if (arch) {
+    const id = Number(arch.dataset.seasonArch);
+    if (!Number.isSafeInteger(id)) return;
+    const retry = arch.hasAttribute('data-season-arch-retry');
+    if (!retry && _seasArchOpen.has(id)) _seasArchOpen.delete(id); else _seasArchOpen.add(id);
+    const v = _seasArchDetail.get(id);
+    if (_seasArchOpen.has(id) && (!v || v.state === 'error')) _loadSeasonStandings(id);
+    _renderSeasonPanel({ keepScroll: true });
+    document.querySelector(`#season-panel .season-arch-row[data-season-arch="${id}"]`)?.focus({ preventScroll: true });
+  }
+}
+
+function _onSeasonKey(e) {
+  if (e.key === 'Escape' && !e.target.closest?.('input, textarea') && _seasonUp()) { e.preventDefault(); return; }
+  if (!e.target.closest?.('#season-tabs')) return;
+  // Clavier (motif « tablist ») : ← → Début Fin, activation immédiate
+  const i = SEASON_TABS.indexOf(_seasTab);
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: SEASON_TABS.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  _setSeasonTab(SEASON_TABS[(next + SEASON_TABS.length) % SEASON_TABS.length], { focus: true });
+}
+
+// ── Thème de la saison (#48) ─────────────────────────────────────────────────
 
 /** Texte d'un objet { fr, en, nl, es } dans la langue courante (français à défaut). */
 function _loc(texts) {
@@ -4349,52 +4717,6 @@ function _loc(texts) {
 function _seasonFullName(name, theme) {
   const themeName = _loc(theme?.names);
   return themeName ? `${name} · ${themeName}` : name;
-}
-
-/** Carte du thème de la semaine : icône, nom, accroche, bornes en heure locale, collection publiée. */
-function _seasonThemeHtml(season) {
-  const dt = { dateStyle: 'medium', timeStyle: 'short' };
-  const period = t('season.period', { start: escapeHtml(_fmtUtc(season.startAt, dt)), end: escapeHtml(_fmtUtc(season.endAt, dt)) });
-  const col = season.collection
-    ? `<p class="season-theme-collection">${escapeHtml(season.collection.icon ?? '')} ${t('season.collection', { name: escapeHtml(_loc(season.collection.names)), n: escapeHtml(season.collection.count) })}</p>`
-    : '';
-  if (!season.theme) return `<div class="season-theme-card season-theme-card--plain"><p class="season-theme-period">${period}</p>${col}</div>`;
-  return `
-    <div class="season-theme-card">
-      <div class="season-theme-head">
-        <span class="season-theme-icon" aria-hidden="true">${UiIcons.html('saison_theme', season.theme.icon ?? '')}</span>
-        <div>
-          <div class="season-theme-label">${t('season.theme_label')}</div>
-          <div class="season-theme-name">${escapeHtml(_loc(season.theme.names))}</div>
-        </div>
-      </div>
-      <p class="season-theme-tagline">${escapeHtml(_loc(season.theme.taglines))}</p>
-      <p class="season-theme-period">${period}</p>
-      ${col}
-    </div>`;
-}
-
-/** Annonce de la saison suivante (J-1 par défaut, réglable dans le panel) : nom, accroche, date. */
-function _nextSeasonHtml(next) {
-  if (!next?.theme) return '';
-  const col = next.collection
-    ? `<p class="season-next-collection">${escapeHtml(next.collection.icon ?? '')} ${t('season.next_collection', { name: escapeHtml(_loc(next.collection.names)), n: escapeHtml(next.collection.count) })}</p>`
-    : '';
-  return `
-    <div class="season-next-card" role="note">
-      <div class="season-next-title"><span aria-hidden="true">${escapeHtml(next.theme.icon ?? '')}</span> ${t('season.next_title', { name: escapeHtml(_loc(next.theme.names)) })}</div>
-      <p class="season-next-tagline">${escapeHtml(_loc(next.theme.taglines))}</p>
-      <p class="season-next-date">${t('season.next_starts', { date: escapeHtml(_fmtUtc(next.startAt, { dateStyle: 'full', timeStyle: 'short' })) })}</p>
-      ${col}
-    </div>`;
-}
-
-/** Historique replié : dernières saisons closes, numéro + thème + dates. */
-function _seasonHistoryHtml(history, open) {
-  if (!history?.length) return '';
-  const rows = history.map(h => `<li><strong>${escapeHtml(h.name)}</strong>${h.theme ? ` · ${escapeHtml(h.theme.icon ?? '')} ${escapeHtml(_loc(h.theme.names))}` : ''}
-      <span class="muted">— ${escapeHtml(_fmtUtc(h.startAt))} → ${escapeHtml(_fmtUtc(h.endAt))}</span></li>`).join('');
-  return `<details class="season-history"${open ? ' open' : ''}><summary>${t('season.history_title')}</summary><ul>${rows}</ul></details>`;
 }
 
 /** Point discret sur l'onglet Saison tant qu'une annonce n'a pas été vue (aucune fenêtre surgissante). */
@@ -4426,32 +4748,19 @@ function _seasonErrorHtml() {
     <button type="button" class="season-retry-btn" data-season-retry>${t('season.retry')}</button></p>`;
 }
 
-// ── Résultat figé de la saison précédente (#29, #31) ─────────────────────────
-
-let _lastResult = null;   // { state: 'ok', data } | { state: 'none' } | { state: 'error' }
-
-async function _loadLastResult() {
-  try {
-    const res = await _apiFetch('GET', '/api/seasons/last/standings');
-    _lastResult = res.ok ? { state: 'ok', data: res.data } : res.status === 404 ? { state: 'none' } : { state: 'error' };
-  } catch (_) { _lastResult = { state: 'error' }; }
-  const el = document.getElementById('season-last');
-  if (el) el.innerHTML = _lastResultHtml();
-}
+// ── Classement figé d'une saison archivée (#29, #31 ; détail au toucher #117) ───
 
 /** Médailles du classement : pictogrammes d'interface (#67), emoji d'origine en repli. */
 const MEDAL_ICON_IDS = ['medaille_or', 'medaille_argent', 'medaille_bronze'];
 const _medalHtml = rank => UiIcons.html(MEDAL_ICON_IDS[rank - 1], ['🥇', '🥈', '🥉'][rank - 1]);
 
-function _lastResultHtml() {
-  const r = _lastResult;
-  if (!r || r.state === 'none') return '';
-  if (r.state === 'error') return `<div class="last-card">${_seasonErrorHtml()}</div>`;
-  const { season, snapshot, standings, me } = r.data;
+/**
+ * Détail d'une saison close (réponse de GET /api/seasons/:id/standings) : ton résultat officiel, date du
+ * gel, podium, preuve publique. Rien n'est recalculé : tout vient de l'instantané immuable.
+ */
+function _standingsDetailHtml(data) {
+  const { season, snapshot, standings, me } = data;
   const n = v => Number(v).toLocaleString(I18n.getCurrent());
-  const open = document.querySelector('#season-last .last-proof')?.open ? ' open' : '';
-  const foldOpen = document.querySelector('#season-last > .season-fold')?.open ? ' open' : '';
-
   // Critère du classement figé : profondeur avant #73 (« merit-v1 »), blocs manuels validés ensuite
   const byDepth = snapshot.algorithm === 'merit-v1';
   const score = x => byDepth ? t('season.last.depth', { n: n(x.maxDepth) }) : t('season.last.blocks', { n: n(x.manualBlocks) });
@@ -4478,43 +4787,38 @@ function _lastResultHtml() {
   }
 
   return `
-    <details class="points-card last-card season-fold"${foldOpen}>
-      <summary class="points-head">
-        <h3 class="points-title">${UiIcons.lead('saison_resultat', t('season.last.title', { name: escapeHtml(season.name ?? '') }))}</h3>
-        ${mine ? `<span class="season-fold-sub last-mine">${mine}</span>` : ''}
-      </summary>
-      <div class="season-fold-body">
+      ${mine ? `<p class="last-mine">${mine}</p>` : ''}
       <p class="points-note">${t('season.last.frozen', { date: escapeHtml(_fmtUtc(snapshot.createdAt, { dateStyle: 'medium', timeStyle: 'short' })), p: n(snapshot.participants), e: n(snapshot.eligible) })}</p>
       ${snapshot.eligible ? `<ol class="points-list last-podium" aria-label="${t('season.last.podium')}">${podium}</ol>`
         : `<p class="points-empty">${t('season.last.nobody')}</p>`}
-      <details class="points-details last-proof"${open}>
+      <details class="points-details last-proof">
         <summary>${t('season.last.proof_toggle')}</summary>
         <p class="points-note">${t('season.last.proof_text')}</p>
         <p class="points-note">${t('season.last.hash')} <code class="last-hash">${escapeHtml(snapshot.hash)}</code></p>
         <p class="points-note"><a href="/api/seasons/${encodeURIComponent(season.id)}/standings" target="_blank" rel="noopener">${t('season.last.proof_link')}</a></p>
-      </details>
-      </div>
-    </details>`;
+      </details>`;
 }
 
 // ── Points de récompense saisonniers (#33) ───────────────────────────────────
 
 let _pointsData = null;   // dernière réponse de GET /api/points/me (joueur connecté)
+let _pointsBusy = false;
 
 async function _loadPoints() {
   if (!_account) { _pointsData = null; _shopData = null; return; }
+  if (_pointsBusy) return;
+  _pointsBusy = true;
   try {
     const [pts, cat, mine] = await Promise.all([
       _apiFetch('GET', '/api/points/me'), _apiFetch('GET', '/api/shop'), _apiFetch('GET', '/api/shop/me'),
     ]);
     _pointsData = pts.ok ? pts.data : null;
     _shopData   = cat.ok && mine.ok ? { ...cat.data, ...mine.data } : null;
-    const el = document.getElementById('season-points');
-    if (el) el.innerHTML = _pointsHtml();   // boutique de cadeaux comprise (#84-D)
+    // Ligne « points » du Classement, onglet Récompenses : seul le panneau affiché est redessiné
+    if (isViewActive('season') && !_seasSub && _seasTab !== 'history') _renderSeasonPanel({ keepScroll: true });
     _revealGiftShop();
-    const last = document.getElementById('season-last');
-    if (last) last.innerHTML = _lastResultHtml();
-  } catch (_) {}
+  } catch (_) {
+  } finally { _pointsBusy = false; }
 }
 
 /** Libellé traduit d'une catégorie du barème (construit depuis sa règle, pas le libellé serveur). */
@@ -4526,20 +4830,26 @@ function _tierLabel(tier) {
   return t('points.tier_active');
 }
 
-/** Points de récompense + boutique de cadeaux : une seule ligne repliée par défaut (recette #84-D). */
+/**
+ * Onglet Récompenses (#117) : une petite carte « déjà crédités » / « estimation si le classement ne change
+ * pas » (jamais une promesse), barème et historique repliés, puis la boutique de cadeaux SEULEMENT si elle
+ * a des articles (ou des commandes) ; sinon une ligne discrète « Cadeaux à venir ». Barème #33 inchangé.
+ */
 function _pointsHtml() {
+  if (!_account) return `<p class="season-hint">${t('season.not_connected')}</p>`;
   const d = _pointsData;
-  if (!_account) return '';
-  if (!d) return _shopData ? `<div id="season-shop">${_shopHtml()}</div>` : '';
+  const shop = _shopData && (_shopData.items.length || _shopData.orders.length) ? `<div id="season-shop">${_shopHtml()}</div>` : '';
+  const soon = _shopData && !shop ? `<p class="season-gifts-soon" tabindex="-1"><span aria-hidden="true">🎁</span> ${t('giftshop.soon')}</p>` : '';
+  if (!d) return shop || soon ? shop + soon : `<p class="season-loading">${t('season.loading')}</p>`;
   const n = v => Number(v).toLocaleString(I18n.getCurrent());
   const tiers = d.scale?.tiers ?? [];
   const tierById = Object.fromEntries(tiers.map(x => [x.id, x]));
   const open = sel => document.querySelector(`#season-points ${sel}`)?.open ? ' open' : '';
-  // Dépliée : le reste après une actualisation, et à l'issue d'un échange ou d'une annulation
-  const foldOpen = document.querySelector('#season-points > .points-fold')?.open || _shopMsg ? ' open' : '';
+  const live = d.mode === 'live';
 
   const pot = d.potential;
-  const potHtml = pot && pot.rank && pot.points > 0
+  const hasPot = !!(pot && pot.rank && pot.points > 0);
+  const potHtml = hasPot
     ? t('points.potential', { rank: n(pot.tied ? pot.tieRank : pot.rank) + (pot.tied ? ` (${t('points.tied')})` : ''), n: n(pot.eligibleCount), tier: escapeHtml(_tierLabel(tierById[pot.tier])), pts: n(pot.points) })
     : t('points.potential_none');
 
@@ -4571,27 +4881,27 @@ function _pointsHtml() {
     : `<li class="points-empty">${t('points.history_empty')}</li>`;
 
   return `
-    <details class="points-card points-fold season-fold"${foldOpen}>
-      <summary class="points-head">
-        <span class="points-title">${UiIcons.lead('points_recompense', t('points.title'))}</span>
-        <span class="points-balance"><span class="points-balance-label">${t('points.balance')}</span> <strong>${t('points.pts', { n: n(d.balance) })}</strong></span>
-      </summary>
-      <div class="season-fold-body">
-      ${d.mode !== 'live' ? `<p class="points-sim-banner">${t('points.simulation')}</p>` : `<p class="points-live-banner">${t('points.live')}</p>`}
+    <div class="points-card season-pts-card">
+      <h3 class="points-title">${UiIcons.lead('points_recompense', t('points.title'))}${DigHelp.tipHtml('points')}</h3>
+      <dl class="season-pts-grid">
+        <div class="season-pts-cell"><dt>${t(live ? 'points.credited' : 'points.balance_sim')}</dt><dd><strong>${t('points.pts', { n: n(d.balance) })}</strong></dd></div>
+        <div class="season-pts-cell season-pts-est"><dt>${t('points.estimate')}</dt><dd>${hasPot ? `+${t('points.pts', { n: n(pot.points) })}` : '—'}</dd></div>
+      </dl>
       <p class="points-potential">${potHtml}</p>
-      <details class="points-details points-scale"${open('.points-scale')}>
-        <summary>${t('points.scale_toggle')}</summary>
-        <table class="points-table">${scaleRows}</table>
-        ${notes}
-        <p class="points-rules">${t('points.rules')}</p>
-      </details>
-      <details class="points-details points-history"${open('.points-history')}>
-        <summary>${t('points.history_toggle')}</summary>
-        <ul class="points-list">${histHtml}</ul>
-      </details>
-      ${_shopData ? `<div id="season-shop">${_shopHtml(true)}</div>` : ''}
-      </div>
-    </details>`;
+      ${hasPot ? `<p class="points-note">${t('points.estimate_note')}</p>` : ''}
+      ${live ? '' : `<p class="points-sim-banner">${t('points.simulation')}</p>`}
+    </div>
+    <details class="points-details points-scale"${open('.points-scale')}>
+      <summary>${t('points.scale_toggle')}</summary>
+      <table class="points-table">${scaleRows}</table>
+      ${notes}
+      <p class="points-rules">${t('points.rules_short')}</p>
+    </details>
+    <details class="points-details points-history"${open('.points-history')}>
+      <summary>${t('points.history_toggle')}</summary>
+      <ul class="points-list">${histHtml}</ul>
+    </details>
+    ${shop}${soon}`;
 }
 
 // ── Boutique de cadeaux (#34) ────────────────────────────────────────────────
@@ -4605,8 +4915,11 @@ function _shopText(texts, field) {
   return texts?.[I18n.getCurrent()]?.[field] || texts?.fr?.[field] || '';
 }
 
-/** Boutique de cadeaux ; `nested` : rangée dans les points dépliés, dont le résumé affiche déjà le solde (#84-D). */
-function _shopHtml(nested = false) {
+/**
+ * Boutique de cadeaux, dans l'onglet Récompenses et seulement si elle a des articles ou des commandes (#117) :
+ * pas de guide « Où dépenser quoi ? » (Coffres, Amélios et Boutique sont déjà dans la barre du bas).
+ */
+function _shopHtml() {
   const d = _shopData;
   if (!_account || !d) return '';
   const lang = I18n.getCurrent();
@@ -4662,11 +4975,10 @@ function _shopHtml(nested = false) {
     <details class="points-card shop-card season-fold"${foldOpen}>
       <summary class="points-head">
         <span class="points-title">${UiIcons.lead('cadeaux_boutique', t('giftshop.title'))}</span>
-        ${nested ? '' : `<span class="points-balance">${t('points.balance')} <strong>${t('points.pts', { n: n(d.balance) })}</strong></span>`}
+        <span class="points-balance">${t('points.balance')} <strong>${t('points.pts', { n: n(d.balance) })}</strong></span>
       </summary>
       <div class="season-fold-body">
       <p class="points-note">${t('giftshop.intro')}</p>
-      ${_shopGuideHtml('gifts')}
       ${d.notice ? `<p class="points-sim-banner">${escapeHtml(d.notice)}</p>` : ''}
       ${_shopMsg ? `<p class="${_shopMsg.ok ? 'points-live-banner' : 'points-sim-banner'}" role="status">${escapeHtml(_shopMsg.text)}</p>` : ''}
       ${d.items.length ? `<ul class="shop-list">${items}</ul>` : `<p class="points-empty">${t('giftshop.empty')}</p>`}
@@ -4793,40 +5105,69 @@ document.addEventListener('click', (e) => {
   if (buy) { _shopExchange(Number(buy.dataset.shopItem)); return; }
   const cancel = e.target.closest?.('[data-shop-cancel]');
   if (cancel) { _shopCancel(Number(cancel.dataset.shopCancel)); return; }
-  if (e.target.closest?.('[data-season-retry]')) { _lastResult = null; _openSeasonView(); }
+  if (e.target.closest?.('[data-season-retry]')) _openSeasonView();
 });
 
-async function _loadLeaderboard(seasonId, containerId) {
+/** Classement reçu : page 1 (ouverture, actualisation) ; les pages suivantes déjà chargées sont gardées. */
+function _setSeasonLb(seasonId, data) {
+  const rows = data?.leaderboard ?? [];
+  const prev = _seasLb;
+  if (prev && prev.seasonId === seasonId && prev.state === 'ok' && prev.page > 1) {
+    const seen = new Set(rows.map(r => r.userId ?? r.username));
+    _seasLb = { ...prev, rows: rows.concat(prev.rows.slice(rows.length).filter(r => !seen.has(r.userId ?? r.username))),
+      total: data.total ?? prev.total, totalPages: data.totalPages ?? prev.totalPages };
+    return;
+  }
+  _seasLb = { seasonId, rows, page: data?.page ?? 1, pageSize: data?.pageSize ?? (rows.length || 50),
+    totalPages: data?.totalPages ?? 1, total: data?.total ?? rows.length, state: 'ok' };
+}
+
+/** Page `page` du classement général (50 lignes) : la page 1 remplace, les suivantes s'ajoutent. */
+async function _loadLeaderboard(seasonId, page = 1) {
+  if (!seasonId || _seasLbBusy) return;
+  _seasLbBusy = true;
   try {
-    const { ok, data } = await _apiFetch('GET', `/api/seasons/${seasonId}/leaderboard`);
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    el.innerHTML = _leaderboardHtml(ok ? data : null);
-  } catch (err) { console.warn('[saison] classement indisponible', err); }
+    const { ok, data } = await _apiFetch('GET', `/api/seasons/${encodeURIComponent(seasonId)}/leaderboard?page=${encodeURIComponent(page)}`);
+    if (_seasData?.season?.id !== seasonId) return;
+    if (ok && Array.isArray(data?.leaderboard)) {
+      if (page === 1 || !_seasLb || _seasLb.state !== 'ok') _setSeasonLb(seasonId, data);
+      else {
+        const seen = new Set(_seasLb.rows.map(r => r.userId ?? r.username));
+        _seasLb = { ..._seasLb, rows: _seasLb.rows.concat(data.leaderboard.filter(r => !seen.has(r.userId ?? r.username))),
+          page: data.page ?? page, totalPages: data.totalPages ?? _seasLb.totalPages, total: data.total ?? _seasLb.total };
+      }
+    } else if (page === 1) _seasLb = { seasonId, rows: [], page: 0, totalPages: 0, total: 0, state: 'error' };
+  } catch (err) {
+    console.warn('[saison] classement indisponible', err);
+    if (page === 1) _seasLb = { seasonId, rows: [], page: 0, totalPages: 0, total: 0, state: 'error' };
+  } finally { _seasLbBusy = false; }
+  if (isViewActive('season') && _seasTab === 'ranking' && !_seasSub) _renderSeasonPanel({ keepScroll: true });
 }
 
 // Rang = blocs détruits manuellement et validés par le serveur (#73) ; profondeur en donnée secondaire.
-// En-tête « Blocs manuels » en texte seul, comme les colonnes voisines (recette #67-B du 10/11).
+// Un seul en-tête de colonnes ; les lignes ne répètent pas les unités (#117).
+function _lbRowHtml(row) {
+  const medal  = row.rank >= 1 && row.rank <= 3 ? _medalHtml(row.rank) : `#${escapeHtml(row.rank)}`;
+  const league = row.league ? `<span class="lb-league">${escapeHtml(row.league.icon)}</span>` : '';
+  const isMe   = _account && row.username === _account.username;
+  // Ligne entière cliquable (#107) : fiche publique par identifiant stable (un renommage ne casse rien)
+  const tag    = row.userId ? 'button' : 'div';
+  const open   = row.userId ? ` type="button" data-player-id="${escapeHtml(row.userId)}" aria-label="${escapeHtml(t('pcard.open', { name: row.username }))}"` : '';
+  return `<${tag} class="lb-row${isMe ? ' lb-row-me' : ''}${row.userId ? ' lb-row-btn' : ''}"${open}>
+        <span class="lb-rank">${medal}</span>
+        <span class="lb-name">${league}${escapeHtml(row.username)}</span>
+        <span class="lb-blocks" title="${escapeHtml(t('season.blocks_label'))}">${escapeHtml(Number(row.manualBlocks).toLocaleString(I18n.getCurrent()))}<span class="sr-only"> ${t('season.blocks_label')}</span></span>
+        <span class="lb-depth">${t('season.last.depth', { n: escapeHtml(Number(row.maxDepth).toLocaleString(I18n.getCurrent())) })}</span>
+      </${tag}>`;
+}
+
 function _leaderboardHtml(data) {
   if (!data?.leaderboard?.length) return `<p class="season-empty">${escapeHtml(t('season.empty'))}</p>`;
   const head = `<div class="lb-row lb-head" aria-hidden="true">
         <span class="lb-rank">#</span><span class="lb-name">${t('season.lb.player')}</span>
         <span class="lb-blocks">${t('season.lb.blocks')}</span><span class="lb-depth">${t('season.lb.depth')}</span>
       </div>`;
-  return head + data.leaderboard.map(row => {
-      const medal  = row.rank >= 1 && row.rank <= 3 ? _medalHtml(row.rank) : `#${escapeHtml(row.rank)}`;
-      const league = row.league ? `<span class="lb-league">${escapeHtml(row.league.icon)}</span>` : '';
-      const isMe   = _account && row.username === _account.username;
-      // Ligne entière cliquable (#107) : fiche publique par identifiant stable (un renommage ne casse rien)
-      const tag    = row.userId ? 'button' : 'div';
-      const open   = row.userId ? ` type="button" data-player-id="${escapeHtml(row.userId)}" aria-label="${escapeHtml(t('pcard.open', { name: row.username }))}"` : '';
-      return `<${tag} class="lb-row${isMe ? ' lb-row-me' : ''}${row.userId ? ' lb-row-btn' : ''}"${open}>
-        <span class="lb-rank">${medal}</span>
-        <span class="lb-name">${league}${escapeHtml(row.username)}</span>
-        <span class="lb-blocks" title="${escapeHtml(t('season.blocks_label'))}">${escapeHtml(row.manualBlocks)}<span class="sr-only"> ${t('season.blocks_label')}</span></span>
-        <span class="lb-depth">${t('season.last.depth', { n: escapeHtml(row.maxDepth) })}</span>
-      </${tag}>`;
-  }).join('');
+  return head + data.leaderboard.map(_lbRowHtml).join('');
 }
 
 // ── Fiche publique d'un joueur (#107) ────────────────────────────────────────
@@ -5037,6 +5378,8 @@ async function _refreshSeasonView() {
   try {
     const cur = await _apiFetch('GET', '/api/seasons/current');
     if (!cur.ok || !cur.data.season) return;
+    // Historique et règles : rien à rafraîchir (contenu figé), le panneau ouvert n'est pas redessiné
+    if (_seasTab === 'history' || _seasSub) { _seasData = cur.data; return; }
     const lb = await _apiFetch('GET', `/api/seasons/${cur.data.season.id}/leaderboard`);
     if (isViewActive('season')) renderSeasonView(cur.data, lb.ok ? lb.data : null);
     if (isViewActive('season')) _loadPoints();
@@ -5058,10 +5401,13 @@ async function _openSeasonView() {
     _applyHitLimits(data.config);
       _applyServerEconomy(data.config?.economy);
       _seasonRefreshAt = Date.now();
-      _pointsData = null;   // rechargé par renderSeasonView (compte courant)
+      _pointsData = null;   // rechargés à la demande par le panneau affiché (compte courant)
       _shopData   = null;
       _shopMsg    = null;
-      _lastResult = null;   // résultat figé : rechargé (nouvelle clôture, compte courant)
+      _seasLb     = null;
+      _seasArch   = null;   // archives et détails : relus (nouvelle clôture, compte courant)
+      _seasArchDetail.clear();
+      _seasArchOpen.clear();
       renderSeasonView(data);
       return;
     }

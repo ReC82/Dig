@@ -1,4 +1,6 @@
 /**
+ * ⚠ Mise en page remplacée par #117 (onglets Classement | Récompenses | Historique) : voir
+ *   test/e2e/season-compact-117.e2e.js. Conservé pour l'historique des recettes #48-D / #84-D.
  * Essai navigateur des recettes #48-D (03/11) et #84-D (08/11) : onglet Saison du joueur — thème,
  * fin, carte joueur puis classement tout de suite ; points de récompense repliés sur une ligne (boutique
  * de cadeaux rangée dedans), annonce de la saison suivante, résultat archivé, explications et

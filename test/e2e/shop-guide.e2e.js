@@ -1,4 +1,7 @@
 /**
+ * ⚠ #117 : la boutique de cadeaux (onglet Saison → Récompenses) n'a plus de guide et n'apparaît que si elle a
+ *   des articles (sinon « Cadeaux à venir ») ; le passage « cadeaux » de ce parcours est remplacé par
+ *   test/e2e/season-compact-117.e2e.js.
  * Essai navigateur du guide des trois boutiques (#34, recette UX du 03/11) : le bandeau « Où dépenser
  * quoi ? » est en tête des coffres (Amélios), de la Boutique et des cadeaux (Saison) ; la boutique
  * courante est marquée, les deux autres sont des liens qui ouvrent le bon onglet (et déplient la carte
