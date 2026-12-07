@@ -164,12 +164,12 @@ const limit = createRateLimiters();
 // Journal de sécurité (#25) : IP hachées avec une clé dérivée du secret de session
 antibot.configure({ ipSecret: SESSION_SECRET });
 
-// E-mails de compte (#28) : désactivés tant que le SMTP n'est pas configuré
+// E-mails de compte (#28) : SMTP dédié, sinon SMTP transactionnel partagé du serveur en production (#43)
 const mailer = createMailer();
 if (mailer.enabled) {
   // Journal sans secret, contrôlé par scripts/dig-smtp-config.sh (#43).
   console.log(`[mail] e-mails de compte actifs : ${mailer.summary}, liens vers ${mailer.baseUrl}, limites ${describeMailLimits()}`);
-  if (mailer.mode === 'smtp') {
+  if (mailer.mode === 'smtp' || mailer.mode === 'shared') {
     mailer.verify().then(r => {
       if (r.ok) console.log('[mail] connexion SMTP vérifiée');
       else console.error(`[mail] connexion SMTP refusée : ${r.error}`);

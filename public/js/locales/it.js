@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1526/1526 textes. Absents → français. */
+/* Italian (preview) : 1528/1528 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -73,7 +73,9 @@ I18n.registerLocale("it", {
   "title": "Account",
   "verify_fail": "Link di conferma non valido o scaduto.",
   "verify_ok": "Indirizzo e-mail confermato!",
+  "verify_reminder": "Proteggi il tuo account: conferma il tuo indirizzo e-mail in Impostazioni → Account.",
   "verify_sent": "E-mail inviata: clicca sul link che contiene.",
+  "verify_why": "Conferma il tuo indirizzo: è quello che ti permette di recuperare il tuo account (collezioni, frammenti, bonus) se dimentichi la password.",
   "x_badge_hint": "Stato social: account X verificato da X (non è un traguardo del gioco).",
   "x_link_hint": "Accedi a X per dimostrare che questo account è tuo. DIG! non pubblica nulla e non conserva alcun accesso al tuo account X.",
   "x_msg_already": "Un account X è già collegato a questo account.",

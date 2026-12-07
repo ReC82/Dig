@@ -2,8 +2,15 @@
  * DIG! — Envoi des e-mails de compte : vérification d'adresse, mot de passe oublié (ticket #28).
  *
  * Variables d'environnement :
- *   MAIL_TRANSPORT   « smtp » (défaut si SMTP_HOST est défini), « file » (tests, hors production)
- *                    ou « off » (défaut) : fonctions e-mail désactivées, le jeu fonctionne comme avant.
+ *   MAIL_TRANSPORT   « smtp » (défaut si SMTP_HOST est défini), « shared », « file » (tests, hors
+ *                    production) ou « off » : fonctions e-mail désactivées, le jeu fonctionne comme avant.
+ *                    Sans MAIL_TRANSPORT ni SMTP_HOST : « shared » en production sur la base réelle si
+ *                    le fichier SMTP transactionnel du serveur est complet, « off » sinon (#43, 07/12).
+ *   ACCOUNT_MAIL_SHARED_SMTP  « 0 » : n'utilise jamais le fichier SMTP partagé (arrêt d'urgence)
+ *   SHARED_SMTP_ENV  chemin du fichier SMTP partagé (défaut ~/.config/plugadmin/smtp.env, #94)
+ *   MAIL_FROM_NAME   nom affiché de l'expéditeur en mode « shared » (défaut « DIG! »)
+ *   MAIL_DAILY_MAX   e-mails de compte au plus par 24 h glissantes, tous joueurs (défaut 150) :
+ *                    protège la boîte d'envoi partagée contre un abus qui contournerait la limite par IP
  *   SMTP_HOST, SMTP_PORT (587), SMTP_SECURE (« true » pour TLS direct, implicite sur le port 465),
  *   SMTP_USER, SMTP_PASS                        serveur d'envoi (jamais journalisés)
  *   MAIL_FROM        expéditeur, ex. « DIG! <dig@lodygames.com> » (obligatoire en smtp)
@@ -17,6 +24,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { sharedSmtpPath, readSmtpEnv } = require('./sharedSmtp');
 
 /** Textes des e-mails (texte brut : rien à échapper, aucun contenu distant). */
 const TEMPLATES = {
@@ -147,7 +155,7 @@ function resolvePublicBaseUrl(env = process.env) {
  */
 function createMailer(env = process.env) {
   const smtpHost = (env.SMTP_HOST || '').trim();
-  const mode     = (env.MAIL_TRANSPORT || (smtpHost ? 'smtp' : 'off')).trim().toLowerCase();
+  const mode     = (env.MAIL_TRANSPORT || (smtpHost ? 'smtp' : autoMode(env))).trim().toLowerCase();
   const from     = (env.MAIL_FROM || '').trim();
   const baseUrl  = resolvePublicBaseUrl(env);
   const disabled = (reason) => {
@@ -201,11 +209,97 @@ function createMailer(env = process.env) {
     verify = () => transport.verify().then(() => ({ ok: true }), err => ({ ok: false, error: smtpErrorSummary(err) }));
     summary = `SMTP ${smtpHost}:${port} (${port === 465 || String(env.SMTP_SECURE || '').toLowerCase() === 'true' ? 'TLS direct' : 'STARTTLS si proposé'}), `
       + `expéditeur @${senderDomain(from) || '?'}${env.SMTP_USER ? ', authentifié' : ', sans authentification'}`;
+  } else if (mode === 'shared') {
+    // Fichier SMTP transactionnel déjà utilisé sur ce serveur (#94) : relu à chaque envoi, jamais
+    // copié ni journalisé. Seul le domaine de l'expéditeur apparaît dans le résumé.
+    if (String(env.ACCOUNT_MAIL_SHARED_SMTP || '').trim() === '0') return disabled('SMTP partagé coupé (ACCOUNT_MAIL_SHARED_SMTP=0)');
+    const file = sharedSmtpPath(env);
+    let cfg;
+    try { cfg = readSmtpEnv(file, SHARED_REQUIRED); }
+    catch (err) {
+      return disabled(err.code === 'ENOENT' ? 'fichier SMTP partagé absent'
+        : err.code === 'EACCES' ? 'fichier SMTP partagé illisible'
+        : err.code === 'ECONFIG' ? err.message : 'fichier SMTP partagé illisible');
+    }
+    const fromAddr = bareAddress(cfg.FROM);
+    if (!fromAddr) return disabled('expéditeur du SMTP partagé sans adresse valide');
+    const fromName = (env.MAIL_FROM_NAME || 'DIG!').replace(/["<>\r\n]/g, '').trim() || 'DIG!';
+    const replyTo  = (env.MAIL_REPLY_TO || '').trim() || undefined;
+    const nodemailer = require('nodemailer');
+    const open = () => {
+      const c = readSmtpEnv(file, SHARED_REQUIRED);
+      const port = parseInt(c.PORT, 10) || 465;
+      return {
+        from: { name: fromName, address: bareAddress(c.FROM) || fromAddr },
+        transport: nodemailer.createTransport({
+          host: c.HOST, port, secure: port === 465,   // 465 = SMTPS (fichier actuel), sinon STARTTLS si proposé
+          auth: { user: c.USERNAME, pass: c.PASSWORD },
+          disableFileAccess: true, disableUrlAccess: true,
+          connectionTimeout: 15_000, greetingTimeout: 15_000, socketTimeout: 30_000,
+        }),
+      };
+    };
+    deliver = async (msg) => {
+      const { from: f, transport } = open();
+      try {
+        const info = await transport.sendMail({ from: f, replyTo, ...msg });
+        if (!info.accepted?.length) throw Object.assign(new Error('destinataire refusé'), { code: 'EREFUSED' });
+        return { response: String(info.response || '').replace(/[^\x20-\x7e]/g, '').slice(0, 120), messageId: info.messageId ?? null };
+      } finally { transport.close(); }
+    };
+    verify = async () => {
+      let t;
+      try { t = open().transport; await t.verify(); return { ok: true }; }
+      catch (err) { return { ok: false, error: smtpErrorSummary(err) }; }
+      finally { t?.close(); }
+    };
+    const port = parseInt(cfg.PORT, 10) || 465;
+    summary = `SMTP partagé du serveur ${cfg.HOST}:${port}, expéditeur « ${fromName} » @${senderDomain(fromAddr) || '?'}`;
   } else {
     return disabled(mode === 'off' ? null : `MAIL_TRANSPORT=${mode} inconnu`);
   }
 
-  return { enabled: true, mode, baseUrl, compose, send: deliver, verify, summary };
+  return { enabled: true, mode, baseUrl, compose, send: withDailyCap(deliver, env), verify, summary };
+}
+
+/** Clés du fichier partagé nécessaires aux e-mails de compte (TO = destinataire admin, inutile ici). */
+const SHARED_REQUIRED = ['HOST', 'USERNAME', 'PASSWORD', 'FROM'];
+
+/**
+ * Mode par défaut sans MAIL_TRANSPORT ni SMTP_HOST : le SMTP partagé du serveur, seulement en
+ * production sur la base réelle (un serveur de test ou une copie de la base n'envoie jamais).
+ */
+function autoMode(env) {
+  const realDb = (env.DB_FILE || 'dig.sqlite') === 'dig.sqlite';
+  if (env.NODE_ENV !== 'production' || !realDb) return 'off';
+  if (String(env.ACCOUNT_MAIL_SHARED_SMTP || '').trim() === '0') return 'off';
+  return 'shared';
+}
+
+/** Adresse nue d'un expéditeur (« Nom <a@b.be> » ou « a@b.be ») ou null. */
+function bareAddress(from) {
+  const m = /<?([^<>\s@"]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})>?\s*$/.exec(String(from || '').trim());
+  return m ? m[1] : null;
+}
+
+/**
+ * Plafond global d'envois sur 24 h glissantes (#43) : au-delà, l'envoi échoue (EQUOTA) sans
+ * contacter le serveur SMTP. Compteur en mémoire, remis à zéro au redémarrage (volume bêta).
+ */
+function withDailyCap(deliver, env, now = () => Date.now()) {
+  const max = Math.max(0, parseInt(env.MAIL_DAILY_MAX, 10) || 150);
+  const sent = [];
+  let warned = 0;
+  return async (msg) => {
+    const t = now();
+    while (sent.length && sent[0] <= t - 24 * 3600 * 1000) sent.shift();
+    if (sent.length >= max) {
+      if (t - warned > 3600 * 1000) { warned = t; console.error(`[mail] plafond de ${max} e-mails de compte / 24 h atteint : envois suspendus`); }
+      throw Object.assign(new Error('plafond journalier d\'e-mails atteint'), { code: 'EQUOTA' });
+    }
+    sent.push(t);
+    return deliver(msg);
+  };
 }
 
 /** Domaine de l'adresse d'expédition (« DIG! <dig@exemple.be> » → « exemple.be »). */
@@ -236,4 +330,4 @@ function compose(kind, { to, username, lang, arg }) {
   return { to, subject: tpl.subject, text: tpl.text(username, arg) };
 }
 
-module.exports = { createMailer, resolvePublicBaseUrl, compose, pickLang, senderDomain, smtpErrorSummary };
+module.exports = { createMailer, resolvePublicBaseUrl, compose, pickLang, senderDomain, smtpErrorSummary, autoMode, bareAddress, withDailyCap };

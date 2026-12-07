@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-07-recuperation-compte-email",
+  "ticket": 43,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "✉️",
+  "link": "settings",
+  "audience": "registered",
+  "titles": {
+    "fr": "Mot de passe oublié ? Récupère ton compte par e-mail",
+    "en": "Forgot your password? Recover your account by email",
+    "nl": "Wachtwoord vergeten? Herstel je account per e-mail",
+    "es": "¿Olvidaste tu contraseña? Recupera tu cuenta por correo"
+  },
+  "summaries": {
+    "fr": "Sur l'écran de connexion, « Mot de passe oublié ? » t'envoie un lien pour choisir un nouveau mot de passe. Ta progression, tes collections et tes bonus restent intacts. Confirme ton adresse dans Paramètres → Compte pour sécuriser ton compte.",
+    "en": "On the sign-in screen, \"Forgot your password?\" sends you a link to choose a new password. Your progress, collections and bonuses stay intact. Confirm your address in Settings → Account to secure your account.",
+    "nl": "Op het inlogscherm stuurt \"Wachtwoord vergeten?\" je een link om een nieuw wachtwoord te kiezen. Je voortgang, collecties en bonussen blijven behouden. Bevestig je adres in Instellingen → Account om je account te beveiligen.",
+    "es": "En la pantalla de inicio de sesión, «¿Has olvidado la contraseña?» te envía un enlace para elegir una nueva contraseña. Tu progreso, tus colecciones y tus bonificaciones se conservan. Confirma tu correo en Ajustes → Cuenta para proteger tu cuenta."
+  }
+}
