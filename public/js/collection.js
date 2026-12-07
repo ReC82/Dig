@@ -235,7 +235,10 @@ const Collection = {
     for (const f of Array.isArray(list) ? list : []) {
       if (!f || typeof f.itemId !== 'string' || GameState.collection.includes(f.itemId)) continue;
       this.add(f.itemId);
-      out.push(this.getById(f.itemId) || { id: f.itemId, names: f.names || null, icon: f.icon || '❔' });
+      // Objet absent du catalogue local (pas encore rechargé) : données envoyées par le serveur (#120 : fenêtre de découverte)
+      out.push(this.getById(f.itemId) || { id: f.itemId, names: f.names || null, icon: f.icon || '❔',
+        image: typeof f.image === 'string' ? f.image : null, rarity: typeof f.rarity === 'string' ? f.rarity : 'commun',
+        seriesId: typeof f.seriesId === 'string' ? f.seriesId : undefined });
     }
     return out;
   },
