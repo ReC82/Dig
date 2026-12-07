@@ -328,7 +328,7 @@ test('routes : administration protégée, aperçu et simulateur sans écriture',
   assert.strictEqual((await call('PUT', '/api/admin/missions/draft/missions/autre', { mission: gems })).status, 400, 'identifiant incohérent');
   const prev = await call('POST', '/api/admin/missions/preview', { mission: gems });
   assert.strictEqual(prev.status, 200);
-  assert.deepStrictEqual(prev.body.rows.map(r => r.profile.depth), [20, 100, 250, 500]);
+  assert.deepStrictEqual(prev.body.rows.map(r => r.profile.depth), [20, 100, 250, 500, 439]);
   assert.strictEqual(prev.body.rows[0].ok, false, 'pas de gemme à 20 m');
   assert.ok(prev.body.rows[1].ok);
   const sim = await call('POST', '/api/admin/missions/simulate', { source: 'proposal', days: 2, start: '2026-11-05', profiles: [{ id: 'debutant' }, { id: 'avance' }] });

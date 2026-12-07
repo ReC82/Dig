@@ -15254,13 +15254,16 @@ const MQ_SRC_REASON = {
   pilot: 'compte listé dans le pilote',
   off: 'activation désactivée : tout le monde garde les missions du navigateur',
   not_pilot: 'joueur non autorisé au pilote (compte absent de la liste)',
+  scheduled: 'mise en service pour tous programmée au prochain reset : missions du navigateur jusque-là',
 };
 let _mqPilots = null;    // sélecteur des comptes pilotes (pastilles)
 let _mqInspect = null;   // { id, username } du joueur choisi pour l'inspection
 
 function mqRenderActivation(data) {
   const st = data.settings;
-  document.getElementById('mq-act-state').textContent = `— ${MQ_ACT_LABELS[st.mode] ?? st.mode}${st.mode === 'pilot' ? ` (${st.pilots.length} compte(s))` : ''}`;
+  document.getElementById('mq-act-state').textContent = st.scheduled
+    ? `— actif pour tous à partir du ${String(st.onFrom).split('-').reverse().join('/')} à 00:00 (Bruxelles) ; d'ici là, chacun garde ses missions du jour`
+    : `— ${MQ_ACT_LABELS[st.mode] ?? st.mode}${st.mode === 'pilot' ? ` (${st.pilots.length} compte(s))` : ''}`;
   document.getElementById('mq-act-mode').value = st.mode;
   if (!_mqPilots) {
     _mqPilots = evTesterPicker(document.getElementById('mq-act-pilots'), {
@@ -15273,7 +15276,7 @@ function mqRenderActivation(data) {
   ul.textContent = '';
   for (const e of data.audit) {
     const d = e.details ?? {};
-    ul.appendChild(aiEl('li', {}, `${admBrussels(e.createdAt)} — ${d.from ?? '?'} → ${d.to ?? '?'}${d.pilots ? ` · pilotes : ${d.pilots.join(', ') || 'aucun'}` : ''}${d.note ? ` · « ${d.note} »` : ''}`));
+    ul.appendChild(aiEl('li', {}, `${admBrussels(e.createdAt)} — ${d.from ?? '?'} → ${d.to ?? '?'}${d.onFrom ? ` (dès le ${d.onFrom})` : ''}${d.pilots ? ` · pilotes : ${d.pilots.join(', ') || 'aucun'}` : ''}${d.note ? ` · « ${d.note} »` : ''}`));
   }
   if (!data.audit.length) ul.appendChild(aiEl('li', { class: 'muted' }, 'Aucun changement : désactivé depuis l\'origine.'));
   const notice = document.getElementById('mq-live');

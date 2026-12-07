@@ -8,8 +8,13 @@ async function admOpenTab(page, tab) {
   const btn = page.locator(`.tab-btn[data-tab="${tab}"]`);
   if (!(await btn.isVisible())) {
     const menu = page.locator('#nav-menu-btn');
-    if (await menu.isVisible() && await menu.getAttribute('aria-expanded') !== 'true') await menu.click();
-    if (!(await btn.isVisible())) await page.locator(`.nav-group:has(.tab-btn[data-tab="${tab}"]) .nav-group-btn`).click();
+    const group = page.locator(`.nav-group:has(.tab-btn[data-tab="${tab}"]) .nav-group-btn`);
+    if (await menu.isVisible() && await menu.getAttribute('aria-expanded') !== 'true') {
+      await menu.click();
+      // Menu en cours d'ouverture : attendre qu'il soit affiché avant de juger le groupe (essai instable en 390 px, #68)
+      await group.waitFor({ state: 'visible' });
+    }
+    if (!(await btn.isVisible())) await group.click();
   }
   await btn.click();
 }
