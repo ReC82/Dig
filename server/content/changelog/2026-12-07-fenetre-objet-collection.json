@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-07-fenetre-objet-collection",
+  "ticket": 120,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔍",
+  "link": "collection",
+  "audience": "all",
+  "titles": {
+    "fr": "Le problème des objets de collection découverts sans fenêtre est corrigé",
+    "en": "The issue of collection items found without a pop-up is fixed",
+    "nl": "Het probleem van collectiestukken gevonden zonder venster is opgelost",
+    "es": "Corregido el problema de los objetos de colección hallados sin ventana"
+  },
+  "summaries": {
+    "fr": "Quand tu trouves un objet de la collection de la semaine, une fenêtre s'ouvre maintenant comme pour les souvenirs d'événement : image, nom, rareté, collection et ta progression. Appuie sur « Continuer » pour reprendre le minage.",
+    "en": "When you find an item from the weekly collection, a window now opens just like for event souvenirs: image, name, rarity, collection and your progress. Press “Continue” to get back to digging.",
+    "nl": "Als je een stuk van de collectie van de week vindt, opent er nu een venster zoals bij de aandenkens van evenementen: afbeelding, naam, zeldzaamheid, collectie en je voortgang. Druk op „Verder” om verder te graven.",
+    "es": "Cuando encuentras un objeto de la colección de la semana, ahora se abre una ventana como con los recuerdos de eventos: imagen, nombre, rareza, colección y tu progreso. Pulsa «Continuar» para seguir cavando."
+  }
+}

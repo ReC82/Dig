@@ -2344,6 +2344,41 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "collection.disc_commun": {
+   "text": "Nuovo oggetto da collezione!",
+   "src": "ec6b206ae8c3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #120, relu)",
+   "at": "2026-12-07T11:09:55.879Z"
+  },
+  "collection.disc_keep": {
+   "text": "Conservato nella tua Collezione, per sempre.",
+   "src": "8eb2f4192042",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #120, relu)",
+   "at": "2026-12-07T11:09:55.879Z"
+  },
+  "collection.disc_keep_progress": {
+   "text": "Conservato nella tua Collezione, per sempre · {n}/{total} oggetti di questa collezione.",
+   "src": "fdccfd6212b4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #120, relu)",
+   "at": "2026-12-07T11:09:55.879Z"
+  },
+  "collection.disc_peu_commun": {
+   "text": "Bel ritrovamento!",
+   "src": "33591844c366",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #120, relu)",
+   "at": "2026-12-07T11:09:55.879Z"
+  },
+  "collection.disc_series": {
+   "text": "Collezione: {name}",
+   "src": "0d40d5312c39",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #120, relu)",
+   "at": "2026-12-07T11:09:55.879Z"
+  },
   "collection.found_before": {
    "text": "Trovato prima che si registrassero le date",
    "src": "564eba33fc10",

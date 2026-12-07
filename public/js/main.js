@@ -1295,6 +1295,8 @@ const _discQueue = [];
 const DISC_KICKER = { commun: 'events.disc_commun', 'peu-commun': 'events.disc_peu_commun', rare: 'events.disc_rare',
   epique: 'events.disc_epique', legendaire: 'events.disc_legendaire' };
 const _discSeen = new Set();
+// Objets de collection (#120) : « Nouvel objet de collection ! » pour commun / peu commun, puis mêmes titres que les souvenirs
+const COL_KICKER = { ...DISC_KICKER, commun: 'collection.disc_commun', 'peu-commun': 'collection.disc_peu_commun' };
 let _discCur = null;
 let _discOpener = null;
 
@@ -1303,6 +1305,15 @@ function discoveryOpen() { return !!_discCur; }
 function _queueDiscoveries(list) {
   for (const d of list || []) {
     if (!d || typeof d !== 'object') continue;
+    if (d.kind === 'collection') {
+      // Objet de collection (#120) : acquisition déjà faite dans la sauvegarde (Collection.add / addServerFinds),
+      // une fenêtre par objet et par page ; rien à acquitter côté serveur (un seul exemplaire, jamais redonné).
+      const key = `col:${d.itemId}`;
+      if (typeof d.itemId !== 'string' || _discSeen.has(key)) continue;
+      _discSeen.add(key);
+      _discQueue.push(d);
+      continue;
+    }
     const id = d.discoveryId;
     if (!d.preview && (!Number.isSafeInteger(id) || _discSeen.has(id))) continue;
     if (!d.preview) {
@@ -1312,7 +1323,15 @@ function _queueDiscoveries(list) {
     }
     _discQueue.push(d);
   }
+  if (_discCur) _discMoreText();   // fenêtre déjà ouverte (#120) : « Encore N découverte(s) » tenu à jour
   _showNextDiscovery();
+}
+
+function _discMoreText() {
+  const more = document.getElementById('discovery-more');
+  if (!more) return;
+  more.hidden = !_discQueue.length;
+  more.textContent = _discQueue.length ? t('events.disc_more', { n: _discQueue.length }) : '';
 }
 
 // ── Bonus des souvenirs possédés (#81, décision du propriétaire du 04/12) ──────
@@ -1389,11 +1408,12 @@ function _showNextDiscovery() {
   _discCur = d;
   const $ = id => document.getElementById(id);
   const rarity = Object.prototype.hasOwnProperty.call(DISC_KICKER, d.rarity) ? d.rarity : 'commun';
-  const name = _badgeText(d.names) || d.itemId || '';
+  const col = d.kind === 'collection';
+  const name = col ? d.name : (_badgeText(d.names) || d.itemId || '');
   $('discovery-inner').className = `disc-rarity-${rarity}`;
   $('discovery-preview').hidden = !d.preview;
   $('discovery-preview').textContent = d.preview ? t('events.disc_preview') : '';
-  $('discovery-kicker').textContent = `✨ ${t(DISC_KICKER[rarity])}`;
+  $('discovery-kicker').textContent = `✨ ${t(col ? COL_KICKER[rarity] : DISC_KICKER[rarity])}`;
   const art = $('discovery-art');
   art.textContent = '';
   if (typeof d.image === 'string' && /^\/[^/]/.test(d.image)) {   // image publiée (chemin du site) ; sinon l'emoji
@@ -1407,15 +1427,16 @@ function _showNextDiscovery() {
   badge.textContent = t('rarity.' + rarity.replace('-', '_'));
   $('discovery-rarity').replaceChildren(badge);
   $('discovery-title').textContent = name;
-  $('discovery-event').textContent = t('events.disc_event', { name: `${d.eventIcon || '🎉'} ${_badgeText(d.eventNames)}` });
-  $('discovery-desc').textContent = _badgeText(d.descs) || '';
+  $('discovery-event').textContent = col ? t('collection.disc_series', { name: d.seriesLabel })
+    : t('events.disc_event', { name: `${d.eventIcon || '🎉'} ${_badgeText(d.eventNames)}` });
+  $('discovery-desc').textContent = col ? d.story : (_badgeText(d.descs) || '');
   // Bonus #81 débloqué (décision du propriétaire du 05/12) : effet réel envoyé par le serveur (même source que la
   // fiche Collection), condition jour/matériau, valeur et état à cet instant ; double #93 → ne multiplie pas l'effet.
   const bonusBox = $('discovery-bonus');
   bonusBox.textContent = '';
   bonusBox.hidden = true;
   const dup = d.duplicate && d.qty > 1;
-  if (d.bonus && typeof MicroBonus !== 'undefined') {
+  if (!col && d.bonus && typeof MicroBonus !== 'undefined') {
     const lang = I18n.getCurrent();
     let effect = '', state = null;
     try { effect = MicroBonus.describe({ ...d.bonus, extras: null }, lang); state = MicroBonus.stateAt(d.bonus, Date.now(), lang); } catch (_) { effect = ''; }
@@ -1446,9 +1467,9 @@ function _showNextDiscovery() {
       bonusBox.hidden = false;
     }
   }
-  $('discovery-note').textContent = dup ? t(bonusBox.hidden ? 'events.disc_dup' : 'events.disc_dup_short', { n: d.qty }) : t('events.disc_keep');
-  $('discovery-more').hidden = !_discQueue.length;
-  $('discovery-more').textContent = _discQueue.length ? t('events.disc_more', { n: _discQueue.length }) : '';
+  $('discovery-note').textContent = col ? t(d.total > 0 ? 'collection.disc_keep_progress' : 'collection.disc_keep', { n: d.owned, total: d.total })
+    : dup ? t(bonusBox.hidden ? 'events.disc_dup' : 'events.disc_dup_short', { n: d.qty }) : t('events.disc_keep');
+  _discMoreText();
   const close = $('btn-discovery-close');
   close.textContent = t('events.disc_continue');
   close.onclick = _closeDiscovery;
@@ -1469,12 +1490,34 @@ function _closeDiscovery() {
   const modal = document.getElementById('discovery-modal');
   modal.hidden = true;
   _discCur = null;
-  if (!d.preview) _apiFetch('POST', '/api/me/event-discoveries/ack', { ids: [d.discoveryId] }).catch(() => {});   // échec : représentée au prochain chargement
+  if (!d.preview && d.kind !== 'collection') _apiFetch('POST', '/api/me/event-discoveries/ack', { ids: [d.discoveryId] }).catch(() => {});   // échec : représentée au prochain chargement
   if (_discQueue.length) { setTimeout(_showNextDiscovery, 200); return; }
   const back = _discOpener;
   _discOpener = null;
   if (back && typeof back.focus === 'function' && document.contains(back)) back.focus();
   if (isViewActive('collection')) renderEvents({ force: true });
+}
+
+/**
+ * Objet de collection trouvé (#120, retour du propriétaire du 07/12) → même fenêtre que les souvenirs
+ * d'événement : image, nom, rareté, collection/saison, progression de la série. Appelé seulement après
+ * l'ajout réel (Collection.tryDrop / addServerFinds / coffre : objet absent avant, un seul exemplaire) ;
+ * données figées à cet instant (catalogue rechargé ensuite : sans effet sur la fenêtre ouverte).
+ * @returns {boolean} true si la fenêtre est (ou sera) présentée
+ */
+function _queueCollectionDiscovery(find) {
+  if (!find || typeof find.id !== 'string' || typeof document === 'undefined' || !document.getElementById('discovery-modal')) return false;
+  const series = Collection.seriesOf(find);
+  const season = series && series.seasonId != null ? Collection.SEASONS[series.seasonId] : null;
+  const items = series ? Collection.FINDS.filter(f => (f.seriesId || 'origines') === series.id && (f.active !== false || GameState.collection.includes(f.id))) : [];
+  _queueDiscoveries([{
+    kind: 'collection', itemId: find.id, name: Collection.displayName(find), story: Collection.story(find) || '',
+    icon: String(find.icon || '❔').slice(0, 16), image: typeof find.image === 'string' ? find.image : null,
+    rarity: typeof find.rarity === 'string' ? find.rarity : 'commun',
+    seriesLabel: `${(series && series.icon) || '📦'} ${Collection.seriesName(series)}${season && season.name ? ' · ' + season.name : ''}`,
+    owned: items.filter(f => GameState.collection.includes(f.id)).length, total: items.length,
+  }]);
+  return true;
 }
 
 /** Aperçu admin (?apercu-decouverte=1#apercu=…) : objet préparé par le panel, passé dans le fragment d'URL ; rien n'est envoyé au serveur. */
@@ -6898,7 +6941,9 @@ function handleQuestsCompleted(completed) {
 }
 
 function handleFindDrop(find) {
-  showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', { cat: 'mine' });
+  // #120 : fenêtre de découverte (comme les souvenirs d'événement) + ligne du Journal ; repli toast sans fenêtre
+  if (_queueCollectionDiscovery(find)) _logMineEvent('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', `find:${find.id}`);
+  else showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', { cat: 'mine' });
   // #39-N : objet d'une série rangée aux archives (origines…) → archives dépliées pour le retrouver
   const known = find && Collection.getById(find.id);
   const sid = known ? (known.seriesId || 'origines') : null;

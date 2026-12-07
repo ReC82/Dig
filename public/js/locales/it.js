@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1521/1521 textes. Absents → français. */
+/* Italian (preview) : 1526/1526 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -362,6 +362,11 @@ I18n.registerLocale("it", {
   "archives_count": "{n} oggetto/i tuoi",
   "archives_hint": "La Collezione delle origini e le collezioni delle stagioni passate. Gli oggetti trovati restano tuoi.",
   "close": "Chiudi",
+  "disc_commun": "Nuovo oggetto da collezione!",
+  "disc_keep": "Conservato nella tua Collezione, per sempre.",
+  "disc_keep_progress": "Conservato nella tua Collezione, per sempre · {n}/{total} oggetti di questa collezione.",
+  "disc_peu_commun": "Bel ritrovamento!",
+  "disc_series": "Collezione: {name}",
   "found_before": "Trovato prima che si registrassero le date",
   "found_on": "Trovato il {date}",
   "month_hint": "Oggetti degli eventi del mese, indipendenti dalle collezioni settimanali.",
