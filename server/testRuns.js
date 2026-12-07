@@ -62,6 +62,9 @@ const STATE_TABLES = [
   { name: 'monthly_event_cursors',  scope: 'user' },
   { name: 'souvenir_copies',        scope: 'user' },   // #93 : exemplaires supplémentaires (doubles, reçus)
   { name: 'souvenir_inventory_versions', scope: 'user' },
+  // #119 : statut Pionnier de l'Early Access, archivé et restauré avec son badge (player_badges) ; après une remise
+  // à zéro, le compte redevient Pionnier à son premier bloc manuel validé, comme un nouveau joueur (si encore ouvert)
+  { name: 'early_access_pioneers',  scope: 'user' },
 ];
 /** Suivis à une ligne par joueur liés à une saison : restaurés seulement pour la saison active. */
 const SEASON_TRACKERS = new Set(['player_click_tracking', 'player_depth_tracking', 'badge_tracking']);

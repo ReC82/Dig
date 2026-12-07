@@ -28,6 +28,10 @@ const pity    = require('../server/collectionPity');
 const dec     = require('../server/collectionDecisions');
 
 db.initDb();
+// Le scénario se joue AVANT la semaine W50 : depuis le 07/12/2026, initDb crée la saison active de la semaine
+// en cours (= W50), qui rendrait la série visible d'emblée. Saison auto déplacée en W49 (date figée, #119).
+db.getDb().prepare(`UPDATE seasons SET name = 'Saison 49-2026', start_at = '2026-11-30 00:00:00', end_at = '2026-12-06 23:59:59'
+  WHERE start_at >= '2026-12-07' AND start_at < '2026-12-14'`).run();
 catalog.init();
 pity.init();
 const conn = () => db.getDb();

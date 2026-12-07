@@ -1227,6 +1227,13 @@
    "by": "claude-opus-5-5 (session #38, relu)",
    "at": "2026-11-04T15:31:00.481Z"
   },
+  "badges.cond.early_access": {
+   "text": "Giocare durante l'Early Access",
+   "src": "829cdacb7d9a",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #119, relu)",
+   "at": "2026-12-07T00:23:31.533Z"
+  },
   "badges.cond.manual_blocks": {
    "text": "Blocchi rotti a mano ≥ {n}",
    "src": "b6a6e7018edc",
@@ -5396,6 +5403,13 @@
    "by": "claude-opus-5-5 (session #108, relu)",
    "at": "2026-12-06T10:49:12.720Z"
   },
+  "hud.p_chip_pioneer": {
+   "text": "Pioniere",
+   "src": "9f261ba078d8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #119, relu)",
+   "at": "2026-12-07T00:23:31.533Z"
+  },
   "hud.p_chip_relics": {
    "text": "Reliquie",
    "src": "fb214b3eef03",
@@ -5514,6 +5528,20 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #108, relu)",
    "at": "2026-12-06T05:43:27.793Z"
+  },
+  "hud.p_pioneer": {
+   "text": "Pioniere (Early Access)",
+   "src": "6df971c71dbd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #119, relu)",
+   "at": "2026-12-07T00:23:31.533Z"
+  },
+  "hud.p_pioneer_help": {
+   "text": "Stato di Pioniere dell'accesso anticipato: +0,5 danni a ogni colpo di piccone a mano, in ogni stagione. Non si somma da una stagione all'altra e non vale per l'Auto-Dig né per il piccone smussato.",
+   "src": "2bd34f29c0cd",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #119, relu)",
+   "at": "2026-12-07T00:23:31.533Z"
   },
   "hud.p_regen": {
    "text": "Ricarica",
@@ -6802,6 +6830,27 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #107, relu)",
    "at": "2026-12-06T04:55:27.999Z"
+  },
+  "pcard.pioneer_awarded": {
+   "text": "🌟 Sei un Pioniere di Dig! Distintivo permanente, nome in evidenza e +0,5 danni per colpo.",
+   "src": "1c1c4538964b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #119, relu)",
+   "at": "2026-12-07T00:23:31.533Z"
+  },
+  "pcard.pioneer_since": {
+   "text": "🌟 Pioniere dal {date}",
+   "src": "53370136a943",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #119, relu)",
+   "at": "2026-12-07T00:23:31.533Z"
+  },
+  "pcard.pioneer_tag": {
+   "text": "Pioniere dell'Early Access",
+   "src": "9ac63f3f2223",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #119, relu)",
+   "at": "2026-12-07T00:23:31.533Z"
   },
   "pcard.r_autodig_bonus": {
    "text": "+{v} danni/s con Auto-Dig",

@@ -4926,3 +4926,12 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .season-arch-detail .last-mine { margin: 0 0 4px; font-weight: 600; }
 .season-year > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 4px; font-weight: 700; }
 .season-year[open] > summary { margin-bottom: 4px; }
+
+/* ── Pionnier de l'Early Access (#119) : pseudo distinctif ─────────────────────
+   Cyan clair #67e8f9 : contraste 11,8:1 sur --surface (#1a1a2e) et 9,2:1 sur la ligne « moi » dorée (WCAG AAA) ;
+   l'étoile et le libellé lu par les lecteurs d'écran portent l'information sans dépendre de la couleur. */
+:root { --pioneer: #67e8f9; }
+.pioneer-name { color: var(--pioneer); font-weight: 700; }
+.pioneer-star { margin-left: 0.2em; font-size: 0.85em; }
+.pcard-pioneer { color: var(--pioneer); font-size: 0.8rem; font-weight: 600; margin-top: 2px; }
+.hud-chip-pioneer { border-color: rgba(103,232,249,0.45); color: var(--pioneer); }

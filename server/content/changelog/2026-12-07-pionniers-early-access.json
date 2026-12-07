@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-07-pionniers-early-access",
+  "ticket": 119,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌟",
+  "link": "season",
+  "audience": "registered",
+  "titles": {
+    "fr": "Pionniers de Dig : badge permanent, pseudo distinctif et +0,5 dégât",
+    "en": "Dig Pioneers: permanent badge, distinctive name and +0.5 damage",
+    "nl": "Pioniers van Dig: blijvende badge, opvallende naam en +0,5 schade",
+    "es": "Pioneros de Dig: insignia permanente, nombre destacado y +0,5 de daño"
+  },
+  "summaries": {
+    "fr": "Merci de creuser pendant l'accès anticipé ! Dès ton premier bloc cassé à la main avec ton compte, tu deviens Pionnier : un badge qui reste pour toujours, ton pseudo en couleur avec 🌟 dans le classement et +0,5 dégât par coup de pioche, à chaque saison.",
+    "en": "Thanks for digging during Early Access! From your first block broken by hand with your account, you become a Pioneer: a badge that stays forever, your name in colour with 🌟 in the ranking and +0.5 damage per pickaxe hit, every season.",
+    "nl": "Bedankt om te graven tijdens de Early Access! Vanaf je eerste blok met de hand gebroken met je account word je Pionier: een badge die altijd blijft, je naam in kleur met 🌟 in het klassement en +0,5 schade per houw, elk seizoen.",
+    "es": "¡Gracias por cavar durante el acceso anticipado! Desde tu primer bloque roto a mano con tu cuenta, eres Pionero: una insignia para siempre, tu nombre en color con 🌟 en la clasificación y +0,5 de daño por golpe de pico, cada temporada."
+  }
+}

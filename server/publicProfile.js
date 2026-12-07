@@ -209,6 +209,7 @@ function _bonuses(userId, data, nowMs) {
     enabled: fp.enabled === true,
     souvenirs: { types: souvenirTypes, ..._sums(souvenirs, nowMs) },
     trophies: _sums(trophies, nowMs),
+    pioneer: _sums(list.filter(b => b.source && b.source.pioneer), nowMs),   // +0,5 dégât de l'Early Access (#119)
     chargesActive: !!chargesOn,
     relics,
   };
@@ -252,6 +253,8 @@ function build(userId, { nowMs = Date.now(), useCache = true } = {}) {
     username: user.username,
     memberSince: user.created_at ? String(user.created_at).slice(0, 10) : null,
     level: null,   // aucun niveau global n'existe dans le jeu : rien n'est inventé (#107)
+    // Pionnier de l'Early Access (#119) : pseudo distinctif, « depuis » seulement (jamais la source ni l'admin)
+    pioneer: _safe('pioneer', () => require('./earlyAccess').publicStatus(userId)),
     season,
     hidden: [...hidden],
   };

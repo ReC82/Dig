@@ -3783,6 +3783,28 @@
       <details class="mb-fold"><summary>Attributions récentes et journal</summary><div style="overflow-x:auto"><table><thead><tr><th>Date (UTC)</th><th>Joueur</th><th>Collection</th><th>Source</th><th>Fragments</th></tr></thead><tbody id="wt-recent"></tbody></table></div><p class="muted" style="font-size:0.78rem" id="wt-log"></p></details>
       <p id="wt-msg" class="hidden"></p>
     </div>
+    <!-- #119 : statut Pionnier de l'Early Access — badge permanent, pseudo distinctif, +0,5 dégât par coup manuel. -->
+    <div class="overview-card" id="ea-card">
+      <h3 class="overview-card-title">🌟 Early Access — Pionniers</h3>
+      <p id="ea-status" class="contest-banner"></p>
+      <p><button class="btn btn-outline" id="btn-ea-toggle" type="button">…</button> <button class="btn btn-outline" id="btn-ea-bonus" type="button">…</button></p>
+      <p class="muted" style="font-size:0.8rem">Attributions OFF : plus aucun nouveau pionnier. Bonus OFF : arrêt d'urgence du +0,5 dégât (au plus tard 10 min après). Dans les deux cas, le statut, le badge et le pseudo distinctif déjà obtenus restent acquis.</p>
+      <div class="mb-row">
+        <label>Fin de l'Early Access (heure de Bruxelles, vide = pas de date)<br><input type="datetime-local" id="ea-ends"></label>
+        <label>Blocs manuels validés requis (1 à 100 000)<br><input type="number" id="ea-min" min="1" max="100000" step="1" style="width:7em"></label>
+        <button class="btn" id="btn-ea-save" type="button">Enregistrer</button>
+        <button class="btn btn-outline" id="btn-ea-audit" type="button">🔎 Aperçu des éligibles (lecture seule)</button>
+      </div>
+      <div class="mb-row">
+        <label>Ajouter un participant oublié (pseudo exact)<br><input type="text" id="ea-grant" maxlength="20" autocomplete="off"></label>
+        <button class="btn btn-outline" id="btn-ea-grant" type="button">🌟 Rendre pionnier</button>
+      </div>
+      <p class="muted" style="font-size:0.8rem" id="ea-rules"></p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Bonus étudié</th><th>Débutant (pioche 1)</th><th>Moyen (pioche 3)</th><th>Haut niveau (pioche 10)</th><th>Pire cas (pioche 1 à 100 m)</th></tr></thead><tbody id="ea-sim"></tbody></table></div>
+      <p class="muted" style="font-size:0.78rem">% de blocs détruits en plus à nombre de coups manuels égal (avance au classement à effort égal) — simulateur #81, moteur réel.</p>
+      <details class="mb-fold"><summary>Pionniers et journal</summary><div style="overflow-x:auto"><table><thead><tr><th>Date (UTC)</th><th>Joueur</th><th>Source</th><th>Blocs manuels</th><th>Saison</th></tr></thead><tbody id="ea-recent"></tbody></table></div><p class="muted" style="font-size:0.78rem" id="ea-log"></p></details>
+      <p id="ea-msg" class="hidden"></p>
+    </div>
     <!-- #103 : décembre festif — neige légère et blocs festifs rares à 1 fragment garanti (serveur seul). -->
     <div class="overview-card" id="fv-card">
       <h3 class="overview-card-title">🎄 Décembre festif : neige et blocs festifs</h3>

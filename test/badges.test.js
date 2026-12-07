@@ -304,12 +304,14 @@ test('HTTP : badge obtenu via /api/me/save, vue joueur, routes admin protégées
     await new Promise(r => setTimeout(r, 1100));
     const r1 = await send({ maxDepth: 4, manualBlocks: 3, manualClicks: 6, autoBlocks: 0 }, { terre_meuble: 3 });
     assert.ok(r1.ok);
-    assert.deepStrictEqual((r1.badgesEarned || []).map(b => b.id), ['http_terre'], JSON.stringify(r1));
+    // #119 : le premier bloc manuel validé fait aussi du compte un Pionnier de l'Early Access (badge système)
+    const own = r => (r.badgesEarned || []).map(b => b.id).filter(id => id !== 'pionnier');
+    assert.deepStrictEqual(own(r1), ['http_terre'], JSON.stringify(r1));
     const r2 = await send({ maxDepth: 4, manualBlocks: 3, manualClicks: 6, autoBlocks: 0 }, { terre_meuble: 3 });
-    assert.deepStrictEqual((r2.badgesEarned || []).map(b => b.id), ['http_terre'], 'non confirmée : renvoyée');
+    assert.deepStrictEqual(own(r2), ['http_terre'], 'non confirmée : renvoyée');
     assert.strictEqual((await fetch(`${BASE}/api/me/badges/seen`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"ids":["http_terre"]}' })).status, 401);
-    const seen = await fetch(`${BASE}/api/me/badges/seen`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ['http_terre'] }) });
-    assert.deepStrictEqual(await seen.json(), { ok: true, marked: 1 });
+    const seen = await fetch(`${BASE}/api/me/badges/seen`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ['http_terre', 'pionnier'] }) });
+    assert.deepStrictEqual(await seen.json(), { ok: true, marked: 2 });
     const r3 = await send({ maxDepth: 4, manualBlocks: 3, manualClicks: 6, autoBlocks: 0 }, { terre_meuble: 3 });
     assert.strictEqual(r3.badgesEarned, undefined, 'une seule attribution, une seule notification');
 

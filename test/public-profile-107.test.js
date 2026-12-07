@@ -227,7 +227,7 @@ test('confidentialité : aucune clé privée, aucune valeur sensible, sur une fi
   for (const k of FORBIDDEN_KEYS) assert.ok(!keys.has(k), `clé interdite « ${k} »`);
   const json = JSON.stringify(p);
   assert.doesNotMatch(json, /999001|999002|999003|REFSECRET|hash-secret|example\.invalid|999999/);
-  assert.deepStrictEqual(Object.keys(p).sort(), ['badges', 'bonuses', 'collections', 'hidden', 'id', 'level', 'lifetime', 'memberSince', 'pickaxe', 'season', 'username']);
+  assert.deepStrictEqual(Object.keys(p).sort(), ['badges', 'bonuses', 'collections', 'hidden', 'id', 'level', 'lifetime', 'memberSince', 'pickaxe', 'pioneer', 'season', 'username']);   // pioneer : #119
 });
 
 test('changement de pseudo : même identifiant, fiche à jour (après le cache court)', () => {

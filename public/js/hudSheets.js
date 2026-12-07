@@ -16,6 +16,9 @@ const HudSheets = (() => {
   const EPS = 1e-9;
   const SAFE = () => MicroBonus.SAFETY_BOUNDS;
   const isTrophy = b => !!(b && b.source && b.source.trophy);
+  /** Statut Pionnier de l'Early Access (#119) : +0,5 dégât par coup manuel, ligne à part (jamais « collection »). */
+  const isPioneer = b => !!(b && b.source && b.source.pioneer);
+  const isSouvenir = b => !isTrophy(b) && !isPioneer(b);
 
   /** Part d'une famille de bonus (souvenirs ou trophées) pour un effet, contre ce bloc, maintenant. */
   function _group(list, kind, block, nowMs, safeKey) {
@@ -47,10 +50,13 @@ const HudSheets = (() => {
     const list = Array.isArray(GameState.eventBonuses) ? GameState.eventBonuses : [];
     const ctx = { block, cap: GameState.eventBonusCaps?.damage, nowMs };
     const full = list.length ? MicroBonus.clickDamage(base, list, ctx) : base;
-    const souvenirs = _group(list.filter(b => !isTrophy(b)), 'damage_flat', block, nowMs, 'damage');
+    const souvenirs = _group(list.filter(isSouvenir), 'damage_flat', block, nowMs, 'damage');
     const trophies = _group(list.filter(isTrophy), 'damage_flat', block, nowMs, 'damage');
-    const raw = GameState.normAmount(souvenirs.value + trophies.value);
+    const pioneer = _group(list.filter(isPioneer), 'damage_flat', block, nowMs, 'damage');
+    const raw = GameState.normAmount(souvenirs.value + trophies.value + pioneer.value);
     const applied = GameState.normAmount(full - base);
+    // Part « collection » (souvenirs + trophées) du gain appliqué : le bonus Pionnier a sa propre ligne
+    const collApplied = GameState.normAmount(Math.max(0, applied - pioneer.value));
     let charges = null;
     let blunt = false;
     if (PickaxeCharges.isActive()) {
@@ -71,7 +77,7 @@ const HudSheets = (() => {
     return {
       level, effLevel, suspended, maxLevel: Upgrades.DEFS.find(d => d.id === 'pickaxe')?.maxLevel ?? null,
       levelDamage: effLevel, relicFlat, relics,
-      base, souvenirs, trophies, raw, applied, capped: raw > applied + EPS,
+      base, souvenirs, trophies, pioneer, raw, applied, collApplied, capped: raw > applied + EPS,
       full, total: blunt ? 1 : full, blunt, charges,
       hpReduction: GameState.relicBonuses?.hpReduction ?? 0,
       autodig: Upgrades.getAutoDigDamage(),
@@ -103,7 +109,7 @@ const HudSheets = (() => {
     const mult = Upgrades.getRewardMultiplier() * boostMult * dayMult;
     const list = Array.isArray(GameState.eventBonuses) ? GameState.eventBonuses : [];
     const pct = list.length ? MicroBonus.coinsPct(list, { block, cap: GameState.eventBonusCaps?.coinsPct, nowMs }) : 0;
-    const souvenirs = _group(list.filter(b => !isTrophy(b)), 'coins_pct', block, nowMs, 'coinsPct');
+    const souvenirs = _group(list.filter(isSouvenir), 'coins_pct', block, nowMs, 'coinsPct');
     const trophies = _group(list.filter(isTrophy), 'coins_pct', block, nowMs, 'coinsPct');
     const sub = Number.isSafeInteger(GameState.coinSub) ? GameState.coinSub : 0;
     let example = null;
@@ -236,7 +242,8 @@ const HudSheets = (() => {
     // ── Synthèse
     const chips = [`<span class="hud-chip">${esc(t('hud.p_chip_base'))} ${num(m.levelDamage)}</span>`];
     if (m.relicFlat > 0) chips.push(`<span class="hud-chip">${esc(t('hud.p_chip_relics'))} +${num(m.relicFlat)}</span>`);
-    if (m.applied > 0) chips.push(`<span class="hud-chip hud-chip-gold">✨ ${esc(t('hud.p_chip_coll'))} +${num(m.applied)}</span>`);
+    if (m.collApplied > 0) chips.push(`<span class="hud-chip hud-chip-gold">✨ ${esc(t('hud.p_chip_coll'))} +${num(m.collApplied)}</span>`);
+    if (m.pioneer.value > 0) chips.push(`<span class="hud-chip hud-chip-pioneer">🌟 ${esc(t('hud.p_chip_pioneer'))} +${num(m.pioneer.value)}</span>`);
     const unit = m.blockName ? t('hud.p_hero_block', { block: m.blockName }) : t('hud.p_hero');
     const hero = `<div class="hud-hero"><p class="hud-hero-lv">⛏ ${esc(t('hud.p_hero_lv', { n: m.level }))}${m.maxLevel ? ` ${muted(`/ ${esc(m.maxLevel)}`)}` : ''}</p>`
       + `<p class="hud-hero-dmg"><b class="hud-dmg">${num(m.total)}</b> <span>${esc(unit)}</span></p>`
@@ -254,7 +261,8 @@ const HudSheets = (() => {
       for (const r of m.relics) d.push(row(`${esc(r.icon)} ${esc(r.name)} ${muted(esc(t('stats.pickaxe_val', { n: r.level })))}`, `+${num(r.value)}`, 'hud-row-sub'));
     }
     d.push(row(esc(t('hud.p_base_total')), num(m.base), 'hud-row-sum'));
-    if (m.souvenirs.owned || m.trophies.owned) d.push(row(`✨ ${esc(t('hud.p_coll_active'))}`, `+${num(m.applied)}`));
+    if (m.souvenirs.owned || m.trophies.owned) d.push(row(`✨ ${esc(t('hud.p_coll_active'))}`, `+${num(m.collApplied)}`));
+    if (m.pioneer.owned) d.push(row(`🌟 ${esc(t('hud.p_pioneer'))}`, `+${num(m.pioneer.value)}`, '', ['pioneer', esc(t('hud.p_pioneer_help'))]));
     const totalLbl = m.blockName ? t('hud.p_total_block', { block: m.blockName }) : t('hud.p_total');
     d.push(row(`<b>${esc(totalLbl)}</b>`, `<b class="hud-dmg">${num(m.total)}</b>`, 'hud-row-total'));
     let dmg = `<ul class="hud-rows">${d.join('')}</ul>`;

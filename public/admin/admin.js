@@ -9611,6 +9611,7 @@ const BG_COND = {
   distinct_types: 'Types différents ≥ {n}', chests_opened: 'Coffres ouverts ≥ {n}', play_days: 'Jours de jeu ≥ {n}',
   blocks_of_family: '{block} ≥ {n}', manual_blocks: 'Blocs cassés à la main ≥ {n}', streak_days: 'Jours de suite ≥ {n}',
   seasons_played: 'Saisons classées ≥ {n}', season_podiums: 'Podiums ≥ {n}', season_wins: 'Saisons gagnées ≥ {n}',
+  early_access: 'Pionnier de l\'Early Access',
 };
 const BG_METRIC_FR = {
   max_depth: 'Profondeur maximale retenue par le serveur (mètres).',
@@ -9625,6 +9626,7 @@ const BG_METRIC_FR = {
   seasons_played: 'Saisons clôturées où le joueur figure au classement officiel figé (éligible, rang attribué).',
   season_podiums: 'Saisons clôturées terminées dans le top 3 du classement officiel figé.',
   season_wins: 'Saisons clôturées terminées à la 1re place du classement officiel figé.',
+  early_access: 'Statut Pionnier de l\'Early Access (#119), posé par le serveur seul (✨ Micro-bonus → 🌟 Early Access) : réglages, fin et ajouts manuels là-bas.',
 };
 const BG_FAMILY_FR = { terre: 'Terre', pierre: 'Pierre', minerai: 'Minerais', gemme: 'Gemmes' };
 const BG_STATUS = { active: 'actif', inactive: 'désactivé', archived: 'archivé' };
@@ -16417,6 +16419,7 @@ async function loadMicroBonus() {
   api('GET', '/api/admin/festive').then(fv => { if (fv.ok) renderFestive(fv.data); else adMessage('fv-msg', fv.data.error || 'Erreur lors du chargement.', false); });
   if (se.ok) renderSouvenirEffects(se.data); else adMessage('se-msg', se.data.error || 'Erreur lors du chargement.', false);
   if (wt.ok) renderWeeklyTrophies(wt.data); else adMessage('wt-msg', wt.data.error || 'Erreur lors du chargement.', false);
+  api('GET', '/api/admin/early-access').then(ea => { if (ea.ok) renderEarlyAccess(ea.data); else adMessage('ea-msg', ea.data.error || 'Erreur lors du chargement.', false); });
   if (sd.ok) renderSouvenirDuplicates(sd.data); else adMessage('sd-msg', sd.data.error || 'Erreur lors du chargement.', false);
   if (!r.ok) { adMessage('mb-msg', r.data.error || 'Erreur lors du chargement.', false); return; }
   renderMicroBonus(r.data);
@@ -16648,6 +16651,97 @@ document.getElementById('btn-wt-save').addEventListener('click', async () => {
 document.getElementById('btn-wt-audit').addEventListener('click', async () => {
   const { ok, data } = await api('POST', '/api/admin/weekly-trophies/audit', { dryRun: true });
   adMessage('wt-msg', ok ? `Contrôle (lecture seule) : ${data.scanned} sauvegarde(s), ${data.awarded.length} collection(s) complète(s) sans trophée, ${data.partial.length} à un objet près.` : (data.error || 'Erreur.'), ok);
+});
+// ── Early Access : statut Pionnier (#119) ──
+let _ea = null;
+const EA_SRC = { live: 'en jeu', retro: 'rattrapage', admin: 'ajout admin' };
+const EA_WHY = { not_enough_blocks: 'pas assez de blocs manuels validés', suspended: 'suspension anti-bot active' };
+/** ISO UTC → valeur datetime-local (heure de Bruxelles) et inversement. */
+function eaToLocal(iso) {
+  if (!iso) return '';
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(iso)).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+function eaFromLocal(v) {
+  if (!v) return '';
+  // Heure de Bruxelles saisie → UTC : décalage calculé à cette date (heure d'été / d'hiver)
+  const guess = new Date(`${v}:00Z`);
+  const shown = new Date(eaToLocal(guess.toISOString()) + ':00Z');
+  return new Date(guess.getTime() - (shown.getTime() - guess.getTime())).toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+function renderEarlyAccess(d) {
+  _ea = d;
+  const s = d.settings;
+  const end = s.endsAt ? `fin le ${eaToLocal(s.endsAt).replace('T', ' ')} (Bruxelles)` : 'sans date de fin (non fixée par le propriétaire)';
+  document.getElementById('ea-status').textContent = `${s.open ? '📅 Early Access OUVERT' : '📅 Early Access TERMINÉ'} — ${end} · `
+    + `${s.mode === 'on' ? '✅ attributions ACTIVES' : '⛔ attributions ARRÊTÉES'} · ${s.bonus === 'on' ? `✅ bonus ACTIF (${d.effectText})` : '⛔ bonus ARRÊTÉ'}. `
+    + `Pionniers : ${d.totals.pioneers} (en jeu ${d.totals.live}, rattrapage ${d.totals.retro}, admin ${d.totals.admin}) · éligibles pas encore pionniers : ${d.preview.eligible}.`;
+  const bt = document.getElementById('btn-ea-toggle');
+  bt.textContent = s.mode === 'on' ? '⛔ Arrêter les attributions (OFF)' : '✅ Réactiver les attributions (ON)';
+  const bb = document.getElementById('btn-ea-bonus');
+  bb.textContent = s.bonus === 'on' ? '⛔ Arrêter le bonus +0,5 (OFF)' : '✅ Réactiver le bonus +0,5 (ON)';
+  bb.className = s.bonus === 'on' ? 'btn btn-danger' : 'btn btn-primary';
+  document.getElementById('ea-ends').value = eaToLocal(s.endsAt);
+  document.getElementById('ea-min').value = String(s.minBlocks);
+  document.getElementById('ea-rules').textContent = `Règles : compte inscrit, au moins ${s.minBlocks} bloc(s) cassé(s) à la main et validé(s) par le serveur (toutes saisons, comme le classement), sans suspension anti-bot active, pendant l'Early Access ; `
+    + `joueurs existants inclus (rattrapage au démarrage) ; nouveaux participants en cours de saison : à leur première sauvegarde qui remplit les critères. Une seule attribution par compte (rejeu, F5, appareils : rien de plus). `
+    + `Bonus ${d.effectText}, coup manuel seulement (ni Auto-Dig ni pioche émoussée), valable à chaque saison, jamais multiplié par le nombre de saisons ; inclus dans le budget de dégâts anti-bot. Badge « ${d.badgeId} » (🎖 Badges). Version ${d.version}.`;
+  const sim = document.getElementById('ea-sim');
+  sim.textContent = '';
+  for (const r of d.simulation) {
+    const tr = document.createElement('tr');
+    mbCell(tr, `+${seFr(r.value)} dégât${r.validated ? ' ✅ validé' : ''}`);
+    for (const k of ['debutant', 'moyen', 'haut', 'pire']) { const p = r.profiles[k]; mbCell(tr, p ? `+${seFr(p.blocksPct)} % (dégâts +${seFr(p.dmgPct)} %)` : '—'); }
+    sim.appendChild(tr);
+  }
+  const tb = document.getElementById('ea-recent');
+  tb.textContent = '';
+  if (!d.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucun pionnier pour l\'instant.'); tb.appendChild(tr); }
+  for (const r of d.recent) {
+    const tr = document.createElement('tr');
+    mbCell(tr, r.awardedAt); mbCell(tr, r.username || `#${r.userId}`); mbCell(tr, EA_SRC[r.source] || r.source); mbCell(tr, String(r.manualBlocks)); mbCell(tr, r.seasonId == null ? '—' : String(r.seasonId));
+    tb.appendChild(tr);
+  }
+  document.getElementById('ea-log').textContent = d.log.slice(0, 10).map(l => `${l.createdAt} ${l.action}${l.actor ? ` (${l.actor})` : ''}${l.details ? ` ${JSON.stringify(l.details)}` : ''}`).join(' · ');
+}
+async function eaPut(body, okText) {
+  const { ok, data } = await api('PUT', '/api/admin/early-access/settings', body);
+  adMessage('ea-msg', ok ? okText : (data.error || 'Erreur.'), ok);
+  if (ok) renderEarlyAccess(data);
+}
+document.getElementById('btn-ea-toggle').addEventListener('click', async () => {
+  if (!_ea) return;
+  const to = _ea.settings.mode === 'on' ? 'off' : 'on';
+  if (!await admAsk(to === 'off' ? 'Arrêter les attributions Pionnier ?\nPlus aucun nouveau pionnier ; ceux qui le sont le restent.' : 'Réactiver les attributions Pionnier ?\nLes comptes éligibles deviennent pionniers à leur prochaine sauvegarde.')) return;
+  eaPut({ mode: to }, to === 'on' ? 'Attributions ACTIVES.' : 'Attributions ARRÊTÉES.');
+});
+document.getElementById('btn-ea-bonus').addEventListener('click', async () => {
+  if (!_ea) return;
+  const to = _ea.settings.bonus === 'on' ? 'off' : 'on';
+  if (!await admAsk(to === 'off' ? 'Arrêter le bonus +0,5 dégât des pionniers ?\nLe statut, le badge et le pseudo distinctif restent.' : 'Réactiver le bonus +0,5 dégât des pionniers ?')) return;
+  eaPut({ bonus: to }, to === 'on' ? 'Bonus ACTIF.' : 'Bonus ARRÊTÉ.');
+});
+document.getElementById('btn-ea-save').addEventListener('click', async () => {
+  if (!_ea) return;
+  const endsAt = eaFromLocal(document.getElementById('ea-ends').value);
+  const minBlocks = Number(document.getElementById('ea-min').value);
+  if (!Number.isInteger(minBlocks) || minBlocks < 1 || minBlocks > 100000) { adMessage('ea-msg', 'Blocs manuels validés : entier de 1 à 100 000.', false); return; }
+  if (!await admAsk(`Enregistrer ?\nFin de l'Early Access : ${endsAt ? `${document.getElementById('ea-ends').value.replace('T', ' ')} (Bruxelles)` : 'aucune date'}\nBlocs manuels validés requis : ${minBlocks}\nLes pionniers existants ne perdent jamais leur statut.`)) return;
+  eaPut({ endsAt, minBlocks }, 'Réglages enregistrés.');
+});
+document.getElementById('btn-ea-audit').addEventListener('click', async () => {
+  const { ok, data } = await api('POST', '/api/admin/early-access/audit', { dryRun: true });
+  const skipped = Object.entries(data.skipped || {}).map(([k, n]) => `${n} ${EA_WHY[k] || k}`).join(', ');
+  adMessage('ea-msg', ok ? `Aperçu (lecture seule) : ${data.scanned} compte(s) non pionnier(s), ${data.eligible} éligible(s)${data.sample?.length ? ` (${data.sample.slice(0, 10).map(x => x.username).join(', ')}${data.eligible > 10 ? '…' : ''})` : ''}${skipped ? ` ; écartés : ${skipped}` : ''}.` : (data.error || 'Erreur.'), ok);
+});
+document.getElementById('btn-ea-grant').addEventListener('click', async () => {
+  const username = document.getElementById('ea-grant').value.trim();
+  if (!username) { adMessage('ea-msg', 'Pseudo exact attendu.', false); return; }
+  if (!await admAsk(`Rendre « ${username} » pionnier ?\nBadge permanent, pseudo distinctif et +0,5 dégât ; journalisé, sans retrait automatique.`)) return;
+  const { ok, data } = await api('POST', '/api/admin/early-access/grant', { username });
+  adMessage('ea-msg', ok ? (data.already ? `« ${username} » était déjà pionnier.` : `« ${username} » est maintenant pionnier.`) : (data.error || 'Erreur.'), ok);
+  if (ok) { document.getElementById('ea-grant').value = ''; loadMicroBonus(); }
 });
 // ── Décembre festif (#103) : neige et blocs festifs à 1 fragment garanti ──
 let _fv = null;
