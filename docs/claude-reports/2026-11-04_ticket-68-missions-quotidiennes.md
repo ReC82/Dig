@@ -2,6 +2,141 @@
 
 Lien : https://github.com/ReC82/Dig/issues/68
 
+## Session du 07/12/2026, après-midi (DIGORCH) — recalibrage « 30 min », publication et mise en service pour TOUS au prochain reset
+
+**État réel : Déployé en production (SHA `bf86ae0`) — catalogue v2 publié, mode « Tous » programmé pour le 08/12/2026 à 00:00 (Bruxelles) ; en attente de recette.** Aujourd'hui, les joueurs gardent leurs missions du jour ; demain, les comptes inscrits reçoivent les missions graduées et le 🎁 Bonus du jour.
+
+### Origine
+[Décision du propriétaire du 07/12 à 12:11](https://github.com/ReC82/Dig/issues/68#issuecomment-7480156857) — « GO activation Early Access » :
+- principe validé : 5 à 7 missions graduées et adaptatives, bonus final **+10 % de pièces minées pendant 24 h** ;
+- publication et activation **pour tous** autorisées après tests, sans nouvelle validation intermédiaire ;
+- **réserve** : 15 % de chance de tout finir pour un joueur avancé qui joue 30 min, c'est trop peu. Recalibrer d'abord pour que **30 min de jeu manuel normal** suffisent (cible de travail 70–80 %), sans rendre les missions triviales ni dépendantes de drops rares, objectifs contrôlables ;
+- garder 24 h à partir de l'obtention, l'idempotence et les cumuls ; aucun nouveau type de bonus, aucun changement de classement ;
+- **préserver les missions déjà attribuées jusqu'au reset** ; non-régression #83, simulation et smoke-test ; coordonner #121.
+
+### Hypothèses (télémétrie de production, échantillons de sauvegarde anti-bot, lecture seule sur une copie)
+- **Blocs par 30 min de jeu actif** : environ 60 (1–50 m), 100 à 200 (50–250 m), environ 100 (250–400 m). **Référence retenue : 60 blocs**, c'est-à-dire le bas de la fourchette.
+- **Blocs cassés à la main** quand l'Auto-Dig travaille : 40 à 50 % des blocs à 250 m et plus. La simulation retient 40 blocs à la main sur 60 (ou 60 sur 60 sans Auto-Dig).
+- **Coffres, gemmes, minerais** : chances réelles du catalogue de blocs publié, à la profondeur et avec la Chance du joueur. Simulation Monte Carlo, bloc par bloc, sur 28 jours × 300 tirages par profil.
+
+### Changements (moteur des missions graduées)
+| Réglage | Avant (06/12) | Après (07/12) |
+|---|---|---|
+| Référence | journée de 60 blocs (débutant) / 100 blocs | **séance de 30 min = 60 blocs**, pour toutes les tranches |
+| Paliers (part de la référence) | 15 / 35 / 60 / 90 % | 15 / 35 / **55 / 75 %** → Défi « blocs / mètres » = **45** |
+| Coffres, gemmes, minerais | objectif réussi 3 fois sur 4 au stade du palier | objectif **atteint une fois sur deux au stade du palier ET dans 97 % des cas en fin de séance** ; **jamais en Défi** ; **3 au plus par jour** |
+| Blocs à la main | 100 % du travail du palier | **60 %** quand l'Auto-Dig travaille (100 % sinon) |
+| Récompenses | 5 % des pièces du travail demandé | **inchangé** (même règle, donc plus petites puisque le travail demandé est plus court) |
+| Bonus du jour | +10 % / 24 h, cumul #47 | **inchangé** |
+
+Autres changements :
+- Descriptions néerlandaises manquantes complétées (« Ouvrir des coffres », « Acheter des améliorations », « Trouver des gemmes »). Elles n'étaient remplies que si elles étaient vides ; avant, le jeu affichait le français.
+- Le simulateur admin a un profil **« Avancé, 30 min »** (439 m, niveau 15, 60 blocs). Il compte aussi les blocs à la main avec l'Auto-Dig.
+
+### Chiffres avant / après — chance de TOUT finir en 30 min (60 blocs, dont 40 à la main avec Auto-Dig)
+| Profil | Missions par jour (avant → après) | Chance de tout finir (avant → après) | Récompenses par jour (avant → après) |
+|---|---|---|---|
+| Débutant, premier jour (5 m) | 5 → 5 | 96 % → **99 %** | 331 → 246 💰 |
+| Débutant (20 m) | 5 → 5 | 96 % → **99 %** | 796 → 645 💰 |
+| Régulier (100 m) | 5,8 → 6 | 11 % → **99 %** | 18 738 → 8 749 💰 |
+| Avancé (250 m) | 5,8 → 5 | 7 % → **97 %** | 124 353 → 60 906 💰 |
+| **Niv. 15, 439 m (réserve du propriétaire)** | 6,4 → 6 | **5 % → 100 %** | 294 045 → 152 578 💰 (≈ 13 % des pièces de la séance) |
+| Très avancé (600 m) | 5,7 → 5 | 2 % → **99 %** | 471 379 → 234 093 💰 |
+
+- **Joueur plus lent** (48 blocs en 30 min, soit 80 % de la référence) : 93 à 98 %. À 42 blocs (70 %), le Défi de 45 blocs n'est plus atteint (18 à 50 %) : c'est voulu, sinon le Défi deviendrait trivial pour un joueur normal.
+- Le « 15 % » du 06/12 comptait tous les blocs comme manuels. Avec l'Auto-Dig, l'ancienne proposition tombait à 2–11 % pour les joueurs à 100 m et plus.
+- **Ce n'est pas trivial** :
+  - le Défi demande 45 blocs ou mètres (ou 490 000 💰 à 439 m) ;
+  - un joueur typique (≈ 100 blocs par 30 min) finit en 15 à 25 min ;
+  - un joueur lent (60 blocs) a besoin des 30 min.
+- **Profils réels** (7 sauvegardes de la saison en cours, copie de la production) : 5 à 6 missions par jour, chance de tout finir en 30 min ≥ 98 %, récompenses ≈ 5 à 10 % des pièces d'une séance, aucune gemme imposée.
+- Exemple pour un joueur de niveau 15 à 439 m :
+  - Facile : acheter 1 amélioration ;
+  - Intermédiaire : creuser 20 m, ouvrir 1 coffre ;
+  - Difficile : miner 11 minerais, gagner 490 000 pièces ;
+  - **Défi** : casser 45 blocs.
+- **Nombre de missions** : 5 à 6 par jour. Le 7e emplacement reste vide quand un joueur a toutes ses améliorations au maximum. On n'ajoute pas de doublon déguisé (une 3e mission « blocs ») ni de 4e tirage aléatoire, pour ne pas faire baisser la chance de tout finir.
+
+### Mise en service (décision écrite, appliquée une seule fois)
+- `server/missionsLive.js` → `OWNER_DECISIONS` (`issue68-graded-all-2026-12-07`) est appliqué au démarrage si l'état est bien : version 1 en vigueur, mode Désactivé, brouillon basé sur la v1. Il fait trois choses :
+  1. il charge la proposition recalibrée **dans le brouillon existant**, ce qui garde les 6 images de missions appliquées le 05–06/11 ;
+  2. il **publie la version 2** avec la note de décision ;
+  3. il met le mode sur **« Tous » à partir du prochain jour de Bruxelles** (nouveau réglage `on_from`, ajout d'une clé dans `mission_live_settings`).
+- **Aujourd'hui, rien ne change pour les joueurs** : chacun garde ses 3 missions du navigateur et ce qu'il a déjà réclamé. À **minuit (Bruxelles)**, les comptes inscrits reçoivent les missions graduées du serveur et la tuile 🎁. Les invités gardent les missions du navigateur, comme avant.
+- La décision est consignée dans `admin_config_decisions` et dans le journal d'activation. Elle n'est **jamais rejouée** : un retour en Désactivé ou un retour à la version 1 depuis le panel reste acquis.
+- Un changement de mode depuis le panel s'applique tout de suite et efface la programmation.
+- L'admin affiche : « actif pour tous à partir du 08/12/2026 à 00:00 (Bruxelles) ; d'ici là, chacun garde ses missions du jour ».
+- Pilote (compte 2) inchangé. Bonus « trois missions » toujours désactivé.
+
+### Tests
+- **Unitaires** : nouveau `test/missions-recalibration-68.test.js` (5 tests).
+  - ≥ 80 % de chances de tout finir en 60 blocs pour 5 profils ; Défi entre 40 et 45 blocs ; aucun tirage aléatoire en Défi ; 3 tirages aléatoires au plus.
+  - Blocs à la main avec l'Auto-Dig ; objectif aléatoire sûr à 97 %.
+  - Décision : publication avec images conservées ; « Tous » programmé ; aujourd'hui rien n'est attribué ni modifié pour un joueur qui a déjà ses missions du navigateur ; après minuit, missions graduées + 🎁 ; jamais rejouée ; ignorée si l'état a changé ; un réglage du panel efface la programmation.
+  - Textes NL complétés sans rien écraser.
+  - `test/mission-catalog.test.js` adapté (nouveau profil du simulateur, textes vides complétés).
+- **Suite complète** : `npm test` **1404/1404** sur la branche (`0a38ec2`) et sur `develop` (`bf86ae0`). Sans fichier de clé IA : **1404/1404** sur la release `bf86ae0`.
+- **Navigateur** (Chromium, base jetable, port 3101) :
+  - `missions-graded.e2e.js` **OK** : FR en 1280, 390 et 320 (6 missions graduées, tuile verrouillée → dernière réclamation → « encore 24 h 00 », ligne 🎁 de la fiche Pièces, « 💰 185 × 🎁 1,1 = 💰 204 », F5 sans seconde attribution) ; EN/NL/ES en 390.
+  - **#83** `missions-live.e2e.js` : plusieurs passages complets OK (pilote → réclamation → F5 → rejeu sans crédit → Désactivé → « Réclamé » → ancienne page refusée 409, solde inchangé). **Aucun double crédit constaté.** Certains passages ont échoué sur des **attentes de l'outil d'essai** : un message « Enregistré » resté de l'étape précédente, le menu admin en 390 px pas encore ouvert, un bouton redessiné pendant le clic. Les deux premières sont corrigées (`missions-live.e2e.js`, `_admin-nav.js`) ; la troisième reste une instabilité connue de l'essai. Sur `develop` sans ce ticket : 4/4.
+- **Répétition sur une copie de la production** (`NODE_ENV=production`, port 3122) : journal `[missions] Décision issue68-graded-all-2026-12-07 : {"publishedVersion":1,"mode":"off","draftBasedOn":1} → {"publishedVersion":2,"mode":"on","onFrom":"2026-12-08"}`. La v2 a 8 missions, dont les 6 avec leurs images ; la rotation est graduée sur 60 blocs ; le bonus est 10 % / 24 h ; le brouillon est vidé. Empreintes **identiques** avant et après pour `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, `daily_mission_days`, `daily_mission_claims` et `daily_mission_bonus`.
+
+### Déploiement
+- **Release** `bf86ae0` (`develop`) : `npm test` **1404/1404** sur le SHA exact.
+- **Avant** : répétition sur copie de la base de production depuis la release (`NODE_ENV=production`, port 3122) : `/health` ok, version `1.0.0+bf86ae0`, décision appliquée, empreintes identiques, copie supprimée. Aucune génération IA en cours (dernière à 13:28 UTC, déploiement à 13:38 UTC).
+- `main` avancé de `b942079` à `bf86ae0`, puis `scripts/deploy.sh` de la release. Sauvegarde vérifiée : `~/backups/dig/dig-20261207-143803-pre-deploy-bf86ae0.sqlite`.
+- **Après** :
+  - les deux domaines répondent 200 avec `/api/version` = `1.0.0+bf86ae0` ;
+  - le journal affiche la décision appliquée, sans erreur ; `quick_check` ok ;
+  - les comptes de lignes des tables joueurs sont identiques à la sauvegarde ;
+  - `mission_live_settings` : mode `on`, `on_from` = `2026-12-08`, pilotes `[2]` ;
+  - catalogue v2 : 8 missions dont 6 avec image, bonus 10 % / 24 h, séance de 60 blocs ; brouillon vidé.
+- **Essai Chromium en invité, en production** (390 et 1280) : « Missions : 0 / 3 », 3 cartes, aucune erreur de page. Aujourd'hui, le jeu est donc inchangé.
+- **Retour arrière** :
+  - sans redéploiement : admin 🎯 Missions → Activation → **Désactivé** (immédiat), et si besoin « Retour à la version 1 » ;
+  - code : `git -C /home/ubuntu/Dig reset --keep b942079` puis redémarrage. Dans ce cas, le réglage `on_from` est ignoré par l'ancien code : le mode `on` s'appliquerait **tout de suite**. Il faut donc d'abord repasser en Désactivé depuis le panel.
+- **Tests sans fichier de clé IA** sur la release (`HOME=$(mktemp -d) npm test`) : **1404/1404**.
+- **CI GitHub Actions** (#111) : toutes **success**.
+  - branche `0a38ec2` : https://github.com/ReC82/Dig/actions/runs/47828671233
+  - `develop` `bf86ae0` : https://github.com/ReC82/Dig/actions/runs/47830466992
+  - `main` `bf86ae0` : https://github.com/ReC82/Dig/actions/runs/47832695654
+
+### Changelog joueur
+`server/content/changelog/2026-12-08-missions-graduees-bonus-du-jour.json` : « Missions du jour : de Facile à Défi, et un 🎁 Bonus du jour » (feature, major, comptes inscrits, onglet Quotidien, FR/EN/NL/ES).
+- `availableAt` = **2026-12-07T23:00:00Z** (minuit à Bruxelles) : l'annonce ne paraît qu'à la mise en service réelle.
+- Si le mode est remis sur Désactivé avant minuit, il faut aussi **dépublier** l'annonce (📰 Actualités).
+
+### #121 (« Bientôt ») — coordination
+#121 n'est pas encore livré : il n'existe aucune annonce « Bientôt ». **Les missions graduées et le 🎁 Bonus du jour ne doivent pas y figurer** : ils sont actifs dès le 08/12.
+
+### Test fonctionnel à faire par le propriétaire (après minuit, 10 min)
+1. **Aujourd'hui** : /admin/ → 🎯 Missions.
+   - Version **2** en vigueur.
+   - Activation : « actif pour tous à partir du 08/12/2026 à 00:00 ».
+   - Côté jeu, l'onglet Quotidien est inchangé (3 missions).
+2. **Après minuit** (Ctrl+F5) → Quotidien.
+   - Attendu : « Missions : 0 / 5 » à « 0 / 6 », avec pastilles Facile → Défi, et la tuile 🎁 verrouillée.
+   - Sur ton compte (≈ 439 m), le Défi demande environ 45 blocs ou mètres.
+3. Joue environ 30 min normalement, puis réclame tout.
+   - Attendu : la tuile 🎁 affiche « +10 % … encore 24 h », la récompense d'un bloc montre « × 🎁 1,1 » et la fiche Pièces a la ligne 🎁.
+   - F5 : aucune seconde attribution.
+4. Cloche → « Quoi de neuf ? » : l'annonce des missions graduées est visible à partir de minuit.
+5. **Arrêt d'urgence** :
+   - 🎯 Missions → Activation → **Désactivé** : effet immédiat ; les bonus déjà obtenus vont à leur terme ;
+   - et/ou « Retour à la version 1 ».
+
+**Classement : Après lancement** (engagement quotidien ; ne bloque pas le MVP).
+
+### Décisions demandées au propriétaire
+Aucune décision n'est nécessaire pour la mise en service. Réglages ouverts, à ajuster plus tard dans l'admin si tu le souhaites :
+1. **Récompenses** : elles ont baissé d'environ 25 à 50 %, car elles suivent toujours la règle « 5 % des pièces du travail demandé » et le travail est plus court. Pour retrouver les montants du 06/12, passe la part de récompense de 0,05 à environ 0,09 (🎯 Missions → Rotation → Paliers). Recommandation : garder 0,05 pendant la phase de test.
+2. **Variété des bonus** (puissance de pioche, etc.) : rien n'est prévu dans le code au-delà du réglage `dayBoost` versionné. À spécifier le moment venu.
+
+### Reste à faire
+- Recette après minuit.
+- Mesurer en production la complétion réelle (inspection d'un joueur, table `daily_mission_bonus`) après quelques jours et ajuster les paliers si besoin.
+- Les blocs « événement » ne comptent toujours pas dans « minerais ».
+
 ## Session du 06/12/2026, soir (DIGORCH) — missions graduées 5 à 7 par jour + 🎁 Bonus du jour (capacité livrée, chiffres proposés, rien d'activé)
 
 **État réel : Déployé en production (SHA `a8c7206`), en attente de décision du propriétaire.** Le moteur serveur des missions reste en mode **Désactivé** (pilote : compte 2). Le catalogue publié reste la **v1** (3 missions par jour). Les missions graduées et le bonus du jour sont **prêts mais pas actifs** : ils n'existent que dans « Charger la proposition ». Aucun joueur n'a reçu de bonus (table `daily_mission_bonus` vide). Seul l'**affichage compact** de l'onglet Quotidien est visible par tous dès maintenant.
