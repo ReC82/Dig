@@ -140,7 +140,11 @@ sans décision). « Unités » = total des matériaux crédités.
 - Simulateur exécuté (200 saisons par profil, 20 heures par équipement) ; aucun accès réseau ni base.
 - Lecture seule d'une copie de la base de production (agrégats, aucune donnée personnelle reprise ;
   copie supprimée) ; vérification de l'annonce 🔜 n° 56.
-- `npm test` complet sur `develop` : voir la section Livraison ci-dessous.
+- `npm test` complet sur `develop` fusionné (`da761fc`) : **1 421 / 1 421 réussis** ; tests du simulateur
+  (#52 + #49) relancés sans fichier de clé IA (`HOME` temporaire) : 13 / 13.
+- **SHA sur `develop` : `da761fc`** (branche `docs/52-inventaire-ressources-v2`, commit `9a35c06`).
+- Reproduire : dans un worktree, `npm ci`, puis `node tools/balance/resource-sim.js --runs 200` et
+  `node --test test/resource-sim-52.test.js`.
 - **Impact sur les données des joueurs : aucun.**
 
 ### 7. Déploiement
