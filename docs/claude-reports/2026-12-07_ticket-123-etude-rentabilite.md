@@ -263,3 +263,10 @@ Rien dans ce ticket d'étude. Les suites éventuelles (télémétrie, arbre de v
 - [Paddle — tarifs](https://paddle.com/pricing) · [Paddle vs Stripe](https://www.paddle.com/stripe-vs-paddle)
 - [Stripe — tarifs EEE (mise à jour 2023)](https://support.stripe.com/questions/pricing-updates-for-businesses-based-in-the-european-economic-area-(eea)) · [Stripe — tarifs](https://stripe.com/en-DE/pricing)
 - Conformité : reprise de l'analyse de `2026-11-06_ticket-85-lot-fragments-euros.md` § 7.
+
+## Intégration (07/12/2026)
+
+- Branche `docs/123-etude-rentabilite` (`0e59b6a`), **SHA sur `develop` : `54bc047`** (fusion `--no-ff` ; `develop` n'avait pas bougé depuis la base `aad4b9d`, l'arbre fusionné est celui testé).
+- Tests locaux : `npm test` complet **1 421 / 1 421** sur la branche ; `node scripts/check-player-changelog.js` : 38 entrées valides ; simulation `--runs 200` exécutée (≈ 98 s).
+- GitHub Actions : voir le commentaire du ticket (`node scripts/ci-status.js 54bc047`).
+- Production : inchangée (`1c2ac39`), aucun déploiement nécessaire (aucun fichier servi aux joueurs).
