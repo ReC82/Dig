@@ -18,7 +18,7 @@
  * mineur), Auto-Dig = un coup par seconde, 0,35 s d'animation par bloc détruit, popup bloquante
  * sur un coffre de la mine (1,5 s en jeu actif ; onglet ouvert sans joueur : l'Auto-Dig attend
  * le prochain passage du joueur). Gains hors ligne de main.js (computeOfflineGains, 4 h max).
- * Bouton « bonus » (pub simulée, ×2 pendant 2 min toutes les 5 min) si `ad: true`.
+ * Bouton « bonus » (pub simulée, ×2 pendant 2 min toutes les 5 min) si `ad: true` (multiplicateur `adMult` facultatif, étude VIP #123).
  * Le temps de rupture d'un bloc est calculé directement (dégâts/s), pas clic par clic.
  *
  * Lancer : node tools/balance/economy-sim.js               (rapport Markdown, 10 000 saisons/profil)
@@ -427,7 +427,7 @@ function mine(p, s, rules, o, random, { seconds, cps, now, chestWait, ad, played
   if (cps > 0) s.m.sessStart = now;
   let t = now;
   while (t < end) {
-    if (ad && t >= s.adNext) { setBoost(s, AD_BOOST.mult, AD_BOOST.seconds, t); s.adNext = t + AD_COOLDOWN_S; }
+    if (ad && t >= s.adNext) { setBoost(s, o.adMult ?? AD_BOOST.mult, AD_BOOST.seconds, t); s.adNext = t + AD_COOLDOWN_S; }
     const luckPct = relicValue(p, 'cracked_lens');
     const odds = oddsAt(s.depth, s.luck, luckPct);
     const type = sample(odds.type, random());
