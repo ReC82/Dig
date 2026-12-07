@@ -117,11 +117,30 @@ const TYPES = {
 const TIERS = {
   easy:      { label: 'Facile',        share: 0.15, rank: 1 },
   mid:       { label: 'Intermédiaire', share: 0.35, rank: 2 },
-  hard:      { label: 'Difficile',     share: 0.6,  rank: 3 },
-  challenge: { label: 'Défi',          share: 0.9,  rank: 4 },
+  hard:      { label: 'Difficile',     share: 0.55, rank: 3 },
+  // 07/12 (recalibrage demandé par le propriétaire : « 30 min de jeu manuel normal » doivent suffire, avancés
+  // compris) : Défi 0,9 → 0,85 d'une SÉANCE de référence de 30 min (rotation.dayBlocks = 60 blocs).
+  challenge: { label: 'Défi',          share: 0.75, rank: 4 },
 };
-/** Seuil de réussite d'un objectif aléatoire (coffres, gemmes, minerais) : P(compteur ≥ objectif) ≥ 75 %. */
+/** Seuil de réussite d'un objectif aléatoire sur le travail du palier (règle du 06/12, sans séance de référence). */
 const RANDOM_CONFIDENCE = 0.75;
+/**
+ * Objectif aléatoire (coffres, gemmes, minerais) depuis le 07/12 : le plus grand objectif à la fois
+ *   - atteint au moins une fois sur deux au stade du palier (part de la séance : c'est ce qui fait sa difficulté) ;
+ *   - et atteint dans au moins 97 % des cas à la fin de la séance de référence de 30 min.
+ * La chance de TOUT finir est le produit des chances de chaque mission : 97 % × 3 au plus ≈ 91 %.
+ */
+const RANDOM_TIER_MEDIAN = 0.5;
+const RANDOM_SESSION_CONFIDENCE = 0.97;
+/** Missions à tirage aléatoire : au plus 2 par jour, jamais en Défi (07/12 : « privilégier les objectifs contrôlables »). */
+const RANDOM_TYPES = new Set(['open_chests', 'find_gems', 'mine_ores']);
+const MAX_RANDOM = 3;
+/**
+ * Blocs cassés À LA MAIN (compteur #73) : avec l'Auto-Dig, une partie des blocs de la séance part à l'Auto-Dig.
+ * Télémétrie de production (07/12, échantillons de sauvegarde de 250 m et plus) : 40 à 50 % des blocs cassés à la
+ * main ; 60 % retenu pour l'objectif (calculé sur le travail du palier, plus court que la séance), 100 % sans Auto-Dig.
+ */
+const MANUAL_SHARE_WITH_AUTODIG = 0.6;
 /** « Acheter des améliorations » ne dépend pas du minage : seulement Facile (1) et Intermédiaire (2). */
 const UPGRADE_TIER_TARGET = { easy: 1, mid: 2 };
 
@@ -238,14 +257,15 @@ function originMissions() {
  */
 const PROPOSAL = {
   // 06/12 (demande du propriétaire) : 5 à 7 missions graduées selon la profondeur, objectifs calculés pour le
-  // profil réel ; journée de référence 120 blocs (télémétrie : 107 à 170 blocs par jour de jeu chez les joueurs
-  // actifs, 60 à 100 retenus pour ne jamais exiger une longue séance) ; récompense = 5 % des pièces que rapporte le
-// travail demandé (chiffres : rapport #68 du 06/12).
-  // Journée de référence par tranche : 60 blocs pour un débutant (séance courte, blocs tendres), 100 ensuite :
-  // le Défi (90 %) = 54 puis 90 blocs, soit environ 30 à 40 min de jeu actif (130 à 200 m/h, rapport #49).
-  rotation: { mode: 'adaptive', perDay: 7, maxPerCategory: 3, repeatDays: 2, repeatFactor: 0.25, perPlayer: true, dayBlocks: 100, timezone: 'Europe/Brussels',
+  // profil réel ; récompense = 5 % des pièces que rapporte le travail demandé (chiffres : rapport #68 du 06/12).
+  // 07/12 (GO du propriétaire, réserve « 30 min de jeu manuel normal doivent suffire, avancés compris ») : la
+  // référence n'est plus une journée (60 puis 100 blocs) mais une SÉANCE de 30 min = 60 blocs pour toutes les
+  // tranches (télémétrie de production : 60 à 100 blocs par 30 min de jeu actif selon la profondeur ; 60 = bas de
+  // la fourchette). Défi = 85 % de la séance (51 blocs), tirages aléatoires à 95 %, au plus 2, jamais en Défi.
+  // Simulation (rapport #68 du 07/12) : chance de tout finir en 30 min ≥ 80 % pour chaque profil.
+  rotation: { mode: 'adaptive', perDay: 7, maxPerCategory: 3, repeatDays: 2, repeatFactor: 0.25, perPlayer: true, dayBlocks: 60, timezone: 'Europe/Brussels',
     graded: { rewardShare: 0.05, bands: [
-      { fromDepth: 1, dayBlocks: 60, tiers: ['easy', 'easy', 'mid', 'hard', 'challenge'] },
+      { fromDepth: 1, tiers: ['easy', 'easy', 'mid', 'hard', 'challenge'] },
       { fromDepth: 100, tiers: ['easy', 'easy', 'mid', 'mid', 'hard', 'challenge'] },
       { fromDepth: 250, tiers: ['easy', 'easy', 'mid', 'mid', 'hard', 'hard', 'challenge'] },
     ] } },
@@ -264,6 +284,12 @@ const PROPOSAL = {
       weight: 8, minAccountDays: 0, maxAccountDays: null, bands: [{ fromDepth: 1, targets: [3, 5, 10, 20] }],
       reward: { coinsPerUnit: 30, gems: 0, gemsFromTarget: 1 } },
   ],
+  // 07/12 : descriptions manquantes du catalogue d'origine (vides : le jeu affichait le français) ; seulement si vides
+  fillDescs: {
+    open_chests:  { nl: '{t} kist(en) openen' },
+    buy_upgrades: { nl: '{t} upgrade(s) kopen' },
+    find_gems:    { nl: '{t} edelsteen/edelstenen vinden' },
+  },
   // Bonus trois missions proposé le 05/11 (chiffres : rapport #68) — désactivé jusqu'à validation
   setBonus: { enabled: false, bands: [
     { fromDepth: 1, coins: 300, gems: 1 }, { fromDepth: 50, coins: 2000, gems: 1 },
@@ -289,6 +315,8 @@ const PROFILES = [
   { id: 'regulier', label: 'Régulier', depth: 100, accountDays: 14, blocksPerDay: 120, upgrades: { pickaxe: 8, luck: 4, bag: 5, autodig: 2, fragment_shop: 2 } },
   { id: 'avance', label: 'Avancé', depth: 250, accountDays: 60, blocksPerDay: 170, upgrades: { pickaxe: 15, luck: 12, bag: 12, autodig: 6, fragment_shop: 10 } },
   { id: 'tres_avance', label: 'Très avancé', depth: 500, accountDays: 120, blocksPerDay: 160, upgrades: { pickaxe: 15, luck: 12, bag: 12, autodig: 6, fragment_shop: 10 } },
+  // 07/12 (réserve du propriétaire) : joueur avancé (niv. 15, 439 m) qui ne joue que 30 min = 60 blocs (bas de la télémétrie)
+  { id: 'avance_30min', label: 'Avancé, 30 min', depth: 439, accountDays: 40, blocksPerDay: 60, upgrades: { pickaxe: 15, luck: 12, bag: 12, autodig: 4, fragment_shop: 0 } },
 ];
 /** Niveaux maximaux d'achat comptés par « Acheter des améliorations » (public/js/upgrades.js). */
 const UPGRADE_MAX = { pickaxe: 15, luck: 12, bag: 12, autodig: 6, fragment_shop: 10 };
@@ -387,7 +415,7 @@ function publishedIds() {
  * étape B). OFF par défaut ; le mode `pilot` ne concerne que des comptes listés (pas le manifeste d'icônes).
  */
 function isLive() {
-  try { return require('./missionsLive').getMode() === 'on'; } catch (_) { return false; }
+  try { return require('./missionsLive').onForAll(); } catch (_) { return false; }
 }
 
 // ── Validation ────────────────────────────────────────────────────────────────
@@ -732,6 +760,10 @@ function loadProposalIntoDraft() {
       const p = PROPOSAL.missions[m.id];
       if (p) Object.assign(m, JSON.parse(JSON.stringify(p)));
     }
+    // Textes manquants (07/12) : complétés seulement s'ils sont vides (une traduction saisie dans le panel est gardée)
+    for (const m of draft.missions) {
+      for (const [lang, txt] of Object.entries(PROPOSAL.fillDescs[m.id] ?? {})) if (!String(m.descs?.[lang] ?? '').trim()) m.descs = { ...m.descs, [lang]: txt };
+    }
     // Missions à compteur serveur (06/12) : ajoutées si absentes (une mission déjà présente garde ses textes et son image)
     const added = [];
     for (const nm of PROPOSAL.newMissions) {
@@ -1022,7 +1054,7 @@ function _nice(n) {
  *     chances réelles du catalogue de blocs publié à la profondeur et à la Chance du joueur) ;
  *   - améliorations : Facile 1, Intermédiaire 2 (jamais plus que les niveaux restants), aucun palier plus haut.
  */
-function gradedTarget(type, tier, profile, exp) {
+function gradedTarget(type, tier, profile, exp, session = null) {
   const def = TYPES[type];
   if (!def) return null;
   if (type === 'buy_upgrades') {
@@ -1030,13 +1062,19 @@ function gradedTarget(type, tier, profile, exp) {
     return t && _remainingUpgrades(profile) >= t ? t : null;
   }
   let n = null;
-  if (type === 'break_blocks' || type === 'break_manual' || type === 'depth_gain') n = _nice(exp.blocks);
+  if (type === 'break_blocks' || type === 'depth_gain') n = _nice(exp.blocks);
+  else if (type === 'break_manual') n = _nice(exp.blocks * ((profile.upgrades?.autodig ?? 0) > 0 ? MANUAL_SHARE_WITH_AUTODIG : 1));
   else if (type === 'earn_coins') n = exp.coins > 0 ? _nice(exp.coins * 0.8) : null;
   else {
     const lambda = _expectedCount(type, exp);
     if (!(lambda > 0)) return null;
     let k = 0;
-    while (k < def.cap && _poissonAtLeast(lambda, k + 1) >= RANDOM_CONFIDENCE) k++;
+    if (session) {
+      const lambdaS = _expectedCount(type, session);
+      while (k < def.cap && _poissonAtLeast(lambda, k + 1) >= RANDOM_TIER_MEDIAN && _poissonAtLeast(lambdaS, k + 1) >= RANDOM_SESSION_CONFIDENCE) k++;
+    } else {
+      while (k < def.cap && _poissonAtLeast(lambda, k + 1) >= RANDOM_CONFIDENCE) k++;
+    }
     n = k || null;
   }
   return n == null ? null : Math.min(n, def.cap);
@@ -1073,6 +1111,7 @@ function _planGraded(catalog, { date, profile, playerKey, history }) {
     (ids.includes(id) ? f * rotation.repeatFactor ** ((rotation.repeatDays - k) / rotation.repeatDays) : f), 1);
   const expBy = {};
   for (const t of new Set(tiers)) expBy[t] = expectedPerDay(profile, Math.max(1, Math.round(refBlocks * TIERS[t].share)));
+  const session = expectedPerDay(profile, refBlocks);   // séance de référence entière (objectifs aléatoires, 07/12)
   const excluded = [];
   const base = [];
   for (const m of missions) {
@@ -1104,10 +1143,13 @@ function _planGraded(catalog, { date, profile, playerKey, history }) {
     if (picked[i]) continue;
     if (pass === 'extra_block' && picked.filter(Boolean).length >= minCount) break;
     const blockLike = [...used].filter(id => BLOCK_LIKE.has(base.find(p => p.m.id === id)?.m.type)).length;
+    const randomUsed = [...used].filter(id => RANDOM_TYPES.has(base.find(p => p.m.id === id)?.m.type)).length;
     let cand = base.filter(p => !used.has(p.m.id)
+        // Tirages aléatoires (07/12) : jamais en Défi, au plus MAX_RANDOM par jour, quelle que soit la passe
+        && (!RANDOM_TYPES.has(p.m.type) || (t !== 'challenge' && randomUsed < MAX_RANDOM))
         && (pass !== 'strict' || (perCat[p.m.category] ?? 0) < rotation.maxPerCategory)
         && (!BLOCK_LIKE.has(p.m.type) || blockLike < MAX_BLOCK_LIKE || pass === 'extra_block'))
-      .map(p => ({ ...p, target: gradedTarget(p.m.type, t, profile, expBy[t]) })).filter(p => p.target != null);
+      .map(p => ({ ...p, target: gradedTarget(p.m.type, t, profile, expBy[t], session) })).filter(p => p.target != null);
     if (!cand.length) continue;
     if (!cand.some(p => p.w > 0)) cand = cand.map(p => ({ ...p, w: p.m.weight * 0.01 }));
     const total = cand.reduce((s2, p) => s2 + p.w, 0);
@@ -1178,7 +1220,9 @@ function simulate({ source = 'draft', profiles = PROFILES, days = 7, start = nul
         const prev = new Set(history[0] ?? []);
         const rows = missions.map(x => {
           const m = cat.missions.find(y => y.id === x.id);
-          const expected = x.type === 'buy_upgrades' ? Math.min(_remainingUpgrades(profile), 3) : _expectedCount(x.type, activity);
+          // Blocs à la main : avec l'Auto-Dig, seule une part des blocs de l'activité (MANUAL_SHARE_WITH_AUTODIG, 07/12)
+          const expected = x.type === 'buy_upgrades' ? Math.min(_remainingUpgrades(profile), 3)
+            : x.type === 'break_manual' && (profile.upgrades?.autodig ?? 0) > 0 ? _round(activity.blocks * MANUAL_SHARE_WITH_AUTODIG) : _expectedCount(x.type, activity);
           const done = expected != null && expected >= x.target;
           // Chance de réussite : loi de Poisson pour les compteurs aléatoires, sinon 0 ou 1
           const random = ['open_chests', 'find_gems', 'mine_ores'].includes(x.type);
@@ -1255,9 +1299,10 @@ function previewMission(input, { rotation = null } = {}) {
       const targets = e.ok ? e.targets : [];
       // Rotation graduée (06/12) : objectif et récompense à chaque palier pour ce profil (null = pas à ce palier)
       const tiers = adaptive.graded ? Object.keys(TIERS).map(t => {
-        const exp = expectedPerDay(profile, Math.max(1, Math.round((gradedBand(adaptive, profile.depth)?.dayBlocks ?? adaptive.dayBlocks) * TIERS[t].share)));
+        const ref = gradedBand(adaptive, profile.depth)?.dayBlocks ?? adaptive.dayBlocks;
+        const exp = expectedPerDay(profile, Math.max(1, Math.round(ref * TIERS[t].share)));
         const reachable = e.band && !(e.reason && /profondeur|aucun bloc|compte|archivée/.test(e.reason));
-        const target = reachable ? gradedTarget(m.type, t, profile, exp) : null;
+        const target = reachable ? gradedTarget(m.type, t, profile, exp, expectedPerDay(profile, ref)) : null;
         return { tier: t, label: TIERS[t].label, target, reward: target == null ? null : gradedReward(m, target, t, exp, adaptive.graded.rewardShare) };
       }) : null;
       return { profile: { id: profile.id, label: profile.label, depth: profile.depth, accountDays: profile.accountDays }, ok: e.ok, reason: e.reason ?? null,

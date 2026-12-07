@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-08-missions-graduees-bonus-du-jour",
+  "ticket": 68,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🎁",
+  "availableAt": "2026-12-07T23:00:00Z",
+  "link": "daily",
+  "audience": "registered",
+  "titles": {
+    "fr": "Missions du jour : de Facile à Défi, et un 🎁 Bonus du jour",
+    "en": "Daily missions: from Easy to Challenge, plus a 🎁 Daily bonus",
+    "nl": "Dagmissies: van Makkelijk tot Uitdaging, plus een 🎁 Dagbonus",
+    "es": "Misiones del día: de Fácil a Reto, y un 🎁 Bonus del día"
+  },
+  "summaries": {
+    "fr": "Chaque jour, 5 à 7 missions adaptées à ta progression, de Facile à Défi : une demi-heure de jeu suffit pour tout finir. Réclame-les toutes pour obtenir le 🎁 Bonus du jour : +10 % de pièces en minant pendant 24 h.",
+    "en": "Every day, 5 to 7 missions matched to your progress, from Easy to Challenge: half an hour of play is enough to finish them all. Claim them all to get the 🎁 Daily bonus: +10% coins from mining for 24 h.",
+    "nl": "Elke dag 5 tot 7 missies op jouw niveau, van Makkelijk tot Uitdaging: een halfuur spelen is genoeg om ze allemaal te halen. Claim ze allemaal voor de 🎁 Dagbonus: +10% munten bij het graven, 24 uur lang.",
+    "es": "Cada día, de 5 a 7 misiones adaptadas a tu progreso, de Fácil a Reto: media hora de juego basta para completarlas todas. Reclámalas todas para conseguir el 🎁 Bonus del día: +10 % de monedas al minar durante 24 h."
+  }
+}

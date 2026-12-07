@@ -169,17 +169,28 @@ function getSettings() {
     const rows = Object.fromEntries(conn().prepare('SELECT key, value FROM mission_live_settings').all().map(r => [r.key, r.value]));
     let pilots = [];
     try { pilots = JSON.parse(rows.pilots ?? '[]'); } catch (_) { pilots = []; }
-    _cache = { mode: MODES.includes(rows.mode) ? rows.mode : 'off', pilots: Array.isArray(pilots) ? pilots.filter(Number.isSafeInteger) : [] };
+    _cache = { mode: MODES.includes(rows.mode) ? rows.mode : 'off', pilots: Array.isArray(pilots) ? pilots.filter(Number.isSafeInteger) : [],
+      // Mise en service « Tous » programmée (07/12) : jour de Bruxelles à partir duquel le mode `on` s'applique
+      onFrom: /^\d{4}-\d{2}-\d{2}$/.test(rows.on_from ?? '') ? rows.on_from : null };
   }
   return _cache;
 }
 
 function getMode() { return getSettings().mode; }
 
-/** Le jeu de CE joueur lit-il les missions du serveur ? */
-function isLiveFor(userId) {
+/**
+ * Mode « Tous » en vigueur aujourd'hui ? Une mise en service programmée (`onFrom`, 07/12 : « préserver les missions
+ * déjà attribuées jusqu'au reset ») ne s'applique qu'à partir de ce jour de Bruxelles : avant, rien ne change.
+ */
+function onForAll(nowMs = Date.now()) {
   const s = getSettings();
-  if (s.mode === 'on') return !!userId;
+  return s.mode === 'on' && (!s.onFrom || today(nowMs) >= s.onFrom);
+}
+
+/** Le jeu de CE joueur lit-il les missions du serveur ? */
+function isLiveFor(userId, nowMs = Date.now()) {
+  const s = getSettings();
+  if (s.mode === 'on') return !!userId && onForAll(nowMs);
   if (s.mode === 'pilot') return s.pilots.includes(Number(userId));
   return false;
 }
@@ -192,7 +203,7 @@ function _audit(action, details) {
  * Change le mode et/ou la liste des comptes pilotes (noms d'utilisateur). Journalisé.
  * `on` exige une note (décision du propriétaire), comme tout changement visible des joueurs.
  */
-function setSettings({ mode, pilots, note = '' } = {}) {
+function setSettings({ mode, pilots, note = '', onFrom = null } = {}) {
   const cur = getSettings();
   const next = { mode: mode ?? cur.mode, pilots: cur.pilots };
   if (!MODES.includes(next.mode)) throw new MissionError(400, 'Mode inconnu (off, pilot ou on).', 'bad_mode');
@@ -227,7 +238,11 @@ function setSettings({ mode, pilots, note = '' } = {}) {
       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`);
     put.run('mode', next.mode);
     put.run('pilots', JSON.stringify(next.pilots));
-    _audit('settings', { from: cur.mode, to: next.mode, pilots: names ?? undefined, note: text || undefined });
+    // Un changement depuis le panel s'applique tout de suite : il efface une mise en service programmée
+    const from = next.mode === 'on' && /^\d{4}-\d{2}-\d{2}$/.test(String(onFrom ?? '')) ? String(onFrom) : null;
+    if (from) put.run('on_from', from);
+    else conn().prepare("DELETE FROM mission_live_settings WHERE key = 'on_from'").run();
+    _audit('settings', { from: cur.mode, to: next.mode, pilots: names ?? undefined, note: text || undefined, ...(from ? { onFrom: from } : {}) });
   });
   _cache = null;
   return adminSettings();
@@ -236,7 +251,8 @@ function setSettings({ mode, pilots, note = '' } = {}) {
 function adminSettings() {
   const s = getSettings();
   const accounts = s.pilots.map(id => ({ id, username: db.getUserById(id)?.username })).filter(a => a.username);
-  return { mode: s.mode, pilots: accounts.map(a => a.username), pilotAccounts: accounts, modes: MODES, timezone: TZ, today: today() };
+  return { mode: s.mode, pilots: accounts.map(a => a.username), pilotAccounts: accounts, modes: MODES, timezone: TZ, today: today(),
+    onFrom: s.onFrom, scheduled: s.mode === 'on' && !onForAll() };
 }
 
 function listAudit(limit = 50) {
@@ -342,7 +358,7 @@ function _accumulate(userId, dayRow, data) {
 
 /** À chaque sauvegarde acceptée (POST /api/me/save) : progression du jour mise à jour. Sans effet si OFF. */
 function observeSave(userId, data, { nowMs = Date.now() } = {}) {
-  if (!isLiveFor(userId)) return null;
+  if (!isLiveFor(userId, nowMs)) return null;
   return db.runTransaction(() => {
     const row = ensureDay(userId, { nowMs });
     return row ? _accumulate(userId, row, data) : null;
@@ -480,7 +496,7 @@ function _dayBonusView(userId, dayRow, nowMs, claimedCount) {
  * gagné depuis (compteur local − base), sans jamais pouvoir réclamer sur cette estimation.
  */
 function playerView(userId, { nowMs = Date.now() } = {}) {
-  if (!isLiveFor(userId)) {
+  if (!isLiveFor(userId, nowMs)) {
     // Missions du navigateur : celles déjà payées par le serveur (aujourd'hui, hier) restent « réclamées » (#83)
     const paid = paidByServer(userId, [today(nowMs), today(nowMs - 86_400_000)]);
     // Boost du jour acquis en mode serveur : reste appliqué jusqu'à son terme (jamais retiré par un retour OFF)
@@ -530,7 +546,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
  * @returns {{ replayed, reward, coins, gems, revision, slot }}
  */
 function claim(userId, { slot, day = null, mayWrite = () => true, nowMs = Date.now() } = {}) {
-  if (!isLiveFor(userId)) throw new MissionError(409, 'Missions du serveur désactivées.', 'not_live');
+  if (!isLiveFor(userId, nowMs)) throw new MissionError(409, 'Missions du serveur désactivées.', 'not_live');
   if (!Number.isInteger(slot) || slot < 0 || slot > 9) throw new MissionError(400, 'Mission inconnue.', 'bad_slot');
   const current = today(nowMs);
   if (day != null && day !== current) throw new MissionError(409, 'Journée terminée : les missions ont changé.', 'day_over');
@@ -595,7 +611,7 @@ function _nextDayMs(nowMs) {
 function sourceFor(userId) {
   const s = getSettings();
   const live = isLiveFor(userId);
-  const reason = s.mode === 'on' ? 'on' : s.mode === 'pilot' ? (live ? 'pilot' : 'not_pilot') : 'off';
+  const reason = s.mode === 'on' ? (live ? 'on' : 'scheduled') : s.mode === 'pilot' ? (live ? 'pilot' : 'not_pilot') : 'off';
   return { source: live ? 'server' : 'browser', reason, mode: s.mode };
 }
 
@@ -654,5 +670,64 @@ function inspectPlayer(query, { nowMs = Date.now() } = {}) {
   };
 }
 
-module.exports = { MissionError, MODES, TZ, init, getSettings, getMode, isLiveFor, setSettings, adminSettings, listAudit,
+// ── Décisions écrites du propriétaire (appliquées UNE fois au démarrage) ─────────
+
+/** Jour de Bruxelles suivant celui de `nowMs` (prochain reset des missions). */
+function nextDay(nowMs = Date.now()) { return today(_nextDayMs(nowMs)); }
+
+/**
+ * Même principe que souvenirInventory.OWNER_DECISIONS : une entrée = une décision écrite du propriétaire, appliquée
+ * une seule fois (ligne `admin_config_decisions`), jamais rejouée (un retour en Désactivé ou un retour arrière du
+ * catalogue depuis le panel reste acquis), ignorée si l'état n'est plus celui attendu (`expected`).
+ */
+const OWNER_DECISIONS = [
+  // #68, commentaire du propriétaire du 07/12/2026 (issuecomment-7480156857) : « GO activation Early Access » —
+  // missions graduées 5 à 7 + bonus final +10 % de pièces minées pendant 24 h, publication et activation pour TOUS
+  // après tests, sans nouvelle validation intermédiaire ; recalibrer d'abord pour que 30 min de jeu manuel normal
+  // suffisent (rapport #68 du 07/12) ; préserver les missions déjà attribuées jusqu'au reset.
+  // → publication de la proposition recalibrée (sur le brouillon en cours : images des missions conservées), puis
+  //   mode « Tous » à partir du PROCHAIN jour de Bruxelles (aujourd'hui, chacun garde ses missions du jour).
+  // Arrêt d'urgence : admin 🎯 Missions → Activation en jeu → Désactivé (immédiat), et/ou retour à la version 1.
+  {
+    id: 'issue68-graded-all-2026-12-07',
+    expected: { publishedVersion: 1, mode: 'off' },
+    note: 'Décision du propriétaire #68 (07/12/2026) : missions graduées recalibrées 30 min + bonus du jour +10 % / 24 h, pour tous dès le prochain reset',
+  },
+];
+
+function applyOwnerDecisions(list = OWNER_DECISIONS, { nowMs = Date.now() } = {}) {
+  try { conn().prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch { return []; }
+  const out = [];
+  for (const d of list) {
+    try {
+      db.runTransaction(() => {
+        if (conn().prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return;
+        const pub = missionCatalog.getPublished();
+        const draft = missionCatalog.getDraft();
+        const cur = { publishedVersion: pub.version, mode: getSettings().mode, draftBasedOn: draft?.basedOn ?? null };
+        const apply = cur.publishedVersion === d.expected.publishedVersion && cur.mode === d.expected.mode
+          && (cur.draftBasedOn == null || cur.draftBasedOn === pub.version);
+        let next = cur;
+        if (apply) {
+          missionCatalog.loadProposalIntoDraft();
+          const r = missionCatalog.publishDraft({ note: d.note, expectedBasedOn: pub.version });
+          const onFrom = nextDay(nowMs);
+          setSettings({ mode: 'on', note: d.note, onFrom });
+          next = { publishedVersion: r.version, mode: 'on', onFrom };
+        }
+        conn().prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'mission_catalog+mission_live_settings', JSON.stringify(cur), JSON.stringify(next), apply ? 'applied' : 'skipped');
+        console.log(`[missions] Décision ${d.id} : ${apply ? `${JSON.stringify(cur)} → ${JSON.stringify(next)}` : `inchangé (${JSON.stringify(cur)})`}`);
+        out.push({ id: d.id, outcome: apply ? 'applied' : 'skipped', ...next });
+      });
+    } catch (err) {
+      // Proposition invalide sur cette base, etc. : rien d'appliqué (transaction annulée), le service démarre quand même
+      console.error(`[missions] Décision ${d.id} non appliquée :`, err.message, err.details ?? '');
+      out.push({ id: d.id, outcome: 'error', error: err.message });
+    }
+  }
+  return out;
+}
+
+module.exports = { MissionError, MODES, TZ, OWNER_DECISIONS, applyOwnerDecisions, nextDay, onForAll, init, getSettings, getMode, isLiveFor, setSettings, adminSettings, listAudit,
   today, ensureDay, observeSave, playerView, claim, sourceFor, inspectPlayer, paidByServer, browserClaimed, mergeInto, guardSave, activeBoost };

@@ -57,6 +57,8 @@ async function adminSetMode(page, mode, pilots) {
   // Pastilles (#68-E) : retirer les comptes en place, puis choisir chaque pilote dans les suggestions
   while (await page.locator('#mq-act-pilots .ev-chip-x').count()) await page.locator('#mq-act-pilots .ev-chip-x').first().click();
   for (const p of pilots) await pickPlayer(page, '#mq-act-pilots input', '#mq-act-pilots [role=listbox]', p);
+  // Message de l'enregistrement précédent effacé : sinon l'attente ci-dessous pouvait conclure avant la réponse (essai instable)
+  await page.evaluate(() => { document.querySelector('#mq-act-msg').textContent = ''; });
   await page.click('#btn-mq-act-save');
   await page.waitForSelector('#adm-confirm[open]');
   await page.click('#adm-confirm-yes');

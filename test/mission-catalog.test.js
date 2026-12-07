@@ -153,7 +153,10 @@ test('proposition adaptative : chargée dans le brouillon seulement sur demande,
     const p = pubBefore.missions.find(x => x.id === m.id);
     if (!p) { assert.ok(catalog.PROPOSAL.newMissions.some(n => n.id === m.id), `${m.id} : mission à compteur serveur proposée (06/12)`); continue; }
     assert.deepStrictEqual(m.reward, p.reward, `${m.id} : récompense inchangée`);
-    assert.deepStrictEqual([m.names, m.descs, m.icon], [p.names, p.descs, p.icon]);
+    // Textes inchangés, sauf les descriptions VIDES complétées par la proposition (07/12 : néerlandais manquant)
+    const filled = { ...p.descs };
+    for (const [l, txt] of Object.entries(catalog.PROPOSAL.fillDescs[m.id] ?? {})) if (!String(filled[l] ?? '').trim()) filled[l] = txt;
+    assert.deepStrictEqual([m.names, m.descs, m.icon], [p.names, filled, p.icon]);
   }
   assert.deepStrictEqual(catalog.getPublished(), pubBefore, 'rien de publié');
   catalog.discardDraft();
@@ -328,7 +331,7 @@ test('routes : administration protégée, aperçu et simulateur sans écriture',
   assert.strictEqual((await call('PUT', '/api/admin/missions/draft/missions/autre', { mission: gems })).status, 400, 'identifiant incohérent');
   const prev = await call('POST', '/api/admin/missions/preview', { mission: gems });
   assert.strictEqual(prev.status, 200);
-  assert.deepStrictEqual(prev.body.rows.map(r => r.profile.depth), [20, 100, 250, 500]);
+  assert.deepStrictEqual(prev.body.rows.map(r => r.profile.depth), [20, 100, 250, 500, 439]);
   assert.strictEqual(prev.body.rows[0].ok, false, 'pas de gemme à 20 m');
   assert.ok(prev.body.rows[1].ok);
   const sim = await call('POST', '/api/admin/missions/simulate', { source: 'proposal', days: 2, start: '2026-11-05', profiles: [{ id: 'debutant' }, { id: 'avance' }] });

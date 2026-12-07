@@ -3570,6 +3570,8 @@ relicCatalog.init();             // catalogue de reliques v1 = 6 reliques d'orig
 upgradeCatalog.init();           // améliorations v1 = barème du jeu à l'identique, aucune suspension (#69)
 missionCatalog.init();           // missions quotidiennes v1 = 6 missions d'origine ; jeu inchangé, drapeau OFF (#68)
 missionsLive.init();             // missions attribuées par le serveur (#68, étape B) : tables ajoutées, drapeau OFF
+// Décision écrite du propriétaire (#68, 07/12) : catalogue gradué publié + « Tous » dès le prochain reset, une seule fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MISSION_DECISIONS !== '0') missionsLive.applyOwnerDecisions();
 rewardTables.init();             // tables de récompenses des coffres v1 = tables d'origine (#37)
 blockAi.init();                  // création de blocs assistée par IA : propositions, images, journal d'appels (#37)
 iconStudio.init();               // atelier d'icônes : images, historique, appels, briefs, plafond (#40)
