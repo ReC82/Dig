@@ -223,5 +223,12 @@ Tout le plan § 4, sur décision. Rien n'est à tester en jeu aujourd'hui.
 ### 8. Vérifications
 
 - Relevé de production en lecture seule ; aucune écriture dans `/home/ubuntu/Dig`.
-- `node scripts/check-player-changelog.js` : voir le commit (aucune entrée requise pour une étude).
-- Aucun déploiement : un document seul ne change pas le jeu.
+- `node scripts/check-player-changelog.js` : 38 entrées valides (aucune ajoutée : étude).
+- **Tests locaux** : `npm test` complet sur `develop` `6cba8dd` (étude fusionnée) : **1421/1421**.
+- **GitHub Actions** : run `develop` `6cba8dd` **success** — https://github.com/ReC82/Dig/actions/runs/47898161331
+- **Version servie** : inchangée (`1c2ac39`, #125) — **aucun déploiement**, un document seul ne change pas le jeu.
+
+### 9. SHA et procédure de « test »
+
+- Branche `docs/124-etude-marketplace-souvenirs`, commit `a00db49` ; **`develop` `6cba8dd`**.
+- Rien à tester en jeu : lire ce document et répondre aux 8 décisions du § 6 dans le ticket.
