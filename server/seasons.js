@@ -1288,6 +1288,11 @@ function buildLeaderboard(seasonId, page = 1) {
   return rows.map(r => _formatRow(r, leagueMap));
 }
 
+/** Pseudo distinctif des pionniers de l'Early Access (#119) : `pioneer: true`, aucun score ni rang modifié. */
+function _markPioneers(list) {
+  try { return require('./earlyAccess').markRows(list); } catch (_) { return list; }
+}
+
 /**
  * Classement global paginé — réponse enrichie avec totaux et pagination.
  */
@@ -1304,7 +1309,7 @@ function buildGlobalLeaderboard(seasonId, page = 1, { admin = false } = {}) {
     pageSize:   PAGE_SIZE,
     total,
     totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
-    leaderboard: rows.map(r => _formatRow(r, leagueMap, admin)),
+    leaderboard: _markPioneers(rows.map(r => _formatRow(r, leagueMap, admin))),
   };
 }
 
@@ -1331,7 +1336,7 @@ function buildLeagueLeaderboard(seasonId, leagueId, page = 1) {
     pageSize:   PAGE_SIZE,
     total,
     totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
-    leaderboard: rows.map(r => ({
+    leaderboard: _markPioneers(rows.map(r => ({
       rank:               r.rank_in_league,
       userId:             r.user_id,
       username:           r.username,
@@ -1345,7 +1350,7 @@ function buildLeagueLeaderboard(seasonId, leagueId, page = 1) {
       manualBlocks:       _validatedBlocks(r),
       manualBlocksBroken: r.manual_blocks,
       autoBlocksBroken:   r.auto_blocks,  // informatif uniquement
-    })),
+    }))),
   };
 }
 

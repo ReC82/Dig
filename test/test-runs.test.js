@@ -208,7 +208,7 @@ test('recommencer un test à zéro : 3 joueurs, anciens onglets, rejeu, transact
   assert.deepStrictEqual(fresh.monetization, progress.monetization);
   assert.strictEqual(rankRow(season.id, tester.id), undefined, 'non classé pour la saison active');
   assert.strictEqual(rankRow(closed, tester.id).max_depth, 222, 'saison clôturée intacte');
-  for (const t of ['player_depth_tracking', 'player_click_tracking', 'risk_scores', 'player_badges', 'badge_player_stats', 'collection_pity']) {
+  for (const t of ['player_depth_tracking', 'player_click_tracking', 'risk_scores', 'player_badges', 'badge_player_stats', 'collection_pity', 'early_access_pioneers']) {
     assert.strictEqual(count(t, tester.id), 0, t);
   }
   assert.strictEqual(count('anticheat_logs', tester.id), 1, 'preuves anti-bot conservées');
@@ -300,7 +300,10 @@ test('recommencer un test à zéro : 3 joueurs, anciens onglets, rejeu, transact
   assert.strictEqual(rankRow(closed, tester.id).max_depth, 222);
   assert.strictEqual(db.prepare('SELECT balance FROM gem_accounts WHERE user_id = ?').get(tester.id).balance, 7);
   assert.strictEqual(db.prepare('SELECT league_id FROM users WHERE id = ?').get(tester.id).league_id, leagueBefore);
-  assert.strictEqual(count('player_badges', tester.id), 1);
+  // #119 : le badge Pionnier (statut Early Access obtenu pendant l'essai 1) revient AVEC son statut, jamais l'un sans l'autre
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM player_badges WHERE user_id = ? AND badge_id != 'pionnier'").get(tester.id).n, 1);
+  assert.strictEqual(db.prepare("SELECT COUNT(*) AS n FROM player_badges WHERE user_id = ? AND badge_id = 'pionnier'").get(tester.id).n,
+    db.prepare('SELECT COUNT(*) AS n FROM early_access_pioneers WHERE user_id = ?').get(tester.id).n);
   assert.deepStrictEqual([rankRow(season.id, other1.id), rankRow(season.id, other2.id)], othersBefore);
   const after = (await admin('GET', `/api/admin/players/${tester.id}/test-runs`)).body;
   assert.deepStrictEqual(after.runs.map(x => [x.runNo, x.endKind]), [[1, 'test_reset'], [2, 'restore']]);

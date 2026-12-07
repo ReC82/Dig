@@ -97,6 +97,7 @@ const collectionCatalog = require('./collectionCatalog');
 const collectionAi = require('./collectionAi');
 const collectionPity = require('./collectionPity');
 const weeklyTrophies = require('./weeklyTrophies');
+const earlyAccess = require('./earlyAccess');
 const dailyLogin = require('./dailyLogin');
 const festive = require('./festive');
 const seasonThemes = require('./seasonThemes');
@@ -612,6 +613,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     // Parrainage (#99) : filleul actif (blocs manuels validés ci-dessus) → crédit du parrain, une seule fois
     try { referral.onSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] parrainage', err.message); }
+    // Pionnier de l'Early Access (#119) : blocs manuels validés ci-dessus → statut unique (badge notifié juste après)
+    let pioneerNew = null;
+    try { pioneerNew = earlyAccess.evaluate(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] early access', err.message); }
     // Badges honorifiques (#38) : statistiques bornées par la profondeur retenue, attribution unique
     let badgesEarned = [];
     try { badgesEarned = badges.processSave(req.session.userId, data); }
@@ -652,7 +657,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
-      ...(festiveSpawn ? { festiveSpawn } : {}),
+      ...(festiveSpawn ? { festiveSpawn } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
@@ -2990,6 +2995,38 @@ app.put('/api/admin/weekly-trophies/settings', requireAdmin, trophyRoute('PUT /a
 app.post('/api/admin/weekly-trophies/audit', requireAdmin, trophyRoute('POST /api/admin/weekly-trophies/audit',
   req => weeklyTrophies.retroAudit({ dryRun: req.body?.dryRun !== false })));
 
+// ── Early Access (#119) : statut Pionnier, badge, pseudo distinctif, +0,5 dégât ─
+function earlyAccessRoute(label, fn) {
+  return (req, res) => {
+    try { res.setHeader('Cache-Control', 'no-store'); res.json(fn(req)); }
+    catch (err) {
+      if (err instanceof earlyAccess.EarlyAccessError) return res.status(err.status).json({ error: err.message });
+      console.error(`[${label}]`, err); res.status(500).json({ error: 'Erreur serveur.' });
+    }
+  };
+}
+// Admin : réglages (attributions, bonus, fin sans date par défaut, seuil), aperçu des éligibles, simulation, journal
+app.get('/api/admin/early-access', requireAdmin, earlyAccessRoute('GET /api/admin/early-access', () => earlyAccess.adminView()));
+app.put('/api/admin/early-access/settings', requireAdmin, earlyAccessRoute('PUT /api/admin/early-access/settings', req => {
+  const b = req.body || {};
+  earlyAccess.setSettings({ mode: b.mode, bonus: b.bonus, endsAt: b.endsAt, minBlocks: b.minBlocks }, { actor: referralActor(req) });
+  return earlyAccess.adminView();
+}));
+app.post('/api/admin/early-access/audit', requireAdmin, earlyAccessRoute('POST /api/admin/early-access/audit', req => {
+  const r = earlyAccess.retroAudit({ dryRun: req.body?.dryRun !== false });
+  return { ...r, eligible: r.eligible.length, sample: r.eligible.slice(0, 50) };
+}));
+// Ajout manuel d'un participant oublié (identifiant ou pseudo exact), journalisé ; jamais de retrait automatique
+app.post('/api/admin/early-access/grant', requireAdmin, earlyAccessRoute('POST /api/admin/early-access/grant', req => {
+  const b = req.body || {};
+  let id = Number.isSafeInteger(Number(b.userId)) && Number(b.userId) > 0 ? Number(b.userId) : null;
+  if (!id && typeof b.username === 'string' && b.username.trim()) {
+    id = getDb().prepare('SELECT id FROM users WHERE username = ?').get(b.username.trim().toLowerCase())?.id ?? null;
+  }
+  if (!id) throw new earlyAccess.EarlyAccessError(404, 'Compte introuvable.');
+  return earlyAccess.grant(id, { actor: referralActor(req) });
+}));
+
 // ── Décembre festif (#103) : neige et blocs festifs à fragment garanti ────────
 // Configuration publique (neige, période) : aussi pour les parties invitées (neige seulement)
 app.get('/api/festive/config', limit.news, (_req, res) => {
@@ -3565,6 +3602,12 @@ fragmentPack.init();             // lot de 10 fragments en euros : désactivé, 
 microBonusDrafts.init();         // micro-bonus fractionnaires : brouillons seulement, tables en ajout seul (#81)
 pickaxeCharges.init();           // pioche à charges : réglages, drapeau OFF par défaut, écarts observés (#71)
 badges.init();                   // badges honorifiques : tables en ajout seul, première série (#38)
+earlyAccess.init();              // statut Pionnier de l'Early Access (#119) : tables en ajout seul, badge « pionnier »
+// Joueurs existants inclus (#119) : rattrapage idempotent des comptes qui remplissent déjà les critères
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_EARLY_ACCESS_RETRO !== '0') {
+  try { const r = earlyAccess.retroAudit(); if (r.awarded) console.log(`[earlyAccess] rattrapage : ${r.awarded} pionnier(s)`); }
+  catch (err) { console.error('[earlyAccess.retroAudit]', err.message); }
+}
 badgeAi.init();                  // propositions de badges assistées par IA (#38)
 tutorial.init();                 // tutoriel de première partie : état par compte, table en ajout seul (#79)
 news.init();                     // centre d'actualités : annonces, lu par compte, IA, faits joueurs (#50)

@@ -39,8 +39,15 @@ const isTokenShape = (t) => typeof t === 'string' && /^[A-Za-z0-9_-]{43}$/.test(
 const isValidNewPassword = (p) => typeof p === 'string' && p.length >= PASSWORD_MIN && p.length <= PASSWORD_MAX;
 
 /** Champs de compte exposés au joueur connecté (/api/me). */
+function _pioneer(userId) {
+  try { return require('./earlyAccess').forPlayer(userId); } catch (_) { return null; }
+}
+
 function publicAccount(user) {
+  // Pionnier de l'Early Access (#119) : { since, bonus, … } seulement s'il l'est (pseudo distinctif, fiche Profil)
+  const pioneer = _pioneer(user.id);
   return {
+    ...(pioneer ? { pioneer } : {}),
     id:            user.id,
     username:      user.username,
     email:         user.email ?? null,

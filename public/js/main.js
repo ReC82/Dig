@@ -3738,6 +3738,12 @@ async function _pushSave(retry) {
     if (Array.isArray(res.data.eventFinds) && res.data.eventFinds.length) _onEventFinds(res.data.eventFinds);
     // Collection hebdomadaire complète (#100) : trophée attribué par le serveur à cette sauvegarde
     if (Array.isArray(res.data.weeklyTrophies) && res.data.weeklyTrophies.length) _onWeeklyTrophies(res.data.weeklyTrophies);
+    // Pionnier de l'Early Access (#119) : statut attribué à cette sauvegarde → pseudo distinctif et +0,5 dégât tout de suite
+    if (res.data.pioneer && _account && !_account.pioneer) {
+      _account.pioneer = res.data.pioneer;
+      showAchievement('🌟', t('pcard.pioneer_awarded'), 'success', { key: 'pioneer-awarded' });
+      _loadSouvenirBonuses();
+    }
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
     if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', key: `festive-spawn:${res.data.festiveSpawn.id}` });
     // Collection à chance croissante (#39) : objet tiré par le serveur, ajouté et annoncé comme un drop
@@ -4387,7 +4393,7 @@ function _seasonRankingHtml() {
     const meRow = _account && player?.isActive && player.rankGlobal != null && shown.length
       && !shown.some(r => r.username === _account.username);
     if (meRow) body += `<div class="lb-gap" aria-hidden="true">⋯</div>` + _lbRowHtml({
-      rank: player.rankGlobal, username: _account.username, userId: _account.id ?? null,
+      rank: player.rankGlobal, username: _account.username, userId: _account.id ?? null, pioneer: !!_account.pioneer,
       manualBlocks: player.manualBlocks, maxDepth: player.maxDepth, league: player.league });
     const left = lb.total - shown.length;
     if (left > 0 && (shown.length < lb.rows.length || lb.page < lb.totalPages)) {
@@ -5147,6 +5153,17 @@ async function _loadLeaderboard(seasonId, page = 1) {
 }
 
 // Rang = blocs détruits manuellement et validés par le serveur (#73) ; profondeur en donnée secondaire.
+/**
+ * Pseudo distinctif des pionniers de l'Early Access (#119) : couleur dédiée (contraste AA sur le fond sombre)
+ * ET étoile 🌟 avec libellé accessible — l'information ne repose jamais sur la seule couleur.
+ */
+function _pioneerName(username, pioneer) {
+  const name = escapeHtml(username ?? '');
+  if (!pioneer) return name;
+  const tag = escapeHtml(t('pcard.pioneer_tag'));
+  return `<span class="pioneer-name" title="${tag}">${name}<span class="pioneer-star" aria-hidden="true">🌟</span><span class="sr-only"> (${tag})</span></span>`;
+}
+
 // Un seul en-tête de colonnes ; les lignes ne répètent pas les unités (#117).
 function _lbRowHtml(row) {
   const medal  = row.rank >= 1 && row.rank <= 3 ? _medalHtml(row.rank) : `#${escapeHtml(row.rank)}`;
@@ -5157,7 +5174,7 @@ function _lbRowHtml(row) {
   const open   = row.userId ? ` type="button" data-player-id="${escapeHtml(row.userId)}" aria-label="${escapeHtml(t('pcard.open', { name: row.username }))}"` : '';
   return `<${tag} class="lb-row${isMe ? ' lb-row-me' : ''}${row.userId ? ' lb-row-btn' : ''}"${open}>
         <span class="lb-rank">${medal}</span>
-        <span class="lb-name">${league}${escapeHtml(row.username)}</span>
+        <span class="lb-name">${league}${_pioneerName(row.username, row.pioneer)}</span>
         <span class="lb-blocks" title="${escapeHtml(t('season.blocks_label'))}">${escapeHtml(Number(row.manualBlocks).toLocaleString(I18n.getCurrent()))}<span class="sr-only"> ${t('season.blocks_label')}</span></span>
         <span class="lb-depth">${t('season.last.depth', { n: escapeHtml(Number(row.maxDepth).toLocaleString(I18n.getCurrent())) })}</span>
       </${tag}>`;
@@ -5229,8 +5246,9 @@ function _playerCardHtml(p) {
     <div class="pcard-head">
       <div class="profile-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
       <div class="pcard-id">
-        <h2 id="player-modal-title" class="pcard-name">${escapeHtml(p.username)}${p.self ? ` <span class="pcard-you">${t('pcard.you')}</span>` : ''}</h2>
+        <h2 id="player-modal-title" class="pcard-name">${_pioneerName(p.username, !!p.pioneer)}${p.self ? ` <span class="pcard-you">${t('pcard.you')}</span>` : ''}</h2>
         ${p.memberSince ? `<div class="pcard-muted">${escapeHtml(t('pcard.member_since', { date: _pcardDate(p.memberSince) }))}</div>` : ''}
+        ${p.pioneer?.since ? `<div class="pcard-pioneer">${escapeHtml(t('pcard.pioneer_since', { date: _pcardDate(p.pioneer.since) }))}</div>` : ''}
         <div class="pcard-rank">${rankTxt}${inLeague} · ${t('season.league_label')} : ${league}</div>
       </div>
     </div>`;
@@ -5519,7 +5537,7 @@ function _profileOverviewHtml() {
   return `<section class="settings-section profile-card" aria-label="${escapeHtml(t('profile.identity'))}">
       <div class="profile-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
       <div class="profile-id">
-        <div class="profile-name">${escapeHtml(name)}</div>
+        <div class="profile-name">${acc?.pioneer ? _pioneerName(name, true) : escapeHtml(name)}</div>
         ${since}${x}
       </div>
     </section>

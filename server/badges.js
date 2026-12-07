@@ -39,13 +39,16 @@ const blockCatalog = require('./blockCatalog');
 const CONDITIONS = ['max_depth', 'blocks_total', 'blocks_of_type', 'distinct_types', 'chests_opened', 'play_days',
   // Extension du 05/12 (lot 2) : familles de blocs, blocs manuels validés, séries, saisons officielles
   'blocks_of_family', 'manual_blocks', 'streak_days', 'seasons_played', 'season_podiums', 'season_wins'];
+// Conditions « système » : statistique posée par un module serveur, jamais proposées par l'IA ni au formulaire de
+// création. #119 : statut Pionnier de l'Early Access (server/earlyAccess.js).
+const SYSTEM_CONDITIONS = ['early_access'];
 const STATUSES   = ['active', 'inactive', 'archived'];
 const VISIBILITY = ['visible', 'hidden'];
 const CATEGORIES = ['profondeur', 'minage', 'exploration', 'coffres', 'fidelite', 'evenement', 'serie', 'competition'];
 // Familles de blocs (catégories du catalogue #37) ; les coffres ont leur propre compteur (chests_opened)
 const FAMILIES   = ['terre', 'pierre', 'minerai', 'gemme'];
 // Statistiques qui ne dépendent pas d'un événement : la progression d'avant la période ne se soustrait pas
-const ABSOLUTE   = new Set(['max_depth', 'streak_days', 'seasons_played', 'season_podiums', 'season_wins']);
+const ABSOLUTE   = new Set(['max_depth', 'streak_days', 'seasons_played', 'season_podiums', 'season_wins', 'early_access']);
 const MAX_PINNED = 3;
 const LANGS      = [...require('./languages').CONTENT_LANGS];
 const MAX_BADGES = 300;
@@ -396,7 +399,7 @@ function normalizeBadge(input, { knownBlockIds = _knownBlockIds() } = {}) {
   if (!icon || /[<>"'&]/.test(icon)) errors.push('Icône : un emoji (16 caractères au plus).');
   const image = b.image ? _str(b.image, 200) : null;
   if (image && !IMAGE_RE.test(image)) errors.push('Image : chemin /assets/…, /media/blocks|icons/… ou /api/collections/images/… attendu.');
-  if (!CONDITIONS.includes(b.condition)) errors.push(`Condition : ${CONDITIONS.join(', ')}.`);
+  if (!CONDITIONS.includes(b.condition) && !SYSTEM_CONDITIONS.includes(b.condition)) errors.push(`Condition : ${CONDITIONS.join(', ')}.`);
   let blockId = null;
   if (b.condition === 'blocks_of_type') {
     blockId = _str(b.blockId, 40);
@@ -795,7 +798,7 @@ function setPinned(userId, badgeId, pinned) {
 }
 
 module.exports = {
-  init, BadgeError, CONDITIONS, CATEGORIES, STATUSES, VISIBILITY, LANGS, SEED, SEED_V2, V2_ACTIVATE, FAMILIES, MAX_PINNED, setPinned, streakSince,
+  init, BadgeError, CONDITIONS, SYSTEM_CONDITIONS, CATEGORIES, STATUSES, VISIBILITY, LANGS, SEED, SEED_V2, V2_ACTIVATE, FAMILIES, MAX_PINNED, setPinned, streakSince,
   normalizeBadge, listBadges, getBadgeRow, createBadge, updateBadge, setStatus, previewBadge, listAudit, adminSummary,
   sanitizeCounts, processSave, pendingNotifications, markNotified, playerView, activatedAt,
   validatedStats: _getStats,   // statistiques fiables (blocs validés par type) : drops des événements mensuels (#56)

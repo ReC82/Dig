@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1514/1514 textes. Absents → français. */
+/* Italian (preview) : 1521/1521 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -188,6 +188,7 @@ I18n.registerLocale("it", {
    "blocks_total": "Blocchi rotti ≥ {n}",
    "chests_opened": "Forzieri aperti scavando ≥ {n}",
    "distinct_types": "Tipi di blocco diversi ≥ {n}",
+   "early_access": "Giocare durante l'Early Access",
    "manual_blocks": "Blocchi rotti a mano ≥ {n}",
    "max_depth": "Profondità ≥ {n} m",
    "play_days": "Giorni di gioco ≥ {n}",
@@ -898,6 +899,7 @@ I18n.registerLocale("it", {
   "p_charges_title": "Riserva e ricarica",
   "p_chip_base": "Danno base",
   "p_chip_coll": "Collezione",
+  "p_chip_pioneer": "Pioniere",
   "p_chip_relics": "Reliquie",
   "p_coll_active": "Bonus della collezione attivi",
   "p_coll_count": "Attivi ora: {a} su {n}",
@@ -915,6 +917,8 @@ I18n.registerLocale("it", {
   "p_level_help": "Il livello del piccone torna a 1 a ogni stagione. Le reliquie, invece, sono permanenti.",
   "p_no_bonus": "Ancora nessun bonus da oggetti da collezione.",
   "p_other_title": "Altri effetti",
+  "p_pioneer": "Pioniere (Early Access)",
+  "p_pioneer_help": "Stato di Pioniere dell'accesso anticipato: +0,5 danni a ogni colpo di piccone a mano, in ogni stagione. Non si somma da una stagione all'altra e non vale per l'Auto-Dig né per il piccone smussato.",
   "p_regen": "Ricarica",
   "p_regen_v": "1 ogni {sec} s",
   "p_relics": "Reliquie",
@@ -1143,6 +1147,9 @@ I18n.registerLocale("it", {
   "pickaxe": "Piccone",
   "pickaxe_title": "Piccone e potenziamenti",
   "pinned": "preferito",
+  "pioneer_awarded": "🌟 Sei un Pioniere di Dig! Distintivo permanente, nome in evidenza e +0,5 danni per colpo.",
+  "pioneer_since": "🌟 Pioniere dal {date}",
+  "pioneer_tag": "Pioniere dell'Early Access",
   "r_autodig_bonus": "+{v} danni/s con Auto-Dig",
   "r_coins_pct": "+{v}% di monete",
   "r_damage_flat": "+{v} danni per colpo",

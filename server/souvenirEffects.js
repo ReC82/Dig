@@ -236,7 +236,9 @@ function forPlayer(userId) {
   const on = mode() === 'on';
   // Trophées de collection hebdomadaire complète (#100) : même moteur, AJOUTÉS sans plafond (décision du 05/12),
   // interrupteur propre (weekly_trophy_mode) ; source { trophy: <série> } — jamais confondus avec un souvenir.
-  const trophies = _trophyBonuses(userId);
+  // Statut Pionnier de l'Early Access (#119) : +0,5 dégât par coup manuel, interrupteur propre (early_access_bonus),
+  // source { pioneer: true } — jamais confondu avec un souvenir, indépendant du mode des souvenirs
+  const trophies = [..._trophyBonuses(userId), ..._pioneerBonuses(userId)];
   if (!userId || !on) return { enabled: on, version: VERSION, caps: CAPS, stacking: STACKING, bonuses: trophies };
   const effects = effectMap();
   const bonuses = [];
@@ -269,6 +271,11 @@ function labelsFor(bonuses) {
   return out;
 }
 
+function _pioneerBonuses(userId) {
+  if (!userId) return [];
+  try { return require('./earlyAccess').bonuses(userId); } catch (_) { return []; }
+}
+
 function _trophyBonuses(userId) {
   if (!userId) return [];
   try { return require('./weeklyTrophies').bonuses(userId); } catch (_) { return []; }
@@ -287,6 +294,8 @@ function playerTotals(userId) {
   // Trophées hebdomadaires possédés (#100) : comptés dans la borne haute, comme un souvenir (mode ON ou OFF)
   let trophies = [];
   try { trophies = require('./weeklyTrophies').ownedEffects(userId); } catch (_) { trophies = []; }
+  // Statut Pionnier (#119) : +0,5 dégât compté dans la borne haute, interrupteur ON ou OFF
+  try { trophies = [...trophies, ...require('./earlyAccess').ownedEffects(userId)]; } catch (_) { /* module absent */ }
   let owned;
   try { owned = ownedTypes(userId); } catch (_) { owned = new Set(); }
   if (!owned.size && !trophies.length) return zero;
