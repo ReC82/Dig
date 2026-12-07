@@ -1403,6 +1403,14 @@ function setUserPassword(userId, passwordHash) {
       `UPDATE auth_tokens SET used_at = datetime('now')
         WHERE user_id = ? AND purpose = 'reset_password' AND used_at IS NULL`
     ).run(userId);
+    // Liens personnels générés par l'admin (#125) : tout changement de mot de passe les annule
+    const hasAdminLinks = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'admin_reset_links'").get();
+    if (hasAdminLinks) {
+      db.prepare(
+        `UPDATE admin_reset_links SET revoked_at = datetime('now'), revoked_why = 'password_changed'
+          WHERE user_id = ? AND used_at IS NULL AND revoked_at IS NULL AND expires_at > datetime('now')`
+      ).run(userId);
+    }
     return db.prepare('SELECT auth_version FROM users WHERE id = ?').get(userId).auth_version;
   });
 }

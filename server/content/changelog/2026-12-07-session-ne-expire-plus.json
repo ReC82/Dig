@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-07-session-ne-expire-plus",
+  "ticket": 125,
+  "kind": "fix",
+  "importance": "major",
+  "category": "update",
+  "icon": "🛠️",
+  "audience": "registered",
+  "link": "profile",
+  "titles": {
+    "fr": "Tu restes connecté quand tu joues",
+    "en": "You stay signed in while you play",
+    "nl": "Je blijft aangemeld terwijl je speelt",
+    "es": "Sigues conectado mientras juegas"
+  },
+  "summaries": {
+    "fr": "Le problème qui pouvait te déconnecter 7 jours après ta connexion, même en jouant chaque jour, est corrigé. Ta session dure maintenant 7 jours après ta dernière partie.",
+    "en": "The problem that could sign you out 7 days after signing in, even if you played every day, is fixed. Your session now lasts 7 days after your last game.",
+    "nl": "Het probleem waardoor je 7 dagen na het aanmelden werd afgemeld, ook als je elke dag speelde, is opgelost. Je sessie duurt nu 7 dagen na je laatste spel.",
+    "es": "Se ha corregido el problema que podía desconectarte 7 días después de iniciar sesión, aunque jugaras cada día. Tu sesión dura ahora 7 días tras tu última partida."
+  }
+}

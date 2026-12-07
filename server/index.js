@@ -134,6 +134,7 @@ const ads = require('./ads');
 const legal = require('./legal');
 const beta  = require('./beta');
 const referral = require('./referral');
+const adminResetLink = require('./adminResetLink');
 const guestTransfer = require('./guestTransfer');
 const installPrompt = require('./installPrompt');
 const adminSession = require('./adminSession');
@@ -207,6 +208,10 @@ app.use(session({
   secret:            SESSION_SECRET,
   resave:            false,
   saveUninitialized: false,
+  // #125 : le cookie est renvoyé à chaque réponse avec une nouvelle échéance (7 jours SANS activité).
+  // Avant, il n'était émis qu'à la connexion : le navigateur l'effaçait 7 jours après la connexion,
+  // même chez un joueur actif (déconnexion surprise, partie affichée en invité).
+  rolling:           true,
   cookie:            {
     maxAge:   7 * 24 * 60 * 60 * 1000,
     sameSite: 'lax',
@@ -254,6 +259,21 @@ function _getVersionedHtml(filePath) {
   }
   return _htmlCache.get(filePath);
 }
+
+/**
+ * Page publique du lien personnel de réinitialisation (#125). Le jeton est dans le fragment (#…),
+ * jamais envoyé au serveur ; la page n'est ni mise en cache ni indexée et n'envoie aucun Referer.
+ */
+app.get(adminResetLink.PATH, (_req, res, next) => {
+  const html = _getVersionedHtml(path.join(_publicDir, 'reinitialiser.html'));
+  if (!html) return next();
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.setHeader('X-App-Version', APP_VERSION);
+  res.send(html);
+});
 
 /**
  * Middleware : intercepte les requêtes vers des fichiers .html (et les index de dossiers)
@@ -3182,6 +3202,52 @@ app.post('/api/admin/players/:userId/temp-password', requireAdmin, async (req, r
   }
 });
 
+/**
+ * Lien personnel de réinitialisation du mot de passe (#125), sans e-mail : l'admin le copie et
+ * l'envoie en privé au joueur. Voir server/adminResetLink.js (jeton haché, usage unique, expiration
+ * courte, remplacement du précédent, fragment d'URL jamais journalisé, pas de connexion automatique).
+ *   GET  /api/admin/players/:userId/reset-link          état (lien actif, historique) — jamais le jeton
+ *   POST /api/admin/players/:userId/reset-link          { confirm: pseudo exact, ttlMinutes } → { url } une fois
+ *   POST /api/admin/players/:userId/reset-link/revoke   annule le lien en cours
+ *   POST /api/auth/admin-reset/check                    { token } → { username, expiresAt }
+ *   POST /api/auth/admin-reset                          { token, password } → mot de passe remplacé
+ */
+function resetLinkRoute(label, fn) {
+  return async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const userId = req.params.userId === undefined ? null : Number(req.params.userId);
+      if (userId !== null && (!Number.isSafeInteger(userId) || userId <= 0)) return res.status(400).json({ error: 'userId invalide.' });
+      res.json(await fn(req, userId));
+    } catch (err) {
+      if (err instanceof adminResetLink.ResetLinkError) return res.status(err.status).json({ error: err.message, code: err.code });
+      console.error(`[${label}]`, err.message);
+      res.status(500).json({ error: 'Erreur serveur.' });
+    }
+  };
+}
+app.get('/api/admin/players/:userId/reset-link', requireAdmin, resetLinkRoute('GET reset-link', (_req, userId) => {
+  if (!getUserById(userId)) throw new adminResetLink.ResetLinkError(404, 'Joueur introuvable.', 'not_found');
+  return adminResetLink.status(userId);
+}));
+app.post('/api/admin/players/:userId/reset-link', requireAdmin, resetLinkRoute('POST reset-link', (req, userId) =>
+  adminResetLink.createLink(userId, { confirm: req.body?.confirm, ttlMinutes: req.body?.ttlMinutes, actor: referralActor(req), baseUrl: mailer.baseUrl })));
+app.post('/api/admin/players/:userId/reset-link/revoke', requireAdmin, resetLinkRoute('POST reset-link/revoke', (req, userId) =>
+  adminResetLink.revoke(userId, referralActor(req))));
+app.post('/api/auth/admin-reset/check', limit.token, resetLinkRoute('POST admin-reset/check', req => adminResetLink.check(req.body?.token)));
+app.post('/api/auth/admin-reset', limit.token, resetLinkRoute('POST admin-reset', async req => {
+  const { token, password } = req.body ?? {};
+  if (!adminResetLink.isTokenShape(token)) throw new adminResetLink.ResetLinkError(400, 'Lien invalide, expiré ou déjà utilisé.', 'invalid');
+  if (!adminResetLink.isValidNewPassword(password)) {
+    throw new adminResetLink.ResetLinkError(400, `Mot de passe : ${adminResetLink.PASSWORD_MIN} à ${adminResetLink.PASSWORD_MAX} caractères.`, 'password');
+  }
+  const done = adminResetLink.consume(token, await bcrypt.hash(password, 10));
+  if (!done) throw new adminResetLink.ResetLinkError(400, 'Lien invalide, expiré ou déjà utilisé.', 'invalid');
+  // Pas de connexion automatique : si ce navigateur avait une session de ce compte, elle est fermée.
+  if (req.session?.userId === done.userId) { delete req.session.userId; delete req.session.authVersion; }
+  return { ok: true, username: done.username };
+}));
+
 // ── Admin — Joueurs ───────────────────────────────────────────────────────────
 
 function playerAdminRoute(label, fn) {
@@ -3590,6 +3656,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_COLLECTION_DECISIONS !== 
 if (process.env.NODE_ENV !== 'test') { try { require('./weeklyCollectionsAuto').tick(new Date()); } catch (err) { console.error('[weekly-auto]', err.message); } }
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
 referral.init();                 // parrainage bêta (#99) : tables en ajout seul
+adminResetLink.init();           // liens personnels de réinitialisation générés par l'admin (#125) : table en ajout seul
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul

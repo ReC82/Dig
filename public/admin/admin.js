@@ -2651,6 +2651,7 @@ async function viewPlayerSave(userId, username) {
   document.getElementById('pd-username').textContent = `${username} (ID ${userId})`;
   document.getElementById('pd-sens-done').classList.add('hidden');
   pdLoadSensitive(userId);
+  pdLoadResetLink(userId);
   const s = data.save;
   pdSummary(s);
   if (!s) { card.classList.remove('hidden'); loadTestRuns(userId); pdReveal(card); return; }
@@ -2733,6 +2734,72 @@ document.getElementById('btn-close-player-detail').addEventListener('click', () 
   // Retour à la liste, à la même page / recherche / tri (#90)
   if (back) { back.scrollIntoView({ block: 'center' }); back.focus({ preventScroll: true }); }
   else document.getElementById('players-list-card').scrollIntoView({ block: 'start' });
+});
+
+// ── Lien personnel de réinitialisation du mot de passe (#125) ───────────────────
+// L'URL (avec son jeton) n'existe que dans la réponse de création : jamais stockée, jamais rechargée.
+
+const _rlFmt = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const rlTime = iso => { const d = new Date(iso); return isNaN(d) ? '—' : `${_rlFmt.format(d)} (Bruxelles)`; };
+const RL_STATES = { used: 'utilisé', revoked: 'annulé', expired: 'expiré', active: 'actif' };
+
+function pdResetLinkClear() {
+  document.getElementById('pd-rl-result').classList.add('hidden');
+  document.getElementById('pd-rl-url').value = '';
+  admShowError(document.getElementById('pd-rl-err'), '');
+}
+
+async function pdLoadResetLink(userId, { keepResult = false } = {}) {
+  if (!keepResult) pdResetLinkClear();
+  const state = document.getElementById('pd-rl-state');
+  state.textContent = '…';
+  const { ok, data } = await api('GET', `/api/admin/players/${userId}/reset-link`);
+  if (userId !== _currentPlayerId) return;
+  if (!ok) { state.textContent = ''; return admShowError(document.getElementById('pd-rl-err'), data.error || 'Erreur.'); }
+  const last = data.history.find(h => h.state !== 'active');
+  state.textContent = data.active
+    ? `🟢 Un lien est en cours de validité jusqu'au ${rlTime(data.active.expiresAt)} (créé le ${rlTime(data.active.createdAt)}).`
+    : `Aucun lien en cours.${last ? ` Dernier lien : ${RL_STATES[last.state]} (créé le ${rlTime(last.createdAt)}).` : ''}`;
+  document.getElementById('btn-pd-rl-revoke').classList.toggle('hidden', !data.active);
+}
+
+document.getElementById('btn-pd-rl-create').addEventListener('click', async () => {
+  const userId = _currentPlayerId, username = _currentPlayerName;
+  if (userId == null) return;
+  const ttl = Number(document.getElementById('pd-rl-ttl').value);
+  const confirmName = await admPrompt({
+    title: `Générer un lien de réinitialisation pour « ${username} » ?`,
+    impact: [`Valable ${ttl >= 60 ? `${ttl / 60} h` : `${ttl} min`}, une seule fois, pour ce compte uniquement.`,
+      'Le lien précédent éventuel est annulé.', 'Le mot de passe actuel reste valable tant que le joueur n\'a pas utilisé le lien.'],
+    label: 'Saisir son pseudo exact pour confirmer', ok: 'Générer le lien',
+  });
+  if (confirmName === null) return;
+  pdResetLinkClear();
+  const { ok, data } = await api('POST', `/api/admin/players/${userId}/reset-link`, { confirm: confirmName.trim(), ttlMinutes: ttl });
+  if (userId !== _currentPlayerId) return;
+  if (!ok) return admShowError(document.getElementById('pd-rl-err'), data.error || 'Erreur.');
+  document.getElementById('pd-rl-url').value = data.url;
+  document.getElementById('pd-rl-expires').textContent = `Expire le ${rlTime(data.expiresAt)}.${data.replaced ? ' L\'ancien lien est annulé.' : ''} Ce lien ne sera plus affiché : copie-le maintenant.`;
+  document.getElementById('pd-rl-result').classList.remove('hidden');
+  document.getElementById('pd-rl-url').select();
+  pdLoadResetLink(userId, { keepResult: true });
+});
+
+document.getElementById('btn-pd-rl-copy').addEventListener('click', async () => {
+  const input = document.getElementById('pd-rl-url');
+  if (!input.value) return;
+  try { await navigator.clipboard.writeText(input.value); admToast('Lien copié : envoie-le en privé au joueur.'); }
+  catch (_) { input.select(); document.execCommand('copy'); admToast('Lien sélectionné : copie-le (Ctrl+C) si besoin.'); }
+});
+
+document.getElementById('btn-pd-rl-revoke').addEventListener('click', async () => {
+  const userId = _currentPlayerId;
+  if (userId == null || !await admAsk(`Annuler le lien de réinitialisation en cours pour « ${_currentPlayerName} » ? Il ne fonctionnera plus.`)) return;
+  const { ok, data } = await api('POST', `/api/admin/players/${userId}/reset-link/revoke`, {});
+  if (!ok) return admShowError(document.getElementById('pd-rl-err'), data.error || 'Erreur.');
+  pdResetLinkClear();
+  admToast(data.revoked ? 'Lien annulé.' : 'Aucun lien en cours.');
+  pdLoadResetLink(userId);
 });
 
 // ── Actions sensibles (#90) : compte de test, suppression contrôlée ─────────────

@@ -475,6 +475,35 @@
       </div>
       </details>
 
+      <!-- Lien personnel de réinitialisation du mot de passe (#125), sans e-mail -->
+      <details class="pd-sec" id="pd-sec-resetlink"><summary>🔑 Mot de passe oublié — générer un lien personnel de réinitialisation</summary>
+      <div class="pd-zone">
+        <p class="muted pd-note">Pour un joueur qui ne peut plus se connecter : le lien ouvre une page où <strong>il choisit lui-même</strong> un nouveau mot de passe pour <strong>ce compte uniquement</strong>. Usage unique, expiration courte ; un nouveau lien annule le précédent. Sa progression, ses collections et ses bonus ne changent pas ; ses sessions ouvertes sont fermées. Le lien n'est affiché qu'une fois : copie-le et envoie-le <strong>en privé</strong> (WhatsApp, Discord…), jamais dans un canal public ni sur GitHub.</p>
+        <p id="pd-rl-state" class="pd-test-state" role="status"></p>
+        <div class="form-actions">
+          <label for="pd-rl-ttl">Validité</label>
+          <select id="pd-rl-ttl">
+            <option value="15">15 min</option>
+            <option value="30" selected>30 min</option>
+            <option value="60">1 h</option>
+            <option value="120">2 h</option>
+            <option value="1440">24 h</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="btn-pd-rl-create" type="button">🔑 Générer un lien de réinitialisation…</button>
+          <button class="btn btn-outline btn-sm hidden" id="btn-pd-rl-revoke" type="button">Annuler le lien en cours</button>
+        </div>
+        <div id="pd-rl-result" class="hidden">
+          <label for="pd-rl-url">Lien à envoyer en privé (affiché une seule fois)</label>
+          <div class="form-actions" style="margin-top:4px">
+            <input id="pd-rl-url" type="text" readonly spellcheck="false" autocomplete="off" style="flex:1;min-width:14rem;font-family:monospace">
+            <button class="btn btn-outline btn-sm" id="btn-pd-rl-copy" type="button">📋 Copier</button>
+          </div>
+          <p id="pd-rl-expires" class="muted"></p>
+        </div>
+        <p id="pd-rl-err" class="error hidden" role="alert"></p>
+      </div>
+      </details>
+
       <!-- Actions sensibles (#90) : compte de test et suppression, repliées par défaut -->
       <details class="pd-sec" id="pd-sec-sensitive"><summary>🗑 Actions sensibles — compte de test, supprimer le compte pour refaire l'inscription</summary>
       <div class="danger-zone pd-zone">
