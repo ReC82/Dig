@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-07-onglet-bientot",
+  "ticket": 121,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔜",
+  "link": "news",
+  "audience": "all",
+  "titles": {
+    "fr": "Nouvel onglet « Bientôt » dans la cloche",
+    "en": "New \"Soon\" tab in the bell",
+    "nl": "Nieuw tabblad \"Binnenkort\" in de bel",
+    "es": "Nueva pestaña «Pronto» en la campana"
+  },
+  "summaries": {
+    "fr": "Ouvre la cloche puis l'onglet 🔜 Bientôt pour découvrir ce que l'équipe te réserve dans Dig.",
+    "en": "Open the bell, then the 🔜 Soon tab, to see what the team is preparing for Dig.",
+    "nl": "Open de bel en dan het tabblad 🔜 Binnenkort om te zien wat het team voor Dig voorbereidt.",
+    "es": "Abre la campana y luego la pestaña 🔜 Pronto para ver lo que el equipo prepara para Dig."
+  }
+}

@@ -27,6 +27,12 @@
  *     retirable : leurs annonces disparaissent aussitôt), pseudonyme public seulement, joueur à
  *     risque anti-bot ≥ 2 jamais cité, plafond quotidien d'annonces joueurs.
  *   - Discord : le lien est celui de la configuration de la bêta (#57), jamais inventé.
+ *   - « Bientôt / Soon » (#121, demande du propriétaire du 07/12) : catégorie `soon` = fonctionnalité à
+ *     venir annoncée À LA MAIN par le propriétaire (jamais d'import des tickets). Mêmes brouillon /
+ *     publication / archivage ; ordre d'affichage (`sort_order`, croissant) et image facultative
+ *     (`image_url`). Servies à part (`soon`), jamais dans « À venir » / « Dernières », jamais
+ *     comptées dans la pastille (pas de notification intrusive), sans date affichée. Une fois livrée,
+ *     « Livré → Nouveautés » (`deliverItem`) la transforme en nouveauté ✨ du changelog (#102).
  *
  * Aucune influence sur le jeu : une panne ici est tracée et ignorée par l'appelant.
  */
@@ -37,7 +43,8 @@ const db = require('./db');
 
 const LANGS = [...require('./languages').CONTENT_LANGS];
 const LANG_LABELS = require('./languages').ENGLISH_NAMES;
-const CATEGORIES = ['news', 'season', 'event', 'update', 'maintenance', 'community', 'player'];
+const CATEGORIES = ['news', 'season', 'event', 'update', 'maintenance', 'community', 'player', 'soon'];
+const SOON = 'soon';
 const STATUSES = ['draft', 'published', 'archived'];
 // Nouveautés au retour (#102) : une annonce « changelog joueur » porte un type (nouveauté ou correction),
 // une importance, une date de disponibilité réelle, un lien interne et un public.
@@ -51,6 +58,8 @@ const AUTO_WINDOW_MS = 48 * 3_600_000;
 const PUBLIC_LIMIT = 30;
 const END_MIN_RANKED = 3;   // fin de saison : chiffres agrégés seulement à partir de 3 classés
 const URL_RE = /^https:\/\/[^\s<>"']{3,290}$/;
+// Image facultative d'une annonce Bientôt : https ou fichier du jeu (/img/…), jamais javascript:/data:
+const IMAGE_RE = /^(?:https:\/\/[^\s<>"'()]{3,290}|\/[A-Za-z0-9_\-./]{1,200}\.(?:png|jpe?g|webp|gif|svg))$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?(\.\d+)?Z?$/;
 
 const DEFAULTS = {
@@ -141,6 +150,8 @@ function init(c = db.getDb()) {
     ['audience', "TEXT NOT NULL DEFAULT 'all'"],        // all | registered
     ['auto_publish_at', 'TEXT'],                        // changelog livré : publication après confirmation du service
     ['changelog_hash', 'TEXT'],                         // empreinte du fichier du dépôt (correction de contenu)
+    ['sort_order', 'INTEGER'],                          // #121 Bientôt : ordre d'affichage (croissant, NULL = à la fin)
+    ['image_url', 'TEXT'],                              // #121 Bientôt : image facultative
   ];
   for (const [name, type] of add) if (!cols.has(name)) c.exec(`ALTER TABLE news_items ADD COLUMN ${name} ${type}`);
   c.exec(`
@@ -248,7 +259,17 @@ function normalizeInput(input = {}, { partial = null } = {}) {
     importance: IMPORTANCES.includes(src.importance) ? src.importance : 'minor',
     appLink: APP_LINKS.includes(src.appLink) ? src.appLink : null,
     audience: AUDIENCES.includes(src.audience) ? src.audience : 'all',
+    sortOrder: null,
+    imageUrl: _line(src.imageUrl, MAX.url) || null,
   };
+  if (src.sortOrder !== null && src.sortOrder !== undefined && src.sortOrder !== '') {
+    const n = Number(src.sortOrder);
+    if (!Number.isInteger(n) || n < 0 || n > 9999) errors.push('Ordre invalide : entier de 0 à 9999 attendu.');
+    else item.sortOrder = n;
+  }
+  if (item.imageUrl && !IMAGE_RE.test(item.imageUrl)) errors.push('Image invalide : adresse https://… ou fichier du jeu (/img/….png) attendu.');
+  // Bientôt (#121) : une fonctionnalité à venir n'est jamais une entrée du changelog (« Livré → Nouveautés » le fait)
+  if (item.category === SOON && item.kind) errors.push('Une annonce « Bientôt » n\'a pas de Type : une fois livrée, utilise « Livré → Nouveautés ».');
   if (!item.titles.fr) errors.push('Titre français obligatoire.');
   if (src.kind && !item.kind) errors.push('Type invalide : feature (nouveauté) ou fix (correction).');
   if (item.linkUrl && !URL_RE.test(item.linkUrl)) errors.push('Lien invalide : adresse https://… complète attendue.');
@@ -287,6 +308,7 @@ function _row(r) {
     kind: r.kind ?? null, importance: r.importance || 'minor', availableAt: iso(r.available_at), appLink: r.app_link ?? null,
     audience: r.audience || 'all', autoPublishAt: iso(r.auto_publish_at),
     changelog: !!(r.auto_key && r.auto_key.startsWith(CHANGELOG_PREFIX)),
+    sortOrder: r.sort_order ?? null, imageUrl: r.image_url ?? null,
   };
 }
 
@@ -299,12 +321,12 @@ const getItem = id => _row(conn().prepare('SELECT * FROM news_items WHERE id = ?
 
 function _insert(item, { status = 'draft', source = 'manual', autoKey = null, subjectUserId = null }) {
   return conn().prepare(`INSERT INTO news_items (status, source, category, icon, titles, summaries, bodies, link_url, link_labels,
-      event_at, publish_at, expires_at, auto_key, subject_user_id, kind, importance, available_at, app_link, audience)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      event_at, publish_at, expires_at, auto_key, subject_user_id, kind, importance, available_at, app_link, audience, sort_order, image_url)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
     .run(status, source, item.category, item.icon, JSON.stringify(item.titles), JSON.stringify(item.summaries),
       JSON.stringify(item.bodies), item.linkUrl, JSON.stringify(item.linkLabels), item.eventAt, item.publishAt,
       item.expiresAt, autoKey, subjectUserId, item.kind ?? null, item.importance || 'minor', item.availableAt ?? null,
-      item.appLink ?? null, item.audience || 'all').lastInsertRowid;
+      item.appLink ?? null, item.audience || 'all', item.sortOrder ?? null, item.imageUrl ?? null).lastInsertRowid;
 }
 
 // ── Vue joueur ────────────────────────────────────────────────────────────────
@@ -328,6 +350,14 @@ const _public = r => ({
   ...(r.kind ? { kind: r.kind, importance: r.importance || 'minor', availableAt: iso(r.available_at || r.publish_at), appLink: r.app_link ?? null } : {}),
 });
 
+/** Bientôt (#121) : titre, texte, image facultative ; jamais de date (aucune promesse de calendrier). */
+const _soon = r => ({
+  id: r.id, icon: r.icon, titles: J(r.titles), summaries: J(r.summaries), bodies: J(r.bodies),
+  link: r.link_url ? { url: r.link_url, labels: J(r.link_labels) } : null,
+  ...(r.image_url ? { imageUrl: r.image_url } : {}),
+});
+const _soonSort = (a, b) => (a.sort_order ?? 1e9) - (b.sort_order ?? 1e9) || b.publish_at.localeCompare(a.publish_at) || b.id - a.id;
+
 function _discordUrl() {
   try { return require('./beta').publicConfig().discordUrl || null; } catch (_) { return null; }
 }
@@ -336,11 +366,13 @@ function _discordUrl() {
 function publicView(userId = null, now = new Date()) {
   const all = _visible(now, { registered: !!userId });
   // Changelog joueur (#102) : servi à part (« Quoi de neuf ? »), jamais en double dans « Dernières ».
-  const rows = all.filter(r => !r.kind);
+  // Bientôt (#121) : servi à part aussi, et jamais compté dans la pastille.
+  const rows = all.filter(r => !r.kind && r.category !== SOON);
   const n = fmt(now);
   const upcoming = rows.filter(r => r.event_at && r.event_at > n).sort((a, b) => a.event_at.localeCompare(b.event_at)).map(_public);
   const latest = rows.filter(r => !(r.event_at && r.event_at > n)).slice(0, PUBLIC_LIMIT).map(_public);
-  const out = { upcoming, latest, discordUrl: _discordUrl(), mentions: settings().playerEvents, serverTime: iso(n) };
+  const soon = all.filter(r => !r.kind && r.category === SOON).sort(_soonSort).map(_soon);
+  const out = { upcoming, latest, soon, discordUrl: _discordUrl(), mentions: settings().playerEvents, serverTime: iso(n) };
   const wn = require('./whatsNew');
   Object.assign(out, wn.changesView(userId, now, { rows: all }));
   if (userId) {
@@ -376,10 +408,15 @@ function setPrefs(userId, input = {}) {
 
 // ── Admin : annonces ──────────────────────────────────────────────────────────
 
-function listAdmin({ status = 'all', now = new Date() } = {}) {
-  const where = STATUSES.includes(status) ? 'WHERE status = ?' : '';
-  const rows = conn().prepare(`SELECT * FROM news_items ${where} ORDER BY COALESCE(publish_at, created_at) DESC, id DESC LIMIT 300`)
-    .all(...(where ? [status] : []));
+function listAdmin({ status = 'all', category = null, now = new Date() } = {}) {
+  const conds = [], args = [];
+  if (STATUSES.includes(status)) { conds.push('status = ?'); args.push(status); }
+  if (CATEGORIES.includes(category)) { conds.push('category = ?'); args.push(category); }
+  const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
+  // Filtre Bientôt (#121) : dans l'ordre d'affichage du jeu
+  const order = category === SOON ? 'COALESCE(sort_order, 1000000000), COALESCE(publish_at, created_at) DESC, id DESC'
+    : 'COALESCE(publish_at, created_at) DESC, id DESC';
+  const rows = conn().prepare(`SELECT * FROM news_items ${where} ORDER BY ${order} LIMIT 300`).all(...args);
   const n = fmt(now);
   const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
   for (const r of conn().prepare('SELECT status, COUNT(*) AS c FROM news_items GROUP BY status').all()) counts[r.status] = r.c;
@@ -428,10 +465,10 @@ function updateItem(id, input = {}) {
   const item = normalizeInput(input, { partial: cur });
   conn().prepare(`UPDATE news_items SET category = ?, icon = ?, titles = ?, summaries = ?, bodies = ?, link_url = ?, link_labels = ?,
       event_at = ?, publish_at = ?, expires_at = ?, kind = ?, importance = ?, available_at = ?, app_link = ?, audience = ?,
-      updated_at = datetime('now') WHERE id = ?`)
+      sort_order = ?, image_url = ?, updated_at = datetime('now') WHERE id = ?`)
     .run(item.category, item.icon, JSON.stringify(item.titles), JSON.stringify(item.summaries), JSON.stringify(item.bodies),
       item.linkUrl, JSON.stringify(item.linkLabels), item.eventAt, item.publishAt, item.expiresAt,
-      item.kind, item.importance, item.availableAt, item.appLink, item.audience, id);
+      item.kind, item.importance, item.availableAt, item.appLink, item.audience, item.sortOrder, item.imageUrl, id);
   _log(id, 'update', { fields: Object.keys(input).filter(k => k !== 'aiProposalId').slice(0, 12) });
   return getItem(id);
 }
@@ -461,6 +498,23 @@ function archiveItem(id) {
   _get(id);
   conn().prepare("UPDATE news_items SET status = 'archived', updated_at = datetime('now') WHERE id = ?").run(id);
   _log(id, 'archive');
+  return getItem(id);
+}
+
+/**
+ * Bientôt (#121) : la fonctionnalité annoncée est livrée → l'annonce devient une nouveauté ✨ du
+ * changelog (#102, onglet Nouveautés), disponible maintenant. Publiée : elle reste publiée (repart
+ * « nouvelle » pour les joueurs) ; brouillon : elle reste un brouillon à publier.
+ */
+function deliverItem(id, { now = new Date(), appLink = null } = {}) {
+  const cur = _get(id);
+  if (cur.category !== SOON) throw new NewsError(409, 'Seule une annonce « Bientôt » peut être déplacée vers les nouveautés.');
+  if (cur.status === 'archived') throw new NewsError(409, 'Annonce archivée : restaurez-la en brouillon d\'abord.');
+  const n = fmt(now);
+  conn().prepare(`UPDATE news_items SET category = 'update', kind = 'feature', available_at = ?, event_at = NULL,
+      app_link = COALESCE(?, app_link), publish_at = CASE WHEN status = 'published' THEN ? ELSE publish_at END,
+      updated_at = datetime('now') WHERE id = ?`).run(n, APP_LINKS.includes(appLink) ? appLink : null, n, id);
+  _log(id, 'deliver', { from: SOON, to: 'feature' });
   return getItem(id);
 }
 
@@ -810,6 +864,60 @@ function onSave(userId, now = new Date()) {
   }, s, now) ? 1 : 0;
 }
 
+// ── Bientôt : annonces demandées par écrit par le propriétaire (#121) ───────────
+// Appliquées UNE fois au démarrage (consignées dans `admin_config_decisions`) : créées et publiées
+// comme une annonce manuelle (modifiable, dépubliable, archivable dans le panel) ; jamais recréées
+// ensuite, même archivées. Aucune date, règle de récolte ni bonus promis.
+const SOON_DECISIONS = [
+  // #121, commentaire du propriétaire du 07/12/2026 11:13 UTC : « Mettre en première position dans
+  // Bientôt/Soon : Inventaire et monuments historiques » ; inventaire = première étape, monuments = projet
+  // futur ; sans date, règle de récolte ni bonus (références #52, #82). Texte du propriétaire, au tutoiement du jeu.
+  {
+    id: 'issue121-soon-inventaire-monuments-2026-12-07',
+    item: {
+      category: SOON, icon: '🏛️', sortOrder: 0,
+      titles: { fr: 'Inventaire et monuments historiques', en: 'Inventory and historic monuments',
+        nl: 'Inventaris en historische monumenten', es: 'Inventario y monumentos históricos' },
+      summaries: { fr: 'Les matériaux que tu mines auront bientôt une nouvelle utilité !', en: 'The materials you mine will soon have a new use!',
+        nl: 'De materialen die je delft, krijgen binnenkort een nieuw nut!', es: '¡Los materiales que extraes pronto tendrán una nueva utilidad!' },
+      bodies: {
+        fr: 'Première étape : constitue ton inventaire de ressources.\n\nÀ terme, tu pourras participer avec la communauté à la construction de monuments historiques.',
+        en: 'First step: build up your own inventory of resources.\n\nLater on, you\'ll be able to help the community build historic monuments.',
+        nl: 'Eerste stap: bouw je eigen inventaris van grondstoffen op.\n\nLater kun je samen met de community historische monumenten bouwen.',
+        es: 'Primer paso: reúne tu propio inventario de recursos.\n\nMás adelante podrás participar con la comunidad en la construcción de monumentos históricos.',
+      },
+    },
+  },
+  // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
+  // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
+  // la consigne est de ne pas annoncer comme future une fonctionnalité active.
+];
+
+function applySoonDecisions(list = SOON_DECISIONS, { now = new Date() } = {}) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch { return []; }
+  const out = [];
+  for (const d of list) {
+    try {
+      const r = db.runTransaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const item = normalizeInput(d.item);
+        const id = _insert(item, { status: 'published', source: 'manual' });
+        c.prepare('UPDATE news_items SET publish_at = ? WHERE id = ?').run(fmt(now), id);
+        _log(id, 'publish', { decision: d.id });
+        c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'news_soon', null, JSON.stringify({ newsId: id }), 'applied');
+        return { id: d.id, outcome: 'applied', newsId: id };
+      });
+      if (r) { console.log(`[news] Décision ${r.id} : annonce Bientôt n° ${r.newsId} publiée`); out.push(r); }
+    } catch (err) {
+      console.warn(`[news] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, outcome: 'error', error: err.message });
+    }
+  }
+  return out;
+}
+
 function waitJob(id) { return _jobs.get(id) ?? Promise.resolve(); }
 
 module.exports = {
@@ -817,5 +925,5 @@ module.exports = {
   _internal: { conn, fmt, parse, iso, J, _row, _public, _visible, _log, _texts, _line, _emoji, MAX },
   NewsError, LANGS, CATEGORIES, DEFAULTS, init, settings, updateSettings, validateConfigValue, normalizeInput,
   publicView, markSeen, getPrefs, setPrefs, listAdmin, getItem, createItem, updateItem, publishItem, unpublishItem,
-  archiveItem, startProposal, getProposal, listProposals, discardProposal, sync, onSave, waitJob,
+  archiveItem, deliverItem, startProposal, SOON, SOON_DECISIONS, applySoonDecisions, getProposal, listProposals, discardProposal, sync, onSave, waitJob,
 };

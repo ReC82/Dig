@@ -246,6 +246,12 @@ h1 {
 .wn-tab[aria-selected="true"] { color: var(--text); border-color: rgba(245, 197, 24, 0.6); background: rgba(245, 197, 24, 0.1); }
 .wn-tab:focus-visible, .wn-go:focus-visible, .wn-primary:focus-visible, .wn-secondary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .wn-item.wn-fix .news-item-icon { opacity: 0.85; }
+/* Bientôt (#121) : compact, image facultative pleine largeur de la colonne texte */
+.wn-tab { padding: 0 4px; }
+@media (max-width: 420px) { .wn-tab { font-size: 0.7rem; } }
+.news-soon-intro { color: var(--muted); font-size: 0.74rem; margin: 0 0 8px; line-height: 1.4; }
+.news-soon { border-style: dashed; }
+.news-soon-img { grid-column: 2; display: block; width: 100%; max-height: 140px; object-fit: cover; border-radius: 8px; margin: 4px 0 2px; }
 .wn-item.is-major { border-left: 3px solid var(--gold); }
 .wn-flag {
   display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; font-size: 0.64rem; font-weight: 700;

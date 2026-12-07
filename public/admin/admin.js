@@ -12253,7 +12253,7 @@ admRefreshButton('btn-st-refresh', loadSeasonThemes, 'Thèmes de saison');
 
 const NW_LANGS = [...DigLanguages.ACTIVE]; // registre des langues (#59)
 const NW_STATES = { draft: '📝 Brouillon', scheduled: '⏰ Programmée', live: '✅ En ligne', expired: '⌛ Expirée', archived: '🗄 Archivée' };
-const NW_CATS = { news: 'Annonce', season: 'Saison', event: 'Événement', update: 'Mise à jour', maintenance: 'Maintenance', community: 'Communauté', player: 'Fait joueur' };
+const NW_CATS = { news: 'Annonce', season: 'Saison', event: 'Événement', update: 'Mise à jour', maintenance: 'Maintenance', community: 'Communauté', player: 'Fait joueur', soon: '🔜 Bientôt' };
 const NW_SOURCES = { manual: 'Manuelle', ai: 'Mise en forme IA', auto: 'Automatique' };
 let _news = null;
 let _nwEditing = null;      // annonce ouverte dans la fiche (null = nouvelle)
@@ -12279,7 +12279,8 @@ function nwMessage(id, text, isError = false) {
 
 async function loadNews() {
   const status = document.getElementById('news-filter').value;
-  const { ok, data } = await api('GET', `/api/admin/news?status=${encodeURIComponent(status)}`);
+  const cat = document.getElementById('news-cat-filter')?.value || '';
+  const { ok, data } = await api('GET', `/api/admin/news?status=${encodeURIComponent(status)}${cat ? `&category=${encodeURIComponent(cat)}` : ''}`);
   if (!ok) return nwMessage('news-msg', data.error ?? 'Chargement impossible.', true);
   _news = data;
   renderNews();
@@ -12305,6 +12306,8 @@ function renderNews() {
     if (it.kind) t.appendChild(aiEl('div', { class: 'muted nw-sub' },
       `${it.kind === 'fix' ? '🛠️ Correction' : '✨ Nouveauté'} · ${{ critical: 'critique', major: 'importante', minor: 'mineure' }[it.importance] ?? it.importance}`
       + `${it.availableAt ? ` · disponible ${nwDate(it.availableAt)}` : ''}${it.audience === 'registered' ? ' · inscrits' : ''}${it.changelog ? ' · changelog du dépôt' : ''}`));
+    if (it.category === 'soon') t.appendChild(aiEl('div', { class: 'muted nw-sub' },
+      `🔜 Bientôt · ordre ${it.sortOrder ?? '—'}${it.imageUrl ? ' · 🖼 image' : ''}`));
     for (const w of it.warnings) t.appendChild(aiEl('div', { class: 'muted nw-sub' }, `⚠️ ${w}`));
     cell('Catégorie', NW_CATS[it.category] ?? it.category, 'nw-c-nowrap');
     cell('Publication', it.status === 'draft' ? '—' : nwDate(it.publishAt), 'nw-c-nowrap');
@@ -12321,6 +12324,7 @@ function renderNews() {
     if (it.source !== 'auto' || it.status === 'draft' || it.changelog) btn('Modifier', e => nwOpen(it, e.currentTarget), 'edit');
     if (it.status === 'draft') btn('Publier…', () => nwConfirmAction(it, 'publish'), 'publish');
     if (it.status === 'published') btn('Dépublier…', () => nwConfirmAction(it, 'unpublish'), 'unpublish');
+    if (it.category === 'soon' && it.status !== 'archived') btn('✅ Livré → Nouveautés…', () => nwConfirmAction(it, 'deliver'), 'deliver');
     if (it.status !== 'archived') btn('Archiver…', () => nwConfirmAction(it, 'archive'), 'archive');
     else btn('Restaurer en brouillon…', () => nwConfirmAction(it, 'restore'), 'restore');
     tb.appendChild(tr);
@@ -12374,6 +12378,10 @@ function nwConfirmText(it, kind, at) {
       impact: ['Retirée du jeu immédiatement et remise en brouillon.', 'Rien n\'est supprimé : elle peut être republiée.'] },
     archive: { title: 'Archiver cette annonce ?', text: name, ok: '🗄 Archiver', danger: true,
       impact: ['Elle disparaît du jeu si elle y était (et n\'y sera pas publiée).', 'Réversible : « Restaurer en brouillon » sur sa ligne. Rien n\'est supprimé.'] },
+    deliver: { title: 'Fonctionnalité livrée : déplacer vers les nouveautés ?', text: name, ok: '✅ Déplacer vers les nouveautés',
+      impact: ['Elle quitte l\'onglet 🔜 Bientôt et devient une ✨ nouveauté (onglet Nouveautés de la cloche), disponible à partir de maintenant.',
+        it.status === 'published' ? 'Déjà publiée : elle apparaît tout de suite comme nouveauté non lue pour les joueurs (pastille de la cloche).' : 'Brouillon : elle reste invisible tant que tu ne la publies pas.',
+        'À faire seulement si la fonctionnalité est réellement active en jeu. Relis le texte (au passé) avec « Modifier ».'] },
     restore: { title: 'Restaurer en brouillon ?', text: name, ok: 'Restaurer en brouillon',
       impact: ['Elle redevient un brouillon, invisible des joueurs.', 'Rien n\'est publié : la publication reste une action séparée.'] },
   }[kind];
@@ -12383,6 +12391,7 @@ const NW_DONE = {
   unpublish: () => 'Annonce repassée en brouillon (retirée du jeu).',
   archive: () => 'Annonce archivée.',
   restore: () => 'Annonce restaurée en brouillon.',
+  deliver: () => 'Annonce déplacée vers les nouveautés ✨.',
 };
 async function nwConfirmAction(it, kind) {
   if (!await admConfirm(nwConfirmText(it, kind))) return false;
@@ -12401,6 +12410,8 @@ function nwFill(item) {
   v('nw-available', nwToLocal(item?.availableAt));
   v('nw-applink', item?.appLink ?? '');
   v('nw-audience', item?.audience ?? 'all');
+  v('nw-sort', item?.sortOrder ?? '');                  // Bientôt (#121)
+  v('nw-image', item?.imageUrl ?? '');
   for (const l of NW_LANGS) {
     v(`nw-title-${l}`, item?.titles?.[l]);
     v(`nw-summary-${l}`, item?.summaries?.[l]);
@@ -12418,6 +12429,7 @@ function nwCollect() {
     eventAt: nwToUtc(g('nw-event')), expiresAt: nwToUtc(g('nw-expires')),
     kind: g('nw-kind') || null, importance: g('nw-importance'), availableAt: nwToUtc(g('nw-available')),
     appLink: g('nw-applink') || null, audience: g('nw-audience'),
+    sortOrder: g('nw-sort').trim() === '' ? null : Number(g('nw-sort')), imageUrl: g('nw-image').trim() || null,
     titles: texts('nw-title'), summaries: texts('nw-summary'), bodies: texts('nw-body'), linkLabels: texts('nw-linklabel'),
   };
 }
@@ -12441,7 +12453,9 @@ function nwPreviewItem(it, l) {
   const tx = k => it[k][l] || it[k].fr;
   const li = aiEl('li', { class: 'news-admin-item' });
   li.appendChild(aiEl('strong', {}, `${it.icon || '📰'} ${tx('titles') || '(titre français manquant)'}`));
-  if (it.eventAt) li.appendChild(aiEl('div', { class: 'muted' }, `📅 ${nwDate(it.eventAt)} — rangée dans « À venir » jusqu'à cette date`));
+  if (it.category === 'soon') li.appendChild(aiEl('div', { class: 'muted' }, '🔜 Onglet « Bientôt » de la cloche — aucune date affichée, pas de pastille'));
+  else if (it.eventAt) li.appendChild(aiEl('div', { class: 'muted' }, `📅 ${nwDate(it.eventAt)} — rangée dans « À venir » jusqu'à cette date`));
+  if (it.imageUrl) li.appendChild(aiEl('div', { class: 'muted' }, `🖼 ${it.imageUrl}`));
   if (tx('summaries')) li.appendChild(aiEl('div', {}, tx('summaries')));
   for (const p of tx('bodies').split(/\n{2,}/)) if (p.trim()) li.appendChild(aiEl('p', { style: 'margin:4px 0 0;white-space:pre-line' }, p.trim()));
   if (it.linkUrl) li.appendChild(aiEl('div', { class: 'muted' }, `🔗 ${tx('linkLabels') || 'En savoir plus'} → ${it.linkUrl}`));
@@ -12471,7 +12485,8 @@ function nwPreview() {
   // Résumé des réglages repliés
   const opts = [NW_CATS[it.category] ?? it.category, it.icon || '📰', it.eventAt ? `📅 ${nwDate(it.eventAt)}` : 'sans date',
     it.expiresAt ? `expire ${nwDate(it.expiresAt)}` : null, it.linkUrl ? '🔗 lien' : 'sans lien',
-    it.kind ? (it.kind === 'fix' ? '🛠️ correction' : '✨ nouveauté') : null].filter(Boolean);
+    it.kind ? (it.kind === 'fix' ? '🛠️ correction' : '✨ nouveauté') : null,
+    it.category === 'soon' && it.sortOrder != null ? `ordre ${it.sortOrder}` : null].filter(Boolean);
   document.getElementById('nw-opts-sum').textContent = `— ${opts.join(' · ')}`;
   const miss = NW_LANGS.filter(x => x !== 'fr' && !it.titles[x]);
   const w = document.getElementById('nw-warn');
@@ -12604,7 +12619,9 @@ document.getElementById('btn-nw-ai')?.addEventListener('click', async e => {
     if (!ok) { state.textContent = `❌ ${data.error ?? 'Impossible de lancer la mise en forme.'}`; return; }
     const p = await nwPoll(data.proposal.id);
     if (p.status !== 'open') { state.textContent = `❌ ${p.error ?? 'Échec de la mise en forme.'}`; return; }
-    nwFill({ ...nwCollect(), ...p.data.item });
+    const cur = nwCollect();
+    // Fiche « Bientôt » (#121) : la mise en forme garde la catégorie, sans date
+    nwFill({ ...cur, ...p.data.item, ...(cur.category === 'soon' ? { category: 'soon', eventAt: null } : {}) });
     _nwProposal = _nwEditing ? null : p.id;
     state.textContent = `✅ Fiche remplie : relis chaque langue (FR, EN, NL, ES), corrige si besoin, puis « ${document.getElementById('btn-nw-save').textContent} ».`;
     nwAiNotes(p.data);
@@ -12662,6 +12679,15 @@ if (document.getElementById('news-dialog')) {
   });
   document.getElementById('btn-nw-print').addEventListener('click', nwPrint);
   document.getElementById('btn-news-add').addEventListener('click', e => nwOpen(null, e.currentTarget));
+  document.getElementById('btn-news-add-soon')?.addEventListener('click', e => {   // Bientôt (#121) : fiche pré-réglée
+    nwOpen(null, e.currentTarget);
+    document.getElementById('nw-category').value = 'soon';
+    document.getElementById('nw-icon').value = '🔜';
+    nwPreview();
+    _nwSnap = nwSnapshot();
+    nwDirtyUpdate();
+  });
+  document.getElementById('news-cat-filter')?.addEventListener('change', loadNews);
   admRefreshButton('btn-news-refresh', loadNews, 'Actualités');
   document.getElementById('news-filter').addEventListener('change', loadNews);
 }

@@ -20,6 +20,8 @@
  *   (nouveauté importante ou longue absence), seulement quand aucune autre fenêtre n'est ouverte et
  *   que le joueur ne clique pas, au plus une fois par onglet. « Lire plus tard » / ✕ / Échap ne
  *   lisent rien ; seul « Tout marquer comme lu » accuse la lecture (état serveur par compte).
+ * - « Bientôt » (#121) : troisième onglet de la même section, fonctionnalités à venir annoncées par le
+ *   propriétaire, dans son ordre. Jamais de date, jamais de pastille ni de fenêtre (pas intrusif).
  */
 const DigNews = (() => {
   const SEEN_KEY = 'dig_news_seen';
@@ -174,7 +176,7 @@ const DigNews = (() => {
       box.append(a, _el('p', 'news-discord-hint', t('news.discord_hint')));
       body.appendChild(box);
     }
-    if (_data.changes?.total) body.appendChild(_changesSection());
+    if (_data.changes?.total || _data.soon?.length) body.appendChild(_changesSection());
     body.appendChild(_section('news.upcoming', _data.upcoming, true));
     body.appendChild(_section('news.latest', _data.latest, false));
     const foot = _el('div', 'news-foot');
@@ -244,6 +246,34 @@ const DigNews = (() => {
     return li;
   }
 
+  /** Bientôt (#121) : icône, titre, phrase courte, image facultative, texte dépliable ; aucune date. */
+  function _soonItem(it) {
+    const li = _el('li', 'news-item news-soon');
+    li.appendChild(_el('span', 'news-item-icon', it.icon || '🔜')).setAttribute('aria-hidden', 'true');
+    li.appendChild(_el('div', 'news-item-title', _txt(it.titles)));
+    if (it.imageUrl && /^(https:\/\/|\/[A-Za-z0-9_])/.test(it.imageUrl)) {
+      const img = _el('img', 'news-soon-img');
+      img.src = it.imageUrl;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', () => img.remove());
+      li.appendChild(img);
+    }
+    const sum = _txt(it.summaries);
+    if (sum) li.appendChild(_el('p', 'news-item-sum', sum));
+    const body = _txt(it.bodies);
+    if (body) {
+      const det = _el('details');
+      det.appendChild(_el('summary', null, t('news.read_more')));
+      const w = _el('div', 'news-item-body');
+      for (const para of body.split(/\n{2,}/)) if (para.trim()) w.appendChild(_el('p', null, para.trim()));
+      det.appendChild(w);
+      li.appendChild(det);
+    }
+    return li;
+  }
+
   function _fmtDay(isoStr) {
     const d = new Date(isoStr);
     if (Number.isNaN(d.getTime())) return '';
@@ -261,10 +291,14 @@ const DigNews = (() => {
       .filter((it, i, a) => a.findIndex(x => x.id === it.id) === i);
     const by = k => items.filter(i => i.kind === k);
     const count = k => (_logged() ? by(k).filter(_isUnread).length : by(k).length);
+    const soon = _data.soon || [];
+    const keys = soon.length ? ['feature', 'fix', 'soon'] : ['feature', 'fix'];
+    if (!keys.includes(_tab) || (!_data.changes?.total && soon.length)) _tab = soon.length && !_data.changes?.total ? 'soon' : 'feature';
     const tabs = _el('div', 'wn-tabs');
     tabs.setAttribute('role', 'tablist');
-    for (const k of ['feature', 'fix']) {
-      const b = _el('button', 'wn-tab', t(k === 'feature' ? 'news.wn_tab_features' : 'news.wn_tab_fixes', { n: count(k) }));
+    for (const k of keys) {
+      const b = _el('button', 'wn-tab', k === 'soon' ? t('news.wn_tab_soon', { n: soon.length })
+        : t(k === 'feature' ? 'news.wn_tab_features' : 'news.wn_tab_fixes', { n: count(k) }));
       b.type = 'button';
       b.id = `wn-tab-${k}`;
       b.setAttribute('role', 'tab');
@@ -278,6 +312,14 @@ const DigNews = (() => {
     panel.id = 'wn-tabpanel';
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', `wn-tab-${_tab}`);
+    if (_tab === 'soon') {
+      panel.appendChild(_el('p', 'news-soon-intro', t('news.soon_intro')));
+      const ul = _el('ul', 'news-list');
+      for (const it of soon) ul.appendChild(_soonItem(it));
+      panel.appendChild(ul);
+      wrap.appendChild(panel);
+      return wrap;
+    }
     const list = by(_tab);
     const actions = _el('div', 'wn-actions');
     panel.appendChild(actions);

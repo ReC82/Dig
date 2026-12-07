@@ -3572,6 +3572,7 @@
       <h2>📰 Centre d'actualités</h2>
       <div class="adm-head-actions">
         <button class="btn btn-primary" id="btn-news-add" type="button">＋ Ajouter</button>
+        <button class="btn" id="btn-news-add-soon" type="button">＋ 🔜 Bientôt</button>
         <button class="btn btn-outline" id="btn-news-refresh" type="button">↻ Rafraîchir</button>
       </div>
     </div>
@@ -3583,6 +3584,11 @@
             <option value="draft">Brouillons</option>
             <option value="published">Publiées / programmées</option>
             <option value="archived">Archivées</option>
+          </select></label>
+        <label>Catégorie
+          <select id="news-cat-filter">
+            <option value="">Toutes</option>
+            <option value="soon">🔜 Bientôt</option>
           </select></label>
         <span id="news-counts" class="muted" style="font-size:0.8rem"></span>
       </div>
@@ -3684,11 +3690,18 @@
             <label>Catégorie<select id="nw-category">
               <option value="news">Annonce</option><option value="season">Saison</option><option value="event">Événement</option>
               <option value="update">Mise à jour</option><option value="maintenance">Maintenance</option><option value="community">Communauté</option>
+              <option value="soon">🔜 Bientôt (fonctionnalité à venir)</option>
             </select></label>
             <label>Icône (un emoji)<input id="nw-icon" type="text" maxlength="8" value="📰"></label>
             <label>Date de l'événement (heure locale, facultatif)<input id="nw-event" type="datetime-local"></label>
             <label>Expiration (heure locale, facultatif)<input id="nw-expires" type="datetime-local"></label>
             <label class="nw-span">Lien (https://…, facultatif)<input id="nw-link" type="text" inputmode="url" maxlength="300" placeholder="https://"></label>
+          </div>
+          <h4 class="nw-wn-h">🔜 « Bientôt » — fonctionnalités à venir</h4>
+          <p class="muted" style="font-size:0.76rem;margin:0 0 6px">Catégorie « Bientôt » : l'annonce va dans l'onglet 🔜 Bientôt de la cloche, sans date affichée et sans pastille. N'y promets ni date ni montant. Une fois la fonctionnalité active : « Livré → Nouveautés » sur sa ligne.</p>
+          <div class="nw-opts-grid">
+            <label>Ordre dans « Bientôt » (0 = en premier, facultatif)<input id="nw-sort" type="number" min="0" max="9999" step="1"></label>
+            <label>Image (facultatif : https://… ou /img/….png)<input id="nw-image" type="text" inputmode="url" maxlength="300" placeholder="/img/…"></label>
           </div>
           <h4 class="nw-wn-h">📰 « Quoi de neuf ? » — nouveautés au retour des joueurs</h4>
           <p class="muted" style="font-size:0.76rem;margin:0 0 6px">Une annonce avec un type entre dans le récapitulatif unique du retour (et non dans « Dernières actualités »). Une importance « importante » ou « critique » l'ouvre automatiquement une fois. Ne publiez une nouveauté qu'une fois réellement active en jeu.</p>
