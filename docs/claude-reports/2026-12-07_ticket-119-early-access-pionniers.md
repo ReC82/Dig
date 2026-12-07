@@ -6,7 +6,7 @@ Lien : https://github.com/ReC82/Dig/issues/119
 
 ### 1. État réel
 
-__ETAT__
+**Déployé en production (SHA `0aaf1d0`, 07/12/2026 02:00 Bruxelles) — en attente de recette** du propriétaire. Le statut Pionnier, le badge, le pseudo distinctif et le bonus +0,5 sont **actifs** (montant validé le 06/12 18:14). Au démarrage, **6 comptes existants** sont devenus pionniers (rattrapage).
 
 Classement : **Après lancement** (récompense de fidélité des testeurs ; le MVP public n'en dépend pas).
 
@@ -55,7 +55,7 @@ propriétaire n'a pas fixé de date dans l'admin.
 ### 4. SHA, branche, procédure de test
 
 - Branche : `feature/119-early-access-pionnier`
-- __SHAS__
+- Commit du ticket : `2ffdee5` ; **fusion dans `develop` : `0aaf1d0`** (= SHA déployé).
 - Tests : `npm test` (et `HOME=$(mktemp -d) npm test`) ; ciblé : `node --test test/early-access-119.test.js`.
 
 ### 5. Vérifications effectuées
@@ -78,7 +78,11 @@ propriétaire n'a pas fixé de date dans l'admin.
 - **parcours HTTP réel** : sauvegarde → statut + badge dans la même réponse, rejeu sans effet, `/api/me`,
   `/api/me/souvenir-bonuses`, classement, fiche publique, admin protégé (401), validation (400), ajout par pseudo.
 
-__TESTS__
+Résultats :
+- tests locaux : `npm test` complet **1 395/1 395** sur le worktree `develop` (avec `HOME=$(mktemp -d)`, donc sans clé IA) et **1 395/1 395** sur la release `0aaf1d0` ;
+- **GitHub Actions** : run https://github.com/ReC82/Dig/actions/runs/47724840836 — **success** (develop, `0aaf1d0`) ;
+- essai navigateur (Chromium headless, 390×844 et 1280×900, base de test) : fiche « Ta pioche » 1 → **1,5** dégât avec pastille et ligne Pionnier, pseudo cyan + 🌟 dans le classement (couleur calculée `rgb(103, 232, 249)`), fiche publique « 🌟 Pionnier depuis le 7 décembre 2026 », toast « Badge débloqué : Pionnier ! », aucune erreur JavaScript ;
+- tests datés **pré-existants** (échouaient aussi sur `develop` depuis le 07/12 00:00 UTC, ouverture de S50) : `collection-weekly-decision-39` et `season-mail-94` — corrigés dans ce ticket (saison automatique du test ramenée en W49, aucune modification du code du jeu).
 
 Données des joueurs : **ajout seul** (2 tables, 4 réglages `admin_config` créés seulement si l'admin les modifie,
 1 badge, lignes `player_badges` / `badge_player_stats` pour les pionniers). Aucun score, classement figé
@@ -86,7 +90,11 @@ Données des joueurs : **ajout seul** (2 tables, 4 réglages `admin_config` cré
 
 ### 6. Déploiement
 
-__DEPLOI__
+- **SHA déployé : `0aaf1d0`** (main avancé en avance rapide depuis `5974d04`), `scripts/deploy.sh` de la release.
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261207-020034-pre-deploy-0aaf1d0.sqlite`.
+- Copie de la base de production : démarrage `NODE_ENV=production` sur le port 3122 → `/health` ok, version `0aaf1d0`, rattrapage **6 pionniers** ; empreintes (lignes + hachage) de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** avant/après ; copie supprimée.
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200 et `1.0.0+0aaf1d0` ; journal sans erreur (`[earlyAccess] rattrapage : 6 pionnier(s)`) ; `pragma quick_check` = ok ; empreintes joueurs **identiques** à la sauvegarde pré-déploiement.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 5974d04` + `sudo systemctl restart dig` (les tables ajoutées restent, inertes). Arrêt d'urgence sans retour arrière : admin ✨ Micro-bonus → 🌟 Early Access → « Arrêter le bonus +0,5 » et/ou « Arrêter les attributions ».
 
 **Test fonctionnel à faire par le propriétaire (téléphone ou PC, compte inscrit) :**
 1. Ouvrir Dig, casser un bloc à la main, attendre la sauvegarde (≤ 1 min) : si ton compte avait déjà joué, tu es
