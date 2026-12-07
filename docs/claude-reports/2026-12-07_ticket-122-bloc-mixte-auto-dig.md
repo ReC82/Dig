@@ -77,13 +77,13 @@ Frontières : **F5 / autre appareil** : la contribution manuelle du bloc est con
 le jeu crée un bloc neuf, sans contribution reportée. **Multi-appareils** : seul l'appareil qui a « la main » mine et compte (#35).
 **Pas de double crédit** : un bloc ne passe qu'une fois par la destruction, et les coups reçus pendant l'animation sont ignorés.
 
-`npm test` : voir § Déploiement. **Non vérifié** : un vrai téléphone (tactile émulé par Chromium).
+`npm test` complet sur `develop` `909150d` sans fichier de clé IA (`HOME` vide) : **1399/1399**. GitHub Actions `develop` `909150d` : **success** (https://github.com/ReC82/Dig/actions/runs/47817310800). Version servie : `1.0.0+b942079` (inchangée). **Non vérifié** : un vrai téléphone (tactile émulé par Chromium).
 
 **Impact sur les données des joueurs : aucun.** Rien n'a été écrit en production, aucun score n'a été réattribué. Copie de la base supprimée.
 
 ### 5. Déploiement
 
-**Aucun déploiement** : ni le jeu ni le serveur ne changent (seulement un essai hors `npm test` et ce rapport).
+**SHA sur `develop` : `909150d`** (merge de `e7a991e`). **Aucun déploiement** : ni le jeu ni le serveur ne changent (seulement un essai hors `npm test` et ce rapport).
 La production reste `1.0.0+b942079`. Le changement de règle éventuel se fait dans le panel, sans déploiement.
 
 ### 6. Test fonctionnel à faire par le propriétaire (3 min)
