@@ -198,7 +198,10 @@ Le lot 1 permet déjà de vérifier l'intérêt des joueurs pour les monuments a
 
 - Lecture complète du ticket, des deux commentaires du 07/12 et du rapport #52 (règle de crédit,
   simulations, conception de l'inventaire) ; aucun code ni base consultés ou modifiés.
-- `node scripts/check-player-changelog.js` exécuté sur la branche (voir commentaire GitHub).
+- `node scripts/check-player-changelog.js` : 38 entrées valides (aucune ajoutée, étude seulement).
+- `npm test` complet sur `develop` fusionné (`1785013`) : **1 421 / 1 421 réussis**.
+- **SHA sur `develop` : `1785013`** (branche `docs/82-cadrage-equipes-monuments`, commit `15eed9b`).
+- GitHub Actions : voir le commentaire du ticket (`node scripts/ci-status.js 1785013`).
 - **Impact sur les données des joueurs : aucun.**
 
 ### 7. Déploiement
