@@ -1,5 +1,193 @@
 # Ticket #43 — [P1] SMTP du jeu — vérification d'adresse, mot de passe oublié et notifications
 
+Lien : https://github.com/ReC82/Dig/issues/43
+
+## Mise à jour du 07/12/2026 — décision du propriétaire : récupération autonome impérative (P0)
+
+Demande (commentaire du propriétaire, 07/12 15:04) : rendre la récupération de compte autonome
+(adresse vérifiée, mot de passe oublié avec envoi réel), en réutilisant si possible le SMTP
+transactionnel déjà présent sur le serveur, sans afficher ni copier de secret et sans modifier le DNS.
+
+### 1. État réel
+
+**Déployé en production (SHA `22ee2ec`, 07/12 16:23 Bruxelles). En attente de recette.**
+Le SMTP est **réellement actif** côté serveur : la connexion et l'authentification ont été vérifiées
+au démarrage de la production, et un vrai e-mail de test a été **accepté** par le serveur d'envoi
+(réponse `250 2.0.0 Ok: queued`, 07/12 vers 16:10). **La réception n'est pas vérifiée** : aucune session
+n'a accès à une boîte de réception. Il faut que tu confirmes que l'e-mail est bien arrivé (voir §6).
+Le parcours complet joueur → e-mail → lien → nouveau mot de passe a été testé de bout en bout,
+mais avec un faux serveur SMTP local, pas avec une vraie boîte.
+
+### 2. Ce qui existait déjà (#28) et a été réutilisé tel quel
+
+- Jetons de 32 octets aléatoires. Seul leur SHA-256 est stocké. Ils servent une seule fois, expirent
+  (1 h pour la réinitialisation, 48 h pour la vérification) et un seul lien est valable à la fois.
+- « Mot de passe oublié » donne la même réponse, que le compte existe ou non (pas d'énumération).
+  Il faut attendre 60 s entre deux envois pour un même compte.
+- Limites par adresse IP : 5 envois par 15 min et 20 liens refusés par 15 min.
+- Après une réinitialisation, toutes les autres sessions sont fermées (`auth_version`). Ce
+  navigateur reçoit une nouvelle session. Recevoir le lien prouve la possession de l'adresse, qui
+  devient « vérifiée ».
+- Ajout ou correction de l'adresse (Paramètres → Compte) : le mot de passe est demandé, l'adresse
+  doit être unique (index UNIQUE en base) et ne remplace l'ancienne qu'une fois le lien cliqué.
+  L'ancienne adresse est prévenue.
+- L'identifiant du compte et toute la sauvegarde (collections, fragments, bonus, classement) ne sont
+  jamais touchés : seuls `password_hash`, `auth_version` et `email_verified_at` changent.
+
+Il manquait seulement le **transport**. Sans lui, `mail:false`, le lien était masqué et l'API
+répondait 503.
+
+### 3. Changements réalisés (commit `07c2f8e`, fusion `22ee2ec`)
+
+- **`server/mailer.js`** : nouveau mode `shared`.
+  - En production, sur la base réelle, sans SMTP dédié (`SMTP_HOST`), les e-mails de compte passent
+    par le fichier SMTP déjà utilisé par les e-mails de saison (#94, `~/.config/plugadmin/smtp.env`,
+    le même que DIGORCH).
+  - Le fichier est relu à chaque envoi. Il n'est jamais copié ni journalisé : le journal n'indique
+    que l'hôte, le port et le domaine de l'expéditeur. Le nom affiché de l'expéditeur est « DIG! ».
+  - Une copie de la base de production (`DB_FILE` ≠ `dig.sqlite`) et les serveurs de test
+    n'envoient **jamais** rien.
+  - Arrêt d'urgence : `ACCOUNT_MAIL_SHARED_SMTP=0`. Un SMTP dédié (`SMTP_HOST` + `MAIL_FROM`) reste
+    prioritaire s'il est configuré un jour.
+  - **Plafond global** `MAIL_DAILY_MAX` : 150 e-mails par 24 h glissantes. Il protège la boîte
+    d'envoi partagée contre un abus qui contournerait la limite par IP.
+- **`server/sharedSmtp.js`** : lecture commune du fichier. `seasonMail.js` l'utilise aussi, sans
+  changement de comportement.
+- **Rappel discret** (`public/js/main.js`) : un message à l'écran au plus tous les 3 jours, 20 s après
+  le chargement, seulement si l'adresse n'est pas vérifiée. Il ne bloque jamais le jeu. Sous
+  « Adresse non vérifiée », une phrase explique pourquoi la confirmer. Textes en FR/EN/NL/ES, plus
+  l'italien en aperçu.
+- **`scripts/account-mail-test.js`** : envoi réel d'un e-mail « test » au destinataire administrateur
+  du fichier (ton adresse, déjà destinataire des e-mails de saison). Le script affiche la réponse
+  SMTP et l'adresse masquée.
+- **Changelog joueur** : `server/content/changelog/2026-12-07-recuperation-compte-email.json`
+  (feature, major, public registered, lien vers settings).
+
+### 4. SHA, branche, procédure de test
+
+- Branche `feature/43-smtp-jeu`, commit `07c2f8e`. SHA sur `develop` : `22ee2ec`.
+- Tests : `npm test`. Le nouveau test `test/account-mail-shared-43.test.js` lance un faux serveur
+  SMTP local et vérifie :
+  - le message est reçu, avec l'expéditeur « DIG! » et une connexion authentifiée ;
+  - le jeton n'est pas stocké en clair ;
+  - après la réinitialisation, les autres sessions sont fermées ;
+  - le lien rejoué est refusé, l'ancien mot de passe aussi, le lien expiré aussi ;
+  - l'identifiant, la ligne `user_saves` et la sauvegarde renvoyée au joueur sont **identiques** ;
+  - le mode `shared` n'est actif qu'en production sur la base réelle (arrêt d'urgence et fichier
+    absent ou incomplet testés) ;
+  - le plafond de 24 h fonctionne.
+- Essai réel : `node scripts/account-mail-test.js` → `Connexion + authentification : OK`, puis
+  `Envoyé à l***@g***.com — réponse SMTP : 250 2.0.0 Ok: queued as 627ff1a0-…`.
+
+### 5. Vérifications effectuées, limites, données
+
+- `npm test` : 1407/1407 dans le worktree, 1407/1407 avec `HOME` vide (sans fichier de clé IA) et
+  1407/1407 sur la release `22ee2ec`.
+- GitHub Actions : `develop` 22ee2ec → success (https://github.com/ReC82/Dig/actions/runs/47850923726).
+  Pour `main` 22ee2ec, voir le commentaire du ticket.
+- Copie de la base de production, démarrée en mode production : santé OK, version `1.0.0+22ee2ec`,
+  `mail:false` (une copie n'envoie jamais), empreintes de `users`, `user_saves`, `season_rankings`,
+  `seasons`, `leagues` et `player_click_tracking` identiques.
+- Production : 2 domaines en 200, `/api/version` = `1.0.0+22ee2ec`, `/api/me` → `mail:true`.
+  Journal : `[mail] e-mails de compte actifs : SMTP partagé du serveur send.one.com:465,
+  expéditeur « DIG! » @lodywood.be` puis `[mail] connexion SMTP vérifiée`, sans aucune erreur.
+  `quick_check` ok, empreintes identiques à la sauvegarde pré-déploiement.
+- Navigateur headless sur la production, en 1280×900 et 390×844 :
+  - le bouton « Mot de passe oublié ? » est visible ;
+  - avec un identifiant inexistant, la réponse neutre s'affiche et aucun e-mail ne part ;
+  - aucune erreur JS.
+- **Aucune donnée joueur modifiée** : pas de migration, pas de nouvelle table. Les comptes existants
+  (8, tous avec une adresse, 1 vérifiée) peuvent maintenant vérifier leur adresse et récupérer leur
+  mot de passe.
+- **Limites** :
+  - La **réception réelle n'est pas prouvée**. Le serveur d'envoi a accepté le message, mais
+    l'arrivée en boîte de réception ou en indésirables reste à confirmer par toi.
+  - L'expéditeur est **@lodywood.be** (ton domaine one.com, celui de PlugAdmin et DIGORCH), pas
+    @lodygames.com.
+  - DNS de `lodywood.be` (vérifié le 07/12) :
+    - DKIM one.com publié (`rsa1`/`rsa2._domainkey`) ;
+    - **ni SPF ni DMARC**.
+    - Gmail accepte un domaine signé DKIM pour un faible volume, mais un SPF et un DMARC réduiraient
+      le risque d'atterrir dans les indésirables. `lodygames.com` a toujours un MX nul, sans SPF ni
+      DMARC (inchangé).
+  - Une réinitialisation peut partir vers une adresse **non vérifiée**, celle saisie à
+    l'inscription (comportement #28). Une faute de frappe à l'inscription enverrait donc le lien à
+    un inconnu, s'il est demandé. Le rappel incite à vérifier l'adresse.
+  - Le plafond de 150 e-mails par 24 h est en mémoire et repart de zéro à chaque redémarrage.
+  - Google reste facultatif et hors du chemin critique (inchangé).
+
+### 6. Déploiement et test à faire par le propriétaire
+
+Déploiement `0316ed7 → 22ee2ec` le 07/12 16:23 :
+- sauvegarde vérifiée `~/backups/dig/dig-20261207-162312-pre-deploy-22ee2ec.sqlite` ;
+- santé et version OK.
+
+Retour arrière possible : `git -C /home/ubuntu/Dig reset --keep 0316ed7` puis redémarrage, sans
+migration à défaire. Pour couper seulement les e-mails, ajouter `ACCOUNT_MAIL_SHARED_SMTP=0` à
+`/etc/dig/dig.env` et redémarrer.
+
+**Test fonctionnel (environ 5 min)** :
+1. Dans ta boîte (celle qui reçoit les e-mails de saison), retrouve l'e-mail **« DIG! — E-mail de
+   test »** du 07/12 vers 16:10, expéditeur « DIG! ». Regarde aussi dans les indésirables. Dis-moi
+   où il est arrivé.
+2. Sur ton téléphone, reste connecté à Dig.
+3. Sur ton PC, en navigation privée :
+   - ouvre https://dig.lodygames.com, puis Paramètres → Compte → **« Mot de passe oublié ? »** ;
+   - saisis ton nom d'utilisateur, puis « Envoyer le lien ».
+   - Attendu : un message neutre, puis dans la minute un e-mail « DIG! — Réinitialisation du mot de
+     passe ».
+4. Clique sur le lien et choisis un nouveau mot de passe.
+   - Attendu : tu es connecté sur le PC avec les **mêmes** pièces, gemmes, fragments, collections,
+     badges et bonus, et le même rang de saison.
+   - Attendu : l'ancien mot de passe est refusé.
+   - Attendu : le téléphone est déconnecté et se reconnecte avec le nouveau mot de passe.
+5. Clique une 2e fois sur le même lien. Attendu : « Lien invalide ou expiré ».
+6. Paramètres → Compte : ton adresse apparaît « Adresse vérifiée » (le lien de réinitialisation la
+   vérifie).
+7. Facultatif, avec un compte non vérifié :
+   - « Envoyer le lien de confirmation » → e-mail « Confirme ton adresse e-mail » → clic → « Adresse
+     vérifiée ».
+   - Le petit rappel « Sécurise ton compte… » apparaît au plus une fois tous les 3 jours, sans
+     bloquer le jeu.
+
+Classement : **Bloquant MVP public**, désormais levé côté code et transport. Il reste ta
+confirmation de réception.
+
+### 7. Choix techniques faits seul
+
+- **Réutilisation du SMTP PlugAdmin et DIGORCH**. Il fonctionne déjà pour Dig depuis le 05/12
+  (e-mails de saison acceptés en 250). C'est un fichier du compte `ubuntu`, lu par le code au
+  moment de l'envoi, ce qui évite de créer, copier ou demander un secret. Aucun abonnement, aucune
+  modification DNS.
+- Expéditeur affiché « DIG! » avec l'adresse du fichier. Je ne l'ai pas forgée en @lodygames.com :
+  ce domaine n'est pas autorisé à envoyer.
+- Activation automatique en production. Arrêt d'urgence par variable d'environnement et plafond
+  global de 150 par jour, pour ne pas exposer ta boîte one.com à un abus.
+- Le rappel ne propose pas de bouton qui ouvrirait l'écran directement : il donne le chemin. C'est
+  le plus simple et le moins intrusif.
+
+### 8. Décisions demandées au propriétaire
+
+1. **Réception** : l'e-mail de test du 07/12 vers 16:10 est-il arrivé, en boîte de réception ou en
+   indésirables ? Sans ta réponse, je ne déclare pas l'envoi « opérationnel de bout en bout ».
+2. **Expéditeur** :
+   - A) garder **@lodywood.be** (actif aujourd'hui) ;
+   - B) créer chez one.com une adresse `no-reply@lodygames.com`, puis retirer le MX nul et ajouter
+     SPF, DKIM et DMARC sur lodygames.com (action DNS de ta part).
+   - Recommandation : **A pour la bêta**, B avant le lancement public large.
+3. **DNS lodywood.be** (facultatif, recommandé, action de ta part) : ajouter
+   - le SPF `v=spf1 include:_spf.one.com ~all` ;
+   - le DMARC `_dmarc` → `v=DMARC1; p=none`.
+   Cela réduit le risque d'indésirables. Je n'y touche pas.
+
+### 9. Restant à réaliser
+
+- Confirmer la réception réelle (question 1).
+- Après le lancement : choisir l'expéditeur définitif (question 2) et, si besoin, un fournisseur
+  dédié si le volume dépasse quelques dizaines d'e-mails par jour.
+
+---
+
 ## Mise à jour du 03/11/2026 — diagnostic pré-bêta (inscription et mot de passe oublié)
 
 Demande du propriétaire (commentaire du 02/11) : vérifier ce qui fonctionne aujourd'hui, distinguer
