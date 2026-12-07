@@ -2,6 +2,103 @@
 
 Lien : https://github.com/ReC82/Dig/issues/122 · Branche : `fix/122-bloc-mixte-auto-dig`
 
+## Session du 07/12/2026 (après-midi) — activation `any_hit` (GO du propriétaire)
+
+### 1. État réel
+
+**Déployé en production (SHA `0316ed7`) — en attente de recette.** Ta décision du 07/12 à 14:11 (Bruxelles) est appliquée :
+la règle des blocs mixtes est passée de `last_hit` à **`any_hit`** à 15:31:40 (Bruxelles).
+
+Règle effective depuis cette heure :
+- un bloc détruit qui a reçu **au moins un coup à la main validé et non suspect** compte **une seule fois** au classement
+  manuel, même si l'Auto-Dig donne le dernier coup ;
+- un bloc cassé **uniquement par l'Auto-Dig** ne compte jamais ;
+- un coup « suspect » (règle anti-bot #74, plus de 8 coups effectifs/s pendant 3 s) ne rend pas le bloc manuel ;
+- **aucun recalcul rétroactif** : les blocs cassés avant 15:31:40 gardent leur classement d'avant. Le classement
+  serveur n'a pas bougé au redémarrage (empreintes identiques à la sauvegarde d'avant le déploiement).
+
+### 2. Changements
+
+| Fichier | Changement |
+|---|---|
+| `server/db.js` | décision unique `issue122-any-hit-2026-12-07` : `manual_block_rule` `last_hit` → `any_hit`. Appliquée une seule fois au démarrage et journalisée (`admin_config_decisions`). Elle n'est jamais rejouée et elle est sautée si le panel a changé la valeur. |
+| `public/js/i18n.js`, `i18n/it.json`, `public/js/locales/it.js` | aide joueur (Auto-Dig + FAQ « L'Auto-Dig m'aide-t-il au classement ? ») en FR/EN/NL/ES/IT : « seul, non ; un bloc frappé à la main compte une fois ». L'italien est rédigé par la session, sans appel d'IA payant. |
+| `server/content/changelog/2026-12-07-blocs-mixtes-classement.json` | annonce **Actualités** (nouveauté, importance *critical*, lien Saison, tous les joueurs), en 4 langues. Elle est publiée automatiquement après 10 minutes de service. |
+| `test/manual-block-rule-118.test.js` | une base neuve reçoit la décision, journalisée `applied`. |
+
+Le code `any_hit` existait déjà (#118, `2edd9e0`) et était testé. Ce ticket ne fait que l'activer.
+
+### 3. SHA et tests
+
+- Branche `fix/122-bloc-mixte-auto-dig` : `8fe6d70` · **develop : `0316ed7`** · **production : `1.0.0+0316ed7`**.
+- **Tests locaux.** `npm test` sans fichier de clé IA (`HOME` vide) donne **1404/1404**, sur la branche, sur `develop` et
+  sur la release `0316ed7`.
+- **GitHub Actions.** Voir le commentaire du ticket pour la conclusion finale.
+  `develop` `0316ed7` → **success** (https://github.com/ReC82/Dig/actions/runs/47840516029).
+- **Essai réel sur une copie de la base de production.** Le serveur `0316ed7` journalise la décision appliquée
+  (`last_hit → any_hit`), et `/api/seasons/current` → `manualBlockRule: any_hit`.
+  L'essai e2e `test/e2e/mixed-block-122.e2e.js` a été lancé avec `RULE=any_hit`, en smartphone tactile 390×844,
+  avec le vrai minuteur Auto-Dig :
+
+| Scénario | Clics | Manuels | Auto | Profondeur |
+|---|---|---|---|---|
+| M : manuel seul | +2 | +1 | 0 | +1 m |
+| A : Auto-Dig seul | 0 | 0 | +1 | +1 m |
+| MA : 1 appui puis Auto-Dig termine | +1 | **+1** | 0 | +1 m |
+| AM : Auto-Dig entame, appui final | +1 | +1 | 0 | +1 m |
+| X : appui pendant la casse Auto-Dig (concurrence) | 0 | 0 | +1 | +1 m (aucun double crédit) |
+| F : appui, F5, Auto-Dig termine | — | **+1** | 0 | +1 m (persistance du coup manuel) |
+| Serveur (classement) | 5 | **4 déclarés / 4 validés** | 2 | 7 m = jeu |
+
+- **Retour arrière depuis le panel.** L'essai remet la copie en `last_hit` par le panel, puis le serveur est redémarré.
+  La valeur reste `last_hit` et la décision n'est pas rejouée (une seule ligne dans le journal).
+- **Démarrage sur copie de prod.** Empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`,
+  `player_click_tracking` identiques avant et après démarrage.
+
+### 4. Déploiement
+
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261207-153139-pre-deploy-0316ed7.sqlite`.
+- `main` avancé `bf86ae0 → 0316ed7` (avance rapide), `deploy.sh` OK (santé + version).
+- Après déploiement :
+  - dig.lodygames.com et dig.lodylands.com → 200, `1.0.0+0316ed7` ;
+  - config servie `manualBlockRule: any_hit` ;
+  - `quick_check` ok ;
+  - décision journalisée `applied`, aucune erreur au journal ;
+  - empreintes joueurs **identiques** à la sauvegarde pré-déploiement.
+- Retour arrière immédiat **sans redéploiement** : panel → Config → `manual_block_rule` = `last_hit`. Le changement
+  est pris en compte au prochain chargement de la saison côté jeu, et le serveur ne réapplique pas la décision.
+  Retour arrière du code (`bf86ae0`) possible, mais il ne remet pas la règle à `last_hit` : passer d'abord par le panel.
+
+**Test fonctionnel à faire (2 minutes, téléphone).**
+1. Recharge le jeu (F5) avec l'Auto-Dig actif.
+2. Sur un bloc neuf, donne **un seul** coup de pioche, puis laisse l'Auto-Dig le finir.
+3. Attendu :
+   - le compteur de blocs manuels de saison fait **+1** et la profondeur **+1 m** ;
+   - après la sauvegarde (≤ 1 min), ta ligne au classement Saison gagne **+1 bloc** ;
+   - un bloc fini sans aucun coup de ta part ne change pas ton score.
+4. Dans 🔔 Actualités, l'annonce « Classement : un bloc frappé à la main compte, même si l'Auto-Dig le termine »
+   apparaît (publiée ~10 min après la mise en service).
+
+Classement MVP : **Bloquant MVP public** (règle compétitive visible, équité du classement).
+
+### 5. Choix techniques faits seul
+
+- **Décision unique en base plutôt qu'un changement de défaut.** C'est le même mécanisme que #19, #25, #81 et #92 : traçable, jamais rejoué,
+  et il respecte un retour arrière fait dans le panel.
+- **Textes d'aide mis à jour en dur.** Ils décrivent la règle en service. Si tu repasses en `last_hit`, ces 2 phrases d'aide
+  seront à ajuster.
+- **L'annonce précise qu'il n'y a pas d'effet rétroactif.** C'est ta consigne « aucun recalcul rétroactif ».
+
+### 6. Décisions demandées
+
+Aucune décision utilisateur nécessaire. Reste ouverte, hors de ce ticket : la question #118 de relever
+`max_effective_cps` de 8 à 10.
+
+### 7. Reste à faire
+
+Ta recette en jeu (ci-dessus). Publication de l'annonce : vérifiée par la session si le délai de 10 min est écoulé,
+voir le commentaire du ticket.
+
 ## Session du 07/12/2026 (midi)
 
 ### 1. État réel
