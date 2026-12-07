@@ -4263,11 +4263,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.faq.autodig_rank.a": {
-   "text": "No. Ti fa guadagnare monete e profondità, ma i blocchi che rompe non contano per la posizione.",
-   "src": "754d190d7390",
+   "text": "Da solo, no: ti fa guadagnare monete e profondità, ma i blocchi che rompe da solo non contano per la posizione. Se colpisci un blocco almeno una volta a mano, quel blocco conta una volta per la tua posizione, anche se l'Auto-Dig lo finisce.",
+   "src": "7eae8af273a9",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "by": "claude-opus-5-5 (session #122, relu)",
+   "at": "2026-12-07T14:06:21.459Z"
   },
   "help.faq.autodig_rank.q": {
    "text": "L'Auto-Dig mi aiuta in classifica?",
@@ -4452,11 +4452,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.autodig.short": {
-   "text": "L'Auto-Dig colpisce il blocco da solo, ogni secondo, anche quando non tocchi lo schermo. Si compra e si potenzia nella scheda {tab_upgrades}. I blocchi che rompe danno monete ma non contano per la classifica.",
-   "src": "06e84912bc32",
+   "text": "L'Auto-Dig colpisce il blocco da solo, ogni secondo, anche quando non tocchi lo schermo. Si compra e si potenzia nella scheda {tab_upgrades}. I blocchi che rompe da solo danno monete ma non contano per la classifica; un blocco che hai colpito almeno una volta a mano conta, anche se l'Auto-Dig lo finisce.",
+   "src": "c5ce38e8f6d4",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "by": "claude-opus-5-5 (session #122, relu)",
+   "at": "2026-12-07T14:06:21.460Z"
   },
   "help.topics.autodig.title": {
    "text": "Auto-Dig",

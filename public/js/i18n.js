@@ -208,7 +208,7 @@ const I18n = (() => {
           },
           autodig: {
             title: 'Auto-Dig',
-            short: 'L\'Auto-Dig frappe le bloc tout seul, chaque seconde, même quand tu ne touches pas l\'écran. Il s\'achète et s\'améliore dans l\'onglet {tab_upgrades}. Les blocs qu\'il casse rapportent des pièces mais ne comptent pas pour le classement.',
+            short: 'L\'Auto-Dig frappe le bloc tout seul, chaque seconde, même quand tu ne touches pas l\'écran. Il s\'achète et s\'améliore dans l\'onglet {tab_upgrades}. Les blocs qu\'il casse seul rapportent des pièces mais ne comptent pas pour le classement ; un bloc que tu as frappé au moins une fois à la main compte, même si l\'Auto-Dig le termine.',
             more1: 'Quand tu reviens après une absence, l\'Auto-Dig t\'a fait gagner des pièces, sur une durée limitée.',
             more2: 'Pour grimper au classement, il faut casser des blocs toi-même.',
           },
@@ -310,7 +310,7 @@ const I18n = (() => {
           },
           autodig_rank: {
             q: 'L\'Auto-Dig m\'aide-t-il au classement ?',
-            a: 'Non. Il te fait gagner des pièces et de la profondeur, mais les blocs qu\'il casse ne comptent pas pour le rang.',
+            a: 'Seul, non : il te fait gagner des pièces et de la profondeur, mais les blocs qu\'il casse seul ne comptent pas pour le rang. Si tu frappes un bloc au moins une fois à la main, ce bloc compte une fois pour ton rang, même si l\'Auto-Dig le termine.',
           },
           season_end: {
             q: 'Que garde-t-on à la fin d\'une saison ?',
@@ -1789,7 +1789,7 @@ const I18n = (() => {
           },
           autodig: {
             title: 'Auto-Dig',
-            short: 'Auto-Dig hits the block on its own, every second, even when you are not touching the screen. You buy and upgrade it in the {tab_upgrades} tab. The blocks it breaks give coins but do not count for the leaderboard.',
+            short: 'Auto-Dig hits the block on its own, every second, even when you are not touching the screen. You buy and upgrade it in the {tab_upgrades} tab. The blocks it breaks on its own give coins but do not count for the leaderboard; a block you hit at least once by hand counts, even if Auto-Dig finishes it.',
             more1: 'When you come back after a break, Auto-Dig has earned you coins, over a limited time.',
             more2: 'To climb the leaderboard, you have to break blocks yourself.',
           },
@@ -1891,7 +1891,7 @@ const I18n = (() => {
           },
           autodig_rank: {
             q: 'Does Auto-Dig help me on the leaderboard?',
-            a: 'No. It earns you coins and depth, but the blocks it breaks do not count towards your rank.',
+            a: 'Not on its own: it earns you coins and depth, but the blocks it breaks alone do not count towards your rank. If you hit a block at least once by hand, that block counts once for your rank, even if Auto-Dig finishes it.',
           },
           season_end: {
             q: 'What do I keep at the end of a season?',
@@ -3369,7 +3369,7 @@ const I18n = (() => {
           },
           autodig: {
             title: 'Auto-Dig',
-            short: 'Auto-Dig slaat elke seconde vanzelf op het blok, ook als je het scherm niet aanraakt. Je koopt en verbetert het in het tabblad {tab_upgrades}. De blokken die het breekt leveren munten op, maar tellen niet mee voor het klassement.',
+            short: 'Auto-Dig slaat elke seconde vanzelf op het blok, ook als je het scherm niet aanraakt. Je koopt en verbetert het in het tabblad {tab_upgrades}. De blokken die het alleen breekt leveren munten op, maar tellen niet mee voor het klassement; een blok dat je minstens één keer met de hand raakt telt wel, ook als Auto-Dig het afmaakt.',
             more1: 'Kom je terug na een afwezigheid, dan heeft Auto-Dig je munten opgeleverd, over een beperkte tijd.',
             more2: 'Om te stijgen in het klassement moet je zelf blokken breken.',
           },
@@ -3471,7 +3471,7 @@ const I18n = (() => {
           },
           autodig_rank: {
             q: 'Helpt Auto-Dig me in het klassement?',
-            a: 'Nee. Het levert munten en diepte op, maar de blokken die het breekt tellen niet mee voor je plaats.',
+            a: 'Alleen niet: het levert munten en diepte op, maar de blokken die het alleen breekt tellen niet mee voor je plaats. Raak je een blok minstens één keer met de hand, dan telt dat blok één keer mee, ook als Auto-Dig het afmaakt.',
           },
           season_end: {
             q: 'Wat houd ik aan het einde van een seizoen?',
@@ -4949,7 +4949,7 @@ const I18n = (() => {
           },
           autodig: {
             title: 'Auto-Dig',
-            short: 'El Auto-Dig golpea el bloque solo, cada segundo, aunque no toques la pantalla. Se compra y se mejora en la pestaña {tab_upgrades}. Los bloques que rompe dan monedas, pero no cuentan para la clasificación.',
+            short: 'El Auto-Dig golpea el bloque solo, cada segundo, aunque no toques la pantalla. Se compra y se mejora en la pestaña {tab_upgrades}. Los bloques que rompe solo dan monedas, pero no cuentan para la clasificación; un bloque que golpeas al menos una vez a mano sí cuenta, aunque el Auto-Dig lo termine.',
             more1: 'Cuando vuelves tras una ausencia, el Auto-Dig te ha hecho ganar monedas, durante un tiempo limitado.',
             more2: 'Para subir en la clasificación, tienes que romper bloques tú mismo.',
           },
@@ -5051,7 +5051,7 @@ const I18n = (() => {
           },
           autodig_rank: {
             q: '¿El Auto-Dig me ayuda en la clasificación?',
-            a: 'No. Te hace ganar monedas y profundidad, pero los bloques que rompe no cuentan para el puesto.',
+            a: 'Solo, no: te hace ganar monedas y profundidad, pero los bloques que rompe solo no cuentan para el puesto. Si golpeas un bloque al menos una vez a mano, ese bloque cuenta una vez para tu puesto, aunque el Auto-Dig lo termine.',
           },
           season_end: {
             q: '¿Qué se conserva al final de una temporada?',

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-07-blocs-mixtes-classement",
+  "ticket": 122,
+  "kind": "feature",
+  "importance": "critical",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "season",
+  "audience": "all",
+  "titles": {
+    "fr": "Classement : un bloc frappé à la main compte, même si l'Auto-Dig le termine",
+    "en": "Ranking: a block you hit by hand counts, even if Auto-Dig finishes it",
+    "nl": "Klassement: een blok dat je met de hand raakt telt, ook als Auto-Dig het afmaakt",
+    "es": "Clasificación: un bloque golpeado a mano cuenta, aunque el Auto-Dig lo termine"
+  },
+  "summaries": {
+    "fr": "Dès maintenant, un bloc frappé au moins une fois à la main compte une fois pour ton rang, même si l'Auto-Dig donne le dernier coup. Les blocs cassés seulement par l'Auto-Dig ne comptent toujours pas, et les blocs passés ne changent pas.",
+    "en": "From now on, a block you hit at least once by hand counts once for your rank, even if Auto-Dig lands the last hit. Blocks broken only by Auto-Dig still do not count, and past blocks do not change.",
+    "nl": "Vanaf nu telt een blok dat je minstens één keer met de hand raakt één keer mee voor je plaats, ook als Auto-Dig de laatste slag geeft. Blokken die alleen Auto-Dig breekt tellen nog altijd niet, en eerdere blokken veranderen niet.",
+    "es": "Desde ahora, un bloque golpeado al menos una vez a mano cuenta una vez para tu puesto, aunque el Auto-Dig dé el último golpe. Los bloques rotos solo por el Auto-Dig siguen sin contar, y los bloques anteriores no cambian."
+  }
+}

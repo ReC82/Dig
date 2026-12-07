@@ -190,8 +190,15 @@ test('décompte du cas signalé (#118) : chaque bloc détruit est dans exactemen
 test.before(() => { db.initDb(); });
 test.after(() => { db.getDb().close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
-test('réglage manual_block_rule : défaut last_hit (seed), validation stricte, exposé au jeu', () => {
-  assert.strictEqual(db.getAdminConfig().manual_block_rule, 'last_hit');
+test('réglage manual_block_rule : seed last_hit puis décision any_hit (#122) appliquée une fois, validation stricte, exposé au jeu', () => {
+  // #122 : GO du propriétaire du 07/12 → décision unique last_hit → any_hit, journalisée.
+  assert.strictEqual(db.getAdminConfig().manual_block_rule, 'any_hit');
+  const dec = db.getDb().prepare("SELECT * FROM admin_config_decisions WHERE id = 'issue122-any-hit-2026-12-07'").get();
+  assert.strictEqual(dec.outcome, 'applied');
+  assert.strictEqual(dec.old_value, 'last_hit');
+  assert.strictEqual(dec.new_value, 'any_hit');
+  assert.strictEqual(seasons.buildCurrentSeasonResponse(null).config.manualBlockRule, 'any_hit');
+  db.setAdminConfig('manual_block_rule', 'last_hit');
   assert.strictEqual(seasons.manualBlockRule({}), 'last_hit');
   assert.strictEqual(seasons.manualBlockRule({ manual_block_rule: 'any_hit' }), 'any_hit');
   assert.strictEqual(seasons.manualBlockRule({ manual_block_rule: 'nimporte' }), 'last_hit');
