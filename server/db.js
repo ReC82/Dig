@@ -1107,6 +1107,10 @@ function initDb() {
     // souvenir mensuel possédé ACTIFS en bêta, sans nouvelle approbation. Barème v1 et plafonds simulés
     // (≤ 2 % de blocs manuels) : server/souvenirEffects.js. Arrêt d'urgence : ✨ Micro-bonus → Mode OFF.
     { id: 'issue81-souvenir-bonus-on-2026-12-04', key: 'souvenir_bonus_mode', expected: [null, 'off'], value: 'on' },
+    // #122, GO du propriétaire du 07/12/2026 (issuecomment-7483093452) : blocs mixtes main + Auto-Dig →
+    // 'any_hit' (au moins un coup manuel non suspect → bloc compté UNE fois au classement manuel ; 100 % auto
+    // jamais ; aucun recalcul rétroactif). Retour arrière : Config → manual_block_rule = last_hit.
+    { id: 'issue122-any-hit-2026-12-07', key: 'manual_block_rule', expected: [null, 'last_hit'], value: 'any_hit' },
   ];
   for (const d of decisions) {
     _db.transaction(() => {
