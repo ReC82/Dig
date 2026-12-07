@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>DIG! — Nouveau mot de passe</title>
+  <link rel="icon" type="image/png" href="/assets/pwa/icon-192.png">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #1b1410; color: #f3e9dc; }
+    main { width: 100%; max-width: 420px; background: #2a1f18; border: 1px solid #4a372a; border-radius: 14px; padding: 24px 20px; }
+    h1 { font-size: 1.35rem; margin: 0 0 12px; }
+    p { line-height: 1.45; margin: 0 0 12px; }
+    .who { font-size: 1.15rem; font-weight: 700; color: #ffd27a; word-break: break-all; }
+    label { display: block; font-size: .95rem; margin: 12px 0 4px; }
+    input { width: 100%; font-size: 1rem; padding: 12px; border-radius: 8px; border: 1px solid #6b5140; background: #15100c; color: inherit; }
+    button, .btn { display: block; width: 100%; margin-top: 16px; padding: 13px; font-size: 1rem; font-weight: 700; border: 0; border-radius: 10px;
+      background: #f0a93b; color: #1b1410; cursor: pointer; text-align: center; text-decoration: none; }
+    button[disabled] { opacity: .6; cursor: wait; }
+    .show { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: .9rem; }
+    .show input { width: auto; }
+    .err { color: #ff9b8a; min-height: 1.2em; }
+    .muted { color: #c4b2a0; font-size: .9rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="rl-title">…</h1>
+    <section id="rl-loading"><p id="rl-loading-text" class="muted">…</p></section>
+    <section id="rl-invalid" class="hidden">
+      <p id="rl-invalid-text"></p>
+      <a class="btn" href="/" id="rl-home-1"></a>
+    </section>
+    <form id="rl-form" class="hidden" autocomplete="on" novalidate>
+      <p id="rl-for"></p>
+      <p class="who" id="rl-user"></p>
+      <!-- Champ caché pour les gestionnaires de mots de passe (pseudo associé), non modifiable -->
+      <input type="text" id="rl-username" name="username" autocomplete="username" readonly hidden>
+      <label for="rl-pw1" id="rl-pw1-label"></label>
+      <input type="password" id="rl-pw1" name="new-password" autocomplete="new-password" minlength="6" maxlength="200" required>
+      <label for="rl-pw2" id="rl-pw2-label"></label>
+      <input type="password" id="rl-pw2" autocomplete="new-password" minlength="6" maxlength="200" required>
+      <label class="show"><input type="checkbox" id="rl-show"> <span id="rl-show-label"></span></label>
+      <p class="err" id="rl-err" role="alert"></p>
+      <button type="submit" id="rl-submit"></button>
+      <p class="muted" id="rl-note"></p>
+    </form>
+    <section id="rl-done" class="hidden">
+      <p id="rl-done-text"></p>
+      <a class="btn" href="/" id="rl-home-2"></a>
+    </section>
+  </main>
+  <script src="/js/resetLink.js"></script>
+</body>
+</html>
