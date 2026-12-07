@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1528/1528 textes. Absents → français. */
+/* Italian (preview) : 1530/1530 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1040,6 +1040,7 @@ I18n.registerLocale("it", {
   "offline": "Notizie non disponibili (sei offline?). Riprova più tardi.",
   "open_link": "Scopri di più",
   "read_more": "Continua a leggere",
+  "soon_intro": "Ciò che la squadra sta preparando. Ancora senza data: ti avviseremo quando arriverà!",
   "title": "Notizie",
   "unread": "{n} da leggere",
   "upcoming": "In arrivo",
@@ -1079,6 +1080,7 @@ I18n.registerLocale("it", {
   "wn_section": "Che c’è di nuovo?",
   "wn_tab_features": "✨ Novità ({n})",
   "wn_tab_fixes": "🛠️ Correzioni ({n})",
+  "wn_tab_soon": "🔜 Presto ({n})",
   "wn_title": "Che c’è di nuovo dalla tua ultima visita?"
  },
  "notif": {

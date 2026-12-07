@@ -6146,6 +6146,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "news.soon_intro": {
+   "text": "Ciò che la squadra sta preparando. Ancora senza data: ti avviseremo quando arriverà!",
+   "src": "69a3935ad254",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #121, relu)",
+   "at": "2026-12-07T15:41:14.943Z"
+  },
   "news.title": {
    "text": "Notizie",
    "src": "716f6bee84e3",
@@ -6382,6 +6389,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #102, relu)",
    "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_tab_soon": {
+   "text": "🔜 Presto ({n})",
+   "src": "02501ddb865c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #121, relu)",
+   "at": "2026-12-07T15:41:14.943Z"
   },
   "news.wn_title": {
    "text": "Che c’è di nuovo dalla tua ultima visita?",

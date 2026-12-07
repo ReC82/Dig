@@ -2630,13 +2630,15 @@ app.put('/api/me/tutorial', limit.tutorial, requireUser, (req, res) => {
 
 // Panel : liste, création (toujours en brouillon), modification, publication/programmation, archivage, journal.
 app.get('/api/admin/news', requireAdmin, newsRoute('GET /api/admin/news',
-  req => ({ ...news.listAdmin({ status: String(req.query.status || 'all') }), proposals: news.listProposals() })));
+  req => ({ ...news.listAdmin({ status: String(req.query.status || 'all'), category: req.query.category ? String(req.query.category) : null }), proposals: news.listProposals() })));
 app.put('/api/admin/news/settings', requireAdmin, newsRoute('PUT /api/admin/news/settings', req => ({ settings: news.updateSettings(req.body ?? {}) })));
 app.post('/api/admin/news', requireAdmin, newsRoute('POST /api/admin/news', req => ({ item: news.createItem(req.body ?? {}) })));
 app.put('/api/admin/news/:id', requireAdmin, newsRoute('PUT /api/admin/news/:id', req => ({ item: news.updateItem(newsId(req), req.body ?? {}) })));
 app.post('/api/admin/news/:id/publish', requireAdmin, newsRoute('POST /api/admin/news/:id/publish',
   req => ({ item: news.publishItem(newsId(req), { at: req.body?.at || null }) })));
 app.post('/api/admin/news/:id/unpublish', requireAdmin, newsRoute('POST /api/admin/news/:id/unpublish', req => ({ item: news.unpublishItem(newsId(req)) })));
+app.post('/api/admin/news/:id/deliver', requireAdmin, newsRoute('POST /api/admin/news/:id/deliver',   // Bientôt → Nouveautés (#121)
+  req => ({ item: news.deliverItem(newsId(req), { appLink: req.body?.appLink || null }) })));
 app.post('/api/admin/news/:id/archive', requireAdmin, newsRoute('POST /api/admin/news/:id/archive', req => ({ item: news.archiveItem(newsId(req)) })));
 app.post('/api/admin/news-ai', requireAdmin, newsRoute('POST /api/admin/news-ai', req => ({ proposal: news.startProposal({ text: req.body?.text }).proposal })));
 app.get('/api/admin/news-ai/:id', requireAdmin, newsRoute('GET /api/admin/news-ai/:id', req => {
@@ -3613,6 +3615,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_EARLY_ACCESS_RETRO !== '0
 badgeAi.init();                  // propositions de badges assistées par IA (#38)
 tutorial.init();                 // tutoriel de première partie : état par compte, table en ajout seul (#79)
 news.init();                     // centre d'actualités : annonces, lu par compte, IA, faits joueurs (#50)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_NEWS_DECISIONS !== '0') news.applySoonDecisions();   // Bientôt (#121)
 // Changelog joueur du dépôt (server/content/changelog) → brouillons publiés après confirmation du service (#102)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_CHANGELOG !== '0') whatsNew.importChangelog({ version: APP_VERSION });
 monthlyEvents.init();            // événements mensuels : objets exclusifs, souvenirs permanents, révisions (#56)
