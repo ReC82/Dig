@@ -153,7 +153,10 @@ test('proposition adaptative : chargée dans le brouillon seulement sur demande,
     const p = pubBefore.missions.find(x => x.id === m.id);
     if (!p) { assert.ok(catalog.PROPOSAL.newMissions.some(n => n.id === m.id), `${m.id} : mission à compteur serveur proposée (06/12)`); continue; }
     assert.deepStrictEqual(m.reward, p.reward, `${m.id} : récompense inchangée`);
-    assert.deepStrictEqual([m.names, m.descs, m.icon], [p.names, p.descs, p.icon]);
+    // Textes inchangés, sauf les descriptions VIDES complétées par la proposition (07/12 : néerlandais manquant)
+    const filled = { ...p.descs };
+    for (const [l, txt] of Object.entries(catalog.PROPOSAL.fillDescs[m.id] ?? {})) if (!String(filled[l] ?? '').trim()) filled[l] = txt;
+    assert.deepStrictEqual([m.names, m.descs, m.icon], [p.names, filled, p.icon]);
   }
   assert.deepStrictEqual(catalog.getPublished(), pubBefore, 'rien de publié');
   catalog.discardDraft();
