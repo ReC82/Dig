@@ -499,12 +499,26 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "account.verify_reminder": {
+   "text": "Proteggi il tuo account: conferma il tuo indirizzo e-mail in Impostazioni → Account.",
+   "src": "5ec5dc7cc74b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #43, relu)",
+   "at": "2026-12-07T15:00:47.657Z"
+  },
   "account.verify_sent": {
    "text": "E-mail inviata: clicca sul link che contiene.",
    "src": "553ca1c8a182",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "account.verify_why": {
+   "text": "Conferma il tuo indirizzo: è quello che ti permette di recuperare il tuo account (collezioni, frammenti, bonus) se dimentichi la password.",
+   "src": "af001d0428c3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #43, relu)",
+   "at": "2026-12-07T15:00:47.657Z"
   },
   "account.x_badge_hint": {
    "text": "Stato social: account X verificato da X (non è un traguardo del gioco).",

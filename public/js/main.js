@@ -3551,11 +3551,32 @@ async function _loadAccount() {
   _discordStatus = ok ? (data.discord ?? null) : null;
 }
 
+/**
+ * Rappel discret de confirmer l'adresse e-mail (#43, décision du 07/12) : un message à l'écran au
+ * plus tous les 3 jours, 20 s après le chargement, seulement si les e-mails sont actifs et l'adresse
+ * non vérifiée. Ne bloque rien : le jeu continue normalement.
+ */
+const VERIFY_REMIND_KEY = 'dig_verify_remind_at';
+const VERIFY_REMIND_EVERY_MS = 3 * 24 * 3600 * 1000;
+let _verifyRemindTimer = null;
+function _scheduleVerifyReminder() {
+  if (_verifyRemindTimer) return;
+  _verifyRemindTimer = setTimeout(() => {
+    _verifyRemindTimer = null;
+    if (!_account || !_mailEnabled || !_account.email || _account.emailVerified) return;
+    let last = 0;
+    try { last = Number(localStorage.getItem(VERIFY_REMIND_KEY)) || 0; } catch (_) {}
+    if (Date.now() - last < VERIFY_REMIND_EVERY_MS) return;
+    try { localStorage.setItem(VERIFY_REMIND_KEY, String(Date.now())); } catch (_) {}
+    showAchievement('✉️', t('account.verify_reminder'), 'info');
+  }, 20_000);
+}
+
 async function _fetchMe() {
   try {
     await _loadAccount();
     // Retour de connexion Google : même chemin qu'une connexion explicite (#18, #28)
-    if (_account) { await _syncAfterLogin(_socialResult === 'ok'); _showGuestOutcome(); _collectDiscordFragments(); }
+    if (_account) { await _syncAfterLogin(_socialResult === 'ok'); _showGuestOutcome(); _collectDiscordFragments(); _scheduleVerifyReminder(); }
   } catch (_) {
     _account = null;
     DailyMissions.setLive(null);
@@ -6317,7 +6338,8 @@ function _accountSectionHtml() {
           <span class="account-badge ${_account.emailVerified ? 'is-ok' : 'is-warn'}">${
             _account.emailVerified ? t('account.email_verified') : t('account.email_unverified')}</span>
           ${(!_account.emailVerified && _mailEnabled)
-            ? `<button class="account-link-btn" id="btn-account-send-verify">${t('account.btn_send_verify')}</button>` : ''}
+            ? `<p class="account-hint" id="acc-verify-why">${t('account.verify_why')}</p>
+               <button class="account-link-btn" id="btn-account-send-verify">${t('account.btn_send_verify')}</button>` : ''}
           <p class="account-msg" id="acc-verify-msg" role="status"></p>
         </div>`
       : '';

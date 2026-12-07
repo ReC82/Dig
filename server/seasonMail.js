@@ -40,6 +40,8 @@ const os   = require('os');
 const path = require('path');
 const db   = require('./db');
 const cal  = require('./seasonCalendar');
+const sharedSmtp = require('./sharedSmtp');
+const { sharedSmtpPath } = sharedSmtp;
 
 const conn = () => db.getDb();
 
@@ -113,24 +115,11 @@ function since(now = new Date()) {
 // ── Transport ────────────────────────────────────────────────────────────────────
 
 function defaultSmtpEnvPath(env = process.env) {
-  return (env.SEASON_MAIL_SMTP_ENV || '').trim() || path.join(os.homedir(), '.config', 'plugadmin', 'smtp.env');
+  return sharedSmtpPath(env, 'SEASON_MAIL_SMTP_ENV');
 }
 
-/** Lit le fichier SMTP existant (valeurs jamais renvoyées hors du transport). */
-function readSmtpEnv(file) {
-  const values = {};
-  for (const raw of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith('#') || !line.includes('=')) continue;
-    const i = line.indexOf('=');
-    values[line.slice(0, i).trim().replace(/^export\s+/, '')] = line.slice(i + 1).trim().replace(/^['"]|['"]$/g, '');
-  }
-  const get = n => values[`PLUGADMIN_SMTP_${n}`] || values[`SMTP_${n}`] || '';
-  const cfg = Object.fromEntries(['HOST', 'PORT', 'USERNAME', 'PASSWORD', 'FROM', 'TO'].map(k => [k, get(k)]));
-  const missing = Object.keys(cfg).filter(k => !cfg[k]);
-  if (missing.length) throw Object.assign(new Error(`configuration SMTP incomplète (${missing.join(', ')})`), { code: 'ECONFIG' });
-  return cfg;
-}
+/** Lit le fichier SMTP existant (valeurs jamais renvoyées hors du transport) — server/sharedSmtp.js (#43). */
+const readSmtpEnv = file => sharedSmtp.readSmtpEnv(file);
 
 /** Adresse masquée pour l'affichage admin (« l***@g***.com »). */
 function maskAddress(addr) {
