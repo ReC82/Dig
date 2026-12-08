@@ -58,6 +58,7 @@ Liens directs (à ajouter après `/admin/`) : `#<rubrique>` (ex. `#players`), `#
   - 🔋 Pioche à charges (`#pickaxe`)
   - 🔮 Reliques (`#relics`)
   - 🎯 Missions quotidiennes (`#missions`)
+  - ⚔ Duels PvP (`#pvp`) — drapeau OFF par défaut (#126) : mode off / pilote / actif (GO + note), barème, diagnostic des duels
   - 💰 Économie (`#economy`)
     - Gains (prix des coffres en lecture) (`#economy/gains`)
     - Registre de gemmes (`#economy/ledger`)

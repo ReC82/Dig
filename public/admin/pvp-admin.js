@@ -52,7 +52,7 @@ function renderPvpAdmin(d) {
   document.getElementById('pvp-log').textContent = d.log.map(l => `${l.createdAt} ${l.action}${l.actor ? ` (${l.actor})` : ''}${l.duelId ? ` ${l.duelId.slice(0, 8)}` : ''}${l.details ? ` ${JSON.stringify(l.details)}` : ''}`).join(' · ');
 }
 
-async function loadPvpAdmin() {
+async function pvpAdminLoad() {
   const r = await api('GET', '/api/admin/pvp');
   if (r.ok) renderPvpAdmin(r.data); else adMessage('pvp-msg', r.data.error || 'Erreur lors du chargement.', false);
 }
