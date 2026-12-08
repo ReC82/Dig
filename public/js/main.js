@@ -2715,6 +2715,32 @@ async function _claimFestive(id, attempt = 0) {
   finally { if (!retry && _festiveClaiming === id) _festiveClaiming = null; }
 }
 
+/**
+ * Duels PvP (#126) : fragments gagnés versés par le serveur dans la sauvegarde (une seule fois), même parcours
+ * que les blocs festifs : sauvegarde envoyée, puis POST /api/pvp/collect. Renvoie le nombre versé.
+ */
+async function _collectPvpFragments() {
+  if (!_account || !_cloudReady) return 0;
+  try {
+    Save.save();
+    await _syncToCloud();
+    const { ok, status, data } = await _apiFetch('POST', '/api/pvp/collect', { controllerId: _tabId });
+    if (ok && data.delivered > 0) {
+      GameState.relicFragments = data.newRelicFragments;
+      if (data.revision) _setCloudMeta(data.revision);
+      renderStats();
+      if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+      Save.save();
+      return data.delivered;
+    }
+    if (status === 409 && data?.notController) _lockPlay(data.adminReset ? 'reset' : 'device');
+  } catch (_) { /* hors ligne : versé au prochain essai */ }
+  return 0;
+}
+if (typeof DigPvp !== 'undefined') {
+  DigPvp.init({ api: _apiFetch, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
+}
+
 /** Fenêtre unique « Collection terminée ! » : vrai trophée, bonus réel, fragment(s). */
 function _celebrateWeeklyTrophy(tr) {
   if (!tr || _trophyCelebrated.has(tr.seriesId)) return;
@@ -3695,6 +3721,7 @@ async function _doLogout() {
   NotifLog.clear();   // appareil partagé : le joueur suivant ne voit pas l'historique (#26)
   _updateMinelogDot();
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
+  if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
   DigBeta.clearDraft();   // brouillon de signalement : jamais transmis au joueur suivant (#57)
   _refreshAllAfterReset();
   if (guestBack) {
@@ -4145,6 +4172,7 @@ async function _syncAfterLogin(forceCloud = false) {
     _loadWeeklyTrophies();       // trophées de collection complète (#100) : fragments en attente, fenêtre unique
     _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
     _loadFestive();              // décembre festif (#103) : bloc festif en attente (F5, autre appareil)
+    if (typeof DigPvp !== 'undefined') DigPvp.onAccount(_account);   // duels PvP (#126) : invisible si le serveur ne l'ouvre pas
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
   } catch (_) { /* silencieux */ }
 }

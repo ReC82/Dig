@@ -3773,6 +3773,43 @@
     </dialog>
   </section>
 
+  <section id="tab-pvp" class="tab-content hidden">
+    <!-- #126 : duels PvP quotidiens 1/2/3 min. Drapeau OFF par défaut ; « Actif pour tous » = GO écrit du propriétaire. -->
+    <div class="section-header"><h2>⚔️ Duels PvP</h2></div>
+    <div class="overview-card" id="pvp-card">
+      <h3 class="overview-card-title">État</h3>
+      <p id="pvp-status" class="contest-banner"></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Mode<br><select id="pvp-mode"><option value="off">⛔ OFF (personne, API fermée)</option><option value="pilot">🧪 Pilote (comptes listés)</option><option value="on">✅ Actif pour tous</option></select></label>
+        <label>Comptes pilotes (pseudos, séparés par des virgules)<br><input type="text" id="pvp-pilots" style="min-width:18em" autocomplete="off"></label>
+        <label>Note (décision du propriétaire)<br><input type="text" id="pvp-note" maxlength="300" style="min-width:16em" autocomplete="off"></label>
+        <button class="btn btn-primary" id="btn-pvp-mode" type="button">Appliquer le mode</button>
+      </div>
+      <p class="muted" style="font-size:0.8rem">« Actif pour tous » demande de taper <strong>GO</strong> et une note : à faire seulement après le GO écrit du propriétaire (#126). OFF = plus aucun défi, combat ni versement ; les gains en attente restent en attente.</p>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Barème et contrôles (appliqués aux NOUVEAUX défis seulement)</h3>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Durées (s, dans l'ordre)<br><input type="text" id="pvp-durations" style="width:9em"></label>
+        <label>Fragments au gagnant<br><input type="text" id="pvp-rewards" style="width:7em"></label>
+        <label>Fragments max / jour<br><input type="number" id="pvp-maxfrag" min="0" max="30" step="1" style="width:5em"></label>
+        <label>Taps/s min. pour gagner<br><input type="number" id="pvp-minwin" min="0" max="5" step="0.1" style="width:5em"></label>
+        <label>Cadence max. (taps/s moyens)<br><input type="number" id="pvp-maxcps" min="8" max="25" step="1" style="width:5em"></label>
+        <label>Rafale max. (taps/s sur 5 s)<br><input type="number" id="pvp-burst" min="10" max="30" step="1" style="width:5em"></label>
+        <label>Blocs manuels validés requis<br><input type="number" id="pvp-minblocks" min="0" max="100000" step="1" style="width:6em"></label>
+        <button class="btn" id="btn-pvp-save" type="button">Enregistrer</button>
+      </div>
+      <p class="muted" style="font-size:0.8rem" id="pvp-rules"></p>
+      <p id="pvp-msg" class="hidden"></p>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Duels récents (diagnostic)</h3>
+      <p class="muted" style="font-size:0.8rem" id="pvp-days"></p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Créé (UTC)</th><th>État</th><th>Palier</th><th>Participants (score · drapeaux · issue · 🔮)</th><th>Résultat</th></tr></thead><tbody id="pvp-recent"></tbody></table></div>
+      <details class="mb-fold"><summary>Journal (ajout seul)</summary><p class="muted" style="font-size:0.78rem" id="pvp-log"></p></details>
+    </div>
+  </section>
+
   <section id="tab-microbonus" class="tab-content hidden">
     <!-- #81 étape C : micro-bonus de dégâts fractionnaires en BROUILLON seulement (jamais transmis au jeu). -->
     <div class="section-header">
@@ -4292,5 +4329,6 @@
 <div id="nw-print" class="nw-print" aria-hidden="true"></div>
 <script src="admin.js"></script>
 <script src="admin-ux.js"></script>
+<script src="pvp-admin.js"></script>
 </body>
 </html>

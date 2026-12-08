@@ -1,0 +1,95 @@
+/**
+ * pvp-admin.js — Rubrique « ⚔ Duels PvP » du panel (#126).
+ * Mode OFF / pilote / actif pour tous (garde : « GO » + note), barème appliqué aux nouveaux défis seulement,
+ * diagnostic des duels récents et journal en ajout seul. Utilise api(), adMessage(), admConfirm() d'admin.js.
+ */
+'use strict';
+
+let _pvp = null;
+const PVP_MODES = { off: '⛔ OFF — personne ne voit les duels (API fermée)', pilot: '🧪 PILOTE — comptes listés seulement', on: '✅ ACTIF pour tous les comptes inscrits' };
+const PVP_STATUS = { open: 'défi ouvert', accepted: 'accepté (prêts ?)', running: 'en cours', finished: 'terminé', cancelled: 'annulé/refusé', expired: 'expiré' };
+const PVP_RESULT = { win: 'victoire', tie: 'égalité', low_activity: 'trop peu de taps', void: 'sans résultat' };
+const pvpList = v => String(v || '').split(/[,;\s]+/).filter(Boolean);
+const pvpInts = v => pvpList(v).map(Number);
+
+function renderPvpAdmin(d) {
+  _pvp = d;
+  const s = d.settings;
+  document.getElementById('pvp-status').textContent = `${PVP_MODES[s.mode] || s.mode}. `
+    + (s.mode === 'pilot' ? `Pilotes : ${s.pilotAccounts.map(a => a.username).join(', ') || 'aucun'}. ` : '')
+    + `Duels : ${d.totals.duels} (terminés ${d.totals.finished}, en cours ${d.totals.running}, en attente ${d.totals.waiting}, annulés/expirés ${d.totals.closed}, égalités ${d.totals.ties}) · `
+    + `fragments gagnés ${d.fragments.total} (versés ${d.fragments.delivered}, en attente ${d.fragments.pending}) · journaux refusés ${d.fragments.invalid}. Jour (Bruxelles) : ${d.today}.`;
+  document.getElementById('pvp-mode').value = s.mode;
+  document.getElementById('pvp-pilots').value = s.pilotAccounts.map(a => a.username).join(', ');
+  document.getElementById('pvp-durations').value = s.durations.join(', ');
+  document.getElementById('pvp-rewards').value = s.rewards.join(', ');
+  document.getElementById('pvp-maxfrag').value = String(s.maxFragmentsPerDay);
+  document.getElementById('pvp-minwin').value = String(s.minWinCps);
+  document.getElementById('pvp-maxcps').value = String(s.maxCps);
+  document.getElementById('pvp-burst').value = String(s.burstCps);
+  document.getElementById('pvp-minblocks').value = String(s.minManualBlocks);
+  const t = d.timings;
+  document.getElementById('pvp-rules').textContent = `Règles ${d.version} : ${s.durations.length} combats par jour et par joueur (Europe/Brussels), paliers dans l'ordre `
+    + s.durations.map((x, i) => `${x} s → ${s.rewards[i]} 🔮`).join(', ') + ` ; quota réservé au départ (les deux prêts), jamais à l'invitation ; `
+    + `défi ouvert ${t.openTtlMs / 60000} min, prêts ${t.readyWindowMs / 1000} s, compte à rebours ${t.countdownMs / 1000} s, envoi jusqu'à ${t.submitGraceMs / 60000} min après la fin. `
+    + `Recomptage serveur : taps < ${t.minIntervalMs} ms fusionnés (sans sanction), > ${t.hardTapsPerSec}/s rejeté, régularité < ${t.regularMaxStdevMs} ms d'écart-type = autoclicker. `
+    + `Un journal refusé = 0 point (forfait). Le barème est figé dans chaque défi à sa création.`;
+  document.getElementById('pvp-days').textContent = d.byDay.length ? `Par jour : ${d.byDay.map(x => `${x.day} : ${x.duels} duel(s), ${x.players} joueur(s), ${x.fragments} 🔮`).join(' · ')}` : 'Aucun duel démarré pour l\'instant.';
+  const tb = document.getElementById('pvp-recent');
+  tb.textContent = '';
+  if (!d.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucun duel.').colSpan = 5; tb.appendChild(tr); }
+  for (const r of d.recent) {
+    const tr = document.createElement('tr');
+    mbCell(tr, r.createdAt.replace('T', ' ').slice(0, 19));
+    mbCell(tr, `${PVP_STATUS[r.status] || r.status}${r.endReason ? ` (${r.endReason})` : ''}`);
+    mbCell(tr, `${r.tier + 1} · ${r.durationS} s · ${r.reward} 🔮${r.day ? ` · ${r.day}` : ''}`);
+    mbCell(tr, r.participants.map(p => `${p.username} [${p.role === 'creator' ? 'créateur' : 'adversaire'}${p.ready ? ', prêt' : ''}] `
+      + `${p.submittedAt ? `${p.score} (${p.tapsRaw} bruts)` : '—'}${p.flags ? ` ⚠ ${p.flags.join('+')}` : ''}${p.outcome ? ` · ${p.outcome}` : ''}`
+      + `${p.fragments ? ` · ${p.fragments} 🔮 ${p.fragmentsStatus === 'delivered' ? 'versé' : 'en attente'}` : ''}`).join(' | '));
+    mbCell(tr, r.result ? `${PVP_RESULT[r.result] || r.result}${r.winner ? ` : ${r.winner}` : ''}` : '—');
+    tb.appendChild(tr);
+  }
+  document.getElementById('pvp-log').textContent = d.log.map(l => `${l.createdAt} ${l.action}${l.actor ? ` (${l.actor})` : ''}${l.duelId ? ` ${l.duelId.slice(0, 8)}` : ''}${l.details ? ` ${JSON.stringify(l.details)}` : ''}`).join(' · ');
+}
+
+async function loadPvpAdmin() {
+  const r = await api('GET', '/api/admin/pvp');
+  if (r.ok) renderPvpAdmin(r.data); else adMessage('pvp-msg', r.data.error || 'Erreur lors du chargement.', false);
+}
+
+async function pvpPut(body, okText) {
+  const { ok, data } = await api('PUT', '/api/admin/pvp/settings', body);
+  if (ok) renderPvpAdmin(data);
+  adMessage('pvp-msg', ok ? okText : (data.error || 'Erreur.'), ok);
+  return ok;
+}
+
+document.getElementById('btn-pvp-mode').addEventListener('click', async () => {
+  if (!_pvp) return;
+  const mode = document.getElementById('pvp-mode').value;
+  const note = document.getElementById('pvp-note').value.trim();
+  const body = { mode, note, pilots: pvpList(document.getElementById('pvp-pilots').value) };
+  if (mode === 'on' && _pvp.settings.mode !== 'on') {
+    const go = await admPrompt({ title: 'Activer les duels PvP pour TOUS les joueurs ?', ok: 'Activer', label: 'Tape GO pour confirmer', placeholder: 'GO',
+      text: 'À faire seulement après le GO écrit du propriétaire (#126). Les joueurs inscrits verront le bouton ⚔️ Duels et pourront gagner jusqu\'à 6 fragments par jour.',
+      impact: ['Distribution réelle de fragments.', 'Repasser sur OFF coupe tout de suite les défis, combats et versements.'] });
+    if (go == null) return;
+    body.go = go.trim();
+  } else if (mode === 'off' && _pvp.settings.mode !== 'off') {
+    if (!await admConfirm({ title: 'Couper les duels PvP ?', ok: 'Couper', danger: true,
+      text: 'Plus aucun défi, combat ni versement. Les duels en cours se terminent sans versement tant que c\'est OFF ; les gains en attente restent en attente.' })) return;
+  }
+  pvpPut(body, `Mode appliqué : ${mode}.`);
+});
+
+document.getElementById('btn-pvp-save').addEventListener('click', () => {
+  pvpPut({
+    durations: pvpInts(document.getElementById('pvp-durations').value),
+    rewards: pvpInts(document.getElementById('pvp-rewards').value),
+    maxFragmentsPerDay: Number(document.getElementById('pvp-maxfrag').value),
+    minWinCps: Number(document.getElementById('pvp-minwin').value),
+    maxCps: Number(document.getElementById('pvp-maxcps').value),
+    burstCps: Number(document.getElementById('pvp-burst').value),
+    minManualBlocks: Number(document.getElementById('pvp-minblocks').value),
+  }, 'Barème enregistré (nouveaux défis seulement).');
+});
