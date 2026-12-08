@@ -888,6 +888,23 @@ const SOON_DECISIONS = [
       },
     },
   },
+  // #126, ticket du propriétaire du 08/12/2026 20:24 UTC : annonce Bientôt séparée des duels PvP, sans date
+  // promise, publiée seule (le code PvP n'est PAS en production : feature flag OFF, GO du propriétaire requis).
+  // Texte du propriétaire, au tutoiement du jeu (comme #121). Ordre 1 : après « Inventaire et monuments ».
+  {
+    id: 'issue126-soon-duels-pvp-2026-12-08',
+    item: {
+      category: SOON, icon: '⚔️', sortOrder: 1,
+      titles: { fr: 'Duels PvP', en: 'PvP duels', nl: 'PvP-duels', es: 'Duelos PvP' },
+      summaries: { fr: 'Les duels PvP arrivent !', en: 'PvP duels are coming!', nl: 'PvP-duels komen eraan!', es: '¡Llegan los duelos PvP!' },
+      bodies: {
+        fr: 'Défie un autre joueur, participe à trois combats quotidiens de 1, 2 et 3 minutes et remporte jusqu\u2019à 6 fragments par jour.',
+        en: 'Challenge another player, take part in three daily fights of 1, 2 and 3 minutes and win up to 6 fragments a day.',
+        nl: 'Daag een andere speler uit, doe mee aan drie dagelijkse gevechten van 1, 2 en 3 minuten en win tot 6 fragmenten per dag.',
+        es: 'Desafía a otro jugador, participa en tres combates diarios de 1, 2 y 3 minutos y gana hasta 6 fragmentos al día.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.

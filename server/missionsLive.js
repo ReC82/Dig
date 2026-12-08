@@ -248,11 +248,11 @@ function setSettings({ mode, pilots, note = '', onFrom = null } = {}) {
   return adminSettings();
 }
 
-function adminSettings() {
+function adminSettings(nowMs = Date.now()) {
   const s = getSettings();
   const accounts = s.pilots.map(id => ({ id, username: db.getUserById(id)?.username })).filter(a => a.username);
   return { mode: s.mode, pilots: accounts.map(a => a.username), pilotAccounts: accounts, modes: MODES, timezone: TZ, today: today(),
-    onFrom: s.onFrom, scheduled: s.mode === 'on' && !onForAll() };
+    onFrom: s.onFrom, scheduled: s.mode === 'on' && !onForAll(nowMs) };
 }
 
 function listAudit(limit = 50) {
@@ -608,9 +608,9 @@ function _nextDayMs(nowMs) {
  * Source des missions d'un compte (#68-E) : serveur ou navigateur, et pourquoi.
  * `reason` : on (tous les joueurs), pilot (compte listé), off (drapeau désactivé), not_pilot (pilote, compte non listé).
  */
-function sourceFor(userId) {
+function sourceFor(userId, nowMs = Date.now()) {
   const s = getSettings();
-  const live = isLiveFor(userId);
+  const live = isLiveFor(userId, nowMs);
   const reason = s.mode === 'on' ? (live ? 'on' : 'scheduled') : s.mode === 'pilot' ? (live ? 'pilot' : 'not_pilot') : 'off';
   return { source: live ? 'server' : 'browser', reason, mode: s.mode };
 }

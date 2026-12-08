@@ -116,7 +116,7 @@ test('décision du propriétaire : publication (images conservées) puis « Tous
   assert.ok(pub.missions.some(m => m.id === 'break_manual') && pub.missions.some(m => m.id === 'mine_ores'));
   assert.strictEqual(catalog.getDraft(), null);
 
-  const st = live.adminSettings();
+  const st = live.adminSettings(T0 + H);   // horloge du test (et non l'horloge réelle : bombe de date au 08/12)
   const day1 = live.nextDay(T0);
   assert.notStrictEqual(day1, day0);
   assert.deepStrictEqual([st.mode, st.onFrom, st.scheduled], ['on', day1, true]);
@@ -127,8 +127,8 @@ test('décision du propriétaire : publication (images conservées) puis « Tous
   assert.strictEqual(live.playerView(u, { nowMs: T0 + H }).live, false);
   assert.strictEqual(live.observeSave(u, {}, { nowMs: T0 + H }), null);
   assert.strictEqual(conn().prepare('SELECT COUNT(*) AS c FROM daily_mission_days WHERE user_id = ?').get(u).c, 0);
-  assert.strictEqual(live.sourceFor(u).reason, 'scheduled');
-  assert.strictEqual(catalog.isLive(), false, 'icônes du catalogue : seulement à la mise en service');
+  assert.strictEqual(live.sourceFor(u, T0 + H).reason, 'scheduled');
+  assert.strictEqual(catalog.isLive(T0 + H), false, 'icônes du catalogue : seulement à la mise en service');
   // Minuit de Bruxelles : missions graduées attribuées par le serveur, bonus du jour verrouillé
   const T1 = Date.parse(`${day1}T08:00:00Z`);
   assert.strictEqual(live.isLiveFor(u, T1), true);

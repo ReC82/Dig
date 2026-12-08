@@ -414,8 +414,8 @@ function publishedIds() {
  * Catalogue lu par le jeu de TOUS les joueurs (drapeau de server/missionsLive.js en mode `on`, #68
  * étape B). OFF par défaut ; le mode `pilot` ne concerne que des comptes listés (pas le manifeste d'icônes).
  */
-function isLive() {
-  try { return require('./missionsLive').onForAll(); } catch (_) { return false; }
+function isLive(nowMs = Date.now()) {
+  try { return require('./missionsLive').onForAll(nowMs); } catch (_) { return false; }
 }
 
 // ── Validation ────────────────────────────────────────────────────────────────
