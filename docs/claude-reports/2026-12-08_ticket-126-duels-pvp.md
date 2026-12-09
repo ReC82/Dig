@@ -82,7 +82,7 @@ Exemple : Alice joue à 10 h, puis quitte le jeu ; Bob relève son défi à 15 h
   - retour d'Alice sur PC : notification « Duel contre mob_bob : Défaite » et historique 16 – 25.
 - Suite complète sur la branche (`fbf9489`, sans fichier de clé IA, `HOME=$(mktemp -d) npm test`) : **1449/1449 réussis**. Un premier passage avait révélé un contrôle trop strict dans mon propre test HTTP (« plus de 10 blocs » ; le catalogue réel a des blocs à gros PV). Je l'ai remplacé par « assez de PV pour la cadence maximale », puis la suite est repassée au vert.
 - GitHub Actions sur `fbf9489` : push **success** (https://github.com/ReC82/Dig/actions/runs/48354676197), pull_request **success** (https://github.com/ReC82/Dig/actions/runs/48354691050).
-- Version servie en production : inchangée (`128a7a0`, annonce seule) ; aucun déploiement dans cette session.
+- Version servie en production : `56b8ad0` (livraison #128 d'une autre session, sans code PvP) ; aucun déploiement dans cette session.
 
 ### E. Décisions demandées (remplacent le §8)
 1. **GO pour fusionner la PR #127 et déployer avec le drapeau OFF**, puis ta recette en mode **pilote** sur 2 comptes (il n'existe pas d'environnement de recette) ?
