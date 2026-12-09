@@ -7,7 +7,7 @@
 
 ## 1. État réel
 
-**Architecture isolée livrée et déployée ÉTEINTE + étude.** Rien ne change pour les joueurs :
+**Déployé en production (SHA `c628712`), entièrement éteint — en attente de tes décisions (§ 11).** Architecture isolée + étude. Rien ne change pour les joueurs :
 
 - aucun paiement, aucun tarif, aucun avantage de jeu branché, aucune attribution réelle, aucune attribution rétroactive, aucune annonce ;
 - la nouvelle avant-première `vip_pass` est **OFF** ; la récompense VIP du parrainage est **OFF** ;
@@ -276,6 +276,27 @@ Rien dans ce ticket sans tes réponses. Suites possibles, chacune dans un ticket
 - e-mails VIP début et fin ;
 - paiement par un Merchant of Record avec validation juridique, à ≈ 150–200 MAU.
 
-## Intégration et déploiement
+## Intégration et déploiement (10/12/2026)
 
-(complété ci-dessous à la livraison)
+- Branche `feature/130-vip-parrainage` (`08b9152`) ; **SHA sur `develop` : `c628712`** (fusion `--no-ff` ; `develop` n'avait pas bougé depuis `8d5fd0f`, arbre identique à la branche testée).
+- **Tests locaux** :
+  - branche : `npm test` 1476/1478 au premier passage. Les 2 échecs :
+    - `admin-ux-76d` : la nouvelle rubrique n'avait pas encore son aide, corrigé ;
+    - `hud-sheets-108` : le test **échouait chaque jeudi**, car le rendu dépendait du jour réel. Bug du test indépendant de #130, corrigé en figeant le jour ;
+  - puis `HOME=$(mktemp -d) npm test` (sans fichier de clé IA) **1478/1478** ;
+  - release au SHA exact `c628712` : `npm ci` + `npm test` **1478/1478** ;
+  - `node scripts/check-player-changelog.js` : 39 entrées valides, aucune ajoutée.
+- **Migration sur une copie de la production** : démarrage `NODE_ENV=production` sur `prodcopy.sqlite`, `/health` ok, `/api/version` = `1.0.0+c628712`.
+  - Empreintes (lignes + hachage de toutes les colonnes) de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` et `referrals` **identiques** après démarrage et après un second démarrage (idempotence).
+  - Seuls ajouts : 4 tables `vip_*` et 8 réglages par défaut, avec la récompense VIP OFF et 0 attribution. Copie supprimée.
+- **Déploiement** :
+  - `main` avancé en avance rapide `6dea225 → c628712` ;
+  - `scripts/deploy.sh` de la release : sauvegarde vérifiée `~/backups/dig/dig-20261210-004408-pre-deploy-c628712.sqlite`, sans `npm ci` (lock inchangé), santé et version OK.
+- **Vérifications après déploiement** :
+  - dig.lodygames.com et dig.lodylands.com : 200 et `1.0.0+c628712` ;
+  - `GET /api/me/vip` sans session : 401 ;
+  - `journalctl -u dig` sans erreur ; `pragma quick_check` = ok ;
+  - empreintes joueurs de la production **identiques** à la sauvegarde pré-déploiement ; `vip_grants` = 0, récompense OFF ;
+  - Chromium headless sur la production, 1280×900 et 390×844 : aucune erreur console, aucun bouton 🧪 pour un invité.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 6dea225` + `sudo systemctl restart dig`. Les tables `vip_*` ajoutées sont inertes et peuvent rester.
+- **GitHub Actions** : voir le commentaire du ticket (`node scripts/ci-status.js c628712`).
