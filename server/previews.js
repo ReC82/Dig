@@ -1,0 +1,434 @@
+'use strict';
+/**
+ * previews.js — Avant-premières privées par compte et bac à sable isolé (#131, GO du propriétaire du 09/12/2026).
+ *
+ * Un cadre commun pour montrer une fonctionnalité pas encore publique à quelques comptes précis, sur la même
+ * instance et la même base que la production (ni deuxième serveur, ni copie de la base).
+ *
+ * Modes par fonctionnalité (déclarée dans FEATURES, jamais créée depuis le panel) :
+ *   - `off`     : personne. Les routes répondent 404, comme pour une fonctionnalité inconnue (aucune énumération).
+ *   - `private` : seulement les comptes de la liste « privée » (le compte du propriétaire, résolu par son ID stable).
+ *   - `pilot`   : liste privée + liste « pilotes ».
+ *   - `public`  : tous les comptes inscrits. Exige « GO » + une note (décision écrite du propriétaire).
+ * Les listes contiennent des ID de compte (users.id). Le panel accepte des pseudos ou des ID ; le serveur les
+ * résout et ne stocke que l'ID : renommer un compte ne change pas l'accès.
+ *
+ * Bac à sable (modes private et pilot) : stocks, journal et état expérimentaux, rangés par (fonctionnalité,
+ * compte) dans des tables dédiées `preview_sandbox_*`. Le compte 0 désigne l'état PARTAGÉ de la fonctionnalité
+ * (ex. progression commune d'un monument en avant-première). Rien ici ne lit ni n'écrit la sauvegarde du joueur,
+ * le classement, la monnaie ou un autre joueur : c'est la règle d'isolation, vérifiée par les tests.
+ * Réinitialiser = supprimer UNIQUEMENT les lignes `preview_sandbox_*` d'un couple (fonctionnalité, compte),
+ * après confirmation (on retape la clé de la fonctionnalité) ; chaque action est journalisée dans
+ * `preview_audit` (ajout seul, triggers), avec les compteurs d'avant.
+ *
+ * Espace disque borné : MAX_ITEMS articles, MAX_EVENTS lignes de journal (les plus anciennes sont élaguées,
+ * données de test uniquement) et MAX_STATE_BYTES d'état par (fonctionnalité, compte).
+ *
+ * Les duels PvP (#126) gardent leur propre drapeau et leur garde « GO » : ils sont seulement AFFICHÉS ici en
+ * lecture, rien n'est modifiable depuis cette rubrique.
+ */
+
+const db = require('./db');
+
+const conn = () => db.getDb();
+
+const MODES = ['off', 'private', 'pilot', 'public'];
+const SANDBOX_MODES = new Set(['private', 'pilot']);
+const MAX_LIST = 20;
+const MAX_ITEMS = 300;
+const MAX_EVENTS = 2000;
+const MAX_STATE_BYTES = 64 * 1024;
+const MAX_QTY = 1_000_000_000;
+const SHARED = 0;   // compte « 0 » : état partagé de la fonctionnalité (bac à sable)
+const KEY_RE = /^[a-z][a-z0-9_]{1,40}$/;
+const ITEM_RE = /^[a-z0-9][a-z0-9_.:-]{0,47}$/;
+
+/**
+ * Fonctionnalités en avant-première. `items: 'block'` : les articles du stock sont des identifiants du
+ * catalogue de blocs publié (refus des autres). Les textes joueur (FR/EN/NL/ES) vivent côté client.
+ */
+const FEATURES = {
+  inventory_monuments: {
+    label: 'Inventaire permanent et monuments de Noël',
+    ticket: 132,
+    items: 'block',
+    description: 'Stock de matériaux et dons aux monuments, en bac à sable tant que la fonctionnalité n\'est pas publique.',
+  },
+};
+
+class PreviewError extends Error {
+  constructor(status, message, code) { super(message); this.status = status; this.code = code; }
+}
+
+// ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
+
+function init() {
+  conn().exec(`
+    CREATE TABLE IF NOT EXISTS preview_features (
+      feature_key TEXT PRIMARY KEY,
+      mode        TEXT NOT NULL DEFAULT 'off' CHECK (mode IN ('off', 'private', 'pilot', 'public')),
+      private_ids TEXT NOT NULL DEFAULT '[]',
+      pilot_ids   TEXT NOT NULL DEFAULT '[]',
+      note        TEXT,
+      updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_by  TEXT
+    );
+    CREATE TABLE IF NOT EXISTS preview_sandbox_stock (
+      feature_key TEXT    NOT NULL,
+      user_id     INTEGER NOT NULL,
+      item        TEXT    NOT NULL,
+      qty         INTEGER NOT NULL CHECK (qty >= 0),
+      updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (feature_key, user_id, item)
+    );
+    CREATE TABLE IF NOT EXISTS preview_sandbox_events (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      feature_key TEXT    NOT NULL,
+      user_id     INTEGER NOT NULL,
+      kind        TEXT    NOT NULL,
+      payload     TEXT,
+      idem_key    TEXT,
+      created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_preview_sandbox_events ON preview_sandbox_events (feature_key, user_id, id);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_preview_sandbox_events_idem ON preview_sandbox_events (feature_key, user_id, idem_key)
+      WHERE idem_key IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS preview_sandbox_state (
+      feature_key TEXT    NOT NULL,
+      user_id     INTEGER NOT NULL,
+      state       TEXT    NOT NULL,
+      updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (feature_key, user_id)
+    );
+    CREATE TABLE IF NOT EXISTS preview_audit (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+      feature_key TEXT NOT NULL,
+      action      TEXT NOT NULL,
+      user_id     INTEGER,
+      details     TEXT,
+      actor       TEXT
+    );
+    CREATE TRIGGER IF NOT EXISTS trg_preview_audit_no_update BEFORE UPDATE ON preview_audit
+      BEGIN SELECT RAISE(ABORT, 'preview_audit est en ajout seul (#131)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_preview_audit_no_delete BEFORE DELETE ON preview_audit
+      BEGIN SELECT RAISE(ABORT, 'preview_audit est en ajout seul (#131)'); END;
+  `);
+}
+
+function _audit(key, action, { userId = null, details = null, actor = null } = {}) {
+  conn().prepare('INSERT INTO preview_audit (feature_key, action, user_id, details, actor) VALUES (?, ?, ?, ?, ?)')
+    .run(key, action, userId, details == null ? null : JSON.stringify(details), actor);
+}
+
+function _feature(key) {
+  const k = String(key ?? '');
+  return KEY_RE.test(k) && Object.prototype.hasOwnProperty.call(FEATURES, k) ? k : null;
+}
+function _mustFeature(key) {
+  const k = _feature(key);
+  if (!k) throw new PreviewError(404, 'Avant-première inconnue.', 'unknown_feature');
+  return k;
+}
+const _ids = raw => {
+  try { const a = JSON.parse(raw ?? '[]'); return Array.isArray(a) ? a.filter(n => Number.isSafeInteger(n) && n > 0).slice(0, MAX_LIST) : []; }
+  catch (_) { return []; }
+};
+
+// ── Réglages et accès ──────────────────────────────────────────────────────────
+
+function settings(key) {
+  const k = _mustFeature(key);
+  const r = conn().prepare('SELECT * FROM preview_features WHERE feature_key = ?').get(k);
+  return {
+    key: k, mode: r && MODES.includes(r.mode) ? r.mode : 'off',
+    privateIds: _ids(r?.private_ids), pilotIds: _ids(r?.pilot_ids),
+    note: r?.note ?? null, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
+  };
+}
+
+/**
+ * Le compte voit-il cette fonctionnalité ? Décision SERVEUR, à appeler par chaque route, notification et
+ * annonce de la fonctionnalité. `sandbox: true` = toute écriture va dans le bac à sable, jamais dans le réel.
+ */
+function access(key, userId, s = null) {
+  const k = _feature(key);
+  if (!k) return { allowed: false, reason: 'unknown', sandbox: false };
+  const uid = Number(userId);
+  if (!Number.isSafeInteger(uid) || uid <= 0) return { allowed: false, reason: 'guest', sandbox: false };
+  const st = s ?? settings(k);
+  if (st.mode === 'off') return { allowed: false, reason: 'off', sandbox: false };
+  if (st.mode === 'public') return { allowed: true, reason: 'public', sandbox: false };
+  if (st.privateIds.includes(uid)) return { allowed: true, reason: 'private', sandbox: true };
+  if (st.mode === 'pilot' && st.pilotIds.includes(uid)) return { allowed: true, reason: 'pilot', sandbox: true };
+  return { allowed: false, reason: st.mode === 'private' ? 'not_private' : 'not_pilot', sandbox: false };
+}
+/** Raccourci pour les notifications, annonces et popups : vrai seulement si le compte voit la fonctionnalité. */
+const visibleTo = (key, userId) => access(key, userId).allowed;
+
+/** Résout une liste de pseudos exacts (casse ignorée) ou d'ID en ID de compte existants ; refuse l'inconnu. */
+function _resolve(list, label) {
+  if (!Array.isArray(list) || list.length > MAX_LIST) throw new PreviewError(400, `${label} : ${MAX_LIST} comptes au plus.`, 'bad_list');
+  const out = [];
+  for (const raw of list) {
+    let u = null;
+    const txt = String(raw && typeof raw === 'object' ? raw.id : raw ?? '').trim();
+    if (!txt) continue;
+    if (/^#?\d{1,12}$/.test(txt)) u = db.getUserById(Number(txt.replace('#', '')));
+    if (!u) u = conn().prepare('SELECT id, username FROM users WHERE lower(username) = lower(?)').get(txt);
+    if (!u) throw new PreviewError(400, `${label} : compte introuvable « ${txt.slice(0, 40)} ».`, 'unknown_user');
+    if (!out.includes(u.id)) out.push(u.id);
+  }
+  return out;
+}
+
+/**
+ * Modifie le mode et/ou les listes (journalisé). Passage en `public` : `go: 'GO'` et une note obligatoires.
+ * Passage en `private`/`pilot` sans aucun compte listé : refusé (la fonctionnalité serait ouverte à personne
+ * sans qu'on le voie).
+ */
+function updateSettings(key, input = {}, { actor = 'admin' } = {}) {
+  const k = _mustFeature(key);
+  const before = settings(k);
+  const next = { mode: before.mode, privateIds: before.privateIds, pilotIds: before.pilotIds };
+  const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (input.mode !== undefined) {
+    if (!MODES.includes(input.mode)) throw new PreviewError(400, 'Mode : off, private, pilot ou public.', 'bad_mode');
+    next.mode = input.mode;
+  }
+  if (input.privateAccounts !== undefined) next.privateIds = _resolve(input.privateAccounts, 'Accès privé');
+  if (input.pilotAccounts !== undefined) next.pilotIds = _resolve(input.pilotAccounts, 'Pilotes');
+  if (next.mode === 'public' && before.mode !== 'public') {
+    if (input.go !== 'GO') throw new PreviewError(400, 'Ouverture à tous : tape « GO » (décision écrite du propriétaire).', 'go_required');
+    if (note.length < 3) throw new PreviewError(400, 'Ouverture à tous : note obligatoire (référence de la décision du propriétaire).', 'note_required');
+  }
+  if (next.mode === 'private' && !next.privateIds.length) throw new PreviewError(400, 'Mode privé : indique au moins un compte (ex. lody).', 'empty_list');
+  if (next.mode === 'pilot' && !next.privateIds.length && !next.pilotIds.length) throw new PreviewError(400, 'Mode pilote : indique au moins un compte.', 'empty_list');
+  const changes = {};
+  for (const f of ['mode', 'privateIds', 'pilotIds']) if (JSON.stringify(before[f]) !== JSON.stringify(next[f])) changes[f] = { from: before[f], to: next[f] };
+  if (!Object.keys(changes).length) return settings(k);
+  db.runTransaction(() => {
+    conn().prepare(`INSERT INTO preview_features (feature_key, mode, private_ids, pilot_ids, note, updated_at, updated_by)
+      VALUES (?, ?, ?, ?, ?, datetime('now'), ?)
+      ON CONFLICT(feature_key) DO UPDATE SET mode = excluded.mode, private_ids = excluded.private_ids, pilot_ids = excluded.pilot_ids,
+        note = excluded.note, updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
+      .run(k, next.mode, JSON.stringify(next.privateIds), JSON.stringify(next.pilotIds), note || null, actor);
+    _audit(k, 'settings', { details: { ...changes, ...(note ? { note } : {}) }, actor });
+  });
+  return settings(k);
+}
+
+// ── Bac à sable ──────────────────────────────────────────────────────────────────
+
+let _blockIdsCache = null, _blockIdsAt = 0;
+function _blockTypes() {
+  if (!_blockIdsCache || Date.now() - _blockIdsAt > 60_000) {
+    const map = new Map();
+    try {
+      const r = conn().prepare('SELECT types FROM block_catalog_versions ORDER BY version DESC LIMIT 1').get();
+      for (const t of JSON.parse(r?.types ?? '[]')) map.set(t.id, { icon: t.icon ?? null, image: t.image ?? null, rarity: t.rarity ?? null, category: t.category ?? null });
+    } catch (_) { /* catalogue absent : aucun article accepté */ }
+    _blockIdsCache = map; _blockIdsAt = Date.now();
+  }
+  return _blockIdsCache;
+}
+function _checkItem(k, item) {
+  const it = String(item ?? '').trim();
+  if (!ITEM_RE.test(it)) throw new PreviewError(400, 'Article invalide (lettres minuscules, chiffres, _ . : -).', 'bad_item');
+  if (FEATURES[k].items === 'block' && !_blockTypes().has(it)) throw new PreviewError(400, `Article inconnu du catalogue de blocs : « ${it} ».`, 'unknown_item');
+  return it;
+}
+function _uid(userId, { allowShared = false } = {}) {
+  const n = Number(userId);
+  if (Number.isSafeInteger(n) && (n > 0 || (allowShared && n === SHARED))) return n;
+  throw new PreviewError(400, 'Compte invalide.', 'bad_user');
+}
+/** Le bac à sable n'existe qu'en private/pilot ; en public ou off, aucune écriture de test n'est acceptée. */
+function _mustSandbox(k) {
+  const s = settings(k);
+  if (!SANDBOX_MODES.has(s.mode)) throw new PreviewError(409, 'Bac à sable fermé : la fonctionnalité n\'est ni en privé ni en pilote.', 'not_sandbox');
+  return s;
+}
+
+function stock(key, userId) {
+  const k = _mustFeature(key);
+  const cat = FEATURES[k].items === 'block' ? _blockTypes() : null;
+  return conn().prepare('SELECT item, qty, updated_at FROM preview_sandbox_stock WHERE feature_key = ? AND user_id = ? AND qty > 0 ORDER BY item')
+    .all(k, _uid(userId, { allowShared: true }))
+    .map(r => ({ item: r.item, qty: r.qty, updatedAt: r.updated_at, ...(cat?.get(r.item) ?? {}) }));
+}
+
+function events(key, userId, limit = 30) {
+  const k = _mustFeature(key);
+  const n = Math.max(1, Math.min(200, Number(limit) || 30));
+  return conn().prepare('SELECT id, kind, payload, created_at FROM preview_sandbox_events WHERE feature_key = ? AND user_id = ? ORDER BY id DESC LIMIT ?')
+    .all(k, _uid(userId, { allowShared: true }), n)
+    .map(r => ({ id: r.id, kind: r.kind, createdAt: r.created_at, payload: r.payload ? JSON.parse(r.payload) : null }));
+}
+
+function getState(key, userId) {
+  const k = _mustFeature(key);
+  const r = conn().prepare('SELECT state FROM preview_sandbox_state WHERE feature_key = ? AND user_id = ?').get(k, _uid(userId, { allowShared: true }));
+  return r ? JSON.parse(r.state) : null;
+}
+function setState(key, userId, state) {
+  const k = _mustFeature(key);
+  _mustSandbox(k);
+  const json = JSON.stringify(state ?? null);
+  if (Buffer.byteLength(json) > MAX_STATE_BYTES) throw new PreviewError(413, 'État de test trop volumineux.', 'state_too_big');
+  conn().prepare(`INSERT INTO preview_sandbox_state (feature_key, user_id, state) VALUES (?, ?, ?)
+    ON CONFLICT(feature_key, user_id) DO UPDATE SET state = excluded.state, updated_at = datetime('now')`).run(k, _uid(userId, { allowShared: true }), json);
+}
+
+function _event(k, uid, kind, payload, idem) {
+  conn().prepare('INSERT INTO preview_sandbox_events (feature_key, user_id, kind, payload, idem_key) VALUES (?, ?, ?, ?, ?)')
+    .run(k, uid, String(kind).slice(0, 40), payload == null ? null : JSON.stringify(payload), idem);
+  // Borne disque : seules les MAX_EVENTS dernières lignes de test sont gardées pour ce couple
+  conn().prepare(`DELETE FROM preview_sandbox_events WHERE feature_key = ? AND user_id = ? AND id <= (
+      SELECT id FROM preview_sandbox_events WHERE feature_key = ? AND user_id = ? ORDER BY id DESC LIMIT 1 OFFSET ?)`)
+    .run(k, uid, k, uid, MAX_EVENTS);
+}
+
+/**
+ * Ajoute (delta > 0) ou retire (delta < 0) une quantité du stock de test, dans une transaction. Refuse un
+ * stock négatif et un dépassement des bornes. `idem` (facultatif) : une même clé n'est appliquée qu'une fois
+ * (renvoi après coupure, double clic). Retourne la nouvelle quantité.
+ */
+function adjustStock(key, userId, item, delta, { kind = 'adjust', idem = null, payload = null } = {}) {
+  const k = _mustFeature(key);
+  const uid = _uid(userId, { allowShared: true });
+  const it = _checkItem(k, item);
+  const d = Number(delta);
+  if (!Number.isSafeInteger(d) || d === 0 || Math.abs(d) > MAX_QTY) throw new PreviewError(400, `Quantité : entier non nul, ±${MAX_QTY} au plus.`, 'bad_qty');
+  const idemKey = idem == null ? null : String(idem).slice(0, 80);
+  return db.runTransaction(() => {
+    _mustSandbox(k);
+    if (idemKey && conn().prepare('SELECT 1 FROM preview_sandbox_events WHERE feature_key = ? AND user_id = ? AND idem_key = ?').get(k, uid, idemKey)) {
+      return { qty: conn().prepare('SELECT qty FROM preview_sandbox_stock WHERE feature_key = ? AND user_id = ? AND item = ?').get(k, uid, it)?.qty ?? 0, duplicate: true };
+    }
+    const cur = conn().prepare('SELECT qty FROM preview_sandbox_stock WHERE feature_key = ? AND user_id = ? AND item = ?').get(k, uid, it)?.qty ?? null;
+    const qty = (cur ?? 0) + d;
+    if (qty < 0) throw new PreviewError(409, 'Stock de test insuffisant.', 'insufficient');
+    if (qty > MAX_QTY) throw new PreviewError(400, 'Stock de test trop grand.', 'bad_qty');
+    if (cur == null) {
+      const n = conn().prepare('SELECT COUNT(*) AS n FROM preview_sandbox_stock WHERE feature_key = ? AND user_id = ?').get(k, uid).n;
+      if (n >= MAX_ITEMS) throw new PreviewError(400, `Stock de test : ${MAX_ITEMS} articles au plus.`, 'too_many_items');
+    }
+    conn().prepare(`INSERT INTO preview_sandbox_stock (feature_key, user_id, item, qty) VALUES (?, ?, ?, ?)
+      ON CONFLICT(feature_key, user_id, item) DO UPDATE SET qty = excluded.qty, updated_at = datetime('now')`).run(k, uid, it, qty);
+    _event(k, uid, kind, { item: it, delta: d, qty, ...(payload ?? {}) }, idemKey);
+    return { qty, duplicate: false };
+  });
+}
+
+/** Injection de ressources FICTIVES par l'admin, dans le bac à sable d'un compte autorisé (ou l'état partagé 0). */
+function inject(key, userId, item, qty, { actor = 'admin', note = '' } = {}) {
+  const k = _mustFeature(key);
+  const uid = _uid(userId, { allowShared: true });
+  const s = _mustSandbox(k);
+  // Même décision que pour le joueur : en mode privé, un compte seulement « pilote » n'a pas de bac à sable actif
+  if (uid !== SHARED && !access(k, uid, s).allowed) {
+    throw new PreviewError(400, 'Ce compte n\'a pas accès à l\'avant-première dans le mode actuel : rien n\'est injecté.', 'not_listed');
+  }
+  const text = String(note ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  return db.runTransaction(() => {
+    const r = adjustStock(k, uid, item, qty, { kind: 'admin_inject', payload: text ? { note: text } : null });
+    _audit(k, 'inject', { userId: uid, details: { item: String(item), delta: Number(qty), qty: r.qty, ...(text ? { note: text } : {}) }, actor });
+    return r;
+  });
+}
+
+/** Compteurs du bac à sable d'un couple (fonctionnalité, compte) ou de toute la fonctionnalité (userId null). */
+function sandboxCounts(key, userId = null) {
+  const k = _mustFeature(key);
+  const where = userId == null ? 'feature_key = ?' : 'feature_key = ? AND user_id = ?';
+  const args = userId == null ? [k] : [k, Number(userId)];
+  const one = (t, extra = '') => conn().prepare(`SELECT COUNT(*) AS n${extra} FROM ${t} WHERE ${where}`).get(...args);
+  const st = one('preview_sandbox_stock', ', COALESCE(SUM(qty), 0) AS q');
+  const ev = one('preview_sandbox_events', ', COALESCE(SUM(length(payload)), 0) AS b');
+  const sa = one('preview_sandbox_state', ', COALESCE(SUM(length(state)), 0) AS b');
+  return { items: st.n, units: st.q, events: ev.n, states: sa.n, approxBytes: ev.b + sa.b + st.n * 64 + ev.n * 48 };
+}
+
+/**
+ * Réinitialise le bac à sable d'UN compte (ou de l'état partagé 0) pour UNE fonctionnalité. Confirmation :
+ * `confirm` doit être la clé de la fonctionnalité. Ne touche à aucune autre table : sauvegarde, classement,
+ * monnaie et autres comptes restent intacts. Journalisé avec les compteurs d'avant.
+ */
+function resetSandbox(key, userId, { confirm, actor = 'admin' } = {}) {
+  const k = _mustFeature(key);
+  const uid = _uid(userId, { allowShared: true });
+  if (confirm !== k) throw new PreviewError(400, `Confirmation : retape exactement « ${k} ».`, 'confirm_required');
+  return db.runTransaction(() => {
+    const before = sandboxCounts(k, uid);
+    let deleted = 0;
+    for (const t of ['preview_sandbox_stock', 'preview_sandbox_events', 'preview_sandbox_state']) {
+      deleted += conn().prepare(`DELETE FROM ${t} WHERE feature_key = ? AND user_id = ?`).run(k, uid).changes;
+    }
+    _audit(k, 'reset', { userId: uid, details: { before, deleted }, actor });
+    return { reset: true, deleted, before };
+  });
+}
+
+// ── Vues ─────────────────────────────────────────────────────────────────────────
+
+/** Avant-premières visibles par ce compte (liste vide pour tous les autres, invités compris). */
+function listFor(userId) {
+  const out = [];
+  for (const k of Object.keys(FEATURES)) {
+    const a = access(k, userId);
+    if (a.allowed) out.push({ key: k, ticket: FEATURES[k].ticket, mode: settings(k).mode, sandbox: a.sandbox, reason: a.reason });
+  }
+  return out;
+}
+
+/** Détail joueur d'une fonctionnalité ; 404 identique pour « inconnue », « fermée » et « pas pour toi ». */
+function viewFor(key, userId) {
+  const k = _feature(key);
+  const a = k ? access(k, userId) : { allowed: false };
+  if (!a.allowed) throw new PreviewError(404, 'Avant-première indisponible.', 'preview_off');
+  return { key: k, ticket: FEATURES[k].ticket, mode: settings(k).mode, sandbox: a.sandbox,
+    stock: a.sandbox ? stock(k, userId) : [], events: a.sandbox ? events(k, userId, 20) : [] };
+}
+
+function _name(id) { return id === SHARED ? '(partagé)' : db.getUserById(id)?.username ?? `#${id}`; }
+
+function adminView({ pvpSettings = null } = {}) {
+  const features = Object.entries(FEATURES).map(([k, f]) => {
+    const s = settings(k);
+    const users = conn().prepare(`SELECT user_id FROM preview_sandbox_stock WHERE feature_key = ? UNION SELECT user_id FROM preview_sandbox_events WHERE feature_key = ?
+      UNION SELECT user_id FROM preview_sandbox_state WHERE feature_key = ?`).all(k, k, k).map(r => r.user_id);
+    for (const id of [...s.privateIds, ...s.pilotIds]) if (!users.includes(id)) users.push(id);
+    return {
+      key: k, label: f.label, ticket: f.ticket, items: f.items ?? null, description: f.description,
+      settings: { ...s, privateAccounts: s.privateIds.map(id => ({ id, username: _name(id) })), pilotAccounts: s.pilotIds.map(id => ({ id, username: _name(id) })) },
+      sandboxOpen: SANDBOX_MODES.has(s.mode),
+      totals: sandboxCounts(k),
+      sandboxes: users.sort((a, b) => a - b).map(id => ({ userId: id, username: _name(id), listed: access(k, id, s).allowed,
+        ...sandboxCounts(k, id), stock: stock(k, id).slice(0, 60) })),
+    };
+  });
+  const audit = conn().prepare('SELECT * FROM preview_audit ORDER BY id DESC LIMIT 100').all()
+    .map(r => ({ id: r.id, createdAt: r.created_at, feature: r.feature_key, action: r.action, userId: r.user_id,
+      username: r.user_id == null ? null : _name(r.user_id), actor: r.actor, details: r.details ? JSON.parse(r.details) : null }));
+  let dbBytes = null;
+  try { const p = conn().pragma('page_count', { simple: true }), z = conn().pragma('page_size', { simple: true }); dbBytes = p * z; } catch (_) { /* inconnu */ }
+  const external = pvpSettings ? [{ key: 'pvp', label: 'Duels PvP', ticket: 126, mode: pvpSettings.mode, pilots: (pvpSettings.pilots ?? []).map(id => _name(id)),
+    note: 'Drapeau propre au PvP, avec sa garde « GO » (rubrique ⚔ Duels PvP) : lecture seule ici.' }] : [];
+  return { modes: MODES, limits: { maxList: MAX_LIST, maxItems: MAX_ITEMS, maxEvents: MAX_EVENTS, maxStateBytes: MAX_STATE_BYTES },
+    features, external, audit, disk: { dbBytes } };
+}
+
+function adminSandbox(key, userId) {
+  const k = _mustFeature(key);
+  const uid = _uid(userId, { allowShared: true });
+  return { key: k, userId: uid, username: _name(uid), counts: sandboxCounts(k, uid), stock: stock(k, uid), events: events(k, uid, 100), state: getState(k, uid) };
+}
+
+module.exports = {
+  MODES, FEATURES, SHARED, PreviewError, init,
+  settings, access, visibleTo, updateSettings,
+  stock, events, getState, setState, adjustStock, inject, sandboxCounts, resetSandbox,
+  listFor, viewFor, adminView, adminSandbox,
+  _limits: { MAX_ITEMS, MAX_EVENTS, MAX_STATE_BYTES, MAX_LIST },
+};

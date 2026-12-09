@@ -101,6 +101,7 @@ const earlyAccess = require('./earlyAccess');
 const dailyLogin = require('./dailyLogin');
 const festive = require('./festive');
 const pvpDuels = require('./pvpDuels');   // duels PvP quotidiens (#126) : drapeau OFF par défaut, GO du propriétaire
+const previews = require('./previews');   // avant-premières privées par compte, bac à sable isolé (#131)
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
 const publicProfile = require('./publicProfile');
@@ -3055,6 +3056,8 @@ app.post('/api/admin/early-access/grant', requireAdmin, earlyAccessRoute('POST /
 // ── Duels PvP quotidiens (#126) : routes joueur fermées (404) tant que le drapeau est OFF ─
 require('./pvpRoutes').register(app, { limit, requireAdmin, runTransaction, getUserSave, upsertUserSave, logUserEvent, playSession,
   notControllerBody, actorOf: req => `admin (${req.adminVia})` });
+// ── Avant-premières privées (#131) : décision d'accès serveur par compte, bac à sable isolé ─
+require('./previewRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, pvpSettings: () => pvpDuels.settings() });
 
 app.get('/api/festive/config', limit.news, (_req, res) => {
   try { res.set('Cache-Control', 'no-cache'); res.json(festive.publicConfig()); }
@@ -3663,6 +3666,7 @@ xLink.init();                    // compte X lié, historique, demandes de réco
 referral.init();                 // parrainage bêta (#99) : tables en ajout seul
 adminResetLink.init();           // liens personnels de réinitialisation générés par l'admin (#125) : table en ajout seul
 pvpDuels.init();                 // duels PvP (#126) : tables en ajout seul, drapeau OFF par défaut (GO du propriétaire)
+previews.init();                 // avant-premières (#131) : tables preview_* en ajout seul, tout OFF par défaut
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul
