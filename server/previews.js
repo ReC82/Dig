@@ -56,6 +56,18 @@ const FEATURES = {
   },
 };
 
+/**
+ * Données de bac à sable tenues par une fonctionnalité dans SES tables (ex. dons de test aux monuments, #132) :
+ * `count(uid)` les compte, `reset(uid)` les efface (dans la transaction du reset ; uid 0 = état partagé).
+ */
+const _hooks = new Map();
+function registerSandboxHook(key, hook) {
+  if (!Object.prototype.hasOwnProperty.call(FEATURES, key) || typeof hook?.count !== 'function' || typeof hook?.reset !== 'function') {
+    throw new Error(`registerSandboxHook : fonctionnalité ou hook invalide (${key})`);
+  }
+  _hooks.set(key, hook);
+}
+
 class PreviewError extends Error {
   constructor(status, message, code) { super(message); this.status = status; this.code = code; }
 }
@@ -347,7 +359,9 @@ function sandboxCounts(key, userId = null) {
   const st = one('preview_sandbox_stock', ', COALESCE(SUM(qty), 0) AS q');
   const ev = one('preview_sandbox_events', ', COALESCE(SUM(length(payload)), 0) AS b');
   const sa = one('preview_sandbox_state', ', COALESCE(SUM(length(state)), 0) AS b');
-  return { items: st.n, units: st.q, events: ev.n, states: sa.n, approxBytes: ev.b + sa.b + st.n * 64 + ev.n * 48 };
+  const hook = _hooks.get(k);
+  const extra = hook ? (userId == null ? hook.count(SHARED) : hook.count(Number(userId))) : 0;
+  return { items: st.n, units: st.q, events: ev.n, states: sa.n, extra, approxBytes: ev.b + sa.b + st.n * 64 + ev.n * 48 + extra * 64 };
 }
 
 /**
@@ -365,6 +379,8 @@ function resetSandbox(key, userId, { confirm, actor = 'admin' } = {}) {
     for (const t of ['preview_sandbox_stock', 'preview_sandbox_events', 'preview_sandbox_state']) {
       deleted += conn().prepare(`DELETE FROM ${t} WHERE feature_key = ? AND user_id = ?`).run(k, uid).changes;
     }
+    const hook = _hooks.get(k);
+    if (hook) deleted += hook.reset(uid);
     _audit(k, 'reset', { userId: uid, details: { before, deleted }, actor });
     return { reset: true, deleted, before };
   });
@@ -399,6 +415,7 @@ function adminView({ pvpSettings = null } = {}) {
     const users = conn().prepare(`SELECT user_id FROM preview_sandbox_stock WHERE feature_key = ? UNION SELECT user_id FROM preview_sandbox_events WHERE feature_key = ?
       UNION SELECT user_id FROM preview_sandbox_state WHERE feature_key = ?`).all(k, k, k).map(r => r.user_id);
     for (const id of [...s.privateIds, ...s.pilotIds]) if (!users.includes(id)) users.push(id);
+    if (!users.includes(SHARED) && _hooks.get(k)?.count(SHARED)) users.push(SHARED);
     return {
       key: k, label: f.label, ticket: f.ticket, items: f.items ?? null, description: f.description,
       settings: { ...s, privateAccounts: s.privateIds.map(id => ({ id, username: _name(id) })), pilotAccounts: s.pilotIds.map(id => ({ id, username: _name(id) })) },
@@ -426,7 +443,7 @@ function adminSandbox(key, userId) {
 }
 
 module.exports = {
-  MODES, FEATURES, SHARED, PreviewError, init,
+  MODES, FEATURES, SHARED, PreviewError, init, registerSandboxHook,
   settings, access, visibleTo, updateSettings,
   stock, events, getState, setState, adjustStock, inject, sandboxCounts, resetSandbox,
   listFor, viewFor, adminView, adminSandbox,

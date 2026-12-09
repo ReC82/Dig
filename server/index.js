@@ -101,7 +101,8 @@ const earlyAccess = require('./earlyAccess');
 const dailyLogin = require('./dailyLogin');
 const festive = require('./festive');
 const pvpDuels = require('./pvpDuels');   // duels PvP quotidiens (#126) : drapeau OFF par défaut, GO du propriétaire
-const previews = require('./previews');   // avant-premières privées par compte, bac à sable isolé (#131)
+const previews = require('./previews');
+const monuments = require('./monuments');   // inventaire permanent et monuments communautaires, sur le cadre #131 (#132)   // avant-premières privées par compte, bac à sable isolé (#131)
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
 const publicProfile = require('./publicProfile');
@@ -643,6 +644,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let badgesEarned = [];
     try { badgesEarned = badges.processSave(req.session.userId, data); }
     catch (err) { console.error('[POST /api/me/save] badges', err.message); }
+    // Inventaire permanent (#132) : blocs validés ci-dessus (badges) → stock, une seule fois ; rien si la fonctionnalité
+    // n'est pas ouverte à ce compte ; bac à sable en avant-première. AUCUN don automatique aux monuments.
+    try { monuments.processSave(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] inventaire', err.message); }
     // Actualités (#50) : palier de profondeur validée, seulement si activé et accepté par le joueur
     try { news.onSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] actualités', err.message); }
@@ -3058,6 +3063,8 @@ require('./pvpRoutes').register(app, { limit, requireAdmin, runTransaction, getU
   notControllerBody, actorOf: req => `admin (${req.adminVia})` });
 // ── Avant-premières privées (#131) : décision d'accès serveur par compte, bac à sable isolé ─
 require('./previewRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, pvpSettings: () => pvpDuels.settings() });
+// Inventaire permanent et monuments communautaires (#132) : mêmes gardes d'accès que l'avant-première (404 sinon)
+require('./monumentRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 
 app.get('/api/festive/config', limit.news, (_req, res) => {
   try { res.set('Cache-Control', 'no-cache'); res.json(festive.publicConfig()); }
@@ -3667,6 +3674,7 @@ referral.init();                 // parrainage bêta (#99) : tables en ajout seu
 adminResetLink.init();           // liens personnels de réinitialisation générés par l'admin (#125) : table en ajout seul
 pvpDuels.init();                 // duels PvP (#126) : tables en ajout seul, drapeau OFF par défaut (GO du propriétaire)
 previews.init();                 // avant-premières (#131) : tables preview_* en ajout seul, tout OFF par défaut
+monuments.init();                // inventaire et monuments (#132) : tables en ajout seul, 3 Pères Noël en avant-première, rien de public
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul

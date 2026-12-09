@@ -492,6 +492,20 @@ function _startImage(id, cfgEst) {
   return job;
 }
 
+/**
+ * Image IA isolée (monuments #132) : UN appel, mêmes garde-fous que les blocs (un appel à la fois, quota 24 h,
+ * plafond, journal du coût), référence de style jointe, traitement process.js. `precheck()` d'abord pour refuser
+ * avant de rendre la main ; la génération elle-même peut dépasser 60 s (à lancer en arrière-plan).
+ */
+function precheckImage() { return _precheck(config().estCostUsd); }
+async function generateStandaloneImage({ subject, details = '', palette = '', source = 'admin-monuments' } = {}) {
+  const est = config().estCostUsd;
+  const prompt = _imagePrompt({ subject, details, palette }, subject);
+  const img = await _guarded('image', null, est, cfg => _callImage(cfg, prompt), source);
+  const sha = _storeImage(img.webp, img.mime, null, { ...img.meta, source });
+  return { sha, url: imageUrl(sha), prompt, costUsd: img.cost?.cost_usd ?? null };
+}
+
 /** Attend la génération d'image en cours d'une proposition (tests, outils) ; résolue si aucune. */
 function waitImage(id) {
   return (_imageJobs.get(id) ?? Promise.resolve()).then(() => getProposal(id), () => getProposal(id));
@@ -660,5 +674,5 @@ function listCalls(limit = 50) {
 module.exports = {
   AiError, IMAGE_URL_RE, init, status, setFakeTransport, createProposal, regenerate, updateProposal, addToDraft,
   discardProposal, getProposal, listProposals, listCalls, impact, getImage, nameWarnings, waitImage, guardedJson, precheckText,
-  translateNames,
+  translateNames, precheckImage, generateStandaloneImage,
 };

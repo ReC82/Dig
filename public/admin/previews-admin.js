@@ -77,7 +77,7 @@ function _pvCard(f) {
     add.disabled = !f.sandboxOpen || (!sb.listed && sb.userId !== 0);
     add.addEventListener('click', () => _pvInject(f, sb));
     const reset = pvEl('button', { class: 'btn btn-sm btn-danger', type: 'button' }, 'Réinitialiser');
-    reset.disabled = !(sb.items || sb.events || sb.states);
+    reset.disabled = !(sb.items || sb.events || sb.states || sb.extra);
     reset.addEventListener('click', () => _pvReset(f, sb));
     td.append(view, ' ', add, ' ', reset);
     tb.appendChild(tr);

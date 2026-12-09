@@ -1,0 +1,47 @@
+/* Inventaire permanent et monuments communautaires (#132) — fiche compacte, pensée pour 360–400 px de large. */
+.mon-tabs { display: flex; gap: 4px; margin: 6px 0; }
+.mon-tab { flex: 1; min-height: 36px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.mon-tab[aria-selected="true"] { color: var(--text); border-color: #22d3ee; background: rgba(34, 211, 238, 0.12); }
+.mon-pane { display: flex; flex-direction: column; gap: 8px; }
+.mon-note { margin: 2px 0; font-size: 0.78rem; line-height: 1.35; }
+.mon-note.muted, .mon-pane .muted { color: var(--muted); }
+.mon-msg { margin: 4px 0; padding: 5px 8px; border-radius: 8px; font-size: 0.8rem; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.45); }
+.mon-chips, .mon-quick { display: flex; flex-wrap: wrap; gap: 4px; }
+.mon-chip { min-height: 32px; min-width: 36px; padding: 2px 10px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font: inherit; font-size: 0.78rem; cursor: pointer; touch-action: manipulation; }
+.mon-chip[aria-pressed="true"] { border-color: #22d3ee; background: rgba(34, 211, 238, 0.15); }
+.mon-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 5px; }
+.mon-cell { display: flex; align-items: center; gap: 5px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.78rem; min-width: 0; }
+.mon-ico { width: 26px; height: 26px; flex: 0 0 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; }
+.mon-ico img { width: 26px; height: 26px; object-fit: contain; }
+.mon-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-qty { font-weight: 700; font-variant-numeric: tabular-nums; }
+.mon-card { border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.mon-card.mon-ended { opacity: 0.75; }
+.mon-head { display: flex; align-items: center; gap: 8px; }
+.mon-img { width: 56px; height: 56px; object-fit: contain; flex: 0 0 56px; }
+.mon-emoji { font-size: 2rem; width: 56px; text-align: center; flex: 0 0 56px; }
+.mon-title { display: flex; flex-direction: column; min-width: 0; }
+.mon-phase { font-size: 0.72rem; color: var(--muted); }
+.mon-ph-open { color: #67e8f9; } .mon-ph-completed { color: #86efac; }
+.mon-bar { position: relative; height: 18px; border-radius: 9px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+.mon-bar-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #0891b2, #22d3ee); }
+.mon-bar-txt { position: relative; display: block; text-align: center; font-size: 0.72rem; font-weight: 700; line-height: 18px; }
+.mon-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mon-line { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "ico name need" "ico have give"; column-gap: 6px; align-items: center; font-size: 0.78rem; }
+.mon-line .mon-ico { grid-area: ico; } .mon-line .mon-name { grid-area: name; } .mon-need { grid-area: need; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mon-have { grid-area: have; color: var(--muted); font-size: 0.72rem; }
+.mon-give { grid-area: give; min-height: 30px; }
+.mon-line-form { list-style: none; }
+.mon-form { border: 1px dashed #22d3ee; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
+.mon-qty-lab { font-size: 0.8rem; }
+.mon-qty-input { width: 6.5em; min-height: 32px; font: inherit; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.mon-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.mon-actions .btn { min-height: 36px; }
+.mon-contrib { font-size: 0.78rem; }
+.mon-contrib ol { margin: 4px 0 0; padding-left: 20px; }
+.mon-me { font-weight: 700; color: #67e8f9; }
+.mon-gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.mon-gal-item { border: 1px solid rgba(34, 197, 94, 0.45); border-radius: 10px; padding: 6px; }
+.mon-badge { margin: 2px 0; font-size: 0.75rem; font-weight: 700; color: #fcd34d; }

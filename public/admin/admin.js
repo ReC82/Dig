@@ -587,6 +587,7 @@ const ADM_NAV = [
   { id: 'missions',        group: 'game',        order: 50, icon: '🎯', label: 'Missions quotidiennes',    keywords: 'quêtes journalières',                           load: () => loadMissions() },
   { id: 'pvp',             group: 'game',        order: 55, icon: '⚔', label: 'Duels PvP',                keywords: 'pvp duel combat arène fragments quotidien pilote go', load: () => loadPvpAdmin() },
   { id: 'previews',        group: 'game',        order: 57, icon: '🧪', label: 'Avant-premières',          keywords: 'aperçu privé preview sandbox bac à sable pilote lody test reset injection', load: () => loadPreviewsAdmin() },
+  { id: 'monuments',       group: 'game',        order: 58, icon: '🎅', label: 'Monuments',                keywords: 'inventaire matériaux monument père noël dons contributions galerie recette communauté', load: () => loadMonumentsAdmin() },
   { id: 'economy',         group: 'game',        order: 60, icon: '💰', label: 'Économie',                 keywords: 'gemmes barèmes',                                load: () => { loadEconomy(); loadGemLedger(); loadEconomyRules(); loadGemShop(); loadFragmentPack(); },
     subs: [
       { id: 'gains',   label: 'Gains (prix des coffres en lecture)', keywords: 'multiplicateurs pièces fragments prix coffres' },
@@ -615,6 +616,8 @@ const ADM_NAV = [
 function loadPvpAdmin() { if (typeof pvpAdminLoad === 'function') pvpAdminLoad(); }
 /** Avant-premières privées (#131) : la rubrique vit dans previews-admin.js (chargé après admin.js). */
 function loadPreviewsAdmin() { if (typeof previewsAdminLoad === 'function') previewsAdminLoad(); }
+/** Inventaire et monuments (#132) : la rubrique vit dans monuments-admin.js (chargé après admin.js). */
+function loadMonumentsAdmin() { if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad(); }
 const ADM_NAV_DEFAULT = 'seasons';   // rubrique affichée sans fragment d'URL (inchangée)
 
 // Actions courantes (recette du 05/11) : trouvées par la recherche du menu et listées dans le plan (🧭). Une action
