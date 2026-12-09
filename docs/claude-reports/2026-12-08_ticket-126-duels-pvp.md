@@ -7,7 +7,7 @@ Lien : https://github.com/ReC82/Dig/issues/126 · Session DIGORCH du 08/12/2026 
 > Cette section remplace la description du duel simultané (§2.3, §5 « Recette du PvP », §8) : défi, « prêt » commun et compte à rebours commun **n'existent plus**. Le reste (annonce en production, §2.1–2.2) est inchangé.
 
 ### A. État réel
-- **Duels PvP asynchrones : développés et testés sur la branche `feature/126-duels-pvp` (PR brouillon #127). NON intégrés dans `develop`, NON déployés.** Ta consigne : aucune fusion ni mise en ligne avant ton GO explicite. Le drapeau reste OFF par défaut, routes joueur comprises (404).
+- **Duels PvP asynchrones : développés et testés sur la branche `feature/126-duels-pvp` (PR brouillon #127, SHA `fbf9489` + ce rapport). NON intégrés dans `develop`, NON déployés.** Ta consigne : aucune fusion ni mise en ligne avant ton GO explicite. Le drapeau reste OFF par défaut, routes joueur comprises (404).
 - Annonce 🔜 Bientôt : toujours en production depuis `128a7a0`, sans changement.
 - Production : inchangée par cette session (aucun déploiement, aucune donnée joueur touchée).
 - Classement : **Après lancement** (P1). Tes P0 restent prioritaires.
@@ -80,7 +80,9 @@ Exemple : Alice joue à 10 h, puis quitte le jeu ; Bob relève son défi à 15 h
   - PC 1280×900 (FR) : popup → défi → manche sur les vrais blocs (Grès, Terre meuble…) → rechargement en pleine manche (temps 0:06 avant, 0:02 après, aucun temps ajouté) → défi publié ;
   - mobile 390×844 (ES), connecté **après** le départ d'Alice : défi relevé, manche jouée **sans réseau** (« Sin conexión… »), puis retour du réseau → « 🏆 ¡Victoria! 25 toques contra 16 — +1 🔮 » ; fragment versé une fois (`delivered`, sauvegarde +1) ;
   - retour d'Alice sur PC : notification « Duel contre mob_bob : Défaite » et historique 16 – 25.
-- Suite complète : voir §3 ci-dessous et le commentaire du ticket (résultat sur le SHA poussé).
+- Suite complète sur la branche (`fbf9489`, sans fichier de clé IA, `HOME=$(mktemp -d) npm test`) : **1449/1449 réussis**. Un premier passage avait révélé un contrôle trop strict dans mon propre test HTTP (« plus de 10 blocs » ; le catalogue réel a des blocs à gros PV). Je l'ai remplacé par « assez de PV pour la cadence maximale », puis la suite est repassée au vert.
+- GitHub Actions sur `fbf9489` : push **success** (https://github.com/ReC82/Dig/actions/runs/48354676197), pull_request **success** (https://github.com/ReC82/Dig/actions/runs/48354691050).
+- Version servie en production : inchangée (`128a7a0`, annonce seule) ; aucun déploiement dans cette session.
 
 ### E. Décisions demandées (remplacent le §8)
 1. **GO pour fusionner la PR #127 et déployer avec le drapeau OFF**, puis ta recette en mode **pilote** sur 2 comptes (il n'existe pas d'environnement de recette) ?
