@@ -116,7 +116,7 @@ async function _pvDetail(f, userId) {
 }
 
 async function _pvInject(f, sb) {
-  const item = await admPrompt({ title: `Injecter des ressources FICTIVES — ${sb.username}`, ok: 'Suivant', label: f.items === 'block' ? 'Identifiant du bloc (ex. granite, cuivre, or)' : 'Article',
+  const item = await admPrompt({ title: `Injecter des ressources FICTIVES — ${sb.username}`, ok: 'Suivant', label: f.items === 'block' ? 'Identifiant du bloc (ex. granite, minerai_fer, minerai_or)' : 'Article',
     text: 'Uniquement dans le bac à sable de test : la vraie sauvegarde, le classement et la monnaie ne changent pas.' });
   if (item == null || !item.trim()) return;
   const qty = await admPrompt({ title: `Quantité de « ${item.trim()} »`, ok: 'Injecter', label: 'Entier (négatif pour retirer)', type: 'number', value: '10' });
