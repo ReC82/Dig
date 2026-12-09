@@ -53,15 +53,32 @@
 .pvp-arena-top strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .pvp-k { color: var(--muted); font-size: 0.85rem; }
 .pvp-arena-msg { min-height: 1.4em; text-align: center; margin: 0; font-weight: 700; }
-.pvp-tap {
-  width: min(62vw, 260px); height: min(62vw, 260px); border-radius: 50%;
-  border: 4px solid var(--gold); background: radial-gradient(circle at 35% 30%, #fde68a, #b45309);
-  color: #1c1917; font-size: 1.8rem; font-weight: 900; letter-spacing: 0.04em; cursor: pointer;
+.pvp-arena-top > div { text-align: center; }
+/* Arène : vrai bloc du jeu (icône du catalogue), barre de PV, petits effets de frappe et de casse */
+.pvp-block {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: min(62vw, 240px); height: min(62vw, 240px); border-radius: 22px;
+  border: 3px solid var(--gold); background: linear-gradient(145deg,#4b5563,#374151);
+  color: #fff; cursor: pointer; padding: 10px;
   touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.25);
 }
-.pvp-tap:active:not(:disabled) { transform: scale(0.97); }
-.pvp-tap:disabled { opacity: 0.45; cursor: default; }
+.pvp-block:disabled { opacity: 0.55; cursor: default; }
+.pvp-block-icon { font-size: 4.2rem; line-height: 1; display: flex; align-items: center; justify-content: center; width: 60%; height: 60%; pointer-events: none; }
+.pvp-block-icon img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.pvp-block-name { font-size: 0.8rem; font-weight: 700; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.pvp-hp { position: absolute; left: 12px; right: 12px; bottom: 10px; height: 7px; border-radius: 4px; background: rgba(0, 0, 0, 0.45); overflow: hidden; pointer-events: none; }
+.pvp-hp-fill { display: block; height: 100%; width: 100%; background: #22c55e; transition: width 60ms linear; }
+.pvp-hit { animation: pvp-hit 90ms ease-out; }
+.pvp-break { animation: pvp-break 180ms ease-out; }
+@keyframes pvp-hit { 50% { transform: scale(0.96); } }
+@keyframes pvp-break { 0% { transform: scale(0.85) rotate(-3deg); filter: brightness(1.6); } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .pvp-hit, .pvp-break { animation: none; } }
+.pvp-offline-ok { text-align: center; }
+.pvp-waiting { flex-wrap: wrap; }
+.pvp-intro { z-index: 1250; }
+.pvp-intro-sheet { width: min(420px, 100%); text-align: center; }
+.pvp-intro-sheet .pvp-active { justify-content: center; }
 
 .pvp-btn {
   min-height: 40px; padding: 8px 14px; border-radius: 10px; cursor: pointer; font: inherit; font-weight: 700;

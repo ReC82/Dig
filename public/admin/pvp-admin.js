@@ -7,8 +7,9 @@
 
 let _pvp = null;
 const PVP_MODES = { off: '⛔ OFF — personne ne voit les duels (API fermée)', pilot: '🧪 PILOTE — comptes listés seulement', on: '✅ ACTIF pour tous les comptes inscrits' };
-const PVP_STATUS = { open: 'défi ouvert', accepted: 'accepté (prêts ?)', running: 'en cours', finished: 'terminé', cancelled: 'annulé/refusé', expired: 'expiré' };
+const PVP_STATUS = { creator_play: 'manche du créateur', open: 'défi ouvert', opponent_play: 'manche de l\'adversaire', finished: 'terminé', expired: 'fermé/expiré' };
 const PVP_RESULT = { win: 'victoire', tie: 'égalité', low_activity: 'trop peu de taps', void: 'sans résultat' };
+const PVP_REASON = { creator_absent: 'créateur sans envoi', creator_invalid: 'manche du créateur refusée', creator_low_activity: 'créateur sous le minimum', not_accepted: 'sans adversaire', submitted: 'deux manches', deadline: 'adversaire absent' };
 const pvpList = v => String(v || '').split(/[,;\s]+/).filter(Boolean);
 const pvpInts = v => pvpList(v).map(Number);
 
@@ -17,8 +18,8 @@ function renderPvpAdmin(d) {
   const s = d.settings;
   document.getElementById('pvp-status').textContent = `${PVP_MODES[s.mode] || s.mode}. `
     + (s.mode === 'pilot' ? `Pilotes : ${s.pilotAccounts.map(a => a.username).join(', ') || 'aucun'}. ` : '')
-    + `Duels : ${d.totals.duels} (terminés ${d.totals.finished}, en cours ${d.totals.running}, en attente ${d.totals.waiting}, annulés/expirés ${d.totals.closed}, égalités ${d.totals.ties}) · `
-    + `fragments gagnés ${d.fragments.total} (versés ${d.fragments.delivered}, en attente ${d.fragments.pending}) · journaux refusés ${d.fragments.invalid}. Jour (Bruxelles) : ${d.today}.`;
+    + `Duels : ${d.totals.duels} (terminés ${d.totals.finished}, manches en cours ${d.totals.playing}, défis ouverts ${d.totals.open}, fermés/expirés ${d.totals.expired}, égalités ${d.totals.ties}) · `
+    + `fragments gagnés ${d.fragments.total} (versés ${d.fragments.delivered}, en attente ${d.fragments.pending}) · journaux refusés ${d.fragments.invalid} · popup de lancement vue par ${d.introSeen} compte(s). Jour (Bruxelles) : ${d.today}.`;
   document.getElementById('pvp-mode').value = s.mode;
   document.getElementById('pvp-pilots').value = s.pilotAccounts.map(a => a.username).join(', ');
   document.getElementById('pvp-durations').value = s.durations.join(', ');
@@ -28,23 +29,25 @@ function renderPvpAdmin(d) {
   document.getElementById('pvp-maxcps').value = String(s.maxCps);
   document.getElementById('pvp-burst').value = String(s.burstCps);
   document.getElementById('pvp-minblocks').value = String(s.minManualBlocks);
+  document.getElementById('pvp-openttl').value = String(s.openTtlHours);
   const t = d.timings;
-  document.getElementById('pvp-rules').textContent = `Règles ${d.version} : ${s.durations.length} combats par jour et par joueur (Europe/Brussels), paliers dans l'ordre `
-    + s.durations.map((x, i) => `${x} s → ${s.rewards[i]} 🔮`).join(', ') + ` ; quota réservé au départ (les deux prêts), jamais à l'invitation ; `
-    + `défi ouvert ${t.openTtlMs / 60000} min, prêts ${t.readyWindowMs / 1000} s, compte à rebours ${t.countdownMs / 1000} s, envoi jusqu'à ${t.submitGraceMs / 60000} min après la fin. `
-    + `Recomptage serveur : taps < ${t.minIntervalMs} ms fusionnés (sans sanction), > ${t.hardTapsPerSec}/s rejeté, régularité < ${t.regularMaxStdevMs} ms d'écart-type = autoclicker. `
-    + `Un journal refusé = 0 point (forfait). Le barème est figé dans chaque défi à sa création.`;
-  document.getElementById('pvp-days').textContent = d.byDay.length ? `Par jour : ${d.byDay.map(x => `${x.day} : ${x.duels} duel(s), ${x.players} joueur(s), ${x.fragments} 🔮`).join(' · ')}` : 'Aucun duel démarré pour l\'instant.';
+  document.getElementById('pvp-rules').textContent = `Règles ${d.version} (asynchrones) : ${s.durations.length} manches par jour et par joueur (Europe/Brussels), paliers dans l'ordre `
+    + s.durations.map((x, i) => `${x} s → ${s.rewards[i]} 🔮`).join(', ') + ` ; quota réservé au lancement (créateur) ou à l'acceptation (adversaire). `
+    + `Chaque manche se joue hors ligne (compte à rebours local ${t.countdownMs / 1000} s) et s'envoie au plus ${t.roundSubmitMs / 3600000} h après sa réservation. `
+    + `Le défi s'ouvre si le créateur atteint ${s.minWinCps} tap/s, pendant ${s.openTtlHours} h ; même suite de blocs et mêmes PV pour les deux, pioche standard ${t.arenaDamage} dégât/tap, aucun bonus ni gain ordinaire. `
+    + `Recomptage serveur : taps < ${t.minIntervalMs} ms fusionnés (sans sanction), > ${t.hardTapsPerSec}/s rejeté, régularité < ${t.regularMaxStdevMs} ms d'écart-type = autoclicker, blocs/PV vérifiés par rejeu. `
+    + `Un journal refusé = 0 point. Le score du créateur reste caché à l'adversaire jusqu'à la fin. Le barème est figé dans chaque défi à sa création.`;
+  document.getElementById('pvp-days').textContent = d.byDay.length ? `Par jour : ${d.byDay.map(x => `${x.day} : ${x.rounds} manche(s), ${x.duels} duel(s), ${x.players} joueur(s), ${x.fragments} 🔮`).join(' · ')}` : 'Aucune manche pour l\'instant.';
   const tb = document.getElementById('pvp-recent');
   tb.textContent = '';
   if (!d.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucun duel.').colSpan = 5; tb.appendChild(tr); }
   for (const r of d.recent) {
     const tr = document.createElement('tr');
     mbCell(tr, r.createdAt.replace('T', ' ').slice(0, 19));
-    mbCell(tr, `${PVP_STATUS[r.status] || r.status}${r.endReason ? ` (${r.endReason})` : ''}`);
-    mbCell(tr, `${r.tier + 1} · ${r.durationS} s · ${r.reward} 🔮${r.day ? ` · ${r.day}` : ''}`);
-    mbCell(tr, r.participants.map(p => `${p.username} [${p.role === 'creator' ? 'créateur' : 'adversaire'}${p.ready ? ', prêt' : ''}] `
-      + `${p.submittedAt ? `${p.score} (${p.tapsRaw} bruts)` : '—'}${p.flags ? ` ⚠ ${p.flags.join('+')}` : ''}${p.outcome ? ` · ${p.outcome}` : ''}`
+    mbCell(tr, `${PVP_STATUS[r.status] || r.status}${r.endReason ? ` (${PVP_REASON[r.endReason] || r.endReason})` : ''}`);
+    mbCell(tr, `${r.tier + 1} · ${r.durationS} s · ${r.reward} 🔮 · graine ${r.seed}`);
+    mbCell(tr, r.participants.map(p => `${p.username} [${p.role === 'creator' ? 'créateur' : 'adversaire'}, ${p.day}] `
+      + `${p.submittedAt ? `${p.score} (${p.tapsRaw} bruts, ${p.broken} blocs)` : '—'}${p.flags ? ` ⚠ ${p.flags.join('+')}` : ''}${p.outcome ? ` · ${p.outcome}` : ''}`
       + `${p.fragments ? ` · ${p.fragments} 🔮 ${p.fragmentsStatus === 'delivered' ? 'versé' : 'en attente'}` : ''}`).join(' | '));
     mbCell(tr, r.result ? `${PVP_RESULT[r.result] || r.result}${r.winner ? ` : ${r.winner}` : ''}` : '—');
     tb.appendChild(tr);
@@ -77,7 +80,7 @@ document.getElementById('btn-pvp-mode').addEventListener('click', async () => {
     body.go = go.trim();
   } else if (mode === 'off' && _pvp.settings.mode !== 'off') {
     if (!await admConfirm({ title: 'Couper les duels PvP ?', ok: 'Couper', danger: true,
-      text: 'Plus aucun défi, combat ni versement. Les duels en cours se terminent sans versement tant que c\'est OFF ; les gains en attente restent en attente.' })) return;
+      text: 'Plus aucun défi, manche ni versement. Les manches en cours ne peuvent plus être envoyées tant que c\'est OFF ; les gains en attente restent en attente.' })) return;
   }
   pvpPut(body, `Mode appliqué : ${mode}.`);
 });
@@ -91,5 +94,6 @@ document.getElementById('btn-pvp-save').addEventListener('click', () => {
     maxCps: Number(document.getElementById('pvp-maxcps').value),
     burstCps: Number(document.getElementById('pvp-burst').value),
     minManualBlocks: Number(document.getElementById('pvp-minblocks').value),
+    openTtlHours: Number(document.getElementById('pvp-openttl').value),
   }, 'Barème enregistré (nouveaux défis seulement).');
 });

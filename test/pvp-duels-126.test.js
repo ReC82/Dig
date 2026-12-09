@@ -1,12 +1,14 @@
 /**
- * Duels PvP quotidiens (#126) — module serveur :
+ * Duels PvP ASYNCHRONES (#126, cadrage du propriétaire du 09/12/2026) — module serveur :
  * - drapeau OFF par défaut (aucun accès), pilote (comptes listés), « on » seulement avec GO + note ;
- * - défi ouvert → acceptation atomique (un seul accepteur, même palier) → prêts → départ et réservation du quota ;
- * - 3 combats par jour au plus, ordre 60/120/180 s et 1/2/3 fragments, 6 fragments au plus, reset Bruxelles ;
- * - invitations, refus et expirations ne consomment pas de quota ; un seul duel à la fois ;
- * - recomptage serveur du journal : bornes, ordre, rebonds, cadence, rafale, régularité ; score client ignoré ;
- * - envoi idempotent, trop tôt / trop tard, absent, égalité, faible activité, invalide = forfait ;
- * - crédit unique des fragments dans la sauvegarde (OFF = rien), anti-bot ; barème figé (pas de rétroactivité).
+ * - le créateur joue sa manche, puis un autre joueur relève le défi PLUS TARD (jamais connectés en même temps) ;
+ * - configuration d'arène immuable et identique pour les deux (blocs, PV, pioche standard), rejeu déterministe ;
+ * - score du créateur caché à l'adversaire jusqu'au verrouillage de sa manche ;
+ * - 3 manches par jour dans l'ordre 60/120/180 s, 1/2/3 fragments, 6 au plus, reset Bruxelles, quota réservé
+ *   au lancement / à l'acceptation ; une seule manche en cours ;
+ * - recomptage serveur : rebonds, bornes, ordre, cadence, rafale, régularité, rejeu (blocs/PV) ; score client ignoré ;
+ * - envoi idempotent, hors ligne puis renvoi, trop tôt / trop tard, adversaire absent, égalité, expiration ;
+ * - crédit unique des fragments (OFF = rien), anti-bot ; barème figé ; popup de lancement une fois par compte.
  * Lancer : npm test
  */
 
@@ -14,11 +16,10 @@
 
 const test   = require('node:test');
 const assert = require('node:assert');
-const fs     = require('fs');
-const os     = require('os');
 const path   = require('path');
+const { makeTmpDir } = require('./helpers/tmp-dir');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-pvp-test-'));
+const dir = makeTmpDir('dig-pvp-test-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
 const db  = require('../server/db');
@@ -33,6 +34,7 @@ const code = c => err => err instanceof pvp.PvpError && err.code === c;
 
 // Horloge de test : 10/12/2026 10:00 Bruxelles
 const T0 = Date.parse('2026-12-10T09:00:00.000Z');
+const H = 3_600_000;
 /** Journal humain plausible : `n` taps répartis sur `durS` secondes, intervalles irréguliers. */
 function humanTaps(n, durS, seed = 1) {
   const out = []; let x = seed;
@@ -40,268 +42,280 @@ function humanTaps(n, durS, seed = 1) {
   for (let i = 0; i < n; i++) { x = (x * 9301 + 49297) % 233280; out.push(Math.round(100 + i * step + (x / 233280) * step * 0.6)); }
   return out;
 }
-/** Duel complet A contre B jusqu'au départ ; renvoie le duel « running ». */
-function startDuel(a, b, nowMs = T0) {
-  const d = pvp.createChallenge(a, { nowMs });
-  pvp.acceptChallenge(b, d.id, { nowMs: nowMs + 1000 });
-  pvp.ready(a, d.id, { nowMs: nowMs + 2000 });
-  return pvp.ready(b, d.id, { nowMs: nowMs + 3000 });
+/** Envoi « client honnête » : journal + blocs cassés / PV restants calculés sur la configuration reçue. */
+function play(userId, m, n, nowMs, seed = 1) {
+  const arena = JSON.parse(m.arena);
+  const taps = humanTaps(n, m.duration_s, seed);
+  return pvp.submit(userId, m.id, { taps, ...pvp.replay(arena, n) }, { nowMs });
 }
-const endOf = d => Date.parse(d.end_at);
+const after = (m, startMs) => startMs + m.duration_s * 1000 + 4000;
+const rounds = id => conn().prepare('SELECT * FROM pvp_rounds WHERE match_id = ? ORDER BY role').all(id);
 
 test('drapeau OFF par défaut : aucun accès, aucune action ; « on » exige GO + note', () => {
   const s = pvp.settings();
   assert.strictEqual(s.mode, 'off');
-  assert.deepStrictEqual(s.durations, [60, 120, 180]);
-  assert.deepStrictEqual(s.rewards, [1, 2, 3]);
-  assert.strictEqual(s.maxFragmentsPerDay, 6);
+  assert.deepStrictEqual([s.durations, s.rewards, s.maxFragmentsPerDay, s.openTtlHours], [[60, 120, 180], [1, 2, 3], 6, 24]);
   const a = newUser();
   assert.throws(() => pvp.stateFor(a), code('pvp_off'));
   assert.throws(() => pvp.createChallenge(a), code('pvp_off'));
   assert.throws(() => pvp.deliverInto(a, {}), code('pvp_off'), 'aucune distribution OFF');
+  assert.throws(() => pvp.markIntroSeen(a), code('pvp_off'), 'aucune popup OFF');
   assert.throws(() => pvp.updateSettings({ mode: 'on' }), code('go_required'));
   assert.throws(() => pvp.updateSettings({ mode: 'on', go: 'GO' }), code('note_required'));
-  assert.throws(() => pvp.updateSettings({ mode: 'on', go: 'go', note: 'décision' }), code('go_required'));
   assert.strictEqual(pvp.settings().mode, 'off');
-  // Pilote : seuls les comptes listés
   const b = newUser();
   pvp.updateSettings({ mode: 'pilot', pilots: [db.getUserById(a).username, { id: b }], minManualBlocks: 0 });
-  const st = pvp.settings();
-  assert.strictEqual(st.mode, 'pilot');
-  assert.ok(st.pilots.includes(a) && st.pilots.includes(b));
-  assert.ok(pvp.accessFor(a).allowed && !pvp.accessFor(newUser()).allowed);
+  assert.ok(pvp.accessFor(a).allowed && pvp.accessFor(b).allowed && !pvp.accessFor(newUser()).allowed);
   assert.ok(conn().prepare("SELECT 1 FROM pvp_log WHERE action = 'settings'").get(), 'journalisé');
   pvp.updateSettings({ mode: 'on', go: 'GO', note: 'test #126' });
   assert.strictEqual(pvp.settings().mode, 'on');
 });
 
-test('défi → acceptation atomique → prêts → départ ; quota réservé au départ seulement', () => {
+test('asynchrone : le créateur joue seul, l\'adversaire relève le défi des heures plus tard ; score caché jusqu\'au verrouillage', () => {
   const a = newUser(), b = newUser(), c = newUser();
-  const d = pvp.createChallenge(a, { nowMs: T0 });
-  assert.strictEqual(d.status, 'open');
-  assert.strictEqual(pvp.usedToday(a, pvp.today(T0)), 0, 'invitation : aucun quota');
-  assert.throws(() => pvp.createChallenge(a, { nowMs: T0 }), code('busy'), 'un seul défi à la fois');
-  assert.throws(() => pvp.acceptChallenge(a, d.id, { nowMs: T0 }), code('own'));
-  const st = pvp.stateFor(b, { nowMs: T0 + 500 });
-  assert.ok(st.open.some(o => o.id === d.id), 'défi visible au même palier');
-  pvp.acceptChallenge(b, d.id, { nowMs: T0 + 1000 });
-  assert.throws(() => pvp.acceptChallenge(c, d.id, { nowMs: T0 + 1001 }), code('gone'), 'un seul accepteur');
-  pvp.ready(a, d.id, { nowMs: T0 + 2000 });
-  assert.strictEqual(pvp.usedToday(a, pvp.today(T0)), 0, 'un seul prêt : aucun quota');
-  const run = pvp.ready(b, d.id, { nowMs: T0 + 3000 });
-  assert.strictEqual(run.status, 'running');
-  assert.strictEqual(run.duration_s, 60);
-  assert.strictEqual(Date.parse(run.start_at), T0 + 3000 + pvp.COUNTDOWN_MS);
-  assert.strictEqual(pvp.usedToday(a, run.day), 1);
-  assert.strictEqual(pvp.usedToday(b, run.day), 1);
-  assert.throws(() => pvp.createChallenge(a, { nowMs: T0 + 4000 }), code('busy'), 'pas de combat simultané');
-  // Vue joueur : pas de score adverse avant la fin, pas de journal
-  const v = pvp.duelFor(a, d.id, { nowMs: T0 + 10_000 }).duel;
-  assert.strictEqual(v.otherScore, null);
-  assert.strictEqual(v.opponent, db.getUserById(b).username);
+  // 10:00 — A lance un défi : quota réservé, configuration servie, manche à jouer (pas de « prêt », pas d'adversaire)
+  const m = pvp.createChallenge(a, { nowMs: T0 });
+  assert.strictEqual(m.status, 'creator_play');
+  assert.strictEqual(pvp.usedToday(a, pvp.today(T0)), 1, 'quota du créateur réservé au lancement');
+  let st = pvp.stateFor(a, { nowMs: T0 + 1000 });
+  assert.strictEqual(st.playing.id, m.id);
+  assert.ok(st.playing.myTurn && st.playing.arena && st.playing.arena.blocks.length > 0, 'configuration servie au joueur dont c\'est le tour');
+  assert.strictEqual(pvp.stateFor(b, { nowMs: T0 + 1000 }).open.length, 0, 'pas encore ouvert : la manche du créateur n\'est pas jouée');
+  assert.throws(() => pvp.createChallenge(a, { nowMs: T0 + 2000 }), code('busy'), 'une seule manche en cours');
+  assert.throws(() => play(a, m, 80, T0 + 30_000), code('too_early'));
+  // A envoie (hors ligne pendant la manche : un seul envoi à la fin) puis quitte le jeu
+  const sub = play(a, m, 80, T0 + 70_000);
+  assert.strictEqual(sub.status, 'open');
+  st = pvp.stateFor(a, { nowMs: T0 + 71_000 });
+  assert.strictEqual(st.playing, null);
+  assert.strictEqual(st.waiting[0].id, m.id);
+  assert.strictEqual(st.waiting[0].myScore, 80, 'le créateur voit son propre score');
+  // 15:00 — B (jamais connecté en même temps que A) voit le défi, sans le score de A
+  const later = T0 + 5 * H;
+  st = pvp.stateFor(b, { nowMs: later });
+  const o = st.open.find(x => x.id === m.id);
+  assert.ok(o, 'défi ouvert visible au même palier');
+  assert.deepStrictEqual(Object.keys(o).sort(), ['creator', 'durationS', 'id', 'openUntil', 'reward', 'tier'], 'aucun score dans la liste');
+  const acc = pvp.acceptChallenge(b, m.id, { nowMs: later });
+  assert.strictEqual(acc.status, 'opponent_play');
+  assert.throws(() => pvp.acceptChallenge(c, m.id, { nowMs: later + 10 }), code('gone'), 'un seul adversaire');
+  assert.strictEqual(pvp.usedToday(b, pvp.today(later)), 1, 'quota de l\'adversaire réservé à l\'acceptation');
+  let v = pvp.duelFor(b, m.id, { nowMs: later + 1000 }).duel;
+  assert.deepStrictEqual([v.myTurn, v.otherScore, v.otherBroken, v.result], [true, null, null, null], 'score du créateur caché');
+  assert.deepStrictEqual(v.arena, JSON.parse(m.arena), 'MÊME configuration pour les deux joueurs');
+  assert.strictEqual(v.myScore, null);
+  // B verrouille sa manche → résultat
+  const fin = play(b, acc, 70, after(acc, later), 7);
+  assert.strictEqual(fin.status, 'finished');
+  v = pvp.duelFor(b, m.id, { nowMs: after(acc, later) + 10 }).duel;
+  assert.deepStrictEqual([v.outcome, v.myScore, v.otherScore], ['loss', 70, 80]);
+  v = pvp.duelFor(a, m.id, { nowMs: after(acc, later) + 10 }).duel;
+  assert.deepStrictEqual([v.outcome, v.fragments, v.fragmentsStatus], ['win', 1, 'pending']);
+  assert.strictEqual(pvp.duelFor(a, m.id, { nowMs: after(acc, later) + 10 }).duel.arena, null, 'configuration plus servie après la manche');
 });
 
-test('refus, annulation, expirations : aucun quota consommé', () => {
+test('configuration immuable : mêmes blocs et PV, aucun aléa, rejeu déterministe ; triche sur les blocs = journal refusé', () => {
+  const x = pvp.buildArena(60, 'abcdef0123456789'), y = pvp.buildArena(60, 'abcdef0123456789');
+  assert.deepStrictEqual(x, y, 'même graine → même suite');
+  assert.strictEqual(x.damage, 1);
+  const total = x.blocks.reduce((s, b) => s + b[1], 0);
+  assert.ok(total >= 60 * pvp.HARD_TAPS_PER_SEC, 'assez de blocs pour la cadence maximale');
+  assert.ok(x.materials.every(mm => mm.id && mm.icon) && x.blocks.every(b => Number.isInteger(b[1]) && b[1] > 0));
+  assert.deepStrictEqual(pvp.replay(x, 0), { broken: 0, hpLeft: x.blocks[0][1] });
+  const h0 = x.blocks[0][1], h1 = x.blocks[1][1];
+  assert.deepStrictEqual(pvp.replay(x, h0), { broken: 1, hpLeft: h1 });
+  assert.deepStrictEqual(pvp.replay(x, h0 + 1), { broken: 1, hpLeft: h1 - 1 });
+  // Barème modifié après la création : le défi garde sa configuration et ses règles
   const a = newUser(), b = newUser();
-  const d1 = pvp.createChallenge(a, { nowMs: T0 });
-  pvp.cancel(a, d1.id, { nowMs: T0 + 1 });
-  const d2 = pvp.createChallenge(a, { nowMs: T0 + 2 });
-  pvp.acceptChallenge(b, d2.id, { nowMs: T0 + 3 });
-  const x = pvp.cancel(b, d2.id, { nowMs: T0 + 4 });
-  assert.strictEqual(x.end_reason, 'declined_by_opponent');
-  const d3 = pvp.createChallenge(a, { nowMs: T0 + 5 });
-  pvp.sweepTx(T0 + 5 + pvp.OPEN_TTL_MS);
-  assert.strictEqual(conn().prepare('SELECT status FROM pvp_duels WHERE id = ?').get(d3.id).status, 'expired');
-  const d4 = pvp.createChallenge(a, { nowMs: T0 + pvp.OPEN_TTL_MS + 10 });
-  pvp.acceptChallenge(b, d4.id, { nowMs: T0 + pvp.OPEN_TTL_MS + 20 });
-  pvp.ready(a, d4.id, { nowMs: T0 + pvp.OPEN_TTL_MS + 30 });
-  pvp.sweepTx(T0 + pvp.OPEN_TTL_MS + 20 + pvp.READY_WINDOW_MS);
-  assert.strictEqual(conn().prepare('SELECT end_reason FROM pvp_duels WHERE id = ?').get(d4.id).end_reason, 'not_ready');
-  assert.strictEqual(pvp.usedToday(a, pvp.today(T0)), 0);
-  assert.strictEqual(pvp.usedToday(b, pvp.today(T0)), 0);
-  assert.throws(() => pvp.cancel(newUser(), d4.id), code('not_found'));
+  const m = pvp.createChallenge(a, { nowMs: T0 });
+  pvp.updateSettings({ durations: [30, 60, 90], rewards: [2, 2, 2] });
+  try {
+    const arena = JSON.parse(m.arena);
+    const taps = humanTaps(90, 60);
+    const r = pvp.replay(arena, 90);
+    // Blocs annoncés faux (client modifié) → refusé, aucun point, défi non ouvert
+    const bad = pvp.submit(a, m.id, { taps, broken: r.broken + 3, hpLeft: r.hpLeft }, { nowMs: T0 + 64_000 });
+    assert.strictEqual(bad.status, 'expired');
+    assert.strictEqual(bad.end_reason, 'creator_invalid');
+    const ra = rounds(m.id)[0];
+    assert.deepStrictEqual([ra.score, JSON.parse(ra.flags), ra.outcome], [0, ['replay_mismatch'], 'invalid']);
+    assert.strictEqual(pvp.stateFor(b, { nowMs: T0 + 70_000 }).open.length, 0);
+    assert.strictEqual(m.duration_s, 60);
+  } finally { pvp.updateSettings({ durations: [60, 120, 180], rewards: [1, 2, 3] }); }
 });
 
 test('recomptage serveur du journal : rebonds fusionnés, bornes, ordre, cadence, rafale, régularité', () => {
-  const r = { ...pvp.DEFAULTS };
-  assert.deepStrictEqual(pvp.scoreTaps(humanTaps(300, 60), 60, r), { score: 300, raw: 300, flags: [] }, '5 taps/s humain');
-  assert.strictEqual(pvp.scoreTaps([100, 110, 120, 500], 60, r).score, 2, 'rebonds < 35 ms : un seul tap, sans sanction');
-  assert.deepStrictEqual(pvp.scoreTaps([100, 60_400], 60, r).flags, ['out_of_bounds'], 'après la fin');
-  assert.deepStrictEqual(pvp.scoreTaps([-1], 60, r).flags, ['out_of_bounds']);
-  assert.deepStrictEqual(pvp.scoreTaps([500, 400], 60, r).flags, ['unordered']);
-  assert.deepStrictEqual(pvp.scoreTaps([1.5], 60, r).flags, ['out_of_bounds']);
-  assert.deepStrictEqual(pvp.scoreTaps('999', 60, r).flags, ['malformed']);
-  assert.deepStrictEqual(pvp.scoreTaps(new Array(60 * 25 + 6).fill(0), 60, r).flags, ['overflow']);
-  // Moyenne 16/s sur 60 s (au-delà de 15) : cadence non humaine
-  assert.ok(pvp.scoreTaps(humanTaps(960, 60), 60, r).flags.includes('cadence'));
-  // 12/s en moyenne : humain rapide accepté (pas de faux positif)
-  assert.deepStrictEqual(pvp.scoreTaps(humanTaps(720, 60), 60, r).flags, []);
-  // Rafale : 120 taps en 5 s (24/s) au milieu d'un journal calme
-  const burst = [...humanTaps(100, 20), ...Array.from({ length: 120 }, (_, i) => 30_000 + i * 41 + (i % 3) * 3)];
-  assert.ok(pvp.scoreTaps(burst, 60, r).flags.includes('burst'));
-  // Régularité robotique : 10 taps/s pile toutes les 100 ms
-  assert.ok(pvp.scoreTaps(Array.from({ length: 500 }, (_, i) => 100 + i * 100), 60, r).flags.includes('regular'));
+  assert.deepStrictEqual(pvp.scoreTaps([100, 110, 200, 230, 400], 60), { score: 3, raw: 5, flags: [] }, 'rebonds < 35 ms fusionnés sans sanction');
+  assert.deepStrictEqual(pvp.scoreTaps([100, 61_000], 60).flags, ['out_of_bounds']);
+  assert.deepStrictEqual(pvp.scoreTaps([500, 100], 60).flags, ['unordered']);
+  assert.deepStrictEqual(pvp.scoreTaps('x', 60).flags, ['malformed']);
+  assert.deepStrictEqual(pvp.scoreTaps(new Array(60 * 25 + 6).fill(1), 60).flags, ['overflow']);
+  const fast = []; for (let t = 0; t < 60_000; t += 50) fast.push(t + (t % 7));
+  assert.ok(pvp.scoreTaps(fast, 60).flags.includes('cadence'));
+  const regular = []; for (let i = 0; i < 300; i++) regular.push(1000 + i * 150);
+  assert.ok(pvp.scoreTaps(regular, 60).flags.includes('regular'), 'autoclicker parfaitement régulier');
+  assert.deepStrictEqual(pvp.scoreTaps(humanTaps(600, 60), 60).flags, [], 'doigt rapide humain (10 taps/s) : pas de faux positif');
 });
 
-test('résultat : victoire, crédit unique dans la sauvegarde, score client ignoré, envoi idempotent', () => {
+test('score falsifié : un « score » envoyé est ignoré, un journal impossible perd contre un humain', () => {
   const a = newUser(), b = newUser();
-  const d = startDuel(a, b);
-  const end = endOf(d);
-  assert.throws(() => pvp.submit(a, d.id, humanTaps(200, 60), { nowMs: end - 10_000 }), code('too_early'));
-  const tapsA = humanTaps(240, 60, 7);
-  pvp.submit(a, d.id, tapsA, { nowMs: end + 500 });
-  assert.strictEqual(pvp.submit(a, d.id, tapsA, { nowMs: end + 900 }).status, 'running', 'rejeu identique : même état');
-  assert.throws(() => pvp.submit(a, d.id, humanTaps(299, 60), { nowMs: end + 1000 }), code('already_submitted'), 'journal différent refusé');
-  // Résultat en attente de l'adversaire
-  const wait = pvp.duelFor(a, d.id, { nowMs: end + 1100 }).duel;
-  assert.ok(wait.meSubmitted && !wait.otherSubmitted && wait.result === null);
-  const fin = pvp.submit(b, d.id, humanTaps(180, 60, 3), { nowMs: end + 2000 });
-  assert.strictEqual(fin.status, 'finished');
-  assert.strictEqual(fin.winner_id, a);
-  const va = pvp.duelFor(a, d.id, { nowMs: end + 3000 }).duel;
-  assert.strictEqual(va.outcome, 'win'); assert.strictEqual(va.myScore, 240); assert.strictEqual(va.otherScore, 180);
-  assert.strictEqual(va.fragments, 1); assert.strictEqual(va.fragmentsStatus, 'pending');
-  const vb = pvp.duelFor(b, d.id, { nowMs: end + 3000 }).duel;
-  assert.strictEqual(vb.outcome, 'loss'); assert.strictEqual(vb.fragments, 0, 'défaite : rien, aucune perte');
-  const data = { relicFragments: 4 };
-  assert.deepStrictEqual(pvp.deliverInto(a, data, { nowMs: end + 4000 }).fragments, 1);
-  assert.strictEqual(data.relicFragments, 5);
-  assert.strictEqual(pvp.deliverInto(a, data, { nowMs: end + 5000 }).fragments, 0, 'crédit unique');
-  assert.strictEqual(data.relicFragments, 5);
-  assert.strictEqual(pvp.deliverInto(b, {}).fragments, 0);
+  const m = pvp.createChallenge(a, { nowMs: T0 });
+  play(a, m, 90, T0 + 65_000);
+  const acc = pvp.acceptChallenge(b, m.id, { nowMs: T0 + 2 * H });
+  const taps = []; for (let i = 0; i < 1400; i++) taps.push(i * 40);   // 25/s parfaitement régulier
+  const arena = JSON.parse(acc.arena);
+  pvp.submit(b, m.id, { taps, score: 99999, ...pvp.replay(arena, 1400) }, { nowMs: after(acc, T0 + 2 * H) });
+  const rs = rounds(m.id);
+  const rb = rs.find(r => r.user_id === b);
+  assert.strictEqual(rb.score, 0);
+  assert.ok(JSON.parse(rb.flags).length > 0);
+  assert.strictEqual(rs.find(r => r.user_id === a).outcome, 'win');
+  assert.strictEqual(rb.outcome, 'invalid');
 });
 
-test('3 combats par jour dans l\'ordre 60/120/180 s, 1/2/3 fragments, 6 au plus ; reset à minuit Bruxelles', () => {
+test('envoi hors ligne puis renvoi : idempotent, journal différent refusé, trop tard refusé', () => {
   const a = newUser(), b = newUser();
-  let now = T0;
-  const durs = [];
-  for (let i = 0; i < 3; i++) {
-    const d = startDuel(a, b, now);
-    durs.push([d.duration_s, d.reward]);
-    pvp.submit(a, d.id, humanTaps(d.duration_s * 4, d.duration_s), { nowMs: endOf(d) + 100 });
-    pvp.submit(b, d.id, humanTaps(d.duration_s * 2, d.duration_s), { nowMs: endOf(d) + 200 });
-    now = endOf(d) + 1000;
+  const m = pvp.createChallenge(a, { nowMs: T0 });
+  const arena = JSON.parse(m.arena);
+  const body = { taps: humanTaps(75, 60), ...pvp.replay(arena, 75) };
+  // Manche jouée hors ligne ; envoi 50 min plus tard (dans la fenêtre de 2 h)
+  const late = T0 + 50 * 60_000;
+  assert.strictEqual(pvp.submit(a, m.id, body, { nowMs: late }).status, 'open');
+  assert.strictEqual(pvp.submit(a, m.id, body, { nowMs: late + 5000 }).status, 'open', 'renvoi identique après coupure');
+  assert.throws(() => pvp.submit(a, m.id, { taps: humanTaps(90, 60), ...pvp.replay(arena, 90) }, { nowMs: late + 6000 }), code('already_submitted'));
+  // Manche jamais envoyée dans les 2 h : défi jamais ouvert, créateur « absent »
+  const m2 = pvp.createChallenge(b, { nowMs: T0 });
+  assert.throws(() => play(b, m2, 70, T0 + pvp.ROUND_SUBMIT_MS + 1000), code('too_late'));
+  const r2 = rounds(m2.id)[0];
+  assert.strictEqual(r2.outcome, 'absent');
+  assert.strictEqual(conn().prepare('SELECT status, end_reason FROM pvp_matches WHERE id = ?').get(m2.id).end_reason, 'creator_absent');
+});
+
+test('adversaire absent : le créateur gagne ; égalité sans récompense ; manche du créateur trop faible = défi fermé', () => {
+  const [a, b, c, d, e] = [newUser(), newUser(), newUser(), newUser(), newUser()];
+  // Absent
+  let m = pvp.createChallenge(a, { nowMs: T0 });
+  play(a, m, 70, T0 + 64_000);
+  pvp.acceptChallenge(b, m.id, { nowMs: T0 + H });
+  pvp.sweepTx(T0 + H + pvp.ROUND_SUBMIT_MS + 1);
+  let rs = rounds(m.id);
+  assert.deepStrictEqual(rs.map(r => [r.role, r.outcome, r.fragments]), [['creator', 'win', 1], ['opponent', 'absent', 0]]);
+  // Égalité : comptabilisée, aucune récompense
+  m = pvp.createChallenge(c, { nowMs: T0 });
+  play(c, m, 66, T0 + 64_000, 3);
+  const acc = pvp.acceptChallenge(d, m.id, { nowMs: T0 + 3 * H });
+  play(d, acc, 66, after(acc, T0 + 3 * H), 9);
+  rs = rounds(m.id);
+  assert.deepStrictEqual(rs.map(r => [r.outcome, r.fragments]), [['tie', 0], ['tie', 0]]);
+  assert.strictEqual(conn().prepare('SELECT result FROM pvp_matches WHERE id = ?').get(m.id).result, 'tie');
+  // Créateur sous le minimum (1 tap/s) : le défi ne s'ouvre pas
+  m = pvp.createChallenge(e, { nowMs: T0 });
+  const closed = play(e, m, 10, T0 + 64_000);
+  assert.deepStrictEqual([closed.status, closed.end_reason], ['expired', 'creator_low_activity']);
+});
+
+test('expiration : défi sans adversaire fermé après 24 h, sans récompense ni perte ; refusé ensuite', () => {
+  const a = newUser(), b = newUser();
+  const m = pvp.createChallenge(a, { nowMs: T0 });
+  play(a, m, 70, T0 + 64_000);
+  pvp.sweepTx(T0 + 64_000 + 24 * H + 1);
+  const row = conn().prepare('SELECT status, end_reason FROM pvp_matches WHERE id = ?').get(m.id);
+  assert.deepStrictEqual([row.status, row.end_reason], ['expired', 'not_accepted']);
+  assert.deepStrictEqual(rounds(m.id).map(r => [r.outcome, r.fragments]), [['unmatched', 0]]);
+  assert.throws(() => pvp.acceptChallenge(b, m.id, { nowMs: T0 + 25 * H }), code('gone'));
+  const h = pvp.stateFor(a, { nowMs: T0 + 25 * H }).history.find(x => x.id === m.id);
+  assert.strictEqual(h.outcome, 'unmatched');
+});
+
+test('3 manches par jour dans l\'ordre 60/120/180 s, 1/2/3 fragments, 6 au plus ; paliers ; reset à minuit Bruxelles', () => {
+  const a = newUser(), b = newUser(), c = newUser();
+  let t = T0;
+  for (let tier = 0; tier < 3; tier++) {
+    const m = pvp.createChallenge(a, { nowMs: t });
+    assert.deepStrictEqual([m.tier, m.duration_s, m.reward], [tier, [60, 120, 180][tier], [1, 2, 3][tier]]);
+    play(a, m, m.duration_s * 2, after(m, t), tier + 1);
+    t = after(m, t) + 1000;
+    if (tier === 1) assert.strictEqual(pvp.stateFor(c, { nowMs: t }).open.length, 0, 'palier différent : défi invisible pour C (palier 0)');
+    if (tier === 1) assert.throws(() => pvp.acceptChallenge(c, m.id, { nowMs: t }), code('tier'));
+    const acc = pvp.acceptChallenge(b, m.id, { nowMs: t });
+    play(b, acc, m.duration_s * 1.5, after(acc, t), tier + 11);
+    t = after(acc, t) + 1000;
   }
-  assert.deepStrictEqual(durs, [[60, 1], [120, 2], [180, 3]]);
-  assert.strictEqual(pvp.fragmentsOn(a, pvp.today(T0)), 6);
-  assert.throws(() => pvp.createChallenge(a, { nowMs: now }), code('quota'), '4e combat refusé');
-  assert.throws(() => pvp.createChallenge(b, { nowMs: now }), code('quota'), 'quota de l\'accepteur aussi');
-  const st = pvp.stateFor(a, { nowMs: now });
-  assert.strictEqual(st.used, 3); assert.strictEqual(st.next, null); assert.strictEqual(st.fragmentsToday, 6);
+  assert.throws(() => pvp.createChallenge(a, { nowMs: t }), code('quota'));
+  const st = pvp.stateFor(a, { nowMs: t });
+  assert.deepStrictEqual([st.used, st.next, st.fragmentsToday], [3, null, 6]);
+  assert.strictEqual(pvp.pendingFragments(a), 6);
   // Minuit Bruxelles (23:00 UTC en hiver) : nouveau jour, palier 0
   const midnight = Date.parse('2026-12-10T23:00:00.000Z');
   assert.strictEqual(pvp.nextDayMs(T0), midnight);
-  assert.strictEqual(pvp.stateFor(a, { nowMs: midnight + 1 }).used, 0);
-  const d = pvp.createChallenge(a, { nowMs: midnight + 1 });
-  assert.strictEqual(d.duration_s, 60);
+  assert.strictEqual(pvp.stateFor(a, { nowMs: midnight - 1 }).used, 3);
+  assert.strictEqual(pvp.stateFor(a, { nowMs: midnight }).used, 0);
 });
 
-test('paliers différents : défi invisible et refusé ; jour changé entre défi et départ → palier recalculé', () => {
-  const a = newUser(), b = newUser(), c = newUser();
-  const d0 = startDuel(a, b);
-  pvp.submit(a, d0.id, humanTaps(200, 60), { nowMs: endOf(d0) + 1 });
-  pvp.submit(b, d0.id, humanTaps(200, 60, 9), { nowMs: endOf(d0) + 2 });   // égalité possible ou non : peu importe ici
-  const now = endOf(d0) + 1000;
-  const dc = pvp.createChallenge(c, { nowMs: now });            // c au palier 0, a au palier 1
-  assert.ok(!pvp.stateFor(a, { nowMs: now }).open.some(o => o.id === dc.id), 'autre palier invisible');
-  assert.throws(() => pvp.acceptChallenge(a, dc.id, { nowMs: now }), code('tier'));
-  // Défi créé à 23:59 (palier 1 pour a et b), départ après minuit : palier 0 du nouveau jour
-  pvp.cancel(c, dc.id, { nowMs: now });
-  const late = Date.parse('2026-12-10T22:59:00.000Z');
-  const d = pvp.createChallenge(a, { nowMs: late });
-  assert.strictEqual(d.tier, 1);
-  pvp.acceptChallenge(b, d.id, { nowMs: late + 1000 });
-  pvp.ready(a, d.id, { nowMs: late + 59_000 });
-  const run = pvp.ready(b, d.id, { nowMs: late + 61_000 });
-  assert.strictEqual(run.status, 'running');
-  assert.strictEqual(run.day, '2026-12-11'); assert.strictEqual(run.tier, 0); assert.strictEqual(run.duration_s, 60);
-});
-
-test('égalité : comptabilisée sans récompense ; absent : l\'autre gagne ; faible activité et journal invalide', () => {
+test('défi d\'hier relevé aujourd\'hui : quota et plafond comptés au jour de chaque joueur', () => {
   const a = newUser(), b = newUser();
-  // Égalité
-  let d = startDuel(a, b);
-  const same = humanTaps(150, 60, 5);
-  pvp.submit(a, d.id, same, { nowMs: endOf(d) });
-  let f = pvp.submit(b, d.id, humanTaps(150, 60, 11), { nowMs: endOf(d) });
-  assert.strictEqual(f.result, 'tie'); assert.strictEqual(f.winner_id, null);
-  assert.strictEqual(pvp.usedToday(a, f.day), 1, 'combat comptabilisé');
-  assert.strictEqual(pvp.pendingFragments(a) + pvp.pendingFragments(b), 0);
-  // Absent : a envoie, b jamais → finalisé à l'échéance
-  d = startDuel(a, b, endOf(d) + 1000);
-  pvp.submit(a, d.id, humanTaps(300, 120), { nowMs: endOf(d) + 10 });
-  assert.throws(() => pvp.submit(b, d.id, humanTaps(10, 120), { nowMs: Date.parse(d.submit_deadline) + 1 }), code('too_late'));
-  f = conn().prepare('SELECT * FROM pvp_duels WHERE id = ?').get(d.id);
-  assert.strictEqual(f.status, 'finished'); assert.strictEqual(f.winner_id, a); assert.strictEqual(f.end_reason, 'deadline');
-  assert.strictEqual(conn().prepare('SELECT outcome FROM pvp_participants WHERE duel_id = ? AND user_id = ?').get(d.id, b).outcome, 'absent');
-  assert.strictEqual(pvp.pendingFragments(a), 2);
-  // Faible activité : 30 taps en 180 s (< 1/s) contre absent → aucune récompense ; journal falsifié de b → invalide
-  d = startDuel(a, b, Date.parse(d.submit_deadline) + 1000);
-  pvp.submit(a, d.id, humanTaps(30, 180), { nowMs: endOf(d) });
-  f = pvp.submit(b, d.id, Array.from({ length: 4000 }, (_, i) => i * 40), { nowMs: endOf(d) });
-  assert.strictEqual(f.result, 'low_activity'); assert.strictEqual(f.winner_id, null);
-  const pb = conn().prepare('SELECT * FROM pvp_participants WHERE duel_id = ? AND user_id = ?').get(d.id, b);
-  assert.strictEqual(pb.outcome, 'invalid'); assert.strictEqual(pb.score, 0); assert.ok(JSON.parse(pb.flags).length);
+  const late = Date.parse('2026-12-10T22:30:00.000Z');   // 23:30 Bruxelles
+  const m = pvp.createChallenge(a, { nowMs: late });
+  play(a, m, 70, after(m, late));
+  const next = Date.parse('2026-12-11T08:00:00.000Z');
+  const acc = pvp.acceptChallenge(b, m.id, { nowMs: next });
+  play(b, acc, 90, after(acc, next));
+  const rs = rounds(m.id);
+  assert.deepStrictEqual(rs.map(r => [r.role, r.day, r.outcome]), [['creator', '2026-12-10', 'loss'], ['opponent', '2026-12-11', 'win']]);
+  assert.strictEqual(pvp.fragmentsOn(b, '2026-12-11'), 1);
 });
 
-test('score falsifié : un journal impossible perd contre un humain, même avec un « score » énorme', () => {
+test('plafond 6 fragments appliqué ; crédit unique dans la sauvegarde ; OFF et anti-bot = rien', () => {
   const a = newUser(), b = newUser();
-  const d = startDuel(a, b);
-  const robot = Array.from({ length: 1400 }, (_, i) => 40 + i * 42);   // ≈ 23,8/s, régulier
-  pvp.submit(a, d.id, robot, { nowMs: endOf(d) });
-  const f = pvp.submit(b, d.id, humanTaps(200, 60), { nowMs: endOf(d) });
-  assert.strictEqual(f.winner_id, b);
-  const pa = conn().prepare('SELECT flags, score FROM pvp_participants WHERE duel_id = ? AND user_id = ?').get(d.id, a);
-  assert.ok(JSON.parse(pa.flags).includes('cadence')); assert.strictEqual(pa.score, 0);
+  pvp.updateSettings({ maxFragmentsPerDay: 2 });
+  try {
+    let t = T0;
+    for (let tier = 0; tier < 2; tier++) {
+      const m = pvp.createChallenge(a, { nowMs: t });
+      play(a, m, m.duration_s * 2, after(m, t));
+      t = after(m, t) + 1000;
+      const acc = pvp.acceptChallenge(b, m.id, { nowMs: t });
+      play(b, acc, m.duration_s, after(acc, t));
+      t = after(acc, t) + 1000;
+    }
+    assert.strictEqual(pvp.pendingFragments(a), 2, '1 + 1 (plafond 2 au lieu de 1 + 2)');
+  } finally { pvp.updateSettings({ maxFragmentsPerDay: 6 }); }
+  const data = { relicFragments: 5 };
+  assert.strictEqual(pvp.deliverInto(a, data).fragments, 2);
+  assert.strictEqual(data.relicFragments, 7);
+  assert.strictEqual(pvp.deliverInto(a, data).fragments, 0, 'crédit unique');
+  assert.strictEqual(data.relicFragments, 7);
+  // Anti-bot : retenu
+  conn().prepare(`INSERT INTO antibot_challenges (user_id, status, mode, created_ms) VALUES (?, 'pending', 'shadow', ?)`).run(b, T0);
+  assert.throws(() => pvp.createChallenge(b, { nowMs: T0 + 10 * H }), code('antibot'));
+  assert.throws(() => pvp.deliverInto(b, {}), code('antibot'));
+  conn().prepare(`UPDATE antibot_challenges SET status = 'passed' WHERE user_id = ?`).run(b);
 });
 
-test('barème figé à la création (aucune modification rétroactive) ; plafond 6 fragments appliqué', () => {
-  const a = newUser(), b = newUser();
-  const d = pvp.createChallenge(a, { nowMs: T0 });
-  pvp.updateSettings({ durations: [30, 60, 90], rewards: [5, 5, 5] });
-  pvp.acceptChallenge(b, d.id, { nowMs: T0 + 1 });
-  pvp.ready(a, d.id, { nowMs: T0 + 2 });
-  const run = pvp.ready(b, d.id, { nowMs: T0 + 3 });
-  assert.strictEqual(run.duration_s, 60); assert.strictEqual(run.reward, 1, 'règles du défi conservées');
-  pvp.updateSettings({ durations: [60, 120, 180], rewards: [1, 2, 3] });
-  pvp.updateSettings({ durations: [30, 60, 90] });
-  assert.deepStrictEqual([pvp.settings().durations, pvp.settings().rewards], [[30, 60, 90], [1, 2, 3]], 'durées seules appliquées');
-  pvp.updateSettings({ durations: [60, 120, 180] });
-  assert.throws(() => pvp.updateSettings({ durations: [60, 120], rewards: [1, 2, 3] }), code('bad_rewards'));
-  assert.throws(() => pvp.updateSettings({ durations: [5], rewards: [1] }), code('bad_durations'));
-  assert.throws(() => pvp.updateSettings({ maxCps: 3 }), code('bad_value'));
+test('éligibilité : blocs manuels validés', () => {
+  pvp.updateSettings({ minManualBlocks: 100 });
+  try {
+    const a = newUser();
+    assert.throws(() => pvp.createChallenge(a, { nowMs: T0 }), code('not_eligible'));
+    const st = pvp.stateFor(a, { nowMs: T0 });
+    assert.deepStrictEqual([st.eligible, st.blockedReason], [false, 'not_eligible']);
+  } finally { pvp.updateSettings({ minManualBlocks: 0 }); }
 });
 
-test('éligibilité : blocs manuels validés et anti-bot ; versement retenu pendant une vérification ; OFF = rien', () => {
-  const a = newUser(), b = newUser();
-  pvp.updateSettings({ minManualBlocks: 50 });
-  assert.throws(() => pvp.createChallenge(a, { nowMs: T0 }), code('not_eligible'));
-  assert.strictEqual(pvp.stateFor(a, { nowMs: T0 }).eligible, false);
-  const season = conn().prepare("INSERT INTO seasons (name, start_at, end_at, status) VALUES ('S', '2026-12-01', '2026-12-31', 'closed')").run().lastInsertRowid;
-  for (const u of [a, b]) conn().prepare('INSERT INTO season_rankings (season_id, user_id, manual_blocks) VALUES (?, ?, 80)').run(season, u);
-  conn().prepare('UPDATE season_rankings SET effective_manual_blocks = 80 WHERE user_id IN (?, ?)').run(a, b);
-  const d = startDuel(a, b);
-  pvp.submit(a, d.id, humanTaps(200, 60), { nowMs: endOf(d) });
-  pvp.submit(b, d.id, humanTaps(100, 60), { nowMs: endOf(d) });
-  conn().prepare("INSERT INTO antibot_challenges (user_id, status, mode, created_ms) VALUES (?, 'pending', 'enforce', ?)").run(a, T0);
-  assert.throws(() => pvp.deliverInto(a, {}, { nowMs: endOf(d) + 10 }), code('antibot'));
-  assert.throws(() => pvp.createChallenge(a, { nowMs: endOf(d) + 10 }), code('antibot'));
-  conn().prepare("UPDATE antibot_challenges SET status = 'passed' WHERE user_id = ?").run(a);
-  pvp.updateSettings({ mode: 'off' });
-  assert.throws(() => pvp.deliverInto(a, {}, { nowMs: endOf(d) + 20 }), code('pvp_off'), 'OFF : aucune distribution');
-  assert.strictEqual(pvp.pendingFragments(a), 1, 'le gain reste en attente');
-  pvp.updateSettings({ mode: 'on', go: 'GO', note: 'retour' });
-  const data = {};
-  assert.strictEqual(pvp.deliverInto(a, data, { nowMs: endOf(d) + 30 }).fragments, 1);
-  assert.strictEqual(data.relicFragments, 1);
-  pvp.updateSettings({ minManualBlocks: 0 });
+test('popup de lancement : une seule fois par compte, mémorisée côté serveur', () => {
+  const a = newUser();
+  assert.strictEqual(pvp.stateFor(a, { nowMs: T0 }).introSeen, false);
+  pvp.markIntroSeen(a, 'open', { nowMs: T0 });
+  pvp.markIntroSeen(a, 'close', { nowMs: T0 + 1 });
+  assert.strictEqual(pvp.stateFor(a, { nowMs: T0 }).introSeen, true);
+  assert.strictEqual(conn().prepare("SELECT COUNT(*) AS n FROM pvp_log WHERE action = 'intro_seen' AND user_id = ?").get(a).n, 1);
+  assert.strictEqual(conn().prepare('SELECT action FROM pvp_intro WHERE user_id = ?').get(a).action, 'open');
 });
 
 test('admin : vue, journal en ajout seul', () => {
-  const v = pvp.adminView();
-  assert.strictEqual(v.settings.mode, 'on');
-  assert.ok(v.totals.duels > 0 && v.recent.length > 0 && v.log.length > 0);
-  assert.ok(v.recent[0].participants.length >= 1);
-  assert.throws(() => conn().prepare('DELETE FROM pvp_log').run(), /ajout seul/);
-  assert.throws(() => conn().prepare("UPDATE pvp_log SET action = 'x'").run(), /ajout seul/);
+  const v = pvp.adminView({ nowMs: T0 + 30 * H });
+  assert.ok(v.totals.duels > 0 && v.recent.length > 0 && v.recent[0].participants.length >= 1);
+  assert.ok(v.recent[0].seed);
+  assert.throws(() => conn().exec('DELETE FROM pvp_log'), /ajout seul/);
+  assert.throws(() => conn().exec("UPDATE pvp_log SET action = 'x'"), /ajout seul/);
 });

@@ -1,17 +1,20 @@
 /**
- * pvp.js — Duels PvP quotidiens 1/2/3 minutes (#126).
+ * pvp.js — Duels PvP quotidiens 1/2/3 minutes, ASYNCHRONES (#126, cadrage du propriétaire du 09/12/2026).
  *
  * Invisible tant que le serveur ne l'ouvre pas à ce compte (GET /api/pvp/state → 404 quand le drapeau est OFF,
- * ou pour un compte non pilote) : aucun bouton, aucune requête répétée.
+ * ou pour un compte non pilote) : aucun bouton, aucune popup, aucune requête répétée.
  *
- * Arène : un tap manuel (pointerdown/touche non répétée, événement de confiance) = un point. Aucun bonus
- * (pioche, VIP, relique, collection, Auto-Dig), aucune consommation de pioche : l'arène est hors du bloc.
- * Comptage et chronomètre LOCAUX (performance.now) : aucun appel réseau par tap. Le départ commun vient du
- * serveur (heure du serveur → horloge monotone locale) ; un rechargement, une pause ou un changement
- * d'horloge ne rendent jamais de temps (la fin reste « départ serveur + durée »).
- * Journal persistant (IndexedDB, à défaut localStorage) : instants des taps en ms depuis le départ ; envoyé UNE
- * fois à la fin, renvoyé à l'identique après une coupure (idempotent côté serveur) jusqu'à la limite d'envoi.
- * Le score affiché est local ; seul le serveur décide du résultat et verse les fragments.
+ * Déroulé : chaque joueur joue SA manche quand il veut. Le créateur lance un défi et joue tout de suite ; il peut
+ * ensuite quitter le jeu. Un autre joueur du même palier relève le défi plus tard et joue la même arène. Le
+ * réseau n'est nécessaire que pour recevoir la configuration et envoyer le résultat, jamais pendant la manche.
+ *
+ * Arène : vrai minage visuel des blocs du jeu (mêmes icônes), suite de blocs et PV fixés par le serveur, pioche
+ * standard (1 dégât par tap), sans bonus, critique, Auto-Dig ni réserve de pioche, et sans aucun gain ordinaire
+ * (pièces, XP, profondeur, objets). Un tap manuel (pointerdown / touche non répétée, événement de confiance)
+ * = un point ; deux taps à moins de `minIntervalMs` = un seul (comme le serveur). Chronomètre local monotone
+ * (performance.now) ; le temps écoulé est mémorisé : un rechargement, une pause ou un changement d'horloge ne
+ * rendent jamais de temps. Journal persistant (IndexedDB, à défaut localStorage), envoyé une fois à la fin,
+ * renvoyé à l'identique après une coupure (idempotent côté serveur). Seul le serveur décide du résultat.
  */
 const DigPvp = (() => {
   'use strict';
@@ -19,109 +22,134 @@ const DigPvp = (() => {
   const TXT = {
     fr: {
       entry: 'Duels', title: '⚔️ Duels', close: 'Fermer',
-      today: 'Combats du jour : {used}/{max}', frags_today: 'Fragments gagnés aujourd\'hui : {n}/{max} 🔮',
-      next: 'Prochain combat : {d} · {r} 🔮 au gagnant', all_done: 'Tes 3 combats du jour sont faits. Nouveaux combats {when}.',
+      today: 'Manches du jour : {used}/{max}', frags_today: 'Fragments gagnés aujourd\'hui : {n}/{max} 🔮',
+      all_done: 'Tes 3 manches du jour sont jouées. Nouvelles manches à {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
-      create: '⚔️ Lancer un défi', open_title: 'Défis ouverts à ton palier', open_none: 'Aucun défi ouvert à ton palier pour l\'instant.',
-      accept: 'Accepter', waiting_opp: 'Défi publié : en attente d\'un adversaire… (expire dans {t})', cancel: 'Annuler',
-      accepted: 'Adversaire : {name}. Prêt ?', ready: '✅ Je suis prêt', decline: 'Refuser', ready_wait: 'Prêt ! En attente de {name}… ({t})',
-      running: 'Duel en cours contre {name}', open_arena: 'Ouvrir l\'arène',
-      history: 'Derniers combats', history_none: 'Aucun combat pour l\'instant.',
-      win: 'Victoire', loss: 'Défaite', tie: 'Égalité', absent: 'Absent', invalid: 'Non valide', low_activity: 'Trop peu de taps', void: 'Sans résultat',
-      pending_res: 'Résultat en attente', vs: 'contre {name}',
+      create: '⚔️ Lancer un défi de {d}', create_hint: 'Tu joues ta manche maintenant. Un autre joueur la relèvera plus tard, même si tu n\'es plus là.',
+      open_title: 'Défis à relever', open_none: 'Aucun défi à ton palier pour l\'instant.', open_other: '{n} défi(s) attendent à un autre palier.',
+      accept: 'Relever', playing: 'Ta manche de {d} est en cours.', resume: '▶️ Reprendre ma manche',
+      waiting_title: 'Mes défis en attente', waiting_open: 'En attente d\'un adversaire · expire dans {t}', waiting_play: '{name} joue sa manche…',
+      my_score: 'Ton score : {n} taps · {b} blocs',
+      history: 'Derniers duels', history_none: 'Aucun duel pour l\'instant.',
+      win: 'Victoire', loss: 'Défaite', tie: 'Égalité', absent: 'Absent', invalid: 'Non valide', low_activity: 'Trop peu de taps',
+      void: 'Sans résultat', unmatched: 'Sans adversaire', vs: 'contre {name}', nobody: 'personne',
       collect: 'Récupérer {n} 🔮', collected: 'Duel gagné : +{n} 🔮 fragment(s) !',
-      notif_accepted: '{name} a accepté ton défi ! Ouvre les duels pour te déclarer prêt.', notif_start: 'Le duel commence !',
+      notif_result: 'Duel contre {name} : {out}', notif_win: 'Duel gagné contre {name} : +{n} 🔮 !',
       not_eligible: 'Casse d\'abord {n} blocs à la main pour débloquer les duels.', antibot: 'Vérification anti-bot en cours : les duels attendent.',
       rules_title: 'Règles',
-      rules: 'Trois combats par jour, dans l\'ordre : 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), jusqu\'à 6 🔮 par jour. Tu affrontes un joueur du même palier. Chaque tap compte pour un point : ni pioche, ni bonus, ni Auto-Dig. Le plus de taps gagne. Égalité ou défaite : rien à perdre. Le combat ne compte qu\'une fois que les deux joueurs sont prêts ; les combats repartent à minuit (heure de Bruxelles). Si tu quittes l\'arène, le temps continue : reviens vite, ton résultat est envoyé dès que tu es en ligne.',
-      arena_tap: 'TAPE !', arena_get_ready: 'Prépare-toi…', arena_score: 'Taps', arena_time: 'Temps',
-      arena_sending: 'Envoi du résultat…', arena_retry: 'Hors ligne : ton résultat sera renvoyé automatiquement.',
-      arena_wait: 'Résultat envoyé ({n} taps). En attente de {name}…', arena_win: '🏆 Victoire ! {me} contre {other}',
-      arena_loss: 'Défaite : {me} contre {other}. Rien de perdu !', arena_tie: 'Égalité : {me} partout. Combat comptabilisé, sans récompense.',
-      arena_absent: 'Tu n\'as pas envoyé de résultat à temps.', arena_invalid: 'Ton journal de taps n\'a pas été validé : aucun point.',
+      rules: 'Trois manches par jour, dans l\'ordre : 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), jusqu\'à 6 🔮 par jour. Tu joues ta manche quand tu veux, ton adversaire joue la sienne plus tard : vous n\'avez pas besoin d\'être connectés en même temps. Les deux manches ont exactement les mêmes blocs, sans pioche, bonus ni Auto-Dig. Chaque tap fait 1 dégât ; le plus de taps gagne. Tu ne vois le score de l\'autre qu\'après ta manche. Un défi sans adversaire expire après {h} h, sans perte. L\'arène ne rapporte rien d\'autre que les fragments du gagnant. Défaite ou égalité : rien de perdu.',
+      arena_tap: 'Tape le bloc !', arena_get_ready: 'Prépare-toi… {n}', arena_score: 'Taps', arena_time: 'Temps', arena_blocks: 'Blocs',
+      arena_offline_ok: 'Pas besoin de réseau pendant la manche.',
+      arena_sending: 'Envoi du résultat…', arena_retry: 'Hors ligne : ton résultat sera envoyé dès le retour du réseau.',
+      arena_open: 'Manche enregistrée : {n} taps, {b} blocs. Ton défi est ouvert : tu verras le résultat quand un joueur l\'aura relevé.',
+      arena_closed_low: 'Trop peu de taps (au moins {n}) : ton défi n\'est pas publié.', arena_closed_invalid: 'Ta manche n\'a pas été validée : ton défi n\'est pas publié.',
+      arena_win: '🏆 Victoire ! {me} taps contre {other}', arena_loss: 'Défaite : {me} taps contre {other}. Rien de perdu !',
+      arena_tie: 'Égalité : {me} taps partout. Manche comptée, sans récompense.', arena_invalid: 'Ta manche n\'a pas été validée : aucun point.',
       arena_low: 'Trop peu de taps pour gagner (au moins {n}).', arena_void: 'Aucun gagnant pour ce duel.',
       arena_reward: '+{n} 🔮 fragment(s)', arena_late: 'Le délai d\'envoi est dépassé.',
+      intro_title: '⚔️ Les duels PvP sont arrivés !',
+      intro_text: 'Défie les autres joueurs en 3 manches par jour de 1, 2 et 3 minutes et gagne jusqu\'à 6 fragments 🔮 par jour. Tu joues ta manche quand tu veux : ton adversaire jouera la sienne plus tard, sur les mêmes blocs.',
+      intro_go: 'Voir les défis', intro_later: 'Plus tard',
       err: 'Action impossible : {msg}',
     },
     en: {
       entry: 'Duels', title: '⚔️ Duels', close: 'Close',
-      today: 'Today\'s fights: {used}/{max}', frags_today: 'Fragments won today: {n}/{max} 🔮',
-      next: 'Next fight: {d} · {r} 🔮 for the winner', all_done: 'You\'ve done your 3 fights for today. New fights {when}.',
+      today: 'Today\'s rounds: {used}/{max}', frags_today: 'Fragments won today: {n}/{max} 🔮',
+      all_done: 'You\'ve played your 3 rounds for today. New rounds at {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
-      create: '⚔️ Post a challenge', open_title: 'Open challenges at your level', open_none: 'No open challenge at your level right now.',
-      accept: 'Accept', waiting_opp: 'Challenge posted: waiting for an opponent… (expires in {t})', cancel: 'Cancel',
-      accepted: 'Opponent: {name}. Ready?', ready: '✅ I\'m ready', decline: 'Decline', ready_wait: 'Ready! Waiting for {name}… ({t})',
-      running: 'Duel in progress against {name}', open_arena: 'Open the arena',
-      history: 'Latest fights', history_none: 'No fight yet.',
-      win: 'Win', loss: 'Loss', tie: 'Draw', absent: 'Absent', invalid: 'Not valid', low_activity: 'Too few taps', void: 'No result',
-      pending_res: 'Result pending', vs: 'vs {name}',
+      create: '⚔️ Post a {d} challenge', create_hint: 'You play your round now. Another player will take it on later, even if you\'re gone.',
+      open_title: 'Challenges to take on', open_none: 'No challenge at your level right now.', open_other: '{n} challenge(s) waiting at another level.',
+      accept: 'Take it on', playing: 'Your {d} round is in progress.', resume: '▶️ Resume my round',
+      waiting_title: 'My pending challenges', waiting_open: 'Waiting for an opponent · expires in {t}', waiting_play: '{name} is playing their round…',
+      my_score: 'Your score: {n} taps · {b} blocks',
+      history: 'Latest duels', history_none: 'No duel yet.',
+      win: 'Win', loss: 'Loss', tie: 'Draw', absent: 'Absent', invalid: 'Not valid', low_activity: 'Too few taps',
+      void: 'No result', unmatched: 'No opponent', vs: 'vs {name}', nobody: 'nobody',
       collect: 'Collect {n} 🔮', collected: 'Duel won: +{n} 🔮 fragment(s)!',
-      notif_accepted: '{name} accepted your challenge! Open duels to get ready.', notif_start: 'The duel is starting!',
+      notif_result: 'Duel vs {name}: {out}', notif_win: 'Duel won vs {name}: +{n} 🔮!',
       not_eligible: 'Break {n} blocks by hand first to unlock duels.', antibot: 'Anti-bot check in progress: duels are on hold.',
       rules_title: 'Rules',
-      rules: 'Three fights a day, in order: 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), up to 6 🔮 a day. You face a player at the same level. Each tap is one point: no pickaxe, no bonus, no Auto-Dig. Most taps wins. Draw or loss: nothing to lose. A fight only counts once both players are ready; fights reset at midnight (Brussels time). If you leave the arena, the clock keeps running: come back quickly, your result is sent as soon as you\'re online.',
-      arena_tap: 'TAP!', arena_get_ready: 'Get ready…', arena_score: 'Taps', arena_time: 'Time',
-      arena_sending: 'Sending your result…', arena_retry: 'Offline: your result will be sent again automatically.',
-      arena_wait: 'Result sent ({n} taps). Waiting for {name}…', arena_win: '🏆 Victory! {me} to {other}',
-      arena_loss: 'Defeat: {me} to {other}. Nothing lost!', arena_tie: 'Draw: {me} each. The fight counts, no reward.',
-      arena_absent: 'You didn\'t send a result in time.', arena_invalid: 'Your tap log wasn\'t validated: no points.',
+      rules: 'Three rounds a day, in order: 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), up to 6 🔮 a day. You play your round whenever you like and your opponent plays theirs later: you don\'t need to be online at the same time. Both rounds have exactly the same blocks, with no pickaxe, bonus or Auto-Dig. Each tap deals 1 damage; most taps wins. You only see the other score after your round. A challenge with no opponent expires after {h} h, with nothing lost. The arena gives nothing but the winner\'s fragments. Loss or draw: nothing lost.',
+      arena_tap: 'Tap the block!', arena_get_ready: 'Get ready… {n}', arena_score: 'Taps', arena_time: 'Time', arena_blocks: 'Blocks',
+      arena_offline_ok: 'No network needed during the round.',
+      arena_sending: 'Sending your result…', arena_retry: 'Offline: your result will be sent as soon as you\'re back online.',
+      arena_open: 'Round saved: {n} taps, {b} blocks. Your challenge is open: you\'ll see the result once a player takes it on.',
+      arena_closed_low: 'Too few taps (at least {n}): your challenge isn\'t posted.', arena_closed_invalid: 'Your round wasn\'t validated: your challenge isn\'t posted.',
+      arena_win: '🏆 Victory! {me} taps to {other}', arena_loss: 'Defeat: {me} taps to {other}. Nothing lost!',
+      arena_tie: 'Draw: {me} taps each. The round counts, no reward.', arena_invalid: 'Your round wasn\'t validated: no points.',
       arena_low: 'Too few taps to win (at least {n}).', arena_void: 'No winner for this duel.',
       arena_reward: '+{n} 🔮 fragment(s)', arena_late: 'The sending deadline has passed.',
+      intro_title: '⚔️ PvP duels are here!',
+      intro_text: 'Challenge other players in 3 rounds a day of 1, 2 and 3 minutes and win up to 6 fragments 🔮 a day. Play your round whenever you like: your opponent will play theirs later, on the same blocks.',
+      intro_go: 'See challenges', intro_later: 'Later',
       err: 'Action not possible: {msg}',
     },
     nl: {
       entry: 'Duels', title: '⚔️ Duels', close: 'Sluiten',
-      today: 'Gevechten vandaag: {used}/{max}', frags_today: 'Fragmenten gewonnen vandaag: {n}/{max} 🔮',
-      next: 'Volgend gevecht: {d} · {r} 🔮 voor de winnaar', all_done: 'Je hebt je 3 gevechten van vandaag gedaan. Nieuwe gevechten {when}.',
+      today: 'Rondes vandaag: {used}/{max}', frags_today: 'Fragmenten gewonnen vandaag: {n}/{max} 🔮',
+      all_done: 'Je hebt je 3 rondes van vandaag gespeeld. Nieuwe rondes om {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
-      create: '⚔️ Daag iemand uit', open_title: 'Open uitdagingen op jouw niveau', open_none: 'Nu geen open uitdaging op jouw niveau.',
-      accept: 'Aanvaarden', waiting_opp: 'Uitdaging geplaatst: wachten op een tegenstander… (verloopt over {t})', cancel: 'Annuleren',
-      accepted: 'Tegenstander: {name}. Klaar?', ready: '✅ Ik ben klaar', decline: 'Weigeren', ready_wait: 'Klaar! Wachten op {name}… ({t})',
-      running: 'Duel bezig tegen {name}', open_arena: 'Open de arena',
-      history: 'Laatste gevechten', history_none: 'Nog geen gevecht.',
-      win: 'Gewonnen', loss: 'Verloren', tie: 'Gelijkspel', absent: 'Afwezig', invalid: 'Ongeldig', low_activity: 'Te weinig tikken', void: 'Geen resultaat',
-      pending_res: 'Resultaat volgt', vs: 'tegen {name}',
+      create: '⚔️ Plaats een uitdaging van {d}', create_hint: 'Je speelt je ronde nu. Een andere speler neemt ze later aan, ook als jij er niet meer bent.',
+      open_title: 'Uitdagingen om aan te nemen', open_none: 'Nu geen uitdaging op jouw niveau.', open_other: '{n} uitdaging(en) wachten op een ander niveau.',
+      accept: 'Aannemen', playing: 'Je ronde van {d} loopt.', resume: '▶️ Mijn ronde hervatten',
+      waiting_title: 'Mijn wachtende uitdagingen', waiting_open: 'Wachten op een tegenstander · verloopt over {t}', waiting_play: '{name} speelt zijn ronde…',
+      my_score: 'Jouw score: {n} tikken · {b} blokken',
+      history: 'Laatste duels', history_none: 'Nog geen duel.',
+      win: 'Gewonnen', loss: 'Verloren', tie: 'Gelijkspel', absent: 'Afwezig', invalid: 'Ongeldig', low_activity: 'Te weinig tikken',
+      void: 'Geen resultaat', unmatched: 'Geen tegenstander', vs: 'tegen {name}', nobody: 'niemand',
       collect: '{n} 🔮 ophalen', collected: 'Duel gewonnen: +{n} 🔮 fragment(en)!',
-      notif_accepted: '{name} heeft je uitdaging aanvaard! Open de duels om je klaar te melden.', notif_start: 'Het duel begint!',
+      notif_result: 'Duel tegen {name}: {out}', notif_win: 'Duel gewonnen tegen {name}: +{n} 🔮!',
       not_eligible: 'Breek eerst {n} blokken met de hand om duels te ontgrendelen.', antibot: 'Anti-botcontrole bezig: de duels wachten.',
       rules_title: 'Regels',
-      rules: 'Drie gevechten per dag, in volgorde: 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), tot 6 🔮 per dag. Je neemt het op tegen een speler van hetzelfde niveau. Elke tik is één punt: geen houweel, geen bonus, geen Auto-Dig. Wie het meest tikt, wint. Gelijkspel of verlies: niets te verliezen. Een gevecht telt pas als beide spelers klaar zijn; om middernacht (Brusselse tijd) begin je opnieuw. Verlaat je de arena, dan loopt de tijd door: kom snel terug, je resultaat wordt verstuurd zodra je online bent.',
-      arena_tap: 'TIK!', arena_get_ready: 'Maak je klaar…', arena_score: 'Tikken', arena_time: 'Tijd',
-      arena_sending: 'Resultaat versturen…', arena_retry: 'Offline: je resultaat wordt automatisch opnieuw verstuurd.',
-      arena_wait: 'Resultaat verstuurd ({n} tikken). Wachten op {name}…', arena_win: '🏆 Gewonnen! {me} tegen {other}',
-      arena_loss: 'Verloren: {me} tegen {other}. Niets kwijt!', arena_tie: 'Gelijkspel: {me} elk. Het gevecht telt, zonder beloning.',
-      arena_absent: 'Je hebt niet op tijd een resultaat verstuurd.', arena_invalid: 'Je tiklog werd niet gevalideerd: geen punten.',
+      rules: 'Drie rondes per dag, in volgorde: 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), tot 6 🔮 per dag. Je speelt je ronde wanneer je wilt en je tegenstander speelt de zijne later: jullie hoeven niet tegelijk online te zijn. Beide rondes hebben precies dezelfde blokken, zonder houweel, bonus of Auto-Dig. Elke tik doet 1 schade; de meeste tikken wint. Je ziet de andere score pas na je ronde. Een uitdaging zonder tegenstander verloopt na {h} u, zonder verlies. De arena levert niets op behalve de fragmenten van de winnaar. Verloren of gelijkspel: niets kwijt.',
+      arena_tap: 'Tik op het blok!', arena_get_ready: 'Maak je klaar… {n}', arena_score: 'Tikken', arena_time: 'Tijd', arena_blocks: 'Blokken',
+      arena_offline_ok: 'Geen netwerk nodig tijdens de ronde.',
+      arena_sending: 'Resultaat verzenden…', arena_retry: 'Offline: je resultaat wordt verzonden zodra je weer online bent.',
+      arena_open: 'Ronde opgeslagen: {n} tikken, {b} blokken. Je uitdaging staat open: je ziet het resultaat zodra een speler ze aanneemt.',
+      arena_closed_low: 'Te weinig tikken (minstens {n}): je uitdaging wordt niet geplaatst.', arena_closed_invalid: 'Je ronde werd niet gevalideerd: je uitdaging wordt niet geplaatst.',
+      arena_win: '🏆 Gewonnen! {me} tikken tegen {other}', arena_loss: 'Verloren: {me} tikken tegen {other}. Niets kwijt!',
+      arena_tie: 'Gelijkspel: {me} tikken elk. De ronde telt, zonder beloning.', arena_invalid: 'Je ronde werd niet gevalideerd: geen punten.',
       arena_low: 'Te weinig tikken om te winnen (minstens {n}).', arena_void: 'Geen winnaar voor dit duel.',
       arena_reward: '+{n} 🔮 fragment(en)', arena_late: 'De verzendtermijn is verstreken.',
-      err: 'Niet mogelijk: {msg}',
+      intro_title: '⚔️ De PvP-duels zijn er!',
+      intro_text: 'Daag andere spelers uit in 3 rondes per dag van 1, 2 en 3 minuten en win tot 6 fragmenten 🔮 per dag. Speel je ronde wanneer je wilt: je tegenstander speelt de zijne later, op dezelfde blokken.',
+      intro_go: 'Uitdagingen bekijken', intro_later: 'Later',
+      err: 'Actie niet mogelijk: {msg}',
     },
     es: {
       entry: 'Duelos', title: '⚔️ Duelos', close: 'Cerrar',
-      today: 'Combates de hoy: {used}/{max}', frags_today: 'Fragmentos ganados hoy: {n}/{max} 🔮',
-      next: 'Próximo combate: {d} · {r} 🔮 para el ganador', all_done: 'Ya hiciste tus 3 combates de hoy. Nuevos combates {when}.',
+      today: 'Rondas de hoy: {used}/{max}', frags_today: 'Fragmentos ganados hoy: {n}/{max} 🔮',
+      all_done: 'Ya jugaste tus 3 rondas de hoy. Nuevas rondas a las {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
-      create: '⚔️ Lanzar un desafío', open_title: 'Desafíos abiertos de tu nivel', open_none: 'Ahora no hay desafíos abiertos de tu nivel.',
-      accept: 'Aceptar', waiting_opp: 'Desafío publicado: esperando a un rival… (caduca en {t})', cancel: 'Cancelar',
-      accepted: 'Rival: {name}. ¿Listo?', ready: '✅ Estoy listo', decline: 'Rechazar', ready_wait: '¡Listo! Esperando a {name}… ({t})',
-      running: 'Duelo en curso contra {name}', open_arena: 'Abrir la arena',
-      history: 'Últimos combates', history_none: 'Todavía ningún combate.',
-      win: 'Victoria', loss: 'Derrota', tie: 'Empate', absent: 'Ausente', invalid: 'No válido', low_activity: 'Muy pocos toques', void: 'Sin resultado',
-      pending_res: 'Resultado pendiente', vs: 'contra {name}',
+      create: '⚔️ Lanzar un reto de {d}', create_hint: 'Juegas tu ronda ahora. Otro jugador la aceptará más tarde, aunque ya no estés.',
+      open_title: 'Retos por aceptar', open_none: 'Ahora no hay ningún reto de tu nivel.', open_other: '{n} reto(s) esperan en otro nivel.',
+      accept: 'Aceptar', playing: 'Tu ronda de {d} está en curso.', resume: '▶️ Reanudar mi ronda',
+      waiting_title: 'Mis retos pendientes', waiting_open: 'Esperando a un rival · caduca en {t}', waiting_play: '{name} está jugando su ronda…',
+      my_score: 'Tu puntuación: {n} toques · {b} bloques',
+      history: 'Últimos duelos', history_none: 'Aún no hay duelos.',
+      win: 'Victoria', loss: 'Derrota', tie: 'Empate', absent: 'Ausente', invalid: 'No válido', low_activity: 'Muy pocos toques',
+      void: 'Sin resultado', unmatched: 'Sin rival', vs: 'contra {name}', nobody: 'nadie',
       collect: 'Recoger {n} 🔮', collected: '¡Duelo ganado: +{n} 🔮 fragmento(s)!',
-      notif_accepted: '¡{name} aceptó tu desafío! Abre los duelos para decir que estás listo.', notif_start: '¡Empieza el duelo!',
+      notif_result: 'Duelo contra {name}: {out}', notif_win: '¡Duelo ganado contra {name}: +{n} 🔮!',
       not_eligible: 'Rompe primero {n} bloques a mano para desbloquear los duelos.', antibot: 'Verificación anti-bot en curso: los duelos esperan.',
       rules_title: 'Reglas',
-      rules: 'Tres combates al día, en orden: 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), hasta 6 🔮 al día. Te enfrentas a un jugador de tu mismo nivel. Cada toque vale un punto: sin pico, sin bonus, sin Auto-Dig. Gana quien más toca. Empate o derrota: no pierdes nada. El combate solo cuenta cuando los dos jugadores están listos; los combates se reinician a medianoche (hora de Bruselas). Si sales de la arena, el tiempo sigue: vuelve rápido, tu resultado se envía en cuanto estés en línea.',
-      arena_tap: '¡TOCA!', arena_get_ready: 'Prepárate…', arena_score: 'Toques', arena_time: 'Tiempo',
-      arena_sending: 'Enviando el resultado…', arena_retry: 'Sin conexión: tu resultado se volverá a enviar automáticamente.',
-      arena_wait: 'Resultado enviado ({n} toques). Esperando a {name}…', arena_win: '🏆 ¡Victoria! {me} a {other}',
-      arena_loss: 'Derrota: {me} a {other}. ¡No pierdes nada!', arena_tie: 'Empate: {me} cada uno. El combate cuenta, sin recompensa.',
-      arena_absent: 'No enviaste un resultado a tiempo.', arena_invalid: 'Tu registro de toques no se validó: ningún punto.',
+      rules: 'Tres rondas al día, en orden: 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), hasta 6 🔮 al día. Juegas tu ronda cuando quieras y tu rival juega la suya más tarde: no hace falta estar conectados a la vez. Las dos rondas tienen exactamente los mismos bloques, sin pico, bonus ni Auto-Dig. Cada toque hace 1 de daño; gana quien más toque. Solo ves la puntuación del otro después de tu ronda. Un reto sin rival caduca a las {h} h, sin pérdida. La arena no da nada más que los fragmentos del ganador. Derrota o empate: no pierdes nada.',
+      arena_tap: '¡Toca el bloque!', arena_get_ready: 'Prepárate… {n}', arena_score: 'Toques', arena_time: 'Tiempo', arena_blocks: 'Bloques',
+      arena_offline_ok: 'No necesitas red durante la ronda.',
+      arena_sending: 'Enviando el resultado…', arena_retry: 'Sin conexión: tu resultado se enviará en cuanto vuelva la red.',
+      arena_open: 'Ronda guardada: {n} toques, {b} bloques. Tu reto está abierto: verás el resultado cuando un jugador lo acepte.',
+      arena_closed_low: 'Muy pocos toques (al menos {n}): tu reto no se publica.', arena_closed_invalid: 'Tu ronda no se validó: tu reto no se publica.',
+      arena_win: '🏆 ¡Victoria! {me} toques contra {other}', arena_loss: 'Derrota: {me} toques contra {other}. ¡No pierdes nada!',
+      arena_tie: 'Empate: {me} toques cada uno. La ronda cuenta, sin recompensa.', arena_invalid: 'Tu ronda no se validó: ningún punto.',
       arena_low: 'Muy pocos toques para ganar (al menos {n}).', arena_void: 'No hay ganador en este duelo.',
-      arena_reward: '+{n} 🔮 fragmento(s)', arena_late: 'Se ha superado el plazo de envío.',
+      arena_reward: '+{n} 🔮 fragmento(s)', arena_late: 'El plazo de envío ha pasado.',
+      intro_title: '⚔️ ¡Llegan los duelos PvP!',
+      intro_text: 'Reta a otros jugadores en 3 rondas al día de 1, 2 y 3 minutos y gana hasta 6 fragmentos 🔮 al día. Juega tu ronda cuando quieras: tu rival jugará la suya más tarde, con los mismos bloques.',
+      intro_go: 'Ver los retos', intro_later: 'Más tarde',
       err: 'Acción imposible: {msg}',
     },
   };
+
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   function tr(key, vars = {}) {
     const d = TXT[_lang()] || TXT.en;
@@ -134,16 +162,30 @@ const DigPvp = (() => {
   let account = null;       // { id, username } ou null
   let state = null;         // dernier GET /api/pvp/state
   let enabled = false;      // le serveur ouvre le PvP à ce compte
-  let offset = 0;           // heure serveur − heure locale (ms), recalculée à chaque état
+  let offset = 0;           // heure serveur − heure locale (ms), recalculée à chaque réponse
   let pollTimer = null;
-  let lastActiveStatus = null;
-  let arena = null;         // { id, startPerf, durMs, taps, done, rec, opponent }
-  let submitting = new Set();
+  let arena = null;         // manche affichée
+  let introShown = false;
+  const submitting = new Set();
   let collecting = false;
 
   const serverNow = () => Date.now() + offset;
   const fmtDur = s => (s % 60 === 0 ? tr('min', { n: s / 60 }) : tr('sec', { n: s }));
-  const fmtLeft = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const fmtLeft = ms => {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    if (s >= 3600) return `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`;
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  /** Rejeu identique au serveur : `n` taps valides → blocs cassés et PV restants. */
+  function replay(cfg, n) {
+    let dmg = n * cfg.damage, broken = 0;
+    for (const b of cfg.blocks) {
+      if (dmg < b[1]) return { broken, hpLeft: b[1] - dmg };
+      dmg -= b[1]; broken++;
+    }
+    return { broken, hpLeft: 0 };
+  }
 
   // ── Journal persistant (IndexedDB, à défaut localStorage) ────────────────────
   const IDB_NAME = 'dig-pvp', STORE = 'journals', LS_PREFIX = 'dig_pvp_journal_';
@@ -187,7 +229,7 @@ const DigPvp = (() => {
     await new Promise(res => { try { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).delete(id); tx.oncomplete = res; tx.onerror = res; } catch (_) { res(); } });
   }
 
-  // ── Réseau ─────────────────────────────────────────────────────────────────
+  // ── Réseau (jamais pendant la manche) ─────────────────────────────────────
   async function call(method, url, body) {
     if (!deps.api) return { ok: false, status: 0, data: {} };
     const t0 = Date.now();
@@ -201,58 +243,69 @@ const DigPvp = (() => {
 
   async function refresh() {
     if (!account) { _disable(); return null; }
+    if (arena && arena.phase === 'play') { _schedule(); return state; }   // aucun appel pendant la manche
     const r = await call('GET', '/api/pvp/state');
     if (!r.ok) {
       if (r.status === 404 || r.status === 401) _disable();
+      else _schedule();
       return null;
     }
     enabled = true;
-    const prev = lastActiveStatus;
     state = r.data;
-    const act = state.active;
-    lastActiveStatus = act ? `${act.id}:${act.status}` : null;
-    if (act && act.status === 'accepted' && act.role === 'creator' && prev !== lastActiveStatus && prev && prev.startsWith(act.id)) {
-      deps.toast('⚔️', tr('notif_accepted', { name: act.opponent || '?' }), 'info');
-      _dot(true);
-    }
-    if (act && act.status === 'running' && !act.meSubmitted && (!arena || arena.id !== act.id)) {
-      const end = Date.parse(act.endAt);
-      if (serverNow() < end) { deps.toast('⚔️', tr('notif_start'), 'info'); openArena(act); }
-      else _resumeSubmit(act.id);
+    _notifyResults();
+    // Manche commencée sur cet appareil (journal local) : le temps court, on rouvre l'arène tout de suite
+    const p = state.playing;
+    if (p && p.myTurn && !arena) {
+      const rec = await jGet(p.id);
+      if (rec && rec.userId === account.id && !rec.done) openArena(p);
     }
     _renderEntry();
-    if (_modal && !_modal.hidden) render();
+    if (_modal && !_modal.hidden && !arena) render();
     if (state.pendingFragments > 0 && !arena) collect();
+    if (!state.introSeen && !introShown && !arena) _showIntro();
     _schedule();
     return state;
+  }
+
+  /**
+   * Résultat d'un de mes défis arrivé pendant mon absence (créateur) : une notification par duel, même après
+   * rechargement (identifiants déjà annoncés mémorisés dans ce navigateur). L'adversaire voit son résultat
+   * directement dans l'arène.
+   */
+  function _notifyResults() {
+    const key = `dig_pvp_notified_${account.id}`;
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) {}
+    if (!Array.isArray(seen)) seen = [];
+    let changed = false;
+    for (const h of state.history || []) {
+      if (h.role !== 'creator' || h.status !== 'finished' || seen.includes(h.id)) continue;
+      if (Date.parse(h.finishedAt) < serverNow() - 3 * 86_400_000) continue;
+      if (h.outcome === 'win' && h.fragments > 0) deps.toast('⚔️', tr('notif_win', { name: h.opponent || '?', n: h.fragments }), 'success');
+      else deps.toast('⚔️', tr('notif_result', { name: h.opponent || '?', out: tr(h.outcome || 'void') }), 'info');
+      _dot(true);
+      seen.push(h.id); changed = true;
+    }
+    if (changed) { try { localStorage.setItem(key, JSON.stringify(seen.slice(-50))); } catch (_) {} }
   }
 
   function _schedule() {
     clearTimeout(pollTimer);
     if (!enabled) return;
-    const act = state && state.active;
     const open = _modal && !_modal.hidden;
-    const delay = arena ? 4000 : act ? (open ? 2000 : 5000) : open ? 6000 : 60_000;
+    const delay = arena && arena.phase === 'play' ? 5000 : open ? 8000 : 60_000;
     pollTimer = setTimeout(refresh, delay);
   }
-
   function _disable() {
     enabled = false; state = null;
     clearTimeout(pollTimer);
     if (_entry) _entry.hidden = true;
     if (_modal) _modal.hidden = true;
+    if (_intro) _intro.hidden = true;
   }
 
-  async function act(method, url, body) {
-    const r = await call(method, url, body);
-    if (!r.ok) deps.toast('⚔️', tr('err', { msg: (r.data && r.data.error) || '—' }), 'warning');
-    await refresh();
-    return r;
-  }
-
-  // ── Bouton d'entrée et fenêtre ───────────────────────────────────────────────
-  let _entry = null, _modal = null, _body = null;
-
+  // ── Bouton d'entrée, fenêtre, popup de lancement ───────────────────────────
+  let _entry = null, _modal = null, _body = null, _intro = null;
   function _ensureDom() {
     if (_entry) return;
     _entry = document.createElement('button');
@@ -262,7 +315,6 @@ const DigPvp = (() => {
     _entry.addEventListener('click', e => { e.stopPropagation(); openModal(); });
     const host = document.getElementById('block-container') || document.body;
     host.appendChild(_entry);
-
     _modal = document.createElement('div');
     _modal.id = 'pvp-modal'; _modal.className = 'pvp-modal'; _modal.hidden = true;
     _modal.setAttribute('role', 'dialog'); _modal.setAttribute('aria-modal', 'true'); _modal.setAttribute('aria-labelledby', 'pvp-title');
@@ -270,39 +322,67 @@ const DigPvp = (() => {
     _body = _modal.querySelector('.pvp-body');
     _modal.querySelector('.pvp-close').addEventListener('click', closeModal);
     _modal.addEventListener('pointerdown', e => e.stopPropagation());
-    _modal.addEventListener('keydown', e => { if (e.key === 'Escape' && !arena) closeModal(); e.stopPropagation(); });
+    _modal.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); e.stopPropagation(); });
     document.body.appendChild(_modal);
   }
-
   function _dot(on) { const d = _entry && _entry.querySelector('.pvp-dot'); if (d) d.hidden = !on; }
   function _renderEntry() {
     _ensureDom();
     _entry.hidden = !enabled;
     _entry.querySelector('.pvp-entry-label').textContent = tr('entry');
     _entry.setAttribute('aria-label', tr('title')); _entry.title = tr('title');
-    const a = state && state.active;
-    if (a && (a.status === 'accepted' || a.status === 'running')) _dot(true);
-    else if (!(state && state.pendingFragments > 0)) _dot(false);
+    if (state && (state.playing || state.pendingFragments > 0)) _dot(true);
   }
-
   function openModal() {
     _ensureDom();
     _modal.hidden = false;
     _dot(false);
-    render();
+    if (arena) _renderArena(); else render();
     refresh();
     const c = _modal.querySelector('.pvp-close'); if (c) c.focus();
   }
   function closeModal() {
     if (!_modal) return;
+    // Pendant la manche, fermer la fenêtre n'arrête pas le temps : la manche continue et se termine seule
     _modal.hidden = true;
+    if (arena && arena.phase !== 'play') arena = null;
     const e = document.getElementById('btn-pvp'); if (e && !e.hidden) e.focus();
     _schedule();
   }
 
+  function _showIntro() {
+    introShown = true;
+    if (!document.body) return;
+    _intro = document.createElement('div');
+    _intro.className = 'pvp-modal pvp-intro'; _intro.id = 'pvp-intro';
+    _intro.setAttribute('role', 'dialog'); _intro.setAttribute('aria-modal', 'true'); _intro.setAttribute('aria-labelledby', 'pvp-intro-title');
+    const sheet = el('div', 'pvp-sheet pvp-intro-sheet');
+    const h = el('h2', null, tr('intro_title')); h.id = 'pvp-intro-title';
+    sheet.appendChild(h);
+    sheet.appendChild(el('p', 'pvp-line', tr('intro_text')));
+    const row = el('div', 'pvp-active');
+    const done = action => { call('POST', '/api/pvp/intro-seen', { action }); if (state) state.introSeen = true; _intro.remove(); _intro = null; };
+    row.appendChild(btn(tr('intro_go'), 'pvp-btn-primary', () => { done('open'); openModal(); }));
+    row.appendChild(btn(tr('intro_later'), 'pvp-btn-outline', () => done('close')));
+    sheet.appendChild(row);
+    _intro.appendChild(sheet);
+    _intro.addEventListener('pointerdown', e => e.stopPropagation());
+    _intro.addEventListener('keydown', e => { if (e.key === 'Escape') done('close'); e.stopPropagation(); });
+    document.body.appendChild(_intro);
+    const b = _intro.querySelector('.pvp-btn-primary'); if (b) b.focus();
+  }
+
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const btn = (text, cls, fn) => { const b = el('button', `pvp-btn ${cls || ''}`, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
-  const OUT_ICON = { win: '🏆', loss: '➖', tie: '🤝', absent: '⏱️', invalid: '⚠️', low_activity: '💤', void: '—' };
+  const OUT_ICON = { win: '🏆', loss: '➖', tie: '🤝', absent: '⏱️', invalid: '⚠️', low_activity: '💤', void: '—', unmatched: '⌛' };
+
+  async function act(method, url, body) {
+    const r = await call(method, url, body);
+    if (!r.ok) { deps.toast('⚔️', tr('err', { msg: (r.data && r.data.error) || '—' }), 'warning'); await refresh(); return r; }
+    if (r.data && r.data.duel && r.data.duel.myTurn) openArena(r.data.duel);
+    else await refresh();
+    return r;
+  }
 
   function render() {
     if (!_modal) return;
@@ -317,55 +397,59 @@ const DigPvp = (() => {
     sum.appendChild(el('p', 'pvp-line', tr('frags_today', { n: s.fragmentsToday, max: s.maxFragmentsPerDay })));
     const chips = el('div', 'pvp-tiers');
     for (const t of s.tiers) {
-      const c = el('span', `pvp-tier${t.done ? ' done' : ''}${s.next && s.next.index === t.index ? ' next' : ''}`, `${t.done ? '✓ ' : ''}${tr('tier', { d: fmtDur(t.durationS), r: t.reward })}`);
-      chips.appendChild(c);
+      chips.appendChild(el('span', `pvp-tier${t.done ? ' done' : ''}${s.next && s.next.index === t.index ? ' next' : ''}`,
+        `${t.done ? '✓ ' : ''}${tr('tier', { d: fmtDur(t.durationS), r: t.reward })}`));
     }
     sum.appendChild(chips);
-    if (s.next) sum.appendChild(el('p', 'pvp-line pvp-next', tr('next', { d: fmtDur(s.next.durationS), r: s.next.reward })));
-    else {
+    if (!s.next) {
       let when = '';
       try { when = new Date(Date.parse(s.nextResetAt) - offset).toLocaleTimeString(_lang(), { hour: '2-digit', minute: '2-digit' }); } catch (_) {}
       sum.appendChild(el('p', 'pvp-line pvp-next', tr('all_done', { when })));
     }
     _body.appendChild(sum);
-
     if (s.pendingFragments > 0) _body.appendChild(btn(tr('collect', { n: s.pendingFragments }), 'pvp-btn-primary pvp-collect', () => collect()));
 
-    const a = s.active;
     const box = el('div', 'pvp-active');
-    if (!s.eligible) {
+    const p = s.playing;
+    if (p && p.myTurn) {
+      box.appendChild(el('p', 'pvp-line pvp-strong', tr('playing', { d: fmtDur(p.durationS) })));
+      box.appendChild(btn(tr('resume'), 'pvp-btn-primary pvp-resume', () => openArena(p)));
+    } else if (!s.eligible) {
       box.appendChild(el('p', 'pvp-warn', s.blockedReason === 'antibot' ? tr('antibot') : tr('not_eligible', { n: s.minManualBlocks })));
-    } else if (a && a.status === 'open') {
-      box.appendChild(el('p', 'pvp-line', tr('waiting_opp', { t: fmtLeft(Date.parse(a.expiresAt) - serverNow()) })));
-      box.appendChild(btn(tr('cancel'), 'pvp-btn-outline', () => act('POST', `/api/pvp/duels/${a.id}/cancel`)));
-    } else if (a && a.status === 'accepted') {
-      const left = fmtLeft(Date.parse(a.readyDeadline) - serverNow());
-      if (a.meReady) box.appendChild(el('p', 'pvp-line', tr('ready_wait', { name: a.opponent, t: left })));
-      else {
-        box.appendChild(el('p', 'pvp-line pvp-strong', `${tr('accepted', { name: a.opponent })} (${left})`));
-        box.appendChild(el('p', 'pvp-line', tr('tier', { d: fmtDur(a.durationS), r: a.reward })));
-        box.appendChild(btn(tr('ready'), 'pvp-btn-primary', () => act('POST', `/api/pvp/duels/${a.id}/ready`)));
-      }
-      box.appendChild(btn(tr('decline'), 'pvp-btn-outline', () => act('POST', `/api/pvp/duels/${a.id}/cancel`)));
-    } else if (a && a.status === 'running') {
-      box.appendChild(el('p', 'pvp-line pvp-strong', tr('running', { name: a.opponent })));
-      box.appendChild(btn(tr('open_arena'), 'pvp-btn-primary', () => openArena(a)));
     } else if (s.next) {
-      box.appendChild(btn(tr('create'), 'pvp-btn-primary pvp-create', () => act('POST', '/api/pvp/challenges')));
+      box.appendChild(btn(tr('create', { d: fmtDur(s.next.durationS) }), 'pvp-btn-primary pvp-create', () => act('POST', '/api/pvp/challenges')));
+      box.appendChild(el('p', 'pvp-muted', `${tr('tier', { d: fmtDur(s.next.durationS), r: s.next.reward })} · ${tr('create_hint')}`));
     }
     _body.appendChild(box);
 
-    if (s.eligible && !a && s.next) {
+    if (s.eligible && !p && s.next) {
       _body.appendChild(el('h3', 'pvp-h3', tr('open_title')));
-      if (!s.open.length) _body.appendChild(el('p', 'pvp-muted', tr('open_none')));
+      if (!s.open.length) {
+        _body.appendChild(el('p', 'pvp-muted', tr('open_none')));
+        const others = Object.entries(s.openByTier || {}).filter(([t]) => Number(t) !== s.next.index).reduce((a, [, n]) => a + n, 0);
+        if (others) _body.appendChild(el('p', 'pvp-muted', tr('open_other', { n: others })));
+      }
       const ul = el('ul', 'pvp-list');
       for (const o of s.open) {
         const li = el('li', 'pvp-item');
         li.appendChild(el('span', 'pvp-who', `${o.creator} — ${tr('tier', { d: fmtDur(o.durationS), r: o.reward })}`));
-        li.appendChild(btn(tr('accept'), 'pvp-btn-primary pvp-btn-sm', () => act('POST', `/api/pvp/duels/${o.id}/accept`)));
+        li.appendChild(btn(tr('accept'), 'pvp-btn-primary pvp-btn-sm pvp-accept', () => act('POST', `/api/pvp/duels/${o.id}/accept`)));
         ul.appendChild(li);
       }
       _body.appendChild(ul);
+    }
+
+    if (s.waiting && s.waiting.length) {
+      _body.appendChild(el('h3', 'pvp-h3', tr('waiting_title')));
+      const wl = el('ul', 'pvp-list');
+      for (const w of s.waiting) {
+        const li = el('li', 'pvp-item pvp-waiting');
+        const line = w.status === 'open' ? tr('waiting_open', { t: fmtLeft(Date.parse(w.openUntil) - serverNow()) }) : tr('waiting_play', { name: w.opponent || '?' });
+        li.appendChild(el('span', 'pvp-who', `${fmtDur(w.durationS)} · ${line}`));
+        if (w.myScore != null) li.appendChild(el('span', 'pvp-muted', tr('my_score', { n: w.myScore, b: w.myBroken ?? 0 })));
+        wl.appendChild(li);
+      }
+      _body.appendChild(wl);
     }
 
     _body.appendChild(el('h3', 'pvp-h3', tr('history')));
@@ -373,86 +457,151 @@ const DigPvp = (() => {
     const hl = el('ul', 'pvp-list pvp-history');
     for (const h of s.history) {
       const li = el('li', 'pvp-item');
-      const out = h.outcome || 'pending';
-      const label = h.outcome ? tr(h.outcome) : tr('pending_res');
+      const out = h.outcome || 'void';
       const scores = h.myScore != null ? ` · ${h.myScore}${h.otherScore != null ? ` – ${h.otherScore}` : ''}` : '';
-      li.appendChild(el('span', `pvp-out pvp-out-${out}`, `${OUT_ICON[h.outcome] || '⏳'} ${label}`));
-      li.appendChild(el('span', 'pvp-who', `${tr('vs', { name: h.opponent || '?' })} · ${fmtDur(h.durationS)}${scores}${h.fragments ? ` · +${h.fragments} 🔮` : ''}`));
+      li.appendChild(el('span', `pvp-out pvp-out-${out}`, `${OUT_ICON[out] || '—'} ${tr(out)}`));
+      li.appendChild(el('span', 'pvp-who', `${tr('vs', { name: h.opponent || tr('nobody') })} · ${fmtDur(h.durationS)}${scores}${h.fragments ? ` · +${h.fragments} 🔮` : ''}`));
       hl.appendChild(li);
     }
     _body.appendChild(hl);
-
     const det = el('details', 'pvp-rules');
     det.appendChild(el('summary', null, tr('rules_title')));
-    det.appendChild(el('p', null, tr('rules')));
+    det.appendChild(el('p', null, tr('rules', { h: s.openTtlHours })));
     _body.appendChild(det);
   }
 
-  // ── Arène ────────────────────────────────────────────────────────────────────
-  let _raf = null, _flushT = null;
+  // ── Arène : minage local hors ligne ────────────────────────────────────────
+  let _raf = null, _flushT = null, _saveT = null;
+
+  /** Temps écoulé de la manche (ms), jamais en recul : max(mémorisé, horloge locale). */
+  function _elapsed() {
+    if (!arena) return 0;
+    const byPerf = performance.now() - arena.startPerf;
+    return Math.max(byPerf, arena.rec.elapsedMax || -Infinity);
+  }
 
   async function openArena(duel) {
     _ensureDom();
     if (arena && arena.id === duel.id) { _modal.hidden = false; _renderArena(); return; }
-    const startMs = Date.parse(duel.startAt), durMs = duel.durationS * 1000;
+    if (!duel.arena) { await refresh(); return; }
     let rec = await jGet(duel.id);
     if (!rec || rec.userId !== account.id) {
-      rec = { id: duel.id, userId: account.id, startAt: duel.startAt, durationS: duel.durationS, taps: [], submitted: false, opponent: duel.opponent };
+      // Début de manche (ou reprise sans journal, ex. autre appareil) : le temps part de la réservation serveur
+      const startEpoch = Date.now() + (Date.parse(duel.startedAt) + duel.arena.countdownMs - serverNow());
+      rec = { id: duel.id, userId: account.id, role: duel.role, durationS: duel.durationS, cfg: duel.arena,
+        startEpoch, elapsedMax: null, taps: [], done: false, submitted: false, opponent: duel.opponent, minWin: duel.minWinScore };
       await jPut(rec);
     }
-    if (rec.submitted || duel.meSubmitted) { arena = { id: duel.id, rec, durMs, startPerf: 0, done: true, phase: 'wait', opponent: duel.opponent }; }
-    else {
-      // Départ serveur → horloge monotone locale ; recalculé à la reprise (aucun temps rendu)
-      const startPerf = performance.now() + (startMs - serverNow());
-      arena = { id: duel.id, rec, durMs, startPerf, done: false, phase: 'play', opponent: duel.opponent };
-    }
+    const elapsed = Math.max(Date.now() - rec.startEpoch, rec.elapsedMax ?? -Infinity);
+    arena = { id: duel.id, rec, durMs: rec.durationS * 1000, startPerf: performance.now() - elapsed, phase: 'play', msg: '' };
+    _rebuildBlocks();
     _modal.hidden = false;
     _buildArena();
-    if (!arena.done) _tick(); else _afterSubmit();
+    if (rec.done || elapsed >= arena.durMs) { _finishPlay(); return; }
+    _tick();
+  }
+
+  /** Recalcule le bloc courant à partir du nombre de taps (même rejeu que le serveur). */
+  function _rebuildBlocks() {
+    const r = replay(arena.rec.cfg, arena.rec.taps.length);
+    arena.broken = r.broken; arena.hp = r.hpLeft; arena.last = arena.rec.taps.length ? arena.rec.taps[arena.rec.taps.length - 1] : -Infinity;
+  }
+
+  function _blockType(i) {
+    const b = arena.rec.cfg.blocks[i];
+    return b ? arena.rec.cfg.materials[b[0]] : null;
   }
 
   function _buildArena() {
     _body.textContent = '';
     const wrap = el('div', 'pvp-arena');
-    wrap.innerHTML = '<div class="pvp-arena-top"><div><span class="pvp-k"></span><strong class="pvp-time">0:00</strong></div>'
-      + '<div><span class="pvp-k"></span><strong class="pvp-score">0</strong></div></div>'
+    wrap.innerHTML = '<div class="pvp-arena-top">'
+      + '<div><span class="pvp-k"></span><strong class="pvp-time">0:00</strong></div>'
+      + '<div><span class="pvp-k"></span><strong class="pvp-score">0</strong></div>'
+      + '<div><span class="pvp-k"></span><strong class="pvp-broken">0</strong></div></div>'
       + '<p class="pvp-arena-msg" role="status" aria-live="polite"></p>'
-      + '<button type="button" class="pvp-tap" disabled></button>';
+      + '<button type="button" class="pvp-block" disabled><span class="pvp-block-icon" aria-hidden="true"></span><span class="pvp-block-name"></span>'
+      + '<span class="pvp-hp"><span class="pvp-hp-fill"></span></span></button>'
+      + '<p class="pvp-muted pvp-offline-ok"></p>';
     const ks = wrap.querySelectorAll('.pvp-k');
-    ks[0].textContent = `${tr('arena_time')} `; ks[1].textContent = `${tr('arena_score')} `;
-    const tap = wrap.querySelector('.pvp-tap');
-    tap.textContent = tr('arena_tap');
+    ks[0].textContent = `${tr('arena_time')} `; ks[1].textContent = `${tr('arena_score')} `; ks[2].textContent = `${tr('arena_blocks')} `;
+    wrap.querySelector('.pvp-offline-ok').textContent = tr('arena_offline_ok');
+    const tap = wrap.querySelector('.pvp-block');
+    tap.setAttribute('aria-label', tr('arena_tap'));
     tap.addEventListener('pointerdown', _onTap);
     tap.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); _onTap(e); } });
     tap.addEventListener('click', e => e.preventDefault());
     tap.addEventListener('contextmenu', e => e.preventDefault());
     _body.appendChild(wrap);
+    arena.shown = -1;
     _renderArena();
   }
 
-  function _onTap(e) {
-    if (!arena || arena.done || !e.isTrusted) return;
-    if (e.type === 'pointerdown' && e.button !== undefined && e.button !== 0) return;
-    e.preventDefault(); e.stopPropagation();
-    const t = Math.round(performance.now() - arena.startPerf);
-    if (t < 0 || t > arena.durMs) return;
-    arena.rec.taps.push(t);
-    _renderScore();
-    if (!_flushT) _flushT = setTimeout(() => { _flushT = null; if (arena) jPut(arena.rec); }, 400);
+  function _renderBlock() {
+    const blk = _body.querySelector('.pvp-block');
+    if (!blk || !arena) return;
+    const type = _blockType(arena.broken);
+    if (arena.shown !== arena.broken && type) {
+      arena.shown = arena.broken;
+      const icon = blk.querySelector('.pvp-block-icon');
+      try { if (typeof IconLibrary !== 'undefined') IconLibrary.render(icon, type); else icon.textContent = type.icon; } catch (_) { icon.textContent = type.icon; }
+      if (type.color) blk.style.background = type.color;
+      let name = '';
+      try { name = typeof Blocks !== 'undefined' ? Blocks.displayName(type) : ''; } catch (_) {}
+      blk.querySelector('.pvp-block-name').textContent = name || '';
+    }
+    const maxHp = (arena.rec.cfg.blocks[arena.broken] || [0, 1])[1];
+    blk.querySelector('.pvp-hp-fill').style.width = `${Math.max(0, Math.min(100, (arena.hp / maxHp) * 100))}%`;
   }
 
-  function _renderScore() { const s = _body.querySelector('.pvp-score'); if (s && arena) s.textContent = String(arena.rec.taps.length); }
+  function _onTap(e) {
+    if (!arena || arena.phase !== 'play' || !e.isTrusted) return;
+    if (e.type === 'pointerdown' && e.button !== undefined && e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const t = Math.round(_elapsed());
+    if (t < 0 || t > arena.durMs) return;
+    if (t - arena.last < arena.rec.cfg.minIntervalMs) return;   // rebond : un seul tap, comme le serveur
+    arena.last = t;
+    arena.rec.taps.push(t);
+    arena.hp -= arena.rec.cfg.damage;
+    if (arena.hp <= 0) {
+      arena.broken++;
+      const next = arena.rec.cfg.blocks[arena.broken];
+      arena.hp = next ? next[1] : 0;
+      const blk = _body.querySelector('.pvp-block');
+      if (blk) { blk.classList.remove('pvp-break'); void blk.offsetWidth; blk.classList.add('pvp-break'); }
+    } else {
+      const blk = _body.querySelector('.pvp-block');
+      if (blk) { blk.classList.remove('pvp-hit'); void blk.offsetWidth; blk.classList.add('pvp-hit'); }
+    }
+    _renderCounters();
+    _renderBlock();
+    if (!_flushT) _flushT = setTimeout(() => { _flushT = null; _save(); }, 400);
+  }
+
+  function _save() {
+    if (!arena) return Promise.resolve();
+    arena.rec.elapsedMax = Math.max(arena.rec.elapsedMax ?? -Infinity, Math.min(_elapsed(), arena.durMs));
+    return jPut(arena.rec);
+  }
+
+  function _renderCounters() {
+    const s = _body.querySelector('.pvp-score'), b = _body.querySelector('.pvp-broken');
+    if (s && arena) s.textContent = String(arena.rec.taps.length);
+    if (b && arena) b.textContent = String(arena.broken);
+  }
 
   function _renderArena() {
     if (!arena || !_body.querySelector('.pvp-arena')) { if (arena) _buildArena(); return; }
-    const now = performance.now() - arena.startPerf;
-    const tap = _body.querySelector('.pvp-tap');
+    const now = _elapsed();
+    const tap = _body.querySelector('.pvp-block');
     const msg = _body.querySelector('.pvp-arena-msg');
     const time = _body.querySelector('.pvp-time');
-    _renderScore();
+    _renderCounters();
+    _renderBlock();
     if (arena.phase === 'play') {
-      if (now < 0) { time.textContent = fmtLeft(arena.durMs); msg.textContent = `${tr('arena_get_ready')} ${Math.ceil(-now / 1000)}`; tap.disabled = true; }
-      else { time.textContent = fmtLeft(arena.durMs - now); msg.textContent = ''; tap.disabled = false; }
+      if (now < 0) { time.textContent = fmtLeft(arena.durMs); msg.textContent = tr('arena_get_ready', { n: Math.ceil(-now / 1000) }); tap.disabled = true; }
+      else { time.textContent = fmtLeft(arena.durMs - now); msg.textContent = tr('arena_tap'); tap.disabled = false; }
     } else {
       tap.disabled = true;
       time.textContent = '0:00';
@@ -463,46 +612,50 @@ const DigPvp = (() => {
   function _tick() {
     cancelAnimationFrame(_raf);
     const loop = () => {
-      if (!arena || arena.done) return;
-      const now = performance.now() - arena.startPerf;
-      if (now >= arena.durMs) { _finishPlay(); return; }
+      if (!arena || arena.phase !== 'play') return;
+      if (_elapsed() >= arena.durMs) { _finishPlay(); return; }
       if (!_modal.hidden) _renderArena();
       _raf = requestAnimationFrame(loop);
     };
     _raf = requestAnimationFrame(loop);
     // Onglet en arrière-plan : requestAnimationFrame est suspendu, le minuteur garantit la fin
     clearTimeout(arena.endT);
-    arena.endT = setTimeout(() => { if (arena && !arena.done) _finishPlay(); }, Math.max(0, arena.durMs - (performance.now() - arena.startPerf)) + 50);
+    arena.endT = setTimeout(() => { if (arena && arena.phase === 'play') _finishPlay(); }, Math.max(0, arena.durMs - _elapsed()) + 50);
+    clearInterval(_saveT);
+    _saveT = setInterval(() => { if (arena && arena.phase === 'play') _save(); else clearInterval(_saveT); }, 1000);
   }
 
   async function _finishPlay() {
-    if (!arena || arena.done) return;
-    arena.done = true; arena.phase = 'send'; arena.msg = tr('arena_sending');
-    cancelAnimationFrame(_raf); clearTimeout(arena.endT);
+    if (!arena || arena.phase !== 'play') return;
+    arena.phase = 'send'; arena.msg = tr('arena_sending');
+    cancelAnimationFrame(_raf); clearTimeout(arena.endT); clearInterval(_saveT);
     if (_flushT) { clearTimeout(_flushT); _flushT = null; }
+    arena.rec.done = true;
+    arena.rec.elapsedMax = arena.durMs;
     await jPut(arena.rec);
     _renderArena();
     _submit(arena.id);
   }
 
-  /** Envoi (et renvoi) du journal, idempotent, jusqu'à la limite d'envoi du serveur. */
+  /** Envoi (et renvoi) de la manche, idempotent, jusqu'à la limite d'envoi du serveur. */
   async function _submit(id, attempt = 0) {
     if (submitting.has(id) && attempt === 0) return;
     submitting.add(id);
     const rec = await jGet(id);
-    if (!rec || rec.submitted) { submitting.delete(id); if (arena && arena.id === id) _afterSubmit(); return; }
-    const r = await call('POST', `/api/pvp/duels/${id}/submit`, { taps: rec.taps });
+    if (!rec || rec.submitted) { submitting.delete(id); return; }
+    const r0 = replay(rec.cfg, rec.taps.length);
+    const r = await call('POST', `/api/pvp/duels/${id}/submit`, { taps: rec.taps, broken: r0.broken, hpLeft: r0.hpLeft });
     const code = r.data && r.data.code;
     if (r.ok || code === 'already_submitted') {
-      rec.submitted = true; await jPut(rec);
       submitting.delete(id);
-      if (arena && arena.id === id) _afterSubmit();
+      await jDel(id);
+      if (arena && arena.id === id) _afterSubmit(r.ok ? r.data.duel : null, rec);
       refresh();
       return;
     }
     if (code === 'too_late' || code === 'not_found' || code === 'invalid' || r.status === 404) {
       await jDel(id); submitting.delete(id);
-      if (arena && arena.id === id) { arena.phase = 'result'; arena.msg = tr('arena_late'); _renderArena(); }
+      if (arena && arena.id === id) { arena.phase = 'result'; arena.msg = tr('arena_late'); _renderArena(); _closeButton(); }
       return;
     }
     // Hors ligne, erreur serveur, trop tôt (horloges) : nouvel essai
@@ -510,46 +663,33 @@ const DigPvp = (() => {
     const wait = code === 'too_early' ? 1500 : Math.min(30_000, 2000 * 2 ** Math.min(attempt, 4));
     setTimeout(() => _submit(id, attempt + 1), wait);
   }
-  window.addEventListener('online', () => { jAll().then(list => list.filter(r => account && r.userId === account.id && !r.submitted).forEach(r => _submit(r.id))); });
+  window.addEventListener('online', () => { jAll().then(list => list.filter(r => account && r.userId === account.id && r.done && !r.submitted).forEach(r => _submit(r.id))); });
 
-  async function _resumeSubmit(id) {
-    const rec = await jGet(id);
-    if (rec && !rec.submitted) _submit(id);
-  }
-
-  function _afterSubmit() {
+  function _afterSubmit(d, rec) {
     if (!arena) return;
-    arena.done = true; arena.phase = 'wait';
-    arena.msg = tr('arena_wait', { n: arena.rec.taps.length, name: arena.opponent || '?' });
-    _renderArena();
-    _waitResult(arena.id);
-  }
-
-  async function _waitResult(id) {
-    if (!arena || arena.id !== id) return;
-    const r = await call('GET', `/api/pvp/duels/${id}`);
-    const d = r.ok && r.data.duel;
-    if (d && d.status === 'finished') { _showResult(d); return; }
-    setTimeout(() => _waitResult(id), 3000);
-  }
-
-  function _showResult(d) {
-    if (!arena || arena.id !== d.id) return;
     arena.phase = 'result';
-    const me = d.myScore ?? 0, other = d.otherScore ?? 0;
-    const minWin = d.minWinScore ?? d.durationS;
-    const msgs = {
-      win: tr('arena_win', { me, other }), loss: tr('arena_loss', { me, other }), tie: tr('arena_tie', { me }),
-      absent: tr('arena_absent'), invalid: tr('arena_invalid'), low_activity: tr('arena_low', { n: minWin }), void: tr('arena_void'),
-    };
-    arena.msg = (msgs[d.outcome] || msgs.void) + (d.fragments > 0 ? ` — ${tr('arena_reward', { n: d.fragments })}` : '');
+    const n = rec.taps.length, b = replay(rec.cfg, n).broken;
+    if (!d) arena.msg = tr('arena_open', { n, b });
+    else if (d.status === 'finished') {
+      const me = d.myScore ?? 0, other = d.otherScore ?? 0;
+      const msgs = {
+        win: tr('arena_win', { me, other }), loss: tr('arena_loss', { me, other }), tie: tr('arena_tie', { me }),
+        invalid: tr('arena_invalid'), low_activity: tr('arena_low', { n: d.minWinScore }), void: tr('arena_void'),
+      };
+      arena.msg = (msgs[d.outcome] || msgs.void) + (d.fragments > 0 ? ` — ${tr('arena_reward', { n: d.fragments })}` : '');
+      if (d.fragments > 0 && d.fragmentsStatus === 'pending') collect();   // versement tout de suite (crédit unique côté serveur)
+    } else if (d.status === 'expired') {
+      arena.msg = d.endReason === 'creator_invalid' ? tr('arena_closed_invalid') : tr('arena_closed_low', { n: d.minWinScore });
+    } else arena.msg = tr('arena_open', { n: d.myScore ?? n, b: d.myBroken ?? b });
     _renderArena();
-    jDel(d.id);
+    _closeButton();
+  }
+
+  function _closeButton() {
     const wrap = _body.querySelector('.pvp-arena');
     if (wrap && !wrap.querySelector('.pvp-arena-close')) {
       wrap.appendChild(btn(tr('close'), 'pvp-btn-primary pvp-arena-close', () => { arena = null; render(); refresh(); }));
     }
-    refresh();
   }
 
   // ── Fragments gagnés (versés par le serveur dans la sauvegarde) ──────────────
@@ -560,7 +700,6 @@ const DigPvp = (() => {
       const n = await deps.collect();
       if (n > 0) { deps.toast('🔮', tr('collected', { n }), 'success'); _dot(false); }
     } finally { collecting = false; }
-    if (state && state.pendingFragments > 0) refresh();   // bouton « Récupérer » à jour
   }
 
   // ── Cycle de vie ─────────────────────────────────────────────────────────────
@@ -572,22 +711,22 @@ const DigPvp = (() => {
     if (!account) { arena = null; _disable(); return; }
     await refresh();
     if (!enabled) return;
-    // Reprise après rechargement / coupure : journaux non envoyés de ce compte
+    // Reprise après rechargement / coupure : manches terminées non envoyées de ce compte
     const list = await jAll();
-    for (const r of list) if (r.userId === account.id && !r.submitted) {
-      const a = state && state.active;
-      if (a && a.id === r.id && a.status === 'running' && serverNow() < Date.parse(a.endAt)) continue;   // reprise par refresh → arène
+    for (const r of list) if (r.userId === account.id && !r.submitted && (r.done || Date.now() - r.startEpoch >= r.durationS * 1000)) {
+      if (arena && arena.id === r.id) continue;
+      r.done = true; await jPut(r);
       _submit(r.id);
     }
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && arena && !arena.done) jPut(arena.rec);
+    if (document.hidden && arena && arena.phase === 'play') _save();
     if (!document.hidden && enabled) refresh();
   });
-  window.addEventListener('pagehide', () => { if (arena && !arena.done) jPut(arena.rec); });
+  window.addEventListener('pagehide', () => { if (arena && arena.phase === 'play') _save(); });
   try { I18n.onLangChange(() => { if (enabled) { _renderEntry(); render(); } }); } catch (_) {}
 
-  return { init, onAccount, refresh, openModal, closeModal, tr, _txt: TXT, get enabled() { return enabled; } };
+  return { init, onAccount, refresh, openModal, closeModal, tr, replay, _txt: TXT, get enabled() { return enabled; } };
 })();
 if (typeof module !== 'undefined') module.exports = DigPvp;

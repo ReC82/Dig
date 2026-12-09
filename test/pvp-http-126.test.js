@@ -1,8 +1,9 @@
 /**
- * Duels PvP (#126) — routes HTTP et interface :
+ * Duels PvP ASYNCHRONES (#126) — routes HTTP et interface :
  * - drapeau OFF : toutes les routes joueur répondent 404 (API inaccessible), admin protégé, « on » sans GO refusé ;
- * - pilote : un compte non listé ne voit rien ; deux comptes pilotes font un duel complet (défi, acceptation,
- *   prêts, compte à rebours serveur, envoi du journal après la fin, rejeu idempotent, résultat) ;
+ * - pilote : un compte non listé ne voit rien ; le créateur joue sa manche puis se déconnecte ; l'adversaire se
+ *   connecte ENSUITE (jamais en même temps), relève le défi, reçoit la même arène sans le score du créateur ;
+ *   renvoi idempotent, résultat, popup de lancement mémorisée ;
  * - versement des fragments dans la sauvegarde une seule fois ; journal falsifié refusé ; vue admin ;
  * - interface : script et style chargés, textes FR/EN/NL/ES complets, rubrique du panel.
  * Lancer : npm test
@@ -14,8 +15,8 @@ const test   = require('node:test');
 const assert = require('node:assert');
 const crypto = require('crypto');
 const fs     = require('fs');
-const os     = require('os');
 const path   = require('path');
+const { makeTmpDir } = require('./helpers/tmp-dir');
 const { spawn } = require('child_process');
 
 const ROOT  = path.join(__dirname, '..');
@@ -34,6 +35,11 @@ function client() {
   };
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function replay(cfg, n) {
+  let dmg = n * cfg.damage, broken = 0;
+  for (const [, hp] of cfg.blocks) { if (dmg < hp) return { broken, hpLeft: hp - dmg }; dmg -= hp; broken++; }
+  return { broken, hpLeft: 0 };
+}
 function humanTaps(n, durS) {
   const out = []; const step = (durS * 1000 - 300) / n;
   for (let i = 0; i < n; i++) out.push(Math.round(100 + i * step + ((i * 37) % 11) * step * 0.05));
@@ -41,7 +47,7 @@ function humanTaps(n, durS) {
 }
 
 test('HTTP : OFF = API fermée ; pilote : duel complet, résultat serveur, fragment versé une fois', { timeout: 110_000 }, async () => {
-  const hdir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-pvp-126-http-'));
+  const hdir = makeTmpDir('dig-pvp-126-http-');
   const server = spawn(process.execPath, ['server/index.js'], { cwd: ROOT,
     env: { ...process.env, NODE_ENV: 'test', PORT, RATE_LIMIT: 'off', SESSIONS_DIR: path.join(hdir, 'sessions'), DB_FILE: path.join(hdir, 'http.sqlite'),
       ADMIN_SECRET: ADMIN, SESSION_SECRET: crypto.randomBytes(16).toString('hex') }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -61,7 +67,7 @@ test('HTTP : OFF = API fermée ; pilote : duel complet, résultat serveur, fragm
     }
 
     // OFF (défaut) : API joueur inaccessible, aucune distribution
-    for (const [m, u] of [['GET', '/api/pvp/state'], ['POST', '/api/pvp/challenges'], ['POST', '/api/pvp/collect'],
+    for (const [m, u] of [['GET', '/api/pvp/state'], ['POST', '/api/pvp/challenges'], ['POST', '/api/pvp/collect'], ['POST', '/api/pvp/intro-seen'],
       ['POST', `/api/pvp/duels/${'a'.repeat(24)}/accept`], ['POST', `/api/pvp/duels/${'a'.repeat(24)}/submit`]]) {
       const r = await a(m, u, m === 'GET' ? undefined : {});
       assert.strictEqual(r.status, 404, `${m} ${u} : ${JSON.stringify(r.body)}`);
@@ -80,40 +86,50 @@ test('HTTP : OFF = API fermée ; pilote : duel complet, résultat serveur, fragm
     assert.strictEqual((await c('GET', '/api/pvp/state')).status, 404, 'non pilote : rien');
     let st = await a('GET', '/api/pvp/state');
     assert.strictEqual(st.status, 200, JSON.stringify(st.body));
-    assert.deepStrictEqual([st.body.used, st.body.maxPerDay, st.body.next.durationS, st.body.next.reward], [0, 3, 10, 1]);
+    assert.deepStrictEqual([st.body.used, st.body.maxPerDay, st.body.next.durationS, st.body.next.reward, st.body.introSeen], [0, 3, 10, 1, false]);
+    // Popup de lancement : fermée une fois, mémorisée côté serveur
+    assert.strictEqual((await a('POST', '/api/pvp/intro-seen', { action: 'open' })).status, 200);
+    assert.strictEqual((await a('GET', '/api/pvp/state')).body.introSeen, true);
 
+    // Alice lance un défi et reçoit la configuration de SA manche (pas d'adversaire, pas de « prêt »)
     r = await a('POST', '/api/pvp/challenges');
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-    const id = r.body.duel.id;
-    assert.strictEqual(r.body.duel.status, 'open');
-    st = await b('GET', '/api/pvp/state');
-    assert.ok(st.body.open.some(o => o.id === id && o.creator === 'pvp_alice'));
-    assert.strictEqual((await b('POST', `/api/pvp/duels/${id}/accept`)).body.duel.status, 'accepted');
-    assert.strictEqual((await a('GET', '/api/pvp/state')).body.active.status, 'accepted', 'notification : le créateur voit l\'acceptation');
-    assert.strictEqual((await a('POST', `/api/pvp/duels/${id}/ready`)).body.duel.status, 'accepted');
-    assert.strictEqual((await a('GET', '/api/pvp/state')).body.used, 0, 'quota non consommé avant le départ');
-    r = await b('POST', `/api/pvp/duels/${id}/ready`);
-    const duel = r.body.duel;
-    assert.strictEqual(duel.status, 'running');
-    assert.strictEqual(duel.durationS, 10);
-    assert.strictEqual((await a('GET', '/api/pvp/state')).body.used, 1, 'quota réservé au départ');
-
-    // Envoi trop tôt refusé, puis après la fin (heure du serveur)
-    assert.strictEqual((await a('POST', `/api/pvp/duels/${id}/submit`, { taps: [100] })).body.code, 'too_early');
-    const wait = Date.parse(duel.endAt) - Date.parse(r.body.serverTime) + 300;
-    await sleep(Math.max(0, wait));
+    const duelA = r.body.duel, id = duelA.id;
+    assert.deepStrictEqual([duelA.status, duelA.myTurn, duelA.role, duelA.durationS], ['creator_play', true, 'creator', 10]);
+    assert.ok(duelA.arena && duelA.arena.damage === 1 && duelA.arena.blocks.reduce((t, x) => t + x[1], 0) >= 10 * 25, 'assez de PV pour la cadence maximale');
+    assert.strictEqual((await a('GET', '/api/pvp/state')).body.used, 1, 'quota réservé au lancement');
+    assert.strictEqual((await b('GET', '/api/pvp/state')).body.open.length, 0, 'pas encore publié');
     const tapsA = humanTaps(45, 10);
-    r = await a('POST', `/api/pvp/duels/${id}/submit`, { taps: tapsA, score: 99999 });
+    const rpA = replay(duelA.arena, 45);
+    assert.strictEqual((await a('POST', `/api/pvp/duels/${id}/submit`, { taps: tapsA, ...rpA })).body.code, 'too_early');
+    // La manche se joue hors ligne (aucun appel) ; envoi à la fin
+    await sleep(Math.max(0, Date.parse(duelA.startedAt) + 10_000 - 2_500 - Date.parse(r.body.serverTime)));
+    r = await a('POST', `/api/pvp/duels/${id}/submit`, { taps: tapsA, ...rpA, score: 99999 });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-    assert.deepStrictEqual([r.body.duel.meSubmitted, r.body.duel.otherSubmitted, r.body.duel.result], [true, false, null], 'en attente de l\'adversaire');
-    assert.strictEqual(r.body.duel.myScore, 45, 'score recompté par le serveur (le « score » envoyé est ignoré)');
-    assert.strictEqual((await a('POST', `/api/pvp/duels/${id}/submit`, { taps: tapsA })).status, 200, 'renvoi identique après coupure');
-    assert.strictEqual((await a('POST', `/api/pvp/duels/${id}/submit`, { taps: humanTaps(80, 10) })).body.code, 'already_submitted');
-    r = await b('POST', `/api/pvp/duels/${id}/submit`, { taps: humanTaps(30, 10) });
+    assert.deepStrictEqual([r.body.duel.status, r.body.duel.myScore, r.body.duel.myBroken, r.body.duel.arena], ['open', 45, rpA.broken, null],
+      'score recompté par le serveur (le « score » envoyé est ignoré), défi publié');
+    assert.strictEqual((await a('POST', `/api/pvp/duels/${id}/submit`, { taps: tapsA, ...rpA })).status, 200, 'renvoi identique après coupure');
+    assert.strictEqual((await a('POST', `/api/pvp/duels/${id}/submit`, { taps: humanTaps(80, 10), ...replay(duelA.arena, 80) })).body.code, 'already_submitted');
+    // Alice se déconnecte avant que Bob n'arrive : jamais connectés en même temps
+    assert.strictEqual((await a('POST', '/api/logout')).status, 200);
+
+    st = await b('GET', '/api/pvp/state');
+    const o = st.body.open.find(x => x.id === id);
+    assert.ok(o && o.creator === 'pvp_alice');
+    assert.ok(!JSON.stringify(st.body.open).includes('score'), 'aucun score dans la liste');
+    r = await b('POST', `/api/pvp/duels/${id}/accept`);
+    assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+    const duelB = r.body.duel;
+    assert.deepStrictEqual([duelB.status, duelB.myTurn, duelB.otherScore, duelB.result], ['opponent_play', true, null, null], 'score d\'Alice caché');
+    assert.deepStrictEqual(duelB.arena, duelA.arena, 'même arène, mêmes blocs, mêmes PV');
+    await sleep(Math.max(0, Date.parse(duelB.startedAt) + 10_000 - 2_500 - Date.parse(r.body.serverTime)));
+    r = await b('POST', `/api/pvp/duels/${id}/submit`, { taps: humanTaps(30, 10), ...replay(duelB.arena, 30) });
     assert.strictEqual(r.body.duel.status, 'finished');
     assert.deepStrictEqual([r.body.duel.outcome, r.body.duel.myScore, r.body.duel.otherScore, r.body.duel.fragments], ['loss', 30, 45, 0]);
+    // Alice revient plus tard : résultat et fragment en attente
+    assert.strictEqual((await a('POST', '/api/login', { username: 'pvp_alice', password: 'secret123' })).status, 200);
     r = await a('GET', `/api/pvp/duels/${id}`);
-    assert.deepStrictEqual([r.body.duel.outcome, r.body.duel.fragments, r.body.duel.fragmentsStatus], ['win', 1, 'pending']);
+    assert.deepStrictEqual([r.body.duel.outcome, r.body.duel.fragments, r.body.duel.fragmentsStatus, r.body.duel.otherScore], ['win', 1, 'pending', 30]);
 
     // Versement unique dans la sauvegarde
     r = await a('POST', '/api/pvp/collect', {});
@@ -122,7 +138,7 @@ test('HTTP : OFF = API fermée ; pilote : duel complet, résultat serveur, fragm
     assert.strictEqual((await a('POST', '/api/pvp/collect', {})).body.delivered, 0, 'crédit unique');
     assert.strictEqual((await b('POST', '/api/pvp/collect', {})).body.delivered, 0, 'défaite : rien');
     st = await a('GET', '/api/pvp/state');
-    assert.deepStrictEqual([st.body.used, st.body.fragmentsToday, st.body.next.durationS, st.body.history.length], [1, 1, 20, 1]);
+    assert.deepStrictEqual([st.body.used, st.body.fragmentsToday, st.body.next.durationS, st.body.history.length, st.body.history[0].outcome], [1, 1, 20, 1, 'win']);
 
     // Admin : diagnostic du duel ; journal falsifié refusé dans un 2e duel
     r = await admin('GET', '/api/admin/pvp');
@@ -147,12 +163,21 @@ test('interface : script, style, 4 langues complètes, bouton caché par défaut
   assert.ok(html.indexOf('js/pvp.js') < html.indexOf('js/main.js'), 'chargé avant main.js');
   const js = fs.readFileSync(path.join(ROOT, 'public/js/pvp.js'), 'utf8');
   const sandbox = {};
-  const txt = new Function('window', 'document', 'I18n', 'indexedDB', 'performance', 'localStorage',
-    `${js.replace(/if \(typeof module[^\n]*\n?$/, '')}\nreturn DigPvp._txt;`)(
+  const mod = new Function('window', 'document', 'I18n', 'indexedDB', 'performance', 'localStorage',
+    `${js.replace(/if \(typeof module[^\n]*\n?$/, '')}\nreturn DigPvp;`)(
     { addEventListener() {} }, { addEventListener() {}, hidden: false }, { getCurrent: () => 'fr', onLangChange() {} }, undefined, { now: () => 0 }, sandbox);
+  const txt = mod._txt;
+  // Rejeu du client identique au rejeu du serveur (blocs cassés / PV restants)
+  const pvpSrv = require('../server/pvpDuels');
+  const cfg = pvpSrv.buildArena(60, '0123456789abcdef');
+  for (const n of [0, 1, 2, 3, 17, 250, 900, 1499]) assert.deepStrictEqual(mod.replay(cfg, n), pvpSrv.replay(cfg, n), `rejeu ${n}`);
   const keys = Object.keys(txt.fr).sort();
   for (const l of ['en', 'nl', 'es']) assert.deepStrictEqual(Object.keys(txt[l]).sort(), keys, `textes complets (${l})`);
   assert.match(txt.fr.rules, /1 min \(1 🔮\), 2 min \(2 🔮\), 3 min \(3 🔮\)/);
+  for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(txt[l].intro_title && txt[l].intro_text && txt[l].intro_go, `popup de lancement (${l})`);
+  assert.match(js, /\/api\/pvp\/intro-seen/);
+  assert.match(js, /IconLibrary\.render/, 'vrais blocs du jeu (icônes du catalogue)');
+  assert.doesNotMatch(js, /\/ready|countdown commun/, 'aucun « prêt » ni départ commun');
   assert.match(js, /_entry\.hidden = true/, 'bouton caché tant que le serveur n\'ouvre pas le PvP');
   assert.match(js, /performance\.now\(\)/);
   assert.match(js, /indexedDB\.open/);

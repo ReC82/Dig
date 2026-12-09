@@ -2,6 +2,115 @@
 
 Lien : https://github.com/ReC82/Dig/issues/126 · Session DIGORCH du 08/12/2026 (soir).
 
+## Mise à jour du 09/12/2026 — duels ASYNCHRONES (suite à ta rectification du 09/12)
+
+> Cette section remplace la description du duel simultané (§2.3, §5 « Recette du PvP », §8) : défi, « prêt » commun et compte à rebours commun **n'existent plus**. Le reste (annonce en production, §2.1–2.2) est inchangé.
+
+### A. État réel
+- **Duels PvP asynchrones : développés et testés sur la branche `feature/126-duels-pvp` (PR brouillon #127). NON intégrés dans `develop`, NON déployés.** Ta consigne : aucune fusion ni mise en ligne avant ton GO explicite. Le drapeau reste OFF par défaut, routes joueur comprises (404).
+- Annonce 🔜 Bientôt : toujours en production depuis `128a7a0`, sans changement.
+- Production : inchangée par cette session (aucun déploiement, aucune donnée joueur touchée).
+- Classement : **Après lancement** (P1). Tes P0 restent prioritaires.
+
+### B. Ce que fait maintenant la branche (comportement visible)
+Exemple : Alice joue à 10 h, puis quitte le jeu ; Bob relève son défi à 15 h ; ils ne sont jamais connectés en même temps.
+
+1. **Lancer un défi** (⚔️ Duels → « Lancer un défi de 1 min ») :
+   - le serveur réserve tout de suite la manche du jour d'Alice (palier 1 : 60 s, 1 🔮) ;
+   - il fige une **configuration commune immuable** : la même suite de blocs du jeu (vraies icônes low poly du catalogue), les mêmes PV, une pioche standard de 1 dégât par tap ;
+   - il n'y a ni aléa, ni critique, ni bonus (pioche, VIP, reliques, collections), ni Auto-Dig, ni consommation de la réserve de pioche.
+2. **Manche d'Alice**, entièrement locale :
+   - compte à rebours de 3 s **sur son appareil**, puis 60 s de vrai minage : le bloc perd des PV, se casse, et le suivant arrive ;
+   - **aucun appel réseau pendant la manche** ; la connexion ne sert qu'à recevoir le défi et à envoyer le résultat ;
+   - le journal des taps est enregistré dans le navigateur (IndexedDB) ;
+   - un rechargement ou une mise en arrière-plan **ne rendent pas de temps** : le temps écoulé est mémorisé et ne recule jamais ;
+   - hors ligne, le résultat part tout seul au retour du réseau, jusqu'à **2 h** après le lancement.
+3. **Envoi de la manche d'Alice.** Le serveur recompte tout lui-même : taps, cadence, rafale, régularité, puis **rejeu déterministe des blocs cassés et des PV restants**. Ensuite :
+   - au moins 1 tap/s : le défi est **publié** pour **24 h** ;
+   - sinon, il n'est pas publié (pour qu'un complice ne puisse pas gagner sans effort) et n'apporte rien.
+4. **Bob relève le défi** (liste « Défis à relever », uniquement à son palier du jour) :
+   - l'acceptation est atomique : un seul adversaire possible ;
+   - la manche de Bob est réservée à ce moment-là ;
+   - il reçoit **exactement la même arène** et ne voit **jamais le score d'Alice** avant d'avoir envoyé sa propre manche.
+5. **Résultat** quand Bob envoie sa manche :
+   - le plus grand nombre de taps valides gagne : 1/2/3 🔮 au gagnant, 6 🔮 par jour au plus, versés **une seule fois** dans la sauvegarde ;
+   - égalité : manche comptée, sans récompense ;
+   - Bob n'envoie rien dans les 2 h : Alice gagne (si elle a fait au moins 1 tap/s) ;
+   - personne ne relève le défi en 24 h : défi fermé, « sans adversaire », sans gain ni perte.
+6. **Retour d'Alice.** Une notification « Duel contre Bob : Victoire / Défaite » s'affiche une fois, et ses fragments sont versés automatiquement.
+7. **Popup de lancement** « ⚔️ Les duels PvP sont arrivés ! » (FR/EN/NL/ES, tutoiement) :
+   - elle s'affiche **une seule fois par compte**, et seulement si le PvP est ouvert à ce compte (pilote ou actif) ;
+   - sa fermeture est mémorisée côté serveur, et le bouton « Voir les défis » ouvre la liste.
+8. **L'arène ne rapporte rien d'autre** que les fragments du gagnant : ni pièces, ni XP, ni profondeur, ni objets, ni mission, ni progression du classement. C'est ma proposition « absence de gains ordinaires » ; elle est appliquée.
+9. **Panel ⚔ Duels PvP** :
+   - état des manches et défis (manche du créateur / défi ouvert / manche de l'adversaire / terminé / fermé, avec la raison) ;
+   - pour chaque duel : graine de l'arène, score, blocs cassés et drapeaux de chaque manche, ainsi que le jour compté pour chaque joueur ;
+   - nombre de comptes qui ont vu la popup ;
+   - nouveau réglage « Défi ouvert pendant (h) » (1–72, 24 par défaut) ;
+   - garde « GO + note » inchangée.
+
+### C. Arbitrages documentés (à valider avant activation)
+| Sujet | Règle appliquée | Pourquoi |
+|---|---|---|
+| Quota | Réservé au **lancement** (créateur) et à l'**acceptation** (adversaire) ; clé (joueur, jour, palier) | Une manche réservée ne peut pas être rejouée ni contournée par le reset |
+| Jour compté | Celui de **chaque joueur** à sa réservation (Europe/Brussels) | Un défi lancé à 23 h 30 et relevé le lendemain compte la veille pour Alice et le jour même pour Bob ; plafond 6 🔮 par joueur et par jour |
+| Appariement | **Même palier** que le prochain du joueur (ordre 60 → 120 → 180 s, ta règle) | Barème et récompense identiques pour les deux |
+| Une manche à la fois | Impossible de lancer ou relever un défi tant qu'une manche n'est pas envoyée | Pas de manches parallèles |
+| Expiration défi ouvert | 24 h (réglable 1–72 h) ; fermé « sans adversaire », sans récompense | Assez long pour un petit groupe ; aucun gain en solo |
+| Envoi d'une manche | Au plus 2 h après la réservation (hors ligne compris) | Couvre une coupure réseau sans laisser un défi bloqué des jours |
+| Créateur < 1 tap/s ou journal refusé | Défi non publié | Empêche « je fais 0, mon complice gagne » |
+
+**Appariement avec ~5 joueurs (point faible à surveiller).** Un défi de palier 2 (180 s) ne trouve preneur qu'auprès d'un joueur qui joue sa **3e** manche du jour. Avec 5 joueurs, cela peut laisser des défis sans adversaire, surtout en fin de journée et aux paliers 2–3. Le panel affiche « fermé (sans adversaire) » pour mesurer ce cas pendant le pilote. Si c'est fréquent, l'option B (question 2) règle le problème sans changer les récompenses.
+
+### D. Tests (09/12)
+- `test/pvp-duels-126.test.js` : 14 tests, réécrits pour le mode asynchrone. Ils couvrent :
+  - deux joueurs jamais connectés en même temps (acceptation 5 h plus tard) ;
+  - le score du créateur caché à l'adversaire, une configuration identique pour les deux, le rejeu déterministe ;
+  - la triche sur les blocs refusée (`replay_mismatch`), le score falsifié ignoré, l'autoclicker régulier refusé ;
+  - une manche envoyée hors ligne 50 min plus tard, un renvoi idempotent, un envoi trop tôt ou trop tard ;
+  - le créateur absent, l'adversaire absent, l'égalité, un créateur sous le minimum, l'expiration à 24 h ;
+  - les 3 paliers 60/120/180 s et 1/2/3 🔮, le plafond, le reset à minuit Bruxelles, un défi d'hier relevé aujourd'hui ;
+  - le crédit unique, l'anti-bot, l'éligibilité, la popup unique, le journal en ajout seul.
+- `test/pvp-http-126.test.js` : routes réelles. Il vérifie :
+  - OFF = 404 partout ; un compte non pilote ne voit rien ;
+  - Alice joue puis **se déconnecte** avant que Bob arrive ; Bob ne voit aucun score et reçoit la même arène ;
+  - Alice revient et trouve sa victoire, 1 🔮 versé une seule fois ;
+  - côté interface : 4 langues complètes, popup présente, rejeu du client **identique** à celui du serveur.
+- **Navigateur (Chromium, serveur de test port 3101, base de test supprimée ensuite)** :
+  - PC 1280×900 (FR) : popup → défi → manche sur les vrais blocs (Grès, Terre meuble…) → rechargement en pleine manche (temps 0:06 avant, 0:02 après, aucun temps ajouté) → défi publié ;
+  - mobile 390×844 (ES), connecté **après** le départ d'Alice : défi relevé, manche jouée **sans réseau** (« Sin conexión… »), puis retour du réseau → « 🏆 ¡Victoria! 25 toques contra 16 — +1 🔮 » ; fragment versé une fois (`delivered`, sauvegarde +1) ;
+  - retour d'Alice sur PC : notification « Duel contre mob_bob : Défaite » et historique 16 – 25.
+- Suite complète : voir §3 ci-dessous et le commentaire du ticket (résultat sur le SHA poussé).
+
+### E. Décisions demandées (remplacent le §8)
+1. **GO pour fusionner la PR #127 et déployer avec le drapeau OFF**, puis ta recette en mode **pilote** sur 2 comptes (il n'existe pas d'environnement de recette) ?
+   - **Recommandation : oui**, puis un pilote de 2 à 4 comptes pendant quelques jours avant « Actif pour tous ».
+2. **Appariement des paliers** avec peu de joueurs :
+   - (A) même palier, dans l'ordre (appliqué, ta règle) ;
+   - (B) chaque palier une fois par jour, **dans l'ordre que le joueur veut** : un joueur à sa 1re manche peut relever un défi de 3 min ;
+   - **Recommandation : A pendant le pilote, puis B si le panel montre beaucoup de défis « sans adversaire ».**
+3. **Défi sans adversaire** : (a) rien pour le créateur (appliqué) ; (b) la récompense quand même.
+   - **Recommandation : (a)**, sinon on peut farmer des fragments en solo.
+4. **Durées** : défi ouvert 24 h, envoi d'une manche dans les 2 h.
+   - **Recommandation : garder.**
+5. **Arène sans aucun gain ordinaire** (ni pièces, ni XP, ni profondeur, ni objets, ni mission) : confirmes-tu ?
+   - **Recommandation : oui.**
+6. **Éligibilité** de 100 blocs manuels validés et **minimum** d'1 tap/s, qui vaut aussi pour publier un défi : inchangés.
+   - **Recommandation : garder.**
+
+### F. Risque résiduel
+Inchangé (§7) : un journal client reste falsifiable. Le gain est borné à 6 🔮 par compte et par jour. En plus :
+- une manche de créateur vide ou trop faible n'est plus publiée, ce qui ferme la voie « complice qui perd exprès sans jouer » ;
+- un client modifié qui annonce plus de blocs que ses taps est refusé par le rejeu.
+
+### G. Reste à réaliser
+- Après ton GO : fusion de la PR #127 dans `develop`, déploiement avec le drapeau OFF, passage en pilote par toi, puis recette.
+- Recette pilote (≈ 10 min, deux comptes, **pas besoin d'être connectés en même temps**) :
+  1. Compte A : ⚔️ Duels → la popup apparaît une fois → « Lancer un défi de 1 min » → mine les blocs 60 s → message « Ton défi est ouvert ». Ferme le jeu.
+  2. Plus tard, compte B (téléphone, tu peux couper le Wi-Fi pendant la manche) : relève le défi → le score de A n'apparaît nulle part → joue → rallume le réseau → résultat et éventuel +1 🔮.
+  3. Rouvre A : notification du résultat, historique, fragment versé une seule fois.
+- Changelog joueur : aucun pour l'instant (rien de visible en production). L'entrée sera faite à l'activation pour tous (📰 Actualités → « Livré → Nouveautés » sur l'annonce Bientôt).
+
 ## 1. État réel
 
 Le ticket est en deux parties, livrées séparément comme tu l'as demandé :

@@ -3,13 +3,12 @@
  * pvpRoutes.js — Routes HTTP des duels PvP (#126). Montées par index.js.
  *
  * Joueur (session d'un compte inscrit ; 404 `pvp_off` si le drapeau est OFF ou si le compte n'est pas pilote) :
- *   GET  /api/pvp/state                 état du jour, défi/duel actif, défis ouverts au même palier, historique
- *   GET  /api/pvp/duels/:id             un duel du joueur (attente du résultat)
- *   POST /api/pvp/challenges            lancer un défi ouvert
- *   POST /api/pvp/duels/:id/accept      accepter (atomique)
- *   POST /api/pvp/duels/:id/cancel      annuler / refuser avant le départ
- *   POST /api/pvp/duels/:id/ready       se déclarer prêt (départ + réservation du quota quand les deux le sont)
- *   POST /api/pvp/duels/:id/submit      { taps: number[] } journal final, idempotent
+ *   GET  /api/pvp/state                 état du jour, manche à jouer, défis en attente, défis ouverts au même palier, historique
+ *   GET  /api/pvp/duels/:id             un duel du joueur (configuration de l'arène si sa manche est à jouer)
+ *   POST /api/pvp/challenges            lancer un défi (réserve le quota, renvoie la configuration de la manche)
+ *   POST /api/pvp/duels/:id/accept      relever un défi ouvert (atomique, réserve le quota, même configuration)
+ *   POST /api/pvp/duels/:id/submit      { taps:number[], broken, hpLeft } fin de manche, idempotent
+ *   POST /api/pvp/intro-seen            { action: 'open'|'close' } popup de lancement fermée (une fois par compte)
  *   POST /api/pvp/collect               { controllerId } verse les fragments gagnés dans la sauvegarde
  * Admin : GET /api/admin/pvp, PUT /api/admin/pvp/settings.
  */
@@ -38,9 +37,8 @@ function register(app, { limit, requireAdmin, runTransaction, getUserSave, upser
   app.get('/api/pvp/duels/:id', limit.pvp, player('GET /api/pvp/duels/:id', (uid, req) => pvp.duelFor(uid, String(req.params.id))));
   app.post('/api/pvp/challenges', limit.pvp, player('POST /api/pvp/challenges', uid => view(uid, pvp.createChallenge(uid))));
   app.post('/api/pvp/duels/:id/accept', limit.pvp, player('POST accept', (uid, req) => view(uid, pvp.acceptChallenge(uid, String(req.params.id)))));
-  app.post('/api/pvp/duels/:id/cancel', limit.pvp, player('POST cancel', (uid, req) => view(uid, pvp.cancel(uid, String(req.params.id)))));
-  app.post('/api/pvp/duels/:id/ready', limit.pvp, player('POST ready', (uid, req) => view(uid, pvp.ready(uid, String(req.params.id)))));
-  app.post('/api/pvp/duels/:id/submit', limit.pvp, player('POST submit', (uid, req) => view(uid, pvp.submit(uid, String(req.params.id), req.body?.taps))));
+  app.post('/api/pvp/duels/:id/submit', limit.pvp, player('POST submit', (uid, req) => view(uid, pvp.submit(uid, String(req.params.id), req.body ?? {}))));
+  app.post('/api/pvp/intro-seen', limit.pvp, player('POST intro-seen', (uid, req) => pvp.markIntroSeen(uid, req.body?.action)));
 
   // Versement des fragments gagnés : lecture, crédit, révision et marquage dans UNE transaction (#100/#103/#104)
   app.post('/api/pvp/collect', limit.chest, (req, res) => {

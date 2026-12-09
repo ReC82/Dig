@@ -3774,7 +3774,7 @@
   </section>
 
   <section id="tab-pvp" class="tab-content hidden">
-    <!-- #126 : duels PvP quotidiens 1/2/3 min. Drapeau OFF par défaut ; « Actif pour tous » = GO écrit du propriétaire. -->
+    <!-- #126 : duels PvP quotidiens 1/2/3 min, ASYNCHRONES (chaque joueur joue sa manche quand il veut). Drapeau OFF par défaut ; « Actif pour tous » = GO écrit du propriétaire. -->
     <div class="section-header"><h2>⚔️ Duels PvP</h2></div>
     <div class="overview-card" id="pvp-card">
       <h3 class="overview-card-title">État</h3>
@@ -3785,7 +3785,7 @@
         <label>Note (décision du propriétaire)<br><input type="text" id="pvp-note" maxlength="300" style="min-width:16em" autocomplete="off"></label>
         <button class="btn btn-primary" id="btn-pvp-mode" type="button">Appliquer le mode</button>
       </div>
-      <p class="muted" style="font-size:0.8rem">« Actif pour tous » demande de taper <strong>GO</strong> et une note : à faire seulement après le GO écrit du propriétaire (#126). OFF = plus aucun défi, combat ni versement ; les gains en attente restent en attente.</p>
+      <p class="muted" style="font-size:0.8rem">« Actif pour tous » demande de taper <strong>GO</strong> et une note : à faire seulement après le GO écrit du propriétaire (#126). OFF = plus aucun défi, manche ni versement ; les gains en attente restent en attente.</p>
     </div>
     <div class="overview-card">
       <h3 class="overview-card-title">Barème et contrôles (appliqués aux NOUVEAUX défis seulement)</h3>
@@ -3797,6 +3797,7 @@
         <label>Cadence max. (taps/s moyens)<br><input type="number" id="pvp-maxcps" min="8" max="25" step="1" style="width:5em"></label>
         <label>Rafale max. (taps/s sur 5 s)<br><input type="number" id="pvp-burst" min="10" max="30" step="1" style="width:5em"></label>
         <label>Blocs manuels validés requis<br><input type="number" id="pvp-minblocks" min="0" max="100000" step="1" style="width:6em"></label>
+        <label>Défi ouvert pendant (h)<br><input type="number" id="pvp-openttl" min="1" max="72" step="1" style="width:5em"></label>
         <button class="btn" id="btn-pvp-save" type="button">Enregistrer</button>
       </div>
       <p class="muted" style="font-size:0.8rem" id="pvp-rules"></p>
@@ -3805,7 +3806,7 @@
     <div class="overview-card">
       <h3 class="overview-card-title">Duels récents (diagnostic)</h3>
       <p class="muted" style="font-size:0.8rem" id="pvp-days"></p>
-      <div style="overflow-x:auto"><table><thead><tr><th>Créé (UTC)</th><th>État</th><th>Palier</th><th>Participants (score · drapeaux · issue · 🔮)</th><th>Résultat</th></tr></thead><tbody id="pvp-recent"></tbody></table></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Créé (UTC)</th><th>État</th><th>Palier</th><th>Manches (score · blocs · drapeaux · issue · 🔮)</th><th>Résultat</th></tr></thead><tbody id="pvp-recent"></tbody></table></div>
       <details class="mb-fold"><summary>Journal (ajout seul)</summary><p class="muted" style="font-size:0.78rem" id="pvp-log"></p></details>
     </div>
   </section>
