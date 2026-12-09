@@ -29,7 +29,10 @@ Lien : https://github.com/ReC82/Dig/issues/126 · Session DIGORCH du 08/12/2026 
   - Les deux manches sont validées sans drapeau, chacune au-delà de 2 cycles complets, sur la même suite.
   - Le serveur trouve les mêmes blocs cassés que le client, puis il désigne le gagnant.
 - **Écran du joueur et serveur** : leurs rejeux sont identiques aux fins de cycle (cycle − 1, cycle, cycle + 1, 2 cycles, 3 cycles + 5, 4 505 taps).
-- Tests PvP : **18/18** (16 + 2 nouveaux). Suite complète sans fichier de clé IA (`HOME=$(mktemp -d) npm test`) : **1451/1451**. GitHub Actions : voir le commentaire GitHub du ticket.
+- Tests PvP : **18/18** (16 + 2 nouveaux). Suite complète sans fichier de clé IA (`HOME=$(mktemp -d) npm test`) : **1451/1451**. GitHub Actions sur `d61c538` (push) : **success au 2e passage** — https://github.com/ReC82/Dig/actions/runs/48360291295.
+  - Le 1er passage avait échoué sur `test/ranking-depth.test.js` (« HTTP : POST maxDepth=1e9… », réponse 401 au lieu de 200 sur une sauvegarde juste après l'inscription). Ce test ne concerne pas le PvP et n'est pas touché par ce changement ; il passe en local. Je l'ai relancé une seule fois, sans rien modifier, et il est passé.
+  - C'est donc probablement un test instable sur le runner GitHub, plus lent. Je le signale comme suite possible, hors du périmètre de ce ticket.
+  - Aucun run `pull_request` n'a été déclenché pour ce SHA.
 - Non fait : nouveau passage navigateur. Le changement d'écran se limite au calcul du bloc suivant (`blockAt`), qui est couvert par le test de parité avec le serveur.
 
 ### Décisions demandées
