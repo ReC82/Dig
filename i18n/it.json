@@ -1955,6 +1955,247 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "blk.auto_time": {
+   "text": "Solo Auto-Dig: blocco rotto in",
+   "src": "52876e7dbb17",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.auto_title": {
+   "text": "Auto-Dig (a parte)",
+   "src": "8f0f2a6de3e7",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.auto_total": {
+   "text": "Danni al secondo",
+   "src": "365c3dc4ec0f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.blunt": {
+   "text": "Piccone spuntato: colpo reale",
+   "src": "675158a0c4f6",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.boost_off": {
+   "text": "Boost temporaneo: nessuno",
+   "src": "422d02e6ffdc",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_base": {
+   "text": "Monete del blocco (senza bonus)",
+   "src": "3840790488ce",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_base_help": {
+   "text": "Valore del blocco a questa profondità, prima dei tuoi bonus.",
+   "src": "3a926b39b5ab",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_credited": {
+   "text": "Credito finale per questo blocco",
+   "src": "5ebe339b8509",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_expected": {
+   "text": "Ricompensa prevista",
+   "src": "759ce882dc02",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_expected_help": {
+   "text": "Monete principali + bonus collezione esatto. Il credito finale aggiunge subito i centesimi interi; una parte inferiore a 0,01 viene conservata per dopo.",
+   "src": "6f8e912069b9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_main": {
+   "text": "Monete principali (arrotondate per eccesso)",
+   "src": "63c6843ab00e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_mult_help": {
+   "text": "I moltiplicatori si moltiplicano tra loro: ognuno agisce sul risultato degli altri, quindi non ha una parte separata in monete.",
+   "src": "d7fa7c1b800d",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_part_one": {
+   "text": "≈ +{v} moneta su questo blocco",
+   "src": "15af432791b9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_pct": {
+   "text": "Bonus collezione (+{p} %)",
+   "src": "62990af30e09",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_raw": {
+   "text": "Con i tuoi moltiplicatori ({m})",
+   "src": "5bf339b47883",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.c_round_help": {
+   "text": "L'importo con i moltiplicatori è arrotondato alla moneta intera superiore.",
+   "src": "ec3372842432",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.coins_title": {
+   "text": "Monete di questo blocco",
+   "src": "b0b3d6ec1dd0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.day_off": {
+   "text": "Bonus del giorno: nessuno",
+   "src": "1368ce79de91",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.dmg_full": {
+   "text": "Totale del colpo",
+   "src": "07b749aed61e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.dmg_order": {
+   "text": "Ordine del calcolo: danni del livello del piccone + reliquie = danni del piccone, poi + ogni souvenir, trofeo e bonus Pioniere attivo su questo blocco. Tutto si somma, al centesimo, senza limite.",
+   "src": "cfb454a61c7e",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.dmg_title": {
+   "text": "Danni del tuo prossimo colpo a mano",
+   "src": "32e57caa6a64",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.footer": {
+   "text": "Stesso calcolo del gioco per questo blocco, aggiornato in diretta (blocco successivo, fine di un boost, potenziamento).",
+   "src": "e00ee43b196b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.gem": {
+   "text": "Gemma",
+   "src": "2ad493f53332",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.hits": {
+   "text": "Colpi a mano per romperlo",
+   "src": "353a9eb18afe",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.hits_est": {
+   "text": "Stima: la tua riserva di cariche finirà prima del blocco, poi il piccone spuntato colpisce a 1.",
+   "src": "729e5d79b256",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.hp": {
+   "text": "Punti vita",
+   "src": "6d7e49e299a9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.inactive": {
+   "text": {
+    "one": "{n} bonus non applicato qui",
+    "other": "{n} bonus non applicati qui"
+   },
+   "src": "f103f81969ce",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.no_coins": {
+   "text": "Questo blocco non dà monete.",
+   "src": "d98a872ac110",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.none": {
+   "text": "Nessun blocco per ora.",
+   "src": "47b5db1a3336",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.open_coins": {
+   "text": "Vedi il calcolo delle monete",
+   "src": "ff0481739fc3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.open_dmg": {
+   "text": "Vedi il calcolo dei danni",
+   "src": "039aeebeb8fa",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.per_block": {
+   "text": "/ blocco",
+   "src": "86e2507e7386",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.per_hit": {
+   "text": "/ colpo",
+   "src": "d10848cf5d67",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.title": {
+   "text": "Dettaglio del blocco",
+   "src": "10838e29d0c5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #133, relu)",
+   "at": "2026-12-09T21:57:19.057Z"
+  },
   "block.amethyste": {
    "text": "Ametista",
    "src": "0af7c453c9d3",

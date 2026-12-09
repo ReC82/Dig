@@ -279,7 +279,8 @@ test('affichage : exact par défaut (≤ 2 décimales), arrondi sur choix ; piè
     performance: { now: () => clock }, spawnFloatText: (txt, cls) => floats.push([txt, cls]), document: { hidden: true },
     GameState, Upgrades: { getRewardMultiplier: () => 1 } };
   vm.createContext(c);
-  vm.runInContext(`${fn.replace(/^if \(typeof setInterval.*$/m, '')}\nthis.coins = _souvenirCoins; this.float = _souvenirCoinFloat;`, c);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'public/js/blockTrace.js'), 'utf8'), c);   // #133 : calcul partagé
+  vm.runInContext(`${fn.replace(/^if \(typeof setInterval.*$/m, '')}\nthis.coins = _blockCoins; this.float = _souvenirCoinFloat;`, c);
   // base 10, +0,5 % = +0,05 : crédité tout de suite dans le solde (plus de réserve)
   let sc = c.coins(10, { id: 'pierre', category: 'pierre' });
   assert.deepStrictEqual({ cents: sc.cents, part: +sc.part.toFixed(4) }, { cents: 5, part: 0.05 });

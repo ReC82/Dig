@@ -740,42 +740,25 @@ function renderBlock() {
   // Pulsation critique
   elBlock.classList.toggle('hp-critical', ratio <= 0.25);
 
-  // Récompense : les coffres ont leur propre table de loot — on n'affiche pas de coins
-  let rewardHtml;
-  if (b.type.isChest) {
-    // Dérive les types de loot possibles depuis la table du coffre
-    const table  = Chests.TABLES[b.type.rarityKey] ?? Chests.TABLES.commun;
-    const ICONS  = { coins: '💰', relics: '🔮', boost: '⚡' };
-    const icons  = [...new Set(table.map(e => ICONS[e.type]))].filter(Boolean).join(' ');
-    rewardHtml   = `<span class="reward-chest">${icons} ${t('ui.chest_loot')}</span>`;
-  } else {
-    // Bloc normal : base × multiplicateurs actifs = total réel (#20)
-    const { base, factors, total } = Upgrades.getRewardBreakdown(b.reward, GameState.getCoinBoostMultiplier(), _dayBoostMult());
-    // Montants entiers en toutes lettres (séparateurs de milliers, jamais abrégés) ; en cas de
-    // manque de place, retour à la ligne entre deux facteurs, « = total » toujours d'un seul tenant.
-    const lang = I18n.getCurrent();
-    const coin = UiIcons.html('pieces', '💰');
-    if (factors.length > 0) {
-      const ICONS = { bag: '🎒', relic: '💛', event: '✨', boost: '⚡', day: '🎁' };
-      const fmt   = m => Number(m).toLocaleString(lang, { maximumFractionDigits: 3 });
-      rewardHtml = `<span class="reward-base">${coin} ${base.toLocaleString(lang)}</span>`
-                 + factors.map(f =>
-                     ` <span class="reward-factor reward-factor-${f.key}" title="${t('ui.reward_factor.' + f.key)}">`
-                   + `× ${ICONS[f.key]} ${fmt(f.mult)}</span>`).join('')
-                 + ` <span class="reward-result"><span class="reward-eq">=</span> <span class="reward-final">${coin} ${total.toLocaleString(lang)}</span></span>`;
-    } else {
-      rewardHtml = `<span class="reward-value">${coin} ${total.toLocaleString(lang)}</span>`;
-    }
-  }
-  elBlockReward.innerHTML = `${t('ui.reward_label')} : ${rewardHtml}`;
+  // Deux lignes compactes cliquables (#133, demande du propriétaire du 09/12) : dégâts du prochain coup et pièces
+  // de CE bloc (valeur réelle, gain par rapport à la base) ; le calcul complet est dans la fiche « Détail du bloc ».
+  // Coffre : ses récompenses viennent de sa table de loot (aucun calcul de pièces).
+  let rewardHtml = HudSheets.blockLinesHtml();
+  // Bloc festif (#103) : indication ajoutée sous les lignes
+  if (b.festiveId) rewardHtml += `<span class="festive-hint">${escapeHtml(t('festive.block_hint'))}`
+      + (Upgrades.getAutoDigDamage() > 0 ? ` ${escapeHtml(t('festive.autodig_hint'))}` : '') + '</span>';
+  // Réécrit seulement si le contenu change : garde le focus clavier sur une ligne et évite le clignotement
+  if (rewardHtml !== _blockLinesLast) { _blockLinesLast = rewardHtml; elBlockReward.innerHTML = rewardHtml; }
+  HudSheets.refresh();   // fiche « Détail du bloc » ouverte : suit le nouveau bloc, les PV et les bonus
   // Bloc festif (#103) : seulement s'il est relié à un bloc en attente côté serveur (jamais une promesse non payée)
-  const festive = !!b.festiveId;
-  elBlock.classList.toggle('is-festive', festive);
-  if (festive) {
-    elBlockReward.insertAdjacentHTML('beforeend', `<span class="festive-hint">${escapeHtml(t('festive.block_hint'))}`
-      + (Upgrades.getAutoDigDamage() > 0 ? ` ${escapeHtml(t('festive.autodig_hint'))}` : '') + '</span>');
-  }
+  elBlock.classList.toggle('is-festive', !!b.festiveId);
 }
+var _blockLinesLast = '';   // var : renderBlock peut être appelé avant cette ligne au démarrage
+// Lignes sous le bloc (#133) : ouvrent la fiche « Détail du bloc » sur la section touchée (délégation : le contenu est réécrit)
+elBlockReward.addEventListener('click', e => {
+  const btn = e.target.closest?.('[data-blk]');
+  if (btn) HudSheets.open('block', btn, btn.dataset.blk === 'coins' ? 'coins' : null);
+});
 
 // ── Rendu upgrades ────────────────────────────────────────────────────────────
 
@@ -1356,19 +1339,17 @@ function _dayBoostMult() {
 }
 
 /**
- * Pièces en plus d'un bloc détruit (bonus « % de pièces » des souvenirs et trophées, sans plafond de cumul) :
- * le gain combiné (Sac × reliques × boosts × bonus du jour × %) est calculé en UNE fois, puis converti en
- * millionièmes de pièce (#113) : les centimes atteints sont crédités tout de suite dans le solde
- * (10 + 1 % = 10,10), la fraction plus petite que 0,01 reste dans GameState.coinSub (sauvegardée) et
- * s'ajoute dès qu'elle atteint un centime. Jamais d'arrondi vers le haut, rien de perdu au F5.
- * @returns {{ part: number, cents: number }} gain calculé du bloc (pièces), centimes crédités maintenant
+ * Pièces d'un bloc détruit (#133) : calcul UNIQUE partagé avec la fiche « Détail du bloc » (BlockTrace.coinsNow) —
+ * principal = ⌈pièces du bloc × Sac × reliques × réglage × boost × bonus du jour⌉ (inchangé) ; part des bonus
+ * « % de pièces » (souvenirs et trophées, sans plafond de cumul) calculée en UNE fois sur le montant brut, convertie
+ * en millionièmes de pièce (#113) : les centimes atteints sont crédités tout de suite (10 + 1 % = 10,10), la
+ * fraction plus petite que 0,01 reste dans GameState.coinSub (sauvegardée). Jamais d'arrondi vers le haut de la part.
+ * @returns {{ main: number, part: number, cents: number }} pièces principales à créditer, part % calculée,
+ *   centimes de la part crédités maintenant
  */
-function _souvenirCoins(baseReward, type) {
-  const pct = MicroBonus.coinsPct(GameState.eventBonuses, { block: type, cap: GameState.eventBonusCaps.coinsPct });
-  if (!(pct > 0) || !(baseReward > 0)) return { part: 0, cents: 0 };
-  const day = typeof GameState.getDayBoostMultiplier === 'function' ? GameState.getDayBoostMultiplier() : 1;   // 🎁 #68
-  const part = baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * day * pct / 100;
-  return { part, cents: GameState.addMicroCoins(part * 1_000_000) };
+function _blockCoins(baseReward, type) {
+  const ct = BlockTrace.coinsNow(baseReward, type);
+  return { main: ct.main, part: ct.part, cents: ct.micro > 0 ? GameState.addMicroCoins(ct.micro) : 0 };
 }
 
 /**
@@ -7434,11 +7415,11 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
 
   } else {
     // ── Bloc normal ────────────────────────────────────────────────────────
-    const sc = _souvenirCoins(baseReward, type);
     // 🎁 Bonus du jour des missions (#68) : même chaîne que le boost ×2 (#47), jamais sur coffres, gemmes ni hors ligne
     // Gain principal inchangé (entier, #113 : ni barème ni arrondi modifiés) ; la part des souvenirs est déjà
-    // créditée au centime par _souvenirCoins (statistique « pièces gagnées » : pièces entières, sans perte)
-    const reward = Math.ceil(baseReward * Upgrades.getRewardMultiplier() * GameState.getCoinBoostMultiplier() * _dayBoostMult());
+    // créditée au centime par _blockCoins (statistique « pièces gagnées » : pièces entières, sans perte)
+    const sc = _blockCoins(baseReward, type);
+    const reward = sc.main;
     GameState.addCoins(reward);
     GameState.recordDestroy(reward + GameState.earnedFromCents(sc.cents), type);
 

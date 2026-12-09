@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-09-detail-du-bloc",
+  "ticket": 133,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔎",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Le détail de chaque bloc, en un clic",
+    "en": "Every block's details, in one tap",
+    "nl": "De details van elk blok, met één tik",
+    "es": "El detalle de cada bloque, en un toque"
+  },
+  "summaries": {
+    "fr": "Sous le bloc, deux lignes courtes montrent tes dégâts par coup et les pièces que ce bloc va te donner. Touche-les pour voir tous tes bonus, avec ce qui compte vraiment ici et ce qui ne compte pas encore.",
+    "en": "Under the block, two short lines show your damage per hit and the coins this block will give you. Tap them to see all your bonuses, with what really counts here and what doesn't yet.",
+    "nl": "Onder het blok tonen twee korte regels je schade per slag en de munten die dit blok je geeft. Tik erop om al je bonussen te zien, met wat hier echt meetelt en wat nog niet.",
+    "es": "Debajo del bloque, dos líneas cortas muestran tu daño por golpe y las monedas que te dará este bloque. Tócalas para ver todos tus bonus, con lo que cuenta de verdad aquí y lo que todavía no."
+  }
+}

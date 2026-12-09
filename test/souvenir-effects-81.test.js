@@ -165,6 +165,18 @@ test('joueur : un bonus par TYPE possédé, doubles sans effet, rien sans souven
   assert.deepStrictEqual(Object.keys(labels).sort(), [`${NOV.id}/${a.id}`, `${NOV.id}/${b.id}`].sort());
   assert.strictEqual(labels[`${NOV.id}/${a.id}`].names.fr, a.names.fr);
   assert.ok(labels[`${NOV.id}/${a.id}`].eventNames.fr && labels[`${NOV.id}/${a.id}`].icon);
+  // #133 : mois civil de l'événement à Bruxelles (début 01/11 00:00 → « 2026-11 », jamais le mois UTC 10)
+  assert.strictEqual(labels[`${NOV.id}/${a.id}`].month, '2026-11');
+  // #133 : image PUBLIÉE seulement (table #65), chemin validé ; sinon null (l'emoji est affiché)
+  conn().prepare('DELETE FROM monthly_event_item_images WHERE event_id = ?').run(NOV.id);
+  assert.strictEqual(se.labelsFor(se.forPlayer(uid).bonuses)[`${NOV.id}/${a.id}`].image, null);
+  const img = `/api/collections/images/${'a'.repeat(64)}.png`;
+  conn().prepare('INSERT INTO monthly_event_item_images (event_id, item_id, image) VALUES (?, ?, ?)').run(NOV.id, a.id, img);
+  conn().prepare('INSERT INTO monthly_event_item_images (event_id, item_id, image) VALUES (?, ?, ?)').run(NOV.id, b.id, 'javascript:alert(1)');
+  const l2 = se.labelsFor(se.forPlayer(uid).bonuses);
+  assert.strictEqual(l2[`${NOV.id}/${a.id}`].image, img);
+  assert.strictEqual(l2[`${NOV.id}/${b.id}`].image, null, 'chemin invalide jamais transmis');
+  conn().prepare('DELETE FROM monthly_event_item_images WHERE event_id = ?').run(NOV.id);
   assert.deepStrictEqual(se.labelsFor([]), {});
   assert.deepStrictEqual(se.labelsFor(se.forPlayer(null).bonuses), {});
   // Aucun souvenir, invité, événement test possédé : rien
@@ -227,7 +239,9 @@ test('serveur : borne anti-bot, route joueur, résumé /api/events ; jeu : entr�
   GS.coinsCents = 0; GS.coinSub = 0;
   const c2 = { MicroBonus, Math, Number, GameState: GS, Upgrades: { getRewardMultiplier: () => 1 }, document: { hidden: true } };
   vm.createContext(c2);
-  vm.runInContext(`${fn.replace(/^if \(typeof setInterval.*$/m, '')}\nthis.f = _souvenirCoins;`, c2);
+  // #133 : le calcul vit dans BlockTrace.coinsNow (partagé avec la fiche « Détail du bloc »), appelé par _blockCoins
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'public/js/blockTrace.js'), 'utf8'), c2);
+  vm.runInContext(`${fn.replace(/^if \(typeof setInterval.*$/m, '')}\nthis.f = _blockCoins;`, c2);
   let extra = 0;
   for (let k = 0; k < 1000; k++) extra += c2.f(5, { id: 'pierre', category: 'pierre' }).cents;
   assert.strictEqual(extra, 2500, '+0,5 % de 5 000 pièces = 25,00, jamais arrondi vers le haut à chaque bloc');
@@ -235,5 +249,9 @@ test('serveur : borne anti-bot, route joueur, résumé /api/events ; jeu : entr�
   assert.strictEqual(GS.coinSub, 0);
   assert.strictEqual(c2.f(0, { category: 'coffre' }).cents, 0);
   // #68 (06/12) : le bonus du jour des missions s'ajoute à la même chaîne (facteur distinct, commentaire possible)
-  assert.match(main, /const sc = _souvenirCoins\(baseReward, type\);\n(?:\s*\/\/[^\n]*\n)*\s+const reward = Math\.ceil\(baseReward \* Upgrades\.getRewardMultiplier\(\) \* GameState\.getCoinBoostMultiplier\(\) \* _dayBoostMult\(\)\);/);
+  // #133 : gain principal ET part % viennent du même calcul (BlockTrace.coins : ⌈base × Sac·relique·réglage × boost × jour⌉)
+  assert.match(main, /const sc = _blockCoins\(baseReward, type\);\n\s+const reward = sc\.main;/);
+  const bt = fs.readFileSync(path.join(ROOT, 'public/js/blockTrace.js'), 'utf8');
+  assert.match(bt, /const raw = base \* rewardMult \* boostMult \* dayMult;/);
+  assert.match(bt, /const main = Math\.ceil\(raw\);/);
 });

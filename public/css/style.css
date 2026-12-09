@@ -886,20 +886,27 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 
 #hp-text { font-size: 0.73rem; color: var(--muted); min-height: 1em; }
 
-/* ── Récompense bloc ────────────────────────── */
-#block-reward { font-size: 0.75rem; color: var(--muted); min-height: 1em; }
-#block-reward .reward-value     { color: var(--gold); font-weight: 700; }
-#block-reward .reward-base      { color: var(--muted); }
-#block-reward .reward-factor     { color: var(--text); font-weight: 600; white-space: nowrap; }
-#block-reward .reward-factor-boost { color: #fbbf24; }
-#block-reward .reward-eq         { color: var(--muted); }
-#block-reward .reward-base, #block-reward .reward-final { white-space: nowrap; }
-/* Grands nombres / plusieurs facteurs : le calcul passe à la ligne entre deux facteurs et « = total »
-   reste d'un seul tenant, jamais tronqué (#20) */
-#block-reward { max-width: 100%; overflow-wrap: anywhere; line-height: 1.35; }
-#block-reward .reward-result    { white-space: nowrap; }
-#block-reward .reward-final     { color: var(--gold); font-weight: 700; }
-#block-reward .reward-chest     { color: var(--text); font-style: italic; }
+/* ── Récompense bloc : deux lignes compactes cliquables (#133) ─ */
+#block-reward { font-size: 0.75rem; color: var(--muted); min-height: 1em; max-width: 100%; line-height: 1.35; }
+#block-reward .blk-lines { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#block-reward .blk-line {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 10px;
+  border: 1px solid var(--border, rgba(255,255,255,0.15)); border-radius: 999px;
+  background: rgba(255,255,255,0.04); color: var(--text); font: inherit; font-size: 0.78rem;
+  cursor: pointer; white-space: nowrap; max-width: 100%;
+}
+#block-reward .blk-line:hover, #block-reward .blk-line:focus-visible { background: rgba(255,255,255,0.1); }
+#block-reward .blk-line:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#block-reward .blk-v { font-weight: 700; }
+#block-reward .blk-line-coins .blk-v { color: var(--gold); }
+#block-reward .blk-u { color: var(--muted); }
+#block-reward .blk-gain { color: #4ade80; font-weight: 600; font-size: 0.72rem; }
+#block-reward .blk-tags { font-size: 0.72rem; }
+#block-reward .reward-chest     { color: var(--text); font-style: italic; white-space: normal; }
+#block-reward .festive-hint { display: block; margin-top: 3px; }
+/* Fiche « Détail du bloc » : image réelle d'un objet, sources inactives atténuées */
+.hud-item-img { width: 28px; height: 28px; object-fit: contain; display: block; margin: 0 auto; }
+.hud-row-off .hud-row-l { opacity: 0.75; }
 
 /* ── Bouton pub récompensée ─────────────────── */
 #bonus-zone {

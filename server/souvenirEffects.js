@@ -264,11 +264,30 @@ function labelsFor(bonuses) {
         const k = `${ev.id}/${it.id}`;
         if (!keys.has(k)) continue;
         evNames ??= _json(ev.names, {});
-        out[k] = { icon: String(it.icon || '🎁').slice(0, 16), names: _json(it.names, {}), eventIcon: String(ev.icon || '🎉').slice(0, 16), eventNames: evNames };
+        out[k] = { icon: String(it.icon || '🎁').slice(0, 16), names: _json(it.names, {}), eventIcon: String(ev.icon || '🎉').slice(0, 16), eventNames: evNames,
+          // #133 : mois de l'événement (AAAA-MM, date de début) et image PUBLIÉE de l'objet (jamais celle du brouillon)
+          month: _eventMonth(ev.starts_at),
+          image: _publishedImage(ev.id, it.id) };
       }
     }
   } catch (_) { /* tables absentes : la fiche retombe sur la description de l'effet */ }
   return out;
+}
+
+/** Mois civil d'un événement à Bruxelles (AAAA-MM) : 2026-11-30T23:01Z → 2026-12 ; null si date illisible. */
+function _eventMonth(startsAt) {
+  const ms = Date.parse(String(startsAt || ''));
+  if (!Number.isFinite(ms)) return null;
+  try { return MicroBonus.brusselsDay(ms).ymd.slice(0, 7); } catch (_) { return null; }
+}
+
+/** Image publiée d'un souvenir (#65, table monthly_event_item_images) : chemin du site, ou null (emoji). */
+const _IMG_RE = /^\/(api\/collections\/images\/[0-9a-f]{64}\.(png|jpg|webp)|media\/icons\/[a-f0-9]{16}\.webp)$/;
+function _publishedImage(eventId, itemId) {
+  try {
+    const r = conn().prepare('SELECT image FROM monthly_event_item_images WHERE event_id = ? AND item_id = ?').get(eventId, itemId);
+    return r && typeof r.image === 'string' && _IMG_RE.test(r.image) ? r.image : null;
+  } catch (_) { return null; }
 }
 
 function _pioneerBonuses(userId) {
