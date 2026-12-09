@@ -587,6 +587,7 @@ const ADM_NAV = [
   { id: 'missions',        group: 'game',        order: 50, icon: '🎯', label: 'Missions quotidiennes',    keywords: 'quêtes journalières',                           load: () => loadMissions() },
   { id: 'pvp',             group: 'game',        order: 55, icon: '⚔', label: 'Duels PvP',                keywords: 'pvp duel combat arène fragments quotidien pilote go', load: () => loadPvpAdmin() },
   { id: 'previews',        group: 'game',        order: 57, icon: '🧪', label: 'Avant-premières',          keywords: 'aperçu privé preview sandbox bac à sable pilote lody test reset injection', load: () => loadPreviewsAdmin() },
+  { id: 'vip',             group: 'game',        order: 59, icon: '👑', label: 'Pass VIP',                 keywords: 'vip abonnement pass droits jours parrainage filleul avantages confort étude attribution révocation', load: () => loadVipAdmin() },
   { id: 'monuments',       group: 'game',        order: 58, icon: '🎅', label: 'Monuments',                keywords: 'inventaire matériaux monument père noël dons contributions galerie recette communauté', load: () => loadMonumentsAdmin() },
   { id: 'economy',         group: 'game',        order: 60, icon: '💰', label: 'Économie',                 keywords: 'gemmes barèmes',                                load: () => { loadEconomy(); loadGemLedger(); loadEconomyRules(); loadGemShop(); loadFragmentPack(); },
     subs: [
@@ -616,6 +617,8 @@ const ADM_NAV = [
 function loadPvpAdmin() { if (typeof pvpAdminLoad === 'function') pvpAdminLoad(); }
 /** Avant-premières privées (#131) : la rubrique vit dans previews-admin.js (chargé après admin.js). */
 function loadPreviewsAdmin() { if (typeof previewsAdminLoad === 'function') previewsAdminLoad(); }
+/** Pass VIP (#130) : la rubrique vit dans vip-admin.js (chargé après admin.js). */
+function loadVipAdmin() { if (typeof vipAdminLoad === 'function') vipAdminLoad(); }
 /** Inventaire et monuments (#132) : la rubrique vit dans monuments-admin.js (chargé après admin.js). */
 function loadMonumentsAdmin() { if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad(); }
 const ADM_NAV_DEFAULT = 'seasons';   // rubrique affichée sans fragment d'URL (inchangée)

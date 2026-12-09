@@ -211,7 +211,9 @@ function renderPickaxe(c) {
     const fake = { hidden: true, innerHTML: '', textContent: '', scrollTop: 0, querySelectorAll: () => [], querySelector: () => null, contains: () => false, addEventListener() {}, focus() {} };
     document.getElementById = () => fake; document.querySelector = () => null; document.addEventListener = () => {}; document.removeEventListener = () => {};
     document.activeElement = null;
-    HudSheets.open('pickaxe'); const h = fake.innerHTML; HudSheets.close(); return h;
+    // Jour figé (dimanche 06/12) : sans cela, le rendu dépend du jour réel (bonus « les jeudis » actifs le jeudi).
+    const realNow = Date.now; Date.now = () => ${Date.parse('2026-12-06T11:00:00Z')};
+    try { HudSheets.open('pickaxe'); const h = fake.innerHTML; HudSheets.close(); return h; } finally { Date.now = realNow; }
   })()`, Object.assign(c, { history: { pushState() {}, state: null, back() {} }, window: { addEventListener() {}, removeEventListener() {} },
     setInterval: () => 1, clearInterval() {} }));
 }

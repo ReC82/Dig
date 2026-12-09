@@ -54,6 +54,12 @@ const FEATURES = {
     items: 'block',
     description: 'Stock de matériaux et dons aux monuments, en bac à sable tant que la fonctionnalité n\'est pas publique.',
   },
+  vip_pass: {
+    label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
+    ticket: 130,
+    items: 'none',
+    description: 'Registre des droits VIP temporaires (jours cumulables, sans renouvellement automatique). En privé/pilote : droits de TEST seulement (rubrique 👑 VIP). Aucun paiement, aucun avantage de jeu.',
+  },
 };
 
 /**
@@ -246,6 +252,7 @@ function _blockTypes() {
 }
 function _checkItem(k, item) {
   const it = String(item ?? '').trim();
+  if (FEATURES[k].items === 'none') throw new PreviewError(400, 'Cette avant-première n\'a pas de stock de test.', 'no_items');
   if (!ITEM_RE.test(it)) throw new PreviewError(400, 'Article invalide (lettres minuscules, chiffres, _ . : -).', 'bad_item');
   if (FEATURES[k].items === 'block' && !_blockTypes().has(it)) throw new PreviewError(400, `Article inconnu du catalogue de blocs : « ${it} ».`, 'unknown_item');
   return it;
