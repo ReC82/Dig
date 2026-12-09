@@ -3791,6 +3791,54 @@
     </div>
   </section>
 
+  <section id="tab-vip" class="tab-content hidden">
+    <!-- #130 : Pass VIP facultatif — architecture isolée, aucun paiement, aucun avantage branché ; visibilité par l'avant-première « vip_pass ». -->
+    <div class="section-header"><h2>👑 Pass VIP</h2></div>
+    <div class="overview-card">
+      <p class="muted" style="font-size:0.85rem">Registre serveur des <strong>droits VIP temporaires</strong> : chaque attribution ajoute des jours, qui se <strong>cumulent</strong> et <strong>prolongent</strong> la période en cours, <strong>sans renouvellement automatique</strong>. Aucun paiement n'est branché et <strong>aucun avantage de jeu n'est appliqué</strong> (catalogue d'étude ci-dessous). Qui est concerné dépend de l'avant-première « vip_pass » (🧪 Avant-premières) : en privé/pilote, les attributions sont des droits de <strong>TEST</strong> (effacés par la réinitialisation du bac à sable) ; en public, des droits réels (GO exigé).</p>
+      <p id="vip-status" class="contest-banner"></p>
+      <p id="vip-msg" class="hidden"></p>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Attribuer des jours (manuel)</h3>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>ID du compte<br><input id="vip-grant-user" type="number" min="1" style="width:7em" autocomplete="off"></label>
+        <label>Jours<br><input id="vip-grant-days" type="number" min="1" max="365" value="7" style="width:5em"></label>
+        <label>Source<br><select id="vip-grant-source"><option value="admin">Attribution manuelle</option><option value="compensation">Compensation</option></select></label>
+        <label>Note (raison)<br><input id="vip-grant-note" type="text" maxlength="300" style="min-width:14em" autocomplete="off"></label>
+        <label>GO (droit réel seulement)<br><input id="vip-grant-go" type="text" maxlength="4" style="width:4em" autocomplete="off" placeholder="GO"></label>
+        <button class="btn btn-primary" id="vip-grant-btn" type="button">Attribuer</button>
+      </div>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Récompense VIP du parrainage (#99 réutilisé, fragments inchangés)</h3>
+      <p id="vip-ref-enabled" class="contest-banner"></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Jours au parrain / filleul validé<br><input id="vip-referrer-days" type="number" min="0" max="31" style="width:5em"></label>
+        <label>Jours au filleul<br><input id="vip-referee-days" type="number" min="0" max="31" style="width:5em"></label>
+        <label>Filleuls récompensés à vie / parrain<br><input id="vip-max-rewarded" type="number" min="0" max="50" style="width:5em"></label>
+        <label>Blocs manuels validés du filleul<br><input id="vip-activation" type="number" min="10" max="100000" style="width:7em"></label>
+        <label>Jours restants cumulés max<br><input id="vip-max-banked" type="number" min="7" max="730" style="width:6em"></label>
+        <label>Jours max par attribution manuelle<br><input id="vip-max-grant" type="number" min="1" max="365" style="width:6em"></label>
+      </div>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+        <label>État<br><select id="vip-ref-toggle"><option value="">inchangé</option><option value="on">Activer (GO)</option><option value="off">Désactiver</option></select></label>
+        <label>GO<br><input id="vip-go" type="text" maxlength="4" style="width:4em" autocomplete="off" placeholder="GO"></label>
+        <label>Note (décision)<br><input id="vip-note" type="text" maxlength="300" style="min-width:14em" autocomplete="off"></label>
+        <button class="btn btn-primary" id="vip-save" type="button">Enregistrer</button>
+      </div>
+      <p id="vip-retro" class="muted" style="font-size:0.8rem"></p>
+    </div>
+    <div class="overview-card">
+      <details class="mb-fold"><summary>Catalogue d'étude des avantages (rien n'est branché)</summary><div style="overflow-x:auto"><table><thead><tr><th>Avantage</th><th>Statut</th><th>Effet classement</th><th>Branché</th><th>Note</th></tr></thead><tbody id="vip-benefits"></tbody></table></div></details>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Attributions récentes</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Compte</th><th>Source</th><th>Durée</th><th>Note</th><th></th></tr></thead><tbody id="vip-grants"></tbody></table></div>
+      <details class="mb-fold"><summary>Journal (ajout seul)</summary><p id="vip-audit" class="muted" style="font-size:0.8rem"></p></details>
+    </div>
+  </section>
+
   <section id="tab-monuments" class="tab-content hidden">
     <!-- #132 : inventaire permanent et monuments communautaires ; visibles seulement via l'avant-première (rubrique 🧪) tant qu'elle n'est pas publique. -->
     <div class="section-header"><h2>🎅 Monuments</h2></div>
@@ -4367,6 +4415,7 @@
 <script src="admin-ux.js"></script>
 <script src="pvp-admin.js"></script>
 <script src="previews-admin.js"></script>
+<script src="vip-admin.js"></script>
 <script src="monuments-admin.js"></script>
 </body>
 </html>

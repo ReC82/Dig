@@ -102,6 +102,7 @@ const dailyLogin = require('./dailyLogin');
 const festive = require('./festive');
 const pvpDuels = require('./pvpDuels');   // duels PvP quotidiens (#126) : drapeau OFF par défaut, GO du propriétaire
 const previews = require('./previews');
+const vip = require('./vip');               // Pass VIP facultatif : registre des droits, tout OFF, aucun avantage branché (#130)
 const monuments = require('./monuments');   // inventaire permanent et monuments communautaires, sur le cadre #131 (#132)   // avant-premières privées par compte, bac à sable isolé (#131)
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
@@ -636,6 +637,9 @@ app.post('/api/me/save', limit.save, (req, res) => {
     // Parrainage (#99) : filleul actif (blocs manuels validés ci-dessus) → crédit du parrain, une seule fois
     try { referral.onSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] parrainage', err.message); }
+    // Pass VIP (#130) : récompense VIP du parrainage, une seule fois par parrainage — inerte tant qu'elle est OFF (défaut)
+    try { vip.onSave(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] vip', err.message); }
     // Pionnier de l'Early Access (#119) : blocs manuels validés ci-dessus → statut unique (badge notifié juste après)
     let pioneerNew = null;
     try { pioneerNew = earlyAccess.evaluate(req.session.userId); }
@@ -3065,6 +3069,8 @@ require('./pvpRoutes').register(app, { limit, requireAdmin, runTransaction, getU
 require('./previewRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, pvpSettings: () => pvpDuels.settings() });
 // Inventaire permanent et monuments communautaires (#132) : mêmes gardes d'accès que l'avant-première (404 sinon)
 require('./monumentRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
+// Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché
+require('./vipRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 
 app.get('/api/festive/config', limit.news, (_req, res) => {
   try { res.set('Cache-Control', 'no-cache'); res.json(festive.publicConfig()); }
@@ -3674,6 +3680,7 @@ referral.init();                 // parrainage bêta (#99) : tables en ajout seu
 adminResetLink.init();           // liens personnels de réinitialisation générés par l'admin (#125) : table en ajout seul
 pvpDuels.init();                 // duels PvP (#126) : tables en ajout seul, drapeau OFF par défaut (GO du propriétaire)
 previews.init();                 // avant-premières (#131) : tables preview_* en ajout seul, tout OFF par défaut
+vip.init();                      // Pass VIP (#130) : tables vip_* en ajout seul, récompense parrainage OFF, aucun avantage branché
 monuments.init();                // inventaire et monuments (#132) : tables en ajout seul, 3 Pères Noël en avant-première, rien de public
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
