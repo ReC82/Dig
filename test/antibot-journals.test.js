@@ -11,13 +11,14 @@
 'use strict';
 
 const test   = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert = require('node:assert');
 const fs     = require('fs');
 const os     = require('os');
 const path   = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const dir  = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-antibot-journals-'));
+const dir  = makeTmpDir('dig-antibot-journals-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 delete process.env.ANTIBOT;
 

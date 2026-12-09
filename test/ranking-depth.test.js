@@ -7,6 +7,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const Database = require('better-sqlite3');
 const crypto   = require('crypto');
@@ -19,7 +20,7 @@ const ROOT = path.join(__dirname, '..');
 const PORT = process.env.DIG_TEST_PORT_RANKING || '3110';
 const BASE = `http://127.0.0.1:${PORT}`;
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-ranking-test-'));
+const dir = makeTmpDir('dig-ranking-test-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
 const db      = require('../server/db');

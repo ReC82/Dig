@@ -9,6 +9,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -82,7 +83,7 @@ test('main.js : le classement et la saison échappent les données serveur', () 
 });
 
 test('POST /api/register refuse un e-mail piégé', async (t) => {
-  const dir   = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-xss-'));
+  const dir   = makeTmpDir('dig-xss-');
   const child = spawn(process.execPath, ['server/index.js'], {
     cwd: ROOT,
     env: { PATH: process.env.PATH, NODE_ENV: 'test', PORT, SESSIONS_DIR: path.join(dir, 'sessions'), DB_FILE: path.join(dir, 't.sqlite'),

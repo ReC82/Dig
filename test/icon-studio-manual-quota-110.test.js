@@ -13,6 +13,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -25,7 +26,7 @@ const PORT  = process.env.DIG_TEST_PORT_ICON_QUOTA_110 || '3157';
 const BASE  = `http://127.0.0.1:${PORT}`;
 const ADMIN = crypto.randomBytes(16).toString('hex');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-icon-quota-110-'));
+const dir = makeTmpDir('dig-icon-quota-110-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
 const db       = require('../server/db');
@@ -144,7 +145,7 @@ test('limite de débit d\'OpenAI : message clair « pas par Dig », délai affic
   // Transport réel avec un fetch simulé : délai Retry-After repris dans l'erreur
   const fetchImpl = async () => ({ ok: false, status: 429, headers: new Map([['retry-after', '20']]),
     text: async () => JSON.stringify({ error: { type: 'requests', code: 'rate_limit_exceeded', message: 'Rate limit reached' } }) });
-  const cfgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-110-key-'));
+  const cfgDir = makeTmpDir('dig-110-key-');
   const keyFile = path.join(cfgDir, 'key');
   fs.writeFileSync(keyFile, 'sk-test-110-not-a-real-key', { mode: 0o600 });
   let msg;

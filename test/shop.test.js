@@ -14,6 +14,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -26,7 +27,7 @@ const PORT  = process.env.DIG_TEST_PORT_SHOP || '3146';
 const BASE  = `http://127.0.0.1:${PORT}`;
 const ADMIN = crypto.randomBytes(16).toString('hex');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-shop-test-'));
+const dir = makeTmpDir('dig-shop-test-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 delete process.env.CONTEST_REAL_PRIZES;
 

@@ -13,6 +13,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -23,7 +24,7 @@ const { spawn } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-trophy-100-'));
+const dir = makeTmpDir('dig-trophy-100-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
 const db       = require('../server/db');
@@ -261,7 +262,7 @@ function client() {
 }
 
 test('HTTP : sauvegarde 7/7 → trophée une fois ; secret pour les autres ; popup vue ; collect une fois ; admin protégé', async () => {
-  const hdir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-trophy-100-http-'));
+  const hdir = makeTmpDir('dig-trophy-100-http-');
   const dbPath = path.join(hdir, 'http.sqlite');
   const server = spawn(process.execPath, ['server/index.js'], { cwd: ROOT,
     env: { ...process.env, NODE_ENV: 'test', PORT, RATE_LIMIT: 'off', SESSIONS_DIR: path.join(hdir, 'sessions'), DB_FILE: dbPath, ADMIN_SECRET: ADMIN,

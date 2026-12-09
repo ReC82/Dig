@@ -7,6 +7,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -91,7 +92,7 @@ function fakeIssuer() {
 
 let dir, issuer;
 test.before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-social-'));
+  dir = makeTmpDir('dig-social-');
   issuer = fakeIssuer();
   await new Promise(r => issuer.server.listen(Number(OIDC), '127.0.0.1', r));
 });

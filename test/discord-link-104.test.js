@@ -14,6 +14,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -24,7 +25,7 @@ const { spawn } = require('child_process');
 const Database = require('better-sqlite3');
 
 // Base de ce processus (règles unitaires) : temporaire, fixée avant de charger db.js.
-const UNIT_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-discord-unit-'));
+const UNIT_DIR = makeTmpDir('dig-discord-unit-');
 process.env.DB_FILE = path.join(UNIT_DIR, 'unit.sqlite');
 const db = require('../server/db');
 const discord = require('../server/discordLink');
@@ -98,7 +99,7 @@ function fakeDiscord() {
 
 let dir, ds;
 test.before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-discord-104-'));
+  dir = makeTmpDir('dig-discord-104-');
   ds = fakeDiscord();
   await new Promise(r => ds.server.listen(Number(DPORT), '127.0.0.1', r));
   db.initDb();

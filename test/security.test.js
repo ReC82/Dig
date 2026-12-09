@@ -7,6 +7,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -23,7 +24,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const strong = () => crypto.randomBytes(32).toString('hex');
 
 let dir;
-test.before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-security-')); });
+test.before(() => { dir = makeTmpDir('dig-security-'); });
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 function start(env) {

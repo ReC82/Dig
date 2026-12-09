@@ -8,6 +8,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -18,7 +19,7 @@ const { spawn } = require('child_process');
 const Database = require('better-sqlite3');
 
 // Base de ce processus (enregistrement des demandes) : temporaire, fixée avant de charger db.js.
-const CLAIMS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-x-claims-'));
+const CLAIMS_DIR = makeTmpDir('dig-x-claims-');
 process.env.DB_FILE = path.join(CLAIMS_DIR, 'claims.sqlite');
 const db    = require('../server/db');
 const xLink = require('../server/xLink');
@@ -86,7 +87,7 @@ function fakeX() {
 
 let dir, xs;
 test.before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-x-51-'));
+  dir = makeTmpDir('dig-x-51-');
   xs = fakeX();
   await new Promise(r => xs.server.listen(Number(XPORT), '127.0.0.1', r));
 });

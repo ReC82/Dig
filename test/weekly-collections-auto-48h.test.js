@@ -18,12 +18,13 @@
 'use strict';
 
 const test   = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert = require('node:assert');
 const fs     = require('fs');
 const os     = require('os');
 const path   = require('path');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-48h-test-'));
+const dir = makeTmpDir('dig-48h-test-');
 const REAL = path.join(__dirname, '..', 'server', 'content');
 // Thèmes : seulement les 3 nouveaux noms (S51 → S53), sans les anciens packs à collection
 const themePacks = path.join(dir, 'themes');

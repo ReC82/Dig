@@ -9,6 +9,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const Database = require('better-sqlite3');
 const crypto   = require('crypto');
@@ -90,7 +91,7 @@ async function playRanked(p, controllerId, blocks, extra = {}) {
 const leaderboard = async () => (await (await fetch(`${BASE}/api/seasons/active/leaderboard`)).json()).leaderboard;
 
 test.before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-testruns-'));
+  dir = makeTmpDir('dig-testruns-');
   dbPath = path.join(dir, 'testruns.sqlite');
   await startServer();
   db = new Database(dbPath);

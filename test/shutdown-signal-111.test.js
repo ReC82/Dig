@@ -14,6 +14,7 @@
 'use strict';
 
 const test   = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert = require('node:assert');
 const crypto = require('crypto');
 const fs     = require('fs');
@@ -55,7 +56,7 @@ async function stopWithin(child, ms) {
 }
 
 test('SIGTERM : sortie propre (code 0, base fermée), pas une mort par signal', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-shutdown-111-'));
+  const dir = makeTmpDir('dig-shutdown-111-');
   try {
     const child = await startServer(dir);
     const res = await stopWithin(child, 5000);
@@ -68,7 +69,7 @@ test('SIGTERM : sortie propre (code 0, base fermée), pas une mort par signal', 
 });
 
 test('SIGTERM pendant des écritures de session : le serveur s\'arrête à chaque fois (12 essais)', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-shutdown-111-'));
+  const dir = makeTmpDir('dig-shutdown-111-');
   try {
     for (let it = 0; it < 12; it++) {
       const child = await startServer(path.join(dir, String(it)));

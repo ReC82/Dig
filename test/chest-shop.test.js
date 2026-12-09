@@ -8,6 +8,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const Database = require('better-sqlite3');
 const crypto   = require('crypto');
@@ -73,7 +74,7 @@ const saveRow = id => db.prepare('SELECT data, version FROM user_saves WHERE use
 const events  = id => db.prepare('SELECT event_type, metadata FROM user_events WHERE user_id = ? ORDER BY id').all(id);
 
 test.before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-chest-test-'));
+  dir = makeTmpDir('dig-chest-test-');
   dbPath = path.join(dir, 'chest-test.sqlite');
   await startServer();
   db = new Database(dbPath);

@@ -7,6 +7,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const fs       = require('fs');
 const os       = require('os');
@@ -22,7 +23,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const fetch = (url, opts = {}) => globalThis.fetch(url, { signal: AbortSignal.timeout(10000), ...opts });
 
 let dir;
-test.before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-account-')); });
+test.before(() => { dir = makeTmpDir('dig-account-'); });
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 /** Démarre un serveur ; `mail: true` = boîte d'envoi locale (MAIL_TRANSPORT=file). */
