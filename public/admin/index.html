@@ -3791,6 +3791,23 @@
     </div>
   </section>
 
+  <section id="tab-monuments" class="tab-content hidden">
+    <!-- #132 : inventaire permanent et monuments communautaires ; visibles seulement via l'avant-première (rubrique 🧪) tant qu'elle n'est pas publique. -->
+    <div class="section-header"><h2>🎅 Monuments</h2></div>
+    <div class="overview-card">
+      <p class="muted" style="font-size:0.85rem">Les joueurs donnent <strong>volontairement</strong> des matériaux de leur inventaire (blocs détruits validés par le serveur, 1 bloc = 1 matériau). Aucun don automatique, aucun bonus de jeu : classement des contributeurs et galerie permanente. Qui voit quoi dépend du mode de l'avant-première « inventory_monuments » (🧪 Avant-premières) ; en privé/pilote, stocks et dons vont dans le bac à sable de TEST (réinitialisable là-bas).</p>
+      <p id="mon-status" class="contest-banner"></p>
+      <p id="mon-msg" class="hidden"></p>
+      <button type="button" class="btn btn-primary" id="mon-add">＋ Ajouter un monument</button>
+      <div id="mon-new"></div>
+    </div>
+    <div id="mon-list"></div>
+    <div class="overview-card">
+      <details class="mb-fold"><summary>Matériaux utilisables dans une recette (catalogue publié, hors coffres et blocs festifs)</summary><p id="mon-materials" class="muted" style="font-size:0.8rem"></p></details>
+      <details class="mb-fold"><summary>Journal (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Monument</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="mon-audit"></tbody></table></div></details>
+    </div>
+  </section>
+
   <section id="tab-pvp" class="tab-content hidden">
     <!-- #126 : duels PvP quotidiens 1/2/3 min, ASYNCHRONES (chaque joueur joue sa manche quand il veut). Drapeau OFF par défaut ; « Actif pour tous » = GO écrit du propriétaire. -->
     <div class="section-header"><h2>⚔️ Duels PvP</h2></div>
@@ -4350,5 +4367,6 @@
 <script src="admin-ux.js"></script>
 <script src="pvp-admin.js"></script>
 <script src="previews-admin.js"></script>
+<script src="monuments-admin.js"></script>
 </body>
 </html>

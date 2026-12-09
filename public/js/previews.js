@@ -114,6 +114,8 @@ const DigPreviews = (() => {
       const holder = el('div', null, tr('loading'));
       sec.appendChild(holder);
       _body.appendChild(sec);
+      // Inventaire et monuments (#132) : module dédié (stock, dons confirmés, galerie), y compris une fois public
+      if (p.key === 'inventory_monuments' && typeof DigMonuments !== 'undefined') { DigMonuments.render(holder, deps.api); continue; }
       if (!p.sandbox) { holder.textContent = ''; continue; }
       let r = { ok: false };
       try { r = await deps.api('GET', `/api/previews/${encodeURIComponent(p.key)}`); } catch (_) {}

@@ -1,0 +1,118 @@
+'use strict';
+/**
+ * monumentRoutes.js — Routes de l'inventaire permanent et des monuments communautaires (#132).
+ *
+ * Joueur (session ; 404 identique pour « fonctionnalité fermée » et « compte non listé », previews.access de #131) :
+ *   GET  /api/monuments                     stock, matériaux, monuments visibles (progression, contributeurs, galerie)
+ *   GET  /api/monuments/history?monument=ID journal de mes dons (+ derniers dons de tous sur ce monument)
+ *   POST /api/monuments/:id/contribute      { item, qty, requestId } don volontaire, transaction atomique et idempotente
+ *
+ * Admin :
+ *   GET    /api/admin/monuments                       monuments (progression test/réelle), matériaux, journal, état IA
+ *   POST   /api/admin/monuments                       ajouter
+ *   PUT    /api/admin/monuments/:id                   modifier (dates, recette, visibilité, état, récompense…)
+ *   DELETE /api/admin/monuments/:id                   supprimer (seulement sans don réel)
+ *   POST   /api/admin/monuments/:id/image             générer UNE image IA low poly (plafond de dépense ACTIF exigé)
+ *   POST   /api/admin/monuments/:id/image/:action     validate | discard | remove
+ */
+
+const monuments  = require('./monuments');
+const previews   = require('./previews');
+const blockAi    = require('./blockAi');
+const aiSpendCap = require('./aiSpendCap');
+
+const MATERIAL_WORDS = { pierre: 'grey stone', minerai_fer: 'dark iron', minerai_or: 'polished gold', gres: 'sandstone', granite: 'granite',
+  charbon: 'coal', rubis: 'ruby', argile: 'clay', minerai_argent: 'silver', obsidienne: 'obsidian', quartz: 'quartz' };
+
+/** Générations en cours dans CE processus (id → promesse) ; un « pending » sans job = interrompu par un redémarrage. */
+const _jobs = new Map();
+
+function send(res, err, label) {
+  if (err instanceof monuments.MonumentError) return res.status(err.status).json({ error: err.message, code: err.code });
+  if (err instanceof previews.PreviewError) return res.status(err.status).json({ error: err.message, code: err.code });
+  if (err instanceof blockAi.AiError) return res.status(err.status).json({ error: err.message });
+  console.error(`[${label}]`, err);
+  return res.status(500).json({ error: 'Erreur serveur.' });
+}
+
+function imagePrompt(m) {
+  const main = m.recipe[0]?.item;
+  const mat = MATERIAL_WORDS[main] || String(main || 'stone').replace(/_/g, ' ');
+  return {
+    subject: `a small low-poly statue of Santa Claus sculpted in ${mat}`,
+    details: `static pose, faceted low-poly sculpture on a simple square pedestal, the whole statue made of ${mat}, no text, no background scene`,
+    palette: '',
+  };
+}
+
+function aiState(m) {
+  const st = m.imageState;
+  if (st?.status === 'pending' && !_jobs.has(m.id)) return { ...st, status: 'error', error: 'Génération interrompue (serveur redémarré pendant l\'appel) : relance-la.' };
+  return st;
+}
+
+function register(app, { limit, requireAdmin, actorOf }) {
+  const player = (label, fn) => (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.', code: 'no_session' });
+    try { res.json(fn(req.session.userId, req)); } catch (err) { send(res, err, label); }
+  };
+  app.get('/api/monuments', limit.profile, player('GET /api/monuments', uid => monuments.playerView(uid)));
+  app.get('/api/monuments/history', limit.profile, player('GET /api/monuments/history', (uid, req) =>
+    monuments.history(uid, { monumentId: req.query.monument == null ? null : Number(req.query.monument), limit: req.query.limit })));
+  app.post('/api/monuments/:id/contribute', limit.shop, player('POST /api/monuments/:id/contribute', (uid, req) =>
+    monuments.contribute(uid, Number(req.params.id), req.body ?? {})));
+
+  const admin = (label, fn) => async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(await fn(req)); } catch (err) { send(res, err, label); }
+  };
+  const view = () => {
+    const v = monuments.adminView();
+    v.monuments = v.monuments.map(m => ({ ...m, imageState: aiState(m) }));
+    const cap = aiSpendCap.policy();
+    v.ai = { ...blockAi.status(), capEnabled: cap.enabled, capUsd: cap.capUsd };
+    return v;
+  };
+  app.get('/api/admin/monuments', requireAdmin, admin('GET /api/admin/monuments', view));
+  app.post('/api/admin/monuments', requireAdmin, admin('POST /api/admin/monuments', req => {
+    const m = monuments.saveMonument(null, req.body ?? {}, { actor: actorOf(req) });
+    return { monument: m, ...view() };
+  }));
+  app.put('/api/admin/monuments/:id', requireAdmin, admin('PUT /api/admin/monuments/:id', req => {
+    const m = monuments.saveMonument(Number(req.params.id), req.body ?? {}, { actor: actorOf(req) });
+    return { monument: m, ...view() };
+  }));
+  app.delete('/api/admin/monuments/:id', requireAdmin, admin('DELETE /api/admin/monuments/:id', req => {
+    monuments.deleteMonument(Number(req.params.id), { actor: actorOf(req) });
+    return view();
+  }));
+  app.post('/api/admin/monuments/:id/image', requireAdmin, admin('POST image', req => {
+    const m = monuments.getMonument(Number(req.params.id));
+    if (!m) throw new monuments.MonumentError(404, 'Monument introuvable.', 'not_found');
+    // Décision #132 : aucune dépense IA nouvelle sans plafond autorisé → plafond ACTIF exigé, en plus des garde-fous habituels
+    if (!aiSpendCap.policy().enabled) {
+      throw new monuments.MonumentError(402, 'Aucune génération sans plafond : active d\'abord un plafond de dépense dans ⚙ Config → Budget IA (montant choisi par le propriétaire).', 'cap_required');
+    }
+    if (_jobs.size) throw new monuments.MonumentError(429, 'Une image de monument est déjà en cours : une à la fois.', 'busy');
+    blockAi.precheckImage();
+    const p = imagePrompt(m);
+    const at = new Date().toISOString();
+    monuments.setImageState(m.id, { state: { status: 'pending', at }, prompt: `${p.subject} — ${p.details}` });
+    const job = blockAi.generateStandaloneImage({ ...p, source: 'admin-monuments' })
+      .then(r => monuments.setImageState(m.id, { state: { status: 'ok', at: new Date().toISOString(), costUsd: r.costUsd }, candidateSha: r.sha }))
+      .catch(err => monuments.setImageState(m.id, { state: { status: 'error', at: new Date().toISOString(), error: String(err.message || err).slice(0, 300) } }))
+      .finally(() => _jobs.delete(m.id));
+    _jobs.set(m.id, job);
+    return { started: true, ...view() };
+  }));
+  app.post('/api/admin/monuments/:id/image/:action', requireAdmin, admin('POST image action', req => {
+    monuments.validateImage(Number(req.params.id), { action: String(req.params.action), actor: actorOf(req) });
+    return view();
+  }));
+}
+
+/** Tests : attend la génération en cours d'un monument. */
+const waitImage = id => _jobs.get(Number(id)) ?? Promise.resolve();
+
+module.exports = { register, waitImage, imagePrompt };
