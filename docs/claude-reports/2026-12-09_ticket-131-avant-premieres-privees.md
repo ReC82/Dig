@@ -3,7 +3,9 @@
 Lien : https://github.com/ReC82/Dig/issues/131 · Session DIGORCH du 09/12/2026 (soir).
 
 ## 1. État réel
-__ETAT__
+**Déployé en production (SHA `4c245bf`, 09/12 21:19 Bruxelles) — en attente de ta recette.**
+- Tout est **OFF** au déploiement : rien n'est visible pour personne, toi compris, tant que tu n'actives pas le mode privé dans le panel.
+- Aucune donnée joueur touchée : 5 tables ajoutées, vides.
 
 Classement : **Après lancement** (P1) — c'est l'outil qui permet de préparer #132 (inventaire et monuments de Noël) sans toucher aux vrais joueurs.
 
@@ -49,7 +51,29 @@ Classement : **Après lancement** (P1) — c'est l'outil qui permet de préparer
 - Le reset ne fait des `DELETE` que dans `preview_sandbox_*`, pour un couple (fonctionnalité, compte).
 
 ## 4. Tests
-__TESTS__
+- `test/previews-131.test.js` (nouveau, 2 tests, vrai serveur et vraie base temporaire) :
+  - **OFF** : liste vide ; 404 identique pour une clé inconnue et une fonctionnalité fermée ; invité 401 ; admin protégé.
+  - **Garde-fous** : liste vide refusée, pseudo inconnu refusé, `public` sans GO ou sans note refusé, clé inconnue 404.
+  - **Privé** : `LODY` saisi → ID stable ; l'autre compte reçoit la même réponse qu'une clé inventée (**accès direct non autorisé**).
+  - **Injection fictive** : refusée hors bac à sable, refusée pour un pilote quand le mode est « privé », refusée pour un bloc inconnu ou une quantité nulle ; stock jamais négatif ; état partagé (ID 0).
+  - **Multi-appareil** : une 2e session du même compte voit exactement le même stock.
+  - **Pilote** : l'autre compte a son propre bac à sable, vide (aucune fuite).
+  - **Reset** : confirmation exigée ; seul le bac à sable visé est vidé ; celui de l'autre compte et l'état partagé restent intacts.
+  - **Isolation** : empreintes SHA-256 de `users`, `user_saves`, `season_rankings`, des réglages PvP et de la liste des autres tables identiques avant/après.
+  - **Public** : GO + note ; plus d'injection possible ; OFF referme tout de suite.
+  - **Journal** : settings/inject/reset présents ; `UPDATE` et `DELETE` refusés par la base.
+  - **Migration idempotente** : redémarrage sur la même base, réglages et bacs à sable conservés.
+  - **Interface** : textes FR/EN/NL/ES complets, scripts chargés, rubrique du panel.
+- Un vrai défaut trouvé par ce test et corrigé : en mode privé, un compte seulement « pilote » pouvait recevoir une injection.
+- Suite complète, sans fichier de clé IA (`HOME=$(mktemp -d) npm test`), sur le SHA exact `4c245bf` : **1458/1458**.
+  - Le premier passage sur la branche avait 2 échecs, dans les tests de navigation du panel : la rubrique n'était documentée ni dans `docs/admin-navigation.md` ni dans « À quoi sert cet écran ? ».
+  - Les deux ont été corrigés avant l'intégration.
+- **Navigateur** (Chromium, serveur de test port 3101, base temporaire supprimée ensuite) :
+  - PC 1280×900 (FR) : bouton 🧪 Aperçu visible pour lody, fiche avec Granite ×150, Minerai d'or ×60, Pierre ×21 (vraies icônes, vrais noms) et journal ;
+  - mobile 390×844 (ES) : fiche « Avances privados » lisible, grille compacte ;
+  - autre compte : 0 bouton ;
+  - aucune erreur JavaScript.
+- GitHub Actions : voir §6.
 
 ## 5. Vérifications, limites, données joueurs
 - **Isolation prouvée par test** : empreintes SHA-256 de `users`, `user_saves`, `season_rankings`, des réglages PvP et de la liste des autres tables. Elles sont identiques avant et après injections et reset.
@@ -61,7 +85,25 @@ __TESTS__
 - **Limite** : l'injection se fait sur des **blocs** du catalogue (la seule nature d'article prévue pour #132). D'autres types d'articles se déclareront dans `FEATURES` quand une fonctionnalité en aura besoin.
 
 ## 6. Déploiement
-__DEPLOI__
+- **SHA déployé : `4c245bf`** (merge de `feature/131-avant-premieres-privees` dans `develop`), le 09/12 à 21:19 (Bruxelles). Précédent en production : `57e4159`.
+- **Sauvegarde pré-déploiement vérifiée** : `~/backups/dig/dig-20261209-211859-pre-deploy-4c245bf.sqlite`.
+- **Avant le déploiement**, contrôle sur une copie de la base de production (serveur de contrôle, port 3122, `NODE_ENV=production`) :
+  - `/health` et `/api/version` OK ;
+  - 5 tables `preview_*` créées, vides ;
+  - empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` **identiques** avant et après le démarrage ;
+  - copie supprimée ensuite.
+  - J'ai aussi vérifié qu'aucune génération d'image IA n'était en cours avant le redémarrage.
+- **Après le déploiement** :
+  - dig.lodygames.com et dig.lodylands.com → 200 et `/api/version` = `1.0.0+4c245bf` ;
+  - `/api/previews` sans session → 401, `js/previews.js` → 200 ;
+  - `journalctl` sans erreur ; `pragma quick_check` = ok ;
+  - empreintes joueurs en production **identiques** à la sauvegarde pré-déploiement ;
+  - `preview_features` et `preview_sandbox_stock` vides (tout OFF).
+- **GitHub Actions** sur `4c245bf` :
+  - `develop` push **success** — https://github.com/ReC82/Dig/actions/runs/48396152146 ;
+  - `main` push **success** — https://github.com/ReC82/Dig/actions/runs/48396215445.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 57e4159` + redémarrage. Les tables ajoutées sont ignorées par l'ancien code ; rien à restaurer.
+- **Disque** : 24 Go libres sur la machine ; les nouvelles tables sont vides et bornées par compte.
 
 ### Test fonctionnel à faire (≈ 5 min)
 1. Panel → 🧪 **Avant-premières** → carte « Inventaire permanent et monuments de Noël » → Mode **🔒 Privé**, Comptes privés `lody`, note « recette #131 » → **Appliquer**.
