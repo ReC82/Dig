@@ -7,6 +7,7 @@
 'use strict';
 
 const test      = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert    = require('node:assert');
 const crypto    = require('crypto');
 const fs        = require('fs');
@@ -22,7 +23,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let dir, child;
 
 test.before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-pwa-'));
+  dir = makeTmpDir('dig-pwa-');
   child = spawn(process.execPath, ['server/index.js'], {
     cwd: ROOT,
     env: {

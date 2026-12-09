@@ -6,6 +6,7 @@
 'use strict';
 
 const test   = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert = require('node:assert');
 const fs     = require('fs');
 const os     = require('os');
@@ -274,7 +275,7 @@ async function syntheticStone(file, { opaque = false } = {}) {
 }
 
 test('process : vrai alpha, normalisation à 12 % de marge, exports 1024 / 256 / 128 avec alpha', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-icons-test-'));
+  const dir = makeTmpDir('dig-icons-test-');
   try {
     const src = path.join(dir, 'brut.png');
     await syntheticStone(src);
@@ -294,7 +295,7 @@ test('process : vrai alpha, normalisation à 12 % de marge, exports 1024 / 256 /
 });
 
 test('process : une image sans vraie transparence est refusée', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-icons-test-'));
+  const dir = makeTmpDir('dig-icons-test-');
   try {
     const src = path.join(dir, 'opaque.png');
     await syntheticStone(src, { opaque: true });
@@ -310,7 +311,7 @@ test('process : une image sans vraie transparence est refusée', async () => {
 // ── Client OpenAI (aucun appel réseau) ───────────────────────────────────────
 
 function tmpConfig(extra = '') {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-oa-test-'));
+  const dir = makeTmpDir('dig-oa-test-');
   const key = path.join(dir, 'key.env');
   fs.writeFileSync(key, 'OPENAI_API_KEY=sk-test-ABCDEFGHIJKLMNOP1234\n', { mode: 0o600 });
   const cfg = path.join(dir, 'openai.env');

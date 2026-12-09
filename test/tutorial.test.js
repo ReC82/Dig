@@ -11,6 +11,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -24,7 +25,7 @@ const PORT = process.env.DIG_TEST_PORT_TUTORIAL || '3179';
 const BASE = `http://127.0.0.1:${PORT}`;
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-tutorial-test-'));
+const dir = makeTmpDir('dig-tutorial-test-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
 const db       = require('../server/db');
@@ -63,7 +64,7 @@ test('état par compte : absent, en cours, passé, terminé ; validation ; sauve
 // ── HTTP ──────────────────────────────────────────────────────────────────────
 
 let server;
-const httpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-tutorial-http-'));
+const httpDir = makeTmpDir('dig-tutorial-http-');
 
 test('HTTP : invité refusé, joueur lit et écrit son état', async () => {
   server = spawn(process.execPath, ['server/index.js'], {

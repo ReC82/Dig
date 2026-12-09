@@ -8,6 +8,7 @@
  * Parcours Chromium (1920, 1440, 1280, 390 px) : test/e2e/admin-layout.e2e.js.
  */
 const test = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
@@ -21,7 +22,7 @@ const HTML = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8')
 const DBJS = fs.readFileSync(path.join(ROOT, 'server/db.js'), 'utf8');
 const fn = name => { const i = JS.search(new RegExp(`(async )?function ${name}\\(`)); assert.ok(i >= 0, name); return JS.slice(i, JS.indexOf('\n}\n', i) + 2); };
 
-process.env.DB_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dig-62-')), 'unit.sqlite');
+process.env.DB_FILE = path.join(makeTmpDir('dig-62-'), 'unit.sqlite');
 const antibot = require('../server/antibot');
 const economy = require('../server/economy');
 const seasonThemes = require('../server/seasonThemes');

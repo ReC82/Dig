@@ -10,6 +10,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -26,7 +27,7 @@ const PORT   = process.env.DIG_TEST_PORT_TOOLING || '3117';
 const BASE   = `http://127.0.0.1:${PORT}`;
 
 let dir;
-test.before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-tooling-')); });
+test.before(() => { dir = makeTmpDir('dig-tooling-'); });
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 // cwd temporaire : aucun .env du dépôt n'est chargé par dotenv.

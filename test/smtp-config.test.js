@@ -8,6 +8,7 @@
 'use strict';
 
 const test   = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert = require('node:assert');
 const fs     = require('fs');
 const os     = require('os');
@@ -76,7 +77,7 @@ const smtpEnv = (over = {}) => ({
 });
 
 test.before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-smtp-'));
+  dir = makeTmpDir('dig-smtp-');
   smtp = await fakeSmtp(SMTP_PORT);
 });
 test.after(() => {

@@ -12,6 +12,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -127,7 +128,7 @@ test('i18n : plus de chaîne FR codée en dur connue (classement vide, navigatio
 // ── Serveur ──────────────────────────────────────────────────────────────────
 
 async function startServer(t, env = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-robust-'));
+  const dir = makeTmpDir('dig-robust-');
   const child = spawn(process.execPath, ['server/index.js'], {
     cwd: ROOT,
     env: { PATH: process.env.PATH, NODE_ENV: 'test', PORT, SESSIONS_DIR: path.join(dir, 'sessions'), DB_FILE: path.join(dir, 't.sqlite'),
@@ -197,7 +198,7 @@ test('serveur : pagination invalide, corps illisibles et 404 JSON', async (t) =>
 
 test('serveur : une exception non gérée arrête le processus (relancé par systemd)', async (t) => {
   // Le préchargement lève une exception asynchrone une fois le serveur démarré.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-robust-pre-'));
+  const dir = makeTmpDir('dig-robust-pre-');
   const pre = path.join(dir, 'boom.js');
   fs.writeFileSync(pre, "setTimeout(() => { throw new Error('boom-test-24'); }, 1500);\n");
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
