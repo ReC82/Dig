@@ -117,7 +117,7 @@ function run(scaleKeys, profile, { runs = 2000, season = 0, seed = 39, scales: S
     foundByDay: Object.fromEntries(SC[k].items.map(i => [i.id, new Array(7).fill(0)])) }]));
   const gem100 = [], maxDepth = [];
   for (let r = 0; r < runs; r++) {
-    const st = scaleKeys.map((k, n) => ({ k, items: SC[k].items, owned: new Set(), fails: {}, day: {}, random: rng((seed * 7919 + r) * 31 + n), doneDay: null }));
+    const st = scaleKeys.map((k, n) => ({ k, items: SC[k].items, owned: new Set(), fails: {}, day: {}, random: rng((seed * 7919 + r) * 31 + n), doneDay: null, cap: SC[k].maxPerDay || 0, perDay: {} }));
     let seasonIdx = -1, last = Infinity, g100 = 0, maxD = 0;
     const onBlock = (type, depth, t) => {
       if (depth < last) seasonIdx++;                  // nouvelle saison : profondeur remise à 1
@@ -130,8 +130,16 @@ function run(scaleKeys, profile, { runs = 2000, season = 0, seed = 39, scales: S
       }
       for (const x of st) {
         const list = inSeason ? [...ORIGINES, ...x.items] : ORIGINES;
-        const eligible = f => !x.owned.has(f.id) && depth >= f.minDepth && f.from.includes(type.category);
-        const take = f => { x.owned.add(f.id); if (inSeason) x.day[f.id] = Math.min(6, Math.floor(t / 86_400)); };
+        // Option #129 : quota cumulatif — au plus `maxPerDay` × (jours écoulés depuis lundi) objets de la série
+        // saisonnière (étalement sur la semaine, rattrapage possible pour qui arrive tard)
+        const today = Math.min(6, Math.floor(t / 86_400));
+        const got = () => Object.values(x.perDay).reduce((a, b) => a + b, 0);
+        const capped = f => inSeason && x.cap && !ORIGINES.includes(f) && got() >= x.cap * (today + 1);
+        const eligible = f => !x.owned.has(f.id) && depth >= f.minDepth && f.from.includes(type.category) && !capped(f);
+        const take = f => {
+          x.owned.add(f.id);
+          if (inSeason) { x.day[f.id] = today; if (!ORIGINES.includes(f)) x.perDay[today] = (x.perDay[today] || 0) + 1; }
+        };
         for (const f of list) {                       // Collection.tryDrop : au plus un objet par bloc
           if (f.pityStep || !eligible(f)) continue;
           if (x.random() < f.chance) { take(f); break; }

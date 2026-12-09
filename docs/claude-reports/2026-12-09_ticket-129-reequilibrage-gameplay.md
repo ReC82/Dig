@@ -1,0 +1,245 @@
+# Ticket #129 — Rééquilibrage gameplay avant VIP : pioche, économie, PV et collections
+
+- Ticket : [#129 — [P1] Rééquilibrage gameplay avant VIP — pioche, économie, HP et collections](https://github.com/ReC82/Dig/issues/129) (GO du propriétaire du 09/12 + complément « coffres » du 09/12 16:53 UTC)
+- Session : 09/12/2026 (DIGORCH), branche `docs/129-reequilibrage-gameplay`
+- Annexe chiffrée : [`2026-12-09_ticket-129-simulations.md`](2026-12-09_ticket-129-simulations.md) (toutes les tables)
+- Classement : **Après lancement** (le MVP fonctionne ; c'est un prérequis du VIP #130, pas du partage public).
+
+## 1. État réel
+
+**Étude livrée (rapport + simulateur), intégrée dans `develop`. Rien n'est modifié dans le jeu.**
+
+Comme demandé (« aucune modification économique majeure en production avant validation des valeurs », « aucune modification production autorisée par ce commentaire »), cette session ne change aucun réglage, catalogue ni code servi aux joueurs. Le seul code ajouté est un outil d'étude, plus des options facultatives dans deux simulateurs existants. Aucun déploiement n'est nécessaire.
+
+`Changelog-joueur: aucun (étude et outil de simulation, rien de visible en jeu)`.
+
+## 2. Résumé pour décider (2 minutes)
+
+1. **Le vrai problème n'est pas la pioche : c'est que les pièces perdent toute valeur en 1 à 3 jours.**
+   - Donnée réelle S50 (saison ouverte le lundi 07/12) : au bout de ≤ 2,7 jours, le meilleur compte est à 299 m, avec **Pioche 15, Sac 12 et Chance 12 tous au maximum** et ≈ 2 M de pièces sans usage.
+   - Simulation : le joueur **casual (3 × 10 min/j) a tout au maximum après 1,3 h de jeu** (jour 2–3). Il termine la saison avec ≈ 11 M de pièces inutilisées ; le régulier avec ≈ 12,7 M ; l'assidu avec ≈ 68 M.
+   - Conséquence directe : un coffre en bois à 300–600 pièces (tables fixes) ne vaut rien face à 1 M de fortune. Le « 155 pièces » observé correspond probablement à une vieille caisse (80–400) ; le coffre en bois donne 300–600, toujours fixe.
+2. **Ne pas réduire la réserve de la pioche** (hypothèses 500/750/1 000). Elle punit les joueurs occasionnels (−20 à −47 % de blocs au clic) et ne freine ni l'assidu ni le bot (0 à +4 %), car ils rachètent des charges en pièces. **Garder 5 000 / 10 s.**
+3. **Le levier anti-abus est la recharge en pièces** : au-delà de ≈ 200–300 m, une charge achetée rapporte autant ou plus qu'elle ne coûte. Les pièces deviennent donc des blocs au clic, donc du classement. Le bot simulé dépense ≈ 248 M de pièces en recharges par saison. **À plafonner avant toute hausse des revenus en pièces** (proposé : 1 réserve complète par jour).
+4. **Coûts : multiplier par 5 seulement les niveaux hauts** (Pioche 10→11 et plus ; Sac et Chance 8→9 et plus).
+   - Le début de saison reste fluide : l'occasionnel perd −2,8 %.
+   - Le maximum est repoussé : 5 % des casual et 10 % des réguliers l'atteignent (100 % aujourd'hui). Les pièces restantes en fin de saison passent de ≈ 11 M à ≈ 1,2 M.
+   - Coût total pour tout acheter : 3,1 M → 14,4 M.
+5. **Coffres de la mine indexés sur la progression de la saison**, en « équivalents blocs » :
+   - montant = vieille caisse 3–6 blocs, bois 5–10, fer 10–20 × valeur moyenne d'un bloc au palier de 25 m de la profondeur **maximale de la saison** × Sac une seule fois ;
+   - plancher = montant actuel, plafond 250 000 ;
+   - jamais calculé sur le solde, le bloc courant, un boost ou le bonus du jour.
+   - Exemple : coffre en bois à 300 m avec Sac 12 = **25 000–51 000** au lieu de 300–600.
+   - Les coffres pèsent alors ≈ 10–14 % des pièces, pour +14 à +22 % de pièces. Combiné aux coûts ×5 des niveaux hauts, l'inflation est absorbée.
+6. **« 10 000 PV pour 640 pièces » est une variance voulue (#32), pas une dérive de la courbe.**
+   - En moyenne, 100 PV rapportent **2 à 3 fois plus** à 300–500 m qu'à 25 m.
+   - Le cas observé : une pierre (5 pièces de base) tirée avec les PV d'un diamant. Cela concerne 3 à 5 % des blocs au-delà de 50 m.
+   - Une « prime de résistance » (α = 0,5) coûterait +14 à +25 % d'inflation et **+18,6 % de blocs au bot** via les recharges. **Non recommandée** : il vaut mieux l'afficher clairement (#133).
+7. **Collections hebdomadaires : un quota, pas des chances plus basses.**
+   - Aujourd'hui, 77 % des réguliers ont 7/7 le mardi (réel : trophée S50 gagné le mardi 08/12 au matin).
+   - Baisser les chances rend la série inaccessible aux occasionnels (43 % → 2–11 %).
+   - Proposé : **mêmes chances + quota cumulatif de 2 objets par jour écoulé** (2 le lundi, 4 le mardi, 6 le mercredi…, rattrapage possible).
+   - Résultat : 7/7 au plus tôt jeudi (réguliers : 0 % le mardi, 79 % le vendredi, 96 % en fin de semaine) ; nouvel entrant du vendredi : 94 % (inchangé) ; occasionnel : 33 % (contre 43 %).
+8. **Conversion pièces → fragments** : seulement si tu rouvres #49. Elle serait très chère et plafonnée : 1 par semaine, au prix de 200 blocs de référence (≈ 190 000 pièces à 100 m, ≈ 1 M à 300 m). Elle n'est **pas** réactivée (`fragment_shop` reste suspendue).
+9. **VIP (#130)** : à n'étudier qu'après validation de ces valeurs. Une réserve ×2 sans changer la recharge donne ≈ +4 à +5 % de classement (#123) ; une recharge plus rapide reste à proscrire.
+
+## 3. Données réelles (copie en lecture seule de la production du 09/12 ≈ 18:30 UTC, agrégats anonymes)
+
+| Mesure | Valeur |
+|---|---|
+| Comptes | 8 (5 actifs en S50 ; 2 inactifs depuis le 10/11 ; 1 vide) |
+| S50 (ouverte le 07/12 00:00) — profondeurs | 299 · 267 · 199 · 194 · 91 m |
+| Améliorations du 1er compte | Pioche 15, Sac 12, Chance 12, Auto-Dig 4 : **tout au maximum** ; ≈ 2,0 M de pièces non dépensées |
+| 2e et 3e comptes | Pioche 13 / 11 ; Sac 8 / 8 ; Chance 11 / 8 ; 0,08–0,11 M de pièces |
+| Pièces gagnées (cumul, tous comptes) | ≈ 19,3 M · 2,9 M · 3,0 M · 0,7 M · 0,07 M |
+| Recharges de pioche (cumul) | 2 comptes : 9 821 + 4 750 charges pour ≈ 632 000 + 168 000 pièces |
+| Réserve de pioche | 5 000 / 10 s pour tous (`pickaxe_charge_settings` : 1 seul compte au niveau 1 de capacité et de vitesse) |
+| Tables de coffres publiées | v2 du 10/11 (« équilibrage frag ») : mine commun 80–180 / 200–400, rare 300–600, épique 600–1 200 ; boutique 800 / 15 000 / 80 000 |
+| Améliorations publiées | catalogue v1 (identique au code), `upgrade_cost_multiplier` = 1 ; boutique de fragments et reroll **suspendus** par le propriétaire (05/11) |
+| Collections hebdo | Trophée S49 gagné le samedi 06/12 (série publiée le 05/12), **trophée S50 gagné le mardi 08/12 à 09:51 UTC** |
+| Coffres trouvés (cumul) | 154 · 49 · 46 · 17 · 3 |
+
+Limite : 5 joueurs actifs, tous collègues. Ces chiffres valident l'ordre de grandeur des simulations (maximum atteint en 2–3 jours), pas une distribution.
+
+## 4. Mécaniques réelles vérifiées dans le code
+
+| Point | Réalité (fichier) |
+|---|---|
+| PV d'un bloc | `hpBase(type tiré SANS Chance) × (1 + 0,12 × (prof − 1))` (`public/js/blocks.js` spawn, #32) |
+| Récompense d'un bloc | `reward(nature tirée AVEC Chance) × (1 + 0,05 × (prof − 1))` × Sac (1 + 0,3/niv.) × Cœur doré × boost × bonus du jour (`main.js` handleBlockDestroyed) |
+| Coffre de la mine | `Chests.open` : table fixe par rareté, **aucun** effet de la profondeur, du Sac ou du boost ; tirage reproductible (#35) côté navigateur |
+| Coffres de la boutique | prix fixes (admin) ; tirage serveur (`chestShop.js`) ; une table qui rend ≥ 100 % de son prix est refusée (`rewardTables.js`) |
+| Recharge de pioche | `3 × (1 + 5 %/m)` par charge (`pickaxeCharges.refillCost`), sans limite quotidienne |
+| Améliorations | Pioche 15 niv. (1,95 M), Chance 12 (0,52 M), Sac 12 (0,62 M) ; remises à zéro à chaque saison avec les pièces (`_applySeasonReset`) |
+| Collections hebdo | communs 4 %, peu communs 2 % (jeu, `Collection.tryDrop`, à chaque bloc, Auto-Dig compris) ; rare et légendaire à chance croissante côté serveur (`collectionPity.js`) |
+
+## 5. Résultats des simulations (détail dans l'annexe)
+
+### 5.1 Situation actuelle (pioche 5 000 / 10 s)
+
+| Profil | Heures jouées / semaine | Profondeur | Tout au max après | Pièces restantes en fin de saison |
+|---|---|---|---|---|
+| Occasionnel 2 × 6 min/j, 5 j/7 | 1 h | 286 m | jamais (Pioche 12) | 0,14 M |
+| Casual 3 × 10 min/j | 3,5 h | 624 m | **1,3 h** | 11,2 M |
+| Régulier 1 h/j + 1 h onglet | 14 h | 682 m | 4,4 h | 12,7 M |
+| Assidu 3 h/j + 4 h onglet, recharges | 49 h | 1 727 m | 7,1 h | 68,5 M (et 62,8 M dépensés en recharges) |
+| Bot nocturne 8 h, recharges | 56 h | 2 668 m | 6,9 h | 0,6 M (248 M en recharges) |
+
+### 5.2 Réserve de la pioche (blocs au clic, écart avec 5 000 / 10 s)
+
+| Réserve | Occasionnel | Casual | Régulier | Assidu | Bot |
+|---|---|---|---|---|---|
+| 2 500 / 10 s | 0 % | −7 % | −20 % | +1 % | −1 % |
+| **1 000 / 10 s** | **−20 %** | **−35 %** | **−37 %** | +1 % | −2 % |
+| **750 / 10 s** | **−31 %** | **−42 %** | **−40 %** | +1 % | −3 % |
+| **500 / 10 s** | **−39 %** | **−47 %** | **−44 %** | +1 % | −3 % |
+| 1 000 / 3 s | −19 % | −32 % | −33 % | +3 % | +2 % |
+
+Une séance de 10 min à 5–8 clics/s consomme 3 000 à 4 800 coups : une réserve de 1 000 se vide en 2 à 3 minutes. Réduire la réserve frappe exactement le public prioritaire.
+
+### 5.3 Combinaison recommandée (pioche inchangée)
+
+| Profil | Réglage | Blocs au clic | Tout au max (h ; part) | Pièces restantes |
+|---|---|---|---|---|
+| Occasionnel | actuel → **niveaux hauts ×5 + coffres indexés** | 285 → 276 (−3,2 %) | jamais → jamais | 0,14 M → 0,30 M |
+| Casual | idem | 623 → 572 (−8,1 %) | 1,3 h ; 100 % → 3,2 h ; 16 % | 11,2 M → 1,4 M |
+| Régulier | idem | 629 → 588 (−6,4 %) | 4,4 h ; 100 % → 12,2 h ; 45 % | 12,7 M → 2,0 M |
+| Assidu | idem | 1 603 → 1 585 (−1,1 %) | 7,1 h → 14,5 h | 68,5 M → 65,5 M |
+| Bot | idem | 2 667 → 2 725 (+2,2 %) | 6,9 h → 10,1 h | — |
+
+**Point d'attention** : sans plafond de recharge, l'assidu et le bot transforment les pièces des coffres en coups supplémentaires (bot +2,2 %). Le plafond de recharge (§ 6.1) doit donc passer **avant** les coffres indexés.
+
+## 6. Proposition chiffrée (rien n'est appliqué)
+
+### 6.1 Pioche
+- **Base inchangée** : 5 000 coups, +1 toutes les 10 s, seuil de reprise 10 %.
+- **Recharges en pièces** :
+  - au plus **1 réserve complète achetée par jour et par compte** (5 000 charges, quelle que soit la formule) ;
+  - prix inchangé ;
+  - compteur serveur journalier (heure de Bruxelles), même registre que l'audit de la pioche.
+- **Interface compacte** (après validation) : une puce « ⛏ 82 % » à côté des PV au lieu de la barre et du bouton sous le bloc. Un clic ouvre une fiche avec la réserve exacte, le temps avant le plein, la recharge restante du jour, les recharges et l'explication du coup émoussé. Fiche commune mobile/PC, même modèle que les fiches du HUD (#108).
+
+### 6.2 Améliorations de saison (catalogue admin #69, nouvelle version)
+| Niveau | Pioche | Sac | Chance |
+|---|---|---|---|
+| Niveaux bas | inchangés (1→10 : 247 k au total) | inchangés (0→8 : 69 k) | inchangés (0→8 : 55 k) |
+| Niveaux hauts (×5) | 10→11 : 600 k · 1 M · 1,6 M · 2,4 M · 14→15 : 3,5 M | 8→9 : 315 k · 525 k · 800 k · 11→12 : 1,125 M | 8→9 : 260 k · 440 k · 675 k · 11→12 : 950 k |
+| Total | 1,95 M → 9,2 M | 0,62 M → 2,8 M | 0,52 M → 2,4 M |
+
+Aucun nouveau niveau, aucun effet changé : seul le prix des niveaux hauts change. Variante plus douce, si tu préfères : ×3 partout (casual −10 %, occasionnel −12 %, donc plus dur pour l'occasionnel).
+
+### 6.3 Coffres de la mine (nouveau type de ligne « pièces indexées »)
+- **Formule** : `pièces = arrondi(U(a, b) × Réf(palier) × M)`, bornée par [minimum actuel de la ligne, 250 000].
+  - `palier` = profondeur maximale de la saison arrondie aux 25 m inférieurs.
+  - `Réf` = valeur moyenne d'un bloc ordinaire à cette profondeur (catalogue publié, Chance 0, hors coffres).
+  - `M` = Sac × Cœur doré, appliqué une seule fois. Pas de boost, de bonus du jour, de souvenirs ni de solde.
+- **Équivalents blocs (a–b)** :
+  - vieille caisse **3–6**, coffre en bois **5–10**, coffre en fer **10–20** ;
+  - barème « généreux » simulé : 5–10 / 10–20 / 25–50, soit +20 à +51 % de pièces, non recommandé ;
+  - les paliers 25–50 / 50–100 / 100–200 évoqués conviennent aux coffres de la **boutique** (§ 6.4), pas à la mine (trop fréquents : ≈ 6 % des blocs).
+- **Exemples** :
+  - bois : 300–572 à 25 m (Sac 3) · 4 800–9 500 à 100 m (Sac 8) · 25 000–51 000 à 300 m (Sac 12) ;
+  - fer : 51 000–101 000 à 300 m.
+- **Équivalent temps** : un coffre en bois ≈ 5–10 blocs, soit 10 à 40 s de minage à la même profondeur.
+- **Protections** :
+  - le palier est fondé sur le maximum de la saison, donc remonter ou rester sur un bloc ne change rien ;
+  - l'ouverture est immédiate et reproductible (#35), donc on ne peut pas la différer ;
+  - le plancher fait que personne ne gagne moins qu'aujourd'hui, et le plafond limite les montants ;
+  - boosts et fragments gardent leurs poids ;
+  - pour le VIP : aucun multiplicateur propre au VIP sur ces montants.
+
+### 6.4 Coffres de la boutique (phase 2, à décider)
+Prix fixes de 800 / 15 000 / 80 000 : avec 11 M en fin de saison, le coffre simple devient gratuit. Proposition à simuler en phase 2 : indexer **prix et lignes « pièces » avec le même facteur** `Réf(palier) × M / Réf(25 m)`, pour garder le ratio de retour de chaque table (< 80 %, garde-fou existant), en restant dans les équivalents 25–50 / 50–100 / 100–200 blocs. Les limites par saison ne changent pas.
+
+### 6.5 Collections hebdomadaires
+**Chances inchangées + quota cumulatif** : au plus 2 × (jours écoulés depuis lundi) objets de la série de la semaine, avec rattrapage.
+- Côté jeu : `Collection.tryDrop`.
+- Côté serveur : `collectionPity`, compté sur `collection_pity` + collection.
+- Objets « origines » et souvenirs mensuels non concernés.
+
+| Profil | 7/7 le mardi soir (actuel → proposé) | fin de semaine |
+|---|---|---|
+| Régulier S1 | 77 % → 0 % | 100 % → 96 % |
+| Régulier installé | 99 % → 0 % | 100 % → 100 % |
+| Nouvel entrant (vendredi) | 0 % → 0 % | 92 % → 94 % |
+| Occasionnel 20 min, 4 j/7 | 0 % → 0 % | 43 % → 33 % |
+
+### 6.6 Prime de résistance, gemmes, fragments
+- **Prime de résistance** : non (inflation, et avantage au bot via les recharges). Afficher plutôt les PV et les pièces prévues dans le détail du bloc (#133).
+- **Gemmes** : aucune modification automatique.
+  - Elles achètent l'Auto-Dig 3–6 (65 💎) et les arbres de pioche (605 💎 par arbre).
+  - La règle de #123 tient : ne pas vendre de gemmes contre des euros tant qu'elles achètent la vitesse de la pioche.
+- **Fragments** : rien n'est réactivé. Si #49 est rouvert, la conversion serait limitée à 1 par semaine au prix de 200 × `Réf(palier) × M`.
+
+## 7. Plan de migration (sans pénalité rétroactive)
+
+1. **Phase 0, sans effet en jeu** (ticket technique) :
+   - outil admin « Aperçu » : valeur de référence, coffres et coûts par profil et par profondeur, calculés par le même module que le jeu ;
+   - télémétrie agrégée : recharges par jour, heure du maximum, jour du 7/7.
+2. **Phase 1, au début d'une saison (lundi 00:00)** :
+   - plafond de recharge journalier ;
+   - catalogue d'améliorations v2 (niveaux hauts ×5), publié dans l'admin #69 avec une date d'effet au changement de saison ;
+   - quota des collections pour les séries suivantes.
+   - Comme les pièces et les améliorations sont remises à zéro à chaque saison, **personne ne perd rien** : ni gemmes, ni fragments, ni reliques, ni arbres de pioche, ni collections, ni classements passés.
+   - Entrée de changelog joueur (`feature`, `major`).
+3. **Phase 2, une saison plus tard** :
+   - coffres de la mine indexés : nouveau type de ligne dans `reward_tables` v3, `Chests.open` côté jeu, validation à la sauvegarde avec un plafond par coffre ;
+   - aperçu dans l'admin, puis coffres de la boutique si validés ;
+   - changelog joueur.
+4. **Retour arrière** : republier les versions précédentes (catalogues versionnés #37/#69) et désactiver le plafond de recharge dans l'admin. Aucune donnée réécrite.
+
+**Tests à prévoir** :
+- identité jeu/serveur de `Réf(palier)` ;
+- palier fondé sur le maximum de la saison (bloc courant sans effet) ;
+- plancher et plafond ;
+- pas de double multiplicateur (boost ou bonus du jour) ;
+- plafond de recharge au changement de jour, y compris en multi-onglet ;
+- quota de collection côté jeu ET côté serveur, avec rattrapage ;
+- simulation de non-régression.
+
+**Recette propriétaire** : en saison, vérifier avec le compte lody qu'un coffre en bois à ≥ 200 m affiche 5–10 blocs de valeur, que la 2e recharge complète du jour est refusée avec un message clair, que Pioche 11 coûte 600 000, et qu'au plus 4 objets de la semaine sont trouvables le mardi.
+
+## 8. Décisions demandées au propriétaire
+
+1. **Réserve de la pioche** : garder 5 000 / 10 s (recommandé) ou tester 2 500 ? **Recommandation : garder 5 000**. 500, 750 et 1 000 sont à exclure (−20 à −47 % pour les occasionnels).
+2. **Plafond des recharges en pièces** : 1 réserve complète par jour (recommandé), 3 recharges par jour (#71), ou rien ?
+3. **Coûts des améliorations** : (a) niveaux hauts ×5 (recommandé), (b) ×3 partout, (c) autre facteur ?
+4. **Coffres de la mine indexés** : équivalents 3–6 / 5–10 / 10–20 (recommandé), barème « généreux » 5–10 / 10–20 / 25–50, ou autre ? Plafond de 250 000 et palier de 25 m : OK ?
+5. **Collections** : quota cumulatif 2 par jour avec chances inchangées (recommandé), ou chances plus basses (barème « modéré » : régulier 46 % le mardi, occasionnel 11 % en 7 jours) ?
+6. **Ordre** : phase 1 (recharges, coûts, quota) au début de la saison du 21/12 (ou du 28/12 pour ne pas toucher Noël), puis phase 2 (coffres) une saison plus tard ? **Recommandation : oui, et phase 0 tout de suite.**
+7. **Conversion pièces → fragments** : rester fermée (recommandé), ou rouvrir #49 avec 1 par semaine à 200 blocs de référence ?
+
+## 9. Fichiers, SHA, procédure de test
+
+- `tools/balance/rebalance-129-sim.js` (nouveau) : sections 1 à 8 de l'annexe.
+- `tools/balance/economy-sim.js` : options facultatives `rules.costMult` (par arbre ou niveaux hauts), `rules.mineChestCoins`, `rules.blockReward` et `rules.hpScale`, plus les métriques `pickMaxAt`, `bagMaxAt` et `luckMaxAt`. Sans ces options, les résultats sont identiques (test).
+- `tools/balance/collection-drop-sim.js` : option facultative `maxPerDay`, un quota cumulatif par barème. Sans cette option, rien ne change.
+- `test/rebalance-129-sim.test.js` (nouveau) : neutralité des options, coûts des niveaux hauts, coffre indexé (palier, plancher, plafond, Sac une seule fois), référence croissante.
+- Ce rapport et l'annexe.
+- Reproduire : `node tools/balance/rebalance-129-sim.js --runs 100 --only 1,2,4,5,6,8` (≈ 3 min), `--runs 20 --only 3`, `--runs 300 --only 7`. Base temporaire dans `/tmp`, jamais celle de production.
+
+## 10. Vérifications, limites, impact joueurs
+
+- Données réelles lues sur une copie `.backup` de la production, supprimée ensuite. Seuls des agrégats anonymes sont publiés. Rien n'est écrit en production.
+- **Limites** :
+  - Le simulateur n'inclut ni les souvenirs (#81), ni le bonus du jour (#68), ni les trophées (#100), ni Early Access (#119). Les pièces réelles sont donc **plus élevées** et le maximum est atteint **plus tôt** que simulé.
+  - Les profils sont des hypothèses : vitesse de clic constante, pas de pause.
+  - Le bot simulé rachète 50 % à chaque panne.
+  - La section 3 porte sur 20 joueurs par cas.
+- Impact sur les joueurs : aucun, puisque rien n'est appliqué.
+
+## 11. Déploiement
+
+**Non déployé, et inutile** : il n'y a ni code de jeu, ni réglage, ni contenu joueur. La production reste au SHA en service.
+
+**Test fonctionnel à faire par le propriétaire** : aucun en jeu. Il suffit de lire le § 2 et de répondre au § 8.
+
+## 12. Choix techniques faits seul
+
+- J'ai réutilisé les simulateurs de #49, #71, #123 et #39 avec des options rétrocompatibles plutôt que d'écrire un nouveau moteur.
+- La référence d'un coffre est la valeur **moyenne** d'un bloc au palier de la profondeur **maximale** de la saison : c'est stable, non manipulable, et cela ne dépend jamais du solde.
+- Le quota des collections est **cumulatif** plutôt que journalier : un quota strict de 2 par jour rendait la série impossible pour un nouvel entrant du vendredi (simulé : 0 %).
+
+## 13. Reste à réaliser
+
+Rien dans ce ticket d'étude tant que les décisions du § 8 ne sont pas prises. Ensuite, les phases 0, 1 et 2 (§ 7) feront chacune l'objet d'une livraison, avec des tests et une entrée de changelog joueur pour les phases 1 et 2.

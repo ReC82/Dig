@@ -331,20 +331,28 @@ function buyUpgrades(p, s, rules, o, playedS) {
   const B = G.Balance;
   const mult = rules.economy.upgradeCostMultiplier;
   const scale = c => (c > 0 ? Math.ceil(c * mult) : c);
+  // Option #129 : multiplicateur de coût par arbre (rules.costMult = { pick, bag, luck }), 1 par défaut
+  const cm = rules.costMult || {};
+  // cm.late = { from: { pick, bag, luck }, mult } : multiplicateur réservé aux niveaux hauts (index ≥ from[k])
+  const sc = (k, c, i) => {
+    let m = cm[k] || 1;
+    if (cm.late && i >= (cm.late.from[k] ?? Infinity)) m *= cm.late.mult;
+    return c > 0 && m !== 1 ? Math.ceil(scale(c) * m) : scale(c);
+  };
   for (;;) {
     // Sortie rapide (appelé après chaque bloc) : rien d'abordable en pièces ni en gemmes
     const a0 = rules.autodigCosts[s.auto];
     const cheapest = Math.min(
-      s.pick < 15 ? scale(B.PICKAXE[s.pick - 1]) : Infinity,
-      s.bag < (o.bagTarget ?? 12) ? scale(B.BAG[s.bag]) : Infinity,
-      s.luck < (o.luckTarget ?? 12) ? scale(B.LUCK[s.luck]) : Infinity,
+      s.pick < 15 ? sc('pick', B.PICKAXE[s.pick - 1], s.pick - 1) : Infinity,
+      s.bag < (o.bagTarget ?? 12) ? sc('bag', B.BAG[s.bag], s.bag) : Infinity,
+      s.luck < (o.luckTarget ?? 12) ? sc('luck', B.LUCK[s.luck], s.luck) : Infinity,
       rules.fragmentShop !== false && s.shop < 10 ? scale(B.FRAGMENT_SHOP[s.shop]) : Infinity,
       a0 && a0.gems === 0 ? scale(a0.coins) : Infinity);
     if (cheapest > s.coins && !(a0 && a0.gems > 0 && a0.gems <= p.gems && !o.noGemAutodig)) return;
     const offers = [];
-    if (s.pick < 15) offers.push({ k: 'pick', c: scale(B.PICKAXE[s.pick - 1]), g: 0 });
-    if (s.bag < (o.bagTarget ?? 12)) offers.push({ k: 'bag',  c: scale(B.BAG[s.bag]), g: 0 });
-    if (s.luck < (o.luckTarget ?? 12)) offers.push({ k: 'luck', c: scale(B.LUCK[s.luck]), g: 0 });
+    if (s.pick < 15) offers.push({ k: 'pick', c: sc('pick', B.PICKAXE[s.pick - 1], s.pick - 1), g: 0 });
+    if (s.bag < (o.bagTarget ?? 12)) offers.push({ k: 'bag',  c: sc('bag', B.BAG[s.bag], s.bag), g: 0 });
+    if (s.luck < (o.luckTarget ?? 12)) offers.push({ k: 'luck', c: sc('luck', B.LUCK[s.luck], s.luck), g: 0 });
     if (s.auto < 6) {
       const a = rules.autodigCosts[s.auto];
       if (!(a.gems > 0 && o.noGemAutodig)) offers.push({ k: 'auto', c: scale(a.coins), g: a.gems });
@@ -360,9 +368,9 @@ function buyUpgrades(p, s, rules, o, playedS) {
     p.gems  -= best.g;
     s.m.gemsSpent += best.g;
     s.stats.upgrades++;
-    if (best.k === 'pick') s.pick++;
-    else if (best.k === 'bag') s.bag++;
-    else if (best.k === 'luck') s.luck++;
+    if (best.k === 'pick') { s.pick++; if (s.pick >= 15 && s.m.pickMaxAt == null) s.m.pickMaxAt = playedS / 3600; }
+    else if (best.k === 'bag') { s.bag++; if (s.bag >= 12 && s.m.bagMaxAt == null) s.m.bagMaxAt = playedS / 3600; }
+    else if (best.k === 'luck') { s.luck++; if (s.luck >= 12 && s.m.luckMaxAt == null) s.m.luckMaxAt = playedS / 3600; }
     else if (best.k === 'auto') { s.m.autodigAt[s.auto] = playedS / 3600; s.auto++; }
     else { s.shop++; p.frags++; s.m.frags.fragmentShop++; spendFragments(p, s); }
     if (s.m.maxedAt === null && s.pick >= 15 && s.bag >= (o.bagTarget ?? 12) && s.luck >= 12 && (s.shop >= 10 || rules.fragmentShop === false) && s.auto >= 2) { s.m.maxedAt = playedS / 3600; s.m.maxedDepth = s.depth; }
@@ -433,7 +441,7 @@ function mine(p, s, rules, o, random, { seconds, cps, now, chestWait, ad, played
     const type = sample(odds.type, random());
     const hpType = sample(odds.hp, random());
     const hpRed = Math.min(0.9, relicValue(p, 'obsidian_claw'));
-    const hp = Math.ceil(hpType.hpBase * (1 + (s.depth - 1) * 0.12) * (1 - hpRed));
+    const hp = Math.ceil(hpType.hpBase * (rules.hpScale ? rules.hpScale(s.depth) : 1 + (s.depth - 1) * 0.12) * (1 - hpRed));
     const damage = s.pick + relicValue(p, 'eye_of_miner');
     const autodig = s.auto + relicValue(p, 'ancient_engine');
     let dt;
@@ -457,7 +465,11 @@ function mine(p, s, rules, o, random, { seconds, cps, now, chestWait, ad, played
       s.stats.chests++;
       const row = pickRow(rules.mineTables[type.rarityKey] ?? rules.mineTables.commun, random);
       if (row.type === 'coins') {
-        const c = randInt(row.min, row.max, random);
+        // Option #129 : pièces d'un coffre de la mine indexées sur la progression (rules.mineChestCoins)
+        const c = rules.mineChestCoins
+          ? rules.mineChestCoins({ row, rarity: type.rarityKey, refDepth: s.m.maxDepth, depth: s.depth - 1, bag: s.bag,
+              rewardMult: (1 + s.bag * 0.3) * (1 + relicValue(p, 'golden_heart')), random })
+          : randInt(row.min, row.max, random);
         s.coins += c; s.stats.coinsEarned += c; s.m.coins.mineChests += c;
       } else if (row.type === 'relics') {
         const f = row.amount + magnetBonus(p, rules);
@@ -467,7 +479,9 @@ function mine(p, s, rules, o, random, { seconds, cps, now, chestWait, ad, played
       if (extra && random() < extra.p) { p.gems += extra.gems; s.m.gems.mineChests += extra.gems; }
       t += chestWait(t);
     } else {
-      const reward = Math.ceil(type.reward * coinScale(rules.coinCurve, s.depth - 1));   // bloc à s.depth − 1
+      // Option #129 : récompense de base liée aussi à la résistance tirée (rules.blockReward(type, hpType))
+      const base = rules.blockReward ? rules.blockReward(type, hpType) : type.reward;
+      const reward = Math.ceil(base * coinScale(rules.coinCurve, s.depth - 1));   // bloc à s.depth − 1
       const boost = s.boost.until > t ? s.boost.mult : 1;
       const mult = (1 + s.bag * 0.3) * (1 + relicValue(p, 'golden_heart')) * rules.economy.coinGainMultiplier;
       const c = Math.ceil(reward * mult * boost);
