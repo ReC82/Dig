@@ -38,7 +38,7 @@ const db = require('./db');
 
 const conn = () => db.getDb();
 const TZ = 'Europe/Brussels';
-const VERSION = 'v2-async-2026-12-09';
+const VERSION = 'v3-cycle-2026-12-09';
 const MODES = ['off', 'pilot', 'on'];
 const MAX_PILOTS = 50;
 
@@ -53,7 +53,7 @@ const BURST_WINDOW_MS = 5_000;
 const REGULAR_MIN_TAPS = 120;             // régularité robotique évaluée à partir de 120 taps
 const REGULAR_MAX_STDEV_MS = 4;           // écart-type des intervalles < 4 ms = autoclicker
 const ARENA_DAMAGE = 1;                   // pioche standard de l'arène : 1 dégât par tap valide, sans aléa
-const ARENA_MAX_BLOCKS = 2_000;
+const ARENA_CYCLE_BLOCKS = 64;           // longueur du cycle de blocs, répété indéfiniment (jamais d'épuisement)
 
 /** Matériaux de l'arène si le catalogue publié est illisible (bases de test) — PV de base du catalogue d'origine. */
 const ARENA_FALLBACK = [
@@ -364,40 +364,50 @@ function _arenaMaterials() {
 }
 
 /**
- * Configuration de l'arène, figée à la création du défi et servie telle quelle aux deux joueurs : même suite
- * de blocs, mêmes PV, pioche standard (ARENA_DAMAGE), aucun aléa ni bonus. Assez de blocs pour la cadence
- * maximale admise (HARD_TAPS_PER_SEC) sur toute la durée.
+ * Configuration de l'arène, figée à la création du défi et servie telle quelle aux deux joueurs : un CYCLE
+ * déterministe de ARENA_CYCLE_BLOCKS blocs (tiré une fois de la graine), mêmes PV, pioche standard
+ * (ARENA_DAMAGE), aucun aléa ni bonus. Le bloc n° i est `blocks[i % blocks.length]` : le cycle se répète
+ * indéfiniment, la suite ne s'épuise donc jamais, quelles que soient la durée et la cadence (#126, complément
+ * propriétaire du 09/12). Aucun appel réseau par bloc : la manche n'utilise que cette configuration.
  */
 function buildArena(durationS, seed = crypto.randomBytes(8).toString('hex')) {
   const mats = _arenaMaterials();
   const rnd = _prng(seed);
   const total = mats.reduce((a, m) => a + m.weight, 0);
-  const need = durationS * HARD_TAPS_PER_SEC * ARENA_DAMAGE + 10;
   const blocks = [];
-  let sum = 0;
-  while (sum < need && blocks.length < ARENA_MAX_BLOCKS) {
+  while (blocks.length < ARENA_CYCLE_BLOCKS) {
     let x = rnd() * total, m = mats[0];
     for (const c of mats) { if ((x -= c.weight) < 0) { m = c; break; } }
     blocks.push([mats.indexOf(m), m.hp]);
-    sum += m.hp;
   }
   const used = [...new Set(blocks.map(b => b[0]))].sort((a, b) => a - b);
   const remap = new Map(used.map((i, k) => [i, k]));
   return {
-    version: VERSION, seed, damage: ARENA_DAMAGE, countdownMs: COUNTDOWN_MS, minIntervalMs: MIN_INTERVAL_MS,
+    version: VERSION, seed, cycle: true, damage: ARENA_DAMAGE, countdownMs: COUNTDOWN_MS, minIntervalMs: MIN_INTERVAL_MS,
     materials: used.map(i => { const { weight, hp, ...m } = mats[i]; return m; }),
     blocks: blocks.map(([i, hp]) => [remap.get(i), hp]),
   };
 }
 
-/** Rejeu déterministe : `score` taps valides → blocs cassés et PV restants du bloc en cours. */
+/** Bloc n° `i` de l'arène (le cycle se répète indéfiniment). */
+function arenaBlock(arena, i) {
+  const n = arena.blocks.length;
+  return arena.blocks[((i % n) + n) % n];
+}
+
+/**
+ * Rejeu déterministe : `score` taps valides → blocs cassés et PV restants du bloc en cours. Les cycles complets
+ * sont sautés d'un coup (coût indépendant de la cadence), puis le cycle en cours est parcouru.
+ */
 function replay(arena, score) {
-  let dmg = score * arena.damage, broken = 0;
-  for (const [, hp] of arena.blocks) {
+  const cyc = arena.blocks.reduce((t, b) => t + b[1], 0);
+  let dmg = Math.max(0, score) * arena.damage, broken = 0;
+  if (cyc > 0 && dmg >= cyc) { const k = Math.floor(dmg / cyc); broken = k * arena.blocks.length; dmg -= k * cyc; }
+  for (let i = 0; ; i++) {
+    const hp = arena.blocks[i][1];
     if (dmg < hp) return { broken, hpLeft: hp - dmg };
     dmg -= hp; broken++;
   }
-  return { broken, hpLeft: 0 };
 }
 
 // ── Cycle de vie ──────────────────────────────────────────────────────────────
@@ -762,6 +772,6 @@ module.exports = {
   VERSION, DEFAULTS, MODES, LIMITS, PvpError, TZ,
   COUNTDOWN_MS, ROUND_SUBMIT_MS, EARLY_TOLERANCE_MS, MIN_INTERVAL_MS, HARD_TAPS_PER_SEC, ARENA_DAMAGE,
   init, settings, updateSettings, accessFor, today, nextDayMs, usedToday, fragmentsOn, manualValidated, antibotHold, roundInPlay,
-  buildArena, replay, createChallenge, acceptChallenge, submit, scoreTaps, sweep, sweepTx, pendingFragments, deliverInto,
+  ARENA_CYCLE_BLOCKS, buildArena, arenaBlock, replay, createChallenge, acceptChallenge, submit, scoreTaps, sweep, sweepTx, pendingFragments, deliverInto,
   introSeen, markIntroSeen, stateFor, duelFor, adminView,
 };

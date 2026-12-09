@@ -118,8 +118,8 @@ test('configuration immuable : mêmes blocs et PV, aucun aléa, rejeu détermini
   const x = pvp.buildArena(60, 'abcdef0123456789'), y = pvp.buildArena(60, 'abcdef0123456789');
   assert.deepStrictEqual(x, y, 'même graine → même suite');
   assert.strictEqual(x.damage, 1);
-  const total = x.blocks.reduce((s, b) => s + b[1], 0);
-  assert.ok(total >= 60 * pvp.HARD_TAPS_PER_SEC, 'assez de blocs pour la cadence maximale');
+  assert.strictEqual(x.cycle, true, 'suite cyclique : jamais épuisée');
+  assert.strictEqual(x.blocks.length, pvp.ARENA_CYCLE_BLOCKS);
   assert.ok(x.materials.every(mm => mm.id && mm.icon) && x.blocks.every(b => Number.isInteger(b[1]) && b[1] > 0));
   assert.deepStrictEqual(pvp.replay(x, 0), { broken: 0, hpLeft: x.blocks[0][1] });
   const h0 = x.blocks[0][1], h1 = x.blocks[1][1];
@@ -142,6 +142,57 @@ test('configuration immuable : mêmes blocs et PV, aucun aléa, rejeu détermini
     assert.strictEqual(pvp.stateFor(b, { nowMs: T0 + 70_000 }).open.length, 0);
     assert.strictEqual(m.duration_s, 60);
   } finally { pvp.updateSettings({ durations: [60, 120, 180], rewards: [1, 2, 3] }); }
+});
+
+test('suite de blocs sans épuisement : cycle déterministe répété, franchissement de fin de cycle (complément du 09/12)', () => {
+  for (const d of [60, 120, 180]) {
+    const x = pvp.buildArena(d, '00ff00ff00ff00ff');
+    assert.strictEqual(x.blocks.length, pvp.ARENA_CYCLE_BLOCKS, `cycle de même longueur quelle que soit la durée (${d} s)`);
+    assert.deepStrictEqual(x, pvp.buildArena(d, '00ff00ff00ff00ff'), 'strictement identique pour les deux joueurs');
+  }
+  const x = pvp.buildArena(180, '0f1e2d3c4b5a6978');
+  const L = x.blocks.length, cyc = x.blocks.reduce((t, b) => t + b[1], 0);
+  for (let k = 0; k < 5; k++) for (let i = 0; i < L; i++) assert.deepStrictEqual(pvp.arenaBlock(x, k * L + i), x.blocks[i], 'bloc n° k·L+i = bloc i');
+  // Fin du cycle : dernier PV du dernier bloc, puis retour au premier bloc
+  assert.deepStrictEqual(pvp.replay(x, cyc - 1), { broken: L - 1, hpLeft: 1 });
+  assert.deepStrictEqual(pvp.replay(x, cyc), { broken: L, hpLeft: x.blocks[0][1] }, 'aucun épuisement : le cycle recommence');
+  assert.deepStrictEqual(pvp.replay(x, 3 * cyc + x.blocks[0][1]), { broken: 3 * L + 1, hpLeft: x.blocks[1][1] });
+  // Rejeu = minage tap par tap (même logique que l'écran du joueur) jusqu'à la cadence maximale sur 180 s
+  const maxTaps = 180 * pvp.HARD_TAPS_PER_SEC + 5;
+  assert.ok(maxTaps > 3 * cyc, 'la cadence maximale franchit plusieurs fins de cycle');
+  let broken = 0, hp = pvp.arenaBlock(x, 0)[1];
+  for (let n = 1; n <= maxTaps; n++) {
+    hp -= x.damage;
+    if (hp <= 0) { broken++; hp = pvp.arenaBlock(x, broken)[1]; }
+    if (n % 97 === 0 || n === maxTaps || hp === pvp.arenaBlock(x, broken)[1]) {
+      assert.deepStrictEqual(pvp.replay(x, n), { broken, hpLeft: hp }, `rejeu ${n}`);
+    }
+  }
+});
+
+test('cadence élevée sur 180 s : plusieurs cycles franchis, les deux manches validées sur la même suite', () => {
+  pvp.updateSettings({ durations: [180, 180, 180], rewards: [1, 2, 3], maxCps: 25, burstCps: 30 });
+  try {
+    const a = newUser(), b = newUser();
+    const m = pvp.createChallenge(a, { nowMs: T0 });
+    const arena = JSON.parse(m.arena);
+    const cyc = arena.blocks.reduce((t, x) => t + x[1], 0);
+    // ≈ 22,7 taps/s, intervalles 36 à 52 ms (humainement irréguliers, jamais fusionnés)
+    const fastTaps = (off) => { const out = []; let t = 100; for (let i = 0; t <= 179_900; i++) { out.push(t); t += 36 + 2 * ((i * 5 + off) % 9); } return out; };
+    const ta = fastTaps(0), tb = fastTaps(3).slice(0, -40);
+    assert.ok(ta.length > 2 * cyc && tb.length > 2 * cyc, 'au-delà de deux cycles complets');
+    assert.deepStrictEqual(pvp.scoreTaps(ta, 180, { ...pvp.settings() }).flags, []);
+    assert.strictEqual(pvp.submit(a, m.id, { taps: ta, ...pvp.replay(arena, ta.length) }, { nowMs: after(m, T0) }).status, 'open');
+    const acc = pvp.acceptChallenge(b, m.id, { nowMs: T0 + H });
+    const v = pvp.duelFor(b, m.id, { nowMs: T0 + H + 10 }).duel;
+    assert.deepStrictEqual(v.arena, arena, 'même cycle pour l\'adversaire');
+    assert.strictEqual(pvp.submit(b, m.id, { taps: tb, ...pvp.replay(v.arena, tb.length) }, { nowMs: after(acc, T0 + H) }).status, 'finished');
+    const [ra, rb] = rounds(m.id);
+    assert.deepStrictEqual([ra.score, ra.flags, ra.broken], [ta.length, null, pvp.replay(arena, ta.length).broken]);
+    assert.deepStrictEqual([rb.score, rb.flags, rb.broken], [tb.length, null, pvp.replay(arena, tb.length).broken]);
+    assert.ok(ra.broken > 2 * arena.blocks.length, 'blocs cassés au-delà de deux cycles');
+    assert.deepStrictEqual([ra.outcome, rb.outcome], ['win', 'loss']);
+  } finally { pvp.updateSettings({ durations: [60, 120, 180], rewards: [1, 2, 3], maxCps: 15, burstCps: 20 }); }
 });
 
 test('recomptage serveur du journal : rebonds fusionnés, bornes, ordre, cadence, rafale, régularité', () => {

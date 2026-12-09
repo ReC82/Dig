@@ -177,12 +177,21 @@ const DigPvp = (() => {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
 
+  /** Bloc n° `i` : le cycle de l'arène se répète indéfiniment (même règle que le serveur, aucun épuisement). */
+  function blockAt(cfg, i) {
+    const n = cfg.blocks.length;
+    return n ? cfg.blocks[((i % n) + n) % n] : null;
+  }
+
   /** Rejeu identique au serveur : `n` taps valides → blocs cassés et PV restants. */
   function replay(cfg, n) {
-    let dmg = n * cfg.damage, broken = 0;
-    for (const b of cfg.blocks) {
-      if (dmg < b[1]) return { broken, hpLeft: b[1] - dmg };
-      dmg -= b[1]; broken++;
+    const cyc = cfg.blocks.reduce((t, b) => t + b[1], 0);
+    let dmg = Math.max(0, n) * cfg.damage, broken = 0;
+    if (cyc > 0 && dmg >= cyc) { const k = Math.floor(dmg / cyc); broken = k * cfg.blocks.length; dmg -= k * cyc; }
+    for (let i = 0; i < cfg.blocks.length; i++) {
+      const hp = cfg.blocks[i][1];
+      if (dmg < hp) return { broken, hpLeft: hp - dmg };
+      dmg -= hp; broken++;
     }
     return { broken, hpLeft: 0 };
   }
@@ -508,7 +517,7 @@ const DigPvp = (() => {
   }
 
   function _blockType(i) {
-    const b = arena.rec.cfg.blocks[i];
+    const b = blockAt(arena.rec.cfg, i);
     return b ? arena.rec.cfg.materials[b[0]] : null;
   }
 
@@ -550,7 +559,7 @@ const DigPvp = (() => {
       try { name = typeof Blocks !== 'undefined' ? Blocks.displayName(type) : ''; } catch (_) {}
       blk.querySelector('.pvp-block-name').textContent = name || '';
     }
-    const maxHp = (arena.rec.cfg.blocks[arena.broken] || [0, 1])[1];
+    const maxHp = (blockAt(arena.rec.cfg, arena.broken) || [0, 1])[1];
     blk.querySelector('.pvp-hp-fill').style.width = `${Math.max(0, Math.min(100, (arena.hp / maxHp) * 100))}%`;
   }
 
@@ -566,7 +575,7 @@ const DigPvp = (() => {
     arena.hp -= arena.rec.cfg.damage;
     if (arena.hp <= 0) {
       arena.broken++;
-      const next = arena.rec.cfg.blocks[arena.broken];
+      const next = blockAt(arena.rec.cfg, arena.broken);
       arena.hp = next ? next[1] : 0;
       const blk = _body.querySelector('.pvp-block');
       if (blk) { blk.classList.remove('pvp-break'); void blk.offsetWidth; blk.classList.add('pvp-break'); }

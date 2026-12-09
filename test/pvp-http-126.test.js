@@ -35,10 +35,9 @@ function client() {
   };
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-function replay(cfg, n) {
+function replay(cfg, n) {   // suite cyclique : le bloc n° i est cfg.blocks[i % longueur]
   let dmg = n * cfg.damage, broken = 0;
-  for (const [, hp] of cfg.blocks) { if (dmg < hp) return { broken, hpLeft: hp - dmg }; dmg -= hp; broken++; }
-  return { broken, hpLeft: 0 };
+  for (let i = 0; ; i++) { const hp = cfg.blocks[i % cfg.blocks.length][1]; if (dmg < hp) return { broken, hpLeft: hp - dmg }; dmg -= hp; broken++; }
 }
 function humanTaps(n, durS) {
   const out = []; const step = (durS * 1000 - 300) / n;
@@ -96,7 +95,7 @@ test('HTTP : OFF = API fermée ; pilote : duel complet, résultat serveur, fragm
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     const duelA = r.body.duel, id = duelA.id;
     assert.deepStrictEqual([duelA.status, duelA.myTurn, duelA.role, duelA.durationS], ['creator_play', true, 'creator', 10]);
-    assert.ok(duelA.arena && duelA.arena.damage === 1 && duelA.arena.blocks.reduce((t, x) => t + x[1], 0) >= 10 * 25, 'assez de PV pour la cadence maximale');
+    assert.ok(duelA.arena && duelA.arena.damage === 1 && duelA.arena.cycle === true && duelA.arena.blocks.length > 0, 'suite cyclique, jamais épuisée');
     assert.strictEqual((await a('GET', '/api/pvp/state')).body.used, 1, 'quota réservé au lancement');
     assert.strictEqual((await b('GET', '/api/pvp/state')).body.open.length, 0, 'pas encore publié');
     const tapsA = humanTaps(45, 10);
@@ -170,7 +169,11 @@ test('interface : script, style, 4 langues complètes, bouton caché par défaut
   // Rejeu du client identique au rejeu du serveur (blocs cassés / PV restants)
   const pvpSrv = require('../server/pvpDuels');
   const cfg = pvpSrv.buildArena(60, '0123456789abcdef');
-  for (const n of [0, 1, 2, 3, 17, 250, 900, 1499]) assert.deepStrictEqual(mod.replay(cfg, n), pvpSrv.replay(cfg, n), `rejeu ${n}`);
+  const cyc = cfg.blocks.reduce((t, x) => t + x[1], 0);
+  for (const n of [0, 1, 2, 3, 17, 250, 900, 1499, cyc - 1, cyc, cyc + 1, 2 * cyc, 3 * cyc + 5, 180 * 25 + 5]) {
+    assert.deepStrictEqual(mod.replay(cfg, n), pvpSrv.replay(cfg, n), `rejeu ${n} (fin de cycle comprise)`);
+    assert.deepStrictEqual(mod.replay(cfg, n), replay(cfg, n), `rejeu ${n} = minage bloc par bloc`);
+  }
   const keys = Object.keys(txt.fr).sort();
   for (const l of ['en', 'nl', 'es']) assert.deepStrictEqual(Object.keys(txt[l]).sort(), keys, `textes complets (${l})`);
   assert.match(txt.fr.rules, /1 min \(1 🔮\), 2 min \(2 🔮\), 3 min \(3 🔮\)/);

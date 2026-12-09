@@ -2,6 +2,39 @@
 
 Lien : https://github.com/ReC82/Dig/issues/126 · Session DIGORCH du 08/12/2026 (soir).
 
+## Mise à jour du 09/12/2026 (soir) — suite de blocs sans épuisement (ton complément du 09/12, 16:19)
+
+### État réel
+- **Développé et testé sur `feature/126-duels-pvp` (PR #127). Toujours NON intégré dans `develop` et NON déployé** : tu as redit « aucun GO production ».
+- Production inchangée par cette session ; aucune donnée joueur touchée.
+- Classement : **Après lancement** (P1).
+
+### Ce qui change
+- **L'arène est désormais un cycle déterministe de 64 blocs, répété indéfiniment.**
+  - Il est tiré une seule fois de la graine du défi, au lancement par le serveur, et stocké dans le défi.
+  - Le bloc n° *i* est toujours le bloc *i mod 64* du cycle : après le 64e bloc, le 1er revient, avec les mêmes PV.
+  - La suite ne peut donc **jamais s'épuiser**, quelle que soit la durée (60, 120 ou 180 s) et la cadence.
+  - Avant, la liste était finie (dimensionnée pour 25 taps/s) : à son bout, l'écran n'avait plus de bloc et le serveur renvoyait « 0 PV ».
+- **Strictement identique pour les deux joueurs** : c'est la même configuration immuable, servie telle quelle au créateur puis à l'adversaire.
+- **Aucun appel réseau par bloc** : l'écran calcule le bloc suivant à partir de cette configuration. Les icônes sont celles du catalogue existant (`IconLibrary`).
+- **Rejeu serveur** : il saute les cycles complets d'un coup, son coût ne dépend donc pas de la cadence. Il applique exactement la même règle que l'écran du joueur.
+- La version de l'arène passe à `v3-cycle-2026-12-09`, avec le champ `cycle: true`. Aucun défi n'existe en production (code non déployé), il n'y a donc **aucune migration**.
+- Fichiers : `server/pvpDuels.js` (`buildArena`, `arenaBlock`, `replay`), `public/js/pvp.js` (`blockAt`, `replay`, bloc courant et bloc suivant), tests.
+
+### Tests ajoutés
+- **Fin de cycle** : sur le dernier PV du dernier bloc, puis retour au 1er bloc avec tous ses PV ; et un rejeu après 3 cycles complets + 1 bloc.
+  - Le cycle a la même longueur pour 60/120/180 s ; une même graine donne une configuration identique.
+- **Minage tap par tap**, avec la même logique que l'écran, jusqu'à la cadence maximale admise sur 180 s (25 taps/s, soit 4 505 taps, **plusieurs** fins de cycle franchies). Le résultat est identique au rejeu du serveur à chaque passage de bloc.
+- **Cadence élevée de bout en bout** : manche de 180 s à environ 22,7 taps/s, avec les limites de cadence relevées à 25/30.
+  - Les deux manches sont validées sans drapeau, chacune au-delà de 2 cycles complets, sur la même suite.
+  - Le serveur trouve les mêmes blocs cassés que le client, puis il désigne le gagnant.
+- **Écran du joueur et serveur** : leurs rejeux sont identiques aux fins de cycle (cycle − 1, cycle, cycle + 1, 2 cycles, 3 cycles + 5, 4 505 taps).
+- Tests PvP : **18/18** (16 + 2 nouveaux). Suite complète sans fichier de clé IA (`HOME=$(mktemp -d) npm test`) : **1451/1451**. GitHub Actions : voir le commentaire GitHub du ticket.
+- Non fait : nouveau passage navigateur. Le changement d'écran se limite au calcul du bloc suivant (`blockAt`), qui est couvert par le test de parité avec le serveur.
+
+### Décisions demandées
+Inchangées (section suivante, §E, questions 1 à 6). Aucune nouvelle question.
+
 ## Mise à jour du 09/12/2026 — duels ASYNCHRONES (suite à ta rectification du 09/12)
 
 > Cette section remplace la description du duel simultané (§2.3, §5 « Recette du PvP », §8) : défi, « prêt » commun et compte à rebours commun **n'existent plus**. Le reste (annonce en production, §2.1–2.2) est inchangé.
