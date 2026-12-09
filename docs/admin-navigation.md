@@ -59,6 +59,7 @@ Liens directs (à ajouter après `/admin/`) : `#<rubrique>` (ex. `#players`), `#
   - 🔮 Reliques (`#relics`)
   - 🎯 Missions quotidiennes (`#missions`)
   - ⚔ Duels PvP (`#pvp`) — drapeau OFF par défaut (#126) : duels asynchrones, mode off / pilote / actif (GO + note), barème, durée d'un défi ouvert, diagnostic des duels
+  - 🧪 Avant-premières (`#previews`) — #131 : avant-premières privées par compte (OFF / privé / pilote / public avec GO + note), comptes par ID stable, bac à sable isolé par compte, injection de ressources fictives, reset du seul bac à sable (retaper la clé), journal en ajout seul ; PvP affiché en lecture seule
   - 💰 Économie (`#economy`)
     - Gains (prix des coffres en lecture) (`#economy/gains`)
     - Registre de gemmes (`#economy/ledger`)

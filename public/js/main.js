@@ -2740,6 +2740,7 @@ async function _collectPvpFragments() {
 if (typeof DigPvp !== 'undefined') {
   DigPvp.init({ api: _apiFetch, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
 }
+if (typeof DigPreviews !== 'undefined') DigPreviews.init({ api: _apiFetch });   // avant-premières privées (#131)
 
 /** Fenêtre unique « Collection terminée ! » : vrai trophée, bonus réel, fragment(s). */
 function _celebrateWeeklyTrophy(tr) {
@@ -3722,6 +3723,7 @@ async function _doLogout() {
   _updateMinelogDot();
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
+  if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(null);   // avant-premières (#131)
   DigBeta.clearDraft();   // brouillon de signalement : jamais transmis au joueur suivant (#57)
   _refreshAllAfterReset();
   if (guestBack) {
@@ -4173,6 +4175,7 @@ async function _syncAfterLogin(forceCloud = false) {
     _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
     _loadFestive();              // décembre festif (#103) : bloc festif en attente (F5, autre appareil)
     if (typeof DigPvp !== 'undefined') DigPvp.onAccount(_account);   // duels PvP (#126) : invisible si le serveur ne l'ouvre pas
+    if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(_account);   // avant-premières (#131) : rien pour un compte non listé
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
   } catch (_) { /* silencieux */ }
 }
