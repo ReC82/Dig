@@ -243,3 +243,10 @@ Prix fixes de 800 / 15 000 / 80 000 : avec 11 M en fin de saison, le coffre simp
 ## 13. Reste à réaliser
 
 Rien dans ce ticket d'étude tant que les décisions du § 8 ne sont pas prises. Ensuite, les phases 0, 1 et 2 (§ 7) feront chacune l'objet d'une livraison, avec des tests et une entrée de changelog joueur pour les phases 1 et 2.
+
+## Intégration (09/12/2026)
+
+- Branche `docs/129-reequilibrage-gameplay` (`070ebd0`). **SHA sur `develop` : `56e3891`** (fusion `--no-ff` sur `f417802`, arbre identique à celui de la branche testée).
+- Tests locaux : `npm test` **1456/1456** ; même résultat sans fichier de clé IA (`HOME=$(mktemp -d) npm test`, **1456/1456**). `node scripts/check-player-changelog.js` : 38 entrées valides (aucune ajoutée).
+- GitHub Actions : run [48383558391](https://github.com/ReC82/Dig/actions/runs/48383558391) sur `56e3891` → **success**.
+- Version servie : `/api/version` = `1.0.0+57e4159`, inchangée. Aucun déploiement nécessaire, car aucun fichier servi aux joueurs n'a changé.
