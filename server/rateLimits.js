@@ -44,7 +44,7 @@ function tooManyRequests(req, res) {
 function createRateLimiters(env = process.env) {
   if (String(env.RATE_LIMIT || '').toLowerCase() === 'off') {
     const pass = (_req, _res, next) => next();
-    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, tutorial: pass, profile: pass };
+    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, tutorial: pass, profile: pass, pvp: pass };
   }
 
   const common = {
@@ -162,6 +162,15 @@ function createRateLimiters(env = process.env) {
       ...common,
       windowMs:     MINUTE,
       limit:        intFromEnv(env, 'RATE_PROFILE_MAX', 60),
+      keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
+    }),
+
+    // Duels PvP (#126) : état relu toutes les 2 s fenêtre ouverte (5 s en attente d'un adversaire), actions
+    // ponctuelles ; ≤ 90 / min / compte (à défaut, par IP). Aucun appel par tap : le comptage est local.
+    pvp: rateLimit({
+      ...common,
+      windowMs:     MINUTE,
+      limit:        intFromEnv(env, 'RATE_PVP_MAX', 90),
       keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
     }),
 

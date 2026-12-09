@@ -100,6 +100,7 @@ const weeklyTrophies = require('./weeklyTrophies');
 const earlyAccess = require('./earlyAccess');
 const dailyLogin = require('./dailyLogin');
 const festive = require('./festive');
+const pvpDuels = require('./pvpDuels');   // duels PvP quotidiens (#126) : drapeau OFF par défaut, GO du propriétaire
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
 const publicProfile = require('./publicProfile');
@@ -3051,6 +3052,10 @@ app.post('/api/admin/early-access/grant', requireAdmin, earlyAccessRoute('POST /
 
 // ── Décembre festif (#103) : neige et blocs festifs à fragment garanti ────────
 // Configuration publique (neige, période) : aussi pour les parties invitées (neige seulement)
+// ── Duels PvP quotidiens (#126) : routes joueur fermées (404) tant que le drapeau est OFF ─
+require('./pvpRoutes').register(app, { limit, requireAdmin, runTransaction, getUserSave, upsertUserSave, logUserEvent, playSession,
+  notControllerBody, actorOf: req => `admin (${req.adminVia})` });
+
 app.get('/api/festive/config', limit.news, (_req, res) => {
   try { res.set('Cache-Control', 'no-cache'); res.json(festive.publicConfig()); }
   catch (err) { console.error('[GET /api/festive/config]', err); res.status(500).json({ error: 'Erreur serveur.' }); }
@@ -3657,6 +3662,7 @@ if (process.env.NODE_ENV !== 'test') { try { require('./weeklyCollectionsAuto').
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
 referral.init();                 // parrainage bêta (#99) : tables en ajout seul
 adminResetLink.init();           // liens personnels de réinitialisation générés par l'admin (#125) : table en ajout seul
+pvpDuels.init();                 // duels PvP (#126) : tables en ajout seul, drapeau OFF par défaut (GO du propriétaire)
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul
@@ -3704,6 +3710,9 @@ playerAdmin.init();              // liste paginée des joueurs, comptes de test 
 testRuns.init();                 // essais de test : instantanés, reset complet, restauration, audit chaîné (#75)
 rewardPoints.ensureDefaults();   // barème proposé v1 en simulation si aucun barème (#33)
 rewardPoints.applyOwnerDecision();   // décision du 30/10/2026 : barème v1 validé, crédit réel (une seule fois)
+
+// Duels PvP (#126) : expirations et résultats dus (adversaire absent) même sans requête joueur
+if (process.env.NODE_ENV !== 'test') setInterval(() => { try { pvpDuels.sweepTx(); } catch (err) { console.error('[pvp.sweep]', err.message); } }, 60_000).unref();
 
 // Rotation planifiée des saisons : une passe au démarrage puis chaque minute (#16)
 startSeasonScheduler();

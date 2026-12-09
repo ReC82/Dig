@@ -585,6 +585,7 @@ const ADM_NAV = [
   { id: 'pickaxe',         group: 'game',        order: 35, icon: '🔋', label: 'Pioche à charges',         keywords: 'réserve coups charges recharge usure durabilité drapeau testeurs', load: () => loadPickaxe() },
   { id: 'relics',          group: 'game',        order: 40, icon: '🔮', label: 'Reliques',                 keywords: 'effets coûts',                                  load: () => loadRelics() },
   { id: 'missions',        group: 'game',        order: 50, icon: '🎯', label: 'Missions quotidiennes',    keywords: 'quêtes journalières',                           load: () => loadMissions() },
+  { id: 'pvp',             group: 'game',        order: 55, icon: '⚔', label: 'Duels PvP',                keywords: 'pvp duel combat arène fragments quotidien pilote go', load: () => loadPvpAdmin() },
   { id: 'economy',         group: 'game',        order: 60, icon: '💰', label: 'Économie',                 keywords: 'gemmes barèmes',                                load: () => { loadEconomy(); loadGemLedger(); loadEconomyRules(); loadGemShop(); loadFragmentPack(); },
     subs: [
       { id: 'gains',   label: 'Gains (prix des coffres en lecture)', keywords: 'multiplicateurs pièces fragments prix coffres' },
@@ -609,6 +610,8 @@ const ADM_NAV = [
   { id: 'ads',             group: 'ops',         order: 30, icon: '📢', label: 'Publicité',                keywords: 'adsense annonces',                              load: () => loadAds() },
   { id: 'config',          group: 'ops',         order: 40, icon: '⚙', label: 'Configuration',            keywords: 'config réglages paramètres budget ia',          load: () => loadAiBudget() },
 ];
+/** Duels PvP (#126) : la rubrique vit dans pvp-admin.js (chargé après admin.js). */
+function loadPvpAdmin() { if (typeof pvpAdminLoad === 'function') pvpAdminLoad(); }
 const ADM_NAV_DEFAULT = 'seasons';   // rubrique affichée sans fragment d'URL (inchangée)
 
 // Actions courantes (recette du 05/11) : trouvées par la recherche du menu et listées dans le plan (🧭). Une action
