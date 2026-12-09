@@ -91,7 +91,8 @@ test('HTTP : OFF = API fermée ; pilote : duel complet, résultat serveur, fragm
     assert.strictEqual((await a('GET', '/api/pvp/state')).body.introSeen, true);
 
     // Alice lance un défi et reçoit la configuration de SA manche (pas d'adversaire, pas de « prêt »)
-    r = await a('POST', '/api/pvp/challenges');
+    assert.strictEqual((await a('POST', '/api/pvp/challenges', { tier: 9 })).body.code, 'bad_tier', 'durée inconnue refusée');
+    r = await a('POST', '/api/pvp/challenges', { tier: 0 });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     const duelA = r.body.duel, id = duelA.id;
     assert.deepStrictEqual([duelA.status, duelA.myTurn, duelA.role, duelA.durationS], ['creator_play', true, 'creator', 10]);
@@ -176,7 +177,7 @@ test('interface : script, style, 4 langues complètes, bouton caché par défaut
   }
   const keys = Object.keys(txt.fr).sort();
   for (const l of ['en', 'nl', 'es']) assert.deepStrictEqual(Object.keys(txt[l]).sort(), keys, `textes complets (${l})`);
-  assert.match(txt.fr.rules, /1 min \(1 🔮\), 2 min \(2 🔮\), 3 min \(3 🔮\)/);
+  assert.match(txt.fr.rules, /1 min \(1 🔮\), 2 min \(2 🔮\) ou 3 min \(3 🔮\), chacune une fois par jour/);
   for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(txt[l].intro_title && txt[l].intro_text && txt[l].intro_go, `popup de lancement (${l})`);
   assert.match(js, /\/api\/pvp\/intro-seen/);
   assert.match(js, /IconLibrary\.render/, 'vrais blocs du jeu (icônes du catalogue)');

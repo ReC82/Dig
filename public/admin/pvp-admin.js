@@ -31,8 +31,8 @@ function renderPvpAdmin(d) {
   document.getElementById('pvp-minblocks').value = String(s.minManualBlocks);
   document.getElementById('pvp-openttl').value = String(s.openTtlHours);
   const t = d.timings;
-  document.getElementById('pvp-rules').textContent = `Règles ${d.version} (asynchrones) : ${s.durations.length} manches par jour et par joueur (Europe/Brussels), paliers dans l'ordre `
-    + s.durations.map((x, i) => `${x} s → ${s.rewards[i]} 🔮`).join(', ') + ` ; quota réservé au lancement (créateur) ou à l'acceptation (adversaire). `
+  document.getElementById('pvp-rules').textContent = `Règles ${d.version} (asynchrones) : ${s.durations.length} manches au plus par jour et par joueur (Europe/Brussels), durée au choix, chaque palier une fois par jour : `
+    + s.durations.map((x, i) => `${x} s → ${s.rewards[i]} 🔮`).join(', ') + ` ; palier réservé au lancement (créateur) ou à l'acceptation (adversaire, même durée que le défi). `
     + `Chaque manche se joue hors ligne (compte à rebours local ${t.countdownMs / 1000} s) et s'envoie au plus ${t.roundSubmitMs / 3600000} h après sa réservation. `
     + `Le défi s'ouvre si le créateur atteint ${s.minWinCps} tap/s, pendant ${s.openTtlHours} h ; même suite de blocs et mêmes PV pour les deux, pioche standard ${t.arenaDamage} dégât/tap, aucun bonus ni gain ordinaire. `
     + `Recomptage serveur : taps < ${t.minIntervalMs} ms fusionnés (sans sanction), > ${t.hardTapsPerSec}/s rejeté, régularité < ${t.regularMaxStdevMs} ms d'écart-type = autoclicker, blocs/PV vérifiés par rejeu. `

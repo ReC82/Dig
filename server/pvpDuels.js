@@ -21,8 +21,9 @@
  *      nombre de taps valides gagne (égalité = sans récompense) ; un adversaire qui n'envoie rien à temps perd.
  *   Le score du créateur n'est jamais montré avant que la manche de l'adversaire soit verrouillée.
  *
- * Règles conservées du MVP : 3 manches par joueur et par jour (Europe/Brussels), dans l'ordre 60 s → 1 🔮,
- * 120 s → 2 🔮, 180 s → 3 🔮, au plus 6 🔮 par jour ; défaite sans perte ; barème figé dans le duel à sa
+ * Règles (arbitrages du propriétaire, GO du 09/12) : durée AU CHOIX, chaque palier au plus une fois par jour
+ * (Europe/Brussels) — 60 s → 1 🔮, 120 s → 2 🔮, 180 s → 3 🔮 —, donc 3 combats au plus et 6 🔮 au plus par jour ;
+ * l'adversaire joue la même durée que le défi ; défi sans adversaire après 24 h = aucun gain ; défaite sans perte ; barème figé dans le duel à sa
  * création ; crédit unique (pvp_rounds.fragments_status) versé dans la sauvegarde par POST /api/pvp/collect ;
  * anti-bot (#25/#91) ; éligibilité par blocs manuels validés (#73) ; journal `pvp_log` en ajout seul.
  * L'arène ne rapporte RIEN d'autre (ni pièces, ni XP, ni profondeur, ni objets, ni mission) : elle est séparée
@@ -38,7 +39,7 @@ const db = require('./db');
 
 const conn = () => db.getDb();
 const TZ = 'Europe/Brussels';
-const VERSION = 'v3-cycle-2026-12-09';
+const VERSION = 'v4-choix-2026-12-09';
 const MODES = ['off', 'pilot', 'on'];
 const MAX_PILOTS = 50;
 
@@ -286,9 +287,13 @@ function nextDayMs(nowMs = Date.now()) {
 const _iso = ms => new Date(ms).toISOString();
 const _ms = iso => (iso ? Date.parse(iso) : NaN);
 
-/** Manches déjà réservées aujourd'hui = palier suivant. */
+/** Manches déjà réservées aujourd'hui (tous paliers). */
 function usedToday(userId, day) {
   return conn().prepare('SELECT COUNT(*) AS n FROM pvp_quota WHERE user_id = ? AND day = ?').get(userId, day).n;
+}
+/** Paliers déjà joués (réservés) aujourd'hui — chaque palier une seule fois par jour, dans l'ordre choisi (#126, GO 09/12). */
+function tiersDone(userId, day) {
+  return conn().prepare('SELECT slot FROM pvp_quota WHERE user_id = ? AND day = ? ORDER BY slot').all(userId, day).map(r => r.slot);
 }
 /** Fragments gagnés par les manches réservées ce jour-là (plafond quotidien). */
 function fragmentsOn(userId, day) {
@@ -319,8 +324,11 @@ function roundInPlay(userId, nowMs = Date.now()) {
         AND m.status IN ('creator_play', 'opponent_play') ORDER BY r.started_at DESC LIMIT 1`).get(userId, _iso(nowMs)) ?? null;
 }
 
-/** Contrôles communs avant de créer / accepter un défi. */
-function _eligible(userId, s, nowMs) {
+/**
+ * Contrôles communs avant de créer / accepter un défi au palier `tier`. Arbitrage du propriétaire (GO du 09/12) :
+ * durée au choix (60/120/180 s), chaque palier au plus une fois par jour, donc trois combats au plus.
+ */
+function _eligible(userId, s, nowMs, tier) {
   const acc = accessFor(userId, s);
   if (!acc.allowed) throw new PvpError(404, 'Duels indisponibles.', 'pvp_off');
   if (!db.getUserById(userId)) throw new PvpError(401, 'Compte introuvable.', 'no_account');
@@ -330,10 +338,21 @@ function _eligible(userId, s, nowMs) {
     throw new PvpError(403, `Casse d'abord ${s.minManualBlocks} blocs à la main pour débloquer les duels.`, 'not_eligible');
   }
   const day = today(nowMs);
-  const used = usedToday(userId, day);
-  if (used >= s.durations.length) throw new PvpError(409, 'Tu as déjà fait tes manches du jour.', 'quota');
+  const done = tiersDone(userId, day);
+  if (done.length >= s.durations.length) throw new PvpError(409, 'Tu as déjà fait tes manches du jour.', 'quota');
   if (roundInPlay(userId, nowMs)) throw new PvpError(409, 'Termine d\'abord ta manche en cours.', 'busy');
-  return { day, used };
+  if (!Number.isInteger(tier) || tier < 0 || tier >= s.durations.length) throw new PvpError(400, 'Durée de duel inconnue.', 'bad_tier');
+  if (done.includes(tier)) throw new PvpError(409, 'Tu as déjà joué cette durée aujourd\'hui.', 'tier_done');
+  return { day, used: done.length };
+}
+
+/** Palier demandé : index `tier`, ou `durationS` ; à défaut, le premier palier pas encore joué aujourd'hui. */
+function _pickTier(userId, s, nowMs, { tier, durationS } = {}) {
+  if (tier !== undefined && tier !== null) return Number.isInteger(tier) ? tier : -1;
+  if (durationS !== undefined && durationS !== null) return s.durations.indexOf(Number(durationS));
+  const done = tiersDone(userId, today(nowMs));
+  const free = s.durations.findIndex((_, i) => !done.includes(i));
+  return free < 0 ? 0 : free;
 }
 
 // ── Arène : configuration immuable commune, rejeu déterministe ───────────────
@@ -428,19 +447,23 @@ function _reserve(userId, day, slot, id, role, nowMs) {
     .run(id, userId, role, day, _iso(nowMs), _iso(nowMs + ROUND_SUBMIT_MS));
 }
 
-/** Lance un défi : quota du créateur réservé, configuration figée, manche du créateur à jouer. */
-function createChallenge(userId, { nowMs = Date.now() } = {}) {
+/**
+ * Lance un défi à la durée choisie (`tier` = index du palier, ou `durationS`) : quota du créateur réservé sur ce
+ * palier, configuration figée, manche du créateur à jouer.
+ */
+function createChallenge(userId, { nowMs = Date.now(), tier, durationS } = {}) {
   const s = settings();
   sweepTx(nowMs);   // hors de la transaction de l'action : un refus n'annule pas les expirations dues
   return db.runTransaction(() => {
-    const { day, used } = _eligible(userId, s, nowMs);
+    const t = _pickTier(userId, s, nowMs, { tier, durationS });
+    const { day } = _eligible(userId, s, nowMs, t);
     const id = crypto.randomBytes(12).toString('hex');
-    const dur = s.durations[used];
+    const dur = s.durations[t];
     conn().prepare(`INSERT INTO pvp_matches (id, status, creator_id, tier, duration_s, reward, rules, arena, created_at)
         VALUES (?, 'creator_play', ?, ?, ?, ?, ?, ?, ?)`)
-      .run(id, userId, used, dur, s.rewards[used], JSON.stringify(_rules(s)), JSON.stringify(buildArena(dur)), _iso(nowMs));
-    _reserve(userId, day, used, id, 'creator', nowMs);
-    _log('create', { duelId: id, userId, details: { tier: used, day } });
+      .run(id, userId, t, dur, s.rewards[t], JSON.stringify(_rules(s)), JSON.stringify(buildArena(dur)), _iso(nowMs));
+    _reserve(userId, day, t, id, 'creator', nowMs);
+    _log('create', { duelId: id, userId, details: { tier: t, day } });
     return _get(id);
   });
 }
@@ -454,13 +477,14 @@ function acceptChallenge(userId, id, { nowMs = Date.now() } = {}) {
     const d = _get(id);
     if (!d || d.status !== 'open') throw new PvpError(410, 'Ce défi n\'est plus disponible.', 'gone');
     if (d.creator_id === userId) throw new PvpError(409, 'Tu ne peux pas relever ton propre défi.', 'own');
-    const { day, used } = _eligible(userId, s, nowMs);
-    if (used !== d.tier) throw new PvpError(409, 'Ce défi est d\'un autre palier que le tien.', 'tier');
+    // Même durée que le défi : l'adversaire joue le palier du créateur, s'il ne l'a pas déjà joué aujourd'hui
+    if (d.tier >= s.durations.length) throw new PvpError(410, 'Ce défi n\'est plus disponible.', 'gone');
+    const { day } = _eligible(userId, s, nowMs, d.tier);
     if (!accessFor(d.creator_id, s).allowed) throw new PvpError(410, 'Ce défi n\'est plus disponible.', 'gone');
     const r = conn().prepare(`UPDATE pvp_matches SET status = 'opponent_play', opponent_id = ?, accepted_at = ? WHERE id = ? AND status = 'open'`)
       .run(userId, _iso(nowMs), id);
     if (!r.changes) throw new PvpError(410, 'Ce défi vient d\'être pris par un autre joueur.', 'gone');
-    _reserve(userId, day, used, id, 'opponent', nowMs);
+    _reserve(userId, day, d.tier, id, 'opponent', nowMs);
     _log('accept', { duelId: id, userId, details: { day } });
     return _get(id);
   });
@@ -693,13 +717,15 @@ function stateFor(userId, { nowMs = Date.now() } = {}) {
   if (!accessFor(userId, s).allowed) throw new PvpError(404, 'Duels indisponibles.', 'pvp_off');
   sweepTx(nowMs);
   const day = today(nowMs);
-  const used = usedToday(userId, day);
-  const tiers = s.durations.map((dur, i) => ({ index: i, durationS: dur, reward: s.rewards[i], done: i < used }));
+  const done = tiersDone(userId, day);
+  const used = done.length;
+  const tiers = s.durations.map((dur, i) => ({ index: i, durationS: dur, reward: s.rewards[i], done: done.includes(i) }));
+  const free = tiers.filter(t => !t.done).map(t => t.index);
   const play = roundInPlay(userId, nowMs);
-  const open = used < s.durations.length && !play
+  const open = free.length && !play
     ? conn().prepare(`SELECT id, creator_id, tier, duration_s, reward, open_until FROM pvp_matches
-        WHERE status = 'open' AND tier = ? AND creator_id != ? ORDER BY opened_at LIMIT 20`).all(used, userId)
-      .filter(r => accessFor(r.creator_id, s).allowed)
+        WHERE status = 'open' AND creator_id != ? ORDER BY opened_at LIMIT 60`).all(userId)
+      .filter(r => free.includes(r.tier) && accessFor(r.creator_id, s).allowed).slice(0, 20)
       .map(r => ({ id: r.id, creator: _name(r.creator_id), tier: r.tier, durationS: r.duration_s, reward: r.reward, openUntil: r.open_until }))
     : [];
   const openAll = conn().prepare(`SELECT tier, COUNT(*) AS n FROM pvp_matches WHERE status = 'open' AND creator_id != ? GROUP BY tier`).all(userId);
@@ -712,7 +738,7 @@ function stateFor(userId, { nowMs = Date.now() } = {}) {
   else if (antibotHold(userId, nowMs)) { eligible = false; blockedReason = 'antibot'; }
   return {
     ok: true, version: VERSION, mode: s.mode, serverTime: _iso(nowMs), day, nextResetAt: _iso(nextDayMs(nowMs)),
-    used, maxPerDay: s.durations.length, tiers, next: used < s.durations.length ? tiers[used] : null,
+    used, maxPerDay: s.durations.length, tiers, available: free, next: free.length ? tiers[free[0]] : null,
     fragmentsToday: fragmentsOn(userId, day), maxFragmentsPerDay: s.maxFragmentsPerDay,
     minManualBlocks: s.minManualBlocks, minWinCps: s.minWinCps, openTtlHours: s.openTtlHours, eligible, blockedReason,
     playing: play ? _duelView(_get(play.match_id), userId, nowMs) : null,
@@ -771,7 +797,7 @@ function adminView({ nowMs = Date.now(), limit = 40 } = {}) {
 module.exports = {
   VERSION, DEFAULTS, MODES, LIMITS, PvpError, TZ,
   COUNTDOWN_MS, ROUND_SUBMIT_MS, EARLY_TOLERANCE_MS, MIN_INTERVAL_MS, HARD_TAPS_PER_SEC, ARENA_DAMAGE,
-  init, settings, updateSettings, accessFor, today, nextDayMs, usedToday, fragmentsOn, manualValidated, antibotHold, roundInPlay,
+  init, settings, updateSettings, accessFor, today, nextDayMs, usedToday, tiersDone, fragmentsOn, manualValidated, antibotHold, roundInPlay,
   ARENA_CYCLE_BLOCKS, buildArena, arenaBlock, replay, createChallenge, acceptChallenge, submit, scoreTaps, sweep, sweepTx, pendingFragments, deliverInto,
   introSeen, markIntroSeen, stateFor, duelFor, adminView,
 };

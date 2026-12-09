@@ -4,7 +4,7 @@
  * - le créateur joue sa manche, puis un autre joueur relève le défi PLUS TARD (jamais connectés en même temps) ;
  * - configuration d'arène immuable et identique pour les deux (blocs, PV, pioche standard), rejeu déterministe ;
  * - score du créateur caché à l'adversaire jusqu'au verrouillage de sa manche ;
- * - 3 manches par jour dans l'ordre 60/120/180 s, 1/2/3 fragments, 6 au plus, reset Bruxelles, quota réservé
+ * - durée au choix, chaque palier 60/120/180 s une fois par jour (GO du 09/12), 1/2/3 fragments, 6 au plus, reset Bruxelles, quota réservé
  *   au lancement / à l'acceptation ; une seule manche en cours ;
  * - recomptage serveur : rebonds, bornes, ordre, cadence, rafale, régularité, rejeu (blocs/PV) ; score client ignoré ;
  * - envoi idempotent, hors ligne puis renvoi, trop tôt / trop tard, adversaire absent, égalité, expiration ;
@@ -278,7 +278,7 @@ test('expiration : défi sans adversaire fermé après 24 h, sans récompense ni
   assert.strictEqual(h.outcome, 'unmatched');
 });
 
-test('3 manches par jour dans l\'ordre 60/120/180 s, 1/2/3 fragments, 6 au plus ; paliers ; reset à minuit Bruxelles', () => {
+test('3 manches par jour (60/120/180 s), 1/2/3 fragments, 6 au plus ; paliers ; reset à minuit Bruxelles', () => {
   const a = newUser(), b = newUser(), c = newUser();
   let t = T0;
   for (let tier = 0; tier < 3; tier++) {
@@ -286,8 +286,7 @@ test('3 manches par jour dans l\'ordre 60/120/180 s, 1/2/3 fragments, 6 au plus 
     assert.deepStrictEqual([m.tier, m.duration_s, m.reward], [tier, [60, 120, 180][tier], [1, 2, 3][tier]]);
     play(a, m, m.duration_s * 2, after(m, t), tier + 1);
     t = after(m, t) + 1000;
-    if (tier === 1) assert.strictEqual(pvp.stateFor(c, { nowMs: t }).open.length, 0, 'palier différent : défi invisible pour C (palier 0)');
-    if (tier === 1) assert.throws(() => pvp.acceptChallenge(c, m.id, { nowMs: t }), code('tier'));
+    if (tier === 1) assert.ok(pvp.stateFor(c, { nowMs: t }).open.some(o => o.id === m.id), 'durée libre : C (aucun palier joué) voit le défi de 2 min');
     const acc = pvp.acceptChallenge(b, m.id, { nowMs: t });
     play(b, acc, m.duration_s * 1.5, after(acc, t), tier + 11);
     t = after(acc, t) + 1000;
@@ -301,6 +300,44 @@ test('3 manches par jour dans l\'ordre 60/120/180 s, 1/2/3 fragments, 6 au plus 
   assert.strictEqual(pvp.nextDayMs(T0), midnight);
   assert.strictEqual(pvp.stateFor(a, { nowMs: midnight - 1 }).used, 3);
   assert.strictEqual(pvp.stateFor(a, { nowMs: midnight }).used, 0);
+});
+
+test('durée au choix (GO du 09/12) : chaque palier une fois par jour, adversaire à la même durée, 3 combats au plus', () => {
+  const a = newUser(), b = newUser(), c = newUser();
+  let t = T0 + 2 * H;
+  // A commence par 3 min ; C a déjà réservé son palier 3 min aujourd'hui
+  const mc = pvp.createChallenge(c, { nowMs: t, tier: 2 });
+  play(c, mc, 400, after(mc, t), 7);
+  const m = pvp.createChallenge(a, { nowMs: t, durationS: 180 });
+  assert.deepStrictEqual([m.tier, m.duration_s, m.reward], [2, 180, 3]);
+  assert.throws(() => pvp.createChallenge(b, { nowMs: t, tier: 3 }), code('bad_tier'));
+  assert.throws(() => pvp.createChallenge(b, { nowMs: t, durationS: 90 }), code('bad_tier'));
+  assert.throws(() => pvp.createChallenge(b, { nowMs: t, tier: '1' }), code('bad_tier'));
+  play(a, m, 300, after(m, t), 3);
+  t = after(m, t) + 1000;
+  assert.throws(() => pvp.createChallenge(a, { nowMs: t, tier: 2 }), code('tier_done'), 'palier 3 min déjà joué');
+  let st = pvp.stateFor(a, { nowMs: t });
+  assert.deepStrictEqual([st.used, st.available, st.tiers.map(x => x.done)], [1, [0, 1], [false, false, true]]);
+  // B (aucun palier joué) voit les deux défis de 3 min ; C ne voit pas celui de A (palier déjà joué)
+  assert.ok(pvp.stateFor(b, { nowMs: t }).open.some(o => o.id === m.id));
+  assert.ok(!pvp.stateFor(c, { nowMs: t }).open.some(o => o.id === m.id), 'C a déjà joué 3 min aujourd\'hui');
+  assert.throws(() => pvp.acceptChallenge(c, m.id, { nowMs: t }), code('tier_done'));
+  const acc = pvp.acceptChallenge(b, m.id, { nowMs: t });
+  assert.strictEqual(acc.duration_s, 180, 'l\'adversaire joue la même durée');
+  assert.strictEqual(pvp.duelFor(b, m.id, { nowMs: t }).duel.arena.seed, JSON.parse(m.arena).seed, 'même arène');
+  play(b, acc, 250, after(acc, t), 4);
+  t = after(acc, t) + 1000;
+  assert.throws(() => pvp.acceptChallenge(b, mc.id, { nowMs: t }), code('tier_done'), 'B a joué 3 min en relevant le défi');
+  assert.deepStrictEqual(rounds(m.id).map(r => [r.role, r.outcome, r.fragments]), [['creator', 'win', 3], ['opponent', 'loss', 0]]);
+  // A enchaîne 1 min puis 2 min (ordre libre), puis plus rien : 3 combats au plus
+  for (const durationS of [60, 120]) {
+    const x = pvp.createChallenge(a, { nowMs: t, durationS });
+    play(a, x, durationS * 2, after(x, t), durationS);
+    t = after(x, t) + 1000;
+  }
+  assert.throws(() => pvp.createChallenge(a, { nowMs: t, tier: 0 }), code('quota'));
+  st = pvp.stateFor(a, { nowMs: t });
+  assert.deepStrictEqual([st.used, st.available, st.next, st.open.length], [3, [], null, 0]);
 });
 
 test('défi d\'hier relevé aujourd\'hui : quota et plafond comptés au jour de chaque joueur', () => {

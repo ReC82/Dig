@@ -89,3 +89,5 @@
 .pvp-btn-outline:hover, .pvp-btn-outline:focus-visible { border-color: var(--gold); }
 .pvp-btn-sm { min-height: 34px; padding: 5px 11px; font-size: 0.85rem; }
 .pvp-arena-close { margin-top: 4px; }
+.pvp-create-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pvp-create-row .pvp-create { flex: 1 1 160px; }

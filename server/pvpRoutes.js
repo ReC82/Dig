@@ -5,7 +5,7 @@
  * Joueur (session d'un compte inscrit ; 404 `pvp_off` si le drapeau est OFF ou si le compte n'est pas pilote) :
  *   GET  /api/pvp/state                 état du jour, manche à jouer, défis en attente, défis ouverts au même palier, historique
  *   GET  /api/pvp/duels/:id             un duel du joueur (configuration de l'arène si sa manche est à jouer)
- *   POST /api/pvp/challenges            lancer un défi (réserve le quota, renvoie la configuration de la manche)
+ *   POST /api/pvp/challenges            { tier } ou { durationS } : lancer un défi à la durée choisie (réserve ce palier du jour)
  *   POST /api/pvp/duels/:id/accept      relever un défi ouvert (atomique, réserve le quota, même configuration)
  *   POST /api/pvp/duels/:id/submit      { taps:number[], broken, hpLeft } fin de manche, idempotent
  *   POST /api/pvp/intro-seen            { action: 'open'|'close' } popup de lancement fermée (une fois par compte)
@@ -35,7 +35,10 @@ function register(app, { limit, requireAdmin, runTransaction, getUserSave, upser
 
   app.get('/api/pvp/state', limit.pvp, player('GET /api/pvp/state', uid => pvp.stateFor(uid)));
   app.get('/api/pvp/duels/:id', limit.pvp, player('GET /api/pvp/duels/:id', (uid, req) => pvp.duelFor(uid, String(req.params.id))));
-  app.post('/api/pvp/challenges', limit.pvp, player('POST /api/pvp/challenges', uid => view(uid, pvp.createChallenge(uid))));
+  app.post('/api/pvp/challenges', limit.pvp, player('POST /api/pvp/challenges', (uid, req) => {
+    const b = req.body ?? {};
+    return view(uid, pvp.createChallenge(uid, { tier: b.tier, durationS: b.durationS }));
+  }));
   app.post('/api/pvp/duels/:id/accept', limit.pvp, player('POST accept', (uid, req) => view(uid, pvp.acceptChallenge(uid, String(req.params.id)))));
   app.post('/api/pvp/duels/:id/submit', limit.pvp, player('POST submit', (uid, req) => view(uid, pvp.submit(uid, String(req.params.id), req.body ?? {}))));
   app.post('/api/pvp/intro-seen', limit.pvp, player('POST intro-seen', (uid, req) => pvp.markIntroSeen(uid, req.body?.action)));

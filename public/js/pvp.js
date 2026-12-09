@@ -5,7 +5,7 @@
  * ou pour un compte non pilote) : aucun bouton, aucune popup, aucune requête répétée.
  *
  * Déroulé : chaque joueur joue SA manche quand il veut. Le créateur lance un défi et joue tout de suite ; il peut
- * ensuite quitter le jeu. Un autre joueur du même palier relève le défi plus tard et joue la même arène. Le
+ * ensuite quitter le jeu. Un autre joueur qui n'a pas encore joué cette durée aujourd'hui relève le défi plus tard et joue la même arène. Le
  * réseau n'est nécessaire que pour recevoir la configuration et envoyer le résultat, jamais pendant la manche.
  *
  * Arène : vrai minage visuel des blocs du jeu (mêmes icônes), suite de blocs et PV fixés par le serveur, pioche
@@ -26,7 +26,7 @@ const DigPvp = (() => {
       all_done: 'Tes 3 manches du jour sont jouées. Nouvelles manches à {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
       create: '⚔️ Lancer un défi de {d}', create_hint: 'Tu joues ta manche maintenant. Un autre joueur la relèvera plus tard, même si tu n\'es plus là.',
-      open_title: 'Défis à relever', open_none: 'Aucun défi à ton palier pour l\'instant.', open_other: '{n} défi(s) attendent à un autre palier.',
+      open_title: 'Défis à relever', open_none: 'Aucun défi à relever pour l\'instant : lance le tien !', open_other: '{n} défi(s) attendent à une durée que tu as déjà jouée aujourd\'hui.',
       accept: 'Relever', playing: 'Ta manche de {d} est en cours.', resume: '▶️ Reprendre ma manche',
       waiting_title: 'Mes défis en attente', waiting_open: 'En attente d\'un adversaire · expire dans {t}', waiting_play: '{name} joue sa manche…',
       my_score: 'Ton score : {n} taps · {b} blocs',
@@ -37,7 +37,7 @@ const DigPvp = (() => {
       notif_result: 'Duel contre {name} : {out}', notif_win: 'Duel gagné contre {name} : +{n} 🔮 !',
       not_eligible: 'Casse d\'abord {n} blocs à la main pour débloquer les duels.', antibot: 'Vérification anti-bot en cours : les duels attendent.',
       rules_title: 'Règles',
-      rules: 'Trois manches par jour, dans l\'ordre : 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), jusqu\'à 6 🔮 par jour. Tu joues ta manche quand tu veux, ton adversaire joue la sienne plus tard : vous n\'avez pas besoin d\'être connectés en même temps. Les deux manches ont exactement les mêmes blocs, sans pioche, bonus ni Auto-Dig. Chaque tap fait 1 dégât ; le plus de taps gagne. Tu ne vois le score de l\'autre qu\'après ta manche. Un défi sans adversaire expire après {h} h, sans perte. L\'arène ne rapporte rien d\'autre que les fragments du gagnant. Défaite ou égalité : rien de perdu.',
+      rules: 'Choisis ta durée : 1 min (1 🔮), 2 min (2 🔮) ou 3 min (3 🔮), chacune une fois par jour, dans l\'ordre que tu veux, jusqu\'à 6 🔮 par jour. Tu joues ta manche quand tu veux, ton adversaire joue la sienne plus tard : vous n\'avez pas besoin d\'être connectés en même temps. Les deux manches ont exactement les mêmes blocs, sans pioche, bonus ni Auto-Dig. Chaque tap fait 1 dégât ; le plus de taps gagne. Tu ne vois le score de l\'autre qu\'après ta manche. Un défi sans adversaire expire après {h} h, sans perte. L\'arène ne rapporte rien d\'autre que les fragments du gagnant. Défaite ou égalité : rien de perdu.',
       arena_tap: 'Tape le bloc !', arena_get_ready: 'Prépare-toi… {n}', arena_score: 'Taps', arena_time: 'Temps', arena_blocks: 'Blocs',
       arena_offline_ok: 'Pas besoin de réseau pendant la manche.',
       arena_sending: 'Envoi du résultat…', arena_retry: 'Hors ligne : ton résultat sera envoyé dès le retour du réseau.',
@@ -58,7 +58,7 @@ const DigPvp = (() => {
       all_done: 'You\'ve played your 3 rounds for today. New rounds at {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
       create: '⚔️ Post a {d} challenge', create_hint: 'You play your round now. Another player will take it on later, even if you\'re gone.',
-      open_title: 'Challenges to take on', open_none: 'No challenge at your level right now.', open_other: '{n} challenge(s) waiting at another level.',
+      open_title: 'Challenges to take on', open_none: 'No challenge to take on right now: post your own!', open_other: '{n} challenge(s) waiting at a length you already played today.',
       accept: 'Take it on', playing: 'Your {d} round is in progress.', resume: '▶️ Resume my round',
       waiting_title: 'My pending challenges', waiting_open: 'Waiting for an opponent · expires in {t}', waiting_play: '{name} is playing their round…',
       my_score: 'Your score: {n} taps · {b} blocks',
@@ -69,7 +69,7 @@ const DigPvp = (() => {
       notif_result: 'Duel vs {name}: {out}', notif_win: 'Duel won vs {name}: +{n} 🔮!',
       not_eligible: 'Break {n} blocks by hand first to unlock duels.', antibot: 'Anti-bot check in progress: duels are on hold.',
       rules_title: 'Rules',
-      rules: 'Three rounds a day, in order: 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), up to 6 🔮 a day. You play your round whenever you like and your opponent plays theirs later: you don\'t need to be online at the same time. Both rounds have exactly the same blocks, with no pickaxe, bonus or Auto-Dig. Each tap deals 1 damage; most taps wins. You only see the other score after your round. A challenge with no opponent expires after {h} h, with nothing lost. The arena gives nothing but the winner\'s fragments. Loss or draw: nothing lost.',
+      rules: 'Pick your length: 1 min (1 🔮), 2 min (2 🔮) or 3 min (3 🔮), each once a day, in any order, up to 6 🔮 a day. You play your round whenever you like and your opponent plays theirs later: you don\'t need to be online at the same time. Both rounds have exactly the same blocks, with no pickaxe, bonus or Auto-Dig. Each tap deals 1 damage; most taps wins. You only see the other score after your round. A challenge with no opponent expires after {h} h, with nothing lost. The arena gives nothing but the winner\'s fragments. Loss or draw: nothing lost.',
       arena_tap: 'Tap the block!', arena_get_ready: 'Get ready… {n}', arena_score: 'Taps', arena_time: 'Time', arena_blocks: 'Blocks',
       arena_offline_ok: 'No network needed during the round.',
       arena_sending: 'Sending your result…', arena_retry: 'Offline: your result will be sent as soon as you\'re back online.',
@@ -90,7 +90,7 @@ const DigPvp = (() => {
       all_done: 'Je hebt je 3 rondes van vandaag gespeeld. Nieuwe rondes om {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
       create: '⚔️ Plaats een uitdaging van {d}', create_hint: 'Je speelt je ronde nu. Een andere speler neemt ze later aan, ook als jij er niet meer bent.',
-      open_title: 'Uitdagingen om aan te nemen', open_none: 'Nu geen uitdaging op jouw niveau.', open_other: '{n} uitdaging(en) wachten op een ander niveau.',
+      open_title: 'Uitdagingen om aan te nemen', open_none: 'Nu geen uitdaging om aan te nemen: plaats je eigen!', open_other: '{n} uitdaging(en) wachten met een duur die je vandaag al speelde.',
       accept: 'Aannemen', playing: 'Je ronde van {d} loopt.', resume: '▶️ Mijn ronde hervatten',
       waiting_title: 'Mijn wachtende uitdagingen', waiting_open: 'Wachten op een tegenstander · verloopt over {t}', waiting_play: '{name} speelt zijn ronde…',
       my_score: 'Jouw score: {n} tikken · {b} blokken',
@@ -101,7 +101,7 @@ const DigPvp = (() => {
       notif_result: 'Duel tegen {name}: {out}', notif_win: 'Duel gewonnen tegen {name}: +{n} 🔮!',
       not_eligible: 'Breek eerst {n} blokken met de hand om duels te ontgrendelen.', antibot: 'Anti-botcontrole bezig: de duels wachten.',
       rules_title: 'Regels',
-      rules: 'Drie rondes per dag, in volgorde: 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), tot 6 🔮 per dag. Je speelt je ronde wanneer je wilt en je tegenstander speelt de zijne later: jullie hoeven niet tegelijk online te zijn. Beide rondes hebben precies dezelfde blokken, zonder houweel, bonus of Auto-Dig. Elke tik doet 1 schade; de meeste tikken wint. Je ziet de andere score pas na je ronde. Een uitdaging zonder tegenstander verloopt na {h} u, zonder verlies. De arena levert niets op behalve de fragmenten van de winnaar. Verloren of gelijkspel: niets kwijt.',
+      rules: 'Kies je duur: 1 min (1 🔮), 2 min (2 🔮) of 3 min (3 🔮), elk één keer per dag, in de volgorde die je wilt, tot 6 🔮 per dag. Je speelt je ronde wanneer je wilt en je tegenstander speelt de zijne later: jullie hoeven niet tegelijk online te zijn. Beide rondes hebben precies dezelfde blokken, zonder houweel, bonus of Auto-Dig. Elke tik doet 1 schade; de meeste tikken wint. Je ziet de andere score pas na je ronde. Een uitdaging zonder tegenstander verloopt na {h} u, zonder verlies. De arena levert niets op behalve de fragmenten van de winnaar. Verloren of gelijkspel: niets kwijt.',
       arena_tap: 'Tik op het blok!', arena_get_ready: 'Maak je klaar… {n}', arena_score: 'Tikken', arena_time: 'Tijd', arena_blocks: 'Blokken',
       arena_offline_ok: 'Geen netwerk nodig tijdens de ronde.',
       arena_sending: 'Resultaat verzenden…', arena_retry: 'Offline: je resultaat wordt verzonden zodra je weer online bent.',
@@ -122,7 +122,7 @@ const DigPvp = (() => {
       all_done: 'Ya jugaste tus 3 rondas de hoy. Nuevas rondas a las {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
       create: '⚔️ Lanzar un reto de {d}', create_hint: 'Juegas tu ronda ahora. Otro jugador la aceptará más tarde, aunque ya no estés.',
-      open_title: 'Retos por aceptar', open_none: 'Ahora no hay ningún reto de tu nivel.', open_other: '{n} reto(s) esperan en otro nivel.',
+      open_title: 'Retos por aceptar', open_none: 'Ahora no hay ningún reto por aceptar: ¡lanza el tuyo!', open_other: '{n} reto(s) esperan con una duración que ya jugaste hoy.',
       accept: 'Aceptar', playing: 'Tu ronda de {d} está en curso.', resume: '▶️ Reanudar mi ronda',
       waiting_title: 'Mis retos pendientes', waiting_open: 'Esperando a un rival · caduca en {t}', waiting_play: '{name} está jugando su ronda…',
       my_score: 'Tu puntuación: {n} toques · {b} bloques',
@@ -133,7 +133,7 @@ const DigPvp = (() => {
       notif_result: 'Duelo contra {name}: {out}', notif_win: '¡Duelo ganado contra {name}: +{n} 🔮!',
       not_eligible: 'Rompe primero {n} bloques a mano para desbloquear los duelos.', antibot: 'Verificación anti-bot en curso: los duelos esperan.',
       rules_title: 'Reglas',
-      rules: 'Tres rondas al día, en orden: 1 min (1 🔮), 2 min (2 🔮), 3 min (3 🔮), hasta 6 🔮 al día. Juegas tu ronda cuando quieras y tu rival juega la suya más tarde: no hace falta estar conectados a la vez. Las dos rondas tienen exactamente los mismos bloques, sin pico, bonus ni Auto-Dig. Cada toque hace 1 de daño; gana quien más toque. Solo ves la puntuación del otro después de tu ronda. Un reto sin rival caduca a las {h} h, sin pérdida. La arena no da nada más que los fragmentos del ganador. Derrota o empate: no pierdes nada.',
+      rules: 'Elige tu duración: 1 min (1 🔮), 2 min (2 🔮) o 3 min (3 🔮), cada una una vez al día, en el orden que quieras, hasta 6 🔮 al día. Juegas tu ronda cuando quieras y tu rival juega la suya más tarde: no hace falta estar conectados a la vez. Las dos rondas tienen exactamente los mismos bloques, sin pico, bonus ni Auto-Dig. Cada toque hace 1 de daño; gana quien más toque. Solo ves la puntuación del otro después de tu ronda. Un reto sin rival caduca a las {h} h, sin pérdida. La arena no da nada más que los fragmentos del ganador. Derrota o empate: no pierdes nada.',
       arena_tap: '¡Toca el bloque!', arena_get_ready: 'Prepárate… {n}', arena_score: 'Toques', arena_time: 'Tiempo', arena_blocks: 'Bloques',
       arena_offline_ok: 'No necesitas red durante la ronda.',
       arena_sending: 'Enviando el resultado…', arena_retry: 'Sin conexión: tu resultado se enviará en cuanto vuelva la red.',
@@ -406,7 +406,7 @@ const DigPvp = (() => {
     sum.appendChild(el('p', 'pvp-line', tr('frags_today', { n: s.fragmentsToday, max: s.maxFragmentsPerDay })));
     const chips = el('div', 'pvp-tiers');
     for (const t of s.tiers) {
-      chips.appendChild(el('span', `pvp-tier${t.done ? ' done' : ''}${s.next && s.next.index === t.index ? ' next' : ''}`,
+      chips.appendChild(el('span', `pvp-tier${t.done ? ' done' : ' next'}`,
         `${t.done ? '✓ ' : ''}${tr('tier', { d: fmtDur(t.durationS), r: t.reward })}`));
     }
     sum.appendChild(chips);
@@ -426,8 +426,14 @@ const DigPvp = (() => {
     } else if (!s.eligible) {
       box.appendChild(el('p', 'pvp-warn', s.blockedReason === 'antibot' ? tr('antibot') : tr('not_eligible', { n: s.minManualBlocks })));
     } else if (s.next) {
-      box.appendChild(btn(tr('create', { d: fmtDur(s.next.durationS) }), 'pvp-btn-primary pvp-create', () => act('POST', '/api/pvp/challenges')));
-      box.appendChild(el('p', 'pvp-muted', `${tr('tier', { d: fmtDur(s.next.durationS), r: s.next.reward })} · ${tr('create_hint')}`));
+      // Durée au choix : un bouton par palier pas encore joué aujourd'hui (GO du propriétaire du 09/12)
+      const row = el('div', 'pvp-create-row');
+      for (const t of s.tiers.filter(x => !x.done)) {
+        row.appendChild(btn(`${tr('create', { d: fmtDur(t.durationS) })} · ${t.reward} 🔮`, 'pvp-btn-primary pvp-create',
+          () => act('POST', '/api/pvp/challenges', { tier: t.index })));
+      }
+      box.appendChild(row);
+      box.appendChild(el('p', 'pvp-muted', tr('create_hint')));
     }
     _body.appendChild(box);
 
@@ -435,7 +441,8 @@ const DigPvp = (() => {
       _body.appendChild(el('h3', 'pvp-h3', tr('open_title')));
       if (!s.open.length) {
         _body.appendChild(el('p', 'pvp-muted', tr('open_none')));
-        const others = Object.entries(s.openByTier || {}).filter(([t]) => Number(t) !== s.next.index).reduce((a, [, n]) => a + n, 0);
+        const avail = s.available || [];
+        const others = Object.entries(s.openByTier || {}).filter(([t]) => !avail.includes(Number(t))).reduce((a, [, n]) => a + n, 0);
         if (others) _body.appendChild(el('p', 'pvp-muted', tr('open_other', { n: others })));
       }
       const ul = el('ul', 'pvp-list');
