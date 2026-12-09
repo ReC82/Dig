@@ -431,7 +431,20 @@ Admin → Économie & joueurs → fiche du joueur → **🧪 Essais de test** :
 npm ci          # une fois (installe aussi les dépendances de développement)
 npm run check   # syntaxe de tous les fichiers .js suivis par git
 npm test        # test/*.test.js, y compris les 62 contrôles historiques de server/test-season.js
+npm test -- test/x.test.js test/y.test.js   # seulement certains fichiers, même nettoyage
 ```
+
+**Dossiers temporaires (ticket #128)** : `npm test` passe par `scripts/run-tests.js`, qui crée un
+dossier privé par exécution (`$TMPDIR/dig-testrun-XXXXXX`), y fait pointer `TMPDIR` pour les
+tests et les serveurs de test qu'ils lancent, puis le supprime à la fin — réussite, échec ou
+interruption (Ctrl-C, SIGTERM). Deux sessions concurrentes ont chacune leur dossier et ne touchent
+jamais celui de l'autre. Les fichiers de test créent leurs dossiers avec `makeTmpDir()`
+(`test/helpers/tmp-dir.js`), supprimés à la sortie du processus même quand on lance un fichier
+seul avec `node --test`. `DIG_TEST_KEEP_TMP=1 npm test` conserve le dossier pour un diagnostic
+(chemin affiché ; à supprimer ensuite à la main). Garde-fous : `test/test-tmp-hygiene-128.test.js`.
+Avant #128, environ 25 dossiers `/tmp/dig-*` (≈ 36 Mo) restaient après chaque `npm test`.
+Les scripts manuels `test/e2e/*.e2e.js` écrivent leurs captures dans `OUT`/`SHOTS` (défaut
+`/tmp`) : donner un dossier dédié et le supprimer après usage.
 
 Les tests n'utilisent que des bases et des dossiers de sessions temporaires (`DB_FILE` et `SESSIONS_DIR` pointent dans `os.tmpdir()`) et des ports 3105 à 3117 (dont 3111 pour `test/security.test.js`, serveur en `NODE_ENV=production`, et 3112 pour `test/rate-limit.test.js`). Ils ne touchent jamais au service `dig`, au port 3000, à `server/data/dig.sqlite` ni à `server/data/sessions/`. Ils ne laissent ni base ni fichier `-wal` / `-shm`. Durée : environ 1 min.
 

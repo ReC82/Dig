@@ -11,6 +11,7 @@
 'use strict';
 
 const test   = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert = require('node:assert');
 const fs     = require('fs');
 const os     = require('os');
@@ -19,7 +20,7 @@ const vm     = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-56p-'));
+const dir = makeTmpDir('dig-56p-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
 const db           = require('../server/db');

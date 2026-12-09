@@ -6,6 +6,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const Database = require('better-sqlite3');
 const fs       = require('fs');
@@ -18,7 +19,7 @@ const { restore } = require('../scripts/restore-db');
 const SCRIPTS = path.join(__dirname, '..', 'scripts');
 
 function sandbox() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-backup-test-'));
+  const dir = makeTmpDir('dig-backup-test-');
   const dbPath = path.join(dir, 'game.sqlite');
   const db = new Database(dbPath);
   db.pragma('journal_mode = WAL');

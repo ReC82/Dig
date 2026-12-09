@@ -15,6 +15,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -27,7 +28,7 @@ const PORT  = process.env.DIG_TEST_PORT_NEWS || '3171';
 const BASE  = `http://127.0.0.1:${PORT}`;
 const ADMIN = crypto.randomBytes(16).toString('hex');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-news-test-'));
+const dir = makeTmpDir('dig-news-test-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
 const cal       = require('../server/seasonCalendar');
@@ -231,7 +232,7 @@ test('fin de saison et faits joueurs : classement figé, accord, risque, plafond
 // ── HTTP ──────────────────────────────────────────────────────────────────────
 
 let server;
-const httpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-news-http-'));
+const httpDir = makeTmpDir('dig-news-http-');
 
 test('HTTP : démarrage', async () => {
   server = spawn(process.execPath, ['server/index.js'], {

@@ -9,6 +9,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const Database = require('better-sqlite3');
 const crypto   = require('crypto');
@@ -223,7 +224,7 @@ async function publishChestCost(id, cost) {
 }
 
 test.before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-economy-test-'));
+  dir = makeTmpDir('dig-economy-test-');
   dbPath = path.join(dir, 'economy-test.sqlite');
   await startServer();
   db = new Database(dbPath, { readonly: true });

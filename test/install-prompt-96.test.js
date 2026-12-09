@@ -12,6 +12,7 @@
 'use strict';
 
 const test      = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert    = require('node:assert');
 const crypto    = require('crypto');
 const fs        = require('fs');
@@ -46,7 +47,7 @@ const call = async (method, url, body, headers = {}) => {
 const admin = (method, url, body) => call(method, url, body, { Authorization: `Bearer ${ADMIN}` });
 
 test.before(async () => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-install-96-'));
+  dir = makeTmpDir('dig-install-96-');
   server = spawn(process.execPath, ['server/index.js'], {
     cwd: ROOT,
     env: { ...process.env, PORT, RATE_LIMIT: 'off', SESSIONS_DIR: path.join(dir, 'sessions'), DB_FILE: path.join(dir, 'install-96.sqlite'),

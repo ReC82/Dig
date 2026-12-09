@@ -6,6 +6,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const Database = require('better-sqlite3');
 const fs       = require('fs');
@@ -18,7 +19,7 @@ const HOOK = path.join(__dirname, '..', 'scripts', 'offsite-s3.sh');
 const FAKE_AWS = path.join(__dirname, 'fixtures', 'fake-aws.js');
 
 function sandbox() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-offsite-test-'));
+  const dir = makeTmpDir('dig-offsite-test-');
   const s3 = path.join(dir, 's3');
   fs.mkdirSync(s3);
   const dbPath = path.join(dir, 'game.sqlite');

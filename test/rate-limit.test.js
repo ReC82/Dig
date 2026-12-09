@@ -7,6 +7,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const fs       = require('fs');
 const os       = require('os');
@@ -23,7 +24,7 @@ const TOKEN = '3f2b8c1e-6d4a-4b7e-9a1c-2e5f7d8b9c0a';
 const fetch = (url, opts = {}) => globalThis.fetch(url, { signal: AbortSignal.timeout(10000), ...opts });
 
 let dir;
-test.before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-rate-')); });
+test.before(() => { dir = makeTmpDir('dig-rate-'); });
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 async function startUp(env = {}) {

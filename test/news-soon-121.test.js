@@ -12,6 +12,7 @@
 'use strict';
 
 const test     = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert   = require('node:assert');
 const crypto   = require('crypto');
 const fs       = require('fs');
@@ -24,7 +25,7 @@ const PORT  = process.env.DIG_TEST_PORT_SOON || '3159';
 const BASE  = `http://127.0.0.1:${PORT}`;
 const ADMIN = crypto.randomBytes(16).toString('hex');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-soon-test-'));
+const dir = makeTmpDir('dig-soon-test-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
 const db   = require('../server/db');
@@ -128,7 +129,7 @@ test('décision du propriétaire : inventaire et monuments, une seule fois, en p
 });
 
 let server = null;
-const httpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-soon-http-'));
+const httpDir = makeTmpDir('dig-soon-http-');
 
 test('HTTP : démarrage', async () => {
   server = spawn(process.execPath, ['server/index.js'], {

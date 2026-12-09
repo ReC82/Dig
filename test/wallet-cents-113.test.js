@@ -5,6 +5,7 @@
  * serveur (coffres, sauvegarde, journal d'audit) avec le même calcul que le jeu.
  */
 const test = require('node:test');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const assert = require('node:assert');
 const Database = require('better-sqlite3');
 const crypto = require('crypto');
@@ -253,7 +254,7 @@ const setRaw = (id, data) => db.prepare('UPDATE user_saves SET data = ? WHERE us
 
 test.describe('serveur', () => {
   test.before(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-wallet-113-'));
+    dir = makeTmpDir('dig-wallet-113-');
     const dbPath = path.join(dir, 'wallet.sqlite');
     server = spawn(process.execPath, ['server/index.js'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, PORT, SESSIONS_DIR: path.join(dir, 'sessions'), DB_FILE: dbPath, ADMIN_SECRET: crypto.randomBytes(16).toString('hex'), SESSION_SECRET: crypto.randomBytes(16).toString('hex') } });
