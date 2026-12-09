@@ -147,6 +147,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       ], null);
       GameState.eventBonusLabels = { 'noel_test/objet_0': { icon: '🎄', names: { fr: 'Boule de verre soufflé de l’atelier du village', en: 'Village workshop blown-glass bauble', nl: 'Glazen kerstbal uit de dorpswerkplaats', es: 'Bola de vidrio soplado del taller del pueblo' }, eventIcon: '🎅', eventNames: { fr: 'Noël des mineurs', en: 'Miners’ Christmas', nl: 'Mijnwerkerskerst', es: 'Navidad minera' } } };
       Blocks.current.type = Blocks.byId('pierre');   // comme sur la capture : bloc « Pierre »
+      // #133 : bloc très résistant pendant la mesure, sinon l'Auto-Dig (6/s) le casse et la fiche change de hauteur
+      Blocks.current.hp = Blocks.current.maxHp = 1e6;
       renderStats(); renderBlock();
     });
     const shape = async () => page.evaluate(() => {

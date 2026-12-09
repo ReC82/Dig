@@ -260,11 +260,14 @@ test('récompense : Cœur d\'or (niveaux 0–5) + Sac + bonus + réglage admin, 
   assert.strictEqual(bd.total, Math.ceil(154 * 3.4 * 1.3 * 2));
 });
 
-test('ligne de récompense : « = total » insécable, calcul autorisé à passer à la ligne (mobile)', () => {
+test('sous le bloc : deux lignes compactes cliquables à la place du calcul (#133), jamais tronquées (mobile)', () => {
   const css  = fs.readFileSync(path.join(ROOT, 'public/css/style.css'), 'utf8');
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
-  assert.match(main, /<span class="reward-result"><span class="reward-eq">=<\/span> <span class="reward-final">/);
-  assert.match(css, /#block-reward \.reward-result\s*\{\s*white-space: nowrap;/);
+  // Demande du propriétaire du 09/12 : plus de « base × facteurs = total » sous le bloc, le détail est dans la fiche
+  assert.doesNotMatch(main, /<span class="reward-result"><span class="reward-eq">=<\/span>/);
+  assert.match(main, /let rewardHtml = HudSheets\.blockLinesHtml\(\);/);
+  assert.match(main, /HudSheets\.open\('block', btn,/);
+  assert.match(css, /#block-reward \.blk-lines \{[^}]*flex-wrap: wrap;/);
   const blockReward = [...css.matchAll(/#block-reward\s*\{([^}]*)\}/g)].map(m => m[1]).join(';');
   assert.doesNotMatch(blockReward, /white-space:\s*nowrap|overflow:\s*hidden|text-overflow/);
   // Montants jamais abrégés (pas de notation compacte « 1,2 M » ambiguë)

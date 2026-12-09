@@ -26,7 +26,7 @@ function client({ lang = 'fr' } = {}) {
   vm.runInContext(read('public/js/languages.js'), ctx);
   vm.runInContext(`${read('public/js/i18n.js')}\n;this.I18n = I18n; this.t = t;`, ctx);
   ctx.I18n.setLang(lang);
-  for (const f of ['escapeHtml.js', 'balance.js', 'gameState.js', 'numFmt.js', 'microBonus.js', 'upgrades.js', 'relics.js', 'pickaxeCharges.js', 'hudSheets.js']) {
+  for (const f of ['escapeHtml.js', 'balance.js', 'gameState.js', 'numFmt.js', 'microBonus.js', 'upgrades.js', 'relics.js', 'pickaxeCharges.js', 'blockTrace.js', 'hudSheets.js']) {
     vm.runInContext(read(`public/js/${f}`), ctx, { filename: f });
   }
   vm.runInContext(`this.Blocks = { current: null, displayName: t => t.name };

@@ -1,7 +1,8 @@
 /**
  * hudSheets.js — Fiches de la barre du haut (#108) : Pioche (niveau + dégâts réunis), Pièces,
  * Gemmes, Profondeur et Fragments. Une seule fiche ouverte à la fois, par-dessus le jeu.
- * Dépend de : GameState, Upgrades, Relics, MicroBonus, PickaxeCharges, Balance, Blocks, NumFmt, t()
+ * Dépend de : GameState, Upgrades, Relics, MicroBonus, PickaxeCharges, Balance, Blocks, NumFmt, BlockTrace, t()
+ * Fiche « Détail du bloc » (#133) : trace structurée du prochain coup et des pièces du bloc actuel (blockModel).
  *
  * Aucun moteur n'est réimplémenté : les montants viennent des MÊMES fonctions que le coup de pioche
  * et la destruction d'un bloc (main.js) — GameState.damage (niveau effectif + reliques, #69/#81),
@@ -114,12 +115,10 @@ const HudSheets = (() => {
     const sub = Number.isSafeInteger(GameState.coinSub) ? GameState.coinSub : 0;
     let example = null;
     if (cur && block && !block.isChest && cur.reward > 0) {
-      const main = Math.ceil(cur.reward * mult);   // même expression que la destruction du bloc
-      const part = pct > 0 ? cur.reward * mult * pct / 100 : 0;
-      // Même quantification que le moteur (main.js _souvenirCoins → GameState.addMicroCoins)
-      const pv = GameState.previewMicroCoins(part * 1_000_000, sub);
-      example = { base: cur.reward, raw: cur.reward * mult, main, part, partCents: pv.cents,
-        creditedCents: main * 100 + pv.cents, fractional: part > 0 && Math.round(part * 1_000_000) % GameState.SUB_PER_CENT !== 0 };
+      // #133 : LE calcul de la destruction du bloc (main.js _blockCoins → BlockTrace.coinsNow), même ordre des facteurs
+      const ct = BlockTrace.coinsNow(cur.reward, block, nowMs);
+      example = { base: ct.base, raw: ct.raw, main: ct.main, part: ct.part, partCents: ct.partCents,
+        creditedCents: ct.creditedCents, fractional: ct.micro > 0 && ct.micro % GameState.SUB_PER_CENT !== 0, trace: ct };
     }
     return {
       balanceCents: GameState.coinsCents, sub, earned: GameState.stats?.totalCoinsEarned ?? 0,
@@ -146,6 +145,12 @@ const HudSheets = (() => {
     return NumFmt.exact(n);
   }
   const int = v => Number(Math.floor(Number(v) || 0)).toLocaleString(lang());
+  /** Montant brut de la trace (#133) : jusqu'à 4 décimales, TRONQUÉ (jamais arrondi vers le haut, comme le crédit). */
+  function fine(v) {
+    const n = Math.trunc((Number(v) || 0) * 10_000 + 1e-7) / 10_000;
+    if (n === 0 && Number(v) > 0) return `< ${(0.0001).toLocaleString(lang(), { maximumFractionDigits: 4 })}`;
+    return n.toLocaleString(lang(), { maximumFractionDigits: 4 });
+  }
   const mult = m => `× ${Number(m).toLocaleString(lang(), { maximumFractionDigits: 2 })}`;
   function dur(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
@@ -187,8 +192,11 @@ const HudSheets = (() => {
     const trophies = GameState.weeklyTrophies || {};
     return g.items.map(b => {
       const src = b.source || {};
-      let icon = '✨', name = null, from = null;
-      if (src.trophy) {
+      let icon = '✨', name = null, from = null, image = null, month = null;
+      if (src.pioneer) {
+        icon = '🌟';
+        name = t('hud.p_pioneer');
+      } else if (src.trophy) {
         const tr = trophies[src.trophy];
         icon = (tr && tr.icon) || '🏆';
         name = tr ? (tr.names?.[L] || tr.names?.fr || null) : null;
@@ -200,6 +208,9 @@ const HudSheets = (() => {
           name = lb.names?.[L] || lb.names?.fr || null;
           from = lb.eventNames?.[L] || lb.eventNames?.fr || null;
           if (from && lb.eventIcon) from = `${lb.eventIcon} ${from}`;
+          // #133 : image PUBLIÉE de l'objet (sinon son emoji) et mois de l'événement
+          image = typeof lb.image === 'string' && /^\/[^/]/.test(lb.image) ? lb.image : null;
+          month = typeof lb.month === 'string' && /^\d{4}-\d{2}$/.test(lb.month) ? lb.month : null;
         }
       }
       const where = _targetName(b.target);
@@ -211,17 +222,28 @@ const HudSheets = (() => {
       if (st.code === 'ended' || st.code === 'upcoming') cond.push(st.text);
       else if (Object.keys(s).length) cond.push(MicroBonus.describeSchedule(s, L));
       return {
-        icon, name: name || t('hud.souvenir'), from, value: b.value, kind: b.kind,
+        icon, image, month, name: name || t('hud.souvenir'), from, value: b.value, kind: b.kind,
+        family: src.trophy ? 'trophy' : (src.pioneer ? 'pioneer' : 'souvenir'),
         active: fits && st.code === 'active',
         cond: cond.join(' · '),
         why: !fits ? 'block' : (st.code === 'active' ? '' : 'time'),
+        whyText: !fits ? t('hud.only', { x: where || '?' }) : (st.code === 'active' ? '' : (st.text || cond.join(' · '))),
       };
     });
   }
 
+  /** Mois d'un événement (« décembre 2026 ») dans la langue du joueur ; '' si inconnu. */
+  function monthName(ym) {
+    if (!ym) return '';
+    const [y, m] = ym.split('-').map(Number);
+    try { return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(lang(), { month: 'long', year: 'numeric', timeZone: 'UTC' }); } catch (_) { return ym; }
+  }
+  /** Visuel d'un objet : image publiée existante, sinon son emoji (jamais d'image inventée). */
+  const visual = (icon, image) => (image ? `<img class="hud-item-img" src="${esc(image)}" alt="" width="28" height="28" loading="lazy" draggable="false">` : esc(icon));
+
   function _itemLi(it, unit) {
     const sub = [it.from, it.cond].filter(Boolean).map(esc).join(' · ');
-    return `<li class="hud-item${it.active ? ' on' : ''}"><span class="hud-item-ic" aria-hidden="true">${esc(it.icon)}</span>`
+    return `<li class="hud-item${it.active ? ' on' : ''}"><span class="hud-item-ic" aria-hidden="true">${visual(it.icon, it.image)}</span>`
       + `<span class="hud-item-t"><span class="hud-item-n">${esc(it.name)}</span>${sub ? `<span class="hud-item-s">${sub}</span>` : ''}</span>`
       + `<span class="hud-item-v">+${num(it.value)}${unit}</span></li>`;
   }
@@ -376,6 +398,227 @@ const HudSheets = (() => {
       + `<div class="hud-links"><button type="button" class="account-link-btn hud-go" data-hud-go="relics">${esc(t('hud.go_relics'))}</button></div>`;
   }
 
+  // ── Détail du bloc actuel (#133) ────────────────────────────────────────────
+  // Trace STRUCTURÉE du calcul réel du prochain coup et des pièces de CE bloc : chaque source avec sa valeur,
+  // son unité, son groupe (additif / multiplicatif), son ordre dans le moteur, son état (appliquée, inactive et
+  // pourquoi) et le total réellement appliqué. Mêmes fonctions que le jeu : MicroBonus.clickDamage (coup manuel),
+  // PickaxeCharges (pioche émoussée), Upgrades.getAutoDigDamage (Auto-Dig) et BlockTrace.coinsNow (pièces créditées
+  // par main.js). Aucun appel réseau : la fiche lit l'état local (bonus reçus du serveur toutes les 10 min).
+
+  /** Effets d'une famille pour un type d'effet, avec état contre CE bloc maintenant. */
+  function _sources(kind, block, nowMs) {
+    const list = (Array.isArray(GameState.eventBonuses) ? GameState.eventBonuses : []).filter(b => b && b.kind === kind && b.value > 0);
+    return bonusItems({ items: list }, block, nowMs);
+  }
+
+  function blockModel(nowMs = Date.now()) {
+    const cur = typeof Blocks !== 'undefined' ? Blocks.current : null;
+    if (!cur || !cur.type) return null;
+    const type = cur.type;
+    const p = pickaxeModel(nowMs);
+    const c = coinsModel(nowMs);
+    const festive = !!cur.festiveId;
+
+    // ── Dégâts du prochain coup manuel, dans l'ordre du moteur
+    const dmgSteps = [{ order: 1, key: 'level', group: 'base', op: '+', unit: 'dmg', value: p.levelDamage, level: p.level, effLevel: p.effLevel, suspended: p.suspended, active: true }];
+    for (const r of p.relics) {
+      const def = Relics.DEFS.find(d => d.id === r.id);
+      dmgSteps.push({ order: 2, key: 'relic', group: 'base', op: '+', unit: 'dmg', value: r.value, name: r.name, icon: r.icon, image: def?.image || null, level: r.level, active: true });
+    }
+    const flat = _sources('damage_flat', type, nowMs);
+    const fam = { souvenir: 3, trophy: 4, pioneer: 5 };
+    for (const it of flat) dmgSteps.push({ order: fam[it.family], key: it.family, group: 'flat', op: '+', unit: 'dmg', ...it });
+    dmgSteps.sort((a, b) => a.order - b.order);
+    const blunt = p.blunt;
+    const dmgTotal = p.total;   // = valeur passée à PickaxeCharges.hit par onBlockHit (1 si émoussée)
+    const hp = cur.hp, maxHp = cur.maxHp;
+    const hits = dmgTotal > 0 ? BlockTrace.hitsToBreak(hp, dmgTotal) : null;
+    // Clics exacts sauf si la réserve de charges s'épuise avant la fin du bloc (la pioche s'émousse : 1 dégât)
+    let hitsExact = true;
+    let hitsEstimate = hits;
+    if (p.charges && !blunt && hits != null && p.charges.now < hits) {
+      hitsExact = false;
+      const left = Math.max(0, Math.round(hp * 100) - p.charges.now * Math.round(dmgTotal * 100)) / 100;
+      hitsEstimate = p.charges.now + BlockTrace.hitsToBreak(left, 1);
+    }
+    const auto = Upgrades.getAutoDigDamage();
+    const autoRelic = GameState.relicBonuses?.autodigBonus ?? 0;
+
+    // ── Pièces : groupe multiplicatif puis groupe additif « % » (sur le brut), arrondis, crédit final
+    const ex = c.example;
+    const factors = [
+      { order: 1, key: 'bag', mult: c.bagMult, level: c.bagLevel, suspended: c.bagSuspended, active: Math.abs(c.bagMult - 1) > EPS },
+      { order: 2, key: 'relic', mult: 1 + c.relicPct, active: c.relicPct > 0, relics: c.relics },
+      { order: 3, key: 'event', mult: c.eventMult, active: Math.abs(c.eventMult - 1) > EPS },
+      { order: 4, key: 'boost', mult: c.boostMult, active: c.boostActive, ms: c.boostMs },
+      { order: 5, key: 'day', mult: c.dayMult, active: c.dayActive, ms: c.dayMs, pct: c.dayPct },
+    ];
+    const pctSrc = _sources('coins_pct', type, nowMs).map(it => ({
+      ...it, group: 'pct', unit: '%',
+      // Part du bonus dans les pièces de CE bloc : le groupe « % » est additif, donc sa part est exacte (brut × v / 100)
+      coins: it.active && ex ? ex.raw * it.value / 100 : 0,
+    }));
+    const saveSrc = p.charges ? _sources('charge_save_pct', type, nowMs) : [];
+    return {
+      block: { name: Blocks.displayName ? Blocks.displayName(type) : type.name, rarityKey: type.rarityKey || null, depth: cur.depth,
+        hp, maxHp, isChest: !!type.isChest, isGem: !!type.isGem, festive, reward: cur.reward },
+      damage: { steps: dmgSteps, base: p.base, levelDamage: p.levelDamage, full: p.full, total: dmgTotal, blunt,
+        gain: GameState.normAmount(dmgTotal - p.levelDamage), capped: p.capped, raw: p.raw, applied: p.applied, charges: p.charges, saveSrc },
+      hits: { exact: hitsExact, n: hitsExact ? hits : hitsEstimate },
+      autodig: { dps: auto, level: Upgrades.effectiveLevel('autodig'), relic: autoRelic, applies: auto > 0 && !festive,
+        seconds: auto > 0 && !festive ? BlockTrace.hitsToBreak(hp, auto) : null },
+      coins: { factors, mult: c.mult, pct: c.pct, pctSrc, example: ex, chest: !!type.isChest, capped: c.capped,
+        gainCents: ex ? ex.creditedCents - Math.round(ex.base * 100) : 0 },
+    };
+  }
+
+  const _fx = (it) => `<span class="hud-item-ic" aria-hidden="true">${visual(it.icon || '✨', it.image)}</span>`;
+  function _srcLi(it, value, extra = '') {
+    const subs = [it.month ? monthName(it.month) : '', it.from, it.active ? it.cond : (it.whyText || it.cond)].filter(Boolean).map(esc).join(' · ');
+    return `<li class="hud-item${it.active ? ' on' : ' off'}">${_fx(it)}`
+      + `<span class="hud-item-t"><span class="hud-item-n">${esc(it.name)}</span>${subs ? `<span class="hud-item-s">${subs}</span>` : ''}${extra}</span>`
+      + `<span class="hud-item-v">${value}</span></li>`;
+  }
+
+  function blockHtml(m) {
+    if (!m) return note(esc(t('blk.none')));
+    const b = m.block;
+    const rar = b.rarityKey ? t(`rarity.${b.rarityKey.replace('-', '_')}`) : '';
+    // ── En-tête : bloc, PV, coups
+    const head = [row(esc(t('blk.hp')), `${esc(NumFmt.hp(b.hp))} / ${esc(NumFmt.hp(b.maxHp))}`)];
+    if (m.hits.n != null && Number.isFinite(m.hits.n)) {
+      head.push(row(esc(t('blk.hits')), `${m.hits.exact ? '' : '≈ '}${int(m.hits.n)}`, '', m.hits.exact ? null : ['hits', esc(t('blk.hits_est'))]));
+    }
+    if (m.autodig.applies) head.push(row(`🤖 ${esc(t('blk.auto_time'))}`, esc(dur(m.autodig.seconds * 1000))));
+    const hero = `<div class="hud-hero"><p class="hud-hero-lv">${esc(b.name)}${rar ? ` ${muted(esc(rar))}` : ''}</p>`
+      + `<p class="hud-chips"><span class="hud-chip">${esc(t('stats.depth_val', { n: int(b.depth) }))}</span></p></div>`
+      + `<ul class="hud-rows">${head.join('')}</ul>`;
+
+    // ── Dégâts (groupe additif, ordre du moteur)
+    const d = m.damage;
+    const rows = [];
+    const on = d.steps.filter(s => s.active), off = d.steps.filter(s => !s.active);
+    for (const s of on) {
+      if (s.key === 'level') {
+        rows.push(row(`⛏ ${esc(t('hud.p_level_dmg'))} ${muted(esc(t('stats.pickaxe_val', { n: s.level })))}`,
+          `${num(s.value)}${s.suspended ? ` ${muted(`(${esc(t('hud.p_suspended'))})`)}` : ''}`));
+      } else if (s.key === 'relic') {
+        rows.push(`<ul class="hud-items">${_srcLi({ ...s, active: true, cond: t('stats.pickaxe_val', { n: s.level }) }, `+${num(s.value)}`)}</ul>`);
+      }
+    }
+    rows.push(row(esc(t('hud.p_base_total')), num(d.base), 'hud-row-sum'));
+    const flatOn = on.filter(s => s.group === 'flat');
+    if (flatOn.length) rows.push(`<ul class="hud-items">${flatOn.map(s => _srcLi(s, `+${num(s.value)}`)).join('')}</ul>`);
+    rows.push(row(`<b>${esc(t('blk.dmg_full'))}</b>`, `<b class="hud-dmg">${num(d.full)}</b>`, 'hud-row-total', ['dorder', esc(t('blk.dmg_order'))]));
+    if (d.blunt) rows.push(row(`🪫 ${esc(t('blk.blunt'))}`, `<b class="hud-dmg">${num(d.total)}</b>`, 'hud-row-total', ['blunt', esc(t('hud.p_blunt', { v: num(d.full) }))]));
+    let dmg = rows.join('');
+    if (d.capped) dmg += note(esc(t('hud.p_capped', { raw: num(d.raw), v: num(d.applied) })));
+    if (off.length) dmg += `<details class="hud-more" data-k="blk-doff"><summary>${esc(t('blk.inactive', { n: off.length }))}</summary>`
+      + `<ul class="hud-items">${off.map(s => _srcLi(s, muted(`+${num(s.value)}`))).join('')}</ul></details>`;
+    if (d.charges) {
+      const ch = d.charges;
+      const lines = [row(`🔋 ${esc(t('hud.p_charges'))}`, `${int(ch.now)} / ${int(ch.max)}`)];
+      if (ch.savePct > 0) lines.push(row(esc(t('hud.p_save')), `${num(ch.savePct)} %`, '', ['save', esc(t('hud.p_save_help'))]));
+      dmg += `<ul class="hud-rows">${lines.join('')}</ul>`;
+    }
+
+    // ── Auto-Dig (séparé : aucun bonus de collection, jamais sur un bloc festif)
+    let auto = '';
+    if (m.autodig.dps > 0) {
+      const a = [row(`🤖 ${esc(t('hud.p_autodig'))} ${muted(esc(t('stats.pickaxe_val', { n: m.autodig.level })))}`, num(GameState.normAmount(m.autodig.dps - m.autodig.relic)))];
+      if (m.autodig.relic > 0) a.push(row(esc(t('hud.p_relics')), `+${num(m.autodig.relic)}`));
+      a.push(row(`<b>${esc(t('blk.auto_total'))}</b>`, `<b>${esc(t('hud.p_autodig_short', { v: num(m.autodig.dps) }))}</b>`, 'hud-row-total', ['auto', esc(t('hud.p_autodig_help'))]));
+      auto = card(`🤖 ${esc(t('blk.auto_title'))}`, `<ul class="hud-rows">${a.join('')}</ul>`
+        + (b.festive ? note(esc(t('festive.autodig_hint'))) : ''), 'auto');
+    }
+
+    // ── Pièces
+    const c = m.coins;
+    let coins;
+    if (c.chest) coins = note(esc(t('hud.c_ex_chest')));
+    else if (!c.example) coins = note(esc(t('blk.no_coins')));
+    else {
+      const e = c.example;
+      const r = [row(esc(t('blk.c_base')), int(e.base), '', ['cbase', esc(t('blk.c_base_help'))])];
+      const lbl = f => {
+        if (f.key === 'bag') return `🎒 ${esc(t('hud.c_bag', { n: f.level }))}${f.suspended ? ` ${muted(`(${esc(t('hud.p_suspended'))})`)}` : ''}`;
+        if (f.key === 'relic') return `💛 ${esc(t('hud.c_relics'))}`;
+        if (f.key === 'event') return `✨ ${esc(t('hud.c_event'))}`;
+        if (f.key === 'boost') return `⚡ ${esc(f.active ? t('hud.c_boost', { t: dur(f.ms) }) : t('blk.boost_off'))}`;
+        return `🎁 ${esc(f.active ? t('hud.c_day_boost', { t: dur(f.ms) }) : t('blk.day_off'))}`;
+      };
+      for (const f of c.factors) {
+        r.push(row(lbl(f), f.active ? mult(f.mult) : muted(mult(1)), f.active ? '' : 'hud-row-off'));
+        if (f.key === 'relic') for (const x of f.relics) r.push(row(`${esc(x.icon)} ${esc(x.name)} ${muted(esc(t('stats.pickaxe_val', { n: x.level })))}`, `+${num(x.value * 100)} %`, 'hud-row-sub'));
+      }
+      r.push(row(esc(t('blk.c_raw', { m: mult(c.mult) })), fine(e.raw), 'hud-row-sum', ['cmult', esc(t('blk.c_mult_help'))]));
+      r.push(row(esc(t('blk.c_main')), int(e.main), '', ['cround', esc(t('blk.c_round_help'))]));
+      let pctHtml = '';
+      const pon = c.pctSrc.filter(s => s.active), poff = c.pctSrc.filter(s => !s.active);
+      if (pon.length) {
+        pctHtml += `<ul class="hud-items">${pon.map(s => _srcLi(s, `+${num(s.value)} %`, `<span class="hud-item-s">${esc(t('blk.c_part_one', { v: fine(s.coins) }))}</span>`)).join('')}</ul>`;
+      }
+      const r2 = [];
+      if (c.pctSrc.length) r2.push(row(`✨ ${esc(t('blk.c_pct', { p: num(c.pct) }))}`, `+${fine(e.part)}`, '', ['cpct', esc(t('hud.c_extra_help'))]));
+      r2.push(row(esc(t('blk.c_expected')), esc(fine(e.trace.expected)), '', ['cexp', esc(t('blk.c_expected_help'))]));
+      r2.push(row(`<b>${esc(t('blk.c_credited'))}</b>`, `<b class="hud-coins">${esc(NumFmt.coinsExact(e.creditedCents))}</b>`, 'hud-row-total'));
+      if (b.isGem) r2.push(row(`💎 ${esc(t('blk.gem'))}`, '+1'));
+      coins = `<ul class="hud-rows">${r.join('')}</ul>${pctHtml}<ul class="hud-rows">${r2.join('')}</ul>`
+        + (e.fractional ? note(esc(t('hud.c_ex_carry', { v: NumFmt.exact(0.01) }))) : '')
+        + (c.capped ? note(esc(t('hud.c_capped', { v: num(c.pct) }))) : '');
+      if (poff.length) coins += `<details class="hud-more" data-k="blk-coff"><summary>${esc(t('blk.inactive', { n: poff.length }))}</summary>`
+        + `<ul class="hud-items">${poff.map(s => _srcLi(s, muted(`+${num(s.value)} %`))).join('')}</ul></details>`;
+    }
+    if (b.festive) coins += note(esc(t('festive.block_hint')));
+
+    return hero
+      + card(`⚔️ ${esc(t('blk.dmg_title'))}`, dmg, 'dmg')
+      + auto
+      + card(`💰 ${esc(t('blk.coins_title'))}`, coins, 'coins')
+      + note(esc(t('blk.footer')))
+      + `<div class="hud-links"><button type="button" class="account-link-btn hud-go" data-hud-go="upgrades">${esc(t('hud.go_upgrades'))}</button>`
+      + `<button type="button" class="account-link-btn hud-go" data-hud-go="collection">${esc(t('hud.go_collection'))}</button></div>`;
+  }
+
+  /**
+   * Deux lignes compactes cliquables sous le bloc (#133) : dégâts du prochain coup et pièces de CE bloc, valeur
+   * réelle et gain par rapport à la base (niveau de pioche seul ; pièces du bloc sans aucun bonus).
+   */
+  function blockLinesHtml(nowMs = Date.now()) {
+    // Version légère (appelée à chaque coup) : totaux seulement, sans la description de chaque source
+    const cur = typeof Blocks !== 'undefined' ? Blocks.current : null;
+    if (!cur || !cur.type) return '';
+    const p = pickaxeModel(nowMs);
+    const c = coinsModel(nowMs);
+    const d = { blunt: p.blunt, total: p.total, gain: GameState.normAmount(p.total - p.levelDamage) };
+    const ex = c.example;
+    const m = { block: { rarityKey: cur.type.rarityKey, isGem: !!cur.type.isGem },
+      coins: { chest: !!cur.type.isChest, example: ex, pct: c.pct, gainCents: ex ? ex.creditedCents - Math.round(ex.base * 100) : 0,
+        factors: [{ key: 'boost', active: c.boostActive }, { key: 'day', active: c.dayActive }] } };
+    const gainD = d.blunt ? '' : (d.gain > 0 ? ` <span class="blk-gain">+${num(d.gain)}</span>` : '');
+    const dmgV = d.blunt ? `1 🪫` : num(d.total);
+    const dLine = `<button type="button" class="blk-line blk-line-dmg" data-blk="dmg" aria-haspopup="dialog" title="${esc(t('blk.open_dmg'))}">`
+      + `<span aria-hidden="true">⚔️</span> <b class="blk-v">${dmgV}</b> <span class="blk-u">${esc(t('blk.per_hit'))}</span>${gainD}</button>`;
+    let cLine;
+    const coinIc = typeof UiIcons !== 'undefined' ? UiIcons.html('pieces', '💰') : '💰';
+    if (m.coins.chest) {
+      const table = (typeof Chests !== 'undefined' && (Chests.TABLES[m.block.rarityKey] ?? Chests.TABLES.commun)) || [];
+      const ICONS = { coins: '💰', relics: '🔮', boost: '⚡' };
+      const icons = [...new Set(table.map(e => ICONS[e.type]))].filter(Boolean).join(' ');
+      cLine = `<button type="button" class="blk-line blk-line-coins" data-blk="coins" aria-haspopup="dialog" title="${esc(t('blk.open_coins'))}">`
+        + `<span class="reward-chest">${icons} ${esc(t('ui.chest_loot'))}</span></button>`;
+    } else if (m.coins.example) {
+      const e = m.coins.example;
+      const tags = m.coins.factors.filter(f => f.active && (f.key === 'boost' || f.key === 'day')).map(f => (f.key === 'boost' ? '⚡' : '🎁')).join('');
+      const pctTag = m.coins.pct > 0 ? '✨' : '';
+      const gain = m.coins.gainCents > 0 ? ` <span class="blk-gain">+${esc(NumFmt.coinsExact(m.coins.gainCents))}</span>` : '';
+      cLine = `<button type="button" class="blk-line blk-line-coins" data-blk="coins" aria-haspopup="dialog" title="${esc(t('blk.open_coins'))}">`
+        + `${coinIc} <b class="blk-v reward-final">${esc(NumFmt.coinsExact(e.creditedCents))}</b> <span class="blk-u">${esc(t('blk.per_block'))}</span>${gain}`
+        + `${tags || pctTag ? ` <span class="blk-tags" aria-hidden="true">${tags}${pctTag}</span>` : ''}${m.block.isGem ? ' <span aria-hidden="true">💎</span>' : ''}</button>`;
+    } else cLine = '';
+    return `<div class="blk-lines">${dLine}${cLine}</div>`;
+  }
+
   /** Chaque fiche : titre (en-tête fixe de la fenêtre) + contenu défilant. */
   const RENDER = {
     pickaxe: () => ({ title: `⛏ ${t('hud.p_title')}`, body: pickaxeHtml(pickaxeModel()) }),
@@ -383,6 +626,7 @@ const HudSheets = (() => {
     gems: () => ({ title: `💎 ${t('hud.g_title')}`, body: gemsHtml() }),
     depth: () => ({ title: `⬇ ${t('hud.d_title')}`, body: depthHtml() }),
     frags: () => ({ title: `🔮 ${t('hud.f_title')}`, body: fragsHtml() }),
+    block: () => ({ title: `🔎 ${t('blk.title')}`, body: blockHtml(blockModel()) }),
   };
   // ── Fenêtre ─────────────────────────────────────────────────────────────────
 
@@ -434,7 +678,7 @@ const HudSheets = (() => {
   function _onPop() { if (_kind) { _hist = false; close(); } }
 
   /** Ouvre la fiche `kind` ; une autre fiche ouverte est remplacée (jamais deux à la fois). */
-  function open(kind, opener) {
+  function open(kind, opener, sec = null) {
     const modal = $('hud-modal');
     if (!modal || !RENDER[kind]) return false;
     // Jamais par-dessus une découverte de souvenir (#56) ou une vérification anti-bot (#25)
@@ -453,6 +697,8 @@ const HudSheets = (() => {
     modal.hidden = false;
     const sc = $('hud-modal-scroll');
     if (sc && (first || _kindChanged)) sc.scrollTop = 0;
+    // #133 : ligne « pièces » sous le bloc → la fiche s'ouvre sur la section demandée
+    if (sc && sec) { const el = $('hud-modal-body')?.querySelector(`[data-sec="${sec}"]`); if (el) sc.scrollTop = Math.max(0, el.offsetTop - sc.offsetTop - 8); }
     if (first) {
       document.addEventListener('keydown', _onKey);
       // Bouton Retour du téléphone : ferme la fiche au lieu de quitter le jeu
@@ -511,7 +757,7 @@ const HudSheets = (() => {
     });
   }
 
-  return { init, open, close, refresh, isOpen, pickaxeModel, coinsModel, coinsHtml, bonusItems, num };
+  return { init, open, close, refresh, isOpen, pickaxeModel, coinsModel, coinsHtml, bonusItems, num, blockModel, blockHtml, blockLinesHtml, monthName };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = HudSheets;

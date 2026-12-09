@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1530/1530 textes. Absents → français. */
+/* Italian (preview) : 1564/1564 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -297,6 +297,45 @@ I18n.registerLocale("it", {
   "status_seen": "in analisi",
   "status_wontfix": "non accolta",
   "version": "Versione: {v}"
+ },
+ "blk": {
+  "auto_time": "Solo Auto-Dig: blocco rotto in",
+  "auto_title": "Auto-Dig (a parte)",
+  "auto_total": "Danni al secondo",
+  "blunt": "Piccone spuntato: colpo reale",
+  "boost_off": "Boost temporaneo: nessuno",
+  "c_base": "Monete del blocco (senza bonus)",
+  "c_base_help": "Valore del blocco a questa profondità, prima dei tuoi bonus.",
+  "c_credited": "Credito finale per questo blocco",
+  "c_expected": "Ricompensa prevista",
+  "c_expected_help": "Monete principali + bonus collezione esatto. Il credito finale aggiunge subito i centesimi interi; una parte inferiore a 0,01 viene conservata per dopo.",
+  "c_main": "Monete principali (arrotondate per eccesso)",
+  "c_mult_help": "I moltiplicatori si moltiplicano tra loro: ognuno agisce sul risultato degli altri, quindi non ha una parte separata in monete.",
+  "c_part_one": "≈ +{v} moneta su questo blocco",
+  "c_pct": "Bonus collezione (+{p} %)",
+  "c_raw": "Con i tuoi moltiplicatori ({m})",
+  "c_round_help": "L'importo con i moltiplicatori è arrotondato alla moneta intera superiore.",
+  "coins_title": "Monete di questo blocco",
+  "day_off": "Bonus del giorno: nessuno",
+  "dmg_full": "Totale del colpo",
+  "dmg_order": "Ordine del calcolo: danni del livello del piccone + reliquie = danni del piccone, poi + ogni souvenir, trofeo e bonus Pioniere attivo su questo blocco. Tutto si somma, al centesimo, senza limite.",
+  "dmg_title": "Danni del tuo prossimo colpo a mano",
+  "footer": "Stesso calcolo del gioco per questo blocco, aggiornato in diretta (blocco successivo, fine di un boost, potenziamento).",
+  "gem": "Gemma",
+  "hits": "Colpi a mano per romperlo",
+  "hits_est": "Stima: la tua riserva di cariche finirà prima del blocco, poi il piccone spuntato colpisce a 1.",
+  "hp": "Punti vita",
+  "inactive": {
+   "one": "{n} bonus non applicato qui",
+   "other": "{n} bonus non applicati qui"
+  },
+  "no_coins": "Questo blocco non dà monete.",
+  "none": "Nessun blocco per ora.",
+  "open_coins": "Vedi il calcolo delle monete",
+  "open_dmg": "Vedi il calcolo dei danni",
+  "per_block": "/ blocco",
+  "per_hit": "/ colpo",
+  "title": "Dettaglio del blocco"
  },
  "block": {
   "amethyste": "Ametista",

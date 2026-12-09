@@ -255,8 +255,8 @@ const GameState = {
     if (type.isChest) { this.stats.chestsFound += 1; }
   },
 
-  getCoinBoostMultiplier() {
-    return (this.coinBoost.expiresAt > Date.now()) ? this.coinBoost.multiplier : 1;
+  getCoinBoostMultiplier(now = Date.now()) {
+    return (this.coinBoost.expiresAt > now) ? this.coinBoost.multiplier : 1;
   },
 
   /** Bonus du jour (#68) : vue serveur { pct, endsAt } ou null. Borné (1–25 %, au plus 48 h d'avance). */
