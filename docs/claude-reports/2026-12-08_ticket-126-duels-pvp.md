@@ -1,6 +1,84 @@
 # Ticket #126 — Duels PvP quotidiens 1/2/3 minutes — comptage local, fragments et annonce Bientôt
 
-Lien : https://github.com/ReC82/Dig/issues/126 · Session DIGORCH du 08/12/2026 (soir).
+Lien : https://github.com/ReC82/Dig/issues/126 · Session DIGORCH du 08/12/2026 (soir), mises à jour du 09/12.
+
+## Mise à jour du 09/12/2026 (19 h) — GO du propriétaire : arbitrages appliqués, fusion et mise en production drapeau OFF
+
+### 1. État réel
+- **Déployé en production (`57e4159`) avec le drapeau serveur `pvp_mode` = OFF — en attente de ta recette privée en mode pilote.**
+- Personne ne voit les duels : aucun bouton, aucune popup ; les routes joueur répondent 404 (401 sans session). Aucun réglage `pvp_*` n'existe en base (OFF = défaut du code) ; 0 duel en base.
+- **Je n'ai PAS activé le pilote** (ta consigne). Aucune récompense distribuée. Aucun changement VIP.
+- Classement : **Après lancement** (P1). Les P0 restent prioritaires.
+
+### 2. Arbitrages appliqués (ton GO du 09/12, 17:26)
+| Sujet | Avant | Maintenant |
+|---|---|---|
+| Durée | Ordre imposé 60 → 120 → 180 s | **Au choix** : le joueur lance un défi de 1, 2 ou 3 min |
+| Quota | 3 manches dans l'ordre | **Chaque durée une fois par jour** (clé joueur/jour/palier) → **3 combats au plus**, pour tous |
+| Adversaire | Même palier « suivant » | Tout joueur qui **n'a pas encore joué cette durée aujourd'hui** ; il joue **la même durée** et la même arène |
+| Défi sans adversaire (24 h) | Rien | Rien (confirmé) |
+| Fenêtres | 24 h ouverture, 2 h envoi | Inchangé (confirmé) |
+| Gains ordinaires dans l'arène | Aucun | Aucun (confirmé) |
+| Éligibilité | 100 blocs manuels, ≥ 1 tap/s | Inchangé (confirmé), aussi pour publier un défi |
+- Barème inchangé : 1/2/3 🔮 au gagnant, 6 🔮 par jour au plus, crédit unique.
+- Écran : « ⚔️ Duels » affiche un bouton par durée pas encore jouée (« Lancer un défi de 1 min · 1 🔮 », etc.) ; la liste « Défis à relever » montre tous les défis des durées encore libres. Règles et textes mis à jour en FR/EN/NL/ES.
+- API : `POST /api/pvp/challenges` accepte `{ tier }` (0/1/2) ou `{ durationS }` ; durée inconnue → 400 `bad_tier` ; durée déjà jouée → 409 `tier_done` ; 3 durées jouées → 409 `quota`.
+- Version des règles : `v4-choix-2026-12-09` (figée dans chaque défi).
+- Fichiers : `server/pvpDuels.js`, `server/pvpRoutes.js`, `public/js/pvp.js`, `public/css/pvp.css`, `public/admin/index.html`, `public/admin/pvp-admin.js`, tests.
+
+### 3. Suite de blocs déterministe infinie — confirmée et testée
+- Cycle de 64 blocs tiré une fois de la graine du défi, répété sans fin (bloc *i* = bloc *i mod 64*), **identique pour les deux joueurs** (même configuration stockée dans le défi), sans appel réseau par bloc.
+- Tests explicites : fin de cycle (dernier PV du dernier bloc → retour au 1er bloc) ; minage tap par tap jusqu'à 25 taps/s × 180 s (plusieurs fins de cycle), identique au rejeu serveur ; manche de 180 s à ~22,7 taps/s validée pour les deux joueurs au-delà de 2 cycles ; parité écran/serveur aux fins de cycle ; nouveau test « durée au choix » vérifiant que l'adversaire reçoit la même graine.
+
+### 4. Tests
+- Tests PvP : **19/19** (nouveau : durée au choix, palier déjà joué, 3 combats au plus, durée inconnue refusée en module et en HTTP).
+- Suite complète sans fichier de clé IA (`HOME=$(mktemp -d) npm test`) : **1452/1452** sur la branche, puis **1452/1452 sur le SHA exact de la release `57e4159`**.
+- Navigateur (Chromium, serveur de test port 3126, base jetable supprimée) : PC 1280×900 et mobile 390×844 en mode pilote → popup de lancement → 3 boutons de durée → « 2 min » lance une manche de 2:00 sur les vrais blocs ; le palier 2 min passe « joué ».
+- Copie de la base de production : démarrage `57e4159` OK, `/health` OK, empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** ; seules les tables `pvp_*` sont ajoutées (vides). Copie supprimée.
+- GitHub Actions : voir §6.
+
+### 5. Déploiement
+- `main` avancé `56b8ad0` → `57e4159` (avance rapide), `scripts/deploy.sh` de la release.
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261209-191351-pre-deploy-57e4159.sqlite`.
+- Après déploiement : https://dig.lodygames.com et https://dig.lodylands.com → 200, `/api/version` = `1.0.0+57e4159` ; journal du service sans erreur ; `pragma quick_check` = ok ; empreintes joueurs identiques à la sauvegarde ; `/api/pvp/state` → 401 sans session, `/api/admin/pvp` → 401 sans jeton.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 56b8ad0` + redémarrage ; les tables `pvp_*` ajoutées sont inertes pour l'ancienne version.
+
+### 6. GitHub Actions
+- Branche `023203d` (même arbre que `57e4159`) : push **success** https://github.com/ReC82/Dig/actions/runs/48368160728 · pull_request **success** https://github.com/ReC82/Dig/actions/runs/48368182085.
+- `develop` `57e4159` (push) : 1er passage **cancelled** (aucun échec de test : annulé par la concurrence des runs lancés au même moment), relancé une fois sans changement → **success** https://github.com/ReC82/Dig/actions/runs/48368179048.
+
+### 7. Procédure admin — recette privée (deux comptes choisis par toi)
+1. Panel → **⛏ Jeu & progression → ⚔ Duels PvP** (ou `#pvp`). Vérifie « Mode : OFF ».
+2. Mode **🧪 Pilote** ; « Comptes pilotes » = tes deux pseudos exacts, séparés par une virgule ; note (ex. « recette #126 ») → **Appliquer le mode**. Seuls ces deux comptes voient le bouton ⚔️ et la popup (une fois par compte) ; pour tous les autres l'API reste fermée (404).
+3. *(Facultatif pour une recette plus rapide)* « Durées (s) » = `20,40,60` → Enregistrer. Ne s'applique qu'aux **nouveaux** défis ; remets `60,120,180` après.
+4. Les deux comptes doivent avoir **100 blocs cassés à la main** (sinon « Casse d'abord 100 blocs… ») ; tu peux baisser « Blocs manuels validés requis » le temps de la recette.
+5. À la fin : remets le mode **⛔ OFF** (le bouton disparaît au rafraîchissement suivant). « Actif pour tous » exige de taper **GO** + une note : à ne faire qu'après ta validation de la recette.
+
+### 8. Test fonctionnel à faire (≈ 15 min, pas besoin d'être connectés en même temps)
+1. Compte A (PC, Ctrl+F5) : la popup « ⚔️ Les duels PvP sont arrivés ! » s'affiche **une fois** → « Voir les défis ». Attendu : 3 boutons « Lancer un défi de 1 / 2 / 3 min ».
+2. A choisit **3 min** → mine 3 minutes (le cycle de blocs ne s'épuise jamais, même en tapant très vite) → « Ton défi est ouvert ». Le bouton 3 min a disparu ; 1 et 2 min restent. Ferme le jeu.
+3. Compte B (téléphone) : « Défis à relever » montre le défi de A (3 min · 3 🔮), sans score → « Relever » → manche de 3 min, mêmes blocs que A (tu peux couper le réseau pendant la manche, puis le rallumer).
+4. Résultat chez B ; au retour de A, notification du résultat. Le gagnant reçoit **+3 🔮** une seule fois (HUD Frags).
+5. Refaites 1 min et 2 min dans l'ordre de votre choix. Attendu : après 3 durées, plus aucun bouton « Lancer » (« Tes 3 manches du jour sont jouées »), 6 🔮 au plus par jour.
+6. Panel : chaque duel apparaît avec graine, scores, blocs, drapeaux et fragments ; remets **OFF**.
+
+### 9. Données de test : isolation et limites (à lire avant la recette)
+- Les duels sont stockés dans des tables séparées (`pvp_matches`, `pvp_rounds`, `pvp_quota`, `pvp_intro`, `pvp_log`). L'arène ne touche **ni** pièces, XP, profondeur, objets, missions, classement, pioche.
+- **Seul effet réel : les fragments du gagnant** (≤ 6 🔮 par compte et par jour) sont ajoutés à la sauvegarde réelle du compte pilote quand il revient en jeu. C'est la récompense autorisée de la recette ; elle est tracée (`pvp_log`, journal du joueur `pvp_fragments_delivered`).
+- **Pas de bouton de remise à zéro** des duels : le journal `pvp_log` est en ajout seul (anti-triche), et je n'ai pas ajouté de suppression de données. Le quota se renouvelle à minuit (Bruxelles) ; pour rejouer le même jour, il faut un autre compte pilote.
+- Si tu remets OFF avec des fragments gagnés pas encore versés, ils restent en attente (non versés) jusqu'à une réouverture.
+- La réinitialisation de joueur existante (#75) ne touche pas les tables `pvp_*`.
+
+### 10. Choix techniques faits seul
+- Sans durée précisée, l'API prend la première durée pas encore jouée (compatibilité) ; l'écran envoie toujours la durée choisie.
+- Liste « Défis à relever » : jusqu'à 20 défis, plus anciens d'abord, toutes durées encore libres confondues.
+- Changelog joueur : aucune entrée (fonction invisible, drapeau OFF). Elle sera faite à l'ouverture publique (annonce Bientôt → « Livré »).
+
+### 11. Décisions demandées
+- Aucune nouvelle décision avant la recette. Après ta recette : GO (ou non) pour « Actif pour tous ».
+
+### 12. Reste à réaliser
+- Ta recette pilote (§8), puis ton GO avant toute ouverture publique ; changelog joueur à ce moment-là.
 
 ## Mise à jour du 09/12/2026 (soir) — suite de blocs sans épuisement (ton complément du 09/12, 16:19)
 
