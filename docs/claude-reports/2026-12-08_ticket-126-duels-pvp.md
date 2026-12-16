@@ -1,6 +1,59 @@
 # Ticket #126 — Duels PvP quotidiens 1/2/3 minutes — comptage local, fragments et annonce Bientôt
 
-Lien : https://github.com/ReC82/Dig/issues/126 · Session DIGORCH du 08/12/2026 (soir), mises à jour du 09/12.
+Lien : https://github.com/ReC82/Dig/issues/126 · Session DIGORCH du 08/12/2026 (soir), mises à jour du 09/12 et du 16/12 (GO public).
+
+## Mise à jour du 16/12/2026 (19 h 30) — GO PUBLIC du propriétaire : duels ouverts à tous les joueurs inscrits
+
+### 1. État réel
+- **Déployé en production (`1888678`) et ACTIVÉ pour tous les joueurs inscrits — en attente de ta recette.**
+- `pvp_mode` = `on` en base de production depuis le 16/12/2026 19:30 (Bruxelles), note « GO public du propriétaire du 16/12/2026 (#126) » journalisée dans `pvp_log`. Décision consignée une seule fois : `admin_config_decisions` `issue126-public-pvp-2026-12-16` → `{"mode":"off → on","soon":"annonce 59 archivée"}`.
+- L'annonce 🔜 Bientôt « Duels PvP » est archivée (restaurable dans 📰 Actualités) : la nouveauté du changelog joueur prend le relais.
+- Invités : toujours exclus (401). Aucun changement VIP, aucune règle modifiée. Aucun GO commercial.
+- Classement : **Après lancement** (P1, ouvert en priorité avec #132 à ta demande).
+
+### 2. Ce qui a changé (commit `7e971ba`, fusion develop `1888678`)
+- `server/pvpDuels.js` : `OWNER_DECISIONS` + `applyOwnerDecisions()` (même modèle que #132) — passe `pvp_mode` à `on` avec « GO » + note, archive l'annonce Bientôt, une seule fois. **Un OFF fait ensuite dans le panel n'est jamais écrasé** (ni par un redémarrage, ni par un nouveau déploiement).
+- `server/index.js` : appel au démarrage, après les décisions Bientôt (hors tests ; `DIG_PVP_DECISIONS=0` le désactive).
+- `test/pvp-public-decision-126.test.js` : on une fois, Bientôt archivée, barème 60/120/180 s → 1/2/3 🔮, 6/jour inchangé, invité exclu, OFF d'urgence respecté.
+- Changelog joueur : `server/content/changelog/2026-12-16-duels-pvp.json` (feature, major, inscrits, lien écran de minage, FR/EN/NL/ES).
+
+Règles inchangées (validées) : 1/2/3 min au choix, chaque durée une fois par jour pour tous, cycle infini de blocs identique pour les deux joueurs, 1/2/3 fragments au gagnant, 6 au plus par jour, popup de présentation unique, 100 blocs manuels validés pour participer, défi sans adversaire = aucun gain après 24 h.
+
+### 3. Vérifications
+- **Tests locaux** : PvP 21/21 ; `HOME=$(mktemp -d) npm test` 1483/1483 sur la branche ET sur le SHA exact de la release `1888678`. `check-player-changelog` : 41 entrées valides.
+- **GitHub Actions** : branche `7e971ba` success https://github.com/ReC82/Dig/actions/runs/49865856648 ; develop `1888678` success https://github.com/ReC82/Dig/actions/runs/49865979155 ; main `1888678` : https://github.com/ReC82/Dig/actions/runs/49872551212 (voir commentaire GitHub pour la conclusion).
+- **Copie de production (port 3122, NODE_ENV=production)** : empreintes identiques avant/après démarrage ; décision appliquée au démarrage (`off → on`, annonce 59 archivée). Puis, **sur la copie uniquement**, deux comptes de test :
+  - nouveau compte : état visible, défi refusé (`not_eligible`, 100 blocs manuels requis) ;
+  - après 120 blocs manuels inscrits dans la copie : **duel asynchrone réel de 1 min** (90 – 70) — défi caché tant que la manche du créateur n'est pas jouée, même arène pour l'adversaire, score du créateur caché, 1 min rejouée le même jour refusée, perdant 0 🔮 ;
+  - **second duel réel de 2 min** (200 – 150) : le vrai client du jeu a versé les 2 🔮 dans la vraie sauvegarde (0 → 2), manches `delivered`, aucun double crédit.
+  - **Navigateur** PC 1280×900 et mobile 390×844 : bouton ⚔️ Duels visible à gauche du nom du bloc, popup ouverte (manches du jour 1/3, 1 min barrée, défis 2 min/3 min, historique « Victoire 90 – 70 · +1 🔮 »), aucune erreur JavaScript.
+- **Production** : `/api/version` = `1.0.0+1888678` sur dig.lodygames.com et dig.lodylands.com (200) ; `pragma quick_check` ok ; journal sans erreur ; empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** à la sauvegarde pré-déploiement ; `/api/pvp/state` sans session = 401 (ouvert ; c'était 404 avant).
+- Non fait : aucun duel joué en production (aucun compte de test créé en production — c'est ta recette).
+
+### 4. Observations (non corrigées, hors périmètre)
+- Le toast « Duel gagné contre X : +1 🔮 » d'un ancien duel réapparaît dans un nouveau navigateur (mémoire des notifications par navigateur) ; **aucun recrédit** (vérifié en base). Cosmétique, Après lancement.
+- Un compte qui n'a encore aucune sauvegarde reçoit « Sauvegarde introuvable : joue quelques blocs » à la récupération ; le fragment reste en attente (non perdu). Ne concerne pas un joueur réel (100 blocs requis).
+
+### 5. Déploiement
+- SHA déployé : `1888678` (depuis `f19f067`). Sauvegarde vérifiée : `~/backups/dig/dig-20261216-193006-pre-deploy-1888678.sqlite`.
+- **Retour arrière** : OFF immédiat dans le panel (🧪 Avant-premières / ⚔️ PvP → mode `off`) : routes 404, bouton caché, rien n'est réactivé au redémarrage. Code : `git -C /home/ubuntu/Dig reset --keep f19f067` + redémarrage (le réglage `pvp_mode=on` resterait en base mais l'ancien code le lit aussi : passer d'abord par OFF).
+
+### 6. Test fonctionnel à faire en jeu (toi)
+1. Avec un compte ayant ≥ 100 blocs manuels : écran Dig → bouton **⚔️ Duels** à gauche du nom du bloc → popup de présentation (une seule fois) → choisir **1 min** → jouer → le défi apparaît « En attente d'un adversaire ».
+2. Avec un 2e compte (autre navigateur, plus tard) : ⚔️ Duels → « Défis à relever » → **Relever** → même suite de blocs, score de l'autre caché → jouer.
+3. Attendu : résultat visible des deux côtés ; le gagnant reçoit **+1 🔮** une seule fois (compteur FRAGS) ; la durée 1 min est barrée jusqu'à minuit pour les deux ; 2 min et 3 min restent disponibles.
+4. Surveillance : panel admin ⚔️ PvP (duels récents, journal, fragments du jour) ; défis expirés sans adversaire = 0 🔮.
+
+### 7. Choix techniques faits seul
+- Activation par décision écrite appliquée une fois au démarrage (modèle #132, #68) plutôt qu'une écriture manuelle en base : traçable, testée, et ne réactive jamais un OFF d'urgence.
+- Le GO remplace explicitement le pilote : le passage se fait depuis n'importe quel mode non `on` (en production c'était `off`, aucun réglage `pvp_*`).
+
+### 8. Décisions demandées au propriétaire
+Aucune décision utilisateur nécessaire. (Clôture après ta recette.)
+
+### 9. Reste à faire
+- Ta recette en jeu ; surveillance fraude / attribution unique / défis sans adversaire dans le panel.
+- Proposé (Après lancement) : ne pas réafficher les toasts de duels déjà vus dans un nouveau navigateur.
 
 ## Mise à jour du 09/12/2026 (19 h) — GO du propriétaire : arbitrages appliqués, fusion et mise en production drapeau OFF
 
