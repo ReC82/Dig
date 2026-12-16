@@ -2,6 +2,144 @@
 
 Lien : https://github.com/ReC82/Dig/issues/132
 
+# Session du 16/12/2026 (soir) — monuments longs : recalibrage, contributeurs figés, étude des boosts permanents
+
+Suite à la précision du propriétaire du 16/12 à 16:53 UTC ([commentaire](https://github.com/ReC82/Dig/issues/132#issuecomment-7778705197)), que la session de publication n'avait pas encore prise en compte.
+
+## 1. État réel
+
+**Déployé en production (SHA `5438483`) — en attente de recette.** L'inventaire et les monuments restent publics pour tous les inscrits (aucun changement de drapeau).
+
+## 2. Résultat et changements
+
+**Ce qui était faux dans l'estimation précédente.** L'estimation « 3 / 6 / 10 jours » supposait que 100 % de ce qui est miné était donné, et ne tenait pas compte des 3 monuments ouverts en même temps, qui se partagent la pierre et le charbon. Avec l'activité réelle et un taux de dons réaliste, les recettes d'origine prenaient environ **10 / 13 / 23 jours**. Le Père Noël de pierre n'atteignait pas 7 jours avec des joueurs très engagés (7,1 j). Le Père Noël d'or ne pouvait pas finir avant la fin de l'événement (31/12).
+
+**Mesures réelles** (copie de la base de production du 16/12, lecture seule, `tools/balance/monument-sim.js` v2) :
+
+| Semaine | Joueurs actifs | Blocs validés | Blocs / jour |
+|---|---|---|---|
+| S49 (close) | 4 | 869 | 124 |
+| S50 (close) | 5 | 878 | 125 |
+| S51 (en cours, 2,8 j) | 3 | 165 | 59 |
+
+- Mélange réel des matériaux : pierre 28 %, grès 20 %, granite 12 %, charbon 10 %, fer 7 %, or 5 %, rubis 2,5 %.
+- Taux de dons simulés : 40 % (prudent), 60 % (central) et 80 % (très engagé).
+- Les dons de chaque matériau sont répartis entre les monuments ouverts qui en ont encore besoin.
+- Aucun verrou temporel : les 3 monuments restent ouverts en même temps.
+
+**Nouvelles recettes** (aucun don réel n'avait encore été fait, donc personne n'est lésé) :
+
+| Monument | Avant | Après | Central (125 blocs/j, 60 %) | Très engagé (80 %) | Semaine faible (60 blocs/j, 60 %) |
+|---|---|---|---|---|---|
+| 🪨 Père Noël de pierre | 140 pierre + 30 grès + 10 charbon | **140 pierre + 120 grès + 30 charbon** | ≈ 10 j | ≈ 7,5 j | ≈ 21 j |
+| ⚙️ Père Noël de fer | 70 fer + 30 granite + 30 charbon | **70 fer + 90 granite + 40 charbon** | ≈ 13 j | ≈ 10 j | ≈ 27 j |
+| 🥇 Père Noël d'or | 90 or + 10 rubis + 60 pierre | **50 or + 20 rubis + 70 pierre** | ≈ 13 j | ≈ 10 j | ≈ 27 j |
+
+- Les 3 monuments dépassent 7 jours dans tous les scénarios simulés.
+- Au scénario central, ils finissent tous avant le 31/12.
+- Si l'activité reste au niveau de cette semaine, le fer et l'or ne finiront pas avant le 31/12. Voir la question 1.
+
+**Application en production** : par une décision unique au démarrage (`issue132-monument-recipes-v2-2026-12-16`, consignée dans `admin_config_decisions` et le journal 🎅 Monuments).
+- Une recette n'est remplacée que si elle est encore exactement celle d'origine : un choix fait entre-temps dans le panel est conservé.
+- La garde existante interdit toujours de descendre sous ce qui a déjà été donné.
+
+**Contributeurs figés à l'achèvement** (pour une attribution future traçable, demandée par le propriétaire) :
+- Nouvelle table `monument_completions` (ajout seul, triggers : jamais modifiée, jamais supprimée pour le réel).
+- Au don qui achève un monument, le serveur fige la liste complète des contributeurs : rang, unités, part du besoin, détail par matériau, premier et dernier don.
+- Monument déjà achevé sans instantané : figé au démarrage (aucun en production).
+- Admin 🎅 Monuments, ligne 📊 Participation : « 🏁 Achevés » avec date et contributeurs.
+- **Rien n'est attribué** : c'est la liste de référence pour les futurs boosts, une fois les valeurs décidées.
+
+Fichiers : `server/monuments.js`, `public/admin/monuments-admin.js`, `tools/balance/monument-sim.js`, `test/inventory-monuments-132.test.js`.
+
+## 3. SHA et procédure de test
+
+- Branche `feature/132-inventaire-monuments`, SHA sur `develop` : `5438483`.
+- `node --test test/inventory-monuments-132.test.js` : recalibrage appliqué une fois, choix du panel conservé, simulation ≥ 7 j et ≤ 15 j au central, instantané d'achèvement figé et retiré avec les dons de test.
+- `node tools/balance/monument-sim.js <copie.sqlite>` : refait la mesure sur une copie de la base.
+
+## 4. Vérifications
+
+- **Tests locaux** : `npm test` **1484/1484** sans fichier de clé IA (HOME temporaire), sur la branche puis sur la release du SHA exact `5438483`. `test/inventory-monuments-132.test.js` : 13/13.
+- **GitHub Actions** : branche [run 49878142865](https://github.com/ReC82/Dig/actions/runs/49878142865) success · develop [run 49878176305](https://github.com/ReC82/Dig/actions/runs/49878176305) success · main [run 49880906578](https://github.com/ReC82/Dig/actions/runs/49880906578) success.
+- **Copie de la base de production** démarrée sur la release :
+  - décision appliquée : 3 recettes remplacées, monuments toujours publics et actifs, 0 achèvement ;
+  - empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` identiques.
+- Non fait : essai navigateur (aucun changement d'interface joueur ; seule une ligne de texte change dans l'admin).
+
+## 5. Impact sur les données des joueurs
+
+- Aucune donnée joueur modifiée.
+- Une table ajoutée (`monument_completions`).
+- 3 lignes `monuments` mises à jour (recettes), car aucun don réel n'existait.
+- Une ligne ajoutée dans `admin_config_decisions`.
+
+## 6. Déploiement et test à faire
+
+- **SHA déployé : `5438483`**, avance rapide de `main` depuis `1888678`.
+- Sauvegarde vérifiée : `dig-20261216-200954-pre-deploy-5438483.sqlite`.
+- `/api/version` = `1.0.0+5438483` sur dig.lodygames.com et dig.lodylands.com (HTTP 200).
+- Journal du service : « Décision issue132-monument-recipes-v2-2026-12-16 appliquée », aucune erreur.
+- `pragma quick_check` = ok ; empreintes joueurs identiques à la sauvegarde ; 0 don réel avant le changement, donc personne n'est lésé.
+- **Retour arrière** : `git reset --keep 1888678` et redémarrage. Les recettes resteraient alors celles de la v2 ; elles se modifient dans 🎅 Monuments (jamais sous le déjà-donné).
+
+**Test à faire en jeu**
+1. Collection → 🎒 Inventaire → 🎅 Monuments. Le Père Noël de pierre demande 140 pierre, 120 grès et 30 charbon. Le fer demande 70 fer, 90 granite et 40 charbon. L'or demande 50 or, 20 rubis et 70 pierre.
+2. Panel 🎅 Monuments : les nouvelles recettes s'affichent sur chaque carte. Le journal montre la mise à jour faite par la « décision issue132-monument-recipes-v2… ». La ligne 📊 Participation se termine par « 🏁 Aucun monument achevé ».
+3. Dans quelques jours, au premier monument achevé : la ligne 🏁 liste les contributeurs figés.
+
+Classement : **Après lancement** (contenu d'événement, non bloquant pour le MVP).
+
+## 7. Choix techniques faits seul
+
+- **Pas de verrou par date ni de plafond quotidien** : la durée vient seulement des quantités, comme demandé.
+- **Or allégé** (90 → 50) : c'est le minerai le plus rare. Les rubis passent de 10 à 20 pour rester un vrai défi.
+- **Instantané à l'achèvement plutôt qu'un calcul plus tard** : la liste est figée au moment exact de l'achèvement, à l'abri des renommages ou de dons de test.
+- **Changelog joueur** : aucune nouvelle entrée. Il s'agit du calibrage de quantités d'un contenu publié le jour même, déjà annoncé par `2026-12-16-inventaire-monuments`, qui ne cite pas de quantités.
+
+## 8. Décisions demandées au propriétaire
+
+**A. Étude des boosts permanents des monuments achevés.** Ce sont des propositions de modalités, pas des chiffres définitifs. Rien n'est codé ni activé.
+
+1. **Ce qui donne droit** : une « contribution significative » à un monument **achevé**.
+   - Seuil relatif au besoin total, identique pour tous : par exemple ≥ 3 % du besoin, soit environ 9 unités sur 290.
+   - Pas un rang : on ne réserve rien aux premiers contributeurs ni aux plus gros donneurs.
+   - Une contribution plus petite (≥ 1 don) donne seulement la reconnaissance honorifique (badge, galerie).
+2. **Montant plat, pas proportionnel** : chaque contributeur éligible reçoit le même boost pour ce monument.
+   - Donner 10× plus ne donne pas 10× plus de boost : c'est ce qui évite l'effet boule de neige.
+3. **Types proposés, sans effet sur le classement** : le classement compte les blocs détruits, donc un boost de dégâts avancerait les joueurs déjà forts.
+   - Option a (recommandée) : **% de pièces** (`coins_pct` du moteur de micro-bonus #81) sur les blocs du matériau du monument (pierre/grès, fer/granite, or/rubis). Ordre de grandeur à discuter : +0,5 % à +1 % par monument.
+   - Option b : **% de charges de pioche économisées** (`charge_save_pct`), même ciblage.
+   - Option c, à éviter : dégâts (`damage_flat`), car ils agissent directement sur le classement et les ligues.
+4. **Cumul à long terme** : les boosts des monuments s'additionnent d'un monument à l'autre et sont conservés entre saisons.
+   - Ils restent sous un **plafond global « monuments »** (ordre de grandeur +3 % à +5 % de pièces au total), visible du joueur.
+   - Au-delà du plafond, un monument achevé ne donne plus que l'honorifique.
+5. **Ligues et nouveaux joueurs.**
+   - Les ligues rapprochent déjà les joueurs de force voisine. Un boost de pièces plafonné ne change pas le rang.
+   - Chaque nouveau monument est ouvert à tous avec le même seuil relatif : un nouveau joueur peut gagner le même boost dès le monument suivant.
+   - Option : un nouveau monument « de rattrapage » par saison.
+6. **Transparence (#133)** : chaque boost actif apparaît comme une ligne nommée, par exemple « Père Noël de pierre (achevé le …) », dans le détail du bloc et dans la fiche Pièces du HUD (#108). Un test est ajouté pour chaque nouvelle ligne.
+7. **Attribution unique et traçable** : à partir de `monument_completions`, dans une table d'attributions à clé (monument, joueur).
+   - Rejouer l'attribution ne crée jamais de double.
+   - Chaque attribution est journalisée et peut être désactivée dans le panel.
+   - Les monuments achevés pendant la bêta sont attribués **rétroactivement** dès que les valeurs sont décidées.
+
+Pour décider : seuil (3 % ?), type (a ou b), montant par monument, plafond global. *Recommandé : a, seuil 3 %, montant plat, plafond global.*
+
+**B. Autres questions**
+
+1. **Fin des monuments** : prolonger la fin du 31/12 (par exemple au 17/01) si la télémétrie montre au 24/12 qu'un monument ne finira pas ? Le réglage est dans 🎅 Monuments, champ Fin. *Recommandé : oui, décider le 24/12 selon la télémétrie.*
+2. Garder le 2ᵉ monument en **fer** (le catalogue n'a ni cuivre ni bronze) ? *Recommandé : oui.*
+3. Badge honorifique « Bâtisseur de Noël 2026 » et statuette souvenir (propositions 1 et 2 de la session précédente) : toujours recommandés. La proposition « +1 fragment » est remplacée par l'étude des boosts permanents ci-dessus.
+4. Images IA low poly des 3 statues : activer un plafond (par exemple 1 USD) ? Sinon, les icônes actuelles restent.
+
+## 9. Éléments restant à réaliser
+
+- Boosts permanents : code d'attribution et lignes #133, après la décision A.
+- Revente des matériaux (#134) : ticket séparé.
+
+---
+
 # Session du 16/12/2026 — publication pour tous (GO du propriétaire)
 
 ## 1. État réel
