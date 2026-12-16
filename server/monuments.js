@@ -139,17 +139,43 @@ function init() {
       BEGIN SELECT RAISE(ABORT, 'monument_audit est en ajout seul (#132)'); END;
     CREATE TRIGGER IF NOT EXISTS trg_monument_audit_no_delete BEFORE DELETE ON monument_audit
       BEGIN SELECT RAISE(ABORT, 'monument_audit est en ajout seul (#132)'); END;
+    -- Instantané figé des contributeurs au moment où un monument est achevé (précision du propriétaire du 16/12 :
+    -- « prévoir attribution ultérieure traçable aux contributeurs éligibles des monuments achevés en bêta »).
+    -- Aucune récompense n'en découle aujourd'hui : c'est la liste de référence pour une attribution future.
+    CREATE TABLE IF NOT EXISTS monument_completions (
+      scope        TEXT    NOT NULL CHECK (scope IN ('sandbox', 'real')),
+      monument_id  INTEGER NOT NULL,
+      completed_at TEXT    NOT NULL DEFAULT (datetime('now')),
+      last_contribution_id INTEGER,
+      need         INTEGER NOT NULL,
+      contributors TEXT    NOT NULL,
+      PRIMARY KEY (scope, monument_id)
+    );
+    CREATE TRIGGER IF NOT EXISTS trg_monument_completions_no_update BEFORE UPDATE ON monument_completions
+      BEGIN SELECT RAISE(ABORT, 'monument_completions est figé (#132)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_monument_completions_real_no_delete BEFORE DELETE ON monument_completions
+      WHEN old.scope = 'real'
+      BEGIN SELECT RAISE(ABORT, 'Achèvements réels figés (#132) : seul le bac à sable se réinitialise'); END;
   `);
   _seedNoel2026();
+  _backfillCompletions();
   // Réinitialisation d'un bac à sable « monuments » (#131) : efface aussi les dons de TEST de ce compte (ou tous, compte 0)
   previews.registerSandboxHook(MON_KEY, {
     count: uid => (uid === previews.SHARED
       ? conn().prepare("SELECT COUNT(*) n FROM monument_contributions WHERE scope = 'sandbox'").get().n
       : conn().prepare("SELECT COUNT(*) n FROM monument_contributions WHERE scope = 'sandbox' AND user_id = ?").get(uid).n),
     reset: uid => (uid === previews.SHARED
-      ? conn().prepare("DELETE FROM monument_contributions WHERE scope = 'sandbox'").run().changes
-      : conn().prepare("DELETE FROM monument_contributions WHERE scope = 'sandbox' AND user_id = ?").run(uid).changes),
+      ? (conn().prepare("DELETE FROM monument_completions WHERE scope = 'sandbox'").run(),
+        conn().prepare("DELETE FROM monument_contributions WHERE scope = 'sandbox'").run().changes)
+      : _resetSandboxUser(uid)),
   });
+}
+
+/** Bac à sable d'un compte : ses dons de test, et les achèvements de test qui les comptaient (recalculables). */
+function _resetSandboxUser(uid) {
+  const mids = conn().prepare("SELECT DISTINCT monument_id m FROM monument_contributions WHERE scope = 'sandbox' AND user_id = ?").all(uid).map(r => r.m);
+  for (const m of mids) conn().prepare("DELETE FROM monument_completions WHERE scope = 'sandbox' AND monument_id = ?").run(m);
+  return conn().prepare("DELETE FROM monument_contributions WHERE scope = 'sandbox' AND user_id = ?").run(uid).changes;
 }
 
 function _audit(monumentId, action, details, actor) {
@@ -160,10 +186,18 @@ function _audit(monumentId, action, details, actor) {
 /**
  * Trois Pères Noël de l'événement de décembre 2026, créés UNE fois (par slug) en visibilité « avant-première » :
  * invisibles tant que la fonctionnalité est OFF, jamais publics sans changement explicite dans le panel.
- * Recettes calibrées par tools/balance/monument-sim.js sur l'activité réelle des 5 joueurs les plus actifs
- * (copie de la base du 09/12/2026, 3 008 blocs validés sur 16 jours d'activité) : environ 3, 6 et 10 jours du
- * groupe. Pas de cuivre ni de bronze au catalogue réel : le 2e monument est en FER (décision demandée).
+ * Recettes v2 (précision du propriétaire du 16/12/2026 16:53 UTC : objectifs communautaires longs, ≥ 7 jours par
+ * monument à activité normale, sans verrou temporel) calibrées par tools/balance/monument-sim.js : débit réel de
+ * la communauté (≈ 125 blocs validés/jour sur S49–S50, 4–5 joueurs actifs), mélange réel des matériaux, taux de
+ * dons 40/60/80 %, les 3 monuments ouverts en même temps (dons répartis). Scénario central (125 blocs/j, 60 %
+ * donnés) : ≈ 10, 13 et 13 jours ; joueurs très engagés (80 %) : ≈ 7,5, 10 et 10 jours. Pas de cuivre ni de
+ * bronze au catalogue réel : le 2e monument est en FER (décision demandée).
  */
+const NOEL_2026_RECIPES_V1 = {
+  'noel-2026-pere-noel-pierre': [{ item: 'pierre', qty: 140 }, { item: 'gres', qty: 30 }, { item: 'charbon', qty: 10 }],
+  'noel-2026-pere-noel-fer': [{ item: 'minerai_fer', qty: 70 }, { item: 'granite', qty: 30 }, { item: 'charbon', qty: 30 }],
+  'noel-2026-pere-noel-or': [{ item: 'minerai_or', qty: 90 }, { item: 'rubis', qty: 10 }, { item: 'pierre', qty: 60 }],
+};
 const NOEL_2026 = [
   { slug: 'noel-2026-pere-noel-pierre', icon: '🪨', sort: 1,
     names: { fr: 'Père Noël de pierre', en: 'Stone Santa', nl: 'Stenen Kerstman', es: 'Papá Noel de piedra' },
@@ -171,21 +205,21 @@ const NOEL_2026 = [
       en: 'The mine\'s first Santa, carved out of stone by the whole community.',
       nl: 'De eerste Kerstman van de mijn, door de hele gemeenschap uit steen gehouwen.',
       es: 'El primer Papá Noel de la mina, tallado en piedra por toda la comunidad.' },
-    recipe: [{ item: 'pierre', qty: 140 }, { item: 'gres', qty: 30 }, { item: 'charbon', qty: 10 }] },
+    recipe: [{ item: 'pierre', qty: 140 }, { item: 'gres', qty: 120 }, { item: 'charbon', qty: 30 }] },
   { slug: 'noel-2026-pere-noel-fer', icon: '⚙️', sort: 2,
     names: { fr: 'Père Noël de fer', en: 'Iron Santa', nl: 'IJzeren Kerstman', es: 'Papá Noel de hierro' },
     descriptions: { fr: 'Un Père Noël plus solide, forgé avec le minerai de fer des galeries.',
       en: 'A sturdier Santa, forged from the iron ore of the tunnels.',
       nl: 'Een stevigere Kerstman, gesmeed uit het ijzererts van de gangen.',
       es: 'Un Papá Noel más robusto, forjado con el mineral de hierro de las galerías.' },
-    recipe: [{ item: 'minerai_fer', qty: 70 }, { item: 'granite', qty: 30 }, { item: 'charbon', qty: 30 }] },
+    recipe: [{ item: 'minerai_fer', qty: 70 }, { item: 'granite', qty: 90 }, { item: 'charbon', qty: 40 }] },
   { slug: 'noel-2026-pere-noel-or', icon: '🥇', sort: 3,
     names: { fr: 'Père Noël d\'or', en: 'Golden Santa', nl: 'Gouden Kerstman', es: 'Papá Noel de oro' },
     descriptions: { fr: 'Le défi final de décembre : un Père Noël en or massif, orné de rubis.',
       en: 'December\'s final challenge: a solid gold Santa, adorned with rubies.',
       nl: 'De laatste uitdaging van december: een Kerstman van massief goud, versierd met robijnen.',
       es: 'El desafío final de diciembre: un Papá Noel de oro macizo, adornado con rubíes.' },
-    recipe: [{ item: 'minerai_or', qty: 90 }, { item: 'rubis', qty: 10 }, { item: 'pierre', qty: 60 }] },
+    recipe: [{ item: 'minerai_or', qty: 50 }, { item: 'rubis', qty: 20 }, { item: 'pierre', qty: 70 }] },
 ];
 const NOEL_REWARD = {
   fr: 'Pas de bonus de jeu : ton nom dans les contributeurs et le monument dans la galerie permanente.',
@@ -222,6 +256,13 @@ const OWNER_DECISIONS = [
     // L'annonce 🔜 Bientôt « Inventaire et monuments historiques » (#121) est retirée (archivée, restaurable dans le
     // panel) : la fonctionnalité est disponible, la nouveauté du changelog joueur prend le relais.
     archiveSoon: 'issue121-soon-inventaire-monuments-2026-12-07' },
+  // #132, précision du propriétaire du 16/12/2026 16:53 UTC : « recalibrer recettes actuelles […], viser >= 7 jours
+  // par monument selon population active et taux de dons réaliste, sans verrou temporel artificiel ». Recette
+  // remplacée seulement si elle est encore celle du seed (jamais un choix du panel) et jamais sous le déjà-donné.
+  { id: 'issue132-monument-recipes-v2-2026-12-16', configKey: 'monuments_recipes',
+    note: 'Recalibrage des recettes des Pères Noël (#132, ≥ 7 jours par monument à activité normale)',
+    features: [], monuments: [],
+    recipes: Object.fromEntries(NOEL_2026.map(m => [m.slug, { from: NOEL_2026_RECIPES_V1[m.slug], to: m.recipe }])) },
 ];
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
@@ -233,7 +274,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       const r = db.runTransaction(() => {
         if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
         const done = { features: {}, monuments: {} };
-        for (const k of d.features) {
+        for (const k of d.features ?? []) {
           const s = previews.settings(k);
           // Jamais touché dans le panel (aucune ligne) → public ; sinon le choix du panel est conservé
           if (s.updatedAt == null && s.mode === 'off') {
@@ -241,7 +282,15 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
             done.features[k] = 'public';
           } else done.features[k] = `inchangé (${s.mode})`;
         }
-        for (const slug of d.monuments) {
+        for (const [slug, r] of Object.entries(d.recipes ?? {})) {
+          const m = c.prepare('SELECT id, recipe FROM monuments WHERE slug = ?').get(slug);
+          if (!m) { (done.recipes ??= {})[slug] = 'absent'; continue; }
+          if (m.recipe === JSON.stringify(r.from)) {
+            saveMonument(m.id, { recipe: r.to }, { actor: `décision ${d.id}` });
+            (done.recipes ??= {})[slug] = r.to.map(x => `${x.qty} ${x.item}`).join(' + ');
+          } else (done.recipes ??= {})[slug] = 'inchangée (modifiée dans le panel)';
+        }
+        for (const slug of d.monuments ?? []) {
           const m = c.prepare('SELECT id, visibility, updated_by FROM monuments WHERE slug = ?').get(slug);
           if (m && m.visibility === 'preview' && m.updated_by === 'seed #132') {
             saveMonument(m.id, { visibility: 'public', go: 'GO' }, { actor: `décision ${d.id}` });
@@ -258,7 +307,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
           } else done.soon = item ? `inchangée (${item.status})` : 'absente';
         }
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, 'previews_inventory_monuments', null, JSON.stringify(done), 'applied');
+          .run(d.id, d.configKey ?? 'previews_inventory_monuments', null, JSON.stringify(done), 'applied');
         return { id: d.id, done };
       });
       if (r) { console.log(`[monuments] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }
@@ -533,6 +582,7 @@ function contribute(userId, monumentId, { item, qty, requestId } = {}, { nowMs =
     const id = conn().prepare('INSERT INTO monument_contributions (scope, monument_id, user_id, item, qty, request_id) VALUES (?, ?, ?, ?, ?, ?)')
       .run(scope, m.id, userId, it, n, req).lastInsertRowid;
     const after = _progress(m, _given(scope, m.id));
+    if (after.complete) _snapshotCompletion(scope, m, Number(id));
     return { duplicate: false, contribution: { id, item: it, qty: n }, stockLeft: left, remaining: remaining - n, completed: after.complete,
       monument: _playerMonument(scope, m, userId, nowMs) };
   });
@@ -569,6 +619,47 @@ function _date(v, label) {
   const s = String(v ?? '').trim();
   if (!ISO_RE.test(s) || !Number.isFinite(Date.parse(s))) throw new MonumentError(400, `${label} : date ISO UTC attendue (ex. 2026-12-31T23:00:00Z).`, 'bad_date');
   return new Date(Date.parse(s)).toISOString().replace('.000Z', 'Z');
+}
+
+/**
+ * Achèvement : fige UNE fois la liste complète des contributeurs (unités, part du besoin, rang, détail par
+ * matériau, premier et dernier don). Sert de référence pour une attribution future traçable ; n'attribue rien.
+ */
+function _snapshotCompletion(scope, m, lastId) {
+  if (conn().prepare('SELECT 1 FROM monument_completions WHERE scope = ? AND monument_id = ?').get(scope, m.id)) return false;
+  const c = _contributors(scope, m, 0);
+  const detail = conn().prepare(`SELECT user_id, item, SUM(qty) q, MIN(created_at) first_at, MAX(created_at) last_at FROM monument_contributions
+      WHERE scope = ? AND monument_id = ? GROUP BY user_id, item`).all(scope, m.id);
+  const list = c.all.map(x => {
+    const rows = detail.filter(r => r.user_id === x.userId);
+    return { rank: x.rank, userId: x.userId, units: x.units, share: x.share,
+      items: Object.fromEntries(rows.map(r => [r.item, r.q])),
+      firstAt: rows.map(r => r.first_at).sort()[0] ?? null, lastAt: rows.map(r => r.last_at).sort().pop() ?? null };
+  });
+  const need = m.recipe.reduce((a, x) => a + x.qty, 0);
+  conn().prepare('INSERT INTO monument_completions (scope, monument_id, last_contribution_id, need, contributors) VALUES (?, ?, ?, ?, ?)')
+    .run(scope, m.id, lastId ?? null, need, JSON.stringify(list));
+  if (scope === 'real') _audit(m.id, 'complete', { need, contributors: list.length, recipe: m.recipe }, 'serveur');
+  return true;
+}
+
+/** Monument déjà achevé sans instantané (achevé avant l'ajout de la table) : figé au démarrage, une fois. */
+function _backfillCompletions() {
+  for (const m of allMonuments()) {
+    for (const scope of ['real', 'sandbox']) {
+      if (!_progress(m, _given(scope, m.id)).complete) continue;
+      const last = conn().prepare('SELECT MAX(id) id FROM monument_contributions WHERE scope = ? AND monument_id = ?').get(scope, m.id).id;
+      _snapshotCompletion(scope, m, last);
+    }
+  }
+}
+
+/** Achèvements figés (réels par défaut), avec pseudos actuels pour l'affichage admin. */
+function completions(scope = 'real') {
+  return conn().prepare('SELECT * FROM monument_completions WHERE scope = ? ORDER BY completed_at, monument_id').all(scope).map(r => ({
+    scope: r.scope, monumentId: r.monument_id, completedAt: r.completed_at, lastContributionId: r.last_contribution_id, need: r.need,
+    contributors: _json(r.contributors, []).map(x => ({ ...x, username: _uname(x.userId) })),
+  }));
 }
 
 function _realGiven(id) { return conn().prepare("SELECT COUNT(*) n FROM monument_contributions WHERE scope = 'real' AND monument_id = ?").get(id).n; }
@@ -709,12 +800,12 @@ function adminView({ nowMs = Date.now() } = {}) {
     feature: { inventory: inv.mode, monuments: mon.mode },
     telemetry: telemetry({ nowMs }),
     materials: [...materials().values()].map(t => ({ id: t.id, name: t.names?.fr ?? t.id, category: t.category, rarity: t.rarity, icon: t.icon, minDepth: t.minDepth })),
-    monuments: mons, realInventory: realStock, audit, langs: LANGS, statuses: STATUSES, visibility: VISIBILITY,
+    monuments: mons, realInventory: realStock, completions: completions('real'), audit, langs: LANGS, statuses: STATUSES, visibility: VISIBILITY,
   };
 }
 
 module.exports = {
   INV_KEY, MON_KEY, LANGS, MonumentError, NOEL_2026, OWNER_DECISIONS, init, applyOwnerDecisions, materials, scopeFor, monAccess, accessInfo,
-  stockOf, processSave, telemetry,
+  stockOf, processSave, telemetry, completions, NOEL_2026_RECIPES_V1,
   getMonument, allMonuments, playerView, history, contribute, saveMonument, deleteMonument, setImageState, validateImage, adminView,
 };

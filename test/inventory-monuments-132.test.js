@@ -122,7 +122,7 @@ test('dons : explicites, atomiques, idempotents, refus précis ; progression, cl
   const give = (u, item, qty, requestId = rid(), nowMs = T0) => monuments.contribute(u, pierre.id, { item, qty, requestId }, { nowMs });
   const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
   err(() => give(a, 'pierre', 101), 'insufficient_stock');
-  err(() => give(a, 'charbon', 11), 'over_need');
+  err(() => give(a, 'charbon', 31), 'over_need');
   err(() => give(a, 'minerai_or', 1), 'not_in_recipe');
   err(() => give(a, 'pierre', 0), 'bad_qty');
   err(() => give(a, 'pierre', 1.5), 'bad_qty');
@@ -142,10 +142,18 @@ test('dons : explicites, atomiques, idempotents, refus précis ; progression, cl
   assert.strictEqual(v.progress.items.find(x => x.item === 'pierre').remaining, 0);
   assert.deepStrictEqual(v.contributors.map(c => [c.rank, c.units, c.me]), [[1, 80, false], [2, 60, true]]);
   assert.strictEqual(v.mine.items.pierre, 60);
-  give(a, 'charbon', 10);
-  previews.inject(INV, b, 'gres', 30);
-  const done = give(b, 'gres', 30);
+  give(a, 'charbon', 30);
+  previews.inject(INV, b, 'gres', 120);
+  assert.strictEqual(monuments.completions('sandbox').length, 0, 'pas d\'instantané avant l\'achèvement');
+  const done = give(b, 'gres', 120);
   assert.strictEqual(done.completed, true);
+  // Achèvement : contributeurs figés une fois (rang, unités, part, détail) pour une attribution future traçable
+  const snap = monuments.completions('sandbox').find(x => x.monumentId === pierre.id);
+  assert.ok(snap); assert.strictEqual(snap.need, 290);
+  assert.deepStrictEqual(snap.contributors.map(c => [c.rank, c.userId, c.units]), [[1, b, 200], [2, a, 90]]);
+  assert.deepStrictEqual(snap.contributors[0].items, { pierre: 80, gres: 120 });
+  assert.strictEqual(monuments.completions('real').length, 0, 'jamais d\'instantané réel pour des dons de test');
+  assert.throws(() => db.getDb().prepare('UPDATE monument_completions SET need = 1').run(), /figé/);
   assert.strictEqual(monuments.playerView(b, { nowMs: T0 }).monuments.find(m => m.id === pierre.id).phase, 'completed');
   err(() => give(a, 'charbon', 1), 'completed');
   const h = monuments.history(a, { monumentId: pierre.id });
@@ -155,7 +163,8 @@ test('dons : explicites, atomiques, idempotents, refus précis ; progression, cl
   const r = previews.resetSandbox(MON, a, { confirm: MON });
   assert.ok(r.deleted >= 2);
   assert.strictEqual(monuments.history(a).mine.length, 0);
-  assert.strictEqual(monuments.playerView(b, { nowMs: T0 }).monuments.find(m => m.id === pierre.id).progress.done, 110, 'dons de b conservés');
+  assert.strictEqual(monuments.playerView(b, { nowMs: T0 }).monuments.find(m => m.id === pierre.id).progress.done, 200, 'dons de b conservés');
+  assert.strictEqual(monuments.completions('sandbox').length, 0, 'achèvement de test retiré avec les dons de test de a');
   assert.ok(previews.sandboxCounts(MON, 0).extra > 0);
   previews.resetSandbox(MON, 0, { confirm: MON });
   assert.strictEqual(monuments.playerView(b, { nowMs: T0 }).monuments.find(m => m.id === pierre.id).progress.done, 0);
@@ -278,13 +287,14 @@ test('tri par défaut : rareté décroissante, puis quantité ; même sauvegarde
 
 test('décision du propriétaire (16/12) : publication unique des deux drapeaux et des 3 monuments, choix du panel respecté', () => {
   const c = db.getDb();
-  const id = monuments.OWNER_DECISIONS[0].id;
+  const PUB = monuments.OWNER_DECISIONS.slice(0, 1);
+  const id = PUB[0].id;
   // Les tests précédents ont touché aux drapeaux (panel) : la décision ne les écrase pas
-  let r = monuments.applyOwnerDecisions();
+  let r = monuments.applyOwnerDecisions(PUB);
   assert.strictEqual(r.length, 1);
   assert.match(r[0].done.features.inventory, /inchangé/);
   assert.strictEqual(previews.settings(INV).mode, 'off');
-  assert.deepStrictEqual(monuments.applyOwnerDecisions(), [], 'jamais rejouée');
+  assert.deepStrictEqual(monuments.applyOwnerDecisions(PUB), [], 'jamais rejouée');
   // Base neuve (flags jamais touchés, monuments du seed) : tout devient public, une fois
   c.prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(id);
   c.prepare("DELETE FROM preview_features WHERE feature_key IN ('inventory', 'monuments')").run();
@@ -294,7 +304,7 @@ test('décision du propriétaire (16/12) : publication unique des deux drapeaux 
   news.init();
   const soon = news.applySoonDecisions(news.SOON_DECISIONS.slice(0, 1))[0];
   assert.strictEqual(soon.outcome, 'applied');
-  r = monuments.applyOwnerDecisions();
+  r = monuments.applyOwnerDecisions(PUB);
   assert.match(r[0].done.soon, /archivée/);
   assert.strictEqual(c.prepare('SELECT status FROM news_items WHERE id = ?').get(soon.newsId).status, 'archived');
   assert.deepStrictEqual(r[0].done.features, { inventory: 'public', monuments: 'public' });
@@ -310,9 +320,45 @@ test('décision du propriétaire (16/12) : publication unique des deux drapeaux 
   badges.processSave(u, { stats: { minedByType: { pierre: 30 } } }, { nowMs: T0 });
   assert.deepStrictEqual(monuments.processSave(u), { scope: 'real', credited: {}, started: true });
   assert.deepStrictEqual(realStock(u), {});
-  assert.deepStrictEqual(monuments.applyOwnerDecisions(), []);
+  assert.deepStrictEqual(monuments.applyOwnerDecisions(PUB), []);
   assert.strictEqual(c.prepare("SELECT COUNT(*) n FROM preview_audit WHERE action = 'settings' AND actor LIKE 'décision issue132%'").get().n, 2);
   both({ mode: 'off' });
+});
+
+test('recalibrage (16/12 16:53) : recettes v2 ≥ 7 jours, appliquées une fois, jamais sur un choix du panel ni sous le donné', () => {
+  const c = db.getDb();
+  const dec = monuments.OWNER_DECISIONS.find(d => d.id === 'issue132-monument-recipes-v2-2026-12-16');
+  assert.ok(dec, 'décision de recalibrage présente');
+  const bySlug = slug => monuments.allMonuments().find(m => m.slug === slug);
+  // Les recettes du seed sont déjà les v2 sur une base neuve ; on remet celles d'origine (état de la production)
+  for (const [slug, r] of Object.entries(monuments.NOEL_2026_RECIPES_V1)) c.prepare('UPDATE monuments SET recipe = ? WHERE slug = ?').run(JSON.stringify(r), slug);
+  // Le panel a modifié l'or entre-temps : son choix est conservé
+  const or = bySlug('noel-2026-pere-noel-or');
+  monuments.saveMonument(or.id, { recipe: [{ item: 'minerai_or', qty: 95 }, { item: 'rubis', qty: 10 }, { item: 'pierre', qty: 60 }] });
+  c.prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(dec.id);
+  const r = monuments.applyOwnerDecisions([dec]);
+  assert.strictEqual(r.length, 1, JSON.stringify(r));
+  assert.strictEqual(r[0].done.recipes['noel-2026-pere-noel-pierre'], '140 pierre + 120 gres + 30 charbon');
+  assert.strictEqual(r[0].done.recipes['noel-2026-pere-noel-fer'], '70 minerai_fer + 90 granite + 40 charbon');
+  assert.match(r[0].done.recipes['noel-2026-pere-noel-or'], /inchangée/);
+  assert.deepStrictEqual(bySlug('noel-2026-pere-noel-or').recipe.map(x => x.qty), [95, 10, 60]);
+  for (const m of monuments.NOEL_2026.slice(0, 2)) assert.deepStrictEqual(bySlug(m.slug).recipe, m.recipe);
+  assert.deepStrictEqual(monuments.applyOwnerDecisions([dec]), [], 'jamais rejouée');
+  assert.strictEqual(c.prepare('SELECT config_key FROM admin_config_decisions WHERE id = ?').get(dec.id).config_key, 'monuments_recipes');
+  assert.ok(c.prepare("SELECT COUNT(*) n FROM monument_audit WHERE actor = ?").get(`décision ${dec.id}`).n >= 2, 'tracé dans le journal');
+  // Simulation : au scénario central chaque monument dure au moins 7 jours, et encore ≥ 7 j avec 80 % des matériaux donnés
+  const sim = require('../tools/balance/monument-sim');
+  const recipes = Object.fromEntries(monuments.NOEL_2026.map(m => [m.slug, m.recipe]));
+  assert.deepStrictEqual(recipes, sim.RECIPES_V2, 'simulateur et seed alignés');
+  const mix = { pierre: 0.28, gres: 0.2, granite: 0.116, charbon: 0.103, minerai_fer: 0.0725, minerai_or: 0.0524, rubis: 0.0254, autres: 0.15 };
+  for (const delta of [0.6, 0.8]) {
+    const days = sim.simulate(recipes, Object.fromEntries(Object.entries(mix).map(([k, p]) => [k, 125 * p * delta])));
+    for (const [slug, d] of Object.entries(days)) assert.ok(d != null && d >= 7, `${slug} : ${d} j (δ ${delta})`);
+  }
+  const central = sim.simulate(recipes, Object.fromEntries(Object.entries(mix).map(([k, p]) => [k, 125 * p * 0.6])));
+  assert.ok(Object.values(central).every(d => d <= 15), `terminables avant le 31/12 au scénario central : ${JSON.stringify(central)}`);
+  // Recalibrage refusé sous le déjà-donné réel : la garde de saveMonument s'applique toujours
+  monuments.saveMonument(or.id, { recipe: monuments.NOEL_2026_RECIPES_V1['noel-2026-pere-noel-or'] });
 });
 
 test('télémétrie de participation : réel uniquement', () => {
