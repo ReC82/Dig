@@ -24,9 +24,21 @@ async function monumentsAdminLoad() {
 function renderMonumentsAdmin(d) {
   _mon = d;
   const ai = d.ai || {};
-  document.getElementById('mon-status').textContent = `Fonctionnalité « ${d.feature.key} » : mode ${d.feature.mode.toUpperCase()} (rubrique 🧪 Avant-premières). `
-    + `Inventaire réel : ${d.realInventory.units} matériau(x) chez ${d.realInventory.players} joueur(s) (vide tant que ce n'est pas public). `
+  const tm = d.telemetry || { inventory: {}, monuments: {} };
+  const ti = tm.inventory, tmo = tm.monuments;
+  document.getElementById('mon-status').textContent = `Drapeaux (rubrique 🧪 Avant-premières) : inventaire ${String(d.feature.inventory).toUpperCase()}, `
+    + `monuments ${String(d.feature.monuments).toUpperCase()} (dons réels seulement si les deux sont PUBLIC). `
+    + `Inventaire réel : ${d.realInventory.units} matériau(x) chez ${d.realInventory.players} joueur(s). `
     + `Images IA : ${ai.configured === false ? `non configurées (${ai.reason || '?'})` : ai.capEnabled ? `plafond ACTIF ${ai.capUsd} USD, ${ai.spentUsd ?? '?'} USD déjà dépensés` : 'AUCUN plafond actif → génération refusée (⚙ Config → Budget IA)'}.`;
+  const tel = document.getElementById('mon-telemetry');
+  if (tel) {
+    const per = (tmo.byMonument || []).map(x => { const m = d.monuments.find(y => y.id === x.monumentId); return `${m ? m.names.fr : `#${x.monumentId}`} : ${x.players} joueur(s), ${x.gifts} don(s), ${x.units} u.`; });
+    tel.textContent = `📊 Participation (réel uniquement) — collecteurs : ${ti.collectors ?? 0} · avec stock : ${ti.holders ?? 0} (${ti.unitsHeld ?? 0} u.) · `
+      + `collecte 24 h : ${ti.mined24h?.players ?? 0} joueur(s) / ${ti.mined24h?.units ?? 0} u. · 7 j : ${ti.mined7d?.players ?? 0} / ${ti.mined7d?.units ?? 0} u. — `
+      + `donateurs : ${tmo.contributors ?? 0} (${tmo.participationPct ?? 0} % des collecteurs), ${tmo.gifts ?? 0} don(s), ${tmo.units ?? 0} u. · `
+      + `24 h : ${tmo.last24h?.players ?? 0} / ${tmo.last24h?.units ?? 0} u. · 7 j : ${tmo.last7d?.players ?? 0} / ${tmo.last7d?.units ?? 0} u.`
+      + (per.length ? ` — ${per.join(' · ')}` : '');
+  }
   document.getElementById('mon-materials').textContent = d.materials.map(m => `${m.icon || ''} ${m.id} (${m.category}, ≥ ${m.minDepth} m)`).join(' · ');
   const host = document.getElementById('mon-list');
   host.textContent = '';

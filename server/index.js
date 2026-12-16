@@ -103,7 +103,7 @@ const festive = require('./festive');
 const pvpDuels = require('./pvpDuels');   // duels PvP quotidiens (#126) : drapeau OFF par défaut, GO du propriétaire
 const previews = require('./previews');
 const vip = require('./vip');               // Pass VIP facultatif : registre des droits, tout OFF, aucun avantage branché (#130)
-const monuments = require('./monuments');   // inventaire permanent et monuments communautaires, sur le cadre #131 (#132)   // avant-premières privées par compte, bac à sable isolé (#131)
+const monuments = require('./monuments');   // inventaire permanent et monuments communautaires, sur le cadre #131 (#132)
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
 const publicProfile = require('./publicProfile');
@@ -3682,6 +3682,9 @@ pvpDuels.init();                 // duels PvP (#126) : tables en ajout seul, dra
 previews.init();                 // avant-premières (#131) : tables preview_* en ajout seul, tout OFF par défaut
 vip.init();                      // Pass VIP (#130) : tables vip_* en ajout seul, récompense parrainage OFF, aucun avantage branché
 monuments.init();                // inventaire et monuments (#132) : tables en ajout seul, 3 Pères Noël en avant-première, rien de public
+// GO public du propriétaire du 16/12/2026 (#132) : inventaire + monuments ouverts à tous, UNE fois (admin_config_decisions),
+// sans écraser un choix fait depuis le panel ; pas en test (bases neuves : chaque test règle ses drapeaux)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') monuments.applyOwnerDecisions();
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul

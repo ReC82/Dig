@@ -1,7 +1,8 @@
 /**
- * monuments.js — Inventaire permanent et monuments communautaires (#132), affichés dans la fiche « 🧪 Aperçu »
- * (#131) tant que la fonctionnalité est en avant-première. Tout vient du serveur (GET /api/monuments) : un compte
- * non listé ne reçoit qu'un 404 et ce module ne dessine rien.
+ * monuments.js — Inventaire permanent et monuments communautaires (#132). Public : onglet Collection → 🎒 Inventaire
+ * (liste compacte triée par rareté décroissante, tri quantité/nom, recherche) ; en avant-première : fiche « 🧪 Aperçu »
+ * (#131). Deux drapeaux serveur séparés (inventaire / monuments). Tout vient du serveur (GET /api/monuments) : un
+ * compte sans accès ne reçoit qu'un 404 et ce module ne dessine rien.
  *
  * Règle du propriétaire (09/12/2026) : AUCUN don automatique. Le joueur choisit le monument, le matériau et la
  * quantité, voit son stock, le reste à construire et le stock restant, puis CONFIRME. Chaque don porte une clé
@@ -16,7 +17,9 @@ const DigMonuments = (() => {
       sandbox: 'Avant-première : stock et dons de TEST, sans effet sur ta vraie partie.',
       inv_intro: 'Chaque bloc détruit et validé (à la main, Auto-Dig ou mixte) ajoute 1 matériau. Rien ne part tout seul : c\'est toi qui choisis quoi donner.',
       inv_since: 'Collecte depuis le {d}.', inv_empty: 'Ton inventaire est vide pour l\'instant : mine des blocs, ils s\'ajoutent ici.',
-      inv_total: '{n} matériaux', f_all: 'Tout', f_terre: 'Terre', f_pierre: 'Pierre', f_minerai: 'Minerais', f_gemme: 'Gemmes',
+      inv_total: '{n} matériaux · {k} types', sort_label: 'Trier', s_rarity: 'Rareté', s_qty: 'Quantité', s_name: 'Nom',
+      search: 'Rechercher un matériau', no_match: 'Aucun matériau ne correspond.', col_name: 'Matériau', col_rarity: 'Rareté', col_qty: 'Quantité',
+      mon_sandbox: 'Monuments en avant-première : dons de TEST, sans effet sur ton vrai inventaire.',
       mon_empty: 'Aucun monument en construction pour l\'instant.', gal_empty: 'Aucun monument terminé pour l\'instant.',
       ph_open: 'En construction', ph_upcoming: 'Bientôt', ph_ended: 'Terminé (incomplet)', ph_completed: 'Achevé ✨',
       until: 'Jusqu\'au {d}', from: 'À partir du {d}', progress: '{p} % construit',
@@ -35,7 +38,9 @@ const DigMonuments = (() => {
       sandbox: 'Preview: TEST stock and donations, with no effect on your real game.',
       inv_intro: 'Every destroyed and validated block (by hand, Auto-Dig or mixed) adds 1 material. Nothing leaves on its own: you choose what to give.',
       inv_since: 'Collecting since {d}.', inv_empty: 'Your inventory is empty for now: mine blocks and they show up here.',
-      inv_total: '{n} materials', f_all: 'All', f_terre: 'Earth', f_pierre: 'Stone', f_minerai: 'Ores', f_gemme: 'Gems',
+      inv_total: '{n} materials · {k} types', sort_label: 'Sort', s_rarity: 'Rarity', s_qty: 'Quantity', s_name: 'Name',
+      search: 'Search a material', no_match: 'No material matches.', col_name: 'Material', col_rarity: 'Rarity', col_qty: 'Quantity',
+      mon_sandbox: 'Monuments in preview: TEST donations, with no effect on your real inventory.',
       mon_empty: 'No monument under construction right now.', gal_empty: 'No finished monument yet.',
       ph_open: 'Under construction', ph_upcoming: 'Soon', ph_ended: 'Over (unfinished)', ph_completed: 'Completed ✨',
       until: 'Until {d}', from: 'From {d}', progress: '{p}% built',
@@ -54,7 +59,9 @@ const DigMonuments = (() => {
       sandbox: 'Voorproefje: TEST-voorraad en -giften, zonder invloed op je echte spel.',
       inv_intro: 'Elk vernietigd en gevalideerd blok (met de hand, Auto-Dig of gemengd) geeft 1 materiaal. Niets gaat vanzelf weg: jij kiest wat je geeft.',
       inv_since: 'Verzameld sinds {d}.', inv_empty: 'Je inventaris is nog leeg: hak blokken en ze verschijnen hier.',
-      inv_total: '{n} materialen', f_all: 'Alles', f_terre: 'Aarde', f_pierre: 'Steen', f_minerai: 'Ertsen', f_gemme: 'Edelstenen',
+      inv_total: '{n} materialen · {k} soorten', sort_label: 'Sorteren', s_rarity: 'Zeldzaamheid', s_qty: 'Aantal', s_name: 'Naam',
+      search: 'Zoek een materiaal', no_match: 'Geen enkel materiaal komt overeen.', col_name: 'Materiaal', col_rarity: 'Zeldzaamheid', col_qty: 'Aantal',
+      mon_sandbox: 'Monumenten als voorproefje: TEST-giften, zonder invloed op je echte inventaris.',
       mon_empty: 'Er wordt nu geen monument gebouwd.', gal_empty: 'Nog geen voltooid monument.',
       ph_open: 'In aanbouw', ph_upcoming: 'Op komst', ph_ended: 'Voorbij (onvoltooid)', ph_completed: 'Voltooid ✨',
       until: 'Tot {d}', from: 'Vanaf {d}', progress: '{p}% gebouwd',
@@ -73,7 +80,9 @@ const DigMonuments = (() => {
       sandbox: 'Avance: reserva y donaciones de PRUEBA, sin efecto en tu partida real.',
       inv_intro: 'Cada bloque destruido y validado (a mano, Auto-Dig o mixto) añade 1 material. Nada se va solo: tú eliges qué donar.',
       inv_since: 'Recolectando desde el {d}.', inv_empty: 'Tu inventario está vacío por ahora: pica bloques y aparecerán aquí.',
-      inv_total: '{n} materiales', f_all: 'Todo', f_terre: 'Tierra', f_pierre: 'Piedra', f_minerai: 'Minerales', f_gemme: 'Gemas',
+      inv_total: '{n} materiales · {k} tipos', sort_label: 'Ordenar', s_rarity: 'Rareza', s_qty: 'Cantidad', s_name: 'Nombre',
+      search: 'Buscar un material', no_match: 'Ningún material coincide.', col_name: 'Material', col_rarity: 'Rareza', col_qty: 'Cantidad',
+      mon_sandbox: 'Monumentos en avance: donaciones de PRUEBA, sin efecto en tu inventario real.',
       mon_empty: 'Ningún monumento en construcción por ahora.', gal_empty: 'Aún no hay ningún monumento terminado.',
       ph_open: 'En construcción', ph_upcoming: 'Próximamente', ph_ended: 'Terminado (incompleto)', ph_completed: 'Completado ✨',
       until: 'Hasta el {d}', from: 'Desde el {d}', progress: '{p} % construido',
@@ -98,9 +107,17 @@ const DigMonuments = (() => {
   const num = n => Number(n || 0).toLocaleString(_lang());
   const day = iso => { try { return new Date(iso.includes('T') ? iso : `${iso.replace(' ', 'T')}Z`).toLocaleDateString(_lang(), { day: 'numeric', month: 'long' }); } catch (_) { return iso; } };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const FILTERS = ['all', 'terre', 'pierre', 'minerai', 'gemme'];
+  const SORTS = ['rarity', 'qty', 'name'];
+  const RANK = { commun: 0, 'peu-commun': 1, rare: 2, epique: 3, legendaire: 4 };
+  const RAR_FR = { commun: 'Commun', 'peu-commun': 'Peu commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' };
+  /** Libellé de rareté du jeu (clés « rarity.* » partagées avec la collection), repli français. */
+  function _rarLabel(r) {
+    const k = RANK[r] == null ? 'commun' : r;
+    try { if (typeof I18n !== 'undefined' && I18n.has(`rarity.${k.replace('-', '_')}`, _lang())) return I18n.t(`rarity.${k.replace('-', '_')}`); } catch (_) {}
+    return RAR_FR[k];
+  }
 
-  let api = null, data = null, tab = 'mon', filter = 'all', host = null, pending = null;
+  let api = null, data = null, tab = 'inv', sort = 'rarity', query = '', host = null, pending = null;
 
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
@@ -114,7 +131,8 @@ const DigMonuments = (() => {
     catch (_) { s.textContent = fallback || '⬜'; }
     return s;
   }
-  const _stock = id => (data && (data.stock.find(s => s.item === id) || {}).qty) || 0;
+  // Stock utilisable pour DONNER (portée des monuments : réel, ou stock de TEST en avant-première)
+  const _stock = id => (data && data.monumentStock && data.monumentStock[id]) || 0;
   function _reqId() {
     try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {}
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
@@ -123,7 +141,7 @@ const DigMonuments = (() => {
   function _tabs() {
     const nav = el('div', 'mon-tabs');
     nav.setAttribute('role', 'tablist');
-    for (const [k, label] of [['mon', 'tab_mon'], ['inv', 'tab_inv'], ['gal', 'tab_gal']]) {
+    for (const [k, label] of [['inv', 'tab_inv'], ['mon', 'tab_mon'], ['gal', 'tab_gal']]) {
       const b = el('button', 'mon-tab', tr(label));
       b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(tab === k));
       b.addEventListener('click', () => { tab = k; pending = null; _draw(); });
@@ -132,30 +150,66 @@ const DigMonuments = (() => {
     return nav;
   }
 
+  /** Tri demandé par le propriétaire (16/12) : rareté décroissante par défaut, puis quantité ou nom. */
+  function _sorted(rows) {
+    const nm = r => _matName(r.item).toLocaleLowerCase(_lang());
+    const byName = (a, b) => nm(a).localeCompare(nm(b), _lang());
+    const byRar = (a, b) => (RANK[b.rarity] ?? -1) - (RANK[a.rarity] ?? -1);
+    const cmp = sort === 'qty' ? ((a, b) => b.qty - a.qty || byRar(a, b) || byName(a, b))
+      : sort === 'name' ? byName
+        : ((a, b) => byRar(a, b) || b.qty - a.qty || byName(a, b));
+    return rows.slice().sort(cmp);
+  }
+
+  /** Inventaire : liste compacte (image officielle, nom, rareté, quantité), sans grandes cartes. */
   function _inventory() {
     const box = el('div', 'mon-pane');
-    box.appendChild(el('p', 'mon-note', tr('inv_intro')));
-    if (data.collectingSince) box.appendChild(el('p', 'mon-note muted', tr('inv_since', { d: day(data.collectingSince) })));
-    const chips = el('div', 'mon-chips');
-    for (const f of FILTERS) {
-      const c = el('button', 'mon-chip', tr(`f_${f}`));
-      c.type = 'button'; c.setAttribute('aria-pressed', String(filter === f));
-      c.addEventListener('click', () => { filter = f; _draw(); });
-      chips.appendChild(c);
+    if (!data.stock.length) {
+      box.appendChild(el('p', 'mon-note', tr('inv_intro')));
+      if (data.collectingSince) box.appendChild(el('p', 'mon-note muted', tr('inv_since', { d: day(data.collectingSince) })));
+      box.appendChild(el('p', 'mon-note muted', tr('inv_empty')));
+      return box;
     }
-    box.appendChild(chips);
-    const rows = data.stock.filter(s => filter === 'all' || s.category === filter);
-    if (!data.stock.length) { box.appendChild(el('p', 'mon-note muted', tr('inv_empty'))); return box; }
-    box.appendChild(el('p', 'mon-note', tr('inv_total', { n: num(data.totalUnits) })));
-    const ul = el('ul', 'mon-grid');
-    for (const s of rows) {
-      const li = el('li', 'mon-cell');
-      li.append(_ico(s.item, s.icon), el('span', 'mon-name', _matName(s.item)), el('span', 'mon-qty', `×${num(s.qty)}`));
-      ul.appendChild(li);
+    const top = el('div', 'inv-top');
+    top.appendChild(el('span', 'inv-total', tr('inv_total', { n: num(data.totalUnits), k: num(data.stock.length) })));
+    const sorts = el('div', 'inv-sorts');
+    sorts.setAttribute('role', 'group'); sorts.setAttribute('aria-label', tr('sort_label'));
+    for (const k of SORTS) {
+      const c = el('button', 'mon-chip', tr(`s_${k}`));
+      c.type = 'button'; c.dataset.sort = k; c.setAttribute('aria-pressed', String(sort === k));
+      c.addEventListener('click', () => { if (sort !== k) { sort = k; _draw(); } });
+      sorts.appendChild(c);
     }
+    top.appendChild(sorts);
+    box.appendChild(top);
+    // Recherche : utile seulement au-delà d'une poignée de matériaux
+    if (data.stock.length > 6 || query) {
+      const q = el('input', 'inv-search'); q.type = 'search'; q.placeholder = tr('search'); q.setAttribute('aria-label', tr('search'));
+      q.value = query; q.autocomplete = 'off'; q.spellcheck = false;
+      q.addEventListener('input', () => { query = q.value; _drawList(); });
+      box.appendChild(q);
+    }
+    const ul = el('ul', 'inv-list');
+    ul.setAttribute('aria-label', tr('tab_inv'));
     box.appendChild(ul);
+    const empty = el('p', 'mon-note muted', tr('no_match')); empty.hidden = true;
+    box.appendChild(empty);
+    _drawList = () => {
+      const needle = query.trim().toLocaleLowerCase(_lang());
+      const rows = _sorted(data.stock).filter(s => !needle || _matName(s.item).toLocaleLowerCase(_lang()).includes(needle) || s.item.includes(needle));
+      ul.textContent = '';
+      for (const s of rows) {
+        const li = el('li', `inv-row has-rar rar-${RANK[s.rarity] == null ? 'commun' : s.rarity}`);
+        li.append(_ico(s.item, s.icon), el('span', 'inv-name', _matName(s.item)), el('span', 'inv-rar', _rarLabel(s.rarity)), el('span', 'inv-qty', num(s.qty)));
+        ul.appendChild(li);
+      }
+      empty.hidden = rows.length > 0;
+    };
+    _drawList();
+    box.appendChild(el('p', 'mon-note muted inv-foot', `${tr('inv_intro')}${data.collectingSince ? ` ${tr('inv_since', { d: day(data.collectingSince) })}` : ''}`));
     return box;
   }
+  let _drawList = () => {};
 
   function _head(m) {
     const h = el('div', 'mon-head');
@@ -163,7 +217,9 @@ const DigMonuments = (() => {
     else h.appendChild(el('span', 'mon-emoji', m.icon || '🎅'));
     const t = el('div', 'mon-title');
     t.appendChild(el('strong', null, loc(m.names)));
-    const sub = m.phase === 'upcoming' ? tr('from', { d: day(m.startsAt) }) : m.phase === 'open' ? tr('until', { d: day(m.endsAt) }) : '';
+    // Fin à minuit pile (ex. 1er janvier 00:00) : on affiche le dernier jour inclus (31 décembre)
+    const lastDay = (() => { try { return new Date(Date.parse(m.endsAt) - 1).toISOString(); } catch (_) { return m.endsAt; } })();
+    const sub = m.phase === 'upcoming' ? tr('from', { d: day(m.startsAt) }) : m.phase === 'open' ? tr('until', { d: day(lastDay) }) : '';
     t.appendChild(el('span', `mon-phase mon-ph-${m.phase}`, `${tr(`ph_${m.phase}`)}${sub ? ` · ${sub}` : ''}`));
     h.appendChild(t);
     return h;
@@ -307,7 +363,9 @@ const DigMonuments = (() => {
     if (!data) { host.appendChild(el('p', 'mon-note', tr('loading'))); return; }
     // Hors de la fiche « 🧪 Aperçu » (qui l'affiche déjà), rappeler que tout est en bac à sable
     if (data.sandbox && !host.closest('.previews-feature')) host.appendChild(el('p', 'previews-badge', tr('sandbox')));
-    host.appendChild(_tabs());
+    else if (!data.sandbox && data.monumentsSandbox && tab !== 'inv') host.appendChild(el('p', 'previews-badge', tr('mon_sandbox')));
+    if (!data.monumentsEnabled) tab = 'inv';
+    else host.appendChild(_tabs());
     if (_flashMsg) host.appendChild(el('p', 'mon-msg', _flashMsg));
     if (tab === 'inv') host.appendChild(_inventory());
     else if (tab === 'gal') host.appendChild(_gallery());
@@ -332,14 +390,29 @@ const DigMonuments = (() => {
     return data;
   }
 
-  /** Dessine l'inventaire et les monuments dans `holder` (fiche « 🧪 Aperçu »). */
-  function render(holder, apiFn) {
-    api = apiFn || api; host = holder; pending = null; data = null; _draw();
+  /**
+   * Dessine l'inventaire et les monuments dans `holder` : onglet Collection → 🎒 Inventaire (public) ou fiche
+   * « 🧪 Aperçu » (avant-première). `opts.tab` : 'inv' (défaut), 'mon' ou 'gal'.
+   */
+  function render(holder, apiFn, opts = {}) {
+    api = apiFn || api; host = holder; pending = null; data = null;
+    if (opts.tab && ['inv', 'mon', 'gal'].includes(opts.tab)) tab = opts.tab;
+    _draw();
     return load();
   }
 
   try { I18n.onLangChange(() => { if (host && host.isConnected) _draw(); }); } catch (_) {}
 
-  return { render, load, tr, _txt: TXT };
+  /** Le serveur ouvre-t-il l'inventaire (et les monuments) à ce compte ? Invité ou erreur : non. */
+  async function access(apiFn) {
+    const a = apiFn || api;
+    if (!a) return { inventory: false, monuments: false, sandbox: false };
+    try { const r = await a('GET', '/api/monuments/access'); if (r.ok && r.data) return r.data; } catch (_) {}
+    return { inventory: false, monuments: false, sandbox: false };
+  }
+  /** Onglet quitté : rien de caché ne reste dans le DOM. */
+  function detach() { if (host) host.textContent = ''; host = null; pending = null; }
+
+  return { render, load, access, detach, tr, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; } };
 })();
 if (typeof module !== 'undefined') module.exports = DigMonuments;

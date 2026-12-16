@@ -3,6 +3,7 @@
  * monumentRoutes.js — Routes de l'inventaire permanent et des monuments communautaires (#132).
  *
  * Joueur (session ; 404 identique pour « fonctionnalité fermée » et « compte non listé », previews.access de #131) :
+ *   GET  /api/monuments/access              { inventory, monuments, sandbox } pour CE compte (affichage de l'onglet)
  *   GET  /api/monuments                     stock, matériaux, monuments visibles (progression, contributeurs, galerie)
  *   GET  /api/monuments/history?monument=ID journal de mes dons (+ derniers dons de tous sur ce monument)
  *   POST /api/monuments/:id/contribute      { item, qty, requestId } don volontaire, transaction atomique et idempotente
@@ -57,6 +58,12 @@ function register(app, { limit, requireAdmin, actorOf }) {
     if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.', code: 'no_session' });
     try { res.json(fn(req.session.userId, req)); } catch (err) { send(res, err, label); }
   };
+  // Onglet « 🎒 Inventaire » : affiché seulement si le serveur ouvre l'inventaire à ce compte (invité : rien)
+  app.get('/api/monuments/access', limit.profile, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!req.session.userId) return res.json({ inventory: false, monuments: false, sandbox: false });
+    try { res.json(monuments.accessInfo(req.session.userId)); } catch (err) { send(res, err, 'GET /api/monuments/access'); }
+  });
   app.get('/api/monuments', limit.profile, player('GET /api/monuments', uid => monuments.playerView(uid)));
   app.get('/api/monuments/history', limit.profile, player('GET /api/monuments/history', (uid, req) =>
     monuments.history(uid, { monumentId: req.query.monument == null ? null : Number(req.query.monument), limit: req.query.limit })));

@@ -18,6 +18,9 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const BlockTrace = require('../public/js/blockTrace');
+// La destruction réelle lit Date.now() : horloge figée au jeudi 10/12/2026 (THU), où le bonus du jour du scénario est
+// actif, pour ne pas dépendre du jour réel du passage des tests
+require('./helpers/frozen-clock').freezeClock('2026-12-10T11:00:00Z');
 
 function client({ lang = 'fr' } = {}) {
   const store = new Map();

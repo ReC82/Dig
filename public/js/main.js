@@ -2202,7 +2202,21 @@ function showBadgeSheet(b, opener, pins = null) {
 
 // ── Onglets de Collection (#114) ─────────────────────────────────────────────
 
-const COLLECTION_TABS = ['week', 'events', 'relics'];
+const COLLECTION_TABS_ALL = ['week', 'events', 'relics', 'inventory'];
+let _invAccess = { inventory: false, monuments: false };   // inventaire / monuments ouverts à ce compte (#132, décision serveur)
+/** Onglets affichés : « 🎒 Inventaire » seulement si le serveur l'ouvre à ce compte (#132). */
+const _collTabs = () => (_invAccess.inventory ? COLLECTION_TABS_ALL : COLLECTION_TABS_ALL.slice(0, 3));
+
+/** Connexion, déconnexion : l'onglet Inventaire suit la décision du serveur (invité : jamais). */
+async function _loadInventoryAccess() {
+  const btn = document.getElementById('coll-tab-inventory');
+  let a = { inventory: false, monuments: false };
+  if (_account && typeof DigMonuments !== 'undefined') a = await DigMonuments.access(_apiFetch);
+  _invAccess = a;
+  if (btn) btn.hidden = !a.inventory;
+  document.getElementById('collection-tabs')?.classList.toggle('has-inv', !!a.inventory);
+  if (!a.inventory && _collTab === 'inventory') _setCollectionTab('week');
+}
 
 /**
  * Affiche UNE vue de Collection (Semaine | Événements | Reliques) : onglet sélectionné (aria-selected, focus
@@ -2210,10 +2224,10 @@ const COLLECTION_TABS = ['week', 'events', 'relics'];
  * Pas de rechargement ni de sauvegarde : le minage continue. `eventId` : ouvre ce mois (souvenir passé).
  */
 function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
-  if (!COLLECTION_TABS.includes(tab)) tab = 'week';
+  if (!_collTabs().includes(tab)) tab = 'week';
   if (tab !== _collTab) _leaveCollectionTab();
   _collTab = tab;
-  for (const k of COLLECTION_TABS) {
+  for (const k of COLLECTION_TABS_ALL) {
     const btn = document.getElementById(`coll-tab-${k}`);
     const panel = document.getElementById(`coll-panel-${k}`);
     const on = k === tab;
@@ -2231,7 +2245,9 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
   if (tab !== 'week') { for (const id of ['collection-grid', 'collection-archives']) { const el = document.getElementById(id); if (el) el.innerHTML = ''; } }
   if (tab !== 'events') { const el = document.getElementById('events-panel'); if (el) { el.innerHTML = ''; el.onclick = null; } }
   if (tab !== 'relics') { const el = document.getElementById('relics-grid'); if (el) el.innerHTML = ''; }
-  if (tab === 'week') renderCollection();
+  if (tab !== 'inventory' && typeof DigMonuments !== 'undefined') { const el = document.getElementById('inventory-panel'); if (el && el.childNodes.length) { DigMonuments.detach(); el.innerHTML = ''; } }
+  if (tab === 'inventory') { const el = document.getElementById('inventory-panel'); if (el && typeof DigMonuments !== 'undefined') DigMonuments.render(el, _apiFetch, { tab: 'inv' }); }
+  else if (tab === 'week') renderCollection();
   else if (tab === 'events') {
     if (eventId) _eventsMonth = eventId;
     renderEvents();
@@ -2262,11 +2278,12 @@ function _initCollectionTabs() {
   });
   // Clavier (motif « tablist » WAI-ARIA) : ← → Début Fin, activation immédiate
   list.addEventListener('keydown', e => {
-    const i = COLLECTION_TABS.indexOf(_collTab);
-    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: COLLECTION_TABS.length - 1 }[e.key];
+    const tabs = _collTabs();
+    const i = tabs.indexOf(_collTab);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
     if (next === undefined) return;
     e.preventDefault();
-    _setCollectionTab(COLLECTION_TABS[(next + COLLECTION_TABS.length) % COLLECTION_TABS.length], { focus: true });
+    _setCollectionTab(tabs[(next + tabs.length) % tabs.length], { focus: true });
   });
 }
 
@@ -3705,6 +3722,7 @@ async function _doLogout() {
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
   if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(null);   // avant-premières (#131)
+  _loadInventoryAccess();   // onglet 🎒 Inventaire masqué pour la partie invitée (#132)
   DigBeta.clearDraft();   // brouillon de signalement : jamais transmis au joueur suivant (#57)
   _refreshAllAfterReset();
   if (guestBack) {
@@ -4157,6 +4175,7 @@ async function _syncAfterLogin(forceCloud = false) {
     _loadFestive();              // décembre festif (#103) : bloc festif en attente (F5, autre appareil)
     if (typeof DigPvp !== 'undefined') DigPvp.onAccount(_account);   // duels PvP (#126) : invisible si le serveur ne l'ouvre pas
     if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(_account);   // avant-premières (#131) : rien pour un compte non listé
+    _loadInventoryAccess();      // onglet 🎒 Inventaire (#132) : seulement si le serveur l'ouvre à ce compte
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
   } catch (_) { /* silencieux */ }
 }

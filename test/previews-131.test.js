@@ -25,7 +25,7 @@ const ROOT  = path.join(__dirname, '..');
 const PORT  = process.env.DIG_TEST_PORT_PREVIEWS || '3231';
 const BASE  = `http://127.0.0.1:${PORT}`;
 const ADMIN = crypto.randomBytes(16).toString('hex');
-const KEY   = 'inventory_monuments';
+const KEY   = 'inventory';   // #132 : inventaire et monuments séparés (16/12)
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function client() {
@@ -169,7 +169,9 @@ test('Avant-premières #131 : accès serveur par compte, bac à sable isolé, in
     // Public : GO + note, plus de bac à sable (stock non servi)
     r = await admin('PUT', `/api/admin/previews/${KEY}`, { mode: 'public', go: 'GO', note: 'test public' });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-    assert.deepStrictEqual((await other('GET', '/api/previews')).body.previews.map(p => [p.key, p.sandbox]), [[KEY, false]]);
+    // Fonctionnalité publique avec sa propre entrée de jeu (#132, Collection → 🎒 Inventaire) : pas de bouton « 🧪 Aperçu »
+    assert.deepStrictEqual((await other('GET', '/api/previews')).body.previews, []);
+    assert.strictEqual((await other('GET', `/api/previews/${KEY}`)).status, 200, 'la fonctionnalité reste ouverte à tous');
     assert.strictEqual((await admin('POST', `/api/admin/previews/${KEY}/sandbox/${lid}/inject`, { item: 'granite', qty: 1 })).body.code, 'not_sandbox');
     r = await admin('PUT', `/api/admin/previews/${KEY}`, { mode: 'off' });
     assert.deepStrictEqual((await lody('GET', '/api/previews')).body, { previews: [] }, 'OFF referme tout de suite');
