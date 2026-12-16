@@ -3711,6 +3711,9 @@ badgeAi.init();                  // propositions de badges assistées par IA (#3
 tutorial.init();                 // tutoriel de première partie : état par compte, table en ajout seul (#79)
 news.init();                     // centre d'actualités : annonces, lu par compte, IA, faits joueurs (#50)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_NEWS_DECISIONS !== '0') news.applySoonDecisions();   // Bientôt (#121)
+// GO public du propriétaire du 16/12/2026 (#126) : duels PvP ouverts à tous les inscrits, UNE fois (admin_config_decisions),
+// sans écraser un OFF ultérieur du panel ; annonce 🔜 Bientôt « Duels PvP » archivée (après les décisions Bientôt) ; pas en test
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_PVP_DECISIONS !== '0') pvpDuels.applyOwnerDecisions();
 // Changelog joueur du dépôt (server/content/changelog) → brouillons publiés après confirmation du service (#102)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_CHANGELOG !== '0') whatsNew.importChangelog({ version: APP_VERSION });
 monthlyEvents.init();            // événements mensuels : objets exclusifs, souvenirs permanents, révisions (#56)

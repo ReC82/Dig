@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-16-duels-pvp",
+  "ticket": 126,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⚔️",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "Nouveau : les duels ⚔️",
+    "en": "New: duels ⚔️",
+    "nl": "Nieuw: duels ⚔️",
+    "es": "Nuevo: duelos ⚔️"
+  },
+  "summaries": {
+    "fr": "Touche ⚔️ Duels sur l'écran de minage et défie un autre joueur en 1, 2 ou 3 minutes, chaque durée une fois par jour. Vous jouez chacun quand vous voulez, sur exactement les mêmes blocs : le plus de taps gagne 1, 2 ou 3 🔮 fragments.",
+    "en": "Tap ⚔️ Duels on the mining screen and challenge another player for 1, 2 or 3 minutes, each length once a day. You each play whenever you like, on exactly the same blocks: the most taps wins 1, 2 or 3 🔮 fragments.",
+    "nl": "Tik op ⚔️ Duels op het mijnscherm en daag een andere speler uit voor 1, 2 of 3 minuten, elke duur één keer per dag. Jullie spelen elk wanneer je wilt, op precies dezelfde blokken: de meeste tikken wint 1, 2 of 3 🔮 fragmenten.",
+    "es": "Toca ⚔️ Duelos en la pantalla de minería y desafía a otro jugador durante 1, 2 o 3 minutos, cada duración una vez al día. Cada uno juega cuando quiere, con exactamente los mismos bloques: quien haga más toques gana 1, 2 o 3 🔮 fragmentos."
+  }
+}

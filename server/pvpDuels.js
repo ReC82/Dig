@@ -794,10 +794,59 @@ function adminView({ nowMs = Date.now(), limit = 40 } = {}) {
   };
 }
 
+// ── Décisions écrites du propriétaire (appliquées UNE fois au démarrage) ─────────
+
+/**
+ * Consignées dans `admin_config_decisions`, jamais rejouées : un retour à OFF fait ensuite dans le panel
+ * (interrupteur d'urgence) n'est jamais écrasé par un redémarrage ou un nouveau déploiement.
+ */
+const OWNER_DECISIONS = [
+  // #126, commentaire du propriétaire du 16/12/2026 17:00 UTC : « GO PUBLIC explicite » — PvP asynchrone ouvert à
+  // tous les bêta-testeurs (joueurs inscrits), remplace l'interdiction d'ouverture publique et la recette privée
+  // préalable. Règles validées inchangées (1/2/3 min au choix, chaque durée une fois/jour, cycle infini identique,
+  // 1/2/3 fragments, popup unique, aucun changement VIP) ; OFF immédiat possible depuis le panel.
+  { id: 'issue126-public-pvp-2026-12-16',
+    note: 'GO public du propriétaire du 16/12/2026 (#126) : duels PvP asynchrones ouverts à tous les joueurs inscrits',
+    archiveSoon: 'issue126-soon-duels-pvp-2026-12-08' },
+];
+
+function applyOwnerDecisions(list = OWNER_DECISIONS) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
+  const out = [];
+  for (const d of list) {
+    try {
+      const r = db.runTransaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const before = settings().mode;
+        const done = { mode: before === 'on' ? 'inchangé (on)' : `${before} → on` };
+        if (before !== 'on') updateSettings({ mode: 'on', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
+        if (d.archiveSoon) {
+          const row = c.prepare('SELECT new_value FROM admin_config_decisions WHERE id = ?').get(d.archiveSoon);
+          let newsId = null; try { newsId = row ? JSON.parse(row.new_value).newsId : null; } catch (_) { /* illisible */ }
+          const item = newsId ? c.prepare('SELECT id, status, category FROM news_items WHERE id = ?').get(newsId) : null;
+          if (item && item.category === 'soon' && item.status === 'published') {
+            require('./news').archiveItem(item.id);
+            done.soon = `annonce ${item.id} archivée`;
+          } else done.soon = item ? `inchangée (${item.status})` : 'absente';
+        }
+        c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'pvp_mode', before, JSON.stringify(done), 'applied');
+        return { id: d.id, done };
+      });
+      if (r) { console.log(`[pvp] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[pvp] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, error: err.message });
+    }
+  }
+  return out;
+}
+
 module.exports = {
   VERSION, DEFAULTS, MODES, LIMITS, PvpError, TZ,
   COUNTDOWN_MS, ROUND_SUBMIT_MS, EARLY_TOLERANCE_MS, MIN_INTERVAL_MS, HARD_TAPS_PER_SEC, ARENA_DAMAGE,
   init, settings, updateSettings, accessFor, today, nextDayMs, usedToday, tiersDone, fragmentsOn, manualValidated, antibotHold, roundInPlay,
   ARENA_CYCLE_BLOCKS, buildArena, arenaBlock, replay, createChallenge, acceptChallenge, submit, scoreTaps, sweep, sweepTx, pendingFragments, deliverInto,
-  introSeen, markIntroSeen, stateFor, duelFor, adminView,
+  introSeen, markIntroSeen, stateFor, duelFor, adminView, OWNER_DECISIONS, applyOwnerDecisions,
 };
