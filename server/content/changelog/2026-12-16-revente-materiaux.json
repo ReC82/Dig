@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-16-revente-materiaux",
+  "ticket": 134,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "💰",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Nouveau : vends tes matériaux en trop contre quelques pièces",
+    "en": "New: sell your spare materials for a few coins",
+    "nl": "Nieuw: verkoop je overtollige materialen voor een paar munten",
+    "es": "Nuevo: vende tus materiales sobrantes por unas monedas"
+  },
+  "summaries": {
+    "fr": "Dans Collection → 🎒 Inventaire, « Vendre » échange tes matériaux en trop contre quelques pièces. Tu vois le prix, choisis la quantité et confirmes : rien n'est vendu sans toi. Prix bas pendant la bêta : garde de quoi aider les monuments !",
+    "en": "In Collection → 🎒 Inventory, « Sell » trades your spare materials for a few coins. You see the price, pick the quantity and confirm: nothing is sold without you. Prices are low during the beta: keep some for the monuments!",
+    "nl": "In Collectie → 🎒 Inventaris ruilt « Verkopen » je overtollige materialen in voor een paar munten. Je ziet de prijs, kiest het aantal en bevestigt: niets wordt verkocht zonder jou. Lage prijzen tijdens de bèta: hou wat over voor de monumenten!",
+    "es": "En Colección → 🎒 Inventario, « Vender » cambia tus materiales sobrantes por unas monedas. Ves el precio, eliges la cantidad y confirmas: nada se vende sin ti. Precios bajos durante la beta: ¡guarda algo para los monumentos!"
+  }
+}

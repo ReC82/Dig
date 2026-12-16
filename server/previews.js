@@ -65,6 +65,16 @@ const FEATURES = {
     ownEntry: true,
     description: 'Dons volontaires de matériaux aux monuments (rubrique 🎅 Monuments). Exige aussi l\'accès à l\'inventaire. Dons RÉELS seulement si inventaire ET monuments sont publics ; sinon dons de TEST.',
   },
+  // #134 : revente volontaire des matériaux contre des pièces, désactivable indépendamment (GO du propriétaire du
+  // 16/12/2026). Exige aussi l'accès à l'inventaire. Ventes RÉELLES (pièces créditées) seulement si inventaire ET
+  // vente sont publics ; sinon ventes de TEST (stock de test débité, aucune pièce).
+  material_sale: {
+    label: 'Revente des matériaux contre des pièces',
+    ticket: 134,
+    items: 'block',
+    ownEntry: true,
+    description: 'Le joueur vend volontairement des matériaux de son inventaire au jeu (barème 🎅 Monuments → 💰 Revente). Exige aussi l\'inventaire. Pièces RÉELLES seulement si inventaire ET vente sont publics ; sinon ventes de TEST sans pièce.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,
