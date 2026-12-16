@@ -23,6 +23,8 @@ const path   = require('path');
 const dir = makeTmpDir('dig-weekly-39-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
+// Scénario joué pendant la semaine du 04/12/2026 (date figée) : sans dépendre de la date réelle du passage des tests
+require('./helpers/frozen-clock').freezeClock('2026-12-04T17:00:00Z');
 const db      = require('../server/db');
 const catalog = require('../server/collectionCatalog');
 const pity    = require('../server/collectionPity');
