@@ -329,7 +329,7 @@ function materials() {
     for (const t of blockCatalog.getPublished().types ?? []) {
       if (!t || t.category === 'coffre' || t.festive || String(t.id).startsWith('festif_')) continue;
       map.set(t.id, { id: t.id, names: t.names ?? null, category: t.category, rarity: t.rarity, icon: t.icon ?? null, image: t.image ?? null,
-        color: t.color ?? null, minDepth: t.minDepth ?? 0 });
+        color: t.color ?? null, minDepth: t.minDepth ?? 0, reward: Number(t.reward) || 0 });
     }
     _matCache = map; _matAt = Date.now();
   }
@@ -806,6 +806,6 @@ function adminView({ nowMs = Date.now() } = {}) {
 
 module.exports = {
   INV_KEY, MON_KEY, LANGS, MonumentError, NOEL_2026, OWNER_DECISIONS, init, applyOwnerDecisions, materials, scopeFor, monAccess, accessInfo,
-  stockOf, processSave, telemetry, completions, NOEL_2026_RECIPES_V1,
+  stockOf, processSave, telemetry, adjustStock: _adjust, completions, NOEL_2026_RECIPES_V1,
   getMonument, allMonuments, playerView, history, contribute, saveMonument, deleteMonument, setImageState, validateImage, adminView,
 };

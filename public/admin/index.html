@@ -3850,6 +3850,22 @@
       <button type="button" class="btn btn-primary" id="mon-add">＋ Ajouter un monument</button>
       <div id="mon-new"></div>
     </div>
+    <div class="overview-card" id="ms-card">
+      <!-- #134 : revente volontaire des matériaux contre des pièces ; drapeau « material_sale » (🧪 Avant-premières), indépendant. -->
+      <h3 class="overview-card-title">💰 Revente des matériaux</h3>
+      <p class="muted" style="font-size:0.85rem">Les joueurs vendent <strong>volontairement</strong> au jeu des matériaux de leur inventaire (aucune vente automatique, aucun marché entre joueurs), avec confirmation du prix et de la quantité. Prix provisoires très faibles : par défaut un pourcentage de la récompense de <strong>base</strong> du bloc (1 m, sans Sac, boost, relique, souvenir ni VIP — aucun multiplicateur). Ouvrir, fermer ou passer en privé : drapeau <code>material_sale</code> dans 🧪 Avant-premières (pièces réelles seulement si inventaire ET vente sont publics ; sinon ventes de TEST sans pièce).</p>
+      <p id="ms-status" class="contest-banner"></p>
+      <p id="ms-telemetry" class="muted" style="font-size:0.85rem"></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Barème par défaut (% de la récompense de base)<br><input type="number" id="ms-pct" min="0.01" max="50" step="0.01" style="width:7em"></label>
+        <label>Plafond de pièces par joueur sur 24 h (vide = aucun)<br><input type="number" id="ms-cap" min="0.01" step="0.01" style="width:10em" placeholder="aucun"></label>
+      </div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Matériau</th><th>Rareté</th><th>Récompense de base</th><th>Prix barème</th><th>Prix propre (pièces, vide = barème)</th><th>En vente</th><th>Prix appliqué</th></tr></thead><tbody id="ms-prices"></tbody></table></div>
+      <p id="ms-msg" class="hidden"></p>
+      <button type="button" class="btn btn-primary" id="ms-save">Enregistrer le barème</button>
+      <details class="mb-fold"><summary>Dernières ventes (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Matériau</th><th>Qté</th><th>Prix unit.</th><th>Total</th><th>Stock après</th></tr></thead><tbody id="ms-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="ms-audit"></tbody></table></div></details>
+    </div>
     <div id="mon-list"></div>
     <div class="overview-card">
       <details class="mb-fold"><summary>Matériaux utilisables dans une recette (catalogue publié, hors coffres et blocs festifs)</summary><p id="mon-materials" class="muted" style="font-size:0.8rem"></p></details>
@@ -4418,5 +4434,6 @@
 <script src="previews-admin.js"></script>
 <script src="vip-admin.js"></script>
 <script src="monuments-admin.js"></script>
+<script src="material-sale-admin.js"></script>
 </body>
 </html>

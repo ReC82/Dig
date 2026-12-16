@@ -2208,6 +2208,32 @@ let _invAccess = { inventory: false, monuments: false };   // inventaire / monum
 const _collTabs = () => (_invAccess.inventory ? COLLECTION_TABS_ALL : COLLECTION_TABS_ALL.slice(0, 3));
 
 /** Connexion, déconnexion : l'onglet Inventaire suit la décision du serveur (invité : jamais). */
+/**
+ * Revente volontaire d'un matériau (#134) : la sauvegarde locale part d'abord (le serveur crédite SA sauvegarde),
+ * puis une seule vente avec la main de jeu (#35). Pièces au centime (#113) : gains locaux faits pendant la requête
+ * conservés (on ajoute le total) ; renvoi d'une vente déjà faite : le solde du serveur fait foi.
+ */
+async function _sellMaterial(body) {
+  if (!_account) return { ok: false, status: 401, data: null };
+  Save.save();
+  await _syncToCloud();
+  const r = await _apiFetch('POST', '/api/inventory/sell', { ...body, controllerId: _tabId });
+  if (!r.ok) {
+    if (r.status === 409 && r.data?.notController) { _lockPlay(r.data.adminReset ? 'reset' : 'device'); return { ...r, handled: true }; }
+    return r;
+  }
+  const d = r.data || {};
+  if (!d.sandbox && Number.isSafeInteger(d.totalCents)) {
+    if (d.duplicate) _applyServerCoins(d);
+    else GameState.addCents(d.totalCents);
+    if (d.revision) _setCloudMeta(d.revision);
+    renderStats();
+    Save.save();
+  }
+  return r;
+}
+if (typeof DigMonuments !== 'undefined' && DigMonuments.setSeller) DigMonuments.setSeller(_sellMaterial);
+
 async function _loadInventoryAccess() {
   const btn = document.getElementById('coll-tab-inventory');
   let a = { inventory: false, monuments: false };

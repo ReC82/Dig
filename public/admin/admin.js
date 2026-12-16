@@ -588,7 +588,7 @@ const ADM_NAV = [
   { id: 'pvp',             group: 'game',        order: 55, icon: '⚔', label: 'Duels PvP',                keywords: 'pvp duel combat arène fragments quotidien pilote go', load: () => loadPvpAdmin() },
   { id: 'previews',        group: 'game',        order: 57, icon: '🧪', label: 'Avant-premières',          keywords: 'aperçu privé preview sandbox bac à sable pilote lody test reset injection', load: () => loadPreviewsAdmin() },
   { id: 'vip',             group: 'game',        order: 59, icon: '👑', label: 'Pass VIP',                 keywords: 'vip abonnement pass droits jours parrainage filleul avantages confort étude attribution révocation', load: () => loadVipAdmin() },
-  { id: 'monuments',       group: 'game',        order: 58, icon: '🎅', label: 'Monuments',                keywords: 'inventaire matériaux monument père noël dons contributions galerie recette communauté', load: () => loadMonumentsAdmin() },
+  { id: 'monuments',       group: 'game',        order: 58, icon: '🎅', label: 'Monuments',                keywords: 'inventaire matériaux monument père noël dons contributions galerie recette communauté revente vendre vente prix barème', load: () => loadMonumentsAdmin() },
   { id: 'economy',         group: 'game',        order: 60, icon: '💰', label: 'Économie',                 keywords: 'gemmes barèmes',                                load: () => { loadEconomy(); loadGemLedger(); loadEconomyRules(); loadGemShop(); loadFragmentPack(); },
     subs: [
       { id: 'gains',   label: 'Gains (prix des coffres en lecture)', keywords: 'multiplicateurs pièces fragments prix coffres' },
@@ -620,7 +620,10 @@ function loadPreviewsAdmin() { if (typeof previewsAdminLoad === 'function') prev
 /** Pass VIP (#130) : la rubrique vit dans vip-admin.js (chargé après admin.js). */
 function loadVipAdmin() { if (typeof vipAdminLoad === 'function') vipAdminLoad(); }
 /** Inventaire et monuments (#132) : la rubrique vit dans monuments-admin.js (chargé après admin.js). */
-function loadMonumentsAdmin() { if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad(); }
+function loadMonumentsAdmin() {
+  if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad();
+  if (typeof materialSaleAdminLoad === 'function') materialSaleAdminLoad();   // revente des matériaux (#134)
+}
 const ADM_NAV_DEFAULT = 'seasons';   // rubrique affichée sans fragment d'URL (inchangée)
 
 // Actions courantes (recette du 05/11) : trouvées par la recherche du menu et listées dans le plan (🧭). Une action

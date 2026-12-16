@@ -13,6 +13,13 @@ const DigMonuments = (() => {
 
   const TXT = {
     fr: {
+      sell: 'Vendre', sell_title: 'Vendre {m}', unit_price: 'Prix unitaire', sell_total: 'Total', sell_after: 'Après la vente : il te restera {s}.',
+      sell_confirm: 'Confirmer la vente', sell_ok: 'Vendu : {q} × {m} pour {c} pièces.', sell_ok_test: 'Vente de TEST : {q} × {m} (aurait rapporté {c} pièces, rien n\'est crédité).',
+      sell_intro: 'Tu peux vendre au jeu les matériaux dont tu n\'as pas besoin, contre quelques pièces. Rien n\'est vendu sans ta confirmation. Pense aux monuments avant de vendre !',
+      sell_test: 'Vente de TEST : ton stock de test baisse, aucune pièce n\'est créditée.', sell_cap: 'Encore {c} pièces de ventes possibles sur 24 h.',
+      e_price_changed: 'Le prix vient de changer : vérifie-le puis confirme à nouveau.', e_item_disabled: 'La vente de ce matériau est suspendue.',
+      e_daily_cap: 'Plafond de ventes sur 24 h atteint pour cette quantité.', e_not_sellable: 'Ce matériau ne se vend pas.', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
+      sell_err: 'La vente a échoué.', e_net_sell: 'Réseau indisponible : réessaie, ta vente ne sera pas comptée deux fois.', coins: 'pièces',
       tab_inv: '🎒 Inventaire', tab_mon: '🎅 Monuments', tab_gal: '🖼️ Galerie',
       sandbox: 'Avant-première : stock et dons de TEST, sans effet sur ta vraie partie.',
       inv_intro: 'Chaque bloc détruit et validé (à la main, Auto-Dig ou mixte) ajoute 1 matériau. Rien ne part tout seul : c\'est toi qui choisis quoi donner.',
@@ -34,6 +41,13 @@ const DigMonuments = (() => {
       e_net: 'Réseau indisponible : réessaie, ton don ne sera pas compté deux fois.', loading: 'Chargement…', load_err: 'Impossible de charger les monuments.',
     },
     en: {
+      sell: 'Sell', sell_title: 'Sell {m}', unit_price: 'Unit price', sell_total: 'Total', sell_after: 'After the sale you\'ll have {s} left.',
+      sell_confirm: 'Confirm sale', sell_ok: 'Sold: {q} × {m} for {c} coins.', sell_ok_test: 'TEST sale: {q} × {m} (would have earned {c} coins, nothing is credited).',
+      sell_intro: 'You can sell materials you don\'t need to the game for a few coins. Nothing is sold without your confirmation. Think of the monuments before selling!',
+      sell_test: 'TEST sale: your test stock goes down, no coins are credited.', sell_cap: 'You can still sell for {c} coins over 24 h.',
+      e_price_changed: 'The price just changed: check it and confirm again.', e_item_disabled: 'Selling this material is paused.',
+      e_daily_cap: '24 h sales limit reached for this quantity.', e_not_sellable: 'This material can\'t be sold.', e_no_save: 'Mine a few blocks first so you have a save.',
+      sell_err: 'The sale failed.', e_net_sell: 'Network unavailable: try again, your sale won\'t be counted twice.', coins: 'coins',
       tab_inv: '🎒 Inventory', tab_mon: '🎅 Monuments', tab_gal: '🖼️ Gallery',
       sandbox: 'Preview: TEST stock and donations, with no effect on your real game.',
       inv_intro: 'Every destroyed and validated block (by hand, Auto-Dig or mixed) adds 1 material. Nothing leaves on its own: you choose what to give.',
@@ -55,6 +69,13 @@ const DigMonuments = (() => {
       e_net: 'Network unavailable: try again, your donation won\'t be counted twice.', loading: 'Loading…', load_err: 'Couldn\'t load the monuments.',
     },
     nl: {
+      sell: 'Verkopen', sell_title: '{m} verkopen', unit_price: 'Prijs per stuk', sell_total: 'Totaal', sell_after: 'Na de verkoop heb je nog {s}.',
+      sell_confirm: 'Verkoop bevestigen', sell_ok: 'Verkocht: {q} × {m} voor {c} munten.', sell_ok_test: 'TEST-verkoop: {q} × {m} (zou {c} munten opbrengen, er wordt niets bijgeschreven).',
+      sell_intro: 'Je kunt materialen die je niet nodig hebt aan het spel verkopen voor een paar munten. Niets wordt verkocht zonder jouw bevestiging. Denk aan de monumenten voor je verkoopt!',
+      sell_test: 'TEST-verkoop: je testvoorraad daalt, er worden geen munten bijgeschreven.', sell_cap: 'Je kunt nog voor {c} munten verkopen binnen 24 u.',
+      e_price_changed: 'De prijs is net veranderd: controleer hem en bevestig opnieuw.', e_item_disabled: 'De verkoop van dit materiaal is gepauzeerd.',
+      e_daily_cap: 'Verkooplimiet van 24 u bereikt voor dit aantal.', e_not_sellable: 'Dit materiaal kan niet verkocht worden.', e_no_save: 'Hak eerst een paar blokken zodat je een opslag hebt.',
+      sell_err: 'De verkoop is mislukt.', e_net_sell: 'Netwerk niet beschikbaar: probeer opnieuw, je verkoop telt niet dubbel.', coins: 'munten',
       tab_inv: '🎒 Inventaris', tab_mon: '🎅 Monumenten', tab_gal: '🖼️ Galerij',
       sandbox: 'Voorproefje: TEST-voorraad en -giften, zonder invloed op je echte spel.',
       inv_intro: 'Elk vernietigd en gevalideerd blok (met de hand, Auto-Dig of gemengd) geeft 1 materiaal. Niets gaat vanzelf weg: jij kiest wat je geeft.',
@@ -76,6 +97,13 @@ const DigMonuments = (() => {
       e_net: 'Netwerk niet beschikbaar: probeer opnieuw, je gift telt niet dubbel.', loading: 'Laden…', load_err: 'De monumenten konden niet worden geladen.',
     },
     es: {
+      sell: 'Vender', sell_title: 'Vender {m}', unit_price: 'Precio por unidad', sell_total: 'Total', sell_after: 'Tras la venta te quedarán {s}.',
+      sell_confirm: 'Confirmar la venta', sell_ok: 'Vendido: {q} × {m} por {c} monedas.', sell_ok_test: 'Venta de PRUEBA: {q} × {m} (habría dado {c} monedas, no se acredita nada).',
+      sell_intro: 'Puedes vender al juego los materiales que no necesitas a cambio de unas monedas. Nada se vende sin tu confirmación. ¡Piensa en los monumentos antes de vender!',
+      sell_test: 'Venta de PRUEBA: tu reserva de prueba baja, no se acredita ninguna moneda.', sell_cap: 'Aún puedes vender por {c} monedas en 24 h.',
+      e_price_changed: 'El precio acaba de cambiar: revísalo y confirma de nuevo.', e_item_disabled: 'La venta de este material está en pausa.',
+      e_daily_cap: 'Límite de ventas de 24 h alcanzado para esta cantidad.', e_not_sellable: 'Este material no se puede vender.', e_no_save: 'Pica primero unos bloques para tener una partida guardada.',
+      sell_err: 'La venta ha fallado.', e_net_sell: 'Red no disponible: vuelve a intentarlo, tu venta no contará dos veces.', coins: 'monedas',
       tab_inv: '🎒 Inventario', tab_mon: '🎅 Monumentos', tab_gal: '🖼️ Galería',
       sandbox: 'Avance: reserva y donaciones de PRUEBA, sin efecto en tu partida real.',
       inv_intro: 'Cada bloque destruido y validado (a mano, Auto-Dig o mixto) añade 1 material. Nada se va solo: tú eliges qué donar.',
@@ -118,6 +146,12 @@ const DigMonuments = (() => {
   }
 
   let api = null, data = null, tab = 'inv', sort = 'rarity', query = '', host = null, pending = null;
+  // Revente volontaire (#134) : barème et stock vendable du serveur (null = vente fermée pour ce compte), formulaire ouvert,
+  // et fonction de vente fournie par le jeu (envoi de la sauvegarde, main de jeu, solde mis à jour)
+  let sale = null, sellPending = null, seller = null;
+  const coinsTxt = c => { try { if (typeof NumFmt !== 'undefined') return NumFmt.coinsExact(c, _lang()); } catch (_) {} return (Math.trunc(c) / 100).toFixed(2); };
+  const _sellStock = id => (sale && sale.stock && sale.stock[id]) || 0;
+  const _price = id => (sale && sale.prices && Number.isSafeInteger(sale.prices[id]) ? sale.prices[id] : null);
 
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
@@ -189,7 +223,12 @@ const DigMonuments = (() => {
       q.addEventListener('input', () => { query = q.value; _drawList(); });
       box.appendChild(q);
     }
-    const ul = el('ul', 'inv-list');
+    if (sale) {
+      box.appendChild(el('p', 'mon-note muted inv-sell-intro', tr('sell_intro')));
+      if (sale.sandbox && !data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sell_test')));
+      if (sale.capLeftCents != null) box.appendChild(el('p', 'mon-note muted inv-sell-intro', tr('sell_cap', { c: coinsTxt(sale.capLeftCents) })));
+    }
+    const ul = el('ul', `inv-list${sale ? ' can-sell' : ''}`);
     ul.setAttribute('aria-label', tr('tab_inv'));
     box.appendChild(ul);
     const empty = el('p', 'mon-note muted', tr('no_match')); empty.hidden = true;
@@ -201,7 +240,18 @@ const DigMonuments = (() => {
       for (const s of rows) {
         const li = el('li', `inv-row has-rar rar-${RANK[s.rarity] == null ? 'commun' : s.rarity}`);
         li.append(_ico(s.item, s.icon), el('span', 'inv-name', _matName(s.item)), el('span', 'inv-rar', _rarLabel(s.rarity)), el('span', 'inv-qty', num(s.qty)));
+        if (sale) {
+          const price = _price(s.item);
+          const open = !!(sellPending && sellPending.item === s.item);
+          const b = el('button', 'inv-sell', tr('sell')); b.type = 'button';
+          b.disabled = price == null || _sellStock(s.item) <= 0;
+          b.setAttribute('aria-expanded', String(open));
+          b.setAttribute('aria-label', tr('sell_title', { m: _matName(s.item) }));
+          b.addEventListener('click', () => { sellPending = open ? null : { item: s.item, qty: 1 }; _drawList(); });
+          li.appendChild(b);
+        }
         ul.appendChild(li);
+        if (sale && sellPending && sellPending.item === s.item) { const f = el('li', 'inv-sell-li'); f.appendChild(_sellForm(s.item)); ul.appendChild(f); }
       }
       empty.hidden = rows.length > 0;
     };
@@ -210,6 +260,81 @@ const DigMonuments = (() => {
     return box;
   }
   let _drawList = () => {};
+
+  /**
+   * Vente (#134) : prix unitaire, disponible, quantité (1/5/10/Tout), total, stock restant, puis CONFIRMATION.
+   * Rien n'est vendu sans clic sur « Confirmer la vente ». Même clé de requête tant que la quantité ne change pas.
+   */
+  function _sellForm(item) {
+    const have = _sellStock(item);
+    const price = _price(item);
+    const f = el('div', 'mon-form');
+    f.setAttribute('role', 'group'); f.setAttribute('aria-label', tr('sell_title', { m: _matName(item) }));
+    f.appendChild(el('p', 'mon-note', `${tr('unit_price')} : ${coinsTxt(price ?? 0)} ${tr('coins')} · ${tr('available')} : ${num(have)}`));
+    if (sale.sandbox) f.appendChild(el('p', 'mon-note muted', tr('sell_test')));
+    if (price == null || have <= 0) { f.appendChild(el('p', 'mon-note muted', tr('e_insufficient_stock'))); return f; }
+    const max = have;
+    const lab = el('label', 'mon-qty-lab', `${tr('qty')} `);
+    const input = el('input', 'mon-qty-input inv-sell-qty'); input.type = 'number'; input.min = '1'; input.max = String(max); input.step = '1'; input.inputMode = 'numeric';
+    input.value = String(Math.min(sellPending.qty || 1, max));
+    lab.appendChild(input);
+    const quick = el('div', 'mon-quick');
+    const total = el('p', 'mon-note inv-sell-total');
+    const after = el('p', 'mon-note');
+    const ok = el('button', 'btn btn-primary inv-sell-confirm', tr('sell_confirm')); ok.type = 'button';
+    const sync = () => {
+      let q = Math.floor(Number(input.value) || 0);
+      if (q > max) q = max;
+      sellPending.qty = q;
+      total.textContent = q > 0 ? `${tr('sell_total')} : ${coinsTxt(price * q)} ${tr('coins')}` : '';
+      after.textContent = q > 0 ? tr('sell_after', { s: num(have - q) }) : '';
+      ok.disabled = !(q >= 1 && q <= max) || !!sellPending.busy;
+    };
+    for (const q of [1, 5, 10]) {
+      if (q > max) continue;
+      const b = el('button', 'mon-chip', String(q)); b.type = 'button';
+      b.addEventListener('click', () => { input.value = String(q); sync(); });
+      quick.appendChild(b);
+    }
+    const allB = el('button', 'mon-chip', `${tr('all')} (${num(max)})`); allB.type = 'button';
+    allB.addEventListener('click', () => { input.value = String(max); sync(); });
+    quick.appendChild(allB);
+    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+    no.addEventListener('click', () => { sellPending = null; _drawList(); });
+    ok.addEventListener('click', () => _sellSend(item, price, max));
+    input.addEventListener('input', sync);
+    const btns = el('div', 'mon-actions'); btns.append(ok, no);
+    f.append(lab, quick, total, after, btns);
+    if (sellPending.msg) f.appendChild(el('p', 'mon-msg', sellPending.msg));
+    sync();
+    return f;
+  }
+
+  async function _sellSend(item, price, max) {
+    if (!sellPending || sellPending.busy) return;
+    const q = Math.floor(Number(sellPending.qty) || 0);
+    if (!(q >= 1 && q <= max)) return;
+    if (!sellPending.requestId || sellPending.sentQty !== q) { sellPending.requestId = _reqId(); sellPending.sentQty = q; }
+    sellPending.busy = true; sellPending.msg = tr('sending'); _drawList();
+    const body = { item, qty: q, unitCents: price, requestId: sellPending.requestId };
+    let r = { ok: false, status: 0, data: null };
+    try { r = seller ? await seller(body) : await api('POST', '/api/inventory/sell', body); } catch (_) {}
+    if (r && r.ok) {
+      const c = coinsTxt(r.data && Number.isSafeInteger(r.data.totalCents) ? r.data.totalCents : price * q);
+      const msg = tr(r.data && r.data.sandbox ? 'sell_ok_test' : 'sell_ok', { q: num(q), m: _matName(item), c });
+      sellPending = null;
+      await load();
+      _flash(msg);
+      return;
+    }
+    if (r && r.handled) { sellPending = null; return; }   // partie reprise ailleurs : le jeu a déjà verrouillé l'écran
+    if (!sellPending) return;
+    sellPending.busy = false;
+    const code = r && r.data && r.data.code;
+    sellPending.msg = !r || !r.status ? tr('e_net_sell') : (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : (r.data && r.data.error) || tr('sell_err'));
+    if (r && r.status) sellPending.requestId = null;   // refus définitif : la prochaine tentative est une nouvelle vente
+    if (r && r.status === 409) { const keep = sellPending; await load(); sellPending = keep; _draw(); } else _drawList();
+  }
 
   function _head(m) {
     const h = el('div', 'mon-head');
@@ -378,12 +503,15 @@ const DigMonuments = (() => {
       host.appendChild(box);
     }
     if (keepFocus && keepFocus.includes('mon-qty-input')) { const i = host.querySelector('.mon-qty-input'); if (i) i.focus(); }
+    if (keepFocus && keepFocus.includes('inv-sell')) { const i = host.querySelector('.inv-sell-qty') || host.querySelector('.inv-sell[aria-expanded="true"]'); if (i) i.focus(); }
   }
 
   async function load() {
     if (!api) return null;
-    let r = { ok: false };
-    try { r = await api('GET', '/api/monuments'); } catch (_) {}
+    let r = { ok: false }, sr = { ok: false };
+    try { [r, sr] = await Promise.all([api('GET', '/api/monuments'), api('GET', '/api/inventory/sale').catch(() => ({ ok: false }))]); } catch (_) {}
+    sale = sr && sr.ok && sr.data ? sr.data : null;
+    if (sellPending && (!sale || _price(sellPending.item) == null)) sellPending = null;
     if (!r.ok) { data = null; if (host) { host.textContent = ''; host.appendChild(el('p', 'mon-note', tr('load_err'))); } return null; }
     data = r.data;
     _draw();
@@ -395,7 +523,7 @@ const DigMonuments = (() => {
    * « 🧪 Aperçu » (avant-première). `opts.tab` : 'inv' (défaut), 'mon' ou 'gal'.
    */
   function render(holder, apiFn, opts = {}) {
-    api = apiFn || api; host = holder; pending = null; data = null;
+    api = apiFn || api; host = holder; pending = null; data = null; sellPending = null;
     if (opts.tab && ['inv', 'mon', 'gal'].includes(opts.tab)) tab = opts.tab;
     _draw();
     return load();
@@ -411,8 +539,10 @@ const DigMonuments = (() => {
     return { inventory: false, monuments: false, sandbox: false };
   }
   /** Onglet quitté : rien de caché ne reste dans le DOM. */
-  function detach() { if (host) host.textContent = ''; host = null; pending = null; }
+  function detach() { if (host) host.textContent = ''; host = null; pending = null; sellPending = null; }
+  /** Le jeu fournit la vente réelle (#134) : sauvegarde envoyée d'abord, main de jeu, solde au centime mis à jour. */
+  function setSeller(fn) { seller = typeof fn === 'function' ? fn : null; }
 
-  return { render, load, access, detach, tr, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; } };
+  return { render, load, access, detach, setSeller, tr, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; } };
 })();
 if (typeof module !== 'undefined') module.exports = DigMonuments;

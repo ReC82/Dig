@@ -104,6 +104,7 @@ const pvpDuels = require('./pvpDuels');   // duels PvP quotidiens (#126) : drape
 const previews = require('./previews');
 const vip = require('./vip');               // Pass VIP facultatif : registre des droits, tout OFF, aucun avantage branché (#130)
 const monuments = require('./monuments');   // inventaire permanent et monuments communautaires, sur le cadre #131 (#132)
+const materialSale = require('./materialSale');   // revente volontaire des matériaux contre des pièces (#134)
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
 const publicProfile = require('./publicProfile');
@@ -3069,6 +3070,8 @@ require('./pvpRoutes').register(app, { limit, requireAdmin, runTransaction, getU
 require('./previewRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, pvpSettings: () => pvpDuels.settings() });
 // Inventaire permanent et monuments communautaires (#132) : mêmes gardes d'accès que l'avant-première (404 sinon)
 require('./monumentRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
+// Revente volontaire des matériaux (#134) : drapeau « material_sale » séparé, pièces réelles seulement en public
+require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 // Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché
 require('./vipRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 
@@ -3685,6 +3688,9 @@ monuments.init();                // inventaire et monuments (#132) : tables en a
 // GO public du propriétaire du 16/12/2026 (#132) : inventaire + monuments ouverts à tous, UNE fois (admin_config_decisions),
 // sans écraser un choix fait depuis le panel ; pas en test (bases neuves : chaque test règle ses drapeaux)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') monuments.applyOwnerDecisions();
+materialSale.init();             // revente des matériaux (#134) : tables en ajout seul, barème par défaut 2 % de la récompense de base
+// GO public du propriétaire du 16/12/2026 16:49 UTC (#134) : vente ouverte à tous, UNE fois, sans écraser un choix du panel
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') materialSale.applyOwnerDecisions();
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul
