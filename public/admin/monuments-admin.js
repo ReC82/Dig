@@ -39,6 +39,12 @@ function renderMonumentsAdmin(d) {
       + `24 h : ${tmo.last24h?.players ?? 0} / ${tmo.last24h?.units ?? 0} u. · 7 j : ${tmo.last7d?.players ?? 0} / ${tmo.last7d?.units ?? 0} u.`
       + (per.length ? ` — ${per.join(' · ')}` : '');
   }
+  const done = d.completions || [];
+  if (tel) {
+    tel.textContent += done.length
+      ? ` — 🏁 Achevés (contributeurs figés pour une attribution future) : ${done.map(x => { const m = d.monuments.find(y => y.id === x.monumentId); return `${m ? m.names.fr : `#${x.monumentId}`} le ${x.completedAt} UTC, ${x.contributors.length} contributeur(s) [${x.contributors.slice(0, 5).map(c => `${c.rank}. ${c.username} ${c.units} u. (${c.share} %)`).join(', ')}${x.contributors.length > 5 ? ', …' : ''}]`; }).join(' · ')}`
+      : ' — 🏁 Aucun monument achevé (la liste des contributeurs est figée à l\'achèvement).';
+  }
   document.getElementById('mon-materials').textContent = d.materials.map(m => `${m.icon || ''} ${m.id} (${m.category}, ≥ ${m.minDepth} m)`).join(' · ');
   const host = document.getElementById('mon-list');
   host.textContent = '';
