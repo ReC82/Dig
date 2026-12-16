@@ -18,7 +18,7 @@ const DigPreviews = (() => {
       live: 'Ouvert à tous.',
       stock: 'Stock de test', stock_none: 'Aucune ressource de test pour l\'instant.',
       log: 'Derniers mouvements de test', loading: 'Chargement…', error: 'Impossible de charger l\'aperçu.',
-      f_inventory_monuments: '🎁 Inventaire permanent et monuments de Noël',
+      f_inventory: '🎒 Inventaire permanent', f_monuments: '🎅 Monuments de Noël',
       f_vip_pass: '👑 Pass VIP (aperçu)',
       vip_active: 'VIP actif jusqu\'au {until} ({days} j restants).', vip_inactive: 'Pas de VIP en cours.',
       vip_norenew: 'Aucun renouvellement automatique, aucun paiement.', vip_nobenefit: 'Aucun avantage n\'est encore appliqué en jeu : c\'est un aperçu du compteur de jours.',
@@ -31,7 +31,7 @@ const DigPreviews = (() => {
       live: 'Open to everyone.',
       stock: 'Test stock', stock_none: 'No test resources yet.',
       log: 'Latest test movements', loading: 'Loading…', error: 'Couldn\'t load the preview.',
-      f_inventory_monuments: '🎁 Permanent inventory and Christmas monuments',
+      f_inventory: '🎒 Permanent inventory', f_monuments: '🎅 Christmas monuments',
       f_vip_pass: '👑 VIP Pass (preview)',
       vip_active: 'VIP active until {until} ({days} days left).', vip_inactive: 'No VIP right now.',
       vip_norenew: 'No automatic renewal, no payment.', vip_nobenefit: 'No perk is applied in the game yet: this only previews the day counter.',
@@ -44,7 +44,7 @@ const DigPreviews = (() => {
       live: 'Open voor iedereen.',
       stock: 'Testvoorraad', stock_none: 'Nog geen testmaterialen.',
       log: 'Laatste testbewegingen', loading: 'Laden…', error: 'Het voorproefje kon niet worden geladen.',
-      f_inventory_monuments: '🎁 Permanente inventaris en kerstmonumenten',
+      f_inventory: '🎒 Permanente inventaris', f_monuments: '🎅 Kerstmonumenten',
       f_vip_pass: '👑 VIP-pas (voorproefje)',
       vip_active: 'VIP actief tot {until} (nog {days} d).', vip_inactive: 'Momenteel geen VIP.',
       vip_norenew: 'Geen automatische verlenging, geen betaling.', vip_nobenefit: 'Er wordt nog geen voordeel toegepast in het spel: dit toont alleen de dagenteller.',
@@ -57,7 +57,7 @@ const DigPreviews = (() => {
       live: 'Abierto a todos.',
       stock: 'Reserva de prueba', stock_none: 'Aún no hay recursos de prueba.',
       log: 'Últimos movimientos de prueba', loading: 'Cargando…', error: 'No se pudo cargar el avance.',
-      f_inventory_monuments: '🎁 Inventario permanente y monumentos de Navidad',
+      f_inventory: '🎒 Inventario permanente', f_monuments: '🎅 Monumentos de Navidad',
       f_vip_pass: '👑 Pase VIP (avance)',
       vip_active: 'VIP activo hasta el {until} ({days} días restantes).', vip_inactive: 'Ahora mismo no tienes VIP.',
       vip_norenew: 'Sin renovación automática ni pago.', vip_nobenefit: 'Todavía no se aplica ninguna ventaja en el juego: solo es un avance del contador de días.',
@@ -119,7 +119,10 @@ const DigPreviews = (() => {
   async function _renderDetails(token) {
     _body.textContent = '';
     _body.appendChild(el('p', 'pvp-line', tr('intro')));
+    let monDrawn = false;
     for (const p of list) {
+      // Inventaire et monuments (#132) : un seul module pour les deux drapeaux (le serveur décide de ce qu'il montre)
+      if ((p.key === 'inventory' || p.key === 'monuments') && monDrawn) continue;
       const sec = el('section', 'previews-feature');
       sec.appendChild(el('h3', null, tr(`f_${p.key}`)));
       sec.appendChild(el('p', `previews-badge${p.sandbox ? '' : ' previews-live'}`, p.sandbox ? tr('sandbox') : tr('live')));
@@ -127,7 +130,7 @@ const DigPreviews = (() => {
       sec.appendChild(holder);
       _body.appendChild(sec);
       // Inventaire et monuments (#132) : module dédié (stock, dons confirmés, galerie), y compris une fois public
-      if (p.key === 'inventory_monuments' && typeof DigMonuments !== 'undefined') { DigMonuments.render(holder, deps.api); continue; }
+      if ((p.key === 'inventory' || p.key === 'monuments') && typeof DigMonuments !== 'undefined') { monDrawn = true; DigMonuments.render(holder, deps.api); continue; }
       // Pass VIP (#130) : compteur de jours seulement, aucun avantage branché
       if (p.key === 'vip_pass') {
         let v = { ok: false };

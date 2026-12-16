@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-16-inventaire-monuments",
+  "ticket": 132,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🎒",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Nouveau : ton inventaire et les monuments de Noël",
+    "en": "New: your inventory and the Christmas monuments",
+    "nl": "Nieuw: je inventaris en de kerstmonumenten",
+    "es": "Nuevo: tu inventario y los monumentos de Navidad"
+  },
+  "summaries": {
+    "fr": "Désormais, chaque bloc que tu détruis ajoute 1 matériau à ton inventaire (Collection → 🎒 Inventaire). Si tu le veux, donne tes matériaux pour construire trois Pères Noël avec toute la communauté avant la fin de décembre : rien ne part sans ta confirmation.",
+    "en": "From now on, every block you destroy adds 1 material to your inventory (Collection → 🎒 Inventory). If you like, give your materials to build three Santas with the whole community before the end of December: nothing leaves without your confirmation.",
+    "nl": "Vanaf nu voegt elk blok dat je vernietigt 1 materiaal toe aan je inventaris (Collectie → 🎒 Inventaris). Als je wilt, geef je materialen om samen met de hele community drie Kerstmannen te bouwen vóór eind december: niets gaat weg zonder jouw bevestiging.",
+    "es": "A partir de ahora, cada bloque que destruyes añade 1 material a tu inventario (Colección → 🎒 Inventario). Si quieres, dona tus materiales para construir tres Papá Noel con toda la comunidad antes de que acabe diciembre: nada sale sin tu confirmación."
+  }
+}

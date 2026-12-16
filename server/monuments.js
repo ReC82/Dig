@@ -14,6 +14,11 @@
  *   - Matériaux = types du catalogue publié, sauf coffres (catégorie `coffre`) et blocs festifs (#103).
  *   - Permanent entre saisons (les compteurs par type ne sont jamais remis à zéro), sans limite de stock.
  *
+ * Deux drapeaux indépendants (#131, séparés le 16/12/2026 à la demande du propriétaire) :
+ *   - `inventory` décide de la collecte et de l'affichage de l'inventaire ;
+ *   - `monuments` décide des dons ; il exige AUSSI l'accès à l'inventaire. Les dons sont RÉELS seulement si les
+ *     deux sont publics pour ce compte ; sinon ce sont des dons de TEST (aucun transfert bac à sable → réel).
+ *
  * Portées (décision serveur, previews.access de #131, à chaque route et à chaque sauvegarde)
  *   - fonctionnalité OFF : rien n'est crédité ni affiché (404 identique pour tous) ;
  *   - privé / pilote : comptes listés seulement, portée `sandbox` : stock dans preview_sandbox_stock (injection
@@ -33,7 +38,8 @@ const previews     = require('./previews');
 const blockCatalog = require('./blockCatalog');
 
 const conn = () => db.getDb();
-const KEY = 'inventory_monuments';
+const INV_KEY = 'inventory';
+const MON_KEY = 'monuments';
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const STATUSES = ['draft', 'active', 'archived'];
 const VISIBILITY = ['preview', 'public'];
@@ -135,8 +141,8 @@ function init() {
       BEGIN SELECT RAISE(ABORT, 'monument_audit est en ajout seul (#132)'); END;
   `);
   _seedNoel2026();
-  // Réinitialisation d'un bac à sable (#131) : efface aussi les dons de TEST de ce compte (ou tous, compte 0)
-  previews.registerSandboxHook(KEY, {
+  // Réinitialisation d'un bac à sable « monuments » (#131) : efface aussi les dons de TEST de ce compte (ou tous, compte 0)
+  previews.registerSandboxHook(MON_KEY, {
     count: uid => (uid === previews.SHARED
       ? conn().prepare("SELECT COUNT(*) n FROM monument_contributions WHERE scope = 'sandbox'").get().n
       : conn().prepare("SELECT COUNT(*) n FROM monument_contributions WHERE scope = 'sandbox' AND user_id = ?").get(uid).n),
@@ -201,6 +207,69 @@ function _seedNoel2026() {
   }
 }
 
+/**
+ * Décisions écrites du propriétaire, appliquées UNE fois au démarrage (consignées dans admin_config_decisions,
+ * jamais rejouées). Chaque réglage n'est changé que s'il est encore à sa valeur d'origine : un choix fait
+ * entre-temps dans le panel (🧪 Avant-premières, 🎅 Monuments) l'emporte toujours.
+ */
+const OWNER_DECISIONS = [
+  // #132, commentaires du propriétaire du 16/12/2026 16:40 et 16:49 UTC : « autorisation explicite de publier
+  // inventaire ET monuments pour tous les joueurs bêta après tests verts » ; drapeaux séparés ; collecte réelle
+  // sans rétro-crédit ; aucun transfert bac à sable → réel ; récompenses honorifiques uniquement.
+  { id: 'issue132-public-inventory-monuments-2026-12-16',
+    note: 'GO public du propriétaire du 16/12/2026 (#132) : inventaire et monuments ouverts à tous les joueurs inscrits',
+    features: [INV_KEY, MON_KEY], monuments: NOEL_2026.map(m => m.slug),
+    // L'annonce 🔜 Bientôt « Inventaire et monuments historiques » (#121) est retirée (archivée, restaurable dans le
+    // panel) : la fonctionnalité est disponible, la nouveauté du changelog joueur prend le relais.
+    archiveSoon: 'issue121-soon-inventaire-monuments-2026-12-07' },
+];
+
+function applyOwnerDecisions(list = OWNER_DECISIONS) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
+  const out = [];
+  for (const d of list) {
+    try {
+      const r = db.runTransaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const done = { features: {}, monuments: {} };
+        for (const k of d.features) {
+          const s = previews.settings(k);
+          // Jamais touché dans le panel (aucune ligne) → public ; sinon le choix du panel est conservé
+          if (s.updatedAt == null && s.mode === 'off') {
+            previews.updateSettings(k, { mode: 'public', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
+            done.features[k] = 'public';
+          } else done.features[k] = `inchangé (${s.mode})`;
+        }
+        for (const slug of d.monuments) {
+          const m = c.prepare('SELECT id, visibility, updated_by FROM monuments WHERE slug = ?').get(slug);
+          if (m && m.visibility === 'preview' && m.updated_by === 'seed #132') {
+            saveMonument(m.id, { visibility: 'public', go: 'GO' }, { actor: `décision ${d.id}` });
+            done.monuments[slug] = 'public';
+          } else done.monuments[slug] = m ? `inchangé (${m.visibility})` : 'absent';
+        }
+        if (d.archiveSoon) {
+          const row = c.prepare('SELECT new_value FROM admin_config_decisions WHERE id = ?').get(d.archiveSoon);
+          const newsId = row ? _json(row.new_value, {}).newsId : null;
+          const item = newsId ? c.prepare('SELECT id, status, category FROM news_items WHERE id = ?').get(newsId) : null;
+          if (item && item.category === 'soon' && item.status === 'published') {
+            require('./news').archiveItem(item.id);
+            done.soon = `annonce ${item.id} archivée`;
+          } else done.soon = item ? `inchangée (${item.status})` : 'absente';
+        }
+        c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'previews_inventory_monuments', null, JSON.stringify(done), 'applied');
+        return { id: d.id, done };
+      });
+      if (r) { console.log(`[monuments] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[monuments] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, error: err.message });
+    }
+  }
+  return out;
+}
+
 // ── Matériaux ────────────────────────────────────────────────────────────────────
 
 let _matCache = null, _matAt = 0;
@@ -221,22 +290,48 @@ const _isMaterial = id => materials().has(id);
 
 // ── Portée et stock ─────────────────────────────────────────────────────────────
 
-/** Portée du compte ; 404 identique pour « fermé », « pas pour toi » et invité (aucune énumération). */
+/** Portée de l'INVENTAIRE du compte ; 404 identique pour « fermé », « pas pour toi » et invité (aucune énumération). */
 function scopeFor(userId) {
-  const a = previews.access(KEY, userId);
+  const a = previews.access(INV_KEY, userId);
   if (!a.allowed) throw new MonumentError(404, 'Fonctionnalité indisponible.', 'preview_off');
   return a.sandbox ? 'sandbox' : 'real';
 }
 
-function stockOf(scope, userId) {
+/**
+ * Accès aux MONUMENTS : exige les deux drapeaux. Portée réelle seulement si les deux sont publics pour ce
+ * compte ; sinon bac à sable, avec le stock de TEST de l'inventaire (s'il est en bac à sable) ou celui des
+ * monuments (inventaire réel, monuments en avant-première : stock de test injecté par l'admin, jamais le réel).
+ * null si le compte n'y a pas accès.
+ */
+function monAccess(userId) {
+  const inv = previews.access(INV_KEY, userId);
+  const mon = previews.access(MON_KEY, userId);
+  if (!inv.allowed || !mon.allowed) return null;
+  const sandbox = inv.sandbox || mon.sandbox;
+  return { scope: sandbox ? 'sandbox' : 'real', stockKey: sandbox ? (inv.sandbox ? INV_KEY : MON_KEY) : null };
+}
+function _monMust(userId) {
+  const a = monAccess(userId);
+  if (!a) throw new MonumentError(404, 'Fonctionnalité indisponible.', 'preview_off');
+  return a;
+}
+
+/** Ce que ce compte voit (aucune erreur : sert à afficher ou non l'onglet). */
+function accessInfo(userId) {
+  const inv = previews.access(INV_KEY, userId);
+  const mon = inv.allowed ? monAccess(userId) : null;
+  return { inventory: inv.allowed, monuments: !!mon, sandbox: inv.allowed && (inv.sandbox || mon?.scope === 'sandbox') };
+}
+
+function stockOf(scope, userId, key = INV_KEY) {
   const out = {};
-  if (scope === 'sandbox') { for (const r of previews.stock(KEY, userId)) out[r.item] = r.qty; return out; }
+  if (scope === 'sandbox') { for (const r of previews.stock(key, userId)) out[r.item] = r.qty; return out; }
   for (const r of conn().prepare('SELECT item, qty FROM inventory_stock WHERE user_id = ? AND qty > 0').all(userId)) out[r.item] = r.qty;
   return out;
 }
 
-function _adjust(scope, userId, item, delta, { kind, ref = null }) {
-  if (scope === 'sandbox') return previews.adjustStock(KEY, userId, item, delta, { kind, idem: ref ? `${kind}:${ref}` : null }).qty;
+function _adjust(scope, userId, item, delta, { kind, ref = null, key = INV_KEY }) {
+  if (scope === 'sandbox') return previews.adjustStock(key, userId, item, delta, { kind, idem: ref ? `${kind}:${ref}` : null }).qty;
   const cur = conn().prepare('SELECT qty FROM inventory_stock WHERE user_id = ? AND item = ?').get(userId, item)?.qty ?? 0;
   const qty = cur + delta;
   if (qty < 0) throw new MonumentError(409, 'Stock insuffisant.', 'insufficient_stock');
@@ -260,7 +355,7 @@ function _validatedCounts(userId) {
  * Ne fait rien si la fonctionnalité n'est pas ouverte à ce compte. Retourne { scope, credited } ou null.
  */
 function processSave(userId) {
-  const a = previews.access(KEY, userId);
+  const a = previews.access(INV_KEY, userId);
   if (!a.allowed) return null;
   const scope = a.sandbox ? 'sandbox' : 'real';
   return db.runTransaction(() => {
@@ -358,23 +453,36 @@ function _playerMonument(scope, m, userId, nowMs) {
 }
 
 /** Vue joueur : stock, matériaux, monuments visibles dans sa portée (ouverts, à venir, terminés, galerie). */
+const RARITY_RANK = { commun: 0, 'peu-commun': 1, rare: 2, epique: 3, legendaire: 4 };
+
+/**
+ * Vue joueur : inventaire (sa portée) et, si le drapeau « monuments » l'autorise, monuments visibles dans la
+ * portée des dons (ouverts, à venir, terminés, galerie) avec le stock utilisable pour donner.
+ * Tri par défaut demandé par le propriétaire (16/12) : rareté décroissante, puis quantité, puis identifiant.
+ */
 function playerView(userId, { nowMs = Date.now() } = {}) {
   const scope = scopeFor(userId);
   const stock = stockOf(scope, userId);
   const mats = materials();
-  const items = Object.entries(stock).filter(([id, q]) => q > 0).map(([id, qty]) => {
+  const items = Object.entries(stock).filter(([, q]) => q > 0).map(([id, qty]) => {
     const t = mats.get(id);
-    return { item: id, qty, category: t?.category ?? null, rarity: t?.rarity ?? null, icon: t?.icon ?? null };
-  }).sort((a, b) => b.qty - a.qty || a.item.localeCompare(b.item));
-  const monuments = allMonuments().filter(m => _visibleIn(m, scope)).map(m => _playerMonument(scope, m, userId, nowMs));
+    return { item: id, qty, category: t?.category ?? null, rarity: t?.rarity ?? null, icon: t?.icon ?? null, minDepth: t?.minDepth ?? 0 };
+  }).sort((a, b) => (RARITY_RANK[b.rarity] ?? -1) - (RARITY_RANK[a.rarity] ?? -1) || b.qty - a.qty || a.item.localeCompare(b.item));
   const cur = conn().prepare('SELECT created_at FROM inventory_cursors WHERE scope = ? AND user_id = ?').get(scope, userId);
+  const ma = monAccess(userId);
+  let monuments = [], monumentStock = {};
+  if (ma) {
+    monuments = allMonuments().filter(m => _visibleIn(m, ma.scope)).map(m => _playerMonument(ma.scope, m, userId, nowMs));
+    monumentStock = ma.scope === scope && (ma.stockKey ?? INV_KEY) === INV_KEY ? stock : stockOf(ma.scope, userId, ma.stockKey);
+  }
   return { scope, sandbox: scope === 'sandbox', collectingSince: cur?.created_at ?? null, stock: items,
-    totalUnits: items.reduce((a, b) => a + b.qty, 0), monuments };
+    totalUnits: items.reduce((a, b) => a + b.qty, 0),
+    monumentsEnabled: !!ma, monumentsSandbox: ma?.scope === 'sandbox', monumentStock, monuments };
 }
 
 /** Journal du joueur (portée courante) : dons faits, plus derniers dons de tous sur un monument. */
 function history(userId, { monumentId = null, limit = 30 } = {}) {
-  const scope = scopeFor(userId);
+  const { scope } = _monMust(userId);
   const n = Math.max(1, Math.min(100, Number(limit) || 30));
   const mine = conn().prepare(`SELECT c.id, c.monument_id, c.item, c.qty, c.created_at FROM monument_contributions c
       WHERE c.scope = ? AND c.user_id = ? ORDER BY c.id DESC LIMIT ?`).all(scope, userId, n)
@@ -396,7 +504,7 @@ function history(userId, { monumentId = null, limit = 30 } = {}) {
  * journal. `requestId` obligatoire (8–64 caractères) : un renvoi rend le don déjà enregistré, sans second débit.
  */
 function contribute(userId, monumentId, { item, qty, requestId } = {}, { nowMs = Date.now() } = {}) {
-  const scope = scopeFor(userId);
+  const { scope, stockKey } = _monMust(userId);
   const req = String(requestId ?? '');
   if (!REQ_RE.test(req)) throw new MonumentError(400, 'Clé de requête invalide.', 'bad_request_id');
   const it = String(item ?? '');
@@ -406,7 +514,7 @@ function contribute(userId, monumentId, { item, qty, requestId } = {}, { nowMs =
     const dup = conn().prepare('SELECT * FROM monument_contributions WHERE scope = ? AND user_id = ? AND request_id = ?').get(scope, userId, req);
     if (dup) {
       if (dup.monument_id !== Number(monumentId) || dup.item !== it || dup.qty !== n) throw new MonumentError(409, 'Clé de requête déjà utilisée pour un autre don.', 'request_reused');
-      return { duplicate: true, contribution: { id: dup.id, item: dup.item, qty: dup.qty }, stockLeft: stockOf(scope, userId)[it] ?? 0 };
+      return { duplicate: true, contribution: { id: dup.id, item: dup.item, qty: dup.qty }, stockLeft: stockOf(scope, userId, stockKey ?? INV_KEY)[it] ?? 0 };
     }
     const m = getMonument(monumentId);
     if (!_visibleIn(m, scope)) throw new MonumentError(404, 'Monument introuvable.', 'not_found');
@@ -419,9 +527,9 @@ function contribute(userId, monumentId, { item, qty, requestId } = {}, { nowMs =
     const remaining = prog.items.find(x => x.item === it).remaining;
     if (remaining <= 0) throw new MonumentError(409, 'Ce matériau est déjà complet pour ce monument.', 'item_complete');
     if (n > remaining) throw new MonumentError(409, `Il ne manque que ${remaining} pour ce matériau.`, 'over_need');
-    const have = stockOf(scope, userId)[it] ?? 0;
+    const have = stockOf(scope, userId, stockKey ?? INV_KEY)[it] ?? 0;
     if (n > have) throw new MonumentError(409, 'Stock insuffisant.', 'insufficient_stock');
-    const left = _adjust(scope, userId, it, -n, { kind: 'contribute', ref: req });
+    const left = _adjust(scope, userId, it, -n, { kind: 'contribute', ref: req, key: stockKey ?? INV_KEY });
     const id = conn().prepare('INSERT INTO monument_contributions (scope, monument_id, user_id, item, qty, request_id) VALUES (?, ?, ?, ?, ?, ?)')
       .run(scope, m.id, userId, it, n, req).lastInsertRowid;
     const after = _progress(m, _given(scope, m.id));
@@ -561,8 +669,30 @@ function validateImage(id, { action = 'validate', actor = 'admin' } = {}) {
   return getMonument(m.id);
 }
 
+/**
+ * Télémétrie de participation (portée réelle seulement, aucune donnée de test) demandée par le propriétaire le
+ * 16/12 : combien de joueurs collectent, combien donnent, volumes sur 24 h / 7 j, par monument.
+ */
+function telemetry({ nowMs = Date.now() } = {}) {
+  const c = conn();
+  const since = h => new Date(nowMs - h * 3600_000).toISOString().replace('T', ' ').slice(0, 19);
+  const d1 = since(24), d7 = since(24 * 7);
+  const collectors = c.prepare("SELECT COUNT(*) n FROM inventory_cursors WHERE scope = 'real'").get().n;
+  const holders = c.prepare('SELECT COUNT(DISTINCT user_id) n, COALESCE(SUM(qty), 0) units FROM inventory_stock WHERE qty > 0').get();
+  const mined = h => c.prepare("SELECT COUNT(DISTINCT user_id) players, COALESCE(SUM(delta), 0) units FROM inventory_ledger WHERE kind = 'mined' AND created_at >= ?").get(h);
+  const given = h => c.prepare("SELECT COUNT(DISTINCT user_id) players, COUNT(*) gifts, COALESCE(SUM(qty), 0) units FROM monument_contributions WHERE scope = 'real' AND created_at >= ?").get(h);
+  const allGiven = c.prepare("SELECT COUNT(DISTINCT user_id) players, COUNT(*) gifts, COALESCE(SUM(qty), 0) units FROM monument_contributions WHERE scope = 'real'").get();
+  const byMonument = c.prepare(`SELECT monument_id, COUNT(DISTINCT user_id) players, COUNT(*) gifts, SUM(qty) units FROM monument_contributions
+      WHERE scope = 'real' GROUP BY monument_id`).all().map(r => ({ monumentId: r.monument_id, players: r.players, gifts: r.gifts, units: r.units }));
+  return {
+    inventory: { collectors, holders: holders.n, unitsHeld: holders.units, mined24h: mined(d1), mined7d: mined(d7) },
+    monuments: { contributors: allGiven.players, gifts: allGiven.gifts, units: allGiven.units, last24h: given(d1), last7d: given(d7),
+      participationPct: collectors ? Math.round(allGiven.players / collectors * 1000) / 10 : 0, byMonument },
+  };
+}
+
 function adminView({ nowMs = Date.now() } = {}) {
-  const ps = previews.settings(KEY);
+  const inv = previews.settings(INV_KEY), mon = previews.settings(MON_KEY);
   const mons = allMonuments().map(m => {
     const scopes = {};
     for (const scope of ['sandbox', 'real']) {
@@ -576,13 +706,15 @@ function adminView({ nowMs = Date.now() } = {}) {
   const audit = conn().prepare('SELECT * FROM monument_audit ORDER BY id DESC LIMIT 60').all()
     .map(r => ({ id: r.id, createdAt: r.created_at, monumentId: r.monument_id, action: r.action, actor: r.actor, details: _json(r.details, null) }));
   return {
-    feature: { key: KEY, mode: ps.mode },
+    feature: { inventory: inv.mode, monuments: mon.mode },
+    telemetry: telemetry({ nowMs }),
     materials: [...materials().values()].map(t => ({ id: t.id, name: t.names?.fr ?? t.id, category: t.category, rarity: t.rarity, icon: t.icon, minDepth: t.minDepth })),
     monuments: mons, realInventory: realStock, audit, langs: LANGS, statuses: STATUSES, visibility: VISIBILITY,
   };
 }
 
 module.exports = {
-  KEY, LANGS, MonumentError, NOEL_2026, init, materials, scopeFor, stockOf, processSave,
+  INV_KEY, MON_KEY, LANGS, MonumentError, NOEL_2026, OWNER_DECISIONS, init, applyOwnerDecisions, materials, scopeFor, monAccess, accessInfo,
+  stockOf, processSave, telemetry,
   getMonument, allMonuments, playerView, history, contribute, saveMonument, deleteMonument, setImageState, validateImage, adminView,
 };

@@ -829,6 +829,7 @@ const I18n = (() => {
         tab_week: '📅 Semaine',
         tab_events: '🎉 Événements',
         tab_relics: '✨ Reliques',
+        tab_inventory: '🎒 Inventaire',
         close: 'Fermer',
       },
       rarity: {
@@ -2450,6 +2451,7 @@ const I18n = (() => {
         tab_week: '📅 Week',
         tab_events: '🎉 Events',
         tab_relics: '✨ Relics',
+        tab_inventory: '🎒 Inventory',
         close: 'Close',
       },
       rarity: {
@@ -4070,6 +4072,7 @@ const I18n = (() => {
         tab_week: '📅 Week',
         tab_events: '🎉 Evenementen',
         tab_relics: '✨ Relikwieën',
+        tab_inventory: '🎒 Inventaris',
         close: 'Sluiten',
       },
       rarity: {
@@ -5690,6 +5693,7 @@ const I18n = (() => {
         tab_week: '📅 Semana',
         tab_events: '🎉 Eventos',
         tab_relics: '✨ Reliquias',
+        tab_inventory: '🎒 Inventario',
         close: 'Cerrar',
       },
       rarity: {

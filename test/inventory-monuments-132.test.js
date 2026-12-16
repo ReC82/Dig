@@ -31,7 +31,9 @@ const badges       = require('../server/badges');
 const previews     = require('../server/previews');
 const monuments    = require('../server/monuments');
 
-const KEY = 'inventory_monuments';
+const INV = 'inventory', MON = 'monuments';
+/** Les deux drapeaux au même mode (cas courant). */
+const both = (input) => { previews.updateSettings(INV, input); previews.updateSettings(MON, input); };
 const T0 = Date.UTC(2026, 11, 10, 12, 0, 0);
 let season, seq = 0;
 const newUser = () => db.getDb().prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)').run(`mon_user_${++seq}`, 'x').lastInsertRowid;
@@ -76,7 +78,7 @@ test('OFF : aucun crédit, aucun curseur ; routes refusées (404)', () => {
 
 test('bac à sable : crédit unique par bloc validé, pas de rétro-crédit, exclusions, saison suivante, autre compte isolé', () => {
   const lody = newUser(), other = newUser();
-  previews.updateSettings(KEY, { mode: 'private', privateAccounts: [lody] });
+  previews.updateSettings(INV, { mode: 'private', privateAccounts: [lody] });
   setAccepted(lody, 20);
   // Avant l'ouverture : 20 blocs validés (badges seuls) ; à l'ouverture, aucun rétro-crédit
   badges.processSave(lody, { stats: { minedByType: { terre_meuble: 20 } } }, { nowMs: T0 });
@@ -110,9 +112,9 @@ test('bac à sable : crédit unique par bloc validé, pas de rétro-crédit, exc
 
 test('dons : explicites, atomiques, idempotents, refus précis ; progression, classement, galerie', () => {
   const a = newUser(), b = newUser();
-  previews.updateSettings(KEY, { mode: 'pilot', privateAccounts: [a], pilotAccounts: [b] });
+  both({ mode: 'pilot', privateAccounts: [a], pilotAccounts: [b] });
   const pierre = monuments.allMonuments().find(m => m.slug === 'noel-2026-pere-noel-pierre');
-  previews.inject(KEY, a, 'pierre', 100); previews.inject(KEY, b, 'pierre', 100); previews.inject(KEY, a, 'charbon', 50);
+  previews.inject(INV, a, 'pierre', 100); previews.inject(INV, b, 'pierre', 100); previews.inject(INV, a, 'charbon', 50);
   const before = JSON.stringify(monuments.stockOf('sandbox', a));
   // Rien ne part sans don explicite
   assert.strictEqual(monuments.playerView(a, { nowMs: T0 }).monuments.find(m => m.id === pierre.id).progress.done, 0);
@@ -141,7 +143,7 @@ test('dons : explicites, atomiques, idempotents, refus précis ; progression, cl
   assert.deepStrictEqual(v.contributors.map(c => [c.rank, c.units, c.me]), [[1, 80, false], [2, 60, true]]);
   assert.strictEqual(v.mine.items.pierre, 60);
   give(a, 'charbon', 10);
-  previews.inject(KEY, b, 'gres', 30);
+  previews.inject(INV, b, 'gres', 30);
   const done = give(b, 'gres', 30);
   assert.strictEqual(done.completed, true);
   assert.strictEqual(monuments.playerView(b, { nowMs: T0 }).monuments.find(m => m.id === pierre.id).phase, 'completed');
@@ -150,23 +152,24 @@ test('dons : explicites, atomiques, idempotents, refus précis ; progression, cl
   assert.strictEqual(h.mine.length, 2); assert.strictEqual(h.recent.length, 4);
   // Journal réel en ajout seul ; les dons de TEST se réinitialisent avec le bac à sable (compte puis partagé)
   assert.throws(() => db.getDb().prepare('UPDATE monument_contributions SET qty = 1').run(), /ajout seul/);
-  const r = previews.resetSandbox(KEY, a, { confirm: KEY });
+  const r = previews.resetSandbox(MON, a, { confirm: MON });
   assert.ok(r.deleted >= 2);
   assert.strictEqual(monuments.history(a).mine.length, 0);
   assert.strictEqual(monuments.playerView(b, { nowMs: T0 }).monuments.find(m => m.id === pierre.id).progress.done, 110, 'dons de b conservés');
-  assert.ok(previews.sandboxCounts(KEY, 0).extra > 0);
-  previews.resetSandbox(KEY, 0, { confirm: KEY });
+  assert.ok(previews.sandboxCounts(MON, 0).extra > 0);
+  previews.resetSandbox(MON, 0, { confirm: MON });
   assert.strictEqual(monuments.playerView(b, { nowMs: T0 }).monuments.find(m => m.id === pierre.id).progress.done, 0);
 });
 
 test('public (après GO) : portée réelle séparée, nouveau curseur sans rétro-crédit, dons réels non effaçables', () => {
   const u = newUser();
-  previews.updateSettings(KEY, { mode: 'private', privateAccounts: [u] });
+  both({ mode: 'private', privateAccounts: [u] });
   setAccepted(u, 10); saveMined(u, { pierre: 10 });
   setAccepted(u, 15); saveMined(u, { pierre: 15 });
   assert.strictEqual(monuments.stockOf('sandbox', u).pierre, 5);
-  previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: 'test #132' });
+  both({ mode: 'public', go: 'GO', note: 'test #132' });
   assert.deepStrictEqual(saveMined(u, { pierre: 15 }).started, true, 'nouvelle portée : aucun rétro-crédit');
+  assert.deepStrictEqual(realStock(u), {}, 'aucun transfert du stock de test vers le réel');
   setAccepted(u, 40); saveMined(u, { pierre: 40 });
   assert.deepStrictEqual(realStock(u), { pierre: 25 });
   // Monument encore « avant-première » : invisible en public
@@ -181,7 +184,7 @@ test('public (après GO) : portée réelle séparée, nouveau curseur sans rétr
   assert.throws(() => db.getDb().prepare('DELETE FROM inventory_ledger').run(), /ajout seul/);
   assert.throws(() => monuments.saveMonument(fer.id, { recipe: [{ item: 'pierre', qty: 10 }] }), e => e.code === 'below_given');
   assert.throws(() => monuments.deleteMonument(fer.id), e => e.code === 'has_real');
-  previews.updateSettings(KEY, { mode: 'off' });
+  both({ mode: 'off' });
 });
 
 test('admin : ajout, validations, suppression d\'un brouillon', () => {
@@ -201,6 +204,124 @@ test('admin : ajout, validations, suppression d\'un brouillon', () => {
   assert.deepStrictEqual(monuments.deleteMonument(m.id), { deleted: true });
   const acts = db.getDb().prepare('SELECT action FROM monument_audit WHERE monument_id = ? ORDER BY id').all(m.id).map(r => r.action);
   assert.deepStrictEqual(acts, ['create', 'update', 'delete']);
+});
+
+test('drapeaux séparés (16/12) : inventaire seul, monuments seuls, monuments en avant-première sur inventaire réel', () => {
+  const u = newUser(), lody = newUser();
+  previews.updateSettings(INV, { mode: 'public', go: 'GO', note: 'test séparation' });
+  previews.updateSettings(MON, { mode: 'off' });
+  // Inventaire public seul : collecte réelle, vue sans monuments, dons et journal refusés (404)
+  setAccepted(u, 5); saveMined(u, { pierre: 5 });
+  setAccepted(u, 9); assert.deepStrictEqual(saveMined(u, { pierre: 9 }).credited, { pierre: 4 });
+  const v = monuments.playerView(u, { nowMs: T0 });
+  assert.deepStrictEqual([v.scope, v.monumentsEnabled, v.monuments.length], ['real', false, 0]);
+  assert.deepStrictEqual(monuments.accessInfo(u), { inventory: true, monuments: false, sandbox: false });
+  const pid = monuments.allMonuments()[0].id;
+  assert.throws(() => monuments.contribute(u, pid, { item: 'pierre', qty: 1, requestId: rid() }, { nowMs: T0 }), e => e.status === 404);
+  assert.throws(() => monuments.history(u), e => e.status === 404);
+  // Monuments en avant-première pour lody, inventaire public : dons de TEST depuis le stock de test « monuments »,
+  // jamais depuis le vrai inventaire (aucun transfert dans un sens ou dans l'autre)
+  previews.updateSettings(MON, { mode: 'private', privateAccounts: [lody] });
+  setAccepted(lody, 6); saveMined(lody, { pierre: 6 });
+  setAccepted(lody, 10); saveMined(lody, { pierre: 10 });
+  assert.deepStrictEqual(realStock(lody), { pierre: 4 });
+  const lv = monuments.playerView(lody, { nowMs: T0 });
+  assert.deepStrictEqual([lv.scope, lv.monumentsEnabled, lv.monumentsSandbox], ['real', true, true]);
+  assert.deepStrictEqual(lv.monumentStock, {}, 'le stock réel ne sert pas aux dons de test');
+  assert.throws(() => monuments.contribute(lody, pid, { item: 'pierre', qty: 1, requestId: rid() }, { nowMs: T0 }), e => e.code === 'insufficient_stock');
+  previews.inject(MON, lody, 'pierre', 3);
+  monuments.contribute(lody, pid, { item: 'pierre', qty: 3, requestId: rid() }, { nowMs: T0 });
+  assert.deepStrictEqual(realStock(lody), { pierre: 4 }, 'vrai inventaire intact');
+  assert.strictEqual(db.getDb().prepare("SELECT COUNT(*) n FROM monument_contributions WHERE scope = 'real' AND user_id = ?").get(lody).n, 0);
+  assert.throws(() => monuments.playerView(u, { nowMs: T0 }).monuments.length ? null : monuments.contribute(u, pid, { item: 'pierre', qty: 1, requestId: rid() }), e => e.status === 404, 'un autre compte ne voit pas les monuments privés');
+  previews.resetSandbox(MON, lody, { confirm: MON });
+  // Monuments publics mais inventaire fermé : rien (les monuments exigent l'inventaire)
+  previews.updateSettings(INV, { mode: 'off' });
+  previews.updateSettings(MON, { mode: 'public', go: 'GO', note: 'test' });
+  assert.strictEqual(saveMined(u, { pierre: 9 }), null);
+  assert.throws(() => monuments.playerView(u), e => e.status === 404);
+  assert.deepStrictEqual(monuments.accessInfo(u), { inventory: false, monuments: false, sandbox: false });
+  assert.deepStrictEqual(realStock(u), { pierre: 4 }, 'stock réel conservé quand on ferme (aucune remise à zéro)');
+  // Publique + propre entrée de jeu : pas de bouton « 🧪 Aperçu » pour tout le monde
+  previews.updateSettings(INV, { mode: 'public', go: 'GO', note: 'test' });
+  assert.deepStrictEqual(previews.listFor(u), []);
+  both({ mode: 'off' });
+});
+
+test('tri par défaut : rareté décroissante, puis quantité ; même sauvegarde sur deux appareils = un seul crédit', () => {
+  const u = newUser();
+  previews.updateSettings(INV, { mode: 'public', go: 'GO', note: 'test tri' });
+  setAccepted(u, 1); saveMined(u, {});
+  setAccepted(u, 60);
+  saveMined(u, { terre_meuble: 30, pierre: 20, minerai_fer: 6, rubis: 4 });
+  // Deuxième appareil : il renvoie les mêmes compteurs (ou des compteurs plus anciens) → rien de plus
+  saveMined(u, { terre_meuble: 30, pierre: 20, minerai_fer: 6, rubis: 4 });
+  saveMined(u, { terre_meuble: 10, pierre: 5 });
+  const v = monuments.playerView(u, { nowMs: T0 });
+  assert.strictEqual(v.totalUnits, 60);
+  const rank = { commun: 0, 'peu-commun': 1, rare: 2, epique: 3, legendaire: 4 };
+  for (let i = 1; i < v.stock.length; i++) {
+    const a = v.stock[i - 1], b = v.stock[i];
+    assert.ok(rank[a.rarity] > rank[b.rarity] || (rank[a.rarity] === rank[b.rarity] && a.qty >= b.qty), `${a.item} avant ${b.item}`);
+  }
+  assert.strictEqual(v.stock[0].item, 'rubis');
+  const M = require('../public/js/monuments.js');
+  M._setSort('qty');
+  assert.deepStrictEqual(M._sorted(v.stock).map(x => x.item)[0], 'terre_meuble');
+  M._setSort('name');
+  const names = M._sorted(v.stock).map(x => x.item);
+  assert.deepStrictEqual(names, names.slice().sort());
+  M._setSort('rarity');
+  assert.deepStrictEqual(M._sorted(v.stock).map(x => x.item), v.stock.map(x => x.item));
+  previews.updateSettings(INV, { mode: 'off' });
+});
+
+test('décision du propriétaire (16/12) : publication unique des deux drapeaux et des 3 monuments, choix du panel respecté', () => {
+  const c = db.getDb();
+  const id = monuments.OWNER_DECISIONS[0].id;
+  // Les tests précédents ont touché aux drapeaux (panel) : la décision ne les écrase pas
+  let r = monuments.applyOwnerDecisions();
+  assert.strictEqual(r.length, 1);
+  assert.match(r[0].done.features.inventory, /inchangé/);
+  assert.strictEqual(previews.settings(INV).mode, 'off');
+  assert.deepStrictEqual(monuments.applyOwnerDecisions(), [], 'jamais rejouée');
+  // Base neuve (flags jamais touchés, monuments du seed) : tout devient public, une fois
+  c.prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(id);
+  c.prepare("DELETE FROM preview_features WHERE feature_key IN ('inventory', 'monuments')").run();
+  c.prepare("UPDATE monuments SET visibility = 'preview', updated_by = 'seed #132' WHERE slug LIKE 'noel-2026-%'").run();
+  // Annonce 🔜 Bientôt « Inventaire et monuments » (#121) publiée comme en production
+  const news = require('../server/news');
+  news.init();
+  const soon = news.applySoonDecisions(news.SOON_DECISIONS.slice(0, 1))[0];
+  assert.strictEqual(soon.outcome, 'applied');
+  r = monuments.applyOwnerDecisions();
+  assert.match(r[0].done.soon, /archivée/);
+  assert.strictEqual(c.prepare('SELECT status FROM news_items WHERE id = ?').get(soon.newsId).status, 'archived');
+  assert.deepStrictEqual(r[0].done.features, { inventory: 'public', monuments: 'public' });
+  assert.deepStrictEqual(Object.values(r[0].done.monuments), ['public', 'public', 'public']);
+  assert.strictEqual(previews.settings(INV).mode, 'public');
+  assert.strictEqual(previews.settings(MON).mode, 'public');
+  assert.match(previews.settings(INV).note, /GO public du propriétaire/);
+  for (const m of monuments.allMonuments().filter(x => x.slug.startsWith('noel-2026-'))) assert.strictEqual(m.visibility, 'public');
+  const u = newUser();
+  assert.deepStrictEqual(monuments.accessInfo(u), { inventory: true, monuments: true, sandbox: false });
+  // Premier passage après publication : curseur posé, AUCUN rétro-crédit des blocs déjà validés
+  setAccepted(u, 30);
+  badges.processSave(u, { stats: { minedByType: { pierre: 30 } } }, { nowMs: T0 });
+  assert.deepStrictEqual(monuments.processSave(u), { scope: 'real', credited: {}, started: true });
+  assert.deepStrictEqual(realStock(u), {});
+  assert.deepStrictEqual(monuments.applyOwnerDecisions(), []);
+  assert.strictEqual(c.prepare("SELECT COUNT(*) n FROM preview_audit WHERE action = 'settings' AND actor LIKE 'décision issue132%'").get().n, 2);
+  both({ mode: 'off' });
+});
+
+test('télémétrie de participation : réel uniquement', () => {
+  const t = monuments.telemetry({ nowMs: Date.now() });
+  assert.ok(t.inventory.collectors >= 1);
+  assert.ok(t.monuments.contributors >= 1, 'le don réel du test « public » est compté');
+  assert.ok(Array.isArray(t.monuments.byMonument));
+  const sandboxOnly = db.getDb().prepare("SELECT COUNT(DISTINCT user_id) n FROM monument_contributions WHERE scope = 'real'").get().n;
+  assert.strictEqual(t.monuments.contributors, sandboxOnly);
 });
 
 // ── Partie 2 : HTTP réel ───────────────────────────────────────────────────────
@@ -249,8 +370,15 @@ test('HTTP : accès par compte, dons concurrents, idempotence, reset isolé, ima
     assert.strictEqual((await lody('GET', '/api/monuments')).status, 404);
     assert.strictEqual((await guest('GET', '/api/monuments')).status, 401);
     assert.strictEqual((await guest('GET', '/api/admin/monuments')).status, 401);
-    let r = await admin('PUT', `/api/admin/previews/${KEY}`, { mode: 'private', privateAccounts: ['lody'] });
-    assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+    assert.deepStrictEqual((await lody('GET', '/api/monuments/access')).body, { inventory: false, monuments: false, sandbox: false });
+    assert.deepStrictEqual((await guest('GET', '/api/monuments/access')).body, { inventory: false, monuments: false, sandbox: false });
+    let r;
+    for (const k of [INV, MON]) {
+      r = await admin('PUT', `/api/admin/previews/${k}`, { mode: 'private', privateAccounts: ['lody'] });
+      assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+    }
+    assert.deepStrictEqual((await lody('GET', '/api/monuments/access')).body, { inventory: true, monuments: true, sandbox: true });
+    assert.deepStrictEqual((await other('GET', '/api/monuments/access')).body, { inventory: false, monuments: false, sandbox: false });
     const view = await lody('GET', '/api/monuments');
     assert.strictEqual(view.status, 200);
     assert.strictEqual(view.body.sandbox, true);
@@ -262,7 +390,7 @@ test('HTTP : accès par compte, dons concurrents, idempotence, reset isolé, ima
 
     const before = fingerprint(dbFile);
     const lodyId = (await admin('GET', '/api/admin/previews')).body.features[0].settings.privateIds[0];
-    r = await admin('POST', `/api/admin/previews/${KEY}/sandbox/${lodyId}/inject`, { item: 'pierre', qty: 100, note: 'test' });
+    r = await admin('POST', `/api/admin/previews/${INV}/sandbox/${lodyId}/inject`, { item: 'pierre', qty: 100, note: 'test' });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     // 25 dons de 7 en parallèle (175 demandés) pour 100 en stock et 140 de besoin : jamais négatif, jamais au-delà
     const res = await Promise.all(Array.from({ length: 25 }, () => lody('POST', `/api/monuments/${pid}/contribute`, { item: 'pierre', qty: 7, requestId: rid() })));
@@ -282,8 +410,10 @@ test('HTTP : accès par compte, dons concurrents, idempotence, reset isolé, ima
     const hist = await lody('GET', `/api/monuments/history?monument=${pid}`);
     assert.strictEqual(hist.body.mine.length, 15);
     // Reset du bac à sable de lody : dons et stock de test effacés, rien d'autre
-    r = await admin('POST', `/api/admin/previews/${KEY}/sandbox/${lodyId}/reset`, { confirm: KEY });
-    assert.strictEqual(r.status, 200);
+    for (const k of [INV, MON]) {
+      r = await admin('POST', `/api/admin/previews/${k}/sandbox/${lodyId}/reset`, { confirm: k });
+      assert.strictEqual(r.status, 200);
+    }
     v = (await lody('GET', '/api/monuments')).body;
     assert.deepStrictEqual([v.stock.length, v.monuments[0].progress.done], [0, 0]);
     assert.deepStrictEqual(fingerprint(dbFile), before, 'comptes, sauvegardes et classement intacts');

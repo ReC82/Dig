@@ -48,11 +48,22 @@ const ITEM_RE = /^[a-z0-9][a-z0-9_.:-]{0,47}$/;
  * catalogue de blocs publié (refus des autres). Les textes joueur (FR/EN/NL/ES) vivent côté client.
  */
 const FEATURES = {
-  inventory_monuments: {
-    label: 'Inventaire permanent et monuments de Noël',
+  // #132 : inventaire et monuments séparés (commentaire du propriétaire du 16/12/2026) pour pouvoir les ouvrir,
+  // fermer ou garder en avant-première indépendamment. `ownEntry` : une fois publique, la fonctionnalité a sa
+  // propre entrée dans le jeu (Collection → 🎒 Inventaire) et ne s'affiche plus dans la fiche « 🧪 Aperçu ».
+  inventory: {
+    label: 'Inventaire permanent des matériaux',
     ticket: 132,
     items: 'block',
-    description: 'Stock de matériaux et dons aux monuments, en bac à sable tant que la fonctionnalité n\'est pas publique.',
+    ownEntry: true,
+    description: 'Chaque bloc détruit validé par le serveur ajoute 1 matériau (sans rétro-crédit). Privé/pilote : stock de TEST (bac à sable) ; public : inventaire réel.',
+  },
+  monuments: {
+    label: 'Monuments communautaires (dons volontaires)',
+    ticket: 132,
+    items: 'block',
+    ownEntry: true,
+    description: 'Dons volontaires de matériaux aux monuments (rubrique 🎅 Monuments). Exige aussi l\'accès à l\'inventaire. Dons RÉELS seulement si inventaire ET monuments sont publics ; sinon dons de TEST.',
   },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
@@ -400,6 +411,8 @@ function listFor(userId) {
   const out = [];
   for (const k of Object.keys(FEATURES)) {
     const a = access(k, userId);
+    // Fonctionnalité publique avec sa propre entrée de jeu (#132) : pas de bouton « 🧪 Aperçu » pour tout le monde
+    if (a.allowed && a.reason === 'public' && FEATURES[k].ownEntry) continue;
     if (a.allowed) out.push({ key: k, ticket: FEATURES[k].ticket, mode: settings(k).mode, sandbox: a.sandbox, reason: a.reason });
   }
   return out;

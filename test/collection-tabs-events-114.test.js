@@ -254,7 +254,10 @@ test('page : trois onglets accessibles, Semaine par défaut, vues masquées vid�
   assert.match(main, /if \(_collTab !== 'relics'\) \{ grid\.innerHTML = ''; return; \}/);
   assert.match(main, /if \(_collTab !== 'events'\) \{ el\.innerHTML = ''; return; \}/);
   // Clavier : flèches, Début, Fin
-  assert.match(main, /ArrowRight: i \+ 1, ArrowLeft: i - 1, Home: 0, End: COLLECTION_TABS\.length - 1/);
+  // (#132 : la liste des onglets suit l'accès à l'inventaire, 4e onglet « 🎒 Inventaire » masqué sinon)
+  assert.match(main, /ArrowRight: i \+ 1, ArrowLeft: i - 1, Home: 0, End: tabs\.length - 1/);
+  assert.match(html, /id="coll-tab-inventory"[^>]*hidden/);
+  assert.match(html, /id="coll-panel-inventory"[^>]*hidden/);
   // Retour Android : le mois ouvert pousse une entrée d'historique, popstate le referme
   assert.match(main, /history\.pushState\(\{ digMonth: id \}, ''\)/);
   assert.match(main, /_closeEventMonth\(\{ fromPop: true \}\)/);

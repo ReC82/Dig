@@ -4745,6 +4745,9 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .coll-tab.is-active, .coll-tab[aria-selected="true"] { color: var(--text); border-color: rgba(245, 197, 24, 0.7); background: rgba(245, 197, 24, 0.12); }
 .coll-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 @media (max-width: 340px) { .coll-tab { font-size: 0.72rem; padding: 6px 2px; } }
+/* #132 : 4e onglet « 🎒 Inventaire » quand le serveur l'ouvre à ce compte — quatre touches égales sur une ligne */
+.coll-tabs.has-inv { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 400px) { .coll-tabs.has-inv .coll-tab { font-size: 0.72rem; padding: 4px 2px; } }
 .coll-panel[hidden] { display: none !important; }
 #coll-panel-events #events-panel { margin-bottom: 8px; }
 .relics-head { margin: 0 0 10px; }

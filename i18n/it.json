@@ -2865,6 +2865,13 @@
    "by": "claude-opus-5-5 (session #114, relu)",
    "at": "2026-12-06T19:57:28.165Z"
   },
+  "collection.tab_inventory": {
+   "text": "🎒 Inventario",
+   "src": "aac90bbe0f97",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #132, relu)",
+   "at": "2026-12-16T17:09:31.656Z"
+  },
   "collection.tab_relics": {
    "text": "✨ Reliquie",
    "src": "bca7071cf903",
