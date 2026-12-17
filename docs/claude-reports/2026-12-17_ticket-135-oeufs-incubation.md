@@ -8,7 +8,7 @@
 
 ### 1. État réel
 
-**@@ETAT@@**
+**Déployé en production (SHA 8de77ec, 17/12/2026 22:07 Bruxelles) — en attente de recette ; drop réel OFF jusqu'à tes publications dans le panel.**
 
 Rien ne change encore pour les joueurs : le drop réel reste **OFF** et la fiche Lithor est en **brouillon** (aucun œuf ne peut tomber avant que tu publies la fiche, ses visuels, l'édition et la probabilité dans le panel).
 
@@ -33,16 +33,26 @@ Schéma : **colonnes ajoutées seulement** (`creature_species` : `egg_image`, `b
 
 ### 3. SHA, branche et procédure de test
 
-- Branche `feature/135-oeufs-incubation`, commit `@@BRANCHSHA@@` ; `develop` : `@@DEVSHA@@`.
+- Branche `feature/135-oeufs-incubation`, commit `6e661a1` ; `develop` : `8de77ec (fusion --no-ff)`.
 - `npm test` → `test/creatures-135.test.js` : règle des blocs éligibles (249/250/251, coup final manuel, Auto-Dig, bloc mixte, ancien client, compteur revenu en arrière) ; drop OFF par défaut, publications GO (fiche, édition, drop), tous les inscrits / avant-première, joueur déjà au-delà sans rétro-drop, reset de saison, rafale, nouvelle époque, dernier exemplaire atomique, vue « découverte seule » sans incubateur, fenêtre vue une fois ; catalogue figé à la publication ; atelier (transport factice, aucun appel payant) : œuf refusé avant la créature, une génération à la fois, référence = créature validée, application au brouillon seulement.
 
 ### 4. Vérifications effectuées
 
-@@VERIF@@
+- `npm test` sans fichier de clé IA (`HOME=$(mktemp -d)`) : branche 13/13 pour le fichier du ticket ; `develop` fusionné **1572/1572** ; release au SHA exact `8de77ec` **1572/1572** (aucun nouveau passage).
+- Premier passage complet : 2 échecs dans des tests d'autres tickets (#74, #118) qui vérifient le texte exact de l'appel `handleBlockDestroyed` du clic ; corrigé en laissant cet appel inchangé (le compteur est incrémenté juste après) — mêmes règles, tests repassés.
+- Copie de la base de production démarrée avec la release (port 3122) : `/health` ok, version `8de77ec`, migration appliquée (fondatrice → Lithor 20 = 10/4/3/3, palier 250, brouillon ; Ambrelin masqué ; drop OFF), empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques**, `quick_check` ok ; copie supprimée.
+- Navigateur headless sur la production (390×844 et 1280×900) : module chargé, compteur `handFinalBlocks` présent, aucune erreur JavaScript.
+- Non vérifié : carte 🥚 du panel dans un vrai navigateur connecté admin (contrôlée par les tests de syntaxe/HTTP seulement), génération réelle d'image (aucune dépense sans ton clic), drop réel (OFF).
+- Données joueurs : aucune modification (colonnes ajoutées seulement ; aucune donnée réécrite hors édition/espèce de brouillon sans œuf réel).
 
 ### 5. Déploiement
 
-@@DEPLOY@@
+- **SHA déployé : `8de77ec`** (17/12 22:07, `scripts/deploy.sh` de la release ; `2b7beb3` → `8de77ec`, `npm ci` inutile, lock inchangé).
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261217-220724-pre-deploy-8de77ec.sqlite`.
+- Après : https://dig.lodygames.com et https://dig.lodylands.com → 200, `/api/version` = `1.0.0+8de77ec` ; journal sans erreur ; `quick_check` ok ; empreintes joueurs **identiques** à la sauvegarde pré-déploiement ; 0 œuf réel.
+- GitHub Actions : `develop` `8de77ec` → success (https://github.com/ReC82/Dig/actions/runs/50155274112) ; `main` `8de77ec` → en cours à la rédaction (https://github.com/ReC82/Dig/actions/runs/50157858871).
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 2b7beb3` + `sudo systemctl restart dig` (colonnes ajoutées seulement) ; ou simplement ne rien publier (drop OFF).
+- Changelog joueur : **aucune entrée** (rien de visible : drop OFF, fiche en brouillon) — ligne `Changelog-joueur: aucun (…)` dans le commit. Bientôt : l'annonce `oeufs-creatures` reste en place (chantier en cours, rien d'actif) ; elle sera livrée (`replacesSoon`) à l'activation du drop.
 
 ### 6. Test fonctionnel à faire par le propriétaire (≈ 10 min)
 
