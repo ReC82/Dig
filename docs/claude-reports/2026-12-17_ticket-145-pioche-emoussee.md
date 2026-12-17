@@ -129,3 +129,22 @@ Aucune autre décision nécessaire pour ce correctif.
 
 - Décision 1 ci-dessus, puis réglage du panel (🔋 Pioche à charges → Seuil de reprise), sans code. Classement : Après lancement si l'affichage suffit, sinon à trancher avant le MVP.
 - Signalé hors périmètre : sur une première visite sans langue choisie, `init()` s'arrête au choix de la langue, et les minuteries du jeu ne démarrent qu'ensuite. C'est voulu, mais à connaître pour les tests automatisés.
+
+---
+
+## Mise à jour du 17/12/2026 (soir) — décision du propriétaire reçue
+
+**État réel** : correctif d'affichage déployé en production (93a87e5) — **toujours en attente de recette**. Option (b) **validée mais planifiée plus tard**, rien de modifié dans cette session.
+
+Décision du propriétaire (commentaire du 17/12, 16:59 UTC) : **option (b), puissance normale dès 1 charge disponible**, à traiter en **priorité secondaire**, après la boutique #134, les runes #144, les bombes #146 et les premiers œufs #135, sans interrompre ces chantiers. À livrer avec : réglage du panel, tests zéro charge / 1 charge, hors ligne, automatique / manuel, recharges en pièces, non-régression anti-bot, coordination avec #129, déploiement après tests complets.
+
+Conséquence : ticket remis en file avec dépendances `134,144,146,135`. Aucun code, aucun réglage, aucune donnée modifiés dans cette session.
+
+Préparation (constat technique pour la session suivante) :
+- Le panel accepte déjà `resumeThreshold = 0` (bornes `[0, 0.5]`, `server/pickaxeCharges.js`).
+- Le seuil réel est calculé avec `Math.max(1, Math.ceil(seuil × capacité))` (par exemple `server/souvenirEffects.js`, simulateur) : un seuil 0 donne donc « dès 1 charge ». Il faudra vérifier que **tous** les calculs (serveur, client, fiche HUD, compte à rebours, boutique) suivent la même règle, puis ajouter les tests demandés avant de passer le réglage à 0 en production.
+- Le changement sera visible par les joueurs : il faudra une entrée de changelog joueur (`kind: "fix"` ou `"feature"`) au moment de l'activation. Pas d'annonce « Bientôt » pour l'instant : le chantier n'a pas démarré (à ajouter quand il démarre).
+
+Classement : **Après lancement** (l'affichage corrigé suffit pour jouer ; la règle change ensuite).
+
+Décisions demandées au propriétaire : aucune.
