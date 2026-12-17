@@ -230,6 +230,18 @@ const OWNER_DECISIONS = [
     patch: { duplicates_enabled: 1, dup_default_factor_pm: 50, dup_default_max_copies: 3 },
     note: 'Décision du propriétaire #93 (04/12/2026) : doubles des souvenirs mensuels ON, facteur 0,05, 3 exemplaires au plus',
   },
+  // #93, décision du propriétaire du 17/12/2026 11:41 UTC (issuecomment-7804764296) : Dig est une plateforme unique de
+  // bêta/test ; pour ce chantier déjà autorisé, plus de GO public distinct — après tests verts, déployer ET activer pour
+  // tous les testeurs inscrits (invités exclus par tradeAccess). Seul `trades_enabled` passe à 1 : conditions anti-abus
+  // inchangées (7 j, 500 blocs validés, 5 en attente, 10 par 24 h, 48 h — barème non arbitré, rien n'est assoupli),
+  // doubles et bonus par type inchangés. Ignorée si l'arrêt d'urgence est actif ou si le panel a déjà changé l'état.
+  // Arrêt : admin ✨ Micro-bonus → 🔄 Échanges → arrêt d'urgence (libère les doubles réservés, aucun objet supprimé).
+  {
+    id: 'issue93-trades-public-2026-12-17',
+    expected: { trades_enabled: 0, trades_stop: 0 },
+    patch: { trades_enabled: 1 },
+    note: 'Décision du propriétaire #93 (17/12/2026) : échanges de souvenirs ouverts à tous les joueurs inscrits pendant la bêta, conditions anti-abus inchangées',
+  },
 ];
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {

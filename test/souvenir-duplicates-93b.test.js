@@ -62,6 +62,7 @@ function scheduled(id, testers, items) {
 const ALWAYS = () => 0;
 const NEVER = () => 0.999999;
 const qty = (u, e, i) => inv.inventory(u).items[`${e}/${i}`]?.qty ?? 0;
+const DUP_DECISION = inv.OWNER_DECISIONS.filter(d => d.id === 'issue93-duplicates-on-2026-12-04');
 const resetDecision = () => db.getDb().prepare("DELETE FROM admin_config_decisions WHERE id LIKE 'issue93-%'").run();
 
 test.before(() => {
@@ -82,7 +83,7 @@ test.after(() => {
 test('décision du 04/12 : appliquée une fois, journalisée, jamais rejouée après un arrêt d\'urgence', () => {
   assert.strictEqual(inv.settings().duplicates_enabled, 0, 'base neuve : OFF');
   assert.strictEqual(inv.dupPlanFor('x'), null);
-  assert.deepStrictEqual(inv.applyOwnerDecisions(), [{ id: 'issue93-duplicates-on-2026-12-04', outcome: 'applied' }]);
+  assert.deepStrictEqual(inv.applyOwnerDecisions(DUP_DECISION), [{ id: 'issue93-duplicates-on-2026-12-04', outcome: 'applied' }]);
   const s = inv.settings();
   assert.strictEqual(s.duplicates_enabled, 1);
   assert.strictEqual(s.dup_default_factor_pm, 50);
@@ -93,12 +94,12 @@ test('décision du 04/12 : appliquée une fois, journalisée, jamais rejouée ap
   assert.strictEqual(row.outcome, 'applied');
   // Arrêt d'urgence depuis le panel, puis redémarrage : la décision n'est pas rejouée
   inv.updateSettings({ duplicates_enabled: 0 });
-  assert.deepStrictEqual(inv.applyOwnerDecisions(), []);
+  assert.deepStrictEqual(inv.applyOwnerDecisions(DUP_DECISION), []);
   assert.strictEqual(inv.settings().duplicates_enabled, 0);
   // Base où le panel a déjà changé le barème : décision ignorée (skipped), rien n'est forcé
   resetDecision();
   inv.updateSettings({ dup_default_factor_pm: 20 });
-  assert.deepStrictEqual(inv.applyOwnerDecisions(), [{ id: 'issue93-duplicates-on-2026-12-04', outcome: 'skipped' }]);
+  assert.deepStrictEqual(inv.applyOwnerDecisions(DUP_DECISION), [{ id: 'issue93-duplicates-on-2026-12-04', outcome: 'skipped' }]);
   assert.strictEqual(inv.settings().duplicates_enabled, 0);
   assert.strictEqual(inv.settings().dup_default_factor_pm, 20);
   // Hausse du barème : confirmation explicite exigée ; baisse : toujours permise
