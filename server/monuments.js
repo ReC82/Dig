@@ -415,12 +415,26 @@ function processSave(userId) {
     if (!cur) return { scope, credited: {}, started: true };   // premier passage : aucun rétro-crédit
     let prev = {};
     try { prev = JSON.parse(cur.counts) || {}; } catch (_) { prev = {}; }
-    const credited = {};
+    let deltas = {};
     for (const [id, n] of Object.entries(counts)) {
       const d = n - (prev[id] ?? 0);
-      if (d > 0 && _isMaterial(id)) { _adjust(scope, userId, id, d, { kind: 'mined' }); credited[id] = d; }
+      if (d > 0 && _isMaterial(id)) deltas[id] = d;
     }
-    return { scope, credited };
+    // Runes de transmutation (#144) : un effet actif remplace des blocs ordinaires par le matériau choisi, dans CETTE
+    // transaction (point de sauvegarde : une erreur de rune n'empêche jamais le crédit ordinaire).
+    let rune = null;
+    if (Object.keys(deltas).length) {
+      try { rune = db.runTransaction(() => require('./runes').convertCredits(scope, userId, deltas)); }
+      catch (err) { console.error('[inventaire] runes', err.message); rune = null; }
+      if (rune) deltas = rune.deltas;
+    }
+    const credited = {};
+    for (const [id, d] of Object.entries(deltas)) { _adjust(scope, userId, id, d, { kind: 'mined' }); credited[id] = d; }
+    if (rune && rune.credit) {
+      _adjust(scope, userId, rune.credit.item, rune.credit.qty, { kind: 'rune', ref: rune.credit.ref });
+      credited[rune.credit.item] = (credited[rune.credit.item] ?? 0) + rune.credit.qty;
+    }
+    return { scope, credited, ...(rune && rune.effectId ? { rune: { effectId: rune.effectId, item: rune.credit?.item ?? null, qty: rune.credit?.qty ?? 0, remaining: rune.remaining } } : {}) };
   });
 }
 

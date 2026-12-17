@@ -731,6 +731,9 @@ function renderBlock() {
   const skin = GameState.monetization.pickaxeSkin;
   if (skin) elBlock.classList.add(`skin-${skin}`);
 
+  // Rune active (#144) : ce bloc sera transformé (prévision) + compteur sous le bloc
+  _renderRuneHud();
+
   // HP
   const ratio = Blocks.hpRatio();
   elHpBar.style.width  = `${(ratio * 100).toFixed(1)}%`;
@@ -2253,6 +2256,11 @@ async function _loadInventoryAccess() {
   if (!a.inventory && _collTab === 'inventory') _setCollectionTab('week');
   // #134 : boutique communautaire chargée tôt (raccourcis « 🛒 Acheter » du village et des monuments)
   if (_account && a.inventory && typeof DigMatShop !== 'undefined') DigMatShop.access(_apiFetch).catch(() => {});
+  // #144 : runes — effet actif chargé tôt pour le compteur sous le bloc
+  if (_account && a.inventory && typeof DigRunes !== 'undefined') {
+    DigRunes.setDeps({ api: _apiFetch, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud });
+    DigRunes.load().then(_renderRuneHud).catch(() => {});
+  }
   _loadTradesAccess();
 }
 
@@ -3931,12 +3939,15 @@ async function _pushSave(retry) {
   const data = JSON.parse(raw);
   _lastSentSaveTime = data.lastSaveTime ?? null;
   const tele = _teleSnapshot();
+  const runeSnap = typeof DigRunes !== 'undefined' ? DigRunes.snapshot() : 0;   // #144 : blocs prévus inclus dans cet envoi
   let res;
   try {
     res = await _apiFetch('POST', '/api/me/save', { data, baseRevision: _baseRevision(), telemetry: _telePayload(tele), controllerId: _tabId });
   } catch (_) { return 'error'; }
   if (res.ok) {
     _teleConsume(tele);
+    // Runes (#144) : état serveur de l'effet actif (compteur sous le bloc)
+    if (typeof DigRunes !== 'undefined' && 'runes' in res.data) DigRunes.onSaveState(res.data.runes, runeSnap);
     _setCloudMeta(res.data.revision);
     // Défi / suspension du minage manuel décidés par le serveur (#25 lot C, mode Appliqué seulement)
     if ('antibot' in res.data && typeof AntibotGate !== 'undefined') {
@@ -6962,12 +6973,17 @@ function renderShop() {
     </div>
     <nav class="shop-cats" id="shop-cats" aria-label="${escapeHtml(t('ui.view_shop'))}" hidden>
       <a href="#shop-materials-anchor" data-shop-cat="shop-materials-anchor">🧱 ${escapeHtml(DigMatShop.tr('title'))}</a>
+      <a href="#shop-runes-anchor" data-shop-cat="shop-runes-anchor" id="shop-cat-runes" hidden>🔮 ${escapeHtml(DigRunes.tr('title'))}</a>
       <a href="#shop-gems-anchor" data-shop-cat="shop-gems-anchor">${escapeHtml(t('shop.section_gems'))}</a>
       <a href="#shop-boosts-anchor" data-shop-cat="shop-boosts-anchor">${escapeHtml(t('shop.section_boosts'))}</a>
     </nav>
     <section id="shop-mat-section" hidden>
       <div class="section-divider" id="shop-materials-anchor"><span>🧱 ${escapeHtml(DigMatShop.tr('title'))}</span></div>
       <div id="shop-materials"></div>
+    </section>
+    <section id="shop-runes-section" hidden>
+      <div class="section-divider" id="shop-runes-anchor"><span>🔮 ${escapeHtml(DigRunes.tr('title'))}</span></div>
+      <div id="shop-runes"></div>
     </section>
     ${_shopGuideHtml('gems')}
     <div class="section-divider" id="shop-gems-anchor"><span>${UiIcons.lead('gemmes', t('shop.section_gems'))}</span></div>
@@ -6990,6 +7006,73 @@ function renderShop() {
   container.querySelector('[data-fragpack-buy]')?.addEventListener('click', _buyFragmentPack);
   _refreshFragmentPack();
   _renderMaterialShop(container);
+  _renderRuneShop(container);
+}
+
+// ── Runes de transmutation (#144) ───────────────────────────────────────────────
+// Rayon affiché seulement si le serveur ouvre les runes à ce compte. Le serveur décide et compte les blocs transformés ;
+// le client affiche une prévision (bloc entouré, compteur sous le bloc) recalée à chaque sauvegarde.
+let _runeShopFocus = false;
+function _renderRuneShop(container) {
+  const sec = container.querySelector('#shop-runes-section');
+  if (!_account || typeof DigRunes === 'undefined' || !sec) return;
+  DigRunes.access(_apiFetch).then(ok => {
+    if (!ok || !sec.isConnected) return;
+    sec.hidden = false;
+    const cats = container.querySelector('#shop-cats'); if (cats) cats.hidden = false;
+    const link = container.querySelector('#shop-cat-runes'); if (link) link.hidden = false;
+    DigRunes.render(container.querySelector('#shop-runes'), { api: _apiFetch, buyer: _buyRune, activator: _activateRune, coins: () => GameState.coinsCents,
+      notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud }).then(() => {
+      if (_runeShopFocus) { _runeShopFocus = false; document.getElementById('shop-runes-anchor')?.scrollIntoView({ block: 'start' }); }
+    });
+  });
+}
+
+/** Achat de runes : sauvegarde envoyée d'abord (solde serveur à jour), main de jeu, puis débit local du montant facturé. */
+async function _buyRune(body) {
+  if (!_account) return { ok: false, status: 401, data: null };
+  Save.save();
+  await _syncToCloud();
+  const r = await _apiFetch('POST', '/api/runes/buy', { ...body, controllerId: _tabId });
+  if (!r.ok) {
+    if (r.status === 409 && r.data?.notController) { _lockPlay(r.data.adminReset ? 'reset' : 'device'); return { ...r, handled: true }; }
+    return r;
+  }
+  const d = r.data || {};
+  if (!d.sandbox && Number.isSafeInteger(d.totalCents)) {
+    if (d.duplicate) _applyServerCoins(d);
+    else GameState.coinsCents = Math.max(0, GameState.coinsCents - d.totalCents);
+    if (d.revision) _setCloudMeta(d.revision);
+    renderStats();
+    Save.save();
+  }
+  return r;
+}
+
+/** Activation : sauvegarde envoyée d'abord (blocs déjà cassés jamais transformés) ; le bloc affiché n'est pas transformé. */
+async function _activateRune(body) {
+  if (!_account) return { ok: false, status: 401, data: null };
+  Save.save();
+  await _syncToCloud();
+  const cur = Blocks.current;
+  const t = cur && Blocks.byId(body.item);
+  let skipCurrent = false;
+  if (cur && t) {
+    const id = Blocks.idOf(cur.type);
+    skipCurrent = !!id && id !== body.item && !cur.type.isChest && !cur.type.festive && !cur.festiveId && !String(id).startsWith('festif_');
+  }
+  const r = await _apiFetch('POST', '/api/runes/activate', { ...body, skipCurrent, controllerId: _tabId });
+  if (!r.ok && r.status === 409 && r.data?.notController) { _lockPlay(r.data.adminReset ? 'reset' : 'device'); return { ...r, handled: true }; }
+  if (r.ok && cur && skipCurrent && !r.data?.duplicate) cur.runeSkip = true;
+  if (r.ok) renderBlock();
+  return r;
+}
+
+function _renderRuneHud() {
+  const hud = document.getElementById('rune-hud');
+  if (typeof DigRunes === 'undefined') return;
+  if (hud) DigRunes.renderHud(hud);
+  if (elBlock) elBlock.classList.toggle('rune-charged', DigRunes.willTransform(Blocks.current));
 }
 
 // ── Boutique communautaire des matériaux (#134, 17/12) ──────────────────────────
@@ -7422,6 +7505,11 @@ document.getElementById('btn-pick-refill').addEventListener('click', () => {
   switchView('shop');
   document.getElementById('shop-pickaxe')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+// Compteur de rune (#144) : ouvre la Boutique sur le rayon 🔮 Runes
+document.getElementById('rune-hud')?.addEventListener('click', () => {
+  _runeShopFocus = true;
+  if (typeof _toggleHeaderView === 'function' && !isViewActive('shop')) _toggleHeaderView('shop'); else switchView('shop');
+});
 
 /** Section « Pioche et entretien » de la boutique (remplace les skins de pioche, #71). */
 function _pickaxeShopHtml() {
@@ -7596,6 +7684,8 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   // Compteur cumulé par type pour les badges (#38) : le serveur ne crédite que l'écart, borné
   const minedId = Blocks.idOf(type);
   if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
+  // Rune active (#144) : prévision locale (le serveur transforme le matériau rangé à la sauvegarde)
+  if (typeof DigRunes !== 'undefined') DigRunes.noteBroken(Blocks.current);
 
   GameState.nextDepth();
   spawnParticles(type.accent);

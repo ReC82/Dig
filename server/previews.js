@@ -115,6 +115,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Collection → 🎒 Inventaire → 🥚 Objets spéciaux / 🦎 Créatures. Privé/pilote : œufs de TEST (rubrique 🥚 Créatures du panel), incubateur de test, charbon de test (injecter « charbon »). Public : incubateur à construire dans Mon village, charbon de l\'inventaire réel. Drop réel : interrupteur séparé (GO).',
   },
+  // #144 : runes de transmutation (GO du propriétaire du 17/12/2026). Exige aussi l'inventaire. Réel seulement si inventaire ET
+  // runes sont publics ; sinon runes de TEST (aucune pièce, matériaux transformés versés dans un stock de TEST).
+  runes: {
+    label: 'Runes de transmutation (consommables de minage)',
+    ticket: 144,
+    items: 'block',
+    ownEntry: true,
+    description: 'Boutique → 🔮 Runes : rune achetée en pièces, activée volontairement, transforme les 10 prochains blocs ordinaires validés en matériau choisi (PV, pièces et profondeur inchangés). Barème 🎅 Monuments → 🔮 Runes. Exige l\'inventaire. Réel seulement si inventaire ET runes sont publics ; sinon TEST sans pièce.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

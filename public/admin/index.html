@@ -3871,6 +3871,27 @@
       <details class="mb-fold"><summary>Dernières ventes (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Matériau</th><th>Qté</th><th>Prix unit.</th><th>Total</th><th>Stock après</th></tr></thead><tbody id="ms-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="ms-audit"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="rn-card">
+      <!-- #144 : runes de transmutation — drapeau « runes » (🧪 Avant-premières), indépendant ; barème provisoire réglable ici. -->
+      <h3 class="overview-card-title">🔮 Runes de transmutation</h3>
+      <p class="muted" style="font-size:0.85rem">Consommable acheté en pièces (Boutique → 🔮 Runes), rangé dans un stock personnel, activé volontairement : les <strong>10 prochains blocs ordinaires validés</strong> deviennent le matériau choisi dans l'inventaire (PV, pièces, profondeur et classement inchangés ; coffres, blocs festifs, trouvailles et bloc entamé jamais remplacés). Une seule rune active à la fois, aucune minuterie ni perte hors ligne. Rune disponible seulement pour un matériau déjà miné par le joueur. Pas de revente ni d'échange de runes. Prix toujours supérieur à la revente des matériaux obtenus (vérifié par le serveur). Ouvrir, fermer ou passer en privé : drapeau <code>runes</code> dans 🧪 Avant-premières.</p>
+      <p id="rn-status" class="contest-banner"></p>
+      <p id="rn-telemetry" class="muted" style="font-size:0.85rem"></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>% de la récompense de base par bloc<br><input type="number" id="rn-pct" min="0.01" max="10000" step="0.01" style="width:7em"></label>
+        <label>Prix plancher (pièces)<br><input type="number" id="rn-min" min="1" step="1" style="width:7em"></label>
+        <label>Blocs par rune (nouveaux effets)<br><input type="number" id="rn-blocks" min="1" max="100" step="1" style="width:6em"></label>
+        <label>× commun<br><input type="number" id="rn-mult-commun" min="0.01" step="0.01" style="width:5em"></label>
+        <label>× peu commun<br><input type="number" id="rn-mult-peu-commun" min="0.01" step="0.01" style="width:5em"></label>
+        <label>× rare<br><input type="number" id="rn-mult-rare" min="0.01" step="0.01" style="width:5em"></label>
+        <label>× épique<br><input type="number" id="rn-mult-epique" min="0.01" step="0.01" style="width:5em"></label>
+        <label>× légendaire<br><input type="number" id="rn-mult-legendaire" min="0.01" step="0.01" style="width:5em"></label>
+      </div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Matériau</th><th>Rareté</th><th>Récompense de base</th><th>Prix barème</th><th>Prix propre (pièces, vide = barème)</th><th>En vente</th><th>Prix appliqué</th></tr></thead><tbody id="rn-prices"></tbody></table></div>
+      <p id="rn-msg" class="hidden"></p>
+      <button type="button" class="btn btn-primary" id="rn-save">Enregistrer le barème des runes</button>
+      <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="rn-audit"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="vil-card">
       <!-- #136 : Mon village — drapeau « village » (🧪 Avant-premières), indépendant ; barème provisoire réglable ici. -->
       <h3 class="overview-card-title">🏡 Mon village</h3>
@@ -4536,6 +4557,7 @@
 <script src="vip-admin.js"></script>
 <script src="monuments-admin.js"></script>
 <script src="material-sale-admin.js"></script>
+<script src="runes-admin.js"></script>
 <script src="village-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
