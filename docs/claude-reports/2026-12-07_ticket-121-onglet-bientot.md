@@ -117,3 +117,127 @@ Aucune décision nécessaire. Facultatif : remplacer le tutoiement par ton « vo
 ## 8. Reste à réaliser (Après lancement)
 - Téléversement d'image directement dans la fiche (aujourd'hui : adresse ou fichier déjà présent dans le jeu).
 - L'inventaire (#52) et les monuments (#82) restent des idées futures : l'annonce ne promet rien de plus.
+
+---
+
+# Mise à jour du 17/12/2026 — Bientôt tenu à jour (ton retour du 17/12, 16:38)
+
+## 1. État réel
+
+**Déployé en production (SHA `33cfb75`) le 17/12 à 18:25 (Bruxelles) — en attente de ta recette.**
+
+Classement : **Après lancement** (communication avec les testeurs). Rien ne bloque le MVP.
+
+## 2. Ce qui a changé
+
+### Six annonces dans 🔜 Bientôt (en ligne)
+Elles s'affichent dans ton ordre, en FR, EN, NL et ES, au tutoiement. Elles n'ont ni date, ni prix, ni quantité, ni nom provisoire.
+
+| # | Annonce (FR) | Chantier |
+|---|---|---|
+| 70 | 🃏 Tes objets en cartes à collectionner | #137 |
+| 71 | 🛒 Une boutique plus complète (rayons, ressources pour compléter l'inventaire) | #134, boutique de ressources |
+| 72 | 🔮 Des runes pour orienter ton minage | #144 |
+| 73 | 💣 Bombes spécialisées (« tes bombes actuelles restent comme elles sont ») | #146 |
+| 74 | 🥚 Œufs fossilisés et créatures anciennes (œuf dans l'ambre, incubateur, patience) | #135 |
+| 75 | 🏘️ Ton village va grandir (nouveaux bâtiments) | #136, évolutions |
+
+Ce que les textes ne révèlent pas :
+- ni le nom de la créature, ni la profondeur de 250 m, ni les quotas, ni l'édition fondatrice ;
+- ni les prix des runes et des bombes, ni le « 10 blocs » des runes ;
+- ni l'agriculture du village.
+
+Comme les autres annonces Bientôt, elles n'allument pas la pastille et n'ouvrent aucune fenêtre. Tu peux les modifier, les réordonner ou les archiver dans le panel (📰 Actualités → filtre 🔜 Bientôt).
+
+### Passage automatique de Bientôt à Nouveautés
+Chaque annonce a maintenant une clé interne :
+
+| Clé | Annonce |
+|---|---|
+| `cartes-collection` | 🃏 Cartes à collectionner |
+| `boutique-ressources` | 🛒 Boutique plus complète |
+| `runes` | 🔮 Runes |
+| `bombes-specialisees` | 💣 Bombes spécialisées |
+| `oeufs-creatures` | 🥚 Œufs et créatures |
+| `village-evolutions` | 🏘️ Village qui grandit |
+
+Quand un ticket livre réellement la fonctionnalité, son entrée du changelog joueur indique `"replacesSoon": "<clé>"`. Dès que la nouveauté ✨ est publiée, l'annonce Bientôt est **archivée automatiquement**, jamais supprimée. La nouveauté est publiée 10 minutes après la mise en service, ou à sa date de disponibilité.
+
+Ce que ça garantit :
+- une avant-première privée ou une fonctionnalité derrière un drapeau OFF reste dans Bientôt ;
+- une clé inconnue fait échouer le contrôle du changelog en CI ;
+- une annonce dont la fonctionnalité est déjà livrée n'est jamais publiée comme « à venir ».
+
+### Règle durable pour les sessions suivantes
+`CLAUDE.md` contient maintenant la section « Onglet 🔜 Bientôt tenu à jour à chaque livraison ». Le README du changelog explique comment faire. À chaque ticket :
+- si la fonctionnalité autorisée n'a pas encore d'annonce, en ajouter une ;
+- à la livraison réelle, ajouter `replacesSoon` dans l'entrée du changelog ;
+- en cas d'activation plus tard depuis le panel, utiliser « ✅ Livré → Nouveautés » ou « Archiver » ;
+- citer l'annonce dans le rapport.
+
+## 3. Audit duels (#126) et échanges (#93)
+Ces deux fonctionnalités sont **disponibles**. Elles ne sont **pas** dans Bientôt, et c'est correct.
+
+- **Duels** (#126) :
+  - le drapeau serveur `pvp_mode` est sur `on` ;
+  - 2 duels ont déjà été joués (16/12 et 17/12) ;
+  - la nouveauté ✨ « Nouveau : les duels ⚔️ » est publiée ;
+  - l'ancienne annonce Bientôt « Duels PvP » (n° 59) est archivée.
+- **Échanges de souvenirs** (#93) :
+  - `trades_enabled` = 1 depuis le 17/12 à 13:11 ;
+  - conditions : compte de 1 jour minimum et 200 blocs ;
+  - la nouveauté ✨ « échange tes souvenirs en double » est publiée ;
+  - aucun échange n'a encore eu lieu.
+- **Déjà disponibles, donc absentes de Bientôt** : inventaire, monuments, revente de matériaux et Mon village (drapeaux `public`). L'ancienne annonce « Inventaire et monuments » (n° 56) est archivée.
+- **Œufs et créatures** : avant-première privée (compte propriétaire seulement), drop réel OFF. Ils restent donc annoncés dans Bientôt.
+
+## 4. SHA, branche et tests
+- Branche `feature/121-bientot-maj` (commit `82ad214`). L'ancienne branche `feature/121-bientot` était déjà fusionnée.
+- **SHA sur `develop` = SHA déployé : `33cfb75`.**
+- `test/news-soon-maj-121.test.js` (5 tests) vérifie :
+  - les 6 clés et les 4 langues ; aucun chiffre, aucune date, aucun nom provisoire, ni duels ni échanges ;
+  - la publication unique, dans l'ordre, sans pastille ; une annonce archivée n'est jamais recréée ;
+  - la validation de `replacesSoon` ;
+  - l'archivage à la publication de la nouveauté, et pas avant ;
+  - une décision ignorée si la fonctionnalité est déjà livrée.
+- Non-régression : tests Bientôt #121 et #126, `whats-new*`, `news`, `inventory-monuments-132`.
+- **Suite complète** :
+  - 1544/1544 dans le worktree ;
+  - **1544/1544 dans la release au SHA exact, sans fichier de clé IA** (`HOME=$(mktemp -d) npm test`).
+- **Copie de la base de production** (serveur de la release sur le port 3122) :
+  - les 6 annonces ont été publiées (n° 70 à 75) ;
+  - empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` **identiques** ;
+  - `quick_check` ok ; copie supprimée.
+- **Navigateur** (Chromium, sur la copie) : onglet « 🔜 Bientôt (6) » en mobile 390×844 (FR) et en PC 1280×900 (ES), aucune erreur.
+- **GitHub Actions** : voir le commentaire du ticket. Le résultat y est indiqué séparément.
+
+## 5. Données et déploiement
+- Aucune migration : seules 6 lignes ont été ajoutées à `news_items`, et 6 décisions dans `admin_config_decisions`.
+- Aucune donnée joueur n'est touchée. Empreintes de production identiques avant et après le déploiement.
+- `93a87e5` → **`33cfb75`** avec `scripts/deploy.sh` (script de la release).
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261217-182540-pre-deploy-33cfb75.sqlite`.
+- Vérifications :
+  - les 2 domaines répondent 200, version `1.0.0+33cfb75` ;
+  - le journal montre seulement les 6 publications ;
+  - `quick_check` ok.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 93a87e5`, puis `sudo systemctl restart dig`. Les annonces n° 70 à 75 restent dans Bientôt (catégorie connue de l'ancien code). Pour les retirer, archive-les dans le panel.
+- Changelog joueur : **aucune entrée**. Les annonces Bientôt sont elles-mêmes le contenu visible, sans pastille par ta décision. Commit : `Changelog-joueur: aucun (…)`.
+
+### Test fonctionnel à faire (≈ 3 min)
+1. **Jeu** (Ctrl+F5), sur téléphone : 🔔 → **🔜 Bientôt (6)**. Attendu : les 6 annonces dans l'ordre cartes, boutique, runes, bombes, œufs, village, avec « Lire la suite », sans date ni prix.
+2. Change la langue (EN, NL, ES). Attendu : l'onglet devient Soon, Op komst ou Pronto, et les textes sont traduits.
+3. Vérifie que **Duels** et **Échanges** sont dans ✨ Nouveautés, et pas dans Bientôt.
+4. Facultatif, dans le panel : 📰 Actualités → filtre 🔜 Bientôt. Retouche un texte ou l'ordre si tu le souhaites.
+
+## 6. Choix techniques faits seul
+- **Décision unique au démarrage**, comme les annonces n° 56 et n° 59, plutôt qu'une saisie dans la base de production. C'est traçable et jamais rejoué : une annonce archivée ne revient pas.
+- Pour #134, l'annonce parle de la « boutique plus complète » avec des ressources. La revente de matériaux, elle, est déjà active.
+- **Archivage, et non « Livré → Nouveautés »**, quand le changelog livre la fonctionnalité : la nouveauté ✨ existe déjà, il n'y a donc pas de doublon.
+- Ordre 10 à 15 : les nouvelles annonces passent après les anciennes (archivées). Les tests existants restent valables.
+
+## 7. Décisions demandées au propriétaire
+Aucune décision nécessaire. Facultatif : relire les 6 textes. Ils sont modifiables dans le panel, et le passage automatique continue de fonctionner.
+
+## 8. Reste à réaliser (Après lancement)
+- Les sessions qui livrent #137, #134, #144, #146, #135 et #136 devront ajouter `replacesSoon` à leur entrée du changelog. La règle est dans `CLAUDE.md`.
+- Pour une fonctionnalité activée plus tard depuis le panel (par exemple le drop réel des œufs), le passage n'est pas automatique : « Livré → Nouveautés » ou « Archiver » à la main.
