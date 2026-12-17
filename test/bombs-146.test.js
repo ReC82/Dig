@@ -159,6 +159,46 @@ test('utilisation : bloc compatible détruit côté serveur (1 bombe), aucune pi
   assert.throws(() => db.getDb().prepare('UPDATE bomb_uses SET depth = 1').run(), /ajout seul/);
 });
 
+test('recette 17/12 : préférence « Ne plus me demander de confirmer » par compte, réactivable ; aucun effet sur stock ni pièces', () => {
+  const u = player({ cents: 1_000_000 });
+  const other = player();
+  bombs.buy(u, { item: 'bombe_roche', qty: 1, unitCents: price('bombe_roche'), requestId: rid() });
+  const s0 = JSON.stringify([saveOf(u), stock(u)]);
+  assert.deepStrictEqual(bombs.playerView(u).prefs, { confirm: true }, 'confirmation par défaut');
+  assert.deepStrictEqual(bombs.setPrefs(u, { confirm: false }), { confirm: false });
+  assert.deepStrictEqual([bombs.playerView(u).prefs, bombs.playerView(other).prefs], [{ confirm: false }, { confirm: true }], 'par compte');
+  assert.deepStrictEqual(bombs.setPrefs(u, { confirm: true }), { confirm: true }, 'réactivable (Paramètres)');
+  err(() => bombs.setPrefs(u, { confirm: 'non' }), 'bad_prefs');
+  err(() => bombs.setPrefs(u, {}), 'bad_prefs');
+  assert.strictEqual(JSON.stringify([saveOf(u), stock(u)]), s0, 'la préférence ne touche ni au stock ni aux pièces');
+  setMode('off');
+  err(() => bombs.setPrefs(u, { confirm: false }), 'preview_off');
+  setMode('public');
+});
+
+test('rune #144 : la bombe vise le matériau AFFICHÉ (bloc transformé), jamais la nature cachée ; aucun contournement', () => {
+  // Bloc ordinaire transformé par une rune Diamant : affiché diamant, nature tirée pierre → la bombe de roche refuse (sans débit)
+  const u = player({ block: 'diamant', extra: {} });
+  const d = saveOf(u).data; d.block.nature = 'block.pierre'; d.block.runeId = 7; db.upsertUserSave(u, JSON.stringify(d));
+  bombs.buy(u, { item: 'bombe_roche', qty: 1, unitCents: price('bombe_roche'), requestId: rid() });
+  err(() => bombs.use(u, { item: 'bombe_roche', seq: 40, depth: 30, requestId: rid() }), 'incompatible');
+  assert.strictEqual(stock(u).bombe_roche, 1, 'rien débité');
+  // Rune Pierre : affiché pierre, nature quartz → la bombe de roche détruit le bloc affiché (matériau de la rune)
+  const v = player({ block: 'pierre' });
+  const e = saveOf(v).data; e.block.nature = 'block.quartz'; e.block.runeId = 8; db.upsertUserSave(v, JSON.stringify(e));
+  bombs.buy(v, { item: 'bombe_roche', qty: 1, unitCents: price('bombe_roche'), requestId: rid() });
+  const r = bombs.use(v, { item: 'bombe_roche', seq: 40, depth: 30, requestId: rid() });
+  assert.deepStrictEqual([r.use.blockId, r.owned], ['pierre', 0]);
+  // Client : la destruction par bombe passe par la rune (décompte) puis nextBlock() → Blocks.spawn applique runeOverride
+  const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
+  const fn = main.slice(main.indexOf('function _bombDestroy'), main.indexOf('function _bombResume'));
+  assert.ok(/DigRunes\.noteBroken\(cur\)/.test(fn) && /nextBlock\(\)/.test(fn), 'rune comptée puis bloc suivant tiré normalement (transformé si la rune continue)');
+  const blocks = fs.readFileSync(path.join(ROOT, 'public/js/blocks.js'), 'utf8');
+  assert.ok(/runeOverride\(nature\)/.test(blocks));
+  const ui = fs.readFileSync(path.join(ROOT, 'public/js/bombs.js'), 'utf8');
+  assert.ok(/function _blockId\(block\)[^\n]*Blocks\.idOf\(block\.type\)/.test(ui), 'compatibilité affichée = matériau affiché');
+});
+
 test('anti-bot / duel en cours : refus sans débit', () => {
   const u = player();
   bombs.buy(u, { item: 'bombe_roche', qty: 1, unitCents: price('bombe_roche'), requestId: rid() });
@@ -279,6 +319,14 @@ test('HTTP : achat, utilisations parallèles sur le même bloc (une seule réuss
     const uid = raw.prepare("SELECT id FROM users WHERE username = 'bomber'").get().id;
     assert.strictEqual(raw.prepare("SELECT qty FROM bomb_stock WHERE scope = 'real' AND user_id = ? AND item = 'bombe_roche'").get(uid).qty, 2);
     assert.strictEqual(JSON.parse(raw.prepare('SELECT data FROM user_saves WHERE user_id = ?').get(uid).data).coinsCents, 2250000, 'aucune pièce créée');
+    // Préférence de confirmation (compte) : désactivée puis réactivée ; invité refusé
+    r = await p('PUT', '/api/bombs/prefs', { confirm: false });
+    assert.deepStrictEqual([r.status, r.body.prefs], [200, { confirm: false }]);
+    assert.deepStrictEqual((await p('GET', '/api/bombs')).body.prefs, { confirm: false });
+    r = await p('PUT', '/api/bombs/prefs', { confirm: 'x' });
+    assert.deepStrictEqual([r.status, r.body.code], [400, 'bad_prefs']);
+    assert.strictEqual((await p('PUT', '/api/bombs/prefs', { confirm: true })).body.prefs.confirm, true);
+    assert.strictEqual((await guest('PUT', '/api/bombs/prefs', { confirm: false })).status, 401);
     // Admin : compatibilité refusée pour un coffre, barème visible
     r = await admin('PUT', '/api/admin/bombs', { items: { bombe_roche: { compat: ['coffre_bois'] } } });
     assert.deepStrictEqual([r.status, r.body.code], [400, 'bad_compat']);
@@ -291,12 +339,14 @@ test('HTTP : achat, utilisations parallèles sur le même bloc (une seule réuss
   }
 });
 
-test('interface : textes FR/EN/NL/ES complets, rayon Bombes, bouton sous le bloc, carte admin, changelog', () => {
+test('interface : textes FR/EN/NL/ES complets, rayon Bombes, icône à côté du bloc, carte admin, changelog', () => {
   const ui = require('../public/js/bombs.js');
   const fr = Object.keys(ui._txt.fr);
   for (const l of ['en', 'nl', 'es']) assert.deepStrictEqual(Object.keys(ui._txt[l]).sort(), fr.slice().sort(), l);
   const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
-  assert.ok(html.includes('js/bombs.js') && html.includes('id="bomb-hud"') && html.includes('id="bomb-panel"'));
+  assert.ok(html.includes('js/bombs.js') && html.includes('id="bomb-quick"') && html.includes('id="bomb-pop"'));
+  assert.ok(!html.includes('id="bomb-hud"') && !html.includes('id="bomb-panel"'), 'recette 17/12 : plus de gros bouton ni de panneau sous le bloc');
+  for (const k of ['quick_aria', 'choose_title', 'dont_ask', 'set_confirm', 'set_confirm_hint']) assert.ok(ui._txt.fr[k] && ui._txt.es[k], k);
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   assert.ok(main.includes('shop-bombs-anchor') && main.includes('/api/bombs/use') && main.includes('function _bombDestroy'));
   // La destruction par bombe ne crédite ni pièces ni compteur manuel/Auto-Dig

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-17-sauvegarde-ne-cache-plus-gains",
+  "ticket": 146,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🛠️",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Le message « Sauvegardé » ne cache plus tes gains",
+    "en": "The \"Saved\" message no longer hides your earnings",
+    "nl": "De melding \"Opgeslagen\" verbergt je opbrengst niet meer",
+    "es": "El mensaje «Guardado» ya no tapa tus ganancias"
+  },
+  "summaries": {
+    "fr": "Le problème du message « Sauvegardé ✓ » qui couvrait les gains de pièces en bas de l'écran sur téléphone est corrigé : il s'affiche maintenant en haut, juste sous les compteurs.",
+    "en": "The problem of the \"Saved ✓\" message covering your coin earnings at the bottom of the screen on phones is fixed: it now shows at the top, just under the counters.",
+    "nl": "Het probleem waarbij de melding \"Opgeslagen ✓\" op telefoons je muntopbrengst onderaan het scherm bedekte, is opgelost: ze verschijnt nu bovenaan, net onder de tellers.",
+    "es": "Se ha corregido el problema del mensaje «Guardado ✓» que tapaba tus ganancias de monedas abajo en el móvil: ahora aparece arriba, justo debajo de los contadores."
+  }
+}

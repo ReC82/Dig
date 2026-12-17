@@ -169,6 +169,12 @@ function init() {
       BEGIN SELECT RAISE(ABORT, 'bomb_audit est en ajout seul (#146)'); END;
     CREATE TRIGGER IF NOT EXISTS trg_bomb_audit_no_delete BEFORE DELETE ON bomb_audit
       BEGIN SELECT RAISE(ABORT, 'bomb_audit est en ajout seul (#146)'); END;
+    -- Préférence par compte (retour de recette du 17/12) : confirmation avant chaque explosion (1, défaut) ou non (0).
+    CREATE TABLE IF NOT EXISTS bomb_prefs (
+      user_id    INTEGER PRIMARY KEY,
+      confirm    INTEGER NOT NULL DEFAULT 1 CHECK (confirm IN (0, 1)),
+      updated_at TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
   `);
   previews.registerSandboxHook(KEY, {
     count: uid => (uid === previews.SHARED
@@ -281,7 +287,25 @@ function _pendingUse(userId, data) {
   return r && r.depth === cur.depth ? { id: r.id, item: r.item, blockId: r.block_id, seq: r.seq, depth: r.depth } : null;
 }
 
-/** Vue joueur : barème, mes bombes, utilisation en attente de reprise, mes derniers achats. */
+/** Préférence du compte : { confirm } (true par défaut : confirmation avant chaque explosion). */
+function prefsOf(userId) {
+  const r = conn().prepare('SELECT confirm FROM bomb_prefs WHERE user_id = ?').get(userId);
+  return { confirm: r ? r.confirm === 1 : true };
+}
+
+/**
+ * « Ne plus me demander de confirmer » (case de la confirmation) ou réactivation (Paramètres). Préférence du COMPTE
+ * (tous ses appareils), sans effet sur le stock ni les pièces.
+ */
+function setPrefs(userId, { confirm } = {}) {
+  _must(userId);
+  if (typeof confirm !== 'boolean') throw new BombError(400, 'Préférence invalide.', 'bad_prefs');
+  conn().prepare(`INSERT INTO bomb_prefs (user_id, confirm) VALUES (?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET confirm = excluded.confirm, updated_at = datetime('now')`).run(userId, confirm ? 1 : 0);
+  return prefsOf(userId);
+}
+
+/** Vue joueur : barème, mes bombes, utilisation en attente de reprise, mes derniers achats, préférence de confirmation. */
 function playerView(userId) {
   const a = _must(userId);
   const mine = stockOf(a.scope, userId);
@@ -290,7 +314,7 @@ function playerView(userId) {
   const recent = conn().prepare('SELECT id, item, qty, unit_cents, total_cents, created_at FROM bomb_buys WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 10')
     .all(a.scope, userId).map(r => ({ id: r.id, item: r.item, qty: r.qty, unitCents: r.unit_cents, totalCents: r.total_cents, at: r.created_at }));
   const s = a.scope === 'real' ? _saveData(userId) : null;
-  return { scope: a.scope, sandbox: a.scope === 'sandbox', items, recent,
+  return { scope: a.scope, sandbox: a.scope === 'sandbox', items, recent, prefs: prefsOf(userId),
     pending: s && s.data ? _pendingUse(userId, s.data) : null,
     coinsCents: s && s.data ? (() => { try { return Wallet.read(s.data).cents; } catch (_) { return null; } })() : null };
 }
@@ -555,5 +579,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   KEY, BOMBS, BombError, OWNER_DECISIONS, init, applyOwnerDecisions, catalog, access, stockOf, playerView, buy, use,
-  depthCredit, updateSettings, adminView,
+  prefsOf, setPrefs, depthCredit, updateSettings, adminView,
 };
