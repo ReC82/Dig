@@ -1333,6 +1333,24 @@ function _discMoreText() {
 // ── Bonus des souvenirs possédés (#81, décision du propriétaire du 04/12) ──────
 // Calculés par le serveur (un par TYPE possédé, mode global OFF → aucun) ; rechargés au démarrage,
 // après chaque découverte et toutes les 10 minutes (autre appareil, échange #93, arrêt d'urgence).
+/**
+ * Œufs fossilisés (#135) : fenêtre de découverte d'un œuf RÉEL non encore vu (trouvé ici, sur un autre appareil ou avant
+ * un F5). Présentée une fois, puis acquittée côté serveur. Un compte sans accès reçoit un 404 : rien ne s'affiche.
+ */
+let _creatureDiscBusy = false;
+async function _creatureDiscoveries() {
+  if (typeof DigCreatures === 'undefined' || !_account || _creatureDiscBusy) return;
+  _creatureDiscBusy = true;
+  try {
+    const d = await DigCreatures.load(_apiFetch).catch(() => null);
+    const egg = d && Array.isArray(d.eggs) ? d.eggs.find(e => e.real && !e.seen) : null;
+    if (egg) {
+      _openItemSheet(DigCreatures.discoverySheet(egg), null);
+      _apiFetch('POST', '/api/creatures/seen', { eggUuid: egg.uuid }).catch(() => null);
+    }
+  } finally { _creatureDiscBusy = false; }
+}
+
 async function _loadSouvenirBonuses() {
   if (!_account) { GameState.setEventBonuses([], null); GameState.eventBonusLabels = {}; return; }
   let res;
@@ -3976,7 +3994,8 @@ async function _pushSave(retry) {
     // Œuf fossilisé (#135) : trouvé par le serveur sur les blocs validés → annonce + inventaire à jour
     if (res.data.creatureFind && typeof DigCreatures !== 'undefined') {
       showAchievement('🥚', DigCreatures.tr('found_toast', { n: res.data.creatureFind.serial }), 'success', { cat: 'mine', key: `creature-find:${res.data.creatureFind.uuid}` });
-      DigCreatures.load(_apiFetch).catch(() => null);
+      _creatureDiscoveries();
+      setNavBadge('collection');
     }
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
     if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', key: `festive-spawn:${res.data.festiveSpawn.id}` });
@@ -4313,6 +4332,7 @@ async function _syncAfterLogin(forceCloud = false) {
     if (typeof AntibotGate !== 'undefined') AntibotGate.refresh();     // vérification anti-bot en attente (#25 lot C : F5, autre appareil)
     _loadPendingDiscoveries();   // souvenirs d'événement découverts mais pas encore vus (#56 : F5, coupure, autre appareil)
     _loadSouvenirBonuses();      // bonus des souvenirs possédés (#81)
+    _creatureDiscoveries();      // œuf fossilisé réel pas encore vu (#135) : fenêtre de découverte
     _loadWeeklyTrophies();       // trophées de collection complète (#100) : fragments en attente, fenêtre unique
     _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
     _loadFestive();              // décembre festif (#103) : bloc festif en attente (F5, autre appareil)
@@ -4402,7 +4422,7 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.damage          = 1;
   GameState.upgrades         = { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
   GameState.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
-  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
+  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
   _clickTimestamps.length   = 0;   // reset du buffer d'intervalles
   _clickLog.length          = 0;   // reset du buffer CPS
   // Recalcule damage = pickaxeLevel (1) + relicBonuses.damageFlat (permanent)
@@ -7974,6 +7994,8 @@ function onBlockHit(cx, cy, ev) {
   renderCharges();
 
   if (destroyed) handleBlockDestroyed(cx, cy, { isManual: !suspicious, isSuspicious: suspicious });
+  // Œufs fossilisés (#135, 17/12) : bloc achevé par un COUP MANUEL non suspect (jamais un bloc mixte fini par l'Auto-Dig)
+  if (destroyed && !suspicious) GameState.seasonStats.handFinalBlocks = (GameState.seasonStats.handFinalBlocks || 0) + 1;
 
   renderBlock();
   renderStats();

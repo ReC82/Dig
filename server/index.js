@@ -678,10 +678,11 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let festiveSpawn = null;
     try { festiveSpawn = festive.processSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] blocs festifs', err.message); }
-    // Œufs fossilisés (#135) : tirage serveur sur les blocs manuels validés ci-dessus ; drop réel OFF tant que le
-    // propriétaire n'a pas arbitré plafond et probabilité (verrou « GO ») — le curseur avance toujours (aucun rétro-drop)
+    // Œufs fossilisés (#135) : tirage serveur sur les blocs manuels validés ci-dessus, finis d'un coup MANUEL (jamais
+    // l'Auto-Dig, même en bloc mixte) et à une profondeur validée ≥ palier de l'édition ; drop réel OFF tant que le
+    // propriétaire n'a pas publié catalogue, visuels, quotas et probabilité (verrous « GO ») — aucun rétro-drop
     let creatureFind = null;
-    try { creatureFind = creatures.processSave(req.session.userId); }
+    try { creatureFind = creatures.processSave(req.session.userId, { seasonStats: data.seasonStats }); }
     catch (err) { console.error('[POST /api/me/save] œufs fossilisés', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).

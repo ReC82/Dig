@@ -2964,7 +2964,7 @@
     <div id="ic-list-view">
       <div class="bk-filters ic-filters">
         <input type="search" id="ic-search" placeholder="Rechercher une icône…" aria-label="Rechercher une icône (sans accents possible : oeil, coeur)">
-        <select id="ic-kind" aria-label="Famille"><option value="">Toutes les familles</option><option value="block">Blocs</option><option value="item">Objets de collection</option><option value="relic">Reliques</option><option value="mission">Missions quotidiennes</option><option value="event">Objets d'événement</option><option value="badge">Badges</option><option value="chest">Coffres de boutique</option><option value="ui">Interface</option></select>
+        <select id="ic-kind" aria-label="Famille"><option value="">Toutes les familles</option><option value="block">Blocs</option><option value="item">Objets de collection</option><option value="relic">Reliques</option><option value="mission">Missions quotidiennes</option><option value="event">Objets d'événement</option><option value="badge">Badges</option><option value="chest">Coffres de boutique</option><option value="creature">Créatures et œufs</option><option value="ui">Interface</option></select>
         <!-- #89 : événement des objets d'événement (options construites depuis GET /api/admin/icons) -->
         <select id="ic-event" class="hidden" aria-label="Événement"><option value="">Tous les événements</option></select>
         <!-- #67 : zones des pictogrammes d'interface (server/uiIcons.js) -->
@@ -3931,7 +3931,8 @@
     <div class="overview-card" id="cre-card">
       <!-- #135 : œufs fossilisés, incubateur, éclosion — drapeau « creatures » (🧪 Avant-premières) ; drop réel verrouillé (GO). -->
       <h3 class="overview-card-title">🥚 Œufs fossilisés et créatures</h3>
-      <p class="muted" style="font-size:0.85rem">Premier incrément (#135). Ouvrir, fermer ou passer en privé : drapeau <code>creatures</code> dans 🧪 Avant-premières. <strong>Privé/pilote</strong> = recette isolée : œufs SYNTHÉTIQUES donnés ici, incubateur de test sans bâtiment, charbon du stock de TEST, horloge accélérée ; aucun quota réel consommé. <strong>Public</strong> = incubateur à construire dans Mon village (après terrain + maison), charbon de l'inventaire réel. Le <strong>drop réel</strong> par le minage est un interrupteur séparé : « GO » + note, édition active, probabilité &gt; 0. Reproduction, combats, expéditions, échanges, VIP et NFT : non activés.</p>
+      <p class="muted" style="font-size:0.85rem">Premier incrément (#135). Ouvrir, fermer ou passer en privé : drapeau <code>creatures</code> dans 🧪 Avant-premières. <strong>Privé/pilote</strong> = recette isolée : œufs SYNTHÉTIQUES donnés ici, incubateur de test sans bâtiment, charbon du stock de TEST, horloge accélérée ; aucun quota réel consommé. <strong>Public</strong> = incubateur à construire dans Mon village (après terrain + maison), charbon de l'inventaire réel. Le <strong>drop réel</strong> par le minage est un interrupteur séparé, ouvert à <strong>tous les inscrits</strong> (sans incubateur ni avant-première, décision du 17/12) : seulement des blocs finis d'un <strong>coup manuel</strong> validé par le serveur (jamais l'Auto-Dig, même en bloc mixte), à une profondeur validée ≥ palier de l'édition (seuil inclus), aucun rétro-drop.
+      <strong>Ordre de publication</strong> : ① fiche de l'espèce (nom, description, rareté) → ② visuels créature puis œuf dans l'🎨 Atelier d'icônes (une image par clic, coût affiché) → ③ « Publier la fiche » (GO) → ④ édition : quotas + palier, statut <code>active</code> (GO) → ⑤ drop : probabilité + « GO ». Reproduction, combats, expéditions, échanges, VIP et NFT : non activés.</p>
       <p id="cre-status" class="contest-banner"></p>
       <h4>Incubation</h4>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
@@ -3952,19 +3953,36 @@
         <label>Probabilité par bloc manuel validé (par million)<br><input type="number" id="cre-chance" min="0" max="100000" style="width:7em"></label>
         <label>Œufs max par joueur et par édition (0 = illimité)<br><input type="number" id="cre-maxpp" min="0" max="100" style="width:5em"></label>
         <label>Édition<br><select id="cre-drop-ed"></select></label>
+        <label>Public<br><select id="cre-drop-aud"><option value="registered">tous les inscrits</option><option value="preview">comptes du drapeau creatures</option></select></label>
         <label>Activation : tape GO<br><input type="text" id="cre-go" style="width:5em" autocomplete="off"></label>
         <label>Note (décision du propriétaire)<br><input type="text" id="cre-note" style="min-width:16em" autocomplete="off"></label>
       </div>
       <button type="button" class="btn btn-primary" id="cre-save-drop">Enregistrer le drop</button>
       <p id="cre-msg" class="hidden"></p>
       <h4 style="margin-top:14px">Éditions limitées (plafond global unique, sous-quotas par canal)</h4>
-      <p class="muted" style="font-size:0.8rem">Somme des quotas ≤ plafond ; jamais sous ce qui est déjà émis ; les réserves (classement, événement, VIP…) ne sont jamais accessibles au drop minage. Statut <code>draft</code> : aucun œuf réel ; <code>active</code> : émission possible ; <code>closed</code> : terminé. Seul le canal minage est branché aujourd'hui.</p>
-      <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Nom FR</th><th>Espèce</th><th>Plafond</th><th>Statut</th><th>Quotas (émis/quota)</th><th>Éclos / créatures</th><th></th></tr></thead><tbody id="cre-eds"></tbody></table></div>
+      <p class="muted" style="font-size:0.8rem">Somme des quotas ≤ plafond ; jamais sous ce qui est déjà émis ; les réserves (classement, événement, VIP…) ne sont jamais accessibles au drop minage. Statut <code>draft</code> : aucun œuf réel ; <code>active</code> : émission possible (publication : GO + note ci-dessous, fiche de l'espèce publiée) ; <code>closed</code> : terminé. <strong>Palier</strong> : profondeur validée minimale (m, incluse), indépendante de la rareté et de la probabilité. Seul le canal minage est branché aujourd'hui.</p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Publication d'une édition (passage à active) : tape GO<br><input type="text" id="cre-ed-go" style="width:5em" autocomplete="off"></label>
+        <label>Note (décision du propriétaire)<br><input type="text" id="cre-ed-note" style="min-width:16em" autocomplete="off"></label>
+      </div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Nom FR</th><th>Espèce</th><th>Plafond</th><th>Palier (m)</th><th>Statut</th><th>Quotas (émis/quota)</th><th>Éclos / créatures</th><th></th></tr></thead><tbody id="cre-eds"></tbody></table></div>
       <button type="button" class="btn" id="cre-ed-add">＋ Ajouter une édition</button>
       <h4 style="margin-top:14px">Espèces (pool validé, tirage serveur à l'éclosion)</h4>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label>Espèce<br><select id="cre-sp-sel"></select></label><label>ou nouvelle (id)<br><input type="text" id="cre-sp-new" style="width:9em" placeholder="ex. trilobix"></label></div>
+      <p class="muted" style="font-size:0.8rem">Fiche en JSON contrôlé par le serveur : noms et descriptions FR/EN/NL/ES, rareté (provisoire, aucune formule rareté ↔ profondeur), stats, compétences, variantes, <code>briefs</code> (consignes visuelles en anglais pour l'atelier : <code>creature</code> puis <code>egg</code>). Le brouillon peut évoluer : les joueurs ne voient que la fiche <strong>publiée</strong> (figée).</p>
       <textarea id="cre-sp-json" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea>
-      <button type="button" class="btn btn-primary" id="cre-sp-save">Enregistrer l'espèce</button>
+      <button type="button" class="btn btn-primary" id="cre-sp-save">Enregistrer l'espèce (brouillon)</button>
+      <h4 style="margin-top:14px">Visuels IA et publication de la fiche</h4>
+      <p class="muted" style="font-size:0.8rem">Aucune génération automatique : chaque image est lancée par toi dans l'🎨 Atelier d'icônes (aperçu, « Refaire », validation manuelle, coût affiché, plafond de dépense de ⚙ Config → Budget IA). Ordre : la <strong>créature</strong>, puis l'<strong>œuf</strong> (l'image validée de la créature sert de référence visuelle). « Appliquer » met l'image dans le brouillon de la fiche ; rien n'est visible en jeu avant « Publier la fiche ».</p>
+      <p id="cre-studio" class="muted" style="font-size:0.85rem"></p>
+      <div id="cre-visuals" style="display:flex;gap:16px;flex-wrap:wrap"></div>
+      <p id="cre-pub-state" class="contest-banner"></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label><input type="checkbox" id="cre-pub-prov"> Visuels provisoires validés (publier sans image IA)</label>
+        <label>Publication : tape GO<br><input type="text" id="cre-pub-go" style="width:5em" autocomplete="off"></label>
+        <label>Note (décision du propriétaire)<br><input type="text" id="cre-pub-note" style="min-width:16em" autocomplete="off"></label>
+        <button type="button" class="btn btn-primary" id="cre-pub-btn">📣 Publier la fiche</button>
+      </div>
       <h4 style="margin-top:14px">Recette : œuf de TEST (bac à sable)</h4>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label>Compte (pseudo ou ID, listé en privé/pilote)<br><input type="text" id="cre-test-user" style="width:12em" autocomplete="off"></label>

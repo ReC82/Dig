@@ -58,7 +58,8 @@ const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const SHA_RE = /^[a-f0-9]{16}$/;
 // Objet d'événement (#65) : clé stable `event:<événement>/<objet>` (identifiants de #56, jamais réutilisés)
 // Coffre de la boutique (#66) : clé stable `chest:<simple|rare|antique>` (registre server/chestVisuals.js)
-const KEY_RE = /^(block|item|badge|relic|mission|ui|event|chest):([a-z][a-z0-9_]{1,39}|[a-z][a-z0-9_]{2,39}\/[a-z][a-z0-9_]{2,39})$/;
+// Créature / œuf fossilisé (#135) : `creature:<espèce>` (créature) et `creature:<espèce>/oeuf` (œuf, référence = créature validée)
+const KEY_RE = /^(block|item|badge|relic|mission|ui|event|chest|creature):([a-z][a-z0-9_]{1,39}|[a-z][a-z0-9_]{2,39}\/[a-z][a-z0-9_]{2,39})$/;
 
 /** Pictogrammes d'interface : appliqués en jeu par GET /api/ui-icons (#67). Profil ≠ paramètres ≠ améliorations. */
 // Pictogrammes d'interface (#67) : registre à part, identifiants stables, zone et emplacement exact en jeu
@@ -73,7 +74,7 @@ const UI_PROMPT_VERSION = 'ui-v1.2';
 // Contrôle du sujet : appel texte (vision) peu coûteux, réservé avant chaque image d'objet ou de badge
 const CHECK_EST_USD = 0.01;
 
-const KIND_LABELS = { block: 'Bloc', item: 'Objet de collection', badge: 'Badge', relic: 'Relique', mission: 'Mission quotidienne', event: 'Objet d\'événement', chest: 'Coffre de boutique', ui: 'Interface' };
+const KIND_LABELS = { block: 'Bloc', item: 'Objet de collection', badge: 'Badge', relic: 'Relique', mission: 'Mission quotidienne', event: 'Objet d\'événement', chest: 'Coffre de boutique', creature: 'Créature / œuf (#135)', ui: 'Interface' };
 const _EV_STATES = { draft: 'brouillon', planned: 'planifié', active: 'en cours', ended: 'terminé' };
 
 class StudioError extends Error {
@@ -316,6 +317,38 @@ function _eventItem(id) {
   const it = ev?.items.find(i => i.id === itemId);
   return it ? { ev, it } : null;
 }
+/** Espèce de créature (#135) ; null si le module n'est pas initialisé (tests isolés). */
+function _creatureSpecies(id) {
+  try { return require('./creatures').species().find(x => x.id === id) ?? null; } catch (_) { return null; }
+}
+function _creaturePublishedImage(id) {
+  const [spId, part] = String(id).split('/');
+  const pub = _creatureSpecies(spId)?.published;
+  return pub ? (part === 'oeuf' ? pub.eggImage : pub.image) ?? null : null;
+}
+function _creatureKeys() {
+  try { return require('./creatures').species().filter(x => x.status === 'active').flatMap(x => [`creature:${x.id}`, `creature:${x.id}/oeuf`]); } catch (_) { return []; }
+}
+/** Œuf : image de référence = image VALIDÉE de la créature (sinon celle appliquée à la fiche) ; refus AVANT toute dépense. */
+function _creatureRefSha(t) {
+  if (t.kind !== 'creature' || !t.src.egg) return null;
+  const v = conn().prepare("SELECT asset_sha FROM icon_studio_events WHERE target = ? AND action = 'validated' ORDER BY id DESC LIMIT 1").get(`creature:${t.src.id}`)?.asset_sha
+    ?? (/\/media\/icons\/([a-f0-9]{16})\.webp$/.exec(t.src.image ?? '') ?? [])[1];
+  if (!v || !getImage(v)) throw new StudioError(409, 'Œuf : valide (ou applique) d\'abord l\'image de la créature, qui sert de référence visuelle. Rien n\'a été généré ni dépensé.');
+  return v;
+}
+/** Référence de l'œuf convertie en PNG temporaire (supprimé après l'appel). */
+async function _creatureReference(t) {
+  const v = _creatureRefSha(t);
+  if (!v) return null;
+  const row = getImage(v);
+  if (!_sharpAvailable()) throw new StudioError(503, 'Traitement d\'image indisponible (module sharp absent).');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-creature-ref-'));
+  const file = path.join(dir, `${t.src.id}.png`);
+  fs.writeFileSync(file, await require('sharp')(row.bytes).png().toBuffer());
+  return { file, sha: v, cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
 /** Image actuellement en jeu (catalogue publié), pour distinguer « brouillon » et « publié ». */
 // Badge (#38) : pas de brouillon, l'image enregistrée sur le badge est celle du jeu (badge actif) ou de sa fiche.
 const _publishedImage = (kind, id) => kind === 'ui' ? _uiApplied()[id] ?? null : kind === 'chest' ? _chestApplied()[id] ?? null : (kind === 'block'
@@ -324,6 +357,7 @@ const _publishedImage = (kind, id) => kind === 'ui' ? _uiApplied()[id] ?? null :
   : kind === 'relic' ? relicCatalog.getPublished().relics.find(r => r.id === id)
   : kind === 'mission' ? missionCatalog.getPublished().missions.find(m => m.id === id)
   : kind === 'event' ? { image: _eventItem(id)?.it.publishedImage ?? null }
+  : kind === 'creature' ? { image: _creaturePublishedImage(id) }
   : collectionCatalog.getPublished().items.find(i => i.id === id))?.image ?? null;
 
 // ── Pictogrammes d'interface appliqués en jeu (#67) ───────────────────────────
@@ -368,6 +402,13 @@ const _promptIdentity = t => _identity(t) ?? _uiIdentity(t);
 function _defaultBrief(kind, src) {
   const en = src.names?.en || src.names?.fr || src.id;
   if (kind === 'ui' || kind === 'chest') return { subject: src.subject, details: src.details, palette: src.palette };
+  if (kind === 'creature') {
+    // Consignes de la fiche de l'espèce (panel 🥚) ; repli : nom + description
+    const b = src.brief ?? {};
+    const what = String(src.descriptions?.en || src.descriptions?.fr || '').slice(0, 220);
+    return { subject: b.subject || (src.egg ? `A fossilised stone egg of the creature "${en}"` : `An original fantasy creature called "${en}"`),
+      details: b.details || what || '', palette: b.palette || '' };
+  }
   if (kind === 'badge') {
     const what = String(src.descriptions?.en || src.descriptions?.fr || '').slice(0, 160);
     return { subject: `A round honorary medal emblem for the achievement "${en}"`, details: `No text or letters; a single clear symbol in the centre${what ? `, evoking: ${what}` : ''}.`, palette: '' };
@@ -436,6 +477,16 @@ function _target(key) {
     // Coffre de la boutique (#66) : pas de brouillon, l'image appliquée est celle du jeu
     src = SHOP_CHEST_VISUALS.find(c => c.id === id);
     if (src) current = { emoji: src.emoji, image: _chestApplied()[id] ?? null, name: src.names.fr, extra: src.where };
+  } else if (kind === 'creature') {
+    // Fiche d'espèce (#135) : image appliquée au BROUILLON de la fiche ; visible en jeu seulement après publication
+    const [spId, part] = id.split('/');
+    const sp = part === undefined || part === 'oeuf' ? _creatureSpecies(spId) : null;
+    if (sp) {
+      const egg = part === 'oeuf';
+      src = { ...sp, egg, brief: sp.briefs?.[egg ? 'egg' : 'creature'] ?? null, names: egg ? { fr: `Œuf de ${sp.names.fr}`, en: `${sp.names.en || sp.names.fr} egg` } : sp.names };
+      current = { emoji: egg ? '🥚' : sp.icon, image: (egg ? sp.eggImage : sp.image) ?? null, name: src.names.fr,
+        extra: `${egg ? 'œuf fossilisé' : 'créature'} · ${sp.rarity} · fiche ${sp.catalogStatus === 'published' ? 'publiée' : 'brouillon'}` };
+    }
   } else if (kind === 'item') {
     src = _collectionContent().items.find(i => i.id === id);
     if (src) current = { emoji: src.icon, image: src.image ?? null, name: src.names?.fr ?? id, extra: `${src.seriesId} · ${src.rarity}` };
@@ -743,6 +794,7 @@ function listTargets() {
     ..._missionKeys(),
     ..._eventKeys(),
     ...SHOP_CHEST_VISUALS.map(c => `chest:${c.id}`),
+    ..._creatureKeys(),
     ...UI_TARGETS.map(u => `ui:${u.id}`),
   ];
   return keys.map(k => _summary(_target(k), counts));
@@ -822,7 +874,7 @@ function buildPrompt(kind, brief, instruction = '', identity = null) {
     if (!m) throw new Error(`gabarit ${tag} absent de prompt-master.md`);
     return m[1].trim();
   };
-  const [tpl, ref] = kind === 'block' ? ['PROMPT', 'REFERENCE'] : kind === 'item' || kind === 'badge' || kind === 'relic' || kind === 'event' || kind === 'mission' || kind === 'chest' ? ['PROMPT_OBJECT', 'REFERENCE_OBJECT'] : ['PROMPT_UI', 'REFERENCE_OBJECT'];
+  const [tpl, ref] = kind === 'block' ? ['PROMPT', 'REFERENCE'] : kind === 'item' || kind === 'badge' || kind === 'relic' || kind === 'event' || kind === 'mission' || kind === 'chest' || kind === 'creature' ? ['PROMPT_OBJECT', 'REFERENCE_OBJECT'] : ['PROMPT_UI', 'REFERENCE_OBJECT'];
   const who = identity?.ui
     ? `Interface pictogram to depict: "${identity.name}" (French label: "${identity.fr}"), the ${identity.context}; the icon must clearly evoke this function and nothing else. Visual description: `
     : identity
@@ -856,7 +908,7 @@ function promptSummary(kind, brief, identity = null) {
     subject: brief.subject,
     shape: brief.details || '',
     colors: String(brief.palette || '').replace(/^\s*palette\s*:\s*/i, ''),
-    style: `${STYLE_FR[kind === 'badge' || kind === 'relic' || kind === 'event' || kind === 'mission' || kind === 'chest' ? 'item' : kind] ?? STYLE_FR.item} ${CONSTRAINTS_FR}${_reference() ? ' Même style que l\'icône de référence validée (pierre), sans en reprendre la forme.' : ''}`,
+    style: `${STYLE_FR[kind === 'badge' || kind === 'relic' || kind === 'event' || kind === 'mission' || kind === 'chest' || kind === 'creature' ? 'item' : kind] ?? STYLE_FR.item} ${CONSTRAINTS_FR}${_reference() ? ' Même style que l\'icône de référence validée (pierre), sans en reprendre la forme.' : ''}`,
   };
 }
 
@@ -931,12 +983,15 @@ async function _generateOne(t, brief, { instruction = '', basedOn = null, acknow
   const prompt = buildPrompt(t.kind, brief, instruction, _promptIdentity(t));
   const started = Date.now();
   let png, usage = null, model, cost, params = null;
+  const refSha = _creatureRefSha(t);   // œuf de créature (#135) : la créature sert de référence (contrôle avant dépense)
+  let cref = null;
   try {
     if (_fake) {
-      const r = await _fake.image({ prompt, target: t.key });
+      const r = await _fake.image({ prompt, target: t.key, referenceSha: refSha });
       png = r.png; usage = r.usage ?? null; model = 'fake-image'; cost = { cost_usd: cfg.estCostUsd, basis: 'test' };
     } else {
-      const req = oa().buildRequest(cfg, { prompt, reference: _reference() });
+      cref = refSha ? await _creatureReference(t) : null;
+      const req = oa().buildRequest(cfg, { prompt, reference: cref ? cref.file : _reference() });
       params = req.params;
       const out = await oa().callImages(cfg, req);
       png = out.png; usage = out.usage; model = req.params.model; cost = oa().costFromUsage(cfg, out.usage);
@@ -947,6 +1002,8 @@ async function _generateOne(t, brief, { instruction = '', basedOn = null, acknow
     const provider = providerLimit(msg);
     if (provider) throw new StudioError(429, provider);
     throw new StudioError(502, `Échec de la génération : ${msg}`);
+  } finally {
+    cref?.cleanup();
   }
   // L'image a été facturée : l'appel est journalisé avec son coût, même si les contrôles la refusent.
   _logCall({ target: t.key, model, ok: true, cost, durationMs: Date.now() - started, usage });
@@ -954,7 +1011,7 @@ async function _generateOne(t, brief, { instruction = '', basedOn = null, acknow
   const meta = { kind: t.kind, prompt, promptVersion: t.kind === 'block' ? 'v1.0' : identity ? PROMPT_VERSION : t.kind === 'ui' ? UI_PROMPT_VERSION : 'v1.1', identity,
     ...(t.kind === 'ui' ? { uiTarget: { name: t.src.name, en: t.src.en, context: t.src.context } } : {}),
     brief: { subject: brief.subject, details: brief.details, palette: brief.palette, custom: !!brief.custom },
-    model, params, reference: _reference() ? path.relative(ROOT, _reference()) : null, instruction: instruction || null, basedOn,
+    model, params, reference: refSha ? `creature:${t.src.id}@${refSha}` : _reference() ? path.relative(ROOT, _reference()) : null, instruction: instruction || null, basedOn,
     ...(acknowledged ? { acknowledgedConflicts: acknowledged } : {}),
     costUsd: cost.cost_usd, costBasis: cost.basis,
     durationMs: Date.now() - started, checks: done.checks, masterSha256: done.masterSha256 };
@@ -1073,6 +1130,7 @@ function generate(key, { instruction = '', basedOn = null, acknowledge = [], cli
   const conflicts = _subjectConflicts(t, _subjectSources(consigne, brief));
   const blocking = conflicts.filter(c => c.strict || !ack.has(c.id));
   if (blocking.length) throw new StudioError(409, _conflictMessage(t, blocking), { code: 'subject_conflict', conflicts: blocking });
+  _creatureRefSha(t);   // œuf de créature sans image de créature : refusé avant toute dépense (#135)
   const { planned } = _checkBudget(1, _identity(t) ? _checkEst() : 0);
   const job = { id: ++_jobSeq, kind: 'single', status: 'running', target: key, name: t.current.name, startedAt: new Date().toISOString(), finishedAt: null,
     estimatedUsd: +planned.toFixed(4), spentUsd: 0, instruction: consigne || null, basedOn: from, result: null, error: null,
@@ -1338,10 +1396,11 @@ function apply(key, { sha = null, override = false, live = false, doubtful = fal
   else if (t.kind === 'relic') relicCatalog.upsertDraftRelic({ ...t.src, image: url });
   else if (t.kind === 'mission') missionCatalog.upsertDraftMission({ ...t.src, image: url });
   else if (t.kind === 'event') monthlyEvents.setItemImage(t.src.eventId, t.src.id, url);
+  else if (t.kind === 'creature') require('./creatures').setSpeciesImage(t.src.id, t.src.egg ? 'egg' : 'creature', url, { actor: 'atelier d\'icônes' });
   else collectionCatalog.upsertDraftItem({ ...t.src, image: url });
   _event(key, sha ? 'applied' : 'reverted_to_emoji', sha, { before, after: url, override: !!override && !!t.validation, ...(doubtful ? { doubtful: true } : {}), ...(t.kind === 'badge' ? { live: t.src.status === 'active' } : {}) });
   if (t.kind === 'badge') return { target: getTarget(key), draft: t.src.status !== 'active', catalog: 'badges' };
-  return { target: getTarget(key), draft: true, catalog: t.kind === 'block' ? 'blocks' : t.kind === 'relic' ? 'relics' : t.kind === 'mission' ? 'missions' : t.kind === 'event' ? 'events' : 'collections' };
+  return { target: getTarget(key), draft: true, catalog: t.kind === 'block' ? 'blocks' : t.kind === 'relic' ? 'relics' : t.kind === 'mission' ? 'missions' : t.kind === 'event' ? 'events' : t.kind === 'creature' ? 'creatures' : 'collections' };
 }
 
 /** Image utilisable par un pictogramme : la sienne, ou celle d'un autre pictogramme d'interface (réutilisation). */

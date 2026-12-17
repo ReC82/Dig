@@ -49,10 +49,16 @@ function player({ stock = RICH } = {}) {
 /** Recule toutes les horloges d'une incubation de `ms` (= le temps a passé). */
 const shift = (uuid, ms) => db.getDb().prepare('UPDATE creature_incubations SET started_ms = started_ms - ?, last_tick_ms = last_tick_ms - ?, last_care_ms = last_care_ms - ? WHERE egg_uuid = ?').run(ms, ms, ms, uuid);
 const shiftCare = (uuid, ms) => db.getDb().prepare('UPDATE creature_incubations SET last_care_ms = last_care_ms - ? WHERE egg_uuid = ?').run(ms, uuid);
-const activate = (cap = 20, ch = { mining: 15, ranking: 4, event: 1 }) => creatures.saveEdition('fondatrice', { status: 'active', cap, channels: ch });
+const publishSp = (id = 'lithor') => creatures.publishSpecies(id, { go: 'GO', note: 'test #135', provisionalVisuals: true });
+const activate = (cap = 20, ch = { mining: 10, ranking: 4, vip: 3, event: 3 }) => {
+  if (creatures.species().find(x => x.id === 'lithor').catalogStatus !== 'published') publishSp();
+  return creatures.saveEdition('fondatrice', { status: 'active', cap, channels: ch, go: 'GO', note: 'test #135' });
+};
 let seasonId = null;
-const setManual = (uid, n) => db.getDb().prepare(`INSERT INTO season_rankings (season_id, user_id, manual_blocks, effective_manual_blocks) VALUES (?, ?, ?, ?)
-  ON CONFLICT(season_id, user_id) DO UPDATE SET manual_blocks = excluded.manual_blocks, effective_manual_blocks = excluded.effective_manual_blocks`).run(seasonId, uid, n, n);
+const setManual = (uid, n, depth = 1000) => db.getDb().prepare(`INSERT INTO season_rankings (season_id, user_id, manual_blocks, effective_manual_blocks, max_depth) VALUES (?, ?, ?, ?, ?)
+  ON CONFLICT(season_id, user_id) DO UPDATE SET manual_blocks = excluded.manual_blocks, effective_manual_blocks = excluded.effective_manual_blocks, max_depth = excluded.max_depth`).run(seasonId, uid, n, n, depth);
+/** Sauvegarde simulée : blocs manuels validés, profondeur validée de la saison, compteur de coups finaux manuels du client. */
+const save = (uid, { manual, depth = 1000, hand = manual }, opts = {}) => { setManual(uid, manual, depth); return creatures.processSave(uid, { seasonStats: hand === null ? {} : { handFinalBlocks: hand }, ...opts }); };
 
 test.before(() => {
   db.initDb(); blockCatalog.init(); badges.init(); previews.init(); monuments.init(); gemLedger.init(); village.init(); creatures.init();
@@ -65,11 +71,16 @@ test('initialisation idempotente : réglages provisoires, drop réel OFF, éditi
   const s = creatures.settings();
   assert.deepStrictEqual([s.drop.enabled, s.drop.chancePerMillion, s.incubation.durationHours, s.incubation.careIntervalHours, s.incubation.fuelItem], [false, 0, 168, 48, 'charbon']);
   const e = creatures.editions().find(x => x.id === 'fondatrice');
-  assert.deepStrictEqual([e.status, e.cap, e.issued, e.speciesId], ['draft', 20, 0, 'ambrelin']);
-  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 15, ranking: 4, event: 1, vip: 0, admin: 0 });
-  const sp = creatures.species().find(x => x.id === 'ambrelin');
+  // Proposition du propriétaire du 17/12 16:27–16:28 : Lithor, 20 = 10 minage / 4 classement / 3 VIP / 3 événement, dès 250 m
+  assert.deepStrictEqual([e.status, e.cap, e.issued, e.speciesId, e.minDepth], ['draft', 20, 0, 'lithor', 250]);
+  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 10, ranking: 4, event: 3, vip: 3, admin: 0 });
+  assert.deepStrictEqual([s.drop.audience, s.drop.epoch], ['registered', 0]);
+  const sp = creatures.species().find(x => x.id === 'lithor');
   for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(sp.names[l] && sp.descriptions[l], l);
   assert.ok(sp.skills.active.length && sp.skills.passive.length && sp.variants.length);
+  assert.deepStrictEqual([sp.catalogStatus, sp.published, sp.image, sp.eggImage], ['draft', null, null, null], 'catalogue en brouillon, aucun visuel');
+  assert.match(sp.briefs.creature.subject, /quadruped/); assert.match(sp.briefs.egg.details, /amber cracks/);
+  assert.strictEqual(creatures.species().find(x => x.id === 'ambrelin').status, 'hidden');
   assert.ok(monuments.materials().has('charbon'));
   const inc = village.catalog().find(c => c.kind === 'incubator');
   assert.deepStrictEqual([inc.w, inc.h, inc.maxCount, inc.status], [3, 3, 1, 'soon']);
@@ -102,7 +113,10 @@ test('éditions : plafond global unique, sous-quotas par canal, réserves inacce
   const u = player();
   assert.strictEqual(creatures.mintEgg({ scope: 'real', userId: u, editionId: 'fondatrice', channel: 'mining' }), null, 'édition en brouillon : rien');
   err(() => creatures.saveEdition('fondatrice', { cap: 10 }), 'quota_over_cap');
-  creatures.saveEdition('essai', { speciesId: 'ambrelin', cap: 3, status: 'active', names: { fr: 'Essai' }, channels: { mining: 2, ranking: 1 } });
+  err(() => creatures.saveEdition('essai', { speciesId: 'lithor', cap: 3, status: 'active', names: { fr: 'Essai' }, channels: { mining: 2, ranking: 1 } }), 'go_required');
+  err(() => creatures.saveEdition('essai', { speciesId: 'lithor', cap: 3, status: 'active', names: { fr: 'Essai' }, channels: { mining: 2, ranking: 1 }, go: 'GO', note: 'test' }), 'species_not_published');
+  publishSp();
+  creatures.saveEdition('essai', { speciesId: 'lithor', cap: 3, status: 'active', names: { fr: 'Essai' }, channels: { mining: 2, ranking: 1 }, go: 'GO', note: 'test' });
   const a = creatures.mintEgg({ scope: 'real', userId: u, editionId: 'essai', channel: 'mining', provenance: { source: 'test' } });
   const b = creatures.mintEgg({ scope: 'real', userId: u, editionId: 'essai', channel: 'mining' });
   assert.deepStrictEqual([a.serial, b.serial, a.synthetic], [1, 2, false]);
@@ -125,31 +139,163 @@ test('éditions : plafond global unique, sous-quotas par canal, réserves inacce
   assert.deepStrictEqual([s.serial, s.synthetic, creatures.editions().find(x => x.id === 'essai').issued], [1, true, 3]);
 });
 
-test('drop par minage validé : OFF par défaut, verrou GO, curseur sans rétro-drop, un œuf par joueur et par édition', () => {
+test('règle des blocs éligibles : seuil de profondeur inclus (249/250/251), coup final manuel, blocs manuels validés', () => {
+  const E = (o) => creatures.eligibleBlocks({ manualDelta: 10, handDelta: 10, depthBefore: 240, depthNow: 260, minDepth: 250, ...o });
+  assert.strictEqual(E({}), 10, 'blocs 250 à 259');
+  assert.strictEqual(E({ depthBefore: 249, depthNow: 250 }), 0, 'bloc 249 détruit : sous le seuil');
+  assert.strictEqual(E({ depthBefore: 249, depthNow: 251 }), 1, 'blocs 249 et 250 : seul le 250 compte (seuil inclus)');
+  assert.strictEqual(E({ depthBefore: 250, depthNow: 251 }), 1, 'bloc 250');
+  assert.strictEqual(E({ depthBefore: 251, depthNow: 252 }), 1, 'bloc 251');
+  assert.strictEqual(E({ handDelta: 0 }), 0, 'blocs achevés par l\'Auto-Dig (même mixtes) : jamais');
+  assert.strictEqual(E({ manualDelta: 0 }), 0, 'aucun bloc manuel validé (Auto-Dig connecté ou hors ligne) : jamais');
+  assert.strictEqual(E({ handDelta: 3 }), 3);
+  assert.strictEqual(E({ minDepth: 0, depthBefore: 0, depthNow: 5 }), 5);
+});
+
+test('drop par minage validé : OFF par défaut, publications GO, tous les inscrits, 250 m, coup final manuel, aucun rétro-drop', () => {
+  previews.updateSettings(KEY, { mode: 'off' });
   const u = player();
-  pub(KEY);
-  setManual(u, 5000);
-  assert.strictEqual(creatures.processSave(u, { rand: () => 0 }), null, 'premier passage : curseur posé, aucun rétro-drop');
-  setManual(u, 5100);
-  assert.strictEqual(creatures.processSave(u, { rand: () => 0 }), null, 'drop OFF');
+  assert.strictEqual(save(u, { manual: 5000, depth: 400 }, { rand: () => 0 }), null, 'drop OFF : rien, aucun curseur');
   err(() => creatures.updateSettings({ drop: { enabled: true, chancePerMillion: 50 } }), 'go_required');
   err(() => creatures.updateSettings({ drop: { enabled: true, chancePerMillion: 50 }, go: 'GO', note: 'test' }), 'edition_not_active');
+  err(() => creatures.saveEdition('fondatrice', { status: 'active', note: 'test' }), 'go_required');
   activate();
   err(() => creatures.updateSettings({ drop: { enabled: true, chancePerMillion: 0 }, go: 'GO', note: 'test' }), 'no_chance');
   creatures.updateSettings({ drop: { enabled: true, chancePerMillion: 50 }, go: 'GO', note: 'test #135' });
-  setManual(u, 5200);
-  assert.strictEqual(creatures.processSave(u, { rand: () => 0.9999 }), null, 'tirage perdu');
-  setManual(u, 5300);
-  const f = creatures.processSave(u, { rand: () => 0 });
-  assert.deepStrictEqual([f.editionId, f.serial, f.cap], ['fondatrice', 1, 20]);
+  assert.strictEqual(creatures.settings().drop.epoch, 1);
+  // Joueur déjà au-delà du palier : premier passage = curseur, aucun rétro-drop ; ensuite les nouveaux blocs comptent
+  assert.strictEqual(save(u, { manual: 5100, depth: 500 }, { rand: () => 0 }), null, 'premier passage : aucun rétro-drop');
+  assert.strictEqual(save(u, { manual: 5110, depth: 510 }, { rand: () => 0.9999 }), null, 'tirage perdu');
+  const f = save(u, { manual: 5120, depth: 520 }, { rand: () => 0 });
+  assert.deepStrictEqual([f.editionId, f.serial, f.cap], ['fondatrice', 1, 20], 'compte hors avant-première : public « tous les inscrits »');
   const egg = db.getDb().prepare('SELECT * FROM creature_eggs WHERE uuid = ?').get(f.uuid);
-  assert.deepStrictEqual([egg.channel, egg.status, JSON.parse(egg.provenance).seasonId], ['mining', 'stored', seasonId]);
-  setManual(u, 5400);
-  assert.strictEqual(creatures.processSave(u, { rand: () => 0 }), null, 'un œuf par joueur et par édition');
-  setManual(u, 9000);
-  const v = player(); setManual(v, 10); creatures.processSave(v); setManual(v, 10 + 600);
-  assert.strictEqual(creatures.processSave(v, { rand: () => 0 }), null, 'rafale > 500 blocs : ignorée');
+  const prov = JSON.parse(egg.provenance);
+  assert.deepStrictEqual([egg.channel, egg.status, egg.scope, prov.seasonId, prov.minDepth, prov.depth, prov.eligibleBlocks], ['mining', 'stored', 'real', seasonId, 250, 520, 10]);
+  assert.strictEqual(save(u, { manual: 5130, depth: 530 }, { rand: () => 0 }), null, 'un œuf par joueur et par édition');
+  // Frontière 249 / 250 / 251 (profondeur validée par le serveur)
+  const b = player();
+  save(b, { manual: 100, depth: 240 });
+  assert.strictEqual(save(b, { manual: 109, depth: 249 }, { rand: () => 0 }), null, 'blocs 240–248');
+  assert.strictEqual(save(b, { manual: 110, depth: 250 }, { rand: () => 0 }), null, 'bloc 249 : sous le seuil');
+  const fb = save(b, { manual: 111, depth: 251 }, { rand: () => 0 });
+  assert.ok(fb, 'bloc 250 : seuil inclus');
+  // Auto-Dig : profondeur qui avance sans bloc manuel validé → jamais ; bloc mixte fini par l'Auto-Dig → jamais
+  const a = player();
+  save(a, { manual: 100, depth: 300, hand: 60 });
+  assert.strictEqual(save(a, { manual: 100, depth: 400, hand: 60 }, { rand: () => 0 }), null, 'Auto-Dig seul (connecté ou hors ligne)');
+  assert.strictEqual(save(a, { manual: 110, depth: 410, hand: 60 }, { rand: () => 0 }), null, 'blocs mixtes (touchés à la main, finis par l\'Auto-Dig)');
+  assert.strictEqual(save(a, { manual: 120, depth: 420, hand: null }, { rand: () => 0 }), null, 'ancien client sans compteur : aucune attribution');
+  assert.strictEqual(save(a, { manual: 130, depth: 430, hand: 50 }, { rand: () => 0 }), null, 'compteur revenu en arrière : rien');
+  assert.ok(save(a, { manual: 131, depth: 431, hand: 51 }, { rand: () => 0 }), 'un bloc fini d\'un coup manuel');
+  // Nouvelle saison : profondeur repartie de zéro (sous le palier) ; seuls les blocs ≥ 250 m de la nouvelle saison comptent
+  const r = player();
+  save(r, { manual: 100, depth: 600 });
+  db.getDb().prepare('UPDATE creature_cursors SET season_id = ? WHERE user_id = ?').run(seasonId + 1000, r);
+  assert.strictEqual(save(r, { manual: 110, depth: 12, hand: 10 }, { rand: () => 0 }), null, 'reset de saison : 12 m');
+  assert.strictEqual(save(r, { manual: 120, depth: 249, hand: 20 }, { rand: () => 0 }), null);
+  assert.ok(save(r, { manual: 125, depth: 255, hand: 25 }, { rand: () => 0 }), 'palier atteint dans la nouvelle saison');
+  // Rafale ignorée ; public « avant-première » : un compte hors drapeau ne trouve rien
+  const v = player(); save(v, { manual: 10, depth: 300 });
+  assert.strictEqual(save(v, { manual: 10 + 600, depth: 900 }, { rand: () => 0 }), null, 'rafale > 500 blocs : ignorée');
+  creatures.updateSettings({ drop: { audience: 'preview' } });
+  const w = player(); save(w, { manual: 10, depth: 300 });
+  assert.strictEqual(save(w, { manual: 20, depth: 310 }, { rand: () => 0 }), null, 'public avant-première : compte non listé');
+  creatures.updateSettings({ drop: { audience: 'registered' } });
+  // Réactivation : nouvelle époque, curseurs repartent de zéro
   creatures.updateSettings({ drop: { enabled: false } });
+  creatures.updateSettings({ drop: { enabled: true }, go: 'GO', note: 'réactivation test' });
+  const x = player(); save(x, { manual: 10, depth: 300 });
+  db.getDb().prepare('UPDATE creature_cursors SET epoch = 1 WHERE user_id = ?').run(x);
+  assert.strictEqual(save(x, { manual: 20, depth: 310 }, { rand: () => 0 }), null, 'curseur d\'une activation précédente : premier passage');
+  assert.ok(save(x, { manual: 30, depth: 320 }, { rand: () => 0 }));
+  // Dernier exemplaire du canal minage : attribution atomique, jamais au-delà
+  creatures.saveEdition('derniere', { speciesId: 'lithor', cap: 2, minDepth: 0, names: { fr: 'Dernière' }, channels: { mining: 1, ranking: 1 }, status: 'active', go: 'GO', note: 'test' });
+  creatures.updateSettings({ drop: { editionId: 'derniere' } });
+  const y = player(), z = player();
+  save(y, { manual: 10, depth: 5 }); save(z, { manual: 10, depth: 5 });
+  assert.ok(save(y, { manual: 20, depth: 15 }, { rand: () => 0 }));
+  assert.strictEqual(save(z, { manual: 20, depth: 15 }, { rand: () => 0 }), null, 'stock minage épuisé : la réserve classement reste intacte');
+  assert.deepStrictEqual([creatures.editions().find(e => e.id === 'derniere').channels.mining.issued, creatures.editions().find(e => e.id === 'derniere').channels.ranking.issued], [1, 0]);
+  // Vue joueur sans avant-première : découverte seule (aucun incubateur requis), fenêtre de découverte acquittée une fois
+  const view = creatures.playerView(u);
+  assert.deepStrictEqual([view.scope, view.incubation, view.incubators.length, view.discovery.live], ['real', false, 0, true]);
+  const ve = view.eggs.find(e => e.uuid === f.uuid);
+  assert.deepStrictEqual([ve.real, ve.seen, ve.canIncubate, ve.species.hidden], [true, false, false, true]);
+  assert.deepStrictEqual(creatures.markSeen(u, { eggUuid: f.uuid }), { seen: true, changed: true });
+  assert.deepStrictEqual(creatures.markSeen(u, { eggUuid: f.uuid }), { seen: true, changed: false });
+  assert.strictEqual(creatures.markSeen(player(), { eggUuid: f.uuid }).changed, false, 'œuf d\'un autre joueur');
+  assert.strictEqual(creatures.playerView(u).eggs.find(e => e.uuid === f.uuid).seen, true);
+  err(() => creatures.incubate(u, { eggUuid: f.uuid, requestId: rid() }), 'preview_off');
+  creatures.updateSettings({ drop: { enabled: false, editionId: 'fondatrice' } });
+  // Drop OFF : un joueur qui possède un œuf réel le voit toujours ; un autre n'a pas d'accès
+  assert.ok(creatures.playerView(u).eggs.length);
+  err(() => creatures.playerView(player()), 'preview_off');
+});
+
+test('catalogue : publication explicite figée, visuels du brouillon invisibles en jeu avant publication', () => {
+  const img1 = '/media/icons/0123456789abcdef.webp', img2 = '/media/icons/fedcba9876543210.webp';
+  err(() => creatures.setSpeciesImage('lithor', 'creature', 'https://evil.example/x.png'), 'bad_visual');
+  creatures.setSpeciesImage('lithor', 'creature', img1);
+  creatures.setSpeciesImage('lithor', 'egg', img2);
+  let sp = creatures.species().find(x => x.id === 'lithor');
+  assert.deepStrictEqual([sp.image, sp.eggImage], [img1, img2]);
+  assert.strictEqual(sp.published.image, null, 'publication précédente (visuels provisoires) inchangée');
+  creatures.saveSpecies('lithor', { descriptions: { fr: 'Brouillon modifié' } });
+  sp = creatures.species().find(x => x.id === 'lithor');
+  assert.notStrictEqual(sp.published.descriptions.fr, 'Brouillon modifié', 'les joueurs voient la fiche publiée');
+  creatures.publishSpecies('lithor', { go: 'GO', note: 'visuels validés (test)' });
+  sp = creatures.species().find(x => x.id === 'lithor');
+  assert.deepStrictEqual([sp.published.image, sp.published.eggImage, sp.published.descriptions.fr], [img1, img2, 'Brouillon modifié']);
+  err(() => creatures.publishSpecies('ambrelin', { go: 'GO', note: 'test', provisionalVisuals: true }), 'species_hidden');
+  // Nouvelle espèce : publication refusée sans visuels (sauf visuels provisoires validés explicitement), sans GO, sans note
+  creatures.saveSpecies('trilobix', { names: { fr: 'Trilobix' } });
+  err(() => creatures.publishSpecies('trilobix', { go: 'GO', note: 'test' }), 'visuals_missing');
+  err(() => creatures.publishSpecies('trilobix', { note: 'test', provisionalVisuals: true }), 'go_required');
+  err(() => creatures.publishSpecies('trilobix', { go: 'GO', note: '', provisionalVisuals: true }), 'note_required');
+  err(() => creatures.saveEdition('trilo', { speciesId: 'trilobix', cap: 1, names: { fr: 'T' }, status: 'active', go: 'GO', note: 'test' }), 'species_not_published');
+  const audit = creatures.adminView().audit.map(a => a.action);
+  assert.ok(audit.includes('species_publish') && audit.includes('species_visual'));
+});
+
+test('atelier d\'icônes : créature puis œuf (référence = créature validée), une image par clic, application au brouillon seulement', { timeout: 60_000 }, async () => {
+  const coll = require('../server/collectionCatalog');
+  const studio = require('../server/iconStudio');
+  coll.init(); studio.init();
+  const seen = [];
+  studio.setFakeTransport({ image: async ({ target, referenceSha }) => { seen.push({ target, referenceSha }); return { png: await studio.fakeIconPng(seen.length * 50) }; } });
+  try {
+    creatures.setSpeciesImage('lithor', 'creature', null);
+    creatures.setSpeciesImage('lithor', 'egg', null);
+    const t = studio.getTarget('creature:lithor');
+    assert.deepStrictEqual([t.kind, t.applicable], ['creature', true]);
+    assert.match(t.prompt, /mineral quadruped/i);
+    assert.match(studio.getTarget('creature:lithor/oeuf').prompt, /fossilised stone egg/i);
+    // Œuf avant la créature : refusé AVANT toute dépense
+    assert.throws(() => studio.generate('creature:lithor/oeuf'), /valide \(ou applique\) d'abord l'image de la créature/);
+    assert.strictEqual(seen.length, 0);
+    studio.generate('creature:lithor');
+    assert.throws(() => studio.generate('creature:lithor'), /déjà en cours/, 'une génération à la fois');
+    const j1 = await studio.waitJob();
+    assert.strictEqual(j1.status, 'done', j1.error);
+    studio.mark('creature:lithor', j1.result.sha, 'validated');
+    studio.generate('creature:lithor/oeuf');
+    const j2 = await studio.waitJob();
+    assert.strictEqual(j2.status, 'done', j2.error);
+    assert.deepStrictEqual(seen.map(x => [x.target, x.referenceSha ?? null]), [['creature:lithor', null], ['creature:lithor/oeuf', j1.result.sha]]);
+    const meta = JSON.parse(db.getDb().prepare('SELECT meta FROM icon_studio_assets WHERE sha = ?').get(j2.result.sha).meta);
+    assert.strictEqual(meta.reference, `creature:lithor@${j1.result.sha}`);
+    // « Appliquer » : brouillon de la fiche, jamais la fiche publiée
+    const pubBefore = creatures.species().find(x => x.id === 'lithor').published;
+    const r = studio.apply('creature:lithor/oeuf', { sha: j2.result.sha });
+    assert.deepStrictEqual([r.draft, r.catalog], [true, 'creatures']);
+    const sp = creatures.species().find(x => x.id === 'lithor');
+    assert.strictEqual(sp.eggImage, `/media/icons/${j2.result.sha}.webp`);
+    assert.deepStrictEqual(sp.published, pubBefore, 'visible en jeu seulement après une nouvelle publication');
+    const av = creatures.adminView();
+    assert.strictEqual(av.visuals.lithor.creature.calls, 1);
+    assert.strictEqual(av.visuals.lithor.egg.proposals, 1);
+    assert.ok(av.visuals.lithor.creature.validatedAt);
+  } finally { studio.setFakeTransport(null); }
 });
 
 test('incubation réelle : incubateur du village obligatoire (porte), charbon de l\'inventaire, caresse, éclosion idempotente', () => {
@@ -214,10 +360,10 @@ test('incubation réelle : incubateur du village obligatoire (porte), charbon de
   const hk = rid();
   const h = creatures.hatch(u, { eggUuid: egg.uuid, requestId: hk });
   const cr = h.result.creature;
-  assert.deepStrictEqual([cr.serial, cr.editionId, cr.speciesId, cr.eggUuid, cr.level, cr.stamina, cr.staminaMax, cr.synthetic], [egg.serial, 'fondatrice', 'ambrelin', egg.uuid, 1, 100, 100, false]);
+  assert.deepStrictEqual([cr.serial, cr.editionId, cr.speciesId, cr.eggUuid, cr.level, cr.stamina, cr.staminaMax, cr.synthetic], [egg.serial, 'fondatrice', 'lithor', egg.uuid, 1, 100, 100, false]);
   assert.ok(['m', 'f'].includes(cr.sex) && cr.skills.active.length === 1 && cr.skills.passive.length === 1);
   for (const k of ['hp', 'atk', 'def', 'shield', 'speed']) assert.ok(Number.isSafeInteger(cr.stats[k]), k);
-  assert.ok(Math.abs(cr.stats.hp - 120) <= 12, 'variance ±10 %');
+  assert.ok(Math.abs(cr.stats.hp - 140) <= 14, 'variance ±10 %');
   const dup = creatures.hatch(u, { eggUuid: egg.uuid, requestId: hk });
   assert.deepStrictEqual([dup.duplicate, dup.result.creature.uuid], [true, cr.uuid]);
   err(() => creatures.hatch(u, { eggUuid: egg.uuid, requestId: rid() }), 'already_hatched');
@@ -236,7 +382,7 @@ test('incubation réelle : incubateur du village obligatoire (porte), charbon de
 });
 
 test('sexe équilibré par espèce, même pour de petites populations', () => {
-  const real = db.getDb().prepare("SELECT sex, COUNT(*) n FROM creatures WHERE scope = 'sandbox' AND species_id = 'ambrelin' GROUP BY sex").all();
+  const real = db.getDb().prepare("SELECT sex, COUNT(*) n FROM creatures WHERE scope = 'sandbox' AND species_id = 'lithor' GROUP BY sex").all();
   assert.deepStrictEqual(real, []);
   previews.updateSettings(KEY, { mode: 'private', privateAccounts: [String(player())] });
   const u = previews.settings(KEY).privateIds[0];
@@ -396,7 +542,18 @@ test('interface : textes FR/EN/NL/ES complets, onglets branchés dans l\'inventa
   assert.match(mon, /paneSpecial\(\)/); assert.match(mon, /paneCreatures\(\)/);
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   assert.match(main, /res\.data\.creatureFind/);
+  // Règle du 17/12 17:12 : seul le clic manuel compte un « coup final manuel » ; l'Auto-Dig (bloc mixte compris) jamais
+  assert.match(main, /handleBlockDestroyed\(cx, cy, \{ isManual: !suspicious, isSuspicious: suspicious \}\);\n.*\n  if \(destroyed && !suspicious\) GameState\.seasonStats\.handFinalBlocks = /);
+  const auto = main.slice(main.indexOf('function autoDigTick()'), main.indexOf('// ── Événements', main.indexOf('function autoDigTick()')));
+  assert.ok(auto.length > 100 && !/handFinal/.test(auto), 'autoDigTick ne compte jamais de coup final manuel');
+  assert.strictEqual(main.split('handFinalBlocks = (').length - 1, 1, 'un seul endroit incrémente le compteur (clic manuel)');
+  assert.match(main, /_creatureDiscoveries\(\)/); assert.match(main, /\/api\/creatures\/seen/);
+  const disc = C.discoverySheet({ uuid: 'x', serial: 3, edition: { names: { fr: 'Édition fondatrice' }, cap: 20 }, foundAt: '2026-12-17 10:00:00', eggImage: null });
+  assert.deepStrictEqual([disc.found, disc.icon, disc.context], [true, '🥚', 'Édition fondatrice · n° 3 / 20']);
+  const gs = fs.readFileSync(path.join(ROOT, 'public/js/gameState.js'), 'utf8'), sv = fs.readFileSync(path.join(ROOT, 'public/js/save.js'), 'utf8');
+  assert.match(gs, /handFinalBlocks: 0/); assert.match(sv, /handFinalBlocks\s+= ss\.handFinalBlocks/);
   const adm = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8');
-  for (const id of ['cre-card', 'cre-go', 'cre-note', 'cre-test-go', 'cre-eds', 'cre-sp-json']) assert.ok(adm.includes(`id="${id}"`), id);
+  for (const id of ['cre-card', 'cre-go', 'cre-note', 'cre-test-go', 'cre-eds', 'cre-sp-json', 'cre-drop-aud', 'cre-ed-go', 'cre-ed-note', 'cre-visuals', 'cre-pub-btn', 'cre-pub-go', 'cre-pub-note', 'cre-pub-prov']) assert.ok(adm.includes(`id="${id}"`), id);
   assert.ok(adm.includes('<script src="creatures-admin.js"></script>'));
+  assert.ok(adm.includes('<option value="creature">'), 'famille « Créatures et œufs » dans le filtre de l\'atelier');
 });
