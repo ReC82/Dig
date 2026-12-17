@@ -733,6 +733,8 @@ function renderBlock() {
 
   // Rune active (#144) : ce bloc sera transformé (prévision) + compteur sous le bloc
   _renderRuneHud();
+  // Bombes (#146) : bouton sous le bloc (stock > 0) et panneau d'utilisation
+  _renderBombHud();
 
   // HP
   const ratio = Blocks.hpRatio();
@@ -2260,6 +2262,12 @@ async function _loadInventoryAccess() {
   if (_account && a.inventory && typeof DigRunes !== 'undefined') {
     DigRunes.setDeps({ api: _apiFetch, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud });
     DigRunes.load().then(_renderRuneHud).catch(() => {});
+  }
+  // #146 : bombes — stock chargé tôt pour le bouton sous le bloc ; reprise d'une explosion déjà payée
+  if (typeof DigBombs !== 'undefined') {
+    DigBombs.setDeps({ api: _apiFetch, user: _useBomb, buyer: _buyBomb, coins: () => GameState.coinsCents, onChange: _renderBombHud, openShop: _openBombShop });
+    if (_account) DigBombs.load().then(() => { _renderBombHud(); _bombResume(); }).catch(() => {});
+    else DigBombs.reset();
   }
   _loadTradesAccess();
 }
@@ -6974,6 +6982,7 @@ function renderShop() {
     <nav class="shop-cats" id="shop-cats" aria-label="${escapeHtml(t('ui.view_shop'))}" hidden>
       <a href="#shop-materials-anchor" data-shop-cat="shop-materials-anchor">🧱 ${escapeHtml(DigMatShop.tr('title'))}</a>
       <a href="#shop-runes-anchor" data-shop-cat="shop-runes-anchor" id="shop-cat-runes" hidden>🔮 ${escapeHtml(DigRunes.tr('title'))}</a>
+      <a href="#shop-bombs-anchor" data-shop-cat="shop-bombs-anchor" id="shop-cat-bombs" hidden>💣 ${escapeHtml(DigBombs.tr('title'))}</a>
       <a href="#shop-gems-anchor" data-shop-cat="shop-gems-anchor">${escapeHtml(t('shop.section_gems'))}</a>
       <a href="#shop-boosts-anchor" data-shop-cat="shop-boosts-anchor">${escapeHtml(t('shop.section_boosts'))}</a>
     </nav>
@@ -6984,6 +6993,10 @@ function renderShop() {
     <section id="shop-runes-section" hidden>
       <div class="section-divider" id="shop-runes-anchor"><span>🔮 ${escapeHtml(DigRunes.tr('title'))}</span></div>
       <div id="shop-runes"></div>
+    </section>
+    <section id="shop-bombs-section" hidden>
+      <div class="section-divider" id="shop-bombs-anchor"><span>💣 ${escapeHtml(DigBombs.tr('title'))}</span></div>
+      <div id="shop-bombs"></div>
     </section>
     ${_shopGuideHtml('gems')}
     <div class="section-divider" id="shop-gems-anchor"><span>${UiIcons.lead('gemmes', t('shop.section_gems'))}</span></div>
@@ -7007,6 +7020,144 @@ function renderShop() {
   _refreshFragmentPack();
   _renderMaterialShop(container);
   _renderRuneShop(container);
+  _renderBombShop(container);
+}
+
+// ── Bombes spécialisées (#146) ───────────────────────────────────────────────────
+// Rayon affiché seulement si le serveur ouvre les bombes à ce compte. Le serveur vérifie le bloc visé (dernière
+// sauvegarde reçue), la compatibilité et débite ; le client détruit ensuite le bloc : matériau + 1 m, sans pièces,
+// jamais compté manuel, aucune charge de pioche.
+let _bombShopFocus = false;
+function _renderBombShop(container) {
+  const sec = container.querySelector('#shop-bombs-section');
+  if (!_account || typeof DigBombs === 'undefined' || !sec) return;
+  DigBombs.access(_apiFetch).then(ok => {
+    if (!ok || !sec.isConnected) return;
+    sec.hidden = false;
+    const cats = container.querySelector('#shop-cats'); if (cats) cats.hidden = false;
+    const link = container.querySelector('#shop-cat-bombs'); if (link) link.hidden = false;
+    DigBombs.render(container.querySelector('#shop-bombs'), { api: _apiFetch, buyer: _buyBomb, user: _useBomb, coins: () => GameState.coinsCents,
+      onChange: _renderBombHud, openShop: _openBombShop }).then(() => {
+      if (_bombShopFocus) { _bombShopFocus = false; document.getElementById('shop-bombs-anchor')?.scrollIntoView({ block: 'start' }); }
+    });
+  });
+}
+
+function _openBombShop() {
+  _bombShopFocus = true;
+  if (typeof _toggleHeaderView === 'function' && !isViewActive('shop')) _toggleHeaderView('shop'); else switchView('shop');
+}
+
+/** Achat de bombes : sauvegarde envoyée d'abord (solde serveur à jour), main de jeu, puis débit local du montant facturé. */
+async function _buyBomb(body) {
+  if (!_account) return { ok: false, status: 401, data: null };
+  Save.save();
+  await _syncToCloud();
+  const r = await _apiFetch('POST', '/api/bombs/buy', { ...body, controllerId: _tabId });
+  if (!r.ok) {
+    if (r.status === 409 && r.data?.notController) { _lockPlay(r.data.adminReset ? 'reset' : 'device'); return { ...r, handled: true }; }
+    return r;
+  }
+  const d = r.data || {};
+  if (!d.sandbox && Number.isSafeInteger(d.totalCents)) {
+    if (d.duplicate) _applyServerCoins(d);
+    else GameState.coinsCents = Math.max(0, GameState.coinsCents - d.totalCents);
+    if (d.revision) _setCloudMeta(d.revision);
+    renderStats();
+    Save.save();
+  }
+  _renderBombHud();
+  return r;
+}
+
+/**
+ * Utilisation : coups et Auto-Dig suspendus pendant la requête (le bloc visé ne peut pas changer), sauvegarde envoyée
+ * d'abord (le serveur vise le bloc de la dernière sauvegarde), puis destruction locale si le serveur accepte.
+ */
+async function _useBomb(body) {
+  if (!_account) return { ok: false, status: 401, data: null };
+  const cur = Blocks.current;
+  if (!cur || blockAnimating || Save.disabled || cur.hp <= 0) return { ok: false, status: 409, data: { code: 'busy' } };
+  if (cur.seq !== body.seq || cur.depth !== body.depth) return { ok: false, status: 409, data: { code: 'block_mismatch' } };
+  blockAnimating = true;
+  let destroyed = false;
+  try {
+    Save.save();
+    await _syncToCloud();
+    if (Blocks.current !== cur) return { ok: false, status: 409, data: { code: 'block_mismatch' } };
+    const r = await _apiFetch('POST', '/api/bombs/use', { ...body, controllerId: _tabId });
+    if (!r.ok) {
+      if (r.status === 409 && r.data?.notController) { _lockPlay(r.data.adminReset ? 'reset' : 'device'); return { ...r, handled: true }; }
+      return r;
+    }
+    const d = r.data || {};
+    const name = DigBombs.name(DigBombs.byId(body.item) || { item: body.item });
+    const mat = DigBombs.matName(Blocks.idOf(cur.type));
+    if (d.sandbox) {
+      elBlock.classList.remove('anim-hit'); void elBlock.offsetWidth; elBlock.classList.add('anim-hit');
+      showAchievement('💣', DigBombs.tr('used_test', { m: mat }), undefined, { cat: 'mine' });
+      return r;
+    }
+    if (Blocks.current === cur && d.use && d.use.seq === cur.seq) {
+      destroyed = true;
+      _bombDestroy(DigBombs.tr('used', { m: mat, b: name }));
+    }
+    return r;
+  } finally {
+    if (!destroyed) blockAnimating = false;
+    _renderBombHud();
+  }
+}
+
+/**
+ * Destruction par une bombe (#146) : matériau compté (stats.minedByType, validé par le serveur à la sauvegarde) et
+ * +1 m. Ni pièces, ni gemme, ni trouvaille, ni coffre, ni mission, ni compteur manuel/Auto-Dig, ni charge de pioche.
+ */
+function _bombDestroy(message) {
+  const cur = Blocks.current;
+  if (!cur) return;
+  const type = cur.type;
+  const minedId = Blocks.idOf(type);
+  if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
+  if (typeof DigRunes !== 'undefined') DigRunes.noteBroken(cur);   // rune active (#144) : prévision, le serveur décide
+  cur.hp = 0;
+  GameState.nextDepth();
+  if (typeof DigBombs !== 'undefined') DigBombs.clearPending();
+  const rect = elBlock.getBoundingClientRect();
+  spawnParticles(type.accent);
+  screenFlash(type.accent);
+  spawnFloatText('💥', 'chest', rect.left + rect.width / 2, rect.top + rect.height / 2 - 40);
+  showAchievement('💣', message, 'success', { cat: 'mine' });
+  renderStats();
+  blockAnimating = true;
+  elBlock.classList.remove('anim-hit', 'crack-1', 'crack-2', 'crack-3', 'hp-critical');
+  void elBlock.offsetWidth;
+  elBlock.classList.add('anim-break');
+  Save.save();
+  _onBlockAnimEnd(BLOCK_BREAK_FALLBACK_MS, () => {
+    blockAnimating = false;
+    nextBlock();
+    Save.save();
+  });
+}
+
+/** Explosion payée mais pas appliquée (coupure, F5 juste après la confirmation) : appliquée au chargement, sans débit. */
+function _bombResume() {
+  if (typeof DigBombs === 'undefined') return;
+  const p = DigBombs.pendingUse();
+  const cur = Blocks.current;
+  if (!p || !cur || blockAnimating || Save.disabled || !(cur.hp > 0)) return;
+  if (cur.seq !== p.seq || cur.depth !== p.depth || Blocks.idOf(cur.type) !== p.blockId) return;
+  _bombDestroy(DigBombs.tr('resumed', { m: DigBombs.matName(p.blockId) }));
+}
+
+function _renderBombHud() {
+  if (typeof DigBombs === 'undefined') return;
+  const hud = document.getElementById('bomb-hud');
+  const panel = document.getElementById('bomb-panel');
+  if (hud) DigBombs.renderHud(hud);
+  if (hud && hud.hidden && DigBombs.isPanelOpen()) DigBombs.togglePanel(false);
+  if (panel) DigBombs.renderPanel(panel, Blocks.current);
 }
 
 // ── Runes de transmutation (#144) ───────────────────────────────────────────────
@@ -7504,6 +7655,12 @@ async function _refreshPickaxeConfig() {
 document.getElementById('btn-pick-refill').addEventListener('click', () => {
   switchView('shop');
   document.getElementById('shop-pickaxe')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+// Bombes (#146) : le bouton sous le bloc ouvre / ferme le panneau d'utilisation
+document.getElementById('bomb-hud')?.addEventListener('click', () => {
+  if (typeof DigBombs === 'undefined') return;
+  DigBombs.togglePanel();
+  if (DigBombs.isPanelOpen()) DigBombs.load().catch(() => {});
 });
 // Compteur de rune (#144) : ouvre la Boutique sur le rayon 🔮 Runes
 document.getElementById('rune-hud')?.addEventListener('click', () => {

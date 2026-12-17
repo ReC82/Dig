@@ -179,12 +179,13 @@ function maxDamageRate(handRate, clickDamage = MAX_CLICK_DAMAGE) {
  * @param {number} p.target       Profondeur visée (déclarée, déjà bornée par #9)
  * @param {number} p.handRate     Clics/s max (depth_max_cps)
  * @param {boolean} [p.uncapped]  Sans limite de temps ni plafond (estimation de l'écart « expliqué »)
+ * @param {number}  [p.bonus]     PV crédités hors plafond (blocs détruits par une bombe enregistrée, #146)
  * @param {number} [p.clickDamage] Dégâts max d'un clic de CE joueur (maxClickDamageFor ; défaut : sans souvenir)
  * @param {Function} [p.reach]    (from, crédit, target) → { depth, spent } : coût des blocs
  *                                (défaut : PV minimum ; #77 : PV réels recalculés)
  * @returns {{ depth: number, credit: number, refClicks: number, pendingClicks: number }}
  */
-function applyDamageBudget({ fromDepth, credit, claimedClicks, refClicks, dtSecs, target, handRate, uncapped = false, reach = reachableDepth, clickDamage = MAX_CLICK_DAMAGE }) {
+function applyDamageBudget({ fromDepth, credit, claimedClicks, refClicks, dtSecs, target, handRate, uncapped = false, reach = reachableDepth, clickDamage = MAX_CLICK_DAMAGE, bonus = 0 }) {
   const dt       = Math.max(0, dtSecs);
   const ref      = claimedClicks < refClicks ? claimedClicks : refClicks; // compteur revenu en arrière
   const pending  = claimedClicks - ref;
@@ -192,7 +193,9 @@ function applyDamageBudget({ fromDepth, credit, claimedClicks, refClicks, dtSecs
   const cap      = uncapped ? Infinity : maxDamageRate(handRate, clickDamage) * CLICK_MARGIN * DAMAGE_POOL_SECS;
   const avail    = Math.min(cap, Math.max(0, credit)
     + credited * clickDamage
-    + dt * MAX_AUTODIG_DPS * AUTODIG_MARGIN);
+    + dt * MAX_AUTODIG_DPS * AUTODIG_MARGIN)
+    // PV de blocs détruits par une bombe payée et enregistrée par le serveur (#146) : hors plafond, une seule fois
+    + (Number.isFinite(bonus) && bonus > 0 ? bonus : 0);
   const from     = Math.max(1, fromDepth);
   const r        = reach(from, avail, target);
   return { depth: r.depth, credit: avail - r.spent, refClicks: ref + credited, pendingClicks: pending - credited };

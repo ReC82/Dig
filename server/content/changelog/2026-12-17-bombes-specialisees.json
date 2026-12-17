@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-17-bombes-specialisees",
+  "ticket": 146,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "💣",
+  "link": "shop",
+  "audience": "registered",
+  "replacesSoon": "bombes-specialisees",
+  "titles": {
+    "fr": "Nouveau : les bombes spécialisées",
+    "en": "New: specialised bombs",
+    "nl": "Nieuw: gespecialiseerde bommen",
+    "es": "Nuevo: las bombas especializadas"
+  },
+  "summaries": {
+    "fr": "Dans la Boutique (🛒 → 💣 Bombes), achète des bombes avec tes pièces. Le bouton 💣 sous le bloc fait exploser d'un coup le bloc qui te résiste, s'il fait partie des matériaux de ta bombe : tu reçois son matériau et tu descends d'un mètre, sans pièces. Prix de bêta.",
+    "en": "In the Shop (🛒 → 💣 Bombs), buy bombs with your coins. The 💣 button under the block blows up the block that resists you in one go, if it's one of your bomb's materials: you get its material and go one metre down, without coins. Beta prices.",
+    "nl": "In de Winkel (🛒 → 💣 Bommen) koop je bommen met je munten. De knop 💣 onder het blok blaast het blok dat je tegenhoudt in één keer op, als het bij de materialen van je bom hoort: je krijgt het materiaal en zakt één meter, zonder munten. Bètaprijzen.",
+    "es": "En la Tienda (🛒 → 💣 Bombas), compra bombas con tus monedas. El botón 💣 bajo el bloque hace saltar de golpe el bloque que se te resiste, si es uno de los materiales de tu bomba: recibes su material y bajas un metro, sin monedas. Precios de la beta."
+  }
+}

@@ -124,6 +124,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Boutique → 🔮 Runes : rune achetée en pièces, activée volontairement, transforme les 10 prochains blocs ordinaires validés en matériau choisi (PV, pièces et profondeur inchangés). Barème 🎅 Monuments → 🔮 Runes. Exige l\'inventaire. Réel seulement si inventaire ET runes sont publics ; sinon TEST sans pièce.',
   },
+  // #146 : bombes spécialisées (GO du propriétaire du 17/12/2026). Indépendant de l'inventaire. Réel seulement en public ;
+  // privé/pilote = bombes de TEST (achat sans pièce, utilisation simulée : le bloc n'est pas détruit).
+  bombs: {
+    label: 'Bombes spécialisées (consommables de minage)',
+    ticket: 146,
+    items: 'none',
+    ownEntry: true,
+    description: 'Boutique → 💣 Bombes : bombe achetée en pièces, utilisée sur le bloc affiché (confirmation) : détruit d\'un coup un bloc compatible (matériau crédité une fois, +1 m, aucune pièce, jamais compté manuel). Barème et compatibilités 🎅 Monuments → 💣 Bombes. Privé/pilote : TEST sans pièce, bloc non détruit.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,
