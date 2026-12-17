@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/pvp.css">
   <link rel="stylesheet" href="css/previews.css">
   <link rel="stylesheet" href="css/monuments.css">
+  <link rel="stylesheet" href="css/trades.css">
 </head>
 <body>
   <div id="app">
@@ -180,6 +181,8 @@
         <button type="button" class="coll-tab" role="tab" id="coll-tab-relics" data-coll-tab="relics" aria-controls="coll-panel-relics" aria-selected="false" tabindex="-1"><span data-i18n="collection.tab_relics" data-ui-lead="reliques">✨ Reliques</span></button>
         <!-- #132 : inventaire permanent (+ monuments), affiché seulement si le serveur l'ouvre à ce compte -->
         <button type="button" class="coll-tab" role="tab" id="coll-tab-inventory" data-coll-tab="inventory" aria-controls="coll-panel-inventory" aria-selected="false" tabindex="-1" hidden><span data-i18n="collection.tab_inventory">🎒 Inventaire</span></button>
+        <!-- #93 (17/12) : échanges de souvenirs entre joueurs, affiché seulement si le serveur l'ouvre à ce compte -->
+        <button type="button" class="coll-tab" role="tab" id="coll-tab-trades" data-coll-tab="trades" aria-controls="coll-panel-trades" aria-selected="false" tabindex="-1" hidden><span data-i18n="collection.tab_trades">🔄 Échanges</span><span class="trd-dot" id="trades-dot" hidden aria-hidden="true"></span></button>
       </div>
       <!-- Semaine : collection de la semaine compacte (#39), archives hebdomadaires repliées, lien vers les badges -->
       <div class="coll-panel" id="coll-panel-week" role="tabpanel" aria-labelledby="coll-tab-week">
@@ -201,6 +204,10 @@
       <!-- Inventaire (#132) : liste compacte des matériaux, puis 🎅 Monuments et 🖼️ Galerie si ouverts -->
       <div class="coll-panel" id="coll-panel-inventory" role="tabpanel" aria-labelledby="coll-tab-inventory" hidden>
         <div id="inventory-panel" class="coll-inventory-host"></div>
+      </div>
+      <!-- Échanges (#93) : mes doubles, recherche d'un joueur, proposition 1 contre 1, reçues / envoyées, historique -->
+      <div class="coll-panel" id="coll-panel-trades" role="tabpanel" aria-labelledby="coll-tab-trades" hidden>
+        <div id="trades-panel"></div>
       </div>
     </div>
 
@@ -515,6 +522,7 @@
   <script src="js/festive.js"></script>
   <script src="js/pvp.js"></script>
   <script src="js/monuments.js"></script>
+  <script src="js/trades.js"></script>
   <script src="js/previews.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/blockTrace.js"></script>

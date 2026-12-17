@@ -1,0 +1,521 @@
+/**
+ * trades.js — Échanges de souvenirs mensuels entre joueurs (#93, GO du propriétaire du 17/12/2026).
+ * Onglet Collection → 🔄 Échanges, affiché seulement si le serveur l'ouvre à ce compte (GET /api/souvenirs/trades/access :
+ * public, ou avant-première par compte pour la recette privée). Tout vient du serveur (moteur #93) : mes doubles,
+ * recherche d'un joueur, ses doubles échangeables, proposition 1 contre 1, reçues / envoyées, accepter / refuser /
+ * annuler / contre-proposer, historique, notifications persistantes (confirmées vues après affichage).
+ *
+ * Règles (serveur) : seulement les DOUBLES de souvenirs d'événements mensuels (archives comprises), jamais le dernier
+ * exemplaire, jamais de pièces, matériaux, pioche, trophée ni objet de la semaine. Chaque action porte une clé de
+ * requête (double clic, réseau coupé, deux onglets : rien n'est fait deux fois) et la version de l'échange.
+ */
+const DigTrades = (() => {
+  'use strict';
+
+  const TXT = {
+    fr: {
+      intro: 'Échange tes doubles de souvenirs du mois avec d\'autres joueurs : 1 contre 1, chacun garde toujours au moins un exemplaire. Un double ne double pas le bonus ; un souvenir NOUVEAU pour toi t\'apporte son bonus.',
+      pilot: 'Avant-première : échanges RÉELS, seulement entre les comptes invités à la recette.',
+      t_new: 'Proposer', t_in: 'Reçues', t_out: 'Envoyées', t_hist: 'Historique',
+      my_doubles: 'Mes doubles', no_doubles: 'Tu n\'as aucun double pour l\'instant. Les doubles tombent en minant pendant l\'événement du mois, sur un souvenir déjà trouvé.',
+      qty: '×{n}', tradeable: '{n} échangeable(s)', reserved: '{n} réservé(s)',
+      search: 'Pseudo du joueur', search_hint: 'Tape au moins 2 lettres du pseudo.', no_player: 'Aucun joueur trouvé avec accès aux échanges.',
+      player_doubles: '{n} double(s)', cannot_yet: 'ne peut pas encore échanger', pick_player: 'Choisir',
+      their_cards: 'Doubles de {p}', no_their: '{p} n\'a aucun double à échanger pour l\'instant.', new_for_you: 'Nouveau pour toi', you_have: 'Tu en as ×{n}',
+      you_give: 'Tu donnes', you_get: 'Tu reçois', choose_give: 'Choisis le double que tu donnes', choose_get: 'Choisis le souvenir que tu veux',
+      summary: 'Tu donnes {g} à {p} contre {r}. Ton double est réservé jusqu\'à sa réponse ({h} h au plus).',
+      send: 'Envoyer la proposition', cancel_form: 'Annuler', sending: 'Envoi…', sent: 'Proposition envoyée à {p}.',
+      from_line: '{p} te propose {g} contre ton {r}.', to_line: 'Tu proposes {g} à {p} contre son {r}.',
+      expires: 'Expire le {d}', accept: 'Accepter', decline: 'Refuser', counter: 'Contre-proposer', cancel: 'Annuler la proposition',
+      need_double: 'Il te faut un double libre de {r} pour accepter.', counter_title: 'Contre-proposition : tu donnes {g}, choisis ce que tu veux de {p}',
+      counter_send: 'Envoyer la contre-proposition',
+      none_in: 'Aucune proposition reçue en attente.', none_out: 'Aucune proposition envoyée en attente.', none_hist: 'Aucun échange terminé pour l\'instant.',
+      st_completed: '✅ Conclu', st_declined: '❌ Refusé', st_cancelled: '↩️ Annulé', st_expired: '⌛ Expiré', st_countered: '🔁 Contre-proposition',
+      st_failed: '⚠️ Annulé (double indisponible)', st_rolled_back: '↩️ Annulé par l\'équipe', st_pending: '⏳ En attente',
+      hist_line: '{a} ↔ {b} : {g} contre {r}',
+      limits: 'Aujourd\'hui : {d} / {m} échanges · propositions en attente : {p} / {q}.',
+      not_eligible: 'Tu ne peux pas encore échanger :', r_account_too_new: 'compte de moins de {n} jours', r_not_enough_blocks: '{b} / {n} blocs validés minés',
+      r_suspended: 'compte suspendu (anti-bot)',
+      done_accept: 'Échange conclu ! Tu as reçu {g}.', done_decline: 'Proposition refusée.', done_cancel: 'Proposition annulée.', done_counter: 'Contre-proposition envoyée.',
+      n_received: '{p} te propose un échange de souvenirs.', n_countered: '{p} t\'a fait une contre-proposition.',
+      n_accepted: '{p} a accepté ton échange : tu as reçu {r}.', n_declined: '{p} a refusé ton échange.',
+      n_cancelled: '{p} a annulé sa proposition d\'échange.', n_expired: 'Une proposition d\'échange a expiré.',
+      n_closed: 'Une proposition d\'échange a été fermée.', n_failed: 'Un échange n\'a pas pu se faire : rien n\'a été perdu.',
+      n_rolled_back: 'Un échange a été annulé par l\'équipe : chacun a récupéré son souvenir.',
+      e_generic: 'L\'action a échoué.', e_net: 'Réseau indisponible : réessaie, rien ne sera fait deux fois.', loading: 'Chargement…', load_err: 'Impossible de charger les échanges.',
+      e_no_free_copy: 'Plus de double libre de ce souvenir.', e_daily_limit: 'Limite d\'échanges sur 24 h atteinte.', e_too_many_pending: 'Trop de propositions en attente.',
+      e_not_pending: 'Cet échange n\'est plus en attente.', e_stale: 'Cet échange vient de changer : regarde la mise à jour.',
+      e_peer_not_eligible: 'Ce joueur ne peut pas encore échanger.', e_not_eligible: 'Tu ne peux pas encore échanger.', e_peer_closed: 'Ce joueur n\'a pas accès aux échanges.',
+      e_duplicate_pending: 'Cette proposition attend déjà sa réponse.', e_trades_stopped: 'Les échanges sont suspendus pour le moment.', e_offer_gone: 'Le double proposé n\'est plus disponible : échange annulé, rien n\'est perdu.',
+    },
+    en: {
+      intro: 'Trade your monthly souvenir duplicates with other players: 1 for 1, everyone always keeps at least one copy. A duplicate doesn\'t double the bonus; a souvenir that\'s NEW to you brings you its bonus.',
+      pilot: 'Preview: REAL trades, only between the accounts invited to the test.',
+      t_new: 'Propose', t_in: 'Received', t_out: 'Sent', t_hist: 'History',
+      my_doubles: 'My duplicates', no_doubles: 'You have no duplicates yet. Duplicates drop while mining during the monthly event, on a souvenir you already found.',
+      qty: '×{n}', tradeable: '{n} tradeable', reserved: '{n} reserved',
+      search: 'Player name', search_hint: 'Type at least 2 letters of the name.', no_player: 'No player with trade access found.',
+      player_doubles: '{n} duplicate(s)', cannot_yet: 'can\'t trade yet', pick_player: 'Choose',
+      their_cards: '{p}\'s duplicates', no_their: '{p} has no duplicates to trade right now.', new_for_you: 'New for you', you_have: 'You have ×{n}',
+      you_give: 'You give', you_get: 'You get', choose_give: 'Choose the duplicate you give', choose_get: 'Choose the souvenir you want',
+      summary: 'You give {g} to {p} for {r}. Your duplicate is reserved until they answer ({h} h max).',
+      send: 'Send the offer', cancel_form: 'Cancel', sending: 'Sending…', sent: 'Offer sent to {p}.',
+      from_line: '{p} offers you {g} for your {r}.', to_line: 'You offer {g} to {p} for their {r}.',
+      expires: 'Expires on {d}', accept: 'Accept', decline: 'Decline', counter: 'Counter-offer', cancel: 'Cancel the offer',
+      need_double: 'You need a free duplicate of {r} to accept.', counter_title: 'Counter-offer: you give {g}, choose what you want from {p}',
+      counter_send: 'Send the counter-offer',
+      none_in: 'No received offer waiting.', none_out: 'No sent offer waiting.', none_hist: 'No finished trade yet.',
+      st_completed: '✅ Done', st_declined: '❌ Declined', st_cancelled: '↩️ Cancelled', st_expired: '⌛ Expired', st_countered: '🔁 Counter-offer',
+      st_failed: '⚠️ Cancelled (duplicate unavailable)', st_rolled_back: '↩️ Cancelled by the team', st_pending: '⏳ Waiting',
+      hist_line: '{a} ↔ {b}: {g} for {r}',
+      limits: 'Today: {d} / {m} trades · offers waiting: {p} / {q}.',
+      not_eligible: 'You can\'t trade yet:', r_account_too_new: 'account younger than {n} days', r_not_enough_blocks: '{b} / {n} validated blocks mined',
+      r_suspended: 'account suspended (anti-bot)',
+      done_accept: 'Trade done! You received {g}.', done_decline: 'Offer declined.', done_cancel: 'Offer cancelled.', done_counter: 'Counter-offer sent.',
+      n_received: '{p} offers you a souvenir trade.', n_countered: '{p} made you a counter-offer.',
+      n_accepted: '{p} accepted your trade: you received {r}.', n_declined: '{p} declined your trade.',
+      n_cancelled: '{p} cancelled their trade offer.', n_expired: 'A trade offer expired.',
+      n_closed: 'A trade offer was closed.', n_failed: 'A trade couldn\'t happen: nothing was lost.',
+      n_rolled_back: 'A trade was cancelled by the team: everyone got their souvenir back.',
+      e_generic: 'The action failed.', e_net: 'Network unavailable: try again, nothing will be done twice.', loading: 'Loading…', load_err: 'Couldn\'t load trades.',
+      e_no_free_copy: 'No free duplicate of this souvenir anymore.', e_daily_limit: '24 h trade limit reached.', e_too_many_pending: 'Too many offers waiting.',
+      e_not_pending: 'This trade is no longer waiting.', e_stale: 'This trade just changed: check the update.',
+      e_peer_not_eligible: 'This player can\'t trade yet.', e_not_eligible: 'You can\'t trade yet.', e_peer_closed: 'This player has no access to trades.',
+      e_duplicate_pending: 'This offer is already waiting for an answer.', e_trades_stopped: 'Trades are paused for now.', e_offer_gone: 'The offered duplicate is no longer available: trade cancelled, nothing is lost.',
+    },
+    nl: {
+      intro: 'Ruil je dubbele souvenirs van de maand met andere spelers: 1 tegen 1, iedereen houdt altijd minstens één exemplaar. Een dubbel verdubbelt de bonus niet; een souvenir dat NIEUW is voor jou geeft je zijn bonus.',
+      pilot: 'Voorproefje: ECHTE ruilen, alleen tussen de accounts die voor de test uitgenodigd zijn.',
+      t_new: 'Voorstellen', t_in: 'Ontvangen', t_out: 'Verstuurd', t_hist: 'Geschiedenis',
+      my_doubles: 'Mijn dubbels', no_doubles: 'Je hebt nog geen dubbels. Dubbels vallen tijdens het hakken in het maandevenement, op een souvenir dat je al vond.',
+      qty: '×{n}', tradeable: '{n} ruilbaar', reserved: '{n} gereserveerd',
+      search: 'Naam van de speler', search_hint: 'Typ minstens 2 letters van de naam.', no_player: 'Geen speler met toegang tot ruilen gevonden.',
+      player_doubles: '{n} dubbel(s)', cannot_yet: 'kan nog niet ruilen', pick_player: 'Kiezen',
+      their_cards: 'Dubbels van {p}', no_their: '{p} heeft nu geen dubbels om te ruilen.', new_for_you: 'Nieuw voor jou', you_have: 'Je hebt ×{n}',
+      you_give: 'Jij geeft', you_get: 'Jij krijgt', choose_give: 'Kies het dubbel dat je geeft', choose_get: 'Kies het souvenir dat je wilt',
+      summary: 'Je geeft {g} aan {p} voor {r}. Je dubbel is gereserveerd tot het antwoord (max. {h} u).',
+      send: 'Voorstel versturen', cancel_form: 'Annuleren', sending: 'Versturen…', sent: 'Voorstel verstuurd naar {p}.',
+      from_line: '{p} biedt je {g} aan voor jouw {r}.', to_line: 'Je biedt {g} aan {p} aan voor diens {r}.',
+      expires: 'Verloopt op {d}', accept: 'Aanvaarden', decline: 'Weigeren', counter: 'Tegenvoorstel', cancel: 'Voorstel annuleren',
+      need_double: 'Je hebt een vrij dubbel van {r} nodig om te aanvaarden.', counter_title: 'Tegenvoorstel: jij geeft {g}, kies wat je wilt van {p}',
+      counter_send: 'Tegenvoorstel versturen',
+      none_in: 'Geen ontvangen voorstel in afwachting.', none_out: 'Geen verstuurd voorstel in afwachting.', none_hist: 'Nog geen afgeronde ruil.',
+      st_completed: '✅ Geruild', st_declined: '❌ Geweigerd', st_cancelled: '↩️ Geannuleerd', st_expired: '⌛ Verlopen', st_countered: '🔁 Tegenvoorstel',
+      st_failed: '⚠️ Geannuleerd (dubbel niet beschikbaar)', st_rolled_back: '↩️ Geannuleerd door het team', st_pending: '⏳ In afwachting',
+      hist_line: '{a} ↔ {b}: {g} voor {r}',
+      limits: 'Vandaag: {d} / {m} ruilen · voorstellen in afwachting: {p} / {q}.',
+      not_eligible: 'Je kunt nog niet ruilen:', r_account_too_new: 'account jonger dan {n} dagen', r_not_enough_blocks: '{b} / {n} gevalideerde blokken gehakt',
+      r_suspended: 'account geschorst (anti-bot)',
+      done_accept: 'Ruil gelukt! Je kreeg {g}.', done_decline: 'Voorstel geweigerd.', done_cancel: 'Voorstel geannuleerd.', done_counter: 'Tegenvoorstel verstuurd.',
+      n_received: '{p} stelt je een souvenirruil voor.', n_countered: '{p} deed je een tegenvoorstel.',
+      n_accepted: '{p} aanvaardde je ruil: je kreeg {r}.', n_declined: '{p} weigerde je ruil.',
+      n_cancelled: '{p} annuleerde diens ruilvoorstel.', n_expired: 'Een ruilvoorstel is verlopen.',
+      n_closed: 'Een ruilvoorstel werd gesloten.', n_failed: 'Een ruil kon niet doorgaan: er ging niets verloren.',
+      n_rolled_back: 'Een ruil werd door het team geannuleerd: iedereen kreeg zijn souvenir terug.',
+      e_generic: 'De actie is mislukt.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw, niets gebeurt dubbel.', loading: 'Laden…', load_err: 'Kon de ruilen niet laden.',
+      e_no_free_copy: 'Geen vrij dubbel meer van dit souvenir.', e_daily_limit: 'Ruillimiet van 24 u bereikt.', e_too_many_pending: 'Te veel voorstellen in afwachting.',
+      e_not_pending: 'Deze ruil is niet meer in afwachting.', e_stale: 'Deze ruil is net veranderd: bekijk de update.',
+      e_peer_not_eligible: 'Deze speler kan nog niet ruilen.', e_not_eligible: 'Je kunt nog niet ruilen.', e_peer_closed: 'Deze speler heeft geen toegang tot ruilen.',
+      e_duplicate_pending: 'Dit voorstel wacht al op een antwoord.', e_trades_stopped: 'Ruilen is tijdelijk gepauzeerd.', e_offer_gone: 'Het aangeboden dubbel is niet meer beschikbaar: ruil geannuleerd, niets verloren.',
+    },
+    es: {
+      intro: 'Intercambia tus recuerdos repetidos del mes con otros jugadores: 1 por 1, cada uno conserva siempre al menos un ejemplar. Un repetido no duplica el bonus; un recuerdo NUEVO para ti te da su bonus.',
+      pilot: 'Avance: intercambios REALES, solo entre las cuentas invitadas a la prueba.',
+      t_new: 'Proponer', t_in: 'Recibidas', t_out: 'Enviadas', t_hist: 'Historial',
+      my_doubles: 'Mis repetidos', no_doubles: 'Aún no tienes repetidos. Caen al minar durante el evento del mes, en un recuerdo que ya encontraste.',
+      qty: '×{n}', tradeable: '{n} intercambiable(s)', reserved: '{n} reservado(s)',
+      search: 'Nombre del jugador', search_hint: 'Escribe al menos 2 letras del nombre.', no_player: 'Ningún jugador con acceso a intercambios.',
+      player_doubles: '{n} repetido(s)', cannot_yet: 'aún no puede intercambiar', pick_player: 'Elegir',
+      their_cards: 'Repetidos de {p}', no_their: '{p} no tiene repetidos para intercambiar ahora.', new_for_you: 'Nuevo para ti', you_have: 'Tienes ×{n}',
+      you_give: 'Das', you_get: 'Recibes', choose_give: 'Elige el repetido que das', choose_get: 'Elige el recuerdo que quieres',
+      summary: 'Das {g} a {p} a cambio de {r}. Tu repetido queda reservado hasta su respuesta ({h} h como máximo).',
+      send: 'Enviar la propuesta', cancel_form: 'Cancelar', sending: 'Enviando…', sent: 'Propuesta enviada a {p}.',
+      from_line: '{p} te propone {g} a cambio de tu {r}.', to_line: 'Propones {g} a {p} a cambio de su {r}.',
+      expires: 'Caduca el {d}', accept: 'Aceptar', decline: 'Rechazar', counter: 'Contraoferta', cancel: 'Cancelar la propuesta',
+      need_double: 'Necesitas un repetido libre de {r} para aceptar.', counter_title: 'Contraoferta: das {g}, elige lo que quieres de {p}',
+      counter_send: 'Enviar la contraoferta',
+      none_in: 'Ninguna propuesta recibida pendiente.', none_out: 'Ninguna propuesta enviada pendiente.', none_hist: 'Aún no hay intercambios terminados.',
+      st_completed: '✅ Hecho', st_declined: '❌ Rechazado', st_cancelled: '↩️ Cancelado', st_expired: '⌛ Caducado', st_countered: '🔁 Contraoferta',
+      st_failed: '⚠️ Cancelado (repetido no disponible)', st_rolled_back: '↩️ Cancelado por el equipo', st_pending: '⏳ Pendiente',
+      hist_line: '{a} ↔ {b}: {g} por {r}',
+      limits: 'Hoy: {d} / {m} intercambios · propuestas pendientes: {p} / {q}.',
+      not_eligible: 'Aún no puedes intercambiar:', r_account_too_new: 'cuenta de menos de {n} días', r_not_enough_blocks: '{b} / {n} bloques validados minados',
+      r_suspended: 'cuenta suspendida (anti-bot)',
+      done_accept: '¡Intercambio hecho! Has recibido {g}.', done_decline: 'Propuesta rechazada.', done_cancel: 'Propuesta cancelada.', done_counter: 'Contraoferta enviada.',
+      n_received: '{p} te propone un intercambio de recuerdos.', n_countered: '{p} te ha hecho una contraoferta.',
+      n_accepted: '{p} aceptó tu intercambio: has recibido {r}.', n_declined: '{p} rechazó tu intercambio.',
+      n_cancelled: '{p} canceló su propuesta de intercambio.', n_expired: 'Una propuesta de intercambio ha caducado.',
+      n_closed: 'Se cerró una propuesta de intercambio.', n_failed: 'Un intercambio no pudo hacerse: no se ha perdido nada.',
+      n_rolled_back: 'El equipo canceló un intercambio: cada uno recuperó su recuerdo.',
+      e_generic: 'La acción ha fallado.', e_net: 'Red no disponible: vuelve a intentarlo, nada se hará dos veces.', loading: 'Cargando…', load_err: 'No se pudieron cargar los intercambios.',
+      e_no_free_copy: 'Ya no hay repetido libre de este recuerdo.', e_daily_limit: 'Límite de intercambios en 24 h alcanzado.', e_too_many_pending: 'Demasiadas propuestas pendientes.',
+      e_not_pending: 'Este intercambio ya no está pendiente.', e_stale: 'Este intercambio acaba de cambiar: mira la actualización.',
+      e_peer_not_eligible: 'Este jugador aún no puede intercambiar.', e_not_eligible: 'Aún no puedes intercambiar.', e_peer_closed: 'Este jugador no tiene acceso a los intercambios.',
+      e_duplicate_pending: 'Esta propuesta ya espera respuesta.', e_trades_stopped: 'Los intercambios están en pausa por ahora.', e_offer_gone: 'El repetido ofrecido ya no está disponible: intercambio cancelado, no se pierde nada.',
+    },
+  };
+  const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
+  function tr(key, vars = {}) {
+    const d = TXT[_lang()] || TXT.en;
+    const s = d[key] ?? TXT.fr[key] ?? key;
+    return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+  }
+  const loc = o => (o && (o[_lang()] || o.fr || o.en)) || '';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const when = iso => { try { return new Date(iso).toLocaleString(_lang(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (_) { return iso; } };
+  const monthTxt = m => { try { return new Date(`${m}-15T12:00:00Z`).toLocaleDateString(_lang(), { month: 'long', year: 'numeric' }); } catch (_) { return m || ''; } };
+  const keyOf = c => `${c.eventId}/${c.itemId}`;
+  const cardName = c => loc(c && c.names) || (c && c.itemId) || '?';
+  function _reqId() {
+    try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {}
+    return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+  }
+  function _rarLabel(r) {
+    const k = String(r || 'commun').replace('-', '_');
+    try { if (typeof I18n !== 'undefined' && I18n.has(`rarity.${k}`, _lang())) return I18n.t(`rarity.${k}`); } catch (_) {}
+    return r || '';
+  }
+  /** Mini-carte d'un souvenir : image publiée (sinon emoji), nom, mois, rareté, puis `extra` (quantités…). */
+  function _card(c, extra = []) {
+    const box = el('div', `trd-card rar-${c.rarity || 'commun'}`);
+    const ico = el('span', 'trd-ico');
+    if (c.image) { const img = el('img'); img.src = c.image; img.alt = ''; img.loading = 'lazy'; img.width = 36; img.height = 36; ico.appendChild(img); }
+    else ico.textContent = c.icon || '🎁';
+    const txt = el('span', 'trd-txt');
+    txt.appendChild(el('span', 'trd-name', cardName(c)));
+    txt.appendChild(el('span', 'trd-meta', [`${c.eventIcon || ''} ${c.month ? monthTxt(c.month) : loc(c.eventNames)}`.trim(), _rarLabel(c.rarity)].filter(Boolean).join(' · ')));
+    for (const x of extra) if (x) txt.appendChild(el('span', 'trd-meta', x));
+    box.append(ico, txt);
+    return box;
+  }
+
+  let api = null, host = null, data = null, tab = 'new', flash = null, busy = false;
+  let firstLoad = true;           // ouverture de l'onglet : aller aux propositions reçues s'il y en a
+  let onChange = null;            // appelé après un échange conclu (bonus des souvenirs, Collection)
+  // Proposition en cours : joueur choisi, ses doubles, choix give/get, clé de requête
+  let form = null;                // { player, cards, give, get, requestId, msg }
+  let search = { q: '', results: [], seq: 0, timer: null };
+  let ctr = null;                 // contre-proposition : { trade, cards, get, requestId }
+
+  async function _call(method, url, body) {
+    try { return await api(method, url, body); } catch (_) { return { ok: false, status: 0, data: null }; }
+  }
+  const _err = r => (r && r.status === 0 ? tr('e_net') : (r && r.data && r.data.code && TXT.fr[`e_${r.data.code}`] ? tr(`e_${r.data.code}`) : ((r && r.data && r.data.error) || tr('e_generic'))));
+
+  function _tabs() {
+    const nav = el('div', 'mon-tabs trd-tabs');
+    nav.setAttribute('role', 'tablist');
+    const tr0 = data ? data.trades : [];
+    const nIn = tr0.filter(t => t.status === 'pending' && !t.mine).length;
+    const nOut = tr0.filter(t => t.status === 'pending' && t.mine).length;
+    for (const [k, label, n] of [['new', 't_new', 0], ['in', 't_in', nIn], ['out', 't_out', nOut], ['hist', 't_hist', 0]]) {
+      const b = el('button', 'mon-tab', n ? `${tr(label)} (${n})` : tr(label));
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(tab === k)); b.dataset.trdTab = k;
+      b.addEventListener('click', () => { tab = k; flash = null; _draw(); });
+      nav.appendChild(b);
+    }
+    return nav;
+  }
+
+  function _eligBox() {
+    const e = data.eligibility;
+    if (!e || e.ok) return null;
+    const box = el('div', 'trd-warn');
+    box.appendChild(el('p', 'mon-note', tr('not_eligible')));
+    const ul = el('ul', 'trd-reasons');
+    for (const r of e.reasons || []) {
+      ul.appendChild(el('li', null, r === 'account_too_new' ? tr('r_account_too_new', { n: e.minDays }) : r === 'not_enough_blocks'
+        ? tr('r_not_enough_blocks', { b: Number(e.blocks || 0).toLocaleString(_lang()), n: Number(e.minBlocks || 0).toLocaleString(_lang()) }) : tr(`r_${r}`)));
+    }
+    box.appendChild(ul);
+    return box;
+  }
+
+  function _myDoubles() {
+    const box = el('section', 'trd-section');
+    box.appendChild(el('h4', 'trd-h', tr('my_doubles')));
+    if (!data.myCards.length) { box.appendChild(el('p', 'mon-note muted', tr('no_doubles'))); return box; }
+    const ul = el('div', 'trd-grid');
+    for (const c of data.myCards) ul.appendChild(_card(c, [`${tr('qty', { n: c.qty })} · ${tr('tradeable', { n: c.tradeable })}${c.reserved ? ` · ${tr('reserved', { n: c.reserved })}` : ''}`]));
+    box.appendChild(ul);
+    return box;
+  }
+
+  /** Liste de choix (boutons radio accessibles) parmi des cartes. */
+  function _picker(cards, selectedKey, onPick, label, extraOf) {
+    const g = el('div', 'trd-grid trd-pick');
+    g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', label);
+    for (const c of cards) {
+      const b = el('button', 'trd-pick-btn'); b.type = 'button';
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(selectedKey === keyOf(c)));
+      b.appendChild(_card(c, extraOf ? extraOf(c) : []));
+      b.addEventListener('click', () => onPick(c));
+      g.appendChild(b);
+    }
+    return g;
+  }
+
+  function _searchBox() {
+    const box = el('section', 'trd-section');
+    const q = el('input', 'inv-search trd-search'); q.type = 'search'; q.placeholder = tr('search'); q.setAttribute('aria-label', tr('search'));
+    q.value = search.q; q.autocomplete = 'off'; q.spellcheck = false; q.maxLength = 24;
+    const res = el('div', 'trd-results');
+    res.setAttribute('aria-live', 'polite');
+    const drawRes = () => {
+      res.textContent = '';
+      if (search.q.trim().length < 2) { res.appendChild(el('p', 'mon-note muted', tr('search_hint'))); return; }
+      if (!search.results.length) { res.appendChild(el('p', 'mon-note muted', tr('no_player'))); return; }
+      for (const p of search.results) {
+        const row = el('div', 'trd-player');
+        row.appendChild(el('span', 'trd-pname', p.username));
+        row.appendChild(el('span', 'trd-meta', p.canTrade ? tr('player_doubles', { n: p.tradeable }) : tr('cannot_yet')));
+        const b = el('button', 'mon-chip', tr('pick_player')); b.type = 'button';
+        b.disabled = !p.canTrade || !p.tradeable;
+        b.addEventListener('click', () => _openPlayer(p.username));
+        row.appendChild(b);
+        res.appendChild(row);
+      }
+    };
+    q.addEventListener('input', () => {
+      search.q = q.value;
+      clearTimeout(search.timer);
+      search.timer = setTimeout(async () => {
+        const s = ++search.seq;
+        const needle = search.q.trim();
+        if (needle.length < 2) { search.results = []; drawRes(); return; }
+        const r = await _call('GET', `/api/souvenirs/trades/players?q=${encodeURIComponent(needle)}`);
+        if (s !== search.seq) return;
+        search.results = r.ok && r.data ? r.data.players : [];
+        drawRes();
+      }, 300);
+    });
+    box.append(q, res);
+    drawRes();
+    return box;
+  }
+
+  async function _openPlayer(username) {
+    const r = await _call('GET', `/api/souvenirs/trades/players/${encodeURIComponent(username)}`);
+    if (!r.ok) { flash = _err(r); _draw(); return; }
+    form = { player: r.data.username, canTrade: r.data.canTrade, cards: r.data.cards, give: null, get: null, requestId: null, msg: null };
+    _draw();
+  }
+
+  function _formBox() {
+    const box = el('section', 'trd-section mon-form');
+    box.appendChild(el('h4', 'trd-h', tr('their_cards', { p: form.player })));
+    if (!form.cards.length) {
+      box.appendChild(el('p', 'mon-note muted', tr('no_their', { p: form.player })));
+    } else {
+      box.appendChild(el('p', 'mon-note', tr('choose_get')));
+      box.appendChild(_picker(form.cards, form.get && keyOf(form.get), c => { form.get = c; form.requestId = null; _draw(); }, tr('choose_get'),
+        c => [c.iHave ? tr('you_have', { n: c.iHave }) : `✨ ${tr('new_for_you')}`]));
+      const mine = data.myCards.filter(c => c.tradeable > 0 && (!form.get || keyOf(c) !== keyOf(form.get)));
+      box.appendChild(el('p', 'mon-note', tr('choose_give')));
+      if (!mine.length) box.appendChild(el('p', 'mon-note muted', tr('no_doubles')));
+      else box.appendChild(_picker(mine, form.give && keyOf(form.give), c => { form.give = c; form.requestId = null; _draw(); }, tr('choose_give'),
+        c => [tr('tradeable', { n: c.tradeable })]));
+    }
+    if (form.give && form.get) box.appendChild(el('p', 'mon-note trd-summary', tr('summary', { g: cardName(form.give), p: form.player, r: cardName(form.get), h: data.limits.ttlHours })));
+    const ok = el('button', 'btn btn-primary', busy ? tr('sending') : tr('send')); ok.type = 'button';
+    ok.disabled = busy || !(form.give && form.get);
+    ok.addEventListener('click', _send);
+    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button';
+    no.addEventListener('click', () => { form = null; _draw(); });
+    const btns = el('div', 'mon-actions'); btns.append(ok, no);
+    box.appendChild(btns);
+    if (form.msg) box.appendChild(el('p', 'mon-msg', form.msg));
+    return box;
+  }
+
+  async function _send() {
+    if (!form || busy || !form.give || !form.get) return;
+    form.requestId = form.requestId || _reqId();
+    busy = true; _draw();
+    const r = await _call('POST', '/api/souvenirs/trades', { to: form.player, offer: { eventId: form.give.eventId, itemId: form.give.itemId },
+      want: { eventId: form.get.eventId, itemId: form.get.itemId }, requestId: form.requestId });
+    busy = false;
+    if (r.ok) { const p = form.player; form = null; flash = tr('sent', { p }); tab = 'out'; await load(); return; }
+    if (r.status !== 0) form.requestId = null;   // refus du serveur : une nouvelle tentative est une nouvelle demande
+    form.msg = _err(r); _draw();
+  }
+
+  async function _act(t, action) {
+    if (busy) return;
+    busy = true; _draw();
+    const r = await _call('POST', `/api/souvenirs/trades/${t.id}/${action}`, { version: t.version });
+    busy = false;
+    if (r.ok) {
+      flash = action === 'accept' ? tr('done_accept', { g: cardName(t.offer) }) : tr(action === 'decline' ? 'done_decline' : 'done_cancel');
+      if (action === 'accept' && onChange) { try { onChange(); } catch (_) {} }
+    } else flash = _err(r);
+    await load();
+  }
+
+  async function _openCounter(t) {
+    const r = await _call('GET', `/api/souvenirs/trades/players/${encodeURIComponent(t.from)}`);
+    if (!r.ok) { flash = _err(r); _draw(); return; }
+    ctr = { trade: t, cards: r.data.cards, get: null, requestId: null, msg: null };
+    _draw();
+  }
+
+  function _counterBox() {
+    const t = ctr.trade;
+    const box = el('div', 'mon-form trd-counter');
+    box.appendChild(el('p', 'mon-note', tr('counter_title', { g: cardName(t.want), p: t.from })));
+    const cards = ctr.cards.filter(c => keyOf(c) !== keyOf(t.want));
+    if (!cards.length) box.appendChild(el('p', 'mon-note muted', tr('no_their', { p: t.from })));
+    else box.appendChild(_picker(cards, ctr.get && keyOf(ctr.get), c => { ctr.get = c; ctr.requestId = null; _draw(); }, tr('choose_get'),
+      c => [c.iHave ? tr('you_have', { n: c.iHave }) : `✨ ${tr('new_for_you')}`]));
+    const ok = el('button', 'btn btn-primary', busy ? tr('sending') : tr('counter_send')); ok.type = 'button';
+    ok.disabled = busy || !ctr.get;
+    ok.addEventListener('click', async () => {
+      if (!ctr || !ctr.get || busy) return;
+      ctr.requestId = ctr.requestId || _reqId();
+      busy = true; _draw();
+      const r = await _call('POST', `/api/souvenirs/trades/${t.id}/counter`, { version: t.version, want: { eventId: ctr.get.eventId, itemId: ctr.get.itemId }, requestId: ctr.requestId });
+      busy = false;
+      if (r.ok) { ctr = null; flash = tr('done_counter'); tab = 'out'; await load(); return; }
+      if (r.status !== 0) ctr.requestId = null;
+      ctr.msg = _err(r); _draw();
+    });
+    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button';
+    no.addEventListener('click', () => { ctr = null; _draw(); });
+    const btns = el('div', 'mon-actions'); btns.append(ok, no);
+    box.appendChild(btns);
+    if (ctr.msg) box.appendChild(el('p', 'mon-msg', ctr.msg));
+    return box;
+  }
+
+  function _tradeRow(t) {
+    const li = el('li', `trd-trade st-${t.status}`);
+    const pair = el('div', 'trd-pair');
+    pair.append(_card(t.offer), el('span', 'trd-arrow', '⇄'), _card(t.want));
+    const line = t.mine ? tr('to_line', { g: cardName(t.offer), p: t.to, r: cardName(t.want) }) : tr('from_line', { p: t.from, g: cardName(t.offer), r: cardName(t.want) });
+    li.appendChild(el('p', 'mon-note', line));
+    li.appendChild(pair);
+    if (t.status === 'pending') {
+      li.appendChild(el('p', 'mon-note muted', tr('expires', { d: when(t.expiresAt) })));
+      const btns = el('div', 'mon-actions');
+      if (!t.mine) {
+        const free = data.myCards.find(c => keyOf(c) === keyOf(t.want));
+        const can = !!(free && free.tradeable > 0);
+        const a = el('button', 'btn btn-primary', tr('accept')); a.type = 'button'; a.disabled = busy || !can;
+        a.addEventListener('click', () => _act(t, 'accept'));
+        const d = el('button', 'btn mon-cancel', tr('decline')); d.type = 'button'; d.disabled = busy;
+        d.addEventListener('click', () => _act(t, 'decline'));
+        const c = el('button', 'btn', tr('counter')); c.type = 'button'; c.disabled = busy || !can;
+        c.addEventListener('click', () => _openCounter(t));
+        btns.append(a, d, c);
+        li.appendChild(btns);
+        if (!can) li.appendChild(el('p', 'mon-note muted', tr('need_double', { r: cardName(t.want) })));
+        if (ctr && ctr.trade.id === t.id) li.appendChild(_counterBox());
+      } else {
+        const x = el('button', 'btn mon-cancel', tr('cancel')); x.type = 'button'; x.disabled = busy;
+        x.addEventListener('click', () => _act(t, 'cancel'));
+        btns.appendChild(x);
+        li.appendChild(btns);
+      }
+    } else {
+      li.appendChild(el('p', 'mon-note muted', `${tr(`st_${t.status}`)} · ${when(t.updatedAt)}`));
+    }
+    return li;
+  }
+
+  function _list(filter, emptyKey) {
+    const rows = data.trades.filter(filter);
+    const box = el('section', 'trd-section');
+    if (!rows.length) { box.appendChild(el('p', 'mon-note muted', tr(emptyKey))); return box; }
+    const ul = el('ul', 'trd-list');
+    for (const t of rows) ul.appendChild(_tradeRow(t));
+    box.appendChild(ul);
+    return box;
+  }
+
+  function _draw() {
+    if (!host) return;
+    host.textContent = '';
+    if (!data) { host.appendChild(el('p', 'mon-note', tr('loading'))); return; }
+    const wrap = el('div', 'mon-pane trd-pane');
+    if (!data.access.public) wrap.appendChild(el('p', 'previews-badge', tr('pilot')));
+    wrap.appendChild(el('p', 'mon-note muted', tr('intro')));
+    const eb = _eligBox(); if (eb) wrap.appendChild(eb);
+    const L = data.limits;
+    wrap.appendChild(el('p', 'mon-note muted', tr('limits', { d: L.done24h, m: L.dailyMax, p: L.pendingSent, q: L.maxPending })));
+    wrap.appendChild(_tabs());
+    if (flash) wrap.appendChild(el('p', 'mon-msg', flash));
+    if (tab === 'new') {
+      wrap.appendChild(_myDoubles());
+      if (data.eligibility.ok && data.myCards.some(c => c.tradeable > 0)) wrap.appendChild(form ? _formBox() : _searchBox());
+    } else if (tab === 'in') wrap.appendChild(_list(t => t.status === 'pending' && !t.mine, 'none_in'));
+    else if (tab === 'out') wrap.appendChild(_list(t => t.status === 'pending' && t.mine, 'none_out'));
+    else wrap.appendChild(_list(t => t.status !== 'pending', 'none_hist'));
+    host.appendChild(wrap);
+  }
+
+  const ICONS = { received: '🔄', countered: '🔁', accepted: '✅', declined: '❌', cancelled: '↩️', expired: '⌛', closed: '↩️', failed: '⚠️', rolled_back: '↩️' };
+  /** Icône d'une notification (toast + historique #26). */
+  const noticeIcon = kind => ICONS[kind] || '🔄';
+  /** Texte d'une notification (toast + historique #26). */
+  function noticeText(n) {
+    const t = n.trade || {};
+    const other = t.mine ? t.to : t.from;
+    return tr(`n_${n.kind}`, { p: other || '?', r: cardName(t.want), g: cardName(t.offer) });
+  }
+
+  async function load() {
+    if (!api) return null;
+    const r = await _call('GET', '/api/souvenirs/trades');
+    if (!r.ok) { data = null; if (host) { host.textContent = ''; host.appendChild(el('p', 'mon-note', r.data && r.data.code ? _err(r) : tr('load_err'))); } return null; }
+    data = r.data;
+    // Onglet ouvert : les notifications sont lues (le détail est sous les yeux du joueur)
+    if (host && data.notices && data.notices.length) {
+      const last = data.notices[data.notices.length - 1].id;
+      _call('POST', '/api/souvenirs/trades/notices/seen', { upToId: last });
+      if (data.notices.some(n => n.kind === 'accepted' || n.kind === 'rolled_back') && onChange) { try { onChange(); } catch (_) {} }
+    }
+    // Première ouverture : une proposition reçue attend → onglet « Reçues »
+    if (firstLoad && host && tab === 'new' && !form && data.trades.some(t => t.status === 'pending' && !t.mine)) tab = 'in';
+    firstLoad = false;
+    _draw();
+    return data;
+  }
+
+  /** Dessine l'onglet Échanges dans `holder`. */
+  function render(holder, apiFn) {
+    api = apiFn || api; host = holder; data = null; flash = null; form = null; ctr = null; busy = false; firstLoad = true; tab = 'new';
+    _draw();
+    return load();
+  }
+  /** Le serveur ouvre-t-il les échanges à ce compte ? { allowed, public, unread } ; invité ou erreur : fermé. */
+  async function access(apiFn) {
+    const a = apiFn || api;
+    if (a) api = a;
+    if (!a) return { allowed: false, public: false, unread: 0 };
+    try { const r = await a('GET', '/api/souvenirs/trades/access'); if (r.ok && r.data) return r.data; } catch (_) {}
+    return { allowed: false, public: false, unread: 0 };
+  }
+  /**
+   * Notifications non lues (hors onglet) : renvoyées pour un toast + l'historique, puis confirmées vues.
+   * `show(text, notice)` est fourni par le jeu.
+   */
+  async function deliverNotices(apiFn, show) {
+    const a = apiFn || api;
+    if (!a) return 0;
+    let r = { ok: false };
+    try { r = await a('GET', '/api/souvenirs/trades'); } catch (_) {}
+    if (!r.ok || !r.data || !r.data.notices || !r.data.notices.length) return 0;
+    for (const n of r.data.notices) { try { show(noticeText(n), n); } catch (_) {} }
+    try { await a('POST', '/api/souvenirs/trades/notices/seen', { upToId: r.data.notices[r.data.notices.length - 1].id }); } catch (_) {}
+    if (r.data.notices.some(n => n.kind === 'accepted' || n.kind === 'rolled_back') && onChange) { try { onChange(); } catch (_) {} }
+    return r.data.notices.length;
+  }
+  function detach() { if (host) host.textContent = ''; host = null; form = null; ctr = null; clearTimeout(search.timer); }
+  function setOnChange(fn) { onChange = typeof fn === 'function' ? fn : null; }
+  const isOpen = () => !!(host && host.isConnected);
+
+  try { I18n.onLangChange(() => { if (host && host.isConnected) _draw(); }); } catch (_) {}
+
+  return { render, load, access, deliverNotices, detach, setOnChange, isOpen, noticeText, noticeIcon, tr, _txt: TXT };
+})();
+if (typeof module !== 'undefined') module.exports = DigTrades;

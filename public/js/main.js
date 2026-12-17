@@ -2202,10 +2202,11 @@ function showBadgeSheet(b, opener, pins = null) {
 
 // ── Onglets de Collection (#114) ─────────────────────────────────────────────
 
-const COLLECTION_TABS_ALL = ['week', 'events', 'relics', 'inventory'];
+const COLLECTION_TABS_ALL = ['week', 'events', 'relics', 'inventory', 'trades'];
 let _invAccess = { inventory: false, monuments: false };   // inventaire / monuments ouverts à ce compte (#132, décision serveur)
-/** Onglets affichés : « 🎒 Inventaire » seulement si le serveur l'ouvre à ce compte (#132). */
-const _collTabs = () => (_invAccess.inventory ? COLLECTION_TABS_ALL : COLLECTION_TABS_ALL.slice(0, 3));
+let _tradesAccess = { allowed: false, public: false, unread: 0 };   // échanges de souvenirs ouverts à ce compte (#93, décision serveur)
+/** Onglets affichés : « 🎒 Inventaire » (#132) et « 🔄 Échanges » (#93) seulement si le serveur les ouvre à ce compte. */
+const _collTabs = () => COLLECTION_TABS_ALL.filter(k => (k !== 'inventory' || _invAccess.inventory) && (k !== 'trades' || _tradesAccess.allowed));
 
 /** Connexion, déconnexion : l'onglet Inventaire suit la décision du serveur (invité : jamais). */
 /**
@@ -2242,7 +2243,37 @@ async function _loadInventoryAccess() {
   if (btn) btn.hidden = !a.inventory;
   document.getElementById('collection-tabs')?.classList.toggle('has-inv', !!a.inventory);
   if (!a.inventory && _collTab === 'inventory') _setCollectionTab('week');
+  _loadTradesAccess();
 }
+
+/**
+ * Échanges de souvenirs (#93, 17/12) : onglet « 🔄 Échanges » selon le serveur (public ou avant-première par compte) ;
+ * notifications persistantes non lues → message + historique (#26), une seule fois chacune, puis confirmées vues.
+ */
+async function _loadTradesAccess() {
+  const btn = document.getElementById('coll-tab-trades');
+  let a = { allowed: false, public: false, unread: 0 };
+  if (_account && typeof DigTrades !== 'undefined') a = await DigTrades.access(_apiFetch);
+  _tradesAccess = a;
+  if (btn) btn.hidden = !a.allowed;
+  const n = _collTabs().length;
+  const list = document.getElementById('collection-tabs');
+  list?.classList.toggle('has-inv', n === 4);
+  list?.classList.toggle('has-5', n === 5);
+  if (!a.allowed && _collTab === 'trades') _setCollectionTab('week');
+  if (a.allowed && a.unread > 0) {
+    if (_collTab === 'trades' && isViewActive('collection') && DigTrades.isOpen()) { DigTrades.load(); return; }
+    const shown = await DigTrades.deliverNotices(_apiFetch, (text, notice) => showAchievement(DigTrades.noticeIcon(notice.kind), text, undefined, { key: `trade-notice-${notice.id}` }));
+    if (shown && _collTab === 'trades' && isViewActive('collection') && DigTrades.isOpen()) DigTrades.load();   // onglet ouvert entre-temps
+    else if (shown) {
+      const dot = document.getElementById('trades-dot');
+      if (dot) dot.hidden = false;
+      setNavBadge('collection');
+    }
+  }
+}
+if (typeof DigTrades !== 'undefined') DigTrades.setOnChange(() => { _loadSouvenirBonuses(); });
+if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden && _account) _loadTradesAccess(); }, 120_000);
 
 /**
  * Affiche UNE vue de Collection (Semaine | Événements | Reliques) : onglet sélectionné (aria-selected, focus
@@ -2272,7 +2303,15 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
   if (tab !== 'events') { const el = document.getElementById('events-panel'); if (el) { el.innerHTML = ''; el.onclick = null; } }
   if (tab !== 'relics') { const el = document.getElementById('relics-grid'); if (el) el.innerHTML = ''; }
   if (tab !== 'inventory' && typeof DigMonuments !== 'undefined') { const el = document.getElementById('inventory-panel'); if (el && el.childNodes.length) { DigMonuments.detach(); el.innerHTML = ''; } }
+  if (tab !== 'trades' && typeof DigTrades !== 'undefined') { const el = document.getElementById('trades-panel'); if (el && el.childNodes.length) { DigTrades.detach(); el.innerHTML = ''; } }
   if (tab === 'inventory') { const el = document.getElementById('inventory-panel'); if (el && typeof DigMonuments !== 'undefined') DigMonuments.render(el, _apiFetch, { tab: 'inv' }); }
+  else if (tab === 'trades') {
+    // #93 : échanges de souvenirs ; ouvrir l'onglet lit les notifications (pastille retirée)
+    const el = document.getElementById('trades-panel');
+    const dot = document.getElementById('trades-dot');
+    if (dot) dot.hidden = true;
+    if (el && typeof DigTrades !== 'undefined') DigTrades.render(el, _apiFetch);
+  }
   else if (tab === 'week') renderCollection();
   else if (tab === 'events') {
     if (eventId) _eventsMonth = eventId;

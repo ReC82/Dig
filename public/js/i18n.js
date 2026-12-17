@@ -830,6 +830,7 @@ const I18n = (() => {
         tab_events: '🎉 Événements',
         tab_relics: '✨ Reliques',
         tab_inventory: '🎒 Inventaire',
+        tab_trades: '🔄 Échanges',
         close: 'Fermer',
       },
       rarity: {
@@ -2452,6 +2453,7 @@ const I18n = (() => {
         tab_events: '🎉 Events',
         tab_relics: '✨ Relics',
         tab_inventory: '🎒 Inventory',
+        tab_trades: '🔄 Trades',
         close: 'Close',
       },
       rarity: {
@@ -4073,6 +4075,7 @@ const I18n = (() => {
         tab_events: '🎉 Evenementen',
         tab_relics: '✨ Relikwieën',
         tab_inventory: '🎒 Inventaris',
+        tab_trades: '🔄 Ruilen',
         close: 'Sluiten',
       },
       rarity: {
@@ -5694,6 +5697,7 @@ const I18n = (() => {
         tab_events: '🎉 Eventos',
         tab_relics: '✨ Reliquias',
         tab_inventory: '🎒 Inventario',
+        tab_trades: '🔄 Intercambios',
         close: 'Cerrar',
       },
       rarity: {

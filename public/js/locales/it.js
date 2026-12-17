@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1565/1565 textes. Absents → français. */
+/* Italian (preview) : 1566/1566 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -443,6 +443,7 @@ I18n.registerLocale("it", {
   "tab_events": "🎉 Eventi",
   "tab_inventory": "🎒 Inventario",
   "tab_relics": "✨ Reliquie",
+  "tab_trades": "🔄 Scambi",
   "tab_week": "📅 Settimana",
   "tabs_aria": "Scegli una collezione",
   "to_discover": "Da scoprire",

@@ -109,7 +109,9 @@ test('réglages : tout OFF par défaut ; activer exige une confirmation ; init i
   assert.throws(() => inv.updateSettings({ nope: 1 }), /inconnu/);
   assert.throws(() => inv.updateSettings({ trade_ttl_hours: 0 }), /entre/);
   assert.strictEqual(inv.updateSettings({ trade_ttl_hours: 24 }).trade_ttl_hours, 24, 'réglage non sensible : sans confirmation');
-  inv.updateSettings({ trade_ttl_hours: 48 });
+  // #93 (17/12) : allonger la durée (comme assouplir toute condition anti-abus) exige aussi la confirmation
+  assert.throws(() => inv.updateSettings({ trade_ttl_hours: 48 }), e => e.code === 'confirm_required');
+  inv.updateSettings({ trade_ttl_hours: 48 }, { confirm: true });
   assert.strictEqual(inv.settings().trades_enabled, 0);
 });
 
@@ -210,6 +212,8 @@ function tradeSetup() {
   const e = `tr_${seq}`, X = `tra_${seq}`, Y = `trb_${seq}`, Z = `trc_${seq}`;
   giveCopies(a, e, X, 1);         // A : X ×2
   giveCopies(b, e, Y, 1);         // B : Y ×2
+  // #93 (17/12) : seuls les souvenirs d'événements mensuels PUBLICS s'échangent (archives comprises)
+  db.getDb().prepare("UPDATE monthly_events SET audience = 'public' WHERE id = ?").run(e);
   return { a, b, e, X, Y, Z, offer: { eventId: e, itemId: X }, want: { eventId: e, itemId: Y } };
 }
 
@@ -223,7 +227,7 @@ test('échanges OFF : refusés, aucun exemplaire réservé', () => {
 test('échange 1 contre 1 : réservation, acceptation atomique, double appel, rejeu, bonus un par type', () => {
   inv.updateSettings({ trades_enabled: 1 }, { confirm: true });
   try {
-    const { a, b, e, X, Y, offer, want } = tradeSetup();
+    const { a, b, e, X, Y, Z, offer, want } = tradeSetup();
     const vA = inv.inventoryVersion(a);
     const t = inv.propose(a, { to: nameOf(b).toUpperCase(), offer, want, requestId: 'r1' });
     assert.strictEqual(t.status, 'pending');
@@ -232,7 +236,8 @@ test('échange 1 contre 1 : réservation, acceptation atomique, double appel, re
     assert.deepStrictEqual([ia.qty, ia.reserved, ia.tradeable], [2, 1, 0]);
     // Même requestId (double clic, deux onglets) : même proposition, rien de plus réservé
     assert.strictEqual(inv.propose(a, { to: nameOf(b), offer, want, requestId: 'r1' }).id, t.id);
-    assert.throws(() => inv.propose(a, { to: nameOf(b), offer, want, requestId: 'r2' }), e2 => e2.code === 'no_free_copy', 'le dernier exemplaire ne part jamais');
+    assert.throws(() => inv.propose(a, { to: nameOf(b), offer, want, requestId: 'r2' }), e2 => e2.code === 'duplicate_pending', 'même proposition déjà en attente');
+    assert.throws(() => inv.propose(a, { to: nameOf(b), offer, want: { eventId: e, itemId: Z }, requestId: 'r3' }), e2 => e2.code === 'no_free_copy', 'le dernier exemplaire ne part jamais');
     assert.throws(() => inv.accept(a, t.id), e2 => e2.code === 'not_recipient');
     assert.throws(() => inv.accept(b, t.id, { version: t.version + 1 }), e2 => e2.code === 'stale');
     const done = inv.accept(b, t.id, { version: t.version });
@@ -303,7 +308,7 @@ test('échanges : exemplaire offert disparu entre-temps → échange clos sans p
     // Compte trop récent / pas assez de minage
     const fresh = newUser(undefined, { ageDays: 1 });
     assert.deepStrictEqual(inv.eligibility(fresh).reasons, ['account_too_new', 'not_enough_blocks']);
-    assert.throws(() => inv.propose(a, { to: nameOf(fresh), offer, want }), x => x.code === 'not_eligible');
+    assert.throws(() => inv.propose(a, { to: nameOf(fresh), offer, want }), x => x.code === 'peer_not_eligible');
     assert.ok(inv.eligibility(a).ok);
     // Réservation orpheline (exemplaire restauré par #75 avec un ancien trade_id) : libérée au prochain passage
     const cid = db.getDb().prepare('SELECT id FROM souvenir_copies WHERE user_id = ? AND event_id = ?').get(a, e).id;
@@ -373,7 +378,7 @@ test('HTTP : inventaire joueur, échanges 403 tant que OFF, admin protégé et c
     const view = await (await fetch(`${BASE}/api/admin/souvenirs`, { headers: admin })).json();
     assert.strictEqual(view.settings.trades_enabled, 0);
     assert.deepStrictEqual(view.audit, { orphanReservations: [], pendingWithoutReservation: [], overMinted: [] });
-    const on = await fetch(`${BASE}/api/admin/souvenirs/settings`, { method: 'PUT', headers: admin, body: JSON.stringify({ settings: { trades_enabled: 1 } }) });
+    const on = await fetch(`${BASE}/api/admin/souvenirs/settings`, { method: 'PUT', headers: admin, body: JSON.stringify({ settings: { trades_enabled: 1 }, go: 'GO' }) });
     assert.strictEqual(on.status, 409);
     assert.strictEqual((await on.json()).code, 'confirm_required');
     assert.strictEqual((await (await fetch(`${BASE}/api/admin/souvenirs`, { headers: admin })).json()).settings.trades_enabled, 0);

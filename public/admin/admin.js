@@ -16532,6 +16532,7 @@ async function loadMicroBonus() {
   if (wt.ok) renderWeeklyTrophies(wt.data); else adMessage('wt-msg', wt.data.error || 'Erreur lors du chargement.', false);
   api('GET', '/api/admin/early-access').then(ea => { if (ea.ok) renderEarlyAccess(ea.data); else adMessage('ea-msg', ea.data.error || 'Erreur lors du chargement.', false); });
   if (sd.ok) renderSouvenirDuplicates(sd.data); else adMessage('sd-msg', sd.data.error || 'Erreur lors du chargement.', false);
+  if (typeof souvenirTradesAdminLoad === 'function') souvenirTradesAdminLoad();   // échanges de souvenirs (#93, 17/12)
   if (!r.ok) { adMessage('mb-msg', r.data.error || 'Erreur lors du chargement.', false); return; }
   renderMicroBonus(r.data);
 }
@@ -16640,7 +16641,7 @@ function renderSouvenirDuplicates(d) {
   const def = d.defaultRule;
   const bareme = def ? `facteur ${seFr(def.factor)} (un double est ${seFr(1 / def.factor)} fois plus rare que la première découverte), ${def.maxCopies} exemplaires au plus par type, ${d.maxDupsPerSave} doubles au plus par sauvegarde`
     : 'aucun barème par défaut (aucun double hors règle propre à un événement)';
-  document.getElementById('sd-status').textContent = on ? `✅ DOUBLES ACTIFS — ${bareme}. Échanges entre joueurs : ${d.settings.trades_enabled === 1 ? 'OUVERTS' : 'fermés (chantier séparé)'}.`
+  document.getElementById('sd-status').textContent = on ? `✅ DOUBLES ACTIFS — ${bareme}. Échanges entre joueurs : ${d.settings.trades_stop === 1 ? 'ARRÊT D\'URGENCE' : d.settings.trades_enabled === 1 ? 'OUVERTS à tous' : 'fermés au public'} (carte 🔄 Échanges ci-dessous).`
     : `⛔ DOUBLES ARRÊTÉS — aucun double n'est tiré. Barème enregistré : ${bareme}.`;
   const btn = document.getElementById('btn-sd-toggle');
   btn.textContent = on ? '⛔ Arrêter les doubles (OFF)' : '✅ Réactiver les doubles (ON)';

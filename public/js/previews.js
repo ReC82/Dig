@@ -20,6 +20,7 @@ const DigPreviews = (() => {
       log: 'Derniers mouvements de test', loading: 'Chargement…', error: 'Impossible de charger l\'aperçu.',
       f_inventory: '🎒 Inventaire permanent', f_monuments: '🎅 Monuments de Noël', f_material_sale: '💰 Revente des matériaux',
       f_vip_pass: '👑 Pass VIP (aperçu)',
+      f_souvenir_trades: '🔄 Échanges de souvenirs', trades_real: 'Échanges RÉELS de tes doubles, seulement avec les autres comptes de la recette. Ouvre Collection → 🔄 Échanges.',
       vip_active: 'VIP actif jusqu\'au {until} ({days} j restants).', vip_inactive: 'Pas de VIP en cours.',
       vip_norenew: 'Aucun renouvellement automatique, aucun paiement.', vip_nobenefit: 'Aucun avantage n\'est encore appliqué en jeu : c\'est un aperçu du compteur de jours.',
       k_admin_inject: 'Ajout de test', k_adjust: 'Mouvement',
@@ -33,6 +34,7 @@ const DigPreviews = (() => {
       log: 'Latest test movements', loading: 'Loading…', error: 'Couldn\'t load the preview.',
       f_inventory: '🎒 Permanent inventory', f_monuments: '🎅 Christmas monuments', f_material_sale: '💰 Selling materials',
       f_vip_pass: '👑 VIP Pass (preview)',
+      f_souvenir_trades: '🔄 Souvenir trades', trades_real: 'REAL trades of your duplicates, only with the other test accounts. Open Collection → 🔄 Trades.',
       vip_active: 'VIP active until {until} ({days} days left).', vip_inactive: 'No VIP right now.',
       vip_norenew: 'No automatic renewal, no payment.', vip_nobenefit: 'No perk is applied in the game yet: this only previews the day counter.',
       k_admin_inject: 'Test top-up', k_adjust: 'Movement',
@@ -46,6 +48,7 @@ const DigPreviews = (() => {
       log: 'Laatste testbewegingen', loading: 'Laden…', error: 'Het voorproefje kon niet worden geladen.',
       f_inventory: '🎒 Permanente inventaris', f_monuments: '🎅 Kerstmonumenten', f_material_sale: '💰 Materialen verkopen',
       f_vip_pass: '👑 VIP-pas (voorproefje)',
+      f_souvenir_trades: '🔄 Souvenirs ruilen', trades_real: 'ECHTE ruilen van je dubbels, alleen met de andere testaccounts. Open Collectie → 🔄 Ruilen.',
       vip_active: 'VIP actief tot {until} (nog {days} d).', vip_inactive: 'Momenteel geen VIP.',
       vip_norenew: 'Geen automatische verlenging, geen betaling.', vip_nobenefit: 'Er wordt nog geen voordeel toegepast in het spel: dit toont alleen de dagenteller.',
       k_admin_inject: 'Testaanvulling', k_adjust: 'Beweging',
@@ -59,6 +62,7 @@ const DigPreviews = (() => {
       log: 'Últimos movimientos de prueba', loading: 'Cargando…', error: 'No se pudo cargar el avance.',
       f_inventory: '🎒 Inventario permanente', f_monuments: '🎅 Monumentos de Navidad', f_material_sale: '💰 Vender materiales',
       f_vip_pass: '👑 Pase VIP (avance)',
+      f_souvenir_trades: '🔄 Intercambio de recuerdos', trades_real: 'Intercambios REALES de tus repetidos, solo con las demás cuentas de la prueba. Abre Colección → 🔄 Intercambios.',
       vip_active: 'VIP activo hasta el {until} ({days} días restantes).', vip_inactive: 'Ahora mismo no tienes VIP.',
       vip_norenew: 'Sin renovación automática ni pago.', vip_nobenefit: 'Todavía no se aplica ninguna ventaja en el juego: solo es un avance del contador de días.',
       k_admin_inject: 'Recarga de prueba', k_adjust: 'Movimiento',
@@ -123,6 +127,13 @@ const DigPreviews = (() => {
     for (const p of list) {
       // Inventaire et monuments (#132) : un seul module pour les deux drapeaux (le serveur décide de ce qu'il montre)
       if ((p.key === 'inventory' || p.key === 'monuments' || p.key === 'material_sale') && monDrawn) continue;
+      // Échanges de souvenirs (#93) : échanges RÉELS entre comptes listés (pas de bac à sable), dans Collection → 🔄 Échanges
+      if (p.key === 'souvenir_trades') {
+        const sec = el('section', 'previews-feature');
+        sec.append(el('h3', null, tr('f_souvenir_trades')), el('p', 'previews-badge previews-live', tr('trades_real')));
+        _body.appendChild(sec);
+        continue;
+      }
       const sec = el('section', 'previews-feature');
       sec.appendChild(el('h3', null, tr(`f_${p.key}`)));
       sec.appendChild(el('p', `previews-badge${p.sandbox ? '' : ' previews-live'}`, p.sandbox ? tr('sandbox') : tr('live')));

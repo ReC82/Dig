@@ -1,0 +1,34 @@
+/* Échanges de souvenirs mensuels entre joueurs (#93, 17/12/2026) — Collection → 🔄 Échanges, pensé pour 360–400 px. */
+.trd-pane { gap: 6px; }
+.trd-section { display: flex; flex-direction: column; gap: 6px; }
+.trd-h { margin: 4px 0 0; font-size: 0.85rem; }
+.trd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
+.trd-card { display: flex; align-items: center; gap: 6px; padding: 5px 7px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; background: var(--surface); }
+.trd-ico { width: 36px; height: 36px; flex: 0 0 36px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+.trd-ico img { width: 36px; height: 36px; object-fit: contain; }
+.trd-txt { display: flex; flex-direction: column; min-width: 0; }
+.trd-name { font-size: 0.8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trd-meta { font-size: 0.72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trd-card.rar-rare { border-color: rgba(59, 130, 246, 0.6); }
+.trd-card.rar-epique { border-color: rgba(168, 85, 247, 0.65); }
+.trd-card.rar-legendaire { border-color: rgba(245, 197, 24, 0.75); }
+.trd-pick-btn { padding: 0; border: 2px solid transparent; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; touch-action: manipulation; }
+.trd-pick-btn[aria-checked="true"] { border-color: #22d3ee; }
+.trd-pick-btn[aria-checked="true"] .trd-card { background: rgba(34, 211, 238, 0.12); }
+.trd-pick-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.trd-results { display: flex; flex-direction: column; gap: 4px; }
+.trd-player { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; }
+.trd-pname { font-weight: 700; font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.trd-trade { border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.trd-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; }
+.trd-arrow { font-size: 1.1rem; color: var(--muted); }
+.trd-summary { font-weight: 700; }
+.trd-warn { border: 1px solid rgba(245, 158, 11, 0.6); background: rgba(245, 158, 11, 0.1); border-radius: 8px; padding: 4px 8px; }
+.trd-reasons { margin: 2px 0 2px 18px; padding: 0; font-size: 0.78rem; }
+.trd-counter { margin-top: 4px; }
+.coll-tab .trd-dot { display: inline-block; width: 8px; height: 8px; margin-left: 3px; border-radius: 50%; background: #ef4444; vertical-align: 0.1em; }
+/* Collection à 5 onglets (Inventaire + Échanges) : cinq touches égales */
+.coll-tabs.has-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.coll-tabs.has-5 .coll-tab { font-size: 0.72rem; padding: 4px 2px; }
+@media (max-width: 400px) { .trd-grid { grid-template-columns: minmax(0, 1fr); } .coll-tabs.has-5 .coll-tab { font-size: 0.66rem; } }

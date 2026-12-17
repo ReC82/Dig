@@ -2879,6 +2879,13 @@
    "by": "claude-opus-5-5 (session #114, relu)",
    "at": "2026-12-06T19:57:28.165Z"
   },
+  "collection.tab_trades": {
+   "text": "🔄 Scambi",
+   "src": "e095bcc796d0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #93, relu)",
+   "at": "2026-12-17T11:48:45.616Z"
+  },
   "collection.tab_week": {
    "text": "📅 Settimana",
    "src": "7b36a70df72a",

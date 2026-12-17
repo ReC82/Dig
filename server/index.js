@@ -2761,25 +2761,43 @@ app.get('/api/souvenirs/inventory', limit.news, souvenirRoute('GET /api/souvenir
   const s = souvenirInventory.settings();
   return { ...souvenirInventory.inventory(req.session.userId), duplicates: s.duplicates_enabled === 1, trades: s.trades_enabled === 1 };
 }));
-// Échanges : 403 `trades_disabled` tant que le propriétaire ne les a pas ouverts.
-app.get('/api/souvenirs/trades', limit.news, souvenirRoute('GET /api/souvenirs/trades', req => {
-  if (!souvenirInventory.tradesEnabled()) throw new souvenirInventory.SouvenirError(403, 'Les échanges de souvenirs ne sont pas encore ouverts.', 'trades_disabled');
-  return { trades: souvenirInventory.listTrades(req.session.userId), eligibility: souvenirInventory.eligibility(req.session.userId) };
+// Échanges (#93, GO du propriétaire du 17/12) : accès public (`trades_enabled`) ou avant-première par compte (« souvenir_trades ») ;
+// 403 `trades_disabled` / `trades_stopped` sinon. `/access` ne renvoie jamais d'erreur (le client cache l'onglet).
+app.get('/api/souvenirs/trades/access', limit.news, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const a = souvenirInventory.tradeAccess(req.session.userId || null);
+    const unread = a.allowed ? souvenirInventory.notices(req.session.userId).length : 0;
+    res.json({ allowed: a.allowed, public: a.public, unread });
+  } catch (err) { console.error('[GET /api/souvenirs/trades/access]', err); res.json({ allowed: false, public: false, unread: 0 }); }
+});
+app.get('/api/souvenirs/trades', limit.news, souvenirRoute('GET /api/souvenirs/trades', req => souvenirInventory.playerView(req.session.userId)));
+app.get('/api/souvenirs/trades/players', limit.profile, souvenirRoute('GET /api/souvenirs/trades/players',
+  req => souvenirInventory.searchPlayers(req.session.userId, String(req.query.q ?? '').slice(0, 40))));
+app.get('/api/souvenirs/trades/players/:username', limit.profile, souvenirRoute('GET /api/souvenirs/trades/players/:username',
+  req => souvenirInventory.playerCards(req.session.userId, String(req.params.username ?? '').slice(0, 40))));
+app.post('/api/souvenirs/trades/notices/seen', limit.news, souvenirRoute('POST /api/souvenirs/trades/notices/seen', req => {
+  const up = req.body?.upToId;
+  return { seen: souvenirInventory.markNoticesSeen(req.session.userId, up == null ? null : intParam(up, { def: 0, min: 0 })) };
 }));
 app.post('/api/souvenirs/trades', limit.shop, souvenirRoute('POST /api/souvenirs/trades', req => ({ trade: souvenirInventory.propose(req.session.userId,
   { to: req.body?.to, offer: req.body?.offer, want: req.body?.want, requestId: req.body?.requestId }) })));
 for (const action of ['accept', 'decline', 'cancel']) {
-  app.post(`/api/souvenirs/trades/:id/${action}`, limit.shop, souvenirRoute(`POST /api/souvenirs/trades/:id/${action}`, req => {
-    if (!souvenirInventory.tradesEnabled()) throw new souvenirInventory.SouvenirError(403, 'Les échanges de souvenirs ne sont pas encore ouverts.', 'trades_disabled');
-    return { trade: souvenirInventory[action](req.session.userId, tradeId(req), { version: req.body?.version ?? null }) };
-  }));
+  app.post(`/api/souvenirs/trades/:id/${action}`, limit.shop, souvenirRoute(`POST /api/souvenirs/trades/:id/${action}`,
+    req => ({ trade: souvenirInventory[action](req.session.userId, tradeId(req), { version: req.body?.version ?? null }) })));
 }
 app.post('/api/souvenirs/trades/:id/counter', limit.shop, souvenirRoute('POST /api/souvenirs/trades/:id/counter', req => ({ trade: souvenirInventory.counter(req.session.userId,
   tradeId(req), { want: req.body?.want, version: req.body?.version ?? null, requestId: req.body?.requestId }) })));
 // Admin : état, réglages (activation avec confirmation explicite), règles de doubles, simulation, retour arrière.
 app.get('/api/admin/souvenirs', requireAdmin, souvenirRoute('GET /api/admin/souvenirs', () => souvenirInventory.adminView(), { auth: false }));
-app.put('/api/admin/souvenirs/settings', requireAdmin, souvenirRoute('PUT /api/admin/souvenirs/settings',
-  req => ({ settings: souvenirInventory.updateSettings(req.body?.settings ?? {}, { confirm: req.body?.confirm === true }) }), { auth: false }));
+app.put('/api/admin/souvenirs/settings', requireAdmin, souvenirRoute('PUT /api/admin/souvenirs/settings', req => {
+  const input = req.body?.settings ?? {};
+  // #93 (17/12) : ouverture PUBLIQUE des échanges = décision distincte du propriétaire, après la recette privée → « GO » tapé
+  if (Number(input.trades_enabled) === 1 && souvenirInventory.settings().trades_enabled !== 1 && req.body?.go !== 'GO') {
+    throw new souvenirInventory.SouvenirError(400, 'Ouverture des échanges à tous : tape « GO » (décision écrite du propriétaire).', 'go_required');
+  }
+  return { settings: souvenirInventory.updateSettings(input, { confirm: req.body?.confirm === true }) };
+}, { auth: false }));
 app.put('/api/admin/souvenirs/rules/:eventId/:itemId', requireAdmin, souvenirRoute('PUT /api/admin/souvenirs/rules',
   req => ({ rules: souvenirInventory.setRule(String(req.params.eventId).slice(0, 40), String(req.params.itemId).slice(0, 40), req.body ?? {}, { confirm: req.body?.confirm === true }) }), { auth: false }));
 app.get('/api/admin/souvenirs/simulate/:eventId', requireAdmin, souvenirRoute('GET /api/admin/souvenirs/simulate', req => {
@@ -2790,6 +2808,8 @@ app.get('/api/admin/souvenirs/simulate/:eventId', requireAdmin, souvenirRoute('G
     factor: num(req.query.factor, 0.1, 0, 1), maxCopies: Math.round(num(req.query.maxCopies, 3, 1, souvenirInventory.HARD_MAX_COPIES)),
     days: req.query.days ? Math.round(num(req.query.days, 31, 1, 62)) : null });
 }, { auth: false }));
+app.get('/api/admin/souvenirs/trades', requireAdmin, souvenirRoute('GET /api/admin/souvenirs/trades',
+  req => souvenirInventory.adminTrades({ status: req.query.status ? String(req.query.status).slice(0, 20) : null, limit: intParam(req.query.limit, { def: 50, min: 1, max: 200 }) }), { auth: false }));
 app.post('/api/admin/souvenirs/trades/:id/rollback', requireAdmin, souvenirRoute('POST /api/admin/souvenirs/trades/:id/rollback',
   req => souvenirInventory.adminRollback(tradeId(req), { reason: req.body?.reason }), { auth: false }));
 
