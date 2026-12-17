@@ -242,6 +242,18 @@ const OWNER_DECISIONS = [
     patch: { trades_enabled: 1 },
     note: 'Décision du propriétaire #93 (17/12/2026) : échanges de souvenirs ouverts à tous les joueurs inscrits pendant la bêta, conditions anti-abus inchangées',
   },
+  // #93, GO explicite du propriétaire du 17/12/2026 12:50 UTC (issuecomment-7806489621) : conditions bêta assouplies
+  // TEMPORAIREMENT à compte ≥ 24 h (1 jour, comparaison à la fraction de jour près) et ≥ 200 blocs validés. Toutes les
+  // autres protections restent : 5 propositions en attente, 10 échanges par 24 h, expiration 48 h, suspension anti-bot,
+  // invités exclus, dernier exemplaire protégé, doubles (facteur 0,05, 3 exemplaires) inchangés, aucun double créé.
+  // Ignorée si l'arrêt d'urgence est actif ou si le panel a déjà changé ces seuils ; jamais rejouée.
+  // Retour au barème précédent : ✨ Micro-bonus → 🔄 Échanges (7 j / 500 blocs), sans confirmation (durcissement).
+  {
+    id: 'issue93-trades-beta-conditions-2026-12-17',
+    expected: { trade_min_account_days: 7, trade_min_blocks: 500, trades_stop: 0 },
+    patch: { trade_min_account_days: 1, trade_min_blocks: 200 },
+    note: 'Décision du propriétaire #93 (17/12/2026 12:50) : conditions bêta des échanges assouplies temporairement à compte ≥ 24 h et ≥ 200 blocs validés',
+  },
 ];
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
