@@ -8,7 +8,7 @@ Lien : https://github.com/ReC82/Dig/issues/134 · branche `feature/134-revente-m
 
 ## 1. État réel
 
-**@@ETAT@@**
+**Déployé en production (SHA `b49cf4d`, 17/12 19:07 Bruxelles) — boutique communautaire ACTIVE pour tous les inscrits (drapeau `material_shop` public, décision appliquée une fois) — en attente de recette.**
 
 Base : GO du propriétaire du 17/12 15:41 (boutique communautaire alimentée par les ventes), GO du 17/12 15:45 (Boutique
 dans la barre supérieure) et priorité renforcée du 17/12 16:24 (« joueur bloqué par manque de ~80 pierres malgré ~4 M
@@ -92,7 +92,7 @@ derniers achats (source : boutique, village, monuments). Journal des réglages (
 
 ## 6. SHA, tests, déploiement
 
-- Branche `feature/134-revente-materiaux`, commit `@@BRANCH_SHA@@` ; **develop `@@DEV_SHA@@`**.
+- Branche `feature/134-revente-materiaux`, commit `c2e3d43` ; **develop `b49cf4d`**.
 - `test/material-shop-134.test.js` (9 tests) : barème (> vente, validations), stock commun alimenté par les ventes
   (réel/test séparés, reprise idempotente, journal en ajout seul), achat réel (stock commun, inventaire, pièces au
   centime, révision, journaux, renvoi sans second débit, clé réutilisée refusée), refus sans aucun effet (rupture,
@@ -100,11 +100,13 @@ derniers achats (source : boutique, village, monuments). Journal des réglages (
   isolé, décision unique ; **HTTP réel** : 3 joueurs × 4 achats parallèles de 3 pour un stock de 10 → 3 réussis, reste 1,
   conservation exacte et pièces = achats réussis ; dernier exemplaire disputé par 3 joueurs → 1 gagnant, stock 0 ;
   même clé 5 fois en parallèle → un seul débit ; barème admin. `test/material-sale-134.test.js` 10/10 inchangé.
-- @@TESTS@@
+- **`npm test` complet 1553/1553 sur le SHA exact `b49cf4d` sans clé IA** (`HOME` temporaire, worktree de release) ; un passage préalable sur la branche avait révélé 1 test à mettre à jour (`profile-nav` : `HEADER_VIEWS` contient désormais `shop`), corrigé. `node scripts/check-player-changelog.js` : 46 entrées valides.
 - **Navigateur** (serveur de test port 3101, base de test) : mobile 390×844 et PC 1280×900 — bouton 🛒 de l'en-tête,
   rayon Matériaux, achat 5 pierres (12,50 pièces : solde 1 000 → 987,50, stock 10 → 15, stock commun −5), raccourci
   « Il te manque 8 Pierre » prérempli à 8, second appui → retour à l'écran d'origine ; aucune erreur JavaScript.
-- @@DEPLOY@@
+- **Déploiement** : copie de la base de production démarrée avec `b49cf4d` (port 3122) → santé OK, version OK, décision `issue134-public-material-shop-2026-12-17` appliquée, tables/colonnes AJOUTÉES seulement (`material_pool`, `material_pool_ledger`, `material_buys`, `buy_pct`, `buy_cap_units`, `buy_cents`, `buy_enabled`), **empreintes identiques** (users, user_saves, season_rankings, seasons, leagues, player_click_tracking) ; copie supprimée. `main` avancé en avance rapide 33cfb75 → b49cf4d ; `scripts/deploy.sh` (script de la release) : sauvegarde vérifiée `~/backups/dig/dig-20261217-190719-pre-deploy-b49cf4d.sqlite`, en service 19:07:21. Après : les 2 domaines → 200 et `1.0.0+b49cf4d`, journal sans erreur, `quick_check` ok, empreintes identiques à la sauvegarde pré-déploiement, drapeaux inventory/material_sale/material_shop = public, stock commun réel = 0 (aucune vente réelle jusqu'ici). Production en navigateur (390, 1280 et 320 px) : bouton 🛒 sans chevauchement du logo, vue Boutique ouverte, aucune erreur JS. Retour arrière : `material_shop` OFF dans 🧪 Avant-premières (immédiat), ou code `git reset --keep 33cfb75` (tables ajoutées inertes).
+- **Changelog joueur** : `server/content/changelog/2026-12-17-boutique-materiaux.json` (feature, major, inscrits, lien Boutique), publié 10 min après la mise en service ; il déclare `"replacesSoon": "boutique-ressources"` → l'annonce 🔜 Bientôt « Une boutique plus complète » est archivée à la publication (runes et bombes gardent leurs propres annonces Bientôt).
+- **GitHub Actions** : develop `b49cf4d` ✅ success (https://github.com/ReC82/Dig/actions/runs/50122068246) · main `b49cf4d` ✅ success (https://github.com/ReC82/Dig/actions/runs/50122073308). Version servie : `/api/version` = `1.0.0+b49cf4d` sur les deux domaines.
 
 ## 7. Test fonctionnel à faire par le propriétaire (en jeu)
 
