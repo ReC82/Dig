@@ -623,7 +623,7 @@ function renderStats() {
   // Dégâts réels du prochain coup sur CE bloc, bonus des souvenirs compris (05/12), au plus 2 décimales ; ✨ si un souvenir y contribue
   {
     const full = Blocks.current && GameState.eventBonuses.length
-      ? MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.damage })
+      ? MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.natureOf(Blocks.current), cap: GameState.eventBonusCaps.damage })
       : GameState.damage;
     elDamage.textContent = PickaxeCharges.isActive() && GameState.pickaxe.depleted ? '1 🪫'
       : `${NumFmt.damage(full)}${full > GameState.damage ? '✨' : ''}`;
@@ -7137,9 +7137,9 @@ function _bombDestroy(message) {
   const cur = Blocks.current;
   if (!cur) return;
   const type = cur.type;
-  const minedId = Blocks.idOf(type);
+  const minedId = Blocks.idOf(Blocks.natureOf(cur));   // rune (#144) : nature tirée validée par le serveur
   if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
-  if (typeof DigRunes !== 'undefined') DigRunes.noteBroken(cur);   // rune active (#144) : prévision, le serveur décide
+  if (typeof DigRunes !== 'undefined') DigRunes.noteBroken(cur);   // rune active (#144) : bloc transformé compté une fois
   cur.hp = 0;
   GameState.nextDepth();
   if (typeof DigBombs !== 'undefined') DigBombs.clearPending();
@@ -7220,21 +7220,16 @@ async function _buyRune(body) {
   return r;
 }
 
-/** Activation : sauvegarde envoyée d'abord (blocs déjà cassés jamais transformés) ; le bloc affiché n'est pas transformé. */
+/**
+ * Activation (#144) : sauvegarde envoyée d'abord. Le bloc affiché n'est jamais transformé (même entamé ou intact) :
+ * la rune agit sur les blocs ordinaires qui APPARAISSENT ensuite.
+ */
 async function _activateRune(body) {
   if (!_account) return { ok: false, status: 401, data: null };
   Save.save();
   await _syncToCloud();
-  const cur = Blocks.current;
-  const t = cur && Blocks.byId(body.item);
-  let skipCurrent = false;
-  if (cur && t) {
-    const id = Blocks.idOf(cur.type);
-    skipCurrent = !!id && id !== body.item && !cur.type.isChest && !cur.type.festive && !cur.festiveId && !String(id).startsWith('festif_');
-  }
-  const r = await _apiFetch('POST', '/api/runes/activate', { ...body, skipCurrent, controllerId: _tabId });
+  const r = await _apiFetch('POST', '/api/runes/activate', { ...body, skipCurrent: false, controllerId: _tabId });
   if (!r.ok && r.status === 409 && r.data?.notController) { _lockPlay(r.data.adminReset ? 'reset' : 'device'); return { ...r, handled: true }; }
-  if (r.ok && cur && skipCurrent && !r.data?.duplicate) cur.runeSkip = true;
   if (r.ok) renderBlock();
   return r;
 }
@@ -7853,7 +7848,11 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     GameState.seasonStats.suspiciousBlocks = (GameState.seasonStats.suspiciousBlocks || 0) + 1;
   }
 
-  const { reward: baseReward, type, festiveId } = Blocks.current;
+  const { reward: baseReward, festiveId } = Blocks.current;
+  // Rune (#144) : un bloc transformé AFFICHE le matériau choisi, mais pièces, gemme, trouvailles, missions et validation
+  // serveur restent ceux de sa nature tirée ; le serveur range le matériau choisi dans l'inventaire (compte de la rune)
+  const type = Blocks.natureOf(Blocks.current);
+  const shown = Blocks.current.type;
   const depth = GameState.depth;
   // Bloc festif (#103) : fragment demandé au serveur seulement s'il a été cassé À LA MAIN (coup non suspect).
   // Sinon, le bloc festif en attente revient comme bloc suivant (aucun fragment perdu ni gagné).
@@ -7861,12 +7860,12 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   // Compteur cumulé par type pour les badges (#38) : le serveur ne crédite que l'écart, borné
   const minedId = Blocks.idOf(type);
   if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
-  // Rune active (#144) : prévision locale (le serveur transforme le matériau rangé à la sauvegarde)
+  // Rune active (#144) : bloc transformé cassé, compté une seule fois (sauvegardé, le serveur convertit à la sauvegarde)
   if (typeof DigRunes !== 'undefined') DigRunes.noteBroken(Blocks.current);
 
   GameState.nextDepth();
-  spawnParticles(type.accent);
-  screenFlash(type.accent);
+  spawnParticles(shown.accent);
+  screenFlash(shown.accent);
 
   // Gains tirés avec le générateur du bloc (#35) : rejouer ce bloc donne les mêmes gains
   const find = Collection.tryDrop(type, depth, Blocks.rewardRng('find'));
@@ -7967,9 +7966,9 @@ function onBlockHit(cx, cy, ev) {
 
   // Pioche à charges (#71) : 1 charge par coup à pleine puissance ; émoussée = 1 dégât, sans bonus.
   // Bonus des souvenirs d'événements possédés (#81, 04/12) : un par type, sans plafond de cumul (décision du 05/12)
-  const full = MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.damage });
+  const full = MicroBonus.clickDamage(GameState.damage, GameState.eventBonuses, { block: Blocks.natureOf(Blocks.current), cap: GameState.eventBonusCaps.damage });
   // Pioche économe (#81 v2, 05/12) : une part des coups à pleine puissance ne consomme pas de charge
-  const savePct = MicroBonus.chargeSavePct(GameState.eventBonuses, { block: Blocks.current.type, cap: GameState.eventBonusCaps.chargeSavePct });
+  const savePct = MicroBonus.chargeSavePct(GameState.eventBonuses, { block: Blocks.natureOf(Blocks.current), cap: GameState.eventBonusCaps.chargeSavePct });
   const strike = PickaxeCharges.hit(full, Date.now(), savePct);
   const destroyed = Blocks.hit(strike.damage);
   // Contribution manuelle au bloc (#118) : coup non suspect, même émoussé ; sert à la règle des blocs mixtes

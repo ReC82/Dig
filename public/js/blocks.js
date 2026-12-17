@@ -208,6 +208,8 @@ const Blocks = {
     if (this.current) {
       const same = this.byId(this.idOf(this.current.type));
       if (same) this.current.type = same;
+      const nat = this.current.nature && this.byId(this.idOf(this.current.nature));
+      if (nat) this.current.nature = nat;
     }
     return true;
   },
@@ -347,14 +349,21 @@ const Blocks = {
     GameState.blockSeq = seq;
     // Bloc festif décidé par le serveur (#103) : seule son apparence et sa récompense changent ; ses PV sont
     // ceux du tirage ordinaire de ce rang (aucune puissance de classement en plus ni en moins)
-    const type       = forceType || this._pickType(depth, this.luckMultiplier(), this.rng(seq, 'type'));
+    const nature     = forceType || this._pickType(depth, this.luckMultiplier(), this.rng(seq, 'type'));
     const hpType     = this._pickType(depth, 1, this.rng(seq, 'hp'));
     const scale      = 1 + (depth - 1) * 0.12;
     const hpReduct   = GameState.relicBonuses?.hpReduction ?? 0;
     const hp         = Math.ceil(hpType.hpBase * scale * (1 - hpReduct));
-    const reward = Math.ceil(type.reward  * (1 + (depth - 1) * 0.05));
+    // Récompense TOUJOURS celle de la nature tirée (#144 : une rune ne crée aucune pièce)
+    const reward = Math.ceil(nature.reward  * (1 + (depth - 1) * 0.05));
+    // Rune de transmutation active (#144) : un bloc ORDINAIRE qui apparaît prend l'apparence et le matériau choisis.
+    // PV (tirage séparé, #32), pièces, gemme, trouvailles et validation serveur restent ceux de la nature tirée.
+    // Jamais un bloc festif imposé (forceType), jamais un bloc déjà affiché (seulement à l'apparition).
+    const rune = !forceType && typeof this.runeOverride === 'function' ? this.runeOverride(nature) : null;
+    const type = rune && rune.type ? rune.type : nature;
     // handHit (#118) : au moins un coup manuel non suspect a touché ce bloc (règle « blocs mixtes »)
     this.current = { type, hp, maxHp: hp, reward, depth, seq, handHit: false };
+    if (type !== nature) { this.current.nature = nature; this.current.runeId = rune.effectId; }
     return this.current;
   },
 
@@ -367,12 +376,21 @@ const Blocks = {
     return rule === 'any_hit' && !!block && block.handHit === true;
   },
 
+  /**
+   * Nature tirée du bloc (#144) : celle qui compte pour les pièces, la gemme, les trouvailles, les bonus de dégâts et la
+   * validation serveur (stats.minedByType). Différente de `block.type` seulement pour un bloc transformé par une rune.
+   */
+  natureOf(block = this.current) {
+    return block ? (block.nature || block.type) : null;
+  },
+
   /** État du bloc courant pour la sauvegarde (null : aucun bloc). */
   snapshot() {
     const c = this.current;
     if (!c) return null;
     const snap = { name: c.type.name, hp: c.hp, maxHp: c.maxHp, reward: c.reward, depth: c.depth, seq: c.seq };
     if (c.handHit) snap.handHit = true;   // #118 : contribution manuelle conservée après F5 / reprise
+    if (c.nature && c.nature !== c.type) { snap.nature = c.nature.name; snap.runeId = c.runeId; }   // #144 : bloc transformé
     return snap;
   },
 
@@ -395,6 +413,9 @@ const Blocks = {
     const hp = Math.max(0, this._cents(saved.hp)) / 100;
     if (!(hp > 0)) { this.spawn(depth); return false; }
     this.current = { type, hp, maxHp: saved.maxHp, reward: saved.reward, depth, seq: saved.seq, handHit: saved.handHit === true };
+    // Bloc transformé par une rune (#144) : nature d'origine reprise (sinon, ancienne sauvegarde : bloc ordinaire)
+    const nature = saved.nature && Number.isSafeInteger(saved.runeId) && saved.runeId > 0 && this.TYPES.find(t => t.name === saved.nature);
+    if (nature && nature !== type) { this.current.nature = nature; this.current.runeId = saved.runeId; }
     return true;
   },
 

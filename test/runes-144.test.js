@@ -116,34 +116,60 @@ test('achat réel : pièces au centime, révision, stock de runes, journaux ; id
   assert.ok(!v.items.some(i => i.item === 'fer_meteorique'), 'rune spéciale désactivée invisible');
 });
 
-test('activation + conversion : 10 blocs éligibles, un seul effet, exclusions, décompte persistant, jamais en double', () => {
+/** Blocs transformés déclarés par la sauvegarde du client (cumul par nature d'origine, correction du 17/12). */
+function report(uid, effectId, from) {
+  const s = saveOf(uid);
+  s.data.runeUse = { effectId, from };
+  db.upsertUserSave(uid, JSON.stringify(s.data));
+}
+
+test('activation + conversion : exactement les blocs transformés déclarés, une seule fois, exclusions, décompte persistant', () => {
   const u = player(30_000_000);
   runes.buy(u, { item: 'diamant', qty: 2, unitCents: 12800000, requestId: rid() });
   assert.deepStrictEqual(runes.stockOf('real', u), { diamant: 2 });
   err(() => runes.activate(u, { item: 'pierre', requestId: rid() }), 'no_rune');
   const req = rid();
   const a = runes.activate(u, { item: 'diamant', requestId: req, skipCurrent: true });
-  assert.deepStrictEqual([a.duplicate, a.owned, a.effect.item, a.effect.remaining, a.effect.skip], [false, 1, 'diamant', 10, 1]);
+  assert.deepStrictEqual([a.duplicate, a.owned, a.effect.item, a.effect.remaining, a.effect.skip, a.effect.acked], [false, 1, 'diamant', 10, 0, 0],
+    'le bloc affiché n\'est jamais transformé : plus de « skip » serveur');
   assert.strictEqual(runes.activate(u, { item: 'diamant', requestId: req }).duplicate, true, 'renvoi = même activation');
   assert.deepStrictEqual(runes.stockOf('real', u), { diamant: 1 }, 'une seule rune débitée');
   err(() => runes.activate(u, { item: 'diamant', requestId: rid() }), 'already_active');
-  // Sauvegarde 1 : 1 diamant naturel (non éligible), 1 coffre (exclu), 4 pierres dont la 1re = bloc entamé (skip)
+  const id = a.effect.id;
   const before = { pierre: realStock(u, 'pierre'), diamant: realStock(u, 'diamant'), charbon: realStock(u, 'charbon') };
-  let r = mine(u, { diamant: 1, coffre_bois: 1, pierre: 4 });
-  assert.deepStrictEqual(r.credited, { pierre: 1, diamant: 4 }, 'skip 1 pierre, 3 pierres → 3 diamants, +1 diamant naturel');
-  assert.strictEqual(runes.activeEffect('real', u).remaining, 7);
-  // Sauvegarde 2 : 3 charbons + 2 pierres (les moins précieux d'abord : pierre puis charbon)
+  // Aucun bloc transformé déclaré : rien n'est converti (fin de l'ancien « prochains blocs validés »)
+  let r = mine(u, { pierre: 2 });
+  assert.deepStrictEqual([r.credited, runes.activeEffect('real', u).remaining], [{ pierre: 2 }, 10]);
+  // Déclarations invalides ignorées : autre effet, coffres, gemmes, matériau choisi, légendaire
+  report(u, id + 999, { pierre: 3 });
+  r = mine(u, { pierre: 1 });
+  assert.deepStrictEqual(r.credited, { pierre: 1 });
+  report(u, id, { coffre_bois: 2, rubis: 2, diamant: 2, fer_meteorique: 1 });
+  r = mine(u, { coffre_bois: 2, rubis: 2, pierre: 1 });
+  assert.deepStrictEqual([r.credited, runes.activeEffect('real', u).remaining], [{ rubis: 2, pierre: 1 }, 10]);
+  // Sauvegarde 1 : 3 pierres transformées déclarées ; validés : 1 diamant naturel, 1 coffre, 4 pierres
+  report(u, id, { pierre: 3 });
+  r = mine(u, { diamant: 1, coffre_bois: 1, pierre: 4 });
+  assert.deepStrictEqual(r.credited, { pierre: 1, diamant: 4 }, '3 pierres → 3 diamants, +1 diamant naturel');
+  assert.deepStrictEqual([runes.activeEffect('real', u).remaining, runes.activeEffect('real', u).ackedBy], [7, { pierre: 3 }]);
+  // Même déclaration rejouée (sauvegarde suivante sans nouveau bloc transformé) : jamais deux fois
+  r = mine(u, { pierre: 2 });
+  assert.deepStrictEqual([r.credited, runes.activeEffect('real', u).remaining], [{ pierre: 2 }, 7]);
+  // Sauvegarde 2 : +3 charbons et +1 grès transformés ; validation du grès en retard → prise sur une autre nature validée
+  report(u, id, { pierre: 3, charbon: 3, gres: 1 });
   r = mine(u, { charbon: 3, pierre: 2 });
-  assert.deepStrictEqual(r.credited, { diamant: 5 });
-  assert.strictEqual(runes.activeEffect('real', u).remaining, 2);
-  // Sauvegarde 3 : 5 pierres → 2 converties, effet terminé, 3 pierres normales
+  assert.deepStrictEqual(r.credited, { pierre: 1, diamant: 4 });
+  assert.deepStrictEqual([runes.activeEffect('real', u).remaining, runes.activeEffect('real', u).acked], [3, 7]);
+  // Sauvegarde 3 : +3 pierres transformées → effet terminé ; 2 pierres naturelles
+  report(u, id, { pierre: 6, charbon: 3, gres: 1 });
   r = mine(u, { pierre: 5 });
-  assert.deepStrictEqual(r.credited, { pierre: 3, diamant: 2 });
+  assert.deepStrictEqual(r.credited, { pierre: 2, diamant: 3 });
   assert.strictEqual(runes.activeEffect('real', u), null);
+  report(u, id, { pierre: 9, charbon: 3, gres: 1 });
   r = mine(u, { pierre: 2 });
   assert.deepStrictEqual(r.credited, { pierre: 2 }, 'effet terminé : plus aucune conversion');
   assert.deepStrictEqual([realStock(u, 'pierre') - before.pierre, realStock(u, 'diamant') - before.diamant, realStock(u, 'charbon') - before.charbon],
-    [6, 11, 0], '10 diamants transformés + 1 naturel ; total crédité = blocs validés (14 + 1 coffre exclu)');
+    [12, 11, 0], '10 diamants transformés + 1 naturel ; pierres naturelles 12');
   const conv = db.getDb().prepare('SELECT SUM(qty) q FROM rune_conversions WHERE user_id = ?').get(u).q;
   assert.strictEqual(conv, 10);
   const led = db.getDb().prepare("SELECT SUM(delta) q FROM inventory_ledger WHERE user_id = ? AND kind = 'rune'").get(u).q;
@@ -159,8 +185,9 @@ test('activation + conversion : 10 blocs éligibles, un seul effet, exclusions, 
 test('pas de perte : drapeau OFF = pause, saison suivante, plusieurs sauvegardes ; reprise ensuite', () => {
   const u = player();
   runes.buy(u, { item: 'charbon', qty: 1, unitCents: 33000, requestId: rid() });
-  runes.activate(u, { item: 'charbon', requestId: rid() });
+  const id = runes.activate(u, { item: 'charbon', requestId: rid() }).effect.id;
   setMode(KEY, 'off');
+  report(u, id, { pierre: 2 });
   let r = mine(u, { pierre: 4 });
   assert.deepStrictEqual(r.credited, { pierre: 4 }, 'OFF : conversion en pause');
   setMode(KEY, 'public');
@@ -168,8 +195,10 @@ test('pas de perte : drapeau OFF = pause, saison suivante, plusieurs sauvegardes
   // Nouvelle saison : les compteurs de blocs ne sont jamais remis à zéro, l'effet continue
   const s = db.getActiveSeason();
   if (s) db.getDb().prepare('UPDATE badge_tracking SET season_id = NULL WHERE user_id = ?').run(u);
+  report(u, id, { pierre: 6 });
   r = mine(u, { pierre: 6 });
-  assert.deepStrictEqual(r.credited, { charbon: 6 });
+  assert.deepStrictEqual(r.credited, { charbon: 6 }, 'les 2 blocs de la pause + 4 nouveaux');
+  report(u, id, { pierre: 6, gres: 4 });
   r = mine(u, { gres: 9 });
   assert.deepStrictEqual(r.credited, { charbon: 4, gres: 5 });
   assert.strictEqual(runes.activeEffect('real', u), null);
@@ -184,8 +213,9 @@ test('runes de TEST : aucune pièce, le réel ne bouge jamais, reset du bac à s
     const r = runes.buy(u, { item: 'diamant', qty: 1, unitCents: 12800000, requestId: rid() });
     assert.deepStrictEqual([r.sandbox, r.coinsCents], [true, undefined]);
     assert.strictEqual(saveOf(u).data.coinsCents, 500, 'aucune pièce');
-    runes.activate(u, { item: 'diamant', requestId: rid() });
+    const id = runes.activate(u, { item: 'diamant', requestId: rid() }).effect.id;
     const d0 = realStock(u, 'diamant'), p0 = realStock(u, 'pierre');
+    report(u, id, { pierre: 3 });
     const res = mine(u, { pierre: 3 });
     assert.deepStrictEqual(res.credited, { pierre: 3 }, 'inventaire réel : crédit ordinaire inchangé');
     assert.deepStrictEqual([realStock(u, 'diamant') - d0, realStock(u, 'pierre') - p0], [0, 3]);
@@ -206,6 +236,33 @@ test('décision du propriétaire : appliquée une fois, sans écraser un choix d
   assert.deepStrictEqual(out[0].done, { runes: 'inchangé (public)' });
   assert.deepStrictEqual(runes.applyOwnerDecisions([{ id, note: 'test' }]), [], 'une seule fois');
   assert.strictEqual(runes.OWNER_DECISIONS[0].id, 'issue144-public-runes-2026-12-17');
+});
+
+test('rééquilibrage du 17/12 : courbe de prix configurable, appliquée une fois, achats passés conservés, jamais d\'arbitrage', () => {
+  const u = player(100_000_000);
+  runes.buy(u, { item: 'pierre', qty: 2, unitCents: 5000, requestId: rid() });   // achat à l'ancien prix
+  const dec = runes.OWNER_DECISIONS.find(d => d.kind === 'prices');
+  assert.strictEqual(dec.id, 'issue144-rune-prices-2026-12-17');
+  const id = `test-prices-${rid()}`;
+  const out = runes.applyOwnerDecisions([{ ...dec, id }]);
+  assert.strictEqual(out[0].done.prices, 'curve');
+  assert.deepStrictEqual(runes.applyOwnerDecisions([{ ...dec, id }]), [], 'une seule fois');
+  const t = runes.priceTable();
+  const coins = it => t[it].priceCents / 100;
+  assert.deepStrictEqual([coins('pierre'), coins('gres'), coins('charbon'), coins('minerai_fer'), coins('minerai_or'), coins('rubis'), coins('diamant')],
+    [10000, 13000, 31000, 47000, 140000, 510000, 1100000], 'proche des exemples du propriétaire (10 k … 1 M)');
+  const sell = sale.priceTable();
+  for (const p of Object.values(t)) assert.ok(p.priceCents > 10 * sell[p.item].unitCents, `${p.item} : rune > revente de 10 blocs`);
+  assert.deepStrictEqual(runes.stockOf('real', u), { pierre: 2 }, 'runes achetées avant : conservées');
+  err(() => runes.buy(u, { item: 'pierre', qty: 1, unitCents: 5000, requestId: rid() }), 'price_changed');
+  assert.strictEqual(runes.buy(u, { item: 'pierre', qty: 1, unitCents: 1_000_000, requestId: rid() }).totalCents, 1_000_000);
+  err(() => runes.updateSettings({ coef: 100 , exponent: null }), 'bad_curve');
+  err(() => runes.updateSettings({ exponent: 3 }), 'bad_curve');
+  runes.updateSettings({ coef: 2000 });
+  assert.strictEqual(runes.priceTable().pierre.priceCents / 100, 4500, 'coefficient réglable');
+  // Retour au barème linéaire (les deux vides) pour les autres tests
+  runes.updateSettings({ coef: null, exponent: null, rarityMult: runes.DEFAULTS.rarityMult });
+  assert.deepStrictEqual([runes.settings().formula, runes.priceTable().pierre.priceCents], ['linear', 5000]);
 });
 
 // ── Partie 2 : HTTP réel ───────────────────────────────────────────────────────

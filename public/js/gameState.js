@@ -36,6 +36,8 @@ const GameState = {
   // Le bloc courant lui-même (type, PV restants…) est sauvegardé via Blocks.snapshot().
   blockSeed: 0,
   blockSeq:  0,
+  // Rune active (#144) : blocs transformés cassés pour l'effet `effectId`, par nature d'origine { effectId, from: { id: n } }
+  runeUse:   null,
 
   // ── Coffres achetés cette saison ─────────────
   shopChestsBought: { simple: 0, rare: 0, antique: 0 },

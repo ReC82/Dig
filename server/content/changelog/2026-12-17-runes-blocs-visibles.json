@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-17-runes-blocs-visibles",
+  "ticket": 144,
+  "kind": "fix",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔮",
+  "link": "shop",
+  "audience": "registered",
+  "titles": {
+    "fr": "Runes : les blocs apparaissent dans le matériau choisi",
+    "en": "Runes: blocks now appear as the chosen material",
+    "nl": "Runen: blokken verschijnen nu in het gekozen materiaal",
+    "es": "Runas: los bloques aparecen en el material elegido"
+  },
+  "summaries": {
+    "fr": "Le problème des autres minerais qui apparaissaient avec une rune active est corrigé : les 10 prochains blocs ordinaires s'affichent dans le matériau choisi, même avec l'Auto-Dig ou une bombe. Prix des runes rééquilibrés ; tes runes déjà achetées sont conservées.",
+    "en": "The issue where other ores appeared with an active rune is fixed: the next 10 ordinary blocks show up as the chosen material, even with Auto-Dig or a bomb. Rune prices rebalanced; runes you already bought are kept.",
+    "nl": "Het probleem met andere ertsen bij een actieve rune is opgelost: de volgende 10 gewone blokken verschijnen in het gekozen materiaal, ook met Auto-Dig of een bom. Runeprijzen herzien; je gekochte runen blijven.",
+    "es": "Corregido el problema de otros minerales con una runa activa: los 10 siguientes bloques normales aparecen en el material elegido, también con Auto-Dig o bomba. Precios de runas reequilibrados; conservas tus runas compradas."
+  }
+}

@@ -38,7 +38,7 @@ const HudSheets = (() => {
    * `total` est exactement la valeur passée à PickaxeCharges.hit() par onBlockHit (main.js).
    */
   function pickaxeModel(nowMs = Date.now()) {
-    const block = (typeof Blocks !== 'undefined' && Blocks.current) ? Blocks.current.type : null;
+    const block = (typeof Blocks !== 'undefined' && Blocks.current) ? (Blocks.natureOf ? Blocks.natureOf(Blocks.current) : Blocks.current.type) : null;   // rune (#144)
     const level = GameState.pickaxeLevel;
     const suspended = Upgrades.isEffectSuspended('pickaxe');
     const effLevel = Upgrades.effectiveLevel('pickaxe');
@@ -94,7 +94,7 @@ const HudSheets = (() => {
    */
   function coinsModel(nowMs = Date.now()) {
     const cur = typeof Blocks !== 'undefined' ? Blocks.current : null;
-    const block = cur ? cur.type : null;
+    const block = cur ? ((typeof Blocks.natureOf === "function" && Blocks.natureOf(cur)) || cur.type) : null;   // rune (#144) : nature tirée
     const bagLevel = Upgrades.getLevel('bag');
     const bagMult = 1 + Upgrades.effectiveLevel('bag') * Upgrades.BAG_PER_LEVEL;
     const relicPct = GameState.relicBonuses?.coinsPct ?? 0;
@@ -260,7 +260,7 @@ const HudSheets = (() => {
   }
 
   function pickaxeHtml(m) {
-    const block = (typeof Blocks !== 'undefined' && Blocks.current) ? Blocks.current.type : null;
+    const block = (typeof Blocks !== 'undefined' && Blocks.current) ? (Blocks.natureOf ? Blocks.natureOf(Blocks.current) : Blocks.current.type) : null;   // rune (#144)
     const bonusVal = GameState.normAmount(m.souvenirs.value + m.trophies.value);
     // ── Synthèse
     const chips = [`<span class="hud-chip">${esc(t('hud.p_chip_base'))} ${num(m.levelDamage)}</span>`];
@@ -331,7 +331,7 @@ const HudSheets = (() => {
   }
 
   function coinsHtml(m) {
-    const block = (typeof Blocks !== 'undefined' && Blocks.current) ? Blocks.current.type : null;
+    const block = (typeof Blocks !== 'undefined' && Blocks.current) ? (Blocks.natureOf ? Blocks.natureOf(Blocks.current) : Blocks.current.type) : null;   // rune (#144)
     // Solde exact au centime (#113) ; la fraction < 0,01 en cours n'apparaît que dans l'aide « ? » repliée
     const subTip = m.sub > 0 ? ['csub', esc(t('hud.c_sub_help', { v: NumFmt.exact(0.01) }))] : null;
     const head = `<ul class="hud-rows">${row(`<b>${esc(t('hud.c_balance'))}</b>`, `<b class="hud-coins">${esc(NumFmt.coinsExact(m.balanceCents))}</b>`, 'hud-row-total', subTip)}`
@@ -416,7 +416,9 @@ const HudSheets = (() => {
   function blockModel(nowMs = Date.now()) {
     const cur = typeof Blocks !== 'undefined' ? Blocks.current : null;
     if (!cur || !cur.type) return null;
-    const type = cur.type;
+    // Rune (#144) : calculs sur la nature tirée (pièces, bonus), nom et rareté du bloc affiché
+    const type = (typeof Blocks.natureOf === 'function' && Blocks.natureOf(cur)) || cur.type;
+    const shown = cur.type;
     const p = pickaxeModel(nowMs);
     const c = coinsModel(nowMs);
     const festive = !!cur.festiveId;
@@ -462,7 +464,7 @@ const HudSheets = (() => {
     }));
     const saveSrc = p.charges ? _sources('charge_save_pct', type, nowMs) : [];
     return {
-      block: { name: Blocks.displayName ? Blocks.displayName(type) : type.name, rarityKey: type.rarityKey || null, depth: cur.depth,
+      block: { name: Blocks.displayName ? Blocks.displayName(shown) : shown.name, rarityKey: shown.rarityKey || null, depth: cur.depth,
         hp, maxHp, isChest: !!type.isChest, isGem: !!type.isGem, festive, reward: cur.reward },
       damage: { steps: dmgSteps, base: p.base, levelDamage: p.levelDamage, full: p.full, total: dmgTotal, blunt,
         gain: GameState.normAmount(dmgTotal - p.levelDamage), capped: p.capped, raw: p.raw, applied: p.applied, charges: p.charges, saveSrc },
@@ -594,7 +596,8 @@ const HudSheets = (() => {
     const c = coinsModel(nowMs);
     const d = { blunt: p.blunt, total: p.total, gain: GameState.normAmount(p.total - p.levelDamage) };
     const ex = c.example;
-    const m = { block: { rarityKey: cur.type.rarityKey, isGem: !!cur.type.isGem },
+    const nat = (typeof Blocks.natureOf === 'function' && Blocks.natureOf(cur)) || cur.type;   // rune (#144)
+    const m = { block: { rarityKey: cur.type.rarityKey, isGem: !!nat.isGem },
       coins: { chest: !!cur.type.isChest, example: ex, pct: c.pct, gainCents: ex ? ex.creditedCents - Math.round(ex.base * 100) : 0,
         factors: [{ key: 'boost', active: c.boostActive }, { key: 'day', active: c.dayActive }] } };
     const gainD = d.blunt ? '' : (d.gain > 0 ? ` <span class="blk-gain">+${num(d.gain)}</span>` : '');
