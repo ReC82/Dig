@@ -36,3 +36,20 @@ avec un run distant rouge : nomme l'échec, corrige-le dans le même ticket s'il
 signale-le. Un run historique rouge sur un SHA remplacé ne bloque pas une version saine déjà déployée.
 Teste aussi sans le fichier de clé IA : `HOME=$(mktemp -d) npm test`. Un run `cancelled` est
 normal (push plus récent sur la même branche, `concurrency: cancel-in-progress`).
+
+## Onglet 🔜 Bientôt tenu à jour à chaque livraison (#121, décision du propriétaire du 17/12/2026)
+
+L'onglet Bientôt de la cloche annonce aux testeurs les fonctionnalités **autorisées et en cours de
+développement**, et seulement elles. À chaque ticket :
+
+- fonctionnalité autorisée qui démarre (ou déjà en chantier) sans annonce → ajouter une décision à
+  `SOON_DECISIONS` (`server/news.js`) avec une `soonKey`, textes courts FR/EN/NL/ES, sans date promise,
+  montant, nom provisoire ni spoiler ;
+- livraison **réellement active** pour les joueurs → l'entrée du changelog joueur déclare
+  `"replacesSoon": "<soonKey>"` : l'annonce Bientôt est archivée quand la nouveauté est publiée ;
+  avant-première privée ou drapeau OFF → l'annonce reste dans Bientôt ; activation ultérieure depuis le
+  panel → « ✅ Livré → Nouveautés » ou « Archiver » ;
+- ne jamais annoncer comme « Bientôt » une fonctionnalité déjà active, ni comme active un chantier non actif.
+
+Détails : `server/content/changelog/README.md` (section « Onglet Bientôt »). Dans le rapport du ticket,
+indique l'annonce Bientôt ajoutée, livrée (`replacesSoon`) ou la raison de son absence.

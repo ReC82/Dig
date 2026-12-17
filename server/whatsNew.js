@@ -201,12 +201,26 @@ function validateEntry(raw, file = '') {
       for (const [re, what] of FORBIDDEN) if (re.test(v)) errors.push(`${f}.${l} : ${what} interdit dans un texte joueur`);
     }
   }
+  // Bientôt (#121) : la nouveauté livre une fonctionnalité annoncée dans l'onglet Bientôt → archivée à la publication
+  let replacesSoon = null;
+  if (e.replacesSoon !== undefined) {
+    const list = Array.isArray(e.replacesSoon) ? e.replacesSoon : [e.replacesSoon];
+    const known = news.soonKeys();
+    replacesSoon = [];
+    for (const k of list) {
+      if (typeof k !== 'string' || !news.SOON_KEY_RE.test(k)) errors.push('replacesSoon : clé Bientôt (minuscules, chiffres, tirets)');
+      else if (!known.includes(k)) errors.push(`replacesSoon : clé Bientôt inconnue « ${k} » (connues : ${known.join(', ')})`);
+      else replacesSoon.push(k);
+    }
+    if (e.kind !== 'feature') errors.push('replacesSoon : seulement pour une nouveauté (kind "feature")');
+  }
   const entry = errors.length ? null : {
     key, ticket: e.ticket ?? null, kind: e.kind, importance: e.importance,
     category: e.category || 'update', icon: _emoji(e.icon, e.kind === 'fix' ? '🛠️' : '✨'),
     titles: _texts(e.titles, MAX.title), summaries: _texts(e.summaries, MAX.summary), bodies: _texts(e.bodies, MAX.body, true),
     appLink: e.link ?? null, audience: e.audience || 'all',
     availableAt: e.availableAt ? fmt(parse(e.availableAt)) : null,
+    ...(replacesSoon ? { replacesSoon } : {}),   // absent = empreinte des entrées existantes inchangée
   };
   return { entry, errors, warnings };
 }
@@ -287,7 +301,8 @@ function importChangelog({ dir = DIR, now = new Date(), version = null } = {}) {
  * Planificateur (chaque minute) : publie les nouveautés livrées une fois le service confirmé
  * (en marche depuis `news_changelog_confirm_minutes`) et leur date de disponibilité atteinte.
  */
-function publishPending(now = new Date(), { uptimeMs = process.uptime() * 1000 } = {}) {
+function publishPending(now = new Date(), opts = {}) {
+  const { uptimeMs = process.uptime() * 1000 } = opts;
   const s = news.settings();
   if (uptimeMs < s.changelogConfirmMinutes * 60_000) return 0;
   const n = fmt(now);
@@ -298,7 +313,22 @@ function publishPending(now = new Date(), { uptimeMs = process.uptime() * 1000 }
         updated_at = datetime('now') WHERE id = ? AND status = 'draft'`).run(n, n, r.id);
     _log(r.id, 'changelog_publish', { key: r.auto_key, uptimeMin: Math.floor(uptimeMs / 60_000) });
   }
+  if (rows.length) _retireSoon(rows, opts.dir);
   return rows.length;
+}
+
+/** Bientôt (#121) : nouveautés publiées qui déclarent `replacesSoon` → annonces Bientôt correspondantes archivées. */
+function _retireSoon(rows, dir = DIR) {
+  try {
+    const byKey = new Map(loadEntries(dir).entries.map(e => [news.CHANGELOG_PREFIX + e.key, e]));
+    for (const r of rows) {
+      const e = byKey.get(r.auto_key);
+      for (const k of e?.replacesSoon || []) {
+        const n = news.retireSoon(k, { changelog: e.key, newsId: r.id });
+        if (n) console.log(`[changelog] ${e.key} publiée : annonce Bientôt « ${k} » archivée`);
+      }
+    }
+  } catch (err) { console.error('[changelog] Bientôt', err.message); }
 }
 
 module.exports = {
