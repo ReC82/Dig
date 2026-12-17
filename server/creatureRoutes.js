@@ -1,0 +1,67 @@
+'use strict';
+/**
+ * creatureRoutes.js — Œufs fossilisés, incubation et créatures (#135).
+ *
+ * Joueur (session ; 404 identique pour « fonctionnalité fermée » et « compte non listé », 401 invité) :
+ *   GET  /api/creatures                 œufs (objets spéciaux), incubations calculées à l'instant, créatures, règles
+ *   POST /api/creatures/incubate        { eggUuid, incubatorId?, requestId }
+ *   POST /api/creatures/fuel            { eggUuid, qty, requestId }        charbon de l'inventaire → réserve
+ *   POST /api/creatures/care            { eggUuid, requestId }             caresse (soin horodaté)
+ *   POST /api/creatures/hatch           { eggUuid, requestId }             éclosion idempotente
+ * Admin :
+ *   GET  /api/admin/creatures           réglages, éditions + canaux, espèces, statistiques, journal
+ *   PUT  /api/admin/creatures/settings  { incubation?, drop?, go?, note? }  (drop réel : « GO » + note)
+ *   PUT  /api/admin/creatures/editions/:id   { speciesId?, cap?, status?, names?, channels? }
+ *   PUT  /api/admin/creatures/species/:id    pool validé de l'espèce
+ *   POST /api/admin/creatures/test-egg  { user, editionId?, fuel? }        œuf SYNTHÉTIQUE (bac à sable seulement)
+ */
+const creatures = require('./creatures');
+const monuments = require('./monuments');
+const previews  = require('./previews');
+
+function register(app, { limit, requireAdmin, actorOf }) {
+  const fail = (res, err, label) => {
+    if (err instanceof creatures.CreatureError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}) });
+    if (err instanceof monuments.MonumentError || err instanceof previews.PreviewError) {
+      return res.status(err.status).json({ error: err.message, code: err.code === 'insufficient_stock' || err.code === 'insufficient' ? 'missing' : err.code });
+    }
+    console.error(`[${label}]`, err);
+    return res.status(500).json({ error: 'Erreur serveur.' });
+  };
+  const player = (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!req.session.userId) { res.status(401).json({ error: 'Non connecté.', code: 'no_session' }); return null; }
+    return req.session.userId;
+  };
+  const view = uid => { try { return creatures.playerView(uid); } catch (_) { return null; } };
+  app.get('/api/creatures', limit.profile, (req, res) => {
+    const uid = player(req, res); if (!uid) return;
+    try { res.json(creatures.playerView(uid)); } catch (err) { fail(res, err, 'GET /api/creatures'); }
+  });
+  const action = (path, fn) => app.post(path, limit.shop, (req, res) => {
+    const uid = player(req, res); if (!uid) return;
+    try { const r = fn(uid, req.body ?? {}); res.json({ ok: true, ...r, creatures: view(uid) }); }
+    catch (err) {
+      if (err instanceof creatures.CreatureError && err.status === 409) {
+        return res.status(409).json({ error: err.message, code: err.code, ...(err.extra ?? {}), creatures: view(uid) });
+      }
+      fail(res, err, `POST ${path}`);
+    }
+  });
+  action('/api/creatures/incubate', creatures.incubate);
+  action('/api/creatures/fuel', creatures.fuel);
+  action('/api/creatures/care', creatures.care);
+  action('/api/creatures/hatch', (uid, b) => creatures.hatch(uid, b));
+
+  const admin = (method, path, fn) => app[method](path, requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(fn(req)); } catch (err) { fail(res, err, `${method.toUpperCase()} ${path}`); }
+  });
+  admin('get', '/api/admin/creatures', () => creatures.adminView());
+  admin('put', '/api/admin/creatures/settings', req => ({ ...creatures.updateSettings(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  admin('put', '/api/admin/creatures/editions/:id', req => ({ item: creatures.saveEdition(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  admin('put', '/api/admin/creatures/species/:id', req => ({ item: creatures.saveSpecies(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  admin('post', '/api/admin/creatures/test-egg', req => ({ ...creatures.grantTestEgg(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+}
+
+module.exports = { register };
