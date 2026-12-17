@@ -39,7 +39,7 @@ production : `8e39ab8`.
   journal : décision appliquée, aucune erreur ; `quick_check` ok ; empreintes = sauvegarde ; `admin_config_decisions` :
   `issue93-trades-public-2026-12-17 | applied` ; `/api/souvenirs/trades/access` sans session → fermé (invité).
 - GitHub Actions : branche `3e42b7c` success (runs/50058247675), develop `8e39ab8` success (runs/50058261792),
-  main `8e39ab8` : voir le commentaire du ticket (run 50060764618).
+  main `8e39ab8` success (runs/50060764618).
 - Non fait : essai Chromium d'un compte inscrit en production (aucun compte réel ne doit être créé par la session) ;
   l'interface publique est celle déjà essayée le 17/12 matin en pilote, sans la mention « avant-première ».
 
