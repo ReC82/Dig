@@ -4,6 +4,163 @@ Lien : https://github.com/ReC82/Dig/issues/144 · branche `feature/144-runes-tra
 
 ---
 
+# Correction du 17/12/2026 (soir) — retour de recette du propriétaire
+
+## 1. État réel
+
+**Déployé en production (SHA `03d9b1b`) — en attente de recette.** Correction du bug P0 signalé à 21:28 et
+rééquilibrage des prix (GO du propriétaire, même commentaire).
+
+## 2. Le bug et sa cause (tracée, puis reproduite)
+
+Retour : « rune active mais d'autres minerais ordinaires apparaissent (argile après une bombe) » ; captures 21:25
+(493 m, Granite, rune Pierre · 7) et 21:29 (494 m, Quartz, Pierre · 6) ; « le compteur baisse malgré le matériau
+affiché incorrect ».
+
+Trace sur la production (lecture seule) : effet n° 1 (Pierre, 10) activé 20:23 UTC, 4 conversions serveur
+(granite, granite, platine, granite → 4 pierres dans l'inventaire), restant 6. **Le serveur a bien rangé des pierres
+dans l'inventaire, mais le bloc généré et affiché restait la nature tirée** (Granite, Quartz, Argile…) : la première
+livraison ne transformait que le matériau crédité à la sauvegarde, jamais la génération du bloc (choix documenté
+« seule la nature du matériau rangé change »). Ce n'était pas ce que le propriétaire attend : « les 10 prochains blocs
+ordinaires **générés** du matériau choisi ». La bombe n'interrompait rien : après l'explosion, le bloc suivant était
+simplement tiré normalement (argile).
+
+Reproduction : `test/runes-144-generation.test.js` charge le vrai code client (gameState, blocks, save, runes) dans
+un contexte isolé, graine fixe, 493 m : sans rune la suite contient Granite/Quartz ; le test échoue sur l'ancien
+code (aucun bloc n'apparaît en Pierre) et passe sur le nouveau.
+
+## 3. Correction (ce qui change pour le joueur)
+
+- Pendant une rune active, **chaque bloc ordinaire qui apparaît est un bloc du matériau choisi** (nom, image, rareté,
+  contour violet), à la main, à l'Auto-Dig comme après une bombe. Pastille « 🔮 Pierre · n » : n = blocs restants, y
+  compris le bloc transformé affiché ; **−1 exactement par bloc transformé cassé** (main, Auto-Dig ou bombe).
+- **Jamais remplacés ni consommés** : coffres, gemmes (elles donnent 💎), matériaux légendaires, blocs festifs, le
+  matériau choisi lui-même (une Pierre naturelle reste une Pierre sans consommer), et **le bloc déjà affiché/entamé à
+  l'activation**. Œufs, souvenirs d'événement et objets de collection sont des trouvailles indépendantes du bloc :
+  ni remplacées ni consommées.
+- **PV, pièces, gemme, trouvailles, profondeur, classement** : ceux du bloc tiré (la rune ne crée aucune pièce : pas
+  d'arbitrage « miner des diamants pour leurs pièces »). La fiche « bloc » affiche le matériau choisi, les calculs
+  restent ceux de la nature tirée.
+- **F5, hors ligne, autre appareil** : le bloc transformé (nature d'origine, n° d'effet) et le compte sont dans la
+  sauvegarde ; repris à l'identique, sans double compte ; aucune minuterie.
+- Serveur : à chaque sauvegarde, il convertit dans l'inventaire **exactement les blocs transformés déclarés** et pas
+  encore pris en compte (`acked` par nature), dans la même transaction, bornés par les blocs validés et par le
+  restant ; jamais deux fois. Plus aucune conversion « au hasard » des prochains blocs validés.
+- Effet n° 1 du propriétaire (Pierre, 6 restants) : continue avec le nouveau comportement (6 prochains blocs
+  ordinaires en Pierre). Ses 9 runes Pierre achetées à 50 pièces sont **conservées** (aucun retrait rétroactif).
+
+## 4. Prix : avant / après (barème provisoire, réglable dans le panel)
+
+Nouvelle formule configurable (panel 🎅 Monuments → 🔮 Runes : « Courbe : coefficient / exposant », vides = ancien
+barème linéaire) : **prix = 4 472 × récompense de base ^ 0,5 × rareté** (commun ×1, peu commun ×1,5, rare ×3,
+épique ×4,5, légendaire ×4,5), arrondi à 2 chiffres, appliquée une fois par la décision
+`issue144-rune-prices-2026-12-17` (journalisée ; un réglage ultérieur du panel n'est jamais écrasé).
+
+| Rune | Avant | Après | Exemple propriétaire |
+|---|---:|---:|---:|
+| Terre meuble | 25 | 4 500 | — |
+| Argile | 25 | 6 300 | — |
+| Pierre | 50 | **10 000** | 10 k |
+| Grès | 80 | 13 000 | 15 k |
+| Granite | 240 | 27 000 | — |
+| Charbon | 330 | 31 000 | 25 k |
+| Obsidienne | 600 | 42 000 | — |
+| Fer | 750 | 47 000 | 50 k |
+| Quartz | 1 050 | 56 000 | — |
+| Or | 2 200 | 140 000 | 150 k |
+| Argent | 5 200 | 220 000 | — |
+| Platine | 10 400 | 310 000 | — |
+| Rubis | 19 500 | 510 000 | 500 k |
+| Émeraude | 56 000 | 750 000 | — |
+| Saphir | 57 000 | 880 000 | — |
+| Améthyste | 78 000 | 1 000 000 | — |
+| Diamant | 128 000 | **1 100 000** | 1 M |
+| Fer météorique / Cristal ancien | désactivées | désactivées (1,5 M / 1,9 M si activées) | — |
+
+Simulation (catalogue de production, gains de base sans bonus, `/tmp` non commité) :
+
+| Profil | Pièces / bloc | Rune Pierre | Rune Or | Rune Diamant |
+|---|---:|---:|---:|---:|
+| 50 m | ~143 | ≈ 70 blocs de minage | ≈ 980 blocs | ≈ 7 700 blocs |
+| 200 m | ~753 | ≈ 13 blocs | ≈ 190 blocs | ≈ 1 460 blocs |
+| 494 m (profil propriétaire) | ~2 629 | ≈ 4 blocs | ≈ 53 blocs | ≈ 420 blocs |
+
+Gain net « acheter une rune puis revendre ses 10 matériaux » (revente #134 = 2 % de la récompense) : toujours très
+négatif (Pierre −9 999, Diamant −1 099 360) ; la rune ne donne aucune pièce. **Aucun arbitrage.** À 494 m, avec des
+bonus de pièces, la rune Pierre reste abordable (≈ 4 blocs de minage) : c'est voulu par les exemples du propriétaire ;
+le coefficient se relève dans le panel si besoin.
+
+## 5. SHA, tests, vérifications
+
+- Branche `feature/144-runes-transmutation` : `90cad7c` · develop : `03d9b1b` · déployé : `03d9b1b`.
+- Tests locaux : `npm test` complet sur la branche (HOME temporaire sans clé IA) : 1576/1577, seul échec un test
+  statique d'antibot qui vérifiait la ligne exacte `{ block: Blocks.current.type }` → mis à jour (`natureOf`), 26/26 ;
+  puis `npm test` complet sur le SHA exact de release : **1577/1577** (release `03d9b1b`, HOME temporaire sans clé IA).
+- `test/runes-144-generation.test.js` 4/4 (reproduction 493 m, exclusions, F5 + autre appareil + sauvegarde locale
+  perdue, bombe/Auto-Dig) ; `test/runes-144.test.js` 9/9 (conversion exacte des blocs déclarés, rejeu sans double,
+  déclarations invalides ignorées, validation en retard, OFF = pause, saison, TEST, courbe de prix + décision unique,
+  achats passés conservés, HTTP parallèle).
+- Navigateur réel (Chromium, serveur de test port 3101, base de test supprimée ensuite) 1280×900 et 390×844 :
+  `test/e2e/runes-144.e2e.js` 28/28 — achat 10 000, bloc affiché inchangé à l'activation, 10 blocs « Pierre »
+  (natures terre/argile/grès/charbon), compteur 10→1, F5 au milieu (même bloc, même compteur), serveur : effet
+  terminé, exactement 10 pierres converties, aucune erreur console, pas de débordement.
+- `node scripts/check-player-changelog.js` : 49 entrées OK.
+- GitHub Actions : branche `90cad7c` ✅ success (https://github.com/ReC82/Dig/actions/runs/50164259586) · develop `03d9b1b` ✅ success (https://github.com/ReC82/Dig/actions/runs/50164282612) · main `03d9b1b` : ✅ success (https://github.com/ReC82/Dig/actions/runs/50166834481).
+- Données joueurs : colonnes AJOUTÉES (`rune_effects.acked`, `rune_settings.coef`, `rune_settings.exponent`),
+  aucune réécriture ; copie de prod : empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques avant/après démarrage, `quick_check` ok, décision de prix appliquée une fois, effet n° 1 intact (Pierre, 6 restants) ; copie supprimée.
+
+## 6. Déploiement
+
+- `main` avancé en avance rapide `8de77ec → 03d9b1b`, `scripts/deploy.sh` de la release : sauvegarde vérifiée
+  `dig-20261217-225431-pre-deploy-03d9b1b.sqlite`, redémarrage, santé + version OK (22:54 Bruxelles).
+- Après : dig.lodygames.com et dig.lodylands.com → 200 et `1.0.0+03d9b1b` ; journal sans erreur, une ligne
+  « Décision issue144-rune-prices-2026-12-17 appliquée » ; `quick_check` ok ; empreintes joueurs identiques à la
+  sauvegarde pré-déploiement ; `rune_settings` coef 4472 / exposant 0,5 ; effet n° 1 du propriétaire actif (6).
+- Chromium sur la production (visiteur, 1280 et 390) : nouveau code servi (`Blocks.natureOf`, crochet runes),
+  aucune erreur JS.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 8de77ec` + `sudo systemctl restart dig` (aucun
+  changement de dépendances) ; colonnes ajoutées inoffensives pour l'ancien code.
+
+## 7. Test fonctionnel à faire en jeu (propriétaire)
+
+1. Ta rune Pierre active (6 restants) : mine quelques blocs → **chaque bloc ordinaire qui apparaît s'affiche
+   « Pierre »** avec contour violet ; la pastille descend de 1 à chaque bloc Pierre cassé (Granite/Quartz ne doivent
+   plus apparaître ; un coffre ou une gemme peut apparaître sans faire baisser le compteur).
+2. Casse un bloc Pierre transformé avec une **bombe** → compteur −1, le bloc suivant est encore en Pierre.
+3. F5 au milieu → même bloc, même compteur.
+4. À la fin : « Rune Pierre terminée », 🎒 Inventaire ≈ +6 Pierre (en plus des pierres naturelles).
+5. 🛒 → 🔮 Runes : nouveaux prix (Pierre 10 000, Or 140 000, Diamant 1 100 000) ; tes 9 runes Pierre sont toujours
+   là. Panel 🎅 Monuments → 🔮 Runes : « Courbe : coefficient 4472 / exposant 0,5 ».
+
+Classement : **Bloquant MVP public** (bug P0 sur une fonctionnalité publique payée en pièces).
+
+## 8. Choix techniques faits seul
+
+- Génération côté client (là où le bloc est tiré), comptage dans la sauvegarde, conversion autoritaire côté serveur
+  bornée par les blocs validés : seul moyen d'afficher le bon matériau sans modifier la validation des PV (#77).
+- Pièces/gemme/trouvailles de la nature tirée (anti-arbitrage) ; gemmes et légendaires naturels jamais remplacés.
+- Si la validation d'une nature déclarée est en retard, le serveur prend une autre nature éligible validée de la même
+  sauvegarde (jamais plus que le nombre de blocs transformés déclarés) : évite un effet bloqué « actif ».
+- Rarities de la courbe (rare ×3, épique ×4,5) choisies pour coller aux exemples (Or 140 k, Rubis 510 k).
+- Bientôt : rien à ajouter ni archiver (l'annonce « runes » a été remplacée à la première livraison).
+
+## 9. Décisions demandées au propriétaire
+
+1. Barème : garder la courbe (Pierre 10 000 … Diamant 1 100 000) ? *(recommandé : oui, ajustable dans le panel)*
+2. Pièces d'un bloc transformé : garder celles du bloc tiré (anti-arbitrage) ou payer celles du matériau choisi ?
+   *(recommandé : bloc tiré)*
+3. Fer météorique / cristal ancien : laisser désactivées ? *(recommandé : oui)*
+4. Nom « Rune de transmutation » définitif ?
+
+## 10. Reste à faire
+
+- Atelier runique (#136) : proposition seulement (inchangée).
+- Limite connue : badges « blocs minés par type » et missions comptent la nature tirée (un bloc Granite affiché
+  « Pierre » compte comme Granite), comme la validation serveur ; l'inventaire, lui, reçoit bien la Pierre.
+
+---
+
+
 # Livraison du 17/12/2026
 
 ## 1. État réel
