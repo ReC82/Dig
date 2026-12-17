@@ -22,7 +22,9 @@ async function runesAdminLoad({ force = false } = {}) {
 function _rnInfo(d) {
   const s = d.settings, t = d.telemetry;
   document.getElementById('rn-status').textContent = `Drapeau « runes » : ${String(d.feature).toUpperCase()} (réel seulement si inventaire ET runes sont PUBLIC ; OFF = conversion en pause, effets conservés). `
-    + `Barème : ${s.blocksPerRune} blocs × récompense de base × ${s.pct} % × rareté (${RN_RAR.map(k => `${k} ×${s.rarityMult[k]}`).join(', ')}), plancher ${rnCoins(s.minCents)} pièces.`;
+    + (s.formula === 'curve'
+      ? `Barème (courbe) : ${s.coef} × récompense de base ^ ${s.exponent} × rareté (${RN_RAR.map(k => `${k} ×${s.rarityMult[k]}`).join(', ')}), arrondi à 2 chiffres, plancher ${rnCoins(s.minCents)} pièces ; ${s.blocksPerRune} blocs par rune.`
+      : `Barème : ${s.blocksPerRune} blocs × récompense de base × ${s.pct} % × rareté (${RN_RAR.map(k => `${k} ×${s.rarityMult[k]}`).join(', ')}), plancher ${rnCoins(s.minCents)} pièces.`);
   document.getElementById('rn-telemetry').textContent = `📊 Achats réels — 24 h : ${t.last24h.buys} achat(s), ${t.last24h.runes} rune(s), ${t.last24h.players} joueur(s), ${rnCoins(t.last24h.cents)} pièces · `
     + `total : ${t.total.buys} / ${t.total.runes} rune(s) / ${rnCoins(t.total.cents)} pièces · matériaux transformés : ${t.converted.length ? t.converted.map(x => `${x.item} ${x.qty}`).join(' · ') : 'aucun'}`
     + ` · effets actifs : ${d.active.length ? d.active.map(a => `${a.scope === 'real' ? '' : 'TEST '}${a.username} ${a.item} ${a.remaining}/${a.total}`).join(' · ') : 'aucun'}`
@@ -41,6 +43,8 @@ function renderRunesAdmin(d) {
   _rnInfo(d);
   const s = d.settings;
   document.getElementById('rn-pct').value = String(s.pct);
+  document.getElementById('rn-coef').value = s.coef == null ? '' : String(s.coef);
+  document.getElementById('rn-exp').value = s.exponent == null ? '' : String(s.exponent);
   document.getElementById('rn-min').value = String(s.minCents / 100);
   document.getElementById('rn-blocks').value = String(s.blocksPerRune);
   for (const k of RN_RAR) { const i = document.getElementById(`rn-mult-${k}`); if (i) i.value = String(s.rarityMult[k]); }
@@ -77,6 +81,9 @@ async function runesAdminSave() {
   const body = {};
   const pct = Number(document.getElementById('rn-pct').value);
   if (pct !== s.pct) body.pct = pct;
+  const coefRaw = document.getElementById('rn-coef').value.trim(), expRaw = document.getElementById('rn-exp').value.trim();
+  const coef = coefRaw === '' ? null : Number(coefRaw), exponent = expRaw === '' ? null : Number(expRaw);
+  if (coef !== s.coef || exponent !== s.exponent) { body.coef = coef; body.exponent = exponent; }
   const min = Number(document.getElementById('rn-min').value);
   if (min * 100 !== s.minCents) body.minCoins = min;
   const blocks = Number(document.getElementById('rn-blocks').value);

@@ -51,7 +51,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     res.setHeader('Cache-Control', 'no-store');
     try {
       const b = req.body ?? {};
-      const r = runes.updateSettings({ pct: b.pct, minCoins: b.minCoins, blocksPerRune: b.blocksPerRune, rarityMult: b.rarityMult, prices: b.prices }, { actor: actorOf(req) });
+      const r = runes.updateSettings({ pct: b.pct, minCoins: b.minCoins, blocksPerRune: b.blocksPerRune, rarityMult: b.rarityMult, coef: b.coef, exponent: b.exponent, prices: b.prices }, { actor: actorOf(req) });
       res.json({ ...r, ...runes.adminView() });
     } catch (err) { fail(res, err, 'PUT /api/admin/runes'); }
   });

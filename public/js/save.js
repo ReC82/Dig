@@ -93,6 +93,7 @@ const Save = {
       seasonStats: { ...GameState.seasonStats },
       blockSeed:   GameState.blockSeed,
       blockSeq:    GameState.blockSeq,
+      runeUse:     GameState.runeUse ? { effectId: GameState.runeUse.effectId, from: { ...GameState.runeUse.from } } : null,   // #144
       // Version du catalogue de blocs en usage (#77) : le serveur recalcule les PV avec ce catalogue
       blockCatalog: typeof Blocks !== 'undefined' ? Blocks.catalogVersion : undefined,
       block:       typeof Blocks !== 'undefined' && Blocks.current ? Blocks.snapshot() : this.loadedBlock,
@@ -235,6 +236,11 @@ const Save = {
     GameState.blockSeed = Number.isSafeInteger(data.blockSeed) && data.blockSeed > 0 ? data.blockSeed : 0;
     GameState.blockSeq  = Number.isSafeInteger(data.blockSeq)  && data.blockSeq  > 0 ? data.blockSeq  : 0;
     this.loadedBlock    = (data.block && typeof data.block === 'object') ? { ...data.block } : null;
+    // Runes (#144) : blocs transformés déjà cassés pour l'effet actif (compte du serveur, jamais de pièces)
+    const ru = data.runeUse;
+    GameState.runeUse = ru && typeof ru === 'object' && Number.isSafeInteger(ru.effectId) && ru.effectId > 0 && ru.from && typeof ru.from === 'object' && !Array.isArray(ru.from)
+      ? { effectId: ru.effectId, from: Object.fromEntries(Object.entries(ru.from).filter(([k, v]) => /^[a-z0-9_]{1,40}$/.test(k) && Number.isSafeInteger(v) && v > 0)) }
+      : null;
   },
 
   /**

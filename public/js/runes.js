@@ -11,15 +11,15 @@ const DigRunes = (() => {
   'use strict';
   const TXT = {
     fr: {
-      material: 'matériau', title: 'Runes', rune: 'Rune : {m}', intro: 'Une rune de transmutation change les {n} prochains blocs ordinaires que tu casses en {m} choisi. PV, pièces et profondeur ne changent pas. Une seule rune active à la fois ; pas de revente ni d\'échange.',
-      intro_short: 'Une rune change les {n} prochains blocs ordinaires que tu casses en matériau choisi.',
+      material: 'matériau', title: 'Runes', rune: 'Rune : {m}', intro: 'Une rune de transmutation fait apparaître les {n} prochains blocs ordinaires en {m} choisi : tu les casses et ils vont dans ton inventaire. PV, pièces et profondeur restent ceux du bloc d\'origine. Une seule rune active à la fois ; pas de revente ni d\'échange.',
+      intro_short: 'Une rune fait apparaître les {n} prochains blocs ordinaires dans le matériau choisi.',
       test: 'Runes de TEST : aucune pièce débitée, matériaux transformés dans un stock de test.', price: 'Prix', owned: 'Tu en as {n}',
       locked: '🔒 Mine d\'abord au moins un bloc de ce matériau (dès {d} m).', buy: 'Acheter', activate: 'Activer', qty: 'Quantité', total: 'Total',
       after: 'Après l\'achat : {c} pièces, et {s} rune(s).', confirm: 'Confirmer l\'achat', cancel: 'Annuler', sending: 'Envoi…', coins: 'pièces',
       ok: 'Acheté : {q} × rune {m} pour {c} pièces.', ok_test: 'Achat de TEST : {q} × rune {m} (aurait coûté {c} pièces).', poor: 'Pièces insuffisantes pour cette quantité.',
-      act_title: 'Activer la rune {m} ?', act_body: 'Les {n} prochains blocs ordinaires que tu casses deviendront du {m} dans ton inventaire. Le bloc en cours n\'est pas transformé. Coffres, blocs festifs et trouvailles ne sont jamais remplacés.',
+      act_title: 'Activer la rune {m} ?', act_body: 'Les {n} prochains blocs ordinaires qui apparaissent seront en {m} et iront dans ton inventaire. Le bloc affiché maintenant ne change pas. Coffres, gemmes, blocs festifs et trouvailles ne sont jamais remplacés.',
       act_ok: 'Rune {m} active : {n} blocs à transformer.', act_confirm: 'Activer', active: '🔮 Rune active : {m} — encore {r} / {n} blocs',
-      active_note: 'Le compteur se met à jour à chaque sauvegarde (quelques secondes).', busy: 'Une rune est déjà active : termine-la d\'abord.',
+      active_note: 'Le compteur baisse à chaque bloc transformé cassé (main, Auto-Dig ou bombe), sans limite de temps.', busy: 'Une rune est déjà active : termine-la d\'abord.',
       hud: '🔮 {m} · {r}', hud_aria: 'Rune active : {m}, encore {r} blocs à transformer', done: '🔮 Rune {m} terminée : {n} blocs transformés.',
       history: 'Mes derniers achats', empty: 'Aucune rune disponible pour l\'instant.', loading: 'Chargement…', load_err: 'Impossible de charger les runes.',
       err: 'L\'action a échoué.', e_net: 'Réseau indisponible : réessaie, rien ne sera compté deux fois.', e_price_changed: 'Le prix vient de changer : vérifie-le et confirme à nouveau.',
@@ -27,15 +27,15 @@ const DigRunes = (() => {
       e_already_active: 'Une rune est déjà active : attends qu\'elle soit terminée.', e_no_rune: 'Tu n\'as pas cette rune.', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
     },
     en: {
-      material: 'material', title: 'Runes', rune: 'Rune: {m}', intro: 'A transmutation rune turns the next {n} ordinary blocks you break into the {m} you chose. HP, coins and depth don\'t change. One active rune at a time; runes can\'t be resold or traded.',
-      intro_short: 'A rune turns the next {n} ordinary blocks you break into the material you choose.',
+      material: 'material', title: 'Runes', rune: 'Rune: {m}', intro: 'A transmutation rune makes the next {n} ordinary blocks appear as the {m} you chose: break them and they go to your inventory. HP, coins and depth stay those of the original block. One active rune at a time; runes can\'t be resold or traded.',
+      intro_short: 'A rune makes the next {n} ordinary blocks appear as the material you choose.',
       test: 'TEST runes: no coins taken, transformed materials go to a test stock.', price: 'Price', owned: 'You have {n}',
       locked: '🔒 First mine at least one block of this material (from {d} m).', buy: 'Buy', activate: 'Activate', qty: 'Quantity', total: 'Total',
       after: 'After buying: {c} coins, and {s} rune(s).', confirm: 'Confirm purchase', cancel: 'Cancel', sending: 'Sending…', coins: 'coins',
       ok: 'Bought: {q} × {m} rune for {c} coins.', ok_test: 'TEST purchase: {q} × {m} rune (would have cost {c} coins).', poor: 'Not enough coins for this quantity.',
-      act_title: 'Activate the {m} rune?', act_body: 'The next {n} ordinary blocks you break will become {m} in your inventory. The current block is not transformed. Chests, festive blocks and finds are never replaced.',
+      act_title: 'Activate the {m} rune?', act_body: 'The next {n} ordinary blocks that appear will be {m} and go to your inventory. The block shown now doesn\'t change. Chests, gems, festive blocks and finds are never replaced.',
       act_ok: '{m} rune active: {n} blocks to transform.', act_confirm: 'Activate', active: '🔮 Active rune: {m} — {r} / {n} blocks left',
-      active_note: 'The counter updates at every save (a few seconds).', busy: 'A rune is already active: finish it first.',
+      active_note: 'The counter goes down with each transformed block you break (by hand, Auto-Dig or bomb), with no time limit.', busy: 'A rune is already active: finish it first.',
       hud: '🔮 {m} · {r}', hud_aria: 'Active rune: {m}, {r} blocks left to transform', done: '🔮 {m} rune finished: {n} blocks transformed.',
       history: 'My latest purchases', empty: 'No runes available right now.', loading: 'Loading…', load_err: 'Couldn\'t load the runes.',
       err: 'The action failed.', e_net: 'Network unavailable: try again, nothing will be counted twice.', e_price_changed: 'The price just changed: check it and confirm again.',
@@ -43,15 +43,15 @@ const DigRunes = (() => {
       e_already_active: 'A rune is already active: wait until it\'s finished.', e_no_rune: 'You don\'t have this rune.', e_no_save: 'Mine a few blocks first so you have a save.',
     },
     nl: {
-      material: 'materiaal', title: 'Runen', rune: 'Rune: {m}', intro: 'Een transmutatierune verandert de volgende {n} gewone blokken die je breekt in het gekozen {m}. HP, munten en diepte veranderen niet. Eén actieve rune tegelijk; runen kun je niet verkopen of ruilen.',
-      intro_short: 'Een rune verandert de volgende {n} gewone blokken die je breekt in het gekozen materiaal.',
+      material: 'materiaal', title: 'Runen', rune: 'Rune: {m}', intro: 'Een transmutatierune laat de volgende {n} gewone blokken verschijnen als het gekozen {m}: breek ze en ze gaan naar je inventaris. HP, munten en diepte blijven die van het oorspronkelijke blok. Eén actieve rune tegelijk; runen kun je niet verkopen of ruilen.',
+      intro_short: 'Een rune laat de volgende {n} gewone blokken verschijnen in het gekozen materiaal.',
       test: 'TEST-runen: er worden geen munten afgeschreven, omgezette materialen gaan naar een testvoorraad.', price: 'Prijs', owned: 'Je hebt er {n}',
       locked: '🔒 Hak eerst minstens één blok van dit materiaal (vanaf {d} m).', buy: 'Kopen', activate: 'Activeren', qty: 'Aantal', total: 'Totaal',
       after: 'Na de aankoop: {c} munten, en {s} rune(n).', confirm: 'Aankoop bevestigen', cancel: 'Annuleren', sending: 'Verzenden…', coins: 'munten',
       ok: 'Gekocht: {q} × rune {m} voor {c} munten.', ok_test: 'TEST-aankoop: {q} × rune {m} (zou {c} munten kosten).', poor: 'Niet genoeg munten voor dit aantal.',
-      act_title: 'Rune {m} activeren?', act_body: 'De volgende {n} gewone blokken die je breekt, worden {m} in je inventaris. Het huidige blok wordt niet omgezet. Kisten, feestblokken en vondsten worden nooit vervangen.',
+      act_title: 'Rune {m} activeren?', act_body: 'De volgende {n} gewone blokken die verschijnen, zijn {m} en gaan naar je inventaris. Het blok dat je nu ziet, verandert niet. Kisten, edelstenen, feestblokken en vondsten worden nooit vervangen.',
       act_ok: 'Rune {m} actief: {n} blokken om te zetten.', act_confirm: 'Activeren', active: '🔮 Actieve rune: {m} — nog {r} / {n} blokken',
-      active_note: 'De teller wordt bij elke opslag bijgewerkt (enkele seconden).', busy: 'Er is al een rune actief: maak die eerst af.',
+      active_note: 'De teller daalt bij elk omgezet blok dat je breekt (met de hand, Auto-Dig of bom), zonder tijdslimiet.', busy: 'Er is al een rune actief: maak die eerst af.',
       hud: '🔮 {m} · {r}', hud_aria: 'Actieve rune: {m}, nog {r} blokken om te zetten', done: '🔮 Rune {m} klaar: {n} blokken omgezet.',
       history: 'Mijn laatste aankopen', empty: 'Momenteel geen runen beschikbaar.', loading: 'Laden…', load_err: 'Runen konden niet geladen worden.',
       err: 'De actie is mislukt.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw, niets telt dubbel.', e_price_changed: 'De prijs is net veranderd: controleer en bevestig opnieuw.',
@@ -59,15 +59,15 @@ const DigRunes = (() => {
       e_already_active: 'Er is al een rune actief: wacht tot die klaar is.', e_no_rune: 'Je hebt deze rune niet.', e_no_save: 'Hak eerst een paar blokken zodat je een opslag hebt.',
     },
     es: {
-      material: 'material', title: 'Runas', rune: 'Runa: {m}', intro: 'Una runa de transmutación convierte los próximos {n} bloques normales que rompas en el {m} elegido. PV, monedas y profundidad no cambian. Una sola runa activa a la vez; las runas no se revenden ni se intercambian.',
-      intro_short: 'Una runa convierte los próximos {n} bloques normales que rompas en el material que elijas.',
+      material: 'material', title: 'Runas', rune: 'Runa: {m}', intro: 'Una runa de transmutación hace aparecer los próximos {n} bloques normales como el {m} elegido: rómpelos y van a tu inventario. PV, monedas y profundidad siguen siendo los del bloque original. Una sola runa activa a la vez; las runas no se revenden ni se intercambian.',
+      intro_short: 'Una runa hace aparecer los próximos {n} bloques normales en el material que elijas.',
       test: 'Runas de PRUEBA: no se cobra ninguna moneda, los materiales convertidos van a una reserva de prueba.', price: 'Precio', owned: 'Tienes {n}',
       locked: '🔒 Pica primero al menos un bloque de este material (desde {d} m).', buy: 'Comprar', activate: 'Activar', qty: 'Cantidad', total: 'Total',
       after: 'Tras la compra: {c} monedas, y {s} runa(s).', confirm: 'Confirmar la compra', cancel: 'Cancelar', sending: 'Enviando…', coins: 'monedas',
       ok: 'Comprado: {q} × runa {m} por {c} monedas.', ok_test: 'Compra de PRUEBA: {q} × runa {m} (habría costado {c} monedas).', poor: 'Monedas insuficientes para esta cantidad.',
-      act_title: '¿Activar la runa {m}?', act_body: 'Los próximos {n} bloques normales que rompas serán {m} en tu inventario. El bloque actual no se convierte. Los cofres, bloques festivos y hallazgos nunca se sustituyen.',
+      act_title: '¿Activar la runa {m}?', act_body: 'Los próximos {n} bloques normales que aparezcan serán {m} e irán a tu inventario. El bloque que ves ahora no cambia. Los cofres, gemas, bloques festivos y hallazgos nunca se sustituyen.',
       act_ok: 'Runa {m} activa: {n} bloques por convertir.', act_confirm: 'Activar', active: '🔮 Runa activa: {m} — quedan {r} / {n} bloques',
-      active_note: 'El contador se actualiza en cada guardado (unos segundos).', busy: 'Ya hay una runa activa: termínala primero.',
+      active_note: 'El contador baja con cada bloque transformado que rompes (a mano, Auto-Dig o bomba), sin límite de tiempo.', busy: 'Ya hay una runa activa: termínala primero.',
       hud: '🔮 {m} · {r}', hud_aria: 'Runa activa: {m}, quedan {r} bloques por convertir', done: '🔮 Runa {m} terminada: {n} bloques convertidos.',
       history: 'Mis últimas compras', empty: 'No hay runas disponibles por ahora.', loading: 'Cargando…', load_err: 'No se pudieron cargar las runas.',
       err: 'La acción ha fallado.', e_net: 'Red no disponible: vuelve a intentarlo, nada contará dos veces.', e_price_changed: 'El precio acaba de cambiar: revísalo y confirma de nuevo.',
@@ -101,58 +101,100 @@ const DigRunes = (() => {
 
   let api = null, buyer = null, activator = null, coinsNow = () => null, notify = null, onChange = null;
   let data = null, host = null, pending = null, flash = null, allowed = null, loadedAt = 0;
-  let active = null;      // effet actif selon le serveur { id, item, total, remaining }
-  let localUsed = 0;      // blocs transformés prévus localement depuis le dernier état serveur
+  let active = null;      // effet actif selon le serveur { id, item, total, remaining, acked, ackedBy }
 
   function setDeps(d) {
     api = d.api || api; buyer = d.buyer || buyer; activator = d.activator || activator;
     if (typeof d.coins === 'function') coinsNow = d.coins;
     if (typeof d.notify === 'function') notify = d.notify;
     if (typeof d.onChange === 'function') onChange = d.onChange;
+    _hook();
   }
 
   async function load() {
     if (!api) return null;
     let r = null;
     try { r = await api('GET', '/api/runes'); } catch (_) { r = null; }
-    if (r && r.ok && r.data) { data = r.data; allowed = true; loadedAt = Date.now(); _setActive(r.data.active, null); return data; }
-    if (r && (r.status === 404 || r.status === 401)) { allowed = false; data = null; _setActive(null, null); return null; }
+    if (r && r.ok && r.data) { data = r.data; allowed = true; loadedAt = Date.now(); _setActive(r.data.active); return data; }
+    if (r && (r.status === 404 || r.status === 401)) { allowed = false; data = null; _setActive(null); return null; }
     data = null; return null;
   }
   async function access(apiFn) { if (apiFn) api = apiFn; if (allowed === null) await load(); return allowed === true; }
 
-  // ── Effet actif : état serveur + prévision locale ──────────────────────────────
-  function _setActive(next, snap) {
+  // ── Effet actif (#144, correction du 17/12) ─────────────────────────────────────
+  // Les blocs ORDINAIRES qui apparaissent pendant l'effet prennent l'apparence et le matériau choisis (Blocks.spawn →
+  // runeOverride). Chaque bloc transformé cassé (main, Auto-Dig, bombe) est compté UNE fois dans la sauvegarde
+  // (GameState.runeUse, par nature d'origine) ; le serveur convertit exactement ces blocs dans l'inventaire et renvoie
+  // son décompte (`acked`). Restant = restant serveur − blocs cassés pas encore pris en compte par le serveur.
+  const _gs = () => (typeof GameState !== 'undefined' ? GameState : null);
+  function _use() {
+    const g = _gs(); const u = g && g.runeUse;
+    return active && u && u.effectId === active.id ? u : null;
+  }
+  const _sum = o => Object.values(o || {}).reduce((n, v) => n + (Number.isSafeInteger(v) && v > 0 ? v : 0), 0);
+  function _setActive(next) {
     const prev = active;
-    active = next && next.remaining > 0 ? { id: next.id, item: next.item, total: next.total, remaining: next.remaining } : null;
-    if (!active || !prev || prev.id !== active.id) localUsed = 0;
-    else localUsed = Math.max(0, localUsed - (Number.isSafeInteger(snap) ? snap : localUsed));
+    active = next && next.remaining > 0 ? { id: next.id, item: next.item, total: next.total, remaining: next.remaining,
+      acked: Number.isSafeInteger(next.acked) ? next.acked : 0, ackedBy: next.ackedBy && typeof next.ackedBy === 'object' ? next.ackedBy : {} } : null;
+    // Décompte serveur (autre appareil, sauvegarde locale perdue) : jamais en dessous de ce que le serveur a compté
+    const g = _gs();
+    if (active && g && Object.keys(active.ackedBy).length) {
+      if (!g.runeUse || g.runeUse.effectId !== active.id) g.runeUse = { effectId: active.id, from: {} };
+      for (const [m, n] of Object.entries(active.ackedBy)) if (Number.isSafeInteger(n) && n > (g.runeUse.from[m] ?? 0)) g.runeUse.from[m] = n;
+    }
     if (prev && !active && notify) notify(tr('done', { m: _name(prev.item), n: num(prev.total) }));
     if (onChange) try { onChange(); } catch (_) {}
   }
-  /** Avant l'envoi d'une sauvegarde : blocs prévus déjà inclus dans cette sauvegarde. */
-  const snapshot = () => localUsed;
+  /** Compatibilité : plus de prévision à recaler (le décompte est dans la sauvegarde). */
+  const snapshot = () => 0;
   /** Réponse du serveur à la sauvegarde (`res.data.runes`, absent si fermé). */
-  function onSaveState(state, snap) {
+  function onSaveState(state) {
     if (state === undefined) return;
-    if (state === null) { allowed = false; _setActive(null, null); return; }
-    _setActive(state.active, snap);
+    if (state === null) { allowed = false; _setActive(null); return; }
+    _setActive(state.active);
   }
-  const predicted = () => (active ? Math.max(0, active.remaining - localUsed) : 0);
+  /** Blocs encore à transformer, y compris le bloc transformé affiché (pas encore cassé). */
+  const predicted = () => (active ? Math.max(0, active.remaining - Math.max(0, _sum(_use()?.from) - active.acked)) : 0);
+  /**
+   * Nature tirée remplaçable ? Jamais : coffres, gemmes (elles donnent 💎), blocs festifs, matériaux légendaires,
+   * le matériau choisi lui-même (il ne consomme rien). Même règle côté serveur (runes.eligibleNature).
+   */
   function eligible(type) {
     if (!active || !type) return false;
     let id = '';
     try { id = Blocks.idOf(type); } catch (_) { id = type.id || ''; }
-    return !!id && id !== active.item && !type.isChest && type.category !== 'coffre' && !type.festive && !String(id).startsWith('festif_');
+    return !!id && id !== active.item && !type.isChest && !type.isGem && type.category !== 'coffre' && type.category !== 'gemme'
+      && !type.festive && !String(id).startsWith('festif_') && type.rarityKey !== 'legendaire';
   }
-  /** Le bloc affiché sera-t-il transformé ? (prévision : le serveur décide) */
-  function willTransform(block) { return !!block && !block.runeSkip && !block.festiveId && eligible(block.type) && predicted() > 0; }
-  /** Bloc détruit : renvoie le matériau prévu s'il était transformé. */
+  /** Appelé par Blocks.spawn pour chaque bloc qui APPARAÎT (jamais un bloc déjà affiché ni un bloc festif imposé). */
+  function runeOverride(nature) {
+    if (!active || predicted() <= 0 || !eligible(nature)) return null;
+    let type = null;
+    try { type = Blocks.byId(active.item); } catch (_) { type = null; }
+    if (!type) return null;
+    const g = _gs();
+    if (g && (!g.runeUse || g.runeUse.effectId !== active.id)) g.runeUse = { effectId: active.id, from: {} };
+    return { type, effectId: active.id };
+  }
+  function _hook() { try { if (typeof Blocks !== 'undefined') Blocks.runeOverride = runeOverride; } catch (_) {} }
+  _hook();
+  /** Le bloc affiché est-il transformé par la rune ? (contour) */
+  function willTransform(block) { return !!block && !!block.runeId && !!block.nature; }
+  /** Bloc détruit (main, Auto-Dig ou bombe) : un bloc transformé est compté UNE fois. Renvoie le matériau obtenu. */
   function noteBroken(block) {
     if (!willTransform(block)) return null;
-    localUsed += 1;
+    const g = _gs();
+    if (!g) return null;
+    let id = '';
+    try { id = Blocks.idOf(block.nature); } catch (_) { id = ''; }
+    if (!id) return null;
+    if (!g.runeUse || g.runeUse.effectId !== block.runeId) {
+      if (g.runeUse && active && g.runeUse.effectId === active.id) return null;   // bloc d'un effet déjà remplacé
+      g.runeUse = { effectId: block.runeId, from: {} };
+    }
+    g.runeUse.from[id] = (g.runeUse.from[id] ?? 0) + 1;
     if (onChange) try { onChange(); } catch (_) {}
-    return active.item;
+    try { return Blocks.idOf(block.type); } catch (_) { return null; }
   }
 
   function renderHud(node) {
@@ -339,7 +381,7 @@ const DigRunes = (() => {
     if (r && r.ok) {
       flash = tr('act_ok', { m: _name(it.item), n: num(r.data && r.data.effect ? r.data.effect.total : data.blocksPerRune) });
       pending = null;
-      if (r.data && r.data.effect) _setActive(r.data.effect, null);
+      if (r.data && r.data.effect) _setActive(r.data.effect);
       if (notify) notify(flash);
       await load(); _draw();
       return;
@@ -356,6 +398,6 @@ const DigRunes = (() => {
   const isOpen = () => allowed === true;
   const getActive = () => active;
 
-  return { setDeps, access, load, render, renderHud, onSaveState, snapshot, eligible, willTransform, noteBroken, predicted, isOpen, getActive, tr, _txt: TXT };
+  return { setDeps, access, load, render, renderHud, onSaveState, snapshot, eligible, runeOverride, willTransform, noteBroken, predicted, isOpen, getActive, tr, _txt: TXT };
 })();
 if (typeof module !== 'undefined') module.exports = DigRunes;
