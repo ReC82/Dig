@@ -50,6 +50,23 @@ brouillon admin ou une collection préparée mais pas encore trouvable.
   contrôle) : numéros de ticket, SHA, adresses web ou e-mail, jargon (« commit », « déploiement »,
   « API »…), HTML. Jamais de nom de joueur, de coût interne, de promesse de gain réel.
 
+- `replacesSoon` (facultatif, nouveauté seulement) : clé (ou liste de clés) d'une annonce de l'onglet
+  🔜 **Bientôt** que cette nouveauté livre (`soonKey` de `SOON_DECISIONS`, `server/news.js` ; clé inconnue =
+  erreur du contrôle). Quand la nouveauté est publiée (service confirmé, `availableAt` atteint), l'annonce
+  Bientôt est **archivée automatiquement** : la fonctionnalité passe de « Bientôt » à « Nouveautés » au bon
+  moment, jamais avant. Exemple : `"replacesSoon": "runes"`.
+
+## Onglet Bientôt (#121, décision du propriétaire du 17/12/2026)
+
+Une fonctionnalité **autorisée par le propriétaire et en cours de développement** s'annonce dans 🔜 Bientôt :
+ajouter une décision à `SOON_DECISIONS` (`server/news.js`) avec une `soonKey`, des textes courts FR/EN/NL/ES
+au tutoiement, **sans date promise, montant, nom provisoire ni spoiler** (publiée une seule fois au démarrage).
+Clés actuelles : `cartes-collection`, `boutique-ressources`, `runes`, `bombes-specialisees`,
+`oeufs-creatures`, `village-evolutions`. À la livraison **réelle** pour les joueurs (pas une avant-première
+privée, pas un drapeau OFF), l'entrée du changelog déclare `replacesSoon`. Une fonctionnalité activée plus
+tard depuis le panel : « ✅ Livré → Nouveautés » ou « Archiver » sur l'annonce Bientôt. Jamais une
+fonctionnalité déjà active dans Bientôt.
+
 Corriger une entrée = modifier son fichier (le texte publié est mis à jour, l'état « lu » des
 joueurs est conservé). Retirer une annonce erronée = « Dépublier » dans le panel (📰 Actualités).
 

@@ -905,28 +905,180 @@ const SOON_DECISIONS = [
       },
     },
   },
+  // #121, commentaire du propriétaire du 17/12/2026 16:38 UTC : « utiliser systématiquement la rubrique Bientôt pour
+  // annoncer aux testeurs les fonctionnalités en cours de développement autorisées » : cartes à collectionner (#137),
+  // boutique de ressources (#134), runes (#144), bombes (#146), œufs/créatures et incubateur (#135), évolutions du
+  // village (#136). Textes courts, sans date promise, sans montant, sans nom provisoire ni spoiler (ni espèce, ni
+  // profondeur, ni quota). Chaque annonce porte une `soonKey` (auto_key `soon:<clé>`) : l'entrée du changelog joueur
+  // qui livre la fonctionnalité déclare `"replacesSoon": "<clé>"` et l'annonce Bientôt est archivée à la publication
+  // de la nouveauté (whatsNew.publishPending), jamais avant. Ordres 10+ : après les anciennes annonces (archivées).
+  {
+    id: 'issue121-soon-cartes-collection-2026-12-17', soonKey: 'cartes-collection',
+    item: {
+      category: SOON, icon: '🃏', sortOrder: 10,
+      titles: { fr: 'Tes objets en cartes à collectionner', en: 'Your items as collectible cards',
+        nl: 'Je voorwerpen als verzamelkaarten', es: 'Tus objetos en cartas coleccionables' },
+      summaries: { fr: 'Les fiches de tes objets de collection deviennent de vraies cartes Dig.',
+        en: 'Your collection item sheets are turning into real Dig cards.',
+        nl: 'De fiches van je verzamelvoorwerpen worden echte Dig-kaarten.',
+        es: 'Las fichas de tus objetos de colección se convierten en auténticas cartas Dig.' },
+      bodies: {
+        fr: 'Mêmes collections, mêmes objets : seule la présentation change. Chaque carte montrera l’illustration, la rareté, l’histoire et les effets de l’objet.',
+        en: 'Same collections, same items: only the look changes. Each card will show the item’s artwork, rarity, story and effects.',
+        nl: 'Dezelfde collecties, dezelfde voorwerpen: alleen de weergave verandert. Elke kaart toont de afbeelding, de zeldzaamheid, het verhaal en de effecten van het voorwerp.',
+        es: 'Mismas colecciones, mismos objetos: solo cambia la presentación. Cada carta mostrará la ilustración, la rareza, la historia y los efectos del objeto.',
+      },
+    },
+  },
+  {
+    id: 'issue121-soon-boutique-ressources-2026-12-17', soonKey: 'boutique-ressources',
+    item: {
+      category: SOON, icon: '🛒', sortOrder: 11,
+      titles: { fr: 'Une boutique plus complète', en: 'A fuller shop', nl: 'Een uitgebreidere winkel', es: 'Una tienda más completa' },
+      summaries: { fr: 'La boutique s’organise en rayons, avec des ressources pour compléter ton inventaire.',
+        en: 'The shop is getting sections, with resources to top up your inventory.',
+        nl: 'De winkel krijgt afdelingen, met grondstoffen om je inventaris aan te vullen.',
+        es: 'La tienda se organiza por secciones, con recursos para completar tu inventario.' },
+      bodies: {
+        fr: 'Pratique quand il te manque quelques matériaux pour construire. Tu y trouveras aussi les nouveaux objets à utiliser pendant le minage.',
+        en: 'Handy when you’re a few materials short of a build. You’ll also find the new items to use while mining there.',
+        nl: 'Handig als je nog een paar materialen tekortkomt om te bouwen. Je vindt er ook de nieuwe voorwerpen om tijdens het delven te gebruiken.',
+        es: 'Muy útil cuando te faltan algunos materiales para construir. También encontrarás allí los nuevos objetos para usar mientras excavas.',
+      },
+    },
+  },
+  {
+    id: 'issue121-soon-runes-2026-12-17', soonKey: 'runes',
+    item: {
+      category: SOON, icon: '🔮', sortOrder: 12,
+      titles: { fr: 'Des runes pour orienter ton minage', en: 'Runes to steer your mining', nl: 'Runen om je delven te sturen', es: 'Runas para orientar tu minería' },
+      summaries: { fr: 'Active une rune et les prochains blocs que tu mines deviendront le matériau de ton choix.',
+        en: 'Activate a rune and the next blocks you mine will turn into the material of your choice.',
+        nl: 'Activeer een rune en de volgende blokken die je delft, worden het materiaal van jouw keuze.',
+        es: 'Activa una runa y los próximos bloques que excaves se convertirán en el material que elijas.' },
+      bodies: {
+        fr: 'Idéal pour réunir le matériau qui te manque. Tu choisiras quand utiliser chaque rune.',
+        en: 'Ideal for gathering the material you’re missing. You decide when to use each rune.',
+        nl: 'Ideaal om het materiaal te verzamelen dat je mist. Jij kiest wanneer je elke rune gebruikt.',
+        es: 'Ideal para reunir el material que te falta. Tú decides cuándo usar cada runa.',
+      },
+    },
+  },
+  {
+    id: 'issue121-soon-bombes-2026-12-17', soonKey: 'bombes-specialisees',
+    item: {
+      category: SOON, icon: '💣', sortOrder: 13,
+      titles: { fr: 'Bombes spécialisées', en: 'Specialised bombs', nl: 'Gespecialiseerde bommen', es: 'Bombas especializadas' },
+      summaries: { fr: 'De nouvelles bombes, à acheter avec tes pièces, feront sauter d’un coup le bloc qui te résiste.',
+        en: 'New bombs, bought with your coins, will blow up the block that’s holding you back in one go.',
+        nl: 'Nieuwe bommen, te koop met je munten, blazen in één keer het blok op dat je tegenhoudt.',
+        es: 'Nuevas bombas, que comprarás con tus monedas, harán saltar de golpe el bloque que se te resiste.' },
+      bodies: {
+        fr: 'Chaque bombe aura ses matériaux de prédilection : choisis la bonne. Tes bombes actuelles restent comme elles sont.',
+        en: 'Each bomb will have its favourite materials: pick the right one. Your current bombs stay as they are.',
+        nl: 'Elke bom heeft zijn eigen materialen: kies de juiste. Je huidige bommen blijven zoals ze zijn.',
+        es: 'Cada bomba tendrá sus materiales preferidos: elige la adecuada. Tus bombas actuales siguen igual.',
+      },
+    },
+  },
+  {
+    id: 'issue121-soon-oeufs-creatures-2026-12-17', soonKey: 'oeufs-creatures',
+    item: {
+      category: SOON, icon: '🥚', sortOrder: 14,
+      titles: { fr: 'Œufs fossilisés et créatures anciennes', en: 'Fossil eggs and ancient creatures',
+        nl: 'Fossiele eieren en oeroude wezens', es: 'Huevos fosilizados y criaturas antiguas' },
+      summaries: { fr: 'En creusant, tu pourrais un jour tomber sur un œuf très ancien, préservé dans l’ambre…',
+        en: 'While digging, you might one day come across a very old egg, preserved in amber…',
+        nl: 'Tijdens het graven stuit je misschien ooit op een heel oud ei, bewaard in barnsteen…',
+        es: 'Excavando, quizá algún día encuentres un huevo muy antiguo, conservado en ámbar…' },
+      bodies: {
+        fr: 'Il faudra un incubateur et un peu de patience pour découvrir ce qui s’y cache.',
+        en: 'You’ll need an incubator and a little patience to find out what’s inside.',
+        nl: 'Je hebt een broedmachine en wat geduld nodig om te ontdekken wat erin zit.',
+        es: 'Necesitarás una incubadora y un poco de paciencia para descubrir lo que esconde.',
+      },
+    },
+  },
+  {
+    id: 'issue121-soon-village-evolutions-2026-12-17', soonKey: 'village-evolutions',
+    item: {
+      category: SOON, icon: '🏘️', sortOrder: 15,
+      titles: { fr: 'Ton village va grandir', en: 'Your village will grow', nl: 'Je dorp gaat groeien', es: 'Tu aldea va a crecer' },
+      summaries: { fr: 'De nouveaux bâtiments se préparent pour ton village.',
+        en: 'New buildings are on the way for your village.',
+        nl: 'Er komen nieuwe gebouwen voor je dorp.',
+        es: 'Se preparan nuevos edificios para tu aldea.' },
+      bodies: {
+        fr: 'Ton terrain accueillera de nouvelles constructions au fil des mises à jour, chacune avec son utilité.',
+        en: 'Your land will welcome new constructions with each update, each with its own use.',
+        nl: 'Je terrein krijgt bij elke update nieuwe bouwwerken, elk met een eigen nut.',
+        es: 'Tu terreno acogerá nuevas construcciones con cada actualización, cada una con su utilidad.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
 ];
 
-function applySoonDecisions(list = SOON_DECISIONS, { now = new Date() } = {}) {
+const SOON_KEY_PREFIX = 'soon:';
+const SOON_KEY_RE = /^[a-z0-9][a-z0-9-]{1,59}$/;
+/** Clés `soonKey` connues (annonces Bientôt du propriétaire), référencées par `replacesSoon` du changelog joueur. */
+const soonKeys = () => SOON_DECISIONS.filter(d => d.soonKey).map(d => d.soonKey);
+
+/** Clés Bientôt déjà livrées : une nouveauté publiée du changelog déclare `replacesSoon`. */
+function _deliveredSoonKeys(dir) {
+  const out = new Set();
+  try {
+    const { entries } = require('./whatsNew').loadEntries(dir);
+    const published = new Set(conn().prepare(`SELECT auto_key FROM news_items WHERE status = 'published' AND auto_key LIKE 'changelog:%'`)
+      .all().map(r => r.auto_key.slice(CHANGELOG_PREFIX.length)));
+    for (const e of entries) if (published.has(e.key)) for (const k of e.replacesSoon || []) out.add(k);
+  } catch (_) { /* changelog illisible : aucune clé livrée */ }
+  return out;
+}
+
+/**
+ * La fonctionnalité annoncée dans Bientôt est réellement active (sa nouveauté du changelog vient d'être
+ * publiée) : l'annonce Bientôt `soon:<clé>` est archivée (jamais supprimée), journalisée. Rend le nombre archivé.
+ */
+function retireSoon(soonKey, details = {}) {
+  const rows = conn().prepare("SELECT id FROM news_items WHERE auto_key = ? AND category = ? AND status != 'archived'").all(SOON_KEY_PREFIX + soonKey, SOON);
+  for (const r of rows) {
+    conn().prepare("UPDATE news_items SET status = 'archived', updated_at = datetime('now') WHERE id = ?").run(r.id);
+    _log(r.id, 'soon_delivered', { soonKey, ...details });
+  }
+  return rows.length;
+}
+
+function applySoonDecisions(list = SOON_DECISIONS, { now = new Date(), changelogDir } = {}) {
   const c = conn();
   try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch { return []; }
   const out = [];
+  let delivered = null;
   for (const d of list) {
     try {
+      if (d.soonKey && !delivered && !c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) delivered = _deliveredSoonKeys(changelogDir);
       const r = db.runTransaction(() => {
         if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const autoKey = d.soonKey ? SOON_KEY_PREFIX + d.soonKey : null;
+        // Déjà livrée (nouveauté publiée) ou déjà présente : jamais annoncée comme future
+        const skip = autoKey && (delivered?.has(d.soonKey) ? 'déjà livrée' : c.prepare('SELECT 1 FROM news_items WHERE auto_key = ?').get(autoKey) ? 'déjà présente' : null);
+        if (skip) {
+          c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+            .run(d.id, 'news_soon', null, JSON.stringify({ skipped: skip }), 'skipped');
+          return { id: d.id, outcome: 'skipped', reason: skip };
+        }
         const item = normalizeInput(d.item);
-        const id = _insert(item, { status: 'published', source: 'manual' });
+        const id = _insert(item, { status: 'published', source: 'manual', autoKey });
         c.prepare('UPDATE news_items SET publish_at = ? WHERE id = ?').run(fmt(now), id);
         _log(id, 'publish', { decision: d.id });
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
           .run(d.id, 'news_soon', null, JSON.stringify({ newsId: id }), 'applied');
         return { id: d.id, outcome: 'applied', newsId: id };
       });
-      if (r) { console.log(`[news] Décision ${r.id} : annonce Bientôt n° ${r.newsId} publiée`); out.push(r); }
+      if (r?.outcome === 'applied') { console.log(`[news] Décision ${r.id} : annonce Bientôt n° ${r.newsId} publiée`); out.push(r); }
+      else if (r) { console.log(`[news] Décision ${r.id} : annonce Bientôt non publiée (${r.reason})`); out.push(r); }
     } catch (err) {
       console.warn(`[news] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
       out.push({ id: d.id, outcome: 'error', error: err.message });
@@ -942,5 +1094,5 @@ module.exports = {
   _internal: { conn, fmt, parse, iso, J, _row, _public, _visible, _log, _texts, _line, _emoji, MAX },
   NewsError, LANGS, CATEGORIES, DEFAULTS, init, settings, updateSettings, validateConfigValue, normalizeInput,
   publicView, markSeen, getPrefs, setPrefs, listAdmin, getItem, createItem, updateItem, publishItem, unpublishItem,
-  archiveItem, deliverItem, startProposal, SOON, SOON_DECISIONS, applySoonDecisions, getProposal, listProposals, discardProposal, sync, onSave, waitJob,
+  archiveItem, deliverItem, startProposal, SOON, SOON_DECISIONS, SOON_KEY_PREFIX, SOON_KEY_RE, soonKeys, retireSoon, applySoonDecisions, getProposal, listProposals, discardProposal, sync, onSave, waitJob,
 };
