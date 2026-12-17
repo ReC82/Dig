@@ -34,7 +34,8 @@ test('en-tête : chaque bouton pilote sa propre vue', () => {
 
 test('navigation : les vues d\'en-tête laissent l\'onglet du bas intact (retour sans perdre le bloc)', () => {
   const sw = fnBody('switchView');
-  assert.match(main, /const HEADER_VIEWS = \{ profile: 'btn-account', settings: 'btn-settings' \};/);
+  // #134 (17/12) : la Boutique est aussi une vue de l'en-tête (bouton 🛒 à côté de la cloche)
+  assert.match(main, /const HEADER_VIEWS = \{ profile: 'btn-account', settings: 'btn-settings', shop: 'btn-shop' \};/);
   assert.match(sw, /if \(!\(viewId in HEADER_VIEWS\)\)/);
   assert.match(sw, /setAttribute\('aria-current', 'page'\)/);
   assert.match(sw, /if \(viewId === 'profile'\) \{[\s\S]{0,160}renderProfile\(\{ tab: opts\.profileTab \|\| 'overview'/);   // #115 : Aperçu par défaut

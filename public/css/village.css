@@ -2,7 +2,7 @@
 
 /* Onglet de la barre de navigation : visible seulement si le serveur ouvre le village à ce compte */
 .nav-btn[hidden] { display: none !important; }
-#bottom-nav.has-village { grid-template-columns: repeat(7, 1fr); }
+#bottom-nav.has-village { grid-template-columns: repeat(6, 1fr); }   /* #134 : Boutique dans l'en-tête */
 #bottom-nav.has-village .nav-label { font-size: 0.6rem; letter-spacing: -0.01em; }
 
 /* La vue couvre tout l'écran (au-dessus de l'en-tête et de la barre), y compris sur PC */
@@ -49,6 +49,7 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
   display: grid; grid-template-columns: 26px 1fr auto auto; align-items: center; gap: 8px;
   padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); font-size: 0.86rem;
 }
+.vil-line.has-buy { grid-template-columns: 26px 1fr auto auto auto; }
 .vil-line.is-ok { border-left: 3px solid #4caf50; }
 .vil-line.is-missing { border-left: 3px solid #ff6b6b; }
 .vil-line-qty { font-variant-numeric: tabular-nums; }

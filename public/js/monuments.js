@@ -447,6 +447,11 @@ const DigMonuments = (() => {
       li.append(_ico(line.item), el('span', 'mon-name', _matName(line.item)), el('span', 'mon-need', tr('need_line', { g: num(line.given), n: num(line.need) })));
       const have = _stock(line.item);
       li.appendChild(el('span', 'mon-have', tr('you_have', { n: num(have) })));
+      // #134 : il manque du stock pour finir ce matériau → raccourci vers la boutique communautaire (dons réels seulement)
+      if (m.phase === 'open' && line.remaining > have && !data.sandbox && typeof DigMatShop !== 'undefined') {
+        const buy = DigMatShop.shortcut(line.item, line.remaining - have, 'monuments');
+        if (buy) li.appendChild(buy);
+      }
       if (m.phase === 'open' && line.remaining > 0) {
         const b = el('button', 'btn btn-sm mon-give', tr('give')); b.type = 'button';
         b.disabled = have <= 0;

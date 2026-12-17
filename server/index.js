@@ -3718,8 +3718,10 @@ monuments.init();                // inventaire et monuments (#132) : tables en a
 // sans écraser un choix fait depuis le panel ; pas en test (bases neuves : chaque test règle ses drapeaux)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') monuments.applyOwnerDecisions();
 materialSale.init();             // revente des matériaux (#134) : tables en ajout seul, barème par défaut 2 % de la récompense de base
+require('./materialShop').init();   // boutique communautaire (#134, 17/12) : stock commun alimenté par les ventes, reprise idempotente
 // GO public du propriétaire du 16/12/2026 16:49 UTC (#134) : vente ouverte à tous, UNE fois, sans écraser un choix du panel
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') materialSale.applyOwnerDecisions();
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./materialShop').applyOwnerDecisions();
 village.init();                  // Mon village (#136) : tables en ajout seul, catalogue initial, barème provisoire réglable
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyOwnerDecisions();
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)

@@ -286,6 +286,8 @@ function sell(userId, { item, qty, unitCents, requestId } = {}, { mayWrite = () 
     }
     const id = conn().prepare(`INSERT INTO material_sales (scope, user_id, item, qty, unit_cents, total_cents, stock_after, coins_after_cents, revision, request_id)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, it, n, p.unitCents, total, left, coinsCents, revision, req).lastInsertRowid;
+    // Boutique communautaire (#134, 17/12) : la vente alimente le stock commun de sa portée, dans cette transaction
+    require('./materialShop').creditFromSale(scope, Number(id), it, n, userId);
     if (scope === 'real') db.logUserEvent(userId, 'material_sale', { item: it, qty: n, unitCents: p.unitCents, totalCents: total, saleId: Number(id) });
     return { duplicate: false, sandbox: scope === 'sandbox', sale: { id: Number(id), item: it, qty: n, unitCents: p.unitCents, totalCents: total },
       totalCents: total, stockLeft: left, ...(scope === 'real' ? { coinsCents, revision } : {}) };

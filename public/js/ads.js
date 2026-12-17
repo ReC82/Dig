@@ -110,7 +110,7 @@ const DigAds = (() => {
   // Boutique de gemmes joignable ? Sinon, pas de promotion (aucun lien mort).
   function _shopAvailable() {
     return typeof switchView === 'function' && !!document.getElementById('view-shop')
-      && !!document.querySelector('.nav-btn[data-view="shop"]');
+      && !!(document.getElementById('btn-shop') || document.querySelector('.nav-btn[data-view="shop"]'));   // #134 : Boutique dans l'en-tête
   }
 
   function _openGemShop() {

@@ -30,6 +30,16 @@ function _msRenderInfo(d) {
   document.getElementById('ms-telemetry').textContent = `📊 Ventes réelles — ${line('24 h', t.last24h)} · ${line('7 j', t.last7d)} · ${line('total', t.total)}`
     + (t.top24h ? ` · plus gros vendeur 24 h : ${t.top24h.username} (${msCoins(t.top24h.cents)} pièces, ${t.top24h.units} u.)` : '')
     + (t.byItem.length ? ` — par matériau : ${t.byItem.map(x => `${x.item} ${x.units} u. / ${msCoins(x.cents)}`).join(' · ')}` : '');
+  const sh = d.shop;
+  if (sh) {
+    const t2 = sh.telemetry;
+    document.getElementById('ms-shop-status').textContent = `🧱 Boutique communautaire — drapeau « material_shop » : ${String(sh.feature).toUpperCase()}`
+      + ` (achats réels seulement si inventaire ET boutique sont PUBLIC). Achat par défaut : ${sh.buyPct} % de la récompense de base, toujours > prix de vente. Limite par joueur et matériau sur 24 h : ${sh.buyCapUnits == null ? 'aucune' : `${sh.buyCapUnits} u.`}.`
+      + ` Achats réels : 24 h ${t2.last24h.buys} achat(s) / ${t2.last24h.units} u. / ${msCoins(t2.last24h.cents)} pièces · total ${t2.total.buys} / ${t2.total.units} u. / ${msCoins(t2.total.cents)} pièces.`;
+    const pool = Object.entries(sh.pool);
+    document.getElementById('ms-shop-pool').textContent = `Stock commun réel (alimenté seulement par les ventes) : ${pool.length ? pool.map(([k, v]) => `${k} ${v}`).join(' · ') : 'vide'}`
+      + (sh.recent.length ? ` — derniers achats : ${sh.recent.slice(0, 10).map(x => `${x.at} ${x.scope === 'real' ? '' : 'TEST '}${x.username} ${x.qty}× ${x.item} ${msCoins(x.totalCents)} (${x.source || 'shop'})`).join(' · ')}` : '');
+  }
   const rec = document.getElementById('ms-recent');
   rec.textContent = '';
   if (!d.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucune vente.').colSpan = 8; rec.appendChild(tr); }
@@ -53,6 +63,8 @@ function renderMaterialSaleAdmin(d) {
   _msRenderInfo(d);
   document.getElementById('ms-pct').value = String(d.settings.defaultPct);
   document.getElementById('ms-cap').value = d.settings.dailyCapCents == null ? '' : String(d.settings.dailyCapCents / 100);
+  if (d.shop) document.getElementById('ms-buy-pct').value = String(d.shop.buyPct);
+  if (d.shop) document.getElementById('ms-buy-cap').value = d.shop.buyCapUnits == null ? '' : String(d.shop.buyCapUnits);
   const tb = document.getElementById('ms-prices');
   tb.textContent = '';
   const rows = d.prices.slice().sort((a, b) => a.baseReward - b.baseReward || a.item.localeCompare(b.item));
@@ -76,6 +88,23 @@ function renderMaterialSaleAdmin(d) {
     cb.setAttribute('aria-label', `${p.name} en vente`);
     tdE.appendChild(cb);
     mbCell(tr, p.enabled ? `${msCoins(p.unitCents)}${p.source === 'custom' ? ' (propre)' : ''}` : '⏸ suspendu');
+    const b = d.shop?.buyPrices?.find(x => x.item === p.item);
+    if (b) {
+      mbCell(tr, msCoins(b.defaultBuyCents));
+      const tdB = mbCell(tr, '');
+      const bi = document.createElement('input');
+      bi.type = 'number'; bi.min = '0.01'; bi.step = '0.01'; bi.style.width = '7em'; bi.className = 'ms-buy-price';
+      bi.placeholder = msCoins(b.defaultBuyCents);
+      bi.value = b.source === 'custom' ? String(b.buyCents / 100) : '';
+      bi.setAttribute('aria-label', `Prix d'achat propre de ${p.name}`);
+      tdB.appendChild(bi);
+      const tdBE = mbCell(tr, '');
+      const bc = document.createElement('input');
+      bc.type = 'checkbox'; bc.className = 'ms-buy-enabled'; bc.checked = !!b.enabled;
+      bc.setAttribute('aria-label', `${p.name} en boutique`);
+      tdBE.appendChild(bc);
+      mbCell(tr, `${b.enabled ? msCoins(b.buyCents) : '⏸ suspendu'} · ${d.shop.pool[p.item] ?? 0} u.`);
+    }
     tb.appendChild(tr);
   }
   admZoneClean(_msZone);
@@ -94,7 +123,20 @@ async function materialSaleAdminSave() {
     const enabled = tr.querySelector('.ms-enabled').checked;
     const oldCustom = old?.source === 'custom' ? old.unitCents : null;
     if (priceCents !== oldCustom || enabled !== !!old?.enabled) body.prices[it] = { priceCents, enabled };
+    const bOld = _ms.shop?.buyPrices?.find(p => p.item === it);
+    const bIn = tr.querySelector('.ms-buy-price');
+    if (bOld && bIn) {
+      const bRaw = bIn.value.trim();
+      const buyCents = bRaw === '' ? null : Math.round(Number(bRaw) * 100);
+      const bEnabled = tr.querySelector('.ms-buy-enabled').checked;
+      const bOldCustom = bOld.source === 'custom' ? bOld.buyCents : null;
+      if (buyCents !== bOldCustom || bEnabled !== !!bOld.enabled) (body.buyPrices ??= {})[it] = { buyCents, enabled: bEnabled };
+    }
   }
+  const bp = document.getElementById('ms-buy-pct')?.value;
+  if (_ms.shop && bp !== '' && Number(bp) !== _ms.shop.buyPct) body.buyPct = Number(bp);
+  const bcap = document.getElementById('ms-buy-cap')?.value.trim();
+  if (_ms.shop && (bcap === '' ? null : Number(bcap)) !== _ms.shop.buyCapUnits) body.buyCapUnits = bcap === '' ? null : Number(bcap);
   const btn = document.getElementById('ms-save');
   btn.disabled = true;
   try {

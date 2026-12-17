@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-17-boutique-materiaux",
+  "ticket": 134,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🧱",
+  "link": "shop",
+  "audience": "registered",
+  "replacesSoon": "boutique-ressources",
+  "titles": {
+    "fr": "Nouveau : achète les matériaux qui te manquent à la Boutique",
+    "en": "New: buy the materials you're missing in the Shop",
+    "nl": "Nieuw: koop de materialen die je mist in de Winkel",
+    "es": "Nuevo: compra en la Tienda los materiales que te faltan"
+  },
+  "summaries": {
+    "fr": "La Boutique est maintenant en haut (🛒, à côté de la cloche) avec un rayon 🧱 Matériaux. Chaque matériau vendu par un joueur rejoint un stock commun que tous peuvent acheter avec des pièces. Depuis ton village ou un monument, 🛒 Acheter t'y emmène. Prix de bêta.",
+    "en": "The Shop is now at the top of the screen (🛒, next to the bell) with a 🧱 Materials section. Every material a player sells joins a shared stock anyone can buy with coins. From your village or a monument, the 🛒 Buy button takes you there. Beta prices.",
+    "nl": "De Winkel staat nu bovenaan (🛒, naast de bel) met een afdeling 🧱 Materialen. Elk materiaal dat een speler verkoopt, komt in een gedeelde voorraad die iedereen met munten kan kopen. Vanuit je dorp of een monument brengt 🛒 Kopen je erheen. Bètaprijzen.",
+    "es": "La Tienda está ahora arriba (🛒, junto a la campana) con una sección 🧱 Materiales. Cada material que vende un jugador va a una reserva común que todos pueden comprar con monedas. Desde tu aldea o un monumento, 🛒 Comprar te lleva allí. Precios de la beta."
+  }
+}

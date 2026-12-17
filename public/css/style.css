@@ -139,6 +139,9 @@ h1 {
 }
 .header-left button:hover  { color: var(--text); background: rgba(255,255,255,0.07); }
 .header-left button:active { background: rgba(255,255,255,0.12); }
+/* #134 : Boutique ouverte signalée sur son bouton (comme Profil / Paramètres) ; un second appui ramène à l'onglet */
+.header-left button.is-active { color: var(--gold); background: rgba(245, 197, 24, 0.16); }
+.hdr-btn-shop .hdr-ico { width: 24px; height: 24px; }
 .news-badge {
   position: absolute;
   top: 6px;
@@ -310,6 +313,27 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   .header-left button { width: 40px; }
   .header-btns button { width: 40px; }
 }
+/* #134 : trois boutons à gauche (aide, cloche, boutique) — très petits écrans : boutons et logo un peu plus étroits */
+@media (max-width: 340px) {
+  .header-left button { width: 35px; }
+  .header-btns button { width: 36px; }
+  #game-logo img      { width: 88px; height: auto; }
+}
+/* ── Boutique → rayon 🧱 Matériaux (#134) ── */
+.shop-cats { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 4px 0 10px; }
+.shop-cats a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.07);
+  color: var(--text); text-decoration: none; font-size: 0.85rem; border: 1px solid var(--border); }
+.shop-cats a:hover, .shop-cats a:focus-visible { background: rgba(255,255,255,0.14); }
+.matshop-list .inv-row { grid-template-columns: 26px minmax(0, 1fr) auto; padding: 6px 8px; }
+.matshop-info { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.matshop-meta { font-size: 0.78rem; color: var(--text-dim, #9aa0b4); }
+.matshop-row.is-out .matshop-meta { color: #e58c8c; }
+.matshop-buy { min-height: 40px; min-width: 76px; }
+.matshop-flash { margin: 6px 0; }
+.matshop-shortcut { min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(245, 197, 24, 0.55); background: rgba(245, 197, 24, 0.12);
+  color: var(--text, #f1f5ec); font-size: 0.78rem; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.matshop-shortcut:hover, .matshop-shortcut:focus-visible { background: rgba(245, 197, 24, 0.24); }
+.matshop .inv-search { min-height: 40px; margin: 6px 0; }
 
 /* Logo image (#41) : A « Lingot » par défaut, ou aperçu ?logo=… ; même encombrement que l'ancien titre. */
 #game-logo.logo-img, #game-logo.logo-preview { line-height: 0; text-shadow: none; letter-spacing: 0; }
@@ -2772,7 +2796,7 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   max-width: 440px;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);   /* #134 : Boutique passée dans l'en-tête */
   background: rgba(22, 22, 38, 0.97);
   border-top: 1px solid var(--border);
   backdrop-filter: blur(14px);

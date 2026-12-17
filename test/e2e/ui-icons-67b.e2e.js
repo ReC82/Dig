@@ -143,7 +143,7 @@ function inventory(view) {
     check(tag, 'A Collection : titres 📦 / ✨ / 🏅 remplacés', await page.evaluate(() => ['collection', 'reliques', 'badges'].every(id => document.querySelector(`[data-ui-lead="${id}"] img.ui-ico`))));
 
     // Boutique
-    await page.click('.nav-btn[data-view="shop"]');
+    await page.click('#btn-shop');   // #134 : Boutique dans l'en-tête
     await page.waitForSelector('#shop-grid-gems .shop-card');
     const shop = await page.evaluate(() => ({
       title: !!document.querySelector('#view-shop .view-title-bar img.ui-ico'),

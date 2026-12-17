@@ -310,6 +310,9 @@ const DigVillage = (() => {
       li.appendChild(el('span', 'vil-line-name', l.res === 'material' ? _matName(l.id) : tr(`r_${l.res}`)));
       li.appendChild(el('span', 'vil-line-qty', `${num(Math.floor(l.have))} / ${num(l.need)}`));
       li.appendChild(el('span', 'vil-line-state', l.missing > 0 ? `✕ ${tr('missing', { n: num(Math.ceil(l.missing)) })}` : '✓'));
+      // #134 : raccourci vers la boutique communautaire (stock, prix et confirmation dans la Boutique)
+      const buy = l.res === 'material' && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
+      if (buy) { li.classList.add('has-buy'); li.appendChild(buy); }
       list.appendChild(li);
     }
     box.appendChild(list);

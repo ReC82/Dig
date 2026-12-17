@@ -49,6 +49,16 @@
           </svg></span>
           <span id="news-badge" class="news-badge" hidden aria-hidden="true"></span>
         </button>
+        <!-- #134 (GO du propriétaire du 17/12) : Boutique dans l'en-tête, à côté des actualités, joignable depuis tous les écrans
+             de jeu ; la barre du bas garde ses autres entrées. Rayons : 🧱 Matériaux (stock commun), 💎 Gemmes, ⚡ Boosts… -->
+        <button id="btn-shop" class="hdr-btn hdr-btn-shop" type="button"
+          aria-label="Boutique" title="Boutique" aria-controls="view-shop"
+          data-i18n-aria="nav.shop_aria" data-i18n-title="nav.shop_aria">
+          <span class="hdr-ico-wrap" data-ui-icon="boutique"><svg class="hdr-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M2.5 3.2h2.3c.5 0 .9.3 1 .8l.4 1.6h14.1c.7 0 1.1.6 1 1.2l-1.5 6.4c-.1.5-.5.8-1 .8H8.2l.4 1.7h10.1v2H7.8c-.5 0-.9-.3-1-.8L4 5.2H2.5z"/>
+            <circle cx="9" cy="20" r="1.6"/><circle cx="17.2" cy="20" r="1.6"/>
+          </svg></span>
+        </button>
       </div>
       <!-- #41 : logo A « Lingot » choisi par le propriétaire (03/11/2026) ; ?logo=… reste un aperçu -->
       <h1 id="game-logo" class="logo-img"><img src="assets/logo/a-lingot.svg" alt="DIG!" width="102" height="40"></h1>
@@ -270,13 +280,7 @@
         <span class="nav-label" data-i18n="nav.daily">Quotidien</span>
       </button>
 
-      <button class="nav-btn" data-view="shop"
-        data-i18n-aria="nav.shop_aria" aria-label="Boutique">
-        <span class="nav-icon-wrap">
-          <span class="nav-icon" data-ui-icon="boutique">🛒</span>
-        </span>
-        <span class="nav-label" data-i18n="nav.shop">Boutique</span>
-      </button>
+      <!-- #134 : la Boutique est passée dans l'en-tête (#btn-shop) ; la route « shop » et ses liens restent inchangés -->
 
       <button class="nav-btn" data-view="season"
         data-i18n-aria="season.title" aria-label="Saison">
@@ -539,6 +543,7 @@
   <script src="js/village.js"></script>
   <script src="js/creatures.js"></script>
   <script src="js/monuments.js"></script>
+  <script src="js/materialShop.js"></script>
   <script src="js/trades.js"></script>
   <script src="js/previews.js"></script>
   <script src="js/audio.js"></script>

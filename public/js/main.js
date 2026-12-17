@@ -458,7 +458,7 @@ function screenFlash(color) {
 let _goGiftShop = false;   // guide des boutiques (#34) : ouvrir la carte cadeaux dès qu'elle est rendue
 
 // Vues ouvertes depuis l'en-tête (#63) : Profil (personne) et Paramètres (engrenage)
-const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings' };
+const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings', shop: 'btn-shop' };   // #134 : Boutique dans l'en-tête
 
 /**
  * @param {string} viewId
@@ -2251,6 +2251,8 @@ async function _loadInventoryAccess() {
   if (btn) btn.hidden = !a.inventory;
   document.getElementById('collection-tabs')?.classList.toggle('has-inv', !!a.inventory);
   if (!a.inventory && _collTab === 'inventory') _setCollectionTab('week');
+  // #134 : boutique communautaire chargée tôt (raccourcis « 🛒 Acheter » du village et des monuments)
+  if (_account && a.inventory && typeof DigMatShop !== 'undefined') DigMatShop.access(_apiFetch).catch(() => {});
   _loadTradesAccess();
 }
 
@@ -6958,12 +6960,21 @@ function renderShop() {
       <div class="shop-balance">${UiIcons.html('gemmes', '💎')} ${GameState.gems} ${t('stats.gems')}${DigHelp.tipHtml('gems')}</div>
       <div class="shop-balance-sub">${t('shop.balance_label')}</div>
     </div>
+    <nav class="shop-cats" id="shop-cats" aria-label="${escapeHtml(t('ui.view_shop'))}" hidden>
+      <a href="#shop-materials-anchor" data-shop-cat="shop-materials-anchor">🧱 ${escapeHtml(DigMatShop.tr('title'))}</a>
+      <a href="#shop-gems-anchor" data-shop-cat="shop-gems-anchor">${escapeHtml(t('shop.section_gems'))}</a>
+      <a href="#shop-boosts-anchor" data-shop-cat="shop-boosts-anchor">${escapeHtml(t('shop.section_boosts'))}</a>
+    </nav>
+    <section id="shop-mat-section" hidden>
+      <div class="section-divider" id="shop-materials-anchor"><span>🧱 ${escapeHtml(DigMatShop.tr('title'))}</span></div>
+      <div id="shop-materials"></div>
+    </section>
     ${_shopGuideHtml('gems')}
     <div class="section-divider" id="shop-gems-anchor"><span>${UiIcons.lead('gemmes', t('shop.section_gems'))}</span></div>
     <div class="shop-grid" id="shop-grid-gems"></div>
     ${_pickaxeShopHtml()}
     ${_fragmentPackShopHtml()}
-    <div class="section-divider"><span>${UiIcons.lead('boost', t('shop.section_boosts'))}</span></div>
+    <div class="section-divider" id="shop-boosts-anchor"><span>${UiIcons.lead('boost', t('shop.section_boosts'))}</span></div>
     <div class="shop-grid shop-grid-2" id="shop-grid-boosts"></div>
     <div class="shop-disclaimer">${t(Monetization.PAYMENTS_ENABLED ? 'shop.disclaimer_live' : 'shop.disclaimer')}</div>
   `;
@@ -6978,6 +6989,50 @@ function renderShop() {
   _fillShopGrid('shop-grid-boosts', boosts);
   container.querySelector('[data-fragpack-buy]')?.addEventListener('click', _buyFragmentPack);
   _refreshFragmentPack();
+  _renderMaterialShop(container);
+}
+
+// ── Boutique communautaire des matériaux (#134, 17/12) ──────────────────────────
+// Rayon affiché seulement si le serveur ouvre la boutique à ce compte (invité ou drapeau OFF : rien). Rayons cliquables
+// en haut (ancre, sans changer d'écran).
+function _renderMaterialShop(container) {
+  const sec = container.querySelector('#shop-mat-section');
+  const cats = container.querySelector('#shop-cats');
+  container.querySelectorAll('[data-shop-cat]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById(a.dataset.shopCat)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }));
+  if (!_account || typeof DigMatShop === 'undefined' || !sec) return;
+  DigMatShop.access(_apiFetch).then(ok => {
+    if (!ok || !sec.isConnected) return;
+    sec.hidden = false; if (cats) cats.hidden = false;
+    DigMatShop.render(container.querySelector('#shop-materials'), { api: _apiFetch, buyer: _buyMaterial, coins: () => GameState.coinsCents });
+  });
+}
+
+/**
+ * Achat au stock commun (#134) : sauvegarde envoyée d'abord (solde à jour côté serveur), main de jeu, puis débit
+ * local du montant réellement facturé (la progression locale faite pendant l'envoi est conservée).
+ */
+async function _buyMaterial(body) {
+  if (!_account) return { ok: false, status: 401, data: null };
+  Save.save();
+  await _syncToCloud();
+  const r = await _apiFetch('POST', '/api/shop/materials/buy', { ...body, controllerId: _tabId });
+  if (!r.ok) {
+    if (r.status === 409 && r.data?.notController) { _lockPlay(r.data.adminReset ? 'reset' : 'device'); return { ...r, handled: true }; }
+    return r;
+  }
+  const d = r.data || {};
+  if (!d.sandbox && Number.isSafeInteger(d.totalCents)) {
+    if (d.duplicate) _applyServerCoins(d);
+    else GameState.coinsCents = Math.max(0, GameState.coinsCents - d.totalCents);
+    if (d.revision) _setCloudMeta(d.revision);
+    renderStats();
+    Save.save();
+  }
+  if (typeof DigMonuments !== 'undefined' && DigMonuments.invalidate) DigMonuments.invalidate();
+  return r;
 }
 
 // ── Lot de 10 fragments en euros (#85) ──────────────────────────────────────────
@@ -7766,6 +7821,7 @@ function _toggleHeaderView(viewId, opts = {}) {
 }
 document.getElementById('btn-settings').addEventListener('click', () => _toggleHeaderView('settings'));
 document.getElementById('btn-account').addEventListener('click', () => _toggleHeaderView('profile'));
+document.getElementById('btn-shop')?.addEventListener('click', () => _toggleHeaderView('shop'));   // #134
 // Collection → lien secondaire vers Profil → Badges (vue dédiée #115 ; « Retour » ramène à la Collection)
 document.getElementById('btn-collection-badges')?.addEventListener('click', () => {
   _toggleHeaderView('profile', { profileTab: 'badges' });
