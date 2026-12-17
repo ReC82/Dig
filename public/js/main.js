@@ -3952,6 +3952,11 @@ async function _pushSave(retry) {
       showAchievement('🌟', t('pcard.pioneer_awarded'), 'success', { key: 'pioneer-awarded' });
       _loadSouvenirBonuses();
     }
+    // Œuf fossilisé (#135) : trouvé par le serveur sur les blocs validés → annonce + inventaire à jour
+    if (res.data.creatureFind && typeof DigCreatures !== 'undefined') {
+      showAchievement('🥚', DigCreatures.tr('found_toast', { n: res.data.creatureFind.serial }), 'success', { cat: 'mine', key: `creature-find:${res.data.creatureFind.uuid}` });
+      DigCreatures.load(_apiFetch).catch(() => null);
+    }
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
     if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', key: `festive-spawn:${res.data.festiveSpawn.id}` });
     // Collection à chance croissante (#39) : objet tiré par le serveur, ajouté et annoncé comme un drop

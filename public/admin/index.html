@@ -3891,6 +3891,53 @@
       <details class="mb-fold"><summary>Dernières actions des joueurs (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Action</th><th>Détails</th><th>Coût</th></tr></thead><tbody id="vil-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="vil-audit"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="cre-card">
+      <!-- #135 : œufs fossilisés, incubateur, éclosion — drapeau « creatures » (🧪 Avant-premières) ; drop réel verrouillé (GO). -->
+      <h3 class="overview-card-title">🥚 Œufs fossilisés et créatures</h3>
+      <p class="muted" style="font-size:0.85rem">Premier incrément (#135). Ouvrir, fermer ou passer en privé : drapeau <code>creatures</code> dans 🧪 Avant-premières. <strong>Privé/pilote</strong> = recette isolée : œufs SYNTHÉTIQUES donnés ici, incubateur de test sans bâtiment, charbon du stock de TEST, horloge accélérée ; aucun quota réel consommé. <strong>Public</strong> = incubateur à construire dans Mon village (après terrain + maison), charbon de l'inventaire réel. Le <strong>drop réel</strong> par le minage est un interrupteur séparé : « GO » + note, édition active, probabilité &gt; 0. Reproduction, combats, expéditions, échanges, VIP et NFT : non activés.</p>
+      <p id="cre-status" class="contest-banner"></p>
+      <h4>Incubation</h4>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Durée (heures)<br><input type="number" id="cre-dur" min="1" max="1440" style="width:6em"></label>
+        <label>Combustible<br><select id="cre-fuel-item"></select></label>
+        <label>Combustible / heure chauffée<br><input type="number" id="cre-fph" min="0" max="100" step="0.05" style="width:6em"></label>
+        <label>Réserve max (unités)<br><input type="number" id="cre-res" min="1" max="100000" style="width:6em"></label>
+        <label>Caresse au moins toutes les (h)<br><input type="number" id="cre-care" min="1" max="720" style="width:6em"></label>
+        <label>Caresse expirée<br><select id="cre-care-mode"><option value="slow">ralentir</option><option value="pause">suspendre</option></select></label>
+        <label>Vitesse ralentie (%)<br><input type="number" id="cre-slow" min="0" max="100" style="width:5em"></label>
+        <label>Horloge du bac à sable (×)<br><input type="number" id="cre-scale" min="1" max="10000" style="width:6em" title="Accélère seulement les incubations de TEST"></label>
+      </div>
+      <p class="muted" style="font-size:0.8rem">Les réglages sont figés dans chaque incubation au moment où l'œuf entre dans l'incubateur (un œuf en cours n'est jamais modifié).</p>
+      <button type="button" class="btn btn-primary" id="cre-save-inc">Enregistrer l'incubation</button>
+      <h4 style="margin-top:14px">Drop réel par le minage validé</h4>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label><input type="checkbox" id="cre-drop-on"> Drop réel activé</label>
+        <label>Probabilité par bloc manuel validé (par million)<br><input type="number" id="cre-chance" min="0" max="100000" style="width:7em"></label>
+        <label>Œufs max par joueur et par édition (0 = illimité)<br><input type="number" id="cre-maxpp" min="0" max="100" style="width:5em"></label>
+        <label>Édition<br><select id="cre-drop-ed"></select></label>
+        <label>Activation : tape GO<br><input type="text" id="cre-go" style="width:5em" autocomplete="off"></label>
+        <label>Note (décision du propriétaire)<br><input type="text" id="cre-note" style="min-width:16em" autocomplete="off"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="cre-save-drop">Enregistrer le drop</button>
+      <p id="cre-msg" class="hidden"></p>
+      <h4 style="margin-top:14px">Éditions limitées (plafond global unique, sous-quotas par canal)</h4>
+      <p class="muted" style="font-size:0.8rem">Somme des quotas ≤ plafond ; jamais sous ce qui est déjà émis ; les réserves (classement, événement, VIP…) ne sont jamais accessibles au drop minage. Statut <code>draft</code> : aucun œuf réel ; <code>active</code> : émission possible ; <code>closed</code> : terminé. Seul le canal minage est branché aujourd'hui.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Nom FR</th><th>Espèce</th><th>Plafond</th><th>Statut</th><th>Quotas (émis/quota)</th><th>Éclos / créatures</th><th></th></tr></thead><tbody id="cre-eds"></tbody></table></div>
+      <button type="button" class="btn" id="cre-ed-add">＋ Ajouter une édition</button>
+      <h4 style="margin-top:14px">Espèces (pool validé, tirage serveur à l'éclosion)</h4>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label>Espèce<br><select id="cre-sp-sel"></select></label><label>ou nouvelle (id)<br><input type="text" id="cre-sp-new" style="width:9em" placeholder="ex. trilobix"></label></div>
+      <textarea id="cre-sp-json" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea>
+      <button type="button" class="btn btn-primary" id="cre-sp-save">Enregistrer l'espèce</button>
+      <h4 style="margin-top:14px">Recette : œuf de TEST (bac à sable)</h4>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Compte (pseudo ou ID, listé en privé/pilote)<br><input type="text" id="cre-test-user" style="width:12em" autocomplete="off"></label>
+        <label>Édition<br><select id="cre-test-ed"></select></label>
+        <label>Charbon de test ajouté<br><input type="number" id="cre-test-fuel" min="0" max="100000" value="200" style="width:6em"></label>
+        <button type="button" class="btn" id="cre-test-go">🥚 Donner un œuf de test</button>
+      </div>
+      <details class="mb-fold"><summary>Dernières actions (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Action</th><th>Œuf</th><th>Détails</th></tr></thead><tbody id="cre-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="cre-audit"></tbody></table></div></details>
+    </div>
     <div id="mon-list"></div>
     <div class="overview-card">
       <details class="mb-fold"><summary>Matériaux utilisables dans une recette (catalogue publié, hors coffres et blocs festifs)</summary><p id="mon-materials" class="muted" style="font-size:0.8rem"></p></details>
@@ -4485,6 +4532,7 @@
 <script src="monuments-admin.js"></script>
 <script src="material-sale-admin.js"></script>
 <script src="village-admin.js"></script>
+<script src="creatures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>
 </html>

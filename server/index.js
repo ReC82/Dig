@@ -105,6 +105,7 @@ const previews = require('./previews');
 const vip = require('./vip');               // Pass VIP facultatif : registre des droits, tout OFF, aucun avantage branché (#130)
 const monuments = require('./monuments');   // inventaire permanent et monuments communautaires, sur le cadre #131 (#132)
 const materialSale = require('./materialSale');
+const creatures    = require('./creatures');      // Œufs fossilisés, incubation et créatures (#135)
 const village      = require('./village');        // Mon village : terrain personnel, parcelles et bâtiments (#136)   // revente volontaire des matériaux contre des pièces (#134)
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
@@ -673,6 +674,11 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let festiveSpawn = null;
     try { festiveSpawn = festive.processSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] blocs festifs', err.message); }
+    // Œufs fossilisés (#135) : tirage serveur sur les blocs manuels validés ci-dessus ; drop réel OFF tant que le
+    // propriétaire n'a pas arbitré plafond et probabilité (verrou « GO ») — le curseur avance toujours (aucun rétro-drop)
+    let creatureFind = null;
+    try { creatureFind = creatures.processSave(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] œufs fossilisés', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée
@@ -690,7 +696,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
-      ...(festiveSpawn ? { festiveSpawn } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
+      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
@@ -3094,6 +3100,7 @@ require('./monumentRoutes').register(app, { limit, requireAdmin, actorOf: req =>
 // Revente volontaire des matériaux (#134) : drapeau « material_sale » séparé, pièces réelles seulement en public
 require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
+require('./creatureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 // Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché
 require('./vipRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 
@@ -3715,6 +3722,8 @@ materialSale.init();             // revente des matériaux (#134) : tables en aj
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') materialSale.applyOwnerDecisions();
 village.init();                  // Mon village (#136) : tables en ajout seul, catalogue initial, barème provisoire réglable
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyOwnerDecisions();
+creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions();
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul

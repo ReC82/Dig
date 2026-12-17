@@ -1,0 +1,162 @@
+/**
+ * creatures-admin.js — Carte « 🥚 Œufs fossilisés et créatures » de la rubrique 🎅 Monuments (#135).
+ * Incubation (réglages figés par incubation), drop réel verrouillé (GO + note), éditions à plafond global + quotas par
+ * canal, pool validé des espèces (JSON contrôlé par le serveur), œuf de TEST pour la recette en bac à sable, journaux.
+ * Utilise api(), adMessage(), mbCell(), admZone().
+ */
+'use strict';
+
+let _cre = null;
+const _creZone = typeof admZone === 'function' ? admZone(document.getElementById('cre-card')) : null;
+const _creEl = id => document.getElementById(id);
+
+async function creaturesAdminLoad({ force = false } = {}) {
+  if (!_creEl('cre-card')) return;
+  const r = await api('GET', '/api/admin/creatures');
+  if (!r.ok) { adMessage('cre-msg', r.data?.error || 'Erreur de chargement.', false); return; }
+  if (!force && admZoneDirty(_creZone)) { _cre = r.data; _creInfo(r.data); return; }
+  renderCreaturesAdmin(r.data);
+}
+
+function _creInfo(d) {
+  const st = d.stats, dr = d.settings.drop;
+  _creEl('cre-status').textContent = `Drapeau « creatures » : ${String(d.feature).toUpperCase()}${d.privateIds.length ? ` (privé : ${d.privateIds.map(i => `#${i}`).join(', ')})` : ''}`
+    + ` · drop réel : ${dr.enabled ? `ACTIVÉ (${dr.chancePerMillion} / million, édition ${dr.editionId})` : 'OFF'}`
+    + ` · œufs réels : ${st.realEggs} (en incubation : ${st.realIncubating}) · créatures réelles : ${st.realCreatures}`
+    + ` · bac à sable : ${st.sandboxEggs} œuf(s), ${st.sandboxCreatures} créature(s)`
+    + `${d.settings.updatedBy ? ` · réglages modifiés par ${d.settings.updatedBy} (${d.settings.updatedAt} UTC)` : ''}.`;
+  const rec = _creEl('cre-recent');
+  rec.textContent = '';
+  if (!d.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucune action.').colSpan = 6; rec.appendChild(tr); }
+  for (const x of d.recent) {
+    const tr = document.createElement('tr');
+    mbCell(tr, x.at); mbCell(tr, x.scope === 'real' ? 'réelle' : 'TEST'); mbCell(tr, x.username); mbCell(tr, x.kind);
+    mbCell(tr, (x.eggUuid || '').slice(0, 8)); mbCell(tr, JSON.stringify(x.payload ?? null).slice(0, 300));
+    rec.appendChild(tr);
+  }
+  const au = _creEl('cre-audit');
+  au.textContent = '';
+  if (!d.audit.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucun réglage modifié.').colSpan = 4; au.appendChild(tr); }
+  for (const a of d.audit) {
+    const tr = document.createElement('tr');
+    mbCell(tr, a.createdAt); mbCell(tr, a.action); mbCell(tr, JSON.stringify(a.details).slice(0, 400)); mbCell(tr, a.actor || '');
+    au.appendChild(tr);
+  }
+}
+
+function _creOpts(sel, list, cur) {
+  sel.textContent = '';
+  for (const [v, label] of list) { const o = document.createElement('option'); o.value = v; o.textContent = label; if (v === cur) o.selected = true; sel.appendChild(o); }
+  return sel;
+}
+
+function _creEdRow(e, d, isNew = false) {
+  const tr = document.createElement('tr');
+  const td = () => { const x = document.createElement('td'); tr.appendChild(x); return x; };
+  const inp = (type, value, attrs = {}) => { const i = document.createElement('input'); i.type = type; i.value = value ?? ''; for (const [k, v] of Object.entries(attrs)) i.setAttribute(k, v); return i; };
+  const idTd = td();
+  if (isNew) idTd.appendChild(inp('text', '', { class: 'cre-ed-id', placeholder: 'ex. saison_hiver', style: 'width:8em' }));
+  else idTd.textContent = e.id;
+  td().appendChild(inp('text', e.names?.fr || '', { class: 'cre-ed-name', style: 'width:11em' }));
+  _creOpts(td().appendChild(document.createElement('select')), d.species.map(s => [s.id, `${s.icon || ''} ${s.names.fr || s.id}`]), e.speciesId).className = 'cre-ed-sp';
+  td().appendChild(inp('number', e.cap ?? 0, { class: 'cre-ed-cap', min: 0, style: 'width:5em' }));
+  _creOpts(td().appendChild(document.createElement('select')), ['draft', 'active', 'closed'].map(x => [x, x]), e.status || 'draft').className = 'cre-ed-status';
+  const q = td();
+  for (const ch of d.channels) {
+    const lab = document.createElement('label');
+    lab.style.cssText = 'display:inline-block;margin:1px 6px 1px 0;font-size:0.8rem';
+    lab.textContent = `${ch} ${isNew ? '' : `${e.channels[ch].issued}/`}`;
+    lab.appendChild(inp('number', isNew ? 0 : e.channels[ch].quota, { 'data-ch': ch, class: 'cre-ed-q', min: 0, style: 'width:4em' }));
+    q.appendChild(lab);
+  }
+  td().textContent = isNew ? '—' : `${e.hatched} / ${e.creatures} (reste ${e.remaining})`;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn btn-primary btn-sm'; b.textContent = isNew ? 'Créer' : 'Enregistrer';
+  b.addEventListener('click', () => creaturesAdminSaveEdition(tr, isNew ? null : e.id));
+  td().appendChild(b);
+  return tr;
+}
+
+function _creSpeciesJson(id) {
+  const sp = _cre && _cre.species.find(s => s.id === id);
+  if (!sp) return JSON.stringify({ status: 'active', rarity: 'rare', icon: '🥚', color: '#d98a1f', names: { fr: '', en: '', nl: '', es: '' }, descriptions: { fr: '' },
+    stats: { hp: 100, atk: 10, def: 10, shield: 5, speed: 10 }, variancePct: 10, staminaMax: 100, skills: { active: [], passive: [] },
+    variants: [{ id: 'normal', weight: 1, names: { fr: 'Normal' } }] }, null, 2);
+  const { id: _i, updatedAt, updatedBy, image, ...rest } = sp;
+  return JSON.stringify(rest, null, 2);
+}
+
+function renderCreaturesAdmin(d) {
+  _cre = d;
+  _creInfo(d);
+  const inc = d.settings.incubation, dr = d.settings.drop;
+  _creEl('cre-dur').value = inc.durationHours;
+  _creOpts(_creEl('cre-fuel-item'), d.materials.map(m => [m.id, `${m.name} (${m.id})`]), inc.fuelItem);
+  _creEl('cre-fph').value = inc.fuelPerHour;
+  _creEl('cre-res').value = inc.reserveMax;
+  _creEl('cre-care').value = inc.careIntervalHours;
+  _creEl('cre-care-mode').value = inc.careExpired;
+  _creEl('cre-slow').value = inc.slowPct;
+  _creEl('cre-scale').value = inc.sandboxTimeScale;
+  _creEl('cre-drop-on').checked = !!dr.enabled;
+  _creEl('cre-chance').value = dr.chancePerMillion;
+  _creEl('cre-maxpp').value = dr.maxPerPlayerPerEdition;
+  const eds = d.editions.map(e => [e.id, `${e.names.fr || e.id} (${e.status}, ${e.issued}/${e.cap})`]);
+  _creOpts(_creEl('cre-drop-ed'), eds, dr.editionId);
+  _creOpts(_creEl('cre-test-ed'), eds, dr.editionId);
+  _creEl('cre-go').value = ''; _creEl('cre-note').value = '';
+  const body = _creEl('cre-eds');
+  body.textContent = '';
+  for (const e of d.editions) body.appendChild(_creEdRow(e, d));
+  const sel = _creEl('cre-sp-sel');
+  const cur = sel.value || (d.species[0] && d.species[0].id);
+  _creOpts(sel, d.species.map(s => [s.id, `${s.icon || ''} ${s.names.fr || s.id} (${s.rarity}, ${s.status})`]), cur);
+  _creEl('cre-sp-json').value = _creSpeciesJson(sel.value);
+  if (typeof admZoneClean === 'function') admZoneClean(_creEl('cre-card'));
+}
+
+async function _creSend(method, path, body, okText) {
+  const r = await api(method, path, body);
+  if (!r.ok) { adMessage('cre-msg', r.data?.error || 'Erreur.', false); return false; }
+  renderCreaturesAdmin(r.data);
+  adMessage('cre-msg', okText, true);
+  return true;
+}
+
+function creaturesAdminSaveIncubation() {
+  const n = id => Number(_creEl(id).value);
+  return _creSend('PUT', '/api/admin/creatures/settings', { incubation: { durationHours: n('cre-dur'), fuelItem: _creEl('cre-fuel-item').value, fuelPerHour: n('cre-fph'),
+    reserveMax: n('cre-res'), careIntervalHours: n('cre-care'), careExpired: _creEl('cre-care-mode').value, slowPct: n('cre-slow'), sandboxTimeScale: n('cre-scale') } },
+  'Incubation enregistrée (s\'applique aux prochaines mises en incubation).');
+}
+function creaturesAdminSaveDrop() {
+  return _creSend('PUT', '/api/admin/creatures/settings', { drop: { enabled: _creEl('cre-drop-on').checked, chancePerMillion: Number(_creEl('cre-chance').value),
+    maxPerPlayerPerEdition: Number(_creEl('cre-maxpp').value), editionId: _creEl('cre-drop-ed').value }, go: _creEl('cre-go').value.trim(), note: _creEl('cre-note').value }, 'Drop enregistré.');
+}
+function creaturesAdminSaveEdition(tr, id) {
+  const key = id || tr.querySelector('.cre-ed-id').value.trim();
+  const channels = {};
+  for (const i of tr.querySelectorAll('.cre-ed-q')) channels[i.dataset.ch] = Number(i.value);
+  const prev = id && _cre ? (_cre.editions.find(e => e.id === id)?.names || {}) : {};
+  return _creSend('PUT', `/api/admin/creatures/editions/${encodeURIComponent(key)}`, { names: { ...prev, fr: tr.querySelector('.cre-ed-name').value.trim() },
+    speciesId: tr.querySelector('.cre-ed-sp').value, cap: Number(tr.querySelector('.cre-ed-cap').value), status: tr.querySelector('.cre-ed-status').value, channels }, `Édition ${key} enregistrée.`);
+}
+function creaturesAdminSaveSpecies() {
+  const id = _creEl('cre-sp-new').value.trim() || _creEl('cre-sp-sel').value;
+  let body;
+  try { body = JSON.parse(_creEl('cre-sp-json').value); } catch (e) { adMessage('cre-msg', `JSON illisible : ${e.message}`, false); return null; }
+  return _creSend('PUT', `/api/admin/creatures/species/${encodeURIComponent(id)}`, body, `Espèce ${id} enregistrée.`).then(ok => { if (ok) _creEl('cre-sp-new').value = ''; });
+}
+function creaturesAdminTestEgg() {
+  return _creSend('POST', '/api/admin/creatures/test-egg', { user: _creEl('cre-test-user').value.trim(), editionId: _creEl('cre-test-ed').value,
+    fuel: Number(_creEl('cre-test-fuel').value) }, 'Œuf de TEST donné (bac à sable du compte, aucun quota réel).');
+}
+
+if (_creEl('cre-card')) {
+  _creEl('cre-save-inc').addEventListener('click', creaturesAdminSaveIncubation);
+  _creEl('cre-save-drop').addEventListener('click', creaturesAdminSaveDrop);
+  _creEl('cre-sp-save').addEventListener('click', creaturesAdminSaveSpecies);
+  _creEl('cre-test-go').addEventListener('click', creaturesAdminTestEgg);
+  _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); });
+  _creEl('cre-ed-add').addEventListener('click', () => { if (_cre) _creEl('cre-eds').appendChild(_creEdRow({ names: {}, channels: {}, status: 'draft', cap: 0, speciesId: _cre.species[0]?.id }, _cre, true)); });
+}

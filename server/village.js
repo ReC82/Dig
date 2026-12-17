@@ -394,6 +394,23 @@ function saveCatalogItem(id, input = {}, { actor = 'admin' } = {}) {
 
 // ── Accès ────────────────────────────────────────────────────────────────────────
 
+/**
+ * Portes par type de bâtiment (#135) : l'incubateur ne se construit pour de vrai que si les créatures sont publiques
+ * pour ce compte. Ailleurs il reste affiché « bientôt », quel que soit son statut du panel (sauf « hidden »).
+ */
+const _kindGates = new Map();
+function registerKindGate(kind, fn) {
+  if (!KINDS.includes(kind) || typeof fn !== 'function') throw new Error(`registerKindGate : type invalide (${kind})`);
+  _kindGates.set(kind, fn);
+}
+function _effectiveStatus(t, userId) {
+  const gate = _kindGates.get(t.kind);
+  if (!gate || t.status === 'hidden') return t.status;
+  let ok = false;
+  try { ok = !!gate(userId); } catch (_) { ok = false; }
+  return ok ? 'active' : 'soon';
+}
+
 /** Village réel seulement si inventaire ET village sont publics pour ce compte ; sinon bac à sable (stock de TEST). */
 function access(userId) {
   const inv = previews.access(INV_KEY, userId);
@@ -468,7 +485,7 @@ function playerView(userId) {
     buyable: s.stage === 'developing' && nextRecipe ? Grid.adjacentParcels(s.parcels, st.gridParcels) : [],
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1 } : null,
-    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: c.status, icon: c.icon, color: c.color, image: c.image,
+    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: _effectiveStatus(c, userId), icon: c.icon, color: c.color, image: c.image,
       names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have) })),
     have: { coins: have.coins, gems: have.gems, fragments: have.fragments, materials: have.materials, noSave: !!have.noSave },
     recent,
@@ -594,7 +611,7 @@ function build(userId, body = {}, opts = {}) {
   return _op(userId, 'build', body, opts, ({ scope, stockKey, req, state, st }) => {
     if (!state.plot) throw new VillageError(409, 'Achète d\'abord ton terrain.', 'no_land');
     const t = _type(type);
-    if (!t || t.status !== 'active') throw new VillageError(409, 'Ce bâtiment n\'est pas disponible.', 'unavailable');
+    if (!t || _effectiveStatus(t, userId) !== 'active') throw new VillageError(409, 'Ce bâtiment n\'est pas disponible.', 'unavailable');
     if (t.kind === 'house') {
       if (state.stage !== 'house_required') throw new VillageError(409, 'Ta maison principale est déjà construite.', 'house_exists');
     } else if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
@@ -652,6 +669,6 @@ function adminView() {
 
 module.exports = {
   KEY, KINDS, STATUSES, DEFAULT_SETTINGS, DEFAULT_CATALOG, OWNER_DECISIONS, VillageError,
-  init, applyOwnerDecisions, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
+  init, applyOwnerDecisions, registerKindGate, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
   buyLand, buyParcel, build, move, stats, adminView,
 };

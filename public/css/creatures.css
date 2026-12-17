@@ -1,0 +1,54 @@
+/* creatures.css — Œufs fossilisés, incubation et créatures (#135). Mobile portrait d'abord ; aucun visuel généré :
+   l'œuf d'ambre et ses réactions (chaleur, fissures, caresse, prêt) sont dessinés en CSS. */
+.cr-pane { display: flex; flex-direction: column; gap: 10px; }
+.cr-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 200, 120, 0.25); border-radius: 12px; padding: 10px 12px; }
+.cr-card.is-test { border-style: dashed; }
+.cr-head { display: flex; align-items: center; gap: 12px; }
+.cr-title { display: flex; flex-direction: column; min-width: 0; }
+.cr-title strong { font-size: 1rem; }
+.cr-serial { font-variant-numeric: tabular-nums; color: #ffcf7a; font-size: 0.85rem; font-weight: 600; }
+.cr-sub { font-size: 0.8rem; }
+.cr-line { margin: 4px 0 0; font-size: 0.85rem; }
+.cr-line.is-warn, .cr-state.is-warn { color: #ffb36b; }
+.cr-hint { color: #ffcf7a; }
+.cr-state { margin: 8px 0 2px; font-weight: 600; }
+.cr-state.is-ready { color: #8fe38f; }
+.cr-bar { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 4px; }
+.cr-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #c9771a, #ffcf7a); border-radius: 6px; transition: width 0.4s ease; }
+.cr-stamina > span { background: linear-gradient(90deg, #3c9a5f, #8fe38f); }
+.cr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.cr-qty { width: 5.5em; min-height: 40px; font-size: 1rem; }
+.cr-btn { min-height: 40px; }
+.cr-hatch { margin-top: 10px; width: 100%; font-size: 1.05rem; }
+.cr-rules { font-size: 0.8rem; }
+
+/* Œuf d'ambre : ovale, reflet, lueur selon l'état */
+.cr-egg { position: relative; flex: 0 0 auto; width: 48px; height: 62px; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, #ffe3a3 0%, #f0a83a 38%, #b0600f 78%, #6e3a08 100%);
+  box-shadow: inset -4px -6px 10px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 210, 140, 0.35); }
+.cr-egg-shine { position: absolute; left: 11px; top: 9px; width: 10px; height: 16px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); transform: rotate(18deg); }
+.cr-egg::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.cr-egg.crack-1::after { background: linear-gradient(115deg, transparent 46%, rgba(60, 25, 0, 0.75) 47%, transparent 49%) no-repeat 0 30% / 100% 40%; }
+.cr-egg.crack-2::after { background: linear-gradient(115deg, transparent 46%, rgba(60, 25, 0, 0.75) 47%, transparent 49%) no-repeat 0 30% / 100% 40%,
+  linear-gradient(65deg, transparent 46%, rgba(60, 25, 0, 0.75) 47%, transparent 49%) no-repeat 0 65% / 100% 35%; }
+.cr-egg.is-warm { box-shadow: inset -4px -6px 10px rgba(0, 0, 0, 0.35), 0 0 14px 3px rgba(255, 150, 40, 0.55); animation: cr-glow 2.6s ease-in-out infinite; }
+.cr-egg.is-cold { filter: saturate(0.45) brightness(0.85); box-shadow: inset -4px -6px 10px rgba(0, 0, 0, 0.35), 0 0 10px 2px rgba(120, 180, 255, 0.35); }
+.cr-egg.is-ready { animation: cr-wobble 1.4s ease-in-out infinite; box-shadow: inset -4px -6px 10px rgba(0, 0, 0, 0.35), 0 0 16px 4px rgba(150, 255, 150, 0.5); }
+.cr-egg.is-petted { animation: cr-pet 0.9s ease-in-out 2; }
+@keyframes cr-glow { 50% { box-shadow: inset -4px -6px 10px rgba(0, 0, 0, 0.35), 0 0 20px 6px rgba(255, 170, 60, 0.7); } }
+@keyframes cr-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes cr-pet { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .cr-egg, .cr-egg.is-warm, .cr-egg.is-ready, .cr-egg.is-petted { animation: none; } }
+
+/* Créatures : portrait provisoire (pictogramme sur fond coloré low poly) */
+.cr-portrait { flex: 0 0 auto; width: 56px; height: 56px; display: grid; place-items: center; font-size: 2rem; border-radius: 12px;
+  background: conic-gradient(from 30deg, var(--cr-color, #d98a1f), #6e3a08, var(--cr-color, #d98a1f), #ffcf7a, var(--cr-color, #d98a1f)); }
+.cr-portrait.variant-doree { box-shadow: 0 0 12px 3px rgba(255, 215, 0, 0.6); }
+.cr-details { margin-top: 8px; }
+.cr-details summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-size: 0.9rem; }
+.cr-stats { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px 10px; margin: 6px 0; font-size: 0.85rem; }
+.cr-stats dt { opacity: 0.75; }
+.cr-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.cr-skills { margin: 4px 0; padding-left: 1.1em; font-size: 0.85rem; }
+@media (min-width: 720px) { .cr-pane { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; } .cr-pane > .mon-note, .cr-pane > .previews-badge, .cr-pane > .mon-msg { grid-column: 1 / -1; } }
+.cr-pane .mon-msg.is-error { color: #ff8a8a; }

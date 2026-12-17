@@ -95,6 +95,16 @@ const FEATURES = {
     ownEntry: true,
     description: 'Onglet 🏡 Village : achat du terrain, maison principale obligatoire, extensions et bâtiments (barème 🏡 Village du panel). Exige l\'inventaire. Réel seulement si inventaire ET village sont publics ; sinon village de TEST (stock de test, aucune pièce, gemme ni fragment débité).',
   },
+  // #135 : œufs fossilisés, incubateur et éclosion (GO du propriétaire du 17/12/2026, premier incrément). Privé/pilote = bac à
+  // sable : œufs SYNTHÉTIQUES donnés par l'admin, incubateur de test, charbon du stock de TEST, horloge accélérée ; aucun quota
+  // réel consommé. Public = réel (incubateur du village, charbon de l'inventaire) ; le DROP réel a son propre verrou « GO ».
+  creatures: {
+    label: 'Œufs fossilisés, incubation et créatures',
+    ticket: 135,
+    items: 'block',
+    ownEntry: true,
+    description: 'Collection → 🎒 Inventaire → 🥚 Objets spéciaux / 🦎 Créatures. Privé/pilote : œufs de TEST (rubrique 🥚 Créatures du panel), incubateur de test, charbon de test (injecter « charbon »). Public : incubateur à construire dans Mon village, charbon de l\'inventaire réel. Drop réel : interrupteur séparé (GO).',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,
