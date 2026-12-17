@@ -4,7 +4,9 @@ Lien : https://github.com/ReC82/Dig/issues/146 · Branche `feature/146-bombes-sp
 
 ## 1. État réel
 
-**Déployé en production (SHA 2b7beb3, 17/12/2026 20:55 Bruxelles) — bombes ouvertes à tous les inscrits — en attente de recette**
+**Déployé en production (SHA 069fee3, 17/12/2026 23:39 Bruxelles) — retour de recette du 17/12 21:28 intégré (icône à côté du bloc, action directe) — en attente de recette**
+
+(Première livraison : 2b7beb3, 17/12 20:55. Voir la section 10 pour la mise à jour.)
 
 Classement : **Après lancement** (le propriétaire l'a classé P1 urgent : retirer des pièces du jeu et débloquer la progression. Ça ne bloque pas le MVP).
 
@@ -113,3 +115,70 @@ Fichiers :
 - Icônes dédiées aux bombes : les emojis sont provisoires, aucune dépense IA n'a été faite.
 - Ce qui pourrait venir ensuite, hors périmètre : des bombes en récompense de coffres (#147), à condition d'une décision du propriétaire.
 - Annonce Bientôt : l'entrée `bombes-specialisees` est remplacée par la nouveauté du changelog (`replacesSoon`).
+
+## 10. Mise à jour du 17/12/2026 (soir) — retour de recette du propriétaire
+
+**État réel : déployé en production (SHA 069fee3, 23:39 Bruxelles) — en attente de recette.** SHA sur `develop` : 069fee3 (commit de code f83ed3b sur `feature/146-bombes-specialisees`).
+
+### Retours pris en compte (commentaires du 17/12, 21:28 et 21:29)
+
+| Retour | Ce qui est fait |
+|---|---|
+| Le bouton « Bombes · 9 » ouvrait un panneau qui disait que les 9 bombes de roche étaient incompatibles avec le quartz | Le gros bouton et le panneau sont **supprimés**. Une **petite icône ronde** (48 px) s'affiche **à gauche du bloc**, centrée en hauteur. On y voit l'icône de la bombe et le **nombre de bombes compatibles uniquement**. S'il n'y a aucune bombe compatible, l'icône n'apparaît pas. |
+| Action directe, pas de menu inutile | Avec un seul type de bombe compatible et la confirmation désactivée, **un toucher suffit** pour faire exploser le bloc. |
+| Confirmation initiale avec la case « Ne plus me demander de confirmer » | Au premier geste, une petite fenêtre s'ouvre sous le bloc avec « Faire exploser Pierre avec Bombe de roche ? », le résultat (1 matériau, +1 m, pas de pièces, stock restant), la case **« Ne plus me demander de confirmer »** et les boutons **Faire exploser** / **Annuler**. La touche Échap ferme la fenêtre. |
+| Préférence persistante par compte, qu'on peut réactiver dans les Paramètres | La préférence est enregistrée **sur le serveur, pour le compte** (table ajoutée `bomb_prefs`, `PUT /api/bombs/prefs`), donc elle vaut sur tous les appareils. On la réactive dans ⚙️ Paramètres → Affichage → « 💣 Bombes : demander une confirmation avant chaque explosion ». |
+| Annuler ne change ni la préférence ni le stock | **Annuler** ne débite rien et n'enregistre rien, même si la case a été cochée. La case revient décochée à la réouverture. La préférence n'est enregistrée qu'au moment de « Faire exploser ». |
+| Plusieurs bombes compatibles : choix compact | Une liste courte s'affiche (« Quelle bombe pour Pierre ? » : 💣 Bombe de roche ×1, 🎇 Charge à gemmes ×1, Annuler). Si la confirmation est active, le choix fait office de confirmation : il n'y a donc qu'une seule étape. Les bombes incompatibles ne sont jamais proposées. |
+| Serveur atomique et idempotent | Rien n'a changé côté serveur pour l'utilisation : une même clé de requête n'est jamais débitée deux fois, un bloc ne peut être bombardé qu'une fois, et un refus ne débite rien. Après une erreur réseau, la même clé est réutilisée. |
+| Bug rune #144 : la bombe ne doit pas contourner la transformation | La compatibilité porte sur le **matériau affiché**, c'est-à-dire le bloc transformé par la rune. Exemple : un bloc affiché en diamant (nature cachée : pierre) refuse la Bombe de roche, sans débit. La destruction est comptée par la rune, puis le bloc suivant est tiré normalement, donc **transformé tant que la rune continue**. Un test a été ajouté. |
+| Boutons Acheter / Fermer en gris natif | Les boutons des fenêtres d'achat de la Boutique (Matériaux, Runes, Bombes) et de la fenêtre de bombe prennent le style du jeu : bords arrondis, « Confirmer » en doré, « Faire exploser » en orange. |
+| Le toast « Sauvegardé » recouvrait les gains de pièces en bas, sur mobile | « Sauvegardé ✓ » s'affiche maintenant **en haut, juste sous les compteurs** (ou sous la bannière de boost), sans masquer le HUD. Si des messages du minage occupent déjà cet espace, le ✓ n'est pas affiché cette fois-là plutôt que de se superposer. |
+
+**Icône « officielle »** : les bombes n'ont pas encore d'image dédiée. L'icône affichée est celle du barème (🧨 💣 💥 🎇), la même que dans la Boutique. Aucune dépense IA n'a été faite.
+
+### Fichiers
+
+`public/js/bombs.js` (icône et fenêtre, `renderQuick`, `setConfirm`, textes FR/EN/NL/ES), `public/js/main.js` (placement à côté du bloc, réglage dans Paramètres, toast), `public/index.html`, `public/css/style.css`, `server/bombs.js` (`bomb_prefs`, `prefsOf`/`setPrefs`, `prefs` dans `GET /api/bombs`), `server/bombRoutes.js`, `test/bombs-146.test.js`, `test/e2e/bombs-146.e2e.js`. Changelog joueur : nouvelles entrées `2026-12-17-bombes-icone-directe` (✨, minor) et `2026-12-17-sauvegarde-ne-cache-plus-gains` (🛠️, minor). Le texte de `2026-12-17-bombes-specialisees` a été corrigé (« l'icône 💣 à côté du bloc »). Bientôt : rien à ajouter (`bombes-specialisees` est déjà remplacée).
+
+### Vérifications
+
+- Tests locaux : `npm test` **1579/1579** sur la branche, puis **1579/1579** sur le SHA exact 069fee3 (worktree de release). `bombs-146` + `runes-144-generation` sans fichier de clé IA (`HOME` temporaire) : 14/14. `check-player-changelog` : 51 entrées valides.
+- Chromium, serveur de test (port 3101), PC 1280×900 et mobile 390×844 : **tous les contrôles OK sur les deux formats**. Points vérifiés : icône à gauche du bloc et centrée (≥ 44 px), quantité compatible seulement, plus de gros bouton ; confirmation avec la case ; Annuler sans débit ni changement de préférence ; explosion (+1 m, matériau compté, aucune pièce, compteurs manuel et Auto-Dig inchangés) ; préférence enregistrée côté serveur ; action directe ; icône masquée quand le stock est épuisé ; choix compact entre deux bombes (le pétard incompatible est exclu) ; émeraude avec le pétard refusée par le serveur sans débit ; réactivation dans les Paramètres ; toast sous les compteurs et jamais sur les messages ; boutons au style du jeu ; aucun débordement ; aucune erreur console.
+- Copie de la base de production : empreintes identiques avant et après démarrage (`users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`). Seule la table `bomb_prefs` a été ajoutée (vide).
+- GitHub Actions : develop 069fee3 **success** (https://github.com/ReC82/Dig/actions/runs/50172671538), main 069fee3 **success** (https://github.com/ReC82/Dig/actions/runs/50175039714).
+- Version servie : `/api/version` = `1.0.0+069fee3` sur dig.lodygames.com et dig.lodylands.com (200). `quick_check` ok. Journal du service sans erreur. Les valeurs joueurs (profondeur, pièces, révision, blocs manuels) sont identiques à la sauvegarde pré-déploiement. Chargement Chromium en production (PC et mobile) : nouvelle icône présente, ancien bouton absent, aucune erreur.
+
+### Déploiement
+
+SHA 069fee3. Sauvegarde vérifiée : `~/backups/dig/dig-20261217-233917-pre-deploy-069fee3.sqlite`. Retour arrière : `git -C /home/ubuntu/Dig reset --keep 03d9b1b` + `sudo systemctl restart dig` (la table `bomb_prefs` reste alors inerte).
+
+### Test à faire en jeu par le propriétaire (téléphone en portrait, puis PC)
+
+1. Avoir au moins une Bombe de roche (🛒 → 💣 Bombes). Les boutons « Confirmer l'achat » / « Annuler » ont le style du jeu.
+2. Sur un **quartz** : aucune icône de bombe ne doit apparaître si tu n'as que des bombes de roche. Sur une **pierre**, un **grès** ou un **granite** : une petite icône 💣 avec le nombre apparaît à gauche du bloc.
+3. Toucher l'icône : la fenêtre de confirmation s'ouvre. Cocher « Ne plus me demander de confirmer », puis **Annuler** : rien n'est débité et la prochaine fois, la confirmation est toujours demandée.
+4. Toucher à nouveau l'icône, cocher la case, puis « Faire exploser » : le bloc saute, +1 m, aucune pièce. Sur le bloc compatible suivant, **un seul toucher** fait exploser le bloc, sans fenêtre.
+5. Avec deux sortes de bombes compatibles (par exemple roche et charge à gemmes sur une pierre) : une petite liste propose les deux. Tu choisis, et seule la bombe choisie est débitée.
+6. ⚙️ Paramètres → Affichage : recocher « 💣 Bombes : demander une confirmation… ». La confirmation revient, y compris sur un autre appareil.
+7. Avec une rune active : la bombe s'applique au matériau affiché, et les blocs suivants restent transformés jusqu'à la fin de la rune.
+8. Sur mobile, le message « Sauvegardé ✓ » apparaît en haut, sous les compteurs, et ne cache plus les gains en bas.
+
+Classement : **Après lancement**.
+
+### Choix techniques faits seul
+
+- **Préférence enregistrée sur le serveur** et non dans le navigateur : le propriétaire a demandé « par compte ».
+- **Quand plusieurs bombes sont compatibles, le choix vaut confirmation** : un seul écran au lieu de « choisir » puis « confirmer ». La case « Ne plus me demander » est disponible dans ce même écran.
+- **L'icône montre la bombe compatible la moins chère.** Le nombre affiché additionne toutes les bombes compatibles.
+- **Compatibilité selon le matériau affiché** (rune #144) : c'est ce que le joueur voit, et cela empêche d'utiliser une bombe faible sur un bloc affiché comme rare.
+- **Style des boutons limité** aux fenêtres d'achat de la Boutique et à la fenêtre de bombe. Les autres écrans (monuments, échanges, créatures) utilisent la même classe sans style, mais n'ont pas été modifiés, pour rester dans le périmètre (voir « Reste à faire »).
+
+### Décisions demandées au propriétaire
+
+Les questions 1 à 3 de la section 8 restent ouvertes (pièces du bloc bombardé, barème provisoire, matériaux spéciaux). Aucune nouvelle décision n'est nécessaire.
+
+### Reste à faire
+
+- Images dédiées aux bombes (aujourd'hui des emojis), si le propriétaire le souhaite (Atelier d'icônes).
+- Les boutons des fenêtres Monuments, Échanges et Créatures sont aussi en gris natif (même classe `.btn` sans style). À harmoniser dans leurs tickets respectifs si le propriétaire le souhaite.
