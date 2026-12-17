@@ -680,8 +680,8 @@ function _incView(inc, nowMs) {
   const left = Math.max(0, p.durationMs - st.progressMs);
   const careEnd = inc.lastCareMs + p.careMs / k;
   const fuelGameMs = rate > 0 ? st.fuelMilli / rate : null;
-  // Estimation (à vitesse courante) : temps réel restant si le joueur ne fait rien de plus
-  const etaMs = st.ready ? 0 : st.speed > 0 && (rate === 0 || st.fuelMilli > 0) ? Math.ceil(left / st.speed / k) : null;
+  // Estimation en temps réel si l'œuf reste au chaud et caressé (pleine vitesse)
+  const etaMs = st.ready ? 0 : Math.ceil(left / k);
   return {
     id: inc.id, eggUuid: inc.eggUuid, buildingId: inc.buildingId, status: inc.status, ready: st.ready,
     progress: p.durationMs ? st.progressMs / p.durationMs : 1, progressMs: st.progressMs, durationMs: p.durationMs,

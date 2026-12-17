@@ -381,3 +381,22 @@ test('HTTP : accès, recette synthétique, éclosions concurrentes (une seule cr
     await new Promise(r => server.once('exit', r));
   }
 });
+
+test('interface : textes FR/EN/NL/ES complets, onglets branchés dans l\'inventaire, panel et notification', () => {
+  const fs = require('fs');
+  const C = require('../public/js/creatures.js');
+  const fr = Object.keys(C._txt.fr);
+  for (const l of ['en', 'nl', 'es']) assert.deepStrictEqual(Object.keys(C._txt[l]).filter(k => !fr.includes(k)).concat(fr.filter(k => !(k in C._txt[l]))), [], l);
+  assert.strictEqual(C.dur(3 * 3_600_000 + 12 * 60_000), '3 h 12 min');
+  assert.strictEqual(C.dur(4 * 86_400_000 + 3 * 3_600_000), '4 j 3 h');
+  const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+  assert.ok(html.indexOf('js/creatures.js') > 0 && html.indexOf('js/creatures.js') < html.indexOf('js/monuments.js'), 'creatures.js chargé avant monuments.js');
+  assert.ok(html.includes('css/creatures.css'));
+  const mon = fs.readFileSync(path.join(ROOT, 'public/js/monuments.js'), 'utf8');
+  assert.match(mon, /paneSpecial\(\)/); assert.match(mon, /paneCreatures\(\)/);
+  const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
+  assert.match(main, /res\.data\.creatureFind/);
+  const adm = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8');
+  for (const id of ['cre-card', 'cre-go', 'cre-note', 'cre-test-go', 'cre-eds', 'cre-sp-json']) assert.ok(adm.includes(`id="${id}"`), id);
+  assert.ok(adm.includes('<script src="creatures-admin.js"></script>'));
+});

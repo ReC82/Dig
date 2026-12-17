@@ -172,13 +172,21 @@ const DigMonuments = (() => {
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
   }
 
+  // Œufs fossilisés et créatures (#135) : deux onglets de plus, seulement si le serveur les ouvre à ce compte
+  const _cr = () => (typeof DigCreatures !== 'undefined' && DigCreatures.available() ? DigCreatures : null);
+  function _tabList() {
+    const list = [['inv', tr('tab_inv')]];
+    if (data && data.monumentsEnabled) list.push(['mon', tr('tab_mon')], ['gal', tr('tab_gal')]);
+    if (_cr()) list.push(['egg', _cr().tr('tab_special')], ['cre', _cr().tr('tab_creatures')]);
+    return list;
+  }
   function _tabs() {
     const nav = el('div', 'mon-tabs');
     nav.setAttribute('role', 'tablist');
-    for (const [k, label] of [['inv', 'tab_inv'], ['mon', 'tab_mon'], ['gal', 'tab_gal']]) {
-      const b = el('button', 'mon-tab', tr(label));
+    for (const [k, label] of _tabList()) {
+      const b = el('button', 'mon-tab', label);
       b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(tab === k));
-      b.addEventListener('click', () => { tab = k; pending = null; _draw(); });
+      b.addEventListener('click', () => { tab = k; pending = null; if (_cr()) _cr().clearFlash(); _draw(); });
       nav.appendChild(b);
     }
     return nav;
@@ -489,10 +497,13 @@ const DigMonuments = (() => {
     // Hors de la fiche « 🧪 Aperçu » (qui l'affiche déjà), rappeler que tout est en bac à sable
     if (data.sandbox && !host.closest('.previews-feature')) host.appendChild(el('p', 'previews-badge', tr('sandbox')));
     else if (!data.sandbox && data.monumentsSandbox && tab !== 'inv') host.appendChild(el('p', 'previews-badge', tr('mon_sandbox')));
-    if (!data.monumentsEnabled) tab = 'inv';
-    else host.appendChild(_tabs());
+    const tabs = _tabList();
+    if (!tabs.some(([k]) => k === tab)) tab = 'inv';
+    if (tabs.length > 1) host.appendChild(_tabs());
     if (_flashMsg) host.appendChild(el('p', 'mon-msg', _flashMsg));
-    if (tab === 'inv') host.appendChild(_inventory());
+    if (tab === 'egg') host.appendChild(_cr().paneSpecial());
+    else if (tab === 'cre') host.appendChild(_cr().paneCreatures());
+    else if (tab === 'inv') host.appendChild(_inventory());
     else if (tab === 'gal') host.appendChild(_gallery());
     else {
       const box = el('div', 'mon-pane');
@@ -509,7 +520,10 @@ const DigMonuments = (() => {
   async function load() {
     if (!api) return null;
     let r = { ok: false }, sr = { ok: false };
-    try { [r, sr] = await Promise.all([api('GET', '/api/monuments'), api('GET', '/api/inventory/sale').catch(() => ({ ok: false }))]); } catch (_) {}
+    try {
+      [r, sr] = await Promise.all([api('GET', '/api/monuments'), api('GET', '/api/inventory/sale').catch(() => ({ ok: false })),
+        typeof DigCreatures !== 'undefined' ? DigCreatures.load(api).catch(() => null) : null]);
+    } catch (_) {}
     sale = sr && sr.ok && sr.data ? sr.data : null;
     if (sellPending && (!sale || _price(sellPending.item) == null)) sellPending = null;
     if (!r.ok) { data = null; if (host) { host.textContent = ''; host.appendChild(el('p', 'mon-note', tr('load_err'))); } return null; }
@@ -524,7 +538,8 @@ const DigMonuments = (() => {
    */
   function render(holder, apiFn, opts = {}) {
     api = apiFn || api; host = holder; pending = null; data = null; sellPending = null;
-    if (opts.tab && ['inv', 'mon', 'gal'].includes(opts.tab)) tab = opts.tab;
+    if (opts.tab && ['inv', 'mon', 'gal', 'egg', 'cre'].includes(opts.tab)) tab = opts.tab;
+    if (typeof DigCreatures !== 'undefined') DigCreatures.setRedraw(() => { if (host && host.isConnected) _draw(); });
     _draw();
     return load();
   }
