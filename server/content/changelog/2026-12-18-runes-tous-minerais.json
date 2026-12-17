@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-18-runes-tous-minerais",
+  "ticket": 144,
+  "kind": "fix",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔮",
+  "link": "shop",
+  "audience": "registered",
+  "titles": {
+    "fr": "Runes : plus aucun autre minerai pendant l'effet",
+    "en": "Runes: no other ore during the effect",
+    "nl": "Runen: geen ander erts meer tijdens het effect",
+    "es": "Runas: ningún otro mineral durante el efecto"
+  },
+  "summaries": {
+    "fr": "Le problème des saphirs, rubis et autres minerais rares qui apparaissaient encore avec une rune active est corrigé : les 10 prochains blocs sont du matériau choisi, même le bloc affiché s'il est intact. Seuls les coffres restent possibles, sans consommer la rune.",
+    "en": "The issue where sapphires, rubies and other rare ores still appeared with an active rune is fixed: the next 10 blocks are the chosen material, even the block on screen if untouched. Only chests can still appear, without using up the rune.",
+    "nl": "Het probleem met saffieren, robijnen en ander zeldzaam erts bij een actieve rune is opgelost: de volgende 10 blokken zijn het gekozen materiaal, ook het getoonde blok als het nog heel is. Alleen kisten kunnen nog verschijnen, zonder de rune te verbruiken.",
+    "es": "Corregido el problema de zafiros, rubíes y otros minerales raros que aún aparecían con una runa activa: los 10 siguientes bloques son del material elegido, incluso el bloque en pantalla si está intacto. Solo pueden salir cofres, sin gastar la runa."
+  }
+}
