@@ -2,6 +2,105 @@
 
 Lien : https://github.com/ReC82/Dig/issues/93 — branche `feature/93-souvenirs-doublons-echanges`.
 
+## 17/12/2026 — GO du propriétaire : échanges de cartes entre joueurs (recette privée à deux comptes)
+
+**Ticket :** #93 — [P1] Souvenirs d'événements — doublons en inventaire et échanges sécurisés entre joueurs — https://github.com/ReC82/Dig/issues/93
+**Commentaire traité :** https://github.com/ReC82/Dig/issues/93#issuecomment-7804557931 (propriétaire, 17/12 12:32 heure de Bruxelles)
+
+### 1. État réel
+
+**Déployé en production (SHA `0bf0f1e`, 17/12 13:37 heure de Bruxelles) — en attente de recette privée.** Les échanges sont **fermés au public** et
+**aucun compte n'est encore ouvert** : la recette commence quand tu mets deux comptes dans 🧪 Avant-premières (étapes au § 6).
+Classement : **Après lancement** (fonctionnalité nouvelle, rien de bloquant pour le MVP).
+
+### 2. Audit du moteur #93 existant (réutilisé, pas réécrit)
+
+Déjà en production depuis le 09/11 (`dc8cf1e`), derrière `trades_enabled = 0` : réservation de l'exemplaire offert à la
+proposition, acceptation atomique revérifiée (propriété, réservation, statut, version), double clic / rejeu idempotent
+(`requestId`), version périmée refusée, auto-échange et même type refusés, dernier exemplaire jamais cédé, expiration 48 h,
+refus / annulation qui libèrent, contre-proposition, désactivation qui libère tout, retour arrière admin d'un échange conclu,
+audit d'intégrité, conditions 7 jours / 500 blocs validés / pas de suspension / 5 propositions en attente / 10 échanges sur 24 h.
+Bonus #81 : un par **type** possédé (`souvenirEffects.forPlayer` lit `souvenirInventory.quantities`) ; un type reçu compte comme
+possédé (pas de « première découverte » ajoutée, aucun nouveau tirage de première découverte). Ce moteur est conservé tel quel.
+
+Trouvé à compléter : pas d'accès par compte (recette privée impossible), pas d'arrêt d'urgence distinct, aucun événement de
+test exclu, aucune notification, aucune recherche de joueur, réponses sans nom ni image, aucune interface joueur ni admin.
+
+### 3. Ce qui a été ajouté
+
+| Demande | Réalisation |
+|---|---|
+| Recette privée deux comptes avant l'activation publique distincte | Avant-première **« souvenir_trades »** (cadre #131) : en privé/pilote, échanges **RÉELS** (vrais doubles, moteur #93) mais **seulement entre comptes listés, des deux côtés**. Public = réglage séparé `trades_enabled`, bouton « 🌍 Ouvrir à tous » qui exige **« GO » tapé** (refusé côté serveur sans). Compte retiré de la liste → ses propositions sont fermées et les doubles libérés. |
+| Arrêt d'urgence | Réglage `trades_stop` : bloque tout (public et avant-première), ferme toutes les propositions en attente et libère leurs doubles ; reprise = confirmation. Bouton dans la carte admin. |
+| Cartes mensuelles authentiques, archives comprises | Seuls les exemplaires tirés par le serveur (`souvenir_copies`, origine « double ») d'un événement mensuel **public**, en cours ou terminé. Refusés : événement de test, objet de la semaine, trophée, identifiant inconnu (aucune monnaie, matériau ni pioche n'est un type échangeable). Pas de marché (#124). |
+| Jamais le dernier exemplaire | Inchangé : échangeable = quantité − 1 − réservés. |
+| UI Collection → Échanges | Onglet **🔄 Échanges** (affiché seulement si le serveur l'ouvre au compte) : mes doubles (×N, échangeables, réservés), recherche par début de pseudo (comptes ayant accès), doubles échangeables du joueur choisi avec « ✨ Nouveau pour toi » / « Tu en as ×N », choix 1 contre 1, résumé, envoi ; sous-onglets **Reçues** (accepter / refuser / contre-proposer), **Envoyées** (annuler), **Historique** (statut et date). Conditions non remplies expliquées (ex. « 302 / 500 blocs validés minés »). FR/EN/NL/ES (+ nom d'onglet IT). |
+| Contre-proposition si le moteur est fiable | Gardée et durcie : tout-ou-rien (si la nouvelle proposition est refusée, l'échange initial reste en attente, rien n'est libéré) et rejouable (même `requestId` → même contre-proposition). Le destinataire offre le souvenir demandé et choisit ce qu'il veut parmi les doubles de l'auteur. |
+| Notifications persistantes | Table `souvenir_trade_notices` (écrite dans la transaction de l'action) : reçue, contre-proposition, acceptée, refusée, annulée, expirée, fermée, échouée, retour arrière admin. Le jeu les relit à la connexion et toutes les 2 min : message + historique 🔔 (une seule fois chacune), pastille sur l'onglet ; ouvrir l'onglet les marque lues. |
+| Transactions, réservation, concurrence, rejeu, multi-session | Inchangé (moteur #93) + même proposition déjà en attente refusée (`duplicate_pending`) ; deux acceptations simultanées → un seul transfert (testé). |
+| Audit admin et arrêt d'urgence | Carte **✨ Micro-bonus → 🔄 Échanges de souvenirs** : état (fermé / recette privée avec les comptes / ouvert / arrêt), arrêt d'urgence, ouverture GO, conditions anti-abus (durcir direct, **assouplir = confirmation**, aussi côté serveur), comptes remplissant les conditions, compteurs 24 h / 7 j / total, 60 derniers échanges avec **retour arrière** d'un échange conclu (les deux joueurs sont prévenus), journal des exemplaires. |
+| Chances des doubles, plafond, bonus unique par type | Inchangés (aucun code de tirage modifié). |
+
+Fichiers : `server/souvenirInventory.js`, `server/index.js` (routes), `server/previews.js` (avant-première), `server/playerAdmin.js` (libellé),
+`public/js/trades.js` + `public/css/trades.css` (nouveaux), `public/js/main.js`, `public/js/previews.js`, `public/index.html`, `public/js/i18n.js`,
+`i18n/it.json` + `public/js/locales/it.js`, `public/admin/souvenir-trades-admin.js` (nouveau), `public/admin/index.html`, `public/admin/admin.js`,
+`test/souvenir-trades-go-93.test.js` (nouveau, 11 tests), `test/souvenir-trades-93.test.js` (adapté).
+
+Routes joueur : `GET /api/souvenirs/trades/access` (jamais d'erreur), `GET /api/souvenirs/trades`, `GET /api/souvenirs/trades/players?q=`,
+`GET /api/souvenirs/trades/players/:pseudo`, `POST /api/souvenirs/trades`, `POST …/:id/accept|decline|cancel|counter`,
+`POST /api/souvenirs/trades/notices/seen`. Admin : `GET /api/admin/souvenirs/trades`, `PUT /api/admin/souvenirs/settings` (GO pour l'ouverture publique).
+Migration : une table ajoutée (`souvenir_trade_notices`) et un réglage (`trades_stop = 0`), en ajout seul.
+
+### 4. SHA et procédure de test technique
+
+- Branche `feature/93-souvenirs-doublons-echanges`, commit `ee78e03` ; **develop `0bf0f1e`**.
+- `npm test -- test/souvenir-trades-go-93.test.js test/souvenir-trades-93.test.js` → 11 + 12 tests.
+
+### 5. Vérifications
+
+- `HOME=$(mktemp -d) npm test` (sans fichier de clé IA) sur la branche : **1505/1505**. Release `0bf0f1e` : **1505/1505** (`npm test` complet sur le SHA exact) ; GitHub Actions `develop` 0bf0f1e : **success** (https://github.com/ReC82/Dig/actions/runs/50051154637), branche ee78e03 : success.
+- `node scripts/check-player-changelog.js` : 42 entrées valides.
+- Navigateur (Chromium, serveur de test port 3101, base jetable) : deux comptes pilotes ; A (390×844) cherche « bob », choisit la carte voulue et son double, envoie → « Proposition envoyée » ; B (1280×900) reçoit à la connexion le message « alice93 te propose un échange de souvenirs », l'onglet s'ouvre sur **Reçues (1)**, accepte → « Échange conclu ! », dégâts « 1,01✨ » (bonus du nouveau type) ; A voit la pastille et l'historique « conclu ». Carte admin : état « RECETTE PRIVÉE … alice93, bob93 », échange listé avec retour arrière. Seule erreur console : `/api/pvp/state` 404 (duels OFF dans la base jetable, normal).
+- Copie de la base de production : démarrage en mode production (port 3122) : santé OK, version `1.0.0+0bf0f1e` ; empreintes (lignes + hachage) de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, `souvenir_copies`, `monthly_event_finds`, `souvenir_trades` **identiques** avant/après ; seuls ajouts : table `souvenir_trade_notices` (vide) et réglage `trades_stop = 0` ; avant-première « souvenir_trades » absente = OFF. Copie supprimée.
+- **Données joueurs** : rien supprimé ni réécrit ; les 3 doubles existants (2 joueurs) restent où ils sont ; aucun échange possible tant que tu n'ouvres pas l'avant-première.
+
+### 6. Déploiement et recette
+
+- **Déployé `0bf0f1e`** le 17/12 à 13:37 (Bruxelles) par `scripts/deploy.sh` de la release, après avoir **attendu 7 min sans génération d'icônes** (l'Atelier IA était utilisé à 13:25–13:29 ; un redémarrage aurait coupé une image payante).
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261217-133703-pre-deploy-0bf0f1e.sqlite`.
+- Après : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+0bf0f1e` ; journal sans erreur nouvelle ; `quick_check` ok ; empreintes = sauvegarde sauf `user_saves` / `season_rankings` / `player_click_tracking` d'un compte en train de jouer (version de sauvegarde 24850 → 24851, pièces et profondeur identiques : progression normale) ; `GET /api/souvenirs/trades/access` → fermé ; Chromium production 390 et 1280 : onglet Échanges masqué (invité), aucune erreur JavaScript.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 8221e98` + redémarrage (la table ajoutée reste, inutilisée).
+- GitHub Actions `main` 0bf0f1e : en cours au moment du rapport (develop et branche : success).
+
+**Recette privée à faire (deux comptes) :**
+1. Panel → 🧪 **Avant-premières** → « Échanges de souvenirs entre joueurs » → mode **pilote**, accès privé `lody`, pilote : ton 2e compte → Enregistrer.
+2. Les DEUX comptes doivent remplir les conditions actuelles (**≥ 7 jours, ≥ 500 blocs validés minés, pas de suspension**) et avoir chacun **au moins un double** pour conclure un 1 contre 1. Aujourd'hui en production : `lody` a 2 doubles du *Pull qui gratte* ; un seul autre compte a un double (*Lettre au Père Noël*). Sans double, le 2e compte peut seulement recevoir, refuser ou voir l'historique.
+3. Avec `lody` : Collection → **🔄 Échanges** → tape le début du pseudo du 2e compte → choisis la carte voulue puis ton double → **Envoyer**. Attendu : « Proposition envoyée », onglet Envoyées (1), ton double « 1 réservé ».
+4. Avec le 2e compte (autre appareil) : message « lody te propose un échange… » + 🔔 ; Collection → 🔄 Échanges → **Reçues** → Accepter (ou Refuser / Contre-proposer). Attendu : « Échange conclu ! », la carte reçue apparaît dans Événements (et son bonus s'il est nouveau) ; `lody` est prévenu.
+5. Essais de sûreté : double clic sur Accepter, deux onglets, Refuser puis Annuler, attendre l'expiration — jamais de double transfert, jamais de perte, le dernier exemplaire reste.
+6. Admin ✨ Micro-bonus → 🔄 Échanges : l'échange apparaît ; « Retour arrière » rend chaque carte ; « Arrêt d'urgence » ferme tout et libère les doubles.
+7. **Ouverture publique** : décision séparée (bouton « 🌍 Ouvrir les échanges à tous », taper GO), puis annonce depuis 📰 Actualités → Type.
+
+### 7. Choix techniques faits seul
+
+- Recette par le cadre des avant-premières #131 (comme #132/#134) plutôt qu'une liste propre ; **exception assumée au bac à sable** : un échange de test n'aurait rien prouvé sur le vrai moteur, donc échanges réels mais limités aux comptes listés et annulables par l'admin.
+- Événements de **test** exclus des échanges (une carte « authentique » vient d'un mois publié).
+- Ouverture publique : « GO » exigé par le serveur en plus de la confirmation ; assouplir une condition anti-abus exige une confirmation (consigne « ne pas assouplir sans décision »).
+- Notifications stockées côté serveur (le journal #26 est local au navigateur) ; une seule livraison par notification (clé `trade-notice-<id>`).
+- Pas d'entrée de changelog joueur : rien de trouvable par les joueurs tant que l'ouverture publique n'est pas décidée.
+
+### 8. Décisions demandées au propriétaire
+
+1. **Conditions anti-abus pour la bêta** (inchangées, à ton choix) : en production, **3 comptes sur 8** remplissent ≥ 7 j + ≥ 500 blocs validés, et **2** ont un double échangeable. Options : (a) garder 7 j / 500 blocs / 10 par 24 h / 48 h — **recommandé** pour l'ouverture publique (anti-multicomptes) ; (b) baisser à 200 blocs pendant la bêta pour que plus de testeurs puissent essayer. Rien n'est assoupli sans ta réponse.
+2. **Deuxième compte de recette** : lequel mettre en pilote ? S'il n'a ni 500 blocs ni double, il pourra seulement recevoir / refuser ; une vraie acceptation 1 contre 1 demande un double des deux côtés (aucun double n'est créé artificiellement).
+3. **Ouverture publique** : après ta recette, GO écrit + bouton « Ouvrir à tous ».
+
+### 9. Reste à faire
+
+- Observation hors ticket : la vérification de sujet de l'Atelier d'icônes échoue (`gpt-5-mini` retiré par OpenAI, erreur 404 dans `icon_studio_events` à 13:29) ; l'image est quand même générée. À traiter dans le ticket de l'Atelier.
+- Ta recette privée, puis la décision d'ouverture publique (et l'annonce Actualités à ce moment-là).
+- UX « cartes à collectionner » (ticket dédié #137) : l'onglet utilise des mini-cartes simples, à harmoniser sans dépendance bloquante.
+
 ## 06/12/2026 — Règle ferme du 05/12 : doubles réservés aux souvenirs du MOIS, objets de la semaine uniques
 
 **Ticket :** #93 — [P1] Souvenirs d'événements — doublons en inventaire et échanges sécurisés entre joueurs — https://github.com/ReC82/Dig/issues/93
