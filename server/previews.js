@@ -75,6 +75,16 @@ const FEATURES = {
     ownEntry: true,
     description: 'Le joueur vend volontairement des matériaux de son inventaire au jeu (barème 🎅 Monuments → 💰 Revente). Exige aussi l\'inventaire. Pièces RÉELLES seulement si inventaire ET vente sont publics ; sinon ventes de TEST sans pièce.',
   },
+  // #134 (GO du propriétaire du 17/12/2026) : boutique communautaire des matériaux. Stock commun alimenté UNIQUEMENT
+  // par les ventes au jeu ; achat en pièces → inventaire personnel. Exige aussi l'inventaire. Achats RÉELS seulement si
+  // inventaire ET boutique sont publics ; sinon achats de TEST (stock commun de test, aucune pièce débitée).
+  material_shop: {
+    label: 'Boutique communautaire des matériaux (achat en pièces)',
+    ticket: 134,
+    items: 'block',
+    ownEntry: true,
+    description: 'Le joueur achète en pièces des matériaux au stock commun, alimenté seulement par les ventes des joueurs (Boutique → 🧱 Matériaux). Prix 🎅 Monuments → 💰 Revente. Exige aussi l\'inventaire. Achats RÉELS seulement si inventaire ET boutique sont publics ; sinon achats de TEST.',
+  },
   // #93 : échanges de souvenirs mensuels entre joueurs (GO du propriétaire du 17/12/2026). Recette privée à deux comptes
   // AVANT l'ouverture publique (réglage séparé « trades_enabled », admin ✨ Micro-bonus → 🔄 Échanges). Exception à la
   // règle du bac à sable : en private/pilot, les échanges sont RÉELS (moteur #93, vrais doubles), mais seulement entre

@@ -3859,8 +3859,13 @@
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label>Barème par défaut (% de la récompense de base)<br><input type="number" id="ms-pct" min="0.01" max="50" step="0.01" style="width:7em"></label>
         <label>Plafond de pièces par joueur sur 24 h (vide = aucun)<br><input type="number" id="ms-cap" min="0.01" step="0.01" style="width:10em" placeholder="aucun"></label>
+        <label>🧱 Boutique : prix d'ACHAT par défaut (% de la récompense de base, &gt; % de vente)<br><input type="number" id="ms-buy-pct" min="0.01" max="1000" step="0.01" style="width:7em"></label>
+        <label>🧱 Limite d'achat par joueur et par matériau sur 24 h (vide = aucune)<br><input type="number" id="ms-buy-cap" min="1" step="1" style="width:8em" placeholder="aucune"></label>
       </div>
-      <div style="overflow-x:auto"><table><thead><tr><th>Matériau</th><th>Rareté</th><th>Récompense de base</th><th>Prix barème</th><th>Prix propre (pièces, vide = barème)</th><th>En vente</th><th>Prix appliqué</th></tr></thead><tbody id="ms-prices"></tbody></table></div>
+      <!-- #134 (17/12) : boutique communautaire — stock commun alimenté UNIQUEMENT par les ventes ; drapeau « material_shop » -->
+      <p id="ms-shop-status" class="contest-banner"></p>
+      <p id="ms-shop-pool" class="muted" style="font-size:0.85rem"></p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Matériau</th><th>Rareté</th><th>Récompense de base</th><th>Prix barème</th><th>Prix propre (pièces, vide = barème)</th><th>En vente</th><th>Prix appliqué</th><th>Achat barème</th><th>Achat propre (pièces, vide = barème)</th><th>En boutique</th><th>Achat appliqué · stock commun</th></tr></thead><tbody id="ms-prices"></tbody></table></div>
       <p id="ms-msg" class="hidden"></p>
       <button type="button" class="btn btn-primary" id="ms-save">Enregistrer le barème</button>
       <details class="mb-fold"><summary>Dernières ventes (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Matériau</th><th>Qté</th><th>Prix unit.</th><th>Total</th><th>Stock après</th></tr></thead><tbody id="ms-recent"></tbody></table></div></details>

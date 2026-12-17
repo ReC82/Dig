@@ -47,7 +47,7 @@ function realPlayer(stock = { pierre: 50, diamant: 2 }) {
 }
 
 test.before(() => {
-  db.initDb(); blockCatalog.init(); badges.init(); previews.init(); monuments.init(); sale.init();
+  db.initDb(); blockCatalog.init(); badges.init(); previews.init(); monuments.init(); sale.init(); require('../server/materialShop').init();   // boutique communautaire (#134, 17/12) : la vente alimente le stock commun
 });
 
 test('barème par défaut : 2 % de la récompense de base, au centime, coffres et festifs exclus ; validations admin', () => {

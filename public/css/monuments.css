@@ -80,3 +80,4 @@
   .inv-list.can-sell .inv-row { grid-template-columns: 24px minmax(0, 1fr) 3.6em 4.4em; }
   .inv-list.can-sell .inv-rar { display: none; }
 }
+.mon-line .matshop-shortcut { grid-column: 2 / -1; justify-self: start; margin-top: 2px; }   /* #134 : raccourci boutique */
