@@ -1,0 +1,657 @@
+'use strict';
+/**
+ * village.js — « Mon village » : terrain personnel permanent, parcelles, placement et construction (#136, MVP).
+ *
+ * GO du propriétaire du 17/12/2026 (corps du ticket + commentaires du même jour) :
+ *   - aucun terrain gratuit : écran d'acquisition (recette, stock, manquants, progression) puis ACHAT explicite
+ *     du terrain ; ensuite la MAISON principale est obligatoire (coût distinct, sur la première parcelle) avant
+ *     les extensions et les autres bâtiments. Progression : none → house_required → developing ;
+ *   - toutes les recettes (terrain, extensions, bâtiments) acceptent librement matériaux (#132) + pièces + gemmes +
+ *     fragments, quantités réglables dans le panel ; manquants affichés ; confirmation ; transaction atomique et
+ *     idempotente (clé de requête), contrôle de la main de jeu (#35), journal en ajout seul ;
+ *   - placement contrôlé par le serveur (géométrie partagée public/js/villageGrid.js), collisions et limites,
+ *     déplacement gratuit avec contrôle de révision (une vue périmée ne déplace rien) ;
+ *   - village permanent entre saisons : rien ici n'est lié à une saison ; les pièces dépensées sont celles de la
+ *     saison en cours, les matériaux viennent de l'inventaire permanent ;
+ *   - catalogue évolutif (maison, entrepôt, atelier, forge, incubateur, ferme, refuge, expéditions, décorations) :
+ *     MVP = maison + quelques bâtiments de test SANS effet de jeu ; incubateur (#135) et forge « bientôt » ;
+ *     agriculture (commentaire du 17/12 12:35) anticipée par le type `farm` et les colonnes `meta`/`state`/`level` ;
+ *   - drapeau indépendant `village` (#131) : OFF = 404 ; privé/pilote = bac à sable (stock de TEST, aucune monnaie
+ *     débitée, jamais converti en réel) ; public = réel. Décision du propriétaire du 17/12 11:41 : activé pour tous
+ *     les inscrits après tests (appliquée une fois, seulement si le drapeau n'a jamais été touché dans le panel).
+ * Aucune image générée, aucune dépense : pictogrammes et formes dessinées côté client.
+ */
+
+const db        = require('./db');
+const previews  = require('./previews');
+const monuments = require('./monuments');
+const Wallet    = require('./wallet');
+const Grid      = require('../public/js/villageGrid');
+
+const conn = () => db.getDb();
+const KEY = 'village';
+const INV_KEY = monuments.INV_KEY;
+const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
+const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'decoration', 'other'];
+const STATUSES = ['active', 'soon', 'hidden'];
+const LANGS = ['fr', 'en', 'nl', 'es'];
+const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
+
+class VillageError extends Error {
+  constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
+}
+
+/**
+ * Barème PROVISOIRE (hypothèses de conception du propriétaire, à arbitrer avec l'audit #129) : pièces + matériaux
+ * courants pour l'accès initial, aucune gemme ni aucun fragment au départ. Tout est modifiable dans le panel.
+ */
+const DEFAULT_SETTINGS = {
+  parcelSize: 4, gridParcels: 7, maxParcels: 9, parcelGrowth: 1.5, longPressMs: 1000,
+  landRecipe:   { coins: 5000, gems: 0, fragments: 0, materials: { pierre: 40, gres: 25, charbon: 10 } },
+  parcelRecipe: { coins: 8000, gems: 0, fragments: 0, materials: { pierre: 40, gres: 20, granite: 15 } },
+};
+
+const N = (fr, en, nl, es) => ({ fr, en, nl, es });
+/** Catalogue initial (inséré une fois, jamais réécrit ensuite : le panel fait foi). */
+const DEFAULT_CATALOG = [
+  { id: 'maison', kind: 'house', w: 4, h: 4, maxCount: 1, status: 'active', sort: 10, icon: '🏠', color: '#c0703a',
+    names: N('Maison principale', 'Main house', 'Hoofdhuis', 'Casa principal'),
+    descriptions: N('Le cœur de ton village. Obligatoire avant tout le reste.', 'The heart of your village. Required before anything else.',
+      'Het hart van je dorp. Verplicht vóór al de rest.', 'El corazón de tu aldea. Obligatoria antes que todo lo demás.'),
+    recipe: { coins: 8000, gems: 0, fragments: 0, materials: { pierre: 60, granite: 30, minerai_fer: 15 } } },
+  { id: 'entrepot', kind: 'storage', w: 3, h: 3, maxCount: 2, status: 'active', sort: 20, icon: '📦', color: '#8a6a3c',
+    names: N('Entrepôt', 'Storehouse', 'Opslagplaats', 'Almacén'),
+    descriptions: N('Bâtiment de test, sans effet de jeu pour l\'instant.', 'Test building, no gameplay effect yet.',
+      'Testgebouw, nog zonder spelfunctie.', 'Edificio de prueba, aún sin efecto en el juego.'),
+    recipe: { coins: 4000, gems: 0, fragments: 0, materials: { pierre: 30, gres: 20, minerai_fer: 5 } } },
+  { id: 'atelier', kind: 'workshop', w: 3, h: 3, maxCount: 1, status: 'active', sort: 30, icon: '🔨', color: '#6d7a8c',
+    names: N('Atelier', 'Workshop', 'Werkplaats', 'Taller'),
+    descriptions: N('Bâtiment de test, sans effet de jeu pour l\'instant.', 'Test building, no gameplay effect yet.',
+      'Testgebouw, nog zonder spelfunctie.', 'Edificio de prueba, aún sin efecto en el juego.'),
+    recipe: { coins: 5000, gems: 0, fragments: 0, materials: { granite: 25, charbon: 10, minerai_fer: 5 } } },
+  { id: 'champ', kind: 'farm', w: 2, h: 2, maxCount: 4, status: 'active', sort: 40, icon: '🌱', color: '#6b8e23',
+    names: N('Parcelle cultivable', 'Farm plot', 'Akker', 'Parcela de cultivo'),
+    descriptions: N('Les cultures arriveront plus tard : pour l\'instant, elle décore ton village.', 'Crops will come later: for now it decorates your village.',
+      'Gewassen komen later: voorlopig siert ze je dorp.', 'Los cultivos llegarán más tarde: por ahora decora tu aldea.'),
+    recipe: { coins: 1500, gems: 0, fragments: 0, materials: { terre_meuble: 10, argile: 5 } }, meta: { future: 'crops' } },
+  { id: 'fontaine', kind: 'decoration', w: 2, h: 2, maxCount: 3, status: 'active', sort: 50, icon: '⛲', color: '#5b8fb9',
+    names: N('Fontaine', 'Fountain', 'Fontein', 'Fuente'),
+    descriptions: N('Décoration, sans effet de jeu.', 'Decoration, no gameplay effect.', 'Decoratie, zonder spelfunctie.', 'Decoración, sin efecto en el juego.'),
+    recipe: { coins: 2000, gems: 0, fragments: 0, materials: { pierre: 20, quartz: 2 } } },
+  { id: 'forge', kind: 'forge', w: 3, h: 3, maxCount: 1, status: 'soon', sort: 60, icon: '⚒️', color: '#8b3a3a',
+    names: N('Forge', 'Forge', 'Smederij', 'Forja'),
+    descriptions: N('Bientôt.', 'Coming soon.', 'Binnenkort.', 'Próximamente.'),
+    recipe: { coins: 10000, gems: 0, fragments: 0, materials: { granite: 40, minerai_fer: 30, charbon: 30 } } },
+  { id: 'incubateur', kind: 'incubator', w: 3, h: 3, maxCount: 1, status: 'soon', sort: 70, icon: '🥚', color: '#9b7bb8',
+    names: N('Incubateur', 'Incubator', 'Broedmachine', 'Incubadora'),
+    descriptions: N('Bientôt.', 'Coming soon.', 'Binnenkort.', 'Próximamente.'),
+    recipe: { coins: 12000, gems: 0, fragments: 2, materials: { quartz: 10, obsidienne: 10 } } },
+];
+
+// ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
+
+function init() {
+  conn().exec(`
+    CREATE TABLE IF NOT EXISTS village_settings (
+      id             INTEGER PRIMARY KEY CHECK (id = 1),
+      parcel_size    INTEGER NOT NULL,
+      grid_parcels   INTEGER NOT NULL,
+      max_parcels    INTEGER NOT NULL,
+      parcel_growth  REAL    NOT NULL,
+      long_press_ms  INTEGER NOT NULL,
+      land_recipe    TEXT    NOT NULL,
+      parcel_recipe  TEXT    NOT NULL,
+      updated_at     TEXT    NOT NULL DEFAULT (datetime('now')),
+      updated_by     TEXT
+    );
+    CREATE TABLE IF NOT EXISTS village_catalog (
+      id           TEXT    PRIMARY KEY,
+      kind         TEXT    NOT NULL,
+      w            INTEGER NOT NULL CHECK (w >= 1),
+      h            INTEGER NOT NULL CHECK (h >= 1),
+      max_count    INTEGER NOT NULL DEFAULT 0,
+      status       TEXT    NOT NULL DEFAULT 'active',
+      sort         INTEGER NOT NULL DEFAULT 100,
+      icon         TEXT,
+      color        TEXT,
+      image        TEXT,
+      names        TEXT    NOT NULL,
+      descriptions TEXT,
+      recipe       TEXT    NOT NULL,
+      meta         TEXT,
+      updated_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+      updated_by   TEXT
+    );
+    CREATE TABLE IF NOT EXISTS village_plots (
+      scope       TEXT    NOT NULL CHECK (scope IN ('sandbox', 'real')),
+      user_id     INTEGER NOT NULL,
+      rev         INTEGER NOT NULL DEFAULT 1,
+      created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      updated_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (scope, user_id)
+    );
+    CREATE TABLE IF NOT EXISTS village_parcels (
+      scope       TEXT    NOT NULL,
+      user_id     INTEGER NOT NULL,
+      px          INTEGER NOT NULL,
+      py          INTEGER NOT NULL,
+      ordinal     INTEGER NOT NULL,
+      acquired_at TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (scope, user_id, px, py)
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_village_parcels_ord ON village_parcels (scope, user_id, ordinal);
+    CREATE TABLE IF NOT EXISTS village_buildings (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      scope      TEXT    NOT NULL,
+      user_id    INTEGER NOT NULL,
+      type       TEXT    NOT NULL,
+      x          INTEGER NOT NULL,
+      y          INTEGER NOT NULL,
+      w          INTEGER NOT NULL,
+      h          INTEGER NOT NULL,
+      level      INTEGER NOT NULL DEFAULT 1,
+      state      TEXT,
+      built_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+      moved_at   TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_village_buildings_user ON village_buildings (scope, user_id);
+    CREATE TABLE IF NOT EXISTS village_ops (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      scope       TEXT    NOT NULL,
+      user_id     INTEGER NOT NULL,
+      kind        TEXT    NOT NULL,
+      request_id  TEXT    NOT NULL,
+      payload     TEXT,
+      cost        TEXT,
+      result      TEXT,
+      rev_after   INTEGER,
+      created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_village_ops_req ON village_ops (scope, user_id, request_id);
+    CREATE INDEX IF NOT EXISTS idx_village_ops_user ON village_ops (scope, user_id, id);
+    CREATE TRIGGER IF NOT EXISTS trg_village_ops_no_update BEFORE UPDATE ON village_ops
+      BEGIN SELECT RAISE(ABORT, 'village_ops est en ajout seul (#136)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_village_ops_real_no_delete BEFORE DELETE ON village_ops
+      WHEN old.scope = 'real'
+      BEGIN SELECT RAISE(ABORT, 'Journal réel du village en ajout seul (#136) : seul le bac à sable se réinitialise'); END;
+    CREATE TABLE IF NOT EXISTS village_audit (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      action     TEXT NOT NULL,
+      details    TEXT,
+      actor      TEXT
+    );
+    CREATE TRIGGER IF NOT EXISTS trg_village_audit_no_update BEFORE UPDATE ON village_audit
+      BEGIN SELECT RAISE(ABORT, 'village_audit est en ajout seul (#136)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_village_audit_no_delete BEFORE DELETE ON village_audit
+      BEGIN SELECT RAISE(ABORT, 'village_audit est en ajout seul (#136)'); END;
+  `);
+  const s = DEFAULT_SETTINGS;
+  conn().prepare(`INSERT OR IGNORE INTO village_settings (id, parcel_size, grid_parcels, max_parcels, parcel_growth, long_press_ms, land_recipe, parcel_recipe)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?)`).run(s.parcelSize, s.gridParcels, s.maxParcels, s.parcelGrowth, s.longPressMs, JSON.stringify(s.landRecipe), JSON.stringify(s.parcelRecipe));
+  const ins = conn().prepare(`INSERT OR IGNORE INTO village_catalog (id, kind, w, h, max_count, status, sort, icon, color, names, descriptions, recipe, meta, updated_by)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'catalogue initial #136')`);
+  for (const c of DEFAULT_CATALOG) {
+    ins.run(c.id, c.kind, c.w, c.h, c.maxCount, c.status, c.sort, c.icon, c.color, JSON.stringify(c.names), JSON.stringify(c.descriptions), JSON.stringify(c.recipe), c.meta ? JSON.stringify(c.meta) : null);
+  }
+  previews.registerSandboxHook(KEY, {
+    count: uid => _sandboxRows(uid, 'count'),
+    reset: uid => _sandboxRows(uid, 'delete'),
+  });
+}
+
+function _sandboxRows(uid, mode) {
+  let n = 0;
+  for (const t of ['village_ops', 'village_buildings', 'village_parcels', 'village_plots']) {
+    const where = uid === previews.SHARED ? "scope = 'sandbox'" : "scope = 'sandbox' AND user_id = ?";
+    const args = uid === previews.SHARED ? [] : [uid];
+    n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${where}`).get(...args).n
+      : conn().prepare(`DELETE FROM ${t} WHERE ${where}`).run(...args).changes;
+  }
+  return n;
+}
+
+const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
+function _audit(action, details, actor) {
+  conn().prepare('INSERT INTO village_audit (action, details, actor) VALUES (?, ?, ?)').run(action, details == null ? null : JSON.stringify(details), actor ?? null);
+}
+
+// ── Décision du propriétaire (une fois) ─────────────────────────────────────────
+
+const OWNER_DECISIONS = [
+  { id: 'issue136-village-beta-public-2026-12-17',
+    note: 'Décision du propriétaire du 17/12/2026 11:41 (#136) : après tests techniques verts, déployer ET activer Mon village pour tous les testeurs inscrits (bêta), barème provisoire réglable' },
+];
+
+function applyOwnerDecisions(list = OWNER_DECISIONS) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
+  const out = [];
+  for (const d of list) {
+    try {
+      const r = db.runTransaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const s = previews.settings(KEY);
+        let done;
+        if (s.updatedAt == null && s.mode === 'off') {
+          previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
+          done = { [KEY]: 'public' };
+        } else done = { [KEY]: `inchangé (${s.mode})` };
+        _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
+        c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'previews_village', null, JSON.stringify(done), 'applied');
+        return { id: d.id, done };
+      });
+      if (r) { console.log(`[village] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[village] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, error: err.message });
+    }
+  }
+  return out;
+}
+
+// ── Réglages et catalogue ──────────────────────────────────────────────────────
+
+function _normRecipe(r) {
+  const o = r && typeof r === 'object' ? r : {};
+  const mats = {};
+  for (const [k, v] of Object.entries(o.materials || {})) if (Number(v) > 0) mats[k] = Number(v);
+  return { coins: Number(o.coins) || 0, gems: Number(o.gems) || 0, fragments: Number(o.fragments) || 0, materials: mats };
+}
+
+function settings() {
+  const r = conn().prepare('SELECT * FROM village_settings WHERE id = 1').get();
+  if (!r) return { ...DEFAULT_SETTINGS, updatedAt: null, updatedBy: null };
+  return { parcelSize: r.parcel_size, gridParcels: r.grid_parcels, maxParcels: r.max_parcels, parcelGrowth: r.parcel_growth, longPressMs: r.long_press_ms,
+    landRecipe: _normRecipe(_json(r.land_recipe, {})), parcelRecipe: _normRecipe(_json(r.parcel_recipe, {})), updatedAt: r.updated_at, updatedBy: r.updated_by };
+}
+
+function _catRow(r) {
+  return { id: r.id, kind: r.kind, w: r.w, h: r.h, maxCount: r.max_count, status: r.status, sort: r.sort, icon: r.icon, color: r.color, image: r.image,
+    names: _json(r.names, {}), descriptions: _json(r.descriptions, {}), recipe: _normRecipe(_json(r.recipe, {})), meta: _json(r.meta, null),
+    updatedAt: r.updated_at, updatedBy: r.updated_by };
+}
+function catalog({ includeHidden = true } = {}) {
+  return conn().prepare('SELECT * FROM village_catalog ORDER BY sort, id').all().map(_catRow).filter(c => includeHidden || c.status !== 'hidden');
+}
+const _type = id => { const r = conn().prepare('SELECT * FROM village_catalog WHERE id = ?').get(String(id ?? '')); return r ? _catRow(r) : null; };
+
+/** Recette validée pour le panel (refus explicite des valeurs invalides). */
+function _checkRecipe(v, label) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new VillageError(400, `${label} : recette invalide.`, 'bad_recipe');
+  const intIn = (x, max, name) => {
+    const n = x === undefined || x === null || x === '' ? 0 : Number(x);
+    if (!Number.isSafeInteger(n) || n < 0 || n > max) throw new VillageError(400, `${label} : ${name} doit être un entier entre 0 et ${max}.`, 'bad_recipe');
+    return n;
+  };
+  const out = { coins: intIn(v.coins, MAX_COINS, 'pièces'), gems: intIn(v.gems, MAX_SMALL, 'gemmes'), fragments: intIn(v.fragments, MAX_SMALL, 'fragments'), materials: {} };
+  const mats = v.materials ?? {};
+  if (typeof mats !== 'object' || Array.isArray(mats)) throw new VillageError(400, `${label} : matériaux invalides.`, 'bad_recipe');
+  const known = monuments.materials();
+  for (const [k, q] of Object.entries(mats)) {
+    if (!known.has(k)) throw new VillageError(400, `${label} : « ${String(k).slice(0, 40)} » n'est pas un matériau de l'inventaire.`, 'bad_material');
+    const n = intIn(q, MAX_MAT_QTY, k);
+    if (n > 0) out.materials[k] = n;
+  }
+  if (Object.keys(out.materials).length > MAX_MATS) throw new VillageError(400, `${label} : ${MAX_MATS} matériaux au plus.`, 'bad_recipe');
+  return out;
+}
+
+const _realVillages = () => conn().prepare("SELECT COUNT(*) n FROM village_plots WHERE scope = 'real'").get().n;
+
+function updateSettings(input = {}, { actor = 'admin' } = {}) {
+  const before = settings();
+  return db.runTransaction(() => {
+    const next = { ...before };
+    const int = (k, min, max) => {
+      if (input[k] === undefined) return;
+      const v = Number(input[k]);
+      if (!Number.isSafeInteger(v) || v < min || v > max) throw new VillageError(400, `${k} : entier entre ${min} et ${max}.`, 'bad_setting');
+      next[k] = v;
+    };
+    int('parcelSize', 2, 8); int('gridParcels', 3, 15); int('maxParcels', 1, 225); int('longPressMs', 300, 3000);
+    if (input.parcelGrowth !== undefined) {
+      const v = Number(input.parcelGrowth);
+      if (!Number.isFinite(v) || v < 1 || v > 5) throw new VillageError(400, 'parcelGrowth : entre 1 et 5.', 'bad_setting');
+      next.parcelGrowth = Math.round(v * 100) / 100;
+    }
+    if (next.gridParcels % 2 === 0) throw new VillageError(400, 'gridParcels doit être impair (parcelle de départ au centre).', 'bad_setting');
+    if (next.maxParcels > next.gridParcels * next.gridParcels) throw new VillageError(400, 'maxParcels dépasse la grille.', 'bad_setting');
+    if ((next.parcelSize !== before.parcelSize || next.gridParcels !== before.gridParcels) && _realVillages() > 0) {
+      throw new VillageError(409, 'Taille des parcelles et de la grille verrouillées : des joueurs possèdent déjà un terrain.', 'geometry_locked');
+    }
+    if (input.landRecipe !== undefined) next.landRecipe = _checkRecipe(input.landRecipe, 'Terrain initial');
+    if (input.parcelRecipe !== undefined) next.parcelRecipe = _checkRecipe(input.parcelRecipe, 'Extension');
+    const changes = {};
+    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe']) {
+      if (JSON.stringify(next[k]) !== JSON.stringify(before[k])) changes[k] = { from: before[k], to: next[k] };
+    }
+    if (Object.keys(changes).length) {
+      conn().prepare(`UPDATE village_settings SET parcel_size = ?, grid_parcels = ?, max_parcels = ?, parcel_growth = ?, long_press_ms = ?, land_recipe = ?,
+          parcel_recipe = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
+        .run(next.parcelSize, next.gridParcels, next.maxParcels, next.parcelGrowth, next.longPressMs, JSON.stringify(next.landRecipe), JSON.stringify(next.parcelRecipe), actor);
+      _audit('settings', changes, actor);
+    }
+    return { changed: Object.keys(changes).length > 0, changes };
+  });
+}
+
+/** Ajoute (bouton « Ajouter ») ou modifie un type de bâtiment. L'empreinte d'un type déjà construit est verrouillée. */
+function saveCatalogItem(id, input = {}, { actor = 'admin' } = {}) {
+  const key = String(id ?? '');
+  if (!ID_RE.test(key)) throw new VillageError(400, 'Identifiant : minuscules, chiffres et _ (2 à 32).', 'bad_id');
+  const old = _type(key);
+  return db.runTransaction(() => {
+    const v = { ...(old ?? { kind: 'other', w: 2, h: 2, maxCount: 0, status: 'hidden', sort: 100, icon: '🏗️', color: '#888888', image: null, names: {}, descriptions: {}, recipe: _normRecipe({}), meta: null }) };
+    if (input.kind !== undefined) { if (!KINDS.includes(input.kind)) throw new VillageError(400, 'Type inconnu.', 'bad_kind'); v.kind = input.kind; }
+    for (const k of ['w', 'h']) if (input[k] !== undefined) {
+      const n = Number(input[k]);
+      if (!Number.isSafeInteger(n) || n < 1 || n > MAX_FOOT) throw new VillageError(400, `Empreinte : 1 à ${MAX_FOOT} cases.`, 'bad_footprint');
+      v[k] = n;
+    }
+    if (input.maxCount !== undefined) { const n = Number(input.maxCount); if (!Number.isSafeInteger(n) || n < 0 || n > 99) throw new VillageError(400, 'Nombre maximum : 0 (illimité) à 99.', 'bad_max'); v.maxCount = n; }
+    if (input.status !== undefined) { if (!STATUSES.includes(input.status)) throw new VillageError(400, 'Statut inconnu.', 'bad_status'); v.status = input.status; }
+    if (input.sort !== undefined) { const n = Number(input.sort); if (!Number.isSafeInteger(n) || n < 0 || n > 9999) throw new VillageError(400, 'Ordre invalide.', 'bad_sort'); v.sort = n; }
+    if (input.icon !== undefined) { const s = String(input.icon ?? '').trim(); if (!s || [...s].length > 4) throw new VillageError(400, 'Pictogramme : 1 à 4 caractères.', 'bad_icon'); v.icon = s; }
+    if (input.color !== undefined) { if (!/^#[0-9a-fA-F]{6}$/.test(String(input.color))) throw new VillageError(400, 'Couleur : #rrggbb.', 'bad_color'); v.color = String(input.color); }
+    if (input.image !== undefined) {
+      const s = input.image == null ? '' : String(input.image).trim();
+      if (s && !/^\/[A-Za-z0-9/_.-]{1,200}\.(png|webp|svg|jpg)$/.test(s)) throw new VillageError(400, 'Image : chemin d\'un fichier existant du jeu (/…png|webp|svg|jpg) ou vide.', 'bad_image');
+      v.image = s || null;
+    }
+    for (const f of ['names', 'descriptions']) if (input[f] !== undefined) {
+      const o = input[f] && typeof input[f] === 'object' ? input[f] : {};
+      const t = {};
+      for (const l of LANGS) { const s = String(o[l] ?? '').trim(); if (s.length > (f === 'names' ? 60 : 280)) throw new VillageError(400, `${f}.${l} trop long.`, 'bad_text'); if (s) t[l] = s; }
+      v[f] = t;
+    }
+    if (!v.names.fr) throw new VillageError(400, 'Nom français obligatoire.', 'bad_text');
+    if (input.recipe !== undefined) v.recipe = _checkRecipe(input.recipe, `Recette de ${key}`);
+    if (v.kind === 'house') {
+      v.maxCount = 1;
+      const st = settings();
+      if (v.w > st.parcelSize || v.h > st.parcelSize) throw new VillageError(400, `La maison doit tenir dans une parcelle (${st.parcelSize}×${st.parcelSize}).`, 'bad_footprint');
+      const other = conn().prepare("SELECT id FROM village_catalog WHERE kind = 'house' AND id != ? AND status != 'hidden'").get(key);
+      if (other && v.status !== 'hidden') throw new VillageError(409, `Une seule maison principale active (déjà : ${other.id}).`, 'house_exists');
+    }
+    if (old && (old.w !== v.w || old.h !== v.h || old.kind !== v.kind)) {
+      const used = conn().prepare("SELECT COUNT(*) n FROM village_buildings WHERE scope = 'real' AND type = ?").get(key).n;
+      if (used > 0) throw new VillageError(409, `Empreinte et type verrouillés : ${used} bâtiment(s) déjà construit(s).`, 'footprint_locked');
+    }
+    conn().prepare(`INSERT INTO village_catalog (id, kind, w, h, max_count, status, sort, icon, color, image, names, descriptions, recipe, meta, updated_by)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, w = excluded.w, h = excluded.h, max_count = excluded.max_count, status = excluded.status,
+        sort = excluded.sort, icon = excluded.icon, color = excluded.color, image = excluded.image, names = excluded.names, descriptions = excluded.descriptions,
+        recipe = excluded.recipe, updated_at = datetime('now'), updated_by = excluded.updated_by`)
+      .run(key, v.kind, v.w, v.h, v.maxCount, v.status, v.sort, v.icon, v.color, v.image, JSON.stringify(v.names), JSON.stringify(v.descriptions), JSON.stringify(v.recipe),
+        v.meta ? JSON.stringify(v.meta) : null, actor);
+    _audit(old ? 'catalog_update' : 'catalog_add', { id: key, from: old ? { ...old, updatedAt: undefined } : null, to: { ...v, updatedAt: undefined } }, actor);
+    return _type(key);
+  });
+}
+
+// ── Accès ────────────────────────────────────────────────────────────────────────
+
+/** Village réel seulement si inventaire ET village sont publics pour ce compte ; sinon bac à sable (stock de TEST). */
+function access(userId) {
+  const inv = previews.access(INV_KEY, userId);
+  const vil = previews.access(KEY, userId);
+  if (!inv.allowed || !vil.allowed) return null;
+  const sandbox = inv.sandbox || vil.sandbox;
+  return { scope: sandbox ? 'sandbox' : 'real', stockKey: sandbox ? (inv.sandbox ? INV_KEY : KEY) : INV_KEY };
+}
+function _must(userId) {
+  const a = access(userId);
+  if (!a) throw new VillageError(404, 'Fonctionnalité indisponible.', 'preview_off');
+  return a;
+}
+
+// ── État d'un village ────────────────────────────────────────────────────────────
+
+function _state(scope, userId) {
+  const plot = conn().prepare('SELECT * FROM village_plots WHERE scope = ? AND user_id = ?').get(scope, userId) ?? null;
+  const parcels = plot ? conn().prepare('SELECT px, py, ordinal, acquired_at FROM village_parcels WHERE scope = ? AND user_id = ? ORDER BY ordinal').all(scope, userId)
+    .map(r => ({ px: r.px, py: r.py, ordinal: r.ordinal, at: r.acquired_at })) : [];
+  const buildings = plot ? conn().prepare('SELECT * FROM village_buildings WHERE scope = ? AND user_id = ? ORDER BY id').all(scope, userId)
+    .map(r => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, level: r.level, builtAt: r.built_at, movedAt: r.moved_at })) : [];
+  const kinds = new Map(conn().prepare('SELECT id, kind FROM village_catalog').all().map(r => [r.id, r.kind]));
+  for (const b of buildings) b.kind = kinds.get(b.type) ?? 'other';
+  const hasHouse = buildings.some(b => b.kind === 'house');
+  const stage = !plot ? 'none' : hasHouse ? 'developing' : 'house_required';
+  return { plot, rev: plot?.rev ?? 0, parcels, buildings, stage };
+}
+
+/** Ressources du joueur : matériaux (inventaire réel ou de TEST) et, en réel, pièces/gemmes/fragments de la sauvegarde. */
+function _have(scope, userId, stockKey) {
+  const materials = monuments.stockOf(scope, userId, stockKey);
+  if (scope !== 'real') return { coins: null, gems: null, fragments: null, materials, sandbox: true };
+  const save = db.getUserSave(userId);
+  let data = null;
+  try { data = save ? JSON.parse(save.data) : null; } catch (_) { data = null; }
+  if (!data || typeof data !== 'object') return { coins: 0, gems: 0, fragments: 0, materials, noSave: true };
+  return { coins: Wallet.read(data).cents / 100, gems: _int(data.gems), fragments: _int(data.relicFragments), materials };
+}
+const _int = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+
+/** En bac à sable, les monnaies ne sont ni lues ni débitées : seules les lignes de matériaux comptent. */
+function _cmp(recipe, have) {
+  if (have.sandbox) {
+    const r = Grid.compare({ coins: 0, gems: 0, fragments: 0, materials: recipe.materials }, have);
+    return { ...r, testCurrencies: { coins: recipe.coins, gems: recipe.gems, fragments: recipe.fragments } };
+  }
+  return Grid.compare(recipe, have);
+}
+
+function nextParcelRecipe(st, count) {
+  return Grid.scaleRecipe(st.parcelRecipe, Math.max(1, count), st.parcelGrowth);   // count = nombre d'extensions déjà achetées + 1
+}
+
+/** Vue joueur complète. */
+function playerView(userId) {
+  const a = _must(userId);
+  const st = settings();
+  const s = _state(a.scope, userId);
+  const have = _have(a.scope, userId, a.stockKey);
+  const cat = catalog({ includeHidden: false });
+  const counts = {};
+  for (const b of s.buildings) counts[b.type] = (counts[b.type] ?? 0) + 1;
+  const extensions = Math.max(0, s.parcels.length - 1);
+  const nextRecipe = s.parcels.length >= st.maxParcels ? null : nextParcelRecipe(st, extensions + 1);
+  const recent = conn().prepare('SELECT id, kind, payload, cost, created_at FROM village_ops WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 10')
+    .all(a.scope, userId).map(r => ({ id: r.id, kind: r.kind, payload: _json(r.payload, null), cost: _json(r.cost, null), at: r.created_at }));
+  return {
+    scope: a.scope, sandbox: a.scope === 'sandbox', stage: s.stage, rev: s.rev,
+    config: { parcelSize: st.parcelSize, gridParcels: st.gridParcels, maxParcels: st.maxParcels, longPressMs: st.longPressMs, firstParcel: Grid.firstParcel(st.gridParcels) },
+    parcels: s.parcels, buildings: s.buildings,
+    buyable: s.stage === 'developing' && nextRecipe ? Grid.adjacentParcels(s.parcels, st.gridParcels) : [],
+    land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
+    nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1 } : null,
+    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: c.status, icon: c.icon, color: c.color, image: c.image,
+      names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have) })),
+    have: { coins: have.coins, gems: have.gems, fragments: have.fragments, materials: have.materials, noSave: !!have.noSave },
+    recent,
+  };
+}
+
+// ── Opérations (atomiques, idempotentes) ────────────────────────────────────────
+
+/**
+ * Débite une recette DANS la transaction en cours. Tout est vérifié avant le premier débit ; un manque lève
+ * `missing` (aucun effet). Réel : matériaux de l'inventaire (journal « village »), pièces au centime (#113), gemmes et
+ * fragments dans la sauvegarde (nouvelle révision) ; registre de gemmes (#49) débité aussi s'il est actif.
+ * Bac à sable : stock de TEST seulement, aucune monnaie.
+ */
+function _pay(scope, userId, stockKey, recipe, req) {
+  const have = _have(scope, userId, stockKey);
+  const cmp = _cmp(recipe, have);
+  if (!cmp.ok) throw new VillageError(409, 'Ressources insuffisantes.', 'missing', { missing: cmp.lines.filter(l => l.missing > 0) });
+  const needsSave = scope === 'real' && (recipe.coins > 0 || recipe.gems > 0 || recipe.fragments > 0);
+  let save = null, data = null;
+  if (needsSave) {
+    save = db.getUserSave(userId);
+    if (!save) throw new VillageError(404, 'Sauvegarde introuvable. Joue d\'abord quelques blocs !', 'no_save');
+    try { data = JSON.parse(save.data); } catch (_) { data = null; }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new VillageError(500, 'Sauvegarde illisible.', 'bad_save');
+  }
+  for (const [it, q] of Object.entries(recipe.materials)) monuments.adjustStock(scope, userId, it, -q, { kind: 'village', ref: req, key: stockKey });
+  const out = {};
+  if (needsSave) {
+    const w = Wallet.read(data);
+    const cost = recipe.coins * 100;
+    if (w.cents < cost) throw new VillageError(409, 'Ressources insuffisantes.', 'missing', { missing: [{ res: 'coins', need: recipe.coins, have: w.cents / 100, missing: (cost - w.cents) / 100 }] });
+    Wallet.write(data, w.cents - cost, w.sub);
+    if (recipe.gems > 0) {
+      data.gems = _int(data.gems) - recipe.gems;
+      const gemLedger = require('./gemLedger');
+      let ledgerMode = 'off';
+      try { ledgerMode = gemLedger.getMode(); } catch (_) { ledgerMode = 'off'; }
+      if (ledgerMode !== 'off') {
+        try { gemLedger.spend(userId, recipe.gems, `village:${userId}:${req}`, { reason: 'village', details: { req } }); }
+        catch (err) { if (err.code === 'insufficient' || err.code === 'no_account') throw new VillageError(409, 'Gemmes insuffisantes.', 'missing', { missing: [{ res: 'gems', need: recipe.gems, have: 0, missing: recipe.gems }] }); throw err; }
+      }
+    }
+    if (recipe.fragments > 0) data.relicFragments = _int(data.relicFragments) - recipe.fragments;
+    if (data.gems < 0 || data.relicFragments < 0) throw new VillageError(409, 'Ressources insuffisantes.', 'missing', { missing: [] });
+    out.revision = db.upsertUserSave(userId, JSON.stringify(data)).version;
+    out.coinsCents = w.cents - cost; out.gems = _int(data.gems); out.fragments = _int(data.relicFragments);
+  }
+  return out;
+}
+
+function _bump(scope, userId) {
+  conn().prepare("UPDATE village_plots SET rev = rev + 1, updated_at = datetime('now') WHERE scope = ? AND user_id = ?").run(scope, userId);
+  return conn().prepare('SELECT rev FROM village_plots WHERE scope = ? AND user_id = ?').get(scope, userId).rev;
+}
+
+/**
+ * Cadre commun : accès, clé, main de jeu (opérations payantes réelles), doublon (même clé → même résultat, sans
+ * second débit), révision attendue (vue périmée → refus), puis `fn` dans la transaction.
+ */
+function _op(userId, kind, body, { mayWrite = () => true, needsController = true } = {}, fn) {
+  const { scope, stockKey } = _must(userId);
+  const req = String(body?.requestId ?? '');
+  if (!REQ_RE.test(req)) throw new VillageError(400, 'Clé de requête invalide.', 'bad_request_id');
+  const expect = body?.expectRev;
+  if (expect !== undefined && expect !== null && !Number.isSafeInteger(expect)) throw new VillageError(400, 'Révision invalide.', 'bad_rev');
+  return db.runTransaction(() => {
+    if (scope === 'real' && needsController && !mayWrite()) throw new VillageError(409, 'Partie ouverte sur un autre appareil.', 'not_controller');
+    const dup = conn().prepare('SELECT * FROM village_ops WHERE scope = ? AND user_id = ? AND request_id = ?').get(scope, userId, req);
+    if (dup) {
+      if (dup.kind !== kind) throw new VillageError(409, 'Clé de requête déjà utilisée pour une autre action.', 'request_reused');
+      const save = scope === 'real' ? db.getUserSave(userId) : null;
+      let wallet = null;
+      if (save) { try { const d = JSON.parse(save.data); wallet = { coinsCents: Wallet.read(d).cents, gems: _int(d.gems), fragments: _int(d.relicFragments), revision: save.version }; } catch (_) { wallet = null; } }
+      return { duplicate: true, sandbox: scope === 'sandbox', kind, result: _json(dup.result, null), cost: _json(dup.cost, null), rev: dup.rev_after, wallet };
+    }
+    const s = _state(scope, userId);
+    if (expect != null && s.plot && expect !== s.rev) throw new VillageError(409, 'Ton village a changé sur un autre appareil : vue actualisée.', 'stale', { rev: s.rev });
+    const { payload, cost, result, paid } = fn({ scope, stockKey, req, state: s, st: settings() });
+    const rev = _bump(scope, userId);
+    conn().prepare('INSERT INTO village_ops (scope, user_id, kind, request_id, payload, cost, result, rev_after) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(scope, userId, kind, req, JSON.stringify(payload ?? null), cost ? JSON.stringify(cost) : null, JSON.stringify(result ?? null), rev);
+    if (scope === 'real') db.logUserEvent(userId, `village_${kind}`, { ...(payload ?? {}), cost: cost ?? null, rev });
+    const wallet = paid && paid.revision ? { coinsCents: paid.coinsCents, gems: paid.gems, fragments: paid.fragments, revision: paid.revision } : null;
+    return { duplicate: false, sandbox: scope === 'sandbox', kind, result, cost: cost ?? null, rev, wallet };
+  });
+}
+
+/** Achat du premier terrain (une seule parcelle, au centre de la grille). */
+function buyLand(userId, body = {}, opts = {}) {
+  return _op(userId, 'land', body, opts, ({ scope, stockKey, req, state, st }) => {
+    if (state.plot) throw new VillageError(409, 'Tu possèdes déjà ton terrain.', 'already_owned');
+    const paid = _pay(scope, userId, stockKey, st.landRecipe, req);
+    const f = Grid.firstParcel(st.gridParcels);
+    conn().prepare('INSERT INTO village_plots (scope, user_id, rev) VALUES (?, ?, 0)').run(scope, userId);
+    conn().prepare('INSERT INTO village_parcels (scope, user_id, px, py, ordinal) VALUES (?, ?, ?, ?, 0)').run(scope, userId, f.px, f.py);
+    return { payload: { px: f.px, py: f.py }, cost: st.landRecipe, result: { parcel: f }, paid };
+  });
+}
+
+/** Extension : une parcelle adjacente, après la maison, dans la limite du nombre de parcelles. */
+function buyParcel(userId, body = {}, opts = {}) {
+  const px = Number(body.px), py = Number(body.py);
+  if (!Number.isSafeInteger(px) || !Number.isSafeInteger(py)) throw new VillageError(400, 'Parcelle invalide.', 'bad_parcel');
+  return _op(userId, 'parcel', body, opts, ({ scope, stockKey, req, state, st }) => {
+    if (!state.plot) throw new VillageError(409, 'Achète d\'abord ton terrain.', 'no_land');
+    if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
+    if (state.parcels.length >= st.maxParcels) throw new VillageError(409, 'Nombre maximum de parcelles atteint.', 'max_parcels');
+    if (!Grid.isAdjacent(state.parcels, px, py, st.gridParcels)) throw new VillageError(409, 'Cette parcelle n\'est pas à côté de ton terrain.', 'not_adjacent');
+    const index = state.parcels.length;   // 1 = première extension
+    const recipe = nextParcelRecipe(st, index);
+    const paid = _pay(scope, userId, stockKey, recipe, req);
+    conn().prepare('INSERT INTO village_parcels (scope, user_id, px, py, ordinal) VALUES (?, ?, ?, ?, ?)').run(scope, userId, px, py, index);
+    return { payload: { px, py, index }, cost: recipe, result: { parcel: { px, py, ordinal: index } }, paid };
+  });
+}
+
+/** Construction d'un bâtiment du catalogue à la position (x, y), contrôlée ici (collisions, terrain, maison). */
+function build(userId, body = {}, opts = {}) {
+  const type = String(body.type ?? '');
+  const x = Number(body.x), y = Number(body.y);
+  if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y)) throw new VillageError(400, 'Position invalide.', 'bad_coords');
+  return _op(userId, 'build', body, opts, ({ scope, stockKey, req, state, st }) => {
+    if (!state.plot) throw new VillageError(409, 'Achète d\'abord ton terrain.', 'no_land');
+    const t = _type(type);
+    if (!t || t.status !== 'active') throw new VillageError(409, 'Ce bâtiment n\'est pas disponible.', 'unavailable');
+    if (t.kind === 'house') {
+      if (state.stage !== 'house_required') throw new VillageError(409, 'Ta maison principale est déjà construite.', 'house_exists');
+    } else if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
+    const built = state.buildings.filter(b => b.type === t.id).length;
+    if (t.maxCount > 0 && built >= t.maxCount) throw new VillageError(409, 'Nombre maximum atteint pour ce bâtiment.', 'max_count');
+    const chk = Grid.checkPlacement(st, state, { x, y, w: t.w, h: t.h, kind: t.kind });
+    if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
+    const paid = _pay(scope, userId, stockKey, t.recipe, req);
+    const id = Number(conn().prepare('INSERT INTO village_buildings (scope, user_id, type, x, y, w, h) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(scope, userId, t.id, x, y, t.w, t.h).lastInsertRowid);
+    return { payload: { type: t.id, x, y }, cost: t.recipe, result: { building: { id, type: t.id, kind: t.kind, x, y, w: t.w, h: t.h, level: 1 } }, paid };
+  });
+}
+
+/** Déplacement gratuit d'un bâtiment (position serveur inchangée tant que le joueur n'a pas confirmé). */
+function move(userId, body = {}, opts = {}) {
+  const bid = Number(body.buildingId), x = Number(body.x), y = Number(body.y);
+  if (!Number.isSafeInteger(bid) || !Number.isSafeInteger(x) || !Number.isSafeInteger(y)) throw new VillageError(400, 'Position invalide.', 'bad_coords');
+  return _op(userId, 'move', body, { ...opts, needsController: false }, ({ scope, state, st }) => {
+    const b = state.buildings.find(v => v.id === bid);
+    if (!b) throw new VillageError(404, 'Bâtiment introuvable.', 'not_found');
+    if (b.x === x && b.y === y) throw new VillageError(409, 'Le bâtiment est déjà à cet endroit.', 'same_place');
+    const chk = Grid.checkPlacement(st, state, { x, y, w: b.w, h: b.h, kind: b.kind, ignoreId: b.id });
+    if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
+    conn().prepare("UPDATE village_buildings SET x = ?, y = ?, moved_at = datetime('now') WHERE id = ? AND scope = ? AND user_id = ?").run(x, y, bid, scope, userId);
+    return { payload: { buildingId: bid, from: { x: b.x, y: b.y }, x, y }, cost: null, result: { building: { ...b, x, y } } };
+  });
+}
+
+// ── Administration ──────────────────────────────────────────────────────────────
+
+function stats() {
+  const c = conn();
+  const villages = c.prepare("SELECT user_id FROM village_plots WHERE scope = 'real'").all();
+  let withHouse = 0;
+  const houseIds = new Set(c.prepare("SELECT DISTINCT b.user_id FROM village_buildings b JOIN village_catalog k ON k.id = b.type WHERE b.scope = 'real' AND k.kind = 'house'").all().map(r => r.user_id));
+  for (const v of villages) if (houseIds.has(v.user_id)) withHouse++;
+  return {
+    villages: villages.length, withHouse, houseRequired: villages.length - withHouse,
+    parcels: c.prepare("SELECT COUNT(*) n FROM village_parcels WHERE scope = 'real'").get().n,
+    buildings: c.prepare("SELECT type, COUNT(*) n FROM village_buildings WHERE scope = 'real' GROUP BY type ORDER BY n DESC").all(),
+    ops: c.prepare("SELECT kind, COUNT(*) n FROM village_ops WHERE scope = 'real' GROUP BY kind").all(),
+  };
+}
+
+function adminView() {
+  const recent = conn().prepare('SELECT id, scope, user_id, kind, payload, cost, created_at FROM village_ops ORDER BY id DESC LIMIT 40').all()
+    .map(r => ({ id: r.id, scope: r.scope, username: db.getUserById(r.user_id)?.username ?? `#${r.user_id}`, kind: r.kind, payload: _json(r.payload, null), cost: _json(r.cost, null), at: r.created_at }));
+  const audit = conn().prepare('SELECT * FROM village_audit ORDER BY id DESC LIMIT 40').all()
+    .map(r => ({ id: r.id, createdAt: r.created_at, action: r.action, actor: r.actor, details: _json(r.details, null) }));
+  return { feature: previews.settings(KEY).mode, inventory: previews.settings(INV_KEY).mode, settings: settings(), catalog: catalog(), kinds: KINDS, statuses: STATUSES,
+    geometryLocked: _realVillages() > 0, stats: stats(), recent, audit,
+    materials: [...monuments.materials().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id, rarity: m.rarity, minDepth: m.minDepth })) };
+}
+
+module.exports = {
+  KEY, KINDS, STATUSES, DEFAULT_SETTINGS, DEFAULT_CATALOG, OWNER_DECISIONS, VillageError,
+  init, applyOwnerDecisions, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
+  buyLand, buyParcel, build, move, stats, adminView,
+};
