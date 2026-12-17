@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-17-echanges-souvenirs",
+  "ticket": 93,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔄",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Nouveau : échange tes souvenirs en double avec les autres joueurs",
+    "en": "New: trade your duplicate souvenirs with other players",
+    "nl": "Nieuw: ruil je dubbele souvenirs met andere spelers",
+    "es": "Nuevo: intercambia tus recuerdos repetidos con otros jugadores"
+  },
+  "summaries": {
+    "fr": "Dans Collection → 🔄 Échanges, propose un de tes doubles contre un souvenir d'un autre joueur : 1 contre 1, et rien ne bouge tant qu'il n'a pas accepté. Ton dernier exemplaire n'est jamais échangé. Il faut un compte de plus de 7 jours et 500 blocs minés.",
+    "en": "In Collection → 🔄 Trades, offer one of your duplicates for another player's souvenir: 1 for 1, and nothing moves until they accept. Your last copy is never traded. You need an account older than 7 days and 500 mined blocks.",
+    "nl": "In Collectie → 🔄 Ruilen bied je een van je dubbels aan voor een souvenir van een andere speler: 1 voor 1, en er verandert niets tot die accepteert. Je laatste exemplaar wordt nooit geruild. Je hebt een account van meer dan 7 dagen en 500 gedolven blokken nodig.",
+    "es": "En Colección → 🔄 Intercambios, ofrece uno de tus repetidos por un recuerdo de otro jugador: 1 por 1, y nada cambia hasta que acepte. Tu último ejemplar nunca se intercambia. Necesitas una cuenta de más de 7 días y 500 bloques minados."
+  }
+}
