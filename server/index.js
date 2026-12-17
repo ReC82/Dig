@@ -104,7 +104,8 @@ const pvpDuels = require('./pvpDuels');   // duels PvP quotidiens (#126) : drape
 const previews = require('./previews');
 const vip = require('./vip');               // Pass VIP facultatif : registre des droits, tout OFF, aucun avantage branché (#130)
 const monuments = require('./monuments');   // inventaire permanent et monuments communautaires, sur le cadre #131 (#132)
-const materialSale = require('./materialSale');   // revente volontaire des matériaux contre des pièces (#134)
+const materialSale = require('./materialSale');
+const village      = require('./village');        // Mon village : terrain personnel, parcelles et bâtiments (#136)   // revente volontaire des matériaux contre des pièces (#134)
 const seasonThemes = require('./seasonThemes');
 const badges = require('./badges');
 const publicProfile = require('./publicProfile');
@@ -3092,6 +3093,7 @@ require('./previewRoutes').register(app, { limit, requireAdmin, actorOf: req => 
 require('./monumentRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 // Revente volontaire des matériaux (#134) : drapeau « material_sale » séparé, pièces réelles seulement en public
 require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
+require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 // Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché
 require('./vipRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 
@@ -3711,6 +3713,8 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 materialSale.init();             // revente des matériaux (#134) : tables en ajout seul, barème par défaut 2 % de la récompense de base
 // GO public du propriétaire du 16/12/2026 16:49 UTC (#134) : vente ouverte à tous, UNE fois, sans écraser un choix du panel
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') materialSale.applyOwnerDecisions();
+village.init();                  // Mon village (#136) : tables en ajout seul, catalogue initial, barème provisoire réglable
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyOwnerDecisions();
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul

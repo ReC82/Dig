@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/gemCallout.css">
   <link rel="stylesheet" href="css/pvp.css">
+  <link rel="stylesheet" href="css/village.css">
   <link rel="stylesheet" href="css/previews.css">
   <link rel="stylesheet" href="css/monuments.css">
   <link rel="stylesheet" href="css/trades.css">
@@ -226,6 +227,9 @@
     <!-- Vue Saison -->
     <div id="view-season" class="view hidden"></div>
 
+    <!-- Mon village (#136) : plein écran, rendu par village.js -->
+    <div id="view-village" class="view hidden"></div>
+
     <!-- ── Navigation bas ─────────────────────────────────────────────── -->
     <nav id="bottom-nav" role="navigation" aria-label="Navigation principale" data-i18n-aria="nav.main_aria">
 
@@ -278,6 +282,14 @@
           <span class="nav-icon" data-ui-icon="saison">🏆</span>
         </span>
         <span class="nav-label" data-i18n="season.title">Saison</span>
+      </button>
+
+      <!-- Mon village (#136) : affiché seulement si le serveur l'ouvre à ce compte (village.js) -->
+      <button class="nav-btn" data-view="village" aria-label="Mon village" hidden>
+        <span class="nav-icon-wrap">
+          <span class="nav-icon">🏡</span>
+        </span>
+        <span class="nav-label">Village</span>
       </button>
 
     </nav>
@@ -521,6 +533,8 @@
   <script src="js/installPrompt.js"></script>
   <script src="js/festive.js"></script>
   <script src="js/pvp.js"></script>
+  <script src="js/villageGrid.js"></script>
+  <script src="js/village.js"></script>
   <script src="js/monuments.js"></script>
   <script src="js/trades.js"></script>
   <script src="js/previews.js"></script>

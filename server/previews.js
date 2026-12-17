@@ -86,6 +86,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Onglet Collection → 🔄 Échanges : doubles des souvenirs mensuels, 1 contre 1. Privé/pilote : échanges RÉELS entre comptes listés seulement (pas de bac à sable) ; public = interrupteur « Échanges ouverts à tous » de la carte 🔄 Échanges (Micro-bonus).',
   },
+  // #136 : « Mon village » (GO du propriétaire du 17/12/2026). Exige aussi l'inventaire (matériaux des recettes). Réel
+  // seulement si inventaire ET village sont publics ; sinon village de TEST (stock de test, aucune monnaie débitée).
+  village: {
+    label: 'Mon village — terrain personnel, parcelles et bâtiments',
+    ticket: 136,
+    items: 'block',
+    ownEntry: true,
+    description: 'Onglet 🏡 Village : achat du terrain, maison principale obligatoire, extensions et bâtiments (barème 🏡 Village du panel). Exige l\'inventaire. Réel seulement si inventaire ET village sont publics ; sinon village de TEST (stock de test, aucune pièce, gemme ni fragment débité).',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

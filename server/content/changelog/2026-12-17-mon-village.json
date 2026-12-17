@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-17-mon-village",
+  "ticket": 136,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏡",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Nouveau : fonde ton village, un terrain à toi pour toujours",
+    "en": "New: found your village, a plot of land that's yours forever",
+    "nl": "Nieuw: sticht je dorp, een stuk grond dat voor altijd van jou is",
+    "es": "Nuevo: funda tu aldea, un terreno tuyo para siempre"
+  },
+  "summaries": {
+    "fr": "Ouvre l'onglet 🏡 Village : achète ton terrain avec des pièces et des matériaux de ton inventaire, construis ta maison, puis agrandis ton terrain et ajoute des bâtiments. Ton village reste d'une saison à l'autre. Les prix sont ceux de la bêta et peuvent encore changer.",
+    "en": "Open the 🏡 Village tab: buy your land with coins and materials from your inventory, build your house, then expand your land and add buildings. Your village stays from one season to the next. Prices are beta prices and may still change.",
+    "nl": "Open het tabblad 🏡 Dorp: koop je grond met munten en materialen uit je inventaris, bouw je huis, en breid daarna je grond uit met nieuwe gebouwen. Je dorp blijft van seizoen tot seizoen. De prijzen zijn bètaprijzen en kunnen nog veranderen.",
+    "es": "Abre la pestaña 🏡 Aldea: compra tu terreno con monedas y materiales de tu inventario, construye tu casa y luego amplía tu terreno y añade edificios. Tu aldea se mantiene de una temporada a otra. Los precios son de la beta y aún pueden cambiar."
+  }
+}

@@ -1,0 +1,129 @@
+/* village.css — « Mon village » (#136). Mobile d'abord (portrait) ; sur PC la vue occupe toute la fenêtre. */
+
+/* Onglet de la barre de navigation : visible seulement si le serveur ouvre le village à ce compte */
+.nav-btn[hidden] { display: none !important; }
+#bottom-nav.has-village { grid-template-columns: repeat(7, 1fr); }
+#bottom-nav.has-village .nav-label { font-size: 0.6rem; letter-spacing: -0.01em; }
+
+/* La vue couvre tout l'écran (au-dessus de l'en-tête et de la barre), y compris sur PC */
+#view-village.view {
+  position: fixed; inset: 0; z-index: 140; max-width: none; width: 100%; margin: 0; padding: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #16221a; color: #f1f5ec;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+#view-village.view.hidden { display: none; }
+html.vil-open, html.vil-open body { overscroll-behavior: none; }
+
+.vil-loading, .vil-err { padding: 24px 16px; text-align: center; }
+.vil-top {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px));
+  background: rgba(10, 18, 12, 0.92); border-bottom: 1px solid rgba(255, 255, 255, 0.08); flex: 0 0 auto; min-height: 48px;
+}
+.vil-back {
+  min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06); color: inherit; font-size: 1.3rem; cursor: pointer;
+}
+.vil-title { font-size: 1.02rem; margin: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vil-res { display: flex; gap: 4px; flex-wrap: nowrap; }
+.vil-chip { font-size: 0.74rem; padding: 3px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); white-space: nowrap; }
+
+/* Écran d'acquisition */
+.vil-acq {
+  flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  max-width: 560px; width: 100%; margin: 0 auto; box-sizing: border-box;
+}
+.vil-acq-art { font-size: 3.2rem; text-align: center; margin: 4px 0 2px; }
+.vil-h { font-size: 1.05rem; margin: 6px 0; }
+.vil-h4 { font-size: 0.92rem; margin: 14px 0 6px; opacity: 0.9; }
+.vil-p { font-size: 0.9rem; line-height: 1.4; margin: 6px 0; }
+.vil-steps { font-size: 0.82rem; padding: 8px 10px; border-radius: 10px; background: rgba(255, 213, 74, 0.1); border: 1px solid rgba(255, 213, 74, 0.3); }
+.vil-muted { font-size: 0.78rem; opacity: 0.75; margin: 6px 0; }
+.vil-desc { display: block; font-size: 0.78rem; opacity: 0.8; margin: 2px 0; }
+.vil-sandbox { font-size: 0.78rem; padding: 6px 10px; border-radius: 8px; background: rgba(120, 80, 220, 0.25); border: 1px dashed rgba(190, 160, 255, 0.6); margin: 4px 0; }
+
+.vil-recipe { margin: 4px 0 8px; }
+.vil-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.vil-line {
+  display: grid; grid-template-columns: 26px 1fr auto auto; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); font-size: 0.86rem;
+}
+.vil-line.is-ok { border-left: 3px solid #4caf50; }
+.vil-line.is-missing { border-left: 3px solid #ff6b6b; }
+.vil-line-qty { font-variant-numeric: tabular-nums; }
+.vil-line-state { font-size: 0.76rem; white-space: nowrap; }
+.vil-line.is-missing .vil-line-state { color: #ff9b9b; }
+.vil-line.is-ok .vil-line-state { color: #8be28f; }
+.vil-ico { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; font-size: 1.05rem; }
+.vil-ico img { width: 24px; height: 24px; object-fit: contain; }
+.vil-prog { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 8px; }
+.vil-prog-fill { display: block; height: 100%; background: linear-gradient(90deg, #f5b942, #ffd54a); }
+.vil-prog-txt { font-size: 0.78rem; margin: 4px 0 0; text-align: right; opacity: 0.85; }
+.vil-recipe-compact .vil-line { padding: 3px 6px; font-size: 0.8rem; }
+.vil-recipe-compact .vil-prog, .vil-recipe-compact .vil-prog-txt { display: none; }
+
+.vil-btn {
+  min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08); color: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer;
+}
+.vil-btn-primary { background: linear-gradient(180deg, #ffcf4a, #f0a92b); color: #2b1d00; border-color: #e7a628; }
+.vil-btn[disabled] { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+.vil-btn-wide { width: 100%; margin: 10px 0 4px; }
+.vil-btn-small { min-height: 40px; padding: 6px 10px; font-size: 0.82rem; }
+.vil-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.vil-row .vil-btn { flex: 1 1 auto; }
+.vil-confirm { margin: 10px 0; padding: 10px; border-radius: 10px; background: rgba(255, 213, 74, 0.1); border: 1px solid rgba(255, 213, 74, 0.4); }
+.vil-confirm-txt { margin: 0 0 4px; font-size: 0.9rem; }
+.vil-msg { font-size: 0.84rem; padding: 6px 10px; border-radius: 8px; margin: 6px 0; }
+.vil-msg-ok { background: rgba(76, 175, 80, 0.2); }
+.vil-msg-err { background: rgba(255, 82, 82, 0.2); }
+
+/* Carte */
+.vil-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.vil-canvas { position: absolute; inset: 0; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; outline: none; }
+.vil-canvas:active { cursor: grabbing; }
+.vil-canvas:focus-visible { box-shadow: inset 0 0 0 3px #ffd54a; }
+.vil-ctrl {
+  position: absolute; top: 8px; right: max(8px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 6px; z-index: 2;
+}
+.vil-cbtn {
+  width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 18, 12, 0.82); color: #fff; font-size: 1.2rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.vil-over { position: absolute; top: 8px; left: max(8px, env(safe-area-inset-left, 0px)); right: 62px; z-index: 2; pointer-events: none; }
+.vil-summary { display: inline-block; font-size: 0.76rem; padding: 4px 8px; border-radius: 999px; background: rgba(10, 18, 12, 0.75); margin: 0; }
+.vil-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  max-height: 46%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px));
+  background: rgba(14, 22, 16, 0.95); border-top: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px 14px 0 0;
+  box-sizing: border-box;
+}
+.vil-sheet:empty { display: none; }
+.vil-sheet-head { display: flex; align-items: center; gap: 8px; }
+.vil-sheet-head .vil-h { flex: 1 1 auto; margin: 0; }
+.vil-x { min-width: 40px; min-height: 40px; border-radius: 10px; border: 0; background: rgba(255, 255, 255, 0.08); color: inherit; cursor: pointer; }
+.vil-tip { margin-bottom: 0; }
+.vil-spot { font-size: 0.88rem; font-weight: 700; margin: 6px 0; padding: 4px 8px; border-radius: 8px; }
+.vil-spot.is-ok { background: rgba(60, 220, 90, 0.18); color: #a6f0b2; }
+.vil-spot.is-bad { background: rgba(255, 77, 77, 0.18); color: #ffb3b3; }
+.vil-pad { display: flex; gap: 6px; justify-content: center; margin: 6px 0; }
+.vil-cost { display: block; font-size: 0.78rem; opacity: 0.9; }
+
+.vil-cat { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.vil-cat-item { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); }
+.vil-cat-item.is-missing .vil-cost { color: #ffb3b3; }
+.vil-cat-ico { width: 40px; height: 40px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.vil-cat-info { min-width: 0; font-size: 0.84rem; }
+.vil-cat-info strong { display: block; }
+
+/* PC : feuille latérale compacte, la carte garde la largeur */
+@media (min-width: 900px) {
+  .vil-sheet { left: auto; right: 64px; bottom: 12px; top: auto; width: 380px; max-height: calc(100% - 24px); border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); }
+  .vil-acq { padding-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .vil-prog-fill { transition: none; } }
+.vil-line-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vil-line-name::first-letter { text-transform: uppercase; }

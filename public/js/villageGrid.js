@@ -1,0 +1,127 @@
+/**
+ * villageGrid.js — Géométrie du village personnel (#136), PARTAGÉE par le serveur (require) et le navigateur.
+ *
+ * Une seule définition des coordonnées et des règles de placement : le navigateur s'en sert pour l'aperçu
+ * (vert/rouge), le serveur pour la décision. Aucune dépendance, aucune donnée de jeu.
+ *
+ * Monde : grille carrée de `gridParcels × gridParcels` parcelles de `parcelSize × parcelSize` cases.
+ * Cases (x, y) de 0 à gridParcels*parcelSize − 1. La première parcelle (celle du terrain acheté) est la
+ * parcelle centrale ; les extensions sont des parcelles adjacentes (haut/bas/gauche/droite) à une parcelle
+ * possédée. Un bâtiment occupe un rectangle w × h de cases entièrement possédées, sans chevauchement ; la
+ * maison principale tient entièrement dans la première parcelle.
+ */
+const VillageGrid = (() => {
+  'use strict';
+
+  const firstParcel = gridParcels => { const c = Math.floor(gridParcels / 2); return { px: c, py: c }; };
+  const worldTiles = cfg => cfg.gridParcels * cfg.parcelSize;
+  const pkey = (px, py) => `${px},${py}`;
+  const parcelOfTile = (x, y, size) => ({ px: Math.floor(x / size), py: Math.floor(y / size) });
+  const isInt = v => Number.isSafeInteger(v);
+
+  /** Ensemble des parcelles possédées (clés « px,py »). */
+  function ownedSet(parcels) { return new Set((parcels || []).map(p => pkey(p.px, p.py))); }
+
+  /** Parcelles achetables : adjacentes (4 voisins) à une parcelle possédée, dans la grille, non possédées. */
+  function adjacentParcels(parcels, gridParcels) {
+    const own = ownedSet(parcels), out = [], seen = new Set();
+    for (const p of parcels || []) {
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const px = p.px + dx, py = p.py + dy, k = pkey(px, py);
+        if (px < 0 || py < 0 || px >= gridParcels || py >= gridParcels || own.has(k) || seen.has(k)) continue;
+        seen.add(k); out.push({ px, py });
+      }
+    }
+    return out.sort((a, b) => a.py - b.py || a.px - b.px);
+  }
+
+  function isAdjacent(parcels, px, py, gridParcels) {
+    return adjacentParcels(parcels, gridParcels).some(p => p.px === px && p.py === py);
+  }
+
+  function overlaps(a, b) {
+    return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  }
+
+  /**
+   * Un bâtiment peut-il se poser en (x, y) ? `cand` = { x, y, w, h, kind, ignoreId? }.
+   * `state` = { parcels: [{px, py, ordinal}], buildings: [{id, x, y, w, h}] }.
+   * @returns {{ ok: boolean, reason: string|null, blocked: Array<{x,y}> }} raison : bad_coords | out_of_world |
+   *   not_owned | house_first_parcel | collision. `blocked` : cases fautives (aperçu rouge).
+   */
+  function checkPlacement(cfg, state, cand) {
+    const { x, y, w, h } = cand;
+    if (![x, y, w, h].every(isInt) || w < 1 || h < 1) return { ok: false, reason: 'bad_coords', blocked: [] };
+    const W = worldTiles(cfg);
+    if (x < 0 || y < 0 || x + w > W || y + h > W) return { ok: false, reason: 'out_of_world', blocked: [] };
+    const own = ownedSet(state.parcels);
+    const blocked = [];
+    for (let ty = y; ty < y + h; ty++) {
+      for (let tx = x; tx < x + w; tx++) {
+        const p = parcelOfTile(tx, ty, cfg.parcelSize);
+        if (!own.has(pkey(p.px, p.py))) blocked.push({ x: tx, y: ty });
+      }
+    }
+    if (blocked.length) return { ok: false, reason: 'not_owned', blocked };
+    if (cand.kind === 'house') {
+      const f = (state.parcels || []).find(p => p.ordinal === 0) || firstParcel(cfg.gridParcels);
+      const s = cfg.parcelSize, fx = f.px * s, fy = f.py * s;
+      if (x < fx || y < fy || x + w > fx + s || y + h > fy + s) return { ok: false, reason: 'house_first_parcel', blocked: [] };
+    }
+    for (const b of state.buildings || []) {
+      if (cand.ignoreId != null && b.id === cand.ignoreId) continue;
+      if (!overlaps(cand, b)) continue;
+      for (let ty = Math.max(y, b.y); ty < Math.min(y + h, b.y + b.h); ty++) {
+        for (let tx = Math.max(x, b.x); tx < Math.min(x + w, b.x + b.w); tx++) blocked.push({ x: tx, y: ty });
+      }
+    }
+    if (blocked.length) return { ok: false, reason: 'collision', blocked };
+    return { ok: true, reason: null, blocked: [] };
+  }
+
+  /** Première position libre (balayage ligne par ligne) pour un aperçu initial, ou null. */
+  function firstFreeSpot(cfg, state, cand) {
+    const W = worldTiles(cfg);
+    for (let y = 0; y <= W - cand.h; y++) {
+      for (let x = 0; x <= W - cand.w; x++) {
+        if (checkPlacement(cfg, state, { ...cand, x, y }).ok) return { x, y };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Recette mise à l'échelle pour la n-ième extension (n ≥ 1) : chaque quantité × growth^(n−1), arrondie au-dessus.
+   * Recette = { coins, gems, fragments, materials: { id: qty } }.
+   */
+  function scaleRecipe(recipe, n, growth) {
+    const f = Math.pow(growth > 0 ? growth : 1, Math.max(0, n - 1));
+    const sc = v => (v > 0 ? Math.ceil(v * f - 1e-9) : 0);
+    const out = { coins: sc(recipe.coins || 0), gems: sc(recipe.gems || 0), fragments: sc(recipe.fragments || 0), materials: {} };
+    for (const [k, v] of Object.entries(recipe.materials || {})) if (v > 0) out.materials[k] = sc(v);
+    return out;
+  }
+
+  /**
+   * Compare une recette à ce que possède le joueur. `have` = { coins (pièces), gems, fragments, materials: {id: qty} }.
+   * @returns {{ ok, lines: [{ res, id?, need, have, missing }], progress (0..1) }}
+   */
+  function compare(recipe, have) {
+    const lines = [];
+    const add = (res, id, need) => {
+      if (!(need > 0)) return;
+      const h = res === 'material' ? (have.materials?.[id] ?? 0) : (have[res] ?? 0);
+      lines.push({ res, ...(id ? { id } : {}), need, have: h, missing: Math.max(0, need - h) });
+    };
+    add('coins', null, recipe.coins || 0);
+    add('gems', null, recipe.gems || 0);
+    add('fragments', null, recipe.fragments || 0);
+    for (const [id, q] of Object.entries(recipe.materials || {})) add('material', id, q);
+    const prog = lines.length ? lines.reduce((s, l) => s + Math.min(1, l.have / l.need), 0) / lines.length : 1;
+    return { ok: lines.every(l => l.missing === 0), lines, progress: prog };
+  }
+
+  return { firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;

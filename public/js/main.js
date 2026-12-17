@@ -32,6 +32,7 @@ const BLOCK_BREAK_FALLBACK_MS = 600;
 const BLOCK_SPAWN_FALLBACK_MS = 700;
 let toastTimer     = null;
 let _collTab = 'week';         // vue affichée dans Collection (#114) : 'week' | 'events' | 'relics'
+let _villageBack   = 'dig';   // onglet à rouvrir en quittant Mon village (#136)
 let _previousView  = 'dig';   // vue à restaurer quand on ferme le profil ou les paramètres
 let _account              = null;    // { id, username, email, emailVerified } si connecté, null sinon
 // Tutoriel de première partie (#79) : partie neuve à l'ouverture ; sauvegarde du compte reprise depuis
@@ -471,6 +472,12 @@ function switchView(viewId, opts = {}) {
   if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu, entrée d'historique retirée
   if (viewId !== 'season') { _goGiftShop = false; _leaveSeason(); }   // guide des boutiques : intention abandonnée ; #117 : Classement au retour
   if (viewId !== 'dig' && typeof DigInstall !== 'undefined') DigInstall.hide();   // invitation #96 : écran de minage seulement
+  // Mon village (#136) : vue plein écran ; on mémorise l'onglet d'origine pour le bouton « Retour »
+  if (viewId !== 'village' && typeof DigVillage !== 'undefined') DigVillage.close();
+  if (viewId === 'village') {
+    if (typeof DigVillage === 'undefined' || !DigVillage.isAllowed()) viewId = 'dig';
+    else { const cur = document.querySelector('.nav-btn.active'); if (cur && cur.dataset.view !== 'village') _villageBack = cur.dataset.view; }
+  }
   // Les vues de l'en-tête ne touchent pas la nav : l'onglet d'origine reste actif pour le retour
   if (!(viewId in HEADER_VIEWS)) {
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -523,6 +530,7 @@ function switchView(viewId, opts = {}) {
   if (viewId === 'settings') {
     renderSettings();
   }
+  if (viewId === 'village' && typeof DigVillage !== 'undefined') DigVillage.open();
   if (viewId === 'profile') {
     // #115 : Aperçu par défaut ; `profileTab` ('badges' | 'account') et `profileSub` ('discord' | 'referral')
     renderProfile({ tab: opts.profileTab || 'overview', sub: opts.profileSub || null });
@@ -2805,6 +2813,48 @@ if (typeof DigPvp !== 'undefined') {
 }
 if (typeof DigPreviews !== 'undefined') DigPreviews.init({ api: _apiFetch });   // avant-premières privées (#131)
 
+/**
+ * Mon village (#136) : achats (terrain, parcelle, bâtiment). Même parcours que la revente (#134) : la sauvegarde
+ * locale part d'abord (le serveur débite SA sauvegarde), puis une seule action avec la main de jeu (#35). Débit
+ * appliqué localement (les gains faits pendant la requête sont conservés) ; renvoi d'une action déjà faite : les
+ * soldes du serveur font foi.
+ */
+async function _villagePay(path, body) {
+  if (!_account) return { ok: false, status: 401, data: null };
+  Save.save();
+  await _syncToCloud();
+  const r = await _apiFetch('POST', path, { ...body, controllerId: _tabId });
+  if (!r.ok) {
+    if (r.status === 409 && r.data?.notController) { _lockPlay(r.data.adminReset ? 'reset' : 'device'); return { ...r, handled: true }; }
+    return r;
+  }
+  const d = r.data || {};
+  const w = d.wallet;
+  if (!d.sandbox && w) {
+    if (d.duplicate) {
+      if (Number.isSafeInteger(w.coinsCents)) GameState.coinsCents = w.coinsCents;
+      if (Number.isSafeInteger(w.gems)) GameState.gems = w.gems;
+      if (Number.isSafeInteger(w.fragments)) GameState.relicFragments = w.fragments;
+    } else if (d.cost) {
+      GameState.coinsCents = Math.max(0, GameState.coinsCents - Math.round((d.cost.coins || 0) * 100));
+      GameState.gems = Math.max(0, (GameState.gems || 0) - (d.cost.gems || 0));
+      GameState.relicFragments = Math.max(0, (GameState.relicFragments || 0) - (d.cost.fragments || 0));
+    }
+    if (w.revision) _setCloudMeta(w.revision);
+    renderStats();
+    Save.save();
+  }
+  return r;
+}
+if (typeof DigVillage !== 'undefined') {
+  DigVillage.init({
+    api: _apiFetch, pay: _villagePay,
+    wallet: () => ({ coins: GameState.coins, gems: GameState.gems, fragments: GameState.relicFragments }),
+    toast: (icon, text, type) => showAchievement(icon, text, type),
+    back: () => switchView(_villageBack || 'dig'),
+  });
+}
+
 /** Fenêtre unique « Collection terminée ! » : vrai trophée, bonus réel, fragment(s). */
 function _celebrateWeeklyTrophy(tr) {
   if (!tr || _trophyCelebrated.has(tr.seriesId)) return;
@@ -3786,6 +3836,7 @@ async function _doLogout() {
   _updateMinelogDot();
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
+  if (typeof DigVillage !== 'undefined') DigVillage.onAccount(null);   // Mon village (#136)
   if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(null);   // avant-premières (#131)
   _loadInventoryAccess();   // onglet 🎒 Inventaire masqué pour la partie invitée (#132)
   DigBeta.clearDraft();   // brouillon de signalement : jamais transmis au joueur suivant (#57)
@@ -4056,6 +4107,7 @@ function _whatsNewCanShow() {
 function _whatsNewGo(link) {
   if (link === 'news') { DigNews.open(); return; }
   if (link === 'help') { if (typeof DigHelp !== 'undefined') DigHelp.open(); return; }
+  if (link === 'village') { if (typeof DigVillage !== 'undefined' && DigVillage.isAllowed()) switchView('village'); return; }
   if (['dig', 'upgrades', 'collection', 'daily', 'shop', 'season', 'profile', 'settings'].includes(link)) switchView(link);
 }
 
@@ -4239,6 +4291,7 @@ async function _syncAfterLogin(forceCloud = false) {
     _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
     _loadFestive();              // décembre festif (#103) : bloc festif en attente (F5, autre appareil)
     if (typeof DigPvp !== 'undefined') DigPvp.onAccount(_account);   // duels PvP (#126) : invisible si le serveur ne l'ouvre pas
+    if (typeof DigVillage !== 'undefined') DigVillage.onAccount(_account);   // Mon village (#136) : onglet seulement si le serveur l'ouvre
     if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(_account);   // avant-premières (#131) : rien pour un compte non listé
     _loadInventoryAccess();      // onglet 🎒 Inventaire (#132) : seulement si le serveur l'ouvre à ce compte
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
