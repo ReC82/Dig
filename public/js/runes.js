@@ -17,7 +17,7 @@ const DigRunes = (() => {
       locked: '🔒 Mine d\'abord au moins un bloc de ce matériau (dès {d} m).', buy: 'Acheter', activate: 'Activer', qty: 'Quantité', total: 'Total',
       after: 'Après l\'achat : {c} pièces, et {s} rune(s).', confirm: 'Confirmer l\'achat', cancel: 'Annuler', sending: 'Envoi…', coins: 'pièces',
       ok: 'Acheté : {q} × rune {m} pour {c} pièces.', ok_test: 'Achat de TEST : {q} × rune {m} (aurait coûté {c} pièces).', poor: 'Pièces insuffisantes pour cette quantité.',
-      act_title: 'Activer la rune {m} ?', act_body: 'Les {n} prochains blocs ordinaires qui apparaissent seront en {m} et iront dans ton inventaire. Le bloc affiché maintenant ne change pas. Coffres, gemmes, blocs festifs et trouvailles ne sont jamais remplacés.',
+      act_title: 'Activer la rune {m} ?', act_body: 'Les {n} prochains blocs ordinaires qui apparaissent seront en {m} et iront dans ton inventaire. Le bloc affiché maintenant aussi, s\'il n\'est pas encore entamé. Tous les minerais sont remplacés, même rares (gemmes comprises) ; un coffre peut encore apparaître, sans compter dans les {n}. Blocs festifs et trouvailles ne sont jamais remplacés.',
       act_ok: 'Rune {m} active : {n} blocs à transformer.', act_confirm: 'Activer', active: '🔮 Rune active : {m} — encore {r} / {n} blocs',
       active_note: 'Le compteur baisse à chaque bloc transformé cassé (main, Auto-Dig ou bombe), sans limite de temps.', busy: 'Une rune est déjà active : termine-la d\'abord.',
       hud: '🔮 {m} · {r}', hud_aria: 'Rune active : {m}, encore {r} blocs à transformer', done: '🔮 Rune {m} terminée : {n} blocs transformés.',
@@ -33,7 +33,7 @@ const DigRunes = (() => {
       locked: '🔒 First mine at least one block of this material (from {d} m).', buy: 'Buy', activate: 'Activate', qty: 'Quantity', total: 'Total',
       after: 'After buying: {c} coins, and {s} rune(s).', confirm: 'Confirm purchase', cancel: 'Cancel', sending: 'Sending…', coins: 'coins',
       ok: 'Bought: {q} × {m} rune for {c} coins.', ok_test: 'TEST purchase: {q} × {m} rune (would have cost {c} coins).', poor: 'Not enough coins for this quantity.',
-      act_title: 'Activate the {m} rune?', act_body: 'The next {n} ordinary blocks that appear will be {m} and go to your inventory. The block shown now doesn\'t change. Chests, gems, festive blocks and finds are never replaced.',
+      act_title: 'Activate the {m} rune?', act_body: 'The next {n} ordinary blocks that appear will be {m} and go to your inventory. So does the block shown now, if you haven\'t hit it yet. Every ore is replaced, even rare ones (gems included); a chest can still appear, without counting towards the {n}. Festive blocks and finds are never replaced.',
       act_ok: '{m} rune active: {n} blocks to transform.', act_confirm: 'Activate', active: '🔮 Active rune: {m} — {r} / {n} blocks left',
       active_note: 'The counter goes down with each transformed block you break (by hand, Auto-Dig or bomb), with no time limit.', busy: 'A rune is already active: finish it first.',
       hud: '🔮 {m} · {r}', hud_aria: 'Active rune: {m}, {r} blocks left to transform', done: '🔮 {m} rune finished: {n} blocks transformed.',
@@ -49,7 +49,7 @@ const DigRunes = (() => {
       locked: '🔒 Hak eerst minstens één blok van dit materiaal (vanaf {d} m).', buy: 'Kopen', activate: 'Activeren', qty: 'Aantal', total: 'Totaal',
       after: 'Na de aankoop: {c} munten, en {s} rune(n).', confirm: 'Aankoop bevestigen', cancel: 'Annuleren', sending: 'Verzenden…', coins: 'munten',
       ok: 'Gekocht: {q} × rune {m} voor {c} munten.', ok_test: 'TEST-aankoop: {q} × rune {m} (zou {c} munten kosten).', poor: 'Niet genoeg munten voor dit aantal.',
-      act_title: 'Rune {m} activeren?', act_body: 'De volgende {n} gewone blokken die verschijnen, zijn {m} en gaan naar je inventaris. Het blok dat je nu ziet, verandert niet. Kisten, edelstenen, feestblokken en vondsten worden nooit vervangen.',
+      act_title: 'Rune {m} activeren?', act_body: 'De volgende {n} gewone blokken die verschijnen, zijn {m} en gaan naar je inventaris. Ook het blok dat je nu ziet, als je er nog niet op gehakt hebt. Elk erts wordt vervangen, ook zeldzame (edelstenen inbegrepen); een kist kan nog verschijnen, zonder mee te tellen voor de {n}. Feestblokken en vondsten worden nooit vervangen.',
       act_ok: 'Rune {m} actief: {n} blokken om te zetten.', act_confirm: 'Activeren', active: '🔮 Actieve rune: {m} — nog {r} / {n} blokken',
       active_note: 'De teller daalt bij elk omgezet blok dat je breekt (met de hand, Auto-Dig of bom), zonder tijdslimiet.', busy: 'Er is al een rune actief: maak die eerst af.',
       hud: '🔮 {m} · {r}', hud_aria: 'Actieve rune: {m}, nog {r} blokken om te zetten', done: '🔮 Rune {m} klaar: {n} blokken omgezet.',
@@ -65,7 +65,7 @@ const DigRunes = (() => {
       locked: '🔒 Pica primero al menos un bloque de este material (desde {d} m).', buy: 'Comprar', activate: 'Activar', qty: 'Cantidad', total: 'Total',
       after: 'Tras la compra: {c} monedas, y {s} runa(s).', confirm: 'Confirmar la compra', cancel: 'Cancelar', sending: 'Enviando…', coins: 'monedas',
       ok: 'Comprado: {q} × runa {m} por {c} monedas.', ok_test: 'Compra de PRUEBA: {q} × runa {m} (habría costado {c} monedas).', poor: 'Monedas insuficientes para esta cantidad.',
-      act_title: '¿Activar la runa {m}?', act_body: 'Los próximos {n} bloques normales que aparezcan serán {m} e irán a tu inventario. El bloque que ves ahora no cambia. Los cofres, gemas, bloques festivos y hallazgos nunca se sustituyen.',
+      act_title: '¿Activar la runa {m}?', act_body: 'Los próximos {n} bloques normales que aparezcan serán {m} e irán a tu inventario. También el bloque que ves ahora, si aún no lo has golpeado. Se sustituye todo mineral, incluso raro (gemas incluidas); aún puede aparecer un cofre, sin contar en los {n}. Los bloques festivos y los hallazgos nunca se sustituyen.',
       act_ok: 'Runa {m} activa: {n} bloques por convertir.', act_confirm: 'Activar', active: '🔮 Runa activa: {m} — quedan {r} / {n} bloques',
       active_note: 'El contador baja con cada bloque transformado que rompes (a mano, Auto-Dig o bomba), sin límite de tiempo.', busy: 'Ya hay una runa activa: termínala primero.',
       hud: '🔮 {m} · {r}', hud_aria: 'Runa activa: {m}, quedan {r} bloques por convertir', done: '🔮 Runa {m} terminada: {n} bloques convertidos.',
@@ -99,7 +99,7 @@ const DigRunes = (() => {
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
   }
 
-  let api = null, buyer = null, activator = null, coinsNow = () => null, notify = null, onChange = null;
+  let api = null, buyer = null, activator = null, coinsNow = () => null, notify = null, onChange = null, onBlock = null;
   let data = null, host = null, pending = null, flash = null, allowed = null, loadedAt = 0;
   let active = null;      // effet actif selon le serveur { id, item, total, remaining, acked, ackedBy }
 
@@ -108,6 +108,7 @@ const DigRunes = (() => {
     if (typeof d.coins === 'function') coinsNow = d.coins;
     if (typeof d.notify === 'function') notify = d.notify;
     if (typeof d.onChange === 'function') onChange = d.onChange;
+    if (typeof d.onBlock === 'function') onBlock = d.onBlock;
     _hook();
   }
 
@@ -143,6 +144,7 @@ const DigRunes = (() => {
       for (const [m, n] of Object.entries(active.ackedBy)) if (Number.isSafeInteger(n) && n > (g.runeUse.from[m] ?? 0)) g.runeUse.from[m] = n;
     }
     if (prev && !active && notify) notify(tr('done', { m: _name(prev.item), n: num(prev.total) }));
+    if (active && applyToCurrent() && onBlock) try { onBlock(); } catch (_) {}
     if (onChange) try { onChange(); } catch (_) {}
   }
   /** Compatibilité : plus de prévision à recaler (le décompte est dans la sauvegarde). */
@@ -156,15 +158,17 @@ const DigRunes = (() => {
   /** Blocs encore à transformer, y compris le bloc transformé affiché (pas encore cassé). */
   const predicted = () => (active ? Math.max(0, active.remaining - Math.max(0, _sum(_use()?.from) - active.acked)) : 0);
   /**
-   * Nature tirée remplaçable ? Jamais : coffres, gemmes (elles donnent 💎), blocs festifs, matériaux légendaires,
-   * le matériau choisi lui-même (il ne consomme rien). Même règle côté serveur (runes.eligibleNature).
+   * Nature tirée remplaçable ? Décision du propriétaire du 17/12 23:38 : la rune garantit STRICTEMENT les 10 prochains
+   * blocs ordinaires du matériau choisi — tout minerai est remplacé, même rare (gemmes, saphir, légendaires compris).
+   * Jamais : coffres (ils restent possibles et ne consomment rien), blocs festifs, le matériau choisi lui-même (il ne
+   * consomme rien). Même règle côté serveur (runes.eligibleNature).
    */
   function eligible(type) {
     if (!active || !type) return false;
     let id = '';
     try { id = Blocks.idOf(type); } catch (_) { id = type.id || ''; }
-    return !!id && id !== active.item && !type.isChest && !type.isGem && type.category !== 'coffre' && type.category !== 'gemme'
-      && !type.festive && !String(id).startsWith('festif_') && type.rarityKey !== 'legendaire';
+    return !!id && id !== active.item && !type.isChest && type.category !== 'coffre'
+      && !type.festive && !String(id).startsWith('festif_');
   }
   /** Appelé par Blocks.spawn pour chaque bloc qui APPARAÎT (jamais un bloc déjà affiché ni un bloc festif imposé). */
   function runeOverride(nature) {
@@ -177,6 +181,24 @@ const DigRunes = (() => {
     return { type, effectId: active.id };
   }
   function _hook() { try { if (typeof Blocks !== 'undefined') Blocks.runeOverride = runeOverride; } catch (_) {} }
+  /**
+   * Bloc affiché à l'activation, au chargement (F5, autre appareil) ou après une sauvegarde : transformé lui aussi s'il
+   * n'est pas encore entamé (PV pleins, aucun coup) — la rune vise les 10 PROCHAINS blocs, celui-ci compris (décision
+   * du 17/12 23:38). Jamais un bloc entamé, festif, un coffre ni un bloc déjà transformé. Nature, PV, pièces inchangés.
+   * @returns {boolean} true si le bloc affiché vient d'être transformé (l'appelant le redessine)
+   */
+  function applyToCurrent() {
+    let cur = null;
+    try { cur = typeof Blocks !== 'undefined' ? Blocks.current : null; } catch (_) { cur = null; }
+    if (!cur || cur.runeId || cur.nature || cur.festiveId || cur.handHit) return false;
+    if (!(cur.hp > 0) || cur.hp !== cur.maxHp) return false;
+    const rune = runeOverride(cur.type);
+    if (!rune || !rune.type) return false;
+    cur.nature = cur.type;
+    cur.type = rune.type;
+    cur.runeId = rune.effectId;
+    return true;
+  }
   _hook();
   /** Le bloc affiché est-il transformé par la rune ? (contour) */
   function willTransform(block) { return !!block && !!block.runeId && !!block.nature; }
@@ -398,6 +420,6 @@ const DigRunes = (() => {
   const isOpen = () => allowed === true;
   const getActive = () => active;
 
-  return { setDeps, access, load, render, renderHud, onSaveState, snapshot, eligible, runeOverride, willTransform, noteBroken, predicted, isOpen, getActive, tr, _txt: TXT };
+  return { setDeps, access, load, render, renderHud, onSaveState, snapshot, eligible, runeOverride, applyToCurrent, willTransform, noteBroken, predicted, isOpen, getActive, tr, _txt: TXT };
 })();
 if (typeof module !== 'undefined') module.exports = DigRunes;

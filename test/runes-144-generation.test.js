@@ -75,10 +75,12 @@ test('reproduction : sans effet, la nature tirée s\'affiche (Granite / Quartz �
 
   const d = device();
   d.GameState.blockSeed = 123456; d.GameState.depth = 493;
-  d.Blocks.spawn(493);                                  // bloc affiché AVANT l'activation : jamais transformé
-  const first = idOf(d, d.Blocks.current.type);
+  d.Blocks.spawn(493);                                  // bloc affiché AVANT l'activation, intact : transformé lui aussi (17/12 23:38)
+  const first = d.Blocks.current.type;
   activate(d, { id: 1, item: 'pierre', total: 10, remaining: 10 });
-  assert.strictEqual(idOf(d, d.Blocks.current.type), first, 'bloc déjà affiché inchangé');
+  if (!first.isChest && idOf(d, first) !== 'pierre') {
+    assert.deepStrictEqual([idOf(d, d.Blocks.current.type), idOf(d, d.Blocks.natureOf()), d.Blocks.current.runeId], ['pierre', idOf(d, first), 1], 'bloc affiché intact transformé');
+  }
   assert.strictEqual(d.DigRunes.predicted(), 10);
   const seen = [];
   for (let i = 0; i < 40; i++) seen.push(breakBlock(d));
@@ -87,11 +89,11 @@ test('reproduction : sans effet, la nature tirée s\'affiche (Granite / Quartz �
   const transformed = seen.filter(b => b.runeId === 1);
   assert.strictEqual(transformed.length, 10, 'exactement 10 blocs transformés');
   assert.ok(transformed.every(b => b.shown === 'pierre' && b.nature !== 'pierre'));
-  const firstTen = seen.slice(1, seen.indexOf(transformed[9]) + 1);
+  const firstTen = seen.slice(0, seen.indexOf(transformed[9]) + 1);
   for (const b of firstTen) {
     const t = d.Blocks.byId(b.nature);
-    const excluded = t.isChest || t.category === 'gemme' || t.rarityKey === 'legendaire' || b.nature === 'pierre';
-    if (!excluded) assert.deepStrictEqual([b.shown, b.runeId], ['pierre', 1], `pendant l'effet, aucun autre matériau ordinaire n'apparaît (${b.nature})`);
+    const excluded = t.isChest || b.nature === 'pierre';   // gemmes et légendaires remplacés aussi (17/12 23:38)
+    if (!excluded) assert.deepStrictEqual([b.shown, b.runeId], ['pierre', 1], `pendant l'effet, aucun autre matériau n'apparaît (${b.nature})`);
     else assert.deepStrictEqual([b.shown, b.runeId], [b.nature, null], `${b.nature} n'est pas remplacé`);
   }
   assert.strictEqual(d.DigRunes.predicted(), 0);
@@ -102,12 +104,12 @@ test('reproduction : sans effet, la nature tirée s\'affiche (Granite / Quartz �
   assert.ok(!('pierre' in from), 'nature d\'origine enregistrée (jamais le matériau choisi)');
 });
 
-test('exclusions : coffres, gemmes, légendaires et blocs festifs imposés jamais remplacés ni comptés', () => {
+test('exclusions : coffres et blocs festifs imposés jamais remplacés ni comptés ; gemmes et légendaires remplacés', () => {
   const d = device();
   d.GameState.blockSeed = 99; d.GameState.depth = 450;
   activate(d, { id: 5, item: 'minerai_fer', total: 10, remaining: 10 });
   const pick = id => () => d.Blocks.byId(id);
-  for (const id of ['vieille_caisse', 'coffre_bois', 'rubis', 'diamant', 'fer_meteorique', 'minerai_fer']) {
+  for (const id of ['vieille_caisse', 'coffre_bois', 'minerai_fer']) {
     const orig = d.Blocks._pickType; let calls = 0;   // 1er tirage = nature imposée, 2e = PV
     d.Blocks._pickType = function (depth, luck, rnd) { return calls++ === 0 ? pick(id)() : orig.call(this, depth, 1, rnd); };
     d.Blocks.spawn(450);
@@ -120,6 +122,16 @@ test('exclusions : coffres, gemmes, légendaires et blocs festifs imposés jamai
   assert.strictEqual(idOf(d, d.Blocks.current.type), 'festif_bonnet_noel', 'bloc festif imposé par le serveur inchangé');
   d.DigRunes.noteBroken(d.Blocks.current);
   assert.strictEqual(d.DigRunes.predicted(), 10, 'aucune consommation');
+  // Décision du propriétaire du 17/12 23:38 : « aucun saphir/quartz/granite/argile/autre minerai même rare »
+  for (const id of ['rubis', 'diamant', 'fer_meteorique']) {
+    const orig = d.Blocks._pickType; let calls = 0;
+    d.Blocks._pickType = function (depth, luck, rnd) { return calls++ === 0 ? pick(id)() : orig.call(this, depth, 1, rnd); };
+    d.Blocks.spawn(450);
+    d.Blocks._pickType = orig;
+    assert.deepStrictEqual([idOf(d, d.Blocks.current.type), idOf(d, d.Blocks.natureOf()), d.Blocks.current.runeId], ['minerai_fer', id, 5], `${id} remplacé`);
+    d.DigRunes.noteBroken(d.Blocks.current);
+  }
+  assert.strictEqual(d.DigRunes.predicted(), 7, 'gemmes et légendaire : 1 décrément chacun');
 });
 
 test('F5 et autre appareil : bloc transformé repris (nature, PV, récompense), aucun double compte ni perte', () => {

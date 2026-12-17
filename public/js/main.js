@@ -2290,7 +2290,7 @@ async function _loadInventoryAccess() {
   if (_account && a.inventory && typeof DigMatShop !== 'undefined') DigMatShop.access(_apiFetch).catch(() => {});
   // #144 : runes — effet actif chargé tôt pour le compteur sous le bloc
   if (_account && a.inventory && typeof DigRunes !== 'undefined') {
-    DigRunes.setDeps({ api: _apiFetch, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud });
+    DigRunes.setDeps({ api: _apiFetch, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
     DigRunes.load().then(_renderRuneHud).catch(() => {});
   }
   // #146 : bombes — stock chargé tôt pour le bouton sous le bloc ; reprise d'une explosion déjà payée
@@ -7233,7 +7233,7 @@ function _renderRuneShop(container) {
     const cats = container.querySelector('#shop-cats'); if (cats) cats.hidden = false;
     const link = container.querySelector('#shop-cat-runes'); if (link) link.hidden = false;
     DigRunes.render(container.querySelector('#shop-runes'), { api: _apiFetch, buyer: _buyRune, activator: _activateRune, coins: () => GameState.coinsCents,
-      notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud }).then(() => {
+      notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged }).then(() => {
       if (_runeShopFocus) { _runeShopFocus = false; document.getElementById('shop-runes-anchor')?.scrollIntoView({ block: 'start' }); }
     });
   });
@@ -7261,8 +7261,9 @@ async function _buyRune(body) {
 }
 
 /**
- * Activation (#144) : sauvegarde envoyée d'abord. Le bloc affiché n'est jamais transformé (même entamé ou intact) :
- * la rune agit sur les blocs ordinaires qui APPARAISSENT ensuite.
+ * Activation (#144) : sauvegarde envoyée d'abord. Décision du 17/12 23:38 (« strictement les 10 prochains blocs ») : le
+ * bloc affiché est transformé lui aussi s'il n'est pas encore entamé (DigRunes.applyToCurrent) ; un bloc entamé reste
+ * tel quel et la rune agit sur les blocs ordinaires qui APPARAISSENT ensuite.
  */
 async function _activateRune(body) {
   if (!_account) return { ok: false, status: 401, data: null };
@@ -7270,8 +7271,14 @@ async function _activateRune(body) {
   await _syncToCloud();
   const r = await _apiFetch('POST', '/api/runes/activate', { ...body, skipCurrent: false, controllerId: _tabId });
   if (!r.ok && r.status === 409 && r.data?.notController) { _lockPlay(r.data.adminReset ? 'reset' : 'device'); return { ...r, handled: true }; }
-  if (r.ok) renderBlock();
+  if (r.ok && DigRunes.applyToCurrent()) _runeBlockChanged(); else if (r.ok) renderBlock();
   return r;
+}
+
+/** Bloc affiché transformé par la rune (#144, bloc intact) : redessiné et sauvegardé (F5 = même bloc). */
+function _runeBlockChanged() {
+  renderBlock();
+  Save.save();
 }
 
 function _renderRuneHud() {

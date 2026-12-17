@@ -17,8 +17,9 @@
  *     déclarés et pas encore pris en compte (`acked`), bornés par les blocs validés : un bloc converti = 1 matériau
  *     choisi AU LIEU du matériau d'origine, jamais les deux. Aucune minuterie : rien n'expire, rien n'est perdu hors
  *     ligne, F5, autre appareil ou changement de saison.
- *   - Remplaçable : bloc ordinaire du catalogue autre que le matériau choisi. Jamais : coffres, gemmes, légendaires,
- *     blocs festifs (#103), ni le bloc déjà affiché à l'activation. Objets d'événement (#56), collections (#39), œufs
+ *   - Remplaçable (décision du propriétaire du 17/12 23:38) : tout matériau du catalogue autre que le matériau choisi,
+ *     même rare (gemmes, saphir, légendaires) ; le bloc affiché à l'activation aussi s'il est intact. Jamais : coffres
+ *     (possibles, sans consommer), blocs festifs (#103), bloc déjà entamé. Objets d'événement (#56), collections (#39), œufs
  *     (#135) sont des trouvailles indépendantes du bloc : jamais remplacées ni consommées. Duels PvP (#126) : rien.
  *   - PV, pièces, profondeur et classement du bloc INCHANGÉS. Pas d'arbitrage : la rune ne crée aucune pièce.
    - Un seul effet actif à la fois par compte (index unique partiel) ; activation = 1 rune débitée + effet créé,
@@ -426,12 +427,13 @@ function activate(userId, { item, requestId, skipCurrent } = {}, { mayWrite = ()
 // ── Conversion (appelée par monuments.processSave, DANS sa transaction) ─────────
 
 /**
- * Nature tirée remplaçable par une rune (même règle que le client, public/js/runes.js → eligible) : matériau ordinaire
- * du catalogue, jamais coffre, gemme, bloc festif, légendaire, ni le matériau choisi lui-même.
+ * Nature tirée remplaçable par une rune (même règle que le client, public/js/runes.js → eligible). Décision du
+ * propriétaire du 17/12 23:38 : la rune garantit STRICTEMENT les 10 prochains blocs du matériau choisi — tout matériau du
+ * catalogue est remplacé, même rare (gemmes, saphir, légendaires compris). Jamais : coffre (il reste possible et ne
+ * consomme rien), bloc festif, le matériau choisi lui-même.
  */
 function eligibleNature(m, item) {
-  return !!m && m.id !== item && m.category !== 'coffre' && m.category !== 'gemme' && m.rarity !== 'legendaire'
-    && !String(m.id).startsWith('festif_');
+  return !!m && m.id !== item && m.category !== 'coffre' && !String(m.id).startsWith('festif_');
 }
 
 /** Blocs transformés déclarés par la sauvegarde (`runeUse`, client #144) pour l'effet `effectId`, ou null. */

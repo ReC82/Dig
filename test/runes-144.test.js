@@ -140,11 +140,11 @@ test('activation + conversion : exactement les blocs transformés déclarés, un
   // Aucun bloc transformé déclaré : rien n'est converti (fin de l'ancien « prochains blocs validés »)
   let r = mine(u, { pierre: 2 });
   assert.deepStrictEqual([r.credited, runes.activeEffect('real', u).remaining], [{ pierre: 2 }, 10]);
-  // Déclarations invalides ignorées : autre effet, coffres, gemmes, matériau choisi, légendaire
+  // Déclarations invalides ignorées : autre effet, coffres, matériau choisi (gemmes et légendaires : voir test dédié)
   report(u, id + 999, { pierre: 3 });
   r = mine(u, { pierre: 1 });
   assert.deepStrictEqual(r.credited, { pierre: 1 });
-  report(u, id, { coffre_bois: 2, rubis: 2, diamant: 2, fer_meteorique: 1 });
+  report(u, id, { coffre_bois: 2, diamant: 2 });
   r = mine(u, { coffre_bois: 2, rubis: 2, pierre: 1 });
   assert.deepStrictEqual([r.credited, runes.activeEffect('real', u).remaining], [{ rubis: 2, pierre: 1 }, 10]);
   // Sauvegarde 1 : 3 pierres transformées déclarées ; validés : 1 diamant naturel, 1 coffre, 4 pierres
@@ -180,6 +180,25 @@ test('activation + conversion : exactement les blocs transformés déclarés, un
   assert.strictEqual(runes.activate(u, { item: 'diamant', requestId: rid() }).effect.remaining, 10);
   assert.throws(() => db.getDb().prepare('DELETE FROM rune_conversions').run(), /ajout seul/);
   assert.throws(() => db.getDb().prepare("DELETE FROM rune_effects WHERE scope = 'real'").run(), /conservés/);
+});
+
+test('décision du 17/12 23:38 : gemmes, saphir et légendaires transformés aussi ; coffres jamais, sans consommer', () => {
+  const u = player(30_000_000, ['pierre', 'rubis', 'diamant', 'fer_meteorique']);
+  runes.buy(u, { item: 'pierre', qty: 1, unitCents: runes.priceTable().pierre.priceCents, requestId: rid() });
+  const id = runes.activate(u, { item: 'pierre', requestId: rid() }).effect.id;
+  assert.ok(runes.eligibleNature({ id: 'saphir', category: 'gemme', rarity: 'epique' }, 'pierre'), 'saphir (gemme épique) remplaçable');
+  assert.ok(runes.eligibleNature({ id: 'emeraude', category: 'gemme', rarity: 'legendaire' }, 'pierre'), 'gemme légendaire remplaçable');
+  assert.ok(runes.eligibleNature({ id: 'cristal_ancien', category: 'minerai', rarity: 'legendaire' }, 'pierre'), 'minerai légendaire remplaçable');
+  assert.ok(!runes.eligibleNature({ id: 'coffre_fer', category: 'coffre', rarity: 'epique' }, 'pierre'), 'coffre jamais');
+  assert.ok(!runes.eligibleNature({ id: 'festif_bonnet_noel', category: 'pierre', rarity: 'epique' }, 'pierre'), 'bloc festif jamais');
+  assert.ok(!runes.eligibleNature({ id: 'pierre', category: 'pierre', rarity: 'commun' }, 'pierre'), 'matériau choisi : rien à consommer');
+  const before = { pierre: realStock(u, 'pierre'), rubis: realStock(u, 'rubis'), diamant: realStock(u, 'diamant'), fer: realStock(u, 'fer_meteorique') };
+  report(u, id, { rubis: 1, diamant: 1, fer_meteorique: 1, coffre_bois: 1 });
+  const r = mine(u, { rubis: 1, diamant: 1, fer_meteorique: 1, coffre_bois: 1 });
+  assert.deepStrictEqual(r.credited, { pierre: 3 }, 'gemmes et légendaire → pierre ; coffre ni crédité ni consommé');
+  assert.deepStrictEqual([realStock(u, 'pierre') - before.pierre, realStock(u, 'rubis') - before.rubis, realStock(u, 'diamant') - before.diamant,
+    realStock(u, 'fer_meteorique') - before.fer], [3, 0, 0, 0]);
+  assert.strictEqual(runes.activeEffect('real', u).remaining, 7, 'exactement 3 blocs consommés');
 });
 
 test('pas de perte : drapeau OFF = pause, saison suivante, plusieurs sauvegardes ; reprise ensuite', () => {
