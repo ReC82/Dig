@@ -655,6 +655,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     // n'est pas ouverte à ce compte ; bac à sable en avant-première. AUCUN don automatique aux monuments.
     try { monuments.processSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] inventaire', err.message); }
+    // Runes de transmutation (#144) : effet actif (décompte serveur) renvoyé au client pour le compteur
+    let runeState = null;
+    try { runeState = require('./runes').stateFor(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] runes', err.message); }
     // Actualités (#50) : palier de profondeur validée, seulement si activé et accepté par le joueur
     try { news.onSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] actualités', err.message); }
@@ -697,7 +701,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
       ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
-      ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}),
+      ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
     console.error('[POST /api/me/save]', err);
@@ -3099,6 +3103,7 @@ require('./previewRoutes').register(app, { limit, requireAdmin, actorOf: req => 
 require('./monumentRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 // Revente volontaire des matériaux (#134) : drapeau « material_sale » séparé, pièces réelles seulement en public
 require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
+require('./runeRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // runes (#144)
 require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./creatureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 // Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché
@@ -3722,6 +3727,8 @@ require('./materialShop').init();   // boutique communautaire (#134, 17/12) : st
 // GO public du propriétaire du 16/12/2026 16:49 UTC (#134) : vente ouverte à tous, UNE fois, sans écraser un choix du panel
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') materialSale.applyOwnerDecisions();
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./materialShop').applyOwnerDecisions();
+require('./runes').init();          // runes de transmutation (#144) : tables en ajout seul, barème provisoire
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./runes').applyOwnerDecisions();
 village.init();                  // Mon village (#136) : tables en ajout seul, catalogue initial, barème provisoire réglable
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyOwnerDecisions();
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)

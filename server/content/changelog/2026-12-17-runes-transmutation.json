@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-17-runes-transmutation",
+  "ticket": 144,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔮",
+  "link": "shop",
+  "audience": "registered",
+  "replacesSoon": "runes",
+  "titles": {
+    "fr": "Nouveau : les runes de transmutation",
+    "en": "New: transmutation runes",
+    "nl": "Nieuw: transmutatierunen",
+    "es": "Nuevo: las runas de transmutación"
+  },
+  "summaries": {
+    "fr": "Dans la Boutique (🛒 → 🔮 Runes), achète une rune avec tes pièces et active-la : les 10 prochains blocs ordinaires que tu casses deviennent le matériau choisi dans ton inventaire. Une rune à la fois, pour un matériau que tu as déjà miné. Prix de bêta.",
+    "en": "In the Shop (🛒 → 🔮 Runes), buy a rune with your coins and activate it: the next 10 ordinary blocks you break become the material you chose in your inventory. One rune at a time, for a material you've already mined. Beta prices.",
+    "nl": "In de Winkel (🛒 → 🔮 Runen) koop je een rune met je munten en activeer je die: de volgende 10 gewone blokken die je breekt, worden het gekozen materiaal in je inventaris. Eén rune tegelijk, voor een materiaal dat je al gehakt hebt. Bètaprijzen.",
+    "es": "En la Tienda (🛒 → 🔮 Runas), compra una runa con tus monedas y actívala: los 10 siguientes bloques normales que rompas serán el material elegido en tu inventario. Una runa a la vez, para un material que ya hayas picado. Precios de la beta."
+  }
+}

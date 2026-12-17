@@ -4977,3 +4977,17 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .pioneer-star { margin-left: 0.2em; font-size: 0.85em; }
 .pcard-pioneer { color: var(--pioneer); font-size: 0.8rem; font-weight: 600; margin-top: 2px; }
 .hud-chip-pioneer { border-color: rgba(103,232,249,0.45); color: var(--pioneer); }
+
+/* Runes de transmutation (#144) : compteur sous le bloc, bloc qui sera transformé, rayon de la Boutique */
+.rune-hud { display: block; margin: 6px auto 0; min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(167, 139, 250, 0.7);
+  background: rgba(124, 58, 237, 0.18); color: #ede9fe; font-size: 0.85rem; font-weight: 600; cursor: pointer; max-width: 92%; }
+.rune-hud:hover, .rune-hud:focus-visible { background: rgba(124, 58, 237, 0.32); }
+.rune-hud[hidden] { display: none; }
+#block.rune-charged { box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.85), 0 0 18px rgba(139, 92, 246, 0.65); }
+.rune-ico { position: relative; }
+.rune-ico-mark { position: absolute; right: -4px; bottom: -4px; font-size: 0.7em; line-height: 1; }
+.runeshop .rune-active { border: 1px solid rgba(167, 139, 250, 0.6); background: rgba(124, 58, 237, 0.14); border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.runeshop .rune-active-line { margin: 0; font-weight: 600; }
+.runeshop .rune-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.runeshop .rune-activate { border-color: rgba(167, 139, 250, 0.8); }
+.runeshop .rune-act-title { font-weight: 600; }
