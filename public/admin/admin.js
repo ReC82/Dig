@@ -9085,6 +9085,12 @@ function icRenderSheet() {
   if (_icFrom?.kind === 'mission' && t.key === `mission:${_icFrom.id}`) icButton(head, '← Retour à la fiche de la mission', () => mqBackTo(_icFrom.id));
   if (_icFrom?.kind === 'rewards' && t.key === _icFrom.key) icButton(head, '← Retour à Coffres & drops', () => rwBackFromStudio());
   if (t.kind === 'event' && t.event) icButton(head, '← Retour à la fiche de l\'objet d\'événement', () => evBackTo(t.event.id, t.event.itemId));
+  // Créature / œuf fossilisé (#135) : retour à la carte 🥚 (rubrique Monuments), où se fait la publication de la fiche
+  if (t.kind === 'creature') icButton(head, '← Retour aux œufs fossilisés et créatures', () => {
+    document.querySelector('.tab-btn[data-tab="monuments"]')?.click();
+    if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad({ force: true });
+    document.getElementById('cre-card')?.scrollIntoView({ block: 'start' });
+  });
   const title = aiEl('div', { class: 'ic-sheet-title' });
   title.appendChild(aiEl('h3', {}, t.name));
   title.appendChild(icBadge(st));
@@ -9095,6 +9101,8 @@ function icRenderSheet() {
   // #67 : pictogramme d'interface raccordé au jeu (application immédiate, confirmée) ou seulement stocké
   if (t.kind === 'ui' && !t.applicable) box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--warn' }, `Stockage seulement : ${t.notDeployable ?? 'ce pictogramme n\'est pas raccordé au jeu.'} Aucune image n'est appliquée automatiquement.`));
   // #66 : coffre de la boutique, même cycle que les pictogrammes (application en jeu confirmée, pas de brouillon)
+  if (t.kind === 'creature') box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--info' }, `Fiche d'espèce (#135) : une image par clic, jamais de génération automatique. « Appliquer » met l'image dans le BROUILLON de la fiche ; les joueurs ne la voient qu'après « Publier la fiche » (🎅 Monuments → 🥚). `
+    + (/\/oeuf$/.test(t.id) ? 'Œuf : l\'image validée (ou appliquée) de la créature est envoyée comme référence visuelle.' : 'Commence par la créature : elle servira de référence pour l\'œuf.')));
   if (t.kind === 'chest') box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--info' }, `Emplacement en jeu : ${t.where}. Seul le visuel change : récompenses, prix et chances restent ceux de 🎲 Coffres & drops. `
     + 'Une proposition n\'est jamais appliquée automatiquement : « Appliquer cette image dans le jeu » la rend visible pour tous les joueurs après confirmation, « Revenir à l\'icône précédente » ou « Revenir à l\'emoji d\'origine » l\'annule.'));
   if (t.kind === 'block' && t.background && /^block:(vieille_caisse|coffre_bois|coffre_fer)$/.test(t.key)) box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--info' },

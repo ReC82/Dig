@@ -29,6 +29,9 @@ const DigCreatures = (() => {
       male: '♂ Mâle', female: '♀ Femelle', level: 'Niveau {n}', stamina: 'Stamina {a} / {b}', variant: 'Variante : {v}', born: 'Éclos le {d}', from_egg: 'Né de l\'œuf n° {n}, trouvé le {d}',
       stats: 'Statistiques', s_hp: 'PV', s_atk: 'Attaque', s_def: 'Défense', s_shield: 'Bouclier', s_speed: 'Vitesse', skills: 'Compétences', active: 'Active', passive: 'Passive',
       cost_cd: 'coût {c} · recharge {s} s', test: 'TEST', soon_note: 'Bientôt : niveaux, expéditions et plus encore. Pour l\'instant, ta créature est une pièce unique de ta collection.',
+      disc_title: 'Œuf fossilisé découvert !', disc_story: 'Une forme ovale et lourde, fissurée d\'ambre, s\'est détachée de la roche. Quelque chose dort à l\'intérieur depuis des millénaires…',
+      disc_note: 'Il est rangé dans Collection → 🎒 Inventaire → 🥚 Objets spéciaux. Son numéro est unique et le restera.', disc_edition: '{e} · n° {n} / {c}',
+      incubation_soon: 'Garde-le précieusement : l\'incubation arrive bientôt.',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
     },
     en: {
@@ -49,6 +52,9 @@ const DigCreatures = (() => {
       male: '♂ Male', female: '♀ Female', level: 'Level {n}', stamina: 'Stamina {a} / {b}', variant: 'Variant: {v}', born: 'Hatched on {d}', from_egg: 'Born from egg No. {n}, found on {d}',
       stats: 'Stats', s_hp: 'HP', s_atk: 'Attack', s_def: 'Defense', s_shield: 'Shield', s_speed: 'Speed', skills: 'Skills', active: 'Active', passive: 'Passive',
       cost_cd: 'cost {c} · cooldown {s} s', test: 'TEST', soon_note: 'Coming soon: levels, expeditions and more. For now, your creature is a unique piece of your collection.',
+      disc_title: 'Fossil egg discovered!', disc_story: 'A heavy oval shape, cracked with amber, came loose from the rock. Something has been sleeping inside for millennia…',
+      disc_note: 'It is stored in Collection → 🎒 Inventory → 🥚 Special items. Its number is unique and will stay that way.', disc_edition: '{e} · No. {n} / {c}',
+      incubation_soon: 'Keep it safe: incubation is coming soon.',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
     },
     nl: {
@@ -69,6 +75,9 @@ const DigCreatures = (() => {
       male: '♂ Mannetje', female: '♀ Vrouwtje', level: 'Niveau {n}', stamina: 'Uithouding {a} / {b}', variant: 'Variant: {v}', born: 'Uitgekomen op {d}', from_egg: 'Geboren uit ei nr. {n}, gevonden op {d}',
       stats: 'Statistieken', s_hp: 'LP', s_atk: 'Aanval', s_def: 'Verdediging', s_shield: 'Schild', s_speed: 'Snelheid', skills: 'Vaardigheden', active: 'Actief', passive: 'Passief',
       cost_cd: 'kost {c} · herlaad {s} s', test: 'TEST', soon_note: 'Binnenkort: niveaus, expedities en meer. Voorlopig is je wezen een uniek stuk van je collectie.',
+      disc_title: 'Fossiel ei ontdekt!', disc_story: 'Een zware ovale vorm vol barnsteenbarsten kwam los uit de rots. Er slaapt al millennia iets in…',
+      disc_note: 'Het ligt in Collectie → 🎒 Inventaris → 🥚 Speciale voorwerpen. Het nummer is uniek en blijft dat ook.', disc_edition: '{e} · nr. {n} / {c}',
+      incubation_soon: 'Bewaar het goed: broeden komt binnenkort.',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
     },
     es: {
@@ -89,6 +98,9 @@ const DigCreatures = (() => {
       male: '♂ Macho', female: '♀ Hembra', level: 'Nivel {n}', stamina: 'Energía {a} / {b}', variant: 'Variante: {v}', born: 'Eclosionó el {d}', from_egg: 'Nacido del huevo n.º {n}, encontrado el {d}',
       stats: 'Estadísticas', s_hp: 'PV', s_atk: 'Ataque', s_def: 'Defensa', s_shield: 'Escudo', s_speed: 'Velocidad', skills: 'Habilidades', active: 'Activa', passive: 'Pasiva',
       cost_cd: 'coste {c} · recarga {s} s', test: 'PRUEBA', soon_note: 'Próximamente: niveles, expediciones y más. Por ahora, tu criatura es una pieza única de tu colección.',
+      disc_title: '¡Huevo fósil descubierto!', disc_story: 'Una forma ovalada y pesada, agrietada de ámbar, se ha desprendido de la roca. Algo duerme dentro desde hace milenios…',
+      disc_note: 'Está guardado en Colección → 🎒 Inventario → 🥚 Objetos especiales. Su número es único y lo seguirá siendo.', disc_edition: '{e} · n.º {n} / {c}',
+      incubation_soon: 'Guárdalo bien: la incubación llegará pronto.',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
     },
   };
@@ -173,6 +185,12 @@ const DigCreatures = (() => {
     if (flash && flash.pet === e.uuid) cls.push('is-petted');
     const a = el('div', cls.join(' '));
     a.setAttribute('aria-hidden', 'true');
+    if (e.eggImage) {   // visuel validé et publié (atelier d'icônes) ; repli : œuf dessiné en CSS
+      cls.push('has-img'); a.className = cls.join(' ');
+      const img = document.createElement('img'); img.src = e.eggImage; img.alt = ''; img.loading = 'lazy';
+      img.onerror = () => { img.remove(); a.classList.remove('has-img'); };
+      a.appendChild(img);
+    }
     a.appendChild(el('span', 'cr-egg-shine'));
     return a;
   }
@@ -190,6 +208,7 @@ const DigCreatures = (() => {
     const inc = e.incubation;
     if (!inc) {
       card.appendChild(el('p', 'cr-line muted', tr('st_stored')));
+      if (!e.canIncubate) { card.appendChild(el('p', 'cr-line cr-hint', tr('incubation_soon'))); return card; }
       const free = (data.incubators || []).find(i => !i.busy);
       if (!data.incubators.length) card.appendChild(el('p', 'cr-line cr-hint', tr('need_incubator')));
       else if (!free) card.appendChild(el('p', 'cr-line cr-hint', tr('incubator_busy')));
@@ -251,7 +270,8 @@ const DigCreatures = (() => {
   function _creatureCard(c) {
     const card = el('article', `cr-card cr-creature rar-${c.rarity || 'commun'}${c.synthetic ? ' is-test' : ''}`);
     const head = el('div', 'cr-head');
-    const ico = el('div', `cr-portrait variant-${c.variant}`, c.species.icon || '🦎');
+    const ico = el('div', `cr-portrait variant-${c.variant}`, c.species.image ? null : (c.species.icon || '🦎'));
+    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; img.loading = 'lazy'; ico.appendChild(img); }
     ico.style.setProperty('--cr-color', c.species.color || '#d98a1f');
     ico.setAttribute('aria-hidden', 'true');
     head.appendChild(ico);
@@ -290,10 +310,17 @@ const DigCreatures = (() => {
     return box;
   }
 
+  /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
+  function discoverySheet(e) {
+    return { found: true, image: e.eggImage || null, icon: '🥚', title: tr('disc_title'), rarity: null,
+      context: tr('disc_edition', { e: loc(e.edition && e.edition.names), n: e.serial, c: (e.edition && e.edition.cap) ?? '?' }),
+      foundText: tr('found', { d: day(e.foundAt) }), story: tr('disc_story'), extra: [{ note: true, text: tr('disc_note') }] };
+  }
+
   /** Le module qui héberge les onglets (inventaire) fournit sa fonction de redessin. */
   function setRedraw(fn) { redraw = typeof fn === 'function' ? fn : null; }
   function clearFlash() { flash = null; }
 
-  return { load, available, sandbox, paneSpecial, paneCreatures, setRedraw, clearFlash, tr, dur, _txt: TXT, _set: d => { data = d; } };
+  return { load, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, _txt: TXT, _set: d => { data = d; } };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;

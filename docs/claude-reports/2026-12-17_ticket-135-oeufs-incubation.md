@@ -4,6 +4,81 @@
 - Session DIGORCH du 17/12/2026 (reprise après le GO du propriétaire du 17/12 11:48 et ses compléments 11:55, 12:34, 12:35, 12:40, 12:41).
 - Session précédente (16/12) : rien fait volontairement (« NE PAS DÉVELOPPER MAINTENANT »), voir `2026-12-16_ticket-135-creatures-backlog.md` hors dépôt.
 
+## Reprise du 17/12/2026 (soir) — décisions du propriétaire 16:27, 16:28, 17:12 et 17:17
+
+### 1. État réel
+
+**@@ETAT@@**
+
+Rien ne change encore pour les joueurs : le drop réel reste **OFF** et la fiche Lithor est en **brouillon** (aucun œuf ne peut tomber avant que tu publies la fiche, ses visuels, l'édition et la probabilité dans le panel).
+
+### 2. Résultat et changements réalisés
+
+Priorité donnée à la découverte (16:27) : drop + Objets spéciaux + notification + catalogue admin, indépendamment de l'incubateur et du village.
+
+- **Découverte ouverte à tous les inscrits** (plus réservée à `lody`) : nouveau réglage « public du drop » = `tous les inscrits` (défaut) ou `comptes du drapeau creatures`. Un joueur qui trouve un œuf voit l'onglet **🥚 Objets spéciaux** sans avant-première, **sans incubateur ni village** ; l'œuf affiche « Garde-le précieusement : l'incubation arrive bientôt ». L'incubation reste en avant-première séparée (drapeau `creatures`).
+- **Palier de profondeur par édition** (16:28) : champ « Palier (m) » sur chaque édition (Édition fondatrice = **250 m**), indépendant de la rareté et de la probabilité (aucune formule rareté ↔ profondeur). Profondeur **validée par le serveur** (profondeur retenue du classement de la saison, remise à zéro à chaque saison). Seuil **inclus** : le bloc n° 250 compte, le 249 non (testé 249/250/251). Un joueur déjà au-delà au moment de l'activation n'obtient rien rétroactivement ; seuls ses blocs suivants comptent. Après un reset de saison, il faut redescendre sous 250 m… puis repasser 250 m.
+- **Aucun œuf via l'Auto-Dig** (17:12) : un bloc n'est éligible que s'il est (a) compté comme bloc manuel **validé par le serveur** (anti-autoclic, cadence, anti-bot), (b) **achevé par un coup manuel** et (c) au-delà du palier. **Cas mixte** défini : un bloc touché à la main mais achevé par l'Auto-Dig (compté manuel au classement sous la règle `any_hit` #118) ne donne **jamais** d'œuf. Auto-Dig seul, connecté ou hors ligne : jamais. Ancien onglet sans le nouveau compteur : jamais (aucune attribution par défaut).
+- **Édition fondatrice** mise à ta proposition : **20 = 10 minage / 4 classement / 3 VIP / 3 événement**, espèce **Lithor**, 250 m, en brouillon (remplacement unique de l'ancienne proposition 15/4/1, seulement parce qu'elle n'avait jamais été modifiée et qu'aucun œuf réel n'existait). Quotas, plafond, palier et probabilité restent réglables dans le panel.
+- **Lithor** (espèce originale) : petit quadrupède minéral, cristaux d'ambre sur le dos, yeux lumineux, pattes robustes ; œuf = roche fossilisée aux fissures d'ambre. Nom, description FR/EN/NL/ES, rareté (provisoire : légendaire), stats, compétences, variantes et **consignes visuelles** (créature, œuf) dans le panel. Ambrelin (premier incrément) est masqué ; ses œufs de TEST restent.
+- **Catalogue : brouillon puis publication explicite** : bouton « 📣 Publier la fiche » (GO + note + deux visuels appliqués, ou case « visuels provisoires validés »). Les joueurs ne voient que la **fiche publiée, figée** ; le brouillon peut évoluer sans rien changer en jeu. Une édition ne peut passer `active` (GO + note) que si la fiche de son espèce est publiée ; le drop ne s'active (GO + note) qu'avec une édition active, un quota minage, une probabilité > 0 et une fiche publiée.
+- **Atelier IA via l'API existante** (🎨 Atelier d'icônes) : nouvelle famille « Créatures et œufs » (`creature:lithor`, `creature:lithor/oeuf`). **Une image par clic**, aucune génération automatique ; aperçu, « Refaire », validation manuelle, coût estimé et dépensé affichés, plafond de dépense de ⚙ Config → Budget IA. Ordre imposé : la **créature d'abord** ; l'œuf est refusé **avant toute dépense** tant que l'image de la créature n'est pas validée/appliquée, puis l'image validée de la créature est envoyée comme **référence visuelle** de l'œuf. « Appliquer » écrit dans le brouillon de la fiche seulement. La carte 🥚 du panel montre les deux visuels, leurs coûts et un bouton « 🎨 Ouvrir dans l'atelier » (et retour). **Aucune image n'a été générée par cette session** (aucune dépense).
+- **Notification** : à la sauvegarde qui trouve l'œuf, toast + **fenêtre de découverte** (« Œuf fossilisé découvert ! », édition, n° x / 20, date, où le retrouver) ; si elle est manquée (F5, autre appareil), elle s'affiche au chargement suivant, **une seule fois** (acquittement serveur).
+- **Identité / provenance / #141** : inchangées et enrichies (profondeur validée, palier, blocs éligibles, saison dans la provenance de l'œuf) ; numéro et UUID permanents, attribution atomique du dernier exemplaire (testée : le 2e joueur n'obtient rien, la réserve classement reste intacte), réserves classement/VIP/événement intouchables, pas de rétro-drop (curseur remis à zéro à chaque activation du drop).
+- **Expéditions (17:17)** : rien codé (pas de GO) ; le modèle reste extensible (espèces/éditions en catalogue, provenance JSON par canal) — noté pour un incrément futur.
+
+Fichiers : `server/creatures.js`, `server/creatureRoutes.js` (POST `/api/creatures/seen`, POST `/api/admin/creatures/species/:id/publish`), `server/iconStudio.js` (famille `creature`), `server/index.js`, `public/js/main.js`, `public/js/gameState.js`, `public/js/save.js` (compteur `handFinalBlocks` de saison), `public/js/creatures.js`, `public/css/creatures.css`, `public/admin/creatures-admin.js`, `public/admin/admin.js`, `public/admin/index.html`, `test/creatures-135.test.js` (13 tests).
+
+Schéma : **colonnes ajoutées seulement** (`creature_species` : `egg_image`, `briefs`, `catalog_status`, `published`, `published_at`, `published_by` ; `creature_editions.min_depth` ; `creature_cursors` : `last_hand`, `last_depth`, `season_id`, `epoch` ; `creature_eggs.seen_at`) + nouvelle espèce `lithor`. Aucune table existante recréée, aucune donnée joueur touchée.
+
+### 3. SHA, branche et procédure de test
+
+- Branche `feature/135-oeufs-incubation`, commit `@@BRANCHSHA@@` ; `develop` : `@@DEVSHA@@`.
+- `npm test` → `test/creatures-135.test.js` : règle des blocs éligibles (249/250/251, coup final manuel, Auto-Dig, bloc mixte, ancien client, compteur revenu en arrière) ; drop OFF par défaut, publications GO (fiche, édition, drop), tous les inscrits / avant-première, joueur déjà au-delà sans rétro-drop, reset de saison, rafale, nouvelle époque, dernier exemplaire atomique, vue « découverte seule » sans incubateur, fenêtre vue une fois ; catalogue figé à la publication ; atelier (transport factice, aucun appel payant) : œuf refusé avant la créature, une génération à la fois, référence = créature validée, application au brouillon seulement.
+
+### 4. Vérifications effectuées
+
+@@VERIF@@
+
+### 5. Déploiement
+
+@@DEPLOY@@
+
+### 6. Test fonctionnel à faire par le propriétaire (≈ 10 min)
+
+1. Panel → 🎅 Monuments → **🥚 Œufs fossilisés et créatures** : bandeau « drop réel : OFF ». Espèce **Lithor** sélectionnée, fiche « BROUILLON ». Relis/ajuste nom, description, rareté, `briefs` → « Enregistrer l'espèce (brouillon) ».
+2. **Visuels** : « 🎨 Ouvrir dans l'atelier » sur *Créature* → « Générer une image » (coût affiché avant) → Refaire si besoin → valider 🔒 → « Appliquer ». Puis *Œuf fossilisé* (refusé tant que la créature n'est pas validée ; ensuite la créature sert de référence). Attendu : une image par clic, aucune autre génération.
+3. « 📣 Publier la fiche » (GO + note). Édition fondatrice : vérifie plafond 20, quotas 10/4/3/3, **Palier 250**, statut `active` + GO/note → Enregistrer.
+4. Drop : probabilité (par million de blocs éligibles), public « tous les inscrits », GO + note → Enregistrer. *(Je ne l'ai pas fait : c'est ta validation.)*
+5. Attendu ensuite en jeu (compte joueur ordinaire, > 250 m, clics à la main) : rien au premier enregistrement (pas de rétro-drop) ; à la découverte : fenêtre « Œuf fossilisé découvert ! » + onglet Collection → 🎒 Inventaire → 🥚 Objets spéciaux, même sans incubateur. Auto-Dig seul : jamais d'œuf.
+
+Classement : **Après lancement** (nouvelle mécanique, ne bloque pas le MVP).
+
+### 7. Choix techniques faits seul
+
+- « Coup final manuel » = compteur de saison envoyé par le jeu (`handFinalBlocks`), **toujours borné par les blocs manuels validés du serveur** : impossible de dépasser ce que l'anti-autoclic accepte ; un bloc 100 % Auto-Dig n'est jamais un bloc manuel validé. Limite : un tricheur pourrait déclarer ses blocs mixtes comme finis à la main (chacun exige quand même un clic validé) — risque jugé faible.
+- Blocs au-delà du palier = profondeurs [avant, après[ entre deux sauvegardes (la profondeur suit le bloc en cours) ; borne haute prudente quand Auto-Dig et clics se mélangent dans la même sauvegarde.
+- Publication exigeant deux visuels **ou** une case explicite « visuels provisoires validés » : ta règle « aucun drop avant validation du catalogue/visuels » est tenue sans forcer une dépense.
+- Fiche publiée **figée** (instantané) : modifier le brouillon ou appliquer une image ne change rien en jeu avant une nouvelle publication.
+- Probabilité gardée au niveau du drop (une édition qui tombe à la fois) ; le palier est par édition — des paliers suivants = de nouvelles éditions (à proposer, non imposées).
+
+### 8. Décisions demandées au propriétaire
+
+1. **Probabilité** du drop (par bloc éligible : manuel, fini à la main, ≥ 250 m). Recommandation : viser l'épuisement des 10 œufs minage en 4 à 8 semaines ; donne la durée cible et je calcule la valeur sur les chiffres réels de blocs ≥ 250 m.
+2. **Visuels** : génère Lithor puis l'œuf dans l'atelier (une image par clic) — ou publie avec « visuels provisoires validés » (œuf CSS + 🦎).
+3. **Œufs max par joueur et par édition** : 1 (actuel, recommandé pour 10 œufs minage) ou plus ?
+4. **Rareté** de Lithor : légendaire provisoire — à confirmer (aucun effet sur la profondeur ni la probabilité).
+5. Paramètres d'incubation et recette de l'incubateur (question précédente, toujours ouverte, ne bloque pas la découverte).
+
+### 9. Reste à réaliser
+
+- Tes publications (fiche, visuels, édition, drop) puis activation réelle ; incubation publique (incrément séparé).
+- Canaux classement / événement / VIP (réserves 4/3/3 prêtes, rien de branché), paliers ultérieurs, expéditions (vision 17:17, pas de GO).
+
+---
+
+## Premier incrément (17/12 après-midi)
+
 ## 1. État réel
 
 **Déployé en production (SHA a2fcd33, 17/12/2026 17:07 Bruxelles) — en avant-première privée du compte propriétaire, en attente de recette ; drop réel OFF en attente d'arbitrage.**

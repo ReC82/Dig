@@ -21,7 +21,7 @@ async function creaturesAdminLoad({ force = false } = {}) {
 function _creInfo(d) {
   const st = d.stats, dr = d.settings.drop;
   _creEl('cre-status').textContent = `Drapeau « creatures » : ${String(d.feature).toUpperCase()}${d.privateIds.length ? ` (privé : ${d.privateIds.map(i => `#${i}`).join(', ')})` : ''}`
-    + ` · drop réel : ${dr.enabled ? `ACTIVÉ (${dr.chancePerMillion} / million, édition ${dr.editionId})` : 'OFF'}`
+    + ` · drop réel : ${dr.enabled ? `ACTIVÉ (${dr.chancePerMillion} / million, édition ${dr.editionId}, ${dr.audience === 'preview' ? 'comptes du drapeau' : 'tous les inscrits'})` : 'OFF'}`
     + ` · œufs réels : ${st.realEggs} (en incubation : ${st.realIncubating}) · créatures réelles : ${st.realCreatures}`
     + ` · bac à sable : ${st.sandboxEggs} œuf(s), ${st.sandboxCreatures} créature(s)`
     + `${d.settings.updatedBy ? ` · réglages modifiés par ${d.settings.updatedBy} (${d.settings.updatedAt} UTC)` : ''}.`;
@@ -60,6 +60,7 @@ function _creEdRow(e, d, isNew = false) {
   td().appendChild(inp('text', e.names?.fr || '', { class: 'cre-ed-name', style: 'width:11em' }));
   _creOpts(td().appendChild(document.createElement('select')), d.species.map(s => [s.id, `${s.icon || ''} ${s.names.fr || s.id}`]), e.speciesId).className = 'cre-ed-sp';
   td().appendChild(inp('number', e.cap ?? 0, { class: 'cre-ed-cap', min: 0, style: 'width:5em' }));
+  td().appendChild(inp('number', e.minDepth ?? 0, { class: 'cre-ed-depth', min: 0, style: 'width:5em', title: 'Profondeur validée minimale (m, incluse)' }));
   _creOpts(td().appendChild(document.createElement('select')), ['draft', 'active', 'closed'].map(x => [x, x]), e.status || 'draft').className = 'cre-ed-status';
   const q = td();
   for (const ch of d.channels) {
@@ -82,7 +83,7 @@ function _creSpeciesJson(id) {
   if (!sp) return JSON.stringify({ status: 'active', rarity: 'rare', icon: '🥚', color: '#d98a1f', names: { fr: '', en: '', nl: '', es: '' }, descriptions: { fr: '' },
     stats: { hp: 100, atk: 10, def: 10, shield: 5, speed: 10 }, variancePct: 10, staminaMax: 100, skills: { active: [], passive: [] },
     variants: [{ id: 'normal', weight: 1, names: { fr: 'Normal' } }] }, null, 2);
-  const { id: _i, updatedAt, updatedBy, image, ...rest } = sp;
+  const { id: _i, updatedAt, updatedBy, image, eggImage, catalogStatus, published, publishedAt, publishedBy, ...rest } = sp;
   return JSON.stringify(rest, null, 2);
 }
 
@@ -109,10 +110,54 @@ function renderCreaturesAdmin(d) {
   body.textContent = '';
   for (const e of d.editions) body.appendChild(_creEdRow(e, d));
   const sel = _creEl('cre-sp-sel');
-  const cur = sel.value || (d.species[0] && d.species[0].id);
+  const cur = sel.value || d.editions.find(e => e.id === dr.editionId)?.speciesId || (d.species[0] && d.species[0].id);
   _creOpts(sel, d.species.map(s => [s.id, `${s.icon || ''} ${s.names.fr || s.id} (${s.rarity}, ${s.status})`]), cur);
   _creEl('cre-sp-json').value = _creSpeciesJson(sel.value);
+  _creEl('cre-drop-aud').value = dr.audience || 'registered';
+  _creEl('cre-ed-go').value = ''; _creEl('cre-ed-note').value = '';
+  _creEl('cre-pub-go').value = ''; _creEl('cre-pub-note').value = ''; _creEl('cre-pub-prov').checked = false;
+  _creVisuals(d, sel.value);
   if (typeof admZoneClean === 'function') admZoneClean(_creEl('cre-card'));
+}
+
+/** Visuels de l'espèce choisie : état, coûts, ouverture de la fiche dans l'atelier d'icônes (une image par clic). */
+function _creVisuals(d, spId) {
+  const sp = d.species.find(s => s.id === spId);
+  const st = d.studio;
+  _creEl('cre-studio').textContent = !st ? 'Atelier d\'icônes indisponible.'
+    : !st.configured ? 'Atelier d\'icônes : API d\'images non configurée (aucune génération possible).'
+    : `Coût estimé par image : ≈ ${Number(st.perImageUsd ?? 0).toFixed(3)} USD · plafond de dépense IA : ${st.capEnabled ? `${st.capUsd} USD (reste ${st.remainingUsd ?? '?'} USD)` : 'désactivé (⚙ Config → Budget IA)'}.`;
+  const box = _creEl('cre-visuals');
+  box.textContent = '';
+  if (!sp) return;
+  const v = (d.visuals || {})[sp.id] || {};
+  for (const [which, label, url] of [['creature', `Créature (${sp.names.fr})`, sp.image], ['egg', 'Œuf fossilisé', sp.eggImage]]) {
+    const x = v[which] || { key: which === 'egg' ? `creature:${sp.id}/oeuf` : `creature:${sp.id}`, proposals: 0, calls: 0, spentUsd: 0 };
+    const card = document.createElement('div');
+    card.style.cssText = 'border:1px solid #444;border-radius:8px;padding:8px;min-width:200px;max-width:260px';
+    const h = document.createElement('strong'); h.textContent = label; card.appendChild(h);
+    const art = document.createElement('div');
+    art.style.cssText = 'width:96px;height:96px;display:grid;place-items:center;font-size:2.4rem;margin:6px 0';
+    if (url) { const img = document.createElement('img'); img.src = url; img.alt = label; img.style.cssText = 'width:96px;height:96px;object-fit:contain'; art.appendChild(img); }
+    else art.textContent = which === 'egg' ? '🥚' : (sp.icon || '🦎');
+    card.appendChild(art);
+    const p = document.createElement('p'); p.className = 'muted'; p.style.fontSize = '0.8rem';
+    p.textContent = `${url ? 'Image appliquée au brouillon' : 'Aucune image appliquée'} · ${x.proposals} proposition(s) · ${x.calls} appel(s), ${Number(x.spentUsd).toFixed(3)} USD${x.validatedAt ? ` · 🔒 validée ${x.validatedAt}` : ''}`
+      + (which === 'egg' && !sp.image ? ' · la créature d\'abord (référence visuelle)' : '');
+    card.appendChild(p);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm'; b.textContent = '🎨 Ouvrir dans l\'atelier';
+    b.addEventListener('click', () => {
+      const tab = document.querySelector('.tab-btn[data-tab="icons"]');
+      if (tab) tab.click();
+      if (typeof icFocusOn === 'function') icFocusOn(x.key);
+      if (typeof icOpen === 'function') icOpen(x.key);
+    });
+    card.appendChild(b);
+    box.appendChild(card);
+  }
+  _creEl('cre-pub-state').textContent = sp.catalogStatus === 'published'
+    ? `Fiche publiée le ${sp.publishedAt} UTC par ${sp.publishedBy || '?'} (visible en jeu : ${sp.published?.names?.fr || sp.id}${sp.published?.image ? ', image créature' : ''}${sp.published?.eggImage ? ', image œuf' : ''}). Une nouvelle publication remplace la fiche visible.`
+    : 'Fiche en BROUILLON : rien n\'est visible en jeu, aucune édition ne peut être publiée ni aucun drop activé avec cette espèce.';
 }
 
 async function _creSend(method, path, body, okText) {
@@ -131,7 +176,7 @@ function creaturesAdminSaveIncubation() {
 }
 function creaturesAdminSaveDrop() {
   return _creSend('PUT', '/api/admin/creatures/settings', { drop: { enabled: _creEl('cre-drop-on').checked, chancePerMillion: Number(_creEl('cre-chance').value),
-    maxPerPlayerPerEdition: Number(_creEl('cre-maxpp').value), editionId: _creEl('cre-drop-ed').value }, go: _creEl('cre-go').value.trim(), note: _creEl('cre-note').value }, 'Drop enregistré.');
+    maxPerPlayerPerEdition: Number(_creEl('cre-maxpp').value), editionId: _creEl('cre-drop-ed').value, audience: _creEl('cre-drop-aud').value }, go: _creEl('cre-go').value.trim(), note: _creEl('cre-note').value }, 'Drop enregistré.');
 }
 function creaturesAdminSaveEdition(tr, id) {
   const key = id || tr.querySelector('.cre-ed-id').value.trim();
@@ -139,13 +184,19 @@ function creaturesAdminSaveEdition(tr, id) {
   for (const i of tr.querySelectorAll('.cre-ed-q')) channels[i.dataset.ch] = Number(i.value);
   const prev = id && _cre ? (_cre.editions.find(e => e.id === id)?.names || {}) : {};
   return _creSend('PUT', `/api/admin/creatures/editions/${encodeURIComponent(key)}`, { names: { ...prev, fr: tr.querySelector('.cre-ed-name').value.trim() },
-    speciesId: tr.querySelector('.cre-ed-sp').value, cap: Number(tr.querySelector('.cre-ed-cap').value), status: tr.querySelector('.cre-ed-status').value, channels }, `Édition ${key} enregistrée.`);
+    speciesId: tr.querySelector('.cre-ed-sp').value, cap: Number(tr.querySelector('.cre-ed-cap').value), minDepth: Number(tr.querySelector('.cre-ed-depth').value),
+    status: tr.querySelector('.cre-ed-status').value, channels, go: _creEl('cre-ed-go').value.trim(), note: _creEl('cre-ed-note').value }, `Édition ${key} enregistrée.`);
 }
 function creaturesAdminSaveSpecies() {
   const id = _creEl('cre-sp-new').value.trim() || _creEl('cre-sp-sel').value;
   let body;
   try { body = JSON.parse(_creEl('cre-sp-json').value); } catch (e) { adMessage('cre-msg', `JSON illisible : ${e.message}`, false); return null; }
   return _creSend('PUT', `/api/admin/creatures/species/${encodeURIComponent(id)}`, body, `Espèce ${id} enregistrée.`).then(ok => { if (ok) _creEl('cre-sp-new').value = ''; });
+}
+function creaturesAdminPublishSpecies() {
+  const id = _creEl('cre-sp-sel').value;
+  return _creSend('POST', `/api/admin/creatures/species/${encodeURIComponent(id)}/publish`, { go: _creEl('cre-pub-go').value.trim(), note: _creEl('cre-pub-note').value,
+    provisionalVisuals: _creEl('cre-pub-prov').checked }, `Fiche ${id} publiée.`);
 }
 function creaturesAdminTestEgg() {
   return _creSend('POST', '/api/admin/creatures/test-egg', { user: _creEl('cre-test-user').value.trim(), editionId: _creEl('cre-test-ed').value,
@@ -157,6 +208,7 @@ if (_creEl('cre-card')) {
   _creEl('cre-save-drop').addEventListener('click', creaturesAdminSaveDrop);
   _creEl('cre-sp-save').addEventListener('click', creaturesAdminSaveSpecies);
   _creEl('cre-test-go').addEventListener('click', creaturesAdminTestEgg);
-  _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); });
+  _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) _creVisuals(_cre, _creEl('cre-sp-sel').value); });
+  _creEl('cre-pub-btn').addEventListener('click', creaturesAdminPublishSpecies);
   _creEl('cre-ed-add').addEventListener('click', () => { if (_cre) _creEl('cre-eds').appendChild(_creEdRow({ names: {}, channels: {}, status: 'draft', cap: 0, speciesId: _cre.species[0]?.id }, _cre, true)); });
 }

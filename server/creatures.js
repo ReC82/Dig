@@ -57,13 +57,46 @@ const N = (fr, en, nl, es) => ({ fr, en, nl, es });
  * careExpired : 'slow' (vitesse × slowPct %) ou 'pause' ; sandboxTimeScale : horloge accélérée du BAC À SABLE seulement.
  */
 const DEFAULT_SETTINGS = {
-  drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice' },
+  // audience 'registered' : tous les comptes inscrits (décision du 17/12 16:27 — « pas lody-only ») ; 'preview' : seulement
+  // les comptes ouverts par le drapeau `creatures`. epoch : incrémenté à chaque activation (curseurs remis à zéro, aucun rétro-drop).
+  drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', audience: 'registered', epoch: 0 },
   incubation: { durationHours: 168, fuelItem: 'charbon', fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50, sandboxTimeScale: 24 },
 };
+const AUDIENCES = ['registered', 'preview'];
 
-/** Espèce initiale (imaginaire, identité originale low poly ; pictogramme provisoire, aucune image générée). */
+/**
+ * Espèces. Lithor (proposition du propriétaire du 17/12 16:27) : espèce de l'Édition fondatrice, catalogue en BROUILLON
+ * jusqu'à sa publication explicite (GO + note + visuels validés). Ambrelin (premier incrément) : conservé pour les œufs
+ * de TEST déjà donnés en bac à sable, masqué. Consignes visuelles (anglais) : base de l'atelier d'icônes IA.
+ */
 const DEFAULT_SPECIES = [
-  { id: 'ambrelin', rarity: 'legendaire', icon: '🦎', color: '#d98a1f', status: 'active',
+  { id: 'lithor', rarity: 'legendaire', icon: '🦎', color: '#c98a2e', status: 'active',
+    names: N('Lithor', 'Lithor', 'Lithor', 'Lithor'),
+    descriptions: N('Petit quadrupède minéral endormi au cœur de la roche. Des cristaux d\'ambre poussent sur son dos et ses yeux luisent dans le noir.',
+      'A small mineral quadruped asleep deep in the rock. Amber crystals grow along its back and its eyes glow in the dark.',
+      'Een kleine minerale viervoeter, diep in de rots ingeslapen. Op zijn rug groeien barnsteenkristallen en zijn ogen gloeien in het donker.',
+      'Un pequeño cuadrúpedo mineral dormido en el corazón de la roca. Le crecen cristales de ámbar en el lomo y sus ojos brillan en la oscuridad.'),
+    briefs: {
+      creature: { subject: 'A small original mineral quadruped creature named Lithor, standing on four sturdy stone legs',
+        details: 'Stocky rocky body made of grey-brown stone plates, a row of glowing amber crystals growing along its back, bright luminous amber eyes, short tail, friendly and curious look; an original creature, not resembling any existing franchise character.',
+        palette: 'Palette: warm grey and brown stone, honey-amber crystals, soft golden glow in the eyes.' },
+      egg: { subject: 'A fossilised stone egg of the same creature, standing upright',
+        details: 'Oval egg of weathered grey-brown rock with fossil texture, crossed by thin glowing amber cracks, a few tiny amber crystal shards on its surface; same rock and amber materials as the reference creature.',
+        palette: 'Palette: warm grey and brown stone, glowing honey-amber cracks.' },
+    },
+    stats: { hp: 140, atk: 12, def: 16, shield: 10, speed: 8 }, variancePct: 10, staminaMax: 100,
+    skills: {
+      active: [
+        { id: 'eclat_ambre', names: N('Éclat d\'ambre', 'Amber shard', 'Barnsteenscherf', 'Esquirla de ámbar'), cost: 20, cooldownS: 30 },
+        { id: 'charge_roche', names: N('Charge de roche', 'Rock charge', 'Rotsstoot', 'Carga de roca'), cost: 15, cooldownS: 20 },
+      ],
+      passive: [
+        { id: 'carapace_minerale', names: N('Carapace minérale', 'Mineral shell', 'Minerale schaal', 'Caparazón mineral') },
+        { id: 'coeur_ambre', names: N('Cœur d\'ambre', 'Amber heart', 'Barnstenen hart', 'Corazón de ámbar') },
+      ],
+    },
+    variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }] },
+  { id: 'ambrelin', rarity: 'legendaire', icon: '🦎', color: '#d98a1f', status: 'hidden',
     names: N('Ambrelin', 'Ambrelin', 'Ambrelin', 'Ambrelín'),
     descriptions: N('Petite créature des temps anciens, endormie dans l\'ambre depuis des millénaires.',
       'A small creature from ancient times, asleep in amber for millennia.',
@@ -83,11 +116,16 @@ const DEFAULT_SPECIES = [
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }] },
 ];
 
-/** Édition fondatrice : exemple NON VALIDÉ du propriétaire (20 = 15 minage / 4 classement / 1 événement), en brouillon. */
+/**
+ * Édition fondatrice : proposition du propriétaire du 17/12 16:27 (20 = 10 minage / 4 classement / 3 VIP / 3 événement),
+ * accessible dès 250 m (décision 16:28, seuil minimal inclus, pas un drop garanti). En brouillon : quotas, probabilité,
+ * catalogue et visuels à valider dans le panel avant toute publication réelle.
+ */
+const EDITION_PROPOSAL = 'proposition du propriétaire 17/12 (#135)';
 const DEFAULT_EDITIONS = [
-  { id: 'fondatrice', speciesId: 'ambrelin', cap: 20, status: 'draft',
+  { id: 'fondatrice', speciesId: 'lithor', cap: 20, status: 'draft', minDepth: 250,
     names: N('Édition fondatrice', 'Founding edition', 'Stichtingseditie', 'Edición fundadora'),
-    channels: { mining: 15, ranking: 4, event: 1, vip: 0, admin: 0 } },
+    channels: { mining: 10, ranking: 4, vip: 3, event: 3, admin: 0 } },
 ];
 
 const OWNER_DECISIONS = [
@@ -240,16 +278,35 @@ function init() {
     CREATE TRIGGER IF NOT EXISTS trg_creature_audit_no_delete BEFORE DELETE ON creature_audit
       BEGIN SELECT RAISE(ABORT, 'creature_audit est en ajout seul (#135)'); END;
   `);
+  // Ajouts du 17/12 (décisions 16:27 → 17:17) : colonnes ajoutées seulement (idempotent, aucune donnée réécrite)
+  const addCol = (t, col, ddl) => {
+    if (!conn().prepare(`PRAGMA table_info(${t})`).all().some(c => c.name === col)) conn().exec(`ALTER TABLE ${t} ADD COLUMN ${col} ${ddl}`);
+  };
+  addCol('creature_species', 'egg_image', 'TEXT');                         // visuel de l'œuf (brouillon)
+  addCol('creature_species', 'briefs', 'TEXT');                            // consignes visuelles créature / œuf (atelier IA)
+  addCol('creature_species', 'catalog_status', "TEXT NOT NULL DEFAULT 'draft'");   // draft | published
+  addCol('creature_species', 'published', 'TEXT');                         // fiche publiée (instantané figé à la publication)
+  addCol('creature_species', 'published_at', 'TEXT');
+  addCol('creature_species', 'published_by', 'TEXT');
+  addCol('creature_editions', 'min_depth', 'INTEGER NOT NULL DEFAULT 0');  // palier de profondeur validée (m, inclus)
+  addCol('creature_cursors', 'last_hand', 'INTEGER');                      // blocs finis d'un coup MANUEL (compteur de saison)
+  addCol('creature_cursors', 'last_depth', 'INTEGER');                     // profondeur validée de la saison au dernier passage
+  addCol('creature_cursors', 'season_id', 'INTEGER');
+  addCol('creature_cursors', 'epoch', 'INTEGER');                          // activation du drop à laquelle le curseur appartient
+  addCol('creature_eggs', 'seen_at', 'TEXT');                              // fenêtre de découverte vue par le joueur
   conn().prepare('INSERT OR IGNORE INTO creature_settings (id, data, updated_by) VALUES (1, ?, ?)').run(JSON.stringify(DEFAULT_SETTINGS), 'réglages initiaux #135');
-  const insS = conn().prepare(`INSERT OR IGNORE INTO creature_species (id, status, rarity, icon, color, names, descriptions, def, updated_by)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'espèce initiale #135')`);
-  for (const s of DEFAULT_SPECIES) insS.run(s.id, s.status, s.rarity, s.icon, s.color, JSON.stringify(s.names), JSON.stringify(s.descriptions), JSON.stringify(_speciesDef(s)));
-  const insE = conn().prepare(`INSERT OR IGNORE INTO creature_editions (id, species_id, cap, status, names, updated_by) VALUES (?, ?, ?, ?, ?, 'édition initiale #135')`);
+  const insS = conn().prepare(`INSERT OR IGNORE INTO creature_species (id, status, rarity, icon, color, names, descriptions, def, briefs, updated_by)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'espèce initiale #135')`);
+  for (const s of DEFAULT_SPECIES) {
+    insS.run(s.id, s.status, s.rarity, s.icon, s.color, JSON.stringify(s.names), JSON.stringify(s.descriptions), JSON.stringify(_speciesDef(s)), s.briefs ? JSON.stringify(s.briefs) : null);
+  }
+  const insE = conn().prepare(`INSERT OR IGNORE INTO creature_editions (id, species_id, cap, status, names, min_depth, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)`);
   const insC = conn().prepare('INSERT OR IGNORE INTO creature_edition_channels (edition_id, channel, quota) VALUES (?, ?, ?)');
   for (const e of DEFAULT_EDITIONS) {
-    insE.run(e.id, e.speciesId, e.cap, e.status, JSON.stringify(e.names));
+    insE.run(e.id, e.speciesId, e.cap, e.status, JSON.stringify(e.names), e.minDepth ?? 0, EDITION_PROPOSAL);
     for (const ch of CHANNELS) insC.run(e.id, ch, e.channels[ch] ?? 0);
   }
+  _applyEditionProposal();
   previews.registerSandboxHook(KEY, { count: uid => _sandboxRows(uid, 'count'), reset: uid => _sandboxRows(uid, 'delete') });
   try { require('./village').registerKindGate('incubator', uid => realAccess(uid)); } catch (_) { /* village absent (bases de test partielles) */ }
   // Texte de l'incubateur du village : « Bientôt. » remplacé une fois, seulement s'il n'a jamais été modifié dans le panel
@@ -263,6 +320,25 @@ const INCUBATOR_TEXT = N('Accueille un œuf fossilisé : garde-le au chaud avec 
   'Holds a fossil egg: keep it warm with coal and pet it at least every 2 days until it hatches.',
   'Houdt een fossiel ei: houd het warm met steenkool en aai het minstens om de 2 dagen tot het uitkomt.',
   'Acoge un huevo fósil: mantenlo caliente con carbón y acarícialo al menos cada 2 días hasta que eclosione.');
+
+/**
+ * Édition fondatrice déjà créée par le premier incrément (15/4/1/0, Ambrelin, sans palier) : remplacée UNE fois par la
+ * proposition du propriétaire du 17/12 (Lithor, 10/4/3 VIP/3 événement, 250 m) — seulement si elle n'a jamais été
+ * modifiée dans le panel et qu'aucun œuf réel n'a été émis. Ambrelin, jamais modifié, est masqué (œufs de TEST conservés).
+ */
+function _applyEditionProposal() {
+  const def = DEFAULT_EDITIONS.find(e => e.id === 'fondatrice');
+  db.runTransaction(() => {
+    const r = conn().prepare(`UPDATE creature_editions SET species_id = ?, cap = ?, min_depth = ?, updated_at = datetime('now'), updated_by = ?
+      WHERE id = 'fondatrice' AND updated_by = 'édition initiale #135'
+        AND NOT EXISTS (SELECT 1 FROM creature_edition_channels WHERE edition_id = 'fondatrice' AND issued > 0)`)
+      .run(def.speciesId, def.cap, def.minDepth, EDITION_PROPOSAL);
+    if (r.changes !== 1) return;
+    for (const ch of CHANNELS) conn().prepare('UPDATE creature_edition_channels SET quota = ? WHERE edition_id = ? AND channel = ?').run(def.channels[ch] ?? 0, 'fondatrice', ch);
+    conn().prepare("UPDATE creature_species SET status = 'hidden', updated_at = datetime('now') WHERE id = 'ambrelin' AND status = 'active' AND updated_by = 'espèce initiale #135'").run();
+    _audit('edition_update', { id: 'fondatrice', to: { speciesId: def.speciesId, cap: def.cap, minDepth: def.minDepth, quotas: def.channels }, reason: 'proposition du propriétaire du 17/12 16:27–16:28' }, EDITION_PROPOSAL);
+  });
+}
 
 function _sandboxRows(uid, mode) {
   let n = 0;
@@ -360,6 +436,10 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       if (!_edition(drp.editionId)) throw new CreatureError(400, 'Édition inconnue.', 'bad_edition');
       next.drop.editionId = String(drp.editionId);
     }
+    if (drp.audience !== undefined) {
+      if (!AUDIENCES.includes(drp.audience)) throw new CreatureError(400, 'Public du drop : registered ou preview.', 'bad_setting');
+      next.drop.audience = drp.audience;
+    }
     if (drp.enabled !== undefined) next.drop.enabled = drp.enabled === true;
   }
   const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -370,6 +450,9 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (!e || e.status !== 'active') throw new CreatureError(409, 'Drop réel : l\'édition doit être « active ».', 'edition_not_active');
     if (!(e.channels.mining?.quota > 0)) throw new CreatureError(409, 'Drop réel : quota minage nul.', 'no_quota');
     if (!(next.drop.chancePerMillion > 0)) throw new CreatureError(409, 'Drop réel : probabilité nulle.', 'no_chance');
+    const sp = _species(e.speciesId);
+    if (!sp || sp.catalogStatus !== 'published') throw new CreatureError(409, 'Drop réel : publie d\'abord la fiche de l\'espèce (catalogue et visuels validés).', 'species_not_published');
+    next.drop.epoch = (Number(before.drop.epoch) || 0) + 1;   // nouvelle activation : curseurs repartent de zéro (aucun rétro-drop)
   }
   const changes = {};
   for (const g of ['drop', 'incubation']) for (const k of Object.keys(next[g])) {
@@ -389,10 +472,15 @@ function _speciesDef(s) {
 }
 function _speciesRow(r) {
   const d = _json(r.def, {});
-  return { id: r.id, status: r.status, rarity: r.rarity, icon: r.icon, color: r.color, image: r.image, names: _json(r.names, {}), descriptions: _json(r.descriptions, {}),
+  return { id: r.id, status: r.status, rarity: r.rarity, icon: r.icon, color: r.color, image: r.image, eggImage: r.egg_image ?? null,
+    names: _json(r.names, {}), descriptions: _json(r.descriptions, {}), briefs: _json(r.briefs, {}),
     stats: d.stats ?? {}, variancePct: d.variancePct ?? 0, staminaMax: d.staminaMax ?? 100, skills: d.skills ?? { active: [], passive: [] }, variants: d.variants ?? [],
+    catalogStatus: r.catalog_status === 'published' ? 'published' : 'draft', published: _json(r.published, null), publishedAt: r.published_at ?? null, publishedBy: r.published_by ?? null,
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
+/** Champs de la fiche montrés aux joueurs : figés à la publication (le brouillon peut évoluer sans rien changer en jeu). */
+const PUBLIC_FIELDS = ['names', 'descriptions', 'rarity', 'icon', 'color', 'image', 'eggImage'];
+const _publicSnapshot = sp => Object.fromEntries(PUBLIC_FIELDS.map(k => [k, sp[k] ?? null]));
 function species() { return conn().prepare('SELECT * FROM creature_species ORDER BY id').all().map(_speciesRow); }
 const _species = id => { const r = conn().prepare('SELECT * FROM creature_species WHERE id = ?').get(String(id ?? '')); return r ? _speciesRow(r) : null; };
 
@@ -440,6 +528,21 @@ function saveSpecies(id, input = {}, { actor = 'admin' } = {}) {
     }
     v.skills = sk;
   }
+  if (input.briefs !== undefined) {
+    const b = {};
+    for (const which of ['creature', 'egg']) {
+      const x = input.briefs?.[which];
+      if (x == null) continue;
+      const o = {};
+      for (const [f, max] of [['subject', 300], ['details', 600], ['palette', 300]]) {
+        const t = String(x[f] ?? '').replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+        if (t.length > max) throw new CreatureError(400, `Consigne ${which}.${f} trop longue.`, 'bad_text');
+        if (t) o[f] = t;
+      }
+      if (Object.keys(o).length) b[which] = o;
+    }
+    v.briefs = b;
+  }
   if (input.variants !== undefined) {
     const list = input.variants;
     if (!Array.isArray(list) || !list.length || list.length > 20) throw new CreatureError(400, 'Variantes : 1 à 20.', 'bad_variants');
@@ -451,13 +554,58 @@ function saveSpecies(id, input = {}, { actor = 'admin' } = {}) {
     if (!v.variants.some(x => x.weight > 0)) throw new CreatureError(400, 'Variantes : au moins un poids > 0.', 'bad_variants');
   }
   return db.runTransaction(() => {
-    conn().prepare(`INSERT INTO creature_species (id, status, rarity, icon, color, image, names, descriptions, def, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    conn().prepare(`INSERT INTO creature_species (id, status, rarity, icon, color, image, names, descriptions, def, briefs, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET status = excluded.status, rarity = excluded.rarity, icon = excluded.icon, color = excluded.color, names = excluded.names,
-        descriptions = excluded.descriptions, def = excluded.def, updated_at = datetime('now'), updated_by = excluded.updated_by`)
-      .run(key, v.status, v.rarity, v.icon, v.color, v.image ?? null, JSON.stringify(v.names), JSON.stringify(v.descriptions), JSON.stringify(_speciesDef(v)), actor);
+        descriptions = excluded.descriptions, def = excluded.def, briefs = excluded.briefs, updated_at = datetime('now'), updated_by = excluded.updated_by`)
+      .run(key, v.status, v.rarity, v.icon, v.color, v.image ?? null, JSON.stringify(v.names), JSON.stringify(v.descriptions), JSON.stringify(_speciesDef(v)),
+        v.briefs && Object.keys(v.briefs).length ? JSON.stringify(v.briefs) : null, actor);
     _audit(old ? 'species_update' : 'species_add', { id: key, from: old ? { ...old, updatedAt: undefined } : null, to: { ...v, updatedAt: undefined } }, actor);
     return _species(key);
   });
+}
+
+/**
+ * Visuel de la fiche (brouillon) appliqué depuis l'atelier d'icônes (cible `creature:<espèce>` ou `creature:<espèce>/oeuf`).
+ * Rien n'est visible en jeu avant la publication de la fiche ; après publication, le visuel publié ne change qu'à une
+ * nouvelle publication.
+ */
+function setSpeciesImage(id, which, url, { actor = 'admin' } = {}) {
+  const sp = _species(id);
+  if (!sp) throw new CreatureError(404, 'Espèce inconnue.', 'bad_species');
+  if (!['creature', 'egg'].includes(which)) throw new CreatureError(400, 'Visuel : creature ou egg.', 'bad_visual');
+  if (url != null && !/^\/media\/icons\/[a-f0-9]{16}\.webp$/.test(String(url))) throw new CreatureError(400, 'Image invalide.', 'bad_visual');
+  const col = which === 'egg' ? 'egg_image' : 'image';
+  db.runTransaction(() => {
+    conn().prepare(`UPDATE creature_species SET ${col} = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?`).run(url ?? null, actor, sp.id);
+    _audit('species_visual', { id: sp.id, which, from: which === 'egg' ? sp.eggImage : sp.image, to: url ?? null }, actor);
+  });
+  return _species(sp.id);
+}
+
+/**
+ * Publication EXPLICITE de la fiche (décision du 17/12 16:27 : « brouillon puis publication explicite », « aucun drop
+ * avant validation propriétaire du catalogue/visuels ») : « GO » + note, nom FR, et deux visuels (créature + œuf) appliqués
+ * depuis l'atelier — ou la case « visuels provisoires validés » cochée par le propriétaire. La fiche publiée est figée.
+ */
+function publishSpecies(id, { go, note, provisionalVisuals = false } = {}, { actor = 'admin' } = {}) {
+  const sp = _species(id);
+  if (!sp) throw new CreatureError(404, 'Espèce inconnue.', 'bad_species');
+  const n = String(note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (go !== 'GO') throw new CreatureError(400, 'Publication : tape « GO » (validation du propriétaire).', 'go_required');
+  if (n.length < 3) throw new CreatureError(400, 'Publication : note obligatoire (référence de la décision).', 'note_required');
+  if (!sp.names.fr) throw new CreatureError(400, 'Nom français obligatoire.', 'bad_text');
+  if (sp.status !== 'active') throw new CreatureError(409, 'Espèce masquée : rien à publier.', 'species_hidden');
+  const missing = [!sp.image && 'créature', !sp.eggImage && 'œuf'].filter(Boolean);
+  if (missing.length && provisionalVisuals !== true) {
+    throw new CreatureError(409, `Visuel manquant (${missing.join(', ')}) : applique une image validée depuis l'atelier, ou coche « visuels provisoires validés ».`, 'visuals_missing', { missing });
+  }
+  const snap = _publicSnapshot(sp);
+  db.runTransaction(() => {
+    conn().prepare(`UPDATE creature_species SET catalog_status = 'published', published = ?, published_at = datetime('now'), published_by = ? WHERE id = ?`)
+      .run(JSON.stringify(snap), actor, sp.id);
+    _audit('species_publish', { id: sp.id, note: n, provisionalVisuals: missing.length ? true : false, published: snap, before: sp.published }, actor);
+  });
+  return _species(sp.id);
 }
 
 function _edition(id) {
@@ -468,7 +616,7 @@ function _edition(id) {
   for (const ch of CHANNELS) channels[ch] = channels[ch] ?? { quota: 0, issued: 0 };
   const issued = Object.values(channels).reduce((a, c) => a + c.issued, 0);
   const q = sql => conn().prepare(sql).get(r.id).n;
-  return { id: r.id, speciesId: r.species_id, cap: r.cap, status: r.status, names: _json(r.names, {}), channels, issued,
+  return { id: r.id, speciesId: r.species_id, cap: r.cap, status: r.status, minDepth: r.min_depth ?? 0, names: _json(r.names, {}), channels, issued,
     remaining: Math.max(0, r.cap - issued),
     hatched: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND status = 'hatched'"),
     creatures: q("SELECT COUNT(*) n FROM creatures WHERE scope = 'real' AND synthetic = 0 AND edition_id = ?"),
@@ -485,8 +633,8 @@ function saveEdition(id, input = {}, { actor = 'admin' } = {}) {
   if (!ID_RE.test(key)) throw new CreatureError(400, 'Identifiant : minuscules, chiffres et _ (2 à 32).', 'bad_id');
   return db.runTransaction(() => {
     const old = _edition(key);
-    const v = old ? { speciesId: old.speciesId, cap: old.cap, status: old.status, names: old.names, quotas: Object.fromEntries(CHANNELS.map(c => [c, old.channels[c].quota])) }
-      : { speciesId: null, cap: 0, status: 'draft', names: {}, quotas: Object.fromEntries(CHANNELS.map(c => [c, 0])) };
+    const v = old ? { speciesId: old.speciesId, cap: old.cap, status: old.status, minDepth: old.minDepth, names: old.names, quotas: Object.fromEntries(CHANNELS.map(c => [c, old.channels[c].quota])) }
+      : { speciesId: null, cap: 0, status: 'draft', minDepth: 0, names: {}, quotas: Object.fromEntries(CHANNELS.map(c => [c, 0])) };
     if (input.speciesId !== undefined) {
       if (!_species(input.speciesId)) throw new CreatureError(400, 'Espèce inconnue.', 'bad_species');
       if (old && old.speciesId !== input.speciesId && old.issued > 0) throw new CreatureError(409, 'Espèce verrouillée : des œufs de cette édition existent déjà.', 'species_locked');
@@ -495,6 +643,14 @@ function saveEdition(id, input = {}, { actor = 'admin' } = {}) {
     if (!v.speciesId) throw new CreatureError(400, 'Espèce obligatoire.', 'bad_species');
     if (input.cap !== undefined) { const n = Number(input.cap); if (!Number.isSafeInteger(n) || n < 0 || n > 1_000_000) throw new CreatureError(400, 'Plafond : entier 0–1000000.', 'bad_cap'); v.cap = n; }
     if (input.status !== undefined) { if (!EDITION_STATUSES.includes(input.status)) throw new CreatureError(400, 'Statut : draft, active ou closed.', 'bad_status'); v.status = input.status; }
+    // Palier de profondeur VALIDÉE par le serveur (m, inclus) : indépendant de la rareté et de la probabilité (décision 16:28)
+    if (input.minDepth !== undefined) { const n = Number(input.minDepth); if (!Number.isSafeInteger(n) || n < 0 || n > 1_000_000) throw new CreatureError(400, 'Profondeur minimale : entier 0–1000000.', 'bad_depth'); v.minDepth = n; }
+    // Publication explicite de l'édition (brouillon → active) : « GO » + note, fiche de l'espèce publiée
+    const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (v.status === 'active' && old?.status !== 'active') {
+      if (input.go !== 'GO') throw new CreatureError(400, 'Publication de l\'édition : tape « GO » (quotas et palier validés par le propriétaire).', 'go_required');
+      if (note.length < 3) throw new CreatureError(400, 'Publication de l\'édition : note obligatoire.', 'note_required');
+    }
     if (input.names !== undefined) v.names = _texts(input.names, 60, 'Nom', { required: true });
     if (!v.names.fr) throw new CreatureError(400, 'Nom français obligatoire.', 'bad_text');
     if (input.channels !== undefined) {
@@ -508,14 +664,17 @@ function saveEdition(id, input = {}, { actor = 'admin' } = {}) {
     if (old && v.cap < old.issued) throw new CreatureError(409, `Plafond : déjà ${old.issued} œuf(s) émis.`, 'below_issued');
     const sum = Object.values(v.quotas).reduce((a, b) => a + b, 0);
     if (sum > v.cap) throw new CreatureError(400, `Somme des quotas (${sum}) supérieure au plafond (${v.cap}).`, 'quota_over_cap');
-    conn().prepare(`INSERT INTO creature_editions (id, species_id, cap, status, names, updated_by) VALUES (?, ?, ?, ?, ?, ?)
+    if (v.status === 'active' && old?.status !== 'active' && _species(v.speciesId)?.catalogStatus !== 'published') {
+      throw new CreatureError(409, 'Publication de l\'édition : publie d\'abord la fiche de l\'espèce (catalogue et visuels).', 'species_not_published');
+    }
+    conn().prepare(`INSERT INTO creature_editions (id, species_id, cap, status, names, min_depth, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET species_id = excluded.species_id, cap = excluded.cap, status = excluded.status, names = excluded.names,
-        updated_at = datetime('now'), updated_by = excluded.updated_by`).run(key, v.speciesId, v.cap, v.status, JSON.stringify(v.names), actor);
+        min_depth = excluded.min_depth, updated_at = datetime('now'), updated_by = excluded.updated_by`).run(key, v.speciesId, v.cap, v.status, JSON.stringify(v.names), v.minDepth, actor);
     for (const ch of CHANNELS) {
       conn().prepare(`INSERT INTO creature_edition_channels (edition_id, channel, quota) VALUES (?, ?, ?)
         ON CONFLICT(edition_id, channel) DO UPDATE SET quota = excluded.quota`).run(key, ch, v.quotas[ch]);
     }
-    _audit(old ? 'edition_update' : 'edition_add', { id: key, from: old ? { cap: old.cap, status: old.status, speciesId: old.speciesId, quotas: Object.fromEntries(CHANNELS.map(c => [c, old.channels[c].quota])) } : null, to: v }, actor);
+    _audit(old ? 'edition_update' : 'edition_add', { id: key, from: old ? { cap: old.cap, status: old.status, speciesId: old.speciesId, minDepth: old.minDepth, quotas: Object.fromEntries(CHANNELS.map(c => [c, old.channels[c].quota])) } : null, to: v, ...(note ? { note } : {}) }, actor);
     return _edition(key);
   });
 }
@@ -581,7 +740,7 @@ function _egg(uuid) {
   if (!r) return null;
   return { uuid: r.uuid, scope: r.scope, synthetic: !!r.synthetic, editionId: r.edition_id, speciesId: r.species_id, serial: r.serial, channel: r.channel,
     ownerId: r.owner_id, originalOwnerId: r.original_owner_id, status: r.status, provenance: _json(r.provenance, null), foundAt: r.found_at,
-    hatchedAt: r.hatched_at, creatureUuid: r.creature_uuid };
+    hatchedAt: r.hatched_at, creatureUuid: r.creature_uuid, seenAt: r.seen_at ?? null };
 }
 
 // ── Drop par le minage validé ──────────────────────────────────────────────────
@@ -594,35 +753,91 @@ function _antibotHold(userId, nowMs) {
   try { return require('./festive').antibotHold(userId, nowMs); } catch (_) { return null; }
 }
 
+/** Compteur client → entier ≥ 0 ; absent ou invalide → null (ancien client : aucun bloc éligible, jamais d'attribution). */
+const _count = v => { const n = Math.floor(Number(v)); return v != null && Number.isFinite(n) && n >= 0 ? Math.min(n, Number.MAX_SAFE_INTEGER) : null; };
+function _activeSeason() {
+  try { return conn().prepare("SELECT id FROM seasons WHERE status = 'active' ORDER BY id DESC LIMIT 1").get()?.id ?? null; } catch (_) { return null; }
+}
+/** Profondeur VALIDÉE par le serveur pour la saison (profondeur retenue du classement, #9/#25/#77 ; remise à zéro à chaque saison). */
+function _validatedDepth(userId, seasonId) {
+  if (seasonId == null) return 0;
+  return conn().prepare('SELECT max_depth FROM season_rankings WHERE season_id = ? AND user_id = ?').get(seasonId, userId)?.max_depth ?? 0;
+}
+
 /**
- * Après chaque sauvegarde acceptée (classement synchronisé) : tirage serveur sur les NOUVEAUX blocs manuels validés.
- * Curseur posé au premier passage (aucune rétro-attribution) et avancé à chaque passage. Réel seulement (public) et
- * seulement si le drop est activé (GO). Renvoie l'œuf trouvé ou null.
+ * Blocs ÉLIGIBLES au tirage d'un œuf depuis le dernier passage (règle du 17/12 17:12 : « aucun œuf via Auto-Dig, connecté ou
+ * hors ligne ; découverte exclusivement par action manuelle éligible validée serveur ») :
+ *   min( blocs manuels VALIDÉS par le serveur (anti-autoclic, CPS, anti-bot : jamais un bloc 100 % Auto-Dig),
+ *        blocs finis par un COUP MANUEL (cas mixte : un bloc touché à la main mais achevé par l'Auto-Dig — compté
+ *        manuel au classement sous la règle any_hit #118 — ne donne JAMAIS d'œuf),
+ *        blocs détruits à une profondeur validée ≥ palier de l'édition (seuil inclus : le bloc n° 250 compte, pas le 249) ).
+ * Les blocs détruits entre deux sauvegardes sont ceux des profondeurs [avant, après[ (la profondeur suit le bloc en cours).
  */
-function processSave(userId, { nowMs = Date.now(), rand = Math.random } = {}) {
+function eligibleBlocks({ manualDelta, handDelta, depthBefore, depthNow, minDepth }) {
+  const depthSpan = Math.max(0, depthNow - Math.max(minDepth, depthBefore));
+  return Math.max(0, Math.min(manualDelta, handDelta, depthSpan));
+}
+
+function _registered(userId) { try { return !!db.getUserById(userId); } catch (_) { return false; } }
+/** Public du drop réel : tous les inscrits (défaut, décision 16:27) ou seulement les comptes ouverts par le drapeau. */
+function dropAudience(userId, s = settings().drop) {
+  return s.audience === 'preview' ? realAccess(userId) : _registered(userId);
+}
+function _ownsReal(userId) {
+  return !!conn().prepare("SELECT 1 FROM creature_eggs WHERE scope = 'real' AND owner_id = ? LIMIT 1").get(userId)
+    || !!conn().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? LIMIT 1").get(userId);
+}
+/**
+ * Accès à la vue joueur : avant-première (bac à sable ou public, incubation comprise), ou découverte seule (drop réel
+ * publié pour ce compte, ou œuf réel déjà possédé) — sans incubateur requis (décision 16:27).
+ */
+function viewAccess(userId) {
   const a = access(userId);
-  if (!a) return null;
+  if (a) return { scope: a.scope, incubation: true };
   const s = settings().drop;
+  if ((s.enabled && dropAudience(userId, s)) || _ownsReal(userId)) return { scope: 'real', incubation: false };
+  return null;
+}
+
+/**
+ * Après chaque sauvegarde acceptée (classement synchronisé) : tirage serveur sur les NOUVEAUX blocs éligibles
+ * (eligibleBlocks). Rien tant que le drop réel n'est pas publié (GO) ; curseur posé au premier passage de chaque
+ * activation (aucune rétro-attribution, y compris pour un joueur déjà au-delà du palier). Renvoie l'œuf trouvé ou null.
+ */
+function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Math.random } = {}) {
+  const s = settings().drop;
+  if (!s.enabled || !(s.chancePerMillion > 0) || !dropAudience(userId, s)) return null;
+  const e0 = _edition(s.editionId);
+  if (!e0 || e0.status !== 'active') return null;
   return db.runTransaction(() => {
+    const season = _activeSeason();
     const manual = _manualValidated(userId);
-    const cur = conn().prepare('SELECT last_manual FROM creature_cursors WHERE user_id = ?').get(userId);
-    conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual) VALUES (?, ?)
-      ON CONFLICT(user_id) DO UPDATE SET last_manual = excluded.last_manual, updated_at = datetime('now')`).run(userId, manual);
-    if (!cur || a.scope !== 'real' || !s.enabled || !(s.chancePerMillion > 0)) return null;
-    const delta = manual - cur.last_manual;
-    if (delta <= 0 || delta > MAX_BLOCKS_PER_SAVE) return null;
-    if (_antibotHold(userId, nowMs)) return null;
+    const hand = _count(seasonStats?.handFinalBlocks);
+    const depth = _validatedDepth(userId, season);
+    const cur = conn().prepare('SELECT * FROM creature_cursors WHERE user_id = ?').get(userId);
+    conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch) VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET last_manual = excluded.last_manual, last_hand = excluded.last_hand, last_depth = excluded.last_depth,
+        season_id = excluded.season_id, epoch = excluded.epoch, updated_at = datetime('now')`).run(userId, manual, hand, depth, season, s.epoch);
+    if (!cur || cur.epoch !== s.epoch) return null;                         // premier passage de cette activation : aucun rétro-drop
+    const sameSeason = cur.season_id === season;
+    const manualDelta = manual - cur.last_manual;
+    if (manualDelta <= 0 || manualDelta > MAX_BLOCKS_PER_SAVE) return null;
+    // Compteur de coups finaux manuels (saison) : nouvelle saison → compté depuis 0 ; recul (autre appareil) → rien
+    const handDelta = hand == null ? 0 : sameSeason ? (cur.last_hand != null && hand >= cur.last_hand ? hand - cur.last_hand : 0) : hand;
+    const depthBefore = sameSeason ? (cur.last_depth ?? depth) : 0;
     const e = _edition(s.editionId);
-    if (!e || e.status !== 'active' || e.channels.mining.issued >= e.channels.mining.quota) return null;
+    const n = eligibleBlocks({ manualDelta, handDelta, depthBefore, depthNow: depth, minDepth: e.minDepth });
+    if (n <= 0) return null;
+    if (_antibotHold(userId, nowMs)) return null;
+    if (e.channels.mining.issued >= e.channels.mining.quota) return null;
     if (s.maxPerPlayerPerEdition > 0) {
       const mine = conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND original_owner_id = ?").get(e.id, userId).n;
       if (mine >= s.maxPerPlayerPerEdition) return null;
     }
-    const p = 1 - Math.pow(1 - s.chancePerMillion / 1_000_000, delta);
+    const p = 1 - Math.pow(1 - s.chancePerMillion / 1_000_000, n);
     if (rand() >= p) return null;
-    let season = null;
-    try { season = conn().prepare("SELECT id FROM seasons WHERE status = 'active' ORDER BY id DESC LIMIT 1").get()?.id ?? null; } catch (_) { season = null; }
-    const egg = mintEgg({ scope: 'real', userId, editionId: e.id, channel: 'mining', provenance: { source: 'mining', manualBlocks: manual, seasonId: season, at: new Date(nowMs).toISOString() } });
+    const egg = mintEgg({ scope: 'real', userId, editionId: e.id, channel: 'mining',
+      provenance: { source: 'mining', manualBlocks: manual, eligibleBlocks: n, depth, minDepth: e.minDepth, seasonId: season, at: new Date(nowMs).toISOString() } });
     return egg ? { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: e.cap } : null;
   });
 }
@@ -850,39 +1065,64 @@ function _creature(uuid) {
 
 // ── Vue joueur ──────────────────────────────────────────────────────────────────
 
+/** Fiche montrée au joueur : brouillon en bac à sable (recette), fiche PUBLIÉE (figée) pour les œufs et créatures réels. */
+function _speciesPublic(sp, scope) {
+  if (!sp) return null;
+  const pub = scope === 'real' ? sp.published : null;
+  const f = pub ?? (scope === 'real' ? { names: sp.names, descriptions: sp.descriptions, rarity: sp.rarity, icon: sp.icon, color: sp.color, image: null, eggImage: null } : _publicSnapshot(sp));
+  return { id: sp.id, names: f.names ?? {}, descriptions: f.descriptions ?? {}, rarity: f.rarity, icon: f.icon || '🦎', color: f.color, image: f.image ?? null, eggImage: f.eggImage ?? null };
+}
+
 function playerView(userId, { nowMs = Date.now() } = {}) {
-  const { scope } = _must(userId);
+  const va = viewAccess(userId);
+  if (!va) throw new CreatureError(404, 'Fonctionnalité indisponible.', 'preview_off');
+  const { scope } = va;
   const s = settings().incubation;
-  const eggs = conn().prepare("SELECT uuid FROM creature_eggs WHERE scope = ? AND owner_id = ? AND status != 'hatched' ORDER BY found_at, serial").all(scope, userId).map(r => _egg(r.uuid));
+  const drop = settings().drop;
+  // Œufs RÉELS toujours listés (découverte sans incubateur) ; en bac à sable, ils s'ajoutent aux œufs de TEST
+  const eggs = conn().prepare(`SELECT uuid FROM creature_eggs WHERE owner_id = ? AND status != 'hatched' AND (scope = ? OR scope = 'real')
+    ORDER BY scope = 'real' DESC, found_at, serial`).all(userId, scope).map(r => _egg(r.uuid));
   const incs = new Map(conn().prepare("SELECT * FROM creature_incubations WHERE scope = ? AND user_id = ? AND status = 'active'").all(scope, userId).map(r => [r.egg_uuid, _incView(_incRow(r), nowMs)]));
   const eds = new Map();
   const ed = id => { if (!eds.has(id)) { const e = _edition(id); eds.set(id, e ? { id: e.id, names: e.names, cap: e.cap } : { id, names: {}, cap: null }); } return eds.get(id); };
   const spMap = new Map(species().map(x => [x.id, x]));
-  const spView = id => { const x = spMap.get(id); return x ? { id: x.id, names: x.names, descriptions: x.descriptions, rarity: x.rarity, icon: x.icon, color: x.color, image: x.image } : { id, names: {}, rarity: null, icon: '❔' }; };
-  const crs = conn().prepare('SELECT uuid FROM creatures WHERE scope = ? AND owner_id = ? ORDER BY hatched_at DESC, serial').all(scope, userId).map(r => _creature(r.uuid));
+  const spView = (id, sc = scope) => _speciesPublic(spMap.get(id), sc) ?? { id, names: {}, rarity: null, icon: '❔' };
+  const crs = conn().prepare(`SELECT uuid, scope FROM creatures WHERE owner_id = ? AND (scope = ? OR scope = 'real') ORDER BY hatched_at DESC, serial`).all(userId, scope)
+    .map(r => ({ ..._creature(r.uuid), scope: r.scope }));
   const skillNames = {}, variantNames = {};
   for (const x of spMap.values()) {
     for (const k of ['active', 'passive']) for (const sk of x.skills[k] ?? []) skillNames[`${x.id}:${sk.id}`] = { kind: k, names: sk.names, cost: sk.cost, cooldownS: sk.cooldownS };
     for (const v of x.variants ?? []) variantNames[`${x.id}:${v.id}`] = v.names;
   }
   const busy = new Set([...incs.values()].map(i => i.buildingId));
-  const incubators = _incubators(scope, userId).map(i => ({ ...i, busy: busy.has(i.id) }));
+  const incubators = va.incubation ? _incubators(scope, userId).map(i => ({ ...i, busy: busy.has(i.id) })) : [];
   const history = conn().prepare('SELECT kind, egg_uuid, payload, result, created_at FROM creature_ops WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 15').all(scope, userId)
     .map(r => ({ kind: r.kind, eggUuid: r.egg_uuid, at: r.created_at, payload: _json(r.payload, null) }));
   return {
-    scope, sandbox: scope === 'sandbox', nowMs,
+    scope, sandbox: scope === 'sandbox', nowMs, incubation: va.incubation,
+    discovery: { live: !!(drop.enabled && dropAudience(userId, drop)), minDepth: _edition(drop.editionId)?.minDepth ?? 0 },
     rules: { durationHours: s.durationHours, fuelItem: s.fuelItem, fuelPerHour: s.fuelPerHour, reserveMax: s.reserveMax, careIntervalHours: s.careIntervalHours,
       careExpired: s.careExpired, slowPct: s.slowPct, timeScale: scope === 'sandbox' ? s.sandboxTimeScale : 1 },
     fuelStock: _fuelStock(scope, userId, s.fuelItem),
     incubators,
-    eggs: eggs.map(e => ({ uuid: e.uuid, serial: e.serial, synthetic: e.synthetic, status: e.status, foundAt: e.foundAt, channel: e.channel, edition: ed(e.editionId),
-      species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId), incubation: incs.get(e.uuid) ?? null })),
-    creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: spView(c.speciesId),
+    eggs: eggs.map(e => ({ uuid: e.uuid, serial: e.serial, synthetic: e.synthetic, real: e.scope === 'real', status: e.status, foundAt: e.foundAt, channel: e.channel, edition: ed(e.editionId),
+      species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId, e.scope),
+      eggImage: spView(e.speciesId, e.scope).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
+      canIncubate: va.incubation && e.scope === scope, incubation: incs.get(e.uuid) ?? null })),
+    creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: spView(c.speciesId, c.scope),
       skills: { active: c.skills.active.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })),
         passive: c.skills.passive.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })) },
       variantNames: variantNames[`${c.speciesId}:${c.variant}`] ?? { fr: c.variant } })),
     history,
   };
+}
+
+/** Fenêtre de découverte d'un œuf réel vue par le joueur (présentée au chargement suivant tant qu'elle ne l'est pas). */
+function markSeen(userId, body = {}) {
+  const uuid = String(body?.eggUuid ?? '');
+  if (!UUID_RE.test(uuid)) throw new CreatureError(400, 'Œuf invalide.', 'bad_egg');
+  const r = conn().prepare("UPDATE creature_eggs SET seen_at = datetime('now') WHERE uuid = ? AND owner_id = ? AND scope = 'real' AND seen_at IS NULL").run(uuid, userId);
+  return { seen: true, changed: r.changes === 1 };
 }
 
 // ── Administration ──────────────────────────────────────────────────────────────
@@ -928,13 +1168,30 @@ function adminView() {
   const audit = conn().prepare('SELECT * FROM creature_audit ORDER BY id DESC LIMIT 30').all()
     .map(r => ({ id: r.id, createdAt: r.created_at, action: r.action, actor: r.actor, details: _json(r.details, null) }));
   const pv = previews.settings(KEY);
+  // Visuels (#135, décision 16:27) : générés UNIQUEMENT dans l'atelier d'icônes, une image par clic du propriétaire
+  let studio = null;
+  const visuals = {};
+  try {
+    const ic = require('./iconStudio');
+    const st = ic.status();
+    studio = { configured: !!st.configured, perImageUsd: st.perImageUsd ?? null, capEnabled: !!st.capEnabled, capUsd: st.capUsd ?? null, remainingUsd: st.remainingUsd ?? null };
+    for (const sp of species()) {
+      for (const [which, key] of [['creature', `creature:${sp.id}`], ['egg', `creature:${sp.id}/oeuf`]]) {
+        const c = conn().prepare('SELECT COALESCE(SUM(cost_usd), 0) s, COUNT(*) n FROM icon_studio_calls WHERE target = ?').get(key);
+        const a = conn().prepare('SELECT COUNT(*) n FROM icon_studio_assets WHERE target = ?').get(key).n;
+        const v = conn().prepare("SELECT created_at FROM icon_studio_events WHERE target = ? AND action = 'validated' ORDER BY id DESC LIMIT 1").get(key);
+        (visuals[sp.id] ??= {})[which] = { key, proposals: a, calls: c.n, spentUsd: +Number(c.s).toFixed(4), validatedAt: v?.created_at ?? null };
+      }
+    }
+  } catch (_) { /* atelier absent (tests isolés) */ }
   return { feature: pv.mode, privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
-    channels: CHANNELS, rarities: RARITIES, stats: stats(), recent, audit,
+    channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, stats: stats(), recent, audit, studio, visuals,
     materials: [...monuments.materials().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id })) };
 }
 
 module.exports = {
   KEY, CHANNELS, DEFAULT_SETTINGS, DEFAULT_SPECIES, DEFAULT_EDITIONS, OWNER_DECISIONS, CreatureError,
-  init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, editions, saveEdition, access, realAccess,
+  init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
+  viewAccess, dropAudience, eligibleBlocks, markSeen, AUDIENCES,
   mintEgg, processSave, advance, incubate, fuel, care, hatch, playerView, grantTestEgg, stats, adminView,
 };

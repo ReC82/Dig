@@ -8,11 +8,13 @@
  *   POST /api/creatures/fuel            { eggUuid, qty, requestId }        charbon de l'inventaire → réserve
  *   POST /api/creatures/care            { eggUuid, requestId }             caresse (soin horodaté)
  *   POST /api/creatures/hatch           { eggUuid, requestId }             éclosion idempotente
+ *   POST /api/creatures/seen            { eggUuid }                        fenêtre de découverte d'un œuf réel vue
  * Admin :
  *   GET  /api/admin/creatures           réglages, éditions + canaux, espèces, statistiques, journal
  *   PUT  /api/admin/creatures/settings  { incubation?, drop?, go?, note? }  (drop réel : « GO » + note)
  *   PUT  /api/admin/creatures/editions/:id   { speciesId?, cap?, status?, names?, channels? }
- *   PUT  /api/admin/creatures/species/:id    pool validé de l'espèce
+ *   PUT  /api/admin/creatures/species/:id    pool validé de l'espèce, consignes visuelles
+ *   POST /api/admin/creatures/species/:id/publish  { go: 'GO', note, provisionalVisuals? }  publication explicite de la fiche
  *   POST /api/admin/creatures/test-egg  { user, editionId?, fuel? }        œuf SYNTHÉTIQUE (bac à sable seulement)
  */
 const creatures = require('./creatures');
@@ -52,6 +54,10 @@ function register(app, { limit, requireAdmin, actorOf }) {
   action('/api/creatures/fuel', creatures.fuel);
   action('/api/creatures/care', creatures.care);
   action('/api/creatures/hatch', (uid, b) => creatures.hatch(uid, b));
+  app.post('/api/creatures/seen', limit.profile, (req, res) => {
+    const uid = player(req, res); if (!uid) return;
+    try { res.json({ ok: true, ...creatures.markSeen(uid, req.body ?? {}) }); } catch (err) { fail(res, err, 'POST /api/creatures/seen'); }
+  });
 
   const admin = (method, path, fn) => app[method](path, requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -61,6 +67,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
   admin('put', '/api/admin/creatures/settings', req => ({ ...creatures.updateSettings(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('put', '/api/admin/creatures/editions/:id', req => ({ item: creatures.saveEdition(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('put', '/api/admin/creatures/species/:id', req => ({ item: creatures.saveSpecies(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  admin('post', '/api/admin/creatures/species/:id/publish', req => ({ item: creatures.publishSpecies(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/test-egg', req => ({ ...creatures.grantTestEgg(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
 }
 

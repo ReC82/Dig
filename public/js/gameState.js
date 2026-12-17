@@ -143,6 +143,7 @@ const GameState = {
     seasonId:       0,     // ID de la saison active au dernier sync serveur
     maxDepth:       0,     // profondeur maximale atteinte pendant la saison
     manualBlocks:   0,     // blocs détruits manuellement (hors autodig) pendant la saison
+    handFinalBlocks: 0,    // blocs achevés par un coup manuel (jamais par l'Auto-Dig, même mixtes) — œufs fossilisés #135
     autoBlocks:     0,     // blocs détruits par l'autodig pendant la saison
     manualClicks:   0,     // total de clics sur le bloc (y compris sans destruction)
     suspiciousScore: 0,     // cumul de clics suspects détectés par l'anti-autoclicker
