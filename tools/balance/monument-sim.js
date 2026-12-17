@@ -115,4 +115,4 @@ if (require.main === module) {
   const nowArg = process.argv.find(a => a.startsWith('--now='));
   console.log(JSON.stringify(run(file, { nowMs: nowArg ? Date.parse(nowArg.slice(6)) : Date.now() }), null, 2));
 }
-module.exports = { RECIPES_V1, RECIPES_V2, DONATION_RATES, simulate, measure, run };
+module.exports = { RECIPES_V1, RECIPES_V2, DONATION_RATES, simulate, measure, scenarios, run };
