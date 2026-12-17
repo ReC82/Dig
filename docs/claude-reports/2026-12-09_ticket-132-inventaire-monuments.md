@@ -2,6 +2,95 @@
 
 Lien : https://github.com/ReC82/Dig/issues/132
 
+# Session du 17/12/2026 (après-midi) — « 13 pierres = 4,5 % » : contrôle du calcul et calibrage des futurs monuments
+
+## 1. État réel
+
+**Étude livrée dans `develop` — rien n'a été déployé, et c'est voulu.** Le propriétaire a écrit le 17/12 à 12:34 UTC : « Aucun changement de recette active ni barème définitif autorisé ». Cette session n'ajoute donc qu'un outil d'étude hors jeu (`tools/balance/`) et son test. Aucun code servi aux joueurs n'a changé. La production reste sur `f31eaea` et les recettes actives sont inchangées.
+
+## 2. Résultat
+
+### 2.1 Le calcul est juste
+
+Mesures faites sur une copie en lecture seule de la base de production, le 17/12 vers 14:00 UTC :
+
+| Monument | Recette active | Besoin total | Effet d'un don de 13 |
+|---|---|---|---|
+| Père Noël de pierre | 140 pierre + 120 grès + 30 charbon | 290 | 13/290 = 4,48 % → affiché **4,4 %** |
+| Père Noël de fer | 70 fer + 90 granite + 40 charbon | 200 | 6,5 % |
+| Père Noël d'or | 50 or + 20 rubis + 70 pierre | 140 | 9,2 % |
+
+- Le premier don réel était de 13 pierres sur le Père Noël de pierre (12:10 UTC). Le serveur a calculé 13/290 et arrondi vers le bas : 4,4 %. Ce que tu as vu (≈ 4,5 %) correspond bien à ce don. Il n'y a ni double comptage ni erreur d'unité.
+- **Cause réelle** : les recettes v2 du 16/12 sont petites face à la production d'un joueur engagé. Le besoin total des trois monuments réunis est de 630 unités. La communauté produit ≈ 125 blocs validés par jour, et chaque monument devait durer ≥ 7 jours parce que les dons de 4 ou 5 joueurs se répartissaient sur les trois en même temps. Un seul joueur avec du stock peut faire avancer un monument de 20 % en quelques minutes : le 17/12, tu as donné 130 unités en 46 minutes.
+
+### 2.2 La télémétrie est juste
+
+- Depuis l'ouverture publique (16/12 17:35 UTC), **un seul compte** a sauvegardé une partie : le tien. Aucun autre joueur ne s'est connecté. La télémétrie l'affiche correctement : 1 collecteur, 1 donateur, 12 dons, 130 unités données.
+- Tu as collecté 195 matériaux et en as donné 130, soit un **taux de dons de 67 %**. Ce chiffre vient d'un seul joueur en test : il ne vaut pas mesure communautaire.
+- Débit par joueur actif (semaines closes S49 et S50) : **médiane ≈ 178 blocs validés par semaine, maximum ≈ 346**. Communauté : ≈ 125 blocs par jour.
+- Pièces gagnées du 09/12 au 17/12 (`stats.totalCoinsEarned`, comparaison avec une sauvegarde quotidienne) : 4 joueurs actifs, ≈ 1,38 M pièces par jour au total. Par joueur : **médiane ≈ 265 k par semaine, maximum ≈ 9,1 M par semaine**. Comme les gains dépendent de la profondeur, le joueur le plus profond pèse ≈ 94 % des pièces gagnées sur la période.
+
+### 2.3 Calibrage proposé par catégorie (étude, rien n'est appliqué)
+
+Calcul : besoin = durée × débit de la communauté × part donnée, avec **un seul monument ouvert par catégorie**. Le débit est de 125 blocs par jour ; la part donnée vaut 40, 60 ou 80 % pour les matériaux et 2, 5 ou 10 % des pièces gagnées pour l'objectif en pièces. Le tableau donne le scénario central, avec 60 % des matériaux et 5 % des pièces :
+
+| Catégorie | Durée cible | Besoin en matériaux (central) | Exemple de recette (min) | Un don de 13 | Objectif en pièces (central) |
+|---|---|---|---|---|---|
+| Semaine | 7–14 j | **520–1 050** | 250 pierre + 180 grès + 90 charbon | 2,5–1,2 % | 0,5–1 M |
+| Mois | 3–4 semaines | **1 570–2 100** | 760 pierre + 540 grès + 270 charbon | 0,8–0,6 % | 1,5–1,9 M |
+| Saison | 1–3 mois | **2 250–6 740** | 1 090 pierre + 770 grès + 390 charbon | 0,6–0,2 % | 2,1–6,2 M |
+| Exceptionnel | 4–6 mois | **9 000–13 500** | 4 340 pierre + 3 080 grès + 1 570 charbon | 0,1 % | 8,3–12,5 M |
+
+Plages complètes (hypothèse prudente à engagée) : semaine 350–1 400 unités ; mois 1 050–2 800 ; saison 1 500–9 000 ; exceptionnel 6 000–18 000. Pièces : de 0,2 M (semaine, prudent) à 25 M (exceptionnel, engagé).
+
+Recommandations, toutes **non appliquées** :
+1. **Recalculer au moment de créer chaque monument** avec `tools/balance/monument-tiers.js`. Les besoins sont proportionnels au débit : si la population double, ils doivent doubler. Avec si peu de joueurs, un barème fixe serait faux dans un mois.
+2. **Si plusieurs monuments sont ouverts en même temps, multiplier le besoin par leur nombre.** C'est ce qui a fait paraître les recettes v2 trop légères une fois regardées une à une.
+3. **Monter la catégorie « Semaine » à au moins 1 000 unités** (le haut de la plage) tant que la communauté reste aussi petite. Un seul joueur engagé (≈ 350 blocs par semaine) ne doit pas pouvoir la finir seul en une semaine.
+4. **Ne pas fixer de montant en pièces avant les contributions en pièces** (ton commentaire de 11:26). Les gains vont de 40 k à 9 M par semaine selon la profondeur. Un objectif « significatif » pour le joueur le plus profond est hors de portée des autres, et l'inverse est insignifiant pour lui. Piste : objectif en pièces exprimé en part des gains de la communauté (colonne ci-dessus), et classement des contributeurs en % de l'objectif, comme aujourd'hui pour les matériaux.
+5. **Mesurer le taux de dons réel quand d'autres joueurs donnent.** La télémétrie actuelle suffit (collecté et donné sur 24 h et 7 j). Le 67 % d'aujourd'hui vient de ton seul test.
+
+## 3. Branche, SHA et procédure de test
+
+- Branche `feature/132-inventaire-monuments`. Le SHA d'intégration dans `develop` est indiqué dans le commentaire GitHub et dans le statut du superviseur.
+- Nouveaux fichiers : `tools/balance/monument-tiers.js` (outil d'étude) et `test/monument-tiers-132.test.js` (3 tests : constat 13/290 = 4,4 %, catégories croissantes et proportionnelles au débit, refus de viser la base de production). `tools/balance/monument-sim.js` exporte en plus `scenarios`.
+- Pour reproduire :
+  `sqlite3 /home/ubuntu/Dig/server/data/dig.sqlite ".backup /tmp/c.sqlite"` puis
+  `node tools/balance/monument-tiers.js /tmp/c.sqlite ~/backups/dig/<sauvegarde quotidienne d'il y a 7 jours>.sqlite`
+
+## 4. Vérifications
+
+- Copie de la base et sauvegarde ancienne lues en lecture seule, puis supprimées de `/tmp`.
+- Tests : voir le commentaire GitHub (suite complète sans clé IA, GitHub Actions).
+- Aucune donnée joueur touchée. Aucune recette, aucun réglage ni aucune décision de propriétaire modifiés.
+
+## 5. Déploiement
+
+**Aucun.** Rien de ce qui est servi aux joueurs n'a changé (outil hors jeu et test). Production : `f31eaea`. Changelog joueur : aucun, car c'est un outil d'étude interne.
+
+**Test à faire en jeu** : rien de nouveau. Les recettes actives restent celles que tu testes. Classement : **Après lancement**.
+
+## 6. Choix techniques faits seul
+
+- Débit de la communauté = moyenne des deux semaines closes (même mesure que `monument-sim.js`). Pièces = différence de `totalCoinsEarned` avec la sauvegarde quotidienne d'il y a 7 jours, faute d'historique des pièces dans la base.
+- Hypothèse d'un seul monument par catégorie, pour garder un repère simple. La règle de multiplication est donnée en recommandation 2.
+- Arrondis : à 10 unités et à 1 000 pièces.
+
+## 7. Décisions demandées au propriétaire
+
+1. Catégories : garder les 4 proposées (7–14 j, 3–4 semaines, 1–3 mois, 4–6 mois) ? *Recommandé : oui.*
+2. Règle de calibrage pour les futurs monuments : besoin = durée × débit mesuré au moment de la création × 60 %, multiplié par le nombre de monuments ouverts en même temps, sans barème fixe ? *Recommandé : oui.*
+3. Plancher de la catégorie Semaine : ≥ 1 000 unités tant que la communauté compte moins de 10 joueurs actifs ? *Recommandé : oui.*
+4. Objectif en pièces : l'exprimer en part des gains de la communauté (2–10 %) et le fixer seulement quand les contributions en pièces seront codées ? *Recommandé : oui.*
+5. Questions précédentes toujours ouvertes : prolongation après le 31/12, boosts permanents, 2e monument en fer, badge, plafond IA pour les statues.
+
+## 8. Restant à réaliser
+
+- Refonte de l'interface des monuments (liste synthétique, fiche détaillée) et contributions en pièces (commentaires du 17/12 à 11:24 et 11:26) : en attente, sans démarrage demandé.
+- Appliquer le calibrage choisi au prochain monument, après décision.
+
+---
+
 # Session du 16/12/2026 (soir) — monuments longs : recalibrage, contributeurs figés, étude des boosts permanents
 
 Suite à la précision du propriétaire du 16/12 à 16:53 UTC ([commentaire](https://github.com/ReC82/Dig/issues/132#issuecomment-7778705197)), que la session de publication n'avait pas encore prise en compte.
