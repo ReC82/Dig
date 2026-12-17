@@ -623,6 +623,7 @@ function loadVipAdmin() { if (typeof vipAdminLoad === 'function') vipAdminLoad()
 function loadMonumentsAdmin() {
   if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad();
   if (typeof materialSaleAdminLoad === 'function') materialSaleAdminLoad();   // revente des matériaux (#134)
+  if (typeof villageAdminLoad === 'function') villageAdminLoad();             // Mon village (#136)
 }
 const ADM_NAV_DEFAULT = 'seasons';   // rubrique affichée sans fragment d'URL (inchangée)
 

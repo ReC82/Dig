@@ -3866,6 +3866,31 @@
       <details class="mb-fold"><summary>Dernières ventes (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Matériau</th><th>Qté</th><th>Prix unit.</th><th>Total</th><th>Stock après</th></tr></thead><tbody id="ms-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="ms-audit"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="vil-card">
+      <!-- #136 : Mon village — drapeau « village » (🧪 Avant-premières), indépendant ; barème provisoire réglable ici. -->
+      <h3 class="overview-card-title">🏡 Mon village</h3>
+      <p class="muted" style="font-size:0.85rem">Terrain personnel permanent (entre saisons). Parcours imposé : <strong>achat du terrain</strong> → <strong>maison principale</strong> (sur la première parcelle) → extensions et autres bâtiments. Recettes libres : pièces + gemmes + fragments + matériaux de l'inventaire. Ouvrir, fermer ou passer en privé : drapeau <code>village</code> dans 🧪 Avant-premières (réel seulement si inventaire ET village sont publics ; sinon village de TEST, aucune monnaie débitée). Recette : <code>coins=5000; gems=0; fragments=0; pierre=40; gres=25</code> (identifiants des matériaux ci-dessous).</p>
+      <p id="vil-status" class="contest-banner"></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Taille d'une parcelle (cases)<br><input type="number" id="vil-psize" min="2" max="8" style="width:6em"></label>
+        <label>Grille (parcelles par côté, impair)<br><input type="number" id="vil-grid" min="3" max="15" step="2" style="width:6em"></label>
+        <label>Parcelles max par joueur<br><input type="number" id="vil-maxp" min="1" max="225" style="width:6em"></label>
+        <label>Progression du coût des extensions (×)<br><input type="number" id="vil-growth" min="1" max="5" step="0.05" style="width:6em"></label>
+        <label>Appui long (ms)<br><input type="number" id="vil-lp" min="300" max="3000" step="50" style="width:7em"></label>
+      </div>
+      <label style="display:block;margin-top:8px">Recette du terrain initial<br><input type="text" id="vil-land" style="width:100%"></label>
+      <label style="display:block;margin-top:8px">Recette de la 1re extension (×progression ensuite)<br><input type="text" id="vil-parcel" style="width:100%"></label>
+      <p id="vil-msg" class="hidden"></p>
+      <button type="button" class="btn btn-primary" id="vil-save">Enregistrer les réglages</button>
+      <h4 style="margin-top:16px">Catalogue des bâtiments</h4>
+      <p class="muted" style="font-size:0.8rem">Statut : <code>active</code> (constructible), <code>soon</code> (affiché « Bientôt »), <code>hidden</code> (caché). Empreinte et type verrouillés dès qu'un bâtiment réel de ce type existe. Une seule maison principale active. Images : chemin d'un fichier existant du jeu (aucune génération IA ici).</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Noms FR / EN / NL / ES</th><th>Type</th><th>L×H</th><th>Max</th><th>Statut</th><th>Ordre</th><th>Picto / couleur</th><th>Recette</th><th>Construits</th><th></th></tr></thead><tbody id="vil-cat"></tbody></table></div>
+      <p id="vil-cat-msg" class="hidden"></p>
+      <button type="button" class="btn" id="vil-add">＋ Ajouter un bâtiment</button>
+      <details class="mb-fold"><summary>Matériaux utilisables (identifiants)</summary><p id="vil-mats" class="muted" style="font-size:0.8rem"></p></details>
+      <details class="mb-fold"><summary>Dernières actions des joueurs (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Action</th><th>Détails</th><th>Coût</th></tr></thead><tbody id="vil-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="vil-audit"></tbody></table></div></details>
+    </div>
     <div id="mon-list"></div>
     <div class="overview-card">
       <details class="mb-fold"><summary>Matériaux utilisables dans une recette (catalogue publié, hors coffres et blocs festifs)</summary><p id="mon-materials" class="muted" style="font-size:0.8rem"></p></details>
@@ -4459,6 +4484,7 @@
 <script src="vip-admin.js"></script>
 <script src="monuments-admin.js"></script>
 <script src="material-sale-admin.js"></script>
+<script src="village-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>
 </html>

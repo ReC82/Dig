@@ -1,0 +1,947 @@
+/**
+ * village.js — « Mon village » (#136) : écran d'acquisition, carte plein écran, placement et déplacement.
+ *
+ * Invisible tant que le serveur ne l'ouvre pas à ce compte (GET /api/village → 404) : ni onglet, ni requête répétée.
+ * Tout ce qui compte est décidé par le serveur (étapes, coûts, collisions, révision) ; la géométrie partagée
+ * (villageGrid.js) ne sert ici qu'à l'aperçu vert/rouge.
+ *
+ * Mobile d'abord (portrait) : carte sur tout l'espace disponible, caméra indépendante de la grille.
+ *   - un doigt : déplacer la carte ; deux doigts : zoom centré sur le geste ; tape : sélection ; appui long (~1 s,
+ *     annulé si le doigt bouge ou si un second doigt arrive) sur un bâtiment : mode déplacement ;
+ *   - en placement : glisser le bâtiment fantôme, taper une case, ou flèches ; Confirmer / Annuler explicites ;
+ *     rien ne change sur le serveur avant la confirmation.
+ * PC : la vue occupe toute la fenêtre (pas le conteneur portrait du jeu), souris (glisser), molette (zoom au
+ * curseur), clic, clavier (flèches, + / −, Entrée, Échap). `touch-action: none` uniquement sur la carte.
+ * Rendu à la demande (aucune boucle permanente), seules les parcelles visibles sont dessinées.
+ */
+const DigVillage = (() => {
+  'use strict';
+
+  const TXT = {
+    fr: {
+      nav: 'Village', title: '🏡 Mon village', back: 'Retour', loading: 'Chargement…', load_err: 'Impossible de charger ton village.', retry: 'Réessayer',
+      sandbox: 'Avant-première : village de TEST (stock de test ; aucune pièce, gemme ni fragment n\'est débité).',
+      acq_title: 'Ton futur terrain', acq_intro: 'Achète ton premier terrain pour fonder ton village. Il est à toi pour toujours, d\'une saison à l\'autre.',
+      acq_steps: '① Acheter le terrain · ② Construire ta maison · ③ Agrandir ton village',
+      recipe: 'Il te faut', progress: 'Progression : {p} %', missing: 'manque {n}', buy_land: 'Acheter le terrain',
+      missing_hint: 'Il te manque encore des ressources : continue à miner !',
+      coins_note: 'Les pièces viennent de la saison en cours, les matériaux de ton inventaire permanent.',
+      confirm_land: 'Acheter ton terrain pour {cost} ?', confirm: 'Confirmer', cancel: 'Annuler', sending: 'Envoi…',
+      r_coins: 'pièces', r_gems: 'gemmes', r_fragments: 'fragments',
+      house_banner: 'Construis ta maison principale sur ton terrain pour débloquer le reste.', build_house: '🏠 Construire la maison',
+      build: '🔨 Construire', catalog_title: 'Construire', soon: 'Bientôt', built_n: '{n}/{m} construits', built_u: '{n} construits',
+      need_house: 'Après la maison', max_reached: 'Maximum atteint', close: 'Fermer',
+      place_title: 'Placer : {name}', place_hint: 'Glisse le bâtiment, tape une case ou utilise les flèches.',
+      move_title: 'Déplacer : {name}', move_hint: 'Choisis le nouvel emplacement puis confirme. Le déplacement est gratuit.',
+      spot_ok: '✓ Emplacement libre', spot_collision: '✕ Occupé par un autre bâtiment', spot_not_owned: '✕ Hors de ton terrain',
+      spot_house: '✕ La maison reste sur ta première parcelle', spot_out: '✕ Hors de la carte', spot_bad: '✕ Emplacement impossible', spot_none: '✕ Plus aucune place libre : agrandis ton terrain',
+      confirm_build: 'Construire ici', confirm_move: 'Déplacer ici',
+      left: 'Gauche', up: 'Haut', down: 'Bas', right: 'Droite',
+      zoom_in: 'Zoom avant', zoom_out: 'Zoom arrière', recenter: 'Recentrer sur mon terrain', overview: 'Vue globale',
+      parcel_title: 'Parcelle à acheter', parcel_locked: 'Parcelle verrouillée', parcel_far: 'Achète d\'abord une parcelle voisine.',
+      parcel_house: 'Construis d\'abord ta maison.', parcel_max: 'Nombre maximum de parcelles atteint.', buy_parcel: 'Acheter cette parcelle',
+      confirm_parcel: 'Acheter cette parcelle pour {cost} ?', parcel_owned: 'Ta parcelle n° {i}', parcel_size: '{s}×{s} cases',
+      bld_move: '↔️ Déplacer', bld_built: 'Construit le {d}', long_press_tip: 'Astuce : appui long sur un bâtiment pour le déplacer.',
+      ok_land: 'Terrain acheté ! Construis maintenant ta maison.', ok_house: 'Maison construite ! Ton village peut grandir.', ok_build: '{name} construit !',
+      ok_move: 'Bâtiment déplacé.', ok_parcel: 'Nouvelle parcelle achetée !', ok_test: '(TEST : aucune monnaie débitée)',
+      e_missing: 'Il te manque des ressources.', e_stale: 'Ton village a changé sur un autre appareil : vue actualisée.',
+      e_net: 'Réseau indisponible : réessaie, rien ne sera débité deux fois.', e_generic: 'Action impossible : {msg}', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
+      summary: '{p} parcelle(s) · {b} bâtiment(s)', map_aria: 'Carte de ton village. Flèches : se déplacer ; + et − : zoom ; Entrée : choisir.',
+      test_cur: 'TEST : {cost} non débités',
+    },
+    en: {
+      nav: 'Village', title: '🏡 My village', back: 'Back', loading: 'Loading…', load_err: 'Couldn\'t load your village.', retry: 'Try again',
+      sandbox: 'Preview: TEST village (test stock; no coins, gems or fragments are spent).',
+      acq_title: 'Your future land', acq_intro: 'Buy your first plot of land to found your village. It\'s yours forever, from one season to the next.',
+      acq_steps: '① Buy the land · ② Build your house · ③ Grow your village',
+      recipe: 'You need', progress: 'Progress: {p}%', missing: '{n} missing', buy_land: 'Buy the land',
+      missing_hint: 'You\'re still missing some resources: keep digging!',
+      coins_note: 'Coins come from the current season, materials from your permanent inventory.',
+      confirm_land: 'Buy your land for {cost}?', confirm: 'Confirm', cancel: 'Cancel', sending: 'Sending…',
+      r_coins: 'coins', r_gems: 'gems', r_fragments: 'fragments',
+      house_banner: 'Build your main house on your land to unlock everything else.', build_house: '🏠 Build the house',
+      build: '🔨 Build', catalog_title: 'Build', soon: 'Coming soon', built_n: '{n}/{m} built', built_u: '{n} built',
+      need_house: 'After the house', max_reached: 'Maximum reached', close: 'Close',
+      place_title: 'Place: {name}', place_hint: 'Drag the building, tap a tile or use the arrows.',
+      move_title: 'Move: {name}', move_hint: 'Pick the new spot, then confirm. Moving is free.',
+      spot_ok: '✓ Free spot', spot_collision: '✕ Taken by another building', spot_not_owned: '✕ Outside your land',
+      spot_house: '✕ The house stays on your first plot', spot_out: '✕ Off the map', spot_bad: '✕ Can\'t place here', spot_none: '✕ No free space left: expand your land',
+      confirm_build: 'Build here', confirm_move: 'Move here',
+      left: 'Left', up: 'Up', down: 'Down', right: 'Right',
+      zoom_in: 'Zoom in', zoom_out: 'Zoom out', recenter: 'Center on my land', overview: 'Overview',
+      parcel_title: 'Plot for sale', parcel_locked: 'Locked plot', parcel_far: 'Buy a neighbouring plot first.',
+      parcel_house: 'Build your house first.', parcel_max: 'Maximum number of plots reached.', buy_parcel: 'Buy this plot',
+      confirm_parcel: 'Buy this plot for {cost}?', parcel_owned: 'Your plot #{i}', parcel_size: '{s}×{s} tiles',
+      bld_move: '↔️ Move', bld_built: 'Built on {d}', long_press_tip: 'Tip: long-press a building to move it.',
+      ok_land: 'Land bought! Now build your house.', ok_house: 'House built! Your village can grow.', ok_build: '{name} built!',
+      ok_move: 'Building moved.', ok_parcel: 'New plot bought!', ok_test: '(TEST: no currency spent)',
+      e_missing: 'You\'re missing some resources.', e_stale: 'Your village changed on another device: view refreshed.',
+      e_net: 'Network unavailable: try again, nothing will be charged twice.', e_generic: 'Action not possible: {msg}', e_no_save: 'Play a few blocks first so you have a save.',
+      summary: '{p} plot(s) · {b} building(s)', map_aria: 'Map of your village. Arrows: move; + and −: zoom; Enter: select.',
+      test_cur: 'TEST: {cost} not spent',
+    },
+    nl: {
+      nav: 'Dorp', title: '🏡 Mijn dorp', back: 'Terug', loading: 'Laden…', load_err: 'Je dorp kon niet geladen worden.', retry: 'Opnieuw proberen',
+      sandbox: 'Voorproefje: TEST-dorp (testvoorraad; er worden geen munten, edelstenen of fragmenten uitgegeven).',
+      acq_title: 'Je toekomstige grond', acq_intro: 'Koop je eerste stuk grond om je dorp te stichten. Het blijft voor altijd van jou, van seizoen tot seizoen.',
+      acq_steps: '① Grond kopen · ② Je huis bouwen · ③ Je dorp uitbreiden',
+      recipe: 'Je hebt nodig', progress: 'Voortgang: {p}%', missing: 'nog {n} nodig', buy_land: 'Grond kopen',
+      missing_hint: 'Je mist nog grondstoffen: blijf graven!',
+      coins_note: 'Munten komen uit het huidige seizoen, materialen uit je permanente inventaris.',
+      confirm_land: 'Je grond kopen voor {cost}?', confirm: 'Bevestigen', cancel: 'Annuleren', sending: 'Versturen…',
+      r_coins: 'munten', r_gems: 'edelstenen', r_fragments: 'fragmenten',
+      house_banner: 'Bouw je hoofdhuis op je grond om de rest te ontgrendelen.', build_house: '🏠 Het huis bouwen',
+      build: '🔨 Bouwen', catalog_title: 'Bouwen', soon: 'Binnenkort', built_n: '{n}/{m} gebouwd', built_u: '{n} gebouwd',
+      need_house: 'Na het huis', max_reached: 'Maximum bereikt', close: 'Sluiten',
+      place_title: 'Plaatsen: {name}', place_hint: 'Sleep het gebouw, tik op een vak of gebruik de pijlen.',
+      move_title: 'Verplaatsen: {name}', move_hint: 'Kies de nieuwe plek en bevestig. Verplaatsen is gratis.',
+      spot_ok: '✓ Vrije plek', spot_collision: '✕ Bezet door een ander gebouw', spot_not_owned: '✕ Buiten je grond',
+      spot_house: '✕ Het huis blijft op je eerste perceel', spot_out: '✕ Buiten de kaart', spot_bad: '✕ Hier kan het niet', spot_none: '✕ Geen vrije plek meer: breid je grond uit',
+      confirm_build: 'Hier bouwen', confirm_move: 'Hierheen verplaatsen',
+      left: 'Links', up: 'Omhoog', down: 'Omlaag', right: 'Rechts',
+      zoom_in: 'Inzoomen', zoom_out: 'Uitzoomen', recenter: 'Centreren op mijn grond', overview: 'Overzicht',
+      parcel_title: 'Perceel te koop', parcel_locked: 'Vergrendeld perceel', parcel_far: 'Koop eerst een aangrenzend perceel.',
+      parcel_house: 'Bouw eerst je huis.', parcel_max: 'Maximum aantal percelen bereikt.', buy_parcel: 'Dit perceel kopen',
+      confirm_parcel: 'Dit perceel kopen voor {cost}?', parcel_owned: 'Jouw perceel nr. {i}', parcel_size: '{s}×{s} vakken',
+      bld_move: '↔️ Verplaatsen', bld_built: 'Gebouwd op {d}', long_press_tip: 'Tip: houd een gebouw lang ingedrukt om het te verplaatsen.',
+      ok_land: 'Grond gekocht! Bouw nu je huis.', ok_house: 'Huis gebouwd! Je dorp kan groeien.', ok_build: '{name} gebouwd!',
+      ok_move: 'Gebouw verplaatst.', ok_parcel: 'Nieuw perceel gekocht!', ok_test: '(TEST: niets uitgegeven)',
+      e_missing: 'Je mist grondstoffen.', e_stale: 'Je dorp is op een ander toestel gewijzigd: weergave vernieuwd.',
+      e_net: 'Netwerk niet beschikbaar: probeer opnieuw, er wordt niets dubbel aangerekend.', e_generic: 'Actie niet mogelijk: {msg}', e_no_save: 'Speel eerst een paar blokken zodat je een opslag hebt.',
+      summary: '{p} perceel/percelen · {b} gebouw(en)', map_aria: 'Kaart van je dorp. Pijlen: verplaatsen; + en −: zoomen; Enter: kiezen.',
+      test_cur: 'TEST: {cost} niet uitgegeven',
+    },
+    es: {
+      nav: 'Aldea', title: '🏡 Mi aldea', back: 'Volver', loading: 'Cargando…', load_err: 'No se pudo cargar tu aldea.', retry: 'Reintentar',
+      sandbox: 'Avance: aldea de PRUEBA (stock de prueba; no se gastan monedas, gemas ni fragmentos).',
+      acq_title: 'Tu futuro terreno', acq_intro: 'Compra tu primer terreno para fundar tu aldea. Es tuyo para siempre, de una temporada a otra.',
+      acq_steps: '① Comprar el terreno · ② Construir tu casa · ③ Ampliar tu aldea',
+      recipe: 'Necesitas', progress: 'Progreso: {p} %', missing: 'faltan {n}', buy_land: 'Comprar el terreno',
+      missing_hint: 'Todavía te faltan recursos: ¡sigue cavando!',
+      coins_note: 'Las monedas vienen de la temporada actual; los materiales, de tu inventario permanente.',
+      confirm_land: '¿Comprar tu terreno por {cost}?', confirm: 'Confirmar', cancel: 'Cancelar', sending: 'Enviando…',
+      r_coins: 'monedas', r_gems: 'gemas', r_fragments: 'fragmentos',
+      house_banner: 'Construye tu casa principal en tu terreno para desbloquear el resto.', build_house: '🏠 Construir la casa',
+      build: '🔨 Construir', catalog_title: 'Construir', soon: 'Próximamente', built_n: '{n}/{m} construidos', built_u: '{n} construidos',
+      need_house: 'Después de la casa', max_reached: 'Máximo alcanzado', close: 'Cerrar',
+      place_title: 'Colocar: {name}', place_hint: 'Arrastra el edificio, toca una casilla o usa las flechas.',
+      move_title: 'Mover: {name}', move_hint: 'Elige el nuevo sitio y confirma. Mover es gratis.',
+      spot_ok: '✓ Sitio libre', spot_collision: '✕ Ocupado por otro edificio', spot_not_owned: '✕ Fuera de tu terreno',
+      spot_house: '✕ La casa se queda en tu primera parcela', spot_out: '✕ Fuera del mapa', spot_bad: '✕ No se puede colocar aquí', spot_none: '✕ No queda sitio libre: amplía tu terreno',
+      confirm_build: 'Construir aquí', confirm_move: 'Mover aquí',
+      left: 'Izquierda', up: 'Arriba', down: 'Abajo', right: 'Derecha',
+      zoom_in: 'Acercar', zoom_out: 'Alejar', recenter: 'Centrar en mi terreno', overview: 'Vista general',
+      parcel_title: 'Parcela en venta', parcel_locked: 'Parcela bloqueada', parcel_far: 'Compra antes una parcela vecina.',
+      parcel_house: 'Construye antes tu casa.', parcel_max: 'Número máximo de parcelas alcanzado.', buy_parcel: 'Comprar esta parcela',
+      confirm_parcel: '¿Comprar esta parcela por {cost}?', parcel_owned: 'Tu parcela n.º {i}', parcel_size: '{s}×{s} casillas',
+      bld_move: '↔️ Mover', bld_built: 'Construido el {d}', long_press_tip: 'Consejo: mantén pulsado un edificio para moverlo.',
+      ok_land: '¡Terreno comprado! Ahora construye tu casa.', ok_house: '¡Casa construida! Tu aldea puede crecer.', ok_build: '¡{name} construido!',
+      ok_move: 'Edificio movido.', ok_parcel: '¡Nueva parcela comprada!', ok_test: '(PRUEBA: no se gasta nada)',
+      e_missing: 'Te faltan recursos.', e_stale: 'Tu aldea cambió en otro dispositivo: vista actualizada.',
+      e_net: 'Red no disponible: vuelve a intentarlo, nada se cobrará dos veces.', e_generic: 'Acción imposible: {msg}', e_no_save: 'Juega antes algunos bloques para tener una partida guardada.',
+      summary: '{p} parcela(s) · {b} edificio(s)', map_aria: 'Mapa de tu aldea. Flechas: moverse; + y −: zoom; Intro: elegir.',
+      test_cur: 'PRUEBA: {cost} no gastados',
+    },
+  };
+  // ── fin TXT
+
+  const G = typeof VillageGrid !== 'undefined' ? VillageGrid : null;
+  const T = 32;                       // pixels « monde » par case
+  const MOVE_TOL = 8;                 // px : au-delà, le geste est un déplacement (pas un tap ni un appui long)
+  const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
+  function tr(key, vars = {}) {
+    const d = TXT[_lang()] || TXT.en;
+    const s = d[key] ?? TXT.fr[key] ?? key;
+    return String(s).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+  }
+  const loc = o => (o && (o[_lang()] || o.fr || o.en)) || '';
+  const num = n => Number(n || 0).toLocaleString(_lang());
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const btn = (text, cls, fn, aria) => { const b = el('button', cls, text); b.type = 'button'; if (aria) { b.setAttribute('aria-label', aria); b.title = aria; } b.addEventListener('click', fn); return b; };
+  function _reqId() {
+    try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {}
+    return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+  }
+  function _matName(id) {
+    try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
+    return id;
+  }
+  function _matIco(id) {
+    const s = el('span', 'vil-ico');
+    let t = null;
+    try { t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; } catch (_) {}
+    try { if (t && typeof IconLibrary !== 'undefined') IconLibrary.render(s, t); else s.textContent = (t && t.icon) || '⬜'; } catch (_) { s.textContent = '⬜'; }
+    return s;
+  }
+  const RES_ICON = { coins: '🪙', gems: '💎', fragments: '🔮' };
+
+  // ── État ─────────────────────────────────────────────────────────────────────
+  let hooks = { api: null, pay: null, wallet: () => ({ coins: 0, gems: 0, fragments: 0 }), toast: null, back: null };
+  let _allowed = false, _account = null, _data = null, _root = null, _opened = false, _busy = false;
+  let _confirm = null;                 // { text, run } confirmation en attente dans la feuille
+  let _sel = null;                     // { kind: 'building', id } | { kind: 'parcel', px, py }
+  let _mode = 'view';                  // 'view' | 'place' | 'move'
+  let _ghost = null;                   // { type, name, kind, w, h, x, y, buildingId?, icon, color }
+  let _pending = null;                 // action en cours (même clé de requête si le réseau coupe)
+  let _msg = null;                     // { text, kind }
+  let _canvas = null, _ctx = null, _stage = null, _sheet = null, _ro = null;
+  const cam = { x: 0, y: 0, s: 1 };
+  let _dpr = 1, _cw = 0, _ch = 0, _raf = 0, _fitted = false;
+
+  // ── Données ──────────────────────────────────────────────────────────────────
+  function _have() {
+    const w = (hooks.wallet && hooks.wallet()) || {};
+    return { coins: Number(w.coins) || 0, gems: Number(w.gems) || 0, fragments: Number(w.fragments) || 0, materials: (_data && _data.have && _data.have.materials) || {} };
+  }
+  /** Comparaison locale (monnaies du jeu, plus fraîches que le serveur ; bac à sable : matériaux seulement). */
+  function _check(recipe) {
+    if (!G || !recipe) return { ok: false, lines: [], progress: 0 };
+    const r = _data && _data.sandbox ? { coins: 0, gems: 0, fragments: 0, materials: recipe.materials } : recipe;
+    return G.compare(r, _have());
+  }
+  function _costText(recipe) {
+    if (!recipe) return '';
+    const parts = [];
+    if (recipe.coins > 0) parts.push(`${num(recipe.coins)} 🪙`);
+    if (recipe.gems > 0) parts.push(`${num(recipe.gems)} 💎`);
+    if (recipe.fragments > 0) parts.push(`${num(recipe.fragments)} 🔮`);
+    for (const [id, q] of Object.entries(recipe.materials || {})) parts.push(`${num(q)} ${_matName(id)}`);
+    return parts.join(' · ');
+  }
+  const _cat = id => ((_data && _data.catalog) || []).find(c => c.id === id) || null;
+  const _cfg = () => (_data && _data.config) || { parcelSize: 4, gridParcels: 7, longPressMs: 1000 };
+
+  async function _load() {
+    if (!hooks.api) return null;
+    let r;
+    try { r = await hooks.api('GET', '/api/village'); } catch (_) { r = null; }
+    if (r && r.ok) { _data = r.data; return true; }
+    if (r && (r.status === 404 || r.status === 401)) { _data = null; return false; }
+    return null;   // erreur réseau : on ne décide rien
+  }
+
+  /** Connexion / déconnexion : l'onglet suit la décision du serveur (invité : jamais). */
+  async function onAccount(account) {
+    _account = account || null;
+    if (!_account) { _setAllowed(false); _data = null; return; }
+    const ok = await _load();
+    if (ok !== null) _setAllowed(ok);
+  }
+  function _setAllowed(on) {
+    _allowed = !!on;
+    const b = document.querySelector('.nav-btn[data-view="village"]');
+    if (b) {
+      b.hidden = !_allowed;
+      const lab = b.querySelector('.nav-label'); if (lab) lab.textContent = tr('nav');
+      b.setAttribute('aria-label', tr('title'));
+    }
+    const nav = document.getElementById('bottom-nav');
+    if (nav) nav.classList.toggle('has-village', _allowed);
+    if (!_allowed && _opened && hooks.back) hooks.back();
+  }
+  const isAllowed = () => _allowed;
+
+  // ── Ouverture / fermeture ────────────────────────────────────────────────────
+  async function open() {
+    _root = document.getElementById('view-village');
+    if (!_root) return;
+    _opened = true; _fitted = false; _mode = 'view'; _ghost = null; _sel = null; _confirm = null; _msg = null;
+    document.documentElement.classList.add('vil-open');
+    _root.textContent = '';
+    _root.appendChild(el('p', 'vil-loading', tr('loading')));
+    const ok = await _load();
+    if (!_opened) return;
+    if (ok === false) { _setAllowed(false); return; }
+    if (ok === null && !_data) {
+      _root.textContent = '';
+      _root.appendChild(_top());
+      const box = el('div', 'vil-acq');
+      box.appendChild(el('p', 'vil-err', tr('load_err')));
+      box.appendChild(btn(tr('retry'), 'vil-btn vil-btn-primary', () => open()));
+      _root.appendChild(box);
+      return;
+    }
+    render();
+  }
+  function close() {
+    _opened = false;
+    document.documentElement.classList.remove('vil-open');
+    if (_ro) { try { _ro.disconnect(); } catch (_) {} _ro = null; }
+    if (_raf) cancelAnimationFrame(_raf);
+    _raf = 0; _canvas = null; _ctx = null; _stage = null; _sheet = null;
+    if (_root) _root.textContent = '';
+  }
+
+  // ── Rendu DOM ────────────────────────────────────────────────────────────────
+  function _top() {
+    const bar = el('div', 'vil-top');
+    bar.appendChild(btn('←', 'vil-back', () => { if (hooks.back) hooks.back(); }, tr('back')));
+    bar.appendChild(el('h2', 'vil-title', tr('title')));
+    const res = el('div', 'vil-res');
+    const w = _have();
+    for (const k of ['coins', 'gems', 'fragments']) {
+      const c = el('span', 'vil-chip', `${RES_ICON[k]} ${k === 'coins' ? num(Math.floor(w[k])) : num(w[k])}`);
+      c.title = tr(`r_${k}`);
+      res.appendChild(c);
+    }
+    bar.appendChild(res);
+    return bar;
+  }
+
+  function render() {
+    if (!_root || !_opened) return;
+    if (!_data) return;
+    if (_data.stage === 'none') { _renderAcq(); return; }
+    const fresh = !_stage || !_root.contains(_stage);
+    if (fresh) _buildMap();
+    else { const t = _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); }
+    _renderOverlay();
+    _renderSheet();
+    if (fresh) _fitOwned(); else _draw();
+  }
+
+  function _recipeBox(recipe) {
+    const chk = _check(recipe);
+    const box = el('div', 'vil-recipe');
+    const list = el('ul', 'vil-lines');
+    for (const l of chk.lines) {
+      const li = el('li', `vil-line${l.missing > 0 ? ' is-missing' : ' is-ok'}`);
+      if (l.res === 'material') li.appendChild(_matIco(l.id)); else li.appendChild(el('span', 'vil-ico', RES_ICON[l.res]));
+      li.appendChild(el('span', 'vil-line-name', l.res === 'material' ? _matName(l.id) : tr(`r_${l.res}`)));
+      li.appendChild(el('span', 'vil-line-qty', `${num(Math.floor(l.have))} / ${num(l.need)}`));
+      li.appendChild(el('span', 'vil-line-state', l.missing > 0 ? `✕ ${tr('missing', { n: num(Math.ceil(l.missing)) })}` : '✓'));
+      list.appendChild(li);
+    }
+    box.appendChild(list);
+    if (_data.sandbox && recipe && (recipe.coins || recipe.gems || recipe.fragments)) {
+      box.appendChild(el('p', 'vil-muted', tr('test_cur', { cost: _costText({ coins: recipe.coins, gems: recipe.gems, fragments: recipe.fragments }) })));
+    }
+    const pct = Math.floor(chk.progress * 100);
+    const bar = el('div', 'vil-prog');
+    bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(pct));
+    const fill = el('span', 'vil-prog-fill'); fill.style.width = `${pct}%`;
+    bar.appendChild(fill);
+    box.appendChild(bar);
+    box.appendChild(el('p', 'vil-prog-txt', tr('progress', { p: pct })));
+    return { box, ok: chk.ok };
+  }
+
+  function _msgEl() {
+    if (!_msg) return null;
+    const p = el('p', `vil-msg vil-msg-${_msg.kind || 'info'}`, _msg.text);
+    p.setAttribute('role', _msg.kind === 'err' ? 'alert' : 'status');
+    return p;
+  }
+
+  function _confirmBox() {
+    const box = el('div', 'vil-confirm');
+    box.setAttribute('role', 'group');
+    box.appendChild(el('p', 'vil-confirm-txt', _confirm.text));
+    const row = el('div', 'vil-row');
+    const ok = btn(_busy ? tr('sending') : tr('confirm'), 'vil-btn vil-btn-primary', () => _confirm && _confirm.run());
+    ok.disabled = _busy;
+    row.appendChild(ok);
+    row.appendChild(btn(tr('cancel'), 'vil-btn', () => { _confirm = null; _pending = null; render(); }));
+    box.appendChild(row);
+    setTimeout(() => { try { ok.focus(); } catch (_) {} }, 0);
+    return box;
+  }
+
+  function _renderAcq() {
+    _stage = null; _canvas = null; _sheet = null;
+    _root.textContent = '';
+    _root.appendChild(_top());
+    const box = el('div', 'vil-acq');
+    if (_data.sandbox) box.appendChild(el('p', 'vil-sandbox', tr('sandbox')));
+    box.appendChild(el('div', 'vil-acq-art', '🏞️'));
+    box.appendChild(el('h3', 'vil-h', tr('acq_title')));
+    box.appendChild(el('p', 'vil-p', tr('acq_intro')));
+    box.appendChild(el('p', 'vil-steps', tr('acq_steps')));
+    box.appendChild(el('h4', 'vil-h4', tr('recipe')));
+    const recipe = _data.land && _data.land.recipe;
+    const { box: rb, ok } = _recipeBox(recipe);
+    box.appendChild(rb);
+    const m = _msgEl(); if (m) box.appendChild(m);
+    if (_confirm) box.appendChild(_confirmBox());
+    else {
+      const b = btn(tr('buy_land'), 'vil-btn vil-btn-primary vil-btn-wide', () => {
+        _msg = null;
+        _pending = { path: '/api/village/land', body: { requestId: _reqId() }, pay: true, ok: () => tr('ok_land') };
+        _confirm = { text: tr('confirm_land', { cost: _costText(recipe) }), run: () => _send() };
+        render();
+      });
+      b.disabled = !ok;
+      box.appendChild(b);
+      if (!ok) box.appendChild(el('p', 'vil-muted', tr('missing_hint')));
+    }
+    box.appendChild(el('p', 'vil-muted', tr('coins_note')));
+    _root.appendChild(box);
+  }
+
+  function _buildMap() {
+    _root.textContent = '';
+    _root.appendChild(_top());
+    _stage = el('div', 'vil-stage');
+    _canvas = el('canvas', 'vil-canvas');
+    _canvas.tabIndex = 0;
+    _canvas.setAttribute('role', 'application');
+    _canvas.setAttribute('aria-label', tr('map_aria'));
+    _stage.appendChild(_canvas);
+    const ctrl = el('div', 'vil-ctrl');
+    ctrl.appendChild(btn('+', 'vil-cbtn', () => _zoomAt(1.25), tr('zoom_in')));
+    ctrl.appendChild(btn('−', 'vil-cbtn', () => _zoomAt(0.8), tr('zoom_out')));
+    ctrl.appendChild(btn('⌖', 'vil-cbtn', () => _fitOwned(), tr('recenter')));
+    ctrl.appendChild(btn('⤢', 'vil-cbtn', () => _fitWorld(), tr('overview')));
+    _stage.appendChild(ctrl);
+    const over = el('div', 'vil-over');
+    _stage.appendChild(over);
+    _sheet = el('div', 'vil-sheet');
+    _sheet.setAttribute('aria-live', 'polite');
+    _stage.appendChild(_sheet);
+    _root.appendChild(_stage);
+    _ctx = _canvas.getContext('2d');
+    _bindGestures();
+    if (typeof ResizeObserver !== 'undefined') { _ro = new ResizeObserver(() => _resize()); _ro.observe(_stage); }
+    else window.addEventListener('resize', _resize);
+    _resize();
+  }
+
+  function _renderOverlay() {
+    const over = _stage && _stage.querySelector('.vil-over');
+    if (!over) return;
+    over.textContent = '';
+    if (_data.sandbox) over.appendChild(el('p', 'vil-sandbox', tr('sandbox')));
+    if (_mode === 'view') {
+      over.appendChild(el('p', 'vil-summary', tr('summary', { p: _data.parcels.length, b: _data.buildings.length })));
+    }
+  }
+
+  function _renderSheet() {
+    if (!_sheet) return;
+    _sheet.textContent = '';
+    const m = _msgEl();
+    if (_mode === 'place' || _mode === 'move') { _sheetPlace(m); return; }
+    if (m) _sheet.appendChild(m);
+    if (_confirm) { _sheet.appendChild(_confirmBox()); return; }
+    if (_sel && _sel.kind === 'catalog') { _sheetCatalog(); return; }
+    if (_sel && _sel.kind === 'building') { _sheetBuilding(); return; }
+    if (_sel && _sel.kind === 'parcel') { _sheetParcel(); return; }
+    if (_data.stage === 'house_required') {
+      _sheet.appendChild(el('p', 'vil-p', tr('house_banner')));
+      const house = (_data.catalog || []).find(c => c.kind === 'house' && c.status === 'active');
+      if (house) _sheet.appendChild(btn(tr('build_house'), 'vil-btn vil-btn-primary vil-btn-wide', () => _startPlace(house)));
+      return;
+    }
+    const row = el('div', 'vil-row');
+    row.appendChild(btn(tr('build'), 'vil-btn vil-btn-primary', () => { _sel = { kind: 'catalog' }; _msg = null; render(); }));
+    _sheet.appendChild(row);
+    if (_data.buildings.length > 1) _sheet.appendChild(el('p', 'vil-muted vil-tip', tr('long_press_tip')));
+  }
+
+  function _sheetHead(title, onClose) {
+    const h = el('div', 'vil-sheet-head');
+    h.appendChild(el('h3', 'vil-h', title));
+    h.appendChild(btn('✕', 'vil-x', onClose || (() => { _sel = null; _msg = null; render(); }), tr('close')));
+    return h;
+  }
+
+  function _sheetCatalog() {
+    _sheet.appendChild(_sheetHead(tr('catalog_title')));
+    const list = el('ul', 'vil-cat');
+    for (const c of _data.catalog || []) {
+      if (c.kind === 'house') continue;
+      const li = el('li', 'vil-cat-item');
+      const ico = el('span', 'vil-cat-ico', c.icon || '🏗️'); ico.style.background = c.color || '#777';
+      li.appendChild(ico);
+      const info = el('div', 'vil-cat-info');
+      info.appendChild(el('strong', null, `${loc(c.names)} · ${c.w}×${c.h}`));
+      if (c.status === 'soon') info.appendChild(el('span', 'vil-muted', tr('soon')));
+      else {
+        info.appendChild(el('span', 'vil-cost', _costText(c.recipe)));
+        info.appendChild(el('span', 'vil-muted', c.maxCount > 0 ? tr('built_n', { n: c.built, m: c.maxCount }) : tr('built_u', { n: c.built })));
+      }
+      if (loc(c.descriptions)) info.appendChild(el('span', 'vil-desc', loc(c.descriptions)));
+      li.appendChild(info);
+      if (c.status === 'active') {
+        const full = c.maxCount > 0 && c.built >= c.maxCount;
+        const chk = _check(c.recipe);
+        const b = btn(full ? tr('max_reached') : tr('build'), 'vil-btn vil-btn-small', () => _startPlace(c));
+        b.disabled = full || _data.stage !== 'developing';
+        li.appendChild(b);
+        if (!full && !chk.ok) li.classList.add('is-missing');
+      }
+      list.appendChild(li);
+    }
+    _sheet.appendChild(list);
+  }
+
+  function _sheetBuilding() {
+    const b = _data.buildings.find(x => x.id === _sel.id);
+    if (!b) { _sel = null; _renderSheet(); return; }
+    const c = _cat(b.type);
+    _sheet.appendChild(_sheetHead(`${(c && c.icon) || '🏗️'} ${c ? loc(c.names) : b.type}`));
+    if (c && loc(c.descriptions)) _sheet.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
+    let d = b.builtAt;
+    try { d = new Date(`${String(b.builtAt).replace(' ', 'T')}Z`).toLocaleDateString(_lang(), { day: 'numeric', month: 'long' }); } catch (_) {}
+    _sheet.appendChild(el('p', 'vil-muted', tr('bld_built', { d })));
+    const row = el('div', 'vil-row');
+    row.appendChild(btn(tr('bld_move'), 'vil-btn vil-btn-primary', () => _startMove(b)));
+    _sheet.appendChild(row);
+  }
+
+  function _sheetParcel() {
+    const { px, py } = _sel;
+    const own = _data.parcels.find(p => p.px === px && p.py === py);
+    const s = _cfg().parcelSize;
+    if (own) {
+      _sheet.appendChild(_sheetHead(tr('parcel_owned', { i: own.ordinal + 1 })));
+      _sheet.appendChild(el('p', 'vil-muted', tr('parcel_size', { s })));
+      return;
+    }
+    const buyable = (_data.buyable || []).some(p => p.px === px && p.py === py);
+    _sheet.appendChild(_sheetHead(buyable ? tr('parcel_title') : tr('parcel_locked')));
+    _sheet.appendChild(el('p', 'vil-muted', tr('parcel_size', { s })));
+    if (!buyable) {
+      const why = _data.stage !== 'developing' ? 'parcel_house' : !_data.nextParcel ? 'parcel_max' : 'parcel_far';
+      _sheet.appendChild(el('p', 'vil-p', tr(why)));
+      return;
+    }
+    const recipe = _data.nextParcel.recipe;
+    const { box, ok } = _recipeBox(recipe);
+    _sheet.appendChild(box);
+    const b = btn(tr('buy_parcel'), 'vil-btn vil-btn-primary vil-btn-wide', () => {
+      _msg = null;
+      _pending = { path: '/api/village/parcel', body: { px, py, requestId: _reqId(), expectRev: _data.rev }, pay: true, ok: () => tr('ok_parcel') };
+      _confirm = { text: tr('confirm_parcel', { cost: _costText(recipe) }), run: () => _send() };
+      render();
+    });
+    b.disabled = !ok;
+    _sheet.appendChild(b);
+  }
+
+  function _spot() {
+    if (!_ghost || !G) return { ok: false, reason: 'bad_coords', blocked: [] };
+    return G.checkPlacement(_cfg(), _data, { x: _ghost.x, y: _ghost.y, w: _ghost.w, h: _ghost.h, kind: _ghost.kind, ignoreId: _ghost.buildingId ?? null });
+  }
+  const SPOT_TXT = { collision: 'spot_collision', not_owned: 'spot_not_owned', house_first_parcel: 'spot_house', out_of_world: 'spot_out' };
+
+  function _sheetPlace(m) {
+    const moving = _mode === 'move';
+    _sheet.appendChild(_sheetHead(tr(moving ? 'move_title' : 'place_title', { name: _ghost.name }), _cancelPlace));
+    _sheet.appendChild(el('p', 'vil-muted', tr(moving ? 'move_hint' : 'place_hint')));
+    const sp = _spot();
+    const st = el('p', `vil-spot ${sp.ok ? 'is-ok' : 'is-bad'}`, _ghost.none ? tr('spot_none') : sp.ok ? tr('spot_ok') : tr(SPOT_TXT[sp.reason] || 'spot_bad'));
+    st.setAttribute('role', 'status');
+    _sheet.appendChild(st);
+    if (m) _sheet.appendChild(m);
+    if (!moving) {
+      const c = _cat(_ghost.type);
+      if (c) { const { box } = _recipeBox(c.recipe); box.classList.add('vil-recipe-compact'); _sheet.appendChild(box); }
+    }
+    const pad = el('div', 'vil-pad');
+    pad.appendChild(btn('←', 'vil-cbtn', () => _nudge(-1, 0), tr('left')));
+    pad.appendChild(btn('↑', 'vil-cbtn', () => _nudge(0, -1), tr('up')));
+    pad.appendChild(btn('↓', 'vil-cbtn', () => _nudge(0, 1), tr('down')));
+    pad.appendChild(btn('→', 'vil-cbtn', () => _nudge(1, 0), tr('right')));
+    _sheet.appendChild(pad);
+    const row = el('div', 'vil-row');
+    const c = _cat(_ghost.type);
+    const afford = moving || !c || _check(c.recipe).ok;
+    const ok = btn(_busy ? tr('sending') : tr(moving ? 'confirm_move' : 'confirm_build'), 'vil-btn vil-btn-primary', () => _confirmPlace());
+    ok.disabled = _busy || !sp.ok || !afford;
+    row.appendChild(ok);
+    row.appendChild(btn(tr('cancel'), 'vil-btn', _cancelPlace));
+    _sheet.appendChild(row);
+  }
+
+  // ── Placement / déplacement ─────────────────────────────────────────────────
+  function _startPlace(c) {
+    const cfg = _cfg();
+    let spot = null;
+    if (c.kind === 'house') {
+      const f = _data.parcels.find(p => p.ordinal === 0) || cfg.firstParcel;
+      spot = { x: f.px * cfg.parcelSize + Math.floor((cfg.parcelSize - c.w) / 2), y: f.py * cfg.parcelSize + Math.floor((cfg.parcelSize - c.h) / 2) };
+    } else spot = G ? G.firstFreeSpot(cfg, _data, { w: c.w, h: c.h, kind: c.kind }) : null;
+    const center = _screenToTile(_cw / 2, _ch / 2);
+    _ghost = { type: c.id, name: loc(c.names), kind: c.kind, w: c.w, h: c.h, icon: c.icon, color: c.color,
+      x: spot ? spot.x : center.x - Math.floor(c.w / 2), y: spot ? spot.y : center.y - Math.floor(c.h / 2), none: !spot };
+    _mode = 'place'; _sel = null; _msg = null; _confirm = null;
+    _focusGhost();
+    render();
+  }
+  function _startMove(b) {
+    const c = _cat(b.type);
+    _ghost = { type: b.type, name: c ? loc(c.names) : b.type, kind: b.kind, w: b.w, h: b.h, icon: c && c.icon, color: c && c.color, x: b.x, y: b.y, buildingId: b.id, from: { x: b.x, y: b.y } };
+    _mode = 'move'; _sel = null; _msg = null; _confirm = null;
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (_) {}
+    render();
+  }
+  function _cancelPlace() { _mode = 'view'; _ghost = null; _msg = null; _pending = null; render(); }
+  function _nudge(dx, dy) {
+    if (!_ghost) return;
+    const W = G ? G.worldTiles(_cfg()) : 28;
+    _ghost.x = Math.max(0, Math.min(W - _ghost.w, _ghost.x + dx));
+    _ghost.y = Math.max(0, Math.min(W - _ghost.h, _ghost.y + dy));
+    _ghost.none = false;
+    _renderSheet(); _draw();
+  }
+  function _focusGhost() {
+    if (!_ghost) return;
+    const cx = (_ghost.x + _ghost.w / 2) * T, cy = (_ghost.y + _ghost.h / 2) * T;
+    const sx = (cx - cam.x) * cam.s + _cw / 2, sy = (cy - cam.y) * cam.s + _ch / 2;
+    if (sx < 40 || sy < 40 || sx > _cw - 40 || sy > _ch * 0.55) { cam.x = cx; cam.y = cy + (_ch * 0.15) / cam.s; _clampCam(); }
+  }
+  function _confirmPlace() {
+    if (!_ghost || _busy) return;
+    if (_mode === 'move') {
+      _pending = { path: '/api/village/move', body: { buildingId: _ghost.buildingId, x: _ghost.x, y: _ghost.y, requestId: _reqId(), expectRev: _data.rev }, pay: false, ok: () => tr('ok_move') };
+    } else {
+      const c = _cat(_ghost.type);
+      const name = _ghost.name;
+      _pending = { path: '/api/village/build', body: { type: _ghost.type, x: _ghost.x, y: _ghost.y, requestId: _reqId(), expectRev: _data.rev }, pay: true,
+        ok: () => (c && c.kind === 'house' ? tr('ok_house') : tr('ok_build', { name })) };
+    }
+    _send();
+  }
+
+  /** Envoie l'action en attente (la même clé de requête est réutilisée si le réseau coupe : jamais deux débits). */
+  async function _send() {
+    if (!_pending || _busy) return;
+    _busy = true; render();
+    const p = _pending;
+    let r = null;
+    try { r = p.pay && hooks.pay ? await hooks.pay(p.path, p.body) : await hooks.api('POST', p.path, p.body); } catch (_) { r = null; }
+    _busy = false;
+    if (!r || (!r.ok && !r.status)) { _msg = { text: tr('e_net'), kind: 'err' }; render(); return; }
+    if (r.handled) { _pending = null; _confirm = null; render(); return; }
+    const d = r.data || {};
+    if (d.village) _data = d.village;
+    if (r.ok) {
+      _pending = null; _confirm = null; _mode = 'view'; _ghost = null; _sel = null;
+      _msg = { text: `${p.ok()}${d.sandbox ? ` ${tr('ok_test')}` : ''}`, kind: 'ok' };
+      if (hooks.toast && !d.duplicate) try { hooks.toast('🏡', p.ok(), 'success'); } catch (_) {}
+      render();
+      return;
+    }
+    _pending = null; _confirm = null;
+    const code = d.code;
+    if (code === 'stale') { _mode = 'view'; _ghost = null; _msg = { text: tr('e_stale'), kind: 'err' }; }
+    else if (code === 'missing') _msg = { text: tr('e_missing'), kind: 'err' };
+    else if (code === 'no_save') _msg = { text: tr('e_no_save'), kind: 'err' };
+    else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
+    else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
+    if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }
+    render();
+  }
+
+  // ── Caméra ───────────────────────────────────────────────────────────────────
+  function _worldPx() { return (G ? G.worldTiles(_cfg()) : 28) * T; }
+  function _minScale() { const W = _worldPx(); return Math.max(0.05, Math.min(_cw / W, _ch / W) * 0.85); }
+  const MAX_SCALE = 4;
+  function _clampCam() {
+    const W = _worldPx();
+    cam.s = Math.max(_minScale(), Math.min(MAX_SCALE, cam.s));
+    cam.x = Math.max(0, Math.min(W, cam.x));
+    cam.y = Math.max(0, Math.min(W, cam.y));
+  }
+  function _fitRect(x0, y0, x1, y1) {
+    const sheetH = _sheet ? Math.min(_sheet.offsetHeight || 0, _ch * 0.5) : 0;
+    const availH = Math.max(80, _ch - sheetH - 20);
+    cam.s = Math.min((_cw - 24) / (x1 - x0), availH / (y1 - y0));
+    cam.x = (x0 + x1) / 2;
+    cam.y = (y0 + y1) / 2 + (sheetH / 2) / Math.max(cam.s, 0.01);
+    _clampCam(); _draw();
+  }
+  function _fitOwned() {
+    if (!_data || !_data.parcels.length) { _fitWorld(); return; }
+    const s = _cfg().parcelSize * T;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of _data.parcels) { x0 = Math.min(x0, p.px * s); y0 = Math.min(y0, p.py * s); x1 = Math.max(x1, (p.px + 1) * s); y1 = Math.max(y1, (p.py + 1) * s); }
+    const pad = s * 0.6;
+    _fitRect(x0 - pad, y0 - pad, x1 + pad, y1 + pad);
+  }
+  function _fitWorld() { const W = _worldPx(); _fitRect(0, 0, W, W); }
+  function _zoomAt(f, sx = _cw / 2, sy = _ch / 2) {
+    const wx = (sx - _cw / 2) / cam.s + cam.x, wy = (sy - _ch / 2) / cam.s + cam.y;
+    cam.s = Math.max(_minScale(), Math.min(MAX_SCALE, cam.s * f));
+    cam.x = wx - (sx - _cw / 2) / cam.s; cam.y = wy - (sy - _ch / 2) / cam.s;
+    _clampCam(); _draw();
+  }
+  function _screenToWorld(sx, sy) { return { x: (sx - _cw / 2) / cam.s + cam.x, y: (sy - _ch / 2) / cam.s + cam.y }; }
+  function _screenToTile(sx, sy) { const w = _screenToWorld(sx, sy); return { x: Math.floor(w.x / T), y: Math.floor(w.y / T) }; }
+  function _resize() {
+    if (!_canvas || !_stage) return;
+    const r = _stage.getBoundingClientRect();
+    _dpr = Math.min(2, window.devicePixelRatio || 1);
+    _cw = Math.max(1, Math.round(r.width)); _ch = Math.max(1, Math.round(r.height));
+    _canvas.width = Math.round(_cw * _dpr); _canvas.height = Math.round(_ch * _dpr);
+    _canvas.style.width = `${_cw}px`; _canvas.style.height = `${_ch}px`;
+    if (!_fitted) { _fitted = true; _fitOwned(); } else { _clampCam(); _draw(); }
+  }
+
+  // ── Gestes : tap / glisser / pincer / appui long / molette / clavier ──────
+  function _bindGestures() {
+    const c = _canvas;
+    const pts = new Map();
+    let g = null;   // { type: 'pending'|'pan'|'pinch'|'drag', ... }
+    let lpTimer = 0;
+    const pos = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const cancelLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
+    const onGhost = p => { if (!_ghost) return false; const t = _screenToTile(p.x, p.y); return t.x >= _ghost.x && t.x < _ghost.x + _ghost.w && t.y >= _ghost.y && t.y < _ghost.y + _ghost.h; };
+
+    c.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      try { c.setPointerCapture(e.pointerId); } catch (_) {}
+      const p = pos(e);
+      pts.set(e.pointerId, p);
+      if (pts.size === 2) {
+        cancelLp();
+        const [a, b] = [...pts.values()];
+        g = { type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+        return;
+      }
+      if (pts.size > 2) return;
+      const ghostHit = (_mode === 'place' || _mode === 'move') && onGhost(p);
+      g = { type: 'pending', sx: p.x, sy: p.y, lx: p.x, ly: p.y, t: Date.now(), ghost: ghostHit, long: false };
+      if (ghostHit) { const t = _screenToTile(p.x, p.y); g.offX = t.x - _ghost.x; g.offY = t.y - _ghost.y; }
+      if (_mode === 'view') {
+        const hit = _hitBuilding(p);
+        if (hit) {
+          lpTimer = setTimeout(() => { lpTimer = 0; if (g && g.type === 'pending') { g.long = true; _startMove(hit); } }, _cfg().longPressMs || 1000);
+        }
+      }
+    });
+    c.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      const p = pos(e);
+      pts.set(e.pointerId, p);
+      if (!g) return;
+      if (g.type === 'pinch' && pts.size >= 2) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        cam.x -= (mx - g.mx) / cam.s; cam.y -= (my - g.my) / cam.s;
+        g.mx = mx; g.my = my;
+        _zoomAt(d / g.d, mx, my);
+        g.d = d;
+        return;
+      }
+      if (g.type === 'pending' && Math.hypot(p.x - g.sx, p.y - g.sy) > MOVE_TOL) { cancelLp(); g.type = g.ghost ? 'drag' : 'pan'; }
+      if (g.type === 'pan') { cam.x -= (p.x - g.lx) / cam.s; cam.y -= (p.y - g.ly) / cam.s; _clampCam(); _draw(); }
+      if (g.type === 'drag' && _ghost) {
+        const t = _screenToTile(p.x, p.y);
+        const W = G ? G.worldTiles(_cfg()) : 28;
+        const nx = Math.max(0, Math.min(W - _ghost.w, t.x - g.offX)), ny = Math.max(0, Math.min(W - _ghost.h, t.y - g.offY));
+        if (nx !== _ghost.x || ny !== _ghost.y) { _ghost.x = nx; _ghost.y = ny; _ghost.none = false; _renderSheet(); _draw(); }
+      }
+      g.lx = p.x; g.ly = p.y;
+    });
+    const end = e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      cancelLp();
+      if (g && g.type === 'pinch') { if (pts.size === 0) g = null; else g = { type: 'pan-after-pinch' }; return; }
+      if (g && g.type === 'pending' && !g.long && e.type === 'pointerup' && Date.now() - g.t < 900) _tap(pos(e));
+      if (pts.size === 0) g = null;
+    };
+    c.addEventListener('pointerup', end);
+    c.addEventListener('pointercancel', end);
+    c.addEventListener('lostpointercapture', e => { if (pts.has(e.pointerId)) end(e); });
+    c.addEventListener('contextmenu', e => e.preventDefault());
+    c.addEventListener('wheel', e => {
+      e.preventDefault();
+      const p = pos(e);
+      _zoomAt(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.004), p.x, p.y);
+    }, { passive: false });
+    c.addEventListener('keydown', e => {
+      const k = e.key;
+      const step = 2 * T / cam.s;
+      if (_mode !== 'view' && _ghost) {
+        if (k === 'ArrowLeft') _nudge(-1, 0); else if (k === 'ArrowRight') _nudge(1, 0);
+        else if (k === 'ArrowUp') _nudge(0, -1); else if (k === 'ArrowDown') _nudge(0, 1);
+        else if (k === 'Enter') _confirmPlace(); else if (k === 'Escape') _cancelPlace(); else if (k === '+' || k === '=') _zoomAt(1.25); else if (k === '-') _zoomAt(0.8); else return;
+        e.preventDefault(); return;
+      }
+      if (k === 'ArrowLeft') cam.x -= step; else if (k === 'ArrowRight') cam.x += step;
+      else if (k === 'ArrowUp') cam.y -= step; else if (k === 'ArrowDown') cam.y += step;
+      else if (k === '+' || k === '=') { _zoomAt(1.25); e.preventDefault(); return; } else if (k === '-') { _zoomAt(0.8); e.preventDefault(); return; }
+      else if (k === 'Enter') { _tap({ x: _cw / 2, y: _ch / 2 }); e.preventDefault(); return; }
+      else if (k === 'Escape' && _sel) { _sel = null; render(); e.preventDefault(); return; }
+      else return;
+      e.preventDefault(); _clampCam(); _draw();
+    });
+  }
+
+  function _hitBuilding(p) {
+    const t = _screenToTile(p.x, p.y);
+    return (_data.buildings || []).find(b => t.x >= b.x && t.x < b.x + b.w && t.y >= b.y && t.y < b.y + b.h) || null;
+  }
+  function _tap(p) {
+    if (_mode === 'place' || _mode === 'move') {
+      const t = _screenToTile(p.x, p.y);
+      const W = G ? G.worldTiles(_cfg()) : 28;
+      _ghost.x = Math.max(0, Math.min(W - _ghost.w, t.x - Math.floor(_ghost.w / 2)));
+      _ghost.y = Math.max(0, Math.min(W - _ghost.h, t.y - Math.floor(_ghost.h / 2)));
+      _ghost.none = false;
+      _renderSheet(); _draw();
+      return;
+    }
+    if (_confirm) return;
+    const b = _hitBuilding(p);
+    _msg = null;
+    if (b) { _sel = { kind: 'building', id: b.id }; render(); return; }
+    const t = _screenToTile(p.x, p.y);
+    const s = _cfg().parcelSize, gp = _cfg().gridParcels;
+    const px = Math.floor(t.x / s), py = Math.floor(t.y / s);
+    if (t.x < 0 || t.y < 0 || px >= gp || py >= gp) { _sel = null; render(); return; }
+    _sel = { kind: 'parcel', px, py };
+    render();
+  }
+
+  // ── Dessin (à la demande) ────────────────────────────────────────────────────
+  function _draw() {
+    if (!_ctx || _raf) return;
+    _raf = requestAnimationFrame(() => { _raf = 0; _paint(); });
+  }
+  function _shade(hex, f) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+    const n = m ? parseInt(m[1], 16) : 0x888888;
+    const ch = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f)));
+    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  }
+  function _paint() {
+    const ctx = _ctx;
+    if (!ctx || !_data) return;
+    const cfg = _cfg(), s = cfg.parcelSize, gp = cfg.gridParcels, P = s * T;
+    ctx.setTransform(_dpr, 0, 0, _dpr, 0, 0);
+    ctx.fillStyle = '#16221a';
+    ctx.fillRect(0, 0, _cw, _ch);
+    ctx.setTransform(_dpr * cam.s, 0, 0, _dpr * cam.s, _dpr * (_cw / 2 - cam.x * cam.s), _dpr * (_ch / 2 - cam.y * cam.s));
+    const v0 = _screenToWorld(0, 0), v1 = _screenToWorld(_cw, _ch);
+    const own = G ? G.ownedSet(_data.parcels) : new Set();
+    const buy = new Set((_data.buyable || []).map(p => `${p.px},${p.py}`));
+    const placing = _mode !== 'view';
+    const lw = 1 / cam.s;
+    for (let py = Math.max(0, Math.floor(v0.y / P)); py <= Math.min(gp - 1, Math.floor(v1.y / P)); py++) {
+      for (let px = Math.max(0, Math.floor(v0.x / P)); px <= Math.min(gp - 1, Math.floor(v1.x / P)); px++) {
+        const k = `${px},${py}`, x = px * P, y = py * P;
+        if (own.has(k)) {
+          for (let ty = 0; ty < s; ty++) for (let tx = 0; tx < s; tx++) {
+            ctx.fillStyle = (tx + ty) % 2 ? '#5f9440' : '#67a046';
+            ctx.fillRect(x + tx * T, y + ty * T, T, T);
+          }
+        } else {
+          ctx.fillStyle = buy.has(k) ? '#2f4a2c' : '#22321f';
+          ctx.fillRect(x, y, P, P);
+          // relief « low poly » des parcelles verrouillées
+          ctx.fillStyle = buy.has(k) ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)';
+          ctx.beginPath(); ctx.moveTo(x, y + P); ctx.lineTo(x + P * 0.5, y + P * 0.35); ctx.lineTo(x + P, y + P); ctx.closePath(); ctx.fill();
+        }
+        // grille : légère en vue, marquée en placement
+        if (own.has(k) && (placing || cam.s > 0.6)) {
+          ctx.strokeStyle = placing ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.10)';
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          for (let i = 1; i < s; i++) { ctx.moveTo(x + i * T, y); ctx.lineTo(x + i * T, y + P); ctx.moveTo(x, y + i * T); ctx.lineTo(x + P, y + i * T); }
+          ctx.stroke();
+        }
+        ctx.strokeStyle = own.has(k) ? 'rgba(20,40,10,0.55)' : buy.has(k) ? 'rgba(240,220,140,0.55)' : 'rgba(255,255,255,0.05)';
+        ctx.lineWidth = (own.has(k) ? 2 : 1.5) * lw;
+        if (buy.has(k)) ctx.setLineDash([6 * lw, 4 * lw]);
+        ctx.strokeRect(x + lw, y + lw, P - 2 * lw, P - 2 * lw);
+        ctx.setLineDash([]);
+        if (!own.has(k) && P * cam.s > 36) {
+          ctx.font = `${Math.min(P * 0.28, 28 / cam.s)}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.globalAlpha = buy.has(k) ? 0.95 : 0.35;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(buy.has(k) ? '➕' : '🔒', x + P / 2, y + P / 2);
+          ctx.globalAlpha = 1;
+        }
+        if (_sel && _sel.kind === 'parcel' && _sel.px === px && _sel.py === py) {
+          ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x + 2 * lw, y + 2 * lw, P - 4 * lw, P - 4 * lw);
+        }
+      }
+    }
+    for (const b of _data.buildings || []) {
+      const c = _cat(b.type);
+      const movingThis = _ghost && _ghost.buildingId === b.id;
+      ctx.globalAlpha = movingThis ? 0.3 : 1;
+      _building(ctx, b.x * T, b.y * T, b.w * T, b.h * T, (c && c.color) || '#888888', (c && c.icon) || '🏗️', _sel && _sel.kind === 'building' && _sel.id === b.id, lw);
+      ctx.globalAlpha = 1;
+    }
+    if (_ghost && !_ghost.none) {
+      const sp = _spot();
+      const x = _ghost.x * T, y = _ghost.y * T, w = _ghost.w * T, h = _ghost.h * T;
+      ctx.globalAlpha = 0.75;
+      _building(ctx, x, y, w, h, _ghost.color || '#888888', _ghost.icon || '🏗️', false, lw);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = sp.ok ? 'rgba(60,220,90,0.28)' : 'rgba(240,60,60,0.30)';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = sp.ok ? '#3cdc5a' : '#ff4d4d';
+      ctx.lineWidth = 3 * lw;
+      if (!sp.ok) ctx.setLineDash([8 * lw, 5 * lw]);
+      ctx.strokeRect(x, y, w, h);
+      ctx.setLineDash([]);
+      // cases fautives : croix (indication non chromatique)
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * lw;
+      for (const t of sp.blocked || []) {
+        const bx = t.x * T, by = t.y * T, m = T * 0.25;
+        ctx.beginPath(); ctx.moveTo(bx + m, by + m); ctx.lineTo(bx + T - m, by + T - m); ctx.moveTo(bx + T - m, by + m); ctx.lineTo(bx + m, by + T - m); ctx.stroke();
+      }
+      ctx.font = `bold ${Math.max(14 / cam.s, T * 0.6)}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 3 * lw;
+      const tx = x + w - T * 0.4, ty = y + T * 0.4, mark = sp.ok ? '✓' : '✕';
+      ctx.strokeText(mark, tx, ty); ctx.fillText(mark, tx, ty);
+    }
+  }
+  /** Bâtiment « low poly » : socle + toit à quatre pans (quatre triangles ombrés) + pictogramme. */
+  function _building(ctx, x, y, w, h, color, icon, selected, lw) {
+    const m = Math.min(w, h) * 0.06;
+    x += m; y += m; w -= 2 * m; h -= 2 * m;
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(x + m * 0.8, y + m * 1.2, w, h);
+    const tri = (pts, f) => { ctx.fillStyle = _shade(color, f); ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); };
+    let r1, r2;   // extrémités du faîtage, le long du grand côté
+    if (w >= h) {
+      r1 = [x + h / 2, y + h / 2]; r2 = [x + w - h / 2, y + h / 2];
+      tri([x, y, x + w, y, ...r2, ...r1], 1.25);                 // pan nord (éclairé)
+      tri([x, y + h, ...r1, ...r2, x + w, y + h], 0.55);         // pan sud (ombre)
+      tri([x, y, ...r1, x, y + h], 1.0);                         // pan ouest
+      tri([x + w, y, x + w, y + h, ...r2], 0.72);                // pan est
+    } else {
+      r1 = [x + w / 2, y + w / 2]; r2 = [x + w / 2, y + h - w / 2];
+      tri([x, y, x + w, y, ...r1], 1.25);
+      tri([x, y + h, x + w, y + h, ...r2], 0.55);
+      tri([x, y, ...r1, ...r2, x, y + h], 1.0);
+      tri([x + w, y, x + w, y + h, ...r2, ...r1], 0.72);
+    }
+    ctx.strokeStyle = _shade(color, 1.45); ctx.lineWidth = 2 * lw;
+    const hips = w >= h ? [[x, y, r1], [x, y + h, r1], [x + w, y, r2], [x + w, y + h, r2]] : [[x, y, r1], [x + w, y, r1], [x, y + h, r2], [x + w, y + h, r2]];
+    ctx.beginPath(); ctx.moveTo(...r1); ctx.lineTo(...r2);
+    for (const [hx, hy, r] of hips) { ctx.moveTo(hx, hy); ctx.lineTo(...r); }
+    ctx.stroke();
+    ctx.strokeStyle = selected ? '#ffd54a' : 'rgba(0,0,0,0.45)';
+    ctx.lineWidth = (selected ? 3 : 1.2) * lw;
+    ctx.strokeRect(x, y, w, h);
+    const fs = Math.min(w, h) * 0.42;
+    if (fs * cam.s >= 9) {
+      ctx.font = `${fs}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(icon, x + w / 2, y + h / 2 + fs * 0.05);
+    }
+  }
+
+  function init(h) {
+    hooks = { ...hooks, ...(h || {}) };
+    try { if (typeof I18n !== 'undefined' && I18n.onLangChange) I18n.onLangChange(() => { _setAllowed(_allowed); if (_opened) render(); }); } catch (_) {}
+  }
+
+  /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
+  function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
+
+  return { init, onAccount, open, close, isAllowed, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, ghost: () => (_ghost ? { ..._ghost } : null) } };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;
