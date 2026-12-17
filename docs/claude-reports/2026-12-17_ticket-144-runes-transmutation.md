@@ -1,0 +1,203 @@
+# Ticket #144 — Runes de transmutation — consommables de minage et futur atelier runique
+
+Lien : https://github.com/ReC82/Dig/issues/144 · branche `feature/144-runes-transmutation`
+
+---
+
+# Livraison du 17/12/2026
+
+## 1. État réel
+
+**Déployé en production (SHA `4af7c92`, 17/12 19:58 Bruxelles) — runes ACTIVES pour tous les inscrits (drapeau `runes` public, décision appliquée une fois) — en attente de recette.**
+
+Base : GO du propriétaire du 17/12 (corps du ticket) + priorité renforcée du 17/12 16:24 (« joueur bloqué par manque
+de ~80 pierres malgré ~4 M de pièces » ; activer pour tous les inscrits après tests #139, pas d'avant-première
+lody seule ; barèmes provisoires documentés ; aucune dépense IA).
+
+## 2. Ce qui change pour le joueur
+
+- **🛒 Boutique → rayon 🔮 Runes** (nouvelle ancre en haut de la Boutique, à côté de 🧱 Matériaux) : une ligne par
+  matériau — « Rune : Pierre · Prix 50,00 · Tu en as 3 » avec **Acheter** et, si tu en as, **Activer**.
+  - Matériau jamais miné : ligne grisée « 🔒 Mine d'abord au moins un bloc de ce matériau (dès N m) ».
+  - **Acheter** : quantité (champ + 1 / 5 / 10), total, solde et nombre de runes après l'achat, **Confirmer
+    l'achat** / Annuler. Rien n'est acheté sans confirmation.
+  - **Activer** : « Activer la rune Diamant ? Les 10 prochains blocs ordinaires que tu casses deviendront du Diamant
+    dans ton inventaire. Le bloc en cours n'est pas transformé. Coffres, blocs festifs et trouvailles ne sont jamais
+    remplacés. » → **Activer** / Annuler. Une seule rune active à la fois (bouton désactivé sinon).
+  - Encadré « 🔮 Rune active : Diamant — encore 7 / 10 blocs » et « Mes derniers achats » repliable.
+- **Sous le bloc** : pastille violette « 🔮 Diamant · 7 » (cliquable → Boutique sur le rayon Runes) ; le bloc qui
+  sera transformé est entouré de violet. À la fin : « 🔮 Rune Diamant terminée : 10 blocs transformés. »
+- Le bloc garde **ses PV, ses pièces, sa profondeur et son classement** : seule la nature du matériau rangé dans
+  l'inventaire change (le bloc « Pierre » cassé rapporte ses pièces de pierre, mais 1 Diamant entre dans
+  l'inventaire au lieu d'1 Pierre).
+- FR/EN/NL/ES, icônes existantes des blocs avec un petit 🔮 (aucune image nouvelle, aucun appel IA).
+
+## 3. Règles serveur (`server/runes.js`, routes `server/runeRoutes.js`)
+
+- **Décompte serveur persistant, multi-session** : l'effet actif est une ligne `rune_effects` (une seule active par
+  compte : index unique partiel). Il avance **uniquement** quand l'inventaire (#132, `monuments.processSave`) crédite
+  des blocs détruits **validés par le serveur**, **dans la même transaction** (point de sauvegarde : une erreur de
+  rune n'empêche jamais le crédit ordinaire). Un bloc converti = 1 matériau choisi **au lieu** du matériau d'origine,
+  jamais les deux. Aucune minuterie : rien n'expire, **aucune perte hors ligne**, F5, autre appareil ou nouvelle
+  saison (compteurs de blocs jamais remis à zéro).
+- **Éligible** : bloc ordinaire crédité à l'inventaire, autre que le matériau choisi ; manuel, Auto-Dig et mixte
+  comptent comme pour l'inventaire. **Jamais** : coffres, blocs festifs (#103), objets d'événement (#56), collections
+  (#39), œufs (#135), PvP (#126, ne crédite rien), ni le bloc affiché au moment de l'activation (`skipCurrent`, au plus
+  1, recalculé par le client : seulement si ce bloc est lui-même éligible). Conversion des moins précieux d'abord.
+- **Achat** `POST /api/runes/buy {item, qty ≤ 100, unitCents, requestId, controllerId}` — UNE transaction : main de
+  jeu (#35) → doublon (même clé = même résultat, aucun second débit) → rune activée au barème → matériau découvert →
+  prix revérifié (`price_changed`) → pièces suffisantes → stock de runes + journal `rune_ledger` → débit au centime
+  (#113, nouvelle révision) → `rune_buys` (ajout seul) + `user_events`.
+- **Activation** `POST /api/runes/activate {item, requestId, skipCurrent, controllerId}` — UNE transaction : main de
+  jeu → doublon → aucun effet actif (`already_active`) → rune possédée → −1 rune + effet de 10 blocs. Client :
+  sauvegarde envoyée **avant** l'achat et l'activation (aucun bloc déjà cassé n'est transformé après coup).
+- `GET /api/runes` (barème, découvertes, mes runes, effet actif, derniers achats) ; la réponse de
+  `POST /api/me/save` contient `runes: { active, lastDone }` pour recaler le compteur du client.
+- **Pas de revente ni d'échange de runes.** Journaux `rune_ledger`, `rune_buys`, `rune_conversions`, `rune_audit` en
+  ajout seul (triggers) ; effets réels non supprimables.
+- **Portées** (drapeau `runes` de #131, exige l'inventaire) : OFF → 404 et **conversion en pause** (effet conservé, il
+  reprend à la réouverture) ; privé/pilote → **runes de TEST** (aucune pièce, matériaux transformés versés dans un stock
+  de TEST, l'inventaire réel ne bouge jamais) ; réel seulement si inventaire ET runes sont publics. Reset du bac à sable
+  = runes de TEST effacées.
+- **Activation bêta** : décision `issue144-public-runes-2026-12-17` appliquée **une fois** au démarrage (drapeau public
+  seulement s'il n'a jamais été touché dans le panel). Retour arrière : 🧪 Avant-premières → `runes` OFF (immédiat).
+
+## 4. Barème provisoire bêta (non définitif, panel 🎅 Monuments → 🔮 Runes)
+
+Prix d'une rune = **10 blocs × récompense de base × 100 % × multiplicateur de rareté** (commun ×1, peu commun ×1,5,
+rare ×2, épique ×3, légendaire ×4), **au moins 25 pièces**, et **toujours > valeur de revente des 10 matériaux
+obtenus** (vérifié par le serveur au calcul ET à l'enregistrement d'un prix propre).
+
+| Matériau | Rareté | Rune (10 blocs) | Revente des 10 (#134, 2 %) | Achat de 10 au stock commun (50 %) |
+|---|---|---|---|---|
+| Terre meuble | commun | 25 | 0,20 | 5 |
+| Pierre | commun | **50** | 1,00 | 25 |
+| Grès | commun | 80 | 1,60 | 40 |
+| Granite | peu commun | 240 | 3,20 | 80 |
+| Charbon | peu commun | 330 | 4,40 | 110 |
+| Minerai de fer | peu commun | 750 | 10 | 250 |
+| Minerai d'or | rare | 2 200 | 22 | 550 |
+| Minerai de platine | rare | 10 400 | 104 | 2 600 |
+| Rubis | épique | 19 500 | 130 | 3 250 |
+| Améthyste | épique | 78 000 | 520 | 13 000 |
+| Émeraude | légendaire | 56 000 | 280 | 7 000 |
+| Diamant | légendaire | 128 000 | 640 | 16 000 |
+| Fer météorique / Cristal ancien | légendaire | 208 000 / 360 000 | — | **désactivées par défaut** (matériaux spéciaux non validés) |
+
+- **Arbitrage impossible** : la rune ne crée aucune pièce (pièces du bloc inchangées) ; acheter une rune puis revendre
+  ses 10 matériaux rend au mieux 1/20 du prix (diamant 640 / 128 000 ; pierre 1 / 50).
+- **Cas du propriétaire** : 80 pierres manquantes = 8 runes Pierre = **400 pièces** et 80 blocs cassés (le stock commun
+  de #134 est vide tant que personne ne vend).
+- **Inflation (#129)** : la rune est un **puits de pièces** (les pièces payées disparaissent) ; elle crée des matériaux
+  mais seulement au rythme du minage du joueur (10 blocs par rune, un effet à la fois) : aucune production hors minage.
+- Rune plus chère par unité que l'achat au stock commun (×2 pour la pierre, ×8 pour le diamant) : le stock commun reste
+  la voie bon marché quand il est garni ; la rune est la voie garantie. Réglable par % global, multiplicateurs de
+  rareté, plancher, prix propre ou suspension par matériau.
+- Matériau à **découvrir** d'abord (au moins un bloc validé de ce type, toutes saisons) : pas de diamants dès 1 m
+  pour un nouveau compte.
+
+## 5. Panel admin (🎅 Monuments → carte 🔮 Runes de transmutation)
+
+% de la récompense de base, plancher, blocs par rune (nouveaux effets seulement), multiplicateurs de rareté, et par
+matériau : prix barème, prix propre, « En vente », prix appliqué (minimum = revente + 0,01). Bandeau : drapeau, achats
+réels 24 h / total, matériaux transformés, **effets actifs** (joueur, matériau, reste), derniers achats. Journal des
+réglages (ajout seul). Saisie protégée contre la perte (#61).
+
+## 6. SHA, tests, procédure
+
+- Branche `feature/144-runes-transmutation`, commit `4d10dec` ; **develop `4af7c92`**.
+- `test/runes-144.test.js` (8 tests) : barème (rareté, plancher, > revente, spéciaux OFF, validations admin, journal
+  en ajout seul) ; achat réel (pièces au centime, révision, gemmes intactes, renvoi idempotent, clé réutilisée
+  refusée) ; refus sans aucun effet (non découvert, pièces, prix changé, quantité, coffre, clé, main de jeu, suspendu) ;
+  activation + conversion sur 4 sauvegardes (bloc entamé non transformé, diamant naturel non compté, coffre exclu,
+  moins précieux d'abord, effet terminé à 10, plus rien ensuite, total crédité = blocs validés) ; **pas de perte** :
+  OFF = pause, nouvelle saison, reprise ; **runes de TEST** (aucune pièce, inventaire réel inchangé, stock de TEST,
+  autre compte 404, reset) ; décision unique ; **HTTP réel** : 6 achats parallèles → 5 réussis, pièces exactes ; même
+  clé ×5 → 1 débit ; **5 activations parallèles → 1 effet, 1 rune débitée** ; état renvoyé par `/api/me/save` ;
+  barème admin (prix < revente refusé, % modifié → `price_changed` côté joueur) ; textes FR/EN/NL/ES complets.
+- Tests de non-régression ciblés : #134 (vente, boutique), #131 (avant-premières), #132 (monuments) : 32/32.
+- **`npm test` complet 1561/1561 sur la branche sans clé IA** (`HOME` temporaire) ; **1561/1561 sur le SHA exact `4af7c92`** dans le worktree de release, sans clé IA.
+- `node scripts/check-player-changelog.js` : 47 entrées valides.
+- **Navigateur** (serveur de test port 3101, base de test, décisions appliquées au démarrage), Chromium headless
+  390×844 et 1280×900 : rayon 🔮 Runes visible, lignes verrouillées « 🔒 … (dès 4 m) », achat d'une rune Diamant
+  (128 000 pièces, solde 300 K → 172 K), activation confirmée, pastille « 🔮 Diamant · 10 », bloc affiché non entouré
+  (bloc entamé), puis minage : pastille 7 → 6, blocs suivants entourés ; **serveur** : effet `remaining 6`, conversions
+  `terre_meuble ×3` et `pierre ×1` → +4 diamants dans l'inventaire, compteur du client = serveur après sauvegarde ;
+  **aucune erreur JavaScript**.
+
+## 7. Déploiement
+
+- **Copie de la production** démarrée avec `4af7c92` (port 3122, `NODE_ENV=production`) : `/health` OK, version
+  `1.0.0+4af7c92`, décision `issue144-public-runes-2026-12-17` appliquée, **seules des tables AJOUTÉES** (`rune_settings`,
+  `rune_prices`, `rune_stock`, `rune_ledger`, `rune_buys`, `rune_effects`, `rune_conversions`, `rune_audit`), aucune
+  colonne modifiée ; **empreintes identiques** avant/après (users, user_saves, season_rankings, seasons, leagues,
+  player_click_tracking, inventory_stock) ; `quick_check` ok ; copie supprimée.
+- `main` avancé en avance rapide `b49cf4d → 4af7c92` ; `scripts/deploy.sh` (script de la release) : sauvegarde vérifiée
+  `~/backups/dig/dig-20261217-195837-pre-deploy-4af7c92.sqlite`, en service 19:58:40.
+- Après : dig.lodygames.com et dig.lodylands.com → 200 et `1.0.0+4af7c92` ; journal sans erreur ; `quick_check` ok ;
+  drapeau `runes` = public ; **empreintes joueurs identiques** à la sauvegarde pré-déploiement ; production en
+  navigateur (390 et 1280 px, invité) : module chargé, pastille masquée sans rune, aucune erreur JavaScript.
+- **GitHub Actions** : branche `4d10dec` ✅ success (https://github.com/ReC82/Dig/actions/runs/50129797755) · develop
+  `4af7c92` ✅ success (https://github.com/ReC82/Dig/actions/runs/50129827684) · main `4af7c92` ✅ success
+  (https://github.com/ReC82/Dig/actions/runs/50132439000). Version servie : `1.0.0+4af7c92` sur les deux domaines.
+- **Retour arrière** : 🧪 Avant-premières → `runes` OFF (immédiat ; effets conservés, conversion en pause, aucune
+  rune ni pièce perdue) ; ou code `git -C /home/ubuntu/Dig reset --keep b49cf4d` + redémarrage (tables ajoutées inertes ;
+  sans le code, un effet actif ne convertit plus rien et l'inventaire reçoit les matériaux ordinaires).
+- **Changelog joueur** : `server/content/changelog/2026-12-17-runes-transmutation.json` (feature, major, inscrits, lien
+  Boutique), publié 10 min après la mise en service ; `"replacesSoon": "runes"` → l'annonce 🔜 Bientôt « Des runes pour
+  orienter ton minage » est archivée à la publication. Bombes (#146), œufs/créatures et évolutions du village gardent
+  leurs annonces Bientôt.
+- Données joueurs : **ajout seul** ; seule une action confirmée par le joueur (achat, activation) modifie ses pièces ou
+  ses runes ; la conversion ne change que la nature des matériaux crédités pendant un effet actif.
+
+## 8. Test fonctionnel à faire par le propriétaire (en jeu)
+
+1. 🛒 Boutique → **🔮 Runes** : les matériaux que tu as déjà minés ont un prix (Pierre 50) ; les autres sont 🔒.
+2. **Acheter** une rune Pierre → 1 → Confirmer : solde −50, « Tu en as 1 ».
+3. **Activer** → lire la fenêtre → Activer : encadré « 🔮 Rune active : Pierre — encore 10 / 10 blocs ».
+4. Retour au minage : pastille violette **« 🔮 Pierre · 10 »** sous le bloc ; le bloc déjà affiché n'est pas entouré,
+   les suivants (s'ils ne sont pas déjà de la pierre, ni des coffres) sont entourés de violet.
+5. Casse 10 blocs ordinaires (quelques secondes pour la sauvegarde) : la pastille descend jusqu'à 0, message
+   « Rune Pierre terminée : 10 blocs transformés ». Collection → 🎒 Inventaire : **+10 Pierre** environ (en plus des
+   pierres naturelles), les autres matériaux de ces blocs ne sont pas ajoutés.
+6. Pendant qu'une rune est active, « Activer » est grisé pour les autres runes.
+7. Panel 🎅 Monuments → 🔮 Runes : ton achat, ton effet actif puis les matériaux transformés ; prix modifiables.
+
+Classement : **Après lancement** (économie bêta), priorité P1 renforcée par le propriétaire.
+
+## 9. Choix techniques faits seul
+
+- **Conversion côté serveur, sur l'inventaire** (et non changement du type du bloc côté client) : le type des blocs est
+  déclaré par le client (#38) ; le faire décider par le serveur sur les blocs **validés** rend la rune infalsifiable,
+  atomique avec le crédit, et sans effet sur PV, pièces, profondeur, classement, anti-bot, événements, collections.
+  Le client n'affiche qu'une **prévision** (pastille, contour), recalée à chaque sauvegarde.
+- Blocs **manuels et Auto-Dig** comptent (même règle que l'inventaire) : rien n'est perdu si l'Auto-Dig casse les
+  blocs ; le joueur choisit le moment d'activer.
+- Un bloc déjà du matériau choisi ne consomme pas la rune (sinon une rune Pierre à 5 m serait gâchée).
+- Matériau à découvrir : garde-fou simple contre l'achat de diamants par un compte neuf.
+- Rune activable/désactivable par matériau ; fer météorique et cristal ancien désactivés par défaut (« exclure
+  matériaux spéciaux non validés »).
+- Drapeau séparé `runes` (#131) : coupure immédiate sans couper l'inventaire, la vente ni la boutique.
+
+## 10. Futur atelier runique (#136) — étude seulement, rien développé
+
+Proposition à valider plus tard : bâtiment « Atelier runique » du village (recette pierre/granite/obsidienne + pièces),
+qui **fabrique** des runes à partir de matériaux (ex. 30 matériaux communs + pièces → 1 rune du palier supérieur,
+éventuellement gemmes/fragments pour les runes légendaires), durée de fabrication par niveau d'atelier (1 h → 15 min),
+1 fabrication à la fois au niveau 1. Les runes fabriquées iraient dans le même stock (`rune_stock`, `kind` « craft »).
+Aucune table ni écran créé.
+
+## 11. Décisions demandées au propriétaire
+
+1. **Barème** : garder **10 blocs × récompense de base × rareté (×1 → ×4), plancher 25** (Pierre 50, Diamant 128 000)
+   pendant la bêta (recommandé : puits de pièces, ≥ 20× la revente), ou l'ajuster dans le panel ?
+2. **Auto-Dig** : garder la conversion des blocs **manuels ET Auto-Dig** (recommandé, comme l'inventaire) ou réserver
+   les runes aux blocs cassés à la main ?
+3. **Matériaux spéciaux** (fer météorique, cristal ancien) : laisser leurs runes désactivées (recommandé) ?
+4. **Nom** « Rune de transmutation » : définitif ?
+
+## 12. Reste à faire
+
+- Atelier runique (#136) après décision (section 10).
+- Coordination bombes spécialisées (#146) : même rayon de Boutique (ancre prête), même modèle d'achat idempotent.
+- Si besoin : limite d'achat de runes par jour (non demandée).
