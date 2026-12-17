@@ -2,6 +2,86 @@
 
 Lien : https://github.com/ReC82/Dig/issues/93 — branche `feature/93-souvenirs-doublons-echanges`.
 
+## 17/12/2026 (fin d'après-midi) — Conditions bêta assouplies à 24 h / 200 blocs (GO du propriétaire du 17/12 12:50)
+
+**État réel : Déployé en production (SHA `f31eaea`, 17/12 14:47 Bruxelles) — échanges ACTIFS pour tous les joueurs inscrits avec les conditions bêta 24 h / 200 blocs, en attente de recette joueur.**
+
+### Décision appliquée
+Commentaire du propriétaire du 17/12 12:50 UTC (issuecomment-7806489621) : ouvrir les échanges à tous les testeurs
+inscrits sans pilote ni recette humaine préalable (déjà fait en `8e39ab8`) et **assouplir temporairement les conditions
+bêta à compte ≥ 24 h et ≥ 200 blocs validés**, en conservant les autres protections, le plafond et la rareté des doubles,
+le dernier exemplaire protégé, sans double artificiel ; appliquer par le mécanisme admin autorisé, vérifier
+drapeaux/version/éligibilité et annoncer dans Actualités. Ce commentaire est arrivé avant la livraison `8e39ab8`, qui ne
+l'avait pas pris en compte (7 j / 500 conservés) : c'est corrigé ici.
+
+### Changements
+- `server/souvenirInventory.js` : décision unique `issue93-trades-beta-conditions-2026-12-17` (`OWNER_DECISIONS`,
+  journalisée dans `admin_config_decisions` + `souvenir_admin_log`), appliquée au démarrage APRÈS l'ouverture publique :
+  `trade_min_account_days` 7 → 1 (compte ≥ 24 h : l'ancienneté est comparée à la fraction de jour près) et
+  `trade_min_blocks` 500 → 200, **seulement** si les seuils valent encore 7/500 et que l'arrêt d'urgence est inactif ;
+  jamais rejouée.
+- Inchangé : 5 propositions en attente, 10 échanges conclus par 24 h, expiration 48 h, suspension anti-bot bloquante,
+  invités exclus, échanges 1 contre 1, dernier exemplaire jamais échangé, doubles 0,05 / 3 exemplaires, bonus un par type.
+  Aucun double créé, aucun objet déplacé.
+- `server/content/changelog/2026-12-17-echanges-souvenirs.json` : texte corrigé (FR/EN/NL/ES) « compte créé depuis au
+  moins 24 heures et 200 blocs minés ». L'annonce déjà publiée (Actualités) est mise à jour en place, l'état « lu » est
+  conservé — pas de seconde annonce.
+- Test : `test/souvenir-trades-beta-conditions-93.test.js` (ordre des décisions, seuils 1/200, autres protections
+  identiques, compte 25 h + 200 blocs éligible, 23 h refusé, 199 blocs refusé, invité exclu, jamais rejouée, ignorée si le
+  panel a changé les seuils ou si l'arrêt d'urgence est actif).
+
+### SHA
+Branche : `a7ddee4` ; `develop` : `f31eaea` (même arbre que la branche testée) ; production : `f31eaea`.
+
+### Vérifications
+- Tests locaux : `HOME=$(mktemp -d) npm test` sur la branche 1508/1508 ; `npm test` sur la release `f31eaea` 1508/1508 ;
+  `check-player-changelog` 43 entrées valides.
+- GitHub Actions : branche `a7ddee4` success (https://github.com/ReC82/Dig/actions/runs/50065217572), `develop`
+  `f31eaea` success (https://github.com/ReC82/Dig/actions/runs/50065227570), `main` `f31eaea` success
+  (https://github.com/ReC82/Dig/actions/runs/50067740710).
+- Copie de la production en mode production (port 3122) : santé, `1.0.0+f31eaea`, décision appliquée
+  (`{"trade_min_account_days":7,"trade_min_blocks":500} → {"trade_min_account_days":1,"trade_min_blocks":200}`),
+  empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques.
+  Éligibilité calculée sur la copie : 4 comptes sur 8 peuvent échanger, 4 n'ont pas encore 200 blocs validés.
+- Production (version réellement servie) : sauvegarde vérifiée `dig-20261217-144750-pre-deploy-f31eaea.sqlite` ;
+  dig.lodygames.com et dig.lodylands.com → 200 et `1.0.0+f31eaea` ; journal : décision appliquée, aucune erreur ;
+  `quick_check` ok ; empreintes = sauvegarde ; réglages en service : `trades_enabled=1`, `trades_stop=0`,
+  `trade_min_account_days=1`, `trade_min_blocks=200`, `trade_max_pending=5`, `trade_daily_max=10`, `trade_ttl_hours=48` ;
+  `admin_config_decisions` : les 3 décisions #93 `applied` ; `/api/souvenirs/trades/access` sans session → fermé
+  (invité) ; annonce Actualités publiée avec le nouveau texte.
+- Non fait : essai navigateur avec un compte réel en production (je n'utilise pas les comptes des joueurs) — c'est la
+  recette ci-dessous.
+
+### Retour arrière
+Code : `git -C /home/ubuntu/Dig reset --keep 8e39ab8` + redémarrage (la décision reste journalisée, les seuils restent
+1/200). Réglage seul : ✨ Micro-bonus → 🔄 Échanges → remettre 7 jours / 500 blocs (durcissement, sans confirmation) ;
+arrêt complet : arrêt d'urgence (libère les doubles réservés, aucun objet supprimé).
+
+### Test fonctionnel à faire par le propriétaire (recette courte)
+1. Avec un compte inscrit de plus de 24 h et au moins 200 blocs validés : Collection → 🔄 Échanges → l'écran s'ouvre
+   sans message « conditions non remplies ».
+2. Avec un compte de moins de 24 h ou moins de 200 blocs : le message indique « 24 h » / « 200 blocs » (valeurs du
+   serveur).
+3. Proposer un double à un autre testeur, l'accepter depuis l'autre compte : les deux collections sont mises à jour,
+   le dernier exemplaire n'est jamais proposé.
+4. Cloche → « Quoi de neuf ? » : l'annonce des échanges mentionne 24 heures et 200 blocs.
+
+Classement : **Après lancement** (fonction de rétention, non bloquante pour le MVP).
+
+### Choix techniques faits seul
+- Même mécanisme que les décisions précédentes (décision unique journalisée, `expected` = seuils 7/500) plutôt qu'une
+  écriture directe en base : traçable, jamais rejoué, respecte un changement fait entre-temps dans le panel.
+- 24 h = `trade_min_account_days = 1` : le moteur compare l'âge en jours fractionnaires, donc exactement ≥ 24 h.
+- Correction de l'annonce existante plutôt qu'une seconde annonce : une seule nouveauté pour les joueurs.
+
+### Décisions demandées au propriétaire
+Aucune décision utilisateur nécessaire. (La question précédente « 7 j / 500 ou 200 blocs » est tranchée par ce GO.)
+Quand l'assouplissement « temporaire » doit-il prendre fin ? Pas de date donnée : il reste en place jusqu'à ton
+changement dans ✨ Micro-bonus → 🔄 Échanges.
+
+### Reste à faire
+Recette joueur réelle ci-dessus.
+
 ## 17/12/2026 (après-midi) — Échanges OUVERTS à tous les joueurs inscrits (décision du propriétaire du 17/12)
 
 **État réel : Déployé en production (SHA `8e39ab8`, 17/12 14:11 Bruxelles) — échanges ACTIFS pour tous les joueurs inscrits, en attente de recette joueur.**
