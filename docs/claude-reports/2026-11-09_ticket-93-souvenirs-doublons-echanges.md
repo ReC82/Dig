@@ -2,6 +2,81 @@
 
 Lien : https://github.com/ReC82/Dig/issues/93 — branche `feature/93-souvenirs-doublons-echanges`.
 
+## 17/12/2026 (après-midi) — Échanges OUVERTS à tous les joueurs inscrits (décision du propriétaire du 17/12)
+
+**État réel : Déployé en production (SHA `8e39ab8`, 17/12 14:11 Bruxelles) — échanges ACTIFS pour tous les joueurs inscrits, en attente de recette joueur.**
+
+### Décision appliquée
+Commentaire du propriétaire du 17/12 11:41 UTC (issuecomment-7804764296) : Dig est une plateforme unique de bêta/test ;
+pour ce chantier déjà autorisé, plus de GO public distinct — après tests verts, sauvegarde et retour arrière disponibles,
+**déployer ET activer pour tous les testeurs inscrits**, sans validation humaine intermédiaire, en préservant les données,
+les limites déjà décidées, sans dépense IA ni monétisation, et sans l'interpréter comme un GO pour des barèmes non arbitrés.
+
+### Changements (aucune réécriture du moteur)
+- `server/souvenirInventory.js` : décision unique `issue93-trades-public-2026-12-17` (`OWNER_DECISIONS`, journalisée dans
+  `admin_config_decisions` + `souvenir_admin_log`). Au démarrage : `trades_enabled` 0 → 1, **seulement** si
+  `trades_enabled = 0` et `trades_stop = 0` ; jamais rejouée (une fermeture du panel reste acquise) ; ignorée si l'arrêt
+  d'urgence est actif.
+- Conditions anti-abus **inchangées** (barème non arbitré, rien n'est assoupli) : compte ≥ 7 jours, ≥ 500 blocs validés,
+  5 propositions en attente au plus, 10 échanges conclus par 24 h, expiration 48 h. Invités exclus (serveur). Doubles
+  (0,05 / 3 exemplaires) et bonus un par type inchangés. Échanges toujours 1 contre 1, jamais le dernier exemplaire.
+- `server/content/changelog/2026-12-17-echanges-souvenirs.json` : entrée de changelog joueur (feature, major, inscrits,
+  écran Collection, FR/EN/NL/ES), publiée par le mécanisme #102 après 10 min de service.
+- Tests : `test/souvenir-trades-public-decision-93.test.js` (ouverture une fois, conditions identiques, invité exclu,
+  fermeture du panel respectée, arrêt d'urgence respecté) ; `test/souvenir-duplicates-93b.test.js` cible sa propre décision.
+
+### SHA
+Branche `feature/93-souvenirs-doublons-echanges` : `3e42b7c` ; `develop` : `8e39ab8` (même arbre que la branche testée) ;
+production : `8e39ab8`.
+
+### Vérifications
+- Tests locaux : `HOME=$(mktemp -d) npm test` sur la branche 1506/1506 ; `npm test` sur la release `8e39ab8` 1506/1506 ;
+  `check-player-changelog` 43 entrées valides.
+- Copie de la production en mode production (port 3122) : santé, version `1.0.0+8e39ab8`, décision appliquée
+  (`{"trades_enabled":0} → {"trades_enabled":1}`), conditions 7 j / 500 / 5 / 10 / 48 h intactes, empreintes
+  `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques.
+- Production : sauvegarde vérifiée `dig-20261217-141122-pre-deploy-8e39ab8.sqlite` ; 2 domaines 200 + `1.0.0+8e39ab8` ;
+  journal : décision appliquée, aucune erreur ; `quick_check` ok ; empreintes = sauvegarde ; `admin_config_decisions` :
+  `issue93-trades-public-2026-12-17 | applied` ; `/api/souvenirs/trades/access` sans session → fermé (invité).
+- GitHub Actions : branche `3e42b7c` success (runs/50058247675), develop `8e39ab8` success (runs/50058261792),
+  main `8e39ab8` : voir le commentaire du ticket (run 50060764618).
+- Non fait : essai Chromium d'un compte inscrit en production (aucun compte réel ne doit être créé par la session) ;
+  l'interface publique est celle déjà essayée le 17/12 matin en pilote, sans la mention « avant-première ».
+
+### État réel des drapeaux (production)
+`duplicates_enabled = 1` · `trades_enabled = 1` · `trades_stop = 0` · avant-première `souvenir_trades` inchangée
+(sans effet quand l'accès est public) · `trade_min_account_days = 7` · `trade_min_blocks = 500` ·
+`trade_max_pending = 5` · `trade_daily_max = 10` · `trade_ttl_hours = 48`.
+
+### Retour arrière
+- Fonctionnel immédiat : admin ✨ Micro-bonus → 🔄 Échanges → arrêt d'urgence (ferme tout, libère les doubles réservés,
+  aucun objet supprimé) ou fermeture de l'accès public. La décision n'est jamais rejouée ensuite.
+- Code : `git -C /home/ubuntu/Dig reset --keep 0bf0f1e` + redémarrage (aucune migration ajoutée).
+
+### Recette joueur (≈ 5 min, deux comptes inscrits de plus de 7 jours et 500 blocs)
+1. Compte A (avec au moins un double, ex. lody) : Collection → 🔄 Échanges → « Mes doubles » listés, sans mention avant-première.
+2. Rechercher le pseudo du compte B, choisir une de ses cartes, proposer 1 contre 1 → « Envoyées » montre la proposition.
+3. Compte B : notification reçue → Échanges → « Reçues » → Accepter. Attendu : chaque compte a la nouvelle carte ; le
+   double de A a quitté son inventaire ; l'Historique des deux comptes montre l'échange ; le bonus de type est compté une fois.
+4. Compte trop récent ou < 500 blocs : l'onglet explique la condition manquante, aucune proposition possible.
+5. Après 10 min de service : 📰 Actualités affiche « Nouveau : échange tes souvenirs en double avec les autres joueurs ».
+
+Classement : **Après lancement**.
+
+### Choix faits seul
+- Activation par décision unique au démarrage (même mécanisme que #134/#126) plutôt qu'un clic panel : la session n'a
+  pas accès à l'admin ; trace et non-rejeu garantis.
+- Aucune condition anti-abus modifiée : la question 7 j / 500 blocs reste ouverte et le propriétaire exclut explicitement
+  les barèmes non arbitrés.
+- Changelog `importance: major` : nouvelle interaction entre joueurs visible par tous les inscrits.
+
+### Décisions demandées au propriétaire
+1. Conditions anti-abus en bêta : garder 7 j / 500 blocs validés / 10 par 24 h / 48 h (recommandé, en service) ou
+   baisser à 200 blocs pour élargir les testeurs ? Réglable dans ✨ Micro-bonus → 🔄 Échanges (confirmation exigée).
+
+### Reste à faire
+Recette joueur à deux comptes ; éventuel ajustement des conditions ; marché des souvenirs = #124 (idée future, non commencé).
+
 ## 17/12/2026 — GO du propriétaire : échanges de cartes entre joueurs (recette privée à deux comptes)
 
 **Ticket :** #93 — [P1] Souvenirs d'événements — doublons en inventaire et échanges sécurisés entre joueurs — https://github.com/ReC82/Dig/issues/93
