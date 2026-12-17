@@ -5882,6 +5882,13 @@
    "by": "claude-opus-5-5 (session #108, relu)",
    "at": "2026-12-06T05:43:27.793Z"
   },
+  "hud.p_resume_at": {
+   "text": "Cariche prima della piena potenza",
+   "src": "ff1471305ce5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145, relu)",
+   "at": "2026-12-17T16:18:06.936Z"
+  },
   "hud.p_save": {
    "text": "Piccone parsimonioso",
    "src": "5a953646e349",
@@ -7310,6 +7317,20 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
+  "pickaxe.blunt_detail": {
+   "text": "+1 colpo tra {next} · piena potenza tra {time}",
+   "src": "2b2653dc89e4",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145, relu)",
+   "at": "2026-12-17T16:18:06.936Z"
+  },
+  "pickaxe.blunt_reserve": {
+   "text": "🪫 Piccone spuntato (1 danno per colpo) · riserva {n} / {need}",
+   "src": "be988d14c732",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145, relu)",
+   "at": "2026-12-17T16:18:06.936Z"
+  },
   "pickaxe.bought_refill": {
    "text": "+{add} colpi ricaricati.",
    "src": "e4ef7c66ccd4",
@@ -7344,6 +7365,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
+  },
+  "pickaxe.btn_refill_blunt": {
+   "text": "🪙 Ricarica ora",
+   "src": "5c6726136801",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145, relu)",
+   "at": "2026-12-17T16:18:06.936Z"
   },
   "pickaxe.cap_desc": {
    "text": "{now} → {next} colpi",
@@ -7589,6 +7617,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
+  },
+  "pickaxe.shop_status_blunt": {
+   "text": "Piccone spuntato: riserva {n} / {need} colpi · piena potenza tra {time}. Una ricarica con le monete lo riaffila subito.",
+   "src": "9186a22e47a0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145, relu)",
+   "at": "2026-12-17T16:18:06.936Z"
   },
   "pickaxe.shop_status_full": {
    "text": "Riserva piena: {cap} colpi",

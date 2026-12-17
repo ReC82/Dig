@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1566/1566 textes. Absents → français. */
+/* Italian (preview) : 1571/1571 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -972,6 +972,7 @@ I18n.registerLocale("it", {
   "p_relics": "Reliquie",
   "p_relics_help": "Bonus permanenti acquistati con i frammenti, conservati da una stagione all’altra.",
   "p_resume": "Piena potenza tra",
+  "p_resume_at": "Cariche prima della piena potenza",
   "p_save": "Piccone parsimonioso",
   "p_save_help": "Quota dei colpi a piena potenza che non consuma cariche. I danni non cambiano: la riserva dura di più.",
   "p_suspended": "effetto sospeso",
@@ -1222,11 +1223,14 @@ I18n.registerLocale("it", {
  },
  "pickaxe": {
   "blunt": "🪫 Piccone spuntato: 1 danno per colpo — bonus di nuovo attivi tra {time}",
+  "blunt_detail": "+1 colpo tra {next} · piena potenza tra {time}",
+  "blunt_reserve": "🪫 Piccone spuntato (1 danno per colpo) · riserva {n} / {need}",
   "bought_refill": "+{add} colpi ricaricati.",
   "bought_tree": "Miglioramento acquistato: {name}.",
   "btn_coins": "Ricarica — {cost} 🪙",
   "btn_gems": "Migliora — {price} 💎",
   "btn_refill": "Ricarica",
+  "btn_refill_blunt": "🪙 Ricarica ora",
   "cap_desc": "{now} → {next} colpi",
   "cap_name": "Capacità della riserva",
   "cap_value": "{n} colpi",
@@ -1262,6 +1266,7 @@ I18n.registerLocale("it", {
   "shop_refills": "Ricariche immediate (monete)",
   "shop_section": "⛏ Piccone e manutenzione",
   "shop_status": "Riserva: {n} / {cap} colpi · piena tra {time}",
+  "shop_status_blunt": "Piccone spuntato: riserva {n} / {need} colpi · piena potenza tra {time}. Una ricarica con le monete lo riaffila subito.",
   "shop_status_full": "Riserva piena: {cap} colpi",
   "shop_status_over": "Riserva: {n} colpi, sopra il massimo di {cap}. Questi colpi restano tuoi; la ricarica riprende sotto {cap}.",
   "speed_desc": "1 colpo / {now} s → 1 colpo / {next} s",

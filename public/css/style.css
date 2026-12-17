@@ -4028,6 +4028,8 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .pick-charges.is-blunt #pick-charges-fill { background: linear-gradient(90deg, #6b7280, #9ca3af); }
 .pick-charges-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 0.7rem; color: var(--muted); text-align: center; }
 .pick-charges.is-blunt .pick-charges-row { color: #fbbf24; }
+.pick-charges-sub { flex-basis: 100%; font-variant-numeric: tabular-nums; }
+.pick-charges-sub[hidden] { display: none; }
 .pick-charges-btn { font: inherit; font-size: 0.68rem; padding: 2px 8px; min-height: 24px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.45); background: transparent; color: #7dd3fc; cursor: pointer; }
 .pick-charges-btn[hidden] { display: none; }
 .pick-charges-btn:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }

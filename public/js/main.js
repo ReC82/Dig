@@ -7322,15 +7322,30 @@ function renderCharges() {
   const blunt = p.depleted;
   box.hidden = false;
   box.classList.toggle('is-blunt', blunt);
-  document.getElementById('pick-charges-fill').style.width = `${Math.max(0, Math.min(100, p.charges / cap * 100))}%`;
-  document.getElementById('pick-charges-text').textContent = blunt
-    ? t('pickaxe.blunt', { time: _fmtWait(PickaxeCharges.msUntilResume()) })
+  // Panne (#145) : la jauge montre la remontée vers le seuil de reprise (et non 0–10 % de la réserve,
+  // immobile à l'œil), le texte la réserve réelle, la prochaine charge et le temps exact restant.
+  const bs = blunt ? PickaxeCharges.bluntStatus() : null;
+  document.getElementById('pick-charges-fill').style.width = bs
+    ? `${(bs.progress * 100).toFixed(2)}%`
+    : `${Math.max(0, Math.min(100, p.charges / cap * 100))}%`;
+  const sub = document.getElementById('pick-charges-sub');
+  if (sub) {
+    sub.hidden = !bs;
+    sub.textContent = bs ? t('pickaxe.blunt_detail', {
+      next: _fmtExact(Math.ceil(bs.nextMs / 1000)), time: _fmtExact(Math.ceil(bs.resumeMs / 1000)),
+    }) : '';
+  }
+  document.getElementById('pick-charges-text').textContent = bs
+    ? t('pickaxe.blunt_reserve', { n: _fmtN(bs.charges), need: _fmtN(bs.resumeAt) })
     : p.charges >= cap + 1
       ? t('pickaxe.gauge_over', { n: _fmtN(p.charges), cap: _fmtN(cap) })
     : p.charges >= cap
       ? t('pickaxe.gauge_full', { cap: _fmtN(cap) })
       : t('pickaxe.gauge', { n: _fmtN(p.charges), cap: _fmtN(cap), sec: _fmtS(PickaxeCharges.regenSeconds()) });
-  document.getElementById('btn-pick-refill').hidden = !(PickaxeCharges.config.refillPacks || []).length || p.charges >= cap - 1;
+  const refillBtn = document.getElementById('btn-pick-refill');
+  refillBtn.hidden = !(PickaxeCharges.config.refillPacks || []).length || p.charges >= cap - 1;
+  // En panne, l'accès à la recharge en pièces est explicite (#145)
+  refillBtn.textContent = t(blunt ? 'pickaxe.btn_refill_blunt' : 'pickaxe.btn_refill');
   // Fin de panne : bonus de la pioche de retour (une seule annonce)
   if (_pickWasBlunt && !blunt) { showAchievement('⛏', t('pickaxe.resumed_toast'), 'success', { cat: 'mine' }); renderStats(); }
   _pickWasBlunt = blunt;
@@ -7359,7 +7374,7 @@ function _pickaxeShopHtml() {
   PickaxeCharges.sync();
   const p = GameState.pickaxe;
   const cap = PickaxeCharges.capacity();
-  const status = p.depleted ? t('pickaxe.blunt', { time: _fmtWait(PickaxeCharges.msUntilResume()) })
+  const status = p.depleted ? t('pickaxe.shop_status_blunt', { n: _fmtN(p.charges), need: _fmtN(PickaxeCharges.resumeAt()), time: _fmtExact(Math.ceil(PickaxeCharges.msUntilResume() / 1000)) })
     : p.charges >= cap + 1 ? t('pickaxe.shop_status_over', { n: _fmtN(p.charges), cap: _fmtN(cap) })
     : p.charges >= cap - 1 ? t('pickaxe.shop_status_full', { cap: _fmtN(cap) })
     : t('pickaxe.shop_status', { n: _fmtN(p.charges), cap: _fmtN(cap), time: _fmtWait(PickaxeCharges.msUntilFull()) });

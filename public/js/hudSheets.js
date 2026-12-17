@@ -71,6 +71,7 @@ const HudSheets = (() => {
         regenSeconds: PickaxeCharges.regenSeconds(),
         depleted: !!p.depleted,
         resumeMs: PickaxeCharges.msUntilResume(nowMs),
+        resumeAt: PickaxeCharges.resumeAt(),   // seuil de reprise après une panne (#145)
         fullMs: PickaxeCharges.msUntilFull(nowMs),
         savePct: save,
       };
@@ -308,6 +309,7 @@ const HudSheets = (() => {
       const pct = c.max > 0 ? Math.max(0, Math.min(100, (c.now / c.max) * 100)) : 0;
       const lines = [row(esc(t('hud.p_charges')), `${int(c.now)} / ${int(c.max)}`, '', ['charges', esc(t('hud.p_charges_help'))]),
         row(esc(t('hud.p_regen')), esc(t('hud.p_regen_v', { sec: Number(c.regenSeconds).toLocaleString(lang(), { maximumFractionDigits: 1 }) })))];
+      if (c.depleted) lines.push(row(esc(t('hud.p_resume_at')), `${int(c.now)} / ${int(c.resumeAt)}`));
       if (c.depleted && c.resumeMs > 0) lines.push(row(esc(t('hud.p_resume')), esc(dur(c.resumeMs))));
       else if (c.fullMs > 0) lines.push(row(esc(t('hud.p_full_in')), esc(dur(c.fullMs))));
       if (c.savePct > 0) lines.push(row(esc(t('hud.p_save')), `${num(c.savePct)} %`, '', ['save', esc(t('hud.p_save_help'))]));
