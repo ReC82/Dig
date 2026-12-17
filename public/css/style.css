@@ -2924,17 +2924,19 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   letter-spacing: 0.02em;
 }
 
+/* #146 (recette du 17/12) : en haut, juste sous les compteurs (position calculée par showSaveToast), et plus en bas où il
+   cachait les gains de pièces sur smartphone ; aucun clic capté. */
 #save-toast {
   position: fixed;
-  bottom: calc(var(--nav-h) + 10px + env(safe-area-inset-bottom, 0px));
+  top: var(--save-toast-top, calc(env(safe-area-inset-top, 0px) + 124px));
   left: 50%;
   transform: translateX(-50%) translateY(6px);
   background: rgba(34,197,94,0.12);
   border: 1px solid rgba(34,197,94,0.28);
   color: #4ade80;
-  padding: 6px 18px;
+  padding: 3px 12px;
   border-radius: 20px;
-  font-size: 0.73rem;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.5px;
   opacity: 0;
@@ -4992,18 +4994,43 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .runeshop .rune-activate { border-color: rgba(167, 139, 250, 0.8); }
 .runeshop .rune-act-title { font-weight: 600; }
 
-/* Bombes spécialisées (#146) : bouton sous le bloc, panneau d'utilisation, rayon de la Boutique */
-.bomb-hud { display: block; margin: 6px auto 0; min-height: 36px; padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(251, 146, 60, 0.75);
-  background: rgba(234, 88, 12, 0.18); color: #ffedd5; font-size: 0.85rem; font-weight: 600; cursor: pointer; max-width: 92%; }
-.bomb-hud:hover, .bomb-hud:focus-visible { background: rgba(234, 88, 12, 0.32); }
-.bomb-hud[hidden], .bomb-panel[hidden] { display: none; }
-.bomb-panel { margin: 6px auto 0; max-width: min(440px, 94vw); text-align: left; }
-.bomb-panel-box { border: 1px solid rgba(251, 146, 60, 0.55); background: rgba(24, 24, 27, 0.92); border-radius: 12px; padding: 10px 12px; }
-.bomb-panel-title { margin: 0 0 4px; font-weight: 700; }
-.bomb-list { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.bomb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.bomb-row.is-out { opacity: 0.6; }
-.bomb-info { display: flex; flex-direction: column; min-width: 0; }
-.bomb-use { min-height: 36px; border-color: rgba(251, 146, 60, 0.8); }
+/* Bombes spécialisées (#146) : petite icône à côté du bloc (bombe compatible seulement, quantité), petite fenêtre de
+   confirmation / choix sous le bloc, rayon de la Boutique. Retour de recette du 17/12 : plus de gros bouton ni de menu. */
+.bomb-quick { position: absolute; z-index: 3; width: 48px; height: 48px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; border: 2px solid rgba(251, 146, 60, 0.85);
+  background: radial-gradient(circle at 35% 30%, rgba(251, 146, 60, 0.35), rgba(24, 24, 27, 0.92) 70%); color: #ffedd5;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.bomb-quick:hover, .bomb-quick:focus-visible { border-color: #fdba74; background: radial-gradient(circle at 35% 30%, rgba(251, 146, 60, 0.55), rgba(24, 24, 27, 0.92) 70%); }
+.bomb-quick:active { transform: scale(0.94); }
+.bomb-quick.is-busy, .bomb-quick:disabled { opacity: 0.6; cursor: progress; }
+.bomb-quick-ico { font-size: 1.45rem; line-height: 1; }
+.bomb-quick-n { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; background: #f97316; color: #1a0f05; font-size: 0.74rem; font-weight: 800;
+  font-variant-numeric: tabular-nums; border: 2px solid rgba(24, 24, 27, 0.95); }
+.bomb-quick[hidden], .bomb-pop[hidden] { display: none; }
+.bomb-pop { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); width: min(340px, calc(100vw - 24px)); text-align: left;
+  border: 1px solid rgba(251, 146, 60, 0.7); background: rgba(20, 20, 24, 0.97); border-radius: 12px; padding: 10px 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); }
+.bomb-pop-title { margin: 0 0 4px; font-weight: 700; font-size: 0.92rem; }
+.bomb-pop-note { margin: 0 0 6px; font-size: 0.8rem; color: var(--text-dim, #c4c8d4); }
+.bomb-pop-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.bomb-pop-actions .btn { flex: 1 1 auto; }
+.bomb-choice { display: inline-flex; align-items: center; gap: 6px; }
+.bomb-choice-ico { font-size: 1.15rem; }
+.bomb-choice-n { font-variant-numeric: tabular-nums; opacity: 0.85; }
+.bomb-choice.is-busy { border-color: #f97316; }
+.bomb-dont-ask { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 0.8rem; cursor: pointer; }
+.bomb-dont-ask input { width: 20px; height: 20px; accent-color: #f97316; }
+.bomb-pop-msg { margin-top: 6px; }
+/* Boutons des fenêtres de la Boutique (Matériaux, Runes, Bombes) et de la fenêtre de bombe : style du jeu au lieu du
+   gris natif du navigateur (retour de recette du 17/12). */
+.matshop-form .btn, .bomb-pop .btn { min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--border, rgba(255,255,255,0.18));
+  background: rgba(255, 255, 255, 0.07); color: var(--text, #f1f5ec); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  touch-action: manipulation; }
+.matshop-form .btn:hover, .matshop-form .btn:focus-visible, .bomb-pop .btn:hover, .bomb-pop .btn:focus-visible { background: rgba(255, 255, 255, 0.14); }
+.matshop-form .btn-primary, .bomb-pop .btn-primary { border-color: rgba(245, 197, 24, 0.8); background: rgba(245, 197, 24, 0.2); color: #fde68a; font-weight: 700; }
+.matshop-form .btn-primary:hover, .matshop-form .btn-primary:focus-visible, .bomb-pop .btn-primary:hover, .bomb-pop .btn-primary:focus-visible { background: rgba(245, 197, 24, 0.34); }
+.bomb-pop .bomb-fire { border-color: rgba(249, 115, 22, 0.9); background: rgba(249, 115, 22, 0.25); color: #ffedd5; }
+.matshop-form .btn:disabled, .bomb-pop .btn:disabled { opacity: 0.5; cursor: default; }
 .bomb-ico { font-size: 1.4rem; display: inline-flex; align-items: center; justify-content: center; }
 .bombshop .bomb-compat { white-space: normal; }

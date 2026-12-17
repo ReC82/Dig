@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-17-bombes-icone-directe",
+  "ticket": 146,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "💣",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "Bombes : un seul geste depuis le bloc",
+    "en": "Bombs: one tap from the block",
+    "nl": "Bommen: één tik vanaf het blok",
+    "es": "Bombas: un solo toque desde el bloque"
+  },
+  "summaries": {
+    "fr": "Une petite icône 💣 apparaît à côté du bloc seulement quand tu as une bombe qui peut le détruire, avec le nombre utilisable. Coche « Ne plus me demander de confirmer » pour exploser d'un seul geste ; tu peux réactiver la confirmation dans les Paramètres.",
+    "en": "A small 💣 icon appears next to the block only when you have a bomb that can destroy it, with how many you can use. Tick \"Don't ask me to confirm again\" to blow it up in one tap; you can turn confirmation back on in Settings.",
+    "nl": "Een klein 💣-icoon verschijnt naast het blok alleen als je een bom hebt die het kan vernietigen, met het aantal bruikbare bommen. Vink \"Niet meer om bevestiging vragen\" aan om met één tik op te blazen; in Instellingen zet je de bevestiging weer aan.",
+    "es": "Un pequeño icono 💣 aparece junto al bloque solo cuando tienes una bomba que puede destruirlo, con cuántas puedes usar. Marca «No volver a pedirme confirmación» para hacerlo explotar con un toque; puedes reactivar la confirmación en Ajustes."
+  }
+}

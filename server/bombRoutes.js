@@ -6,6 +6,7 @@
  *   GET  /api/bombs            barème, compatibilités, mes bombes, utilisation en attente de reprise, mes derniers achats
  *   POST /api/bombs/buy        { item, qty, unitCents, requestId, controllerId } achat atomique et idempotent
  *   POST /api/bombs/use        { item, seq, depth, requestId, controllerId } utilisation atomique et idempotente
+ *   PUT  /api/bombs/prefs      { confirm: bool } confirmation avant explosion (préférence du compte)
  * Admin :
  *   GET  /api/admin/bombs      barème, compatibilités, matériaux, surveillance, journal
  *   PUT  /api/admin/bombs      { items: { [bombe]: { priceCents?, enabled?, compat? } } }
@@ -43,6 +44,11 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   });
   player('/api/bombs/buy', bombs.buy, 'POST /api/bombs/buy');
   player('/api/bombs/use', bombs.use, 'POST /api/bombs/use');
+  app.put('/api/bombs/prefs', limit.profile, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.', code: 'no_session' });
+    try { res.json({ ok: true, prefs: bombs.setPrefs(req.session.userId, { confirm: (req.body ?? {}).confirm }) }); } catch (err) { fail(res, err, 'PUT /api/bombs/prefs'); }
+  });
   app.get('/api/admin/bombs', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try { res.json(bombs.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/bombs'); }

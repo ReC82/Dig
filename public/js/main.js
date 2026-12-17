@@ -438,6 +438,18 @@ function _isSuspiciousCPS() {
 // ── Toast ─────────────────────────────────────────────────────────────────────
 
 function showSaveToast() {
+  // #146 : sous la ligne des compteurs (ou la bannière de boost, ou les messages du minage), jamais sur les gains en bas
+  // de l'écran ; s'il n'y a pas la place au-dessus du bloc (messages déjà affichés), le ✓ est sauté cette fois.
+  try {
+    let top = 6;
+    for (const id of ['stats', 'boost-banner', 'event-toasts']) {
+      const n = document.getElementById(id);
+      if (n && !n.hidden && n.offsetHeight) top = Math.max(top, Math.round(n.getBoundingClientRect().bottom + 4));
+    }
+    const blk = elBlock ? elBlock.getBoundingClientRect() : null;
+    if (blk && blk.height && top + 24 > blk.top && blk.bottom > 0) return;
+    elSaveToast.style.setProperty('--save-toast-top', `${top}px`);
+  } catch (_) {}
   elSaveToast.classList.add('visible');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => elSaveToast.classList.remove('visible'), 2000);
@@ -2283,7 +2295,8 @@ async function _loadInventoryAccess() {
   }
   // #146 : bombes — stock chargé tôt pour le bouton sous le bloc ; reprise d'une explosion déjà payée
   if (typeof DigBombs !== 'undefined') {
-    DigBombs.setDeps({ api: _apiFetch, user: _useBomb, buyer: _buyBomb, coins: () => GameState.coinsCents, onChange: _renderBombHud, openShop: _openBombShop });
+    DigBombs.setDeps({ api: _apiFetch, user: _useBomb, buyer: _buyBomb, coins: () => GameState.coinsCents, onChange: _renderBombHud, openShop: _openBombShop,
+      notify: (icon, msg, type) => showAchievement(icon, msg, type || 'warning', { cat: 'mine' }) });
     if (_account) DigBombs.load().then(() => { _renderBombHud(); _bombResume(); }).catch(() => {});
     else DigBombs.reset();
   }
@@ -6305,6 +6318,9 @@ function renderSettings() {
       ${DigFestive.snowSeason() ? `<label class="settings-toggle"><input type="checkbox" id="opt-snow"${DigFestive.snowAllowed() ? ' checked' : ''}>
         <span>${t('festive.snow_label')}</span></label>
       <p class="settings-hint">${t('festive.snow_hint')}</p>` : ''}
+      ${_account && typeof DigBombs !== 'undefined' && DigBombs.isOpen() ? `<label class="settings-toggle"><input type="checkbox" id="opt-bomb-confirm"${DigBombs.confirmEnabled() ? ' checked' : ''}>
+        <span>💣 ${escapeHtml(DigBombs.tr('set_confirm'))}</span></label>
+      <p class="settings-hint">${escapeHtml(DigBombs.tr('set_confirm_hint'))}</p>` : ''}
     </div>
     ${DigAudio.settingsSectionHtml(t)}
     ${DigBeta.settingsSectionHtml()}
@@ -6327,6 +6343,14 @@ function renderSettings() {
   });
   // Neige de décembre (#103) : réglage de cet appareil, indépendant des sons
   document.getElementById('opt-snow')?.addEventListener('change', e => DigFestive.setSnowAllowed(e.target.checked));
+  // Bombes (#146) : confirmation avant explosion — préférence du COMPTE (serveur), réactivable ici après « Ne plus me demander »
+  document.getElementById('opt-bomb-confirm')?.addEventListener('change', async e => {
+    const box = e.target, want = box.checked;
+    box.disabled = true;
+    const ok = await DigBombs.setConfirm(want);
+    box.disabled = false;
+    if (!ok) { box.checked = !want; showAchievement('⚠️', DigBombs.tr('pref_err'), 'warning'); }
+  });
   // Sons de pioche et musique (#97) : deux réglages indépendants de cet appareil, éteints par défaut
   DigAudio.bindSettings(container);
   _refreshNotifHistory();
@@ -7171,13 +7195,29 @@ function _bombResume() {
   _bombDestroy(DigBombs.tr('resumed', { m: DigBombs.matName(p.blockId) }));
 }
 
+/**
+ * Icône 💣 à côté du bloc (retour de recette du 17/12) : seulement si une bombe en stock est COMPATIBLE avec le bloc
+ * affiché, avec la quantité compatible ; un geste = explosion (confirmation tant que le joueur ne l'a pas désactivée).
+ */
 function _renderBombHud() {
   if (typeof DigBombs === 'undefined') return;
-  const hud = document.getElementById('bomb-hud');
-  const panel = document.getElementById('bomb-panel');
-  if (hud) DigBombs.renderHud(hud);
-  if (hud && hud.hidden && DigBombs.isPanelOpen()) DigBombs.togglePanel(false);
-  if (panel) DigBombs.renderPanel(panel, Blocks.current);
+  const btn = document.getElementById('bomb-quick');
+  const pop = document.getElementById('bomb-pop');
+  if (!btn) return;
+  DigBombs.renderQuick(btn, pop, Blocks.current);
+  _placeBombQuick();
+}
+
+/** Place l'icône à gauche du bloc (centrée verticalement) et la petite fenêtre juste sous le bloc. */
+function _placeBombQuick() {
+  const btn = document.getElementById('bomb-quick');
+  const pop = document.getElementById('bomb-pop');
+  if (!btn || btn.hidden || !elBlock) return;
+  const bw = btn.offsetWidth || 48, bh = btn.offsetHeight || 48;
+  const left = Math.max(2, elBlock.offsetLeft - bw - 12);
+  btn.style.left = `${left}px`;
+  btn.style.top = `${Math.round(elBlock.offsetTop + (elBlock.offsetHeight - bh) / 2)}px`;
+  if (pop && !pop.hidden) pop.style.top = `${Math.round(elBlock.offsetTop + elBlock.offsetHeight + 8)}px`;
 }
 
 // ── Runes de transmutation (#144) ───────────────────────────────────────────────
@@ -7671,12 +7711,8 @@ document.getElementById('btn-pick-refill').addEventListener('click', () => {
   switchView('shop');
   document.getElementById('shop-pickaxe')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
-// Bombes (#146) : le bouton sous le bloc ouvre / ferme le panneau d'utilisation
-document.getElementById('bomb-hud')?.addEventListener('click', () => {
-  if (typeof DigBombs === 'undefined') return;
-  DigBombs.togglePanel();
-  if (DigBombs.isPanelOpen()) DigBombs.load().catch(() => {});
-});
+// Bombes (#146) : l'icône à côté du bloc suit le bloc quand la fenêtre change de taille (portrait ↔ paysage)
+window.addEventListener('resize', () => { if (typeof DigBombs !== 'undefined') _placeBombQuick(); });
 // Compteur de rune (#144) : ouvre la Boutique sur le rayon 🔮 Runes
 document.getElementById('rune-hud')?.addEventListener('click', () => {
   _runeShopFocus = true;
