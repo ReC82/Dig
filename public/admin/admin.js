@@ -624,6 +624,7 @@ function loadMonumentsAdmin() {
   if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad();
   if (typeof materialSaleAdminLoad === 'function') materialSaleAdminLoad();   // revente des matériaux (#134)
   if (typeof runesAdminLoad === 'function') runesAdminLoad();   // runes de transmutation (#144)
+  if (typeof bombsAdminLoad === 'function') bombsAdminLoad();   // bombes spécialisées (#146)
   if (typeof villageAdminLoad === 'function') villageAdminLoad();             // Mon village (#136)
   if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad();         // Œufs fossilisés et créatures (#135)
 }

@@ -81,7 +81,7 @@ test('les filets dépassent la durée des animations CSS (0,35 s casse, 0,4 s ap
 
 test('casse et apparition du bloc passent toutes par le filet (plus aucun animationend seul sur #block)', () => {
   assert.doesNotMatch(MAIN, /elBlock\.addEventListener\('animationend', \(\) => \{\s*(blockAnimating = false|\/\/ blockAnimating reste true|elBlock\.classList\.remove\('anim-spawn'\))/);
-  assert.strictEqual((MAIN.match(/_onBlockAnimEnd\(BLOCK_BREAK_FALLBACK_MS/g) || []).length, 2, 'bloc normal + coffre');
+  assert.strictEqual((MAIN.match(/_onBlockAnimEnd\(BLOCK_BREAK_FALLBACK_MS/g) || []).length, 3, 'bloc normal + coffre + bombe (#146)');
   assert.strictEqual((MAIN.match(/_onBlockAnimEnd\(BLOCK_SPAWN_FALLBACK_MS/g) || []).length, 1, 'apparition');
 });
 

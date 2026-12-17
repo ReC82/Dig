@@ -3892,6 +3892,17 @@
       <button type="button" class="btn btn-primary" id="rn-save">Enregistrer le barème des runes</button>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="rn-audit"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="bm-card">
+      <!-- #146 : bombes spécialisées — drapeau « bombs » (🧪 Avant-premières), indépendant ; barème provisoire réglable ici. -->
+      <h3 class="overview-card-title">💣 Bombes spécialisées</h3>
+      <p class="muted" style="font-size:0.85rem">Consommable acheté en pièces (Boutique → 💣 Bombes), utilisé avec confirmation sur le bloc affiché (bouton sous le bloc) : détruit d'un coup un bloc <strong>compatible</strong>, quels que soient ses PV. Le joueur reçoit le matériau du bloc (une fois) et descend d'un mètre, <strong>sans pièces</strong> ni gemme, trouvaille ou mission ; jamais compté comme bloc manuel (classement) ; aucune charge de pioche. Bloc incompatible, coffre, bloc festif, duel en cours ou vérification anti-bot : refus sans débit. Le serveur crédite à l'anti-bot le mètre et les PV de chaque bloc bombardé (une fois). Pas de revente ni d'échange. Noms et prix provisoires. Ouvrir, fermer ou passer en privé : drapeau <code>bombs</code> dans 🧪 Avant-premières.</p>
+      <p id="bm-status" class="contest-banner"></p>
+      <p id="bm-telemetry" class="muted" style="font-size:0.85rem"></p>
+      <div id="bm-bombs"></div>
+      <p id="bm-msg" class="hidden"></p>
+      <button type="button" class="btn btn-primary" id="bm-save">Enregistrer les bombes</button>
+      <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="bm-audit"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="vil-card">
       <!-- #136 : Mon village — drapeau « village » (🧪 Avant-premières), indépendant ; barème provisoire réglable ici. -->
       <h3 class="overview-card-title">🏡 Mon village</h3>
@@ -4558,6 +4569,7 @@
 <script src="monuments-admin.js"></script>
 <script src="material-sale-admin.js"></script>
 <script src="runes-admin.js"></script>
+<script src="bombs-admin.js"></script>
 <script src="village-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
