@@ -46,6 +46,9 @@ const SETTINGS_DEFAULT = {
   trade_min_blocks: '500',       // blocs validés (#38) minimum pour échanger
   trade_max_pending: '5',        // propositions en attente par joueur (envoyées)
   trade_daily_max: '10',         // échanges conclus par joueur et par 24 h
+  // Arrêt d'urgence des échanges (#93, GO du propriétaire du 17/12) : bloque TOUT échange, public comme avant-première,
+  // et libère aussitôt les exemplaires réservés. Reprendre exige une confirmation explicite.
+  trades_stop: '0',
   // Barème PAR DÉFAUT des doubles (#93, décision du propriétaire du 04/12) : s'applique à tout événement
   // mensuel sans règle propre (souvenir_dup_rules). Facteur en ‰ de la chance de l'objet (50 = 0,05) ;
   // exemplaires au plus par joueur et par type, découverte comprise (1 = aucun double).
@@ -53,7 +56,7 @@ const SETTINGS_DEFAULT = {
   dup_default_max_copies: '1',
 };
 const SETTING_BOUNDS = {
-  duplicates_enabled: [0, 1], trades_enabled: [0, 1], trade_ttl_hours: [1, 336], trade_min_account_days: [0, 365],
+  duplicates_enabled: [0, 1], trades_enabled: [0, 1], trades_stop: [0, 1], trade_ttl_hours: [1, 336], trade_min_account_days: [0, 365],
   trade_min_blocks: [0, 1_000_000], trade_max_pending: [1, 50], trade_daily_max: [1, 100],
   dup_default_factor_pm: [0, 1000], dup_default_max_copies: [1, 10],
 };
@@ -133,6 +136,15 @@ function init(c = conn()) {
     );
     CREATE INDEX IF NOT EXISTS idx_souvenir_trades_from ON souvenir_trades(from_user, status);
     CREATE INDEX IF NOT EXISTS idx_souvenir_trades_to ON souvenir_trades(to_user, status);
+    CREATE TABLE IF NOT EXISTS souvenir_trade_notices (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id    INTEGER NOT NULL,
+      trade_id   INTEGER NOT NULL,
+      kind       TEXT    NOT NULL,
+      created_at TEXT    NOT NULL,
+      seen_at    TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_souvenir_trade_notices_user ON souvenir_trade_notices(user_id, seen_at);
     CREATE TABLE IF NOT EXISTS souvenir_admin_log (
       id       INTEGER PRIMARY KEY AUTOINCREMENT,
       at       TEXT NOT NULL DEFAULT (datetime('now')),
@@ -174,9 +186,13 @@ function updateSettings(input = {}, { confirm = false } = {}) {
     next[k] = n;
   }
   const turningOn = ['duplicates_enabled', 'trades_enabled'].filter(k => next[k] === 1 && cur[k] !== 1);
+  if (next.trades_stop === 0 && cur.trades_stop === 1) turningOn.push('trades_stop');   // reprise après arrêt d'urgence
+  // Conditions anti-abus des échanges assouplies (ancienneté, blocs, plafond quotidien, attente, durée) : même confirmation
+  const loosening = [['trade_min_account_days', -1], ['trade_min_blocks', -1], ['trade_daily_max', 1], ['trade_max_pending', 1], ['trade_ttl_hours', 1]]
+    .filter(([k, dir]) => (next[k] - cur[k]) * dir > 0).map(([k]) => k);
   // Barème par défaut plus généreux (facteur ou plafond en hausse) : même confirmation explicite.
   const raising = ['dup_default_factor_pm', 'dup_default_max_copies'].filter(k => next[k] > cur[k]);
-  if ((turningOn.length || raising.length) && !confirm) {
+  if ((turningOn.length || raising.length || loosening.length) && !confirm) {
     throw new SouvenirError(409, 'Activation des doubles ou des échanges : décision du propriétaire, confirmation explicite requise.', 'confirm_required');
   }
   const changed = Object.keys(next).filter(k => next[k] !== cur[k]);
@@ -187,7 +203,7 @@ function updateSettings(input = {}, { confirm = false } = {}) {
     for (const k of changed) up.run(k, String(next[k]));
     _adminLog('settings', Object.fromEntries(changed.map(k => [k, { from: cur[k], to: next[k] }])));
     // Désactiver les échanges libère aussitôt les exemplaires réservés (aucun objet supprimé).
-    if (cur.trades_enabled === 1 && next.trades_enabled === 0) _closePending('disabled', Date.now());
+    if ((cur.trades_enabled === 1 && next.trades_enabled === 0) || (cur.trades_stop === 0 && next.trades_stop === 1)) _closePending('disabled', Date.now());
   });
   return settings();
 }
@@ -378,6 +394,16 @@ function mintDuplicate(userId, eventId, itemId, rule, { nowMs = Date.now(), dept
 }
 
 // ── Échanges ──────────────────────────────────────────────────────────────────
+//
+// GO du propriétaire du 17/12/2026 (issuecomment-7804557931) : ce moteur (#93, 09/11) est repris tel quel et complété :
+//   - accès : public (`trades_enabled`) OU avant-première par compte (previews « souvenir_trades », recette privée à
+//     deux comptes) ; les DEUX joueurs d'un échange doivent y avoir accès ; arrêt d'urgence `trades_stop` ;
+//   - cartes mensuelles AUTHENTIQUES seulement : exemplaires tirés par le serveur (souvenir_copies) d'un événement
+//     mensuel PUBLIC (archives comprises), jamais un objet hebdomadaire, un trophée, une monnaie, un matériau ;
+//   - notifications persistantes côté serveur (souvenir_trade_notices), lues par le client et confirmées vues.
+
+const PREVIEW_KEY = 'souvenir_trades';
+const NOTICE_KINDS = new Set(['received', 'countered', 'accepted', 'declined', 'cancelled', 'expired', 'closed', 'failed', 'rolled_back']);
 
 const _typeKey = t => `${t.eventId}/${t.itemId}`;
 function _type(raw, label) {
@@ -385,11 +411,38 @@ function _type(raw, label) {
   if (!KEY_RE.test(eventId) || !KEY_RE.test(itemId)) throw new SouvenirError(400, `${label} : souvenir invalide.`);
   const ev = require('./monthlyEvents').getEvent(eventId);
   const it = ev && ev.items.find(i => i.id === itemId);
-  if (!it || it.proposal) throw new SouvenirError(404, `${label} : souvenir introuvable.`);
+  // Seuls les souvenirs d'événements mensuels PUBLICS s'échangent (en cours ou archivés) : jamais un événement de test.
+  if (!it || it.proposal || ev.audience !== 'public') throw new SouvenirError(404, `${label} : souvenir introuvable.`);
   return { eventId, itemId };
 }
 
+/** Description publique d'un type (nom, icône, image PUBLIÉE, rareté, événement, mois) ; `cache` : événements déjà lus. */
+function typeInfo(eventId, itemId, cache = new Map()) {
+  if (!cache.has(eventId)) { let ev = null; try { ev = require('./monthlyEvents').getEvent(eventId); } catch (_) { ev = null; } cache.set(eventId, ev); }
+  const ev = cache.get(eventId);
+  const it = ev && ev.items.find(i => i.id === itemId);
+  const ms = Date.parse(String(ev?.startsAt || ''));
+  return { eventId, itemId, icon: it?.icon ?? '🎁', image: it?.publishedImage ?? null, names: it?.names ?? {}, rarity: it?.rarity ?? 'commun',
+    eventIcon: ev?.icon ?? '🎉', eventNames: ev?.names ?? {}, month: Number.isFinite(ms) ? new Date(ms + 43_200_000).toISOString().slice(0, 7) : null,
+    tradable: !!(it && !it.proposal && ev.audience === 'public') };
+}
+
 function _user(id) { return conn().prepare('SELECT id, username, created_at FROM users WHERE id = ?').get(id); }
+
+/**
+ * Accès aux échanges pour un compte : arrêt d'urgence > public (`trades_enabled`) > avant-première « souvenir_trades »
+ * (private/pilot : échanges RÉELS, réservés aux comptes listés des deux côtés). Invité : jamais.
+ */
+function tradeAccess(userId, s = settings()) {
+  const uid = Number(userId);
+  if (!Number.isSafeInteger(uid) || uid <= 0) return { allowed: false, reason: 'guest', public: false };
+  if (s.trades_stop === 1) return { allowed: false, reason: 'stopped', public: false };
+  if (s.trades_enabled === 1) return { allowed: true, reason: 'public', public: true };
+  let a = null;
+  try { a = require('./previews').access(PREVIEW_KEY, uid); } catch (_) { a = null; }
+  if (a && a.allowed) return { allowed: true, reason: a.reason, public: a.reason === 'public' };
+  return { allowed: false, reason: 'closed', public: false };
+}
 
 /** Conditions de déblocage (compte ancien, minage validé, pas de suspension anti-bot active). */
 function eligibility(userId, nowMs = Date.now()) {
@@ -408,23 +461,33 @@ function eligibility(userId, nowMs = Date.now()) {
   try {
     if (conn().prepare("SELECT 1 FROM antibot_suspensions WHERE user_id = ? AND status = 'active' AND ends_ms > ?").get(userId, nowMs)) reasons.push('suspended');
   } catch (_) { /* table absente */ }
-  return { ok: !reasons.length, reasons, ageDays: Math.floor(ageDays), blocks };
+  return { ok: !reasons.length, reasons, ageDays: Math.floor(ageDays), blocks, minDays: s.trade_min_account_days, minBlocks: s.trade_min_blocks };
 }
 
-function _assertOn() {
-  if (!tradesEnabled()) throw new SouvenirError(403, 'Les échanges de souvenirs ne sont pas encore ouverts.', 'trades_disabled');
+function _assertAccess(userId, { peer = false, s = settings() } = {}) {
+  const a = tradeAccess(userId, s);
+  if (a.allowed) return a;
+  if (a.reason === 'stopped') throw new SouvenirError(403, 'Les échanges de souvenirs sont suspendus pour le moment.', 'trades_stopped');
+  if (peer) throw new SouvenirError(403, 'Ce joueur n\'a pas accès aux échanges.', 'peer_closed');
+  throw new SouvenirError(403, 'Les échanges de souvenirs ne sont pas encore ouverts.', 'trades_disabled');
 }
 function _assertEligible(userId, who, nowMs) {
   const e = eligibility(userId, nowMs);
-  if (!e.ok) throw new SouvenirError(403, `${who} ne peut pas encore échanger (${e.reasons.join(', ')}).`, 'not_eligible');
+  if (!e.ok) throw new SouvenirError(403, `${who} ne peut pas encore échanger (${e.reasons.join(', ')}).`, who === 'Vous' ? 'not_eligible' : 'peer_not_eligible');
 }
 
 /** Un exemplaire supplémentaire libre de ce type, si le joueur en garde au moins un autre. */
 function _freeCopy(userId, t) {
   const inv = inventory(userId).items[_typeKey(t)];
   if (!inv || inv.tradeable < 1) return null;
-  return conn().prepare('SELECT * FROM souvenir_copies WHERE user_id = ? AND event_id = ? AND item_id = ? AND trade_id IS NULL ORDER BY created_at, id LIMIT 1')
+  return conn().prepare("SELECT * FROM souvenir_copies WHERE user_id = ? AND event_id = ? AND item_id = ? AND trade_id IS NULL AND origin = 'duplicate' ORDER BY created_at, id LIMIT 1")
     .get(userId, t.eventId, t.itemId) ?? null;
+}
+
+/** Notification persistante (dans la transaction de l'action) : relue par le client jusqu'à confirmation. */
+function _notice(userId, tradeId, kind) {
+  if (!userId || !NOTICE_KINDS.has(kind)) return;
+  conn().prepare('INSERT INTO souvenir_trade_notices (user_id, trade_id, kind, created_at) VALUES (?, ?, ?, ?)').run(userId, tradeId, kind, _iso(Date.now()));
 }
 
 function _release(tradeId, userId) {
@@ -438,26 +501,46 @@ function _setStatus(tr, status, nowMs) {
   conn().prepare('UPDATE souvenir_trades SET status = ?, version = version + 1, updated_at = ? WHERE id = ?').run(status, _iso(nowMs), tr.id);
 }
 
-/** Ferme les propositions en attente : expirées (ou toutes, quand les échanges sont désactivés). */
+/**
+ * Ferme les propositions en attente : expirées, celles dont un joueur a perdu l'accès (avant-première retirée), ou
+ * toutes (échanges désactivés / arrêt d'urgence). Chaque fermeture libère l'exemplaire réservé et prévient les deux joueurs.
+ */
 function _closePending(reason, nowMs) {
-  const rows = reason === 'disabled'
-    ? conn().prepare("SELECT * FROM souvenir_trades WHERE status = 'pending'").all()
-    : conn().prepare("SELECT * FROM souvenir_trades WHERE status = 'pending' AND expires_at <= ?").all(_iso(nowMs));
-  for (const tr of rows) { _release(tr.id, tr.from_user); _setStatus(tr, reason === 'disabled' ? 'cancelled' : 'expired', nowMs); }
+  const s = settings();
+  const all = conn().prepare("SELECT * FROM souvenir_trades WHERE status = 'pending'").all();
+  const nowIso = _iso(nowMs);
+  const acc = new Map();
+  const ok = uid => { if (!acc.has(uid)) acc.set(uid, tradeAccess(uid, s).allowed); return acc.get(uid); };
+  let n = 0;
+  for (const tr of all) {
+    let status = null, kind = null;
+    if (reason === 'disabled') { status = 'cancelled'; kind = 'closed'; }
+    else if (tr.expires_at <= nowIso) { status = 'expired'; kind = 'expired'; }
+    else if (!ok(tr.from_user) || !ok(tr.to_user)) { status = 'cancelled'; kind = 'closed'; }
+    if (!status) continue;
+    _release(tr.id, tr.from_user); _setStatus(tr, status, nowMs);
+    _notice(tr.from_user, tr.id, kind); _notice(tr.to_user, tr.id, kind);
+    n += 1;
+  }
   // Réservation orpheline (ex. exemplaire restauré par un reset de test #75) : libérée, jamais bloquée à vie.
   const orphans = conn().prepare(`SELECT c.id, c.user_id FROM souvenir_copies c LEFT JOIN souvenir_trades t ON t.id = c.trade_id
       WHERE c.trade_id IS NOT NULL AND (t.id IS NULL OR t.status <> 'pending' OR t.from_user <> c.user_id)`).all();
   for (const o of orphans) { conn().prepare('UPDATE souvenir_copies SET trade_id = NULL WHERE id = ?').run(o.id); _copyLog(o.id, 'release_orphan', { from: o.user_id }); }
-  return rows.length;
+  return n;
 }
-function expireTrades(nowMs = Date.now()) { return db.runTransaction(() => _closePending('expired', nowMs)); }
+function expireTrades(nowMs = Date.now()) {
+  // Rien en attente : aucune écriture (appelé à chaque lecture de la liste)
+  if (!conn().prepare("SELECT 1 FROM souvenir_trades WHERE status = 'pending' LIMIT 1").get()
+    && !conn().prepare('SELECT 1 FROM souvenir_copies WHERE trade_id IS NOT NULL LIMIT 1').get()) return 0;
+  return db.runTransaction(() => _closePending('expired', nowMs));
+}
 
 function _get(id) { return conn().prepare('SELECT * FROM souvenir_trades WHERE id = ?').get(id); }
 
-function _tradeView(tr, viewerId) {
+function _tradeView(tr, viewerId, cache = new Map()) {
   return { id: tr.id, status: tr.status, version: tr.version, mine: tr.from_user === viewerId,
     from: _user(tr.from_user)?.username ?? null, to: _user(tr.to_user)?.username ?? null,
-    offer: { eventId: tr.offer_event, itemId: tr.offer_item }, want: { eventId: tr.want_event, itemId: tr.want_item },
+    offer: typeInfo(tr.offer_event, tr.offer_item, cache), want: typeInfo(tr.want_event, tr.want_item, cache),
     parentId: tr.parent_id, createdAt: tr.created_at, expiresAt: tr.expires_at, updatedAt: tr.updated_at };
 }
 
@@ -467,8 +550,8 @@ function _tradeView(tr, viewerId) {
  * rejeu, deux onglets) : la même proposition est renvoyée, rien n'est réservé deux fois.
  */
 function propose(fromId, { to, offer, want, requestId = null, parentId = null } = {}, { nowMs = Date.now() } = {}) {
-  _assertOn();
   const s = settings();
+  _assertAccess(fromId, { s });
   const o = _type(offer, 'Souvenir offert'), w = _type(want, 'Souvenir demandé');
   if (_typeKey(o) === _typeKey(w)) throw new SouvenirError(400, 'Échange d\'un souvenir contre le même souvenir : refusé.', 'same_type');
   const rid = requestId == null ? null : String(requestId).slice(0, 64);
@@ -481,10 +564,16 @@ function propose(fromId, { to, offer, want, requestId = null, parentId = null } 
     const dest = conn().prepare('SELECT id FROM users WHERE username = ?').get(String(to ?? '').trim().toLowerCase());
     if (!dest) throw new SouvenirError(404, 'Joueur introuvable.', 'no_user');
     if (dest.id === fromId) throw new SouvenirError(400, 'Échange avec soi-même : refusé.', 'self_trade');
+    _assertAccess(dest.id, { peer: true, s });
     _assertEligible(fromId, 'Vous', nowMs);
     _assertEligible(dest.id, 'Ce joueur', nowMs);
     const pending = conn().prepare("SELECT COUNT(*) AS n FROM souvenir_trades WHERE from_user = ? AND status = 'pending'").get(fromId).n;
     if (pending >= s.trade_max_pending) throw new SouvenirError(429, 'Trop de propositions en attente.', 'too_many_pending');
+    // Même proposition déjà en attente vers ce joueur : refusée (aucun deuxième exemplaire bloqué par erreur)
+    if (conn().prepare(`SELECT 1 FROM souvenir_trades WHERE from_user = ? AND to_user = ? AND status = 'pending'
+        AND offer_event = ? AND offer_item = ? AND want_event = ? AND want_item = ?`).get(fromId, dest.id, o.eventId, o.itemId, w.eventId, w.itemId)) {
+      throw new SouvenirError(409, 'Cette proposition attend déjà sa réponse.', 'duplicate_pending');
+    }
     const copy = _freeCopy(fromId, o);
     if (!copy) throw new SouvenirError(409, 'Aucun double libre de ce souvenir à offrir.', 'no_free_copy');
     const at = _iso(nowMs);
@@ -495,6 +584,7 @@ function propose(fromId, { to, offer, want, requestId = null, parentId = null } 
     if (u.changes !== 1) throw new SouvenirError(409, 'Exemplaire déjà réservé.', 'race');
     _copyLog(copy.id, 'reserve', { from: fromId, to: dest.id, tradeId: r.lastInsertRowid });
     _bump(fromId);
+    _notice(dest.id, r.lastInsertRowid, parentId ? 'countered' : 'received');
     return _tradeView(_get(r.lastInsertRowid), fromId);
   });
 }
@@ -515,13 +605,14 @@ function _pendingFor(id, userId, role, version) {
  * l'échange conclu (409) et ne transfère rien.
  */
 function accept(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
-  _assertOn();
   const s = settings();
+  _assertAccess(userId, { s });
   // Échec qui CLÔT l'échange (exemplaire offert disparu) : validé, puis signalé hors transaction.
   let closed = null;
   expireTrades(nowMs);
   const res = db.runTransaction(() => {
     const tr = _pendingFor(tradeId, userId, 'to', version);
+    _assertAccess(tr.from_user, { peer: true, s });
     _assertEligible(tr.from_user, 'L\'auteur', nowMs);
     _assertEligible(tr.to_user, 'Vous', nowMs);
     const since = _iso(nowMs - 86_400_000);
@@ -531,13 +622,13 @@ function accept(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
     }
     const offered = conn().prepare('SELECT * FROM souvenir_copies WHERE id = ?').get(tr.offer_copy_id);
     if (!offered || offered.user_id !== tr.from_user || offered.trade_id !== tr.id) {
-      _release(tr.id, tr.from_user); _setStatus(tr, 'failed', nowMs);
+      _release(tr.id, tr.from_user); _setStatus(tr, 'failed', nowMs); _notice(tr.from_user, tr.id, 'failed');
       closed = new SouvenirError(409, 'L\'exemplaire offert n\'est plus disponible : échange annulé.', 'offer_gone');
       return null;
     }
     const fromInv = inventory(tr.from_user).items[`${tr.offer_event}/${tr.offer_item}`];
     if (!fromInv || fromInv.qty < 2) {
-      _release(tr.id, tr.from_user); _setStatus(tr, 'failed', nowMs);
+      _release(tr.id, tr.from_user); _setStatus(tr, 'failed', nowMs); _notice(tr.from_user, tr.id, 'failed');
       closed = new SouvenirError(409, 'Inventaire incohérent : échange annulé.', 'inconsistent');
       return null;
     }
@@ -553,6 +644,7 @@ function accept(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
     _copyLog(offered.id, 'transfer', { from: tr.from_user, to: tr.to_user, tradeId: tr.id });
     _copyLog(mine.id, 'transfer', { from: tr.to_user, to: tr.from_user, tradeId: tr.id });
     _bump(tr.from_user); _bump(tr.to_user);
+    _notice(tr.from_user, tr.id, 'accepted');
     try { db.logUserEvent(tr.from_user, 'souvenir_trade_completed', { tradeId: tr.id }); db.logUserEvent(tr.to_user, 'souvenir_trade_completed', { tradeId: tr.id }); } catch (_) { /* journal facultatif */ }
     return _tradeView(_get(tr.id), userId);
   });
@@ -562,18 +654,20 @@ function accept(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
 
 /** Refus (destinataire) ou annulation (auteur) : libère l'exemplaire réservé. */
 function decline(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
+  _assertAccess(userId);
   expireTrades(nowMs);
   return db.runTransaction(() => {
     const tr = _pendingFor(tradeId, userId, 'to', version);
-    _release(tr.id, tr.from_user); _setStatus(tr, 'declined', nowMs);
+    _release(tr.id, tr.from_user); _setStatus(tr, 'declined', nowMs); _notice(tr.from_user, tr.id, 'declined');
     return _tradeView(_get(tr.id), userId);
   });
 }
 function cancel(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
+  _assertAccess(userId);
   expireTrades(nowMs);
   return db.runTransaction(() => {
     const tr = _pendingFor(tradeId, userId, 'from', version);
-    _release(tr.id, tr.from_user); _setStatus(tr, 'cancelled', nowMs);
+    _release(tr.id, tr.from_user); _setStatus(tr, 'cancelled', nowMs); _notice(tr.to_user, tr.id, 'cancelled');
     return _tradeView(_get(tr.id), userId);
   });
 }
@@ -581,9 +675,16 @@ function cancel(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
 /**
  * Contre-proposition du destinataire : l'échange initial est clos (`countered`, exemplaire libéré) et
  * une nouvelle proposition part dans l'autre sens — il offre le souvenir demandé, contre `want`.
+ * Tout ou rien : si la nouvelle proposition est refusée (pas de double libre…), l'échange initial reste en attente.
+ * Rejeu (même `requestId`) : la contre-proposition déjà créée est renvoyée.
  */
 function counter(userId, tradeId, { want, version = null, requestId = null } = {}, { nowMs = Date.now() } = {}) {
-  _assertOn();
+  _assertAccess(userId);
+  const rid = requestId == null ? null : String(requestId).slice(0, 64);
+  if (rid) {
+    const prev = conn().prepare('SELECT * FROM souvenir_trades WHERE from_user = ? AND request_id = ? AND parent_id = ?').get(userId, rid, Number(tradeId));
+    if (prev) return _tradeView(prev, userId);
+  }
   expireTrades(nowMs);
   return db.runTransaction(() => {
     const tr = _pendingFor(tradeId, userId, 'to', version);
@@ -591,13 +692,105 @@ function counter(userId, tradeId, { want, version = null, requestId = null } = {
     if (!author) throw new SouvenirError(404, 'Joueur introuvable.', 'no_user');
     _release(tr.id, tr.from_user); _setStatus(tr, 'countered', nowMs);
     return propose(userId, { to: author.username, offer: { eventId: tr.want_event, itemId: tr.want_item },
-      want: want ?? { eventId: tr.offer_event, itemId: tr.offer_item }, requestId, parentId: tr.id }, { nowMs });
+      want: want ?? { eventId: tr.offer_event, itemId: tr.offer_item }, requestId: rid, parentId: tr.id }, { nowMs });
   });
 }
 
-function listTrades(userId, { nowMs = Date.now() } = {}) {
+function listTrades(userId, { nowMs = Date.now(), limit = 50 } = {}) {
   expireTrades(nowMs);
-  return conn().prepare('SELECT * FROM souvenir_trades WHERE from_user = ? OR to_user = ? ORDER BY id DESC LIMIT 50').all(userId, userId).map(tr => _tradeView(tr, userId));
+  const cache = new Map();
+  return conn().prepare('SELECT * FROM souvenir_trades WHERE from_user = ? OR to_user = ? ORDER BY id DESC LIMIT ?')
+    .all(userId, userId, Math.max(1, Math.min(100, limit))).map(tr => _tradeView(tr, userId, cache));
+}
+
+/** Notifications d'échanges non confirmées (plus anciennes d'abord), avec l'échange concerné. */
+function notices(userId, { limit = 20 } = {}) {
+  const cache = new Map();
+  return conn().prepare('SELECT * FROM souvenir_trade_notices WHERE user_id = ? AND seen_at IS NULL ORDER BY id LIMIT ?').all(userId, limit).map(n => {
+    const tr = _get(n.trade_id);
+    return { id: n.id, kind: n.kind, at: n.created_at, trade: tr ? _tradeView(tr, userId, cache) : null };
+  });
+}
+/** Le client a affiché les notifications (toast + historique #26) : jusqu'à `upToId` compris (toutes si absent). */
+function markNoticesSeen(userId, upToId = null) {
+  const at = _iso(Date.now());
+  const r = upToId == null
+    ? conn().prepare('UPDATE souvenir_trade_notices SET seen_at = ? WHERE user_id = ? AND seen_at IS NULL').run(at, userId)
+    : conn().prepare('UPDATE souvenir_trade_notices SET seen_at = ? WHERE user_id = ? AND seen_at IS NULL AND id <= ?').run(at, userId, Number(upToId) || 0);
+  return r.changes;
+}
+
+/** Doubles échangeables d'un joueur (types d'événements mensuels publics, quantité − 1 − réservés ≥ 1), décrits. */
+function tradeableCards(userId, cache = new Map()) {
+  const out = [];
+  for (const it of Object.values(inventory(userId).items)) {
+    if (it.tradeable < 1) continue;
+    const info = typeInfo(it.eventId, it.itemId, cache);
+    if (!info.tradable) continue;
+    out.push({ ...info, qty: it.qty, tradeable: it.tradeable, reserved: it.reserved });
+  }
+  return out.sort((a, b) => (a.month || '').localeCompare(b.month || '') || a.itemId.localeCompare(b.itemId));
+}
+
+/**
+ * Vue joueur de l'onglet « Échanges » : accès, conditions, limites, mes doubles (y compris réservés), échanges
+ * reçus/envoyés en attente, historique, notifications non lues. 403 si le compte n'a pas accès.
+ */
+function playerView(userId, { nowMs = Date.now() } = {}) {
+  const s = settings();
+  const access = _assertAccess(userId, { s });
+  const cache = new Map();
+  const trades = listTrades(userId, { nowMs });
+  const my = [];
+  for (const it of Object.values(inventory(userId).items)) {
+    if (it.qty < 2) continue;
+    const info = typeInfo(it.eventId, it.itemId, cache);
+    if (!info.tradable) continue;
+    my.push({ ...info, qty: it.qty, tradeable: it.tradeable, reserved: it.reserved });
+  }
+  const since = _iso(nowMs - 86_400_000);
+  const done24h = conn().prepare("SELECT COUNT(*) AS n FROM souvenir_trades WHERE status = 'completed' AND (from_user = ? OR to_user = ?) AND updated_at > ?").get(userId, userId, since).n;
+  return {
+    access: { public: access.public, reason: access.reason },
+    eligibility: eligibility(userId, nowMs),
+    limits: { ttlHours: s.trade_ttl_hours, dailyMax: s.trade_daily_max, maxPending: s.trade_max_pending, done24h,
+      pendingSent: trades.filter(t => t.status === 'pending' && t.mine).length },
+    myCards: my.sort((a, b) => (a.month || '').localeCompare(b.month || '') || a.itemId.localeCompare(b.itemId)),
+    trades,
+    notices: notices(userId),
+  };
+}
+
+/**
+ * Recherche d'un joueur par début de pseudo (2 caractères au moins), parmi les comptes qui ont accès aux échanges.
+ * Ne renvoie que le pseudo, s'il peut échanger (sans le détail des conditions) et son nombre de doubles échangeables.
+ */
+function searchPlayers(viewerId, q, { nowMs = Date.now() } = {}) {
+  const s = settings();
+  _assertAccess(viewerId, { s });
+  const needle = String(q ?? '').trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24);
+  if (needle.length < 2) return { players: [] };
+  const like = `${needle.replace(/[\\%_]/g, c => `\\${c}`)}%`;
+  const rows = conn().prepare("SELECT id, username FROM users WHERE username LIKE ? ESCAPE '\\' AND id <> ? ORDER BY length(username), username LIMIT 30").all(like, viewerId);
+  const players = [];
+  for (const u of rows) {
+    if (!tradeAccess(u.id, s).allowed) continue;
+    const cards = tradeableCards(u.id);
+    players.push({ username: u.username, canTrade: eligibility(u.id, nowMs).ok, tradeable: cards.reduce((n, c) => n + c.tradeable, 0), types: cards.length });
+    if (players.length >= 8) break;
+  }
+  return { players };
+}
+
+/** Doubles échangeables d'un joueur précis (pseudo exact), avec ce que le demandeur possède déjà de chaque type. */
+function playerCards(viewerId, username, { nowMs = Date.now() } = {}) {
+  const s = settings();
+  _assertAccess(viewerId, { s });
+  const u = conn().prepare('SELECT id, username FROM users WHERE username = ?').get(String(username ?? '').trim().toLowerCase());
+  if (!u || u.id === viewerId || !tradeAccess(u.id, s).allowed) throw new SouvenirError(404, 'Joueur introuvable.', 'no_user');
+  const mine = inventory(viewerId).items;
+  const cards = tradeableCards(u.id).map(c => ({ ...c, iHave: mine[`${c.eventId}/${c.itemId}`]?.qty ?? 0 }));
+  return { username: u.username, canTrade: eligibility(u.id, nowMs).ok, cards };
 }
 
 /**
@@ -618,8 +811,45 @@ function adminRollback(tradeId, { reason = '', nowMs = Date.now() } = {}) {
     _copyLog(tr.want_copy_id, 'rollback', { from: tr.from_user, to: tr.to_user, tradeId: tr.id, details: { reason: String(reason).slice(0, 200) } });
     _bump(tr.from_user); _bump(tr.to_user);
     _adminLog('rollback', { tradeId: tr.id, reason: String(reason).slice(0, 200) });
+    _notice(tr.from_user, tr.id, 'rolled_back'); _notice(tr.to_user, tr.id, 'rolled_back');
     return { trade: _tradeView(_get(tr.id), null) };
   });
+}
+
+/** Surveillance admin des échanges : derniers échanges (tous statuts), compteurs 24 h / 7 j, accès avant-première. */
+function adminTrades({ status = null, limit = 50, nowMs = Date.now() } = {}) {
+  const c = conn();
+  const lim = Math.max(1, Math.min(200, Number(limit) || 50));
+  const rows = status ? c.prepare('SELECT * FROM souvenir_trades WHERE status = ? ORDER BY id DESC LIMIT ?').all(String(status), lim)
+    : c.prepare('SELECT * FROM souvenir_trades ORDER BY id DESC LIMIT ?').all(lim);
+  const cache = new Map();
+  const by = (sql, ...a) => Object.fromEntries(c.prepare(sql).all(...a).map(r => [r.status, r.n]));
+  let preview = null;
+  try {
+    const p = require('./previews').settings(PREVIEW_KEY);
+    const names = ids => ids.map(id => _user(id)?.username ?? `#${id}`);
+    preview = { mode: p.mode, privateIds: p.privateIds, pilotIds: p.pilotIds, privateNames: names(p.privateIds), pilotNames: names(p.pilotIds) };
+  } catch (_) { preview = null; }
+  const s = settings();
+  return {
+    settings: s,
+    preview,
+    eligibleAccounts: (() => { try { return c.prepare('SELECT id FROM users ORDER BY id LIMIT 5000').all().filter(u => eligibility(u.id, nowMs).ok).length; } catch (_) { return null; } })(),
+    accounts: c.prepare('SELECT COUNT(*) AS n FROM users').get().n,
+    holders: c.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM souvenir_copies').get().n,
+    counts: { last24h: by('SELECT status, COUNT(*) AS n FROM souvenir_trades WHERE updated_at > ? GROUP BY status', _iso(nowMs - 86_400_000)),
+      last7d: by('SELECT status, COUNT(*) AS n FROM souvenir_trades WHERE updated_at > ? GROUP BY status', _iso(nowMs - 7 * 86_400_000)),
+      total: by('SELECT status, COUNT(*) AS n FROM souvenir_trades GROUP BY status') },
+    trades: rows.map(tr => {
+      const v = _tradeView(tr, null, cache);
+      return { id: v.id, status: v.status, from: v.from, to: v.to, fromId: tr.from_user, toId: tr.to_user,
+        offer: `${v.offer.eventId}/${v.offer.itemId}`, offerName: v.offer.names?.fr ?? v.offer.itemId,
+        want: `${v.want.eventId}/${v.want.itemId}`, wantName: v.want.names?.fr ?? v.want.itemId,
+        offerCopyId: tr.offer_copy_id, wantCopyId: tr.want_copy_id, parentId: tr.parent_id,
+        createdAt: tr.created_at, updatedAt: tr.updated_at, expiresAt: tr.expires_at };
+    }),
+    log: c.prepare("SELECT id, at, copy_id, action, from_user, to_user, trade_id FROM souvenir_copy_log WHERE action IN ('reserve','release','transfer','rollback','release_orphan') ORDER BY id DESC LIMIT 40").all(),
+  };
 }
 
 // ── Contrôles et vue admin ────────────────────────────────────────────────────
@@ -750,7 +980,8 @@ module.exports = {
   OWNER_DECISIONS, applyOwnerDecisions, defaultRule,
   init, settings, updateSettings, duplicatesEnabled, tradesEnabled,
   listRules, setRule, dupPlanFor, mintDuplicate, extraTypes,
-  inventory, inventoryVersion, quantities, eligibility,
-  propose, accept, decline, cancel, counter, listTrades, expireTrades, adminRollback,
+  inventory, inventoryVersion, quantities, eligibility, tradeAccess, typeInfo, PREVIEW_KEY,
+  propose, accept, decline, cancel, counter, listTrades, expireTrades, adminRollback, adminTrades,
+  notices, markNoticesSeen, tradeableCards, playerView, searchPlayers, playerCards,
   audit, adminView, simulateDuplicates,
 };

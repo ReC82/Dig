@@ -75,6 +75,17 @@ const FEATURES = {
     ownEntry: true,
     description: 'Le joueur vend volontairement des matériaux de son inventaire au jeu (barème 🎅 Monuments → 💰 Revente). Exige aussi l\'inventaire. Pièces RÉELLES seulement si inventaire ET vente sont publics ; sinon ventes de TEST sans pièce.',
   },
+  // #93 : échanges de souvenirs mensuels entre joueurs (GO du propriétaire du 17/12/2026). Recette privée à deux comptes
+  // AVANT l'ouverture publique (réglage séparé « trades_enabled », admin ✨ Micro-bonus → 🔄 Échanges). Exception à la
+  // règle du bac à sable : en private/pilot, les échanges sont RÉELS (moteur #93, vrais doubles), mais seulement entre
+  // comptes listés des deux côtés ; chaque échange conclu peut être annulé par l'admin (retour arrière).
+  souvenir_trades: {
+    label: 'Échanges de souvenirs entre joueurs',
+    ticket: 93,
+    items: 'none',
+    ownEntry: true,
+    description: 'Onglet Collection → 🔄 Échanges : doubles des souvenirs mensuels, 1 contre 1. Privé/pilote : échanges RÉELS entre comptes listés seulement (pas de bac à sable) ; public = interrupteur « Échanges ouverts à tous » de la carte 🔄 Échanges (Micro-bonus).',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

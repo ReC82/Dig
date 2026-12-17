@@ -3948,6 +3948,30 @@
       <p class="muted" style="font-size:0.8rem" id="sd-audit"></p>
       <p id="sd-msg" class="hidden"></p>
     </div>
+    <!-- #93, GO du propriétaire du 17/12 : échanges de souvenirs mensuels entre joueurs (recette privée, puis ouverture publique distincte). -->
+    <div class="overview-card" id="st-card">
+      <h3 class="overview-card-title">🔄 Échanges de souvenirs entre joueurs</h3>
+      <p id="st-status" class="contest-banner"></p>
+      <p><button class="btn btn-danger" id="btn-st-stop" type="button">…</button> <span class="muted" style="font-size:0.8rem">Arrêt d'urgence : bloque TOUT échange (public et avant-première) et ferme les propositions en attente — les doubles réservés reviennent libres chez leur propriétaire, rien n'est supprimé. Reprendre demande une confirmation.</span></p>
+      <p><button class="btn btn-outline" id="btn-st-public" type="button">…</button> <span class="muted" style="font-size:0.8rem">Ouverture à TOUS les joueurs : seulement après la recette privée et le GO écrit du propriétaire (tape « GO »). Recette privée : rubrique 🧪 Avant-premières → « Échanges de souvenirs » en privé/pilote avec les comptes de test.</span></p>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Ancienneté du compte (jours)<br><input type="number" id="st-days" min="0" max="365" step="1" style="width:6em"></label>
+        <label>Blocs validés minés<br><input type="number" id="st-blocks" min="0" max="1000000" step="1" style="width:8em"></label>
+        <label>Échanges conclus / 24 h<br><input type="number" id="st-daily" min="1" max="100" step="1" style="width:6em"></label>
+        <label>Propositions en attente<br><input type="number" id="st-pending" min="1" max="50" step="1" style="width:6em"></label>
+        <label>Durée d'une proposition (h)<br><input type="number" id="st-ttl" min="1" max="336" step="1" style="width:6em"></label>
+        <button class="btn" id="btn-st-save" type="button">Enregistrer les conditions</button>
+      </div>
+      <p class="muted" style="font-size:0.8rem" id="st-rules"></p>
+      <p class="muted" style="font-size:0.8rem" id="st-counts"></p>
+      <details class="mb-fold" id="st-list-box" open><summary>📋 Derniers échanges (audit) — retour arrière possible sur un échange conclu</summary>
+        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Statut</th><th>De</th><th>À</th><th>Offert</th><th>Demandé</th><th>Créé</th><th>Mis à jour</th><th></th></tr></thead><tbody id="st-trades"></tbody></table></div>
+      </details>
+      <details class="mb-fold" id="st-log-box"><summary>🧾 Journal des exemplaires (réservation, libération, transfert, retour arrière)</summary>
+        <div style="overflow-x:auto"><table><thead><tr><th>Date (UTC)</th><th>Exemplaire</th><th>Action</th><th>De</th><th>À</th><th>Échange</th></tr></thead><tbody id="st-log"></tbody></table></div>
+      </details>
+      <p id="st-msg" class="hidden"></p>
+    </div>
     <!-- #100 : trophée de collection hebdomadaire complète (7/7) — attribution unique, bonus permanent, fragments. -->
     <div class="overview-card" id="wt-card">
       <h3 class="overview-card-title">🏆 Trophées de collection hebdomadaire complète (7/7)</h3>
@@ -4435,5 +4459,6 @@
 <script src="vip-admin.js"></script>
 <script src="monuments-admin.js"></script>
 <script src="material-sale-admin.js"></script>
+<script src="souvenir-trades-admin.js"></script>
 </body>
 </html>
