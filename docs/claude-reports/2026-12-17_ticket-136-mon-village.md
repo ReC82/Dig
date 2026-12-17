@@ -1,0 +1,111 @@
+# Ticket #136 — Mon village : MVP terrain personnel, placement et construction
+
+Lien : https://github.com/ReC82/Dig/issues/136 · branche `feature/136-mon-village`
+
+## 1. État réel (17/12/2026)
+
+**Déployé en production (SHA `3209ada`, 17/12 16:08 Bruxelles) et ACTIVÉ pour tous les joueurs inscrits** (décision du propriétaire du 17/12 11:41, appliquée une fois au démarrage) — en attente de recette. Drapeau `village` : **public** ; inventaire : public. Barème **provisoire**, réglable dans le panel.
+
+Base : GO de développement du propriétaire du 17/12 (corps du ticket) + compléments du même jour : aucun terrain gratuit et maison obligatoire (11:28), déploiement ET activation pour tous les testeurs inscrits après tests (11:41), mobile d'abord en portrait (11:44), agriculture à anticiper (12:35).
+
+## 2. Ce qui change pour les joueurs
+
+**Nouvel onglet 🏡 Village** (7ᵉ onglet de la barre du bas, affiché seulement si le serveur ouvre le village au compte ; invités : jamais).
+
+1. **Avant le terrain (aucun terrain gratuit)** : écran d'acquisition avec la recette, ce que le joueur possède, ce qui manque (✕ manque N / ✓), une barre de progression et le bouton « Acheter le terrain » (désactivé tant qu'il manque quelque chose). Achat explicite avec une étape de confirmation qui rappelle le coût.
+2. **Terrain acheté → maison obligatoire** : la carte s'ouvre sur la première parcelle (4×4) ; seul le bouton « 🏠 Construire la maison » est proposé. La maison (4×4) remplit la première parcelle ; aucune extension ni autre bâtiment avant elle (refus serveur aussi).
+3. **Maison construite → village développé** : parcelles voisines à acheter (➕, bord pointillé ; 🔒 pour les autres), coût progressif ; bouton « 🔨 Construire » → catalogue (Entrepôt 3×3, Atelier 3×3, Parcelle cultivable 2×2, Fontaine 2×2 ; Forge et Incubateur « Bientôt »). Bâtiments de test **sans effet de jeu** pour l'instant (dit dans la fiche).
+4. **Placement** : bâtiment fantôme vert (✓ « Emplacement libre ») ou rouge pointillé (✕ + croix sur les cases fautives + texte : occupé / hors de ton terrain / la maison reste sur ta première parcelle) — indication non chromatique. On le glisse au doigt, on tape une case, ou on utilise les flèches ; « Construire ici » / « Annuler ». Rien ne change sur le serveur avant la confirmation.
+5. **Déplacement gratuit** : appui long ≈ 1 s sur un bâtiment (annulé si le doigt bouge ou si un deuxième doigt arrive) ou menu accessible (tape le bâtiment → « ↔️ Déplacer »). Même aperçu, confirmation explicite.
+6. **Carte** : plein espace disponible ; un doigt = déplacer la vue, deux doigts = zoom centré sur le geste, tape = sélection ; PC : glisser à la souris, molette = zoom au curseur, clavier (flèches, + / −, Entrée, Échap). Boutons + / − / ⌖ recentrer / ⤢ vue globale, limites de caméra. `touch-action: none` seulement sur la carte (le reste du jeu défile normalement). Sur PC la vue occupe **toute la fenêtre** (pas le conteneur portrait du jeu) et la fiche devient un panneau latéral compact.
+7. Ressources en haut (🪙 💎 🔮) ; FR/EN/NL/ES ; village **permanent entre saisons** (les pièces dépensées sont celles de la saison en cours, les matériaux viennent de l'inventaire permanent #132).
+
+**Panel — 🎅 Monuments → carte « 🏡 Mon village »** : statut du drapeau et statistiques (villages, maisons, parcelles, bâtiments), réglages (taille de parcelle et grille **verrouillées** dès qu'un joueur a un terrain, parcelles max, progression du coût, durée de l'appui long), recettes texte `coins=5000; gems=0; fragments=0; pierre=40`, **catalogue éditable ligne par ligne + bouton « ＋ Ajouter un bâtiment »** (noms FR/EN/NL/ES, type, empreinte, maximum, statut active/soon/hidden, ordre, pictogramme, couleur, recette), dernières actions des joueurs, journal en ajout seul. Drapeau `village` dans 🧪 Avant-premières (OFF / privé / pilote / public).
+
+**Changelog joueur** : `server/content/changelog/2026-12-17-mon-village.json` (feature, major, inscrits, ouvre l'onglet Village), publié 10 min après la mise en service.
+
+## 3. Serveur et données
+
+- `server/village.js`, `server/villageRoutes.js`, géométrie partagée `public/js/villageGrid.js` (même code pour l'aperçu du navigateur et la décision du serveur).
+- Routes joueur : `GET /api/village`, `POST /api/village/land | parcel | build | move` ; admin : `GET/PUT /api/admin/village`, `PUT /api/admin/village/catalog/:id`.
+- **Une transaction SQLite par action** : main de jeu (#35, achats réels) → clé de requête (un renvoi rend le même résultat, sans second débit) → révision attendue (une vue périmée d'un autre appareil est refusée, l'état actuel est renvoyé) → étape (pas de maison sans terrain, rien d'autre sans maison) → placement (terrain possédé, collisions, maison dans la première parcelle) → **tout est vérifié avant le premier débit** → débit matériaux (`inventory_ledger` kind `village`) + pièces au centime (#113) + gemmes + fragments dans la sauvegarde (nouvelle révision ; registre de gemmes #49 débité aussi s'il est actif) → journal `village_ops` (ajout seul) + `user_events`. Toute erreur annule tout.
+- Tables **ajoutées** (aucune colonne existante modifiée) : `village_settings`, `village_catalog`, `village_plots`, `village_parcels`, `village_buildings` (colonnes `level` et `state` prêtes pour les améliorations et les cultures), `village_ops`, `village_audit`.
+- **Bac à sable** (drapeau privé/pilote) : stock de TEST, aucune pièce/gemme/fragment lu ni débité, jamais converti en réel ; réinitialisation par 🧪 Avant-premières.
+- **Décision du propriétaire appliquée une fois** (`issue136-village-beta-public-2026-12-17`, `admin_config_decisions`) : drapeau `village` → public au démarrage, **seulement s'il n'a jamais été touché dans le panel**.
+
+## 4. Barème PROVISOIRE (hypothèses, réglables dans le panel)
+
+Audit rapide de l'économie réelle (copie de production en lecture, agrégats anonymes) : l'inventaire permanent n'est public que depuis le 16/12 (un seul joueur a déjà du stock, 68 matériaux) ; sur l'historique des blocs validés, la pierre, le grès, le granite, le charbon et le fer dominent (≈ 75 % des matériaux). Le rapport #134 estime 285 à 680 matériaux par semaine selon le profil (#129). D'où : **accès initial en pièces + matériaux courants, aucune gemme ni fragment**.
+
+| Recette | Pièces | Matériaux | Gemmes / fragments |
+|---|---|---|---|
+| Terrain initial | 5 000 | 40 pierre · 25 grès · 10 charbon | 0 |
+| Maison principale 4×4 | 8 000 | 60 pierre · 30 granite · 15 minerai de fer | 0 |
+| 1ʳᵉ extension 4×4 (puis ×1,5 à chaque extension) | 8 000 | 40 pierre · 20 grès · 15 granite | 0 |
+| Entrepôt 3×3 (max 2) | 4 000 | 30 pierre · 20 grès · 5 fer | 0 |
+| Atelier 3×3 (max 1) | 5 000 | 25 granite · 10 charbon · 5 fer | 0 |
+| Parcelle cultivable 2×2 (max 4) | 1 500 | 10 terre meuble · 5 argile | 0 |
+| Fontaine 2×2 (max 3) | 2 000 | 20 pierre · 2 quartz | 0 |
+| Forge / Incubateur (« Bientôt ») | 10 000 / 12 000 | granite, fer, charbon / quartz, obsidienne | incubateur : 2 fragments |
+
+Ordre de grandeur : terrain + maison ≈ 13 000 pièces et ≈ 180 matériaux courants, soit environ 2 à 4 jours d'un joueur régulier depuis l'ouverture de l'inventaire ; 9 parcelles max (grille 7×7 de parcelles 4×4).
+
+## 5. SHA, procédure de test
+
+- Commits : `ab476ba` (serveur), `14da190` (interface, panel, changelog) sur `feature/136-mon-village` ; intégration `develop` : `3209ada` (= SHA déployé ; arbre identique à la branche testée).
+- `npm test` dont `test/village-136.test.js` (12 tests) : géométrie ; étapes et contournement par l'API ; achat atomique (pièces au centime, matériaux, journal) ; refus sans effet ; idempotence ; maison obligatoire et sur la première parcelle ; extensions adjacentes au coût ×1,5 ; collisions, maximum ; déplacement gratuit, révision périmée refusée, position inchangée ; recettes avec gemmes/fragments (débit exact, jamais négatif) ; bac à sable sans monnaie + reset ; **persistance après remise à zéro de la sauvegarde (nouvelle saison)** ; panel (verrous) ; décision unique ; **HTTP réel : 6 achats de terrain concurrents → 1 seul débit, même clé ×5 → 1 débit, 5 constructions concurrentes au même endroit → 1 seule**, OFF → 404 sans perte ; textes FR/EN/NL/ES complets.
+
+## 6. Vérifications, limites, impact sur les données
+
+- Tests locaux : `npm test` **1523/1523** sur la branche (sans fichier de clé IA, `HOME=$(mktemp -d)`), puis **1523/1523 sur le SHA exact `3209ada`** dans la release, sans clé IA.
+- GitHub Actions : branche `14da190` ✅ success (https://github.com/ReC82/Dig/actions/runs/50081634091) ; `develop` `3209ada` ✅ success (https://github.com/ReC82/Dig/actions/runs/50081650576) ; `main` `3209ada` : voir le commentaire du ticket.
+- Copie de la production démarrée avec la release (port 3122) : `/health` OK, version `1.0.0+3209ada`, décision appliquée une fois (drapeau `village` public), 7 types au catalogue ; **empreintes identiques** avant/après (users, user_saves, season_rankings, seasons, leagues, player_click_tracking, inventory_stock) ; `quick_check` ok ; copie supprimée.
+
+Navigateur (Chromium headless, serveur de test port 3101, base de test) : portrait **320×640, 360×740, 390×844, 430×932** (tactile, DPR 2) et PC **1280×900, 1920×1080** ; parcours complet au doigt sur 390×844 : écran d'acquisition (manque affiché, bouton désactivé) → confirmation → terrain acheté (pièces 60 000 → 55 000) → maison placée et construite → tape sur une parcelle voisine → fiche + achat → **pincement** (zoom ×1,3 → ×4, centré) → **glisser** un doigt (vue déplacée, aucune sélection) → catalogue → Entrepôt placé et construit → **appui long 1,25 s** = mode déplacement ; appui long **avec mouvement = annulé** ; flèche « Bas » + « Déplacer ici » = déplacé, gratuit → rotation paysage 844×390 puis portrait sans perte ; aucune erreur JavaScript ; aucun débordement horizontal ; 7 onglets lisibles à 320 px ; NL et ES vérifiés à l'écran.
+
+Limites (MVP, documentées) :
+- Bâtiments sans effet de jeu ; pas de rotation, de démolition, d'amélioration ni de revente de bâtiment (colonnes `level`/`state` prêtes).
+- Visuels : formes « low poly » dessinées (toit à 4 pans ombrés) + pictogramme ; aucune image générée, aucune dépense.
+- Agriculture : type `farm` (« Parcelle cultivable ») et colonnes prêtes ; graines, croissance hors ligne et récolte = chantier dédié.
+- Supprimer un compte de test (#90) laisse ses lignes de village orphelines (comme l'inventaire #132) ; le bouton « réinitialiser ma partie » ne touche pas au village (permanent).
+- Le clavier déplace la vue par pas ; la sélection clavier vise le centre de l'écran (alternative accessible : boutons et fiches).
+
+Données joueurs : **ajout seul** ; seule une action confirmée par le joueur débite son stock et sa sauvegarde.
+
+## 7. Déploiement et test fonctionnel
+
+- SHA déployé : **`3209ada`** (avance rapide de `main` `f31eaea` → `3209ada`, inclut aussi l'outil d'étude #132 `61388d6` déjà intégré, sans effet sur le jeu), `scripts/deploy.sh` de la release : sauvegarde vérifiée `~/backups/dig/dig-20261217-160842-pre-deploy-3209ada.sqlite`, santé et version OK.
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+3209ada` ; journal sans erreur ; décision `issue136-village-beta-public-2026-12-17` appliquée (drapeau `village` public) ; `quick_check` ok ; empreintes joueurs **identiques** à la sauvegarde pré-déploiement ; visiteur non connecté en production (390×844 et 1280×900) : aucun onglet Village, `GET /api/village` → 401, aucune erreur JavaScript. Aucun achat fait sur un compte réel (laissé à la recette).
+- Retour arrière : 🧪 Avant-premières → `village` OFF (immédiat, sans redéploiement ; villages conservés en base) ; ou code : `git -C /home/ubuntu/Dig reset --keep f31eaea` + redémarrage (les tables ajoutées restent inertes).
+
+**Test à faire en jeu (propriétaire, téléphone en portrait puis PC)** :
+1. Onglet **🏡 Village** (7ᵉ onglet). Sans assez de ressources : lignes ✕ « manque N », bouton gris. Avec : « Acheter le terrain » → la confirmation rappelle le coût → « Confirmer ». Attendu : pièces −5 000, matériaux débités (Collection → 🎒 Inventaire), carte avec une parcelle verte.
+2. « 🏠 Construire la maison » → aperçu vert ✓ → « Construire ici ». Attendu : maison sur la parcelle, coût débité une fois.
+3. Toucher une parcelle ➕ voisine → fiche avec recette → acheter. Puis « 🔨 Construire » → Entrepôt → glisser le fantôme : vert ✓ sur l'herbe, rouge ✕ sur la maison ou hors terrain → « Construire ici ».
+4. Appui long ≈ 1 s sur l'Entrepôt → mode déplacement → déplacer → « Déplacer ici » (gratuit). Essayer pincer / glisser / molette (PC).
+5. Ouvrir le village sur un second appareil, déplacer un bâtiment sur l'un puis confirmer un déplacement sur l'autre : message « Ton village a changé sur un autre appareil : vue actualisée », rien d'écrasé.
+6. Panel 🎅 Monuments → 🏡 Mon village : vos actions apparaissent ; modifier une recette ; « ＋ Ajouter un bâtiment ».
+7. Retour arrière : 🧪 Avant-premières → `village` OFF (l'onglet disparaît après rechargement, le village reste en base).
+
+Classement : **Après lancement** (nouvelle boucle de jeu, non bloquante pour le MVP public).
+
+## 8. Choix techniques faits seul
+
+- Géométrie partagée navigateur/serveur (un seul moteur de règles, pas deux implémentations).
+- Grille 7×7 de parcelles 4×4, première parcelle au centre (extensions dans toutes les directions) ; un bâtiment peut chevaucher deux parcelles possédées.
+- Vue plein écran au-dessus du jeu (pas le conteneur portrait) pour exploiter la largeur du PC ; rendu Canvas 2D à la demande (aucune boucle), parcelles hors écran non dessinées.
+- Révision du village (`expectRev`) : une confirmation venue d'une vue périmée est refusée au lieu d'écraser.
+- Déplacement sans « main de jeu » (gratuit, ne touche pas la sauvegarde) ; achats avec main de jeu, comme la revente #134.
+- Drapeau `village` dans le cadre #131 (même panel, même garde « GO », bac à sable et reset déjà testés).
+
+## 9. Décisions demandées au propriétaire (aucune bloquante)
+
+1. **Barème** (section 4) : garder pendant la bêta (recommandé, réglable dans le panel) ou ajuster après l'audit #129.
+2. **Dimensions** : parcelles 4×4, grille 7×7, 9 parcelles max par joueur — garder (recommandé) ou changer **avant** que des joueurs achètent (la géométrie se verrouille ensuite).
+3. **Suite** : quel bâtiment reçoit le premier effet de jeu (proposition : Entrepôt = rangement/affichage, Atelier = futur artisanat) et quand ouvrir le chantier agriculture.
+
+## 10. Reste à faire
+
+- Effets des bâtiments, améliorations (niveaux), décorations cosmétiques, visites sans pillage, prestige.
+- Chantier agriculture (graines, croissance hors ligne, récolte, nourriture).
+- Images IA des bâtiments (une à la fois, sous validation et budget du propriétaire) — aucune dépense faite.
