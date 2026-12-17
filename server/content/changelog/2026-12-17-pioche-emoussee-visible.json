@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-17-pioche-emoussee-visible",
+  "ticket": 145,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🛠️",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Pioche émoussée : la recharge se voit enfin",
+    "en": "Blunt pickaxe: you can now see it recharge",
+    "nl": "Bot houweel: je ziet het nu opladen",
+    "es": "Pico desafilado: ahora ves cómo se recarga"
+  },
+  "summaries": {
+    "fr": "Le problème du compte à rebours qui semblait figé quand ta pioche est émoussée est corrigé. Tu vois maintenant ta réserve réelle, la prochaine charge et le temps exact avant la puissance normale, avec un bouton pour recharger en pièces.",
+    "en": "The problem where the countdown seemed frozen while your pickaxe is blunt is fixed. You now see your real reserve, the next charge and the exact time until full power, with a button to recharge with coins.",
+    "nl": "Het probleem waarbij de aftelling leek vast te staan als je houweel bot is, is opgelost. Je ziet nu je echte reserve, de volgende lading en de exacte tijd tot volle kracht, met een knop om op te laden met munten.",
+    "es": "Se ha corregido el problema de la cuenta atrás que parecía congelada con el pico desafilado. Ahora ves tu reserva real, la siguiente carga y el tiempo exacto hasta la potencia normal, con un botón para recargar con monedas."
+  }
+}

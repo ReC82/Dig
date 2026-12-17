@@ -51,6 +51,11 @@ const Save = {
    * @param {number} [lastSaveTime]  horodatage à enregistrer (par défaut : maintenant)
    */
   serialize(lastSaveTime = Date.now()) {
+    // Pioche à charges (#145) : réserve recalculée à l'instant de la sauvegarde. Sans cela, un onglet en
+    // arrière-plan (minuteries ralenties) envoyait une réserve datée de plusieurs minutes, et le contrôle
+    // serveur voyait ensuite la recharge « rattrapée » d'un coup (faux écarts fast_regen). Aucun gain :
+    // même formule, même horodatage `at`.
+    if (typeof PickaxeCharges !== 'undefined') PickaxeCharges.sync();
     return {
       saveVersion:  this.SAVE_VERSION,
       lastSaveTime,

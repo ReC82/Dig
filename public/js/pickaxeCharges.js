@@ -124,6 +124,39 @@ const PickaxeCharges = {
     return Math.max(0, (this.resumeAt() - p.charges) * this.regenSeconds() * 1000);
   },
 
+  /**
+   * Millisecondes avant la prochaine charge entière (#145 : rend la recharge visible, y compris en panne).
+   * 0 si la réserve est pleine ou au-dessus du maximum (pas de recharge).
+   */
+  msUntilNextCharge(now = Date.now()) {
+    if (!this.isActive()) return 0;
+    this.sync(now);
+    const c = GameState.pickaxe.charges;
+    if (c >= this.capacity()) return 0;
+    const frac = c - Math.floor(c);
+    return Math.max(0, (1 - frac) * this.regenSeconds() * 1000);
+  },
+
+  /**
+   * État de la panne pour l'affichage (#145) : réserve réelle, seuil de reprise, part déjà rechargée vers
+   * ce seuil (0–1), prochaine charge et temps restant jusqu'à la puissance normale. null hors panne.
+   * @returns {{ charges: number, resumeAt: number, progress: number, nextMs: number, resumeMs: number } | null}
+   */
+  bluntStatus(now = Date.now()) {
+    if (!this.isActive()) return null;
+    this.sync(now);
+    const p = GameState.pickaxe;
+    if (!p.depleted) return null;
+    const resumeAt = this.resumeAt();
+    return {
+      charges: Math.max(0, p.charges),
+      resumeAt,
+      progress: Math.max(0, Math.min(1, p.charges / resumeAt)),
+      nextMs: this.msUntilNextCharge(now),
+      resumeMs: this.msUntilResume(now),
+    };
+  },
+
   /** Réserve au-dessus du maximum (surplus conservé après une baisse de la base), 0 sinon. */
   surplus(now = Date.now()) {
     if (!this.isActive()) return 0;
