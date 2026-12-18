@@ -4,6 +4,139 @@ Lien : https://github.com/ReC82/Dig/issues/144 · branche `feature/144-runes-tra
 
 ---
 
+# 18/12/2026 (midi) — Runes accessibles depuis le minage + prix ×10
+
+## 1. État réel
+
+**Déployé en production (SHA `95ffd82`, 18/12 12:58) — en attente de recette.** Branche
+`feature/144-runes-transmutation` (`903f4ff`), develop `95ffd82`. Sauvegarde vérifiée avant déploiement :
+`dig-20261218-125851-pre-deploy-95ffd82.sqlite`. Retour arrière du code : `git -C /home/ubuntu/Dig reset --keep 0c1064b`
++ redémarrage (aucune migration de schéma). Les prix ×10 restent réglables à tout moment dans le panel
+(🎅 Monuments → 🔮 Runes : coefficient 44 720 → 4 472 et plancher 250 → 25 pour revenir en arrière).
+
+Deux commentaires du propriétaire (18/12) traités :
+- 09:22 — « multiplier exactement par 10 les prix de vente de toutes les runes tarifées (Pierre 10k→100k, Diamant
+  1,1M→11M), une seule fois, conserver stocks et effets actifs, paramètres admin et tests, ne pas activer les runes
+  spéciales, déployer après tests #139 » ;
+- 10:50 — « GO UX : runes directement accessibles depuis l'écran de minage, comme les bombes » (icône ronde, compteur,
+  sélecteur compact, confirmation, icône grisée → rayon Runes, effet actif affiché sans remplacement possible, mobile/PC,
+  4 langues, tests stock/activation/multisession/retour minage).
+
+## 2. Ce qui change pour le joueur
+
+**Icône 🔮 à droite du bloc** (symétrique de l'icône 💣 à gauche), visible pour tout compte qui a accès aux runes :
+- **pastille** = nombre total de runes en stock ;
+- **sans rune** : icône grisée ; un toucher ouvre la **Boutique → 🔮 Runes** (le bouton 🛒 ramène au minage) ;
+- **avec des runes** : un toucher ouvre **un seul petit sélecteur** sous l'icône : chaque rune possédée (icône du
+  matériau, nom, ×quantité, bouton « Activer ») ; « Activer » remplace la ligne par une **confirmation compacte**
+  (« 10 prochains blocs en Pierre. Activer ? » · Activer · Annuler). Confirmer active la rune **sans quitter le minage** :
+  le sélecteur se ferme, toast « Rune Pierre active », bloc affiché intact transformé, pastille = 10 ;
+- **rune active** : icône entourée de violet, pastille = blocs restants ; le sélecteur affiche « Pierre · encore 7 / 10
+  blocs » + « Une seule rune à la fois » et **tous les boutons Activer sont désactivés** (aucune consommation par
+  erreur ; le serveur refuse de toute façon une 2e activation, 409 `already_active`) ;
+- le stock est **rechargé depuis le serveur à chaque ouverture** (achat ou activation faits sur un autre appareil) ;
+  Échap, ✕ ou un toucher ailleurs ferme le sélecteur ; lien « Boutique → Runes » en bas.
+- Textes FR/EN/NL/ES (tutoiement). Le compteur texte sous le bloc (« 🔮 Pierre · 7 ») reste.
+
+**Prix ×10 (décision unique `issue144-rune-prices-x10-2026-12-18`)** — exact pour chaque rune, constaté sur la copie de
+production puis en production (pièces) :
+
+| Rune | Avant | Après |
+|---|---:|---:|
+| Terre meuble | 4 500 | 45 000 |
+| Argile | 6 300 | 63 000 |
+| Pierre | 10 000 | 100 000 |
+| Grès | 13 000 | 130 000 |
+| Granite | 27 000 | 270 000 |
+| Charbon | 31 000 | 310 000 |
+| Obsidienne | 42 000 | 420 000 |
+| Minerai de fer | 47 000 | 470 000 |
+| Quartz | 56 000 | 560 000 |
+| Minerai d'or | 140 000 | 1 400 000 |
+| Minerai d'argent | 220 000 | 2 200 000 |
+| Minerai de platine | 310 000 | 3 100 000 |
+| Rubis | 510 000 | 5 100 000 |
+| Émeraude | 750 000 | 7 500 000 |
+| Saphir | 880 000 | 8 800 000 |
+| Améthyste | 1 000 000 | 10 000 000 |
+| Diamant | 1 100 000 | 11 000 000 |
+| (fer météorique, cristal ancien — **toujours désactivées**) | 1 500 000 / 1 900 000 | 15 000 000 / 19 000 000 |
+
+Runes déjà achetées (stocks) et effet actif en production : **inchangés** (vérifié avant/après). Achats passés au prix
+d'alors : inchangés.
+
+## 3. Changements techniques
+
+- `server/runes.js` : `scalePrices(factor)` — multiplie la courbe (coefficient 4 472 → 44 720) ou le % linéaire, le
+  plancher (25 → 250 pièces) et les prix propres du panel ; si un arrondi/plancher empêchait l'exact ×10, le prix exact
+  est fixé en prix propre (aucun cas en production : `fixed: []`). Nouvelle entrée `OWNER_DECISIONS` de type `scale`,
+  appliquée une fois au démarrage via `admin_config_decisions`, tracée dans `rune_audit`. L'activation des runes
+  (spéciales comprises) n'est jamais touchée.
+- `public/js/runes.js` : `renderQuick`, `onQuick`, `closeQuick`, `quickState`, `ownedTotal` + 10 textes × 4 langues.
+- `public/js/main.js` : rendu/placement de l'icône (`_placeRuneQuick`, à droite du bloc, recalé au redimensionnement),
+  ouverture, Échap / toucher ailleurs ; activation par le même chemin que la Boutique (`_activateRune` : sauvegarde,
+  main de jeu, bloc intact transformé).
+- `public/index.html` (`#rune-quick`, `#rune-pick`), `public/css/style.css` (icône violette, sélecteur ≥ 40 px tactiles).
+- Tests : `test/runes-144.test.js` (+2 : ×10 exact une fois, stock/effet/activation intacts, prix propre ×10 ; états de
+  l'icône stock/actif/grisé/fermé), `test/e2e/runes-144-quick.e2e.js` (nouveau parcours Chromium).
+- Changelog joueur : `server/content/changelog/2026-12-18-runes-acces-rapide.json` (feature, major, lien minage,
+  mentionne aussi la hausse ×10). Pas d'annonce Bientôt (la soonKey `runes` est déjà archivée depuis la livraison du 17/12).
+
+## 4. Tests et vérifications
+
+- Local : `npm test` **1665/1665** sur la branche et sur le **SHA exact `95ffd82`** (release, `HOME` temporaire sans clé IA).
+- `test/runes-144.test.js` 12/12 ; `node scripts/check-player-changelog.js` : 59 entrées valides.
+- e2e Chromium sur serveur de test (PC 1280×900 + mobile 390×844) : **51/51 OK** — prix 100 000 / 11 000 000 ; icône
+  grisée → Boutique → Runes → 🛒 retour au minage ; pastille 3 ; sélecteur Pierre ×2 / Charbon ×1 entièrement visible ;
+  Annuler ne consomme rien ; Confirmer active sans quitter le minage (bloc intact → Pierre, pastille 10, stock serveur 1) ;
+  rune active : boutons désactivés, 2e activation serveur 409 ; achat « autre appareil » visible à la réouverture ;
+  Échap / toucher ailleurs ferment ; aucun débordement ; aucune erreur console. Captures vérifiées.
+- GitHub Actions : branche `903f4ff` **success** (https://github.com/ReC82/Dig/actions/runs/50288391753),
+  develop `95ffd82` **success** (https://github.com/ReC82/Dig/actions/runs/50288407794).
+- Copie de production démarrée en `NODE_ENV=production` : décision ×10 appliquée (19 runes, toutes exactement ×10),
+  empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques,
+  stocks de runes et effet actif identiques ; copie supprimée.
+- Après déploiement : 2 domaines 200 + `1.0.0+95ffd82` ; journal sans erreur (décision appliquée une fois) ;
+  `quick_check` ok ; empreintes identiques à la sauvegarde pré-déploiement ; `runes.js` servi à jour ; Chromium
+  production PC/mobile sans erreur JS (icône masquée pour un visiteur invité, comme prévu).
+- Non vérifié : parcours avec un vrai compte en production (recette du propriétaire).
+
+## 5. Test fonctionnel à faire en jeu (propriétaire)
+
+1. Écran de minage : à droite du bloc, l'icône 🔮 ; pastille = tes runes en stock (ex. 14 Pierre + 7 Granite… si l'effet
+   Granite est fini). Sans rune : icône grise → touche → Boutique → Runes ; 🛒 ramène au minage.
+2. Boutique → Runes : Pierre affichée **100 000** pièces, Diamant **11 000 000** ; tes runes achetées sont toujours là.
+3. Touche 🔮 → sélecteur : matériau + ×quantité ; « Activer » → « 10 prochains blocs en Pierre. Activer ? » → Annuler
+   (rien consommé) puis Activer : toast, tu restes au minage, bloc intact → Pierre, pastille 10.
+4. Touche 🔮 pendant l'effet : « Pierre · encore x / 10 blocs », boutons Activer grisés.
+5. Mobile portrait et PC ; une autre langue (EN/NL/ES).
+
+Classement : **Après lancement** (confort et économie bêta).
+
+## 6. Choix techniques faits seul
+
+- Icône à **droite** du bloc (la bombe occupe la gauche) ; même taille/forme que 💣, couleur violette des runes, icône 🔮
+  déjà utilisée par le rayon Runes.
+- Sélecteur ancré sous l'icône, centré dans la zone de minage (largeur ≤ 340 px) plutôt qu'une fenêtre plein écran :
+  un seul niveau, pas de menus multiples.
+- Pastille en effet actif = **blocs restants** (l'information utile à ce moment-là) ; le stock reste visible dans le
+  sélecteur.
+- Hausse ×10 appliquée par la **courbe et le plancher** (et non par 19 prix figés) : les réglages du panel restent
+  vivants ; contrôle d'exactitude par rune avec repli en prix propre.
+- Une seule entrée de changelog (feature) qui mentionne aussi la hausse de prix, pour que les joueurs ne la découvrent
+  pas par surprise.
+
+## 7. Décisions demandées au propriétaire
+
+Aucune nouvelle décision nécessaire. Restent ouvertes (inchangées) : nom « Rune de transmutation » définitif ? Runes du
+fer météorique / cristal ancien : laisser désactivées (recommandé) ?
+
+## 8. Reste à faire
+
+- Atelier runique (#136) : étude seulement (voir plus bas), sur décision du propriétaire.
+
+---
+
 # 2e correction du 18/12/2026 — « aucun saphir, aucun autre minerai, même rare »
 
 ## 1. État réel
