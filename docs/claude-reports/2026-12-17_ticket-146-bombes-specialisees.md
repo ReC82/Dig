@@ -337,3 +337,10 @@ pu être interrompue. Aucun effet sur la production ni sur une base. À l'avenir
 
 Aucune nouvelle. Questions toujours ouvertes (section 8) : pièces du bloc bombardé (recommandé : aucune), noms provisoires,
 fer météorique / cristal ancien dans la Charge à gemmes (recommandé : non avant #129).
+
+### Nettoyage fin de ticket (storage-hygiene)
+
+**Nettoyage fin de ticket #146** : 2 élément(s) supprimé(s) (141.4 Mo) · libre 25.28 Go → 25.42 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-146-GSjhQy (12.3 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-146 (129.2 Mo) — branche `feature/146-bombes-specialisees` conservée sur origin.
+Serveurs de test (3101, 3122) arrêtés ; worktree de release supprimé.
