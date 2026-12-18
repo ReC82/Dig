@@ -235,3 +235,13 @@ Sur `user_events` / `daily_login_claims` (déjà disponibles) : joueurs actifs/j
 ## 12. Restant à réaliser
 
 Tout, après GO lot par lot (§8). Aucun travail en cours, aucune branche de code. Branche de ce document : `docs/142-activites-complementaires`.
+
+## 13. SHA, vérifications, déploiement
+
+- Branche `docs/142-activites-complementaires` (commit `2a6b5d8`) ; **`develop` = `19e9b42`** (fusion `--no-ff`).
+- Tests locaux : `npm test` sur `develop` fusionné, **sans fichier de clé IA** (`HOME` temporaire) : **1687/1687**. `node scripts/check-player-changelog.js` : 61 entrées valides.
+- GitHub Actions `develop` `19e9b42` (https://github.com/ReC82/Dig/actions/runs/50338332579) : **premier passage en échec** sur `economy-sim : espérance des coffres de la boutique = rollChest` (pièces 633,18 vs 612,5 attendu, écart 3,4 % > tolérance 3 %). Ce test tire 30 000 coffres avec `Math.random` : échec aléatoire, sans lien avec ce ticket (un fichier Markdown ajouté ; même code vert sur `78f9890`). Mesuré en local : 0 échec sur 40 répétitions. Job relancé : **succès** (même run, 2ᵉ tentative). Suggestion hors périmètre (à traiter dans #147/#49) : graine fixe ou tolérance élargie pour ce test.
+- **Déploiement : aucun** — documentation seule, rien ne change en jeu (un commit de documentation ne justifie pas un redéploiement). Production inchangée (`8942568`).
+- Changelog joueur : **aucun** (étude). Onglet Bientôt : **aucune annonce** (pistes non autorisées, aucun chantier).
+- Données joueurs : lecture seule d'une copie de la base (agrégats anonymes), copie supprimée ; aucune écriture.
+- **Test fonctionnel** : rien à tester en jeu. **À lire (15 min)** : sections 2 (diagnostic), 3 (principes), 4.2 (règle anti-blocage), 8 (ordre des lots) et 11 (8 décisions).
