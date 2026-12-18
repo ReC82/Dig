@@ -4,9 +4,9 @@ Lien : https://github.com/ReC82/Dig/issues/146 · Branche `feature/146-bombes-sp
 
 ## 1. État réel
 
-**Déployé en production (SHA 069fee3, 17/12/2026 23:39 Bruxelles) — retour de recette du 17/12 21:28 intégré (icône à côté du bloc, action directe) — en attente de recette**
+**Déployé en production (SHA 71d40ac, 18/12/2026 01:55 Bruxelles) — décision du propriétaire du 17/12 23:38 intégrée (icône toujours visible, maintien de 3 s, sans confirmation ni menu) — en attente de recette**
 
-(Première livraison : 2b7beb3, 17/12 20:55. Voir la section 10 pour la mise à jour.)
+(Livraisons précédentes : 2b7beb3, 17/12 20:55 ; 069fee3, 17/12 23:39. Voir les sections 10 et 11.)
 
 Classement : **Après lancement** (le propriétaire l'a classé P1 urgent : retirer des pièces du jeu et débloquer la progression. Ça ne bloque pas le MVP).
 
@@ -182,3 +182,90 @@ Les questions 1 à 3 de la section 8 restent ouvertes (pièces du bloc bombardé
 
 - Images dédiées aux bombes (aujourd'hui des emojis), si le propriétaire le souhaite (Atelier d'icônes).
 - Les boutons des fenêtres Monuments, Échanges et Créatures sont aussi en gris natif (même classe `.btn` sans style). À harmoniser dans leurs tickets respectifs si le propriétaire le souhaite.
+
+## 11. Mise à jour du 18/12/2026 (nuit) — décision du propriétaire du 17/12 23:38 : maintien de 3 secondes
+
+Deux commentaires du propriétaire (17/12 23:38 et 23:39) sont arrivés pendant le déploiement de 069fee3 et **remplacent**
+la confirmation, la case « Ne plus me demander » et le menu de choix. Ils sont appliqués ici.
+
+### Ce qui change pour le joueur (déployé 71d40ac)
+
+- **Icône ronde 💣 toujours visible** à gauche du bloc dès que les bombes sont ouvertes au compte (tous les inscrits).
+- **Bombe choisie automatiquement** : la **moins puissante compatible en stock** (premier rang du barème : pétard → roche →
+  minerai → gemmes). L'icône montre son pictogramme, le **badge sa quantité** (de ce type seulement), et le libellé
+  accessible/infobulle son nom (« Bombe de roche ×2 : maintiens 3 secondes pour faire exploser Pierre »).
+- **Explosion uniquement après un maintien continu de 3 s** (souris, doigt, ou Espace/Entrée au clavier) avec un **anneau
+  orange qui se remplit**. À 3 s : destruction immédiate, **une seule fois** ; garder le doigt appuyé plus longtemps ne
+  déclenche rien de plus (il faut relâcher puis recommencer).
+- **Annulé sans rien débiter** : relâcher avant 3 s, glisser hors de l'icône, changement de bloc (Auto-Dig, autre onglet),
+  perte du focus de la fenêtre, onglet masqué. Un toucher court affiche seulement « Maintiens 3 s ».
+- **Grisée sans badge** si aucune bombe compatible n'est en stock (ou bloc non bombardable). Elle reste touchable : elle ouvre
+  **Boutique → 💣 Bombes** avec le **formulaire d'achat déjà ouvert** (quantité 1) sur la bombe compatible la moins puissante,
+  ligne encadrée et amenée à l'écran. Rien n'est acheté sans « Confirmer l'achat ».
+- **Plus de fenêtre de confirmation, plus de menu de choix, plus de réglage « confirmation » dans Paramètres.**
+- Serveur **inchangé** : il revérifie le bloc visé (seq + profondeur de la dernière sauvegarde), la compatibilité, l'absence
+  de duel/contrôle anti-bot, puis débite de façon atomique et idempotente (même clé de requête en cas de coupure réseau).
+  Pendant la requête, coups et Auto-Dig sont suspendus (le bloc visé ne peut pas changer).
+
+### Fichiers
+
+`public/js/bombs.js` (icône : maintien, anneau, choix automatique, cible Boutique ; textes FR/EN/NL/ES ; fenêtre retirée),
+`public/js/main.js` (placement, Boutique prépositionnée, réglage Paramètres retiré), `public/index.html` (`#bomb-pop` retiré),
+`public/css/style.css` (état grisé, anneau, rappel, ligne ciblée), `test/bombs-146.test.js`, `test/e2e/bombs-146.e2e.js`,
+changelog `2026-12-18-bombes-maintien-3s.json` (nouveau) et texte corrigé de `2026-12-17-bombes-icone-directe.json` (il ne
+parle plus de confirmation).
+
+### Vérifications
+
+- Tests locaux : `npm test` **1586/1586** sur la branche et sur le SHA exact 71d40ac (release). Sans clé IA
+  (`HOME=$(mktemp -d)`) : bombes + runes 15/15.
+- Chromium réel, serveur de test, **72/72 contrôles OK sur 3 passages consécutifs**, PC 1280×900 (souris) et mobile 390×844
+  (vrais événements tactiles) : toucher court sans effet, maintien 1,5 s relâché → rien, glissé hors icône → rien,
+  changement de bloc → rien, perte du focus → rien, maintien 3 s prolongé à 6 s → **une** explosion (+1 m, 1 pierre, 0 pièce,
+  ni manuel ni Auto-Dig, 1 bombe débitée), Espace maintenu 3 s → explosion, icône grisée → Boutique sur la bombe de roche sans
+  achat, choix automatique roche avant gemmes, puis gemmes quand la roche est épuisée, émeraude → gemmes seulement,
+  refus serveur du pétard sans débit, aucun débordement, aucune erreur console.
+  Note : lors d'un passage de mise au point, le maintien clavier mobile a échoué une fois (focus perdu, cause non reproduite) ;
+  les 3 passages suivants sont verts.
+- Copie de la base de production : empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`,
+  `player_click_tracking` **identiques** après démarrage ; aucune table ajoutée ni retirée (pas de migration).
+- GitHub Actions : develop 71d40ac [success](https://github.com/ReC82/Dig/actions/runs/50194709632), main 71d40ac
+  [success](https://github.com/ReC82/Dig/actions/runs/50196672614).
+- Production : `/api/version` = `1.0.0+71d40ac` sur dig.lodygames.com et dig.lodylands.com (200), journal sans erreur,
+  `quick_check` ok, nombres de lignes joueurs identiques à la sauvegarde pré-déploiement, smoke Chromium PC + mobile sans erreur.
+
+### Déploiement
+
+SHA déployé **71d40ac** (18/12 01:55). Sauvegarde vérifiée : `~/backups/dig/dig-20261218-015517-pre-deploy-71d40ac.sqlite`.
+Retour arrière : `git -C /home/ubuntu/Dig reset --keep 855403e` + `sudo systemctl restart dig` (pas de migration, lock inchangé).
+
+### Test fonctionnel à faire (téléphone en portrait)
+
+1. Sur une pierre avec des bombes de roche : icône ronde 💣 à gauche du bloc, badge = nombre de bombes de roche.
+2. Toucher court : rien n'explose, petit rappel « Maintiens 3 s ».
+3. Appuyer 1–2 s puis lâcher : l'anneau se remplit puis se vide, rien n'est débité.
+4. Appuyer et glisser le doigt hors de l'icône : annulé.
+5. Garder appuyé 3 s (et un peu plus) : le bloc explose **une fois**, +1 m, aucune pièce, une bombe en moins.
+6. Avec roche + charge à gemmes sur une pierre : c'est la roche qui est utilisée (badge = quantité de roche).
+7. Sur un bloc sans bombe compatible en stock : icône grise sans badge ; la toucher ouvre la Boutique avec l'achat de la bonne
+   bombe déjà ouvert (rien n'est acheté sans confirmer).
+
+### Choix techniques faits seul
+
+- « Moins puissante » = **premier rang du barème** (ordre du catalogue), pas le prix courant : un réglage de prix dans le panel
+  ne change pas l'ordre de puissance.
+- Badge = quantité **du type choisi** (« quantité disponible du type pertinent »), plus la somme des types compatibles.
+- Tolérance de 10 px autour de l'icône avant d'annuler pour « mouvement hors cible » (tremblement du doigt).
+- `touch-action: none` et menu contextuel bloqué sur l'icône : l'appui long ne fait ni défiler ni ouvrir le menu du navigateur.
+- La table `bomb_prefs` et `PUT /api/bombs/prefs` restent (aucune migration destructive), **inutilisées** par le client.
+- Icône grisée sur bloc non bombardable (coffre, festif) : ouvre le rayon Bombes sans présélection.
+
+### Changelog et Bientôt
+
+- Ajouté : `2026-12-18-bombes-maintien-3s` (feature, minor, inscrits, écran Mine). Corrigé : texte de
+  `2026-12-17-bombes-icone-directe` (plus de mention de confirmation ; l'état « lu » est conservé).
+- Bientôt : rien à faire (`bombes-specialisees` déjà livré par `replacesSoon`).
+
+### Décisions demandées au propriétaire
+
+Inchangées (questions 1 à 3 de la section 8 : pièces du bloc bombardé, barème provisoire, matériaux spéciaux). Aucune nouvelle.
