@@ -4,6 +4,110 @@ Lien : https://github.com/ReC82/Dig/issues/144 · branche `feature/144-runes-tra
 
 ---
 
+# 2e correction du 18/12/2026 — « aucun saphir, aucun autre minerai, même rare »
+
+## 1. État réel
+
+**Déployé en production (SHA `855403e`, 18/12 01:03) — en attente de recette.** Branche `feature/144-runes-transmutation`
+(`f90be11`), develop `855403e`. Sauvegarde vérifiée avant déploiement :
+`dig-20261218-010346-pre-deploy-855403e.sqlite`. Retour arrière : `git -C /home/ubuntu/Dig reset --keep 069fee3` +
+redémarrage (aucune migration dans cette correction), ou 🧪 Avant-premières → `runes` OFF.
+
+Retour du propriétaire (17/12 23:38) : « la rune garantit strictement les 10 prochains blocs ordinaires du matériau
+demandé, aucun saphir/quartz/granite/argile/autre minerai même rare. Coffres possibles sans consommer de charge ;
+préserver les exclusions spéciales déjà convenues. Bug toujours constaté ; tests toutes voies dont bombe. »
+
+## 2. Cause tracée sur la vraie partie (avant toute correction)
+
+Rejeu **exact** de la partie du propriétaire avec le vrai code client : même graine de blocs (lue en lecture seule dans la
+base), catalogue publié au format 2 (atténuation des terres en profondeur), Chance 12 + 20 %, relique −10 % PV. Contrôle
+du rejeu : les PV tirés sont **identiques au point près** aux PV enregistrés par le serveur pour ses 9 bombes contrôlées
+(3 333, 6 679, 3 068, 671, 6 241, 3 431, 3 151, 3 482, 3 216). Le rejeu de la rune Granite (effet 5) redonne **exactement**
+les 10 conversions enregistrées par le serveur (charbon, pierre, quartz, grès, fer, fer, pierre, pierre, pierre, argent).
+
+La correction 03d9b1b fonctionnait comme spécifiée, mais la spécification excluait volontairement deux cas que le
+propriétaire refuse :
+
+1. **Gemmes et légendaires laissés tels quels** : dans le catalogue publié, le **Saphir** (comme Rubis, Émeraude,
+   Diamant, Améthyste, Cristal ancien) est de catégorie « gemme » → jamais remplacé. Rune Granite : Saphir (n° 2079),
+   Rubis (2080), Saphir (2089) affichés ; rune Pierre : Émeraude (2032), Saphir (2033).
+2. **Bloc affiché à l'activation jamais transformé** : Quartz (n° 2027, rune Pierre) et Saphir (n° 2079, rune Granite)
+   restaient affichés juste après l'activation, alors qu'ils n'étaient pas entamés.
+
+Le reste était correct : 6 effets × 10 blocs comptés exactement, natures converties une seule fois, bombes comptées.
+
+## 3. Correction
+
+- **Tout matériau** qui apparaît pendant l'effet est remplacé par le matériau choisi, **même rare** : gemmes (saphir,
+  rubis, émeraude, diamant, améthyste, cristal ancien) et minerais légendaires compris — client (`public/js/runes.js`
+  → `eligible`) et serveur (`server/runes.js` → `eligibleNature`, même règle).
+- **Bloc affiché intact** (PV pleins, aucun coup, ni festif ni coffre) : transformé lui aussi à l'activation, au
+  chargement (F5, autre appareil) — `DigRunes.applyToCurrent`, puis redessiné et sauvegardé. Un bloc **déjà entamé**
+  n'est jamais transformé (exclusion convenue).
+- Inchangé (exclusions convenues) : **coffres** possibles, sans consommer ; blocs festifs ; trouvailles (souvenirs,
+  collections, œufs) indépendantes ; rien en duel PvP ; le matériau choisi lui-même tombé naturellement ne consomme rien.
+- PV, pièces, gemmes 💎, trouvailles et validation serveur restent ceux du bloc tiré (un Saphir transformé donne les
+  pièces du Saphir) : aucune perte pour le joueur, aucun arbitrage. L'inventaire reçoit le matériau choisi **au lieu** du
+  matériau tiré (un Saphir transformé en Pierre donne 1 Pierre, pas 1 Saphir) — c'est la demande du propriétaire.
+- Textes de confirmation d'activation FR/EN/NL/ES mis à jour.
+- Changelog joueur : `server/content/changelog/2026-12-18-runes-tous-minerais.json` (fix). Bientôt : rien (annonce
+  « runes » déjà livrée).
+
+## 4. Tests
+
+- Nouveau `test/runes-144-owner-replay.test.js` (5 tests) : rejeu fidèle (PV = PV serveur), rune Granite sur Saphir
+  affiché (10 blocs Granite, saphir/rubis transformés, coffres inchangés sans consommer), rune Pierre sur Quartz affiché
+  (émeraude et saphir transformés), bloc entamé jamais transformé + F5 + bloc festif, câblage du code de production.
+  **4 de ces 5 tests échouent sur l'ancien code** (vérifié) et passent après correction.
+- `test/runes-144-generation.test.js` et `test/runes-144.test.js` mis à jour (gemmes/légendaires désormais convertis ;
+  nouveau test serveur : rubis, diamant, fer météorique → pierre, coffre ni crédité ni consommé, exactement 3 consommés).
+- `npm test` **1585/1585** sur le SHA exact `855403e` (release, HOME temporaire sans clé IA) ; identique sur la branche.
+- Parcours Chromium réel (`test/e2e/runes-144.e2e.js`, serveur de test 3101, base de test) PC 1280×900 et smartphone
+  390×844 : **38/38 OK** — bloc affiché intact à l'activation devenu Pierre (même n°), 10 blocs « Pierre » avec contour,
+  compteur 10 → 1, **2 bombes de roche sur des blocs transformés** (−1 chacune, bloc suivant encore Pierre), F5 au
+  milieu identique, aucun autre matériau (coffres seulement), serveur : effet terminé, exactement 10 pierres converties,
+  aucune erreur console, aucun débordement. (Harnais corrigé : fenêtre de trouvaille refermée, clé de bombe valide.)
+- `node scripts/check-player-changelog.js` : 52 entrées valides.
+- Copie de production démarrée (port 3122) : `/health` ok, version `855403e`, empreintes joueurs identiques avant/après.
+- GitHub Actions ✅ branche `f90be11` (https://github.com/ReC82/Dig/actions/runs/50186762371), develop `855403e`
+  (https://github.com/ReC82/Dig/actions/runs/50186783286), main `855403e`
+  (https://github.com/ReC82/Dig/actions/runs/50188828594).
+- Après déploiement : 2 domaines 200 + `1.0.0+855403e`, journal sans erreur, `quick_check` ok, empreintes joueurs
+  identiques à la sauvegarde pré-déploiement, `runes.js` servi contient la correction, Chromium prod 1280/390 sans
+  erreur JS.
+
+## 5. Test fonctionnel à faire en jeu (propriétaire)
+
+1. Boutique → 🔮 Runes → activer une rune (ex. Granite) **sans toucher** le bloc affiché : il devient Granite
+   immédiatement (contour violet), compteur « 🔮 Granite · 10 ».
+2. Miner (main, Auto-Dig, bombe) : **chaque** bloc est Granite (plus aucun Saphir, Rubis, Quartz, Argile…). Seul un
+   coffre peut apparaître : il ne fait pas baisser le compteur.
+3. Le compteur baisse de 1 par bloc Granite cassé (aussi à la bombe) ; F5 au milieu → même bloc, même compteur.
+4. Activer une rune sur un bloc **déjà entamé** : ce bloc reste tel quel, le suivant est Granite.
+5. À la fin : « Rune terminée », 🎒 Inventaire +10 Granite (moins les granites naturels, qui ne consomment rien).
+
+Classement : **Après lancement** (fonction bêta active, correction prioritaire demandée par le propriétaire).
+
+## 6. Choix techniques faits seul
+
+- Le bloc affiché intact est transformé (plutôt qu'ignoré) : seule lecture fidèle de « strictement les 10 prochains
+  blocs » compatible avec l'exclusion convenue « jamais un bloc déjà entamé ». Sans risque de relance : sa nature, ses
+  PV et ses gains sont inchangés.
+- Gemmes transformées : la récompense 💎 éventuelle du bloc tiré est conservée (comme les pièces) pour ne jamais
+  pénaliser le joueur qui utilise une rune ; seul le matériau d'inventaire change.
+
+## 7. Décisions demandées au propriétaire
+
+Aucune décision nouvelle nécessaire. Restent ouvertes, non bloquantes : 1) barème (courbe 4 472 × récompense^0,5 ×
+rareté) ; 2) pièces du bloc tiré (recommandé) ; 3) runes fer météorique / cristal ancien désactivées (recommandé) ;
+4) nom définitif.
+
+## 8. Reste à faire
+
+Recette du propriétaire. Atelier runique (#136) : étude seulement.
+
+---
+
 # Correction du 17/12/2026 (soir) — retour de recette du propriétaire
 
 ## 1. État réel
