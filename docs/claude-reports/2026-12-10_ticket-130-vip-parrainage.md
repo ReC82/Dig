@@ -300,3 +300,110 @@ Rien dans ce ticket sans tes réponses. Suites possibles, chacune dans un ticket
   - Chromium headless sur la production, 1280×900 et 390×844 : aucune erreur console, aucun bouton 🧪 pour un invité.
 - **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 6dea225` + `sudo systemctl restart dig`. Les tables `vip_*` ajoutées sont inertes et peuvent rester.
 - **GitHub Actions** : voir le commentaire du ticket (`node scripts/ci-status.js c628712`).
+
+---
+
+## Mise à jour du 18/12/2026 — exclusivités VIP (complément du propriétaire du 17/12)
+
+### A. Ce que demandait le complément
+
+Commentaire du 17/12 12:41 : prévoir des **possibilités exclusives VIP**, en particulier :
+- un **canal d'attribution d'œufs réservé VIP** et des éditions éventuellement **100 % VIP** ;
+- un sous-quota réglable dans le plafond global, la provenance, un contrôle d'éligibilité côté serveur et une attribution atomique.
+
+Il demandait aussi d'**étudier** des activités, missions ou expéditions exclusives et des variantes cosmétiques, **sans pay-to-win**, avec possession conservée après l'expiration du VIP.
+
+Le commentaire précisait : **aucune activation VIP, commercialisation, distribution ou quota définitif.**
+
+### B. État réel
+
+**Prêt et éteint.** Aucune route joueur ni bouton n'appelle ce canal. Rien n'est distribué, rien ne change pour les joueurs. L'édition fondatrice de #135 reste en brouillon avec sa répartition 10 / 4 / 3 / 3, proposée par toi le 17/12 à 16:27. Je ne l'ai pas modifiée : l'exemple 12/4/3/1 du commentaire de 12:41 était « non validé ».
+
+Changelog joueur : aucun (`Changelog-joueur: aucun (canal VIP éteint, étude)`). Onglet Bientôt : aucune annonce, car le ticket interdit toute annonce publique du VIP sans GO.
+
+### C. Ce qui a été codé (tout OFF)
+
+- **`server/vip.js`**
+  - `eligibility(userId, now)` : contrôle d'éligibilité **serveur**. Il relit le registre VIP à l'instant donné et ne fait jamais confiance au client. Résultat : éligible ou non, raison (`preview_off`, `not_vip`), droit de test ou réel, attribution VIP qui ouvre le droit, date de fin.
+  - Nouveaux réglages :
+    - `egg_channel_enabled = 0` : son activation exige **« GO » + note + avant-première `vip_pass` publique**, comme la récompense du parrainage ;
+    - `egg_channel_per_edition = 1` : réglable de 1 à 5.
+  - Le catalogue d'étude `BENEFITS` (panel 👑 Pass VIP) reçoit 4 lignes, toutes non branchées et non compétitives : `vip_egg_channel`, `vip_editions`, `exclusive_activities`, `cosmetic_variants`.
+- **`server/creatures.js`** : `claimVipEgg(userId, editionId)`, qu'aucune route n'appelle. Ce que fait la fonction :
+  - **une seule transaction** : éligibilité VIP, contrôles par joueur et émission (`mintEgg` de #135) ;
+  - **sous-quota « vip » dans le plafond global** : il est vérifié par des mises à jour conditionnelles et n'emprunte jamais au minage. Une **édition 100 % VIP** est une édition dont tout le quota est sur `vip` (testé). Elle reste inaccessible au drop minage, qui refuse une édition sans quota minage ;
+  - **anti pay-to-win** : la limite « œufs par joueur et par édition » du drop (1, tous canaux confondus) s'applique aussi au VIP. Le VIP **réserve un accès**, il ne donne jamais un œuf de plus que le gratuit. Un joueur qui a déjà un œuf de minage n'en reçoit pas de VIP, et inversement ;
+  - **provenance** inscrite dans l'œuf (immuable par trigger #135) : canal `vip`, id de l'attribution VIP, fin du VIP, droit de test ou non, date. Clé d'idempotence `vip:<édition>:<joueur>:<n>` ;
+  - **possession conservée** après l'expiration du VIP : rien ne reprend l'œuf (testé à J+8) ;
+  - un **droit VIP de test** ne donne jamais un œuf réel (`vip_test_only`). Un compte en bac à sable « œufs » reçoit un œuf **synthétique** qui ne touche aucun compteur réel.
+- **Panel 👑 Pass VIP** : le bandeau affiche maintenant « Canal d'œufs VIP OFF (défaut, aucune distribution autorisée) ».
+- **Test** : `test/vip-eggs-130.test.js` (4 tests, base temporaire). Il couvre :
+  - OFF par défaut et verrou GO ;
+  - flux réel, provenance, unicité, limite tous canaux ;
+  - expiration, puis épuisement du sous-quota (le 3ᵉ VIP pour 2 places restantes n'a rien) ;
+  - édition 100 % VIP ;
+  - droit de test et bac à sable.
+
+### D. Étude — exclusivités sans pay-to-win
+
+**Règle proposée** : une exclusivité VIP peut réserver un **accès**, une **apparence** ou un **confort**. Elle ne doit jamais donner plus de **quantité** ni de **puissance** que le gratuit, sur rien de ce qui compte au classement, en PvP ou dans les futurs combats de créatures.
+
+**1. Canal d'œufs VIP.** Les créatures auront des stats et pourront un jour combattre (#135, vision long terme). Un œuf est donc une future unité de combat, pas seulement un objet de collection. Garde-fous proposés, dont les deux premiers sont codés :
+
+| Garde-fou | État |
+|---|---|
+| Même pool de stats, compétences et variantes que les autres canaux | codé (même `mintEgg`, même éclosion) |
+| Limite par joueur et par édition commune à tous les canaux (1) | codé |
+| Sous-quota VIP petit : 3/20 = 15 % (ta proposition 16:27), ≤ 20 % recommandé | réglable, en brouillon |
+| Pas de créature VIP plus forte, pas de variante dorée réservée VIP | règle d'édition (à valider) |
+
+- Mode d'attribution (le code fournit la brique atomique ; l'interface viendra après le GO) :
+  - (a) bouton « Réclamer » au premier arrivé ;
+  - (b) **tirage à date fixe parmi les VIP actifs** à la clôture d'une période, plus juste quels que soient les fuseaux et les horaires ;
+  - (c) automatique après X jours VIP cumulés.
+
+  **Recommandation : (b).** Avec ≈ 150–200 actifs par mois et une conversion de 5–10 % (#123), on attend 8–20 VIP pour 3 œufs.
+- **Éditions 100 % VIP** : seulement des **variantes cosmétiques** d'une espèce existante (même base de stats : couleur, coquille, cadre de carte, effet d'éclosion). Elles n'existeraient qu'après la mécanique de combat ou d'exposition de #135. Jamais une espèce exclusive plus forte.
+
+**2. Activités, missions et expéditions exclusives** (rien de codé) :
+
+| Idée | Récompense admise | Verdict |
+|---|---|---|
+| Expédition VIP de créatures (temps réel, 1/jour) | cosmétique (décor, titre, cadre) | proposé si la récompense reste cosmétique |
+| Mission quotidienne VIP en plus | badge ou décor, **pas** de pièces, fragments ni coffres | proposé, honorifique seulement |
+| Défi saisonnier VIP (« Mineur fidèle ») | badge de saison, pseudo animé | proposé |
+| Expédition VIP donnant XP ou stats aux créatures | — | **exclu** (puissance de combat) |
+| Mission VIP donnant fragments, gemmes, points de saison | — | **exclu** (déjà exclu au § 5) |
+
+**3. Variantes cosmétiques** (pistes, toutes sans effet de jeu) :
+- **village** (#136) : thème de sol, décorations, clôtures, lumière de nuit ;
+- **incubateur** : habillage visuel uniquement, jamais plus rapide ni avec plus d'emplacements ;
+- **cartes de collection** (#137) : cadre holographique, dos de carte VIP ;
+- **profil** : bannière, cadre d'avatar, couleur de pseudo distincte des pionniers (#119), badge « Soutien » ;
+- **œuf** : coquille décorée.
+
+**4. Après l'expiration du VIP** (proposition) :
+- **ce qui a été acquis est conservé** et reste affiché : œuf, créature, décor posé, badge, cadre gagné ;
+- **les services s'arrêtent** : accès au canal VIP, nouvelles réclamations, missions ou expéditions VIP en cours de période, sans pénalité sur ce qui est commencé.
+
+Pas de « location » d'un cosmétique qui disparaîtrait : cela ressemblerait à une perte et inciterait à renouveler sous pression.
+
+**5. Répartition d'une édition (exemple, rien de validé)** :
+
+| Répartition | VIP | Lecture |
+|---|---|---|
+| 12 / 4 / 3 / 1 (commentaire 12:41) | 15 % | plus de minage, 1 seul œuf d'événement |
+| 10 / 4 / 3 / 3 (proposition 16:27, en brouillon #135) | 15 % | équilibre minage / événements |
+
+Dans les deux cas, le minage reste le premier canal (≥ 50 %), ce que je recommande pour toute édition hors « 100 % VIP cosmétique ».
+
+### E. Décisions demandées (nouvelles, à ajouter aux 8 questions du § 11)
+
+9. **Règle générale** : « le VIP réserve un accès ou une apparence, jamais plus de quantité ni de puissance ». **Recommandation : oui.**
+10. **Limite d'œufs par joueur et par édition commune à tous les canaux**, VIP compris (codé, réglable) : la garder ? **Recommandation : oui.**
+11. **Mode d'attribution du canal VIP** : (a) premier arrivé, (b) tirage à date fixe parmi les VIP actifs, (c) automatique après X jours VIP. **Recommandation : (b).**
+12. **Éditions 100 % VIP** : seulement des variantes cosmétiques d'une espèce existante, jamais plus fortes, et pas avant la mécanique de combat ou d'exposition #135 ? **Recommandation : oui.**
+13. **Possession après expiration** : tout ce qui est acquis est conservé, et seuls les accès ou services s'arrêtent ? **Recommandation : oui.**
+14. **Activités VIP** : récompenses cosmétiques ou honorifiques seulement, aucune XP ou stat de créature ? **Recommandation : oui.**
+
+Rien ne sera activé, annoncé ni distribué sans un GO spécifique, conformément au complément du 17/12.

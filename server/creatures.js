@@ -729,6 +729,55 @@ function mintEgg({ scope, userId, editionId, channel, provenance = null, mintKey
   });
 }
 
+// ── Canal d'œufs réservé VIP (#130, complément du propriétaire du 17/12) — PRÊT, OFF ─────────────────
+
+/**
+ * Attribue au plus `eggPerEdition` œuf(s) d'une édition par le canal « vip », réservé aux VIP actifs.
+ * AUCUNE route ne l'appelle : rien n'est distribué tant que le propriétaire n'a pas donné un GO spécifique
+ * (réglage `eggChannelEnabled` du Pass VIP, verrou GO + note + avant-première vip_pass publique).
+ *  - éligibilité relue CÔTÉ SERVEUR (registre VIP au moment `now`), jamais un indicateur client ;
+ *  - sous-quota « vip » DANS le plafond global de l'édition (mintEgg : mises à jour conditionnelles) ; une édition
+ *    « 100 % VIP » = tous ses quotas sur ce canal ;
+ *  - une seule transaction : éligibilité + compte par joueur + émission (deux appels simultanés → un seul œuf) ;
+ *  - provenance tracée (canal, attribution VIP qui a ouvert le droit, fin du VIP, date) ;
+ *  - un droit VIP de TEST ne donne jamais d'œuf réel ; un accès bac à sable aux œufs ne donne qu'un œuf synthétique ;
+ *  - la possession est CONSERVÉE après l'expiration du VIP (proposition 17/12) : rien ne reprend l'œuf.
+ *  - la limite par joueur et par édition du drop (tous canaux) s'applique aussi : jamais un œuf de plus que le gratuit ;
+ * @returns {{ egg: object|null, reason: string|null }}  reason : 'already_claimed' | 'player_limit' | 'sold_out' | null
+ */
+function claimVipEgg(userId, editionId, { now = new Date() } = {}) {
+  const vip = require('./vip');
+  const uid = Number(userId);
+  return db.runTransaction(() => {
+    const s = vip.getSettings();
+    if (!s.eggChannelEnabled) throw new CreatureError(409, 'Canal d\'œufs VIP fermé.', 'vip_channel_off');
+    const a = access(uid);
+    if (!a) throw new CreatureError(404, 'Fonctionnalité indisponible.', 'preview_off');
+    const el = vip.eligibility(uid, now);
+    if (!el.eligible) throw new CreatureError(403, 'Réservé aux comptes VIP actifs.', el.reason === 'preview_off' ? 'vip_preview_off' : 'not_vip');
+    // Un droit VIP de TEST ne donne jamais un œuf réel ; un accès bac à sable aux œufs ne donne qu'un œuf synthétique.
+    if (a.scope === 'real' && el.sandbox) throw new CreatureError(409, 'Droit VIP de test : aucun œuf réel.', 'vip_test_only');
+    const scope = a.scope;
+    const e = _edition(editionId);
+    if (!e) throw new CreatureError(404, 'Édition inconnue.', 'bad_edition');
+    if (!(e.channels.vip?.quota > 0)) throw new CreatureError(409, 'Cette édition n\'a pas de quota VIP.', 'no_vip_quota');
+    const synth = scope === 'sandbox' ? 1 : 0;
+    const have = conn().prepare(`SELECT COUNT(*) n FROM creature_eggs WHERE scope = ? AND synthetic = ? AND edition_id = ? AND channel = 'vip' AND original_owner_id = ?`)
+      .get(scope, synth, e.id, uid).n;
+    if (have >= s.eggPerEdition) return { egg: null, reason: 'already_claimed' };
+    // Anti pay-to-win : la limite par joueur et par édition du drop (tous canaux confondus) s'applique aussi au VIP —
+    // le canal VIP réserve un accès, il ne donne pas un œuf de PLUS que le gratuit.
+    const lim = settings().drop.maxPerPlayerPerEdition;
+    if (scope === 'real' && lim > 0) {
+      const mine = conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND original_owner_id = ?").get(e.id, uid).n;
+      if (mine >= lim) return { egg: null, reason: 'player_limit' };
+    }
+    const egg = mintEgg({ scope, userId: uid, editionId: e.id, channel: 'vip', mintKey: `vip:${e.id}:${uid}:${have + 1}`,
+      provenance: { channel: 'vip', vipGrantId: el.grantId, vipUntil: el.until, vipTest: !!el.sandbox, at: now.toISOString() } });
+    return egg ? { egg, reason: null } : { egg: null, reason: 'sold_out' };
+  });
+}
+
 function _opLog(scope, userId, kind, requestId, eggUuid, payload, result = null) {
   conn().prepare('INSERT INTO creature_ops (scope, user_id, kind, request_id, egg_uuid, payload, result) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .run(scope, userId, kind, requestId, eggUuid, payload == null ? null : JSON.stringify(payload), result == null ? null : JSON.stringify(result));
@@ -1193,5 +1242,5 @@ module.exports = {
   KEY, CHANNELS, DEFAULT_SETTINGS, DEFAULT_SPECIES, DEFAULT_EDITIONS, OWNER_DECISIONS, CreatureError,
   init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
   viewAccess, dropAudience, eligibleBlocks, markSeen, AUDIENCES,
-  mintEgg, processSave, advance, incubate, fuel, care, hatch, playerView, grantTestEgg, stats, adminView,
+  mintEgg, claimVipEgg, processSave, advance, incubate, fuel, care, hatch, playerView, grantTestEgg, stats, adminView,
 };

@@ -20,7 +20,9 @@ function renderVipAdmin(d) {
     + `VIP actifs maintenant : ${t.activeReal} réel(s), ${t.activeSandbox} de test. Aucun avantage de jeu n'est branché.`;
   document.getElementById('vip-ref-enabled').textContent = s.referralVipEnabled
     ? `✅ Récompense VIP du parrainage ACTIVE depuis ${s.referralSince} (UTC).`
-    : '⛔ Récompense VIP du parrainage OFF (défaut). Les fragments du parrainage #99 ne changent pas.';
+    : '⛔ Récompense VIP du parrainage OFF (défaut). Les fragments du parrainage #99 ne changent pas.'
+    + (s.eggChannelEnabled ? ` · ✅ Canal d'œufs VIP ACTIF (${s.eggPerEdition} œuf(s) par joueur et par édition, dans le quota « vip » de l'édition).`
+      : ' · ⛔ Canal d\'œufs VIP OFF (défaut, aucune distribution autorisée).');
   for (const [id, v] of [['vip-referrer-days', s.referrerDays], ['vip-referee-days', s.refereeDays], ['vip-max-rewarded', s.maxRewarded],
     ['vip-activation', s.activationBlocks], ['vip-max-banked', s.maxBankedDays], ['vip-max-grant', s.maxGrantDays]]) document.getElementById(id).value = String(v);
   document.getElementById('vip-retro').textContent = `Aperçu rétroactif (aucune écriture) : ${rp.referrals} parrainage(s) existant(s), ${rp.eligible} filleul(s) à ≥ ${rp.threshold} blocs manuels validés, `

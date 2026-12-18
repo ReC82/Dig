@@ -60,6 +60,12 @@ const BENEFITS = Object.freeze([
   { key: 'previews',            status: 'proposed', competitive: false, wired: false, note: 'Avant-premières non compétitives (#131), sans gain transférable.' },
   { key: 'ai_credits',          status: 'later',    competitive: false, wired: false, note: 'Crédits IA plafonnés (village futur) ; aucune dépense autorisée, plafond #22/#110 obligatoire.' },
   { key: 'pvp_extra_honorific', status: 'proposed', competitive: false, wired: false, note: 'Combats PvP supplémentaires SANS fragment en plus (plafond de récompenses commun) ; #126 inchangé avant arbitrage.' },
+  // Complément du propriétaire du 17/12 (exclusivités VIP, aucune activation) : canal d'œufs réservé, éditions VIP,
+  // activités exclusives et variantes cosmétiques — étudiés au rapport #130, sans avantage compétitif.
+  { key: 'vip_egg_channel',     status: 'proposed', competitive: false, wired: false, note: 'Canal d\'œufs réservé VIP : sous-quota « vip » d\'une édition #135, DANS son plafond global ; contrôle serveur du VIP actif, attribution atomique, provenance tracée, 1 œuf par édition et par joueur (réglable). Œuf identique aux autres canaux (stats, compétences). Prêt mais OFF (GO + note).' },
+  { key: 'vip_editions',        status: 'later',    competitive: false, wired: false, note: 'Éditions éventuellement 100 % VIP (tous les quotas sur le canal vip) : variante COSMÉTIQUE seulement, jamais de meilleures stats ; aucune avant la mécanique de combat #135.' },
+  { key: 'exclusive_activities', status: 'later',   competitive: false, wired: false, note: 'Activités/missions/expéditions exclusives : récompenses cosmétiques ou honorifiques uniquement (aucun fragment, coffre, pièce, point de saison).' },
+  { key: 'cosmetic_variants',   status: 'proposed', competitive: false, wired: false, note: 'Variantes cosmétiques village/incubateur/cartes/profil. Possession acquise conservée après expiration du VIP (proposition).' },
   { key: 'pickaxe_regen_speed', status: 'excluded', competitive: true,  wired: false, note: 'Recharge plus rapide : +9 à +39 % au classement (#123). Exclu.' },
   { key: 'coins_x3',            status: 'excluded', competitive: true,  wired: false, note: '×3 pièces : inégalité visible. Exclu.' },
   { key: 'gems_fragments_chests', status: 'excluded', competitive: true, wired: false, note: 'Gemmes, fragments, coffres, points de saison, objets aléatoires : pay-to-win / loot box. Exclu.' },
@@ -74,10 +80,13 @@ const DEFAULTS = Object.freeze({
   referral_since:             '',   // ISO : seuls les parrainages créés après comptent ('' = jamais rien d'antérieur)
   max_banked_days:            120,  // jours restants cumulés au plus (au-delà : refus, rien n'est perdu en silence)
   max_grant_days:             31,   // jours au plus par attribution manuelle
+  egg_channel_enabled:        0,    // canal d'œufs réservé VIP (#135 canal « vip ») — GO + note + avant-première publique
+  egg_channel_per_edition:    1,    // œufs VIP au plus par joueur et par édition (proposition, à valider)
 });
 const INT_LIMITS = {
   referral_referrer_days: [0, 31], referral_referee_days: [0, 31], referral_max_rewarded: [0, 50],
   referral_activation_blocks: [10, 100_000], max_banked_days: [7, 730], max_grant_days: [1, 365],
+  egg_channel_per_edition: [1, 5],
 };
 
 class VipError extends Error {
@@ -162,12 +171,15 @@ function getSettings() {
     referralSince: /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(since) ? since : null,
     maxBankedDays: int('max_banked_days'),
     maxGrantDays: int('max_grant_days'),
+    eggChannelEnabled: int('egg_channel_enabled') === 1,
+    eggPerEdition: int('egg_channel_per_edition'),
   };
 }
 
 const FIELD_KEYS = {
   referrerDays: 'referral_referrer_days', refereeDays: 'referral_referee_days', maxRewarded: 'referral_max_rewarded',
   activationBlocks: 'referral_activation_blocks', maxBankedDays: 'max_banked_days', maxGrantDays: 'max_grant_days',
+  eggPerEdition: 'egg_channel_per_edition',
 };
 
 /**
@@ -188,6 +200,10 @@ function updateSettings(body = {}, { actor = 'admin', now = new Date() } = {}) {
     if (typeof body.referralVipEnabled !== 'boolean') throw new VipError(400, 'referralVipEnabled : vrai ou faux.', 'bad_value');
     next.referralVipEnabled = body.referralVipEnabled;
   }
+  if (body.eggChannelEnabled !== undefined) {
+    if (typeof body.eggChannelEnabled !== 'boolean') throw new VipError(400, 'eggChannelEnabled : vrai ou faux.', 'bad_value');
+    next.eggChannelEnabled = body.eggChannelEnabled;
+  }
   const note = String(body.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   const enabling = next.referralVipEnabled && !cur.referralVipEnabled;
   if (enabling) {
@@ -196,8 +212,14 @@ function updateSettings(body = {}, { actor = 'admin', now = new Date() } = {}) {
     if (previews.settings(FEATURE).mode !== 'public') throw new VipError(409, 'Ouvre d\'abord l\'avant-première « vip_pass » à tous (🧪 Avant-premières, GO).', 'feature_not_public');
     next.referralSince = sqlTime(now);
   }
+  // Canal d'œufs réservé VIP : même verrou (complément du 17/12 : « aucune activation VIP ni distribution autorisée »).
+  if (next.eggChannelEnabled && !cur.eggChannelEnabled) {
+    if (body.go !== 'GO') throw new VipError(400, 'Canal d\'œufs VIP : tape « GO » (décision écrite du propriétaire).', 'go_required');
+    if (note.length < 3) throw new VipError(400, 'Canal d\'œufs VIP : note obligatoire (référence de la décision).', 'note_required');
+    if (previews.settings(FEATURE).mode !== 'public') throw new VipError(409, 'Ouvre d\'abord l\'avant-première « vip_pass » à tous (🧪 Avant-premières, GO).', 'feature_not_public');
+  }
   const changes = {};
-  for (const f of [...Object.keys(FIELD_KEYS), 'referralVipEnabled', 'referralSince']) {
+  for (const f of [...Object.keys(FIELD_KEYS), 'referralVipEnabled', 'referralSince', 'eggChannelEnabled']) {
     if (next[f] !== cur[f]) changes[f] = { from: cur[f], to: next[f] };
   }
   if (!Object.keys(changes).length) return getSettings();
@@ -207,6 +229,7 @@ function updateSettings(body = {}, { actor = 'admin', now = new Date() } = {}) {
     for (const [f, key] of Object.entries(FIELD_KEYS)) if (changes[f]) up.run(key, String(next[f]));
     if (changes.referralVipEnabled) up.run('referral_vip_enabled', next.referralVipEnabled ? '1' : '0');
     if (changes.referralSince) up.run('referral_since', next.referralSince ?? '');
+    if (changes.eggChannelEnabled) up.run('egg_channel_enabled', next.eggChannelEnabled ? '1' : '0');
     _audit('settings', { details: { ...changes, ...(note ? { note } : {}) }, actor });
   });
   return getSettings();
@@ -268,6 +291,23 @@ function isActive(userId, now = new Date()) {
   const ledger = _ledgerFor(userId);
   if (!ledger) return false;
   return _statusOf(Number(userId), ledger === 'sandbox', now).active;
+}
+
+/**
+ * Contrôle d'éligibilité SERVEUR aux exclusivités VIP (canal d'œufs #135…). Ne fait confiance à aucun indicateur
+ * client : relit le registre au moment `now`. `sandbox: true` = droit de TEST (ne donne jamais rien de réel).
+ * @returns {{ eligible: boolean, reason: string|null, sandbox: boolean, grantId?: number, until?: string }}
+ */
+function eligibility(userId, now = new Date()) {
+  const uid = Number(userId);
+  const ledger = Number.isSafeInteger(uid) && uid > 0 ? _ledgerFor(uid) : null;
+  if (!ledger) return { eligible: false, reason: 'preview_off', sandbox: false };
+  const sandbox = ledger === 'sandbox';
+  const st = _statusOf(uid, sandbox, now);
+  const t = now.getTime();
+  const cur = st.periods.find(p => p.start.getTime() <= t && t < p.end.getTime());
+  if (!cur) return { eligible: false, reason: 'not_vip', sandbox };
+  return { eligible: true, reason: null, sandbox, grantId: cur.id, until: st.until };
 }
 
 /**
@@ -456,6 +496,6 @@ function adminView(now = new Date()) {
 
 module.exports = {
   FEATURE, SOURCES, BENEFITS, DEFAULTS, INT_LIMITS, VipError,
-  init, getSettings, updateSettings, timeline, isActive, adminGrant, revokeGrant, onSave, retroPreview,
+  init, getSettings, updateSettings, timeline, isActive, eligibility, adminGrant, revokeGrant, onSave, retroPreview,
   publicStatus, playerView, adminView,
 };
