@@ -16350,7 +16350,7 @@ function renderPickaxe(data) {
   const pv = data.preview;
   document.getElementById('pk-preview-summary').textContent =
     `Réserve de base ${s.capacity.toLocaleString('fr-BE')} coups, +1 toutes les ${String(s.regenSeconds).replace('.', ',')} s : pleine en ${pv.fullRefillMinutes} min ; `
-    + `bonus de retour à ${Math.round(s.resumeThreshold * 100)} % de la réserve. Recharges en pièces : ${s.refillEnabled ? 'proposées' : 'masquées'}.`;
+    + (s.resumeThreshold > 0 ? `bonus de retour à ${Math.round(s.resumeThreshold * 100)} % de la réserve` : 'puissance normale dès 1 charge (seuil 0, #145)') + `. Recharges en pièces : ${s.refillEnabled ? 'proposées' : 'masquées'}.`;
   pkRows('pk-prev-cap', pv.capacity.map(r => [r.level, r.value.toLocaleString('fr-BE'), r.level ? r.price : '—']));
   pkRows('pk-prev-speed', pv.speed.map(r => [r.level, String(r.value).replace('.', ','), r.level ? r.price : '—']));
   pkRows('pk-prev-refill', pv.refill100m.map(r => [`+${r.pct} %`, r.add.toLocaleString('fr-BE'), `${r.coins.toLocaleString('fr-BE')} 🪙`]));

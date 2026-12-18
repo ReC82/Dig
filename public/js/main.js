@@ -7637,6 +7637,13 @@ function showChestPopup(chestType, reward) {
 // ── Pioche à charges (#71) ────────────────────────────────────────────────────
 
 let _pickWasBlunt = false;
+// Seuil de reprise à 1 charge (#145, option b du 17/12) : à réserve vide, la pioche alterne « 1 coup normal
+// toutes les 10 s / coups émoussés ». Pour ne pas afficher deux annonces toutes les 10 s : l'annonce de
+// panne au plus une fois par 10 min, celle de retour seulement après une panne d'au moins 1 min.
+const PICK_EMPTIED_TOAST_COOLDOWN_MS = 10 * 60_000;
+const PICK_RESUMED_TOAST_MIN_MS = 60_000;
+let _pickEmptiedToastAt = -Infinity;
+let _pickBluntSince = 0;
 
 /** Attente courte lisible : « 42 s », sinon « 3 min » / « 1 h 5 min ». */
 function _fmtWait(ms) {
@@ -7690,7 +7697,11 @@ function renderCharges() {
   // En panne, l'accès à la recharge en pièces est explicite (#145)
   refillBtn.textContent = t(blunt ? 'pickaxe.btn_refill_blunt' : 'pickaxe.btn_refill');
   // Fin de panne : bonus de la pioche de retour (une seule annonce)
-  if (_pickWasBlunt && !blunt) { showAchievement('⛏', t('pickaxe.resumed_toast'), 'success', { cat: 'mine' }); renderStats(); }
+  if (_pickWasBlunt && !blunt) {
+    if (Date.now() - _pickBluntSince >= PICK_RESUMED_TOAST_MIN_MS) showAchievement('⛏', t('pickaxe.resumed_toast'), 'success', { cat: 'mine' });
+    renderStats();
+  }
+  if (blunt && !_pickWasBlunt) _pickBluntSince = Date.now();
   _pickWasBlunt = blunt;
 }
 
@@ -7700,7 +7711,10 @@ async function _refreshPickaxeConfig() {
     const { ok, data } = await _apiFetch('GET', '/api/pickaxe/config');
     if (!ok) return;
     const changed = PickaxeCharges.applyConfig(data);
-    if (changed) _pickWasBlunt = PickaxeCharges.isActive() && GameState.pickaxe.depleted;
+    if (changed) {
+      _pickWasBlunt = PickaxeCharges.isActive() && GameState.pickaxe.depleted;
+      if (_pickWasBlunt) _pickBluntSince = Date.now();
+    }
     renderCharges();
     if (changed && isViewActive('shop')) renderShop();
   } catch (_) { /* hors ligne : rien ne change */ }
@@ -8023,7 +8037,13 @@ function onBlockHit(cx, cy, ev) {
   }
   if (strike.emptied) {
     _pickWasBlunt = true;
-    showAchievement('🪫', t('pickaxe.emptied_toast', { n: PickaxeCharges.resumeAt(), time: _fmtWait(PickaxeCharges.msUntilResume()) }), 'warning', { cat: 'mine' });
+    _pickBluntSince = Date.now();
+    const nowP = performance.now();
+    if (nowP - _pickEmptiedToastAt >= PICK_EMPTIED_TOAST_COOLDOWN_MS) {
+      _pickEmptiedToastAt = nowP;
+      const need = PickaxeCharges.resumeAt(), time = _fmtWait(PickaxeCharges.msUntilResume());
+      showAchievement('🪫', need <= 1 ? t('pickaxe.emptied_toast_next', { time }) : t('pickaxe.emptied_toast', { n: need, time }), 'warning', { cat: 'mine' });
+    }
   }
   renderCharges();
 

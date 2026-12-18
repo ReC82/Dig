@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1571/1571 textes. Absents → français. */
+/* Italian (preview) : 1572/1572 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1243,6 +1243,7 @@ I18n.registerLocale("it", {
   "confirm_price": "Prezzo",
   "confirm_title": "Miglioramento permanente",
   "emptied_toast": "Riserva di colpi vuota: il piccone è spuntato (1 danno per colpo). I suoi bonus tornano a {n} colpi, tra {time}.",
+  "emptied_toast_next": "Riserva di colpi vuota: il piccone è spuntato (1 danno per colpo) fino alla prossima carica, tra {time}. Si ricarica da solo.",
   "gauge": "⛏ Riserva: {n} / {cap} colpi · +1 ogni {sec} s",
   "gauge_full": "⛏ Riserva piena: {cap} colpi",
   "gauge_over": "⛏ Riserva: {n} colpi (max {cap}, ricarica in pausa)",
