@@ -621,11 +621,45 @@ function adminView({ nowMs = Date.now() } = {}) {
 /** Courbe de prix du rééquilibrage du 17/12 (GO du propriétaire, exemples indicatifs : Pierre 10 k … Diamant 1 M). */
 const REBALANCE_2026_12_17 = { coef: 4472, exponent: 0.5, rarityMult: { commun: 1, 'peu-commun': 1.5, rare: 3, epique: 4.5, legendaire: 4.5 } };
 
+/**
+ * Hausse ×factor de TOUS les prix de vente des runes (GO du propriétaire du 18/12, #144) : exactement ×factor pour chaque
+ * rune actuellement tarifée. La courbe (ou le % linéaire), le plancher et les prix propres du panel sont multipliés —
+ * ils restent réglables ensuite ; si un arrondi ou un plancher empêchait l'exact ×factor, le prix exact est fixé comme
+ * prix propre. Rien d'autre ne bouge : runes achetées, effets actifs, activation des runes (spéciales comprises).
+ */
+function scalePrices(factor, { actor = 'admin' } = {}) {
+  const f = Number(factor);
+  if (!Number.isSafeInteger(f) || f < 2 || f > 100) throw new RuneError(400, 'Facteur : entier entre 2 et 100.', 'bad_factor');
+  return db.runTransaction(() => {
+    const before = priceTable();
+    const s = settings();
+    const input = { minCoins: Math.min(1_000_000, Math.round(s.minCents * f / 100)) };
+    if (s.formula === 'curve') input.coef = s.coef * f; else input.pct = s.pct * f;
+    const custom = conn().prepare('SELECT item, price_cents FROM rune_prices WHERE price_cents IS NOT NULL').all();
+    for (const r of custom) if (before[r.item]) (input.prices ??= {})[r.item] = { priceCents: Math.min(MAX_PRICE_CENTS, r.price_cents * f) };
+    updateSettings(input, { actor });
+    const mid = priceTable();
+    const fix = {};
+    for (const [it, p] of Object.entries(before)) {
+      const want = Math.min(MAX_PRICE_CENTS, p.priceCents * f);
+      if (mid[it] && mid[it].priceCents !== want) fix[it] = { priceCents: want };
+    }
+    if (Object.keys(fix).length) updateSettings({ prices: fix }, { actor });
+    const after = priceTable();
+    const items = {};
+    for (const [it, p] of Object.entries(before)) items[it] = [p.priceCents, after[it]?.priceCents ?? null];
+    return { factor: f, items, fixed: Object.keys(fix) };
+  });
+}
+
 const OWNER_DECISIONS = [
   { id: 'issue144-public-runes-2026-12-17', kind: 'public',
     note: 'GO du propriétaire du 17/12/2026 (#144) : runes de transmutation ouvertes à tous les inscrits en bêta après tests (#139), barème provisoire réversible, aucune dépense IA' },
   { id: 'issue144-rune-prices-2026-12-17', kind: 'prices', settings: REBALANCE_2026_12_17,
     note: 'Retour du propriétaire du 17/12/2026 21:28 (#144) : prix de 50 pièces dérisoire, GO rééquilibrage provisoire significatif et configurable ; achats passés conservés' },
+  { id: 'issue144-rune-prices-x10-2026-12-18', kind: 'scale', factor: 10,
+    note: 'GO du propriétaire du 18/12/2026 09:22 (#144) : prix de vente de toutes les runes tarifées multipliés exactement par 10 '
+      + '(Pierre 10 k → 100 k, Diamant 1,1 M → 11 M), une seule fois ; stocks et effets actifs conservés, runes spéciales non activées' },
 ];
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
@@ -637,7 +671,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       const r = db.runTransaction(() => {
         if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
         let done, key;
-        if (d.kind === 'prices') {
+        if (d.kind === 'scale') {
+          const res = scalePrices(d.factor, { actor: `décision ${d.id}` });
+          done = { scale: res.factor, items: res.items, fixed: res.fixed };
+          key = 'rune_prices';
+        } else if (d.kind === 'prices') {
           // Nouveau barème une fois (réglable ensuite dans le panel) ; prix propres par matériau et achats passés intacts
           const res = updateSettings(d.settings, { actor: `décision ${d.id}` });
           done = { prices: res.changed ? 'curve' : 'inchangé', settings: d.settings };
@@ -666,5 +704,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   KEY, DEFAULTS, SPECIAL_OFF, RuneError, OWNER_DECISIONS, init, applyOwnerDecisions, settings, priceTable, access, discovered,
-  stockOf, activeEffect, stateFor, playerView, buy, activate, convertCredits, eligibleNature, updateSettings, adminView, REBALANCE_2026_12_17,
+  stockOf, activeEffect, stateFor, playerView, buy, activate, convertCredits, eligibleNature, updateSettings, scalePrices, adminView, REBALANCE_2026_12_17,
 };

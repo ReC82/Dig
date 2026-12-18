@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-18-runes-acces-rapide",
+  "ticket": 144,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔮",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "Runes : active-les directement depuis la mine",
+    "en": "Runes: activate them right from the mine",
+    "nl": "Runen: activeer ze rechtstreeks in de mijn",
+    "es": "Runas: actívalas directamente desde la mina"
+  },
+  "summaries": {
+    "fr": "Touche l'icône 🔮 à côté du bloc pour activer une rune de ton stock, sans passer par la Boutique ; pendant un effet, elle montre le matériau et les blocs restants. Les runes coûtent désormais 10 fois plus ; celles déjà achetées restent les mêmes.",
+    "en": "Tap the 🔮 icon next to the block to activate a rune from your stock, without going through the Shop; during an effect it shows the material and blocks left. Runes now cost 10 times more; the ones you already bought stay the same.",
+    "nl": "Tik op het 🔮-icoon naast het blok om een rune uit je voorraad te activeren, zonder via de Winkel; tijdens een effect zie je het materiaal en de resterende blokken. Runen kosten nu 10 keer meer; al gekochte runen blijven hetzelfde.",
+    "es": "Toca el icono 🔮 junto al bloque para activar una runa de tu reserva, sin pasar por la Tienda; durante un efecto muestra el material y los bloques restantes. Las runas cuestan ahora 10 veces más; las ya compradas siguen igual."
+  }
+}
