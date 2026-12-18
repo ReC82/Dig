@@ -109,3 +109,79 @@ Classement : **Après lancement** (nouvelle boucle de jeu, non bloquante pour le
 - Effets des bâtiments, améliorations (niveaux), décorations cosmétiques, visites sans pillage, prestige.
 - Chantier agriculture (graines, croissance hors ligne, récolte, nourriture).
 - Images IA des bâtiments (une à la fois, sous validation et budget du propriétaire) — aucune dépense faite.
+
+---
+
+## 11. Étude du 18/12/2026 — pistes du propriétaire du 17/12 (Forge +1 et maison évolutive)
+
+**État réel : étude seule, aucun code, aucun déploiement** (production inchangée : `9e826b6`). Les deux commentaires du propriétaire du 17/12 (17:17 et 17:19) disent « pas de GO implémentation » et « aucun barème validé » ; ils demandent d'étudier et de simuler. Cette section répond à cette demande, rien de plus. Aucune dépense IA.
+
+Données : copie en lecture seule de la base de production (supprimée aussitôt), chiffres agrégés et anonymes uniquement.
+
+### 11.1 Où appliquer le « +1 dégât par niveau de Forge »
+
+Chaîne actuelle d'un coup manuel (moteur unique `MicroBonus.clickDamage`, fiche `HudSheets.pickaxeModel`) :
+
+`dégâts = niveau effectif de la pioche (max 15) + reliques « dégâts fixes » + souvenirs/trophées + Pionnier (+0,5)` ; puis **pioche émoussée → 1** (#145).
+
+- **Aucun multiplicateur n'agit sur les dégâts** aujourd'hui : un +1 additif ne peut donc être amplifié par rien d'existant (le ×2 du bonus pub et le bonus du jour multiplient les **pièces**, pas les dégâts). Conforme à la demande « aucun multiplicateur propre ni amplification ».
+- **Point d'application recommandé** : à la toute fin de la somme additive, **avant** la règle de la pioche émoussée (`total = émoussée ? 1 : base + bonus + forge`). La pioche émoussée reste donc intacte : à zéro charge, le coup vaut 1, Forge ou pas.
+- **Ne pas** l'ajouter dans `GameState.damage` (qui sert aussi à afficher le niveau) : une ligne « 🏡 Forge du village +N » à part dans la fiche des dégâts, comme le Pionnier (#108 : toute nouvelle source de bonus doit avoir sa ligne + un test).
+- **Auto-Dig non concerné** (dégâts « manuels » seulement, comme Pionnier) — à confirmer.
+- Calcul **côté serveur** pour la validation anti-bot (PV réels #77, plafonds) : le niveau de Forge vient de `village_buildings.level` (colonne déjà présente), jamais de la sauvegarde client.
+
+### 11.2 Pertinence du +1 sur les profils réels
+
+Joueurs actifs sur les 14 derniers jours : **5** (échantillon très petit, à refaire au lancement public). Dégâts de base (pioche + reliques, hors souvenirs) : médiane **11**, quartiles 8 / 13, maximum 23.
+
+| Dégâts actuels | +1 représente | +3 (Forge niv. 3) | +5 (niv. 5) |
+|---|---|---|---|
+| 3 (débutant, < 50 m) | +33 % | +100 % | +167 % |
+| 8 | +12,5 % | +37,5 % | +62,5 % |
+| 11 (médiane réelle) | +9 % | +27 % | +45 % |
+| 15 (pioche max) | +6,7 % | +20 % | +33 % |
+| 23 (joueur le plus équipé) | +4,3 % | +13 % | +22 % |
+
+Lecture :
+- Le +1 additif est **naturellement dégressif** : il aide beaucoup les débutants et peu les joueurs équipés — bon pour l'écart au classement, à condition que la Forge ne soit **pas** accessible aux débutants (sinon +33 % pour un nouveau joueur). Le coût très élevé demandé par le propriétaire règle cela de lui-même.
+- Comme le classement compte les **blocs manuels** et que les PV croissent de +12 %/m (#129), un +1 chez un joueur à 15 dégâts vaut ≈ +6–7 % de blocs/heure tant que la pioche n'est pas émoussée ; il ne change rien quand le joueur est limité par ses charges (5 000 / 10 s).
+- **Plafond recommandé** : 5 niveaux pendant la bêta (≈ +33 % pour une pioche max), réglable ; au-delà, l'écart avec la Pioche niv. 15 (+1 par niveau aussi, coûts en pièces bien moindres) n'a plus de sens. À recaler sur l'audit #129 (rééquilibrage pioche/HP) avant toute ouverture.
+
+### 11.3 Ordre de grandeur des coûts (exemple NON validé, à soumettre au propriétaire)
+
+Pièces observées chez les actifs : médiane ≈ 22 000, joueur le plus riche ≈ 9,7 M ; gemmes médiane 3, fragments médiane 3. « Très élevé » doit donc viser le **haut** de la distribution sans être hors de portée d'un régulier en plusieurs semaines :
+
+| Forge | Pièces | Matériaux (inventaire #132) | Autres | Durée des travaux |
+|---|---|---|---|---|
+| Construction (niv. 1) | 250 000 | 400 pierre, 200 fer, 100 or | — | 2 jours |
+| Niv. 2 | 600 000 | ×2 | 5 gemmes | 4 jours |
+| Niv. 3 | 1 500 000 | ×4 | 10 gemmes | 7 jours |
+| Niv. 4 | 3 500 000 | ×8 | 20 gemmes + 3 fragments | 14 jours |
+| Niv. 5 | 8 000 000 | ×16 | 40 gemmes + 6 fragments | 21 jours |
+
+Ce tableau est **un ordre de grandeur pour décider**, pas un barème : la Forge sert aussi de **puits de pièces** (#134 a montré que les gros soldes n'ont pas d'usage). Gemmes/fragments : facultatifs, à trancher avec #49/#129.
+
+### 11.4 Maison principale évolutive → nombre d'extensions
+
+Proposition conforme à la piste du propriétaire (exemple non validé : niv. 1 = 0 extension, 2 = 2, 3 = 4, 4 = 6, 5 = 8 ; total 9 parcelles avec la 1re) :
+
+- **Le niveau ne donne pas de parcelle** : il relève seulement le plafond ; chaque extension reste achetée à part (recette actuelle ×1,5 par extension).
+- **Données** : `village_buildings.level` existe déjà (= 1 pour toutes les maisons). Ajouts **rétrocompatibles** seulement : colonnes `upgrade_target`, `upgrade_ends_at` (travaux hors ligne : le niveau devient effectif à la fin, vérifié par le serveur à la lecture), table de progression `house_levels` (niveau → extensions max, recette, durée) éditable dans le panel. Aucune migration destructive.
+- **Serveur** : même transaction atomique et idempotente que les achats actuels (clé d'idempotence, révision anti-vue-périmée) ; une seule amélioration en cours par joueur ; achat d'extension refusé si `extensions ≥ plafond(niveau effectif)`.
+- **Grandfathering** : production actuelle = **1 seul village, 1 maison, 0 extension** → aucune perte quel que soit le barème. Règle générale proposée : un joueur ne perd jamais une parcelle déjà achetée ; s'il en a plus que son plafond, il garde tout mais ne peut plus en acheter avant d'atteindre le niveau suffisant.
+- **Cap bêta 9** : `maxParcels` reste le plafond global (réglable, grille 7×7 = 49 possibles) ; l'élargir plus tard ajoute simplement des niveaux de maison.
+- **Interface** : fiche Maison = niveau actuel, extensions permises/possédées, **prochain déblocage** (« Niveau 2 : jusqu'à 2 extensions »), recette avec stock/manquants (même composant que l'écran d'acquisition), compte à rebours des travaux.
+
+### 11.5 Ordre de réalisation proposé (après GO)
+
+1. Maison évolutive (débloque la progression du village, aucun effet sur le minage, risque faible).
+2. Forge +1 (effet sur le classement : seulement après les chiffres #129 et un plafond validé).
+3. L'incubateur (#135) et les premiers bâtiments ne sont pas bloqués par ces deux chantiers.
+
+Classement : **Après lancement** (aucun des deux n'est nécessaire au MVP public).
+
+### 11.6 Décisions demandées au propriétaire (aucune bloquante)
+
+4. **Forge** : appliquer le +N en fin de somme additive, avant la pioche émoussée, coups manuels seulement (recommandé) — ou l'étendre à l'Auto-Dig ?
+5. **Plafond Forge** : 5 niveaux en bêta (recommandé) ou autre ?
+6. **Maison évolutive** : valider la progression 0/2/4/6/8 extensions (niv. 1→5) et l'ordre « maison d'abord, Forge ensuite » (recommandé) pour un GO d'implémentation.
