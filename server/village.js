@@ -22,6 +22,7 @@
  * Aucune image générée, aucune dépense : pictogrammes et formes dessinées côté client.
  */
 
+const crypto    = require('crypto');
 const db        = require('./db');
 const previews  = require('./previews');
 const monuments = require('./monuments');
@@ -252,6 +253,12 @@ function _migrateLevels() {
   add('village_catalog', 'levels_mode', "TEXT NOT NULL DEFAULT 'off'");
   add('village_settings', 'work_slots', 'INTEGER NOT NULL DEFAULT 1');
   add('village_settings', 'levels_pilots', 'TEXT');
+  // Vision du propriétaire du 18/12 (12:10) — interfaces anticipées, AUCUNE mécanique : graine serveur par parcelle
+  // (future génération stable des points de ressources, sans relance), version du barème par type (les travaux en
+  // cours gardent la version payée). Colonnes AJOUTÉES seulement.
+  add('village_parcels', 'seed', 'TEXT');
+  add('village_catalog', 'levels_version', 'INTEGER NOT NULL DEFAULT 1');
+  add('village_buildings', 'work_version', 'INTEGER');
   c.exec(`
     CREATE TABLE IF NOT EXISTS village_levels (
       type         TEXT    NOT NULL,
@@ -265,6 +272,20 @@ function _migrateLevels() {
     );
     CREATE INDEX IF NOT EXISTS idx_village_buildings_work ON village_buildings (work_ends_ms) WHERE work_ends_ms IS NOT NULL;
   `);
+  // Parcelles acquises avant la graine : une graine tirée UNE fois (seule la nouvelle colonne vide est remplie).
+  const fill = c.prepare('UPDATE village_parcels SET seed = ? WHERE rowid = ? AND seed IS NULL');
+  for (const r of c.prepare('SELECT rowid FROM village_parcels WHERE seed IS NULL').all()) fill.run(_newSeed(), r.rowid);
+}
+
+const _newSeed = () => crypto.randomBytes(16).toString('hex');
+
+/**
+ * Graine serveur d'une parcelle (#136, vision 18/12) : tirée à l'acquisition, jamais renvoyée au client, jamais
+ * retirée. Base de la future génération stable des éléments naturels (arbres, rochers…) d'une parcelle : la même
+ * graine + la même version de générateur donnent toujours le même résultat (aucune relance possible). null si absente.
+ */
+function parcelSeed(scope, userId, px, py) {
+  return conn().prepare('SELECT seed FROM village_parcels WHERE scope = ? AND user_id = ? AND px = ? AND py = ?').get(scope, userId, px, py)?.seed ?? null;
 }
 
 function _sandboxRows(uid, mode) {
@@ -340,7 +361,7 @@ function settings() {
 function _catRow(r) {
   return { id: r.id, kind: r.kind, w: r.w, h: r.h, maxCount: r.max_count, status: r.status, sort: r.sort, icon: r.icon, color: r.color, image: r.image,
     names: _json(r.names, {}), descriptions: _json(r.descriptions, {}), recipe: _normRecipe(_json(r.recipe, {})), meta: _json(r.meta, null),
-    levelsMode: LEVEL_MODES.includes(r.levels_mode) ? r.levels_mode : 'off', updatedAt: r.updated_at, updatedBy: r.updated_by };
+    levelsMode: LEVEL_MODES.includes(r.levels_mode) ? r.levels_mode : 'off', levelsVersion: Number.isSafeInteger(r.levels_version) ? r.levels_version : 1, updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
 function catalog({ includeHidden = true } = {}) {
   return conn().prepare('SELECT * FROM village_catalog ORDER BY sort, id').all().map(_catRow).filter(c => includeHidden || c.status !== 'hidden');
@@ -358,9 +379,9 @@ function _checkRecipe(v, label) {
   const out = { coins: intIn(v.coins, MAX_COINS, 'pièces'), gems: intIn(v.gems, MAX_SMALL, 'gemmes'), fragments: intIn(v.fragments, MAX_SMALL, 'fragments'), materials: {} };
   const mats = v.materials ?? {};
   if (typeof mats !== 'object' || Array.isArray(mats)) throw new VillageError(400, `${label} : matériaux invalides.`, 'bad_recipe');
-  const known = monuments.materials();
+  const known = monuments.resources();   // minage + sources enregistrées (aucune aujourd'hui) — pas d'enum figée
   for (const [k, q] of Object.entries(mats)) {
-    if (!known.has(k)) throw new VillageError(400, `${label} : « ${String(k).slice(0, 40)} » n'est pas un matériau de l'inventaire.`, 'bad_material');
+    if (!known.has(k)) throw new VillageError(400, `${label} : « ${String(k).slice(0, 40)} » n'est pas une ressource de l'inventaire.`, 'bad_material');
     const n = intIn(q, MAX_MAT_QTY, k);
     if (n > 0) out.materials[k] = n;
   }
@@ -565,12 +586,14 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
       conn().prepare('DELETE FROM village_levels WHERE type = ?').run(t.id);   // table de réglages (pas une donnée joueur)
       const ins = conn().prepare('INSERT INTO village_levels (type, level, recipe, duration_sec, effects, updated_by) VALUES (?, ?, ?, ?, ?, ?)');
       for (const r of rows) ins.run(t.id, r.level, JSON.stringify(r.recipe), r.durationSec, JSON.stringify(r.effects), actor);
+      const same = JSON.stringify(rows.map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects }))) === JSON.stringify(before.levels);
+      if (!same) conn().prepare('UPDATE village_catalog SET levels_version = levels_version + 1 WHERE id = ?').run(t.id);
     }
     if (mode !== t.levelsMode) conn().prepare("UPDATE village_catalog SET levels_mode = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(mode, actor, t.id);
     const after = { mode, levels: rows ?? before.levels };
     const changed = JSON.stringify(after) !== JSON.stringify(before);
     if (changed) _audit('levels', { type: t.id, from: before, to: after }, actor);
-    return { changed, type: t.id, mode, levels: levels(t.id) };
+    return { changed, type: t.id, mode, levels: levels(t.id), levelsVersion: _type(t.id).levelsVersion };
   });
 }
 
@@ -586,12 +609,12 @@ function _settle(scope, userId) {
   return db.runTransaction(() => {
     let n = 0;
     for (const b of due) {
-      const r = conn().prepare(`UPDATE village_buildings SET level = work_target, work_target = NULL, work_started_ms = NULL, work_ends_ms = NULL, work_request = NULL
+      const r = conn().prepare(`UPDATE village_buildings SET level = work_target, work_target = NULL, work_started_ms = NULL, work_ends_ms = NULL, work_request = NULL, work_version = NULL
         WHERE id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ? AND work_target > level`).run(b.id, now);
       if (!r.changes) continue;
       n++;
       const rev = conn().prepare('SELECT rev FROM village_plots WHERE scope = ? AND user_id = ?').get(scope, userId)?.rev ?? 0;
-      const payload = { buildingId: b.id, type: b.type, from: b.level, to: b.work_target, endsAt: b.work_ends_ms };
+      const payload = { buildingId: b.id, type: b.type, from: b.level, to: b.work_target, endsAt: b.work_ends_ms, levelsVersion: b.work_version ?? null };
       conn().prepare('INSERT OR IGNORE INTO village_ops (scope, user_id, kind, request_id, payload, cost, result, rev_after) VALUES (?, ?, ?, ?, ?, NULL, ?, ?)')
         .run(scope, userId, 'upgrade_done', `done-${b.work_request || b.id}-${b.work_target}`, JSON.stringify(payload), JSON.stringify({ level: b.work_target }), rev);
       if (scope === 'real') db.logUserEvent(userId, 'village_upgrade_done', payload);
@@ -830,7 +853,7 @@ function buyLand(userId, body = {}, opts = {}) {
     const paid = _pay(scope, userId, stockKey, st.landRecipe, req);
     const f = Grid.firstParcel(st.gridParcels);
     conn().prepare('INSERT INTO village_plots (scope, user_id, rev) VALUES (?, ?, 0)').run(scope, userId);
-    conn().prepare('INSERT INTO village_parcels (scope, user_id, px, py, ordinal) VALUES (?, ?, ?, ?, 0)').run(scope, userId, f.px, f.py);
+    conn().prepare('INSERT INTO village_parcels (scope, user_id, px, py, ordinal, seed) VALUES (?, ?, ?, ?, 0, ?)').run(scope, userId, f.px, f.py, _newSeed());
     return { payload: { px: f.px, py: f.py }, cost: st.landRecipe, result: { parcel: f }, paid };
   });
 }
@@ -851,7 +874,7 @@ function buyParcel(userId, body = {}, opts = {}) {
     const index = state.parcels.length;   // 1 = première extension
     const recipe = nextParcelRecipe(st, index);
     const paid = _pay(scope, userId, stockKey, recipe, req);
-    conn().prepare('INSERT INTO village_parcels (scope, user_id, px, py, ordinal) VALUES (?, ?, ?, ?, ?)').run(scope, userId, px, py, index);
+    conn().prepare('INSERT INTO village_parcels (scope, user_id, px, py, ordinal, seed) VALUES (?, ?, ?, ?, ?, ?)').run(scope, userId, px, py, index, _newSeed());
     return { payload: { px, py, index }, cost: recipe, result: { parcel: { px, py, ordinal: index } }, paid };
   });
 }
@@ -899,7 +922,7 @@ function upgrade(userId, body = {}, opts = {}) {
     const nx = levels(b.type).find(r => r.level === b.level + 1);
     if (!nx) throw new VillageError(409, 'Niveau maximum atteint.', 'max_level');
     const paid = _pay(scope, userId, stockKey, nx.recipe, req);
-    const payload = { buildingId: b.id, type: b.type, from: b.level, to: nx.level, durationSec: nx.durationSec };
+    const payload = { buildingId: b.id, type: b.type, from: b.level, to: nx.level, durationSec: nx.durationSec, levelsVersion: t.levelsVersion };
     if (nx.durationSec <= 0) {
       const r = conn().prepare('UPDATE village_buildings SET level = ? WHERE id = ? AND scope = ? AND user_id = ? AND level = ? AND work_ends_ms IS NULL')
         .run(nx.level, b.id, scope, userId, b.level);
@@ -907,8 +930,8 @@ function upgrade(userId, body = {}, opts = {}) {
       return { payload, cost: nx.recipe, result: { building: { ...b, level: nx.level }, work: null }, paid };
     }
     const endsAt = now + nx.durationSec * 1000;
-    const r = conn().prepare(`UPDATE village_buildings SET work_target = ?, work_started_ms = ?, work_ends_ms = ?, work_request = ?
-      WHERE id = ? AND scope = ? AND user_id = ? AND level = ? AND work_ends_ms IS NULL`).run(nx.level, now, endsAt, req, b.id, scope, userId, b.level);
+    const r = conn().prepare(`UPDATE village_buildings SET work_target = ?, work_started_ms = ?, work_ends_ms = ?, work_request = ?, work_version = ?
+      WHERE id = ? AND scope = ? AND user_id = ? AND level = ? AND work_ends_ms IS NULL`).run(nx.level, now, endsAt, req, t.levelsVersion, b.id, scope, userId, b.level);
     if (!r.changes) throw new VillageError(409, 'Ton village a changé : vue actualisée.', 'stale');
     const work = { target: nx.level, startedAt: now, endsAt };
     return { payload: { ...payload, endsAt }, cost: nx.recipe, result: { building: { ...b, work }, work }, paid };
@@ -958,11 +981,11 @@ function adminView() {
     levelModes: LEVEL_MODES, levelEffects: LEVEL_EFFECTS,
     levelsPilots: settings().levelsPilots.map(id => ({ id, username: db.getUserById(id)?.username ?? `#${id}` })),
     levelTables: catalog().map(c => ({ type: c.id, kind: c.kind, mode: c.levelsMode, levels: levels(c.id) })).filter(x => x.levels.length || x.kind === 'house'),
-    materials: [...monuments.materials().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id, rarity: m.rarity, minDepth: m.minDepth })) };
+    materials: [...monuments.resources().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id, rarity: m.rarity, minDepth: m.minDepth, source: m.source })) };
 }
 
 module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   init, applyOwnerDecisions, registerKindGate, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
-  buyLand, buyParcel, build, move, upgrade, levels, saveLevels, stats, adminView, _setNow,
+  buyLand, buyParcel, build, move, upgrade, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
 };

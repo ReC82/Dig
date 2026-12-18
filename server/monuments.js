@@ -337,6 +337,38 @@ function materials() {
 }
 const _isMaterial = id => materials().has(id);
 
+/**
+ * Ressources NON minières (#136, vision du propriétaire du 18/12 : bois d'arbre, fer raffiné de la forge, pièces
+ * d'atelier…). Aucune enum : chaque SOURCE enregistre une fonction qui renvoie ses descripteurs
+ * ({ id, names: {fr,en,nl,es}, category?, rarity?, icon?, image?, color? }). L'inventaire (`inventory_stock`) accepte
+ * déjà n'importe quel identifiant. `materials()` reste le minage SEUL (runes, bombes, revente, Auto-Dig hors ligne,
+ * monuments) : une ressource ajoutée ici n'entre jamais dans ces mécaniques sans décision explicite.
+ * Aucune source n'est enregistrée aujourd'hui : resources() ≡ materials() (+ source « mining »).
+ */
+const RESOURCE_ID_RE = /^[a-z][a-z0-9_]{1,47}$/;
+const _resourceSources = new Map();
+function registerResourceSource(source, fn) {
+  if (!/^[a-z][a-z0-9_]{1,31}$/.test(String(source)) || source === 'mining' || typeof fn !== 'function') {
+    throw new Error(`registerResourceSource : source invalide (${source})`);
+  }
+  _resourceSources.set(source, fn);
+}
+/** Catalogue commun des ressources : minage d'abord (prioritaire en cas de doublon d'identifiant), puis les sources. */
+function resources() {
+  const out = new Map();
+  for (const [id, m] of materials()) out.set(id, { ...m, source: 'mining' });
+  for (const [source, fn] of _resourceSources) {
+    let list = [];
+    try { list = fn() || []; } catch (err) { console.warn(`[monuments] Source de ressources ${source} illisible : ${err.message}`); list = []; }
+    for (const r of list) {
+      if (!r || !RESOURCE_ID_RE.test(String(r.id)) || out.has(r.id)) continue;
+      out.set(r.id, { id: r.id, names: r.names ?? null, category: r.category ?? 'resource', rarity: r.rarity ?? null, icon: r.icon ?? null,
+        image: r.image ?? null, color: r.color ?? null, minDepth: null, reward: 0, source });
+    }
+  }
+  return out;
+}
+
 // ── Portée et stock ─────────────────────────────────────────────────────────────
 
 /** Portée de l'INVENTAIRE du compte ; 404 identique pour « fermé », « pas pour toi » et invité (aucune énumération). */
@@ -526,7 +558,7 @@ const RARITY_RANK = { commun: 0, 'peu-commun': 1, rare: 2, epique: 3, legendaire
 function playerView(userId, { nowMs = Date.now() } = {}) {
   const scope = scopeFor(userId);
   const stock = stockOf(scope, userId);
-  const mats = materials();
+  const mats = resources();
   const items = Object.entries(stock).filter(([, q]) => q > 0).map(([id, qty]) => {
     const t = mats.get(id);
     return { item: id, qty, category: t?.category ?? null, rarity: t?.rarity ?? null, icon: t?.icon ?? null, minDepth: t?.minDepth ?? 0 };
@@ -819,7 +851,7 @@ function adminView({ nowMs = Date.now() } = {}) {
 }
 
 module.exports = {
-  INV_KEY, MON_KEY, LANGS, MonumentError, NOEL_2026, OWNER_DECISIONS, init, applyOwnerDecisions, materials, scopeFor, monAccess, accessInfo,
+  INV_KEY, MON_KEY, LANGS, MonumentError, NOEL_2026, OWNER_DECISIONS, init, applyOwnerDecisions, materials, resources, registerResourceSource, scopeFor, monAccess, accessInfo,
   stockOf, processSave, telemetry, adjustStock: _adjust, completions, NOEL_2026_RECIPES_V1,
   getMonument, allMonuments, playerView, history, contribute, saveMonument, deleteMonument, setImageState, validateImage, adminView,
 };
