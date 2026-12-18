@@ -352,7 +352,7 @@ test('interface : textes FR/EN/NL/ES complets, rayon Bombes, icône à côté du
   assert.strictEqual(ui.HOLD_MS, 3000, 'maintien de 3 secondes');
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   assert.ok(!main.includes('opt-bomb-confirm'), 'plus de réglage de confirmation dans Paramètres');
-  assert.ok(main.includes('shop-bombs-anchor') && main.includes('/api/bombs/use') && main.includes('function _bombDestroy'));
+  assert.ok(main.includes("_openShopTab('bombs')") && main.includes('/api/bombs/use') && main.includes('function _bombDestroy'));
   // La destruction par bombe ne crédite ni pièces ni compteur manuel/Auto-Dig
   const fn = main.slice(main.indexOf('function _bombDestroy'), main.indexOf('function _bombResume'));
   assert.ok(!/addCoins|addCents|manualBlocks|autoBlocks|recordDestroy|tryDrop|Chests\.open/.test(fn), 'aucune pièce, trouvaille, coffre ni compteur manuel');

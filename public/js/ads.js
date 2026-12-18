@@ -115,8 +115,8 @@ const DigAds = (() => {
 
   function _openGemShop() {
     if (!_shopAvailable()) { _promo = null; _render(); return; }
-    switchView('shop');
-    document.getElementById('shop-gems-anchor')?.scrollIntoView({ block: 'start' });
+    // Rayon 💎 Gemmes seul (#134, onglets du 18/12)
+    if (typeof _openShopTab === 'function') _openShopTab('gems'); else switchView('shop', { shopTab: 'gems' });
   }
 
   function _mountPromo() {

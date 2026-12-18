@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1572/1572 textes. Absents → français. */
+/* Italian (preview) : 1574/1574 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1646,7 +1646,9 @@ I18n.registerLocale("it", {
   "skin_golden": {
    "label": "Aura dorata sul blocco",
    "name": "Piccone d’oro"
-  }
+  },
+  "tab_pickaxe": "⛏ Piccone",
+  "tabs_aria": "Reparti del negozio"
  },
  "shop_chest": {
   "antique": {

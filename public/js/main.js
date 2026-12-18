@@ -496,6 +496,9 @@ function switchView(viewId, opts = {}) {
       btn.classList.toggle('active', btn.dataset.view === viewId);
     });
   }
+  // #134 (18/12) : vue de l'en-tête ouverte (Boutique, Profil, Paramètres) → aucun onglet du bas n'est montré comme
+  // sélectionné (l'onglet d'origine reste mémorisé pour le retour, seul son surlignage est retiré)
+  document.getElementById('bottom-nav')?.classList.toggle('hdr-view-open', viewId in HEADER_VIEWS);
   for (const [view, id] of Object.entries(HEADER_VIEWS)) {
     const btn = document.getElementById(id);
     if (!btn) continue;
@@ -532,6 +535,7 @@ function switchView(viewId, opts = {}) {
     updateDailyBadge();
   }
   if (viewId === 'shop') {
+    if (opts.shopTab) _shopTabReq = opts.shopTab;   // #134 : rayon demandé (ex. promotion des gemmes)
     renderShop();
   }
   if (viewId === 'season') {
@@ -577,7 +581,7 @@ function _goToShop(id) {
     switchView('upgrades');
     document.getElementById('shop-chests-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else if (id === 'gems') {
-    switchView('shop');
+    _openShopTab('gems');
   } else {
     _goGiftShop = true;   // tenu jusqu'au rendu de la carte (compte et catalogue chargés en asynchrone)
     switchView('season', { seasonTab: 'rewards' });   // onglet Récompenses (#117)
@@ -7127,59 +7131,167 @@ function _bindAccountSection(container) {
 }
 
 // ── Rendu boutique ────────────────────────────────────────────────────────────
+// Rayons en vrais onglets exclusifs (#134, GO propriétaire du 18/12) : un seul contenu visible, rayon mémorisé pour la
+// session, liste extensible (ajouter une entrée à SHOP_TABS + son contenu dans _shopPanelHtml/_renderShopPanel).
+// Matériaux, runes et bombes n'apparaissent que si le serveur les ouvre à ce compte (réponse asynchrone, mise en cache).
+const SHOP_TABS = [   // label() rend du HTML : pictogrammes remplaçables depuis l'atelier (#67-B), textes échappés
+  { id: 'materials', async: true,  label: () => `🧱 ${escapeHtml(DigMatShop.tr('title'))}`, cur: 'coins' },
+  { id: 'runes',     async: true,  label: () => `🔮 ${escapeHtml(DigRunes.tr('title'))}`,   cur: 'coins' },
+  { id: 'bombs',     async: true,  label: () => `💣 ${escapeHtml(DigBombs.tr('title'))}`,   cur: 'coins' },
+  { id: 'pickaxe',   async: false, label: () => UiIcons.lead('pioche_entretien', t('shop.tab_pickaxe')), cur: 'both', ok: () => PickaxeCharges.isActive() },
+  { id: 'gems',      async: false, label: () => UiIcons.lead('gemmes', t('shop.section_gems')),         cur: 'gems' },
+  { id: 'boosts',    async: false, label: () => UiIcons.lead('boost', t('shop.section_boosts')),        cur: null },
+];
+const SHOP_TAB_STORE = 'dig_shop_tab';
+let _shopTab = null;      // rayon affiché (mémorisé pour la session)
+let _shopTabReq = null;   // rayon demandé par un accès direct (bombe grisée, rune, recharge, village…)
+const _shopTabAsked = {}; // rayons asynchrones dont la réponse du serveur est connue
+try { _shopTab = sessionStorage.getItem(SHOP_TAB_STORE) || null; } catch (_) { /* stockage indisponible */ }
+
+/** Module d'un rayon asynchrone (null si absent du client). */
+function _shopTabModule(id) {
+  if (id === 'materials') return typeof DigMatShop !== 'undefined' ? DigMatShop : null;
+  if (id === 'runes') return typeof DigRunes !== 'undefined' ? DigRunes : null;
+  if (id === 'bombs') return typeof DigBombs !== 'undefined' ? DigBombs : null;
+  return null;
+}
+
+/** Disponibilité d'un rayon : true / false / null (réponse du serveur pas encore connue). */
+function _shopTabState(def) {
+  if (!def.async) return def.ok ? !!def.ok() : true;
+  const m = _shopTabModule(def.id);
+  if (!_account || !m) return false;
+  if (m.isOpen()) return true;
+  return _shopTabAsked[def.id] ? false : null;
+}
+
+/** Accès direct à un rayon : ouvre la Boutique (même chemin que le bouton 🛒, retour au second appui) ou change de rayon. */
+function _openShopTab(id) {
+  _shopTabReq = id;
+  if (isViewActive('shop')) { renderShop(); const v = document.getElementById('view-shop'); if (v) v.scrollTop = 0; }
+  else if (typeof _toggleHeaderView === 'function') _toggleHeaderView('shop');
+  else switchView('shop');
+}
+
+/** Solde utile au rayon affiché (pièces, gemmes ou les deux) ; rien pour les rayons payés en euros. */
+function _shopBalanceHtml(cur) {
+  const coins = `<span class="shop-bal">${UiIcons.html('pieces', '🪙')} <b>${NumFmt.coinsExact(GameState.coinsCents)}</b> ${escapeHtml(t('stats.coins'))}</span>`;
+  const gems = `<span class="shop-bal">${UiIcons.html('gemmes', '💎')} <b>${_fmtN(GameState.gems)}</b> ${escapeHtml(t('stats.gems'))}${DigHelp.tipHtml('gems')}</span>`;
+  const inner = cur === 'coins' ? coins : cur === 'gems' ? gems : cur === 'both' ? coins + gems : '';
+  return inner ? `<div class="shop-balance" role="group" aria-label="${escapeHtml(t('shop.balance_label'))}">${inner}</div>` : '';
+}
+
+/** Contenu statique d'un rayon (les rayons asynchrones sont remplis par leur module). */
+function _shopPanelHtml(id) {
+  const disclaimer = `<div class="shop-disclaimer">${t(Monetization.PAYMENTS_ENABLED ? 'shop.disclaimer_live' : 'shop.disclaimer')}</div>`;
+  if (id === 'materials') return '<div id="shop-materials"></div>';
+  if (id === 'runes') return '<div id="shop-runes"></div>';
+  if (id === 'bombs') return '<div id="shop-bombs"></div>';
+  if (id === 'pickaxe') return _pickaxeShopHtml();
+  if (id === 'gems') return `${_shopGuideHtml('gems')}<div class="shop-grid" id="shop-grid-gems"></div>${_fragmentPackShopHtml()}${disclaimer}`;
+  if (id === 'boosts') return `<div class="shop-grid shop-grid-2" id="shop-grid-boosts"></div>${disclaimer}`;
+  return '';
+}
+
+/** Rayon affiché : demande directe, sinon dernier rayon, sinon le premier disponible. Un rayon pas encore confirmé reste choisi. */
+function _resolveShopTab() {
+  const usable = id => { const d = SHOP_TABS.find(x => x.id === id); return !!d && _shopTabState(d) !== false; };
+  if (_shopTabReq && usable(_shopTabReq)) return _shopTabReq;
+  if (_shopTab && usable(_shopTab)) return _shopTab;
+  const first = SHOP_TABS.find(d => _shopTabState(d) === true);
+  return first ? first.id : 'gems';
+}
 
 function renderShop() {
   const container = document.getElementById('view-shop');
   if (!container) return;
+  const active = _resolveShopTab();
+  const def = SHOP_TABS.find(d => d.id === active);
+  const tabs = SHOP_TABS.map(d => {
+    const st = _shopTabState(d);
+    const on = d.id === active;
+    return `<button type="button" role="tab" class="shop-tab${on ? ' is-active' : ''}" id="shop-tab-${d.id}" data-shop-tab="${d.id}"
+      aria-selected="${on}" aria-controls="shop-panel-${d.id}" tabindex="${on ? 0 : -1}"${st === true || on ? '' : ' hidden'}>${d.label()}</button>`;
+  }).join('');
 
   container.innerHTML = `
     <div class="view-title-bar">${UiIcons.lead('boutique', t('ui.view_shop'))}</div>
-    <div class="shop-header">
-      <div class="shop-balance">${UiIcons.html('gemmes', '💎')} ${GameState.gems} ${t('stats.gems')}${DigHelp.tipHtml('gems')}</div>
-      <div class="shop-balance-sub">${t('shop.balance_label')}</div>
-    </div>
-    <nav class="shop-cats" id="shop-cats" aria-label="${escapeHtml(t('ui.view_shop'))}" hidden>
-      <a href="#shop-materials-anchor" data-shop-cat="shop-materials-anchor">🧱 ${escapeHtml(DigMatShop.tr('title'))}</a>
-      <a href="#shop-runes-anchor" data-shop-cat="shop-runes-anchor" id="shop-cat-runes" hidden>🔮 ${escapeHtml(DigRunes.tr('title'))}</a>
-      <a href="#shop-bombs-anchor" data-shop-cat="shop-bombs-anchor" id="shop-cat-bombs" hidden>💣 ${escapeHtml(DigBombs.tr('title'))}</a>
-      <a href="#shop-gems-anchor" data-shop-cat="shop-gems-anchor">${escapeHtml(t('shop.section_gems'))}</a>
-      <a href="#shop-boosts-anchor" data-shop-cat="shop-boosts-anchor">${escapeHtml(t('shop.section_boosts'))}</a>
-    </nav>
-    <section id="shop-mat-section" hidden>
-      <div class="section-divider" id="shop-materials-anchor"><span>🧱 ${escapeHtml(DigMatShop.tr('title'))}</span></div>
-      <div id="shop-materials"></div>
+    <div class="shop-tabs" role="tablist" id="shop-tabs" aria-label="${escapeHtml(t('shop.tabs_aria'))}">${tabs}</div>
+    ${_shopBalanceHtml(def ? def.cur : null)}
+    <section class="shop-panel" role="tabpanel" id="shop-panel-${active}" data-shop-panel="${active}" aria-labelledby="shop-tab-${active}">
+      ${_shopPanelHtml(active)}
     </section>
-    <section id="shop-runes-section" hidden>
-      <div class="section-divider" id="shop-runes-anchor"><span>🔮 ${escapeHtml(DigRunes.tr('title'))}</span></div>
-      <div id="shop-runes"></div>
-    </section>
-    <section id="shop-bombs-section" hidden>
-      <div class="section-divider" id="shop-bombs-anchor"><span>💣 ${escapeHtml(DigBombs.tr('title'))}</span></div>
-      <div id="shop-bombs"></div>
-    </section>
-    ${_shopGuideHtml('gems')}
-    <div class="section-divider" id="shop-gems-anchor"><span>${UiIcons.lead('gemmes', t('shop.section_gems'))}</span></div>
-    <div class="shop-grid" id="shop-grid-gems"></div>
-    ${_pickaxeShopHtml()}
-    ${_fragmentPackShopHtml()}
-    <div class="section-divider" id="shop-boosts-anchor"><span>${UiIcons.lead('boost', t('shop.section_boosts'))}</span></div>
-    <div class="shop-grid shop-grid-2" id="shop-grid-boosts"></div>
-    <div class="shop-disclaimer">${t(Monetization.PAYMENTS_ENABLED ? 'shop.disclaimer_live' : 'shop.disclaimer')}</div>
   `;
 
-  const gems  = Monetization.SHOP_ITEMS.filter(i => i.type === 'gems');
-  const boosts = Monetization.SHOP_ITEMS.filter(i => i.type === 'boost');
+  const bar = container.querySelector('#shop-tabs');
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-shop-tab]');
+    if (b && b.dataset.shopTab !== active) _selectShopTab(b.dataset.shopTab, true);
+  });
+  // Flèches gauche/droite, Début/Fin : rayon voisin parmi les rayons visibles (modèle « tablist » ARIA)
+  bar.addEventListener('keydown', e => {
+    const vis = [...bar.querySelectorAll('[data-shop-tab]:not([hidden])')];
+    const i = vis.indexOf(document.activeElement);
+    if (i < 0) return;
+    const j = e.key === 'ArrowRight' ? (i + 1) % vis.length : e.key === 'ArrowLeft' ? (i - 1 + vis.length) % vis.length
+      : e.key === 'Home' ? 0 : e.key === 'End' ? vis.length - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault();
+    _selectShopTab(vis[j].dataset.shopTab, true);
+  });
+  // Téléphone : l'onglet choisi reste visible dans la barre défilante
+  const on = bar.querySelector('.shop-tab.is-active');
+  if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2);
 
-  _fillShopGrid('shop-grid-gems',   gems);
+  _renderShopPanel(container, active);
+  // Rayons asynchrones : onglet révélé dès que le serveur ouvre le rayon ; rayon refusé → premier rayon disponible
+  for (const d of SHOP_TABS.filter(x => x.async)) {
+    const m = _shopTabModule(d.id);
+    if (!_account || !m || _shopTabState(d) !== null) continue;
+    m.access(_apiFetch).then(ok => {
+      _shopTabAsked[d.id] = true;
+      if (!container.isConnected || !isViewActive('shop')) return;
+      const b = container.querySelector(`#shop-tab-${d.id}`);
+      if (b) b.hidden = !ok;
+      if (!ok && container.querySelector(`[data-shop-panel="${d.id}"]`)) { if (_shopTabReq === d.id) _shopTabReq = null; renderShop(); }
+      else if (ok && !_shopTabReq && !_shopTab && SHOP_TABS.findIndex(x => x.id === d.id) < SHOP_TABS.findIndex(x => x.id === active)) {
+        // Première visite : le premier rayon (Matériaux) l'emporte dès qu'il est confirmé
+        _selectShopTab(d.id);
+      }
+    });
+  }
+}
+
+/** Changement de rayon (clic, clavier ou accès direct) : un seul rayon rendu, choix mémorisé pour la session. */
+function _selectShopTab(id, focus = false) {
+  _shopTab = id; _shopTabReq = null;
+  try { sessionStorage.setItem(SHOP_TAB_STORE, id); } catch (_) { /* stockage indisponible */ }
+  renderShop();
+  const view = document.getElementById('view-shop');
+  if (view) view.scrollTop = 0;
+  if (focus) document.getElementById(`shop-tab-${id}`)?.focus({ preventScroll: true });
+}
+
+/** Remplit le seul rayon affiché ; un accès direct satisfait devient le rayon mémorisé. */
+function _renderShopPanel(container, id) {
+  if (_shopTabReq === id) {
+    _shopTab = id; _shopTabReq = null;
+    try { sessionStorage.setItem(SHOP_TAB_STORE, id); } catch (_) { /* stockage indisponible */ }
+  }
+  if (id === 'gems') {
+    _fillShopGrid('shop-grid-gems', Monetization.SHOP_ITEMS.filter(i => i.type === 'gems'));
+    container.querySelector('[data-fragpack-buy]')?.addEventListener('click', _buyFragmentPack);
+    _refreshFragmentPack();
+  }
   // Pioche et entretien (#71) : remplace les skins de pioche (aucun skin vendu ni possédé)
-  container.querySelectorAll('[data-pick-tree]').forEach(b => b.addEventListener('click', () => _buyPickaxeTree(b.dataset.pickTree)));
-  container.querySelectorAll('[data-pick-refill]').forEach(b => b.addEventListener('click', () => _buyPickaxeRefill(Number(b.dataset.pickRefill), Number(b.dataset.pickCost))));
-  _fillShopGrid('shop-grid-boosts', boosts);
-  container.querySelector('[data-fragpack-buy]')?.addEventListener('click', _buyFragmentPack);
-  _refreshFragmentPack();
-  _renderMaterialShop(container);
-  _renderRuneShop(container);
-  _renderBombShop(container);
+  if (id === 'pickaxe') {
+    container.querySelectorAll('[data-pick-tree]').forEach(b => b.addEventListener('click', () => _buyPickaxeTree(b.dataset.pickTree)));
+    container.querySelectorAll('[data-pick-refill]').forEach(b => b.addEventListener('click', () => _buyPickaxeRefill(Number(b.dataset.pickRefill), Number(b.dataset.pickCost))));
+  }
+  if (id === 'boosts') _fillShopGrid('shop-grid-boosts', Monetization.SHOP_ITEMS.filter(i => i.type === 'boost'));
+  if (id === 'materials') _renderMaterialShop(container);
+  if (id === 'runes') _renderRuneShop(container);
+  if (id === 'bombs') _renderBombShop(container);
 }
 
 // ── Bombes spécialisées (#146) ───────────────────────────────────────────────────
@@ -7188,13 +7300,10 @@ function renderShop() {
 // jamais compté manuel, aucune charge de pioche.
 let _bombShopFocus = false;
 function _renderBombShop(container) {
-  const sec = container.querySelector('#shop-bombs-section');
-  if (!_account || typeof DigBombs === 'undefined' || !sec) return;
+  const host = container.querySelector('#shop-bombs');
+  if (!_account || typeof DigBombs === 'undefined' || !host) return;
   DigBombs.access(_apiFetch).then(ok => {
-    if (!ok || !sec.isConnected) return;
-    sec.hidden = false;
-    const cats = container.querySelector('#shop-cats'); if (cats) cats.hidden = false;
-    const link = container.querySelector('#shop-cat-bombs'); if (link) link.hidden = false;
+    if (!ok || !host.isConnected) return;
     DigBombs.render(container.querySelector('#shop-bombs'), { api: _apiFetch, buyer: _buyBomb, user: _useBomb, coins: () => GameState.coinsCents,
       onChange: _renderBombHud, openShop: _openBombShop }).then(() => {
       if (!_bombShopFocus) return;
@@ -7202,14 +7311,13 @@ function _renderBombShop(container) {
       // Icône grisée (#146) : formulaire d'achat ouvert sur la bombe compatible la moins puissante → amené à l'écran
       const form = document.querySelector('#shop-bombs .matshop-form');
       if (form) form.closest('li')?.previousElementSibling?.scrollIntoView({ block: 'start' });
-      else document.getElementById('shop-bombs-anchor')?.scrollIntoView({ block: 'start' });
     });
   });
 }
 
 function _openBombShop() {
   _bombShopFocus = true;
-  if (typeof _toggleHeaderView === 'function' && !isViewActive('shop')) _toggleHeaderView('shop'); else switchView('shop');
+  _openShopTab('bombs');   // rayon 💣 Bombes seul (#134, onglets du 18/12)
 }
 
 /** Achat de bombes : sauvegarde envoyée d'abord (solde serveur à jour), main de jeu, puis débit local du montant facturé. */
@@ -7341,19 +7449,13 @@ function _placeBombQuick() {
 // ── Runes de transmutation (#144) ───────────────────────────────────────────────
 // Rayon affiché seulement si le serveur ouvre les runes à ce compte. Le serveur décide et compte les blocs transformés ;
 // le client affiche une prévision (bloc entouré, compteur sous le bloc) recalée à chaque sauvegarde.
-let _runeShopFocus = false;
 function _renderRuneShop(container) {
-  const sec = container.querySelector('#shop-runes-section');
-  if (!_account || typeof DigRunes === 'undefined' || !sec) return;
+  const host = container.querySelector('#shop-runes');
+  if (!_account || typeof DigRunes === 'undefined' || !host) return;
   DigRunes.access(_apiFetch).then(ok => {
-    if (!ok || !sec.isConnected) return;
-    sec.hidden = false;
-    const cats = container.querySelector('#shop-cats'); if (cats) cats.hidden = false;
-    const link = container.querySelector('#shop-cat-runes'); if (link) link.hidden = false;
+    if (!ok || !host.isConnected) return;
     DigRunes.render(container.querySelector('#shop-runes'), { api: _apiFetch, buyer: _buyRune, activator: _activateRune, coins: () => GameState.coinsCents,
-      notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged }).then(() => {
-      if (_runeShopFocus) { _runeShopFocus = false; document.getElementById('shop-runes-anchor')?.scrollIntoView({ block: 'start' }); }
-    });
+      notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
   });
 }
 
@@ -7407,19 +7509,12 @@ function _renderRuneHud() {
 }
 
 // ── Boutique communautaire des matériaux (#134, 17/12) ──────────────────────────
-// Rayon affiché seulement si le serveur ouvre la boutique à ce compte (invité ou drapeau OFF : rien). Rayons cliquables
-// en haut (ancre, sans changer d'écran).
+// Rayon (onglet) affiché seulement si le serveur ouvre la boutique à ce compte (invité ou drapeau OFF : rien).
 function _renderMaterialShop(container) {
-  const sec = container.querySelector('#shop-mat-section');
-  const cats = container.querySelector('#shop-cats');
-  container.querySelectorAll('[data-shop-cat]').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    document.getElementById(a.dataset.shopCat)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }));
-  if (!_account || typeof DigMatShop === 'undefined' || !sec) return;
+  const host = container.querySelector('#shop-materials');
+  if (!_account || typeof DigMatShop === 'undefined' || !host) return;
   DigMatShop.access(_apiFetch).then(ok => {
-    if (!ok || !sec.isConnected) return;
-    sec.hidden = false; if (cats) cats.hidden = false;
+    if (!ok || !host.isConnected) return;
     DigMatShop.render(container.querySelector('#shop-materials'), { api: _apiFetch, buyer: _buyMaterial, coins: () => GameState.coinsCents });
   });
 }
@@ -7880,16 +7975,13 @@ async function _refreshPickaxeConfig() {
   } catch (_) { /* hors ligne : rien ne change */ }
 }
 
-document.getElementById('btn-pick-refill').addEventListener('click', () => {
-  switchView('shop');
-  document.getElementById('shop-pickaxe')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
+// Recharge de pioche : rayon ⛏ Pioche seul (#134, onglets du 18/12)
+document.getElementById('btn-pick-refill').addEventListener('click', () => _openShopTab('pickaxe'));
 // Bombes (#146) : l'icône à côté du bloc suit le bloc quand la fenêtre change de taille (portrait ↔ paysage)
 window.addEventListener('resize', () => { if (typeof DigBombs !== 'undefined') _placeBombQuick(); });
 // Compteur de rune (#144) : ouvre la Boutique sur le rayon 🔮 Runes
 document.getElementById('rune-hud')?.addEventListener('click', () => {
-  _runeShopFocus = true;
-  if (typeof _toggleHeaderView === 'function' && !isViewActive('shop')) _toggleHeaderView('shop'); else switchView('shop');
+  _openShopTab('runes');
 });
 
 /** Section « Pioche et entretien » de la boutique (remplace les skins de pioche, #71). */
@@ -7939,8 +8031,8 @@ function _pickaxeShopHtml() {
   const ppc = PickaxeCharges.refillPricePerCharge();
   const priceHelp = offers.length ? `<p class="pick-shop-help">${t('pickaxe.refill_price_help', {
     price: ppc.toLocaleString(I18n.getCurrent(), { maximumFractionDigits: 2 }), depth: _fmtN(Math.max(1, GameState.depth || 1)) })}</p>` : '';
-  return `<div class="section-divider" id="shop-pickaxe"><span>${UiIcons.lead('pioche_entretien', t('pickaxe.shop_section'))}</span></div>
-    <div class="pick-shop-intro">
+  // Rayon ⛏ Pioche (#134) : le nom de l'onglet sert de titre (pas de second intitulé)
+  return `<div class="pick-shop-intro" id="shop-pickaxe">
       <p class="pick-shop-status${p.depleted ? ' is-blunt' : ''}">${status}</p>
       <p class="pick-shop-help">${t('pickaxe.shop_full_time', { sec: _fmtS(PickaxeCharges.regenSeconds()), cap: _fmtN(cap), time: _fmtExact(PickaxeCharges.fullRefillSeconds()) })}</p>
       <p class="pick-shop-help">${t('pickaxe.shop_intro')}</p>

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-18-boutique-onglets",
+  "ticket": 134,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🛒",
+  "link": "shop",
+  "audience": "all",
+  "titles": {
+    "fr": "La Boutique est rangée en rayons",
+    "en": "The Shop is now organised into sections",
+    "nl": "De Winkel is nu ingedeeld in afdelingen",
+    "es": "La Tienda ahora está ordenada por secciones"
+  },
+  "summaries": {
+    "fr": "Fini la longue page : touche un rayon (Matériaux, Runes, Bombes, Pioche, Gemmes, Boosts) pour n'afficher que lui, avec le solde utile en haut. Les raccourcis (bombe grisée, recharge de pioche, village, monuments) ouvrent directement le bon rayon.",
+    "en": "No more long page: tap a section (Materials, Runes, Bombs, Pickaxe, Gems, Boosts) to show only that one, with the right balance at the top. Shortcuts (greyed-out bomb, pickaxe refill, village, monuments) open the right section directly.",
+    "nl": "Geen lange pagina meer: tik op een afdeling (Materialen, Runen, Bommen, Houweel, Edelstenen, Boosts) om alleen die te tonen, met het juiste saldo bovenaan. Snelkoppelingen (grijze bom, houweel opladen, dorp, monumenten) openen meteen de juiste afdeling.",
+    "es": "Se acabó la página larga: toca una sección (Materiales, Runas, Bombas, Pico, Gemas, Boosts) para ver solo esa, con el saldo útil arriba. Los atajos (bomba gris, recarga del pico, aldea, monumentos) abren directamente la sección correcta."
+  }
+}

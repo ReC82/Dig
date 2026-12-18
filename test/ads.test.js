@@ -224,9 +224,10 @@ test('page du jeu : aucun script tiers, bannière en iframe sandbox', () => {
   const callout = fs.readFileSync(path.join(ROOT, 'public/js/gemCallout.js'), 'utf8')
     + fs.readFileSync(path.join(ROOT, 'public/css/gemCallout.css'), 'utf8');
   assert.ok(!/https?:\/\/|url\(/.test(callout), 'aucune ressource distante dans la création');
-  assert.match(js, /switchView\('shop'\)/);
-  assert.match(js, /getElementById\('shop-gems-anchor'\)/);
-  assert.match(fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8'), /class="section-divider" id="shop-gems-anchor"/);
+  // #134 (18/12) : la promotion ouvre le seul rayon 💎 Gemmes de la Boutique à onglets
+  assert.match(js, /_openShopTab\('gems'\)/);
+  assert.match(js, /switchView\('shop', \{ shopTab: 'gems' \}\)/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8'), /\{ id: 'gems',\s+async: false/);
   assert.ok(!/['"#]ad-top/.test(js), 'conteneur neutre (#top-strip), ignoré des filtres cosmétiques');
 });
 

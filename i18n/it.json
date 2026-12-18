@@ -9707,6 +9707,20 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "shop.tab_pickaxe": {
+   "text": "⛏ Piccone",
+   "src": "692f31e685f8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #134)",
+   "at": "2026-12-18T10:34:50.504Z"
+  },
+  "shop.tabs_aria": {
+   "text": "Reparti del negozio",
+   "src": "d4f6814736e8",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #134)",
+   "at": "2026-12-18T10:34:50.503Z"
+  },
   "shop_chest.antique.desc": {
    "text": "Possibile jackpot di frammenti. Massimo 5 aperture per stagione.",
    "src": "5f96da0df449",
