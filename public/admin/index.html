@@ -4040,6 +4040,43 @@
     </div>
   </section>
 
+  <section id="tab-companies" class="tab-content hidden">
+    <!-- #82 : Compagnies, pilote duos de mineurs (GO du propriétaire du 17/12/2026). Classement coopératif séparé, palmarès figé à la clôture, aucun montant affiché aux joueurs. -->
+    <div class="section-header"><h2>👥 Compagnies (pilote duos)</h2></div>
+    <div class="overview-card" id="co-card">
+      <h3 class="overview-card-title">État et paramètres provisoires</h3>
+      <p id="co-status" class="contest-banner"></p>
+      <div class="form-row" style="flex-wrap:wrap;gap:8px;align-items:flex-end">
+        <label>Mode<br><select id="co-mode"><option value="off">⛔ OFF (bouton caché, API fermée, aucun crédit)</option><option value="on">✅ Actif pour tous les inscrits</option></select></label>
+        <label>Ancienneté min. à la clôture (h)<br><input type="number" id="co-seniority" min="0" max="168" step="1" style="width:5em"></label>
+        <label>Part min. du score (%)<br><input type="number" id="co-share" min="0" max="50" step="1" style="width:5em"></label>
+        <label>Délai après départ (h)<br><input type="number" id="co-cooldown" min="0" max="168" step="1" style="width:5em"></label>
+        <label>Remplacements / saison<br><input type="number" id="co-repl" min="0" max="5" step="1" style="width:5em"></label>
+        <label>Verrouillage fin de saison (h)<br><input type="number" id="co-lock" min="0" max="96" step="1" style="width:5em"></label>
+        <label>Exclusion après (h)<br><input type="number" id="co-exclude" min="0" max="168" step="1" style="width:5em"></label>
+        <label>Validité invitation (h)<br><input type="number" id="co-ttl" min="1" max="168" step="1" style="width:5em"></label>
+        <label>Note<br><input type="text" id="co-note" maxlength="300" style="min-width:14em" autocomplete="off"></label>
+        <button class="btn btn-primary" id="btn-co-save" type="button">Enregistrer</button>
+      </div>
+      <p class="muted" style="font-size:0.8rem" id="co-rules"></p>
+      <p id="co-msg" class="hidden"></p>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Classement de la saison en cours (provisoire) et éligibilité au concours privé</h3>
+      <p class="muted" style="font-size:0.8rem">Éligible = présent à la clôture, ancienneté et part minimales. Le concours privé (montants) n'est jamais affiché aux joueurs : paiement manuel hors jeu. Anomalies = à examiner, aucune sanction automatique.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Rang</th><th>Compagnie</th><th>Score</th><th>Membres (blocs · part · ancienneté · part ≥ min)</th><th>Anciens</th><th>Anomalies</th></tr></thead><tbody id="co-live"></tbody></table></div>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Palmarès figés (clôtures)</h3>
+      <div id="co-frozen"></div>
+    </div>
+    <div class="overview-card">
+      <h3 class="overview-card-title">Compagnies (modération)</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Nom</th><th>État</th><th>Membres</th><th>Créée (UTC)</th><th>Anomalies</th><th>Actions</th></tr></thead><tbody id="co-list"></tbody></table></div>
+      <details class="mb-fold"><summary>Journal (ajout seul, 120 dernières lignes)</summary><p class="muted" style="font-size:0.78rem" id="co-log"></p></details>
+    </div>
+  </section>
+
   <section id="tab-microbonus" class="tab-content hidden">
     <!-- #81 étape C : micro-bonus de dégâts fractionnaires en BROUILLON seulement (jamais transmis au jeu). -->
     <div class="section-header">
@@ -4584,6 +4621,7 @@
 <script src="admin.js"></script>
 <script src="admin-ux.js"></script>
 <script src="pvp-admin.js"></script>
+<script src="companies-admin.js"></script>
 <script src="previews-admin.js"></script>
 <script src="vip-admin.js"></script>
 <script src="monuments-admin.js"></script>

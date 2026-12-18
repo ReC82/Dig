@@ -586,6 +586,7 @@ const ADM_NAV = [
   { id: 'relics',          group: 'game',        order: 40, icon: '🔮', label: 'Reliques',                 keywords: 'effets coûts',                                  load: () => loadRelics() },
   { id: 'missions',        group: 'game',        order: 50, icon: '🎯', label: 'Missions quotidiennes',    keywords: 'quêtes journalières',                           load: () => loadMissions() },
   { id: 'pvp',             group: 'game',        order: 55, icon: '⚔', label: 'Duels PvP',                keywords: 'pvp duel combat arène fragments quotidien pilote go', load: () => loadPvpAdmin() },
+  { id: 'companies',       group: 'game',        order: 56, icon: '👥', label: 'Compagnies (duos)',        keywords: 'compagnie équipe duo guilde coopératif classement concours collègues palmarès éligibilité anomalies', load: () => loadCompaniesAdmin() },
   { id: 'previews',        group: 'game',        order: 57, icon: '🧪', label: 'Avant-premières',          keywords: 'aperçu privé preview sandbox bac à sable pilote lody test reset injection', load: () => loadPreviewsAdmin() },
   { id: 'vip',             group: 'game',        order: 59, icon: '👑', label: 'Pass VIP',                 keywords: 'vip abonnement pass droits jours parrainage filleul avantages confort étude attribution révocation', load: () => loadVipAdmin() },
   { id: 'monuments',       group: 'game',        order: 58, icon: '🎅', label: 'Monuments',                keywords: 'inventaire matériaux monument père noël dons contributions galerie recette communauté revente vendre vente prix barème', load: () => loadMonumentsAdmin() },
@@ -615,6 +616,8 @@ const ADM_NAV = [
 ];
 /** Duels PvP (#126) : la rubrique vit dans pvp-admin.js (chargé après admin.js). */
 function loadPvpAdmin() { if (typeof pvpAdminLoad === 'function') pvpAdminLoad(); }
+/** Compagnies, pilote duos (#82) : la rubrique vit dans companies-admin.js (chargé après admin.js). */
+function loadCompaniesAdmin() { if (typeof companiesAdminLoad === 'function') companiesAdminLoad(); }
 /** Avant-premières privées (#131) : la rubrique vit dans previews-admin.js (chargé après admin.js). */
 function loadPreviewsAdmin() { if (typeof previewsAdminLoad === 'function') previewsAdminLoad(); }
 /** Pass VIP (#130) : la rubrique vit dans vip-admin.js (chargé après admin.js). */

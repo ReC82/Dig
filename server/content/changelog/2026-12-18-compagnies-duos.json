@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-18-compagnies-duos",
+  "ticket": 82,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "👥",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "Compagnies : forme un duo de mineurs",
+    "en": "Companies: team up as a miner duo",
+    "nl": "Compagnieën: vorm een mijnwerkersduo",
+    "es": "Compañías: forma un dúo de mineros"
+  },
+  "summaries": {
+    "fr": "Touche 👥 Duo au-dessus du bloc, crée ta compagnie et invite un autre mineur par son pseudo ou par un lien. Vos blocs cassés à la main pendant la saison s'additionnent dans un classement à part ; ton classement individuel ne change pas. Lis les règles avant !",
+    "en": "Tap the 👥 Duo button above the block, create your company and invite another miner by username or with a link. The blocks you both break by hand during the season add up in a separate ranking: your own ranking doesn't change. Read the rules before you start!",
+    "nl": "Tik op 👥 Duo boven het blok, richt je compagnie op en nodig een mijnwerker uit via gebruikersnaam of link. Jullie met de hand gebroken blokken tellen op in een apart klassement; je eigen klassement verandert niet. Lees eerst de regels!",
+    "es": "Toca 👥 Dúo encima del bloque, crea tu compañía e invita a otro minero por su nombre o con un enlace. Los bloques que rompáis a mano se suman en una clasificación aparte; la tuya individual no cambia. ¡Lee las reglas antes de empezar!"
+  }
+}

@@ -1022,8 +1022,15 @@ function recordAutoBreaks(userId, seasonId, autoBlocks) {
 function syncPlayerRanking(userId, seasonStats, { telemetry = null, ip = null, save = null, nowMs = Date.now() } = {}) {
   if (!seasonStats || typeof seasonStats !== 'object') return null;
   const started = process.hrtime.bigint();
-  try { return _syncPlayerRanking(userId, seasonStats, telemetry, ip, save, nowMs); }
+  let out;
+  try { out = _syncPlayerRanking(userId, seasonStats, telemetry, ip, save, nowMs); }
   finally { antibot.recordTiming(Number(process.hrtime.bigint() - started) / 1e6); }
+  // Compagnies (#82) : nouveaux blocs manuels validés → score de la compagnie actuelle (lecture seule du classement individuel)
+  try {
+    const season = getActiveSeason();
+    if (season && season.id === seasonStats.seasonId) require('./companies').onProgress(userId, season.id, { nowMs });
+  } catch (err) { console.error('[companies] crédit des blocs', err.message); }
+  return out;
 }
 
 /**
