@@ -2,9 +2,11 @@
 
 Lien : https://github.com/ReC82/Dig/issues/136 · branche `feature/136-mon-village`
 
-## 0. État réel au 18/12/2026 14:00 (voir section 12)
+## 0. État réel au 18/12/2026 14:40 (voir sections 12 et 13)
 
-**Déployé en production (SHA `5183a98`, 18/12 13:54 Bruxelles) — en attente de recette.** Écran dédié par bâtiment **actif pour tous les inscrits** ; moteur de la maison évolutive (niveaux, travaux hors ligne, plafond d'extensions) **déployé mais INACTIF** (`levels_mode = off`) jusqu'à la validation du barème proposé (12.3). Forge : étude chiffrée (12.5), rien de codé.
+**18/12 soir (section 13)** : la vision du propriétaire du 18/12 12:10 (ressources naturelles, forge double, atelier) est prise en compte **sans développer ces mécaniques** : interfaces inertes ajoutées au moteur (catalogue de ressources extensible par source, graine serveur stable par parcelle, barèmes et chantiers versionnés) + architecture proposée. **Déployé en production (SHA `4b498a0`, 18/12 14:35 Bruxelles)** ; rien de visible pour les joueurs.
+
+**Plus tôt le 18/12 (section 12) — Déployé en production (SHA `5183a98`, 18/12 13:54 Bruxelles) — en attente de recette.** Écran dédié par bâtiment **actif pour tous les inscrits** ; moteur de la maison évolutive (niveaux, travaux hors ligne, plafond d'extensions) **déployé mais INACTIF** (`levels_mode = off`) jusqu'à la validation du barème proposé (12.3). Forge : étude chiffrée (12.5), rien de codé.
 
 ## 1. État réel (17/12/2026)
 
@@ -277,3 +279,59 @@ Changelog joueur : `server/content/changelog/2026-12-18-village-ecran-batiment.j
 
 7. **Barème de la maison** (12.3) : le valider tel quel (recommandé), l'ajuster, ou mettre le niveau 1 à 1 extension ? → ensuite activation (`on`, ou `pilot` pour toi seul d'abord).
 8. **Forge** (12.5) : valider les coûts/durées/prérequis proposés (ou les tiens) pour un GO d'implémentation de l'effet +N.
+
+## 13. 18/12/2026 (soir) — Vision du 18/12 12:10 : ressources naturelles, forge double, atelier — interfaces anticipées, aucune mécanique
+
+Commentaire du propriétaire : https://github.com/ReC82/Dig/issues/136#issuecomment-7839943122 (« anticiper les interfaces dans le moteur des bâtiments, ne pas développer ces mécaniques maintenant, ne pas imposer noms/quantités/drops, aucun coût IA, ne pas bloquer les joueurs sans créature »). Ce commentaire, publié pendant la session précédente, n'avait pas été pris en compte : c'est fait ici.
+
+### 13.1 État réel
+
+**Déployé en production (SHA `4b498a0`, 18/12 14:35 Bruxelles) — aucun changement visible, rien à recetter en jeu.** Interfaces techniques inertes ; barèmes de la maison et de la forge toujours en attente d'arbitrage (questions 7 et 8) ; maison évolutive toujours `off`.
+
+### 13.2 Ce qui est ajouté au moteur (inerte : rien ne change pour les joueurs)
+
+| Besoin de la vision | Interface livrée | Où |
+|---|---|---|
+| Catalogue de ressources extensible **sans enum** ni modification du moteur, **sources multiples** (minage, arbres, forge, atelier…) | `monuments.registerResourceSource(source, fn)` + `monuments.resources()` : catalogue commun = matériaux du minage (prioritaires) + ressources fournies par chaque source enregistrée (identifiant, noms FR/EN/NL/ES, catégorie, rareté, icône). **Aucune source n'est enregistrée** : aujourd'hui `resources()` = `materials()`. | `server/monuments.js` |
+| Ne pas contaminer les mécaniques existantes | `materials()` reste **le minage seul** : runes, bombes, revente, Auto-Dig hors ligne et monuments n'accepteront jamais une ressource non minière sans décision explicite. | `server/monuments.js` |
+| Recettes de bâtiments configurables avec ces ressources | Les recettes du village (terrain, extensions, bâtiments, niveaux) sont validées contre `resources()` ; la liste du panel indique la `source` de chaque ressource. | `server/village.js` |
+| **Inventaire commun** | Déjà en place : `inventory_stock` accepte tout identifiant ; la vue Inventaire lit désormais les noms/rareté via `resources()`. | `server/monuments.js` |
+| **Génération serveur stable, sans relance** des éléments d'une parcelle | Graine serveur de 128 bits par parcelle (`village_parcels.seed`), tirée à l'acquisition, **jamais envoyée au client**, jamais retirée ; les parcelles déjà acquises en reçoivent une, une seule fois, au démarrage (seule la nouvelle colonne vide est remplie). `village.parcelSeed(scope, userId, px, py)` côté serveur. | `server/village.js` |
+| **Versionnement** des recettes et des travaux en cours | `village_catalog.levels_version` s'incrémente quand la table de niveaux change réellement ; un chantier enregistre la version payée (`village_buildings.work_version`, `levelsVersion` dans le journal de lancement et de fin). Changer le barème pendant un chantier ne modifie ni son heure de fin ni ce qui a été payé. | `server/village.js` |
+| Transactions atomiques, idempotence, journal | Déjà en place : `_op` (clé de requête, main de jeu, révision, journal en ajout seul) servira tel quel à la récolte et aux productions. | `server/village.js` |
+| Ne pas bloquer les joueurs sans créature | Rien dans le village ne dépend des créatures ; seul l'incubateur est conditionné (porte `registerKindGate`, #135). | — |
+
+Migration : 3 colonnes **ajoutées** (`village_parcels.seed`, `village_catalog.levels_version` défaut 1, `village_buildings.work_version`), aucune suppression ni réécriture de donnée joueur. Tests : `test/village-resources-136.test.js` (4 tests).
+
+### 13.3 Architecture proposée pour la suite (rien de codé ; noms, quantités et taux laissés au propriétaire)
+
+**a) Catalogue de ressources (data-driven, panel FR/EN/NL/ES).** Une table `resource_catalog` (id, noms ×4, description ×4, catégorie libre, rareté, icône/image, statut `draft/active/archived`, `version`) branchée comme une source de `registerResourceSource('catalog', …)`. Ajouter « bois » = une ligne dans le panel, sans code. Une ressource archivée reste dans les inventaires (jamais retirée), elle n'est plus proposée dans les nouvelles recettes.
+
+**b) Points de ressources persistants par parcelle.** Deux tables :
+- `village_node_types` (réglages) : id, ressource(s) produite(s) et quantités par récolte, emprise (w×h), charges max, délai de régénération, mode de fin (`regrow` : repousse / `fell` : abattage définitif ou souche qui repousse), densité par parcelle, statut et version du générateur ;
+- `village_nodes` (état joueur) : scope, joueur, parcelle, type, position, charges restantes, prochaine régénération (heure en base, conclue par le serveur hors ligne comme les travaux), `generator_version`.
+Génération : à la première ouverture d'une parcelle après activation, le serveur dérive les éléments de `seed` + `generator_version` (fonction pure, déterministe) et les **enregistre** ; ensuite seule la table fait foi (aucune relance en rechargeant). Les éléments occupent des cases : le placement des bâtiments les traite comme des obstacles (abattre/déplacer selon la règle choisie). Récolte = une opération `_op` (`kind: 'harvest'`) : charge débitée, ressource créditée dans l'inventaire, journal, idempotence. Écran dédié au toucher d'un élément (même infrastructure que l'écran par bâtiment).
+
+**c) Recettes de production (forge, atelier…).** Table `production_recipes` (id, `version`, bâtiment requis + niveau minimum, entrées `{ressource: qté}` + pièces/gemmes, sorties `{ressource: qté}`, durée, lots max, statut). Une production lancée copie la recette dans une table `village_jobs` (bâtiment, recette, **version**, entrées payées, sorties promises, fin) : modifier ou archiver une recette n'affecte jamais un travail lancé. Conclusion par le serveur, hors ligne, une seule fois (même principe que les travaux de niveau). Les chantiers de niveau et les productions partagent la règle des emplacements simultanés.
+
+**d) Forge à double fonction.** Interfaces métier séparées sur le même socle : onglet « Pioche » (effet +N dégât manuel, étude 12.5, attend l'arbitrage du barème) et onglet « Fonte » (recettes de production : minerai de fer → fer raffiné / pièces de fer, quantités à fixer). **Atelier** (vis, boulons, composants) = un autre bâtiment avec ses propres recettes de production, consommant les sorties de la forge ; les composants deviennent des ressources du catalogue utilisables dans les recettes de construction.
+
+**e) Ordre suggéré** (chaque étape soumise à ton GO) : 1. effet Forge +N (barème 12.5) ; 2. catalogue `resource_catalog` + panel ; 3. productions versionnées (fonte) ; 4. éléments naturels (arbres → bois) ; 5. atelier. Priorités œufs/incubateur (#135) et P0 préservées ; aucun coût IA (pictogrammes dessinés côté client).
+
+### 13.4 Vérifications
+
+- Commits : `5aedc55` (code + tests) sur `feature/136-mon-village` ; `develop` = **`4b498a0`** (arbre identique à la branche testée).
+- `npm test` : **1676/1676** dans le worktree, puis **1676/1676** sur le SHA exact sans fichier de clé IA (`HOME` temporaire). Nouveau : `test/village-resources-136.test.js` (4 tests : sources de ressources sans effet sur le minage, recette du village et inventaire avec une ressource d'une source, graine par parcelle stable/unique/non exposée, remplissage unique des parcelles existantes, version du barème conservée par un chantier lancé).
+- Copie de la base de production démarrée avec le code (port 3122) : `/health` OK, version `1.0.0+4b498a0` ; empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, tables du village et `inventory_stock` **identiques** (hors colonnes ajoutées) ; les 2 parcelles existantes ont reçu une graine ; maison version 1, aucun chantier. Copie supprimée.
+- Déploiement (`scripts/deploy.sh` de la release) : sauvegarde vérifiée `~/backups/dig/dig-20261218-143550-pre-deploy-4b498a0.sqlite`, santé + version OK. Après : les deux domaines → 200 et `1.0.0+4b498a0`, `quick_check` ok, journal sans erreur, empreintes identiques à la sauvegarde pré-déploiement.
+- GitHub Actions : develop `4b498a0` **succès** (https://github.com/ReC82/Dig/actions/runs/50303953594) ; main `4b498a0` : **succès** (https://github.com/ReC82/Dig/actions/runs/50306356796).
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 5183a98` + redémarrage (l'ancien code ignore les 3 colonnes ajoutées).
+- Non fait (inutile, rien de visible) : essai navigateur. Classement : **Après lancement**.
+
+### 13.5 Décisions demandées au propriétaire (aucune bloquante)
+
+Les questions 7 (barème maison) et 8 (barème forge) de 12.8 restent ouvertes. Nouvelle question, sans urgence :
+
+9. **Éléments naturels** : à l'activation, faut-il générer des éléments aussi sur les parcelles **déjà acquises** (recommandé : oui, à partir de leur graine, sans jamais bloquer un bâtiment déjà posé — les cases occupées sont simplement sautées), ou seulement sur les nouvelles parcelles ?
+
+Changelog joueur : aucun (interfaces techniques inertes, rien de visible). Onglet Bientôt : aucune annonce ajoutée (ces mécaniques ne sont ni autorisées ni en chantier ; l'annonce « Ton village va grandir » reste).
