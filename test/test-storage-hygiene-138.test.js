@@ -80,7 +80,7 @@ function populate(w) {
   dig.push(toolUse(oldMention, 'ls /tmp/shared1'));
   // 4. Cité seulement dans un RÉSULTAT d'outil Dig (find /tmp) → non attribué.
   fs.writeFileSync(T('job-1.log'), 'other'); touchOld(T('job-1.log'), 9 * DAY);
-  dig.push(toolResult(oldMention, '/tmp/job-1.log\n/tmp/whatever'));
+  dig.push(toolResult(oldMention, 'found: /tmp/job-1.log\n/tmp/whatever'));
   // 5. Cité par une commande Dig, mais fichier antérieur à la commande (simple lecture).
   fs.writeFileSync(T('preexisting.txt'), 'x'); touchOld(T('preexisting.txt'), 30 * DAY);
   dig.push(toolUse(oldMention, 'cat /tmp/preexisting.txt'));
@@ -167,9 +167,10 @@ test('#138 interruption (SIGTERM) à n\'importe quel moment : état cohérent, l
   fs.writeFileSync(path.join(w.tmp, 'dig-deploy.lock'), '');
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
   const child = spawn(process.execPath, [SCRIPT, 'clean', '--apply', ...args(w)], { env, stdio: 'ignore' });
+  const exited = new Promise((res) => child.once('exit', res)); // attaché tout de suite : il peut finir avant le signal
   await new Promise((res) => setTimeout(res, 150));
-  child.kill('SIGTERM');
-  await new Promise((res) => child.on('exit', res));
+  if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+  await exited;
   // Aucun élément à moitié supprimé ne bloque la relance (chaque entrée est supprimée d'un bloc).
   const r = run(w, 'clean', ['--apply']);
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
