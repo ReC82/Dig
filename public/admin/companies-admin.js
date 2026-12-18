@@ -106,7 +106,6 @@ async function coPost(url, body, okText) {
   adMessage('co-msg', ok ? okText : (data.error || 'Erreur.'), ok);
 }
 
-document.getElementById('btn-co-refresh').addEventListener('click', () => companiesAdminLoad());
 document.getElementById('btn-co-save').addEventListener('click', async () => {
   if (!_co) return;
   const body = { mode: document.getElementById('co-mode').value, note: document.getElementById('co-note').value.trim() };
