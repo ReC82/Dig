@@ -444,7 +444,8 @@ seul avec `node --test`. `DIG_TEST_KEEP_TMP=1 npm test` conserve le dossier pour
 (chemin affiché ; à supprimer ensuite à la main). Garde-fous : `test/test-tmp-hygiene-128.test.js`.
 Avant #128, environ 25 dossiers `/tmp/dig-*` (≈ 36 Mo) restaient après chaque `npm test`.
 Les scripts manuels `test/e2e/*.e2e.js` écrivent leurs captures dans `OUT`/`SHOTS` (défaut
-`/tmp`) : donner un dossier dédié et le supprimer après usage.
+`/tmp`) : donner un dossier de session (`scripts/storage-hygiene.js scratch <ticket>`, voir
+« Hygiène du stockage » ci-dessous), supprimé par l'étape de fin de ticket.
 
 Les tests n'utilisent que des bases et des dossiers de sessions temporaires (`DB_FILE` et `SESSIONS_DIR` pointent dans `os.tmpdir()`) et des ports 3105 à 3117 (dont 3111 pour `test/security.test.js`, serveur en `NODE_ENV=production`, et 3112 pour `test/rate-limit.test.js`). Ils ne touchent jamais au service `dig`, au port 3000, à `server/data/dig.sqlite` ni à `server/data/sessions/`. Ils ne laissent ni base ni fichier `-wal` / `-shm`. Durée : environ 1 min.
 
@@ -459,3 +460,48 @@ DB_FILE=/tmp/dig-seed.sqlite node server/seed-test.js            # 8 joueurs fic
 DB_FILE=/tmp/dig-seed.sqlite node server/seed-test.js --check    # classement
 DB_FILE=/tmp/dig-seed.sqlite PORT=3101 node server/index.js      # serveur de test sur cette base
 ```
+
+## Hygiène du stockage (ticket #138)
+
+`scripts/storage-hygiene.js` — audit en lecture seule, nettoyage sûr et bilan de fin de ticket.
+Sans `--apply`, rien n'est jamais supprimé (simulation).
+
+```bash
+node scripts/storage-hygiene.js audit             # inventaire (/tmp, worktrees, sauvegardes, digorch…)
+node scripts/storage-hygiene.js audit --json      # détail élément par élément, avec la raison
+node scripts/storage-hygiene.js clean             # simulation : ce qui serait supprimé
+node scripts/storage-hygiene.js clean --apply     # nettoyage des résidus Dig établis
+D=$(node scripts/storage-hygiene.js scratch 138)  # dossier temporaire de session : /tmp/dig-session-138-XXXXXX
+node scripts/storage-hygiene.js end-ticket 138 [--apply] [--remove-worktree]   # étape de fin de ticket
+```
+
+**Ce qui est supprimable** (tout doit être vrai) :
+
+- enfant direct de `/tmp`, appartenant à l'utilisateur courant, ni lien symbolique, ni nom caché,
+  ni nom protégé (`dig-deploy.lock`, `claude-*`, `tmux-*`, `systemd-private-*`, `digorch*`…) ;
+- **propriété Dig établie** : nom `dig…`, ou chemin écrit dans une *commande* d'une session Claude
+  Dig (`~/.claude/projects/-home-ubuntu-Dig*/`), jamais cité par la transcription d'un autre
+  projet, et modifié après cette première commande (un fichier seulement lu par Dig n'est pas à Dig) ;
+- **inutilité établie** : rien modifié depuis 24 h (`--min-age-hours`), plus cité par une session
+  Dig depuis 7 jours (`--recent-use-days`, protège les outils réutilisés comme `/tmp/pw121`,
+  copie de playwright-core), aucun fichier ouvert ni répertoire courant d'un processus dedans ;
+- worktree sous `~/dig-worktrees/` : propre (`git status` vide, donc rien de non suivi), commits
+  intégrés dans `origin/develop` (`origin/main` pour `release-*`), non verrouillé, non utilisé ;
+  jamais `develop` ni la production ; suppression par `git worktree remove` **sans** `--force`.
+
+Le reste est **conservé et signalé** : propriété non établie (autres projets, fichiers cités par
+plusieurs projets), récents, en cours d'utilisation. Le script ne supprime jamais de branche, de
+sauvegarde, de rapport, de configuration, de fichier de `/home/ubuntu/Dig` ni de l'état de digorch ;
+il ne suit aucun lien et revérifie chaque entrée juste avant de la supprimer. Il est idempotent :
+une interruption (Ctrl-C, SIGTERM) arrête proprement entre deux éléments, et la relance termine.
+
+**Fin de ticket** (`end-ticket <n>`) : supprime les dossiers `/tmp/dig-session-<n>-*` (pas ceux des
+autres tickets), les bases de test `server/data/*.sqlite*` du worktree `ticket-<n>` (jamais la
+production : le script s'arrête si le worktree est la production), les worktrees de release
+intégrés, et avec `--remove-worktree` le worktree du ticket s'il est propre et intégré. Il signale
+les serveurs de test encore à l'écoute (ports 3100–3999) sans les arrêter, et affiche un bilan
+compact à copier dans le rapport.
+
+**Rattrapage périodique proposé** : `audit` une fois par semaine (lecture seule) par une session
+digorch ; aucun timer n'est installé par le dépôt (le nettoyage quotidien de secours reste celui de
+knovelys#126, pour les `dig-testrun-*` laissés par un `kill -9`).
