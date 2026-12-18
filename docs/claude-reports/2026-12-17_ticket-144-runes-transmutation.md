@@ -100,6 +100,11 @@ d'alors : inchangés.
   `quick_check` ok ; empreintes identiques à la sauvegarde pré-déploiement ; `runes.js` servi à jour ; Chromium
   production PC/mobile sans erreur JS (icône masquée pour un visiteur invité, comme prévu).
 - Non vérifié : parcours avec un vrai compte en production (recette du propriétaire).
+- GitHub Actions après déploiement : main `95ffd82` **success** (https://github.com/ReC82/Dig/actions/runs/50290584104),
+  develop rapport `3d041a1` **success** (https://github.com/ReC82/Dig/actions/runs/50290850086).
+- **Nettoyage fin de ticket #144** : 2 élément(s) supprimé(s) (135.9 Mo) · libre 25.72 Go → 25.85 Go · conservés 0 ·
+  échecs 0 (dossier de session `/tmp/dig-session-144-*`, worktree du ticket ; worktree de release supprimé avant ;
+  serveur de test arrêté, base de test supprimée).
 
 ## 5. Test fonctionnel à faire en jeu (propriétaire)
 
