@@ -1,0 +1,104 @@
+/* ── Carte à collectionner Dig (#137) ─────────────────────────────────────────
+   Identité Dig originale : cadre « filon » de la couleur de rareté (palette de .rarity-badge / .has-rar), fenêtre
+   d'illustration sur strates de terre, pépites ◆ de rareté (forme + texte), plaques de texte sombres (contraste ≥ 4,5:1).
+   Responsive : largeur fluide jusqu'à 340 px, aucune hauteur fixe (le texte ne déborde jamais). */
+.dig-card { --rar: #8b8fa3; --rar-soft: rgba(139, 143, 163, 0.16);
+  position: relative; width: 100%; max-width: 340px; margin: 0 auto; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 6px; padding: 9px 9px 8px; text-align: left;
+  border: 3px solid var(--rar); border-radius: 16px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--rar) 24%, #1b1b2c) 0%, #15151f 46%, color-mix(in srgb, var(--rar) 14%, #111119) 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6) inset, 0 6px 22px rgba(0, 0, 0, 0.55), 0 0 18px color-mix(in srgb, var(--rar) 22%, transparent);
+  color: var(--text); overflow: hidden; }
+.dig-card.dc-rar-commun     { --rar: #9ca3af; }
+.dig-card.dc-rar-peu-commun { --rar: #4ade80; }
+.dig-card.dc-rar-rare       { --rar: #60a5fa; }
+.dig-card.dc-rar-epique     { --rar: #c084fc; }
+.dig-card.dc-rar-legendaire { --rar: #f5c518; }
+/* Reflet doré lent des légendaires (désactivé si l'utilisateur réduit les animations) */
+.dig-card.dc-rar-legendaire::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 13px;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 236, 150, 0.16) 50%, transparent 65%);
+  background-size: 250% 100%; animation: dc-shine 5s ease-in-out infinite; }
+@keyframes dc-shine { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .dig-card.dc-rar-legendaire::after { animation: none; display: none; } }
+
+.dig-card .dc-head { display: flex; align-items: center; gap: 8px; justify-content: space-between;
+  padding: 5px 9px; border-radius: 9px; background: rgba(8, 8, 14, 0.72); border: 1px solid color-mix(in srgb, var(--rar) 55%, transparent); }
+.dig-card .dc-name { margin: 0; font-size: 1.02rem; line-height: 1.2; color: var(--text); font-weight: 800; overflow-wrap: anywhere; }
+.dig-card .dc-pips { flex: none; color: var(--rar); font-size: 0.72rem; letter-spacing: 1px; text-shadow: 0 0 6px color-mix(in srgb, var(--rar) 60%, transparent); }
+
+.dig-card .dc-art { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; max-height: 200px;
+  border-radius: 10px; border: 2px solid color-mix(in srgb, var(--rar) 70%, #000); overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--rar) 30%, transparent) 0%, transparent 62%),
+    repeating-linear-gradient(172deg, #2b2233 0 14px, #251d2b 14px 27px, #2f2530 27px 36px, #221b27 36px 52px); }
+.dig-card .dc-art img { width: 78%; height: 88%; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
+.dig-card .dc-emoji { font-size: 4.4rem; line-height: 1; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55)); }
+
+.dig-card .dc-type, .dig-card .dc-set { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 0.72rem; line-height: 1.3; padding: 3px 9px; border-radius: 7px; background: rgba(8, 8, 14, 0.6); color: #d6d6e2; }
+.dig-card .dc-rar-label { color: var(--rar); font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; font-size: 0.66rem; }
+.dig-card .dc-set-name { overflow-wrap: anywhere; }
+.dig-card .dc-no { color: #c9c9d8; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
+
+.dig-card .dc-text { padding: 7px 10px; border-radius: 9px; background: rgba(236, 228, 210, 0.07); border: 1px solid rgba(236, 228, 210, 0.14); }
+.dig-card .dc-story { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.dig-card .dc-back-title { margin: 0 0 3px; font-weight: 800; font-size: 0.78rem; color: var(--rar); }
+
+.dig-card .dc-fx { padding: 6px 9px; border-radius: 9px; background: rgba(8, 8, 14, 0.66); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+.dig-card .dc-fx-title { margin: 0 0 4px; font-size: 0.74rem; color: var(--gold); font-weight: 800; }
+.dig-card .dc-fx ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.dig-card .dc-fx-row { display: flex; flex-direction: column; gap: 2px; font-size: 0.78rem; line-height: 1.35; }
+.dig-card .dc-fx-text { overflow-wrap: anywhere; }
+.dig-card .dc-fx-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.dig-card .dc-state, .dig-card .dc-perm { font-size: 0.64rem; font-weight: 700; padding: 1px 7px; border-radius: 20px; border: 1px solid; }
+.dig-card .dc-state-active { color: #4ade80; border-color: rgba(74, 222, 128, 0.5); background: rgba(74, 222, 128, 0.1); }
+.dig-card .dc-state-inactive, .dig-card .dc-state-upcoming { color: #cbd5e1; border-color: rgba(203, 213, 225, 0.4); }
+.dig-card .dc-state-ended, .dig-card .dc-state-suspended { color: #fca5a5; border-color: rgba(252, 165, 165, 0.45); }
+.dig-card .dc-perm { color: var(--gold); border-color: rgba(245, 197, 24, 0.45); }
+.dig-card .dc-fx-note { margin: 5px 0 0; font-size: 0.68rem; color: #fca5a5; }
+
+.dig-card .dc-foot { display: flex; flex-wrap: wrap; gap: 2px 10px; justify-content: center; font-size: 0.68rem; color: #b8b8c8; padding: 0 4px; }
+.dig-card .dc-foot b { color: var(--text); }
+
+/* Dos de carte (objet non trouvé) : rien d'autre que la rareté publique et le texte générique */
+.dig-card.dc-back { border-style: dashed; }
+.dig-card.dc-rar-none { --rar: #6b7280; }
+.dig-card.dc-back .dc-art { background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 8px, transparent 8px 16px),
+    repeating-linear-gradient(172deg, #241d2a 0 14px, #1f1924 14px 27px); }
+.dig-card .dc-back-mark { font-size: 4.6rem; font-weight: 900; color: color-mix(in srgb, var(--rar) 80%, #fff); line-height: 1; }
+.dig-card .dc-back-logo { position: absolute; bottom: 6px; right: 9px; font-size: 0.7rem; font-weight: 900; letter-spacing: 2px; color: rgba(245, 197, 24, 0.55); }
+
+/* Version compacte (prévisualisation d'un échange #93) */
+.dig-card.dc-compact { max-width: 170px; padding: 6px; gap: 4px; border-width: 2px; border-radius: 12px; }
+.dig-card.dc-compact .dc-name { font-size: 0.78rem; }
+.dig-card.dc-compact .dc-head { padding: 3px 6px; }
+.dig-card.dc-compact .dc-pips { font-size: 0.56rem; }
+.dig-card.dc-compact .dc-art { max-height: 96px; }
+.dig-card.dc-compact .dc-emoji { font-size: 2.6rem; }
+.dig-card.dc-compact .dc-type, .dig-card.dc-compact .dc-set { font-size: 0.6rem; padding: 2px 6px; }
+.dig-card.dc-compact .dc-foot { font-size: 0.6rem; }
+
+/* Fiche d'objet au format carte : la carte remplace l'en-tête de l'ancienne fiche */
+#find-modal-card[hidden] { display: none; }
+#find-modal-card { width: 100%; }
+#find-modal-inner.fm-as-card { padding: 16px 14px 16px; gap: 8px; max-width: 380px; }
+#find-modal-inner.fm-as-card > #find-modal-art,
+#find-modal-inner.fm-as-card > #find-modal-rarity,
+#find-modal-inner.fm-as-card > #find-modal-title,
+#find-modal-inner.fm-as-card > #find-modal-series,
+#find-modal-inner.fm-as-card > #find-modal-found,
+#find-modal-inner.fm-as-card > #find-modal-story { display: none; }
+#find-modal-inner.fm-as-card #find-modal-extra .fm-action { align-self: center; min-height: 44px; }
+@media (max-width: 360px) {
+  .dig-card { padding: 7px; }
+  .dig-card .dc-name { font-size: 0.92rem; }
+  .dig-card .dc-emoji { font-size: 3.6rem; }
+}
+
+/* Prévisualisation d'un échange (#93) : Tu donnes ⇄ Tu reçois */
+.trd-preview { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
+.trd-preview-side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.trd-preview-label { margin: 0; font-size: 0.68rem; font-weight: 700; color: #b8b8c8; }
+.trd-preview-arrow { flex: none; font-size: 1.2rem; color: var(--gold); }

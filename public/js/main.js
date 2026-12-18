@@ -1890,12 +1890,107 @@ function _ownedLabel(qty) {
   return q > 1 ? t('events.owned', { n: q, d: q - 1 }) : t('events.owned_one');
 }
 
+// ── Cartes à collectionner Dig (#137) ───────────────────────────────────────
+// Interrupteur d'affichage décidé par le serveur (avant-premières #131, clé collection_cards) : invité ou OFF → ancienne fiche.
+let _cardsAccess = { enabled: false };
+const _cardsOn = () => !!(_cardsAccess.enabled && typeof DigCard !== 'undefined');
+async function _loadCardsAccess() {
+  let a = { enabled: false };
+  if (_account) { try { const r = await _apiFetch('GET', '/api/collection/cards'); if (r.ok && r.data) a = { enabled: !!r.data.enabled }; } catch (_) { /* ancienne fiche */ } }
+  _cardsAccess = a;
+  if (typeof DigCard !== 'undefined') DigCard.setEnabled(a.enabled);
+}
+
+/**
+ * Effets EXACTS d'un souvenir pour la carte : un par effet (principal puis second effet v2), texte du moteur MicroBonus
+ * (cible + conditions), état à cet instant et prochaine bascule, « permanent » si aucune date de fin.
+ */
+function _cardEffects(bonus, lang, now = Date.now()) {
+  if (!bonus || typeof MicroBonus === 'undefined') return [];
+  const list = [bonus, ...(Array.isArray(bonus.extras) ? bonus.extras : [])].filter(b => b && MicroBonus.KINDS.includes(b.kind) && b.value > 0);
+  return list.map(b => {
+    const e = { ...b, extras: null };
+    const st = MicroBonus.stateAt(e, now, lang);
+    return { text: MicroBonus.describe(e, lang), state: st.code,
+      stateText: st.code === 'ended' || st.code === 'upcoming' ? st.text : (MicroBonus.describeNext ? MicroBonus.describeNext(e, now, lang) : ''),
+      permanent: !(e.schedule && e.schedule.to) };
+  });
+}
+
+/** Fiche-carte d'un souvenir du mois (#137) : mêmes données que l'ancienne fiche, rien de plus pour un « ? ». */
+function _eventItemCard(ev, it, active, { lang, fmt, when }) {
+  const found = !!it.found;
+  const qty = Math.max(1, Number(it.qty) || 1);
+  const doubles = Number.isInteger(it.tradeable) ? it.tradeable : qty - 1;
+  const sb = _eventsData && _eventsData.souvenirBonus;
+  const total = _eventCount(ev).total;
+  const extra = [];
+  if (found && qty > 1) {   // #93 : provenance de chaque exemplaire et règle des doubles, seulement au-delà de ×1
+    extra.push({ label: t('events.prov_label'), text: [
+      ...(it.discovered !== false && it.foundAt ? [t('events.prov_found', { date: fmt(it.foundAt) })] : []),
+      ...(Array.isArray(it.copies) ? it.copies : []).map(c => t(c.origin === 'received' ? 'events.prov_received' : 'events.prov_mined', { date: fmt(c.at) })),
+    ].join(' · ') });
+    extra.push({ text: t('events.dup_note'), note: true });
+  }
+  // #93 : action d'échange seulement si l'onglet Échanges est ouvert à ce compte ET qu'un double est libre
+  if (found && doubles > 0 && _tradesAccess.allowed) {
+    extra.push({ action: { text: DigCard.tr('trade', {}, lang), onClick: () => {
+      document.getElementById('btn-find-modal-close')?.click();
+      _setCollectionTab('trades', { focus: true });
+    } } });
+  }
+  return {
+    found,
+    title: found ? _badgeText(it.names) : t('collection.unknown_title'),
+    card: {
+      found, kind: 'monthly', rarity: RarityUi.normalize(it.rarity), rarityLabel: t(RarityUi.i18nKey(it.rarity)),
+      name: found ? _badgeText(it.names) : t('collection.unknown_title'),
+      image: it.image, icon: it.icon, setIcon: ev.icon || '🎉', setName: _badgeText(ev.names),
+      no: it.no, total,
+      story: found ? _badgeText(it.descs) : t('events.unknown'),
+      meta: found ? [when, ...(it.foundAt ? [t('events.found_on', { date: fmt(it.foundAt) })] : [])] : [],
+      effects: found ? _cardEffects(it.bonus, lang) : [],
+      suspended: !!(sb && sb.enabled === false && it.bonus),
+      qty: found ? qty : undefined, doubles,
+    },
+    extra,
+    lore: found ? it.lore : null,
+  };
+}
+
+/** Fiche-carte d'un objet de collection (semaine, permanente ou archivée) (#137). */
+function _findCard(find, series, opts, { isFound, found }) {
+  const owned = id => GameState.collection.includes(id);
+  const archived = !series || Collection.isArchived(series) || COLLECTION_ARCHIVED_SERIES.has(series.id);
+  const season = series && series.seasonId != null ? Collection.SEASONS[series.seasonId] : null;
+  // Numéro = place dans la grille (ordre des jours si chaque objet a son jour, sinon ordre du catalogue)
+  let no = null, total = null;
+  if (series) {
+    const items = Collection.FINDS.filter(f => (f.seriesId || 'origines') === series.id && (f.active !== false || owned(f.id)));
+    const ordered = items.every(f => f.refDate) ? [...items].sort((a, b) => a.refDate.localeCompare(b.refDate)) : items;
+    const k = ordered.findIndex(f => f.id === find.id);
+    if (k >= 0) { no = k + 1; total = ordered.length; }
+  }
+  const rarity = isFound ? (find.rarity || 'commun') : (opts.publicRarity ? RarityUi.normalize(find.rarity) : null);
+  return {
+    found: isFound, kind: series && series.seasonId != null && !archived ? 'weekly' : 'archive',
+    rarity, rarityLabel: rarity ? t(RarityUi.i18nKey(rarity)) : '',
+    name: isFound ? Collection.displayName(find) : t('collection.unknown_title'),
+    image: find.image, icon: find.icon,
+    setIcon: series ? series.icon || '📦' : '', setName: series ? Collection.seriesName(series) : '',
+    no, total,
+    story: isFound ? Collection.story(find) : t(Collection.isArchived(series) ? 'collection.unknown_archived' : 'collection.unknown_story'),
+    meta: isFound ? [found, ...(season ? [season.name] : [])] : [],
+  };
+}
+
 /** Fiche dédiée d'un objet d'événement (#39, recette 03/11) : même fenêtre que les objets de collection. */
 function showEventItemSheet(ev, it, active, opener) {
   const lang = I18n.getCurrent();
   const fmt = iso => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
   const evName = `${ev.icon || '🎉'} ${_badgeText(ev.names)}`;
   const when = active ? t('events.until', { date: fmt(ev.endsAt) }) : t('events.ended', { date: fmt(ev.endsAt) });
+  if (_cardsOn()) { _openItemSheet(_eventItemCard(ev, it, active, { lang, fmt, when }), opener); return; }
   _openItemSheet({
     found: !!it.found,
     image: it.image,
@@ -2301,6 +2396,7 @@ async function _loadInventoryAccess() {
     else DigBombs.reset();
   }
   _loadTradesAccess();
+  _loadCardsAccess();   // #137 : fiches en cartes (décision serveur)
 }
 
 /**
@@ -2952,6 +3048,13 @@ function showFindSheet(find, series, opts = {}) {
     extra.push({ text: t('collection.ref_day', { date: _refDayLong(find.refDate) }) });
     if (!Collection.isArchived(series)) extra.push({ text: t('collection.ref_any_day'), note: true });
   }
+  if (_cardsOn()) {   // #137 : carte à collectionner (mêmes données, jour de référence et « Pourquoi ? » sous la carte)
+    _openItemSheet({ found: isFound, title: isFound ? Collection.displayName(find) : t('collection.unknown_title'),
+      card: _findCard(find, series, opts, { isFound, found }), extra,
+      lore: find.context ? { explains: find.context, historicDate: null, sourceUrl: find.sourceUrl, sourceTitle: find.sourceTitle } : null,
+    }, document.activeElement);
+    return;
+  }
   _openItemSheet({
     found: isFound,
     image: find.image,
@@ -2983,6 +3086,17 @@ function _openItemSheet(o, opener) {
   const modal = document.getElementById('find-modal');
   if (!modal) return;
   const $ = id => document.getElementById(id);
+  // #137 : fiche au format carte (objets de collection et souvenirs) ; autres fiches (badges, reliques…) inchangées
+  const inner = $('find-modal-inner');
+  const cardBox = $('find-modal-card');
+  const asCard = !!(o.card && cardBox && typeof DigCard !== 'undefined');
+  inner?.classList.toggle('fm-as-card', asCard);
+  if (cardBox) {
+    cardBox.textContent = '';
+    if (asCard) DigCard.mount(cardBox, { ...o.card, titleId: 'find-modal-card-title', lang: I18n.getCurrent() });   // HTML entièrement échappé par le composant
+    cardBox.hidden = !asCard;
+  }
+  modal.setAttribute('aria-labelledby', asCard ? 'find-modal-card-title' : 'find-modal-title');
   const art = $('find-modal-art');
   art.textContent = '';
   if (o.found && o.image) {
@@ -3052,7 +3166,14 @@ function _openItemSheet(o, opener) {
   modal.onclick = e => { if (e.target === modal) hide(); };
   modal.onkeydown = e => {
     if (e.key === 'Escape') hide();
-    else if (e.key === 'Tab') { e.preventDefault(); close.focus(); }
+    else if (e.key === 'Tab') {
+      // Focus gardé dans la fiche : Fermer, actions (échanger, épingler) et lien de source sont atteignables (#137)
+      const f = [...(inner || modal).querySelectorAll('button:not([disabled]), a[href]')].filter(x => x.getClientRects().length);
+      const i = f.indexOf(document.activeElement);
+      if (f.length < 2 || i < 0) { e.preventDefault(); close.focus(); }
+      else if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
   };
   close.focus();
 }

@@ -189,6 +189,23 @@ const DigTrades = (() => {
     return box;
   }
 
+  /**
+   * Prévisualisation de l'échange (#137) : deux cartes Dig compactes « Tu donnes ⇄ Tu reçois », même composant que la
+   * fiche d'un souvenir (cadre de rareté, nom, illustration, mois, n° inconnu ici). Affichage seul : rien n'est réservé.
+   */
+  function _preview(give, get) {
+    const lang = _lang();
+    const card = (c, qty) => DigCard.html({ found: true, kind: 'monthly', compact: true, lang, rarity: c.rarity, rarityLabel: _rarLabel(c.rarity),
+      name: cardName(c), image: c.image, icon: c.icon, setIcon: c.eventIcon || '', setName: c.month ? monthTxt(c.month) : loc(c.eventNames), qty });
+    const box = el('div', 'trd-preview');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', `${tr('you_give')} ⇄ ${tr('you_get')}`);
+    const side = (label, html) => { const d = el('div', 'trd-preview-side'); d.appendChild(el('p', 'trd-preview-label', label)); d.insertAdjacentHTML('beforeend', html); return d; };
+    box.append(side(tr('you_give'), card(give, Number.isInteger(give.qty) ? give.qty : undefined)), el('span', 'trd-preview-arrow', '⇄'), side(tr('you_get'), card(get)));
+    DigCard.bindFallbacks(box);
+    return box;
+  }
+
   let api = null, host = null, data = null, tab = 'new', flash = null, busy = false;
   let firstLoad = true;           // ouverture de l'onglet : aller aux propositions reçues s'il y en a
   let onChange = null;            // appelé après un échange conclu (bonus des souvenirs, Collection)
@@ -316,6 +333,7 @@ const DigTrades = (() => {
       else box.appendChild(_picker(mine, form.give && keyOf(form.give), c => { form.give = c; form.requestId = null; _draw(); }, tr('choose_give'),
         c => [tr('tradeable', { n: c.tradeable })]));
     }
+    if (form.give && form.get && typeof DigCard !== 'undefined' && DigCard.isEnabled()) box.appendChild(_preview(form.give, form.get));
     if (form.give && form.get) box.appendChild(el('p', 'mon-note trd-summary', tr('summary', { g: cardName(form.give), p: form.player, r: cardName(form.get), h: data.limits.ttlHours })));
     const ok = el('button', 'btn btn-primary', busy ? tr('sending') : tr('send')); ok.type = 'button';
     ok.disabled = busy || !(form.give && form.get);

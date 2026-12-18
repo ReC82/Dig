@@ -133,6 +133,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Boutique → 💣 Bombes : bombe achetée en pièces, utilisée sur le bloc affiché (confirmation) : détruit d\'un coup un bloc compatible (matériau crédité une fois, +1 m, aucune pièce, jamais compté manuel). Barème et compatibilités 🎅 Monuments → 💣 Bombes. Privé/pilote : TEST sans pièce, bloc non détruit.',
   },
+  // #137 (GO du propriétaire du 17/12/2026) : fiches des objets de collection au format « carte à collectionner Dig ».
+  // Affichage seul (aucun drop, bonus ni possession modifié). Off = ancienne fiche ; public = tous les inscrits.
+  collection_cards: {
+    label: 'Fiches de collection au format cartes',
+    ticket: 137,
+    items: 'none',
+    ownEntry: true,
+    description: 'Collection : toucher un objet (semaine, souvenir du mois, archives) ouvre une carte à collectionner (cadre de rareté, n°, histoire, effets exacts, exemplaires). Affichage seul. Off = ancienne fiche ; invités : ancienne fiche.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,
