@@ -2,6 +2,106 @@
 
 Lien : https://github.com/ReC82/Dig/issues/132
 
+# Session du 18/12/2026 — Auto-Dig et matériaux : audit puis correctif (GO du propriétaire du 17/12 17:12)
+
+## 1. État réel
+
+**Déployé en production (SHA 9e826b6) — en attente de recette.** Activé pour tous les joueurs inscrits dès la mise en service. Cela suit la politique bêta #139 (tests verts, sauvegarde, retour arrière, puis activation sans seconde validation) et le GO écrit du propriétaire : « Auto-Dig doit créditer matériaux ordinaires à rendement normal (1 par bloc validé) ».
+
+## 2. Audit (demande du 17/12 17:07)
+
+| Cas | Règle #132 | Implémentation réelle | Verdict |
+|---|---|---|---|
+| Bloc fini à la main | 1 matériau par bloc validé | `handleBlockDestroyed` → `stats.minedByType` → `badges.processSave` (borne : profondeur retenue) → `monuments.processSave` | OK |
+| Bloc fini par l'Auto-Dig, **jeu ouvert** | 1 matériau par bloc validé | Même chemin (`autoDigTick` → `handleBlockDestroyed`, jetons Auto-Dig dans la borne de profondeur) | **OK** : 2 blocs Auto-Dig sur 2 crédités dans les échantillons de production |
+| Bloc mixte (main + Auto-Dig) | 1 seule fois | Compté une fois (règle `any_hit`, #118) | OK |
+| **Auto-Dig hors ligne** | — | `computeOfflineGains` (client) verse **des pièces seulement** : aucun bloc cassé, donc **aucun matériau** | **Écart de règle** (pas un bug d'affichage ni de crédit) |
+| Coffres, blocs festifs | exclus | exclus (`materials()`) | OK |
+| Œufs (#135) | jamais via l'Auto-Dig | `creatures.processSave` : coup manuel seulement, même en bloc mixte | OK, inchangé |
+
+**Pourquoi « l'Auto-Dig semble ne rien donner » même en jeu ouvert :** l'Auto-Dig frappe une fois par seconde. En profondeur, un bloc demande beaucoup de coups. Pour un compte à 593 m avec 6 dégâts/s, c'est environ **8 minutes par bloc** (≈ 7 matériaux par heure). Ce compte a presque tout miné à la main : sur ses 500 dernières sauvegardes, la profondeur a gagné 100 m mais l'Auto-Dig n'a fini que 2 blocs.
+
+## 3. Correctif livré
+
+- **Serveur — `server/autodigOffline.js` (nouveau).** Quand une **nouvelle page** reprend la partie (`POST /api/me/play/claim`), le serveur crédite **une seule fois** les matériaux de l'absence :
+  - durée = maintenant − la plus récente de ces trois dates : dernière sauvegarde acceptée, dernier signe de vie de l'ancienne page, fin de la dernière absence déjà créditée ;
+  - mêmes bornes que les pièces hors ligne (rien sous 1 min, plafond 4 h) : **limites Auto-Dig inchangées** ;
+  - rien si une autre page jouait encore : elle était connectée, ses blocs passent par le chemin normal ;
+  - dégâts/s = niveau d'Auto-Dig (borné au barème publié, 0 si les effets sont suspendus) + reliques « auto-dig » (bornées à 14) ;
+  - blocs = durée ÷ secondes moyennes par bloc à la profondeur retenue (1 coup/s, PV du tirage neutre du catalogue publié, **sans** réduction de PV des reliques : estimation prudente) ;
+  - nature de chaque bloc tirée dans ce même tirage : **1 matériau par bloc**, coffres et blocs festifs exclus.
+- **Rien d'autre ne bouge :** ni pièces de plus (les pièces hors ligne restent celles du jeu), ni profondeur, ni classement (#73/#82), ni statistiques de badges. Donc **ni œuf, ni objet de collection ou d'événement, ni rune, ni mission**.
+- **Journal :** `inventory_ledger` (kind `autodig_offline`) + table `autodig_offline_credits` (ajout seul, triggers). La télémétrie des monuments compte ces matériaux comme collectés.
+- **Client — fenêtre « Pendant ton absence… » enrichie :** liste des matériaux ajoutés avec leurs **icônes officielles** (IconLibrary), quantité par matériau, nombre de blocs et total, en FR/EN/NL/ES. Les matériaux sont déjà crédités par le serveur : le bouton « Récupérer » ne crédite toujours que les pièces. Si la fenêtre des pièces n'est pas ouverte, une fenêtre « matériaux seuls » s'affiche.
+- **Changelog joueur :** `server/content/changelog/2026-12-18-autodig-materiaux-absence.json` (feature, minor, inscrits). **Bientôt :** aucune annonce (ce n'était pas un chantier annoncé).
+- **Test :** `test/autodig-offline-132.test.js` (6 tests : calcul, bornes, crédit unique, journal en ajout seul, refus même page / page active / < 1 min / sans Auto-Dig / inventaire fermé / suspension, plafond 4 h, fenêtre client).
+
+## 4. Impact quantitatif (copie de production, 18/12)
+
+Une absence de 4 h, au rendement normal :
+
+| Compte (anonyme) | Auto-Dig | Profondeur | s/bloc | Matériaux / 4 h |
+|---|---|---|---|---|
+| A | 6 dégâts/s | 593 | 482 | ≈ 26 |
+| B | 4 | 267 | 298 | ≈ 43 |
+| C | 4 | 209 | 223 | ≈ 60 |
+| D | 2 | 70 | 139 | ≈ 95 |
+
+Table générale (4 h) : 4 dégâts/s → 2 445 matériaux à 10 m, 271 à 50 m, 133 à 100 m, 64 à 200 m, 19 à 600 m.
+
+- **Stocks et monuments :** un joueur qui revient toutes les 4 h gagne au plus 6 × ces valeurs par jour (≈ 150 à 570 pour les comptes actuels). C'est l'ordre de grandeur du minage manuel de toute la communauté (≈ 125 blocs/jour). Les monuments de Noël actuels (630 unités) se rempliront donc plus vite. L'outil `tools/balance/monument-tiers.js` reste à jour : il lit maintenant les deux sources.
+- **Joueurs peu profonds :** à 10 m, l'Auto-Dig finit presque un bloc par seconde. Ce cas reste rare, car on descend vite.
+- **Vente #134 (2 %) et boutique :** la revente de ces matériaux rapporte peu de pièces par rapport aux pièces hors ligne déjà versées. Le stock de la boutique communautaire n'est alimenté que par les ventes : effet indirect.
+- **Village #136 et rééquilibrage #129 :** plus de matériaux communs (pierre, grès, terre). À suivre dans la télémétrie, sans changement de barème ici.
+- **Rendement réduit (non appliqué) :** un rendement de 50 % diviserait ces chiffres par deux. Le GO demande le rendement normal, donc rien n'est réduit.
+
+## 5. Vérifications
+
+- Tests locaux : 1 613/1 613 sans clé IA (HOME temporaire), sur la branche puis dans la release 9e826b6 ; `check-player-changelog` OK (56 entrées).
+- Copie de production (HTTP réel, port 3123) : compte de la saison en cours, absence de 3 h, Auto-Dig 2 dégâts/s à 70 m → 1re prise de main : 77 blocs, **75 matériaux** (pierre 26, grès 18, charbon 11, granite 9, fer 7, rubis 2, émeraude 1, or 1), journal `autodig_offline` = 75 ; 2e page aussitôt → rien. Sauvegardes, classements, comptes et statistiques de badges identiques avant et après.
+- Compte qui n'a pas encore joué la saison en cours : rien (aucune profondeur retenue dans la saison). C'est voulu et prudent.
+- GitHub Actions : `develop` 9e826b6 : success — https://github.com/ReC82/Dig/actions/runs/50217936201.
+- Version servie : `/api/version` = 1.0.0+9e826b6 sur dig.lodygames.com et dig.lodylands.com (200).
+
+## 6. Déploiement
+
+- **Déployé : 9e826b6** (`main` avancée en avance rapide depuis 9f68b85, `scripts/deploy.sh` de la release).
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261218-044618-pre-deploy-9e826b6.sqlite`.
+- Avant : copie de production démarrée avec la release (port 3122) : `/health` OK, version 9e826b6. Empreintes (lignes + hachage) de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques. Seule la table `autodig_offline_credits` est ajoutée.
+- Après : deux domaines en 200, journal sans erreur, `pragma quick_check` = ok, comptes de lignes identiques à la sauvegarde, `monuments.js` et `index.html` servis avec la nouvelle fenêtre.
+- Non fait : essai visuel en navigateur de la fenêtre (vérifiée par tests DOM statiques et par l'essai HTTP réel sur copie).
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 9f68b85` + redémarrage (aucune migration destructive ; la table ajoutée reste inerte).
+
+**Test à faire en jeu (propriétaire) :**
+1. Avec l'Auto-Dig ≥ 1, ferme tous les onglets de Dig pendant au moins 15 minutes (idéalement 1 h).
+2. Rouvre Dig : la fenêtre « Pendant ton absence… » affiche les pièces **et** « ⛏️ Ton Auto-Dig a miné N blocs : +M matériaux », avec la liste par matériau et ses icônes.
+3. Collection → 🎒 Inventaire : les quantités ont augmenté exactement de ces valeurs.
+4. Recharge la page tout de suite : aucun nouveau matériau (une seule fois par absence).
+5. Profondeur, classement, œufs et collections : inchangés par l'absence.
+
+Classement : **Après lancement** (amélioration de gameplay, non bloquante).
+
+## 7. Choix techniques faits seul
+
+- **Déclenchement à la prise de main d'une nouvelle page**, et non à chaque sauvegarde. Le serveur connaît ainsi la fin réelle de l'absence (signe de vie de l'ancienne page) : aucun recouvrement avec l'Auto-Dig connecté, donc aucune double attribution.
+- **Estimation prudente :** pas de réduction de PV des reliques (invérifiable), tirage neutre (sans bonus de Chance), profondeur fixe pendant l'absence, comme aujourd'hui pour les pièces.
+- **Tirage aléatoire serveur par bloc** (le joueur ne peut pas l'influencer) plutôt qu'une répartition moyenne arrondie, pour que les matériaux rares restent possibles.
+- **Pas d'interrupteur dans le panel :** le retour arrière se fait par déploiement du SHA précédent. Les matériaux déjà crédités restent acquis (journal en ajout seul).
+- **Absence non rétroactive :** seules les absences qui se terminent après la mise en service sont créditées. Pas de rétrocrédit arbitraire.
+
+## 8. Décisions demandées au propriétaire
+
+Aucune décision indispensable. Questions facultatives :
+1. Rendement normal confirmé après quelques jours de télémétrie, ou réduction (ex. 50 %) si les stocks gonflent trop ? *Recommandé : garder 100 % et revoir le 24/12 avec la télémétrie.*
+2. Les décisions de calibrage des monuments du 17/12 (4 catégories, règle de calcul, plancher, pièces) restent ouvertes.
+
+## 9. Restant à réaliser
+
+- Suivi de la télémétrie (`autodig_offline`) au 24/12.
+- Décisions de calibrage des futurs monuments (session précédente).
+
+---
+
 # Session du 17/12/2026 (après-midi) — « 13 pierres = 4,5 % » : contrôle du calcul et calibrage des futurs monuments
 
 ## 1. État réel
