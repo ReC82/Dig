@@ -3115,6 +3115,7 @@ require('./monumentRoutes').register(app, { limit, requireAdmin, actorOf: req =>
 require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./runeRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // runes (#144)
 require('./bombRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // bombes (#146)
+require('./collectionCards').register(app, { limit });   // fiches de collection en cartes (#137) : affichage seul
 require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./creatureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 // Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché
@@ -3744,6 +3745,8 @@ require('./runes').init();          // runes de transmutation (#144) : tables en
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./runes').applyOwnerDecisions();
 require('./bombs').init();          // bombes spécialisées (#146) : tables en ajout seul, barème provisoire
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./bombs').applyOwnerDecisions();
+// GO du propriétaire du 17/12/2026 (#137) : cartes de collection pour tous les inscrits, UNE fois, sans écraser le panel
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./collectionCards').applyOwnerDecisions();
 village.init();                  // Mon village (#136) : tables en ajout seul, catalogue initial, barème provisoire réglable
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyOwnerDecisions();
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)

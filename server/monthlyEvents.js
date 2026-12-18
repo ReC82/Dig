@@ -1028,19 +1028,27 @@ function publicView(userId = null, nowMs = Date.now()) {
   const finds = Object.values(inv).sort((a, b) => (a.firstAt < b.firstAt ? -1 : 1)).map(i => ({ event_id: i.eventId, item_id: i.itemId, found_at: i.firstAt }));
   const foundAt = new Map(finds.map(f => [`${f.event_id}/${f.item_id}`, f.found_at]));
   const loreOf = new Map();
+  // #137 : numéro de carte « N° k / total » = rang parmi les objets PUBLIÉS de l'événement (ordre du catalogue) ;
+  // aucun numéro pour un objet retiré du tirage ni pour un objet non trouvé.
+  const numOf = new Map();
+  const numbers = ev => {
+    if (!numOf.has(ev.id)) numOf.set(ev.id, new Map(ev.items.filter(i => i.enabled && !i.proposal).map((i, k) => [i.id, k + 1])));
+    return numOf.get(ev.id);
+  };
   const itemView = (ev, it) => {
     const at = foundAt.get(`${ev.id}/${it.id}`) ?? null;
+    const no = numbers(ev).get(it.id);
     // Rareté publique même pour un « ? » (décision du propriétaire du 05/12) ; rien d'autre avant découverte.
     // `retired` : objet trouvé puis retiré du tirage → affiché au joueur, mais hors du compte par rareté.
     const retired = !(it.enabled && !it.proposal);
-    if (!at) return { id: it.id, found: false, rarity: it.rarity };
+    if (!at) return { id: it.id, found: false, rarity: it.rarity };   // jamais de numéro ni d'autre donnée pour un « ? »
     // Image PUBLIÉE seulement (#65) : celle du brouillon n'est jamais montrée au joueur ; sinon l'emoji.
     // « Pourquoi cet objet ? » (#86) : seulement après découverte, et seulement vérifiée.
     if (!loreOf.has(ev.id)) loreOf.set(ev.id, getLore(ev.id));
     const lore = _publicLore(loreOf.get(ev.id)[it.id]);
     const q = inv[`${ev.id}/${it.id}`];
     return { id: it.id, found: true, foundAt: at, icon: it.icon, image: it.publishedImage, names: it.names, descs: it.descs, rarity: it.rarity, ...(lore ? { lore } : {}),
-      ...(retired ? { retired: true } : {}),
+      ...(retired ? { retired: true } : {}), ...(no ? { no } : {}),
       ...(q && q.qty > 1 ? { qty: q.qty, tradeable: q.tradeable, discovered: q.discovered, copies: q.copies.slice(0, 10) } : {}) };
   };
   const active = activeFor(userId, nowMs).map(ev => ({ id: ev.id, icon: ev.icon, names: ev.names, taglines: ev.taglines, startsAt: ev.startsAt,

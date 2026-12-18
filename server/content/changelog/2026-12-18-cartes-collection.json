@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-18-cartes-collection",
+  "ticket": 137,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🃏",
+  "link": "collection",
+  "audience": "registered",
+  "replacesSoon": "cartes-collection",
+  "titles": {
+    "fr": "Tes objets deviennent des cartes à collectionner",
+    "en": "Your items become collectible cards",
+    "nl": "Je voorwerpen worden verzamelkaarten",
+    "es": "Tus objetos se convierten en cartas coleccionables"
+  },
+  "summaries": {
+    "fr": "Dans Collection, touche un objet de la semaine ou un souvenir du mois : il s'ouvre en carte Dig avec son cadre de rareté, son numéro, son histoire, ses effets exacts et tes exemplaires. Les objets à découvrir restent cachés.",
+    "en": "In Collection, tap an item of the week or a souvenir of the month: it opens as a Dig card with its rarity frame, number, story, exact effects and your copies. Items still to discover stay hidden.",
+    "nl": "Tik in Collectie op een voorwerp van de week of een souvenir van de maand: het opent als Dig-kaart met zeldzaamheidskader, nummer, verhaal, exacte effecten en je exemplaren. Nog te ontdekken voorwerpen blijven verborgen.",
+    "es": "En Colección, toca un objeto de la semana o un recuerdo del mes: se abre como carta Dig con su marco de rareza, su número, su historia, sus efectos exactos y tus ejemplares. Los objetos por descubrir siguen ocultos."
+  }
+}
