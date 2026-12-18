@@ -47,18 +47,20 @@ const ROCHE   = [...TERRE, 'pierre', 'gres', 'granite', 'obsidienne'];
 const MINERAI = [...ROCHE, 'charbon', 'minerai_fer', 'minerai_or', 'quartz', 'minerai_argent', 'minerai_platine'];
 const GEMMES  = [...MINERAI, 'rubis', 'emeraude', 'diamant', 'saphir', 'amethyste'];
 /**
- * Barème provisoire bêta (noms et prix non définitifs, réversibles dans le panel). Une bombe plus puissante détruit
+ * Barème provisoire bêta (noms et prix non définitifs, réversibles dans le panel). Prix ×10 le 18/12/2026 (GO du
+ * propriétaire, #146) : 500/2 500/15 000/60 000 → 5 000/25 000/150 000/600 000 ; un prix personnalisé du panel est
+ * multiplié une seule fois par la décision issue146-bomb-prices-x10-2026-12-18. Une bombe plus puissante détruit
  * aussi les blocs des bombes plus faibles. fer_meteorique et cristal_ancien (spéciaux non validés) : dans aucune liste
  * par défaut, ajoutables dans le panel.
  */
 const BOMBS = [
-  { id: 'petard_terre', icon: '🧨', order: 1, priceCoins: 500, compat: TERRE,
+  { id: 'petard_terre', icon: '🧨', order: 1, priceCoins: 5_000, compat: TERRE,
     names: { fr: 'Pétard de terrassier', en: 'Digger\'s firecracker', nl: 'Graversrotje', es: 'Petardo de excavador' } },
-  { id: 'bombe_roche', icon: '💣', order: 2, priceCoins: 2_500, compat: ROCHE,
+  { id: 'bombe_roche', icon: '💣', order: 2, priceCoins: 25_000, compat: ROCHE,
     names: { fr: 'Bombe de roche', en: 'Rock bomb', nl: 'Rotsbom', es: 'Bomba de roca' } },
-  { id: 'charge_minerai', icon: '💥', order: 3, priceCoins: 15_000, compat: MINERAI,
+  { id: 'charge_minerai', icon: '💥', order: 3, priceCoins: 150_000, compat: MINERAI,
     names: { fr: 'Charge à minerai', en: 'Ore charge', nl: 'Ertslading', es: 'Carga de mineral' } },
-  { id: 'charge_gemmes', icon: '🎇', order: 4, priceCoins: 60_000, compat: GEMMES,
+  { id: 'charge_gemmes', icon: '🎇', order: 4, priceCoins: 600_000, compat: GEMMES,
     names: { fr: 'Charge à gemmes', en: 'Gem charge', nl: 'Edelsteenlading', es: 'Carga de gemas' } },
 ];
 const BOMB_BY_ID = new Map(BOMBS.map(b => [b.id, b]));
@@ -547,7 +549,29 @@ function adminView({ nowMs = Date.now() } = {}) {
 const OWNER_DECISIONS = [
   { id: 'issue146-public-bombs-2026-12-17',
     note: 'GO du propriétaire du 17/12/2026 (#146) : bombes spécialisées ouvertes à tous les inscrits en bêta après tests (#139), barème provisoire réversible, aucune dépense IA' },
+  { id: 'issue146-bomb-prices-x10-2026-12-18', kind: 'scale', factor: 10,
+    note: 'GO du propriétaire du 18/12/2026 09:22 (#146) : prix des bombes multipliés exactement par 10 (5 000/25 000/150 000/600 000 pièces), '
+      + 'une seule fois ; stocks acquis, compatibilités et UX conservés' },
 ];
+
+/**
+ * Multiplie une fois les prix personnalisés du panel (les prix du barème par défaut sont déjà ×10 dans BOMBS).
+ * Stocks, compatibilités, activation et achats passés intacts. Renvoie { factor, items: { item: [avant, après] } }
+ * (prix effectifs en centimes) pour le journal.
+ */
+function _scaleCustomPrices(factor, actor) {
+  const f = Number(factor);
+  if (!Number.isSafeInteger(f) || f < 2) throw new Error(`facteur invalide : ${factor}`);
+  const c = conn();
+  for (const row of c.prepare('SELECT item, price_cents FROM bomb_settings WHERE price_cents IS NOT NULL').all()) {
+    if (!BOMB_BY_ID.has(row.item)) continue;
+    const want = Math.min(MAX_PRICE_CENTS, row.price_cents * f);
+    c.prepare("UPDATE bomb_settings SET price_cents = ?, updated_by = ?, updated_at = datetime('now') WHERE item = ?").run(want, actor, row.item);
+  }
+  const items = {};
+  for (const b of catalog()) items[b.item] = [b.source === 'custom' ? 'personnalisé' : 'barème', b.priceCents];
+  return { factor: f, items };
+}
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
   const c = conn();
@@ -557,15 +581,20 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     try {
       const r = db.runTransaction(() => {
         if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
-        const s = previews.settings(KEY);
-        let done;
-        if (s.updatedAt == null && s.mode === 'off') {
-          previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
-          done = { [KEY]: 'public' };
-        } else done = { [KEY]: `inchangé (${s.mode})` };
+        let done, key = 'previews_bombs';
+        if (d.kind === 'scale') {
+          done = _scaleCustomPrices(d.factor, `décision ${d.id}`);
+          key = 'bomb_prices';
+        } else {
+          const s = previews.settings(KEY);
+          if (s.updatedAt == null && s.mode === 'off') {
+            previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
+            done = { [KEY]: 'public' };
+          } else done = { [KEY]: `inchangé (${s.mode})` };
+        }
         c.prepare('INSERT INTO bomb_audit (action, details, actor) VALUES (?, ?, ?)').run('owner_decision', JSON.stringify({ id: d.id, done }), `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, 'previews_bombs', null, JSON.stringify(done), 'applied');
+          .run(d.id, key, null, JSON.stringify(done), 'applied');
         return { id: d.id, done };
       });
       if (r) { console.log(`[bombes] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }

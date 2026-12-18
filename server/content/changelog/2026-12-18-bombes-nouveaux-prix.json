@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-18-bombes-nouveaux-prix",
+  "ticket": 146,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "💣",
+  "link": "shop",
+  "audience": "registered",
+  "titles": {
+    "fr": "Bombes : nouveaux prix",
+    "en": "Bombs: new prices",
+    "nl": "Bommen: nieuwe prijzen",
+    "es": "Bombas: nuevos precios"
+  },
+  "summaries": {
+    "fr": "Les bombes coûtent maintenant 10 fois plus cher : 5 000, 25 000, 150 000 et 600 000 pièces. Les bombes que tu as déjà achetées restent dans ton stock et détruisent les mêmes blocs qu'avant.",
+    "en": "Bombs now cost 10 times more: 5,000, 25,000, 150,000 and 600,000 coins. Bombs you already bought stay in your stock and destroy the same blocks as before.",
+    "nl": "Bommen kosten nu 10 keer meer: 5.000, 25.000, 150.000 en 600.000 munten. Bommen die je al kocht, blijven in je voorraad en vernietigen dezelfde blokken als voordien.",
+    "es": "Las bombas ahora cuestan 10 veces más: 5.000, 25.000, 150.000 y 600.000 monedas. Las bombas que ya compraste siguen en tu reserva y destruyen los mismos bloques que antes."
+  }
+}

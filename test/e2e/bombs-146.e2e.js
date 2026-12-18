@@ -46,7 +46,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     await pause(800);
     // Pièces de départ (le client est la source de son solde ; le serveur le reçoit à la sauvegarde)
-    await page.evaluate(async () => { GameState.coinsCents = 1_000_000; renderStats(); Save.save(); await _syncToCloud(); });
+    await page.evaluate(async () => { GameState.coinsCents = 10_000_000; renderStats(); Save.save(); await _syncToCloud(); });
 
     // A. Achat dans la Boutique
     await page.evaluate(() => _openBombShop());
@@ -70,7 +70,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await tap('#shop-bombs .matshop-confirm');
     await page.waitForSelector('#shop-bombs .matshop-flash', { timeout: 10_000 });
     const coinsAfterBuy = await page.evaluate(() => GameState.coinsCents);
-    check(tag, 'achat : 2 × 2 500 pièces débitées au centime', coinsAfterBuy === 500_000, String(coinsAfterBuy));
+    check(tag, 'achat : 2 × 25 000 pièces débitées au centime', coinsAfterBuy === 5_000_000, String(coinsAfterBuy));
 
 
     // B. Retour à la Mine : bloc forcé en pierre (compatible) → petite icône à côté du bloc, quantité compatible
@@ -222,7 +222,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 
     // B9. Plusieurs bombes compatibles : la MOINS PUISSANTE est choisie automatiquement (type + quantité affichés)
     await page.evaluate(async () => {
-      GameState.coinsCents = 100_000_000; renderStats(); Save.save(); await _syncToCloud();
+      GameState.coinsCents = 1_000_000_000; renderStats(); Save.save(); await _syncToCloud();
       const cat = (await (await fetch('/api/bombs')).json()).items;
       for (const [id, q] of [['petard_terre', 1], ['bombe_roche', 1], ['charge_gemmes', 3]]) {
         const it = cat.find(i => i.item === id);
