@@ -8,10 +8,12 @@
  *   POST /api/village/parcel          { px, py, requestId, controllerId, expectRev }   extension adjacente
  *   POST /api/village/build           { type, x, y, requestId, controllerId, expectRev } construction
  *   POST /api/village/move            { buildingId, x, y, requestId, expectRev }       déplacement gratuit
+ *   POST /api/village/upgrade         { buildingId, requestId, controllerId, expectRev } amélioration (travaux)
  * Admin :
  *   GET  /api/admin/village           réglages, catalogue, statistiques, journal
  *   PUT  /api/admin/village           { parcelSize?, gridParcels?, maxParcels?, parcelGrowth?, longPressMs?, landRecipe?, parcelRecipe? }
  *   PUT  /api/admin/village/catalog/:id   ajout / modification d'un type de bâtiment
+ *   PUT  /api/admin/village/levels/:id    { mode?, levels? } table des niveaux d'un type (off / pilot / on)
  */
 const village   = require('./village');
 const monuments = require('./monuments');
@@ -48,7 +50,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -60,6 +62,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/parcel', village.buyParcel);
   action('/api/village/build', village.build);
   action('/api/village/move', village.move);
+  action('/api/village/upgrade', village.upgrade);
 
   app.get('/api/admin/village', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -69,6 +72,11 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     res.setHeader('Cache-Control', 'no-store');
     try { const r = village.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...village.adminView() }); }
     catch (err) { fail(res, err, 'PUT /api/admin/village'); }
+  });
+  app.put('/api/admin/village/levels/:id', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { const r = village.saveLevels(req.params.id, req.body ?? {}, { actor: actorOf(req) }); res.json({ saved: r, ...village.adminView() }); }
+    catch (err) { fail(res, err, 'PUT /api/admin/village/levels'); }
   });
   app.put('/api/admin/village/catalog/:id', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

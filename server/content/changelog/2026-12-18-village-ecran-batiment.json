@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-18-village-ecran-batiment",
+  "ticket": 136,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏠",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Village : chaque bâtiment a maintenant son propre écran",
+    "en": "Village: each building now has its own screen",
+    "nl": "Dorp: elk gebouw heeft nu een eigen scherm",
+    "es": "Aldea: cada edificio tiene ahora su propia pantalla"
+  },
+  "summaries": {
+    "fr": "Touche un bâtiment de ton village pour ouvrir sa fiche : niveau, informations et déplacement. Le bouton « ← Village » te ramène sur ta carte, exactement là où tu l'avais laissée.",
+    "en": "Tap a building in your village to open its page: level, details and moving. The “← Village” button takes you back to your map, exactly where you left it.",
+    "nl": "Tik op een gebouw in je dorp om de fiche te openen: niveau, info en verplaatsen. Met de knop « ← Dorp » ga je terug naar je kaart, precies waar je was.",
+    "es": "Toca un edificio de tu aldea para abrir su ficha: nivel, información y desplazamiento. El botón «← Aldea» te devuelve a tu mapa, justo donde lo dejaste."
+  }
+}

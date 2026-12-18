@@ -48,6 +48,21 @@ const DigVillage = (() => {
       e_net: 'Réseau indisponible : réessaie, rien ne sera débité deux fois.', e_generic: 'Action impossible : {msg}', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
       summary: '{p} parcelle(s) · {b} bâtiment(s)', map_aria: 'Carte de ton village. Flèches : se déplacer ; + et − : zoom ; Entrée : choisir.',
       test_cur: 'TEST : {cost} non débités',
+      scr_back: '← Village', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Déplacer sur la carte',
+      scr_works: '🚧 Travaux en cours : niveau {n} dans {t}', scr_works_done: '✅ Travaux terminés : mise à jour…',
+      scr_next: 'Prochain niveau : {n}', scr_duration: 'Durée des travaux : {t}', scr_instant: 'Immédiat',
+      scr_upgrade: '⬆️ Améliorer au niveau {n}', confirm_upgrade: 'Lancer les travaux du niveau {n} pour {cost} ?',
+      scr_max: 'Niveau maximum atteint.', scr_slots: 'Un autre chantier est en cours : attends qu\'il se termine.',
+      scr_offline: 'Les travaux continuent même si tu quittes le jeu.',
+      scr_house_ext: 'Extensions : {n} / {m}', scr_house_ext_free: 'Extensions : {n} (pas de limite pour l\'instant)',
+      scr_house_soon: 'Évolutions de la maison : bientôt.', scr_eff_ext: 'jusqu\'à {n} extension(s)',
+      scr_table: 'Progression', scr_table_row: 'Niv. {l} : {e}', scr_kept: 'Tes parcelles déjà achetées restent à toi.',
+      scr_no_effect: 'Ce bâtiment n\'a pas encore d\'effet de jeu.',
+      parcel_house_lvl: 'Améliore ta maison au niveau {n} pour acheter d\'autres parcelles ({e}/{m} extensions).',
+      parcel_house_lvl_max: 'Ta maison permet {m} extension(s) : tu les as déjà.',
+      ok_upgrade: 'Travaux lancés !', ok_upgrade_now: 'Bâtiment amélioré !',
+      e_house_level: 'Améliore d\'abord ta maison pour acheter d\'autres parcelles.', e_busy: 'Des travaux sont déjà en cours.',
+      e_works_full: 'Un autre chantier est en cours.', e_max_level: 'Niveau maximum atteint.', e_levels_off: 'Les améliorations ne sont pas encore ouvertes.',
     },
     en: {
       nav: 'Village', title: '🏡 My village', back: 'Back', loading: 'Loading…', load_err: 'Couldn\'t load your village.', retry: 'Try again',
@@ -79,6 +94,21 @@ const DigVillage = (() => {
       e_net: 'Network unavailable: try again, nothing will be charged twice.', e_generic: 'Action not possible: {msg}', e_no_save: 'Play a few blocks first so you have a save.',
       summary: '{p} plot(s) · {b} building(s)', map_aria: 'Map of your village. Arrows: move; + and −: zoom; Enter: select.',
       test_cur: 'TEST: {cost} not spent',
+      scr_back: '← Village', scr_level: 'Level {n}', scr_level_max: 'Level {n} / {m}', scr_move: '↔️ Move on the map',
+      scr_works: '🚧 Works in progress: level {n} in {t}', scr_works_done: '✅ Works finished: updating…',
+      scr_next: 'Next level: {n}', scr_duration: 'Works duration: {t}', scr_instant: 'Instant',
+      scr_upgrade: '⬆️ Upgrade to level {n}', confirm_upgrade: 'Start the level {n} works for {cost}?',
+      scr_max: 'Maximum level reached.', scr_slots: 'Another construction is in progress: wait until it finishes.',
+      scr_offline: 'Works keep going even when you leave the game.',
+      scr_house_ext: 'Extensions: {n} / {m}', scr_house_ext_free: 'Extensions: {n} (no limit for now)',
+      scr_house_soon: 'House upgrades: coming soon.', scr_eff_ext: 'up to {n} extension(s)',
+      scr_table: 'Progression', scr_table_row: 'Lv. {l}: {e}', scr_kept: 'Plots you already bought stay yours.',
+      scr_no_effect: 'This building has no gameplay effect yet.',
+      parcel_house_lvl: 'Upgrade your house to level {n} to buy more plots ({e}/{m} extensions).',
+      parcel_house_lvl_max: 'Your house allows {m} extension(s): you already have them.',
+      ok_upgrade: 'Works started!', ok_upgrade_now: 'Building upgraded!',
+      e_house_level: 'Upgrade your house first to buy more plots.', e_busy: 'Works are already in progress.',
+      e_works_full: 'Another construction is in progress.', e_max_level: 'Maximum level reached.', e_levels_off: 'Upgrades aren\'t open yet.',
     },
     nl: {
       nav: 'Dorp', title: '🏡 Mijn dorp', back: 'Terug', loading: 'Laden…', load_err: 'Je dorp kon niet geladen worden.', retry: 'Opnieuw proberen',
@@ -110,6 +140,21 @@ const DigVillage = (() => {
       e_net: 'Netwerk niet beschikbaar: probeer opnieuw, er wordt niets dubbel aangerekend.', e_generic: 'Actie niet mogelijk: {msg}', e_no_save: 'Speel eerst een paar blokken zodat je een opslag hebt.',
       summary: '{p} perceel/percelen · {b} gebouw(en)', map_aria: 'Kaart van je dorp. Pijlen: verplaatsen; + en −: zoomen; Enter: kiezen.',
       test_cur: 'TEST: {cost} niet uitgegeven',
+      scr_back: '← Dorp', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Verplaatsen op de kaart',
+      scr_works: '🚧 Werken bezig: niveau {n} over {t}', scr_works_done: '✅ Werken klaar: bijwerken…',
+      scr_next: 'Volgend niveau: {n}', scr_duration: 'Duur van de werken: {t}', scr_instant: 'Meteen',
+      scr_upgrade: '⬆️ Verbeteren naar niveau {n}', confirm_upgrade: 'De werken voor niveau {n} starten voor {cost}?',
+      scr_max: 'Maximumniveau bereikt.', scr_slots: 'Er loopt al een andere bouw: wacht tot die klaar is.',
+      scr_offline: 'De werken gaan door, ook als je het spel verlaat.',
+      scr_house_ext: 'Uitbreidingen: {n} / {m}', scr_house_ext_free: 'Uitbreidingen: {n} (voorlopig geen limiet)',
+      scr_house_soon: 'Verbeteringen van het huis: binnenkort.', scr_eff_ext: 'tot {n} uitbreiding(en)',
+      scr_table: 'Verloop', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Percelen die je al kocht, blijven van jou.',
+      scr_no_effect: 'Dit gebouw heeft nog geen spelfunctie.',
+      parcel_house_lvl: 'Verbeter je huis naar niveau {n} om meer percelen te kopen ({e}/{m} uitbreidingen).',
+      parcel_house_lvl_max: 'Je huis laat {m} uitbreiding(en) toe: die heb je al.',
+      ok_upgrade: 'Werken gestart!', ok_upgrade_now: 'Gebouw verbeterd!',
+      e_house_level: 'Verbeter eerst je huis om meer percelen te kopen.', e_busy: 'Er lopen al werken.',
+      e_works_full: 'Er loopt al een andere bouw.', e_max_level: 'Maximumniveau bereikt.', e_levels_off: 'Verbeteringen zijn nog niet open.',
     },
     es: {
       nav: 'Aldea', title: '🏡 Mi aldea', back: 'Volver', loading: 'Cargando…', load_err: 'No se pudo cargar tu aldea.', retry: 'Reintentar',
@@ -141,6 +186,21 @@ const DigVillage = (() => {
       e_net: 'Red no disponible: vuelve a intentarlo, nada se cobrará dos veces.', e_generic: 'Acción imposible: {msg}', e_no_save: 'Juega antes algunos bloques para tener una partida guardada.',
       summary: '{p} parcela(s) · {b} edificio(s)', map_aria: 'Mapa de tu aldea. Flechas: moverse; + y −: zoom; Intro: elegir.',
       test_cur: 'PRUEBA: {cost} no gastados',
+      scr_back: '← Aldea', scr_level: 'Nivel {n}', scr_level_max: 'Nivel {n} / {m}', scr_move: '↔️ Mover en el mapa',
+      scr_works: '🚧 Obras en curso: nivel {n} en {t}', scr_works_done: '✅ Obras terminadas: actualizando…',
+      scr_next: 'Siguiente nivel: {n}', scr_duration: 'Duración de las obras: {t}', scr_instant: 'Inmediato',
+      scr_upgrade: '⬆️ Mejorar al nivel {n}', confirm_upgrade: '¿Iniciar las obras del nivel {n} por {cost}?',
+      scr_max: 'Nivel máximo alcanzado.', scr_slots: 'Hay otra obra en curso: espera a que termine.',
+      scr_offline: 'Las obras siguen aunque salgas del juego.',
+      scr_house_ext: 'Ampliaciones: {n} / {m}', scr_house_ext_free: 'Ampliaciones: {n} (sin límite por ahora)',
+      scr_house_soon: 'Mejoras de la casa: próximamente.', scr_eff_ext: 'hasta {n} ampliación(es)',
+      scr_table: 'Progresión', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Las parcelas que ya compraste siguen siendo tuyas.',
+      scr_no_effect: 'Este edificio aún no tiene efecto en el juego.',
+      parcel_house_lvl: 'Mejora tu casa al nivel {n} para comprar más parcelas ({e}/{m} ampliaciones).',
+      parcel_house_lvl_max: 'Tu casa permite {m} ampliación(es): ya las tienes.',
+      ok_upgrade: '¡Obras iniciadas!', ok_upgrade_now: '¡Edificio mejorado!',
+      e_house_level: 'Mejora primero tu casa para comprar más parcelas.', e_busy: 'Ya hay obras en curso.',
+      e_works_full: 'Hay otra obra en curso.', e_max_level: 'Nivel máximo alcanzado.', e_levels_off: 'Las mejoras aún no están abiertas.',
     },
   };
   // ── fin TXT
@@ -184,6 +244,9 @@ const DigVillage = (() => {
   let _ghost = null;                   // { type, name, kind, w, h, x, y, buildingId?, icon, color }
   let _pending = null;                 // action en cours (même clé de requête si le réseau coupe)
   let _msg = null;                     // { text, kind }
+  let _screen = null;                  // id du bâtiment dont l'écran dédié est ouvert (la carte reste en mémoire, cachée)
+  let _tick = 0;                       // minuterie du compte à rebours des travaux (écran dédié seulement)
+  const _screens = {};                 // écrans métier par type de bâtiment (kind → fonction(box, b, c)) : maison ici
   let _canvas = null, _ctx = null, _stage = null, _sheet = null, _ro = null;
   const cam = { x: 0, y: 0, s: 1 };
   let _dpr = 1, _cw = 0, _ch = 0, _raf = 0, _fitted = false;
@@ -245,7 +308,7 @@ const DigVillage = (() => {
   async function open() {
     _root = document.getElementById('view-village');
     if (!_root) return;
-    _opened = true; _fitted = false; _mode = 'view'; _ghost = null; _sel = null; _confirm = null; _msg = null;
+    _opened = true; _fitted = false; _mode = 'view'; _ghost = null; _sel = null; _confirm = null; _msg = null; _screen = null; _stopTick();
     document.documentElement.classList.add('vil-open');
     _root.textContent = '';
     _root.appendChild(el('p', 'vil-loading', tr('loading')));
@@ -264,7 +327,7 @@ const DigVillage = (() => {
     render();
   }
   function close() {
-    _opened = false;
+    _opened = false; _screen = null; _stopTick();
     document.documentElement.classList.remove('vil-open');
     if (_ro) { try { _ro.disconnect(); } catch (_) {} _ro = null; }
     if (_raf) cancelAnimationFrame(_raf);
@@ -291,8 +354,10 @@ const DigVillage = (() => {
   function render() {
     if (!_root || !_opened) return;
     if (!_data) return;
-    if (_data.stage === 'none') { _renderAcq(); return; }
+    if (_data.stage === 'none') { _screen = null; _stopTick(); _renderAcq(); return; }
     const fresh = !_stage || !_root.contains(_stage);
+    if (_screen != null && !fresh && (_data.buildings || []).some(b => b.id === _screen)) { _renderScreen(); return; }
+    if (_screen != null) _closeScreen(false);
     if (fresh) _buildMap();
     else { const t = _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); }
     _renderOverlay();
@@ -505,6 +570,13 @@ const DigVillage = (() => {
     _sheet.appendChild(_sheetHead(buyable ? tr('parcel_title') : tr('parcel_locked')));
     _sheet.appendChild(el('p', 'vil-muted', tr('parcel_size', { s })));
     if (!buyable) {
+      const bl = _data.nextParcel && _data.nextParcel.blocked;
+      const h = _data.house;
+      if (_data.stage === 'developing' && bl && h) {
+        _sheet.appendChild(el('p', 'vil-p', bl.needLevel ? tr('parcel_house_lvl', { n: bl.needLevel, e: h.extensions, m: bl.cap }) : tr('parcel_house_lvl_max', { m: bl.cap })));
+        if (bl.needLevel) _sheet.appendChild(btn(`${(_cat(h.type) || {}).icon || '🏠'} ${loc((_cat(h.type) || {}).names)}`, 'vil-btn vil-btn-wide', () => _openScreen(h.buildingId)));
+        return;
+      }
       const why = _data.stage !== 'developing' ? 'parcel_house' : !_data.nextParcel ? 'parcel_max' : 'parcel_far';
       _sheet.appendChild(el('p', 'vil-p', tr(why)));
       return;
@@ -555,6 +627,139 @@ const DigVillage = (() => {
     row.appendChild(ok);
     row.appendChild(btn(tr('cancel'), 'vil-btn', _cancelPlace));
     _sheet.appendChild(row);
+  }
+
+  // ── Écran dédié d'un bâtiment (#136, 18/12) ─────────────────────────────────
+  // Infrastructure commune : en-tête, niveau, travaux, amélioration, déplacement. Le contenu MÉTIER vient de
+  // `_screens[kind]` (maison ici ; incubateur, forge, ferme… plus tard, chacun son écran et son état).
+  // La carte n'est pas détruite : elle est cachée, sa caméra et son zoom sont retrouvés tels quels au retour.
+  function _stopTick() { if (_tick) { clearInterval(_tick); _tick = 0; } }
+  function _openScreen(id) {
+    _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null;
+    render();
+    try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
+  }
+  function _closeScreen(redraw = true) {
+    _screen = null; _confirm = null; _pending = null; _msg = null; _stopTick();
+    const s = _root && _root.querySelector('.vil-bscreen');
+    if (s) s.remove();
+    if (_stage) _stage.hidden = false;
+    if (redraw) { render(); _resize(); try { _canvas && _canvas.focus({ preventScroll: true }); } catch (_) {} }
+  }
+  function _dur(sec) {
+    sec = Math.max(0, Math.round(sec));
+    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+    if (d) return `${d} j ${h} h`.replace(' 0 h', '');
+    if (h) return `${h} h ${String(m).padStart(2, '0')}`;
+    return m ? `${m} min ${String(x).padStart(2, '0')} s` : `${x} s`;
+  }
+  function _effText(kind, eff) {
+    if (!eff) return '';
+    if (kind === 'house' && Number.isFinite(eff.maxExtensions)) return tr('scr_eff_ext', { n: eff.maxExtensions });
+    return '';
+  }
+  _screens.house = (box, b) => {
+    const h = _data.house;
+    if (!h) return;
+    box.appendChild(el('p', 'vil-p', h.cap == null ? tr('scr_house_ext_free', { n: h.extensions }) : tr('scr_house_ext', { n: h.extensions, m: h.cap })));
+    if (!b.levelsOn) { box.appendChild(el('p', 'vil-muted', tr('scr_house_soon'))); return; }
+    if (h.cap != null && h.extensions > h.cap) box.appendChild(el('p', 'vil-muted', tr('scr_kept')));
+    if (b.table && b.table.length > 1) {
+      box.appendChild(el('h4', 'vil-h4', tr('scr_table')));
+      const ul = el('ul', 'vil-levels');
+      for (const r of b.table) {
+        const li = el('li', `vil-lv${r.level === b.level ? ' is-current' : r.level < b.level ? ' is-done' : ''}`, tr('scr_table_row', { l: r.level, e: _effText('house', r.effects) }));
+        ul.appendChild(li);
+      }
+      box.appendChild(ul);
+    }
+  };
+  function _renderScreen() {
+    const b = (_data.buildings || []).find(x => x.id === _screen);
+    const c = b && _cat(b.type);
+    if (_stage) _stage.hidden = true;
+    const t = _root.querySelector('.vil-top'); if (t) t.replaceWith(_top());
+    let scr = _root.querySelector('.vil-bscreen');
+    const keepScroll = scr ? scr.scrollTop : 0;
+    if (!scr) {
+      scr = el('section', 'vil-bscreen'); scr.setAttribute('role', 'region'); _root.appendChild(scr);
+      scr.addEventListener('keydown', e => { if (e.key === 'Escape' && !_confirm) { e.preventDefault(); _closeScreen(); } });
+    }
+    scr.textContent = '';
+    scr.setAttribute('aria-label', c ? loc(c.names) : b.type);
+    const head = el('div', 'vil-scr-head');
+    head.appendChild(btn(tr('scr_back'), 'vil-btn vil-scr-back', () => _closeScreen()));
+    scr.appendChild(head);
+    const hero = el('div', 'vil-scr-hero');
+    const ico = el('span', 'vil-scr-ico', (c && c.icon) || '🏗️'); ico.style.background = (c && c.color) || '#777';
+    hero.appendChild(ico);
+    const ht = el('div', 'vil-scr-titles');
+    ht.appendChild(el('h3', 'vil-h', c ? loc(c.names) : b.type));
+    if (b.levelsOn || b.level > 1) ht.appendChild(el('span', 'vil-scr-level', b.maxLevel ? tr('scr_level_max', { n: b.level, m: b.maxLevel }) : tr('scr_level', { n: b.level })));
+    hero.appendChild(ht);
+    scr.appendChild(hero);
+    if (c && loc(c.descriptions)) scr.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
+    const body = el('div', 'vil-scr-body');
+    const fn = _screens[b.kind];
+    if (fn) { try { fn(body, b, c); } catch (_) {} } else body.appendChild(el('p', 'vil-muted', tr('scr_no_effect')));
+    scr.appendChild(body);
+    _screenLevels(scr, b, c);
+    const m = _msgEl(); if (m) scr.appendChild(m);
+    if (_confirm) scr.appendChild(_confirmBox());
+    const foot = el('div', 'vil-row vil-scr-foot');
+    foot.appendChild(btn(tr('scr_move'), 'vil-btn', () => { _closeScreen(false); _startMove(b); }));
+    scr.appendChild(foot);
+    let d = b.builtAt;
+    try { d = new Date(`${String(b.builtAt).replace(' ', 'T')}Z`).toLocaleDateString(_lang(), { day: 'numeric', month: 'long' }); } catch (_) {}
+    scr.appendChild(el('p', 'vil-muted', tr('bld_built', { d })));
+    scr.scrollTop = keepScroll;
+  }
+  /** Partie commune « niveau / travaux / amélioration » (tous les types qui ont des niveaux actifs). */
+  function _screenLevels(scr, b, c) {
+    _stopTick();
+    if (b.work) {
+      const p = el('p', 'vil-works');
+      p.setAttribute('role', 'status');
+      const skew = Date.now() - (_data.now || Date.now());
+      const upd = () => {
+        const left = Math.ceil((b.work.endsAt - (Date.now() - skew)) / 1000);
+        if (left <= 0) {
+          p.textContent = tr('scr_works_done'); _stopTick();
+          setTimeout(async () => { if (_opened && _screen === b.id && await _load()) render(); }, 1200);
+          return;
+        }
+        p.textContent = tr('scr_works', { n: b.work.target, t: _dur(left) });
+      };
+      upd();
+      if (!_tick) _tick = setInterval(upd, 1000);
+      scr.appendChild(p);
+      scr.appendChild(el('p', 'vil-muted', tr('scr_offline')));
+      return;
+    }
+    if (!b.levelsOn) return;
+    if (!b.next) { scr.appendChild(el('p', 'vil-muted', tr('scr_max'))); return; }
+    const nx = b.next;
+    const card = el('div', 'vil-next');
+    const eff = _effText(b.kind, nx.effects);
+    card.appendChild(el('h4', 'vil-h4', `${tr('scr_next', { n: nx.level })}${eff ? ` — ${eff}` : ''}`));
+    card.appendChild(el('p', 'vil-muted', tr('scr_duration', { t: nx.durationSec > 0 ? _dur(nx.durationSec) : tr('scr_instant') })));
+    const { box, ok } = _recipeBox(nx.recipe);
+    card.appendChild(box);
+    if (nx.slotsFull) card.appendChild(el('p', 'vil-muted', tr('scr_slots')));
+    if (!_confirm) {
+      const go = btn(tr('scr_upgrade', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide', () => {
+        _msg = null;
+        const instant = !(nx.durationSec > 0);
+        _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true,
+          ok: () => tr(instant ? 'ok_upgrade_now' : 'ok_upgrade') };
+        _confirm = { text: tr('confirm_upgrade', { n: nx.level, cost: _costText(nx.recipe) }), run: () => _send() };
+        render();
+      });
+      go.disabled = !ok || !!nx.slotsFull || _busy;
+      card.appendChild(go);
+      if (!ok) card.appendChild(el('p', 'vil-muted', tr('missing_hint')));
+    }
+    scr.appendChild(card);
   }
 
   // ── Placement / déplacement ─────────────────────────────────────────────────
@@ -621,6 +826,7 @@ const DigVillage = (() => {
     if (d.village) _data = d.village;
     if (r.ok) {
       _pending = null; _confirm = null; _mode = 'view'; _ghost = null; _sel = null;
+      if (!p.keepScreen) _screen = null;
       _msg = { text: `${p.ok()}${d.sandbox ? ` ${tr('ok_test')}` : ''}`, kind: 'ok' };
       if (hooks.toast && !d.duplicate) try { hooks.toast('🏡', p.ok(), 'success'); } catch (_) {}
       render();
@@ -631,6 +837,7 @@ const DigVillage = (() => {
     if (code === 'stale') { _mode = 'view'; _ghost = null; _msg = { text: tr('e_stale'), kind: 'err' }; }
     else if (code === 'missing') _msg = { text: tr('e_missing'), kind: 'err' };
     else if (code === 'no_save') _msg = { text: tr('e_no_save'), kind: 'err' };
+    else if (['house_level', 'busy', 'works_full', 'max_level', 'levels_off'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
     if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }
@@ -675,6 +882,7 @@ const DigVillage = (() => {
   function _resize() {
     if (!_canvas || !_stage) return;
     const r = _stage.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;   // carte cachée (écran d'un bâtiment) : caméra et zoom conservés tels quels
     _dpr = Math.min(2, window.devicePixelRatio || 1);
     _cw = Math.max(1, Math.round(r.width)); _ch = Math.max(1, Math.round(r.height));
     _canvas.width = Math.round(_cw * _dpr); _canvas.height = Math.round(_ch * _dpr);
@@ -791,7 +999,7 @@ const DigVillage = (() => {
     if (_confirm) return;
     const b = _hitBuilding(p);
     _msg = null;
-    if (b) { _sel = { kind: 'building', id: b.id }; render(); return; }
+    if (b) { _openScreen(b.id); return; }
     const t = _screenToTile(p.x, p.y);
     const s = _cfg().parcelSize, gp = _cfg().gridParcels;
     const px = Math.floor(t.x / s), py = Math.floor(t.y / s);
@@ -870,6 +1078,11 @@ const DigVillage = (() => {
       const movingThis = _ghost && _ghost.buildingId === b.id;
       ctx.globalAlpha = movingThis ? 0.3 : 1;
       _building(ctx, b.x * T, b.y * T, b.w * T, b.h * T, (c && c.color) || '#888888', (c && c.icon) || '🏗️', _sel && _sel.kind === 'building' && _sel.id === b.id, lw);
+      if (b.work && T * cam.s >= 8) {                     // chantier en cours : petit panneau 🚧 dans le coin
+        const fs = Math.min(T * 0.9, 18 / cam.s);
+        ctx.font = `${fs}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+        ctx.fillText('🚧', (b.x + b.w) * T - 2 / cam.s, b.y * T + 2 / cam.s);
+      }
       ctx.globalAlpha = 1;
     }
     if (_ghost && !_ghost.none) {
@@ -944,7 +1157,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, close, isAllowed, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, ghost: () => (_ghost ? { ..._ghost } : null) } };
+  return { init, onAccount, open, close, isAllowed, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, ghost: () => (_ghost ? { ..._ghost } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;
