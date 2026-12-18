@@ -80,3 +80,33 @@ Machine partagée : chaque session laisse le disque **comme elle l'a trouvé**. 
   `clean` (simulation) et `clean --apply` : résidus Dig de plus de 24 h, non ouverts, non cités par
   une session Dig depuis 7 jours, et worktrees propres et intégrés. Ce qui n'est pas attribuable à
   Dig reste en place et est signalé.
+
+## Politique bêta : activation automatique des fonctionnalités autorisées (#139, décisions du propriétaire du 17/12/2026)
+
+Tant que la plateforme actuelle sert à la fois de développement, de test et de bêta (révision prévue à la
+séparation dev/test/production, #140), l'objectif est de tester les **mécaniques réelles** avec tous les inscrits.
+
+- **Règle** : une fonctionnalité **explicitement autorisée** (développement ET mise en service dans le cadre bêta),
+  une correction ou une amélioration d'UX est, après tests verts (locaux + GitHub Actions), sauvegarde vérifiée,
+  retour arrière prêt et contrôles techniques (copie de la base, empreintes), **déployée ET activée** sur la
+  plateforme actuelle **sans seconde validation humaine**. L'activation passe par une décision appliquée une seule
+  fois au démarrage (`admin_config_decisions`, id `issue<n>-…`, note citant l'autorisation du propriétaire) ; elle
+  n'est jamais rejouée après un OFF fait dans le panel. Le « GO + note » exigé par un drapeau (#131, PvP…) est cette
+  autorisation écrite : la session le saisit en la citant. La clôture du ticket reste au propriétaire après sa recette.
+- **Plus d'avant-première de gameplay réservée au seul compte `lody`** : une fonctionnalité de jeu terminée,
+  autorisée et testée est ouverte à **tous les comptes inscrits** (mode `public`), sans liste propriétaire. Le mode
+  privé/pilote ne sert plus qu'au **bac à sable technique** (recette isolée, données synthétiques) d'une fonctionnalité
+  inachevée ou d'une exception ci-dessous. On ne force jamais un drapeau : un drapeau n'est ouvert que si sa
+  fonctionnalité est terminée, autorisée et testée.
+- **Restent intacts** : outils admin, bac à sable technique, interrupteurs d'urgence (un OFF du panel est respecté),
+  priorité des P0, aucun reset ni exposition de données de test aux joueurs.
+- **Exceptions (jamais activées sans décision spécifique du propriétaire)** : PvP tant qu'un GO spécifique est requis,
+  VIP / monétisation / paiements / publicité, NFT, backlog et études, barèmes et économie non arbitrés (prix, taux,
+  quotas, probabilités, drop réel), dépenses d'API (images IA), lots réels et concours, migrations destructives.
+- **Audit** : `node scripts/beta-flags-audit.js --db /home/ubuntu/Dig/server/data/dig.sqlite` (lecture seule) liste
+  drapeaux et listes restreintes, signale les « lody seul » et ce qui n'a pas d'exception documentée (`--strict` :
+  code 1). Toute restriction voulue est ajoutée à `EXCEPTIONS` du script avec sa raison. Lance-le à chaque livraison
+  qui touche un drapeau et cite l'inventaire avant/après dans le rapport.
+- **Rapport et mail** : SHA, drapeaux changés (avant → après), recette joueur concrète, entrée de changelog
+  (`replacesSoon` si une annonce Bientôt existait). Ne signaler comme blocage que les vrais blocages (exceptions
+  ci-dessus, information indispensable manquante).

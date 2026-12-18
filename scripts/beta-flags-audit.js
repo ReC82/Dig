@@ -1,0 +1,165 @@
+#!/usr/bin/env node
+/**
+ * scripts/beta-flags-audit.js — inventaire des drapeaux et listes d'accès restreintes (#139).
+ *
+ *   node scripts/beta-flags-audit.js [--db <chemin.sqlite>] [--json] [--strict]
+ *
+ * Politique bêta du propriétaire (17/12/2026, #139) : une fonctionnalité de jeu terminée, autorisée et testée est
+ * activée pour TOUS les comptes inscrits ; plus d'avant-première de gameplay réservée au seul compte `lody`. Restent
+ * restreints seulement : outils admin, bac à sable technique, interrupteurs d'urgence, fonctionnalités inachevées et
+ * EXCEPTIONS explicitement non autorisées (monétisation, NFT, PvP sous GO spécifique, drop réel non arbitré…).
+ *
+ * Ce script ouvre la base en LECTURE SEULE (jamais d'écriture, même sur une copie) et liste :
+ *   - les drapeaux d'avant-première (`preview_features`, #131) ;
+ *   - les modes avec liste de pilotes/testeurs (PvP #126, missions graduées #68, pioche à charges #71, Compagnies #82) ;
+ *   - les événements mensuels réservés aux testeurs encore en cours ou à venir (#56) ;
+ *   - le drop réel des œufs (#135).
+ * Chaque ligne est classée : `public`, `off`, `restreint` (privé/pilote/testeurs ; « lody seul » si la liste vaut [1]).
+ * Une restriction sans exception documentée ci-dessous est signalée « ⚠ à examiner ». `--strict` : code 1 dans ce cas.
+ * Sans `--db` : `server/data/$DB_FILE` (défaut dig.sqlite) du dossier courant du dépôt.
+ */
+'use strict';
+
+const path = require('path');
+const Database = require('better-sqlite3');
+
+const ROOT = path.join(__dirname, '..');
+const OWNER_ID = 1; // compte du propriétaire `lody` en production (#131)
+
+/**
+ * Exceptions documentées : restrictions VOULUES (ne pas activer sans décision spécifique du propriétaire).
+ * Clé = identifiant de ligne de l'inventaire. Mettre à jour ici ET dans le rapport du ticket concerné.
+ */
+const EXCEPTIONS = {
+  'preview:vip_pass': 'Monétisation (#130) : architecture seulement, 8 décisions du propriétaire en attente.',
+  'preview:creatures': 'Incubation (#135) : barème (durée, charbon, caresse, recette de l\'incubateur) non arbitré et drop réel OFF ; '
+    + 'la DÉCOUVERTE des œufs est déjà ouverte à tous les inscrits. Le privé `lody` sert de bac à sable technique (œufs synthétiques, horloge accélérée).',
+  'preview:souvenir_trades': 'Interrupteur public séparé `trades_enabled` (#93) : ce drapeau ne sert qu\'à une recette à deux comptes.',
+  'creatures:drop': 'Drop réel des œufs (#135) : probabilité, quotas et visuels à publier par le propriétaire (verrou GO).',
+};
+
+function parseArgs(argv) {
+  const out = { db: null, json: false, strict: false };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--db') out.db = argv[++i];
+    else if (argv[i] === '--json') out.json = true;
+    else if (argv[i] === '--strict') out.strict = true;
+    else if (argv[i] === '--help' || argv[i] === '-h') out.help = true;
+    else throw new Error(`Option inconnue : ${argv[i]}`);
+  }
+  return out;
+}
+
+const _json = (raw, fallback) => { try { const v = JSON.parse(raw); return v ?? fallback; } catch (_) { return fallback; } };
+const _ids = v => (Array.isArray(v) ? v.map(x => (x && typeof x === 'object' ? Number(x.id) : Number(x))).filter(Number.isSafeInteger) : []);
+
+function _hasTable(conn, name) {
+  return !!conn.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name);
+}
+function _cfg(conn, key) {
+  if (!_hasTable(conn, 'admin_config')) return null;
+  return conn.prepare('SELECT value FROM admin_config WHERE key = ?').get(key)?.value ?? null;
+}
+
+/** Ligne d'inventaire : id, source, état (public/off/restreint), comptes listés, lody seul, exception, à examiner. */
+function _row(id, label, state, ids = [], detail = '') {
+  const lodyOnly = state === 'restreint' && ids.length > 0 && ids.every(x => x === OWNER_ID);
+  const exception = EXCEPTIONS[id] ?? null;
+  return { id, label, state, ids, lodyOnly, detail, exception, review: state === 'restreint' && !exception };
+}
+
+/**
+ * Inventaire complet à partir d'une connexion better-sqlite3 (lecture seule).
+ * `features` : catalogue FEATURES de server/previews.js (injectable pour les tests).
+ */
+function inventory(conn, { features = require(path.join(ROOT, 'server', 'previews.js')).FEATURES, nowMs = Date.now() } = {}) {
+  const rows = [];
+
+  // 1. Avant-premières (#131) : toute fonctionnalité déclarée, même sans ligne en base (= off).
+  const stored = new Map();
+  if (_hasTable(conn, 'preview_features')) {
+    for (const r of conn.prepare('SELECT feature_key, mode, private_ids, pilot_ids FROM preview_features').all()) stored.set(r.feature_key, r);
+  }
+  for (const key of new Set([...Object.keys(features), ...stored.keys()])) {
+    const r = stored.get(key);
+    const mode = r?.mode ?? 'off';
+    const ids = mode === 'private' ? _ids(_json(r.private_ids, []))
+      : mode === 'pilot' ? [...new Set([..._ids(_json(r.private_ids, [])), ..._ids(_json(r.pilot_ids, []))])] : [];
+    const state = mode === 'public' ? 'public' : mode === 'off' ? 'off' : 'restreint';
+    const ticket = features[key]?.ticket ? ` (#${features[key].ticket})` : ' (non déclarée dans FEATURES)';
+    rows.push(_row(`preview:${key}`, `Avant-première ${key}${ticket}`, state, ids, `mode ${mode}`));
+  }
+
+  // 2. Modes off / pilot / on avec liste de pilotes.
+  const pvpMode = _cfg(conn, 'pvp_mode') ?? 'off';
+  rows.push(_row('pvp', 'Duels PvP (#126)', pvpMode === 'on' ? 'public' : pvpMode === 'pilot' ? 'restreint' : 'off',
+    pvpMode === 'pilot' ? _ids(_json(_cfg(conn, 'pvp_pilots'), [])) : [], `pvp_mode ${pvpMode}`));
+  const coMode = _cfg(conn, 'companies_mode') ?? 'off';
+  rows.push(_row('companies', 'Compagnies / duos (#82)', coMode === 'on' ? 'public' : 'off', [], `companies_mode ${coMode}`));
+
+  if (_hasTable(conn, 'souvenir_settings')) {
+    const on = conn.prepare("SELECT value FROM souvenir_settings WHERE key = 'trades_enabled'").get()?.value === '1';
+    rows.push(_row('souvenir_trades', 'Échanges de souvenirs ouverts à tous (#93)', on ? 'public' : 'off', [], `trades_enabled ${on ? 1 : 0}`));
+  }
+  if (_hasTable(conn, 'mission_live_settings')) {
+    const m = Object.fromEntries(conn.prepare('SELECT key, value FROM mission_live_settings').all().map(r => [r.key, r.value]));
+    const mode = m.mode ?? 'off';
+    rows.push(_row('missions_live', 'Missions graduées (#68)', mode === 'on' ? 'public' : mode === 'pilot' ? 'restreint' : 'off',
+      mode === 'pilot' ? _ids(_json(m.pilots, [])) : [], `mode ${mode}`));
+  }
+  if (_hasTable(conn, 'pickaxe_charge_settings')) {
+    const c = _json(conn.prepare("SELECT value FROM pickaxe_charge_settings WHERE key = 'config'").get()?.value, {});
+    const mode = c.mode ?? 'off';
+    rows.push(_row('pickaxe_charges', 'Pioche à charges (#71)', mode === 'on' ? 'public' : mode === 'testers' ? 'restreint' : 'off',
+      mode === 'testers' ? _ids(c.testers) : [], `mode ${mode}`));
+  }
+
+  // 3. Événements mensuels réservés aux testeurs, pas encore terminés (un événement de test expiré n'est plus visible).
+  if (_hasTable(conn, 'monthly_events')) {
+    for (const e of conn.prepare("SELECT id, status, testers, ends_at FROM monthly_events WHERE audience = 'test'").all()) {
+      const end = Date.parse(e.ends_at);
+      if (e.status === 'draft' || e.status === 'archived' || (Number.isFinite(end) && end <= nowMs)) continue;
+      rows.push(_row(`event:${e.id}`, `Événement réservé aux testeurs ${e.id} (#56)`, 'restreint', _ids(_json(e.testers, [])), `statut ${e.status}`));
+    }
+  }
+
+  // 4. Drop réel des œufs (#135) : verrou propre, public « tous les inscrits » ou « comptes du drapeau creatures ».
+  if (_hasTable(conn, 'creature_settings')) {
+    const d = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).drop ?? {};
+    const audience = d.audience ?? 'registered';
+    const state = !d.enabled ? 'off' : audience === 'registered' ? 'public' : 'restreint';
+    rows.push(_row('creatures:drop', 'Drop réel des œufs (#135)', state, [], `drop ${d.enabled ? 'ON' : 'OFF'}, public ${audience}`));
+  }
+  return rows;
+}
+
+function format(rows) {
+  const icon = { public: '✅ public', off: '⏸ off', restreint: '🔒 restreint' };
+  const lines = rows.map((r) => {
+    const who = r.state === 'restreint' ? ` — comptes [${r.ids.join(', ')}]${r.lodyOnly ? ' (lody seul)' : ''}` : '';
+    const tag = r.review ? '  ⚠ à examiner (aucune exception documentée)' : r.exception && r.state !== 'public' ? `  · exception : ${r.exception}` : '';
+    return `${(icon[r.state] ?? r.state).padEnd(13)} ${r.label} [${r.detail}]${who}${tag}`;
+  });
+  const n = rows.filter(r => r.review).length;
+  const lody = rows.filter(r => r.lodyOnly).length;
+  lines.push('', `${rows.length} ligne(s) · ${rows.filter(r => r.state === 'restreint').length} restreinte(s) dont ${lody} « lody seul » · ${n} à examiner`);
+  return lines.join('\n');
+}
+
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  if (opts.help) { console.log('Usage : node scripts/beta-flags-audit.js [--db <chemin.sqlite>] [--json] [--strict]'); return 0; }
+  const file = opts.db ?? path.join(process.cwd(), 'server', 'data', process.env.DB_FILE || 'dig.sqlite');
+  const conn = new Database(file, { readonly: true, fileMustExist: true });
+  try {
+    const rows = inventory(conn);
+    console.log(opts.json ? JSON.stringify(rows, null, 2) : format(rows));
+    return opts.strict && rows.some(r => r.review) ? 1 : 0;
+  } finally { conn.close(); }
+}
+
+if (require.main === module) {
+  try { process.exitCode = main(); } catch (e) { console.error(`✗ ${e.message}`); process.exitCode = 2; }
+}
+
+module.exports = { inventory, format, EXCEPTIONS, OWNER_ID };
