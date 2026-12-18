@@ -378,7 +378,7 @@ test('interface : textes FR/EN/NL/ES complets, rayon Runes, compteur, carte admi
   const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
   assert.ok(html.includes('js/runes.js') && html.includes('id="rune-hud"'));
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
-  assert.ok(main.includes('shop-runes-anchor') && main.includes('/api/runes/activate') && main.includes('DigRunes.onSaveState'));
+  assert.ok(main.includes("_openShopTab('runes')") && main.includes('/api/runes/activate') && main.includes('DigRunes.onSaveState'));
   const adm = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8');
   assert.ok(adm.includes('id="rn-card"'));
 });

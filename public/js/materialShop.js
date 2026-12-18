@@ -277,7 +277,8 @@ const DigMatShop = (() => {
     const n = Math.max(1, Math.floor(Number(qty) || 1));
     focusReq = { item, qty: n, need: source === 'shop' ? 0 : n, source, onDone };
     pending = null; flash = null; data = null;   // stock commun relu à l'ouverture
-    // Même chemin que le bouton 🛒 de l'en-tête (retour à l'écran d'origine au second appui)
+    // Même chemin que le bouton 🛒 de l'en-tête (retour à l'écran d'origine au second appui), rayon 🧱 Matériaux seul
+    if (typeof _openShopTab === 'function') { _openShopTab('materials'); return; }
     if (typeof _toggleHeaderView === 'function' && !(typeof isViewActive === 'function' && isViewActive('shop'))) _toggleHeaderView('shop');
     else if (typeof switchView === 'function') switchView('shop');
   }

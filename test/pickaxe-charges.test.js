@@ -498,7 +498,7 @@ test('registre de gemmes : niveaux d\'arbres achetés déduits (jamais deux fois
 
 test('boutique : skins de pioche remplacés par « Pioche et entretien », droits existants conservés', () => {
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
-  const shop = main.slice(main.indexOf('function renderShop()'), main.indexOf('function _fillShopGrid'));
+  const shop = main.slice(main.indexOf('// ── Rendu boutique'), main.indexOf('function _fillShopGrid'));
   assert.doesNotMatch(shop, /section_skins|shop-grid-skins|type === 'skin'/);
   assert.match(shop, /_pickaxeShopHtml\(\)/);
   // Un éventuel skin possédé reste affiché sur le bloc (aucun droit retiré)

@@ -319,11 +319,30 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   .header-btns button { width: 36px; }
   #game-logo img      { width: 88px; height: auto; }
 }
-/* ── Boutique → rayon 🧱 Matériaux (#134) ── */
-.shop-cats { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 4px 0 10px; }
-.shop-cats a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.07);
-  color: var(--text); text-decoration: none; font-size: 0.85rem; border: 1px solid var(--border); }
-.shop-cats a:hover, .shop-cats a:focus-visible { background: rgba(255,255,255,0.14); }
+/* ── Boutique en rayons exclusifs (#134, 18/12) : barre d'onglets collée en haut, défilable au doigt sur téléphone ── */
+.shop-tabs {
+  position: sticky; top: -16px; z-index: 5;
+  display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  margin: -16px -16px 10px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.shop-tabs::-webkit-scrollbar { display: none; }
+.shop-tab {
+  flex: 0 0 auto; min-height: 44px; padding: 4px 12px; border-radius: 10px; white-space: nowrap;
+  font: inherit; font-size: 0.82rem; font-weight: 700; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--border); cursor: pointer; touch-action: manipulation;
+}
+.shop-tab[hidden] { display: none; }
+.shop-tab.is-active, .shop-tab[aria-selected="true"] { color: var(--text); border-color: rgba(245, 197, 24, 0.7); background: rgba(245, 197, 24, 0.12); }
+.shop-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+@media (min-width: 700px) { .shop-tabs { justify-content: center; flex-wrap: wrap; } }
+@media (max-width: 340px) { .shop-tab { font-size: 0.74rem; padding: 4px 9px; } }
+#view-shop .shop-balance { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 0 0 10px; font-size: 1rem; }
+#view-shop .shop-bal { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+#view-shop .shop-bal .ui-ico { width: 1.1em; height: 1.1em; }
+/* Vue de l'en-tête ouverte (Boutique, Profil, Paramètres) : aucun onglet du bas ne paraît sélectionné */
+#bottom-nav.hdr-view-open .nav-btn.active { color: var(--muted); }
+#bottom-nav.hdr-view-open .nav-btn.active::before { display: none; }
+#bottom-nav.hdr-view-open .nav-btn.active .nav-icon { transform: none; }
 .matshop-list .inv-row { grid-template-columns: 26px minmax(0, 1fr) auto; padding: 6px 8px; }
 .matshop-info { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
 .matshop-meta { font-size: 0.78rem; color: var(--text-dim, #9aa0b4); }

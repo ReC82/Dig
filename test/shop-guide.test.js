@@ -20,7 +20,7 @@ const body = name => main.slice(main.indexOf(`function ${name}(`), main.indexOf(
 
 test('le guide est en tête des trois boutiques, la courante marquée « ici »', () => {
   assert.match(body('renderShopChests'), /_shopGuideHtml\('chests'\)/);
-  assert.match(body('renderShop'), /_shopGuideHtml\('gems'\)/);
+  assert.match(body('_shopPanelHtml'), /_shopGuideHtml\('gems'\)/);   // #134 : rayon 💎 Gemmes
   // #117 : plus de guide dans la boutique de cadeaux de l'onglet Saison (Coffres, Amélios et Boutique sont
   // dans la barre du bas) ; la boutique n'apparaît que si elle a des articles
   assert.ok(!/_shopGuideHtml/.test(body('_shopHtml')));
@@ -34,7 +34,7 @@ test('le guide est en tête des trois boutiques, la courante marquée « ici »'
 test('chaque lien mène à l’onglet existant, sans déplacer les achats', () => {
   const go = body('_goToShop');
   assert.match(go, /switchView\('upgrades'\)[\s\S]*shop-chests-anchor/);
-  assert.match(go, /switchView\('shop'\)/);
+  assert.match(go, /_openShopTab\('gems'\)/);   // #134 : rayon 💎 Gemmes de la Boutique à onglets
   assert.match(go, /switchView\('season', \{ seasonTab: 'rewards' \}\)[\s\S]*_revealGiftShop\(\)/);
   // Les actions d'achat restent à leur place d'origine
   assert.match(body('renderShopChests'), /openShopChest\(def\.id\)/);
