@@ -4286,6 +4286,7 @@ async function _syncAfterLogin(forceCloud = false) {
     // cessent de miner. La réponse contient la sauvegarde serveur à reprendre.
     let claimed = null;
     try { claimed = await _apiFetch('POST', '/api/me/play/claim', { controllerId: _tabId }); } catch (_) {}
+    if (claimed?.data?.offlineMaterials) _showOfflineMaterials(claimed.data.offlineMaterials);   // Auto-Dig pendant l'absence (#132)
     const { ok, data } = claimed?.ok ? claimed : await _apiFetch('GET', '/api/me/save');
     if (!ok || !_account || Save.disabled) return;
 
@@ -4419,7 +4420,7 @@ async function _playHeartbeat(force = false) {
     if (data.adminReset) { _lockPlay('reset'); return; }
     if (data.canResume) {
       const claim = await _apiFetch('POST', '/api/me/play/claim', { controllerId: _tabId, onlyIfFree: true });
-      if (claim.ok) { await _syncAfterLogin(false); return; }
+      if (claim.ok) { if (claim.data?.offlineMaterials) _showOfflineMaterials(claim.data.offlineMaterials); await _syncAfterLogin(false); return; }
     }
     _lockPlay('device');
   } catch (_) { /* réseau indisponible : le serveur refusera de toute façon les écritures */ }
@@ -7570,17 +7571,51 @@ function showOfflinePopup(gains) {
     ? t('ui.offline_duration_cap', { full: formatDuration(elapsed), capped: cappedStr })
     : t('ui.offline_duration', { dur: cappedStr });
   rewardEl.textContent = t('ui.offline_reward', { coins: gains.totalCoins.toLocaleString(I18n.getCurrent()) });
+  rewardEl.hidden = false;
 
   modal.hidden = false;
 
   collectBtn.onclick = () => {
     modal.hidden = true;
+    const matBox = document.getElementById('offline-modal-materials');
+    if (matBox) matBox.hidden = true;   // matériaux (#132) déjà crédités par le serveur : simple affichage
     GameState.addCoins(gains.totalCoins);
     GameState.stats.totalCoinsEarned += gains.totalCoins;
     renderStats();
     handleQuestsCompleted(Quests.checkAll());
     updateDailyBadge();
     Save.save();
+  };
+}
+
+/**
+ * Matériaux de l'Auto-Dig pendant l'absence (#132) : DÉJÀ crédités par le serveur à la reprise de la partie (une fois
+ * par absence). Ajoutés à la fenêtre « Pendant ton absence » si elle est ouverte (pièces), sinon fenêtre seule.
+ */
+function _showOfflineMaterials(rep) {
+  const modal = document.getElementById('offline-modal');
+  const box   = document.getElementById('offline-modal-materials');
+  if (!modal || !box || typeof DigMonuments === 'undefined') return;
+  const node = DigMonuments.offlineReport(rep);
+  if (!node) return;
+  box.textContent = '';
+  box.appendChild(node);
+  box.hidden = false;
+  if (!modal.hidden) return;   // fenêtre des pièces déjà affichée : le bouton « Récupérer » garde son rôle
+  const rewardEl = document.getElementById('offline-modal-reward');
+  const durationEl = document.getElementById('offline-modal-duration');
+  if (rewardEl) { rewardEl.textContent = ''; rewardEl.hidden = true; }
+  if (durationEl) {
+    const full = rep.secs * 1000, capped = rep.cappedSecs * 1000;
+    durationEl.textContent = full > capped
+      ? t('ui.offline_duration_cap', { full: formatDuration(full), capped: formatDuration(capped) })
+      : t('ui.offline_duration', { dur: formatDuration(capped) });
+  }
+  modal.hidden = false;
+  document.getElementById('btn-collect-offline').onclick = () => {
+    modal.hidden = true;
+    box.hidden = true;
+    if (rewardEl) rewardEl.hidden = false;
   };
 }
 

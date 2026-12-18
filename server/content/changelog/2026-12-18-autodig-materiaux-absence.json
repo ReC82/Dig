@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-18-autodig-materiaux-absence",
+  "ticket": 132,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Auto-Dig : des matériaux aussi pendant ton absence",
+    "en": "Auto-Dig: materials while you're away too",
+    "nl": "Auto-Dig: ook materialen tijdens je afwezigheid",
+    "es": "Auto-Dig: también materiales mientras no estás"
+  },
+  "summaries": {
+    "fr": "Quand tu reviens, ton Auto-Dig rapporte maintenant 1 matériau par bloc qu'il a miné pendant ton absence (4 h au maximum), en plus des pièces. La fenêtre « Pendant ton absence » détaille chaque matériau ajouté à ton inventaire.",
+    "en": "When you come back, your Auto-Dig now brings 1 material per block it mined while you were away (4 h at most), on top of the coins. The \"While you were away\" window lists each material added to your inventory.",
+    "nl": "Als je terugkomt, levert je Auto-Dig nu 1 materiaal per blok dat hij tijdens je afwezigheid heeft gedolven (maximaal 4 u), bovenop de munten. Het venster \"Terwijl je weg was\" toont elk materiaal dat aan je inventaris is toegevoegd.",
+    "es": "Cuando vuelves, tu Auto-Dig ahora trae 1 material por bloque que minó mientras no estabas (4 h como máximo), además de las monedas. La ventana «Mientras no estabas» detalla cada material añadido a tu inventario."
+  }
+}

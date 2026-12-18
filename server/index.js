@@ -104,6 +104,7 @@ const companies = require('./companies');   // Compagnies, pilote duos (#82) : d
 const pvpDuels = require('./pvpDuels');   // duels PvP quotidiens (#126) : drapeau OFF par défaut, GO du propriétaire
 const previews = require('./previews');
 const vip = require('./vip');               // Pass VIP facultatif : registre des droits, tout OFF, aucun avantage branché (#130)
+const autodigOffline = require('./autodigOffline');   // matériaux de l'Auto-Dig pendant l'absence (#132, GO 17/12)
 const monuments = require('./monuments');   // inventaire permanent et monuments communautaires, sur le cadre #131 (#132)
 const materialSale = require('./materialSale');
 const creatures    = require('./creatures');      // Œufs fossilisés, incubation et créatures (#135)
@@ -864,9 +865,14 @@ app.post('/api/me/play/claim', limit.play, (req, res) => {
   try {
     const controllerId = playRequest(req, res);
     if (!controllerId) return;
-    const result = playSession.claim(req.session.userId, controllerId, { onlyIfFree: req.body.onlyIfFree === true });
+    // Auto-Dig pendant l'absence (#132) : lu AVANT la prise de main (signe de vie de l'ancienne page), crédité une fois
+    const onlyIfFree = req.body.onlyIfFree === true;
+    const ctl = playSession.getController(req.session.userId);
+    const takeover = !ctl || ctl.controller_id !== controllerId;
+    const result = playSession.claim(req.session.userId, controllerId, { onlyIfFree });
     if (!result.ok) return res.status(409).json({ ...NOT_CONTROLLER, epoch: result.epoch });
-    res.json({ ...result, save: savePayload(getUserSave(req.session.userId), req.session.userId) });
+    const offlineMaterials = takeover && !result.previousActive ? autodigOffline.onClaim(req.session.userId, controllerId, { prev: ctl }) : null;
+    res.json({ ...result, save: savePayload(getUserSave(req.session.userId), req.session.userId), ...(offlineMaterials ? { offlineMaterials } : {}) });
   } catch (err) {
     console.error('[POST /api/me/play/claim]', err);
     res.status(500).json({ error: 'Erreur serveur.' });
@@ -3724,6 +3730,7 @@ companies.init();                // Compagnies (#82) : tables en ajout seul, dra
 pvpDuels.init();                 // duels PvP (#126) : tables en ajout seul, drapeau OFF par défaut (GO du propriétaire)
 previews.init();                 // avant-premières (#131) : tables preview_* en ajout seul, tout OFF par défaut
 vip.init();                      // Pass VIP (#130) : tables vip_* en ajout seul, récompense parrainage OFF, aucun avantage branché
+autodigOffline.init();           // crédits de l'Auto-Dig hors ligne (#132) : table en ajout seul
 monuments.init();                // inventaire et monuments (#132) : tables en ajout seul, 3 Pères Noël en avant-première, rien de public
 // GO public du propriétaire du 16/12/2026 (#132) : inventaire + monuments ouverts à tous, UNE fois (admin_config_decisions),
 // sans écraser un choix fait depuis le panel ; pas en test (bases neuves : chaque test règle ses drapeaux)

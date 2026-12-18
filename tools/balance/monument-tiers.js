@@ -82,7 +82,7 @@ function measurePlayers(file, prevFile, nowMs) {
     const coinsNow = new Map(d.prepare("SELECT user_id, json_extract(data, '$.stats.totalCoinsEarned') c FROM user_saves").all().map(r => [r.user_id, r.c ?? 0]));
     let gifted = null;
     try {
-      const mined = d.prepare("SELECT COALESCE(SUM(delta), 0) n FROM inventory_ledger WHERE kind = 'mined'").get().n;
+      const mined = d.prepare("SELECT COALESCE(SUM(delta), 0) n FROM inventory_ledger WHERE kind IN ('mined', 'autodig_offline')").get().n;
       const given = d.prepare("SELECT COALESCE(SUM(qty), 0) n, COUNT(DISTINCT user_id) p FROM monument_contributions WHERE scope = 'real'").get();
       const collectors = d.prepare("SELECT COUNT(*) n FROM inventory_cursors WHERE scope = 'real'").get().n;
       gifted = { mined, given: given.n, donors: given.p, collectors, rate: mined ? Number((given.n / mined).toFixed(2)) : null };

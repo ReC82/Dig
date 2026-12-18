@@ -22,6 +22,7 @@ const DigMonuments = (() => {
       sell_err: 'La vente a échoué.', e_net_sell: 'Réseau indisponible : réessaie, ta vente ne sera pas comptée deux fois.', coins: 'pièces',
       tab_inv: '🎒 Inventaire', tab_mon: '🎅 Monuments', tab_gal: '🖼️ Galerie',
       sandbox: 'Avant-première : stock et dons de TEST, sans effet sur ta vraie partie.',
+      off_title: '⛏️ Ton Auto-Dig a miné {b} blocs : +{n} matériaux', off_note: 'Déjà ajoutés à ton inventaire 🎒.', off_test: 'Stock de TEST (avant-première).',
       inv_intro: 'Chaque bloc détruit et validé (à la main, Auto-Dig ou mixte) ajoute 1 matériau. Rien ne part tout seul : c\'est toi qui choisis quoi donner.',
       inv_since: 'Collecte depuis le {d}.', inv_empty: 'Ton inventaire est vide pour l\'instant : mine des blocs, ils s\'ajoutent ici.',
       inv_total: '{n} matériaux · {k} types', sort_label: 'Trier', s_rarity: 'Rareté', s_qty: 'Quantité', s_name: 'Nom',
@@ -50,6 +51,7 @@ const DigMonuments = (() => {
       sell_err: 'The sale failed.', e_net_sell: 'Network unavailable: try again, your sale won\'t be counted twice.', coins: 'coins',
       tab_inv: '🎒 Inventory', tab_mon: '🎅 Monuments', tab_gal: '🖼️ Gallery',
       sandbox: 'Preview: TEST stock and donations, with no effect on your real game.',
+      off_title: '⛏️ Your Auto-Dig mined {b} blocks: +{n} materials', off_note: 'Already added to your inventory 🎒.', off_test: 'TEST stock (preview).',
       inv_intro: 'Every destroyed and validated block (by hand, Auto-Dig or mixed) adds 1 material. Nothing leaves on its own: you choose what to give.',
       inv_since: 'Collecting since {d}.', inv_empty: 'Your inventory is empty for now: mine blocks and they show up here.',
       inv_total: '{n} materials · {k} types', sort_label: 'Sort', s_rarity: 'Rarity', s_qty: 'Quantity', s_name: 'Name',
@@ -78,6 +80,7 @@ const DigMonuments = (() => {
       sell_err: 'De verkoop is mislukt.', e_net_sell: 'Netwerk niet beschikbaar: probeer opnieuw, je verkoop telt niet dubbel.', coins: 'munten',
       tab_inv: '🎒 Inventaris', tab_mon: '🎅 Monumenten', tab_gal: '🖼️ Galerij',
       sandbox: 'Voorproefje: TEST-voorraad en -giften, zonder invloed op je echte spel.',
+      off_title: '⛏️ Je Auto-Dig heeft {b} blokken gedolven: +{n} materialen', off_note: 'Al toegevoegd aan je inventaris 🎒.', off_test: 'TEST-voorraad (voorproef).',
       inv_intro: 'Elk vernietigd en gevalideerd blok (met de hand, Auto-Dig of gemengd) geeft 1 materiaal. Niets gaat vanzelf weg: jij kiest wat je geeft.',
       inv_since: 'Verzameld sinds {d}.', inv_empty: 'Je inventaris is nog leeg: hak blokken en ze verschijnen hier.',
       inv_total: '{n} materialen · {k} soorten', sort_label: 'Sorteren', s_rarity: 'Zeldzaamheid', s_qty: 'Aantal', s_name: 'Naam',
@@ -106,6 +109,7 @@ const DigMonuments = (() => {
       sell_err: 'La venta ha fallado.', e_net_sell: 'Red no disponible: vuelve a intentarlo, tu venta no contará dos veces.', coins: 'monedas',
       tab_inv: '🎒 Inventario', tab_mon: '🎅 Monumentos', tab_gal: '🖼️ Galería',
       sandbox: 'Avance: reserva y donaciones de PRUEBA, sin efecto en tu partida real.',
+      off_title: '⛏️ Tu Auto-Dig ha minado {b} bloques: +{n} materiales', off_note: 'Ya añadidos a tu inventario 🎒.', off_test: 'Stock de PRUEBA (avance).',
       inv_intro: 'Cada bloque destruido y validado (a mano, Auto-Dig o mixto) añade 1 material. Nada se va solo: tú eliges qué donar.',
       inv_since: 'Recolectando desde el {d}.', inv_empty: 'Tu inventario está vacío por ahora: pica bloques y aparecerán aquí.',
       inv_total: '{n} materiales · {k} tipos', sort_label: 'Ordenar', s_rarity: 'Rareza', s_qty: 'Cantidad', s_name: 'Nombre',
@@ -563,6 +567,28 @@ const DigMonuments = (() => {
   /** Le jeu fournit la vente réelle (#134) : sauvegarde envoyée d'abord, main de jeu, solde au centime mis à jour. */
   function setSeller(fn) { seller = typeof fn === 'function' ? fn : null; }
 
-  return { render, load, access, detach, setSeller, tr, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; } };
+  /**
+   * Rapport « Pendant ton absence » (#132) : matériaux de l'Auto-Dig DÉJÀ crédités par le serveur (rien à réclamer),
+   * quantités par matériau avec leur icône officielle, total. Retourne un élément DOM (ou null si rien).
+   */
+  function offlineReport(rep) {
+    if (!rep || !rep.items || !(rep.total > 0)) return null;
+    const box = el('div', 'offline-mat');
+    box.appendChild(el('div', 'offline-mat-title', tr('off_title', { b: num(rep.blocks), n: num(rep.total) })));
+    const ul = el('ul', 'offline-mat-list');
+    const rows = Object.entries(rep.items).filter(([, q]) => q > 0)
+      .map(([id, q]) => { let r = 0; try { r = RANK[Blocks.byId(id)?.rarity] ?? 0; } catch (_) {} return { id, q, r }; })
+      .sort((a, b) => b.r - a.r || b.q - a.q || a.id.localeCompare(b.id));
+    for (const x of rows) {
+      const li = el('li', 'offline-mat-row');
+      li.append(_ico(x.id), el('span', 'offline-mat-name', _matName(x.id)), el('span', 'offline-mat-qty', `+${num(x.q)}`));
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    box.appendChild(el('div', 'offline-mat-note', rep.sandbox ? tr('off_test') : tr('off_note')));
+    return box;
+  }
+
+  return { render, load, access, detach, setSeller, tr, offlineReport, _txt: TXT, _sorted: rows => _sorted(rows), _setSort: k => { sort = k; } };
 })();
 if (typeof module !== 'undefined') module.exports = DigMonuments;
