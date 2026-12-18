@@ -1,0 +1,594 @@
+/**
+ * companies.js — Compagnies : pilote « duos de mineurs » et classement coopératif (#82, GO du propriétaire du 17/12/2026).
+ *
+ * Invisible tant que le serveur ne l'ouvre pas (GET /api/companies/state → 404 quand le drapeau est OFF) et pour
+ * les parties invitées. Bouton 👥 au-dessus du bloc → fenêtre : règles (toujours affichées avant de créer ou de
+ * rejoindre, case à cocher obligatoire), ma compagnie (membres, blocs, conditions du palmarès, invitations,
+ * départ, exclusion, journal), invitations reçues, classement de la saison et dernier palmarès.
+ *
+ * Lien d'invitation `/?compagnie=<jeton>` : retiré de l'adresse, gardé sur l'appareil 3 jours ; la fenêtre
+ * s'ouvre sur l'invitation dès que le joueur est connecté (un invité est invité à créer son compte d'abord).
+ * Aucun montant ni récompense n'est affiché : le jeu parle de « palmarès ».
+ */
+const DigCompanies = (() => {
+  'use strict';
+
+  const TXT = {
+    fr: {
+      entry: 'Duo', title: '👥 Compagnies — duos de mineurs', beta: 'Bêta', close: 'Fermer',
+      intro: 'Fais équipe avec un autre mineur : vos blocs cassés à la main pendant la saison s\'additionnent dans un classement à part. Ton classement individuel ne change pas.',
+      rules_title: 'Règles du pilote', rules_toggle: 'Voir les règles',
+      rules: [
+        'Une compagnie = exactement 2 mineurs : un fondateur et un partenaire.',
+        'Score de la saison = blocs cassés à la main et validés, seulement pendant que tu es membre. Ce que tu as cassé avant d\'arriver ne compte pas.',
+        'Si tu pars, tes blocs restent à ta compagnie d\'origine. Tu peux partir à tout moment, puis attendre {cd} h avant d\'en rejoindre ou d\'en créer une autre.',
+        'Le fondateur peut exclure son partenaire seulement après {ex} h dans la compagnie.',
+        'Au plus {rep} remplacement de partenaire par saison, et aucun remplacement ni exclusion pendant les {lock} dernières heures de la saison.',
+        'Palmarès final : membres présents à la clôture, depuis au moins {sen} h, avec au moins {pct} % du score de leur compagnie. En cas d\'égalité, la compagnie qui a atteint son score en premier passe devant.',
+        'Un seul compte par personne : les comptes multiples et l\'aide automatique sont exclus du palmarès.',
+      ],
+      accept_rules: 'J\'ai lu et j\'accepte les règles',
+      none: 'Tu n\'as pas encore de compagnie.',
+      create_title: 'Créer ma compagnie', name_ph: 'Nom (3 à 24 caractères)', create: 'Créer',
+      invites_title: 'Invitations reçues', invite_from: '{company} — invité par {name}', join: 'Rejoindre', decline: 'Refuser',
+      link_title: 'Invitation par lien', link_join: 'Rejoindre « {company} »', link_bad: 'Ce lien d\'invitation n\'est plus valable ({why}).',
+      why_used: 'déjà utilisé', why_cancelled: 'annulé', why_expired: 'expiré', why_dissolved: 'compagnie dissoute', why_full: 'compagnie complète',
+      guest_link: 'Crée ton compte ou connecte-toi pour rejoindre la compagnie qui t\'a invité.',
+      cooldown: 'Tu as quitté une compagnie : nouvelle compagnie possible à partir du {when}.',
+      my_title: 'Ma compagnie', rank: 'Rang {n}', no_rank: 'Pas encore classée', score: '{n} blocs cette saison',
+      founder: 'fondateur', you: 'toi', blocks: '{n} blocs · {pct} %',
+      cond_sen: 'Ancienneté {h} h', cond_sen_at: 'atteinte le {when}', cond_pct: 'Part ≥ {pct} %',
+      waiting_partner: 'En attente d\'un partenaire : invite quelqu\'un pour former ton duo.',
+      invite_title: 'Inviter un partenaire', invite_ph: 'Pseudo exact', invite_send: 'Inviter', invite_sent: 'Invitation envoyée à {name}.',
+      link_make: 'Créer un lien d\'invitation', link_copy: 'Copier le lien', link_copied: 'Lien copié !', link_valid: 'Valable jusqu\'au {when}. Un nouveau lien annule le précédent.',
+      pending: 'Invitations envoyées', pending_user: '{name} · jusqu\'au {when}', pending_link: 'Lien · jusqu\'au {when}', cancel: 'Annuler',
+      replacement_note: 'Prochain partenaire = remplacement ({used}/{max} cette saison).',
+      leave: 'Quitter la compagnie', leave_confirm: 'Quitter « {name} » ? Tes blocs de la saison restent à la compagnie et tu devras attendre {cd} h avant d\'en rejoindre une autre.',
+      leave_late: 'Attention : la saison se termine bientôt, ton départ vous retire du palmarès final.',
+      exclude: 'Exclure', exclude_confirm: 'Exclure {name} de la compagnie ? Ses blocs de la saison restent à la compagnie.', exclude_at: 'exclusion possible à partir du {when}',
+      former: 'Anciens membres cette saison : {list}',
+      locked: '🔒 Composition verrouillée jusqu\'à la fin de la saison ({when}).', lock_at: 'Verrouillage le {when}.',
+      log_title: 'Journal de la compagnie',
+      log: { create: '{user} a créé la compagnie', join: '{user} a rejoint la compagnie', leave: '{user} est parti', exclude: '{user} a été exclu',
+        admin_remove: '{user} a été retiré par la modération', invite: 'Invitation envoyée à {invitee}', invite_link: 'Lien d\'invitation créé',
+        invite_cancel: 'Invitation annulée', invite_declined: '{user} a refusé l\'invitation', admin_rename: 'Nom changé par la modération : {to}' },
+      ranking_title: 'Classement des compagnies — {season}', ranking_none: 'Aucune compagnie classée pour l\'instant.', ranking_more: '{n} compagnies classées.',
+      incomplete: 'incomplète', dissolved: 'dissoute',
+      last_title: 'Palmarès — {season}',
+      no_season: 'Aucune saison en cours : le classement reprend à la prochaine saison.',
+      err: 'Action impossible : {msg}', done: 'C\'est fait !',
+    },
+    en: {
+      entry: 'Duo', title: '👥 Companies — miner duos', beta: 'Beta', close: 'Close',
+      intro: 'Team up with another miner: the blocks you both break by hand during the season add up in a separate ranking. Your own ranking doesn\'t change.',
+      rules_title: 'Pilot rules', rules_toggle: 'See the rules',
+      rules: [
+        'A company = exactly 2 miners: a founder and a partner.',
+        'Season score = blocks broken by hand and validated, only while you are a member. What you broke before joining doesn\'t count.',
+        'If you leave, your blocks stay with your original company. You can leave at any time, then wait {cd} h before joining or creating another one.',
+        'The founder can remove their partner only after {ex} h in the company.',
+        'At most {rep} partner replacement per season, and no replacement or removal during the last {lock} hours of the season.',
+        'Final honours: members present at the close, for at least {sen} h, with at least {pct} % of their company\'s score. In a tie, the company that reached its score first ranks higher.',
+        'One account per person: multiple accounts and automated help are excluded from the honours.',
+      ],
+      accept_rules: 'I have read and accept the rules',
+      none: 'You don\'t have a company yet.',
+      create_title: 'Create my company', name_ph: 'Name (3 to 24 characters)', create: 'Create',
+      invites_title: 'Invitations received', invite_from: '{company} — invited by {name}', join: 'Join', decline: 'Decline',
+      link_title: 'Invitation link', link_join: 'Join “{company}”', link_bad: 'This invitation link is no longer valid ({why}).',
+      why_used: 'already used', why_cancelled: 'cancelled', why_expired: 'expired', why_dissolved: 'company disbanded', why_full: 'company full',
+      guest_link: 'Create your account or log in to join the company that invited you.',
+      cooldown: 'You left a company: you can join a new one from {when}.',
+      my_title: 'My company', rank: 'Rank {n}', no_rank: 'Not ranked yet', score: '{n} blocks this season',
+      founder: 'founder', you: 'you', blocks: '{n} blocks · {pct} %',
+      cond_sen: '{h} h membership', cond_sen_at: 'reached on {when}', cond_pct: 'Share ≥ {pct} %',
+      waiting_partner: 'Waiting for a partner: invite someone to form your duo.',
+      invite_title: 'Invite a partner', invite_ph: 'Exact username', invite_send: 'Invite', invite_sent: 'Invitation sent to {name}.',
+      link_make: 'Create an invitation link', link_copy: 'Copy link', link_copied: 'Link copied!', link_valid: 'Valid until {when}. A new link cancels the previous one.',
+      pending: 'Invitations sent', pending_user: '{name} · until {when}', pending_link: 'Link · until {when}', cancel: 'Cancel',
+      replacement_note: 'Next partner = replacement ({used}/{max} this season).',
+      leave: 'Leave the company', leave_confirm: 'Leave “{name}”? Your season blocks stay with the company and you\'ll have to wait {cd} h before joining another one.',
+      leave_late: 'Careful: the season ends soon, leaving removes you from the final honours.',
+      exclude: 'Remove', exclude_confirm: 'Remove {name} from the company? Their season blocks stay with the company.', exclude_at: 'can be removed from {when}',
+      former: 'Former members this season: {list}',
+      locked: '🔒 Line-up locked until the end of the season ({when}).', lock_at: 'Lock on {when}.',
+      log_title: 'Company log',
+      log: { create: '{user} created the company', join: '{user} joined the company', leave: '{user} left', exclude: '{user} was removed',
+        admin_remove: '{user} was removed by moderation', invite: 'Invitation sent to {invitee}', invite_link: 'Invitation link created',
+        invite_cancel: 'Invitation cancelled', invite_declined: '{user} declined the invitation', admin_rename: 'Name changed by moderation: {to}' },
+      ranking_title: 'Company ranking — {season}', ranking_none: 'No company ranked yet.', ranking_more: '{n} companies ranked.',
+      incomplete: 'incomplete', dissolved: 'disbanded',
+      last_title: 'Honours — {season}',
+      no_season: 'No season in progress: the ranking resumes next season.',
+      err: 'Action not possible: {msg}', done: 'Done!',
+    },
+    nl: {
+      entry: 'Duo', title: '👥 Compagnieën — mijnwerkersduo\'s', beta: 'Bèta', close: 'Sluiten',
+      intro: 'Vorm een team met een andere mijnwerker: de blokken die jullie tijdens het seizoen met de hand breken, tellen op in een apart klassement. Je eigen klassement verandert niet.',
+      rules_title: 'Regels van de pilot', rules_toggle: 'Regels bekijken',
+      rules: [
+        'Een compagnie = precies 2 mijnwerkers: een oprichter en een partner.',
+        'Seizoensscore = met de hand gebroken en gevalideerde blokken, alleen zolang je lid bent. Wat je vóór je komst brak, telt niet.',
+        'Vertrek je, dan blijven je blokken bij je oorspronkelijke compagnie. Je kunt altijd vertrekken en moet dan {cd} u wachten voor je een andere compagnie maakt of erbij komt.',
+        'De oprichter kan zijn partner pas na {ex} u in de compagnie uitsluiten.',
+        'Hoogstens {rep} vervanging van partner per seizoen, en geen vervanging of uitsluiting in de laatste {lock} uur van het seizoen.',
+        'Eindklassement: leden die bij de afsluiting aanwezig zijn, al minstens {sen} u, met minstens {pct} % van de score van hun compagnie. Bij gelijke stand gaat de compagnie die haar score het eerst bereikte voor.',
+        'Eén account per persoon: meerdere accounts en automatische hulp worden uit het eindklassement geweerd.',
+      ],
+      accept_rules: 'Ik heb de regels gelezen en aanvaard ze',
+      none: 'Je hebt nog geen compagnie.',
+      create_title: 'Mijn compagnie oprichten', name_ph: 'Naam (3 tot 24 tekens)', create: 'Oprichten',
+      invites_title: 'Ontvangen uitnodigingen', invite_from: '{company} — uitgenodigd door {name}', join: 'Aansluiten', decline: 'Weigeren',
+      link_title: 'Uitnodigingslink', link_join: 'Aansluiten bij „{company}”', link_bad: 'Deze uitnodigingslink is niet meer geldig ({why}).',
+      why_used: 'al gebruikt', why_cancelled: 'geannuleerd', why_expired: 'verlopen', why_dissolved: 'compagnie opgeheven', why_full: 'compagnie vol',
+      guest_link: 'Maak een account aan of log in om bij de compagnie te komen die je uitnodigde.',
+      cooldown: 'Je hebt een compagnie verlaten: een nieuwe kan vanaf {when}.',
+      my_title: 'Mijn compagnie', rank: 'Plaats {n}', no_rank: 'Nog niet gerangschikt', score: '{n} blokken dit seizoen',
+      founder: 'oprichter', you: 'jij', blocks: '{n} blokken · {pct} %',
+      cond_sen: 'Lid sinds {h} u', cond_sen_at: 'bereikt op {when}', cond_pct: 'Aandeel ≥ {pct} %',
+      waiting_partner: 'Wachten op een partner: nodig iemand uit om je duo te vormen.',
+      invite_title: 'Een partner uitnodigen', invite_ph: 'Exacte gebruikersnaam', invite_send: 'Uitnodigen', invite_sent: 'Uitnodiging verstuurd naar {name}.',
+      link_make: 'Uitnodigingslink maken', link_copy: 'Link kopiëren', link_copied: 'Link gekopieerd!', link_valid: 'Geldig tot {when}. Een nieuwe link annuleert de vorige.',
+      pending: 'Verstuurde uitnodigingen', pending_user: '{name} · tot {when}', pending_link: 'Link · tot {when}', cancel: 'Annuleren',
+      replacement_note: 'Volgende partner = vervanging ({used}/{max} dit seizoen).',
+      leave: 'Compagnie verlaten', leave_confirm: '„{name}” verlaten? Je blokken van dit seizoen blijven bij de compagnie en je moet {cd} u wachten voor je bij een andere komt.',
+      leave_late: 'Let op: het seizoen eindigt binnenkort, vertrekken haalt je uit het eindklassement.',
+      exclude: 'Uitsluiten', exclude_confirm: '{name} uit de compagnie sluiten? Zijn blokken van dit seizoen blijven bij de compagnie.', exclude_at: 'uitsluiten kan vanaf {when}',
+      former: 'Oud-leden dit seizoen: {list}',
+      locked: '🔒 Samenstelling vergrendeld tot het einde van het seizoen ({when}).', lock_at: 'Vergrendeling op {when}.',
+      log_title: 'Logboek van de compagnie',
+      log: { create: '{user} richtte de compagnie op', join: '{user} sloot zich aan', leave: '{user} vertrok', exclude: '{user} werd uitgesloten',
+        admin_remove: '{user} werd door de moderatie verwijderd', invite: 'Uitnodiging verstuurd naar {invitee}', invite_link: 'Uitnodigingslink gemaakt',
+        invite_cancel: 'Uitnodiging geannuleerd', invite_declined: '{user} weigerde de uitnodiging', admin_rename: 'Naam gewijzigd door de moderatie: {to}' },
+      ranking_title: 'Klassement van de compagnieën — {season}', ranking_none: 'Nog geen compagnie gerangschikt.', ranking_more: '{n} compagnieën gerangschikt.',
+      incomplete: 'onvolledig', dissolved: 'opgeheven',
+      last_title: 'Erelijst — {season}',
+      no_season: 'Geen seizoen bezig: het klassement gaat volgend seizoen verder.',
+      err: 'Actie niet mogelijk: {msg}', done: 'Gelukt!',
+    },
+    es: {
+      entry: 'Dúo', title: '👥 Compañías — dúos de mineros', beta: 'Beta', close: 'Cerrar',
+      intro: 'Forma equipo con otro minero: los bloques que rompáis a mano durante la temporada se suman en una clasificación aparte. Tu clasificación individual no cambia.',
+      rules_title: 'Reglas del piloto', rules_toggle: 'Ver las reglas',
+      rules: [
+        'Una compañía = exactamente 2 mineros: un fundador y un compañero.',
+        'Puntuación de la temporada = bloques rotos a mano y validados, solo mientras eres miembro. Lo que rompiste antes de llegar no cuenta.',
+        'Si te vas, tus bloques se quedan en tu compañía de origen. Puedes irte cuando quieras y luego esperar {cd} h antes de unirte a otra o crear una.',
+        'El fundador solo puede expulsar a su compañero tras {ex} h en la compañía.',
+        'Como máximo {rep} sustitución de compañero por temporada, y ninguna sustitución ni expulsión durante las últimas {lock} horas de la temporada.',
+        'Palmarés final: miembros presentes al cierre, desde hace al menos {sen} h, con al menos el {pct} % de la puntuación de su compañía. En caso de empate, pasa delante la compañía que alcanzó su puntuación primero.',
+        'Una sola cuenta por persona: las cuentas múltiples y la ayuda automática quedan fuera del palmarés.',
+      ],
+      accept_rules: 'He leído y acepto las reglas',
+      none: 'Aún no tienes compañía.',
+      create_title: 'Crear mi compañía', name_ph: 'Nombre (3 a 24 caracteres)', create: 'Crear',
+      invites_title: 'Invitaciones recibidas', invite_from: '{company} — invitado por {name}', join: 'Unirme', decline: 'Rechazar',
+      link_title: 'Enlace de invitación', link_join: 'Unirme a «{company}»', link_bad: 'Este enlace de invitación ya no es válido ({why}).',
+      why_used: 'ya usado', why_cancelled: 'anulado', why_expired: 'caducado', why_dissolved: 'compañía disuelta', why_full: 'compañía completa',
+      guest_link: 'Crea tu cuenta o inicia sesión para unirte a la compañía que te invitó.',
+      cooldown: 'Dejaste una compañía: podrás unirte a otra a partir del {when}.',
+      my_title: 'Mi compañía', rank: 'Puesto {n}', no_rank: 'Aún sin clasificar', score: '{n} bloques esta temporada',
+      founder: 'fundador', you: 'tú', blocks: '{n} bloques · {pct} %',
+      cond_sen: 'Antigüedad {h} h', cond_sen_at: 'alcanzada el {when}', cond_pct: 'Parte ≥ {pct} %',
+      waiting_partner: 'Esperando un compañero: invita a alguien para formar tu dúo.',
+      invite_title: 'Invitar a un compañero', invite_ph: 'Nombre de usuario exacto', invite_send: 'Invitar', invite_sent: 'Invitación enviada a {name}.',
+      link_make: 'Crear un enlace de invitación', link_copy: 'Copiar el enlace', link_copied: '¡Enlace copiado!', link_valid: 'Válido hasta el {when}. Un enlace nuevo anula el anterior.',
+      pending: 'Invitaciones enviadas', pending_user: '{name} · hasta el {when}', pending_link: 'Enlace · hasta el {when}', cancel: 'Anular',
+      replacement_note: 'Próximo compañero = sustitución ({used}/{max} esta temporada).',
+      leave: 'Dejar la compañía', leave_confirm: '¿Dejar «{name}»? Tus bloques de la temporada se quedan en la compañía y tendrás que esperar {cd} h antes de unirte a otra.',
+      leave_late: 'Atención: la temporada termina pronto, irte os saca del palmarés final.',
+      exclude: 'Expulsar', exclude_confirm: '¿Expulsar a {name} de la compañía? Sus bloques de la temporada se quedan en la compañía.', exclude_at: 'expulsión posible desde el {when}',
+      former: 'Antiguos miembros esta temporada: {list}',
+      locked: '🔒 Composición bloqueada hasta el final de la temporada ({when}).', lock_at: 'Bloqueo el {when}.',
+      log_title: 'Registro de la compañía',
+      log: { create: '{user} creó la compañía', join: '{user} se unió a la compañía', leave: '{user} se fue', exclude: '{user} fue expulsado',
+        admin_remove: '{user} fue retirado por la moderación', invite: 'Invitación enviada a {invitee}', invite_link: 'Enlace de invitación creado',
+        invite_cancel: 'Invitación anulada', invite_declined: '{user} rechazó la invitación', admin_rename: 'Nombre cambiado por la moderación: {to}' },
+      ranking_title: 'Clasificación de compañías — {season}', ranking_none: 'Aún no hay compañías clasificadas.', ranking_more: '{n} compañías clasificadas.',
+      incomplete: 'incompleta', dissolved: 'disuelta',
+      last_title: 'Palmarés — {season}',
+      no_season: 'No hay temporada en curso: la clasificación sigue la próxima temporada.',
+      err: 'Acción imposible: {msg}', done: '¡Hecho!',
+    },
+  };
+
+  const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
+  const _dict = () => TXT[_lang()] || TXT.en;
+  function tr(key, vars = {}) {
+    const s = _dict()[key] ?? TXT.fr[key] ?? key;
+    return typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? '')) : s;
+  }
+  const fill = (s, vars) => String(s).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+
+  const LINK_KEY = 'dig_company_invite';
+  const LINK_TTL_MS = 3 * 86_400_000;
+  const TOKEN_RE = /^[A-Za-z0-9_-]{8,40}$/;
+
+  let deps = { api: null, toast: () => {}, confirm: null };
+  let account = null, state = null, enabled = false, pollTimer = null, linkPreview = null, guestNoticeShown = false;
+  let _entry = null, _modal = null, _body = null;
+  const ui = { rulesOk: false, name: '', invitee: '', lastLink: null, busy: false };
+
+  // ── Lien d'invitation reçu ────────────────────────────────────────────────
+  function _captureLink() {
+    let params;
+    try { params = new URLSearchParams(location.search); } catch (_) { return; }
+    const raw = params.get('compagnie');
+    if (raw === null) return;
+    params.delete('compagnie');
+    const q = params.toString();
+    try { history.replaceState(null, '', location.pathname + (q ? `?${q}` : '') + location.hash); } catch (_) { /* ignoré */ }
+    if (!TOKEN_RE.test(raw)) return;
+    try { localStorage.setItem(LINK_KEY, JSON.stringify({ token: raw, at: Date.now() })); } catch (_) { /* stockage indisponible */ }
+  }
+  function pendingLink() {
+    try {
+      const v = JSON.parse(localStorage.getItem(LINK_KEY) || 'null');
+      if (!v || !TOKEN_RE.test(v.token) || !(Date.now() - v.at < LINK_TTL_MS)) { localStorage.removeItem(LINK_KEY); return null; }
+      return v.token;
+    } catch (_) { return null; }
+  }
+  function _forgetLink() { try { localStorage.removeItem(LINK_KEY); } catch (_) { /* ignoré */ } linkPreview = null; }
+
+  // ── Réseau ─────────────────────────────────────────────────────────────────
+  async function call(method, url, body) {
+    if (!deps.api) return { ok: false, status: 0, data: {} };
+    try { return await deps.api(method, url, body); } catch (_) { return { ok: false, status: 0, data: {} }; }
+  }
+
+  async function refresh() {
+    if (!account) { _disable(); return null; }
+    const r = await call('GET', '/api/companies/state');
+    if (!r.ok) { if (r.status === 404 || r.status === 401) _disable(); else _schedule(); return null; }
+    enabled = true;
+    state = r.data;
+    const tok = pendingLink();
+    if (tok && !linkPreview) {
+      const p = await call('GET', `/api/companies/invites/preview?token=${encodeURIComponent(tok)}`);
+      if (p.ok) { linkPreview = { token: tok, ...p.data }; if (p.data.own) _forgetLink(); else openModal(); }
+      else _forgetLink();
+    }
+    _renderEntry();
+    if (_modal && !_modal.hidden) render();
+    _schedule();
+    return state;
+  }
+  function _schedule() {
+    clearTimeout(pollTimer);
+    if (!enabled) return;
+    pollTimer = setTimeout(refresh, _modal && !_modal.hidden ? 30_000 : 120_000);
+  }
+  function _disable() {
+    enabled = false; state = null;
+    clearTimeout(pollTimer);
+    if (_entry) _entry.hidden = true;
+    if (_modal) _modal.hidden = true;
+  }
+
+  // ── DOM ────────────────────────────────────────────────────────────────────
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const btn = (text, cls, fn) => { const b = el('button', `co-btn ${cls || ''}`, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const fmtDate = iso => {
+    try { return new Date(iso).toLocaleString(_lang(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (_) { return iso; }
+  };
+  const num = n => { try { return Number(n).toLocaleString(_lang()); } catch (_) { return String(n); } };
+
+  function _ensureDom() {
+    if (_entry) return;
+    _entry = document.createElement('button');
+    _entry.id = 'btn-companies'; _entry.type = 'button'; _entry.hidden = true;
+    _entry.setAttribute('aria-haspopup', 'dialog'); _entry.setAttribute('aria-controls', 'companies-modal');
+    _entry.innerHTML = '<span aria-hidden="true">👥</span><span class="co-entry-label"></span><span class="co-dot" hidden></span>';
+    _entry.addEventListener('click', e => { e.stopPropagation(); openModal(); });
+    (document.getElementById('block-container') || document.body).appendChild(_entry);
+    _modal = document.createElement('div');
+    _modal.id = 'companies-modal'; _modal.className = 'co-modal'; _modal.hidden = true;
+    _modal.setAttribute('role', 'dialog'); _modal.setAttribute('aria-modal', 'true'); _modal.setAttribute('aria-labelledby', 'co-title');
+    _modal.innerHTML = '<div class="co-sheet"><div class="co-head"><h2 id="co-title"></h2><button type="button" class="co-close" aria-label="×">✕</button></div><div class="co-body"></div></div>';
+    _body = _modal.querySelector('.co-body');
+    _modal.querySelector('.co-close').addEventListener('click', closeModal);
+    _modal.addEventListener('pointerdown', e => e.stopPropagation());
+    _modal.addEventListener('click', e => { if (e.target === _modal) closeModal(); });
+    _modal.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); e.stopPropagation(); });
+    document.body.appendChild(_modal);
+  }
+  function _renderEntry() {
+    _ensureDom();
+    _entry.hidden = !enabled;
+    _entry.querySelector('.co-entry-label').textContent = tr('entry');
+    _entry.setAttribute('aria-label', tr('title')); _entry.title = tr('title');
+    const dot = _entry.querySelector('.co-dot');
+    dot.hidden = !(state && ((state.invites || []).length || (linkPreview && linkPreview.state === 'valid' && !state.company)));
+  }
+  function openModal() {
+    if (!enabled) return;
+    _ensureDom();
+    _modal.hidden = false;
+    render();
+    const c = _modal.querySelector('.co-close'); if (c) c.focus();
+    _schedule();
+  }
+  function closeModal() {
+    if (!_modal) return;
+    _modal.hidden = true;
+    const e = document.getElementById('btn-companies'); if (e && !e.hidden) e.focus();
+    _schedule();
+  }
+
+  async function act(method, url, body, okMsg) {
+    if (ui.busy) return null;
+    ui.busy = true;
+    try {
+      const r = await call(method, url, body);
+      if (!r.ok) { deps.toast('👥', tr('err', { msg: (r.data && r.data.error) || '—' }), 'warning'); await refresh(); return null; }
+      const st = r.data && r.data.state ? r.data.state : (r.data && r.data.rules ? r.data : null);
+      if (st) state = st;
+      if (okMsg) deps.toast('👥', okMsg, 'success');
+      _renderEntry(); render();
+      return r.data;
+    } finally { ui.busy = false; }
+  }
+  async function _confirm(text) {
+    if (typeof deps.confirm === 'function') return deps.confirm(text);
+    return window.confirm(text);
+  }
+
+  // ── Rendu ──────────────────────────────────────────────────────────────────
+  function _rules(open) {
+    const r = state.rules;
+    const d = el('details', 'co-rules');
+    d.open = !!open;
+    d.appendChild(el('summary', null, open ? tr('rules_title') : tr('rules_toggle')));
+    const ul = el('ul');
+    for (const line of tr('rules')) ul.appendChild(el('li', null, fill(line, { cd: r.cooldownHours, ex: r.excludeAfterHours, rep: r.maxReplacements, lock: r.lockHours, sen: r.seniorityHours, pct: r.minSharePct })));
+    d.appendChild(ul);
+    return d;
+  }
+  function _rulesCheck() {
+    const lab = el('label', 'co-check');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = ui.rulesOk;
+    cb.addEventListener('change', () => { ui.rulesOk = cb.checked; render(); });
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(` ${tr('accept_rules')}`));
+    return lab;
+  }
+
+  function render() {
+    if (!_modal || !state) return;
+    _modal.querySelector('#co-title').textContent = tr('title');
+    _modal.querySelector('.co-close').setAttribute('aria-label', tr('close'));
+    _body.textContent = '';
+    const s = state;
+    const badge = el('p', 'co-intro');
+    badge.appendChild(el('span', 'co-beta', tr('beta')));
+    badge.appendChild(document.createTextNode(` ${tr('intro')}`));
+    _body.appendChild(badge);
+    if (s.company) _renderMine(s); else _renderJoin(s);
+    _renderRanking(s);
+  }
+
+  function _renderJoin(s) {
+    _body.appendChild(_rules(true));
+    if (s.cooldownUntil) _body.appendChild(el('p', 'co-note co-warn', tr('cooldown', { when: fmtDate(s.cooldownUntil) })));
+    const canAct = !s.cooldownUntil;
+    // Lien reçu
+    if (linkPreview) {
+      const box = el('div', 'co-box');
+      box.appendChild(el('h3', null, tr('link_title')));
+      if (linkPreview.state === 'valid') {
+        box.appendChild(el('p', 'co-line', tr('invite_from', { company: linkPreview.company.name, name: linkPreview.inviter || '?' })));
+        box.appendChild(_rulesCheck());
+        const b = btn(tr('link_join', { company: linkPreview.company.name }), 'co-btn-primary', async () => {
+          const out = await act('POST', '/api/companies/join', { token: linkPreview.token, acceptRules: true }, tr('done'));
+          if (out) _forgetLink();
+        });
+        b.disabled = !ui.rulesOk || !canAct;
+        box.appendChild(b);
+      } else {
+        box.appendChild(el('p', 'co-note co-warn', tr('link_bad', { why: tr(`why_${linkPreview.state}`) })));
+      }
+      _body.appendChild(box);
+    }
+    // Invitations nominatives
+    if ((s.invites || []).length) {
+      const box = el('div', 'co-box');
+      box.appendChild(el('h3', null, tr('invites_title')));
+      if (!linkPreview || linkPreview.state !== 'valid') box.appendChild(_rulesCheck());
+      for (const inv of s.invites) {
+        const row = el('div', 'co-row');
+        row.appendChild(el('span', 'co-grow', tr('invite_from', { company: inv.company, name: inv.inviter })));
+        const j = btn(tr('join'), 'co-btn-primary co-btn-sm', () => act('POST', '/api/companies/join', { inviteId: inv.id, acceptRules: true }, tr('done')));
+        j.disabled = !ui.rulesOk || !canAct;
+        row.appendChild(j);
+        row.appendChild(btn(tr('decline'), 'co-btn-sm', () => act('POST', `/api/companies/invites/${inv.id}/decline`, {})));
+        box.appendChild(row);
+      }
+      _body.appendChild(box);
+    }
+    // Création
+    const box = el('div', 'co-box');
+    box.appendChild(el('h3', null, tr('create_title')));
+    box.appendChild(el('p', 'co-note', tr('none')));
+    const input = document.createElement('input');
+    input.type = 'text'; input.maxLength = 24; input.placeholder = tr('name_ph'); input.className = 'co-input'; input.value = ui.name;
+    input.setAttribute('aria-label', tr('name_ph'));
+    input.addEventListener('input', () => { ui.name = input.value; cbtn.disabled = !ui.rulesOk || !canAct || ui.name.trim().length < 3; });
+    box.appendChild(input);
+    if (!(s.invites || []).length && !(linkPreview && linkPreview.state === 'valid')) box.appendChild(_rulesCheck());
+    const cbtn = btn(tr('create'), 'co-btn-primary', () => act('POST', '/api/companies', { name: ui.name, acceptRules: true }, tr('done')).then(o => { if (o) ui.name = ''; }));
+    cbtn.disabled = !ui.rulesOk || !canAct || ui.name.trim().length < 3;
+    box.appendChild(cbtn);
+    _body.appendChild(box);
+  }
+
+  function _renderMine(s) {
+    const c = s.company, r = s.rules;
+    const box = el('div', 'co-box co-mine');
+    const h = el('h3', null, `${tr('my_title')} : ${c.name}`);
+    box.appendChild(h);
+    box.appendChild(el('p', 'co-line co-score', `${c.rank ? tr('rank', { n: c.rank }) : tr('no_rank')} · ${tr('score', { n: num(c.score) })}`));
+    if (!s.season) box.appendChild(el('p', 'co-note', tr('no_season')));
+    else if (s.season.locked) box.appendChild(el('p', 'co-note co-warn', tr('locked', { when: fmtDate(s.season.endsAt) })));
+    else box.appendChild(el('p', 'co-note', tr('lock_at', { when: fmtDate(s.season.lockAt) })));
+    for (const m of c.members) {
+      const row = el('div', 'co-member');
+      const who = el('div', 'co-grow');
+      who.appendChild(el('strong', null, m.username));
+      const tags = [m.founder ? tr('founder') : null, m.me ? tr('you') : null].filter(Boolean);
+      if (tags.length) who.appendChild(el('span', 'co-tag', ` (${tags.join(', ')})`));
+      who.appendChild(el('div', 'co-sub', tr('blocks', { n: num(m.blocks), pct: m.sharePct })));
+      const conds = el('div', 'co-conds');
+      // ✓ atteint · … en bonne voie (atteint avant la clôture) · ✗ pas avant la clôture
+      const sen = m.seniorityReached ? '✓' : m.seniorityOk ? '…' : '✗';
+      conds.appendChild(el('span', `co-cond ${m.seniorityReached ? 'ok' : m.seniorityOk ? 'wait' : 'ko'}`,
+        `${sen} ${tr('cond_sen', { h: r.seniorityHours })}${m.seniorityReached ? '' : ` — ${tr('cond_sen_at', { when: fmtDate(m.seniorityAt) })}`}`));
+      conds.appendChild(el('span', `co-cond ${m.shareOk ? 'ok' : 'wait'}`, `${m.shareOk ? '✓' : '…'} ${tr('cond_pct', { pct: r.minSharePct })}`));
+      who.appendChild(conds);
+      row.appendChild(who);
+      if (c.iAmFounder && !m.me) {
+        const x = btn(tr('exclude'), 'co-btn-sm co-btn-danger', async () => {
+          if (await _confirm(tr('exclude_confirm', { name: m.username }))) act('POST', '/api/companies/exclude', { memberId: m.userId }, tr('done'));
+        });
+        x.disabled = !m.canExclude;
+        if (!m.canExclude && !(s.season && s.season.locked)) x.title = tr('exclude_at', { when: fmtDate(m.excludeAt) });
+        row.appendChild(x);
+      }
+      box.appendChild(row);
+    }
+    if ((c.former || []).length) box.appendChild(el('p', 'co-note', tr('former', { list: c.former.map(f => `${f.username} (${num(f.blocks)})`).join(', ') })));
+    if (!c.complete) {
+      box.appendChild(el('p', 'co-note co-warn', tr('waiting_partner')));
+      if (c.nextIsReplacement) box.appendChild(el('p', 'co-note', tr('replacement_note', { used: c.replacementsUsed, max: r.maxReplacements })));
+      if (c.iAmFounder) box.appendChild(_inviteBox(c));
+    }
+    _body.appendChild(box);
+    _body.appendChild(_rules(false));
+    // Départ
+    const lv = btn(tr('leave'), 'co-btn-outline co-btn-danger', async () => {
+      let text = tr('leave_confirm', { name: c.name, cd: r.cooldownHours });
+      if (s.season && s.season.locked) text += `\n\n${tr('leave_late')}`;
+      if (await _confirm(text)) act('POST', '/api/companies/leave', { confirm: true }, tr('done'));
+    });
+    _body.appendChild(lv);
+    // Journal
+    if ((c.log || []).length) {
+      const d = el('details', 'co-log');
+      d.appendChild(el('summary', null, tr('log_title')));
+      const ul = el('ul');
+      const L = _dict().log || TXT.fr.log;
+      for (const l of c.log) {
+        const t = L[l.action];
+        if (!t) continue;
+        ul.appendChild(el('li', null, `${fmtDate(l.at)} — ${fill(t, { user: l.user || '—', invitee: (l.details && l.details.invitee) || '—', to: (l.details && l.details.to) || '' })}`));
+      }
+      d.appendChild(ul);
+      _body.appendChild(d);
+    }
+  }
+
+  function _inviteBox(c) {
+    const box = el('div', 'co-sub-box');
+    box.appendChild(el('h4', null, tr('invite_title')));
+    const row = el('div', 'co-row');
+    const input = document.createElement('input');
+    input.type = 'text'; input.maxLength = 40; input.placeholder = tr('invite_ph'); input.className = 'co-input co-grow'; input.value = ui.invitee;
+    input.setAttribute('aria-label', tr('invite_ph'));
+    input.addEventListener('input', () => { ui.invitee = input.value; });
+    row.appendChild(input);
+    row.appendChild(btn(tr('invite_send'), 'co-btn-primary co-btn-sm', async () => {
+      const name = ui.invitee.trim(); if (!name) return;
+      const out = await act('POST', '/api/companies/invite', { username: name });
+      if (out) { deps.toast('👥', tr('invite_sent', { name: out.invitee }), 'success'); ui.invitee = ''; render(); }
+    }));
+    box.appendChild(row);
+    const link = (c.invites || []).find(i => i.kind === 'link');
+    const url = link ? `${location.origin}/?compagnie=${encodeURIComponent(link.token)}` : null;
+    if (url) {
+      const lr = el('div', 'co-row');
+      const li = document.createElement('input'); li.type = 'text'; li.readOnly = true; li.value = url; li.className = 'co-input co-grow';
+      li.setAttribute('aria-label', tr('link_title'));
+      li.addEventListener('focus', () => li.select());
+      lr.appendChild(li);
+      lr.appendChild(btn(tr('link_copy'), 'co-btn-sm', async () => {
+        try { await navigator.clipboard.writeText(url); deps.toast('👥', tr('link_copied'), 'success'); } catch (_) { li.focus(); li.select(); }
+      }));
+      box.appendChild(lr);
+      box.appendChild(el('p', 'co-note', tr('link_valid', { when: fmtDate(link.expiresAt) })));
+    }
+    box.appendChild(btn(tr('link_make'), 'co-btn-outline co-btn-sm', () => act('POST', '/api/companies/invite-link', {})));
+    const users = (c.invites || []).filter(i => i.kind === 'user');
+    if (users.length || link) {
+      box.appendChild(el('h4', null, tr('pending')));
+      for (const i of c.invites) {
+        const r = el('div', 'co-row');
+        r.appendChild(el('span', 'co-grow co-sub', i.kind === 'link' ? tr('pending_link', { when: fmtDate(i.expiresAt) }) : tr('pending_user', { name: i.username, when: fmtDate(i.expiresAt) })));
+        r.appendChild(btn(tr('cancel'), 'co-btn-sm', () => act('POST', `/api/companies/invites/${i.id}/cancel`, {})));
+        box.appendChild(r);
+      }
+    }
+    return box;
+  }
+
+  function _renderRanking(s) {
+    const box = el('div', 'co-box');
+    if (!s.season) {
+      box.appendChild(el('p', 'co-note', tr('no_season')));
+    } else {
+      box.appendChild(el('h3', null, tr('ranking_title', { season: s.season.name })));
+      if (!s.ranking.length) box.appendChild(el('p', 'co-note', tr('ranking_none')));
+      else {
+        const ol = el('ol', 'co-ranking');
+        for (const r of s.ranking) {
+          const li = el('li', `co-rank-row${s.company && s.company.id === r.companyId ? ' me' : ''}`);
+          li.appendChild(el('span', 'co-rank-n', `${r.rank}.`));
+          const who = el('span', 'co-grow');
+          who.appendChild(el('strong', null, r.name));
+          const extra = r.dissolved ? tr('dissolved') : !r.complete ? tr('incomplete') : '';
+          who.appendChild(el('span', 'co-sub', ` ${r.members.map(m => m.username).join(' & ')}${extra ? ` · ${extra}` : ''}`));
+          li.appendChild(who);
+          li.appendChild(el('span', 'co-rank-score', num(r.score)));
+          ol.appendChild(li);
+        }
+        box.appendChild(ol);
+        if (s.rankedCount > s.ranking.length) box.appendChild(el('p', 'co-note', tr('ranking_more', { n: s.rankedCount })));
+      }
+    }
+    if (s.last && s.last.top.length) {
+      box.appendChild(el('h4', null, tr('last_title', { season: s.last.seasonName || '' })));
+      const ol = el('ol', 'co-ranking co-last');
+      for (const r of s.last.top) {
+        const li = el('li', 'co-rank-row');
+        li.appendChild(el('span', 'co-rank-n', ['🥇', '🥈', '🥉'][r.rank - 1] || `${r.rank}.`));
+        const who = el('span', 'co-grow'); who.appendChild(el('strong', null, r.name)); who.appendChild(el('span', 'co-sub', ` ${r.members.join(' & ')}`));
+        li.appendChild(who);
+        li.appendChild(el('span', 'co-rank-score', num(r.score)));
+        ol.appendChild(li);
+      }
+      box.appendChild(ol);
+    }
+    _body.appendChild(box);
+  }
+
+  // ── Cycle de vie ───────────────────────────────────────────────────────────
+  function init(d) { deps = { ...deps, ...d }; }
+
+  /** Appelé à la connexion (compte) ou à la déconnexion (null). */
+  async function onAccount(acc) {
+    account = acc && acc.id ? { id: acc.id, username: acc.username } : null;
+    if (!account) {
+      _disable();
+      if (pendingLink() && !guestNoticeShown) { guestNoticeShown = true; setTimeout(() => deps.toast('👥', tr('guest_link'), 'info'), 1500); }
+      return;
+    }
+    linkPreview = null;
+    await refresh();
+  }
+
+  if (typeof document !== 'undefined') {
+    _captureLink();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && enabled) refresh(); });
+  }
+  try { I18n.onLangChange(() => { if (enabled) { _renderEntry(); render(); } }); } catch (_) {}
+
+  return { init, onAccount, refresh, openModal, closeModal, tr, pendingLink, _txt: TXT, get enabled() { return enabled; } };
+})();
+if (typeof module !== 'undefined') module.exports = DigCompanies;

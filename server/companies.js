@@ -675,7 +675,7 @@ function stateFor(userId, { nowMs = Date.now() } = {}) {
         const seniorityOk = season ? season.endMs - x.joined_ms >= s.seniorityHours * H : false;
         return { userId: x.user_id, username: x.username, founder: c.founder_id === x.user_id, me: x.user_id === userId,
           joinedAt: new Date(x.joined_ms).toISOString(), blocks: b, sharePct: Math.round(pct * 10) / 10,
-          seniorityAt: new Date(x.joined_ms + s.seniorityHours * H).toISOString(), seniorityOk, shareOk: pct >= s.minSharePct,
+          seniorityAt: new Date(x.joined_ms + s.seniorityHours * H).toISOString(), seniorityOk, seniorityReached: nowMs - x.joined_ms >= s.seniorityHours * H, shareOk: pct >= s.minSharePct,
           canExclude: c.founder_id === userId && x.user_id !== userId && nowMs - x.joined_ms >= s.excludeAfterHours * H && !(out.season?.locked),
           excludeAt: new Date(x.joined_ms + s.excludeAfterHours * H).toISOString() };
       }),

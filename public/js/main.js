@@ -2860,6 +2860,8 @@ async function _collectPvpFragments() {
 if (typeof DigPvp !== 'undefined') {
   DigPvp.init({ api: _apiFetch, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
 }
+// Compagnies, pilote duos de mineurs (#82) : invisible si le serveur ne l'ouvre pas (404)
+if (typeof DigCompanies !== 'undefined') DigCompanies.init({ api: _apiFetch, toast: (icon, text, type) => showAchievement(icon, text, type) });
 if (typeof DigPreviews !== 'undefined') DigPreviews.init({ api: _apiFetch });   // avant-premières privées (#131)
 
 /**
@@ -3885,6 +3887,7 @@ async function _doLogout() {
   _updateMinelogDot();
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
+  if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(null);   // Compagnies (#82)
   if (typeof DigVillage !== 'undefined') DigVillage.onAccount(null);   // Mon village (#136)
   if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(null);   // avant-premières (#131)
   _loadInventoryAccess();   // onglet 🎒 Inventaire masqué pour la partie invitée (#132)
@@ -4350,6 +4353,7 @@ async function _syncAfterLogin(forceCloud = false) {
     _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
     _loadFestive();              // décembre festif (#103) : bloc festif en attente (F5, autre appareil)
     if (typeof DigPvp !== 'undefined') DigPvp.onAccount(_account);   // duels PvP (#126) : invisible si le serveur ne l'ouvre pas
+    if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(_account);   // Compagnies (#82) : invisible si OFF
     if (typeof DigVillage !== 'undefined') DigVillage.onAccount(_account);   // Mon village (#136) : onglet seulement si le serveur l'ouvre
     if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(_account);   // avant-premières (#131) : rien pour un compte non listé
     _loadInventoryAccess();      // onglet 🎒 Inventaire (#132) : seulement si le serveur l'ouvre à ce compte
