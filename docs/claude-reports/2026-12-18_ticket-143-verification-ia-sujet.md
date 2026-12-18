@@ -6,7 +6,8 @@ Lien : https://github.com/ReC82/Dig/issues/143 · Branche : `fix/143-verificatio
 
 ### 1. État réel
 
-Voir la section « Déploiement » en fin de document (renseignée après la mise en service).
+**Déployé en production (SHA `f8d53e6`) — en attente de recette.** Classement : **Après lancement** (outil admin,
+aucun impact joueur), priorité P1/P0 du propriétaire respectée (déployé le jour même).
 
 ### 2. Diagnostic (erreur exacte, sans appel payant)
 
@@ -61,7 +62,7 @@ Fichiers : `tools/icons/text-model.js` (nouveau), `server/blockAi.js`, `server/i
   modèle configurable, tarif prudent, refus avant appel d'un modèle arrêté, 404 `model_not_found` explicite et
   journalisé sans la clé, bon modèle envoyé et coût calculé, Atelier « unchecked » + relance qui remplace le
   verdict, panel (état, cause, bouton, route).
-- Suite complète, GitHub Actions : voir « Déploiement ».
+- Suite complète `npm test` : **1643/1643** sur la branche, puis **1643/1643** sur la release `f8d53e6` lancée sans fichier de clé IA (`HOME` temporaire).
 - **Non vérifié** : un vrai appel `gpt-6-luna` (payant, non autorisé par le ticket). Le premier contrôle réel
   sera celui de la prochaine image générée ou de la première relance par le propriétaire ; en cas de refus
   d'OpenAI, l'erreur exacte s'affiche désormais dans la fiche.
@@ -86,3 +87,34 @@ Aucune décision utilisateur nécessaire.
 
 Changement purement admin (Atelier d'icônes, outils internes) : pas d'entrée de changelog joueur
 (`Changelog-joueur: aucun (outil admin uniquement)` dans le commit), pas d'annonce Bientôt. Aucun drapeau touché.
+
+### 9. Déploiement
+
+- SHA sur `develop` : `f8d53e6` (merge de `4d4f3e5`, arbre identique à la branche testée).
+- Tests locaux : 1643/1643 (branche) et 1643/1643 (release, sans clé IA).
+- GitHub Actions : `develop` `f8d53e6` → **success** — https://github.com/ReC82/Dig/actions/runs/50250071596
+- Copie de la base de production : démarrage `NODE_ENV=production` port 3122, `/health` ok, `/api/version` = `1.0.0+f8d53e6`,
+  empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** ; copie supprimée.
+- `main` avancé `d6cb0ef → f8d53e6` (avance rapide) ; `scripts/deploy.sh` de la release : sauvegarde vérifiée
+  `~/backups/dig/dig-20261218-085445-pre-deploy-f8d53e6.sqlite`, santé + version OK.
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+f8d53e6` ; journal sans
+  erreur ; `pragma quick_check` = ok ; empreintes joueurs identiques à la sauvegarde ; route de relance → 401 sans clé admin.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep d6cb0ef` + redémarrage (aucune migration à défaire).
+
+### 10. Test fonctionnel à faire par le propriétaire
+
+1. Panel → 🎨 Atelier d'icônes → ouvrir un objet dont la dernière image affiche « Contrôle … indisponible »
+   (ex. un objet de « Novembre déterre l'Histoire » ou `lanterne_conteur`).
+   Attendu : avertissement orange « ⚠ Contrôle automatique du sujet NON effectué … » avec la cause (gpt-5-mini).
+2. Cliquer « 🔁 Relancer le contrôle du sujet » (un appel texte ≈ 0,0005 USD, aucune image).
+   Attendu après quelques secondes : « ✓ Contrôle automatique : l'image montre « … » » ou l'avertissement
+   « l'image semble montrer … » — plus d'erreur `model_not_found`.
+3. Facultatif : générer une nouvelle image d'objet ; le contrôle s'exécute seul avec `gpt-6-luna`.
+4. Panel → 🧱 Blocs → ligne « API IA » : `texte gpt-6-luna`, sans avertissement.
+Si OpenAI refusait `gpt-6-luna`, la fiche afficherait l'erreur exacte (pas de validation silencieuse) : la
+corriger dans ce ticket (`DIG_TEXT_MODEL=gpt-6.1-terra` dans `~/.config/dig/openai.env` est l'alternative).
+
+### 11. Restes à faire
+
+Aucun dans le périmètre. Suggestion hors ticket : relancer le contrôle des 36 images en échec du 17/12
+(clic par image, à la discrétion du propriétaire — non fait automatiquement pour ne rien dépenser sans accord).
