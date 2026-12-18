@@ -6502,6 +6502,7 @@ async function loadAi() {
   st.textContent = st2.textContent = s.configured
     ? `API IA : texte ${s.textModel}, image ${s.imageModel}${s.fake ? ' (MODE TEST, aucun appel réel)' : ''} — dépensé ${s.spentUsd} USD (cumul de tout Dig)${s.capEnabled ? ` sur un plafond de ${s.budgetUsd} USD` : ', aucun plafond bloquant'} (≈ ${s.estImageUsd} USD par image)`
       + ` — ${s.callsToday}/${s.maxCallsPerDay} appels sur 24 h${s.imageProcessing ? '' : ' — traitement d\'image indisponible'}.`
+      + (s.textModelProblem ? ` ⚠ ${s.textModelProblem}` : '')
     : `API IA non configurée : ${s.reason}. La génération est désactivée (la clé reste côté serveur, jamais dans le navigateur).`;
   document.getElementById('btn-ai-generate').disabled = !s.configured;
   document.getElementById('btn-bk-add-ai').disabled = !s.configured;
@@ -8718,7 +8719,7 @@ function icRenderGrid() {
 
 const IC_BATCH_STATES = {
   pending: ['En attente', ''], running: ['⏳ En cours', 'info'], done: ['✓ À examiner', 'ok'], review: ['⚠ À revoir', 'warn'],
-  failed: ['✗ Échec', 'error'], conflict: ['⚠ Conflit de sujet', 'warn'], not_run: ['⏸ Non lancée', 'warn'], cancelled: ['⏹ Arrêtée', ''],
+  failed: ['✗ Échec', 'error'], unchecked: ['⚠ Non contrôlée', 'warn'], conflict: ['⚠ Conflit de sujet', 'warn'], not_run: ['⏸ Non lancée', 'warn'], cancelled: ['⏹ Arrêtée', ''],
   has_image: ['Image déjà dans le brouillon', ''], has_proposal: ['Proposition à examiner', ''],
 };
 const icUsd = v => (v == null ? '?' : `${Number(v).toFixed(2).replace('.', ',')} USD`);
@@ -8784,7 +8785,7 @@ function icBatchPanel(j) {
     card.appendChild(icThumb(t, 64, it.url));
     card.appendChild(aiEl('span', { class: 'ic-card-name' }, it.name));
     card.appendChild(aiEl('span', { class: 'ic-batch-state' }, label));
-    const detail = it.check?.seen ? `Contrôle : « ${it.check.seen} »` : it.error ?? (['conflict', 'not_run'].includes(it.state) ? it.reason : '');
+    const detail = it.check?.error ? `Contrôle du sujet non effectué : ${it.check.error}` : it.check?.seen ? `Contrôle : « ${it.check.seen} »` : it.error ?? (['conflict', 'not_run'].includes(it.state) ? it.reason : '');
     if (detail) card.appendChild(aiEl('span', { class: 'muted ic-batch-detail', title: detail }, detail));
     if (it.durationMs) card.appendChild(aiEl('span', { class: 'muted ic-batch-detail' }, `${Math.round(it.durationMs / 1000)} s · ${icUsd(it.costUsd)}`));
     card.addEventListener('click', () => icOpen(it.key));
@@ -9153,8 +9154,21 @@ function icRenderSheet() {
     }
     if (sel.instruction) f.appendChild(aiEl('p', { class: 'muted ic-fig-note' }, `Précision de cette génération : « ${sel.instruction} »`));
     const sc = sel.subjectCheck;
-    if (sc?.error) f.appendChild(aiEl('p', { class: 'muted ic-fig-note' }, 'Contrôle automatique du sujet indisponible pour cette image : vérifiez-la vous-même.'));
-    else if (sc?.matches) f.appendChild(aiEl('p', { class: 'success ic-fig-note' }, `✓ Contrôle automatique : l'image montre « ${sc.seen} ».`));
+    // #143 : contrôle en échec = cause affichée (jamais un « ✓ » silencieux) + relance explicite
+    if (sc?.error) f.appendChild(aiEl('p', { class: 'ic-notice ic-notice--warn' }, `⚠ Contrôle automatique du sujet NON effectué pour cette image : ${sc.error} Vérifiez-la vous-même ou relancez le contrôle.`));
+    if ((sc?.error || (!sc && sel.identity)) && !mine) {
+      const rb = aiEl('button', { type: 'button', class: 'btn btn-outline btn-sm', title: 'Un appel IA texte (environ 0,001 USD) : l\'IA décrit l\'image et dit si elle montre l\'objet demandé.' },
+        sc?.error ? '🔁 Relancer le contrôle du sujet' : '🔍 Contrôler le sujet');
+      rb.addEventListener('click', async () => {
+        rb.disabled = true; rb.textContent = '⏳ Contrôle en cours…';
+        const key = t.key, sha = sel.sha;
+        const { ok, data } = await api('POST', `/api/admin/icons/targets/${icEnc(key)}/recheck`, { sha });
+        if (!ok) { rb.disabled = false; rb.textContent = '🔁 Relancer le contrôle du sujet'; f.appendChild(aiEl('p', { class: 'error ic-fig-note' }, data.error || 'Erreur.')); return; }
+        if (_icOpen === key) icOpen(key, { keepSel: true });
+      });
+      f.appendChild(rb);
+    }
+    if (sc?.error) { /* cause et relance affichées ci-dessus */ } else if (sc?.matches) f.appendChild(aiEl('p', { class: 'success ic-fig-note' }, `✓ Contrôle automatique : l'image montre « ${sc.seen} ».`));
     else if (sc) f.appendChild(aiEl('p', { class: 'ic-notice ic-notice--warn' }, `⚠ Contrôle automatique : l'image semble montrer « ${sc.seen} », pas « ${t.name} ». Refaites-la (précisez la forme attendue) ou écartez-la.`));
     if (sel.warning) f.appendChild(aiEl('p', { class: 'ic-notice ic-notice--warn' }, `⚠ ${sel.warning.text} Ne la conservez pas : générez-en une nouvelle.`));
   } else {
@@ -9275,7 +9289,7 @@ function icRenderSheet() {
       const b = aiEl('button', { type: 'button', class: `ic-strip-item${a.sha === _icSel ? ' is-sel' : ''}${a.status === 'rejected' ? ' is-rejected' : ''}`,
         'aria-pressed': String(a.sha === _icSel), title: [a.warning?.text, a.instruction ? `Précision : ${a.instruction}` : ''].filter(Boolean).join(' — ') });
       b.appendChild(icThumb(t, 64, a.url));
-      b.appendChild(aiEl('span', {}, a.published ? 'En jeu' : a.inDraft ? 'Brouillon' : a.status === 'rejected' ? 'Écartée' : `${a.warning || a.subjectCheck?.matches === false ? '⚠ ' : ''}${icWhen(a.createdAt, true)}`));
+      b.appendChild(aiEl('span', {}, a.published ? 'En jeu' : a.inDraft ? 'Brouillon' : a.status === 'rejected' ? 'Écartée' : `${a.warning || a.subjectCheck?.matches === false || a.subjectCheck?.error ? '⚠ ' : ''}${icWhen(a.createdAt, true)}`));
       b.addEventListener('click', () => { _icSel = a.sha; _icNote = null; icRenderSheet(); });
       row.appendChild(b);
     }

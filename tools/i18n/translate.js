@@ -68,9 +68,10 @@ function openAiProvider() {
   const oa = require('../icons/openai-images');
   const cfg = oa.loadConfig();
   const raw = oa.parseEnvFile(oa.CONFIG_FILE);
-  const num = (k, d) => (raw[k] === undefined || raw[k] === '' ? d : Number(raw[k]));
-  const model = raw.DIG_TEXT_MODEL || 'gpt-5-mini';
-  const prices = { input: num('DIG_TEXT_PRICE_INPUT_PER_M', 0.25), output: num('DIG_TEXT_PRICE_OUTPUT_PER_M', 2) };
+  // Modèle et tarifs partagés avec le panel (#143 : gpt-5-mini arrêté par OpenAI le 11/12/2026)
+  const tm = require('../icons/text-model');
+  const { model, prices, retired } = tm.textModelConfig(raw);
+  if (retired) throw new Error(retired);
   return {
     name: model, prices,
     spent: () => oa.spentUsd(oa.readLedger()),
@@ -86,7 +87,7 @@ function openAiProvider() {
       const text = await res.text();
       let json = null;
       try { json = JSON.parse(text); } catch (_) { /* non JSON */ }
-      if (!res.ok) throw new Error(`OpenAI ${res.status} : ${oa.redact(String(json?.error?.message || text).slice(0, 300), key)}`);
+      if (!res.ok) throw new Error(oa.redact(tm.describeApiError(res.status, json?.error ?? {}, model, text.slice(0, 300)), key));
       const u = json.usage || {};
       const cost = u.prompt_tokens != null ? Number(((u.prompt_tokens * prices.input + (u.completion_tokens ?? 0) * prices.output) / 1e6).toFixed(5)) : null;
       return { data: JSON.parse(json.choices[0].message.content), cost, model: json.model || model };

@@ -1093,13 +1093,20 @@ async function _checkSubject(t, sha, webp, brief) {
   return check;
 }
 
-/** Contrôle du sujet d'une image existante (propositions antérieures au contrôle automatique). */
+/**
+ * Contrôle du sujet d'une image existante, relancé par l'admin (« Relancer le contrôle », #143) :
+ * propositions antérieures au contrôle automatique ou contrôle en échec (ex. modèle texte arrêté).
+ * Un seul appel texte (≈ 0,001 USD) ; mêmes garde-fous que la génération (une action à la fois, plafond).
+ * Le résultat (verdict ou erreur explicite) remplace l'ancien dans la fiche ; rien n'est validé en silence.
+ */
 async function checkAsset(key, sha) {
   const t = _target(key);
   if (!_identity(t)) throw new StudioError(400, 'Contrôle du sujet réservé aux objets et badges.');
   const row = conn().prepare('SELECT bytes FROM icon_studio_assets WHERE sha = ? AND target = ?').get(String(sha), key);
   if (!row) throw new StudioError(404, 'Image introuvable pour cette icône.');
-  return _checkSubject(t, row.sha ?? String(sha), row.bytes, _briefFor(t));
+  _assertIdle();
+  _checkBudget(0, _checkEst());
+  return _checkSubject(t, String(sha), row.bytes, _briefFor(t));
 }
 
 /** Dernier contrôle du sujet de chaque image d'une cible. */
@@ -1243,7 +1250,8 @@ function generateSeries(seriesId, { client = null } = {}) {
         if (conflicts.length) { it.state = 'conflict'; it.reason = _conflictMessage(t, conflicts); continue; }
         const r = await _generateOne(t, brief, { batch: job.id });
         Object.assign(it, { sha: r.sha, url: imageUrl(r.sha), costUsd: r.costUsd, durationMs: r.durationMs, check: r.check,
-          state: r.check?.matches === false ? 'review' : 'done' });
+          // #143 : contrôle du sujet en échec = « non contrôlée » (jamais « ✓ À examiner » en silence)
+          state: r.check?.error ? 'unchecked' : r.check?.matches === false ? 'review' : 'done' });
         job.spentUsd = +(job.spentUsd + r.costUsd).toFixed(4);
       } catch (err) {
         if (err.status === 402 || err.status === 429 || err.status === 503) {

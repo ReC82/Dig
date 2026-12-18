@@ -129,12 +129,15 @@ function config() {
   }
   const cfg = oa().loadConfig();
   const raw = oa().parseEnvFile(oa().CONFIG_FILE);
-  const num = (k, d) => (raw[k] === undefined || raw[k] === '' ? d : Number(raw[k]));
+  // Modèle texte, tarifs et modèles arrêtés : module partagé avec l'outil de traduction (#143)
+  const tm = require('../tools/icons/text-model').textModelConfig(raw);
   return {
     ...cfg,
-    textModel: raw.DIG_TEXT_MODEL || 'gpt-5-mini',
-    textEstCostUsd: num('DIG_TEXT_EST_COST_USD', 0.01),
-    textPrices: { input: num('DIG_TEXT_PRICE_INPUT_PER_M', 0.25), output: num('DIG_TEXT_PRICE_OUTPUT_PER_M', 2) },
+    textModel: tm.model,
+    textEstCostUsd: tm.estCostUsd,
+    textPrices: tm.prices,
+    textPricesKnown: tm.pricesKnown,
+    textModelRetired: tm.retired,
   };
 }
 
@@ -154,6 +157,8 @@ function status() {
     const spent = _spent();
     return {
       configured: true, fake: !!cfg.fake, imageModel: cfg.editModel || cfg.model, textModel: cfg.textModel,
+      // #143 : modèle texte arrêté par OpenAI = signalé dans le panel (et refusé avant tout appel)
+      textModelProblem: cfg.textModelRetired ?? null, textPrices: cfg.textPrices ?? null,
       // Plafond désactivé par défaut (décision du 03/11, server/aiSpendCap.js) : budgetUsd/remainingUsd null
       ...(() => { const p = aiSpendCap.policy(); return { capEnabled: p.enabled, budgetUsd: p.enabled ? p.capUsd : null,
         remainingUsd: p.enabled ? Number(Math.max(0, p.capUsd - spent).toFixed(4)) : null }; })(),
@@ -272,6 +277,8 @@ async function _callText(cfg, kind, concept, current) {
 
 /** Appel Chat Completions à sortie JSON stricte (schéma), coût estimé d'après l'usage. */
 async function _chatJson(cfg, { name, schema, messages }) {
+  // #143 : modèle arrêté connu = refus explicite AVANT l'appel (aucune requête, aucune dépense)
+  if (cfg.textModelRetired) throw new AiError(503, cfg.textModelRetired);
   const body = { model: cfg.textModel, messages, response_format: { type: 'json_schema', json_schema: { name, strict: true, schema } } };
   const key = oa().loadKey(cfg);
   const ctrl = new AbortController();
@@ -286,7 +293,7 @@ async function _chatJson(cfg, { name, schema, messages }) {
   try { json = JSON.parse(text); } catch (_) { /* réponse non JSON */ }
   if (!res.ok) {
     const e = json?.error || {};
-    throw new Error(`OpenAI ${res.status} ${e.type || ''} ${e.code || ''} : ${oa().redact(String(e.message || text).slice(0, 300), key)}`);
+    throw new Error(oa().redact(require('../tools/icons/text-model').describeApiError(res.status, e, cfg.textModel, text.slice(0, 300)), key));
   }
   const content = json?.choices?.[0]?.message?.content;
   let data;
