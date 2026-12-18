@@ -7,7 +7,7 @@
 
 ## 1. État réel
 
-**Étude livrée, intégrée dans `develop`. Rien n'est déployé et aucune valeur du jeu n'a changé** :
+**Étude livrée, intégrée dans `develop` (`97ef56d`). Rien n'est déployé et aucune valeur du jeu n'a changé** :
 ni réglage, ni table de coffre, ni prix, ni code servi aux joueurs, comme le demande le ticket
 (« aucun changement de coins avant arbitrage »). Aucune dépense d'IA.
 
@@ -225,7 +225,9 @@ node --test test/chest-audit-147.test.js               # 8 tests
 ## 10. Vérifications effectuées
 
 - `node --test test/chest-audit-147.test.js test/rebalance-129-sim.test.js` : 12/12.
-- `npm test` complet et `HOME=$(mktemp -d) npm test` : voir le commentaire GitHub et le rapport de nuit (résultats exacts).
+- Tests locaux : `npm test` **1651/1651** ; `HOME=$(mktemp -d) npm test` (sans fichier de clé IA) **1651/1651** sur l'arbre intégré `97ef56d`.
+- GitHub Actions : run [50259680276](https://github.com/ReC82/Dig/actions/runs/50259680276) sur `develop` `97ef56d` → **success**.
+- Version servie : `/api/version` = `1.0.0+f8d53e6`, inchangée (étude non déployée).
 - Crochet ajouté à `tools/balance/economy-sim.js` : paramètre `boostMult` transmis à `rules.mineChestCoins`, **inactif par défaut**. Les résultats existants sont identiques (test #129 « crochets neutres » vert).
 - Données réelles : copie de la base en lecture seule, agrégats uniquement, copie supprimée.
 - Impact sur les données des joueurs : **aucun** (aucune écriture en production, aucun déploiement).
