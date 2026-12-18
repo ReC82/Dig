@@ -745,7 +745,7 @@ function renderBlock() {
 
   // Rune active (#144) : ce bloc sera transformé (prévision) + compteur sous le bloc
   _renderRuneHud();
-  // Bombes (#146) : bouton sous le bloc (stock > 0) et panneau d'utilisation
+  // Bombes (#146) : icône ronde à côté du bloc (maintien 3 s ; grisée sans bombe compatible)
   _renderBombHud();
 
   // HP
@@ -6318,9 +6318,6 @@ function renderSettings() {
       ${DigFestive.snowSeason() ? `<label class="settings-toggle"><input type="checkbox" id="opt-snow"${DigFestive.snowAllowed() ? ' checked' : ''}>
         <span>${t('festive.snow_label')}</span></label>
       <p class="settings-hint">${t('festive.snow_hint')}</p>` : ''}
-      ${_account && typeof DigBombs !== 'undefined' && DigBombs.isOpen() ? `<label class="settings-toggle"><input type="checkbox" id="opt-bomb-confirm"${DigBombs.confirmEnabled() ? ' checked' : ''}>
-        <span>💣 ${escapeHtml(DigBombs.tr('set_confirm'))}</span></label>
-      <p class="settings-hint">${escapeHtml(DigBombs.tr('set_confirm_hint'))}</p>` : ''}
     </div>
     ${DigAudio.settingsSectionHtml(t)}
     ${DigBeta.settingsSectionHtml()}
@@ -6343,14 +6340,6 @@ function renderSettings() {
   });
   // Neige de décembre (#103) : réglage de cet appareil, indépendant des sons
   document.getElementById('opt-snow')?.addEventListener('change', e => DigFestive.setSnowAllowed(e.target.checked));
-  // Bombes (#146) : confirmation avant explosion — préférence du COMPTE (serveur), réactivable ici après « Ne plus me demander »
-  document.getElementById('opt-bomb-confirm')?.addEventListener('change', async e => {
-    const box = e.target, want = box.checked;
-    box.disabled = true;
-    const ok = await DigBombs.setConfirm(want);
-    box.disabled = false;
-    if (!ok) { box.checked = !want; showAchievement('⚠️', DigBombs.tr('pref_err'), 'warning'); }
-  });
   // Sons de pioche et musique (#97) : deux réglages indépendants de cet appareil, éteints par défaut
   DigAudio.bindSettings(container);
   _refreshNotifHistory();
@@ -7082,7 +7071,12 @@ function _renderBombShop(container) {
     const link = container.querySelector('#shop-cat-bombs'); if (link) link.hidden = false;
     DigBombs.render(container.querySelector('#shop-bombs'), { api: _apiFetch, buyer: _buyBomb, user: _useBomb, coins: () => GameState.coinsCents,
       onChange: _renderBombHud, openShop: _openBombShop }).then(() => {
-      if (_bombShopFocus) { _bombShopFocus = false; document.getElementById('shop-bombs-anchor')?.scrollIntoView({ block: 'start' }); }
+      if (!_bombShopFocus) return;
+      _bombShopFocus = false;
+      // Icône grisée (#146) : formulaire d'achat ouvert sur la bombe compatible la moins puissante → amené à l'écran
+      const form = document.querySelector('#shop-bombs .matshop-form');
+      if (form) form.closest('li')?.previousElementSibling?.scrollIntoView({ block: 'start' });
+      else document.getElementById('shop-bombs-anchor')?.scrollIntoView({ block: 'start' });
     });
   });
 }
@@ -7196,28 +7190,26 @@ function _bombResume() {
 }
 
 /**
- * Icône 💣 à côté du bloc (retour de recette du 17/12) : seulement si une bombe en stock est COMPATIBLE avec le bloc
- * affiché, avec la quantité compatible ; un geste = explosion (confirmation tant que le joueur ne l'a pas désactivée).
+ * Icône ronde 💣 à côté du bloc (décision du propriétaire du 17/12 23:38) : toujours visible quand les bombes sont
+ * ouvertes au compte ; quantité de la bombe compatible la moins puissante ; explosion après un maintien de 3 s ;
+ * grisée sans stock compatible (un toucher ouvre la Boutique sur la bombe compatible).
  */
 function _renderBombHud() {
   if (typeof DigBombs === 'undefined') return;
   const btn = document.getElementById('bomb-quick');
-  const pop = document.getElementById('bomb-pop');
   if (!btn) return;
-  DigBombs.renderQuick(btn, pop, Blocks.current);
+  DigBombs.renderQuick(btn, Blocks.current);
   _placeBombQuick();
 }
 
-/** Place l'icône à gauche du bloc (centrée verticalement) et la petite fenêtre juste sous le bloc. */
+/** Place l'icône à gauche du bloc (centrée verticalement). */
 function _placeBombQuick() {
   const btn = document.getElementById('bomb-quick');
-  const pop = document.getElementById('bomb-pop');
   if (!btn || btn.hidden || !elBlock) return;
   const bw = btn.offsetWidth || 48, bh = btn.offsetHeight || 48;
-  const left = Math.max(2, elBlock.offsetLeft - bw - 12);
+  const left = Math.max(6, elBlock.offsetLeft - bw - 14);
   btn.style.left = `${left}px`;
   btn.style.top = `${Math.round(elBlock.offsetTop + (elBlock.offsetHeight - bh) / 2)}px`;
-  if (pop && !pop.hidden) pop.style.top = `${Math.round(elBlock.offsetTop + elBlock.offsetHeight + 8)}px`;
 }
 
 // ── Runes de transmutation (#144) ───────────────────────────────────────────────

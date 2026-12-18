@@ -1,8 +1,8 @@
 /**
  * bombs.js — Bombes spécialisées (#146, GO du propriétaire du 17/12/2026).
  *
- * Rayon « 💣 Bombes » de la Boutique (acheter : quantité, total, CONFIRMATION) et bouton sous le bloc (utiliser :
- * CONFIRMATION). Une bombe détruit d'un coup le bloc affiché s'il est compatible (liste de matériaux par bombe, réglée
+ * Rayon « 💣 Bombes » de la Boutique (acheter : quantité, total, CONFIRMATION) et icône ronde à côté du bloc (utiliser :
+ * MAINTIEN de 3 secondes, décision du 17/12 23:38 ; grisée sans stock compatible → Boutique). Une bombe détruit d'un coup le bloc affiché s'il est compatible (liste de matériaux par bombe, réglée
  * par le serveur) : le joueur reçoit le matériau du bloc et descend d'un mètre, SANS pièces ; le bloc n'est jamais
  * compté comme manuel. C'est le SERVEUR qui vérifie et débite ; ce module affiche et transmet. Pas de revente ni
  * d'échange de bombes.
@@ -11,9 +11,8 @@ const DigBombs = (() => {
   'use strict';
   const TXT = {
     fr: {
-      quick_aria: 'Bombe : {n} utilisable(s) sur {m}', choose_title: 'Quelle bombe pour {m} ?', choose_body: 'Le bloc est détruit tout de suite : tu reçois 1 {m} et tu descends d\'un mètre, sans pièces.',
-      dont_ask: 'Ne plus me demander de confirmer', pref_err: 'Préférence non enregistrée : réessaie plus tard.',
-      set_confirm: 'Bombes : demander une confirmation avant chaque explosion', set_confirm_hint: 'Décoche pour faire exploser d\'un seul geste avec l\'icône à côté du bloc. Réglage de ton compte.',
+      hold_aria: '{b} ×{n} : maintiens 3 secondes pour faire exploser {m}', hold_hint: 'Maintiens 3 s', hold_cancel: 'Explosion annulée : rien n\'a été débité.',
+      off_aria: 'Aucune bombe en stock pour {m} : ouvrir la boutique des bombes', off_none: 'Les bombes ne servent pas sur ce bloc : ouvrir la boutique des bombes',
       title: 'Bombes', intro: 'Une bombe détruit d\'un coup le bloc affiché, quels que soient ses PV, s\'il fait partie de ses matériaux. Tu reçois le matériau du bloc et tu descends d\'un mètre, sans pièces. Le bloc ne compte pas comme cassé à la main. Pas de revente ni d\'échange.',
       intro_short: 'Une bombe détruit d\'un coup le bloc qui te résiste, s\'il fait partie de ses matériaux.',
       test: 'Bombes de TEST : aucune pièce débitée, le bloc n\'est pas vraiment détruit.', price: 'Prix', owned: 'Tu en as {n}', destroys: 'Détruit : {list}',
@@ -21,9 +20,6 @@ const DigBombs = (() => {
       sending: 'Envoi…', coins: 'pièces', ok: 'Acheté : {q} × {b} pour {c} pièces.', ok_test: 'Achat de TEST : {q} × {b} (aurait coûté {c} pièces).',
       poor: 'Pièces insuffisantes pour cette quantité.', history: 'Mes derniers achats', empty: 'Aucune bombe disponible pour l\'instant.', loading: 'Chargement…',
       load_err: 'Impossible de charger les bombes.',
-      use: 'Faire exploser',
-      use_title: 'Faire exploser {m} avec {b} ?',
-      use_body: 'Le bloc est détruit tout de suite : tu reçois 1 {m} et tu descends d\'un mètre, sans pièces. Il te restera {r} {b}.',
       used: 'BOUM ! {m} détruit par {b}.', used_test: 'Explosion de TEST : {m} aurait été détruit (bloc conservé).',
       resumed: 'Explosion reprise : {m} détruit par ta bombe.',
       err: 'L\'action a échoué.', e_net: 'Réseau indisponible : réessaie, rien ne sera débité deux fois.', e_price_changed: 'Le prix vient de changer : vérifie-le et confirme à nouveau.',
@@ -34,9 +30,8 @@ const DigBombs = (() => {
       e_antibot_hold: 'Vérification en cours : les bombes attendent.', e_busy: 'Attends la fin de l\'action en cours.',
     },
     en: {
-      quick_aria: 'Bomb: {n} usable on {m}', choose_title: 'Which bomb for {m}?', choose_body: 'The block is destroyed right away: you get 1 {m} and go one metre down, without coins.',
-      dont_ask: 'Don\'t ask me to confirm again', pref_err: 'Preference not saved: try again later.',
-      set_confirm: 'Bombs: ask for confirmation before each blast', set_confirm_hint: 'Untick to blow up in one tap with the icon next to the block. Setting saved on your account.',
+      hold_aria: '{b} ×{n}: hold 3 seconds to blow up {m}', hold_hint: 'Hold 3 s', hold_cancel: 'Blast cancelled: nothing was charged.',
+      off_aria: 'No bomb in stock for {m}: open the bomb shop', off_none: 'Bombs don\'t work on this block: open the bomb shop',
       title: 'Bombs', intro: 'A bomb destroys the block on screen in one go, whatever its HP, if it is one of its materials. You get the block\'s material and go one metre down, without coins. The block doesn\'t count as broken by hand. Bombs can\'t be resold or traded.',
       intro_short: 'A bomb blows up the block that resists you in one go, if it is one of its materials.',
       test: 'TEST bombs: no coins taken, the block isn\'t really destroyed.', price: 'Price', owned: 'You have {n}', destroys: 'Destroys: {list}',
@@ -44,9 +39,6 @@ const DigBombs = (() => {
       sending: 'Sending…', coins: 'coins', ok: 'Bought: {q} × {b} for {c} coins.', ok_test: 'TEST purchase: {q} × {b} (would have cost {c} coins).',
       poor: 'Not enough coins for this quantity.', history: 'My latest purchases', empty: 'No bombs available right now.', loading: 'Loading…',
       load_err: 'Couldn\'t load the bombs.',
-      use: 'Blow it up',
-      use_title: 'Blow up {m} with {b}?',
-      use_body: 'The block is destroyed right away: you get 1 {m} and go one metre down, without coins. You\'ll have {r} {b} left.',
       used: 'BOOM! {m} destroyed by {b}.', used_test: 'TEST blast: {m} would have been destroyed (block kept).',
       resumed: 'Blast resumed: {m} destroyed by your bomb.',
       err: 'The action failed.', e_net: 'Network unavailable: try again, nothing will be charged twice.', e_price_changed: 'The price just changed: check it and confirm again.',
@@ -57,9 +49,8 @@ const DigBombs = (() => {
       e_antibot_hold: 'Check in progress: bombs are on hold.', e_busy: 'Wait for the current action to finish.',
     },
     nl: {
-      quick_aria: 'Bom: {n} bruikbaar op {m}', choose_title: 'Welke bom voor {m}?', choose_body: 'Het blok wordt meteen vernietigd: je krijgt 1 {m} en zakt één meter, zonder munten.',
-      dont_ask: 'Niet meer om bevestiging vragen', pref_err: 'Voorkeur niet opgeslagen: probeer later opnieuw.',
-      set_confirm: 'Bommen: om bevestiging vragen voor elke ontploffing', set_confirm_hint: 'Vink uit om met één tik op het icoon naast het blok op te blazen. Instelling van je account.',
+      hold_aria: '{b} ×{n}: houd 3 seconden ingedrukt om {m} op te blazen', hold_hint: 'Houd 3 s', hold_cancel: 'Ontploffing geannuleerd: er is niets afgeschreven.',
+      off_aria: 'Geen bom op voorraad voor {m}: open de bommenwinkel', off_none: 'Bommen werken niet op dit blok: open de bommenwinkel',
       title: 'Bommen', intro: 'Een bom vernietigt het getoonde blok in één keer, hoeveel HP het ook heeft, als het bij zijn materialen hoort. Je krijgt het materiaal van het blok en zakt één meter, zonder munten. Het blok telt niet als met de hand gebroken. Bommen kun je niet verkopen of ruilen.',
       intro_short: 'Een bom blaast het blok dat je tegenhoudt in één keer op, als het bij zijn materialen hoort.',
       test: 'TEST-bommen: er worden geen munten afgeschreven, het blok wordt niet echt vernietigd.', price: 'Prijs', owned: 'Je hebt er {n}', destroys: 'Vernietigt: {list}',
@@ -67,9 +58,6 @@ const DigBombs = (() => {
       sending: 'Verzenden…', coins: 'munten', ok: 'Gekocht: {q} × {b} voor {c} munten.', ok_test: 'TEST-aankoop: {q} × {b} (zou {c} munten kosten).',
       poor: 'Niet genoeg munten voor dit aantal.', history: 'Mijn laatste aankopen', empty: 'Momenteel geen bommen beschikbaar.', loading: 'Laden…',
       load_err: 'Bommen konden niet geladen worden.',
-      use: 'Opblazen',
-      use_title: '{m} opblazen met {b}?',
-      use_body: 'Het blok wordt meteen vernietigd: je krijgt 1 {m} en zakt één meter, zonder munten. Je houdt nog {r} {b} over.',
       used: 'BOEM! {m} vernietigd door {b}.', used_test: 'TEST-ontploffing: {m} zou vernietigd zijn (blok blijft).',
       resumed: 'Ontploffing hervat: {m} vernietigd door je bom.',
       err: 'De actie is mislukt.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw, niets wordt dubbel afgeschreven.', e_price_changed: 'De prijs is net veranderd: controleer en bevestig opnieuw.',
@@ -80,9 +68,8 @@ const DigBombs = (() => {
       e_antibot_hold: 'Controle bezig: bommen wachten.', e_busy: 'Wacht tot de huidige actie klaar is.',
     },
     es: {
-      quick_aria: 'Bomba: {n} utilizable(s) en {m}', choose_title: '¿Qué bomba para {m}?', choose_body: 'El bloque se destruye al instante: recibes 1 {m} y bajas un metro, sin monedas.',
-      dont_ask: 'No volver a pedirme confirmación', pref_err: 'Preferencia no guardada: inténtalo más tarde.',
-      set_confirm: 'Bombas: pedir confirmación antes de cada explosión', set_confirm_hint: 'Desmarca para hacer explotar con un solo toque en el icono junto al bloque. Ajuste de tu cuenta.',
+      hold_aria: '{b} ×{n}: mantén 3 segundos para hacer explotar {m}', hold_hint: 'Mantén 3 s', hold_cancel: 'Explosión cancelada: no se ha cobrado nada.',
+      off_aria: 'No tienes bombas para {m}: abrir la tienda de bombas', off_none: 'Las bombas no sirven en este bloque: abrir la tienda de bombas',
       title: 'Bombas', intro: 'Una bomba destruye de golpe el bloque en pantalla, tenga los PV que tenga, si es uno de sus materiales. Recibes el material del bloque y bajas un metro, sin monedas. El bloque no cuenta como roto a mano. Las bombas no se revenden ni se intercambian.',
       intro_short: 'Una bomba hace saltar de golpe el bloque que se te resiste, si es uno de sus materiales.',
       test: 'Bombas de PRUEBA: no se cobra ninguna moneda, el bloque no se destruye de verdad.', price: 'Precio', owned: 'Tienes {n}', destroys: 'Destruye: {list}',
@@ -90,9 +77,6 @@ const DigBombs = (() => {
       sending: 'Enviando…', coins: 'monedas', ok: 'Comprado: {q} × {b} por {c} monedas.', ok_test: 'Compra de PRUEBA: {q} × {b} (habría costado {c} monedas).',
       poor: 'Monedas insuficientes para esta cantidad.', history: 'Mis últimas compras', empty: 'No hay bombas disponibles por ahora.', loading: 'Cargando…',
       load_err: 'No se pudieron cargar las bombas.',
-      use: 'Hacerlo explotar',
-      use_title: '¿Hacer explotar {m} con {b}?',
-      use_body: 'El bloque se destruye al instante: recibes 1 {m} y bajas un metro, sin monedas. Te quedarán {r} {b}.',
       used: '¡BUM! {m} destruido por {b}.', used_test: 'Explosión de PRUEBA: {m} habría sido destruido (bloque conservado).',
       resumed: 'Explosión retomada: {m} destruido por tu bomba.',
       err: 'La acción ha fallado.', e_net: 'Red no disponible: vuelve a intentarlo, nada se cobrará dos veces.', e_price_changed: 'El precio acaba de cambiar: revísalo y confirma de nuevo.',
@@ -160,150 +144,199 @@ const DigBombs = (() => {
     _changed();
   }
 
-  // ── Icône à côté du bloc : action directe (retour de recette du 17/12) ─────────
-  // Visible seulement s'il existe au moins une bombe COMPATIBLE avec le bloc affiché ; affiche l'icône de la bombe et
-  // la quantité compatible. Un seul type compatible + confirmation désactivée → explosion directe. Sinon : petite
-  // fenêtre (confirmation avec « Ne plus me demander de confirmer », et/ou choix compact de la bombe).
-  let quickOpen = false, quick = null, lastBlock = null, quickBtn = null, quickPop = null;
-  const confirmOn = () => !(data && data.prefs && data.prefs.confirm === false);
-  /** Bombes en stock compatibles avec ce bloc (ordre du barème : la moins chère d'abord). */
+  // ── Icône à côté du bloc : maintien de 3 secondes (décision du propriétaire du 17/12 23:38) ─────────────────────
+  // Toujours visible (bombes ouvertes à ce compte) : icône et quantité de la bombe choisie AUTOMATIQUEMENT, la moins
+  // puissante compatible en stock (premier rang du barème). Grisée sans stock compatible : un toucher ouvre la Boutique
+  // sur la bombe compatible la moins puissante. Avec stock : explosion seulement après un MAINTIEN continu de 3 s
+  // (souris, toucher, Espace/Entrée) avec un anneau de progression ; relâcher avant, sortir de l'icône, changement de
+  // bloc ou perte du focus annulent sans rien débiter. Une seule explosion par maintien, aucune répétition, aucun menu
+  // ni confirmation. Le serveur vérifie toujours le bloc, la compatibilité et débite de façon atomique et idempotente.
+  const HOLD_MS = 3000;
+  const RING_C = 2 * Math.PI * 27;
+  let quick = null, lastBlock = null, quickBtn = null, parts = null, hold = null, keyHeld = false, holdEndAt = 0, hintTimer = 0, globalWired = false;
+  /** Bombes en stock compatibles avec ce bloc, dans l'ordre du barème (la moins puissante d'abord). */
   function usable(block) {
-    if (allowed !== true || !data || !block || !(Number(block.hp) > 0)) return [];
+    if (allowed !== true || !data || !block) return [];
     return data.items.filter(b => b.owned > 0 && compatible(b, block));
   }
-  function _closeQuick() { quickOpen = false; if (quick && !quick.busy) quick.dontAsk = false; _changed(); }
+  /** Bombe utilisée par le maintien : la moins puissante compatible en stock (choix automatique documenté). */
+  const pick = block => usable(block)[0] || null;
+  /** Bombe à proposer en Boutique : la moins puissante compatible en vente (null : aucune bombe pour ce bloc). */
+  function shopTarget(block) {
+    if (!data || !block) return null;
+    return data.items.find(b => b.enabled && compatible(b, block)) || data.items.find(b => compatible(b, block)) || null;
+  }
+  const _busy = () => !!(quick && quick.busy);
 
-  function renderQuick(btn, pop, block) {
+  function _wire() {
+    if (parts && parts.btn === quickBtn) return;
+    const b = quickBtn;
+    b.textContent = '';
+    b.removeAttribute('aria-expanded'); b.removeAttribute('aria-controls');
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'bomb-quick-ring'); svg.setAttribute('viewBox', '0 0 58 58'); svg.setAttribute('aria-hidden', 'true');
+    const track = document.createElementNS(ns, 'circle'); track.setAttribute('class', 'bomb-ring-track');
+    const arc = document.createElementNS(ns, 'circle'); arc.setAttribute('class', 'bomb-ring-arc');
+    for (const c of [track, arc]) { c.setAttribute('cx', '29'); c.setAttribute('cy', '29'); c.setAttribute('r', '27'); }
+    arc.style.strokeDasharray = String(RING_C); arc.style.strokeDashoffset = String(RING_C);
+    svg.append(track, arc);
+    const ico = el('span', 'bomb-quick-ico', '💣'); ico.setAttribute('aria-hidden', 'true');
+    const qty = el('span', 'bomb-quick-n', ''); qty.setAttribute('aria-hidden', 'true');
+    const hint = el('span', 'bomb-quick-hint', ''); hint.setAttribute('role', 'status'); hint.setAttribute('aria-live', 'polite'); hint.hidden = true;
+    b.append(svg, ico, qty, hint);
+    parts = { btn: b, arc, ico, qty, hint };
+    b.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (hold || !_canHold()) return;                 // grisée : le « click » ouvre la Boutique
+      e.preventDefault();
+      try { b.setPointerCapture(e.pointerId); } catch (_) {}
+      _startHold('pointer', e.pointerId);
+    });
+    b.addEventListener('pointermove', e => { if (hold && hold.pointerId === e.pointerId && !_inside(e)) _cancelHold(true); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, e => { if (hold && hold.pointerId === e.pointerId) _cancelHold(true); });
+    b.addEventListener('contextmenu', e => e.preventDefault());   // appui long mobile : pas de menu du navigateur
+    b.addEventListener('keydown', e => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();                                // pas de « clic » clavier : seul le maintien compte
+      if (e.repeat || keyHeld) return;
+      keyHeld = true;
+      if (_canHold()) _startHold('key', null);
+      else if (!_busy()) _openShopFor();
+    });
+    b.addEventListener('keyup', e => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      keyHeld = false;
+      if (hold && hold.kind === 'key') _cancelHold(true);
+    });
+    b.addEventListener('blur', () => { keyHeld = false; _cancelHold(false); });
+    b.addEventListener('click', e => {
+      e.preventDefault();
+      if (_busy()) return;
+      if (b.classList.contains('is-off')) { _openShopFor(); return; }
+      if (!hold && Date.now() - holdEndAt > 700) _showHint(tr('hold_hint'));   // clic court (lecteur d'écran…) : rappel
+    });
+    if (!globalWired && typeof window !== 'undefined') {
+      globalWired = true;
+      window.addEventListener('blur', () => _cancelHold(false));
+      document.addEventListener('visibilitychange', () => { if (document.hidden) _cancelHold(false); });
+    }
+  }
+  function _inside(e) {
+    const r = quickBtn.getBoundingClientRect(), m = 10;
+    return e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m;
+  }
+  function _canHold() {
+    const block = lastBlock;
+    return !!quickBtn && !quickBtn.hidden && !_busy() && !!block && Number(block.hp) > 0 && !!pick(block);
+  }
+  function _setRing(p) {
+    if (!parts) return;
+    parts.arc.style.strokeDashoffset = String(RING_C * (1 - p));
+    quickBtn.style.setProperty('--hold', String(p));
+  }
+  function _startHold(kind, pointerId) {
+    const b = pick(lastBlock);
+    if (!b) return;
+    _hideHint();
+    hold = { kind, pointerId, seq: lastBlock.seq, depth: lastBlock.depth, item: b.item, t0: Date.now(), timer: 0, raf: 0 };
+    quickBtn.classList.add('is-holding');
+    hold.timer = setTimeout(_holdDone, HOLD_MS);
+    const tick = () => {
+      if (!hold) return;
+      const p = Math.min(1, (Date.now() - hold.t0) / HOLD_MS);
+      _setRing(p);
+      if (p < 1 && typeof requestAnimationFrame === 'function') hold.raf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  function _clearHold() {
+    if (!hold) return null;
+    const h = hold;
+    hold = null;
+    clearTimeout(h.timer);
+    if (h.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(h.raf);
+    holdEndAt = Date.now();
+    if (quickBtn) quickBtn.classList.remove('is-holding');
+    _setRing(0);
+    return h;
+  }
+  /** Maintien interrompu avant 3 s : rien n'est envoyé, rien n'est débité. */
+  function _cancelHold(visible) {
+    const h = _clearHold();
+    if (!h || !visible) return;
+    _showHint(Date.now() - h.t0 < 600 ? tr('hold_hint') : tr('hold_cancel'));
+  }
+  /** 3 s atteintes : UNE explosion, si le bloc, la bombe et le stock n'ont pas changé pendant le maintien. */
+  function _holdDone() {
+    const h = _clearHold();
+    if (!h) return;
+    const block = lastBlock, b = byId(h.item);
+    if (!block || block.seq !== h.seq || block.depth !== h.depth || !(Number(block.hp) > 0) || !b || !(b.owned > 0) || !compatible(b, block)) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    _fire(b);
+  }
+  function _showHint(text) {
+    if (!parts) return;
+    clearTimeout(hintTimer);
+    parts.hint.textContent = text;
+    parts.hint.hidden = false;
+    hintTimer = setTimeout(_hideHint, 2200);
+  }
+  function _hideHint() { clearTimeout(hintTimer); if (parts) { parts.hint.hidden = true; parts.hint.textContent = ''; } }
+  /** Icône grisée : Boutique → Bombes, formulaire d'achat ouvert sur la bombe compatible la moins puissante (si elle existe). */
+  function _openShopFor() {
+    const t = shopTarget(lastBlock);
+    pending = t && t.enabled ? { item: t.item, qty: 1 } : null;
+    flash = null;
+    if (openShop) openShop(t ? t.item : null);
+  }
+
+  function renderQuick(btn, block) {
     if (btn) quickBtn = btn;
-    if (pop) quickPop = pop;
     lastBlock = block || null;
     if (!quickBtn) return;
-    if (!quickBtn._bombBound) {
-      quickBtn._bombBound = true;
-      quickBtn.addEventListener('click', () => _onQuick());
-    }
-    if (quickPop && !quickPop._bombBound) {
-      quickPop._bombBound = true;
-      quickPop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); _closeQuick(); try { quickBtn.focus(); } catch (_) {} } });
-    }
-    const list = usable(block);
-    const busy = !!(quick && quick.busy);
-    if (!busy && quick && block && quick.seq !== block.seq) { quick = null; quickOpen = false; }   // autre bloc : nouvelle clé, nouvelle confirmation
-    if (!list.length && !busy) { quickBtn.hidden = true; quickOpen = false; if (quickPop) { quickPop.hidden = true; quickPop.textContent = ''; } return; }
-    const n = list.reduce((s, b) => s + b.owned, 0);
+    _wire();
+    if (hold && (!block || block.seq !== hold.seq || block.depth !== hold.depth)) _cancelHold(false);   // autre bloc : annulé sans débit
+    if (quick && !quick.busy && (!block || quick.seq !== block.seq)) quick = null;
+    if (allowed !== true || !data || !block) { _cancelHold(false); quickBtn.hidden = true; return; }
+    const busy = _busy();
+    const b = busy ? (byId(quick.item) || pick(block)) : pick(block);
+    if (hold && (!b || b.item !== hold.item)) _cancelHold(false);
     const mName = matName(_blockId(block));
     quickBtn.hidden = false;
-    quickBtn.disabled = busy;
-    quickBtn.textContent = '';
-    const ico = el('span', 'bomb-quick-ico', (list[0] && list[0].icon) || '💣'); ico.setAttribute('aria-hidden', 'true');
-    const qty = el('span', 'bomb-quick-n', num(n)); qty.setAttribute('aria-hidden', 'true');
-    quickBtn.append(ico, qty);
+    quickBtn.classList.toggle('is-off', !b);
     quickBtn.classList.toggle('is-busy', busy);
-    quickBtn.setAttribute('aria-label', tr('quick_aria', { n: num(n), m: mName }));
-    quickBtn.title = tr('quick_aria', { n: num(n), m: mName });
-    quickBtn.setAttribute('aria-expanded', String(quickOpen));
-    if (quickPop) _renderPop(list, block, mName);
+    quickBtn.setAttribute('aria-disabled', String(busy));
+    parts.ico.textContent = (b && b.icon) || '💣';
+    parts.qty.hidden = !b;
+    parts.qty.textContent = b ? num(b.owned) : '';
+    const label = b ? tr('hold_aria', { b: name(b), n: num(b.owned), m: mName })
+      : (shopTarget(block) ? tr('off_aria', { m: mName }) : tr('off_none'));
+    quickBtn.setAttribute('aria-label', label);
+    quickBtn.title = label;
+    quickBtn.dataset.item = b ? b.item : '';
   }
-
-  function _renderPop(list, block, mName) {
-    const pop = quickPop;
-    if (!quickOpen || !list.length) { pop.hidden = true; pop.textContent = ''; return; }
-    const hadFocus = pop.contains(document.activeElement);
-    pop.hidden = false;
-    pop.textContent = '';
-    const ask = confirmOn();
-    const one = list.length === 1;
-    const busy = !!(quick && quick.busy);
-    pop.setAttribute('role', 'dialog');
-    pop.setAttribute('aria-label', one ? tr('use_title', { m: mName, b: name(list[0]) }) : tr('choose_title', { m: mName }));
-    pop.appendChild(el('p', 'bomb-pop-title', one ? tr('use_title', { m: mName, b: name(list[0]) }) : tr('choose_title', { m: mName })));
-    if (data.sandbox) pop.appendChild(el('p', 'bomb-pop-note', tr('test')));
-    if (ask) pop.appendChild(el('p', 'bomb-pop-note', one ? tr('use_body', { m: mName, b: name(list[0]), r: num(Math.max(0, list[0].owned - 1)) }) : tr('choose_body', { m: mName })));
-    const acts = el('div', 'bomb-pop-actions');
-    if (one) {
-      const yes = el('button', 'btn btn-primary bomb-fire', busy ? tr('sending') : `${list[0].icon} ${tr('use')}`); yes.type = 'button';
-      yes.disabled = busy;
-      yes.addEventListener('click', () => _fire(list[0]));
-      acts.appendChild(yes);
-    } else {
-      for (const b of list) {
-        const c = el('button', 'btn bomb-choice', ''); c.type = 'button';
-        c.append(el('span', 'bomb-choice-ico', b.icon), el('span', 'bomb-choice-name', name(b)), el('span', 'bomb-choice-n', `×${num(b.owned)}`));
-        c.setAttribute('aria-label', `${tr('use')} — ${name(b)} (${tr('owned', { n: num(b.owned) })})`);
-        c.disabled = busy;
-        if (busy && quick.item === b.item) c.classList.add('is-busy');
-        c.addEventListener('click', () => _fire(b));
-        acts.appendChild(c);
-      }
-    }
-    const no = el('button', 'btn bomb-cancel', tr('cancel')); no.type = 'button';
-    no.disabled = busy;
-    no.addEventListener('click', () => { _closeQuick(); try { quickBtn.focus(); } catch (_) {} });
-    acts.appendChild(no);
-    if (ask) {
-      const lab = el('label', 'bomb-dont-ask');
-      const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!(quick && quick.dontAsk); cb.disabled = busy;
-      cb.addEventListener('change', () => { if (quick) quick.dontAsk = cb.checked; });
-      lab.append(cb, el('span', null, tr('dont_ask')));
-      pop.appendChild(lab);
-    }
-    pop.appendChild(acts);
-    if (quick && quick.msg) pop.appendChild(el('p', 'mon-msg bomb-pop-msg', quick.msg));
-    if (!hadFocus && quick && quick.focus) { quick.focus = false; const f = pop.querySelector('button:not([disabled])'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {} }
-  }
-
-  function _onQuick() {
-    const block = lastBlock;
-    const list = usable(block);
-    if (!list.length || (quick && quick.busy)) return;
-    if (list.length === 1 && !confirmOn()) { _fire(list[0]); return; }   // action directe
-    if (quickOpen) { _closeQuick(); return; }
-    if (!quick || quick.seq !== block.seq) quick = { seq: block.seq, depth: block.depth };
-    quick.dontAsk = false; quick.msg = null; quick.focus = true;
-    quickOpen = true;
-    _changed();
-  }
-
-  /** Préférence de confirmation du compte (serveur) ; locale immédiatement, rétablie si le serveur refuse. */
-  async function setConfirm(on) {
-    const want = !!on;
-    if (!data) return false;
-    const before = confirmOn();
-    data.prefs = { ...(data.prefs || {}), confirm: want };
-    let r = null;
-    try { r = api ? await api('PUT', '/api/bombs/prefs', { confirm: want }) : null; } catch (_) { r = null; }
-    if (r && r.ok && r.data && r.data.prefs) { data.prefs = r.data.prefs; _changed(); return true; }
-    data.prefs = { ...(data.prefs || {}), confirm: before };
-    _changed();
-    return false;
-  }
-  const confirmEnabled = () => confirmOn();
 
   async function _fire(b) {
     const block = lastBlock;
-    if (!user || !block || (quick && quick.busy)) return;
-    if (!quick || quick.seq !== block.seq) quick = { seq: block.seq, depth: block.depth };
-    if (quick.item !== b.item) { quick.item = b.item; quick.requestId = null; }
-    if (!quick.requestId) quick.requestId = _reqId();
-    const viaPop = quickOpen;
-    if (viaPop && quick.dontAsk && confirmOn()) {
-      setConfirm(false).then(ok => { if (!ok && notify) notify('⚠️', tr('pref_err'), 'warning'); });
-    }
-    quick.busy = true; quick.msg = null; _changed();
+    if (!user || !block || _busy()) return;
+    if (!quick || quick.seq !== block.seq || quick.item !== b.item) quick = { seq: block.seq, depth: block.depth, item: b.item };
+    if (!quick.requestId) quick.requestId = _reqId();    // réseau coupé : même clé à la tentative suivante (jamais deux débits)
+    quick.busy = true; _changed();
     let r = { ok: false, status: 0, data: null };
     try { r = await user({ item: b.item, requestId: quick.requestId, seq: quick.seq, depth: quick.depth }); } catch (_) {}
     if (r && r.ok) {
-      quick = null; quickOpen = false;
+      quick = null;
       noteUsed(b.item, r.data && r.data.owned);
       load().catch(() => {});
       return;
     }
-    if (r && r.handled) { quick = null; quickOpen = false; _changed(); return; }
+    if (r && r.handled) { quick = null; _changed(); return; }
     if (!quick) return;
     quick.busy = false;
-    const msg = _errMsg(r);
-    if (r && r.status) quick.requestId = null;     // refus définitif : nouvelle clé à la prochaine tentative (réseau : même clé)
-    if (quickOpen) quick.msg = msg; else if (notify) notify('💣', msg, 'warning');
+    if (r && r.status) quick.requestId = null;           // refus définitif : nouvelle clé à la prochaine tentative
+    if (notify) notify('💣', _errMsg(r), 'warning');
     if (r && r.status === 409) await load();
     _changed();
   }
@@ -340,7 +373,8 @@ const DigBombs = (() => {
     const ul = el('ul', 'inv-list matshop-list');
     ul.setAttribute('aria-label', tr('title'));
     for (const it of data.items) {
-      const li = el('li', 'inv-row matshop-row bomb-shop-row');
+      const li = el('li', `inv-row matshop-row bomb-shop-row${pending && pending.item === it.item ? ' is-target' : ''}`);
+      li.dataset.item = it.item;
       const ico = el('span', 'mon-ico bomb-ico', it.icon || '💣');
       ico.setAttribute('aria-hidden', 'true');
       const info = el('span', 'matshop-info');
@@ -443,11 +477,11 @@ const DigBombs = (() => {
   }
 
   /** Déconnexion / changement de compte : tout est oublié (rechargé au prochain compte). */
-  function reset() { allowed = null; data = null; pending = null; flash = null; quickOpen = false; quick = null; _changed(); }
+  function reset() { _clearHold(); allowed = null; data = null; pending = null; flash = null; quick = null; _changed(); }
   const isOpen = () => allowed === true;
   const isSandbox = () => !!(data && data.sandbox);
 
-  return { setDeps, access, load, reset, render, renderQuick, usable, setConfirm, confirmEnabled, compatible, pendingUse, clearPending, noteUsed,
+  return { setDeps, access, load, reset, render, renderQuick, usable, pick, shopTarget, HOLD_MS, compatible, pendingUse, clearPending, noteUsed,
     isOpen, isSandbox, byId, name, matName, tr, _txt: TXT };
 })();
 if (typeof module !== 'undefined') module.exports = DigBombs;

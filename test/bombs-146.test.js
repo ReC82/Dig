@@ -344,10 +344,14 @@ test('interface : textes FR/EN/NL/ES complets, rayon Bombes, icône à côté du
   const fr = Object.keys(ui._txt.fr);
   for (const l of ['en', 'nl', 'es']) assert.deepStrictEqual(Object.keys(ui._txt[l]).sort(), fr.slice().sort(), l);
   const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
-  assert.ok(html.includes('js/bombs.js') && html.includes('id="bomb-quick"') && html.includes('id="bomb-pop"'));
-  assert.ok(!html.includes('id="bomb-hud"') && !html.includes('id="bomb-panel"'), 'recette 17/12 : plus de gros bouton ni de panneau sous le bloc');
-  for (const k of ['quick_aria', 'choose_title', 'dont_ask', 'set_confirm', 'set_confirm_hint']) assert.ok(ui._txt.fr[k] && ui._txt.es[k], k);
+  assert.ok(html.includes('js/bombs.js') && html.includes('id="bomb-quick"'));
+  assert.ok(!html.includes('id="bomb-hud"') && !html.includes('id="bomb-panel"') && !html.includes('id="bomb-pop"'),
+    'décision 17/12 23:38 : ni gros bouton, ni panneau, ni fenêtre de confirmation/choix');
+  for (const k of ['hold_aria', 'hold_hint', 'hold_cancel', 'off_aria', 'off_none']) assert.ok(ui._txt.fr[k] && ui._txt.en[k] && ui._txt.nl[k] && ui._txt.es[k], k);
+  for (const k of ['dont_ask', 'set_confirm', 'choose_title', 'use_title']) assert.ok(!ui._txt.fr[k], `texte de confirmation retiré : ${k}`);
+  assert.strictEqual(ui.HOLD_MS, 3000, 'maintien de 3 secondes');
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
+  assert.ok(!main.includes('opt-bomb-confirm'), 'plus de réglage de confirmation dans Paramètres');
   assert.ok(main.includes('shop-bombs-anchor') && main.includes('/api/bombs/use') && main.includes('function _bombDestroy'));
   // La destruction par bombe ne crédite ni pièces ni compteur manuel/Auto-Dig
   const fn = main.slice(main.indexOf('function _bombDestroy'), main.indexOf('function _bombResume'));
@@ -356,4 +360,24 @@ test('interface : textes FR/EN/NL/ES complets, rayon Bombes, icône à côté du
   assert.ok(adm.includes('id="bm-card"') && adm.includes('bombs-admin.js'));
   const cl = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/content/changelog/2026-12-17-bombes-specialisees.json'), 'utf8'));
   assert.strictEqual(cl.replacesSoon, 'bombes-specialisees');
+});
+
+test('interface : bombe choisie automatiquement (la moins puissante compatible) et cible Boutique quand rien en stock', async () => {
+  const ui = require('../public/js/bombs.js');
+  const items = [
+    { item: 'petard_terre', enabled: true, owned: 0, compat: ['terre', 'sable'] },
+    { item: 'bombe_roche', enabled: true, owned: 2, compat: ['pierre', 'quartz'] },
+    { item: 'charge_gemmes', enabled: true, owned: 1, compat: ['pierre', 'emeraude'] },
+    { item: 'bombe_x', enabled: false, owned: 0, compat: ['obsidienne'] },
+  ];
+  ui.reset();
+  await ui.access(async () => ({ ok: true, status: 200, data: { items, prefs: {} } }));
+  const blk = id => ({ type: { id }, hp: 10, seq: 1, depth: 5 });
+  assert.strictEqual(ui.pick(blk('pierre')).item, 'bombe_roche', 'pierre : roche (moins puissante) avant la charge à gemmes');
+  assert.strictEqual(ui.pick(blk('emeraude')).item, 'charge_gemmes', 'émeraude : seule la charge à gemmes');
+  assert.strictEqual(ui.pick(blk('terre')), null, 'terre : aucune en stock → icône grisée');
+  assert.strictEqual(ui.shopTarget(blk('terre')).item, 'petard_terre', 'grisée : Boutique sur le pétard');
+  assert.strictEqual(ui.shopTarget(blk('diamant')), null, 'aucune bombe pour ce bloc');
+  assert.strictEqual(ui.pick({ ...blk('pierre'), festiveId: 'f1' }), null, 'bloc festif exclu');
+  ui.reset();
 });

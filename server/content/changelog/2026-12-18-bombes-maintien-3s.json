@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-18-bombes-maintien-3s",
+  "ticket": 146,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "💣",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "Bombes : maintiens 3 secondes pour exploser",
+    "en": "Bombs: hold 3 seconds to blow up",
+    "nl": "Bommen: houd 3 seconden ingedrukt om op te blazen",
+    "es": "Bombas: mantén 3 segundos para explotar"
+  },
+  "summaries": {
+    "fr": "L'icône 💣 à côté du bloc montre la bombe la plus légère qui peut le détruire et sa quantité. Garde-la appuyée 3 secondes (doigt, clic ou Espace) : l'anneau se remplit et le bloc explose. Lâche avant : rien n'est utilisé. Grisée : aucune bombe adaptée, touche-la pour la Boutique.",
+    "en": "The 💣 icon next to the block shows the lightest bomb that can destroy it and how many you have. Hold it 3 seconds (finger, click or Space): the ring fills up and the block blows up. Let go early: nothing is used. Greyed out: no suitable bomb, tap it for the Shop.",
+    "nl": "Het 💣-icoon naast het blok toont de lichtste bom die het kan vernietigen en je aantal. Houd het 3 seconden ingedrukt (vinger, klik of spatie): de ring loopt vol en het blok ontploft. Eerder los: niets gebruikt. Grijs: geen geschikte bom, tik voor de Winkel.",
+    "es": "El icono 💣 junto al bloque muestra la bomba más ligera que puede destruirlo y cuántas tienes. Mantenlo 3 segundos (dedo, clic o Espacio): el anillo se llena y el bloque explota. Si sueltas antes, no se usa nada. Gris: ninguna bomba adecuada, tócalo para la Tienda."
+  }
+}

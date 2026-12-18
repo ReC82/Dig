@@ -147,10 +147,10 @@
         <div id="hp-text"></div>
         <!-- Runes de transmutation (#144) : effet actif (prévision, recalée par le serveur à chaque sauvegarde) -->
         <button id="rune-hud" type="button" class="rune-hud" hidden></button>
-        <!-- Bombes spécialisées (#146) : petite icône à côté du bloc, seulement si une bombe en stock est compatible
-             (quantité compatible) ; un geste = explosion, confirmation tant que le joueur ne l'a pas désactivée -->
-        <button id="bomb-quick" type="button" class="bomb-quick" aria-controls="bomb-pop" aria-expanded="false" hidden></button>
-        <div id="bomb-pop" class="bomb-pop" hidden></div>
+        <!-- Bombes spécialisées (#146, décision du 17/12 23:38) : icône ronde à côté du bloc, toujours visible quand les
+             bombes sont ouvertes ; quantité de la bombe compatible la moins puissante ; explosion après un MAINTIEN de
+             3 s (anneau de progression) ; grisée sans stock compatible → Boutique -->
+        <button id="bomb-quick" type="button" class="bomb-quick" hidden></button>
         <!-- Pioche à charges (#71) : affichée seulement si le serveur l'active pour ce joueur -->
         <div id="pick-charges" class="pick-charges" hidden>
           <div class="pick-charges-bar" aria-hidden="true"><div id="pick-charges-fill"></div></div>
