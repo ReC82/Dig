@@ -48,7 +48,7 @@ const PROD_SHOP = {
 };
 
 /** Prix réels des bombes (#146, bomb_settings vide = barème) et des runes (#144, courbe 4472 × √récompense × rareté). */
-const BOMB_PRICES = { petard_terre: 500, bombe_roche: 2_500, charge_minerai: 15_000, charge_gemmes: 60_000 };
+const BOMB_PRICES = { petard_terre: 5_000, bombe_roche: 25_000, charge_minerai: 150_000, charge_gemmes: 600_000 };   // ×10 le 18/12 (#146)
 const RUNE_PRICES = {
   commun:       { terre_meuble: 4_500, argile: 6_300, pierre: 10_000, gres: 13_000 },
   'peu-commun': { granite: 27_000, charbon: 31_000, minerai_fer: 47_000, quartz: 56_000, obsidienne: 42_000 },
@@ -193,7 +193,7 @@ const LOOT = {
              { kind: 'rune', tier: 'peu-commun', pct: 0.2 }, { kind: 'bomb', item: 'charge_gemmes', pct: 0.05 }],
   },
   shop: {
-    simple:  [{ kind: 'bomb', item: 'petard_terre', pct: 1 }, { kind: 'bomb', item: 'bombe_roche', pct: 0.2 }],
+    simple:  [{ kind: 'bomb', item: 'petard_terre', pct: 0.5 }, { kind: 'bomb', item: 'bombe_roche', pct: 0.1 }],   // ÷2 le 18/12 : bombes ×10 (#146), valeur < prix
     rare:    [{ kind: 'bomb', item: 'bombe_roche', pct: 1 }, { kind: 'bomb', item: 'charge_minerai', pct: 0.3 },
               { kind: 'rune', tier: 'commun', pct: 0.3 }],
     antique: [{ kind: 'bomb', item: 'charge_minerai', pct: 1 }, { kind: 'rune', tier: 'peu-commun', pct: 0.5 },
