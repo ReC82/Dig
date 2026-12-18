@@ -2,6 +2,10 @@
 
 Lien : https://github.com/ReC82/Dig/issues/136 · branche `feature/136-mon-village`
 
+## 0. État réel au 18/12/2026 14:00 (voir section 12)
+
+**Déployé en production (SHA `5183a98`, 18/12 13:54 Bruxelles) — en attente de recette.** Écran dédié par bâtiment **actif pour tous les inscrits** ; moteur de la maison évolutive (niveaux, travaux hors ligne, plafond d'extensions) **déployé mais INACTIF** (`levels_mode = off`) jusqu'à la validation du barème proposé (12.3). Forge : étude chiffrée (12.5), rien de codé.
+
 ## 1. État réel (17/12/2026)
 
 **Déployé en production (SHA `3209ada`, 17/12 16:08 Bruxelles) et ACTIVÉ pour tous les joueurs inscrits** (décision du propriétaire du 17/12 11:41, appliquée une fois au démarrage) — en attente de recette. Drapeau `village` : **public** ; inventaire : public. Barème **provisoire**, réglable dans le panel.
@@ -255,6 +259,19 @@ Le moteur commun (niveaux, travaux, recettes, durées, panel) sert tel quel ; il
 
 - Tests automatisés : `test/village-levels-136.test.js` (7 tests : table inactive par défaut, validations du panel, pilote, plafond avec parcelle déjà acquise conservée et refus sans débit, travaux conclus hors ligne une seule fois, conclusion par une action, ressources insuffisantes sans effet, niveau max, table raccourcie sans perte, chantiers simultanés, durée 0, migration idempotente) + `village-136` inchangé et vert ; `npm test` complet (résultats dans 12.7).
 - Navigateur (Chromium sans tête, serveur de test sur une base temporaire) : mobile 390×844 et PC 1280×900 → écran de la maison, amélioration (100 000 pièces débitées une fois, « Travaux en cours : niveau 2 dans 2 h 00 »), retour à la carte avec caméra/zoom identiques, parcelle refusée avec le bon message ; aucune erreur console.
+
+### 12.7 Déploiement
+
+- SHA `develop` = SHA déployé : **`5183a98`** (merge de `b6fe8a2`). Tests locaux : `npm test` 1672/1672 dans le worktree, puis 1672/1672 sur le SHA exact **sans fichier de clé IA** (`HOME` temporaire). GitHub Actions develop `5183a98` : **succès** (https://github.com/ReC82/Dig/actions/runs/50297593434).
+- Copie de la base de production démarrée avec le code (port 3122) : santé OK, empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` et tables du village **identiques** ; table `village_levels` ajoutée (5 lignes, maison `off`) ; le village existant reste niveau 1 sans chantier. Copie supprimée.
+- `scripts/deploy.sh` (script de la release) : sauvegarde vérifiée `~/backups/dig/dig-20261218-135453-pre-deploy-5183a98.sqlite`, santé + version OK. Après : les deux domaines → 200 et `1.0.0+5183a98`, `quick_check` ok, journal sans erreur, sauvegardes et classement identiques à la sauvegarde pré-déploiement, page chargée sans erreur JS (390×844 et 1280×900).
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 95ffd82` + redémarrage (les colonnes/tables ajoutées sont ignorées par l'ancien code).
+
+**Test à faire en jeu (5 min)** : 🏡 Village → touche ta maison → un écran plein s'ouvre (niveau, « Extensions : 1 (pas de limite pour l'instant) », « Évolutions de la maison : bientôt », bouton « Déplacer sur la carte ») → « ← Village » : la carte revient au même endroit et au même zoom. Sur PC : clic, puis Échap. Pour essayer l'évolution avant de l'ouvrir à tous : panel → Monuments → 🏡 Mon village → « Niveaux et travaux » → comptes pilotes = ton pseudo, maison → `pilot` → Enregistrer ; dans le jeu, l'écran de la maison montre la progression et « Améliorer au niveau 2 » (vraies pièces et matériaux), le compte à rebours des travaux, et une parcelle libre affiche « Améliore ta maison au niveau 2… » (ta parcelle déjà achetée reste). Remettre `off` ensuite si tu ne valides pas le barème.
+
+Classement : **Après lancement**.
+
+Changelog joueur : `server/content/changelog/2026-12-18-village-ecran-batiment.json` (écran par bâtiment, mineur, sans `replacesSoon` : l'annonce Bientôt « Ton village va grandir » reste, l'évolution n'étant pas active).
 
 ### 12.8 Décisions demandées au propriétaire (aucune bloquante)
 
