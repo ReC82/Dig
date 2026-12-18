@@ -7457,6 +7457,13 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
+  "pickaxe.emptied_toast_next": {
+   "text": "Riserva di colpi vuota: il piccone è spuntato (1 danno per colpo) fino alla prossima carica, tra {time}. Si ricarica da solo.",
+   "src": "4336326f4989",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145, relu)",
+   "at": "2026-12-18T01:24:51.333Z"
+  },
   "pickaxe.gauge": {
    "text": "⛏ Riserva: {n} / {cap} colpi · +1 ogni {sec} s",
    "src": "89251813e224",
