@@ -123,6 +123,9 @@ function renderVillageAdmin(d) {
   document.getElementById('vil-lp').value = s.longPressMs;
   document.getElementById('vil-land').value = vilRecipeText(s.landRecipe);
   document.getElementById('vil-parcel').value = vilRecipeText(s.parcelRecipe);
+  document.getElementById('vil-slots').value = s.workSlots ?? 1;
+  document.getElementById('vil-pilots').value = (d.levelsPilots || []).map(p => p.username).join(', ');
+  _vilLevels(d);
   const body = document.getElementById('vil-cat');
   body.textContent = '';
   for (const c of d.catalog) body.appendChild(_vilCatRow(c, d));
@@ -139,6 +142,8 @@ async function villageAdminSave() {
       longPressMs: Number(document.getElementById('vil-lp').value),
       landRecipe: vilParseRecipe(document.getElementById('vil-land').value),
       parcelRecipe: vilParseRecipe(document.getElementById('vil-parcel').value),
+      workSlots: Number(document.getElementById('vil-slots').value),
+      levelsPilots: document.getElementById('vil-pilots').value,
     };
     if (!_vil.geometryLocked) {
       body.parcelSize = Number(document.getElementById('vil-psize').value);
@@ -171,6 +176,94 @@ async function villageAdminSaveRow(tr, isNew) {
   if (!r.ok) { adMessage('vil-cat-msg', r.data?.error || 'Enregistrement refusé.', false); return; }
   renderVillageAdmin(r.data);
   adMessage('vil-cat-msg', `« ${id} » enregistré (journalisé).`, true);
+}
+
+/** Tables des niveaux (une par type ayant des niveaux, + la maison) : mode, lignes éditables, ajout de ligne. */
+function _vilLevels(d) {
+  const box = document.getElementById('vil-levels');
+  if (!box) return;
+  box.textContent = '';
+  const tables = [...(d.levelTables || [])];
+  const sel = document.createElement('select');
+  for (const c of d.catalog) if (!tables.some(t => t.type === c.id)) { const o = document.createElement('option'); o.value = c.id; o.textContent = c.id; sel.appendChild(o); }
+  for (const t of tables) {
+    const wrap = document.createElement('div');
+    wrap.className = 'vil-lv-table'; wrap.dataset.type = t.type; wrap.dataset.kind = t.kind;
+    wrap.style.margin = '10px 0';
+    const head = document.createElement('div');
+    const titleEl = document.createElement('strong'); titleEl.textContent = `${t.type} (${t.kind}) — mode `;
+    head.appendChild(titleEl);
+    const mode = _vilOpt(document.createElement('select'), d.levelModes || ['off', 'pilot', 'on'], t.mode);
+    mode.className = 'vil-lv-mode';
+    head.appendChild(mode);
+    const used = (d.stats.levels || []).filter(x => x.type === t.type).map(x => `niv. ${x.level} : ${x.n}`).join(', ');
+    head.appendChild(document.createTextNode(` · bâtiments réels : ${used || 'aucun'}`));
+    wrap.appendChild(head);
+    const eff = Object.keys((d.levelEffects || {})[t.kind] || {});
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Niveau</th><th>Recette (coins=…; gems=…; matériau=…)</th><th>Durée (h)</th></tr></thead>';
+    const hr = table.querySelector('tr');
+    for (const k of eff) { const th = document.createElement('th'); th.textContent = (d.levelEffects[t.kind][k] || {}).label || k; hr.appendChild(th); }
+    const tb = document.createElement('tbody');
+    const addRow = r => {
+      const tr = document.createElement('tr');
+      const lv = tb.children.length + 1;
+      tr.dataset.level = String(lv);
+      mbCell(tr, String(lv));
+      const rc = document.createElement('td');
+      rc.appendChild(lv === 1 ? Object.assign(document.createElement('span'), { textContent: 'construction (recette du catalogue)', className: 'muted' })
+        : _vilInput('text', vilRecipeText(r.recipe || { coins: 0 }), { class: 'vil-lv-recipe', style: 'width:22em' }));
+      tr.appendChild(rc);
+      const du = document.createElement('td');
+      du.appendChild(lv === 1 ? document.createTextNode('—') : _vilInput('number', Math.round(((r.durationSec || 0) / 3600) * 100) / 100, { class: 'vil-lv-dur', min: 0, max: 2160, step: 0.25, style: 'width:6em' }));
+      tr.appendChild(du);
+      for (const k of eff) { const td = document.createElement('td'); td.appendChild(_vilInput('number', r.effects?.[k] ?? 0, { 'data-eff': k, class: 'vil-lv-eff', style: 'width:5em' })); tr.appendChild(td); }
+      tb.appendChild(tr);
+    };
+    for (const r of (t.levels.length ? t.levels : [{ level: 1, effects: {} }])) addRow(r);
+    table.appendChild(tb);
+    const sc = document.createElement('div'); sc.style.overflowX = 'auto'; sc.appendChild(table);
+    wrap.appendChild(sc);
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'btn btn-sm'; add.textContent = '＋ Niveau';
+    add.addEventListener('click', () => addRow({ recipe: { coins: 0 }, durationSec: 0, effects: {} }));
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-sm'; del.textContent = '− Dernier niveau';
+    del.addEventListener('click', () => { if (tb.children.length > 1) tb.lastElementChild.remove(); });
+    const save = document.createElement('button'); save.type = 'button'; save.className = 'btn btn-primary btn-sm'; save.textContent = `Enregistrer les niveaux de ${t.type}`;
+    save.addEventListener('click', () => villageAdminSaveLevels(wrap));
+    wrap.append(add, ' ', del, ' ', save);
+    box.appendChild(wrap);
+  }
+  if (sel.options.length) {
+    const row = document.createElement('p');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm'; b.textContent = '＋ Table de niveaux pour';
+    b.addEventListener('click', () => {
+      const c = d.catalog.find(x => x.id === sel.value);
+      if (c) _vilLevels({ ...d, levelTables: [...tables, { type: c.id, kind: c.kind, mode: 'off', levels: [] }] });
+    });
+    row.append(b, ' ', sel);
+    box.appendChild(row);
+  }
+}
+
+async function villageAdminSaveLevels(wrap) {
+  const type = wrap.dataset.type;
+  let levels;
+  try {
+    levels = [...wrap.querySelectorAll('tbody tr')].map(tr => {
+      const level = Number(tr.dataset.level);
+      const effects = {};
+      for (const i of tr.querySelectorAll('.vil-lv-eff')) effects[i.dataset.eff] = Number(i.value);
+      const rec = tr.querySelector('.vil-lv-recipe');
+      const dur = tr.querySelector('.vil-lv-dur');
+      return { level, effects, recipe: rec ? vilParseRecipe(rec.value) : undefined, durationSec: dur ? Math.round(Number(dur.value) * 3600) : 0 };
+    });
+  } catch (e) { adMessage('vil-lv-msg', e.message, false); return; }
+  const mode = wrap.querySelector('.vil-lv-mode').value;
+  if (mode !== 'off' && !confirm(`Mode « ${mode} » pour ${type} : ${mode === 'on' ? 'TOUS les inscrits' : 'les comptes pilotes'} verront les niveaux et le plafond s'appliquera (pièces et matériaux réels). Continuer ?`)) return;
+  const r = await api('PUT', `/api/admin/village/levels/${encodeURIComponent(type)}`, { mode, levels });
+  if (!r.ok) { adMessage('vil-lv-msg', r.data?.error || 'Enregistrement refusé.', false); return; }
+  renderVillageAdmin(r.data);
+  adMessage('vil-lv-msg', r.data.saved?.changed ? `Niveaux de « ${type} » enregistrés (journalisés).` : 'Aucun changement.', true);
 }
 
 document.getElementById('vil-save')?.addEventListener('click', villageAdminSave);

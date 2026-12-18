@@ -185,3 +185,78 @@ Classement : **Après lancement** (aucun des deux n'est nécessaire au MVP publi
 4. **Forge** : appliquer le +N en fin de somme additive, avant la pioche émoussée, coups manuels seulement (recommandé) — ou l'étendre à l'Auto-Dig ?
 5. **Plafond Forge** : 5 niveaux en bêta (recommandé) ou autre ?
 6. **Maison évolutive** : valider la progression 0/2/4/6/8 extensions (niv. 1→5) et l'ordre « maison d'abord, Forge ensuite » (recommandé) pour un GO d'implémentation.
+
+## 12. 18/12/2026 (après-midi) — Maison évolutive : moteur, travaux persistants, écran dédié par bâtiment ; étude chiffrée de la Forge
+
+### 12.1 État réel
+
+Base : retour de recette et GO du propriétaire du 18/12 12:05 et 12:07 (« implémenter maison évolutive et limitation des extensions selon le niveau (1=0, 2=2, 3=4, 4=6, 5=8 proposé) … préserver les parcelles acquises, bloquer les nouveaux achats si plafond atteint … travaux persistants hors ligne, coûts/durées configurables, UI prérequis, serveur atomique … proposer barèmes avant activation des restrictions si non validés, développer moteur et tests » ; « mutualiser uniquement l'infrastructure bâtiment … un clic sur un bâtiment ouvre un écran dédié … retour village conservant caméra/zoom »).
+
+- **Livré et actif pour tous les inscrits** : l'**écran dédié de chaque bâtiment** (tape/clic sur un bâtiment → écran plein, portrait mobile et PC ; « ← Village » ramène la carte avec la même caméra et le même zoom, vérifié dans Chromium 390×844 et 1280×900). Le déplacement se lance depuis cet écran (l'appui long reste possible).
+- **Livré mais INACTIF (`levels_mode = off`)** : le moteur des niveaux et des travaux, le plafond d'extensions et la table de la maison. Raison : le barème (pièces, matériaux, durées) n'est **pas encore validé** et la consigne est « proposer barèmes avant activation des restrictions ». Tant que c'est `off`, rien ne change pour les joueurs (pas de plafond, pas d'amélioration ; l'écran de la maison affiche « Évolutions de la maison : bientôt »). L'annonce Bientôt « Ton village va grandir » reste donc en place.
+- Forge : **étude chiffrée seulement** (12.5), aucun code d'effet, rien d'activé.
+
+### 12.2 Ce qui a été construit
+
+**Infrastructure commune (tous les bâtiments)** — `server/village.js` :
+- Table `village_levels` (type, niveau, recette, durée, effets) **éditable dans le panel**, un mode par type (`off` / `pilot` / `on`) et une liste de comptes pilotes ; niveau 1 = construction (recette du catalogue), seuls ses effets comptent.
+- `POST /api/village/upgrade` : même cadre que les achats (transaction unique, clé d'idempotence, révision anti-vue-périmée, main de jeu #35, journal en ajout seul). Refus sans aucun débit : `levels_off`, `busy` (chantier en cours sur ce bâtiment), `works_full` (chantiers simultanés, 1 par défaut, réglable 1–5), `max_level`, `missing`.
+- **Travaux persistants hors ligne** : la fin est enregistrée en base (`work_ends_ms`) ; le serveur conclut le chantier à la lecture suivante ou à la prochaine action, une seule fois (journal `upgrade_done`). Durée 0 → niveau immédiat. Aucune accélération payante, aucune annulation.
+- Effets déclarés **par type** (`LEVEL_EFFECTS`) : seule la maison a un effet (`maxExtensions`). Les mécaniques métier restent séparées : chaque type peut recevoir son propre écran côté client (`_screens[kind]`) ; l'incubateur (#135) n'est pas touché (insertion de l'œuf, chaleur/charbon, caresse, pause sans perte restent dans `creatures.js`).
+
+**Maison évolutive** :
+- Plafond = `maxExtensions` du niveau **effectif** (pas pendant les travaux). Atteint → plus aucune parcelle proposée ni achetable (`house_level`), message « Améliore ta maison au niveau N… » + bouton vers la maison.
+- **Rien n'est jamais retiré** : un joueur au-dessus du plafond garde ses parcelles (cas réel : le compte du propriétaire a 1 extension au niveau 1). Si le panel raccourcit la table, le niveau acquis reste et prend les effets de la plus haute ligne.
+- Le panel refuse : niveaux non contigus, effet inconnu, extensions décroissantes ou > `maxParcels − 1`, matériau inconnu, durée hors 0–90 jours, mode actif avec moins de 2 niveaux. Chaque changement est journalisé (`village_audit`).
+
+**Client** (`public/js/village.js`, `public/css/village.css`) : écran du bâtiment (en-tête, niveau « 1 / 5 », extensions « X / plafond », progression des niveaux, prochain niveau avec recette, stock, manquants et durée, confirmation, compte à rebours des travaux qui se met à jour seul, « Les travaux continuent même si tu quittes le jeu »), panneau 🚧 sur la carte pendant un chantier, textes FR/EN/NL/ES.
+
+**Panel** (🎅 Monuments → 🏡 Mon village) : « Niveaux et travaux » — chantiers simultanés, comptes pilotes, une table par type (recette, durée en heures, extensions max), boutons ＋ Niveau / − Dernier niveau, mode avec confirmation explicite avant `pilot`/`on`.
+
+**Données** : ajouts seulement (`village_levels`, colonnes `work_*` de `village_buildings`, `levels_mode` du catalogue, `work_slots`/`levels_pilots` des réglages). Aucune donnée joueur réécrite ; le village existant reste niveau 1 sans chantier.
+
+### 12.3 Barème PROPOSÉ de la maison (inséré tel quel, inactif, à arbitrer)
+
+Chiffré sur l'économie réelle (copie de la base du 18/12, agrégats anonymes) : pièces en fin de saison chez les actifs — médiane ≈ 22 000, 3e quartile ≈ 113 000, maximum ≈ 11,8 M ; gain net du joueur le plus actif ≈ 3,5 M pièces/jour ; **les pièces repartent de zéro chaque saison** (le village est donc un puits de pièces utile). Matériaux : un seul inventaire significatif, ≈ 200 matériaux/jour tous types confondus (pierre ≈ 58/j, grès 39, granite 24, charbon 20, quartz/fer/or ≈ 15, obsidienne ≈ 6). D'où des recettes **surtout en pièces, peu en matériaux**.
+
+| Niveau | Extensions max | Pièces | Matériaux | Gemmes / fragments | Durée |
+|---|---|---|---|---|---|
+| 1 (construction) | 0 | (recette actuelle de la maison) | | | — |
+| 2 | 2 | 100 000 | 60 pierre, 40 granite, 20 fer | — | 2 h |
+| 3 | 4 | 500 000 | 100 granite, 40 fer, 40 charbon, 20 quartz | — | 12 h |
+| 4 | 6 | 1 500 000 | 150 granite, 60 fer, 40 or, 40 quartz | 3 💎 | 2 jours |
+| 5 | 8 | 4 000 000 | 200 granite, 80 fer, 60 or, 30 obsidienne | 8 💎 + 2 fragments | 4 jours |
+
+Total ≈ 6,1 M pièces (≈ 2 jours du joueur le plus actif ; hors de portée d'un joueur médian en une saison au-delà du niveau 2). Les extensions restent payées à part (8 000 → 137 000 pièces, ×1,5).
+
+⚠️ **Constat important** : avec 0 extension au niveau 1, la maison 4×4 occupe toute la première parcelle 4×4 → un nouveau joueur **ne peut construire aucun autre bâtiment** avant le niveau 2. C'est cohérent avec « maison d'abord », mais le niveau 2 doit rester accessible (d'où 100 000 pièces et 2 h). Alternative : niveau 1 = 1 extension.
+
+### 12.4 Activation
+
+Dès que le barème est validé (ou ajusté) : panel → « Niveaux et travaux » → maison → mode `on` (ou `pilot` + ton pseudo pour l'essayer seul d'abord, avec de vraies pièces). Une session peut aussi l'appliquer une fois au démarrage (`admin_config_decisions`) en citant ta validation.
+
+### 12.5 Forge — étude chiffrée (rien de codé ni d'activé)
+
+Rappel de la proposition validée dans son principe : +1 dégât **additif** par niveau, appliqué à la fin de la somme des dégâts, **avant** la règle de la pioche émoussée (qui reste à 1), **coups manuels seulement**, aucun multiplicateur ; empreinte 3×3 ; niveau lu côté serveur (`village_buildings.level`), une ligne « 🏡 Forge +N » dans la fiche des dégâts (#108).
+
+Effet réel (médiane 11 dégâts) : +1 ≈ +9 %, +5 ≈ +45 % ; pioche max (15) : +1 ≈ +6,7 %. L'avantage étant fort et permanent alors que les pièces sont saisonnières, la Forge doit coûter une part importante d'une saison du joueur le plus riche :
+
+| Forge | Bonus | Pièces | Matériaux | Gemmes / fragments | Durée | Prérequis proposé |
+|---|---|---|---|---|---|---|
+| Construction | +1 | 2 000 000 | 150 granite, 80 fer, 40 or, 20 obsidienne | — | 1 jour | Maison niv. 2 (pour avoir la place) |
+| Niv. 2 | +2 | 4 000 000 | ×1,5 | 5 💎 | 2 jours | Maison niv. 3 |
+| Niv. 3 | +3 | 7 000 000 | ×2 | 10 💎 + 2 fragments | 4 jours | |
+| Niv. 4 | +4 | 10 000 000 | ×3 | 15 💎 + 4 fragments | 7 jours | Maison niv. 4 |
+| Niv. 5 | +5 | 12 000 000 | ×4 | 20 💎 + 6 fragments | 10 jours | |
+
+Le moteur commun (niveaux, travaux, recettes, durées, panel) sert tel quel ; il restera à brancher l'effet dans `MicroBonus.clickDamage`, la validation serveur (#77) et la fiche des dégâts, avec ses tests, après ton arbitrage (et en cohérence avec #129).
+
+### 12.6 Vérifications
+
+- Tests automatisés : `test/village-levels-136.test.js` (7 tests : table inactive par défaut, validations du panel, pilote, plafond avec parcelle déjà acquise conservée et refus sans débit, travaux conclus hors ligne une seule fois, conclusion par une action, ressources insuffisantes sans effet, niveau max, table raccourcie sans perte, chantiers simultanés, durée 0, migration idempotente) + `village-136` inchangé et vert ; `npm test` complet (résultats dans 12.7).
+- Navigateur (Chromium sans tête, serveur de test sur une base temporaire) : mobile 390×844 et PC 1280×900 → écran de la maison, amélioration (100 000 pièces débitées une fois, « Travaux en cours : niveau 2 dans 2 h 00 »), retour à la carte avec caméra/zoom identiques, parcelle refusée avec le bon message ; aucune erreur console.
+
+### 12.8 Décisions demandées au propriétaire (aucune bloquante)
+
+7. **Barème de la maison** (12.3) : le valider tel quel (recommandé), l'ajuster, ou mettre le niveau 1 à 1 extension ? → ensuite activation (`on`, ou `pilot` pour toi seul d'abord).
+8. **Forge** (12.5) : valider les coûts/durées/prérequis proposés (ou les tiens) pour un GO d'implémentation de l'effet +N.

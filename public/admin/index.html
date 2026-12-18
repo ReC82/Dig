@@ -3926,6 +3926,14 @@
       <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Noms FR / EN / NL / ES</th><th>Type</th><th>L×H</th><th>Max</th><th>Statut</th><th>Ordre</th><th>Picto / couleur</th><th>Recette</th><th>Construits</th><th></th></tr></thead><tbody id="vil-cat"></tbody></table></div>
       <p id="vil-cat-msg" class="hidden"></p>
       <button type="button" class="btn" id="vil-add">＋ Ajouter un bâtiment</button>
+      <h4 style="margin-top:14px">Niveaux et travaux (maison évolutive)</h4>
+      <p class="muted" style="font-size:0.82rem">Une table par type de bâtiment. Niveau 1 = construction (seuls ses effets comptent). Maison : « extensions max » fixe le nombre d'extensions achetables ; les parcelles déjà achetées ne sont jamais retirées. Durée en heures (travaux conclus par le serveur, même hors ligne). Mode : <b>off</b> = invisible et aucun plafond ; <b>pilot</b> = seulement les comptes pilotes ; <b>on</b> = tous les inscrits.</p>
+      <div class="admin-grid" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <label>Chantiers simultanés par village<br><input type="number" id="vil-slots" min="1" max="5" style="width:6em"></label>
+        <label>Comptes pilotes (pseudos ou ID, séparés par des virgules)<br><input type="text" id="vil-pilots" style="width:22em"></label>
+      </div>
+      <div id="vil-levels"></div>
+      <p id="vil-lv-msg" class="hidden"></p>
       <details class="mb-fold"><summary>Matériaux utilisables (identifiants)</summary><p id="vil-mats" class="muted" style="font-size:0.8rem"></p></details>
       <details class="mb-fold"><summary>Dernières actions des joueurs (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Action</th><th>Détails</th><th>Coût</th></tr></thead><tbody id="vil-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="vil-audit"></tbody></table></div></details>
