@@ -90,7 +90,13 @@ réglage concerné.
 
 ## 4. SHA, branche, procédure de test
 
-- Branche : `feature/148-gamedev-craft` · SHA sur `develop` : *(voir commentaire GitHub / statut superviseur)*.
+- Branche : `feature/148-gamedev-craft` (`a39e8d1`) · **SHA sur `develop` : `a62a7bc`** (fusion `--no-ff`, arbre
+  identique au SHA testé).
+- Tests locaux : `npm test` complet **1687/1687** sur le worktree (≈ 13 min) ; les 2 nouveaux fichiers de test (10 tests)
+  aussi verts sans fichier de clé IA (`HOME` temporaire) ; `node scripts/check-player-changelog.js` : 61 entrées valides.
+- GitHub Actions : branche `a39e8d1` **success** (https://github.com/ReC82/Dig/actions/runs/50327505996) ; `develop`
+  `a62a7bc` **success** (https://github.com/ReC82/Dig/actions/runs/50327529474).
+- Version servie en production : `1.0.0+8942568` (inchangée : ticket non déployé, comme demandé).
 - `npm test` (inclut `test/gamedev-craft-skills-148.test.js` et `test/gamedev-craft-148-sim.test.js`).
 - Invocation : dans un worktree de `develop`, `claude` puis `/gamedev-craft-loot <question>` ; `/gamedev-craft-audit`
   doit être proposé à la saisie de `/gamedev-` mais jamais chargé spontanément.
@@ -280,6 +286,11 @@ lecture seule)` dans les commits). Aucune annonce Bientôt : aucune fonctionnali
 Fichiers temporaires dans le dossier de session `dig-session-148-*` (clone upstream, captures, mesures, sorties
 `claude -p`), serveur de test arrêté. Écart à signaler : pendant son nettoyage, le sous-agent de la phase 3 a lancé
 `rm -rf tmp.*` (joker interdit par `CLAUDE.md`) **dans le dossier de session** ; il ne visait que le HOME temporaire
-vide qu'il venait de créer, rien d'autre n'a été touché. Bilan `storage-hygiene.js end-ticket` : voir le commentaire
-du ticket.
+vide qu'il venait de créer, rien d'autre n'a été touché (de même, le HOME temporaire du test « sans clé IA » a été
+supprimé par une boucle sur `home.*` limitée au dossier de session). Bilan `storage-hygiene.js end-ticket 148 --apply` :
+
+> **Nettoyage fin de ticket #148** : 2 élément(s) supprimé(s) (11.9 Mo) · conservés 1 · échecs 0
+> - supprimé : dossier de session `/tmp/dig-session-148-…` (9.2 Mo)
+> - supprimé : base de test du worktree `…/ticket-148/server/data/test-148.sqlite` (2.7 Mo)
+> - conservé : worktree du ticket (supprimé ensuite avec `--remove-worktree` après intégration du rapport)
 
