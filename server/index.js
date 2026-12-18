@@ -100,6 +100,7 @@ const weeklyTrophies = require('./weeklyTrophies');
 const earlyAccess = require('./earlyAccess');
 const dailyLogin = require('./dailyLogin');
 const festive = require('./festive');
+const companies = require('./companies');   // Compagnies, pilote duos (#82) : drapeau OFF par défaut, GO du propriétaire 17/12
 const pvpDuels = require('./pvpDuels');   // duels PvP quotidiens (#126) : drapeau OFF par défaut, GO du propriétaire
 const previews = require('./previews');
 const vip = require('./vip');               // Pass VIP facultatif : registre des droits, tout OFF, aucun avantage branché (#130)
@@ -3098,6 +3099,8 @@ app.post('/api/admin/early-access/grant', requireAdmin, earlyAccessRoute('POST /
 // ── Duels PvP quotidiens (#126) : routes joueur fermées (404) tant que le drapeau est OFF ─
 require('./pvpRoutes').register(app, { limit, requireAdmin, runTransaction, getUserSave, upsertUserSave, logUserEvent, playSession,
   notControllerBody, actorOf: req => `admin (${req.adminVia})` });
+// ── Compagnies (#82) : pilote duos de mineurs, classement coopératif séparé (404 si le drapeau est OFF) ─
+require('./companyRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 // ── Avant-premières privées (#131) : décision d'accès serveur par compte, bac à sable isolé ─
 require('./previewRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, pvpSettings: () => pvpDuels.settings() });
 // Inventaire permanent et monuments communautaires (#132) : mêmes gardes d'accès que l'avant-première (404 sinon)
@@ -3717,6 +3720,7 @@ if (process.env.NODE_ENV !== 'test') { try { require('./weeklyCollectionsAuto').
 xLink.init();                    // compte X lié, historique, demandes de récompense (désactivées) (#51)
 referral.init();                 // parrainage bêta (#99) : tables en ajout seul
 adminResetLink.init();           // liens personnels de réinitialisation générés par l'admin (#125) : table en ajout seul
+companies.init();                // Compagnies (#82) : tables en ajout seul, drapeau OFF par défaut (GO du propriétaire 17/12)
 pvpDuels.init();                 // duels PvP (#126) : tables en ajout seul, drapeau OFF par défaut (GO du propriétaire)
 previews.init();                 // avant-premières (#131) : tables preview_* en ajout seul, tout OFF par défaut
 vip.init();                      // Pass VIP (#130) : tables vip_* en ajout seul, récompense parrainage OFF, aucun avantage branché
@@ -3766,6 +3770,8 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_NEWS_DECISIONS !== '0') n
 // GO public du propriétaire du 16/12/2026 (#126) : duels PvP ouverts à tous les inscrits, UNE fois (admin_config_decisions),
 // sans écraser un OFF ultérieur du panel ; annonce 🔜 Bientôt « Duels PvP » archivée (après les décisions Bientôt) ; pas en test
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PVP_DECISIONS !== '0') pvpDuels.applyOwnerDecisions();
+// GO du propriétaire du 17/12/2026 (#82) : pilote Compagnies ouvert à tous les inscrits, UNE fois (admin_config_decisions)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_COMPANIES_DECISIONS !== '0') companies.applyOwnerDecisions();
 // Changelog joueur du dépôt (server/content/changelog) → brouillons publiés après confirmation du service (#102)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_CHANGELOG !== '0') whatsNew.importChangelog({ version: APP_VERSION });
 monthlyEvents.init();            // événements mensuels : objets exclusifs, souvenirs permanents, révisions (#56)
@@ -3789,6 +3795,8 @@ rewardPoints.ensureDefaults();   // barème proposé v1 en simulation si aucun b
 rewardPoints.applyOwnerDecision();   // décision du 30/10/2026 : barème v1 validé, crédit réel (une seule fois)
 
 // Duels PvP (#126) : expirations et résultats dus (adversaire absent) même sans requête joueur
+// Compagnies (#82) : palmarès figé à la clôture de chaque saison (une seule fois, jamais recalculé)
+if (process.env.NODE_ENV !== 'test') setInterval(() => { try { companies.freezeClosed(); } catch (err) { console.error('[companies.freeze]', err.message); } }, 60_000).unref();
 if (process.env.NODE_ENV !== 'test') setInterval(() => { try { pvpDuels.sweepTx(); } catch (err) { console.error('[pvp.sweep]', err.message); } }, 60_000).unref();
 
 // Rotation planifiée des saisons : une passe au démarrage puis chaque minute (#16)
