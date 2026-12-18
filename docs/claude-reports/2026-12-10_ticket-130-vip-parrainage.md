@@ -407,3 +407,27 @@ Dans les deux cas, le minage reste le premier canal (≥ 50 %), ce que je recomm
 14. **Activités VIP** : récompenses cosmétiques ou honorifiques seulement, aucune XP ou stat de créature ? **Recommandation : oui.**
 
 Rien ne sera activé, annoncé ni distribué sans un GO spécifique, conformément au complément du 17/12.
+
+### F. Intégration et déploiement (18/12/2026)
+
+- Branche `feature/130-vip-parrainage` (`12b5d7d`, `origin/develop` fusionné avant). **SHA sur `develop` : `9ed0ec1`**, dont l'arbre est identique à la branche testée.
+- **Tests locaux** :
+  - branche `HOME=$(mktemp -d) npm test` (sans clé IA) : **1655/1655** ;
+  - release au SHA exact `9ed0ec1` (`npm ci` + `npm test`) : **1655/1655** ;
+  - `check-player-changelog` : 57 entrées valides, aucune ajoutée.
+- **GitHub Actions** : `develop` 9ed0ec1 **success** (run 50265913674), branche 12b5d7d **success** (run 50265913745).
+- **Migration sur une copie de la production** : 2 démarrages `NODE_ENV=production`, `/health` ok, version `1.0.0+9ed0ec1`.
+  - Empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, `referrals`, `creature_eggs` et `creature_edition_channels` **identiques**.
+  - Seul ajout : 2 réglages `egg_channel_enabled = 0` et `egg_channel_per_edition = 1`. Copie supprimée.
+- **Déploiement** :
+  - `main` avancé en avance rapide `f8d53e6 → 9ed0ec1` (8 commits, dont l'étude #147 déjà intégrée dans `develop`, sans rien activer) ;
+  - sauvegarde vérifiée `~/backups/dig/dig-20261218-103854-pre-deploy-9ed0ec1.sqlite`.
+- **Vérifications après déploiement** :
+  - 2 domaines → 200 et `1.0.0+9ed0ec1` ; `/api/me/vip` sans session → 401 ;
+  - journal sans erreur, `quick_check` = ok ;
+  - empreintes joueurs **identiques** à la sauvegarde pré-déploiement ;
+  - `beta-flags-audit` : `vip_pass` toujours **off** et `creatures` en privé `lody`, comme avant : aucun drapeau changé.
+  - Non fait : essai Chromium, car seule une ligne de texte du panel admin a changé (`node --check` ok).
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep f8d53e6` + `sudo systemctl restart dig`. Les 2 réglages ajoutés sont inertes.
+- **Test fonctionnel** : aucun en jeu, car rien n'est visible pour les joueurs. Dans le panel 👑 Pass VIP, le bandeau affiche « ⛔ Canal d'œufs VIP OFF » et le tableau des avantages contient les 4 nouvelles lignes d'étude (non branchées).
+- Classement : **Après lancement.**
