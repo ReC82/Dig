@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-18-pioche-puissance-1-charge",
+  "ticket": 145,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Pioche émoussée : la puissance revient dès 1 charge",
+    "en": "Blunt pickaxe: full power returns at 1 charge",
+    "nl": "Bot houweel: volle kracht terug vanaf 1 lading",
+    "es": "Pico desafilado: la potencia vuelve con 1 carga"
+  },
+  "summaries": {
+    "fr": "Fini les longues attentes quand ta réserve de coups est vide : chaque charge rechargée te redonne aussitôt un coup à pleine puissance. Plus besoin de garder ton dernier coup, et améliorer ta capacité ne rallonge plus l'attente.",
+    "en": "No more long waits when your strike reserve is empty: every charge that comes back gives you a full-power strike right away. No need to save your last strike, and upgrading your capacity no longer makes the wait longer.",
+    "nl": "Geen lang wachten meer als je slagreserve leeg is: elke opgeladen lading geeft je meteen een slag op volle kracht. Je hoeft je laatste slag niet meer te sparen, en meer capaciteit maakt het wachten niet langer.",
+    "es": "Se acabaron las largas esperas con la reserva de golpes vacía: cada carga recuperada te da al instante un golpe a plena potencia. Ya no hace falta guardar tu último golpe, y mejorar la capacidad ya no alarga la espera."
+  }
+}

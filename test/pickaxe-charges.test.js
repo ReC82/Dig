@@ -65,12 +65,13 @@ const auditCount = () => db.getDb().prepare('SELECT COUNT(*) AS n FROM pickaxe_c
 const D1 = 'issue71-global-on-2026-11-08';
 const D2 = 'issue71-capacity-10000-2026-12-04';
 const D3 = 'issue71-base-5000-10s-2026-12-05';
+const D4 = 'issue145-resume-threshold-0-2026-12-17';
 const decision = id => db.getDb().prepare('SELECT * FROM admin_config_decisions WHERE id = ?').get(id);
 const forget = (...ids) => { for (const id of ids) db.getDb().prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(id); };
 
-test('décisions du propriétaire (08/11, 04/12 puis 05/12) : tous, 5 000 / 10 s, une seule fois, arrêt d\'urgence respecté', () => {
+test('décisions du propriétaire (08/11, 04/12, 05/12 puis 17/12) : tous, 5 000 / 10 s, seuil 0, une seule fois, arrêt d\'urgence respecté', () => {
   const s = pk.getSettings();
-  assert.deepStrictEqual([s.mode, s.capacity, s.regenSeconds, s.resumeThreshold], ['on', 5000, 10, 0.1]);
+  assert.deepStrictEqual([s.mode, s.capacity, s.regenSeconds, s.resumeThreshold], ['on', 5000, 10, 0]);
   assert.strictEqual(pk.publicConfig(null).enabled, true, 'tous les joueurs, invités compris');
   assert.strictEqual(pk.publicConfig(null).capacity, 5000);
   assert.strictEqual(pk.publicConfig(null).regenSeconds, 10);
@@ -85,7 +86,10 @@ test('décisions du propriétaire (08/11, 04/12 puis 05/12) : tous, 5 000 / 10 s
   const audit = db.getDb().prepare('SELECT * FROM pickaxe_charge_audit ORDER BY id').all();
   assert.strictEqual(decision(D3).outcome, 'applied');
   assert.deepStrictEqual([JSON.parse(decision(D3).old_value), JSON.parse(decision(D3).new_value)], [{ capacity: 10000, regenSeconds: 2 }, { capacity: 5000, regenSeconds: 10 }]);
-  assert.strictEqual(audit.length, 3, 'chaque décision journalisée une fois malgré deux init()');
+  assert.strictEqual(audit.length, 4, 'chaque décision journalisée une fois malgré deux init()');
+  assert.strictEqual(decision(D4).outcome, 'applied');
+  assert.deepStrictEqual([JSON.parse(decision(D4).old_value), JSON.parse(decision(D4).new_value)], [{ resumeThreshold: 0.1 }, { resumeThreshold: 0 }]);
+  assert.match(audit[3].note, /Décision du propriétaire #145 \(17\/12\/2026\), option \(b\) : seuil de reprise 0/);
   assert.match(audit[2].note, /Décision finale du propriétaire #71 \(05\/12\/2026\) : base 5 000 coups, \+1 toutes les 10 s/);
   assert.match(audit[0].note, /Décision du propriétaire #71 \(08\/11/);
   assert.match(audit[1].note, /Décision du propriétaire #71 \(04\/12\/2026\) : capacité de base 10 000/);
@@ -122,7 +126,36 @@ test('décisions du propriétaire (08/11, 04/12 puis 05/12) : tous, 5 000 / 10 s
   assert.deepStrictEqual([pk.getSettings().mode, pk.getSettings().capacity], ['off', 2000]);
   assert.strictEqual(decision(D1).outcome, 'skipped');
   // Retour aux valeurs par défaut développées pour la suite des tests
-  pk.saveSettings({ mode: 'off', capacity: 1500, regenSeconds: 3 });
+  pk.saveSettings({ mode: 'off', capacity: 1500, regenSeconds: 3, resumeThreshold: 0.1 });
+});
+
+test('#145 décision 17/12 (option b) : seuil 10 % → 0 une seule fois, seulement le seuil, panel et OFF respectés', () => {
+  // Production réelle au 18/12 : tous, 5 000 / 10 s, seuil 10 %, décisions #71 déjà journalisées
+  pk.saveSettings({ mode: 'on', capacity: 5000, regenSeconds: 10, resumeThreshold: 0.1 });
+  const before = pk.getSettings();
+  forget(D4);
+  pk.init();
+  const after = pk.getSettings();
+  assert.strictEqual(after.resumeThreshold, 0);
+  for (const k of Object.keys(before)) if (k !== 'resumeThreshold') assert.deepStrictEqual(after[k], before[k], `${k} inchangé`);
+  assert.strictEqual(decision(D4).outcome, 'applied');
+  assert.strictEqual(pk.publicConfig(null).resumeThreshold, 0, 'transmis aux navigateurs');
+  // Jamais rejouée : un retour arrière du panel (10 %) survit aux redémarrages
+  pk.saveSettings({ resumeThreshold: 0.1 });
+  pk.init(); pk.init();
+  assert.strictEqual(pk.getSettings().resumeThreshold, 0.1);
+  // Arrêt d'urgence OFF : le seuil change, le mode reste OFF
+  pk.saveSettings({ mode: 'off' });
+  forget(D4);
+  pk.init();
+  assert.deepStrictEqual([pk.getSettings().mode, pk.getSettings().resumeThreshold], ['off', 0]);
+  // Autre seuil fixé dans le panel entre-temps : ignorée
+  pk.saveSettings({ resumeThreshold: 0.02 });
+  forget(D4);
+  pk.init();
+  assert.strictEqual(pk.getSettings().resumeThreshold, 0.02);
+  assert.strictEqual(decision(D4).outcome, 'skipped');
+  pk.saveSettings({ mode: 'off', capacity: 1500, regenSeconds: 3, resumeThreshold: 0.1 });
 });
 
 test('capacité 10 000 (04/12) : acheteurs gardent leur multiplicateur, aucune charge offerte, seuil 1 000, recharges proportionnelles', () => {
@@ -520,10 +553,11 @@ test('HTTP : config par joueur, routes admin protégées, observation à la sauv
   try {
     // Base neuve : décisions du propriétaire appliquées au démarrage (tous, 5 000 / 2 s puis 10 000)
     const initial = await (await fetch(`${BASE}/api/pickaxe/config`)).json();
-    assert.deepStrictEqual([initial.enabled, initial.capacity, initial.regenSeconds, initial.resumeThreshold, initial.refillPacks], [true, 5000, 10, 0.1, [10, 25, 50]]);
+    assert.deepStrictEqual([initial.enabled, initial.capacity, initial.regenSeconds, initial.resumeThreshold, initial.refillPacks], [true, 5000, 10, 0, [10, 25, 50]]);
     assert.match(log, /Décision issue71-global-on-2026-11-08/);
     assert.match(log, /Décision issue71-capacity-10000-2026-12-04 : \{"capacity":5000\} → \{"capacity":10000\}/);
     assert.match(log, /Décision issue71-base-5000-10s-2026-12-05 : \{"capacity":10000,"regenSeconds":2\} → \{"capacity":5000,"regenSeconds":10\}/);
+    assert.match(log, /Décision issue145-resume-threshold-0-2026-12-17 : \{"resumeThreshold":0.1\} → \{"resumeThreshold":0\}/);
     for (const [m, p] of [['GET', '/api/admin/pickaxe'], ['PUT', '/api/admin/pickaxe/settings']]) {
       assert.strictEqual((await fetch(`${BASE}${p}`, { method: m, headers: { 'Content-Type': 'application/json' }, body: m === 'PUT' ? '{"mode":"on"}' : undefined })).status, 401, p);
     }

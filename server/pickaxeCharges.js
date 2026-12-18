@@ -177,6 +177,21 @@ const OWNER_DECISIONS = [
     patch: { capacity: 5000, regenSeconds: 10 },
     note: 'Décision finale du propriétaire #71 (05/12/2026) : base 5 000 coups, +1 toutes les 10 s',
   },
+  // #145, GO du propriétaire du 17/12/2026 (issuecomment-7813740957), option (b) : seuil de reprise 0 =
+  // puissance normale dès 1 charge disponible. Avec 10 %, l'attente en panne grandissait avec la capacité
+  // achetée (base 1 h 23, niveaux 2/2 2 h 30, maximum 6 h 15) et poussait à garder « le dernier coup ».
+  // Seul le seuil change : capacité, recharge, arbres, prix, recharges en pièces et mode inchangés ; aucune
+  // charge offerte (la pioche reprend seulement quand la réserve atteint 1 charge par la recharge normale).
+  // Frein anti-bot : le débit de coups à pleine puissance reste borné par la recharge (+1 / 10 s à la
+  // base) ; le contrôle serveur full_hits est inchangé. Appliquée seulement si le seuil vaut encore 10 %
+  // (un réglage du panel l'emporte), quel que soit le mode (un arrêt d'urgence OFF reste OFF).
+  // Retour arrière : admin 🔋 Pioche à charges → Seuil de reprise 10 %, journalisé.
+  {
+    id: 'issue145-resume-threshold-0-2026-12-17',
+    expected: { resumeThreshold: 0.1 },
+    patch: { resumeThreshold: 0 },
+    note: 'Décision du propriétaire #145 (17/12/2026), option (b) : seuil de reprise 0 = puissance normale dès 1 charge',
+  },
 ];
 
 function applyOwnerDecisions() {
