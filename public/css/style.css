@@ -1219,6 +1219,19 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   min-width: 180px;
 }
 
+/* Matériaux de l'Auto-Dig pendant l'absence (#132) : déjà crédités, icônes officielles */
+#offline-modal-materials[hidden] { display: none; }
+#offline-modal-materials { width: 100%; max-width: 320px; }
+#offline-modal-reward[hidden] { display: none; }
+.offline-mat-title { font-size: 0.82rem; font-weight: 800; margin-bottom: 6px; }
+.offline-mat-list { list-style: none; margin: 0; padding: 0; max-height: 34vh; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.offline-mat-row { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); font-size: 0.8rem; }
+.offline-mat-row .mon-ico { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.offline-mat-row .mon-ico img { width: 22px; height: 22px; object-fit: contain; }
+.offline-mat-name { flex: 1; text-align: left; }
+.offline-mat-qty { font-weight: 800; color: var(--gold); }
+.offline-mat-note { font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+
 #btn-collect-offline {
   width: 100%;
   padding: 15px;

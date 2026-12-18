@@ -784,7 +784,7 @@ function telemetry({ nowMs = Date.now() } = {}) {
   const d1 = since(24), d7 = since(24 * 7);
   const collectors = c.prepare("SELECT COUNT(*) n FROM inventory_cursors WHERE scope = 'real'").get().n;
   const holders = c.prepare('SELECT COUNT(DISTINCT user_id) n, COALESCE(SUM(qty), 0) units FROM inventory_stock WHERE qty > 0').get();
-  const mined = h => c.prepare("SELECT COUNT(DISTINCT user_id) players, COALESCE(SUM(delta), 0) units FROM inventory_ledger WHERE kind = 'mined' AND created_at >= ?").get(h);
+  const mined = h => c.prepare("SELECT COUNT(DISTINCT user_id) players, COALESCE(SUM(delta), 0) units FROM inventory_ledger WHERE kind IN ('mined', 'autodig_offline') AND created_at >= ?").get(h);
   const given = h => c.prepare("SELECT COUNT(DISTINCT user_id) players, COUNT(*) gifts, COALESCE(SUM(qty), 0) units FROM monument_contributions WHERE scope = 'real' AND created_at >= ?").get(h);
   const allGiven = c.prepare("SELECT COUNT(DISTINCT user_id) players, COUNT(*) gifts, COALESCE(SUM(qty), 0) units FROM monument_contributions WHERE scope = 'real'").get();
   const byMonument = c.prepare(`SELECT monument_id, COUNT(DISTINCT user_id) players, COUNT(*) gifts, SUM(qty) units FROM monument_contributions
