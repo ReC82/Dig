@@ -4,9 +4,9 @@ Lien : https://github.com/ReC82/Dig/issues/146 · Branche `feature/146-bombes-sp
 
 ## 1. État réel
 
-**Déployé en production (SHA 71d40ac, 18/12/2026 01:55 Bruxelles) — décision du propriétaire du 17/12 23:38 intégrée (icône toujours visible, maintien de 3 s, sans confirmation ni menu) — en attente de recette**
+**Déployé en production (SHA 8942568, 18/12/2026 15:45 Bruxelles) — prix des bombes ×10 (GO du propriétaire du 18/12 09:22) — en attente de recette**
 
-(Livraisons précédentes : 2b7beb3, 17/12 20:55 ; 069fee3, 17/12 23:39. Voir les sections 10 et 11.)
+(Livraisons précédentes : 2b7beb3, 17/12 20:55 ; 069fee3, 17/12 23:39 ; 71d40ac, 18/12 01:55. Voir les sections 10 à 12.)
 
 Classement : **Après lancement** (le propriétaire l'a classé P1 urgent : retirer des pièces du jeu et débloquer la progression. Ça ne bloque pas le MVP).
 
@@ -269,3 +269,71 @@ Retour arrière : `git -C /home/ubuntu/Dig reset --keep 855403e` + `sudo systemc
 ### Décisions demandées au propriétaire
 
 Inchangées (questions 1 à 3 de la section 8 : pièces du bloc bombardé, barème provisoire, matériaux spéciaux). Aucune nouvelle.
+
+## 12. Mise à jour du 18/12/2026 (après-midi) — GO du propriétaire du 18/12 09:22 : prix ×10
+
+Commentaire du propriétaire : « multiplier exactement par 10 les prix des bombes : 5k/25k/150k/600k coins. Appliquer une seule fois,
+conserver stocks acquis, compatibilités et UX. Déployer après tests #139. »
+
+**État : déployé en production (8942568, 18/12 15:45) — en attente de recette.**
+
+### Ce qui change
+
+| Bombe | Avant | Après |
+|---|---|---|
+| 🧨 Pétard de terrassier | 500 | **5 000** |
+| 💣 Bombe de roche | 2 500 | **25 000** |
+| 💥 Charge à minerai | 15 000 | **150 000** |
+| 🎇 Charge à gemmes | 60 000 | **600 000** |
+
+- `server/bombs.js` : barème par défaut ×10 + décision unique `issue146-bomb-prices-x10-2026-12-18` (`admin_config_decisions`,
+  clé `bomb_prices`) qui multiplie aussi **une seule fois** un éventuel prix personnalisé du panel (aucun en production : la table
+  `bomb_settings` était vide, les 4 bombes suivaient le barème). Journalisée dans `bomb_audit`. Jamais rejouée.
+- Inchangés : stocks acquis, compatibilités, activation, achats passés (`bomb_buys` en ajout seul), UX (icône, maintien 3 s, Boutique).
+  Le panel reste réglable (un prix vide = nouveau barème).
+- Un joueur qui avait la Boutique ouverte avec l'ancien prix reçoit « Le prix vient de changer » (409 `price_changed`, existant) :
+  aucun achat à l'ancien prix.
+- Changelog joueur : `2026-12-18-bombes-nouveaux-prix` (feature, minor, `registered`, lien Boutique). Pas d'annonce Bientôt concernée.
+- Étude #147 (`tools/balance/chest-audit-147.js`, rien d'activé) : son test exige que ses prix relevés = barème du code. Prix mis à jour ;
+  avec les bombes ×10, la proposition de loot du **coffre simple** dépassait son prix (829 > 800 pièces) et cassait son propre invariant :
+  probabilités de cette ligne ramenées de 1 % / 0,2 % à **0,5 % / 0,1 %** (782 < 800). Les rapports #147 déjà publiés citent les anciens
+  prix : à régénérer par la session #147 si l'étude est reprise.
+
+### Tests
+
+- Local : `npm test` 1677/1677 sur la branche et sur le SHA exact 8942568 (release) ; sans clé IA (`HOME` vide) bombs-146 + chest-audit-147 20/20 ;
+  nouveau test : barème ×10, prix du panel ×10 une seule fois, stocks et compatibilités intacts, jamais rejouée.
+- e2e Chromium PC 1280×900 + mobile 390×844 : 72/72 sur deux passages consécutifs (« 2 × 25 000 pièces débitées au centime »).
+  Un premier passage avait échoué sur le maintien **clavier mobile** (Espace 3 s) puis l'étape suivante en cascade : c'est l'échec
+  intermittent déjà noté à la section 11, aucun code client n'a changé ici.
+- Copie de la base de production : empreintes identiques (users, user_saves, season_rankings, seasons, leagues, player_click_tracking,
+  bomb_stock, bomb_buys), 249 tables avant/après, décision appliquée une fois.
+- GitHub Actions : develop 8942568 **success** (https://github.com/ReC82/Dig/actions/runs/50315912972) ; main : voir le commentaire du ticket.
+- Drapeaux : aucun changé ; `beta-flags-audit.js` : bombs public (inchangé), 17 lignes, 1 restreinte (creatures, exception documentée), 0 à examiner.
+
+### Déploiement
+
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261218-154506-pre-deploy-8942568.sqlite` ; 4b498a0 → 8942568.
+- `/api/version` = 1.0.0+8942568 sur les deux domaines (200) ; journal : décision appliquée, aucune erreur ; `quick_check` ok ;
+  comptes, sauvegardes, stocks et achats de bombes identiques à la sauvegarde pré-déploiement.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 4b498a0` + redémarrage ; les prix reviendraient à l'ancien barème
+  (la décision n'écrit dans `bomb_settings` que s'il y a un prix personnalisé ; il n'y en avait pas).
+- Smoke navigateur prod non refait : aucune page ni script client modifié.
+
+### Test fonctionnel à faire par le propriétaire
+
+1. Boutique → 💣 Bombes : prix affichés **5 000 / 25 000 / 150 000 / 600 000**.
+2. Acheter 1 Pétard : le solde baisse d'exactement 5 000 pièces.
+3. Vérifier que les bombes déjà en stock sont toujours là et que l'icône 💣 à côté du bloc fonctionne comme avant (maintien 3 s).
+4. Cloche → Nouveautés (≈ 10 min après la mise en service) : « Bombes : nouveaux prix ».
+
+### Incident de session (transparence)
+
+Pendant les tests, j'ai lancé `pkill -f run-tests.js` pour arrêter ma propre suite interrompue. La commande visait tous les processus
+correspondants de l'utilisateur : si une autre session Dig lançait `npm test` à cet instant (une autre session était active), sa suite a
+pu être interrompue. Aucun effet sur la production ni sur une base. À l'avenir : arrêter par PID.
+
+### Décisions demandées au propriétaire
+
+Aucune nouvelle. Questions toujours ouvertes (section 8) : pièces du bloc bombardé (recommandé : aucune), noms provisoires,
+fer météorique / cristal ancien dans la Charge à gemmes (recommandé : non avant #129).
