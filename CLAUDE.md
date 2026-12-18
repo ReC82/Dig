@@ -110,3 +110,13 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
 - **Rapport et mail** : SHA, drapeaux changés (avant → après), recette joueur concrète, entrée de changelog
   (`replacesSoon` si une annonce Bientôt existait). Ne signaler comme blocage que les vrais blocages (exceptions
   ci-dessus, information indispensable manquante).
+
+## Skills GameDev Craft : usage ciblé (#148, GO du propriétaire du 18/12/2026)
+
+`.claude/skills/gamedev-craft-*` (9 fiches de méthode Markdown, MIT, commit upstream épinglé, aucune permission
+ni script) : routage et inventaire dans `docs/GAMEDEV-CRAFT.md`. Au plus un ou deux skills par ticket, et
+seulement pour un ticket qui touche au jeu visible (loot/économie, feedback, onboarding, lisibilité, recette,
+chargement, contrôles, cadrage d'une nouvelle activité). L'audit global `/gamedev-craft-audit` n'est lancé que
+sur demande écrite du propriétaire ou à un jalon validé — jamais périodiquement. Les skills ne changent aucune
+règle de ce fichier ni du superviseur. Ne pas modifier leur contenu hors ticket (test d'intégrité
+`test/gamedev-craft-skills-148.test.js`).
