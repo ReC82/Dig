@@ -4,6 +4,139 @@ Lien : https://github.com/ReC82/Dig/issues/134 · branche `feature/134-revente-m
 
 ---
 
+# Mise à jour du 18/12/2026 — Boutique en onglets (déployée) + étude des barèmes des matériaux (rien d'appliqué)
+
+Commentaire du propriétaire traité : https://github.com/ReC82/Dig/issues/134#issuecomment-7836158534 (GO UX à déployer
+sans attendre l'arbitrage des tarifs ; GO d'étude des barèmes, aucune valeur appliquée sans GO ; aucun achat réel ni
+dépense IA).
+
+## 1. État réel
+
+**Déployé en production (SHA `0c1064b`) — en attente de recette** pour la Boutique en onglets. **Étude des barèmes
+livrée, rien d'appliqué** : prix inchangés (revente 2 %, achat 50 % de la récompense de base), aucun drapeau changé.
+
+## 2. Ce qui change pour le joueur (Boutique 🛒 de l'en-tête)
+
+- **Vrais onglets exclusifs** : 🧱 Matériaux · 🔮 Runes · 💣 Bombes · ⛏ Pioche · 💎 Gemmes · ⚡ Boosts. Un seul contenu
+  affiché ; plus de longue page à ancres. Matériaux/Runes/Bombes n'apparaissent que si le serveur les ouvre au compte
+  (inscrits) ; Pioche seulement si la pioche à charges est active. Premier rayon disponible à la première ouverture,
+  puis le dernier rayon choisi est gardé pour la session. Téléphone : barre d'onglets collée en haut, défilable au
+  doigt, onglet actif ramené à l'écran ; PC : onglets centrés sur deux lignes. Clavier : ← → Début Fin.
+- **Accès directs conservés** et dirigés vers le bon rayon : bombe grisée → 💣 Bombes (formulaire de la bombe
+  compatible) ; compteur de rune → 🔮 Runes ; « Recharger » de la pioche → ⛏ Pioche ; 🛒 Acheter du village et des
+  monuments → 🧱 Matériaux, matériau ouvert et **quantité préremplie**, toujours avec confirmation ; promotion des
+  gemmes et guide « Où dépenser quoi ? » → 💎 Gemmes. Second appui sur 🛒 = **retour à l'écran d'origine**.
+- **Solde utile au rayon** sous les onglets : 🪙 pièces (Matériaux, Runes, Bombes), 🪙 + 💎 (Pioche : arbres en gemmes,
+  recharges en pièces), 💎 (Gemmes), rien pour Boosts (euros). Retirés : « Solde actuel », titres qui répétaient le nom
+  de l'onglet, guide des boutiques hors du rayon Gemmes.
+- **Barre du bas** : quand la Boutique (ou Profil, Paramètres) est ouverte, plus aucun onglet du bas n'apparaît
+  sélectionné (avant : « Collection » restait surligné sous la Boutique ouverte depuis le village/les monuments).
+  L'onglet d'origine reste mémorisé pour le retour.
+- Textes FR/EN/NL/ES (+ pilote italien). Changelog joueur : `server/content/changelog/2026-12-18-boutique-onglets.json`
+  (feature, minor, tous). Aucune annonce Bientôt concernée (amélioration livrée directement ; la révision des tarifs
+  est une étude, pas un développement autorisé).
+
+Fichiers : `public/js/main.js` (`SHOP_TABS`, `renderShop`, `_openShopTab`, `_selectShopTab`, `_renderShopPanel`,
+`_shopBalanceHtml`, barre du bas), `public/js/materialShop.js`, `public/js/ads.js`, `public/css/style.css`,
+`public/js/i18n.js`, `i18n/it.json` + `public/js/locales/it.js`, tests.
+
+## 3. Étude des barèmes (annexe chiffrée)
+
+Annexe : `docs/claude-reports/2026-12-18_ticket-134-simulations-baremes.md` · outil
+`tools/balance/material-price-134-sim.js <copie>` (vrai code serveur sur copie temporaire). Conclusions :
+
+1. Les prix sont dérisoires parce qu'indexés sur la récompense de base à 1 m, alors qu'un bloc rapporte × (1 + 5 %/m)
+   × Sac : une pierre cassée à 650 m rapporte ≈ 770 pièces, se revend 0,10.
+2. **Exemples du propriétaire (pierre 5 000/2 500, grès 7 500/3 750, diamant 600 000/300 000)** : les planchers
+   anti-boucle déjà codés feraient **monter d'office toutes les runes et les 4 bombes** (charge à gemmes 60 000 →
+   300 000 ; rune de diamant 1,1 M → 3 M) ; revendre une saison de matériaux = 169 % des pièces de la saison d'un
+   occasionnel ; 4 h d'Auto-Dig hors ligne à 100 m ≈ 2 à 7 M pièces ; diamant 300 000 refusé par le plafond de saisie
+   (100 000/u).
+3. **Barème D « ancré » recommandé** : revente = 40 % du plus petit de (rune ÷ 10 ; bombe la moins chère compatible),
+   achat = 2,5 × revente → pierre 400/1 000, grès 520/1 300, charbon 1 240/3 100, or 5 600/14 000, gemmes 24 000/60 000.
+   Aucune rune ni bombe ne bouge ; revente d'une saison = 3–8 % des pièces des joueurs actifs, ≈ 27 % pour un
+   occasionnel. Applicable dans le panel (prix propres), sans code.
+4. **Report intersaison** (pièces remises à 0, inventaire permanent) : montant reporté = pièces × revente/achat,
+   limité par le stock commun, **indépendant du niveau des prix** ; 11,3 M pièces → 4,5 M reportés à rapport 0,4. Seul
+   garde-fou efficace : plafond quotidien de revente (prêt, éteint) et/ou limite d'achat 24 h (prête, éteinte), à
+   activer AVANT toute hausse.
+
+## 4. SHA, tests
+
+- Branche `feature/134-revente-materiaux` : `beec0e0` (+ rapport) ; **`develop` : `0c1064b`** (fusion, arbre identique
+  au SHA testé).
+- Tests locaux : `npm test` **1663/1663** sur l'arbre exact, sans clé IA (HOME temporaire), deux fois (worktree du
+  ticket et worktree de release `0c1064b`). Nouveau `test/shop-tabs-134.test.js` (8 tests : onglets, un seul panneau,
+  rayons serveur, clavier, accès directs, solde, barre du bas, langues, outil d'étude). Tests ajustés : ads, bombes,
+  runes, pioche, guide des boutiques (anciennes ancres remplacées par les onglets).
+- Navigateur (serveur de test, port 3101, base de test) : **84/84 contrôles** en 390×844, 1280×900 et 320×640 —
+  6 rayons, Matériaux par défaut, un seul panneau, chaque onglet rempli, solde pièces/gemmes/rien, clavier, retour à
+  Collection, rayon mémorisé, raccourci village → Matériaux quantité 5 puis achat confirmé (12,50 débités), bombe →
+  Bombes, rune → Runes, recharge → Pioche, retour au minage, libellés EN/NL/ES, aucun débordement, aucune erreur JS.
+- **GitHub Actions** `develop` `0c1064b` : https://github.com/ReC82/Dig/actions/runs/50280118532 — 1er passage
+  **échec** sur `rate-limit.test.js` « sauvegarde cloud : 429 au-delà de RATE_SAVE_MAX par compte… » (401 au lieu de
+  200 ; test d'un autre ticket, non touché ici, vert en local deux fois) ; **relancé : succès** (instabilité connue du
+  fichier rate-limit, signalée). `main` : voir la section 5.
+
+## 5. Déploiement
+
+- Copie de la base de production démarrée en release (port 3122) : santé ok, version `1.0.0+0c1064b`, aucune décision
+  appliquée, empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`
+  **identiques** ; copie supprimée.
+- `main` avancé en avance rapide `9ed0ec1 → 0c1064b` ; `scripts/deploy.sh` (de la release) : sauvegarde vérifiée
+  `~/backups/dig/dig-20261218-121443-pre-deploy-0c1064b.sqlite`, npm ci inutile, santé + version ok.
+- Après : https://dig.lodygames.com et https://dig.lodylands.com → 200, `/api/version` = `1.0.0+0c1064b` ; journal sans
+  erreur ; `quick_check` ok ; empreintes joueurs identiques à la sauvegarde pré-déploiement ; essai invité en
+  production 390 et 1280 px : onglets Pioche/Gemmes/Boosts (Matériaux/Runes/Bombes réservés aux inscrits), un seul
+  panneau, retour ok, aucune erreur JS.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 9ed0ec1` + redémarrage (aucune migration, aucun drapeau).
+- Aucun achat réel, aucune dépense IA, aucun drapeau changé (`beta-flags-audit` non nécessaire).
+
+## 6. Test fonctionnel à faire par le propriétaire (en jeu)
+
+1. Téléphone, compte inscrit : ouvrir **Collection**, puis 🛒 : la Boutique s'ouvre sur 🧱 Matériaux, **Collection
+   n'est plus surlignée en bas** ; solde 🪙 sous les onglets.
+2. Toucher 🔮 Runes, 💣 Bombes, ⛏ Pioche, 💎 Gemmes, ⚡ Boosts : **un seul contenu à la fois**, solde adapté (pièces ;
+   pièces + gemmes ; gemmes ; rien). Fermer (🛒) puis rouvrir : le dernier rayon est gardé.
+3. Village ou monument → « 🛒 Acheter » sur une ligne manquante : rayon Matériaux, matériau ouvert, quantité
+   préremplie ; **Annuler** (aucun achat réel nécessaire) ; 🛒 → retour au village/monument.
+4. Au minage, bombe grisée (bloc compatible, sans bombe) → rayon Bombes ; compteur de rune → Runes ; « Recharger » de
+   la pioche → Pioche. 🛒 → retour au minage.
+5. PC 1280 : mêmes étapes ; langues EN/NL/ES dans Paramètres : noms d'onglets traduits.
+Attendu : aucun texte en double, aucun débordement, retour toujours à l'écran précédent. Classement : **Après
+lancement** (confort UX), barème : **Après lancement** (décision économique).
+
+## 7. Choix techniques faits seul
+
+- **Rayon ⛏ Pioche ajouté** (non cité dans la liste du propriétaire) : les arbres de réserve/vitesse et les recharges
+  n'entraient ni dans Gemmes ni dans Boosts ; un rayon à part garde le raccourci « Recharger » direct. Masqué si la
+  pioche à charges est éteinte.
+- Rendu **paresseux** : seul le rayon affiché interroge son module (un appel serveur au lieu de trois à chaque
+  ouverture) ; les onglets serveur se révèlent dès la réponse (mise en cache) ; un rayon refusé bascule sur le premier
+  disponible. Rayon mémorisé en `sessionStorage` (aucune donnée serveur).
+- Barre du bas : classe `hdr-view-open` (CSS) plutôt que retirer `.active`, pour ne rien changer au calcul du retour.
+- Pilote italien : 2 libellés traduits par la session (aucun appel d'IA externe).
+
+## 8. Décisions demandées au propriétaire
+
+1. **Barème des matériaux** : (a) garder l'actuel ; (b) **appliquer le barème D « ancré » (recommandé)** — pierre
+   400/1 000, grès 520/1 300, gemmes 24 000/60 000, sans toucher runes ni bombes ; (c) vos exemples (font monter
+   d'office runes et bombes, revente > minage pour les occasionnels) ; (d) autre niveau, à simuler.
+2. **Garde-fou intersaison, avant toute hausse** : activer un plafond quotidien de revente — **recommandé 50 000
+   pièces/jour/joueur** — et/ou la limite d'achat de 200 unités/matériau/24 h ? (Recommandé : plafond de revente seul,
+   limite d'achat en réserve.)
+3. Gemmes plus chères que 24 000 en revente : seulement en relevant d'abord la charge à gemmes (60 000) ou en la
+   scindant — à décider avec #146/#147 si souhaité.
+
+## 9. Reste à faire
+
+- Appliquer le barème choisi (panel 🎅 Monuments → 💰 Revente, prix propres par matériau) après GO, plafond de revente
+  activé d'abord ; observer une semaine.
+- Stabiliser `test/rate-limit.test.js` (sauvegarde cloud, 401 intermittent en CI) — hors périmètre, à traiter avec #111.
+
+---
+
+
 # Mise à jour du 17/12/2026 — Boutique communautaire des matériaux + Boutique dans l'en-tête
 
 ## 1. État réel
