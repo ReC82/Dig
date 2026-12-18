@@ -751,6 +751,7 @@ function renderBlock() {
   _renderRuneHud();
   // Bombes (#146) : icône ronde à côté du bloc (maintien 3 s ; grisée sans bombe compatible)
   _renderBombHud();
+  if (typeof DigRunes !== 'undefined') _placeRuneQuick();
 
   // HP
   const ratio = Blocks.hpRatio();
@@ -7506,6 +7507,22 @@ function _renderRuneHud() {
   if (typeof DigRunes === 'undefined') return;
   if (hud) DigRunes.renderHud(hud);
   if (elBlock) elBlock.classList.toggle('rune-charged', DigRunes.willTransform(Blocks.current));
+  DigRunes.renderQuick(document.getElementById('rune-quick'), document.getElementById('rune-pick'), { shop: () => _openShopTab('runes') });
+  _placeRuneQuick();
+}
+
+/** Icône 🔮 à droite du bloc (symétrique de l'icône 💣) ; le sélecteur s'ouvre sous l'icône, centré dans la zone. */
+function _placeRuneQuick() {
+  const btn = document.getElementById('rune-quick');
+  if (!btn || btn.hidden || !elBlock) return;
+  const box = btn.offsetParent;
+  const bw = btn.offsetWidth || 48, bh = btn.offsetHeight || 48;
+  const maxLeft = (box ? box.clientWidth : window.innerWidth) - bw - 6;
+  btn.style.left = `${Math.max(6, Math.min(maxLeft, elBlock.offsetLeft + elBlock.offsetWidth + 14))}px`;
+  const top = Math.round(elBlock.offsetTop + (elBlock.offsetHeight - bh) / 2);
+  btn.style.top = `${top}px`;
+  const pick = document.getElementById('rune-pick');
+  if (pick && !pick.hidden) pick.style.top = `${top + bh + 10}px`;
 }
 
 // ── Boutique communautaire des matériaux (#134, 17/12) ──────────────────────────
@@ -7978,7 +7995,20 @@ async function _refreshPickaxeConfig() {
 // Recharge de pioche : rayon ⛏ Pioche seul (#134, onglets du 18/12)
 document.getElementById('btn-pick-refill').addEventListener('click', () => _openShopTab('pickaxe'));
 // Bombes (#146) : l'icône à côté du bloc suit le bloc quand la fenêtre change de taille (portrait ↔ paysage)
-window.addEventListener('resize', () => { if (typeof DigBombs !== 'undefined') _placeBombQuick(); });
+window.addEventListener('resize', () => { if (typeof DigBombs !== 'undefined') _placeBombQuick(); if (typeof DigRunes !== 'undefined') _placeRuneQuick(); });
+// Accès rapide aux runes (#144, GO UX du 18/12) : sélecteur compact ; Échap ou un toucher ailleurs le ferme
+document.getElementById('rune-quick')?.addEventListener('click', async () => {
+  const p = DigRunes.onQuick();
+  _placeRuneQuick();
+  await p;
+  _placeRuneQuick();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && typeof DigRunes !== 'undefined' && DigRunes.isQuickOpen()) DigRunes.closeQuick(); });
+document.addEventListener('pointerdown', e => {
+  if (typeof DigRunes === 'undefined' || !DigRunes.isQuickOpen()) return;
+  if (e.target.closest && (e.target.closest('#rune-pick') || e.target.closest('#rune-quick'))) return;
+  DigRunes.closeQuick();
+}, true);
 // Compteur de rune (#144) : ouvre la Boutique sur le rayon 🔮 Runes
 document.getElementById('rune-hud')?.addEventListener('click', () => {
   _openShopTab('runes');

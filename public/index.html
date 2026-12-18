@@ -153,6 +153,11 @@
              bombes sont ouvertes ; quantité de la bombe compatible la moins puissante ; explosion après un MAINTIEN de
              3 s (anneau de progression) ; grisée sans stock compatible → Boutique -->
         <button id="bomb-quick" type="button" class="bomb-quick" hidden></button>
+        <!-- Runes (#144, GO UX du 18/12) : icône ronde à droite du bloc (stock, ou blocs restants si une rune est active) ;
+             un toucher ouvre le sélecteur compact des runes possédées (activation avec confirmation) ; grisée sans stock →
+             Boutique → Runes -->
+        <button id="rune-quick" type="button" class="rune-quick" aria-controls="rune-pick" hidden></button>
+        <div id="rune-pick" class="rune-pick" hidden></div>
         <!-- Pioche à charges (#71) : affichée seulement si le serveur l'active pour ce joueur -->
         <div id="pick-charges" class="pick-charges" hidden>
           <div class="pick-charges-bar" aria-hidden="true"><div id="pick-charges-fill"></div></div>

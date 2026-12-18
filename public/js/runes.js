@@ -11,6 +11,9 @@ const DigRunes = (() => {
   'use strict';
   const TXT = {
     fr: {
+      q_aria: 'Runes : {n} en stock — choisir et activer', q_off: 'Aucune rune en stock : ouvrir la Boutique → Runes', q_act_aria: 'Rune active : {m}, encore {r} blocs — détails',
+      q_title: 'Mes runes', q_close: 'Fermer', q_shop: 'Boutique → Runes', q_confirm: '{n} prochains blocs en {m}. Activer\u00a0?', q_one: 'Une seule rune à la fois : celle-ci doit d\'abord se terminer.',
+      q_none: 'Tu n\'as plus de rune en stock.', q_line: '{m} · encore {r} / {n} blocs',
       material: 'matériau', title: 'Runes', rune: 'Rune : {m}', intro: 'Une rune de transmutation fait apparaître les {n} prochains blocs ordinaires en {m} choisi : tu les casses et ils vont dans ton inventaire. PV, pièces et profondeur restent ceux du bloc d\'origine. Une seule rune active à la fois ; pas de revente ni d\'échange.',
       intro_short: 'Une rune fait apparaître les {n} prochains blocs ordinaires dans le matériau choisi.',
       test: 'Runes de TEST : aucune pièce débitée, matériaux transformés dans un stock de test.', price: 'Prix', owned: 'Tu en as {n}',
@@ -27,6 +30,9 @@ const DigRunes = (() => {
       e_already_active: 'Une rune est déjà active : attends qu\'elle soit terminée.', e_no_rune: 'Tu n\'as pas cette rune.', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
     },
     en: {
+      q_aria: 'Runes: {n} in stock — choose and activate', q_off: 'No runes in stock: open Shop → Runes', q_act_aria: 'Active rune: {m}, {r} blocks left — details',
+      q_title: 'My runes', q_close: 'Close', q_shop: 'Shop → Runes', q_confirm: 'Next {n} blocks as {m}. Activate?', q_one: 'One rune at a time: this one must finish first.',
+      q_none: 'You have no runes left in stock.', q_line: '{m} · {r} / {n} blocks left',
       material: 'material', title: 'Runes', rune: 'Rune: {m}', intro: 'A transmutation rune makes the next {n} ordinary blocks appear as the {m} you chose: break them and they go to your inventory. HP, coins and depth stay those of the original block. One active rune at a time; runes can\'t be resold or traded.',
       intro_short: 'A rune makes the next {n} ordinary blocks appear as the material you choose.',
       test: 'TEST runes: no coins taken, transformed materials go to a test stock.', price: 'Price', owned: 'You have {n}',
@@ -43,6 +49,9 @@ const DigRunes = (() => {
       e_already_active: 'A rune is already active: wait until it\'s finished.', e_no_rune: 'You don\'t have this rune.', e_no_save: 'Mine a few blocks first so you have a save.',
     },
     nl: {
+      q_aria: 'Runen: {n} in voorraad — kiezen en activeren', q_off: 'Geen runen in voorraad: open Winkel → Runen', q_act_aria: 'Actieve rune: {m}, nog {r} blokken — details',
+      q_title: 'Mijn runen', q_close: 'Sluiten', q_shop: 'Winkel → Runen', q_confirm: 'Volgende {n} blokken als {m}. Activeren?', q_one: 'Eén rune tegelijk: deze moet eerst klaar zijn.',
+      q_none: 'Je hebt geen runen meer in voorraad.', q_line: '{m} · nog {r} / {n} blokken',
       material: 'materiaal', title: 'Runen', rune: 'Rune: {m}', intro: 'Een transmutatierune laat de volgende {n} gewone blokken verschijnen als het gekozen {m}: breek ze en ze gaan naar je inventaris. HP, munten en diepte blijven die van het oorspronkelijke blok. Eén actieve rune tegelijk; runen kun je niet verkopen of ruilen.',
       intro_short: 'Een rune laat de volgende {n} gewone blokken verschijnen in het gekozen materiaal.',
       test: 'TEST-runen: er worden geen munten afgeschreven, omgezette materialen gaan naar een testvoorraad.', price: 'Prijs', owned: 'Je hebt er {n}',
@@ -59,6 +68,9 @@ const DigRunes = (() => {
       e_already_active: 'Er is al een rune actief: wacht tot die klaar is.', e_no_rune: 'Je hebt deze rune niet.', e_no_save: 'Hak eerst een paar blokken zodat je een opslag hebt.',
     },
     es: {
+      q_aria: 'Runas: {n} en reserva — elegir y activar', q_off: 'No tienes runas: abrir Tienda → Runas', q_act_aria: 'Runa activa: {m}, quedan {r} bloques — detalles',
+      q_title: 'Mis runas', q_close: 'Cerrar', q_shop: 'Tienda → Runas', q_confirm: 'Próximos {n} bloques en {m}. ¿Activar?', q_one: 'Una runa a la vez: esta debe terminar primero.',
+      q_none: 'Ya no te quedan runas.', q_line: '{m} · quedan {r} / {n} bloques',
       material: 'material', title: 'Runas', rune: 'Runa: {m}', intro: 'Una runa de transmutación hace aparecer los próximos {n} bloques normales como el {m} elegido: rómpelos y van a tu inventario. PV, monedas y profundidad siguen siendo los del bloque original. Una sola runa activa a la vez; las runas no se revenden ni se intercambian.',
       intro_short: 'Una runa hace aparecer los próximos {n} bloques normales en el material que elijas.',
       test: 'Runas de PRUEBA: no se cobra ninguna moneda, los materiales convertidos van a una reserva de prueba.', price: 'Precio', owned: 'Tienes {n}',
@@ -417,9 +429,159 @@ const DigRunes = (() => {
     _draw();
   }
 
+
+  // ── Accès rapide depuis l'écran de minage (GO UX du propriétaire du 18/12) ─────
+  // Icône ronde 🔮 à droite du bloc : stock total (ou blocs restants si une rune est active) ; un toucher ouvre UN
+  // sélecteur compact des runes possédées (matériau, quantité, Activer → confirmation compacte). Sans stock ni effet :
+  // icône grisée, un toucher ouvre la Boutique → Runes. Rune active : matériau et blocs restants, aucune activation
+  // possible (une seule rune à la fois, rien n'est consommé par erreur). Le serveur garde le dernier mot (409).
+  let qBtn = null, qPanel = null, qOpen = false, qConfirm = null, qBusy = false, qMsg = null, qShop = null;
+  const _owned = () => (data && Array.isArray(data.items) ? data.items.filter(i => i.owned > 0) : []);
+  const ownedTotal = () => _owned().reduce((n, i) => n + i.owned, 0);
+  /** État de l'icône : 'hidden' | 'active' | 'stock' | 'off'. */
+  function quickState() {
+    if (allowed !== true || !data) return 'hidden';
+    if (active && predicted() > 0) return 'active';
+    return ownedTotal() > 0 ? 'stock' : 'off';
+  }
+  function _qParts() {
+    if (!qBtn) return null;
+    if (!qBtn.querySelector('.rune-quick-ico')) {
+      qBtn.textContent = '';
+      const ico = el('span', 'rune-quick-ico', '🔮'); ico.setAttribute('aria-hidden', 'true');
+      const n = el('span', 'rune-quick-n', ''); n.setAttribute('aria-hidden', 'true');
+      qBtn.append(ico, n);
+    }
+    return { n: qBtn.querySelector('.rune-quick-n') };
+  }
+  function renderQuick(btn, panel, deps = {}) {
+    if (btn) qBtn = btn;
+    if (panel) qPanel = panel;
+    if (typeof deps.shop === 'function') qShop = deps.shop;
+    if (!qBtn) return;
+    const st = quickState();
+    if (st === 'hidden') { qBtn.hidden = true; closeQuick(); return; }
+    const p = _qParts();
+    qBtn.hidden = false;
+    qBtn.classList.toggle('is-off', st === 'off');
+    qBtn.classList.toggle('is-active', st === 'active');
+    qBtn.setAttribute('aria-haspopup', st === 'off' ? 'false' : 'dialog');
+    qBtn.setAttribute('aria-expanded', String(qOpen));
+    const total = ownedTotal();
+    const label = st === 'active' ? tr('q_act_aria', { m: _name(active.item), r: num(predicted()) })
+      : st === 'stock' ? tr('q_aria', { n: num(total) }) : tr('q_off');
+    qBtn.setAttribute('aria-label', label);
+    qBtn.title = label;
+    p.n.hidden = st === 'off';
+    p.n.textContent = st === 'active' ? num(predicted()) : num(total);
+    if (qOpen) _drawQuick();
+  }
+  /** Toucher de l'icône : Boutique (grisée) ou sélecteur (état serveur rechargé d'abord : autre appareil, autre onglet). */
+  async function onQuick() {
+    if (qOpen) { closeQuick(); return; }
+    if (quickState() === 'off') { if (qShop) qShop(); return; }
+    qOpen = true; qConfirm = null; qMsg = null; _drawQuick();
+    await load();
+    if (!qOpen) return;
+    if (quickState() === 'off') { closeQuick(); if (qShop) qShop(); return; }
+    renderQuick();
+  }
+  function closeQuick() {
+    const was = qOpen;
+    qOpen = false; qConfirm = null; qMsg = null;
+    if (qPanel) { qPanel.hidden = true; qPanel.textContent = ''; }
+    if (qBtn) qBtn.setAttribute('aria-expanded', 'false');
+    if (was && qBtn && qPanel && qPanel.contains(document.activeElement)) try { qBtn.focus(); } catch (_) {}
+  }
+  const isQuickOpen = () => qOpen;
+  function _drawQuick() {
+    if (!qPanel) return;
+    const keepFocus = qPanel.contains(document.activeElement) ? document.activeElement.dataset.qf : null;
+    qPanel.hidden = false;
+    qPanel.textContent = '';
+    qPanel.setAttribute('role', 'dialog');
+    qPanel.setAttribute('aria-label', tr('q_title'));
+    const head = el('div', 'rune-pick-head');
+    head.appendChild(el('span', 'rune-pick-title', `🔮 ${tr('q_title')}`));
+    const x = el('button', 'rune-pick-x', '✕'); x.type = 'button'; x.dataset.qf = 'x';
+    x.setAttribute('aria-label', tr('q_close'));
+    x.addEventListener('click', closeQuick);
+    head.appendChild(x);
+    qPanel.appendChild(head);
+    if (!data) { qPanel.appendChild(el('p', 'rune-pick-note', tr('loading'))); return; }
+    if (data.sandbox) qPanel.appendChild(el('p', 'rune-pick-note previews-badge', tr('test')));
+    const on = !!(active && predicted() > 0);
+    if (on) {
+      const a = el('div', 'rune-pick-active');
+      a.append(_ico(active.item), el('span', 'rune-pick-line', tr('q_line', { m: _name(active.item), r: num(predicted()), n: num(active.total) })));
+      qPanel.appendChild(a);
+      qPanel.appendChild(el('p', 'rune-pick-note', tr('q_one')));
+    }
+    const owned = _owned().sort((a, b) => (RANK[a.rarity] ?? 0) - (RANK[b.rarity] ?? 0) || a.priceCents - b.priceCents);
+    if (!owned.length && !on) qPanel.appendChild(el('p', 'rune-pick-note', tr('q_none')));
+    if (owned.length) {
+      const ul = el('ul', 'rune-pick-list');
+      for (const it of owned) {
+        const li = el('li', `rune-pick-row${qConfirm === it.item ? ' is-confirm' : ''}`);
+        if (qConfirm === it.item && !on) {
+          li.appendChild(el('span', 'rune-pick-ask', tr('q_confirm', { n: num(data.blocksPerRune), m: _name(it.item) })));
+          const btns = el('span', 'rune-pick-btns');
+          const ok = el('button', 'rune-pick-ok', qBusy ? tr('sending') : tr('act_confirm')); ok.type = 'button'; ok.dataset.qf = `ok-${it.item}`;
+          ok.disabled = qBusy;
+          ok.addEventListener('click', () => _quickActivate(it));
+          const no = el('button', 'rune-pick-no', tr('cancel')); no.type = 'button'; no.dataset.qf = `no-${it.item}`;
+          no.disabled = qBusy;
+          no.addEventListener('click', () => { qConfirm = null; qMsg = null; _drawQuick(); });
+          btns.append(ok, no);
+          li.appendChild(btns);
+        } else {
+          li.append(_ico(it.item), el('span', 'rune-pick-name', _name(it.item)), el('span', 'rune-pick-qty', `×${num(it.owned)}`));
+          const b = el('button', 'rune-pick-go', tr('activate')); b.type = 'button'; b.dataset.qf = `go-${it.item}`;
+          b.disabled = on || qBusy;
+          b.setAttribute('aria-label', `${tr('activate')} — ${tr('rune', { m: _name(it.item) })} (×${num(it.owned)})`);
+          if (on) b.title = tr('busy');
+          b.addEventListener('click', () => { qConfirm = it.item; qMsg = null; _drawQuick(); });
+          li.appendChild(b);
+        }
+        ul.appendChild(li);
+      }
+      qPanel.appendChild(ul);
+    }
+    if (qMsg) qPanel.appendChild(el('p', 'rune-pick-msg', qMsg));
+    const shop = el('button', 'rune-pick-shop', tr('q_shop')); shop.type = 'button'; shop.dataset.qf = 'shop';
+    shop.addEventListener('click', () => { closeQuick(); if (qShop) qShop(); });
+    qPanel.appendChild(shop);
+    const f = keepFocus && qPanel.querySelector(`[data-qf="${keepFocus}"]`) || (qConfirm && qPanel.querySelector('.rune-pick-ok'));
+    if (f) try { f.focus({ preventScroll: true }); } catch (_) {}
+  }
+  let qReq = null;
+  async function _quickActivate(it) {
+    if (qBusy || !qOpen) return;
+    if (!qReq || qReq.item !== it.item) qReq = { item: it.item, id: _reqId() };   // réseau coupé : même clé, jamais 2 runes
+    qBusy = true; qMsg = null; _drawQuick();
+    let r = { ok: false, status: 0, data: null };
+    try { r = activator ? await activator({ item: it.item, requestId: qReq.id }) : await api('POST', '/api/runes/activate', { item: it.item, requestId: qReq.id }); } catch (_) {}
+    qBusy = false;
+    if (r && r.ok) {
+      qReq = null;
+      const msg = tr('act_ok', { m: _name(it.item), n: num(r.data && r.data.effect ? r.data.effect.total : data.blocksPerRune) });
+      closeQuick();
+      if (r.data && r.data.effect) _setActive(r.data.effect);
+      if (notify) notify(msg);
+      await load();
+      return;
+    }
+    if (r && r.handled) { qReq = null; closeQuick(); return; }
+    if (r && r.status) qReq = null;                     // refus définitif : nouvelle clé à la prochaine tentative
+    qMsg = _errMsg(r);
+    if (r && r.status === 409) { qConfirm = null; await load(); }
+    if (qOpen) _drawQuick();
+  }
+
   const isOpen = () => allowed === true;
   const getActive = () => active;
 
-  return { setDeps, access, load, render, renderHud, onSaveState, snapshot, eligible, runeOverride, applyToCurrent, willTransform, noteBroken, predicted, isOpen, getActive, tr, _txt: TXT };
+  return { setDeps, access, load, render, renderHud, onSaveState, snapshot, eligible, runeOverride, applyToCurrent, willTransform, noteBroken, predicted, isOpen, getActive, tr, _txt: TXT,
+    renderQuick, onQuick, closeQuick, isQuickOpen, quickState, ownedTotal };
 })();
 if (typeof module !== 'undefined') module.exports = DigRunes;

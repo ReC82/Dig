@@ -284,6 +284,38 @@ test('rééquilibrage du 17/12 : courbe de prix configurable, appliquée une foi
   assert.deepStrictEqual([runes.settings().formula, runes.priceTable().pierre.priceCents], ['linear', 5000]);
 });
 
+test('hausse ×10 du 18/12 : exactement ×10 pour chaque rune tarifée, une fois, stocks/effets/activation intacts', () => {
+  const u = player(100_000_000);
+  const dec0 = runes.OWNER_DECISIONS.find(d => d.kind === 'prices');
+  runes.applyOwnerDecisions([{ ...dec0, id: `test-curve-${rid()}` }]);           // courbe du 17/12 (Pierre 10 k … Diamant 1,1 M)
+  runes.updateSettings({ prices: { charbon: { priceCents: 3_333_300 } } });     // prix propre du panel
+  runes.buy(u, { item: 'pierre', qty: 3, unitCents: 1_000_000, requestId: rid() });
+  runes.activate(u, { item: 'pierre', requestId: rid() });
+  const eff = runes.activeEffect('real', u);
+  const before = runes.priceTable();
+  const dec = runes.OWNER_DECISIONS.find(d => d.kind === 'scale');
+  assert.deepStrictEqual([dec.id, dec.factor], ['issue144-rune-prices-x10-2026-12-18', 10]);
+  const id = `test-x10-${rid()}`;
+  const out = runes.applyOwnerDecisions([{ ...dec, id }]);
+  assert.strictEqual(out[0].done.scale, 10);
+  assert.deepStrictEqual(runes.applyOwnerDecisions([{ ...dec, id }]), [], 'une seule fois');
+  const after = runes.priceTable();
+  for (const [it, p] of Object.entries(before)) {
+    assert.strictEqual(after[it].priceCents, p.priceCents * 10, `${it} : ×10 exact`);
+    assert.strictEqual(after[it].enabled, p.enabled, `${it} : activation inchangée`);
+  }
+  assert.deepStrictEqual([after.pierre.priceCents / 100, after.diamant.priceCents / 100], [100_000, 11_000_000], 'exemples du propriétaire');
+  assert.strictEqual(after.charbon.priceCents, 33_333_000, 'prix propre du panel ×10');
+  assert.strictEqual(after.fer_meteorique?.enabled ?? false, false, 'runes spéciales toujours désactivées');
+  assert.strictEqual(runes.settings().coef, 44720, 'courbe ×10, toujours réglable');
+  assert.deepStrictEqual(runes.stockOf('real', u), { pierre: 2 }, 'stock conservé');
+  assert.deepStrictEqual(runes.activeEffect('real', u), eff, 'effet actif conservé');
+  err(() => runes.buy(u, { item: 'pierre', qty: 1, unitCents: 1_000_000, requestId: rid() }), 'price_changed');
+  assert.strictEqual(runes.buy(u, { item: 'pierre', qty: 1, unitCents: 10_000_000, requestId: rid() }).totalCents, 10_000_000);
+  // Retour au barème linéaire pour les autres tests
+  runes.updateSettings({ coef: null, exponent: null, minCoins: runes.DEFAULTS.minCoins, rarityMult: runes.DEFAULTS.rarityMult, prices: { charbon: { priceCents: null } } });
+});
+
 // ── Partie 2 : HTTP réel ───────────────────────────────────────────────────────
 
 const PORT = process.env.DIG_TEST_PORT_RUNES || '3249';
@@ -382,3 +414,31 @@ test('interface : textes FR/EN/NL/ES complets, rayon Runes, compteur, carte admi
   const adm = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8');
   assert.ok(adm.includes('id="rn-card"'));
 });
+
+test('accès rapide (GO UX du 18/12) : icône près du bloc, état stock/actif/grisé, activation directe confirmée', async () => {
+  const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+  assert.ok(html.includes('id="rune-quick"') && html.includes('id="rune-pick"'));
+  const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
+  assert.ok(main.includes('DigRunes.renderQuick(') && main.includes('DigRunes.onQuick()') && main.includes('_placeRuneQuick'));
+  for (const l of ['fr', 'en', 'nl', 'es']) for (const k of ['q_aria', 'q_off', 'q_act_aria', 'q_confirm', 'q_one', 'q_shop']) assert.ok(runesUi()._txt[l][k], `${l}.${k}`);
+  // État de l'icône selon la réponse du serveur (module isolé, réseau simulé)
+  const ui = runesUi();
+  let view = { blocksPerRune: 10, items: [{ item: 'pierre', owned: 0 }, { item: 'charbon', owned: 0 }], active: null };
+  ui.setDeps({ api: async () => ({ ok: true, status: 200, data: view }) });
+  await ui.load();
+  assert.deepStrictEqual([ui.quickState(), ui.ownedTotal()], ['off', 0], 'aucune rune : grisée → Boutique');
+  view = { ...view, items: [{ item: 'pierre', owned: 2 }, { item: 'charbon', owned: 3 }] };
+  await ui.load();
+  assert.deepStrictEqual([ui.quickState(), ui.ownedTotal()], ['stock', 5]);
+  view = { ...view, active: { id: 7, item: 'charbon', total: 10, remaining: 6, acked: 4, ackedBy: {} } };
+  await ui.load();
+  assert.deepStrictEqual([ui.quickState(), ui.predicted()], ['active', 6], 'rune active : blocs restants, pas d\'activation');
+  ui.setDeps({ api: async () => ({ ok: false, status: 404, data: null }) });
+  await ui.load();
+  assert.strictEqual(ui.quickState(), 'hidden', 'runes fermées : icône masquée');
+});
+function runesUi() {
+  const file = require.resolve('../public/js/runes.js');
+  delete require.cache[file];
+  return require(file);
+}
