@@ -458,7 +458,8 @@ function mine(p, s, rules, o, random, { seconds, cps, now, chestWait, ad, played
     if (t > end) break;                              // bloc non terminé à la fin de la séance
     s.depth++; s.stats.blocks++;
     if (cps > 0) s.m.manualBlocks++;
-    if (o.onBlock) o.onBlock(type, s.depth - 1, t);   // outils dérivés (#39 drops saisonniers), sans effet ici
+    // Outils dérivés (#39 drops saisonniers ; #148 : bloc manuel ou non, état de la saison), sans effet ici
+    if (o.onBlock) o.onBlock(type, s.depth - 1, t, cps > 0, s);
     if (s.depth > s.m.maxDepth) s.m.maxDepth = s.depth;
     const id = G.Blocks.idOf(type);
     if (type.isChest) {
@@ -685,6 +686,9 @@ function playSeason(p, rules, o, random, seasonIndex) {
       s.coins += setBand.coins; s.m.coins.missions += setBand.coins;
     }
     buyUpgrades(p, s, rules, o, playedS);
+    // #148 : fin de journée pour les outils dérivés (achats hors améliorations : village, runes, arbres de la pioche) ;
+    // facultatif, aucun effet sans crochet
+    if (o.onDayEnd) o.onDayEnd({ p, s, rules, random, day, absDay, seasonIndex, playedS });
     // 04/11 : coffres de la boutique dès que tout est au max en pièces, et le dernier jour joué
     if (o.shopBuy && (s.m.maxedAt !== null || day === lastDay)) buyShopChests(p, s, rules, random, day === lastDay);
   }
