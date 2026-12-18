@@ -4,7 +4,7 @@ Lien : https://github.com/ReC82/Dig/issues/145 · Branche : `fix/145-pioche-emou
 
 ## 1. État réel
 
-**Statut : Déployé en production (SHA 93a87e5) — en attente de recette du propriétaire.**
+**Statut (18/12/2026) : option (b) déployée en production (SHA b3e1852) — en attente de recette du propriétaire.** Voir la section « Mise à jour du 18/12/2026 » en fin de rapport. Correctif d'affichage précédent : 93a87e5 (toujours en production).
 
 ## 2. Diagnostic : bug d'affichage, recharge réelle correcte, règle voulue
 
@@ -148,3 +148,82 @@ Préparation (constat technique pour la session suivante) :
 Classement : **Après lancement** (l'affichage corrigé suffit pour jouer ; la règle change ensuite).
 
 Décisions demandées au propriétaire : aucune.
+
+---
+
+## Mise à jour du 18/12/2026 (nuit) — option (b) livrée : puissance normale dès 1 charge
+
+### État réel
+
+**Déployé en production (SHA `b3e1852`) — en attente de recette.** Les dépendances demandées par le propriétaire sont livrées et en production (#134 boutique, #144 runes, #146 bombes 71d40ac, #135 découverte des œufs).
+
+### Résultat et changements
+
+- **Règle** : seuil de reprise **10 % → 0**, appliqué par une **décision journalisée une seule fois** au démarrage (`issue145-resume-threshold-0-2026-12-17`, même mécanisme que les décisions #71) : `admin_config_decisions` + journal 🔋 de la pioche. Elle ne s'applique que si le seuil vaut encore 10 %. Un autre seuil réglé dans le panel l'emporte, un arrêt d'urgence OFF reste OFF, et la décision n'est jamais rejouée. **Seul le seuil change** : capacité 5 000, recharge 10 s, arbres, prix, recharges en pièces et mode sont identiques. Aucune charge offerte.
+- **Effet joueur** : avec la réserve vide, la pioche reste émoussée jusqu'à la prochaine charge seulement : **10 s** à la base, **8 s** aux niveaux 2/2 (avant : 1 h 23 / 2 h 30 / 6 h 15). Chaque charge rechargée redonne aussitôt un coup à pleine puissance. Une panne en cours sous l'ancien seuil se termine dès le chargement de la nouvelle configuration (F5 ou rafraîchissement de la configuration), sans aucune charge ajoutée.
+- **Annonces** (`public/js/main.js`) : sans ce garde-fou, un joueur à réserve vide aurait vu « émoussée » puis « affûtée » toutes les 8 à 10 s. Désormais, l'annonce de panne s'affiche **au plus une fois toutes les 10 min**. L'annonce « Pioche affûtée » ne s'affiche qu'après **au moins 1 min** de panne. Nouveau texte « jusqu'à la prochaine charge, dans 10 s. Elle se recharge toute seule. » (`pickaxe.emptied_toast_next`, FR/EN/NL/ES + IT relu).
+- **Panel** : le résumé 🔋 affiche « puissance normale dès 1 charge (seuil 0, #145) ». Le libellé du champ indique « 0 = dès 1 charge ».
+- **Même règle partout**, vérifiée : moteur du navigateur `PickaxeCharges.resumeAt()` = `max(1, ⌈seuil × capacité⌉)` = 1. La ligne sous le bloc, la jauge, la boutique et la fiche Pioche du HUD lisent toutes `resumeAt()`. Le simulateur des souvenirs (#129, `chargeSession`) applique la même formule. Le serveur ne fait pas de calcul propre au seuil : son contrôle `full_hits` compare les coups pleins aux charges disponibles, et il est inchangé.
+- **Changelog joueur** : `server/content/changelog/2026-12-18-pioche-puissance-1-charge.json` (✨ feature, major, tous les joueurs, lien `dig`). Pas d'annonce Bientôt à retirer, car aucune n'existait pour ce changement livré directement.
+
+### SHA et procédure de test
+
+- Branche `fix/145-pioche-emoussee-regen` : `4745dbb` (code + tests) et `fba59d8` (italien). Intégration dans `develop` : **`b3e1852`**. Déployé : **`b3e1852`**.
+- Tests ajoutés : `test/pickaxe-resume-0-145.test.js` (10 tests).
+  - Zéro / 1 charge : panne de 8 s au plus, reprise exacte à 1 charge, coups émoussés sans consommation.
+  - Panne en cours avec 10 % : terminée sans charge offerte.
+  - Hors ligne / F5 ; recharges en pièces (offres et prix identiques).
+  - Auto-Dig : il n'appelle jamais la réserve.
+  - Anti-bot côté client : un bot à 8 clics/s pendant 8 h obtient 3 600 coups pleins, soit le débit de recharge.
+  - Anti-bot côté serveur : `full_hits` toujours signalé.
+  - #129 : simulation des souvenirs ; même formule dans tous les écrans.
+- `test/pickaxe-charges.test.js` : la décision s'applique une fois, le panel et l'arrêt OFF sont respectés, jamais rejouée.
+- Commandes : `npm test` ; `node --test test/pickaxe-resume-0-145.test.js`.
+
+### Vérifications effectuées
+
+| Contrôle | Résultat |
+|---|---|
+| Tests locaux (worktree du ticket) | 1596/1597 au premier passage : traduction italienne manquante, corrigée par `fba59d8` |
+| `develop` b3e1852, sans fichier de clé IA (`HOME=$(mktemp -d)`) | **1597/1597** |
+| Release b3e1852 (SHA exact) | **1597/1597** |
+| Changelog joueur | `node scripts/check-player-changelog.js` OK (54 entrées) |
+| Copie de la base de production | Décision appliquée (`{"resumeThreshold":0.1} → {"resumeThreshold":0}`), `/api/pickaxe/config` → `resumeThreshold: 0`, empreintes des 6 tables joueurs **identiques** |
+| Navigateur (Chromium, copie, invité, 1280×900 et 390×844) | Réserve 1 → un coup → « réserve 0 / 1 · +1 coup dans 10 s · puissance normale dans 10 s ». Puissance pleine après 10 s. Une seule annonce de panne, aucune annonce « affûtée » pour 10 s de panne, pas de 2e annonce à la panne suivante |
+| GitHub Actions | develop [success](https://github.com/ReC82/Dig/actions/runs/50202518070) · main [success](https://github.com/ReC82/Dig/actions/runs/50204482308) |
+
+Non vérifié : un compte réellement en panne longue sous l'ancien seuil n'a pas été ouvert dans le navigateur. Le cas est couvert par un test du moteur (sauvegarde rechargée avec la nouvelle configuration).
+
+### Déploiement
+
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261218-025026-pre-deploy-b3e1852.sqlite`. `main` avancé en avance rapide 71d40ac → b3e1852.
+- `scripts/deploy.sh` (script de la release) : santé et version OK. Les deux domaines répondent 200 avec `/api/version` = `1.0.0+b3e1852`.
+- Production : le journal montre `Décision issue145-resume-threshold-0-2026-12-17 : {"resumeThreshold":0.1} → {"resumeThreshold":0}`. `quick_check` = ok. Empreintes joueurs identiques avant et après le déploiement. Aucune erreur dans `journalctl`.
+- **Impact sur les données** : un seul réglage modifié (journalisé). Aucune sauvegarde, réserve, monnaie ni classement touché.
+- **Retour arrière** : sans redéploiement, panel 🔋 Pioche à charges → Seuil de reprise **10**, enregistrer. Code : retour à 71d40ac possible ; la décision étant journalisée, elle ne sera pas rejouée.
+
+### Test fonctionnel à faire par le propriétaire (ordinateur et téléphone)
+
+1. Recharge la page (F5). Si ta pioche était émoussée, elle doit retrouver sa pleine puissance tout de suite, sans charge ajoutée.
+2. Vide la réserve (ou attends d'être à 0). Sous le bloc, tu dois voir « réserve 0 / 1 · +1 coup dans 8 s · puissance normale dans 8 s » (8 s avec tes niveaux 2/2).
+3. Continue de cliquer : 1 dégât par coup, puis un coup à pleine puissance toutes les 8 s. Une seule annonce « Réserve de coups vide », sans annonce « Pioche affûtée » toutes les 8 s.
+4. Boutique → « 🪙 Recharger maintenant » puis +10 % : les prix sont inchangés et la pleine puissance revient aussitôt.
+5. Panel 🔋 Pioche à charges : le seuil vaut 0 et le résumé indique « puissance normale dès 1 charge ».
+6. Cloche 📰 → Nouveautés : « Pioche émoussée : la puissance revient dès 1 charge » (publiée 10 min après la mise en service).
+
+Classement : **Après lancement** (amélioration de règle ; non bloquant pour le MVP).
+
+### Choix techniques faits seul
+
+- Changement par décision journalisée au démarrage plutôt qu'en écrivant directement dans la base de production : c'est le seul moyen autorisé hors `deploy.sh`. Le mécanisme est déjà éprouvé (#71), il est réversible depuis le panel et n'est jamais rejoué.
+- `DEFAULTS.resumeThreshold` reste à 0,1 dans le code. Une base neuve reçoit la même décision au démarrage, ce qui évite de réécrire les tests historiques des décisions #71.
+- Limitation des annonces : 10 min entre deux annonces de panne, 1 min minimum de panne pour annoncer le retour. Sinon, au rythme d'une charge toutes les 8 à 10 s, deux annonces par charge auraient rempli l'historique des messages (#106).
+
+### Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire.
+
+### Reste à faire
+
+- Recette du propriétaire : affichage (93a87e5) et seuil 0 (b3e1852).
+- #129 (rééquilibrage) : les simulations utilisent désormais le seuil réel, qui vaut 0. Avec un bot à 8 clics/s pendant 10 h, la part de coups pleins passe de 2,84 % à 2,99 % (frein anti-bot quasi identique).
