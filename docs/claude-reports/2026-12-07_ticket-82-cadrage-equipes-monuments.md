@@ -1,7 +1,153 @@
-# Ticket #82 — Équipes et monuments historiques communautaires : cadrage
+# Ticket #82 — Compagnies : pilote duos de mineurs (18/12) et cadrage équipes/monuments (07/12)
 
-Ticket : #82 — [Idée future] Équipes — ressources communes, monuments coopératifs et classement séparé
+Ticket : #82 — [P1] Compagnies — pilote duos de mineurs et classement coopératif
 Lien : https://github.com/ReC82/Dig/issues/82
+
+## Session du 18/12/2026 (DIGORCH) — pilote Compagnies / duos de mineurs (GO du 17/12)
+
+Réponse aux commentaires du propriétaire du 17/12/2026 :
+- https://github.com/ReC82/Dig/issues/82#issuecomment-7813750346 (cadrage complémentaire : duos, parrainage, guildes futures) ;
+- https://github.com/ReC82/Dig/issues/82#issuecomment-7813916847 — **GO : implémenter et activer le pilote bêta
+  Compagnies / duos de mineurs pour le concours de la semaine du 21 au 27 décembre**, pour tous les inscrits (#139).
+
+### 1. État réel
+
+**Déployé en production (SHA `9f68b85`) et actif pour tous les joueurs inscrits — en attente de recette.**
+Intégré dans `develop` (`9f68b85`, branche `feature/82-compagnies-duos`). Classement : **Après lancement** (fonction
+sociale, pas un prérequis du MVP), mais **à livrer avant lundi 21/12** pour le concours.
+
+Calendrier vérifié : la saison 52 n'existe pas encore en base ; la rotation automatique l'ouvrira le
+**21/12/2026 00:00 UTC = 01:00 Bruxelles** et la fermera le **27/12 23:59:59 UTC = 28/12 00:59:59 Bruxelles**
+(convention de toutes les saisons depuis #16). Le score des compagnies suit exactement la saison : le concours
+commence donc à 01:00 (Bruxelles) et non 00:00 ; les blocs de 00:00–01:00 comptent encore pour la saison 51.
+Je n'ai pas modifié le calendrier des saisons (règle compétitive existante).
+
+### 2. Ce qui est livré
+
+**Serveur** — `server/companies.js` (nouveau), `server/companyRoutes.js` (nouveau), crochet dans
+`server/seasons.js` (`syncPlayerRanking`), branchement `server/index.js`, limiteur `server/rateLimits.js`.
+- Tables en **ajout seul** (`companies`, `company_members`, `company_invites`, `company_cursor`,
+  `company_contrib`, `company_season`, `company_results`, `company_freeze`, `company_log` en ajout seul par
+  déclencheurs). Aucune table existante modifiée ; le classement individuel est seulement **lu**.
+- **Exactement 2 membres** ; un seul siège libre ; un joueur dans une seule compagnie (index unique) ; tout
+  passe par des transactions (concurrence : le second arrivant sur un lien est refusé).
+- **Création / invitation par pseudo ou par lien / acceptation** ; case « J'ai lu et j'accepte les règles »
+  obligatoire (vérifiée par le serveur) ; accès immédiat **sans village** ; le lien de compagnie
+  (`/?compagnie=<jeton>`) n'est **pas** un parrainage (#99 inchangé).
+- **Score saisonnier** = blocs manuels validés par le serveur (même définition que le classement #73/#118)
+  **pendant l'appartenance** : repère posé à l'arrivée (aucun transfert antérieur), crédit à chaque sauvegarde
+  contrôlée, plus haut niveau atteint seulement (une correction à la baisse ne retire rien et n'est pas recomptée).
+  Blocs gelés par l'anti-bot = non crédités.
+- **Départ** volontaire à tout moment ; le fondateur partant transmet son rôle ; dernier membre parti =
+  compagnie **dissoute** (identité, score et journal conservés). **Contributions conservées** par la compagnie
+  d'origine. **Délai 24 h** avant de rejoindre/créer une autre compagnie.
+- **Exclusion** par le fondateur seulement quand le partenaire a **48 h** d'appartenance, et jamais pendant le
+  verrouillage. **1 remplacement par saison** ; **aucun remplacement pendant les 48 dernières heures**.
+- **Palmarès figé à la clôture** (une seule fois, jamais recalculé) : membre éligible = présent à la clôture,
+  ancienneté ≥ 48 h, part ≥ 10 % du score de sa compagnie. Égalités : la compagnie qui a atteint son score en
+  premier passe devant, puis la plus ancienne.
+- **Anomalies** (aucune sanction automatique) : même empreinte d'adresse IP (hachée, jamais l'adresse),
+  compte créé < 48 h avant l'arrivée, vérification/suspension anti-bot, départ pendant le verrouillage,
+  remplacement.
+- Drapeau `companies_mode` OFF par défaut ; **décision du propriétaire** `issue82-companies-pilot-on-2026-12-17`
+  appliquée une seule fois au démarrage (`admin_config_decisions`) → ON ; un OFF ultérieur du panel n'est jamais
+  écrasé.
+
+**Joueur** — `public/js/companies.js`, `public/css/companies.css` : bouton **👥 Duo** sous ⚔️ Duels, fenêtre
+avec règles (dépliées avant toute inscription), invitations reçues, lien reçu, création, ma compagnie (membres,
+blocs, part, conditions ✓/…/✗ du palmarès, invitations envoyées, lien à copier, exclusion, départ confirmé,
+journal), classement de la saison (top 20, pseudos + blocs) et dernier palmarès. FR/EN/NL/ES. **Aucun montant
+ni récompense affiché** : le jeu parle de « palmarès ». Les conditions d'éligibilité des autres compagnies ne
+sont pas exposées.
+
+**Panel** — rubrique **👥 Compagnies (duos)** (`public/admin/companies-admin.js`) : mode, 7 paramètres
+provisoires (ancienneté, part min., délai, remplacements, verrouillage, exclusion, validité d'invitation),
+classement provisoire avec **éligibilité au concours privé** par membre et anomalies, palmarès figés, liste des
+compagnies avec **Renommer** / **Retirer un membre**, journal. Documenté dans `docs/admin-navigation.md`.
+
+**Changelog joueur** : `server/content/changelog/2026-12-18-compagnies-duos.json` (feature, major, inscrits).
+**Onglet Bientôt** : aucune annonce n'existait pour cette fonctionnalité, livrée et activée directement → rien à
+ajouter ni à archiver.
+
+### 3. Tests
+
+- `test/companies-82.test.js` (8 tests) : drapeau et décision unique, création/règles/nom, invitations,
+  2 membres, crédit pendant l'appartenance seulement, plus haut niveau, départ/délai/dissolution, exclusion 48 h,
+  remplacement 1/saison, verrouillage 48 h, lien unique/expiration, concurrence, palmarès figé/égalités/≥ 10 %/
+  jamais recalculé, anomalies, journal en ajout seul.
+- `test/companies-http-82.test.js` (2 tests) : routes OFF (404/401), parcours complet par HTTP dont **crédit
+  par la vraie route `/api/me/save`**, départ, vue admin, renommage ; interface (4 langues, aucun montant, panel).
+- Essai navigateur (serveur de test port 3101, base jetable) : lien d'invitation → fenêtre ouverte sur
+  l'invitation ; vue fondateur 1280×900 et 390×844 lisibles.
+- `npm test` : branche 1605/1607 au premier passage (2 tests du panel : rubrique non documentée, bouton
+  Rafraîchir hors composant commun → corrigés), puis **develop fusionné 1607/1607 sans fichier de clé IA**
+  (`HOME=$(mktemp -d)`), **release 9f68b85 1607/1607**. `check-player-changelog` : 55 entrées valides.
+- GitHub Actions : voir le commentaire du ticket (statut relevé après le push).
+
+### 3 bis. Déploiement
+
+- SHA déployé : **`9f68b85`** (avance rapide de `main` depuis `b3e1852`), `scripts/deploy.sh` de la release :
+  sauvegarde vérifiée `~/backups/dig/dig-20261218-035207-pre-deploy-9f68b85.sqlite`, santé + version OK.
+- Copie de la base de production : démarrage de la release, empreintes de `users`, `user_saves`,
+  `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** avant/après ; seules les
+  tables `companies`/`company_*` ajoutées ; décision `off → on` appliquée ; copie supprimée.
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+9f68b85` ;
+  journal sans erreur (« Décision issue82-companies-pilot-on-2026-12-17 appliquée (off → on) ») ;
+  `quick_check` ok ; `companies_mode = on` ; seules différences avec la sauvegarde : la partie en cours d'un
+  joueur (révision de sauvegarde +1, blocs inchangés) = progression, aucune perte.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep b3e1852` + redémarrage (tables ajoutées ignorées par
+  l'ancien code), ou simplement **Mode OFF** dans le panel (bouton caché, aucun crédit).
+
+### 3 ter. Test fonctionnel à faire par le propriétaire (avant lundi)
+
+1. Ouvre le jeu connecté : un bouton **👥 Duo** apparaît sous **⚔️ Duels** à gauche du bloc.
+2. Ouvre-le : les règles sont dépliées ; coche « J'ai lu… », crée une compagnie (ex. « Test Lody »).
+3. Clique **Créer un lien d'invitation**, copie-le, ouvre-le avec un 2ᵉ compte (autre navigateur) : la
+   fenêtre s'ouvre sur l'invitation ; coche les règles et **Rejoindre**. Attendu : 2 membres des deux côtés.
+4. Casse quelques blocs à la main avec chaque compte, attends ~10 s, rouvre 👥 : chaque membre voit ses blocs,
+   sa part en % et le score ; la compagnie apparaît au classement. Ton classement individuel est inchangé.
+5. Panel → **👥 Compagnies (duos)** : classement provisoire, colonne éligibilité, anomalies (même IP attendue
+   si tu testes depuis le même réseau), journal, paramètres.
+6. Avec le 2ᵉ compte, **Quitter la compagnie** : ses blocs restent dans « Anciens membres » ; il ne peut pas en
+   rejoindre une autre avant 24 h.
+Remarque : les compagnies créées maintenant ont aussi un classement pour la saison 51 (figé dimanche soir) ;
+le concours = saison 52 (palmarès figé à la clôture du 28/12 00:59 Bruxelles, panel → Palmarès figés).
+
+### 4. Choix faits seul
+
+1. Score et concours **alignés sur la saison** (01:00 Bruxelles) plutôt qu'une fenêtre séparée 00:00 : une seule
+   vérité, même définition de « bloc validé » que le classement individuel.
+2. « Exclusion fondateur après 48 h d'appartenance » lu comme : le **partenaire** doit avoir 48 h dans la
+   compagnie. Exclusion aussi interdite pendant le verrouillage (sinon un fondateur pourrait écarter son
+   partenaire juste avant la clôture).
+3. « Remplacement » = toute arrivée d'un partenaire après le premier partenaire de la compagnie ; une
+   **première formation** reste possible en fin de saison (sans ancienneté suffisante pour le palmarès).
+4. Le délai de 24 h s'applique aussi après une exclusion ou un retrait par la modération (anti allers-retours).
+5. Éligibilité **par membre** (le propriétaire paie à la main) ; une compagnie incomplète reste au classement
+   général, marquée « incomplète ».
+6. Anti-multicompte : signalement seulement (IP hachée, compte récent, anti-bot), aucune exclusion
+   automatique ; la règle des 10 % empêche un compte passif de profiter du travail d'un autre.
+7. Noms : 3–24 caractères, liste courte de mots réservés/grossiers, nom unique parmi les compagnies actives ;
+   modération par « Renommer ».
+
+### 5. Décisions demandées au propriétaire
+
+Aucune décision bloquante. Points à confirmer si tu le souhaites (paramètres réglables dans le panel) :
+1. Concours à partir de **01:00 Bruxelles** (début réel de la saison 52) — OK, ou faut-il exceptionnellement
+   compter dès 00:00 ? (recommandé : garder la saison).
+2. Le délai de 24 h aussi après une exclusion subie — OK ? (recommandé : oui).
+3. Après la clôture, l'éligibilité au concours privé se lit dans le panel (Palmarès figés) : les deux membres
+   du duo vainqueur doivent-ils être éligibles tous les deux pour la part « duo » ? (recommandé : chaque membre
+   éligible reçoit sa part, comme aujourd'hui).
+
+### 6. Restant / limites
+
+- Les blocs cassés pendant l'appartenance mais synchronisés après un départ ne sont pas comptés (la sauvegarde
+  arrive en général toutes les quelques secondes).
+- Le popup de lancement des duels PvP peut s'afficher par-dessus la fenêtre d'invitation pour un nouveau
+  joueur (il suffit de le fermer) — signalé, non modifié (hors périmètre).
+- Hors périmètre (futur) : vraies guildes conditionnées au village/maison, bâtiment dédié, stock commun,
+  bonus collectifs, objectifs coopératifs hors podium.
 
 ## Session du 07/12/2026 (DIGORCH)
 
