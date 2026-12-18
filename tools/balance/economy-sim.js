@@ -468,7 +468,8 @@ function mine(p, s, rules, o, random, { seconds, cps, now, chestWait, ad, played
         // Option #129 : pièces d'un coffre de la mine indexées sur la progression (rules.mineChestCoins)
         const c = rules.mineChestCoins
           ? rules.mineChestCoins({ row, rarity: type.rarityKey, refDepth: s.m.maxDepth, depth: s.depth - 1, bag: s.bag,
-              rewardMult: (1 + s.bag * 0.3) * (1 + relicValue(p, 'golden_heart')), random })
+              rewardMult: (1 + s.bag * 0.3) * (1 + relicValue(p, 'golden_heart')),
+              boostMult: s.boost.until > t ? s.boost.mult : 1, random })   // boostMult : option #147 (inactif par défaut)
           : randInt(row.min, row.max, random);
         s.coins += c; s.stats.coinsEarned += c; s.m.coins.mineChests += c;
       } else if (row.type === 'relics') {
