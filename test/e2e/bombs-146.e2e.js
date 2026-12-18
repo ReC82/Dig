@@ -1,10 +1,10 @@
 /**
  * Parcours Chromium réels du ticket #146 (PC 1280×900, smartphone 390×844), serveur de TEST seulement :
  *  A. Boutique → 💣 Bombes : achat avec confirmation, pièces débitées au centime.
- *  B. Recette 17/12 : petite icône à côté du bloc (bombe compatible seulement, quantité compatible) ; confirmation avec
- *     « Ne plus me demander de confirmer » ; Annuler sans débit ni changement de préférence ; action directe ensuite ;
- *     choix compact si plusieurs bombes compatibles ; explosion : +1 m, matériau compté, aucune pièce, ni manuel ni Auto-Dig.
- *  C. Paramètres : confirmation réactivable (préférence du compte, serveur).
+ *  B. Décision du 17/12 23:38 : icône ronde à côté du bloc, toujours visible ; quantité de la bombe compatible la moins
+ *     puissante (choix automatique) ; explosion seulement après un MAINTIEN continu de 3 s (souris, toucher CDP, Espace) ;
+ *     toucher court, relâchement anticipé, glissé hors de l'icône, changement de bloc, perte du focus → rien débité ;
+ *     une seule explosion par maintien ; grisée sans stock → Boutique prépositionnée ; plus de confirmation ni de menu.
  *  D. « Sauvegardé ✓ » sous les compteurs (plus sur le bas de l'écran) ; boutons au style du jeu ; aucun débordement,
  *     aucune erreur console.
  *
@@ -91,104 +91,172 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
         n: document.querySelector('#bomb-quick .bomb-quick-n').textContent, ico: document.querySelector('#bomb-quick .bomb-quick-ico').textContent };
     });
     check(tag, 'icône à côté du bloc (à gauche, centrée), ≥ 44 px, dans l\'écran', q.w >= 44 && q.h >= 44 && q.right <= q.blockLeft && q.left >= 0 && q.midDiff < 4, JSON.stringify(q));
-    check(tag, 'icône officielle de la bombe + quantité compatible (2)', q.ico === '💣' && q.n === '2', `${q.ico} ${q.n}`);
+    check(tag, 'icône de la bombe de roche + sa quantité (2)', q.ico === '💣' && q.n === '2', `${q.ico} ${q.n}`);
     check(tag, 'plus de gros bouton ni de panneau', await page.evaluate(() => !document.getElementById('bomb-hud') && !document.getElementById('bomb-panel')));
     await page.screenshot({ path: `${SHOTS}/bombs146-${tag}-icon.png` });
 
-    // B1. Premier geste : confirmation avec la case « Ne plus me demander » ; Annuler → rien débité, préférence inchangée
+    // Gestes de maintien : souris (PC), vrais événements tactiles CDP (mobile), clavier (Espace)
+    const cdp = mobile ? await ctx.newCDPSession(page) : null;
+    const center = () => page.evaluate(() => { const r = document.getElementById('bomb-quick').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const press = async () => { const c = await center(); if (mobile) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: c.x, y: c.y }] }); else { await page.mouse.move(c.x, c.y); await page.mouse.down(); } return c; };
+    const moveTo = (x, y) => (mobile ? cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] }) : page.mouse.move(x, y));
+    const release = () => (mobile ? cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) : page.mouse.up());
+    const state = () => page.evaluate(() => { const b = document.getElementById('bomb-quick'); return { hidden: b.hidden, off: b.classList.contains('is-off'),
+      holding: b.classList.contains('is-holding'), n: b.querySelector('.bomb-quick-n').hidden ? '' : b.querySelector('.bomb-quick-n').textContent,
+      ico: b.querySelector('.bomb-quick-ico').textContent, label: b.getAttribute('aria-label'), item: b.dataset.item,
+      hint: b.querySelector('.bomb-quick-hint').hidden ? '' : b.querySelector('.bomb-quick-hint').textContent,
+      ring: Number(b.querySelector('.bomb-ring-arc').style.strokeDashoffset) }; });
+    const sameBlock = (a, b) => a.depth === b.depth && a.seq === b.seq;
+    check(tag, 'aucune fenêtre de confirmation ni de choix dans la page', await page.evaluate(() => !document.getElementById('bomb-pop')));
+
+    // B1. Clic / toucher court : rien n'explose, rien n'est débité, rappel « Maintiens 3 s »
     let before = await snap();
-    await tap('#bomb-quick');
-    await page.waitForSelector('#bomb-pop:not([hidden]) .bomb-fire');
-    const pop = await page.evaluate(() => { const p = document.getElementById('bomb-pop'); const r = p.getBoundingClientRect();
-      return { cb: !!p.querySelector('.bomb-dont-ask input[type=checkbox]'), text: p.textContent, l: r.left, r: r.right, vw: innerWidth,
-        rad: getComputedStyle(p.querySelector('.bomb-fire')).borderRadius }; });
-    check(tag, 'confirmation : case « Ne plus me demander de confirmer »', pop.cb && /Ne plus me demander de confirmer/.test(pop.text));
-    check(tag, 'fenêtre dans l\'écran, boutons au style du jeu', pop.l >= 0 && pop.r <= pop.vw && pop.rad === '10px', JSON.stringify(pop).slice(0, 160));
-    await page.screenshot({ path: `${SHOTS}/bombs146-${tag}-confirm.png` });
-    await page.check('#bomb-pop .bomb-dont-ask input');
-    await tap('#bomb-pop .bomb-cancel');
+    if (mobile) await page.tap('#bomb-quick'); else await page.click('#bomb-quick');
     await pause(400);
+    let st = await state();
     let v = await server();
-    check(tag, 'Annuler : rien débité, préférence inchangée (case cochée ignorée)', owned(v, 'bombe_roche') === 2 && v.prefs.confirm === true
-      && await page.evaluate(() => document.getElementById('bomb-pop').hidden), JSON.stringify(v.prefs));
+    check(tag, 'toucher court : pas d\'explosion, rien débité', sameBlock(before, await snap()) && owned(v, 'bombe_roche') === 2, JSON.stringify(st));
+    check(tag, 'toucher court : rappel « Maintiens 3 s »', /3/.test(st.hint), st.hint);
+    const hintBox = await page.evaluate(() => { const h = document.querySelector('#bomb-quick .bomb-quick-hint').getBoundingClientRect(); return { l: h.left, r: h.right, w: innerWidth }; });
+    check(tag, 'rappel lisible dans l\'écran', hintBox.l >= 0 && hintBox.r <= hintBox.w, JSON.stringify(hintBox));
 
-    // B2. Confirmation avec la case cochée → explosion ; préférence du compte enregistrée
-    await tap('#bomb-quick');
-    await page.waitForSelector('#bomb-pop:not([hidden]) .bomb-fire');
-    const reCb = await page.$eval('#bomb-pop .bomb-dont-ask input', c => c.checked);
-    check(tag, 'case décochée à la réouverture', reCb === false);
-    await page.check('#bomb-pop .bomb-dont-ask input');
-    await tap('#bomb-pop .bomb-fire');
-    await page.waitForFunction(s => Blocks.current && Blocks.current.seq > s, before.seq, { timeout: 10_000 });
-    await pause(500);
-    let after = await snap();
-    check(tag, 'explosion : +1 m', after.depth === before.depth + 1, `${before.depth} → ${after.depth}`);
-    check(tag, 'explosion : matériau compté une fois', (after.mined.pierre || 0) === (before.mined.pierre || 0) + 1);
-    check(tag, 'explosion : aucune pièce', after.coins === before.coins, `${before.coins} → ${after.coins}`);
-    check(tag, 'explosion : ni manuel ni Auto-Dig ni blocsDétruits', after.manual === before.manual && after.auto === before.auto && after.destroyed === before.destroyed);
+    // B2. Maintien 1,5 s puis relâchement : anneau de progression visible, annulé sans débit
+    await pause(2500);
+    await press();
+    await pause(1500);
+    st = await state();
+    check(tag, 'maintien : anneau de progression (≈ moitié)', st.holding && st.ring > 30 && st.ring < 135, String(st.ring));
+    await page.screenshot({ path: `${SHOTS}/bombs146-${tag}-hold.png` });
+    await release();
+    await pause(2200);
     v = await server();
-    check(tag, 'stock serveur 1 + préférence « sans confirmation » enregistrée', owned(v, 'bombe_roche') === 1 && v.prefs.confirm === false, JSON.stringify(v.prefs));
+    st = await state();
+    check(tag, 'relâché à 1,5 s : annulé, rien débité, anneau remis à zéro', sameBlock(before, await snap()) && owned(v, 'bombe_roche') === 2 && !st.holding && st.ring > 160, JSON.stringify(st));
 
-    // B3. Sans confirmation, un seul type compatible : un geste = explosion directe
-    await force('granite');
-    await page.waitForSelector('#bomb-quick:not([hidden])');
+    // B3. Glisser hors de l'icône pendant le maintien : annulé (même si le doigt reste appuyé 3 s)
+    const c0 = await press();
+    await pause(800);
+    await moveTo(c0.x + 120, c0.y - 120);
+    await pause(2800);
+    await release();
+    await pause(500);
+    v = await server();
+    check(tag, 'mouvement hors de l\'icône : annulé, rien débité', sameBlock(before, await snap()) && owned(v, 'bombe_roche') === 2);
+
+    // B4. Changement de bloc pendant le maintien (Auto-Dig) : annulé
+    await press();
+    await pause(800);
+    await page.evaluate(() => { DigBombs.renderQuick(document.getElementById('bomb-quick'), { ...Blocks.current, seq: Blocks.current.seq + 1 }); renderBlock(); });
+    await pause(2800);
+    await release();
+    await pause(500);
+    v = await server();
+    check(tag, 'changement de bloc : annulé, rien débité', sameBlock(before, await snap()) && owned(v, 'bombe_roche') === 2);
+
+    // B5. Perte du focus de la fenêtre pendant le maintien : annulé
+    await press();
+    await pause(800);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await pause(2800);
+    await release();
+    await pause(500);
+    v = await server();
+    check(tag, 'perte du focus : annulé, rien débité', sameBlock(before, await snap()) && owned(v, 'bombe_roche') === 2);
+
+    // B6. Maintien continu 3 s (prolongé jusqu'à 6 s) : UNE explosion, +1 m, matériau, aucune pièce, ni manuel ni Auto-Dig
     before = await snap();
-    await tap('#bomb-quick');
+    await press();
     await page.waitForFunction(s => Blocks.current && Blocks.current.seq > s, before.seq, { timeout: 10_000 });
-    await pause(500);
-    after = await snap();
-    check(tag, 'action directe : explosion sans fenêtre', after.depth === before.depth + 1 && await page.evaluate(() => document.getElementById('bomb-pop').hidden));
+    const tFired = Date.now();
+    await pause(Math.max(0, 3000 - (Date.now() - tFired)));
+    await release();
+    await pause(800);
+    let after = await snap();
     v = await server();
-    check(tag, 'action directe : 1 bombe débitée', owned(v, 'bombe_roche') === 0);
-    check(tag, 'stock épuisé → icône masquée', await page.evaluate(() => { renderBlock(); return document.getElementById('bomb-quick').hidden; }));
+    check(tag, 'maintien 3 s : bloc détruit, +1 m (une seule fois malgré le maintien prolongé)', after.depth === before.depth + 1, `${before.depth}→${after.depth}`);
+    check(tag, 'explosion : 1 pierre comptée, aucune pièce', (after.mined.pierre || 0) === (before.mined.pierre || 0) + 1 && after.coins === before.coins);
+    check(tag, 'explosion : ni manuel ni Auto-Dig', after.manual === before.manual && after.auto === before.auto);
+    check(tag, 'explosion : 1 bombe débitée (serveur)', owned(v, 'bombe_roche') === 1, String(owned(v, 'bombe_roche')));
 
-    // B4. Plusieurs bombes compatibles : choix compact (sans confirmation) ; incompatible jamais proposé
+    // B7. Clavier : Espace maintenu 3 s sur l'icône (accessibilité)
+    await force('pierre');
+    await page.waitForFunction(() => document.querySelector('#bomb-quick .bomb-quick-n').textContent === '1');
+    before = await snap();
+    await page.focus('#bomb-quick');
+    await page.keyboard.down('Space');
+    await pause(1000);
+    await page.keyboard.up('Space');
+    await pause(400);
+    check(tag, 'clavier : Espace relâché à 1 s → rien', sameBlock(before, await snap()));
+    await page.evaluate(() => { window.__fl = []; document.addEventListener('focusin', e => window.__fl.push('in:' + (e.target.id || e.target.className || e.target.tagName)), true);
+      document.addEventListener('focusout', e => window.__fl.push('out:' + (e.target.id || e.target.tagName) + '>' + (e.relatedTarget ? (e.relatedTarget.id || e.relatedTarget.tagName) : 'null')), true); });
+    await page.focus('#bomb-quick');
+    await page.keyboard.down('Space');
+    await pause(1500);
+    const kdiag = await page.evaluate(() => ({ active: document.activeElement && (document.activeElement.id || document.activeElement.tagName), cls: document.getElementById('bomb-quick').className,
+      dialogs: [...document.querySelectorAll('dialog[open], .modal:not([hidden])')].map(d => d.id || d.className).join(','), fl: window.__fl, hasFocus: document.hasFocus() }));
+    await page.waitForFunction(s => Blocks.current && Blocks.current.seq > s, before.seq, { timeout: 10_000 }).catch(() => results.push('INFO kdiag ' + JSON.stringify(kdiag)));
+    await page.keyboard.up('Space');
+    await pause(800);
+    v = await server();
+    check(tag, 'clavier : Espace maintenu 3 s → explosion, stock 0', (await snap()).depth === before.depth + 1 && owned(v, 'bombe_roche') === 0);
+
+    // B8. Stock compatible nul : icône toujours visible, grisée, sans quantité ; un toucher ouvre la Boutique sur la bombe de roche
+    await force('pierre');
+    await pause(300);
+    st = await state();
+    check(tag, 'sans stock : icône visible, grisée, sans quantité', !st.hidden && st.off && st.n === '', JSON.stringify(st));
+    await page.screenshot({ path: `${SHOTS}/bombs146-${tag}-off.png` });
+    before = await snap();
+    if (mobile) await page.tap('#bomb-quick'); else await page.click('#bomb-quick');
+    await page.waitForSelector('#shop-bombs .matshop-form', { timeout: 10_000 });
+    await pause(500);
+    const target = await page.evaluate(() => { const r = document.querySelector('#shop-bombs .bomb-shop-row.is-target'); const f = document.querySelector('#shop-bombs .matshop-form').getBoundingClientRect();
+      return { item: r && r.dataset.item, formTop: f.top, formBottom: f.bottom, vh: innerHeight }; });
+    check(tag, 'grisée → Boutique, achat prépositionné sur la bombe de roche, visible', target.item === 'bombe_roche' && target.formTop >= 0 && target.formTop < target.vh, JSON.stringify(target));
+    await page.screenshot({ path: `${SHOTS}/bombs146-${tag}-shop-target.png` });
+    v = await server();
+    check(tag, 'grisée : rien acheté ni débité', owned(v, 'bombe_roche') === 0 && (await snap()).coins === before.coins);
+    await page.evaluate(() => { if (typeof _toggleHeaderView === 'function' && isViewActive('shop')) _toggleHeaderView('shop'); else switchView('dig'); });
+    await pause(400);
+
+    // B9. Plusieurs bombes compatibles : la MOINS PUISSANTE est choisie automatiquement (type + quantité affichés)
     await page.evaluate(async () => {
-      GameState.coinsCents = 10_000_000; renderStats(); Save.save(); await _syncToCloud();
+      GameState.coinsCents = 100_000_000; renderStats(); Save.save(); await _syncToCloud();
       const cat = (await (await fetch('/api/bombs')).json()).items;
-      for (const id of ['petard_terre', 'bombe_roche', 'charge_gemmes']) {
+      for (const [id, q] of [['petard_terre', 1], ['bombe_roche', 1], ['charge_gemmes', 3]]) {
         const it = cat.find(i => i.item === id);
-        await _buyBomb({ item: id, qty: 1, unitCents: it.priceCents, requestId: 'e2eb' + id + Date.now() });
+        await _buyBomb({ item: id, qty: q, unitCents: it.priceCents, requestId: 'e2eb' + id + Date.now() });
       }
     });
     await page.evaluate(() => DigBombs.load());
     await force('pierre');
-    await page.waitForSelector('#bomb-quick:not([hidden])');
-    const n2 = await page.$eval('#bomb-quick .bomb-quick-n', e => e.textContent);
-    check(tag, 'pierre : quantité compatible seulement (roche + gemmes = 2, pétard exclu)', n2 === '2', n2);
+    await pause(300);
+    st = await state();
+    check(tag, 'pierre : bombe de roche choisie (moins puissante), quantité de ce type (1)', st.item === 'bombe_roche' && st.n === '1' && !st.off && /roche/i.test(st.label), JSON.stringify(st));
     before = await snap();
-    await tap('#bomb-quick');
-    await page.waitForSelector('#bomb-pop:not([hidden]) .bomb-choice');
-    const choices = await page.$$eval('#bomb-pop .bomb-choice', els => els.map(e => e.textContent));
-    check(tag, 'choix compact : 2 bombes compatibles, pas le pétard', choices.length === 2 && !choices.some(c => /Pétard/.test(c)), choices.join(' | '));
-    check(tag, 'choix sans case (confirmation désactivée)', !(await page.$('#bomb-pop .bomb-dont-ask')));
-    await page.screenshot({ path: `${SHOTS}/bombs146-${tag}-choice.png` });
-    await (mobile ? page.tap('#bomb-pop .bomb-choice >> nth=0') : page.click('#bomb-pop .bomb-choice >> nth=0'));
+    await press();
     await page.waitForFunction(s => Blocks.current && Blocks.current.seq > s, before.seq, { timeout: 10_000 });
-    await pause(500);
+    await release();
+    await pause(800);
     v = await server();
-    check(tag, 'choix : la bombe choisie (roche) est débitée, les autres non', owned(v, 'bombe_roche') === 0 && owned(v, 'charge_gemmes') === 1 && owned(v, 'petard_terre') === 1);
+    check(tag, 'seule la bombe de roche est débitée', owned(v, 'bombe_roche') === 0 && owned(v, 'charge_gemmes') === 3 && owned(v, 'petard_terre') === 1);
+    await force('pierre');
+    await pause(300);
+    st = await state();
+    check(tag, 'pierre sans roche : la charge à gemmes prend le relais (3)', st.item === 'charge_gemmes' && st.n === '3', JSON.stringify(st));
 
-    // Incompatible : émeraude → icône masquée pour le pétard ; refus serveur sans débit
+    // Incompatible : émeraude → charge à gemmes seulement ; refus serveur du pétard sans débit
     await page.evaluate(() => { Blocks.current = { ...Blocks.current, type: Blocks.byId('emeraude'), hp: 500, maxHp: 500 }; renderBlock(); });
-    const nEm = await page.evaluate(() => document.getElementById('bomb-quick').hidden ? 'hidden' : document.querySelector('#bomb-quick .bomb-quick-n').textContent);
-    check(tag, 'émeraude : seule la charge à gemmes compte (1)', nEm === '1', nEm);
+    st = await state();
+    check(tag, 'émeraude : charge à gemmes (3), pétard jamais proposé', st.item === 'charge_gemmes' && st.n === '3', JSON.stringify(st));
     const refuse = await page.evaluate(async () => { const c = Blocks.current; return _useBomb({ item: 'petard_terre', seq: c.seq, depth: c.depth, requestId: 'e2etest' + Date.now() }); });
     check(tag, 'émeraude + pétard : refus serveur « incompatible »', refuse.status === 409 && refuse.data.code === 'incompatible', JSON.stringify(refuse.data));
     v = await server();
     check(tag, 'refus : rien débité', owned(v, 'petard_terre') === 1);
-
-    // C. Paramètres : confirmation réactivable (préférence du compte)
-    await page.evaluate(() => switchView('settings'));
-    await page.waitForSelector('#opt-bomb-confirm');
-    check(tag, 'Paramètres : case « confirmation » décochée', !(await page.$eval('#opt-bomb-confirm', c => c.checked)));
-    await page.screenshot({ path: `${SHOTS}/bombs146-${tag}-settings.png` });
-    await (mobile ? page.tap('#opt-bomb-confirm') : page.click('#opt-bomb-confirm'));
-    await pause(600);
-    v = await server();
-    check(tag, 'Paramètres : confirmation réactivée côté serveur', v.prefs.confirm === true);
-    await page.evaluate(() => switchView('dig'));
+    check(tag, 'Paramètres : plus de réglage de confirmation', await page.evaluate(() => { switchView('settings'); const x = !document.getElementById('opt-bomb-confirm'); switchView('dig'); return x; }));
     await pause(300);
+
 
     // D. « Sauvegardé ✓ » : sous les compteurs, jamais sur le bas de l'écran (gains, boutons)
     const crowded = await page.evaluate(async () => {
