@@ -57,7 +57,7 @@ test('barème : 4 bombes, prix croissants, compatibilités par matériau réel, 
   bombs.init();   // idempotent
   const c = bombs.catalog();
   assert.deepStrictEqual(c.map(b => [b.item, b.priceCents]),
-    [['petard_terre', 50000], ['bombe_roche', 250000], ['charge_minerai', 1500000], ['charge_gemmes', 6000000]]);
+    [['petard_terre', 500000], ['bombe_roche', 2500000], ['charge_minerai', 15000000], ['charge_gemmes', 60000000]]);
   const roche = c.find(b => b.item === 'bombe_roche');
   assert.ok(roche.compat.includes('pierre') && !roche.compat.includes('emeraude'), 'la bombe de roche ne détruit pas une émeraude');
   assert.ok(c.every(b => !b.compat.some(id => id.startsWith('coffre') || id.startsWith('festif_') || id === 'vieille_caisse')), 'ni coffre ni festif');
@@ -70,39 +70,39 @@ test('barème : 4 bombes, prix croissants, compatibilités par matériau réel, 
   err(() => bombs.updateSettings({ items: { bombe_roche: { compat: [] } } }), 'bad_compat');
   err(() => bombs.updateSettings({ items: { charge_gemmes: { priceCents: 1 } } }), 'below_resale');
   err(() => bombs.updateSettings({ items: { bombe_roche: { priceCents: 1.5 } } }), 'bad_price');
-  assert.ok(bombs.updateSettings({ items: { bombe_roche: { priceCents: 300000, compat: ['pierre', 'gres', 'emeraude'] } } }, { actor: 'test' }).changed);
+  assert.ok(bombs.updateSettings({ items: { bombe_roche: { priceCents: 3000000, compat: ['pierre', 'gres', 'emeraude'] } } }, { actor: 'test' }).changed);
   let r = bombs.catalog().find(b => b.item === 'bombe_roche');
-  assert.deepStrictEqual([r.priceCents, r.compat, r.source, r.compatSource], [300000, ['emeraude', 'gres', 'pierre'], 'custom', 'custom']);
+  assert.deepStrictEqual([r.priceCents, r.compat, r.source, r.compatSource], [3000000, ['emeraude', 'gres', 'pierre'], 'custom', 'custom']);
   bombs.updateSettings({ items: { bombe_roche: { priceCents: null, compat: null } } });
   r = bombs.catalog().find(b => b.item === 'bombe_roche');
-  assert.deepStrictEqual([r.priceCents, r.source, r.compatSource, r.compat.includes('emeraude')], [250000, 'default', 'default', false]);
+  assert.deepStrictEqual([r.priceCents, r.source, r.compatSource, r.compat.includes('emeraude')], [2500000, 'default', 'default', false]);
   assert.strictEqual(bombs.updateSettings({ items: { bombe_roche: { priceCents: null } } }).changed, false, 'aucun changement = rien de journalisé');
   assert.ok(db.getDb().prepare("SELECT COUNT(*) n FROM bomb_audit WHERE action = 'settings'").get().n >= 2);
   assert.throws(() => db.getDb().prepare('DELETE FROM bomb_audit').run(), /ajout seul/);
 });
 
 test('achat réel : pièces au centime, révision, stock, journaux ; idempotent ; refus sans effet', () => {
-  const u = player({ cents: 600_000 });
+  const u = player({ cents: 6_000_000 });
   const v0 = saveOf(u).version;
   const req = rid();
-  const r = bombs.buy(u, { item: 'bombe_roche', qty: 2, unitCents: 250000, requestId: req });
-  assert.deepStrictEqual([r.duplicate, r.sandbox, r.totalCents, r.owned, r.coinsCents], [false, false, 500000, 2, 100000]);
+  const r = bombs.buy(u, { item: 'bombe_roche', qty: 2, unitCents: 2500000, requestId: req });
+  assert.deepStrictEqual([r.duplicate, r.sandbox, r.totalCents, r.owned, r.coinsCents], [false, false, 5000000, 2, 1000000]);
   const s = saveOf(u);
-  assert.deepStrictEqual([s.data.coinsCents, s.data.gems, s.data.block.hp, s.version], [100000, 3, 500, v0 + 1], 'seules les pièces changent');
-  const again = bombs.buy(u, { item: 'bombe_roche', qty: 2, unitCents: 250000, requestId: req });
-  assert.deepStrictEqual([again.duplicate, again.coinsCents, again.owned], [true, 100000, 2]);
-  err(() => bombs.buy(u, { item: 'bombe_roche', qty: 1, unitCents: 250000, requestId: req }), 'request_reused');
+  assert.deepStrictEqual([s.data.coinsCents, s.data.gems, s.data.block.hp, s.version], [1000000, 3, 500, v0 + 1], 'seules les pièces changent');
+  const again = bombs.buy(u, { item: 'bombe_roche', qty: 2, unitCents: 2500000, requestId: req });
+  assert.deepStrictEqual([again.duplicate, again.coinsCents, again.owned], [true, 1000000, 2]);
+  err(() => bombs.buy(u, { item: 'bombe_roche', qty: 1, unitCents: 2500000, requestId: req }), 'request_reused');
   const snap = () => JSON.stringify([saveOf(u), stock(u)]);
   const s0 = snap();
-  err(() => bombs.buy(u, { item: 'charge_gemmes', qty: 1, unitCents: 6000000, requestId: rid() }), 'insufficient_coins');
+  err(() => bombs.buy(u, { item: 'charge_gemmes', qty: 1, unitCents: 60000000, requestId: rid() }), 'insufficient_coins');
   err(() => bombs.buy(u, { item: 'petard_terre', qty: 1, unitCents: 100, requestId: rid() }), 'price_changed');
-  err(() => bombs.buy(u, { item: 'petard_terre', qty: 0, unitCents: 50000, requestId: rid() }), 'bad_qty');
-  err(() => bombs.buy(u, { item: 'petard_terre', qty: 101, unitCents: 50000, requestId: rid() }), 'bad_qty');
-  err(() => bombs.buy(u, { item: 'coffre_bois', qty: 1, unitCents: 50000, requestId: rid() }), 'not_bomb');
-  err(() => bombs.buy(u, { item: 'petard_terre', qty: 1, unitCents: 50000, requestId: 'x' }), 'bad_request_id');
-  err(() => bombs.buy(u, { item: 'petard_terre', qty: 1, unitCents: 50000, requestId: rid() }, { mayWrite: () => false }), 'not_controller');
+  err(() => bombs.buy(u, { item: 'petard_terre', qty: 0, unitCents: 500000, requestId: rid() }), 'bad_qty');
+  err(() => bombs.buy(u, { item: 'petard_terre', qty: 101, unitCents: 500000, requestId: rid() }), 'bad_qty');
+  err(() => bombs.buy(u, { item: 'coffre_bois', qty: 1, unitCents: 500000, requestId: rid() }), 'not_bomb');
+  err(() => bombs.buy(u, { item: 'petard_terre', qty: 1, unitCents: 500000, requestId: 'x' }), 'bad_request_id');
+  err(() => bombs.buy(u, { item: 'petard_terre', qty: 1, unitCents: 500000, requestId: rid() }, { mayWrite: () => false }), 'not_controller');
   bombs.updateSettings({ items: { petard_terre: { enabled: false } } });
-  err(() => bombs.buy(u, { item: 'petard_terre', qty: 1, unitCents: 50000, requestId: rid() }), 'item_disabled');
+  err(() => bombs.buy(u, { item: 'petard_terre', qty: 1, unitCents: 500000, requestId: rid() }), 'item_disabled');
   assert.ok(!bombs.playerView(u).items.some(i => i.item === 'petard_terre'), 'bombe suspendue invisible si aucune en stock');
   bombs.updateSettings({ items: { petard_terre: { enabled: true } } });
   assert.strictEqual(snap(), s0, 'aucun refus ne change quoi que ce soit');
@@ -111,7 +111,7 @@ test('achat réel : pièces au centime, révision, stock, journaux ; idempotent 
 });
 
 test('utilisation : bloc compatible détruit côté serveur (1 bombe), aucune pièce ni sauvegarde modifiée ; refus sans débit', () => {
-  const u = player({ cents: 10_000_000, block: 'emeraude' });
+  const u = player({ cents: 100_000_000, block: 'emeraude' });
   bombs.buy(u, { item: 'bombe_roche', qty: 3, unitCents: price('bombe_roche'), requestId: rid() });
   bombs.buy(u, { item: 'charge_gemmes', qty: 1, unitCents: price('charge_gemmes'), requestId: rid() });
   const owned0 = stock(u);
@@ -160,7 +160,7 @@ test('utilisation : bloc compatible détruit côté serveur (1 bombe), aucune pi
 });
 
 test('recette 17/12 : préférence « Ne plus me demander de confirmer » par compte, réactivable ; aucun effet sur stock ni pièces', () => {
-  const u = player({ cents: 1_000_000 });
+  const u = player({ cents: 10_000_000 });
   const other = player();
   bombs.buy(u, { item: 'bombe_roche', qty: 1, unitCents: price('bombe_roche'), requestId: rid() });
   const s0 = JSON.stringify([saveOf(u), stock(u)]);
@@ -256,10 +256,31 @@ test('bombes de TEST (privé) : aucune pièce, aucun bloc réel ; reset du bac �
   setMode('off');
   err(() => bombs.playerView(u), 'preview_off');
   // Décision du propriétaire : appliquée une fois, sans écraser un choix du panel
-  const d = bombs.applyOwnerDecisions();
+  const d = bombs.applyOwnerDecisions(bombs.OWNER_DECISIONS.filter(x => x.kind !== 'scale'));
   assert.match(JSON.stringify(d), /inchangé \(off\)/);
-  assert.deepStrictEqual(bombs.applyOwnerDecisions(), []);
+  assert.deepStrictEqual(bombs.applyOwnerDecisions(bombs.OWNER_DECISIONS.filter(x => x.kind !== 'scale')), []);
   setMode('public');
+});
+
+test('décision ×10 du 18/12 : barème 5 000/25 000/150 000/600 000, prix du panel ×10 une seule fois, stocks et compatibilités intacts', () => {
+  const dec = bombs.OWNER_DECISIONS.find(x => x.id === 'issue146-bomb-prices-x10-2026-12-18');
+  assert.deepStrictEqual([dec.kind, dec.factor], ['scale', 10]);
+  const u = player({ cents: 100 });
+  db.getDb().prepare("INSERT INTO bomb_stock (scope, user_id, item, qty) VALUES ('real', ?, 'bombe_roche', 7) ON CONFLICT(scope, user_id, item) DO UPDATE SET qty = 7").run(u);
+  bombs.updateSettings({ items: { charge_minerai: { priceCents: 1600000, compat: ['charbon', 'pierre'] } } }, { actor: 'test' });
+  const before = bombs.catalog();
+  const r = bombs.applyOwnerDecisions([dec]);
+  assert.strictEqual(r.length, 1, JSON.stringify(r));
+  assert.ok(!r[0].error, r[0].error);
+  const after = bombs.catalog();
+  assert.deepStrictEqual(after.map(b => [b.item, b.priceCents]),
+    [['petard_terre', 500000], ['bombe_roche', 2500000], ['charge_minerai', 16000000], ['charge_gemmes', 60000000]]);
+  assert.deepStrictEqual(after.map(b => [b.compat, b.enabled]), before.map(b => [b.compat, b.enabled]), 'compatibilités et activation conservées');
+  assert.strictEqual(stock(u).bombe_roche, 7, 'stock acquis conservé');
+  assert.deepStrictEqual(bombs.applyOwnerDecisions([dec]), [], 'jamais rejouée');
+  assert.strictEqual(bombs.catalog().find(b => b.item === 'charge_minerai').priceCents, 16000000);
+  assert.ok(db.getDb().prepare("SELECT 1 FROM admin_config_decisions WHERE id = ? AND config_key = 'bomb_prices'").get(dec.id));
+  bombs.updateSettings({ items: { charge_minerai: { priceCents: null, compat: null } } });
 });
 
 // ── Partie 2 : HTTP réel ───────────────────────────────────────────────────────
@@ -299,7 +320,7 @@ test('HTTP : achat, utilisations parallèles sur le même bloc (une seule réuss
     assert.strictEqual((await guest('POST', '/api/bombs/use', {})).status, 401);
     const p = client();
     assert.strictEqual((await p('POST', '/api/register', { username: 'bomber', email: 'bomber@example.invalid', password: 'secret123' })).status, 200);
-    const data = { coins: 30000, coinsCents: 3000000, coinSub: 0, walletV: 2, depth: 12, blockSeed: SEED, blockSeq: 15,
+    const data = { coins: 300000, coinsCents: 30000000, coinSub: 0, walletV: 2, depth: 12, blockSeed: SEED, blockSeq: 15,
       block: { name: 'block.pierre', hp: 120, maxHp: 140, reward: 8, depth: 12, seq: 15 } };
     let r = await p('POST', '/api/me/save', { data });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
@@ -308,9 +329,9 @@ test('HTTP : achat, utilisations parallèles sur le même bloc (une seule réuss
     r = await admin('PUT', `/api/admin/previews/${KEY}`, { mode: 'public', go: 'GO', note: 'test #146' });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     r = await p('GET', '/api/bombs');
-    assert.deepStrictEqual([r.status, r.body.sandbox, r.body.items.length, r.body.coinsCents], [200, false, 4, 3000000]);
-    r = await p('POST', '/api/bombs/buy', { item: 'bombe_roche', qty: 3, unitCents: 250000, requestId: rid() });
-    assert.deepStrictEqual([r.status, r.body.owned, r.body.newCoinsCents], [200, 3, 2250000]);
+    assert.deepStrictEqual([r.status, r.body.sandbox, r.body.items.length, r.body.coinsCents], [200, false, 4, 30000000]);
+    r = await p('POST', '/api/bombs/buy', { item: 'bombe_roche', qty: 3, unitCents: 2500000, requestId: rid() });
+    assert.deepStrictEqual([r.status, r.body.owned, r.body.newCoinsCents], [200, 3, 22500000]);
     // 5 explosions parallèles sur le même bloc (clés différentes) : une seule réussit, une seule bombe débitée
     const uses = await Promise.all(Array.from({ length: 5 }, () => p('POST', '/api/bombs/use', { item: 'bombe_roche', seq: 15, depth: 12, requestId: rid() })));
     assert.strictEqual(uses.filter(x => x.status === 200).length, 1, uses.map(x => `${x.status}:${x.body?.code}`).join(','));
@@ -318,7 +339,7 @@ test('HTTP : achat, utilisations parallèles sur le même bloc (une seule réuss
     raw = new Database(dbFile, { readonly: true });
     const uid = raw.prepare("SELECT id FROM users WHERE username = 'bomber'").get().id;
     assert.strictEqual(raw.prepare("SELECT qty FROM bomb_stock WHERE scope = 'real' AND user_id = ? AND item = 'bombe_roche'").get(uid).qty, 2);
-    assert.strictEqual(JSON.parse(raw.prepare('SELECT data FROM user_saves WHERE user_id = ?').get(uid).data).coinsCents, 2250000, 'aucune pièce créée');
+    assert.strictEqual(JSON.parse(raw.prepare('SELECT data FROM user_saves WHERE user_id = ?').get(uid).data).coinsCents, 22500000, 'aucune pièce créée');
     // Préférence de confirmation (compte) : désactivée puis réactivée ; invité refusé
     r = await p('PUT', '/api/bombs/prefs', { confirm: false });
     assert.deepStrictEqual([r.status, r.body.prefs], [200, { confirm: false }]);
