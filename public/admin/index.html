@@ -3960,7 +3960,8 @@
       <h4 style="margin-top:14px">Drop réel par le minage validé</h4>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label><input type="checkbox" id="cre-drop-on"> Drop réel activé</label>
-        <label>Probabilité par bloc manuel validé (par million)<br><input type="number" id="cre-chance" min="0" max="100000" style="width:7em"></label>
+        <label>Matériau ciblé (#153)<br><select id="cre-drop-mat"></select></label>
+        <label>Probabilité par bloc éligible — du matériau ciblé s'il y en a un (par million ; 100000 = 10 %)<br><input type="number" id="cre-chance" min="0" max="1000000" style="width:7em"></label>
         <label>Œufs max par joueur et par édition (0 = illimité)<br><input type="number" id="cre-maxpp" min="0" max="100" style="width:5em"></label>
         <label>Édition<br><select id="cre-drop-ed"></select></label>
         <label>Public<br><select id="cre-drop-aud"><option value="registered">tous les inscrits</option><option value="preview">comptes du drapeau creatures</option></select></label>

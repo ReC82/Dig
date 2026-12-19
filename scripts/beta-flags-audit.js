@@ -32,10 +32,10 @@ const OWNER_ID = 1; // compte du propriétaire `lody` en production (#131)
  */
 const EXCEPTIONS = {
   'preview:vip_pass': 'Monétisation (#130) : architecture seulement, 8 décisions du propriétaire en attente.',
-  'preview:creatures': 'Incubation (#135) : barème (durée, charbon, caresse, recette de l\'incubateur) non arbitré et drop réel OFF ; '
+  'preview:creatures': 'Incubation (#135) : barème (durée, charbon, caresse, recette de l\'incubateur) non arbitré ; drop réel ouvert à tous les inscrits par #153 (19/12) ; '
     + 'la DÉCOUVERTE des œufs est déjà ouverte à tous les inscrits. Le privé `lody` sert de bac à sable technique (œufs synthétiques, horloge accélérée).',
   'preview:souvenir_trades': 'Interrupteur public séparé `trades_enabled` (#93) : ce drapeau ne sert qu\'à une recette à deux comptes.',
-  'creatures:drop': 'Drop réel des œufs (#135) : probabilité, quotas et visuels à publier par le propriétaire (verrou GO).',
+  'creatures:drop': 'Drop réel des œufs (#135/#153) : ouvert le 19/12 (GO du propriétaire #153) ; un OFF du panel est respecté et jamais rejoué.',
 };
 
 function parseArgs(argv) {
