@@ -93,6 +93,7 @@ test('dates : lecture et normalisation UTC, dates invalides refusées', () => {
 test('rotation planifiée sur 3 semaines : saisons contiguës, une seule active, aucun score hors période', (t) => {
   t.mock.timers.enable({ apis: ['setInterval', 'Date'], now: T0 });
   db.initDb();
+  db.getDb().prepare("UPDATE admin_config SET value = 'promotion' WHERE key = 'league_mode'").run();   // #152 : ce test vérifie les promotions (#19), pas la ligue unique
 
   const first = db.getActiveSeason();
   assert.strictEqual(first.name, 'Saison 45-2026');

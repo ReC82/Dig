@@ -281,9 +281,16 @@ function nonParticipants(seasonId, rows, endAt) {
 function _promotions(season) {
   let cfg = {};
   try { cfg = JSON.parse(season.config || '{}'); } catch (_) { /* rapport illisible */ }
-  return (cfg.report ?? []).map(r => r.skipped
-    ? `${r.leagueName} : ${r.activePlayers} joueur(s) actif(s), pas de promotion (${r.reason === 'not_enough_players' ? 'pas assez de joueurs' : r.reason === 'promotion_pause' ? 'promotions suspendues pour cette clôture, chacun reste dans sa ligue (#98)' : r.reason})`
+  const lines = (cfg.report ?? []).map(r => r.skipped
+    ? `${r.leagueName} : ${r.activePlayers} joueur(s) actif(s), pas de promotion (${r.reason === 'not_enough_players' ? 'pas assez de joueurs' : r.reason === 'promotion_pause' ? 'promotions suspendues pour cette clôture, chacun reste dans sa ligue (#98)' : r.reason === 'single_league' ? 'ligue unique de la bêta, promotions suspendues (#152)' : r.reason})`
     : `${r.leagueName} → ${r.nextLeagueName} : ${r.promoted}/${r.activePlayers} promu(s)${r.promotedUsers?.length ? ` (${r.promotedUsers.map(u => u.username).filter(Boolean).join(', ')})` : ''}`);
+  const sl = cfg.singleLeague;
+  if (sl) {
+    const moved = sl.moved ?? [];
+    lines.push(`Ligue unique (#152) : tous les comptes commencent la saison suivante en ${sl.baseLeagueName ?? 'ligue de base'}`
+      + (moved.length ? ` — ${moved.length} compte(s) regroupé(s) (${moved.map(m => `${m.username} ← ${m.fromLeagueName ?? 'sans ligue'}`).join(', ')})` : ' — aucun compte à déplacer'));
+  }
+  return lines;
 }
 
 const STYLE_TABLE = 'border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px';

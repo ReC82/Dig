@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1575/1575 textes. Absents → français. */
+/* Italian (preview) : 1577/1577 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -816,6 +816,7 @@ I18n.registerLocale("it", {
     "title": "Gemme"
    },
    "leagues": {
+    "more1": "Durante la beta, una lega unica può riunire tutti: le promozioni sono allora sospese e sei classificato con tutti i giocatori.",
     "short": "La tua lega è un livello duraturo, mostrato accanto alla tua posizione nella scheda {tab_season}. Si sale di lega per promozione, alla fine di una stagione. Il tema della stagione cambia senza toccare la tua lega.",
     "title": "Leghe"
    },
@@ -1548,6 +1549,7 @@ I18n.registerLocale("it", {
   "leaderboard": "Classifica",
   "leaderboard_blocks": "Classifica — blocchi distrutti a mano",
   "league_hint": "La tua lega è un livello duraturo: si sale con la promozione a fine stagione. Il tema, invece, cambia ogni settimana.",
+  "league_hint_single": "Lega unica durante la beta: tutti sono classificati insieme e per ora non ci sono promozioni. Il tema, invece, cambia ogni settimana.",
   "league_label": "Lega",
   "league_level": "livello {n}",
   "league_short": "Lega {name}",

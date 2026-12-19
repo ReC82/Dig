@@ -87,6 +87,7 @@ test('12 cycles de saisons : rotation, figement, points, ligues, panne, heure d\
   const T0 = at('2027-03-03T10:00:00Z');   // mercredi, semaine ISO 9
   t.mock.timers.enable({ apis: ['Date'], now: T0.getTime() });
   db.initDb();
+  db.getDb().prepare("UPDATE admin_config SET value = 'promotion' WHERE key = 'league_mode'").run();   // #152 : ce test vérifie les promotions (#19), pas la ligue unique
   points.applyOwnerDecision(T0);         // crédit réel des points, comme en production
   conn().prepare("INSERT OR REPLACE INTO admin_config (key, value) VALUES ('min_active_players_per_league', '4')").run();
 

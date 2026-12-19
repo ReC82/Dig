@@ -1039,6 +1039,7 @@ function initDb() {
   cfgStmt.run('promotion_rate',               '0.50');
   cfgStmt.run('difficulty_coefficient',       '0.45');
   cfgStmt.run('min_active_players_per_league','10');
+  cfgStmt.run('league_mode',                  'promotion'); // #152 : 'single' = ligue unique, aucune promotion
   cfgStmt.run('anti_autoclick_enabled',       'true');
   cfgStmt.run('manual_block_rule',            'last_hit');   // #118 : blocs mixtes main + Auto-Dig (règle historique)
   // Validation serveur de la profondeur (ticket #9)
@@ -1122,6 +1123,11 @@ function initDb() {
     // 'any_hit' (au moins un coup manuel non suspect → bloc compté UNE fois au classement manuel ; 100 % auto
     // jamais ; aucun recalcul rétroactif). Retour arrière : Config → manual_block_rule = last_hit.
     { id: 'issue122-any-hit-2026-12-07', key: 'manual_block_rule', expected: [null, 'last_hit'], value: 'any_hit' },
+    // #152, GO du propriétaire du 19/12/2026 (corps du ticket « Bêta S52 — ligue unique et suspension des
+    // promotions ») : avant le défi du lundi 21/12, tous les joueurs dans la première ligue (Mimosa), promotions
+    // et relégations suspendues jusqu'à un GO ultérieur, nouveaux inscrits dans la même ligue. Regroupement à la
+    // clôture de la saison en cours (seasons.closeActiveSeason). Réactivation : Config → league_mode = promotion.
+    { id: 'issue152-single-league-2026-12-19', key: 'league_mode', expected: [null, 'promotion'], value: 'single' },
   ];
   for (const d of decisions) {
     _db.transaction(() => {

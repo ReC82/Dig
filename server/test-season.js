@@ -30,6 +30,7 @@ const seasons = require('./seasons');
 const bcrypt  = require('bcryptjs');
 
 db.initDb();
+db.getDb().prepare("UPDATE admin_config SET value = 'promotion' WHERE key = 'league_mode'").run();   // #152 : ce test vérifie les promotions (#19), pas la ligue unique
 const g = db.getDb();
 // Ce script injecte des profondeurs arbitraires pour tester tri et promotions : la validation
 // de plausibilité de la profondeur (ticket #9) est testée à part (test/ranking-depth.test.js).

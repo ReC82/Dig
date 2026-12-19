@@ -33,6 +33,7 @@ function quiet(fn) {
 }
 
 quiet(() => db.initDb());
+db.getDb().prepare("UPDATE admin_config SET value = 'promotion' WHERE key = 'league_mode'").run();   // #152 : ce test vérifie les promotions (#19), pas la ligue unique
 const sql = () => db.getDb();
 
 const value     = () => sql().prepare('SELECT value FROM admin_config WHERE key = ?').get(KEY).value;

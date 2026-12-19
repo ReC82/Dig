@@ -1327,6 +1327,7 @@ admRefreshButton('btn-refresh-lb', loadLeaderboard, 'Classement');
 // `type` : 'bool' (true/false), 'enum' (options), 'number' (bornes = celles du serveur, pour guider la saisie).
 const CONFIG_GROUPS = [
   { id: 'leagues', title: '🏅 Saisons et ligues', fields: {
+    league_mode:                   { label: 'Mode de ligue', hint: 'single = ligue unique de la bêta : à la clôture, aucune promotion ni relégation et tous les comptes sont regroupés dans la première ligue (Mimosa) pour la saison suivante ; les inscrits y arrivent aussi. promotion = règle normale (promotions selon le taux ci-dessous, à partir de la clôture suivante ; personne n\'est remis dans son ancienne ligue). Activé le 19/12/2026 sur décision du propriétaire (#152).', type: 'enum', options: ['single', 'promotion'] },
     promotion_rate:                { label: 'Taux de promotion entre ligues', hint: 'Part des joueurs actifs promus à la clôture (0 à 1 ; 0,5 = la moitié).', type: 'number', min: 0, max: 1, step: 0.01 },
     difficulty_coefficient:        { label: 'Coefficient de difficulté par ligue', hint: 'Difficulté ajoutée à chaque ligue supérieure (0 ou plus).', type: 'number', min: 0, step: 0.01 },
     min_active_players_per_league: { label: 'Joueurs actifs minimum pour promouvoir', hint: 'En dessous de ce nombre de joueurs actifs, une ligue n\'a pas de promus (entier ≥ 1).', type: 'number', min: 1, step: 1 },
