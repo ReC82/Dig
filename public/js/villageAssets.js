@@ -1,0 +1,95 @@
+/**
+ * villageAssets.js — Catalogue des visuels du village (#149), PARTAGÉ par le navigateur et les outils (require).
+ *
+ * Purement visuel : aucune règle de jeu, aucune donnée joueur. La géométrie et les emprises restent celles de
+ * villageGrid.js / du catalogue serveur ; une image absente ou en erreur retombe sur le dessin vectoriel existant.
+ *
+ * - TERRAIN : variantes de sol répétables (bords communs, voir tools/village/process-assets.js). Une tuile de
+ *   texture couvre CHUNK × CHUNK cases ; sa variante dépend uniquement des coordonnées du morceau (terrainAt) :
+ *   identique pour tous les joueurs et à chaque affichage (pas de tirage aléatoire, pas de « reroll »).
+ * - BUILDINGS : visuel par type de bâtiment (`kind` du catalogue serveur, ou `type` précis) et par niveau ; le
+ *   niveau le plus proche inférieur ou égal est utilisé (une maison niveau 3 sans image propre garde celle du 1).
+ * - NATURE : emplacement prévu pour les futurs éléments naturels (#136 / #142 : arbres, rochers…) — vide.
+ *
+ * Ajouter un bâtiment ou un niveau = déposer ses WebP dans public/assets/village/v1/ et ajouter une ligne ici
+ * (puis augmenter ASSET_VERSION, les fichiers statiques étant mis en cache un an).
+ */
+const VillageAssets = (() => {
+  'use strict';
+
+  const ASSET_VERSION = '149-1';
+  const BASE = 'assets/village/v1/';
+  const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
+  const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
+  const BUILDING_SIZES = [768, 256];
+
+  /** Ordre = ordre des seuils de tirage ; `weight` relatif. La première variante est le fond commun. */
+  const TERRAIN = [
+    { id: 'grass', weight: 56 },
+    { id: 'flowers', weight: 20 },
+    { id: 'pebbles', weight: 14 },
+    { id: 'dirt', weight: 10 },
+  ];
+  const _TOTAL = TERRAIN.reduce((s, t) => s + t.weight, 0);
+
+  /** Visuels de bâtiments : clé = kind (ou type) → { niveau: { file, fit } }. fit 'bottom' = posé en bas de l'emprise. */
+  const BUILDINGS = {
+    house: { 1: { file: 'house-1', fit: 'bottom' } },
+  };
+
+  const NATURE = {};
+
+  /** Hachage entier stable de deux coordonnées (indépendant du navigateur). */
+  function hash2(x, y) {
+    let h = (Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ 0x5bd1e995) >>> 0;
+    h = Math.imul(h ^ (h >>> 15), 0x85ebca6b) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+
+  /** Variante de sol du morceau (cx, cy) — coordonnées en morceaux de CHUNK cases. */
+  function terrainAt(cx, cy) {
+    let r = hash2(cx, cy) % _TOTAL;
+    for (const t of TERRAIN) { if (r < t.weight) return t.id; r -= t.weight; }
+    return TERRAIN[0].id;
+  }
+
+  function terrainUrl(id, size) { return `${BASE}terrain-${id}-${size}.webp?v=${ASSET_VERSION}`; }
+
+  /** Visuel d'un bâtiment, ou null (→ dessin vectoriel). `b` = { type, kind, level }. */
+  function buildingAsset(b) {
+    const set = (b && (BUILDINGS[b.type] || BUILDINGS[b.kind])) || null;
+    if (!set) return null;
+    const lvl = Math.max(1, Number(b.level) || 1);
+    const levels = Object.keys(set).map(Number).filter(l => l <= lvl).sort((a, c) => c - a);
+    if (!levels.length) return null;
+    return { ...set[levels[0]], level: levels[0] };
+  }
+  function buildingUrl(file, size) { return `${BASE}${file}-${size}.webp?v=${ASSET_VERSION}`; }
+
+  // ── Chargement paresseux côté navigateur (sans effet sous Node) ─────────────────────────────────
+  const _imgs = new Map();
+  let _onReady = null;
+  /** Image prête ou null (lance le chargement au premier appel ; `onReady` redessine quand elle arrive). */
+  function image(url) {
+    if (typeof Image === 'undefined') return null;
+    let e = _imgs.get(url);
+    if (!e) {
+      e = { img: new Image(), ok: false, failed: false };
+      e.img.decoding = 'async';
+      e.img.onload = () => { e.ok = true; if (_onReady) _onReady(); };
+      e.img.onerror = () => { e.failed = true; };
+      e.img.src = url;
+      _imgs.set(url, e);
+    }
+    return e.ok ? e.img : null;
+  }
+  function onReady(fn) { _onReady = fn; }
+  /** Taille de texture adaptée à la taille affichée (pixels physiques). */
+  function pickSize(sizes, devicePx) { for (let i = sizes.length - 1; i >= 0; i--) if (sizes[i] >= devicePx) return sizes[i]; return sizes[0]; }
+
+  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE,
+    hash2, terrainAt, terrainUrl, buildingAsset, buildingUrl, image, onReady, pickSize };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = VillageAssets;
