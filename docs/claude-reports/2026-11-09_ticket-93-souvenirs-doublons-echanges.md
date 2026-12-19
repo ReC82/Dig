@@ -2,6 +2,114 @@
 
 Lien : https://github.com/ReC82/Dig/issues/93 — branche `feature/93-souvenirs-doublons-echanges`.
 
+## 19/12/2026 — Échanges communautaires : offres publiques, suggestions, bouton « Choisir » (retour du propriétaire du 19/12)
+
+**État réel : Déployé en production (SHA `d06cf08`, 19/12 21:08 Bruxelles) — actif pour tous les joueurs inscrits qui ont accès aux échanges ; en attente de recette (pas de validation fonctionnelle d'un échange réel demandée à ce stade).**
+
+### Demande traitée
+Commentaire du propriétaire du 19/12 13:21 UTC (issuecomment-7867788307) : la recherche obligatoire par pseudo est
+inadaptée (les joueurs ne connaissent pas la communauté). GO pour des échanges communautaires 1 contre 1 sans monnaie :
+onglet Offres publiques (publier un double offert + la carte recherchée), liste filtrable (offres compatibles / cartes
+manquantes), acceptation directe avec aperçu et confirmation ; garder l'échange privé et ajouter des suggestions de
+partenaires éligibles sans saisie ; réutiliser le moteur (réservation, atomicité, dernier exemplaire, une seule
+acceptation concurrente, expiration/annulation libèrent la réserve, limites anti-spam partagées) ; aucune donnée privée,
+pas de marché en pièces (#124) ; UI mobile compacte, infos à la demande ; corriger le bouton « Choisir » d'un joueur non
+éligible (désactivé + raison concise).
+
+### Changements
+- **Moteur** (`server/souvenirInventory.js`) — une offre publique est un échange `souvenir_trades` en attente **sans
+  destinataire** (`to_user = 0`, nouvelle colonne `is_public`, ajoutée de façon idempotente ; aucune donnée réécrite) :
+  - `publishOffer` : réserve un double libre dès la publication (dernier exemplaire jamais offert), refuse la même carte
+    des deux côtés, une offre identique déjà publiée, une carte recherchée d'un mois pas encore commencé ; rejouable
+    (`requestId`) ; compte dans la limite « propositions en attente » commune avec l'échange privé (5).
+  - `acceptOffer` : dans UNE transaction, le preneur devient destinataire (`UPDATE … WHERE to_user = 0`) puis le transfert
+    réutilise exactement le code de l'acceptation privée (extrait en `_complete`) : accès et éligibilité des deux joueurs,
+    limite de 10 échanges / 24 h commune, exemplaire réservé toujours présent, double libre du preneur. Deux acceptations
+    simultanées : une seule réussit, l'autre reçoit « plus disponible ». Échec → rien ne change, l'offre reste publique.
+  - Annulation par l'auteur (route existante), expiration 48 h, arrêt d'urgence et perte d'accès libèrent la réserve
+    (l'auteur est prévenu) ; notification « accepté » à l'auteur avec le pseudo du preneur.
+  - `publicOffers` : offres des autres joueurs dont l'auteur peut encore échanger, avec `compatible` (j'ai un double libre
+    de la carte demandée) et `newForMe` (je n'ai pas la carte offerte) ; seul le pseudo de l'auteur est montré.
+  - `wantable` : cartes que l'on peut chercher = souvenirs mensuels publics déjà commencés qui circulent (au moins un
+    double existe) ou que je possède — rien d'un mois à venir ni d'une carte que personne n'a en double.
+  - `suggestPartners` : joueurs ayant accès ET éligibles avec au moins un double libre d'une carte nouvelle pour moi,
+    classés par intérêt mutuel ; renvoie pseudo + compteurs seulement.
+  - `searchPlayers` : `reason` concise et non privée (`not_eligible` / `no_doubles`), jamais le détail des conditions.
+- **Routes** (`server/index.js`) : `GET /api/souvenirs/trades/offers`, `GET /api/souvenirs/trades/suggestions`,
+  `POST /api/souvenirs/trades/offers`, `POST /api/souvenirs/trades/offers/:id/accept` (mêmes limiteurs que l'existant).
+- **Client** (`public/js/trades.js`, `public/css/trades.css`) : onglet **Offres** ouvert par défaut (Reçues si une
+  proposition attend) ; « ＋ Publier une offre » (je choisis mon double, puis la carte cherchée — cartes manquantes d'abord,
+  « voir aussi celles que j'ai ») ; filtres Toutes / Compatibles / Nouvelles pour moi avec compteurs ; chaque offre :
+  « Tu reçois ⇄ Tu donnes », badges, bouton Échanger → confirmation avec aperçu cartes et texte « Définitif » ; bouton
+  désactivé avec raison (« Il te faut un double de … », « Tu ne peux pas encore échanger »). Onglet **Privé** (ex-Proposer)
+  : partenaires suggérés puis recherche par pseudo. Règles et limites repliées dans « ℹ️ Règles et limites ». Bouton
+  « Choisir » d'un joueur non éligible : grisé, `aria-disabled`, raison « pas encore éligible » / « aucun double ». Boutons
+  du panneau stylés (ils étaient gris par défaut). Textes FR/EN/NL/ES.
+- **Admin** (`public/admin/souvenir-trades-admin.js`) : une offre publique en attente s'affiche « 🌍 offre publique » au lieu de « null ».
+- **Changelog joueur** : `server/content/changelog/2026-12-19-offres-echange-publiques.json` (feature, major, registered,
+  lien Collection). Pas d'annonce Bientôt : la fonction est active dès la mise en service (aucune `soonKey` concernée).
+- **Tests** : `test/souvenir-trades-public-offers-93.test.js` (11 tests : schéma idempotent, réserve, dernier exemplaire,
+  doublon, rejeu, transfert, seconde acceptation refusée, auteur ne peut pas prendre son offre, preneur sans double,
+  version périmée, offre privée ≠ publique, annulation / expiration / arrêt d'urgence, limites partagées en attente et
+  24 h, auteur suspendu masqué, preneur trop récent, cartes cherchables sans mois à venir, suggestions, raison de
+  recherche, textes 4 langues, **HTTP multi-comptes** avec deux acceptations simultanées → une seule 200). Test existant
+  mis à jour pour le champ `reason`.
+
+### SHA
+Branche : `079991f` ; `develop` : `d06cf08` (même arbre que la branche testée) ; production : `d06cf08`.
+
+### Vérifications
+- Tests locaux : `HOME=$(mktemp -d) npm test` sur la branche 1728/1728 ; `npm test` sur la release `d06cf08` 1728/1728 ;
+  `check-player-changelog` 70 entrées valides.
+- GitHub Actions : branche `079991f` success (https://github.com/ReC82/Dig/actions/runs/50532409781), `develop`
+  `d06cf08` success (https://github.com/ReC82/Dig/actions/runs/50532423073), `main` : voir le commentaire du ticket.
+- Navigateur (serveur de test, 4 comptes synthétiques, Chromium headless) : 390×844 en FR, NL, ES et 1280×900 en FR —
+  liste des offres, filtre, confirmation, acceptation (« Échange conclu ! Tu as reçu … »), publication puis onglet
+  Envoyées, onglet Privé avec « pas encore éligible » + Choisir grisé ; aucun débordement horizontal, aucune erreur JS.
+- Copie de la production en mode production (port 3122) : santé, `1.0.0+d06cf08`, colonne ajoutée, empreintes
+  `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques ; copie supprimée.
+- Production : sauvegarde vérifiée `dig-20261219-210821-pre-deploy-d06cf08.sqlite` ; dig.lodygames.com et
+  dig.lodylands.com → 200 et `1.0.0+d06cf08` ; journal sans erreur ; `quick_check` ok ; empreintes = sauvegarde ;
+  réglages inchangés (`trades_enabled=1`, `trades_stop=0`, 1 j / 200 blocs / 5 / 10 / 48 h) ; route offres → 401 sans
+  session. Aucun drapeau modifié (pas d'audit `beta-flags-audit` nécessaire).
+- Non fait : échange réel entre deux comptes de production (pas demandé à ce stade, et je n'utilise pas les comptes des joueurs).
+
+### Retour arrière
+`git -C /home/ubuntu/Dig reset --keep 1789a97` + redémarrage : la colonne `is_public` reste (ignorée par l'ancien code) ;
+une offre publique encore en attente serait alors vue par l'ancien code comme un échange vers un compte inexistant et
+fermée au passage suivant (réserve libérée). Arrêt sans retour de code : ✨ Micro-bonus → 🔄 Échanges → arrêt d'urgence.
+
+### Test fonctionnel à faire par le propriétaire
+1. Compte éligible avec un double : Collection → 🔄 Échanges → onglet **Offres** ouvert ; « ＋ Publier une offre » →
+   choisir son double puis une carte cherchée → Publier → l'offre apparaît dans **Envoyées** (« Offre publique : tu
+   donnes … contre … »), avec Annuler.
+2. Second compte éligible ayant un double de la carte cherchée : onglet Offres → l'offre est en tête avec « ✅ Tu as le
+   double demandé » ; filtre « Compatibles » → elle reste ; Échanger → confirmation → Confirmer → message « Échange
+   conclu ! » ; le premier compte reçoit la notification « … a accepté ton échange ».
+3. Compte sans double de la carte cherchée : bouton Échanger grisé + « Il te faut un double libre de … ».
+4. Onglet **Privé** : « Partenaires suggérés » sans rien taper ; en cherchant un pseudo non éligible, « pas encore
+   éligible » et Choisir grisé.
+5. Sur téléphone : onglets sur deux lignes au besoin, règles repliées dans « ℹ️ Règles et limites ».
+
+Classement : **Après lancement** (fonction communautaire de rétention, non bloquante pour le MVP).
+
+### Choix techniques faits seul
+- Offre publique = ligne `souvenir_trades` sans destinataire plutôt qu'une nouvelle table : réservation, expiration,
+  arrêt d'urgence, réservations orphelines, audit, limites et journal fonctionnent sans copie de code.
+- Cartes cherchables limitées à celles qui circulent ou que je possède : évite de divulguer un souvenir à venir ou que
+  personne n'a trouvé (règle « ? » du 05/12) et de publier des offres impossibles.
+- Auteur devenu non éligible (suspension…) : offre masquée de la liste (et refusée à l'acceptation) plutôt que fermée,
+  pour qu'elle réapparaisse si la restriction est levée avant expiration.
+- Raison du bouton « Choisir » volontairement générique (« pas encore éligible ») : ancienneté, blocs et suspension d'un
+  autre joueur sont des données privées.
+
+### Décisions demandées au propriétaire
+Aucune décision utilisateur nécessaire.
+
+### Reste à faire
+Recette en jeu ci-dessus. Suggestion (non faite, hors périmètre) : un point rouge sur l'onglet Offres quand une offre
+compatible et nouvelle pour moi apparaît.
+
 ## 17/12/2026 (fin d'après-midi) — Conditions bêta assouplies à 24 h / 200 blocs (GO du propriétaire du 17/12 12:50)
 
 **État réel : Déployé en production (SHA `f31eaea`, 17/12 14:47 Bruxelles) — échanges ACTIFS pour tous les joueurs inscrits avec les conditions bêta 24 h / 200 blocs, en attente de recette joueur.**
