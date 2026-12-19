@@ -227,3 +227,30 @@ Aucune décision utilisateur nécessaire.
 
 - Recette du propriétaire : affichage (93a87e5) et seuil 0 (b3e1852).
 - #129 (rééquilibrage) : les simulations utilisent désormais le seuil réel, qui vaut 0. Avec un bot à 8 clics/s pendant 10 h, la part de coups pleins passe de 2,84 % à 2,99 % (frein anti-bot quasi identique).
+
+---
+
+## Session du 19/12/2026 — recette du propriétaire et retour d'affichage
+
+**État réel** : seuil 0 déployé (b3e1852) et **recharge validée par le propriétaire** (réserve 11 243 / 11 250, +1/8 s). Le compactage de l'affichage demandé n'est **pas encore réalisé** : il est reporté, comme le propriétaire l'a demandé, après les urgences (#152 ligue unique S52, #153 œufs fondateurs avant S52).
+
+### Commentaire du propriétaire (19/12, 13:04 UTC)
+
+> Recharge validée. Retour UX : le texte de la réserve tient sur deux lignes en portrait. Le compacter sur une seule ligne, par exemple « ⛏ 11 243 / 11 250 · +1/8 s », en gardant l'accessibilité et une explication détaillée si nécessaire. Tester en 320 et 390 px de large, dans 4 langues, sans changement de mécanique. GO correction après les urgences, déployer après tests.
+
+### Ce qui a été fait dans cette session
+
+Aucun code, réglage ni donnée modifiés. Le travail est replanifié derrière #152 et #153 (`deps`).
+
+### Plan prévu pour la correction (affichage seul)
+
+1. La ligne sous le bloc utilise `pickaxe.gauge` (`public/js/i18n.js`, « ⛏ Réserve : {n} / {cap} coups · +1 toutes les {sec} s »), ainsi que ses variantes `gauge_full`, `gauge_over` et `blunt_reserve`. Il faut créer une forme courte sans mots : « ⛏ 11 243 / 11 250 · +1/8 s », avec des nombres formatés selon la langue.
+2. Garder la phrase complète dans `aria-label` et dans `title`. L'explication détaillée reste dans la fiche HUD et la boutique.
+3. Empêcher le retour à la ligne (`white-space: nowrap`, troncature de sécurité). Vérifier dans Chromium en 320×640, 390×844 et 1280×900, en FR, EN, NL et ES (et en IT, si possible). Lancer un test automatique des clés.
+4. Changelog joueur : une petite entrée « fix » ou « feature » de rang `minor` (changement visible), sans `replacesSoon`.
+
+Classement : **Après lancement** (cosmétique).
+
+### Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire.
