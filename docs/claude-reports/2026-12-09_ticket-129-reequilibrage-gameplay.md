@@ -250,3 +250,95 @@ Rien dans ce ticket d'étude tant que les décisions du § 8 ne sont pas prises.
 - Tests locaux : `npm test` **1456/1456** ; même résultat sans fichier de clé IA (`HOME=$(mktemp -d) npm test`, **1456/1456**). `node scripts/check-player-changelog.js` : 38 entrées valides (aucune ajoutée).
 - GitHub Actions : run [48383558391](https://github.com/ReC82/Dig/actions/runs/48383558391) sur `56e3891` → **success**.
 - Version servie : `/api/version` = `1.0.0+57e4159`, inchangée. Aucun déploiement nécessaire, car aucun fichier servi aux joueurs n'a changé.
+
+---
+
+## Suite du 19/12/2026 — audit Auto-Dig et gemmes (retour du propriétaire du 19/12)
+
+- Demande : [commentaire du 19/12 13:10 UTC](https://github.com/ReC82/Dig/issues/129#issuecomment-7867606366) et recette du même jour à 13:30 UTC (718 m, 14 M de pièces, 15 💎, 24 fragments, Pioche 15, Chance 12, Sac 12 au max ; Auto-Dig 5→6 coûte 35 💎 pour passer de 7 à 8 dégâts/s).
+- Consigne respectée : **aucun changement économique avant GO**. Cette session livre une étude chiffrée, un simulateur et des tests. Aucun réglage, catalogue ni fichier servi aux joueurs n'est modifié.
+- Annexe chiffrée : [`2026-12-19_ticket-129-autodig-gemmes-simulations.md`](2026-12-19_ticket-129-autodig-gemmes-simulations.md).
+- `Changelog-joueur: aucun (étude, rien de visible en jeu)`. Onglet Bientôt : rien à annoncer, aucun chantier n'est autorisé.
+
+### A. État réel
+
+**Étude intégrée dans `develop`, non déployée (inutile : aucun fichier servi aux joueurs ne change).** Classement : **Après lancement**. C'est un confort de progression, pas un blocage du MVP.
+
+### B. Résumé pour décider
+
+1. **Le constat est confirmé : avec le barème actuel, l'Auto-Dig 6 est hors de portée chaque semaine pour un joueur réel.**
+   - L'Auto-Dig se paie 4 + 8 + 18 + 35 = **65 💎**, et il est **remis à 0 chaque lundi**. Pioche, Sac et Chance se paient en pièces ; l'Auto-Dig 3→6 seul exige des gemmes.
+   - Après 120 m, un bloc donne une gemme environ **1 fois sur 18** (5,2 à 6,8 % avec Chance 12 ; rubis, émeraude et diamant donnent 1 💎 ; saphir, améthyste et cristal n'en donnent pas).
+   - Il faut donc **≈ 1 000 à 1 100 blocs par semaine** pour payer l'Auto-Dig 6 (série quotidienne de 7 💎 comprise). En bêta, les comptes les plus actifs détruisent **250 à 500 blocs par semaine** (S50 : 93 à 439 m ; S51 : le meilleur compte a 507 blocs pour 718 m, bombes comprises).
+   - Les bombes (#146) font descendre sans donner de gemme. Les missions graduées (#68) n'ont versé **aucune gemme** en production du 08/12 au 19/12 (table des réclamations). La série quotidienne n'a versé que 0 à 7 💎 par compte, car une série cassée repart au jour 1.
+2. **Ce que coûte chaque branche** (annexe § 1) :
+   - Pioche 1→15 : 1,95 M 🪙. Chance 0→12 : 0,52 M 🪙. Sac 0→12 : 0,62 M 🪙. Toutes sont remises à 0 chaque saison.
+   - Auto-Dig 0→6 : 3 800 🪙 + 65 💎, remis à 0 chaque saison. Le dernier niveau coûte à lui seul 54 % des gemmes, pour +1 dégât/s.
+   - Arbres de la pioche (capacité, vitesse) : 605 💎 chacun, **permanents**. Ils sont en concurrence directe avec l'Auto-Dig : ton compte y a mis 30 💎 (niveaux 2 et 2).
+   - Boutique en gemmes : fermée. Village : les recettes peuvent contenir des gemmes, mais aucune n'en demande aujourd'hui.
+3. **Simulation, barème actuel** (annexe § 2 ; nouveau joueur, 4 semaines, gemmes reportées avec un plafond de 100) :
+   - L'**occasionnel** (≈ 300 blocs/semaine, le plus proche de la bêta réelle) gagne 18 à 22 💎 par semaine. Il n'atteint **jamais** l'Auto-Dig 6 (0 % en S1–S4) et plafonne au niveau 4 ou 5.
+   - Le **casual** (≈ 650 blocs, deux fois la bêta réelle) atteint l'Auto-Dig 6 chez 2 % des joueurs en S1 et 82 % en S4.
+   - Le **régulier** : 2 % en S1, 87 % en S4. L'**assidu** l'atteint toujours, et ses gemmes au-delà de 100 sont perdues en fin de saison.
+4. **Effet de l'Auto-Dig sur le classement** (annexe § 4, comparaison entre AD ≤ 2 et AD 6 dès le début) :
+   - Les blocs « à la main » augmentent de **+2 à +9 %**. L'écart est le plus fort pour l'occasionnel, car l'Auto-Dig l'aide pendant que sa pioche est émoussée.
+   - Les pièces gagnées augmentent de +16 à +104 %, et la profondeur de +4 à +9 %.
+   - L'Auto-Dig est donc un vrai avantage, mais limité, et il ne compte jamais seul pour le classement.
+   - **Pas de pay-to-win aujourd'hui** : aucune gemme ni pièce ne s'achète en argent réel (achats simulés supprimés #11, lot de fragments #85 et VIP #130 OFF, boutique en gemmes fermée).
+   - **Règle à garder** : tant que l'Auto-Dig se paie en gemmes ou en pièces, **ne jamais vendre de gemmes ni de pièces contre de l'argent**, et ne donner aucune gemme ni aucun Auto-Dig via le VIP.
+5. **Barèmes comparés** (annexe § 3, part des joueurs à l'Auto-Dig 6 en S1 → S4) :
+
+| Barème (niveaux 2→3 … 5→6) | Occasionnel | Casual | Régulier | Gemmes libres (casual, fin S4) |
+|---|---|---|---|---|
+| Actuel 4/8/18/35 💎 (65), remis à 0 | 0 % → 0 % | 2 % → 82 % | 2 % → 87 % | 20 |
+| A. Courbe réduite 3/5/8/12 💎 (28), remis à 0 | 2 % → 53 % | 100 % → 100 % | 100 % → 100 % | 100 (plafond) |
+| B. Mixte : prix actuels en 💎 **ou** 150 k/400 k/1 M/2,5 M 🪙 | 2 % → 2 % | 100 % → 100 % | 100 % → 100 % | 57 |
+| C. Permanent (niveau gardé d'une saison à l'autre) | 0 % → 98 % | 2 % → 100 % | 2 % → 100 % | 100, puis plus aucun usage |
+| **D. Recommandé : 3/5/8/12 💎 ou 100 k/300 k/800 k/2 M 🪙, remis à 0** | 2 % → 55 % | 100 % → 100 % | 100 % → 100 % | 100 (plafond) |
+
+### C. Proposition chiffrée (rien n'est appliqué)
+
+1. **Auto-Dig, barème D** : les niveaux 2→3, 3→4, 4→5 et 5→6 coûtent **3, 5, 8 et 12 💎 (28 au lieu de 65)**, ou au choix **100 000, 300 000, 800 000 et 2 000 000 🪙**. Le nombre de niveaux (6) et l'effet (+1 dégât/s) ne changent pas : c'est le plafond anti-bot #25.
+   - Pourquoi réduire la courbe : avec ≈ 300–500 blocs par semaine, un joueur bêta gagne ≈ 15–35 💎. Le barème D le mène à l'Auto-Dig 6 en quelques jours de jeu, au lieu de jamais.
+   - Pourquoi l'option en pièces : elle donne un usage aux millions de pièces de fin de saison (ton compte : 14 M) sans créer de pénurie de gemmes. Ses prix ne sont accessibles qu'une fois Pioche, Sac et Chance bien avancés.
+   - Pourquoi garder la remise à 0 hebdomadaire : elle garde la course de début de saison équitable entre anciens et nouveaux. Le barème C (permanent) rend les gemmes inutiles dès la 2e semaine et avantage durablement les anciens.
+   - Point d'attention : si les coûts des niveaux hauts sont multipliés par 5 (proposition du 09/12, § 6.2), les prix en pièces de l'Auto-Dig restent cohérents, car ils ne se paient qu'en fin de progression. À revoir seulement si les pièces deviennent rares.
+2. **Utilité des gemmes, sans pénurie artificielle** :
+   - Gemmes libérées par le barème D : arbres de la pioche (605 + 605 💎, permanents) et futur village avancé.
+   - Proposition village (à valider séparément, aucune valeur n'est appliquée) : seulement les bâtiments **avancés**, par exemple la maison niveau 2–3 et les décorations rares, avec une petite part de gemmes (5 à 20 💎). Il n'y aurait **jamais** de gemmes pour l'accès de base (terrain, maison niveau 1, premières parcelles).
+   - Plafond de report de 100 💎 : inchangé. Avec le barème D, l'assidu le touche ; le relever à 150 seulement si un usage village existe.
+3. **Migration équitable** :
+   - Mise en service **un lundi à 00:00** (début de saison) : l'Auto-Dig de tout le monde est remis à 0 à ce moment-là, donc personne ne perd un niveau ni un achat.
+   - Aucune reprise de gemme. Les gemmes en poche et les niveaux des arbres de la pioche sont conservés.
+   - Aucun remboursement rétroactif des semaines passées : chaque semaine a déjà été consommée et remise à 0. Si tu souhaites un geste, je propose au plus 1 crédit unique de 10 💎 par compte actif au moment du changement, à décider (question 4).
+   - Technique : une nouvelle version du catalogue des améliorations (#69, prix en gemmes éditables, versionnés, retour arrière par republication). Le prix en pièces des niveaux 3→6 a besoin d'un petit développement (prix en gemmes **ou** en pièces, contrôlé par le serveur et par le registre de gemmes), avec des tests, un changelog joueur et une décision appliquée une seule fois.
+
+### D. Données réelles (copie `.backup` de la production du 19/12 ≈ 21:50 UTC, agrégats anonymes, copie supprimée)
+
+- 8 comptes avec sauvegarde. Registre de gemmes : `off`. Boutique en gemmes : fermée.
+- Niveaux d'Auto-Dig dans les dernières sauvegardes (S50–S51) : 5, 4, 4 et 2, et 0 pour les autres comptes.
+- Gemmes trouvées depuis la création : 128 pour le compte le plus actif (2 435 blocs, soit 5,3 %), 2 à 21 pour les autres comptes.
+- Missions graduées : 0 💎 versée. Série quotidienne : 0 à 7 💎 par compte depuis le 07/12.
+- Arbres de la pioche : seul un compte a acheté des niveaux (capacité 2, vitesse 2 = 30 💎).
+
+### E. Fichiers, tests, procédure
+
+- `tools/balance/autodig-gems-129-sim.js` (nouveau) : annexe du 19/12. Reproduire : `node tools/balance/autodig-gems-129-sim.js --runs 60 --seasons 4` (≈ 1 min, base temporaire dans `/tmp`).
+- `tools/balance/economy-sim.js` : deux options facultatives, inactives par défaut : `rules.autodigCoinAlt` (prix alternatif en pièces d'un niveau en gemmes) et `options.keepAutodig` (niveau conservé à la saison suivante).
+- `test/autodig-gems-129-sim.test.js` (nouveau) : neutralité des options, Auto-Dig 6 sans gemme avec le prix en pièces, niveau conservé seulement sur option.
+- **Limites** :
+  - Les profils casual, régulier et assidu jouent plus que la bêta réelle. L'occasionnel est le plus représentatif.
+  - Les missions du simulateur suivent l'ancien tirage du navigateur (4 à 7 💎/semaine simulées, 0 en réalité) : la situation réelle est donc **un peu plus dure** que simulée.
+  - Le joueur simulé n'achète pas d'arbres de pioche et achète l'Auto-Dig dès que possible.
+
+### F. Décisions demandées au propriétaire
+
+1. **Barème de l'Auto-Dig** : (a) **D — 3/5/8/12 💎 ou 100 k/300 k/800 k/2 M 🪙, remis à 0 chaque saison (recommandé)** ; (b) A — courbe réduite sans option en pièces ; (c) B — prix actuels avec option en pièces ; (d) C — niveau permanent ; (e) autres valeurs.
+2. **Date** : à un début de saison. Le lundi 28/12 est recommandé pour ne pas changer les règles pendant la semaine de Noël ; le 21/12 est possible si tu préfères.
+3. **Gemmes dans le village avancé** : à étudier plus tard (5 à 20 💎, bâtiments avancés uniquement), ou jamais ? Recommandation : à étudier plus tard, après le barème D.
+4. **Geste de migration** : aucun (recommandé, personne ne perd rien), ou 10 💎 une seule fois par compte actif ?
+5. Les questions 1 à 7 du 09/12 (§ 8) restent ouvertes. La question 3 (coûts ×5 sur les niveaux hauts) est compatible avec le barème D.
+
+### G. Reste à réaliser
+
+Rien dans ce ticket d'étude sans GO. Après le GO sur la question 1, une livraison dédiée suivra : catalogue #69 v2, prix en pièces des niveaux en gemmes, tests, changelog joueur `feature` avec la disponibilité au lundi choisi, et une décision appliquée une seule fois.

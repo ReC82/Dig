@@ -285,7 +285,7 @@ function newPlayer(o = {}) {
 
 function newSeason(p) {
   return {
-    coins: 0, depth: 1, pick: 1, luck: 0, bag: 0, auto: 0, shop: 0,
+    coins: 0, depth: 1, pick: 1, luck: 0, bag: 0, auto: p.autoKeep || 0, shop: 0,   // autoKeep : option #129 (Auto-Dig conservé), absent par défaut
     boost: { mult: 1, until: 0 }, adNext: 0,
     stats: { blocks: 0, coinsEarned: 0, chests: 0, gemsFound: 0, upgrades: 0 },
     m: {
@@ -347,7 +347,8 @@ function buyUpgrades(p, s, rules, o, playedS) {
       s.bag < (o.bagTarget ?? 12) ? sc('bag', B.BAG[s.bag], s.bag) : Infinity,
       s.luck < (o.luckTarget ?? 12) ? sc('luck', B.LUCK[s.luck], s.luck) : Infinity,
       rules.fragmentShop !== false && s.shop < 10 ? scale(B.FRAGMENT_SHOP[s.shop]) : Infinity,
-      a0 && a0.gems === 0 ? scale(a0.coins) : Infinity);
+      a0 && a0.gems === 0 ? scale(a0.coins) : Infinity,
+      a0 && rules.autodigCoinAlt?.[s.auto] > 0 ? scale(rules.autodigCoinAlt[s.auto]) : Infinity);
     if (cheapest > s.coins && !(a0 && a0.gems > 0 && a0.gems <= p.gems && !o.noGemAutodig)) return;
     const offers = [];
     if (s.pick < 15) offers.push({ k: 'pick', c: sc('pick', B.PICKAXE[s.pick - 1], s.pick - 1), g: 0 });
@@ -356,6 +357,9 @@ function buyUpgrades(p, s, rules, o, playedS) {
     if (s.auto < 6) {
       const a = rules.autodigCosts[s.auto];
       if (!(a.gems > 0 && o.noGemAutodig)) offers.push({ k: 'auto', c: scale(a.coins), g: a.gems });
+      // Option #129 (19/12) : prix alternatif en pièces d'un niveau en gemmes (rules.autodigCoinAlt[index]), absent par défaut
+      const alt = rules.autodigCoinAlt?.[s.auto];
+      if (alt > 0 && a.gems > 0) offers.push({ k: 'auto', c: scale(alt), g: 0 });
     }
     if (rules.fragmentShop !== false && s.shop < 10) offers.push({ k: 'shop', c: scale(B.FRAGMENT_SHOP[s.shop]), g: 0 });
     let best = null;
@@ -702,6 +706,7 @@ function playSeason(p, rules, o, random, seasonIndex) {
   s.m.gemsLostCap = Math.max(0, p.gems - rules.gemsCap);
   p.gems = Math.min(p.gems, rules.gemsCap);
   s.m.levels = { pick: s.pick, luck: s.luck, bag: s.bag, auto: s.auto };
+  if (o.keepAutodig) p.autoKeep = s.auto;   // option #129 (19/12) : niveau d'Auto-Dig conservé à la saison suivante
   s.m.relicLevels = Object.values(p.relics).reduce((a, b) => a + b, 0);
   s.m.playedH = playedS / 3600;
   return s.m;
