@@ -15,10 +15,10 @@ const DigMonuments = (() => {
     fr: {
       sell: 'Vendre', sell_title: 'Vendre {m}', unit_price: 'Prix unitaire', sell_total: 'Total', sell_after: 'Après la vente : il te restera {s}.',
       sell_confirm: 'Confirmer la vente', sell_ok: 'Vendu : {q} × {m} pour {c} pièces.', sell_ok_test: 'Vente de TEST : {q} × {m} (aurait rapporté {c} pièces, rien n\'est crédité).',
-      sell_intro: 'Tu peux vendre au jeu les matériaux dont tu n\'as pas besoin, contre quelques pièces. Rien n\'est vendu sans ta confirmation. Pense aux monuments avant de vendre !',
-      sell_test: 'Vente de TEST : ton stock de test baisse, aucune pièce n\'est créditée.', sell_cap: 'Encore {c} pièces de ventes possibles sur 24 h.',
+      sell_intro: 'Tu peux vendre au jeu les matériaux dont tu n\'as pas besoin, contre des pièces. Rien n\'est vendu sans ta confirmation. Pense aux monuments avant de vendre !',
+      sell_test: 'Vente de TEST : ton stock de test baisse, aucune pièce n\'est créditée.', sell_cap: 'Plafond du jour : encore {c} pièces de ventes possibles sur {t}. Remise à zéro à minuit (heure de Belgique), dans {h}.', sell_cap_max: 'Le plafond du jour permet d\'en vendre {n} au plus.', sell_cap_zero: 'Plafond du jour atteint : reviens après minuit (heure de Belgique), dans {h}.',
       e_price_changed: 'Le prix vient de changer : vérifie-le puis confirme à nouveau.', e_item_disabled: 'La vente de ce matériau est suspendue.',
-      e_daily_cap: 'Plafond de ventes sur 24 h atteint pour cette quantité.', e_not_sellable: 'Ce matériau ne se vend pas.', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
+      e_daily_cap: 'Plafond de ventes du jour atteint pour cette quantité.', e_not_sellable: 'Ce matériau ne se vend pas.', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
       sell_err: 'La vente a échoué.', e_net_sell: 'Réseau indisponible : réessaie, ta vente ne sera pas comptée deux fois.', coins: 'pièces',
       tab_inv: '🎒 Inventaire', tab_mon: '🎅 Monuments', tab_gal: '🖼️ Galerie',
       sandbox: 'Avant-première : stock et dons de TEST, sans effet sur ta vraie partie.',
@@ -48,10 +48,10 @@ const DigMonuments = (() => {
     en: {
       sell: 'Sell', sell_title: 'Sell {m}', unit_price: 'Unit price', sell_total: 'Total', sell_after: 'After the sale you\'ll have {s} left.',
       sell_confirm: 'Confirm sale', sell_ok: 'Sold: {q} × {m} for {c} coins.', sell_ok_test: 'TEST sale: {q} × {m} (would have earned {c} coins, nothing is credited).',
-      sell_intro: 'You can sell materials you don\'t need to the game for a few coins. Nothing is sold without your confirmation. Think of the monuments before selling!',
-      sell_test: 'TEST sale: your test stock goes down, no coins are credited.', sell_cap: 'You can still sell for {c} coins over 24 h.',
+      sell_intro: 'You can sell materials you don\'t need to the game for coins. Nothing is sold without your confirmation. Think of the monuments before selling!',
+      sell_test: 'TEST sale: your test stock goes down, no coins are credited.', sell_cap: 'Daily limit: you can still sell for {c} of {t} coins. Resets at midnight (Belgian time), in {h}.', sell_cap_max: 'Today\'s limit lets you sell {n} at most.', sell_cap_zero: 'Daily limit reached: come back after midnight (Belgian time), in {h}.',
       e_price_changed: 'The price just changed: check it and confirm again.', e_item_disabled: 'Selling this material is paused.',
-      e_daily_cap: '24 h sales limit reached for this quantity.', e_not_sellable: 'This material can\'t be sold.', e_no_save: 'Mine a few blocks first so you have a save.',
+      e_daily_cap: 'Daily sales limit reached for this quantity.', e_not_sellable: 'This material can\'t be sold.', e_no_save: 'Mine a few blocks first so you have a save.',
       sell_err: 'The sale failed.', e_net_sell: 'Network unavailable: try again, your sale won\'t be counted twice.', coins: 'coins',
       tab_inv: '🎒 Inventory', tab_mon: '🎅 Monuments', tab_gal: '🖼️ Gallery',
       sandbox: 'Preview: TEST stock and donations, with no effect on your real game.',
@@ -81,10 +81,10 @@ const DigMonuments = (() => {
     nl: {
       sell: 'Verkopen', sell_title: '{m} verkopen', unit_price: 'Prijs per stuk', sell_total: 'Totaal', sell_after: 'Na de verkoop heb je nog {s}.',
       sell_confirm: 'Verkoop bevestigen', sell_ok: 'Verkocht: {q} × {m} voor {c} munten.', sell_ok_test: 'TEST-verkoop: {q} × {m} (zou {c} munten opbrengen, er wordt niets bijgeschreven).',
-      sell_intro: 'Je kunt materialen die je niet nodig hebt aan het spel verkopen voor een paar munten. Niets wordt verkocht zonder jouw bevestiging. Denk aan de monumenten voor je verkoopt!',
-      sell_test: 'TEST-verkoop: je testvoorraad daalt, er worden geen munten bijgeschreven.', sell_cap: 'Je kunt nog voor {c} munten verkopen binnen 24 u.',
+      sell_intro: 'Je kunt materialen die je niet nodig hebt aan het spel verkopen voor munten. Niets wordt verkocht zonder jouw bevestiging. Denk aan de monumenten voor je verkoopt!',
+      sell_test: 'TEST-verkoop: je testvoorraad daalt, er worden geen munten bijgeschreven.', sell_cap: 'Daglimiet: je kunt nog voor {c} van {t} munten verkopen. Wordt om middernacht (Belgische tijd) gereset, over {h}.', sell_cap_max: 'Met de daglimiet kun je er hoogstens {n} verkopen.', sell_cap_zero: 'Daglimiet bereikt: kom terug na middernacht (Belgische tijd), over {h}.',
       e_price_changed: 'De prijs is net veranderd: controleer hem en bevestig opnieuw.', e_item_disabled: 'De verkoop van dit materiaal is gepauzeerd.',
-      e_daily_cap: 'Verkooplimiet van 24 u bereikt voor dit aantal.', e_not_sellable: 'Dit materiaal kan niet verkocht worden.', e_no_save: 'Hak eerst een paar blokken zodat je een opslag hebt.',
+      e_daily_cap: 'Daglimiet voor verkopen bereikt voor dit aantal.', e_not_sellable: 'Dit materiaal kan niet verkocht worden.', e_no_save: 'Hak eerst een paar blokken zodat je een opslag hebt.',
       sell_err: 'De verkoop is mislukt.', e_net_sell: 'Netwerk niet beschikbaar: probeer opnieuw, je verkoop telt niet dubbel.', coins: 'munten',
       tab_inv: '🎒 Inventaris', tab_mon: '🎅 Monumenten', tab_gal: '🖼️ Galerij',
       sandbox: 'Voorproefje: TEST-voorraad en -giften, zonder invloed op je echte spel.',
@@ -114,10 +114,10 @@ const DigMonuments = (() => {
     es: {
       sell: 'Vender', sell_title: 'Vender {m}', unit_price: 'Precio por unidad', sell_total: 'Total', sell_after: 'Tras la venta te quedarán {s}.',
       sell_confirm: 'Confirmar la venta', sell_ok: 'Vendido: {q} × {m} por {c} monedas.', sell_ok_test: 'Venta de PRUEBA: {q} × {m} (habría dado {c} monedas, no se acredita nada).',
-      sell_intro: 'Puedes vender al juego los materiales que no necesitas a cambio de unas monedas. Nada se vende sin tu confirmación. ¡Piensa en los monumentos antes de vender!',
-      sell_test: 'Venta de PRUEBA: tu reserva de prueba baja, no se acredita ninguna moneda.', sell_cap: 'Aún puedes vender por {c} monedas en 24 h.',
+      sell_intro: 'Puedes vender al juego los materiales que no necesitas a cambio de monedas. Nada se vende sin tu confirmación. ¡Piensa en los monumentos antes de vender!',
+      sell_test: 'Venta de PRUEBA: tu reserva de prueba baja, no se acredita ninguna moneda.', sell_cap: 'Límite diario: aún puedes vender por {c} de {t} monedas. Se reinicia a medianoche (hora de Bélgica), dentro de {h}.', sell_cap_max: 'El límite diario te permite vender {n} como máximo.', sell_cap_zero: 'Límite diario alcanzado: vuelve después de medianoche (hora de Bélgica), dentro de {h}.',
       e_price_changed: 'El precio acaba de cambiar: revísalo y confirma de nuevo.', e_item_disabled: 'La venta de este material está en pausa.',
-      e_daily_cap: 'Límite de ventas de 24 h alcanzado para esta cantidad.', e_not_sellable: 'Este material no se puede vender.', e_no_save: 'Pica primero unos bloques para tener una partida guardada.',
+      e_daily_cap: 'Límite diario de ventas alcanzado para esta cantidad.', e_not_sellable: 'Este material no se puede vender.', e_no_save: 'Pica primero unos bloques para tener una partida guardada.',
       sell_err: 'La venta ha fallado.', e_net_sell: 'Red no disponible: vuelve a intentarlo, tu venta no contará dos veces.', coins: 'monedas',
       tab_inv: '🎒 Inventario', tab_mon: '🎅 Monumentos', tab_gal: '🖼️ Galería',
       sandbox: 'Avance: reserva y donaciones de PRUEBA, sin efecto en tu partida real.',
@@ -254,7 +254,7 @@ const DigMonuments = (() => {
     if (sale) {
       box.appendChild(el('p', 'mon-note muted inv-sell-intro', tr('sell_intro')));
       if (sale.sandbox && !data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sell_test')));
-      if (sale.capLeftCents != null) box.appendChild(el('p', 'mon-note muted inv-sell-intro', tr('sell_cap', { c: coinsTxt(sale.capLeftCents) })));
+      if (sale.capLeftCents != null) box.appendChild(el('p', 'mon-note muted inv-sell-intro inv-sell-cap', _capTxt()));
     }
     const ul = el('ul', `inv-list${sale ? ' can-sell' : ''}`);
     ul.setAttribute('aria-label', tr('tab_inv'));
@@ -289,6 +289,20 @@ const DigMonuments = (() => {
   }
   let _drawList = () => {};
 
+  /** Temps restant jusqu'à la remise à zéro du plafond du jour (« 3 h 20 min » / « 12 min »). */
+  function _until(iso) {
+    const ms = Math.max(0, Date.parse(iso) - Date.now());
+    if (!(ms >= 0) || !iso) return '';
+    const m = Math.max(1, Math.ceil(ms / 60_000));
+    return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`;
+  }
+  /** Plafond quotidien de revente (#134, GO du 19/12) : reste du jour, plafond total, remise à zéro explicite. */
+  function _capTxt() {
+    if (!sale || sale.capLeftCents == null) return '';
+    if (sale.capLeftCents <= 0) return tr('sell_cap_zero', { h: _until(sale.capResetAt) });
+    return tr('sell_cap', { c: coinsTxt(sale.capLeftCents), t: coinsTxt(sale.dailyCapCents), h: _until(sale.capResetAt) });
+  }
+
   /**
    * Vente (#134) : prix unitaire, disponible, quantité (1/5/10/Tout), total, stock restant, puis CONFIRMATION.
    * Rien n'est vendu sans clic sur « Confirmer la vente ». Même clé de requête tant que la quantité ne change pas.
@@ -301,7 +315,11 @@ const DigMonuments = (() => {
     f.appendChild(el('p', 'mon-note', `${tr('unit_price')} : ${coinsTxt(price ?? 0)} ${tr('coins')} · ${tr('available')} : ${num(have)}`));
     if (sale.sandbox) f.appendChild(el('p', 'mon-note muted', tr('sell_test')));
     if (price == null || have <= 0) { f.appendChild(el('p', 'mon-note muted', tr('e_insufficient_stock'))); return f; }
-    const max = have;
+    // Plafond du jour : on ne propose jamais plus que ce qu'il permet (le serveur refuse de toute façon au-delà)
+    const capQty = sale.capLeftCents != null && price > 0 ? Math.floor(sale.capLeftCents / price) : Infinity;
+    const max = Math.min(have, capQty);
+    if (capQty < have) f.appendChild(el('p', 'mon-note muted inv-sell-capmax', capQty > 0 ? tr('sell_cap_max', { n: num(capQty) }) : tr('sell_cap_zero', { h: _until(sale.capResetAt) })));
+    if (max <= 0) return f;
     const lab = el('label', 'mon-qty-lab', `${tr('qty')} `);
     const input = el('input', 'mon-qty-input inv-sell-qty'); input.type = 'number'; input.min = '1'; input.max = String(max); input.step = '1'; input.inputMode = 'numeric';
     input.value = String(Math.min(sellPending.qty || 1, max));

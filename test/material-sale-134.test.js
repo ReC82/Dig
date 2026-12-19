@@ -152,7 +152,7 @@ test('refus précis, sans aucun effet : stock, prix changé, suspendu, non venda
   assert.strictEqual(db.getDb().prepare('SELECT COUNT(*) n FROM material_sales WHERE user_id = ?').get(n).n, 0);
 });
 
-test('plafond facultatif sur 24 h (désactivé par défaut) : refus au-delà, montant restant affiché', () => {
+test('plafond quotidien facultatif (désactivé par défaut) : refus au-delà, montant restant affiché', () => {
   pub(INV); pub(SALE);
   const u = realPlayer({ pierre: 100 });
   sale.updateSettings({ dailyCapCents: 50 });
@@ -161,7 +161,7 @@ test('plafond facultatif sur 24 h (désactivé par défaut) : refus au-delà, mo
   assert.throws(() => sale.sell(u, { item: 'pierre', qty: 2, unitCents: 10, requestId: rid() }), e => e.code === 'daily_cap' && e.extra.capLeftCents === 10);
   sale.sell(u, { item: 'pierre', qty: 1, unitCents: 10, requestId: rid() });
   assert.strictEqual(sale.playerView(u).capLeftCents, 0);
-  // 24 h plus tard : de nouveau possible
+  // Lendemain (25 h plus tard) : de nouveau possible
   assert.strictEqual(sale.sell(u, { item: 'pierre', qty: 2, unitCents: 10, requestId: rid() }, { nowMs: Date.now() + 25 * 3600_000 }).totalCents, 20);
   sale.updateSettings({ dailyCapCents: null });
   assert.strictEqual(sale.playerView(u).capLeftCents, null);
