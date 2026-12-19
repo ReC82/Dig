@@ -2,6 +2,114 @@
 
 Lien : https://github.com/ReC82/Dig/issues/132
 
+# Session du 20/12/2026 — Refonte des monuments : galerie illustrée, fiche détail et stades (GO du propriétaire du 19/12 13:23)
+
+## 1. État réel
+
+**Déployé en production (SHA `736fc58`, 20/12 00:30) — en attente de recette UX.** Branche `feature/132-inventaire-monuments`
+(commit `abc996c`), develop `736fc58`. Rien à activer : les monuments étaient déjà publics (#139) ; la nouvelle interface et les
+illustrations sont visibles par tous les inscrits dès le déploiement.
+
+## 2. Résultat et changements
+
+- **Galerie compacte** (Collection → 🎒 Inventaire → 🎅 Monuments, et 🖼️ Galerie pour les achevés) : une tuile par monument avec
+  l'**illustration réelle du stade atteint**, le nom (2 lignes max), le % de construction, une échéance courte (« ⏳ 12 j », « ⏳ 5 h »,
+  « Fin le 31 déc. » au-delà de 14 j, « Dès le … », « Terminé », « ✨ Achevé ») et 🏅 si tu as contribué. **Aucune liste de matériaux
+  ni long texte** sur la galerie. 2 colonnes sur téléphone (320/390 px), grille auto sur grand écran.
+- **Fiche détail** (tap sur une tuile) : bouton « ← Monuments », grande image du stade avec la pastille « Stade 50 % » (ou « Monument
+  achevé »), nom, état + échéance, barre de progression, « Prochaine étape à 75 % », ta part, puis **une ligne compacte par matériau** :
+  icône, nom + mini-barre, donné/objectif (« Complet ✓ » si fini), « 🎒 stock », 🛒 achat **seulement s'il te manque du stock** pour
+  finir ce matériau (pictogramme seul ; **rupture** = 🛒 grisé pointillé, discret), bouton **Donner**. Le formulaire de don (1/5/10/Tout,
+  confirmation, clé anti-double) est inchangé. **Contributeurs** et **Règles et infos** (description, récompense, mode de collecte)
+  en accordéons fermés. **Retour : la position de défilement de la galerie est rendue** et le focus revient sur la tuile.
+- **Bouton « Donner » gris malgré le stock — cause trouvée** : ce n'était **pas** un vrai `disabled`. Les classes `btn btn-sm` n'ont
+  aucun style dans l'écran des monuments : le navigateur affichait son bouton gris par défaut, identique à un bouton désactivé. Même
+  défaut pour « Confirmer le don / Annuler » (et « Confirmer la vente » de l'inventaire). Corrigé : Donner a son propre style (bleu
+  plein) ; il n'est **réellement** désactivé que si ton stock du matériau est à 0, et ce cas est visuellement distinct (pointillé, atténué,
+  curseur interdit, raison au survol et pour les lecteurs d'écran : « Stock vide : mine ce matériau pour pouvoir le donner »). Vérifié
+  au navigateur : 3 lignes avec stock → `disabled=false` et fond bleu ; lignes à 0 → `disabled=true` et fond transparent.
+- **Stades décidés par le serveur** (`server/monuments.js`, `stageOf`) : chaque monument a une liste `{ seuil 0–100, image }` ; le stade
+  affiché est le plus haut seuil atteint par la progression (calcul exact `donné × 100 ≥ seuil × besoin`) ; **le stade 100 n'est montré
+  que si le monument est achevé** (jamais à 99,9 %). Pas de stade, stade non atteint ou fichier disparu → **repli** sur l'image unique
+  du panel ou le pictogramme (et repli côté navigateur si l'image ne charge pas).
+- **Illustrations (API autorisée par #154)** : `tools/monuments/generate-stage.js` (une image par appel, journal dédié
+  `~/.local/state/dig-icons/monuments-132.jsonl` + journal commun, plafond du lot) : pour chaque Père Noël (pierre, fer, or), **d'abord
+  la cible finale 100 %**, contrôlée, **puis 0/25/50/75 en édition avec la finale comme référence** (même caméra, cadrage, piédestal,
+  caverne enneigée, lanternes, style low-poly). 0 = chantier vide avec échafaudage et blocs bruts ; 25 = bottes et bas du manteau ;
+  50 = jusqu'à la ceinture ; 75 = corps et sac finis, tête encore brute ; 100 = statue finie. **15 appels, 15 réussis, aucun nouvel essai,
+  ≈ 1,20 USD estimés** (modèles gpt-image-2.5-flare / -sunburst, qualité high). `tools/monuments/process-stages.js` → WebP 640 (détail)
+  et 320 (tuile) dans `public/assets/monuments/v1/` (1,1 Mo au total), URL avec empreinte du contenu (cache immuable). Sources PNG
+  conservées dans `art/monuments/v1/source/` (convention village/news).
+- **Décision appliquée une fois** `issue132-monument-stages-2026-12-19` (admin_config_decisions) : stades 0/25/50/75/100 posés sur les 3
+  Pères Noël **seulement s'ils n'en ont aucun** ; jamais rejouée ; un choix du panel l'emporte. **Ni recette ni contribution touchées.**
+- **Panel 🎅 Monuments (réutilisable)** : vignettes des stades de chaque monument (stade réel et de test entourés/annotés), champ
+  « Stades illustrés » (une ligne `seuil image`, `asset:<nom>` = illustration livrée, `sha:<empreinte>` = image IA du panel), bouton
+  « ↧ Stades de « série » » qui pré-remplit une série livrée, et « 🖼️ Utiliser comme stade… » sur l'image IA candidate. Validation
+  serveur : seuils entiers 0–100 uniques, ≤ 10 stades, image existante ; modification journalisée (monument_audit).
+- Textes FR/EN/NL/ES (tutoiement) ; changelog joueur `2026-12-20-monuments-galerie-stades` (feature, major, vignette stade 50 de la
+  pierre). Pas d'annonce Bientôt (l'ancienne « Inventaire et monuments » est archivée depuis le 16/12 ; livraison directement active).
+
+Fichiers : `server/monuments.js`, `public/js/monuments.js`, `public/css/monuments.css`, `public/admin/monuments-admin.js`,
+`tools/monuments/*.js`, `public/assets/monuments/v1/*` (30 WebP), `art/monuments/v1/source/*` (15 PNG),
+`server/content/changelog/2026-12-20-monuments-galerie-stades.json`, `test/monument-stages-132.test.js`.
+
+## 3. SHA et procédure de test
+
+- develop `736fc58` (merge de `abc996c`), déployé `736fc58`.
+- `node --test test/monument-stages-132.test.js` (5 tests : bibliothèque, seuils/100 achevé/repli, décision unique sans toucher
+  recettes ni dons, validation panel, interface et style du bouton) ; `npm test`.
+- Outils : `node tools/monuments/generate-stage.js <slug> <stade> --dry-run`, `node tools/monuments/process-stages.js --checks <dossier>`.
+
+## 4. Vérifications
+
+- `HOME=<vide> npm test` : **1744/1744** sur la branche et dans la release `736fc58` (sans clé IA).
+- **GitHub Actions** develop `736fc58` : **success** — https://github.com/ReC82/Dig/actions/runs/50552655052
+- Navigateur (Chromium headless, serveur de test port 3132, base de test) : 320×720, 390×844, 1280×900, et FR/EN/NL/ES à 390 px :
+  tuiles avec image du stade serveur (pierre 62 % → stade 50, fer 88,5 % → stade 75, or 0 % → stade 0), aucune liste de matériaux sur
+  les tuiles, aucune ligne qui déborde, don réel de 1 depuis la fiche (« Merci ! 1 × Minerai de fer donnés. », stock 3 → 2), retour avec
+  défilement rendu (58 px → 58 px), aucune erreur JavaScript.
+- Copie de production : empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`,
+  `monument_contributions`, `inventory_stock` et recettes **identiques** avant/après démarrage ; décision appliquée une fois.
+- `check-player-changelog` OK (72 entrées) ; `beta-flags-audit` : inventory/monuments déjà `public`, aucun drapeau changé.
+- Non vérifié : rendu sur un vrai téléphone (iOS/Android) ; production non testée avec un compte joueur (pas d'identifiants) —
+  illustration servie en 200 vérifiée.
+
+## 5. Déploiement
+
+- `736fc58` déployé le 20/12 00:30 par `scripts/deploy.sh` de la release ; sauvegarde vérifiée
+  `dig-20261220-003051-pre-deploy-736fc58.sqlite` ; 2 domaines 200 + `/api/version` = `1.0.0+736fc58` ; journal sans erreur ;
+  `quick_check` ok ; empreintes joueurs identiques à la sauvegarde ; dons réels inchangés (pierre 68/290, fer 41/200, or 21/140 →
+  tous au **stade 0 %** aujourd'hui). Retour arrière : `git reset --keep 50ab543` + redémarrage (colonne `stages` ajoutée inerte).
+- **Test fonctionnel (téléphone, ≈ 3 min)** :
+  1. Collection → 🎒 Inventaire → 🎅 Monuments : 3 tuiles illustrées (chantier avec échafaudage), nom, %, « ⏳ 12 j » ; pas de matériaux.
+  2. Toucher le Père Noël de pierre : grande image « Stade 0 % », barre, « Prochaine étape à 25 % », 3 lignes matériau ; « Donner » bleu
+     sur un matériau que tu possèdes, pointillé gris uniquement si ton stock est 0 ; 🛒 seulement s'il te manque du stock.
+  3. Donner 1 → message « Merci ! » ; « ← Monuments » → même position dans la galerie.
+  4. Panel → 🎅 Monuments : 5 vignettes de stades par monument, « 0 % · réel » entouré ; « Modifier » → champ « Stades illustrés ».
+- Classement : **Après lancement** (P1).
+
+## 6. Choix techniques faits seul
+
+- Stades stockés par monument (colonne JSON ajoutée) plutôt qu'en dur : réutilisable pour tout futur monument depuis le panel.
+- Seuil atteint calculé en entiers (`donné × 100 ≥ seuil × besoin`) sur la progression plafonnée par matériau, donc identique à la
+  barre ; 100 lié à `complete`.
+- Illustrations livrées comme fichiers statiques versionnés par empreinte (pas en base) ; images IA du panel acceptées aussi (`sha:`).
+- Image opaque à fond de caverne constant (pas de transparence) : lisible en vignette et cohérente entre stades.
+- Bouton 🛒 réduit au pictogramme dans les lignes (libellé complet en infobulle/lecteur d'écran) pour tenir sur une ligne à 390 px ;
+  à 320 px les lignes passent sur deux rangées.
+- Vignette du changelog = stade 50 (pas la statue finie, réservée à l'achèvement).
+
+## 7. Décisions demandées au propriétaire
+
+Aucune nouvelle. Questions antérieures toujours ouvertes (rendement Auto-Dig hors ligne, catégories et calibrage des futurs
+monuments — voir sessions précédentes).
+
+## 8. Restant à réaliser
+
+- Recette UX du propriétaire (mobile 320/390 et PC).
+- Hors périmètre, signalé : à 320 px la barre d'onglets Inventaire/Monuments/Galerie/Objets spéciaux/Créatures déborde
+  horizontalement (onglets #135 ajoutés après coup) — à compacter avec la refonte de navigation #155.
+
 # Session du 18/12/2026 — Auto-Dig et matériaux : audit puis correctif (GO du propriétaire du 17/12 17:12)
 
 ## 1. État réel
