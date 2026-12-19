@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-19-offres-echange-publiques",
+  "ticket": 93,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔄",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Échanges de souvenirs : des offres publiques, sans chercher de pseudo",
+    "en": "Souvenir trades: public offers, no need to search for a name",
+    "nl": "Souvenirs ruilen: openbaar aanbod, zonder een naam te zoeken",
+    "es": "Intercambio de recuerdos: ofertas públicas, sin buscar un nombre"
+  },
+  "summaries": {
+    "fr": "Dans Collection → Échanges, l'onglet Offres montre les doubles des autres joueurs, avec un filtre pour ce qui te manque. Publie ton double contre la carte que tu cherches, ou accepte une offre après confirmation. Toujours 1 contre 1, jamais contre des pièces.",
+    "en": "In Collection → Trades, the Offers tab shows other players' duplicates, with a filter for what you're missing. Post your duplicate for the card you want, or accept an offer after confirming. Always 1 for 1, never for coins.",
+    "nl": "In Collectie → Ruilen toont het tabblad Aanbod de dubbels van andere spelers, met een filter voor wat je mist. Plaats je dubbel voor de kaart die je zoekt, of aanvaard een aanbod na bevestiging. Altijd 1 tegen 1, nooit voor munten.",
+    "es": "En Colección → Intercambios, la pestaña Ofertas muestra los repetidos de otros jugadores, con un filtro para lo que te falta. Publica tu repetido por la carta que buscas, o acepta una oferta tras confirmar. Siempre 1 por 1, nunca por monedas."
+  }
+}

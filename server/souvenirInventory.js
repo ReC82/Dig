@@ -152,6 +152,13 @@ function init(c = conn()) {
       details  TEXT
     );
   `);
+  // Offres publiques (#93, retour du propriétaire du 19/12) : colonne AJOUTÉE (idempotent). Une offre publique est un
+  // échange en attente sans destinataire (`to_user` = 0) que tout joueur éligible peut accepter ; le premier qui accepte
+  // devient le destinataire, dans la même transaction que le transfert.
+  if (!c.prepare('PRAGMA table_info(souvenir_trades)').all().some(col => col.name === 'is_public')) {
+    c.exec('ALTER TABLE souvenir_trades ADD COLUMN is_public INTEGER NOT NULL DEFAULT 0');
+  }
+  c.exec('CREATE INDEX IF NOT EXISTS idx_souvenir_trades_public ON souvenir_trades(is_public, status)');
   const ins = c.prepare('INSERT OR IGNORE INTO souvenir_settings (key, value) VALUES (?, ?)');
   for (const [k, v] of Object.entries(SETTINGS_DEFAULT)) ins.run(k, v);
 }
@@ -540,10 +547,10 @@ function _closePending(reason, nowMs) {
     let status = null, kind = null;
     if (reason === 'disabled') { status = 'cancelled'; kind = 'closed'; }
     else if (tr.expires_at <= nowIso) { status = 'expired'; kind = 'expired'; }
-    else if (!ok(tr.from_user) || !ok(tr.to_user)) { status = 'cancelled'; kind = 'closed'; }
+    else if (!ok(tr.from_user) || (!tr.is_public && !ok(tr.to_user))) { status = 'cancelled'; kind = 'closed'; }
     if (!status) continue;
     _release(tr.id, tr.from_user); _setStatus(tr, status, nowMs);
-    _notice(tr.from_user, tr.id, kind); _notice(tr.to_user, tr.id, kind);
+    _notice(tr.from_user, tr.id, kind); if (!tr.is_public) _notice(tr.to_user, tr.id, kind);
     n += 1;
   }
   // Réservation orpheline (ex. exemplaire restauré par un reset de test #75) : libérée, jamais bloquée à vie.
@@ -562,8 +569,8 @@ function expireTrades(nowMs = Date.now()) {
 function _get(id) { return conn().prepare('SELECT * FROM souvenir_trades WHERE id = ?').get(id); }
 
 function _tradeView(tr, viewerId, cache = new Map()) {
-  return { id: tr.id, status: tr.status, version: tr.version, mine: tr.from_user === viewerId,
-    from: _user(tr.from_user)?.username ?? null, to: _user(tr.to_user)?.username ?? null,
+  return { id: tr.id, status: tr.status, version: tr.version, mine: tr.from_user === viewerId, public: !!tr.is_public,
+    from: _user(tr.from_user)?.username ?? null, to: tr.to_user ? (_user(tr.to_user)?.username ?? null) : null,
     offer: typeInfo(tr.offer_event, tr.offer_item, cache), want: typeInfo(tr.want_event, tr.want_item, cache),
     parentId: tr.parent_id, createdAt: tr.created_at, expiresAt: tr.expires_at, updatedAt: tr.updated_at };
 }
@@ -636,6 +643,20 @@ function accept(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
   expireTrades(nowMs);
   const res = db.runTransaction(() => {
     const tr = _pendingFor(tradeId, userId, 'to', version);
+    const out = _complete(tr, userId, s, nowMs);
+    if (out && out.closed) { closed = out.closed; return null; }
+    return out;
+  });
+  if (closed) throw closed;
+  return res;
+}
+
+/**
+ * Transfert atomique d'un échange en attente dont `userId` est le destinataire (DANS la transaction de l'appelant).
+ * Renvoie la vue de l'échange conclu, `{ closed }` si l'exemplaire offert a disparu (échange clos, à valider), ou lève.
+ */
+function _complete(tr, userId, s, nowMs) {
+  {
     _assertAccess(tr.from_user, { peer: true, s });
     _assertEligible(tr.from_user, 'L\'auteur', nowMs);
     _assertEligible(tr.to_user, 'Vous', nowMs);
@@ -647,14 +668,12 @@ function accept(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
     const offered = conn().prepare('SELECT * FROM souvenir_copies WHERE id = ?').get(tr.offer_copy_id);
     if (!offered || offered.user_id !== tr.from_user || offered.trade_id !== tr.id) {
       _release(tr.id, tr.from_user); _setStatus(tr, 'failed', nowMs); _notice(tr.from_user, tr.id, 'failed');
-      closed = new SouvenirError(409, 'L\'exemplaire offert n\'est plus disponible : échange annulé.', 'offer_gone');
-      return null;
+      return { closed: new SouvenirError(409, 'L\'exemplaire offert n\'est plus disponible : échange annulé.', 'offer_gone') };
     }
     const fromInv = inventory(tr.from_user).items[`${tr.offer_event}/${tr.offer_item}`];
     if (!fromInv || fromInv.qty < 2) {
       _release(tr.id, tr.from_user); _setStatus(tr, 'failed', nowMs); _notice(tr.from_user, tr.id, 'failed');
-      closed = new SouvenirError(409, 'Inventaire incohérent : échange annulé.', 'inconsistent');
-      return null;
+      return { closed: new SouvenirError(409, 'Inventaire incohérent : échange annulé.', 'inconsistent') };
     }
     const mine = _freeCopy(userId, { eventId: tr.want_event, itemId: tr.want_item });
     if (!mine) throw new SouvenirError(409, 'Vous n\'avez pas de double libre du souvenir demandé.', 'no_free_copy');
@@ -671,9 +690,7 @@ function accept(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
     _notice(tr.from_user, tr.id, 'accepted');
     try { db.logUserEvent(tr.from_user, 'souvenir_trade_completed', { tradeId: tr.id }); db.logUserEvent(tr.to_user, 'souvenir_trade_completed', { tradeId: tr.id }); } catch (_) { /* journal facultatif */ }
     return _tradeView(_get(tr.id), userId);
-  });
-  if (closed) throw closed;
-  return res;
+  }
 }
 
 /** Refus (destinataire) ou annulation (auteur) : libère l'exemplaire réservé. */
@@ -718,6 +735,162 @@ function counter(userId, tradeId, { want, version = null, requestId = null } = {
     return propose(userId, { to: author.username, offer: { eventId: tr.want_event, itemId: tr.want_item },
       want: want ?? { eventId: tr.offer_event, itemId: tr.offer_item }, requestId: rid, parentId: tr.id }, { nowMs });
   });
+}
+
+// ── Offres publiques (#93, retour du propriétaire du 19/12/2026, issuecomment-7867788307) ──────────────────────────
+//
+// « La recherche par pseudo obligatoire est inadaptée : les joueurs ne connaissent pas la communauté. » Une offre publique
+// est un échange 1 contre 1 SANS destinataire (to_user = 0, is_public = 1) : même moteur que l'échange privé — l'exemplaire
+// offert est réservé dès la publication, le dernier exemplaire ne part jamais, les limites anti-spam (propositions en
+// attente, échanges par 24 h, expiration) sont PARTAGÉES avec les échanges privés, annulation/expiration/arrêt d'urgence
+// libèrent la réserve. Le premier joueur éligible qui accepte devient le destinataire dans la transaction du transfert :
+// une seule acceptation concurrente réussit, les suivantes reçoivent `not_pending`. Jamais de pièces (#124 hors périmètre).
+
+/** Publie une offre : `fromId` offre UN double de `offer` contre UN double de `want`, à n'importe quel joueur éligible. */
+function publishOffer(fromId, { offer, want, requestId = null } = {}, { nowMs = Date.now() } = {}) {
+  const s = settings();
+  _assertAccess(fromId, { s });
+  const o = _type(offer, 'Souvenir offert'), w = _type(want, 'Souvenir demandé');
+  if (_typeKey(o) === _typeKey(w)) throw new SouvenirError(400, 'Échange d\'un souvenir contre le même souvenir : refusé.', 'same_type');
+  // Carte recherchée : mois déjà commencé (une offre publique ne divulgue jamais un souvenir à venir)
+  if (!_started(w.eventId, nowMs)) throw new SouvenirError(404, 'Souvenir demandé : souvenir introuvable.');
+  const rid = requestId == null ? null : String(requestId).slice(0, 64);
+  expireTrades(nowMs);
+  return db.runTransaction(() => {
+    if (rid) {
+      const prev = conn().prepare('SELECT * FROM souvenir_trades WHERE from_user = ? AND request_id = ?').get(fromId, rid);
+      if (prev) return _tradeView(prev, fromId);
+    }
+    _assertEligible(fromId, 'Vous', nowMs);
+    const pending = conn().prepare("SELECT COUNT(*) AS n FROM souvenir_trades WHERE from_user = ? AND status = 'pending'").get(fromId).n;
+    if (pending >= s.trade_max_pending) throw new SouvenirError(429, 'Trop de propositions en attente.', 'too_many_pending');
+    if (conn().prepare(`SELECT 1 FROM souvenir_trades WHERE from_user = ? AND is_public = 1 AND status = 'pending'
+        AND offer_event = ? AND offer_item = ? AND want_event = ? AND want_item = ?`).get(fromId, o.eventId, o.itemId, w.eventId, w.itemId)) {
+      throw new SouvenirError(409, 'Cette offre est déjà publiée.', 'duplicate_pending');
+    }
+    const copy = _freeCopy(fromId, o);
+    if (!copy) throw new SouvenirError(409, 'Aucun double libre de ce souvenir à offrir.', 'no_free_copy');
+    const at = _iso(nowMs);
+    const r = conn().prepare(`INSERT INTO souvenir_trades (from_user, to_user, offer_event, offer_item, offer_copy_id, want_event, want_item,
+        request_id, created_at, expires_at, updated_at, is_public) VALUES (?,0,?,?,?,?,?,?,?,?,?,1)`)
+      .run(fromId, o.eventId, o.itemId, copy.id, w.eventId, w.itemId, rid, at, _iso(nowMs + s.trade_ttl_hours * 3_600_000), at);
+    const u = conn().prepare('UPDATE souvenir_copies SET trade_id = ? WHERE id = ? AND user_id = ? AND trade_id IS NULL').run(r.lastInsertRowid, copy.id, fromId);
+    if (u.changes !== 1) throw new SouvenirError(409, 'Exemplaire déjà réservé.', 'race');
+    _copyLog(copy.id, 'reserve', { from: fromId, tradeId: r.lastInsertRowid, details: { public: true } });
+    _bump(fromId);
+    return _tradeView(_get(r.lastInsertRowid), fromId);
+  });
+}
+
+/**
+ * Acceptation directe d'une offre publique par `userId` : il devient le destinataire et l'échange se fait dans la même
+ * transaction (mêmes contrôles que accept). Deux acceptations simultanées : une seule réussit (`to_user = 0` exigé).
+ */
+function acceptOffer(userId, tradeId, { version = null, nowMs = Date.now() } = {}) {
+  const s = settings();
+  _assertAccess(userId, { s });
+  let closed = null;
+  expireTrades(nowMs);
+  const res = db.runTransaction(() => {
+    const tr0 = _get(Number(tradeId));
+    if (!tr0 || !tr0.is_public) throw new SouvenirError(404, 'Offre introuvable.', 'no_trade');
+    if (tr0.from_user === userId) throw new SouvenirError(400, 'Échange avec soi-même : refusé.', 'self_trade');
+    if (tr0.status !== 'pending' || tr0.to_user !== 0) throw new SouvenirError(409, 'Cette offre n\'est plus disponible.', 'not_pending');
+    if (version != null && Number(version) !== tr0.version) throw new SouvenirError(409, 'Offre modifiée entre-temps : rechargez.', 'stale');
+    const taken = conn().prepare("UPDATE souvenir_trades SET to_user = ? WHERE id = ? AND is_public = 1 AND status = 'pending' AND to_user = 0").run(userId, tr0.id);
+    if (taken.changes !== 1) throw new SouvenirError(409, 'Cette offre n\'est plus disponible.', 'not_pending');
+    const out = _complete(_get(tr0.id), userId, s, nowMs);
+    if (out && out.closed) {
+      conn().prepare('UPDATE souvenir_trades SET to_user = 0 WHERE id = ?').run(tr0.id);
+      closed = out.closed; return null;
+    }
+    return out;
+  });
+  if (closed) throw closed;
+  return res;
+}
+
+/**
+ * Offres publiques en attente des AUTRES joueurs (auteur éligible), décrites pour le demandeur : `compatible` (il a un
+ * double libre de la carte recherchée), `newForMe` (il ne possède pas encore la carte offerte). Seul le pseudo de
+ * l'auteur est montré (déjà public au classement) : aucune donnée privée. Compatibles et nouvelles d'abord.
+ */
+function publicOffers(viewerId, { nowMs = Date.now(), limit = 100 } = {}) {
+  const s = settings();
+  _assertAccess(viewerId, { s });
+  expireTrades(nowMs);
+  const mine = inventory(viewerId).items;
+  const cache = new Map(), okAuthor = new Map();
+  const authorOk = uid => {
+    if (!okAuthor.has(uid)) okAuthor.set(uid, tradeAccess(uid, s).allowed && eligibility(uid, nowMs).ok);
+    return okAuthor.get(uid);
+  };
+  const rows = conn().prepare("SELECT * FROM souvenir_trades WHERE is_public = 1 AND status = 'pending' AND to_user = 0 AND from_user <> ? AND expires_at > ? ORDER BY id DESC LIMIT 300")
+    .all(viewerId, _iso(nowMs));
+  const offers = [];
+  for (const tr of rows) {
+    if (!authorOk(tr.from_user)) continue;
+    const v = _tradeView(tr, viewerId, cache);
+    if (!v.offer.tradable || !v.want.tradable) continue;
+    const want = mine[`${tr.want_event}/${tr.want_item}`];
+    offers.push({ ...v, compatible: !!(want && want.tradeable >= 1), newForMe: !(mine[`${tr.offer_event}/${tr.offer_item}`]?.qty > 0),
+      iHave: mine[`${tr.offer_event}/${tr.offer_item}`]?.qty ?? 0 });
+  }
+  offers.sort((a, b) => (b.compatible - a.compatible) || (b.newForMe - a.newForMe) || (b.id - a.id));
+  const lim = Math.max(1, Math.min(200, limit));
+  return { offers: offers.slice(0, lim), wantable: wantable(viewerId, { nowMs, cache, mine }), counts: { all: offers.length, compatible: offers.filter(o => o.compatible).length,
+    missing: offers.filter(o => o.newForMe).length, compatibleMissing: offers.filter(o => o.compatible && o.newForMe).length } };
+}
+
+/**
+ * Cartes qu'on peut chercher dans une offre publique : types d'événements mensuels PUBLICS déjà commencés qui CIRCULENT
+ * (au moins un double existe chez un joueur) ou que le demandeur possède. Rien d'un mois à venir, aucun objet que personne
+ * n'a encore en double (pas de divulgation d'une carte introuvable, règle « ? » du 05/12). `iHave` : quantité possédée.
+ */
+function wantable(viewerId, { nowMs = Date.now(), cache = new Map(), mine = inventory(viewerId).items } = {}) {
+  const keys = new Set(conn().prepare('SELECT DISTINCT event_id, item_id FROM souvenir_copies').all().map(r => `${r.event_id}/${r.item_id}`));
+  for (const k of Object.keys(mine)) keys.add(k);
+  const out = [];
+  for (const k of keys) {
+    const [eventId, itemId] = k.split('/');
+    const info = typeInfo(eventId, itemId, cache);
+    if (!info.tradable || !_started(eventId, nowMs, cache)) continue;
+    out.push({ ...info, iHave: mine[k]?.qty ?? 0 });
+  }
+  return out.sort((a, b) => (Number(a.iHave > 0) - Number(b.iHave > 0)) || (b.month || '').localeCompare(a.month || '') || a.itemId.localeCompare(b.itemId));
+}
+function _started(eventId, nowMs, cache = new Map()) {
+  if (!cache.has(eventId)) { let ev = null; try { ev = require('./monthlyEvents').getEvent(eventId); } catch (_) { ev = null; } cache.set(eventId, ev); }
+  const ms = Date.parse(String(cache.get(eventId)?.startsAt || ''));
+  return Number.isFinite(ms) && ms <= nowMs;
+}
+
+/**
+ * Partenaires suggérés sans saisie : joueurs ayant accès et pouvant échanger, qui ont au moins un double libre d'une
+ * carte que le demandeur n'a PAS encore. Classés par intérêt mutuel (cartes nouvelles pour moi, puis pour eux).
+ * Renvoie seulement pseudo + compteurs (aucune donnée privée).
+ */
+function suggestPartners(viewerId, { nowMs = Date.now(), limit = 6 } = {}) {
+  const s = settings();
+  _assertAccess(viewerId, { s });
+  const mine = inventory(viewerId).items;
+  const myTradeable = Object.values(mine).filter(it => it.tradeable >= 1).map(it => `${it.eventId}/${it.itemId}`);
+  const cands = conn().prepare("SELECT DISTINCT user_id FROM souvenir_copies WHERE user_id <> ? AND trade_id IS NULL AND origin = 'duplicate' LIMIT 500").all(viewerId);
+  const cache = new Map();
+  const out = [];
+  for (const { user_id: uid } of cands) {
+    if (!tradeAccess(uid, s).allowed || !eligibility(uid, nowMs).ok) continue;
+    const cards = tradeableCards(uid, cache);
+    const newForMe = cards.filter(c => !(mine[`${c.eventId}/${c.itemId}`]?.qty > 0)).length;
+    if (!newForMe) continue;
+    const theirs = inventory(uid).items;
+    const newForThem = myTradeable.filter(k => !(theirs[k]?.qty > 0)).length;
+    const u = _user(uid);
+    if (!u) continue;
+    out.push({ username: u.username, newForMe, newForThem, tradeable: cards.reduce((n, c) => n + c.tradeable, 0) });
+  }
+  out.sort((a, b) => (Math.min(b.newForMe, b.newForThem) - Math.min(a.newForMe, a.newForThem)) || (b.newForMe - a.newForMe) || a.username.localeCompare(b.username));
+  return { players: out.slice(0, Math.max(1, Math.min(20, limit))) };
 }
 
 function listTrades(userId, { nowMs = Date.now(), limit = 50 } = {}) {
@@ -800,7 +973,10 @@ function searchPlayers(viewerId, q, { nowMs = Date.now() } = {}) {
   for (const u of rows) {
     if (!tradeAccess(u.id, s).allowed) continue;
     const cards = tradeableCards(u.id);
-    players.push({ username: u.username, canTrade: eligibility(u.id, nowMs).ok, tradeable: cards.reduce((n, c) => n + c.tradeable, 0), types: cards.length });
+    const canTrade = eligibility(u.id, nowMs).ok;
+    const tradeable = cards.reduce((n, c) => n + c.tradeable, 0);
+    // Raison concise et non privée (#93, 19/12) : jamais le détail des conditions (ancienneté, blocs, suspension).
+    players.push({ username: u.username, canTrade, tradeable, types: cards.length, reason: !canTrade ? 'not_eligible' : (!tradeable ? 'no_doubles' : null) });
     if (players.length >= 8) break;
   }
   return { players };
@@ -866,7 +1042,7 @@ function adminTrades({ status = null, limit = 50, nowMs = Date.now() } = {}) {
       total: by('SELECT status, COUNT(*) AS n FROM souvenir_trades GROUP BY status') },
     trades: rows.map(tr => {
       const v = _tradeView(tr, null, cache);
-      return { id: v.id, status: v.status, from: v.from, to: v.to, fromId: tr.from_user, toId: tr.to_user,
+      return { id: v.id, status: v.status, public: v.public, from: v.from, to: v.to, fromId: tr.from_user, toId: tr.to_user,
         offer: `${v.offer.eventId}/${v.offer.itemId}`, offerName: v.offer.names?.fr ?? v.offer.itemId,
         want: `${v.want.eventId}/${v.want.itemId}`, wantName: v.want.names?.fr ?? v.want.itemId,
         offerCopyId: tr.offer_copy_id, wantCopyId: tr.want_copy_id, parentId: tr.parent_id,
@@ -1007,5 +1183,6 @@ module.exports = {
   inventory, inventoryVersion, quantities, eligibility, tradeAccess, typeInfo, PREVIEW_KEY,
   propose, accept, decline, cancel, counter, listTrades, expireTrades, adminRollback, adminTrades,
   notices, markNoticesSeen, tradeableCards, playerView, searchPlayers, playerCards,
+  publishOffer, acceptOffer, publicOffers, suggestPartners, wantable,
   audit, adminView, simulateDuplicates,
 };

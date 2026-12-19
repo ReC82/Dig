@@ -32,3 +32,23 @@
 .coll-tabs.has-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .coll-tabs.has-5 .coll-tab { font-size: 0.72rem; padding: 4px 2px; }
 @media (max-width: 400px) { .trd-grid { grid-template-columns: minmax(0, 1fr); } .coll-tabs.has-5 .coll-tab { font-size: 0.66rem; } }
+/* Offres publiques (#93, retour du propriétaire du 19/12) : mobile compact, informations à la demande */
+.trd-info > summary { cursor: pointer; font-size: 0.78rem; color: var(--muted); }
+.trd-info[open] > summary { margin-bottom: 2px; }
+.trd-filters { margin: 2px 0; }
+.trd-publish { align-self: flex-start; }
+.trd-offer-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; }
+.trd-badge { font-size: 0.7rem; padding: 1px 6px; border-radius: 10px; background: rgba(245, 197, 24, 0.15); color: var(--gold); white-space: nowrap; }
+.trd-badge.ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+.trd-why { color: #fbbf24; white-space: normal; }
+.trd-sug { display: flex; flex-direction: column; gap: 4px; }
+/* Bouton « Choisir » d'un joueur non éligible : visiblement désactivé (#93, 19/12) */
+.trd-pane .mon-chip:disabled, .trd-pane .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.trd-pane .mon-actions { flex-wrap: wrap; align-items: center; }
+.trd-pane .btn { min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: inherit; font: inherit; font-size: 0.82rem; cursor: pointer; touch-action: manipulation; }
+.trd-pane .btn-primary { border-color: rgba(245, 197, 24, 0.8); background: rgba(245, 197, 24, 0.2); color: #fde68a; font-weight: 700; }
+.trd-pane .btn-primary:hover:not(:disabled), .trd-pane .btn-primary:focus-visible { background: rgba(245, 197, 24, 0.34); }
+.trd-tabs { flex-wrap: wrap; }
+.trd-tabs .mon-tab { flex: 1 1 auto; min-width: 0; font-size: 0.76rem; padding: 4px 6px; }
+.trd-offer .trd-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.trd-confirm { border-style: dashed; }
