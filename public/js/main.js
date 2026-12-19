@@ -4896,7 +4896,7 @@ function _seasonRulesHtml() {
         <li>${t('season.merit.join')}</li>
         <li>${t('season.merit.order')}</li>
         <li>${t('season.rules.depth')}</li>
-        <li>${t('season.league_hint')}${DigHelp.tipHtml('leagues')}</li>
+        <li>${t(_seasData?.config?.leagueMode === 'single' ? 'season.league_hint_single' : 'season.league_hint')}${DigHelp.tipHtml('leagues')}</li>
         ${end ? `<li>${t('season.merit.freeze', { date: escapeHtml(_fmtUtc(end, { dateStyle: 'medium', timeStyle: 'short' })) })}</li>` : ''}
       </ul>
     </section>
@@ -5661,7 +5661,8 @@ function _playerCardHtml(p) {
   const s = p.season;
   const league = s?.league ? `${escapeHtml(s.league.icon)} ${escapeHtml(s.league.name)}` : t('season.no_league');
   const rankTxt = s?.ranked && s.rank != null ? t('season.rank', { n: escapeHtml(s.rank) }) : t('pcard.not_ranked');
-  const inLeague = s?.ranked && s.rankInLeague != null && s.league ? ` · ${t('pcard.rank_in_league', { n: escapeHtml(s.rankInLeague) })}` : '';
+  // Ligue unique (#152) : le rang dans la ligue est le rang général, inutile de le répéter
+  const inLeague = s?.ranked && s.rankInLeague != null && s.league && _seasData?.config?.leagueMode !== 'single' ? ` · ${t('pcard.rank_in_league', { n: escapeHtml(s.rankInLeague) })}` : '';
   const self = p.self ? `<button type="button" class="account-submit-btn pcard-self" data-pcard-self>${t('pcard.my_full_profile')}</button>` : '';
 
   const head = `

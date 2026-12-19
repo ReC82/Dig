@@ -22,6 +22,7 @@ const db      = require('../server/db');
 const seasons = require('../server/seasons');
 
 db.initDb();
+db.getDb().prepare("UPDATE admin_config SET value = 'promotion' WHERE key = 'league_mode'").run();   // #152 : ce test vérifie les promotions (#19), pas la ligue unique
 const sql = () => db.getDb();
 
 // Les logs de clôture sont verbeux : on les coupe pendant les clôtures.

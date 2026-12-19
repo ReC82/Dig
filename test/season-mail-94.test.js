@@ -31,6 +31,7 @@ const seasons = require('../server/seasons');
 const sm      = require('../server/seasonMail');
 
 db.initDb();
+db.getDb().prepare("UPDATE admin_config SET value = 'promotion' WHERE key = 'league_mode'").run();   // #152 : ce test vérifie les promotions (#19), pas la ligue unique
 // Scénario figé sur la semaine W49 (T0 ci-dessous) : depuis le 07/12/2026, initDb crée la saison de la semaine
 // RÉELLE (W50), qui empêchait la clôture attendue. Saison auto ramenée en W49 (correctif de test daté, #119).
 db.getDb().prepare(`UPDATE seasons SET name = 'Saison 49-2026', start_at = '2026-11-30 00:00:00', end_at = '2026-12-06 23:59:59'

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-21-ligue-unique-beta",
+  "ticket": 152,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌼",
+  "availableAt": "2026-12-21T00:00:00Z",
+  "link": "season",
+  "audience": "registered",
+  "titles": {
+    "fr": "Une seule ligue pendant la bêta",
+    "en": "A single league during the beta",
+    "nl": "Eén divisie tijdens de bèta",
+    "es": "Una sola liga durante la beta"
+  },
+  "summaries": {
+    "fr": "Depuis cette saison, tous les joueurs sont classés ensemble dans la ligue Mimosa, nouveaux inscrits compris. Les promotions sont suspendues pour l'instant. Tes résultats, points et badges des saisons passées sont conservés.",
+    "en": "From this season, all players are ranked together in the Mimosa league, new players included. Promotions are paused for now. Your results, points and badges from past seasons are kept.",
+    "nl": "Vanaf dit seizoen staan alle spelers samen in de Mimosa-divisie, nieuwe spelers inbegrepen. Promoties zijn voorlopig gepauzeerd. Je resultaten, punten en badges van vorige seizoenen blijven bewaard.",
+    "es": "Desde esta temporada, todos los jugadores se clasifican juntos en la liga Mimosa, incluidos los nuevos. Los ascensos quedan en pausa por ahora. Se conservan tus resultados, puntos e insignias de temporadas anteriores."
+  }
+}

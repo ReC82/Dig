@@ -126,6 +126,10 @@ function leagueSettings(config) {
 
 /** Validation PUT /api/admin/config des paramètres de ligue ; null si la clé n'en est pas un. */
 function validateLeagueConfigValue(key, raw) {
+  if (key === 'league_mode') {
+    const v = String(raw).trim();
+    return LEAGUE_MODES.includes(v) ? { value: v } : { error: 'league_mode : promotion ou single attendu.' };
+  }
   const rules = {
     promotion_rate:                ['nombre entre 0 et 1 attendu', n => n >= 0 && n <= 1],
     difficulty_coefficient:        ['nombre positif ou nul attendu', n => n >= 0],
@@ -136,6 +140,40 @@ function validateLeagueConfigValue(key, raw) {
   const n = Number(text);
   if (text === '' || !Number.isFinite(n) || !rules[key][1](n)) return { error: `${key} : ${rules[key][0]}.` };
   return { value: String(n) };
+}
+
+/**
+ * Mode de ligue (#152, GO du propriétaire du 19/12/2026) :
+ *  - 'promotion' (défaut, règle #19) : promotions à chaque clôture selon le barème ;
+ *  - 'single'    : ligue unique de la bêta. À la clôture, AUCUNE promotion ni relégation, et tous les
+ *    comptes sont regroupés dans la ligue de base (niveau le plus bas : Mimosa), dans la même
+ *    transaction que la clôture. Les inscrits rejoignent déjà la ligue de base (createUser).
+ * Le classement de la saison qui se termine n'est jamais touché (lignes season_rankings, classement figé
+ * #29, points #33) : le regroupement ne vaut que pour la saison suivante. Réactivation : Config →
+ * league_mode = promotion (effet à la clôture suivante ; personne n'est remis dans son ancienne ligue).
+ */
+const LEAGUE_MODES = Object.freeze(['promotion', 'single']);
+
+function leagueMode(config) {
+  return String(config?.league_mode ?? '').trim() === 'single' ? 'single' : 'promotion';
+}
+
+/**
+ * Regroupe tous les comptes dans la ligue de base (#152). Idempotent : ne touche que les comptes qui n'y
+ * sont pas encore (ligue NULL comprise). À appeler dans une transaction (clôture de saison).
+ * @returns {{ baseLeague: object|null, moved: Array<{userId, username, fromLeagueId, fromLeagueName}> }}
+ */
+function regroupToBaseLeague() {
+  const base = getLowestLeague();
+  if (!base) return { baseLeague: null, moved: [] };
+  const conn = getDb();
+  const moved = conn.prepare(`
+    SELECT u.id AS userId, u.username, u.league_id AS fromLeagueId, l.name AS fromLeagueName
+      FROM users u LEFT JOIN leagues l ON l.id = u.league_id
+     WHERE u.league_id IS NULL OR u.league_id <> ?
+     ORDER BY u.id`).all(base.id);
+  if (moved.length) conn.prepare('UPDATE users SET league_id = ? WHERE league_id IS NULL OR league_id <> ?').run(base.id, base.id);
+  return { baseLeague: base, moved };
 }
 
 /**
@@ -190,6 +228,7 @@ function getPromotionPause(season) {
 function _applyPromotions(season, config) {
   const { promotionRate, difficulty, minPlayers } = leagueSettings(config);
   const pause = getPromotionPause(season);
+  const single = !pause && leagueMode(config) === 'single';
 
   const leagues = getAllLeagues().sort((a, b) => a.level - b.level);
   const report  = [];
@@ -207,6 +246,13 @@ function _applyPromotions(season, config) {
       console.log(`[seasons][close] ${league.icon} ${league.name} — ${total} joueur(s) actif(s), promotions suspendues pour ${season.name} (id=${season.id}, #${pause.ticket})`);
       report.push({ leagueId: league.id, leagueName: league.name, leagueLevel: league.level,
         activePlayers: total, promoted: 0, skipped: true, reason: 'promotion_pause', pauseKey: pause.key });
+      continue;
+    }
+
+    if (single) {
+      console.log(`[seasons][close] ${league.icon} ${league.name} — ${total} joueur(s) actif(s), ligue unique (#152) : aucune promotion`);
+      report.push({ leagueId: league.id, leagueName: league.name, leagueLevel: league.level,
+        activePlayers: total, promoted: 0, skipped: true, reason: 'single_league' });
       continue;
     }
 
@@ -288,12 +334,23 @@ function closeActiveSeason(seasonId, now = new Date()) {
     const plannedEnd = cal.parseUtc(season.end_at);
     const end        = plannedEnd && plannedEnd <= now ? plannedEnd : cal.endBefore(now);
     const pause = getPromotionPause(season);
+    const single = !pause && leagueMode(config) === 'single';
     const closePayload = {
-      promotionApplied: !pause,
+      promotionApplied: !pause && !single,
       closedAt,
       gemsCap:          parseInt(config.gems_cap ?? '100', 10),
       report,
     };
+    if (single) {
+      // Ligue unique (#152) : tout le monde commence la saison suivante dans la ligue de base. Les lignes
+      // de la saison close gardent leur ligue (classement figé ci-dessous, points, historique).
+      const { baseLeague, moved } = regroupToBaseLeague();
+      closePayload.leagueMode = 'single';
+      closePayload.singleLeague = { ticket: 152, appliedAt: closedAt,
+        baseLeagueId: baseLeague?.id ?? null, baseLeagueName: baseLeague?.name ?? null,
+        moved: moved.map(m => ({ userId: m.userId, username: m.username, fromLeagueId: m.fromLeagueId, fromLeagueName: m.fromLeagueName })) };
+      console.log(`[seasons][close] Ligue unique #152 : ${moved.length} compte(s) regroupé(s) dans ${baseLeague?.name ?? '—'} pour la saison suivante.`);
+    }
     if (pause) {
       // Trace d'audit (#98) : quelle pause, pour quelle saison, et la preuve qu'aucune ligue n'a bougé.
       closePayload.promotionPause = { key: pause.key, ticket: pause.ticket, seasonId: season.id,
@@ -1269,6 +1326,7 @@ function buildCurrentSeasonResponse(userId = null) {
       gemsCap:              parseInt(config.gems_cap          ?? '100',  10),
       cpsLimit:             parseInt(config.max_effective_cps ?? config.cps_limit ?? '8', 10),
       manualBlockRule:      manualBlockRule(config),   // #118 : règle des blocs mixtes (main + Auto-Dig)
+      leagueMode:           leagueMode(config),        // #152 : 'single' = ligue unique, promotions suspendues
       hitRate:              antibot.getHitLimits(config).rate,
       hitBurst:             antibot.getHitLimits(config).burst,
       // #91 : le jeu envoie sa sauvegarde dès N coups au même pixel (vérification en secondes)
@@ -1391,6 +1449,9 @@ module.exports = {
   getPromotionPause,
   PROMOTION_PAUSES,
   validateLeagueConfigValue,
+  leagueMode,
+  regroupToBaseLeague,
+  LEAGUE_MODES,
   manualBlockRule,
   validateManualBlockRule,
   MANUAL_BLOCK_RULES,

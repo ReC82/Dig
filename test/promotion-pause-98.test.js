@@ -97,6 +97,7 @@ test('S48 → S49 (pause) → S50 → S51 : effectifs 0/1/3/10/100, crash/repris
   const T0 = at('2026-11-25T10:00:00Z');   // mercredi de la semaine 48
   t.mock.timers.enable({ apis: ['Date'], now: T0.getTime() });
   quiet(() => db.initDb());
+  db.getDb().prepare("UPDATE admin_config SET value = 'promotion' WHERE key = 'league_mode'").run();   // #152 : ce test vérifie les promotions (#19), pas la ligue unique
   quiet(() => seasonMail.init());
   conn().prepare("INSERT OR REPLACE INTO admin_config (key, value) VALUES ('min_active_players_per_league', '3')").run();
   conn().prepare("INSERT OR REPLACE INTO admin_config (key, value) VALUES ('promotion_rate', '0.5')").run();

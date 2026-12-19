@@ -289,6 +289,7 @@ const I18n = (() => {
           leagues: {
             title: 'Ligues',
             short: 'Ta ligue est un palier durable, affiché à côté de ton rang dans l\'onglet {tab_season}. On monte de ligue par promotion, à la fin d\'une saison. Le thème de la saison change sans toucher à ta ligue.',
+            more1: 'Pendant la bêta, une ligue unique peut regrouper tout le monde : les promotions sont alors suspendues et tu restes classé avec tous les joueurs.',
           },
           points: {
             title: 'Points de récompense',
@@ -1655,6 +1656,7 @@ const I18n = (() => {
         league_label:   'Ligue',
         league_level:   'palier {n}',
         league_hint:    'Votre ligue est un palier durable : on y monte par promotion à la fin d\'une saison. Le thème, lui, change chaque semaine.',
+        league_hint_single: 'Ligue unique pendant la bêta : tout le monde est classé ensemble et il n\'y a pas de promotion pour l\'instant. Le thème, lui, change chaque semaine.',
         collection:     'Collection de la saison : {name} ({n} objets)',
         next_title:     'Prochaine saison : {name}',
         next_starts:    'Début : {date}',
@@ -1921,6 +1923,7 @@ const I18n = (() => {
           leagues: {
             title: 'Leagues',
             short: 'Your league is a lasting tier, shown next to your rank in the {tab_season} tab. You move up a league by promotion, at the end of a season. The season theme changes without affecting your league.',
+            more1: 'During the beta, a single league can group everyone together: promotions are then paused and you are ranked with all players.',
           },
           points: {
             title: 'Reward points',
@@ -3286,6 +3289,7 @@ const I18n = (() => {
         league_label:   'League',
         league_level:   'tier {n}',
         league_hint:    'Your league is a lasting tier: you move up through promotion at the end of a season. The theme changes every week.',
+        league_hint_single: 'Single league during the beta: everyone is ranked together and there are no promotions for now. The theme changes every week.',
         collection:     'Season collection: {name} ({n} items)',
         next_title:     'Next season: {name}',
         next_starts:    'Starts: {date}',
@@ -3552,6 +3556,7 @@ const I18n = (() => {
           leagues: {
             title: 'Divisies',
             short: 'Je divisie is een blijvend niveau, naast je plaats in het tabblad {tab_season}. Je stijgt een divisie door promotie, aan het einde van een seizoen. Het seizoensthema verandert zonder je divisie te raken.',
+            more1: 'Tijdens de bèta kan één divisie iedereen samenbrengen: promoties zijn dan gepauzeerd en je staat in het klassement met alle spelers.',
           },
           points: {
             title: 'Beloningspunten',
@@ -4917,6 +4922,7 @@ const I18n = (() => {
         league_label:   'Divisie',
         league_level:   'niveau {n}',
         league_hint:    'Je divisie is een blijvend niveau: je stijgt door promotie aan het einde van een seizoen. Het thema verandert elke week.',
+        league_hint_single: 'Eén divisie tijdens de bèta: iedereen staat samen in het klassement en er zijn voorlopig geen promoties. Het thema verandert elke week.',
         collection:     'Seizoenscollectie: {name} ({n} voorwerpen)',
         next_title:     'Volgend seizoen: {name}',
         next_starts:    'Start: {date}',
@@ -5183,6 +5189,7 @@ const I18n = (() => {
           leagues: {
             title: 'Ligas',
             short: 'Tu liga es un nivel duradero, que aparece junto a tu puesto en la pestaña {tab_season}. Se sube de liga por ascenso, al final de una temporada. El tema de la temporada cambia sin afectar a tu liga.',
+            more1: 'Durante la beta, una liga única puede reunir a todos: los ascensos quedan en pausa y te clasificas con todos los jugadores.',
           },
           points: {
             title: 'Puntos de recompensa',
@@ -6548,6 +6555,7 @@ const I18n = (() => {
         league_label:   'Liga',
         league_level:   'nivel {n}',
         league_hint:    'Tu liga es un nivel duradero: se sube por ascenso al final de una temporada. El tema cambia cada semana.',
+        league_hint_single: 'Liga única durante la beta: todos se clasifican juntos y por ahora no hay ascensos. El tema cambia cada semana.',
         collection:     'Colección de la temporada: {name} ({n} objetos)',
         next_title:     'Próxima temporada: {name}',
         next_starts:    'Inicio: {date}',
