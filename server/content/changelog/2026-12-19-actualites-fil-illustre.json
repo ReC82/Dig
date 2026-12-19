@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-19-actualites-fil-illustre",
+  "ticket": 121,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "📰",
+  "link": "news",
+  "audience": "all",
+  "titles": {
+    "fr": "La cloche fait peau neuve : un fil d'actus illustré",
+    "en": "A fresh look for the bell: an illustrated news feed",
+    "nl": "De bel in een nieuw jasje: een geïllustreerd nieuwsoverzicht",
+    "es": "La campana se renueva: un muro de noticias ilustrado"
+  },
+  "summaries": {
+    "fr": "Chaque annonce a sa vignette, un titre et deux lignes : touche-la pour lire la suite. Les onglets Nouveautés, Corrections, Bientôt et Actus sont alignés, et ouvrir une nouveauté la marque comme lue.",
+    "en": "Each announcement has its own picture, a title and two lines: tap it to read more. The New, Fixes, Soon and Notices tabs are lined up, and opening a new feature marks it as read.",
+    "nl": "Elk bericht heeft een eigen plaatje, een titel en twee regels: tik erop om verder te lezen. De tabbladen Nieuw, Oplossingen, Op komst en Berichten staan netjes naast elkaar, en een nieuwigheid openen markeert ze als gelezen.",
+    "es": "Cada anuncio tiene su imagen, un título y dos líneas: tócalo para leer más. Las pestañas Novedades, Correcciones, Pronto y Avisos están alineadas, y abrir una novedad la marca como leída."
+  }
+}

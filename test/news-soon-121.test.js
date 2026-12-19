@@ -169,12 +169,12 @@ test('HTTP : arrêt', () => { server?.kill(); });
 
 test('interface : onglet Bientôt traduit, panel avec ordre, image et « Livré → Nouveautés »', () => {
   const js = fs.readFileSync(path.join(ROOT, 'public/js/news.js'), 'utf8');
-  assert.match(js, /'news\.wn_tab_soon'/);
-  assert.match(js, /_soonItem/);
+  assert.match(js, /soon: 'news\.tab_soon'/);   // fil magazine (#121, 19/12) : onglet 🔜 + libellé traduit
+  assert.match(js, /soon: '🔜'/);
   const i18n = fs.readFileSync(path.join(ROOT, 'public/js/i18n.js'), 'utf8');
-  assert.strictEqual((i18n.match(/wn_tab_soon: '🔜 /g) || []).length, 4, 'FR/EN/NL/ES');
+  assert.strictEqual((i18n.match(/ tab_soon: '/g) || []).length, 4, 'FR/EN/NL/ES');
   assert.strictEqual((i18n.match(/soon_intro: '/g) || []).length, 4);
-  assert.match(fs.readFileSync(path.join(ROOT, 'public/js/locales/it.js'), 'utf8'), /"wn_tab_soon"/, 'italien (aperçu) à jour');
+  assert.match(fs.readFileSync(path.join(ROOT, 'public/js/locales/it.js'), 'utf8'), /"tab_soon"/, 'italien (aperçu) à jour');
   const admin = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8');
   for (const id of ['btn-news-add-soon', 'news-cat-filter', 'nw-sort', 'nw-image']) assert.match(admin, new RegExp(`id="${id}"`));
   assert.match(admin, /<option value="soon">/);

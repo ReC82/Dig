@@ -6,6 +6,7 @@
   "category": "update",
   "icon": "💣",
   "link": "dig",
+  "image": "/assets/news/v1/bombes-256.webp",
   "audience": "registered",
   "titles": {
     "fr": "Bombes : maintiens 3 secondes pour exploser",

@@ -6,6 +6,7 @@
   "category": "update",
   "icon": "🥚",
   "link": "collection",
+  "image": "/assets/news/v1/oeuf-lithor-256.webp",
   "audience": "registered",
   "replacesSoon": "oeufs-creatures",
   "titles": {

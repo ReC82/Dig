@@ -12567,7 +12567,19 @@ function nwPreviewItem(it, l) {
   li.appendChild(aiEl('strong', {}, `${it.icon || '📰'} ${tx('titles') || '(titre français manquant)'}`));
   if (it.category === 'soon') li.appendChild(aiEl('div', { class: 'muted' }, '🔜 Onglet « Bientôt » de la cloche — aucune date affichée, pas de pastille'));
   else if (it.eventAt) li.appendChild(aiEl('div', { class: 'muted' }, `📅 ${nwDate(it.eventAt)} — rangée dans « À venir » jusqu'à cette date`));
-  if (it.imageUrl) li.appendChild(aiEl('div', { class: 'muted' }, `🖼 ${it.imageUrl}`));
+  // Vignette du fil (#121, 19/12) : aperçu réel ; image introuvable → repli annoncé (le jeu fait pareil)
+  const th = aiEl('div', { class: 'nw-thumb-prev' });
+  const emo = aiEl('span', { class: 'nw-thumb-emo', 'aria-hidden': 'true' }, it.icon || '📰');
+  th.appendChild(emo);
+  const thNote = aiEl('div', { class: 'muted nw-thumb-note' }, it.imageUrl ? `🖼 ${it.imageUrl}` : '🖼 Sans vignette : pictogramme de l\'écran à ouvrir ou emoji.');
+  if (it.imageUrl) {
+    const img = aiEl('img', { src: it.imageUrl, alt: '' });
+    img.addEventListener('error', () => { img.remove(); thNote.textContent = `⚠️ Image introuvable (${it.imageUrl}) : le jeu affichera l'emoji à la place.`; });
+    img.addEventListener('load', () => { emo.style.visibility = 'hidden'; });
+    th.appendChild(img);
+  }
+  li.appendChild(th);
+  li.appendChild(thNote);
   if (tx('summaries')) li.appendChild(aiEl('div', {}, tx('summaries')));
   for (const p of tx('bodies').split(/\n{2,}/)) if (p.trim()) li.appendChild(aiEl('p', { style: 'margin:4px 0 0;white-space:pre-line' }, p.trim()));
   if (it.linkUrl) li.appendChild(aiEl('div', { class: 'muted' }, `🔗 ${tx('linkLabels') || 'En savoir plus'} → ${it.linkUrl}`));

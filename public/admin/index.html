@@ -3725,12 +3725,12 @@
             <label>Date de l'événement (heure locale, facultatif)<input id="nw-event" type="datetime-local"></label>
             <label>Expiration (heure locale, facultatif)<input id="nw-expires" type="datetime-local"></label>
             <label class="nw-span">Lien (https://…, facultatif)<input id="nw-link" type="text" inputmode="url" maxlength="300" placeholder="https://"></label>
+            <label class="nw-span">🖼 Vignette du fil (facultatif) — fichier du jeu (/assets/….webp, /media/icons/….webp) ou https://… ; sans image : pictogramme de l'écran ou emoji<input id="nw-image" type="text" inputmode="url" maxlength="300" placeholder="/assets/…/image-256.webp"></label>
           </div>
           <h4 class="nw-wn-h">🔜 « Bientôt » — fonctionnalités à venir</h4>
           <p class="muted" style="font-size:0.76rem;margin:0 0 6px">Catégorie « Bientôt » : l'annonce va dans l'onglet 🔜 Bientôt de la cloche, sans date affichée et sans pastille. N'y promets ni date ni montant. Une fois la fonctionnalité active : « Livré → Nouveautés » sur sa ligne.</p>
           <div class="nw-opts-grid">
             <label>Ordre dans « Bientôt » (0 = en premier, facultatif)<input id="nw-sort" type="number" min="0" max="9999" step="1"></label>
-            <label>Image (facultatif : https://… ou /img/….png)<input id="nw-image" type="text" inputmode="url" maxlength="300" placeholder="/img/…"></label>
           </div>
           <h4 class="nw-wn-h">📰 « Quoi de neuf ? » — nouveautés au retour des joueurs</h4>
           <p class="muted" style="font-size:0.76rem;margin:0 0 6px">Une annonce avec un type entre dans le récapitulatif unique du retour (et non dans « Dernières actualités »). Une importance « importante » ou « critique » l'ouvre automatiquement une fois. Ne publiez une nouveauté qu'une fois réellement active en jeu.</p>
@@ -3745,7 +3745,7 @@
             <label>Écran à ouvrir<select id="nw-applink">
               <option value="">— aucun —</option><option value="dig">Mine</option><option value="upgrades">Améliorations</option><option value="collection">Collection</option>
               <option value="daily">Missions</option><option value="shop">Boutique</option><option value="season">Saison</option><option value="profile">Profil</option>
-              <option value="settings">Paramètres</option><option value="help">Aide</option><option value="news">Cloche (actualités)</option>
+              <option value="settings">Paramètres</option><option value="help">Aide</option><option value="village">Village</option><option value="news">Cloche (actualités)</option>
             </select></label>
             <label>Public<select id="nw-audience">
               <option value="all">Tous (invités compris)</option><option value="registered">Joueurs inscrits seulement</option>
