@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-20-monuments-galerie-stades",
+  "ticket": 132,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🎅",
+  "link": "collection",
+  "audience": "registered",
+  "image": "/assets/monuments/v1/noel-2026-pere-noel-pierre-50-320.webp",
+  "titles": {
+    "fr": "Monuments : une galerie illustrée qui se construit avec vous",
+    "en": "Monuments: an illustrated gallery that grows with you",
+    "nl": "Monumenten: een geïllustreerde galerij die met jullie meegroeit",
+    "es": "Monumentos: una galería ilustrada que crece con vosotros"
+  },
+  "summaries": {
+    "fr": "Chaque Père Noël a maintenant sa vraie illustration, qui avance par étapes à mesure que la communauté donne ses matériaux. Touche un monument pour ouvrir sa fiche : ton stock, l'objectif et le bouton Donner pour chaque matériau.",
+    "en": "Each Santa now has its own illustration, which moves forward in stages as the community gives materials. Tap a monument to open its page: your stock, the goal and the Give button for each material.",
+    "nl": "Elke Kerstman heeft nu een eigen illustratie, die in fasen vordert naarmate de community materialen geeft. Tik op een monument om zijn fiche te openen: je voorraad, het doel en de knop Geven per materiaal.",
+    "es": "Cada Papá Noel tiene ahora su propia ilustración, que avanza por fases a medida que la comunidad da materiales. Toca un monumento para abrir su ficha: tu stock, el objetivo y el botón Dar para cada material."
+  }
+}

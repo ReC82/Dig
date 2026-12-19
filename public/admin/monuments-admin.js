@@ -80,6 +80,19 @@ function _monCard(m) {
   card.appendChild(monEl('p', { class: 'muted', style: 'font-size:0.8rem;margin:2px 0' }, `TEST (bac à sable) : ${_monProgress(m.scopes.sandbox)}`));
   card.appendChild(monEl('p', { class: 'muted', style: 'font-size:0.8rem;margin:2px 0' }, `RÉEL : ${_monProgress(m.scopes.real)}`));
   if (m.rewardNote?.fr) card.appendChild(monEl('p', { class: 'muted', style: 'font-size:0.8rem;margin:2px 0' }, `Récompense affichée : ${m.rewardNote.fr}`));
+  // Stades illustrés (#132, 19/12) : image affichée aux joueurs selon la progression (décision serveur, 100 % = achevé seulement)
+  const stBox = monEl('div', { 'data-mon-stages': String(m.id), style: 'display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin:4px 0' });
+  if (!(m.stagesResolved || []).length) stBox.appendChild(monEl('span', { class: 'muted', style: 'font-size:0.8rem' }, '🖼️ Aucun stade illustré : les joueurs voient l\'image unique ou le pictogramme.'));
+  for (const s of m.stagesResolved || []) {
+    const cur = m.scopes.real.stage?.at === s.at, curT = m.scopes.sandbox.stage?.at === s.at;
+    const fig = monEl('figure', { style: `margin:0;text-align:center;font-size:0.72rem;${cur ? 'outline:2px solid #22d3ee;border-radius:6px' : ''}` });
+    if (s.url) fig.appendChild(monEl('img', { src: s.url, alt: `${s.at} %`, width: '64', height: '64', loading: 'lazy', style: 'object-fit:cover;border-radius:6px;display:block' }));
+    else fig.appendChild(monEl('span', { style: 'display:block;width:64px;height:64px;line-height:64px' }, '⚠️'));
+    fig.appendChild(monEl('figcaption', {}, `${s.at} %${cur ? ' · réel' : ''}${curT ? ' · test' : ''}`));
+    fig.title = s.url ? s.image : `${s.image} introuvable → repli`;
+    stBox.appendChild(fig);
+  }
+  card.appendChild(stBox);
   const st = m.imageState;
   const imgLine = monEl('p', { style: 'font-size:0.8rem;margin:4px 0' },
     st?.status === 'pending' ? `🎨 Génération en cours depuis ${st.at}…` : st?.status === 'error' ? `🎨 Échec : ${st.error}` : st?.status === 'ok' ? `🎨 Image générée ${st.at}${st.costUsd != null ? ` (${st.costUsd} USD)` : ''}` : '🎨 Aucune image IA demandée.');
@@ -91,7 +104,9 @@ function _monCard(m) {
     v.addEventListener('click', () => _monImageAction(m, 'validate'));
     const x = monEl('button', { class: 'btn btn-sm', type: 'button' }, '✕ Rejeter');
     x.addEventListener('click', () => _monImageAction(m, 'discard'));
-    c.append(v, x);
+    const asStage = monEl('button', { class: 'btn btn-sm', type: 'button' }, '🖼️ Utiliser comme stade…');
+    asStage.addEventListener('click', () => _monCandidateAsStage(m));
+    c.append(v, x, asStage);
     card.appendChild(c);
   }
   const row = monEl('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' });
@@ -137,6 +152,24 @@ function _monFormEl(m) {
   const icon = field('Pictogramme (si pas d\'image)', inp('icon', m?.icon ?? '🎅', { maxlength: '8' }));
   const order = field('Ordre', inp('sortOrder', String(m?.sortOrder ?? 0), { type: 'number' }));
   const ev = field('Événement (clé libre, ex. noel-2026)', inp('eventKey', m?.eventKey ?? ''));
+  const stages = monEl('textarea', { 'data-k': 'stages', rows: '5', style: 'width:100%;font-family:monospace', placeholder: '0 asset:mon-monument-0\n50 asset:mon-monument-50\n100 asset:mon-monument-100' });
+  stages.value = (m?.stages ?? []).map(x => `${x.at} ${x.image}`).join('\n');
+  field('Stades illustrés : une ligne « seuil image » (seuil 0–100 ; 100 = affiché seulement une fois achevé). Image : asset:<nom> (illustration livrée) ou sha:<empreinte> (image IA du panel). Vide = aucun stade.', stages);
+  const assets = _mon.stageAssets || [];
+  const helper = monEl('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:0.78rem' });
+  const prefixes = [...new Set(assets.map(a => a.name.replace(/-\d{1,3}$/, '')).filter(n => assets.some(a => a.name === `${n}-0`)))];
+  for (const pre of prefixes) {
+    const b = monEl('button', { class: 'btn btn-sm', type: 'button' }, `↧ Stades de « ${pre} »`);
+    b.title = 'Pré-remplit une ligne par illustration livrée de cette série (0, 25, 50, 75, 100…).';
+    b.addEventListener('click', () => {
+      stages.value = assets.filter(a => a.name.startsWith(`${pre}-`) && /^\d{1,3}$/.test(a.name.slice(pre.length + 1)))
+        .map(a => [Number(a.name.slice(pre.length + 1)), a.name]).filter(([at]) => at <= 100).sort((x, y) => x[0] - y[0])
+        .map(([at, n]) => `${at} asset:${n}`).join('\n');
+    });
+    helper.appendChild(b);
+  }
+  if (!prefixes.length) helper.appendChild(monEl('span', { class: 'muted' }, 'Aucune série d\'illustrations livrée (public/assets/monuments/v1, outil tools/monuments/).'));
+  f.appendChild(helper);
   const row = monEl('div', { style: 'display:flex;gap:6px' });
   const save = monEl('button', { class: 'btn btn-primary', type: 'button' }, m ? 'Enregistrer' : 'Ajouter');
   const cancel = monEl('button', { class: 'btn', type: 'button' }, 'Annuler');
@@ -148,6 +181,7 @@ function _monFormEl(m) {
       recipe: recipe.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const [item, qty] = s.split(/[\s:=×x]+/); return { item, qty: Number(qty) }; }),
       startsAt: starts.value.trim(), endsAt: ends.value.trim(), status: status.value, visibility: vis.value, icon: icon.value.trim(),
       sortOrder: Number(order.value) || 0, eventKey: ev.value.trim(),
+      stages: _monParseStages(stages.value),
     };
     if (!m) body.slug = slug.value.trim();
     if (vis.value === 'public' && m?.visibility !== 'public') {
@@ -163,6 +197,28 @@ function _monFormEl(m) {
   row.append(save, cancel);
   f.appendChild(row);
   return f;
+}
+
+/** « 25 asset:nom » / « 100 sha:0123… » par ligne → [{ at, image }] (validation complète côté serveur). */
+function _monParseStages(text) {
+  return String(text || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const [at, ...rest] = l.split(/\s+/);
+    return { at: Number(String(at).replace('%', '')), image: rest.join(' ') };
+  });
+}
+
+/** L'image IA candidate devient (ou remplace) l'illustration d'un stade ; les autres stades sont conservés. */
+async function _monCandidateAsStage(m) {
+  const sha = (m.imageCandidate || '').match(/([a-f0-9]{16})\.webp$/)?.[1];
+  if (!sha) return;
+  const at = await admPrompt({ title: 'Utiliser l\'image candidate comme stade', ok: 'Enregistrer', label: 'Seuil du stade (0–100 %)', placeholder: '50',
+    text: 'L\'image remplace celle de ce seuil (ou ajoute le stade). 100 % n\'est montré aux joueurs qu\'une fois le monument achevé.' });
+  if (at == null) return;
+  const n = Number(String(at).replace('%', '').trim());
+  const list = (m.stages || []).filter(x => x.at !== n).concat([{ at: n, image: `sha:${sha}` }]);
+  const r = await api('PUT', `/api/admin/monuments/${m.id}`, { stages: list });
+  adMessage('mon-msg', r.ok ? `Stade ${n} % enregistré.` : (r.data.error || 'Erreur.'), r.ok);
+  if (r.ok) renderMonumentsAdmin(r.data);
 }
 
 async function _monGenerate(m) {

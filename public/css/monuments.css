@@ -17,33 +17,19 @@
 .mon-ico img { width: 26px; height: 26px; object-fit: contain; }
 .mon-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mon-qty { font-weight: 700; font-variant-numeric: tabular-nums; }
-.mon-card { border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-.mon-card.mon-ended { opacity: 0.75; }
-.mon-head { display: flex; align-items: center; gap: 8px; }
-.mon-img { width: 56px; height: 56px; object-fit: contain; flex: 0 0 56px; }
-.mon-emoji { font-size: 2rem; width: 56px; text-align: center; flex: 0 0 56px; }
-.mon-title { display: flex; flex-direction: column; min-width: 0; }
 .mon-phase { font-size: 0.72rem; color: var(--muted); }
 .mon-ph-open { color: #67e8f9; } .mon-ph-completed { color: #86efac; }
 .mon-bar { position: relative; height: 18px; border-radius: 9px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
 .mon-bar-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #0891b2, #22d3ee); }
 .mon-bar-txt { position: relative; display: block; text-align: center; font-size: 0.72rem; font-weight: 700; line-height: 18px; }
 .mon-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.mon-line { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "ico name need" "ico have give"; column-gap: 6px; align-items: center; font-size: 0.78rem; }
-.mon-line .mon-ico { grid-area: ico; } .mon-line .mon-name { grid-area: name; } .mon-need { grid-area: need; font-weight: 700; font-variant-numeric: tabular-nums; }
-.mon-have { grid-area: have; color: var(--muted); font-size: 0.72rem; }
-.mon-give { grid-area: give; min-height: 30px; }
 .mon-line-form { list-style: none; }
 .mon-form { border: 1px dashed #22d3ee; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
 .mon-qty-lab { font-size: 0.8rem; }
 .mon-qty-input { width: 6.5em; min-height: 32px; font: inherit; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .mon-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .mon-actions .btn { min-height: 36px; }
-.mon-contrib { font-size: 0.78rem; }
-.mon-contrib ol { margin: 4px 0 0; padding-left: 20px; }
 .mon-me { font-weight: 700; color: #67e8f9; }
-.mon-gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.mon-gal-item { border: 1px solid rgba(34, 197, 94, 0.45); border-radius: 10px; padding: 6px; }
 .mon-badge { margin: 2px 0; font-size: 0.75rem; font-weight: 700; color: #fcd34d; }
 /* Inventaire en liste compacte (retour du propriétaire du 16/12) : une ligne par matériau, image officielle, nom,
    rareté (couleur de la palette .has-rar), quantité ; pas de grandes cartes. Tri rareté ↓ par défaut. */
@@ -80,4 +66,72 @@
   .inv-list.can-sell .inv-row { grid-template-columns: 24px minmax(0, 1fr) 3.6em 4.4em; }
   .inv-list.can-sell .inv-rar { display: none; }
 }
-.mon-line .matshop-shortcut { grid-column: 2 / -1; justify-self: start; margin-top: 2px; }   /* #134 : raccourci boutique */
+
+/* Refonte des monuments (GO du propriétaire du 19/12/2026) : galerie compacte de tuiles illustrées → fiche détail. */
+.mon-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 640px) { .mon-tiles { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
+.mon-tile-li { min-width: 0; }
+.mon-tile { position: relative; display: flex; flex-direction: column; width: 100%; padding: 0; border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.mon-tile:hover, .mon-tile:focus-visible { border-color: #22d3ee; outline: none; box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35); }
+.mon-tile.mon-ended { opacity: 0.7; }
+.mon-tile.mon-completed { border-color: rgba(34, 197, 94, 0.55); }
+.mon-vis { aspect-ratio: 1 / 1; width: 100%; background: #0f172a; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mon-vis-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mon-vis-emoji { background: radial-gradient(circle at 50% 40%, rgba(34, 211, 238, 0.18), #0f172a 70%); }
+.mon-emoji { font-size: 2.6rem; line-height: 1; }
+.mon-vis-big .mon-emoji { font-size: 4.5rem; }
+.mon-tile-info { display: flex; flex-direction: column; gap: 3px; padding: 6px 8px 8px; min-width: 0; }
+.mon-tile-name { font-size: 0.82rem; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.mon-tile-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-size: 0.74rem; }
+.mon-tile-pct { font-weight: 800; font-variant-numeric: tabular-nums; }
+.mon-tile-due { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mon-tile-bar, .mon-line-bar { display: block; height: 4px; border-radius: 2px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
+.mon-tile-fill, .mon-line-fill { display: block; height: 100%; background: linear-gradient(90deg, #0891b2, #22d3ee); }
+.mon-tile-mine { position: absolute; top: 6px; right: 6px; font-size: 0.95rem; filter: drop-shadow(0 1px 2px #000); }
+/* Fiche détail */
+.mon-detail { display: flex; flex-direction: column; gap: 8px; }
+.mon-back { align-self: flex-start; min-height: 36px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.mon-fig { position: relative; margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); width: min(100%, 420px, 36vh); align-self: center; }
+.mon-stage-cap { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 10px; background: rgba(15, 23, 42, 0.78); color: #e2e8f0;
+  font-size: 0.74rem; font-weight: 700; }
+.mon-dtitle { display: flex; flex-direction: column; gap: 1px; }
+.mon-dname { margin: 0; font-size: 1.05rem; }
+.mon-next { margin-top: -4px; }
+.mon-line { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto auto; column-gap: 6px; align-items: center; font-size: 0.78rem;
+  padding: 4px 6px; border: 1px solid var(--border); border-radius: 8px; min-height: 40px; }
+.mon-line-mid { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mon-line .mon-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-need { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mon-have { font-size: 0.74rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mon-line.is-empty .mon-have { color: var(--muted); opacity: 0.75; }
+.mon-line.is-done { opacity: 0.7; }
+.mon-line.is-done .mon-need { color: #86efac; }
+.mon-line-act { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
+/* Donner : bouton réellement stylé (avant : style navigateur gris qui faisait croire à un bouton désactivé).
+   Désactivé = seulement si stock vide : pointillé, atténué, curseur interdit, raison au survol. */
+.mon-give { min-height: 34px; min-width: 64px; padding: 4px 10px; border-radius: 8px; border: 1px solid #22d3ee; background: rgba(34, 211, 238, 0.18);
+  color: #cffafe; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.mon-give:hover:not(:disabled), .mon-give:focus-visible { background: rgba(34, 211, 238, 0.32); }
+.mon-give[aria-expanded="true"] { background: rgba(34, 211, 238, 0.4); }
+.mon-give:disabled { border-style: dashed; border-color: var(--border); background: transparent; color: var(--muted); opacity: 0.6; cursor: not-allowed; }
+.mon-line .mon-buy { min-height: 34px; min-width: 34px; padding: 2px 6px; font-size: 0.9rem; }
+.mon-line .mon-buy.is-out { opacity: 0.45; filter: grayscale(1); border-style: dashed; }
+.mon-acc { border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 0.8rem; }
+.mon-acc summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 700; }
+.mon-contrib { margin: 4px 0; padding-left: 20px; }
+@media (max-width: 379px) {
+  .mon-tiles { gap: 6px; }
+  .mon-line { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "ico mid need" "ico have act"; row-gap: 2px; }
+  .mon-line > .mon-ico { grid-area: ico; } .mon-line-mid { grid-area: mid; } .mon-need { grid-area: need; }
+  .mon-have { grid-area: have; } .mon-line-act { grid-area: act; }
+}
+@media (min-width: 900px) { .mon-detail { max-width: 640px; } }
+/* Boutons des formulaires (don et vente) : style propre, plus jamais le gris du navigateur ; désactivé = atténué. */
+.mon-form .btn { min-height: 36px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: inherit; font-size: 0.82rem; cursor: pointer; touch-action: manipulation; }
+.mon-form .btn-primary { border-color: #22d3ee; background: rgba(34, 211, 238, 0.22); color: #cffafe; font-weight: 700; }
+.inv-sell-li .mon-form .btn-primary { border-color: #eab308; background: rgba(234, 179, 8, 0.22); color: #fef3c7; }
+.mon-form .btn:hover:not(:disabled), .mon-form .btn:focus-visible { filter: brightness(1.15); }
+.mon-form .btn:disabled { opacity: 0.5; cursor: not-allowed; }
