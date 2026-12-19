@@ -2539,28 +2539,60 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
 .mission-card.mission-done    { border-color: rgba(74,222,128,0.22); }
 .mission-card.mission-claimed { opacity: 0.52; }
 
-/* Missions graduées et bonus du jour (#68, 06/12) : carte compacte, réclamées sur une ligne */
-.mission-card { padding: 10px 12px; gap: 7px; }
+/* Missions graduées et bonus du jour (#68, 06/12) ; cartes compactes mobile-first (recette du 19/12) :
+   icône | objectif + palier, barre fine + x/N | récompense ou bouton « Réclamer » (seulement si prête) */
+.mission-card {
+  flex-direction: row; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+}
+.mission-card .mission-info { display: flex; flex-direction: column; gap: 5px; }
+.mission-card .mission-name {
+  font-size: 0.8rem; font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere;
+}
+.mission-bar-row { display: flex; align-items: center; gap: 8px; }
+.mission-bar-row .mission-progress-wrap { flex: 1; height: 5px; background: rgba(255,255,255,0.12); }
+.mission-bar-row .mission-count { font-size: 0.72rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.mission-side { flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; text-align: right; }
+.mission-side > .mission-reward-text { flex: none; font-size: 0.74rem; white-space: nowrap; }
+.mission-side .mission-reward-text span { color: var(--gold); font-weight: 800; }
+.mission-side .ui-ico { width: 15px; height: 15px; vertical-align: -3px; }
+.mission-card.mission-done { border-color: rgba(250,204,21,0.55); background: linear-gradient(135deg, rgba(250,204,21,0.10), var(--surface)); }
+.mission-card .mission-claim-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 44px; padding: 5px 12px; line-height: 1.15;
+}
+.mission-claim-label { font-size: 0.8rem; font-weight: 800; }
+.mission-claim-btn .mission-reward-text { flex: none; font-size: 0.66rem; color: #111; }
+.mission-claim-btn .mission-reward-text span { color: #111; font-weight: 700; }
 .missions-head {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   font-size: 0.78rem; font-weight: 700; color: var(--text);
 }
-.missions-head-bar { flex: 1 1 80px; height: 5px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; min-width: 60px; }
+.missions-head-bar { flex: 1 1 80px; height: 5px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; min-width: 60px; }
 .missions-head-bar > span { display: block; height: 100%; background: linear-gradient(90deg,#16a34a,#4ade80); }
-.missions-head-next { font-size: 0.66rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.missions-head-next { font-size: 0.68rem; font-weight: 500; color: #c7ccd6; white-space: nowrap; }
 .mission-tier {
   display: inline-block; vertical-align: 1px; margin-left: 4px; padding: 0 6px; border-radius: 8px;
   font-size: 0.6rem; font-weight: 700; line-height: 1.5; white-space: nowrap; border: 1px solid currentColor;
 }
 .mission-tier-easy      { color: #4ade80; }
-.mission-tier-mid       { color: #60a5fa; }
-.mission-tier-hard      { color: #f59e0b; }
-.mission-tier-challenge { color: #f472b6; }
+.mission-tier-mid       { color: #7cb6ff; }
+.mission-tier-hard      { color: #fbbf24; }
+.mission-tier-challenge { color: #f9a8d4; }
+/* Historique du jour replié : « Réclamées (n) » */
+.mission-history { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.mission-history > summary {
+  cursor: pointer; list-style: none; min-height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 10px;
+  font-size: 0.74rem; font-weight: 700; color: #c7ccd6; -webkit-tap-highlight-color: transparent;
+}
+.mission-history > summary::-webkit-details-marker { display: none; }
+.mission-history > summary::before { content: '✓'; color: var(--green); }
+.mission-history > summary::after { content: '▾'; margin-left: auto; transition: transform 0.15s; }
+.mission-history[open] > summary::after { transform: rotate(180deg); }
+.mission-history > .mission-lines { padding: 0 6px 6px; }
 .mission-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .mission-line {
   display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 10px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-  font-size: 0.7rem; color: var(--muted);
+  background: var(--surface2, var(--surface)); border-radius: 8px;
+  font-size: 0.7rem; color: #c7ccd6;
 }
 .mission-line .mission-icon { font-size: 0.95rem; width: 20px; }
 .mission-line .mission-icon .ui-ico { width: 18px; height: 18px; }
@@ -2568,20 +2600,21 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
 .mission-line-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mission-line-reward { white-space: nowrap; }
 .mission-line-reward .ui-ico { width: 14px; height: 14px; vertical-align: -2px; }
+/* 🎁 Bonus du jour : une ligne sous le compteur x/N */
 .day-bonus {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
-  border: 1px dashed var(--border); background: var(--surface);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 6px 10px; border-radius: 10px;
+  border: 1px dashed rgba(250,204,21,0.45); background: var(--surface); font-size: 0.74rem;
 }
-.day-bonus-active { border: 1px solid rgba(250,204,21,0.45); background: linear-gradient(135deg, rgba(250,204,21,0.10), var(--surface)); }
-.day-bonus-done   { border-style: solid; }
-.day-bonus-icon { font-size: 1.3rem; flex-shrink: 0; }
-.day-bonus-locked .day-bonus-icon { opacity: 0.7; }
-.day-bonus-body { flex: 1; min-width: 0; }
-.day-bonus-title { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; font-weight: 700; color: var(--text); }
-.day-bonus-count { color: var(--gold); white-space: nowrap; }
-.day-bonus-text { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
-.day-bonus-active .day-bonus-text { color: var(--text); }
-.day-bonus-still { color: var(--gold); }
+.day-bonus-active { border: 1px solid rgba(250,204,21,0.6); background: linear-gradient(135deg, rgba(250,204,21,0.16), var(--surface)); }
+.day-bonus-done   { border-style: solid; border-color: rgba(74,222,128,0.4); }
+.day-bonus-icon { font-size: 1rem; flex-shrink: 0; }
+.day-bonus-title { font-weight: 800; color: var(--text); white-space: nowrap; }
+.day-bonus-text { color: var(--gold); font-weight: 700; }
+.day-bonus-done .day-bonus-text { color: var(--green); }
+.day-bonus-still { color: var(--gold); font-weight: 600; flex-basis: 100%; padding-left: 24px; }
+/* Repère 🎁 sur le compteur de pièces quand le bonus du jour est actif */
+.stat-btn { position: relative; }
+.stat .stat-day { position: absolute; top: 2px; right: 3px; font-size: 0.7rem; line-height: 1; }
 @media (max-width: 400px) {
   /* Petit écran : sur une mission réclamée, le texte passe avant le palier (lisible à 320 px) */
   .mission-line .mission-tier { display: none; }

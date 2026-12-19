@@ -928,6 +928,9 @@ function expectedPerDay(profile, blocks, types = _blockTypes()) {
 }
 
 function _remainingUpgrades(profile) {
+  // Profil d'un vrai joueur (missionsLive, 19/12) : niveaux RÉELLEMENT achetables, calculés avec le barème publié,
+  // les suspensions du panel et les gemmes possédées (sinon « Acheter 1 amélioration » pouvait rester impossible)
+  if (Number.isInteger(profile.upgradeRoom) && profile.upgradeRoom >= 0) return profile.upgradeRoom;
   const u = profile.upgrades ?? {};
   return Object.entries(UPGRADE_MAX).reduce((s, [k, max]) => s + Math.max(0, max - (Number(u[k]) || 0)), 0);
 }

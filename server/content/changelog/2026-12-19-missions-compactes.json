@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-19-missions-compactes",
+  "ticket": 68,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎯",
+  "link": "daily",
+  "audience": "registered",
+  "titles": {
+    "fr": "Missions du jour plus compactes",
+    "en": "More compact daily missions",
+    "nl": "Compactere dagmissies",
+    "es": "Misiones del día más compactas"
+  },
+  "summaries": {
+    "fr": "Chaque mission tient sur une ligne courte, progression et récompense bien visibles. « Réclamer » n'apparaît qu'une fois la mission terminée, et le 🎁 Bonus du jour s'affiche sous ton compteur, avec un petit 🎁 sur tes pièces tant qu'il est actif.",
+    "en": "Each mission fits on a short line, with progress and reward clearly visible. \"Claim\" only shows up once a mission is done, and the 🎁 Daily bonus sits under your counter, with a small 🎁 on your coins while it is active.",
+    "nl": "Elke missie past op een korte regel, met voortgang en beloning goed zichtbaar. \"Claimen\" verschijnt pas als een missie af is, en de 🎁 Dagbonus staat onder je teller, met een kleine 🎁 bij je munten zolang hij actief is.",
+    "es": "Cada misión cabe en una línea corta, con progreso y recompensa bien visibles. «Reclamar» solo aparece cuando la misión está terminada, y el 🎁 Bonus del día se ve bajo tu contador, con un pequeño 🎁 en tus monedas mientras está activo."
+  }
+}

@@ -632,6 +632,20 @@ function renderStats() {
   // Barre du haut : format court (68K, 1,68M) ; le montant exact au centime est dans la fiche Pièces (#113)
   elCoins.textContent  = NumFmt.coinsCompact(GameState.coinsCents);
   elCoins.title        = NumFmt.coinsExact(GameState.coinsCents);
+  // 🎁 Bonus du jour des missions actif (#68, 19/12) : repère visible sur le compteur de pièces (détail dans sa fiche)
+  {
+    const el = document.getElementById('stat-coins-day');
+    if (el) {
+      const on = _dayBoostMult() > 1;
+      el.hidden = !on;
+      if (on) {
+        const label = t('ui.stat_day_bonus', { pct: Number(GameState.dayBoost.pct).toLocaleString(I18n.getCurrent(), { maximumFractionDigits: 1 }), t: _fmtDuration(GameState.dayBoost.endsAt - Date.now()) });
+        el.title = label;
+        el.setAttribute('aria-label', label);
+        el.setAttribute('role', 'img');
+      }
+    }
+  }
   elGems.textContent   = GameState.gems;
   elRelics.textContent = GameState.relicFragments;
   elDepth.textContent  = t('stats.depth_val', { n: GameState.depth });
@@ -3563,6 +3577,8 @@ function updateDailyBadge() {
 
 // ── Rendu missions quotidiennes ───────────────────────────────────────────────
 
+let _missionHistoryOpen = false;   // historique des missions réclamées : replié par défaut, état gardé pendant la visite
+
 function renderDailyMissions() {
   const list = document.getElementById('daily-missions-list');
   if (!list) return;
@@ -3584,6 +3600,9 @@ function renderDailyMissions() {
     + (next ? `<span class="missions-head-next">${escapeHtml(next)}</span>` : '');
   list.appendChild(head);
 
+  // 🎁 Bonus du jour : juste sous le compteur x/N, sur une ligne (recette du propriétaire du 19/12)
+  _renderDayBonusTile(list, nClaimed, total);
+
   const done = [];
   items.forEach(m => {
     const idx      = m.idx;
@@ -3604,7 +3623,7 @@ function renderDailyMissions() {
     // Palier de difficulté (missions graduées du serveur, 06/12)
     const tier = m.tier ? `<span class="mission-tier mission-tier-${escapeHtml(m.tier)}">${escapeHtml(t(`ui.mission_tier.${m.tier}`))}</span>` : '';
 
-    // Mission réclamée : une seule ligne, montant réellement reçu conservé (06/12)
+    // Mission réclamée : une seule ligne, montant réellement reçu conservé (06/12), dans l'historique replié (19/12)
     if (claimed) {
       const line = document.createElement('li');
       line.className = 'mission-line';
@@ -3616,27 +3635,25 @@ function renderDailyMissions() {
       return;
     }
 
+    // Carte compacte mobile-first (19/12) : objectif + palier, barre fine avec x/N, récompense à droite ;
+    // bouton « Réclamer » SEULEMENT quand la mission est terminée (sinon la récompense, sans bouton grisé)
     const card = document.createElement('div');
     card.className = `mission-card${isDone ? ' mission-done' : ''}`;
     card.innerHTML = `
-      <div class="mission-header">
-        <span class="mission-icon">${icon}</span>
-        <div class="mission-info">
-          <div class="mission-name">${escapeHtml(m.name)} ${tier}</div>
-          <div class="mission-desc">${escapeHtml(m.desc)}</div>
+      <span class="mission-icon">${icon}</span>
+      <div class="mission-info">
+        <div class="mission-name" title="${escapeHtml(m.name)}">${escapeHtml(m.desc)} ${tier}</div>
+        <div class="mission-bar-row">
+          <div class="mission-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="${m.target}" aria-valuenow="${Math.min(progress, m.target)}"
+            aria-label="${escapeHtml(m.name)}"><div class="mission-progress-bar" style="width:${pct}%"></div></div>
+          <span class="mission-count">${t('ui.mission_progress', { done: Math.min(progress, m.target), target: m.target })}</span>
         </div>
-        <div class="mission-count">${t('ui.mission_progress', { done: progress, target: m.target })}</div>
       </div>
-      <div class="mission-progress-wrap">
-        <div class="mission-progress-bar" style="width:${pct}%"></div>
-      </div>
-      <div class="mission-footer">
-        <div class="mission-reward-text"><span>${rewardParts.join(' + ')}</span></div>
-        <button class="mission-claim-btn"
-          ${!isDone ? 'disabled' : ''}
-          aria-label="${escapeHtml(t('ui.btn_mission_claim_aria', { reward: rewardLabel }))}">
-          ${t('ui.btn_mission_claim')}
-        </button>
+      <div class="mission-side">
+        ${isDone
+          ? `<button class="mission-claim-btn" aria-label="${escapeHtml(t('ui.btn_mission_claim_aria', { reward: rewardLabel }))}">`
+            + `<span class="mission-claim-label">${t('ui.btn_mission_claim')}</span><span class="mission-reward-text"><span>${rewardParts.join(' + ')}</span></span></button>`
+          : `<span class="mission-reward-text"><span>${rewardParts.join(' + ')}</span></span>`}
       </div>`;
 
     if (isDone) {
@@ -3650,15 +3667,20 @@ function renderDailyMissions() {
     list.appendChild(card);
   });
 
+  // Missions déjà réclamées : historique du jour replié (une ligne « Réclamées (n) » qui s'ouvre)
   if (done.length) {
+    const box = document.createElement('details');
+    box.className = 'mission-history';
+    if (_missionHistoryOpen) box.open = true;
+    box.addEventListener('toggle', () => { _missionHistoryOpen = box.open; });
+    box.innerHTML = `<summary>${escapeHtml(t('ui.missions_history', { n: done.length }))}</summary>`;
     const ul = document.createElement('ul');
     ul.className = 'mission-lines';
     ul.setAttribute('aria-label', t('ui.missions_claimed_list', { n: done.length }));
     done.forEach(li => ul.appendChild(li));
-    list.appendChild(ul);
+    box.appendChild(ul);
+    list.appendChild(box);
   }
-
-  _renderDayBonusTile(list, nClaimed, total);
 
   // Repère de recette (#68-E) : seuls les comptes pilotes reçoivent `pilot: true`, jamais en mode « tous »
   if (DailyMissions._live?.pilot) {
@@ -3686,26 +3708,31 @@ function _renderDayBonusTile(list, nClaimed, total) {
   const boost = _dayBoostMult() > 1 ? GameState.dayBoost : null;
   if (!b && !boost) return;
   const tile = document.createElement('div');
-  let state, text;
+  let state, text, short;
   if (b && !b.earned) {
     state = 'locked';
     text = t('ui.day_bonus_locked', { n: total - nClaimed, pct: _fmtPct(b.coinsPct), h: b.hours });
+    short = t('ui.day_bonus_short_locked', { n: total - nClaimed, pct: _fmtPct(b.coinsPct), h: b.hours });
   } else if (boost) {
     state = 'active';
     text = t('ui.day_bonus_active', { pct: _fmtPct(boost.pct), t: _fmtDuration(boost.endsAt - Date.now()) });
+    short = t('ui.day_bonus_short_active', { pct: _fmtPct(boost.pct), t: _fmtDuration(boost.endsAt - Date.now()) });
   } else {
     state = 'done';
     text = t('ui.day_bonus_done');
+    short = t('ui.day_bonus_short_done');
   }
+  // Une ligne : « 🔒 🎁 Bonus du jour · +10 % · 24 h — encore 3 » ; phrase complète en infobulle et pour les lecteurs d'écran
   tile.className = `day-bonus day-bonus-${state}`;
-  tile.innerHTML = `<span class="day-bonus-icon" aria-hidden="true">${state === 'locked' ? '🔒' : '🎁'}</span>`
-    + `<div class="day-bonus-body"><div class="day-bonus-title">${escapeHtml(t('ui.day_bonus_title'))}`
-    + `<span class="day-bonus-count">${nClaimed}/${total}</span></div><div class="day-bonus-text">${escapeHtml(text)}</div>`
-    + '</div>';
-  // Boost encore actif (journée précédente) pendant que la case du jour est verrouillée
+  tile.title = text;
+  // Le titre porte déjà 🎁 : seul l'état verrouillé ajoute un cadenas
+  tile.innerHTML = (state === 'locked' ? '<span class="day-bonus-icon" aria-hidden="true">🔒</span>' : '')
+    + `<span class="day-bonus-title">${escapeHtml(t('ui.day_bonus_title'))}</span>`
+    + `<span class="day-bonus-text" aria-hidden="true">${escapeHtml(short)}</span><span class="sr-only">${escapeHtml(text)}</span>`;
+  // Boost encore actif (journée précédente) pendant que le bonus du jour est verrouillé
   if (state === 'locked' && boost) {
-    tile.querySelector('.day-bonus-body').insertAdjacentHTML('beforeend',
-      `<div class="day-bonus-text day-bonus-still">${escapeHtml(t('ui.day_bonus_active', { pct: _fmtPct(boost.pct), t: _fmtDuration(boost.endsAt - Date.now()) }))}</div>`);
+    tile.insertAdjacentHTML('beforeend',
+      `<span class="day-bonus-still">${escapeHtml(t('ui.day_bonus_short_active', { pct: _fmtPct(boost.pct), t: _fmtDuration(boost.endsAt - Date.now()) }))}</span>`);
   }
   list.appendChild(tile);
 }
