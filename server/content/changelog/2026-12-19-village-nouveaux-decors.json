@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-19-village-nouveaux-decors",
+  "ticket": 149,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏡",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Ton village change de look : herbe naturelle et vraie maison",
+    "en": "Your village gets a new look: natural grass and a real house",
+    "nl": "Je dorp krijgt een nieuwe look: natuurlijk gras en een echt huis",
+    "es": "Tu aldea cambia de aspecto: hierba natural y una casa de verdad"
+  },
+  "summaries": {
+    "fr": "Le terrain de ton village est maintenant couvert d'herbe, de fleurs, de cailloux et de terre, et ta maison a un toit de tuiles, des murs en bois et en pierre. Tes parcelles, ta maison et tes bâtiments restent exactement à leur place.",
+    "en": "Your village land is now covered with grass, flowers, pebbles and earth, and your house has a tiled roof with wood and stone walls. Your plots, your house and your buildings stay exactly where they were.",
+    "nl": "De grond van je dorp is nu bedekt met gras, bloemen, kiezels en aarde, en je huis heeft een pannendak met muren van hout en steen. Je percelen, je huis en je gebouwen blijven precies op hun plaats.",
+    "es": "El terreno de tu aldea ahora está cubierto de hierba, flores, piedrecitas y tierra, y tu casa tiene tejado de tejas y paredes de madera y piedra. Tus parcelas, tu casa y tus edificios siguen exactamente en su sitio."
+  }
+}

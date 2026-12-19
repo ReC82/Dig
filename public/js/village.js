@@ -206,6 +206,7 @@ const DigVillage = (() => {
   // ── fin TXT
 
   const G = typeof VillageGrid !== 'undefined' ? VillageGrid : null;
+  const A = typeof VillageAssets !== 'undefined' ? VillageAssets : null;   // visuels (#149) ; absent → dessin vectoriel
   const T = 32;                       // pixels « monde » par case
   const MOVE_TOL = 8;                 // px : au-delà, le geste est un déplacement (pas un tap ni un appui long)
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
@@ -468,6 +469,8 @@ const DigVillage = (() => {
     _stage.appendChild(_sheet);
     _root.appendChild(_stage);
     _ctx = _canvas.getContext('2d');
+    try { _ctx.imageSmoothingQuality = 'high'; } catch (_) {}
+    if (A) A.onReady(() => _draw());                 // une texture arrive : un seul redessin (rendu à la demande)
     _bindGestures();
     if (typeof ResizeObserver !== 'undefined') { _ro = new ResizeObserver(() => _resize()); _ro.observe(_stage); }
     else window.addEventListener('resize', _resize);
@@ -1009,9 +1012,10 @@ const DigVillage = (() => {
   }
 
   // ── Dessin (à la demande) ────────────────────────────────────────────────────
+  let _paintMs = 0;                   // durée du dernier dessin (contrôle de performance, #149)
   function _draw() {
     if (!_ctx || _raf) return;
-    _raf = requestAnimationFrame(() => { _raf = 0; _paint(); });
+    _raf = requestAnimationFrame(() => { _raf = 0; const t0 = performance.now(); _paint(); _paintMs = performance.now() - t0; });
   }
   function _shade(hex, f) {
     const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
@@ -1035,11 +1039,16 @@ const DigVillage = (() => {
     for (let py = Math.max(0, Math.floor(v0.y / P)); py <= Math.min(gp - 1, Math.floor(v1.y / P)); py++) {
       for (let px = Math.max(0, Math.floor(v0.x / P)); px <= Math.min(gp - 1, Math.floor(v1.x / P)); px++) {
         const k = `${px},${py}`, x = px * P, y = py * P;
+        const textured = _terrain(ctx, x, y, P, s);   // #149 : sol naturel texturé (même sol partout, stable par coordonnées)
         if (own.has(k)) {
-          for (let ty = 0; ty < s; ty++) for (let tx = 0; tx < s; tx++) {
+          if (!textured) for (let ty = 0; ty < s; ty++) for (let tx = 0; tx < s; tx++) {
             ctx.fillStyle = (tx + ty) % 2 ? '#5f9440' : '#67a046';
             ctx.fillRect(x + tx * T, y + ty * T, T, T);
           }
+        } else if (textured) {
+          // terrain non acquis : même sol, assombri (achetable) ou nettement voilé (verrouillé)
+          ctx.fillStyle = buy.has(k) ? 'rgba(12,22,14,0.42)' : 'rgba(8,13,12,0.70)';
+          ctx.fillRect(x, y, P, P);
         } else {
           ctx.fillStyle = buy.has(k) ? '#2f4a2c' : '#22321f';
           ctx.fillRect(x, y, P, P);
@@ -1047,9 +1056,10 @@ const DigVillage = (() => {
           ctx.fillStyle = buy.has(k) ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)';
           ctx.beginPath(); ctx.moveTo(x, y + P); ctx.lineTo(x + P * 0.5, y + P * 0.35); ctx.lineTo(x + P, y + P); ctx.closePath(); ctx.fill();
         }
-        // grille : légère en vue, marquée en placement
-        if (own.has(k) && (placing || cam.s > 0.6)) {
-          ctx.strokeStyle = placing ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.10)';
+        // grille : légère en vue, marquée en placement et sur la parcelle sélectionnée
+        const selHere = _sel && _sel.kind === 'parcel' && _sel.px === px && _sel.py === py;
+        if ((own.has(k) && (placing || cam.s > 0.6)) || selHere) {
+          ctx.strokeStyle = placing || selHere ? 'rgba(255,255,255,0.38)' : textured ? 'rgba(0,0,0,0.13)' : 'rgba(0,0,0,0.10)';
           ctx.lineWidth = lw;
           ctx.beginPath();
           for (let i = 1; i < s; i++) { ctx.moveTo(x + i * T, y); ctx.lineTo(x + i * T, y + P); ctx.moveTo(x, y + i * T); ctx.lineTo(x + P, y + i * T); }
@@ -1077,7 +1087,7 @@ const DigVillage = (() => {
       const c = _cat(b.type);
       const movingThis = _ghost && _ghost.buildingId === b.id;
       ctx.globalAlpha = movingThis ? 0.3 : 1;
-      _building(ctx, b.x * T, b.y * T, b.w * T, b.h * T, (c && c.color) || '#888888', (c && c.icon) || '🏗️', _sel && _sel.kind === 'building' && _sel.id === b.id, lw);
+      _drawBuilding(ctx, b, b.x * T, b.y * T, b.w * T, b.h * T, (c && c.color) || '#888888', (c && c.icon) || '🏗️', _sel && _sel.kind === 'building' && _sel.id === b.id, lw);
       if (b.work && T * cam.s >= 8) {                     // chantier en cours : petit panneau 🚧 dans le coin
         const fs = Math.min(T * 0.9, 18 / cam.s);
         ctx.font = `${fs}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
@@ -1089,7 +1099,8 @@ const DigVillage = (() => {
       const sp = _spot();
       const x = _ghost.x * T, y = _ghost.y * T, w = _ghost.w * T, h = _ghost.h * T;
       ctx.globalAlpha = 0.75;
-      _building(ctx, x, y, w, h, _ghost.color || '#888888', _ghost.icon || '🏗️', false, lw);
+      const gb = _ghost.buildingId ? (_data.buildings || []).find(b => b.id === _ghost.buildingId) : null;
+      _drawBuilding(ctx, { type: _ghost.type, kind: _ghost.kind, level: gb ? gb.level : 1 }, x, y, w, h, _ghost.color || '#888888', _ghost.icon || '🏗️', false, lw);
       ctx.globalAlpha = 1;
       ctx.fillStyle = sp.ok ? 'rgba(60,220,90,0.28)' : 'rgba(240,60,60,0.30)';
       ctx.fillRect(x, y, w, h);
@@ -1111,6 +1122,41 @@ const DigVillage = (() => {
       const tx = x + w - T * 0.4, ty = y + T * 0.4, mark = sp.ok ? '✓' : '✕';
       ctx.strokeText(mark, tx, ty); ctx.fillText(mark, tx, ty);
     }
+  }
+  // ── Visuels (#149) : sol texturé et images de bâtiments, avec retour au dessin vectoriel ────────
+  /** Peint le sol d'une parcelle avec les textures (morceaux de A.CHUNK cases). Rend false si les images ne sont pas prêtes. */
+  function _terrain(ctx, x, y, P, s) {
+    if (!A) return false;
+    const C = A.CHUNK * T, n = Math.ceil(s / A.CHUNK);
+    const want = A.pickSize(A.TERRAIN_SIZES, C * cam.s * _dpr);
+    const imgs = {};
+    for (const t of A.TERRAIN) {
+      const im = A.image(A.terrainUrl(t.id, want)) || A.TERRAIN_SIZES.map(z => (z === want ? null : A.image(A.terrainUrl(t.id, z)))).find(Boolean);
+      if (!im) return false;                           // tout ou rien : jamais de sol à moitié texturé
+      imgs[t.id] = im;
+    }
+    const ov = 0.6 / (cam.s * _dpr);                   // léger recouvrement : pas de fil clair entre deux tuiles
+    const c0x = Math.floor(x / C), c0y = Math.floor(y / C);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      ctx.drawImage(imgs[A.terrainAt(c0x + i, c0y + j)], x + i * C, y + j * C, C + ov, C + ov);
+    }
+    return true;
+  }
+  /** Bâtiment : image du catalogue de visuels si disponible (emprise inchangée, sans pictogramme), sinon dessin vectoriel. */
+  function _drawBuilding(ctx, b, x, y, w, h, color, icon, selected, lw) {
+    const asset = A ? A.buildingAsset(b) : null;
+    const want = asset ? A.pickSize(A.BUILDING_SIZES, Math.max(w, h) * cam.s * _dpr) : 0;
+    const im = asset ? (A.image(A.buildingUrl(asset.file, want)) || A.BUILDING_SIZES.map(z => (z === want ? null : A.image(A.buildingUrl(asset.file, z)))).find(Boolean)) : null;
+    if (!im) { _building(ctx, x, y, w, h, color, icon, selected, lw); return; }
+    const m = Math.min(w, h) * 0.03;
+    // emprise au sol : terre tassée discrète (l'emprise reste lisible) + ombre de contact
+    ctx.fillStyle = 'rgba(70,48,24,0.22)';
+    ctx.fillRect(x + m, y + m, w - 2 * m, h - 2 * m);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath(); ctx.ellipse(x + w / 2, y + h - m * 2.2, w * 0.42, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    const side = Math.min(w, h) - 2 * m;
+    ctx.drawImage(im, x + (w - side) / 2, asset.fit === 'bottom' ? y + h - m - side : y + (h - side) / 2, side, side);
+    if (selected) { ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x + m, y + m, w - 2 * m, h - 2 * m); }
   }
   /** Bâtiment « low poly » : socle + toit à quatre pans (quatre triangles ombrés) + pictogramme. */
   function _building(ctx, x, y, w, h, color, icon, selected, lw) {
@@ -1157,7 +1203,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, close, isAllowed, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, ghost: () => (_ghost ? { ..._ghost } : null) } };
+  return { init, onAccount, open, close, isAllowed, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

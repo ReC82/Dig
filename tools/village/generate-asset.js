@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+/**
+ * tools/village/generate-asset.js — génération HORS LIGNE d'UN asset du village (#149), une image par commande.
+ *
+ * Autorisation : GO du propriétaire du 19/12/2026 12:47 (#149), pour CE lot uniquement : ~4 textures de terrain
+ * répétables + 1 maison niveau 1, une image à la fois, chaque résultat vérifié avant le suivant. Ne pas réutiliser
+ * pour d'autres assets sans nouvelle autorisation écrite.
+ *
+ * Réutilise le client existant (tools/icons/openai-images.js) : la clé est lue sur place, jamais affichée ni
+ * journalisée. Chaque appel (réussi ou non) est journalisé dans un journal DÉDIÉ au lot
+ * (~/.local/state/dig-icons/village-149.jsonl : modèle, paramètres, usage, coût estimé, durée) ET dans le journal
+ * commun des images (source « village-149 »). Aucun nouvel essai automatique (un essai coûte).
+ * Plafond : celui de la configuration locale (DIG_IMAGE_BUDGET_USD), appliqué au seul journal du lot.
+ *
+ * Usage : node tools/village/generate-asset.js <assetId> [--dry-run]
+ *   assetId ∈ PROMPTS ci-dessous. Sortie : art/village/v1/source/<assetId>-<horodatage>.png
+ */
+'use strict';
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const oa = require('../icons/openai-images');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const OUT_DIR = path.join(ROOT, 'art', 'village', 'v1', 'source');
+const LOT_LEDGER = process.env.DIG_VILLAGE_LEDGER || path.join(os.homedir(), '.local', 'state', 'dig-icons', 'village-149.jsonl');
+
+const TERRAIN_COMMON =
+  'Orthographic top-down view looking straight down (no perspective, no horizon). ' +
+  'Stylized low-poly / softly faceted painterly style for a cozy mobile village-builder game. ' +
+  'Soft even daylight from the top-left, no strong cast shadows. ' +
+  'Detail evenly distributed over the whole square, no focal point, no vignette, no border, no frame, ' +
+  'no grid lines, no text, no watermark. Fills the square edge to edge. Must tile seamlessly on all four sides.';
+
+/** Prompts du lot. `ref` : asset de référence (édition) pour garder palette, échelle et lumière communes. */
+const PROMPTS = {
+  'terrain-grass': {
+    kind: 'terrain',
+    prompt: 'Seamless tileable ground texture of natural short meadow grass. ' + TERRAIN_COMMON +
+      ' Medium fresh green palette (roughly #5f9440 to #78b04e), small uniform clusters of grass blades with gentle ' +
+      'value variation, a few slightly darker and lighter tufts. Calm and readable as a background behind buildings.',
+  },
+  'terrain-flowers': {
+    kind: 'terrain', ref: 'terrain-grass',
+    prompt: 'Using the reference image as the exact base (same grass, same green palette, same scale, same lighting, ' +
+      'same style), create a variant: the same meadow grass with a few small scattered wildflowers (white, pale yellow, ' +
+      'soft lilac), discreet and sparse, evenly spread, each flower tiny (about 1/40 of the image width). ' + TERRAIN_COMMON,
+  },
+  'terrain-dirt': {
+    kind: 'terrain', ref: 'terrain-grass',
+    prompt: 'Using the reference image as the exact base (same grass, same green palette, same scale, same lighting, ' +
+      'same style), create a variant: the same meadow grass with one soft irregular patch of bare warm brown earth ' +
+      'in the middle (about half of the image), with a few grass tufts inside it, blending naturally into the grass, ' +
+      'and plain grass all around the outer edges. ' + TERRAIN_COMMON,
+  },
+  'terrain-pebbles': {
+    kind: 'terrain', ref: 'terrain-grass',
+    prompt: 'Using the reference image as the exact base (same grass, same green palette, same scale, same lighting, ' +
+      'same style), create a variant: the same meadow grass with a few small grey-beige pebbles scattered discreetly ' +
+      '(six to ten small stones, each about 1/30 of the image width), partly nested in the grass. ' + TERRAIN_COMMON,
+  },
+  'house-1': {
+    kind: 'building',
+    prompt: 'Original game asset: a small cozy level-1 cottage for a stylized low-poly village-builder game, seen from ' +
+      'a high top-down camera (looking down at about 65 degrees, orthographic), so the roof dominates and the ' +
+      'footprint reads as a square that fits a square grid of 4 by 4 tiles. Detailed low-poly modelling: warm wooden ' +
+      'timber-frame walls, grey stone foundation and a stone chimney, terracotta clay tile roof with clearly visible ' +
+      'rows of tiles, a small wooden door and two small windows on the front (bottom) side. Soft daylight from the ' +
+      'top-left, consistent with a top-down grass map. Centered, the house fills about 90% of the square. ' +
+      'Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no text, ' +
+      'no icon, no emoji, no border, no frame.',
+  },
+};
+
+function lotEntries() { return oa.readLedger(LOT_LEDGER); }
+
+function latestSource(id) {
+  if (!fs.existsSync(OUT_DIR)) return null;
+  const f = fs.readdirSync(OUT_DIR).filter(n => n.startsWith(id + '-') && n.endsWith('.png')).sort().pop();
+  return f ? path.join(OUT_DIR, f) : null;
+}
+
+async function main() {
+  const id = process.argv[2];
+  const dry = process.argv.includes('--dry-run');
+  const spec = PROMPTS[id];
+  if (!spec) { console.error(`asset inconnu : ${id} (connus : ${Object.keys(PROMPTS).join(', ')})`); process.exit(2); }
+  const cfg = oa.loadConfig();
+  const budget = oa.checkBudget(cfg, 1, lotEntries());
+  let reference = null;
+  if (spec.ref) {
+    reference = latestSource(spec.ref);
+    if (!reference) { console.error(`référence ${spec.ref} absente : générer d'abord ${spec.ref}`); process.exit(2); }
+  }
+  const req = oa.buildRequest(cfg, { prompt: spec.prompt, reference });
+  if (spec.kind === 'terrain') {   // texture opaque (le client commun force la transparence)
+    req.params.background = 'opaque';
+    if (req.json) req.body = JSON.stringify({ ...JSON.parse(req.body), background: 'opaque' });
+    else req.body.set('background', 'opaque');
+  }
+  console.log(`[village-149] ${id} : ${req.endpoint.split('/v1/')[1]}, modèle ${req.params.model}, qualité ${req.params.quality}, ` +
+    `fond ${req.params.background}, référence ${reference ? path.basename(reference) : 'aucune'} — lot : ${budget.spent.toFixed(4)} USD / plafond ${cfg.budgetUsd} USD`);
+  if (dry) { console.log('[village-149] --dry-run : aucun appel'); return; }
+  const started = Date.now();
+  const base = { at: new Date().toISOString(), source: 'village-149', target: `village:${id}`, model: req.params.model,
+    endpoint: req.endpoint.split('/v1/')[1], params: { size: req.params.size, quality: req.params.quality, background: req.params.background, reference: reference ? path.basename(reference) : null } };
+  let out;
+  try {
+    out = await oa.callImages(cfg, req);
+  } catch (err) {
+    const e = { ...base, ok: false, error: err.message.slice(0, 300), cost_usd: 0, cost_basis: 'échec', duration_ms: Date.now() - started };
+    oa.appendLedger(e, LOT_LEDGER); oa.appendLedger(e);
+    console.error(`[village-149] ÉCHEC : ${err.message}`);
+    process.exit(1);
+  }
+  const cost = oa.costFromUsage(cfg, out.usage);
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '');
+  const file = path.join(OUT_DIR, `${id}-${stamp}.png`);
+  fs.writeFileSync(file, out.png);
+  const e = { ...base, ok: true, file: path.relative(ROOT, file), cost_usd: cost.cost_usd, cost_basis: cost.basis, duration_ms: Date.now() - started, usage: out.usage };
+  oa.appendLedger(e, LOT_LEDGER); oa.appendLedger(e);
+  const total = oa.spentUsd(lotEntries());
+  console.log(`[village-149] OK → ${path.relative(ROOT, file)} — coût ${cost.cost_usd} USD (${cost.basis}) — total du lot ${total.toFixed(4)} USD`);
+}
+
+if (require.main === module) main().catch(err => { console.error(err.message); process.exit(1); });
+
+module.exports = { PROMPTS, LOT_LEDGER };
