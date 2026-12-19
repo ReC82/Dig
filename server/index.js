@@ -2809,6 +2809,16 @@ for (const action of ['accept', 'decline', 'cancel']) {
   app.post(`/api/souvenirs/trades/:id/${action}`, limit.shop, souvenirRoute(`POST /api/souvenirs/trades/:id/${action}`,
     req => ({ trade: souvenirInventory[action](req.session.userId, tradeId(req), { version: req.body?.version ?? null }) })));
 }
+// Offres publiques (#93, retour du propriétaire du 19/12) : publier, lister (filtres côté client), accepter directement ;
+// suggestions de partenaires sans saisie. Annulation d'une offre : route `/:id/cancel` ci-dessus (même moteur).
+app.get('/api/souvenirs/trades/offers', limit.profile, souvenirRoute('GET /api/souvenirs/trades/offers',
+  req => souvenirInventory.publicOffers(req.session.userId)));
+app.get('/api/souvenirs/trades/suggestions', limit.profile, souvenirRoute('GET /api/souvenirs/trades/suggestions',
+  req => souvenirInventory.suggestPartners(req.session.userId)));
+app.post('/api/souvenirs/trades/offers', limit.shop, souvenirRoute('POST /api/souvenirs/trades/offers', req => ({ trade: souvenirInventory.publishOffer(req.session.userId,
+  { offer: req.body?.offer, want: req.body?.want, requestId: req.body?.requestId }) })));
+app.post('/api/souvenirs/trades/offers/:id/accept', limit.shop, souvenirRoute('POST /api/souvenirs/trades/offers/:id/accept',
+  req => ({ trade: souvenirInventory.acceptOffer(req.session.userId, tradeId(req), { version: req.body?.version ?? null }) })));
 app.post('/api/souvenirs/trades/:id/counter', limit.shop, souvenirRoute('POST /api/souvenirs/trades/:id/counter', req => ({ trade: souvenirInventory.counter(req.session.userId,
   tradeId(req), { want: req.body?.want, version: req.body?.version ?? null, requestId: req.body?.requestId }) })));
 // Admin : état, réglages (activation avec confirmation explicite), règles de doubles, simulation, retour arrière.

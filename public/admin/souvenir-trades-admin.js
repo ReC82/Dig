@@ -50,7 +50,7 @@ function renderSouvenirTradesAdmin(d) {
   if (!d.trades.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucun échange pour l\'instant.').colSpan = 9; tb.appendChild(tr); }
   for (const t of d.trades) {
     const tr = document.createElement('tr');
-    mbCell(tr, String(t.id)); mbCell(tr, SVT_STATUS[t.status] || t.status); mbCell(tr, `${t.from} (#${t.fromId})`); mbCell(tr, `${t.to} (#${t.toId})`);
+    mbCell(tr, String(t.id)); mbCell(tr, SVT_STATUS[t.status] || t.status); mbCell(tr, `${t.from} (#${t.fromId})`); mbCell(tr, t.toId ? `${t.to} (#${t.toId})` : (t.public ? "🌍 offre publique" : "—"));
     mbCell(tr, `${t.offerName} — ${t.offer}`); mbCell(tr, `${t.wantName} — ${t.want}`); mbCell(tr, svtDate(t.createdAt)); mbCell(tr, svtDate(t.updatedAt));
     const td = mbCell(tr, '');
     if (t.status === 'completed') {

@@ -236,7 +236,7 @@ test('recherche de joueur et doubles d\'un joueur : comptes avec accès seulemen
   try {
     assert.deepStrictEqual(inv.searchPlayers(a, 'x').players, [], '2 caractères au moins');
     const found = inv.searchPlayers(a, nameOf(b)).players;
-    assert.deepStrictEqual(found, [{ username: nameOf(b), canTrade: true, tradeable: 1, types: 1 }], 'sans accès : non listé ; jamais soi-même');
+    assert.deepStrictEqual(found, [{ username: nameOf(b), canTrade: true, tradeable: 1, types: 1, reason: null }], 'sans accès : non listé ; jamais soi-même');
     assert.ok(!found.some(p => p.username === nameOf(c)));
     assert.deepStrictEqual(inv.searchPlayers(a, '%%').players, []);
     const cards = inv.playerCards(a, nameOf(b));
