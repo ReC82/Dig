@@ -1,7 +1,93 @@
-# Ticket #82 — Compagnies : pilote duos de mineurs (18/12) et cadrage équipes/monuments (07/12)
+# Ticket #82 — Compagnies : écran simplifié (19/12), pilote duos de mineurs (18/12) et cadrage équipes/monuments (07/12)
 
 Ticket : #82 — [P1] Compagnies — pilote duos de mineurs et classement coopératif
 Lien : https://github.com/ReC82/Dig/issues/82
+
+## Session du 19/12/2026 (DIGORCH) — écran Compagnies simplifié (recette mobile du propriétaire du 19/12)
+
+### État réel
+**Déployé en production (SHA 1789a97) — en attente de recette.** Branche `feature/82-compagnies-duos`
+(commit fb39179), fusion `develop` 1789a97.
+
+### Demande
+Commentaire du propriétaire du 19/12 (13:17) : accès et formulaire visibles, mais UX non validée (énorme bloc de
+règles avant création, aspect formulaire administratif, classement sous l'écran). GO de simplification urgente
+avant le challenge S52, sans toucher au score ni à l'éligibilité, sans retirer les protections serveur.
+
+### Changements (visibles)
+- Titre court **👥 Compagnies** + pastille Bêta dans l'en-tête.
+- Résumé de 2 phrases : « Fais équipe avec un autre mineur. Vos blocs cassés à la main s'additionnent dans un
+  classement commun. » (EN/NL/ES traduits).
+- Deux onglets en haut de la fenêtre : **Mon duo** | **🏆 Classement** → le classement est à un toucher, jamais
+  sous l'écran (le rang de ma compagnie s'affiche sur l'onglet quand elle est classée ; le nombre d'invitations
+  reçues sur « Mon duo »).
+- Sans compagnie : invitations reçues / lien reçu en tête (bouton Rejoindre direct), puis **une ligne : champ nom +
+  bouton Créer** (Entrée valide), une phrase de consentement compacte (« Créer ou rejoindre une compagnie, c'est
+  accepter ses règles. ») et un lien discret **▸ Règles détaillées** (accordéon fermé par défaut, refermé à chaque
+  ouverture de la fenêtre). Toutes les règles sont conservées (+ « ton classement individuel ne change pas »).
+- Avec compagnie : nom + rang · score sur une ligne ; si le duo est incomplet, **l'invitation du partenaire passe
+  en premier** (pseudo + Inviter sur une ligne, lien d'invitation), puis membres et conditions, verrouillage,
+  règles repliées, journal replié, bouton Quitter discret en bas.
+- Contraste : texte secondaire de la fenêtre en #c3c9d4 au lieu du gris global #6b7280 ; bordures plus visibles.
+- Mise en page 320 px (marges réduites), 390 px et PC.
+
+Fichiers : `public/js/companies.js`, `public/css/companies.css`, `test/companies-http-82.test.js`,
+`server/content/changelog/2026-12-19-compagnies-ecran-simplifie.json`.
+
+### Inchangé (vérifié par les tests existants)
+Serveur intact : `acceptRules` reste exigé par `POST /api/companies` et `/join` (le client l'envoie au clic sur
+Créer/Rejoindre, la phrase de consentement est affichée juste dessous), score, éligibilité, délais, verrouillage,
+anomalies, panel admin : aucun changement.
+
+### Vérifications
+- `npm test` sur `develop` fusionné sans clé IA (`HOME` temporaire) : **1717/1717** ; release 1789a97 : **1717/1717**.
+  (Un premier passage sur `develop` a échoué à 207 tests pour `node_modules` vide après un `npm ci` interrompu par
+  moi — environnement, refait après `npm ci`.)
+- Test ajouté : résumé ≤ 2 phrases en 4 langues, clés `rules_link/consent/tab_duo/tab_ranking`, plus de case à
+  cocher, accordéon fermé par défaut, `acceptRules: true` toujours transmis.
+- `node scripts/check-player-changelog.js` : 69 entrées valides.
+- Essai navigateur (Chromium headless, port 3101, base de test) 320×640 FR, 390×844 FR/EN/ES, 1280×900 FR,
+  320×640 NL : formulaire visible sans défilement (bouton Créer à 385 px de haut sur 320×640), aucun débordement
+  horizontal, accordéon fermé, création réelle → vue « Mon duo » avec invitation en tête, onglet Classement.
+- GitHub Actions `develop` 1789a97 : success (https://github.com/ReC82/Dig/actions/runs/50526863656).
+- Non testé en navigateur : vue de l'invité qui reçoit une invitation (logique inchangée, rendu simplifié).
+
+### Déploiement
+Copie de la base de production démarrée en production (port 3122) : santé ok, version 1.0.0+1789a97, empreintes
+`users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques ; copie supprimée.
+`main` avancé f82927e → 1789a97, `scripts/deploy.sh` de la release : sauvegarde vérifiée
+`~/backups/dig/dig-20261219-201726-pre-deploy-1789a97.sqlite`, santé + version OK. Après : 200 et
+`1.0.0+1789a97` sur dig.lodygames.com et dig.lodylands.com, `quick_check` ok, journal sans erreur, empreintes
+joueurs identiques à la sauvegarde. Retour arrière : `git -C /home/ubuntu/Dig reset --keep f82927e` + redémarrage
+(aucune migration).
+
+### Test fonctionnel à faire par le propriétaire (téléphone puis PC)
+1. Ouvrir 👥 (au-dessus du bloc) sans compagnie : titre « Compagnies », 2 phrases, onglets Mon duo / 🏆 Classement,
+   une ligne « Nom de ta compagnie » + Créer, phrase de consentement, « ▸ Règles détaillées » fermé.
+2. Toucher « Règles détaillées » → toutes les règles s'affichent ; refermer.
+3. Toucher « 🏆 Classement » → classement de la saison immédiatement.
+4. Créer une compagnie → la vue montre en premier « Inviter un partenaire » (pseudo + Inviter, lien d'invitation).
+5. Depuis un 2e compte : invitation visible en haut de « Mon duo » (bouton Rejoindre), rejoindre → duo complet.
+Attendu : aucun bloc de règles imposé, tout lisible en 320/390 px, 4 langues.
+
+Classement : **Bloquant pour le challenge S52** (P0 demandé par le propriétaire) ; reste « Après lancement » pour le MVP.
+
+### Choix techniques faits seul
+- Case à cocher remplacée par un consentement implicite affiché (« Créer ou rejoindre = accepter les règles »),
+  forme compacte autorisée par le commentaire ; le serveur exige toujours l'acceptation.
+- Onglets plutôt que classement en bas : accès en un toucher sans allonger la fenêtre.
+- Couleur secondaire locale à la fenêtre (pas de changement du `--muted` global pour ne pas toucher d'autres écrans).
+
+### Décisions demandées au propriétaire
+Aucune nouvelle. Les 3 questions du 18/12 (début du concours S52, délai après exclusion subie, part d'un seul membre
+éligible) restent ouvertes, sans effet sur cette livraison.
+
+### Changelog joueur / Bientôt
+Entrée `2026-12-19-compagnies-ecran-simplifie` (fix, minor, inscrits). Pas d'annonce Bientôt : la fonctionnalité
+est déjà active (annonce d'origine livrée le 18/12).
+
+### Reste à faire
+Recette création/invitation réelle par le propriétaire (non encore validée selon son commentaire).
 
 ## Session du 18/12/2026 (DIGORCH) — pilote Compagnies / duos de mineurs (GO du 17/12)
 
