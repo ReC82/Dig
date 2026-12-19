@@ -6,6 +6,7 @@
   "category": "update",
   "icon": "🏡",
   "link": "village",
+  "image": "/assets/village/v1/house-1-256.webp",
   "audience": "registered",
   "titles": {
     "fr": "Nouveau : fonde ton village, un terrain à toi pour toujours",

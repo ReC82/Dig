@@ -2048,3 +2048,9 @@ td > .adm-fixbar, li > .adm-fixbar { display: inline-flex; margin: 0 0 0 8px; ve
 .st-plan-row--critical { border-left: 3px solid var(--red); padding-left: 8px; }
 .st-plan-row--warning { border-left: 3px solid #f97316; padding-left: 8px; }
 .st-plan-alert { font-weight: 600; }
+/* Actualités : aperçu de la vignette du fil (#121, 19/12) */
+.nw-thumb-prev { position: relative; width: 52px; height: 52px; border-radius: 10px; margin: 6px 0 2px;
+  display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2c2f52, #1d1f38); overflow: hidden; }
+.nw-thumb-prev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; box-sizing: border-box; }
+.nw-thumb-emo { font-size: 1.6rem; }
+.nw-thumb-note { font-size: 0.72rem; word-break: break-all; }

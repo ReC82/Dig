@@ -252,7 +252,7 @@ h1 {
 /* Bientôt (#121) : compact, image facultative pleine largeur de la colonne texte */
 .wn-tab { padding: 0 4px; }
 @media (max-width: 420px) { .wn-tab { font-size: 0.7rem; } }
-.news-soon-intro { color: var(--muted); font-size: 0.74rem; margin: 0 0 8px; line-height: 1.4; }
+.news-soon-intro { color: #a3a8b8; font-size: 0.74rem; margin: 0 0 8px; line-height: 1.4; }
 .news-soon { border-style: dashed; }
 .news-soon-img { grid-column: 2; display: block; width: 100%; max-height: 140px; object-fit: cover; border-radius: 8px; margin: 4px 0 2px; }
 .wn-item.is-major { border-left: 3px solid var(--gold); }
@@ -305,6 +305,90 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   .wn-head h2 { font-size: 1rem; }
 }
 @media (min-width: 700px) { #whatsnew-recap { padding: 4vh 16px; } }
+
+/* ── Fil magazine compact de la cloche (#121, recette du propriétaire du 19/12) ── */
+.news-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 8px; }
+.nm-unread { color: var(--gold); font-weight: 700; font-size: 0.74rem; margin-right: 2px; }
+.nm-chip {
+  min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16);
+  background: var(--surface); color: var(--text); font-size: 0.72rem; font-weight: 700; cursor: pointer;
+}
+.nm-chip:hover { background: rgba(255,255,255,0.08); }
+.nm-chip[disabled] { opacity: 0.6; cursor: default; }
+.nm-chip:focus-visible, .nm-tab:focus-visible, .nm-main:focus-visible, .news-discord.is-compact:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.news-discord.is-compact {
+  margin-left: auto; min-height: 32px; padding: 0 10px; border-radius: 999px; font-size: 0.72rem; box-sizing: border-box;
+}
+.nm-tabs { display: grid; grid-template-columns: repeat(var(--nm-tabs, 4), minmax(0, 1fr)); gap: 4px; margin: 0 0 10px; }
+.nm-tab {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 46px; padding: 4px 2px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+  background: var(--surface); color: #b4b8c7; font-weight: 700; font-size: 0.7rem; cursor: pointer; line-height: 1.15;
+}
+.nm-tab[aria-selected="true"] { color: var(--text); border-color: rgba(245, 197, 24, 0.7); background: rgba(245, 197, 24, 0.12); }
+.nm-tab-ico { font-size: 1rem; line-height: 1.1; }
+.nm-tab-lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-tab-n {
+  position: absolute; top: 3px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 8px; background: var(--red); color: #fff; font-size: 0.6rem; line-height: 16px; text-align: center;
+}
+.nm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nm-card { background: var(--surface); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; overflow: hidden; }
+.nm-card.is-new { border-color: rgba(245, 197, 24, 0.55); }
+.nm-card.is-major { box-shadow: inset 3px 0 0 var(--gold); }
+.nm-main {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) 12px; gap: 10px; align-items: center; width: 100%;
+  padding: 8px 10px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.nm-main:hover { background: rgba(255,255,255,0.03); }
+.nm-thumb {
+  position: relative; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; display: flex;
+  align-items: center; justify-content: center; background: linear-gradient(135deg, #2c2f52, #1d1f38);
+}
+.nm-t-feature { background: linear-gradient(135deg, #4a3c12, #2a2240); }
+.nm-t-fix     { background: linear-gradient(135deg, #1f3a3a, #1d2238); }
+.nm-t-soon    { background: linear-gradient(135deg, #2d2552, #1a2a40); }
+.nm-t-news    { background: linear-gradient(135deg, #3a2240, #1d2238); }
+.nm-emoji { font-size: 1.6rem; line-height: 1; }
+.nm-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; box-sizing: border-box; }
+.nm-thumb.has-img .nm-emoji { visibility: hidden; }
+.nm-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nm-title { font-weight: 700; font-size: 0.86rem; line-height: 1.25; color: var(--text); }
+.nm-new { display: inline-block; margin-left: 6px; color: var(--gold); font-size: 0.66rem; font-weight: 800; vertical-align: 1px; }
+.nm-meta { color: #a3a8b8; font-size: 0.7rem; }
+.nm-flag {
+  display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; font-size: 0.64rem; font-weight: 700;
+  background: rgba(245, 197, 24, 0.18); color: var(--gold);
+}
+.nm-meta:empty + .nm-sum { margin-top: 0; }
+.nm-sum {
+  color: #d0d3de; font-size: 0.76rem; line-height: 1.35;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.nm-card.is-open .nm-sum { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.nm-chev { color: #a3a8b8; font-size: 1.1rem; transition: transform 0.15s ease; }
+.nm-card.is-open .nm-chev { transform: rotate(90deg); }
+.nm-detail { padding: 0 12px 10px 72px; color: #d0d3de; font-size: 0.78rem; line-height: 1.45; }
+.nm-detail[hidden] { display: none; }
+.nm-detail p { margin: 0 0 6px; white-space: pre-line; }
+.nm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.nm-acts .wn-go { margin: 0; }
+.nm-acts .news-item-link { margin: 0; }
+/* À la une : grande vignette au-dessus du texte */
+.nm-hero .nm-main { grid-template-columns: minmax(0, 1fr) 12px; }
+.nm-hero .nm-thumb { grid-column: 1 / -1; width: 100%; height: 120px; border-radius: 10px; }
+.nm-hero .nm-thumb img { padding: 6px; }
+.nm-hero .nm-emoji { font-size: 2.4rem; }
+.nm-hero .nm-title { font-size: 0.95rem; }
+.nm-hero .nm-detail { padding-left: 12px; }
+.nm-more { display: block; margin: 10px auto 0; }
+@media (max-width: 380px) {
+  .nm-main { grid-template-columns: 44px minmax(0, 1fr) 10px; gap: 8px; }
+  .nm-thumb { width: 44px; height: 44px; }
+  .nm-detail { padding-left: 62px; }
+  .nm-tab-lbl { font-size: 0.64rem; }
+}
+@media (prefers-reduced-motion: reduce) { .nm-chev { transition: none; } }
 
 /* Petits écrans : 40 px de large (44 de haut) et bord plus proche, pour ne pas toucher le titre. */
 @media (max-width: 380px) {

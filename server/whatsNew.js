@@ -37,6 +37,8 @@ const news = require('./news');
 const { conn, fmt, parse, iso, J, _public, _visible, _log, _texts, _line, _emoji, MAX } = news._internal;
 const LANGS = news.LANGS;
 const DIR = path.join(__dirname, 'content', 'changelog');
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const IMAGE_LOCAL_RE = /^\/assets\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:webp|png)$/i;
 const KEY_RE = /^[a-z0-9][a-z0-9-]{2,80}$/;
 const DAY = 86_400_000;
 const RANK = { critical: 0, major: 1, minor: 2 };
@@ -214,6 +216,13 @@ function validateEntry(raw, file = '') {
     }
     if (e.kind !== 'feature') errors.push('replacesSoon : seulement pour une nouveauté (kind "feature")');
   }
+  // Vignette du fil (#121, 19/12) : fichier du jeu publié avec la version (jamais une adresse externe ni générée au déploiement)
+  let image = null;
+  if (e.image !== undefined && e.image !== null) {
+    if (typeof e.image !== 'string' || !IMAGE_LOCAL_RE.test(e.image)) errors.push('image : chemin d\'un fichier du jeu (/assets/….webp|png)');
+    else if (!fs.existsSync(path.join(PUBLIC_DIR, e.image))) errors.push(`image : fichier absent de public/ (${e.image})`);
+    else image = e.image;
+  }
   const entry = errors.length ? null : {
     key, ticket: e.ticket ?? null, kind: e.kind, importance: e.importance,
     category: e.category || 'update', icon: _emoji(e.icon, e.kind === 'fix' ? '🛠️' : '✨'),
@@ -221,6 +230,7 @@ function validateEntry(raw, file = '') {
     appLink: e.link ?? null, audience: e.audience || 'all',
     availableAt: e.availableAt ? fmt(parse(e.availableAt)) : null,
     ...(replacesSoon ? { replacesSoon } : {}),   // absent = empreinte des entrées existantes inchangée
+    ...(image ? { image } : {}),                 // idem
   };
   return { entry, errors, warnings };
 }
@@ -264,13 +274,14 @@ function importChangelog({ dir = DIR, now = new Date(), version = null } = {}) {
       if (!cur) {
         const pub = e.availableAt && e.availableAt > fmt(now) ? e.availableAt : fmt(now);
         const r = conn().prepare(`INSERT OR IGNORE INTO news_items (status, source, category, icon, titles, summaries, bodies,
-            kind, importance, available_at, app_link, audience, changelog_hash, auto_key, auto_publish_at)
-            VALUES ('draft', 'auto', ?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(...fields, autoKey, pub);
+            kind, importance, available_at, app_link, audience, changelog_hash, auto_key, auto_publish_at, image_url)
+            VALUES ('draft', 'auto', ?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(...fields, autoKey, pub, e.image ?? null);
         if (r.changes) { out.imported++; _log(r.lastInsertRowid, 'changelog_import', { key: e.key, version, publishAfter: iso(pub) }); }
       } else if (cur.changelog_hash !== h) {
         conn().prepare(`UPDATE news_items SET category = ?, icon = ?, titles = ?, summaries = ?, bodies = ?, kind = ?, importance = ?,
-            available_at = COALESCE(?, available_at), app_link = ?, audience = ?, changelog_hash = ?, updated_at = datetime('now') WHERE id = ?`)
-          .run(...fields, cur.id);
+            available_at = COALESCE(?, available_at), app_link = ?, audience = ?, changelog_hash = ?,
+            image_url = COALESCE(?, image_url), updated_at = datetime('now') WHERE id = ?`)
+          .run(...fields, e.image ?? null, cur.id);   // image retirée du fichier : celle du panel (ou l'ancienne) reste
         // Date de disponibilité repoussée avant publication : la programmation suit
         if (cur.status === 'draft' && cur.auto_publish_at && e.availableAt && e.availableAt > cur.auto_publish_at) {
           conn().prepare('UPDATE news_items SET auto_publish_at = ? WHERE id = ?').run(e.availableAt, cur.id);

@@ -132,14 +132,18 @@ async function openNews(ctx) {
 test('Actualités : bouton Discord en tête, URL exacte, nouvel onglet, facultatif', async () => {
   const ctx = load('fr', NEWS(OFFICIAL));
   const body = await openNews(ctx);
-  const a = body.find(e => e.className === 'news-discord');
+  const a = body.find(e => /\bnews-discord\b/.test(e.className));
   assert.ok(a, 'bouton présent');
   assert.strictEqual(a.href, OFFICIAL);
   assert.strictEqual(a.target, '_blank');
   assert.strictEqual(a.rel, 'noopener noreferrer');
   assert.match(a.getAttribute('aria-label'), /nouvel onglet/);
-  assert.strictEqual(body.children[0].className, 'news-community', 'premier élément du panneau, avant « À venir »');
-  assert.match(body.children[0].textContent, /Facultatif.*pas nécessaire pour jouer/);
+  // #121 (recette 19/12) : lien compact dans la barre du haut, plus de gros bloc ; l'explication reste lisible (title/aria)
+  assert.strictEqual(body.children[0].className, 'news-topbar', 'premier élément du panneau, avant les onglets');
+  assert.ok(body.children[0].children.includes(a));
+  assert.match(a.className, /is-compact/);
+  assert.match(a.title, /Facultatif.*pas nécessaire pour jouer/);
+  assert.match(a.getAttribute('aria-label'), /Facultatif.*pas nécessaire pour jouer/);
   assert.strictEqual(ctx.DigNews.discordUrl(), OFFICIAL);
 });
 
@@ -147,7 +151,7 @@ test('Actualités : sans lien (ou lien non conforme), aucun bouton Discord', asy
   for (const url of [null, '', 'https://evil.example/x', 'javascript:alert(1)']) {
     const ctx = load('fr', NEWS(url));
     const body = await openNews(ctx);
-    assert.strictEqual(body.find(e => /news-discord|news-community/.test(e.className)), null, String(url));
+    assert.strictEqual(body.find(e => /news-discord|news-community|news-topbar/.test(e.className)), null, String(url));
     assert.strictEqual(ctx.DigNews.discordUrl(), null);
   }
 });

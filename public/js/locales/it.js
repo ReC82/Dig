@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1586/1586 textes. Absents → français. */
+/* Italian (preview) : 1590/1590 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1084,8 +1084,15 @@ I18n.registerLocale("it", {
   "open_link": "Scopri di più",
   "read_more": "Continua a leggere",
   "soon_intro": "Ciò che la squadra sta preparando. Ancora senza data: ti avviseremo quando arriverà!",
+  "tab_features": "Novità",
+  "tab_fixes": "Correzioni",
+  "tab_news": "Avvisi",
+  "tab_soon": "Presto",
   "title": "Notizie",
-  "unread": "{n} da leggere",
+  "unread": {
+   "one": "{n} da leggere",
+   "other": "{n} da leggere"
+  },
   "upcoming": "In arrivo",
   "wn_all_read": "Novità segnate come lette.",
   "wn_close": "Chiudi (leggi più tardi)",
@@ -1118,12 +1125,15 @@ I18n.registerLocale("it", {
   "wn_open_settings": "Vai a Impostazioni",
   "wn_open_shop": "Vai al Negozio",
   "wn_open_upgrades": "Vai a Potenziamenti",
+  "wn_open_village": "Vai al mio villaggio",
   "wn_read_all": "Segna tutto come letto",
-  "wn_recap_btn": "📋 Riepilogo ({n} da leggere)",
+  "wn_read_all_short": "✓ Tutto letto",
+  "wn_recap_btn": {
+   "one": "📋 Riepilogo ({n} da leggere)",
+   "other": "📋 Riepilogo ({n} da leggere)"
+  },
+  "wn_recap_short": "📋 Riepilogo",
   "wn_section": "Che c’è di nuovo?",
-  "wn_tab_features": "✨ Novità ({n})",
-  "wn_tab_fixes": "🛠️ Correzioni ({n})",
-  "wn_tab_soon": "🔜 Presto ({n})",
   "wn_title": "Che c’è di nuovo dalla tua ultima visita?"
  },
  "notif": {

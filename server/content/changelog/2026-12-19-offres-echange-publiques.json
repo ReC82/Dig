@@ -6,6 +6,7 @@
   "category": "update",
   "icon": "🔄",
   "link": "collection",
+  "image": "/assets/news/v1/echanges-256.webp",
   "audience": "registered",
   "titles": {
     "fr": "Échanges de souvenirs : des offres publiques, sans chercher de pseudo",

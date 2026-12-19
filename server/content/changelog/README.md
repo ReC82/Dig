@@ -50,6 +50,14 @@ brouillon admin ou une collection préparée mais pas encore trouvable.
   contrôle) : numéros de ticket, SHA, adresses web ou e-mail, jargon (« commit », « déploiement »,
   « API »…), HTML. Jamais de nom de joueur, de coût interne, de promesse de gain réel.
 
+- `image` (facultatif) : **vignette** de l'annonce dans le fil de la cloche (#121) — chemin d'un fichier du jeu publié
+  avec la version (`/assets/….webp|png`, vérifié par le contrôle). Réservée aux annonces **importantes** ou à un thème
+  qui a déjà son visuel (village, œuf, runes, bombes, duels, échanges, cartes : `public/assets/news/v1/`,
+  `public/assets/village/v1/`). Sans image : pictogramme de l'écran `link`, sinon l'emoji. **Jamais de génération d'image
+  pour un microcorrectif** ; un nouveau thème illustré passe par `tools/news/generate-thumb.js` (une image par appel,
+  journal de coût) puis `tools/news/process-thumbs.js`. Une image choisie dans le panel n'est pas écrasée si le fichier
+  n'en déclare pas.
+
 - `replacesSoon` (facultatif, nouveauté seulement) : clé (ou liste de clés) d'une annonce de l'onglet
   🔜 **Bientôt** que cette nouveauté livre (`soonKey` de `SOON_DECISIONS`, `server/news.js` ; clé inconnue =
   erreur du contrôle). Quand la nouveauté est publiée (service confirmé, `availableAt` atteint), l'annonce

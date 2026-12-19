@@ -58,7 +58,7 @@ const AUTO_WINDOW_MS = 48 * 3_600_000;
 const PUBLIC_LIMIT = 30;
 const END_MIN_RANKED = 3;   // fin de saison : chiffres agrégés seulement à partir de 3 classés
 const URL_RE = /^https:\/\/[^\s<>"']{3,290}$/;
-// Image facultative d'une annonce Bientôt : https ou fichier du jeu (/img/…), jamais javascript:/data:
+// Image facultative d'une annonce (vignette du fil, #121) : https ou fichier du jeu (/assets/…, /media/icons/…), jamais javascript:/data:
 const IMAGE_RE = /^(?:https:\/\/[^\s<>"'()]{3,290}|\/[A-Za-z0-9_\-./]{1,200}\.(?:png|jpe?g|webp|gif|svg))$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?(\.\d+)?Z?$/;
 
@@ -267,7 +267,7 @@ function normalizeInput(input = {}, { partial = null } = {}) {
     if (!Number.isInteger(n) || n < 0 || n > 9999) errors.push('Ordre invalide : entier de 0 à 9999 attendu.');
     else item.sortOrder = n;
   }
-  if (item.imageUrl && !IMAGE_RE.test(item.imageUrl)) errors.push('Image invalide : adresse https://… ou fichier du jeu (/img/….png) attendu.');
+  if (item.imageUrl && !IMAGE_RE.test(item.imageUrl)) errors.push('Image invalide : adresse https://… ou fichier du jeu (/assets/….webp, /media/icons/….webp) attendu.');
   // Bientôt (#121) : une fonctionnalité à venir n'est jamais une entrée du changelog (« Livré → Nouveautés » le fait)
   if (item.category === SOON && item.kind) errors.push('Une annonce « Bientôt » n\'a pas de Type : une fois livrée, utilise « Livré → Nouveautés ».');
   if (!item.titles.fr) errors.push('Titre français obligatoire.');
@@ -347,6 +347,7 @@ const _public = r => ({
   id: r.id, category: r.category, icon: r.icon, titles: J(r.titles), summaries: J(r.summaries), bodies: J(r.bodies),
   link: r.link_url ? { url: r.link_url, labels: J(r.link_labels) } : null,
   eventAt: iso(r.event_at), publishAt: iso(r.publish_at),
+  ...(r.image_url ? { imageUrl: r.image_url } : {}),   // vignette facultative du fil (#121, 19/12)
   ...(r.kind ? { kind: r.kind, importance: r.importance || 'minor', availableAt: iso(r.available_at || r.publish_at), appLink: r.app_link ?? null } : {}),
 });
 
@@ -1087,6 +1088,39 @@ function applySoonDecisions(list = SOON_DECISIONS, { now = new Date(), changelog
   return out;
 }
 
+// Vignettes des annonces Bientôt déjà publiées (#121, recette du propriétaire du 19/12 : « vignette illustrée par
+// annonce importante, réutiliser les assets village/œuf/forge si disponibles »). Une fois (admin_config_decisions) ;
+// jamais si l'admin a déjà choisi une image ; annonce absente ou archivée : rien.
+const SOON_IMAGE_DECISIONS = [
+  { id: 'issue121-soon-image-village-2026-12-19', soonKey: 'village-evolutions', image: '/assets/village/v1/house-1-256.webp' },
+];
+
+function applySoonImageDecisions(list = SOON_IMAGE_DECISIONS) {
+  const c = conn();
+  const out = [];
+  for (const d of list) {
+    try {
+      const r = db.runTransaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const row = c.prepare("SELECT id, image_url FROM news_items WHERE auto_key = ? AND category = ? AND status != 'archived'").get(SOON_KEY_PREFIX + d.soonKey, SOON);
+        const outcome = row && !row.image_url ? 'applied' : 'skipped';
+        if (outcome === 'applied') {
+          c.prepare("UPDATE news_items SET image_url = ?, updated_at = datetime('now') WHERE id = ?").run(d.image, row.id);
+          _log(row.id, 'image', { decision: d.id, image: d.image });
+        }
+        c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'news_soon_image', row?.image_url ?? null, JSON.stringify({ newsId: row?.id ?? null, image: d.image }), outcome);
+        return { id: d.id, outcome, newsId: row?.id ?? null };
+      });
+      if (r) { console.log(`[news] Décision ${r.id} : vignette ${r.outcome === 'applied' ? `posée sur l'annonce n° ${r.newsId}` : 'non posée (annonce absente ou image déjà choisie)'}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[news] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, outcome: 'error', error: err.message });
+    }
+  }
+  return out;
+}
+
 function waitJob(id) { return _jobs.get(id) ?? Promise.resolve(); }
 
 module.exports = {
@@ -1094,5 +1128,5 @@ module.exports = {
   _internal: { conn, fmt, parse, iso, J, _row, _public, _visible, _log, _texts, _line, _emoji, MAX },
   NewsError, LANGS, CATEGORIES, DEFAULTS, init, settings, updateSettings, validateConfigValue, normalizeInput,
   publicView, markSeen, getPrefs, setPrefs, listAdmin, getItem, createItem, updateItem, publishItem, unpublishItem,
-  archiveItem, deliverItem, startProposal, SOON, SOON_DECISIONS, SOON_KEY_PREFIX, SOON_KEY_RE, soonKeys, retireSoon, applySoonDecisions, getProposal, listProposals, discardProposal, sync, onSave, waitJob,
+  archiveItem, deliverItem, startProposal, SOON, SOON_DECISIONS, SOON_KEY_PREFIX, SOON_KEY_RE, soonKeys, retireSoon, applySoonDecisions, SOON_IMAGE_DECISIONS, applySoonImageDecisions, getProposal, listProposals, discardProposal, sync, onSave, waitJob,
 };
