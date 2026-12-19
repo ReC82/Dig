@@ -4,7 +4,7 @@ Lien : https://github.com/ReC82/Dig/issues/145 · Branche : `fix/145-pioche-emou
 
 ## 1. État réel
 
-**Statut (18/12/2026) : option (b) déployée en production (SHA b3e1852) — en attente de recette du propriétaire.** Voir la section « Mise à jour du 18/12/2026 » en fin de rapport. Correctif d'affichage précédent : 93a87e5 (toujours en production).
+**Statut (19/12/2026, soir) : réserve sur une seule ligne déployée en production (SHA de19ae2) — en attente de recette du propriétaire.** Voir la section « Livraison du 19/12/2026 (soir) » en fin de rapport. Seuil 0 (option b, b3e1852) validé en jeu le 19/12. Correctif d'affichage précédent : 93a87e5 (toujours en production).
 
 ## 2. Diagnostic : bug d'affichage, recharge réelle correcte, règle voulue
 
@@ -254,3 +254,65 @@ Classement : **Après lancement** (cosmétique).
 ### Décisions demandées au propriétaire
 
 Aucune décision utilisateur nécessaire.
+
+
+## Livraison du 19/12/2026 (soir) — réserve de la pioche sur une seule ligne
+
+**État réel : déployé en production (SHA de19ae2) — en attente de recette du propriétaire.** Les dépendances #152 et #153 étaient livrées (64316eb en production), donc le GO du 19/12 13:04 s'appliquait.
+
+### Changements (affichage seul, aucune mécanique modifiée)
+
+| État | Avant | Maintenant (FR, 11 250 coups, niveaux 2/2) |
+|---|---|---|
+| En recharge | ⛏ Réserve : 11 243 / 11 250 coups · +1 toutes les 8 s (2 lignes en portrait) | **⛏ 11 243 / 11 250 · +1/8 s** |
+| Pleine | ⛏ Réserve pleine : 11 250 coups | **⛏ 11 250 / 11 250 · pleine** |
+| Au-dessus du max | ⛏ Réserve : 11 290 coups (max 11 250, recharge en pause) | **⛏ 11 290 / 11 250 · ⏸** |
+| Émoussée | 🪫 Pioche émoussée (1 dégât par coup) · réserve 0 / 1 | **🪫 0 / 1 · 1 dégât/coup** (la ligne de détail « +1 coup dans … · puissance normale dans … » reste dessous) |
+
+- Fichiers : `public/js/i18n.js` (clés `pickaxe.gauge_short`, `gauge_full_short`, `gauge_over_short`, `blunt_short` en FR/EN/NL/ES), `i18n/it.json` + `public/js/locales/it.js` (IT), `public/js/main.js` (`_pickGaugeKeys`, `renderCharges`), `public/index.html`, `public/css/style.css`.
+- **Accessibilité** : le texte court est `aria-hidden`. La phrase complète est lue par les lecteurs d'écran (`#pick-charges-sr`, classe `sr-only`) et s'affiche au survol (`title`). L'explication détaillée reste dans la fiche HUD de la pioche et la boutique.
+- `white-space: nowrap` + troncature de sécurité sur la ligne ; jauge de 240 px (au lieu de 220 px) pour que la réserve et le bouton « Recharger » tiennent sur la même ligne.
+- Nombres au format de la langue (11 243 / 11,243 / 11.243).
+
+### Vérifications
+
+- **Chromium** (serveur de test, port 3145, base de test) : 320×640, 390×844 et 1280×900 × FR/EN/NL/ES/IT × 4 états = **60 cas**. La ligne de réserve fait **une seule ligne** dans tous les cas, sans débordement ni défilement horizontal. En recharge, la réserve et « Recharger » partagent une ligne, même en 320 px.
+- Test automatique `test/pickaxe-gauge-line-145.test.js` : formes courtes présentes dans les 5 langues, ≤ 30 caractères avec 11 243 / 11 250, choix de la forme selon l'état, accessibilité (aria-hidden, sr-only, title, nowrap).
+- `npm test` : **1 713 / 1 713** sur la branche ; **1 713 / 1 713** sur la release de19ae2 **sans fichier de clé IA** (`HOME` temporaire). `check-player-changelog` : 66 entrées valides. Contrôle `i18n check it` : 0 erreur, couverture 100 %.
+- GitHub Actions : develop de19ae2 **success** (https://github.com/ReC82/Dig/actions/runs/50512116149) ; main de19ae2 en cours au moment du rapport (https://github.com/ReC82/Dig/actions/runs/50514763452).
+
+### Déploiement
+
+- Copie de la base de production démarrée avec de19ae2 (port 3122) : `/health` ok, version `1.0.0+de19ae2`, empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` **identiques** avant et après. Copie supprimée.
+- `main` avancé 64316eb → de19ae2 (avance rapide). `scripts/deploy.sh` : sauvegarde vérifiée `~/backups/dig/dig-20261219-180326-pre-deploy-de19ae2.sqlite`, santé + version OK.
+- Après le déploiement : dig.lodygames.com et dig.lodylands.com → 200, `1.0.0+de19ae2` ; journal sans erreur ; `quick_check` ok ; empreintes joueurs identiques à la sauvegarde pré-déploiement ; `index.html` et `i18n.js` servis contiennent les nouvelles clés.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 64316eb` + redémarrage (aucune migration, aucune donnée touchée).
+- Données des joueurs : aucune modification (affichage seul).
+
+### Test à faire en jeu (propriétaire)
+
+1. Sur ton téléphone en portrait, ouvre Dig et rafraîchis la page (F5 ou glisser vers le bas) pour charger la nouvelle version.
+2. Sous le bloc, la réserve doit tenir sur **une ligne** : « ⛏ 11 2xx / 11 250 · +1/8 s », avec le bouton « Recharger » à côté.
+3. Sur ordinateur, survole la ligne : la phrase complète « Réserve : … coups · +1 toutes les 8 s » apparaît.
+4. Change de langue (EN/NL/ES) : toujours une seule ligne.
+
+Classement : **Après lancement** (cosmétique).
+
+### Changelog joueur et Bientôt
+
+- Entrée `server/content/changelog/2026-12-19-reserve-pioche-une-ligne.json` (`fix`, `minor`, public `all`, écran `dig`).
+- Bientôt : aucune annonce. Il s'agit d'une correction d'une fonctionnalité déjà active, pas d'un chantier annoncé.
+
+### Choix techniques faits seul
+
+- Forme courte sans mots pour la recharge, comme l'exemple du propriétaire. Un mot court (« pleine », « full », « vol », « llena ») sert pour l'état plein, et ⏸ pour l'état au-dessus du max.
+- Phrase complète gardée dans un élément `sr-only` plutôt que dans un `aria-label` sur un `span` (mal pris en charge sans rôle), et sans `aria-live` (pas d'annonce toutes les 8 s).
+- Jauge élargie à 240 px, au lieu d'une largeur automatique qui étalait l'état émoussé jusqu'à 406 px sur ordinateur.
+
+### Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire.
+
+### Reste à faire
+
+Recette du propriétaire, puis clôture du ticket.
