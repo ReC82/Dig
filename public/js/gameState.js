@@ -146,6 +146,7 @@ const GameState = {
     maxDepth:       0,     // profondeur maximale atteinte pendant la saison
     manualBlocks:   0,     // blocs détruits manuellement (hors autodig) pendant la saison
     handFinalBlocks: 0,    // blocs achevés par un coup manuel (jamais par l'Auto-Dig, même mixtes) — œufs fossilisés #135
+    handFinalByType: {},   // { idBloc: n } blocs NATURELS (ni rune ni bombe) achevés par un coup manuel — matériau ciblé des œufs #153
     autoBlocks:     0,     // blocs détruits par l'autodig pendant la saison
     manualClicks:   0,     // total de clics sur le bloc (y compris sans destruction)
     suspiciousScore: 0,     // cumul de clics suspects détectés par l'anti-autoclicker

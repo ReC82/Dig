@@ -4585,7 +4585,7 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.damage          = 1;
   GameState.upgrades         = { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
   GameState.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
-  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
+  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
   _clickTimestamps.length   = 0;   // reset du buffer d'intervalles
   _clickLog.length          = 0;   // reset du buffer CPS
   // Recalcule damage = pickaxeLevel (1) + relicBonuses.damageFlat (permanent)
@@ -8349,9 +8349,16 @@ function onBlockHit(cx, cy, ev) {
   }
   renderCharges();
 
+  // Œufs fossilisés (#153) : matériau NATUREL du bloc achevé à la main — un bloc transmuté par une rune (#144) n'y entre jamais
+  const handNatural = destroyed && !suspicious && !(Blocks.current.runeId || (Blocks.current.nature && Blocks.current.nature !== Blocks.current.type))
+    ? Blocks.idOf(Blocks.natureOf(Blocks.current)) : null;
   if (destroyed) handleBlockDestroyed(cx, cy, { isManual: !suspicious, isSuspicious: suspicious });
   // Œufs fossilisés (#135, 17/12) : bloc achevé par un COUP MANUEL non suspect (jamais un bloc mixte fini par l'Auto-Dig)
   if (destroyed && !suspicious) GameState.seasonStats.handFinalBlocks = (GameState.seasonStats.handFinalBlocks || 0) + 1;
+  if (handNatural) {
+    const byType = GameState.seasonStats.handFinalByType || (GameState.seasonStats.handFinalByType = {});
+    byType[handNatural] = (byType[handNatural] || 0) + 1;
+  }
 
   renderBlock();
   renderStats();

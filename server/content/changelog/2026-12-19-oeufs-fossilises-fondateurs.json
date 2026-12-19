@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-19-oeufs-fossilises-fondateurs",
+  "ticket": 153,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "link": "collection",
+  "audience": "registered",
+  "replacesSoon": "oeufs-creatures",
+  "titles": {
+    "fr": "Chasse aux œufs fossilisés : 20 œufs de Lithor à découvrir",
+    "en": "Fossil egg hunt: 20 Lithor eggs to discover",
+    "nl": "Jacht op fossiele eieren: 20 Lithor-eieren te ontdekken",
+    "es": "Caza de huevos fósiles: 20 huevos de Lithor por descubrir"
+  },
+  "summaries": {
+    "fr": "Sous 250 m, un diamant cassé à la main peut cacher l'un des 20 œufs numérotés de l'Édition fondatrice, un seul par joueur. Ni l'Auto-Dig, ni les bombes, ni les runes ne comptent. Ton œuf se range dans Collection → Inventaire → Objets spéciaux.",
+    "en": "Below 250 m, a diamond broken by hand may hide one of the 20 numbered eggs of the Founding edition, one per player. Auto-Dig, bombs and runes never count. Your egg is stored in Collection → Inventory → Special items.",
+    "nl": "Onder 250 m kan een met de hand gebroken diamant een van de 20 genummerde eieren van de Stichtingseditie verbergen, één per speler. Auto-Dig, bommen en runen tellen nooit mee. Je ei komt in Collectie → Inventaris → Speciale voorwerpen.",
+    "es": "Por debajo de 250 m, un diamante roto a mano puede esconder uno de los 20 huevos numerados de la Edición fundadora, uno por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan. Tu huevo se guarda en Colección → Inventario → Objetos especiales."
+  }
+}

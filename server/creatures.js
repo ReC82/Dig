@@ -59,10 +59,43 @@ const N = (fr, en, nl, es) => ({ fr, en, nl, es });
 const DEFAULT_SETTINGS = {
   // audience 'registered' : tous les comptes inscrits (décision du 17/12 16:27 — « pas lody-only ») ; 'preview' : seulement
   // les comptes ouverts par le drapeau `creatures`. epoch : incrémenté à chaque activation (curseurs remis à zéro, aucun rétro-drop).
-  drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', audience: 'registered', epoch: 0 },
+  // materialId (#153) : matériau naturel ciblé — seul un bloc de ce matériau (nature tirée, jamais transmuté par une rune ni
+  // détruit par une bombe) achevé d'un coup manuel peut cacher un œuf ; chancePerMillion devient alors la chance PAR bloc
+  // de ce matériau. null = tous les blocs éligibles (comportement #135).
+  drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', audience: 'registered', epoch: 0, materialId: null },
   incubation: { durationHours: 168, fuelItem: 'charbon', fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50, sandboxTimeScale: 24 },
 };
 const AUDIENCES = ['registered', 'preview'];
+
+/**
+ * Talents de Lithor (#153, GO du propriétaire du 19/12 12:34 et 12:36) — DONNÉES PRÉPARÉES, aucun effet avant l'éclosion :
+ *  - production : sécrétion d'« ambre lithique », ressource EXCLUSIVE persistante (catalogue générique des ressources #142,
+ *    source « creatures ») destinée à de futures recettes (runes, potions) ; aucune recette ni aucun rendement définitif ;
+ *    production effective seulement après éclosion ET une interface dédiée (moteur de production : lot créatures #135) ;
+ *  - minage : +1 dégât ADDITIF par coup MANUEL sur un seul matériau (Pierre, réglable dans le catalogue), après éclosion ;
+ *    jamais multiplié par les autres bonus, coup émoussé de la pioche (#71/#145) respecté ; aucun bonus PvP ni classement.
+ * `active: false` tant que le moteur n'est pas branché (aucune créature réelle n'a éclos aujourd'hui).
+ */
+const LITHOR_TALENTS = {
+  production: { id: 'secretion_ambre', active: false, resourceId: 'ambre_lithique',
+    names: N('Sécrétion d\'ambre', 'Amber secretion', 'Barnsteenafscheiding', 'Secreción de ámbar'),
+    descriptions: N('Une fois éclos, Lithor sécrète lentement par les cristaux de son dos une résine minérale qui durcit en ambre lithique.',
+      'Once hatched, Lithor slowly secretes a mineral resin through the crystals on its back, which hardens into lithic amber.',
+      'Eenmaal uitgekomen scheidt Lithor via de kristallen op zijn rug langzaam een minerale hars af die uithardt tot lithisch barnsteen.',
+      'Una vez nacido, Lithor segrega lentamente por los cristales de su lomo una resina mineral que se endurece en ámbar lítico.'),
+    resource: { id: 'ambre_lithique', icon: '🟠', rarity: 'legendaire', color: '#e0a030',
+      names: N('Ambre lithique', 'Lithic amber', 'Lithisch barnsteen', 'Ámbar lítico'),
+      descriptions: N('Résine minérale sécrétée par Lithor, tiède et lumineuse. Les anciens mineurs s\'en servaient pour graver des runes et préparer des élixirs.',
+        'Mineral resin secreted by Lithor, warm and glowing. Ancient miners used it to engrave runes and brew elixirs.',
+        'Minerale hars van Lithor, lauw en lichtgevend. Oude mijnwerkers graveerden er runen mee en brouwden er elixirs van.',
+        'Resina mineral segregada por Lithor, tibia y luminosa. Los antiguos mineros la usaban para grabar runas y preparar elixires.') } },
+  mining: { id: 'affinite_pierre', active: false, materialId: 'pierre', flatDamage: 1, manualOnly: true,
+    names: N('Affinité minérale', 'Mineral affinity', 'Minerale affiniteit', 'Afinidad mineral'),
+    descriptions: N('Une fois éclos, Lithor t\'aide à fendre la pierre : +1 dégât par coup manuel sur ce matériau.',
+      'Once hatched, Lithor helps you split stone: +1 damage per manual hit on this material.',
+      'Eenmaal uitgekomen helpt Lithor je steen te splijten: +1 schade per handmatige slag op dit materiaal.',
+      'Una vez nacido, Lithor te ayuda a partir la piedra: +1 de daño por golpe manual en este material.') },
+};
 
 /**
  * Espèces. Lithor (proposition du propriétaire du 17/12 16:27) : espèce de l'Édition fondatrice, catalogue en BROUILLON
@@ -95,7 +128,8 @@ const DEFAULT_SPECIES = [
         { id: 'coeur_ambre', names: N('Cœur d\'ambre', 'Amber heart', 'Barnstenen hart', 'Corazón de ámbar') },
       ],
     },
-    variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }] },
+    variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }],
+    talents: LITHOR_TALENTS },
   { id: 'ambrelin', rarity: 'legendaire', icon: '🦎', color: '#d98a1f', status: 'hidden',
     names: N('Ambrelin', 'Ambrelin', 'Ambrelin', 'Ambrelín'),
     descriptions: N('Petite créature des temps anciens, endormie dans l\'ambre depuis des millénaires.',
@@ -131,8 +165,26 @@ const DEFAULT_EDITIONS = [
 const OWNER_DECISIONS = [
   { id: 'issue135-creatures-private-owner-2026-12-17',
     note: 'GO du propriétaire du 17/12/2026 (#135) : recette isolée avec données synthétiques (bac à sable du compte propriétaire), drop réel OFF jusqu\'à l\'arbitrage plafond/probabilité et la validation des visuels' },
+  { id: 'issue153-founding-eggs-open-2026-12-19', kind: 'founding153' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
+
+/**
+ * #153 — ouverture de la découverte de l'Édition fondatrice (GO du propriétaire du 19/12 12:25, compléments 12:34 et 12:36) :
+ * 20 œufs disponibles par le minage MANUEL (remplace 10/4/3/3 pour cette édition uniquement, seulement si aucun œuf n'a été
+ * attribué), seuil 250 m inclus, max 1 par joueur, matériau ciblé `diamant` (audit 19/12 : gemme légendaire naturelle la plus
+ * rare disponible dès 250 m), chance 10 % par diamant éligible, fiche Lithor publiée avec ses deux visuels définitifs
+ * (atelier d'icônes, une image par appel, créature puis œuf), talents préparés (inactifs avant éclosion).
+ * Appliquée UNE fois au démarrage (admin_config_decisions) ; jamais rejouée après un OFF du panel.
+ */
+const FOUNDING_153 = {
+  id: 'issue153-founding-eggs-open-2026-12-19',
+  note: 'GO du propriétaire du 19/12/2026 (#153) : découverte de l\'Édition fondatrice ouverte avant S52 — 20 œufs minage, 1 par joueur, 250 m, diamant, 10 %',
+  editionId: 'fondatrice', speciesId: 'lithor', cap: 20, channels: { mining: 20, ranking: 0, vip: 0, event: 0, admin: 0 },
+  drop: { materialId: 'diamant', chancePerMillion: 100_000, maxPerPlayerPerEdition: 1, audience: 'registered' },
+  visuals: { dir: 'art/creatures/lithor', creature: { target: 'creature:lithor', sha: 'f7b646c48b54d846', file: 'creature-f7b646c48b54d846.webp' },
+    egg: { target: 'creature:lithor/oeuf', sha: 'b1210bef9741a00b', file: 'oeuf-b1210bef9741a00b.webp' } },
+};
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
@@ -294,6 +346,10 @@ function init() {
   addCol('creature_cursors', 'season_id', 'INTEGER');
   addCol('creature_cursors', 'epoch', 'INTEGER');                          // activation du drop à laquelle le curseur appartient
   addCol('creature_eggs', 'seen_at', 'TEXT');                              // fenêtre de découverte vue par le joueur
+  // #153 (19/12) : matériau ciblé — curseurs par matériau (coups finaux manuels du client, blocs validés du serveur)
+  addCol('creature_cursors', 'mat_id', 'TEXT');
+  addCol('creature_cursors', 'last_mat_hand', 'INTEGER');
+  addCol('creature_cursors', 'last_mat_valid', 'INTEGER');
   conn().prepare('INSERT OR IGNORE INTO creature_settings (id, data, updated_by) VALUES (1, ?, ?)').run(JSON.stringify(DEFAULT_SETTINGS), 'réglages initiaux #135');
   const insS = conn().prepare(`INSERT OR IGNORE INTO creature_species (id, status, rarity, icon, color, names, descriptions, def, briefs, updated_by)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'espèce initiale #135')`);
@@ -307,6 +363,7 @@ function init() {
     for (const ch of CHANNELS) insC.run(e.id, ch, e.channels[ch] ?? 0);
   }
   _applyEditionProposal();
+  try { monuments.registerResourceSource('creatures', talentResources); } catch (_) { /* déjà enregistrée */ }
   previews.registerSandboxHook(KEY, { count: uid => _sandboxRows(uid, 'count'), reset: uid => _sandboxRows(uid, 'delete') });
   try { require('./village').registerKindGate('incubator', uid => realAccess(uid)); } catch (_) { /* village absent (bases de test partielles) */ }
   // Texte de l'incubateur du village : « Bientôt. » remplacé une fois, seulement s'il n'a jamais été modifié dans le panel
@@ -362,6 +419,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
   const out = [];
   for (const d of list) {
+    if (d.kind === 'founding153') {
+      try { const r = applyFoundingOpening(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     try {
       const r = db.runTransaction(() => {
         if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
@@ -383,6 +445,102 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     }
   }
   return out;
+}
+
+/**
+ * Visuels définitifs de Lithor (#153) : importés dans l'atelier d'icônes (ajout seul : asset, appel facturé, événements
+ * « generated / validated / applied ») depuis les fichiers versionnés, puis appliqués à la fiche si elle n'a pas déjà son image.
+ * Rend { creature, egg } (URL de la fiche, ou null si le fichier ou l'atelier manque).
+ */
+function _importFoundingVisuals(cfg = FOUNDING_153) {
+  const fs = require('fs'), path = require('path');
+  const root = path.join(__dirname, '..');
+  let prov = null;
+  try { prov = JSON.parse(fs.readFileSync(path.join(root, cfg.visuals.dir, 'provenance.json'), 'utf8')); } catch (_) { prov = null; }
+  const out = {};
+  for (const which of ['creature', 'egg']) {
+    const v = cfg.visuals[which];
+    let bytes = null;
+    try { bytes = fs.readFileSync(path.join(root, cfg.visuals.dir, v.file)); } catch (_) { bytes = null; }
+    if (!bytes || crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16) !== v.sha) { out[which] = null; continue; }
+    try {
+      const meta = prov?.assets?.[which]?.meta ?? { kind: 'creature', ticket: 153 };
+      const ins = conn().prepare('INSERT OR IGNORE INTO icon_studio_assets (sha, target, source, mime, bytes, meta) VALUES (?, ?, ?, ?, ?, ?)')
+        .run(v.sha, v.target, 'ai', 'image/webp', bytes, JSON.stringify({ ...meta, importedBy: cfg.id }));
+      if (ins.changes === 1) {
+        const call = (prov?.calls ?? []).find(x => x.target === v.target);
+        if (call) {
+          conn().prepare('INSERT INTO icon_studio_calls (target, model, ok, error, cost_usd, cost_basis, duration_ms, usage) VALUES (?, ?, 1, NULL, ?, ?, ?, ?)')
+            .run(v.target, call.model ?? null, Number(call.cost_usd) || 0, call.cost_basis ?? null, call.duration_ms ?? null, call.usage ? JSON.stringify(call.usage) : null);
+        }
+        const ev = conn().prepare('INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES (?, ?, ?, ?)');
+        ev.run(v.target, 'generated', v.sha, JSON.stringify({ costUsd: call?.cost_usd ?? null, decision: cfg.id }));
+        ev.run(v.target, 'validated', v.sha, JSON.stringify({ decision: cfg.id }));
+      }
+    } catch (_) { out[which] = null; continue; }   // atelier absent (base de test partielle) : visuels provisoires
+    const url = `/media/icons/${v.sha}.webp`;
+    const sp = _species(cfg.speciesId);
+    if (!(which === 'egg' ? sp?.eggImage : sp?.image)) {
+      setSpeciesImage(cfg.speciesId, which, url, { actor: `décision ${cfg.id}` });
+      conn().prepare('INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES (?, ?, ?, ?)').run(v.target, 'applied', v.sha, JSON.stringify({ before: null, after: url, decision: cfg.id }));
+    }
+    const now = _species(cfg.speciesId);
+    out[which] = which === 'egg' ? now.eggImage : now.image;
+  }
+  return out;
+}
+
+/**
+ * Applique UNE fois l'ouverture #153 (voir FOUNDING_153). Chaque étape respecte l'existant : quotas remplacés seulement si
+ * aucun œuf réel de l'édition n'existe ; talents ajoutés seulement s'ils manquent ; fiche publiée seulement si elle est encore
+ * en brouillon ; édition activée seulement depuis le brouillon ; drop activé seulement s'il n'a jamais été activé (epoch 0) —
+ * un OFF du panel n'est jamais rejoué.
+ */
+function applyFoundingOpening(d = { id: FOUNDING_153.id }, cfg = FOUNDING_153) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`;
+    const opt = { actor };
+    const done = {};
+    const before = settings().drop;
+    const realEggs = c.prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ?").get(cfg.editionId).n;
+    let e = _edition(cfg.editionId);
+    if (!e) throw new Error(`édition ${cfg.editionId} absente`);
+    // 1. Quotas : 20 minage — seulement si aucune attribution réelle n'existe (vérifiée ici, dans la transaction)
+    if (realEggs === 0 && e.issued === 0) { saveEdition(cfg.editionId, { cap: cfg.cap, channels: cfg.channels, note: cfg.note }, opt); done.quotas = cfg.channels; }
+    else done.quotas = `inchangés (${Math.max(realEggs, e.issued)} œuf(s) réel(s) déjà attribué(s))`;
+    // 2. Talents de Lithor (données préparées, inactives avant éclosion) si la fiche n'en a pas
+    let sp = _species(cfg.speciesId);
+    if (!sp) throw new Error(`espèce ${cfg.speciesId} absente`);
+    if (!sp.talents) {
+      c.prepare(`UPDATE creature_species SET def = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?`).run(JSON.stringify(_speciesDef({ ...sp, talents: LITHOR_TALENTS })), actor, sp.id);
+      _audit('species_update', { id: sp.id, talents: LITHOR_TALENTS, reason: 'talents préparés #153 (inactifs avant éclosion)' }, actor);
+      done.talents = 'préparés (inactifs)';
+    }
+    // 3. Visuels définitifs + publication de la fiche
+    done.visuals = _importFoundingVisuals(cfg);
+    sp = _species(cfg.speciesId);
+    if (sp.catalogStatus !== 'published') {
+      const provisional = !sp.image || !sp.eggImage;
+      publishSpecies(sp.id, { go: 'GO', note: cfg.note, provisionalVisuals: provisional }, opt);
+      done.species = provisional ? 'publiée (visuels provisoires)' : 'publiée (visuels définitifs)';
+    } else done.species = 'déjà publiée';
+    // 4. Édition active (depuis le brouillon seulement)
+    e = _edition(cfg.editionId);
+    if (e.status === 'draft') { saveEdition(cfg.editionId, { status: 'active', go: 'GO', note: cfg.note }, opt); done.edition = 'active'; }
+    else done.edition = `inchangée (${e.status})`;
+    // 5. Drop réel : seulement s'il n'a jamais été activé (un OFF du panel n'est jamais rejoué)
+    if (!before.enabled && !(Number(before.epoch) > 0) && _edition(cfg.editionId).status === 'active') {
+      updateSettings({ drop: { ...cfg.drop, editionId: cfg.editionId, enabled: true }, go: 'GO', note: cfg.note }, opt);
+      done.drop = { enabled: true, ...cfg.drop };
+    } else done.drop = `inchangé (enabled=${before.enabled}, epoch=${before.epoch})`;
+    _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_founding_drop', JSON.stringify({ drop: before }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
 }
 
 // ── Réglages, espèces, éditions ─────────────────────────────────────────────────
@@ -430,7 +588,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   }
   if (drp !== undefined) {
     if (!drp || typeof drp !== 'object') throw new CreatureError(400, 'Drop : réglages invalides.', 'bad_setting');
-    num(next.drop, 'chancePerMillion', drp, 0, 100_000);
+    num(next.drop, 'chancePerMillion', drp, 0, 1_000_000);
     num(next.drop, 'maxPerPlayerPerEdition', drp, 0, 100);
     if (drp.editionId !== undefined) {
       if (!_edition(drp.editionId)) throw new CreatureError(400, 'Édition inconnue.', 'bad_edition');
@@ -439,6 +597,11 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (drp.audience !== undefined) {
       if (!AUDIENCES.includes(drp.audience)) throw new CreatureError(400, 'Public du drop : registered ou preview.', 'bad_setting');
       next.drop.audience = drp.audience;
+    }
+    if (drp.materialId !== undefined) {
+      const m = drp.materialId == null || drp.materialId === '' ? null : String(drp.materialId);
+      if (m !== null && !monuments.materials().has(m)) throw new CreatureError(400, 'Matériau ciblé : un matériau naturel publié du catalogue (ou vide = tous).', 'bad_material');
+      next.drop.materialId = m;
     }
     if (drp.enabled !== undefined) next.drop.enabled = drp.enabled === true;
   }
@@ -468,18 +631,18 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 }
 
 function _speciesDef(s) {
-  return { stats: s.stats, variancePct: s.variancePct, staminaMax: s.staminaMax, skills: s.skills, variants: s.variants };
+  return { stats: s.stats, variancePct: s.variancePct, staminaMax: s.staminaMax, skills: s.skills, variants: s.variants, ...(s.talents ? { talents: s.talents } : {}) };
 }
 function _speciesRow(r) {
   const d = _json(r.def, {});
   return { id: r.id, status: r.status, rarity: r.rarity, icon: r.icon, color: r.color, image: r.image, eggImage: r.egg_image ?? null,
     names: _json(r.names, {}), descriptions: _json(r.descriptions, {}), briefs: _json(r.briefs, {}),
-    stats: d.stats ?? {}, variancePct: d.variancePct ?? 0, staminaMax: d.staminaMax ?? 100, skills: d.skills ?? { active: [], passive: [] }, variants: d.variants ?? [],
+    stats: d.stats ?? {}, variancePct: d.variancePct ?? 0, staminaMax: d.staminaMax ?? 100, skills: d.skills ?? { active: [], passive: [] }, variants: d.variants ?? [], talents: d.talents ?? null,
     catalogStatus: r.catalog_status === 'published' ? 'published' : 'draft', published: _json(r.published, null), publishedAt: r.published_at ?? null, publishedBy: r.published_by ?? null,
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
 /** Champs de la fiche montrés aux joueurs : figés à la publication (le brouillon peut évoluer sans rien changer en jeu). */
-const PUBLIC_FIELDS = ['names', 'descriptions', 'rarity', 'icon', 'color', 'image', 'eggImage'];
+const PUBLIC_FIELDS = ['names', 'descriptions', 'rarity', 'icon', 'color', 'image', 'eggImage', 'talents'];
 const _publicSnapshot = sp => Object.fromEntries(PUBLIC_FIELDS.map(k => [k, sp[k] ?? null]));
 function species() { return conn().prepare('SELECT * FROM creature_species ORDER BY id').all().map(_speciesRow); }
 const _species = id => { const r = conn().prepare('SELECT * FROM creature_species WHERE id = ?').get(String(id ?? '')); return r ? _speciesRow(r) : null; };
@@ -490,6 +653,69 @@ function _texts(o, max, label, { required = false } = {}) {
   for (const l of LANGS) { const s = String(src[l] ?? '').trim(); if (s.length > max) throw new CreatureError(400, `${label}.${l} trop long.`, 'bad_text'); if (s) t[l] = s; }
   if (required && !t.fr) throw new CreatureError(400, `${label} : français obligatoire.`, 'bad_text');
   return t;
+}
+
+/**
+ * Talents (#153) : production (ressource exclusive) et bonus de minage ciblé. Seuls les champs réglables du catalogue sont
+ * acceptés ; le bonus de minage reste ADDITIF (+0 à +5 par coup, un seul matériau naturel publié) et manuel ; `active`
+ * ne peut pas être forcé à true depuis le panel tant que le moteur n'est pas branché (lot créatures #135).
+ */
+function _checkTalents(input, old) {
+  if (input === null) return null;
+  if (typeof input !== 'object' || Array.isArray(input)) throw new CreatureError(400, 'Talents : objet attendu.', 'bad_talents');
+  const out = old ? structuredClone(old) : {};
+  if (input.mining !== undefined) {
+    const m = input.mining;
+    if (m === null) delete out.mining;
+    else {
+      if (typeof m !== 'object') throw new CreatureError(400, 'Talent de minage invalide.', 'bad_talents');
+      const t = { ...(out.mining ?? { id: 'affinite', names: {}, descriptions: {} }) };
+      if (m.materialId !== undefined) {
+        if (!monuments.materials().has(String(m.materialId))) throw new CreatureError(400, 'Talent de minage : matériau naturel publié du catalogue.', 'bad_material');
+        t.materialId = String(m.materialId);
+      }
+      if (m.flatDamage !== undefined) {
+        const n = Number(m.flatDamage);
+        if (!Number.isSafeInteger(n) || n < 0 || n > 5) throw new CreatureError(400, 'Talent de minage : dégât additif entier 0–5.', 'bad_talents');
+        t.flatDamage = n;
+      }
+      if (m.names !== undefined) t.names = _texts(m.names, 40, 'Talent de minage', { required: true });
+      if (m.descriptions !== undefined) t.descriptions = _texts(m.descriptions, 280, 'Talent de minage');
+      t.manualOnly = true; t.active = false;
+      if (!t.materialId) throw new CreatureError(400, 'Talent de minage : matériau obligatoire.', 'bad_material');
+      out.mining = t;
+    }
+  }
+  if (input.production !== undefined) {
+    const p = input.production;
+    if (p === null) delete out.production;
+    else {
+      if (typeof p !== 'object' || !out.production) throw new CreatureError(400, 'Talent de production : seuls les textes sont réglables.', 'bad_talents');
+      const t = { ...out.production };
+      if (p.names !== undefined) t.names = _texts(p.names, 40, 'Talent de production', { required: true });
+      if (p.descriptions !== undefined) t.descriptions = _texts(p.descriptions, 280, 'Talent de production');
+      t.active = false;
+      out.production = t;
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** Bonus de minage d'une espèce pour un bloc (pur, prêt pour le moteur #135) : +flatDamage additif, coup manuel, matériau ciblé. */
+function miningTalentBonus(talents, { blockId, manual = true, hatched = false } = {}) {
+  const m = talents?.mining;
+  if (!m || !hatched || !manual || !m.materialId || blockId !== m.materialId) return 0;
+  return Math.max(0, Math.min(5, Math.floor(Number(m.flatDamage) || 0)));
+}
+
+/** Ressources exclusives des créatures (source « creatures » du catalogue générique #142) : fiches PUBLIÉES seulement. */
+function talentResources() {
+  const out = [];
+  for (const sp of species()) {
+    const r = sp.catalogStatus === 'published' ? sp.published?.talents?.production?.resource : null;
+    if (r?.id) out.push({ id: r.id, names: r.names, category: 'creature', rarity: r.rarity ?? null, icon: r.icon ?? null, color: r.color ?? null });
+  }
+  return out;
 }
 
 /** Pool validé d'une espèce (stats, compétences, variantes) : contrôlé ici, jamais généré par IA. */
@@ -553,6 +779,7 @@ function saveSpecies(id, input = {}, { actor = 'admin' } = {}) {
     });
     if (!v.variants.some(x => x.weight > 0)) throw new CreatureError(400, 'Variantes : au moins un poids > 0.', 'bad_variants');
   }
+  if (input.talents !== undefined) v.talents = _checkTalents(input.talents, old?.talents ?? null);
   return db.runTransaction(() => {
     conn().prepare(`INSERT INTO creature_species (id, status, rarity, icon, color, image, names, descriptions, def, briefs, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET status = excluded.status, rarity = excluded.rarity, icon = excluded.icon, color = excluded.color, names = excluded.names,
@@ -853,6 +1080,34 @@ function viewAccess(userId) {
  * (eligibleBlocks). Rien tant que le drop réel n'est pas publié (GO) ; curseur posé au premier passage de chaque
  * activation (aucune rétro-attribution, y compris pour un joueur déjà au-delà du palier). Renvoie l'œuf trouvé ou null.
  */
+/** Blocs d'un matériau VALIDÉS par le serveur (badges #38 : écart borné par les mètres retenus, type publié et profondeur atteinte). */
+function _validatedOf(userId, materialId) {
+  try { return Math.max(0, conn().prepare('SELECT value FROM badge_player_stats WHERE user_id = ? AND stat = ?').get(userId, `blocks:${materialId}`)?.value ?? 0); }
+  catch (_) { return 0; }
+}
+/** Compteur client par matériau (blocs NATURELS finis d'un coup manuel, ni rune ni bombe) → entier ≥ 0, ou null. */
+function _handOf(seasonStats, materialId) {
+  const m = seasonStats?.handFinalByType;
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+  return _count(m[materialId]);
+}
+
+/**
+ * Blocs ÉLIGIBLES d'un matériau ciblé (#153) : parmi les blocs éligibles (eligibleBlocks : manuels validés, finis à la main,
+ * au-delà du palier), seulement ceux du matériau — bornés à la fois par le compteur du client (blocs NATURELS de ce matériau
+ * finis d'un coup manuel : un bloc transmuté par une rune ou détruit par une bombe n'y entre jamais) et par les blocs de ce
+ * matériau validés par le serveur (badges #38). Le plus petit des trois l'emporte.
+ */
+function eligibleMaterialBlocks({ eligible, matHandDelta, matValidDelta }) {
+  return Math.max(0, Math.min(eligible, matHandDelta, matValidDelta));
+}
+
+/**
+ * Après chaque sauvegarde acceptée (classement synchronisé) : tirage serveur sur les NOUVEAUX blocs éligibles
+ * (eligibleBlocks ; avec un matériau ciblé #153 : eligibleMaterialBlocks). Rien tant que le drop réel n'est pas publié
+ * (GO) ; curseur posé au premier passage de chaque activation (aucune rétro-attribution, y compris pour un joueur déjà
+ * au-delà du palier). Quota, plafond et limite par joueur vérifiés DANS la transaction (atomique). Renvoie l'œuf ou null.
+ */
 function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Math.random } = {}) {
   const s = settings().drop;
   if (!s.enabled || !(s.chancePerMillion > 0) || !dropAudience(userId, s)) return null;
@@ -863,19 +1118,30 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const manual = _manualValidated(userId);
     const hand = _count(seasonStats?.handFinalBlocks);
     const depth = _validatedDepth(userId, season);
+    const mat = s.materialId || null;
+    const matHand = mat ? _handOf(seasonStats, mat) : null;
+    const matValid = mat ? _validatedOf(userId, mat) : null;
     const cur = conn().prepare('SELECT * FROM creature_cursors WHERE user_id = ?').get(userId);
-    conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch) VALUES (?, ?, ?, ?, ?, ?)
+    conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch, mat_id, last_mat_hand, last_mat_valid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET last_manual = excluded.last_manual, last_hand = excluded.last_hand, last_depth = excluded.last_depth,
-        season_id = excluded.season_id, epoch = excluded.epoch, updated_at = datetime('now')`).run(userId, manual, hand, depth, season, s.epoch);
+        season_id = excluded.season_id, epoch = excluded.epoch, mat_id = excluded.mat_id, last_mat_hand = excluded.last_mat_hand,
+        last_mat_valid = excluded.last_mat_valid, updated_at = datetime('now')`).run(userId, manual, hand, depth, season, s.epoch, mat, matHand, matValid);
     if (!cur || cur.epoch !== s.epoch) return null;                         // premier passage de cette activation : aucun rétro-drop
+    if (mat && cur.mat_id !== mat) return null;                             // matériau changé : nouveau point de départ
     const sameSeason = cur.season_id === season;
     const manualDelta = manual - cur.last_manual;
     if (manualDelta <= 0 || manualDelta > MAX_BLOCKS_PER_SAVE) return null;
     // Compteur de coups finaux manuels (saison) : nouvelle saison → compté depuis 0 ; recul (autre appareil) → rien
-    const handDelta = hand == null ? 0 : sameSeason ? (cur.last_hand != null && hand >= cur.last_hand ? hand - cur.last_hand : 0) : hand;
+    const seasonDelta = (now, last) => now == null ? 0 : sameSeason ? (last != null && now >= last ? now - last : 0) : now;
+    const handDelta = seasonDelta(hand, cur.last_hand);
     const depthBefore = sameSeason ? (cur.last_depth ?? depth) : 0;
     const e = _edition(s.editionId);
-    const n = eligibleBlocks({ manualDelta, handDelta, depthBefore, depthNow: depth, minDepth: e.minDepth });
+    let n = eligibleBlocks({ manualDelta, handDelta, depthBefore, depthNow: depth, minDepth: e.minDepth });
+    if (mat) {
+      // Blocs validés du matériau : compteur de toutes saisons (badges) ; recul impossible → 0
+      const matValidDelta = cur.last_mat_valid != null && matValid >= cur.last_mat_valid ? matValid - cur.last_mat_valid : 0;
+      n = eligibleMaterialBlocks({ eligible: n, matHandDelta: seasonDelta(matHand, cur.last_mat_hand), matValidDelta });
+    }
     if (n <= 0) return null;
     if (_antibotHold(userId, nowMs)) return null;
     if (e.channels.mining.issued >= e.channels.mining.quota) return null;
@@ -886,7 +1152,7 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const p = 1 - Math.pow(1 - s.chancePerMillion / 1_000_000, n);
     if (rand() >= p) return null;
     const egg = mintEgg({ scope: 'real', userId, editionId: e.id, channel: 'mining',
-      provenance: { source: 'mining', manualBlocks: manual, eligibleBlocks: n, depth, minDepth: e.minDepth, seasonId: season, at: new Date(nowMs).toISOString() } });
+      provenance: { source: 'mining', manualBlocks: manual, eligibleBlocks: n, depth, minDepth: e.minDepth, seasonId: season, ...(mat ? { materialId: mat } : {}), at: new Date(nowMs).toISOString() } });
     return egg ? { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: e.cap } : null;
   });
 }
@@ -1119,7 +1385,8 @@ function _speciesPublic(sp, scope) {
   if (!sp) return null;
   const pub = scope === 'real' ? sp.published : null;
   const f = pub ?? (scope === 'real' ? { names: sp.names, descriptions: sp.descriptions, rarity: sp.rarity, icon: sp.icon, color: sp.color, image: null, eggImage: null } : _publicSnapshot(sp));
-  return { id: sp.id, names: f.names ?? {}, descriptions: f.descriptions ?? {}, rarity: f.rarity, icon: f.icon || '🦎', color: f.color, image: f.image ?? null, eggImage: f.eggImage ?? null };
+  return { id: sp.id, names: f.names ?? {}, descriptions: f.descriptions ?? {}, rarity: f.rarity, icon: f.icon || '🦎', color: f.color, image: f.image ?? null, eggImage: f.eggImage ?? null,
+    talents: f.talents ?? null };
 }
 
 function playerView(userId, { nowMs = Date.now() } = {}) {
@@ -1149,7 +1416,15 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     .map(r => ({ kind: r.kind, eggUuid: r.egg_uuid, at: r.created_at, payload: _json(r.payload, null) }));
   return {
     scope, sandbox: scope === 'sandbox', nowMs, incubation: va.incubation,
-    discovery: { live: !!(drop.enabled && dropAudience(userId, drop)), minDepth: _edition(drop.editionId)?.minDepth ?? 0 },
+    discovery: (() => {
+      const de = _edition(drop.editionId);
+      const m = drop.materialId ? monuments.materials().get(drop.materialId) : null;
+      // Règle publique de la chasse (#153) : palier, matériau ciblé, œufs restants du minage, limite par joueur — jamais la probabilité
+      return { live: !!(drop.enabled && dropAudience(userId, drop) && de?.status === 'active'), minDepth: de?.minDepth ?? 0,
+        materialId: drop.materialId || null, materialNames: m?.names ?? null, materialIcon: m?.icon ?? null,
+        edition: de ? { names: de.names, cap: de.cap, remaining: Math.max(0, (de.channels.mining?.quota ?? 0) - (de.channels.mining?.issued ?? 0)) } : null,
+        perPlayer: drop.maxPerPlayerPerEdition };
+    })(),
     rules: { durationHours: s.durationHours, fuelItem: s.fuelItem, fuelPerHour: s.fuelPerHour, reserveMax: s.reserveMax, careIntervalHours: s.careIntervalHours,
       careExpired: s.careExpired, slowPct: s.slowPct, timeScale: scope === 'sandbox' ? s.sandboxTimeScale : 1 },
     fuelStock: _fuelStock(scope, userId, s.fuelItem),
@@ -1239,6 +1514,7 @@ function adminView() {
 }
 
 module.exports = {
+  eligibleMaterialBlocks, miningTalentBonus, talentResources, applyFoundingOpening, FOUNDING_153,
   KEY, CHANNELS, DEFAULT_SETTINGS, DEFAULT_SPECIES, DEFAULT_EDITIONS, OWNER_DECISIONS, CreatureError,
   init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
   viewAccess, dropAudience, eligibleBlocks, markSeen, AUDIENCES,

@@ -15,6 +15,8 @@ const DigCreatures = (() => {
       tab_special: '🥚 Objets spéciaux', tab_creatures: '🦎 Créatures', sandbox: 'Avant-première : œufs et charbon de TEST, horloge accélérée (×{k}). Rien ne touche ta vraie partie.',
       egg: 'Œuf fossilisé', serial: 'n° {n} / {c}', serial_test: 'n° {n} (TEST)', found: 'Trouvé le {d}', edition: '{e}',
       no_special: 'Aucun objet spécial pour l\'instant. Les œufs fossilisés sont extrêmement rares : continue de miner !',
+      talent_soon: 'bientôt actif',
+      hunt: 'Sous {d} m, un bloc de {m} cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
       no_creatures: 'Aucune créature pour l\'instant. Fais éclore un œuf fossilisé dans ton incubateur.',
       st_stored: 'Conservé dans ton inventaire', incubate: '🪺 Mettre en incubation', need_incubator: 'Construis d\'abord un incubateur dans 🏡 Mon village (après la maison).',
       incubator_busy: 'Ton incubateur est occupé par un autre œuf.',
@@ -38,6 +40,8 @@ const DigCreatures = (() => {
       tab_special: '🥚 Special items', tab_creatures: '🦎 Creatures', sandbox: 'Preview: TEST eggs and coal, accelerated clock (×{k}). Nothing touches your real game.',
       egg: 'Fossil egg', serial: 'No. {n} / {c}', serial_test: 'No. {n} (TEST)', found: 'Found on {d}', edition: '{e}',
       no_special: 'No special items yet. Fossil eggs are extremely rare: keep digging!',
+      talent_soon: 'active soon',
+      hunt: 'Below {d} m, a {m} block broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
       no_creatures: 'No creatures yet. Hatch a fossil egg in your incubator.',
       st_stored: 'Kept in your inventory', incubate: '🪺 Place in incubator', need_incubator: 'First build an incubator in 🏡 My village (after the house).',
       incubator_busy: 'Your incubator is busy with another egg.',
@@ -61,6 +65,8 @@ const DigCreatures = (() => {
       tab_special: '🥚 Speciale voorwerpen', tab_creatures: '🦎 Wezens', sandbox: 'Voorproef: TEST-eieren en -steenkool, versnelde klok (×{k}). Niets raakt je echte spel.',
       egg: 'Fossiel ei', serial: 'nr. {n} / {c}', serial_test: 'nr. {n} (TEST)', found: 'Gevonden op {d}', edition: '{e}',
       no_special: 'Nog geen speciale voorwerpen. Fossiele eieren zijn uiterst zeldzaam: blijf graven!',
+      talent_soon: 'binnenkort actief',
+      hunt: 'Onder {d} m kan een met de hand gebroken blok {m} een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
       no_creatures: 'Nog geen wezens. Laat een fossiel ei uitkomen in je broedmachine.',
       st_stored: 'Bewaard in je inventaris', incubate: '🪺 In de broedmachine leggen', need_incubator: 'Bouw eerst een broedmachine in 🏡 Mijn dorp (na het huis).',
       incubator_busy: 'Je broedmachine is bezet door een ander ei.',
@@ -84,6 +90,8 @@ const DigCreatures = (() => {
       tab_special: '🥚 Objetos especiales', tab_creatures: '🦎 Criaturas', sandbox: 'Vista previa: huevos y carbón de PRUEBA, reloj acelerado (×{k}). Nada toca tu partida real.',
       egg: 'Huevo fósil', serial: 'n.º {n} / {c}', serial_test: 'n.º {n} (PRUEBA)', found: 'Encontrado el {d}', edition: '{e}',
       no_special: 'Aún no tienes objetos especiales. Los huevos fósiles son extremadamente raros: ¡sigue cavando!',
+      talent_soon: 'pronto activo',
+      hunt: 'Por debajo de {d} m, un bloque de {m} roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
       no_creatures: 'Aún no tienes criaturas. Haz eclosionar un huevo fósil en tu incubadora.',
       st_stored: 'Guardado en tu inventario', incubate: '🪺 Poner en la incubadora', need_incubator: 'Primero construye una incubadora en 🏡 Mi aldea (después de la casa).',
       incubator_busy: 'Tu incubadora está ocupada por otro huevo.',
@@ -258,6 +266,11 @@ const DigCreatures = (() => {
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
     if (flash) box.appendChild(el('p', `mon-msg${flash.ok ? '' : ' is-error'}`, flash.text));
     if (!data.eggs.length) box.appendChild(el('p', 'mon-note muted', tr('no_special')));
+    const dsc = data.discovery;
+    if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau, œufs restants
+      box.appendChild(el('p', 'mon-note cr-hunt', tr('hunt', { d: num(dsc.minDepth), m: `${dsc.materialIcon ? dsc.materialIcon + ' ' : ''}${loc(dsc.materialNames) || dsc.materialId}`,
+        e: loc(dsc.edition.names), r: num(dsc.edition.remaining), c: num(dsc.edition.cap) })));
+    }
     for (const e of data.eggs) box.appendChild(_eggCard(e));
     // Bac à sable : durées affichées en temps RÉEL (horloge accélérée ×k)
     const r = data.rules, k = r.timeScale || 1;
@@ -292,6 +305,12 @@ const DigCreatures = (() => {
     const ul = el('ul', 'cr-skills');
     for (const s of c.skills.active) ul.appendChild(el('li', null, `⚡ ${loc(s.names)} — ${tr('active')}${s.cost != null ? ` (${tr('cost_cd', { c: s.cost, s: s.cooldownS ?? 0 })})` : ''}`));
     for (const s of c.skills.passive) ul.appendChild(el('li', null, `🛡️ ${loc(s.names)} — ${tr('passive')}`));
+    // Talents (#153) : préparés, actifs seulement quand le moteur des créatures écloses sera branché (« bientôt »)
+    const tl = c.species.talents || {};
+    for (const [k, ico] of [['production', '🟠'], ['mining', '⛏️']]) {
+      const x = tl[k];
+      if (x && x.names) ul.appendChild(el('li', null, `${ico} ${loc(x.names)} — ${loc(x.descriptions)}${x.active ? '' : ` (${tr('talent_soon')})`}`));
+    }
     det.appendChild(ul);
     if (c.species.descriptions) det.appendChild(el('p', 'cr-line muted', loc(c.species.descriptions)));
     det.appendChild(el('p', 'cr-line muted', `${tr('born', { d: day(c.hatchedAt) })} · ${loc(c.edition.names)}`));
