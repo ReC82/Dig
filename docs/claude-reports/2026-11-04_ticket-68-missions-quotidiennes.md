@@ -2,6 +2,111 @@
 
 Lien : https://github.com/ReC82/Dig/issues/68
 
+## Session du 19/12/2026, soir (DIGORCH) — recette mobile du 19/12 : bonus du jour prouvé, mission « améliorations » toujours faisable, Quotidien compact
+
+**Ticket** : #68 — [P1] Admin — catalogue de missions quotidiennes dynamiques, adaptées à la progression — https://github.com/ReC82/Dig/issues/68
+**Réponse à** : commentaire du propriétaire du 19/12 à 14:26 (issuecomment-7867877826).
+
+### État réel
+
+**Déployé en production (SHA `f82927e`) — en attente de recette.** Classement : **Après lancement** (amélioration d'une fonction déjà active ; la correction de la mission impossible protège le 🎁 Bonus du jour).
+
+### Ce qui a été demandé et ce qui est fait
+
+| Demande du 19/12 | Fait |
+|---|---|
+| Test automatisé du moteur +10 % / 24 h : attribution, expiration, cumul, affichage dans le détail du calcul de minage | ✅ nouveau test `test/missions-day-bonus-chain-68.test.js` (chaîne complète, vrai code serveur + vrai code du jeu) |
+| UX mobile-first : cartes moins hautes, progression/récompense lisibles, « Réclamer » seulement si prêt, bonus final près du compteur, contraste, historique replié | ✅ déployé |
+| Mission « acheter une amélioration » quand tout l'achetable est au maximum : audit puis remplacement faisable sans pénaliser | ✅ audit + correction déployée (détail ci-dessous) |
+| Récompense de connexion 400 pièces face à un solde de 14 M : audit #129, aucun changement sans GO | ⏸ rien changé, constat transmis à #129 |
+
+#### 1. Le +10 % est-il vraiment appliqué ? Oui, prouvé de bout en bout
+
+Le test rejoue la chaîne entière, sans recopier aucune formule :
+1. toutes les missions réclamées → le serveur enregistre le boost (+10 %, fin = dernière réclamation + 24 h) ;
+2. la valeur envoyée au jeu (même fonction que `GET /api/me/souvenir-bonuses`, rechargée toutes les 10 min, et que la réponse de réclamation) passe par JSON puis `GameState.setDayBoost` ;
+3. destruction réelle d'un bloc (code `_blockCoins` extrait de `main.js`) : crédit = ⌈154 × multiplicateurs × 1,1⌉, strictement plus que sans boost ;
+4. fiche « Détail du bloc » : ligne « 🎁 Bonus du jour (encore …) × 1,1 » active, et son « Crédit final » est **égal au centime** au crédit réel ; fiche Pièces : ligne 🎁 ;
+5. cumul : boost ×2 d'un coffre → les deux facteurs se multiplient (× 2 × 1,1) ; missions du lendemain finies pendant le boost → durée prolongée (plafond 48 h), **+10 % et pas +20 %** (× 1,1, jamais × 1,21) ; aucune seconde attribution au rejeu ;
+6. expiration : 1 ms avant la fin, crédit encore +10 % ; à l'échéance, crédit normal, ligne « 🎁 Bonus du jour : aucun » grisée, serveur sans boost.
+
+Les tests existants (`missions-graded-68`, `block-trace-133`) couvraient déjà chaque étape séparément ; celui-ci les relie.
+
+#### 2. Mission « Acheter des améliorations » impossible — audit et correction
+
+**Cause (constatée sur ton compte, copie de la base)** : le serveur comptait les niveaux restants avec des maxima écrits en dur (15/12/12/6/10), sans tenir compte des **suspensions du panel** ni des **gemmes**. Ton compte : Pioche 15, Chance 12, Sac 12 (max), Auto-Dig 5/6 (le niveau 6 coûte **35 💎**, tu en as 15), Boutique de fragments **masquée** dans le panel depuis le 05/11 (et le reroll aussi). Le serveur voyait « 11 niveaux restants » alors qu'aucun n'était achetable → « Acheter 1 amélioration » le 18/12 et le **19/12** (encore attribuée aujourd'hui) → impossible de finir la journée, donc pas de 🎁 Bonus du jour. Sur la base, seul ton compte est concerné aujourd'hui (les 7 autres ont de 7 à 41 niveaux réellement achetables).
+
+**Correction (aucune règle économique changée : mêmes missions, mêmes paliers, mêmes récompenses)** : à l'attribution, le profil du joueur compte les niveaux **réellement achetables** : barème publié (#69), améliorations dont l'achat est suspendu ou masqué exclues, niveaux payés en gemmes comptés seulement si le joueur possède déjà ces gemmes (cumulées dans l'ordre). Les pièces ne sont pas comptées (elles se gagnent dans la journée), comme avant. S'il ne reste rien, la mission n'est plus tirée : le tirage gradué existant prend **une autre mission du même palier** (même nombre de missions). La valeur est enregistrée dans le profil du jour (visible dans l'inspection admin, champ `upgradeRoom`). Vérifié sur la copie de production : ton compte → 0 niveau achetable → plus de mission « améliorations » à partir du **20/12** ; dès que tu auras 35 💎, elle peut revenir avec l'objectif 1.
+
+**Limite** : les missions déjà attribuées ne changent jamais en cours de journée (règle d'origine) ; ta mission du 19/12 reste donc impossible aujourd'hui. Je n'ai pas inventé de remplacement rétroactif (ce serait une nouvelle règle).
+
+#### 3. Quotidien compact, mobile-first
+
+- **Cartes d'une ligne** : icône | objectif + palier, barre fine avec « 0 / 5 » | récompense en or à droite. Hauteur mesurée : **53 à 69 px** (avant ~110 px) à 390 et 320 px, aucun défilement horizontal.
+- **« Réclamer » seulement si la mission est terminée** : bouton or avec la récompense dessous ; sinon la récompense seule, plus de bouton grisé ; carte terminée surlignée en or.
+- **🎁 Bonus du jour sur une ligne juste sous le compteur « Missions : x / N »** : « 🔒 🎁 Bonus du jour +10 % de pièces · 24 h — encore 3 », puis « 🎁 Bonus du jour +10 % actif · 23 h 12 ». Phrase complète en infobulle et pour les lecteurs d'écran.
+- **Repère 🎁 sur le compteur Pièces** du bandeau tant que le bonus est actif (infobulle : pourcentage et temps restant ; détail dans sa fiche).
+- **Contrastes** : textes secondaires éclaircis (#c7ccd6), barres plus visibles, paliers Intermédiaire/Difficile/Défi plus clairs.
+- **Historique replié** : les missions réclamées sont regroupées dans « ✓ Réclamées (n) ▾ », fermé par défaut (état gardé pendant la visite).
+- Textes FR/EN/NL/ES (+ italien d'essai, sans appel d'IA).
+
+### Fichiers
+
+`server/missionsLive.js` (`upgradeRoom`, profil), `server/missionCatalog.js` (`_remainingUpgrades` lit `upgradeRoom`), `public/js/main.js` (cartes, bonus, historique, repère HUD), `public/css/style.css`, `public/index.html`, `public/js/i18n.js`, `i18n/it.json` + `public/js/locales/it.js`, `test/missions-day-bonus-chain-68.test.js` (nouveau), `test/e2e/missions-live.e2e.js` (historique replié), 2 entrées de changelog.
+
+### SHA, tests, CI
+
+- Branche `feature/68-missions-quotidiennes` : `31b4e1e` ; **develop : `f82927e`** (arbre identique à la branche testée).
+- **Tests locaux** : `npm test` **1717/1717** (branche) ; release `f82927e` **1717/1717 sans fichier de clé IA** (`HOME` temporaire).
+- **E2E Chromium** (base de test, port 3101) : `missions-graded` OK (FR 1280/390/320, EN/NL/ES 390 : verrouillé → réclamations → bonus actif → fiche Pièces 🎁 → F5 sans seconde attribution) ; `missions-live` : tous les pas joueur OK (#83 : aucun double crédit) ; seul échec : erreur de la **page admin** `Identifier '_co' has already been declared` (préexistante, voir « signalé »). Captures « en cours » : aucune carte avec bouton, 53–69 px.
+- **GitHub Actions** : branche https://github.com/ReC82/Dig/actions/runs/50518805247 **success** ; develop https://github.com/ReC82/Dig/actions/runs/50518805172 **success** ; main : voir commentaire du ticket.
+- **Version servie** : `/api/version` = `1.0.0+f82927e` sur dig.lodygames.com et dig.lodylands.com.
+
+### Déploiement
+
+- Copie de la base de production : démarrage `f82927e` OK, `/health` OK, empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** avant/après ; copie supprimée.
+- `main` avancé de `de19ae2` à `f82927e` (avance rapide) ; `deploy.sh` : sauvegarde vérifiée `~/backups/dig/dig-20261219-185630-pre-deploy-f82927e.sqlite`, santé + version OK, `npm ci` inutile.
+- Après : 200 sur les deux domaines, journal sans erreur, `quick_check` ok, empreintes identiques à la sauvegarde ; essai invité en production (390 px) : « Missions : 0 / 3 », cartes compactes sans bouton, aucune erreur.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep de19ae2` + redémarrage (aucune migration, aucune donnée modifiée).
+- Aucun drapeau touché (audit bêta inutile). Aucune donnée joueur modifiée.
+
+### Test à faire en jeu (téléphone)
+
+1. **Quotidien** : les missions tiennent chacune sur une ligne courte ; une mission non finie montre sa récompense en or, **sans bouton** ; une mission finie montre « Réclamer » avec le montant.
+2. Juste sous « Missions : x / N » : la ligne « 🔒 🎁 Bonus du jour … — encore n ».
+3. Réclame tout : la ligne devient « 🎁 Bonus du jour +10 % actif · 23 h … » ; un petit **🎁 apparaît en haut à droite du compteur Pièces**.
+4. Mine un bloc, touche-le (Détail du bloc) : ligne « 🎁 Bonus du jour × 1,1 » et le crédit correspond.
+5. « ✓ Réclamées (n) » est fermé ; un appui l'ouvre.
+6. **Demain 20/12** : tu ne dois plus recevoir « Acheter 1 amélioration » (tant que l'Auto-Dig 6 à 35 💎 reste hors de portée et la Boutique de fragments masquée).
+
+### Changelog joueur et Bientôt
+
+- `2026-12-19-missions-amelioration-impossible.json` (🛠️ fix, minor, inscrits, écran Quotidien) ;
+- `2026-12-19-missions-compactes.json` (✨ feature, minor, inscrits, écran Quotidien).
+- Bientôt : aucune annonce (les missions sont déjà actives ; rien à archiver).
+
+### Choix faits seul
+
+- Gemmes : un niveau en gemmes n'est compté que si le joueur a **déjà** les gemmes (elles sont rares, contrairement aux pièces). Pièces non comptées (comportement d'avant).
+- Missions du jour jamais modifiées après attribution (règle de stabilité existante) : correction effective au prochain reset.
+- Bonus près du compteur : interprété des deux façons (sous « Missions x/N » ET repère 🎁 sur le compteur Pièces).
+
+### Signalé (hors périmètre, non corrigé)
+
+- **Panel admin, #82 Compagnies** : `public/admin/companies-admin.js` et `public/admin/admin.js` déclarent tous deux `let _co` au niveau global → `SyntaxError` au chargement : **le script d'administration des Compagnies ne s'exécute pas** (le reste du panel fonctionne). Correction triviale (renommer la variable) à faire dans #82.
+- **#129** : récompense de connexion fixe (50/150/400/600 pièces, `public/js/daily.js`) alors que les missions sont indexées sur la profondeur (≈ 726 pièces à 120 m, ≈ 95 000 à 704 m). Piste pour #129 : indexer la connexion comme les missions. Aucun changement sans GO.
+
+### Décisions demandées au propriétaire
+
+1. (Inchangée, 07/12) Récompenses des missions : garder la part actuelle (recommandé en phase de test) ou la relever à ~0,09 dans l'admin ?
+
+Aucune autre décision nécessaire.
+
+### Reste à faire
+
+- Ta recette mobile ; vérifier le 20/12 l'absence de la mission « améliorations » impossible.
+- #82 : correction `_co` du panel ; #129 : barème de connexion.
+
 ## Session du 07/12/2026, après-midi (DIGORCH) — recalibrage « 30 min », publication et mise en service pour TOUS au prochain reset
 
 **État réel : Déployé en production (SHA `bf86ae0`) — catalogue v2 publié, mode « Tous » programmé pour le 08/12/2026 à 00:00 (Bruxelles) ; en attente de recette.** Aujourd'hui, les joueurs gardent leurs missions du jour ; demain, les comptes inscrits reçoivent les missions graduées et le 🎁 Bonus du jour.
