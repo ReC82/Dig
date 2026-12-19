@@ -39,6 +39,10 @@ const DigMonuments = (() => {
       share: '{s} %', reward: 'Récompense', history: 'Mes derniers dons', gal_you: '🏅 Tu as contribué', gal_count: '{n} contributeurs',
       err: 'Le don a échoué.', e_insufficient_stock: 'Stock insuffisant.', e_over_need: 'C\'est plus que ce qu\'il manque.',
       e_item_complete: 'Ce matériau est déjà complet.', e_completed: 'Monument déjà achevé.', e_closed: 'Monument fermé.', e_upcoming: 'Pas encore ouvert.',
+      back: '← Monuments', back_gal: '← Galerie', stage: 'Stade {p} %', next_stage: 'Prochaine étape à {p} %', stage_done: 'Monument achevé : merci à tous !',
+      left_days: '⏳ {n} j', left_hours: '⏳ {n} h', ends_on: 'Fin le {d}', starts_on: 'Dès le {d}', ended_short: 'Terminé', done_short: '✨ Achevé',
+      open_detail: 'Ouvrir {m}', mats: 'Matériaux', line_done: 'Complet ✓', stock_short: '🎒 {n}', stock_title: 'Ton stock : {n}',
+      give_title: 'Donner {m}', give_off: 'Stock vide : mine ce matériau pour pouvoir le donner.', rules: 'Règles et infos', tile_mine: 'Tu as contribué',
       e_net: 'Réseau indisponible : réessaie, ton don ne sera pas compté deux fois.', loading: 'Chargement…', load_err: 'Impossible de charger les monuments.',
     },
     en: {
@@ -68,6 +72,10 @@ const DigMonuments = (() => {
       share: '{s}%', reward: 'Reward', history: 'My latest donations', gal_you: '🏅 You contributed', gal_count: '{n} contributors',
       err: 'The donation failed.', e_insufficient_stock: 'Not enough stock.', e_over_need: 'That\'s more than what\'s missing.',
       e_item_complete: 'This material is already complete.', e_completed: 'Monument already completed.', e_closed: 'Monument closed.', e_upcoming: 'Not open yet.',
+      back: '← Monuments', back_gal: '← Gallery', stage: 'Stage {p} %', next_stage: 'Next stage at {p} %', stage_done: 'Monument finished: thank you all!',
+      left_days: '⏳ {n} d', left_hours: '⏳ {n} h', ends_on: 'Ends {d}', starts_on: 'From {d}', ended_short: 'Ended', done_short: '✨ Finished',
+      open_detail: 'Open {m}', mats: 'Materials', line_done: 'Complete ✓', stock_short: '🎒 {n}', stock_title: 'Your stock: {n}',
+      give_title: 'Give {m}', give_off: 'Out of stock: mine this material to be able to give it.', rules: 'Rules and info', tile_mine: 'You contributed',
       e_net: 'Network unavailable: try again, your donation won\'t be counted twice.', loading: 'Loading…', load_err: 'Couldn\'t load the monuments.',
     },
     nl: {
@@ -97,6 +105,10 @@ const DigMonuments = (() => {
       share: '{s}%', reward: 'Beloning', history: 'Mijn laatste giften', gal_you: '🏅 Jij hebt bijgedragen', gal_count: '{n} bijdragers',
       err: 'De gift is mislukt.', e_insufficient_stock: 'Onvoldoende voorraad.', e_over_need: 'Dat is meer dan wat ontbreekt.',
       e_item_complete: 'Dit materiaal is al compleet.', e_completed: 'Monument al voltooid.', e_closed: 'Monument gesloten.', e_upcoming: 'Nog niet open.',
+      back: '← Monumenten', back_gal: '← Galerij', stage: 'Fase {p} %', next_stage: 'Volgende fase bij {p} %', stage_done: 'Monument voltooid: bedankt allemaal!',
+      left_days: '⏳ {n} d', left_hours: '⏳ {n} u', ends_on: 'Eindigt {d}', starts_on: 'Vanaf {d}', ended_short: 'Afgelopen', done_short: '✨ Voltooid',
+      open_detail: '{m} openen', mats: 'Materialen', line_done: 'Compleet ✓', stock_short: '🎒 {n}', stock_title: 'Jouw voorraad: {n}',
+      give_title: '{m} geven', give_off: 'Geen voorraad: delf dit materiaal om het te kunnen geven.', rules: 'Regels en info', tile_mine: 'Je hebt bijgedragen',
       e_net: 'Netwerk niet beschikbaar: probeer opnieuw, je gift telt niet dubbel.', loading: 'Laden…', load_err: 'De monumenten konden niet worden geladen.',
     },
     es: {
@@ -126,6 +138,10 @@ const DigMonuments = (() => {
       share: '{s} %', reward: 'Recompensa', history: 'Mis últimas donaciones', gal_you: '🏅 Has contribuido', gal_count: '{n} contribuyentes',
       err: 'La donación ha fallado.', e_insufficient_stock: 'Reserva insuficiente.', e_over_need: 'Es más de lo que falta.',
       e_item_complete: 'Este material ya está completo.', e_completed: 'Monumento ya completado.', e_closed: 'Monumento cerrado.', e_upcoming: 'Aún no está abierto.',
+      back: '← Monumentos', back_gal: '← Galería', stage: 'Fase {p} %', next_stage: 'Próxima fase al {p} %', stage_done: 'Monumento terminado: ¡gracias a todos!',
+      left_days: '⏳ {n} d', left_hours: '⏳ {n} h', ends_on: 'Termina el {d}', starts_on: 'Desde el {d}', ended_short: 'Terminado', done_short: '✨ Terminado',
+      open_detail: 'Abrir {m}', mats: 'Materiales', line_done: 'Completo ✓', stock_short: '🎒 {n}', stock_title: 'Tu stock: {n}',
+      give_title: 'Dar {m}', give_off: 'Sin stock: mina este material para poder darlo.', rules: 'Reglas e info', tile_mine: 'Has contribuido',
       e_net: 'Red no disponible: vuelve a intentarlo, tu donación no contará dos veces.', loading: 'Cargando…', load_err: 'No se pudieron cargar los monumentos.',
     },
   };
@@ -190,7 +206,7 @@ const DigMonuments = (() => {
     for (const [k, label] of _tabList()) {
       const b = el('button', 'mon-tab', label);
       b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(tab === k));
-      b.addEventListener('click', () => { tab = k; pending = null; if (_cr()) _cr().clearFlash(); _draw(); });
+      b.addEventListener('click', () => { tab = k; pending = null; detail = null; _scrollMem = null; if (_cr()) _cr().clearFlash(); _draw(); });
       nav.appendChild(b);
     }
     return nav;
@@ -348,18 +364,32 @@ const DigMonuments = (() => {
     if (r && r.status === 409) { const keep = sellPending; await load(); sellPending = keep; _draw(); } else _drawList();
   }
 
-  function _head(m) {
-    const h = el('div', 'mon-head');
-    if (m.image) { const img = el('img', 'mon-img'); img.src = m.image; img.alt = ''; img.width = 56; img.height = 56; img.loading = 'lazy'; h.appendChild(img); }
-    else h.appendChild(el('span', 'mon-emoji', m.icon || '🎅'));
-    const t = el('div', 'mon-title');
-    t.appendChild(el('strong', null, loc(m.names)));
-    // Fin à minuit pile (ex. 1er janvier 00:00) : on affiche le dernier jour inclus (31 décembre)
-    const lastDay = (() => { try { return new Date(Date.parse(m.endsAt) - 1).toISOString(); } catch (_) { return m.endsAt; } })();
-    const sub = m.phase === 'upcoming' ? tr('from', { d: day(m.startsAt) }) : m.phase === 'open' ? tr('until', { d: day(lastDay) }) : '';
-    t.appendChild(el('span', `mon-phase mon-ph-${m.phase}`, `${tr(`ph_${m.phase}`)}${sub ? ` · ${sub}` : ''}`));
-    h.appendChild(t);
-    return h;
+  /** Image du monument : stade atteint (décision serveur), sinon image unique, sinon pictogramme. `big` : fiche détail. */
+  function _visual(m, big) {
+    const src = m.stage ? (big ? m.stage.big : m.stage.thumb) : m.image;
+    const wrap = el('div', `mon-vis${big ? ' mon-vis-big' : ''}`);
+    const fallback = () => { wrap.textContent = ''; wrap.classList.add('mon-vis-emoji'); wrap.appendChild(el('span', 'mon-emoji', m.icon || '🎅')); };
+    if (!src) { fallback(); return wrap; }
+    const img = el('img', 'mon-vis-img'); img.alt = ''; img.decoding = 'async'; img.loading = big ? 'eager' : 'lazy';
+    img.width = big ? 640 : 320; img.height = img.width;
+    img.addEventListener('error', fallback, { once: true });   // fichier absent ou réseau coupé : pictogramme
+    img.src = src;
+    wrap.appendChild(img);
+    return wrap;
+  }
+  // Fin à minuit pile (ex. 1er janvier 00:00) : on affiche le dernier jour inclus (31 décembre)
+  const _lastDay = m => { try { return new Date(Date.parse(m.endsAt) - 1).toISOString(); } catch (_) { return m.endsAt; } };
+  const shortDay = iso => { try { return new Date(iso).toLocaleDateString(_lang(), { day: 'numeric', month: 'short' }); } catch (_) { return iso; } };
+  /** Échéance courte : temps restant (≤ 14 j), date de fin au-delà, date d'ouverture, ou état final. */
+  function _due(m, nowMs = Date.now()) {
+    if (m.phase === 'completed') return tr('done_short');
+    if (m.phase === 'ended') return tr('ended_short');
+    if (m.phase === 'upcoming') return tr('starts_on', { d: shortDay(m.startsAt) });
+    const left = Date.parse(m.endsAt) - nowMs;
+    if (!(left > 0)) return '';
+    if (left < 86400_000) return tr('left_hours', { n: Math.max(1, Math.ceil(left / 3600_000)) });
+    if (left <= 14 * 86400_000) return tr('left_days', { n: Math.ceil(left / 86400_000) });
+    return tr('ends_on', { d: shortDay(_lastDay(m)) });
   }
 
   function _bar(p) {
@@ -440,61 +470,139 @@ const DigMonuments = (() => {
   let _flashMsg = null;
   function _flash(msg) { _flashMsg = msg; _draw(); setTimeout(() => { if (_flashMsg === msg) { _flashMsg = null; } }, 4000); }
 
-  function _monCard(m) {
-    const card = el('article', `mon-card mon-${m.phase}`);
-    card.appendChild(_head(m));
-    if (loc(m.descriptions)) card.appendChild(el('p', 'mon-note', loc(m.descriptions)));
-    card.appendChild(_bar(m.progress));
-    const ul = el('ul', 'mon-lines');
-    for (const line of m.progress.items) {
-      const li = el('li', 'mon-line');
-      li.append(_ico(line.item), el('span', 'mon-name', _matName(line.item)), el('span', 'mon-need', tr('need_line', { g: num(line.given), n: num(line.need) })));
-      const have = _stock(line.item);
-      li.appendChild(el('span', 'mon-have', tr('you_have', { n: num(have) })));
-      // #134 : il manque du stock pour finir ce matériau → raccourci vers la boutique communautaire (dons réels seulement)
-      if (m.phase === 'open' && line.remaining > have && !data.sandbox && typeof DigMatShop !== 'undefined') {
-        const buy = DigMatShop.shortcut(line.item, line.remaining - have, 'monuments');
-        if (buy) li.appendChild(buy);
-      }
-      if (m.phase === 'open' && line.remaining > 0) {
-        const b = el('button', 'btn btn-sm mon-give', tr('give')); b.type = 'button';
-        b.disabled = have <= 0;
-        b.setAttribute('aria-expanded', String(!!(pending && pending.mid === m.id && pending.item === line.item)));
-        b.addEventListener('click', () => { pending = pending && pending.mid === m.id && pending.item === line.item ? null : { mid: m.id, item: line.item, qty: 1 }; _draw(); });
-        li.appendChild(b);
-      }
+  /**
+   * Galerie compacte (GO du propriétaire du 19/12) : une tuile par monument — illustration du stade atteint, nom,
+   * % de construction, échéance courte. Ni liste de matériaux ni long texte : un tap ouvre la fiche détail.
+   */
+  function _tiles(list) {
+    const ul = el('ul', 'mon-tiles');
+    for (const m of list) {
+      const li = el('li', 'mon-tile-li');
+      const b = el('button', `mon-tile mon-${m.phase}`); b.type = 'button'; b.dataset.mid = String(m.id);
+      b.setAttribute('aria-label', `${tr('open_detail', { m: loc(m.names) })} — ${tr('progress', { p: m.progress.percent.toLocaleString(_lang()) })}`);
+      b.appendChild(_visual(m, false));
+      const info = el('span', 'mon-tile-info');
+      info.appendChild(el('strong', 'mon-tile-name', loc(m.names)));
+      const row = el('span', 'mon-tile-row');
+      row.append(el('span', 'mon-tile-pct', `${Math.floor(m.progress.percent)} %`), el('span', `mon-tile-due mon-ph-${m.phase}`, _due(m)));
+      info.appendChild(row);
+      const bar = el('span', 'mon-tile-bar'); const fill = el('span', 'mon-tile-fill'); fill.style.width = `${Math.min(100, m.progress.percent)}%`; bar.appendChild(fill);
+      info.appendChild(bar);
+      b.appendChild(info);
+      if (m.mine) { const badge = el('span', 'mon-tile-mine', '🏅'); badge.title = tr('tile_mine'); b.appendChild(badge); }
+      b.addEventListener('click', () => _openDetail(m.id));
+      li.appendChild(b);
       ul.appendChild(li);
+    }
+    return ul;
+  }
+
+  // Fiche détail : monument ouvert + position de défilement de la galerie (rendue au retour)
+  let detail = null, _scrollMem = null;
+  function _scroller() {
+    for (let n = host && host.parentElement; n && n !== document.body; n = n.parentElement) {
+      const o = getComputedStyle(n).overflowY;
+      if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return n;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+  function _openDetail(id) {
+    const sc = _scroller();
+    _scrollMem = { el: sc, top: sc.scrollTop, tab };
+    detail = id; pending = null;
+    _draw();
+    try { host.scrollIntoView({ block: 'start' }); } catch (_) {}
+    const back = host.querySelector('.mon-back'); if (back) back.focus({ preventScroll: true });
+  }
+  function _closeDetail() {
+    const mem = _scrollMem; const id = detail;
+    detail = null; pending = null; _scrollMem = null;
+    _draw();
+    if (mem && mem.el) mem.el.scrollTop = mem.top;
+    const t = host && host.querySelector(`.mon-tile[data-mid="${id}"]`); if (t) t.focus({ preventScroll: true });
+  }
+
+  /** Ligne matériau compacte : icône, nom + barre, donné/objectif, stock du joueur, achat utile, bouton Donner. */
+  function _line(m, line) {
+    const have = _stock(line.item);
+    const open = !!(pending && pending.mid === m.id && pending.item === line.item);
+    const done = line.remaining <= 0;
+    const li = el('li', `mon-line${done ? ' is-done' : ''}${have <= 0 && !done ? ' is-empty' : ''}`);
+    const mid = el('span', 'mon-line-mid');
+    mid.appendChild(el('span', 'mon-name', _matName(line.item)));
+    const bar = el('span', 'mon-line-bar'); const fill = el('span', 'mon-line-fill'); fill.style.width = `${line.need ? Math.min(100, line.given / line.need * 100) : 0}%`; bar.appendChild(fill);
+    mid.appendChild(bar);
+    const goal = el('span', 'mon-need', done ? tr('line_done') : tr('need_line', { g: num(line.given), n: num(line.need) }));
+    const st = el('span', 'mon-have', tr('stock_short', { n: num(have) })); st.title = tr('stock_title', { n: num(have) });
+    li.append(_ico(line.item), mid, goal, st);
+    const act = el('span', 'mon-line-act');
+    if (m.phase === 'open' && !done) {
+      // #134 : achat seulement s'il manque du stock pour finir CE matériau (dons réels seulement)
+      if (line.remaining > have && !data.sandbox && typeof DigMatShop !== 'undefined') {
+        const buy = DigMatShop.shortcut(line.item, line.remaining - have, 'monuments');
+        if (buy) {
+          // Compact : pictogramme seul (libellé complet au survol et pour les lecteurs d'écran) ; rupture = discrète, grisée
+          const out = DigMatShop.poolOf(line.item) === 0;
+          buy.textContent = '🛒'; buy.classList.add('mon-buy'); if (out) buy.classList.add('is-out');
+          buy.title = `${out ? DigMatShop.tr('out') : DigMatShop.tr('buy')} — ${buy.title}`;
+          act.appendChild(buy);
+        }
+      }
+      // Vrai état désactivé (stock vide) distinct du style : bouton gris pointillé + raison au survol / lecteur d'écran
+      const b = el('button', 'mon-give', tr('give')); b.type = 'button';
+      b.disabled = have <= 0;
+      b.setAttribute('aria-label', have > 0 ? tr('give_title', { m: _matName(line.item) }) : `${tr('give_title', { m: _matName(line.item) })} — ${tr('give_off')}`);
+      if (have <= 0) b.title = tr('give_off');
+      b.setAttribute('aria-expanded', String(open));
+      b.addEventListener('click', () => { pending = open ? null : { mid: m.id, item: line.item, qty: 1 }; _draw(); });
+      act.appendChild(b);
+    }
+    li.appendChild(act);
+    return li;
+  }
+
+  function _detail(m) {
+    const box = el('article', `mon-detail mon-${m.phase}`);
+    const back = el('button', 'mon-back', tr(m.phase === 'completed' && tab === 'gal' ? 'back_gal' : 'back')); back.type = 'button';
+    back.addEventListener('click', _closeDetail);
+    box.appendChild(back);
+    const fig = el('figure', 'mon-fig');
+    fig.appendChild(_visual(m, true));
+    if (m.stage) fig.appendChild(el('figcaption', 'mon-stage-cap', m.phase === 'completed' ? tr('stage_done') : tr('stage', { p: m.stage.at })));
+    box.appendChild(fig);
+    const t = el('div', 'mon-dtitle');
+    t.append(el('h3', 'mon-dname', loc(m.names)), el('span', `mon-phase mon-ph-${m.phase}`, `${tr(`ph_${m.phase}`)} · ${_due(m)}`));
+    box.appendChild(t);
+    box.appendChild(_bar(m.progress));
+    if (m.nextStageAt != null && m.phase === 'open') box.appendChild(el('p', 'mon-note muted mon-next', tr('next_stage', { p: m.nextStageAt })));
+    if (m.mine) box.appendChild(el('p', 'mon-note mon-mine', tr('my_share', { u: num(m.mine.units), s: m.mine.share.toLocaleString(_lang()), r: m.mine.rank })));
+    const ul = el('ul', 'mon-lines'); ul.setAttribute('aria-label', tr('mats'));
+    for (const line of m.progress.items) {
+      ul.appendChild(_line(m, line));
       if (pending && pending.mid === m.id && pending.item === line.item) { const fli = el('li', 'mon-line-form'); fli.appendChild(_form(m, line)); ul.appendChild(fli); }
     }
-    card.appendChild(ul);
-    if (m.mine) card.appendChild(el('p', 'mon-note', tr('my_share', { u: num(m.mine.units), s: m.mine.share.toLocaleString(_lang()), r: m.mine.rank })));
+    box.appendChild(ul);
     if (m.contributors.length) {
-      const det = el('details', 'mon-contrib');
+      const det = el('details', 'mon-acc');
       det.appendChild(el('summary', null, tr('contributors', { n: m.contributorCount })));
-      const ol = el('ol');
-      for (const c of m.contributors) {
-        const li = el('li', c.me ? 'mon-me' : null, `${c.username}${c.me ? ` (${tr('you')})` : ''} · ${num(c.units)} · ${tr('share', { s: c.share.toLocaleString(_lang()) })}`);
-        ol.appendChild(li);
-      }
-      det.appendChild(ol); card.appendChild(det);
+      const ol = el('ol', 'mon-contrib');
+      for (const c of m.contributors) ol.appendChild(el('li', c.me ? 'mon-me' : null, `${c.username}${c.me ? ` (${tr('you')})` : ''} · ${num(c.units)} · ${tr('share', { s: c.share.toLocaleString(_lang()) })}`));
+      det.appendChild(ol); box.appendChild(det);
     }
-    if (loc(m.rewardNote)) card.appendChild(el('p', 'mon-note muted', `${tr('reward')} : ${loc(m.rewardNote)}`));
-    return card;
+    const info = el('details', 'mon-acc');
+    info.appendChild(el('summary', null, tr('rules')));
+    if (loc(m.descriptions)) info.appendChild(el('p', 'mon-note', loc(m.descriptions)));
+    if (loc(m.rewardNote)) info.appendChild(el('p', 'mon-note', `${tr('reward')} : ${loc(m.rewardNote)}`));
+    info.appendChild(el('p', 'mon-note muted', tr('inv_intro')));
+    box.appendChild(info);
+    return box;
   }
 
   function _gallery() {
     const box = el('div', 'mon-pane');
     const done = data.monuments.filter(m => m.phase === 'completed');
     if (!done.length) { box.appendChild(el('p', 'mon-note muted', tr('gal_empty'))); return box; }
-    const ul = el('ul', 'mon-gallery');
-    for (const m of done) {
-      const li = el('li', 'mon-gal-item');
-      li.appendChild(_head(m));
-      li.appendChild(el('p', 'mon-note', tr('gal_count', { n: m.contributorCount })));
-      if (m.mine) li.appendChild(el('p', 'mon-badge', tr('gal_you')));
-      ul.appendChild(li);
-    }
-    box.appendChild(ul);
+    box.appendChild(_tiles(done));
     return box;
   }
 
@@ -513,13 +621,14 @@ const DigMonuments = (() => {
     if (tab === 'egg') host.appendChild(_cr().paneSpecial());
     else if (tab === 'cre') host.appendChild(_cr().paneCreatures());
     else if (tab === 'inv') host.appendChild(_inventory());
+    else if (detail != null && data.monuments.some(m => m.id === detail)) host.appendChild(_detail(data.monuments.find(m => m.id === detail)));
     else if (tab === 'gal') host.appendChild(_gallery());
     else {
+      detail = null;
       const box = el('div', 'mon-pane');
-      const list = data.monuments.filter(m => m.phase === 'open' || m.phase === 'upcoming');
+      const list = data.monuments.filter(m => m.phase === 'open' || m.phase === 'upcoming').concat(data.monuments.filter(x => x.phase === 'ended'));
       if (!list.length) box.appendChild(el('p', 'mon-note muted', tr('mon_empty')));
-      for (const m of list) box.appendChild(_monCard(m));
-      for (const m of data.monuments.filter(x => x.phase === 'ended')) box.appendChild(_monCard(m));
+      else box.appendChild(_tiles(list));
       host.appendChild(box);
     }
     if (keepFocus && keepFocus.includes('mon-qty-input')) { const i = host.querySelector('.mon-qty-input'); if (i) i.focus(); }
@@ -546,7 +655,7 @@ const DigMonuments = (() => {
    * « 🧪 Aperçu » (avant-première). `opts.tab` : 'inv' (défaut), 'mon' ou 'gal'.
    */
   function render(holder, apiFn, opts = {}) {
-    api = apiFn || api; host = holder; pending = null; data = null; sellPending = null;
+    api = apiFn || api; host = holder; pending = null; data = null; sellPending = null; detail = null; _scrollMem = null;
     if (opts.tab && ['inv', 'mon', 'gal', 'egg', 'cre'].includes(opts.tab)) tab = opts.tab;
     if (typeof DigCreatures !== 'undefined') DigCreatures.setRedraw(() => { if (host && host.isConnected) _draw(); });
     _draw();
@@ -563,7 +672,7 @@ const DigMonuments = (() => {
     return { inventory: false, monuments: false, sandbox: false };
   }
   /** Onglet quitté : rien de caché ne reste dans le DOM. */
-  function detach() { if (host) host.textContent = ''; host = null; pending = null; sellPending = null; }
+  function detach() { if (host) host.textContent = ''; host = null; pending = null; sellPending = null; detail = null; _scrollMem = null; }
   /** Le jeu fournit la vente réelle (#134) : sauvegarde envoyée d'abord, main de jeu, solde au centime mis à jour. */
   function setSeller(fn) { seller = typeof fn === 'function' ? fn : null; }
 

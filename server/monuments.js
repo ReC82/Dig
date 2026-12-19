@@ -33,6 +33,9 @@
  * récompense économique : classement des contributeurs séparé et galerie permanente seulement.
  */
 
+const fs           = require('fs');
+const path         = require('path');
+const crypto       = require('crypto');
 const db           = require('./db');
 const previews     = require('./previews');
 const blockCatalog = require('./blockCatalog');
@@ -48,6 +51,11 @@ const MAX_NEED = 1_000_000;
 const MAX_GIVE = 1_000_000;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,48}$/;
+const STAGE_MAX = 10;
+const STAGE_ASSET_RE = /^[a-z0-9][a-z0-9-]{1,80}$/;
+const SHA_RE = /^[a-f0-9]{16}$/;
+const STAGE_ASSET_DIR = path.join(__dirname, '..', 'public', 'assets', 'monuments', 'v1');
+const STAGE_SIZES = { big: 640, thumb: 320 };
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/;
 
 class MonumentError extends Error {
@@ -157,6 +165,8 @@ function init() {
       WHEN old.scope = 'real'
       BEGIN SELECT RAISE(ABORT, 'Achèvements réels figés (#132) : seul le bac à sable se réinitialise'); END;
   `);
+  // Stades illustrés (#132, GO du propriétaire du 19/12) : colonne AJOUTÉE, nulle = pas de stade (image de repli)
+  if (!conn().prepare('PRAGMA table_info(monuments)').all().some(c => c.name === 'stages')) conn().exec('ALTER TABLE monuments ADD COLUMN stages TEXT');
   _seedNoel2026();
   _backfillCompletions();
   // Réinitialisation d'un bac à sable « monuments » (#131) : efface aussi les dons de TEST de ce compte (ou tous, compte 0)
@@ -263,6 +273,13 @@ const OWNER_DECISIONS = [
     note: 'Recalibrage des recettes des Pères Noël (#132, ≥ 7 jours par monument à activité normale)',
     features: [], monuments: [],
     recipes: Object.fromEntries(NOEL_2026.map(m => [m.slug, { from: NOEL_2026_RECIPES_V1[m.slug], to: m.recipe }])) },
+  // #132, GO du propriétaire du 19/12/2026 13:23 UTC (refonte des monuments, API images autorisée par #154) : illustrations
+  // par stade 0/25/50/75/100 des 3 Pères Noël, posées seulement si le monument n'a encore AUCUN stade (un choix du
+  // panel l'emporte). Ni recette ni contribution touchées.
+  { id: 'issue132-monument-stages-2026-12-19', configKey: 'monuments_stages',
+    note: 'Illustrations par stade des Pères Noël (#132, GO du propriétaire du 19/12/2026)',
+    features: [], monuments: [],
+    stages: Object.fromEntries(NOEL_2026.map(m => [m.slug, [0, 25, 50, 75, 100].map(at => ({ at, image: `asset:${m.slug}-${at}` }))])) },
 ];
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
@@ -289,6 +306,13 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
             saveMonument(m.id, { recipe: r.to }, { actor: `décision ${d.id}` });
             (done.recipes ??= {})[slug] = r.to.map(x => `${x.qty} ${x.item}`).join(' + ');
           } else (done.recipes ??= {})[slug] = 'inchangée (modifiée dans le panel)';
+        }
+        for (const [slug, list] of Object.entries(d.stages ?? {})) {
+          const m = c.prepare('SELECT id, stages FROM monuments WHERE slug = ?').get(slug);
+          if (!m) { (done.stages ??= {})[slug] = 'absent'; continue; }
+          if (_json(m.stages, []).length) { (done.stages ??= {})[slug] = 'inchangés (déjà choisis dans le panel)'; continue; }
+          saveMonument(m.id, { stages: list }, { actor: `décision ${d.id}` });   // illustration manquante → erreur, retentée au prochain démarrage
+          (done.stages ??= {})[slug] = list.map(x => x.at).join('/');
         }
         for (const slug of d.monuments ?? []) {
           const m = c.prepare('SELECT id, visibility, updated_by FROM monuments WHERE slug = ?').get(slug);
@@ -477,7 +501,7 @@ function _row(r) {
   return r && { id: r.id, slug: r.slug, eventKey: r.event_key, names: _json(r.names, {}), descriptions: _json(r.descriptions, {}),
     rewardNote: _json(r.reward_note, {}), recipe: _json(r.recipe, []), startsAt: r.starts_at, endsAt: r.ends_at, status: r.status,
     visibility: r.visibility, icon: r.icon, sortOrder: r.sort_order, imageSha: r.image_sha, imageCandidateSha: r.image_candidate_sha,
-    imageState: _json(r.image_state, null), imagePrompt: r.image_prompt, createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by };
+    imageState: _json(r.image_state, null), imagePrompt: r.image_prompt, stages: _json(r.stages, []), createdAt: r.created_at, updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
 const getMonument = id => _row(conn().prepare('SELECT * FROM monuments WHERE id = ?').get(Number(id)));
 const allMonuments = () => conn().prepare('SELECT * FROM monuments ORDER BY sort_order, id').all().map(_row);
@@ -531,6 +555,83 @@ function _contributors(scope, m, limit = 10) {
 
 function _imageUrl(sha) { return sha ? `/media/blocks/${sha}.webp` : null; }
 
+// ── Stades illustrés (#132, GO du propriétaire du 19/12/2026) ───────────────────
+// Un monument porte une liste de stades { at: seuil 0–100 (%), image: 'asset:<nom>' | 'sha:<16 hex>' }. Le stade
+// affiché est décidé ICI, par le serveur : le plus haut seuil atteint par la progression réelle (ou de test) du
+// monument ; le stade 100 n'est montré QUE si le monument est achevé (tous les matériaux complets), jamais à 99,9 %.
+// Aucun stade configuré ou aucun stade atteint → null : le client retombe sur l'image unique ou le pictogramme.
+// Bibliothèque d'illustrations livrées avec le jeu : public/assets/monuments/v1/<nom>-640.webp (+ -320 vignette),
+// produites hors ligne par tools/monuments/ (une image par appel) ; ou une image IA du panel (block_ai_images).
+
+let _assetCache = null, _assetAt = 0;
+/** Illustrations livrées : nom → { version } (version = empreinte courte des deux fichiers, pour le cache immuable). */
+function stageAssets() {
+  if (_assetCache && Date.now() - _assetAt < 60_000) return _assetCache;
+  const out = new Map();
+  try {
+    for (const f of fs.readdirSync(STAGE_ASSET_DIR).sort()) {
+      const m = /^(.+)-640\.webp$/.exec(f);
+      if (!m || !STAGE_ASSET_RE.test(m[1]) || !fs.existsSync(path.join(STAGE_ASSET_DIR, `${m[1]}-320.webp`))) continue;
+      const h = crypto.createHash('sha256');
+      for (const n of [f, `${m[1]}-320.webp`]) h.update(fs.readFileSync(path.join(STAGE_ASSET_DIR, n)));
+      out.set(m[1], { version: h.digest('hex').slice(0, 10) });
+    }
+  } catch (_) { /* dossier absent : aucune illustration livrée */ }
+  _assetCache = out; _assetAt = Date.now();
+  return out;
+}
+
+/** URLs d'une image de stade : { big, thumb } ou null si la source a disparu (repli côté client). */
+function stageImage(ref) {
+  const s = String(ref ?? '');
+  if (s.startsWith('asset:')) {
+    const name = s.slice(6), a = stageAssets().get(name);
+    if (!a) return null;
+    const u = n => `/assets/monuments/v1/${name}-${n}.webp?v=${a.version}`;
+    return { big: u(STAGE_SIZES.big), thumb: u(STAGE_SIZES.thumb) };
+  }
+  if (s.startsWith('sha:') && SHA_RE.test(s.slice(4))) { const u = _imageUrl(s.slice(4)); return { big: u, thumb: u }; }
+  return null;
+}
+
+/** Validation d'une liste de stades venue du panel (ou d'une décision). Rend la liste triée par seuil. */
+function _stages(v) {
+  if (v == null) return [];
+  if (!Array.isArray(v) || v.length > STAGE_MAX) throw new MonumentError(400, `Stades : au plus ${STAGE_MAX}.`, 'bad_stages');
+  const seen = new Set();
+  const out = v.map(x => {
+    const at = Number(x?.at);
+    const image = String(x?.image ?? '').trim();
+    if (!Number.isInteger(at) || at < 0 || at > 100) throw new MonumentError(400, 'Stade : seuil entier entre 0 et 100 %.', 'bad_stages');
+    if (seen.has(at)) throw new MonumentError(400, `Stade ${at} % en double.`, 'bad_stages');
+    seen.add(at);
+    if (image.startsWith('asset:')) {
+      if (!stageAssets().has(image.slice(6))) throw new MonumentError(400, `Stade ${at} % : illustration « ${image.slice(6, 60)} » introuvable.`, 'bad_stage_image');
+    } else if (image.startsWith('sha:')) {
+      const sha = image.slice(4);
+      let found = false;
+      try { found = SHA_RE.test(sha) && !!require('./blockAi').getImage(sha); } catch (_) { found = false; }
+      if (!found) throw new MonumentError(400, `Stade ${at} % : image IA « ${sha.slice(0, 20)} » introuvable.`, 'bad_stage_image');
+    } else throw new MonumentError(400, `Stade ${at} % : image « asset:… » ou « sha:… » attendue.`, 'bad_stage_image');
+    return { at, image };
+  });
+  return out.sort((a, b) => a.at - b.at);
+}
+
+/** Stade atteint (décision serveur) : { at, big, thumb } ; 100 seulement si achevé. Et le prochain seuil, s'il existe. */
+function stageOf(m, prog) {
+  const list = (m.stages ?? []).filter(s => Number.isInteger(s.at));
+  if (!list.length) return { stage: null, nextAt: null };
+  let cur = null;
+  for (const s of list) {
+    const reached = s.at >= 100 ? prog.complete : (prog.complete || (prog.need > 0 && prog.done * 100 >= s.at * prog.need));
+    if (reached && (!cur || s.at > cur.at)) cur = s;
+  }
+  const next = list.slice().sort((a, b) => a.at - b.at).find(s => s.at > (cur ? cur.at : -1));
+  const img = cur ? stageImage(cur.image) : null;
+  return { stage: cur && img ? { at: cur.at, ...img } : null, nextAt: prog.complete ? null : (next ? next.at : null) };
+}
+
 function _playerMonument(scope, m, userId, nowMs) {
   const given = _given(scope, m.id);
   const prog = _progress(m, given);
@@ -542,6 +643,7 @@ function _playerMonument(scope, m, userId, nowMs) {
   return {
     id: m.id, slug: m.slug, eventKey: m.eventKey, names: m.names, descriptions: m.descriptions, rewardNote: m.rewardNote, icon: m.icon,
     image: _imageUrl(m.imageSha), startsAt: m.startsAt, endsAt: m.endsAt, phase: _phase(m, prog, nowMs),
+    ...(({ stage, nextAt }) => ({ stage, nextStageAt: nextAt }))(stageOf(m, prog)),
     progress: prog, contributors: c.top.map(({ userId: _u, ...x }) => ({ ...x, me: _u === userId })), contributorCount: c.count,
     mine: mine ? { rank: mine.rank, units: mine.units, share: mine.share, items: myItems } : null,
   };
@@ -730,6 +832,7 @@ function saveMonument(id, input = {}, { actor = 'admin' } = {}) {
   if (Date.parse(b.endsAt) <= Date.parse(b.startsAt)) throw new MonumentError(400, 'La fin doit être après le début.', 'bad_dates');
   if (input.status !== undefined) { if (!STATUSES.includes(input.status)) throw new MonumentError(400, 'État : draft, active ou archived.', 'bad_status'); b.status = input.status; }
   if (input.visibility !== undefined) { if (!VISIBILITY.includes(input.visibility)) throw new MonumentError(400, 'Visibilité : preview ou public.', 'bad_visibility'); b.visibility = input.visibility; }
+  if (input.stages !== undefined) b.stages = _stages(input.stages);
   if (input.eventKey !== undefined) b.eventKey = String(input.eventKey ?? '').trim().slice(0, 40) || null;
   if (input.icon !== undefined) b.icon = String(input.icon ?? '').trim().slice(0, 8) || '🎅';
   if (input.sortOrder !== undefined) { const s = Number(input.sortOrder); if (!Number.isSafeInteger(s) || Math.abs(s) > 9999) throw new MonumentError(400, 'Ordre invalide.', 'bad_order'); b.sortOrder = s; }
@@ -747,17 +850,18 @@ function saveMonument(id, input = {}, { actor = 'admin' } = {}) {
   return db.runTransaction(() => {
     let mid = before?.id;
     const vals = [JSON.stringify(b.names), JSON.stringify(b.descriptions ?? {}), JSON.stringify(b.rewardNote ?? {}), JSON.stringify(b.recipe),
-      b.startsAt, b.endsAt, b.status, b.visibility, b.icon ?? '🎅', b.sortOrder ?? 0, b.eventKey ?? null, actor];
+      b.startsAt, b.endsAt, b.status, b.visibility, b.icon ?? '🎅', b.sortOrder ?? 0, b.eventKey ?? null,
+      b.stages && b.stages.length ? JSON.stringify(b.stages) : null, actor];
     if (!before) {
       if (conn().prepare('SELECT 1 FROM monuments WHERE slug = ?').get(b.slug)) throw new MonumentError(409, 'Identifiant déjà utilisé.', 'slug_taken');
-      mid = conn().prepare(`INSERT INTO monuments (names, descriptions, reward_note, recipe, starts_at, ends_at, status, visibility, icon, sort_order, event_key, updated_by, slug)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(...vals, b.slug).lastInsertRowid;
+      mid = conn().prepare(`INSERT INTO monuments (names, descriptions, reward_note, recipe, starts_at, ends_at, status, visibility, icon, sort_order, event_key, stages, updated_by, slug)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(...vals, b.slug).lastInsertRowid;
       _audit(mid, 'create', { slug: b.slug, recipe: b.recipe, status: b.status, visibility: b.visibility }, actor);
     } else {
       conn().prepare(`UPDATE monuments SET names = ?, descriptions = ?, reward_note = ?, recipe = ?, starts_at = ?, ends_at = ?, status = ?, visibility = ?,
-        icon = ?, sort_order = ?, event_key = ?, updated_by = ?, updated_at = datetime('now') WHERE id = ?`).run(...vals, before.id);
+        icon = ?, sort_order = ?, event_key = ?, stages = ?, updated_by = ?, updated_at = datetime('now') WHERE id = ?`).run(...vals, before.id);
       const changes = {};
-      for (const f of ['names', 'descriptions', 'rewardNote', 'recipe', 'startsAt', 'endsAt', 'status', 'visibility', 'icon', 'sortOrder', 'eventKey']) {
+      for (const f of ['names', 'descriptions', 'rewardNote', 'recipe', 'startsAt', 'endsAt', 'status', 'visibility', 'icon', 'sortOrder', 'eventKey', 'stages']) {
         if (JSON.stringify(before[f]) !== JSON.stringify(b[f] ?? before[f])) changes[f] = { from: before[f], to: b[f] };
       }
       _audit(before.id, 'update', changes, actor);
@@ -835,9 +939,10 @@ function adminView({ nowMs = Date.now() } = {}) {
     for (const scope of ['sandbox', 'real']) {
       const prog = _progress(m, _given(scope, m.id));
       const c = _contributors(scope, m, 20);
-      scopes[scope] = { progress: prog, phase: _phase(m, prog, nowMs), contributors: c.top, contributorCount: c.count };
+      scopes[scope] = { progress: prog, phase: _phase(m, prog, nowMs), contributors: c.top, contributorCount: c.count, stage: stageOf(m, prog).stage };
     }
-    return { ...m, image: _imageUrl(m.imageSha), imageCandidate: _imageUrl(m.imageCandidateSha), realContributions: _realGiven(m.id), scopes };
+    return { ...m, image: _imageUrl(m.imageSha), imageCandidate: _imageUrl(m.imageCandidateSha), realContributions: _realGiven(m.id), scopes,
+      stagesResolved: (m.stages ?? []).map(x => ({ ...x, url: stageImage(x.image)?.thumb ?? null })) };
   });
   const realStock = conn().prepare('SELECT COUNT(DISTINCT user_id) players, COALESCE(SUM(qty), 0) units FROM inventory_stock').get();
   const audit = conn().prepare('SELECT * FROM monument_audit ORDER BY id DESC LIMIT 60').all()
@@ -846,6 +951,7 @@ function adminView({ nowMs = Date.now() } = {}) {
     feature: { inventory: inv.mode, monuments: mon.mode },
     telemetry: telemetry({ nowMs }),
     materials: [...materials().values()].map(t => ({ id: t.id, name: t.names?.fr ?? t.id, category: t.category, rarity: t.rarity, icon: t.icon, minDepth: t.minDepth })),
+    stageAssets: [...stageAssets().entries()].map(([name, a]) => ({ name, url: `/assets/monuments/v1/${name}-${STAGE_SIZES.thumb}.webp?v=${a.version}` })),
     monuments: mons, realInventory: realStock, completions: completions('real'), audit, langs: LANGS, statuses: STATUSES, visibility: VISIBILITY,
   };
 }
@@ -853,5 +959,6 @@ function adminView({ nowMs = Date.now() } = {}) {
 module.exports = {
   INV_KEY, MON_KEY, LANGS, MonumentError, NOEL_2026, OWNER_DECISIONS, init, applyOwnerDecisions, materials, resources, registerResourceSource, scopeFor, monAccess, accessInfo,
   stockOf, processSave, telemetry, adjustStock: _adjust, completions, NOEL_2026_RECIPES_V1,
+  stageAssets, stageImage, stageOf,
   getMonument, allMonuments, playerView, history, contribute, saveMonument, deleteMonument, setImageState, validateImage, adminView,
 };
