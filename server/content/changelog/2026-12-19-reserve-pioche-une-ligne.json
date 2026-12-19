@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-19-reserve-pioche-une-ligne",
+  "ticket": 145,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Réserve de la pioche sur une seule ligne",
+    "en": "Pickaxe reserve on a single line",
+    "nl": "Houweelreserve op één regel",
+    "es": "Reserva del pico en una sola línea"
+  },
+  "summaries": {
+    "fr": "Le problème de la réserve de coups écrite sur deux lignes sur téléphone est corrigé. Sous le bloc, tu lis maintenant en un coup d'œil « ⛏ 11 243 / 11 250 · +1/8 s ». La phrase complète reste au survol et pour les lecteurs d'écran.",
+    "en": "The strike reserve no longer wraps onto two lines on phones. Under the block you now see it at a glance: “⛏ 11,243 / 11,250 · +1/8 s”. The full sentence is still available on hover and for screen readers.",
+    "nl": "Het probleem dat de slagreserve op een telefoon over twee regels liep, is opgelost. Onder het blok zie je nu in één oogopslag „⛏ 11.243 / 11.250 · +1/8 s”. De volledige zin blijft beschikbaar bij aanwijzen en voor schermlezers.",
+    "es": "Corregido el problema de la reserva de golpes que ocupaba dos líneas en el móvil. Bajo el bloque ves ahora de un vistazo «⛏ 11.243 / 11.250 · +1/8 s». La frase completa sigue disponible al pasar el cursor y para los lectores de pantalla."
+  }
+}

@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1577/1577 textes. Absents → français. */
+/* Italian (preview) : 1581/1581 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1226,6 +1226,7 @@ I18n.registerLocale("it", {
   "blunt": "🪫 Piccone spuntato: 1 danno per colpo — bonus di nuovo attivi tra {time}",
   "blunt_detail": "+1 colpo tra {next} · piena potenza tra {time}",
   "blunt_reserve": "🪫 Piccone spuntato (1 danno per colpo) · riserva {n} / {need}",
+  "blunt_short": "🪫 {n} / {need} · 1 danno/colpo",
   "bought_refill": "+{add} colpi ricaricati.",
   "bought_tree": "Miglioramento acquistato: {name}.",
   "btn_coins": "Ricarica — {cost} 🪙",
@@ -1247,7 +1248,10 @@ I18n.registerLocale("it", {
   "emptied_toast_next": "Riserva di colpi vuota: il piccone è spuntato (1 danno per colpo) fino alla prossima carica, tra {time}. Si ricarica da solo.",
   "gauge": "⛏ Riserva: {n} / {cap} colpi · +1 ogni {sec} s",
   "gauge_full": "⛏ Riserva piena: {cap} colpi",
+  "gauge_full_short": "⛏ {cap} / {cap} · piena",
   "gauge_over": "⛏ Riserva: {n} colpi (max {cap}, ricarica in pausa)",
+  "gauge_over_short": "⛏ {n} / {cap} · ⏸",
+  "gauge_short": "⛏ {n} / {cap} · +1/{sec} s",
   "level": "Livello {n} / {max}",
   "maxed": "Livello massimo",
   "not_enough_coins": "{cost} 🪙 (non bastano)",
