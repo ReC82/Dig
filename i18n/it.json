@@ -10599,6 +10599,27 @@
    "by": "claude-opus-5-5 (session #68, 06/12)",
    "at": "2026-12-06T16:34:12.927Z"
   },
+  "ui.day_bonus_short_active": {
+   "text": "+{pct} % attivo · {t}",
+   "src": "882ff9224a85",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 19/12)",
+   "at": "2026-12-19T17:21:31.937Z"
+  },
+  "ui.day_bonus_short_done": {
+   "text": "Ottenuto ✓ a domani",
+   "src": "784cea1f1531",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 19/12)",
+   "at": "2026-12-19T17:21:31.937Z"
+  },
+  "ui.day_bonus_short_locked": {
+   "text": "+{pct} % monete · {h} h — ancora {n}",
+   "src": "44f552ba069b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 19/12)",
+   "at": "2026-12-19T17:21:31.937Z"
+  },
   "ui.day_bonus_title": {
    "text": "🎁 Bonus del giorno",
    "src": "c22aa5e9a603",
@@ -10696,6 +10717,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #68, 06/12)",
    "at": "2026-12-06T16:34:12.927Z"
+  },
+  "ui.missions_history": {
+   "text": "Riscattate ({n})",
+   "src": "c4be191b5ca5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 19/12)",
+   "at": "2026-12-19T17:21:31.937Z"
   },
   "ui.missions_next": {
    "text": "Nuove tra {t}",
@@ -10893,6 +10921,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.stat_day_bonus": {
+   "text": "Bonus del giorno attivo: +{pct} % monete scavando, ancora {t}",
+   "src": "64bf27eaf598",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #68, 19/12)",
+   "at": "2026-12-19T17:21:31.937Z"
   },
   "ui.tab_inactive_text": {
    "text": "Per non mescolare i progressi, si può giocare in una sola scheda alla volta.",

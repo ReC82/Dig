@@ -288,12 +288,50 @@ function _profile(userId, data, nowMs) {
   const user = db.getUserById(userId);
   const created = user?.created_at ? Date.parse(`${String(user.created_at).replace(' ', 'T')}Z`) : NaN;
   const accountDays = Number.isFinite(created) ? Math.max(0, Math.floor((nowMs - created) / 86_400_000)) : 0;
+  const upgrades = { pickaxe: _nat(Number(data?.pickaxeLevel)) || 1, luck: _nat(Number(u.luck)), bag: _nat(Number(u.bag)),
+    autodig: _nat(Number(u.autodig)), fragment_shop: _nat(Number(u.fragment_shop)) };
+  const room = upgradeRoom(upgrades, _nat(Number(data?.gems)));
   return {
     depth: Math.max(1, _nat(Number(data?.depth)) || 1),
     accountDays: Math.min(accountDays, 3650),
-    upgrades: { pickaxe: _nat(Number(data?.pickaxeLevel)) || 1, luck: _nat(Number(u.luck)), bag: _nat(Number(u.bag)),
-      autodig: _nat(Number(u.autodig)), fragment_shop: _nat(Number(u.fragment_shop)) },
+    upgrades,
+    ...(room != null ? { upgradeRoom: room } : {}),
   };
+}
+
+/**
+ * Niveaux d'amélioration réellement achetables aujourd'hui (#68, recette du propriétaire du 19/12) pour la mission
+ * « Acheter des améliorations » : barème PUBLIÉ (nombre de niveaux), améliorations dont l'achat est suspendu ou
+ * masqué dans le panel exclues, niveaux payés en gemmes comptés seulement si le joueur possède déjà ces gemmes
+ * (cumulées, dans l'ordre des niveaux). Les pièces ne sont pas comptées : elles se gagnent dans la journée.
+ * Le reroll de bloc (99 niveaux, simple dépense) n'est jamais compté, comme avant.
+ * Avant : 15/12/12/6/10 en dur, sans suspensions ni gemmes → un joueur au maximum en pièces, Auto-Dig 6 à 35 💎 hors de
+ * portée et Boutique de fragments masquée recevait « Acheter 1 amélioration » impossible, et perdait le 🎁 Bonus du jour.
+ * @returns {number|null} null si le barème est illisible (repli : calcul d'origine)
+ */
+function upgradeRoom(levels, gems) {
+  let pub, controls;
+  try {
+    const uc = require('./upgradeCatalog');
+    pub = uc.getPublished();
+    controls = uc.getControls();
+  } catch (_) { return null; }   // tables absentes (scripts, tests isolés)
+  let room = 0;
+  for (const id of Object.keys(levels)) {
+    const def = pub?.upgrades?.find(x => x && x.id === id);
+    if (!def || !Number.isInteger(def.maxLevel)) continue;
+    const c = controls?.[id];
+    if (c && (c.purchases || c.hidden)) continue;
+    const first = id === 'pickaxe' ? 1 : 0;
+    let gemsLeft = gems;
+    for (let lv = Math.max(levels[id], first); lv < def.maxLevel; lv++) {
+      const g = Array.isArray(def.gems) ? _nat(Number(def.gems[lv - first])) : 0;
+      if (g > gemsLeft) break;   // niveau suivant hors de portée : les suivants aussi (achat dans l'ordre)
+      gemsLeft -= g;
+      room++;
+    }
+  }
+  return room;
 }
 
 function _saveData(userId) {
@@ -730,4 +768,4 @@ function applyOwnerDecisions(list = OWNER_DECISIONS, { nowMs = Date.now() } = {}
 }
 
 module.exports = { MissionError, MODES, TZ, OWNER_DECISIONS, applyOwnerDecisions, nextDay, onForAll, init, getSettings, getMode, isLiveFor, setSettings, adminSettings, listAudit,
-  today, ensureDay, observeSave, playerView, claim, sourceFor, inspectPlayer, paidByServer, browserClaimed, mergeInto, guardSave, activeBoost };
+  today, ensureDay, observeSave, playerView, upgradeRoom, claim, sourceFor, inspectPlayer, paidByServer, browserClaimed, mergeInto, guardSave, activeBoost };

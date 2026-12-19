@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1581/1581 textes. Absents → français. */
+/* Italian (preview) : 1586/1586 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1813,6 +1813,9 @@ I18n.registerLocale("it", {
   "day_bonus_active": "+{pct} % di monete scavando — ancora {t}.",
   "day_bonus_done": "Bonus del giorno ottenuto ✓ Torna domani per il prossimo.",
   "day_bonus_locked": "Ancora {n} missione/i da riscattare per +{pct} % di monete scavando per {h} h.",
+  "day_bonus_short_active": "+{pct} % attivo · {t}",
+  "day_bonus_short_done": "Ottenuto ✓ a domani",
+  "day_bonus_short_locked": "+{pct} % monete · {h} h — ancora {n}",
   "day_bonus_title": "🎁 Bonus del giorno",
   "device_inactive_text": "Il tuo account sta giocando altrove (altro dispositivo, browser o app): questa pagina è in pausa e non può più modificare nulla. I tuoi progressi sono al sicuro. Tocca il pulsante per continuare qui subito, esattamente da dove eri rimasto: l'altro dispositivo andrà in pausa.",
   "device_inactive_title": "Partita aperta su un altro dispositivo",
@@ -1829,6 +1832,7 @@ I18n.registerLocale("it", {
    "mid": "Intermedia"
   },
   "missions_claimed_list": "{n} missione/i riscattata/e",
+  "missions_history": "Riscattate ({n})",
   "missions_next": "Nuove tra {t}",
   "missions_progress": "Missioni: {n} / {total}",
   "offline_duration": "Assente {dur}",
@@ -1866,6 +1870,7 @@ I18n.registerLocale("it", {
   "shop_chest_error": "Errore durante l’apertura del forziere.",
   "shop_chest_limit_reached": "Limite raggiunto",
   "shop_chest_opened": "{name} aperto!",
+  "stat_day_bonus": "Bonus del giorno attivo: +{pct} % monete scavando, ancora {t}",
   "tab_inactive_text": "Per non mescolare i progressi, si può giocare in una sola scheda alla volta.",
   "tab_inactive_title": "Gioco aperto in un’altra scheda",
   "update_available": "Aggiornamento disponibile",

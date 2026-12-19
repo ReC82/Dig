@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-19-missions-amelioration-impossible",
+  "ticket": 68,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎯",
+  "link": "daily",
+  "audience": "registered",
+  "titles": {
+    "fr": "Mission « Acheter des améliorations » toujours faisable",
+    "en": "\"Buy upgrades\" mission always doable",
+    "nl": "Missie \"Upgrades kopen\" altijd haalbaar",
+    "es": "Misión «Comprar mejoras» siempre posible"
+  },
+  "summaries": {
+    "fr": "Le problème de la mission « Acheter des améliorations » impossible quand tes améliorations achetables sont au maximum est corrigé. Elle ne t'est plus proposée dans ce cas : une autre mission du même niveau la remplace, et le 🎁 Bonus du jour reste à ta portée.",
+    "en": "The \"Buy upgrades\" mission could be impossible once your buyable upgrades were maxed out: this is fixed. You no longer get it in that case: another mission of the same level replaces it, and the 🎁 Daily bonus stays within reach.",
+    "nl": "Het probleem dat de missie \"Upgrades kopen\" onmogelijk was zodra je koopbare upgrades op het maximum stonden, is opgelost. Je krijgt ze dan niet meer: een andere missie van hetzelfde niveau vervangt ze, en de 🎁 Dagbonus blijft haalbaar.",
+    "es": "Corregido el problema de la misión «Comprar mejoras» imposible cuando tus mejoras disponibles estaban al máximo. Ya no te toca en ese caso: otra misión del mismo nivel la sustituye y el 🎁 Bonus del día sigue a tu alcance."
+  }
+}

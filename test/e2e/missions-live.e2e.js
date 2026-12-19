@@ -120,7 +120,7 @@ async function steps(browser, tag, viewport) {
   const coins0 = await game.evaluate(() => GameState.coins);
   const reward = view.missions[0].reward.coins;
   await game.locator('#daily-missions-list .mission-claim-btn').first().click();
-  await game.waitForSelector('#daily-missions-list .mission-line');   // réclamée : une seule ligne (#68, 06/12)
+  await game.waitForSelector('#daily-missions-list .mission-line', { state: 'attached' });   // réclamée : une seule ligne (#68, 06/12), historique replié (19/12)
   const coins1 = await game.evaluate(() => GameState.coins);
   assert.ok(coins1 - coins0 >= reward, `crédit ${coins1 - coins0} ≥ ${reward}`);
   await game.screenshot({ path: `${SHOTS}/${tag}-3-reclamee.png` });
@@ -131,7 +131,7 @@ async function steps(browser, tag, viewport) {
   await game.waitForFunction(() => typeof DailyMissions !== 'undefined' && DailyMissions.isLive(), null, { timeout: 15000 });
   await game.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await game.click('.nav-btn[data-view="daily"]');
-  await game.waitForSelector('#daily-missions-list .mission-line');
+  await game.waitForSelector('#daily-missions-list .mission-line', { state: 'attached' });   // historique replié (19/12)
   assert.strictEqual(await game.locator('#daily-missions-list .mission-line').count(), 1);
   assert.match(await game.textContent('#daily-missions-list .missions-head'), /1\s*\/\s*3/, 'progression globale x/N');
   const replay = await player('POST', '/api/me/missions/claim', { slot: 0, day: view.day });
@@ -158,7 +158,7 @@ async function steps(browser, tag, viewport) {
   await game.click('.nav-btn[data-view="daily"]');
   const idx = await game.evaluate(id => GameState.dailyMissions.missions.findIndex(m => m.id === id), paidId);
   const paidDesc = await game.evaluate(i => DailyMissions.items()[i].desc, idx);
-  await game.locator('#daily-missions-list .mission-line', { hasText: paidDesc }).waitFor();
+  await game.locator('#daily-missions-list .mission-line', { hasText: paidDesc }).waitFor({ state: 'attached' });
   assert.strictEqual(await game.locator('#daily-missions-list .mission-card').count(), 2, 'réclamée : une ligne, pas une carte');
   const card = game.locator('#daily-missions-list .mission-card', { hasText: paidDesc });
   await game.screenshot({ path: `${SHOTS}/${tag}-5-off-reclamee.png` });
@@ -171,7 +171,7 @@ async function steps(browser, tag, viewport) {
     DailyMissions._paid = {}; _liveMissionsAt = Date.now(); renderDailyMissions(); return GameState.coins; }, idx);
   await card.locator('.mission-claim-btn:not([disabled])').click();
   await game.waitForFunction(i => GameState.dailyMissions.missions[i].serverPaid === true, idx);
-  await game.locator('#daily-missions-list .mission-line', { hasText: paidDesc }).waitFor();
+  await game.locator('#daily-missions-list .mission-line', { hasText: paidDesc }).waitFor({ state: 'attached' });
   assert.strictEqual(await game.evaluate(() => GameState.coins), local0, 'aucun crédit local');
   // Ancienne page (sans correctif) : sauvegarde « réclamée » + récompense → refusée par le serveur
   // La page doit d'abord avoir envoyé ses missions du jour au serveur (sinon la copie serait sans date)
