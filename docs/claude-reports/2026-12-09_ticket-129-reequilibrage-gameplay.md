@@ -342,3 +342,11 @@ Rien dans ce ticket d'étude tant que les décisions du § 8 ne sont pas prises.
 ### G. Reste à réaliser
 
 Rien dans ce ticket d'étude sans GO. Après le GO sur la question 1, une livraison dédiée suivra : catalogue #69 v2, prix en pièces des niveaux en gemmes, tests, changelog joueur `feature` avec la disponibilité au lundi choisi, et une décision appliquée une seule fois.
+
+### H. Intégration (19/12/2026)
+
+- Branche `docs/129-reequilibrage-gameplay` (`996949a`). **SHA sur `develop` : `fb4d460`**, fusion `--no-ff` avec un arbre identique à celui de la branche testée.
+- **Tests locaux** : `npm test` **1739/1739** ; sans fichier de clé IA (`HOME=$(mktemp -d) npm test`) **1739/1739**. `node scripts/check-player-changelog.js` : 71 entrées valides, aucune ajoutée.
+- **GitHub Actions** : run [50548506218](https://github.com/ReC82/Dig/actions/runs/50548506218) sur `fb4d460` → **success**.
+  - À signaler, sans lien avec ce ticket : le run précédent [50543992152](https://github.com/ReC82/Dig/actions/runs/50543992152) (`8bb66f6`, rapport #121) a échoué par **dépassement de la limite de 8 minutes** de l'étape « Tests automatisés ». Les 1736 tests étaient verts ; la suite dure ≈ 8,1 min sur le runner. Il faudra relever cette limite ou paralléliser, dans un ticket CI.
+- **Version servie** : `/api/version` = `1.0.0+50ab543`, inchangée. Aucun déploiement, car aucun fichier servi aux joueurs ne change.
