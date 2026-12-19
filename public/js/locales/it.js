@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1574/1574 textes. Absents → français. */
+/* Italian (preview) : 1575/1575 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1730,6 +1730,7 @@ I18n.registerLocale("it", {
   "btn_open_chest": "Apri",
   "btn_play_here": "Gioca qui",
   "btn_reset": "Ricomincia la partita",
+  "btn_resume_here": "Riprendi la partita su questo dispositivo",
   "btn_skip_ad": "Salta ✕",
   "btn_suspended": "Sospeso",
   "btn_unlock": "Sblocca",
@@ -1807,7 +1808,7 @@ I18n.registerLocale("it", {
   "day_bonus_done": "Bonus del giorno ottenuto ✓ Torna domani per il prossimo.",
   "day_bonus_locked": "Ancora {n} missione/i da riscattare per +{pct} % di monete scavando per {h} h.",
   "day_bonus_title": "🎁 Bonus del giorno",
-  "device_inactive_text": "Il tuo account sta giocando altrove (altro dispositivo, browser o app). I tuoi progressi sono al sicuro: tocca «Gioca qui» per riprendere esattamente da dove eri rimasto.",
+  "device_inactive_text": "Il tuo account sta giocando altrove (altro dispositivo, browser o app): questa pagina è in pausa e non può più modificare nulla. I tuoi progressi sono al sicuro. Tocca il pulsante per continuare qui subito, esattamente da dove eri rimasto: l'altro dispositivo andrà in pausa.",
   "device_inactive_title": "Partita aperta su un altro dispositivo",
   "guest_warning": "Accedi per salvare i tuoi progressi!",
   "hp_text": "{hp} / {maxHp} HP",

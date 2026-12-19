@@ -2390,7 +2390,7 @@ async function _loadInventoryAccess() {
   if (_account && a.inventory && typeof DigMatShop !== 'undefined') DigMatShop.access(_apiFetch).catch(() => {});
   // #144 : runes — effet actif chargé tôt pour le compteur sous le bloc
   if (_account && a.inventory && typeof DigRunes !== 'undefined') {
-    DigRunes.setDeps({ api: _apiFetch, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
+    DigRunes.setDeps({ api: _apiFetch, buyer: _buyRune, activator: _activateRune, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
     DigRunes.load().then(_renderRuneHud).catch(() => {});
   }
   // #146 : bombes — stock chargé tôt pour le bouton sous le bloc ; reprise d'une explosion déjà payée
@@ -3823,12 +3823,24 @@ async function _claimLiveMission(idx, btn) {
 let _accountDeletedHandled = false;   // compte supprimé déjà traité sur cette page (#90)
 async function _apiFetch(method, url, body) {
   const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  const play = method === 'POST' && _isPlayWrite(url);
+  // Écriture de jeu (#150) : toujours signée par cette page, même si un module oublie le champ
+  // (sans lui, le serveur croit à un ancien onglet et refuse « Partie ouverte sur un autre appareil »)
+  if (play && (body == null || (typeof body === 'object' && !Array.isArray(body) && body.controllerId === undefined))) {
+    try { body = { ...(body || {}), controllerId: _tabId }; } catch (_) { /* page en cours de chargement */ }
+  }
   if (body) opts.body = JSON.stringify(body);
   const res  = await fetch(url, opts);
   const data = await res.json();
   if (res.headers.get('X-Dig-Account-Deleted') === '1') _onAccountDeleted();
+  // Main reprise ailleurs (#150) : passage en lecture seule avec le bouton de reprise, quel que soit le module appelant
+  if (play && res.status === 409 && data?.notController && !Save.disabled) _lockPlay(data.adminReset ? 'reset' : 'device');
   return { ok: res.ok, status: res.status, data };
 }
+
+/** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|village\/)/;
+function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**
  * Compte supprimé par l'admin (#90, compte de test) : la session est fermée côté serveur. La
@@ -4510,7 +4522,10 @@ function _onStorageEvent(e) {
  * clics, plus d'Auto-Dig, plus aucune écriture (ni locale, ni cloud). Le compte reste connecté ;
  * « Jouer ici » recharge la page, qui reprend la main et la progression du serveur.
  */
+let _lockedReason = null;
 function _lockPlay(reason) {
+  if (Save.disabled && _lockedReason === reason) return;   // déjà en lecture seule pour la même raison (#150 : pas de doublon)
+  _lockedReason = reason;
   clearTimeout(_cloudTimer);
   _cloudTimer = null;
   Save.disabled = true;
@@ -4523,6 +4538,9 @@ function _lockPlay(reason) {
   document.getElementById('tab-inactive-icon').textContent = icon;
   document.getElementById('tab-inactive-title').textContent = t(`ui.${key}_title`);
   document.getElementById('tab-inactive-text').textContent  = t(`ui.${key}_text`);
+  // Autre appareil (#150) : reprise explicite et immédiate, sans attendre l'expiration ni l'autre appareil
+  const btn = document.getElementById('btn-tab-play-here');
+  if (btn) btn.textContent = t(reason === 'device' ? 'ui.btn_resume_here' : 'ui.btn_play_here');
   modal.hidden = false;
 }
 
@@ -4544,7 +4562,8 @@ async function _playHeartbeat(force = false) {
     const { ok, data } = await _apiFetch('POST', '/api/me/play/heartbeat', { controllerId: _tabId });
     if (!ok || data.active || Save.disabled) return;
     if (data.adminReset) { _lockPlay('reset'); return; }
-    if (data.canResume) {
+    // Page évincée par une reprise ailleurs (#150) : jamais de reprise automatique (canResume faux côté serveur)
+    if (data.canResume && !data.displaced) {
       const claim = await _apiFetch('POST', '/api/me/play/claim', { controllerId: _tabId, onlyIfFree: true });
       if (claim.ok) { if (claim.data?.offlineMaterials) _showOfflineMaterials(claim.data.offlineMaterials); await _syncAfterLogin(false); return; }
     }
@@ -8517,6 +8536,8 @@ function init() {
     if (document.visibilityState === 'hidden') _flushCloudOnExit();
     else _playHeartbeat();   // retour sur la page : vérifie qu'elle a toujours la main (#35)
   });
+  // Page restaurée depuis le cache du navigateur (retour arrière, appli mobile réveillée) : même contrôle (#150)
+  window.addEventListener('pageshow', e => { if (e.persisted) _playHeartbeat(); });
   window.addEventListener('pagehide', _flushCloudOnExit);
   Blocks.loadCached();     // catalogue de blocs publié (#37) mémorisé, avant la reprise du bloc
   Relics.loadCached();     // catalogue de reliques publié (#64) mémorisé, avant le calcul des bonus

@@ -126,7 +126,7 @@ test('PC puis téléphone : le téléphone prend la main, le PC ne peut plus sau
 
   // Le PC apprend qu'il a perdu la main (et ne peut pas la reprendre en silence)
   r = await pc('POST', '/api/me/play/heartbeat', { controllerId: pcId });
-  assert.deepStrictEqual(r.body, { active: false, canResume: false, epoch: 2 });
+  assert.deepStrictEqual(r.body, { active: false, canResume: false, epoch: 2, displaced: true });
   r = await pc('POST', '/api/me/play/claim', { controllerId: pcId, onlyIfFree: true });
   assert.strictEqual(r.status, 409);
   assert.strictEqual(r.body.notController, true);
@@ -208,23 +208,33 @@ test('coffre acheté par l\'ancien contrôleur : refusé, pièces et coffres inc
   assert.deepStrictEqual(JSON.parse(saveRow(id).data).block, block(), 'le coffre ne touche pas au bloc courant');
 });
 
-test('bail expiré (onglet fermé, appareil éteint) : une autre page reprend la main d\'elle-même', async () => {
+test('bail expiré (onglet fermé, appareil éteint) : la page évincée ne reprend la main que par le bouton (#150)', async () => {
   const { pc, phone, id } = await newPlayer('playexpire');
   const pcId = ctrl(), phoneId = ctrl();
   await phone('POST', '/api/me/play/claim', { controllerId: phoneId });
   await pc('POST', '/api/me/play/claim', { controllerId: pcId });   // le PC prend la main puis « plante »
   db.prepare('UPDATE play_controllers SET heartbeat_ms = heartbeat_ms - 60000 WHERE user_id = ?').run(id);
 
+  // Le téléphone a été évincé : pas de reprise silencieuse (sinon reprises en boucle entre appareils)
   let r = await phone('POST', '/api/me/play/heartbeat', { controllerId: phoneId });
-  assert.strictEqual(r.body.active, false);
-  assert.strictEqual(r.body.canResume, true);
-  // Même expiré, l'ancien contrôleur ne peut pas écrire sans reprendre la main explicitement
+  assert.deepStrictEqual(r.body, { active: false, canResume: false, epoch: 2, displaced: true });
   r = await phone('POST', '/api/me/save', { data: blob(), baseRevision: null, controllerId: phoneId });
   assert.strictEqual(r.status, 409);
   r = await phone('POST', '/api/me/play/claim', { controllerId: phoneId, onlyIfFree: true });
+  assert.strictEqual(r.status, 409);
+  assert.strictEqual(lease(id).controller_id, pcId);
+  // « Reprendre la partie sur cet appareil » : prise explicite immédiate
+  r = await phone('POST', '/api/me/play/claim', { controllerId: phoneId });
   assert.strictEqual(r.status, 200);
   assert.strictEqual(lease(id).controller_id, phoneId);
   r = await phone('POST', '/api/me/save', { data: blob(), baseRevision: null, controllerId: phoneId });
+  assert.strictEqual(r.status, 200);
+  // Une page jamais évincée reprend toujours d'elle-même un bail expiré
+  db.prepare('UPDATE play_controllers SET heartbeat_ms = heartbeat_ms - 60000 WHERE user_id = ?').run(id);
+  const tabId = ctrl();
+  r = await pc('POST', '/api/me/play/heartbeat', { controllerId: tabId });
+  assert.strictEqual(r.body.canResume, true);
+  r = await pc('POST', '/api/me/play/claim', { controllerId: tabId, onlyIfFree: true });
   assert.strictEqual(r.status, 200);
 });
 

@@ -10162,6 +10162,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "ui.btn_resume_here": {
+   "text": "Riprendi la partita su questo dispositivo",
+   "src": "988d2591551c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #150, relu)",
+   "at": "2026-12-19T13:21:52.365Z"
+  },
   "ui.btn_skip_ad": {
    "text": "Salta ✕",
    "src": "c0156718f27f",
@@ -10558,11 +10565,11 @@
    "at": "2026-12-06T16:34:12.927Z"
   },
   "ui.device_inactive_text": {
-   "text": "Il tuo account sta giocando altrove (altro dispositivo, browser o app). I tuoi progressi sono al sicuro: tocca «Gioca qui» per riprendere esattamente da dove eri rimasto.",
-   "src": "eb23371fe20e",
+   "text": "Il tuo account sta giocando altrove (altro dispositivo, browser o app): questa pagina è in pausa e non può più modificare nulla. I tuoi progressi sono al sicuro. Tocca il pulsante per continuare qui subito, esattamente da dove eri rimasto: l'altro dispositivo andrà in pausa.",
+   "src": "776cd9027618",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
+   "by": "claude-opus-5-5 (session #150, relu)",
+   "at": "2026-12-19T13:21:52.365Z"
   },
   "ui.device_inactive_title": {
    "text": "Partita aperta su un altro dispositivo",

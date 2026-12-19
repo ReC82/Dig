@@ -81,7 +81,7 @@ const LABELS = {
   user_saves: 'sauvegarde cloud (pièces, profondeur, gemmes, fragments, reliques, inventaire)',
   season_rankings: 'classement de la saison en cours', player_click_tracking: 'suivi des clics', player_depth_tracking: 'suivi de profondeur',
   auth_tokens: 'liens e-mail (vérification, mot de passe)', user_identities: 'connexions Google', user_x_links: 'compte X lié', discord_links: 'compte Discord lié', discord_link_attempts: 'tentatives de liaison Discord',
-  play_controllers: 'session de jeu (onglets ouverts)', player_badges: 'badges', badge_player_stats: 'statistiques de badges',
+  play_controllers: 'session de jeu (onglets ouverts)', play_displaced: 'pages de jeu évincées par une reprise (#150)', player_badges: 'badges', badge_player_stats: 'statistiques de badges',
   badge_tracking: 'suivi des badges', badge_event_baselines: 'repères des badges', gem_accounts: 'solde de gemmes de référence',
   gem_ledger: 'registre de gemmes', gem_shop_purchases: 'achats en gemmes', collection_pity: 'collection (chance croissante)',
   collection_pity_cursor: 'collection (curseur)', monthly_event_finds: 'souvenirs d\'événements', monthly_event_cursors: 'événements (curseur)',

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-19-reprise-autre-appareil",
+  "ticket": 150,
+  "kind": "fix",
+  "importance": "major",
+  "category": "update",
+  "icon": "📱",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "Changer d'appareil sans blocage",
+    "en": "Switch devices without getting stuck",
+    "nl": "Van apparaat wisselen zonder blokkering",
+    "es": "Cambia de dispositivo sin bloqueos"
+  },
+  "summaries": {
+    "fr": "Le problème « Partie ouverte sur un autre appareil » qui bloquait les runes de l'icône 🔮 est corrigé. Un appareil resté ouvert ailleurs ne reprend plus ta partie seul : il se met en pause, et « Reprendre la partie sur cet appareil » te laisse continuer tout de suite.",
+    "en": "The “Game open on another device” issue that blocked runes activated from the 🔮 icon is fixed. A device left open elsewhere no longer takes your game back on its own: it pauses, and the “Continue the game on this device” button lets you carry on right away.",
+    "nl": "Het probleem „Spel geopend op een ander apparaat” dat runen via het 🔮-icoon blokkeerde, is opgelost. Een apparaat dat elders open blijft, neemt je spel niet meer vanzelf over: het pauzeert, en met „Spel op dit apparaat hervatten” speel je meteen verder.",
+    "es": "Corregido el problema «Partida abierta en otro dispositivo» que bloqueaba las runas activadas desde el icono 🔮. Un dispositivo abierto en otro sitio ya no recupera tu partida solo: se pausa, y «Retomar la partida en este dispositivo» te deja seguir al momento."
+  }
+}

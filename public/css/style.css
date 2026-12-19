@@ -1147,7 +1147,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1100;
+  z-index: 1300;   /* au-dessus de toute fenêtre (PvP, Compagnies…) : la reprise reste toujours accessible (#150) */
   padding: 24px;
 }
 #tab-inactive-modal[hidden] { display: none; }
