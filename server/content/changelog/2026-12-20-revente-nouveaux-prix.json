@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-20-revente-nouveaux-prix",
+  "ticket": 134,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "💰",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Tes matériaux se revendent bien plus cher",
+    "en": "Your materials now sell for much more",
+    "nl": "Je materialen leveren nu veel meer op",
+    "es": "Tus materiales ahora se venden mucho más caros"
+  },
+  "summaries": {
+    "fr": "Nouveaux prix des matériaux : une pierre se revend 400 pièces, une gemme 24 000. Pour garder le jeu équilibré, la revente est limitée à 50 000 pièces par jour, remise à zéro à minuit (heure de Belgique) : le reste du jour s'affiche dans 🎒 Inventaire.",
+    "en": "New material prices: a stone sells for 400 coins, a gem for 24,000. To keep the game balanced, selling is capped at 50,000 coins per day, reset at midnight (Belgian time): today's remaining amount is shown in 🎒 Inventory.",
+    "nl": "Nieuwe materiaalprijzen: een steen levert 400 munten op, een edelsteen 24.000. Voor de balans is verkopen beperkt tot 50.000 munten per dag, gereset om middernacht (Belgische tijd): wat overblijft zie je in 🎒 Inventaris.",
+    "es": "Nuevos precios: una piedra se vende por 400 monedas y una gema por 24.000. Para mantener el equilibrio, la venta se limita a 50.000 monedas al día, reiniciada a medianoche (hora de Bélgica): lo que te queda aparece en 🎒 Inventario."
+  }
+}

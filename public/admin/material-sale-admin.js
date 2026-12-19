@@ -23,8 +23,8 @@ async function materialSaleAdminLoad({ force = false } = {}) {
 function _msRenderInfo(d) {
   const s = d.settings;
   document.getElementById('ms-status').textContent = `Drapeau « material_sale » : ${String(d.feature).toUpperCase()} · inventaire : ${String(d.inventory).toUpperCase()}`
-    + ` (pièces réelles seulement si les deux sont PUBLIC). Barème : ${s.defaultPct} % de la récompense de base · plafond 24 h : `
-    + `${s.dailyCapCents == null ? 'aucun' : `${msCoins(s.dailyCapCents)} pièces par joueur`}${s.updatedBy ? ` · modifié par ${s.updatedBy} (${s.updatedAt} UTC)` : ''}.`;
+    + ` (pièces réelles seulement si les deux sont PUBLIC). Barème : ${s.defaultPct} % de la récompense de base · plafond quotidien (minuit, heure de Belgique) : `
+    + `${s.dailyCapCents == null ? 'aucun' : `${msCoins(s.dailyCapCents)} pièces par joueur et par jour`}${s.updatedBy ? ` · modifié par ${s.updatedBy} (${s.updatedAt} UTC)` : ''}.`;
   const t = d.telemetry;
   const line = (label, a) => `${label} : ${a.sales} vente(s), ${a.players} joueur(s), ${a.units} u., ${msCoins(a.cents)} pièces`;
   document.getElementById('ms-telemetry').textContent = `📊 Ventes réelles — ${line('24 h', t.last24h)} · ${line('7 j', t.last7d)} · ${line('total', t.total)}`

@@ -24,8 +24,14 @@
  *       OFF → 404 ; privé/pilote, ou inventaire en avant-première → vente de TEST : stock de test débité, AUCUNE
  *       pièce créditée (montant affiché « à titre d'essai ») ; public ET inventaire public → vente réelle.
  *       Jamais de conversion bac à sable → pièces réelles.
- *   - Plafond quotidien de pièces par joueur : facultatif, désactivé par défaut (aucun plafond arbitraire) ; le
- *     panel peut l'activer si la surveillance montre une liquidation massive (début de saison notamment).
+ *   - Plafond quotidien de pièces par joueur (GO du propriétaire du 19/12/2026 : 50 000 pièces, réglable dans le
+ *     panel, vide = aucun) : JOUR CIVIL de Bruxelles, remis à zéro chaque nuit à minuit (heure de Belgique) — heure
+ *     de remise à zéro renvoyée au joueur (`capResetAt`). Cumul de TOUTES les ventes réelles du compte, quel que soit
+ *     l'appareil, calculé dans la transaction de vente (SQLite sérialise les écritures : deux appareils ne peuvent
+ *     pas dépasser le plafond ensemble). Une vente qui dépasserait le reste est refusée en entier (jamais partielle).
+ *   - Barème « ancré » (GO du 19/12, `PRICE_DECISIONS`) : prix de vente et d'achat propres par matériau, appliqués
+ *     UNE fois, plafond activé AVANT la hausse, et annulés en bloc si un prix de rune ou de bombe devait monter
+ *     d'office (planchers anti-boucle).
  */
 
 const db        = require('./db');
@@ -156,6 +162,90 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   return out;
 }
 
+/**
+ * GO du propriétaire du 19/12/2026 (#134, commentaire 7867563411) : « barème ancré recommandé validé intégralement
+ * […] plafond quotidien de revente 50 000 pièces/joueur configurable panel, à activer avant hausse. Appliquer table
+ * complète rapport, contrôler garde-fous avec prix ×10 actuels […] préserver stocks et historique. Pas de hausse
+ * supplémentaire gemmes ni changement runes/bombes sans GO. »
+ * Table = colonne « D ancré » de l'annexe du 18/12 (docs/claude-reports/2026-12-18_ticket-134-simulations-baremes.md),
+ * en PIÈCES, revente / achat. Valeurs absolues : la formule n'est PAS recalculée sur les prix de runes ×10 du 18/12
+ * (elle donnerait ×10, refusé : « pas de hausse supplémentaire »).
+ */
+const ANCHORED_2026_12_19 = Object.freeze({
+  terre_meuble: [180, 450], argile: [200, 500], pierre: [400, 1000], charbon: [1240, 3100], gres: [520, 1300],
+  minerai_fer: [1880, 4700], granite: [1000, 2500], rubis: [20400, 51000], minerai_or: [5600, 14000],
+  emeraude: [24000, 60000], diamant: [24000, 60000], quartz: [2240, 5600], obsidienne: [1000, 2500],
+  minerai_argent: [6000, 15000], saphir: [24000, 60000], minerai_platine: [6000, 15000], amethyste: [24000, 60000],
+  fer_meteorique: [60000, 150000], cristal_ancien: [76000, 190000],
+});
+const PRICE_DECISIONS = [
+  { id: 'issue134-anchored-prices-daily-cap-2026-12-19', capCents: 5_000_000, table: ANCHORED_2026_12_19,
+    note: 'GO du propriétaire du 19/12/2026 (#134) : barème « ancré » (annexe du 18/12) + plafond quotidien de revente 50 000 pièces/joueur, activé avant la hausse' },
+];
+
+/** Prix courants des runes et des bombes (centimes), pour vérifier qu'aucun plancher anti-boucle ne les fait monter. */
+function _runeBombPrices() {
+  const out = {};
+  try { for (const [id, r] of Object.entries(require('./runes').priceTable())) out[`rune:${id}`] = r.priceCents; } catch (_) { /* runes absentes */ }
+  try { for (const b of require('./bombs').catalog()) out[`bomb:${b.item}`] = b.priceCents; } catch (_) { /* bombes absentes */ }
+  return out;
+}
+
+/**
+ * Applique UNE fois chaque barème décidé (admin_config_decisions), dans UNE transaction :
+ *   1. plafond quotidien activé d'abord (seulement s'il n'y en a aucun : un plafond choisi dans le panel est gardé) ;
+ *   2. prix de vente puis d'achat de chaque matériau SANS prix propre (un prix saisi dans le panel l'emporte) ;
+ *   3. garde-fou : si un prix de rune ou de bombe change (plancher « revente × 10 + 1 » / « revente max + 1 »), tout
+ *      est annulé et la décision est retentée au prochain démarrage (avertissement dans le journal).
+ * Stocks, stock commun, ventes et achats passés ne sont jamais touchés.
+ */
+function applyPriceDecisions(list = PRICE_DECISIONS) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
+  const shop = require('./materialShop');
+  const out = [];
+  for (const d of list) {
+    try {
+      const r = db.runTransaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const actor = `décision ${d.id}`;
+        const guardBefore = _runeBombPrices();
+        const before = { cap: settings().dailyCapCents };
+        const done = { cap: null, prices: {}, kept: [] };
+        if (before.cap == null) { updateSettings({ dailyCapCents: d.capCents }, { actor }); done.cap = d.capCents; }
+        else done.cap = `inchangé (${before.cap})`;
+        const rows = new Map(c.prepare('SELECT item, price_cents, buy_cents FROM material_sale_prices').all().map(x => [x.item, x]));
+        const mats = monuments.materials();
+        const sellIn = {}, buyIn = {};
+        for (const [it, [sellCoins, buyCoins]] of Object.entries(d.table)) {
+          if (!mats.has(it)) { done.kept.push(`${it} (absent du catalogue)`); continue; }
+          const row = rows.get(it);
+          if (row?.price_cents != null || row?.buy_cents != null) { done.kept.push(`${it} (prix du panel)`); continue; }
+          sellIn[it] = { priceCents: sellCoins * 100 };
+          buyIn[it] = { buyCents: buyCoins * 100 };
+          done.prices[it] = [sellCoins, buyCoins];
+        }
+        if (Object.keys(sellIn).length) {
+          updateSettings({ prices: sellIn }, { actor });
+          shop.updateSettings({ buyPrices: buyIn }, { actor });
+        }
+        const guardAfter = _runeBombPrices();
+        const moved = Object.keys(guardBefore).filter(k => guardAfter[k] !== guardBefore[k]);
+        if (moved.length) throw new SaleError(409, `Barème refusé : il ferait monter ${moved.join(', ')} (plancher anti-boucle)`, 'floor_moved');
+        _audit('owner_decision', { id: d.id, done, runesBombsUnchanged: Object.keys(guardBefore).length }, actor);
+        c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'material_sale_prices', JSON.stringify(before), JSON.stringify(done), 'applied');
+        return { id: d.id, done };
+      });
+      if (r) { console.log(`[vente] Décision ${r.id} appliquée : plafond ${r.done.cap}, ${Object.keys(r.done.prices).length} prix, gardés : ${r.done.kept.join(', ') || 'aucun'}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[vente] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, error: err.message });
+    }
+  }
+  return out;
+}
+
 // ── Barème ───────────────────────────────────────────────────────────────────────
 
 function settings() {
@@ -208,11 +298,26 @@ function _must(userId) {
 }
 
 const _sqlTime = ms => new Date(ms).toISOString().replace('T', ' ').slice(0, 19);
+const TZ = 'Europe/Brussels';
 
-/** Pièces (centimes) déjà reçues par ventes réelles sur les dernières 24 h glissantes. */
-function _soldCents24h(scope, userId, nowMs) {
+/** Décalage (ms) de l'heure de Bruxelles par rapport à UTC à l'instant `ms` (+1 h l'hiver, +2 h l'été). */
+function _tzOffset(ms) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms))) p[x.type] = x.value;
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+}
+/** Minuit (heure de Bruxelles) du jour de `ms`, et minuit du lendemain, en ms UTC. Les changements d'heure ont lieu à 2-3 h. */
+function capDay(nowMs = Date.now()) {
+  const local = new Date(nowMs + _tzOffset(nowMs));
+  const midnightUtc = d => { const t = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + d); return t - _tzOffset(t - _tzOffset(t)); };
+  return { startMs: midnightUtc(0), resetMs: midnightUtc(1) };
+}
+
+/** Pièces (centimes) déjà reçues par ventes de ce compte depuis minuit (heure de Bruxelles), tous appareils confondus. */
+function _soldCentsToday(scope, userId, nowMs) {
   return conn().prepare('SELECT COALESCE(SUM(total_cents), 0) c FROM material_sales WHERE scope = ? AND user_id = ? AND created_at >= ?')
-    .get(scope, userId, _sqlTime(nowMs - 24 * 3600_000)).c;
+    .get(scope, userId, _sqlTime(capDay(nowMs).startMs)).c;
 }
 
 /** Vue joueur : barème des matériaux vendables, stock utilisable, plafond restant, mes dernières ventes. */
@@ -223,11 +328,13 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   const prices = {};
   for (const [id, p] of Object.entries(table)) if (p.enabled) prices[id] = p.unitCents;
   const stock = monuments.stockOf(a.scope, userId, a.stockKey);
-  const sold = _soldCents24h(a.scope, userId, nowMs);
+  const sold = _soldCentsToday(a.scope, userId, nowMs);
+  const capOn = s.dailyCapCents != null;
   const recent = conn().prepare('SELECT id, item, qty, unit_cents, total_cents, created_at FROM material_sales WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 10')
     .all(a.scope, userId).map(r => ({ id: r.id, item: r.item, qty: r.qty, unitCents: r.unit_cents, totalCents: r.total_cents, at: r.created_at }));
   return { scope: a.scope, sandbox: a.scope === 'sandbox', prices, stock,
-    dailyCapCents: s.dailyCapCents, capLeftCents: s.dailyCapCents == null ? null : Math.max(0, s.dailyCapCents - sold), recent };
+    dailyCapCents: s.dailyCapCents, capLeftCents: capOn ? Math.max(0, s.dailyCapCents - sold) : null,
+    capUsedCents: capOn ? sold : null, capResetAt: capOn ? new Date(capDay(nowMs).resetMs).toISOString() : null, recent };
 }
 
 /**
@@ -266,8 +373,9 @@ function sell(userId, { item, qty, unitCents, requestId } = {}, { mayWrite = () 
     if (!Number.isSafeInteger(total)) throw new SaleError(400, 'Quantité invalide.', 'bad_qty');
     const cap = settings().dailyCapCents;
     if (cap != null) {
-      const left = Math.max(0, cap - _soldCents24h(scope, userId, nowMs));
-      if (total > left) throw new SaleError(409, 'Plafond de ventes des dernières 24 h atteint pour cette quantité.', 'daily_cap', { capLeftCents: left });
+      const left = Math.max(0, cap - _soldCentsToday(scope, userId, nowMs));
+      if (total > left) throw new SaleError(409, 'Plafond de ventes du jour atteint pour cette quantité.', 'daily_cap',
+        { capLeftCents: left, capResetAt: new Date(capDay(nowMs).resetMs).toISOString() });
     }
     let save = null, data = null;
     if (scope === 'real') {
@@ -366,6 +474,6 @@ function adminView({ nowMs = Date.now() } = {}) {
 }
 
 module.exports = {
-  KEY, DEFAULT_PCT, SaleError, OWNER_DECISIONS, init, applyOwnerDecisions, settings, defaultCents, priceTable, access, playerView, sell,
+  KEY, DEFAULT_PCT, SaleError, OWNER_DECISIONS, PRICE_DECISIONS, ANCHORED_2026_12_19, init, applyOwnerDecisions, applyPriceDecisions, capDay, settings, defaultCents, priceTable, access, playerView, sell,
   updateSettings, telemetry, adminView,
 };
