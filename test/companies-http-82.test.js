@@ -132,6 +132,17 @@ test('interface : chargée avant main.js, textes complets en 4 langues, aucun mo
     assert.strictEqual(T[l].rules.length, T.fr.rules.length, `règles ${l}`);
     assert.deepStrictEqual(Object.keys(T[l].log).sort(), Object.keys(T.fr.log).sort(), `journal ${l}`);
   }
+  // Recette du 19/12 : résumé ≤ 2 phrases, lien « Règles détaillées », consentement compact, onglets, plus de case à cocher
+  for (const l of ['fr', 'en', 'nl', 'es']) {
+    assert.ok(T[l].intro.split(/[.!?](\s|$)/).filter(x => x && x.trim()).length <= 2, `résumé ≤ 2 phrases (${l})`);
+    for (const k of ['rules_link', 'consent', 'tab_duo', 'tab_ranking']) assert.ok(T[l][k], `${k} ${l}`);
+    assert.ok(!('accept_rules' in T[l]));
+  }
+  assert.strictEqual(T.fr.intro, "Fais équipe avec un autre mineur. Vos blocs cassés à la main s'additionnent dans un classement commun.");
+  const src = fs.readFileSync(path.join(ROOT, 'public/js/companies.js'), 'utf8');
+  assert.ok(!/type = 'checkbox'/.test(src), 'plus de case à cocher');
+  assert.ok(/rulesOpen: false/.test(src), 'règles détaillées repliées par défaut');
+  assert.ok((src.match(/acceptRules: true/g) || []).length >= 3, 'acceptation toujours transmise (création + 2 voies de rejoindre)');
   const all = JSON.stringify(T);
   assert.ok(!/€|euro|\bEUR\b/i.test(all), 'aucun montant affiché aux joueurs');
   const adm = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8');

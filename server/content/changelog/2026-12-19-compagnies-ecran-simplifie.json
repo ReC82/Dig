@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-19-compagnies-ecran-simplifie",
+  "ticket": 82,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "👥",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "Compagnies : un écran plus simple",
+    "en": "Companies: a simpler screen",
+    "nl": "Compagnieën: een eenvoudiger scherm",
+    "es": "Compañías: una pantalla más sencilla"
+  },
+  "summaries": {
+    "fr": "Le problème du long bloc de règles avant de créer ta compagnie est corrigé. Tu tapes un nom et tu appuies sur Créer ; le classement et l'invitation de ton partenaire sont accessibles tout de suite, et les règles détaillées restent à un clic.",
+    "en": "The long block of rules shown before creating your company is gone. Type a name and tap Create; the ranking and partner invitation are right there, and the detailed rules are one tap away.",
+    "nl": "Het probleem van het lange regelblok vóór het oprichten van je compagnie is opgelost. Typ een naam en tik op Oprichten; het klassement en de uitnodiging van je partner zijn meteen bereikbaar, en de uitgebreide regels staan één tik verder.",
+    "es": "Corregido el problema del largo bloque de reglas antes de crear tu compañía. Escribe un nombre y pulsa Crear; la clasificación y la invitación de tu compañero están a mano, y las reglas detalladas a un toque."
+  }
+}
