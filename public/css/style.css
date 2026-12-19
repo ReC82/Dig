@@ -4079,13 +4079,14 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .shop-item-icon .ui-ico, .bonus-btn-icon .ui-ico { width: 1.2em; height: 1.2em; vertical-align: middle; }
 
 /* ── Pioche à charges (#71) ─────────────────── */
-.pick-charges { width: 220px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pick-charges { width: 240px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .pick-charges[hidden] { display: none; }
 .pick-charges-bar { width: 170px; height: 6px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
 #pick-charges-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 3px; transition: width 0.2s ease; }
 .pick-charges.is-blunt #pick-charges-fill { background: linear-gradient(90deg, #6b7280, #9ca3af); }
 .pick-charges-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 0.7rem; color: var(--muted); text-align: center; }
 .pick-charges.is-blunt .pick-charges-row { color: #fbbf24; }
+.pick-charges-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-variant-numeric: tabular-nums; }
 .pick-charges-sub { flex-basis: 100%; font-variant-numeric: tabular-nums; }
 .pick-charges-sub[hidden] { display: none; }
 .pick-charges-btn { font: inherit; font-size: 0.68rem; padding: 2px 8px; min-height: 24px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.45); background: transparent; color: #7dd3fc; cursor: pointer; }

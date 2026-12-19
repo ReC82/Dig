@@ -7338,6 +7338,13 @@
    "by": "claude-opus-5-5 (session #145, relu)",
    "at": "2026-12-17T16:18:06.936Z"
   },
+  "pickaxe.blunt_short": {
+   "text": "🪫 {n} / {need} · 1 danno/colpo",
+   "src": "e77e178312e5",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145)",
+   "at": "2026-12-19T16:19:48.942Z"
+  },
   "pickaxe.bought_refill": {
    "text": "+{add} colpi ricaricati.",
    "src": "e4ef7c66ccd4",
@@ -7485,12 +7492,33 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
+  "pickaxe.gauge_full_short": {
+   "text": "⛏ {cap} / {cap} · piena",
+   "src": "9f88b617850b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145)",
+   "at": "2026-12-19T16:19:48.942Z"
+  },
   "pickaxe.gauge_over": {
    "text": "⛏ Riserva: {n} colpi (max {cap}, ricarica in pausa)",
    "src": "2622e1e87422",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-12-05T22:46:30.831Z"
+  },
+  "pickaxe.gauge_over_short": {
+   "text": "⛏ {n} / {cap} · ⏸",
+   "src": "9e16e2a29f11",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145)",
+   "at": "2026-12-19T16:19:48.942Z"
+  },
+  "pickaxe.gauge_short": {
+   "text": "⛏ {n} / {cap} · +1/{sec} s",
+   "src": "a69be73a112c",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #145)",
+   "at": "2026-12-19T16:19:48.942Z"
   },
   "pickaxe.level": {
    "text": "Livello {n} / {max}",

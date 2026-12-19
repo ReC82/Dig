@@ -7953,6 +7953,14 @@ function _fmtExact(sec) {
 const _fmtN = n => Math.floor(n).toLocaleString(I18n.getCurrent());
 const _fmtS = s => (Math.round(s * 10) / 10).toLocaleString(I18n.getCurrent());
 
+/** Clés de la ligne de réserve : forme courte affichée, phrase complète pour l'accessibilité (#145). */
+function _pickGaugeKeys(bs, charges, cap) {
+  if (bs) return { short: 'pickaxe.blunt_short', full: 'pickaxe.blunt_reserve' };
+  if (charges >= cap + 1) return { short: 'pickaxe.gauge_over_short', full: 'pickaxe.gauge_over' };
+  if (charges >= cap) return { short: 'pickaxe.gauge_full_short', full: 'pickaxe.gauge_full' };
+  return { short: 'pickaxe.gauge_short', full: 'pickaxe.gauge' };
+}
+
 /** Jauge sous le bloc ; masquée tant que la pioche à charges n'est pas active pour ce joueur. */
 function renderCharges() {
   const box = document.getElementById('pick-charges');
@@ -7977,13 +7985,17 @@ function renderCharges() {
       next: _fmtExact(Math.ceil(bs.nextMs / 1000)), time: _fmtExact(Math.ceil(bs.resumeMs / 1000)),
     }) : '';
   }
-  document.getElementById('pick-charges-text').textContent = bs
-    ? t('pickaxe.blunt_reserve', { n: _fmtN(bs.charges), need: _fmtN(bs.resumeAt) })
-    : p.charges >= cap + 1
-      ? t('pickaxe.gauge_over', { n: _fmtN(p.charges), cap: _fmtN(cap) })
-    : p.charges >= cap
-      ? t('pickaxe.gauge_full', { cap: _fmtN(cap) })
-      : t('pickaxe.gauge', { n: _fmtN(p.charges), cap: _fmtN(cap), sec: _fmtS(PickaxeCharges.regenSeconds()) });
+  // Une seule ligne courte sous le bloc (#145, retour du 19/12) ; la phrase complète reste lue par les
+  // lecteurs d'écran (#pick-charges-sr) et affichée au survol (title).
+  const g = _pickGaugeKeys(bs, p.charges, cap);
+  const gVars = bs ? { n: _fmtN(bs.charges), need: _fmtN(bs.resumeAt) }
+    : { n: _fmtN(p.charges), cap: _fmtN(cap), sec: _fmtS(PickaxeCharges.regenSeconds()) };
+  const gText = document.getElementById('pick-charges-text');
+  const gFull = t(g.full, gVars);
+  gText.textContent = t(g.short, gVars);
+  gText.title = gFull;
+  const gSr = document.getElementById('pick-charges-sr');
+  if (gSr) gSr.textContent = gFull;
   const refillBtn = document.getElementById('btn-pick-refill');
   refillBtn.hidden = !(PickaxeCharges.config.refillPacks || []).length || p.charges >= cap - 1;
   // En panne, l'accès à la recharge en pièces est explicite (#145)
