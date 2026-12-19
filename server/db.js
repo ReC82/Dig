@@ -881,6 +881,17 @@ function initDb() {
       heartbeat_ms  INTEGER NOT NULL
     );
   `);
+  // Pages évincées par une reprise sur un autre appareil (#150) : elles ne reprennent plus jamais la
+  // main d'elles-mêmes (bail expiré), seulement par le bouton « Reprendre la partie sur cet appareil ».
+  // Table ajoutée seule, purgée après 30 jours ; aucune donnée existante modifiée.
+  _db.exec(`
+    CREATE TABLE IF NOT EXISTS play_displaced (
+      user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      controller_id TEXT    NOT NULL,
+      displaced_ms  INTEGER NOT NULL,
+      PRIMARY KEY (user_id, controller_id)
+    );
+  `);
 
   // Publicité (#45) : réglages (une ligne, tout désactivé par défaut), emplacements réservés et
   // compteur journalier des affichages du cadre publicitaire (aucune donnée personnelle).

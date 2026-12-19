@@ -12,6 +12,13 @@
  * (onglet fermé, appareil éteint, plantage), une autre page déjà ouverte peut reprendre la main
  * sans action du joueur. Toutes les écritures sont synchrones (better-sqlite3) dans une
  * transaction : deux prises de contrôle simultanées ne peuvent pas réussir toutes les deux.
+ *
+ * Reprise sur un autre appareil (#150) : une page ÉVINCÉE par une prise de main explicite (autre
+ * appareil, autre onglet) est mémorisée (`play_displaced`). Elle ne reprend plus jamais la main
+ * d'elle-même, même bail expiré (`onlyIfFree` refusé, `canResume` faux, pas de prise implicite par
+ * une écriture) : sinon un PC resté ouvert au travail reprenait la partie dès que le téléphone passait
+ * en arrière-plan 45 s, et le téléphone se voyait refuser ses runes. Seul le bouton « Reprendre la
+ * partie sur cet appareil » (prise explicite) la rend de nouveau active.
  */
 
 'use strict';
@@ -19,6 +26,7 @@
 const db = require('./db');
 
 const LEASE_TTL_MS = 45_000;
+const DISPLACED_KEEP_MS = 30 * 24 * 3600 * 1000;   // une page ouverte plus d'un mois est rechargée de toute façon
 const CONTROLLER_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
 function isValidControllerId(id) {
@@ -27,6 +35,10 @@ function isValidControllerId(id) {
 
 function getController(userId) {
   return db.getDb().prepare('SELECT * FROM play_controllers WHERE user_id = ?').get(userId) ?? null;
+}
+
+function isDisplaced(userId, controllerId) {
+  return !!db.getDb().prepare('SELECT 1 FROM play_displaced WHERE user_id = ? AND controller_id = ?').get(userId, controllerId);
 }
 
 function describe(row, now) {
@@ -49,7 +61,15 @@ function claim(userId, controllerId, { onlyIfFree = false, now = Date.now() } = 
     }
     const previousActive = !!row && now - row.heartbeat_ms <= LEASE_TTL_MS;
     if (onlyIfFree && previousActive) return { ok: false, epoch: row.epoch, previousActive };
+    // Page évincée (#150) : jamais de reprise automatique, seulement explicite
+    if (onlyIfFree && isDisplaced(userId, controllerId)) return { ok: false, epoch: row ? row.epoch : 0, previousActive, displaced: true };
     const epoch = row ? row.epoch + 1 : 1;
+    if (row) {
+      d.prepare('DELETE FROM play_displaced WHERE user_id = ? AND displaced_ms < ?').run(userId, now - DISPLACED_KEEP_MS);
+      d.prepare(`INSERT INTO play_displaced (user_id, controller_id, displaced_ms) VALUES (?, ?, ?)
+        ON CONFLICT(user_id, controller_id) DO UPDATE SET displaced_ms = excluded.displaced_ms`).run(userId, row.controller_id, now);
+    }
+    d.prepare('DELETE FROM play_displaced WHERE user_id = ? AND controller_id = ?').run(userId, controllerId);
     d.prepare(`
       INSERT INTO play_controllers (user_id, controller_id, epoch, claimed_ms, heartbeat_ms)
       VALUES (?, ?, ?, ?, ?)
@@ -68,8 +88,12 @@ function heartbeat(userId, controllerId, now = Date.now()) {
     db.getDb().prepare('UPDATE play_controllers SET heartbeat_ms = ? WHERE user_id = ?').run(now, userId);
     return { active: true, epoch: row.epoch };
   }
-  // Personne ne joue (aucun bail ou bail expiré) : la page peut reprendre la main d'elle-même
-  return { active: false, canResume: !row || describe(row, now).expired, epoch: row ? row.epoch : 0 };
+  // Personne ne joue (aucun bail ou bail expiré) : la page peut reprendre la main d'elle-même,
+  // sauf si elle a été évincée par une reprise ailleurs (#150 : bouton explicite seulement)
+  const displaced = isDisplaced(userId, controllerId);
+  const out = { active: false, canResume: !displaced && (!row || describe(row, now).expired), epoch: row ? row.epoch : 0 };
+  if (displaced) out.displaced = true;
+  return out;
 }
 
 /**
@@ -86,7 +110,10 @@ function mayWrite(userId, controllerId, now = Date.now()) {
   if (controllerId === undefined || controllerId === null) {
     return !row || describe(row, now).expired;
   }
-  if (!row) { claim(userId, controllerId, { now }); return true; }
+  if (!row) {
+    if (isDisplaced(userId, controllerId)) return false;   // page évincée puis déconnexion ailleurs : pas de prise implicite (#150)
+    claim(userId, controllerId, { now }); return true;
+  }
   if (row.controller_id !== controllerId) return false;
   db.getDb().prepare('UPDATE play_controllers SET heartbeat_ms = ? WHERE user_id = ?').run(now, userId);
   return true;
@@ -97,4 +124,4 @@ function release(userId, controllerId) {
   db.getDb().prepare('DELETE FROM play_controllers WHERE user_id = ? AND controller_id = ?').run(userId, controllerId);
 }
 
-module.exports = { LEASE_TTL_MS, isValidControllerId, getController, claim, heartbeat, mayWrite, release };
+module.exports = { LEASE_TTL_MS, isValidControllerId, getController, isDisplaced, claim, heartbeat, mayWrite, release };
