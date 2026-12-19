@@ -241,3 +241,140 @@ Aucune décision nécessaire. Facultatif : relire les 6 textes. Ils sont modifia
 ## 8. Reste à réaliser (Après lancement)
 - Les sessions qui livrent #137, #134, #144, #146, #135 et #136 devront ajouter `replacesSoon` à leur entrée du changelog. La règle est dans `CLAUDE.md`.
 - Pour une fonctionnalité activée plus tard depuis le panel (par exemple le drop réel des œufs), le passage n'est pas automatique : « Livré → Nouveautés » ou « Archiver » à la main.
+
+---
+
+# Mise à jour du 19/12/2026 — Fil d'actualités magazine compact (ta recette mobile du 19/12, 13:25)
+
+Ticket : [#121](https://github.com/ReC82/Dig/issues/121) — Onglet Bientôt / Soon.
+
+## 1. État réel
+**Déployé en production (`50ab543`) — en attente de ta recette.** Classement : **Après lancement** (confort et attractivité, rien ne bloquait).
+
+## 2. Ce qui a changé (dans le jeu)
+Ton retour : « contenu pertinent mais UX trop textuelle, peu attractive ». La cloche est maintenant un **fil compact, illustré** :
+
+- **Une carte par annonce** : vignette, titre, date et résumé sur 2 lignes. **Touche la carte** pour lire la suite : texte complet, bouton vers l'écran concerné (« Voir la Boutique → »…), lien éventuel.
+- **À la une** : quand la 1re annonce d'un onglet est importante et a une image, elle s'affiche en grand.
+- **Onglets alignés** (icône au-dessus, même largeur) : ✨ Nouveautés · 🛠️ Corrections · 🔜 Bientôt · 📰 Actus. Un onglet vide est **masqué**. Une pastille rouge indique les non-lus de l'onglet. À l'ouverture, la cloche montre le premier onglet qui a du non-lu.
+- **Plus de doublon Bientôt / À venir** : les événements datés (« À venir ») sont rangés dans 🔜 Bientôt, avec leur date 📅. Les saisons et événements passés sont dans 📰 Actus.
+- **Barre compacte** en haut : « 2 non lues · 📋 Récap · ✓ Tout lu », et **💬 Discord ↗** en petit bouton à droite. Le gros bloc Discord a disparu, l'explication reste au survol et pour les lecteurs d'écran.
+- **« 1 non lues » corrigé** : singulier et pluriel en FR, EN, NL et ES.
+- **Contraste** relevé : dates, résumés, bordures et texte d'intro de Bientôt.
+- **Lecture et pastille** : ouvrir le détail d'une nouveauté la **marque lue**. La pastille et les compteurs baissent tout de suite. Avant, la pastille disparaissait à l'ouverture puis **revenait** au rafraîchissement suivant (toutes les 10 min), parce qu'une nouveauté ne comptait comme lue qu'après « Tout marquer comme lu ». Le récapitulatif et « Tout lu » sont inchangés.
+
+### Vignettes
+Pour chaque annonce, dans l'ordre :
+1. l'**image de l'annonce** (panel, ou champ `image` du changelog) ;
+2. sinon, le **pictogramme déjà appliqué** de l'écran concerné (Boutique, Collection, Saison…) ;
+3. sinon, l'**emoji** sur une tuile colorée.
+
+Une correction garde sa tuile 🛠️. Une image qui ne charge pas est remplacée par l'emoji : jamais d'image cassée.
+
+- **Réutilisées** : la maison du village (#149) et l'œuf de Lithor (#153).
+- **Générées par IA**, une image par appel, dans le style de la bibliothèque (référence `pierre.png`) : **runes, bombes, duels, échanges, cartes à collectionner**. Aucune pour un microcorrectif.
+- **13 annonces illustrées** :
+  - 12 nouveautés importantes ou de ces thèmes ;
+  - l'annonce 🔜 « Ton village va grandir », illustrée **une fois** (décision `issue121-soon-image-village-2026-12-19`, jamais par-dessus une image déjà choisie).
+- Les nouveautés illustrées sont réservées aux comptes inscrits : un invité voit les pictogrammes.
+
+### Panel admin
+- Champ **« 🖼 Vignette du fil (facultatif) »** pour **toute** annonce, plus seulement Bientôt.
+- **Aperçu réel** dans « Aperçu joueur ». Si l'image est introuvable, un message prévient que le jeu affichera l'emoji.
+- Écran **Village** ajouté à « Écran à ouvrir ».
+
+Captures (serveur de test, compte avec 3 nouveautés non lues ; puis production en invité) :
+
+![Mobile — Nouveautés](img/2026-12-19_ticket-121-mobile-1-nouveautes.webp) ![Mobile — détail ouvert](img/2026-12-19_ticket-121-mobile-2-detail.webp) ![Mobile — Bientôt](img/2026-12-19_ticket-121-mobile-3-bientot.webp)
+
+![PC (ES) — détail](img/2026-12-19_ticket-121-pc-2-detail.webp) ![Production — invité mobile](img/2026-12-19_ticket-121-prod-invite-mobile.webp)
+
+![Admin — aperçu de la vignette](img/2026-12-19_ticket-121-admin-ok.webp)
+
+### Génération IA (#154 + ton GO du 19/12)
+Outil : `tools/news/generate-thumb.js`, avec le client existant. La clé n'est jamais affichée. Journal dédié : `~/.local/state/dig-icons/news-121.jsonl`, recopié dans le journal commun.
+
+| Heure (UTC) | Vignette | Modèle / point d'accès | Résultat | Coût estimé |
+|---|---|---|---|---|
+| 20:31 | runes | gpt-image-2.5-sunburst / edits | OK | 0,0817 USD |
+| 20:31 | bombes | idem | **refusée par la modération** (« bombe… mèche allumée ») | 0 |
+| 20:32 | bombes (reformulée : objet de jeu vidéo classique) | idem | OK | 0,0817 USD |
+| 20:33 | duels | idem | OK | 0,0816 USD |
+| 20:33 | échanges | idem | OK | 0,0817 USD |
+| 20:34 | cartes | idem | OK | 0,0817 USD |
+
+**Total : 6 appels, 5 images, ≈ 0,41 USD estimés.** Chaque image a été contrôlée visuellement avant l'appel suivant. Une seule reformulation, après le refus de la modération. Post-traitement déterministe (`tools/news/process-thumbs.js`) : WebP 256 px de 11 à 21 Ko, dans `public/assets/news/v1/`. Sources 1024 px dans `art/news/v1/source/`.
+
+### Changelog joueur
+Nouvelle entrée `2026-12-19-actualites-fil-illustre` (✨, mineure, FR/EN/NL/ES). Elle sera publiée 10 min après la mise en service. Pas de `replacesSoon` : aucune annonce Bientôt ne correspondait à cette refonte. Pas de nouvelle annonce Bientôt : la refonte est active pour tous.
+
+## 3. SHA, branche et tests
+- Branche `feature/121-fil-magazine` ; commit `e02aa31` ; **develop `50ab543`** (merge). Rapport intégré ensuite.
+- Fichiers principaux :
+  - `public/js/news.js` (fil, cartes, onglets, lecture au détail) et `public/css/style.css` ;
+  - `public/js/i18n.js`, `i18n/it.json` et `public/js/locales/it.js` ;
+  - `server/news.js` (`imageUrl` servi pour toute annonce, décision vignette) et `server/whatsNew.js` (champ `image` contrôlé : fichier `/assets/…` existant) ;
+  - `server/index.js` ; admin (`index.html`, `admin.js`, `admin.css`) ;
+  - 12 entrées du changelog + README.
+- **Tests locaux** :
+  - `npm test` **1736/1736** sur develop `50ab543` et **1736/1736** dans la release au SHA exact, sans fichier de clé IA (`HOME` temporaire) ;
+  - nouveau `test/news-magazine-121.test.js` (8 tests) : contrôle du champ `image`, import sans écraser l'image du panel, décision unique, fichiers légers, onglets vides masqués, À venir dans Bientôt, détail → `/api/news/read` → pastille éteinte, singulier/pluriel, textes FR/EN/NL/ES, admin.
+  - `test/discord-access-50` et `test/news-soon-121` adaptés au nouveau rendu.
+- **Navigateur** (Chromium headless, serveur de test 3121 arrêté ensuite) :
+  - mobile FR : pastille 3 → 2 après un détail ouvert → éteinte après « Tout lu » → toujours éteinte après rechargement ;
+  - PC ES : 6 → 2 → éteinte → éteinte ;
+  - aucune erreur JS côté jeu ;
+  - admin : aperçu de la vignette et message de repli vérifiés.
+- **GitHub Actions** :
+  - branche `e02aa31` : **success** ;
+  - develop `50ab543`, [run 50541586573](https://github.com/ReC82/Dig/actions/runs/50541586573) : 1er essai **failure**. Cause : `security.test.js` « production : en-têtes… » (connexion `secu1` non obtenue sur le runner), puis délai du job (8 min) dépassé. Ce test n'est pas touché par ce ticket et le même code était vert sur la branche. Relance du job : **success**.
+  - main `50ab543` : voir le commentaire du ticket.
+
+## 4. Données et déploiement
+- Aucune migration, aucune donnée joueur touchée. Seuls changent :
+  - `image_url` de 13 annonces ;
+  - le texte des 12 entrées du changelog, identique (mise à jour de l'empreinte) ;
+  - 1 décision dans `admin_config_decisions`.
+  Les états lu/non lu des joueurs sont conservés.
+- Copie de la production, démarrée avec la release :
+  - journal = 1 vignette posée, 12 `changelog_update`, 1 import en brouillon ;
+  - empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** ;
+  - `quick_check` ok ; copie supprimée.
+- **Déploiement** `d06cf08` → **`50ab543`** (`scripts/deploy.sh` de la release). Sauvegarde vérifiée : `~/backups/dig/dig-20261219-224537-pre-deploy-50ab543.sqlite`.
+- **Après déploiement** :
+  - les 2 domaines répondent 200, version `1.0.0+50ab543` ;
+  - vignettes servies (`image/webp`) ;
+  - journal : seulement la décision vignette ;
+  - `quick_check` ok ;
+  - empreintes joueurs identiques à la sauvegarde ;
+  - production en invité mobile : fil, onglets et Discord compact, sans erreur.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep d06cf08`, puis `sudo systemctl restart dig` (package-lock inchangé). L'ancien code ignore `image_url` sur les nouveautés.
+
+### Test fonctionnel à faire (≈ 3 min, téléphone)
+1. Ctrl+F5 (ou relance l'app). Ouvre 🔔. Attendu :
+   - « n non lue(s) · 📋 Récap · ✓ Tout lu » sur une ligne, et 💬 Discord en petit à droite ;
+   - 4 onglets alignés (ou moins s'il y en a de vides) ;
+   - des cartes avec vignettes : œuf, échanges, runes, bombes, duels, cartes, maison.
+2. Touche une nouveauté marquée **Nouveau**. Attendu :
+   - le détail s'ouvre, avec le bouton vers l'écran concerné ;
+   - la pastille de la cloche baisse de 1 ;
+   - ferme puis rouvre la cloche : elle **ne revient pas**.
+3. Onglet **🔜 Bientôt** : « Ton village va grandir » avec la maison. Aucun « À venir » séparé ailleurs.
+4. « ✓ Tout lu » : la pastille disparaît, et reste éteinte après rechargement.
+5. Facultatif, dans le panel : 📰 Actualités → une annonce → ⚙️ 3 → « 🖼 Vignette du fil ». Colle `/assets/news/v1/duels-256.webp`, puis une adresse fausse : l'aperçu montre l'image, puis l'avertissement de repli.
+
+## 5. Choix techniques faits seul
+- **Détail ouvert = lu** (pour la nouveauté concernée seulement). C'est le geste de lecture le plus naturel dans un fil, et il corrige la pastille qui revenait. Voir le récapitulatif n'est toujours pas une lecture (#102 inchangé).
+- **« À venir » fondu dans « Bientôt »**, plutôt que l'inverse : un seul endroit pour « ce qui arrive ». L'événement daté y garde sa date, l'annonce Bientôt n'en a toujours pas.
+- **Images uniquement depuis des fichiers du jeu** pour le changelog : contrôle en CI qu'ils existent. Pas d'adresse externe, pas de génération au déploiement.
+- **Repli par pictogramme d'écran** : chaque annonce est illustrée sans nouvelle dépense.
+- Libellé de l'onglet des annonces : Actus / Notices / Berichten / Avisos. « News », « Nieuws » et « Noticias » étaient déjà le titre de la fenêtre.
+- **« 💬 Discord ↗ »** n'est pas traduit (nom de marque).
+
+## 6. Décisions demandées au propriétaire
+Aucune décision nécessaire. Facultatif : d'autres vignettes (forge, compagnies, inventaire et monuments, missions) seulement si tu le souhaites. Sinon, les pictogrammes d'écran suffisent.
+
+## 7. Reste à réaliser / signalé (hors périmètre)
+- **Admin (préexistant)** : à l'ouverture du panel, erreur « Identifier '_co' has already been declared ». `public/admin/admin.js` (collections) et `public/admin/companies-admin.js` (#82) déclarent tous deux `let _co` au niveau global : le second script ne se charge probablement pas. À corriger dans #82.
+- **Annonces automatiques de saison (préexistant)** : titres « La saison La Saison des Explorateurs a commencé », avec « La saison » en double quand le thème commence déjà par « La Saison ». Relève de #48 ou #50.
+- **CI** : le test `security.test.js` « production : en-têtes… » et la durée du job (8 min) restent fragiles sur le runner GitHub. Relève de #111.
