@@ -1,0 +1,158 @@
+# Rapport — #154 Politique permanente : API IA autorisées par défaut dans les crédits disponibles
+
+- Ticket : #154 « [P1] Politique permanente — API IA autorisées par défaut dans les crédits disponibles » —
+  https://github.com/ReC82/Dig/issues/154
+- Session DIGORCH du 20/12/2026. Décision du propriétaire prise en compte : description du ticket (19/12 13:14 UTC) ;
+  aucun commentaire. Lien : commentaire #136 du 19/12 13:14 (GO image Forge + renvoi vers #154).
+
+## 1. État réel
+
+**Déployé en production (SHA `457f4bf`) — en attente de lecture du propriétaire** — rien de visible pour les joueurs (outillage et documentation internes).
+
+## 2. Résultat et changements
+
+**Règle permanente inscrite** dans `CLAUDE.md` (nouvelle section « API IA autorisées par défaut dans les crédits
+disponibles », lue par chaque session Claude/DIGORCH) et détaillée dans **`docs/AI-API-POLICY.md`** :
+
+- usage des API IA **autorisé par défaut** pour toute tâche approuvée, assets graphiques compris, **sauf interdiction
+  explicite** du propriétaire (qui prime) ; pas de validation humaine intermédiaire sauf demande ; publication joueurs
+  selon #139 ; P0/urgences d'abord ;
+- **dans les crédits disponibles seulement** : jamais d'achat de crédit, de recharge automatique, de changement
+  d'abonnement, de dépassement, d'autre clé/fournisseur pour contourner un épuisement ;
+- procédure : une image par appel, contrôle qualité, **au plus 2 essais par asset**, pas d'essai automatique après un
+  4xx ni après `insufficient_quota`, journal commun + journal du lot, section « API IA » dans chaque rapport ;
+- épuisement : signaler et **continuer la tâche sans API**.
+
+**Vérification des fournisseurs réels (20/12)** — sans lire aucune clé :
+
+| | OpenAI | Claude |
+|---|---|---|
+| Nature | crédit API **prépayé** (clé propre à Dig dans un fichier référencé par `openai.env`) | **abonnement Claude Max** (palier « max 5x », ≈ 100 USD/mois, facturé par l'abonnement mobile) des sessions Claude Code — **pas un crédit API** |
+| Clé API sur la machine | oui (jamais lue par la session) | **aucune** (`ANTHROPIC_API_KEY` absente) |
+| Capacités utiles | images (`gpt-image-2.5-flare` / `-sunburst`), texte `gpt-6-luna` | texte, code, analyse ; **pas d'image** |
+| Arrêt garanti ? | oui à solde nul (429 `insufficient_quota`, non facturé) **sauf recharge automatique** — état non lisible depuis la machine | oui : « extra usage » **désactivé** sur le compte → arrêt à la limite, pas de dépassement |
+| Interchangeables | **non** | |
+
+**Garde-fou local** (le fournisseur ne garantit pas l'arrêt si une recharge automatique était active) :
+
+- `tools/icons/ai-budget.js` (nouveau) : **garde-fou mensuel** de tout Dig sur le journal commun (panel compris), mois
+  civil UTC, `DIG_AI_MONTHLY_GUARD_USD` lu dans `openai.env` du propriétaire, **20 USD par défaut** ; l'environnement
+  peut seulement l'**abaisser**. **Arrêt sur crédits épuisés** : après un refus `insufficient_quota` non suivi d'un
+  succès, aucun appel pendant 6 h, puis un seul essai.
+- Branché dans `checkBudget` (`tools/icons/openai-images.js`) → s'applique à `tools/icons`, `tools/village`,
+  `tools/monuments`, `tools/news` ; et à `tools/i18n` (traductions). `callImages` marque `err.quotaExhausted`.
+- `tools/icons/generate.js` : plafond **par lot** (`icons-<matériau>.jsonl`) au lieu du cumul global — le cumul global
+  de #22 (3 USD) était dépassé depuis octobre (19,21 USD au 20/12), ce qui bloquait cet outil et les traductions IA et
+  poussait les sessions à créer un journal par lot.
+- `tools/icons/ai-usage.js` (nouveau) : bilan du journal pour les rapports.
+
+Bilan au 20/12 (`node tools/icons/ai-usage.js`, estimations) :
+
+```
+API IA de Dig — 2026-12 : 10.73 USD estimés / garde-fou 20 USD (reste 9.27 USD)
+Crédits : aucun refus « insufficient_quota » en cours
+- 2026-10 : 32 appels (4 échecs), 2.11 USD
+- 2026-11 : 133 appels (0 échecs), 6.37 USD
+- 2026-12 : 215 appels (37 échecs), 10.73 USD
+    sources : admin-icons 187× 8.57 · village-149 7× 0.55 · news-121 6× 0.41 · monuments-132 15× 1.20
+```
+
+Les 37 échecs de décembre sont l'arrêt de `gpt-5-mini` (#143, 17/12) et un refus de modération (#121) : aucun
+épuisement de crédits n'a jamais été journalisé.
+
+**Harmonisation** (tableau complet : `docs/AI-API-POLICY.md` §5) :
+- `CLAUDE.md` #139 : « dépenses d'API (images IA) » **retiré** des exceptions (renvoi vers #154) ;
+- `docs/ICONS.md` : budget décrit selon #154, et correction d'une ligne périmée (le panel n'applique plus le plafond
+  d'`openai.env` depuis le 03/11) ; `docs/I18N.md` ; `docs/EVENEMENTS-CALENDRIER-IA-2027.md` (question de budget levée,
+  GO d'étendue toujours attendu) ;
+- panel admin (`server/aiSpendCap.js`) : **inchangé** (plafond désactivé par défaut, décision du 03/11) ;
+- interdictions explicites dans un ticket (« aucun coût IA »…) : **priment** dans leur ticket ;
+- consigne DIGORCH `/opt/dig-orch/session_prompt.md` (root, hors dépôt) : **non modifiée** ; texte de remplacement
+  proposé dans `docs/AI-API-POLICY.md` §6 (CLAUDE.md suffit, il est chargé par chaque session et prime).
+
+Fichiers : `CLAUDE.md`, `docs/AI-API-POLICY.md` (nouveau), `docs/ICONS.md`, `docs/I18N.md`,
+`docs/EVENEMENTS-CALENDRIER-IA-2027.md`, `tools/icons/ai-budget.js` (nouveau), `tools/icons/ai-usage.js` (nouveau),
+`tools/icons/openai-images.js`, `tools/icons/generate.js`, `tools/i18n/translate.js`,
+`test/ai-api-policy-154.test.js` (nouveau, 6 tests), `test/icons.test.js`, `test/i18n-languages.test.js`.
+
+## 3. SHA, branche, procédure de test
+
+- Branche `docs/154-politique-api-ia` (commits `338a0dd`, `c16b451`) ; **develop `457f4bf`**.
+- `node --test test/ai-api-policy-154.test.js` : garde-fou mensuel (mois UTC, refus), valeur du propriétaire non
+  relevable par l'environnement, pause/essai/levée après `insufficient_quota`, marquage d'erreur sans la clé, bilan,
+  présence de la règle dans CLAUDE.md et la doc.
+- `node tools/icons/ai-usage.js` → bilan ci-dessus ; `node tools/icons/generate.js pierre --count 1 --dry-run` →
+  « lot 0.00/3 USD, mois 10.73/20 USD », aucun appel.
+
+## 4. Vérifications
+
+- **Tests locaux** : `npm test` complet sur le SHA exact `457f4bf` (worktree de release, `npm ci`) : **1779/1779**.
+  Sur la branche : sans fichier de clé IA (`HOME=$(mktemp -d) npm test`) **0 échec** ; avec clé, 1 échec au premier
+  passage — garde-fou #128 (le nouveau test créait son dossier temporaire sans `makeTmpDir`), corrigé (`c16b451`).
+- **GitHub Actions** : branche `338a0dd` failure (même garde-fou #128, remplacé) → `c16b451` success
+  (https://github.com/ReC82/Dig/actions/runs/50589518944) ; **develop `457f4bf` success**
+  (https://github.com/ReC82/Dig/actions/runs/50591957828) ; **main `457f4bf` success**
+  (https://github.com/ReC82/Dig/actions/runs/50591999669).
+- **Version servie** : `/api/version` = `1.0.0+457f4bf` sur dig.lodygames.com et dig.lodylands.com (HTTP 200).
+- `node scripts/check-player-changelog.js` : 77 entrées valides (aucune ajoutée : rien de visible).
+- Changelog joueur : **aucun** (outillage et documentation internes) — ligne `Changelog-joueur: aucun (…)` dans les commits.
+- Onglet Bientôt : **aucune annonce** (politique interne, rien d'annonçable aux joueurs).
+- Drapeaux : aucun drapeau touché (`beta-flags-audit` non nécessaire).
+- Recette UX : sans objet (aucun écran modifié).
+
+Aucun appel API réel pendant ce ticket (aucune dépense). Aucune donnée de joueur touchée ; aucune migration ; le
+serveur de jeu ne change pas de comportement (le module client est chargé par le panel mais `checkBudget` n'y est
+pas utilisé).
+
+## 5. Déploiement
+
+- SHA déployé : **`457f4bf`** (précédent `e4f9fd4`), le 20/12/2026 à 07:36 (Bruxelles), par `scripts/deploy.sh` de la
+  release ; `npm ci` non nécessaire (lock inchangé).
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261220-073632-pre-deploy-457f4bf.sqlite`.
+- Copie de la base de production démarrée avec la release (port 3122) : `/health` ok, `/api/version` = `457f4bf`,
+  empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`
+  **identiques** avant/après ; copie supprimée.
+- Après déploiement : les deux domaines 200 + bonne version ; journal `dig` sans erreur ; `quick_check` = ok ;
+  empreintes de la base en service **identiques** à la sauvegarde pré-déploiement.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep e4f9fd4` + `sudo systemctl restart dig` (aucune migration).
+
+**Test fonctionnel pour le propriétaire** : rien à tester en jeu. À vérifier : (1) lire la section « API IA autorisées
+par défaut » de `CLAUDE.md` et `docs/AI-API-POLICY.md` ; (2) dans le tableau de bord OpenAI, confirmer que la
+**recharge automatique est désactivée** (seul point non vérifiable depuis la machine) ; (3) facultatif : recopier le
+texte du §6 dans la consigne DIGORCH.
+
+Classement : **Après lancement** (gouvernance ; ne bloque pas le MVP public).
+
+## 6. API IA (ce ticket)
+
+Aucun appel IA (aucune image, aucun texte).
+
+## 7. Choix techniques faits seul
+
+- **Garde-fou mensuel de 20 USD** par défaut (sous une recharge de ~20 EUR) : il ne sert qu'à arrêter une dépense
+  anormale si une recharge automatique était active ; décembre est à 10,73 USD. Réglable par le propriétaire seul
+  (`DIG_AI_MONTHLY_GUARD_USD` dans `openai.env`, que la session n'a pas modifié).
+- **Pause de 6 h** après `insufficient_quota` puis un essai : un refus pour crédit épuisé n'est pas facturé, et la
+  recharge manuelle du propriétaire est ainsi détectée sans intervention.
+- **Panel non modifié** : décision explicite du 03/11 (« pas de plafond »), outil du propriétaire ; ses dépenses
+  comptent seulement dans le garde-fou des outils des sessions.
+- `DIG_IMAGE_BUDGET_USD` gardé tel quel mais **appliqué par lot**, conformément à la pratique de #121/#132/#149.
+
+## 8. Décisions demandées au propriétaire
+
+1. **Recharge automatique OpenAI** : confirmes-tu qu'elle est désactivée ? (recommandé : oui, la garder désactivée —
+   c'est la seule garantie d'arrêt du fournisseur ; le garde-fou local reste en plus).
+2. **Garde-fou mensuel** : 20 USD/mois te convient-il ? (options : 20 USD recommandé ; autre valeur → ajoute
+   `DIG_AI_MONTHLY_GUARD_USD=<montant>` dans `~/.config/dig/openai.env`, ou demande-le dans le ticket).
+
+## 9. Reste à faire
+
+- (Facultatif, hors session, root) recopier le §6 dans `/opt/dig-orch/session_prompt.md`.
+- Le GO image de la Forge (#136) relève du ticket #136 (fait par sa session le 20/12, 2 appels).
+
+## 10. Nettoyage fin de ticket
+
+`node scripts/storage-hygiene.js end-ticket 154 --apply --remove-worktree` après intégration du rapport : worktree de
+release `release-457f4bf` (170 Mo) et worktree du ticket supprimés ; branche `docs/154-politique-api-ia` conservée.
+Fichiers temporaires de la session (`/tmp/claude-1000/t154-*`, empreintes) supprimés. Bilan exact : copie du rapport
+dans `~/.local/state/dig-orch/reports/`.
