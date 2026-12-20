@@ -253,6 +253,12 @@ function _adjust(scope, userId, item, delta, { kind, ref }) {
   return qty;
 }
 
+/** Bombe gagnée dans un coffre (#147) : stock réel + journal (kind « admin » = hors achat), dans la transaction de l'appelant. */
+function grantFromChest(userId, item, qty, ref) {
+  if (!BOMB_BY_ID.has(item)) throw new BombError(400, 'Bombe inconnue.', 'not_bomb');
+  return _adjust('real', userId, item, qty, { kind: 'admin', ref });
+}
+
 function _saveData(userId) {
   const s = db.getUserSave(userId);
   if (!s) return null;
@@ -608,5 +614,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   KEY, BOMBS, BombError, OWNER_DECISIONS, init, applyOwnerDecisions, catalog, access, stockOf, playerView, buy, use,
-  prefsOf, setPrefs, depthCredit, updateSettings, adminView,
+  prefsOf, setPrefs, depthCredit, updateSettings, adminView, grantFromChest,
 };

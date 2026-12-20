@@ -32,6 +32,11 @@
  *
  * Un tirage de pièces rend toujours au moins un quart du prix par défaut ; l'espérance en pièces
  * reste inférieure au prix (pas de boucle de profit, cf. test/chest-shop-odds.test.js).
+ *
+ * Consommables rares (#147) : une ligne `bomb { item, qty }` ou `rune { tier, qty }` est versée par
+ * l'appelant (`grantLoot`, server/chestLoot.js). Si elle ne peut pas l'être (fonction fermée, objet
+ * suspendu, plafond de la saison, aucun matériau découvert, joueur anonyme), le coffre rend la
+ * ligne « pièces » principale à la place (fallbackCoinsRow).
  */
 
 const { DEFAULT_CHEST_COSTS, getEconomy, relicFragmentBonus, shardMagnetBonusValues } = require('./economy');
@@ -101,6 +106,11 @@ function _rand(min, max) {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
+/** Ligne « pièces » principale (première ligne de pièces hors gros lot) : repli d'une ligne consommable (#147). */
+function fallbackCoinsRow(table) {
+  return table.find(r => r.type === 'coins' && !r.jackpot) ?? table.find(r => r.type === 'coins') ?? null;
+}
+
 function _pick(table) {
   const total = table.reduce((s, r) => s + r.weight, 0);
   let r = Math.random() * total;
@@ -120,7 +130,7 @@ function _pick(table) {
  * @returns {{ reward: object, boughtThisSeason: number, cost: number }}
  * @throws {Error}  Message lisible si la validation échoue
  */
-function rollChest(chestId, data, config = {}) {
+function rollChest(chestId, data, config = {}, { grantLoot = null } = {}) {
   if (!SHOP_CHESTS[chestId]) throw new Error('Coffre inconnu.');
   const def = { cost: SHOP_CHESTS[chestId].cost, ..._tables().shop[chestId] };
 
@@ -147,8 +157,16 @@ function rollChest(chestId, data, config = {}) {
   const boughtThisSeason = data.shopChestsBought[chestId];
 
   // Tirer la récompense
-  const entry  = _pick(def.table);
-  const reward = { type: entry.type };
+  let entry  = _pick(def.table);
+  let reward = { type: entry.type };
+
+  // Consommable rare (#147) : versé par l'appelant, sinon la ligne « pièces » principale à la place
+  if (entry.type === 'bomb' || entry.type === 'rune') {
+    const got = grantLoot ? grantLoot(entry) : null;
+    if (got) return { reward: got, boughtThisSeason, cost };
+    entry = fallbackCoinsRow(def.table) ?? { type: 'coins', min: 1, max: 1 };
+    reward = { type: 'coins', fromLoot: true };
+  }
 
   if (entry.type === 'coins') {
     reward.amount = _rand(entry.min, entry.max);
@@ -198,7 +216,7 @@ function describeChests(config = {}) {
       id,
       cost:         economy.chestCosts[id] ?? def.cost,
       maxPerSeason: def.maxPerSeason,
-      table: def.table.map(row => ({ ...row, chance: Math.round(row.weight / total * 1e6) / 1e4 })),
+      table: def.table.map(row => ({ ...row, ..._lootInfo(row), chance: Math.round(row.weight / total * 1e6) / 1e4 })),
     };
   });
   return {
@@ -214,7 +232,18 @@ function describeChests(config = {}) {
       itemIds:               COLLECTION_ITEM_IDS,
       consolationFragments:  COLLECTION_CONSOLATION_FRAGMENTS,
     },
+    // Consommables rares (#147) : plafond par saison (toutes sources de coffres)
+    loot: { seasonCap: require('./chestLoot').SEASON_CAP },
   };
 }
 
-module.exports = { SHOP_CHESTS, setTablesProvider, rollChest, describeChests, COLLECTION_ITEM_IDS, COLLECTION_CONSOLATION_FRAGMENTS };
+/** Nom et icône d'une ligne bombe (#147) pour la fenêtre des chances ; rien pour les autres lignes. */
+function _lootInfo(row) {
+  if (row.type !== 'bomb') return {};
+  try {
+    const b = require('./bombs').BOMBS.find(x => x.id === row.item);
+    return b ? { icon: b.icon, names: b.names } : {};
+  } catch (_) { return {}; }
+}
+
+module.exports = { SHOP_CHESTS, setTablesProvider, rollChest, describeChests, fallbackCoinsRow, COLLECTION_ITEM_IDS, COLLECTION_CONSOLATION_FRAGMENTS };

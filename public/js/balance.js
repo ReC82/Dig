@@ -153,7 +153,7 @@ const Balance = {
       chest.maxPerSeason = Number.isInteger(src.maxPerSeason) ? src.maxPerSeason : null;
       chest.table = src.table;
     }
-    this.chestRules = { fragments: catalog.fragments, collection: catalog.collection };
+    this.chestRules = { fragments: catalog.fragments, collection: catalog.collection, loot: catalog.loot ?? null };
     return true;
   },
 

@@ -129,6 +129,7 @@ const souvenirBonus = require('./souvenirBonus');
 
 const { SHOP_CHESTS, rollChest, describeChests } = require('./chestShop');
 const rewardTables = require('./rewardTables');
+const chestLoot = require('./chestLoot');
 const { validateEconomyValue, getEconomy } = require('./economy');
 const security = require('./security');
 const { createRateLimiters, describeMailLimits } = require('./rateLimits');
@@ -2614,11 +2615,13 @@ app.post('/api/me/shop/chest/open', limit.chest, (req, res) => {
       catch { return { status: 500, error: 'Sauvegarde corrompue.' }; }
 
       let result;
-      try { result = rollChest(chestId, data, config); }
+      // Consommables rares (#147) : bombe/rune versée dans CETTE transaction, sinon la ligne « pièces » principale
+      const grantLoot = row => chestLoot.grant(userId, row, { source: 'shop', chestId });
+      try { result = rollChest(chestId, data, config, { grantLoot }); }
       catch (err) { return { status: 400, error: err.message }; }
 
       const { version } = upsertUserSave(userId, JSON.stringify(data));
-      logUserEvent(userId, 'chest_shop_open', { chestId, rewardType: result.reward.type });
+      logUserEvent(userId, 'chest_shop_open', { chestId, rewardType: result.reward.type, ...(result.reward.item ? { item: result.reward.item } : {}) });
       return { data, result, revision: version };
     });
 
@@ -3759,6 +3762,10 @@ require('./runes').init();          // runes de transmutation (#144) : tables en
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./runes').applyOwnerDecisions();
 require('./bombs').init();          // bombes spécialisées (#146) : tables en ajout seul, barème provisoire
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./bombs').applyOwnerDecisions();
+require('./chestLoot').init();      // consommables rares des coffres (#147) : journal en ajout seul
+// GO du propriétaire du 19/12/2026 (#147) : coffres de la boutique v. consommables + coffre simple < 80 %, UNE fois,
+// seulement si les tables publiées sont toujours la v2 d'origine (un choix fait depuis le panel n'est jamais écrasé)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') rewardTables.applyOwnerDecisions();
 // Barème « ancré » + plafond quotidien de revente (#134, GO du 19/12) : APRÈS runes et bombes, dont il vérifie les prix
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') materialSale.applyPriceDecisions();
 // GO du propriétaire du 17/12/2026 (#137) : cartes de collection pour tous les inscrits, UNE fois, sans écraser le panel

@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1599/1599 textes. Absents → français. */
+/* Italian (preview) : 1608/1608 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -362,6 +362,7 @@ I18n.registerLocale("it", {
   "vieille_caisse": "Vecchia cassa"
  },
  "chest_odds": {
+  "bomb": "{icon} {name} × {n} (rara)",
   "boost": "⚡ Boost ×{mult} delle monete dei blocchi — {minutes} min",
   "btn": "ℹ️ Ricompense e probabilità",
   "close": "Chiudi",
@@ -389,12 +390,18 @@ I18n.registerLocale("it", {
   "rule_fragments": "La Calamita di schegge (una reliquia) aggiunge da 1 a 5 frammenti secondo il suo livello{mult}. Ricevi sempre almeno 1 frammento.",
   "rule_fragments_mult": ", poi il totale viene moltiplicato per {mult} (bonus del gioco) e arrotondato",
   "rule_fragments_you": "La tua Calamita di schegge: livello {level} su {max}. La tabella mostra già quanto ricevi.",
+  "rule_loot": "Runa: un materiale che hai già scoperto, a caso. Al massimo {cap} bombe o rune da forziere per stagione; oltre, o se la funzione è chiusa, ricevi la prima riga di monete.",
+  "rune": "🔮 Runa {tier} × {n} (rara)",
   "sec_boost": "⚡ Boost",
   "sec_coins": "💰 Monete",
   "sec_collection": "📿 Oggetto da collezione",
   "sec_draw": "🎲 L’estrazione",
   "sec_fragments": "🔮 Frammenti e Calamita di schegge",
+  "sec_loot": "💣 Bombe e rune rare",
   "summary": "Un’apertura = una sola ricompensa, estratta a sorte secondo queste probabilità. Le monete di un forziere non vengono moltiplicate né dalla Sacca né dai boost.",
+  "tier_commun": "comune",
+  "tier_peu-commun": "non comune",
+  "tier_rare": "rara",
   "title": "{name} — ricompense e probabilità",
   "unlimited": "Aperture illimitate."
  },
@@ -1763,6 +1770,7 @@ I18n.registerLocale("it", {
   "btn_watch_ad": "Raddoppia la ricompensa",
   "chest_content_label": "Contenuto",
   "chest_loot": "Contenuto casuale",
+  "chest_reward_bomb": "{icon} {name} × {n} — nella tua scorta",
   "chest_reward_boost": "⚡ Boost monete ×{mult} — {minutes} min",
   "chest_reward_coins": "💰 {amount} monete",
   "chest_reward_relics": {
@@ -1770,6 +1778,7 @@ I18n.registerLocale("it", {
    "one": "🔮 {amount} frammento di reliquia",
    "other": "🔮 {amount} frammenti di reliquia"
   },
+  "chest_reward_rune": "🔮 Runa {name} × {n} — nella tua scorta",
   "chest_title": "{name} aperto!",
   "collection_header": {
    "$n": "found",

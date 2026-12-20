@@ -10513,7 +10513,9 @@ const RW_NAMES = {
   mined: { commun: '🧰 Vieille caisse', rare: '🪵 Coffre en bois', epique: '🔩 Coffre en fer' },
 };
 const RW_MINED_BLOCK = { commun: 'bloc commun « Vieille caisse »', rare: 'bloc rare « Coffre en bois »', epique: 'bloc épique « Coffre en fer »' };
-const RW_TYPES = { coins: '💰 Pièces', relics: '🔮 Fragments', boost: '⚡ Boost de gains', collection: '📿 Objet de collection' };
+const RW_TYPES = { coins: '💰 Pièces', relics: '🔮 Fragments', boost: '⚡ Boost de gains', collection: '📿 Objet de collection',
+  bomb: '💣 Bombe (rare)', rune: '🔮 Rune (rare)' };
+const RW_RUNE_TIERS = { commun: 'commune', 'peu-commun': 'peu commune', rare: 'rare' };
 const RW_ACTIONS = { migrate: 'création v1', draft_save: 'brouillon enregistré', draft_clean: 'brouillon identique retiré',
   draft_discard: 'brouillon abandonné (copie gardée ici)', draft_preset: 'préréglage chargé dans le brouillon', publish: 'publication', rollback: 'retour arrière' };
 let _rw = null;          // vue GET /api/admin/rewards
@@ -10527,9 +10529,19 @@ function rwRowLabel(r) {
   if (r.type === 'coins')  return `${RW_TYPES.coins} ${rwFmt(r.min)} à ${rwFmt(r.max)}${r.jackpot ? ' (gros lot)' : ''}`;
   if (r.type === 'relics') return `${RW_TYPES.relics} × ${rwFmt(r.amount)}`;
   if (r.type === 'boost')  return `${RW_TYPES.boost} ×${String(r.mult).replace('.', ',')} pendant ${r.minutes} min`;
+  // #147 : consommables rares (versés par le serveur ; sinon la ligne « pièces » principale)
+  if (r.type === 'bomb') { const b = _rw?.loot?.bombs?.find(x => x.item === r.item); return `${b ? `${b.icon} ${b.name}` : `💣 ${r.item}`} × ${r.qty ?? 1}`; }
+  if (r.type === 'rune') return `🔮 Rune ${RW_RUNE_TIERS[r.tier] ?? r.tier} (matériau découvert au hasard) × ${r.qty ?? 1}`;
   return `${RW_TYPES.collection} (1 objet manquant)`;
 }
-const rwRowKey = r => JSON.stringify([r.type, r.min, r.max, r.amount, r.mult, r.minutes, !!r.jackpot]);
+const rwRowKey = r => JSON.stringify([r.type, r.min, r.max, r.amount, r.mult, r.minutes, !!r.jackpot, r.item, r.tier, r.qty]);
+/** Valeur moyenne d'une ligne consommable au prix boutique (#147, même calcul que chestLoot.rowValue). */
+function rwLootValue(r) {
+  const v = _rw?.loot?.values; const q = Number(r.qty) || 1;
+  if (r.type === 'bomb') return (v?.bomb?.[r.item] ?? 0) * q;
+  if (r.type === 'rune') return (v?.rune?.[r.tier] ?? 0) * q;
+  return 0;
+}
 
 /** Tables du brouillon s'il existe, sinon celles en jeu (prix proposés seulement s'ils diffèrent). */
 function rwCurrentTables() {
@@ -10549,23 +10561,25 @@ function rwDef(which, family, id) {
 function rwStats(table) {
   const w = r => (Number(r.weight) > 0 ? Number(r.weight) : 0);
   const total = table.reduce((s, r) => s + w(r), 0) || 1;
-  let coins = 0, fragments = 0, coinShare = 0, fragChance = 0, coinW = 0, coinSum = 0;
+  let coins = 0, fragments = 0, coinShare = 0, fragChance = 0, coinW = 0, coinSum = 0, loot = 0;
   const chances = table.map(r => {
     const p = w(r) / total;
+    loot += p * rwLootValue(r);
     if (r.type === 'coins') { coins += p * (Number(r.min) + Number(r.max)) / 2; coinShare += p; coinW += w(r); coinSum += w(r) * (Number(r.min) + Number(r.max)) / 2; }
     if (r.type === 'relics') { fragments += p * Number(r.amount); fragChance += p; }
     return p * 100;
   });
-  return { chances, coins: Math.round(coins), fragments: Math.round(fragments * 100) / 100,
+  return { chances, coins: Math.round(coins), fragments: Math.round(fragments * 100) / 100, loot: Math.round(loot),
     coinShare: coinShare * 100, fragChance: fragChance * 100, perCoinDraw: coinW ? coinSum / coinW : 0 };
 }
 
 /** Équilibre d'un coffre de boutique (même calcul que balanceAdvice côté serveur). */
 function rwBalance(table, cost) {
   const st = rwStats(table);
-  const out = { cost, coins: st.coins, ratio: cost ? st.coins / cost * 100 : null, nonCoin: 100 - st.coinShare, level: 'ok' };
+  const out = { cost, coins: st.coins, ratio: cost ? st.coins / cost * 100 : null, nonCoin: 100 - st.coinShare, level: 'ok',
+    loot: st.loot, totalRatio: cost ? (st.coins + st.loot) / cost * 100 : null };
   if (!cost) return out;
-  if (st.coins >= cost) out.level = 'profit';
+  if (st.coins >= cost || st.coins + st.loot >= cost) out.level = 'profit';
   else if (st.coins >= cost * 0.8) out.level = 'high';
   if (out.level !== 'ok') {
     out.minPrice = st.coins + 1;
@@ -10626,9 +10640,10 @@ function rwCompareTable(rows) {
 
 /** Texte d'équilibre (carte et fiche). */
 function rwBalanceText(b) {
-  if (b.level === 'profit') return `⛔ Rend plus que son prix (${rwFmt(b.coins)} pour ${rwFmt(b.cost)})`;
-  if (b.level === 'high') return `⚠ ${rwPct(b.ratio, 1)} du prix rendu en pièces (proche de la limite)`;
-  return `✓ ${rwPct(b.ratio, 0)} du prix rendu en pièces`;
+  const loot = b.loot ? ` · ${rwPct(b.totalRatio, 0)} avec les consommables (prix boutique)` : '';
+  if (b.level === 'profit') return `⛔ Rend plus que son prix (${rwFmt(b.coins + (b.loot || 0))} pour ${rwFmt(b.cost)})`;
+  if (b.level === 'high') return `⚠ ${rwPct(b.ratio, 1)} du prix rendu en pièces (proche de la limite)${loot}`;
+  return `✓ ${rwPct(b.ratio, 0)} du prix rendu en pièces${loot}`;
 }
 
 function rwCard(family, id) {
@@ -10865,6 +10880,8 @@ const RW_FIELDS = {
   relics:     [['amount', 'quantité', '1']],
   boost:      [['mult', '×', '0.1'], ['minutes', 'minutes', '1']],
   collection: [],
+  bomb:       [['qty', 'quantité', '1']],
+  rune:       [['qty', 'quantité', '1']],
 };
 
 function rwRowEditor(row, pct) {
@@ -10889,6 +10906,18 @@ function rwRowEditor(row, pct) {
       vals.appendChild(l);
     }
     if (sel.value === 'collection') vals.appendChild(aiEl('span', { class: 'muted rw-inline-note' }, '1 objet manquant au hasard (collection complète : 5 fragments à la place, codé)'));
+    // #147 : bombe du catalogue ou palier de rune ; plafond par saison et repli sur la ligne « pièces » principale (serveur)
+    if (sel.value === 'bomb' || sel.value === 'rune') {
+      const pick = aiEl('select', { 'data-f': sel.value === 'bomb' ? 'item' : 'tier', 'aria-label': sel.value === 'bomb' ? 'Bombe' : 'Palier de rune' });
+      const opts = sel.value === 'bomb' ? (_rw.loot?.bombs ?? []).map(b => [b.item, `${b.icon} ${b.name}`])
+        : (_rw.loot?.runeTiers ?? []).map(tier => [tier, `Rune ${RW_RUNE_TIERS[tier] ?? tier}`]);
+      const cur = sel.value === 'bomb' ? row.item : row.tier;
+      for (const [v, l] of opts) pick.add(new Option(l, v, false, v === cur));
+      pick.addEventListener('change', rwDlgRefresh);
+      vals.prepend(pick);
+      vals.appendChild(aiEl('span', { class: 'muted rw-inline-note' },
+        `Au plus ${_rw.loot?.seasonCap ?? 10} par joueur et par saison ; fonction fermée, objet suspendu ou plafond atteint : la 1re ligne de pièces à la place.`));
+    }
   };
   sel.addEventListener('change', () => { fill(); rwDlgRefresh(); });
   fill();
@@ -10912,6 +10941,7 @@ function rwDlgRows() {
     for (const el of l.querySelectorAll('[data-f]')) {
       const f = el.dataset.f;
       if (f === 'type') row.type = el.value;
+      else if (f === 'item' || f === 'tier') row[f] = el.value;
       else if (f === 'jackpot') { if (el.checked) row.jackpot = true; }
       else if (f === 'pct') row.weight = same ? _rwEdit.weights[i] : (el.value === '' ? null : Number(el.value));
       else row[f] = el.value === '' ? null : Number(el.value);

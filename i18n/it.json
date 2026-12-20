@@ -2350,6 +2350,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "chest_odds.bomb": {
+   "text": "{icon} {name} × {n} (rara)",
+   "src": "8dae2e797887",
+   "origin": "human",
+   "by": "Claude (session #147, sans IA)",
+   "at": "2026-12-20T03:55:38.159Z"
+  },
   "chest_odds.boost": {
    "text": "⚡ Boost ×{mult} delle monete dei blocchi — {minutes} min",
    "src": "ae1e10b45c5f",
@@ -2515,6 +2522,20 @@
    "by": "claude-opus-5-5 (session #20)",
    "at": "2026-11-03T20:18:48.416Z"
   },
+  "chest_odds.rule_loot": {
+   "text": "Runa: un materiale che hai già scoperto, a caso. Al massimo {cap} bombe o rune da forziere per stagione; oltre, o se la funzione è chiusa, ricevi la prima riga di monete.",
+   "src": "26dd35b6d222",
+   "origin": "human",
+   "by": "Claude (session #147, sans IA)",
+   "at": "2026-12-20T03:55:39.554Z"
+  },
+  "chest_odds.rune": {
+   "text": "🔮 Runa {tier} × {n} (rara)",
+   "src": "01f4fac62ad1",
+   "origin": "human",
+   "by": "Claude (session #147, sans IA)",
+   "at": "2026-12-20T03:55:38.396Z"
+  },
   "chest_odds.sec_boost": {
    "text": "⚡ Boost",
    "src": "3b3c48aaed9c",
@@ -2550,12 +2571,40 @@
    "by": "claude-opus-5-5 (session #20)",
    "at": "2026-11-03T20:18:48.416Z"
   },
+  "chest_odds.sec_loot": {
+   "text": "💣 Bombe e rune rare",
+   "src": "5e0d28e4e3ba",
+   "origin": "human",
+   "by": "Claude (session #147, sans IA)",
+   "at": "2026-12-20T03:55:39.327Z"
+  },
   "chest_odds.summary": {
    "text": "Un’apertura = una sola ricompensa, estratta a sorte secondo queste probabilità. Le monete di un forziere non vengono moltiplicate né dalla Sacca né dai boost.",
    "src": "66fff37eda05",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #20)",
    "at": "2026-11-03T20:18:48.416Z"
+  },
+  "chest_odds.tier_commun": {
+   "text": "comune",
+   "src": "03af4ddd2b81",
+   "origin": "human",
+   "by": "Claude (session #147, sans IA)",
+   "at": "2026-12-20T03:55:38.617Z"
+  },
+  "chest_odds.tier_peu-commun": {
+   "text": "non comune",
+   "src": "eab3bf71c78f",
+   "origin": "human",
+   "by": "Claude (session #147, sans IA)",
+   "at": "2026-12-20T03:55:38.842Z"
+  },
+  "chest_odds.tier_rare": {
+   "text": "rara",
+   "src": "ad8a1eccd9b6",
+   "origin": "human",
+   "by": "Claude (session #147, sans IA)",
+   "at": "2026-12-20T03:55:39.075Z"
   },
   "chest_odds.title": {
    "text": "{name} — ricompense e probabilità",
@@ -10357,6 +10406,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "ui.chest_reward_bomb": {
+   "text": "{icon} {name} × {n} — nella tua scorta",
+   "src": "2f7ce0e9fe4f",
+   "origin": "human",
+   "by": "Claude (session #147, sans IA)",
+   "at": "2026-12-20T03:55:37.687Z"
+  },
   "ui.chest_reward_boost": {
    "text": "⚡ Boost monete ×{mult} — {minutes} min",
    "src": "86e234141c14",
@@ -10381,6 +10437,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.chest_reward_rune": {
+   "text": "🔮 Runa {name} × {n} — nella tua scorta",
+   "src": "a07aef9e1423",
+   "origin": "human",
+   "by": "Claude (session #147, sans IA)",
+   "at": "2026-12-20T03:55:37.931Z"
   },
   "ui.chest_title": {
    "text": "{name} aperto!",

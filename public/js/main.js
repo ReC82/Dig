@@ -1035,6 +1035,9 @@ async function openShopChest(chestId) {
     if (Number.isInteger(data.cost)) def.cost = data.cost;
     if (data.revision) _setCloudMeta(data.revision);
     reward = data.reward;
+    // #147 : bombe ou rune rare versée dans le stock serveur → stocks et raccourcis relus
+    if (reward?.type === 'bomb' && typeof DigBombs !== 'undefined') DigBombs.load().then(_renderBombHud).catch(() => {});
+    if (reward?.type === 'rune' && typeof DigRunes !== 'undefined') DigRunes.load().then(_renderRuneHud).catch(() => {});
 
   } else {
     // ── Mode anonyme : tirage côté client, avec la table publiée par le serveur ──
@@ -1069,6 +1072,10 @@ function _rollShopChestClient(chestId, def) {
   let entry;
   for (const row of table) { r -= row.weight; if (r <= 0) { entry = row; break; } }
   entry = entry ?? table[table.length - 1];
+  // #147 : bombes et runes réservées aux comptes inscrits → ligne « pièces » principale (même repli que le serveur)
+  if (entry.type === 'bomb' || entry.type === 'rune') {
+    entry = table.find(r => r.type === 'coins' && !r.jackpot) ?? table.find(r => r.type === 'coins') ?? { type: 'coins', min: 1, max: 1 };
+  }
 
   const reward = { type: entry.type };
   if (entry.type === 'coins') {
@@ -1155,6 +1162,12 @@ async function showChestOdds(chestId, opener) {
       label = escapeHtml(t('chest_odds.boost', { mult: row.mult, minutes: row.minutes }));
     } else if (row.type === 'collection') {
       label = escapeHtml(t('chest_odds.collection'));
+    } else if (row.type === 'bomb') {
+      const nm = row.names?.[lang] || row.names?.fr || row.item;
+      label = escapeHtml(t('chest_odds.bomb', { icon: row.icon || '💣', name: nm, n: n(row.qty ?? 1) }));
+    } else if (row.type === 'rune') {
+      const tierKey = { commun: 'chest_odds.tier_commun', 'peu-commun': 'chest_odds.tier_peu-commun', rare: 'chest_odds.tier_rare' }[row.tier];
+      label = escapeHtml(t('chest_odds.rune', { tier: tierKey ? t(tierKey) : row.tier, n: n(row.qty ?? 1) }));
     } else {
       label = escapeHtml(row.type);
     }
@@ -1176,6 +1189,9 @@ async function showChestOdds(chestId, opener) {
     ]]);
   }
   if (types.has('boost')) sections.push([t('chest_odds.sec_boost'), [t('chest_odds.rule_boost')]]);
+  if (types.has('bomb') || types.has('rune')) {
+    sections.push([t('chest_odds.sec_loot'), [t('chest_odds.rule_loot', { cap: Balance.chestRules.loot?.seasonCap ?? 10 })]]);
+  }
   if (types.has('collection')) {
     const missing = collection.itemIds.filter(id => !GameState.collection.includes(id)).length;
     sections.push([t('chest_odds.sec_collection'), [missing > 0
@@ -1257,6 +1273,16 @@ function _shopChestRewardLabel(reward) {
   if (reward.type === 'collection' && reward.itemId) {
     const find = Collection.getById(reward.itemId);
     return find ? `${find.icon} ${Collection.displayName(find)}` : '';
+  }
+  // #147 : consommable rare versé dans le stock
+  if (reward.type === 'bomb') {
+    const nm = reward.names?.[I18n.getCurrent()] || reward.names?.fr || reward.item;
+    return t('ui.chest_reward_bomb', { icon: reward.icon || '💣', name: nm, n: reward.qty ?? 1 });
+  }
+  if (reward.type === 'rune') {
+    let nm = reward.names?.[I18n.getCurrent()] || '';
+    if (!nm && typeof DigBombs !== 'undefined') nm = DigBombs.matName(reward.item);   // nom traduit du bloc
+    return t('ui.chest_reward_rune', { name: `${reward.icon ? reward.icon + ' ' : ''}${nm && nm !== reward.item ? nm : (reward.name || reward.item)}`, n: reward.qty ?? 1 });
   }
   return '';
 }
