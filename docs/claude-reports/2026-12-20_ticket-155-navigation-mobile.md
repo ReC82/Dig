@@ -4,7 +4,8 @@ Lien : https://github.com/ReC82/Dig/issues/155 · branche `feature/155-navigatio
 
 ## 1. État réel (20/12/2026)
 
-__ETAT__
+**Déployé en production (SHA `0a62368`) — en attente de recette du propriétaire.**
+Commit du ticket `985757e` (branche `feature/155-navigation-mobile`), intégré dans `develop` par `0a62368`.
 
 ## 2. Plan de navigation (proposition du propriétaire vérifiée sur parcours réels)
 
@@ -56,7 +57,12 @@ DIG_E2E_BASE=http://127.0.0.1:3155 DIG_E2E_ADMIN=<secret de test> DIG_E2E_SHOTS=
 
 ## 5. Vérifications
 
-__TESTS__
+Trois contrôles distincts :
+- **Tests locaux** : `npm test` complet vert sur la branche (1 784 OK, 0 échec) puis sur la release du SHA exact
+  `0a62368` **sans fichier de clé IA** (`HOME` temporaire) : 1 784 OK, 0 échec ; `node scripts/check-player-changelog.js` :
+  78 entrées valides ; pilote italien 100 % (0 erreur).
+- **GitHub Actions** : run https://github.com/ReC82/Dig/actions/runs/50596546825 (`develop`, `0a62368`) → **success**.
+- **Version réellement servie** : `/api/version` = `1.0.0+0a62368` sur dig.lodygames.com et dig.lodylands.com.
 
 Parcours e2e (Chromium, base de test) : **80 contrôles OK, 0 KO, aucune erreur JS** — 320×640, 390×844, 1280×900 ;
 FR (nouveau joueur, ancien joueur avec 3 objectifs faits), EN 320, NL 390, ES 390, invité 390 :
@@ -85,7 +91,16 @@ Captures revues : Boutique › Coffres 320 et PC, Quotidien › Objectifs 390, S
 
 ## 6. Déploiement
 
-__DEPLOI__
+- SHA déployé : **`0a62368`** (457f4bf → 0a62368, `npm ci` non nécessaire, lock inchangé).
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261220-084347-pre-deploy-0a62368.sqlite`.
+- Copie de la base de production démarrée avec la release (port 3122) : `/health` ok, version `1.0.0+0a62368`,
+  empreintes (lignes + hachage) de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`,
+  `player_click_tracking` **identiques** avant/après démarrage ; copie supprimée. Aucune migration.
+- Après déploiement : les deux domaines → 200 et `1.0.0+0a62368` ; `journalctl -u dig` sans erreur ;
+  `pragma quick_check` = ok ; empreintes joueurs identiques à la sauvegarde pré-déploiement ; essai Chromium invité
+  en production 390×844 et 1280×900 : Amélios sans coffres/réinitialisation, Boutique › Coffres (3 coffres),
+  Quotidien › Objectifs `0/5`, aucune erreur JS.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 457f4bf` + `sudo systemctl restart dig` (code seul, aucune donnée touchée).
 
 **Test fonctionnel à faire par le propriétaire (téléphone puis PC)** :
 1. Onglet **Amélios** : seulement les cartes d'amélioration (plus de coffres, objectifs ni « Réinitialiser »).
