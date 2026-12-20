@@ -225,3 +225,15 @@ test('décision « couronnes » : ancienne table 0/2/4/6/8 remplacée une fois, 
   const again = village.applyOwnerDecisions([{ ...dec, id: `test-rings-${rid()}` }]);
   assert.match(JSON.stringify(again[0].done), /déjà en couronnes/);
 });
+
+test('décision « description de la Forge » : remplace le « Bientôt. » d\'attente une fois, jamais un texte du panel', () => {
+  const dec = village.OWNER_DECISIONS.find(d => d.id === 'issue136-forge-description-2026-12-20');
+  db.getDb().prepare("UPDATE village_catalog SET descriptions = ? WHERE id = 'forge'").run(JSON.stringify({ fr: 'Bientôt.', en: 'Coming soon.', nl: 'Binnenkort.', es: 'Próximamente.' }));
+  const k = { ...dec, id: `test-fdesc-${rid()}` };
+  village.applyOwnerDecisions([k]);
+  assert.match(village.catalog().find(c => c.id === 'forge').descriptions.fr, /forge renforce ta pioche/);
+  village.saveCatalogItem('forge', { descriptions: { fr: 'Texte du panel', en: 'x', nl: 'x', es: 'x' } }, { actor: 'test' });
+  const r = village.applyOwnerDecisions([{ ...dec, id: `test-fdesc-${rid()}` }]);
+  assert.match(JSON.stringify(r[0].done), /inchangé/);
+  assert.strictEqual(village.catalog().find(c => c.id === 'forge').descriptions.fr, 'Texte du panel');
+});

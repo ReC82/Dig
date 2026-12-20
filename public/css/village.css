@@ -153,3 +153,51 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-works { font-weight: 700; margin: 12px 0 4px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 170, 60, 0.16); color: #ffd3a0; }
 .vil-scr-foot { margin-top: 14px; }
 @media (min-width: 900px) { .vil-bscreen { padding-top: 24px; } }
+
+/* Écran de bâtiment — composant commun soigné (#136, recette du propriétaire du 19/12) : visuel #149, niveau visible,
+   sections hiérarchisées (infos → amélioration → actions secondaires), un seul retour dans la barre du haut */
+.vil-top .vil-scr-back { flex: 0 0 auto; min-height: 40px; padding: 6px 12px; font-weight: 700; }
+.vil-title-scr { font-size: 1.05rem; }
+.vil-hero { margin: 4px 0 10px; }
+.vil-hero-art {
+  position: relative; height: 190px; border-radius: 16px; overflow: hidden;
+  background-color: #4f7a3a; background-size: 64px 64px; background-repeat: repeat;
+  box-shadow: inset 0 -40px 60px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.3);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.vil-hero-art::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 85%, transparent 35%, rgba(0, 0, 0, 0.35) 100%); pointer-events: none; }
+.vil-hero-img { position: relative; z-index: 1; height: 92%; max-width: 80%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45)); }
+.vil-hero-emoji { position: relative; z-index: 1; font-size: 4.5rem; align-self: center; }
+.vil-hero-lv {
+  position: absolute; z-index: 2; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(20, 16, 8, 0.78); color: #ffe08a; font-weight: 800; font-size: 0.9rem; border: 1px solid rgba(255, 213, 74, 0.5);
+}
+.vil-hero-cap { margin-top: 8px; }
+.vil-hero-cap .vil-desc { font-size: 0.86rem; margin-top: 6px; }
+.vil-sec { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
+.vil-sec-h { margin: 0 0 8px; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.vil-sec.is-soon { border-style: dashed; background: rgba(255, 255, 255, 0.025); }
+.vil-soon-title { margin: 0 0 4px; font-weight: 700; }
+.vil-soon-note { margin: 6px 0; padding: 6px 10px; border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.25); font-size: 0.86rem; }
+.vil-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.vil-stat { display: flex; gap: 8px; align-items: flex-start; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.18); }
+.vil-stat-ico { font-size: 1.3rem; line-height: 1; }
+.vil-stat-txt { display: flex; flex-direction: column; min-width: 0; }
+.vil-stat-lbl { font-size: 0.74rem; opacity: 0.75; }
+.vil-stat-val { font-size: 1rem; }
+.vil-stat-note { font-size: 0.74rem; opacity: 0.8; }
+.vil-works { display: flex; flex-direction: column; gap: 6px; }
+.vil-works-bar { display: block; height: 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.3); overflow: hidden; }
+.vil-works-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff9a3c, #ffd25a); transition: width 0.9s linear; }
+.vil-tabs { display: flex; gap: 6px; margin: 4px 0 8px; }
+.vil-tab { padding: 6px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; background: rgba(255, 255, 255, 0.06); }
+.vil-tab.is-on { background: rgba(255, 213, 74, 0.2); color: #ffe08a; }
+.vil-tab.is-off { opacity: 0.55; border: 1px dashed rgba(255, 255, 255, 0.25); }
+.vil-branch { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
+.vil-branch.is-working { border-color: rgba(255, 154, 60, 0.6); }
+.vil-branch-head { display: flex; align-items: center; gap: 10px; }
+.vil-branch-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vil-branch-now { margin: 6px 0 2px; font-weight: 700; color: #b9f5a0; }
+.vil-branch-next { margin: 8px 0 2px; font-weight: 700; }
+@media (min-width: 900px) { .vil-hero-art { height: 240px; } }
+@media (prefers-reduced-motion: reduce) { .vil-works-fill { transition: none; } }

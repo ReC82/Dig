@@ -120,6 +120,8 @@ function renderVillageAdmin(d) {
   document.getElementById('vil-grid').disabled = d.geometryLocked;
   document.getElementById('vil-maxp').value = s.maxParcels;
   document.getElementById('vil-growth').value = s.parcelGrowth;
+  const fr = document.getElementById('vil-pfrag');
+  if (fr) { fr.value = (s.parcelFragments || []).join(', '); fr.placeholder = `vide = aucun · proposé : ${(d.proposedParcelFragments || []).join(', ')}`; }
   document.getElementById('vil-lp').value = s.longPressMs;
   document.getElementById('vil-land').value = vilRecipeText(s.landRecipe);
   document.getElementById('vil-parcel').value = vilRecipeText(s.parcelRecipe);
@@ -139,6 +141,7 @@ async function villageAdminSave() {
     body = {
       maxParcels: Number(document.getElementById('vil-maxp').value),
       parcelGrowth: Number(document.getElementById('vil-growth').value),
+      ...(document.getElementById('vil-pfrag') ? { parcelFragments: document.getElementById('vil-pfrag').value } : {}),
       longPressMs: Number(document.getElementById('vil-lp').value),
       landRecipe: vilParseRecipe(document.getElementById('vil-land').value),
       parcelRecipe: vilParseRecipe(document.getElementById('vil-parcel').value),
@@ -196,8 +199,11 @@ function _vilLevels(d) {
     const mode = _vilOpt(document.createElement('select'), d.levelModes || ['off', 'pilot', 'on'], t.mode);
     mode.className = 'vil-lv-mode';
     head.appendChild(mode);
-    const used = (d.stats.levels || []).filter(x => x.type === t.type).map(x => `niv. ${x.level} : ${x.n}`).join(', ');
-    head.appendChild(document.createTextNode(` · bâtiments réels : ${used || 'aucun'}`));
+    const track = t.kind === 'forge_track';
+    const used = track ? (d.stats.forge || []).filter(x => `${t.sharedModeWith}.${x.track}` === t.type).map(x => `niv. ${x.level} : ${x.n}${x.working ? ` (${x.working} en travaux)` : ''}`).join(', ')
+      : (d.stats.levels || []).filter(x => x.type === t.type).map(x => `niv. ${x.level} : ${x.n}`).join(', ');
+    head.appendChild(document.createTextNode(track ? ` · branche Forge (${t.material}), mode commun à toutes les branches · joueurs réels : ${used || 'aucun'}`
+      : ` · bâtiments réels : ${used || 'aucun'}`));
     wrap.appendChild(head);
     const eff = Object.keys((d.levelEffects || {})[t.kind] || {});
     const table = document.createElement('table');
@@ -211,11 +217,12 @@ function _vilLevels(d) {
       tr.dataset.level = String(lv);
       mbCell(tr, String(lv));
       const rc = document.createElement('td');
-      rc.appendChild(lv === 1 ? Object.assign(document.createElement('span'), { textContent: 'construction (recette du catalogue)', className: 'muted' })
+      const first = lv === 1 && t.kind !== 'forge_track';   // branche de Forge : le niveau 1 est une amélioration payante
+      rc.appendChild(first ? Object.assign(document.createElement('span'), { textContent: 'construction (recette du catalogue)', className: 'muted' })
         : _vilInput('text', vilRecipeText(r.recipe || { coins: 0 }), { class: 'vil-lv-recipe', style: 'width:22em' }));
       tr.appendChild(rc);
       const du = document.createElement('td');
-      du.appendChild(lv === 1 ? document.createTextNode('—') : _vilInput('number', Math.round(((r.durationSec || 0) / 3600) * 100) / 100, { class: 'vil-lv-dur', min: 0, max: 2160, step: 0.25, style: 'width:6em' }));
+      du.appendChild(first ? document.createTextNode('—') : _vilInput('number', Math.round(((r.durationSec || 0) / 3600) * 100) / 100, { class: 'vil-lv-dur', min: 0, max: 2160, step: 0.25, style: 'width:6em' }));
       tr.appendChild(du);
       for (const k of eff) { const td = document.createElement('td'); td.appendChild(_vilInput('number', r.effects?.[k] ?? 0, { 'data-eff': k, class: 'vil-lv-eff', style: 'width:5em' })); tr.appendChild(td); }
       tb.appendChild(tr);

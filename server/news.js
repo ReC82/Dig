@@ -1017,6 +1017,24 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #136 (GO du propriétaire du 19/12) : Forge du village en développement, barème à arbitrer avant activation
+    id: 'issue136-soon-forge-pioche-2026-12-20', soonKey: 'forge-pioche',
+    item: {
+      category: SOON, icon: '⚒️', sortOrder: 16,
+      titles: { fr: 'La Forge de ton village', en: 'Your village Forge', nl: 'De smidse van je dorp', es: 'La forja de tu aldea' },
+      summaries: { fr: 'Bientôt, ta Forge renforcera ta pioche, matériau par matériau.',
+        en: 'Soon, your Forge will strengthen your pickaxe, one material at a time.',
+        nl: 'Binnenkort versterkt je smidse je houweel, materiaal per materiaal.',
+        es: 'Pronto, tu forja reforzará tu pico, material a material.' },
+      bodies: {
+        fr: 'Construis ta Forge au village et lance des améliorations permanentes de ta pioche pour un matériau choisi, en commençant par la Pierre et le Charbon. Les travaux continuent même quand tu ne joues pas.',
+        en: 'Build your Forge in the village and start permanent pickaxe upgrades for a chosen material, starting with Stone and Coal. Works keep going even when you are not playing.',
+        nl: 'Bouw je smidse in het dorp en start blijvende verbeteringen van je houweel voor een gekozen materiaal, te beginnen met Steen en Steenkool. De werken gaan door, ook als je niet speelt.',
+        es: 'Construye tu forja en la aldea y lanza mejoras permanentes de tu pico para un material elegido, empezando por la Piedra y el Carbón. Las obras siguen aunque no juegues.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.

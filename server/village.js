@@ -83,6 +83,11 @@ const DEFAULT_SETTINGS = {
 };
 
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
+/** Description de la Forge (#136, 20/12) : remplace le texte d'attente « Bientôt. » (une fois, si inchangé dans le panel). */
+const FORGE_DESC = N('Le feu de ta forge renforce ta pioche, matériau par matériau. Améliorations permanentes, travaux même hors ligne.',
+  'Your forge fire strengthens your pickaxe, one material at a time. Permanent upgrades, works continue offline.',
+  'Het vuur van je smidse versterkt je houweel, materiaal per materiaal. Blijvende verbeteringen, werken gaan offline door.',
+  'El fuego de tu forja refuerza tu pico, material a material. Mejoras permanentes, las obras siguen sin conexión.');
 /** Catalogue initial (inséré une fois, jamais réécrit ensuite : le panel fait foi). */
 const DEFAULT_CATALOG = [
   { id: 'maison', kind: 'house', w: 4, h: 4, maxCount: 1, status: 'active', sort: 10, icon: '🏠', color: '#c0703a',
@@ -111,7 +116,7 @@ const DEFAULT_CATALOG = [
     recipe: { coins: 2000, gems: 0, fragments: 0, materials: { pierre: 20, quartz: 2 } } },
   { id: 'forge', kind: 'forge', w: 3, h: 3, maxCount: 1, status: 'soon', sort: 60, icon: '⚒️', color: '#8b3a3a',
     names: N('Forge', 'Forge', 'Smederij', 'Forja'),
-    descriptions: N('Bientôt.', 'Coming soon.', 'Binnenkort.', 'Próximamente.'),
+    descriptions: FORGE_DESC,
     recipe: { coins: 10000, gems: 0, fragments: 0, materials: { granite: 40, minerai_fer: 30, charbon: 30 } } },
   { id: 'incubateur', kind: 'incubator', w: 3, h: 3, maxCount: 1, status: 'soon', sort: 70, icon: '🥚', color: '#9b7bb8',
     names: N('Incubateur', 'Incubator', 'Broedmachine', 'Incubadora'),
@@ -367,6 +372,14 @@ const OWNER_DECISIONS = [
   { id: 'issue136-house-rings-2026-12-19', configKey: 'village_levels_maison',
     note: 'Arbitrage du propriétaire du 19/12/2026 (#136, issuecomment-7867605868) : maison niv. 1 = 4 parcelles cardinales de l\'origine, niv. 2 = couronne 2 ; remplace le plafond 0/2/4/6/8 ; niveaux 3+ non imposés',
     apply: d => _migrateHouseRings(d) },
+  { id: 'issue136-forge-description-2026-12-20', configKey: 'village_catalog_forge',
+    note: 'GO Forge du propriétaire du 19/12 (#136) : texte de présentation de la Forge à la place du « Bientôt. » d\'attente (seulement s\'il n\'a pas été modifié dans le panel)',
+    apply: d => {
+      const f = _forgeType();
+      if (!f || (f.descriptions && f.descriptions.fr) !== 'Bientôt.') return { forge: 'inchangé (texte du panel)' };
+      conn().prepare("UPDATE village_catalog SET descriptions = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(JSON.stringify(FORGE_DESC), `décision ${d.id}`, f.id);
+      return { [f.id]: 'description' };
+    } },
 ];
 
 /**
@@ -875,7 +888,9 @@ function playerView(userId) {
       work: b.work ? { ...b.work, remainingSec: Math.max(0, Math.ceil((b.work.endsAt - now) / 1000)) } : null,
       next: nx ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: nx.durationSec, effects: nx.effects,
         slotsFull: working >= st.workSlots } : null,
-      table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec })) : null };
+      table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec })) : null,
+      // Niveaux inactifs : l'EFFET du prochain niveau seulement (règle validée), jamais coût ni durée non arbitrés
+      upcoming: on ? null : (u => (u ? { level: u.level, effects: u.effects } : null))(levels(b.type).find(r => r.level === b.level + 1)) };
   };
   const recent = conn().prepare('SELECT id, kind, payload, cost, created_at FROM village_ops WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 10')
     .all(a.scope, userId).map(r => ({ id: r.id, kind: r.kind, payload: _json(r.payload, null), cost: _json(r.cost, null), at: r.created_at }));

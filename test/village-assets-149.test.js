@@ -41,6 +41,8 @@ test('visuels de bâtiments : maison niveau 1 et niveaux supérieurs, autres typ
   assert.strictEqual(A.buildingAsset({ type: 'maison', kind: 'house', level: 4 }).file, 'house-1', 'niveau sans image propre : celle du niveau 1');
   assert.strictEqual(A.buildingAsset({ type: 'maison', kind: 'house' }).level, 1);
   assert.strictEqual(A.buildingAsset({ type: 'entrepot', kind: 'storage', level: 1 }), null);
+  // #136 : forge niveau 1 (emprise 3×3), mêmes règles que la maison
+  assert.deepStrictEqual(A.buildingAsset({ kind: 'forge', level: 1 }), { file: 'forge-1', fit: 'bottom', level: 1 });
   assert.strictEqual(A.buildingAsset(null), null);
   assert.deepStrictEqual(A.NATURE, {}, 'éléments naturels : emplacement prévu, rien de développé');
   assert.strictEqual(A.pickSize([512, 128], 100), 128);
@@ -70,9 +72,10 @@ test('textures : présentes, carrées, légères, raccords invisibles sur les qu
   }
 });
 
-test('maison niveau 1 : WebP à vrai canal alpha (coins transparents), carrée, posée en bas', async () => {
-  for (const size of A.BUILDING_SIZES) {
-    const f = file(A.buildingUrl('house-1', size));
+test('bâtiments niveau 1 (maison, forge #136) : WebP à vrai canal alpha (coins transparents), carrés, posés en bas', async () => {
+  for (const id of ['house-1', 'forge-1']) for (const size of A.BUILDING_SIZES) {
+    const f = file(A.buildingUrl(id, size));
+    assert.ok(fs.existsSync(f), f);
     const { data, info } = await sharp(f).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     assert.deepStrictEqual([info.width, info.height], [size, size]);
     const a = (x, y) => data[(y * size + x) * 4 + 3];

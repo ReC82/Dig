@@ -5,6 +5,8 @@
  * Autorisation : GO du propriétaire du 19/12/2026 12:47 (#149), pour CE lot uniquement : ~4 textures de terrain
  * répétables + 1 maison niveau 1, une image à la fois, chaque résultat vérifié avant le suivant. Ne pas réutiliser
  * pour d'autres assets sans nouvelle autorisation écrite.
+ * Ajout #136 : forge niveau 1 (`forge-1`), GO explicite du propriétaire du 19/12/2026 (« générer asset cohérent
+ * maison/terrain #149 ») — crédits existants seulement, une image par appel, essais bornés (3 au plus).
  *
  * Réutilise le client existant (tools/icons/openai-images.js) : la clé est lue sur place, jamais affichée ni
  * journalisée. Chaque appel (réussi ou non) est journalisé dans un journal DÉDIÉ au lot
@@ -70,6 +72,21 @@ const PROMPTS = {
       'top-left, consistent with a top-down grass map. Centered, the house fills about 90% of the square. ' +
       'Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no text, ' +
       'no icon, no emoji, no border, no frame.',
+  },
+  // #136 : même cadrage, même lumière et même rendu que house-1 (image de référence), emprise 3×3.
+  'forge-1': {
+    kind: 'building', ref: 'house-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, ' +
+      'same high top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same warm ' +
+      'palette, same materials: grey stone, warm wooden timber frame, terracotta clay roof tiles). Do NOT copy the ' +
+      'cottage: create a different building, a small level-1 blacksmith forge for a cozy village-builder game. ' +
+      'Its footprint reads as a square that fits a square grid of 3 by 3 tiles (smaller than the 4 by 4 reference ' +
+      'cottage). Exactly the same viewing direction as the reference: perfectly frontal, the front wall parallel to ' +
+      'the bottom edge of the image, roof ridge running straight from bottom to top, left-right symmetric framing, ' +
+      'no side wall visible, no three-quarter or isometric rotation. Stone-and-timber workshop with a sturdy stone chimney, a slightly open front (bottom) side under a ' +
+      'small roof overhang showing a glowing orange hearth and a dark iron anvil on a wooden stump, a few small tools. ' +
+      'Centered, the forge fills about 90% of the square. Fully transparent background: no ground, no grass, ' +
+      'no terrain, no cast shadow on the ground, no smoke, no text, no icon, no emoji, no border, no frame.',
   },
 };
 
