@@ -2,7 +2,7 @@
  * Parcours Chromium réels du ticket #146 (PC 1280×900, smartphone 390×844), serveur de TEST seulement :
  *  A. Boutique → 💣 Bombes : achat avec confirmation, pièces débitées au centime.
  *  B. Décision du 17/12 23:38 : icône ronde à côté du bloc, toujours visible ; quantité de la bombe compatible la moins
- *     puissante (choix automatique) ; explosion seulement après un MAINTIEN continu de 3 s (souris, toucher CDP, Espace) ;
+ *     puissante (choix automatique) ; explosion seulement après un MAINTIEN continu de 2 s depuis #151 (souris, toucher CDP, Espace) ;
  *     toucher court, relâchement anticipé, glissé hors de l'icône, changement de bloc, perte du focus → rien débité ;
  *     une seule explosion par maintien ; grisée sans stock → Boutique prépositionnée ; plus de confirmation ni de menu.
  *  D. « Sauvegardé ✓ » sous les compteurs (plus sur le bas de l'écran) ; boutons au style du jeu ; aucun débordement,
@@ -109,21 +109,21 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     const sameBlock = (a, b) => a.depth === b.depth && a.seq === b.seq;
     check(tag, 'aucune fenêtre de confirmation ni de choix dans la page', await page.evaluate(() => !document.getElementById('bomb-pop')));
 
-    // B1. Clic / toucher court : rien n'explose, rien n'est débité, rappel « Maintiens 3 s »
+    // B1. Clic / toucher court : rien n'explose, rien n'est débité, rappel « Maintiens 2 s »
     let before = await snap();
     if (mobile) await page.tap('#bomb-quick'); else await page.click('#bomb-quick');
     await pause(400);
     let st = await state();
     let v = await server();
     check(tag, 'toucher court : pas d\'explosion, rien débité', sameBlock(before, await snap()) && owned(v, 'bombe_roche') === 2, JSON.stringify(st));
-    check(tag, 'toucher court : rappel « Maintiens 3 s »', /3/.test(st.hint), st.hint);
+    check(tag, 'toucher court : rappel « Maintiens 2 s »', /2/.test(st.hint), st.hint);
     const hintBox = await page.evaluate(() => { const h = document.querySelector('#bomb-quick .bomb-quick-hint').getBoundingClientRect(); return { l: h.left, r: h.right, w: innerWidth }; });
     check(tag, 'rappel lisible dans l\'écran', hintBox.l >= 0 && hintBox.r <= hintBox.w, JSON.stringify(hintBox));
 
-    // B2. Maintien 1,5 s puis relâchement : anneau de progression visible, annulé sans débit
+    // B2. Maintien 1 s (≈ moitié de 2 s) puis relâchement : anneau de progression visible, annulé sans débit
     await pause(2500);
     await press();
-    await pause(1500);
+    await pause(1000);
     st = await state();
     check(tag, 'maintien : anneau de progression (≈ moitié)', st.holding && st.ring > 30 && st.ring < 135, String(st.ring));
     await page.screenshot({ path: `${SHOTS}/bombs146-${tag}-hold.png` });
@@ -131,9 +131,9 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await pause(2200);
     v = await server();
     st = await state();
-    check(tag, 'relâché à 1,5 s : annulé, rien débité, anneau remis à zéro', sameBlock(before, await snap()) && owned(v, 'bombe_roche') === 2 && !st.holding && st.ring > 160, JSON.stringify(st));
+    check(tag, 'relâché à 1 s : annulé, rien débité, anneau remis à zéro', sameBlock(before, await snap()) && owned(v, 'bombe_roche') === 2 && !st.holding && st.ring > 160, JSON.stringify(st));
 
-    // B3. Glisser hors de l'icône pendant le maintien : annulé (même si le doigt reste appuyé 3 s)
+    // B3. Glisser hors de l'icône pendant le maintien : annulé (même si le doigt reste appuyé 2 s et plus)
     const c0 = await press();
     await pause(800);
     await moveTo(c0.x + 120, c0.y - 120);
@@ -163,7 +163,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     v = await server();
     check(tag, 'perte du focus : annulé, rien débité', sameBlock(before, await snap()) && owned(v, 'bombe_roche') === 2);
 
-    // B6. Maintien continu 3 s (prolongé jusqu'à 6 s) : UNE explosion, +1 m, matériau, aucune pièce, ni manuel ni Auto-Dig
+    // B6. Maintien continu 2 s (prolongé jusqu'à 6 s) : UNE explosion, +1 m, matériau, aucune pièce, ni manuel ni Auto-Dig
     before = await snap();
     await press();
     await page.waitForFunction(s => Blocks.current && Blocks.current.seq > s, before.seq, { timeout: 10_000 });
@@ -173,12 +173,12 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await pause(800);
     let after = await snap();
     v = await server();
-    check(tag, 'maintien 3 s : bloc détruit, +1 m (une seule fois malgré le maintien prolongé)', after.depth === before.depth + 1, `${before.depth}→${after.depth}`);
+    check(tag, 'maintien 2 s : bloc détruit, +1 m (une seule fois malgré le maintien prolongé)', after.depth === before.depth + 1, `${before.depth}→${after.depth}`);
     check(tag, 'explosion : 1 pierre comptée, aucune pièce', (after.mined.pierre || 0) === (before.mined.pierre || 0) + 1 && after.coins === before.coins);
     check(tag, 'explosion : ni manuel ni Auto-Dig', after.manual === before.manual && after.auto === before.auto);
     check(tag, 'explosion : 1 bombe débitée (serveur)', owned(v, 'bombe_roche') === 1, String(owned(v, 'bombe_roche')));
 
-    // B7. Clavier : Espace maintenu 3 s sur l'icône (accessibilité)
+    // B7. Clavier : Espace maintenu 2 s sur l'icône (accessibilité)
     await force('pierre');
     await page.waitForFunction(() => document.querySelector('#bomb-quick .bomb-quick-n').textContent === '1');
     before = await snap();
@@ -199,7 +199,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     await page.keyboard.up('Space');
     await pause(800);
     v = await server();
-    check(tag, 'clavier : Espace maintenu 3 s → explosion, stock 0', (await snap()).depth === before.depth + 1 && owned(v, 'bombe_roche') === 0);
+    check(tag, 'clavier : Espace maintenu 2 s → explosion, stock 0', (await snap()).depth === before.depth + 1 && owned(v, 'bombe_roche') === 0);
 
     // B8. Stock compatible nul : icône toujours visible, grisée, sans quantité ; un toucher ouvre la Boutique sur la bombe de roche
     await force('pierre');

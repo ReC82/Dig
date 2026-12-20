@@ -763,7 +763,7 @@ function renderBlock() {
 
   // Rune active (#144) : ce bloc sera transformé (prévision) + compteur sous le bloc
   _renderRuneHud();
-  // Bombes (#146) : icône ronde à côté du bloc (maintien 3 s ; grisée sans bombe compatible)
+  // Bombes (#146) : icône ronde à côté du bloc (maintien 2 s, #151 ; grisée sans bombe compatible)
   _renderBombHud();
   if (typeof DigRunes !== 'undefined') _placeRuneQuick();
 
@@ -7575,7 +7575,7 @@ function _bombResume() {
 
 /**
  * Icône ronde 💣 à côté du bloc (décision du propriétaire du 17/12 23:38) : toujours visible quand les bombes sont
- * ouvertes au compte ; quantité de la bombe compatible la moins puissante ; explosion après un maintien de 3 s ;
+ * ouvertes au compte ; quantité de la bombe compatible la moins puissante ; explosion après un maintien de 2 s (#151, progression sur le bloc) ;
  * grisée sans stock compatible (un toucher ouvre la Boutique sur la bombe compatible).
  */
 function _renderBombHud() {

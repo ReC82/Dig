@@ -2,7 +2,7 @@
  * bombs.js — Bombes spécialisées (#146, GO du propriétaire du 17/12/2026).
  *
  * Rayon « 💣 Bombes » de la Boutique (acheter : quantité, total, CONFIRMATION) et icône ronde à côté du bloc (utiliser :
- * MAINTIEN de 3 secondes, décision du 17/12 23:38 ; grisée sans stock compatible → Boutique). Une bombe détruit d'un coup le bloc affiché s'il est compatible (liste de matériaux par bombe, réglée
+ * MAINTIEN de 2 secondes (#151, GO du 19/12 ; 3 s le 17/12 23:38) avec progression sur le bloc ; grisée sans stock compatible → Boutique). Une bombe détruit d'un coup le bloc affiché s'il est compatible (liste de matériaux par bombe, réglée
  * par le serveur) : le joueur reçoit le matériau du bloc et descend d'un mètre, SANS pièces ; le bloc n'est jamais
  * compté comme manuel. C'est le SERVEUR qui vérifie et débite ; ce module affiche et transmet. Pas de revente ni
  * d'échange de bombes.
@@ -11,7 +11,7 @@ const DigBombs = (() => {
   'use strict';
   const TXT = {
     fr: {
-      hold_aria: '{b} ×{n} : maintiens 3 secondes pour faire exploser {m}', hold_hint: 'Maintiens 3 s', hold_cancel: 'Explosion annulée : rien n\'a été débité.',
+      hold_aria: '{b} ×{n} : maintiens 2 secondes pour faire exploser {m}', hold_hint: 'Maintiens 2 s', hold_cancel: 'Explosion annulée : rien n\'a été débité.',
       off_aria: 'Aucune bombe en stock pour {m} : ouvrir la boutique des bombes', off_none: 'Les bombes ne servent pas sur ce bloc : ouvrir la boutique des bombes',
       title: 'Bombes', intro: 'Une bombe détruit d\'un coup le bloc affiché, quels que soient ses PV, s\'il fait partie de ses matériaux. Tu reçois le matériau du bloc et tu descends d\'un mètre, sans pièces. Le bloc ne compte pas comme cassé à la main. Pas de revente ni d\'échange.',
       intro_short: 'Une bombe détruit d\'un coup le bloc qui te résiste, s\'il fait partie de ses matériaux.',
@@ -30,7 +30,7 @@ const DigBombs = (() => {
       e_antibot_hold: 'Vérification en cours : les bombes attendent.', e_busy: 'Attends la fin de l\'action en cours.',
     },
     en: {
-      hold_aria: '{b} ×{n}: hold 3 seconds to blow up {m}', hold_hint: 'Hold 3 s', hold_cancel: 'Blast cancelled: nothing was charged.',
+      hold_aria: '{b} ×{n}: hold 2 seconds to blow up {m}', hold_hint: 'Hold 2 s', hold_cancel: 'Blast cancelled: nothing was charged.',
       off_aria: 'No bomb in stock for {m}: open the bomb shop', off_none: 'Bombs don\'t work on this block: open the bomb shop',
       title: 'Bombs', intro: 'A bomb destroys the block on screen in one go, whatever its HP, if it is one of its materials. You get the block\'s material and go one metre down, without coins. The block doesn\'t count as broken by hand. Bombs can\'t be resold or traded.',
       intro_short: 'A bomb blows up the block that resists you in one go, if it is one of its materials.',
@@ -49,7 +49,7 @@ const DigBombs = (() => {
       e_antibot_hold: 'Check in progress: bombs are on hold.', e_busy: 'Wait for the current action to finish.',
     },
     nl: {
-      hold_aria: '{b} ×{n}: houd 3 seconden ingedrukt om {m} op te blazen', hold_hint: 'Houd 3 s', hold_cancel: 'Ontploffing geannuleerd: er is niets afgeschreven.',
+      hold_aria: '{b} ×{n}: houd 2 seconden ingedrukt om {m} op te blazen', hold_hint: 'Houd 2 s', hold_cancel: 'Ontploffing geannuleerd: er is niets afgeschreven.',
       off_aria: 'Geen bom op voorraad voor {m}: open de bommenwinkel', off_none: 'Bommen werken niet op dit blok: open de bommenwinkel',
       title: 'Bommen', intro: 'Een bom vernietigt het getoonde blok in één keer, hoeveel HP het ook heeft, als het bij zijn materialen hoort. Je krijgt het materiaal van het blok en zakt één meter, zonder munten. Het blok telt niet als met de hand gebroken. Bommen kun je niet verkopen of ruilen.',
       intro_short: 'Een bom blaast het blok dat je tegenhoudt in één keer op, als het bij zijn materialen hoort.',
@@ -68,7 +68,7 @@ const DigBombs = (() => {
       e_antibot_hold: 'Controle bezig: bommen wachten.', e_busy: 'Wacht tot de huidige actie klaar is.',
     },
     es: {
-      hold_aria: '{b} ×{n}: mantén 3 segundos para hacer explotar {m}', hold_hint: 'Mantén 3 s', hold_cancel: 'Explosión cancelada: no se ha cobrado nada.',
+      hold_aria: '{b} ×{n}: mantén 2 segundos para hacer explotar {m}', hold_hint: 'Mantén 2 s', hold_cancel: 'Explosión cancelada: no se ha cobrado nada.',
       off_aria: 'No tienes bombas para {m}: abrir la tienda de bombas', off_none: 'Las bombas no sirven en este bloque: abrir la tienda de bombas',
       title: 'Bombas', intro: 'Una bomba destruye de golpe el bloque en pantalla, tenga los PV que tenga, si es uno de sus materiales. Recibes el material del bloque y bajas un metro, sin monedas. El bloque no cuenta como roto a mano. Las bombas no se revenden ni se intercambian.',
       intro_short: 'Una bomba hace saltar de golpe el bloque que se te resiste, si es uno de sus materiales.',
@@ -144,16 +144,18 @@ const DigBombs = (() => {
     _changed();
   }
 
-  // ── Icône à côté du bloc : maintien de 3 secondes (décision du propriétaire du 17/12 23:38) ─────────────────────
+  // ── Icône à côté du bloc : maintien de 2 secondes (#151, GO du propriétaire du 19/12 ; 3 s depuis le 17/12 23:38) ──
   // Toujours visible (bombes ouvertes à ce compte) : icône et quantité de la bombe choisie AUTOMATIQUEMENT, la moins
   // puissante compatible en stock (premier rang du barème). Grisée sans stock compatible : un toucher ouvre la Boutique
-  // sur la bombe compatible la moins puissante. Avec stock : explosion seulement après un MAINTIEN continu de 3 s
-  // (souris, toucher, Espace/Entrée) avec un anneau de progression ; relâcher avant, sortir de l'icône, changement de
+  // sur la bombe compatible la moins puissante. Avec stock : explosion seulement après un MAINTIEN continu de 2 s
+  // (souris, toucher, Espace/Entrée). Progression affichée SUR LE BLOC (#151 : le pouce masque l'icône sur téléphone) —
+  // remplissage vertical semi-transparent de bas en haut, synchronisé au maintien réel, sans masquer l'illustration ni
+  // les PV (sous le bloc) — et, en secondaire, l'anneau de l'icône ; relâcher avant, sortir de l'icône, changement de
   // bloc ou perte du focus annulent sans rien débiter. Une seule explosion par maintien, aucune répétition, aucun menu
   // ni confirmation. Le serveur vérifie toujours le bloc, la compatibilité et débite de façon atomique et idempotente.
-  const HOLD_MS = 3000;
+  const HOLD_MS = 2000;
   const RING_C = 2 * Math.PI * 27;
-  let quick = null, lastBlock = null, quickBtn = null, parts = null, hold = null, keyHeld = false, holdEndAt = 0, hintTimer = 0, globalWired = false;
+  let quick = null, lastBlock = null, quickBtn = null, parts = null, fillEl = null, hold = null, keyHeld = false, holdEndAt = 0, hintTimer = 0, globalWired = false;
   /** Bombes en stock compatibles avec ce bloc, dans l'ordre du barème (la moins puissante d'abord). */
   function usable(block) {
     if (allowed !== true || !data || !block) return [];
@@ -230,10 +232,32 @@ const DigBombs = (() => {
     const block = lastBlock;
     return !!quickBtn && !quickBtn.hidden && !_busy() && !!block && Number(block.hp) > 0 && !!pick(block);
   }
+  /** Calque de progression posé sur le bloc (#151) : créé une fois dans #block, sans capter les clics de minage. */
+  function _blockFill() {
+    if (fillEl && fillEl.isConnected) return fillEl;
+    if (typeof document === 'undefined') return null;
+    const blockEl = document.getElementById('block');
+    if (!blockEl) return null;
+    fillEl = blockEl.querySelector('.bomb-hold-fill');
+    if (!fillEl) {
+      fillEl = el('span', 'bomb-hold-fill');
+      fillEl.setAttribute('aria-hidden', 'true');
+      fillEl.appendChild(el('span', 'bomb-hold-level'));
+      blockEl.appendChild(fillEl);
+    }
+    return fillEl;
+  }
   function _setRing(p) {
     if (!parts) return;
     parts.arc.style.strokeDashoffset = String(RING_C * (1 - p));
     quickBtn.style.setProperty('--hold', String(p));
+    const f = _blockFill();
+    if (f) {
+      f.style.setProperty('--hold', String(p));
+      f.classList.toggle('is-on', !!hold);
+      const blk = f.parentElement;
+      if (blk) { blk.classList.toggle('bomb-holding', !!hold); blk.style.setProperty('--bomb-hold', String(p)); }
+    }
   }
   function _startHold(kind, pointerId) {
     const b = pick(lastBlock);
@@ -261,13 +285,13 @@ const DigBombs = (() => {
     _setRing(0);
     return h;
   }
-  /** Maintien interrompu avant 3 s : rien n'est envoyé, rien n'est débité. */
+  /** Maintien interrompu avant 2 s : rien n'est envoyé, rien n'est débité. */
   function _cancelHold(visible) {
     const h = _clearHold();
     if (!h || !visible) return;
     _showHint(Date.now() - h.t0 < 600 ? tr('hold_hint') : tr('hold_cancel'));
   }
-  /** 3 s atteintes : UNE explosion, si le bloc, la bombe et le stock n'ont pas changé pendant le maintien. */
+  /** 2 s atteintes : UNE explosion, si le bloc, la bombe et le stock n'ont pas changé pendant le maintien. */
   function _holdDone() {
     const h = _clearHold();
     if (!h) return;
@@ -305,6 +329,7 @@ const DigBombs = (() => {
     if (hold && (!b || b.item !== hold.item)) _cancelHold(false);
     const mName = matName(_blockId(block));
     quickBtn.hidden = false;
+    _blockFill();                                         // calque de progression prêt sur le bloc (#151)
     quickBtn.classList.toggle('is-off', !b);
     quickBtn.classList.toggle('is-busy', busy);
     quickBtn.setAttribute('aria-disabled', String(busy));
