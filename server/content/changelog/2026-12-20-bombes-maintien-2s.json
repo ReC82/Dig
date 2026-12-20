@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-20-bombes-maintien-2s",
+  "ticket": 151,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "💣",
+  "link": "dig",
+  "image": "/assets/news/v1/bombes-256.webp",
+  "audience": "registered",
+  "titles": {
+    "fr": "Bombes : 2 secondes suffisent, le bloc se remplit",
+    "en": "Bombs: 2 seconds is enough, the block fills up",
+    "nl": "Bommen: 2 seconden volstaan, het blok loopt vol",
+    "es": "Bombas: bastan 2 segundos, el bloque se llena"
+  },
+  "summaries": {
+    "fr": "Garde l'icône 💣 appuyée 2 secondes au lieu de 3. La progression monte maintenant sur le bloc lui-même, de bas en haut : tu la vois même avec le pouce sur l'icône. Lâche avant : rien n'est utilisé.",
+    "en": "Hold the 💣 icon for 2 seconds instead of 3. The progress now rises on the block itself, from bottom to top: you can see it even with your thumb on the icon. Let go early: nothing is used.",
+    "nl": "Houd het 💣-icoon 2 seconden ingedrukt in plaats van 3. De voortgang stijgt nu op het blok zelf, van onder naar boven: je ziet het zelfs met je duim op het icoon. Eerder los: niets gebruikt.",
+    "es": "Mantén el icono 💣 2 segundos en lugar de 3. El progreso sube ahora sobre el propio bloque, de abajo arriba: lo ves aunque tengas el pulgar en el icono. Si sueltas antes, no se usa nada."
+  }
+}

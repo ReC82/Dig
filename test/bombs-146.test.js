@@ -370,7 +370,7 @@ test('interface : textes FR/EN/NL/ES complets, rayon Bombes, icône à côté du
     'décision 17/12 23:38 : ni gros bouton, ni panneau, ni fenêtre de confirmation/choix');
   for (const k of ['hold_aria', 'hold_hint', 'hold_cancel', 'off_aria', 'off_none']) assert.ok(ui._txt.fr[k] && ui._txt.en[k] && ui._txt.nl[k] && ui._txt.es[k], k);
   for (const k of ['dont_ask', 'set_confirm', 'choose_title', 'use_title']) assert.ok(!ui._txt.fr[k], `texte de confirmation retiré : ${k}`);
-  assert.strictEqual(ui.HOLD_MS, 3000, 'maintien de 3 secondes');
+  assert.strictEqual(ui.HOLD_MS, 2000, 'maintien de 2 secondes (#151, GO du 19/12 ; 3 s auparavant)');
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   assert.ok(!main.includes('opt-bomb-confirm'), 'plus de réglage de confirmation dans Paramètres');
   assert.ok(main.includes("_openShopTab('bombs')") && main.includes('/api/bombs/use') && main.includes('function _bombDestroy'));
