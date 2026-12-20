@@ -47,8 +47,26 @@ const MAX_LEVEL = 10, MAX_WORK_SEC = 90 * 86400, MAX_PILOTS = 20;
  * et règles à arbitrer par le propriétaire avant toute activation.
  */
 const LEVEL_EFFECTS = {
-  house: { maxExtensions: { min: 0, max: 224, label: 'extensions maximum' } },
+  // Arbitrage du propriétaire du 19/12 (issuecomment-7867605868) : la maison fixe la COURONNE maximale des extensions
+  // (distance de Manhattan à la parcelle d'origine) — niv. 1 = 4 voisines cardinales, niv. 2 = couronne 2. Remplace le
+  // plafond 0/2/4/6/8 « extensions maximum ».
+  house: { maxRing: { min: 1, max: 14, label: 'couronne maximale' } },
+  // Branches de la Forge (#136, GO du 19/12 issuecomment-7867645104) : dégâts AJOUTÉS (cumul au niveau) à un coup manuel
+  // sur le matériau de la branche. Additif, jamais multiplié, sans effet sur un coup émoussé (#71/#145).
+  forge_track: { damage: { min: 1, max: 20, label: 'dégâts par coup (cumul)' } },
 };
+
+/**
+ * Branches de la Forge (#136, GO du propriétaire du 19/12) : une amélioration PERMANENTE de pioche par matériau. Pierre
+ * et Charbon d'abord (proposés par le propriétaire). Chaque branche a sa table de niveaux (type `<forge>.<branche>`
+ * dans village_levels, éditable dans le panel) ; niveau 0 = aucun bonus ; niveau N = recette payée pour passer de
+ * N−1 à N, travaux persistants hors ligne, bonus seulement à la fin des travaux.
+ */
+const FORGE_TRACKS = [
+  { id: 'pierre', material: 'pierre', icon: '🪨' },
+  { id: 'charbon', material: 'charbon', icon: '⚫' },
+];
+const FORGE_SLOTS = 1;   // un seul travail de forge à la fois (indépendant des chantiers de bâtiments)
 
 class VillageError extends Error {
   constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
@@ -108,19 +126,31 @@ const DEFAULT_CATALOG = [
  * table est insérée une fois, réglable dans le panel, et reste INACTIVE (`levels_mode = 'off'`) tant que le
  * propriétaire ne l'a pas validée. Niveau 1 = construction (recette du catalogue), seuls ses effets comptent.
  */
+const HOUSE_RING_LEVELS = [
+  { level: 1, durationSec: 0, effects: { maxRing: 1 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
+  { level: 2, durationSec: 2 * 3600, effects: { maxRing: 2 },
+    recipe: { coins: 100_000, gems: 0, fragments: 0, materials: { pierre: 60, granite: 40, minerai_fer: 20 } } },
+];
+/**
+ * Barème PROPOSÉ de la Forge (#136, 20/12) — inséré INACTIF (mode de la Forge = off), à arbitrer par le propriétaire :
+ * pièces (puits de pièces), matériau de la branche + charbon/fer/or, fragments modestes, aucune gemme (après #129).
+ * Durées substantielles (4 h → 4 jours). Voir le rapport (simulation des profils).
+ */
+const _fl = (main, mainQ, extra) => ({ ...{ [main]: mainQ }, ...extra });
+const _forgeTable = (main, side) => [
+  { level: 1, durationSec: 4 * 3600,  effects: { damage: 1 }, recipe: { coins: 100_000,   gems: 0, fragments: 1, materials: _fl(main, 150,  { [side]: 30,  minerai_fer: 10 }) } },
+  { level: 2, durationSec: 12 * 3600, effects: { damage: 2 }, recipe: { coins: 300_000,   gems: 0, fragments: 2, materials: _fl(main, 300,  { [side]: 60,  minerai_fer: 25 }) } },
+  { level: 3, durationSec: 86400,     effects: { damage: 3 }, recipe: { coins: 800_000,   gems: 0, fragments: 3, materials: _fl(main, 600,  { [side]: 120, minerai_fer: 50, minerai_or: 10 }) } },
+  { level: 4, durationSec: 2 * 86400, effects: { damage: 4 }, recipe: { coins: 2_000_000, gems: 0, fragments: 4, materials: _fl(main, 1000, { [side]: 200, minerai_fer: 100, minerai_or: 30 }) } },
+  { level: 5, durationSec: 4 * 86400, effects: { damage: 5 }, recipe: { coins: 5_000_000, gems: 0, fragments: 5, materials: _fl(main, 1500, { [side]: 300, minerai_fer: 150, minerai_or: 60, obsidienne: 20 }) } },
+];
 const DEFAULT_LEVELS = {
-  maison: [
-    { level: 1, durationSec: 0, effects: { maxExtensions: 0 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
-    { level: 2, durationSec: 2 * 3600, effects: { maxExtensions: 2 },
-      recipe: { coins: 100_000, gems: 0, fragments: 0, materials: { pierre: 60, granite: 40, minerai_fer: 20 } } },
-    { level: 3, durationSec: 12 * 3600, effects: { maxExtensions: 4 },
-      recipe: { coins: 500_000, gems: 0, fragments: 0, materials: { granite: 100, minerai_fer: 40, charbon: 40, quartz: 20 } } },
-    { level: 4, durationSec: 2 * 86400, effects: { maxExtensions: 6 },
-      recipe: { coins: 1_500_000, gems: 3, fragments: 0, materials: { granite: 150, minerai_fer: 60, minerai_or: 40, quartz: 40 } } },
-    { level: 5, durationSec: 4 * 86400, effects: { maxExtensions: 8 },
-      recipe: { coins: 4_000_000, gems: 8, fragments: 2, materials: { granite: 200, minerai_fer: 80, minerai_or: 60, obsidienne: 30 } } },
-  ],
+  maison: HOUSE_RING_LEVELS,
+  'forge.pierre': _forgeTable('pierre', 'charbon'),
+  'forge.charbon': _forgeTable('charbon', 'pierre'),
 };
+/** Fragments d'extension PROPOSÉS (par rang d'extension, 1re = 1 fragment ; non activés : réglage vide par défaut). */
+const PROPOSED_PARCEL_FRAGMENTS = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
@@ -259,6 +289,23 @@ function _migrateLevels() {
   add('village_parcels', 'seed', 'TEXT');
   add('village_catalog', 'levels_version', 'INTEGER NOT NULL DEFAULT 1');
   add('village_buildings', 'work_version', 'INTEGER');
+  add('village_settings', 'parcel_fragments', 'TEXT');
+  c.exec(`
+    CREATE TABLE IF NOT EXISTS village_tracks (
+      scope           TEXT    NOT NULL,
+      user_id         INTEGER NOT NULL,
+      track           TEXT    NOT NULL,
+      level           INTEGER NOT NULL DEFAULT 0 CHECK (level >= 0),
+      work_target     INTEGER,
+      work_started_ms INTEGER,
+      work_ends_ms    INTEGER,
+      work_request    TEXT,
+      work_version    INTEGER,
+      updated_at      TEXT    NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (scope, user_id, track)
+    );
+    CREATE INDEX IF NOT EXISTS idx_village_tracks_work ON village_tracks (work_ends_ms) WHERE work_ends_ms IS NOT NULL;
+  `);
   c.exec(`
     CREATE TABLE IF NOT EXISTS village_levels (
       type         TEXT    NOT NULL,
@@ -290,7 +337,7 @@ function parcelSeed(scope, userId, px, py) {
 
 function _sandboxRows(uid, mode) {
   let n = 0;
-  for (const t of ['village_ops', 'village_buildings', 'village_parcels', 'village_plots']) {
+  for (const t of ['village_ops', 'village_tracks', 'village_buildings', 'village_parcels', 'village_plots']) {
     const where = uid === previews.SHARED ? "scope = 'sandbox'" : "scope = 'sandbox' AND user_id = ?";
     const args = uid === previews.SHARED ? [] : [uid];
     n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${where}`).get(...args).n
@@ -307,9 +354,41 @@ function _audit(action, details, actor) {
 // ── Décision du propriétaire (une fois) ─────────────────────────────────────────
 
 const OWNER_DECISIONS = [
-  { id: 'issue136-village-beta-public-2026-12-17',
-    note: 'Décision du propriétaire du 17/12/2026 11:41 (#136) : après tests techniques verts, déployer ET activer Mon village pour tous les testeurs inscrits (bêta), barème provisoire réglable' },
+  { id: 'issue136-village-beta-public-2026-12-17', configKey: 'previews_village',
+    note: 'Décision du propriétaire du 17/12/2026 11:41 (#136) : après tests techniques verts, déployer ET activer Mon village pour tous les testeurs inscrits (bêta), barème provisoire réglable',
+    apply: d => {
+      const s = previews.settings(KEY);
+      if (s.updatedAt == null && s.mode === 'off') {
+        previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
+        return { [KEY]: 'public' };
+      }
+      return { [KEY]: `inchangé (${s.mode})` };
+    } },
+  { id: 'issue136-house-rings-2026-12-19', configKey: 'village_levels_maison',
+    note: 'Arbitrage du propriétaire du 19/12/2026 (#136, issuecomment-7867605868) : maison niv. 1 = 4 parcelles cardinales de l\'origine, niv. 2 = couronne 2 ; remplace le plafond 0/2/4/6/8 ; niveaux 3+ non imposés',
+    apply: d => _migrateHouseRings(d) },
 ];
+
+/**
+ * Remplace UNE fois l'ancienne table « extensions maximum » de la maison par la règle des couronnes (niv. 1 → 1,
+ * niv. 2 → 2), en gardant la recette et la durée du niveau 2 déjà réglées. Table de réglages seulement : aucun niveau
+ * de joueur n'est modifié (personne n'a pu dépasser le niveau 1 : niveaux inactifs). Rien si le panel a déjà mis
+ * une table en couronnes.
+ */
+function _migrateHouseRings(d) {
+  const t = catalog().find(c => c.kind === 'house');
+  if (!t) return { house: 'absente' };
+  const rows = levels(t.id);
+  if (rows.length && rows.every(r => Number.isSafeInteger(r.effects?.maxRing))) return { [t.id]: 'déjà en couronnes' };
+  const l2 = rows.find(r => r.level === 2);
+  const next = HOUSE_RING_LEVELS.map(r => (r.level === 2 && l2 ? { ...r, recipe: l2.recipe, durationSec: l2.durationSec || r.durationSec } : r));
+  conn().prepare('DELETE FROM village_levels WHERE type = ?').run(t.id);
+  const ins = conn().prepare('INSERT INTO village_levels (type, level, recipe, duration_sec, effects, updated_by) VALUES (?, ?, ?, ?, ?, ?)');
+  for (const r of next) ins.run(t.id, r.level, JSON.stringify(_normRecipe(r.recipe)), r.durationSec, JSON.stringify(r.effects), `décision ${d.id}`);
+  conn().prepare('UPDATE village_catalog SET levels_version = levels_version + 1 WHERE id = ?').run(t.id);
+  _audit('levels', { type: t.id, from: { levels: rows.map(r => ({ level: r.level, effects: r.effects })) }, to: { levels: next.map(r => ({ level: r.level, effects: r.effects })) }, decision: d.id }, `décision ${d.id}`);
+  return { [t.id]: `couronnes 1/2 (mode ${t.levelsMode} inchangé)`, removedLevels: rows.filter(r => r.level > 2).map(r => r.level) };
+}
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
   const c = conn();
@@ -319,15 +398,10 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     try {
       const r = db.runTransaction(() => {
         if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
-        const s = previews.settings(KEY);
-        let done;
-        if (s.updatedAt == null && s.mode === 'off') {
-          previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
-          done = { [KEY]: 'public' };
-        } else done = { [KEY]: `inchangé (${s.mode})` };
+        const done = (typeof d.apply === 'function' ? d.apply : OWNER_DECISIONS[0].apply)(d);   // défaut : ouverture publique du village
         _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, 'previews_village', null, JSON.stringify(done), 'applied');
+          .run(d.id, d.configKey || 'village', null, JSON.stringify(done), 'applied');
         return { id: d.id, done };
       });
       if (r) { console.log(`[village] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }
@@ -350,13 +424,15 @@ function _normRecipe(r) {
 
 function settings() {
   const r = conn().prepare('SELECT * FROM village_settings WHERE id = 1').get();
-  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], updatedAt: null, updatedBy: null };
+  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], parcelFragments: [], updatedAt: null, updatedBy: null };
   return { parcelSize: r.parcel_size, gridParcels: r.grid_parcels, maxParcels: r.max_parcels, parcelGrowth: r.parcel_growth, longPressMs: r.long_press_ms,
     landRecipe: _normRecipe(_json(r.land_recipe, {})), parcelRecipe: _normRecipe(_json(r.parcel_recipe, {})),
     workSlots: Number.isSafeInteger(r.work_slots) && r.work_slots > 0 ? r.work_slots : 1,
     levelsPilots: (_json(r.levels_pilots, []) || []).filter(Number.isSafeInteger),
+    parcelFragments: _fragList(_json(r.parcel_fragments, [])),
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
+const _fragList = v => (Array.isArray(v) ? v.filter(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000).slice(0, 40) : []);
 
 function _catRow(r) {
   return { id: r.id, kind: r.kind, w: r.w, h: r.h, maxCount: r.max_count, status: r.status, sort: r.sort, icon: r.icon, color: r.color, image: r.image,
@@ -418,6 +494,13 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     };
     int('parcelSize', 2, 8); int('gridParcels', 3, 15); int('maxParcels', 1, 225); int('longPressMs', 300, 3000); int('workSlots', 1, 5);
     if (input.levelsPilots !== undefined) next.levelsPilots = _resolvePilots(input.levelsPilots);
+    if (input.parcelFragments !== undefined) {
+      const raw = typeof input.parcelFragments === 'string' ? input.parcelFragments.split(/[\s,;]+/).filter(Boolean).map(Number) : input.parcelFragments;
+      if (!Array.isArray(raw) || raw.length > 40 || !raw.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000)) {
+        throw new VillageError(400, 'Fragments d\'extension : liste d\'entiers de 0 à 1000 (au plus 40), ex. « 1, 1, 2 ».', 'bad_setting');
+      }
+      next.parcelFragments = raw;
+    }
     if (input.parcelGrowth !== undefined) {
       const v = Number(input.parcelGrowth);
       if (!Number.isFinite(v) || v < 1 || v > 5) throw new VillageError(400, 'parcelGrowth : entre 1 et 5.', 'bad_setting');
@@ -431,14 +514,14 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (input.landRecipe !== undefined) next.landRecipe = _checkRecipe(input.landRecipe, 'Terrain initial');
     if (input.parcelRecipe !== undefined) next.parcelRecipe = _checkRecipe(input.parcelRecipe, 'Extension');
     const changes = {};
-    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots']) {
+    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots', 'parcelFragments']) {
       if (JSON.stringify(next[k]) !== JSON.stringify(before[k])) changes[k] = { from: before[k], to: next[k] };
     }
     if (Object.keys(changes).length) {
       conn().prepare(`UPDATE village_settings SET parcel_size = ?, grid_parcels = ?, max_parcels = ?, parcel_growth = ?, long_press_ms = ?, land_recipe = ?,
-          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
+          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, parcel_fragments = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
         .run(next.parcelSize, next.gridParcels, next.maxParcels, next.parcelGrowth, next.longPressMs, JSON.stringify(next.landRecipe), JSON.stringify(next.parcelRecipe),
-          next.workSlots, JSON.stringify(next.levelsPilots), actor);
+          next.workSlots, JSON.stringify(next.levelsPilots), JSON.stringify(next.parcelFragments), actor);
       _audit('settings', changes, actor);
     }
     return { changed: Object.keys(changes).length > 0, changes };
@@ -549,9 +632,12 @@ function _checkEffects(kind, eff, label) {
  * un joueur au-dessus du dernier niveau défini garde son niveau et les effets de la plus haute ligne.
  */
 function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
-  const t = _type(type);
+  const tr = _trackOf(type);
+  const t = tr ? tr.forge : _type(type);
   if (!t) throw new VillageError(404, 'Type de bâtiment inconnu.', 'not_found');
-  const before = { mode: t.levelsMode, levels: levels(t.id).map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects })) };
+  const tableId = tr ? tr.type : t.id;
+  const effKind = tr ? 'forge_track' : t.kind;
+  const before = { mode: t.levelsMode, levels: levels(tableId).map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects })) };
   return db.runTransaction(() => {
     let rows = null;
     if (input.levels !== undefined) {
@@ -564,14 +650,15 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
         const label = `Niveau ${level}`;
         const durationSec = r.durationSec === undefined || r.durationSec === '' ? 0 : Number(r.durationSec);
         if (!Number.isSafeInteger(durationSec) || durationSec < 0 || durationSec > MAX_WORK_SEC) throw new VillageError(400, `${label} : durée entre 0 et ${MAX_WORK_SEC} s.`, 'bad_levels');
-        const recipe = level === 1 ? _normRecipe({}) : _checkRecipe(r.recipe ?? {}, label);
-        return { level, recipe, durationSec: level === 1 ? 0 : durationSec, effects: _checkEffects(t.kind, r.effects, label) };
+        // Bâtiment : niveau 1 = construction (recette du catalogue). Branche de Forge : niveau 1 = première amélioration payée.
+        const recipe = level === 1 && !tr ? _normRecipe({}) : _checkRecipe(r.recipe ?? {}, label);
+        if (tr && durationSec < 1) throw new VillageError(400, `${label} : durée d'au moins 1 s (travaux de forge).`, 'bad_levels');
+        return { level, recipe, durationSec: level === 1 && !tr ? 0 : durationSec, effects: _checkEffects(effKind, r.effects, label) };
       });
-      if (t.kind === 'house') {
-        const maxExt = settings().maxParcels - 1;
-        for (let i = 0; i < rows.length; i++) {
-          if (rows[i].effects.maxExtensions > maxExt) throw new VillageError(400, `Niveau ${i + 1} : au plus ${maxExt} extensions (maxParcels − 1).`, 'bad_levels');
-          if (i && rows[i].effects.maxExtensions < rows[i - 1].effects.maxExtensions) throw new VillageError(400, 'Extensions maximum : croissantes d\'un niveau à l\'autre.', 'bad_levels');
+      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : null;
+      if (key) {
+        for (let i = 1; i < rows.length; i++) {
+          if (rows[i].effects[key] < rows[i - 1].effects[key]) throw new VillageError(400, `${LEVEL_EFFECTS[effKind][key].label} : croissant d'un niveau à l'autre.`, 'bad_levels');
         }
       }
     }
@@ -581,20 +668,56 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
       mode = input.mode;
     }
     const nLevels = rows ? rows.length : before.levels.length;
-    if (mode !== 'off' && nLevels < 2) throw new VillageError(409, 'Au moins 2 niveaux avant d\'activer.', 'bad_levels');
+    if (mode !== 'off' && nLevels < (tr ? 1 : 2)) throw new VillageError(409, 'Au moins 2 niveaux avant d\'activer.', 'bad_levels');
     if (rows) {
-      conn().prepare('DELETE FROM village_levels WHERE type = ?').run(t.id);   // table de réglages (pas une donnée joueur)
+      conn().prepare('DELETE FROM village_levels WHERE type = ?').run(tableId);   // table de réglages (pas une donnée joueur)
       const ins = conn().prepare('INSERT INTO village_levels (type, level, recipe, duration_sec, effects, updated_by) VALUES (?, ?, ?, ?, ?, ?)');
-      for (const r of rows) ins.run(t.id, r.level, JSON.stringify(r.recipe), r.durationSec, JSON.stringify(r.effects), actor);
+      for (const r of rows) ins.run(tableId, r.level, JSON.stringify(r.recipe), r.durationSec, JSON.stringify(r.effects), actor);
       const same = JSON.stringify(rows.map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects }))) === JSON.stringify(before.levels);
       if (!same) conn().prepare('UPDATE village_catalog SET levels_version = levels_version + 1 WHERE id = ?').run(t.id);
     }
     if (mode !== t.levelsMode) conn().prepare("UPDATE village_catalog SET levels_mode = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(mode, actor, t.id);
     const after = { mode, levels: rows ?? before.levels };
     const changed = JSON.stringify(after) !== JSON.stringify(before);
-    if (changed) _audit('levels', { type: t.id, from: before, to: after }, actor);
-    return { changed, type: t.id, mode, levels: levels(t.id), levelsVersion: _type(t.id).levelsVersion };
+    if (changed) _audit('levels', { type: tableId, from: before, to: after }, actor);
+    return { changed, type: tableId, mode, levels: levels(tableId), levelsVersion: _type(t.id).levelsVersion };
   });
+}
+
+/** Type de la Forge dans le catalogue (le premier de genre « forge »), ou null. */
+function _forgeType() {
+  const r = conn().prepare("SELECT * FROM village_catalog WHERE kind = 'forge' ORDER BY sort, id LIMIT 1").get();
+  return r ? _catRow(r) : null;
+}
+/** « forge.pierre » → { forge, track, type } si c'est une branche connue de la Forge, sinon null. */
+function _trackOf(type) {
+  const m = /^([a-z][a-z0-9_]{1,31})\.([a-z][a-z0-9_]{1,31})$/.exec(String(type ?? ''));
+  if (!m) return null;
+  const forge = _type(m[1]);
+  const track = FORGE_TRACKS.find(x => x.id === m[2]);
+  return forge && forge.kind === 'forge' && track ? { forge, track, type: `${forge.id}.${track.id}` } : null;
+}
+function _tracks(scope, userId) {
+  return new Map(conn().prepare('SELECT * FROM village_tracks WHERE scope = ? AND user_id = ?').all(scope, userId).map(r => [r.track, r]));
+}
+
+/** Travaux de forge terminés → niveau de branche appliqué (même règle que les bâtiments, idempotent). */
+function _settleTracks(scope, userId, now) {
+  const due = conn().prepare('SELECT * FROM village_tracks WHERE scope = ? AND user_id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ?').all(scope, userId, now);
+  let n = 0;
+  for (const w of due) {
+    const r = conn().prepare(`UPDATE village_tracks SET level = work_target, work_target = NULL, work_started_ms = NULL, work_ends_ms = NULL, work_request = NULL,
+      work_version = NULL, updated_at = datetime('now') WHERE scope = ? AND user_id = ? AND track = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ? AND work_target > level`)
+      .run(scope, userId, w.track, now);
+    if (!r.changes) continue;
+    n++;
+    const rev = conn().prepare('SELECT rev FROM village_plots WHERE scope = ? AND user_id = ?').get(scope, userId)?.rev ?? 0;
+    const payload = { track: w.track, from: w.level, to: w.work_target, endsAt: w.work_ends_ms, levelsVersion: w.work_version ?? null };
+    conn().prepare('INSERT OR IGNORE INTO village_ops (scope, user_id, kind, request_id, payload, cost, result, rev_after) VALUES (?, ?, ?, ?, ?, NULL, ?, ?)')
+      .run(scope, userId, 'forge_done', `done-${w.work_request || w.track}-${w.work_target}`, JSON.stringify(payload), JSON.stringify({ level: w.work_target }), rev);
+    if (scope === 'real') db.logUserEvent(userId, 'village_forge_done', payload);
+  }
+  return n;
 }
 
 /**
@@ -605,9 +728,10 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
 function _settle(scope, userId) {
   const now = _now();
   const due = conn().prepare('SELECT * FROM village_buildings WHERE scope = ? AND user_id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ?').all(scope, userId, now);
-  if (!due.length) return 0;
+  const dueT = conn().prepare('SELECT 1 FROM village_tracks WHERE scope = ? AND user_id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ? LIMIT 1').get(scope, userId, now);
+  if (!due.length && !dueT) return 0;
   return db.runTransaction(() => {
-    let n = 0;
+    let n = dueT ? _settleTracks(scope, userId, now) : 0;
     for (const b of due) {
       const r = conn().prepare(`UPDATE village_buildings SET level = work_target, work_target = NULL, work_started_ms = NULL, work_ends_ms = NULL, work_request = NULL, work_version = NULL
         WHERE id = ? AND work_ends_ms IS NOT NULL AND work_ends_ms <= ? AND work_target > level`).run(b.id, now);
@@ -631,15 +755,17 @@ function _houseInfo(state, userId, st = settings()) {
   const on = _levelsOn(t, userId, st);
   const rows = on ? levels(house.type) : [];
   const eff = on ? _effectsAt(rows, house.level) : null;
-  const cap = eff && Number.isSafeInteger(eff.maxExtensions) ? eff.maxExtensions : null;
+  // Couronne maximale (règle du 19/12). Ancienne table « extensions maximum » : aucune limite (null) en attendant la
+  // décision de migration (appliquée une fois au démarrage).
+  const maxRing = eff && Number.isSafeInteger(eff.maxRing) ? eff.maxRing : null;
   const extensions = Math.max(0, state.parcels.length - 1);
-  let needLevel = null;
-  if (cap !== null && extensions >= cap) {
-    const r = rows.find(x => x.level > house.level && (x.effects.maxExtensions ?? -1) > extensions);
-    needLevel = r ? r.level : null;
-  }
-  return { buildingId: house.id, type: house.type, level: house.level, levelsOn: on, cap, extensions, needLevel,
-    capReached: cap !== null && extensions >= cap };
+  const split = Grid.splitByRing(state.parcels, st.gridParcels, maxRing);
+  const needFor = ring => { const r = rows.find(x => x.level > house.level && (x.effects.maxRing ?? -1) >= ring); return r ? r.level : null; };
+  const locked = split.locked.map(p => ({ px: p.px, py: p.py, ring: p.ring, needLevel: needFor(p.ring) }));
+  const minLocked = locked.length ? Math.min(...locked.map(p => p.ring)) : null;
+  return { buildingId: house.id, type: house.type, level: house.level, levelsOn: on, maxRing, extensions, open: split.open, locked,
+    needLevel: minLocked != null ? needFor(minLocked) : null,
+    capReached: maxRing !== null && !split.open.length && locked.length > 0 };
 }
 
 // ── Accès ────────────────────────────────────────────────────────────────────────
@@ -713,7 +839,13 @@ function _cmp(recipe, have) {
 }
 
 function nextParcelRecipe(st, count) {
-  return Grid.scaleRecipe(st.parcelRecipe, Math.max(1, count), st.parcelGrowth);   // count = nombre d'extensions déjà achetées + 1
+  const n = Math.max(1, count);   // count = nombre d'extensions déjà achetées + 1
+  const r = Grid.scaleRecipe(st.parcelRecipe, n, st.parcelGrowth);
+  // Fragments modestes par rang d'extension (GO du 19/12, issuecomment-7867645104) : AJOUTÉS à la recette, jamais
+  // multipliés par la croissance ; au-delà de la liste, la dernière valeur ; liste vide = aucun (réglage du panel).
+  const fr = st.parcelFragments || [];
+  if (fr.length) r.fragments += fr[Math.min(n, fr.length) - 1];
+  return r;
 }
 
 /** Vue joueur complète. */
@@ -752,10 +884,12 @@ function playerView(userId) {
     config: { parcelSize: st.parcelSize, gridParcels: st.gridParcels, maxParcels: st.maxParcels, longPressMs: st.longPressMs, firstParcel: Grid.firstParcel(st.gridParcels) },
     now, workSlots: st.workSlots, working,
     parcels: s.parcels, buildings: s.buildings.map(bView), house,
-    buyable: s.stage === 'developing' && nextRecipe && !capBlocked ? Grid.adjacentParcels(s.parcels, st.gridParcels) : [],
+    buyable: s.stage === 'developing' && nextRecipe ? (house ? house.open.map(p => ({ px: p.px, py: p.py, ring: p.ring })) : Grid.adjacentParcels(s.parcels, st.gridParcels)) : [],
+    lockedParcels: s.stage === 'developing' && nextRecipe && house ? house.locked : [],
+    forge: _forgeView(a.scope, userId, s, have, st, now),
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1,
-      blocked: capBlocked ? { reason: 'house_level', cap: house.cap, needLevel: house.needLevel } : null } : null,
+      blocked: capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
     catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: _effectiveStatus(c, userId), icon: c.icon, color: c.color, image: c.image,
       names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have) })),
     have: { coins: have.coins, gems: have.gems, fragments: have.fragments, materials: have.materials, noSave: !!have.noSave },
@@ -866,11 +1000,13 @@ function buyParcel(userId, body = {}, opts = {}) {
     if (!state.plot) throw new VillageError(409, 'Achète d\'abord ton terrain.', 'no_land');
     if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
     if (state.parcels.length >= st.maxParcels) throw new VillageError(409, 'Nombre maximum de parcelles atteint.', 'max_parcels');
-    const house = _houseInfo(state, userId, st);
-    if (house && house.capReached) {
-      throw new VillageError(409, 'Améliore ta maison pour acheter d\'autres parcelles.', 'house_level', { cap: house.cap, extensions: house.extensions, needLevel: house.needLevel });
-    }
     if (!Grid.isAdjacent(state.parcels, px, py, st.gridParcels)) throw new VillageError(409, 'Cette parcelle n\'est pas à côté de ton terrain.', 'not_adjacent');
+    const house = _houseInfo(state, userId, st);
+    const lock = house && house.locked.find(p => p.px === px && p.py === py);
+    if (lock) {
+      throw new VillageError(409, lock.needLevel ? `Maison niveau ${lock.needLevel} nécessaire pour cette parcelle.` : 'Ta maison ne permet pas encore d\'acheter cette parcelle.',
+        'house_level', { ring: lock.ring, maxRing: house.maxRing, needLevel: lock.needLevel });
+    }
     const index = state.parcels.length;   // 1 = première extension
     const recipe = nextParcelRecipe(st, index);
     const paid = _pay(scope, userId, stockKey, recipe, req);
@@ -953,6 +1089,109 @@ function move(userId, body = {}, opts = {}) {
   });
 }
 
+// ── Forge : améliorations permanentes de pioche par matériau (#136, GO du 19/12) ──────────────────────────
+
+/**
+ * Vue de la Forge pour le joueur : branches, niveau, bonus acquis, prochain niveau (recette, durée, bonus), travaux.
+ * null si aucun type « forge » au catalogue. `open` = améliorations ouvertes à ce compte (mode de la Forge).
+ */
+function _forgeView(scope, userId, state, have, st, now) {
+  const f = _forgeType();
+  if (!f) return null;
+  const on = _levelsOn(f, userId, st);
+  const built = state.buildings.find(b => b.kind === 'forge') || null;
+  const mine = _tracks(scope, userId);
+  const busy = [...mine.values()].filter(r => r.work_ends_ms != null).length;
+  const tracks = FORGE_TRACKS.map(tk => {
+    const rows = levels(`${f.id}.${tk.id}`);
+    const row = mine.get(tk.id);
+    const level = row?.level ?? 0;
+    const cur = level > 0 ? _effectsAt(rows, level) : null;
+    const nx = rows.find(r => r.level === level + 1) || null;
+    const work = row && row.work_ends_ms != null ? { target: row.work_target, startedAt: row.work_started_ms, endsAt: row.work_ends_ms,
+      remainingSec: Math.max(0, Math.ceil((row.work_ends_ms - now) / 1000)) } : null;
+    return { id: tk.id, material: tk.material, icon: tk.icon, level, damage: cur?.damage ?? 0, maxLevel: rows.length ? rows[rows.length - 1].level : 0, work,
+      next: on && nx && !work ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: nx.durationSec, damage: nx.effects.damage ?? 0 } : null,
+      table: rows.map(r => ({ level: r.level, damage: r.effects.damage ?? 0, durationSec: r.durationSec })) };
+  });
+  return { type: f.id, open: on, built: built ? { id: built.id } : null, slots: FORGE_SLOTS, busy, manualOnly: true, tracks };
+}
+
+/**
+ * Amélioration d'une branche de la Forge : Forge construite, améliorations ouvertes pour ce compte, aucun autre
+ * travail de forge en cours, recette payée dans la même transaction, travaux persistants (fin en base, conclue même
+ * hors ligne). Le bonus n'existe qu'à la FIN des travaux. Aucune accélération, aucune annulation.
+ */
+function forgeUpgrade(userId, body = {}, opts = {}) {
+  const trackId = String(body.track ?? '');
+  if (!FORGE_TRACKS.some(t => t.id === trackId)) throw new VillageError(400, 'Branche de forge inconnue.', 'bad_track');
+  return _op(userId, 'forge', body, opts, ({ scope, stockKey, req, state, st, now }) => {
+    const f = _forgeType();
+    if (!f || !_levelsOn(f, userId, st)) throw new VillageError(409, 'Les améliorations de la Forge ne sont pas encore ouvertes.', 'levels_off');
+    if (!state.buildings.some(b => b.kind === 'forge')) throw new VillageError(409, 'Construis d\'abord ta Forge.', 'forge_required');
+    const mine = _tracks(scope, userId);
+    if ([...mine.values()].filter(r => r.work_ends_ms != null).length >= FORGE_SLOTS) {
+      throw new VillageError(409, 'La Forge travaille déjà : attends la fin du travail en cours.', 'forge_busy');
+    }
+    const level = mine.get(trackId)?.level ?? 0;
+    const nx = levels(`${f.id}.${trackId}`).find(r => r.level === level + 1);
+    if (!nx) throw new VillageError(409, 'Niveau maximum atteint.', 'max_level');
+    const paid = _pay(scope, userId, stockKey, nx.recipe, req);
+    const endsAt = now + Math.max(1, nx.durationSec) * 1000;
+    conn().prepare('INSERT OR IGNORE INTO village_tracks (scope, user_id, track, level) VALUES (?, ?, ?, 0)').run(scope, userId, trackId);
+    const r = conn().prepare(`UPDATE village_tracks SET work_target = ?, work_started_ms = ?, work_ends_ms = ?, work_request = ?, work_version = ?, updated_at = datetime('now')
+      WHERE scope = ? AND user_id = ? AND track = ? AND level = ? AND work_ends_ms IS NULL`).run(nx.level, now, endsAt, req, f.levelsVersion, scope, userId, trackId, level);
+    if (!r.changes) throw new VillageError(409, 'Ton village a changé : vue actualisée.', 'stale');
+    const work = { target: nx.level, startedAt: now, endsAt };
+    return { payload: { track: trackId, from: level, to: nx.level, durationSec: nx.durationSec, damage: nx.effects.damage, levelsVersion: f.levelsVersion, endsAt },
+      cost: nx.recipe, result: { track: trackId, work }, paid };
+  });
+}
+
+/** Niveaux de forge RÉELS d'un compte, travaux terminés conclus (lecture seule si rien n'est dû). */
+function _realTrackLevels(userId) {
+  try { _settle('real', userId); } catch (_) { /* lecture seule en cas d'échec */ }
+  return conn().prepare("SELECT track, level FROM village_tracks WHERE scope = 'real' AND user_id = ? AND level > 0").all(userId);
+}
+
+/**
+ * Bonus de Forge appliqués par le jeu (format MicroBonus `damage_flat`, cible = bloc du matériau, source { forge }) :
+ * seulement le village RÉEL (jamais le bac à sable), et seulement si la Forge est ouverte à ce compte (un OFF du panel
+ * coupe l'effet immédiatement). Coups manuels seulement, sans effet sur un coup émoussé (règles MicroBonus).
+ */
+function forgeBonuses(userId) {
+  if (!userId) return [];
+  try {
+    const f = _forgeType();
+    if (!f || !_levelsOn(f, userId)) return [];
+    const out = [];
+    for (const r of _realTrackLevels(userId)) {
+      const tk = FORGE_TRACKS.find(t => t.id === r.track);
+      const eff = tk ? _effectsAt(levels(`${f.id}.${tk.id}`), r.level) : null;
+      if (eff && eff.damage > 0) out.push({ kind: 'damage_flat', value: eff.damage, target: { type: 'block', id: tk.material }, schedule: {}, source: { forge: tk.id, level: r.level } });
+    }
+    return out;
+  } catch (_) { return []; }
+}
+
+/**
+ * Borne haute des contrôles serveur (budget de dégâts antibot) : le plus fort bonus de forge POSSÉDÉ (un coup ne
+ * touche qu'un matériau), mode ON ou OFF — même règle que #81/#100/#119.
+ */
+function forgeOwnedMax(userId) {
+  if (!userId) return 0;
+  try {
+    const f = _forgeType();
+    if (!f) return 0;
+    let max = 0;
+    for (const r of _realTrackLevels(userId)) {
+      const eff = _effectsAt(levels(`${f.id}.${r.track}`), r.level);
+      if (eff && eff.damage > max) max = eff.damage;
+    }
+    return max;
+  } catch (_) { return 0; }
+}
+
 // ── Administration ──────────────────────────────────────────────────────────────
 
 function stats() {
@@ -968,6 +1207,7 @@ function stats() {
     ops: c.prepare("SELECT kind, COUNT(*) n FROM village_ops WHERE scope = 'real' GROUP BY kind").all(),
     levels: c.prepare("SELECT type, level, COUNT(*) n FROM village_buildings WHERE scope = 'real' GROUP BY type, level ORDER BY type, level").all(),
     works: c.prepare("SELECT COUNT(*) n FROM village_buildings WHERE scope = 'real' AND work_ends_ms IS NOT NULL").get().n,
+    forge: c.prepare("SELECT track, level, COUNT(*) n, SUM(work_ends_ms IS NOT NULL) working FROM village_tracks WHERE scope = 'real' GROUP BY track, level ORDER BY track, level").all(),
   };
 }
 
@@ -980,12 +1220,17 @@ function adminView() {
     geometryLocked: _realVillages() > 0, stats: stats(), recent, audit,
     levelModes: LEVEL_MODES, levelEffects: LEVEL_EFFECTS,
     levelsPilots: settings().levelsPilots.map(id => ({ id, username: db.getUserById(id)?.username ?? `#${id}` })),
-    levelTables: catalog().map(c => ({ type: c.id, kind: c.kind, mode: c.levelsMode, levels: levels(c.id) })).filter(x => x.levels.length || x.kind === 'house'),
+    levelTables: [
+      ...catalog().map(c => ({ type: c.id, kind: c.kind, mode: c.levelsMode, levels: levels(c.id) })).filter(x => x.levels.length || x.kind === 'house'),
+      ...(f => (f ? FORGE_TRACKS.map(tk => ({ type: `${f.id}.${tk.id}`, kind: 'forge_track', track: tk.id, material: tk.material, mode: f.levelsMode, sharedModeWith: f.id, levels: levels(`${f.id}.${tk.id}`) })) : []))(_forgeType()),
+    ],
+    forgeTracks: FORGE_TRACKS, proposedParcelFragments: PROPOSED_PARCEL_FRAGMENTS,
     materials: [...monuments.resources().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id, rarity: m.rarity, minDepth: m.minDepth, source: m.source })) };
 }
 
 module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
+  FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS,
   init, applyOwnerDecisions, registerKindGate, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
-  buyLand, buyParcel, build, move, upgrade, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
+  buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
 };

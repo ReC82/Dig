@@ -53,6 +53,13 @@
   const VALUE_MIN = 0.01;
   const VALUE_MAX = 1;
   const STACK_CAP = 1;
+  /**
+   * Sources STRUCTURELLES (#136, Forge du village) : un niveau de forge vaut +1 à +N dégâts entiers, au-delà de la
+   * borne d'un micro-bonus (1). Reconnues par `source.forge` ; mêmes règles sinon (coup manuel, cible, pas d'émoussé).
+   */
+  const STRUCT_MAX = Object.freeze({ damage_flat: 20 });
+  const isStructural = b => !!(b && b.source && typeof b.source === 'object' && b.source.forge);
+  const _vMax = (b, kind) => (isStructural(b) && STRUCT_MAX[kind] ? STRUCT_MAX[kind] : BOUNDS[kind][1]);
   const ID_RE = /^[a-z][a-z0-9_]{1,39}$/;
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -96,7 +103,7 @@
     const b = input && typeof input === 'object' ? input : {};
     const kind = b.kind ?? 'damage_flat';
     if (!KINDS.includes(kind)) throw new MicroBonusError('Type d\'effet inconnu (« dégâts par coup », « % de pièces » ou « % de charges économisées »).');
-    const [vMin, vMax] = BOUNDS[kind];
+    const vMin = BOUNDS[kind][0], vMax = _vMax(b, kind);
     const raw = Number(b.value);
     if (!Number.isFinite(raw)) throw new MicroBonusError('Intensité : nombre attendu.');
     const c = cents(raw);
@@ -137,6 +144,9 @@
         throw new MicroBonusError('Souvenir lié : identifiants d\'événement et d\'objet attendus.');
       }
       out.source = { eventId, itemId };
+    } else if (isStructural(b)) {
+      if (!ID_RE.test(String(b.source.forge))) throw new MicroBonusError('Forge : branche invalide.');
+      out.source = { forge: b.source.forge, ...(Number.isSafeInteger(b.source.level) ? { level: b.source.level } : {}) };
     }
     return out;
   }
@@ -180,12 +190,12 @@
    */
   function total(bonuses, { block, nowMs = Date.now(), kind = 'damage_flat', cap = null } = {}) {
     if (!Array.isArray(bonuses) || !bonuses.length || !BOUNDS[kind]) return 0;
-    const [, vMax, hard] = BOUNDS[kind];
+    const hard = BOUNDS[kind][2];
     const capC = cap == null || !(Number(cap) >= 0) ? cents(hard) : Math.min(cents(cap), cents(SAFETY_BOUNDS[_SAFE_KEY[kind]]));
     let sum = 0;
     for (const b of bonuses) {
       if (!b || b.kind !== kind || !(b.value > 0)) continue;
-      if (appliesTo(b, block) && isActiveAt(b, nowMs)) sum += Math.min(cents(b.value), cents(vMax));
+      if (appliesTo(b, block) && isActiveAt(b, nowMs)) sum += Math.min(cents(b.value), cents(_vMax(b, kind)));
     }
     return Math.min(sum, capC) / 100;
   }

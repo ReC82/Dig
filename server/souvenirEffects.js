@@ -238,7 +238,8 @@ function forPlayer(userId) {
   // interrupteur propre (weekly_trophy_mode) ; source { trophy: <série> } — jamais confondus avec un souvenir.
   // Statut Pionnier de l'Early Access (#119) : +0,5 dégât par coup manuel, interrupteur propre (early_access_bonus),
   // source { pioneer: true } — jamais confondu avec un souvenir, indépendant du mode des souvenirs
-  const trophies = [..._trophyBonuses(userId), ..._pioneerBonuses(userId)];
+  // Forge du village (#136) : source { forge: <branche> }, interrupteur propre (mode de la Forge), jamais un souvenir
+  const trophies = [..._trophyBonuses(userId), ..._pioneerBonuses(userId), ..._forgeBonuses(userId)];
   if (!userId || !on) return { enabled: on, version: VERSION, caps: CAPS, stacking: STACKING, bonuses: trophies };
   const effects = effectMap();
   const bonuses = [];
@@ -295,6 +296,12 @@ function _pioneerBonuses(userId) {
   try { return require('./earlyAccess').bonuses(userId); } catch (_) { return []; }
 }
 
+/** Forge du village (#136, GO du 19/12) : +N dégâts par coup manuel sur le matériau de chaque branche achevée. */
+function _forgeBonuses(userId) {
+  if (!userId) return [];
+  try { return require('./village').forgeBonuses(userId); } catch (_) { return []; }
+}
+
 function _trophyBonuses(userId) {
   if (!userId) return [];
   try { return require('./weeklyTrophies').bonuses(userId); } catch (_) { return []; }
@@ -315,6 +322,10 @@ function playerTotals(userId) {
   try { trophies = require('./weeklyTrophies').ownedEffects(userId); } catch (_) { trophies = []; }
   // Statut Pionnier (#119) : +0,5 dégât compté dans la borne haute, interrupteur ON ou OFF
   try { trophies = [...trophies, ...require('./earlyAccess').ownedEffects(userId)]; } catch (_) { /* module absent */ }
+  // Forge du village (#136) : le plus fort bonus de branche possédé (un coup ne vise qu'un matériau), mode ON ou OFF
+  let forge = 0;
+  try { forge = require('./village').forgeOwnedMax(userId); } catch (_) { forge = 0; }
+  if (forge > 0) trophies = [...trophies, { kind: 'damage_flat', value: forge, target: { type: 'all' }, schedule: {}, source: { forge: 'max' } }];
   let owned;
   try { owned = ownedTypes(userId); } catch (_) { owned = new Set(); }
   if (!owned.size && !trophies.length) return zero;

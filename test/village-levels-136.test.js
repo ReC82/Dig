@@ -2,7 +2,7 @@
  * Mon village — maison évolutive, niveaux et travaux persistants (#136, GO du propriétaire du 18/12/2026).
  *
  * Moteur commun des niveaux (table par type, mode off / pilot / on), travaux hors ligne conclus par le serveur,
- * plafond d'extensions fixé par le niveau de la maison (0/2/4/6/8 proposé), parcelles déjà acquises jamais
+ * couronne maximale des extensions fixée par le niveau de la maison (arbitrage du 19/12 : 1 puis 2), parcelles déjà acquises jamais
  * retirées, refus sans effet (atomique), idempotence, chantiers simultanés limités, panel validé et journalisé,
  * migration additive sur une base du schéma précédent.
  * Lancer : npm test
@@ -57,31 +57,33 @@ test.before(() => {
 });
 test.after(() => village._setNow(null));
 
-test('table proposée insérée une fois, INACTIVE : aucun plafond ni amélioration tant que le mode est off', () => {
+test('table proposée insérée une fois, INACTIVE : couronnes 1/2 (19/12), aucune limite ni amélioration tant que le mode est off', () => {
   village.init();
   const rows = village.levels('maison');
-  assert.deepStrictEqual(rows.map(r => r.effects.maxExtensions), [0, 2, 4, 6, 8]);
+  assert.deepStrictEqual(rows.map(r => r.effects.maxRing), [1, 2]);
   assert.strictEqual(village.catalog().find(c => c.id === 'maison').levelsMode, 'off');
   const u = settled(player());
-  for (const [px, py] of [[4, 3], [2, 3], [3, 2]]) extend(u, px, py);   // pas de plafond : comportement d'avant
+  for (const [px, py] of [[4, 3], [5, 3], [3, 2]]) extend(u, px, py);   // mode off : pas de limite (comportement d'avant)
   const v = village.playerView(u);
-  assert.strictEqual(v.house.cap, null);
+  assert.strictEqual(v.house.maxRing, null);
+  assert.deepStrictEqual(v.lockedParcels, []);
   assert.strictEqual(house(u).next, null);
   err(() => village.upgrade(u, { buildingId: house(u).id, requestId: rid() }), 'levels_off');
 });
 
-test('panel : validation (contiguïté, effets, croissance, plafond global), journal, pas de mode actif sans 2 niveaux', () => {
+test('panel : validation (contiguïté, effets, croissance), journal, pas de mode actif sans 2 niveaux', () => {
   const L = village.levels('maison').map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects }));
-  err(() => village.saveLevels('maison', { levels: [L[0], L[2]] }), 'bad_levels');
-  err(() => village.saveLevels('maison', { levels: [L[0], { ...L[1], effects: { maxExtensions: 2, damage: 1 } }] }), 'bad_effect');
+  err(() => village.saveLevels('maison', { levels: [L[0], { ...L[1], level: 3 }] }), 'bad_levels');
+  err(() => village.saveLevels('maison', { levels: [L[0], { ...L[1], effects: { maxRing: 2, damage: 1 } }] }), 'bad_effect');
   err(() => village.saveLevels('maison', { levels: [L[0], { ...L[1], effects: {} }] }), 'bad_effect');
-  err(() => village.saveLevels('maison', { levels: [{ ...L[0], effects: { maxExtensions: 3 } }, L[1]] }), 'bad_levels');
-  err(() => village.saveLevels('maison', { levels: [L[0], { ...L[1], effects: { maxExtensions: 9 } }] }), 'bad_levels');
+  err(() => village.saveLevels('maison', { levels: [L[0], { ...L[1], effects: { maxExtensions: 2 } }] }), 'bad_effect');
+  err(() => village.saveLevels('maison', { levels: [{ ...L[0], effects: { maxRing: 3 } }, L[1]] }), 'bad_levels');
+  err(() => village.saveLevels('maison', { levels: [L[0], { ...L[1], effects: { maxRing: 0 } }] }), 'bad_effect');
   err(() => village.saveLevels('maison', { levels: [L[0], { ...L[1], recipe: { coins: 1, materials: { licorne: 2 } } }] }), 'bad_material');
   err(() => village.saveLevels('maison', { levels: [L[0], { ...L[1], durationSec: -1 }] }), 'bad_levels');
   err(() => village.saveLevels('maison', { mode: 'turbo' }), 'bad_mode');
   err(() => village.saveLevels('entrepot', { mode: 'on' }), 'bad_levels');
-  err(() => village.saveLevels('entrepot', { levels: [{ level: 1, effects: { maxExtensions: 1 } }] }), 'bad_effect');
+  err(() => village.saveLevels('entrepot', { levels: [{ level: 1, effects: { maxRing: 1 } }] }), 'bad_effect');
   const r = village.saveLevels('maison', { levels: L }, { actor: 'test' });
   assert.strictEqual(r.changed, false, 'même table : aucun changement journalisé');
   assert.deepStrictEqual(village.levels('maison').map(x => x.recipe), L.map(x => x.recipe));
@@ -99,29 +101,36 @@ test('pilote : seuls les comptes listés (pseudo ou ID) voient les niveaux ; inc
   village.updateSettings({ levelsPilots: [name] }, { actor: 'test' });
   assert.deepStrictEqual(village.settings().levelsPilots, [a]);
   village.saveLevels('maison', { mode: 'pilot' }, { actor: 'test' });
-  assert.strictEqual(village.playerView(a).house.cap, 0);
+  assert.strictEqual(village.playerView(a).house.maxRing, 1);
   assert.ok(house(a).next && house(a).next.level === 2);
-  assert.strictEqual(village.playerView(b).house.cap, null);
+  assert.strictEqual(village.playerView(b).house.maxRing, null);
   err(() => village.upgrade(b, { buildingId: house(b).id, requestId: rid() }), 'levels_off');
   village.saveLevels('maison', { mode: 'off' }, { actor: 'test' });
   village.updateSettings({ levelsPilots: [] }, { actor: 'test' });
 });
 
-test('plafond actif : parcelles déjà acquises conservées, nouvel achat refusé sans débit, débloqué par le niveau', () => {
+test('couronnes actives : niv. 1 = 4 cardinales de l\'origine, couronne 2 refusée sans débit, débloquée par le niveau 2', () => {
   const u = settled(player());
-  extend(u, 4, 3);                                   // 1 extension achetée AVANT l'activation (cas réel de la production)
+  extend(u, 4, 3);                                   // extension achetée AVANT l'activation (cas réel de la production)
+  extend(u, 5, 3);                                   // couronne 2 achetée quand les niveaux étaient inactifs : conservée
   village.saveLevels('maison', { mode: 'on' }, { actor: 'test' });
   try {
     let v = village.playerView(u);
-    assert.deepStrictEqual([v.parcels.length, v.house.level, v.house.cap, v.house.extensions, v.house.capReached, v.house.needLevel], [2, 1, 0, 1, true, 2]);
-    assert.deepStrictEqual(v.buyable, [], 'aucune parcelle proposée au-delà du plafond');
-    assert.deepStrictEqual(v.nextParcel.blocked, { reason: 'house_level', cap: 0, needLevel: 2 });
+    assert.deepStrictEqual([v.parcels.length, v.house.level, v.house.maxRing], [3, 1, 1]);
+    assert.deepStrictEqual(v.buyable.map(p => `${p.px},${p.py}`).sort(), ['2,3', '3,2', '3,4'], 'seules les cardinales de l\'origine');
+    assert.ok(v.buyable.every(p => p.ring === 1));
+    assert.ok(v.lockedParcels.length > 0 && v.lockedParcels.every(p => p.ring >= 2 && (p.ring === 2 ? p.needLevel === 2 : p.needLevel === null)));
     const before = { s: saveOf(u), st: stock(u) };
-    err(() => extend(u, 2, 3), 'house_level');
+    err(() => extend(u, 4, 4), 'house_level');       // diagonale de l'origine (couronne 2)
+    err(() => extend(u, 6, 3), 'house_level');       // couronne 3 : aucun niveau ne l'ouvre encore
     assert.deepStrictEqual({ s: saveOf(u), st: stock(u) }, before, 'refus sans aucun débit');
-    assert.strictEqual(village.playerView(u).parcels.length, 2, 'parcelle acquise jamais retirée');
+    assert.strictEqual(village.playerView(u).parcels.length, 3, 'parcelles acquises jamais retirées');
+    for (const [px, py] of [[2, 3], [3, 2], [3, 4]]) extend(u, px, py);
+    v = village.playerView(u);
+    assert.deepStrictEqual(v.buyable, []);
+    assert.deepStrictEqual(v.nextParcel.blocked, { reason: 'house_level', maxRing: 1, needLevel: 2 });
 
-    // Amélioration → niveau 2 (4 h) : débit unique, chantier persistant
+    // Amélioration → niveau 2 : débit unique, chantier persistant
     const h = house(u);
     assert.strictEqual(h.next.level, 2);
     const req = rid();
@@ -133,23 +142,25 @@ test('plafond actif : parcelles déjà acquises conservées, nouvel achat refus�
     assert.strictEqual(dup.duplicate, true);
     assert.strictEqual(saveOf(u).coinsCents, c0 - h.next.recipe.coins * 100, 'même clé : pas de second débit');
     err(() => village.upgrade(u, { buildingId: h.id, requestId: rid() }), 'busy');
-    v = village.playerView(u);
-    assert.deepStrictEqual([v.house.level, v.house.cap], [1, 0], 'pendant les travaux : niveau inchangé');
+    assert.deepStrictEqual([village.playerView(u).house.level, village.playerView(u).house.maxRing], [1, 1], 'pendant les travaux : niveau inchangé');
     assert.strictEqual(house(u).work.remainingSec, h.next.durationSec);
-    err(() => extend(u, 2, 3), 'house_level');
+    err(() => extend(u, 4, 4), 'house_level');
 
     // Hors ligne : le temps passe, la lecture conclut le chantier (une seule fois)
     tick(h.next.durationSec - 1);
     assert.strictEqual(house(u).level, 1);
     tick(2);
     v = village.playerView(u);
-    assert.deepStrictEqual([v.house.level, v.house.cap, v.house.capReached], [2, 2, false]);
+    assert.deepStrictEqual([v.house.level, v.house.maxRing, v.house.capReached], [2, 2, false]);
     assert.strictEqual(house(u).work, null);
     village.playerView(u);
     const done = db.getDb().prepare("SELECT COUNT(*) n FROM village_ops WHERE user_id = ? AND kind = 'upgrade_done'").get(u).n;
     assert.strictEqual(done, 1, 'conclusion journalisée une seule fois');
-    extend(u, 2, 3);                                  // 2e extension : autorisée (2 ≤ plafond 2)
-    err(() => extend(u, 3, 2), 'house_level');
+    assert.ok(v.buyable.every(p => p.ring === 2));
+    extend(u, 4, 4);                                  // diagonale : autorisée au niveau 2
+    err(() => extend(u, 6, 3), 'house_level');        // couronne 3 : niveaux 3+ non imposés
+    // Ancrage stable : la maison déplacée ne change pas l'origine (ordinal 0)
+    assert.deepStrictEqual(village.playerView(u).parcels.find(p => p.ordinal === 0), { ...village.playerView(u).parcels.find(p => p.ordinal === 0), px: 3, py: 3 });
   } finally { village.saveLevels('maison', { mode: 'off' }, { actor: 'test' }); }
 });
 
@@ -158,9 +169,10 @@ test('conclusion aussi par une action (sans lecture préalable), refus atomiques
   village.saveLevels('maison', { mode: 'on' }, { actor: 'test' });
   try {
     const h = house(u);
+    for (const [px, py] of [[4, 3], [2, 3], [3, 2], [3, 4]]) extend(u, px, py);
     village.upgrade(u, { buildingId: h.id, requestId: rid() });
     tick(h.next.durationSec + 5);
-    extend(u, 4, 3);                                  // l'action conclut d'abord le chantier puis contrôle le plafond
+    extend(u, 4, 4);                                  // l'action conclut d'abord le chantier puis contrôle la couronne
     assert.strictEqual(house(u).level, 2);
 
     // Ressources insuffisantes : aucun effet
@@ -170,21 +182,17 @@ test('conclusion aussi par une action (sans lecture préalable), refus atomiques
     assert.deepStrictEqual({ s: saveOf(poor), st: stock(poor) }, before);
     assert.strictEqual(house(poor).work, null);
 
-    // Niveaux jusqu'au maximum, puis refus
-    for (let lvl = 2; lvl < 5; lvl++) {
-      const hh = house(u);
-      village.upgrade(u, { buildingId: hh.id, requestId: rid() });
-      tick(hh.next.durationSec);
-    }
     const top = house(u);
-    assert.deepStrictEqual([top.level, top.maxLevel, top.next], [5, 5, null]);
-    assert.strictEqual(village.playerView(u).house.cap, 8);
+    assert.deepStrictEqual([top.level, top.maxLevel, top.next], [2, 2, null]);
     err(() => village.upgrade(u, { buildingId: top.id, requestId: rid() }), 'max_level');
 
     // Table raccourcie dans le panel : le niveau acquis reste, effets de la plus haute ligne
-    const L = village.levels('maison').slice(0, 3).map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects }));
+    const L = village.levels('maison').slice(0, 1).map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects }));
+    village.saveLevels('maison', { mode: 'off' }, { actor: 'test' });
     village.saveLevels('maison', { levels: L }, { actor: 'test' });
-    assert.deepStrictEqual([house(u).level, village.playerView(u).house.cap], [5, 4]);
+    village.saveLevels('maison', { levels: village.DEFAULT_LEVELS.maison, mode: 'on' }, { actor: 'test' });
+    village.saveLevels('maison', { levels: [...village.DEFAULT_LEVELS.maison, { level: 3, durationSec: 60, effects: { maxRing: 3 }, recipe: { coins: 10 } }] }, { actor: 'test' });
+    assert.strictEqual(village.playerView(u).house.maxRing, 2);
     village.saveLevels('maison', { levels: village.DEFAULT_LEVELS.maison }, { actor: 'test' });
   } finally { village.saveLevels('maison', { mode: 'off' }, { actor: 'test' }); }
 });
@@ -226,5 +234,5 @@ test('migration additive : une base du schéma précédent garde ses villages, n
   const n = c.prepare('SELECT COUNT(*) n FROM village_buildings').get().n;
   village.init(); village.init();
   assert.strictEqual(c.prepare('SELECT COUNT(*) n FROM village_buildings').get().n, n);
-  assert.strictEqual(c.prepare("SELECT COUNT(*) n FROM village_levels WHERE type = 'maison'").get().n, 5);
+  assert.strictEqual(c.prepare("SELECT COUNT(*) n FROM village_levels WHERE type = 'maison'").get().n, 2);
 });
