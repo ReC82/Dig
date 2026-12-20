@@ -4,6 +4,129 @@ Lien : https://github.com/ReC82/Dig/issues/134 · branche `feature/134-revente-m
 
 ---
 
+# Mise à jour du 20/12/2026 — Barème « ancré » et plafond quotidien de revente (déployés et actifs)
+
+Commentaires du propriétaire traités : recette du 19/12 (https://github.com/ReC82/Dig/issues/134#issuecomment-7867408902 :
+boutique validée sur téléphone, UX validée, étude économique à garder ouverte) et **GO du 19/12**
+(https://github.com/ReC82/Dig/issues/134#issuecomment-7867563411 : barème ancré validé intégralement, plafond quotidien de
+revente 50 000 pièces/joueur réglable dans le panel et activé avant la hausse, garde-fous contrôlés avec les prix ×10
+actuels, atomicité et cumul multi-appareils, plafond restant et remise à zéro affichés, stocks et historique préservés,
+aucune autre hausse des gemmes et aucun changement des runes ni des bombes).
+
+## 1. État réel
+
+**Déployé en production (SHA `d90abc4`) et actif pour tous les inscrits — en attente de recette.** Aucun drapeau
+modifié (revente et boutique étaient déjà publiques).
+
+## 2. Ce qui change pour le joueur
+
+- **Nouveaux prix** (revente / achat, en pièces), colonne « D ancré » de l'annexe du 18/12, appliqués tels quels :
+
+| Matériau | Revente | Achat | | Matériau | Revente | Achat |
+|---|---|---|---|---|---|---|
+| terre meuble | 180 | 450 | | quartz | 2 240 | 5 600 |
+| argile | 200 | 500 | | obsidienne | 1 000 | 2 500 |
+| pierre | 400 | 1 000 | | minerai d'argent | 6 000 | 15 000 |
+| grès | 520 | 1 300 | | minerai de platine | 6 000 | 15 000 |
+| granite | 1 000 | 2 500 | | rubis | 20 400 | 51 000 |
+| charbon | 1 240 | 3 100 | | émeraude, diamant, saphir, améthyste | 24 000 | 60 000 |
+| minerai de fer | 1 880 | 4 700 | | fer météorique | 60 000 | 150 000 |
+| minerai d'or | 5 600 | 14 000 | | cristal ancien | 76 000 | 190 000 |
+
+- **Plafond quotidien de revente : 50 000 pièces par joueur et par jour**, remis à zéro **à minuit (heure de Belgique)**.
+  Collection → 🎒 Inventaire affiche : « Plafond du jour : encore X pièces de ventes possibles sur 50 000. Remise à zéro
+  à minuit (heure de Belgique), dans 23 h 04 min. » ; plafond atteint : « reviens après minuit, dans … ».
+- Le formulaire « Vendre » ne propose jamais plus que le plafond ne permet (ex. 200 pierres → « Le plafond du jour
+  permet d'en vendre 125 au plus », bouton « Tout (125) »). Textes FR/EN/NL/ES ; l'intro ne dit plus « quelques pièces ».
+- Changelog joueur : `server/content/changelog/2026-12-20-revente-nouveaux-prix.json` (✨ feature, major, inscrits,
+  lien Collection). Pas de `replacesSoon` : l'annonce Bientôt « boutique-ressources » a déjà été livrée le 17/12.
+
+## 3. Serveur (`server/materialSale.js`)
+
+- Décision unique `issue134-anchored-prices-daily-cap-2026-12-19` (`admin_config_decisions`), exécutée au démarrage
+  **après** les décisions runes/bombes, en UNE transaction : (1) plafond 50 000 activé d'abord (gardé si le panel en
+  avait déjà un), (2) prix de vente puis d'achat des 19 matériaux sans prix propre (un prix saisi au panel l'emporte),
+  (3) **garde-fou** : instantané des prix de toutes les runes et bombes avant/après ; si un seul bougeait (planchers
+  « revente × 10 + 1 » / « revente max + 1 »), tout est annulé et retenté au prochain démarrage. Jamais rejouée ensuite
+  (un retour au barème par défaut depuis le panel reste). Journal `material_sale_audit` + ligne de décision.
+- Plafond = **jour civil de Bruxelles** (au lieu de 24 h glissantes : le propriétaire demandait un plafond
+  « quotidien » à « reset explicite »), calculé dans la transaction de vente à partir de toutes les ventes réelles du
+  compte, **quel que soit l'appareil** (SQLite sérialise les écritures) ; une vente qui dépasserait le reste est refusée
+  **en entier**, sans aucun effet (pièces, stock, stock commun, journal). La vue joueur renvoie `capLeftCents`,
+  `capUsedCents`, `capResetAt` ; le refus `daily_cap` renvoie aussi `capResetAt`.
+- Garde-fous avec les prix ×10 actuels (contrôlés en prod copie et en test) : aucune rune ni bombe ne bouge ; marge
+  énorme (rune de pierre 100 000 pour un plancher de 4 001 ; charge à gemmes 600 000 pour un plancher de 24 001). Avec
+  le plafond de saisie de la revente (100 000/u), **aucun prix de revente saisissable ne peut plus atteindre un
+  plancher** de rune ou de bombe actuel.
+- Rien n'est supprimé ni réécrit : stocks personnels, stock commun, ventes et achats passés intacts (aucune vente ni
+  achat réel au 20/12 avant déploiement).
+- Panel 🎅 Monuments → 💰 Revente : libellé « Plafond quotidien de revente par joueur, en pièces (remis à zéro à minuit,
+  heure de Belgique ; vide = aucun) » — modifiable comme avant.
+
+## 4. SHA, tests
+
+- Branche `feature/134-revente-materiaux` : `50f7031` ; **develop / production : `d90abc4`**.
+- Nouveau `test/material-prices-134.test.js` (7 tests) : table = annexe (lecture de la colonne du rapport), décision
+  unique, cap avant prix, runes/bombes inchangées après les décisions ×10, panel prioritaire, refus en bloc si un
+  plancher bougeait, minuit belge hiver/été/jour du changement d'heure, cumul de deux « appareils », refus entier sans
+  effet, lendemain, interface 4 langues.
+- `npm test` sans clé IA (HOME temporaire) : **1751/1751** sur la branche et sur la release `d90abc4`.
+- Navigateur (serveur de test 3101, base de test, compte synthétique) : 390×844 FR, 1280×900 EN, 320×640 NL, 390×844 ES —
+  texte du plafond, « Tout (125) », message de limite, aucune erreur JS ni débordement ; vente réelle de 125 pierres par
+  l'interface = 50 000,00 pièces, puis « Plafond du jour atteint… », stock commun +125.
+- GitHub Actions : develop https://github.com/ReC82/Dig/actions/runs/50556642096 **succès** ; main https://github.com/ReC82/Dig/actions/runs/50559205221 **succès**.
+
+## 5. Déploiement
+
+- Copie de la base de prod (port 3122) : santé 200, version `d90abc4`, décision appliquée (plafond 5 000 000 centimes,
+  19 prix), empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`
+  identiques, quick_check ok ; copie supprimée.
+- `main` avancé 736fc58 → d90abc4 ; `scripts/deploy.sh` : sauvegarde vérifiée
+  `~/backups/dig/dig-20261220-012544-pre-deploy-d90abc4.sqlite`, santé et version OK.
+- Après : https://dig.lodygames.com et https://dig.lodylands.com → 200, `/api/version` = `1.0.0+d90abc4` ; journal :
+  « Décision issue134-anchored-prices-daily-cap-2026-12-19 appliquée : plafond 5000000, 19 prix, gardés : aucun », aucune
+  erreur ; quick_check ok ; empreintes joueurs identiques à la sauvegarde pré-déploiement ; invité 390/1280 sans erreur JS.
+- Retour arrière : code → `git -C /home/ubuntu/Dig reset --keep 736fc58` + redémarrage ; barème → panel 💰 Revente (vider
+  les prix = barème 2 %/50 %, vider le plafond = aucun). La décision n'est jamais rejouée après un changement du panel.
+
+## 6. Test fonctionnel à faire par le propriétaire (en jeu, téléphone)
+
+1. Collection → 🎒 Inventaire : la ligne « Plafond du jour : encore 50 000,00 pièces… Remise à zéro à minuit (heure de
+   Belgique), dans … » apparaît sous l'intro.
+2. « Vendre » sur la pierre : prix unitaire 400,00 ; si tu as plus de 125 pierres, « Le plafond du jour permet d'en vendre
+   125 au plus » et « Tout (125) ».
+3. Vends quelques unités : les pièces augmentent du total exact, le plafond restant baisse d'autant (aussi depuis un
+   second appareil après reprise de la partie).
+4. Boutique 🛒 → Matériaux : achat pierre 1 000, gemmes 60 000 ; revente affichée 400 / 24 000.
+5. Runes et bombes : prix inchangés (ex. rune de pierre 100 000, charge à gemmes 600 000).
+6. Panel 🎅 Monuments → 💰 Revente : plafond 50 000 et prix propres visibles, modifiables.
+Résultat attendu : revente plafonnée à 50 000/jour, aucun autre prix modifié. Classement : **Après lancement**
+(économie bêta), non bloquant MVP.
+
+## 7. Choix techniques faits seul
+
+- **Valeurs absolues de l'annexe**, pas la formule recalculée : depuis le ×10 des runes/bombes du 18/12, la formule
+  « ancrée » donnerait ×10 (pierre 4 000, gemmes 240 000), ce que le propriétaire exclut (« pas de hausse supplémentaire
+  gemmes »). Le test vérifie que la table du code est mot pour mot celle du rapport.
+- **Jour civil de Bruxelles** plutôt que 24 h glissantes pour le plafond : « quotidien » + « reset explicite » → une heure
+  unique et simple (minuit) ; le plafond n'avait jamais été actif, aucune transition.
+- Refus **entier** au-delà du plafond (pas de vente partielle) : le prix confirmé par le joueur reste le prix payé ;
+  l'interface limite d'avance la quantité.
+- Prix et plafond déjà saisis au panel prioritaires sur la décision (convention des décisions uniques).
+
+## 8. Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire pour cette livraison. Restent ouvertes (déjà posées, non bloquantes) :
+1. Gemmes au-delà de 24 000 : seulement après avoir relevé ou scindé la charge à gemmes (#146/#147) — GO à part.
+2. Limite d'achat sur 24 h (prête, éteinte) : à garder en réserve (recommandé) ou à activer si la boutique se vide.
+
+## 9. Reste à faire
+
+- Observer une semaine (panel 💰 Revente : ventes, stock commun, achats, plus gros vendeur) avant toute autre hausse.
+- L'étude économique reste ouverte comme demandé (ticket non clôturé).
+
+---
+
 # Mise à jour du 18/12/2026 — Boutique en onglets (déployée) + étude des barèmes des matériaux (rien d'appliqué)
 
 Commentaire du propriétaire traité : https://github.com/ReC82/Dig/issues/134#issuecomment-7836158534 (GO UX à déployer
