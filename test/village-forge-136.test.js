@@ -206,6 +206,34 @@ test('fragments d\'extension : liste réglable par rang, ajoutée sans croissanc
   } finally { village.updateSettings({ parcelFragments: [] }, { actor: 'test' }); }
 });
 
+test('pièces par extension (#136, 20/12) : liste par rang réglable, acquis non refacturés, matériaux inchangés ; vide = barème actuel', () => {
+  const u = settled(player());   // 1 extension déjà achetée au barème actuel
+  const before = village.playerView(u).nextParcel.recipe;
+  assert.strictEqual(before.coins, 12_000, 'barème actuel : 8 000 × 1,5');
+  assert.deepStrictEqual(village.settings().parcelCoins, []);
+  err(() => village.updateSettings({ parcelCoins: '100000, x' }), 'bad_setting');
+  err(() => village.updateSettings({ parcelCoins: [-1] }), 'bad_setting');
+  const parcels0 = village.playerView(u).parcels.length;
+  const c0 = saveOf(u).coinsCents;
+  village.updateSettings({ parcelCoins: '100 000, 200 000, 400\u202f000' }, { actor: 'test' });
+  try {
+    assert.deepStrictEqual(village.settings().parcelCoins, [100_000, 200_000, 400_000]);
+    let v = village.playerView(u);
+    assert.strictEqual(v.parcels.length, parcels0, 'parcelles acquises conservées');
+    assert.strictEqual(saveOf(u).coinsCents, c0, 'aucun supplément rétroactif');
+    assert.deepStrictEqual([v.nextParcel.index, v.nextParcel.recipe.coins], [2, 200_000], 'prix du rang suivant');
+    assert.deepStrictEqual(v.nextParcel.recipe.materials, before.materials, 'matériaux : toujours × progression');
+    village.buyParcel(u, { px: 2, py: 3, requestId: rid() });
+    assert.strictEqual(saveOf(u).coinsCents, c0 - 200_000 * 100, 'débit exact');
+    assert.strictEqual(village.playerView(u).nextParcel.recipe.coins, 400_000);
+    village.buyParcel(u, { px: 3, py: 2, requestId: rid() });
+    v = village.playerView(u);
+    assert.deepStrictEqual([v.nextParcel.index, v.nextParcel.recipe.coins], [4, 400_000], 'au-delà de la liste : dernière valeur');
+    assert.ok(village.adminView().proposedParcelCoins.length === 8, 'proposition affichée dans le panel');
+  } finally { village.updateSettings({ parcelCoins: [] }, { actor: 'test' }); }
+  assert.strictEqual(village.playerView(u).nextParcel.recipe.coins, Math.ceil(8000 * 1.5 ** 3), 'liste vidée : barème actuel');
+});
+
 test('décision « couronnes » : ancienne table 0/2/4/6/8 remplacée une fois, recette du niveau 2 gardée, mode inchangé', () => {
   const c = db.getDb();
   c.prepare("DELETE FROM village_levels WHERE type = 'maison'").run();
