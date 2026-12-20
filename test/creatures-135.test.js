@@ -438,6 +438,27 @@ test('décision du propriétaire : privé pour le compte 1 une seule fois, jamai
   assert.deepStrictEqual(creatures.applyOwnerDecisions([{ id: 'test-135-a', note: 'x' }]), []);
 });
 
+test('#139 (20/12) : ciblage privé résiduel refermé une seule fois (OFF, listes vidées), bac à sable conservé, OFF/public du panel jamais touchés', () => {
+  const dec = creatures.OWNER_DECISIONS.find(d => d.kind === 'previewOff139');
+  assert.ok(dec && /20\/12\/2026/.test(dec.note), 'décision déclarée avec sa note');
+  const uid = db.getDb().prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)').run('c139_owner', 'x').lastInsertRowid;
+  previews.updateSettings(KEY, { mode: 'private', privateAccounts: [uid], note: 'recette' });
+  previews.inject(KEY, uid, 'charbon', 3, { actor: 'test' });
+  assert.strictEqual(creatures.access(uid).scope, 'sandbox');
+  const [r] = creatures.applyOwnerDecisions([{ ...dec, id: 'test-139-off' }]);
+  assert.strictEqual(r.done[KEY], 'private → off');
+  const s = previews.settings(KEY);
+  assert.deepStrictEqual([s.mode, s.privateIds, s.pilotIds], ['off', [], []]);
+  assert.strictEqual(creatures.access(uid), null, 'plus de bac à sable côté joueur');
+  assert.strictEqual(previews.stock(KEY, uid).find(x => x.item === 'charbon')?.qty, 3, 'données de test conservées (panel)');
+  assert.deepStrictEqual(creatures.applyOwnerDecisions([{ ...dec, id: 'test-139-off' }]), [], 'jamais rejouée');
+  // Réouverture ultérieure depuis le panel : une autre décision du même type ne la referme pas si le mode n'est plus privé/pilote
+  previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: 'test public' });
+  const [r2] = creatures.applyOwnerDecisions([{ ...dec, id: 'test-139-public' }]);
+  assert.match(r2.done[KEY], /inchangé \(public\)/);
+  previews.updateSettings(KEY, { mode: 'off' });
+});
+
 // ── Partie 2 : HTTP réel ───────────────────────────────────────────────────────
 
 const PORT = process.env.DIG_TEST_PORT_CREATURES || '3263';

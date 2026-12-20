@@ -3061,7 +3061,6 @@ if (typeof DigPvp !== 'undefined') {
 if (typeof DigCompanies !== 'undefined') DigCompanies.init({ api: _apiFetch, toast: (icon, text, type) => showAchievement(icon, text, type),
   // #155 : invitation ou lien en attente → pastille sur l'onglet Saison (le bouton 👥 n'est plus sur l'écran de minage)
   onAlert: on => { if (on) setNavBadge('season'); else clearNavBadge('season'); } });
-if (typeof DigPreviews !== 'undefined') DigPreviews.init({ api: _apiFetch });   // avant-premières privées (#131)
 
 /**
  * Mon village (#136) : achats (terrain, parcelle, bâtiment). Même parcours que la revente (#134) : la sauvegarde
@@ -4172,7 +4171,6 @@ async function _doLogout() {
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
   if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(null);   // Compagnies (#82)
   if (typeof DigVillage !== 'undefined') DigVillage.onAccount(null);   // Mon village (#136)
-  if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(null);   // avant-premières (#131)
   _loadInventoryAccess();   // onglet 🎒 Inventaire masqué pour la partie invitée (#132)
   DigBeta.clearDraft();   // brouillon de signalement : jamais transmis au joueur suivant (#57)
   _refreshAllAfterReset();
@@ -4640,7 +4638,6 @@ async function _syncAfterLogin(forceCloud = false) {
     if (typeof DigPvp !== 'undefined') DigPvp.onAccount(_account);   // duels PvP (#126) : invisible si le serveur ne l'ouvre pas
     if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(_account);   // Compagnies (#82) : invisible si OFF
     if (typeof DigVillage !== 'undefined') DigVillage.onAccount(_account);   // Mon village (#136) : onglet seulement si le serveur l'ouvre
-    if (typeof DigPreviews !== 'undefined') DigPreviews.onAccount(_account);   // avant-premières (#131) : rien pour un compte non listé
     _loadInventoryAccess();      // onglet 🎒 Inventaire (#132) : seulement si le serveur l'ouvre à ce compte
     if (_tutoBooted) DigTutorial.onAccount(_account, { fresh: _tutoIsFresh() });   // l'état du tutoriel suit le compte (#79)
   } catch (_) { /* silencieux */ }

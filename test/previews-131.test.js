@@ -114,8 +114,12 @@ test('Avant-premières #131 : accès serveur par compte, bac à sable isolé, in
     if (lodyId) assert.strictEqual(lid, lodyId);
     assert.deepStrictEqual(f.settings.privateAccounts, [{ id: lid, username: 'lody' }]);
 
-    r = await lody('GET', '/api/previews');
-    assert.deepStrictEqual(r.body.previews.map(p => [p.key, p.sandbox, p.reason]), [[KEY, true, 'private']]);
+    // #139 (20/12/2026) : aucune avant-première dans l'expérience joueur, même pour un compte listé (propriétaire compris)
+    assert.deepStrictEqual((await lody('GET', '/api/previews')).body, { previews: [] }, 'compte listé : rien côté joueur');
+    const listed = await lody('GET', `/api/previews/${KEY}`);
+    assert.strictEqual(listed.status, 404);
+    assert.deepStrictEqual(listed.body, unknown.body, 'détail joueur fermé, même réponse qu\'une clé inconnue');
+    const sbx = async uid => (await admin('GET', `/api/admin/previews/${KEY}/sandbox/${uid}`)).body;
     assert.deepStrictEqual((await other('GET', '/api/previews')).body, { previews: [] }, 'autre compte : rien');
     const denied = await other('GET', `/api/previews/${KEY}`);
     assert.strictEqual(denied.status, 404);
@@ -142,7 +146,8 @@ test('Avant-premières #131 : accès serveur par compte, bac à sable isolé, in
     // Multi-appareil : un second appareil (nouvelle session) voit exactement le même stock
     const lody2 = client();
     assert.strictEqual((await lody2('POST', '/api/login', { username: 'lody', password: 'secret123' })).status, 200);
-    const v1 = (await lody('GET', `/api/previews/${KEY}`)).body, v2 = (await lody2('GET', `/api/previews/${KEY}`)).body;
+    assert.deepStrictEqual((await lody2('GET', '/api/previews')).body, { previews: [] }, 'second appareil : rien côté joueur non plus');
+    const v1 = await sbx(lid), v2 = await sbx(lid);
     assert.deepStrictEqual(v1.stock.map(s => [s.item, s.qty]), [['granite', 50], ['terre_meuble', 7]]);
     assert.deepStrictEqual(v2.stock, v1.stock);
     assert.ok(v1.events.length >= 2 && v1.events.every(e => e.kind === 'admin_inject'));
@@ -150,7 +155,7 @@ test('Avant-premières #131 : accès serveur par compte, bac à sable isolé, in
     // Pilote : l'autre compte entre dans son PROPRE bac à sable, vide
     r = await admin('PUT', `/api/admin/previews/${KEY}`, { mode: 'pilot' });
     assert.strictEqual(r.status, 200);
-    assert.deepStrictEqual((await other('GET', `/api/previews/${KEY}`)).body.stock, [], 'aucune fuite du stock de lody');
+    assert.deepStrictEqual((await sbx(otherId)).stock, [], 'aucune fuite du stock de lody');
     assert.strictEqual((await admin('POST', `/api/admin/previews/${KEY}/sandbox/${otherId}/inject`, { item: 'granite', qty: 2 })).body.qty, 2);
 
     // Reset : confirmation obligatoire, seulement ce compte
@@ -158,8 +163,8 @@ test('Avant-premières #131 : accès serveur par compte, bac à sable isolé, in
     r = await admin('POST', `/api/admin/previews/${KEY}/sandbox/${lid}/reset`, { confirm: KEY });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     assert.strictEqual(r.body.before.items, 2);
-    assert.deepStrictEqual((await lody('GET', `/api/previews/${KEY}`)).body.stock, []);
-    assert.deepStrictEqual((await other('GET', `/api/previews/${KEY}`)).body.stock.map(s => [s.item, s.qty]), [['granite', 2]], 'autre bac à sable intact');
+    assert.deepStrictEqual((await sbx(lid)).stock, []);
+    assert.deepStrictEqual((await sbx(otherId)).stock.map(s => [s.item, s.qty]), [['granite', 2]], 'autre bac à sable intact');
     assert.strictEqual((await admin('GET', `/api/admin/previews/${KEY}/sandbox/0`)).body.stock[0].qty, 3, 'état partagé intact');
 
     // Isolation : rien de réel n'a bougé (sauvegardes, comptes, classement, drapeau PvP, autres tables)
@@ -171,7 +176,7 @@ test('Avant-premières #131 : accès serveur par compte, bac à sable isolé, in
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     // Fonctionnalité publique avec sa propre entrée de jeu (#132, Collection → 🎒 Inventaire) : pas de bouton « 🧪 Aperçu »
     assert.deepStrictEqual((await other('GET', '/api/previews')).body.previews, []);
-    assert.strictEqual((await other('GET', `/api/previews/${KEY}`)).status, 200, 'la fonctionnalité reste ouverte à tous');
+    assert.strictEqual((await other('GET', `/api/previews/${KEY}`)).status, 404, 'fiche 🧪 fermée côté joueur (#139) : la fonctionnalité a sa propre entrée');
     assert.strictEqual((await admin('POST', `/api/admin/previews/${KEY}/sandbox/${lid}/inject`, { item: 'granite', qty: 1 })).body.code, 'not_sandbox');
     r = await admin('PUT', `/api/admin/previews/${KEY}`, { mode: 'off' });
     assert.deepStrictEqual((await lody('GET', '/api/previews')).body, { previews: [] }, 'OFF referme tout de suite');
@@ -198,14 +203,16 @@ test('Avant-premières #131 : accès serveur par compte, bac à sable isolé, in
   } finally { await stop(srv); }
 });
 
-test('Avant-premières #131 : interface joueur et panel', () => {
-  const P = require('../public/js/previews.js');
-  const langs = ['fr', 'en', 'nl', 'es'];
-  for (const l of langs) for (const k of Object.keys(P._txt.fr)) assert.ok(P._txt[l][k], `${l}.${k}`);
+test('Avant-premières #131/#139 : plus de bouton 🧪 ni de fiche côté joueur, panel conservé', () => {
+  assert.ok(!fs.existsSync(path.join(ROOT, 'public/js/previews.js')), 'module joueur « 🧪 Aperçu » retiré (#139)');
   const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
-  assert.ok(html.includes('js/previews.js') && html.includes('css/previews.css'));
+  assert.ok(!html.includes('js/previews.js') && html.includes('css/previews.css'), 'script retiré, badges conservés');
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
-  assert.ok(main.includes('DigPreviews.onAccount(_account)') && main.includes('DigPreviews.onAccount(null)'));
+  assert.ok(!main.includes('DigPreviews'));
+  const css = fs.readFileSync(path.join(ROOT, 'public/css/previews.css'), 'utf8');
+  assert.ok(!css.includes('#btn-previews'));
+  const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+  assert.ok(!sw.includes('previews.js'));
   const adm = fs.readFileSync(path.join(ROOT, 'public/admin/index.html'), 'utf8');
   assert.ok(adm.includes('id="tab-previews"') && adm.includes('previews-admin.js'));
   assert.ok(fs.readFileSync(path.join(ROOT, 'public/admin/admin.js'), 'utf8').includes("id: 'previews'"));
