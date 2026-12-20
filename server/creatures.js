@@ -166,6 +166,12 @@ const OWNER_DECISIONS = [
   { id: 'issue135-creatures-private-owner-2026-12-17',
     note: 'GO du propriétaire du 17/12/2026 (#135) : recette isolée avec données synthétiques (bac à sable du compte propriétaire), drop réel OFF jusqu\'à l\'arbitrage plafond/probabilité et la validation des visuels' },
   { id: 'issue153-founding-eggs-open-2026-12-19', kind: 'founding153' },
+  // #139 (correction du propriétaire du 20/12/2026 13:06) : plus aucune avant-première visible côté joueur, compte du
+  // propriétaire compris. Le ciblage privé résiduel (lody seul, bac à sable « créatures ») est refermé : drapeau → OFF,
+  // listes vidées. Le drop RÉEL de l'Édition fondatrice (#153, public « registered », réglé hors drapeau) continue pour
+  // tous ; l'incubation (non autorisée) reste inaccessible. Aucune donnée supprimée (bacs à sable conservés, panel).
+  { id: 'issue139-creatures-preview-off-2026-12-20', kind: 'previewOff139',
+    note: 'Correction du propriétaire du 20/12/2026 (#139) : avant-premières retirées de l\'expérience joueur, compte propriétaire compris ; ciblage privé résiduel refermé, drop réel #153 inchangé, incubation non autorisée' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
 
@@ -429,13 +435,19 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
         const s = previews.settings(KEY);
         let done;
-        if (s.updatedAt == null && s.mode === 'off' && db.getUserById(OWNER_ACCOUNT_ID)) {
+        if (d.kind === 'previewOff139') {
+          // Seulement si un ciblage privé/pilote subsiste ; un mode public ou OFF (choix du panel) n'est jamais touché
+          if (s.mode === 'private' || s.mode === 'pilot') {
+            previews.updateSettings(KEY, { mode: 'off', privateAccounts: [], pilotAccounts: [], note: d.note }, { actor: `décision ${d.id}` });
+            done = { [KEY]: `${s.mode} → off`, privateIds: [], pilotIds: [] };
+          } else done = { [KEY]: `inchangé (${s.mode})` };
+        } else if (s.updatedAt == null && s.mode === 'off' && db.getUserById(OWNER_ACCOUNT_ID)) {
           previews.updateSettings(KEY, { mode: 'private', privateAccounts: [OWNER_ACCOUNT_ID], note: d.note }, { actor: `décision ${d.id}` });
           done = { [KEY]: 'private', privateIds: [OWNER_ACCOUNT_ID] };
         } else done = { [KEY]: `inchangé (${s.mode})` };
         _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, 'previews_creatures', null, JSON.stringify(done), 'applied');
+          .run(d.id, 'previews_creatures', JSON.stringify({ mode: s.mode, privateIds: s.privateIds, pilotIds: s.pilotIds }), JSON.stringify(done), 'applied');
         return { id: d.id, done };
       });
       if (r) { console.log(`[creatures] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }

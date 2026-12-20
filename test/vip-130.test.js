@@ -215,12 +215,7 @@ test('Pass VIP #130 : OFF par défaut, droits de test en privé, parrainage VIP 
   }
 });
 
-test('textes du Pass VIP en avant-première : FR/EN/NL/ES', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'public/js/previews.js'), 'utf8');
-  for (const k of ['f_vip_pass', 'vip_active', 'vip_inactive', 'vip_norenew', 'vip_nobenefit']) {
-    assert.strictEqual(src.split(`${k}:`).length - 1, 4, `${k} dans les 4 langues`);
-  }
-});
+// #139 (20/12/2026) : la fiche joueur « 🧪 Aperçu » (et son compteur VIP) est retirée ; le Pass VIP reste OFF (#130).
 
 test('simulateur #130 : espérance PvP par jour, plafond commun, coûts des reliques', () => {
   const S = require('../tools/balance/vip-pvp-130-sim');

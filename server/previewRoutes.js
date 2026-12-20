@@ -2,10 +2,9 @@
 /**
  * previewRoutes.js — Routes HTTP des avant-premières privées (#131). Montées par index.js.
  *
- * Joueur (session d'un compte inscrit) :
- *   GET  /api/previews              avant-premières ouvertes à CE compte (liste vide pour tous les autres)
- *   GET  /api/previews/:key         détail (stock et journal du bac à sable) ; 404 identique pour une clé
- *                                   inconnue, une fonctionnalité fermée ou un compte non listé
+ * Joueur (session d'un compte inscrit) — fermé depuis #139 (20/12/2026), aucune avant-première côté joueur :
+ *   GET  /api/previews              toujours { previews: [] } (anciennes pages en cache : bouton 🧪 masqué)
+ *   GET  /api/previews/:key         toujours 404 (même réponse qu'une clé inconnue)
  * Admin :
  *   GET  /api/admin/previews                                 fonctionnalités, listes, bacs à sable, journal, disque
  *   PUT  /api/admin/previews/:key                            { mode, privateAccounts, pilotAccounts, note, go }
@@ -28,8 +27,13 @@ function register(app, { limit, requireAdmin, actorOf, pvpSettings = () => null 
     if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.', code: 'no_session' });
     try { res.json(fn(req.session.userId, req)); } catch (err) { send(res, err, label); }
   };
-  app.get('/api/previews', limit.profile, player('GET /api/previews', uid => ({ previews: previews.listFor(uid) })));
-  app.get('/api/previews/:key', limit.profile, player('GET /api/previews/:key', (uid, req) => previews.viewFor(String(req.params.key), uid)));
+  // #139 (correction du propriétaire du 20/12/2026) : plus aucune avant-première dans l'expérience joueur, compte du
+  // propriétaire compris. La liste est toujours vide (une page ancienne en cache masque d'elle-même son bouton 🧪) et le
+  // détail répond 404 comme une clé inconnue. Les bacs à sable restent pilotés et consultés depuis le panel uniquement.
+  app.get('/api/previews', limit.profile, player('GET /api/previews', () => ({ previews: [] })));
+  app.get('/api/previews/:key', limit.profile, player('GET /api/previews/:key', () => {
+    throw new previews.PreviewError(404, 'Avant-première indisponible.', 'preview_off');
+  }));
 
   const admin = (label, fn) => (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
