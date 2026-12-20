@@ -222,3 +222,93 @@ sur ton téléphone.
 
 Passages suivants de l'audit : écrans « chargés » (Amélios avancé, Inventaire, Village construit, Échanges,
 Compagnies, fiches/popups), puis NL/ES. Classement : **Après lancement**.
+
+## Reprise du 20/12/2026 (après-midi) — correction : bouton 🧪 « Avant-premières » retiré de l'expérience joueur
+
+Commentaire du propriétaire du 20/12/2026 14:06 (Bruxelles) : le bouton éprouvette restait visible sur l'écran de minage et
+ouvrait une fiche « f_creatures / bac à sable » vide. Demande : supprimer l'accès et la fiche côté joueur (compte propriétaire
+compris), nettoyer le ciblage pilote résiduel, garder les outils de bac à sable dans l'admin seulement, ne rien supprimer ni
+activer de non autorisé, vérifier #135/#153, tester propriétaire + standard, mobile/PC, reconnexion, déployer.
+
+### 1. État réel
+
+**Déployé en production (SHA `91dd41d`, 20/12/2026 15:18 Bruxelles) — en attente de recette.**
+
+### 2. Cause et changements
+
+- **Cause** : le drapeau d'avant-première `creatures` (#135) était resté en mode `private` avec le seul compte 1 (`lody`) depuis
+  la décision du 17/12 (bac à sable de recette). `GET /api/previews` le listait donc pour ce compte → bouton « 🧪 Aperçu » sur
+  l'écran de minage ; la fiche n'avait ni texte (`f_creatures` absent) ni stock (aucune donnée de test) → fiche vide.
+  Tous les autres drapeaux étaient déjà publics ou OFF.
+- **Client** : module joueur `public/js/previews.js` supprimé (bouton + fiche), script retiré de `index.html`, trois appels retirés
+  de `main.js`, règles CSS du bouton/de la fiche retirées. Les petits badges « bac à sable » des modules (bombes, boutique,
+  monuments, créatures) restent : ils n'apparaissent que pour un compte en bac à sable technique.
+- **Serveur** (`server/previewRoutes.js`) : `GET /api/previews` renvoie toujours `{ previews: [] }` (une page restée en cache sur un
+  téléphone masque donc d'elle-même son ancien bouton) ; `GET /api/previews/:key` répond 404 comme une clé inconnue. Le panel
+  admin « Avant-premières » (modes, listes, injection, reset, journal) est inchangé.
+- **Ciblage résiduel refermé** (`server/creatures.js`) : décision unique `issue139-creatures-preview-off-2026-12-20`
+  (`admin_config_decisions`, avant/après enregistrés) : drapeau `creatures` `private [1]` → `off`, listes vidées — seulement si
+  un ciblage privé/pilote subsiste ; un mode public ou OFF choisi dans le panel n'est jamais touché ; jamais rejouée.
+- **#135/#153 vérifiés** : le drop réel de l'Édition fondatrice est réglé hors drapeau (`drop.enabled = 1`, public `registered`)
+  et reste **ouvert à tous les inscrits, compte propriétaire compris** (vue « découverte » réelle, `discovery.live = true`).
+  L'incubation (barème non arbitré) reste **inaccessible** à tous (aucun incubateur, aucun bac à sable). Aucune donnée réelle
+  ni de test supprimée (0 œuf/créature réels à ce jour ; aucune ligne `preview_sandbox_*` pour `creatures`).
+- `scripts/beta-flags-audit.js` : texte d'exception `creatures` mis à jour.
+- Changelog joueur : **aucun** (le bouton n'était visible que du compte propriétaire ; rien ne change pour les joueurs) — ligne
+  `Changelog-joueur: aucun (…)` dans le commit. Bientôt : aucune annonce concernée.
+
+### 3. SHA, branche, procédure de test
+
+- Branche `feature/139-politique-beta`, commit `2279d4c` ; **`develop` = `91dd41d`** (déployé).
+- Tests automatisés : `test/previews-131.test.js` (liste vide et 404 même pour un compte listé, bacs à sable lus via le panel),
+  `test/creatures-135.test.js` (décision : private → off, listes vidées, stock de test conservé, jamais rejouée, public intact),
+  `test/vip-130.test.js` (textes de la fiche supprimés).
+- Parcours navigateur `test/e2e/previews-removed-139.e2e.js` (serveur de test) : compte « propriétaire » LISTÉ en privé (pire cas)
+  et compte standard, 320×640 / 390×844 / 1280×900, puis déconnexion + reconnexion : **44 contrôles verts**, aucune erreur JS.
+
+### 4. Vérifications
+
+| Contrôle | Résultat |
+|---|---|
+| Tests locaux sans clé IA (`HOME=$(mktemp -d) npm test`, branche) | 1787/1787 |
+| Tests de la release `91dd41d` | 1787/1787 |
+| GitHub Actions `2279d4c` (branche) | success — https://github.com/ReC82/Dig/actions/runs/50634822167 |
+| GitHub Actions `91dd41d` (develop) | success — https://github.com/ReC82/Dig/actions/runs/50634837367 |
+| Copie de la base de production | empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques avant/après démarrage ; décision appliquée ; compte 1 : accès réel « découverte », 0 bac à sable, 0 incubateur |
+| `beta-flags-audit.js` avant → après | 1 restreint (`creatures` private, lody seul) → **0 restreint, 0 « lody seul », 0 à examiner** |
+| Version servie | `1.0.0+91dd41d` sur dig.lodygames.com et dig.lodylands.com (200) |
+| Production | journal : décision appliquée, aucune erreur ; `quick_check` ok ; comptes de lignes joueurs identiques à la sauvegarde ; page chargée en 390 et 1280 sans bouton 🧪 ni erreur JS |
+
+Drapeau changé : `creatures` **private [1] → off** (listes vides). Aucun autre drapeau modifié.
+
+### 5. Déploiement
+
+`91dd41d` déployé le 20/12/2026 15:18 par `scripts/deploy.sh` de la release ; sauvegarde vérifiée
+`~/backups/dig/dig-20261220-151803-pre-deploy-91dd41d.sqlite` ; retour arrière : `git -C /home/ubuntu/Dig reset --keep 8db4d7e`
++ redémarrage (le drapeau peut être rouvert depuis le panel si besoin d'un bac à sable technique).
+
+**Test à faire par le propriétaire** (compte `lody`, téléphone puis PC) :
+1. Recharger Dig (au besoin fermer/rouvrir l'application) → écran de minage : **plus de bouton 🧪**.
+2. Se déconnecter puis se reconnecter → toujours aucun bouton 🧪.
+3. Collection → 🎒 → 🥚 Objets spéciaux : la règle de la chasse aux œufs (diamant ≥ 250 m) s'affiche normalement, **sans** bandeau
+   « Avant-première … TEST » ni incubateur.
+4. Panel → Avant-premières : `creatures` en OFF, listes vides ; le journal montre la décision `issue139-…`.
+
+Classement : **Après lancement** (cosmétique côté propriétaire, aucun joueur concerné).
+
+### 6. Choix techniques faits seul
+
+- Supprimer le module joueur plutôt que le masquer : plus aucune avant-première n'existe côté joueur (politique #139), et le
+  serveur garantit la fermeture même pour une page en cache.
+- Refermer `creatures` en OFF (et non le garder privé) : un mode privé remettrait le bac à sable dans l'écran Créatures du compte
+  listé. Le bac à sable technique se rouvre depuis le panel pour un **compte de test** si une recette isolée est nécessaire.
+- Fiche VIP de démonstration (compteur de jours) retirée avec la fiche : le Pass VIP reste OFF (#130) et devra avoir sa propre entrée.
+
+### 7. Décisions demandées au propriétaire
+
+Aucune nouvelle décision. La question précédente reste ouverte : lots UX A/B/C de `docs/UX-MOBILE.md` §5 — (a) dans #155
+(recommandé), (b) ticket dédié, ou (c) au fil des tickets ?
+
+### 8. Restant à réaliser
+
+Rien pour cette correction.
