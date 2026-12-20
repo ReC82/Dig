@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1590/1590 textes. Absents → français. */
+/* Italian (preview) : 1593/1593 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -948,6 +948,7 @@ I18n.registerLocale("it", {
   "p_charges_title": "Riserva e ricarica",
   "p_chip_base": "Danno base",
   "p_chip_coll": "Collezione",
+  "p_chip_forge": "Forgia",
   "p_chip_pioneer": "Pioniere",
   "p_chip_relics": "Reliquie",
   "p_coll_active": "Bonus della collezione attivi",
@@ -955,6 +956,8 @@ I18n.registerLocale("it", {
   "p_coll_count_block": "Attivi su «{block}»: {a} su {n}",
   "p_coll_help": "Ogni ricordo o trofeo che possiedi mantiene il suo bonus per sempre, senza limite. Alcuni valgono solo su una famiglia di blocchi o in certi giorni: sono elencati in «Non attivi ora» e tornano a sommarsi da soli quando la condizione è soddisfatta.",
   "p_dmg_title": "Danni",
+  "p_forge": "Forgia del villaggio",
+  "p_forge_help": "Miglioramenti permanenti della tua forgia: danni aggiunti a ogni colpo di piccone a mano sul materiale del ramo (Pietra, Carbone…). Non vale per l'Auto-Dig né per il piccone smussato.",
   "p_full_in": "Riserva piena tra",
   "p_hero": "danni per colpo",
   "p_hero_block": "danni su «{block}»",

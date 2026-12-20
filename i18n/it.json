@@ -5714,6 +5714,13 @@
    "by": "claude-opus-5-5 (session #108, relu)",
    "at": "2026-12-06T10:49:12.720Z"
   },
+  "hud.p_chip_forge": {
+   "text": "Forgia",
+   "src": "584f5686c08e",
+   "origin": "human",
+   "by": "Claude (session #136, plafond IA atteint)",
+   "at": "2026-12-20T01:01:25.293Z"
+  },
   "hud.p_chip_pioneer": {
    "text": "Pioniere",
    "src": "9f261ba078d8",
@@ -5762,6 +5769,20 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #108, relu)",
    "at": "2026-12-06T10:49:12.720Z"
+  },
+  "hud.p_forge": {
+   "text": "Forgia del villaggio",
+   "src": "4d0c5c48cc4a",
+   "origin": "human",
+   "by": "Claude (session #136, plafond IA atteint)",
+   "at": "2026-12-20T01:01:25.760Z"
+  },
+  "hud.p_forge_help": {
+   "text": "Miglioramenti permanenti della tua forgia: danni aggiunti a ogni colpo di piccone a mano sul materiale del ramo (Pietra, Carbone…). Non vale per l'Auto-Dig né per il piccone smussato.",
+   "src": "cdc0d571ab53",
+   "origin": "human",
+   "by": "Claude (session #136, plafond IA atteint)",
+   "at": "2026-12-20T01:01:26.420Z"
   },
   "hud.p_full_in": {
    "text": "Riserva piena tra",
