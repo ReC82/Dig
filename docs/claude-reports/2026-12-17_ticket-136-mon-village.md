@@ -4,6 +4,8 @@ Lien : https://github.com/ReC82/Dig/issues/136 · branche `feature/136-mon-villa
 
 ## 0. État réel au 20/12/2026 (section 14 en premier)
 
+**20/12 après-midi (section 15) — prix des extensions** : retour du propriétaire (« ~12 000 pièces beaucoup trop bon marché »). Barème des extensions rendu **réglable par rang** dans le panel (pièces par extension, en plus des fragments par extension), simulation des profils et de la bêta réelle, **aucune valeur activée** (rapport de simulation d'abord, comme demandé). Prix en jeu inchangés tant que le propriétaire n'a pas fixé les valeurs.
+
 **20/12 (section 14) — **Déployé en production (SHA `c1e5fc6`, 20/12 02:38 Bruxelles) — en attente de recette.**** Écran de bâtiment refait (vraie image #149, niveau visible, sections, un seul retour) **actif pour tous les inscrits** ; règle des couronnes (maison niv. 1 → 4 cardinales, niv. 2 → couronne 2) et moteur complet de la **Forge** (branches Pierre/Charbon, +N dégâts manuels) **déployés INACTIFS** en attendant l'arbitrage des coûts ; visuel IA de la Forge généré.
 
 ### État au 18/12/2026 14:40 (sections 12 et 13)
@@ -421,3 +423,97 @@ Classement : **Après lancement** (contenu village ; aucune incidence sur le MVP
 ### 14.9 Reste à faire
 - Activation (après réponses 1–4) : décisions uniques, puis changelog `replacesSoon: "forge-pioche"`.
 - Onglet « Fonte » de la Forge, niveaux 3+ de la maison, éléments naturels : sur GO séparés.
+
+## 15. 20/12/2026 (après-midi) — Prix des extensions de terrain : barème réglable et simulations (aucune valeur activée)
+
+Retour du propriétaire du 20/12 12:44 (issuecomment-7886927655) : extensions ≈ 12 000 pièces « beaucoup trop bon marché » ; GO rééquilibrage substantiel des pièces, coordonné avec #129 ; proposition à simuler (extensions 1–8 = 100 k / 200 k / 400 k / 750 k / 1,25 M / 2 M / 3 M / 5 M, fragments 0/0/1/1/2/3/4/5 en plus des matériaux) ; vérifier nouveaux joueurs, joueurs occasionnels et remise à zéro saisonnière ; garder la règle des couronnes ; aucun supplément sur les parcelles déjà acquises ; barèmes réglables ; **rapport de simulation avant activation des valeurs**.
+
+### 15.1 État réel
+Moteur et panel livrés (voir 15.6 pour le déploiement). **Aucune valeur de prix n'est changée en production** : les deux réglages sont vides, donc les joueurs paient toujours le barème actuel (8 000 × 1,5ⁿ⁻¹ pièces, aucun fragment). Rien de visible pour les joueurs → pas d'entrée de changelog (`Changelog-joueur: aucun (barème réglable non activé)`), pas de nouvelle annonce Bientôt.
+
+### 15.2 Ce qui est livré
+- **Réglage « Pièces par extension »** (panel → Village → Réglages, à côté de « Fragments par extension ») : une liste par rang (1re, 2e, … ; la dernière valeur se répète ; espaces dans les nombres acceptées, ex. `100 000, 200 000`). Vide = barème actuel. Quand la liste est remplie, elle **remplace** les pièces « × progression » ; les **matériaux restent** ceux de la recette × progression ; les fragments par extension s'ajoutent. Le champ affiche la proposition du 20/12 en suggestion.
+- **Prix de la prochaine extension seulement** : les parcelles acquises ne sont jamais refacturées ni retirées (prix calculé au rang de l'achat ; test dédié).
+- La proposition de fragments affichée dans le panel est maintenant `0, 0, 1, 1, 2, 3, 4, 5` (celle du propriétaire) au lieu de `1, 1, 1, 1, 2, 2, 2, 2, 3…`.
+- Colonne **ajoutée** `village_settings.parcel_coins` (migration idempotente, rien de supprimé).
+- Simulateur `tools/balance/village-parcels-136-sim.js` (réutilise les simulateurs #49/#129 : vrai code du jeu, catalogue publié, pioche 5 000 / 10 s).
+
+### 15.3 Ce qu'il faut savoir avant de fixer les prix
+- **Les pièces repartent de zéro à chaque saison (chaque lundi)**, alors que les parcelles, matériaux et fragments sont permanents. Une extension se paie donc avec les pièces **d'une seule semaine** : un prix au-dessus de ce qu'un joueur garde en fin de semaine lui est **inaccessible pour toujours**, il ne peut pas économiser.
+- Le revenu en pièces dépend énormément de la profondeur : on garde ≈ 160 000 pièces en fin de semaine vers 290 m, mais ≈ 11 M vers 620 m.
+- **Bêta réelle** (comptes actifs des saisons 50–51, anonymes, solde en fin de semaine · profondeur) : 2 600 · 43 m ; 10 700 · 71 m ; 22 000 · 209 m ; 113 000 · 267 m ; 15,3 M · 718 m. Un seul compte possède un village (2 parcelles) : personne n'est touché par un changement de prix rétroactif.
+
+### 15.4 Simulation (60 joueurs par profil, 12 semaines, médianes)
+Hypothèses : pièces de fin de semaine après les améliorations (Pioche/Sac/Chance) ; 1 matériau par bloc manuel (part observée : pierre 29 %, grès 19,5 %, granite 12 %, charbon 10 %, fer 7,5 %) ; fragments gagnés par semaine selon le simulateur (sans les dépenser en reliques) ; terrain + maison la 1re semaine ; couronnes : extensions 1–4 avec la maison niv. 1, au-delà maison niv. 2 ; plafond actuel 8 extensions. « S3 » = acheté la 3e semaine.
+
+#### Revenu d'une semaine par profil (médiane ; pièces restantes en fin de saison après améliorations)
+
+| Profil | Profondeur | Blocs manuels | Fragments | Pièces p25 / médiane / p75 | Pièces si améliorations ×3 (#129) |
+|---|---|---|---|---|---|
+| Occasionnel (2 × 6 min/j, 5 j/7) | 290 m | 289 | 1 | 72 750 / 159 898 / 215 253 | 120 309 |
+| Casual quotidien (3 × 10 min/j, bonus pub) | 621 m | 620 | 2 | 9 359 714 / 11 122 559 / 12 954 207 | 1 944 873 |
+| Régulier (1 h/j + 1 h onglet, bonus pub) | 681 m | 626 | 3 | 10 560 329 / 12 450 746 / 14 566 443 | 2 073 741 |
+| Assidu (3 h/j + 4 h onglet, recharges en pièces) | 1 721 m | 1 598 | 8 | 54 093 338 / 62 679 127 / 76 258 196 | 50 516 177 |
+| Bot nocturne (8 clics/s, 8 h, 7/7) | 2 646 m | 2 645 | 12 | 447 608 / 669 629 / 847 762 | 613 749 |
+
+#### Actuel (8 000 × 1,5ⁿ⁻¹, sans fragment)
+
+Recettes : E1 8 000 🪙 + 75 mat. · E2 12 000 🪙 + 113 mat. · E3 18 000 🪙 + 169 mat. · E4 27 000 🪙 + 254 mat. · E5 40 500 🪙 + 381 mat. · E6 60 750 🪙 + 570 mat. · E7 91 125 🪙 + 855 mat. · E8 136 688 🪙 + 1283 mat. ; maison niv. 2 100 000 🪙
+
+| Profil | Semaine d'achat E1…E8 (médiane) | Joueur p25 | Améliorations ×3 |
+|---|---|---|---|
+| Occasionnel (2 × 6 min/j, 5 j/7) | S2 S3 S4 S6 S9 S12 · bloqué à 6 | S2 S3 S4 S6 · bloqué à 4 | S2 S3 S4 S6 S10 · bloqué à 5 |
+| Casual quotidien (3 × 10 min/j, bonus pub) | S1 S2 S2 S3 S4 S6 S9 S12 | S1 S2 S2 S3 S4 S6 S9 S12 | S1 S2 S2 S3 S5 S7 S9 · bloqué à 7 |
+| Régulier (1 h/j + 1 h onglet, bonus pub) | S1 S2 S2 S3 S4 S6 S8 S12 | S1 S2 S2 S3 S4 S6 S8 S12 | S1 S2 S2 S3 S5 S6 S9 · bloqué à 7 |
+| Assidu (3 h/j + 4 h onglet, recharges en pièces) | S1 S1 S1 S1 S2 S3 S4 S5 | S1 S1 S1 S1 S2 S3 S4 S5 | S1 S1 S1 S1 S2 S3 S4 S5 |
+| Bot nocturne (8 clics/s, 8 h, 7/7) | S1 S1 S1 S1 S1 S2 S2 S3 | S1 S1 S1 S1 S1 S2 S2 S3 | S1 S1 S1 S1 S1 S2 S3 S4 |
+
+#### Proposition du 20/12 (100 k → 5 M ; fragments 0/0/1/1/2/3/4/5)
+
+Recettes : E1 100 000 🪙 + 75 mat. · E2 200 000 🪙 + 113 mat. · E3 400 000 🪙 + 1 🔮 + 169 mat. · E4 750 000 🪙 + 1 🔮 + 254 mat. · E5 1 250 000 🪙 + 2 🔮 + 381 mat. · E6 2 000 000 🪙 + 3 🔮 + 570 mat. · E7 3 000 000 🪙 + 4 🔮 + 855 mat. · E8 5 000 000 🪙 + 5 🔮 + 1283 mat. ; maison niv. 2 100 000 🪙
+
+| Profil | Semaine d'achat E1…E8 (médiane) | Joueur p25 | Améliorations ×3 |
+|---|---|---|---|
+| Occasionnel (2 × 6 min/j, 5 j/7) | S2 · bloqué à 1 | aucune | S2 · bloqué à 1 |
+| Casual quotidien (3 × 10 min/j, bonus pub) | S1 S2 S2 S3 S4 S6 S9 S12 | S1 S2 S2 S3 S4 S6 S9 S12 | S1 S2 S2 S3 S5 · bloqué à 5 |
+| Régulier (1 h/j + 1 h onglet, bonus pub) | S1 S2 S2 S3 S4 S6 S8 S12 | S1 S2 S2 S3 S4 S6 S8 S12 | S1 S2 S2 S3 S5 S6 · bloqué à 6 |
+| Assidu (3 h/j + 4 h onglet, recharges en pièces) | S1 S1 S1 S1 S2 S3 S4 S5 | S1 S1 S1 S1 S2 S3 S4 S5 | S1 S1 S1 S1 S2 S3 S4 S5 |
+| Bot nocturne (8 clics/s, 8 h, 7/7) | S1 S1 S2 · bloqué à 3 | S1 S1 S2 · bloqué à 3 | S1 S1 S2 · bloqué à 3 |
+
+#### Variante recommandée (couronne 1 accessible : 50 k → 5 M ; maison niv. 2 = 500 k)
+
+Recettes : E1 50 000 🪙 + 75 mat. · E2 100 000 🪙 + 113 mat. · E3 200 000 🪙 + 1 🔮 + 169 mat. · E4 400 000 🪙 + 1 🔮 + 254 mat. · E5 1 250 000 🪙 + 2 🔮 + 381 mat. · E6 2 000 000 🪙 + 3 🔮 + 570 mat. · E7 3 000 000 🪙 + 4 🔮 + 855 mat. · E8 5 000 000 🪙 + 5 🔮 + 1283 mat. ; maison niv. 2 500 000 🪙
+
+| Profil | Semaine d'achat E1…E8 (médiane) | Joueur p25 | Améliorations ×3 |
+|---|---|---|---|
+| Occasionnel (2 × 6 min/j, 5 j/7) | S2 S3 · bloqué à 2 | S2 · bloqué à 1 | S2 S3 · bloqué à 2 |
+| Casual quotidien (3 × 10 min/j, bonus pub) | S1 S2 S2 S3 S4 S6 S9 S12 | S1 S2 S2 S3 S4 S6 S9 S12 | S1 S2 S2 S3 S5 · bloqué à 5 |
+| Régulier (1 h/j + 1 h onglet, bonus pub) | S1 S2 S2 S3 S4 S6 S8 S12 | S1 S2 S2 S3 S4 S6 S8 S12 | S1 S2 S2 S3 S5 S6 · bloqué à 6 |
+| Assidu (3 h/j + 4 h onglet, recharges en pièces) | S1 S1 S1 S1 S2 S3 S4 S5 | S1 S1 S1 S1 S2 S3 S4 S5 | S1 S1 S1 S1 S2 S3 S4 S5 |
+| Bot nocturne (8 clics/s, 8 h, 7/7) | S1 S1 S1 S2 · bloqué à 4 | S1 S1 S1 S2 · bloqué à 4 | S1 S1 S1 S2 · bloqué à 4 |
+
+
+### 15.5 Lecture et recommandation
+1. **Joueurs quotidiens (casual, régulier, assidu)** : leur rythme ne change pas entre l'ancien et le nouveau barème — ce sont les **matériaux** qui les limitent (1 283 matériaux pour l'extension 8). Pour eux, les nouveaux prix servent surtout de **puits de pièces** (utile : ils finissent la semaine avec 10 M+ sans rien à acheter, cf. #129).
+2. **Joueurs occasionnels** (≈ 12 min/jour, comme la majorité de la bêta réelle) : avec la proposition du 20/12, ils restent bloqués à **1 extension** (100 k ≈ leur solde de fin de semaine), et le quart le moins actif à **aucune**. Dans la bêta réelle, **3 comptes actifs sur 5** ne pourraient acheter aucune extension (solde < 100 k), 1 sur 5 une seule.
+3. **Si #129 triple le coût des améliorations**, les joueurs quotidiens ne gardent plus que ≈ 2 M par semaine : avec la proposition, ils plafonnent à 5–6 extensions (5 M devient inaccessible). Les deux barèmes doivent être fixés ensemble.
+4. **Bots** : les prix élevés les freinent (ils dépensent leurs pièces en recharges) — bon effet secondaire.
+5. **Recommandation** : garder ta proposition pour la couronne 2 (extensions 5–8 : 1,25 M / 2 M / 3 M / 5 M, gros puits de pièces pour les joueurs avancés) mais rendre la **couronne 1 accessible** aux occasionnels : **50 k / 100 k / 200 k / 400 k** (×4 à ×15 le prix actuel), fragments 0/0/1/1/2/3/4/5, et **maison niv. 2 à 500 000 pièces** (aujourd'hui 100 000 dans la table, incohérent avec une extension 5 à 1,25 M). Résultat simulé : l'occasionnel atteint 2 extensions, le quotidien garde son rythme, le bot plafonne à 4. Même ainsi, les comptes bêta < 50 k ne s'agrandissent pas : c'est le prix d'un barème « substantiel ».
+6. Les valeurs au-delà de 8 extensions (couronne 2 = 12 extensions si `maxParcels` passe à 13) répéteraient 5 M ; à fixer avec la question du plafond.
+
+### 15.6 Vérifications, déploiement
+- `npm test` complet **1787/1787** dans le worktree, sans clé IA (`HOME` temporaire) ; nouveau test « pièces par extension » dans `test/village-forge-136.test.js` (liste par rang, refus des valeurs invalides, parcelles acquises et solde inchangés au changement de barème, débit exact, dernière valeur répétée, matériaux inchangés, retour au barème actuel quand la liste est vidée).
+- Déploiement : voir 15.8.
+
+### 15.7 Choix techniques faits seul
+- Liste explicite par rang plutôt qu'une nouvelle formule : c'est le format de la proposition du propriétaire, lisible dans le panel, et la même mécanique que les fragments (dernière valeur répétée).
+- Pas d'activation, même partielle : « rapport simulations avant activation des valeurs » et exception économie de la politique bêta (#139). Aucun compte n'étant en train de s'agrandir (un seul village réel), attendre ne coûte rien.
+- La règle des couronnes reste liée à l'activation des niveaux de la maison (inchangé) : l'activer sans prix fixé pour la maison niv. 2 bloquerait tout le monde à 4 extensions.
+
+### 15.9 Décisions demandées au propriétaire
+1. **Prix des extensions 1–8** : (a) variante recommandée 50 k / 100 k / 200 k / 400 k / 1,25 M / 2 M / 3 M / 5 M ; (b) ta proposition telle quelle 100 k → 5 M ; (c) autres valeurs. Fragments 0/0/1/1/2/3/4/5 dans tous les cas ?
+2. **Maison niv. 2** (ouvre la couronne 2) : 500 000 pièces + 60 pierre, 40 granite, 20 fer, 2 h (recommandé) ou 100 000 comme aujourd'hui dans la table ? Et ouvrir la règle des couronnes en même temps que les nouveaux prix (recommandé) ?
+3. **Plafond** : `maxParcels` 9 → 13 (couronnes 1 + 2) à l'ouverture, extensions 9–12 à 5 M chacune (recommandé) ?
+4. Coordination #129 : si les coûts des améliorations sont multipliés, revoir la couronne 2 à la baisse dans la même décision (recommandé).
+
+Dès ta réponse, une session applique les valeurs une seule fois (décision `admin_config_decisions`), avec changelog joueur ; tu peux aussi les saisir toi-même dans le panel (champ « Pièces par extension »).

@@ -154,8 +154,14 @@ const DEFAULT_LEVELS = {
   'forge.pierre': _forgeTable('pierre', 'charbon'),
   'forge.charbon': _forgeTable('charbon', 'pierre'),
 };
-/** Fragments d'extension PROPOSÉS (par rang d'extension, 1re = 1 fragment ; non activés : réglage vide par défaut). */
-const PROPOSED_PARCEL_FRAGMENTS = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+/**
+ * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon
+ * marché ») — pièces et fragments par RANG d'extension (1 = première), affichés dans le panel comme suggestion, JAMAIS
+ * appliqués tant que le propriétaire n'a pas fixé les valeurs (rapport de simulation d'abord). Réglages vides en
+ * production = barème actuel (pièces × croissance, aucun fragment). Voir tools/balance/village-parcels-136-sim.js.
+ */
+const PROPOSED_PARCEL_COINS = [100_000, 200_000, 400_000, 750_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000];
+const PROPOSED_PARCEL_FRAGMENTS = [0, 0, 1, 1, 2, 3, 4, 5];
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
@@ -295,6 +301,7 @@ function _migrateLevels() {
   add('village_catalog', 'levels_version', 'INTEGER NOT NULL DEFAULT 1');
   add('village_buildings', 'work_version', 'INTEGER');
   add('village_settings', 'parcel_fragments', 'TEXT');
+  add('village_settings', 'parcel_coins', 'TEXT');   // #136 (20/12) : pièces par rang d'extension, vide = croissance
   c.exec(`
     CREATE TABLE IF NOT EXISTS village_tracks (
       scope           TEXT    NOT NULL,
@@ -437,14 +444,16 @@ function _normRecipe(r) {
 
 function settings() {
   const r = conn().prepare('SELECT * FROM village_settings WHERE id = 1').get();
-  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], parcelFragments: [], updatedAt: null, updatedBy: null };
+  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], parcelFragments: [], parcelCoins: [], updatedAt: null, updatedBy: null };
   return { parcelSize: r.parcel_size, gridParcels: r.grid_parcels, maxParcels: r.max_parcels, parcelGrowth: r.parcel_growth, longPressMs: r.long_press_ms,
     landRecipe: _normRecipe(_json(r.land_recipe, {})), parcelRecipe: _normRecipe(_json(r.parcel_recipe, {})),
     workSlots: Number.isSafeInteger(r.work_slots) && r.work_slots > 0 ? r.work_slots : 1,
     levelsPilots: (_json(r.levels_pilots, []) || []).filter(Number.isSafeInteger),
     parcelFragments: _fragList(_json(r.parcel_fragments, [])),
+    parcelCoins: _coinList(_json(r.parcel_coins, [])),
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
+const _coinList = v => (Array.isArray(v) ? v.filter(n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_COINS).slice(0, 40) : []);
 const _fragList = v => (Array.isArray(v) ? v.filter(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000).slice(0, 40) : []);
 
 function _catRow(r) {
@@ -514,6 +523,16 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       }
       next.parcelFragments = raw;
     }
+    if (input.parcelCoins !== undefined) {
+      // Pièces par rang d'extension (« 100000, 200000 » ou « 100 000 ; 1,25 M » refusé : entiers seulement, espaces fines
+      // ou insécables tolérées DANS un nombre). La dernière valeur se répète ; vide = pièces × croissance (barème actuel).
+      const raw = typeof input.parcelCoins === 'string'
+        ? input.parcelCoins.split(/[,;\n]+/).map(x => x.replace(/[\s\u00a0\u202f_.]/g, '')).filter(Boolean).map(Number) : input.parcelCoins;
+      if (!Array.isArray(raw) || raw.length > 40 || !raw.every(n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_COINS)) {
+        throw new VillageError(400, `Pièces par extension : liste d'entiers de 0 à ${MAX_COINS} (au plus 40), ex. « 100000, 200000 ».`, 'bad_setting');
+      }
+      next.parcelCoins = raw;
+    }
     if (input.parcelGrowth !== undefined) {
       const v = Number(input.parcelGrowth);
       if (!Number.isFinite(v) || v < 1 || v > 5) throw new VillageError(400, 'parcelGrowth : entre 1 et 5.', 'bad_setting');
@@ -527,14 +546,14 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (input.landRecipe !== undefined) next.landRecipe = _checkRecipe(input.landRecipe, 'Terrain initial');
     if (input.parcelRecipe !== undefined) next.parcelRecipe = _checkRecipe(input.parcelRecipe, 'Extension');
     const changes = {};
-    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots', 'parcelFragments']) {
+    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots', 'parcelFragments', 'parcelCoins']) {
       if (JSON.stringify(next[k]) !== JSON.stringify(before[k])) changes[k] = { from: before[k], to: next[k] };
     }
     if (Object.keys(changes).length) {
       conn().prepare(`UPDATE village_settings SET parcel_size = ?, grid_parcels = ?, max_parcels = ?, parcel_growth = ?, long_press_ms = ?, land_recipe = ?,
-          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, parcel_fragments = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
+          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, parcel_fragments = ?, parcel_coins = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
         .run(next.parcelSize, next.gridParcels, next.maxParcels, next.parcelGrowth, next.longPressMs, JSON.stringify(next.landRecipe), JSON.stringify(next.parcelRecipe),
-          next.workSlots, JSON.stringify(next.levelsPilots), JSON.stringify(next.parcelFragments), actor);
+          next.workSlots, JSON.stringify(next.levelsPilots), JSON.stringify(next.parcelFragments), JSON.stringify(next.parcelCoins), actor);
       _audit('settings', changes, actor);
     }
     return { changed: Object.keys(changes).length > 0, changes };
@@ -854,6 +873,10 @@ function _cmp(recipe, have) {
 function nextParcelRecipe(st, count) {
   const n = Math.max(1, count);   // count = nombre d'extensions déjà achetées + 1
   const r = Grid.scaleRecipe(st.parcelRecipe, n, st.parcelGrowth);
+  // Pièces par rang (#136, 20/12) : remplacent les pièces × croissance ; matériaux inchangés (toujours × croissance).
+  // Prix de la PROCHAINE extension seulement : les parcelles acquises ne sont jamais refacturées.
+  const co = st.parcelCoins || [];
+  if (co.length) r.coins = co[Math.min(n, co.length) - 1];
   // Fragments modestes par rang d'extension (GO du 19/12, issuecomment-7867645104) : AJOUTÉS à la recette, jamais
   // multipliés par la croissance ; au-delà de la liste, la dernière valeur ; liste vide = aucun (réglage du panel).
   const fr = st.parcelFragments || [];
@@ -1239,13 +1262,13 @@ function adminView() {
       ...catalog().map(c => ({ type: c.id, kind: c.kind, mode: c.levelsMode, levels: levels(c.id) })).filter(x => x.levels.length || x.kind === 'house'),
       ...(f => (f ? FORGE_TRACKS.map(tk => ({ type: `${f.id}.${tk.id}`, kind: 'forge_track', track: tk.id, material: tk.material, mode: f.levelsMode, sharedModeWith: f.id, levels: levels(`${f.id}.${tk.id}`) })) : []))(_forgeType()),
     ],
-    forgeTracks: FORGE_TRACKS, proposedParcelFragments: PROPOSED_PARCEL_FRAGMENTS,
+    forgeTracks: FORGE_TRACKS, proposedParcelFragments: PROPOSED_PARCEL_FRAGMENTS, proposedParcelCoins: PROPOSED_PARCEL_COINS,
     materials: [...monuments.resources().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id, rarity: m.rarity, minDepth: m.minDepth, source: m.source })) };
 }
 
 module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
-  FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS,
+  FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe,
   init, applyOwnerDecisions, registerKindGate, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
   buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
 };

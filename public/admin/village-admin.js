@@ -120,6 +120,8 @@ function renderVillageAdmin(d) {
   document.getElementById('vil-grid').disabled = d.geometryLocked;
   document.getElementById('vil-maxp').value = s.maxParcels;
   document.getElementById('vil-growth').value = s.parcelGrowth;
+  const pc = document.getElementById('vil-pcoins');
+  if (pc) { pc.value = (s.parcelCoins || []).join(', '); pc.placeholder = `vide = barème actuel · proposé : ${(d.proposedParcelCoins || []).join(', ')}`; }
   const fr = document.getElementById('vil-pfrag');
   if (fr) { fr.value = (s.parcelFragments || []).join(', '); fr.placeholder = `vide = aucun · proposé : ${(d.proposedParcelFragments || []).join(', ')}`; }
   document.getElementById('vil-lp').value = s.longPressMs;
@@ -141,6 +143,7 @@ async function villageAdminSave() {
     body = {
       maxParcels: Number(document.getElementById('vil-maxp').value),
       parcelGrowth: Number(document.getElementById('vil-growth').value),
+      ...(document.getElementById('vil-pcoins') ? { parcelCoins: document.getElementById('vil-pcoins').value } : {}),
       ...(document.getElementById('vil-pfrag') ? { parcelFragments: document.getElementById('vil-pfrag').value } : {}),
       longPressMs: Number(document.getElementById('vil-lp').value),
       landRecipe: vilParseRecipe(document.getElementById('vil-land').value),
