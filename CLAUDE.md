@@ -111,6 +111,23 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
   (`replacesSoon` si une annonce Bientôt existait). Ne signaler comme blocage que les vrais blocages (exceptions
   ci-dessus, information indispensable manquante).
 
+## UX mobile-first et qualité visuelle (#139, règle permanente du propriétaire du 19/12/2026)
+
+Ergonomie **et** qualité visuelle font partie du « terminé », pas seulement le fonctionnement. Détails, critères
+U1–U12 et audit progressif : `docs/UX-MOBILE.md`.
+
+- **Mobile-first, espace écran prioritaire** : actions et informations essentielles visibles immédiatement (320, 390
+  et PC) ; **aucun long texte explicatif par défaut** — règles/aide derrière une icône ⓘ/?, un accordéon fermé ou un
+  écran dédié ; libellés courts, quotas compacts, pas d'écran-formulaire administratif.
+- **Conservés** : consentements nécessaires (confirmations), règles et contrôles serveur, accessibilité.
+- **Critères de recette de tout nouvel écran ou écran modifié** : cohérence graphique Dig, hiérarchie, contraste,
+  densité mobile, actions visibles, illustrations pertinentes via les API autorisées (#154), revue de **captures
+  réelles 320 / 390 / PC** (`test/e2e/ux-audit-screens-139.e2e.js` ou le parcours e2e du ticket). Le rapport du ticket
+  contient une section « Recette UX » (critères tenus / non tenus).
+- **Existant** : appliquer aux corrections #82 et #137 à leur reprise ; auditer progressivement les autres écrans
+  (inventaire dans `docs/UX-MOBILE.md` §5) et proposer des **corrections groupées** pour éviter que le propriétaire
+  répète les mêmes retours. Les P0 et urgences restent prioritaires : l'audit ne les bloque jamais.
+
 ## Skills GameDev Craft : usage ciblé (#148, GO du propriétaire du 18/12/2026)
 
 `.claude/skills/gamedev-craft-*` (9 fiches de méthode Markdown, MIT, commit upstream épinglé, aucune permission
