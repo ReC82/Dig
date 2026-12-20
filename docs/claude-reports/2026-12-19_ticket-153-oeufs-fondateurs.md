@@ -129,3 +129,82 @@ Aucune décision bloquante. Points ouverts (non bloquants) :
 
 - Moteur des talents après éclosion (dégâts + production), avec l'incubation publique (#135).
 - Canaux classement / VIP / événement : sans objet pour cette édition (20 = minage) ; disponibles pour les éditions suivantes.
+
+---
+
+## Session du 20/12/2026 — retour du propriétaire (capture 20/12 13:06)
+
+> « f_creatures encore visible via Avant-premières, sandbox vide. Vérifier état réel des œufs et retirer accès sandbox côté
+> joueur conformément #139, sans activer fonctionnalités non autorisées ni affecter inventaires réels. »
+
+### 1. État réel
+
+**Déployé en production (SHA d0c9462) — en attente de ta recette.** (Voir « Déploiement » ci-dessous pour les contrôles.)
+
+### 2. Accès bac à sable côté joueur — déjà retiré (#139, 91dd41d, 20/12 15:18)
+
+La session #139 a traité la même capture une heure plus tôt (commit 2279d4c, déployé 91dd41d) :
+bouton « 🧪 Aperçu » et fiche « f_creatures / bac à sable » supprimés du client (`public/js/previews.js` retiré),
+`GET /api/previews` renvoie une liste vide, `GET /api/previews/:key` → 404 ; décision unique
+`issue139-creatures-preview-off-2026-12-20` : drapeau `creatures` private [compte propriétaire] → **off**, listes vidées.
+Contrôlé ce jour sur les deux domaines : `/js/previews.js` → 404, la page d'accueil ne le référence plus.
+Rien n'est refait dans ce ticket. Panel admin des avant-premières et bacs à sable inchangés (admin seulement).
+
+### 3. État réel des œufs (base de production, lecture seule, 20/12 ~15:40)
+
+| Élément | Valeur |
+|---|---|
+| Édition fondatrice | `active`, plafond 20, palier 250 m, espèce Lithor publiée |
+| Quotas | minage 20 (émis **0**) ; classement / événement / VIP / admin 0 |
+| Drop réel | activé, diamant, 10 %, 1 par joueur, public « tous les inscrits » (réglé hors drapeau d'avant-première → **non affecté** par le OFF #139) |
+| Œufs réels / incubations / créatures | **0 / 0 / 0** — aucun inventaire réel touché |
+| Joueurs ayant enregistré une partie depuis l'ouverture (19/12 17:09) | **1** (compte propriétaire) — aucun diamant fini à la main depuis l'ouverture dans sa sauvegarde |
+| Vue joueur | onglet 🥚 Objets spéciaux toujours visible pour les inscrits (accès « découverte » `viewAccess`, indépendant du drapeau) ; incubation inaccessible (non autorisée) |
+
+### 4. Défaut trouvé et corrigé : le premier diamant fini à la main n'était jamais tiré
+
+En vérifiant l'état réel, le curseur du seul joueur actif montrait `last_mat_hand = NULL`. Cause : le client ne crée la
+clé `diamant` dans `handFinalByType` qu'au premier diamant fini à la main ; le serveur lisait alors `null`, enregistrait
+`null`, et à la sauvegarde suivante le passage `null → 1` donnait un delta de **0**. Le tout premier diamant éligible de
+chaque joueur (dans la saison) était donc perdu pour le tirage. Impact réel : aucun (aucun diamant éligible n'avait encore
+été cassé à la main), mais au S52 chaque joueur aurait perdu sa première chance.
+
+- `server/creatures.js` `_handOf` : table présente + matériau absent = **0** ; table absente (ancien client) ou valeur
+  invalide = `null` (rien n'est compté, prudence inchangée). Toujours borné par les diamants **validés par le serveur**
+  (badges) et par les blocs manuels validés au-delà du palier : aucun moyen d'obtenir plus de tirages qu'avant.
+- Test : `test/creatures-153.test.js` « premier diamant fini à la main compté… » (+ ancien client sans table : rien).
+- Changelog joueur : `server/content/changelog/2026-12-20-oeufs-premier-diamant.json` (fix, mineure, inscrits).
+- Bientôt : aucune annonce (l'annonce `oeufs-creatures` est déjà remplacée par la nouveauté du 19/12).
+
+### 5. Tests
+
+- Branche (= arbre de `develop` d0c9462) : `HOME=$(mktemp -d) npm test` **1788/1788**.
+- `node --test test/creatures-153.test.js` 9/9 ; `node scripts/check-player-changelog.js` : 79 entrées valides.
+- Release au SHA exact d0c9462 : `npm test` **1788/1788**.
+
+### Déploiement
+
+- `main` avancé 91dd41d → **d0c9462** (avance rapide), `scripts/deploy.sh` de la release : OK 20/12 16:05:50 Bruxelles.
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261220-160547-pre-deploy-d0c9462.sqlite`.
+- Copie de la base démarrée (port 3122) : santé ok, version d0c9462, empreintes des 6 tables joueurs identiques avant/après, quick_check ok.
+- Après déploiement : 2 domaines 200 + `/api/version` = `1.0.0+d0c9462` ; journal sans erreur ; `quick_check` ok ;
+  comptes de lignes identiques à la sauvegarde ; 0 œuf, drop toujours actif, drapeau `creatures` toujours `off` ;
+  navigateur 390×844 et 1280×900 : 0 erreur JS, aucun bouton 🧪 / « Avant-premières ».
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 91dd41d` + `sudo systemctl restart dig` (aucune migration).
+
+### 6. Test fonctionnel à faire par le propriétaire
+
+1. Sur téléphone, recharger Dig : aucun bouton 🧪 sur l'écran de minage ; Collection → 🎒 Inventaire → 🥚 Objets
+   spéciaux affiche la règle de la chasse avec « 20 / 20 » restants.
+2. Sous 250 m, casser **à la main** un diamant : à chaque diamant, 10 % de chance (une fenêtre « Œuf fossilisé
+   découvert ! » n° x / 20). Le **premier** diamant compte désormais.
+
+Classement : **Après lancement** (contenu bêta), urgent pour S52.
+
+### 7. Décisions demandées
+
+Aucune décision utilisateur nécessaire.
+
+### 8. API IA
+
+Aucun appel IA.
