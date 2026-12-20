@@ -17,7 +17,7 @@
 const VillageAssets = (() => {
   'use strict';
 
-  const ASSET_VERSION = '149-1';
+  const ASSET_VERSION = '136-forge-1';
   const BASE = 'assets/village/v1/';
   const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
   const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
@@ -35,6 +35,7 @@ const VillageAssets = (() => {
   /** Visuels de bâtiments : clé = kind (ou type) → { niveau: { file, fit } }. fit 'bottom' = posé en bas de l'emprise. */
   const BUILDINGS = {
     house: { 1: { file: 'house-1', fit: 'bottom' } },
+    forge: { 1: { file: 'forge-1', fit: 'bottom' } },   // #136 : emprise 3×3
   };
 
   const NATURE = {};

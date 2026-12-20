@@ -35,6 +35,31 @@ const VillageGrid = (() => {
     return out.sort((a, b) => a.py - b.py || a.px - b.px);
   }
 
+  /**
+   * Couronne d'une parcelle (#136, arbitrage du propriétaire du 19/12) : distance de Manhattan à la parcelle
+   * d'ORIGINE (ordinal 0 = premier terrain acheté, ancrage stable même si la maison est déplacée).
+   * Couronne 1 = les 4 voisines cardinales de l'origine ; couronne 2 = diagonales de l'origine et distance 2 en ligne.
+   */
+  function originOf(parcels, gridParcels) {
+    const o = (parcels || []).find(p => p.ordinal === 0);
+    return o ? { px: o.px, py: o.py } : firstParcel(gridParcels);
+  }
+  function ringOf(origin, px, py) { return Math.abs(px - origin.px) + Math.abs(py - origin.py); }
+
+  /**
+   * Parcelles voisines réparties selon la couronne maximale permise (`maxRing`, null = pas de limite) :
+   * `open` achetables, `locked` voisines mais au-delà de la couronne permise (avec leur couronne).
+   */
+  function splitByRing(parcels, gridParcels, maxRing) {
+    const origin = originOf(parcels, gridParcels);
+    const open = [], locked = [];
+    for (const p of adjacentParcels(parcels, gridParcels)) {
+      const ring = ringOf(origin, p.px, p.py);
+      if (maxRing == null || ring <= maxRing) open.push({ ...p, ring }); else locked.push({ ...p, ring });
+    }
+    return { origin, open, locked };
+  }
+
   function isAdjacent(parcels, px, py, gridParcels) {
     return adjacentParcels(parcels, gridParcels).some(p => p.px === px && p.py === py);
   }
@@ -121,7 +146,7 @@ const VillageGrid = (() => {
     return { ok: lines.every(l => l.missing === 0), lines, progress: prog };
   }
 
-  return { firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+  return { firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;

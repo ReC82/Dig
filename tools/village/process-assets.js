@@ -10,12 +10,12 @@
  *      rond, nul près des bords et dans les coins → toutes les variantes ont EXACTEMENT les mêmes bords que B : n'importe quelle
  *      combinaison de variantes voisines raccorde (« même fond initial commun »).
  *   3. Exports WebP 512 (zoom fort) et 128 (vue d'ensemble) dans public/assets/village/v1/.
- * Maison : recadrage sur la boîte alpha, posée en bas-centre d'une toile carrée transparente (l'emprise 4×4 reste celle
+ * Bâtiments (maison, forge #136… : chaque `file` de Assets.BUILDINGS) : recadrage sur la boîte alpha, posée en bas-centre d'une toile carrée transparente (l'emprise 4×4 reste celle
  * de la grille), exports WebP 768 et 256 (alpha conservé).
  * Contrôles : mosaïque 5×5 (répartition par coordonnées) et mesure des raccords (écart moyen au bord ÷ écart moyen
  * entre colonnes intérieures voisines ; ≈ 1 = raccord invisible).
  *
- * Usage : node tools/village/process-assets.js [--checks <dossier>]
+ * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings]
  */
 'use strict';
 
@@ -137,8 +137,8 @@ async function processTerrain(checksDir) {
   return report;
 }
 
-async function processHouse() {
-  const src = latest('house-1');
+async function processBuilding(id) {
+  const src = latest(id);
   const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   let x0 = info.width, y0 = info.height, x1 = -1, y1 = -1, transparent = 0;
   for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
@@ -148,7 +148,7 @@ async function processHouse() {
   }
   const tr = transparent / (info.width * info.height);
   const corners = [[0, 0], [info.width - 1, 0], [0, info.height - 1], [info.width - 1, info.height - 1]].map(([x, y]) => data[(y * info.width + x) * 4 + 3]);
-  if (tr < 0.15 || corners.some(a => a !== 0)) throw new Error(`maison : fond non transparent (transparent ${(tr * 100).toFixed(1)} %, coins ${corners})`);
+  if (tr < 0.15 || corners.some(a => a !== 0)) throw new Error(`${id} : fond non transparent (transparent ${(tr * 100).toFixed(1)} %, coins ${corners})`);
   // pixels totalement transparents : couleur remise à zéro (évite les franges au redimensionnement)
   for (let p = 0; p < info.width * info.height; p++) if (data[p * 4 + 3] === 0) data[p * 4] = data[p * 4 + 1] = data[p * 4 + 2] = 0;
   const w = x1 - x0 + 1, h = y1 - y0 + 1, side = Math.max(w, h);
@@ -159,7 +159,7 @@ async function processHouse() {
     .composite([{ input: crop, left: Math.round((side - w) / 2), top: side - h }]).png().toBuffer();
   const out = {};
   for (const size of Assets.BUILDING_SIZES) {
-    const file = path.join(OUT, `house-1-${size}.webp`);
+    const file = path.join(OUT, `${id}-${size}.webp`);
     await sharp(square).resize(size, size, { kernel: 'lanczos3' }).webp({ quality: 86, alphaQuality: 100, effort: 6 }).toFile(file);
     out[size] = fs.statSync(file).size;
   }
@@ -169,9 +169,11 @@ async function processHouse() {
 async function main() {
   const i = process.argv.indexOf('--checks');
   const checks = i > 0 ? process.argv[i + 1] : null;
-  const terrain = await processTerrain(checks);
-  const house = await processHouse();
-  console.log(JSON.stringify({ terrain, house }, null, 2));
+  // --buildings : seulement les bâtiments (les textures de sol déjà livrées ne sont pas réencodées)
+  const terrain = process.argv.includes('--buildings') ? null : await processTerrain(checks);
+  const buildings = {};
+  for (const set of Object.values(Assets.BUILDINGS)) for (const { file } of Object.values(set)) buildings[file] = await processBuilding(file);
+  console.log(JSON.stringify({ terrain, buildings }, null, 2));
 }
 
 if (require.main === module) main().catch(err => { console.error(err); process.exit(1); });

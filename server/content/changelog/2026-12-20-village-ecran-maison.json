@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-20-village-ecran-maison",
+  "ticket": 136,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏠",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Village : un écran de maison plus beau et plus clair",
+    "en": "Village: a nicer, clearer house screen",
+    "nl": "Dorp: een mooier en duidelijker huisscherm",
+    "es": "Aldea: una pantalla de la casa más bonita y clara"
+  },
+  "summaries": {
+    "fr": "Touche ta maison : tu vois maintenant son illustration, son niveau, tes parcelles et ce que débloquera le prochain niveau. Un seul bouton « ← Village » te ramène sur ta carte.",
+    "en": "Tap your house: you now see its picture, its level, your plots and what the next level will unlock. A single “← Village” button takes you back to your map.",
+    "nl": "Tik op je huis: je ziet nu de afbeelding, het niveau, je percelen en wat het volgende niveau ontgrendelt. Eén knop « ← Dorp » brengt je terug naar je kaart.",
+    "es": "Toca tu casa: ahora ves su ilustración, su nivel, tus parcelas y lo que desbloqueará el siguiente nivel. Un solo botón «← Aldea» te devuelve a tu mapa."
+  }
+}

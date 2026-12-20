@@ -50,7 +50,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -63,6 +63,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/build', village.build);
   action('/api/village/move', village.move);
   action('/api/village/upgrade', village.upgrade);
+  action('/api/village/forge', village.forgeUpgrade);   // #136 : branche de Forge (améliorations permanentes de pioche)
 
   app.get('/api/admin/village', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

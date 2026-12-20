@@ -19,7 +19,9 @@ const HudSheets = (() => {
   const isTrophy = b => !!(b && b.source && b.source.trophy);
   /** Statut Pionnier de l'Early Access (#119) : +0,5 dégât par coup manuel, ligne à part (jamais « collection »). */
   const isPioneer = b => !!(b && b.source && b.source.pioneer);
-  const isSouvenir = b => !isTrophy(b) && !isPioneer(b);
+  /** Forge du village (#136) : +N dégâts par coup manuel sur le matériau d'une branche, ligne à part. */
+  const isForge = b => !!(b && b.source && b.source.forge);
+  const isSouvenir = b => !isTrophy(b) && !isPioneer(b) && !isForge(b);
 
   /** Part d'une famille de bonus (souvenirs ou trophées) pour un effet, contre ce bloc, maintenant. */
   function _group(list, kind, block, nowMs, safeKey) {
@@ -54,10 +56,11 @@ const HudSheets = (() => {
     const souvenirs = _group(list.filter(isSouvenir), 'damage_flat', block, nowMs, 'damage');
     const trophies = _group(list.filter(isTrophy), 'damage_flat', block, nowMs, 'damage');
     const pioneer = _group(list.filter(isPioneer), 'damage_flat', block, nowMs, 'damage');
-    const raw = GameState.normAmount(souvenirs.value + trophies.value + pioneer.value);
+    const forge = _group(list.filter(isForge), 'damage_flat', block, nowMs, 'damage');
+    const raw = GameState.normAmount(souvenirs.value + trophies.value + pioneer.value + forge.value);
     const applied = GameState.normAmount(full - base);
     // Part « collection » (souvenirs + trophées) du gain appliqué : le bonus Pionnier a sa propre ligne
-    const collApplied = GameState.normAmount(Math.max(0, applied - pioneer.value));
+    const collApplied = GameState.normAmount(Math.max(0, applied - pioneer.value - forge.value));
     let charges = null;
     let blunt = false;
     if (PickaxeCharges.isActive()) {
@@ -79,7 +82,7 @@ const HudSheets = (() => {
     return {
       level, effLevel, suspended, maxLevel: Upgrades.DEFS.find(d => d.id === 'pickaxe')?.maxLevel ?? null,
       levelDamage: effLevel, relicFlat, relics,
-      base, souvenirs, trophies, pioneer, raw, applied, collApplied, capped: raw > applied + EPS,
+      base, souvenirs, trophies, pioneer, forge, raw, applied, collApplied, capped: raw > applied + EPS,
       full, total: blunt ? 1 : full, blunt, charges,
       hpReduction: GameState.relicBonuses?.hpReduction ?? 0,
       autodig: Upgrades.getAutoDigDamage(),
@@ -197,6 +200,9 @@ const HudSheets = (() => {
       if (src.pioneer) {
         icon = '🌟';
         name = t('hud.p_pioneer');
+      } else if (src.forge) {
+        icon = '🔨';
+        name = t('hud.p_forge');
       } else if (src.trophy) {
         const tr = trophies[src.trophy];
         icon = (tr && tr.icon) || '🏆';
@@ -224,7 +230,7 @@ const HudSheets = (() => {
       else if (Object.keys(s).length) cond.push(MicroBonus.describeSchedule(s, L));
       return {
         icon, image, month, name: name || t('hud.souvenir'), from, value: b.value, kind: b.kind,
-        family: src.trophy ? 'trophy' : (src.pioneer ? 'pioneer' : 'souvenir'),
+        family: src.trophy ? 'trophy' : (src.pioneer ? 'pioneer' : (src.forge ? 'forge' : 'souvenir')),
         active: fits && st.code === 'active',
         cond: cond.join(' · '),
         why: !fits ? 'block' : (st.code === 'active' ? '' : 'time'),
@@ -267,6 +273,7 @@ const HudSheets = (() => {
     if (m.relicFlat > 0) chips.push(`<span class="hud-chip">${esc(t('hud.p_chip_relics'))} +${num(m.relicFlat)}</span>`);
     if (m.collApplied > 0) chips.push(`<span class="hud-chip hud-chip-gold">✨ ${esc(t('hud.p_chip_coll'))} +${num(m.collApplied)}</span>`);
     if (m.pioneer.value > 0) chips.push(`<span class="hud-chip hud-chip-pioneer">🌟 ${esc(t('hud.p_chip_pioneer'))} +${num(m.pioneer.value)}</span>`);
+    if (m.forge && m.forge.value > 0) chips.push(`<span class="hud-chip">🔨 ${esc(t('hud.p_chip_forge'))} +${num(m.forge.value)}</span>`);
     const unit = m.blockName ? t('hud.p_hero_block', { block: m.blockName }) : t('hud.p_hero');
     const hero = `<div class="hud-hero"><p class="hud-hero-lv">⛏ ${esc(t('hud.p_hero_lv', { n: m.level }))}${m.maxLevel ? ` ${muted(`/ ${esc(m.maxLevel)}`)}` : ''}</p>`
       + `<p class="hud-hero-dmg"><b class="hud-dmg">${num(m.total)}</b> <span>${esc(unit)}</span></p>`
@@ -286,6 +293,7 @@ const HudSheets = (() => {
     d.push(row(esc(t('hud.p_base_total')), num(m.base), 'hud-row-sum'));
     if (m.souvenirs.owned || m.trophies.owned) d.push(row(`✨ ${esc(t('hud.p_coll_active'))}`, `+${num(m.collApplied)}`));
     if (m.pioneer.owned) d.push(row(`🌟 ${esc(t('hud.p_pioneer'))}`, `+${num(m.pioneer.value)}`, '', ['pioneer', esc(t('hud.p_pioneer_help'))]));
+    if (m.forge && m.forge.owned) d.push(row(`🔨 ${esc(t('hud.p_forge'))}`, `+${num(m.forge.value)}`, '', ['forge', esc(t('hud.p_forge_help'))]));
     const totalLbl = m.blockName ? t('hud.p_total_block', { block: m.blockName }) : t('hud.p_total');
     d.push(row(`<b>${esc(totalLbl)}</b>`, `<b class="hud-dmg">${num(m.total)}</b>`, 'hud-row-total'));
     let dmg = `<ul class="hud-rows">${d.join('')}</ul>`;
@@ -430,7 +438,7 @@ const HudSheets = (() => {
       dmgSteps.push({ order: 2, key: 'relic', group: 'base', op: '+', unit: 'dmg', value: r.value, name: r.name, icon: r.icon, image: def?.image || null, level: r.level, active: true });
     }
     const flat = _sources('damage_flat', type, nowMs);
-    const fam = { souvenir: 3, trophy: 4, pioneer: 5 };
+    const fam = { souvenir: 3, trophy: 4, pioneer: 5, forge: 6 };
     for (const it of flat) dmgSteps.push({ order: fam[it.family], key: it.family, group: 'flat', op: '+', unit: 'dmg', ...it });
     dmgSteps.sort((a, b) => a.order - b.order);
     const blunt = p.blunt;

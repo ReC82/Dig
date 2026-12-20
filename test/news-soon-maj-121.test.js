@@ -26,7 +26,7 @@ news.init();
 const conn = () => db.getDb();
 
 const KEYS = ['cartes-collection', 'boutique-ressources', 'runes', 'bombes-specialisees', 'oeufs-creatures', 'village-evolutions'];
-const NEW = news.SOON_DECISIONS.filter(d => d.soonKey);
+const NEW = news.SOON_DECISIONS.filter(d => d.soonKey && d.id.startsWith('issue121-'));   // les 6 annonces du 17/12 (d'autres tickets en ajoutent ensuite)
 const T4 = s => ({ fr: s, en: s, nl: s, es: s });
 const entry = (key, extra = {}) => ({ key, kind: 'feature', importance: 'minor', titles: T4('Nouveau : essai'), summaries: T4('Essai.'), ...extra });
 const writeDir = (name, entries) => {
@@ -38,7 +38,7 @@ const writeDir = (name, entries) => {
 
 test('6 annonces du propriétaire (17/12) : clés, 4 langues, aucune date, montant ni spoiler', () => {
   assert.deepStrictEqual(NEW.map(d => d.soonKey), KEYS);
-  assert.deepStrictEqual(news.soonKeys(), KEYS);
+  assert.deepStrictEqual(news.soonKeys().slice(0, KEYS.length), KEYS);
   for (const d of NEW) {
     assert.strictEqual(d.item.category, 'soon');
     assert.ok(d.item.sortOrder >= 10, 'après les anciennes annonces');
