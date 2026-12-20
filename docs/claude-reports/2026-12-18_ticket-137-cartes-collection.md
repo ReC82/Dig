@@ -2,6 +2,129 @@
 
 Lien : https://github.com/ReC82/Dig/issues/137
 
+## 20/12/2026 — corrections de la recette mobile du propriétaire (19/12)
+
+### 1. État réel
+
+**Déployé en production (SHA `8d7bb24`) — en attente de recette.** Branche `feature/137-cartes-collection` (`bf375b6`), intégrée dans `develop` (`8d7bb24`).
+
+Trois commentaires du propriétaire du 19/12 (13:02, 13:18, 13:20) : « validation partielle », GO pour corriger la pastille de
+l'onglet Échanges, polir la fiche-carte et compacter l'écran Échanges. Tout est traité dans ce ticket, sans changement
+d'économie, d'échanges (règles et limites serveur inchangées), de drops ni de bonus, sans aucun coût IA.
+
+### 2. Résultat visible
+
+**Onglet 🔄 Échanges (Collection)**
+- La pastille rouge de notification est **hors flux** (coin haut droit de l'onglet) : l'icône et le libellé ne bougent
+  plus, avec ou sans notification (mesuré : 0 px d'écart à 1280, 390 et 320 px).
+- 320 px : les cinq onglets tiennent sur une ligne de libellés, « Échanges » n'est plus coupé au milieu du mot.
+
+**Fiche-carte d'un souvenir (ex. Pull de Noël)**
+- **✕ fixé en haut** et **barre d'actions fixée en bas** (zone sûre du téléphone) : « 🔄 Échanger un double » et
+  « Fermer » sont visibles **dès l'ouverture, sans défiler**, et restent visibles en défilant. Focus initial sur ✕.
+- **Recto** : visuel, effets, quantité. **Histoire**, **provenance** et « Ce jour-là / Pourquoi cet objet ? » sont des
+  sections **repliées par défaut** sous la carte (contenu conservé à l'identique).
+- **Date** : « ⛏️ Trouvable en minant jusqu'au 1 janvier » (ou « Plus trouvable depuis le … ») au lieu de l'ambigu
+  « Jusqu'au 1 janvier » ; les effets affichent « ♾️ Effet permanent ».
+- Texte obsolète corrigé : « Les doubles seront échangeables à l'ouverture des échanges » devient, quand les échanges sont
+  ouverts, « Tes doubles s'échangent dans l'onglet 🔄 Échanges ; … » (l'ancien texte reste seulement si les échanges sont
+  fermés au compte).
+- **Audit Grotte Chauvet ↔ Pull de Noël** : la correspondance est exacte (base de production = fichier
+  `server/content/event-lore/noel_2026.json`, objet `noel26_18_pull_qui_gratte`, date éditoriale 18/12 = découverte de la
+  grotte Chauvet le 18/12/1994). Les explications de Noël sont des **faits historiques du jour**, pas l'histoire de l'objet :
+  c'était le titre « Pourquoi cet objet ? » qui créait l'incohérence. Pour cet événement seulement (`"loreKind": "day"`),
+  le titre devient « 📅 Ce jour-là dans l'histoire » (FR/EN/NL/ES). Aucune histoire inventée ni modifiée ; Novembre garde
+  « Pourquoi cet objet ? » (ses faits expliquent bien les objets).
+
+**Grille des souvenirs / collection**
+- Cases de **même hauteur**, icône, nom et rareté **alignés** d'une case à l'autre ; noms jamais tronqués.
+- **Raccourci 🔄** dans le coin d'une case qui a un double libre (échanges ouverts) : ouvre 🔄 Échanges avec la carte
+  **présélectionnée**. Rien n'est proposé ni confirmé automatiquement.
+
+**Écran Échanges**
+- Plus de paragraphe d'introduction ni de compteurs longs dans le flux : **quotas courts** « 1/5 auj. · 0/3 en attente »
+  (intitulé accessible complet) + bouton **ℹ️** qui ouvre les règles et limites à la demande.
+- **Carte choisie** (depuis la fiche ou la grille) affichée en tête, contour cyan, avec « ✕ Retirer » et « ‹ Collection »
+  (retour sur la même carte de la grille). Sélection **conservée** entre Offres / Privé / Reçues / Envoyées.
+- Offres : filtre **« Contre ma carte (n) »** actif d'office (offres qui demandent ce double) ; « ＋ Publier une offre » et
+  une proposition privée démarrent avec ce double déjà coché (✓ visible).
+- Privé : la liste « Mes doubles » sert de sélection (toucher = choisir / retirer).
+
+### 3. Fichiers
+
+`public/js/main.js` (fiche-carte, raccourci grille, présélection, retour), `public/js/trades.js` (en-tête compact, ℹ️,
+carte choisie, filtre), `public/js/digCard.js` (« Effet permanent »), `public/js/i18n.js` (textes FR/EN/NL/ES),
+`public/index.html` (✕ et barre d'actions de la fiche), `public/css/digCard.css`, `public/css/trades.css`,
+`server/monthlyEvents.js` (`loreKindOf`, champ `lore.kind`), `server/content/event-lore/noel_2026.json` (`loreKind`),
+`server/content/changelog/2026-12-20-cartes-echanges-raccourci.json`, tests `test/collection-cards-137.test.js` (+4),
+`test/e2e/collection-cards-137.e2e.js` (parcours 320/390/1280, 4 langues).
+
+### 4. Tests
+
+- `npm test` complet sur la release `8d7bb24`, **sans fichier de clé IA** (`HOME` temporaire) : **1 763 / 1 763**.
+  (Passage précédent sur la branche : 1 762/1 763, seul échec = pilote italien à 99,6 % → 6 clés italiennes ajoutées à la
+  main dans `i18n/it.json`, sans IA, puis `node tools/i18n/cli.js build it` ; test i18n 13/13.)
+- `test/collection-cards-137.test.js` : 14/14 (4 nouveaux : explication « fait du jour » et mapping, disponibilité ≠ effet
+  permanent et textes des 4 langues, structure de la fiche (✕, barre d'actions, sections repliées), pastille hors flux,
+  raccourci, présélection sans écriture).
+- Parcours Chromium (serveur de test, données simulées) `test/e2e/collection-cards-137.e2e.js` : **126 / 126** à
+  1280×900, 390×844 et 320×640 — action et ✕ visibles sans défiler et après défilement, sections repliées, focus initial
+  sur ✕, disponibilité / effet permanent, note des doubles, présélection visible + filtre « Contre ma carte » + ℹ️,
+  publication préremplie, sélection conservée, retour sur la carte, **aucun POST automatique**, grille de même hauteur avec
+  icônes et raretés alignées, raccourci seulement sur un double libre, pastille : 0 px de déplacement du libellé,
+  EN/NL/ES sans débordement, ancienne fiche si drapeau OFF, aucune erreur console.
+- `node scripts/check-player-changelog.js` : 75 entrées valides.
+- GitHub Actions sur `8d7bb24` : `develop` **success** (https://github.com/ReC82/Dig/actions/runs/50572018403), `main`
+  **success** (https://github.com/ReC82/Dig/actions/runs/50572040704). Version servie : `1.0.0+8d7bb24`.
+
+### 5. Déploiement
+
+- Copie de la base de production démarrée avec la release (port 3122) : `/health` ok, `/api/version` = `1.0.0+8d7bb24`,
+  empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** ;
+  copie supprimée.
+- `main` avancé en avance rapide `c1e5fc6 → 8d7bb24` ; `scripts/deploy.sh` (de la release) : sauvegarde vérifiée
+  `~/backups/dig/dig-20261220-034551-pre-deploy-8d7bb24.sqlite`, pas de `npm ci` (lock inchangé), santé + version OK.
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200 et `1.0.0+8d7bb24` ; journal sans erreur ;
+  `pragma quick_check` = ok ; empreintes joueurs identiques à la sauvegarde pré-déploiement.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep c1e5fc6` + `sudo systemctl restart dig` (aucune migration, aucune
+  donnée touchée). Aucun drapeau modifié (`collection_cards` reste public) ; aucune annonce Bientôt concernée (amélioration
+  d'une fonctionnalité déjà livrée).
+- Changelog joueur : `server/content/changelog/2026-12-20-cartes-echanges-raccourci.json` (feature, minor, inscrits,
+  écran Collection).
+
+### 6. Test fonctionnel à faire par le propriétaire (téléphone, puis PC)
+
+1. Collection → 🔄 Échanges avec une notification non lue : la pastille rouge est dans le coin, l'icône et le mot
+   « Échanges » sont à la même hauteur que les autres onglets.
+2. Collection → 🎉 Événements → toucher **Pull de Noël qui gratte** (ou un souvenir en double) : ✕ en haut, « Échanger un
+   double » + « Fermer » en bas **sans défiler** ; « ⛏️ Trouvable en minant jusqu'au … » sous la carte, « ♾️ Effet
+   permanent » dans les effets ; « 📜 Histoire de l'objet », « 🧭 Provenance » et « 📅 Ce jour-là dans l'histoire » repliés.
+3. Toucher « Échanger un double » : l'écran Échanges s'ouvre avec la carte choisie en tête (contour cyan), filtre « Contre
+   ma carte » ; ℹ️ ouvre les règles ; « ‹ Collection » ramène sur la carte. Aucune proposition n'est envoyée sans ton clic.
+4. Sur la grille, le petit 🔄 d'un double fait la même chose. Cases de même hauteur, noms entiers.
+5. Refaire 2–3 en EN/NL/ES et à 320 px si possible.
+
+Classement : **Après lancement** (polish UX d'une fonctionnalité active, aucun risque de données).
+
+### 7. Choix techniques faits seul
+
+- Titre « Ce jour-là dans l'histoire » piloté par un champ de fichier (`"loreKind": "day"`) lu au démarrage, sans
+  migration de base ; aucune donnée d'explication modifiée.
+- Barre d'actions et ✕ en `position: sticky` dans la fiche (pas de nouvelle fenêtre) ; repli des sections en `<details>`
+  natifs (clavier, lecteurs d'écran) ; focus gardé dans la fiche (✕, résumés, actions, lien de source).
+- Raccourci de grille = bouton voisin de la case (jamais imbriqué dans le bouton de la case).
+- Présélection = « Tu donnes » par défaut ; jamais de requête d'écriture déclenchée par la présélection (vérifié en test).
+
+### 8. Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire.
+
+### 9. Reste à faire
+
+Rien pour ce retour. Hors périmètre (signalé) : les libellés des onglets de Collection à 390 px restent sur deux lignes
+pour « Événements » / « Inventaire » (césure existante, alignement conservé).
+
+
 ## 18/12/2026 — livraison
 
 ### 1. État réel
