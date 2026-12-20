@@ -4,7 +4,7 @@ Lien : https://github.com/ReC82/Dig/issues/136 · branche `feature/136-mon-villa
 
 ## 0. État réel au 20/12/2026 (section 14 en premier)
 
-**20/12 après-midi (section 15) — prix des extensions** : retour du propriétaire (« ~12 000 pièces beaucoup trop bon marché »). Barème des extensions rendu **réglable par rang** dans le panel (pièces par extension, en plus des fragments par extension), simulation des profils et de la bêta réelle, **aucune valeur activée** (rapport de simulation d'abord, comme demandé). Prix en jeu inchangés tant que le propriétaire n'a pas fixé les valeurs.
+**20/12 après-midi (section 15) — Déployé en production (SHA `8db4d7e`, 20/12 14:28 Bruxelles) — en attente des décisions de prix.** Prix des extensions : retour du propriétaire (« ~12 000 pièces beaucoup trop bon marché »). Barème des extensions rendu **réglable par rang** dans le panel (pièces par extension, en plus des fragments par extension), simulation des profils et de la bêta réelle, **aucune valeur activée** (rapport de simulation d'abord, comme demandé). Prix en jeu inchangés tant que le propriétaire n'a pas fixé les valeurs.
 
 **20/12 (section 14) — **Déployé en production (SHA `c1e5fc6`, 20/12 02:38 Bruxelles) — en attente de recette.**** Écran de bâtiment refait (vraie image #149, niveau visible, sections, un seul retour) **actif pour tous les inscrits** ; règle des couronnes (maison niv. 1 → 4 cardinales, niv. 2 → couronne 2) et moteur complet de la **Forge** (branches Pierre/Charbon, +N dégâts manuels) **déployés INACTIFS** en attendant l'arbitrage des coûts ; visuel IA de la Forge généré.
 
@@ -503,12 +503,20 @@ Recettes : E1 50 000 🪙 + 75 mat. · E2 100 000 🪙 + 113 mat. · E3 200�
 
 ### 15.6 Vérifications, déploiement
 - `npm test` complet **1787/1787** dans le worktree, sans clé IA (`HOME` temporaire) ; nouveau test « pièces par extension » dans `test/village-forge-136.test.js` (liste par rang, refus des valeurs invalides, parcelles acquises et solde inchangés au changement de barème, débit exact, dernière valeur répétée, matériaux inchangés, retour au barème actuel quand la liste est vidée).
-- Déploiement : voir 15.8.
 
 ### 15.7 Choix techniques faits seul
 - Liste explicite par rang plutôt qu'une nouvelle formule : c'est le format de la proposition du propriétaire, lisible dans le panel, et la même mécanique que les fragments (dernière valeur répétée).
 - Pas d'activation, même partielle : « rapport simulations avant activation des valeurs » et exception économie de la politique bêta (#139). Aucun compte n'étant en train de s'agrandir (un seul village réel), attendre ne coûte rien.
 - La règle des couronnes reste liée à l'activation des niveaux de la maison (inchangé) : l'activer sans prix fixé pour la maison niv. 2 bloquerait tout le monde à 4 extensions.
+
+### 15.8 Déploiement et test
+- develop `8db4d7e` (merge ; commit `620705c` sur `feature/136-mon-village`). `npm test` **1787/1787** sur le SHA exact (release, sans clé IA).
+- Copie de la base de production démarrée (port 3122) : santé + `1.0.0+8db4d7e` ; empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, `village_parcels`, `village_buildings`, `village_settings`, `inventory_stock` **identiques** ; colonne `parcel_coins` ajoutée, vide.
+- **Déployé** `8db4d7e` le 20/12 à 14:28 par `scripts/deploy.sh` de la release ; sauvegarde vérifiée `~/backups/dig/dig-20261220-142811-pre-deploy-8db4d7e.sqlite` ; dig.lodygames.com et dig.lodylands.com → 200 et `1.0.0+8db4d7e` ; `quick_check` ok ; journal sans erreur ; empreintes identiques à la sauvegarde ; réglages pièces/fragments par extension vides en production.
+- GitHub Actions : develop `8db4d7e` ✅ https://github.com/ReC82/Dig/actions/runs/50631225181 ; main `8db4d7e` ✅ https://github.com/ReC82/Dig/actions/runs/50631265546.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 0a62368` + redémarrage (colonne ajoutée seulement, ignorée par l'ancien code).
+- **Test à faire (panel)** : Admin → Village → Réglages : un champ « Pièces par extension » vide, avec la proposition en grisé ; « Fragments par extension » propose `0, 0, 1, 1, 2, 3, 4, 5`. En jeu : rien ne change (prochaine extension toujours au prix actuel). Pour essayer : saisir une liste, enregistrer → la fiche « Agrandir » d'un village affiche le nouveau prix ; vider le champ → retour au barème actuel.
+- Classement : **Après lancement**.
 
 ### 15.9 Décisions demandées au propriétaire
 1. **Prix des extensions 1–8** : (a) variante recommandée 50 k / 100 k / 200 k / 400 k / 1,25 M / 2 M / 3 M / 5 M ; (b) ta proposition telle quelle 100 k → 5 M ; (c) autres valeurs. Fragments 0/0/1/1/2/3/4/5 dans tous les cas ?
@@ -517,3 +525,6 @@ Recettes : E1 50 000 🪙 + 75 mat. · E2 100 000 🪙 + 113 mat. · E3 200�
 4. Coordination #129 : si les coûts des améliorations sont multipliés, revoir la couronne 2 à la baisse dans la même décision (recommandé).
 
 Dès ta réponse, une session applique les valeurs une seule fois (décision `admin_config_decisions`), avec changelog joueur ; tu peux aussi les saisir toi-même dans le panel (champ « Pièces par extension »).
+
+### 15.10 Reste à faire
+- Appliquer les prix choisis (décision unique + changelog joueur), avec la règle des couronnes et la maison niv. 2 si tu l'ouvres en même temps ; Forge et fragments : questions de la section 14.8 toujours ouvertes.
