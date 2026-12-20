@@ -48,6 +48,7 @@ const DigTrades = (() => {
       e_peer_not_eligible: 'Ce joueur ne peut pas encore échanger.', e_not_eligible: 'Tu ne peux pas encore échanger.', e_peer_closed: 'Ce joueur n\'a pas accès aux échanges.',
       e_duplicate_pending: 'Cette proposition attend déjà sa réponse.', e_trades_stopped: 'Les échanges sont suspendus pour le moment.', e_offer_gone: 'Le double proposé n\'est plus disponible : échange annulé, rien n\'est perdu.',
       t_offers: 'Offres', info: 'ℹ️ Règles et limites', f_all: 'Toutes ({n})', f_compatible: 'Compatibles ({n})', f_missing: 'Nouvelles pour moi ({n})', offers_none: 'Aucune offre ici pour l\'instant. Publie la tienne !', offers_publish: '＋ Publier une offre', pub_title: 'Nouvelle offre publique', pub_choose_want: 'Choisis la carte que tu cherches', pub_show_owned: 'Voir aussi les cartes que j\'ai', pub_no_want: 'Aucune autre carte en circulation pour l\'instant.', pub_summary: 'Tu offres {g} à tous les joueurs contre {r}. Ton double est réservé jusqu\'à ce qu\'un joueur accepte ({h} h au plus).', pub_send: 'Publier l\'offre', pub_done: 'Offre publiée : tous les joueurs éligibles la voient.', offer_by: 'Offre de {p}', public_line: 'Offre publique : tu donnes {g} contre {r}.', badge_new: '✨ Nouveau pour toi', badge_ok: '✅ Tu as le double demandé', take: 'Échanger', confirm_take: 'Échange avec {p} : tu donnes {r}, tu reçois {g}. Définitif.', confirm_yes: 'Confirmer l\'échange', sug_title: 'Partenaires suggérés', sug_line: '{a} carte(s) nouvelle(s) pour toi · {b} pour l\'autre', sug_none: 'Aucun partenaire suggéré pour l\'instant.', or_search: 'Ou cherche un pseudo :', why_not_eligible: 'pas encore éligible', why_no_doubles: 'aucun double', e_self_trade: 'C\'est ta propre offre.', e_same_type: 'Choisis une carte différente.', e_no_trade: 'Offre introuvable.',
+      sel_title: 'Carte choisie', sel_clear: '✕ Retirer', sel_clear_aria: 'Retirer la carte choisie', back: '‹ Collection', back_aria: 'Retour à la collection', f_sel: 'Contre ma carte ({n})', sel_none: 'Aucune offre ne demande cette carte pour l\'instant : publie la tienne ou choisis un joueur dans « Privé ».', quota: '{d}/{m} auj. · {p}/{q} en attente', quota_aria: 'Aujourd\'hui : {d} échanges sur {m} · {p} propositions en attente sur {q}', info_aria: 'Règles et limites des échanges', pick_mine: 'Touche un double pour le choisir.',
     },
     en: {
       intro: 'Trade your monthly souvenir duplicates with other players: 1 for 1, everyone always keeps at least one copy. A duplicate doesn\'t double the bonus; a souvenir that\'s NEW to you brings you its bonus.',
@@ -84,6 +85,7 @@ const DigTrades = (() => {
       e_peer_not_eligible: 'This player can\'t trade yet.', e_not_eligible: 'You can\'t trade yet.', e_peer_closed: 'This player has no access to trades.',
       e_duplicate_pending: 'This offer is already waiting for an answer.', e_trades_stopped: 'Trades are paused for now.', e_offer_gone: 'The offered duplicate is no longer available: trade cancelled, nothing is lost.',
       t_offers: 'Offers', info: 'ℹ️ Rules and limits', f_all: 'All ({n})', f_compatible: 'Compatible ({n})', f_missing: 'New for me ({n})', offers_none: 'No offer here yet. Post your own!', offers_publish: '＋ Post an offer', pub_title: 'New public offer', pub_choose_want: 'Choose the card you\'re looking for', pub_show_owned: 'Also show cards I have', pub_no_want: 'No other card in circulation yet.', pub_summary: 'You offer {g} to all players for {r}. Your duplicate is reserved until a player accepts ({h} h max).', pub_send: 'Post the offer', pub_done: 'Offer posted: all eligible players can see it.', offer_by: 'Offer from {p}', public_line: 'Public offer: you give {g} for {r}.', badge_new: '✨ New for you', badge_ok: '✅ You have the wanted duplicate', take: 'Trade', confirm_take: 'Trade with {p}: you give {r}, you get {g}. Final.', confirm_yes: 'Confirm the trade', sug_title: 'Suggested partners', sug_line: '{a} card(s) new for you · {b} for them', sug_none: 'No suggested partner yet.', or_search: 'Or search a name:', why_not_eligible: 'not eligible yet', why_no_doubles: 'no duplicates', e_self_trade: 'This is your own offer.', e_same_type: 'Choose a different card.', e_no_trade: 'Offer not found.',
+      sel_title: 'Chosen card', sel_clear: '✕ Remove', sel_clear_aria: 'Remove the chosen card', back: '‹ Collection', back_aria: 'Back to the collection', f_sel: 'For my card ({n})', sel_none: 'No offer asks for this card yet: post your own or pick a player in "Private".', quota: '{d}/{m} today · {p}/{q} waiting', quota_aria: 'Today: {d} trades out of {m} · {p} offers waiting out of {q}', info_aria: 'Trading rules and limits', pick_mine: 'Tap a duplicate to choose it.',
     },
     nl: {
       intro: 'Ruil je dubbele souvenirs van de maand met andere spelers: 1 tegen 1, iedereen houdt altijd minstens één exemplaar. Een dubbel verdubbelt de bonus niet; een souvenir dat NIEUW is voor jou geeft je zijn bonus.',
@@ -120,6 +122,7 @@ const DigTrades = (() => {
       e_peer_not_eligible: 'Deze speler kan nog niet ruilen.', e_not_eligible: 'Je kunt nog niet ruilen.', e_peer_closed: 'Deze speler heeft geen toegang tot ruilen.',
       e_duplicate_pending: 'Dit voorstel wacht al op een antwoord.', e_trades_stopped: 'Ruilen is tijdelijk gepauzeerd.', e_offer_gone: 'Het aangeboden dubbel is niet meer beschikbaar: ruil geannuleerd, niets verloren.',
       t_offers: 'Aanbod', info: 'ℹ️ Regels en limieten', f_all: 'Alle ({n})', f_compatible: 'Passend ({n})', f_missing: 'Nieuw voor mij ({n})', offers_none: 'Hier nog geen aanbod. Plaats het jouwe!', offers_publish: '＋ Aanbod plaatsen', pub_title: 'Nieuw openbaar aanbod', pub_choose_want: 'Kies de kaart die je zoekt', pub_show_owned: 'Toon ook kaarten die ik heb', pub_no_want: 'Nog geen andere kaart in omloop.', pub_summary: 'Je biedt {g} aan alle spelers aan voor {r}. Je dubbel is gereserveerd tot een speler aanvaardt (max. {h} u).', pub_send: 'Aanbod plaatsen', pub_done: 'Aanbod geplaatst: alle spelers die mogen ruilen zien het.', offer_by: 'Aanbod van {p}', public_line: 'Openbaar aanbod: jij geeft {g} voor {r}.', badge_new: '✨ Nieuw voor jou', badge_ok: '✅ Je hebt het gevraagde dubbel', take: 'Ruilen', confirm_take: 'Ruil met {p}: jij geeft {r}, jij krijgt {g}. Definitief.', confirm_yes: 'Ruil bevestigen', sug_title: 'Voorgestelde partners', sug_line: '{a} kaart(en) nieuw voor jou · {b} voor de ander', sug_none: 'Nog geen voorgestelde partner.', or_search: 'Of zoek een naam:', why_not_eligible: 'nog niet toegelaten', why_no_doubles: 'geen dubbels', e_self_trade: 'Dit is je eigen aanbod.', e_same_type: 'Kies een andere kaart.', e_no_trade: 'Aanbod niet gevonden.',
+      sel_title: 'Gekozen kaart', sel_clear: '✕ Weghalen', sel_clear_aria: 'Gekozen kaart weghalen', back: '‹ Collectie', back_aria: 'Terug naar de collectie', f_sel: 'Voor mijn kaart ({n})', sel_none: 'Nog geen aanbod vraagt deze kaart: plaats het jouwe of kies een speler in "Privé".', quota: '{d}/{m} vandaag · {p}/{q} wachtend', quota_aria: 'Vandaag: {d} ruilen van {m} · {p} voorstellen wachtend van {q}', info_aria: 'Regels en limieten van het ruilen', pick_mine: 'Tik op een dubbel om het te kiezen.',
     },
     es: {
       intro: 'Intercambia tus recuerdos repetidos del mes con otros jugadores: 1 por 1, cada uno conserva siempre al menos un ejemplar. Un repetido no duplica el bonus; un recuerdo NUEVO para ti te da su bonus.',
@@ -156,6 +159,7 @@ const DigTrades = (() => {
       e_peer_not_eligible: 'Este jugador aún no puede intercambiar.', e_not_eligible: 'Aún no puedes intercambiar.', e_peer_closed: 'Este jugador no tiene acceso a los intercambios.',
       e_duplicate_pending: 'Esta propuesta ya espera respuesta.', e_trades_stopped: 'Los intercambios están en pausa por ahora.', e_offer_gone: 'El repetido ofrecido ya no está disponible: intercambio cancelado, no se pierde nada.',
       t_offers: 'Ofertas', info: 'ℹ️ Reglas y límites', f_all: 'Todas ({n})', f_compatible: 'Compatibles ({n})', f_missing: 'Nuevas para mí ({n})', offers_none: 'Aún no hay ofertas aquí. ¡Publica la tuya!', offers_publish: '＋ Publicar una oferta', pub_title: 'Nueva oferta pública', pub_choose_want: 'Elige la carta que buscas', pub_show_owned: 'Ver también las cartas que tengo', pub_no_want: 'Aún no hay otra carta en circulación.', pub_summary: 'Ofreces {g} a todos los jugadores a cambio de {r}. Tu repetido queda reservado hasta que un jugador acepte ({h} h como máximo).', pub_send: 'Publicar la oferta', pub_done: 'Oferta publicada: todos los jugadores que pueden intercambiar la ven.', offer_by: 'Oferta de {p}', public_line: 'Oferta pública: das {g} a cambio de {r}.', badge_new: '✨ Nuevo para ti', badge_ok: '✅ Tienes el repetido pedido', take: 'Intercambiar', confirm_take: 'Intercambio con {p}: das {r}, recibes {g}. Definitivo.', confirm_yes: 'Confirmar el intercambio', sug_title: 'Compañeros sugeridos', sug_line: '{a} carta(s) nueva(s) para ti · {b} para el otro', sug_none: 'Aún no hay compañeros sugeridos.', or_search: 'O busca un nombre:', why_not_eligible: 'aún no puede', why_no_doubles: 'sin repetidos', e_self_trade: 'Es tu propia oferta.', e_same_type: 'Elige una carta diferente.', e_no_trade: 'Oferta no encontrada.',
+      sel_title: 'Carta elegida', sel_clear: '✕ Quitar', sel_clear_aria: 'Quitar la carta elegida', back: '‹ Colección', back_aria: 'Volver a la colección', f_sel: 'Por mi carta ({n})', sel_none: 'Ninguna oferta pide esta carta por ahora: publica la tuya o elige un jugador en «Privado».', quota: '{d}/{m} hoy · {p}/{q} pendientes', quota_aria: 'Hoy: {d} intercambios de {m} · {p} propuestas pendientes de {q}', info_aria: 'Reglas y límites de los intercambios', pick_mine: 'Toca un repetido para elegirlo.',
     },
   };
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
@@ -223,6 +227,35 @@ const DigTrades = (() => {
   let pub = null;                 // publication en cours : { give, want, showOwned, requestId, msg }
   let confirmId = null;           // offre dont la confirmation est ouverte
   let sug = null;                 // partenaires suggérés (onglet Privé)
+  // Carte choisie (#137, recette du 19/12) : présélectionnée depuis la fiche ou la grille de la Collection, conservée entre
+  // les sous-onglets ; sert de « Tu donnes » par défaut (offre publique, proposition privée) — jamais envoyée sans confirmation
+  let sel = null;                 // clé eventId/itemId
+  let onBack = null;              // retour vers la Collection (fourni par le jeu avec une présélection)
+  let infoOpen = false;           // règles et limites, ouvertes à la demande (ℹ️)
+
+  /** Mon double choisi, s'il est encore échangeable (sinon aucune sélection). */
+  const selCard = () => (sel && data ? data.myCards.find(c => keyOf(c) === sel && c.tradeable > 0) || null : null);
+  function _selBar() {
+    const c = selCard();
+    if (!c && !onBack) return null;
+    const bar = el('div', 'trd-selbar');
+    bar.setAttribute('role', 'status');
+    if (c) {
+      bar.appendChild(el('span', 'trd-selbar-label', tr('sel_title')));
+      const card = _card(c, [tr('tradeable', { n: c.tradeable })]);
+      card.classList.add('is-selected');
+      bar.appendChild(card);
+      const x = el('button', 'mon-chip trd-sel-clear', tr('sel_clear')); x.type = 'button'; x.setAttribute('aria-label', tr('sel_clear_aria'));
+      x.addEventListener('click', () => { sel = null; if (ofFilter === 'sel') ofFilter = 'all'; _draw(); });
+      bar.appendChild(x);
+    }
+    if (onBack) {
+      const b = el('button', 'mon-chip trd-back', tr('back')); b.type = 'button'; b.setAttribute('aria-label', tr('back_aria'));
+      b.addEventListener('click', () => { const f = onBack; f(); });
+      bar.appendChild(b);
+    }
+    return bar;
+  }
 
   async function _call(method, url, body) {
     try { return await api(method, url, body); } catch (_) { return { ok: false, status: 0, data: null }; }
@@ -262,9 +295,19 @@ const DigTrades = (() => {
     const box = el('section', 'trd-section');
     box.appendChild(el('h4', 'trd-h', tr('my_doubles')));
     if (!data.myCards.length) { box.appendChild(el('p', 'mon-note muted', tr('no_doubles'))); return box; }
-    const ul = el('div', 'trd-grid');
-    for (const c of data.myCards) ul.appendChild(_card(c, [`${tr('qty', { n: c.qty })} · ${tr('tradeable', { n: c.tradeable })}${c.reserved ? ` · ${tr('reserved', { n: c.reserved })}` : ''}`]));
-    box.appendChild(ul);
+    const meta = c => [`${tr('qty', { n: c.qty })} · ${tr('tradeable', { n: c.tradeable })}${c.reserved ? ` · ${tr('reserved', { n: c.reserved })}` : ''}`];
+    if (!data.eligibility.ok) {   // pas encore éligible : liste simple
+      const ul = el('div', 'trd-grid');
+      for (const c of data.myCards) ul.appendChild(_card(c, meta(c)));
+      box.appendChild(ul);
+      return box;
+    }
+    // Sélection d'abord (#137, 19/12) : toucher un double le choisit (ou le retire) ; état visible (contour + coche)
+    box.appendChild(el('p', 'mon-note muted', tr('pick_mine')));
+    const free = data.myCards.filter(c => c.tradeable > 0);
+    const locked = data.myCards.filter(c => !(c.tradeable > 0));
+    box.appendChild(_picker(free, sel, c => { sel = sel === keyOf(c) ? null : keyOf(c); if (form) { form.give = selCard(); form.requestId = null; } _draw(); }, tr('my_doubles'), meta));
+    if (locked.length) { const ul = el('div', 'trd-grid'); for (const c of locked) ul.appendChild(_card(c, meta(c))); box.appendChild(ul); }
     return box;
   }
 
@@ -362,21 +405,26 @@ const DigTrades = (() => {
     if (pub) { box.appendChild(_pubBox()); return box; }
     if (canPublish) {
       const b = el('button', 'btn btn-primary trd-publish', tr('offers_publish')); b.type = 'button';
-      b.addEventListener('click', () => { pub = { give: null, want: null, showOwned: false, requestId: null, msg: null }; flash = null; _draw(); });
+      b.addEventListener('click', () => { pub = { give: selCard(), want: null, showOwned: false, requestId: null, msg: null }; flash = null; _draw(); });
       box.appendChild(b);
     }
     const C = offers.counts || {};
     const chips = el('div', 'mon-chips trd-filters');
     chips.setAttribute('role', 'group');
-    for (const [k, key, n] of [['all', 'f_all', C.all], ['compatible', 'f_compatible', C.compatible], ['missing', 'f_missing', C.missing]]) {
+    const sc = selCard();
+    if (!sc && ofFilter === 'sel') ofFilter = 'all';
+    const forSel = o => !!sc && keyOf(o.want) === keyOf(sc);   // offres qui demandent MA carte choisie
+    const filters = [['all', 'f_all', C.all], ['compatible', 'f_compatible', C.compatible], ['missing', 'f_missing', C.missing]];
+    if (sc) filters.unshift(['sel', 'f_sel', offers.offers.filter(forSel).length]);
+    for (const [k, key, n] of filters) {
       const c = el('button', 'mon-chip', tr(key, { n: n || 0 })); c.type = 'button';
       c.setAttribute('aria-pressed', String(ofFilter === k)); c.dataset.trdFilter = k;
       c.addEventListener('click', () => { ofFilter = k; confirmId = null; _draw(); });
       chips.appendChild(c);
     }
     box.appendChild(chips);
-    const rows = offers.offers.filter(o => ofFilter === 'all' || (ofFilter === 'compatible' ? o.compatible : o.newForMe));
-    if (!rows.length) { box.appendChild(el('p', 'mon-note muted', tr('offers_none'))); return box; }
+    const rows = offers.offers.filter(o => ofFilter === 'all' || (ofFilter === 'sel' ? forSel(o) : ofFilter === 'compatible' ? o.compatible : o.newForMe));
+    if (!rows.length) { box.appendChild(el('p', 'mon-note muted', tr(ofFilter === 'sel' ? 'sel_none' : 'offers_none'))); return box; }
     const ul = el('ul', 'trd-list');
     for (const o of rows) ul.appendChild(_offerRow(o));
     box.appendChild(ul);
@@ -434,7 +482,7 @@ const DigTrades = (() => {
     box.appendChild(el('h4', 'trd-h', tr('pub_title')));
     const mine = data.myCards.filter(c => c.tradeable > 0);
     box.appendChild(el('p', 'mon-note', tr('choose_give')));
-    box.appendChild(_picker(mine, pub.give && keyOf(pub.give), c => { pub.give = c; pub.requestId = null; if (pub.want && keyOf(pub.want) === keyOf(c)) pub.want = null; _draw(); },
+    box.appendChild(_picker(mine, pub.give && keyOf(pub.give), c => { pub.give = c; sel = keyOf(c); pub.requestId = null; if (pub.want && keyOf(pub.want) === keyOf(c)) pub.want = null; _draw(); },
       tr('choose_give'), c => [tr('tradeable', { n: c.tradeable })]));
     box.appendChild(el('p', 'mon-note', tr('pub_choose_want')));
     const all = (offers.wantable || []).filter(c => !pub.give || keyOf(c) !== keyOf(pub.give));
@@ -475,7 +523,7 @@ const DigTrades = (() => {
   async function _openPlayer(username) {
     const r = await _call('GET', `/api/souvenirs/trades/players/${encodeURIComponent(username)}`);
     if (!r.ok) { flash = _err(r); _draw(); return; }
-    form = { player: r.data.username, canTrade: r.data.canTrade, cards: r.data.cards, give: null, get: null, requestId: null, msg: null };
+    form = { player: r.data.username, canTrade: r.data.canTrade, cards: r.data.cards, give: selCard(), get: null, requestId: null, msg: null };
     _draw();
   }
 
@@ -486,12 +534,12 @@ const DigTrades = (() => {
       box.appendChild(el('p', 'mon-note muted', tr('no_their', { p: form.player })));
     } else {
       box.appendChild(el('p', 'mon-note', tr('choose_get')));
-      box.appendChild(_picker(form.cards, form.get && keyOf(form.get), c => { form.get = c; form.requestId = null; _draw(); }, tr('choose_get'),
+      box.appendChild(_picker(form.cards, form.get && keyOf(form.get), c => { form.get = c; if (form.give && keyOf(form.give) === keyOf(c)) form.give = null; form.requestId = null; _draw(); }, tr('choose_get'),
         c => [c.iHave ? tr('you_have', { n: c.iHave }) : `✨ ${tr('new_for_you')}`]));
       const mine = data.myCards.filter(c => c.tradeable > 0 && (!form.get || keyOf(c) !== keyOf(form.get)));
       box.appendChild(el('p', 'mon-note', tr('choose_give')));
       if (!mine.length) box.appendChild(el('p', 'mon-note muted', tr('no_doubles')));
-      else box.appendChild(_picker(mine, form.give && keyOf(form.give), c => { form.give = c; form.requestId = null; _draw(); }, tr('choose_give'),
+      else box.appendChild(_picker(mine, form.give && keyOf(form.give), c => { form.give = c; sel = keyOf(c); form.requestId = null; _draw(); }, tr('choose_give'),
         c => [tr('tradeable', { n: c.tradeable })]));
     }
     if (form.give && form.get && typeof DigCard !== 'undefined' && DigCard.isEnabled()) box.appendChild(_preview(form.give, form.get));
@@ -618,19 +666,31 @@ const DigTrades = (() => {
     if (!data) { host.appendChild(el('p', 'mon-note', tr('loading'))); return; }
     const wrap = el('div', 'mon-pane trd-pane');
     if (!data.access.public) wrap.appendChild(el('p', 'previews-badge', tr('pilot')));
-    // Mobile compact (#93, 19/12) : règles et limites à la demande, conditions manquantes toujours visibles
+    // Mobile compact (#93 + #137, 19/12) : aucun paragraphe d'introduction dans le flux ; quotas courts près des onglets,
+    // règles et limites complètes derrière ℹ️ ; conditions manquantes toujours visibles ; carte choisie en tête
     const L = data.limits;
-    const info = el('details', 'trd-info');
-    info.appendChild(el('summary', null, tr('info')));
-    info.appendChild(el('p', 'mon-note muted', tr('intro')));
-    info.appendChild(el('p', 'mon-note muted', tr('limits', { d: L.done24h, m: L.dailyMax, p: L.pendingSent, q: L.maxPending })));
-    wrap.appendChild(info);
+    const head = el('div', 'trd-head');
+    const q = el('span', 'trd-quota', tr('quota', { d: L.done24h, m: L.dailyMax, p: L.pendingSent, q: L.maxPending }));
+    q.setAttribute('aria-label', tr('quota_aria', { d: L.done24h, m: L.dailyMax, p: L.pendingSent, q: L.maxPending }));
+    const ib = el('button', 'trd-info-btn', 'ℹ️'); ib.type = 'button';
+    ib.setAttribute('aria-label', tr('info_aria')); ib.title = tr('info_aria');
+    ib.setAttribute('aria-expanded', String(infoOpen)); ib.setAttribute('aria-controls', 'trd-rules');
+    ib.addEventListener('click', () => { infoOpen = !infoOpen; _draw(); document.querySelector('.trd-info-btn')?.focus(); });
+    head.append(q, ib);
+    wrap.appendChild(head);
+    if (infoOpen) {
+      const rules = el('div', 'trd-rules'); rules.id = 'trd-rules';
+      rules.appendChild(el('p', 'mon-note muted', tr('intro')));
+      rules.appendChild(el('p', 'mon-note muted', tr('limits', { d: L.done24h, m: L.dailyMax, p: L.pendingSent, q: L.maxPending })));
+      wrap.appendChild(rules);
+    }
     const eb = _eligBox(); if (eb) wrap.appendChild(eb);
+    const sb = _selBar(); if (sb) wrap.appendChild(sb);
     wrap.appendChild(_tabs());
     if (flash) wrap.appendChild(el('p', 'mon-msg', flash));
     if (tab === 'offers') wrap.appendChild(_offersPane());
     else if (tab === 'new') {
-      wrap.appendChild(_myDoubles());
+      if (!form) wrap.appendChild(_myDoubles());   // proposition ouverte : le choix du double est dans le formulaire
       if (data.eligibility.ok && data.myCards.some(c => c.tradeable > 0)) wrap.appendChild(form ? _formBox() : _searchBox());
     } else if (tab === 'in') wrap.appendChild(_list(t => t.status === 'pending' && !t.mine, 'none_in'));
     else if (tab === 'out') wrap.appendChild(_list(t => t.status === 'pending' && t.mine, 'none_out'));
@@ -660,16 +720,21 @@ const DigTrades = (() => {
       if (data.notices.some(n => n.kind === 'accepted' || n.kind === 'rolled_back') && onChange) { try { onChange(); } catch (_) {} }
     }
     // Première ouverture : une proposition reçue attend → onglet « Reçues »
-    if (firstLoad && host && tab === 'offers' && !pub && data.trades.some(t => t.status === 'pending' && !t.mine)) tab = 'in';
+    if (firstLoad && host && tab === 'offers' && !pub && !sel && data.trades.some(t => t.status === 'pending' && !t.mine)) tab = 'in';
+    if (firstLoad && sel && !selCard()) sel = null;   // double plus libre (réservé, échangé) : aucune sélection fantôme
+    if (firstLoad && selCard()) ofFilter = 'sel';
     firstLoad = false;
     _draw();
     return data;
   }
 
   /** Dessine l'onglet Échanges dans `holder`. */
-  function render(holder, apiFn) {
+  function render(holder, apiFn, opts = {}) {
     api = apiFn || api; host = holder; data = null; flash = null; form = null; ctr = null; busy = false; firstLoad = true; tab = 'offers';
-    offers = null; pub = null; confirmId = null; sug = null; ofFilter = 'all';
+    offers = null; pub = null; confirmId = null; sug = null; ofFilter = 'all'; infoOpen = false;
+    const pre = opts && opts.preselect;
+    sel = pre && pre.eventId && pre.itemId ? `${pre.eventId}/${pre.itemId}` : null;
+    onBack = opts && typeof opts.onBack === 'function' ? opts.onBack : null;
     _draw();
     return load().then(d => { if (d) { _loadOffers(); _loadSug(); } return d; });
   }
@@ -696,7 +761,7 @@ const DigTrades = (() => {
     if (r.data.notices.some(n => n.kind === 'accepted' || n.kind === 'rolled_back') && onChange) { try { onChange(); } catch (_) {} }
     return r.data.notices.length;
   }
-  function detach() { if (host) host.textContent = ''; host = null; form = null; ctr = null; pub = null; confirmId = null; clearTimeout(search.timer); }
+  function detach() { if (host) host.textContent = ''; host = null; form = null; ctr = null; pub = null; confirmId = null; sel = null; onBack = null; clearTimeout(search.timer); }
   function setOnChange(fn) { onChange = typeof fn === 'function' ? fn : null; }
   const isOpen = () => !!(host && host.isConnected);
 

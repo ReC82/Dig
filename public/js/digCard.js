@@ -19,7 +19,7 @@
   const TXT = {
     fr: {
       kind_weekly: 'Objet de la semaine', kind_monthly: 'Souvenir du mois', kind_archive: 'Objet de collection',
-      no: 'N° {n}/{t}', no_short: 'N° {n}', effects: 'Effets en jeu', permanent: 'Permanent', unknown_back: 'Carte à découvrir',
+      no: 'N° {n}/{t}', no_short: 'N° {n}', effects: 'Effets en jeu', permanent: 'Effet permanent', unknown_back: 'Carte à découvrir',
       owned: 'Possédé ×{n}', doubles: '{n} double(s) échangeable(s)', unique: 'Un seul exemplaire par joueur',
       st_active: 'Actif', st_inactive: 'Inactif', st_ended: 'Terminé', st_upcoming: 'À venir', st_suspended: 'Suspendu',
       suspended: 'Les bonus des souvenirs sont suspendus pour le moment : rien ne s\'applique tant qu\'ils ne sont pas rétablis.',
@@ -27,7 +27,7 @@
     },
     en: {
       kind_weekly: 'Item of the week', kind_monthly: 'Souvenir of the month', kind_archive: 'Collection item',
-      no: 'No. {n}/{t}', no_short: 'No. {n}', effects: 'In-game effects', permanent: 'Permanent', unknown_back: 'Card to discover',
+      no: 'No. {n}/{t}', no_short: 'No. {n}', effects: 'In-game effects', permanent: 'Permanent effect', unknown_back: 'Card to discover',
       owned: 'Owned ×{n}', doubles: '{n} tradeable duplicate(s)', unique: 'One copy per player',
       st_active: 'Active', st_inactive: 'Inactive', st_ended: 'Ended', st_upcoming: 'Upcoming', st_suspended: 'Suspended',
       suspended: 'Souvenir bonuses are paused for now: nothing applies until they are back.',
@@ -35,7 +35,7 @@
     },
     nl: {
       kind_weekly: 'Voorwerp van de week', kind_monthly: 'Souvenir van de maand', kind_archive: 'Verzamelvoorwerp',
-      no: 'Nr. {n}/{t}', no_short: 'Nr. {n}', effects: 'Effecten in het spel', permanent: 'Permanent', unknown_back: 'Kaart om te ontdekken',
+      no: 'Nr. {n}/{t}', no_short: 'Nr. {n}', effects: 'Effecten in het spel', permanent: 'Blijvend effect', unknown_back: 'Kaart om te ontdekken',
       owned: 'In bezit ×{n}', doubles: '{n} ruilbare dubbele(n)', unique: 'Eén exemplaar per speler',
       st_active: 'Actief', st_inactive: 'Inactief', st_ended: 'Beëindigd', st_upcoming: 'Binnenkort', st_suspended: 'Gepauzeerd',
       suspended: 'De bonussen van souvenirs zijn voorlopig gepauzeerd: niets telt mee tot ze terug zijn.',
@@ -43,7 +43,7 @@
     },
     es: {
       kind_weekly: 'Objeto de la semana', kind_monthly: 'Recuerdo del mes', kind_archive: 'Objeto de colección',
-      no: 'N.º {n}/{t}', no_short: 'N.º {n}', effects: 'Efectos en el juego', permanent: 'Permanente', unknown_back: 'Carta por descubrir',
+      no: 'N.º {n}/{t}', no_short: 'N.º {n}', effects: 'Efectos en el juego', permanent: 'Efecto permanente', unknown_back: 'Carta por descubrir',
       owned: 'Tienes ×{n}', doubles: '{n} repetido(s) intercambiable(s)', unique: 'Un solo ejemplar por jugador',
       st_active: 'Activo', st_inactive: 'Inactivo', st_ended: 'Terminado', st_upcoming: 'Próximamente', st_suspended: 'En pausa',
       suspended: 'Los bonus de los recuerdos están en pausa por ahora: no se aplica nada hasta que vuelvan.',
@@ -51,7 +51,7 @@
     },
     it: {
       kind_weekly: 'Oggetto della settimana', kind_monthly: 'Ricordo del mese', kind_archive: 'Oggetto da collezione',
-      no: 'N. {n}/{t}', no_short: 'N. {n}', effects: 'Effetti in gioco', permanent: 'Permanente', unknown_back: 'Carta da scoprire',
+      no: 'N. {n}/{t}', no_short: 'N. {n}', effects: 'Effetti in gioco', permanent: 'Effetto permanente', unknown_back: 'Carta da scoprire',
       owned: 'Posseduto ×{n}', doubles: '{n} doppione/i scambiabile/i', unique: 'Un solo esemplare per giocatore',
       st_active: 'Attivo', st_inactive: 'Inattivo', st_ended: 'Terminato', st_upcoming: 'In arrivo', st_suspended: 'Sospeso',
       suspended: 'I bonus dei ricordi sono sospesi per ora: nulla si applica finché non tornano.',

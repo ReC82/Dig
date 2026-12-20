@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-20-cartes-echanges-raccourci",
+  "ticket": 137,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔄",
+  "link": "collection",
+  "audience": "registered",
+  "titles": {
+    "fr": "Cartes plus claires et échange d'un double en un geste",
+    "en": "Clearer cards and trading a duplicate in one tap",
+    "nl": "Duidelijkere kaarten en een dubbel ruilen in één tik",
+    "es": "Cartas más claras e intercambio de un repetido en un toque"
+  },
+  "summaries": {
+    "fr": "Sur une carte, le bouton « Échanger un double » est visible tout de suite et la date indique jusqu'à quand le souvenir se trouve en minant, à part de ses effets permanents. Le petit 🔄 sur un double de la grille ouvre les Échanges avec cette carte déjà choisie.",
+    "en": "On a card, the \"Trade a duplicate\" button is visible right away, and the date shows until when the souvenir can be mined, separate from its permanent effects. The small 🔄 on a duplicate in the grid opens Trades with that card already chosen.",
+    "nl": "Op een kaart zie je de knop \"Een dubbele ruilen\" meteen, en de datum toont tot wanneer het souvenir te vinden is bij het graven, los van zijn blijvende effecten. Het kleine 🔄 op een dubbel in het rooster opent Ruilen met die kaart al gekozen.",
+    "es": "En una carta, el botón «Intercambiar un repetido» se ve enseguida y la fecha indica hasta cuándo se puede encontrar el recuerdo minando, aparte de sus efectos permanentes. El pequeño 🔄 sobre un repetido de la cuadrícula abre los Intercambios con esa carta ya elegida."
+  }
+}

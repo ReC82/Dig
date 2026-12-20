@@ -840,6 +840,27 @@ function _publicLore(l) {
   return { explains: l.explains, historicDate: l.historicDate, sourceUrl: l.sourceUrl, sourceTitle: l.sourceTitle };
 }
 
+/**
+ * Nature des explications d'un événement (#137, 20/12) : `"loreKind": "day"` dans `server/content/event-lore/<f>.json` =
+ * fait historique DU JOUR (refDate), sans lien avec l'objet lui-même (Noël sous la mine) → titre joueur « Ce jour-là dans
+ * l'histoire » au lieu de « Pourquoi cet objet ? ». Lu une fois ; aucun fichier ou valeur inconnue → rien (titre habituel).
+ */
+let _loreKinds = null;
+function loreKindOf(eventId, dir = LORE_DIR) {
+  if (!_loreKinds) {
+    _loreKinds = new Map();
+    try {
+      for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) {
+        try {
+          const raw = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+          if (raw && typeof raw.eventId === 'string' && raw.loreKind === 'day') _loreKinds.set(raw.eventId, 'day');
+        } catch (_) { /* fichier illisible : signalé par importLore */ }
+      }
+    } catch (_) { /* dossier absent */ }
+  }
+  return _loreKinds.get(String(eventId)) || null;
+}
+
 /** Points de préparation des explications (admin) : objets sans explication vérifiée. */
 function loreReadiness(ev, lore = getLore(ev.id)) {
   const pub = published(ev);
@@ -1045,7 +1066,8 @@ function publicView(userId = null, nowMs = Date.now()) {
     // Image PUBLIÉE seulement (#65) : celle du brouillon n'est jamais montrée au joueur ; sinon l'emoji.
     // « Pourquoi cet objet ? » (#86) : seulement après découverte, et seulement vérifiée.
     if (!loreOf.has(ev.id)) loreOf.set(ev.id, getLore(ev.id));
-    const lore = _publicLore(loreOf.get(ev.id)[it.id]);
+    const pl = _publicLore(loreOf.get(ev.id)[it.id]);
+    const lore = pl && loreKindOf(ev.id) ? { ...pl, kind: loreKindOf(ev.id) } : pl;
     const q = inv[`${ev.id}/${it.id}`];
     return { id: it.id, found: true, foundAt: at, icon: it.icon, image: it.publishedImage, names: it.names, descs: it.descs, rarity: it.rarity, ...(lore ? { lore } : {}),
       ...(retired ? { retired: true } : {}), ...(no ? { no } : {}),
@@ -1667,7 +1689,7 @@ module.exports = {
   activeFor, processSave, pendingDiscoveries, ackDiscoveries, MAX_PENDING_DISCOVERIES, publicView, categoryShare, simulate, stats, holidays, proposeCalendar, createTestEvent, importPrepared,
   startAiDraft, getAiJob, listAiJobs, adminView, MAX_BLOCKS_PER_SAVE,
   imageState, publishImages, setItemImage, studioKey, ID_RE,
-  normalizeLore, safeSourceUrl, getLore, setItemLore, loreReadiness, importLore,
+  normalizeLore, safeSourceUrl, getLore, setItemLore, loreReadiness, importLore, loreKindOf,
   addProposal, updateProposal, removeProposal, publishProposals, unpublishProposals, proposalBlocking, setItemTarget, contentChecks, importProposals,
   monthBounds, monthOf, isFullMonth, frRange, monthStatus, preparation, transitionPreview, publicActiveAt, applyOwnerDecisions, OWNER_DECISIONS,
 };
