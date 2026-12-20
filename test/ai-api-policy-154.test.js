@@ -7,9 +7,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 const ab = require('../tools/icons/ai-budget');
 const oa = require('../tools/icons/openai-images');
 const ROOT = path.join(__dirname, '..');
@@ -57,7 +57,7 @@ test('crédits épuisés : pause des appels, puis un essai permis ; un succès l
 });
 
 test('client OpenAI : un refus insufficient_quota est marqué, sans la clé', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-154-'));
+  const dir = makeTmpDir('dig-154-');
   try {
     const key = path.join(dir, 'key.env');
     fs.writeFileSync(key, 'OPENAI_API_KEY=sk-test-0123456789abcdef\n', { mode: 0o600 });
