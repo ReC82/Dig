@@ -132,6 +132,21 @@ test('drop ciblé : seul un diamant naturel fini à la main et validé ≥ 250 m
   assert.throws(() => conn().prepare('DELETE FROM creature_eggs WHERE uuid = ?').run(f.uuid), /jamais supprimé/);
 });
 
+test('premier diamant fini à la main compté même si la table du client ne contenait pas encore le diamant (constat 20/12)', () => {
+  const u = newUser();
+  const raw = (manual, depth, byType, dValid, rand) => { setManual(u, manual, depth); setValid(u, 'diamant', dValid);
+    return creatures.processSave(u, { seasonStats: { handFinalBlocks: manual, handFinalByType: byType }, rand }); };
+  assert.strictEqual(raw(100, 300, { pierre: 4 }, 0, () => 0), null, 'premier passage : curseur posé (diamant absent = 0)');
+  assert.strictEqual(conn().prepare('SELECT last_mat_hand FROM creature_cursors WHERE user_id = ?').get(u).last_mat_hand, 0);
+  const f = raw(110, 310, { pierre: 4, diamant: 1 }, 1, () => 0);
+  assert.ok(f, 'le tout premier diamant fini à la main et validé est éligible');
+  // Ancien client sans table : rien n'est compté
+  const o = newUser();
+  setManual(o, 100, 300); setValid(o, 'diamant', 0); creatures.processSave(o, { seasonStats: { handFinalBlocks: 100 }, rand: () => 0 });
+  setManual(o, 110, 310); setValid(o, 'diamant', 1);
+  assert.strictEqual(creatures.processSave(o, { seasonStats: { handFinalBlocks: 110 }, rand: () => 0 }), null);
+});
+
 test('quota atomique : 20 œufs au plus, le 21e joueur ne trouve rien ; matériau changé = nouveau point de départ', () => {
   let found = conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND edition_id = 'fondatrice'").get().n;
   const users = [];
