@@ -1097,11 +1097,17 @@ function _validatedOf(userId, materialId) {
   try { return Math.max(0, conn().prepare('SELECT value FROM badge_player_stats WHERE user_id = ? AND stat = ?').get(userId, `blocks:${materialId}`)?.value ?? 0); }
   catch (_) { return 0; }
 }
-/** Compteur client par matériau (blocs NATURELS finis d'un coup manuel, ni rune ni bombe) → entier ≥ 0, ou null. */
+/**
+ * Compteur client par matériau (blocs NATURELS finis d'un coup manuel, ni rune ni bombe) → entier ≥ 0, ou null.
+ * Table présente mais matériau absent = 0 (aucun bloc de ce matériau fini à la main cette saison) : sans cela le curseur
+ * restait à null et le PREMIER diamant fini à la main n'était jamais compté (#153, constat du 20/12). Table absente
+ * (ancien client) ou valeur invalide → null (rien n'est compté, prudence).
+ */
 function _handOf(seasonStats, materialId) {
   const m = seasonStats?.handFinalByType;
   if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
-  return _count(m[materialId]);
+  const v = m[materialId];
+  return v === undefined ? 0 : _count(v);
 }
 
 /**

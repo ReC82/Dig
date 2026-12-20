@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-20-oeufs-premier-diamant",
+  "ticket": 153,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🥚",
+  "link": "dig",
+  "audience": "registered",
+  "titles": {
+    "fr": "Œufs fossilisés : ton premier diamant compte",
+    "en": "Fossil eggs: your first diamond counts",
+    "nl": "Fossiele eieren: je eerste diamant telt",
+    "es": "Huevos fósiles: tu primer diamante cuenta"
+  },
+  "summaries": {
+    "fr": "Le problème du tout premier diamant cassé à la main dans la saison, qui ne participait pas à la chasse aux œufs, est corrigé. Chaque diamant cassé à la main sous 250 m te donne maintenant sa chance.",
+    "en": "The very first diamond you broke by hand in a season no longer gets skipped by the egg hunt. Every diamond broken by hand below 250 m now gives you a chance.",
+    "nl": "Het probleem dat je allereerste met de hand gebroken diamant van het seizoen niet meedeed aan de eierjacht, is opgelost. Elke met de hand gebroken diamant onder 250 m geeft je nu een kans.",
+    "es": "Corregido el problema del primer diamante roto a mano en la temporada, que no participaba en la caza de huevos. Cada diamante roto a mano por debajo de 250 m te da ahora una oportunidad."
+  }
+}
