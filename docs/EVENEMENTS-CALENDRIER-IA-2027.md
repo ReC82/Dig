@@ -3,6 +3,8 @@
 > Réponse à la [proposition du propriétaire du 04/12/2026](https://github.com/ReC82/Dig/issues/56#issuecomment-7415328976).
 > **Document de cadrage uniquement** : aucun appel IA, aucune génération, aucune donnée modifiée.
 > Rien ne sera construit ni dépensé avant l'accord écrit du propriétaire sur le **budget**, le **plafond** et l'**étendue** (questions en fin de document).
+>
+> **Mise à jour #154 (19/12/2026)** : la question du budget IA est remplacée par la politique permanente (`docs/AI-API-POLICY.md` : appels autorisés pour une tâche approuvée, dans les crédits disponibles, avec garde-fou mensuel). Le chantier 2027 attend toujours son GO d'étendue et de publication.
 
 ## 1. Règles retenues (rappel des décisions du propriétaire)
 

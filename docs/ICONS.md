@@ -40,7 +40,7 @@ node tools/icons/generate.js pierre --count 3             # 1 à 3 propositions
 ```
 
 - **Prompt maître versionné :** `tools/icons/prompt-master.md`. Fiches des matériaux : `tools/icons/materials.json`.
-- **Configuration OpenAI propre à Dig :** `~/.config/dig/openai.env` (mode 600). La clé est lue sur place depuis le fichier indiqué, jamais copiée ni affichée. Le budget est plafonné localement.
+- **Configuration OpenAI propre à Dig :** `~/.config/dig/openai.env` (mode 600). La clé est lue sur place depuis le fichier indiqué, jamais copiée ni affichée. Budget (politique #154, `docs/AI-API-POLICY.md`) : plafond par lot (`DIG_IMAGE_BUDGET_USD`, journal `icons-<matériau>.jsonl`), garde-fou mensuel local de tout Dig (`DIG_AI_MONTHLY_GUARD_USD`, 20 USD par défaut) et arrêt sur crédits épuisés ; bilan : `node tools/icons/ai-usage.js`.
 - **Journal des coûts :** `~/.local/state/dig-icons/ledger.jsonl`.
 - **Sorties :** `art/icons/v1/candidates/<id>/`. On y trouve :
   - l'image brute ;
@@ -97,6 +97,6 @@ Onglet **🎨 Icônes** du panel admin : toutes les icônes du jeu au même endr
 - **Appliquer au brouillon** : l'image est placée dans le **brouillon** du catalogue de blocs ou de collections. **Rien ne change pour les joueurs avant la publication** dans l'onglet 🧱 Blocs ou 📿 Collections. Les pictogrammes d'interface sont stockés mais leur application en jeu relève de #41.
 - **Retour arrière** : « Revenir à l'emoji d'origine », « Revenir à l'icône d'avant » (historique), ou « Revenir à vN » dans le catalogue.
 - **Stockage et provenance** : tables en **ajout seul** `icon_studio_assets` (WebP 256 + prompt, version de gabarit, modèle, référence, contrôles, coût, empreinte du maître 1024), `icon_studio_events` (historique), `icon_studio_calls` (journal des appels). Tables modifiables : `icon_studio_briefs`, `icon_studio_settings` (plafond). Images servies sous `/media/icons/<sha>.webp` (immuables), sauvegardées avec la base.
-- **Budget** : plafond **global** de `~/.config/dig/openai.env` (journal partagé `ledger.jsonl`, source `admin-icons`) **et** limite propre à l'atelier, réglable dans ⚙ Config → Budget IA (vide = global seul ; ne peut que réduire le global ; jamais relevée automatiquement). Plafond atteint : le panel explique quoi modifier. Quota : 40 images / 24 h. Limitation de débit des actions : 60 / 15 min par IP (`RATE_ICONS_MAX`).
+- **Budget** : depuis la décision du 03/11, le panel n'applique plus le plafond de `~/.config/dig/openai.env` ; sa seule limite est celle de ⚙ Config → Budget IA, **désactivée par défaut** et réglée par l'admin (journal partagé `ledger.jsonl`, source `admin-icons` ; ces dépenses comptent dans le garde-fou mensuel des outils hors ligne, #154). Plafond atteint : le panel explique quoi modifier. Quota : 40 images / 24 h. Limitation de débit des actions : 60 / 15 min par IP (`RATE_ICONS_MAX`).
 - **Sécurité** : routes `/api/admin/icons…` protégées par la clé admin ; clé OpenAI lue côté serveur seulement, jamais renvoyée ; erreurs masquées ; le corps de 4 Mo du téléversement n'est lu qu'après vérification de la clé admin (512 Ko ailleurs).
 - **Test sans dépense** : `DIG_AI_FAKE=1` (hors production) remplace l'API par une image factice ; le traitement reste réel.

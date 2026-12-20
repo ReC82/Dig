@@ -4,8 +4,9 @@
  * - File idempotente : seulement les clés manquantes ou dont le français a changé (lib.queue) ;
  *   une correction humaine n'est jamais retraduite.
  * - Lots de N clés, mémoire écrite après CHAQUE lot (une interruption ne perd que le lot en cours).
- * - Garde-fous : nombre de lots par lancement, plafond de la commande (--max-usd) ET plafond local
- *   partagé de ~/.config/dig/openai.env (même journal que les icônes et assistants IA).
+ * - Garde-fous : nombre de lots par lancement, plafond de la commande (--max-usd) ET garde-fou mensuel
+ *   local de tout Dig (#154, DIG_AI_MONTHLY_GUARD_USD, journal commun des icônes et assistants IA),
+ *   arrêt si les crédits OpenAI sont épuisés.
  * - Chaque réponse passe les contrôles qualité (check.js) : une traduction qui casse une variable est
  *   rejetée et reste en file.
  * - Journal de coût versionné sans secret : i18n/journal.jsonl.
@@ -66,6 +67,7 @@ function estimate(batch, prices) {
 /** Transport OpenAI (Chat Completions, sortie JSON stricte) — configuration partagée #22, clé jamais affichée. */
 function openAiProvider() {
   const oa = require('../icons/openai-images');
+  const ab = require('../icons/ai-budget');
   const cfg = oa.loadConfig();
   const raw = oa.parseEnvFile(oa.CONFIG_FILE);
   // Modèle et tarifs partagés avec le panel (#143 : gpt-5-mini arrêté par OpenAI le 11/12/2026)
@@ -74,8 +76,10 @@ function openAiProvider() {
   if (retired) throw new Error(retired);
   return {
     name: model, prices,
-    spent: () => oa.spentUsd(oa.readLedger()),
-    budgetUsd: cfg.budgetUsd,
+    // Politique #154 : garde-fou mensuel local de tout Dig (journal commun) et arrêt sur crédits épuisés
+    spent: () => ab.monthSpend(oa.readLedger()).usd,
+    budgetUsd: cfg.monthlyGuardUsd,
+    blocked: () => { const ex = ab.exhaustion(oa.readLedger()); return ex.paused ? `crédits API épuisés (refus du ${ex.at}) : à signaler, aucune recharge (#154)` : null; },
     ledger: e => oa.appendLedger(e),
     async call(msgs) {
       const key = oa.loadKey(cfg);
@@ -129,7 +133,9 @@ async function run(code, { apply = false, batchSize = 40, maxBatches = 3, maxUsd
     if (result.done >= maxBatches) { result.stoppedBy = `limite de ${maxBatches} lot(s) par lancement`; break; }
     const est = estimate(batch, prices);
     if (result.spentUsd + est > maxUsd + 1e-9) { result.stoppedBy = `plafond de la commande (${maxUsd} USD)`; break; }
-    if (p.spent() + est > p.budgetUsd + 1e-9) { result.stoppedBy = `plafond local partagé (${p.budgetUsd} USD)`; break; }
+    if (p.spent() + est > p.budgetUsd + 1e-9) { result.stoppedBy = `plafond local mensuel partagé (${p.budgetUsd} USD, #154)`; break; }
+    const blocked = p.blocked?.();
+    if (blocked) { result.stoppedBy = blocked; break; }
     const started = Date.now();
     let out;
     try { out = await p.call(messages(code, batch)); } catch (err) {

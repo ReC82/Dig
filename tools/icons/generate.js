@@ -10,7 +10,9 @@
  *   qu'aucune référence n'est jointe.
  * - Référence : si une référence officielle validée existe (art/icons/v1/reference/*.png),
  *   elle est jointe SYSTÉMATIQUEMENT (édition) — `--no-reference` pour l'éviter explicitement.
- * - Budget : plafond local vérifié avant tout appel ; chaque appel est consigné (coût, usage).
+ * - Budget (#154, docs/AI-API-POLICY.md) : plafond du LOT (journal dédié au matériau,
+ *   ~/.local/state/dig-icons/icons-<matériau>.jsonl) + garde-fou mensuel et arrêt sur crédits épuisés
+ *   (journal commun), vérifiés avant tout appel ; chaque appel est consigné dans les deux journaux.
  * - Sorties : art/icons/v1/candidates/<matériau>-<horodatage>-<lettre>/ (brut, PNG normalisé,
  *   WebP 256/128, aperçu sur fond sombre, generation.json). Rien n'est publié dans public/.
  */
@@ -18,6 +20,7 @@
 'use strict';
 
 const fs     = require('fs');
+const os     = require('os');
 const path   = require('path');
 const crypto = require('crypto');
 const oa     = require('./openai-images');
@@ -75,11 +78,14 @@ async function main(argv) {
   if (reference && !fs.existsSync(reference)) throw new Error(`référence introuvable : ${reference}`);
 
   const cfg = oa.loadConfig();
-  const budget = oa.checkBudget(cfg, count);
+  const lotLedger = process.env.DIG_ICONS_LOT_LEDGER || path.join(os.homedir(), '.local', 'state', 'dig-icons', `icons-${name}.jsonl`);
+  const ledger = (e) => { oa.appendLedger(e, lotLedger); oa.appendLedger(e); };
+  const budget = oa.checkBudget(cfg, count, oa.readLedger(lotLedger));
   const { prompt, source, masterVersion: mv } = buildPrompt(material, { withReference: Boolean(reference) });
   const req = oa.buildRequest(cfg, { prompt, reference });
   console.log(`[icons] ${name} : ${count} proposition(s), ${req.endpoint.split('/v1/')[1]}, modèle ${req.params.model}, ` +
-    `référence ${reference ? path.basename(reference) : 'aucune'}, budget ${budget.spent.toFixed(2)}/${cfg.budgetUsd} USD`);
+    `référence ${reference ? path.basename(reference) : 'aucune'}, lot ${budget.spent.toFixed(2)}/${cfg.budgetUsd} USD, ` +
+    `mois ${budget.monthly.spentUsd.toFixed(2)}/${budget.monthly.guardUsd} USD`);
   if (dryRun) { console.log(JSON.stringify({ params: req.params, prompt }, null, 2)); return []; }
 
   const run = stamp();
@@ -94,9 +100,10 @@ async function main(argv) {
     try {
       out = await oa.callImages(cfg, r);
     } catch (err) {
-      oa.appendLedger({ at: new Date().toISOString(), material: name, candidate: id, model: r.params.model, endpoint: r.endpoint, ok: false, error: err.message.slice(0, 300), cost_usd: 0 });
+      ledger({ at: new Date().toISOString(), material: name, candidate: id, model: r.params.model, endpoint: r.endpoint, ok: false, error: err.message.slice(0, 300), cost_usd: 0 });
       console.error(`[icons] ${id} : ÉCHEC ${err.message}`);
       results.push({ id, ok: false, error: err.message });
+      if (err.quotaExhausted) { console.error('[icons] crédits API épuisés : arrêt, à signaler au propriétaire (#154) — aucune recharge'); break; }
       if (/^OpenAI 4\d\d /.test(err.message)) { console.error('[icons] erreur de requête : propositions suivantes annulées'); break; }
       continue;
     }
@@ -110,7 +117,7 @@ async function main(argv) {
       cost_usd: cost.cost_usd, cost_basis: cost.basis, duration_ms: Date.now() - started,
       raw_sha256: crypto.createHash('sha256').update(out.png).digest('hex'),
     };
-    oa.appendLedger(entry);
+    ledger(entry);
     let processed = null, processError = null;
     try {
       processed = await processIcon(rawFile, dir, name);
@@ -126,8 +133,8 @@ async function main(argv) {
     console.log(`[icons] ${id} : OK, coût ${cost.cost_usd} USD (${cost.basis})` + (processError ? ` — CONTRÔLE ÉCHOUÉ : ${processError}` : ''));
     results.push({ id, ok: !processError, dir, cost: cost.cost_usd, processError });
   }
-  const spent = oa.spentUsd(oa.readLedger());
-  console.log(`[icons] terminé — dépense cumulée estimée : ${spent.toFixed(4)} USD / plafond ${cfg.budgetUsd} USD`);
+  const spent = oa.spentUsd(oa.readLedger(lotLedger));
+  console.log(`[icons] terminé — dépense estimée du lot ${name} : ${spent.toFixed(4)} USD / plafond ${cfg.budgetUsd} USD`);
   return results;
 }
 

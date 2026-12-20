@@ -10,7 +10,9 @@
  *
  * Sécurité : la clé est lue sur place dans le fichier indiqué par la configuration
  * (~/.config/dig/openai.env → DIG_OPENAI_KEY_FILE), jamais copiée, journalisée, ni incluse
- * dans un message d'erreur. Budget : plafond local cumulé, vérifié AVANT chaque appel, et
+ * dans un message d'erreur. Budget (politique API IA #154, docs/AI-API-POLICY.md), vérifié AVANT chaque appel :
+ * plafond PAR LOT (DIG_IMAGE_BUDGET_USD, appliqué au journal passé par l'appelant, en général le journal dédié au lot)
+ * + garde-fou mensuel local de tout Dig et arrêt sur crédits épuisés (tools/icons/ai-budget.js, journal commun) ;
  * journal JSONL de chaque appel (modèle, paramètres, usage, coût estimé).
  */
 
@@ -19,6 +21,7 @@
 const fs   = require('fs');
 const os   = require('os');
 const path = require('path');
+const aiBudget = require('./ai-budget');
 
 const API = 'https://api.openai.com/v1';
 const CONFIG_FILE = process.env.DIG_OPENAI_CONFIG || path.join(os.homedir(), '.config', 'dig', 'openai.env');
@@ -58,6 +61,8 @@ function loadConfig(file = CONFIG_FILE) {
     budgetUsd:      num('DIG_IMAGE_BUDGET_USD', 3),
     maxPerRun:      num('DIG_IMAGE_MAX_PER_RUN', 3),
     estCostUsd:     num('DIG_IMAGE_EST_COST_USD', 0.25),
+    // Garde-fou mensuel de tout Dig (#154) : valeur du propriétaire, l'environnement peut seulement l'abaisser
+    monthlyGuardUsd: aiBudget.resolveMonthlyGuard(c.DIG_AI_MONTHLY_GUARD_USD),
     prices: {
       inputText:   num('DIG_IMAGE_PRICE_INPUT_TEXT_PER_M', 0),
       inputImage:  num('DIG_IMAGE_PRICE_INPUT_IMAGE_PER_M', 0),
@@ -112,15 +117,24 @@ function appendLedger(entry, file = LEDGER_FILE) {
   fs.appendFileSync(file, JSON.stringify(entry) + '\n', { mode: 0o600 });
 }
 
-/** Contrôle budgétaire avant appel : lève une erreur si le plafond serait dépassé. */
-function checkBudget(cfg, count, entries = readLedger()) {
+/**
+ * Contrôle budgétaire avant appel : lève une erreur si le plafond du lot (`entries`, en général le journal dédié au lot)
+ * serait dépassé, puis applique la politique #154 au journal commun (`common`, lu par défaut) : garde-fou mensuel et
+ * arrêt sur crédits épuisés. `common: null` désactive ce second contrôle (tests unitaires du seul plafond de lot).
+ */
+function checkBudget(cfg, count, entries = readLedger(), { common } = {}) {
   if (count > cfg.maxPerRun) throw new Error(`${count} images demandées : maximum ${cfg.maxPerRun} par commande`);
   const spent = spentUsd(entries);
   const planned = count * cfg.estCostUsd;
   if (spent + planned > cfg.budgetUsd + 1e-9) {
     throw new Error(`budget dépassé : ${spent.toFixed(2)} USD déjà dépensés + ${planned.toFixed(2)} estimés > plafond ${cfg.budgetUsd} USD`);
   }
-  return { spent, planned, remaining: cfg.budgetUsd - spent };
+  let monthly = null;
+  if (common !== null) {
+    monthly = aiBudget.preflight({ entries: common === undefined ? readLedger() : common, plannedUsd: planned,
+      guardUsd: cfg.monthlyGuardUsd ?? aiBudget.MONTHLY_GUARD_DEFAULT_USD });
+  }
+  return { spent, planned, remaining: cfg.budgetUsd - spent, monthly };
 }
 
 /** Coût estimé depuis l'usage renvoyé par l'API ; à défaut, l'estimation forfaitaire. */
@@ -173,7 +187,10 @@ async function callImages(cfg, req, { fetchImpl = fetch, timeoutMs = 180000 } = 
     // Délai indiqué par le fournisseur en cas de limitation (#110) : affiché, jamais contourné
     const ra = res.status === 429 && res.headers && typeof res.headers.get === 'function' ? Number(res.headers.get('retry-after')) : NaN;
     const wait = Number.isFinite(ra) && ra > 0 ? ` (réessayer après ${Math.ceil(ra)} s)` : '';
-    throw new Error(`OpenAI ${res.status} ${err.type || ''} ${err.code || ''}${wait} : ${redact((err.message || text).slice(0, 300), key)}`);
+    const e = new Error(`OpenAI ${res.status} ${err.type || ''} ${err.code || ''}${wait} : ${redact((err.message || text).slice(0, 300), key)}`);
+    // Crédits épuisés (#154) : jamais de nouvel essai automatique, on signale et on continue sans API
+    e.quotaExhausted = aiBudget.isQuotaExhaustedMessage(`${err.code || ''} ${err.type || ''} ${err.message || ''}`);
+    throw e;
   }
   const b64 = data && data.data && data.data[0] && data.data[0].b64_json;
   if (!b64) throw new Error('réponse OpenAI sans image (data[0].b64_json)');
