@@ -148,3 +148,77 @@ réponses déjà posées dans #135 (barème d'incubation, recette de l'incubateu
 
 Le worktree du ticket est retiré après intégration du rapport (`git worktree remove`, branche conservée).
 
+
+---
+
+## Reprise du 20/12/2026 — règle UX mobile-first et qualité visuelle (commentaires du propriétaire du 19/12 13:20 et 13:28)
+
+### 1. État réel
+
+**Déployé en production (SHA `eb7394e`, 20/12/2026 04:35 Bruxelles) — en attente de recette.** Règle de travail,
+critères de recette, outil d'audit et premier inventaire : rien ne change pour les joueurs, aucun drapeau modifié.
+
+### 2. Résultat et changements réalisés
+
+- **`CLAUDE.md`** — nouvelle section « UX mobile-first et qualité visuelle » (lue par chaque session) : actions et
+  informations essentielles visibles tout de suite, pas de long texte par défaut (ⓘ, accordéon fermé ou écran
+  dédié), libellés courts, quotas compacts, pas d'écran-formulaire ; consentements, règles serveur et accessibilité
+  conservés ; critères de recette systématiques (cohérence graphique, hiérarchie, contraste, densité mobile,
+  illustrations via #154, actions visibles, captures réelles 320/390/PC) avec une section « Recette UX » dans chaque
+  rapport ; application à #82 et #137 à leur reprise ; audit progressif et corrections groupées ; P0 prioritaires.
+- **`docs/UX-MOBILE.md`** — principes, **12 critères d'acceptation U1–U12** avec la façon de les vérifier, plan
+  d'application, mode d'emploi de l'outil, **inventaire d'audit (passage 1)** et lots de corrections proposés.
+- **`test/e2e/ux-audit-screens-139.e2e.js`** — outil (serveur de test uniquement) : compte inscrit neuf, 9 écrans ×
+  320/390/1280, captures pleine page + mesures (débordement, zones < 44 px, première action visible, longs textes,
+  hauteur en écrans). Hors `npm test` (comme les autres parcours e2e).
+
+### 3. Audit progressif — passage 1 (compte neuf)
+
+Aucun débordement horizontal, aucune erreur JavaScript, action principale visible sans défilement sur les 9 écrans
+et les 3 formats. Constats regroupés en lots (détail : `docs/UX-MOBILE.md` §5) :
+
+- **Lot A — densité et toucher mobile** : à 320 px la barre du haut prend 2 lignes (~17 % de l'écran) ; pastille de
+  rareté coupée par le bouton du journal sur l'écran Dig ; « ? » contextuels (28 px) et journal sous 44 px.
+- **Lot B — textes à la demande** : explication de la réserve ouverte par défaut dans Boutique › Pioche (≈ 6 lignes) ;
+  descriptions longues sous chaque option des Paramètres.
+- **Lot C — cohérence** : onglets Collection de mise en page inégale ; long pseudo coupé dans le Profil à 320 px.
+- **Amélios trop long / navigation** : relève de **#155** (refonte navigation), qui appliquera ces critères.
+- Modèles à suivre : Quotidien (action en avant, historique replié) et Saison (classement d'abord, règles derrière ?).
+
+### 4. SHA, tests et déploiement
+
+- Branche `feature/139-politique-beta` : `1764d48` ; `develop` : **`eb7394e`** (fusion) ; déployé : **`eb7394e`**.
+- Tests locaux : `npm test` sans clé IA (`HOME` temporaire) sur `eb7394e` : **1763/1763**, 0 échec.
+  `check-player-changelog` : 75 entrées valides. Outil d'audit exécuté sur base de test (port 3101, arrêté).
+- Copie de la base de production : empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`,
+  `player_click_tracking` identiques avant/après démarrage de `eb7394e` (port 3122, arrêté, copie supprimée).
+- Sauvegarde pré-déploiement : `dig-20261220-043554-pre-deploy-eb7394e.sqlite` (vérifiée par `deploy.sh`).
+- Après déploiement : les deux domaines → 200 et `/api/version` = `1.0.0+eb7394e` ; journal sans erreur ;
+  `quick_check` ok ; effectifs joueurs inchangés. Retour arrière : `8d7bb24` (code seul, aucune migration).
+- GitHub Actions : voir commentaire du ticket (runs `develop` 50576200244 et `main` 50576426552).
+- Changelog joueur : **aucune entrée** (règle de travail et outil de test, rien de visible en jeu).
+  Bientôt : rien à ajouter ni à archiver. Drapeaux : aucun changé (audit non requis).
+
+### 5. Test à faire par le propriétaire (≈ 5 min)
+
+Rien à tester en jeu. Relire `CLAUDE.md` (section « UX mobile-first et qualité visuelle ») et `docs/UX-MOBILE.md`
+(critères U1–U12, inventaire §5). Résultat attendu : la règle te convient et les lots A/B/C reflètent ce que tu vois
+sur ton téléphone.
+
+### 6. Choix techniques faits seul
+
+- Critères mesurables automatisés (débordement, 44 px, première action, longs textes, hauteur) ; les critères de goût
+  (cohérence, hiérarchie, contraste, illustrations) restent une revue humaine des captures.
+- Les lots A/B/C sont **proposés et non implémentés** dans ce ticket (consigne « proposer des corrections groupées ») ;
+  ils relèvent de l'UX autorisée par la politique bêta dès qu'un ticket les porte.
+- `/opt/dig-orch/session_prompt.md` (root) non modifié : `CLAUDE.md` suffit.
+
+### 7. Décisions demandées au propriétaire
+
+1. Lots A, B et C : **(a)** les réaliser dans #155 (refonte navigation, recommandé : un seul chantier UX cohérent),
+   **(b)** ticket dédié, ou **(c)** au fil des tickets qui touchent chaque écran.
+
+### 8. Restant
+
+Passages suivants de l'audit : écrans « chargés » (Amélios avancé, Inventaire, Village construit, Échanges,
+Compagnies, fiches/popups), puis NL/ES. Classement : **Après lancement**.
