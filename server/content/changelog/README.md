@@ -41,7 +41,7 @@ brouillon admin ou une collection préparée mais pas encore trouvable.
   récapitulatif une fois), `minor` (pastille seulement).
 - `availableAt` (UTC, facultatif) : mise en service **réelle**. Absent = l'instant de publication
   (cas normal d'une nouvelle livraison). Dans le futur = annonce programmée (ex. début de saison).
-- `link` : écran à ouvrir — `dig`, `upgrades`, `collection`, `daily`, `shop`, `season`, `profile`,
+- `link` : écran à ouvrir — `dig`, `upgrades`, `collection`, `daily`, `shop`, `chests` (Boutique → 📦 Coffres), `season`, `profile`,
   `settings`, `help`, `news`.
 - `audience` : `all` ou `registered` (fonction réservée aux comptes).
 - `ticket` : interne, jamais affiché.

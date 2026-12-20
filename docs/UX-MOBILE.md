@@ -78,7 +78,7 @@ visible sans défilement sur les 9 écrans et les 3 formats.
 | Tous (« ? » contextuels) | Boutons d'aide de 28 px, sans zone de toucher élargie | U5 | A |
 | Boutique › Pioche | Paragraphe explicatif de la réserve (≈ 6 lignes) **ouvert par défaut** au-dessus des achats | U3 | B |
 | Paramètres | Une description de 2 à 4 lignes sous chaque option affichée par défaut ; cases à cocher < 44 px | U3, U5 | B |
-| Amélios | ≈ 2–3 hauteurs d'écran dès le compte neuf (cartes + coffres + guide « Où dépenser quoi ? ») ; plus long en progression (recette du 19/12) | U9, U12 | → #155 |
+| Amélios | ≈ 2–3 hauteurs d'écran dès le compte neuf (cartes + coffres + guide « Où dépenser quoi ? ») ; plus long en progression (recette du 19/12) | U9, U12 | ✅ #155 (20/12) : améliorations seules (≈ 1 écran) ; coffres → Boutique › 📦 Coffres, objectifs → Quotidien (repliés), Compagnies → Saison, réinitialisation → Paramètres (repliée) |
 | Collection | Onglets : icône en ligne pour « Semaine », empilée pour les autres (mise en page incohérente) | U6 | C |
 | Profil | Long pseudo coupé en milieu de mot sur 2 lignes à 320 px | U2 | C |
 | Quotidien | Correct (action principale en avant, historique replié) — modèle à suivre | — | — |

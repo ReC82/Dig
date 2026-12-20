@@ -20,7 +20,7 @@ const body = name => main.slice(main.indexOf(`function ${name}(`), main.indexOf(
 test('rayons : liste ordonnée et extensible, un seul panneau rendu', () => {
   const list = main.slice(main.indexOf('const SHOP_TABS = ['), main.indexOf('];', main.indexOf('const SHOP_TABS = [')));
   const ids = [...list.matchAll(/\{ id: '([a-z]+)'/g)].map(m => m[1]);
-  assert.deepStrictEqual(ids, ['materials', 'runes', 'bombs', 'pickaxe', 'gems', 'boosts']);
+  assert.deepStrictEqual(ids, ['materials', 'runes', 'bombs', 'chests', 'pickaxe', 'gems', 'boosts']);   // #155 : 📦 Coffres
   const r = body('renderShop');
   assert.match(r, /role="tablist"/);
   assert.match(r, /role="tab"/);

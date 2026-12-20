@@ -4882,11 +4882,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.chests.short": {
-   "text": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti o un boost). I forzieri di stagione si comprano anche con le monete nella scheda {tab_upgrades}.",
-   "src": "b9f1b9cfa30f",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "text": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti o un boost). I forzieri di stagione si comprano anche con le monete nel {tab_shop}, reparto 📦 Forzieri.",
+   "src": "ba86f675f7e6",
+   "origin": "human",
+   "by": "Claude (session #155, sans IA)",
+   "at": "2026-12-20T07:10:19.399Z"
   },
   "help.topics.chests.title": {
    "text": "Forzieri",
@@ -5274,11 +5274,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.upgrades.more2": {
-   "text": "La stessa pagina offre anche i forzieri di stagione e i tuoi obiettivi.",
-   "src": "8201de676d88",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "text": "I forzieri di stagione sono nel Negozio (📦 Forzieri) e i tuoi obiettivi in {tab_daily}.",
+   "src": "9e750481b366",
+   "origin": "human",
+   "by": "Claude (session #155, sans IA)",
+   "at": "2026-12-20T07:10:19.759Z"
   },
   "help.topics.upgrades.short": {
    "text": "La scheda {tab_upgrades} offre potenziamenti pagati in monete: il Piccone (danni), la Fortuna (blocchi rari), la Sacca (ricompense), l'Auto-Dig (danni automatici) e altri strumenti. Ogni livello costa più del precedente.",
@@ -6696,6 +6696,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #102, relu)",
    "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_chests": {
+   "text": "Vedi i forzieri",
+   "src": "e44f19db9d93",
+   "origin": "human",
+   "by": "Claude (session #155, sans IA)",
+   "at": "2026-12-20T07:10:21.170Z"
   },
   "news.wn_open_collection": {
    "text": "Vai a Collezione",
@@ -9650,6 +9657,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "settings.danger_title": {
+   "text": "⚠️ Zona sensibile",
+   "src": "0340e8a2256c",
+   "origin": "human",
+   "by": "Claude (session #155, sans IA)",
+   "at": "2026-12-20T07:10:21.915Z"
+  },
   "settings.display_title": {
    "text": "Visualizzazione",
    "src": "72ae2aa74325",
@@ -9733,6 +9747,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #81, relu)",
    "at": "2026-11-05T18:57:12.241Z"
+  },
+  "settings.reset_hint": {
+   "text": "Azzera la tua partita. Ti verrà chiesta una conferma prima di cancellare qualsiasi cosa.",
+   "src": "30cc379af89b",
+   "origin": "human",
+   "by": "Claude (session #155, sans IA)",
+   "at": "2026-12-20T07:10:22.252Z"
   },
   "settings.title": {
    "text": "Impostazioni",
@@ -11034,11 +11055,11 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "ui.section_objectives": {
-   "text": "🎯 Obiettivi",
-   "src": "1759e65da75d",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
+   "text": "🎯 Obiettivi personali",
+   "src": "d110abe435e9",
+   "origin": "human",
+   "by": "Claude (session #155, sans IA)",
+   "at": "2026-12-20T07:10:20.496Z"
   },
   "ui.section_relics": {
    "text": "✨ Reliquie",

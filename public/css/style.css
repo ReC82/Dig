@@ -1962,19 +1962,26 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 }
 
 /* ── Reset ──────────────────────────────────── */
+/* #155 : réinitialisation dans Paramètres → zone sensible repliée (même confirmation) */
+.settings-danger > summary { cursor: pointer; list-style: none; min-height: 32px; display: flex; align-items: center; }
+.settings-danger > summary::-webkit-details-marker { display: none; }
+.settings-danger > summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
+.settings-danger[open] > summary::after { content: '▴'; }
 #btn-reset {
   display: block;
-  margin: 20px auto 4px;
+  margin: 8px auto 4px;
+  min-height: 40px;
   background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 0.72rem;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: 10px;
+  color: #fca5a5;
+  font: inherit;
+  font-size: 0.8rem;
   cursor: pointer;
-  text-decoration: underline;
-  padding: 6px 10px;
+  padding: 6px 14px;
   -webkit-tap-highlight-color: transparent;
 }
-#btn-reset:hover { color: var(--red); }
+#btn-reset:hover, #btn-reset:focus-visible { color: #fff; background: rgba(239, 68, 68, 0.18); }
 
 /* ── Collection ──────────────────────────────── */
 #collection-header {
@@ -2416,6 +2423,16 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3); overflow-wrap: anywhere;
 }
 .daily-today-line:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* #155 : objectifs personnels dans Quotidien, repliés par défaut, compteur compact dans le titre */
+.daily-objectives { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; }
+.daily-objectives > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  font-size: 0.82rem; font-weight: 700; color: var(--text); list-style: none; }
+.daily-objectives > summary::-webkit-details-marker { display: none; }
+.daily-objectives > summary::after { content: '▾'; color: var(--muted); }
+.daily-objectives[open] > summary::after { content: '▴'; }
+.daily-obj-title { flex: 1; min-width: 0; }
+.daily-obj-count { font-size: 0.75rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.daily-objectives #quests-list { padding-bottom: 12px; }
 .daily-history { margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; }
 .daily-history > summary { cursor: pointer; padding: 10px 0; font-size: 0.78rem; font-weight: 700; color: var(--muted); min-height: 24px; }
 .daily-history[open] > summary { color: var(--text); }
@@ -5242,3 +5259,8 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .matshop-form .btn:disabled { opacity: 0.5; cursor: default; }
 .bomb-ico { font-size: 1.4rem; display: inline-flex; align-items: center; justify-content: center; }
 .bombshop .bomb-compat { white-space: normal; }
+
+/* #155 : rayon 📦 Coffres de la Boutique — liste d'abord, guide des boutiques ensuite */
+.shop-chests-tip { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; font-size: 0.72rem; font-weight: 700;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+#shop-guide-chests { margin-top: 14px; }

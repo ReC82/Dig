@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-20-navigation-simplifiee",
+  "ticket": 155,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🧭",
+  "link": "upgrades",
+  "audience": "all",
+  "titles": {
+    "fr": "Écrans rangés : chaque chose à sa place",
+    "en": "Tidier screens: everything in its place",
+    "nl": "Opgeruimde schermen: alles op zijn plek",
+    "es": "Pantallas ordenadas: cada cosa en su sitio"
+  },
+  "summaries": {
+    "fr": "Amélios ne montre plus que tes améliorations. Les coffres de saison sont dans la Boutique (📦 Coffres), tes objectifs dans Quotidien et les Compagnies dans Saison. Réinitialiser la partie se trouve dans les Paramètres.",
+    "en": "Upgrades now only shows your upgrades. Season chests are in the Shop (📦 Chests), your goals in Daily and Companies in Season. Resetting your game is in Settings.",
+    "nl": "Verbeteringen toont nu alleen je verbeteringen. Seizoenskisten staan in de Winkel (📦 Kisten), je doelen bij Dagelijks en de Compagnieën bij Seizoen. Je spel resetten vind je in de Instellingen.",
+    "es": "Mejoras ahora solo muestra tus mejoras. Los cofres de temporada están en la Tienda (📦 Cofres), tus objetivos en Diario y las Compañías en Temporada. Reiniciar la partida está en Ajustes."
+  }
+}

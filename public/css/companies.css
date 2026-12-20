@@ -1,19 +1,16 @@
-/* Compagnies — pilote duos de mineurs (#82). Bouton 👥 sous le bouton ⚔️ Duels, fenêtre modale. */
+/* Compagnies — pilote duos de mineurs (#82). #155 : bouton 👥 dans la ligne du haut de l'écran Saison, fenêtre modale. */
 #btn-companies {
-  position: absolute; top: 36px; left: 4px; z-index: 2;
-  display: inline-flex; align-items: center; gap: 4px;
-  min-width: 40px; min-height: 36px; padding: 4px 9px; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--border); background: var(--surface); color: #c3c9d4;
-  font: inherit; font-size: 0.75rem; font-weight: 700; touch-action: manipulation;
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: inherit; font-size: 0.8rem; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 #btn-companies[hidden] { display: none; }
-#btn-companies:hover, #btn-companies:focus-visible { color: var(--text); border-color: var(--gold); }
+#btn-companies:hover, #btn-companies:focus-visible { border-color: var(--gold); outline: none; }
 #btn-companies .co-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
 #btn-companies .co-dot[hidden] { display: none; }
-/* Sans bouton Duels visible, le bouton prend sa place */
-#btn-pvp[hidden] ~ #btn-companies { top: -6px; }
-@media (max-width: 400px) { #btn-companies .co-entry-label { display: none; } }
+.season-co-slot { display: contents; }
 
 .co-modal {
   /* Texte secondaire lisible (recette 19/12) : --muted global (#6b7280) trop sombre sur fond --surface */
