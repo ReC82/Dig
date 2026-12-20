@@ -44,20 +44,21 @@ const errors = [];
       };
     }, view);
 
-    // 1. Amélios → coffres
-    await page.click('.nav-btn[data-view="upgrades"]');
+    // 1. Boutique → 📦 Coffres (#155 : les coffres ne sont plus sous les améliorations)
+    await page.click('#btn-shop');
+    await page.click('#shop-tab-chests');
     await page.waitForSelector('#shop-guide-chests .shop-guide');
-    let s = await state('upgrades');
+    let s = await state('shop');
     console.log(w, 'coffres', JSON.stringify(s));
     assert.match(s.current, /Coffres.*Pièces.*Tu es ici/);
     assert.deepStrictEqual(s.links, ['gems', 'gifts']);
     assert.ok(s.overflow <= 0, 'pas de défilement horizontal');
     assert.strictEqual(s.lines, 1, 'chaque libellé tient sur une ligne');
-    await page.evaluate(() => document.getElementById('shop-chests-anchor').scrollIntoView());
+    await page.evaluate(() => document.getElementById('shop-guide-chests').scrollIntoView());
     await page.screenshot({ path: `${OUT}/guide-${w}-coffres.png` });
 
     // 2. lien Gemmes → onglet Boutique
-    await page.click('#view-upgrades [data-shop-guide="gems"]');
+    await page.click('#view-shop [data-shop-guide="gems"]');
     s = await state('shop');
     console.log(w, 'gemmes', JSON.stringify(s));
     assert.strictEqual(s.active, 'shop');
@@ -81,9 +82,8 @@ const errors = [];
     // 4. retour aux coffres depuis les cadeaux
     await page.click('#view-season [data-shop-guide="chests"]');
     await page.waitForTimeout(700);
-    s = await state('upgrades');
-    assert.strictEqual(s.active, 'upgrades');
-    const anchor = await page.evaluate(() => Math.round(document.getElementById('shop-chests-anchor').getBoundingClientRect().top));
+    assert.ok(await page.evaluate(() => isViewActive('shop') && !!document.querySelector('#shop-tab-chests.is-active')), 'rayon Coffres');
+    const anchor = await page.evaluate(() => Math.round(document.getElementById('shop-chests-list').getBoundingClientRect().top));
     assert.ok(anchor >= 0 && anchor < h / 2, `coffres visibles (${anchor})`);
     await ctx.close();
   }

@@ -1,6 +1,6 @@
 /**
  * Parcours Chromium réel du ticket #147 (320×640, 390×844, 1280×900), serveur de TEST seulement :
- *  A. Améliorations → coffres de la boutique → « Récompenses et chances » du coffre rare : lignes 💣/🔮 rares visibles,
+ *  A. Boutique → 📦 Coffres (#155 ; auparavant sous les Améliorations) → « Récompenses et chances » du coffre rare : lignes 💣/🔮 rares visibles,
  *     règle repliée « Bombes et runes rares », aucun débordement horizontal, aucune erreur console.
  *  B. (PC) Table de TEST publiée par l'admin (coffre rare = pétard à 100 %), ouverture réelle : popup « … dans ton
  *     stock », stock serveur +1 ; puis retour à la version précédente (retour arrière du panel).
@@ -47,7 +47,7 @@ const check = (ok, msg) => { out.push(`${ok ? 'OK ' : 'KO '} ${msg}`); if (!ok) 
     await page.waitForSelector('#block-name:not(:empty)');
     await pause(1200);
     await dismiss(page);
-    await page.evaluate(() => switchView('upgrades'));
+    await page.evaluate(() => _openShopTab('chests')   /* #155 : coffres dans la Boutique */);
     await pause(800);
     const btn = page.locator('.shop-chest-odds-btn').nth(1);
     await btn.scrollIntoViewIfNeeded();
@@ -86,7 +86,7 @@ const check = (ok, msg) => { out.push(`${ok ? 'OK ' : 'KO '} ${msg}`); if (!ok) 
       await page.waitForSelector('#block-name:not(:empty)');
       await pause(1200);
       await dismiss(page);
-      await page.evaluate(() => switchView('upgrades'));
+      await page.evaluate(() => _openShopTab('chests')   /* #155 : coffres dans la Boutique */);
       await pause(800);
       const dbg = await page.evaluate(() => ({ coins: GameState.coins, acct: typeof _account !== 'undefined' && !!_account }));
       out.push(`·   [pc] avant ouverture : ${JSON.stringify(dbg)}, sauvegarde serveur ${sql(`SELECT json_extract(data, '$.coins') FROM user_saves WHERE user_id = ${uid}`)}`);

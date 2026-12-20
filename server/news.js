@@ -50,7 +50,7 @@ const STATUSES = ['draft', 'published', 'archived'];
 // une importance, une date de disponibilité réelle, un lien interne et un public.
 const KINDS = ['feature', 'fix'];
 const IMPORTANCES = ['critical', 'major', 'minor'];
-const APP_LINKS = ['dig', 'upgrades', 'collection', 'daily', 'shop', 'season', 'profile', 'settings', 'help', 'news', 'village'];
+const APP_LINKS = ['dig', 'upgrades', 'collection', 'daily', 'shop', 'season', 'profile', 'settings', 'help', 'news', 'village', 'chests'];   // chests : Boutique → 📦 Coffres (#155)
 const AUDIENCES = ['all', 'registered'];
 const CHANGELOG_PREFIX = 'changelog:';
 const MAX = { title: 90, summary: 280, body: 2000, url: 300, label: 40, raw: 4000 };

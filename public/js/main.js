@@ -18,7 +18,6 @@ const elBlockReward  = document.getElementById('block-reward');
 const elHpBar        = document.getElementById('hp-bar');
 const elHpText       = document.getElementById('hp-text');
 const elUpgradesList = document.getElementById('upgrades-list');
-const elResetBtn     = document.getElementById('btn-reset');
 const elSaveToast    = document.getElementById('save-toast');
 const elBoostBanner  = document.getElementById('boost-banner');
 const elBoostText    = document.getElementById('boost-text');
@@ -519,9 +518,7 @@ function switchView(viewId, opts = {}) {
     renderStats();
   }
   if (viewId === 'upgrades') {
-    renderUpgrades();
-    renderShopChests();
-    renderQuests();
+    renderUpgrades();   // #155 : uniquement la progression du minage (coffres → Boutique, objectifs → Quotidien)
     clearNavBadge('upgrades');
   }
   if (viewId === 'collection') {
@@ -554,13 +551,13 @@ function switchView(viewId, opts = {}) {
 }
 
 // ── Guide des trois boutiques (#34, recette UX du 03/11) ──────────────────────
-// Trois offres distinctes, trois monnaies : coffres (pièces, onglet Amélios), gemmes et cosmétiques
+// Trois offres distinctes, trois monnaies : coffres (pièces, Boutique → 📦 Coffres depuis #155), gemmes et cosmétiques
 // (argent réel, onglet Boutique), cadeaux (points de saison, onglet Saison). Le même bandeau, en tête
 // de chacune, dit où l'on est et mène aux deux autres ; aucun achat n'est déplacé ni fusionné.
 
 function _shopGuideHtml(current) {
   const entries = [
-    { id: 'chests', ico: 'coffres',          cur: UiIcons.lead('pieces', t('shopguide.chests_cur')), where: t('nav.upgrades') },
+    { id: 'chests', ico: 'coffres',          cur: UiIcons.lead('pieces', t('shopguide.chests_cur')), where: t('nav.shop') },
     { id: 'gems',   ico: 'gemmes',           cur: UiIcons.lead('argent_reel', t(Monetization.PAYMENTS_ENABLED ? 'shopguide.gems_cur' : 'shopguide.gems_cur_soon')), where: t('nav.shop') },
     { id: 'gifts',  ico: 'cadeaux_boutique', cur: UiIcons.lead('points_recompense', t('shopguide.gifts_cur')), where: t('season.title') },
   ];
@@ -578,8 +575,7 @@ function _shopGuideHtml(current) {
 
 function _goToShop(id) {
   if (id === 'chests') {
-    switchView('upgrades');
-    document.getElementById('shop-chests-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    _openShopTab('chests');   // #155 : rayon 📦 Coffres de la Boutique (n'est plus sous les améliorations)
   } else if (id === 'gems') {
     _openShopTab('gems');
   } else {
@@ -917,8 +913,13 @@ function renderQuests() {
   const container = document.getElementById('quests-list');
   if (!container) return;
   container.innerHTML = '';
+  // #155 : compteur compact dans le titre replié ; objectifs à faire d'abord, accomplis ensuite (ordre du catalogue gardé)
+  const done = Quests.DEFS.filter(d => Quests.isCompleted(d.id)).length;
+  const count = document.getElementById('daily-obj-count');
+  if (count) count.textContent = `${done}/${Quests.DEFS.length}`;   // chiffres seuls : rien à traduire
+  const defs = [...Quests.DEFS.filter(d => !Quests.isCompleted(d.id)), ...Quests.DEFS.filter(d => Quests.isCompleted(d.id))];
 
-  for (const def of Quests.DEFS) {
+  for (const def of defs) {
     const done = Quests.isCompleted(def.id);
     const parts = [];
     if (def.reward.coins > 0) parts.push(`${UiIcons.html('pieces', '💰')} ${def.reward.coins}`);
@@ -1102,7 +1103,7 @@ async function _loadChestCatalog() {
     const { ok, data } = await _apiFetch('GET', '/api/shop/chests');
     if (!ok || !Balance.applyChestCatalog(data)) return false;
     Chests.applyTables(data.mined);   // coffres trouvés en minant : tables publiées dans l'admin (#37)
-    if (isViewActive('upgrades')) renderShopChests();   // coffres affichés sous les améliorations
+    if (isViewActive('shop')) renderShopChests();   // rayon 📦 Coffres de la Boutique (#155)
     return true;
   } catch (err) {
     console.warn('[coffres] table indisponible', err);
@@ -3057,7 +3058,9 @@ if (typeof DigPvp !== 'undefined') {
   DigPvp.init({ api: _apiFetch, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
 }
 // Compagnies, pilote duos de mineurs (#82) : invisible si le serveur ne l'ouvre pas (404)
-if (typeof DigCompanies !== 'undefined') DigCompanies.init({ api: _apiFetch, toast: (icon, text, type) => showAchievement(icon, text, type) });
+if (typeof DigCompanies !== 'undefined') DigCompanies.init({ api: _apiFetch, toast: (icon, text, type) => showAchievement(icon, text, type),
+  // #155 : invitation ou lien en attente → pastille sur l'onglet Saison (le bouton 👥 n'est plus sur l'écran de minage)
+  onAlert: on => { if (on) setNavBadge('season'); else clearNavBadge('season'); } });
 if (typeof DigPreviews !== 'undefined') DigPreviews.init({ api: _apiFetch });   // avant-premières privées (#131)
 
 /**
@@ -3304,6 +3307,8 @@ function _openItemSheet(o, opener) {
 /** Récompenses de connexion (daily.js) : emoji → pictogramme d'interface (#67). */
 const DAILY_ICON_IDS = { '💰': 'pieces', '💎': 'gemmes', '⚡': 'boost', '🎁': 'cadeau' };
 
+let _objectivesOpen = false;   // #155 : section Objectifs repliée par défaut, état gardé pendant la visite
+
 function renderDaily() {
   const container = document.getElementById('view-daily');
   if (!container) return;
@@ -3361,6 +3366,14 @@ function renderDaily() {
     <div class="section-divider" style="margin-top:24px"><span>${UiIcons.lead('missions_jour', t('ui.section_missions'))}</span>${DigHelp.tipHtml('missions')}</div>
     <div id="daily-missions-list"></div>`;
 
+  // ── Objectifs personnels (#155) : une seule fois par partie, distincts des missions du jour ; repliés par défaut ──
+  html += `
+    <details class="daily-objectives" id="daily-objectives"${_objectivesOpen ? ' open' : ''}>
+      <summary><span class="daily-obj-title">${UiIcons.lead('objectifs', t('ui.section_objectives'))}</span>
+        <span class="daily-obj-count" id="daily-obj-count"></span></summary>
+      <div id="quests-list"></div>
+    </details>`;
+
   container.innerHTML = html;
 
   container.querySelectorAll('.streak-row .streak-day').forEach(btn => {
@@ -3394,6 +3407,9 @@ function renderDaily() {
   }
 
   renderDailyMissions();   // injecte les cards dans #daily-missions-list
+  const obj = container.querySelector('#daily-objectives');
+  obj.addEventListener('toggle', () => { _objectivesOpen = obj.open; });
+  renderQuests();          // objectifs (#155)
 }
 
 /** Montants d'une récompense de connexion, avec pictogrammes (HTML sûr : nombres et textes traduits). */
@@ -4436,6 +4452,7 @@ function _whatsNewGo(link) {
   if (link === 'news') { DigNews.open(); return; }
   if (link === 'help') { if (typeof DigHelp !== 'undefined') DigHelp.open(); return; }
   if (link === 'village') { if (typeof DigVillage !== 'undefined' && DigVillage.isAllowed()) switchView('village'); return; }
+  if (link === 'chests') { _openShopTab('chests'); return; }   // #155 : coffres dans la Boutique
   if (['dig', 'upgrades', 'collection', 'daily', 'shop', 'season', 'profile', 'settings'].includes(link)) switchView(link);
 }
 
@@ -4856,6 +4873,7 @@ function renderSeasonView(apiData, lbData) {
     <div class="season-meta">
       <button type="button" class="season-chip season-ends" data-season-ends aria-expanded="${_seasEndsOpen}" aria-controls="season-ends-at"><span aria-hidden="true">⏳</span> ${_seasonEndsIn(diffMs)}</button>
       ${col}
+      <span class="season-co-slot" id="season-co-slot"></span>
     </div>
     <p class="season-ends-at" id="season-ends-at"${_seasEndsOpen ? '' : ' hidden'}>${t('season.ends_at', { date: endsAt })}</p>
     ${_seasonTabsHtml()}
@@ -4868,6 +4886,8 @@ function renderSeasonView(apiData, lbData) {
     el.addEventListener('toggle', _onSeasonToggle, true);   // années des archives : état gardé au re-rendu
   }
   _markSeasonAnnouncementSeen(apiData.next);
+  // #155 : Compagnies accessibles depuis Saison (bouton 👥 de la ligne du haut, visible sur les trois onglets)
+  if (typeof DigCompanies !== 'undefined') DigCompanies.mountEntry(document.getElementById('season-co-slot'));
   _afterSeasonPanel();
 }
 
@@ -6603,6 +6623,11 @@ function renderSettings() {
     ${DigBeta.settingsSectionHtml()}
     <div class="settings-section" id="notif-history"></div>
     ${DigAds.settingsSectionHtml()}
+    <details class="settings-section settings-danger" id="settings-danger">
+      <summary class="settings-section-label">${t('settings.danger_title')}</summary>
+      <p class="settings-hint">${t('settings.reset_hint')}</p>
+      <button type="button" id="btn-reset">${t('ui.btn_reset')}</button>
+    </details>
     <p class="settings-legal"><a href="/legal/confidentialite" target="_blank" rel="noopener">${t('ads.privacy_link')}</a></p>
     <button class="settings-back-btn" id="btn-settings-back">
       ${t('settings.btn_back')}
@@ -6625,6 +6650,7 @@ function renderSettings() {
   _refreshNotifHistory();
   DigAds.bindSettings(container, renderSettings);
   DigBeta.bindSettings(container, !!_account);
+  container.querySelector('#btn-reset')?.addEventListener('click', _onResetClick);   // #155 : protections inchangées
 
   // Retour à la vue précédente
   document.getElementById('btn-settings-back')
@@ -7288,6 +7314,8 @@ const SHOP_TABS = [   // label() rend du HTML : pictogrammes remplaçables depui
   { id: 'materials', async: true,  label: () => `🧱 ${escapeHtml(DigMatShop.tr('title'))}`, cur: 'coins' },
   { id: 'runes',     async: true,  label: () => `🔮 ${escapeHtml(DigRunes.tr('title'))}`,   cur: 'coins' },
   { id: 'bombs',     async: true,  label: () => `💣 ${escapeHtml(DigBombs.tr('title'))}`,   cur: 'coins' },
+  // #155 : coffres de saison (pièces), auparavant sous les améliorations ; ouverts à tous, invités compris
+  { id: 'chests',    async: false, label: () => UiIcons.lead('coffres', t('shopguide.chests')),          cur: 'coins' },
   { id: 'pickaxe',   async: false, label: () => UiIcons.lead('pioche_entretien', t('shop.tab_pickaxe')), cur: 'both', ok: () => PickaxeCharges.isActive() },
   { id: 'gems',      async: false, label: () => UiIcons.lead('gemmes', t('shop.section_gems')),         cur: 'gems' },
   { id: 'boosts',    async: false, label: () => UiIcons.lead('boost', t('shop.section_boosts')),        cur: null },
@@ -7338,6 +7366,7 @@ function _shopPanelHtml(id) {
   if (id === 'runes') return '<div id="shop-runes"></div>';
   if (id === 'bombs') return '<div id="shop-bombs"></div>';
   if (id === 'pickaxe') return _pickaxeShopHtml();
+  if (id === 'chests') return `<div class="shop-chests-tip">${t('ui.section_shop_chests')}${DigHelp.tipHtml('chests')}</div><div id="shop-chests-list"></div><div id="shop-guide-chests"></div>`;
   if (id === 'gems') return `${_shopGuideHtml('gems')}<div class="shop-grid" id="shop-grid-gems"></div>${_fragmentPackShopHtml()}${disclaimer}`;
   if (id === 'boosts') return `<div class="shop-grid shop-grid-2" id="shop-grid-boosts"></div>${disclaimer}`;
   return '';
@@ -7439,6 +7468,7 @@ function _renderShopPanel(container, id) {
     container.querySelectorAll('[data-pick-refill]').forEach(b => b.addEventListener('click', () => _buyPickaxeRefill(Number(b.dataset.pickRefill), Number(b.dataset.pickCost))));
   }
   if (id === 'boosts') _fillShopGrid('shop-grid-boosts', Monetization.SHOP_ITEMS.filter(i => i.type === 'boost'));
+  if (id === 'chests') renderShopChests();
   if (id === 'materials') _renderMaterialShop(container);
   if (id === 'runes') _renderRuneShop(container);
   if (id === 'bombs') _renderBombShop(container);
@@ -7842,8 +7872,7 @@ function handleQuestsCompleted(completed) {
     setTimeout(() => showAchievement('🎯', t('notif.quest_done', { name: t(q.name) }), undefined, { cat: 'mine' }), i * 500);
   });
   renderStats();
-  if (isViewActive('upgrades')) renderQuests();
-  else setNavBadge('upgrades');
+  if (isViewActive('daily')) renderQuests();   // #155 : objectifs dans Quotidien (récompense déjà versée, aucune pastille)
 }
 
 function handleFindDrop(find) {
@@ -8601,12 +8630,12 @@ document.getElementById('btn-collection-badges')?.addEventListener('click', () =
   document.getElementById('prof-tab-badges')?.focus({ preventScroll: true });
 });
 
-// Reset
-elResetBtn.addEventListener('click', () => {
+// Reset (#155 : bouton déplacé dans Paramètres → zone repliée ; même confirmation qu'avant)
+function _onResetClick() {
   if (!confirm(t('ui.confirm_reset'))) return;
   Save.reset();
   _refreshAllAfterReset();
-});
+}
 
 /** Re-rendu complet après une remise à zéro de GameState (reset, déconnexion). */
 function _refreshAllAfterReset() {
@@ -8670,7 +8699,7 @@ function init() {
     if (isViewActive('dig'))        { renderBlock(); renderStats(); }
     if (isViewActive('settings'))   renderSettings();
     if (isViewActive('profile'))    renderProfile();
-    if (isViewActive('upgrades'))   { renderUpgrades(); renderShopChests(); renderQuests(); }
+    if (isViewActive('upgrades'))   renderUpgrades();
     if (isViewActive('collection')) { renderCollection(); renderRelics(); }
     if (isViewActive('daily'))      renderDaily();
     if (isViewActive('shop'))       renderShop();

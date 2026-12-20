@@ -185,16 +185,11 @@
       </div>
     </div>
 
-    <!-- Vue Améliorations + Objectifs -->
+    <!-- Vue Améliorations (#155, recette du 19/12) : uniquement la progression du minage. Coffres → Boutique (rayon 📦),
+         objectifs → Quotidien (section repliable), réinitialisation → Paramètres (zone repliée, même confirmation). -->
     <div id="view-upgrades" class="view hidden">
       <div class="view-title-bar"><span data-i18n="ui.view_upgrades" data-ui-lead="ameliorations">⚙ Améliorations</span><button type="button" class="help-tip-btn" data-help="upgrades" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-tip"><span aria-hidden="true" data-ui-icon="aide_contextuelle">?</span></button></div>
       <div id="upgrades-list"></div>
-      <div class="section-divider" id="shop-chests-anchor"><span data-i18n="ui.section_shop_chests" data-ui-lead="coffres">📦 Coffres de saison</span><button type="button" class="help-tip-btn" data-help="chests" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-tip"><span aria-hidden="true" data-ui-icon="aide_contextuelle">?</span></button></div>
-      <div id="shop-guide-chests"></div>
-      <div id="shop-chests-list"></div>
-      <div class="section-divider"><span data-i18n="ui.section_objectives" data-ui-lead="objectifs">🎯 Objectifs</span></div>
-      <div id="quests-list"></div>
-      <button id="btn-reset" data-i18n="ui.btn_reset">Réinitialiser la partie</button>
     </div>
 
     <!-- Vue Collection -->
@@ -301,6 +296,7 @@
         data-i18n-aria="season.title" aria-label="Saison">
         <span class="nav-icon-wrap">
           <span class="nav-icon" data-ui-icon="saison">🏆</span>
+          <span class="nav-badge" id="badge-season" hidden></span>
         </span>
         <span class="nav-label" data-i18n="season.title">Saison</span>
       </button>

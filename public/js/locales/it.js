@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1608/1608 textes. Absents → français. */
+/* Italian (preview) : 1611/1611 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -785,7 +785,7 @@ I18n.registerLocale("it", {
    "chests": {
     "more1": "Il pulsante «{btn_odds}» di un forziere di stagione mostra il contenuto esatto e la probabilità di ogni ricompensa.",
     "more2": "Alcuni forzieri di stagione si possono aprire solo un numero limitato di volte per stagione.",
-    "short": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti o un boost). I forzieri di stagione si comprano anche con le monete nella scheda {tab_upgrades}.",
+    "short": "Scavando, a volte trovi un forziere al posto di un blocco: rompilo per ricevere una ricompensa a caso (monete, frammenti o un boost). I forzieri di stagione si comprano anche con le monete nel {tab_shop}, reparto 📦 Forzieri.",
     "title": "Forzieri"
    },
    "coins": {
@@ -877,7 +877,7 @@ I18n.registerLocale("it", {
    },
    "upgrades": {
     "more1": "I potenziamenti tornano a zero alla fine della stagione; le reliquie invece sono permanenti.",
-    "more2": "La stessa pagina offre anche i forzieri di stagione e i tuoi obiettivi.",
+    "more2": "I forzieri di stagione sono nel Negozio (📦 Forzieri) e i tuoi obiettivi in {tab_daily}.",
     "short": "La scheda {tab_upgrades} offre potenziamenti pagati in monete: il Piccone (danni), la Fortuna (blocchi rari), la Sacca (ricompense), l'Auto-Dig (danni automatici) e altri strumenti. Ogni livello costa più del precedente.",
     "title": "Potenziamenti"
    },
@@ -1131,6 +1131,7 @@ I18n.registerLocale("it", {
   "wn_load_more": "Mostra altro",
   "wn_more": "Vedi le altre {n}",
   "wn_open": "Apri",
+  "wn_open_chests": "Vedi i forzieri",
   "wn_open_collection": "Vai a Collezione",
   "wn_open_daily": "Vai a Missioni",
   "wn_open_dig": "Torna alla miniera",
@@ -1630,6 +1631,7 @@ I18n.registerLocale("it", {
  },
  "settings": {
   "btn_back": "← Indietro",
+  "danger_title": "⚠️ Zona sensibile",
   "display_title": "Visualizzazione",
   "lang_title": "Lingua",
   "notif_clear": "Cancella la cronologia",
@@ -1642,6 +1644,7 @@ I18n.registerLocale("it", {
   "notif_type_warning": "Avviso",
   "precise_hint": "Danni e PV con i decimali, al massimo due (es. 1,25). Attivo per impostazione predefinita. Disattivato: valori arrotondati all'intero; i danni reali restano esatti.",
   "precise_label": "Mostra i valori precisi",
+  "reset_hint": "Azzera la tua partita. Ti verrà chiesta una conferma prima di cancellare qualsiasi cosa.",
   "title": "Impostazioni"
  },
  "shop": {
@@ -1891,7 +1894,7 @@ I18n.registerLocale("it", {
   "reward_label": "Ricompensa",
   "saved": "Salvato ✓",
   "section_missions": "🎯 Missioni del giorno",
-  "section_objectives": "🎯 Obiettivi",
+  "section_objectives": "🎯 Obiettivi personali",
   "section_relics": "✨ Reliquie",
   "section_shop_chests": "📦 Forzieri di stagione",
   "shop_chest_bought": "{n}/{max} aperti",

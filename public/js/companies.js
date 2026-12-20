@@ -208,7 +208,7 @@ const DigCompanies = (() => {
   const LINK_TTL_MS = 3 * 86_400_000;
   const TOKEN_RE = /^[A-Za-z0-9_-]{8,40}$/;
 
-  let deps = { api: null, toast: () => {}, confirm: null };
+  let deps = { api: null, toast: () => {}, confirm: null, onAlert: null };
   let account = null, state = null, enabled = false, pollTimer = null, linkPreview = null, guestNoticeShown = false;
   let _entry = null, _modal = null, _body = null;
   const ui = { tab: 'duo', rulesOpen: false, name: '', invitee: '', lastLink: null, busy: false };
@@ -267,6 +267,7 @@ const DigCompanies = (() => {
     clearTimeout(pollTimer);
     if (_entry) _entry.hidden = true;
     if (_modal) _modal.hidden = true;
+    if (typeof deps.onAlert === 'function') deps.onAlert(false);
   }
 
   // ── DOM ────────────────────────────────────────────────────────────────────
@@ -284,7 +285,9 @@ const DigCompanies = (() => {
     _entry.setAttribute('aria-haspopup', 'dialog'); _entry.setAttribute('aria-controls', 'companies-modal');
     _entry.innerHTML = '<span aria-hidden="true">👥</span><span class="co-entry-label"></span><span class="co-dot" hidden></span>';
     _entry.addEventListener('click', e => { e.stopPropagation(); openModal(); });
-    (document.getElementById('block-container') || document.body).appendChild(_entry);
+    // #155 : le bouton vit dans l'écran Saison (mountEntry) et non plus sur l'écran de minage
+    const slot = document.getElementById('season-co-slot');
+    if (slot) slot.appendChild(_entry);
     _modal = document.createElement('div');
     _modal.id = 'companies-modal'; _modal.className = 'co-modal'; _modal.hidden = true;
     _modal.setAttribute('role', 'dialog'); _modal.setAttribute('aria-modal', 'true'); _modal.setAttribute('aria-labelledby', 'co-title');
@@ -303,6 +306,14 @@ const DigCompanies = (() => {
     _entry.setAttribute('aria-label', tr('title')); _entry.title = tr('title');
     const dot = _entry.querySelector('.co-dot');
     dot.hidden = !(state && ((state.invites || []).length || (linkPreview && linkPreview.state === 'valid' && !state.company)));
+    if (typeof deps.onAlert === 'function') deps.onAlert(enabled && !dot.hidden);
+  }
+  /** #155 : place le bouton 👥 dans l'écran Saison (emplacement recréé à chaque rendu de la vue). */
+  function mountEntry(host) {
+    if (!host) return;
+    _ensureDom();
+    if (_entry.parentNode !== host) host.appendChild(_entry);
+    _renderEntry();
   }
   function openModal() {
     if (!enabled) return;
@@ -617,6 +628,6 @@ const DigCompanies = (() => {
   }
   try { I18n.onLangChange(() => { if (enabled) { _renderEntry(); render(); } }); } catch (_) {}
 
-  return { init, onAccount, refresh, openModal, closeModal, tr, pendingLink, _txt: TXT, get enabled() { return enabled; } };
+  return { init, onAccount, refresh, openModal, closeModal, mountEntry, tr, pendingLink, _txt: TXT, get enabled() { return enabled; } };
 })();
 if (typeof module !== 'undefined') module.exports = DigCompanies;

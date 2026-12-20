@@ -116,7 +116,9 @@ test('? contextuels : présents aux bons endroits et reliés à une rubrique exi
   // Les titres statiques gardent leur texte traduit dans un <span> (applyTranslations ne doit pas effacer le ?)
   assert.ok(!/data-i18n="[^"]+"[^>]*>[^<]*<button[^>]*help-tip-btn/.test(html.replace(/<span data-i18n/g, '')));
   // #114 : « Reliques » et « Événements » sont des onglets de Collection ; le titre « Badges » vit dans le Profil
-  for (const k of ['ui.view_collection', 'collection.tab_events', 'collection.tab_relics', 'ui.view_upgrades', 'ui.section_shop_chests'])
+  // #155 : « Coffres de saison » est le titre du rayon 📦 Coffres de la Boutique (rendu dynamique, avec son ?)
+  assert.match(main, /\$\{t\('ui\.section_shop_chests'\)\}\$\{DigHelp\.tipHtml\('chests'\)\}/);
+  for (const k of ['ui.view_collection', 'collection.tab_events', 'collection.tab_relics', 'ui.view_upgrades'])
     assert.match(html, new RegExp(`<span data-i18n="${k.replace('.', '\\.')}"( data-ui-lead="\\w+")?>`), k);   // pictogramme de tête remplaçable (#67-B)
   // Bouton rendu : intitulé « Aide : <rubrique> », ouvre une bulle, symbole décoratif
   const b = c.DigHelp.tipHtml('relics');

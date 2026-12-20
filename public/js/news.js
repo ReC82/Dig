@@ -48,7 +48,7 @@ const DigNews = (() => {
   const OPEN_KEYS = {
     dig: 'news.wn_open_dig', upgrades: 'news.wn_open_upgrades', collection: 'news.wn_open_collection', daily: 'news.wn_open_daily',
     shop: 'news.wn_open_shop', season: 'news.wn_open_season', profile: 'news.wn_open_profile', settings: 'news.wn_open_settings',
-    help: 'news.wn_open_help', news: 'news.wn_open_news', village: 'news.wn_open_village',
+    help: 'news.wn_open_help', news: 'news.wn_open_news', village: 'news.wn_open_village', chests: 'news.wn_open_chests',
   };
 
   const $ = id => document.getElementById(id);
@@ -126,7 +126,7 @@ const DigNews = (() => {
   // (atelier d'icônes #67), sinon l'emoji de l'annonce sur une tuile colorée. Jamais d'image cassée.
   const IMG_RE = /^(?:https:\/\/[^\s<>"'()]{3,290}|\/[A-Za-z0-9_\-./]{1,200}\.(?:png|jpe?g|webp|gif|svg))$/;
   const APP_ICON = { dig: 'creuser', upgrades: 'ameliorations', collection: 'collection', daily: 'quotidien', shop: 'boutique',
-    season: 'saison', profile: 'profil', settings: 'parametres', help: 'aide', news: 'actualites' };
+    season: 'saison', profile: 'profil', settings: 'parametres', help: 'aide', news: 'actualites', chests: 'coffres' };
   const CAT_ICON = { season: 'saison', event: 'cadeau' };
   const VILLAGE_IMG = '/assets/village/v1/house-1-256.webp';
   const TAB_ICON = { feature: '✨', fix: '🛠️', soon: '🔜', news: '📰' };

@@ -265,7 +265,8 @@ test('recette #67-B : nouvelles cibles raccordées (aide, information, saison, b
   assert.match(help, /class="help-tip-btn"[^`]*aria-label="\$\{label\}"[\s\S]{0,200}UiIcons\.html\('aide_contextuelle', '\?'\)/);
   const staticTips = html.match(/class="help-tip-btn"[^>]*><span[^>]*>\?<\/span><\/button>/g) || [];
   // #114 : le ? « Badges » de Collection est retiré (les badges vivent dans le Profil)
-  assert.ok(staticTips.length >= 3 && staticTips.every(b => /aria-hidden="true" data-ui-icon="aide_contextuelle"/.test(b)), 'tous les ? statiques raccordés');
+  // #155 : le ? des coffres vit dans le rayon 📦 Coffres de la Boutique (rendu par DigHelp.tipHtml) → 2 ? statiques
+  assert.ok(staticTips.length >= 2 && staticTips.every(b => /aria-hidden="true" data-ui-icon="aide_contextuelle"/.test(b)), 'tous les ? statiques raccordés');
   // Un même rôle = une seule cible : les trois ℹ️ partagent « info », les monnaies existantes sont réutilisées
   assert.strictEqual((main.match(/UiIcons\.lead\('info', /g) || []).length, 3);
   assert.match(main, /UiIcons\.lead\('gemmes', t\('shop\.section_gems'\)\)/);

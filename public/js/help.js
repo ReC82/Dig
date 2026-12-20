@@ -38,7 +38,7 @@ const DigHelp = (() => {
   /** Paramètres communs : libellés de boutons repris tels qu'affichés dans le jeu. */
   const _bare = s => String(s).replace(/^[^\p{L}\p{N}]+/u, '');   // « ℹ️ Récompenses… » → « Récompenses… »
   const _params = () => ({
-    tab_upgrades: t('nav.upgrades'), tab_collection: t('nav.collection'), tab_daily: t('nav.daily'), tab_season: t('season.title'),
+    tab_upgrades: t('nav.upgrades'), tab_shop: t('nav.shop_aria'), tab_collection: t('nav.collection'), tab_daily: t('nav.daily'), tab_season: t('season.title'),
     btn_double: t('ui.btn_watch_ad'), btn_claim: t('ui.btn_mission_claim'), btn_odds: _bare(t('chest_odds.btn')),
     btn_here: t('ui.btn_play_here'),
     // Plafonds réels des blocs festifs (#103), tels qu'annoncés par le serveur
