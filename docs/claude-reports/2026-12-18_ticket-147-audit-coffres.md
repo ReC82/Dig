@@ -5,6 +5,161 @@
 - Annexe chiffrée (générée) : [2026-12-18_ticket-147-simulations.md](2026-12-18_ticket-147-simulations.md)
 - Outil : `tools/balance/chest-audit-147.js` · tests : `test/chest-audit-147.test.js`
 
+- **Session du 20/12/2026 (DIGORCH)** : réponse du propriétaire du 19/12 (« GO, toutes recommandations validées »),
+  phase 1 implémentée et déployée, branche `feature/147-coffres-consommables` — section ci-dessous.
+
+## 20/12/2026 — Phase 1 livrée : bombes et runes rares dans les coffres de la boutique, coffre simple < 80 %
+
+### État réel
+
+**Déployé en production (SHA `71e66e3`) — en attente de recette.** Classement : **Après lancement**.
+
+Le GO du 19/12 couvre plusieurs étapes. Cette session livre celles qui ne dépendent d'aucun autre ticket :
+
+| Décision du 19/12 | État |
+|---|---|
+| Coffre simple sous 80 % | ✅ **actif** : ligne principale 500–600 → **300–400** pièces (92 % → **75,9 %** du prix en pièces, **79 %** consommables compris) |
+| Boutique : prix fixes + canal des consommables | ✅ **actif** : prix inchangés (800 / 15 000 / 80 000) |
+| Tables § 7.1 actualisées après ×10 #146, boutique d'abord | ✅ **actif** (tableau ci-dessous) |
+| Rune = matériau découvert au hasard | ✅ **actif** (sinon palier en dessous, sinon pièces) |
+| Plafond 10 consommables/saison | ✅ **actif** (par compte, toutes sources de coffres) |
+| Vérifier le risque pièces → fragments | ✅ vérifié, **rien modifié** (barème non autorisé) : voir plus bas, question 1 |
+| Coffres de la mine : pièces indexées D′ (1–2/2–4/4–8 blocs × Sac × Cœur une fois, plancher actuel) | ⏳ **pas commencé** : le GO dit « avec ou après la phase 1 de #129, jamais avant ». Or la phase 1 de #129 (plafond des recharges, coûts des niveaux hauts) n'a **pas encore de GO**. |
+| Coffres de la mine : bombes/runes avec réclamation serveur (phase 2) | ⏳ prochaine session de ce ticket (autorisée, rien ne bloque) |
+| Indexation des prix de la boutique | plus tard (décision du 19/12) |
+
+### Tables publiées (version 3, décision `issue147-shop-chest-loot-2026-12-20`)
+
+Le poids des consommables est **pris sur la ligne « pièces » principale**. Fragments, boosts, objets de collection et
+gros lots gardent **exactement** leur probabilité (test automatique). Valeur des consommables = prix boutique actuel
+(×10 de #146 et #144), soit une borne haute.
+
+| Coffre (prix) | Lignes ajoutées | P(consommable) | Pièces moy. v2 → v3 | Valeur consommables | Total / prix |
+|---|---|---|---|---|---|
+| Simple (800) | 🧨 pétard 0,5 % | 0,5 % | 736 → **607** | 25 | **79 %** (avant 92 %) |
+| Rare (15 000) | 💣 bombe de roche 1 % · 💥 charge à minerai 0,3 % · 🔮 rune commune 0,3 % | 1,6 % | 4 706 → 4 594 | 954 | 37 % |
+| Antique (80 000, 5/saison) | 💥 charge à minerai 1 % · 🔮 rune peu commune 0,5 % · 🎇 charge à gemmes 0,2 % · 🔮 rune rare 0,1 % | 1,8 % | 11 458 → 10 873 | 6 963 | 22 % |
+
+Actualisation après ×10 : le coffre simple ne garde que le pétard à 0,5 %. En effet, une bombe de roche (25 000) dans un
+coffre à 800 aurait fait un gros lot à 31 fois son prix, et le coffre aurait dépassé 80 % de rendement. Les coffres rare et
+antique gardent les probabilités du § 7.1. Jamais de rune épique ni légendaire.
+
+### Changements réalisés
+
+- `server/chestLoot.js` (nouveau) : versement d'une bombe ou d'une rune **dans la transaction de l'ouverture**.
+  - Écrit le stock réel (`bomb_stock` / `rune_stock`), le journal du stock (`kind` « admin » = hors achat, `ref chest147:…`) et un journal dédié `chest_loot_grants` (ajout seul, triggers).
+  - Plafond de 10 par saison.
+  - Repli sur la ligne « pièces » principale si : fonction fermée ou en avant-première, objet suspendu dans le panel, aucun matériau découvert, plafond atteint, joueur anonyme.
+- `server/chestShop.js` : lignes `bomb` / `rune`, repli `fallbackCoinsRow` (jamais le gros lot), noms et icônes dans `/api/shop/chests`.
+- `server/rewardTables.js` : types `bomb { item, qty }` / `rune { tier, qty }` (boutique seulement, paliers commun → rare, quantité 1–3).
+  - L'équilibre affiché tient compte des consommables, et une table qui rend son prix en valeur totale est refusée.
+  - Décision unique : la v3 n'est publiée que si les coffres de la boutique sont **toujours la v2 du 10/11**, sinon rien n'est écrasé.
+- Panel 🎁 Récompenses : choix de la bombe ou du palier de rune, quantité, note « au plus 10 par saison / repli ».
+- Jeu : fenêtre « Récompenses et chances » (lignes 💣/🔮 + règle repliée « Bombes et runes rares »), popup « 🧨 Pétard de terrassier × 1 — dans ton stock ».
+  - Les stocks de bombes et de runes sont relus après l'ouverture.
+  - Textes en FR/EN/NL/ES, et IT à la main, sans IA.
+- `server/bombs.js`, `server/runes.js` : `grantFromChest` (stock réel + journal). `server/news.js` : annonce Bientôt « Des coffres de mine plus généreux » (`coffres-mine`).
+- Tests : `test/chest-loot-147.test.js` (7 tests) et `test/e2e/chest-loot-147.e2e.js` (Chromium 320 / 390 / PC).
+
+### Risque de conversion pièces → fragments (vérifié, rien modifié)
+
+Les coffres de la boutique s'achètent en pièces et peuvent donner des fragments. L'Aimant à éclats ajoute +1 à +5
+fragments par tirage. Les fragments achètent les reliques (**1 617 fragments** pour tout mettre au maximum, dont le Cœur d'or
+×2 pièces). La limite technique est de 30 ouvertures par minute et par compte.
+
+| Coffre | Coût net¹ | Pièces par fragment, sans Aimant | avec Aimant 5 | Avant (v2) |
+|---|---|---|---|---|
+| Simple | 193 | ≈ 13 700 | **≈ 2 300** | 4 500 / 760 |
+| Rare | 10 406 | ≈ 70 800 | ≈ 11 800 | 70 800 / 11 800 |
+| Antique (5/saison) | ≈ 69 000 | ≈ 108 000 | ≈ 22 000 | volume négligeable |
+
+¹ prix − pièces rendues en moyenne (boost et consommables non déduits).
+
+- **Le risque existe toujours.** Toutes les reliques au maximum coûtent ≈ **6 M de pièces** en coffres simples (≈ 32 000 ouvertures, ≈ 18 h au rythme maximal), ou ≈ **30 M** en coffres rares.
+- Le joueur le plus avancé de la bêta a ≈ 14 M de pièces (recette du 19/12).
+- La v3 le rend **3 fois plus cher** qu'avant pour le coffre simple, mais ne le supprime pas.
+- Ce risque existait déjà en v2. L'admin signale d'ailleurs ces tables comme « non conformes à la décision du 04/11 (#49) : fragments contre pièces ».
+- Rien n'a été modifié, car le barème des fragments n'est pas autorisé par le GO : **question 1**.
+
+### Procédure de test
+
+```bash
+cd <worktree> && npm ci
+node --test test/chest-loot-147.test.js                 # 7 tests
+NODE_ENV=development DB_FILE=<copie> PORT=3147 ADMIN_SECRET=… node server/index.js
+DIG_E2E_BASE=http://127.0.0.1:3147 DIG_E2E_ADMIN=… DIG_E2E_DB=<copie> NODE_PATH=<playwright-core> node test/e2e/chest-loot-147.e2e.js
+```
+
+### Vérifications effectuées
+
+- Tests locaux : `npm test` **1770/1770** (branche). Sur le SHA exact `71e66e3`, sans fichier de clé IA (`HOME=$(mktemp -d) npm test`) : **1770/1770**.
+- GitHub Actions : `develop` `71e66e3` → **success** ([run 50579674406](https://github.com/ReC82/Dig/actions/runs/50579674406)) ; `main` : voir le commentaire du ticket.
+- Copie de la base de production démarrée en `NODE_ENV=production` :
+  - décision appliquée, v3 publiée ;
+  - empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** avant/après ;
+  - copie supprimée.
+- Parcours Chromium sur une copie de la base (serveur de test arrêté ensuite) : **16/16 OK**.
+  - 320 / 390 / 1280 : les lignes bombe et rune sont visibles, la règle est repliée, aucun débordement, aucune erreur console.
+  - PC : ouverture réelle d'un coffre (table de test à 100 % pétard) → popup « 🧨 Pétard de terrassier × 1 — dans ton stock », stock serveur 1, journal 1. Puis retour arrière.
+- **Impact sur les données des joueurs** : aucune écriture dans les sauvegardes, les comptes ou les classements. Ajouts seulement : la table `chest_loot_grants`, la version 3 des tables et une décision.
+
+### Déploiement
+
+- SHA déployé : **`71e66e3`** (20/12 05:30, Bruxelles), précédent `eb7394e`.
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261220-052959-pre-deploy-71e66e3.sqlite`.
+- Après le déploiement :
+  - dig.lodygames.com et dig.lodylands.com → 200 et `1.0.0+71e66e3` ;
+  - `quick_check` ok ;
+  - journal sans erreur (« version 3 publiée », « annonce Bientôt n° 108 ») ;
+  - empreintes joueurs identiques à la sauvegarde ;
+  - `/api/shop/chests` sert la v3.
+- **Retour arrière**, au choix :
+  - tables seules : panel 🎁 Récompenses → Versions → republier la **v2** (l'interface est conservée) ;
+  - code : `git -C /home/ubuntu/Dig reset --keep eb7394e` puis redémarrage. La v3 resterait alors en base, illisible pour l'ancien code : republier d'abord la v2 dans le panel.
+
+### Test fonctionnel à faire par le propriétaire
+
+1. **Améliorations** → descendre aux coffres → **ℹ️ Récompenses et chances** du **coffre rare**. Attendu :
+   - 8 lignes, dont « 💣 Bombe de roche × 1 (rare) 1 % », « 💥 Charge à minerai × 1 (rare) 0,3 % » et « 🔮 Rune commune × 1 (rare) 0,3 % » ;
+   - fragments, boost, objet et gros lot inchangés.
+2. Même fenêtre pour le **coffre simple** : « 💰 300 – 400 pièces » et « 🧨 Pétard de terrassier × 1 (rare) 0,5 % ».
+3. Ouvrir quelques coffres simples. En cas de bombe ou de rune (rare : 0,5 à 1,8 %), le popup dit « … dans ton stock » et l'objet apparaît dans 🛒 Boutique → 💣 Bombes / 🔮 Runes.
+4. Panel → 🎁 Récompenses : la v3 est en vigueur. L'éditeur d'un coffre de la boutique propose « 💣 Bombe (rare) » et « 🔮 Rune (rare) ». L'équilibre affiche « … % avec les consommables ».
+5. Cloche → 🔜 Bientôt : « Des coffres de mine plus généreux ». La nouveauté « Bombes et runes rares dans les coffres de la boutique » arrive 10 minutes après la mise en service.
+
+### Changelog joueur et Bientôt
+
+- Changelog : `server/content/changelog/2026-12-20-coffres-boutique-bombes-runes.json` (feature, minor, inscrits, lien Améliorations). Pas de `replacesSoon` : aucune annonce Bientôt n'existait pour cette partie.
+- Bientôt : `coffres-mine` (phase 2 + D′) ajoutée. Elle sera remplacée (`replacesSoon`) quand les coffres de la mine seront livrés.
+- Drapeaux : aucun drapeau changé (bombes, runes et inventaire déjà publics) ; audit `beta-flags-audit` non nécessaire.
+
+### Choix techniques faits seul
+
+- **Réel seulement** : aucun stock de TEST crédité par un coffre (les remises à zéro du bac à sable n'auraient pas nettoyé le journal). Avant-première = repli sur les pièces.
+- **Journal du stock `kind = 'admin'`** : la contrainte CHECK des journaux #144/#146 n'accepte que buy/use|activate/admin. La modifier aurait exigé de recréer la table, une migration destructive interdite. La source exacte est dans `ref` (`chest147:…`) et dans `chest_loot_grants`.
+- **Plafond de 10** compté sur la saison active, pour toutes les sources (la boutique aujourd'hui, la mine en phase 2).
+- **Coffre simple** : l'exemple 400–500 du rapport du 18/12 donnait encore 84 % (le gros lot pèse 48 % du prix), d'où 300–400.
+
+### Décisions demandées au propriétaire
+
+1. **Conversion pièces → fragments**, risque confirmé ci-dessus :
+   - (a) retirer les fragments des coffres achetés en pièces (préréglage « boutique sans fragments » du panel, conforme à #49) ;
+   - (b) plafonner les coffres simples/rares par jour (ex. 20/jour) ;
+   - (c) rien.
+
+   Recommandation : **(a)**.
+2. **Phase 1 de #129** (plafond des recharges, coûts des niveaux hauts) : c'est le préalable que tu as fixé pour les pièces indexées D′ des coffres de la mine. La lancer maintenant, ou laisser D′ en attente ? Recommandation : **trancher #129 d'abord**. Rien n'est codé pour D′.
+
+### Restant à réaliser
+
+- **Phase 2** (autorisée, prochaine session de ce ticket) : bombes et runes dans les coffres de la mine, avec réclamation serveur. Le serveur rejoue le tirage depuis la graine et le numéro de bloc ; une seule réclamation par bloc ; même plafond.
+- **D′** (autorisé, mais après la phase 1 de #129) : pièces indexées des coffres de la mine, calcul partagé navigateur/serveur, contrôle à la sauvegarde, fiche « Détail du bloc » #133.
+- Indexation des prix de la boutique : plus tard (décision du 19/12).
+
+---
+
+# 18/12/2026 — Étude d'origine (rien n'était modifié en jeu)
+
 ## 1. État réel
 
 **Étude livrée, intégrée dans `develop` (`97ef56d`). Rien n'est déployé et aucune valeur du jeu n'a changé** :
