@@ -44,4 +44,4 @@ jobs:
           CHANGELOG_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
       - name: Tests automatisés
         run: npm test
-        timeout-minutes: 8
+        timeout-minutes: 12   # 1 770 tests ≈ 8 min sur le runner GitHub (20/12, #147) ; le job reste borné à 15 min
