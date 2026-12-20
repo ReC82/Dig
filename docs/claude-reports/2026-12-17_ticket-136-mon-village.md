@@ -2,7 +2,11 @@
 
 Lien : https://github.com/ReC82/Dig/issues/136 · branche `feature/136-mon-village`
 
-## 0. État réel au 18/12/2026 14:40 (voir sections 12 et 13)
+## 0. État réel au 20/12/2026 (section 14 en premier)
+
+**20/12 (section 14) — **Déployé en production (SHA `c1e5fc6`, 20/12 02:38 Bruxelles) — en attente de recette.**** Écran de bâtiment refait (vraie image #149, niveau visible, sections, un seul retour) **actif pour tous les inscrits** ; règle des couronnes (maison niv. 1 → 4 cardinales, niv. 2 → couronne 2) et moteur complet de la **Forge** (branches Pierre/Charbon, +N dégâts manuels) **déployés INACTIFS** en attendant l'arbitrage des coûts ; visuel IA de la Forge généré.
+
+### État au 18/12/2026 14:40 (sections 12 et 13)
 
 **18/12 soir (section 13)** : la vision du propriétaire du 18/12 12:10 (ressources naturelles, forge double, atelier) est prise en compte **sans développer ces mécaniques** : interfaces inertes ajoutées au moteur (catalogue de ressources extensible par source, graine serveur stable par parcelle, barèmes et chantiers versionnés) + architecture proposée. **Déployé en production (SHA `4b498a0`, 18/12 14:35 Bruxelles)** ; rien de visible pour les joueurs.
 
@@ -335,3 +339,85 @@ Les questions 7 (barème maison) et 8 (barème forge) de 12.8 restent ouvertes. 
 9. **Éléments naturels** : à l'activation, faut-il générer des éléments aussi sur les parcelles **déjà acquises** (recommandé : oui, à partir de leur graine, sans jamais bloquer un bâtiment déjà posé — les cases occupées sont simplement sautées), ou seulement sur les nouvelles parcelles ?
 
 Changelog joueur : aucun (interfaces techniques inertes, rien de visible). Onglet Bientôt : aucune annonce ajoutée (ces mécaniques ne sont ni autorisées ni en chantier ; l'annonce « Ton village va grandir » reste).
+
+
+## 14. 20/12/2026 — Recette et décisions du propriétaire du 19/12 : écran maison soigné, couronnes, Forge, fragments, visuel IA
+
+Commentaires du propriétaire traités (19/12) : recette de l'écran maison (13:03), arbitrage des extensions par couronnes (13:10), GO fragments d'extension + GO moteur Forge (13:12), GO image IA de la Forge et politique API #154 (13:14).
+
+### 14.1 État réel
+**Déployé en production (SHA `c1e5fc6`, 20/12 02:38 Bruxelles) — en attente de recette.**
+
+### 14.2 Ce qui change pour les joueurs (actif)
+- **Écran d'un bâtiment** (composant commun, réutilisé par la Forge) : grande illustration du bâtiment (image #149 sur fond de terrain ; l'emoji ne sert plus que de secours), **pastille « Niv. N »** sur l'image, description, puis sections hiérarchisées **En bref** (infos métier) → **Amélioration** → actions secondaires (« ↔️ Déplacer sur la carte »), date de construction.
+- **Un seul bouton retour** : dans un écran de bâtiment, la barre du haut affiche « ← Village » + le nom du bâtiment (l'ancien double retour « ← » + « ← Village » a disparu). Caméra et zoom de la carte conservés au retour (vérifié dans Chromium).
+- **Maison** : Parcelles possédées, Agrandissement (couronne permise, « Sans limite pour l'instant » tant que les niveaux sont inactifs), Parcelles achetables maintenant. Emplacement **« 🔒 Niveau 2 — bientôt · Débloque : les diagonales et le 2ᵉ rang autour de ta première parcelle »**, sans coût, sans durée et **sans bouton** (aucune fausse fonctionnalité).
+- Changelog joueur : `server/content/changelog/2026-12-20-village-ecran-maison.json` (feature, minor, inscrits, lien village).
+
+### 14.3 Moteur livré mais INACTIF (rien ne change en jeu tant que le propriétaire n'ouvre pas)
+**Couronnes (arbitrage 13:10).** Effet de maison `maxRing` = distance de Manhattan à la parcelle d'ORIGINE (ordinal 0 : ancrage stable même si la maison bouge). Niv. 1 = couronne 1 (N/S/E/O), niv. 2 = couronne 2 (diagonales + distance 2). Niveaux 3+ non créés. Serveur : achat hors couronne refusé (`house_level`, niveau requis indiqué), parcelles déjà acquises jamais retirées ; vue : `buyable` (avec couronne) et `lockedParcels` (couronne + niveau requis) ; fiche d'une parcelle verrouillée : « Parcelle de la couronne 2 : il faut la maison niveau 2 » + bouton vers la maison. Décision unique `issue136-house-rings-2026-12-19` : remplace l'ancienne table 0/2/4/6/8 par la table 1/2 (**recette et durée du niveau 2 conservées : 100 000 pièces, 60 pierre, 40 granite, 20 fer, 2 h — toujours à arbitrer**), mode `off` inchangé, journalisée. Pourquoi inactif : coûts/durées non arbitrés (« coûts/durées à arbitrer »). Tant que c'est `off`, pas de limite (comportement actuel).
+
+**Forge (GO 13:12).** Bâtiment `forge` (toujours « Bientôt » au catalogue) + améliorations permanentes de pioche par **branche de matériau** : Pierre et Charbon. Chaque niveau = travaux persistants (fin en base, conclus par le serveur même hors ligne, à la lecture de la vue ou à la demande des bonus par le jeu), **un seul travail de forge à la fois**, débit atomique et idempotent (même clé = aucun second débit), **aucun bonus avant la fin**, aucune accélération ni annulation. Recettes versionnées (version copiée dans le travail), éditables dans le panel (tables `forge.pierre` / `forge.charbon`, mode commun = interrupteur de la Forge ; OFF = effet coupé immédiatement en jeu).
+- **Effet** : +N dégâts **additifs** par coup **manuel** sur le seul matériau de la branche, via le moteur existant `MicroBonus` (`damage_flat`, cible bloc, source `{ forge }`) : jamais multiplié, jamais sur l'Auto-Dig, **pas sur un coup émoussé** (#71/#145 intacts), village réel seulement (bac à sable sans effet). Ligne « 🔨 Forge du village +N » dans la fiche des dégâts (HUD #108) et l'ordre du calcul par bloc (#133). Borne antibot : + le plus fort bonus de forge possédé (même règle que #81/#100/#119).
+- **Écran Forge** : onglets « ⛏️ Pioche » (actif) et « 🔥 Fonte · bientôt » (annoncé, sans fonction) ; une carte par branche : niveau n/5, bonus actuel, prochain niveau (+dégâts, durée, recette avec manquants et raccourci boutique), bouton « 🔨 Forger le niveau N », compte à rebours avec barre de progression ; branche bloquée pendant un autre travail.
+- **Visuel IA** : `forge-1` (768/256 WebP, source PNG dans `art/village/v1/source/`), même angle et style que la maison #149 ; 2 appels `gpt-image-2.5-sunburst` (le 1er en trois-quarts écarté), ≈ 0,16 USD, journalisés dans le lot #149 (0,55 / 3 USD). Description de la Forge : décision unique `issue136-forge-description-2026-12-20` (remplace le « Bientôt. » d'attente seulement s'il n'a pas été modifié dans le panel).
+- **Annonce Bientôt** ajoutée : `forge-pioche` (« La Forge de ton village », sans chiffre ni date) — à livrer par `replacesSoon: "forge-pioche"` le jour de l'activation.
+
+**Barème PROPOSÉ de la Forge (inséré inactif, identique pour les 2 branches ; « matériau » = Pierre pour la branche Pierre, Charbon pour la branche Charbon, « autre » = l'autre des deux)** :
+
+| Niv. | Bonus | Pièces | Matériau | Autre | Fer | Or | Obsidienne | Fragments | Durée |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | +1 | 100 000 | 150 | 30 | 10 | — | — | 1 | 4 h |
+| 2 | +2 | 300 000 | 300 | 60 | 25 | — | — | 2 | 12 h |
+| 3 | +3 | 800 000 | 600 | 120 | 50 | 10 | — | 3 | 1 j |
+| 4 | +4 | 2 000 000 | 1 000 | 200 | 100 | 30 | — | 4 | 2 j |
+| 5 | +5 | 5 000 000 | 1 500 | 300 | 150 | 60 | 20 | 5 | 4 j |
+
+Total par branche : 8,2 M pièces, 3 550 du matériau, 15 fragments, ≈ 7,7 jours de travaux. Aucune gemme (après l'audit #129). Les matériaux dominent (1 matériau par bloc manuel validé) : le niveau 5 demande des milliers de blocs du matériau — c'est le vrai frein, les pièces servent de puits (#134). Prérequis : Forge construite (10 000 pièces + 40 granite, 30 fer, 30 charbon, catalogue actuel) ; pas de prérequis de niveau de maison (la Forge 3×3 tient sur une parcelle de couronne 1).
+
+**Simulation** (moteur réel #81 `profileGain`, % de blocs détruits en plus à nombre égal de coups manuels, PV et nature tirés séparément #32) :
+
+| Profil | Pierre +1 | Pierre +5 | Pierre +5 et Charbon +5 | Pierre +5 + Lithor (+1 Pierre) |
+|---|---|---|---|---|
+| Débutant (15 m, dégâts 1) | +19,6 % | +38,0 % | +60,3 % | +39,4 % |
+| Moyen (60 m, dégâts 3) | +8,0 % | +22,7 % | +33,8 % | +24,7 % |
+| Haut niveau (150 m, dégâts 10) | +2,4 % | +9,9 % | +14,0 % | +11,4 % |
+| Pire cas (pioche 1, 1–100 m) | +18,0 % | +34,1 % | +53,3 % | +35,4 % |
+
+Lecture : l'additif est fortement dégressif (aide les petites pioches) ; Lithor s'ajoute sans multiplication (+1,5 à 2 points). Le classement compte les blocs manuels (#73) : un débutant avec Pierre+Charbon niv. 5 casserait ~60 % de blocs en plus à effort égal — c'est le coût (matériaux) qui doit le tenir hors de portée d'un débutant.
+
+**Fragments d'extension (GO 13:12, « proposer table chiffrée »).** Réglage `parcelFragments` (panel : « Fragments par extension »), **ajoutés** à la recette sans croissance exponentielle, la dernière valeur se répète ; acquis jamais modifiés. **Vide en production (aucun fragment)**. Proposition : `1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3` (couronne 1 = 1 fragment chacune, couronne 2 = 2, couronne 3 = 3).
+
+### 14.4 SHA, procédure de test
+- Branche `feature/136-mon-village` ; develop `c1e5fc6` (merge ; commits `51ac1d3`, `b7dabc1`, `5b8ac3b`).
+- `npm test` ; `node --test test/village-forge-136.test.js test/village-levels-136.test.js` ; parcours Chromium `test/e2e/village-screens-136.e2e.js` (en-tête : serveur de test, base de test).
+
+### 14.5 Vérifications
+- `npm test` complet **1759/1759** dans le worktree puis sur le SHA exact `c1e5fc6` (release), les deux **sans clé IA** (`HOME` temporaire). Nouveaux tests : `test/village-forge-136.test.js` (8), `test/village-levels-136.test.js` réécrit pour les couronnes (7), assertions forge dans `test/village-assets-149.test.js`.
+- Parcours Chromium `test/e2e/village-screens-136.e2e.js` sur serveur de test (PC 1280×900 et mobile 390×844) : **46/46** — image #149 chargée (pas d'emoji), « Niv. 1 » visible, un seul retour, sections En bref → Amélioration, emplacement niveau 2 sans bouton, caméra/zoom identiques au retour, couronne 2 verrouillée et achat refusé `house_level`, Forge construite avec son image, branches 0/5, travail lancé (compte à rebours 3 h 59, autre branche bloquée), fin forcée en base de test → bonus reçu par le jeu : 5 → 6 sur Pierre, 5 sur Charbon ; aucune erreur JavaScript.
+- Copie de la base de production démarrée (port 3122) : santé + version OK ; empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, `village_parcels`, `village_buildings`, `inventory_stock` **identiques** ; décisions appliquées une fois (table maison 1/2, niveaux 3–5 retirés de la table de réglages, mode `off` inchangé ; description de la Forge) ; tables `forge.*` insérées, Forge `off` et « Bientôt », `village_tracks` vide, fragments d'extension vides.
+- Non vérifié : l'activation réelle (Forge/couronnes) en production — volontairement fermée.
+
+### 14.6 Déploiement et test fonctionnel
+**Déployé** `c1e5fc6` le 20/12 à 02:38 (Bruxelles) par `scripts/deploy.sh` de la release ; sauvegarde vérifiée `~/backups/dig/dig-20261220-023824-pre-deploy-c1e5fc6.sqlite` ; dig.lodygames.com et dig.lodylands.com → 200 et `1.0.0+c1e5fc6` ; `quick_check` ok ; journal : les 2 décisions appliquées, aucune erreur ; empreintes joueurs identiques à la sauvegarde. GitHub Actions : develop `c1e5fc6` ✅ (runs/50564444682) ; main `c1e5fc6` ✅ (runs/50565977464). Retour arrière : `git -C /home/ubuntu/Dig reset --keep d90abc4` + redémarrage (aucune migration destructive : tables/colonnes ajoutées ; la table de réglages de la maison 1/2 reste inactive).
+
+**Test à faire en jeu (téléphone puis PC)** : 🏡 Village → touche ta maison. Attendu : la vraie maison illustrée (pas un emoji sur fond orange), pastille « Niv. 1 », sections « En bref » (Parcelles, Agrandissement « Sans limite pour l'instant », Achetables maintenant) puis « Amélioration » en pointillés « 🔒 Niveau 2 — bientôt » sans bouton ; un seul bouton « ← Village » en haut, qui ramène la carte au même endroit et au même zoom. La Forge reste « Bientôt » dans « 🔨 Construire » (normal, en attente de ton arbitrage).
+
+Classement : **Après lancement** (contenu village ; aucune incidence sur le MVP).
+
+### 14.7 Choix techniques faits seul
+- Forge branchée sur `MicroBonus` (même moteur que souvenirs/pionnier) plutôt qu'un calcul parallèle : règles « coup manuel, cible, pas d'émoussé » garanties par construction ; seule exception ajoutée : une source `{ forge }` peut valoir jusqu'à +20 (borne d'un micro-bonus = 1).
+- Niveaux de forge par joueur dans une table AJOUTÉE `village_tracks` ; tables de barème dans `village_levels` (`forge.<branche>`), un interrupteur commun (mode du type `forge`). Un travail de forge à la fois, indépendant des chantiers de bâtiments.
+- Couronnes appliquées seulement quand les niveaux de la maison sont actifs (sinon : pas de limite, comme aujourd'hui) — aucune régression pour les villages existants.
+- Barème Forge et fragments **insérés inactifs** (exception économie de la politique bêta #139 : barèmes non arbitrés).
+- 3 clés italiennes (fiche HUD) traduites à la main : le plafond local partagé de traduction IA (3 USD) est atteint ; correction marquée « Claude (session #136) ».
+
+### 14.8 Décisions demandées au propriétaire
+1. **Forge** : valider le barème proposé (14.3) tel quel (recommandé) ou l'ajuster ; puis activation pour tous les inscrits (catalogue Forge « active » + mode des branches « on », par décision unique) — ou d'abord en pilote ?
+2. **Maison niveau 2** : valider 100 000 pièces + 60 pierre, 40 granite, 20 fer, 2 h (recommandé, déjà en table) pour ouvrir les couronnes 1/2 à tous.
+3. **Fragments d'extension** : appliquer `1,1,1,1,2,2,2,2,3,3,3,3` (recommandé) ou autre liste ?
+4. **Plafond de parcelles** : `maxParcels` vaut 9 alors que les couronnes 1+2 en comptent 13 ; passer à 13 à l'ouverture du niveau 2 (recommandé) ?
+
+### 14.9 Reste à faire
+- Activation (après réponses 1–4) : décisions uniques, puis changelog `replacesSoon: "forge-pioche"`.
+- Onglet « Fonte » de la Forge, niveaux 3+ de la maison, éléments naturels : sur GO séparés.
