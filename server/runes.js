@@ -290,6 +290,11 @@ function _runeAdjust(scope, userId, item, delta, { kind, ref }) {
   return qty;
 }
 
+/** Rune gagnée dans un coffre (#147) : stock réel + journal (kind « admin » = hors achat), dans la transaction de l'appelant. */
+function grantFromChest(userId, item, qty, ref) {
+  return _runeAdjust('real', userId, item, qty, { kind: 'admin', ref });
+}
+
 const _ackedOf = r => {
   const o = _json(r?.acked, {});
   const out = {};
@@ -705,4 +710,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 module.exports = {
   KEY, DEFAULTS, SPECIAL_OFF, RuneError, OWNER_DECISIONS, init, applyOwnerDecisions, settings, priceTable, access, discovered,
   stockOf, activeEffect, stateFor, playerView, buy, activate, convertCredits, eligibleNature, updateSettings, scalePrices, adminView, REBALANCE_2026_12_17,
+  grantFromChest,
 };

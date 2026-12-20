@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-20-coffres-boutique-bombes-runes",
+  "ticket": 147,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "📦",
+  "link": "upgrades",
+  "audience": "registered",
+  "titles": {
+    "fr": "Bombes et runes rares dans les coffres de la boutique",
+    "en": "Rare bombs and runes in shop chests",
+    "nl": "Zeldzame bommen en runen in winkelkisten",
+    "es": "Bombas y runas raras en los cofres de la tienda"
+  },
+  "summaries": {
+    "fr": "Les coffres de la boutique peuvent maintenant contenir, rarement, une bombe ou une rune d'un matériau que tu as déjà découvert (10 au plus par saison). Le coffre simple rend un peu moins de pièces. Toutes les chances sont dans « Récompenses et chances ».",
+    "en": "Shop chests can now rarely hold a bomb or a rune for a material you have already discovered (up to 10 per season). The simple chest gives back slightly fewer coins. All odds are in “Rewards and odds”.",
+    "nl": "Winkelkisten kunnen nu zelden een bom of een rune bevatten van een materiaal dat je al ontdekt hebt (hoogstens 10 per seizoen). De eenvoudige kist geeft iets minder munten terug. Alle kansen staan bij “Beloningen en kansen”.",
+    "es": "Los cofres de la tienda ahora pueden contener, rara vez, una bomba o una runa de un material que ya has descubierto (10 como máximo por temporada). El cofre simple devuelve algo menos de monedas. Todas las probabilidades están en «Recompensas y probabilidades»."
+  }
+}

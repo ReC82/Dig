@@ -1035,6 +1035,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #147 (GO du propriétaire du 19/12) : coffres de la mine indexés (après la phase 1 de #129) et consommables rares
+    // réclamés au serveur — en chantier ; la boutique (phase 1) a sa propre nouveauté du changelog.
+    id: 'issue147-soon-coffres-mine-2026-12-20', soonKey: 'coffres-mine',
+    item: {
+      category: SOON, icon: '📦', sortOrder: 17,
+      titles: { fr: 'Des coffres de mine plus généreux', en: 'More generous mine chests', nl: 'Gulere mijnkisten', es: 'Cofres de mina más generosos' },
+      summaries: { fr: 'Bientôt, les coffres trouvés en minant suivront ta progression.',
+        en: 'Soon, the chests you find while mining will grow with your progress.',
+        nl: 'Binnenkort groeien de kisten die je vindt tijdens het graven mee met je vooruitgang.',
+        es: 'Pronto, los cofres que encuentras al cavar crecerán con tu progreso.' },
+      bodies: {
+        fr: 'Les pièces des coffres de la mine grandiront avec ta profondeur et ton Sac, et ces coffres pourront parfois contenir une bombe ou une rune rare.',
+        en: 'Mine chest coins will grow with your depth and your Bag, and these chests will sometimes hold a rare bomb or rune.',
+        nl: 'De munten uit mijnkisten groeien mee met je diepte en je Zak, en soms zit er een zeldzame bom of rune in.',
+        es: 'Las monedas de los cofres de mina crecerán con tu profundidad y tu Saco, y a veces tendrán una bomba o runa rara.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.

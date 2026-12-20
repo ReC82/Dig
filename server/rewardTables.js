@@ -16,7 +16,8 @@
  * atteint son prix est refusée (boucle de profit).
  *
  * Contenu : { shop: { simple|rare|antique: { cost?, maxPerSeason, table } }, mined: { commun|rare|epique: table } }
- * Ligne : { weight, type: coins{min,max,jackpot?} | relics{amount} | boost{mult,minutes} | collection{amount:1} }
+ * Ligne : { weight, type: coins{min,max,jackpot?} | relics{amount} | boost{mult,minutes} | collection{amount:1}
+ *           | bomb{item,qty} | rune{tier,qty} (boutique seulement, #147 : versés par server/chestLoot.js) }
  */
 
 'use strict';
@@ -28,10 +29,13 @@ const vm   = require('vm');
 const db        = require('./db');
 const chestShop = require('./chestShop');
 const { getEconomy } = require('./economy');
+const chestLoot = require('./chestLoot');
+
+const _bombIds = () => require('./bombs').BOMBS.map(b => b.id);
 
 const SHOP_IDS  = ['simple', 'rare', 'antique'];
 const MINED_IDS = ['commun', 'rare', 'epique'];
-const SHOP_TYPES  = ['coins', 'relics', 'boost', 'collection'];
+const SHOP_TYPES  = ['coins', 'relics', 'boost', 'collection', 'bomb', 'rune'];
 const MINED_TYPES = ['coins', 'relics', 'boost'];
 const MAX_ROWS = 20;
 const LIMITS = {
@@ -345,6 +349,17 @@ function _normRow(row, where, allowed, errors) {
     if (!_int(out.minutes, LIMITS.minutes)) errors.push(`${where} : durée de boost entière entre 1 et ${LIMITS.minutes[1]} minutes.`);
   } else if (type === 'collection') {
     out.amount = 1;
+  } else if (type === 'bomb' || type === 'rune') {
+    // Consommables rares (#147) : bombe du catalogue #146 ou palier de rune #144 (jamais épique/légendaire)
+    if (type === 'bomb') {
+      out.item = String(row.item ?? '');
+      if (!_bombIds().includes(out.item)) errors.push(`${where} : bombe « ${out.item} » inconnue (${_bombIds().join(', ')}).`);
+    } else {
+      out.tier = String(row.tier ?? '');
+      if (!chestLoot.RUNE_TIERS.includes(out.tier)) errors.push(`${where} : palier de rune « ${out.tier} » non autorisé (${chestLoot.RUNE_TIERS.join(', ')}).`);
+    }
+    out.qty = row.qty == null || row.qty === '' ? 1 : Number(row.qty);
+    if (!_int(out.qty, [1, chestLoot.MAX_QTY])) errors.push(`${where} : quantité entière entre 1 et ${chestLoot.MAX_QTY}.`);
   }
   return out;
 }
@@ -356,18 +371,21 @@ function _normTable(table, where, allowed, errors) {
 }
 
 /** Probabilité (%), pièces et fragments moyens par ouverture (hors bonus Aimant et multiplicateur). */
-function tableStats(table) {
+function tableStats(table, vals = null) {
   const total = table.reduce((s, r) => s + r.weight, 0) || 1;
-  let coins = 0, fragments = 0, jackpot = 0;
+  let coins = 0, fragments = 0, jackpot = 0, loot = 0, lootValue = 0;
   const rows = table.map(r => {
     const p = r.weight / total;
     if (r.type === 'coins') coins += p * (r.min + r.max) / 2;
     if (r.type === 'relics') fragments += p * r.amount;
     if (r.jackpot) jackpot += p;
+    if (r.type === 'bomb' || r.type === 'rune') { loot += p; lootValue += p * chestLoot.rowValue(r, vals); }
     return { ...r, chance: Math.round(p * 1e6) / 1e4 };
   });
   return { rows, expectedCoins: Math.round(coins), expectedFragments: Math.round(fragments * 100) / 100,
-    jackpotChance: Math.round(jackpot * 1e6) / 1e4 };
+    jackpotChance: Math.round(jackpot * 1e6) / 1e4,
+    // #147 : chance d'un consommable et sa valeur moyenne au prix boutique (borne haute, voir chestLoot.values)
+    lootChance: Math.round(loot * 1e6) / 1e4, expectedLootValue: Math.round(lootValue) };
 }
 
 /**
@@ -375,17 +393,20 @@ function tableStats(table) {
  * s'il rend trop, les deux façons de corriger, chiffrées (prix minimal, ou part minimale des
  * tirages sans pièces — fragments, boost, objet — en gardant les lignes de pièces telles quelles).
  */
-function balanceAdvice(table, cost) {
-  const st = tableStats(table);
+function balanceAdvice(table, cost, vals = _vals()) {
+  const st = tableStats(table, vals);
   const total = table.reduce((s, r) => s + r.weight, 0) || 1;
   const coinW = table.filter(r => r.type === 'coins').reduce((s, r) => s + r.weight, 0);
   const coinShare = coinW / total;
   const perCoinDraw = coinW ? table.filter(r => r.type === 'coins').reduce((s, r) => s + r.weight * (r.min + r.max) / 2, 0) / coinW : 0;
   const pct = x => Math.round(x * 1000) / 10;
+  const value = st.expectedCoins + st.expectedLootValue;
   const out = { cost, expectedCoins: st.expectedCoins, ratio: cost ? pct(st.expectedCoins / cost) : null,
-    coinShare: pct(coinShare), level: 'ok' };
+    coinShare: pct(coinShare), level: 'ok',
+    // #147 : pièces + consommables au prix boutique ; une table qui rend son prix en valeur totale est refusée
+    expectedLootValue: st.expectedLootValue, lootChance: st.lootChance, totalRatio: cost ? pct(value / cost) : null };
   if (!cost) return out;
-  if (st.expectedCoins >= cost) out.level = 'profit';
+  if (st.expectedCoins >= cost || value >= cost) out.level = 'profit';
   else if (st.expectedCoins >= cost * HIGH_RATIO) out.level = 'high';
   if (out.level !== 'ok') {
     // Prix : sans boucle dès espérance + 1 ; sous 80 % au premier multiple de 50 au-dessus d'espérance / 0,8
@@ -401,6 +422,13 @@ function balanceAdvice(table, cost) {
 }
 
 const _fr = n => Number(n).toLocaleString('fr-BE');
+
+/** Valeurs des consommables (#147), relues au plus toutes les 30 s (catalogues réglables dans le panel). */
+let _valsCache = null;
+function _vals() {
+  if (!_valsCache || Date.now() - _valsCache.at > 30_000) _valsCache = { at: Date.now(), v: chestLoot.values() };
+  return _valsCache.v;
+}
 
 /**
  * Valide un contenu complet. `costs` : prix en vigueur des coffres (⚙ admin_config) ; un prix
@@ -430,7 +458,9 @@ function validateTables(raw, { costs = getEconomy({}).chestCosts } = {}) {
     if (!table.length || !price) continue;
     const adv = balanceAdvice(table, price);
     if (adv.level === 'profit') {
-      errors.push(`Boutique ${id} : ce coffre coûte ${_fr(price)} pièces mais rend en moyenne ${_fr(adv.expectedCoins)} pièces — on pourrait gagner des pièces en l'achetant en boucle (boucle de profit).`);
+      errors.push(adv.expectedCoins >= price
+        ? `Boutique ${id} : ce coffre coûte ${_fr(price)} pièces mais rend en moyenne ${_fr(adv.expectedCoins)} pièces — on pourrait gagner des pièces en l'achetant en boucle (boucle de profit).`
+        : `Boutique ${id} : ce coffre coûte ${_fr(price)} pièces mais rend en moyenne ${_fr(adv.expectedCoins + adv.expectedLootValue)} pièces en valeur, consommables compris (prix boutique) — il doit rester sous son prix (#147).`);
       issues.push({ family: 'shop', id, kind: 'profit', ...adv });
     } else if (adv.level === 'high') {
       warnings.push(`Boutique ${id} : ${_fr(adv.expectedCoins)} pièces rendues en moyenne, ≥ 80 % du prix (${_fr(price)}).`);
@@ -630,6 +660,100 @@ function rollbackTo(target, { note, costs = getEconomy({}).chestCosts } = {}) {
   return result;
 }
 
+// ── Décision du propriétaire (une fois, #147) ───────────────────────────────────
+
+/** Coffres de la boutique publiés en v2 (10/11/2026, « équilibrage frag ») : seule base sur laquelle #147 s'applique. */
+const V2_SHOP = {
+  simple: { maxPerSeason: null, table: [
+    { weight: 63.38, type: 'coins', min: 500, max: 600 }, { weight: 1.41, type: 'relics', amount: 1 },
+    { weight: 21.13, type: 'boost', mult: 2, minutes: 5 }, { weight: 14.08, type: 'coins', min: 2000, max: 3500, jackpot: true }] },
+  rare: { maxPerSeason: null, table: [
+    { weight: 40, type: 'coins', min: 5000, max: 9000 }, { weight: 10, type: 'relics', amount: 1 },
+    { weight: 8, type: 'boost', mult: 2, minutes: 15 }, { weight: 8, type: 'collection', amount: 1 },
+    { weight: 2, type: 'coins', min: 15000, max: 25000, jackpot: true }] },
+  antique: { maxPerSeason: 5, table: [
+    { weight: 30, type: 'coins', min: 25000, max: 40000 }, { weight: 25, type: 'relics', amount: 1 },
+    { weight: 18, type: 'relics', amount: 2 }, { weight: 10, type: 'boost', mult: 3, minutes: 20 },
+    { weight: 12, type: 'collection', amount: 1 }, { weight: 1, type: 'coins', min: 100000, max: 150000, jackpot: true }] },
+};
+
+/**
+ * Tables #147 (GO du 19/12/2026) : v2 inchangée, sauf
+ *   - coffre simple : ligne principale 500–600 → 300–400 pièces (rendement en pièces 92 % → 76 %, < 80 %) ;
+ *   - consommables rares (§ 7.1 actualisé après les prix ×10 de #146), poids pris sur la ligne « pièces » principale
+ *     (fragments, boosts, objets et gros lots gardent exactement leur probabilité). Probabilités en % du coffre.
+ */
+const V3_SHOP = (() => {
+  const t = structuredClone(V2_SHOP);
+  const add = (id, rows) => {
+    const total = t[id].table.reduce((s, r) => s + r.weight, 0);
+    const main = t[id].table[0];
+    for (const r of rows) {
+      const w = Math.round(r.pct / 100 * total * 10_000) / 10_000;
+      main.weight = Math.round((main.weight - w) * 10_000) / 10_000;
+      t[id].table.push({ weight: w, type: r.type, ...(r.item ? { item: r.item } : { tier: r.tier }), qty: 1 });
+    }
+  };
+  t.simple.table[0].min = 300; t.simple.table[0].max = 400;
+  add('simple', [{ pct: 0.5, type: 'bomb', item: 'petard_terre' }]);
+  add('rare', [{ pct: 1, type: 'bomb', item: 'bombe_roche' }, { pct: 0.3, type: 'bomb', item: 'charge_minerai' },
+    { pct: 0.3, type: 'rune', tier: 'commun' }]);
+  add('antique', [{ pct: 1, type: 'bomb', item: 'charge_minerai' }, { pct: 0.5, type: 'rune', tier: 'peu-commun' },
+    { pct: 0.2, type: 'bomb', item: 'charge_gemmes' }, { pct: 0.1, type: 'rune', tier: 'rare' }]);
+  return t;
+})();
+
+const OWNER_DECISIONS = [
+  { id: 'issue147-shop-chest-loot-2026-12-20', from: V2_SHOP, to: V3_SHOP,
+    note: 'GO du propriétaire du 19/12/2026 (#147) : coffre simple < 80 % (300–400), runes et bombes rares dans les coffres de la boutique (§ 7.1 actualisé après ×10 #146), plafond 10 consommables/saison' },
+];
+
+const _shopKey = shop => JSON.stringify(SHOP_IDS.map(id => [shop?.[id]?.maxPerSeason ?? null,
+  (shop?.[id]?.table ?? []).map(r => _normRow(r, '', [...SHOP_TYPES], []))]));
+
+/**
+ * Publie UNE fois une nouvelle version (journal + admin_config_decisions) si la version en vigueur porte encore
+ * exactement les coffres de boutique `from` ; sinon (choix fait depuis le panel) rien n'est écrasé : décision
+ * notée « skipped » et signalée. Coffres de la mine et prix inchangés. Brouillon éventuel conservé.
+ */
+function applyOwnerDecisions(list = OWNER_DECISIONS, { costs = getEconomy({}).chestCosts } = {}) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
+  const out = [];
+  for (const d of list) {
+    try {
+      const r = c.transaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const current = getPublished();
+        const mark = (outcome, nv) => c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'reward_tables', `v${current.version}`, nv, outcome);
+        if (_shopKey(current.tables.shop) !== _shopKey(d.from)) {
+          mark('skipped', 'tables modifiées depuis le panel : rien écrasé');
+          _audit('owner_decision', current.version, { id: d.id, outcome: 'skipped' });
+          return { id: d.id, skipped: true };
+        }
+        const next = structuredClone(current.tables);
+        for (const id of SHOP_IDS) next.shop[id] = { ...next.shop[id], maxPerSeason: d.to[id].maxPerSeason, table: structuredClone(d.to[id].table) };
+        const v = validateTables(next, { costs });
+        if (v.errors.length) throw new Error(v.errors.join(' | '));
+        const tables = withCosts(v.tables, costs, { override: true });
+        const version = current.version + 1;
+        c.prepare("INSERT INTO reward_table_versions (version, tables, source, note, from_version) VALUES (?, ?, 'publish', ?, ?)")
+          .run(version, JSON.stringify(tables), _note(d.note), current.version);
+        _audit('publish', version, { decision: d.id, changes: diff(withCosts(current.tables, costs, { override: true }), tables) });
+        mark('applied', `v${version}`);
+        return { id: d.id, version };
+      })();
+      _invalidate();
+      if (r) { console.log(`[coffres] Décision ${r.id} : ${r.skipped ? 'ignorée (tables modifiées dans le panel)' : `version ${r.version} publiée`}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[coffres] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, error: err.message });
+    }
+  }
+  return out;
+}
+
 function listAudit(limit = 100) {
   return conn().prepare('SELECT * FROM reward_table_audit ORDER BY id DESC LIMIT ?').all(limit)
     .map(a => ({ ...a, details: a.details ? JSON.parse(a.details) : null }));
@@ -644,7 +768,7 @@ function buildAdminView({ costs = getEconomy({}).chestCosts } = {}) {
   const draft = getDraft();
   const withStats = t => ({
     shop: Object.fromEntries(SHOP_IDS.map(id => [id, { ...t.shop[id],
-      stats: tableStats(t.shop[id].table), balance: balanceAdvice(t.shop[id].table, t.shop[id].cost) }])),
+      stats: tableStats(t.shop[id].table, _vals()), balance: balanceAdvice(t.shop[id].table, t.shop[id].cost) }])),
     mined: Object.fromEntries(MINED_IDS.map(id => [id, { table: t.mined[id], stats: tableStats(t.mined[id]) }])),
   });
   const pubTables = withCosts(published.tables, costs, { override: true });
@@ -664,6 +788,9 @@ function buildAdminView({ costs = getEconomy({}).chestCosts } = {}) {
     versions: listVersions(),
     costs,
     shopIds: SHOP_IDS, minedIds: MINED_IDS, shopTypes: SHOP_TYPES, minedTypes: MINED_TYPES, limits: LIMITS,
+    // #147 : choix des lignes consommables et leur valeur au prix boutique (aperçu d'équilibre du panel)
+    loot: { bombs: (() => { try { return require('./bombs').BOMBS.map(b => ({ item: b.id, icon: b.icon, name: b.names.fr })); } catch (_) { return []; } })(),
+      runeTiers: chestLoot.RUNE_TIERS, maxQty: chestLoot.MAX_QTY, seasonCap: chestLoot.SEASON_CAP, values: chestLoot.values() },
     presets: Object.entries(PRESETS).map(([id, p]) => ({ id, label: p.label, conform: p.conform, note: p.note })),
   };
 }
@@ -673,4 +800,5 @@ module.exports = {
   init, originTables, getPublished, getVersion, getDraft, listVersions, publicMined,
   validateTables, tableStats, balanceAdvice, withCosts, diff, simulate,
   saveDraft, discardDraft, publishDraft, rollbackTo, listAudit, buildAdminView,
+  V2_SHOP, V3_SHOP, OWNER_DECISIONS, applyOwnerDecisions,
 };
