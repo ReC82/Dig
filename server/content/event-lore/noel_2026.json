@@ -1,5 +1,7 @@
 {
  "eventId": "noel_2026",
+ "loreKind": "day",
+ "_loreKindNote": "#137 (20/12/2026) : faits historiques du jour (refDate), sans lien avec l'objet lui-même — titre joueur « Ce jour-là dans l'histoire » au lieu de « Pourquoi cet objet ? ».",
  "_note": "#56-N (04/12/2026) — « Pourquoi cet objet ? » de Noël sous la mine : 31 faits relus le 04/12/2026 sur la source citée (Wikipédia FR/EN, extraits vérifiés). refDate = date éditoriale à reporter sur l'objet (5 objets initiaux sans refDate). Importé seulement pour les objets sans explication ; une saisie admin n'est jamais écrasée.",
  "items": {
   "noel26_guirlande": {

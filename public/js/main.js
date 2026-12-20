@@ -1610,7 +1610,7 @@ function _eventCardHtml(ev, it, lang) {
   const icon = it.found ? (it.image ? `<img src="${escapeHtml(it.image)}" alt="" loading="lazy">` : escapeHtml(it.icon)) : '?';
   const name = it.found ? _badgeText(it.names) : t('collection.to_discover');
   const rarLabel = t(RarityUi.i18nKey(it.rarity));
-  return `<button type="button" class="find-card${it.found ? ' found' : ''} find-rarity-${it.found ? escapeHtml(RarityUi.normalize(it.rarity)) : 'unknown'} ${RarityUi.cardClass(it.rarity)}"`
+  const card = `<button type="button" class="find-card${it.found ? ' found' : ''} find-rarity-${it.found ? escapeHtml(RarityUi.normalize(it.rarity)) : 'unknown'} ${RarityUi.cardClass(it.rarity)}"`
     + ` data-ev="${escapeHtml(ev.id)}" data-item="${escapeHtml(it.id)}" title="${escapeHtml(rarLabel)}"`
     + ` aria-label="${escapeHtml(RarityUi.cardLabel(it.found ? name : t('collection.unknown_title'), it.rarity, t))}">`
     + `<div class="find-icon">${icon}</div><div class="find-name">${escapeHtml(name)}</div>`
@@ -1618,6 +1618,12 @@ function _eventCardHtml(ev, it, lang) {
     + (it.found && it.bonus ? `<span class="find-bonus" title="${escapeHtml(MicroBonus.describe(it.bonus, lang))}" aria-hidden="true">✨</span>` : '')
     // #93 + décision du 05/12 : ×1, ×2, ×3… affiché pour chaque souvenir possédé, ×1 compris (jamais en collection hebdomadaire)
     + (it.found ? `<span class="find-qty" aria-label="${escapeHtml(_ownedLabel(it.qty))}">×${Math.max(1, Number(it.qty) || 1)}</span>` : '') + '</button>';
+  // #137 (19/12) : raccourci « Échanger un double » sur la grille, seulement avec un double libre et les échanges ouverts
+  // (bouton voisin de la carte, jamais imbriqué ; ouvre l'onglet Échanges avec la carte présélectionnée, sans rien envoyer)
+  if (!(it.found && Number(it.tradeable) > 0 && _tradesAccess.allowed)) return card;
+  const label = `${t('events.trade_short_aria', { name })}`;
+  return `<div class="find-cell">${card}<button type="button" class="find-trade" data-trade-ev="${escapeHtml(ev.id)}" data-trade-item="${escapeHtml(it.id)}"`
+    + ` aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">🔄</button></div>`;
 }
 
 /**
@@ -1686,7 +1692,14 @@ function _drawEvents(el = document.getElementById('events-panel')) {
   html += `<div id="month-archives">${_monthArchivesHtml(d, lang)}</div>`;
   el.innerHTML = html;
   _bindEventsPanel(el);
+  if (_eventsFocusItem) {   // retour depuis 🔄 Échanges (#137) : la carte d'origine reprend le focus
+    const f = _eventsFocusItem;
+    _eventsFocusItem = null;
+    const c = el.querySelector(`.find-card[data-ev="${CSS.escape(f.ev)}"][data-item="${CSS.escape(f.item)}"]`);
+    if (c) { c.scrollIntoView?.({ block: 'center' }); c.focus({ preventScroll: true }); }
+  }
 }
+let _eventsFocusItem = null;
 
 /** Mois passés : liste de tuiles (repliée par défaut) ou grille du mois ouvert. */
 function _monthArchivesHtml(d, lang) {
@@ -1729,6 +1742,8 @@ function _bindEventsPanel(el) {
   const d = _eventsData;
   const all = [...d.active.map(ev => ({ ev, active: true })), ...(d.souvenirs || []).map(ev => ({ ev, active: false }))];
   el.onclick = e => {
+    const tr = e.target.closest?.('.find-trade[data-trade-ev]');
+    if (tr) { _openTradeFor(tr.dataset.tradeEv, tr.dataset.tradeItem, 'grid'); return; }
     const card = e.target.closest?.('.find-card[data-ev]');
     if (card) {
       const entry = all.find(x => x.ev.id === card.dataset.ev);
@@ -1936,27 +1951,32 @@ function _cardEffects(bonus, lang, now = Date.now()) {
   });
 }
 
-/** Fiche-carte d'un souvenir du mois (#137) : mêmes données que l'ancienne fiche, rien de plus pour un « ? ». */
-function _eventItemCard(ev, it, active, { lang, fmt, when }) {
+/**
+ * Fiche-carte d'un souvenir du mois (#137) : mêmes données que l'ancienne fiche, rien de plus pour un « ? ».
+ * Recette mobile du 19/12 : RECTO = visuel, effets, exemplaires et disponibilité (« ⛏️ Trouvable jusqu'au… », distincte
+ * de « ♾️ Effet permanent ») ; histoire, provenance et « Ce jour-là / Pourquoi ? » en sections repliées sous la carte ;
+ * « Échanger un double » dans la barre d'actions fixée en bas de la fiche (visible dès l'ouverture, sans défiler).
+ */
+function _eventItemCard(ev, it, active, { lang, fmt, avail }) {
   const found = !!it.found;
   const qty = Math.max(1, Number(it.qty) || 1);
   const doubles = Number.isInteger(it.tradeable) ? it.tradeable : qty - 1;
   const sb = _eventsData && _eventsData.souvenirBonus;
   const total = _eventCount(ev).total;
   const extra = [];
+  const story = found ? _badgeText(it.descs) : '';
+  if (story) extra.push({ details: { summary: t('events.story_label'), text: story } });
   if (found && qty > 1) {   // #93 : provenance de chaque exemplaire et règle des doubles, seulement au-delà de ×1
-    extra.push({ label: t('events.prov_label'), text: [
+    extra.push({ details: { summary: `🧭 ${t('events.prov_label')}`, text: [
       ...(it.discovered !== false && it.foundAt ? [t('events.prov_found', { date: fmt(it.foundAt) })] : []),
       ...(Array.isArray(it.copies) ? it.copies : []).map(c => t(c.origin === 'received' ? 'events.prov_received' : 'events.prov_mined', { date: fmt(c.at) })),
-    ].join(' · ') });
-    extra.push({ text: t('events.dup_note'), note: true });
+    ].join(' · ') } });
+    extra.push({ text: t(_tradesAccess.allowed ? 'events.dup_note_open' : 'events.dup_note'), note: true });
   }
-  // #93 : action d'échange seulement si l'onglet Échanges est ouvert à ce compte ET qu'un double est libre
+  // #93 : action d'échange seulement si l'onglet Échanges est ouvert à ce compte ET qu'un double est libre ;
+  // la carte est présélectionnée dans l'onglet Échanges (rien n'est envoyé sans confirmation du joueur)
   if (found && doubles > 0 && _tradesAccess.allowed) {
-    extra.push({ action: { text: DigCard.tr('trade', {}, lang), onClick: () => {
-      document.getElementById('btn-find-modal-close')?.click();
-      _setCollectionTab('trades', { focus: true });
-    } } });
+    extra.push({ action: { bar: true, text: DigCard.tr('trade', {}, lang), onClick: () => _openTradeFor(ev.id, it.id, 'sheet') } });
   }
   return {
     found,
@@ -1966,8 +1986,8 @@ function _eventItemCard(ev, it, active, { lang, fmt, when }) {
       name: found ? _badgeText(it.names) : t('collection.unknown_title'),
       image: it.image, icon: it.icon, setIcon: ev.icon || '🎉', setName: _badgeText(ev.names),
       no: it.no, total,
-      story: found ? _badgeText(it.descs) : t('events.unknown'),
-      meta: found ? [when, ...(it.foundAt ? [t('events.found_on', { date: fmt(it.foundAt) })] : [])] : [],
+      story: found ? '' : t('events.unknown'),   // trouvé : histoire repliée sous la carte
+      meta: found ? [avail, ...(it.foundAt ? [t('events.found_on', { date: fmt(it.foundAt) })] : [])] : [],
       effects: found ? _cardEffects(it.bonus, lang) : [],
       suspended: !!(sb && sb.enabled === false && it.bonus),
       qty: found ? qty : undefined, doubles,
@@ -1976,6 +1996,19 @@ function _eventItemCard(ev, it, active, { lang, fmt, when }) {
     lore: found ? it.lore : null,
   };
 }
+
+/**
+ * Raccourci d'échange (#137, recette du 19/12) : ferme la fiche si besoin et ouvre 🔄 Échanges avec CE souvenir
+ * présélectionné (sélection visible, conservée entre les sous-onglets, bouton de retour vers Événements).
+ * Aucune proposition n'est créée ni confirmée automatiquement.
+ */
+function _openTradeFor(eventId, itemId, from = 'grid') {
+  const modal = document.getElementById('find-modal');
+  if (modal && !modal.hidden) document.getElementById('btn-find-modal-close')?.click();
+  _tradePreselect = { eventId, itemId, from };
+  _setCollectionTab('trades', { focus: true });
+}
+let _tradePreselect = null;
 
 /** Fiche-carte d'un objet de collection (semaine, permanente ou archivée) (#137). */
 function _findCard(find, series, opts, { isFound, found }) {
@@ -2009,7 +2042,9 @@ function showEventItemSheet(ev, it, active, opener) {
   const fmt = iso => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
   const evName = `${ev.icon || '🎉'} ${_badgeText(ev.names)}`;
   const when = active ? t('events.until', { date: fmt(ev.endsAt) }) : t('events.ended', { date: fmt(ev.endsAt) });
-  if (_cardsOn()) { _openItemSheet(_eventItemCard(ev, it, active, { lang, fmt, when }), opener); return; }
+  // Carte (#137, 19/12) : la date est celle de la DISPONIBILITÉ au minage, jamais celle des effets (souvent permanents)
+  const avail = t(active ? 'events.avail_until' : 'events.avail_ended', { date: fmt(ev.endsAt) });
+  if (_cardsOn()) { _openItemSheet(_eventItemCard(ev, it, active, { lang, fmt, avail }), opener); return; }
   _openItemSheet({
     found: !!it.found,
     image: it.image,
@@ -2031,7 +2066,7 @@ function showEventItemSheet(ev, it, active, opener) {
           ...(it.discovered !== false && it.foundAt ? [t('events.prov_found', { date: fmt(it.foundAt) })] : []),
           ...(Array.isArray(it.copies) ? it.copies : []).map(c => t(c.origin === 'received' ? 'events.prov_received' : 'events.prov_mined', { date: fmt(c.at) })),
         ].join(' · ') },
-        { label: t('events.dup_label'), text: t('events.dup_note') },
+        { label: t('events.dup_label'), text: t(_tradesAccess.allowed ? 'events.dup_note_open' : 'events.dup_note') },
       ] : []),
     ],
   }, opener);
@@ -2041,16 +2076,29 @@ function showEventItemSheet(ev, it, active, opener) {
  * #86 : bloc éducatif « Pourquoi cet objet ? » (explication, date historique, source HTTPS dans un nouvel onglet).
  * Texte seul via le DOM ; lien seulement si l'adresse est en https.
  */
-function _renderLore(box, lore) {
-  box.textContent = '';
-  box.hidden = true;
+function _renderLore(root, lore, { collapsible = false } = {}) {
+  root.textContent = '';
+  root.hidden = true;
   const text = lore && _badgeText(lore.explains);
   if (!text) return;
   const lang = I18n.intl();
-  const h = document.createElement('h4');
-  h.className = 'fm-lore-title';
-  h.textContent = t('events.lore_title');
-  box.appendChild(h);
+  // #137 (19/12) : un fait historique DU JOUR (Noël sous la mine) n'explique pas l'objet → « Ce jour-là dans l'histoire »
+  const title = t(lore.kind === 'day' ? 'events.lore_title_day' : 'events.lore_title');
+  let box = root;
+  if (collapsible) {   // fiche-carte : section repliée par défaut
+    box = document.createElement('details');
+    box.className = 'fm-acc fm-lore-acc';
+    const s = document.createElement('summary');
+    s.className = 'fm-lore-title';
+    s.textContent = `${lore.kind === 'day' ? '📅' : '💡'} ${title}`;
+    box.appendChild(s);
+    root.appendChild(box);
+  } else {
+    const h = document.createElement('h4');
+    h.className = 'fm-lore-title';
+    h.textContent = title;
+    box.appendChild(h);
+  }
   const m = /^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(lore.historicDate || '');
   if (m) {
     const d = new Date(Date.UTC(m[1] ? +m[1] : 2000, +m[2] - 1, +m[3]));
@@ -2074,7 +2122,7 @@ function _renderLore(box, lore) {
     a.setAttribute('aria-label', `${a.textContent} ${t('events.lore_new_tab')}`);
     box.appendChild(a);
   }
-  box.hidden = false;
+  root.hidden = false;
 }
 
 let _badgesReq = 0;
@@ -2482,7 +2530,14 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
     const el = document.getElementById('trades-panel');
     const dot = document.getElementById('trades-dot');
     if (dot) dot.hidden = true;
-    if (el && typeof DigTrades !== 'undefined') DigTrades.render(el, _apiFetch);
+    // #137 (19/12) : souvenir présélectionné depuis sa fiche ou la grille, retour vers Événements sur la même carte
+    const pre = _tradePreselect;
+    _tradePreselect = null;
+    if (el && typeof DigTrades !== 'undefined') DigTrades.render(el, _apiFetch, { preselect: pre, onBack: pre ? () => {
+      _eventsFocusItem = { ev: pre.eventId, item: pre.itemId };
+      const past = !!(_eventsData && (_eventsData.souvenirs || []).some(e => e.id === pre.eventId));   // mois passé : sa grille rouverte
+      _setCollectionTab('events', { eventId: past ? pre.eventId : null, focus: true });
+    } : null });
   }
   else if (tab === 'week') renderCollection();
   else if (tab === 'events') {
@@ -3147,13 +3202,31 @@ function _openItemSheet(o, opener) {
   // Lignes complémentaires (fiche badge) : texte seul, jamais de HTML venant des données
   const extra = $('find-modal-extra');
   extra.textContent = '';
+  // Barre d'actions (#137, 19/12) : en mode carte, fixée en bas de la fiche (zone sûre) avec Fermer
+  const bar = $('find-modal-actions');
+  bar?.querySelectorAll('.fm-action').forEach(b => b.remove());
+  bar?.classList.toggle('fm-actions-fixed', asCard);
+  const top = $('find-modal-top');
+  if (top) top.hidden = !asCard;
   for (const line of o.extra || []) {
-    if (line.action) {   // bouton d'action de la fiche (épingler un badge)
+    if (line.action) {   // bouton d'action de la fiche (épingler un badge, échanger un double)
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'profile-link fm-action';
       btn.textContent = line.action.text; btn.disabled = !!line.action.disabled;
       btn.addEventListener('click', line.action.onClick);
-      extra.appendChild(btn);
+      if (line.action.bar && asCard && bar) { btn.classList.add('fm-action-main'); bar.insertBefore(btn, bar.firstChild); }
+      else extra.appendChild(btn);
+      continue;
+    }
+    if (line.details) {   // section repliée par défaut (histoire, provenance) — texte seul
+      const det = document.createElement('details');
+      det.className = 'fm-acc';
+      const sum = document.createElement('summary');
+      sum.textContent = line.details.summary;
+      const p = document.createElement('p');
+      p.textContent = line.details.text;
+      det.append(sum, p);
+      extra.appendChild(det);
       continue;
     }
     const div = document.createElement('div');
@@ -3174,27 +3247,30 @@ function _openItemSheet(o, opener) {
       extra.appendChild(bar);
     }
   }
-  _renderLore($('find-modal-lore'), o.found ? o.lore : null);
+  _renderLore($('find-modal-lore'), o.found ? o.lore : null, { collapsible: asCard });
   modal.hidden = false;
+  if (inner) inner.scrollTop = 0;
   const close = $('btn-find-modal-close');
+  const closeX = $('btn-find-modal-x');
   const hide = () => {
     modal.hidden = true;
     if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
   };
   close.onclick = hide;
+  if (closeX) closeX.onclick = hide;
   modal.onclick = e => { if (e.target === modal) hide(); };
   modal.onkeydown = e => {
     if (e.key === 'Escape') hide();
     else if (e.key === 'Tab') {
       // Focus gardé dans la fiche : Fermer, actions (échanger, épingler) et lien de source sont atteignables (#137)
-      const f = [...(inner || modal).querySelectorAll('button:not([disabled]), a[href]')].filter(x => x.getClientRects().length);
+      const f = [...(inner || modal).querySelectorAll('button:not([disabled]), a[href], summary')].filter(x => x.getClientRects().length);
       const i = f.indexOf(document.activeElement);
       if (f.length < 2 || i < 0) { e.preventDefault(); close.focus(); }
       else if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
     }
   };
-  close.focus();
+  (asCard && closeX ? closeX : close).focus();
 }
 
 // ── Rendu quotidien ───────────────────────────────────────────────────────────

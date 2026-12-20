@@ -438,6 +438,7 @@
   <!-- ── Fiche d'un objet de collection (#39) ──────────────────────────────── -->
   <div id="find-modal" hidden role="dialog" aria-modal="true" aria-labelledby="find-modal-title">
     <div id="find-modal-inner">
+      <div class="fm-top" id="find-modal-top" hidden><button id="btn-find-modal-x" type="button" class="fm-x" data-i18n-aria="collection.close" aria-label="Fermer">✕</button></div>
       <div id="find-modal-card" hidden></div>
       <div id="find-modal-art"></div>
       <div id="find-modal-rarity"></div>
@@ -447,7 +448,7 @@
       <p id="find-modal-story"></p>
       <div id="find-modal-extra"></div>
       <section id="find-modal-lore" class="fm-lore" hidden></section>
-      <button id="btn-find-modal-close" type="button" data-i18n="collection.close">Fermer</button>
+      <div class="fm-actions" id="find-modal-actions"><button id="btn-find-modal-close" type="button" data-i18n="collection.close">Fermer</button></div>
     </div>
   </div>
 

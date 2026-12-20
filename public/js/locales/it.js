@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1593/1593 textes. Absents → français. */
+/* Italian (preview) : 1599/1599 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -504,6 +504,8 @@ I18n.registerLocale("it", {
   "unlinked": "Collegamento Discord rimosso."
  },
  "events": {
+  "avail_ended": "⛏️ Non più trovabile dal {date}",
+  "avail_until": "⛏️ Si trova scavando fino al {date}",
   "bonus_carry": "{v} moneta in riserva (accreditata appena arriva a 1)",
   "bonus_cond": "Con condizioni (altri giorni)",
   "bonus_count": "{n} ricordo/i con un bonus.",
@@ -547,6 +549,7 @@ I18n.registerLocale("it", {
   "disc_rare": "Scoperta rara!",
   "dup_label": "🔁 Doppioni",
   "dup_note": "I doppioni saranno scambiabili all’apertura degli scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
+  "dup_note_open": "Scambia i tuoi doppioni nella scheda 🔄 Scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
   "ended": "Terminato il {date}",
   "found_on": "Trovato il {date}",
   "keep": "Gli oggetti trovati restano nella tua collezione anche dopo l’evento.",
@@ -554,6 +557,7 @@ I18n.registerLocale("it", {
   "lore_new_tab": "(si apre in una nuova scheda)",
   "lore_source": "Fonte: {title}",
   "lore_title": "Perché questo oggetto?",
+  "lore_title_day": "Accadde oggi nella storia",
   "lore_yearly": "Ogni anno il {date}",
   "owned": "Posseduto ×{n} · doppioni disponibili ×{d}",
   "owned_one": "Posseduto ×1",
@@ -567,8 +571,10 @@ I18n.registerLocale("it", {
   "prov_received": "ricevuto in uno scambio il {date}",
   "section": "🎉 Eventi",
   "souvenirs": "Ricordi degli eventi",
+  "story_label": "📜 Storia dell’oggetto",
   "test": "TEST (visibile solo ai tester)",
   "toast": "Oggetto dell’evento trovato: {name}",
+  "trade_short_aria": "Scambia un doppione: {name}",
   "unknown": "Oggetto misterioso: continua a scavare durante l’evento.",
   "until": "Fino al {date}",
   "upcoming": "Presto: {name} — dal {date}"

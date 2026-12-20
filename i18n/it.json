@@ -3278,6 +3278,20 @@
    "by": "claude-opus-5-5 (session #104)",
    "at": "2026-12-05T23:56:17.726Z"
   },
+  "events.avail_ended": {
+   "text": "⛏️ Non più trovabile dal {date}",
+   "src": "d78a0c2d6e41",
+   "origin": "human",
+   "by": "Claude (session #137, sans IA)",
+   "at": "2026-12-20T02:23:13.955Z"
+  },
+  "events.avail_until": {
+   "text": "⛏️ Si trova scavando fino al {date}",
+   "src": "a17e7db0857e",
+   "origin": "human",
+   "by": "Claude (session #137, sans IA)",
+   "at": "2026-12-20T02:23:13.955Z"
+  },
   "events.bonus_carry": {
    "text": "{v} moneta in riserva (accreditata appena arriva a 1)",
    "src": "65bafcb78591",
@@ -3579,6 +3593,13 @@
    "by": "claude-opus-5-5 (session #93, 04/12, relu)",
    "at": "2026-12-04T16:57:39.451Z"
   },
+  "events.dup_note_open": {
+   "text": "Scambia i tuoi doppioni nella scheda 🔄 Scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
+   "src": "1f155d24e4b8",
+   "origin": "human",
+   "by": "Claude (session #137, sans IA)",
+   "at": "2026-12-20T02:23:13.955Z"
+  },
   "events.ended": {
    "text": "Terminato il {date}",
    "src": "c5f3d1c81b9c",
@@ -3627,6 +3648,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #86)",
    "at": "2026-11-08T16:52:58.799Z"
+  },
+  "events.lore_title_day": {
+   "text": "Accadde oggi nella storia",
+   "src": "7f184a0543c8",
+   "origin": "human",
+   "by": "Claude (session #137, sans IA)",
+   "at": "2026-12-20T02:23:13.955Z"
   },
   "events.lore_yearly": {
    "text": "Ogni anno il {date}",
@@ -3719,6 +3747,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "events.story_label": {
+   "text": "📜 Storia dell’oggetto",
+   "src": "ab32e796f081",
+   "origin": "human",
+   "by": "Claude (session #137, sans IA)",
+   "at": "2026-12-20T02:23:13.955Z"
+  },
   "events.test": {
    "text": "TEST (visibile solo ai tester)",
    "src": "d7f3b78f72a4",
@@ -3732,6 +3767,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "events.trade_short_aria": {
+   "text": "Scambia un doppione: {name}",
+   "src": "abb1566af133",
+   "origin": "human",
+   "by": "Claude (session #137, sans IA)",
+   "at": "2026-12-20T02:23:13.955Z"
   },
   "events.unknown": {
    "text": "Oggetto misterioso: continua a scavare durante l’evento.",

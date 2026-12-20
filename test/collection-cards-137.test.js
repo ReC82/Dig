@@ -75,7 +75,7 @@ test('carte trouvée : nom, illustration, collection + n°, histoire, effets ave
   assert.match(h, /Effets en jeu/);
   assert.match(h, /dc-state-active">Actif</);
   assert.match(h, /Inactif · prochain créneau le 21\/12\/2026/);
-  assert.match(h, /♾️ Permanent/);
+  assert.match(h, /♾️ Effet permanent/);
   assert.match(h, /Possédé ×3/);
   assert.match(h, /2 double\(s\) échangeable\(s\)/);
   assert.match(h, /Souvenir du mois/);
@@ -201,4 +201,90 @@ test('intégration : index, fiche commune en mode carte, action d\'échange gard
   assert.match(trades, /compact: true/);
   const css = read('public/css/digCard.css');
   assert.match(css, /prefers-reduced-motion/);
+});
+
+// ── Recette mobile du propriétaire du 19/12 ──────────────────────────────────
+
+test('19/12 : explications « fait du jour » (Noël) distinguées de « Pourquoi cet objet ? », mapping objet ↔ explication intact', () => {
+  assert.strictEqual(ev.loreKindOf('noel_2026'), 'day');
+  assert.strictEqual(ev.loreKindOf('novembre_histoire_2026'), null, 'Novembre : les faits expliquent l\'objet');
+  assert.strictEqual(ev.loreKindOf('inconnu'), null);
+  const lore = JSON.parse(read('server/content/event-lore/noel_2026.json'));
+  const props = JSON.parse(read('server/content/event-proposals/noel-2026.json'));
+  const list = Array.isArray(props.items) ? props.items : (props.proposals || []);
+  // Chaque explication est rattachée à l'objet de la même date éditoriale (le 18/12 = Pull de Noël ↔ Grotte Chauvet du 18/12/1994)
+  const pull = lore.items.noel26_18_pull_qui_gratte;
+  assert.ok(pull && /Chauvet/.test(pull.sourceTitle) && pull.refDate === '12-18' && pull.historicDate.endsWith('-12-18'));
+  for (const [id, l] of Object.entries(lore.items)) if (l.refDate) assert.ok(l.historicDate.endsWith(l.refDate), id);   // AAAA-MM-JJ ou MM-JJ (chaque année)
+  if (list.length) {
+    const p = list.find(x => x.id === 'noel26_18_pull_qui_gratte');
+    if (p) assert.strictEqual(p.refDate, '12-18');
+  }
+  const main = read('public/js/main.js');
+  assert.match(main, /lore\.kind === 'day' \? 'events\.lore_title_day' : 'events\.lore_title'/);
+});
+
+test('19/12 : disponibilité ≠ effet permanent, textes à jour quand les échanges sont ouverts (FR/EN/NL/ES)', () => {
+  global.window = undefined;
+  const I18nSrc = read('public/js/i18n.js');
+  for (const k of ['lore_title_day', 'avail_until', 'avail_ended', 'story_label', 'dup_note_open', 'trade_short_aria']) {
+    assert.strictEqual((I18nSrc.match(new RegExp(`\\b${k}:`, 'g')) || []).length, 4, `${k} en FR/EN/NL/ES`);
+  }
+  assert.doesNotMatch(I18nSrc.match(/dup_note_open: '[^\n]*/)[0], /ouverture des échanges/);
+  for (const l of ['fr', 'en', 'nl', 'es']) assert.match(DigCard.tr('permanent', {}, l), /ff|ect|eff|lijvend/i);
+  const h = DigCard.html({ found: true, kind: 'monthly', name: 'Pull', meta: ['⛏️ Trouvable en minant jusqu’au 1 janvier'],
+    effects: [{ text: '+1 % de pièces', state: 'active', permanent: true }], qty: 2 });
+  assert.match(h, /♾️ Effet permanent/);
+  assert.match(h, /⛏️ Trouvable en minant jusqu’au 1 janvier/);
+  const main = read('public/js/main.js');
+  const body = name => { const i = main.indexOf(`function ${name}(`); return main.slice(i, main.indexOf('\n}\n', i)); };
+  assert.match(body('showEventItemSheet'), /events\.avail_until' : 'events\.avail_ended'/);
+  assert.match(body('_eventItemCard'), /meta: found \? \[avail/, 'la carte affiche la disponibilité, jamais « Jusqu\'au » seul');
+  assert.match(body('_eventItemCard'), /_tradesAccess\.allowed \? 'events\.dup_note_open' : 'events\.dup_note'/);
+});
+
+test('19/12 : fiche-carte — ✕ en haut, action d\'échange dans la barre fixe du bas, histoire/provenance repliées', () => {
+  const html = read('public/index.html');
+  assert.match(html, /id="btn-find-modal-x"/);
+  assert.match(html, /id="find-modal-actions"[^>]*><button id="btn-find-modal-close"/);
+  const main = read('public/js/main.js');
+  const body = name => { const i = main.indexOf(`function ${name}(`); return main.slice(i, main.indexOf('\n}\n', i)); };
+  const card = body('_eventItemCard');
+  assert.match(card, /details: \{ summary: t\('events\.story_label'\)/);
+  assert.match(card, /details: \{ summary: `🧭 \$\{t\('events\.prov_label'\)\}`/);
+  assert.match(card, /action: \{ bar: true/);
+  assert.match(card, /_openTradeFor\(ev\.id, it\.id/);
+  const sheet = body('_openItemSheet');
+  assert.match(sheet, /line\.action\.bar && asCard && bar/);
+  assert.match(sheet, /document\.createElement\('details'\)/);
+  assert.match(sheet, /collapsible: asCard/);
+  const css = read('public/css/digCard.css');
+  assert.match(css, /#find-modal-actions\.fm-actions-fixed \{ position: sticky; bottom: 0/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /\.fm-top \{ position: sticky; top: 0/);
+  assert.match(css, /\.collection-series-grid \{ grid-auto-rows: 1fr; \}/);
+});
+
+test('19/12 : pastille Échanges hors flux, raccourci grille et présélection sans envoi automatique', () => {
+  const css = read('public/css/trades.css');
+  assert.match(css, /\.coll-tab \.trd-dot \{ position: absolute;/);
+  assert.doesNotMatch(css, /\.coll-tab \.trd-dot \{ display: inline-block/);
+  const main = read('public/js/main.js');
+  const body = name => { const i = main.indexOf(`function ${name}(`); return main.slice(i, main.indexOf('\n}\n', i)); };
+  assert.match(body('_eventCardHtml'), /Number\(it\.tradeable\) > 0 && _tradesAccess\.allowed/);
+  assert.match(body('_eventCardHtml'), /class="find-trade"/);
+  assert.match(body('_setCollectionTab'), /DigTrades\.render\(el, _apiFetch, \{ preselect: pre/);
+  const trades = read('public/js/trades.js');
+  assert.match(trades, /function render\(holder, apiFn, opts = \{\}\)/);
+  assert.match(trades, /give: selCard\(\)/);
+  // Aucun envoi déclenché par la présélection : les seuls POST restent derrière un clic
+  const renderBody = trades.slice(trades.indexOf('function render('), trades.indexOf('async function access('));
+  assert.doesNotMatch(renderBody, /POST/);
+  // Écran compact : plus de <details> d'introduction dans le flux, ℹ️ accessible
+  assert.doesNotMatch(trades, /el\('details', 'trd-info'\)/);
+  assert.match(trades, /aria-expanded', String\(infoOpen\)/);
+  const T = require('../public/js/trades.js');
+  for (const l of ['fr', 'en', 'nl', 'es']) for (const k of ['sel_title', 'sel_clear', 'back', 'f_sel', 'sel_none', 'quota', 'quota_aria', 'info_aria', 'pick_mine']) {
+    assert.ok(T._txt[l][k], `${l}.${k}`);
+  }
 });
