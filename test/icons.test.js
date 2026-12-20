@@ -348,7 +348,7 @@ test('openai : plafond de budget et nombre d\'images par commande', () => {
   const t = tmpConfig();
   try {
     const cfg = oa.loadConfig(t.cfg);
-    assert.doesNotThrow(() => oa.checkBudget(cfg, 2, []));
+    assert.doesNotThrow(() => oa.checkBudget(cfg, 2, [], { common: [] }));
     assert.throws(() => oa.checkBudget(cfg, 3, []), /budget dépassé/);
     assert.throws(() => oa.checkBudget(cfg, 1, [{ cost_usd: 0.7 }]), /budget dépassé/);
     assert.throws(() => oa.checkBudget(cfg, 4, []), /maximum 3/);

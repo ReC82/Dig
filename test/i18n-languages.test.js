@@ -202,6 +202,11 @@ test('outil : file idempotente, reprise, plafonds, rejet des variables cassées,
     const broke = { ...translate.fakeProvider(), prices: { input: 1, output: 1 }, spent: () => 5, budgetUsd: 1 };
     const r3 = await translate.run('it', { apply: true, provider: broke, maxUsd: 10 });
     assert.match(r3.stoppedBy, /plafond local/);
+    // #154 : crédits API épuisés → arrêt avant tout appel, rien n'est écrit
+    const exhausted = { ...translate.fakeProvider(), blocked: () => 'crédits API épuisés (test #154)', async call() { throw new Error('aucun appel attendu'); } };
+    const r3b = await translate.run('it', { apply: true, provider: exhausted, maxUsd: 10 });
+    assert.strictEqual(r3b.done, 0);
+    assert.match(r3b.stoppedBy, /crédits API épuisés/);
 
     // Un modèle qui casse les variables : traduction rejetée, la clé reste en file
     const bad = { ...translate.fakeProvider(), async call(msgs) {

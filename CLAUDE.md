@@ -102,7 +102,8 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
   priorité des P0, aucun reset ni exposition de données de test aux joueurs.
 - **Exceptions (jamais activées sans décision spécifique du propriétaire)** : PvP tant qu'un GO spécifique est requis,
   VIP / monétisation / paiements / publicité, NFT, backlog et études, barèmes et économie non arbitrés (prix, taux,
-  quotas, probabilités, drop réel), dépenses d'API (images IA), lots réels et concours, migrations destructives.
+  quotas, probabilités, drop réel), lots réels et concours, migrations destructives. (Les appels d'API IA relèvent
+  de #154 ci-dessous : autorisés par défaut pour une tâche approuvée, sauf interdiction explicite.)
 - **Audit** : `node scripts/beta-flags-audit.js --db /home/ubuntu/Dig/server/data/dig.sqlite` (lecture seule) liste
   drapeaux et listes restreintes, signale les « lody seul » et ce qui n'a pas d'exception documentée (`--strict` :
   code 1). Toute restriction voulue est ajoutée à `EXCEPTIONS` du script avec sa raison. Lance-le à chaque livraison
@@ -110,6 +111,26 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
 - **Rapport et mail** : SHA, drapeaux changés (avant → après), recette joueur concrète, entrée de changelog
   (`replacesSoon` si une annonce Bientôt existait). Ne signaler comme blocage que les vrais blocages (exceptions
   ci-dessus, information indispensable manquante).
+
+## API IA autorisées par défaut dans les crédits disponibles (#154, décision du propriétaire du 19/12/2026)
+
+Remplace les autorisations ponctuelles d'API IA (dont le « cadre #22 » des images). Détails, fournisseurs, garde-fous et
+harmonisation : `docs/AI-API-POLICY.md`.
+
+- **Par défaut autorisé** pour toute tâche approuvée, y compris les assets graphiques, **sauf interdiction explicite** du
+  propriétaire dans le ticket (« aucun coût IA », « réutiliser les assets provisoires »…), qui prime. Pas de validation
+  humaine intermédiaire sauf demande explicite ; publication côté joueurs selon #139 ; P0 et urgences d'abord.
+- **Dans les crédits disponibles seulement** : jamais d'achat de crédit, de recharge automatique, de changement
+  d'abonnement, de facturation hors enveloppe, d'autre clé ou fournisseur pour contourner un épuisement.
+- **Fournisseurs non interchangeables** : OpenAI = crédit API prépayé (images `gpt-image-*`, texte `gpt-6-luna`) ;
+  Claude = abonnement Max des sessions (texte/code/analyse, aucune image, aucune clé API sur la machine).
+- **Chaque appel** : une image par appel, contrôle qualité, au plus 2 essais par asset (jamais d'essai automatique après
+  un 4xx ni après `insufficient_quota`), journal commun + journal du lot. Garde-fous automatiques des outils hors ligne
+  (`tools/icons/ai-budget.js`) : plafond par lot, **garde-fou mensuel local** (`DIG_AI_MONTHLY_GUARD_USD`, 20 USD par
+  défaut, réglé par le propriétaire seul) et arrêt sur crédits épuisés.
+- **Épuisement** : le signaler (rapport, commentaire, statut) et continuer la tâche sans API.
+- **Rapport** : section « API IA » (appels, modèle, coût estimé) + sortie de `node tools/icons/ai-usage.js`, ou
+  « aucun appel IA ».
 
 ## UX mobile-first et qualité visuelle (#139, règle permanente du propriétaire du 19/12/2026)
 
