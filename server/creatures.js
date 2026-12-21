@@ -39,7 +39,7 @@ const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LANGS = ['fr', 'en', 'nl', 'es'];
-const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin'];
+const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin', 'referral'];   // referral : #157 (5 filleuls à 100 m)
 const EDITION_STATUSES = ['draft', 'active', 'closed'];
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
 const STAT_KEYS = ['hp', 'atk', 'def', 'shield', 'speed'];
@@ -64,6 +64,16 @@ const DEFAULT_SETTINGS = {
   // de ce matériau. null = tous les blocs éligibles (comportement #135).
   drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', audience: 'registered', epoch: 0, materialId: null },
   incubation: { durationHours: 168, fuelItem: 'charbon', fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50, sandboxTimeScale: 24 },
+  // #157 — incubateur du village constructible par tous (décision appliquée une fois ; OFF = bouton d'urgence du panel).
+  // L'incubation des œufs PUBLICS reste fermée (drapeau `creatures`) jusqu'à la recette + GO du propriétaire.
+  building: { enabled: false },
+  // #157 — œuf expérimental du propriétaire (recette réelle, temps réel) : durée 2 h proposée (réglable 2–4 h), soin toutes
+  // les 30 min et 45 min de chaleur par réserve pleine (4 charbon/h × 3) pour tester pause chaleur ET pause soin en 2 h.
+  // careExpired = 'pause' : sans soin ou sans chaleur, l'œuf attend sans rien perdre.
+  test: { durationHours: 2, careIntervalMinutes: 30, fuelPerHour: 4, reserveMax: 3, careExpired: 'pause', slowPct: 0 },
+  // #157 — récompense de parrainage : 1 œuf de l'Édition des Parrains quand `referees` filleuls DISTINCTS ont atteint
+  // `depth` m validés par le serveur (qualification persistante toutes saisons), une seule fois par parrain.
+  referral: { enabled: false, referees: 5, depth: 100, minManualBlocks: 50, minAccountAgeHours: 24, editionId: 'parrains' },
 };
 const AUDIENCES = ['registered', 'preview'];
 
@@ -129,6 +139,7 @@ const DEFAULT_SPECIES = [
       ],
     },
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }],
+    incubation: { durationHours: 168, fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50 },
     talents: LITHOR_TALENTS },
   { id: 'ambrelin', rarity: 'legendaire', icon: '🦎', color: '#d98a1f', status: 'hidden',
     names: N('Ambrelin', 'Ambrelin', 'Ambrelin', 'Ambrelín'),
@@ -148,6 +159,59 @@ const DEFAULT_SPECIES = [
       ],
     },
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }] },
+  // #157 (GO du propriétaire du 21/12/2026, noms et design proposés par Claude) — récompense de parrainage : une petite taupe
+  // de braise qui creuse aux côtés des mineurs. Paramètres d'incubation NORMAUX propres à l'espèce : PROPOSITION inactive
+  // (l'incubation publique reste fermée jusqu'au GO du propriétaire).
+  { id: 'taupyre', rarity: 'epique', icon: '🔥', color: '#e0612a', status: 'active',
+    names: N('Taupyre', 'Embermole', 'Gloeimol', 'Topascua'),
+    descriptions: N('Petite taupe de braise qui creuse aux côtés des mineurs. Ses griffes rougeoient comme du charbon et sa fourrure sent la fumée tiède.',
+      'A small ember mole that digs alongside miners. Its claws glow like coal and its fur smells of warm smoke.',
+      'Een kleine gloeimol die naast mijnwerkers graaft. Zijn klauwen gloeien als steenkool en zijn vacht ruikt naar warme rook.',
+      'Un pequeño topo de brasas que cava junto a los mineros. Sus garras brillan como el carbón y su pelaje huele a humo tibio.'),
+    briefs: {
+      creature: { subject: 'A small original ember mole creature named Embermole, sitting upright on its hind legs',
+        details: 'Round chubby body with soft charcoal-black fur, a pointed pink-orange snout, tiny dark eyes, two large digging front paws whose claws glow like hot embers, small glowing orange cracks like cooling lava on its back, friendly and brave look; an original creature, not resembling any existing franchise character.',
+        palette: 'Palette: charcoal black and dark grey fur, glowing ember orange and warm red claws and cracks, soft pink snout.' },
+      egg: { subject: 'A fossilised egg of the same ember mole creature, standing upright',
+        details: 'Oval egg of dark charcoal stone with a rough coal texture, crossed by thin glowing ember-orange cracks, a faint warm glow from inside; same charcoal and ember materials as the reference creature.',
+        palette: 'Palette: charcoal black and dark grey stone, glowing ember orange cracks.' },
+    },
+    stats: { hp: 110, atk: 16, def: 10, shield: 6, speed: 14 }, variancePct: 10, staminaMax: 100,
+    skills: {
+      active: [
+        { id: 'griffe_braise', names: N('Griffe de braise', 'Ember claw', 'Gloeiende klauw', 'Garra de brasa'), cost: 15, cooldownS: 20 },
+        { id: 'tunnel_eclair', names: N('Tunnel éclair', 'Flash tunnel', 'Flitstunnel', 'Túnel relámpago'), cost: 20, cooldownS: 30 },
+      ],
+      passive: [
+        { id: 'fourrure_fumee', names: N('Fourrure fumante', 'Smoky fur', 'Rokerige vacht', 'Pelaje humeante') },
+        { id: 'flair_filon', names: N('Flair du filon', 'Vein sense', 'Adergevoel', 'Olfato de veta') },
+      ],
+    },
+    variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'cendree', weight: 5, names: N('Cendrée', 'Ashen', 'Asgrauw', 'Cenicienta') }],
+    incubation: { durationHours: 120, fuelPerHour: 1, reserveMax: 48, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } },
+  // #157 — espèce de RECETTE du propriétaire, sans aucune source publique (ni drop, ni boutique, ni parrainage) : un pangolin
+  // d'opale aux écailles irisées. Ses œufs sont marqués « test », jamais échangeables, sans effet sur le classement ni bonus.
+  { id: 'opalisse', rarity: 'rare', icon: '🦔', color: '#7fc8d8', status: 'active',
+    names: N('Opalisse', 'Opaline', 'Opalijn', 'Opalina'),
+    descriptions: N('Petit pangolin d\'opale aux écailles irisées, qui se roule en boule au moindre bruit. Créature de recette : elle ne se trouve nulle part en jeu.',
+      'A small opal pangolin with iridescent scales that curls into a ball at the slightest noise. Test creature: it cannot be found anywhere in the game.',
+      'Een klein opaalschubdier met iriserende schubben dat zich bij het minste geluid oprolt. Testwezen: het is nergens in het spel te vinden.',
+      'Un pequeño pangolín de ópalo de escamas irisadas que se enrolla como una bola al menor ruido. Criatura de prueba: no se encuentra en ningún lugar del juego.'),
+    briefs: {
+      creature: { subject: 'A small original opal pangolin creature named Opaline, standing on four short legs',
+        details: 'Compact rounded body covered with overlapping iridescent opal scales shimmering pale blue, mint and pink, a small cream-coloured face with big gentle dark eyes, a short curled tail made of scales, shy and curious look; an original creature, not resembling any existing franchise character.',
+        palette: 'Palette: milky white opal with pale blue, mint green and soft pink iridescent reflections, cream face.' },
+      egg: { subject: 'A fossilised egg of the same opal pangolin creature, standing upright',
+        details: 'Oval egg of pale milky stone covered with small overlapping opal scale patterns, shimmering pale blue, mint and pink reflections, a few thin bright cracks; same opal materials as the reference creature.',
+        palette: 'Palette: milky white opal with pale blue, mint green and soft pink iridescent reflections.' },
+    },
+    stats: { hp: 100, atk: 8, def: 18, shield: 14, speed: 9 }, variancePct: 10, staminaMax: 100,
+    skills: {
+      active: [{ id: 'boule_opale', names: N('Boule d\'opale', 'Opal roll', 'Opaalrol', 'Bola de ópalo'), cost: 15, cooldownS: 25 }],
+      passive: [{ id: 'ecailles_irisees', names: N('Écailles irisées', 'Iridescent scales', 'Iriserende schubben', 'Escamas irisadas') }],
+    },
+    variants: [{ id: 'normal', weight: 1, names: N('Normal', 'Normal', 'Normaal', 'Normal') }],
+    incubation: { durationHours: 72, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 12, careExpired: 'pause', slowPct: 0 } },
 ];
 
 /**
@@ -160,6 +224,16 @@ const DEFAULT_EDITIONS = [
   { id: 'fondatrice', speciesId: 'lithor', cap: 20, status: 'draft', minDepth: 250,
     names: N('Édition fondatrice', 'Founding edition', 'Stichtingseditie', 'Edición fundadora'),
     channels: { mining: 10, ranking: 4, vip: 3, event: 3, admin: 0 } },
+  // #157 — Édition des Parrains : uniquement le canal « referral » (1 œuf par parrain, attribution idempotente) ; brouillon
+  // jusqu'à la décision d'ouverture (fiche Taupyre publiée avec ses visuels).
+  { id: 'parrains', speciesId: 'taupyre', cap: 1000, status: 'draft', minDepth: 0,
+    names: N('Édition des Parrains', 'Sponsors\' edition', 'Peteneditie', 'Edición de los Padrinos'),
+    channels: { referral: 1000 } },
+  // #157 — Édition de recette : aucune source publique (tous quotas à 0, jamais active) ; seuls les œufs expérimentaux du
+  // propriétaire (synthétiques, marqués test, numérotation séparée) y sont rattachés.
+  { id: 'recette', speciesId: 'opalisse', cap: 0, status: 'closed', minDepth: 0,
+    names: N('Recette', 'Test run', 'Testronde', 'Prueba'),
+    channels: {} },
 ];
 
 const OWNER_DECISIONS = [
@@ -643,13 +717,14 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 }
 
 function _speciesDef(s) {
-  return { stats: s.stats, variancePct: s.variancePct, staminaMax: s.staminaMax, skills: s.skills, variants: s.variants, ...(s.talents ? { talents: s.talents } : {}) };
+  return { stats: s.stats, variancePct: s.variancePct, staminaMax: s.staminaMax, skills: s.skills, variants: s.variants, ...(s.talents ? { talents: s.talents } : {}),
+    ...(s.incubation ? { incubation: s.incubation } : {}) };
 }
 function _speciesRow(r) {
   const d = _json(r.def, {});
   return { id: r.id, status: r.status, rarity: r.rarity, icon: r.icon, color: r.color, image: r.image, eggImage: r.egg_image ?? null,
     names: _json(r.names, {}), descriptions: _json(r.descriptions, {}), briefs: _json(r.briefs, {}),
-    stats: d.stats ?? {}, variancePct: d.variancePct ?? 0, staminaMax: d.staminaMax ?? 100, skills: d.skills ?? { active: [], passive: [] }, variants: d.variants ?? [], talents: d.talents ?? null,
+    stats: d.stats ?? {}, variancePct: d.variancePct ?? 0, staminaMax: d.staminaMax ?? 100, skills: d.skills ?? { active: [], passive: [] }, variants: d.variants ?? [], talents: d.talents ?? null, incubation: d.incubation ?? null,
     catalogStatus: r.catalog_status === 'published' ? 'published' : 'draft', published: _json(r.published, null), publishedAt: r.published_at ?? null, publishedBy: r.published_by ?? null,
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }

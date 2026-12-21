@@ -5,6 +5,7 @@
  * Autorisation : GO du propriétaire du 19/12/2026 12:47 (#149), pour CE lot uniquement : ~4 textures de terrain
  * répétables + 1 maison niveau 1, une image à la fois, chaque résultat vérifié avant le suivant. Ne pas réutiliser
  * pour d'autres assets sans nouvelle autorisation écrite.
+ * Ajout #157 : incubateur niveau 1 (`incubator-1`, GO du 21/12/2026 + politique #154).
  * Ajout #136 : forge niveau 1 (`forge-1`), GO explicite du propriétaire du 19/12/2026 (« générer asset cohérent
  * maison/terrain #149 ») — crédits existants seulement, une image par appel, essais bornés (3 au plus).
  *
@@ -86,6 +87,21 @@ const PROMPTS = {
       'no side wall visible, no three-quarter or isometric rotation. Stone-and-timber workshop with a sturdy stone chimney, a slightly open front (bottom) side under a ' +
       'small roof overhang showing a glowing orange hearth and a dark iron anvil on a wooden stump, a few small tools. ' +
       'Centered, the forge fills about 90% of the square. Fully transparent background: no ground, no grass, ' +
+      'no terrain, no cast shadow on the ground, no smoke, no text, no icon, no emoji, no border, no frame.',
+  },
+  // #157 (GO du propriétaire du 21/12/2026 + politique #154) : incubateur niveau 1, même cadrage/lumière/rendu que house-1, emprise 3×3.
+  'incubator-1': {
+    kind: 'building', ref: 'house-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, ' +
+      'same high top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same warm ' +
+      'palette, same materials: grey stone, warm wooden timber frame). Do NOT copy the cottage: create a different ' +
+      'building, a small level-1 creature egg incubator for a cozy village-builder game. Its footprint reads as a square ' +
+      'that fits a square grid of 3 by 3 tiles (smaller than the 4 by 4 reference cottage). Exactly the same viewing ' +
+      'direction as the reference: perfectly frontal, the front side parallel to the bottom edge of the image, left-right ' +
+      'symmetric framing, no three-quarter or isometric rotation. A round stone hatchery with a low stone wall and a domed ' +
+      'roof of warm amber glass panes held by a wooden frame, a large nest of straw visible through the glass holding one ' +
+      'big oval egg, a small coal brazier with glowing embers at the front (bottom) side and a tiny short stone chimney. ' +
+      'Centered, the incubator fills about 90% of the square. Fully transparent background: no ground, no grass, ' +
       'no terrain, no cast shadow on the ground, no smoke, no text, no icon, no emoji, no border, no frame.',
   },
 };
