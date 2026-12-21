@@ -118,8 +118,13 @@ Remplace les autorisations ponctuelles d'API IA (dont le « cadre #22 » des ima
 harmonisation : `docs/AI-API-POLICY.md`.
 
 - **Par défaut autorisé** pour toute tâche approuvée, y compris les assets graphiques, **sauf interdiction explicite** du
-  propriétaire dans le ticket (« aucun coût IA », « réutiliser les assets provisoires »…), qui prime. Pas de validation
-  humaine intermédiaire sauf demande explicite ; publication côté joueurs selon #139 ; P0 et urgences d'abord.
+  propriétaire dans le ticket, qui prime. Pas de validation humaine intermédiaire sauf demande explicite ; publication
+  côté joueurs selon #139 ; P0 et urgences d'abord.
+- **Images : autorisation générale du 21/12/2026** sur **tous les tickets Dig** passés, actuels et futurs, quand c'est
+  nécessaire, **sans GO par image** ; elle **remplace les restrictions d'API image antérieures** des tickets (« aucun
+  coût IA », « réutiliser les assets provisoires »… écrits avant le 21/12). Réutiliser d'abord les assets pertinents.
+  Elle **ne vaut pas GO de gameplay** non validé (une image ne publie ni n'active rien). Une interdiction écrite
+  après le 21/12 dans un ticket prime toujours.
 - **Dans les crédits disponibles seulement** : jamais d'achat de crédit, de recharge automatique, de changement
   d'abonnement, de facturation hors enveloppe, d'autre clé ou fournisseur pour contourner un épuisement.
 - **Fournisseurs non interchangeables** : OpenAI = crédit API prépayé (images `gpt-image-*`, texte `gpt-6-luna`) ;

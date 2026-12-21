@@ -23,6 +23,16 @@ Résumé court dans `CLAUDE.md` (section « API IA autorisées par défaut »), 
 - Hors périmètre : les autres projets du serveur (clé partagée historique avec Jury Central : jamais utilisée pour
   autre chose que Dig, jamais touchée).
 
+### Autorisation générale images du 21/12/2026
+
+Commentaire du propriétaire (https://github.com/ReC82/Dig/issues/154#issuecomment-7910447083) : l'utilisation de
+l'API de génération d'images est autorisée sur **tous les tickets Dig précédents, actuels et futurs** lorsque c'est
+nécessaire, **sans demander un GO par image**. Conditions : respecter les crédits disponibles, **une image par appel**,
+**réutiliser les assets pertinents**, journaliser coûts et modèle, ne jamais engager de nouvel abonnement ni de
+recharge automatique. Elle **remplace les anciennes restrictions d'API image des tickets** (voir §5) mais **ne vaut pas
+GO de gameplay non validé** : générer une image ne publie ni n'active une fonctionnalité, qui suit toujours #139.
+Une interdiction explicite écrite par le propriétaire **après** le 21/12/2026 dans un ticket reste prioritaire.
+
 ## 2. Fournisseurs : nature réelle, limites, garanties d'arrêt (vérifié le 20/12/2026)
 
 | | OpenAI (API) | Claude (Anthropic) |
@@ -87,7 +97,7 @@ vraie limite (crédits, recharge) est couverte par le garde-fou mensuel et l'arr
 | Plafond cumulé `DIG_IMAGE_BUDGET_USD` « jamais modifié » | #22, `tools/icons` | **Conservé comme plafond par lot** (fichier du propriétaire toujours non modifié) + garde-fou mensuel |
 | Plafond du panel désactivé par défaut | décision du 03/11, `server/aiSpendCap.js` | **Inchangé** (outil du propriétaire) |
 | « 2027 : rien ne sera dépensé avant accord sur le budget » | `docs/EVENEMENTS-CALENDRIER-IA-2027.md` | **Question budget levée** (crédits disponibles + garde-fou) ; le chantier lui-même attend toujours son GO (périmètre, publication) |
-| « Aucun coût IA » / « Pas de nouvelle dépense IA » dans un ticket | commentaires du propriétaire (#136 18/12, #136 19/12 13:03 et 13:12…) | **Interdiction explicite : prime**, dans le périmètre de ce ticket. Le GO image de la Forge (#136, 19/12 13:14) l'a levée pour la Forge seulement |
+| « Aucun coût IA » / « Pas de nouvelle dépense IA » / « réutiliser les assets provisoires » dans un ticket | commentaires du propriétaire (#136 18/12, #136 19/12 13:03 et 13:12…) | **Levées pour les images par l'autorisation générale du 21/12** (§1) : génération permise si nécessaire, après réutilisation des assets pertinents. Une interdiction écrite après le 21/12 prime |
 | Quota atelier 40 images / 24 h, une génération à la fois | #40/#110, panel | inchangé |
 | Clé jamais lue, affichée ni journalisée | règles de session | inchangé |
 
