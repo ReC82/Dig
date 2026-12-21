@@ -158,3 +158,19 @@ chargement, contrôles, cadrage d'une nouvelle activité). L'audit global `/game
 sur demande écrite du propriétaire ou à un jalon validé — jamais périodiquement. Les skills ne changent aucune
 règle de ce fichier ni du superviseur. Ne pas modifier leur contenu hors ticket (test d'intégrité
 `test/gamedev-craft-skills-148.test.js`).
+
+## Label `backlog:concept` = registre d'idées, jamais traité (#139, règle permanente du propriétaire du 21/12/2026)
+
+Un ticket portant le label `backlog:concept` est une **idée enregistrée**, pas une tâche. Il est **exclu de toute
+sélection DIGORCH**, même s'il porte un autre label contradictoire (`agent:auto`, P0–P3, `statut: à faire`…).
+
+- **Aucun** travail, étude, worktree, branche, appel d'API IA, commentaire ni déploiement à son sujet tant que le
+  propriétaire n'a pas donné un **GO explicite ET retiré le label**. Un ticket lié ou une session voisine ne
+  l'implémente pas « en passant ».
+- **Session lancée par erreur sur un tel ticket** (label visible dans `gh_labels` ou `gh issue view`) : s'arrêter
+  aussitôt, sans rien modifier ni commenter ; statut superviseur `BLOCKED`, `blockers` = « backlog:concept : GO
+  explicite + retrait du label requis », mêmes `commit_sha`/`questions` qu'avant ; nettoyage #138 si un dossier
+  de session a été créé.
+- **Filtre superviseur** : `HOLD_LABELS` de DIGORCH étendu par `LQ_HOLD_LABELS='["backlog:concept"]'`
+  (correctif `docs/claude-reports/ticket-139/apply-hold-labels.sh`, appliqué par le propriétaire avec sudo) :
+  le ticket passe `SUSPENDED` et revient `READY` seulement quand le label est retiré.

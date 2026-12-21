@@ -1,0 +1,12 @@
+--- a/opt/dig-orch/lqorch.py
++++ b/opt/dig-orch/lqorch.py
+@@ -88,6 +88,9 @@
+ # Surcharge par instance (JSON) ; BLOCKED, WAITING_OWNER et DONE doivent rester présents.
+ STATUS_LABELS.update(json.loads(os.environ.get("LQ_STATUS_LABELS") or "{}"))
+ HOLD_LABELS = {"statut: suspendu", "statut: abandonné", "wontfix", "duplicate", "invalid"}
++# Labels supplémentaires qui mettent un ticket de côté (SUSPENDED), prioritaires sur tout autre label.
++# DIG! : « backlog:concept » = registre d'idées, jamais sélectionné sans GO + retrait du label (21/12/2026).
++HOLD_LABELS.update(json.loads(os.environ.get("LQ_HOLD_LABELS") or "[]"))
+ TRUSTED_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
+ DEPS_RE = re.compile(r"(?:d[ée]pend(?:ance)?s?\s+(?:de|du|des|d'|on)|bloqu[ée]e?\s+par|blocked\s+by|"
+                      r"pr[ée]requis|requires)\s*:?\s*((?:#\d+(?:\s*(?:,|et|and|&)?\s*)?)+)", re.I)
