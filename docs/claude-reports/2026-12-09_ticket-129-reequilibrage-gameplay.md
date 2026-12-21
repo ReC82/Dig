@@ -350,3 +350,67 @@ Rien dans ce ticket d'étude sans GO. Après le GO sur la question 1, une livrai
 - **GitHub Actions** : run [50548506218](https://github.com/ReC82/Dig/actions/runs/50548506218) sur `fb4d460` → **success**.
   - À signaler, sans lien avec ce ticket : le run précédent [50543992152](https://github.com/ReC82/Dig/actions/runs/50543992152) (`8bb66f6`, rapport #121) a échoué par **dépassement de la limite de 8 minutes** de l'étape « Tests automatisés ». Les 1736 tests étaient verts ; la suite dure ≈ 8,1 min sur le runner. Il faudra relever cette limite ou paralléliser, dans un ticket CI.
 - **Version servie** : `/api/version` = `1.0.0+50ab543`, inchangée. Aucun déploiement, car aucun fichier servi aux joueurs ne change.
+
+## Suite du 21/12/2026 — GO du propriétaire : Auto-Dig barème D
+
+- Décision : [commentaire du 21/12 13:57 UTC](https://github.com/ReC82/Dig/issues/129#issuecomment-7914391549) — « option D Auto-Dig (3/5/8/12 gemmes OU 100k/300k/800k/2M pièces), activation au reset du 28/12, pas de compensation, étudier gemmes village avancé ultérieurement. Pas de nouvelle demande GO sur ce périmètre. Autres barèmes non arbitrés distincts. »
+
+### A. État réel
+
+**Déployé en production (SHA `f15aec0`) — nouveau barème programmé, actif automatiquement au reset de saison du lundi 28/12/2026 à 00:00 UTC (01:00 à Bruxelles).** Jusque-là, le jeu garde les prix actuels (4/8/18/35 💎). Classement : **Après lancement** (confort de progression).
+
+### B. Ce qui change pour les joueurs (à partir du 28/12)
+
+- Niveaux 2→3, 3→4, 4→5, 5→6 de l'Auto-Dig : **3, 5, 8, 12 💎** (28 au lieu de 65), **ou au choix 100 000, 300 000, 800 000, 2 000 000 🪙**.
+- Niveaux 0→1 et 1→2 (800 et 3 000 🪙), nombre de niveaux (6) et effet (+1 dégât/s, plafond anti-bot #25) : inchangés. Remise à 0 chaque saison : conservée. Aucune compensation, aucune gemme retirée ni ajoutée.
+- Carte Auto-Dig de l'écran Amélios : bouton « Améliorer 💎 3 » et, juste dessous, un bouton « ou 💰 100K » (même largeur, pas de texte en plus). Chaque bouton est grisé si le joueur n'a pas de quoi payer.
+- 🔜 Bientôt : annonce « Un Auto-Dig plus accessible » publiée dès aujourd'hui (sans montant ni date). Nouveauté du changelog (`2026-12-28-autodig-gemmes-ou-pieces`, `availableAt` 28/12 00:00 UTC, `replacesSoon: autodig-accessible`) : publiée et Bientôt archivé au moment de l'activation.
+
+### C. Changements techniques
+
+- `server/upgradeCatalog.js` :
+  - champ facultatif `coinAlt` (prix au choix en pièces) pour les niveaux payés en gemmes : validé (longueur, entier 0–10 M, interdit sur un niveau sans gemmes), comparé, publié et annulé comme les autres champs du barème #69 ;
+  - `checkPurchase` accepte `pay: 'coins'` : le prix en pièces annoncé par le jeu doit être celui publié (sinon 409 `stale_price` + barème à jour) ;
+  - `OWNER_DECISIONS` / `applyOwnerDecisions` : décision `issue129-autodig-bareme-d` appliquée **une seule fois** à partir du 28/12 00:00 UTC, en publiant une **nouvelle version** du barème (v2 en production). Elle n'est jamais rejouée (`admin_config_decisions`), elle est écartée si les prix en gemmes de l'Auto-Dig ont été changés depuis le panel, et un brouillon du panel est conservé. Vérifiée au démarrage puis chaque minute (`server/index.js`, désactivable par `DIG_UPGRADE_DECISIONS=0`).
+- `server/gemLedger.js` (registre de gemmes #49, aujourd'hui `off`) : un niveau payé en pièces (bit du niveau dans `upgrades.autodig_coin_mask` de la sauvegarde, remis à 0 avec la saison) n'est pas débité en gemmes, seulement s'il a un prix en pièces publié.
+- Jeu : `public/js/upgrades.js` (coût, `canAfford(id, pay)`, `buy(id, pay)`, confirmation serveur), `public/js/main.js` (deux boutons), `public/js/save.js`, `public/css/style.css`, textes FR/EN/NL/ES + pilote italien (`i18n/it.json`, `public/js/locales/it.js`, sans IA).
+- Panel (🛠 Améliorations) : champ « ou 🪙 » sous chaque prix en gemmes, affiché dans la liste (« 3 💎 ou 100 000 🪙 »). Retour arrière : « Revenir à cette version… » sur la v1.
+- `server/news.js` : décision Bientôt `issue129-soon-autodig-2026-12-21`.
+- Tests : `test/autodig-bareme-d-129.test.js` (7 tests : valeurs du GO, validation, date, unicité, rollback sans rejeu, choix du panel conservé, confirmation en pièces, registre, client) ; parcours `test/e2e/autodig-bareme-d-129.e2e.js` (320 / 390 / PC).
+
+### D. SHA, tests, procédure
+
+- Branche `feature/129-autodig-bareme-d` (`9f8342a`). **SHA sur `develop` : `f15aec0`** (fusion `--no-ff`, arbre identique à la branche testée).
+- **Tests locaux** : `npm test` **1812/1812** ; `HOME=$(mktemp -d) npm test` **1812/1812** ; release `f15aec0` **1812/1812**. `node scripts/check-player-changelog.js` : 83 entrées valides (1 ajoutée).
+- **GitHub Actions** : run [50829554864](https://github.com/ReC82/Dig/actions/runs/50829554864) sur `f15aec0` → **success**.
+- **Version servie** : `/api/version` = `1.0.0+f15aec0` sur les deux domaines.
+- Parcours e2e (serveur de test, port 3129, barème D publié sur la base de test) : deux boutons, « ou 💰 100K », niveau 3 payé 3 💎 puis niveau 4 payé 300 000 🪙 (gemmes intactes, niveau marqué), niveau 5 inaccessible → deux boutons grisés, aucun débordement ni erreur JS à 320, 390 et 1280 px.
+- Reproduire : `npm test -- test/autodig-bareme-d-129.test.js` ; e2e : voir l'en-tête du fichier.
+
+### E. Recette UX (captures réelles 320 / 390 / PC, base de test)
+
+- Tenu : actions visibles sans texte ajouté ; hiérarchie (gemmes = bouton plein, pièces = bouton contour secondaire) ; prix compact (100K, 2M) ; états grisés lisibles ; aucun débordement ; carte à peine plus haute.
+- Limite : à 320 px, le nom « Auto-Dig » passe sur deux lignes (comme avant, la colonne boutons prend la même largeur). Aucune illustration nouvelle nécessaire (pictogramme existant).
+
+### F. Déploiement
+
+- Copie de la production : empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** avant/après démarrage de la release ; la décision n'agit pas avant la date (catalogue v1) ; essai forcé au 28/12 sur la copie → v2 exacte (3/5/8/12, 100 k…2 M), suspensions existantes (Fragments, Reroll) inchangées. Copie supprimée.
+- `main` avancé en avance rapide `ed8a7e8 → f15aec0`, `scripts/deploy.sh` de la release : sauvegarde vérifiée `~/backups/dig/dig-20261221-163549-pre-deploy-f15aec0.sqlite`, santé et version OK.
+- Après : 200 + `1.0.0+f15aec0` sur dig.lodygames.com et dig.lodylands.com, `quick_check` ok, empreintes joueurs identiques à la sauvegarde, journal sans erreur, annonce Bientôt n° 118 publiée.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep ed8a7e8` + redémarrage ; après le 28/12, le barème se remet depuis le panel (« Revenir à cette version… » v1) sans redéploiement.
+- Aucun drapeau modifié (`beta-flags-audit` non concerné).
+
+### G. Test fonctionnel à faire par le propriétaire (à partir du lundi 28/12, après 01:00)
+
+1. 🔔 → 🔜 Bientôt (dès maintenant) : « Un Auto-Dig plus accessible ».
+2. Le 28/12 : Amélios → carte Auto-Dig. Acheter les niveaux 1 et 2 en pièces (800 puis 3 000).
+3. Niveau 3 : deux boutons « Améliorer 💎 3 » et « ou 💰 100K ». Payer en gemmes → −3 💎. Niveau 4 : payer avec « ou 💰 300K » → −300 000 🪙, gemmes inchangées.
+4. Le niveau 6 coûte 12 💎 ou 2M. 🔔 → Nouveautés : « Auto-Dig : moins de gemmes, ou des pièces » ; l'annonce Bientôt a disparu.
+5. Panel → 🛠 Améliorations : version 2 « GO du propriétaire du 21/12/2026 (#129)… ».
+
+### H. Décisions
+
+- Aucune décision utilisateur nécessaire pour ce lot (GO complet, pas de nouvelle demande sur ce périmètre).
+- Restent distinctes et non arbitrées (inchangées) : gemmes du village avancé (à étudier plus tard, selon le GO) et les questions 1 à 7 de l'étude du 09/12.
+
+`Changelog-joueur` : entrée `2026-12-28-autodig-gemmes-ou-pieces` (feature, major, `availableAt` 2026-12-28T00:00:00Z, `replacesSoon: autodig-accessible`). API IA : aucun appel IA.
