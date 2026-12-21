@@ -2,7 +2,11 @@
 
 Lien : https://github.com/ReC82/Dig/issues/136 · branche `feature/136-mon-village`
 
-## 0. État réel au 20/12/2026 (section 14 en premier)
+## 0. État réel au 21/12/2026 (section 16 en premier)
+
+**21/12 (section 16) — Déployé en production (SHA `bd4d756`, 21/12 17:14 Bruxelles) — ACTIF pour tous les inscrits, en attente de recette.** GO explicite du propriétaire du 21/12 appliqué : Forge Pierre/Charbon (+1 à +5) constructible et ouverte, maison niv. 2 à 500 000 pièces + 60 pierre/40 granite/20 fer (2 h), couronnes actives, extensions 50 k → 5 M (puis 5 M), fragments 0/0/1/1/2/3/4/5 (puis 5), 13 parcelles au plus. Acquis préservés.
+
+### État au 20/12/2026 (section 14)
 
 **20/12 après-midi (section 15) — Déployé en production (SHA `8db4d7e`, 20/12 14:28 Bruxelles) — en attente des décisions de prix.** Prix des extensions : retour du propriétaire (« ~12 000 pièces beaucoup trop bon marché »). Barème des extensions rendu **réglable par rang** dans le panel (pièces par extension, en plus des fragments par extension), simulation des profils et de la bêta réelle, **aucune valeur activée** (rapport de simulation d'abord, comme demandé). Prix en jeu inchangés tant que le propriétaire n'a pas fixé les valeurs.
 
@@ -528,3 +532,68 @@ Dès ta réponse, une session applique les valeurs une seule fois (décision `ad
 
 ### 15.10 Reste à faire
 - Appliquer les prix choisis (décision unique + changelog joueur), avec la règle des couronnes et la maison niv. 2 si tu l'ouvres en même temps ; Forge et fragments : questions de la section 14.8 toujours ouvertes.
+
+
+## 16. 21/12/2026 — Activation du GO du propriétaire (Forge, maison niv. 2, couronnes, prix des extensions)
+
+### 16.1 Ticket et état réel
+
+#136 — Mon village (https://github.com/ReC82/Dig/issues/136). **Déployé en production (SHA `bd4d756`) — actif pour tous les inscrits, en attente de recette.** Source : commentaire du propriétaire du 21/12 13:57 (issuecomment-7914389928) : « GO explicite… activer forge Pierre/Charbon barème recommandé +1 à +5, maison niv2 500k +60 pierre/40 granite/20 fer 2h, couronnes, extensions 50k/100k/200k/400k/1.25M/2M/3M/5M puis 5M, fragments 0/0/1/1/2/3/4/5 puis 5, max13 parcelles. Préserver acquis. Déployer actif tous après tests sans nouvelle autorisation. »
+
+### 16.2 Ce qui change pour les joueurs (actif)
+
+- **Forge** : constructible au village (recette du catalogue inchangée : 10 000 pièces + 40 granite, 30 fer, 30 charbon). Deux branches, **Pierre** et **Charbon**, niveaux 1 → 5 = +1 → +5 dégâts par coup **à la main** sur ce matériau (pas l'Auto-Dig, pas la pioche émoussée). Barème recommandé du 20/12 : 100 k / 300 k / 800 k / 2 M / 5 M pièces, 1 → 5 fragments, matériaux croissants, 4 h → 4 jours de travaux, un seul travail de forge à la fois, travaux hors ligne. Le bonus apparaît dans la fiche des dégâts (🔨 Forge).
+- **Maison niveau 2** : 500 000 pièces + 60 pierre, 40 granite, 20 minerai de fer, 2 h de travaux.
+- **Couronnes** : maison niv. 1 → 4 parcelles voisines (N, S, E, O) ; niv. 2 → diagonales et 2ᵉ rang. **13 parcelles au plus** (origine + 4 + 8).
+- **Extensions** (pièces par rang) : 50 000 / 100 000 / 200 000 / 400 000 / 1 250 000 / 2 000 000 / 3 000 000 / 5 000 000, puis 5 000 000 (rangs 9 à 12) ; **fragments** 0/0/1/1/2/3/4/5 puis 5. Matériaux inchangés (× 1,5 par rang).
+- **Acquis préservés** : aucune parcelle, aucun bâtiment, aucun niveau ni travail de joueur n'est modifié ; une parcelle déjà achetée n'est jamais refacturée ; le rang de la prochaine extension tient compte des extensions déjà possédées. En production au 21/12 : 1 village réel (2 parcelles, maison niv. 1) — inchangé (empreintes identiques).
+- Annonce : changelog joueur `2026-12-21-village-forge-maison` (✨ nouveauté, majeure, inscrits, lien Village, image Forge #149) avec `replacesSoon: "forge-pioche"` : l'annonce Bientôt « La Forge de ton village » est archivée à la publication.
+
+### 16.3 Technique
+
+- `server/village.js` : décision unique `issue136-economy-activation-2026-12-21` (`admin_config_decisions`, appliquée une fois au démarrage, jamais rejouée après un OFF du panel) → `updateSettings` (pièces/fragments par rang, `maxParcels` 13), `saveLevels('maison', niv. 2 = 500 k, mode on)`, Forge `soon → active` (un statut `hidden` du panel est respecté), tables Pierre/Charbon au barème recommandé et mode `on`. Tout passe par les fonctions du panel (validations et journal `village_audit`). Valeurs par défaut alignées (maison niv. 2 = 500 k, suggestion du panel = barème validé).
+- Aucun schéma modifié, aucune migration de données joueur.
+- Tests : `test/village-forge-136.test.js` (+1 : décision appliquée une fois, valeurs, rangs 9/12 = 5 M/5, acquis inchangés, OFF du panel respecté) ; e2e `test/e2e/village-screens-136.e2e.js` (+ maison niv. 2 proposée à 500 000 quand les niveaux sont actifs).
+
+### 16.4 SHA, procédure de test
+
+Branche `feature/136-mon-village` (`bf69131`), **develop `bd4d756`** (merge). `npm test` ; e2e : voir l'en-tête de `test/e2e/village-screens-136.e2e.js`.
+
+### 16.5 Vérifications
+
+- `npm test` 1813/1813 dans le worktree puis sur le SHA exact `bd4d756` (release), sans clé IA (HOME temporaire).
+- Chromium réel PC 1280×900 et mobile 390×844 sur base de test avec la décision appliquée : **48/48** (maison, couronnes, refus couronne 2 sans niv. 2, niv. 2 à 500 000, Forge construite, branches 0/5, travail lancé, bonus +1 sur Pierre seulement, aucune erreur JS).
+- Copie de la production (port 3122) : santé + `1.0.0+bd4d756`, décision appliquée, empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, `village_plots/parcels/buildings/tracks`, `inventory_stock` identiques.
+- `node scripts/check-player-changelog.js` : 84 entrées valides. `beta-flags-audit.js` : aucun drapeau changé (village déjà `public`), 0 « lody seul ».
+- GitHub Actions develop `bd4d756` ✅ https://github.com/ReC82/Dig/actions/runs/50840195963 (main : voir commentaire du ticket).
+
+### 16.6 Déploiement
+
+`bd4d756` déployé le 21/12 17:14 (Bruxelles). Sauvegarde vérifiée `~/backups/dig/dig-20261221-171429-pre-deploy-bd4d756.sqlite`. Deux domaines 200 + `1.0.0+bd4d756`, journal : décision appliquée, aucune erreur ; `quick_check` ok ; empreintes joueurs et village identiques à la sauvegarde. Retour arrière : `git -C /home/ubuntu/Dig reset --keep f15aec0` + redémarrage (les réglages restent ; pour couper : panel Village → Forge/Maison mode OFF, réglages des extensions).
+
+### 16.7 Recette UX
+
+Tenus : écran Maison (coût 500 000 et matériaux lisibles, ✓ par ligne, durée), écran Forge (image, onglets, recette, bouton « Forger le niveau 1 » visible au premier écran en 390), cohérence graphique, aucun long texte. Non tenu / à noter : en 390 px, le bouton « Améliorer » de la maison est sous la ligne de flottaison (4 lignes de coût) — mise en page validée le 19/12, inchangée.
+
+### 16.8 Test fonctionnel à faire par le propriétaire
+
+1. Village → la Forge est constructible (plus « bientôt ») → la placer ; ouvrir la Forge : Pierre et Charbon Niv. 0/5, niveau 1 = 100 000 pièces + 1 fragment + 150 pierre/30 charbon/10 fer, 4 h.
+2. Écran Maison : « Prochain niveau : 2 », 500 000 pièces + 60 pierre/40 granite/20 fer, 2 h ; une diagonale reste verrouillée « maison niveau 2 nécessaire ».
+3. Prochaine extension : prix selon le rang (2ᵉ extension = 100 000 pièces, 3ᵉ = 200 000 + 1 fragment).
+4. Après un niveau de Forge terminé : fiche des dégâts → ligne 🔨 Forge +1 sur la Pierre seulement.
+
+Classement : **Après lancement** (contenu de progression).
+
+### 16.9 Choix faits seul
+
+- Recette de construction de la Forge laissée telle quelle (10 000 pièces + matériaux) : le GO fixe le barème des améliorations, pas la construction.
+- Coordination #129 : le barème D (28/12) fixe le prix de l'Auto-Dig (gemmes ou 100 k → 2 M pièces), il **ne multiplie pas** les coûts d'amélioration : aucun ajustement de la couronne 2 nécessaire aujourd'hui. À reconsidérer si #129 multiplie les améliorations (consigne du propriétaire : ajuster conjointement et documenter).
+- Pas d'avant-première : actif pour tous les inscrits (politique #139, GO explicite).
+
+### 16.10 Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire. (Facultatif plus tard : niveaux 3+ de la maison / couronnes au-delà de 13 parcelles ; recette de construction de la Forge.)
+
+### 16.11 Reste à faire
+
+Recette du propriétaire. Suites possibles (non lancées) : branches de Forge supplémentaires, onglet Fonte, niveaux 3+ de la maison.
