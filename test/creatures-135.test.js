@@ -73,7 +73,7 @@ test('initialisation idempotente : réglages provisoires, drop réel OFF, éditi
   const e = creatures.editions().find(x => x.id === 'fondatrice');
   // Proposition du propriétaire du 17/12 16:27–16:28 : Lithor, 20 = 10 minage / 4 classement / 3 VIP / 3 événement, dès 250 m
   assert.deepStrictEqual([e.status, e.cap, e.issued, e.speciesId, e.minDepth], ['draft', 20, 0, 'lithor', 250]);
-  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 10, ranking: 4, event: 3, vip: 3, admin: 0 });
+  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 10, ranking: 4, event: 3, vip: 3, admin: 0, referral: 0 });   // canal referral ajouté par #157 (0 ici)
   assert.deepStrictEqual([s.drop.audience, s.drop.epoch], ['registered', 0]);
   const sp = creatures.species().find(x => x.id === 'lithor');
   for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(sp.names[l] && sp.descriptions[l], l);
@@ -225,7 +225,7 @@ test('drop par minage validé : OFF par défaut, publications GO, tous les inscr
   assert.deepStrictEqual(creatures.markSeen(u, { eggUuid: f.uuid }), { seen: true, changed: false });
   assert.strictEqual(creatures.markSeen(player(), { eggUuid: f.uuid }).changed, false, 'œuf d\'un autre joueur');
   assert.strictEqual(creatures.playerView(u).eggs.find(e => e.uuid === f.uuid).seen, true);
-  err(() => creatures.incubate(u, { eggUuid: f.uuid, requestId: rid() }), 'preview_off');
+  err(() => creatures.incubate(u, { eggUuid: f.uuid, requestId: rid() }), 'incubation_closed');   // #157 : message clair (incubation publique fermée)
   creatures.updateSettings({ drop: { enabled: false, editionId: 'fondatrice' } });
   // Drop OFF : un joueur qui possède un œuf réel le voit toujours ; un autre n'a pas d'accès
   assert.ok(creatures.playerView(u).eggs.length);

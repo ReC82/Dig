@@ -16,6 +16,9 @@
  *   PUT  /api/admin/creatures/species/:id    pool validé de l'espèce, consignes visuelles
  *   POST /api/admin/creatures/species/:id/publish  { go: 'GO', note, provisionalVisuals? }  publication explicite de la fiche
  *   POST /api/admin/creatures/test-egg  { user, editionId?, fuel? }        œuf SYNTHÉTIQUE (bac à sable seulement)
+ *   POST /api/admin/creatures/owner-test/grant  { username, confirm, attempt? }  œuf EXPÉRIMENTAL réel du compte de recette (#157)
+ *   POST /api/admin/creatures/owner-test/reset  { confirm: 'RESET' }              remise à zéro ciblée du cycle de recette (#157)
+ *   POST /api/admin/creatures/referral-scan                                        réexamen des parrainages (œuf #157)
  */
 const creatures = require('./creatures');
 const monuments = require('./monuments');
@@ -68,6 +71,9 @@ function register(app, { limit, requireAdmin, actorOf }) {
   admin('put', '/api/admin/creatures/editions/:id', req => ({ item: creatures.saveEdition(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('put', '/api/admin/creatures/species/:id', req => ({ item: creatures.saveSpecies(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/species/:id/publish', req => ({ item: creatures.publishSpecies(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  admin('post', '/api/admin/creatures/owner-test/grant', req => ({ ...creatures.grantOwnerTestEgg(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  admin('post', '/api/admin/creatures/owner-test/reset', req => ({ reset: creatures.resetOwnerTest(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  admin('post', '/api/admin/creatures/referral-scan', () => ({ scan: require('./referralEgg').scanAll(), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/test-egg', req => ({ ...creatures.grantTestEgg(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
 }
 

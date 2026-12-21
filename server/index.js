@@ -144,6 +144,7 @@ const ads = require('./ads');
 const legal = require('./legal');
 const beta  = require('./beta');
 const referral = require('./referral');
+const referralEgg = require('./referralEgg');   // #157 : œuf de créature pour 5 filleuls à 100 m validés
 const adminResetLink = require('./adminResetLink');
 const guestTransfer = require('./guestTransfer');
 const installPrompt = require('./installPrompt');
@@ -643,6 +644,9 @@ app.post('/api/me/save', limit.save, (req, res) => {
     // Parrainage (#99) : filleul actif (blocs manuels validés ci-dessus) → crédit du parrain, une seule fois
     try { referral.onSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] parrainage', err.message); }
+    // Parrainage (#157) : filleul à 100 m validés → qualification persistante ; 5 filleuls → 1 œuf au parrain, une fois
+    try { referralEgg.checkReferee(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] parrainage œuf', err.message); }
     // Pass VIP (#130) : récompense VIP du parrainage, une seule fois par parrainage — inerte tant qu'elle est OFF (défaut)
     try { vip.onSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] vip', err.message); }
@@ -2978,7 +2982,7 @@ app.get('/api/referral/:code', limit.inviteCheck,
 // Carte « Inviter des amis » : lien, compteurs agrégés, règles en vigueur.
 app.get('/api/me/referral', requireUser,
   referralRoute('GET /api/me/referral', req => ({ ...referral.playerView(req.session.userId, mailer.baseUrl),
-    referee: referral.refereeInfo(req.session.userId) })));
+    referee: referral.refereeInfo(req.session.userId), egg: referralEgg.playerView(req.session.userId) })));
 /**
  * POST /api/me/referral/collect — Body : { controllerId }
  * Verse dans la sauvegarde du parrain les fragments crédités (lecture, crédit, révision et marquage
@@ -3775,6 +3779,12 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions();
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
+referralEgg.init();              // #157 : qualifications de filleuls (ajout seul) pour l'œuf de parrainage
+// Rétroactivité (#157) : parrainages existants réexaminés une fois au démarrage (mêmes règles, attribution idempotente)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') {
+  try { const r = referralEgg.scanAll(); if (r.qualified || r.awarded) console.log(`[referral-egg] rétroactif : ${JSON.stringify(r)}`); }
+  catch (err) { console.warn('[referral-egg] rétroactif', err.message); }
+}
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul
 // Rétroactivité contrôlée (#100) : sauvegardes déjà à 7/7 → trophée unique (source « retro »), mêmes contrôles
