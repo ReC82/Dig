@@ -260,16 +260,19 @@ test('récompense : Cœur d\'or (niveaux 0–5) + Sac + bonus + réglage admin, 
   assert.strictEqual(bd.total, Math.ceil(154 * 3.4 * 1.3 * 2));
 });
 
-test('sous le bloc : deux lignes compactes cliquables à la place du calcul (#133), jamais tronquées (mobile)', () => {
+test('sous le bloc : deux lignes compactes cliquables à la place du calcul (#133), valeur jamais tronquée (mobile)', () => {
   const css  = fs.readFileSync(path.join(ROOT, 'public/css/style.css'), 'utf8');
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   // Demande du propriétaire du 09/12 : plus de « base × facteurs = total » sous le bloc, le détail est dans la fiche
   assert.doesNotMatch(main, /<span class="reward-result"><span class="reward-eq">=<\/span>/);
-  assert.match(main, /let rewardHtml = HudSheets\.blockLinesHtml\(\);/);
+  assert.match(main, /const rewardHtml = HudSheets\.blockLinesHtml\(\);/);
   assert.match(main, /HudSheets\.open\('block', btn,/);
-  assert.match(css, /#block-reward \.blk-lines \{[^}]*flex-wrap: wrap;/);
+  // #156 (captures du 21/12) : grille fixe au lieu du retour à la ligne ; l'icône et la VALEUR ne rétrécissent jamais,
+  // seuls l'unité, le gain et les repères peuvent céder la place (test/block-lines-layout-156.test.js)
+  assert.match(css, /#block-reward \.blk-lines \{[^}]*display: grid;/);
+  assert.match(css, /#block-reward \.blk-ic, #block-reward \.blk-v \{ flex-shrink: 0; \}/);
   const blockReward = [...css.matchAll(/#block-reward\s*\{([^}]*)\}/g)].map(m => m[1]).join(';');
-  assert.doesNotMatch(blockReward, /white-space:\s*nowrap|overflow:\s*hidden|text-overflow/);
+  assert.doesNotMatch(blockReward, /text-overflow/);
   // Montants jamais abrégés (pas de notation compacte « 1,2 M » ambiguë)
   assert.doesNotMatch(main, /notation:\s*'compact'/);
 });

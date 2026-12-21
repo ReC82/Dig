@@ -593,8 +593,23 @@ const HudSheets = (() => {
   }
 
   /**
+   * Montants COURTS des lignes sous le bloc (#156) : pièces du bloc exactes au centime jusqu'à 9 999,99
+   * (« 1 334,11 »), gain exact sous 1 000 (« +595,90 ») ; au-delà, format compact tronqué de la barre du haut
+   * (#113 : « 12K », « +1,25K », « 1,68M »). La valeur exacte reste dans la fiche « Détail du bloc » et dans
+   * l'infobulle. Aucune incidence sur le calcul : affichage seulement.
+   */
+  const shortCoins = (cents, limitCents) => (Math.abs(Math.trunc(Number(cents) || 0)) < limitCents ? NumFmt.coinsExact(cents) : NumFmt.coinsCompact(cents));
+  const COINS_EXACT_MAX = 1_000_000;   // centimes : valeur du bloc exacte sous 10 000 pièces
+  const GAIN_EXACT_MAX = 100_000;      // centimes : gain exact sous 1 000 pièces
+  /** Dégâts courts (#156) : exacts sous 1 000 (num), compacts au-delà (même format que les pièces). */
+  const shortDmg = v => (Math.abs(Number(v) || 0) < 1000 ? num(v) : NumFmt.coinsCompact(Math.round((Number(v) || 0) * 100)));
+
+  /**
    * Deux lignes compactes cliquables sous le bloc (#133) : dégâts du prochain coup et pièces de CE bloc, valeur
    * réelle et gain par rapport à la base (niveau de pioche seul ; pièces du bloc sans aucun bonus).
+   * Disposition fixe (#156, captures du 21/12) : deux cellules de grille de largeur fixe, une seule ligne de texte
+   * par cellule (jamais de retour à la ligne) — la hauteur ne dépend d'aucune valeur, le bouton « Doubler » ne
+   * bouge pas d'un bloc à l'autre. Ordre : icône, valeur (jamais coupée), unité, gain, repères ⚡🎁✨💎🎄.
    */
   function blockLinesHtml(nowMs = Date.now()) {
     // Version légère (appelée à chaque coup) : totaux seulement, sans la description de chaque source
@@ -608,12 +623,14 @@ const HudSheets = (() => {
     const m = { block: { rarityKey: cur.type.rarityKey, isGem: !!nat.isGem },
       coins: { chest: !!cur.type.isChest, example: ex, pct: c.pct, gainCents: ex ? ex.creditedCents - Math.round(ex.base * 100) : 0,
         factors: [{ key: 'boost', active: c.boostActive }, { key: 'day', active: c.dayActive }] } };
-    const gainD = d.blunt ? '' : (d.gain > 0 ? ` <span class="blk-gain">+${num(d.gain)}</span>` : '');
-    const dmgV = d.blunt ? `1 🪫` : num(d.total);
-    const dLine = `<button type="button" class="blk-line blk-line-dmg" data-blk="dmg" aria-haspopup="dialog" title="${esc(t('blk.open_dmg'))}">`
-      + `<span aria-hidden="true">⚔️</span> <b class="blk-v">${dmgV}</b> <span class="blk-u">${esc(t('blk.per_hit'))}</span>${gainD}</button>`;
+    const gainD = d.blunt ? '' : (d.gain > 0 ? `<span class="blk-gain">+${shortDmg(d.gain)}</span>` : '');
+    const dmgV = d.blunt ? `1 🪫` : shortDmg(d.total);
+    const dTitle = d.blunt ? t('blk.open_dmg') : `${num(d.total)} ${t('blk.per_hit')} — ${t('blk.open_dmg')}`;
+    const dLine = `<button type="button" class="blk-line blk-line-dmg" data-blk="dmg" aria-haspopup="dialog" title="${esc(dTitle)}">`
+      + `<span class="blk-ic" aria-hidden="true">⚔️</span><b class="blk-v">${dmgV}</b><span class="blk-u">${esc(t('blk.per_hit'))}</span>${gainD}</button>`;
     let cLine;
     const coinIc = typeof UiIcons !== 'undefined' ? UiIcons.html('pieces', '💰') : '💰';
+    const festive = cur.festiveId ? '🎄' : '';
     if (m.coins.chest) {
       const table = (typeof Chests !== 'undefined' && (Chests.TABLES[m.block.rarityKey] ?? Chests.TABLES.commun)) || [];
       const ICONS = { coins: '💰', relics: '🔮', boost: '⚡' };
@@ -624,11 +641,14 @@ const HudSheets = (() => {
       const e = m.coins.example;
       const tags = m.coins.factors.filter(f => f.active && (f.key === 'boost' || f.key === 'day')).map(f => (f.key === 'boost' ? '⚡' : '🎁')).join('');
       const pctTag = m.coins.pct > 0 ? '✨' : '';
-      const gain = m.coins.gainCents > 0 ? ` <span class="blk-gain">+${esc(NumFmt.coinsExact(m.coins.gainCents))}</span>` : '';
-      cLine = `<button type="button" class="blk-line blk-line-coins" data-blk="coins" aria-haspopup="dialog" title="${esc(t('blk.open_coins'))}">`
-        + `${coinIc} <b class="blk-v reward-final">${esc(NumFmt.coinsExact(e.creditedCents))}</b> <span class="blk-u">${esc(t('blk.per_block'))}</span>${gain}`
-        + `${tags || pctTag ? ` <span class="blk-tags" aria-hidden="true">${tags}${pctTag}</span>` : ''}${m.block.isGem ? ' <span aria-hidden="true">💎</span>' : ''}</button>`;
-    } else cLine = '';
+      const allTags = `${tags}${pctTag}${m.block.isGem ? '💎' : ''}${festive}`;
+      const gain = m.coins.gainCents > 0 ? `<span class="blk-gain">+${esc(shortCoins(m.coins.gainCents, GAIN_EXACT_MAX))}</span>` : '';
+      const cTitle = `${NumFmt.coinsExact(e.creditedCents)} ${t('blk.per_block')}`
+        + `${m.coins.gainCents > 0 ? ` (+${NumFmt.coinsExact(m.coins.gainCents)})` : ''} — ${t('blk.open_coins')}`;
+      cLine = `<button type="button" class="blk-line blk-line-coins" data-blk="coins" aria-haspopup="dialog" title="${esc(cTitle)}">`
+        + `<span class="blk-ic" aria-hidden="true">${coinIc}</span><b class="blk-v reward-final">${esc(shortCoins(e.creditedCents, COINS_EXACT_MAX))}</b><span class="blk-u">${esc(t('blk.per_block'))}</span>${gain}`
+        + `${allTags ? `<span class="blk-tags" aria-hidden="true">${allTags}</span>` : ''}</button>`;
+    } else cLine = `<span class="blk-line blk-line-empty" aria-hidden="true"></span>`;   // cellule réservée : hauteur fixe
     return `<div class="blk-lines">${dLine}${cLine}</div>`;
   }
 

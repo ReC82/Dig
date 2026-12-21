@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-21-minage-lignes-stables",
+  "ticket": 156,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "📱",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Mine : le bouton « Doubler » ne bouge plus",
+    "en": "Mine: the “Double the reward” button stays put",
+    "nl": "Mijn: de knop „Beloning verdubbelen” blijft op zijn plek",
+    "es": "Mina: el botón «Duplicar» ya no se mueve"
+  },
+  "summaries": {
+    "fr": "Le problème des lignes dégâts et pièces qui passaient à la ligne sur téléphone et déplaçaient le bouton « Doubler la récompense » est corrigé. Les gros montants s'affichent en court (ex. 12K) : touche la ligne pour voir le montant exact.",
+    "en": "The damage and coins lines no longer wrap on phones and push the “Double the reward” button around. Big amounts are shown short (e.g. 12K): tap the line to see the exact amount.",
+    "nl": "Het probleem dat de regels schade en munten op je telefoon naar een nieuwe regel sprongen en de knop „Beloning verdubbelen” verschoven, is opgelost. Grote bedragen staan kort (bv. 12K): tik op de regel voor het exacte bedrag.",
+    "es": "Corregido el problema de las líneas de daño y monedas que saltaban de línea en el móvil y movían el botón «Duplicar la recompensa». Las cantidades grandes se muestran cortas (ej. 12K): toca la línea para ver la cantidad exacta."
+  }
+}
