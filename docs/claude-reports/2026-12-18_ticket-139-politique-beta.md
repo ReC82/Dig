@@ -312,3 +312,102 @@ Aucune nouvelle décision. La question précédente reste ouverte : lots UX A/B/
 ### 8. Restant à réaliser
 
 Rien pour cette correction.
+
+## Reprise du 21/12/2026 — label `backlog:concept` exclu de DIGORCH (règle permanente du propriétaire, 21/12 12:29)
+
+Commentaire du propriétaire : https://github.com/ReC82/Dig/issues/139#issuecomment-7910566753 — « label
+backlog:concept = registre d'idées, exclusion absolue de sélection Digorch même si autre label contradictoire, aucun
+travail/étude/API/déploiement sans GO explicite et retrait du label. #159–161 créés sans agent:auto. Vérifier filtre
+orchestrateur et documenter règle ».
+
+### 1. État réel
+
+**Règle déployée en production (SHA `2c7436d`, 21/12/2026 13:02 Bruxelles) — correctif du superviseur prêt mais à
+appliquer par le propriétaire (sudo).** Rien ne change pour les joueurs.
+
+### 2. Constat (vérification du filtre)
+
+- Le superviseur (`/opt/dig-orch/lqorch.py`, lu sans modification) **n'a aucun filtre** : il ne lit ni `agent:auto`
+  ni `backlog:concept`. Seuls `statut: suspendu`, `statut: abandonné`, `wontfix`, `duplicate`, `invalid`
+  (`HOLD_LABELS`, codés en dur) mettent un ticket de côté.
+- Conséquence : #159, #160 et #161 (labels `backlog:concept` + `statut: à faire`, ce dernier posé par le superviseur
+  lui-même à la découverte) sont **`READY` dans la file**, en P2 par défaut. Ils seraient lancés dès que #154, #157 et
+  #158 ne seront plus `READY` (démontré sur une copie de l'état : `next_task` → #159).
+
+### 3. Changements réalisés
+
+- **`CLAUDE.md`** : nouvelle section « Label `backlog:concept` = registre d'idées, jamais traité » : exclusion absolue
+  même avec `agent:auto`/P0–P3, aucun travail/étude/API/commentaire/déploiement sans GO explicite ET retrait du
+  label ; une session lancée par erreur sur un tel ticket s'arrête aussitôt sans rien modifier (statut `BLOCKED`,
+  `blockers` « backlog:concept : GO explicite + retrait du label requis »). Comme `CLAUDE.md` est lu depuis le dossier
+  de production par chaque session, ce garde-fou est **actif dès maintenant** (déployé), en attendant le correctif.
+- **Correctif du superviseur** (`docs/claude-reports/ticket-139/`) :
+  - `digorch-hold-labels.patch` : 3 lignes après `HOLD_LABELS` → `HOLD_LABELS.update(json.loads(os.environ.get("LQ_HOLD_LABELS") or "[]"))`
+    (aucun autre comportement modifié, code identique pour les autres instances sans la variable) ;
+  - `apply-hold-labels.sh` (à lancer avec sudo) : vérifie le patch à blanc, sauvegarde `lqorch.py` et
+    `instance.env` (`.bak-139-<date>`), applique, ajoute `LQ_HOLD_LABELS='["backlog:concept"]'` à `instance.env`,
+    compile ; idempotent (2ᵉ passage : « déjà corrigé ») ;
+  - `test-hold-labels.py` : test sur copie de `state.db` avec GitHub simulé.
+- Effet après application + redémarrage : à la synchronisation suivante (≤ 10 min) un ticket `backlog:concept` passe
+  `SUSPENDED` (prioritaire sur tout autre label, aucun label de statut posé, pas réveillé par un commentaire) ; il
+  revient `READY` seulement quand le label est retiré.
+
+### 4. SHA, branche, vérifications
+
+- Branche `feature/139-politique-beta` (`9c6f95e`) ; `develop` `2c7436d` (merge) ; déployé `2c7436d`.
+- Tests locaux : `npm test` **1796/1796** sur la release `2c7436d`, sans clé IA (`HOME` temporaire) ;
+  `check-player-changelog` 80 entrées valides.
+- GitHub Actions : branche `9c6f95e` **success** (https://github.com/ReC82/Dig/actions/runs/50791456542) ; develop
+  `2c7436d` **success** (https://github.com/ReC82/Dig/actions/runs/50791816607).
+- Correctif superviseur, sur une copie de l'état DIGORCH (GitHub simulé) : **avant** → #159–161 et un ticket fictif
+  `backlog:concept + agent:auto + P0` restent `READY`, `next_task` = #159 ; **après** → les quatre `SUSPENDED`,
+  `next_task` = aucun, #154 inchangé ; label retiré → #159–161 `READY`. Script d'application testé deux fois sur une
+  copie de `/opt/dig-orch` (application puis idempotence, `py_compile` OK).
+- Copie de la base de production : démarrage `2c7436d` (port 3122) OK, `/health` ok, empreintes des 6 tables
+  identiques avant/après.
+- Version réellement servie : `/api/version` = `1.0.0+2c7436d` sur dig.lodygames.com et dig.lodylands.com (200) ;
+  `journalctl` sans erreur ; `quick_check` ok ; empreintes joueurs identiques à la sauvegarde pré-déploiement.
+- Non fait (hors autorisation) : modification de `/opt/dig-orch`, redémarrage de `dig-orch`, changement de labels.
+
+### 5. Déploiement
+
+`2c7436d` déployé le 21/12 13:02 via `scripts/deploy.sh` (4 commits depuis `e3a25b9`, pas de `npm ci`), sauvegarde
+vérifiée `~/backups/dig/dig-20261221-130208-pre-deploy-2c7436d.sqlite`. Retour arrière : `git reset --keep e3a25b9`
++ redémarrage (documentation seulement, aucune migration). Changelog joueur : aucun (règle d'orchestration interne).
+Bientôt : aucune annonce (rien de visible pour les joueurs).
+
+**Action du propriétaire (2 min)** : sur le serveur, depuis un clone à jour de `develop` (ou `/home/ubuntu/Dig`, qui
+contient désormais le dossier) :
+`sudo sh /home/ubuntu/Dig/docs/claude-reports/ticket-139/apply-hold-labels.sh`, puis, quand `digorch status`
+n'affiche aucune session en cours, `sudo systemctl restart dig-orch`. Attendu ≤ 10 min plus tard : `digorch status`
+liste « Suspendus (labels GitHub) : #159, #160, #161 » et ils disparaissent des `READY`. Contrôle inverse : retirer
+le label d'un ticket de test → il redevient « à faire ».
+
+### 6. Choix techniques faits seul
+
+- Variable d'environnement plutôt que label codé en dur : `lqorch.py` reste le même code que JCORCH/LQORCH.
+- Mise de côté (`SUSPENDED`) plutôt que filtrage silencieux : l'état existant du superviseur gère déjà « prioritaire
+  sur les autres labels », l'affichage « Suspendus » et la reprise au retrait du label.
+- Session lancée par erreur → `BLOCKED` (pas `WAITING_OWNER`) : rien n'est à recetter ; le blocage nomme la condition.
+- Je n'ai pas touché aux labels `statut: à faire` de #159–161 (gérés par le superviseur, interdits aux sessions).
+
+### 7. Décisions demandées au propriétaire
+
+1. Appliquer le correctif `apply-hold-labels.sh` (sudo) puis redémarrer `dig-orch` hors session — **recommandé
+   rapidement** : sans lui, #159–161 restent `READY` et une session y sera lancée (elle s'arrêtera aussitôt grâce à
+   `CLAUDE.md`, mais consommera un créneau à chaque relance).
+2. (Toujours ouverte, 20/12) Lots UX A/B/C de `docs/UX-MOBILE.md` §5 : (a) dans #155 (recommandé), (b) ticket dédié,
+   ou (c) au fil des tickets ?
+
+### 8. Restant à réaliser
+
+Application du correctif superviseur par le propriétaire (impossible sans sudo pour une session). Classement :
+« Après lancement » (orchestration interne, aucun impact joueur).
+
+### 9. Hygiène du stockage (fin de ticket) et API IA
+
+**Nettoyage fin de ticket #139** : 1 élément(s) supprimé(s) (46.5 Mo) · libre 24.45 Go → 24.50 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-139-Uc6Pnv (46.5 Mo)
+- conservé : `/home/ubuntu/dig-worktrees/ticket-139` — retiré ensuite (`git worktree remove`) après intégration du rapport ; worktree de release `release-2c7436d` retiré après déploiement.
+
+API IA : aucun appel IA. Recette UX : sans objet (aucun écran modifié).
