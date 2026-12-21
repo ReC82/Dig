@@ -1013,24 +1013,47 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 
 #hp-text { font-size: 0.73rem; color: var(--muted); min-height: 1em; }
 
-/* ── Récompense bloc : deux lignes compactes cliquables (#133) ─ */
-#block-reward { font-size: 0.75rem; color: var(--muted); min-height: 1em; max-width: 100%; line-height: 1.35; }
-#block-reward .blk-lines { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+/* ── Récompense bloc : deux lignes compactes cliquables (#133) ─
+   Disposition FIXE (#156, captures du 21/12) : grille de deux cellules de largeur fixe (2/5 dégâts, 3/5 pièces),
+   hauteur réservée, une seule ligne par cellule, jamais de retour à la ligne : la taille ne dépend ni des montants,
+   ni des bonus actifs, ni de la langue ; le bouton « Doubler » reste à la même place d'un bloc à l'autre.
+   Très petits écrans (< 360 px) : deux rangées fixes. Montants longs : format compact (K/M), exact dans la fiche. */
+#block-reward {
+  --blk-h: 34px;
+  width: min(100%, 440px); height: var(--blk-h); flex-shrink: 0;
+  font-size: 0.75rem; color: var(--muted); line-height: 1.35;
+}
+#block-reward .blk-lines {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px; height: 100%;
+}
 #block-reward .blk-line {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 10px;
+  container-type: inline-size;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 0; height: var(--blk-h); padding: 0 8px; box-sizing: border-box; overflow: hidden;
   border: 1px solid var(--border, rgba(255,255,255,0.15)); border-radius: 999px;
   background: rgba(255,255,255,0.04); color: var(--text); font: inherit; font-size: 0.78rem;
-  cursor: pointer; white-space: nowrap; max-width: 100%;
+  cursor: pointer; white-space: nowrap;
 }
+#block-reward .blk-line-empty { visibility: hidden; cursor: default; }
 #block-reward .blk-line:hover, #block-reward .blk-line:focus-visible { background: rgba(255,255,255,0.1); }
 #block-reward .blk-line:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* L'icône et la valeur ne rétrécissent jamais ; unité, gain et repères cèdent la place (coupés proprement) */
+#block-reward .blk-ic, #block-reward .blk-v { flex-shrink: 0; }
+#block-reward .blk-u, #block-reward .blk-gain, #block-reward .blk-tags { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#block-reward .blk-tags { flex-shrink: 2; }
 #block-reward .blk-v { font-weight: 700; }
 #block-reward .blk-line-coins .blk-v { color: var(--gold); }
-#block-reward .blk-u { color: var(--muted); }
-#block-reward .blk-gain { color: #4ade80; font-weight: 600; font-size: 0.72rem; }
+#block-reward .blk-u { color: var(--muted); flex-shrink: 3; }
+#block-reward .blk-gain { color: #4ade80; font-weight: 600; font-size: 0.72rem; flex-shrink: 1; }
 #block-reward .blk-tags { font-size: 0.72rem; }
-#block-reward .reward-chest     { color: var(--text); font-style: italic; white-space: normal; }
-#block-reward .festive-hint { display: block; margin-top: 3px; }
+#block-reward .reward-chest { color: var(--text); font-style: italic; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#block-reward .blk-ic .ui-ico { width: 1.1em; height: 1.1em; vertical-align: middle; }
+/* Cellule étroite : l'unité « / coup », « / bloc » disparaît (même règle pour toutes les valeurs) */
+@container (max-width: 200px) { #block-reward .blk-u { display: none; } }
+@media (max-width: 359px) {
+  #block-reward { height: calc(var(--blk-h) * 2 + 6px); }
+  #block-reward .blk-lines { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--blk-h) var(--blk-h); }
+}
 /* Fiche « Détail du bloc » : image réelle d'un objet, sources inactives atténuées */
 .hud-item-img { width: 28px; height: 28px; object-fit: contain; display: block; margin: 0 auto; }
 .hud-row-off .hud-row-l { opacity: 0.75; }
@@ -4218,7 +4241,8 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .pick-charges-bar { width: 170px; height: 6px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
 #pick-charges-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 3px; transition: width 0.2s ease; }
 .pick-charges.is-blunt #pick-charges-fill { background: linear-gradient(90deg, #6b7280, #9ca3af); }
-.pick-charges-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 0.7rem; color: var(--muted); text-align: center; }
+/* #156 : hauteur du bouton « Recharger » réservée — la jauge ne grandit plus quand la pioche quitte « pleine » */
+.pick-charges-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; min-height: 24px; font-size: 0.7rem; color: var(--muted); text-align: center; }
 .pick-charges.is-blunt .pick-charges-row { color: #fbbf24; }
 .pick-charges-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-variant-numeric: tabular-nums; }
 .pick-charges-sub { flex-basis: 100%; font-variant-numeric: tabular-nums; }

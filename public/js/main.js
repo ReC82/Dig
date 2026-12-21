@@ -15,6 +15,7 @@ const elBlockIcon    = document.getElementById('block-icon');
 const elBlockName    = document.getElementById('block-name');
 const elBlockRarity  = document.getElementById('block-rarity');
 const elBlockReward  = document.getElementById('block-reward');
+const elFestiveHint  = document.getElementById('festive-hint');   // bloc festif (#103), sous le bouton Doubler (#156)
 const elHpBar        = document.getElementById('hp-bar');
 const elHpText       = document.getElementById('hp-text');
 const elUpgradesList = document.getElementById('upgrades-list');
@@ -783,12 +784,13 @@ function renderBlock() {
   // Deux lignes compactes cliquables (#133, demande du propriétaire du 09/12) : dégâts du prochain coup et pièces
   // de CE bloc (valeur réelle, gain par rapport à la base) ; le calcul complet est dans la fiche « Détail du bloc ».
   // Coffre : ses récompenses viennent de sa table de loot (aucun calcul de pièces).
-  let rewardHtml = HudSheets.blockLinesHtml();
-  // Bloc festif (#103) : indication ajoutée sous les lignes
-  if (b.festiveId) rewardHtml += `<span class="festive-hint">${escapeHtml(t('festive.block_hint'))}`
-      + (Upgrades.getAutoDigDamage() > 0 ? ` ${escapeHtml(t('festive.autodig_hint'))}` : '') + '</span>';
+  const rewardHtml = HudSheets.blockLinesHtml();
   // Réécrit seulement si le contenu change : garde le focus clavier sur une ligne et évite le clignotement
   if (rewardHtml !== _blockLinesLast) { _blockLinesLast = rewardHtml; elBlockReward.innerHTML = rewardHtml; }
+  // Bloc festif (#103) : indication SOUS le bouton « Doubler » (#156) — elle ne décale plus ni les lignes ni le
+  // bouton d'un bloc à l'autre ; un repère 🎄 est aussi dans la ligne des pièces.
+  const festiveTxt = b.festiveId ? t('festive.block_hint') + (Upgrades.getAutoDigDamage() > 0 ? ` ${t('festive.autodig_hint')}` : '') : '';
+  if (elFestiveHint && elFestiveHint.textContent !== festiveTxt) { elFestiveHint.textContent = festiveTxt; elFestiveHint.hidden = !festiveTxt; }
   HudSheets.refresh();   // fiche « Détail du bloc » ouverte : suit le nouveau bloc, les PV et les bonus
   // Bloc festif (#103) : seulement s'il est relié à un bloc en attente côté serveur (jamais une promesse non payée)
   elBlock.classList.toggle('is-festive', !!b.festiveId);
