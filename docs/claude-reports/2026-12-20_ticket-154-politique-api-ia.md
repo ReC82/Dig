@@ -205,3 +205,66 @@ version OK. Après : les 2 domaines → 200 et `/api/version` = `1.0.0+2cfc8ae` 
 empreintes des 6 tables joueurs identiques à la sauvegarde pré-déploiement. Retour arrière : `git reset --keep 2c7436d`
 + redémarrage (aucune migration). Test en jeu : aucun (rien de visible) — lecture de la section #154 de `CLAUDE.md`.
 Classement : **Après lancement** (outillage interne).
+
+---
+
+## Session du 21/12/2026 (soir) — GO du propriétaire : garde-fou mensuel de 20 USD retiré
+
+Ticket : #154 — [P1] Politique permanente — API IA autorisées par défaut dans les crédits disponibles
+(https://github.com/ReC82/Dig/issues/154). Commentaire traité :
+https://github.com/ReC82/Dig/issues/154#issuecomment-7914395098 (OWNER, 21/12 13:57 UTC) — « retirer plafond mensuel
+local supplémentaire 20 USD, conserver garde-fous crédits prépayés, aucun achat/recharge automatique ni dépassement.
+Vérifier si possible recharge fournisseur désactivée ; si non vérifiable signaler, ne pas prétendre garantie. Ne pas
+bloquer fonctionnalités sur nouvelle demande GO image. » (réponse à la question 1 de la session précédente).
+
+**État réel** : voir « Déploiement » ci-dessous.
+
+**Changements** (outillage interne des sessions, rien de visible en jeu) :
+- `tools/icons/ai-budget.js` : `MONTHLY_GUARD_DEFAULT_USD = null` → plus aucun refus `AI_MONTHLY_GUARD` par défaut ;
+  `preflight()` rend `guardUsd: null, remainingUsd: null` ; `resolveMonthlyGuard()` ne rend un plafond que si le
+  propriétaire en réactive un (`DIG_AI_MONTHLY_GUARD_USD=<montant>` dans `~/.config/dig/openai.env`) ; l'environnement
+  d'une session ne peut que poser un plafond **plus strict**, jamais relever celui du propriétaire.
+- **Conservés** : arrêt sur crédits épuisés (`insufficient_quota` → aucun appel 6 h, signalement, tâche continuée sans
+  API), plafond par lot (`DIG_IMAGE_BUDGET_USD`, fichier du propriétaire non modifié), 1 image/appel, 2 essais max,
+  journal commun. Panel admin (Budget IA) inchangé.
+- `tools/icons/ai-usage.js`, `generate.js`, `openai-images.js`, `tools/i18n/translate.js` : gèrent « aucun garde-fou ».
+  `node tools/icons/ai-usage.js` affiche maintenant : `2026-12 : 11.20 USD estimés — aucun garde-fou mensuel local
+  (limite = crédits prépayés)`.
+- `CLAUDE.md` (section #154) et `docs/AI-API-POLICY.md` (§1 nouvelle sous-section, §2, §4, §5) : GO inscrit ; puce
+  « ne bloquer aucune fonctionnalité en redemandant un GO image ».
+- `test/ai-api-policy-154.test.js` : défaut sans garde-fou (même avec 150 USD dépensés), épuisement toujours bloquant,
+  réactivation par le propriétaire, bilan sans garde-fou, présence de la règle dans la doc.
+
+**Recharge automatique OpenAI — non vérifiable** (signalé, aucune garantie prétendue) : son état n'est visible que dans
+le tableau de bord OpenAI (Billing). La clé de Dig est une clé de projet, sans droit de facturation ; aucune clé
+d'administration n'existe sur la machine (et aucune ne sera créée). Aucune session ne peut donc la contrôler.
+**À vérifier par toi** : platform.openai.com → Settings → Billing → *Auto recharge* = **désactivé**. Tant que c'est le
+cas, la limite réelle est le solde prépayé (un refus `insufficient_quota` n'est pas facturé).
+
+**Choix faits seuls** : garde-fou mis à « aucun » (et non supprimé du code) pour rester réversible par le propriétaire
+sans session ; une valeur illisible dans la configuration = aucun garde-fou (le propriétaire a demandé le retrait).
+
+**Tests** : branche `npm test` 1814/1814, et 1814/1814 sans fichier de clé (`HOME` temporaire) ;
+`check-player-changelog.js` : 84 entrées valides.
+
+**API IA** : aucun appel IA.
+
+**Changelog joueur / Bientôt** : aucune entrée (outillage interne ; ligne `Changelog-joueur: aucun` dans le commit) ;
+aucune annonce Bientôt concernée.
+
+**Décisions demandées au propriétaire** : aucune décision nécessaire. Action conseillée (hors session) : vérifier
+l'*Auto recharge* OpenAI ci-dessus.
+
+**Restant** : alignement de la consigne DIGORCH hors dépôt (§6 de `docs/AI-API-POLICY.md`, propriétaire).
+
+**Déploiement du 21/12 (soir)** : **Déployé en production (SHA `d6e53e8`) — en attente de lecture du propriétaire**.
+Branche `docs/154-politique-api-ia` (commit `ff1f33f`) intégrée dans develop `d6e53e8` (arbre identique à la branche
+testée). Release `d6e53e8` : `npm ci` + `npm test` 1814/1814 ; GitHub Actions develop `d6e53e8` **success**
+(https://github.com/ReC82/Dig/actions/runs/50860579815) ; copie de la base de production démarrée sur la release :
+`/health` ok, `/api/version` = `1.0.0+d6e53e8`, empreintes des 6 tables joueurs identiques avant/après. `main` avancé
+en avance rapide `5d9f3c1 → d6e53e8` ; `deploy.sh` (script de la release) : sauvegarde vérifiée
+`dig-20261221-185604-pre-deploy-d6e53e8.sqlite`, santé et version OK. Après : les 2 domaines → 200 et `/api/version` =
+`1.0.0+d6e53e8` ; journal sans erreur ; `quick_check` ok ; empreintes des 6 tables joueurs identiques à la sauvegarde.
+Retour arrière : `git reset --keep 5d9f3c1` + redémarrage (aucune migration). Test en jeu : aucun (rien de visible) —
+lecture de la section #154 de `CLAUDE.md` ; facultatif : `node tools/icons/ai-usage.js` n'affiche plus de garde-fou.
+Classement : **Après lancement** (outillage interne).
