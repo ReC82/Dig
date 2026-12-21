@@ -1,0 +1,175 @@
+# Ticket #157 — [P1 urgent] Créatures — incubateur jouable, œuf administrateur et récompense parrainage avant 28/12
+
+Session DIGORCH du 21/12/2026. GO du propriétaire dans le ticket (21/12) + commentaire du 21/12 11:24 (recette
+répétable depuis le panel, réattribution sur confirmation explicite, reset ciblé sans suppression).
+
+## 1. État réel
+
+- **Incubateur (bâtiment)** : constructible par **tous les inscrits** dès la maison niv. 1 (capacité 1), coût inchangé
+  (voir §8). Écran dédié illustré : chambre avec l'œuf, état, barre de progression, jauge de chaleur (charbon de
+  l'inventaire réel, +1 / Remplir), jauge de soins (Caresser, cœurs animés), règles derrière ⓘ, éclosion animée
+  (tremblement → éclat → grande image de la créature + fiche).
+- **Incubation publique des œufs fossilisés : FERMÉE** (drapeau `creatures` OFF, inchangé). L'écran l'explique
+  (« 🔒 L'incubation des œufs fossilisés ouvre bientôt… »). Elle ne sera ouverte qu'après ta confirmation de
+  l'éclosion de recette + GO.
+- **Œuf expérimental de recette** : espèce **Opalisse** (sans source publique), attribuable au seul compte `lody`
+  (ID 1, pseudo vérifié) depuis le panel, **répétable** (réattribution avec confirmation `REATTRIBUER`), reset ciblé
+  sans suppression. Aucun œuf attribué en production : c'est toi qui lances la recette (§4 « Recette propriétaire »).
+- **Récompense de parrainage** : **active** — 5 filleuls distincts à 100 m validés serveur → un œuf **Taupyre**
+  (édition « Parrains »), une fois par parrain. Rétroactif appliqué au démarrage : le seul filleul existant
+  (≥ 100 m) est compté, lody est à **1 / 5** → aucun œuf distribué.
+- Lithor édition 20 et le drop actuel (diamant ≥ 250 m, 10 %) : **inchangés**.
+
+## 2. Ce qui a été livré
+
+**Deux nouvelles espèces (visuels IA, créature puis œuf assorti)**
+- **Taupyre** (EN Embermole · NL Gloeimol · ES Topascua) — taupe de braise, épique, 🔥 ; compétences Griffe de braise,
+  Tunnel éclair ; passifs Fourrure fumée, Flair du filon ; variantes normale / cendrée. Œuf de la récompense de
+  parrainage (édition « Parrains », 1 000 max).
+- **Opalisse** (Opaline · Opalijn · Opalina) — pangolin d'opale, rare, 🦔. Espèce de recette (édition « Recette »,
+  cap 0, fermée, aucun quota).
+
+**Incubateur** (`server/creatures.js`, `public/js/creatures.js` `mountIncubator`, `public/js/village.js`)
+- Bâtiment ouvert par un réglage `building.enabled` (panel, interrupteur) ; illustration IA `incubator-1`.
+- Chaleur : le charbon est débité de l'**inventaire réel** (journal), réserve limitée ; soins : caresse.
+- **Pause sans perte** quand la chaleur ou les soins manquent, reprise automatique dès qu'on recharge / caresse.
+- Progression hors ligne calculée par le serveur (calcul pur `advance()`), projection locale à la seconde,
+  rechargement aux seuils ; opérations idempotentes (`requestId`), journal `creature_ops` append-only, multi-appareil
+  atomique ; aucun reset de saison ; aucun paiement réel.
+- Fiche de créature persistante (Collection → 🎒 Inventaire → 🦎 Créatures). Ni reproduction, ni combat, ni expédition.
+
+**Œuf expérimental (recette propriétaire)** — panel 🎅 Monuments → 🥚 Œufs fossilisés → 🧪 Recette
+- Identité : ID 1 **et** pseudo `lody` à retaper ; 1re attribution confirmée par `GO`, suivantes par `REATTRIBUER`
+  (garde anti-doublon : double clic / même tentative → aucun second œuf ; refus si un œuf ou une créature de recette
+  est encore actif).
+- Paramètres de recette (configurables dans le panel) : **2 h** (2–4 h), soin toutes les **30 min**, 4 charbons/h ×
+  réserve 3 = **45 min** de chaleur, soin manqué = **pause** → les deux pauses se testent dans les 2 h.
+- Œuf réel marqué `test` (synthétique, numérotation à part) : sans effet sur classement ni bonus, non échangeable,
+  aucun quota Lithor ni plafond d'édition consommé, exclu des statistiques réelles.
+- **Reset ciblé** (`RESET`) : œuf / créature / cycle retirés (`retired_at`, **aucune suppression**), charbon non
+  brûlé remboursé à l'inventaire, journalisé ; prêt pour une nouvelle attribution.
+- La source est fermée après chaque attribution (pas de source publique, attribution manuelle seulement).
+
+**Récompense de parrainage** (`server/referralEgg.js`)
+- Qualification d'un filleul vérifiée serveur : parrainage non révoqué, profondeur max validée ≥ 100 m (toutes
+  saisons, **persiste d'une saison à l'autre**), ≥ 50 blocs minés à la main validés, compte ≥ 24 h, parrain et filleul
+  non bloqués, pas de retenue antibot. Pas d'IP. Auto-parrainage déjà refusé par #99 (rattachement seulement à la
+  création du compte).
+- Qualification append-only (`referral_egg_qualifications`) ; attribution atomique et idempotente (clé unique
+  `referral:<édition>:<parrain>`) ; audit `egg_qualified` / `egg_awarded`.
+- Seuils configurables dans le panel (filleuls, profondeur, blocs à la main, âge du compte, interrupteur, scan
+  rétroactif manuel). Aucune autre récompense de parrainage modifiée.
+- Affichage compact dans Profil → Compte → Inviter des amis : « 🥚 Œuf de parrainage 0 / 5 amis à 100 m », règles
+  derrière ⓘ.
+
+**Activation** : décision unique `issue157-incubator-referral-test-2026-12-21` (`admin_config_decisions`) appliquée au
+démarrage : visuels importés et espèces publiées, paramètres normaux proposés sur Lithor (inactifs), édition Parrains
+active, `building.enabled` et `referral.enabled` mis à ON **seulement s'ils sont OFF** (jamais rejouée après un OFF du
+panel).
+
+## 3. Fichiers principaux
+
+`server/creatures.js`, `server/referralEgg.js` (nouveau), `server/creatureRoutes.js`, `server/index.js`,
+`public/js/creatures.js`, `public/js/village.js`, `public/js/main.js`, `public/js/i18n.js`, `public/css/creatures.css`,
+`public/css/village.css`, `public/css/style.css`, `public/admin/index.html`, `public/admin/creatures-admin.js`,
+`public/js/villageAssets.js`, `i18n/it.json` + `public/js/locales/it.js` (pilote italien, sans IA),
+`tools/creatures/generate-visual.js` (nouveau), `tools/village/generate-asset.js`, `art/creatures/{taupyre,opalisse}/`,
+`art/village/v1/source/incubator-1-*.png`, `public/assets/village/v1/incubator-1-{256,768}.webp`,
+`public/assets/news/v1/oeuf-taupyre-256.webp`, tests `test/creatures-157.test.js`, `test/e2e/incubator-157.e2e.js`.
+
+## 4. SHA et procédure de test
+
+- Branche `feature/157-incubateur-creatures` ; develop et SHA déployé : voir §6.
+- `test/creatures-157.test.js` (9 tests) : décision unique (visuels, fiches, Parrains, bâtiment, incubation publique
+  fermée) ; incubateur constructible par tous dès la maison niv. 1 et OFF du panel respecté ; œuf expérimental
+  (identité, confirmation, double clic, source désactivée, aucun quota) ; incubation en temps réel (pause chaleur,
+  pause soin, hors ligne, reprise, éclosion, fiche) ; reset ciblé sans suppression + réattribution + charbon rendu ;
+  réglages bornés 2–4 h et figés au démarrage ; parrainage (5 filleuls distincts à 100 m, persistant entre saisons,
+  révocation, garde-fous, attribution unique) ; parrain bloqué, rétroactivité, programme OFF ; HTTP (droits admin,
+  actions concurrentes / reconnexion, parrainage visible). Parité des clés FR/EN/NL/ES : `creatures-135`,
+  `i18n-languages` (pilote italien complété).
+- Mis à jour : `creatures-135` (incubation publique → `incubation_closed`), `creatures-153` (canal `referral`).
+- **E2E Chromium** `test/e2e/incubator-157.e2e.js` (serveur de test port 3101, base neuve, décision appliquée) :
+  **24/24** — inscription lody (ID 1), maison + incubateur, panel (identité refusée, œuf attribué), écran dédié,
+  placement → froid (pause) → charbon (30 → 27) + caresse → au chaud → soin dû (pause, 25 %) → prêt → éclosion animée
+  → fiche serveur, carte parrainage 0 / 5, drapeau `creatures` resté OFF, aucune erreur JS ; captures 320 / 390 / PC.
+
+**Recette propriétaire (à faire avant le 28/12)**
+1. Village (compte `lody`) : construire l'**Incubateur** (🏗️ Construire → 🥚 Incubateur), le poser.
+2. Panel → 🎅 Monuments → 🥚 Œufs fossilisés → **🧪 Recette** : pseudo `lody`, confirmation `GO` → « Attribuer ».
+3. Jeu → Village → toucher l'incubateur → « Placer » l'Opalisse. Attendu : 🥶 Froid (pause).
+4. « Remplir » (charbon de ton inventaire) puis « Caresser » → 🔥 Au chaud ; chaleur ≈ 45 min, soins 30 min.
+5. Laisser passer 30 min sans caresser → ⏸️ En pause, rien de perdu ; caresser → reprise. Laisser la chaleur
+   s'épuiser (45 min) → 🥶 pause ; recharger → reprise. Fermer l'app : la progression continue hors ligne.
+6. À 100 % (≈ 2 h de chaleur et de soins) → « Faire éclore » : animation, grande image, fiche « Créature de recette »
+   (Collection → 🎒 Inventaire → 🦎 Créatures).
+7. Recommencer : panel → 🧪 Recette → `RESET` (retire sans supprimer, rembourse le charbon non brûlé) puis
+   attribution avec `REATTRIBUER`. Durée/soins/charbon réglables dans le même bloc.
+8. Parrainage : Profil → Compte → Inviter des amis → ligne « 🥚 Œuf de parrainage 1 / 5 amis à 100 m », ⓘ = règles.
+9. **Me confirmer l'éclosion** dans le ticket : c'est ta condition pour ouvrir l'incubation publique et préparer
+   l'exploration.
+
+## 5. Vérifications, limites, données joueurs
+
+- Migration additive et idempotente (colonnes `test`, `retired_at`, `retired_by` ; table de qualifications
+  append-only) ; testée sur une copie de la base de production : décision appliquée une fois, rétroactif
+  `{"checked":1,"qualified":1,"awarded":0}`, médias des visuels servis (200), empreintes `users`, `user_saves`,
+  `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques**, `quick_check` ok ; copie supprimée.
+- Aucun stock existant modifié sauf dépense volontaire (construction, charbon). Aucun œuf réel distribué au déploiement.
+- Limites : à 320 px l'en-tête du village tronque le titre (« I… ») — comportement préexistant du village. Les
+  durées normales par espèce (Lithor 168 h, Taupyre 120 h, Opalisse 72 h) sont des **propositions inactives**.
+- Audit des drapeaux (#139) avant/après : 17 lignes, 0 restreinte, 0 « lody seul » ; `creatures` reste OFF (exception
+  documentée : incubation publique non arbitrée). Les interrupteurs `building` / `referral` sont des réglages du
+  module créatures (panel), pas des drapeaux d'avant-première.
+
+## 6. Déploiement
+
+_(complété après la mise en service)_
+
+## 7. Choix techniques faits seul
+
+- Noms et designs : Taupyre (taupe de braise, liée au minage et au charbon) pour le parrainage ; Opalisse (pangolin
+  d'opale, visuel neutre) pour la recette, distincte de toute espèce publique.
+- Anti-abus du parrainage sans IP (exigence « pas seulement l'IP ») : 50 blocs à la main + compte ≥ 24 h en plus des
+  100 m validés serveur ; seuils réglables.
+- Œuf de recette = œuf réel marqué `test` (et pas bac à sable) pour tester la vraie chaîne (inventaire réel du
+  charbon, hors ligne, fiche) tout en restant hors classement, quotas et échanges.
+- Reset = retrait (`retired_at`) + remboursement du charbon non brûlé, jamais de suppression (triggers conservés).
+- L'en-tête de l'écran incubateur est réduit et sans description : la chambre est l'écran principal, les règles sont
+  derrière ⓘ.
+
+## 8. Décisions demandées au propriétaire
+
+1. **Confirmer l'éclosion de recette** (§4) → ensuite GO séparé pour l'incubation publique et l'exploration.
+2. **Coût de l'incubateur** (actuel, inchangé depuis #135) : 12 000 pièces + 2 fragments + 10 quartz + 10 obsidienne.
+   Le garder ? (réglable dans le panel Village).
+3. **Seuils anti-abus du parrainage** : 50 blocs à la main et compte ≥ 24 h — les garder ?
+4. **Durées normales** proposées (inactives) : Lithor 168 h (1 charbon/h, réserve 72, soin 48 h, soin manqué =
+   ralenti 50 %), Taupyre 120 h (1/h, réserve 48, soin 24 h, pause), Opalisse 72 h. À valider avant l'ouverture
+   publique ; aucun barème public n'est activé.
+
+## 9. Reste à faire
+
+- Ouverture de l'incubation publique (après ta confirmation + GO).
+- Exploration (#142 ou nouveau ticket) : à cadrer séparément, rien codé ici.
+- Retrait définitif de l'Opalisse de recette : sur ta décision seulement.
+
+## Recette UX (docs/UX-MOBILE.md)
+
+Captures réelles 320 / 390 / PC de chaque état (carte, placement, froid, au chaud, soin dû, prêt, fiche, parrainage)
++ éclosion 390, revues. Tenus : actions visibles (placer, +1 / Remplir, Caresser, Faire éclore) sans défiler à 390 et
+PC, chaleur visible à 320 ; état en une ligne avec icône et couleur ; règles derrière ⓘ, aucun long texte par
+défaut ; progression compacte du parrainage (une ligne + ⓘ) ; illustrations IA cohérentes (bâtiment, œufs,
+créatures) ; animations désactivées avec `prefers-reduced-motion` ; 4 langues. Non tenu (préexistant) : titre tronqué
+dans l'en-tête du village à 320 px ; à 320×640 le bloc Soins est sous la ligne de flottaison (défilement court).
+
+## API IA
+
+6 appels image facturés (une image par appel, contrôle qualité, au plus 2 essais par asset), modèle
+`gpt-image-2.5-sunburst` : Taupyre créature 0,0823 · Taupyre œuf 0,0744 · Opalisse créature 0,0822 · Opalisse œuf
+0,0745 (refusé au contrôle : coins non transparents) + 0,0745 (2e essai, retenu) · incubateur niv. 1 0,0819 →
+**≈ 0,47 USD**. Aucun appel texte (italien traduit à la main).
+
+```
+AI_USAGE_PLACEHOLDER
+```
