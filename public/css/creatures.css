@@ -117,7 +117,8 @@
 .cri-hatch-scene.is-shake .cr-egg { animation: cri-shake 0.35s ease-in-out infinite; }
 .cri-burst { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle, rgba(255, 255, 230, 0.95) 0, rgba(255, 210, 120, 0.6) 30%, transparent 65%); }
 .cri-hatch-scene.is-burst .cri-burst { animation: cri-burst 0.7s ease-out forwards; }
-.cri-hatch-scene.is-reveal .cri-hatch-stage { display: none; }
+.cri-hatch-scene.is-reveal .cri-hatch-stage { height: auto; min-height: 0; padding: 12px 0; }
+.cri-hatch-scene.is-reveal .cri-burst { display: none; }
 .cri-hatch-scene.is-reveal .cr-card { animation: cri-pop 0.5s ease-out; text-align: left; }
 .cri-meet { margin: 0; font-weight: 700; font-size: 1.1rem; color: #ffcf7a; }
 @keyframes cri-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg) translateX(-2px); } 75% { transform: rotate(9deg) translateX(2px); } }
@@ -125,3 +126,7 @@
 @keyframes cri-pop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
 @media (max-width: 360px) { .cri-gauges { grid-template-columns: 1fr; } .cri-scene, .cri-hatch-stage { height: 150px; } }
 @media (prefers-reduced-motion: reduce) { .cri-scene .cri-egg, .cri-embers, .cri-hearts.is-on::before, .cri-hearts.is-on::after, .cri-hatch-scene .cr-egg, .cri-burst, .cri-hatch-scene .cr-card { animation: none !important; } }
+/* #157 : grande image de la créature à la révélation */
+.cri-reveal-img { position: relative; z-index: 1; width: min(62vw, 220px); height: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); animation: cri-reveal-pop .6s ease-out both; }
+@keyframes cri-reveal-pop { from { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cri-reveal-img { animation: none; } }

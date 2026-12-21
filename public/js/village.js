@@ -825,12 +825,13 @@ const DigVillage = (() => {
     scr.textContent = '';
     scr.setAttribute('aria-label', c ? loc(c.names) : b.type);
     // ① Visuel + niveau actuel + description
-    const hero = el('div', 'vil-hero');
+    // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
+    const hero = el('div', b.kind === 'incubator' ? 'vil-hero vil-hero-compact' : 'vil-hero');
     hero.appendChild(_heroArt(b, c));
     const cap = el('div', 'vil-hero-cap');
     // Niveau déjà sur le visuel : ici seulement la progression « n / max » quand le bâtiment a plusieurs niveaux
     if (b.maxLevel > 1) cap.appendChild(el('span', 'vil-scr-level', tr('scr_level_max', { n: b.level, m: b.maxLevel })));
-    if (c && loc(c.descriptions)) cap.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
+    if (c && loc(c.descriptions) && b.kind !== 'incubator') cap.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
     hero.appendChild(cap);
     scr.appendChild(hero);
     const m = _msgEl(); if (m) scr.appendChild(m);
