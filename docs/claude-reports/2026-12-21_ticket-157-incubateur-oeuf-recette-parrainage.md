@@ -124,7 +124,29 @@ panel).
 
 ## 6. Déploiement
 
-_(complété après la mise en service)_
+- SHA déployé **`ed8a7e8`** (avant : `2cfc8ae`), le 21/12/2026 à 15:21 (Bruxelles), par `scripts/deploy.sh` de la
+  release ; branche `feature/157-incubateur-creatures`, fusion `--no-ff` dans develop `ed8a7e8`, main avancé en
+  fast-forward.
+- **Tests locaux** : `npm test` branche 1805/1805 (après correction du pilote italien) ; branche sans fichier de clé IA
+  (`HOME` temporaire) 1805/1805 ; develop 1805/1805 ; release `ed8a7e8` (`npm ci`, `HOME` temporaire) 1805/1805.
+- **GitHub Actions** : develop `ed8a7e8` → `success` (https://github.com/ReC82/Dig/actions/runs/50817815341) ; main
+  `ed8a7e8` : https://github.com/ReC82/Dig/actions/runs/50820985973 → `success`.
+- **Version servie** : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+ed8a7e8`.
+- Copie de la base de production démarrée sur la release (port 3122) : `/health` ok, version `1.0.0+ed8a7e8`, décision
+  appliquée, empreintes des 6 tables identiques avant/après ; copie supprimée.
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261221-152110-pre-deploy-ed8a7e8.sqlite`.
+- Après déploiement : journal sans erreur ; décision `issue157-incubator-referral-test-2026-12-21` appliquée une fois
+  (`building` ON, `referral` ON, Parrains active, Taupyre/Opalisse publiées) ; rétroactif `{"checked":1,"qualified":1,
+  "awarded":0}` (aucun œuf distribué, 0 œuf en base) ; `pragma quick_check` = ok ; empreintes `users`, `user_saves`,
+  `season_rankings`, `seasons`, `leagues`, `player_click_tracking` = sauvegarde pré-déploiement ; visuels servis (200).
+- Drapeaux (#139) : audit avant = après (17 lignes, 0 restreinte, 0 « lody seul ») ; `creatures` reste OFF.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 2cfc8ae` + `sudo systemctl restart dig` ; les colonnes et la
+  table ajoutées sont inertes pour l'ancienne version ; panel : interrupteurs « bâtiment » et « parrainage » OFF
+  (respectés, jamais rejoués).
+- Changelog joueur : `2026-12-21-incubateur-village` (✨ minor, registered, lien village) et
+  `2026-12-21-parrainage-oeuf` (✨ major, registered, lien profil), publiés automatiquement 10 min après la mise en
+  service. **Bientôt** : l'annonce `oeufs-creatures` **reste** dans l'onglet (pas de `replacesSoon`) car l'incubation
+  publique des œufs n'est pas active ; aucune nouvelle annonce (l'exploration n'est pas démarrée).
 
 ## 7. Choix techniques faits seul
 
@@ -171,5 +193,16 @@ dans l'en-tête du village à 320 px ; à 320×640 le bloc Soins est sous la lig
 **≈ 0,47 USD**. Aucun appel texte (italien traduit à la main).
 
 ```
-AI_USAGE_PLACEHOLDER
+API IA de Dig — 2026-12 : 11.20 USD estimés / garde-fou 20 USD (reste 8.80 USD)
+Crédits : aucun refus « insufficient_quota » en cours
+- 2026-10 : 32 appels (4 échecs), 2.11 USD
+    sources : icons-cli 28× 1.93 · admin-blocks 4× 0.17
+    modèles : gpt-image-2.5-flare 4× 0.21 · gpt-image-2.5-sunburst 26× 1.88 · gpt-5-mini-2025-08-07 2× 0.01
+- 2026-11 : 133 appels (0 échecs), 6.37 USD
+    sources : admin-collections 1× 0.01 · admin-icons 129× 6.35 · admin-badges 2× 0.01 · admin-news 1× 0.00
+    modèles : gpt-5-mini-2025-08-07 56× 0.06 · gpt-image-2.5-sunburst 77× 6.31
+- 2026-12 : 221 appels (37 échecs), 11.20 USD
+    sources : admin-icons 192× 8.96 · village-149 8× 0.63 · news-121 6× 0.41 · monuments-132 15× 1.20
+    modèles : gpt-image-2.5-sunburst 133× 10.81 · gpt-5-mini-2025-08-07 47× 0.03 · gpt-5-mini 36× 0.00 · gpt-image-2.5-flare 5× 0.36
+Derniers échecs :
 ```
