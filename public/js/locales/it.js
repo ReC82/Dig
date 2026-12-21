@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1611/1611 textes. Absents → français. */
+/* Italian (preview) : 1615/1615 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1441,6 +1441,10 @@ I18n.registerLocale("it", {
   "count_waiting": "Iscritti che non hanno ancora iniziato",
   "credited": "+{n} frammento/i di invito: un amico invitato ha iniziato a giocare!",
   "disabled": "Gli inviti sono in pausa per il momento.",
+  "egg_done": "Uovo ricevuto! Lo trovi in Collezione → 🎒 Inventario → 🥚 Oggetti speciali.",
+  "egg_progress": "{q} / {g} amici a {d} m",
+  "egg_rules": "Quando {g} amici diversi, iscritti con il tuo link, raggiungono {d} m verificati dal server (con almeno {m} blocchi scavati a mano), ricevi un uovo di creatura unico, una sola volta. Una volta raggiunti, i {d} m restano validi anche dopo la fine della stagione. Gli account revocati o bloccati non contano.",
+  "egg_title": "Uovo degli inviti",
   "error": "Impossibile caricare il tuo link ora. Riprova più tardi.",
   "form_notice": "🤝 Invito di un amico: la tua iscrizione sarà collegata a lui o lei.",
   "intro": "Condividi il tuo link personale con gli amici (SMS, WhatsApp, Discord…). Ogni amico che crea un account da questo link viene collegato al tuo.",

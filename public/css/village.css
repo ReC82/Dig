@@ -173,6 +173,8 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
   background: rgba(20, 16, 8, 0.78); color: #ffe08a; font-weight: 800; font-size: 0.9rem; border: 1px solid rgba(255, 213, 74, 0.5);
 }
 .vil-hero-cap { margin-top: 8px; }
+.vil-hero-compact .vil-hero-art { height: 110px; }
+.vil-hero-compact .vil-hero-cap:empty { display: none; }
 .vil-hero-cap .vil-desc { font-size: 0.86rem; margin-top: 6px; }
 .vil-sec { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
 .vil-sec-h { margin: 0 0 8px; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
@@ -199,5 +201,5 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-branch-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .vil-branch-now { margin: 6px 0 2px; font-weight: 700; color: #b9f5a0; }
 .vil-branch-next { margin: 8px 0 2px; font-weight: 700; }
-@media (min-width: 900px) { .vil-hero-art { height: 240px; } }
+@media (min-width: 900px) { .vil-hero-art { height: 240px; } .vil-hero-compact .vil-hero-art { height: 140px; } }
 @media (prefers-reduced-motion: reduce) { .vil-works-fill { transition: none; } }

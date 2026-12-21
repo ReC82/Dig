@@ -34,6 +34,15 @@ const DigCreatures = (() => {
       disc_title: 'Œuf fossilisé découvert !', disc_story: 'Une forme ovale et lourde, fissurée d\'ambre, s\'est détachée de la roche. Quelque chose dort à l\'intérieur depuis des millénaires…',
       disc_note: 'Il est rangé dans Collection → 🎒 Inventaire → 🥚 Objets spéciaux. Son numéro est unique et le restera.', disc_edition: '{e} · n° {n} / {c}',
       incubation_soon: 'Garde-le précieusement : l\'incubation arrive bientôt.',
+      e_incubation_closed: 'L\'incubation des œufs fossilisés ouvre bientôt.', e_no_incubator: 'Construis d\'abord un incubateur dans ton village.', e_incubator_busy: 'Ton incubateur est déjà occupé.',
+      i_title: 'Incubateur', i_empty: 'Aucun œuf à incuber pour l\'instant.', i_public_soon: '🔒 L\'incubation des œufs fossilisés ouvre bientôt : garde tes œufs, ils ne craignent rien.',
+      i_place: '🪺 Placer cet œuf', i_heat: 'Chaleur', i_care: 'Soins', i_heat_ok: '≈ {t}', i_heat_none: 'Froid', i_care_ok: 'Encore {t}', i_care_late: 'Maintenant !',
+      i_fuel1: '+1 🔥', i_fuel_fill: 'Remplir (+{n})', i_left: 'Éclosion dans ≈ {t}', i_paused: 'En pause — rien n\'est perdu', i_rules: 'Règles',
+      i_rules_txt: 'Chaleur : {f} charbon/h, réserve {m} (≈ {h}). Soin : toutes les {c}. Sans chaleur ou sans soin, l\'incubation se met en pause sans rien perdre, et reprend dès que tu agis. Calculé par le serveur, même hors ligne. Durée : {d}.',
+      i_test: '🧪 Œuf de recette', i_test_c: '🧪 Créature de recette', i_test_note: 'Œuf expérimental : sans effet sur le classement ni bonus, non échangeable.', i_hatching: 'Éclosion…', i_meet: 'Voici {n} !',
+      i_sheet: 'Fiche dans Collection → 🎒 Inventaire → 🦎 Créatures.', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
+      ch_referral: 'Cadeau de parrainage', ch_admin: 'Recette', disc_title_ref: 'Œuf de parrainage reçu !', disc_story_ref: 'Tes filleuls ont creusé profond : ce gros œuf chaud est ta récompense. Quelque chose bouge à l\'intérieur…',
+      disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf de recette pour tester l\'incubateur : place-le dans ton incubateur du village.',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
     },
     en: {
@@ -59,6 +68,15 @@ const DigCreatures = (() => {
       disc_title: 'Fossil egg discovered!', disc_story: 'A heavy oval shape, cracked with amber, came loose from the rock. Something has been sleeping inside for millennia…',
       disc_note: 'It is stored in Collection → 🎒 Inventory → 🥚 Special items. Its number is unique and will stay that way.', disc_edition: '{e} · No. {n} / {c}',
       incubation_soon: 'Keep it safe: incubation is coming soon.',
+      e_incubation_closed: 'Fossil egg incubation opens soon.', e_no_incubator: 'First build an incubator in your village.', e_incubator_busy: 'Your incubator is already busy.',
+      i_title: 'Incubator', i_empty: 'No egg to incubate yet.', i_public_soon: '🔒 Fossil egg incubation opens soon: keep your eggs, they are safe.',
+      i_place: '🪺 Place this egg', i_heat: 'Heat', i_care: 'Care', i_heat_ok: '≈ {t}', i_heat_none: 'Cold', i_care_ok: '{t} left', i_care_late: 'Now!',
+      i_fuel1: '+1 🔥', i_fuel_fill: 'Fill (+{n})', i_left: 'Hatches in ≈ {t}', i_paused: 'Paused — nothing is lost', i_rules: 'Rules',
+      i_rules_txt: 'Heat: {f} coal/h, reserve {m} (≈ {h}). Care: every {c}. Without heat or care, incubation pauses without losing anything and resumes as soon as you act. Computed by the server, even offline. Duration: {d}.',
+      i_test: '🧪 Test egg', i_test_c: '🧪 Test creature', i_test_note: 'Experimental egg: no effect on rankings or bonuses, not tradable.', i_hatching: 'Hatching…', i_meet: 'Meet {n}!',
+      i_sheet: 'Card in Collection → 🎒 Inventory → 🦎 Creatures.', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
+      ch_referral: 'Referral gift', ch_admin: 'Test', disc_title_ref: 'Referral egg received!', disc_story_ref: 'Your friends dug deep: this big warm egg is your reward. Something is moving inside…',
+      disc_title_test: 'Experimental egg received', disc_story_test: 'A test egg to try the incubator: place it in your village incubator.',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
     },
     nl: {
@@ -84,6 +102,15 @@ const DigCreatures = (() => {
       disc_title: 'Fossiel ei ontdekt!', disc_story: 'Een zware ovale vorm vol barnsteenbarsten kwam los uit de rots. Er slaapt al millennia iets in…',
       disc_note: 'Het ligt in Collectie → 🎒 Inventaris → 🥚 Speciale voorwerpen. Het nummer is uniek en blijft dat ook.', disc_edition: '{e} · nr. {n} / {c}',
       incubation_soon: 'Bewaar het goed: broeden komt binnenkort.',
+      e_incubation_closed: 'Fossiele eieren uitbroeden kan binnenkort.', e_no_incubator: 'Bouw eerst een broedmachine in je dorp.', e_incubator_busy: 'Je broedmachine is al bezet.',
+      i_title: 'Broedmachine', i_empty: 'Nog geen ei om uit te broeden.', i_public_soon: '🔒 Fossiele eieren uitbroeden kan binnenkort: bewaar je eieren, ze zijn veilig.',
+      i_place: '🪺 Dit ei plaatsen', i_heat: 'Warmte', i_care: 'Zorg', i_heat_ok: '≈ {t}', i_heat_none: 'Koud', i_care_ok: 'Nog {t}', i_care_late: 'Nu!',
+      i_fuel1: '+1 🔥', i_fuel_fill: 'Vullen (+{n})', i_left: 'Komt uit over ≈ {t}', i_paused: 'Gepauzeerd — er gaat niets verloren', i_rules: 'Regels',
+      i_rules_txt: 'Warmte: {f} steenkool/u, reserve {m} (≈ {h}). Zorg: om de {c}. Zonder warmte of zorg pauzeert het broeden zonder verlies en gaat het verder zodra je iets doet. Berekend door de server, ook offline. Duur: {d}.',
+      i_test: '🧪 Testei', i_test_c: '🧪 Testwezen', i_test_note: 'Experimenteel ei: geen effect op klassement of bonussen, niet ruilbaar.', i_hatching: 'Uitkomen…', i_meet: 'Maak kennis met {n}!',
+      i_sheet: 'Fiche in Collectie → 🎒 Inventaris → 🦎 Wezens.', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
+      ch_referral: 'Peterschapscadeau', ch_admin: 'Test', disc_title_ref: 'Peterschapsei ontvangen!', disc_story_ref: 'Je vrienden groeven diep: dit grote warme ei is je beloning. Er beweegt iets binnenin…',
+      disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een testei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
     },
     es: {
@@ -109,6 +136,15 @@ const DigCreatures = (() => {
       disc_title: '¡Huevo fósil descubierto!', disc_story: 'Una forma ovalada y pesada, agrietada de ámbar, se ha desprendido de la roca. Algo duerme dentro desde hace milenios…',
       disc_note: 'Está guardado en Colección → 🎒 Inventario → 🥚 Objetos especiales. Su número es único y lo seguirá siendo.', disc_edition: '{e} · n.º {n} / {c}',
       incubation_soon: 'Guárdalo bien: la incubación llegará pronto.',
+      e_incubation_closed: 'La incubación de huevos fósiles abrirá pronto.', e_no_incubator: 'Primero construye una incubadora en tu aldea.', e_incubator_busy: 'Tu incubadora ya está ocupada.',
+      i_title: 'Incubadora', i_empty: 'Aún no tienes huevos que incubar.', i_public_soon: '🔒 La incubación de huevos fósiles abrirá pronto: guarda tus huevos, están a salvo.',
+      i_place: '🪺 Colocar este huevo', i_heat: 'Calor', i_care: 'Cuidados', i_heat_ok: '≈ {t}', i_heat_none: 'Frío', i_care_ok: 'Quedan {t}', i_care_late: '¡Ahora!',
+      i_fuel1: '+1 🔥', i_fuel_fill: 'Llenar (+{n})', i_left: 'Eclosiona en ≈ {t}', i_paused: 'En pausa — no se pierde nada', i_rules: 'Reglas',
+      i_rules_txt: 'Calor: {f} carbón/h, reserva {m} (≈ {h}). Cuidados: cada {c}. Sin calor o sin cuidados, la incubación se pausa sin perder nada y sigue en cuanto actúas. Calculado por el servidor, incluso sin conexión. Duración: {d}.',
+      i_test: '🧪 Huevo de prueba', i_test_c: '🧪 Criatura de prueba', i_test_note: 'Huevo experimental: sin efecto en la clasificación ni bonus, no intercambiable.', i_hatching: 'Eclosionando…', i_meet: '¡Te presentamos a {n}!',
+      i_sheet: 'Ficha en Colección → 🎒 Inventario → 🦎 Criaturas.', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
+      ch_referral: 'Regalo de padrino', ch_admin: 'Prueba', disc_title_ref: '¡Huevo de padrino recibido!', disc_story_ref: 'Tus ahijados cavaron hondo: este gran huevo tibio es tu recompensa. Algo se mueve dentro…',
+      disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
     },
   };
@@ -142,7 +178,7 @@ const DigCreatures = (() => {
   const pendingKeys = new Map();
 
   async function load(apiFn) {
-    api = apiFn || api;
+    api = apiFn || api || (typeof _apiFetch === 'function' ? _apiFetch : null);
     if (!api) return null;
     try { const r = await api('GET', '/api/creatures'); data = r.ok ? r.data : null; } catch (_) { data = null; }
     return data;
@@ -204,19 +240,20 @@ const DigCreatures = (() => {
   }
 
   function _eggCard(e) {
-    const card = el('article', `cr-card cr-egg-card${e.synthetic ? ' is-test' : ''}`);
+    const card = el('article', `cr-card cr-egg-card${e.synthetic || e.test ? ' is-test' : ''}`);
     const head = el('div', 'cr-head');
     head.appendChild(_eggArt(e));
     const t = el('div', 'cr-title');
     t.appendChild(el('strong', null, tr('egg')));
-    t.appendChild(el('span', 'cr-serial', e.synthetic ? tr('serial_test', { n: e.serial }) : tr('serial', { n: e.serial, c: e.edition.cap ?? '?' })));
+    t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : e.synthetic ? tr('serial_test', { n: e.serial }) : tr('serial', { n: e.serial, c: e.edition.cap ?? '?' })));
     t.appendChild(el('span', 'cr-sub muted', `${loc(e.edition.names)} · ${tr('found', { d: day(e.foundAt) })}`));
     head.appendChild(t);
     card.appendChild(head);
     const inc = e.incubation;
     if (!inc) {
       card.appendChild(el('p', 'cr-line muted', tr('st_stored')));
-      if (!e.canIncubate) { card.appendChild(el('p', 'cr-line cr-hint', tr('incubation_soon'))); return card; }
+      if (!e.canIncubate) { card.appendChild(el('p', 'cr-line cr-hint', data.building ? tr('i_public_soon') : tr('incubation_soon'))); return card; }
+      if (e.test) card.appendChild(el('p', 'cr-line muted', tr('i_test_note')));
       const free = (data.incubators || []).find(i => !i.busy);
       if (!data.incubators.length) card.appendChild(el('p', 'cr-line cr-hint', tr('need_incubator')));
       else if (!free) card.appendChild(el('p', 'cr-line cr-hint', tr('incubator_busy')));
@@ -273,7 +310,7 @@ const DigCreatures = (() => {
     }
     for (const e of data.eggs) box.appendChild(_eggCard(e));
     // Bac à sable : durées affichées en temps RÉEL (horloge accélérée ×k)
-    const r = data.rules, k = r.timeScale || 1;
+    const r = data.testRules && data.eggs.some(e => e.test) && !data.publicIncubation ? data.testRules : data.rules, k = r.timeScale || 1;
     box.appendChild(el('p', 'mon-note muted cr-rules', tr('rules', { f: num(r.fuelPerHour * k, 2), m: num(r.reserveMax), c: num(r.careIntervalHours / k, 2), d: dur((r.durationHours * 3_600_000) / k) })));
     return box;
   }
@@ -290,7 +327,7 @@ const DigCreatures = (() => {
     head.appendChild(ico);
     const t = el('div', 'cr-title');
     t.appendChild(el('strong', null, c.nickname || loc(c.species.names)));
-    t.appendChild(el('span', 'cr-serial', c.synthetic ? tr('serial_test', { n: c.serial }) : tr('serial', { n: c.serial, c: c.edition.cap ?? '?' })));
+    t.appendChild(el('span', 'cr-serial', c.test ? tr('i_test_c') : c.synthetic ? tr('serial_test', { n: c.serial }) : tr('serial', { n: c.serial, c: c.edition.cap ?? '?' })));
     t.appendChild(el('span', 'cr-sub', `${c.sex === 'm' ? tr('male') : tr('female')} · ${tr('level', { n: c.level })}${c.variant !== 'normal' ? ` · ${tr('variant', { v: loc(c.variantNames) })}` : ''}`));
     head.appendChild(t);
     card.appendChild(head);
@@ -329,17 +366,245 @@ const DigCreatures = (() => {
     return box;
   }
 
+  // ── Écran dédié de l'incubateur (#157) : ouvert depuis le bâtiment du village ─────────────
+  // Illustration (chambre ambrée + œuf), état clair, progression, jauges chaleur / soin, actions, éclosion animée.
+  // Le serveur calcule tout (hors ligne compris) ; entre deux lectures, l'affichage extrapole à la seconde.
+  let _inc = null;   // { box, buildingId, at, timer, hatch }
+  function _stopIncubator() { if (_inc && _inc.timer) clearInterval(_inc.timer); _inc = null; }
+  async function mountIncubator(box, { buildingId = null, apiFn = null } = {}) {
+    _stopIncubator();
+    _inc = { box, buildingId, at: Date.now(), timer: 0, hatch: null, err: false };
+    box.classList.add('cri');
+    box.appendChild(el('p', 'cri-muted', tr('loading')));
+    const d = await load(apiFn);
+    if (!_inc || _inc.box !== box) return;
+    _inc.at = Date.now(); _inc.err = d === null && !!api;
+    redraw = () => { if (_inc && _inc.box === box && box.isConnected) { _inc.at = Date.now(); _drawIncubator(); } };
+    _drawIncubator();
+    _inc.timer = setInterval(() => {
+      if (!_inc || !box.isConnected) { _stopIncubator(); return; }
+      _tickIncubator();
+    }, 1000);
+  }
+  function _incEgg() {
+    if (!data) return null;
+    const inBld = data.eggs.find(e => e.incubation && (_inc.buildingId == null || e.incubation.buildingId === _inc.buildingId));
+    return inBld || null;
+  }
+  /** Projection locale de l'incubation `sec` secondes après la lecture du serveur (pleine vitesse tant que chaleur et soin). */
+  function _project(inc, ms) {
+    if (inc.ready) return { ...inc };
+    const careLeft = Date.parse(inc.careDueAt) - ((data.nowMs || 0) + ms);
+    const heatLeft = inc.fuelRealMsLeft == null ? Infinity : inc.fuelRealMsLeft;
+    const run = inc.speed > 0 ? Math.max(0, Math.min(ms, heatLeft, Math.max(0, Date.parse(inc.careDueAt) - (data.nowMs || 0)))) : 0;
+    const progressMs = Math.min(inc.durationMs, inc.progressMs + run * inc.speed * (inc.timeScale || 1));
+    const fuelLeftMs = inc.fuelRealMsLeft == null ? null : Math.max(0, inc.fuelRealMsLeft - run);
+    const careExpired = careLeft <= 0;
+    const cold = fuelLeftMs != null && fuelLeftMs <= 0;
+    const ready = progressMs >= inc.durationMs;
+    return { ...inc, progressMs, progress: progressMs / inc.durationMs, fuelRealMsLeft: fuelLeftMs, careLeft, careExpired, cold, ready,
+      paused: !ready && (cold || (careExpired && inc.careMode === 'pause')), etaMs: Math.max(0, (inc.durationMs - progressMs) / (inc.timeScale || 1)) };
+  }
+  function _tickIncubator() {
+    const e = _incEgg();
+    if (!e) return;
+    const ms = Date.now() - _inc.at;
+    const p = _project(e.incubation, ms);
+    // Seuil franchi (froid, soin dû, prêt) : relecture serveur ; sinon simple mise à jour de l'affichage
+    const was = _inc.last;
+    _inc.last = `${p.cold}|${p.careExpired}|${p.ready}`;
+    if (was && was !== _inc.last) { load().then(() => { if (_inc) { _inc.at = Date.now(); _drawIncubator(); } }); return; }
+    if (ms > 60_000) { load().then(() => { if (_inc) { _inc.at = Date.now(); _drawIncubator(); } }); _inc.at = Date.now(); return; }
+    _fillIncubator(e, p);
+  }
+  function _gauge(cls, icon, label) {
+    const g = el('div', `cri-gauge ${cls}`);
+    const top = el('div', 'cri-g-top');
+    top.appendChild(el('span', 'cri-g-ico', icon));
+    top.appendChild(el('span', 'cri-g-lbl', label));
+    top.appendChild(el('b', 'cri-g-val'));
+    g.appendChild(top);
+    const bar = el('div', 'cri-g-bar'); bar.appendChild(el('span')); g.appendChild(bar);
+    return g;
+  }
+  function _drawIncubator() {
+    const box = _inc.box;
+    box.textContent = '';
+    if (flash) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
+    if (_inc.hatch) { box.appendChild(_hatchScene(_inc.hatch)); return; }
+    const e = _incEgg();
+    if (!e) { _drawPlacement(box); return; }
+    const inc = e.incubation;
+    const scene = el('div', 'cri-scene');
+    const dome = el('div', 'cri-dome');
+    dome.appendChild(el('div', 'cri-straw'));
+    const art = _eggArt(e); art.classList.add('cri-egg');
+    dome.appendChild(art);
+    dome.appendChild(el('div', 'cri-hearts'));
+    scene.appendChild(dome);
+    scene.appendChild(el('div', 'cri-embers'));
+    box.appendChild(scene);
+    const head = el('div', 'cri-head');
+    head.appendChild(el('p', 'cri-state'));
+    if (e.test) head.appendChild(el('span', 'cri-tag', tr('i_test')));
+    box.appendChild(head);
+    const pr = el('div', 'cri-progress');
+    const bar = el('div', 'cri-bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
+    bar.appendChild(el('span')); pr.appendChild(bar);
+    pr.appendChild(el('p', 'cri-pct'));
+    box.appendChild(pr);
+    if (!inc.ready) {
+      const gs = el('div', 'cri-gauges');
+      const gh = _gauge('is-heat', '🔥', tr('i_heat'));
+      const room = Math.max(0, Math.floor(inc.fuelMax - inc.fuel));
+      const stock = data.fuelStock || 0;
+      const row = el('div', 'cri-g-acts');
+      const b1 = el('button', 'btn cri-btn', tr('i_fuel1')); b1.type = 'button'; b1.disabled = busy || room < 1 || stock < 1;
+      b1.addEventListener('click', () => _act('fuel', e, { qty: 1 }));
+      const fill = Math.min(room, stock);
+      const b2 = el('button', 'btn cri-btn', tr('i_fuel_fill', { n: fill })); b2.type = 'button'; b2.disabled = busy || fill < 2;
+      b2.addEventListener('click', () => _act('fuel', e, { qty: fill }));
+      row.append(b1, b2);
+      gh.appendChild(row);
+      gh.appendChild(el('p', 'cri-muted', tr('i_stock', { n: num(stock) })));
+      const gc = _gauge('is-care', '🤲', tr('i_care'));
+      const pb = el('button', 'btn cri-btn cri-pet', tr('pet')); pb.type = 'button'; pb.disabled = busy;
+      pb.addEventListener('click', () => _act('care', e));
+      const row2 = el('div', 'cri-g-acts'); row2.appendChild(pb); gc.appendChild(row2);
+      gs.append(gh, gc);
+      box.appendChild(gs);
+    } else {
+      const hb = el('button', 'btn btn-primary cri-hatch', tr('hatch')); hb.type = 'button'; hb.disabled = busy;
+      hb.addEventListener('click', () => _hatchFlow(e));
+      box.appendChild(hb);
+    }
+    if (e.test) box.appendChild(el('p', 'cri-muted', tr('i_test_note')));
+    box.appendChild(_rulesBox(e.test && data.testRules ? data.testRules : data.rules));
+    _fillIncubator(e, _project(inc, Date.now() - _inc.at));
+    if (flash && flash.pet === e.uuid) { const h = box.querySelector('.cri-hearts'); if (h) h.classList.add('is-on'); }
+  }
+  /** Met à jour les valeurs vivantes (chaque seconde) sans reconstruire les boutons. */
+  function _fillIncubator(e, p) {
+    const box = _inc.box;
+    const q = sel => box.querySelector(sel);
+    const st = q('.cri-state');
+    if (!st) return;
+    const stateKey = p.ready ? 'ready' : p.cold ? 'cold' : p.careExpired ? (p.speed > 0 && p.careMode !== 'pause' ? 'slowed' : 'paused') : 'warm';
+    st.textContent = tr(stateKey, { p: p.slowPct });
+    st.className = `cri-state is-${stateKey}`;
+    const sc = q('.cri-scene'); if (sc) sc.className = `cri-scene is-${stateKey}`;
+    const pct = Math.min(100, Math.floor(p.progress * 1000) / 10);
+    const fill = q('.cri-bar > span'); if (fill) fill.style.width = `${pct}%`;
+    const bar = q('.cri-bar'); if (bar) bar.setAttribute('aria-valuenow', String(Math.floor(pct)));
+    const pt = q('.cri-pct');
+    if (pt) pt.textContent = p.ready ? tr('progress', { p: num(100) }) : `${tr('progress', { p: num(pct, 1) })} · ${p.paused ? tr('i_paused') : tr('i_left', { t: dur(p.etaMs) })}`;
+    const heat = q('.is-heat');
+    if (heat) {
+      const ratio = p.fuelMax ? Math.max(0, Math.min(1, (p.fuelRealMsLeft ?? 0) / ((p.fuelMax / Math.max(0.0001, p.fuelPerHour)) * 3_600_000))) : 0;
+      heat.querySelector('.cri-g-val').textContent = p.cold ? tr('i_heat_none') : tr('i_heat_ok', { t: dur(p.fuelRealMsLeft) });
+      heat.querySelector('.cri-g-bar > span').style.width = `${Math.round(ratio * 100)}%`;
+      heat.classList.toggle('is-low', p.cold || ratio < 0.25);
+    }
+    const care = q('.is-care');
+    if (care) {
+      const total = (data.testRules && e.test ? data.testRules.careIntervalHours : data.rules.careIntervalHours) * 3_600_000 / (p.timeScale || 1);
+      const ratio = Math.max(0, Math.min(1, p.careLeft / Math.max(1, total)));
+      care.querySelector('.cri-g-val').textContent = p.careLeft > 0 ? tr('i_care_ok', { t: dur(p.careLeft) }) : tr('i_care_late');
+      care.querySelector('.cri-g-bar > span').style.width = `${Math.round(ratio * 100)}%`;
+      care.classList.toggle('is-low', p.careLeft <= 0 || ratio < 0.25);
+    }
+  }
+  function _rulesBox(r) {
+    const k = r.timeScale || 1;
+    const det = el('details', 'cri-rules');
+    det.appendChild(el('summary', null, `ⓘ ${tr('i_rules')}`));
+    det.appendChild(el('p', 'cri-muted', tr('i_rules_txt', { f: num(r.fuelPerHour * k, 2), m: num(r.reserveMax), h: dur((r.reserveMax / Math.max(0.0001, r.fuelPerHour)) * 3_600_000 / k),
+      c: dur(r.careIntervalHours * 3_600_000 / k), d: dur((r.durationHours * 3_600_000) / k) })));
+    return det;
+  }
+  /** Aucun œuf dans CET incubateur : œufs qu'on peut y placer, sinon état expliqué. */
+  function _drawPlacement(box) {
+    const scene = el('div', 'cri-scene is-empty');
+    const dome = el('div', 'cri-dome'); dome.appendChild(el('div', 'cri-straw')); scene.appendChild(dome);
+    box.appendChild(scene);
+    if (_inc.err) {
+      box.appendChild(el('p', 'cri-muted', tr('e_net')));
+      const b = el('button', 'btn cri-btn', tr('i_retry')); b.type = 'button';
+      b.addEventListener('click', () => mountIncubator(box, { buildingId: _inc.buildingId }));
+      box.appendChild(b);
+      return;
+    }
+    const eggs = data ? data.eggs.filter(e => !e.incubation) : [];
+    const ok = eggs.filter(e => e.canIncubate);
+    if (!eggs.length) box.appendChild(el('p', 'cri-note', tr('i_empty')));
+    for (const e of ok) {
+      const row = el('div', 'cri-pick');
+      row.appendChild(_eggArt(e));
+      const t = el('div', 'cr-title');
+      t.appendChild(el('strong', null, tr('egg')));
+      t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : tr('serial', { n: e.serial, c: e.edition.cap ?? '?' })));
+      row.appendChild(t);
+      const b = el('button', 'btn btn-primary cri-btn', tr('i_place')); b.type = 'button'; b.disabled = busy;
+      b.addEventListener('click', () => _act('incubate', e, _inc.buildingId != null ? { incubatorId: _inc.buildingId } : {}));
+      row.appendChild(b);
+      box.appendChild(row);
+    }
+    if (!data || !data.publicIncubation) box.appendChild(el('p', 'cri-note', tr('i_public_soon')));
+    if (data) box.appendChild(_rulesBox(ok.some(e => e.test) && data.testRules ? data.testRules : data.rules));
+  }
+  /** Éclosion : l'œuf tremble, se fissure, éclat de lumière, la créature apparaît avec sa fiche. */
+  async function _hatchFlow(e) {
+    if (busy) return;
+    _inc.hatch = { egg: e, phase: 'shake', creature: null };
+    _drawIncubator();
+    const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
+    const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+    const before = new Set((data.creatures || []).map(c => c.uuid));
+    await Promise.all([_act('hatch', e), wait(1600)]);
+    if (!_inc) return;
+    const cr = (data && data.creatures || []).find(c => !before.has(c.uuid)) || null;
+    if (!cr) { _inc.hatch = null; _drawIncubator(); return; }
+    _inc.hatch = { egg: e, phase: 'burst', creature: cr };
+    _drawIncubator();
+    await wait(700);
+    if (!_inc) return;
+    _inc.hatch = { egg: e, phase: 'reveal', creature: cr };
+    flash = null;
+    _drawIncubator();
+  }
+  function _hatchScene(h) {
+    const wrap = el('div', `cri-hatch-scene is-${h.phase}`);
+    const stage = el('div', 'cri-hatch-stage');
+    if (h.phase !== 'reveal') { const a = _eggArt(h.egg); a.classList.add('cri-egg', 'is-hatching'); stage.appendChild(a); }
+    stage.appendChild(el('div', 'cri-burst'));
+    wrap.appendChild(stage);
+    if (h.phase === 'reveal' && h.creature) {
+      const c = h.creature;
+      if (c.species && c.species.image) { const big = document.createElement('img'); big.className = `cri-reveal-img variant-${c.variant}`; big.src = c.species.image; big.alt = loc(c.species.names) || ''; stage.appendChild(big); }
+      wrap.appendChild(el('p', 'cri-meet', tr('i_meet', { n: c.nickname || loc(c.species.names) })));
+      wrap.appendChild(_creatureCard(c));
+      wrap.appendChild(el('p', 'cri-muted', tr('i_sheet')));
+      const b = el('button', 'btn cri-btn', tr('i_close')); b.type = 'button';
+      b.addEventListener('click', () => { if (_inc) { _inc.hatch = null; _drawIncubator(); } });
+      wrap.appendChild(b);
+    } else wrap.appendChild(el('p', 'cri-meet', tr('i_hatching')));
+    return wrap;
+  }
+
   /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
   function discoverySheet(e) {
-    return { found: true, image: e.eggImage || null, icon: '🥚', title: tr('disc_title'), rarity: null,
-      context: tr('disc_edition', { e: loc(e.edition && e.edition.names), n: e.serial, c: (e.edition && e.edition.cap) ?? '?' }),
-      foundText: tr('found', { d: day(e.foundAt) }), story: tr('disc_story'), extra: [{ note: true, text: tr('disc_note') }] };
+    // #157 : cadeau de parrainage et œuf expérimental ont leur propre texte (pas « détaché de la roche »)
+    const ch = e.test ? 'test' : e.channel === 'referral' ? 'ref' : null;
+    return { found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
+      context: e.test ? tr('i_test') : tr('disc_edition', { e: loc(e.edition && e.edition.names), n: e.serial, c: (e.edition && e.edition.cap) ?? '?' }),
+      foundText: tr('found', { d: day(e.foundAt) }), story: tr(ch ? `disc_story_${ch}` : 'disc_story'), extra: [{ note: true, text: tr('disc_note') }] };
   }
 
   /** Le module qui héberge les onglets (inventaire) fournit sa fonction de redessin. */
   function setRedraw(fn) { redraw = typeof fn === 'function' ? fn : null; }
   function clearFlash() { flash = null; }
 
-  return { load, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, _txt: TXT, _set: d => { data = d; } };
+  return { load, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
+    _txt: TXT, _set: d => { data = d; }, _project };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;

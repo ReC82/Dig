@@ -39,7 +39,7 @@ const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LANGS = ['fr', 'en', 'nl', 'es'];
-const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin'];
+const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin', 'referral'];   // referral : #157 (5 filleuls à 100 m)
 const EDITION_STATUSES = ['draft', 'active', 'closed'];
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
 const STAT_KEYS = ['hp', 'atk', 'def', 'shield', 'speed'];
@@ -64,6 +64,16 @@ const DEFAULT_SETTINGS = {
   // de ce matériau. null = tous les blocs éligibles (comportement #135).
   drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', audience: 'registered', epoch: 0, materialId: null },
   incubation: { durationHours: 168, fuelItem: 'charbon', fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50, sandboxTimeScale: 24 },
+  // #157 — incubateur du village constructible par tous (décision appliquée une fois ; OFF = bouton d'urgence du panel).
+  // L'incubation des œufs PUBLICS reste fermée (drapeau `creatures`) jusqu'à la recette + GO du propriétaire.
+  building: { enabled: false },
+  // #157 — œuf expérimental du propriétaire (recette réelle, temps réel) : durée 2 h proposée (réglable 2–4 h), soin toutes
+  // les 30 min et 45 min de chaleur par réserve pleine (4 charbon/h × 3) pour tester pause chaleur ET pause soin en 2 h.
+  // careExpired = 'pause' : sans soin ou sans chaleur, l'œuf attend sans rien perdre.
+  test: { durationHours: 2, careIntervalMinutes: 30, fuelPerHour: 4, reserveMax: 3, careExpired: 'pause', slowPct: 0 },
+  // #157 — récompense de parrainage : 1 œuf de l'Édition des Parrains quand `referees` filleuls DISTINCTS ont atteint
+  // `depth` m validés par le serveur (qualification persistante toutes saisons), une seule fois par parrain.
+  referral: { enabled: false, referees: 5, depth: 100, minManualBlocks: 50, minAccountAgeHours: 24, editionId: 'parrains' },
 };
 const AUDIENCES = ['registered', 'preview'];
 
@@ -129,6 +139,7 @@ const DEFAULT_SPECIES = [
       ],
     },
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }],
+    incubation: { durationHours: 168, fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50 },
     talents: LITHOR_TALENTS },
   { id: 'ambrelin', rarity: 'legendaire', icon: '🦎', color: '#d98a1f', status: 'hidden',
     names: N('Ambrelin', 'Ambrelin', 'Ambrelin', 'Ambrelín'),
@@ -148,6 +159,59 @@ const DEFAULT_SPECIES = [
       ],
     },
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'doree', weight: 5, names: N('Dorée', 'Golden', 'Goudkleurig', 'Dorada') }] },
+  // #157 (GO du propriétaire du 21/12/2026, noms et design proposés par Claude) — récompense de parrainage : une petite taupe
+  // de braise qui creuse aux côtés des mineurs. Paramètres d'incubation NORMAUX propres à l'espèce : PROPOSITION inactive
+  // (l'incubation publique reste fermée jusqu'au GO du propriétaire).
+  { id: 'taupyre', rarity: 'epique', icon: '🔥', color: '#e0612a', status: 'active',
+    names: N('Taupyre', 'Embermole', 'Gloeimol', 'Topascua'),
+    descriptions: N('Petite taupe de braise qui creuse aux côtés des mineurs. Ses griffes rougeoient comme du charbon et sa fourrure sent la fumée tiède.',
+      'A small ember mole that digs alongside miners. Its claws glow like coal and its fur smells of warm smoke.',
+      'Een kleine gloeimol die naast mijnwerkers graaft. Zijn klauwen gloeien als steenkool en zijn vacht ruikt naar warme rook.',
+      'Un pequeño topo de brasas que cava junto a los mineros. Sus garras brillan como el carbón y su pelaje huele a humo tibio.'),
+    briefs: {
+      creature: { subject: 'A small original ember mole creature named Embermole, sitting upright on its hind legs',
+        details: 'Round chubby body with soft charcoal-black fur, a pointed pink-orange snout, tiny dark eyes, two large digging front paws whose claws glow like hot embers, small glowing orange cracks like cooling lava on its back, friendly and brave look; an original creature, not resembling any existing franchise character.',
+        palette: 'Palette: charcoal black and dark grey fur, glowing ember orange and warm red claws and cracks, soft pink snout.' },
+      egg: { subject: 'A fossilised egg of the same ember mole creature, standing upright',
+        details: 'Oval egg of dark charcoal stone with a rough coal texture, crossed by thin glowing ember-orange cracks, a faint warm glow from inside; same charcoal and ember materials as the reference creature.',
+        palette: 'Palette: charcoal black and dark grey stone, glowing ember orange cracks.' },
+    },
+    stats: { hp: 110, atk: 16, def: 10, shield: 6, speed: 14 }, variancePct: 10, staminaMax: 100,
+    skills: {
+      active: [
+        { id: 'griffe_braise', names: N('Griffe de braise', 'Ember claw', 'Gloeiende klauw', 'Garra de brasa'), cost: 15, cooldownS: 20 },
+        { id: 'tunnel_eclair', names: N('Tunnel éclair', 'Flash tunnel', 'Flitstunnel', 'Túnel relámpago'), cost: 20, cooldownS: 30 },
+      ],
+      passive: [
+        { id: 'fourrure_fumee', names: N('Fourrure fumante', 'Smoky fur', 'Rokerige vacht', 'Pelaje humeante') },
+        { id: 'flair_filon', names: N('Flair du filon', 'Vein sense', 'Adergevoel', 'Olfato de veta') },
+      ],
+    },
+    variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'cendree', weight: 5, names: N('Cendrée', 'Ashen', 'Asgrauw', 'Cenicienta') }],
+    incubation: { durationHours: 120, fuelPerHour: 1, reserveMax: 48, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } },
+  // #157 — espèce de RECETTE du propriétaire, sans aucune source publique (ni drop, ni boutique, ni parrainage) : un pangolin
+  // d'opale aux écailles irisées. Ses œufs sont marqués « test », jamais échangeables, sans effet sur le classement ni bonus.
+  { id: 'opalisse', rarity: 'rare', icon: '🦔', color: '#7fc8d8', status: 'active',
+    names: N('Opalisse', 'Opaline', 'Opalijn', 'Opalina'),
+    descriptions: N('Petit pangolin d\'opale aux écailles irisées, qui se roule en boule au moindre bruit. Créature de recette : elle ne se trouve nulle part en jeu.',
+      'A small opal pangolin with iridescent scales that curls into a ball at the slightest noise. Test creature: it cannot be found anywhere in the game.',
+      'Een klein opaalschubdier met iriserende schubben dat zich bij het minste geluid oprolt. Testwezen: het is nergens in het spel te vinden.',
+      'Un pequeño pangolín de ópalo de escamas irisadas que se enrolla como una bola al menor ruido. Criatura de prueba: no se encuentra en ningún lugar del juego.'),
+    briefs: {
+      creature: { subject: 'A small original opal pangolin creature named Opaline, standing on four short legs',
+        details: 'Compact rounded body covered with overlapping iridescent opal scales shimmering pale blue, mint and pink, a small cream-coloured face with big gentle dark eyes, a short curled tail made of scales, shy and curious look; an original creature, not resembling any existing franchise character.',
+        palette: 'Palette: milky white opal with pale blue, mint green and soft pink iridescent reflections, cream face.' },
+      egg: { subject: 'A fossilised egg of the same opal pangolin creature, standing upright',
+        details: 'Oval egg of pale milky stone covered with small overlapping opal scale patterns, shimmering pale blue, mint and pink reflections, a few thin bright cracks; same opal materials as the reference creature.',
+        palette: 'Palette: milky white opal with pale blue, mint green and soft pink iridescent reflections.' },
+    },
+    stats: { hp: 100, atk: 8, def: 18, shield: 14, speed: 9 }, variancePct: 10, staminaMax: 100,
+    skills: {
+      active: [{ id: 'boule_opale', names: N('Boule d\'opale', 'Opal roll', 'Opaalrol', 'Bola de ópalo'), cost: 15, cooldownS: 25 }],
+      passive: [{ id: 'ecailles_irisees', names: N('Écailles irisées', 'Iridescent scales', 'Iriserende schubben', 'Escamas irisadas') }],
+    },
+    variants: [{ id: 'normal', weight: 1, names: N('Normal', 'Normal', 'Normaal', 'Normal') }],
+    incubation: { durationHours: 72, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 12, careExpired: 'pause', slowPct: 0 } },
 ];
 
 /**
@@ -160,6 +224,16 @@ const DEFAULT_EDITIONS = [
   { id: 'fondatrice', speciesId: 'lithor', cap: 20, status: 'draft', minDepth: 250,
     names: N('Édition fondatrice', 'Founding edition', 'Stichtingseditie', 'Edición fundadora'),
     channels: { mining: 10, ranking: 4, vip: 3, event: 3, admin: 0 } },
+  // #157 — Édition des Parrains : uniquement le canal « referral » (1 œuf par parrain, attribution idempotente) ; brouillon
+  // jusqu'à la décision d'ouverture (fiche Taupyre publiée avec ses visuels).
+  { id: 'parrains', speciesId: 'taupyre', cap: 1000, status: 'draft', minDepth: 0,
+    names: N('Édition des Parrains', 'Sponsors\' edition', 'Peteneditie', 'Edición de los Padrinos'),
+    channels: { referral: 1000 } },
+  // #157 — Édition de recette : aucune source publique (tous quotas à 0, jamais active) ; seuls les œufs expérimentaux du
+  // propriétaire (synthétiques, marqués test, numérotation séparée) y sont rattachés.
+  { id: 'recette', speciesId: 'opalisse', cap: 0, status: 'closed', minDepth: 0,
+    names: N('Recette', 'Test run', 'Testronde', 'Prueba'),
+    channels: {} },
 ];
 
 const OWNER_DECISIONS = [
@@ -172,6 +246,7 @@ const OWNER_DECISIONS = [
   // tous ; l'incubation (non autorisée) reste inaccessible. Aucune donnée supprimée (bacs à sable conservés, panel).
   { id: 'issue139-creatures-preview-off-2026-12-20', kind: 'previewOff139',
     note: 'Correction du propriétaire du 20/12/2026 (#139) : avant-premières retirées de l\'expérience joueur, compte propriétaire compris ; ciblage privé résiduel refermé, drop réel #153 inchangé, incubation non autorisée' },
+  { id: 'issue157-incubator-referral-test-2026-12-21', kind: 'incubator157' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
 
@@ -191,6 +266,28 @@ const FOUNDING_153 = {
   visuals: { dir: 'art/creatures/lithor', creature: { target: 'creature:lithor', sha: 'f7b646c48b54d846', file: 'creature-f7b646c48b54d846.webp' },
     egg: { target: 'creature:lithor/oeuf', sha: 'b1210bef9741a00b', file: 'oeuf-b1210bef9741a00b.webp' } },
 };
+
+/**
+ * #157 — GO du propriétaire du 21/12/2026 (ticket + complément 11:24) : incubateur constructible par tous dès la maison
+ * niveau 1, récompense de parrainage (1 œuf Taupyre de l'Édition des Parrains pour 5 filleuls distincts à 100 m validés),
+ * œuf expérimental Opalisse attribuable une fois via le panel au compte du propriétaire pour la recette. Visuels IA
+ * (#154 : une image par appel, créature puis œuf) versionnés dans art/creatures/<espèce>/ et importés dans l'atelier.
+ * L'incubation des œufs PUBLICS reste fermée (drapeau `creatures` inchangé) jusqu'à la recette + GO explicite.
+ */
+const INCUBATOR_157 = {
+  id: 'issue157-incubator-referral-test-2026-12-21',
+  note: 'GO du propriétaire du 21/12/2026 (#157) : incubateur ouvert à tous, récompense de parrainage 5 filleuls à 100 m, œuf expérimental de recette (compte propriétaire) ; incubation publique fermée',
+  species: [
+    { speciesId: 'taupyre', visuals: { dir: 'art/creatures/taupyre', creature: { target: 'creature:taupyre', sha: '26d0fcff0b90c3eb', file: 'creature-26d0fcff0b90c3eb.webp' },
+      egg: { target: 'creature:taupyre/oeuf', sha: 'eeee14ca68093c80', file: 'oeuf-eeee14ca68093c80.webp' } } },
+    { speciesId: 'opalisse', visuals: { dir: 'art/creatures/opalisse', creature: { target: 'creature:opalisse', sha: '80a45d778758774b', file: 'creature-80a45d778758774b.webp' },
+      egg: { target: 'creature:opalisse/oeuf', sha: '330cfbe8765fc530', file: 'oeuf-330cfbe8765fc530.webp' } } },
+  ],
+  referralEdition: 'parrains',
+};
+/** Compte autorisé à recevoir l'œuf expérimental (#157 : « compte lody, vérifier identité ») : ID ET pseudo vérifiés. */
+const TEST_ACCOUNT = { id: OWNER_ACCOUNT_ID, username: 'lody' };
+const TEST_EDITION = 'recette';
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
@@ -356,6 +453,13 @@ function init() {
   addCol('creature_cursors', 'mat_id', 'TEXT');
   addCol('creature_cursors', 'last_mat_hand', 'INTEGER');
   addCol('creature_cursors', 'last_mat_valid', 'INTEGER');
+  // #157 (21/12) : œuf/créature expérimental du propriétaire (marqué test) et retrait SANS suppression (recette répétable)
+  addCol('creature_eggs', 'test', 'INTEGER NOT NULL DEFAULT 0');
+  addCol('creature_eggs', 'retired_at', 'TEXT');
+  addCol('creature_eggs', 'retired_by', 'TEXT');
+  addCol('creatures', 'test', 'INTEGER NOT NULL DEFAULT 0');
+  addCol('creatures', 'retired_at', 'TEXT');
+  addCol('creature_incubations', 'retired_at', 'TEXT');
   conn().prepare('INSERT OR IGNORE INTO creature_settings (id, data, updated_by) VALUES (1, ?, ?)').run(JSON.stringify(DEFAULT_SETTINGS), 'réglages initiaux #135');
   const insS = conn().prepare(`INSERT OR IGNORE INTO creature_species (id, status, rarity, icon, color, names, descriptions, def, briefs, updated_by)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'espèce initiale #135')`);
@@ -371,7 +475,9 @@ function init() {
   _applyEditionProposal();
   try { monuments.registerResourceSource('creatures', talentResources); } catch (_) { /* déjà enregistrée */ }
   previews.registerSandboxHook(KEY, { count: uid => _sandboxRows(uid, 'count'), reset: uid => _sandboxRows(uid, 'delete') });
-  try { require('./village').registerKindGate('incubator', uid => realAccess(uid)); } catch (_) { /* village absent (bases de test partielles) */ }
+  // #157 : l'incubateur se construit pour de vrai dès que le bâtiment est ouvert à tous (réglage `building.enabled`, décision
+  // du 21/12) — l'incubation des œufs publics, elle, reste fermée tant que le drapeau `creatures` n'est pas public.
+  try { require('./village').registerKindGate('incubator', uid => settings().building.enabled === true || realAccess(uid)); } catch (_) { /* village absent (bases de test partielles) */ }
   // Texte de l'incubateur du village : « Bientôt. » remplacé une fois, seulement s'il n'a jamais été modifié dans le panel
   try {
     conn().prepare(`UPDATE village_catalog SET descriptions = ?, updated_at = datetime('now'), updated_by = 'texte incubateur #135'
@@ -425,6 +531,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
   const out = [];
   for (const d of list) {
+    if (d.kind === 'incubator157') {
+      try { const r = applyIncubator157(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     if (d.kind === 'founding153') {
       try { const r = applyFoundingOpening(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
@@ -555,6 +666,55 @@ function applyFoundingOpening(d = { id: FOUNDING_153.id }, cfg = FOUNDING_153) {
   });
 }
 
+/**
+ * Applique UNE fois la décision #157. Chaque étape respecte l'existant : visuels importés seulement si la fiche n'en a pas,
+ * fiches publiées seulement depuis le brouillon, édition des Parrains activée seulement depuis le brouillon, réglages
+ * `building.enabled` / `referral.enabled` posés une seule fois (un OFF ultérieur du panel n'est jamais rejoué).
+ * Le drapeau `creatures` (incubation publique) n'est PAS touché.
+ */
+function applyIncubator157(d = { id: INCUBATOR_157.id }, cfg = INCUBATOR_157) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`;
+    const before = settings();
+    const done = { species: {} };
+    for (const sc of cfg.species) {
+      const sp0 = _species(sc.speciesId);
+      if (!sp0) throw new Error(`espèce ${sc.speciesId} absente`);
+      const vis = _importFoundingVisuals({ id: d.id, speciesId: sc.speciesId, visuals: sc.visuals });
+      const sp = _species(sc.speciesId);
+      if (sp.catalogStatus !== 'published') {
+        const provisional = !sp.image || !sp.eggImage;
+        publishSpecies(sp.id, { go: 'GO', note: cfg.note, provisionalVisuals: provisional }, { actor });
+        done.species[sp.id] = { visuals: vis, published: provisional ? 'visuels provisoires' : 'visuels définitifs' };
+      } else done.species[sp.id] = { visuals: vis, published: 'déjà publiée' };
+    }
+    // Paramètres NORMAUX par espèce (proposition inactive) : ajoutés à Lithor s'ils manquent (métadonnée, aucun effet)
+    const li = _species('lithor');
+    const liDef = DEFAULT_SPECIES.find(x => x.id === 'lithor');
+    if (li && !li.incubation && liDef?.incubation) {
+      c.prepare(`UPDATE creature_species SET def = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 'lithor'`).run(JSON.stringify(_speciesDef({ ...li, incubation: liDef.incubation })), actor);
+      done.lithorIncubation = 'paramètres normaux proposés (inactifs)';
+    }
+    const e = _edition(cfg.referralEdition);
+    if (e?.status === 'draft' && _species(e.speciesId)?.catalogStatus === 'published') {
+      saveEdition(e.id, { status: 'active', go: 'GO', note: cfg.note }, { actor });
+      done.referralEdition = 'active';
+    } else done.referralEdition = `inchangée (${e?.status ?? 'absente'})`;
+    const patch = {};
+    if (!before.building.enabled) patch.building = { enabled: true };
+    if (!before.referral.enabled && _edition(cfg.referralEdition)?.status === 'active') patch.referral = { enabled: true, editionId: cfg.referralEdition };
+    if (Object.keys(patch).length) updateSettings({ ...patch, note: cfg.note }, { actor });
+    done.settings = patch;
+    _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_incubator157', JSON.stringify({ building: before.building, referral: before.referral }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
 // ── Réglages, espèces, éditions ─────────────────────────────────────────────────
 
 function settings() {
@@ -563,6 +723,9 @@ function settings() {
   return {
     drop: { ...DEFAULT_SETTINGS.drop, ...(d.drop ?? {}) },
     incubation: { ...DEFAULT_SETTINGS.incubation, ...(d.incubation ?? {}) },
+    building: { ...DEFAULT_SETTINGS.building, ...(d.building ?? {}) },
+    test: { ...DEFAULT_SETTINGS.test, ...(d.test ?? {}) },
+    referral: { ...DEFAULT_SETTINGS.referral, ...(d.referral ?? {}) },
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
 }
@@ -573,7 +736,7 @@ function settings() {
  */
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
-  const next = { drop: { ...before.drop }, incubation: { ...before.incubation } };
+  const next = { drop: { ...before.drop }, incubation: { ...before.incubation }, building: { ...before.building }, test: { ...before.test }, referral: { ...before.referral } };
   const num = (obj, k, src, min, max, { int = true } = {}) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -597,6 +760,34 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       if (!monuments.materials().has(String(inc.fuelItem))) throw new CreatureError(400, 'Combustible : un matériau de l\'inventaire.', 'bad_material');
       next.incubation.fuelItem = String(inc.fuelItem);
     }
+  }
+  // #157 — bâtiment, œuf expérimental et récompense de parrainage
+  const grp = (v, label) => { if (v !== undefined && (!v || typeof v !== 'object' || Array.isArray(v))) throw new CreatureError(400, `${label} : réglages invalides.`, 'bad_setting'); return v; };
+  const bld = grp(input.building, 'Incubateur'), tst = grp(input.test, 'Œuf expérimental'), ref = grp(input.referral, 'Parrainage');
+  if (bld?.enabled !== undefined) next.building.enabled = bld.enabled === true;
+  if (tst) {
+    // Durée de recette 2 à 4 h (demande du propriétaire) ; soin et chaleur raccourcis pour tester les deux pauses
+    num(next.test, 'durationHours', tst, 2, 4, { int: false });
+    num(next.test, 'careIntervalMinutes', tst, 5, 240);
+    num(next.test, 'fuelPerHour', tst, 0.5, 60, { int: false });
+    num(next.test, 'reserveMax', tst, 1, 100);
+    if (tst.careExpired !== undefined) {
+      if (!['slow', 'pause'].includes(tst.careExpired)) throw new CreatureError(400, 'careExpired : slow ou pause.', 'bad_setting');
+      next.test.careExpired = tst.careExpired;
+    }
+    num(next.test, 'slowPct', tst, 0, 100);
+  }
+  if (ref) {
+    num(next.referral, 'referees', ref, 1, 50);
+    num(next.referral, 'depth', ref, 1, 100_000);
+    num(next.referral, 'minManualBlocks', ref, 0, 100_000);
+    num(next.referral, 'minAccountAgeHours', ref, 0, 24 * 30);
+    if (ref.editionId !== undefined) {
+      const e = _edition(ref.editionId);
+      if (!e) throw new CreatureError(400, 'Édition inconnue.', 'bad_edition');
+      next.referral.editionId = e.id;
+    }
+    if (ref.enabled !== undefined) next.referral.enabled = ref.enabled === true;
   }
   if (drp !== undefined) {
     if (!drp || typeof drp !== 'object') throw new CreatureError(400, 'Drop : réglages invalides.', 'bad_setting');
@@ -630,7 +821,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.drop.epoch = (Number(before.drop.epoch) || 0) + 1;   // nouvelle activation : curseurs repartent de zéro (aucun rétro-drop)
   }
   const changes = {};
-  for (const g of ['drop', 'incubation']) for (const k of Object.keys(next[g])) {
+  for (const g of ['drop', 'incubation', 'building', 'test', 'referral']) for (const k of Object.keys(next[g])) {
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (Object.keys(changes).length) {
@@ -643,13 +834,14 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 }
 
 function _speciesDef(s) {
-  return { stats: s.stats, variancePct: s.variancePct, staminaMax: s.staminaMax, skills: s.skills, variants: s.variants, ...(s.talents ? { talents: s.talents } : {}) };
+  return { stats: s.stats, variancePct: s.variancePct, staminaMax: s.staminaMax, skills: s.skills, variants: s.variants, ...(s.talents ? { talents: s.talents } : {}),
+    ...(s.incubation ? { incubation: s.incubation } : {}) };
 }
 function _speciesRow(r) {
   const d = _json(r.def, {});
   return { id: r.id, status: r.status, rarity: r.rarity, icon: r.icon, color: r.color, image: r.image, eggImage: r.egg_image ?? null,
     names: _json(r.names, {}), descriptions: _json(r.descriptions, {}), briefs: _json(r.briefs, {}),
-    stats: d.stats ?? {}, variancePct: d.variancePct ?? 0, staminaMax: d.staminaMax ?? 100, skills: d.skills ?? { active: [], passive: [] }, variants: d.variants ?? [], talents: d.talents ?? null,
+    stats: d.stats ?? {}, variancePct: d.variancePct ?? 0, staminaMax: d.staminaMax ?? 100, skills: d.skills ?? { active: [], passive: [] }, variants: d.variants ?? [], talents: d.talents ?? null, incubation: d.incubation ?? null,
     catalogStatus: r.catalog_status === 'published' ? 'published' : 'draft', published: _json(r.published, null), publishedAt: r.published_at ?? null, publishedBy: r.published_by ?? null,
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
@@ -941,7 +1133,7 @@ function _must(userId) {
  * l'attribution idempotente (ex. « ranking:saison:12:rang:1 »). Synthétique (bac à sable) : numérotation séparée,
  * aucun compteur réel touché. Renvoie l'œuf, ou null si le stock du canal est épuisé.
  */
-function mintEgg({ scope, userId, editionId, channel, provenance = null, mintKey = null, synthetic = false }) {
+function mintEgg({ scope, userId, editionId, channel, provenance = null, mintKey = null, synthetic = false, test = false }) {
   if (!CHANNELS.includes(channel)) throw new CreatureError(400, 'Canal inconnu.', 'bad_channel');
   return db.runTransaction(() => {
     const e = _edition(editionId);
@@ -961,9 +1153,9 @@ function mintEgg({ scope, userId, editionId, channel, provenance = null, mintKey
     const serial = conn().prepare('SELECT COALESCE(MAX(serial), 0) + 1 n FROM creature_eggs WHERE scope = ? AND synthetic = ? AND edition_id = ?').get(scope, synth, e.id).n;
     if (!synth && serial > e.cap) throw new CreatureError(409, 'Plafond global de l\'édition atteint.', 'cap_reached');
     const uuid = crypto.randomUUID();
-    conn().prepare(`INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, mint_key, provenance)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, scope, synth, e.id, e.speciesId, serial, channel, userId, userId, mintKey, provenance ? JSON.stringify(provenance) : null);
-    _opLog(scope, userId, 'found', `mint-${uuid}`, uuid, { editionId: e.id, serial, channel, synthetic: !!synth, provenance });
+    conn().prepare(`INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, mint_key, provenance, test)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, scope, synth, e.id, e.speciesId, serial, channel, userId, userId, mintKey, provenance ? JSON.stringify(provenance) : null, test ? 1 : 0);
+    _opLog(scope, userId, 'found', `mint-${uuid}`, uuid, { editionId: e.id, serial, channel, synthetic: !!synth, ...(test ? { test: true } : {}), provenance });
     return _egg(uuid);
   });
 }
@@ -1028,7 +1220,7 @@ function _egg(uuid) {
   if (!r) return null;
   return { uuid: r.uuid, scope: r.scope, synthetic: !!r.synthetic, editionId: r.edition_id, speciesId: r.species_id, serial: r.serial, channel: r.channel,
     ownerId: r.owner_id, originalOwnerId: r.original_owner_id, status: r.status, provenance: _json(r.provenance, null), foundAt: r.found_at,
-    hatchedAt: r.hatched_at, creatureUuid: r.creature_uuid, seenAt: r.seen_at ?? null };
+    hatchedAt: r.hatched_at, creatureUuid: r.creature_uuid, seenAt: r.seen_at ?? null, test: !!r.test, retiredAt: r.retired_at ?? null };
 }
 
 // ── Drop par le minage validé ──────────────────────────────────────────────────
@@ -1072,8 +1264,8 @@ function dropAudience(userId, s = settings().drop) {
   return s.audience === 'preview' ? realAccess(userId) : _registered(userId);
 }
 function _ownsReal(userId) {
-  return !!conn().prepare("SELECT 1 FROM creature_eggs WHERE scope = 'real' AND owner_id = ? LIMIT 1").get(userId)
-    || !!conn().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? LIMIT 1").get(userId);
+  return !!conn().prepare("SELECT 1 FROM creature_eggs WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL LIMIT 1").get(userId)
+    || !!conn().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL LIMIT 1").get(userId);
 }
 /**
  * Accès à la vue joueur : avant-première (bac à sable ou public, incubation comprise), ou découverte seule (drop réel
@@ -1178,7 +1370,13 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
 // ── Incubation (calcul pur, hors ligne) ────────────────────────────────────────
 
 /** Paramètres figés au démarrage d'une incubation (un réglage changé ensuite ne modifie pas un œuf en cours). */
-function _params(scope, s = settings().incubation) {
+function _params(scope, s = settings().incubation, egg = null) {
+  if (egg?.test) {
+    // #157 — œuf expérimental du propriétaire : réglages de RECETTE (temps réel, jamais accéléré), figés au démarrage
+    const t = settings().test;
+    return { durationMs: Math.round(t.durationHours * HOUR), fuelPerHour: t.fuelPerHour, reserveMax: t.reserveMax, careMs: Math.round(t.careIntervalMinutes * 60_000),
+      careExpired: t.careExpired, slowPct: t.slowPct, fuelItem: s.fuelItem, timeScale: 1, test: true };
+  }
   return { durationMs: Math.round(s.durationHours * HOUR), fuelPerHour: s.fuelPerHour, reserveMax: s.reserveMax, careMs: Math.round(s.careIntervalHours * HOUR),
     careExpired: s.careExpired, slowPct: s.slowPct, fuelItem: s.fuelItem, timeScale: scope === 'sandbox' ? s.sandboxTimeScale : 1 };
 }
@@ -1254,12 +1452,26 @@ function _fuelStock(scope, userId, item) {
   return scope === 'sandbox' ? (previews.stock(KEY, userId).find(r => r.item === item)?.qty ?? 0) : (monuments.stockOf('real', userId)[item] ?? 0);
 }
 
+/**
+ * Portée d'une action sur un œuf (#157) : l'avant-première (drapeau `creatures`) donne sa portée ; sinon, seul l'œuf
+ * EXPÉRIMENTAL réel du joueur (attribué par le panel au compte du propriétaire) peut être incubé. Un œuf public réel sans
+ * incubation ouverte → `incubation_closed` (409, message clair) ; aucun accès du tout → 404 identique.
+ */
+function _scopeFor(userId, eggUuid) {
+  const a = access(userId);
+  if (a) return a.scope;
+  const r = conn().prepare("SELECT test, retired_at FROM creature_eggs WHERE uuid = ? AND owner_id = ? AND scope = 'real'").get(eggUuid, userId);
+  if (r && r.test && !r.retired_at) return 'real';
+  if (r) throw new CreatureError(409, 'L\'incubation des œufs fossilisés ouvre bientôt : garde ton œuf précieusement.', 'incubation_closed');
+  throw new CreatureError(404, 'Fonctionnalité indisponible.', 'preview_off');
+}
+
 function _op(userId, kind, body, fn) {
-  const { scope } = _must(userId);
   const req = String(body?.requestId ?? '');
   if (!REQ_RE.test(req)) throw new CreatureError(400, 'Clé de requête invalide.', 'bad_request_id');
   const eggUuid = String(body?.eggUuid ?? '');
   if (!UUID_RE.test(eggUuid)) throw new CreatureError(400, 'Œuf invalide.', 'bad_egg');
+  const scope = _scopeFor(userId, eggUuid);
   return db.runTransaction(() => {
     const dup = conn().prepare('SELECT * FROM creature_ops WHERE scope = ? AND user_id = ? AND request_id = ?').get(scope, userId, req);
     if (dup) {
@@ -1267,7 +1479,7 @@ function _op(userId, kind, body, fn) {
       return { duplicate: true, sandbox: scope === 'sandbox', kind, result: _json(dup.result, null) };
     }
     const egg = _egg(eggUuid);
-    if (!egg || egg.scope !== scope || egg.ownerId !== userId) throw new CreatureError(404, 'Œuf introuvable.', 'not_found');
+    if (!egg || egg.scope !== scope || egg.ownerId !== userId || egg.retiredAt) throw new CreatureError(404, 'Œuf introuvable.', 'not_found');
     const nowMs = Date.now();
     const { payload, result } = fn({ scope, egg, req, nowMs });
     _opLog(scope, userId, kind, req, eggUuid, payload, result);
@@ -1299,7 +1511,7 @@ function incubate(userId, body = {}) {
       target = incs.find(i => !busy.has(i.id));
       if (!target) throw new CreatureError(409, 'Ton incubateur est déjà occupé.', 'incubator_busy');
     }
-    const p = _params(scope);
+    const p = _params(scope, settings().incubation, egg);
     const id = Number(conn().prepare(`INSERT INTO creature_incubations (scope, user_id, egg_uuid, building_id, started_ms, last_tick_ms, last_care_ms, params)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, egg.uuid, target.id, nowMs, nowMs, nowMs, JSON.stringify(p)).lastInsertRowid);
     conn().prepare("UPDATE creature_eggs SET status = 'incubating' WHERE uuid = ? AND status = 'stored'").run(egg.uuid);
@@ -1377,9 +1589,9 @@ function hatch(userId, body = {}, { rand = Math.random } = {}) {
     const synth = egg.synthetic ? 1 : 0;
     const d = _draw(scope, synth, sp, rand);
     const uuid = crypto.randomUUID();
-    conn().prepare(`INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, scope, synth, egg.uuid, egg.editionId, egg.speciesId, egg.serial, userId, egg.originalOwnerId,
-      d.sex, sp.rarity, d.variant, JSON.stringify(d.stats), JSON.stringify(d.skills), sp.staminaMax, sp.staminaMax);
+    conn().prepare(`INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, scope, synth, egg.uuid, egg.editionId, egg.speciesId, egg.serial, userId, egg.originalOwnerId,
+      d.sex, sp.rarity, d.variant, JSON.stringify(d.stats), JSON.stringify(d.skills), sp.staminaMax, sp.staminaMax, egg.test ? 1 : 0);
     const done = conn().prepare("UPDATE creature_eggs SET status = 'hatched', hatched_at = datetime('now'), creature_uuid = ? WHERE uuid = ? AND status = 'incubating'").run(uuid, egg.uuid);
     if (done.changes !== 1) throw new CreatureError(409, 'Cet œuf a déjà éclos.', 'already_hatched');
     conn().prepare("UPDATE creature_incubations SET status = 'done', progress_ms = ?, fuel_milli = ?, last_tick_ms = ?, finished_ms = ? WHERE id = ?")
@@ -1393,7 +1605,7 @@ function _creature(uuid) {
   if (!r) return null;
   return { uuid: r.uuid, synthetic: !!r.synthetic, eggUuid: r.egg_uuid, editionId: r.edition_id, speciesId: r.species_id, serial: r.serial, sex: r.sex, rarity: r.rarity,
     variant: r.variant, stats: _json(r.birth_stats, {}), skills: _json(r.skills, { active: [], passive: [] }), level: r.level, xp: r.xp, stamina: r.stamina,
-    staminaMax: r.stamina_max, nickname: r.nickname, hatchedAt: r.hatched_at, originalOwnerId: r.original_owner_id };
+    staminaMax: r.stamina_max, nickname: r.nickname, hatchedAt: r.hatched_at, originalOwnerId: r.original_owner_id, test: !!r.test, retiredAt: r.retired_at ?? null };
 }
 
 // ── Vue joueur ──────────────────────────────────────────────────────────────────
@@ -1414,14 +1626,18 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   const s = settings().incubation;
   const drop = settings().drop;
   // Œufs RÉELS toujours listés (découverte sans incubateur) ; en bac à sable, ils s'ajoutent aux œufs de TEST
-  const eggs = conn().prepare(`SELECT uuid FROM creature_eggs WHERE owner_id = ? AND status != 'hatched' AND (scope = ? OR scope = 'real')
+  const eggs = conn().prepare(`SELECT uuid FROM creature_eggs WHERE owner_id = ? AND status != 'hatched' AND (scope = ? OR scope = 'real') AND retired_at IS NULL
     ORDER BY scope = 'real' DESC, found_at, serial`).all(userId, scope).map(r => _egg(r.uuid));
-  const incs = new Map(conn().prepare("SELECT * FROM creature_incubations WHERE scope = ? AND user_id = ? AND status = 'active'").all(scope, userId).map(r => [r.egg_uuid, _incView(_incRow(r), nowMs)]));
+  // #157 — un œuf expérimental réel ouvre l'incubation pour CET œuf seulement (recette du propriétaire)
+  const hasTest = eggs.some(e => e.test && e.scope === 'real');
+  const incScopes = hasTest && scope !== 'real' ? [scope, 'real'] : [scope];
+  const incs = new Map(incScopes.flatMap(sc => conn().prepare("SELECT * FROM creature_incubations WHERE scope = ? AND user_id = ? AND status = 'active'").all(sc, userId))
+    .map(r => [r.egg_uuid, _incView(_incRow(r), nowMs)]));
   const eds = new Map();
   const ed = id => { if (!eds.has(id)) { const e = _edition(id); eds.set(id, e ? { id: e.id, names: e.names, cap: e.cap } : { id, names: {}, cap: null }); } return eds.get(id); };
   const spMap = new Map(species().map(x => [x.id, x]));
   const spView = (id, sc = scope) => _speciesPublic(spMap.get(id), sc) ?? { id, names: {}, rarity: null, icon: '❔' };
-  const crs = conn().prepare(`SELECT uuid, scope FROM creatures WHERE owner_id = ? AND (scope = ? OR scope = 'real') ORDER BY hatched_at DESC, serial`).all(userId, scope)
+  const crs = conn().prepare(`SELECT uuid, scope FROM creatures WHERE owner_id = ? AND (scope = ? OR scope = 'real') AND retired_at IS NULL ORDER BY hatched_at DESC, serial`).all(userId, scope)
     .map(r => ({ ..._creature(r.uuid), scope: r.scope }));
   const skillNames = {}, variantNames = {};
   for (const x of spMap.values()) {
@@ -1429,11 +1645,14 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     for (const v of x.variants ?? []) variantNames[`${x.id}:${v.id}`] = v.names;
   }
   const busy = new Set([...incs.values()].map(i => i.buildingId));
-  const incubators = va.incubation ? _incubators(scope, userId).map(i => ({ ...i, busy: busy.has(i.id) })) : [];
+  const incubators = va.incubation || hasTest ? _incubators(va.incubation ? scope : 'real', userId).map(i => ({ ...i, busy: busy.has(i.id) })) : [];
+  const ts = settings().test;
   const history = conn().prepare('SELECT kind, egg_uuid, payload, result, created_at FROM creature_ops WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 15').all(scope, userId)
     .map(r => ({ kind: r.kind, eggUuid: r.egg_uuid, at: r.created_at, payload: _json(r.payload, null) }));
   return {
     scope, sandbox: scope === 'sandbox', nowMs, incubation: va.incubation,
+    // #157 : bâtiment ouvert à tous, incubation publique fermée (état expliqué au joueur)
+    building: settings().building.enabled === true, publicIncubation: va.incubation && scope === 'real',
     discovery: (() => {
       const de = _edition(drop.editionId);
       const m = drop.materialId ? monuments.materials().get(drop.materialId) : null;
@@ -1445,12 +1664,14 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     })(),
     rules: { durationHours: s.durationHours, fuelItem: s.fuelItem, fuelPerHour: s.fuelPerHour, reserveMax: s.reserveMax, careIntervalHours: s.careIntervalHours,
       careExpired: s.careExpired, slowPct: s.slowPct, timeScale: scope === 'sandbox' ? s.sandboxTimeScale : 1 },
+    testRules: hasTest ? { durationHours: ts.durationHours, fuelItem: s.fuelItem, fuelPerHour: ts.fuelPerHour, reserveMax: ts.reserveMax,
+      careIntervalHours: ts.careIntervalMinutes / 60, careExpired: ts.careExpired, slowPct: ts.slowPct, timeScale: 1 } : null,
     fuelStock: _fuelStock(scope, userId, s.fuelItem),
     incubators,
     eggs: eggs.map(e => ({ uuid: e.uuid, serial: e.serial, synthetic: e.synthetic, real: e.scope === 'real', status: e.status, foundAt: e.foundAt, channel: e.channel, edition: ed(e.editionId),
       species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId, e.scope),
       eggImage: spView(e.speciesId, e.scope).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
-      canIncubate: va.incubation && e.scope === scope, incubation: incs.get(e.uuid) ?? null })),
+      test: !!e.test, canIncubate: (va.incubation && e.scope === scope) || (e.test && e.scope === 'real'), incubation: incs.get(e.uuid) ?? null })),
     creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: spView(c.speciesId, c.scope),
       skills: { active: c.skills.active.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })),
         passive: c.skills.passive.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })) },
@@ -1490,6 +1711,100 @@ function grantTestEgg({ user, editionId, fuel: testFuel = 0 } = {}, { actor = 'a
   });
 }
 
+// ── #157 : œuf expérimental du propriétaire (recette réelle, répétable) ─────────────
+
+/** Compte de recette vérifié (ID ET pseudo) ; null si le compte n'existe pas ou a changé de pseudo. */
+function _testAccount() {
+  const u = db.getUserById(TEST_ACCOUNT.id);
+  return u && String(u.username).toLowerCase() === TEST_ACCOUNT.username ? { id: u.id, username: u.username } : null;
+}
+function _testRows(uid) {
+  const eggs = conn().prepare("SELECT uuid FROM creature_eggs WHERE scope = 'real' AND test = 1 AND owner_id = ? ORDER BY serial").all(uid).map(r => _egg(r.uuid));
+  const crs = conn().prepare("SELECT uuid FROM creatures WHERE scope = 'real' AND test = 1 AND owner_id = ? ORDER BY serial").all(uid).map(r => _creature(r.uuid));
+  return { eggs, creatures: crs, active: eggs.find(e => !e.retiredAt) ?? null, activeCreature: crs.find(x => !x.retiredAt) ?? null };
+}
+
+/**
+ * Attribue l'œuf EXPÉRIMENTAL (espèce de recette, édition `recette`, aucune source publique) au seul compte du propriétaire.
+ * Réel (vrai incubateur du village, vrai charbon de l'inventaire, temps réel) mais marqué test : synthétique (numérotation
+ * séparée, aucun quota ni plafond d'édition consommé — Lithor intact), sans effet sur le classement ni bonus, non échangeable.
+ * Source désactivée après attribution : un second œuf n'est possible qu'après une remise à zéro ciblée ET une confirmation
+ * explicite (« REATTRIBUER »). Double clic : même numéro d'essai → même œuf (clé d'émission idempotente).
+ */
+function grantOwnerTestEgg({ username, confirm, attempt } = {}, { actor = 'admin' } = {}) {
+  const acc = _testAccount();
+  if (!acc) throw new CreatureError(409, `Compte de recette introuvable (ID ${TEST_ACCOUNT.id}, pseudo « ${TEST_ACCOUNT.username} ») : rien n'est attribué.`, 'test_account');
+  if (String(username ?? '').trim().toLowerCase() !== acc.username.toLowerCase()) {
+    throw new CreatureError(400, `Identité : tape le pseudo du compte de recette (« ${acc.username} », ID ${acc.id}).`, 'identity');
+  }
+  if (!_edition(TEST_EDITION)) throw new CreatureError(500, 'Édition de recette absente.', 'bad_edition');
+  return db.runTransaction(() => {
+    const t = _testRows(acc.id);
+    const n = t.eggs.length + 1;
+    // Double clic / renvoi : le même essai (numéro attendu par le panel) rend l'œuf déjà attribué, sans en créer un autre
+    if (attempt !== undefined && attempt !== null && Number(attempt) === t.eggs.length - 1 && t.active) return { egg: t.active, user: acc, duplicate: true };
+    if (t.active || t.activeCreature) throw new CreatureError(409, 'Un œuf ou une créature de recette est déjà en jeu : remets d\'abord le cycle de recette à zéro.', 'test_active');
+    const want = n === 1 ? 'GO' : 'REATTRIBUER';
+    if (confirm !== want) throw new CreatureError(400, n === 1 ? 'Attribution : tape « GO ».' : 'Réattribution : tape « REATTRIBUER » (confirmation explicite).', 'confirm_required');
+    const egg = mintEgg({ scope: 'real', userId: acc.id, editionId: TEST_EDITION, channel: 'admin', synthetic: true, test: true, mintKey: `test157:${acc.id}:${n}`,
+      provenance: { source: 'admin_test_157', test: true, attempt: n, actor } });
+    _audit('owner_test_egg', { userId: acc.id, uuid: egg.uuid, serial: egg.serial, attempt: n, params: settings().test }, actor);
+    return { egg, user: acc, duplicate: false };
+  });
+}
+
+/**
+ * Remise à zéro CIBLÉE du cycle de recette (« RESET ») : l'œuf / la créature EXPÉRIMENTAUX du compte de recette sont retirés
+ * de la vue (horodatage `retired_at`, jamais supprimés), l'incubation en cours est close (l'incubateur est libéré) et le
+ * charbon encore en réserve (non brûlé) est rendu à l'inventaire. Rien d'autre n'est touché (Lithor, autres œufs, stocks).
+ */
+function resetOwnerTest({ confirm } = {}, { actor = 'admin' } = {}) {
+  if (confirm !== 'RESET') throw new CreatureError(400, 'Remise à zéro : tape « RESET ».', 'confirm_required');
+  const acc = _testAccount();
+  if (!acc) throw new CreatureError(409, 'Compte de recette introuvable.', 'test_account');
+  return db.runTransaction(() => {
+    const t = _testRows(acc.id);
+    const nowMs = Date.now();
+    const out = { eggs: [], creatures: [], refundedFuel: 0 };
+    for (const e of t.eggs.filter(x => !x.retiredAt)) {
+      const inc = _activeInc(e.uuid);
+      if (inc) {
+        const st = advance(inc, inc.params, nowMs);
+        const back = Math.floor(st.fuelMilli / 1000);
+        conn().prepare("UPDATE creature_incubations SET status = 'done', progress_ms = ?, fuel_milli = ?, last_tick_ms = ?, finished_ms = ?, retired_at = datetime('now') WHERE id = ?")
+          .run(st.progressMs, st.fuelMilli - back * 1000, st.lastTickMs, nowMs, inc.id);
+        if (back > 0) { monuments.adjustStock('real', acc.id, inc.params.fuelItem, back, { kind: 'incubator', ref: `reset157:${e.uuid}` }); out.refundedFuel += back; }
+      }
+      conn().prepare("UPDATE creature_eggs SET retired_at = datetime('now'), retired_by = ? WHERE uuid = ? AND test = 1 AND retired_at IS NULL").run(actor, e.uuid);
+      out.eggs.push(e.uuid);
+    }
+    for (const c of t.creatures.filter(x => !x.retiredAt)) {
+      conn().prepare("UPDATE creatures SET retired_at = datetime('now') WHERE uuid = ? AND test = 1 AND retired_at IS NULL").run(c.uuid);
+      out.creatures.push(c.uuid);
+    }
+    _opLog('real', acc.id, 'test_reset', `reset157-${nowMs}`, out.eggs[0] ?? null, out);
+    _audit('owner_test_reset', { userId: acc.id, ...out }, actor);
+    return { ...out, user: acc };
+  });
+}
+
+/** État de la recette pour le panel : compte vérifié, œuf/créature en jeu, incubation à l'instant, historique des essais. */
+function ownerTestView({ nowMs = Date.now() } = {}) {
+  const acc = _testAccount();
+  const st = settings();
+  if (!acc) return { account: null, expected: TEST_ACCOUNT, params: st.test };
+  const t = _testRows(acc.id);
+  const inc = t.active ? (r => (r ? _incView(_incRow(r), nowMs) : null))(conn().prepare("SELECT * FROM creature_incubations WHERE egg_uuid = ? AND status = 'active'").get(t.active.uuid)) : null;
+  const hasIncubator = _incubators('real', acc.id).length > 0;
+  const log = conn().prepare(`SELECT kind, egg_uuid, payload, created_at FROM creature_ops WHERE scope = 'real' AND user_id = ? AND (kind = 'test_reset' OR egg_uuid IN
+      (SELECT uuid FROM creature_eggs WHERE test = 1 AND owner_id = ?)) ORDER BY id DESC LIMIT 30`).all(acc.id, acc.id)
+    .map(r => ({ kind: r.kind, eggUuid: r.egg_uuid, at: r.created_at, payload: _json(r.payload, null) }));
+  return { account: acc, params: st.test, hasIncubator, attempts: t.eggs.length, nextConfirm: t.eggs.length ? 'REATTRIBUER' : 'GO',
+    active: t.active ? { uuid: t.active.uuid, serial: t.active.serial, status: t.active.status, foundAt: t.active.foundAt } : null,
+    incubation: inc, creature: t.activeCreature ? { uuid: t.activeCreature.uuid, sex: t.activeCreature.sex, variant: t.activeCreature.variant, hatchedAt: t.activeCreature.hatchedAt } : null,
+    retired: { eggs: t.eggs.filter(e => e.retiredAt).length, creatures: t.creatures.filter(x => x.retiredAt).length }, log };
+}
+
 function stats() {
   const c = conn();
   const q = (sql, ...a) => c.prepare(sql).get(...a).n;
@@ -1526,7 +1841,10 @@ function adminView() {
       }
     }
   } catch (_) { /* atelier absent (tests isolés) */ }
+  let referralEggs = null;
+  try { referralEggs = require('./referralEgg').adminSummary(); } catch (_) { referralEggs = null; }
   return { feature: pv.mode, privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
+    ownerTest: ownerTestView(), referralEggs,
     channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, stats: stats(), recent, audit, studio, visuals,
     materials: [...monuments.materials().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id })) };
 }
@@ -1537,4 +1855,5 @@ module.exports = {
   init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
   viewAccess, dropAudience, eligibleBlocks, markSeen, AUDIENCES,
   mintEgg, claimVipEgg, processSave, advance, incubate, fuel, care, hatch, playerView, grantTestEgg, stats, adminView,
+  INCUBATOR_157, TEST_ACCOUNT, TEST_EDITION, applyIncubator157, grantOwnerTestEgg, resetOwnerTest, ownerTestView,
 };
