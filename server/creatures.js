@@ -1675,10 +1675,19 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: spView(c.speciesId, c.scope),
       skills: { active: c.skills.active.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })),
         passive: c.skills.passive.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })) },
-      variantNames: variantNames[`${c.speciesId}:${c.variant}`] ?? { fr: c.variant } })),
+      variantNames: variantNames[`${c.speciesId}:${c.variant}`] ?? { fr: c.variant },
+      // #158 — exploration (null tant qu'elle ne concerne pas cette créature : recette fermée, ou créature publique)
+      exploration: _exploreState(c, userId, nowMs) })),
+    exploreItems: crs.length ? _exploreItems() : null,
     history,
   };
 }
+
+function _exploreState(c, userId, nowMs) {
+  if (c.scope !== 'real') return null;
+  try { return require('./creatureExplore').creatureState(c, userId, { nowMs }); } catch (_) { return null; }
+}
+function _exploreItems() { try { return require('./creatureExplore').itemInfo(); } catch (_) { return null; } }
 
 /** Fenêtre de découverte d'un œuf réel vue par le joueur (présentée au chargement suivant tant qu'elle ne l'est pas). */
 function markSeen(userId, body = {}) {
@@ -1780,6 +1789,8 @@ function resetOwnerTest({ confirm } = {}, { actor = 'admin' } = {}) {
     }
     for (const c of t.creatures.filter(x => !x.retiredAt)) {
       conn().prepare("UPDATE creatures SET retired_at = datetime('now') WHERE uuid = ? AND test = 1 AND retired_at IS NULL").run(c.uuid);
+      // #158 : une exploration en cours de la créature retirée est annulée sans butin (rien n'est supprimé)
+      try { out.explorations = (out.explorations ?? 0) + require('./creatureExplore').retireForCreature(c.uuid, actor); } catch (_) { /* module absent */ }
       out.creatures.push(c.uuid);
     }
     _opLog('real', acc.id, 'test_reset', `reset157-${nowMs}`, out.eggs[0] ?? null, out);
@@ -1843,8 +1854,10 @@ function adminView() {
   } catch (_) { /* atelier absent (tests isolés) */ }
   let referralEggs = null;
   try { referralEggs = require('./referralEgg').adminSummary(); } catch (_) { referralEggs = null; }
+  let exploration = null;
+  try { exploration = require('./creatureExplore').adminView(); } catch (_) { exploration = null; }
   return { feature: pv.mode, privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
-    ownerTest: ownerTestView(), referralEggs,
+    ownerTest: ownerTestView(), referralEggs, exploration,
     channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, stats: stats(), recent, audit, studio, visuals,
     materials: [...monuments.materials().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id })) };
 }

@@ -1,0 +1,467 @@
+'use strict';
+/**
+ * creatureExplore.js — Exploration des créatures écloses (#158, préparation pour la recette du propriétaire).
+ *
+ * GO de préparation du propriétaire du 21/12/2026 (ticket #158, dépendance #157) :
+ *   - une créature éclose part explorer une ZONE pendant une durée configurable (30 min pour la recette), calculée par le
+ *     serveur (hors ligne compris) : départ → exploration → retour → butin à récupérer ;
+ *   - butin = MATÉRIAUX seulement (bois — ressource non minière — et pierre / charbon selon la zone), quantités modestes et
+ *     réglables ; jamais de pièces, de rang, d'œuf ni de gemme ;
+ *   - stamina réglable : coût au départ, récupération lente à la maison, AUCUNE pénalité d'absence (rien ne baisse quand le
+ *     joueur ne vient pas) ;
+ *   - une seule exploration à la fois par créature (index unique), départ et récupération atomiques et idempotents (clé de
+ *     requête, journal `creature_ops` en ajout seul) : aucun double butin après F5, double clic ou second appareil ;
+ *   - recette répétable : remise à zéro ciblée depuis le panel (rien n'est supprimé) ;
+ *   - BUTIN DE RECETTE ISOLÉ : une créature de recette (marquée test, #157) rapporte un butin inscrit dans un registre à part
+ *     (`creature_explore_loot`, test = 1) — JAMAIS crédité dans l'inventaire réel (ni revente, ni monuments, ni village) :
+ *     aucun effet économique, l'inventaire réel est préservé ;
+ *   - ACTIVATION : l'exploration de recette reste FERMÉE (réglage `test.enabled` OFF) tant que le propriétaire n'a pas confirmé
+ *     l'éclosion (#157) ; l'ouvrir exige « GO » + une note dans le panel. L'exploration PUBLIQUE n'existe pas encore : aucune
+ *     créature non-recette ne peut partir (décision séparée du propriétaire après la recette).
+ */
+
+const crypto   = require('crypto');
+const db       = require('./db');
+const monuments = require('./monuments');
+
+const conn = () => db.getDb();
+const HOUR = 3_600_000, MIN = 60_000;
+const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const ZONE_RE = /^[a-z][a-z0-9_]{1,31}$/;
+const LANGS = ['fr', 'en', 'nl', 'es'];
+const N = (fr, en, nl, es) => ({ fr, en, nl, es });
+// Phases visibles (fraction du trajet écoulée) : départ 0–10 %, exploration 10–90 %, retour 90–100 %, puis « rentrée ».
+const PHASE_DEPART = 0.1, PHASE_RETURN = 0.9;
+
+class ExploreError extends Error {
+  constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
+}
+
+/** Ressource NON minière apportée par l'exploration (catalogue commun des ressources #136/#142, source « exploration »). */
+const WOOD = { id: 'bois', icon: '🪵', rarity: 'commun', color: '#9a6b3f', category: 'resource',
+  names: N('Bois', 'Wood', 'Hout', 'Madera'),
+  descriptions: N('Bûches rapportées de la lisière des bois par tes créatures.', 'Logs brought back from the woodland edge by your creatures.',
+    'Houtblokken die je wezens van de bosrand meebrengen.', 'Troncos que tus criaturas traen del linde del bosque.') };
+
+/**
+ * Zones proposées (barème raisonnable et réversible, #139) — quantités par exploration, tirées au départ (uniforme entier
+ * min–max, inclus). Ordre de grandeur : une exploration de 30 min ≈ ce que rapportent quelques minutes de minage à la main ;
+ * le butin de recette n'est de toute façon jamais crédité.
+ */
+const DEFAULT_ZONES = [
+  { id: 'lisiere', status: 'active', order: 1, icon: '🌲', image: '/assets/creatures/zones/v1/lisiere-640.webp', thumb: '/assets/creatures/zones/v1/lisiere-320.webp',
+    names: N('Lisière des bois', 'Woodland edge', 'Bosrand', 'Linde del bosque'),
+    descriptions: N('Des sous-bois calmes où ramasser du bois mort et quelques pierres.', 'Quiet undergrowth to gather dead wood and a few stones.',
+      'Rustig kreupelhout om dood hout en wat stenen te verzamelen.', 'Sotobosque tranquilo para recoger leña y algunas piedras.'),
+    rewards: [{ item: 'bois', min: 3, max: 6 }, { item: 'pierre', min: 0, max: 2 }] },
+  { id: 'carriere', status: 'active', order: 2, icon: '⛰️', image: '/assets/creatures/zones/v1/carriere-640.webp', thumb: '/assets/creatures/zones/v1/carriere-320.webp',
+    names: N('Vieille carrière', 'Old quarry', 'Oude groeve', 'Vieja cantera'),
+    descriptions: N('Une carrière abandonnée : pierre taillée et quelques morceaux de charbon.', 'An abandoned quarry: cut stone and a few lumps of coal.',
+      'Een verlaten groeve: gehouwen steen en wat brokken steenkool.', 'Una cantera abandonada: piedra tallada y algunos trozos de carbón.'),
+    rewards: [{ item: 'pierre', min: 4, max: 8 }, { item: 'charbon', min: 1, max: 3 }] },
+];
+
+/**
+ * Réglages. `test` : recette du propriétaire (créature de recette #157) — durée 30 min, coût 30 stamina sur 100, récupération
+ * 60 / h (≈ 30 min de repos pour repartir : recette répétable dans la soirée). `normal` : PROPOSITION inactive pour
+ * l'exploration publique future (4 h, 40 stamina, 10 / h ≈ 4 h de repos) — non branchée tant que le propriétaire n'a pas
+ * décidé l'ouverture publique après la recette.
+ */
+const DEFAULT_SETTINGS = {
+  test: { enabled: false, durationMinutes: 30, staminaCost: 30, staminaRegenPerHour: 60 },
+  normal: { durationMinutes: 240, staminaCost: 40, staminaRegenPerHour: 10 },
+  zones: DEFAULT_ZONES,
+};
+
+// ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
+
+function init() {
+  conn().exec(`
+    CREATE TABLE IF NOT EXISTS creature_explore_settings (
+      id         INTEGER PRIMARY KEY CHECK (id = 1),
+      data       TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS creature_explorations (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      uuid          TEXT    NOT NULL UNIQUE,
+      user_id       INTEGER NOT NULL,
+      creature_uuid TEXT    NOT NULL,
+      test          INTEGER NOT NULL DEFAULT 0,
+      zone_id       TEXT    NOT NULL,
+      status        TEXT    NOT NULL DEFAULT 'away' CHECK (status IN ('away', 'claimed', 'cancelled')),
+      started_ms    INTEGER NOT NULL,
+      ends_ms       INTEGER NOT NULL,
+      stamina_cost  INTEGER NOT NULL,
+      loot          TEXT    NOT NULL,
+      params        TEXT    NOT NULL,
+      claimed_ms    INTEGER,
+      cancelled_by  TEXT,
+      created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_creature_expl_one ON creature_explorations (creature_uuid) WHERE status = 'away';
+    CREATE INDEX IF NOT EXISTS idx_creature_expl_user ON creature_explorations (user_id, id);
+    CREATE TRIGGER IF NOT EXISTS trg_creature_expl_no_delete BEFORE DELETE ON creature_explorations
+      BEGIN SELECT RAISE(ABORT, 'Explorations en ajout seul (#158)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_creature_expl_frozen BEFORE UPDATE OF uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params ON creature_explorations
+      BEGIN SELECT RAISE(ABORT, 'Exploration figée au départ (#158)'); END;
+    CREATE TABLE IF NOT EXISTS creature_explore_loot (
+      id             INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id        INTEGER NOT NULL,
+      exploration_id INTEGER NOT NULL,
+      item           TEXT    NOT NULL,
+      qty            INTEGER NOT NULL CHECK (qty > 0),
+      test           INTEGER NOT NULL,
+      credited       INTEGER NOT NULL DEFAULT 0,
+      created_at     TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_creature_expl_loot ON creature_explore_loot (exploration_id, item);
+    CREATE TRIGGER IF NOT EXISTS trg_creature_expl_loot_no_update BEFORE UPDATE ON creature_explore_loot
+      BEGIN SELECT RAISE(ABORT, 'Butin d''exploration en ajout seul (#158)'); END;
+    CREATE TRIGGER IF NOT EXISTS trg_creature_expl_loot_no_delete BEFORE DELETE ON creature_explore_loot
+      BEGIN SELECT RAISE(ABORT, 'Butin d''exploration en ajout seul (#158)'); END;
+  `);
+  // Stamina : instant à partir duquel la récupération court (ajout de colonne, idempotent ; null = « maintenant »)
+  if (!conn().prepare('PRAGMA table_info(creatures)').all().some(c => c.name === 'stamina_ms')) conn().exec('ALTER TABLE creatures ADD COLUMN stamina_ms INTEGER');
+  conn().prepare('INSERT OR IGNORE INTO creature_explore_settings (id, data, updated_by) VALUES (1, ?, ?)').run(JSON.stringify(DEFAULT_SETTINGS), 'réglages initiaux #158');
+  try { monuments.registerResourceSource('exploration', () => [WOOD]); } catch (_) { /* déjà enregistrée */ }
+}
+
+const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
+function _audit(action, details, actor) {
+  try { conn().prepare('INSERT INTO creature_audit (action, details, actor) VALUES (?, ?, ?)').run(action, details == null ? null : JSON.stringify(details), actor ?? null); }
+  catch (_) { /* table du module créatures absente (bases de test partielles) */ }
+}
+
+// ── Réglages ───────────────────────────────────────────────────────────────────
+
+function settings() {
+  const r = conn().prepare('SELECT * FROM creature_explore_settings WHERE id = 1').get();
+  const d = _json(r?.data, {});
+  return {
+    test: { ...DEFAULT_SETTINGS.test, ...(d.test ?? {}) },
+    normal: { ...DEFAULT_SETTINGS.normal, ...(d.normal ?? {}) },
+    zones: Array.isArray(d.zones) && d.zones.length ? d.zones : DEFAULT_ZONES,
+    updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
+  };
+}
+
+/** Objets que l'exploration peut rapporter : matériaux de minage publiés + ressources enregistrées (bois). */
+const _knownItem = id => { try { return monuments.resources().has(id); } catch (_) { return false; } };
+
+function _checkZones(list, old) {
+  if (!Array.isArray(list) || !list.length || list.length > 12) throw new ExploreError(400, 'Zones : 1 à 12 zones.', 'bad_zones');
+  const seen = new Set();
+  return list.map(z => {
+    if (!z || typeof z !== 'object') throw new ExploreError(400, 'Zone invalide.', 'bad_zones');
+    const id = String(z.id ?? '');
+    if (!ZONE_RE.test(id) || seen.has(id)) throw new ExploreError(400, `Zone : identifiant invalide ou en double (${id}).`, 'bad_zones');
+    seen.add(id);
+    const prev = old.find(x => x.id === id) ?? {};
+    const names = {}, descriptions = {};
+    for (const l of LANGS) {
+      const n = String(z.names?.[l] ?? prev.names?.[l] ?? '').trim(), d = String(z.descriptions?.[l] ?? prev.descriptions?.[l] ?? '').trim();
+      if (n.length > 40 || d.length > 200) throw new ExploreError(400, `Zone ${id} : texte ${l} trop long.`, 'bad_text');
+      if (n) names[l] = n; if (d) descriptions[l] = d;
+    }
+    if (!names.fr) throw new ExploreError(400, `Zone ${id} : nom français obligatoire.`, 'bad_text');
+    const status = z.status ?? prev.status ?? 'active';
+    if (!['active', 'hidden'].includes(status)) throw new ExploreError(400, `Zone ${id} : statut active ou hidden.`, 'bad_zones');
+    const rewards = Array.isArray(z.rewards) ? z.rewards : prev.rewards ?? [];
+    if (!rewards.length || rewards.length > 4) throw new ExploreError(400, `Zone ${id} : 1 à 4 récompenses.`, 'bad_rewards');
+    const items = new Set();
+    const rw = rewards.map(r => {
+      const item = String(r?.item ?? '');
+      if (!_knownItem(item) || items.has(item)) throw new ExploreError(400, `Zone ${id} : matériau inconnu ou en double (${item}).`, 'bad_material');
+      items.add(item);
+      const min = Number(r.min), max = Number(r.max);
+      // Quantités MODESTES (ticket) : 0 à 50 par exploration, jamais de pièces / gemmes / œufs (seuls des matériaux sont acceptés)
+      if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min < 0 || max > 50 || min > max) throw new ExploreError(400, `Zone ${id} : quantités entières 0 ≤ min ≤ max ≤ 50 (${item}).`, 'bad_rewards');
+      return { item, min, max };
+    });
+    if (!rw.some(r => r.max > 0)) throw new ExploreError(400, `Zone ${id} : au moins une récompense > 0.`, 'bad_rewards');
+    const order = Number.isSafeInteger(Number(z.order ?? prev.order)) ? Number(z.order ?? prev.order) : 99;
+    const icon = String(z.icon ?? prev.icon ?? '🧭').slice(0, 8);
+    const img = v => (v == null || v === '' ? null : /^\/(assets|media)\/[A-Za-z0-9/_.-]{1,160}$/.test(String(v)) ? String(v) : (() => { throw new ExploreError(400, `Zone ${id} : image locale (/assets/… ou /media/…).`, 'bad_image'); })());
+    return { id, status, order, icon, image: img(z.image !== undefined ? z.image : prev.image), thumb: img(z.thumb !== undefined ? z.thumb : prev.thumb), names, descriptions, rewards: rw };
+  }).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+}
+
+/**
+ * Réglages du panel. Ouvrir l'exploration de RECETTE exige « GO » + une note (confirmation de l'éclosion par le propriétaire,
+ * ticket #158 : « ne pas activer exploration même test avant GO éclosion »). Une exploration en cours garde ses paramètres
+ * (figés au départ).
+ */
+function updateSettings(input = {}, { actor = 'admin' } = {}) {
+  const before = settings();
+  const next = { test: { ...before.test }, normal: { ...before.normal }, zones: before.zones };
+  const num = (obj, k, src, min, max) => {
+    if (src?.[k] === undefined) return;
+    const v = Number(src[k]);
+    if (!Number.isSafeInteger(v) || v < min || v > max) throw new ExploreError(400, `${k} : entier entre ${min} et ${max}.`, 'bad_setting');
+    obj[k] = v;
+  };
+  const grp = (v, label) => { if (v !== undefined && (!v || typeof v !== 'object' || Array.isArray(v))) throw new ExploreError(400, `${label} : réglages invalides.`, 'bad_setting'); return v; };
+  const t = grp(input.test, 'Recette'), n = grp(input.normal, 'Barème normal');
+  if (t) {
+    num(next.test, 'durationMinutes', t, 1, 24 * 60);
+    num(next.test, 'staminaCost', t, 0, 1000);
+    num(next.test, 'staminaRegenPerHour', t, 1, 10_000);
+    if (t.enabled !== undefined) next.test.enabled = t.enabled === true;
+  }
+  if (n) {
+    num(next.normal, 'durationMinutes', n, 5, 7 * 24 * 60);
+    num(next.normal, 'staminaCost', n, 0, 1000);
+    num(next.normal, 'staminaRegenPerHour', n, 1, 10_000);
+  }
+  if (input.zones !== undefined) next.zones = _checkZones(input.zones, before.zones);
+  const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (next.test.enabled && !before.test.enabled) {
+    if (input.go !== 'GO') throw new ExploreError(400, 'Exploration de recette : tape « GO » (après la confirmation de l\'éclosion par le propriétaire).', 'go_required');
+    if (note.length < 3) throw new ExploreError(400, 'Exploration de recette : note obligatoire (référence de la confirmation du propriétaire).', 'note_required');
+  }
+  const changes = {};
+  for (const g of ['test', 'normal']) for (const k of Object.keys(next[g])) {
+    if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
+  }
+  if (JSON.stringify(next.zones) !== JSON.stringify(before.zones)) changes.zones = { from: before.zones.map(z => z.id), to: next.zones.map(z => ({ id: z.id, status: z.status, rewards: z.rewards })) };
+  if (Object.keys(changes).length) {
+    db.runTransaction(() => {
+      conn().prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify(next), actor);
+      _audit('explore_settings', { ...changes, ...(note ? { note } : {}) }, actor);
+    });
+  }
+  return { changed: Object.keys(changes).length > 0, changes };
+}
+
+// ── Stamina (calcul pur) ───────────────────────────────────────────────────────
+
+/**
+ * Stamina effective à `nowMs` : la valeur stockée + la récupération depuis `staminaMs` (jamais avant : pendant une
+ * exploration, `staminaMs` = heure du retour), plafonnée au maximum. Aucune baisse avec le temps : l'absence du joueur ne
+ * coûte rien. Rend aussi l'instant d'ancrage pour ne perdre aucune fraction de récupération.
+ */
+function staminaAt({ stamina, staminaMax, staminaMs }, regenPerHour, nowMs) {
+  const max = Math.max(0, Number(staminaMax) || 0);
+  const cur = Math.max(0, Math.min(max, Number(stamina) || 0));
+  const from = staminaMs == null ? nowMs : Number(staminaMs);
+  if (cur >= max || !(regenPerHour > 0) || nowMs <= from) return { value: cur, anchorMs: cur >= max ? Math.max(nowMs, from) : from, fullInMs: cur >= max ? 0 : Math.ceil(((max - cur) / Math.max(1e-9, regenPerHour)) * HOUR) + Math.max(0, from - nowMs) };
+  const msPer = HOUR / regenPerHour;
+  const gained = Math.floor((nowMs - from) / msPer);
+  const value = Math.min(max, cur + gained);
+  const anchorMs = value >= max ? nowMs : from + gained * msPer;
+  return { value, anchorMs, fullInMs: value >= max ? 0 : Math.ceil((max - value) * msPer - (nowMs - anchorMs)) };
+}
+
+// ── Accès ──────────────────────────────────────────────────────────────────────
+
+function _creatureRow(uuid) {
+  return conn().prepare('SELECT uuid, scope, owner_id, egg_uuid, test, retired_at, stamina, stamina_max, stamina_ms, species_id FROM creatures WHERE uuid = ?').get(uuid);
+}
+/**
+ * Mode d'exploration d'une créature : 'test' (créature de recette, recette ouverte), sinon null avec la raison.
+ * L'exploration publique n'est pas branchée (décision du propriétaire après la recette).
+ */
+function _mode(row, s = settings()) {
+  if (!row || row.scope !== 'real' || row.retired_at) return { mode: null, reason: 'not_found' };
+  if (row.test) return s.test.enabled ? { mode: 'test', params: s.test } : { mode: null, reason: 'explore_closed' };
+  return { mode: null, reason: 'explore_soon' };
+}
+
+function _zone(id, s = settings()) { return s.zones.find(z => z.id === id && z.status === 'active') ?? null; }
+
+function _phase(e, nowMs) {
+  if (e.status !== 'away') return e.status;
+  if (nowMs >= e.ends_ms) return 'back';
+  const f = (nowMs - e.started_ms) / Math.max(1, e.ends_ms - e.started_ms);
+  return f < PHASE_DEPART ? 'depart' : f < PHASE_RETURN ? 'explore' : 'return';
+}
+
+function _rand(n) { return crypto.randomInt(0, n); }
+function rollLoot(zone, rand = _rand) {
+  const out = {};
+  for (const r of zone.rewards) {
+    const q = r.min + rand(r.max - r.min + 1);
+    if (q > 0) out[r.item] = q;
+  }
+  return out;
+}
+
+// ── Opérations joueur (atomiques, idempotentes) ────────────────────────────────
+
+function _op(userId, kind, body, fn) {
+  const req = String(body?.requestId ?? '');
+  if (!REQ_RE.test(req)) throw new ExploreError(400, 'Clé de requête invalide.', 'bad_request_id');
+  const cu = String(body?.creatureUuid ?? '');
+  if (!UUID_RE.test(cu)) throw new ExploreError(400, 'Créature invalide.', 'bad_creature');
+  return db.runTransaction(() => {
+    const row = _creatureRow(cu);
+    if (!row || row.owner_id !== userId || row.scope !== 'real' || row.retired_at) throw new ExploreError(404, 'Créature introuvable.', 'not_found');
+    // Même clé déjà traitée (F5, renvoi après coupure, second appareil) : même réponse, rien n'est rejoué
+    const dup = conn().prepare("SELECT kind, egg_uuid, result FROM creature_ops WHERE scope = 'real' AND user_id = ? AND request_id = ?").get(userId, req);
+    if (dup) {
+      if (dup.kind !== kind || dup.egg_uuid !== row.egg_uuid) throw new ExploreError(409, 'Clé de requête déjà utilisée pour une autre action.', 'request_reused');
+      return { duplicate: true, kind, result: _json(dup.result, null) };
+    }
+    const nowMs = Date.now();
+    const { payload, result } = fn({ row, nowMs, req });
+    conn().prepare('INSERT INTO creature_ops (scope, user_id, kind, request_id, egg_uuid, payload, result) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run('real', userId, kind, req, row.egg_uuid, JSON.stringify({ creature: row.uuid, ...payload }), JSON.stringify(result));
+    try { db.logUserEvent(userId, `creature_${kind}`, { creature: row.uuid, ...payload }); } catch (_) { /* journal joueur facultatif */ }
+    return { duplicate: false, kind, result };
+  });
+}
+
+/** Envoie la créature explorer une zone : stamina débitée, butin tiré et FIGÉ au départ (caché jusqu'au retour). */
+function depart(userId, body = {}, { rand = _rand } = {}) {
+  return _op(userId, 'explore', body, ({ row, nowMs }) => {
+    const s = settings();
+    const m = _mode(row, s);
+    if (!m.mode) throw new ExploreError(409, m.reason === 'explore_closed' ? 'L\'exploration de recette n\'est pas encore ouverte.' : 'Les explorations arrivent bientôt.', m.reason);
+    const zone = _zone(String(body.zoneId ?? ''), s);
+    if (!zone) throw new ExploreError(404, 'Zone inconnue.', 'bad_zone');
+    if (conn().prepare("SELECT 1 FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid)) throw new ExploreError(409, 'Cette créature est déjà en exploration.', 'already_away');
+    const p = m.params;
+    const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, p.staminaRegenPerHour, nowMs);
+    if (st.value < p.staminaCost) throw new ExploreError(409, 'Ta créature est trop fatiguée : laisse-la se reposer.', 'tired', { stamina: st.value, need: p.staminaCost, readyInMs: Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) });
+    const durationMs = Math.round(p.durationMinutes * MIN);
+    const endsMs = nowMs + durationMs;
+    const loot = rollLoot(zone, rand);
+    const uuid = crypto.randomUUID();
+    const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour, rewards: zone.rewards };
+    const id = Number(conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, userId, row.uuid, row.test ? 1 : 0, zone.id, nowMs, endsMs, p.staminaCost, JSON.stringify(loot), JSON.stringify(params)).lastInsertRowid);
+    // Stamina : valeur après le coût, récupération seulement à partir du retour
+    conn().prepare('UPDATE creatures SET stamina = ?, stamina_ms = ? WHERE uuid = ?').run(st.value - p.staminaCost, endsMs, row.uuid);
+    return { payload: { exploration: uuid, zone: zone.id, mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaBefore: st.value },
+      result: { exploration: uuid, id, endsAt: new Date(endsMs).toISOString() } };
+  });
+}
+
+/**
+ * Récupère le butin d'une exploration RENTRÉE. Atomique : la transition away → claimed est conditionnelle (une seule réussit,
+ * même avec deux appareils) ; le butin est inscrit une seule fois (index unique exploration × objet). Recette : registre
+ * isolé, jamais l'inventaire réel.
+ */
+function claim(userId, body = {}) {
+  return _op(userId, 'explore_claim', body, ({ row, nowMs }) => {
+    const e = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid);
+    if (!e) throw new ExploreError(409, 'Aucun butin à récupérer.', 'nothing_to_claim');
+    if (nowMs < e.ends_ms) throw new ExploreError(409, 'Ta créature n\'est pas encore rentrée.', 'not_back', { backInMs: e.ends_ms - nowMs });
+    const r = conn().prepare("UPDATE creature_explorations SET status = 'claimed', claimed_ms = ? WHERE id = ? AND status = 'away'").run(nowMs, e.id);
+    if (r.changes !== 1) throw new ExploreError(409, 'Aucun butin à récupérer.', 'nothing_to_claim');
+    const loot = _json(e.loot, {});
+    const test = !!e.test;
+    for (const [item, qty] of Object.entries(loot)) {
+      if (!(qty > 0)) continue;
+      // Butin réel (exploration publique future) : inventaire réel ; butin de RECETTE : registre isolé seulement
+      if (!test) monuments.adjustStock('real', userId, item, qty, { kind: 'exploration', ref: `explore:${e.uuid}` });
+      conn().prepare('INSERT INTO creature_explore_loot (user_id, exploration_id, item, qty, test, credited) VALUES (?, ?, ?, ?, ?, ?)').run(userId, e.id, item, qty, test ? 1 : 0, test ? 0 : 1);
+    }
+    return { payload: { exploration: e.uuid, zone: e.zone_id, loot, test }, result: { exploration: e.uuid, zone: e.zone_id, loot, test, credited: !test } };
+  });
+}
+
+// ── Vues ───────────────────────────────────────────────────────────────────────
+
+const _zonePublic = z => ({ id: z.id, icon: z.icon, image: z.image, thumb: z.thumb, names: z.names, descriptions: z.descriptions, rewards: z.rewards });
+function _expView(e, nowMs) {
+  if (!e) return null;
+  const phase = _phase(e, nowMs);
+  return { uuid: e.uuid, zoneId: e.zone_id, status: e.status, phase, test: !!e.test, startedAt: new Date(e.started_ms).toISOString(), endsAt: new Date(e.ends_ms).toISOString(),
+    durationMs: e.ends_ms - e.started_ms, leftMs: Math.max(0, e.ends_ms - nowMs), progress: Math.max(0, Math.min(1, (nowMs - e.started_ms) / Math.max(1, e.ends_ms - e.started_ms))),
+    // Le butin reste secret jusqu'à la récupération
+    ...(e.status === 'claimed' ? { loot: _json(e.loot, {}) } : {}) };
+}
+
+/** Totaux du registre de butin (recette = test, jamais crédité). */
+function lootTotals(userId, { test = true } = {}) {
+  const out = {};
+  for (const r of conn().prepare('SELECT item, SUM(qty) n FROM creature_explore_loot WHERE user_id = ? AND test = ? GROUP BY item ORDER BY item').all(userId, test ? 1 : 0)) out[r.item] = r.n;
+  return out;
+}
+
+/**
+ * État d'exploration d'une créature pour la fiche du joueur (null si l'exploration ne la concerne pas encore : la fiche
+ * garde alors sa mention « bientôt »).
+ */
+function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } = {}) {
+  const row = _creatureRow(creature.uuid);
+  const m = _mode(row, s);
+  if (!m.mode) return null;
+  const p = m.params;
+  const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, p.staminaRegenPerHour, nowMs);
+  const cur = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid);
+  const last = cur ? null : conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'claimed' ORDER BY id DESC LIMIT 1").get(row.uuid);
+  return {
+    mode: m.mode, stamina: st.value, staminaMax: row.stamina_max, staminaFullInMs: st.fullInMs,
+    // Délai avant de pouvoir repartir (ancrage éventuellement dans le futur : retour d'une exploration en cours)
+    staminaReadyInMs: st.value >= p.staminaCost ? 0 : Math.max(0, Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) - (nowMs - st.anchorMs)),
+    rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour },
+    zones: s.zones.filter(z => z.status === 'active').map(_zonePublic),
+    current: _expView(cur, nowMs), last: _expView(last, nowMs),
+    testLoot: m.mode === 'test' ? lootTotals(userId, { test: true }) : null,
+  };
+}
+
+/** Noms et icônes des objets que les zones peuvent rapporter (affichage du joueur). */
+function itemInfo() {
+  const res = monuments.resources();
+  const out = {};
+  for (const z of settings().zones) for (const r of z.rewards) {
+    const x = res.get(r.item);
+    out[r.item] = { names: x?.names ?? { fr: r.item }, icon: x?.icon ?? null, image: x?.image ?? null };
+  }
+  return out;
+}
+
+// ── Administration ─────────────────────────────────────────────────────────────
+
+/**
+ * Remise à zéro CIBLÉE de l'exploration de recette (« RESET ») : explorations en cours des créatures de recette annulées
+ * SANS butin (statut `cancelled`, rien n'est supprimé), stamina remise au maximum. Rien d'autre n'est touché.
+ */
+function resetTest({ confirm } = {}, { actor = 'admin' } = {}) {
+  if (confirm !== 'RESET') throw new ExploreError(400, 'Remise à zéro : tape « RESET ».', 'confirm_required');
+  return db.runTransaction(() => {
+    const crs = conn().prepare("SELECT uuid, owner_id, egg_uuid, stamina_max FROM creatures WHERE scope = 'real' AND test = 1 AND retired_at IS NULL").all();
+    const out = { cancelled: 0, creatures: 0 };
+    const nowMs = Date.now();
+    for (const c of crs) {
+      out.cancelled += conn().prepare("UPDATE creature_explorations SET status = 'cancelled', cancelled_by = ? WHERE creature_uuid = ? AND status = 'away'").run(actor, c.uuid).changes;
+      conn().prepare('UPDATE creatures SET stamina = stamina_max, stamina_ms = ? WHERE uuid = ?').run(nowMs, c.uuid);
+      conn().prepare('INSERT INTO creature_ops (scope, user_id, kind, request_id, egg_uuid, payload) VALUES (?, ?, ?, ?, ?, ?)')
+        .run('real', c.owner_id, 'explore_reset', `xreset-${nowMs}-${c.uuid.slice(0, 8)}`, c.egg_uuid, JSON.stringify({ creature: c.uuid, actor }));
+      out.creatures++;
+    }
+    _audit('explore_test_reset', out, actor);
+    return out;
+  });
+}
+
+/** Retire les explorations en cours d'une créature retirée (remise à zéro de la recette #157) : annulées, sans butin. */
+function retireForCreature(creatureUuid, actor = 'admin') {
+  return conn().prepare("UPDATE creature_explorations SET status = 'cancelled', cancelled_by = ? WHERE creature_uuid = ? AND status = 'away'").run(actor, creatureUuid).changes;
+}
+
+function adminView({ nowMs = Date.now() } = {}) {
+  const s = settings();
+  const name = id => { try { return db.getUserById(id)?.username ?? `#${id}`; } catch (_) { return `#${id}`; } };
+  const recent = conn().prepare('SELECT * FROM creature_explorations ORDER BY id DESC LIMIT 20').all()
+    .map(e => ({ uuid: e.uuid, username: name(e.user_id), test: !!e.test, zone: e.zone_id, status: e.status, phase: _phase(e, nowMs), startedAt: new Date(e.started_ms).toISOString(),
+      endsAt: new Date(e.ends_ms).toISOString(), staminaCost: e.stamina_cost, loot: _json(e.loot, {}), claimedAt: e.claimed_ms ? new Date(e.claimed_ms).toISOString() : null }));
+  const testCreatures = conn().prepare("SELECT uuid, owner_id, species_id, stamina, stamina_max, stamina_ms FROM creatures WHERE scope = 'real' AND test = 1 AND retired_at IS NULL").all()
+    .map(c => ({ uuid: c.uuid, username: name(c.owner_id), speciesId: c.species_id,
+      stamina: staminaAt({ stamina: c.stamina, staminaMax: c.stamina_max, staminaMs: c.stamina_ms }, s.test.staminaRegenPerHour, nowMs).value, staminaMax: c.stamina_max }));
+  const totals = conn().prepare('SELECT test, item, SUM(qty) n FROM creature_explore_loot GROUP BY test, item ORDER BY test DESC, item').all();
+  const items = [...monuments.resources().values()].map(r => ({ id: r.id, name: r.names?.fr ?? r.id, source: r.source }));
+  return { settings: s, recent, testCreatures, totals, items,
+    counts: conn().prepare("SELECT COUNT(*) n, SUM(status = 'away') away, SUM(status = 'claimed') claimed, SUM(status = 'cancelled') cancelled FROM creature_explorations").get() };
+}
+
+module.exports = {
+  ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
+  depart, claim, creatureState, itemInfo, lootTotals, resetTest, retireForCreature, adminView,
+};

@@ -43,6 +43,14 @@ const DigCreatures = (() => {
       i_sheet: 'Fiche dans Collection → 🎒 Inventaire → 🦎 Créatures.', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
       ch_referral: 'Cadeau de parrainage', ch_admin: 'Recette', disc_title_ref: 'Œuf de parrainage reçu !', disc_story_ref: 'Tes filleuls ont creusé profond : ce gros œuf chaud est ta récompense. Quelque chose bouge à l\'intérieur…',
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf de recette pour tester l\'incubateur : place-le dans ton incubateur du village.',
+      x_title: '🧭 Exploration', x_test: '🧪 Recette', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
+      x_depart: '🎒 Départ…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
+      x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l}', x_got_test: 'Butin de recette : {l} (non crédité)', x_nothing: 'rien cette fois',
+      x_test_loot: '🧪 Butin de recette (non crédité) : {l}', x_rules: 'Règles',
+      x_rules_txt: 'Une exploration dure {d} et coûte ⚡{c} de stamina. La stamina revient à la maison (+{r} par heure) ; ton absence ne coûte rien. Une seule exploration à la fois. Le butin (matériaux seulement) est tiré au départ et récupéré au retour, une seule fois.',
+      x_test_txt: 'Recette : le butin est inscrit à part et n\'entre jamais dans ton inventaire.', x_last: 'Dernier butin : {l}',
+      e_tired: 'Ta créature est trop fatiguée : laisse-la se reposer.', e_already_away: 'Ta créature est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
+      e_nothing_to_claim: 'Butin déjà récupéré.', e_explore_closed: 'L\'exploration n\'est pas encore ouverte.', e_explore_soon: 'Les explorations arrivent bientôt.',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
     },
     en: {
@@ -77,6 +85,14 @@ const DigCreatures = (() => {
       i_sheet: 'Card in Collection → 🎒 Inventory → 🦎 Creatures.', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
       ch_referral: 'Referral gift', ch_admin: 'Test', disc_title_ref: 'Referral egg received!', disc_story_ref: 'Your friends dug deep: this big warm egg is your reward. Something is moving inside…',
       disc_title_test: 'Experimental egg received', disc_story_test: 'A test egg to try the incubator: place it in your village incubator.',
+      x_title: '🧭 Exploration', x_test: '🧪 Test run', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
+      x_depart: '🎒 Setting off…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
+      x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l}', x_got_test: 'Test loot: {l} (not credited)', x_nothing: 'nothing this time',
+      x_test_loot: '🧪 Test loot (not credited): {l}', x_rules: 'Rules',
+      x_rules_txt: 'An exploration lasts {d} and costs ⚡{c} stamina. Stamina comes back at home (+{r} per hour); being away costs you nothing. One exploration at a time. The loot (materials only) is drawn at departure and collected on return, only once.',
+      x_test_txt: 'Test run: the loot is recorded separately and never enters your inventory.', x_last: 'Last loot: {l}',
+      e_tired: 'Your creature is too tired: let it rest.', e_already_away: 'Your creature is already exploring.', e_not_back: 'Not back yet.',
+      e_nothing_to_claim: 'Loot already collected.', e_explore_closed: 'Exploration is not open yet.', e_explore_soon: 'Explorations are coming soon.',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
     },
     nl: {
@@ -111,6 +127,14 @@ const DigCreatures = (() => {
       i_sheet: 'Fiche in Collectie → 🎒 Inventaris → 🦎 Wezens.', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
       ch_referral: 'Peterschapscadeau', ch_admin: 'Test', disc_title_ref: 'Peterschapsei ontvangen!', disc_story_ref: 'Je vrienden groeven diep: dit grote warme ei is je beloning. Er beweegt iets binnenin…',
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een testei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
+      x_title: '🧭 Verkenning', x_test: '🧪 Testronde', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
+      x_depart: '🎒 Vertrek…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
+      x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l}', x_got_test: 'Testbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
+      x_test_loot: '🧪 Testbuit (niet bijgeschreven): {l}', x_rules: 'Regels',
+      x_rules_txt: 'Een verkenning duurt {d} en kost ⚡{c} uithouding. Uithouding komt thuis terug (+{r} per uur); je afwezigheid kost niets. Eén verkenning tegelijk. De buit (alleen materialen) wordt bij vertrek getrokken en bij terugkeer opgehaald, maar één keer.',
+      x_test_txt: 'Testronde: de buit wordt apart genoteerd en komt nooit in je inventaris.', x_last: 'Laatste buit: {l}',
+      e_tired: 'Je wezen is te moe: laat het rusten.', e_already_away: 'Je wezen is al op verkenning.', e_not_back: 'Nog niet terug.',
+      e_nothing_to_claim: 'Buit al opgehaald.', e_explore_closed: 'Verkennen is nog niet open.', e_explore_soon: 'Verkenningen komen binnenkort.',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
     },
     es: {
@@ -145,6 +169,14 @@ const DigCreatures = (() => {
       i_sheet: 'Ficha en Colección → 🎒 Inventario → 🦎 Criaturas.', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
       ch_referral: 'Regalo de padrino', ch_admin: 'Prueba', disc_title_ref: '¡Huevo de padrino recibido!', disc_story_ref: 'Tus ahijados cavaron hondo: este gran huevo tibio es tu recompensa. Algo se mueve dentro…',
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
+      x_title: '🧭 Exploración', x_test: '🧪 Prueba', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
+      x_depart: '🎒 Saliendo…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
+      x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l}', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
+      x_test_loot: '🧪 Botín de prueba (no acreditado): {l}', x_rules: 'Reglas',
+      x_rules_txt: 'Una exploración dura {d} y cuesta ⚡{c} de energía. La energía vuelve en casa (+{r} por hora); tu ausencia no cuesta nada. Una sola exploración a la vez. El botín (solo materiales) se sortea al salir y se recoge al volver, una sola vez.',
+      x_test_txt: 'Prueba: el botín se anota aparte y nunca entra en tu inventario.', x_last: 'Último botín: {l}',
+      e_tired: 'Tu criatura está demasiado cansada: déjala descansar.', e_already_away: 'Tu criatura ya está explorando.', e_not_back: 'Aún no ha vuelto.',
+      e_nothing_to_claim: 'Botín ya recogido.', e_explore_closed: 'La exploración aún no está abierta.', e_explore_soon: 'Las exploraciones llegan pronto.',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
     },
   };
@@ -181,6 +213,7 @@ const DigCreatures = (() => {
     api = apiFn || api || (typeof _apiFetch === 'function' ? _apiFetch : null);
     if (!api) return null;
     try { const r = await api('GET', '/api/creatures'); data = r.ok ? r.data : null; } catch (_) { data = null; }
+    if (data && data.nowMs) _skew = data.nowMs - Date.now();
     return data;
   }
   const available = () => !!data;
@@ -317,7 +350,7 @@ const DigCreatures = (() => {
 
   // ── Créatures ──────────────────────────────────────────────────────────────────
 
-  function _creatureCard(c) {
+  function _creatureCard(c, opts = {}) {
     const card = el('article', `cr-card cr-creature rar-${c.rarity || 'commun'}${c.synthetic ? ' is-test' : ''}`);
     const head = el('div', 'cr-head');
     const ico = el('div', `cr-portrait variant-${c.variant}`, c.species.image ? null : (c.species.icon || '🦎'));
@@ -331,8 +364,10 @@ const DigCreatures = (() => {
     t.appendChild(el('span', 'cr-sub', `${c.sex === 'm' ? tr('male') : tr('female')} · ${tr('level', { n: c.level })}${c.variant !== 'normal' ? ` · ${tr('variant', { v: loc(c.variantNames) })}` : ''}`));
     head.appendChild(t);
     card.appendChild(head);
-    const sb = el('div', 'cr-bar cr-stamina'); const f = el('span'); f.style.width = `${Math.round((c.stamina / Math.max(1, c.staminaMax)) * 100)}%`; sb.appendChild(f);
-    card.appendChild(el('p', 'cr-line', tr('stamina', { a: num(c.stamina), b: num(c.staminaMax) })));
+    // #158 : stamina effective (récupération calculée par le serveur) quand l'exploration concerne cette créature
+    const sta = c.exploration ? c.exploration.stamina : c.stamina;
+    const sb = el('div', 'cr-bar cr-stamina'); const f = el('span'); f.style.width = `${Math.round((sta / Math.max(1, c.staminaMax)) * 100)}%`; sb.appendChild(f);
+    card.appendChild(el('p', 'cr-line', tr('stamina', { a: num(sta), b: num(c.staminaMax) })));
     card.appendChild(sb);
     const det = el('details', 'cr-details');
     det.appendChild(el('summary', null, `${tr('stats')} · ${tr('skills')}`));
@@ -352,7 +387,143 @@ const DigCreatures = (() => {
     if (c.species.descriptions) det.appendChild(el('p', 'cr-line muted', loc(c.species.descriptions)));
     det.appendChild(el('p', 'cr-line muted', `${tr('born', { d: day(c.hatchedAt) })} · ${loc(c.edition.names)}`));
     card.appendChild(det);
+    if (c.exploration && opts.explore !== false) card.appendChild(_exploreBlock(c));
     return card;
+  }
+
+  // ── Exploration (#158) : départ, trajet animé dans l'illustration de la zone, retour, butin ─────────────
+  // Le serveur calcule tout (durée, stamina, butin tiré et figé au départ) ; l'affichage extrapole à la seconde.
+  let _skew = 0, _xTimer = 0;
+  const _xKeys = new Map();
+  /** Nom localisé d'un objet rapporté : nom du catalogue de blocs du jeu (minage), sinon celui du serveur (bois). */
+  function _iname(id) {
+    try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
+    const it = ((data && data.exploreItems) || {})[id];
+    return loc(it && it.names) || id;
+  }
+  function _items(loot) {
+    const it = (data && data.exploreItems) || {};
+    const parts = Object.entries(loot || {}).filter(([, q]) => q > 0).map(([id, q]) => `${(it[id] && it[id].icon) || '•'} ${_iname(id)} ×${num(q)}`);
+    return parts.length ? parts.join(' · ') : tr('x_nothing');
+  }
+  function _range(r) {
+    const it = ((data && data.exploreItems) || {})[r.item];
+    return `${(it && it.icon) || '•'} ${_iname(r.item)} ${r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`}`;
+  }
+  async function _xact(kind, c, extra = {}) {
+    if (busy || !api) return;
+    const k = `${kind}:${c.uuid}:${JSON.stringify(extra)}`;
+    if (!_xKeys.has(k)) _xKeys.set(k, _reqId());
+    busy = true; flash = null;
+    let r = null;
+    try { r = await api('POST', kind === 'claim' ? '/api/creatures/explore/claim' : '/api/creatures/explore', { creatureUuid: c.uuid, requestId: _xKeys.get(k), ...extra }); }
+    catch (_) { r = null; }
+    busy = false;
+    if (!r) { flash = { ok: false, text: tr('e_net'), x: c.uuid }; _redraw(); return; }
+    _xKeys.delete(k);
+    if (r.data && r.data.creatures) { data = r.data.creatures; _skew = (data.nowMs || Date.now()) - Date.now(); }
+    if (!r.ok) {
+      const key = `e_${r.data && r.data.code}`;
+      flash = { ok: false, text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err'), x: c.uuid };
+    } else if (kind === 'claim') {
+      const res = r.data.result || {};
+      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid };
+      try { if (typeof showAchievement === 'function') showAchievement('🎒', flash.text, 'success', { key: `explore:${res.exploration}` }); } catch (_) {}
+    }
+    _redraw();
+  }
+  function _xPhase(x, nowMs) {
+    const t0 = Date.parse(x.startedAt), t1 = Date.parse(x.endsAt);
+    if (nowMs >= t1) return { phase: 'back', progress: 1, leftMs: 0 };
+    const f = Math.max(0, (nowMs - t0) / Math.max(1, t1 - t0));
+    return { phase: f < 0.1 ? 'depart' : f < 0.9 ? 'explore' : 'return', progress: f, leftMs: t1 - nowMs };
+  }
+  function _xLabel(ph, zone) { return ph === 'explore' ? tr('x_explore', { z: loc(zone && zone.names) }) : tr(`x_${ph}`); }
+  function _xTick() {
+    const nodes = document.querySelectorAll('.crx-live');
+    if (!nodes.length) { clearInterval(_xTimer); _xTimer = 0; return; }
+    const now = Date.now() + _skew;
+    let reload = false;
+    nodes.forEach(n => {
+      const x = { startedAt: n.dataset.start, endsAt: n.dataset.end };
+      const p = _xPhase(x, now);
+      if (p.phase === 'back' && n.dataset.phase !== 'back') reload = true;
+      n.dataset.phase = p.phase;
+      const sc = n.querySelector('.crx-scene'); if (sc) { sc.className = `crx-scene is-${p.phase}`; sc.style.setProperty('--crx-p', String(p.progress)); }
+      const lb = n.querySelector('.crx-state'); if (lb) lb.textContent = _xLabel(p.phase, { names: JSON.parse(n.dataset.zone || '{}') });
+      const lf = n.querySelector('.crx-left'); if (lf) lf.textContent = p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : '';
+      const bar = n.querySelector('.crx-bar > span'); if (bar) bar.style.width = `${Math.round(p.progress * 100)}%`;
+    });
+    if (reload) load().then(() => { _skew = (data && data.nowMs ? data.nowMs - Date.now() : 0); _redraw(); });
+  }
+  function _xScene(zone, c) {
+    const sc = el('div', 'crx-scene');
+    if (zone && zone.image) sc.style.backgroundImage = `url("${zone.image}")`;
+    const sp = el('div', `crx-walker variant-${c.variant}`);
+    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; sp.appendChild(img); }
+    else sp.textContent = c.species.icon || '🦎';
+    sc.appendChild(sp);
+    sc.setAttribute('aria-hidden', 'true');
+    return sc;
+  }
+  function _exploreBlock(c) {
+    const x = c.exploration;
+    const box = el('section', `crx${x.mode === 'test' ? ' is-test' : ''}`);
+    const head = el('div', 'crx-head');
+    head.appendChild(el('strong', null, tr('x_title')));
+    if (x.mode === 'test') head.appendChild(el('span', 'cri-tag', tr('x_test')));
+    box.appendChild(head);
+    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
+    const zoneOf = id => x.zones.find(z => z.id === id) || null;
+    if (x.current) {
+      const zone = zoneOf(x.current.zoneId);
+      const live = el('div', 'crx-live');
+      live.dataset.start = x.current.startedAt; live.dataset.end = x.current.endsAt; live.dataset.zone = JSON.stringify((zone && zone.names) || {});
+      const p = _xPhase(x.current, Date.now() + _skew);
+      live.dataset.phase = p.phase;
+      const sc = _xScene(zone, c); sc.className = `crx-scene is-${p.phase}`; sc.style.setProperty('--crx-p', String(p.progress));
+      live.appendChild(sc);
+      const row = el('div', 'crx-row');
+      row.appendChild(el('span', 'crx-state', _xLabel(p.phase, zone)));
+      row.appendChild(el('span', 'crx-left', p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : ''));
+      live.appendChild(row);
+      const bar = el('div', 'cr-bar crx-bar'); const f = el('span'); f.style.width = `${Math.round(p.progress * 100)}%`; bar.appendChild(f); live.appendChild(bar);
+      box.appendChild(live);
+      if (p.phase === 'back') {
+        const b = el('button', 'btn btn-primary crx-claim', tr('x_claim')); b.type = 'button'; b.disabled = busy;
+        b.addEventListener('click', () => _xact('claim', c));
+        box.appendChild(b);
+      } else if (!_xTimer) _xTimer = setInterval(_xTick, 1000);
+    } else {
+      const tired = x.stamina < x.rules.staminaCost;
+      if (tired) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(x.staminaReadyInMs) })));
+      const list = el('div', 'crx-zones');
+      for (const z of x.zones) {
+        const t = el('div', 'crx-zone');
+        const th = el('div', 'crx-thumb');
+        if (z.thumb || z.image) th.style.backgroundImage = `url("${z.thumb || z.image}")`; else th.textContent = z.icon || '🧭';
+        th.setAttribute('aria-hidden', 'true');
+        t.appendChild(th);
+        const info = el('div', 'crx-info');
+        info.appendChild(el('strong', null, `${z.icon ? z.icon + ' ' : ''}${loc(z.names)}`));
+        info.appendChild(el('span', 'crx-loot', z.rewards.map(_range).join(' · ')));
+        t.appendChild(info);
+        const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost })); b.type = 'button';
+        b.disabled = busy || tired;
+        b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));
+        t.appendChild(b);
+        list.appendChild(t);
+      }
+      box.appendChild(list);
+      if (x.last && x.last.loot && !(flash && flash.x === c.uuid)) box.appendChild(el('p', 'cr-line muted', tr('x_last', { l: _items(x.last.loot) })));
+    }
+    if (x.testLoot && Object.keys(x.testLoot).length) box.appendChild(el('p', 'cr-line muted crx-testloot', tr('x_test_loot', { l: _items(x.testLoot) })));
+    const det = el('details', 'cri-rules');
+    det.appendChild(el('summary', null, `ⓘ ${tr('x_rules')}`));
+    det.appendChild(el('p', 'cri-muted', tr('x_rules_txt', { d: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost, r: x.rules.staminaRegenPerHour })));
+    if (x.mode === 'test') det.appendChild(el('p', 'cri-muted', tr('x_test_txt')));
+    box.appendChild(det);
+    return box;
   }
 
   function paneCreatures() {
@@ -362,7 +533,7 @@ const DigCreatures = (() => {
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
     if (!data.creatures.length) box.appendChild(el('p', 'mon-note muted', tr('no_creatures')));
     for (const c of data.creatures) box.appendChild(_creatureCard(c));
-    if (data.creatures.length) box.appendChild(el('p', 'mon-note muted', tr('soon_note')));
+    if (data.creatures.length && !data.creatures.every(c => c.exploration)) box.appendChild(el('p', 'mon-note muted', tr('soon_note')));
     return box;
   }
 
@@ -582,7 +753,7 @@ const DigCreatures = (() => {
       const c = h.creature;
       if (c.species && c.species.image) { const big = document.createElement('img'); big.className = `cri-reveal-img variant-${c.variant}`; big.src = c.species.image; big.alt = loc(c.species.names) || ''; stage.appendChild(big); }
       wrap.appendChild(el('p', 'cri-meet', tr('i_meet', { n: c.nickname || loc(c.species.names) })));
-      wrap.appendChild(_creatureCard(c));
+      wrap.appendChild(_creatureCard(c, { explore: false }));
       wrap.appendChild(el('p', 'cri-muted', tr('i_sheet')));
       const b = el('button', 'btn cri-btn', tr('i_close')); b.type = 'button';
       b.addEventListener('click', () => { if (_inc) { _inc.hatch = null; _drawIncubator(); } });
