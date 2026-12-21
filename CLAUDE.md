@@ -81,7 +81,7 @@ Machine partagée : chaque session laisse le disque **comme elle l'a trouvé**. 
   une session Dig depuis 7 jours, et worktrees propres et intégrés. Ce qui n'est pas attribuable à
   Dig reste en place et est signalé.
 
-## Politique bêta : activation automatique des fonctionnalités autorisées (#139, décisions du propriétaire du 17/12/2026)
+## Politique bêta : activation automatique des fonctionnalités autorisées (#139, décisions du propriétaire du 17/12 et du 21/12/2026)
 
 Tant que la plateforme actuelle sert à la fois de développement, de test et de bêta (révision prévue à la
 séparation dev/test/production, #140), l'objectif est de tester les **mécaniques réelles** avec tous les inscrits.
@@ -100,10 +100,19 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
   fonctionnalité est terminée, autorisée et testée.
 - **Restent intacts** : outils admin, bac à sable technique, interrupteurs d'urgence (un OFF du panel est respecté),
   priorité des P0, aucun reset ni exposition de données de test aux joueurs.
-- **Exceptions (jamais activées sans décision spécifique du propriétaire)** : PvP tant qu'un GO spécifique est requis,
-  VIP / monétisation / paiements / publicité, NFT, backlog et études, barèmes et économie non arbitrés (prix, taux,
-  quotas, probabilités, drop réel), lots réels et concours, migrations destructives. (Les appels d'API IA relèvent
-  de #154 ci-dessous : autorisés par défaut pour une tâche approuvée, sauf interdiction explicite.)
+- **Livré ACTIF, sans GO redondant (règle permanente du 21/12/2026)** : toute fonctionnalité **explicitement demandée
+  en bêta** est livrée **active** après tests ; la recette du propriétaire a lieu **après** la livraison. Les choix
+  techniques et les **barèmes raisonnables et réversibles** (prix, durées, taux, quotas d'une fonctionnalité demandée)
+  ne demandent **pas** de GO supplémentaire : la session les choisit, les rend réglables (panel/config si possible),
+  les **documente** dans le rapport (valeur, raison, comment les changer) et ils sont **ajustés ensuite** sur retour.
+  Ne pas laisser une fonctionnalité demandée OFF « en attendant un barème ».
+- **Exceptions (jamais activées sans décision spécifique du propriétaire)** : éclosion des créatures avant
+  l'exploration / ouverture publique de l'éclosion ; VIP / monétisation / paiements / publicité (et donc NFT, lots
+  réels, concours) ; dépenses hors crédits disponibles ; migrations destructives ; backlog, études et
+  `backlog:concept` (aucune fonctionnalité non demandée). Un barème **irréversible** (perte joueur, monnaie réelle,
+  drop réel impossible à retirer) n'est pas « raisonnable et réversible » : il reste une décision du propriétaire.
+  (Les appels d'API IA relèvent de #154 ci-dessous : autorisés par défaut pour une tâche approuvée, sauf
+  interdiction explicite.)
 - **Audit** : `node scripts/beta-flags-audit.js --db /home/ubuntu/Dig/server/data/dig.sqlite` (lecture seule) liste
   drapeaux et listes restreintes, signale les « lody seul » et ce qui n'a pas d'exception documentée (`--strict` :
   code 1). Toute restriction voulue est ajoutée à `EXCEPTIONS` du script avec sa raison. Lance-le à chaque livraison

@@ -32,7 +32,7 @@ const OWNER_ID = 1; // compte du propriétaire `lody` en production (#131)
  */
 const EXCEPTIONS = {
   'preview:vip_pass': 'Monétisation (#130) : architecture seulement, 8 décisions du propriétaire en attente.',
-  'preview:creatures': 'Incubation (#135) : barème (durée, charbon, caresse, recette de l\'incubateur) non arbitré ; drop réel ouvert à tous les inscrits par #153 (19/12) ; '
+  'preview:creatures': 'Éclosion publique (#135/#157) : exception maintenue par le propriétaire le 21/12 (#139) tant que l\'exploration (#158) et l\'éclosion ne sont pas confirmées ; drop réel ouvert à tous les inscrits par #153 (19/12) ; '
     + 'la DÉCOUVERTE des œufs est déjà ouverte à tous les inscrits. Drapeau OFF depuis le 20/12 (#139, correction du propriétaire : aucune '
     + 'avant-première côté joueur, compte propriétaire compris) ; un mode privé/pilote ne sert qu\'au bac à sable technique d\'un compte de test.',
   'preview:souvenir_trades': 'Interrupteur public séparé `trades_enabled` (#93) : ce drapeau ne sert qu\'à une recette à deux comptes.',
