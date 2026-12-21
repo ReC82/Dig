@@ -4,9 +4,9 @@
  *
  *   node tools/icons/ai-usage.js [--json] [--months 3]
  *
- * Lit le journal commun (~/.local/state/dig-icons/ledger.jsonl ou DIG_ICONS_LEDGER) et le garde-fou mensuel de la
- * configuration (~/.config/dig/openai.env, DIG_AI_MONTHLY_GUARD_USD ; seuls les réglages sont lus, jamais la clé).
- * Affiche : dépense estimée du mois / garde-fou, état d'épuisement des crédits, par mois la répartition par source et
+ * Lit le journal commun (~/.local/state/dig-icons/ledger.jsonl ou DIG_ICONS_LEDGER) et l'éventuel garde-fou mensuel
+ * réactivé par le propriétaire (~/.config/dig/openai.env, DIG_AI_MONTHLY_GUARD_USD ; aucun par défaut depuis le 21/12 ;
+ * seuls les réglages sont lus, jamais la clé). Affiche : dépense estimée du mois (/ garde-fou s'il existe), état d'épuisement des crédits, par mois la répartition par source et
  * par modèle, et les derniers échecs. Les montants sont des ESTIMATIONS (usage renvoyé par l'API × tarifs configurés) :
  * le solde réel est celui du tableau de bord OpenAI.
  */
@@ -23,7 +23,9 @@ function guardFromConfig() {
 
 function format(r) {
   const lines = [];
-  lines.push(`API IA de Dig — ${r.month} : ${r.monthUsd.toFixed(2)} USD estimés / garde-fou ${r.guardUsd} USD (reste ${r.remainingUsd.toFixed(2)} USD)`);
+  lines.push(r.guardUsd == null
+    ? `API IA de Dig — ${r.month} : ${r.monthUsd.toFixed(2)} USD estimés — aucun garde-fou mensuel local (limite = crédits prépayés)`
+    : `API IA de Dig — ${r.month} : ${r.monthUsd.toFixed(2)} USD estimés / garde-fou ${r.guardUsd} USD (reste ${r.remainingUsd.toFixed(2)} USD)`);
   lines.push(r.exhaustion.exhausted
     ? `Crédits : ÉPUISÉS (refus du ${r.exhaustion.at})${r.exhaustion.paused ? ` — appels suspendus encore ${r.exhaustion.retryAfterH} h` : ' — un essai est permis'}`
     : 'Crédits : aucun refus « insufficient_quota » en cours');

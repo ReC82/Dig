@@ -85,7 +85,7 @@ async function main(argv) {
   const req = oa.buildRequest(cfg, { prompt, reference });
   console.log(`[icons] ${name} : ${count} proposition(s), ${req.endpoint.split('/v1/')[1]}, modèle ${req.params.model}, ` +
     `référence ${reference ? path.basename(reference) : 'aucune'}, lot ${budget.spent.toFixed(2)}/${cfg.budgetUsd} USD, ` +
-    `mois ${budget.monthly.spentUsd.toFixed(2)}/${budget.monthly.guardUsd} USD`);
+    `mois ${budget.monthly.spentUsd.toFixed(2)}${budget.monthly.guardUsd == null ? ' USD (aucun garde-fou mensuel)' : `/${budget.monthly.guardUsd} USD`}`);
   if (dryRun) { console.log(JSON.stringify({ params: req.params, prompt }, null, 2)); return []; }
 
   const run = stamp();
