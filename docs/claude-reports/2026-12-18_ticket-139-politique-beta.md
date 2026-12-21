@@ -418,7 +418,7 @@ Commentaire pris en compte : https://github.com/ReC82/Dig/issues/139#issuecommen
 
 ### État réel
 
-**Règle permanente inscrite et déployée (SHA en fin de section) — correctif superviseur NON appliqué** (voir « Blocage »).
+**Déployé en production (SHA `5d9f3c1`, 21/12/2026 18:02 Bruxelles) — en attente de recette. Correctif superviseur NON appliqué** (voir « Blocage »).
 
 ### Fait
 
@@ -468,3 +468,26 @@ Rien à tester en jeu (aucun changement visible). Vérifier la section « Politi
 
 `Changelog-joueur: aucun (règle de travail, rien de visible)` · Bientôt : aucune annonce (pas de fonctionnalité) ·
 aucun appel IA.
+
+### Contrôles et déploiement
+
+- Branche `feature/139-politique-beta` `18ccd02`, `develop` = `5d9f3c1` (même arbre que la branche testée).
+- Tests locaux : `HOME=$(mktemp -d) npm test` **1813/1813** sur la branche et sur la release `5d9f3c1` ;
+  `check-player-changelog` OK (84 entrées).
+- GitHub Actions : branche `18ccd02` success (https://github.com/ReC82/Dig/actions/runs/50849447915), develop
+  `5d9f3c1` success (https://github.com/ReC82/Dig/actions/runs/50849451703).
+- Copie de la base de production : démarrage `/health` ok, `/api/version` `1.0.0+5d9f3c1`, empreintes des 6 tables
+  identiques avant/après ; copie supprimée, serveur 3122 arrêté.
+- `main` avancé (avance rapide) `bd4d756 → 5d9f3c1`, `scripts/deploy.sh` de la release : sauvegarde vérifiée
+  `~/backups/dig/dig-20261221-180227-pre-deploy-5d9f3c1.sqlite`, santé + version OK.
+- Après déploiement : 200 et `1.0.0+5d9f3c1` sur dig.lodygames.com et dig.lodylands.com ; journal sans erreur ;
+  `quick_check` ok ; empreintes des 6 tables identiques à la sauvegarde pré-déploiement.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep bd4d756` + redémarrage (aucune migration).
+
+### Décisions demandées au propriétaire
+
+1. Appliquer toi-même le correctif superviseur (commandes ci-dessus, hors session) — **recommandé**, ou autoriser
+   explicitement dans la consigne de session DIGORCH qu'une session l'applique (aujourd'hui interdit par cette consigne,
+   qu'un commentaire ne peut pas élargir).
+
+Classement : **Après lancement** (règle de travail, aucun effet joueur).
