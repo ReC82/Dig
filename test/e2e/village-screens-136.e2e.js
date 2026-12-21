@@ -31,6 +31,8 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     const r0 = await admin('PUT', `/api/admin/previews/${key}`, { mode: 'public', go: 'GO', note: 'e2e #136' });
     if (!r0.ok) throw new Error(`drapeau ${key} : ${r0.status}`);
   }
+  // Point de départ : niveaux de la maison inactifs (écran « bientôt »), même si la décision du 21/12 les a ouverts.
+  await admin('PUT', '/api/admin/village/levels/maison', { mode: 'off' });
   const db = new Database(DBF);
   const browser = await chromium.launch({ executablePath: `${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux64/chrome` });
   for (const [w, h, tag] of [[1280, 900, 'pc'], [390, 844, 'mob']]) {
@@ -100,6 +102,22 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     check(tag, 'couronne 2 verrouillée (maison niv. 2)', !!lk && lk.ring === 2 && lk.needLevel === 2 && v.buyable.every(p => p.ring === 1), JSON.stringify({ lk, buyable: v.buyable }));
     const r44 = await pay('/api/village/parcel', { px: 4, py: 4 });
     check(tag, 'achat couronne 2 refusé (house_level)', !r44.ok && r44.code === 'house_level', JSON.stringify(r44));
+    // Niveaux actifs (GO du 21/12) : l'écran Maison propose le niveau 2 avec son coût (500 000 pièces).
+    await page.evaluate(() => switchView('dig'));
+    await page.evaluate(() => switchView('village'));
+    await page.waitForSelector('.vil-canvas', { timeout: 10_000 });
+    await pause(1000);
+    await page.evaluate(id => DigVillage._test.openScreen(id), hid);
+    await page.waitForSelector('.vil-bscreen', { timeout: 5000 });
+    await pause(700);
+    const up2 = await page.evaluate(() => {
+      const s = document.querySelector('.vil-bscreen');
+      return { txt: s.textContent.replace(/\s+/g, ' '), btn: !![...s.querySelectorAll('button')].find(b => /Améliorer/.test(b.textContent)) };
+    });
+    check(tag, 'maison niv. 2 proposée à 500 000 pièces (niveaux actifs)', up2.btn && /500[\s\u00a0\u202f.,]?000|500 ?k|500K/i.test(up2.txt), up2.txt.slice(0, 200));
+    await page.screenshot({ path: `${SHOTS}/village136-${tag}-maison-niv2.png`, fullPage: false });
+    await page.click('.vil-top .vil-scr-back');
+    await page.waitForSelector('.vil-canvas:not([hidden])');
     await admin('PUT', '/api/admin/village/levels/maison', { mode: 'off' });
 
     // ── Forge (ouverte sur la base de test seulement)

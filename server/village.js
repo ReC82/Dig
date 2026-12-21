@@ -134,7 +134,7 @@ const DEFAULT_CATALOG = [
 const HOUSE_RING_LEVELS = [
   { level: 1, durationSec: 0, effects: { maxRing: 1 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
   { level: 2, durationSec: 2 * 3600, effects: { maxRing: 2 },
-    recipe: { coins: 100_000, gems: 0, fragments: 0, materials: { pierre: 60, granite: 40, minerai_fer: 20 } } },
+    recipe: { coins: 500_000, gems: 0, fragments: 0, materials: { pierre: 60, granite: 40, minerai_fer: 20 } } },   // GO 21/12
 ];
 /**
  * Barème PROPOSÉ de la Forge (#136, 20/12) — inséré INACTIF (mode de la Forge = off), à arbitrer par le propriétaire :
@@ -160,7 +160,7 @@ const DEFAULT_LEVELS = {
  * appliqués tant que le propriétaire n'a pas fixé les valeurs (rapport de simulation d'abord). Réglages vides en
  * production = barème actuel (pièces × croissance, aucun fragment). Voir tools/balance/village-parcels-136-sim.js.
  */
-const PROPOSED_PARCEL_COINS = [100_000, 200_000, 400_000, 750_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000];
+const PROPOSED_PARCEL_COINS = [50_000, 100_000, 200_000, 400_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000];   // GO 21/12 (variante a)
 const PROPOSED_PARCEL_FRAGMENTS = [0, 0, 1, 1, 2, 3, 4, 5];
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
@@ -387,7 +387,45 @@ const OWNER_DECISIONS = [
       conn().prepare("UPDATE village_catalog SET descriptions = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(JSON.stringify(FORGE_DESC), `décision ${d.id}`, f.id);
       return { [f.id]: 'description' };
     } },
+  { id: 'issue136-economy-activation-2026-12-21', configKey: 'village_economy',
+    note: 'GO explicite du propriétaire du 21/12/2026 (#136, issuecomment-7914389928) : Forge Pierre/Charbon barème recommandé +1 à +5 activée pour tous, maison niv. 2 = 500 000 pièces + 60 pierre/40 granite/20 fer en 2 h, couronnes actives, extensions 50 k/100 k/200 k/400 k/1,25 M/2 M/3 M/5 M puis 5 M, fragments 0/0/1/1/2/3/4/5 puis 5, 13 parcelles au plus ; acquis préservés',
+    apply: d => _activateEconomy(d) },
 ];
+
+/** Barème des extensions validé le 21/12 (#136, GO du propriétaire) : la dernière valeur se répète (rangs 9–12 = 5 M / 5). */
+const GO_PARCEL_COINS = [50_000, 100_000, 200_000, 400_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000];
+const GO_PARCEL_FRAGMENTS = [0, 0, 1, 1, 2, 3, 4, 5];
+const GO_MAX_PARCELS = 13;   // origine + couronnes 1 (4) et 2 (8)
+
+/**
+ * Activation du 21/12 (une fois, jamais rejouée après un OFF du panel) : réglages des extensions, maison niv. 2 et
+ * couronnes, Forge constructible + branches Pierre/Charbon ouvertes au barème recommandé. Préserve les acquis : aucune
+ * parcelle, aucun bâtiment, aucun niveau ni travail de joueur n'est modifié ; seules les tables de réglages changent.
+ * Un statut « hidden » de la Forge (masquée volontairement dans le panel) est respecté.
+ */
+function _activateEconomy(d) {
+  const actor = `décision ${d.id}`;
+  const out = {};
+  updateSettings({ parcelCoins: GO_PARCEL_COINS, parcelFragments: GO_PARCEL_FRAGMENTS, maxParcels: GO_MAX_PARCELS }, { actor });
+  out.settings = { parcelCoins: GO_PARCEL_COINS, parcelFragments: GO_PARCEL_FRAGMENTS, maxParcels: GO_MAX_PARCELS };
+  const house = catalog().find(c => c.kind === 'house');
+  if (house) {
+    saveLevels(house.id, { levels: HOUSE_RING_LEVELS, mode: 'on' }, { actor });
+    out[house.id] = 'niv. 2 = 500 000 + 60/40/20, 2 h ; couronnes actives';
+  }
+  const f = _forgeType();
+  if (f) {
+    if (f.status === 'soon') {
+      conn().prepare("UPDATE village_catalog SET status = 'active', updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(actor, f.id);
+      _audit('catalog_update', { id: f.id, from: { status: 'soon' }, to: { status: 'active' }, decision: d.id }, actor);
+    }
+    // Barème recommandé du 20/12 (+1 à +5) ; le mode des branches est celui de la Forge (partagé).
+    for (const tk of FORGE_TRACKS) saveLevels(`${f.id}.${tk.id}`, { levels: _forgeTable(tk.material, tk.material === 'pierre' ? 'charbon' : 'pierre') }, { actor });
+    saveLevels(`${f.id}.${FORGE_TRACKS[0].id}`, { mode: 'on' }, { actor });
+    out[f.id] = `${f.status === 'hidden' ? 'masquée (panel), ' : 'constructible, '}branches ${FORGE_TRACKS.map(t => t.id).join('/')} +1 à +5 ouvertes`;
+  }
+  return out;
+}
 
 /**
  * Remplace UNE fois l'ancienne table « extensions maximum » de la maison par la règle des couronnes (niv. 1 → 1,
