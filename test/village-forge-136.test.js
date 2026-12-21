@@ -265,3 +265,48 @@ test('décision « description de la Forge » : remplace le « Bientôt. » d\'a
   assert.match(JSON.stringify(r[0].done), /inchangé/);
   assert.strictEqual(village.catalog().find(c => c.id === 'forge').descriptions.fr, 'Texte du panel');
 });
+
+test('décision du 21/12 (GO économie) : Forge constructible et ouverte, maison niv. 2 à 500 k, couronnes, prix par rang, 13 parcelles, acquis préservés, une seule fois', () => {
+  const c = db.getDb();
+  // État de la production avant la décision : Forge « bientôt », niveaux inactifs, réglages vides, 9 parcelles au plus.
+  forgeOn('off');
+  village.saveLevels('maison', { mode: 'off' }, { actor: 'test' });
+  c.prepare("UPDATE village_catalog SET status = 'soon' WHERE id = 'forge'").run();
+  village.updateSettings({ parcelCoins: [], parcelFragments: [], maxParcels: 9 }, { actor: 'test' });
+  const u = settled(player());   // 2 parcelles déjà acquises au barème actuel
+  const before = village.playerView(u);
+  const dec = village.OWNER_DECISIONS.find(d => d.id === 'issue136-economy-activation-2026-12-21');
+  assert.ok(dec, 'décision déclarée');
+  const k = { ...dec, id: `test-eco-${rid()}` };
+  const r = village.applyOwnerDecisions([k]);
+  assert.ok(!r[0].error, r[0].error);
+  const st = village.settings();
+  assert.deepStrictEqual(st.parcelCoins, [50_000, 100_000, 200_000, 400_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000]);
+  assert.deepStrictEqual(st.parcelFragments, [0, 0, 1, 1, 2, 3, 4, 5]);
+  assert.strictEqual(st.maxParcels, 13);
+  const cat = village.catalog();
+  assert.strictEqual(cat.find(x => x.id === 'forge').status, 'active');
+  assert.strictEqual(cat.find(x => x.id === 'forge').levelsMode, 'on');
+  assert.strictEqual(cat.find(x => x.id === 'maison').levelsMode, 'on');
+  const h = village.levels('maison');
+  assert.deepStrictEqual(h.map(x => x.effects), [{ maxRing: 1 }, { maxRing: 2 }]);
+  assert.deepStrictEqual(h[1].recipe, { coins: 500_000, gems: 0, fragments: 0, materials: { pierre: 60, granite: 40, minerai_fer: 20 } });
+  assert.strictEqual(h[1].durationSec, 7200);
+  for (const t of ['forge.pierre', 'forge.charbon']) assert.deepStrictEqual(village.levels(t).map(x => x.effects.damage), [1, 2, 3, 4, 5]);
+  // Acquis préservés : mêmes parcelles et bâtiments ; prochaine extension = rang 2 (100 000, aucun fragment).
+  const v = village.playerView(u);
+  assert.deepStrictEqual(v.parcels, before.parcels);
+  assert.deepStrictEqual(v.buildings.map(b => [b.id, b.type, b.level]), before.buildings.map(b => [b.id, b.type, b.level]));
+  assert.strictEqual(v.nextParcel.index, 2);
+  assert.strictEqual(v.nextParcel.recipe.coins, 100_000);
+  assert.strictEqual(v.nextParcel.recipe.fragments, 0);
+  assert.strictEqual(v.house.maxRing, 1);
+  assert.ok(v.forge.open && v.catalog.find(x => x.id === 'forge').status === 'active');
+  // Rang 9+ : 5 M et 5 fragments (dernière valeur répétée).
+  for (const n of [9, 12]) assert.deepStrictEqual([village.nextParcelRecipe(st, n).coins, village.nextParcelRecipe(st, n).fragments], [5_000_000, 5]);
+  // Une seule fois : un OFF du panel n'est jamais annulé.
+  forgeOn('off');
+  assert.deepStrictEqual(village.applyOwnerDecisions([k]), [], 'une seule fois');
+  assert.strictEqual(village.catalog().find(x => x.id === 'forge').levelsMode, 'off');
+  forgeOn('on');
+});

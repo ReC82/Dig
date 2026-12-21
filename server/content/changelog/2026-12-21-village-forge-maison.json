@@ -1,0 +1,24 @@
+{
+  "key": "2026-12-21-village-forge-maison",
+  "ticket": 136,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⚒️",
+  "link": "village",
+  "audience": "registered",
+  "replacesSoon": "forge-pioche",
+  "image": "/assets/village/v1/forge-1-256.webp",
+  "titles": {
+    "fr": "Village : la Forge s'allume et ta maison grandit",
+    "en": "Village: the Forge is lit and your house grows",
+    "nl": "Dorp: de smidse brandt en je huis groeit",
+    "es": "Aldea: la forja se enciende y tu casa crece"
+  },
+  "summaries": {
+    "fr": "Construis ta Forge pour renforcer ta pioche sur la Pierre et le Charbon (+1 à +5 dégâts par coup). Améliore ta maison au niveau 2 pour agrandir ton terrain jusqu'à 13 parcelles. Les extensions ont un nouveau prix, celles que tu possèdes restent à toi.",
+    "en": "Build your Forge to strengthen your pickaxe on Stone and Coal (+1 to +5 damage per hit). Upgrade your house to level 2 to grow your land up to 13 plots. Extensions have a new price; the ones you own stay yours.",
+    "nl": "Bouw je smidse om je houweel te versterken op Steen en Steenkool (+1 tot +5 schade per slag). Verbeter je huis naar niveau 2 om je terrein uit te breiden tot 13 percelen. Uitbreidingen hebben een nieuwe prijs; die je al hebt, blijven van jou.",
+    "es": "Construye tu forja para reforzar tu pico en la Piedra y el Carbón (+1 a +5 de daño por golpe). Mejora tu casa al nivel 2 para ampliar tu terreno hasta 13 parcelas. Las ampliaciones tienen un nuevo precio; las que ya tienes siguen siendo tuyas."
+  }
+}
