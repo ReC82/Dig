@@ -155,6 +155,9 @@ const Save = {
     GameState.upgrades.autodig       = u.autodig       ?? 0;
     GameState.upgrades.fragment_shop = u.fragment_shop ?? 0;
     GameState.upgrades.block_reroll  = u.block_reroll  ?? 0;
+    // Niveaux d'Auto-Dig payés en pièces cette saison (#129, bit 1 << niveau) : lu par le registre de gemmes
+    if (Number.isInteger(u.autodig_coin_mask) && u.autodig_coin_mask > 0) GameState.upgrades.autodig_coin_mask = u.autodig_coin_mask & 0x7e;
+    else delete GameState.upgrades.autodig_coin_mask;
 
     GameState.collection = Array.isArray(data.collection) ? data.collection : [];
     GameState.collectionMeta = (data.collectionMeta && typeof data.collectionMeta === 'object' && !Array.isArray(data.collectionMeta))

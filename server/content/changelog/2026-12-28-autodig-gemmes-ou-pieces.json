@@ -1,0 +1,24 @@
+{
+  "key": "2026-12-28-autodig-gemmes-ou-pieces",
+  "ticket": 129,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🤖",
+  "availableAt": "2026-12-28T00:00:00Z",
+  "link": "upgrades",
+  "audience": "all",
+  "replacesSoon": "autodig-accessible",
+  "titles": {
+    "fr": "Auto-Dig : moins de gemmes, ou des pièces",
+    "en": "Auto-Dig: fewer gems, or coins",
+    "nl": "Auto-graven: minder edelstenen, of munten",
+    "es": "Auto-Dig: menos gemas, o monedas"
+  },
+  "summaries": {
+    "fr": "Les niveaux 3 à 6 de l'Auto-Dig coûtent maintenant 3, 5, 8 et 12 gemmes. Tu peux aussi les payer en pièces : 100 000, 300 000, 800 000 et 2 000 000. L'Auto-Dig repart toujours de zéro à chaque nouvelle saison.",
+    "en": "Auto-Dig levels 3 to 6 now cost 3, 5, 8 and 12 gems. You can also pay with coins: 100,000, 300,000, 800,000 and 2,000,000. Auto-Dig still starts from zero each new season.",
+    "nl": "Niveaus 3 tot 6 van Auto-graven kosten nu 3, 5, 8 en 12 edelstenen. Je kunt ook met munten betalen: 100.000, 300.000, 800.000 en 2.000.000. Auto-graven begint nog steeds bij nul in elk nieuw seizoen.",
+    "es": "Los niveles 3 a 6 del Auto-Dig cuestan ahora 3, 5, 8 y 12 gemas. También puedes pagarlos con monedas: 100 000, 300 000, 800 000 y 2 000 000. El Auto-Dig sigue empezando de cero en cada nueva temporada."
+  }
+}

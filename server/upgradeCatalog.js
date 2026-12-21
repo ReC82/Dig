@@ -71,7 +71,7 @@ const TYPES = {
     effect: 'Dégâts automatiques', unit: 'dégâts/s',
     formula: 'Dégâts automatiques par seconde = niveau d\'Auto-Dig + bonus « auto-dig » des reliques (gains hors ligne compris).',
     locked: 'Nombre de niveaux verrouillé : l\'anti-bot (#25) suppose au plus 6 + 14 = 20 dégâts automatiques/s.',
-    gemNote: 'Prix en gemmes éditables : le jeu ET le registre de gemmes serveur (#49) lisent la même version publiée ; chaque achat en gemmes est confirmé par le serveur au prix en vigueur (prix périmé refusé).',
+    gemNote: 'Prix en gemmes éditables : le jeu ET le registre de gemmes serveur (#49) lisent la même version publiée ; chaque achat en gemmes est confirmé par le serveur au prix en vigueur (prix périmé refusé). Prix alternatif en pièces facultatif (« ou 🪙 », #129) : le joueur choisit gemmes OU pièces ; un niveau payé en pièces n\'est pas débité par le registre.',
     suspend: 'Auto-Dig calculé comme au niveau 0 (reliques conservées), gains hors ligne compris.',
   },
   fragment_shop: {
@@ -329,6 +329,17 @@ function normalizeUpgrade(input) {
   });
   out.costs = costs;
   if (gems) out.gems = gems;
+  // Prix alternatif en pièces des niveaux payés en gemmes (#129, barème D) : « 💎 OU 🪙 », 0 = gemmes seulement
+  if (gems && Array.isArray(input.coinAlt) && input.coinAlt.some(v => Number(v) > 0)) {
+    const alt = input.coinAlt.map(v => (v === null || v === '' ? 0 : Number(v)));
+    if (alt.length !== n) throw new CatalogError(400, `${where} : un prix alternatif en pièces par niveau à acheter (${n}, 0 = aucun).`);
+    alt.forEach((a, i) => {
+      const lvl = ty.firstLevel + i + 1;
+      if (!Number.isInteger(a) || a < 0 || a > COST_MAX) throw new CatalogError(400, `${where} : prix alternatif du niveau ${lvl} entier de 0 à ${COST_MAX.toLocaleString('fr-FR')} pièces.`);
+      if (a > 0 && !(gems[i] > 0)) throw new CatalogError(400, `${where} : niveau ${lvl} sans gemmes, un prix alternatif en pièces n'a pas de sens (utilisez le prix en pièces).`);
+    });
+    out.coinAlt = alt;
+  }
   if (ty.perLevel) {
     const p = Number(input.perLevel);
     if (!Number.isFinite(p) || p < ty.perLevel.min || p > ty.perLevel.max) throw new CatalogError(400, `${where} : effet par niveau de ${ty.perLevel.min} à ${ty.perLevel.max}.`);
@@ -365,6 +376,10 @@ function validateCatalog(raw, { maxLevels = _publishedMaxLevels() } = {}) {
     if (x.gems) {
       const gdrop = x.gems.findIndex((g, i) => i > 0 && g > 0 && x.gems[i - 1] > g);
       if (gdrop > 0) warnings.push(`« ${TYPES[x.id].label} » : le prix en gemmes du niveau ${TYPES[x.id].firstLevel + gdrop + 1} est inférieur au précédent.`);
+    }
+    if (x.coinAlt) {
+      const adrop = x.coinAlt.findIndex((a, i) => i > 0 && a > 0 && x.coinAlt[i - 1] > a);
+      if (adrop > 0) warnings.push(`« ${TYPES[x.id].label} » : le prix alternatif en pièces du niveau ${TYPES[x.id].firstLevel + adrop + 1} est inférieur au précédent.`);
     }
     if (x.costs) {
       const drop = x.costs.findIndex((c, i) => i > 0 && c > 0 && x.costs[i - 1] > c);
@@ -627,14 +642,17 @@ function buildAdminView() {
 /**
  * Prix en gemmes de l'Auto-Dig par niveau atteint, lus dans la version PUBLIÉE (immuable) : la même
  * que celle servie au jeu par GET /api/upgrades/catalog. Le registre de gemmes (#49) débite ces prix.
- * @returns {{ version: number, costs: Object<number, number> }}
+ * `coinAlt` : prix alternatif en pièces des niveaux qui en ont un (#129, barème D) ; un niveau payé en pièces
+ * (bit du niveau dans `upgrades.autodig_coin_mask` de la sauvegarde) n'est pas débité en gemmes.
+ * @returns {{ version: number, costs: Object<number, number>, coinAlt: Object<number, number> }}
  */
 function autodigGemCosts() {
   const p = getPublished();
   const u = p.upgrades.find(x => x.id === 'autodig');
-  const costs = {};
+  const costs = {}, coinAlt = {};
   (u?.gems ?? []).forEach((g, i) => { costs[TYPES.autodig.firstLevel + i + 1] = g; });
-  return { version: p.version, costs };
+  (u?.coinAlt ?? []).forEach((a, i) => { if (a > 0) coinAlt[TYPES.autodig.firstLevel + i + 1] = a; });
+  return Object.keys(coinAlt).length ? { version: p.version, costs, coinAlt } : { version: p.version, costs };
 }
 
 /**
@@ -653,16 +671,91 @@ function checkPurchase(input = {}) {
   const level = Number(input.level);
   if (!Number.isInteger(level) || level <= ty.firstLevel || level > u.maxLevel) throw new CatalogError(400, 'Niveau invalide.');
   const gems = u.gems[level - ty.firstLevel - 1];
+  const coinAlt = u.coinAlt?.[level - ty.firstLevel - 1] ?? 0;
   const c = getControls()[id];
   if (c?.purchases || c?.hidden) return { ok: false, code: 'suspended', version: p.version, catalog: publicCatalog() };
-  if (Number(input.gems) !== gems) return { ok: false, code: 'stale_price', version: p.version, level, gems, catalog: publicCatalog() };
+  // Paiement en pièces au lieu des gemmes (#129, barème D) : le prix alternatif annoncé doit être celui publié
+  if (input.pay === 'coins') {
+    if (!(coinAlt > 0) || Number(input.coins) !== coinAlt) return { ok: false, code: 'stale_price', version: p.version, level, gems, coinAlt, catalog: publicCatalog() };
+    return { ok: true, version: p.version, level, gems: 0, coins: coinAlt, pay: 'coins' };
+  }
+  if (Number(input.gems) !== gems) return { ok: false, code: 'stale_price', version: p.version, level, gems, coinAlt, catalog: publicCatalog() };
   return { ok: true, version: p.version, level, gems };
+}
+
+// ── Décisions écrites du propriétaire (appliquées UNE fois, à leur date) ──────
+
+/**
+ * GO du propriétaire du 21/12/2026 (#129, commentaire 7914391549) : Auto-Dig « barème D » — niveaux 2→3 … 5→6 à
+ * 3/5/8/12 💎 OU 100 k/300 k/800 k/2 M 🪙, remise à 0 hebdomadaire conservée, activation au reset du lundi 28/12/2026
+ * (rotation des saisons à 00:00 UTC = 01:00 à Bruxelles, comme la saison 52 ouverte le 21/12 à 00:00 UTC), sans compensation. Publiée comme NOUVELLE version du barème (#69) :
+ * retour arrière par republication depuis le panel ; jamais rejouée (admin_config_decisions), jamais appliquée si les
+ * prix en gemmes de l'Auto-Dig ont été modifiés depuis le panel (choix du panel conservé).
+ */
+const OWNER_DECISIONS = [
+  {
+    id: 'issue129-autodig-bareme-d',
+    at: '2026-12-28T00:00:00Z',
+    upgrade: 'autodig',
+    expectGems: [0, 0, 4, 8, 18, 35],
+    gems: [0, 0, 3, 5, 8, 12],
+    coinAlt: [0, 0, 100_000, 300_000, 800_000, 2_000_000],
+    note: 'GO du propriétaire du 21/12/2026 (#129) : Auto-Dig barème D, 3/5/8/12 💎 ou 100 k/300 k/800 k/2 M 🪙, au reset du 28/12, sans compensation',
+  },
+];
+
+/**
+ * Applique les décisions dont la date est passée. Une décision non encore due est simplement ignorée (retentée par
+ * le minuteur du serveur) ; une décision appliquée ou écartée est inscrite dans admin_config_decisions.
+ * @returns {Array<{ id, outcome?, version?, pending?, error? }>}
+ */
+function applyOwnerDecisions({ list = OWNER_DECISIONS, now = Date.now() } = {}) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
+  const out = [];
+  for (const d of list) {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) continue;
+    if (now < Date.parse(d.at)) { out.push({ id: d.id, pending: true }); continue; }
+    try {
+      const r = c.transaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const current = getPublished();
+        const u = current.upgrades.find(x => x.id === d.upgrade);
+        const record = (outcome, details) => {
+          c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+            .run(d.id, `upgrade_catalog.${d.upgrade}`, JSON.stringify({ version: current.version, gems: u?.gems ?? null, coinAlt: u?.coinAlt ?? null }), JSON.stringify(details), outcome);
+        };
+        if (!u || JSON.stringify(u.gems) !== JSON.stringify(d.expectGems)) {
+          record('skipped', { reason: 'prix en gemmes modifiés depuis le panel : choix du panel conservé' });
+          _audit('owner_decision', current.version, { id: d.id, outcome: 'skipped' });
+          return { id: d.id, outcome: 'skipped' };
+        }
+        const upgrades = current.upgrades.map(x => (x.id === d.upgrade ? { ...x, gems: [...d.gems], coinAlt: [...d.coinAlt] } : x));
+        const v = validateCatalog(upgrades);
+        if (v.errors.length) throw new Error(v.errors.join(' ; '));
+        const version = current.version + 1;
+        // Le brouillon éventuel du panel est conservé (il devra être rechargé : il part de l'ancienne version)
+        c.prepare('INSERT INTO upgrade_catalog_versions (version, upgrades, source, note, from_version) VALUES (?, ?, ?, ?, ?)')
+          .run(version, JSON.stringify(v.upgrades), 'publish', d.note, current.version);
+        _audit('publish', version, { decision: d.id, changes: diff(current.upgrades, v.upgrades) });
+        record('applied', { version, gems: d.gems, coinAlt: d.coinAlt });
+        return { id: d.id, outcome: 'applied', version };
+      })();
+      _invalidate();
+      if (r) { console.log(`[upgrades] Décision ${r.id} : ${r.outcome}${r.version ? ` (version ${r.version})` : ''}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[upgrades] Décision ${d.id} non appliquée (retentée) : ${err.message}`);
+      out.push({ id: d.id, error: err.message });
+    }
+  }
+  return out;
 }
 
 function _resetRateForTests() { _controlHits.length = 0; }
 
 module.exports = {
   CatalogError, TYPES, IDS, LANGS, CONTROL_KEYS,
+  OWNER_DECISIONS, applyOwnerDecisions,
   init, originUpgrades, getPublished, autodigGemCosts, checkPurchase, getVersion, getDraft, listVersions, publicCatalog, getControls,
   normalizeUpgrade, validateCatalog, diff, holders,
   upsertDraftUpgrade, revertDraftUpgrade, discardDraft, publishDraft, rollbackTo, listAudit,

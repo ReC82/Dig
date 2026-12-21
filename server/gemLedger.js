@@ -231,9 +231,16 @@ function _autodigPrices() {
   catch (_) { return { version: null, costs: AUTODIG_GEM_COST }; }
 }
 
-function _autodigCost(from, to, costs = AUTODIG_GEM_COST) {
+/**
+ * Gemmes dues pour passer l'Auto-Dig de `from` à `to`. Un niveau payé en pièces (#129, barème D : bit `1 << niveau`
+ * de `upgrades.autodig_coin_mask`) ne coûte aucune gemme, seulement s'il a un prix alternatif publié (`coinAlt`).
+ */
+function _autodigCost(from, to, costs = AUTODIG_GEM_COST, coinMask = 0, coinAlt = {}) {
   let c = 0;
-  for (let l = from + 1; l <= to; l++) c += costs[l] ?? 0;
+  for (let l = from + 1; l <= to; l++) {
+    if ((coinMask & (1 << l)) && (coinAlt[l] ?? 0) > 0) continue;
+    c += costs[l] ?? 0;
+  }
   return c;
 }
 
@@ -311,7 +318,8 @@ function observeSave(userId, data, { revision, nowMs = Date.now(), force = false
 
     // 2. Dépenses Auto-Dig (montée de niveau dans la saison)
     const prices = autodig > refAutodig ? _autodigPrices() : null;
-    const spent = prices ? _autodigCost(refAutodig, autodig, prices.costs) : 0;
+    const coinMask = _int(data?.upgrades?.autodig_coin_mask) & 0x7e;   // niveaux 1 à 6 payés en pièces (#129)
+    const spent = prices ? _autodigCost(refAutodig, autodig, prices.costs, coinMask, prices.coinAlt ?? {}) : 0;
     if (spent > 0) {
       const d = Math.min(spent, balance);
       balance -= d; debited += d;

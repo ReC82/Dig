@@ -11349,6 +11349,20 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "upgrade.pay_coins_aria": {
+   "text": "paga {coins} monete invece delle gemme",
+   "src": "d34bc203e87b",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #129, relu)",
+   "at": "2026-12-21T14:47:51.381Z"
+  },
+  "upgrade.pay_or": {
+   "text": "o",
+   "src": "18eaab9e7974",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #129, relu)",
+   "at": "2026-12-21T14:47:51.381Z"
+  },
   "upgrade.pickaxe.desc": {
    "text": {
     "$n": "damage",
@@ -11380,6 +11394,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #69, relu)",
    "at": "2026-11-06T08:46:26.779Z"
+  },
+  "upgrade.price_updated_coins": {
+   "text": "Prezzo in monete aggiornato. Controlla e riprova.",
+   "src": "5f26cfbe1989",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #129, relu)",
+   "at": "2026-12-21T14:47:51.381Z"
   },
   "upgrade.purchase_offline": {
    "text": "Serve una connessione per confermare un acquisto in gemme. Riprova.",
