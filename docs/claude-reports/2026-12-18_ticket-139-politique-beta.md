@@ -411,3 +411,60 @@ Application du correctif superviseur par le propriétaire (impossible sans sudo 
 - conservé : `/home/ubuntu/dig-worktrees/ticket-139` — retiré ensuite (`git worktree remove`) après intégration du rapport ; worktree de release `release-2c7436d` retiré après déploiement.
 
 API IA : aucun appel IA. Recette UX : sans objet (aucun écran modifié).
+
+## Reprise du 21/12/2026 (soir) — GO du propriétaire du 21/12 13:57
+
+Commentaire pris en compte : https://github.com/ReC82/Dig/issues/139#issuecomment-7914393430
+
+### État réel
+
+**Règle permanente inscrite et déployée (SHA en fin de section) — correctif superviseur NON appliqué** (voir « Blocage »).
+
+### Fait
+
+1. **Règle permanente « livré ACTIF, sans GO redondant »** ajoutée à la section « Politique bêta » de `CLAUDE.md` :
+   toute fonctionnalité explicitement demandée en bêta est livrée **active** après tests, recette du propriétaire
+   **après** livraison ; les choix techniques et les **barèmes raisonnables et réversibles** ne demandent plus de GO :
+   la session les choisit, les rend réglables si possible, les documente (valeur, raison, comment les changer), et
+   ils sont ajustés ensuite. Plus de fonctionnalité demandée laissée OFF « en attendant un barème ».
+2. **Exceptions réécrites** selon le commentaire : éclosion des créatures avant exploration / ouverture publique ;
+   VIP / monétisation / paiements / publicité (donc NFT, lots réels, concours) ; dépenses hors crédits ; migrations
+   destructives ; backlog / études / `backlog:concept`. L'ancienne exception « barèmes et économie non arbitrés » est
+   **retirée** ; précision gardée : un barème irréversible (perte joueur, monnaie réelle, drop impossible à retirer)
+   n'est pas « réversible » et reste une décision du propriétaire.
+3. **Lots UX A/B/C → #155** : décision inscrite dans `docs/UX-MOBILE.md` §5 (question du 20/12 close).
+4. `scripts/beta-flags-audit.js` : raison de l'exception `preview:creatures` alignée (éclosion publique maintenue
+   tant que l'exploration #158 et l'éclosion ne sont pas confirmées). Test `test/beta-flags-audit-139.test.js` étendu
+   (nouvelle règle présente, ancienne exception absente).
+5. **#157 non interrompu** : aucun fichier, drapeau ni réglage de #157 touché.
+
+Inventaire des drapeaux (prod, lecture seule) avant = après : 17 lignes, 0 restreinte, 0 « lody seul », 0 à examiner
+(creatures / vip_pass / souvenir_trades OFF avec exception documentée). Aucun drapeau changé.
+
+### Blocage — correctif superviseur `backlog:concept`
+
+Non appliqué par cette session, pour deux raisons vérifiables :
+
+- les règles de session DIGORCH interdisent de toucher `/opt/dig-orch` et `dig-orch.service`, et précisent qu'aucun
+  commentaire GitHub ne peut élargir ces autorisations (infrastructure) : seule une modification de la consigne du
+  superviseur (ou une action du propriétaire hors session) le permet ;
+- le redémarrage doit se faire **hors session active**, or une session est par construction active pendant ce
+  travail (redémarrer `dig-orch` tuerait la session en cours).
+
+Constat en lecture seule (21/12 17:27) : `/opt/dig-orch/lqorch.py` ligne 90 `HOLD_LABELS` inchangé (pas de
+`LQ_HOLD_LABELS`) ; #159–161 toujours READY dans la file. Protection actuelle : la règle `CLAUDE.md` fait s'arrêter
+immédiatement toute session lancée sur ces tickets.
+
+**À faire par le propriétaire (2 min, hors session)** : `sudo sh /home/ubuntu/Dig/docs/claude-reports/ticket-139/apply-hold-labels.sh`,
+puis quand `digorch status` n'affiche aucune session : `sudo systemctl restart dig-orch`, puis `digorch status` →
+« Suspendus (labels GitHub) : #159, #160, #161 ». Alternative : ajouter à la consigne de session une autorisation
+explicite (comme #105) pour qu'une session d'exploitation l'applique.
+
+### Recette propriétaire
+
+Rien à tester en jeu (aucun changement visible). Vérifier la section « Politique bêta » de `CLAUDE.md` sur `main`.
+
+### Changelog joueur / Bientôt / API IA
+
+`Changelog-joueur: aucun (règle de travail, rien de visible)` · Bientôt : aucune annonce (pas de fonctionnalité) ·
+aucun appel IA.

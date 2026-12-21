@@ -93,5 +93,8 @@ visible sans défilement sur les 9 écrans et les 3 formats.
 - **Lot C — cohérence** : onglets Collection homogènes ; pseudo long ellipsé avec infobulle.
 - **Amélios et navigation** : traités par **#155** (refonte navigation globale), qui applique ces critères.
 
+**Décision du propriétaire (21/12/2026, #139)** : les lots **A, B et C** sont traités **dans #155** (refonte
+navigation globale et écran Amélios), pas dans un ticket dédié ni au fil des autres tickets.
+
 Passages suivants : écrans « chargés » (Amélios avancé, Inventaire, Village construit, Échanges, Compagnies,
 fiches/popups), puis NL/ES.

@@ -140,4 +140,9 @@ test('CLAUDE.md porte la règle permanente de la politique bêta (#139)', () => 
   assert.match(md, /sans seconde validation/);
   assert.match(md, /beta-flags-audit\.js/);
   for (const ex of ['PvP', 'VIP', 'monétisation', 'migrations destructives', 'lody']) assert.ok(md.includes(ex), ex);
+  // Règle permanente du 21/12 : livré ACTIF, pas de GO redondant sur les barèmes raisonnables et réversibles.
+  assert.match(md, /Livré ACTIF, sans GO redondant \(règle permanente du 21\/12\/2026\)/);
+  assert.match(md, /barèmes raisonnables et réversibles/);
+  for (const ex of ['éclosion des créatures', 'dépenses hors crédits']) assert.ok(md.includes(ex), ex);
+  assert.ok(!md.includes('barèmes et économie non arbitrés'), 'ancienne exception « barèmes non arbitrés » retirée');
 });
