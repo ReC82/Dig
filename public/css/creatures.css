@@ -130,3 +130,41 @@
 .cri-reveal-img { position: relative; z-index: 1; width: min(62vw, 220px); height: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); animation: cri-reveal-pop .6s ease-out both; }
 @keyframes cri-reveal-pop { from { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .cri-reveal-img { animation: none; } }
+
+/* ── Exploration (#158) : bloc compact de la fiche, trajet animé dans l'illustration de la zone ───────────── */
+.crx { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 200, 120, 0.2); display: flex; flex-direction: column; gap: 6px; }
+.crx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.crx-zones { display: flex; flex-direction: column; gap: 6px; }
+.crx-zone { display: grid; grid-template-columns: 64px 1fr; grid-template-areas: 'th info' 'go go'; gap: 6px 10px; align-items: center;
+  background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 6px; }
+@media (min-width: 420px) { .crx-zone { grid-template-columns: 72px 1fr auto; grid-template-areas: 'th info go'; } }
+.crx-thumb { grid-area: th; width: 100%; aspect-ratio: 3 / 2; border-radius: 8px; background: #2b3a2b center / cover no-repeat; display: grid; place-items: center; font-size: 1.4rem; }
+.crx-info { grid-area: info; display: flex; flex-direction: column; min-width: 0; }
+.crx-info strong { font-size: 0.92rem; }
+.crx-loot { font-size: 0.78rem; color: #ffcf7a; }
+.crx-go { grid-area: go; min-height: 40px; white-space: nowrap; }
+.crx-claim { min-height: 44px; width: 100%; font-size: 1.02rem; }
+.crx-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; flex-wrap: wrap; }
+.crx-state { font-weight: 600; }
+.crx-left { font-variant-numeric: tabular-nums; color: #ffcf7a; }
+.crx-scene { --crx-p: 0; position: relative; width: 100%; aspect-ratio: 3 / 1.25; border-radius: 10px; overflow: hidden; background: #2b3a2b center 62% / cover no-repeat; }
+.crx-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.25)); pointer-events: none; }
+/* La créature parcourt le chemin : aller (départ → exploration) puis retour ; sautillement léger pendant la marche */
+.crx-walker { position: absolute; bottom: 10%; width: 22%; max-width: 76px; aspect-ratio: 1; display: grid; place-items: center; font-size: 2rem; z-index: 1;
+  left: calc(4% + var(--crx-p) * 72%); transition: left 1s linear; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45)); }
+.crx-walker img { width: 100%; height: 100%; object-fit: contain; animation: crx-hop 0.9s ease-in-out infinite; }
+.crx-scene.is-explore .crx-walker img { animation: crx-sniff 2.4s ease-in-out infinite; }
+.crx-scene.is-return .crx-walker img { transform: scaleX(-1); animation: crx-hop-back 0.9s ease-in-out infinite; }
+.crx-scene.is-return .crx-walker { left: calc(76% - (var(--crx-p) - 0.9) * 720%); }
+.crx-scene.is-back .crx-walker { left: 4%; }
+.crx-scene.is-back .crx-walker img { animation: crx-wiggle 1.2s ease-in-out infinite; }
+.crx-scene.is-back::before { content: '🎒'; position: absolute; left: calc(4% + min(22%, 76px) - 8px); bottom: 12%; font-size: 1.4rem; z-index: 2; animation: crx-wiggle 1.2s ease-in-out infinite; }
+@keyframes crx-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7%); } }
+@keyframes crx-hop-back { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-7%); } }
+@keyframes crx-sniff { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg) translateY(-3%); } 60% { transform: rotate(5deg); } }
+@keyframes crx-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .crx-walker, .crx-walker img, .crx-scene.is-back::before { animation: none !important; transition: none !important; } }
+/* Boutons de l'exploration : le volet Collection n'a pas le style commun des boutons (#132) → style local explicite */
+.crx .btn { border: 1px solid rgba(255, 210, 140, 0.35); border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: #f4ead8; font-weight: 600; cursor: pointer; }
+.crx .btn-primary { background: linear-gradient(180deg, #f0b24a, #c9771a); color: #2a1600; border-color: #ffcf7a; }
+.crx .btn:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.4); }

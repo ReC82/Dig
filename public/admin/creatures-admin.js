@@ -119,6 +119,7 @@ function renderCreaturesAdmin(d) {
   _creEl('cre-pub-go').value = ''; _creEl('cre-pub-note').value = ''; _creEl('cre-pub-prov').checked = false;
   _creVisuals(d, sel.value);
   _creOwnerTest(d);
+  _creExplore(d);
   if (typeof admZoneClean === 'function') admZoneClean(_creEl('cre-card'));
 }
 
@@ -150,6 +151,46 @@ function _creOwnerTest(d) {
   const re = d.referralEggs;
   _creEl('cre-ref-state').textContent = re ? `Édition ${st.referral.editionId} · filleuls qualifiés : ${re.qualifications} (chez ${re.referrers} parrain(s)) · œufs attribués : ${re.awarded}`
     + (re.top.length ? ` · ${re.top.slice(0, 5).map(x => `${x.username} ${x.qualified}/${st.referral.referees}`).join(', ')}` : '') + '.' : '';
+}
+/** #158 — exploration de recette : état, réglages (GO + note à l'ouverture), zones, remise à zéro, journal. */
+function _creExplore(d) {
+  const x = d.exploration;
+  if (!x || !_creEl('cre-explore')) return;
+  const s = x.settings, t = s.test;
+  const tc = x.testCreatures;
+  _creEl('cre-x-state').textContent = `Exploration de recette : ${t.enabled ? 'OUVERTE' : 'FERMÉE'} · ${t.durationMinutes} min, ⚡${t.staminaCost}, +${t.staminaRegenPerHour}/h`
+    + ` · créature de recette : ${tc.length ? tc.map(c => `${c.speciesId} (${c.username}) stamina ${c.stamina}/${c.staminaMax}`).join(', ') : 'aucune (éclosion à faire)'}`
+    + ` · explorations : ${x.counts.n || 0} (en cours ${x.counts.away || 0}, récupérées ${x.counts.claimed || 0}, annulées ${x.counts.cancelled || 0})`
+    + ` · butin de recette (non crédité) : ${x.totals.filter(r => r.test).map(r => `${r.item} ${r.n}`).join(', ') || '—'}.`;
+  _creEl('cre-x-on').checked = !!t.enabled;
+  _creEl('cre-x-go').value = ''; _creEl('cre-x-note').value = ''; _creEl('cre-x-reset-confirm').value = '';
+  _creEl('cre-x-dur').value = t.durationMinutes; _creEl('cre-x-cost').value = t.staminaCost; _creEl('cre-x-regen').value = t.staminaRegenPerHour;
+  _creEl('cre-x-ndur').value = s.normal.durationMinutes; _creEl('cre-x-ncost').value = s.normal.staminaCost; _creEl('cre-x-nregen').value = s.normal.staminaRegenPerHour;
+  _creEl('cre-x-zones').value = JSON.stringify(s.zones, null, 2);
+  const log = _creEl('cre-x-log'); log.textContent = '';
+  for (const e of x.recent) {
+    const tr = document.createElement('tr');
+    mbCell(tr, e.startedAt.replace('T', ' ').slice(0, 19)); mbCell(tr, `${e.username}${e.test ? ' (recette)' : ''}`); mbCell(tr, e.zone);
+    mbCell(tr, e.status === 'away' ? e.phase : e.status); mbCell(tr, JSON.stringify(e.loot));
+    log.appendChild(tr);
+  }
+  if (!x.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucune exploration.').colSpan = 5; log.appendChild(tr); }
+}
+function creaturesAdminExploreSave() {
+  const n = id => Number(_creEl(id).value);
+  return _creSend('PUT', '/api/admin/creatures/explore', { test: { enabled: _creEl('cre-x-on').checked, durationMinutes: n('cre-x-dur'), staminaCost: n('cre-x-cost'),
+    staminaRegenPerHour: n('cre-x-regen') }, go: _creEl('cre-x-go').value.trim(), note: _creEl('cre-x-note').value }, 'Exploration de recette enregistrée.');
+}
+function creaturesAdminExploreZones() {
+  let zones;
+  try { zones = JSON.parse(_creEl('cre-x-zones').value); } catch (e) { adMessage('cre-msg', `JSON illisible : ${e.message}`, false); return null; }
+  const n = id => Number(_creEl(id).value);
+  return _creSend('PUT', '/api/admin/creatures/explore', { zones, normal: { durationMinutes: n('cre-x-ndur'), staminaCost: n('cre-x-ncost'), staminaRegenPerHour: n('cre-x-nregen') } },
+    'Zones et barème normal enregistrés (les explorations en cours gardent leurs paramètres).');
+}
+function creaturesAdminExploreReset() {
+  if (!window.confirm('Annuler l\'exploration de recette en cours (sans butin) et remettre la stamina au maximum ? Rien n\'est supprimé.')) return null;
+  return _creSend('POST', '/api/admin/creatures/explore/reset', { confirm: _creEl('cre-x-reset-confirm').value.trim() }, 'Exploration de recette remise à zéro.');
 }
 function creaturesAdminOwnerGrant() {
   const ot = _cre && _cre.ownerTest;
@@ -264,6 +305,9 @@ if (_creEl('cre-card')) {
   _creEl('cre-ot-reset').addEventListener('click', creaturesAdminOwnerReset);
   _creEl('cre-ot-save').addEventListener('click', creaturesAdminOwnerSave);
   _creEl('cre-ref-save').addEventListener('click', creaturesAdminReferralSave);
+  _creEl('cre-x-save').addEventListener('click', creaturesAdminExploreSave);
+  _creEl('cre-x-save-zones').addEventListener('click', creaturesAdminExploreZones);
+  _creEl('cre-x-reset').addEventListener('click', creaturesAdminExploreReset);
   _creEl('cre-ref-scan').addEventListener('click', () => _creSend('POST', '/api/admin/creatures/referral-scan', {}, 'Parrainages réexaminés.'));
   _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) _creVisuals(_cre, _creEl('cre-sp-sel').value); });
   _creEl('cre-pub-btn').addEventListener('click', creaturesAdminPublishSpecies);

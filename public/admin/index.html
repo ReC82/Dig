@@ -3968,6 +3968,36 @@
         </div>
         <details class="mb-fold"><summary>Journal de la recette</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Œuf</th><th>Détails</th></tr></thead><tbody id="cre-ot-log"></tbody></table></div></details>
       </section>
+      <!-- #158 : exploration des créatures — recette du propriétaire (créature de recette), OFF jusqu'à la confirmation de l'éclosion -->
+      <section id="cre-explore" style="border:1px dashed #6fb3c9;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🧭 Exploration des créatures (#158) — recette</h4>
+        <p class="muted" style="font-size:0.85rem">Seule la <strong>créature de recette</strong> (Opalisse éclose, compte de recette) peut partir. Ouvrir = « GO » + note, <strong>après ta confirmation de l'éclosion</strong>. Le butin de recette est inscrit dans un registre à part : <strong>jamais crédité dans l'inventaire réel</strong> (aucun effet économique). Matériaux seulement (bois, pierre, charbon…) : ni pièces, ni rang, ni œufs. Exploration publique : non branchée (décision séparée après la recette).</p>
+        <p id="cre-x-state" class="contest-banner"></p>
+        <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+          <label><input type="checkbox" id="cre-x-on"> Exploration de recette ouverte</label>
+          <label>Confirmation (GO à l'ouverture)<br><input type="text" id="cre-x-go" style="width:5em" autocomplete="off"></label>
+          <label>Note (confirmation de l'éclosion)<br><input type="text" id="cre-x-note" style="width:16em" autocomplete="off"></label>
+          <label>Durée (min)<br><input type="number" id="cre-x-dur" min="1" max="1440" style="width:5em"></label>
+          <label>Coût stamina<br><input type="number" id="cre-x-cost" min="0" max="1000" style="width:5em"></label>
+          <label>Récupération / h<br><input type="number" id="cre-x-regen" min="1" max="10000" style="width:5em"></label>
+          <button type="button" class="btn btn-primary" id="cre-x-save">Enregistrer</button>
+        </div>
+        <details class="mb-fold"><summary>Zones et récompenses (JSON) · barème normal proposé (inactif)</summary>
+          <p class="muted" style="font-size:0.8rem">Récompenses par exploration : <code>{ "item": "bois", "min": 3, "max": 6 }</code> (0 ≤ min ≤ max ≤ 50 ; matériaux du catalogue ou <code>bois</code>). Tirées au départ, figées. Statut <code>active</code> ou <code>hidden</code>.</p>
+          <textarea id="cre-x-zones" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea>
+          <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:6px">
+            <label>Normal : durée (min)<br><input type="number" id="cre-x-ndur" min="5" max="10080" style="width:6em"></label>
+            <label>Normal : coût<br><input type="number" id="cre-x-ncost" min="0" max="1000" style="width:5em"></label>
+            <label>Normal : récupération / h<br><input type="number" id="cre-x-nregen" min="1" max="10000" style="width:5em"></label>
+            <button type="button" class="btn" id="cre-x-save-zones">Enregistrer zones + barème normal</button>
+          </div>
+        </details>
+        <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <label>Remise à zéro : tape RESET<br><input type="text" id="cre-x-reset-confirm" style="width:6em" autocomplete="off"></label>
+          <button type="button" class="btn" id="cre-x-reset">♻️ Annuler l'exploration en cours + stamina pleine</button>
+        </div>
+        <details class="mb-fold"><summary>Explorations récentes</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ (UTC)</th><th>Joueur</th><th>Zone</th><th>État</th><th>Butin</th></tr></thead><tbody id="cre-x-log"></tbody></table></div></details>
+      </section>
       <section style="border:1px solid #444;border-radius:10px;padding:10px;margin:8px 0">
         <h4 style="margin-top:0">🏗️ Bâtiment et 🤝 œuf de parrainage (#157)</h4>
         <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">

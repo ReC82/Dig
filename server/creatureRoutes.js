@@ -9,6 +9,8 @@
  *   POST /api/creatures/care            { eggUuid, requestId }             caresse (soin horodaté)
  *   POST /api/creatures/hatch           { eggUuid, requestId }             éclosion idempotente
  *   POST /api/creatures/seen            { eggUuid }                        fenêtre de découverte d'un œuf réel vue
+ *   POST /api/creatures/explore         { creatureUuid, zoneId, requestId } départ en exploration (#158)
+ *   POST /api/creatures/explore/claim   { creatureUuid, requestId }        butin d'une exploration rentrée (#158)
  * Admin :
  *   GET  /api/admin/creatures           réglages, éditions + canaux, espèces, statistiques, journal
  *   PUT  /api/admin/creatures/settings  { incubation?, drop?, go?, note? }  (drop réel : « GO » + note)
@@ -18,15 +20,18 @@
  *   POST /api/admin/creatures/test-egg  { user, editionId?, fuel? }        œuf SYNTHÉTIQUE (bac à sable seulement)
  *   POST /api/admin/creatures/owner-test/grant  { username, confirm, attempt? }  œuf EXPÉRIMENTAL réel du compte de recette (#157)
  *   POST /api/admin/creatures/owner-test/reset  { confirm: 'RESET' }              remise à zéro ciblée du cycle de recette (#157)
+ *   PUT  /api/admin/creatures/explore   { test?, normal?, zones?, go?, note? }  réglages d'exploration (#158 ; recette : GO + note)
+ *   POST /api/admin/creatures/explore/reset  { confirm: 'RESET' }            remise à zéro ciblée de l'exploration de recette
  *   POST /api/admin/creatures/referral-scan                                        réexamen des parrainages (œuf #157)
  */
 const creatures = require('./creatures');
 const monuments = require('./monuments');
 const previews  = require('./previews');
+const explore   = require('./creatureExplore');
 
 function register(app, { limit, requireAdmin, actorOf }) {
   const fail = (res, err, label) => {
-    if (err instanceof creatures.CreatureError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}) });
+    if (err instanceof creatures.CreatureError || err instanceof explore.ExploreError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}) });
     if (err instanceof monuments.MonumentError || err instanceof previews.PreviewError) {
       return res.status(err.status).json({ error: err.message, code: err.code === 'insufficient_stock' || err.code === 'insufficient' ? 'missing' : err.code });
     }
@@ -47,7 +52,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
     const uid = player(req, res); if (!uid) return;
     try { const r = fn(uid, req.body ?? {}); res.json({ ok: true, ...r, creatures: view(uid) }); }
     catch (err) {
-      if (err instanceof creatures.CreatureError && err.status === 409) {
+      if ((err instanceof creatures.CreatureError || err instanceof explore.ExploreError) && err.status === 409) {
         return res.status(409).json({ error: err.message, code: err.code, ...(err.extra ?? {}), creatures: view(uid) });
       }
       fail(res, err, `POST ${path}`);
@@ -57,6 +62,9 @@ function register(app, { limit, requireAdmin, actorOf }) {
   action('/api/creatures/fuel', creatures.fuel);
   action('/api/creatures/care', creatures.care);
   action('/api/creatures/hatch', (uid, b) => creatures.hatch(uid, b));
+  // #158 — exploration (recette d'abord) : départ et récupération du butin, idempotents (clé de requête)
+  action('/api/creatures/explore', (uid, b) => explore.depart(uid, b));
+  action('/api/creatures/explore/claim', (uid, b) => explore.claim(uid, b));
   app.post('/api/creatures/seen', limit.profile, (req, res) => {
     const uid = player(req, res); if (!uid) return;
     try { res.json({ ok: true, ...creatures.markSeen(uid, req.body ?? {}) }); } catch (err) { fail(res, err, 'POST /api/creatures/seen'); }
@@ -74,6 +82,8 @@ function register(app, { limit, requireAdmin, actorOf }) {
   admin('post', '/api/admin/creatures/owner-test/grant', req => ({ ...creatures.grantOwnerTestEgg(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/owner-test/reset', req => ({ reset: creatures.resetOwnerTest(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/referral-scan', () => ({ scan: require('./referralEgg').scanAll(), ...creatures.adminView() }));
+  admin('put', '/api/admin/creatures/explore', req => ({ ...explore.updateSettings(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  admin('post', '/api/admin/creatures/explore/reset', req => ({ reset: explore.resetTest(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/test-egg', req => ({ ...creatures.grantTestEgg(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
 }
 

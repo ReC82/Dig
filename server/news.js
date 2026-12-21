@@ -1073,6 +1073,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #158 (GO de préparation du propriétaire du 21/12) : exploration des créatures en chantier (recette du propriétaire
+    // d'abord). La nouveauté du changelog (replacesSoon « exploration-creatures ») l'archivera à l'ouverture publique.
+    id: 'issue158-soon-exploration-creatures-2026-12-21', soonKey: 'exploration-creatures',
+    item: {
+      category: SOON, icon: '🧭', sortOrder: 19,
+      titles: { fr: 'Tes créatures partent explorer', en: 'Your creatures go exploring', nl: 'Je wezens gaan op verkenning', es: 'Tus criaturas salen a explorar' },
+      summaries: { fr: 'Une créature éclose pourra partir explorer les bois ou une vieille carrière et te rapporter des matériaux.',
+        en: 'A hatched creature will be able to explore the woods or an old quarry and bring you back materials.',
+        nl: 'Een uitgekomen wezen kan het bos of een oude groeve verkennen en materialen voor je meebrengen.',
+        es: 'Una criatura nacida podrá explorar el bosque o una vieja cantera y traerte materiales.' },
+      bodies: {
+        fr: 'Choisis une zone, laisse-la partir un moment, puis récupère son butin à son retour. Elle se repose à la maison entre deux sorties.',
+        en: 'Pick a zone, let it go for a while, then collect its loot when it returns. It rests at home between trips.',
+        nl: 'Kies een zone, laat het een tijdje gaan en haal de buit op bij terugkeer. Tussen twee tochten rust het thuis uit.',
+        es: 'Elige una zona, déjala ir un rato y recoge su botín cuando vuelva. Descansa en casa entre dos salidas.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
@@ -1149,6 +1168,8 @@ function applySoonDecisions(list = SOON_DECISIONS, { now = new Date(), changelog
 // jamais si l'admin a déjà choisi une image ; annonce absente ou archivée : rien.
 const SOON_IMAGE_DECISIONS = [
   { id: 'issue121-soon-image-village-2026-12-19', soonKey: 'village-evolutions', image: '/assets/village/v1/house-1-256.webp' },
+  // #158 : vignette de l'annonce Bientôt de l'exploration (illustration de la zone « lisière », générée pour le ticket)
+  { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];
 
 function applySoonImageDecisions(list = SOON_IMAGE_DECISIONS) {
