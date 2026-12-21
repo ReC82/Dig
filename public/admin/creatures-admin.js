@@ -118,7 +118,58 @@ function renderCreaturesAdmin(d) {
   _creEl('cre-ed-go').value = ''; _creEl('cre-ed-note').value = '';
   _creEl('cre-pub-go').value = ''; _creEl('cre-pub-note').value = ''; _creEl('cre-pub-prov').checked = false;
   _creVisuals(d, sel.value);
+  _creOwnerTest(d);
   if (typeof admZoneClean === 'function') admZoneClean(_creEl('cre-card'));
+}
+
+/** #157 — recette de l'incubation (œuf expérimental), bâtiment, œuf de parrainage. */
+function _creOwnerTest(d) {
+  const ot = d.ownerTest, st = d.settings, t = st.test;
+  const state = _creEl('cre-ot-state');
+  if (!ot || !ot.account) state.textContent = `Compte de recette introuvable (attendu : ID ${ot?.expected?.id}, « ${ot?.expected?.username} ») : attribution impossible.`;
+  else {
+    const inc = ot.incubation;
+    state.textContent = `Compte vérifié : ${ot.account.username} (ID ${ot.account.id}) · incubateur dans son village : ${ot.hasIncubator ? 'oui' : 'NON (à construire après la maison)'} · essais : ${ot.attempts}`
+      + ` · retirés : ${ot.retired.eggs} œuf(s), ${ot.retired.creatures} créature(s)`
+      + (ot.active ? ` · œuf en jeu n° ${ot.active.serial} (${ot.active.status})` : ot.creature ? ` · créature éclose le ${ot.creature.hatchedAt} (${ot.creature.sex === 'm' ? '♂' : '♀'})` : ' · rien en jeu')
+      + (inc ? ` · incubation ${Math.floor(inc.progress * 1000) / 10} %, ${inc.ready ? 'PRÊT' : inc.cold ? 'froid (pause)' : inc.careExpired ? 'soin dû (pause)' : 'au chaud'}, charbon ${inc.fuel.toFixed(2)}/${inc.fuelMax}` : '') + '.';
+  }
+  _creEl('cre-ot-want').textContent = ot?.nextConfirm || 'GO';
+  _creEl('cre-ot-grant').disabled = !ot?.account || !!ot.active || !!ot.creature;
+  _creEl('cre-ot-reset').disabled = !ot?.account || (!ot.active && !ot.creature);
+  _creEl('cre-ot-user').value = ''; _creEl('cre-ot-confirm').value = ''; _creEl('cre-ot-reset-confirm').value = '';
+  _creEl('cre-ot-dur').value = t.durationHours; _creEl('cre-ot-care').value = t.careIntervalMinutes; _creEl('cre-ot-fph').value = t.fuelPerHour;
+  _creEl('cre-ot-res').value = t.reserveMax; _creEl('cre-ot-mode').value = t.careExpired;
+  const log = _creEl('cre-ot-log'); log.textContent = '';
+  for (const x of ot?.log || []) { const tr = document.createElement('tr'); mbCell(tr, x.at); mbCell(tr, x.kind); mbCell(tr, (x.eggUuid || '').slice(0, 8)); mbCell(tr, JSON.stringify(x.payload ?? null).slice(0, 240)); log.appendChild(tr); }
+  if (!(ot?.log || []).length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucune action.').colSpan = 4; log.appendChild(tr); }
+  _creEl('cre-bld-on').checked = !!st.building.enabled;
+  _creEl('cre-ref-on').checked = !!st.referral.enabled;
+  _creEl('cre-ref-n').value = st.referral.referees; _creEl('cre-ref-d').value = st.referral.depth;
+  _creEl('cre-ref-m').value = st.referral.minManualBlocks; _creEl('cre-ref-age').value = st.referral.minAccountAgeHours;
+  const re = d.referralEggs;
+  _creEl('cre-ref-state').textContent = re ? `Édition ${st.referral.editionId} · filleuls qualifiés : ${re.qualifications} (chez ${re.referrers} parrain(s)) · œufs attribués : ${re.awarded}`
+    + (re.top.length ? ` · ${re.top.slice(0, 5).map(x => `${x.username} ${x.qualified}/${st.referral.referees}`).join(', ')}` : '') + '.' : '';
+}
+function creaturesAdminOwnerGrant() {
+  const ot = _cre && _cre.ownerTest;
+  return _creSend('POST', '/api/admin/creatures/owner-test/grant', { username: _creEl('cre-ot-user').value.trim(), confirm: _creEl('cre-ot-confirm').value.trim(),
+    attempt: ot ? ot.attempts : undefined }, 'Œuf expérimental attribué au compte de recette.');
+}
+function creaturesAdminOwnerReset() {
+  if (!window.confirm('Remettre à zéro le cycle de recette ? L\'œuf / la créature expérimentaux sont retirés de la vue du joueur (jamais supprimés), l\'incubateur est libéré et le charbon non brûlé est rendu.')) return null;
+  return _creSend('POST', '/api/admin/creatures/owner-test/reset', { confirm: _creEl('cre-ot-reset-confirm').value.trim() }, 'Cycle de recette remis à zéro (rien supprimé).');
+}
+function creaturesAdminOwnerSave() {
+  const n = id => Number(_creEl(id).value);
+  return _creSend('PUT', '/api/admin/creatures/settings', { test: { durationHours: n('cre-ot-dur'), careIntervalMinutes: n('cre-ot-care'), fuelPerHour: n('cre-ot-fph'),
+    reserveMax: n('cre-ot-res'), careExpired: _creEl('cre-ot-mode').value } }, 'Réglages de recette enregistrés (le prochain œuf mis en incubation les utilisera).');
+}
+function creaturesAdminReferralSave() {
+  const n = id => Number(_creEl(id).value);
+  return _creSend('PUT', '/api/admin/creatures/settings', { building: { enabled: _creEl('cre-bld-on').checked },
+    referral: { enabled: _creEl('cre-ref-on').checked, referees: n('cre-ref-n'), depth: n('cre-ref-d'), minManualBlocks: n('cre-ref-m'), minAccountAgeHours: n('cre-ref-age') } },
+  'Bâtiment et parrainage enregistrés.');
 }
 
 /** Visuels de l'espèce choisie : état, coûts, ouverture de la fiche dans l'atelier d'icônes (une image par clic). */
@@ -209,6 +260,11 @@ if (_creEl('cre-card')) {
   _creEl('cre-save-drop').addEventListener('click', creaturesAdminSaveDrop);
   _creEl('cre-sp-save').addEventListener('click', creaturesAdminSaveSpecies);
   _creEl('cre-test-go').addEventListener('click', creaturesAdminTestEgg);
+  _creEl('cre-ot-grant').addEventListener('click', creaturesAdminOwnerGrant);
+  _creEl('cre-ot-reset').addEventListener('click', creaturesAdminOwnerReset);
+  _creEl('cre-ot-save').addEventListener('click', creaturesAdminOwnerSave);
+  _creEl('cre-ref-save').addEventListener('click', creaturesAdminReferralSave);
+  _creEl('cre-ref-scan').addEventListener('click', () => _creSend('POST', '/api/admin/creatures/referral-scan', {}, 'Parrainages réexaminés.'));
   _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) _creVisuals(_cre, _creEl('cre-sp-sel').value); });
   _creEl('cre-pub-btn').addEventListener('click', creaturesAdminPublishSpecies);
   _creEl('cre-ed-add').addEventListener('click', () => { if (_cre) _creEl('cre-eds').appendChild(_creEdRow({ names: {}, channels: {}, status: 'draft', cap: 0, speciesId: _cre.species[0]?.id }, _cre, true)); });

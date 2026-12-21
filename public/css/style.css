@@ -673,6 +673,17 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .referral-link-row { padding: 0 16px 8px; }
 .referral-link-row .referral-link { width: 100%; box-sizing: border-box; font-size: 0.8rem; margin: 0; }
 .referral-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 6px; }
+/* Œuf de parrainage (#157) : progression compacte, règles à la demande */
+.referral-egg { display: flex; align-items: center; gap: 10px; margin: 2px 16px 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 140, 60, 0.08); border: 1px solid rgba(255, 140, 60, 0.3); }
+.referral-egg.is-done { border-color: rgba(120, 220, 140, 0.45); background: rgba(120, 220, 140, 0.08); }
+.referral-egg-img { flex: 0 0 auto; width: 44px; height: 44px; object-fit: contain; display: grid; place-items: center; font-size: 1.8rem; }
+.referral-egg-txt { flex: 1 1 auto; min-width: 0; font-size: 0.85rem; }
+.referral-egg-count { font-variant-numeric: tabular-nums; opacity: 0.9; }
+.referral-egg-bar { height: 8px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 5px; }
+.referral-egg-bar > span { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #e0612a, #ffb347); }
+.referral-egg-done { margin: 4px 0 0; padding: 0; }
+.referral-egg-rules summary { cursor: pointer; display: inline-flex; min-height: 28px; align-items: center; font-size: 0.85rem; opacity: 0.8; }
+.referral-egg-rules .profile-note { padding: 0; margin: 2px 0 0; }
 .referral-actions .account-submit-btn { flex: 1 1 140px; width: auto; margin: 0; min-height: 44px; }
 .referral-msg { padding: 0 16px; min-height: 1.2em; margin: 0 0 6px; }
 .referral-reward { font-weight: 600; }

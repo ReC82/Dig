@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-21-parrainage-oeuf",
+  "ticket": 157,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🤝",
+  "link": "profile",
+  "audience": "registered",
+  "image": "/assets/news/v1/oeuf-taupyre-256.webp",
+  "titles": {
+    "fr": "Parrainage : un œuf de créature à gagner",
+    "en": "Referrals: win a creature egg",
+    "nl": "Peterschap: win een wezensei",
+    "es": "Padrinos: gana un huevo de criatura"
+  },
+  "summaries": {
+    "fr": "Quand 5 amis inscrits avec ton lien atteignent 100 m, tu reçois un œuf de créature unique, une seule fois. Les mètres atteints restent comptés d'une saison à l'autre. Suis ta progression dans Profil → Compte → Inviter des amis.",
+    "en": "When 5 friends who signed up with your link reach 100 m, you get a unique creature egg, only once. Reached meters stay counted from one season to the next. Track your progress in Profile → Account → Invite friends.",
+    "nl": "Wanneer 5 vrienden die zich met jouw link registreerden 100 m bereiken, krijg je één keer een uniek wezensei. Bereikte meters blijven meetellen van seizoen tot seizoen. Volg je voortgang in Profiel → Account → Vrienden uitnodigen.",
+    "es": "Cuando 5 amigos registrados con tu enlace alcanzan 100 m, recibes un huevo de criatura único, una sola vez. Los metros alcanzados siguen contando de una temporada a otra. Sigue tu progreso en Perfil → Cuenta → Invitar amigos."
+  }
+}

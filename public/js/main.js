@@ -6492,6 +6492,7 @@ function _referralCardHtml() {
       ${canShare ? `<button type="button" class="account-submit-btn referral-share" id="btn-referral-share">📤 ${t('referral.share')}</button>` : ''}
     </div>
     <p class="account-msg referral-msg" id="referral-msg" role="status" aria-live="polite"></p>
+    ${_referralEggHtml(v.egg)}
     <dl class="profile-stats referral-stats">
       <div class="profile-stat"><dt>${t('referral.count_registered')}</dt><dd>${n(v.registered)}</dd></div>
       ${r.rewardsEnabled || v.fragments ? `<div class="profile-stat"><dt>${t('referral.count_fragments')}</dt><dd>${n(v.fragments)}</dd></div>` : ''}
@@ -6500,6 +6501,23 @@ function _referralCardHtml() {
     </dl>
     <p class="profile-note">${t('referral.beta_note')}</p>
   </section>`;
+}
+
+/** Œuf de parrainage (#157) : progression compacte, règles à la demande (ⓘ). */
+function _referralEggHtml(e) {
+  if (!e || !e.enabled) return '';
+  const lang = I18n.intl();
+  const n = x => Number(x || 0).toLocaleString(lang);
+  const pct = Math.round(Math.min(1, (e.qualified || 0) / Math.max(1, e.goal)) * 100);
+  const img = e.eggImage ? `<img class="referral-egg-img" src="${escapeHtml(e.eggImage)}" alt="" loading="lazy">` : '<span class="referral-egg-img" aria-hidden="true">🥚</span>';
+  const body = e.awarded
+    ? `<p class="profile-line referral-egg-done">✅ ${t('referral.egg_done')}</p>`
+    : `<div class="referral-egg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${e.goal}" aria-valuenow="${e.qualified}"><span style="width:${pct}%"></span></div>`;
+  return `<div class="referral-egg${e.awarded ? ' is-done' : ''}">${img}<div class="referral-egg-txt">
+      <b>${t('referral.egg_title')}</b> <span class="referral-egg-count">${t('referral.egg_progress', { q: n(e.qualified), g: n(e.goal), d: n(e.depth) })}</span>
+      ${body}
+      <details class="referral-egg-rules"><summary>ⓘ</summary><p class="profile-note">${t('referral.egg_rules', { g: n(e.goal), d: n(e.depth), m: n(e.minManualBlocks) })}</p></details>
+    </div></div>`;
 }
 
 function _bindReferralCard(container) {

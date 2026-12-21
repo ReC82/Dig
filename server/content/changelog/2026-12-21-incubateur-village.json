@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-21-incubateur-village",
+  "ticket": 157,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🥚",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/incubator-1-256.webp",
+  "titles": {
+    "fr": "Village : l'incubateur se construit",
+    "en": "Village: you can now build the incubator",
+    "nl": "Dorp: je kunt nu de broedmachine bouwen",
+    "es": "Aldea: ya puedes construir la incubadora"
+  },
+  "summaries": {
+    "fr": "Dès que ta maison est construite, tu peux bâtir l'incubateur dans ton village. L'incubation des œufs ouvre bientôt : en attendant, garde bien tes œufs, ils ne craignent rien.",
+    "en": "As soon as your house is built, you can put up the incubator in your village. Egg incubation opens soon: until then, keep your eggs safe, nothing can happen to them.",
+    "nl": "Zodra je huis gebouwd is, kun je de broedmachine in je dorp bouwen. Eieren uitbroeden kan binnenkort: bewaar je eieren tot dan goed, er kan niets mee gebeuren.",
+    "es": "En cuanto tengas tu casa, puedes construir la incubadora en tu aldea. La incubación de huevos abrirá pronto: mientras tanto, guarda bien tus huevos, no les pasará nada."
+  }
+}

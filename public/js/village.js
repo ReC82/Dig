@@ -313,7 +313,7 @@ const DigVillage = (() => {
   async function open() {
     _root = document.getElementById('view-village');
     if (!_root) return;
-    _opened = true; _fitted = false; _mode = 'view'; _ghost = null; _sel = null; _confirm = null; _msg = null; _screen = null; _stopTick();
+    _opened = true; _fitted = false; _mode = 'view'; _ghost = null; _sel = null; _confirm = null; _msg = null; _screen = null; _stopTick(); _incBox = null;
     document.documentElement.classList.add('vil-open');
     _root.textContent = '';
     _root.appendChild(el('p', 'vil-loading', tr('loading')));
@@ -655,6 +655,7 @@ const DigVillage = (() => {
     try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
   }
   function _closeScreen(redraw = true) {
+    _incBox = null; try { if (typeof DigCreatures !== 'undefined' && DigCreatures.stopIncubator) DigCreatures.stopIncubator(); } catch (_) {}
     _screen = null; _confirm = null; _pending = null; _msg = null; _stopTick();
     const s = _root && _root.querySelector('.vil-bscreen');
     if (s) s.remove();
@@ -754,6 +755,18 @@ const DigVillage = (() => {
       } else if (f.open && tk.level > 0 && tk.level >= tk.maxLevel) card.appendChild(el('p', 'vil-muted', tr('f_max')));
       box.appendChild(card);
     }
+  };
+  /**
+   * Incubateur (#157) : écran dédié fourni par DigCreatures (œuf, chaleur au charbon de l'inventaire, soins, éclosion).
+   * Monté une fois par ouverture de l'écran ; les re-rendus du village réutilisent le même conteneur (minuterie unique).
+   */
+  let _incBox = null;
+  _screens.incubator = (box, b) => {
+    if (typeof DigCreatures === 'undefined' || !DigCreatures.mountIncubator) { box.appendChild(el('p', 'vil-muted', tr('scr_no_effect'))); return; }
+    if (_incBox && _incBox.dataset.bid === String(b.id)) { box.appendChild(_incBox); return; }
+    _incBox = el('div', 'vil-incubator'); _incBox.dataset.bid = String(b.id);
+    box.appendChild(_incBox);
+    DigCreatures.mountIncubator(_incBox, { buildingId: b.id });
   };
   /** Compte à rebours de travaux (bâtiment ou forge) : relit la vue à la fin, le serveur conclut lui-même. */
   function _countdown(work, fmt) {
