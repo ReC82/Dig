@@ -156,3 +156,52 @@ Aucun appel IA (aucune image, aucun texte).
 release `release-457f4bf` (170 Mo) et worktree du ticket supprimés ; branche `docs/154-politique-api-ia` conservée.
 Fichiers temporaires de la session (`/tmp/claude-1000/t154-*`, empreintes) supprimés. Bilan exact : copie du rapport
 dans `~/.local/state/dig-orch/reports/`.
+
+---
+
+## Reprise du 21/12/2026 — autorisation générale images du propriétaire
+
+**Déclencheur** : commentaire du propriétaire du 21/12 11:24 UTC
+(https://github.com/ReC82/Dig/issues/154#issuecomment-7910447083) : API de génération d'images autorisée sur **tous
+les tickets Dig** précédents, actuels et futurs lorsque nécessaire, **sans GO par image** ; crédits disponibles, une
+image par appel, réutiliser les assets pertinents, journaliser coût/modèle, ni nouvel abonnement ni recharge
+automatique ; **remplace les anciennes restrictions d'API image des tickets** ; **ne vaut pas GO de gameplay non validé**.
+
+**État réel** : voir la fin de cette section (déploiement).
+
+**Changements** (documentation interne, rien de visible en jeu) :
+- `CLAUDE.md` (section #154) : nouvelle puce « Images : autorisation générale du 21/12/2026 » — tous tickets, sans GO
+  par image, remplace les restrictions image écrites avant le 21/12 (« aucun coût IA », « réutiliser les assets
+  provisoires »…), réutilisation d'abord, pas un GO de gameplay ; une interdiction écrite **après** le 21/12 prime.
+- `docs/AI-API-POLICY.md` : sous-section §1 « Autorisation générale images du 21/12/2026 » (lien vers le commentaire) ;
+  §5 Harmonisation : les interdictions image de #136 & co sont **levées** pour les images.
+- `test/ai-api-policy-154.test.js` : présence de la règle (CLAUDE.md + doc).
+
+**Choix fait seul** : « remplace les anciennes restrictions » est lu comme portant sur les restrictions **antérieures**
+au 21/12 ; une interdiction explicite écrite ensuite dans un ticket reste prioritaire (cohérent avec « sauf
+interdiction explicite » du 19/12). La recharge automatique reste interdite (réponse implicite à la question 1).
+
+**Tests** : branche (arbre identique au merge `2cfc8ae`) `npm test` 1796/1796 ; release `2cfc8ae` : voir déploiement.
+Copie de la base de production démarrée sur la release : `/health` ok, `/api/version` = `1.0.0+2cfc8ae`, empreintes
+`users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` identiques avant/après.
+
+**API IA** : aucun appel IA.
+
+**Changelog joueur / Bientôt** : aucune entrée (règle interne des sessions) ; aucune annonce Bientôt concernée.
+
+**Décisions demandées au propriétaire** :
+1. Le garde-fou mensuel local de 20 USD te convient-il ? (recommandé : oui ; sinon
+   `DIG_AI_MONTHLY_GUARD_USD=<montant>` dans `~/.config/dig/openai.env`, réglé par toi seul.)
+
+**Hors dépôt (rappel)** : la consigne DIGORCH (`/opt/dig-orch/session_prompt.md`, root) contient toujours « générer
+des images payantes hors du cadre #22 » ; `CLAUDE.md` prévaut pour les sessions, mais l'alignement (texte proposé §6 de
+`docs/AI-API-POLICY.md`) reste à faire par le propriétaire.
+
+**Déploiement du 21/12** : **Déployé en production (SHA `2cfc8ae`) — en attente de lecture du propriétaire**.
+Release `2cfc8ae` : `npm ci` + `npm test` 1796/1796 ; GitHub Actions develop `2cfc8ae` **success**
+(https://github.com/ReC82/Dig/actions/runs/50799664684) ; `main` avancé en avance rapide `2c7436d → 2cfc8ae` ;
+`deploy.sh` (script de la release) : sauvegarde vérifiée `dig-20261221-133902-pre-deploy-2cfc8ae.sqlite`, santé et
+version OK. Après : les 2 domaines → 200 et `/api/version` = `1.0.0+2cfc8ae` ; journal sans erreur ; `quick_check` ok ;
+empreintes des 6 tables joueurs identiques à la sauvegarde pré-déploiement. Retour arrière : `git reset --keep 2c7436d`
++ redémarrage (aucune migration). Test en jeu : aucun (rien de visible) — lecture de la section #154 de `CLAUDE.md`.
+Classement : **Après lancement** (outillage interne).
