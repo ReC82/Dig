@@ -108,6 +108,9 @@ test('politique #154 inscrite : CLAUDE.md + docs/AI-API-POLICY.md', () => {
   assert.match(claude, /docs\/AI-API-POLICY\.md/);
   assert.match(claude, /tools\/icons\/ai-usage\.js/);
   const doc = fs.readFileSync(path.join(ROOT, 'docs', 'AI-API-POLICY.md'), 'utf8');
+  assert.match(claude, /autorisation générale du 21\/12\/2026/);
+  assert.match(claude, /ne vaut pas GO de gameplay/);
+  assert.ok(doc.includes('Autorisation générale images du 21/12/2026'));
   for (const s of ['insufficient_quota', 'DIG_AI_MONTHLY_GUARD_USD', 'Claude Max', 'recharge automatique', 'Harmonisation', 'une image par appel']) {
     assert.ok(doc.includes(s), `doc : « ${s} » attendu`);
   }
