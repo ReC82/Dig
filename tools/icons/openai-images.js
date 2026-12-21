@@ -61,7 +61,7 @@ function loadConfig(file = CONFIG_FILE) {
     budgetUsd:      num('DIG_IMAGE_BUDGET_USD', 3),
     maxPerRun:      num('DIG_IMAGE_MAX_PER_RUN', 3),
     estCostUsd:     num('DIG_IMAGE_EST_COST_USD', 0.25),
-    // Garde-fou mensuel de tout Dig (#154) : valeur du propriétaire, l'environnement peut seulement l'abaisser
+    // Garde-fou mensuel de tout Dig (#154) : aucun par défaut depuis le 21/12 ; valeur du propriétaire s'il le réactive
     monthlyGuardUsd: aiBudget.resolveMonthlyGuard(c.DIG_AI_MONTHLY_GUARD_USD),
     prices: {
       inputText:   num('DIG_IMAGE_PRICE_INPUT_TEXT_PER_M', 0),
@@ -119,8 +119,8 @@ function appendLedger(entry, file = LEDGER_FILE) {
 
 /**
  * Contrôle budgétaire avant appel : lève une erreur si le plafond du lot (`entries`, en général le journal dédié au lot)
- * serait dépassé, puis applique la politique #154 au journal commun (`common`, lu par défaut) : garde-fou mensuel et
- * arrêt sur crédits épuisés. `common: null` désactive ce second contrôle (tests unitaires du seul plafond de lot).
+ * serait dépassé, puis applique la politique #154 au journal commun (`common`, lu par défaut) : arrêt sur crédits
+ * épuisés (+ garde-fou mensuel seulement s'il a été réactivé par le propriétaire). `common: null` désactive ce second contrôle (tests unitaires du seul plafond de lot).
  */
 function checkBudget(cfg, count, entries = readLedger(), { common } = {}) {
   if (count > cfg.maxPerRun) throw new Error(`${count} images demandées : maximum ${cfg.maxPerRun} par commande`);
@@ -132,7 +132,7 @@ function checkBudget(cfg, count, entries = readLedger(), { common } = {}) {
   let monthly = null;
   if (common !== null) {
     monthly = aiBudget.preflight({ entries: common === undefined ? readLedger() : common, plannedUsd: planned,
-      guardUsd: cfg.monthlyGuardUsd ?? aiBudget.MONTHLY_GUARD_DEFAULT_USD });
+      guardUsd: cfg.monthlyGuardUsd ?? null });
   }
   return { spent, planned, remaining: cfg.budgetUsd - spent, monthly };
 }

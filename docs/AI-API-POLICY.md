@@ -33,6 +33,24 @@ recharge automatique. Elle **remplace les anciennes restrictions d'API image des
 GO de gameplay non validé** : générer une image ne publie ni n'active une fonctionnalité, qui suit toujours #139.
 Une interdiction explicite écrite par le propriétaire **après** le 21/12/2026 dans un ticket reste prioritaire.
 
+### GO du propriétaire du 21/12/2026 : garde-fou mensuel retiré
+
+Commentaire du propriétaire (https://github.com/ReC82/Dig/issues/154#issuecomment-7914395098) : **retirer le plafond
+mensuel local supplémentaire de 20 USD**, **conserver les garde-fous des crédits prépayés**, aucun achat, aucune
+recharge automatique ni dépassement ; vérifier si possible que la recharge fournisseur est désactivée, sinon le
+signaler sans prétendre à une garantie ; **ne pas bloquer de fonctionnalité sur une nouvelle demande de GO image**.
+
+- `tools/icons/ai-budget.js` : `MONTHLY_GUARD_DEFAULT_USD = null` → plus aucun refus `AI_MONTHLY_GUARD` par défaut.
+  Le propriétaire (et lui seul) peut en réactiver un en ajoutant `DIG_AI_MONTHLY_GUARD_USD=<montant>` à
+  `~/.config/dig/openai.env` ; une session peut seulement se fixer un plafond plus strict par l'environnement.
+- Conservés : arrêt sur crédits épuisés (`insufficient_quota` → aucun appel pendant 6 h, signalement, tâche continuée
+  sans API), plafond par lot, une image par appel, 2 essais max, journal.
+- **Recharge automatique OpenAI : non vérifiable depuis la machine.** Son état n'est exposé que dans le tableau de bord
+  OpenAI (Billing) ; la clé de Dig est une clé de projet, sans droit d'administration ni de facturation, et aucune
+  clé d'administration n'est installée (et n'en sera pas créée). Aucune session ne peut donc garantir qu'elle est
+  désactivée : **à vérifier par le propriétaire** dans *Settings → Billing → Auto recharge* (doit être OFF). Tant que
+  c'est le cas, la limite réelle est le solde prépayé (refus `insufficient_quota` non facturé).
+
 ## 2. Fournisseurs : nature réelle, limites, garanties d'arrêt (vérifié le 20/12/2026)
 
 | | OpenAI (API) | Claude (Anthropic) |
@@ -41,7 +59,7 @@ Une interdiction explicite écrite par le propriétaire **après** le 21/12/2026
 | Utilisé par | panel admin (atelier d'icônes, assistants texte, vérification du sujet), outils hors ligne (`tools/icons`, `tools/village`, `tools/monuments`, `tools/news`, `tools/i18n`) | sessions Claude Code / DIGORCH (texte, code, analyse, rédaction) |
 | Capacités | images (`gpt-image-2.5-flare` génération, `gpt-image-2.5-sunburst` édition avec référence), texte (`gpt-6-luna` par défaut, `tools/icons/text-model.js`) | texte, code, analyse, lecture d'images ; **aucune génération d'image** |
 | Clé sur la machine | oui (fichier de clé, jamais lu par les sessions) | **non** : aucune clé `ANTHROPIC_API_KEY` ; le serveur de jeu n'appelle pas Claude |
-| Arrêt à l'épuisement | crédits prépayés : à solde nul l'API répond **429 `insufficient_quota`** (refus non facturé). **Seule exception : recharge automatique** — son état n'est pas lisible depuis la machine (tableau de bord OpenAI, pas de clé d'administration) → le propriétaire la garde désactivée ; garde-fou local ci-dessous en plus | limites d'usage de l'abonnement (fenêtres de 5 h et hebdomadaire) ; **« extra usage » désactivé** sur le compte (`hasExtraUsageEnabled: false`) → arrêt à la limite, pas de dépassement facturé ; digorch suit déjà le quota |
+| Arrêt à l'épuisement | crédits prépayés : à solde nul l'API répond **429 `insufficient_quota`** (refus non facturé). **Seule exception : recharge automatique** — son état n'est pas lisible depuis la machine (tableau de bord OpenAI, pas de clé d'administration) → le propriétaire la garde désactivée (non vérifiable par les sessions, §1) | limites d'usage de l'abonnement (fenêtres de 5 h et hebdomadaire) ; **« extra usage » désactivé** sur le compte (`hasExtraUsageEnabled: false`) → arrêt à la limite, pas de dépassement facturé ; digorch suit déjà le quota |
 | Interchangeables ? | **Non.** L'abonnement Claude ne paie pas d'appels API (ni Anthropic ni OpenAI) et les crédits OpenAI ne prolongent pas Claude. Une session qui atteint sa limite Claude s'arrête proprement (statut `RUNNING` + `next_action`), elle ne bascule vers aucun service payant. | |
 
 Choix du fournisseur et du modèle : selon la **capacité réelle**, le **coût** et la **qualité**. Claude (la session
@@ -72,20 +90,21 @@ service non configuré ou facturé hors enveloppe.
 | Garde-fou | Où | Règle |
 |---|---|---|
 | Plafond **par lot** | `DIG_IMAGE_BUDGET_USD` (openai.env, 3 USD) appliqué au journal **du lot** par `checkBudget` | borne un lot d'assets (~12 images) ; `tools/icons/generate.js` utilise désormais `icons-<matériau>.jsonl` |
-| **Garde-fou mensuel local** de tout Dig | `tools/icons/ai-budget.js`, `DIG_AI_MONTHLY_GUARD_USD` (openai.env du propriétaire, **20 USD par défaut**) | dépense estimée du mois civil UTC (journal commun, panel compris) + réservation ≤ garde-fou ; sinon refus `AI_MONTHLY_GUARD` avant l'appel. L'environnement peut seulement **abaisser** la valeur |
+| Garde-fou mensuel local de tout Dig — **retiré le 21/12/2026** | `tools/icons/ai-budget.js`, `DIG_AI_MONTHLY_GUARD_USD` (**aucun par défaut** ; réactivable par le propriétaire seul dans openai.env) | s'il est réactivé : dépense estimée du mois civil UTC (journal commun, panel compris) + réservation ≤ garde-fou, sinon refus `AI_MONTHLY_GUARD`. L'environnement peut seulement poser un plafond **plus strict** |
 | **Arrêt sur crédits épuisés** | `ai-budget.exhaustion()`, `openai-images.callImages()` (`err.quotaExhausted`) | après un refus `insufficient_quota` non suivi d'un succès : aucun appel pendant 6 h (`AI_EXHAUSTED`), puis un seul essai (non facturé s'il est refusé) |
 | Une image / un appel à la fois | client commun (`n: 1`), panel (une génération à la fois, quotas 24 h) | inchangé |
-| Panel admin | ⚙ Config → Budget IA (`server/aiSpendCap.js`) | **inchangé** : plafond désactivé par défaut (décision du 03/11), réactivable par l'admin ; ses dépenses comptent dans le garde-fou mensuel des outils |
-| Traductions IA | `tools/i18n` | plafond par commande (`--max-usd`) + garde-fou mensuel + arrêt sur épuisement |
+| Panel admin | ⚙ Config → Budget IA (`server/aiSpendCap.js`) | **inchangé** : plafond désactivé par défaut (décision du 03/11), réactivable par l'admin ; ses dépenses figurent dans le journal commun (bilan `ai-usage.js`) |
+| Traductions IA | `tools/i18n` | plafond par commande (`--max-usd`) + arrêt sur épuisement (+ garde-fou mensuel seulement s'il est réactivé) |
 
 Les montants du journal sont des **estimations** (usage renvoyé par l'API × tarifs configurés) : le solde réel est
-celui du tableau de bord OpenAI. Le garde-fou mensuel est une **sécurité contre une recharge automatique**
-involontaire, pas un budget à consommer.
+celui du tableau de bord OpenAI. Depuis le 21/12/2026 il n'y a plus de garde-fou mensuel local : la limite est le
+solde prépayé, à condition que la recharge automatique reste désactivée (vérification par le propriétaire, §1).
 
 Pourquoi un changement : l'ancien plafond « cumulé depuis le début » de #22 (3 USD) était dépassé depuis octobre
 (19 USD au 20/12, dont 10,73 USD en décembre) ; les sessions contournaient en créant un journal par lot, et
 `tools/icons/generate.js` et `tools/i18n` refusaient tout appel. Le plafond devient explicitement **par lot**, et la
-vraie limite (crédits, recharge) est couverte par le garde-fou mensuel et l'arrêt sur épuisement.
+vraie limite (crédits prépayés) est couverte par l'arrêt sur épuisement (garde-fou mensuel de 20 USD ajouté le 19/12,
+retiré par le propriétaire le 21/12).
 
 ## 5. Harmonisation des anciennes restrictions
 
@@ -94,9 +113,9 @@ vraie limite (crédits, recharge) est couverte par le garde-fou mensuel et l'arr
 | « Générer des images payantes hors du cadre #22 » interdit ; « au plus 3 propositions par matériau » | consigne DIGORCH (`/opt/dig-orch/session_prompt.md`, hors dépôt) | **Remplacée** : images autorisées pour toute tâche approuvée, 1 image/appel, 2 essais max par asset, garde-fous §4. Texte proposé §6 |
 | « Dépense externe significative » interdite sans validation | consigne DIGORCH | **Précisée** : les appels API dans les crédits disponibles ne sont plus une « dépense externe » à valider ; achat de crédit, recharge, abonnement, AWS, services nouveaux restent interdits |
 | Exceptions #139 : « dépenses d'API (images IA) » jamais activées sans décision spécifique | `CLAUDE.md` (politique bêta) | **Retirée** de la liste (remplacée par un renvoi à #154) ; un ticket qui interdit la dépense reste respecté |
-| Plafond cumulé `DIG_IMAGE_BUDGET_USD` « jamais modifié » | #22, `tools/icons` | **Conservé comme plafond par lot** (fichier du propriétaire toujours non modifié) + garde-fou mensuel |
+| Plafond cumulé `DIG_IMAGE_BUDGET_USD` « jamais modifié » | #22, `tools/icons` | **Conservé comme plafond par lot** (fichier du propriétaire toujours non modifié) |
 | Plafond du panel désactivé par défaut | décision du 03/11, `server/aiSpendCap.js` | **Inchangé** (outil du propriétaire) |
-| « 2027 : rien ne sera dépensé avant accord sur le budget » | `docs/EVENEMENTS-CALENDRIER-IA-2027.md` | **Question budget levée** (crédits disponibles + garde-fou) ; le chantier lui-même attend toujours son GO (périmètre, publication) |
+| « 2027 : rien ne sera dépensé avant accord sur le budget » | `docs/EVENEMENTS-CALENDRIER-IA-2027.md` | **Question budget levée** (crédits disponibles) ; le chantier lui-même attend toujours son GO (périmètre, publication) |
 | « Aucun coût IA » / « Pas de nouvelle dépense IA » / « réutiliser les assets provisoires » dans un ticket | commentaires du propriétaire (#136 18/12, #136 19/12 13:03 et 13:12…) | **Levées pour les images par l'autorisation générale du 21/12** (§1) : génération permise si nécessaire, après réutilisation des assets pertinents. Une interdiction écrite après le 21/12 prime |
 | Quota atelier 40 images / 24 h, une génération à la fois | #40/#110, panel | inchangé |
 | Clé jamais lue, affichée ni journalisée | règles de session | inchangé |
@@ -118,4 +137,4 @@ artistique « pierre C » et `defaultLibrary = legacy` jusqu'à validation visue
 ## 7. Rapport de ticket
 
 Section « API IA » : appels (nombre, modèle, point d'accès), coût estimé, essais refusés, sortie de
-`node tools/icons/ai-usage.js` (mois / garde-fou / épuisement), ou « aucun appel IA ».
+`node tools/icons/ai-usage.js` (mois / garde-fou éventuel / épuisement), ou « aucun appel IA ».

@@ -4,9 +4,9 @@
  * - File idempotente : seulement les clés manquantes ou dont le français a changé (lib.queue) ;
  *   une correction humaine n'est jamais retraduite.
  * - Lots de N clés, mémoire écrite après CHAQUE lot (une interruption ne perd que le lot en cours).
- * - Garde-fous : nombre de lots par lancement, plafond de la commande (--max-usd) ET garde-fou mensuel
- *   local de tout Dig (#154, DIG_AI_MONTHLY_GUARD_USD, journal commun des icônes et assistants IA),
- *   arrêt si les crédits OpenAI sont épuisés.
+ * - Garde-fous : nombre de lots par lancement, plafond de la commande (--max-usd), arrêt si les crédits
+ *   OpenAI sont épuisés (#154) ; garde-fou mensuel local de tout Dig seulement s'il a été réactivé par le
+ *   propriétaire (DIG_AI_MONTHLY_GUARD_USD, aucun par défaut depuis le 21/12/2026).
  * - Chaque réponse passe les contrôles qualité (check.js) : une traduction qui casse une variable est
  *   rejetée et reste en file.
  * - Journal de coût versionné sans secret : i18n/journal.jsonl.
@@ -76,7 +76,7 @@ function openAiProvider() {
   if (retired) throw new Error(retired);
   return {
     name: model, prices,
-    // Politique #154 : garde-fou mensuel local de tout Dig (journal commun) et arrêt sur crédits épuisés
+    // Politique #154 : arrêt sur crédits épuisés ; garde-fou mensuel (journal commun) seulement s'il est réactivé (null = aucun)
     spent: () => ab.monthSpend(oa.readLedger()).usd,
     budgetUsd: cfg.monthlyGuardUsd,
     blocked: () => { const ex = ab.exhaustion(oa.readLedger()); return ex.paused ? `crédits API épuisés (refus du ${ex.at}) : à signaler, aucune recharge (#154)` : null; },
@@ -133,7 +133,7 @@ async function run(code, { apply = false, batchSize = 40, maxBatches = 3, maxUsd
     if (result.done >= maxBatches) { result.stoppedBy = `limite de ${maxBatches} lot(s) par lancement`; break; }
     const est = estimate(batch, prices);
     if (result.spentUsd + est > maxUsd + 1e-9) { result.stoppedBy = `plafond de la commande (${maxUsd} USD)`; break; }
-    if (p.spent() + est > p.budgetUsd + 1e-9) { result.stoppedBy = `plafond local mensuel partagé (${p.budgetUsd} USD, #154)`; break; }
+    if (p.budgetUsd != null && p.spent() + est > p.budgetUsd + 1e-9) { result.stoppedBy = `plafond local mensuel partagé (${p.budgetUsd} USD, #154)`; break; }
     const blocked = p.blocked?.();
     if (blocked) { result.stoppedBy = blocked; break; }
     const started = Date.now();

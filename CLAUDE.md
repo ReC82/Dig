@@ -140,8 +140,11 @@ harmonisation : `docs/AI-API-POLICY.md`.
   Claude = abonnement Max des sessions (texte/code/analyse, aucune image, aucune clé API sur la machine).
 - **Chaque appel** : une image par appel, contrôle qualité, au plus 2 essais par asset (jamais d'essai automatique après
   un 4xx ni après `insufficient_quota`), journal commun + journal du lot. Garde-fous automatiques des outils hors ligne
-  (`tools/icons/ai-budget.js`) : plafond par lot, **garde-fou mensuel local** (`DIG_AI_MONTHLY_GUARD_USD`, 20 USD par
-  défaut, réglé par le propriétaire seul) et arrêt sur crédits épuisés.
+  (`tools/icons/ai-budget.js`) : plafond par lot et arrêt sur crédits épuisés (`insufficient_quota`). **GO du 21/12/2026 :
+  garde-fou mensuel local de 20 USD retiré** (la limite est celle des crédits prépayés ; seul le propriétaire peut en
+  réactiver un via `DIG_AI_MONTHLY_GUARD_USD`). L'état de la recharge automatique OpenAI n'est **pas vérifiable** depuis
+  la machine : ne jamais prétendre qu'elle est désactivée, renvoyer le propriétaire à son tableau de bord.
+- **Ne bloquer aucune fonctionnalité en redemandant un GO image** : l'autorisation générale suffit.
 - **Épuisement** : le signaler (rapport, commentaire, statut) et continuer la tâche sans API.
 - **Rapport** : section « API IA » (appels, modèle, coût estimé) + sortie de `node tools/icons/ai-usage.js`, ou
   « aucun appel IA ».

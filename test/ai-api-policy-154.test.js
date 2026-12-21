@@ -1,6 +1,7 @@
 'use strict';
 /**
- * #154 — Politique permanente API IA : garde-fou mensuel local, arrêt sur crédits épuisés, journal, documentation.
+ * #154 — Politique permanente API IA : arrêt sur crédits épuisés, garde-fou mensuel local retiré par défaut (GO du
+ * propriétaire du 21/12/2026, réactivable par lui seul), journal, documentation.
  * Aucun appel réseau, aucune clé : journaux et configuration synthétiques dans un dossier temporaire.
  */
 
@@ -29,12 +30,27 @@ test('garde-fou mensuel : seul le mois civil UTC compte, refus au-delà du plafo
   assert.throws(() => ab.preflight({ entries, plannedUsd: 8.5, guardUsd: 20, now: NOW }), (e) => e.code === 'AI_MONTHLY_GUARD' && /garde-fou mensuel/.test(e.message));
 });
 
-test('garde-fou mensuel : la configuration du propriétaire fixe le plafond, l\'environnement peut seulement l\'abaisser', () => {
-  assert.strictEqual(ab.resolveMonthlyGuard(undefined, undefined), ab.MONTHLY_GUARD_DEFAULT_USD);
+test('GO du 21/12 : aucun garde-fou mensuel par défaut, l\'arrêt sur crédits épuisés reste actif', () => {
+  assert.strictEqual(ab.MONTHLY_GUARD_DEFAULT_USD, null);
+  assert.strictEqual(ab.resolveMonthlyGuard(undefined, undefined), null);
+  assert.strictEqual(ab.resolveMonthlyGuard('', ''), null);
+  const big = [{ at: at('2026-12-05T10:00:00Z'), ok: true, cost_usd: 150 }];
+  const r = ab.preflight({ entries: big, plannedUsd: 5, guardUsd: null, now: NOW });
+  assert.deepStrictEqual(r, { month: '2026-12', spentUsd: 150, guardUsd: null, remainingUsd: null });
+  const exhausted = { at: at('2026-12-20T10:00:00Z'), ok: false, cost_usd: 0, error: 'OpenAI 429 insufficient_quota' };
+  assert.throws(() => ab.preflight({ entries: [...big, exhausted], guardUsd: null, now: NOW }), (e) => e.code === 'AI_EXHAUSTED');
+  const rep = ab.usageReport(big, { now: NOW, guardUsd: null });
+  assert.strictEqual(rep.guardUsd, null);
+  assert.strictEqual(rep.remainingUsd, null);
+  assert.match(require('../tools/icons/ai-usage').format(rep), /aucun garde-fou mensuel local \(limite = crédits prépayés\)/);
+});
+
+test('garde-fou mensuel réactivé : la configuration du propriétaire fixe le plafond, l\'environnement peut seulement l\'abaisser', () => {
   assert.strictEqual(ab.resolveMonthlyGuard('35', undefined), 35);
   assert.strictEqual(ab.resolveMonthlyGuard('35', '5'), 5, 'abaissé par l\'environnement');
   assert.strictEqual(ab.resolveMonthlyGuard('35', '500'), 35, 'jamais relevé par l\'environnement');
-  assert.strictEqual(ab.resolveMonthlyGuard('n/a', undefined), ab.MONTHLY_GUARD_DEFAULT_USD);
+  assert.strictEqual(ab.resolveMonthlyGuard('n/a', undefined), null, 'valeur illisible = aucun garde-fou');
+  assert.strictEqual(ab.resolveMonthlyGuard(undefined, '5'), 5, 'une session peut se fixer un plafond plus strict');
 });
 
 test('crédits épuisés : pause des appels, puis un essai permis ; un succès lève l\'état', () => {
@@ -81,6 +97,9 @@ test('client OpenAI : un refus insufficient_quota est marqué, sans la clé', as
     const r = oa.checkBudget({ ...cfg, monthlyGuardUsd: 12 }, 1, [], { common: [] });
     assert.strictEqual(r.monthly.remainingUsd, 12);
     assert.strictEqual(oa.checkBudget(cfg, 1, [], { common: null }).monthly, null);
+    // Sans garde-fou mensuel (défaut depuis le 21/12) : seule la dépense du lot et l'épuisement comptent
+    const none = oa.checkBudget({ ...cfg, monthlyGuardUsd: null }, 1, [], { common: [{ at: new Date().toISOString(), ok: true, cost_usd: 500 }] });
+    assert.strictEqual(none.monthly.guardUsd, null);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -111,6 +130,9 @@ test('politique #154 inscrite : CLAUDE.md + docs/AI-API-POLICY.md', () => {
   assert.match(claude, /autorisation générale du 21\/12\/2026/);
   assert.match(claude, /ne vaut pas GO de gameplay/);
   assert.ok(doc.includes('Autorisation générale images du 21/12/2026'));
+  assert.ok(doc.includes('GO du propriétaire du 21/12/2026 : garde-fou mensuel retiré'));
+  assert.match(claude, /garde-fou mensuel local de 20 USD retiré/);
+  assert.doesNotMatch(claude, /20 USD par\s+défaut/);
   for (const s of ['insufficient_quota', 'DIG_AI_MONTHLY_GUARD_USD', 'Claude Max', 'recharge automatique', 'Harmonisation', 'une image par appel']) {
     assert.ok(doc.includes(s), `doc : « ${s} » attendu`);
   }
