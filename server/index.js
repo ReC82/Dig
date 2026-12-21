@@ -3727,6 +3727,13 @@ initDb();
 blockCatalog.init();             // catalogue de blocs v1 = 14 blocs d'origine, budget anti-bot (#37)
 relicCatalog.init();             // catalogue de reliques v1 = 6 reliques d'origine, valeurs identiques (#64)
 upgradeCatalog.init();           // améliorations v1 = barème du jeu à l'identique, aucune suspension (#69)
+// GO du propriétaire du 21/12/2026 (#129) : Auto-Dig barème D publié UNE fois au reset de saison du lundi 28/12 (00:00 UTC),
+// vérifié au démarrage puis chaque minute ; jamais rejoué (admin_config_decisions) ; pas en test (bases neuves)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_UPGRADE_DECISIONS !== '0') {
+  const applyUpgradeDecisions = () => { try { upgradeCatalog.applyOwnerDecisions(); } catch (err) { console.error('[upgrades.decisions]', err.message); } };
+  applyUpgradeDecisions();
+  setInterval(applyUpgradeDecisions, 60_000).unref();
+}
 missionCatalog.init();           // missions quotidiennes v1 = 6 missions d'origine ; jeu inchangé, drapeau OFF (#68)
 missionsLive.init();             // missions attribuées par le serveur (#68, étape B) : tables ajoutées, drapeau OFF
 // Décision écrite du propriétaire (#68, 07/12) : catalogue gradué publié + « Tous » dès le prochain reset, une seule fois

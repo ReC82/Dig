@@ -14743,7 +14743,7 @@ let _upLang = 'fr';
 let _upSnap = '';        // instantané de la fiche à l'ouverture (#61)
 let _upCtlId = null;     // amélioration de la boîte de suspension
 const UP_LANGS = [...DigLanguages.ACTIVE]; // registre des langues (#59)
-const UP_FIELDS = { names: 'Noms', icon: 'Icône', maxLevel: 'Niveaux', costs: 'Prix (pièces)', gems: 'Prix (gemmes)', perLevel: 'Effet par niveau', reroll: 'Paliers du reroll' };
+const UP_FIELDS = { names: 'Noms', icon: 'Icône', maxLevel: 'Niveaux', costs: 'Prix (pièces)', gems: 'Prix (gemmes)', coinAlt: 'Prix « ou 🪙 » (pièces)', perLevel: 'Effet par niveau', reroll: 'Paliers du reroll' };
 const UP_CTL = [['purchases', 'Nouveaux achats'], ['effects', 'Effets'], ['hidden', 'Affichage']];
 
 const upWorking = () => _up?.draft?.upgrades ?? _up?.published?.upgrades ?? [];
@@ -14759,7 +14759,7 @@ function upCostAt(u, lvl) {
   const ty = upType(u.id);
   if (u.reroll) return { coins: u.reroll.base * Math.pow(2, Math.floor((lvl - 1) / u.reroll.every)), gems: 0 };
   const i = lvl - ty.firstLevel - 1;
-  return { coins: u.costs?.[i] ?? 0, gems: u.gems?.[i] ?? 0 };
+  return { coins: u.costs?.[i] ?? 0, gems: u.gems?.[i] ?? 0, alt: u.coinAlt?.[i] ?? 0 };
 }
 /** Effet réel au niveau donné (hors reliques et réglages), en texte. */
 function upEffectAt(u, lvl) {
@@ -14897,7 +14897,8 @@ function upRenderList() {
     addCell(tr, `${ty.kind === 'instant' ? 'Achat immédiat' : 'Permanent (saison)'} · ${ty.effect}`);
     addCell(tr, String(u.maxLevel)).className = 'num';
     const first = upCostAt(u, ty.firstLevel + 1), last = upCostAt(u, u.maxLevel);
-    const fmt = c => [c.coins ? `${upNum(upScale(c.coins))} 🪙` : '', c.gems ? `${c.gems} 💎` : ''].filter(Boolean).join(' + ') || '0';
+    const fmt = c => ([c.coins ? `${upNum(upScale(c.coins))} 🪙` : '', c.gems ? `${c.gems} 💎` : ''].filter(Boolean).join(' + ') || '0')
+      + (c.alt ? ` ou ${upNum(upScale(c.alt))} 🪙` : '');   // prix alternatif en pièces (#129)
     addCell(tr, `${fmt(first)} → ${fmt(last)}`);
     const tot = upTotals(u);
     addCell(tr, `${upNum(tot.coins)} 🪙${tot.gems ? ` + ${tot.gems} 💎` : ''}`).className = 'num';
@@ -14972,17 +14973,23 @@ function upRead() {
   }
   u.costs = [...document.querySelectorAll('#up-levels-body [data-up="cost"]')].map(el => (el.value.trim() === '' ? null : Number(el.value)));
   if (ty.gems) u.gems = [...document.querySelectorAll('#up-levels-body [data-up="gem"]')].map(el => (el.value.trim() === '' ? null : Number(el.value)));
+  if (ty.gems) {
+    // Prix « ou 🪙 » (#129, barème D) : facultatif, 0 = gemmes seulement ; omis s'il est vide partout
+    const alt = [...document.querySelectorAll('#up-levels-body [data-up="alt"]')].map(el => (el.value.trim() === '' ? 0 : Number(el.value)));
+    if (alt.some(v => v > 0)) u.coinAlt = alt;
+  }
   if (ty.perLevel) u.perLevel = Number(document.getElementById('up-per').value);
   return u;
 }
 
 /** Lignes de niveaux : conserve les prix saisis quand le nombre de niveaux change. */
-function upRenderLevels(costs, gems) {
+function upRenderLevels(costs, gems, coinAlt) {
   const id = _upCur, ty = upType(id);
   const body = document.getElementById('up-levels-body');
   const prev = ty.reroll ? {} : upRead();
   costs = costs ?? prev.costs ?? [];
   gems = gems ?? prev.gems ?? [];
+  coinAlt = coinAlt ?? prev.coinAlt ?? [];
   body.textContent = '';
   if (ty.reroll) { upRefresh(); return; }
   const max = Math.min(ty.levels[1], Math.max(ty.levels[0], Number(document.getElementById('up-max').value) || ty.levels[0]));
@@ -14998,7 +15005,12 @@ function upRenderLevels(costs, gems) {
       // Prix en gemmes éditables (#69) : lus par le jeu ET débités par le registre serveur (#49)
       const g = aiEl('input', { type: 'number', min: '0', max: String(_up.limits?.gemMax ?? 1000), step: '1', 'data-up': 'gem', 'aria-label': `Prix du niveau ${lvl} en gemmes` });
       g.value = gems[i] ?? 0;
-      addCell(tr, '').appendChild(g);
+      const cell = addCell(tr, '');
+      cell.appendChild(g);
+      // Prix au choix en pièces (#129) : le joueur paie les gemmes OU ce montant ; 0/vide = gemmes seulement
+      const a = aiEl('input', { type: 'number', min: '0', step: '1', 'data-up': 'alt', placeholder: 'ou 🪙', title: 'Prix au choix en pièces (0 = gemmes seulement)', 'aria-label': `Prix alternatif du niveau ${lvl} en pièces`, style: 'margin-top:2px' });
+      a.value = coinAlt[i] ? coinAlt[i] : '';
+      cell.appendChild(a);
     } else addCell(tr, '—').className = 'num';
     addCell(tr, '').className = 'num up-real';
     addCell(tr, '').className = 'num up-cum';
@@ -15130,7 +15142,7 @@ function upOpen(upgrade, opener) {
     document.getElementById('up-rr-base').value = u.reroll.base;
     document.getElementById('up-rr-every').value = u.reroll.every;
   }
-  upRenderLevels(u.costs ?? [], u.gems ?? []);
+  upRenderLevels(u.costs ?? [], u.gems ?? [], u.coinAlt ?? []);
   const changed = (_up.draft?.changes ?? []).some(c => c.id === u.id);
   const state = document.getElementById('up-state');
   state.textContent = changed ? 'Cette amélioration a des modifications dans le brouillon (pas encore en jeu) : la comparaison montre l\'écart avec la version en vigueur.'

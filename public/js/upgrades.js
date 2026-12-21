@@ -152,6 +152,8 @@ const Upgrades = {
       const first = def.id === 'pickaxe' ? 1 : 0;
       if (!Array.isArray(u.costs) || u.costs.length !== u.maxLevel - first || !u.costs.every(n => Number.isInteger(n) && n >= 0)) return false;
       if (def.id === 'autodig' && (!Array.isArray(u.gems) || u.gems.length !== u.costs.length)) return false;
+      if (def.id === 'autodig' && u.coinAlt !== undefined
+        && (!Array.isArray(u.coinAlt) || u.coinAlt.length !== u.costs.length || !u.coinAlt.every(n => Number.isInteger(n) && n >= 0))) return false;
       return u.perLevel === undefined || (Number.isFinite(u.perLevel) && u.perLevel > 0);
     });
   },
@@ -165,7 +167,7 @@ const Upgrades = {
       def.names = u.names && typeof u.names === 'object' ? u.names : null;
       if (u.icon) def.icon = String(u.icon);
       if (def.id === 'block_reroll') Balance.REROLL = { base: u.reroll.base, every: u.reroll.every };
-      else if (def.id === 'autodig') Balance.AUTODIG = u.costs.map((coins, i) => ({ coins, gems: u.gems[i] }));
+      else if (def.id === 'autodig') Balance.AUTODIG = u.costs.map((coins, i) => ({ coins, gems: u.gems[i], coinAlt: u.coinAlt?.[i] ?? 0 }));
       else Balance[this._TABLES[def.id]] = [...u.costs];
       if (def.id === 'bag' && u.perLevel) this.BAG_PER_LEVEL = u.perLevel;
       if (def.id === 'luck' && u.perLevel && typeof Blocks !== 'undefined') Blocks.LUCK_PER_LEVEL = u.perLevel;
@@ -211,11 +213,13 @@ const Upgrades = {
    * achat refusé. Sans réseau : refus si le niveau coûte des gemmes, sinon achat en pièces comme avant.
    * @returns {Promise<{ ok: boolean, code?: string, gems?: number }>}
    */
-  confirmPurchase(id) {
+  confirmPurchase(id, pay = 'gems') {
     const cost = this.getCost(id);
     if (!cost) return Promise.resolve({ ok: false, code: 'max' });
     if (typeof fetch === 'undefined') return Promise.resolve(cost.gems > 0 ? { ok: false, code: 'offline' } : { ok: true });
     const body = { id, level: this.getLevel(id) + 1, gems: cost.gems, version: this.catalogVersion };
+    // Paiement en pièces d'un niveau en gemmes (#129, barème D) : prix alternatif publié (avant multiplicateur admin)
+    if (pay === 'coins' && cost.coinAltBase > 0) Object.assign(body, { pay: 'coins', coins: cost.coinAltBase });
     return fetch(this.PURCHASE_CHECK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(r => r.json().catch(() => null).then(data => ({ status: r.status, data })))
       .then(({ status, data }) => {
@@ -248,28 +252,49 @@ const Upgrades = {
     return builtIn ? t(def.name) : own.fr || t(def.name);
   },
 
-  /** Coût du prochain niveau, multiplicateur admin upgrade_cost_multiplier inclus (#20). */
+  /**
+   * Coût du prochain niveau, multiplicateur admin upgrade_cost_multiplier inclus (#20). `coinAlt` (#129, barème D) :
+   * prix au choix en pièces d'un niveau payé en gemmes (0 = gemmes seulement) ; `coinAltBase` = prix publié brut.
+   */
   getCost(id) {
     const def = this.DEFS.find(d => d.id === id);
     const cost = def ? def.getCost(this.getLevel(id)) : null;
-    return cost ? { ...cost, coins: Balance.scaleUpgradeCoins(cost.coins) } : null;
+    if (!cost) return null;
+    const { coinAlt: alt = 0, ...rest } = cost;
+    const out = { ...rest, coins: Balance.scaleUpgradeCoins(cost.coins) };
+    if (cost.gems > 0 && alt > 0) Object.assign(out, { coinAlt: Balance.scaleUpgradeCoins(alt), coinAltBase: alt });
+    return out;
   },
 
-  canAfford(id) {
+  /** Niveau payable en gemmes OU en pièces (#129). */
+  hasCoinOption(id) { return (this.getCost(id)?.coinAlt ?? 0) > 0; },
+
+  /** pay : 'gems' (prix normal), 'coins' (prix alternatif en pièces) ou 'any' (l'un ou l'autre). */
+  canAfford(id, pay = 'any') {
     if (this.isPurchaseSuspended(id)) return false;
     const cost = this.getCost(id);
     if (!cost) return false;
-    if (cost.coins > 0 && !GameState.canAfford(cost.coins)) return false;   // centimes entiers (#113)
-    if (cost.gems  > 0 && GameState.gems  < cost.gems)  return false;
+    const withCoins = cost.coinAlt > 0 && GameState.canAfford(cost.coins + cost.coinAlt);
+    if (pay === 'coins') return withCoins;
+    if (cost.coins > 0 && !GameState.canAfford(cost.coins)) return pay === 'any' && withCoins;   // centimes entiers (#113)
+    if (cost.gems  > 0 && GameState.gems  < cost.gems)  return pay === 'any' && withCoins;
     return true;
   },
 
-  buy(id) {
-    if (!this.canAfford(id)) return false;
-
+  buy(id, pay = 'gems') {
     const cost = this.getCost(id);
-    if (cost.coins > 0 && !GameState.spendCoins(cost.coins)) return false;
-    if (cost.gems  > 0) GameState.spendGems(cost.gems);
+    const coins = pay === 'coins' && cost?.coinAlt > 0;
+    if (!this.canAfford(id, coins ? 'coins' : 'gems')) return false;
+
+    if (coins) {
+      if (!GameState.spendCoins(cost.coins + cost.coinAlt)) return false;
+      // Niveau payé en pièces : marqué pour le registre de gemmes serveur (#49), remis à 0 avec la saison
+      const lvl = this.getLevel(id) + 1;
+      GameState.upgrades[`${id}_coin_mask`] = ((GameState.upgrades[`${id}_coin_mask`] ?? 0) | (1 << lvl)) & 0x7e;
+    } else {
+      if (cost.coins > 0 && !GameState.spendCoins(cost.coins)) return false;
+      if (cost.gems  > 0) GameState.spendGems(cost.gems);
+    }
 
     if (id === 'pickaxe') {
       GameState.pickaxeLevel += 1;

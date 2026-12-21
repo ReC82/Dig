@@ -1054,6 +1054,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #129 (GO du propriétaire du 21/12) : Auto-Dig barème D, actif au reset du lundi 28/12 ; la nouveauté du
+    // changelog (replacesSoon « autodig-accessible ») archive cette annonce à sa publication.
+    id: 'issue129-soon-autodig-2026-12-21', soonKey: 'autodig-accessible',
+    item: {
+      category: SOON, icon: '🤖', sortOrder: 18,
+      titles: { fr: 'Un Auto-Dig plus accessible', en: 'A more accessible Auto-Dig', nl: 'Een toegankelijkere Auto-graven', es: 'Un Auto-Dig más accesible' },
+      summaries: { fr: 'Bientôt, les niveaux hauts de l\'Auto-Dig coûteront moins de gemmes, ou des pièces si tu préfères.',
+        en: 'Soon, the top Auto-Dig levels will cost fewer gems, or coins if you prefer.',
+        nl: 'Binnenkort kosten de hoge niveaus van Auto-graven minder edelstenen, of munten als je dat liever hebt.',
+        es: 'Pronto, los niveles altos del Auto-Dig costarán menos gemas, o monedas si lo prefieres.' },
+      bodies: {
+        fr: 'Tu pourras choisir pour chaque niveau : payer en gemmes ou en pièces. L\'Auto-Dig reste remis à zéro au début de chaque saison, comme les autres améliorations.',
+        en: 'For each level you will choose: pay with gems or with coins. Auto-Dig still resets at the start of each season, like the other upgrades.',
+        nl: 'Per niveau kies je: betalen met edelstenen of met munten. Auto-graven wordt nog steeds gereset aan het begin van elk seizoen, net als de andere verbeteringen.',
+        es: 'En cada nivel elegirás: pagar con gemas o con monedas. El Auto-Dig se sigue reiniciando al inicio de cada temporada, como las demás mejoras.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.

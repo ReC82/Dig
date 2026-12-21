@@ -1722,6 +1722,20 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 
 .btn-cost { display: block; font-size: 0.67rem; font-weight: 600; opacity: 0.88; }
 
+/* Barème D de l'Auto-Dig (#129) : bouton gemmes + bouton « ou 🪙 » empilés, même largeur, sans agrandir la carte */
+.upgrade-pay { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+.upgrade-pay .upgrade-btn { padding: 7px 10px; }
+.upgrade-btn--coins {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid var(--gold-dim);
+  flex-direction: row;
+  justify-content: center;
+  gap: 4px;
+}
+.upgrade-btn--coins .btn-or { font-size: 0.64rem; font-weight: 600; opacity: 0.8; }
+.upgrade-btn--coins .btn-cost { display: inline; opacity: 1; }
+
 /* ── Objectifs ───────────────────────────────── */
 #quests-list {
   display: flex;

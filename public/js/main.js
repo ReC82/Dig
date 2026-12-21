@@ -827,7 +827,10 @@ function renderUpgrades() {
       costHtml = parts.join(' + ');
     }
 
-    const canAfford = !maxed && Upgrades.canAfford(def.id);
+    // Barème D (#129) : niveau d'Auto-Dig payable en gemmes OU en pièces → deux boutons, chacun avec son prix
+    const dual = !maxed && cost.coinAlt > 0;
+    const canAfford = !maxed && Upgrades.canAfford(def.id, dual ? 'gems' : 'any');
+    const coinAltHtml = dual ? `${UiIcons.html('pieces', '💰')}&nbsp;${NumFmt.coinsCompact((cost.coins + cost.coinAlt) * 100)}` : '';
     const card = document.createElement('div');
     card.className = `upgrade-card${paused || effectOff ? ' is-suspended' : ''}`;
     const notices = [effectOff ? t('upgrade.suspended_effects') : '', paused ? t('upgrade.suspended_purchases') : ''].filter(Boolean);
@@ -849,26 +852,38 @@ function renderUpgrades() {
         ${maxed || !canAfford ? 'disabled' : ''} aria-label="${paused ? `${name} — ${t('upgrade.suspended_purchases')}` : `${t('ui.btn_upgrade')} ${name}`}">
         ${maxed ? t('ui.btn_max') : paused ? t('ui.btn_suspended') : `${t('ui.btn_upgrade')}<span class="btn-cost">${costHtml}</span>`}
       </button>`;
+    if (dual && !paused) {
+      // Bouton « ou 🪙 » sous le bouton gemmes : même largeur, prix compact (100K, 2M)
+      const pay = document.createElement('div');
+      pay.className = 'upgrade-pay';
+      card.replaceChild(pay, card.querySelector('.upgrade-btn'));
+      pay.innerHTML = `
+        <button class="upgrade-btn" data-id="${def.id}" data-pay="gems" ${canAfford ? '' : 'disabled'}
+          aria-label="${t('ui.btn_upgrade')} ${name} — ${cost.gems} 💎">${t('ui.btn_upgrade')}<span class="btn-cost">${costHtml}</span></button>
+        <button class="upgrade-btn upgrade-btn--coins" data-id="${def.id}" data-pay="coins" ${Upgrades.canAfford(def.id, 'coins') ? '' : 'disabled'}
+          aria-label="${t('ui.btn_upgrade')} ${name} — ${t('upgrade.pay_coins_aria', { coins: NumFmt.coinsExact((cost.coins + cost.coinAlt) * 100) })}"><span class="btn-or">${t('upgrade.pay_or')}</span><span class="btn-cost">${coinAltHtml}</span></button>`;
+    }
 
-    if (!maxed && !paused) {
-      card.querySelector('.upgrade-btn').addEventListener('click', async (e) => {
+    if (!maxed && !paused) for (const buyBtn of card.querySelectorAll('.upgrade-btn')) {
+      buyBtn.addEventListener('click', async (e) => {
+        const pay = e.currentTarget.dataset.pay === 'coins' ? 'coins' : 'gems';
         // Auto-Dig (#69) : prix confirmé par le serveur avant tout débit (prix périmé → refus + barème à jour)
         if (Upgrades.needsServerCheck(def.id)) {
           const btn = e.currentTarget;
           if (btn.dataset.checking) return;
           btn.dataset.checking = '1';
           btn.disabled = true;
-          const check = await Upgrades.confirmPurchase(def.id);
+          const check = await Upgrades.confirmPurchase(def.id, pay);
           delete btn.dataset.checking;
           if (!check.ok) {
-            const msg = check.code === 'stale_price' ? t('upgrade.price_updated', { gems: check.gems ?? 0 })
+            const msg = check.code === 'stale_price' ? (pay === 'coins' ? t('upgrade.price_updated_coins') : t('upgrade.price_updated', { gems: check.gems ?? 0 }))
               : check.code === 'suspended' ? t('upgrade.suspended_purchases') : t('upgrade.purchase_offline');
             showAchievement('⚠️', msg, 'warning');
             renderUpgrades();
             return;
           }
         }
-        if (Upgrades.buy(def.id)) {
+        if (Upgrades.buy(def.id, pay)) {
           if (def.id === 'block_reroll') {
             Blocks.spawn(GameState.depth);
             renderBlock();
@@ -903,9 +918,10 @@ function updateUpgradeButtonStates() {
     // Aperçu lié à la profondeur (carte Chance, #32) : suit la descente sans redessiner la carte
     const preview = def.preview && elUpgradesList.querySelector(`.upgrade-preview[data-id="${def.id}"]`);
     if (preview) preview.textContent = def.preview(Upgrades.getLevel(def.id));
-    const btn = elUpgradesList.querySelector(`.upgrade-btn[data-id="${def.id}"]`);
-    if (!btn || btn.classList.contains('is-maxed')) continue;
-    btn.disabled = !Upgrades.canAfford(def.id);
+    for (const btn of elUpgradesList.querySelectorAll(`.upgrade-btn[data-id="${def.id}"]`)) {
+      if (btn.classList.contains('is-maxed') || btn.dataset.checking) continue;
+      btn.disabled = !Upgrades.canAfford(def.id, btn.dataset.pay ?? 'any');
+    }
   }
 }
 
