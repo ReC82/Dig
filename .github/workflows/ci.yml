@@ -51,7 +51,7 @@ jobs:
   # de test avec de VRAIS UID distincts (root → utilisateur système jetable) sur des fichiers fictifs : aucun
   # /opt/dig-orch, aucun service, aucun secret.
   digorch-installer-uid:
-    name: DIGORCH #101 — installateur, UID distincts
+    name: "DIGORCH #101 — installateur, UID distincts"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
