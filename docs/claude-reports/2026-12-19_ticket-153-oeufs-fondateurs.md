@@ -208,3 +208,63 @@ Aucune décision utilisateur nécessaire.
 ### 8. API IA
 
 Aucun appel IA.
+
+## Session du 24/12/2026 — GO prioritaire : tous les matériaux légendaires (commentaire du propriétaire du 24/12 14:28)
+
+### 1. État réel
+
+**Déployé en production (SHA b71acf2, 24/12/2026 17:14 Bruxelles ; règle active depuis 8a0694d à 16:50) — en attente de ta recette.**
+
+### 2. Résultat et changements
+
+Demande : remplacer le déclencheur « diamant seul » par **tous les matériaux de rareté légendaire du catalogue**, 10 % par bloc
+éligible, sans réduire les chances existantes, en gardant le palier 250 m, le quota 20, 1 par joueur, les exclusions et l'atomicité.
+
+- **Règle en service** (vérifiée dans la base de production après le déploiement) : `materialId = diamant` **+** `materialRarity = legendaire`
+  → ensemble = **émeraude, diamant, fer météorique, cristal ancien** (catalogue publié). Chance 100 000 / million (10 %) par bloc,
+  1 par joueur, édition fondatrice 20 œufs minage, palier 250 m inclus, public « inscrits » : **inchangés**. 0 / 20 œufs émis au moment du déploiement.
+- **Effet attendu** (catalogue publié, Chance 0) : part des blocs éligibles 250–650 m **×3** (diamant 0,43 % → légendaires 1,28 % des blocs),
+  ×4 vers 700 m, ×4,6 à 900 m. À 300 m : ≈ 1 bloc légendaire tous les 80 blocs, donc ≈ 1 œuf pour ~780 blocs cassés à la main (contre ~2 300 avant).
+- **Diamant conservé** même s'il était reclassé un jour (union du matériau explicite et de la rareté) ; un nouveau matériau légendaire publié au catalogue entre automatiquement dans l'ensemble.
+- **Exclusions inchangées** : seuls les blocs NATURELS finis d'un coup manuel (compteur client par matériau, ni rune ni bombe) ET validés par le serveur (badges `blocks:<matériau>`) ET au-delà du palier ET manuels validés (jamais l'Auto-Dig ni un bloc mixte) comptent ; le plus petit des quatre l'emporte. Quota, plafond et limite par joueur vérifiés dans la même transaction.
+- **Transition** : le curseur de chaque joueur passe de « diamant » à l'ensemble ; la première sauvegarde après la mise en service repose le point de départ (aucun rétro-drop, au plus quelques secondes de jeu non comptées), les suivantes comptent normalement (testé).
+- **Panel** (Créatures → Drop) : nouveau choix « + rareté ciblée » à côté du matériau ; la ligne d'état affiche l'ensemble résolu.
+- **Textes joueurs** FR/EN/NL/ES : la règle de la chasse (🥚 Objets spéciaux) dit « chaque bloc légendaire (💚 Émeraude, 💎 Diamant, ☄ Fer météorique, 🔮 Cristal ancien) cassé à la main… » ; la ligne du bestiaire « ⛏️ Bloc légendaire 💚💎☄🔮 cassé à la main dès 250 m… ». Correction au passage : les blocs d'origine sans nom au catalogue (émeraude, diamant) s'affichaient par leur identifiant brut (« diamant ») → nom traduit du jeu.
+- Décision unique `issue153-legendary-materials-2026-12-24` (admin_config_decisions, kind `legendary153`) : appliquée seulement si le panel n'a pas changé le matériau depuis #153 ; n'active rien (un OFF du panel resterait OFF) ; jamais rejouée.
+- Fichiers : `server/creatures.js`, `public/js/creatures.js`, `public/admin/creatures-admin.js`, `public/admin/index.html`, `test/creatures-153-legendaires.test.js` (6 tests), `server/content/changelog/2026-12-24-oeufs-tous-legendaires.json`.
+
+### 3. SHA, branche, procédure de test
+
+- Branche `feature/153-oeufs-legendaires` (3d190c2, 6641540) ; `develop` : 8a0694d puis **b71acf2** ; `main` = b71acf2.
+- `NODE_ENV=test node --test test/creatures-153-legendaires.test.js test/creatures-153.test.js` ; `npm test`.
+
+### 4. Vérifications
+
+- **Tests locaux** : branche `HOME=$(mktemp -d) npm test` (sans clé IA) 1848/1848 ; releases au SHA exact 8a0694d 1848/1848 et b71acf2 1848/1848 ; tests créatures 57/57 ; `check-player-changelog` OK (86 entrées).
+- **GitHub Actions** : develop 8a0694d success (https://github.com/ReC82/Dig/actions/runs/51614067953), develop b71acf2 success (https://github.com/ReC82/Dig/actions/runs/51619813556), main b71acf2 en file au moment du rapport (https://github.com/ReC82/Dig/actions/runs/51622596893).
+- **Copie de la base de production** (deux fois) : démarrage en production sur la copie, décision appliquée (ensemble des 4 légendaires), empreintes users / user_saves / season_rankings / seasons / leagues / player_click_tracking / creature_eggs identiques avant/après, quick_check ok, copie supprimée.
+- **Production** : 2 domaines 200, `/api/version` = `1.0.0+b71acf2`, journal sans erreur, quick_check ok, empreintes identiques à la sauvegarde pré-déploiement, 0 erreur JS à 390 et 1280 (accueil).
+- **Recette UX** (serveur de test, compte inscrit neuf, captures 320 / 390 / PC + EN 390) : règle lisible sans débordement de page, 0 erreur JS, noms traduits, pas de nouveau bouton ni texte long par défaut (une ligne de règle remplacée). Non tenu (préexistant, hors périmètre) : à 320 px la rangée d'onglets Inventaire/Monuments/Galerie/Objets spéciaux/Créatures défile horizontalement et décale le contenu quand on touche un onglet hors écran. Bestiaire : ligne vérifiée par test, pas capturée.
+- **Non vérifié** : un vrai œuf trouvé en production sur une émeraude (dépend du hasard, 10 %).
+
+### 5. Déploiement
+
+- 8a0694d (16:50, sauvegarde `dig-20261224-165003-pre-deploy-8a0694d.sqlite`) puis b71acf2 (17:14, sauvegarde `dig-20261224-171441-pre-deploy-b71acf2.sqlite`), vérifiées par `deploy.sh`. Retour arrière : `git -C /home/ubuntu/Dig reset --keep 2bc0862` + redémarrage ; ou, sans redéployer, panel Créatures → Drop → « + rareté ciblée » = aucune (retour au diamant seul).
+- **Test à faire en jeu** : 1) Collection → 🎒 Inventaire → 🥚 Objets spéciaux : la règle cite les 4 blocs légendaires, « encore 20 / 20 ». 2) Sous 250 m, casse à la main une **émeraude** (plus fréquente que le diamant) : environ 1 chance sur 10 d'obtenir l'œuf n° x / 20 (toast + fenêtre). 3) Une émeraude cassée par une bombe, une rune ou l'Auto-Dig ne doit jamais donner d'œuf. 4) Cloche → Quoi de neuf : « Œufs fossilisés : tous les blocs légendaires comptent » (publiée 10 min après la mise en service).
+- Classement : **Après lancement** (contenu bêta, non bloquant MVP).
+
+### 6. Choix techniques faits seul
+
+- Ensemble dynamique (rareté du catalogue publié) plutôt qu'une liste figée : suit le catalogue, comme demandé (« tous les matériaux de rareté légendaire du catalogue »). Compteurs sommés sur l'ensemble et clé d'ensemble dans le curseur existant : aucune migration de schéma.
+- Coffres et blocs festifs exclus (déjà hors du catalogue des matériaux). Barème inchangé (10 %), donc aucun réglage nouveau à justifier.
+- Bientôt : aucune annonce à créer ni à retirer (la fonctionnalité est active ; l'annonce des œufs a été livrée le 19/12). #164 (popups illustrées) n'est pas livré : aucune annonce #164 à actualiser ; l'entrée du changelog suffit.
+- `beta-flags-audit` non relancé : aucun drapeau ni liste restreinte modifié (seule la règle de matériau du drop).
+- API IA : **aucun appel IA** (image réutilisée : `/assets/news/v1/oeuf-lithor-256.webp`).
+
+### 7. Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire. (Option si c'est encore trop rare : monter la chance au panel, ou baisser le palier — décision à toi, non faite.)
+
+### 8. Reste à réaliser
+
+- Rien sur ce point. Suggestion hors périmètre : rangée d'onglets de l'inventaire à 320 px (à grouper avec l'audit UX #139).
