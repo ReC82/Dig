@@ -268,3 +268,95 @@ en avance rapide `5d9f3c1 → d6e53e8` ; `deploy.sh` (script de la release) : sa
 Retour arrière : `git reset --keep 5d9f3c1` + redémarrage (aucune migration). Test en jeu : aucun (rien de visible) —
 lecture de la section #154 de `CLAUDE.md` ; facultatif : `node tools/icons/ai-usage.js` n'affiche plus de garde-fou.
 Classement : **Après lancement** (outillage interne).
+
+## Reprise du 24/12/2026 — image individuelle sans plafond obligatoire + assets IA et animations = « livré »
+
+Commentaires du propriétaire pris en compte : https://github.com/ReC82/Dig/issues/154#issuecomment-8035413188 (reprise
+de file, 14:02 UTC) et https://github.com/ReC82/Dig/issues/154#issuecomment-8037967776 (instruction permanente,
+15:31 UTC).
+
+**État réel** : **Déployé en production (SHA `2222f31`) — en attente de recette**. Admin et documentation seulement,
+rien de visible pour les joueurs.
+
+### Changements
+
+1. **Image IA unique de monument sans plafond obligatoire** (`server/monumentRoutes.js`) : le refus « plafond de dépense
+   ACTIF exigé » (`cap_required`, garde-fou #132 signalé par #162) est retiré. Le bouton « 🎨 Générer UNE image IA »
+   (`public/admin/monuments-admin.js`) est ouvert dès que l'API est configurée ; textes de la fiche, aide (`admin-ux.js`)
+   et `docs/admin-navigation.md` harmonisés.
+2. **Conservés** : une image par appel, une génération à la fois (monument + `blockAi`), quota anti-spam du panel
+   (40 appels IA / 24 h), plafond ⚙ Config → Budget IA **facultatif** appliqué seulement s'il est activé (refus
+   `cap_reached`), coût et modèle journalisés (`block_ai_calls` + journal commun), permissions admin, validation
+   manuelle de l'image candidate.
+3. **Arrêt sur crédits épuisés dans le panel** (`server/blockAi.js`, tous les appels IA du panel) : un refus du
+   fournisseur pour crédit/facturation (`insufficient_quota`…) rend `quota_exhausted` (402) avec un message clair, sans
+   essai automatique ; nouvel appel refusé pendant 60 min tant qu'aucun appel n'a réussi depuis. Code d'erreur transmis
+   par les routes monuments et conservé dans l'état de l'image.
+4. **Audit des autres garde-fous** (`docs/AI-API-POLICY.md` §4 et §5) : lots de l'atelier d'icônes (lot seulement avec
+   plafond actif, 40 images de lot / 24 h) **conservés** comme contrôle de lot ; image unitaire de l'atelier déjà sans
+   quota ni plafond (#110) ; outils hors ligne déjà sans garde-fou mensuel (21/12). Aucune autre exigence de plafond pour
+   une image individuelle trouvée dans le code (`grep cap_required` : plus aucune occurrence).
+5. **Instruction permanente « assets IA + animations = livré »** inscrite dans `CLAUDE.md` (nouvelle section),
+   `docs/AI-API-POLICY.md` (§1, nouvelle sous-section) et la checklist de recette `docs/UX-MOBILE.md` (critères **U13**
+   visuels IA de chaque nouvel élément de jeu, **U14** feedback/animations contextuelles, `prefers-reduced-motion`).
+   Rattrapage graphique (œuf « Objets spéciaux », Village, icône rapide de rune) renvoyé à #167, basse priorité.
+6. **Consigne DIGORCH externe** : non modifiée (hors dépôt, `/opt` interdit). Texte à intégrer par la procédure
+   administrateur #101/#139 consigné dans `docs/AI-API-POLICY.md` §6 (« Ajout du 24/12/2026 »). Le patch #101
+   (`docs/claude-reports/ticket-101/`) n'a pas été touché, pour ne pas casser ses empreintes.
+
+### SHA, tests
+
+- Branche `fix/154-plafond-image-individuelle` (commit `aff438f`), intégrée dans develop **`2222f31`** (arbre identique
+  à la branche testée).
+- Tests locaux : `npm test` **1854/1854**, et **1854/1854** sans fichier de clé (`HOME` temporaire) ;
+  `check-player-changelog.js` 86 entrées valides. Nouveaux/maj : `test/ai-single-image-154.test.js` (image sans plafond,
+  plafond facultatif `cap_reached`, un appel à la fois, `quota_exhausted` sans essai automatique + pause, code et UI sans
+  `cap_required`), `test/inventory-monuments-132.test.js` (HTTP), `test/admin-domains-162.test.js`,
+  `test/ai-api-policy-154.test.js`. Transport factice : aucune image payante générée.
+- **GitHub Actions** : develop `2222f31` **success** — https://github.com/ReC82/Dig/actions/runs/51636081847 ;
+  run main `2222f31` lancé après le push (https://github.com/ReC82/Dig/actions/runs/51638678897, en file au moment du
+  rapport).
+- **Version servie** : `/api/version` = `1.0.0+2222f31` sur les 2 domaines.
+
+### Déploiement
+
+Release `2222f31` : `npm ci` + `npm test` 1854/1854. Copie de la base de production démarrée sur la release (port 3122) :
+`/health` ok, version `1.0.0+2222f31`, empreintes des 6 tables joueurs identiques avant/après. `main` avancé
+`b71acf2 → 2222f31` (11 commits, dont les commits outillage/docs #101 déjà dans develop) ; `deploy.sh` de la release :
+sauvegarde vérifiée `dig-20261224-185446-pre-deploy-2222f31.sqlite`, santé + version OK. Après : 2 domaines 200,
+journal sans erreur, `quick_check` ok, empreintes des 6 tables joueurs identiques à la sauvegarde. Aucune migration.
+Retour arrière : `git -C /home/ubuntu/Dig reset --keep b71acf2` + redémarrage.
+
+**Test à faire par le propriétaire** (admin, ~1 min) : Panel → domaine Monuments → 🎅 Monuments, Plafond ⚙ Config → Budget IA
+désactivé : la ligne d'état indique « Image IA unique (facultative) : possible — … aucun plafond à saisir » et le bouton
+« 🎨 Générer UNE image IA » est cliquable. (Le cliquer génère réellement une image payante : seulement si tu veux cette
+image ; elle arrive en candidate à valider.) Si un plafond est activé et dépassé, le refus indique le plafond.
+
+Classement : **Après lancement** (outillage admin + documentation).
+
+### API IA
+
+Aucun appel IA (tests avec transport factice). Recharge automatique OpenAI : **toujours non vérifiable** depuis la machine
+(clé de projet sans droits de facturation) — à vérifier dans le tableau de bord OpenAI ; aucune vérification prétendue.
+
+### Changelog joueur / Bientôt
+
+Aucune entrée (outil admin et documentation ; ligne `Changelog-joueur: aucun (…)` dans le commit). Aucune annonce Bientôt.
+
+### Choix techniques faits seul
+
+- Pause de **60 min** (et non 6 h comme les outils hors ligne) après un refus « crédits épuisés » dans le panel : un clic
+  humain, pas de boucle ; le propriétaire peut recréditer puis relancer vite. Réglable : `PANEL_EXHAUSTION_PAUSE_MIN`
+  (`server/blockAi.js`).
+- Quota panel 40 appels / 24 h et règle « lot = plafond actif » de l'atelier conservés (contrôles anti-spam / de lot
+  explicitement préservés par le propriétaire).
+- Règle U13/U14 ajoutée à la checklist existante (`docs/UX-MOBILE.md`) plutôt qu'à un nouveau fichier.
+
+### Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire. Action hors session conseillée : intégrer le texte §6 « Ajout du 24/12/2026 »
+lors de l'intervention #101/#139 ; vérifier l'*Auto recharge* OpenAI.
+
+### Reste à faire
+
+Alignement de la consigne DIGORCH externe (procédure #101, propriétaire). Rattrapage graphique : #167.
