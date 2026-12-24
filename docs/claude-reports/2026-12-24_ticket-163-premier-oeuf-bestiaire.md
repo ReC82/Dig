@@ -1,5 +1,146 @@
 # Ticket #163 — [P1] Premier œuf accessible, types de créatures, incubateurs et bestiaire
 
+Lien : https://github.com/ReC82/Dig/issues/163
+
+---
+
+## Reprise du 24/12/2026 (soir) — Diglings, fenêtre de découverte, finitions UX
+
+### 1. État réel
+
+**Déployé en production (SHA `12aa486`) le 24/12/2026 à 22:22 (Bruxelles) — en attente de recette.**
+Branche `feature/163-diglings-ux` (commit `6d10440`), **develop `12aa486`**.
+
+Retours pris en compte (commentaires du propriétaire du 24/12) : correction « Diglings » (13:33, annule Vapourylins),
+relecture du rapport (14:21), recette mobile (14:29), premier œuf obtenu sans fenêtre (14:36) et complément (14:40).
+Le drop fondateur « tous les légendaires » (commentaire de 13:28) est **déjà livré par #153** (`b71acf2`, la règle
+s'affiche en jeu : « chaque bloc légendaire (Émeraude, Diamant, Fer météorique, Cristal ancien)… ») : rien refait ici.
+
+### 2. Ce qui a changé pour les joueurs
+
+- **Diglings** : « Créatures » devient **Digling / Diglings** partout côté joueur (onglet 🦎 Diglings, « Mes Diglings »,
+  fiches, exploration, règles du parrainage, fenêtre de découverte) dans les 4 langues (+ italien pilote). Le terme est
+  **centralisé** : réglage `naming` des créatures (panel 🥚 Diglings → 🌱 Premier œuf & types → « 🔤 Nom collectif »,
+  singulier/pluriel × FR/EN/NL/ES) ; les textes écrivent `{DIGLING}` / `{DIGLINGS}`, remplacés par `public/js/naming.js`
+  (dans `I18n.t` et `DigCreatures.tr`). Renommer = changer ce réglage : aucun identifiant technique, nom d'espèce
+  (Lithor, Taupyre, Opalisse, Mousselin) ni donnée n'en dépend. Admin : rubrique « 🥚 Diglings (créatures) », domaine
+  « Village & Diglings ». L'annonce Bientôt de l'exploration devient « Tes Diglings partent explorer » (décision unique
+  `issue163-soon-text-diglings-exploration-2026-12-24`, appliquée en production sur l'annonce n° 121 ; jamais par-dessus
+  un texte retouché dans le panel).
+- **Fenêtre de découverte d'un œuf** (premier œuf, œuf fossile, œuf de parrainage) : vraie fenêtre volontaire (celle des
+  souvenirs #56) — « 🎉 Bravo ! », visuel de l'œuf qui frémit dans un halo, nom, édition et numéro, histoire, rappel que
+  le Digling reste secret jusqu'à l'éclosion ; boutons **« Génial ! »** et **« 🎒 Voir mon œuf »** (ouvre Collection →
+  Inventaire → Objets spéciaux). Le fond ne ferme jamais la fenêtre ; les boutons ne réagissent qu'après **0,9 s**
+  (un tap de minage en cours ne la ferme pas). L'entrée du journal est conservée.
+- **Carte « 🌱 Ton premier œuf »** en tête des Objets spéciaux : visuel publié de l'œuf moussu, « Offert · 1 par compte »,
+  compteur `43 / 150 blocs`, barre de progression, explication derrière « ⓘ Comment ça marche ? » (fermée). La règle de
+  la chasse fondatrice limitée passe en dessous, en texte discret. Les règles d'incubation sont repliées (ⓘ) et
+  n'apparaissent que s'il y a un œuf.
+- **Bestiaire** : « Espèces découvertes : 0 / 3 », note « Ton Digling de recette n'entre pas dans le bestiaire » si tu en
+  possèdes un (clarifie « 1 possédé / 0 sur 3 » sans changer les compteurs), cartes mystère au même gabarit (silhouette
+  plus lisible dans un médaillon, nom « ? ? ? », type et rareté colorés), fiche avec titres de sections, retour
+  « ← Bestiaire » en pastille Dig (plus de bouton gris natif). « Mes Diglings / Bestiaire » en contrôle segmenté léger.
+- **Onglets de l'inventaire** sur une seule ligne en pastilles (défilement horizontal discret, onglet actif centré) au
+  lieu de tuiles hautes sur deux lignes coupées à droite.
+
+### 3. Pourquoi la fenêtre n'était pas apparue — audit
+
+- Avant : à la découverte, le client ouvrait la **fiche d'objet** (`find-modal`), qui se ferme sur un tap à côté, et
+  **acquittait l'œuf (`seen_at`) dès l'ouverture**. En production, l'œuf du propriétaire a `seen_at` = `found_at` à la
+  seconde (14:33:41 UTC) : la fiche s'est ouverte puis a été refermée par les taps de minage, et n'est jamais revenue.
+- Maintenant : acquittement **seulement à la fermeture volontaire** ; si la page se ferme avant (F5, reconnexion, coupure),
+  la fenêtre revient au chargement suivant ; une seule fenêtre par œuf et par page (clé `egg:<uuid>`). L'attribution
+  reste 100 % serveur (clé d'émission unique `starter:<id>`, aucun doublon, aucun œuf réinitialisé).
+
+### 4. Vérification du déclenchement (traces de production, lecture seule)
+
+- Œuf du compte propriétaire : provenance `{"source":"starter","blocks":63,"guarantee":150,"manualBlocks":1865}` →
+  tiré au **63e bloc éligible** (chance de ce bloc : 0,3 % + 62 × 0,03 % = 2,16 % ; probabilité cumulée d'avoir l'œuf
+  avant ou au 63e bloc ≈ 54 %). Une obtention avant 150 est donc normale : 150 est la garantie maximale.
+- Blocs éligibles = min(blocs **manuels validés par le serveur**, blocs **finis d'un coup manuel** `handFinalBlocks`).
+  Les bombes et charges à minerai (`_bombDestroy`) n'incrémentent **ni** `manualBlocks` **ni** `handFinalBlocks` ;
+  l'Auto-Dig (même bloc mixte) n'incrémente pas `handFinalBlocks` ; un coup sur un bloc non détruit n'incrémente rien.
+  Les bombes vues dans le journal juste avant n'ont donc pas pu compter.
+- **Runes** (sémantique actuelle, inchangée) : un bloc transmuté par une rune et **fini à la main** compte pour le premier
+  œuf (il compte comme bloc manuel) ; il ne compte pas pour l'œuf fossile légendaire (#153, matériau naturel exigé).
+- **Délai d'affichage** : le tirage a lieu à la sauvegarde cloud (toutes les 12 s) sur les blocs finis depuis la
+  précédente. L'œuf apparu pendant le minage du bloc d'argent à 624 m venait d'un bloc **déjà terminé** dans les 12 s
+  précédentes — jamais d'un coup sur le bloc en cours. Cadence non modifiée (autorité serveur, anti-bot, charge).
+- Limite honnête : on connaît le rang du bloc gagnant (63e bloc éligible depuis l'activation), **pas** l'identité ni la
+  profondeur exacte de ce bloc (non journalisées).
+- Tests ajoutés : coup sur bloc non fini / bombes / Auto-Dig → ni comptage ni tirage ; gagnant au 1er bloc éligible ;
+  acquittement idempotent ; (déjà couverts : garantie au 150e, une fois par compte, anti-bot, invité).
+
+### 5. Tests et vérifications
+
+- `npm test` : **1867/1867** sur la branche sans clé IA (`HOME` temporaire) et sur la release `12aa486` (HOME normal).
+- `test/creatures-163.test.js` 14/14 (2 nouveaux), `test/diglings-ui-163.test.js` 4/4 (nouveau).
+- Parcours Chromium `test/e2e/diglings-163.e2e.js` (serveur de test 3101, base neuve) : **33/33 OK** — carte 43/150,
+  barre 29 %, visuel, aide fermée ; onglet Diglings ; segmenté + compteur d'espèces ; fiche mystère + retour stylé ;
+  EN/NL/ES (« My / Mijn / Mis Diglings ») ; fenêtre au chargement, taps immédiats et taps sur le fond ignorés, pas
+  d'acquittement avant fermeture, « Génial ! » ferme et acquitte, pas de nouvelle fenêtre après F5 ; « Voir mon œuf »
+  ouvre l'œuf moussu ; aucun débordement 320/390/1280 ; aucune erreur JS.
+- Copie de la base de production démarrée avec la release (3122) : santé + version OK, empreintes de `users`,
+  `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking` **identiques** ; seule l'annonce n° 121
+  change de texte. `node scripts/check-player-changelog.js` : 88 entrées valides.
+- GitHub Actions : develop `12aa486` **success** (https://github.com/ReC82/Dig/actions/runs/51666868261) ; main `12aa486` **success** (https://github.com/ReC82/Dig/actions/runs/51669320292). Version servie : `1.0.0+12aa486` sur les deux domaines.
+
+### 6. Déploiement
+
+- `12aa486` déployé le 24/12 à 22:22 (6250788 → 12aa486, `npm ci` non requis) ; sauvegarde vérifiée
+  `~/backups/dig/dig-20261224-222234-pre-deploy-12aa486.sqlite`.
+- Après : les deux domaines → 200 et `1.0.0+12aa486` ; journal sans erreur (décision Bientôt appliquée) ;
+  `pragma quick_check` = ok ; nombres de lignes des tables joueurs identiques à la sauvegarde ; Chromium sur la
+  production (390 et 1280) : `naming.js` chargé, règle du parrainage « œuf de Digling », 0 erreur JS.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 6250788` + `sudo systemctl restart dig` (aucune migration de
+  schéma ; le réglage `naming` absent = défaut).
+
+**Test à faire en jeu (propriétaire)** — classement : *Après lancement* (finition) :
+1. Collection → 🎒 Inventaire : les onglets tiennent sur une ligne ; « 🦎 Diglings » à la place de « Créatures ».
+2. Avec un compte sans premier œuf : 🥚 Objets spéciaux → carte « 🌱 Ton premier œuf » avec visuel, compteur et barre ;
+   « ⓘ Comment ça marche ? » s'ouvre au toucher.
+3. 🦎 Diglings → Bestiaire : « Espèces découvertes : 0 / 3 » et, sur ton compte, la note sur ton Digling de recette ;
+   ouvre une carte mystère puis « ← Bestiaire ».
+4. Premier œuf (nouveau compte, ou futur œuf fossile) : la fenêtre « 🎉 Bravo ! » doit rester affichée malgré tes taps
+   de minage, jusqu'à « Génial ! » ou « 🎒 Voir mon œuf ». Si tu fermes l'onglet avant, elle revient à la prochaine visite.
+5. Panel → 🥚 Diglings (créatures) → 🌱 Premier œuf & types → « 🔤 Nom collectif » : les 8 champs Digling/Diglings.
+   (Ton propre œuf a déjà été acquitté avant ce correctif : la fenêtre ne te sera pas reproposée.)
+
+### 7. Choix techniques faits seul
+
+- Réutilisation de la fenêtre de découverte des souvenirs (#56) plutôt qu'une nouvelle (consigne « corriger l'existant ») ;
+  armement 0,9 s **réservé aux œufs** (comportement des souvenirs/collection inchangé, tests #56/#120 intacts).
+- Terme collectif dans le réglage des créatures (servi avec `GET /api/creatures`) + défaut client « Digling/Diglings » :
+  aucun appel réseau supplémentaire ; un renommage s'applique au chargement suivant. Les annonces déjà publiées (news)
+  sont du texte figé : un futur renommage s'y fait dans 📰 Actualités.
+- Ancien changelog publié (« Collection → Inventaire → Créatures ») non réécrit (texte déjà publié).
+
+### 8. Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire.
+
+### 9. Restes / suites
+
+- Le drop fondateur légendaire relève de #153 (livré). L'éclosion publique de #157 et l'exploration de #158 sont
+  inchangées. Les popups illustrées des nouveautés (#164) pourront réutiliser `{DIGLING}`/`DigNaming`.
+- « Pas très beau visuellement » ailleurs dans les créatures (cartes de créatures, incubateur) : hors de cette passe.
+
+### Changelog joueur · Bientôt · API IA · Recette UX
+
+- Changelog : `server/content/changelog/2026-12-24-diglings-decouverte-oeuf.json` (feature, minor, inscrits, lien
+  Collection, vignette de l'œuf moussu existante). Bientôt : aucune annonce ajoutée ni livrée (l'exploration reste en
+  chantier) ; texte de l'annonce existante renommé « Diglings ».
+- API IA : **aucun appel IA** (visuel de l'œuf moussu réutilisé). `node tools/icons/ai-usage.js` : « 2026-12 : 11.46 USD
+  estimés — aucun garde-fou mensuel local · aucun refus insufficient_quota en cours » (inchangé).
+- Recette UX (U1–U14) — tenus : essentiels visibles 320/390/PC sans débordement ; textes longs repliés (ⓘ) ; cibles
+  ≥ 36–44 px ; contraste des silhouettes renforcé ; visuel IA existant réutilisé (U13) ; animation courte et contextuelle
+  (œuf qui frémit, halo, respiration de la carte) avec `prefers-reduced-motion` (U14) ; fenêtre volontaire pour une
+  découverte importante ; 4 langues vérifiées. Non tenus / limites : sur 320 px, « Mes Diglings (0) » est en petite
+  police ; la règle de la chasse fondatrice reste un paragraphe (discret) sous la carte.
+
+---
+
+## Livraison initiale du 24/12/2026 (après-midi)
 Lien : https://github.com/ReC82/Dig/issues/163 · session DIGORCH du 24/12/2026 · demande du propriétaire du 24/12
 (« GO développement/déploiement actif après tests pour découverte, incubation publique reste fermée »).
 
