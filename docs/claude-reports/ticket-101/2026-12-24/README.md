@@ -27,6 +27,12 @@ sudo systemd-run --unit=digorch-install-101 --collect bash $S install
 journalctl -fu digorch-install-101                    # suivre ; Ctrl-C n'arrête pas l'installation
 ```
 
+**Correctif du 24/12 (recette opérateur de 16:04)** : `check` s'arrêtait sur `mktemp: … Permission denied` parce que
+la préparation root servait aussi de TMPDIR aux tests lancés en `ubuntu`. Après le `git pull`, `check` doit afficher
+la ligne `préparation root privée : /tmp/dig-session-101-install-… (700, root) ; zone de test : /tmp/dig-session-101-tests-… (700, ubuntu)`,
+puis `Tests de code : 3/3 séries réussies.` et finir par **« Prêt »**. Ne lancer `install` que dans ce cas. Si
+`check` échoue encore : ne rien lancer d'autre, copier la sortie dans le ticket.
+
 `systemd-run` évite qu'une fermeture de l'onglet Session Manager (déconnexion après inactivité) interrompe
 l'attente. Lancé directement (`sudo bash $S install`), une fermeture d'onglet déclenche simplement le retour
 arrière (rien d'installé, mode remis).
@@ -35,8 +41,13 @@ arrière (rien d'installé, mode remis).
 
 1. Empreintes des 3 fichiers : d'origine → on continue ; déjà corrigés → « Déjà installé », rien ne bouge ;
    « #139 seul » (ancien script lancé) ou toute autre empreinte → **arrêt sans rien toucher** (code 3).
-2. Code final préparé dans un dossier temporaire (patchs `-F0`, empreintes finales attendues), puis
-   `run-code-tests.sh` : 44 contrôles #101 + 8 contrôles #23 + 20 contrôles combinés #139/#154/revue.
+2. Code final préparé dans un dossier **root privé** (`/tmp/dig-session-101-install-…`, mode 700, jamais lisible
+   ni modifiable par `ubuntu` ; patchs `-F0`, 3 fichiers exacts, empreintes finales attendues, compilation sans
+   écriture). Les tests tournent en `ubuntu` sur des **copies** placées dans une **zone de test séparée**
+   (`/tmp/dig-session-101-tests-…`, 700, propriétaire `ubuntu`, TMPDIR et `__pycache__` inscriptibles) :
+   `run-code-tests.sh` = 44 contrôles #101 + 8 contrôles #23 + 20 contrôles combinés #139/#154/revue. Après les
+   tests, la zone est supprimée et la préparation root re-contrôlée (propriétaire, mode, contenu, empreintes) ;
+   elle l'est encore juste avant l'écriture (étape 6).
 3. Sauvegarde `~/backups/dig-orch/config-<date>-pre-101-139-154/` : copie de `/opt/dig-orch`, empreintes
    vérifiées, `stat.txt` (modes/propriétaires), `state.db` (quick_check), `before.txt` (mode, pid, version).
 4. `digorch pause` (si le mode était RUNNING), attente de la fin **réelle** de la session en cours : processus
@@ -86,4 +97,11 @@ concept ni pour `relabel` ; un e-mail de fin par ticket + lot + version servie.
 ```
 bash run-code-tests.sh <dossier du code préparé>   # utilisé par install
 bash test-install.sh                               # banc d'essai complet de l'installateur (faux /opt, faux systemctl/digorch/gh)
+bash test-install-uid.sh                           # structure préparation/zone de test (même UID)
+sudo bash test-install-uid.sh <utilisateur> --require-root   # UID distincts réels — rejoué par le job CI
+                                                   # « DIGORCH #101 — installateur, UID distincts » (utilisateur jetable)
 ```
+
+Le banc `test-install.sh` tourne sous un seul UID (TEST_MODE) et ne pouvait pas voir l'échec root → ubuntu du 24/12 :
+`test-install-uid.sh` le reproduit (ancien modèle : `mktemp` refusé) et prouve le correctif avec de vrais UID
+distincts, sur des fichiers fictifs (ni `/opt/dig-orch`, ni service, ni secret).

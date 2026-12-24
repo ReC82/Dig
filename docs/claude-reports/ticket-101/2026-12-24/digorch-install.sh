@@ -16,8 +16,9 @@
 # Garanties :
 #  - empreintes MD5 exactes des 3 fichiers avant TOUT changement ; une empreinte inattendue (configuration
 #    concurrente, #139 seul déjà appliqué…) arrête tout, rien n'est écrasé ; re-contrôle juste avant l'écriture ;
-#  - code préparé dans un dossier temporaire, patchs appliqués sans approximation (-F0), empreintes finales
-#    attendues, puis 72 contrôles hors ligne AVANT la pause ;
+#  - code préparé dans un dossier root privé (700, jamais accessible à l'utilisateur de test), patchs appliqués sans approximation (-F0), empreintes finales
+#    attendues, puis 72 contrôles hors ligne AVANT la pause, lancés en $RUN_AS sur une COPIE placée dans une
+#    zone de test privée séparée ; empreintes de la préparation re-contrôlées après les tests et avant l'écriture ;
 #  - sauvegarde vérifiée (empreintes + modes/propriétaires + copie de state.db avec quick_check) ;
 #  - pause de DIGORCH, attente de la fin RÉELLE de la session en cours (processus vivant), sans interblocage :
 #    refus de démarrer depuis le service dig-orch / une session Claude, ligne de session orpheline ignorée,
@@ -97,21 +98,63 @@ fingerprints() { # → STATE_KIND = original | final | only139 | mixte ; aucune 
   elif [ "$c" -gt 0 ]; then STATE_KIND=only139; else STATE_KIND=mixte; fi
 }
 
-stage() { # prépare le code final dans $W et le teste ; ne touche à rien d'autre
+# ---------------------------------------------------------------- préparation (root privé) et zone de test (RUN_AS)
+# Correctif du 24/12/2026 (recette opérateur 16:04) : la préparation root était rendue lisible (chmod a+rX) puis
+# utilisée comme TMPDIR par l'utilisateur de test, qui ne pouvait pas y écrire (mktemp, __pycache__) → « check » en
+# échec. Désormais deux dossiers distincts :
+#   $W  : préparation des fichiers à installer — propriétaire root, mode 700, jamais lisible ni modifiable par RUN_AS ;
+#         empreintes exactes contrôlées après la préparation, après les tests et juste avant chaque écriture ;
+#   $TZ : zone de test privée (700) appartenant à RUN_AS, alimentée par des COPIES des fichiers préparés,
+#         TMPDIR et __pycache__ inscriptibles ; jamais utilisée pour l'installation ; supprimée à la sortie.
+RUN_GRP=""
+private_dir() { # $1 = préfixe ; dossier temporaire 700 appartenant à l'utilisateur courant (root en réel)
+  local d; d=$(mktemp -d "${TMPDIR:-/tmp}/$1-XXXXXX"); chmod 700 "$d"; printf '%s\n' "$d"
+}
+check_stage() { # $1 = dossier de préparation : propriétaire, mode, contenu exact (3 fichiers) et empreintes FINAL
+  local d=$1 f n
+  [ -d "$d" ] && [ ! -L "$d" ] || { say "   préparation $d absente ou lien symbolique."; return 1; }
+  [ "$(stat -c %a "$d")" = 700 ] || { say "   préparation $d : mode $(stat -c %a "$d") au lieu de 700."; return 1; }
+  [ "$(stat -c %u "$d")" = "$(id -u)" ] || { say "   préparation $d : propriétaire inattendu."; return 1; }
+  n=$(find "$d" -mindepth 1 | wc -l); [ "$n" = "${#FILES[@]}" ] || { say "   préparation $d : $n entrées au lieu de ${#FILES[@]}."; return 1; }
+  for f in "${FILES[@]}"; do
+    [ -f "$d/$f" ] && [ ! -L "$d/$f" ] && [ "$(stat -c %u "$d/$f")" = "$(id -u)" ] || { say "   préparation $f : type ou propriétaire inattendu."; return 1; }
+    [ "$(md5 "$d/$f")" = "${FINAL[$f]}" ] || { say "   préparation $f : empreinte $(md5 "$d/$f") ≠ ${FINAL[$f]}."; return 1; }
+  done
+}
+make_test_zone() { # $1 = préparation ; → TZ, copie privée pour RUN_AS (aucune permission pour les autres)
+  local src=$1 f
+  TZ=$(private_dir dig-session-101-tests)
+  mkdir -m 700 "$TZ/code" "$TZ/tmp"
+  for f in "${FILES[@]}"; do cp --no-preserve=mode,ownership "$src/$f" "$TZ/code/$f"; chmod 600 "$TZ/code/$f"; done
+  # Tout est créé par root AVANT le changement de propriétaire : aucun lien posé par un tiers ne peut être suivi.
+  if [ "$TEST_MODE" != 1 ] && [ -n "$RUN_AS" ]; then
+    RUN_GRP=$(id -gn "$RUN_AS") || die "utilisateur de test $RUN_AS inconnu." 4
+    chown -R -P "$RUN_AS:$RUN_GRP" "$TZ"
+  fi
+  [ -z "$(find "$TZ" -perm /077 -print -quit)" ] || die "zone de test $TZ : permissions trop larges." 4
+}
+run_zone_tests() { # $1 = script de tests (lancé en RUN_AS, dossier courant et TMPDIR dans la zone de test)
+  ( cd "$TZ" && asu env TMPDIR="$TZ/tmp" bash "$1" "$TZ/code" )
+}
+stage() { # prépare le code final dans $W (root privé), le teste sur une copie dans $TZ ; ne touche à rien d'autre
   local f
-  for f in "${FILES[@]}"; do cp "$OPT/$f" "$W/$f"; done
+  for f in "${FILES[@]}"; do cp --no-preserve=mode,ownership "$OPT/$f" "$W/$f"; chmod 600 "$W/$f"; done
   for f in "${FILES[@]}"; do patch -s -p1 -F0 --no-backup-if-mismatch -d "$W" < "$P101/$f.patch"; done
   patch -s -p1 -F0 --no-backup-if-mismatch -d "$W" < "$HERE/lqorch.py.2026-12-24.patch"
   patch -s -p1 -F0 --no-backup-if-mismatch -d "$W" < "$HERE/instance.env.139.patch"
   patch -s -p1 -F0 --no-backup-if-mismatch -d "$W" < "$HERE/session_prompt.md.154.patch"
-  for f in "${FILES[@]}"; do [ "$(md5 "$W/$f")" = "${FINAL[$f]}" ] || die "code préparé inattendu pour $f." 4; done
-  python3 -m py_compile "$W/lqorch.py" && rm -rf "$W/__pycache__"
-  chmod -R a+rX "$W"
-  asu env TMPDIR="$W" bash "$HERE/run-code-tests.sh" "$W" || die "tests du code préparé en échec : rien installé." 4
+  check_stage "$W" || die "code préparé inattendu : rien installé." 4
+  # Compilation sans écriture (pas de __pycache__ dans la préparation root).
+  python3 -I -c 'import sys; compile(open(sys.argv[1], "rb").read(), sys.argv[1], "exec")' "$W/lqorch.py"
+  make_test_zone "$W"
+  say "   préparation root privée : $W (700, $(stat -c %U "$W")) ; zone de test : $TZ (700, $(stat -c %U "$TZ"))"
+  run_zone_tests "$HERE/run-code-tests.sh" || die "tests du code préparé en échec : rien installé." 4
+  rm -rf "$TZ"; TZ=""
+  check_stage "$W" || die "préparation modifiée pendant les tests : rien installé." 4
 }
 
 # ---------------------------------------------------------------- retour arrière (piège et sous-commande)
-PHASE=init PREV_MODE="" WAS_ACTIVE=0 B="" W="" ROLLING=0
+PHASE=init PREV_MODE="" WAS_ACTIVE=0 B="" W="" TZ="" ROLLING=0
 restore_files() { # $1 = dossier de sauvegarde ; écriture atomique, mode/propriétaire d'origine, empreintes vérifiées
   local src=$1 f mode own grp
   for f in "${FILES[@]}"; do
@@ -144,9 +187,12 @@ on_exit() { # unique point de sortie : nettoie, et annule ce qui a été commenc
     say "Rien n'est installé. Sauvegarde conservée : ${B:-(aucune)}"
     [ "$rc" != 0 ] || rc=1
   fi
+  [ -z "$TZ" ] || rm -rf "$TZ"
   [ -z "$W" ] || rm -rf "$W"
   exit "$rc"
 }
+# Bibliothèque seulement (test de régression UID distincts) : fonctions définies, aucun piège, aucune action.
+[ "${DIGORCH_SOURCE_ONLY:-0}" = 1 ] && return 0
 trap 'exit $?' ERR          # avec set -E : toute commande en échec → on_exit
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -169,7 +215,7 @@ cmd_check() {
   say "Empreintes de $OPT :"; fingerprints
   say "Mode DIGORCH : $(ctl mode) ; sessions vivantes : $(live_sessions) ; service : $(systemctl is-active "$UNIT" || true)"
   case "$STATE_KIND" in
-    original) W=$(mktemp -d "${TMPDIR:-/tmp}/dig-session-101-install-XXXXXX"); stage; rm -rf "$W"; W=""
+    original) W=$(private_dir dig-session-101-install); stage; rm -rf "$W"; W=""
               say "Prêt : « install » peut être lancé." ;;
     final) say "Déjà installé." ;;
     only139) say "Le script #139 seul a déjà été appliqué : restaurer d'abord $OPT/*.bak-139-* (voir README), puis relancer." ;;
@@ -187,7 +233,7 @@ cmd_install() {
     mixte) die "empreinte inattendue (configuration concurrente ?) : rien touché." 3 ;;
   esac
   say "2/9 Préparation du code combiné et tests hors ligne (rien n'est encore modifié)"
-  W=$(mktemp -d "${TMPDIR:-/tmp}/dig-session-101-install-XXXXXX"); stage
+  W=$(private_dir dig-session-101-install); stage
   say "3/9 Sauvegarde vérifiée"
   B=$BACKUPS/config-$(date +%Y%m%d-%H%M%S)-pre-101-139-154
   mkdir -p "$B/opt"; cp -a "$OPT/." "$B/opt/"
@@ -210,7 +256,9 @@ cmd_install() {
   fingerprints; [ "$STATE_KIND" = original ] || { say "   modifiés pendant l'attente : rien écrit."; false; }
   PHASE=writing
   say "6/9 Écriture atomique (mode et propriétaire d'origine)"
+  check_stage "$W" || { say "   préparation modifiée depuis les tests : rien écrit."; false; }
   for f in "${FILES[@]}"; do
+    [ "$(md5 "$W/$f")" = "${FINAL[$f]}" ] || { say "   $f préparé : empreinte inattendue juste avant l'écriture."; false; }
     read -r mode own grp < <(awk -v f="$f" '$1==f {print $2, $3, $4}' "$B/stat.txt")
     cp "$W/$f" "$OPT/.$f.new"; chmod "$mode" "$OPT/.$f.new"
     [ "$TEST_MODE" = 1 ] || chown "$own:$grp" "$OPT/.$f.new"

@@ -45,3 +45,18 @@ jobs:
       - name: Tests automatisés
         run: npm test
         timeout-minutes: 12   # 1 770 tests ≈ 8 min sur le runner GitHub (20/12, #147) ; le job reste borné à 15 min
+
+  # #101 (24/12/2026) : l'installateur DIGORCH tourne en root et lance ses tests en « ubuntu ». Le banc hors ligne
+  # (même UID) n'avait pas vu l'échec réel du 24/12 16:04 (mktemp refusé). Ce job rejoue la préparation et la zone
+  # de test avec de VRAIS UID distincts (root → utilisateur système jetable) sur des fichiers fictifs : aucun
+  # /opt/dig-orch, aucun service, aucun secret.
+  digorch-installer-uid:
+    name: DIGORCH #101 — installateur, UID distincts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Utilisateur de test non root
+        run: sudo useradd --system --no-create-home --shell /usr/sbin/nologin digtest101
+      - name: Régression root → utilisateur de test (permissions réelles)
+        run: sudo bash docs/claude-reports/ticket-101/2026-12-24/test-install-uid.sh digtest101 --require-root
