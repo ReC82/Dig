@@ -1,0 +1,23 @@
+--- a/lqorch.py
++++ b/lqorch.py
+@@ -110,6 +110,9 @@
+ # #101 : e-mail de prise en charge, une seule fois par cycle de travail réel (désactivé par défaut).
+ NOTIFY_START = os.environ.get("LQ_NOTIFY_START", "0") == "1"
+ HOLD_LABELS = {"statut: suspendu", "statut: abandonné", "wontfix", "duplicate", "invalid"}
++# Labels supplémentaires qui mettent un ticket de côté (SUSPENDED), prioritaires sur tout autre label.
++# DIG! : « backlog:concept » = registre d'idées, jamais sélectionné sans GO + retrait du label (21/12/2026).
++HOLD_LABELS.update(json.loads(os.environ.get("LQ_HOLD_LABELS") or "[]"))
+ TRUSTED_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
+ DEPS_RE = re.compile(r"(?:d[ée]pend(?:ance)?s?\s+(?:de|du|des|d'|on)|bloqu[ée]e?\s+par|blocked\s+by|"
+                      r"pr[ée]requis|requires)\s*:?\s*((?:#\d+(?:\s*(?:,|et|and|&)?\s*)?)+)", re.I)
+@@ -2167,7 +2170,9 @@
+         print(f"#{n}: {t['status']} → {want} ; label « {STATUS_LABELS.get(want, '(aucun)')} »"
+               + (f" ; {fields}" if fields else ""))
+         if args.apply:
+-            update_task(con, n, status=want, gh_since=iso(), **fields)
++            # 24/12 : gh_since inchangé, sinon un commentaire du propriétaire posté avant la revue
++            # (pas encore vu par la synchronisation) serait ignoré.
++            update_task(con, n, status=want, **fields)
+             event(con, n, "relabel", f"Revue de file #101 : {t['status']} → {want}.")
+             if GH_SYNC:
+                 set_status_label(con, n, want)

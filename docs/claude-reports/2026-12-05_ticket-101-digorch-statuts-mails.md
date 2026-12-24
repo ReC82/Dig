@@ -2,6 +2,9 @@
 
 Lien : https://github.com/ReC82/Dig/issues/101
 
+> **24/12/2026** : procédure unique #101 + #139 + #154 prête et testée hors ligne. Voir la dernière section et
+> `docs/claude-reports/ticket-101/2026-12-24/README.md`. Il manque seulement une exécution par un opérateur.
+
 ## 1. État réel
 
 **Bloqué — action du propriétaire : installer le correctif DIGORCH (une commande `sudo`).**
@@ -379,3 +382,101 @@ e-mail « [Dig] 🔧 DIG #N — Travail démarré — … · lot … », puis un
 Tant que ce n'est pas constaté, #101 n'est ni installé ni actif.
 
 Classement : Après lancement (outillage interne). Changelog joueur : aucun (outillage interne DIGORCH).
+
+## Mise à jour du 24/12/2026 — procédure unique #101 + #139 + #154 (audit préparatoire demandé le 24/12 à 14 h 03)
+
+**État réel : bloqué (technique) : il faut une exécution par un opérateur extérieur.** La procédure est prête, testée hors
+ligne et intégrée dans `develop`. **Rien n'a été lancé** sur `/opt/dig-orch`, systemd, sudoers ni sur les autres
+projets. Le feu vert du 06/12 n'est pas redemandé. Le jeu n'est pas modifié.
+
+### 1. État actuel relevé en lecture seule (24/12, 15 h 20 Bruxelles)
+- Empreintes en service, inchangées depuis le 30/10 : `lqorch.py` `1aeb6e0a…`, `session_prompt.md` `bb4fda1a…`,
+  `instance.env` `8455cdb4…`. Fichiers root (`755` / `644` / `644`). La consigne contient toujours « images
+  payantes hors du cadre #22 » : l'alignement #154 n'est pas fait.
+- `dig-orch` est actif depuis le 24/12 06:54, en mode RUNNING. La seule session en cours est celle-ci (#101). L'agent
+  SSM (snap) est actif : Session Manager reste la voie sans SSH. Personne n'a lancé l'ancien script #139 (aucun
+  `.bak-139-*`, pas de `LQ_HOLD_LABELS`).
+- Labels GitHub : la taxonomie #101 est absente (`déployé — à tester`, `bloqué — décision propriétaire`,
+  `terminé — vérifié`/`confirmé`). Les labels présents sont `statut: suspendu`, `abandonné`, `backlog:concept`, etc.
+- File DIGORCH : 66 WAITING_OWNER, 2 BLOCKED (#36, #105), 8 READY, 12 SUSPENDED, 68 DONE, 1 RUNNING (#101).
+
+### 2. Audit des scripts existants : les divergences relevées par le propriétaire sont confirmées
+| # | Constat | Conséquence | Corrigé par |
+|---|---|---|---|
+| A1 | `apply.sh` : `set -euo pipefail` sans aucun `trap`. Le rapport parlait à tort d'un « retour arrière automatique » | Une erreur après l'étape 5 laissait le nouveau code installé, sans restauration ; Ctrl-C ou un onglet fermé pendant l'attente laissait DIGORCH en pause | piège EXIT unique, restauration vérifiée |
+| A2 | `digorch resume` lancé sans condition | Un DIGORCH déjà en pause (ou STOP) avant l'installation était relancé | mode d'avant mémorisé puis remis |
+| A3 | `resume` placé **avant** `systemctl is-active`, aucun contrôle du code chargé | Un superviseur en panne avec le nouveau code pouvait être déclaré « installé » | contrôle de `supervisor_version`, du pid, de `NRestarts` et de la stabilité sur 10 s, sinon retour arrière |
+| A4 | Attente fondée sur `ended_at is null` | Une ligne de session orpheline faisait attendre 2 h 10 pour rien | contrôle du processus vivant et 2 relevés vides de suite |
+| A5 | Lancé depuis une session Claude, le script s'attend lui-même | Interblocage | refus si le cgroup `dig-orch.service` ou `CLAUDECODE` est présent |
+| A6 | `instance.env` non contrôlé par empreinte, écriture non atomique, modes imposés | Une configuration modifiée entre-temps pouvait être écrasée | 3 empreintes contrôlées avant tout changement puis de nouveau juste avant l'écriture ; écriture atomique avec le mode et le propriétaire d'origine |
+| A7 | `gh label create --force` | Écrasait couleur et description de labels existants | seuls les labels manquants sont créés |
+| A8 | Patch #139 sur le code #101 : il ne s'applique qu'avec un **fuzz 2** (décalage de 22 lignes). De plus, `apply-hold-labels.sh` change les empreintes et demande un 2ᵉ redémarrage | #139 lancé avant #101 bloque #101. #101 lancé seul reprend avant #139 | patch rebasé `-F0` ; une seule installation et **un seul** redémarrage, effectué en pause |
+| A9 | `digorch relabel` réécrivait `gh_since` à l'heure courante | Un commentaire du propriétaire posté juste avant la revue (pas encore synchronisé) était **ignoré** | `gh_since` laissé inchangé (patch du 24/12) |
+| A10 | Test #101 « aucun Travail démarré renvoyé » instable : il supposait 2 horodatages dans la même seconde, échec ≈ 1 fois sur 6 | L'installation pouvait s'arrêter sans raison | test déterministe : 20 passages sur 20 |
+| A11 | Le test #23 appelait le vrai `gh api` (lecture d'un ticket) | Les tests n'étaient pas réellement hors ligne | faux `gh` qui refuse tout appel |
+| A12 | Inventaire du 05/12 figé | Il aurait réappliqué des états périmés | fichier renommé `…PERIME-ne-pas-appliquer.json` ; revue recalculée au moment de l'installation, montrée en simulation seulement |
+
+### 3. Livrable : `docs/claude-reports/ticket-101/2026-12-24/`
+- `digorch-install.sh` : `check` (lecture seule), `install`, `rollback DOSSIER`, `labels`, `review`. Déroulé en
+  9 étapes, voir le `README.md` du dossier.
+- `lqorch.py.2026-12-24.patch` (#139 rebasé + correctif A9), `instance.env.139.patch` (`LQ_HOLD_LABELS` + label
+  FAILED → « statut: bloqué — technique »), `session_prompt.md.154.patch` (cadre IA #154 : crédits disponibles,
+  **jamais** d'achat de crédit, de recharge automatique ni de changement d'abonnement ; DA pierre C et `legacy`
+  conservés ; renvoi à la politique bêta #139). Ces patchs s'ajoutent aux patchs #101 du 05–06/12, inchangés.
+- Empreintes finales attendues : `lqorch.py` `c342a738…`, `session_prompt.md` `093037c6…`, `instance.env` `69db72af…`.
+- `run-code-tests.sh` + `test_combined.py` (20 contrôles : #139 SUSPENDED malgré `agent:auto`/P0, jamais choisi,
+  pas réveillé par un commentaire, aucun e-mail, retour READY après retrait du label ; `relabel` sans e-mail et sans
+  perte de commentaire ; consigne #154). `test-install.sh` : banc d'essai de l'installateur.
+- `build-queue-review.py` : revue de file recalculée depuis l'état réel, en lecture seule. Un WAITING_OWNER n'est
+  repris que si son SHA est réellement servi (ancêtre de `/api/version`, ou en avance seulement par `docs/`).
+  `queue-review-simulation-2026-12-24.json` en est le résultat d'aujourd'hui.
+- `apply.sh`, `rollback.sh` (#101) et `ticket-139/apply-hold-labels.sh` sont **neutralisés** : ils s'arrêtent tout
+  de suite (code 2) et renvoient vers la nouvelle procédure.
+
+### 4. Preuves hors ligne (aucun root, aucun e-mail, aucun label réel, rien sous `/opt`)
+- Code combiné : `run-code-tests.sh` donne **3 séries sur 3** (44 contrôles #101 + 8 contrôles #23 + 20 contrôles combinés). Contre-épreuve : le
+  même test lancé sur le code #101 seul donne **6 échecs** (#139 absent, A9), donc le test distingue bien les deux.
+- Installateur : `test-install.sh` sur un faux `/opt/dig-orch` (copie des 3 fichiers réels), avec de faux `systemctl`,
+  `digorch` et `gh` : **41 contrôles OK, 0 échec** (sortie complète : `2026-12-24/test-install-result-2026-12-24.txt`). Scénarios couverts : succès avec une session vivante puis
+  terminée et une ligne orpheline ; relance (« déjà installé », aucun redémarrage) ; rollback, puis rollback relancé ;
+  empreinte inattendue ; « #139 seul » ; délai dépassé ; mode PAUSED conservé ; modification concurrente pendant
+  l'attente ; pannes `fail`/`term` à l'écriture, au redémarrage, à la vérification et pendant l'attente ; superviseur
+  en panne avec le nouveau code ; refus depuis `dig-orch.service` ou avec `CLAUDECODE` ; GitHub indisponible ;
+  service arrêté avant l'installation.
+- Revue de file en simulation (copie de `state.db`, code final, `LQ_GH_SYNC=0`) : version servie `1.0.0+2bc0862` →
+  **66 WAITING_OWNER, tous réellement servis** → « statut: déployé — à tester » ; 2 BLOCKED (#36, #105) →
+  « statut: bloqué — décision propriétaire » ; **0 à revoir**. READY, RUNNING, SUSPENDED et DONE ne sont pas touchés.
+  Rien n'a été appliqué.
+
+### 5. Commande pour l'opérateur (une fois, hors session Claude)
+Console AWS → EC2 → l'instance → **Se connecter** → **Session Manager** :
+```
+sudo -iu ubuntu git -C /home/ubuntu/dig-worktrees/develop pull --ff-only
+S=/home/ubuntu/dig-worktrees/develop/docs/claude-reports/ticket-101/2026-12-24/digorch-install.sh
+sudo bash $S check                                   # lecture seule, doit finir par « Prêt »
+sudo systemd-run --unit=digorch-install-101 --collect bash $S install
+journalctl -fu digorch-install-101                   # jusqu'à « Installé. Sauvegarde : … »
+```
+Ensuite, relire le plan affiché, puis `digorch relabel <plan> --apply`. Retour arrière :
+`sudo bash $S rollback <sauvegarde>`.
+**Recette** : `digorch status` montre le nouveau code. La session suivante envoie **un** e-mail « 🔧 Travail démarré … ·
+lot … » puis un e-mail de fin avec le même lot. Un ticket `backlog:concept` passe en SUSPENDED en 10 min au plus.
+
+### 6. Choix techniques faits seul
+- Une seule installation avec un seul redémarrage, plutôt que trois scripts : c'est la seule façon d'éviter les
+  empreintes invalidées et une reprise entre deux correctifs.
+- Code final vérifié par empreintes **exactes**. Une autre version (même légitime) arrête l'installation au lieu
+  d'être fusionnée : on n'écrase jamais rien.
+- FAILED devient « bloqué — technique » : un échec répété est un problème technique, pas une décision du
+  propriétaire. Réglage seulement dans `instance.env`, réversible.
+- `state.db` n'est jamais restaurée au retour arrière : les colonnes ajoutées sont ignorées par l'ancien code, et la
+  copie est dans la sauvegarde.
+- `systemd-run` est recommandé pour qu'une déconnexion de Session Manager n'interrompe pas une attente qui peut durer
+  jusqu'à 2 h 20. Sans lui, une interruption provoque seulement le retour arrière.
+
+### 7. Décisions demandées
+Aucune décision métier. Il manque seulement l'exécution, par un opérateur, des commandes du § 5.
+
+Classement : Après lancement (outillage interne). Changelog joueur : aucun (outillage DIGORCH, rien de visible en
+jeu). Bientôt : aucune annonce (pas une fonctionnalité de jeu). API IA : aucun appel. Recette UX : sans objet.
+#105 et #139 restent bloqués tant que l'installation n'a pas eu lieu.

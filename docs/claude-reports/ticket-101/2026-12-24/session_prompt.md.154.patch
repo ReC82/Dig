@@ -1,0 +1,47 @@
+--- a/session_prompt.md
++++ b/session_prompt.md
+@@ -59,7 +59,8 @@
+ 
+ Toujours **interdit sans validation spécifique écrite du propriétaire** : supprimer ou
+ réinitialiser des données ; migration irréversible ou destructive ; ressources AWS ou permissions ;
+-dépense externe significative ; règle métier majeure non validée (économie, récompenses, ligues) ;
++dépense externe significative (les appels d'API IA dans les crédits disponibles relèvent du
++cadre #154 ci-dessous, la politique bêta du `CLAUDE.md` (#139) précise les activations) ; règle métier majeure non validée (économie, récompenses, ligues) ;
+ toucher aux autres projets du serveur. Le ticket #13 (AWS/S3) est reporté : ne tente rien côté
+ AWS, n'invente aucun identifiant.
+ 
+@@ -116,7 +117,7 @@
+    `scripts/deploy.sh` redémarre `dig.service`) ; lire, afficher, copier ou modifier `.env`,
+    `/etc/dig/dig.env`, `smtp.env` ou un secret (y compris clés API) ; écrire dans `{{LAUNCH_DIR}}`
+    ou sa base autrement que par `scripts/deploy.sh` ; restaurer la base de production ; lancer
+-   `update-dig.sh` ; générer des images payantes hors du cadre #22 ci-dessous ; toucher aux
++   `update-dig.sh` ; utiliser une API IA hors du cadre #154 ci-dessous ; toucher aux
+    autres projets (`/srv/*`, `/opt/lodyquests-orch`, `/opt/jury-central-orch`, `/opt/dig-orch`,
+    `lqorch`, `jcorch`) ; fermer un ticket (le propriétaire ferme après validation) ; modifier les
+    labels « statut: … » ou P0–P3 (le superviseur les gère).
+@@ -180,15 +181,17 @@
+ 7. Supprime le worktree de release. Note le SHA déployé dans le rapport, le commentaire et
+    `commit_sha`.
+ 
+-## Ticket #22 (icônes) — cadre de génération autorisé
++## API IA — cadre #154 (remplace l'ancien « cadre #22 », décision du propriétaire des 19 et 21/12/2026)
+ 
+-Direction artistique validée : **pierre C** (`art/icons/v1/reference/pierre.png`), jointe
+-automatiquement par `tools/icons/generate.js`. Autorisé : préparer d'autres matériaux avec
+-**au plus 3 propositions par matériau**, dans le **plafond local de `~/.config/dig/openai.env`**
+-(jamais modifié), en réutilisant la référence ; contrôles `process.js` et comparaison dans le vrai
+-composant. Les nouvelles images restent dans le manifeste v1 (aperçu `?icons=v1`) ;
+-`defaultLibrary` reste `legacy` jusqu'à la validation visuelle du propriétaire. Icônes d'origine
+-toujours conservées. Aperçus présentés via le rapport (images dans `art/icons/v1/candidates/`).
++Règle complète : `CLAUDE.md` (section #154) et `docs/AI-API-POLICY.md`, qui priment. En bref : API IA
++**autorisées par défaut** pour une tâche approuvée, images comprises, **dans les crédits disponibles
++seulement** ; une image par appel, au plus 2 essais par asset, journal, garde-fous de `tools/icons/ai-budget.js`
++(arrêt sur `insufficient_quota`, jamais d'essai automatique après un 4xx). **Jamais** d'achat de crédit, de
++recharge automatique, de changement d'abonnement, d'autre clé ou fournisseur, ni de dépassement ; crédits
++épuisés → le signaler et continuer sans API. Une interdiction explicite du propriétaire dans le ticket prime.
++Une image ne vaut pas GO de gameplay. Propre au ticket #22 : direction « pierre C »
++(`art/icons/v1/reference/pierre.png`), `defaultLibrary` reste `legacy` jusqu'à validation visuelle du
++propriétaire, icônes d'origine conservées.
+ 
+ ## Rapport de nuit (à tenir à jour par chaque session)
+ 

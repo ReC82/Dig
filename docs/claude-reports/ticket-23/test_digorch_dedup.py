@@ -2,11 +2,12 @@
 # état temporaire, envoi SMTP remplacé par un faux. Ne touche ni à /opt/dig-orch ni à l'état réel.
 # Usage : mkdir -p /tmp/t23/state && cp /opt/dig-orch/lqorch.py /tmp/t23/lqorch_copy.py && python3 -I <ce fichier>
 import os, sys, threading, time, json, multiprocessing as mp
-os.environ.update(LQ_STATE_DIR="/tmp/t23/state", LQ_NOTIFY_SMTP_ENV="/tmp/t23/fake-smtp.env",
+B = os.environ.get("T23_BASE", "/tmp/t23")  # #101 : dossier de session possible (hygiène #138)
+os.environ.update(LQ_STATE_DIR=B + "/state", LQ_NOTIFY_SMTP_ENV=B + "/fake-smtp.env",
                   LQ_REPO="ReC82/Dig", LQ_GH_SYNC="0", LQ_SHARED_USAGE_DBS="")
-sys.path.insert(0, "/tmp/t23")
+sys.path.insert(0, B)
 import lqorch_copy as L
-SENT = "/tmp/t23/sent.log"
+SENT = B + "/sent.log"
 def fake_send(subject, body, an="", a=""):
     time.sleep(0.3)
     with open(SENT, "a") as f: f.write(subject + "\n")

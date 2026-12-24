@@ -4,7 +4,7 @@
 # aucun label réel, ne touche ni à /opt/dig-orch ni à l'état réel du superviseur.
 # Usage : voir README.md de ce dossier (bash run-offline-tests.sh).
 import importlib, json, os, shutil, sys, urllib.parse
-BASE = "/tmp/t101x"
+BASE = os.environ.get("T101_BASE", "/tmp/t101x")  # dossier de session possible (#138)
 shutil.rmtree(f"{BASE}/state", ignore_errors=True)
 os.makedirs(f"{BASE}/state", exist_ok=True)
 open(f"{BASE}/fake-smtp.env", "w").write("# faux\n")
@@ -60,7 +60,7 @@ def new_task(n, title, status="READY", labels=()):
     LABELS[n] = set(labels)
 
 
-def session(n, report, outcome="COMPLETED", launched=True):
+def session(n, report, outcome="COMPLETED", launched=True, started=None):
     """Simule une session complète : démarrage (label en cours, e-mail de prise en charge), puis fin."""
     t = L.task(con, n)
     L.update_task(con, n, status="RUNNING", attempts=t["attempts"] + 1)
@@ -68,7 +68,7 @@ def session(n, report, outcome="COMPLETED", launched=True):
     L.work_lot(con, L.task(con, n))           # comme run_session : lot fixé avant le lancement
     if launched:                               # e-mail seulement une fois la session lancée
         L.notify_start(con, L.task(con, n))
-    started = L.iso()
+    started = started or L.iso()
     L.apply_outcome(con, n, outcome, "", None, report)
     L.after_outcome(con, n, "sess", started, report)
     return L.task(con, n)
@@ -133,28 +133,31 @@ ok("issuecomment-42" in L.start_summary(dict(L.task(con, 99), note="Nouveau comm
    "résumé de reprise : lien du commentaire du propriétaire")
 
 # 2) nouveau commentaire du propriétaire après livraison → reprise → même SHA → aucun nouvel e-mail de fin
-L.update_task(con, 99, status="READY", gh_since=L.iso())
-t = session(99, dict(REPORT, summary="Commentaire lu : rien à changer."))
+# 24/12 : début de session = instant de la reprise (avant, le test supposait que les deux horodatages
+# tombaient dans la même seconde : échec aléatoire ~1 fois sur 6 sur le contrôle 4).
+resume_at = L.iso()
+L.update_task(con, 99, status="READY", gh_since=resume_at)
+t = session(99, dict(REPORT, summary="Commentaire lu : rien à changer."), started=resume_at)
 ok(len(mails(99, "✅")) == 1, f"commentaire après livraison, même SHA : pas de 2e e-mail de fin ({len(mails(99, '✅'))})")
 ok(len(mails(99, "🔧")) == 2, "nouvelle prise en charge seulement car nouveau cycle (réponse du propriétaire)")
 ok(L.task(con, 99)["work_lot"] != lot1, "nouveau cycle → nouvel identifiant de lot (même minute : suffixe)")
 
 # 3) redéploiement du même SHA (même lot) → aucun e-mail
 SERVED["v"] = "1.0.0+aaaaaaa"
-session(99, REPORT)
+session(99, REPORT, started=resume_at)  # même cycle : aucune réponse du propriétaire entre-temps
 ok(len(mails(99, "✅")) == 1, "redéploiement du même SHA : aucun e-mail")
 
 # 4) redémarrage de digorch (rechargement du code, nouvelle connexion) → aucun renvoi
 L = load(); con = L.db()
 L.flush_notifications(con)
-session(99, REPORT)
+session(99, REPORT, started=resume_at)
 ok(len(mails(99, "✅")) == 1, "redémarrage du superviseur : aucun renvoi")
 ok(len(mails(99, "🔧")) == 2, "redémarrage du superviseur : aucun « Travail démarré » renvoyé")
 
 # 5) nouveau lot réellement livré (autre SHA) → un seul nouvel e-mail
 SERVED["v"] = "1.0.0+ccccccc"
-session(99, dict(REPORT, lot="lot 2", deployed_sha="ccccccc"))
-session(99, dict(REPORT, lot="lot 2", deployed_sha="ccccccc"))
+session(99, dict(REPORT, lot="lot 2", deployed_sha="ccccccc"), started=resume_at)
+session(99, dict(REPORT, lot="lot 2", deployed_sha="ccccccc"), started=resume_at)
 ok(len(mails(99, "✅")) == 2, f"un e-mail par lot livré ({len(mails(99, '✅'))})")
 
 # 6) « PR finie / tests verts » mais NON déployé : rapport WAITING_OWNER refusé, aucun e-mail de fin
