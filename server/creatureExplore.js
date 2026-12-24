@@ -16,7 +16,8 @@
  *     (`creature_explore_loot`, test = 1) — JAMAIS crédité dans l'inventaire réel (ni revente, ni monuments, ni village) :
  *     aucun effet économique, l'inventaire réel est préservé ;
  *   - ACTIVATION : l'exploration de recette reste FERMÉE (réglage `test.enabled` OFF) tant que le propriétaire n'a pas confirmé
- *     l'éclosion (#157) ; l'ouvrir exige « GO » + une note dans le panel. L'exploration PUBLIQUE n'existe pas encore : aucune
+ *     l'éclosion (#157) ; l'ouvrir exige « GO » + une note dans le panel. Éclosion validée le 24/12 : ouverte une fois par la
+ *     décision `issue158-explore-test-open-2026-12-24` (applyOwnerDecisions). L'exploration PUBLIQUE n'existe pas encore : aucune
  *     créature non-recette ne peut partir (décision séparée du propriétaire après la recette).
  */
 
@@ -461,7 +462,49 @@ function adminView({ nowMs = Date.now() } = {}) {
     counts: conn().prepare("SELECT COUNT(*) n, SUM(status = 'away') away, SUM(status = 'claimed') claimed, SUM(status = 'cancelled') cancelled FROM creature_explorations").get() };
 }
 
+/**
+ * Décisions du propriétaire appliquées UNE fois au démarrage (admin_config_decisions, #139) ; jamais rejouées, et jamais
+ * appliquées si le panel a déjà touché les réglages (un OFF manuel est respecté).
+ *
+ * #158 — GO du propriétaire du 24/12/2026 (commentaires 8035052225 et 8035413595) : éclosion #157 validée → ouverture de
+ * l'exploration de RECETTE uniquement (créature de recette, 30 min, ⚡30, butin isolé jamais crédité). Aucun reset, aucune
+ * réattribution d'œuf, exploration PUBLIQUE non ouverte (avant la recette du propriétaire).
+ */
+const OWNER_DECISIONS = [
+  { id: 'issue158-explore-test-open-2026-12-24', kind: 'openTest',
+    note: 'GO du propriétaire du 24/12/2026 (#158, commentaires 8035052225 et 8035413595) : éclosion #157 validée — exploration de recette ouverte (30 min, ⚡30, butin isolé non crédité) ; exploration publique non ouverte avant recette' },
+];
+
+function applyOwnerDecisions(list = OWNER_DECISIONS) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return []; }
+  const out = [];
+  for (const d of list) {
+    try {
+      const r = db.runTransaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const s = settings();
+        const untouched = s.updatedBy === 'réglages initiaux #158' || String(s.updatedBy ?? '').startsWith('décision ');
+        let done;
+        if (d.kind === 'openTest' && !s.test.enabled && untouched) {
+          updateSettings({ test: { enabled: true }, go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
+          done = { 'test.enabled': 'false → true' };
+        } else done = { 'test.enabled': `inchangé (${s.test.enabled}${untouched ? '' : ', réglé dans le panel'})` };
+        _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
+        c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'creature_explore_test', JSON.stringify({ enabled: s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
+        return { id: d.id, done };
+      });
+      if (r) { console.log(`[explore] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[explore] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, error: err.message });
+    }
+  }
+  return out;
+}
+
 module.exports = {
   ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
-  depart, claim, creatureState, itemInfo, lootTotals, resetTest, retireForCreature, adminView,
+  depart, claim, creatureState, itemInfo, lootTotals, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
 };

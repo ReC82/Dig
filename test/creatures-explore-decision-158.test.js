@@ -1,0 +1,52 @@
+/**
+ * #158 — Décision du propriétaire du 24/12/2026 (après l'éclosion #157 validée) : ouverture UNE fois de l'exploration de
+ * RECETTE (test.enabled), jamais rejouée, jamais appliquée après un réglage du panel ; barème de recette, zones et butin
+ * isolé inchangés ; exploration publique toujours fermée.
+ * Lancer : npm test
+ */
+'use strict';
+
+const test   = require('node:test');
+const assert = require('node:assert');
+const path   = require('path');
+const { makeTmpDir } = require('./helpers/tmp-dir');
+
+const dir = makeTmpDir('dig-explore-dec-158-');
+process.env.DB_FILE = path.join(dir, 'unit.sqlite');
+
+const db        = require('../server/db');
+const monuments = require('../server/monuments');
+const creatures = require('../server/creatures');
+const explore   = require('../server/creatureExplore');
+
+const ID = 'issue158-explore-test-open-2026-12-24';
+const decision = () => db.getDb().prepare('SELECT * FROM admin_config_decisions WHERE id = ?').get(ID);
+
+test.before(() => { db.initDb(); monuments.init(); creatures.init(); explore.init(); });
+
+test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel jamais annulé', () => {
+  assert.strictEqual(explore.settings().test.enabled, false, 'fermée avant la décision');
+  const r = explore.applyOwnerDecisions();
+  assert.deepStrictEqual(r.map(x => x.id), [ID]);
+  const s = explore.settings();
+  assert.deepStrictEqual([s.test.enabled, s.test.durationMinutes, s.test.staminaCost, s.test.staminaRegenPerHour], [true, 30, 30, 60]);
+  assert.deepStrictEqual([s.normal.durationMinutes, s.normal.staminaCost], [240, 40], 'barème normal intact (inactif)');
+  assert.deepStrictEqual(s.zones.map(z => z.id), ['lisiere', 'carriere']);
+  assert.ok(s.updatedBy.startsWith('décision '), s.updatedBy);
+  assert.strictEqual(decision().outcome, 'applied');
+  assert.match(decision().new_value, /false → true/);
+  // Rejouée : rien
+  assert.deepStrictEqual(explore.applyOwnerDecisions(), []);
+  // OFF du panel puis décision supprimée de la table (simulation) : jamais réouverte car le panel a touché aux réglages
+  explore.updateSettings({ test: { enabled: false } }, { actor: 'admin' });
+  db.getDb().prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(ID);
+  const again = explore.applyOwnerDecisions();
+  assert.match(JSON.stringify(again[0].done), /réglé dans le panel/);
+  assert.strictEqual(explore.settings().test.enabled, false, 'OFF du panel respecté');
+});
+
+test('décision #158 : liste limitée à la recette (aucune ouverture publique)', () => {
+  assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest']]);
+  assert.match(explore.OWNER_DECISIONS[0].note, /8035052225/);
+  assert.match(explore.OWNER_DECISIONS[0].note, /publique non ouverte/);
+});
