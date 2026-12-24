@@ -75,6 +75,8 @@ bk() { ls -d "$T"/backups/config-* 2>/dev/null | head -1; }
 echo "1. check (lecture seule)"
 bench; ARGS=check run; ok "check : prêt" 'grep -q "Prêt" "$T/out" && [ $RC = 0 ]'
 ok "check : rien modifié" '[ "$(sums)" = "$O_L $O_P $O_E" ] && [ "$(mode)" = RUNNING ] && [ -z "$(bk)" ]'
+ok "check : préparation 700 et zone de test séparée 700 annoncées" 'grep -Eq "préparation root privée : .*dig-session-101-install-.* \(700, .*zone de test : .*dig-session-101-tests-.* \(700, " "$T/out"'
+ok "check : préparation et zone de test supprimées" '! ls -d "$T"/dig-session-101-install-* "$T"/dig-session-101-tests-* >/dev/null 2>&1'
 
 echo "2. installation complète (session vivante qui se termine, ligne orpheline, labels partiels)"
 bench; P=$(live); ( sleep 3; sqlite3 "$T/state/state.db" "update sessions set ended_at='x' where id='s1'"; kill "$P" ) &
@@ -93,7 +95,7 @@ ok "revue de file recalculée en SIMULATION" 'grep -q "(simulation" "$T/out" && 
 ok "revue : livré inclus, SHA non servi exclu, DONE exclu" 'f=$(ls "$(bk)"/queue-review-*.json); grep -q "\"300\"" $f && ! grep -q "\"301\"" $f && ! grep -q "\"303\"" $f && grep -q "\"302\"" $f'
 ok "revue : rien appliqué (aucun label de ticket, statut inchangé)" '! grep -Eq "issues/[0-9]+/labels|issue edit|-X (POST|DELETE|PATCH)" "$T/gh.log" && [ "$(sqlite3 "$T/state/state.db" "select count(*) from events where kind=\"relabel\"" 2>/dev/null || echo 0)" = 0 ]'
 ok "ancien inventaire 05/12 jamais proposé" '! grep -q "relabel .*2026-12-05" "$T/out"'
-ok "dossier de préparation supprimé" '! ls -d "$T"/dig-session-101-install-* >/dev/null 2>&1'
+ok "dossier de préparation et zone de test supprimés" '! ls -d "$T"/dig-session-101-install-* "$T"/dig-session-101-tests-* >/dev/null 2>&1'
 B2=$(bk)
 echo "3. relance : déjà installé"
 ARGS=install run; ok "déjà installé, aucun redémarrage de plus" '[ $RC = 0 ] && grep -q "Déjà installé" "$T/out" && [ "$(wc -l < "$T/restarts.log")" = 1 ]'
@@ -125,6 +127,7 @@ for spec in "fail write-session_prompt.md" "term write-lqorch.py" "fail restart"
   echo "10. panne « $1 » à l'étape $2"
   bench; ARGS=install run env DIGORCH_FAULT_KIND="$1" DIGORCH_FAULT_AT="$2"
   ok "$1@$2 : retour arrière, empreintes et modes d'origine, mode RUNNING" '[ $RC != 0 ] && [ "$(sums)" = "$O_L $O_P $O_E" ] && [ "$(stat -c %a "$T/opt/lqorch.py" "$T/opt/instance.env" | tr "\n" " ")" = "755 640 " ] && [ "$(mode)" = RUNNING ]'
+  ok "$1@$2 : préparation et zone de test supprimées" '! ls -d "$T"/dig-session-101-install-* "$T"/dig-session-101-tests-* >/dev/null 2>&1'
   ok "$1@$2 : aucun fichier temporaire laissé dans opt" '[ "$(ls -A "$T/opt" | wc -l)" = 3 ] || [ "$(ls -A "$T/opt" | grep -vc pycache)" = 3 ]'
 done
 ok "term@paused : aucun redémarrage" '[ ! -s "$T/restarts.log" ]'
@@ -139,6 +142,12 @@ echo "13. GitHub indisponible"
 bench; ARGS=install run env FAKE_GH_FAIL=1; ok "installé quand même, avertissement labels" '[ $RC = 0 ] && [ "$(sums)" = "$F_L $F_P $F_E" ] && grep -q "labels non créés" "$T/out"'
 echo "14. service arrêté avant"
 bench; echo 0 > "$T/svc_active"; ARGS=install run; ok "installé sans redémarrage" '[ $RC = 0 ] && [ ! -s "$T/restarts.log" ] && [ "$(sums)" = "$F_L $F_P $F_E" ]'
+
+echo "15. préparation altérée après les tests (entre l'étape 2 et l'écriture)"
+bench; FAKE_ON_PAUSE="d=\$(ls -d $T/dig-session-101-install-*); echo '# intrus' >> \$d/session_prompt.md" ARGS=install run
+ok "rien écrit (empreinte de la préparation contrôlée avant l'écriture), mode RUNNING" '[ $RC != 0 ] && [ "$(sums)" = "$O_L $O_P $O_E" ] && [ "$(mode)" = RUNNING ] && grep -q "préparation" "$T/out" && [ ! -s "$T/restarts.log" ]'
+echo "16. TMPDIR invalide pendant check"
+ARGS=check run env TMPDIR=/nonexistent-dig-101 ; ok "check refusé proprement si TMPDIR invalide, rien modifié" '[ $RC != 0 ] && [ "$(sums)" = "$O_L $O_P $O_E" ] && [ "$(mode)" = RUNNING ]'
 
 echo; echo "Banc d'essai : $PASS OK, $FAILS échec(s)."
 [ "$FAILS" = 0 ]

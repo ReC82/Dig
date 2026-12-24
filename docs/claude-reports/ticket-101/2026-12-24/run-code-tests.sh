@@ -6,6 +6,11 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=$(cd "${1:?dossier du code préparé}" && pwd)
+# Contrôle explicite (24/12) : le dossier temporaire et le code testé doivent être inscriptibles par l'utilisateur
+# qui lance les tests (mktemp, __pycache__ d'import). L'installateur fournit une zone de test privée à cet effet.
+for d in "${TMPDIR:-/tmp}" "$SRC"; do
+  [ -w "$d" ] && [ -x "$d" ] || { echo "Zone de test non inscriptible par $(id -un) : $d"; exit 1; }
+done
 W=$(mktemp -d "${TMPDIR:-/tmp}/dig-session-101-codetests-XXXXXX")
 trap 'rm -rf "$W"' EXIT
 python3 -m py_compile "$SRC/lqorch.py"

@@ -1,6 +1,9 @@
+# test-install.sh — 2026-12-24T16:35:40Z — code installateur corrigé 24/12 (préparation root privée + zone de test séparée)
 1. check (lecture seule)
   OK   check : prêt
   OK   check : rien modifié
+  OK   check : préparation 700 et zone de test séparée 700 annoncées
+  OK   check : préparation et zone de test supprimées
 2. installation complète (session vivante qui se termine, ligne orpheline, labels partiels)
   OK   code de sortie 0
   OK   empreintes finales
@@ -15,7 +18,7 @@
   OK   revue : livré inclus, SHA non servi exclu, DONE exclu
   OK   revue : rien appliqué (aucun label de ticket, statut inchangé)
   OK   ancien inventaire 05/12 jamais proposé
-  OK   dossier de préparation supprimé
+  OK   dossier de préparation et zone de test supprimés
 3. relance : déjà installé
   OK   déjà installé, aucun redémarrage de plus
 4. retour arrière
@@ -34,18 +37,23 @@
   OK   rien écrasé (ajout concurrent conservé), mode RUNNING
 10. panne « fail » à l'étape write-session_prompt.md
   OK   fail@write-session_prompt.md : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   fail@write-session_prompt.md : préparation et zone de test supprimées
   OK   fail@write-session_prompt.md : aucun fichier temporaire laissé dans opt
 10. panne « term » à l'étape write-lqorch.py
   OK   term@write-lqorch.py : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   term@write-lqorch.py : préparation et zone de test supprimées
   OK   term@write-lqorch.py : aucun fichier temporaire laissé dans opt
 10. panne « fail » à l'étape restart
   OK   fail@restart : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   fail@restart : préparation et zone de test supprimées
   OK   fail@restart : aucun fichier temporaire laissé dans opt
 10. panne « term » à l'étape verify
   OK   term@verify : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   term@verify : préparation et zone de test supprimées
   OK   term@verify : aucun fichier temporaire laissé dans opt
 10. panne « term » à l'étape paused
   OK   term@paused : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   term@paused : préparation et zone de test supprimées
   OK   term@paused : aucun fichier temporaire laissé dans opt
   OK   term@paused : aucun redémarrage
 11. superviseur en panne avec le nouveau code
@@ -57,6 +65,45 @@
   OK   installé quand même, avertissement labels
 14. service arrêté avant
   OK   installé sans redémarrage
+15. préparation altérée après les tests (entre l'étape 2 et l'écriture)
+  OK   rien écrit (empreinte de la préparation contrôlée avant l'écriture), mode RUNNING
+16. TMPDIR invalide pendant check
+  OK   check refusé proprement si TMPDIR invalide, rien modifié
 
-Banc d'essai : 41 OK, 0 échec(s).
+Banc d'essai : 50 OK, 0 échec(s).
 (code de sortie 0)
+
+# test-install-uid.sh (même UID, sans root ; UID distincts réels = job CI digorch-installer-uid)
+Mode : même UID (structure seulement)
+1. Préparation root privée
+  OK   préparation en 700, propriétaire = ubuntu
+  OK   check_stage accepte la préparation exacte
+  SKIP lecture/écriture de la préparation par un autre UID (root requis)
+  SKIP (idem écriture)
+2. Ancien modèle (chmod a+rX + TMPDIR = préparation) : la panne du 24/12 16:04 est reproduite
+  SKIP ancien modèle (root requis pour reproduire)
+  SKIP (idem garde run-code-tests.sh)
+3. Zone de test séparée pour l'utilisateur de test
+  OK   zone de test distincte de la préparation
+  OK   zone de test en 700, propriétaire = ubuntu
+  OK   copies en 600 appartenant à ubuntu, empreintes identiques
+  OK   aucun droit pour les autres (find -perm /077 vide), aucun lien symbolique
+  SKIP tiers nobody (root + utilisateur nobody requis)
+4. Tests lancés en ubuntu dans la zone de test (mêmes opérations que run-code-tests.sh)
+       OK identité ubuntu
+       OK mktemp dans TMPDIR
+       OK py_compile (__pycache__ inscriptible)
+       OK import du code copié
+       OK lecture instance.env copié
+  OK   tests en zone de test : code 0
+  OK   mktemp + __pycache__ + import + instance.env réussis
+  OK   préparation intacte après les tests (check_stage : 3 fichiers, empreintes, 700)
+5. Contrôle d'empreinte avant écriture
+  OK   préparation altérée → check_stage refuse
+  OK   préparation devenue 755 → check_stage refuse
+  OK   entrée en trop dans la préparation → check_stage refuse
+6. Nettoyage
+  OK   zone de test et préparation supprimées
+  OK   aucun reste dig-session-101-* hors dossier du banc
+
+Régression UID : 14 OK, 0 échec(s), 5 non applicable(s) — UID distincts non testés : lancer en root.
