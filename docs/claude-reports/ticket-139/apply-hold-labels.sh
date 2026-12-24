@@ -1,4 +1,8 @@
 #!/bin/sh
+# REMPLACÉ le 24/12/2026 (#101) par docs/claude-reports/ticket-101/2026-12-24/digorch-install.sh, qui installe
+# #101 + #139 + #154 en une seule fois avec un vrai retour arrière. Ce script ne doit plus être lancé.
+echo "Script remplacé : utiliser docs/claude-reports/ticket-101/2026-12-24/digorch-install.sh (voir son README)." >&2
+exit 2
 # #139 — règle du propriétaire du 21/12/2026 : le label « backlog:concept » met un ticket de côté
 # (SUSPENDED) dans DIGORCH, quels que soient ses autres labels. À lancer PAR LE PROPRIÉTAIRE :
 #   sudo sh docs/claude-reports/ticket-139/apply-hold-labels.sh

@@ -1,0 +1,62 @@
+1. check (lecture seule)
+  OK   check : prêt
+  OK   check : rien modifié
+2. installation complète (session vivante qui se termine, ligne orpheline, labels partiels)
+  OK   code de sortie 0
+  OK   empreintes finales
+  OK   modes d'origine conservés (755/644/640)
+  OK   a attendu la session vivante, ignoré l'orpheline
+  OK   UN seul redémarrage
+  OK   nouveau code vérifié après redémarrage
+  OK   mode remis à RUNNING
+  OK   sauvegarde : empreintes, stat, state.db, mode d'avant
+  OK   labels : seuls les manquants créés, jamais --force
+  OK   revue de file recalculée en SIMULATION
+  OK   revue : livré inclus, SHA non servi exclu, DONE exclu
+  OK   revue : rien appliqué (aucun label de ticket, statut inchangé)
+  OK   ancien inventaire 05/12 jamais proposé
+  OK   dossier de préparation supprimé
+3. relance : déjà installé
+  OK   déjà installé, aucun redémarrage de plus
+4. retour arrière
+  OK   rollback : empreintes d'origine, modes, mode RUNNING
+  OK   rollback : 1 redémarrage
+  OK   rollback relancé : rien à faire
+5. empreinte inattendue (configuration concurrente)
+  OK   refus code 3, rien touché, pas de pause, pas de sauvegarde
+6. #139 seul déjà appliqué par l'ancien script
+  OK   refus explicite « #139 seul », rien touché
+7. session qui ne finit pas : délai dépassé
+  OK   abandon propre : rien écrit, mode RUNNING, pas de redémarrage
+8. mode d'avant PAUSED conservé
+  OK   installé, reste PAUSED
+9. modification concurrente pendant l'attente
+  OK   rien écrasé (ajout concurrent conservé), mode RUNNING
+10. panne « fail » à l'étape write-session_prompt.md
+  OK   fail@write-session_prompt.md : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   fail@write-session_prompt.md : aucun fichier temporaire laissé dans opt
+10. panne « term » à l'étape write-lqorch.py
+  OK   term@write-lqorch.py : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   term@write-lqorch.py : aucun fichier temporaire laissé dans opt
+10. panne « fail » à l'étape restart
+  OK   fail@restart : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   fail@restart : aucun fichier temporaire laissé dans opt
+10. panne « term » à l'étape verify
+  OK   term@verify : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   term@verify : aucun fichier temporaire laissé dans opt
+10. panne « term » à l'étape paused
+  OK   term@paused : retour arrière, empreintes et modes d'origine, mode RUNNING
+  OK   term@paused : aucun fichier temporaire laissé dans opt
+  OK   term@paused : aucun redémarrage
+11. superviseur en panne avec le nouveau code
+  OK   retour arrière + redémarrage sur l'ancien code, service actif
+12. garde anti-interblocage
+  OK   refus depuis le service dig-orch (session Claude)
+  OK   refus si CLAUDECODE
+13. GitHub indisponible
+  OK   installé quand même, avertissement labels
+14. service arrêté avant
+  OK   installé sans redémarrage
+
+Banc d'essai : 41 OK, 0 échec(s).
+(code de sortie 0)

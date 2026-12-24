@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# REMPLACÉ le 24/12/2026 (#101) par docs/claude-reports/ticket-101/2026-12-24/digorch-install.sh, qui installe
+# #101 + #139 + #154 en une seule fois avec un vrai retour arrière. Ce script ne doit plus être lancé.
+echo "Script remplacé : utiliser docs/claude-reports/ticket-101/2026-12-24/digorch-install.sh (voir son README)." >&2
+exit 2
 # Retour arrière du correctif #101 : sudo bash rollback.sh <dossier de sauvegarde créé par apply.sh>
 # Restaure lqorch.py, session_prompt.md et instance.env. La base d'état N'EST PAS restaurée : les
 # colonnes ajoutées (delivery, deployed_sha…) sont simplement ignorées par l'ancien code.

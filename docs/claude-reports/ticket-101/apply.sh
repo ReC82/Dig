@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# REMPLACÉ le 24/12/2026 (#101) par docs/claude-reports/ticket-101/2026-12-24/digorch-install.sh, qui installe
+# #101 + #139 + #154 en une seule fois avec un vrai retour arrière. Ce script ne doit plus être lancé.
+echo "Script remplacé : utiliser docs/claude-reports/ticket-101/2026-12-24/digorch-install.sh (voir son README)." >&2
+exit 2
 # Installe le correctif DIGORCH #101 dans /opt/dig-orch. À lancer PAR LE PROPRIÉTAIRE :
 #   sudo bash apply.sh            (attend la fin de la session Claude en cours, 2 h 10 au plus)
 # Étapes : contrôle des empreintes → sauvegarde (code, config, base d'état) → tests hors ligne →
