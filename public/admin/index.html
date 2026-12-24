@@ -3642,6 +3642,17 @@
       </div>
     </details>
 
+    <!-- Points « nouveau » (#164) : sous-section d'Actualités, pas de nouveau menu (#162) -->
+    <details class="overview-card" id="discover-card">
+      <summary>🔴 Points « nouveau » sur les fonctionnalités jamais consultées</summary>
+      <p class="muted" style="font-size:0.8rem">Un point rouge marque, pour chaque joueur inscrit, une fonctionnalité <strong>publique</strong> qu'il n'a pas encore ouverte (et ses menus parents). Il disparaît à la première visite, sur tous ses appareils. Jamais pour une fonction fermée, en test ou pilote. « Preuve » = déjà utilisée avant le suivi (village fondé, don, échange…).</p>
+      <label class="adm-check"><input type="checkbox" id="disc-enabled"> <span>Points « nouveau » activés</span></label>
+      <div style="overflow-x:auto"><table><thead><tr><th>Actif</th><th>Fonctionnalité</th><th>Depuis</th><th>Palier (blocs)</th><th>Vue (visite)</th><th>Vue (preuve)</th></tr></thead><tbody id="disc-rows"></tbody></table></div>
+      <p id="disc-players" class="muted" style="font-size:0.8rem"></p>
+      <div class="form-actions"><button class="btn" id="btn-disc-save" type="button">Enregistrer</button></div>
+      <p id="disc-msg" class="hidden"></p>
+    </details>
+
     <details class="overview-card">
       <summary>Journal des actualités (40 dernières actions)</summary>
       <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Annonce</th><th>Action</th><th>Détails</th></tr></thead><tbody id="news-log"></tbody></table></div>

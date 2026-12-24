@@ -75,6 +75,18 @@ privée, pas un drapeau OFF), l'entrée du changelog déclare `replacesSoon`. Un
 tard depuis le panel : « ✅ Livré → Nouveautés » ou « Archiver » sur l'annonce Bientôt. Jamais une
 fonctionnalité déjà active dans Bientôt.
 
+## Points « nouveau » et liens directs (#164, GO du propriétaire du 24/12/2026)
+
+- `link` accepte aussi les sous-écrans de Collection : `inventory`, `monuments`, `eggs` (Objets spéciaux), `creatures`
+  (Diglings / bestiaire), `trades` (Échanges). Le bouton « Voir … » du récapitulatif et du fil y mène directement.
+- Le récapitulatif « Quoi de neuf ? » met **à la une** la première nouveauté `major`/`critical` qui a une `image` (grande
+  vignette + bouton direct) : une nouveauté importante d'un thème illustré gagne à déclarer son `image`.
+- Une **nouvelle zone du jeu** (écran, onglet, bâtiment) réellement ouverte à tous reçoit aussi son point rouge « jamais
+  consulté » : ajouter sa clé à `FEATURES` (`server/discovery.js` : palier de blocs, porte = accès PUBLIC, preuve en base
+  facultative) et son chemin à `NODES` (`public/js/discover.js`), avec `data-disc-node` sur chaque menu parent et
+  `DigDiscover.visit('<feuille>')` quand la destination est affichée. Jamais pour une fonction fermée, en test, pilote ou
+  admin ; désactivable par fonctionnalité dans 📰 Actualités → 🔴 Points « nouveau ».
+
 Corriger une entrée = modifier son fichier (le texte publié est mis à jour, l'état « lu » des
 joueurs est conservé). Retirer une annonce erronée = « Dépublier » dans le panel (📰 Actualités).
 

@@ -282,6 +282,7 @@ const DigCompanies = (() => {
     if (_entry) return;
     _entry = document.createElement('button');
     _entry.id = 'btn-companies'; _entry.type = 'button'; _entry.hidden = true;
+    _entry.dataset.discNode = 'season:duo';   // point « nouveau » (#164)
     _entry.setAttribute('aria-haspopup', 'dialog'); _entry.setAttribute('aria-controls', 'companies-modal');
     _entry.innerHTML = '<span aria-hidden="true">👥</span><span class="co-entry-label"></span><span class="co-dot" hidden></span>';
     _entry.addEventListener('click', e => { e.stopPropagation(); openModal(); });
@@ -321,6 +322,7 @@ const DigCompanies = (() => {
     if (_modal.hidden) ui.rulesOpen = false;   // « Règles détaillées » repliées à chaque ouverture
     _modal.hidden = false;
     render();
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('season:duo');   // #164 : destination consultée
     const c = _modal.querySelector('.co-close'); if (c) c.focus();
     _schedule();
   }

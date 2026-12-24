@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/creatures.css">
   <link rel="stylesheet" href="css/trades.css">
   <link rel="stylesheet" href="css/digCard.css">
+  <link rel="stylesheet" href="css/discover.css">
 </head>
 <body>
   <div id="app">
@@ -205,9 +206,9 @@
         <button type="button" class="coll-tab" role="tab" id="coll-tab-events" data-coll-tab="events" aria-controls="coll-panel-events" aria-selected="false" tabindex="-1"><span data-i18n="collection.tab_events" data-ui-lead="evenements">🎉 Événements</span></button>
         <button type="button" class="coll-tab" role="tab" id="coll-tab-relics" data-coll-tab="relics" aria-controls="coll-panel-relics" aria-selected="false" tabindex="-1"><span data-i18n="collection.tab_relics" data-ui-lead="reliques">✨ Reliques</span></button>
         <!-- #132 : inventaire permanent (+ monuments), affiché seulement si le serveur l'ouvre à ce compte -->
-        <button type="button" class="coll-tab" role="tab" id="coll-tab-inventory" data-coll-tab="inventory" aria-controls="coll-panel-inventory" aria-selected="false" tabindex="-1" hidden><span data-i18n="collection.tab_inventory">🎒 Inventaire</span></button>
+        <button type="button" class="coll-tab" role="tab" id="coll-tab-inventory" data-coll-tab="inventory" data-disc-node="coll:inventory" aria-controls="coll-panel-inventory" aria-selected="false" tabindex="-1" hidden><span data-i18n="collection.tab_inventory">🎒 Inventaire</span></button>
         <!-- #93 (17/12) : échanges de souvenirs entre joueurs, affiché seulement si le serveur l'ouvre à ce compte -->
-        <button type="button" class="coll-tab" role="tab" id="coll-tab-trades" data-coll-tab="trades" aria-controls="coll-panel-trades" aria-selected="false" tabindex="-1" hidden><span data-i18n="collection.tab_trades">🔄 Échanges</span><span class="trd-dot" id="trades-dot" hidden aria-hidden="true"></span></button>
+        <button type="button" class="coll-tab" role="tab" id="coll-tab-trades" data-coll-tab="trades" data-disc-node="coll:trades" aria-controls="coll-panel-trades" aria-selected="false" tabindex="-1" hidden><span data-i18n="collection.tab_trades">🔄 Échanges</span><span class="trd-dot" id="trades-dot" hidden aria-hidden="true"></span></button>
       </div>
       <!-- Semaine : collection de la semaine compacte (#39), archives hebdomadaires repliées, lien vers les badges -->
       <div class="coll-panel" id="coll-panel-week" role="tabpanel" aria-labelledby="coll-tab-week">
@@ -276,7 +277,7 @@
 
       <button class="nav-btn" data-view="collection"
         data-i18n-aria="nav.collection_aria" aria-label="Collection">
-        <span class="nav-icon-wrap">
+        <span class="nav-icon-wrap" data-disc-node="nav:collection">
           <span class="nav-icon" data-ui-icon="collection">📦</span>
           <span class="nav-badge" id="badge-collection" hidden></span>
         </span>
@@ -296,7 +297,7 @@
 
       <button class="nav-btn" data-view="season"
         data-i18n-aria="season.title" aria-label="Saison">
-        <span class="nav-icon-wrap">
+        <span class="nav-icon-wrap" data-disc-node="nav:season">
           <span class="nav-icon" data-ui-icon="saison">🏆</span>
           <span class="nav-badge" id="badge-season" hidden></span>
         </span>
@@ -305,7 +306,7 @@
 
       <!-- Mon village (#136) : affiché seulement si le serveur l'ouvre à ce compte (village.js) -->
       <button class="nav-btn" data-view="village" aria-label="Mon village" hidden>
-        <span class="nav-icon-wrap">
+        <span class="nav-icon-wrap" data-disc-node="nav:village">
           <span class="nav-icon">🏡</span>
         </span>
         <span class="nav-label">Village</span>
@@ -568,6 +569,7 @@
   <script src="js/runes.js"></script>
   <script src="js/bombs.js"></script>
   <script src="js/trades.js"></script>
+  <script src="js/discover.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/blockTrace.js"></script>
   <script src="js/hudSheets.js"></script>

@@ -12850,6 +12850,39 @@ document.getElementById('btn-nw-schedule')?.addEventListener('click', async () =
   if (it && await nwAction(it.id, 'publish', `Publication programmée le ${nwDate(at)}.`, { at })) { _nwSnap = null; document.getElementById('news-dialog').close(); }
 });
 
+// ── Points « nouveau » (#164) ─────────────────────────────────────────────────────
+function renderDiscover(d) {
+  const tb = document.getElementById('disc-rows');
+  if (!tb || !d) return;
+  if (!admZoneDirty(document.getElementById('discover-card'))) document.getElementById('disc-enabled').checked = !!d.settings.enabled;
+  tb.textContent = '';
+  for (const f of d.features) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    const box = document.createElement('input');
+    box.type = 'checkbox'; box.dataset.discKey = f.key; box.checked = f.active;
+    box.setAttribute('aria-label', `Point actif : ${f.label}`);
+    td.appendChild(box); tr.appendChild(td);
+    [f.label, f.since, f.minBlocks, f.visits, f.evidence].forEach(x => addCell(tr, x));
+    tb.appendChild(tr);
+  }
+  document.getElementById('disc-players').textContent = `${d.players} compte(s) suivi(s) depuis la mise en service.`;
+}
+async function loadDiscover() {
+  const { ok, data } = await api('GET', '/api/admin/discover');
+  if (ok) renderDiscover(data);
+}
+admZone(document.getElementById('discover-card'));
+document.getElementById('discover-card')?.addEventListener('toggle', e => { if (e.currentTarget.open) loadDiscover(); });
+document.getElementById('btn-disc-save')?.addEventListener('click', async () => {
+  const off = [...document.querySelectorAll('#disc-rows input[data-disc-key]')].filter(b => !b.checked).map(b => b.dataset.discKey);
+  const { ok, data } = await api('PUT', '/api/admin/discover', { enabled: document.getElementById('disc-enabled').checked, off });
+  if (!ok) return nwMessage('disc-msg', data.error ?? 'Réglages refusés.', true);
+  admZoneClean(document.getElementById('discover-card'));
+  nwMessage('disc-msg', 'Réglages enregistrés.');
+  renderDiscover(data);
+});
+
 admZone(document.getElementById('news-settings-card'));
 document.getElementById('btn-news-settings')?.addEventListener('click', async () => {
   const { ok, data } = await api('PUT', '/api/admin/news/settings', {

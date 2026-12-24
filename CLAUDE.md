@@ -25,6 +25,10 @@ Aucun appel d'IA externe pour rédiger ces entrées au déploiement.
 Contrôle : `node scripts/check-player-changelog.js` (CI). Dans le rapport du ticket, cite les
 entrées de changelog ajoutées (ou la raison de leur absence).
 
+**Points « nouveau » (#164)** : une nouvelle zone du jeu réellement ouverte à tous (écran, onglet, bâtiment) reçoit son point
+rouge « jamais consulté » — clé dans `FEATURES` (`server/discovery.js`) + chemin dans `NODES` (`public/js/discover.js`),
+détails dans `server/content/changelog/README.md`. Jamais pour une fonction fermée, en test, pilote ou admin.
+
 ## CI GitHub Actions dans chaque rapport (#111, demande du propriétaire du 06/12/2026)
 
 Un `npm test` local vert ne prouve pas que GitHub Actions est vert (le runner n'a pas

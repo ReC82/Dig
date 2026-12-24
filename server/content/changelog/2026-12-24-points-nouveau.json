@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-24-points-nouveau",
+  "ticket": 164,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔴",
+  "link": "news",
+  "audience": "registered",
+  "titles": {
+    "fr": "Un point rouge te montre ce que tu n'as pas encore découvert",
+    "en": "A red dot shows you what you haven't discovered yet",
+    "nl": "Een rode stip toont wat je nog niet ontdekt hebt",
+    "es": "Un punto rojo te muestra lo que aún no has descubierto"
+  },
+  "summaries": {
+    "fr": "Village, monuments, œufs, échanges… Un petit point rouge marque chaque endroit du jeu que tu n'as pas encore ouvert, jusqu'à ta visite, sur tous tes appareils. Le récapitulatif des nouveautés est aussi illustré, avec un bouton direct.",
+    "en": "Village, monuments, eggs, trades… A small red dot marks every place in the game you haven't opened yet, until you visit it, on all your devices. The news recap is now illustrated too, with a direct button.",
+    "nl": "Dorp, monumenten, eieren, ruilingen… Een kleine rode stip markeert elke plek in het spel die je nog niet geopend hebt, tot je er bent geweest, op al je toestellen. Het overzicht van de nieuwigheden heeft nu ook afbeeldingen en een directe knop.",
+    "es": "Aldea, monumentos, huevos, intercambios… Un pequeño punto rojo marca cada lugar del juego que aún no has abierto, hasta que lo visites, en todos tus dispositivos. El resumen de novedades ahora también tiene imágenes y un botón directo."
+  }
+}

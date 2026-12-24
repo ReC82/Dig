@@ -6450,6 +6450,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "news.disc_new_aria": {
+   "text": "Nuovo: non ancora scoperto",
+   "src": "0c37ed5a386f",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #164, relu)",
+   "at": "2026-12-24T21:44:55.451Z"
+  },
   "news.discord": {
    "text": "💬 Unisciti al Discord",
    "src": "df8499b090fe",
@@ -6593,6 +6600,13 @@
    "by": "claude-opus-5-5 (session #102, relu)",
    "at": "2026-12-05T20:38:56.136Z"
   },
+  "news.wn_also": {
+   "text": "Anche nuovo ({n})",
+   "src": "ab8ff98fae25",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #164, relu)",
+   "at": "2026-12-24T21:44:55.451Z"
+  },
   "news.wn_close": {
    "text": "Chiudi (leggi più tardi)",
    "src": "1dfebe809be4",
@@ -6711,6 +6725,13 @@
    "by": "claude-opus-5-5 (session #102, relu)",
    "at": "2026-12-05T20:38:56.136Z"
   },
+  "news.wn_open_creatures": {
+   "text": "Vai al bestiario",
+   "src": "5b3cdcc5abbc",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #164, relu)",
+   "at": "2026-12-24T21:44:55.451Z"
+  },
   "news.wn_open_daily": {
    "text": "Vai a Missioni",
    "src": "95762dcae647",
@@ -6725,12 +6746,33 @@
    "by": "claude-opus-5-5 (session #102, relu)",
    "at": "2026-12-05T20:38:56.136Z"
   },
+  "news.wn_open_eggs": {
+   "text": "Vai ai miei oggetti speciali",
+   "src": "7e7c3604ddc9",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #164, relu)",
+   "at": "2026-12-24T21:44:55.451Z"
+  },
   "news.wn_open_help": {
    "text": "Vai ad Aiuto",
    "src": "30e985c19473",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #102, relu)",
    "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_inventory": {
+   "text": "Vai al mio inventario",
+   "src": "3e8375f4ccb0",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #164, relu)",
+   "at": "2026-12-24T21:44:55.451Z"
+  },
+  "news.wn_open_monuments": {
+   "text": "Vai ai monumenti",
+   "src": "b2bbc216c3d3",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #164, relu)",
+   "at": "2026-12-24T21:44:55.451Z"
   },
   "news.wn_open_news": {
    "text": "Vai alla campanella",
@@ -6766,6 +6808,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #102, relu)",
    "at": "2026-12-05T20:38:56.136Z"
+  },
+  "news.wn_open_trades": {
+   "text": "Vai agli scambi",
+   "src": "dfec154dc759",
+   "origin": "ai",
+   "by": "claude-opus-5-5 (session #164, relu)",
+   "at": "2026-12-24T21:44:55.451Z"
   },
   "news.wn_open_upgrades": {
    "text": "Vai a Potenziamenti",

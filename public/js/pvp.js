@@ -319,6 +319,7 @@ const DigPvp = (() => {
     if (_entry) return;
     _entry = document.createElement('button');
     _entry.id = 'btn-pvp'; _entry.type = 'button'; _entry.hidden = true;
+    _entry.dataset.discNode = 'dig:pvp';   // point « nouveau » (#164)
     _entry.setAttribute('aria-haspopup', 'dialog'); _entry.setAttribute('aria-controls', 'pvp-modal');
     _entry.innerHTML = '<span aria-hidden="true">⚔️</span><span class="pvp-entry-label"></span><span class="pvp-dot" hidden></span>';
     _entry.addEventListener('click', e => { e.stopPropagation(); openModal(); });
@@ -346,6 +347,7 @@ const DigPvp = (() => {
     _ensureDom();
     _modal.hidden = false;
     _dot(false);
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('dig:pvp');   // #164 : destination consultée
     if (arena) _renderArena(); else render();
     refresh();
     const c = _modal.querySelector('.pvp-close'); if (c) c.focus();
@@ -743,6 +745,8 @@ const DigPvp = (() => {
   window.addEventListener('pagehide', () => { if (arena && arena.phase === 'play') _save(); });
   try { I18n.onLangChange(() => { if (enabled) { _renderEntry(); render(); } }); } catch (_) {}
 
-  return { init, onAccount, refresh, openModal, closeModal, tr, replay, _txt: TXT, get enabled() { return enabled; } };
+  return { init, onAccount, refresh, openModal, closeModal, tr, replay, _txt: TXT, get enabled() { return enabled; },
+    /** Duel en cours ou fenêtre des duels ouverte (#164 : aucune fenêtre « Quoi de neuf ? » par-dessus). */
+    get busy() { return !!arena || !!(_modal && !_modal.hidden); } };
 })();
 if (typeof module !== 'undefined') module.exports = DigPvp;
