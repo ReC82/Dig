@@ -3855,6 +3855,8 @@ monthlyEvents.init();            // événements mensuels : objets exclusifs, so
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importPrepared();
 // « Pourquoi cet objet ? » préparés (server/content/event-lore) : seulement pour les objets sans explication (#86)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importLore();
+// Illustrations IA préparées hors ligne (art/events, #165) : rangées dans la FICHE des objets sans image, jamais publiées ici
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importPreparedImages();
 // Décisions écrites du propriétaire (planification de novembre et Noël 2026), une seule fois, mêmes contrôles que « Planifier »
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_EVENT_DECISIONS !== '0') monthlyEvents.applyOwnerDecisions();
 // Souvenirs PROPOSÉS préparés (server/content/event-proposals) : jamais publiés ni tirés, après les décisions (#56-K)

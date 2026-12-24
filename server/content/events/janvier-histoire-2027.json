@@ -1,0 +1,767 @@
+{
+  "id": "janvier_histoire_2027",
+  "icon": "⏳",
+  "audience": "public",
+  "testers": [],
+  "startsAt": "2027-01-01T00:01",
+  "endsAt": "2027-02-01T00:00",
+  "itemTarget": 31,
+  "names": {
+    "fr": "Janvier, la mine remonte le temps",
+    "en": "January: The Mine Travels Back in Time",
+    "nl": "Januari: de mijn reist terug in de tijd",
+    "es": "Enero: la mina viaja en el tiempo"
+  },
+  "taglines": {
+    "fr": "Tout le mois de janvier, la mine fait remonter des souvenirs de l'Histoire : un objet inspiré de chaque jour du calendrier, tous à trouver pendant le mois entier.",
+    "en": "All January long, the mine digs up souvenirs from history: one object inspired by each day of the calendar, all to be found throughout the whole month.",
+    "nl": "De hele maand januari brengt de mijn souvenirs uit de geschiedenis naar boven: één voorwerp per kalenderdag, allemaal de hele maand te vinden.",
+    "es": "Durante todo enero, la mina desentierra recuerdos de la historia: un objeto inspirado en cada día del calendario, todos para encontrar durante el mes entero."
+  },
+  "items": [
+    {
+      "id": "jan27_01_euro_tout_neuf",
+      "icon": "💶",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-01",
+      "inspiration": "2002 : entrée en circulation des billets et pièces en euro, dont en Belgique (1er janvier).",
+      "names": {
+        "fr": "L'euro tout neuf",
+        "en": "The Brand-New Euro",
+        "nl": "De gloednieuwe euro",
+        "es": "El euro recién estrenado"
+      },
+      "descs": {
+        "fr": "Tombé d'un porte-monnaie le tout premier jour. Il brille encore : visiblement, personne n'a jamais osé le dépenser à la boutique de la mine.",
+        "en": "Dropped from a purse on the very first day. It still shines: clearly nobody ever dared to spend it at the mine shop.",
+        "nl": "Op de allereerste dag uit een portemonnee gevallen. Hij glimt nog steeds: blijkbaar durfde niemand hem ooit uit te geven in de mijnwinkel.",
+        "es": "Se cayó de un monedero el primerísimo día. Todavía brilla: está claro que nadie se atrevió a gastarlo en la tienda de la mina."
+      },
+      "brief": "A single shiny brand-new bimetallic coin, silver outer ring and golden centre, generic embossed pattern with no text, no face and no national symbol, lying on a crumb of dark soil."
+    },
+    {
+      "id": "jan27_02_poussiere_comete",
+      "icon": "🌠",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-02",
+      "inspiration": "2004 : la sonde Stardust passe au plus près de la comète Wild 2 et capture sa poussière (2 janvier).",
+      "names": {
+        "fr": "Le flacon de poussière de comète",
+        "en": "The Vial of Comet Dust",
+        "nl": "Het flesje komeetstof",
+        "es": "El frasco de polvo de cometa"
+      },
+      "descs": {
+        "fr": "Une sonde a parcouru des centaines de millions de kilomètres pour en ramasser une pincée. Les mineurs de DIG en balaient trois seaux par jour sans faire d'histoires.",
+        "en": "A probe travelled hundreds of millions of kilometres to collect a pinch of it. DIG miners sweep up three buckets a day without making a fuss.",
+        "nl": "Een sonde reisde honderden miljoenen kilometers om er een snufje van te verzamelen. De mijnwerkers van DIG vegen er elke dag drie emmers van op, zonder gezeur.",
+        "es": "Una sonda recorrió cientos de millones de kilómetros para recoger una pizca. Los mineros de DIG barren tres cubos al día sin quejarse."
+      },
+      "brief": "A small corked glass vial filled with glittering bluish comet dust, a tiny translucent pale-blue block of aerogel lying next to it."
+    },
+    {
+      "id": "jan27_03_paille_secours",
+      "icon": "🥤",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-03",
+      "inspiration": "1888 : Marvin C. Stone obtient le brevet de la paille artificielle en papier (3 janvier).",
+      "names": {
+        "fr": "La paille de secours",
+        "en": "The Emergency Straw",
+        "nl": "Het reserverietje",
+        "es": "La pajita de emergencia"
+      },
+      "descs": {
+        "fr": "Inventée pour boire sans goût de paille. Au fond de la mine, elle sert surtout à siroter la soupe sans lâcher la pioche.",
+        "en": "Invented so drinks wouldn't taste of hay. Down the mine, it's mostly used to sip soup without letting go of the pickaxe.",
+        "nl": "Uitgevonden zodat drankjes niet naar stro smaken. Diep in de mijn dient het vooral om soep te slurpen zonder de houweel los te laten.",
+        "es": "Inventada para beber sin sabor a paja. En el fondo de la mina sirve sobre todo para sorber la sopa sin soltar el pico."
+      },
+      "brief": "A single old-fashioned paper drinking straw made of rolled cream paper with a thin spiral seam, slightly bent, leaning against a small dented tin mug."
+    },
+    {
+      "id": "jan27_04_tablette_six_points",
+      "icon": "🖐️",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-04",
+      "inspiration": "1809 : naissance de Louis Braille à Coupvray (4 janvier).",
+      "names": {
+        "fr": "La tablette à six points",
+        "en": "The Six-Dot Tablet",
+        "nl": "Het zespuntenplankje",
+        "es": "La tablilla de seis puntos"
+      },
+      "descs": {
+        "fr": "Lire du bout des doigts : dans une galerie où la lampe vient de s'éteindre, c'est franchement pratique.",
+        "en": "Reading with your fingertips: in a tunnel where your lamp has just gone out, that's really handy.",
+        "nl": "Lezen met je vingertoppen: in een gang waar je lamp net uitviel, is dat best handig.",
+        "es": "Leer con la punta de los dedos: en una galería donde la lámpara se acaba de apagar, es de lo más práctico."
+      },
+      "brief": "A small wooden writing tablet with a metal slate frame and a pointed stylus, a thick cream paper sheet with rows of raised embossed dots, no letters or text."
+    },
+    {
+      "id": "jan27_05_rivet_pont_dore",
+      "icon": "🌉",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-05",
+      "inspiration": "1933 : début de la construction du Golden Gate Bridge (5 janvier).",
+      "names": {
+        "fr": "Le rivet du pont doré",
+        "en": "The Golden Bridge Rivet",
+        "nl": "De klinknagel van de gouden brug",
+        "es": "El remache del puente dorado"
+      },
+      "descs": {
+        "fr": "Il en a fallu énormément pour tenir le pont. Celui-ci s'est échappé, et personne n'a encore remarqué qu'il manque.",
+        "en": "It took an enormous number of them to hold the bridge together. This one escaped, and nobody has noticed it's missing yet.",
+        "nl": "Er waren er ontzettend veel nodig om de brug overeind te houden. Deze is ontsnapt, en niemand heeft nog gemerkt dat hij ontbreekt.",
+        "es": "Hicieron falta muchísimos para sostener el puente. Este se escapó y nadie se ha dado cuenta todavía de que falta."
+      },
+      "brief": "A small square fragment of riveted steel girder plate painted bright red-orange, with one large industrial rivet half pulled out of its hole showing its short cylindrical shank, chipped paint and a few flakes of rust."
+    },
+    {
+      "id": "jan27_06_puzzle_continents",
+      "icon": "🧩",
+      "rarity": "epique",
+      "chancePct": 0.05,
+      "minDepth": 10,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-06",
+      "inspiration": "1912 : Alfred Wegener présente pour la première fois la dérive des continents (6 janvier).",
+      "names": {
+        "fr": "Le puzzle des continents",
+        "en": "The Continents Puzzle",
+        "nl": "De continentenpuzzel",
+        "es": "El rompecabezas de los continentes"
+      },
+      "descs": {
+        "fr": "Les pièces s'emboîtent presque. Les savants ont mis des décennies à l'admettre ; les mineurs, eux, cherchent toujours la pièce manquante sous le bloc suivant.",
+        "en": "The pieces almost fit. Scientists took decades to accept it; the miners are still looking for the missing piece under the next block.",
+        "nl": "De stukken passen bijna in elkaar. Geleerden hadden er decennia voor nodig om het te aanvaarden; de mijnwerkers zoeken het ontbrekende stuk nog onder het volgende blok.",
+        "es": "Las piezas casi encajan. A los científicos les costó décadas admitirlo; los mineros siguen buscando la pieza que falta bajo el siguiente bloque."
+      },
+      "brief": "A few chunky jigsaw puzzle pieces carved from layered stone, each shaped like a rough continent, two of them almost fitting together."
+    },
+    {
+      "id": "jan27_07_billes_galilee",
+      "icon": "🔭",
+      "rarity": "rare",
+      "chancePct": 0.08,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-07",
+      "inspiration": "1610 : Galilée observe pour la première fois les lunes de Jupiter (7 janvier).",
+      "names": {
+        "fr": "Les quatre billes de Galilée",
+        "en": "Galileo's Four Marbles",
+        "nl": "De vier knikkers van Galilei",
+        "es": "Las cuatro canicas de Galileo"
+      },
+      "descs": {
+        "fr": "Galilée y voyait des lunes autour de Jupiter. Les mineurs y voient surtout quatre billes parfaites pour une partie pendant la pause.",
+        "en": "Galileo saw moons around Jupiter. The miners mostly see four perfect marbles for a game during the break.",
+        "nl": "Galilei zag er manen rond Jupiter in. De mijnwerkers zien vooral vier perfecte knikkers voor een spelletje tijdens de pauze.",
+        "es": "Galileo veía lunas alrededor de Júpiter. Los mineros ven sobre todo cuatro canicas perfectas para una partida en el descanso."
+      },
+      "brief": "A small antique brass telescope lying beside four tiny glass marbles of different colours (orange, cream, brown and grey) arranged in a neat line."
+    },
+    {
+      "id": "jan27_08_carte_perforee",
+      "icon": "🗂️",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-08",
+      "inspiration": "1889 : brevet d'Herman Hollerith pour compiler des statistiques avec des cartes perforées (8 janvier).",
+      "names": {
+        "fr": "La carte perforée du recensement",
+        "en": "The Census Punch Card",
+        "nl": "De ponskaart van de volkstelling",
+        "es": "La tarjeta perforada del censo"
+      },
+      "descs": {
+        "fr": "Elle a aidé à compter des millions d'habitants. Ici, elle compte surtout les blocs que tu n'as pas encore cassés.",
+        "en": "It helped count millions of people. Here, it mostly counts the blocks you haven't broken yet.",
+        "nl": "Ze hielp miljoenen inwoners tellen. Hier telt ze vooral de blokken die je nog niet gebroken hebt.",
+        "es": "Ayudó a contar a millones de habitantes. Aquí cuenta sobre todo los bloques que todavía no has roto."
+      },
+      "brief": "A single rectangular beige punched card with neat rows of small round holes and one cut corner, slightly dusty."
+    },
+    {
+      "id": "jan27_09_lampe_davy",
+      "icon": "🪔",
+      "rarity": "epique",
+      "chancePct": 0.05,
+      "minDepth": 10,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-09",
+      "inspiration": "1816 : premier essai de la lampe de sûreté de Davy dans une mine, à Hebburn (9 janvier).",
+      "names": {
+        "fr": "La lampe de Davy",
+        "en": "Davy's Lamp",
+        "nl": "De lamp van Davy",
+        "es": "La lámpara de Davy"
+      },
+      "descs": {
+        "fr": "Sa fine toile métallique empêchait la flamme d'enflammer le grisou. Des générations de mineurs lui doivent une fière chandelle, au sens propre.",
+        "en": "Its fine wire gauze kept the flame from igniting firedamp. Generations of miners owe it a lot, and that's no light matter.",
+        "nl": "Het fijne metaalgaas hield de vlam weg van het mijngas. Generaties mijnwerkers zijn haar heel wat verschuldigd, en dat is geen licht verhaal.",
+        "es": "Su fina malla metálica impedía que la llama prendiera el grisú. Generaciones de mineros le deben mucho, y no es para tomárselo a la ligera."
+      },
+      "brief": "An antique brass miner's safety lamp with a cylindrical fine wire-mesh gauze chimney, a small warm flame inside and a ring handle on top."
+    },
+    {
+      "id": "jan27_10_ticket_metro",
+      "icon": "🎫",
+      "rarity": "rare",
+      "chancePct": 0.08,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-10",
+      "inspiration": "1863 : ouverture au public du Metropolitan Railway, premier chemin de fer souterrain, à Londres (10 janvier).",
+      "names": {
+        "fr": "Le ticket du métro souterrain",
+        "en": "The Underground Railway Ticket",
+        "nl": "Het kaartje van de ondergrondse",
+        "es": "El billete del tren subterráneo"
+      },
+      "descs": {
+        "fr": "Il donne accès au sous-sol, mais ne couvre pas les kilomètres creusés à la pioche.",
+        "en": "It gets you underground, but it doesn't cover the kilometres dug with a pickaxe.",
+        "nl": "Het geeft toegang tot de ondergrond, maar dekt niet de kilometers die je met de houweel graaft.",
+        "es": "Da acceso al subsuelo, pero no cubre los kilómetros excavados a pico."
+      },
+      "brief": "A small vintage cardboard railway ticket, pale green with a punched hole, slightly sooty edges, no readable text."
+    },
+    {
+      "id": "jan27_11_flacon_toronto",
+      "icon": "🧪",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-11",
+      "inspiration": "1922 : premier essai d'extrait pancréatique (future insuline) chez Leonard Thompson à Toronto (11 janvier).",
+      "names": {
+        "fr": "Le flacon de Toronto",
+        "en": "The Toronto Vial",
+        "nl": "Het flesje uit Toronto",
+        "es": "El frasco de Toronto"
+      },
+      "descs": {
+        "fr": "Son contenu allait changer la vie de millions de personnes. Dans la mine, on le range tout en haut de l'étagère, très loin des pioches.",
+        "en": "What it held would change millions of lives. In the mine, it sits on the very top shelf, far away from the pickaxes.",
+        "nl": "Wat erin zat, zou het leven van miljoenen mensen veranderen. In de mijn staat het helemaal bovenaan op de plank, ver weg van de houwelen.",
+        "es": "Su contenido iba a cambiar la vida de millones de personas. En la mina lo guardan en lo más alto de la estantería, lejos de los picos."
+      },
+      "brief": "A small antique glass medicine bottle with a rubber stopper and a blank paper label, filled with a clear liquid, a tiny glass vial standing beside it."
+    },
+    {
+      "id": "jan27_12_cailloux_poucet",
+      "icon": "🪨",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-12",
+      "inspiration": "1628 : naissance de Charles Perrault, auteur des Contes (12 janvier).",
+      "names": {
+        "fr": "Les cailloux du Petit Poucet",
+        "en": "Little Thumbling's Pebbles",
+        "nl": "De kiezels van Klein Duimpje",
+        "es": "Los guijarros de Pulgarcito"
+      },
+      "descs": {
+        "fr": "Semés pour retrouver le chemin de la maison. Un mineur les a ramassés en croyant tenir un nouveau filon : il cherche encore la sortie.",
+        "en": "Dropped to find the way back home. A miner picked them up thinking he'd struck a new vein: he's still looking for the exit.",
+        "nl": "Gestrooid om de weg naar huis terug te vinden. Een mijnwerker raapte ze op in de hoop op een nieuwe ader: hij zoekt nog steeds de uitgang.",
+        "es": "Sembrados para encontrar el camino de vuelta a casa. Un minero los recogió creyendo que era un nuevo filón: todavía busca la salida."
+      },
+      "brief": "A small winding trail of five smooth white pebbles on dark soil, softly glowing under pale moonlight."
+    },
+    {
+      "id": "jan27_13_plume_aurore",
+      "icon": "🖋️",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-13",
+      "inspiration": "1898 : « J'accuse…! » d'Émile Zola à la une de L'Aurore (13 janvier).",
+      "names": {
+        "fr": "La plume de L'Aurore",
+        "en": "The Pen of L'Aurore",
+        "nl": "De pen van L'Aurore",
+        "es": "La pluma de L'Aurore"
+      },
+      "descs": {
+        "fr": "Elle a écrit l'une des unes les plus célèbres de l'histoire. Depuis, elle refuse d'écrire autre chose que des lettres de réclamation au fabricant de pioches.",
+        "en": "It wrote one of the most famous front pages in history. Since then, it refuses to write anything but letters of complaint to the pickaxe maker.",
+        "nl": "Ze schreef een van de beroemdste voorpagina's uit de geschiedenis. Sindsdien schrijft ze alleen nog klachtenbrieven aan de houwelfabrikant.",
+        "es": "Escribió una de las portadas más célebres de la historia. Desde entonces se niega a escribir otra cosa que cartas de reclamación al fabricante de picos."
+      },
+      "brief": "An old-fashioned steel-nib dip pen resting across a small ink pot, beside a folded vintage newspaper sheet with only blurred grey columns, no readable text."
+    },
+    {
+      "id": "jan27_14_galet_titan",
+      "icon": "🪐",
+      "rarity": "epique",
+      "chancePct": 0.05,
+      "minDepth": 10,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-14",
+      "inspiration": "2005 : la sonde européenne Huygens se pose sur Titan, lune de Saturne (14 janvier).",
+      "names": {
+        "fr": "Le galet de Titan",
+        "en": "The Titan Pebble",
+        "nl": "De kiezel van Titan",
+        "es": "El guijarro de Titán"
+      },
+      "descs": {
+        "fr": "Ramassé à plus d'un milliard de kilomètres. Les mineurs de DIG le trouvent un peu petit pour un si long voyage.",
+        "en": "Picked up more than a billion kilometres away. DIG miners find it a bit small for such a long trip.",
+        "nl": "Opgeraapt op meer dan een miljard kilometer afstand. De mijnwerkers van DIG vinden hem wat klein voor zo'n lange reis.",
+        "es": "Recogido a más de mil millones de kilómetros. A los mineros de DIG les parece un poco pequeño para un viaje tan largo."
+      },
+      "brief": "A smooth rounded orange-brown icy pebble with a frosty sheen, resting on a small patch of orange hazy sand."
+    },
+    {
+      "id": "jan27_15_vitrine_musee",
+      "icon": "🖼️",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-15",
+      "inspiration": "1759 : le British Museum ouvre au public à Montagu House (15 janvier).",
+      "names": {
+        "fr": "La vitrine du premier musée",
+        "en": "The First Museum's Display Case",
+        "nl": "De vitrine van het eerste museum",
+        "es": "La vitrina del primer museo"
+      },
+      "descs": {
+        "fr": "Une vitrine prête à accueillir les plus beaux trésors. Pour l'instant, elle contient une pierre. Une très belle pierre, d'après celui qui l'a trouvée.",
+        "en": "A display case ready for the finest treasures. For now, it holds one stone. A very fine stone, according to whoever found it.",
+        "nl": "Een vitrine klaar voor de mooiste schatten. Voorlopig ligt er één steen in. Een heel mooie steen, volgens wie hem vond.",
+        "es": "Una vitrina lista para los mejores tesoros. De momento contiene una piedra. Una piedra preciosa, según quien la encontró."
+      },
+      "brief": "A small antique wooden display cabinet with a glass top, holding a single ordinary grey stone on a red velvet cushion."
+    },
+    {
+      "id": "jan27_16_moulin_poche",
+      "icon": "🌬️",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-16",
+      "inspiration": "1605 : parution de la première partie de Don Quichotte de Cervantès, à Madrid (16 janvier).",
+      "names": {
+        "fr": "Le moulin à vent de poche",
+        "en": "The Pocket Windmill",
+        "nl": "De zakwindmolen",
+        "es": "El molino de viento de bolsillo"
+      },
+      "descs": {
+        "fr": "Un chevalier le prendrait pour un géant. Les mineurs l'ont pris pour un ventilateur de galerie : il marche très bien.",
+        "en": "A knight would take it for a giant. The miners took it for a tunnel fan: it works very well.",
+        "nl": "Een ridder zou hem voor een reus aanzien. De mijnwerkers zagen er een ventilator voor de gangen in: hij werkt prima.",
+        "es": "Un caballero lo tomaría por un gigante. Los mineros lo tomaron por un ventilador de galería: funciona de maravilla."
+      },
+      "brief": "A tiny wooden toy windmill with four canvas sails, a small dented knight's helmet leaning against its base."
+    },
+    {
+      "id": "jan27_17_glacon_polaire",
+      "icon": "🧊",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-17",
+      "inspiration": "1773 : le HMS Resolution de James Cook franchit le premier le cercle polaire antarctique (17 janvier).",
+      "names": {
+        "fr": "Le glaçon du cercle polaire",
+        "en": "The Polar Circle Ice Cube",
+        "nl": "Het ijsblokje van de poolcirkel",
+        "es": "El cubito del círculo polar"
+      },
+      "descs": {
+        "fr": "Rapporté de là où aucun navire n'était encore allé. Il ne fond jamais, et refroidit à merveille les pioches surchauffées.",
+        "en": "Brought back from where no ship had gone before. It never melts, and it's wonderful for cooling overheated pickaxes.",
+        "nl": "Meegebracht van waar nog nooit een schip was geweest. Hij smelt nooit en koelt oververhitte houwelen perfect af.",
+        "es": "Traído de donde ningún barco había llegado antes. Nunca se derrite y enfría de maravilla los picos recalentados."
+      },
+      "brief": "A small chunk of clear blue-white sea ice with frost crystals, a short piece of old tarred ship rope wrapped around it."
+    },
+    {
+      "id": "jan27_18_pot_miel",
+      "icon": "🍯",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-18",
+      "inspiration": "1882 : naissance d'A. A. Milne, auteur de Winnie-the-Pooh (18 janvier).",
+      "names": {
+        "fr": "Le pot de miel oublié",
+        "en": "The Forgotten Honey Pot",
+        "nl": "De vergeten honingpot",
+        "es": "El tarro de miel olvidado"
+      },
+      "descs": {
+        "fr": "Un ourson très gourmand l'aurait cherché partout. Il était au fond de la mine, le seul endroit où personne n'a pensé à regarder.",
+        "en": "A very greedy little bear would have searched everywhere for it. It was at the bottom of the mine, the one place nobody thought to look.",
+        "nl": "Een heel snoepgraag beertje zou er overal naar gezocht hebben. Hij stond onderin de mijn, de enige plek waar niemand keek.",
+        "es": "Un osito muy goloso lo habría buscado por todas partes. Estaba en el fondo de la mina, el único sitio donde a nadie se le ocurrió mirar."
+      },
+      "brief": "A small round clay honey pot with a wooden honey dipper, golden honey dripping over the rim, no label and no character."
+    },
+    {
+      "id": "jan27_19_bouilloire_watt",
+      "icon": "♨️",
+      "rarity": "rare",
+      "chancePct": 0.08,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-19",
+      "inspiration": "1736 : naissance de James Watt, qui perfectionne la machine à vapeur (19 janvier).",
+      "names": {
+        "fr": "La bouilloire de Watt",
+        "en": "Watt's Kettle",
+        "nl": "De waterketel van Watt",
+        "es": "La tetera de Watt"
+      },
+      "descs": {
+        "fr": "La légende dit qu'une bouilloire a donné des idées à James Watt. Celle-ci a surtout donné du thé aux mineurs, ce qui est déjà très bien.",
+        "en": "Legend says a kettle gave James Watt ideas. This one mostly gave the miners tea, which is already very good.",
+        "nl": "Volgens de legende gaf een waterketel James Watt ideeën. Deze gaf de mijnwerkers vooral thee, en dat is al heel wat.",
+        "es": "Cuenta la leyenda que una tetera le dio ideas a James Watt. Esta ha dado sobre todo té a los mineros, que ya es mucho."
+      },
+      "brief": "A small dented copper kettle puffing a curl of white steam, a tiny brass gear lying next to it."
+    },
+    {
+      "id": "jan27_20_wagonnet_montagnes",
+      "icon": "🎢",
+      "rarity": "rare",
+      "chancePct": 0.08,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-20",
+      "inspiration": "1885 : LaMarcus A. Thompson obtient un brevet de « roller coasting structure » (20 janvier).",
+      "names": {
+        "fr": "Le wagonnet des montagnes russes",
+        "en": "The Roller-Coaster Mine Cart",
+        "nl": "Het achtbaankarretje",
+        "es": "La vagoneta de la montaña rusa"
+      },
+      "descs": {
+        "fr": "Ce wagonnet a quitté la mine pour une carrière dans le divertissement. Il revient de temps en temps, mais uniquement pour les descentes.",
+        "en": "This cart left the mine for a career in entertainment. It comes back now and then, but only for the downhill parts.",
+        "nl": "Dit karretje verliet de mijn voor een carrière in het amusement. Af en toe komt het terug, maar alleen voor de afdalingen.",
+        "es": "Esta vagoneta dejó la mina para hacer carrera en el entretenimiento. Vuelve de vez en cuando, pero solo para las bajadas."
+      },
+      "brief": "A small red wooden mine cart with a little safety bar, sitting on a short curved section of wooden roller-coaster track."
+    },
+    {
+      "id": "jan27_21_valise_supersonique",
+      "icon": "✈️",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-21",
+      "inspiration": "1976 : premiers vols commerciaux du Concorde (21 janvier).",
+      "names": {
+        "fr": "La valise supersonique",
+        "en": "The Supersonic Suitcase",
+        "nl": "De supersonische koffer",
+        "es": "La maleta supersónica"
+      },
+      "descs": {
+        "fr": "Elle voyageait plus vite que le son. Pour descendre de dix mètres dans la mine, elle met nettement plus longtemps.",
+        "en": "It travelled faster than sound. Going ten metres down the mine takes it considerably longer.",
+        "nl": "Ze reisde sneller dan het geluid. Tien meter afdalen in de mijn duurt een stuk langer.",
+        "es": "Viajaba más rápido que el sonido. Para bajar diez metros en la mina tarda bastante más."
+      },
+      "brief": "A small vintage hard-shell suitcase with rounded corners and plain colourful travel stickers without text, a tiny white delta-wing paper plane resting on top."
+    },
+    {
+      "id": "jan27_22_stylo_amitie",
+      "icon": "✒️",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-22",
+      "inspiration": "1963 : signature du traité de l'Élysée entre la France et l'Allemagne de l'Ouest (22 janvier).",
+      "names": {
+        "fr": "Le stylo de l'amitié",
+        "en": "The Friendship Pen",
+        "nl": "De vriendschapspen",
+        "es": "La pluma de la amistad"
+      },
+      "descs": {
+        "fr": "Il a signé la paix entre deux pays voisins. Dans la mine, on attend toujours le traité entre la pioche et le granit.",
+        "en": "It signed peace between two neighbouring countries. In the mine, we're still waiting for a treaty between the pickaxe and the granite.",
+        "nl": "Hij tekende de vrede tussen twee buurlanden. In de mijn wachten we nog altijd op een verdrag tussen de houweel en het graniet.",
+        "es": "Firmó la paz entre dos países vecinos. En la mina seguimos esperando el tratado entre el pico y el granito."
+      },
+      "brief": "An elegant black fountain pen with a gold nib lying on a blank sheet of thick paper sealed with a plain red wax seal without any emblem."
+    },
+    {
+      "id": "jan27_23_hublot_trieste",
+      "icon": "🌊",
+      "rarity": "legendaire",
+      "chancePct": 0.03,
+      "minDepth": 20,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-23",
+      "inspiration": "1960 : le bathyscaphe Trieste atteint le fond de la fosse Challenger (23 janvier).",
+      "names": {
+        "fr": "Le hublot du Trieste",
+        "en": "The Trieste's Porthole",
+        "nl": "De patrijspoort van de Trieste",
+        "es": "El ojo de buey del Trieste"
+      },
+      "descs": {
+        "fr": "Il a vu le point le plus profond des océans. Les mineurs de DIG le regardent avec envie : eux en sont encore à quelques dizaines de mètres.",
+        "en": "It has seen the deepest point of the oceans. DIG miners look at it with envy: they're still only a few dozen metres down.",
+        "nl": "Hij zag het diepste punt van de oceanen. De mijnwerkers van DIG kijken er jaloers naar: zij zitten nog maar op een paar tientallen meter.",
+        "es": "Ha visto el punto más profundo de los océanos. Los mineros de DIG lo miran con envidia: ellos todavía van por unas pocas decenas de metros."
+      },
+      "brief": "A thick round porthole window of a deep-sea submersible, heavy steel frame with large bolts, dark blue water and one tiny glowing fish visible through the glass."
+    },
+    {
+      "id": "jan27_24_pepite_marshall",
+      "icon": "🟡",
+      "rarity": "legendaire",
+      "chancePct": 0.03,
+      "minDepth": 20,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-24",
+      "inspiration": "1848 : James Marshall découvre de l'or au moulin de Sutter, en Californie (24 janvier).",
+      "names": {
+        "fr": "La pépite de Marshall",
+        "en": "Marshall's Nugget",
+        "nl": "Het goudklompje van Marshall",
+        "es": "La pepita de Marshall"
+      },
+      "descs": {
+        "fr": "On racontait qu'il suffisait de se baisser. Les mineurs de DIG réclament une démonstration.",
+        "en": "They said you just had to bend down. DIG miners are demanding a demonstration.",
+        "nl": "Men zei dat je je alleen maar moest bukken. De mijnwerkers van DIG eisen een demonstratie.",
+        "es": "Decían que bastaba con agacharse. Los mineros de DIG exigen una demostración."
+      },
+      "brief": "A single irregular raw gold nugget with a rough shiny surface, a few grains of river sand scattered around it."
+    },
+    {
+      "id": "jan27_25_patin_chamonix",
+      "icon": "⛸️",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-25",
+      "inspiration": "1924 : ouverture à Chamonix de la Semaine internationale des sports d'hiver, futurs premiers Jeux olympiques d'hiver (25 janvier).",
+      "names": {
+        "fr": "Le patin de Chamonix",
+        "en": "The Chamonix Skate",
+        "nl": "De schaats van Chamonix",
+        "es": "El patín de Chamonix"
+      },
+      "descs": {
+        "fr": "Il a glissé aux tout premiers Jeux d'hiver. Sur le sol de la mine, il glisse surtout quand on ne s'y attend pas.",
+        "en": "It glided at the very first Winter Games. On the mine floor, it mostly glides when you least expect it.",
+        "nl": "Hij gleed op de allereerste Winterspelen. Op de mijnvloer glijdt hij vooral wanneer je het niet verwacht.",
+        "es": "Se deslizó en los primerísimos Juegos de Invierno. En el suelo de la mina se desliza sobre todo cuando menos te lo esperas."
+      },
+      "brief": "A single vintage brown leather ice skate with a long steel blade and loose laces, a light frost on the blade."
+    },
+    {
+      "id": "jan27_26_ecran_gresille",
+      "icon": "📺",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-26",
+      "inspiration": "1926 : John Logie Baird fait la démonstration publique de sa télévision mécanique à Londres (26 janvier).",
+      "names": {
+        "fr": "L'écran qui grésille",
+        "en": "The Flickering Screen",
+        "nl": "Het flikkerende scherm",
+        "es": "La pantalla que chisporrotea"
+      },
+      "descs": {
+        "fr": "Une des toutes premières images de télévision : floue, tremblante, à peine visible. Exactement la vue d'un mineur qui remonte au soleil.",
+        "en": "One of the very first television pictures: blurry, shaky, barely visible. Exactly what a miner sees coming back up into the sunlight.",
+        "nl": "Een van de allereerste televisiebeelden: wazig, trillend, nauwelijks zichtbaar. Precies wat een mijnwerker ziet als hij terug in de zon komt.",
+        "es": "Una de las primerísimas imágenes de televisión: borrosa, temblorosa, apenas visible. Justo lo que ve un minero al volver a salir al sol."
+      },
+      "brief": "A small antique mechanical television: a wooden box with a tiny round glowing orange screen, a large spinning perforated disc visible at the side."
+    },
+    {
+      "id": "jan27_27_ampoule_edison",
+      "icon": "💡",
+      "rarity": "rare",
+      "chancePct": 0.08,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-27",
+      "inspiration": "1880 : brevet d'Edison pour la lampe électrique à filament de carbone (27 janvier).",
+      "names": {
+        "fr": "L'ampoule d'Edison",
+        "en": "Edison's Bulb",
+        "nl": "De gloeilamp van Edison",
+        "es": "La bombilla de Edison"
+      },
+      "descs": {
+        "fr": "Elle dure bien plus longtemps qu'une bougie. Au fond de la mine, c'est le seul objet qui ne s'est jamais plaint du manque de lumière.",
+        "en": "It lasts much longer than a candle. Down the mine, it's the only object that has never complained about the lack of light.",
+        "nl": "Ze gaat veel langer mee dan een kaars. Diep in de mijn is het het enige voorwerp dat nooit klaagde over gebrek aan licht.",
+        "es": "Dura mucho más que una vela. En el fondo de la mina es el único objeto que nunca se ha quejado de la falta de luz."
+      },
+      "brief": "A single antique clear glass light bulb with a glowing looped carbon filament and a brass screw base."
+    },
+    {
+      "id": "jan27_28_tasse_the",
+      "icon": "🫖",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-28",
+      "inspiration": "1813 : publication d'Orgueil et Préjugés de Jane Austen (28 janvier).",
+      "names": {
+        "fr": "La tasse de thé de l'orgueil",
+        "en": "The Teacup of Pride",
+        "nl": "Het theekopje van de trots",
+        "es": "La taza de té del orgullo"
+      },
+      "descs": {
+        "fr": "Orgueil : « Je casse ce bloc en un coup. » Préjugé : « Ce bloc est trop dur pour moi. » La tasse, elle, attend patiemment que tu aies fini.",
+        "en": "Pride: \"I'll break this block in one hit.\" Prejudice: \"This block is too hard for me.\" The teacup just waits patiently for you to finish.",
+        "nl": "Trots: \"Ik breek dit blok in één klap.\" Vooroordeel: \"Dit blok is te hard voor mij.\" Het kopje wacht geduldig tot je klaar bent.",
+        "es": "Orgullo: «Rompo este bloque de un golpe». Prejuicio: «Este bloque es demasiado duro para mí». La taza espera pacientemente a que termines."
+      },
+      "brief": "A delicate porcelain teacup and saucer decorated with tiny blue flowers, a wisp of steam, a small folded letter with a plain wax seal beside it."
+    },
+    {
+      "id": "jan27_29_manivelle_auto",
+      "icon": "🚗",
+      "rarity": "peu-commun",
+      "chancePct": 0.15,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-29",
+      "inspiration": "1886 : Carl Benz dépose le brevet de son véhicule à moteur à gaz (29 janvier).",
+      "names": {
+        "fr": "La manivelle de la première auto",
+        "en": "The First Car's Crank",
+        "nl": "De slinger van de eerste auto",
+        "es": "La manivela del primer coche"
+      },
+      "descs": {
+        "fr": "La première automobile avait trois roues. Le wagonnet de la mine en a quatre et pas de moteur : les mineurs débattent encore de qui a gagné.",
+        "en": "The first car had three wheels. The mine cart has four and no engine: the miners are still arguing about who won.",
+        "nl": "De eerste auto had drie wielen. Het mijnkarretje heeft er vier en geen motor: de mijnwerkers discussiëren nog over wie er gewonnen heeft.",
+        "es": "El primer coche tenía tres ruedas. La vagoneta de la mina tiene cuatro y ningún motor: los mineros todavía discuten quién ganó."
+      },
+      "brief": "A small antique brass engine crank handle lying next to a single spoked wooden wheel with a thin iron tyre."
+    },
+    {
+      "id": "jan27_30_micro_toit",
+      "icon": "🎤",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-30",
+      "inspiration": "1969 : concert des Beatles sur le toit d'Apple Corps à Londres (30 janvier).",
+      "names": {
+        "fr": "Le micro du toit",
+        "en": "The Rooftop Microphone",
+        "nl": "De microfoon op het dak",
+        "es": "El micrófono de la azotea"
+      },
+      "descs": {
+        "fr": "Le dernier concert d'un groupe légendaire s'est joué sur un toit. Tout le contraire de la mine : ici, seul l'écho applaudit.",
+        "en": "A legendary band's last concert was played on a rooftop. The exact opposite of the mine: down here, only the echo applauds.",
+        "nl": "Het laatste concert van een legendarische band werd op een dak gespeeld. Het tegenovergestelde van de mijn: hier applaudisseert alleen de echo.",
+        "es": "El último concierto de un grupo legendario se tocó en una azotea. Todo lo contrario de la mina: aquí solo aplaude el eco."
+      },
+      "brief": "A vintage chrome microphone on a short stand with a tangled black cable, a few grey roof slates beneath it."
+    },
+    {
+      "id": "jan27_31_antenne_explorer",
+      "icon": "🛰️",
+      "rarity": "commun",
+      "chancePct": 0.25,
+      "minDepth": 0,
+      "dropFrom": [],
+      "enabled": true,
+      "refDate": "01-31",
+      "inspiration": "1958 : lancement d'Explorer 1, premier satellite des États-Unis (31 janvier).",
+      "names": {
+        "fr": "L'antenne d'Explorer 1",
+        "en": "Explorer 1's Antenna",
+        "nl": "De antenne van Explorer 1",
+        "es": "La antena del Explorer 1"
+      },
+      "descs": {
+        "fr": "Le premier satellite américain mesurait les rayonnements autour de la Terre. Son antenne, elle, a surtout mesuré à quel point il fait noir dans la mine.",
+        "en": "America's first satellite measured radiation around the Earth. Its antenna mostly measured just how dark it is down the mine.",
+        "nl": "De eerste Amerikaanse satelliet mat de straling rond de aarde. Zijn antenne mat vooral hoe donker het in de mijn is.",
+        "es": "El primer satélite estadounidense medía la radiación alrededor de la Tierra. Su antena ha medido sobre todo lo oscura que está la mina."
+      },
+      "brief": "A slender pencil-shaped small satellite with four thin whip antennas, polished metal body with white and dark stripes, no text."
+    }
+  ]
+}

@@ -1,0 +1,2778 @@
+{
+ "ticket": 165,
+ "eventId": "janvier_histoire_2027",
+ "authorization": "Demande du propriétaire (#165) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, au plus 2 essais par objet",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; référence de style « pierre »",
+ "assets": {
+  "jan27_09_lampe_davy": {
+   "target": "event:janvier_histoire_2027/jan27_09_lampe_davy",
+   "sha": "a5c3da8fb69dbb23",
+   "file": "jan27_09_lampe_davy-a5c3da8fb69dbb23.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"Davy's Lamp\" (French name: \"La lampe de Davy\"); the icon shows this exact object and nothing else. Visual description: A single davy's lamp, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. An antique brass miner's safety lamp with a cylindrical fine wire-mesh gauze chimney, a small warm flame inside and a ring handle on top. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "Davy's Lamp",
+     "fr": "La lampe de Davy"
+    },
+    "brief": {
+     "subject": "A single davy's lamp, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "An antique brass miner's safety lamp with a cylindrical fine wire-mesh gauze chimney, a small warm flame inside and a ring handle on top.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"Davy's Lamp\" (French name: \"La lampe de Davy\"); the icon shows this exact object and nothing else. Visual description: A single davy's lamp, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. An antique brass miner's safety lamp with a cylindrical fine wire-mesh gauze chimney, a small warm flame inside and a ring handle on top. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 33771,
+    "checks": {
+     "margins": {
+      "left": 0.30859375,
+      "top": 0.1201171875,
+      "right": 0.30859375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       128,
+       95,
+       54
+      ],
+      "highlightRatio": 0.221,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.29,
+       "bloc pierre (#374151)": 1.76,
+       "page (#111827)": 3.03
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.722,
+      "partialRatio": 0.2785
+     }
+    },
+    "masterSha256": "f2857e0f3ac9346099dcd1b40c9b7a796f86f78f4921dd72a6ea4929038b1fb1"
+   }
+  },
+  "jan27_01_euro_tout_neuf": {
+   "target": "event:janvier_histoire_2027/jan27_01_euro_tout_neuf",
+   "sha": "033d32e2da36bd86",
+   "file": "jan27_01_euro_tout_neuf-033d32e2da36bd86.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Brand-New Euro\" (French name: \"L'euro tout neuf\"); the icon shows this exact object and nothing else. Visual description: A single the brand-new euro, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single shiny brand-new bimetallic coin, silver outer ring and golden centre, generic embossed pattern with no text, no face and no national symbol, lying on a crumb of dark soil. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Brand-New Euro",
+     "fr": "L'euro tout neuf"
+    },
+    "brief": {
+     "subject": "A single the brand-new euro, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A single shiny brand-new bimetallic coin, silver outer ring and golden centre, generic embossed pattern with no text, no face and no national symbol, lying on a crumb of dark soil.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Brand-New Euro\" (French name: \"L'euro tout neuf\"); the icon shows this exact object and nothing else. Visual description: A single the brand-new euro, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single shiny brand-new bimetallic coin, silver outer ring and golden centre, generic embossed pattern with no text, no face and no national symbol, lying on a crumb of dark soil. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36283,
+    "checks": {
+     "margins": {
+      "left": 0.1318359375,
+      "top": 0.1201171875,
+      "right": 0.130859375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       148,
+       128,
+       100
+      ],
+      "highlightRatio": 0.502,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.98,
+       "bloc pierre (#374151)": 2.71,
+       "page (#111827)": 4.66
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.566,
+      "partialRatio": 0.4339
+     }
+    },
+    "masterSha256": "e3a52e47e64d8f59cf2de78f7f002ab8a05cfd41abfd0ac3202dcb2cb7db47b0"
+   }
+  },
+  "jan27_02_poussiere_comete": {
+   "target": "event:janvier_histoire_2027/jan27_02_poussiere_comete",
+   "sha": "cba5e6abfb141a1b",
+   "file": "jan27_02_poussiere_comete-cba5e6abfb141a1b.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Vial of Comet Dust\" (French name: \"Le flacon de poussière de comète\"); the icon shows this exact object and nothing else. Visual description: A single the vial of comet dust, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small corked glass vial filled with glittering bluish comet dust, a tiny translucent pale-blue block of aerogel lying next to it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Vial of Comet Dust",
+     "fr": "Le flacon de poussière de comète"
+    },
+    "brief": {
+     "subject": "A single the vial of comet dust, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small corked glass vial filled with glittering bluish comet dust, a tiny translucent pale-blue block of aerogel lying next to it.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Vial of Comet Dust\" (French name: \"Le flacon de poussière de comète\"); the icon shows this exact object and nothing else. Visual description: A single the vial of comet dust, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small corked glass vial filled with glittering bluish comet dust, a tiny translucent pale-blue block of aerogel lying next to it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36651,
+    "checks": {
+     "margins": {
+      "left": 0.2177734375,
+      "top": 0.1201171875,
+      "right": 0.216796875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       127,
+       139,
+       154
+      ],
+      "highlightRatio": 0.515,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.18,
+       "bloc pierre (#374151)": 2.98,
+       "page (#111827)": 5.12
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.649,
+      "partialRatio": 0.3512
+     }
+    },
+    "masterSha256": "21276516d9978de5c14ae30de4b0497d333f43c276849a48229cafd51b041906"
+   }
+  },
+  "jan27_03_paille_secours": {
+   "target": "event:janvier_histoire_2027/jan27_03_paille_secours",
+   "sha": "b5a7b2f748f41b28",
+   "file": "jan27_03_paille_secours-b5a7b2f748f41b28.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Emergency Straw\" (French name: \"La paille de secours\"); the icon shows this exact object and nothing else. Visual description: A single the emergency straw, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single old-fashioned paper drinking straw made of rolled cream paper with a thin spiral seam, slightly bent, leaning against a small dented tin mug. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Emergency Straw",
+     "fr": "La paille de secours"
+    },
+    "brief": {
+     "subject": "A single the emergency straw, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A single old-fashioned paper drinking straw made of rolled cream paper with a thin spiral seam, slightly bent, leaning against a small dented tin mug.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Emergency Straw\" (French name: \"La paille de secours\"); the icon shows this exact object and nothing else. Visual description: A single the emergency straw, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single old-fashioned paper drinking straw made of rolled cream paper with a thin spiral seam, slightly bent, leaning against a small dented tin mug. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38024,
+    "checks": {
+     "margins": {
+      "left": 0.1220703125,
+      "top": 0.1201171875,
+      "right": 0.1220703125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       121,
+       102,
+       87
+      ],
+      "highlightRatio": 0.268,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.38,
+       "bloc pierre (#374151)": 1.88,
+       "page (#111827)": 3.24
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.621,
+      "partialRatio": 0.3786
+     }
+    },
+    "masterSha256": "c76fdcbe9d76509504b12ab77374c36ba97e325c7922ddb46c78eca59c2bedb8"
+   }
+  },
+  "jan27_04_tablette_six_points": {
+   "target": "event:janvier_histoire_2027/jan27_04_tablette_six_points",
+   "sha": "dea99ff7e53b9a24",
+   "file": "jan27_04_tablette_six_points-dea99ff7e53b9a24.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Six-Dot Tablet\" (French name: \"La tablette à six points\"); the icon shows this exact object and nothing else. Visual description: A single the six-dot tablet, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small wooden writing tablet with a metal slate frame and a pointed stylus, a thick cream paper sheet with rows of raised embossed dots, no letters or text. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Six-Dot Tablet",
+     "fr": "La tablette à six points"
+    },
+    "brief": {
+     "subject": "A single the six-dot tablet, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small wooden writing tablet with a metal slate frame and a pointed stylus, a thick cream paper sheet with rows of raised embossed dots, no letters or text.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Six-Dot Tablet\" (French name: \"La tablette à six points\"); the icon shows this exact object and nothing else. Visual description: A single the six-dot tablet, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small wooden writing tablet with a metal slate frame and a pointed stylus, a thick cream paper sheet with rows of raised embossed dots, no letters or text. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35740,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.146484375,
+      "right": 0.1201171875,
+      "bottom": 0.1455078125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       153,
+       128,
+       104
+      ],
+      "highlightRatio": 0.441,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.04,
+       "bloc pierre (#374151)": 2.78,
+       "page (#111827)": 4.78
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.522,
+      "partialRatio": 0.4777
+     }
+    },
+    "masterSha256": "610dc87517492c436e36690db30095c22a88e7ef999ca19318a48dbdcee59230"
+   }
+  },
+  "jan27_05_rivet_pont_dore": {
+   "target": "event:janvier_histoire_2027/jan27_05_rivet_pont_dore",
+   "sha": "89e69ab34cf4c3cb",
+   "file": "jan27_05_rivet_pont_dore-89e69ab34cf4c3cb.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Golden Bridge Rivet\" (French name: \"Le rivet du pont doré\"); the icon shows this exact object and nothing else. Visual description: A single the golden bridge rivet, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small square fragment of riveted steel girder plate painted bright red-orange, with one large industrial rivet half pulled out of its hole showing its short cylindrical shank, chipped paint and a few flakes of rust. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Golden Bridge Rivet",
+     "fr": "Le rivet du pont doré"
+    },
+    "brief": {
+     "subject": "A single the golden bridge rivet, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small square fragment of riveted steel girder plate painted bright red-orange, with one large industrial rivet half pulled out of its hole showing its short cylindrical shank, chipped paint and a few flakes of rust.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Golden Bridge Rivet\" (French name: \"Le rivet du pont doré\"); the icon shows this exact object and nothing else. Visual description: A single the golden bridge rivet, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small square fragment of riveted steel girder plate painted bright red-orange, with one large industrial rivet half pulled out of its hole showing its short cylindrical shank, chipped paint and a few flakes of rust. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37658,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1220703125,
+      "right": 0.1201171875,
+      "bottom": 0.12109375,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       151,
+       70,
+       44
+      ],
+      "highlightRatio": 0.127,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.17,
+       "bloc pierre (#374151)": 1.59,
+       "page (#111827)": 2.74
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.558,
+      "partialRatio": 0.4418
+     }
+    },
+    "masterSha256": "aaf0b760ace9f90f36faee7f107283911c111b27672933bdddb3cc68f0371ef5"
+   }
+  },
+  "jan27_06_puzzle_continents": {
+   "target": "event:janvier_histoire_2027/jan27_06_puzzle_continents",
+   "sha": "751954a5d54c1921",
+   "file": "jan27_06_puzzle_continents-751954a5d54c1921.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Continents Puzzle\" (French name: \"Le puzzle des continents\"); the icon shows this exact object and nothing else. Visual description: A single the continents puzzle, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A few chunky jigsaw puzzle pieces carved from layered stone, each shaped like a rough continent, two of them almost fitting together. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Continents Puzzle",
+     "fr": "Le puzzle des continents"
+    },
+    "brief": {
+     "subject": "A single the continents puzzle, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A few chunky jigsaw puzzle pieces carved from layered stone, each shaped like a rough continent, two of them almost fitting together.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Continents Puzzle\" (French name: \"Le puzzle des continents\"); the icon shows this exact object and nothing else. Visual description: A single the continents puzzle, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A few chunky jigsaw puzzle pieces carved from layered stone, each shaped like a rough continent, two of them almost fitting together. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 42109,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1767578125,
+      "right": 0.1201171875,
+      "bottom": 0.1767578125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       125,
+       120,
+       111
+      ],
+      "highlightRatio": 0.361,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.72,
+       "bloc pierre (#374151)": 2.34,
+       "page (#111827)": 4.03
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.577,
+      "partialRatio": 0.4231
+     }
+    },
+    "masterSha256": "f2d2387a1cd31fd92056cfbaf5b1a06bbae15bd04ea75a29ef541bc4697f2653"
+   }
+  },
+  "jan27_07_billes_galilee": {
+   "target": "event:janvier_histoire_2027/jan27_07_billes_galilee",
+   "sha": "c0b4976f96ad8825",
+   "file": "jan27_07_billes_galilee-c0b4976f96ad8825.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"Galileo's Four Marbles\" (French name: \"Les quatre billes de Galilée\"); the icon shows this exact object and nothing else. Visual description: A single galileo's four marbles, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique brass telescope lying beside four tiny glass marbles of different colours (orange, cream, brown and grey) arranged in a neat line. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "Galileo's Four Marbles",
+     "fr": "Les quatre billes de Galilée"
+    },
+    "brief": {
+     "subject": "A single galileo's four marbles, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small antique brass telescope lying beside four tiny glass marbles of different colours (orange, cream, brown and grey) arranged in a neat line.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"Galileo's Four Marbles\" (French name: \"Les quatre billes de Galilée\"); the icon shows this exact object and nothing else. Visual description: A single galileo's four marbles, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique brass telescope lying beside four tiny glass marbles of different colours (orange, cream, brown and grey) arranged in a neat line. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36357,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.275390625,
+      "right": 0.1201171875,
+      "bottom": 0.275390625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       129,
+       98,
+       64
+      ],
+      "highlightRatio": 0.266,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.36,
+       "bloc pierre (#374151)": 1.85,
+       "page (#111827)": 3.19
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.683,
+      "partialRatio": 0.3174
+     }
+    },
+    "masterSha256": "391367a3f93c72ba224d269ec167c31e8612715a19686fbf6f3d331167a11752"
+   }
+  },
+  "jan27_08_carte_perforee": {
+   "target": "event:janvier_histoire_2027/jan27_08_carte_perforee",
+   "sha": "d7c9b1c41cb009e8",
+   "file": "jan27_08_carte_perforee-d7c9b1c41cb009e8.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Census Punch Card\" (French name: \"La carte perforée du recensement\"); the icon shows this exact object and nothing else. Visual description: A single the census punch card, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single rectangular beige punched card with neat rows of small round holes and one cut corner, slightly dusty. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Census Punch Card",
+     "fr": "La carte perforée du recensement"
+    },
+    "brief": {
+     "subject": "A single the census punch card, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A single rectangular beige punched card with neat rows of small round holes and one cut corner, slightly dusty.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Census Punch Card\" (French name: \"La carte perforée du recensement\"); the icon shows this exact object and nothing else. Visual description: A single the census punch card, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single rectangular beige punched card with neat rows of small round holes and one cut corner, slightly dusty. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37152,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.2041015625,
+      "right": 0.1201171875,
+      "bottom": 0.203125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       189,
+       168,
+       137
+      ],
+      "highlightRatio": 0.84,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.29,
+       "bloc pierre (#374151)": 4.49,
+       "page (#111827)": 7.72
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.537,
+      "partialRatio": 0.4634
+     }
+    },
+    "masterSha256": "2d7148d0d792004794603775fedb099f9f34cf22190d6237095165c51102a7f5"
+   }
+  },
+  "jan27_10_ticket_metro": {
+   "target": "event:janvier_histoire_2027/jan27_10_ticket_metro",
+   "sha": "e63c7c70405bea72",
+   "file": "jan27_10_ticket_metro-e63c7c70405bea72.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Underground Railway Ticket\" (French name: \"Le ticket du métro souterrain\"); the icon shows this exact object and nothing else. Visual description: A single the underground railway ticket, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small vintage cardboard railway ticket, pale green with a punched hole, slightly sooty edges, no readable text. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Underground Railway Ticket",
+     "fr": "Le ticket du métro souterrain"
+    },
+    "brief": {
+     "subject": "A single the underground railway ticket, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small vintage cardboard railway ticket, pale green with a punched hole, slightly sooty edges, no readable text.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Underground Railway Ticket\" (French name: \"Le ticket du métro souterrain\"); the icon shows this exact object and nothing else. Visual description: A single the underground railway ticket, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small vintage cardboard railway ticket, pale green with a punched hole, slightly sooty edges, no readable text. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35713,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.2099609375,
+      "right": 0.1201171875,
+      "bottom": 0.2099609375,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       134,
+       132,
+       102
+      ],
+      "highlightRatio": 0.484,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.99,
+       "bloc pierre (#374151)": 2.71,
+       "page (#111827)": 4.66
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.611,
+      "partialRatio": 0.3888
+     }
+    },
+    "masterSha256": "fa5616ff3499ffb1299e36f0eab8591ce170a38ee1380b259a148ea56f60aec3"
+   }
+  },
+  "jan27_11_flacon_toronto": {
+   "target": "event:janvier_histoire_2027/jan27_11_flacon_toronto",
+   "sha": "e955e86e069efab2",
+   "file": "jan27_11_flacon_toronto-e955e86e069efab2.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Toronto Vial\" (French name: \"Le flacon de Toronto\"); the icon shows this exact object and nothing else. Visual description: A single the toronto vial, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique glass medicine bottle with a rubber stopper and a blank paper label, filled with a clear liquid, a tiny glass vial standing beside it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Toronto Vial",
+     "fr": "Le flacon de Toronto"
+    },
+    "brief": {
+     "subject": "A single the toronto vial, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small antique glass medicine bottle with a rubber stopper and a blank paper label, filled with a clear liquid, a tiny glass vial standing beside it.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Toronto Vial\" (French name: \"Le flacon de Toronto\"); the icon shows this exact object and nothing else. Visual description: A single the toronto vial, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique glass medicine bottle with a rubber stopper and a blank paper label, filled with a clear liquid, a tiny glass vial standing beside it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36708,
+    "checks": {
+     "margins": {
+      "left": 0.3017578125,
+      "top": 0.1201171875,
+      "right": 0.3017578125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       156,
+       139,
+       117
+      ],
+      "highlightRatio": 0.517,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.29,
+       "bloc pierre (#374151)": 3.12,
+       "page (#111827)": 5.37
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.688,
+      "partialRatio": 0.3121
+     }
+    },
+    "masterSha256": "27f1ab3eb10aa4a2639bb7ed37e2ac42bc66ae9728c10f24d30b9f32d9df2032"
+   }
+  },
+  "jan27_12_cailloux_poucet": {
+   "target": "event:janvier_histoire_2027/jan27_12_cailloux_poucet",
+   "sha": "1f093fa8be8048c0",
+   "file": "jan27_12_cailloux_poucet-1f093fa8be8048c0.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"Little Thumbling's Pebbles\" (French name: \"Les cailloux du Petit Poucet\"); the icon shows this exact object and nothing else. Visual description: A single little thumbling's pebbles, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small winding trail of five smooth white pebbles on dark soil, softly glowing under pale moonlight. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "Little Thumbling's Pebbles",
+     "fr": "Les cailloux du Petit Poucet"
+    },
+    "brief": {
+     "subject": "A single little thumbling's pebbles, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small winding trail of five smooth white pebbles on dark soil, softly glowing under pale moonlight.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"Little Thumbling's Pebbles\" (French name: \"Les cailloux du Petit Poucet\"); the icon shows this exact object and nothing else. Visual description: A single little thumbling's pebbles, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small winding trail of five smooth white pebbles on dark soil, softly glowing under pale moonlight. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34793,
+    "checks": {
+     "margins": {
+      "left": 0.1298828125,
+      "top": 0.1201171875,
+      "right": 0.12890625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       170,
+       163,
+       154
+      ],
+      "highlightRatio": 0.677,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.03,
+       "bloc pierre (#374151)": 4.14,
+       "page (#111827)": 7.12
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.767,
+      "partialRatio": 0.2335
+     }
+    },
+    "masterSha256": "a7b8b4ff24eb4eb1a1ec1be05bd43fac0722d6baa67a14dbff67590f6cd01300"
+   }
+  },
+  "jan27_13_plume_aurore": {
+   "target": "event:janvier_histoire_2027/jan27_13_plume_aurore",
+   "sha": "a5f368561b1092e0",
+   "file": "jan27_13_plume_aurore-a5f368561b1092e0.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Pen of L'Aurore\" (French name: \"La plume de L'Aurore\"); the icon shows this exact object and nothing else. Visual description: A single the pen of l'aurore, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. An old-fashioned steel-nib dip pen resting across a small ink pot, beside a folded vintage newspaper sheet with only blurred grey columns, no readable text. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Pen of L'Aurore",
+     "fr": "La plume de L'Aurore"
+    },
+    "brief": {
+     "subject": "A single the pen of l'aurore, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "An old-fashioned steel-nib dip pen resting across a small ink pot, beside a folded vintage newspaper sheet with only blurred grey columns, no readable text.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Pen of L'Aurore\" (French name: \"La plume de L'Aurore\"); the icon shows this exact object and nothing else. Visual description: A single the pen of l'aurore, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. An old-fashioned steel-nib dip pen resting across a small ink pot, beside a folded vintage newspaper sheet with only blurred grey columns, no readable text. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 42308,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.12890625,
+      "right": 0.1201171875,
+      "bottom": 0.1279296875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       123,
+       107,
+       93
+      ],
+      "highlightRatio": 0.36,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.48,
+       "bloc pierre (#374151)": 2.02,
+       "page (#111827)": 3.47
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.577,
+      "partialRatio": 0.423
+     }
+    },
+    "masterSha256": "a0b94bee7cad857fc0d34794bd2d1218672f5bbdaca8ead7b6157256cd84bc37"
+   }
+  },
+  "jan27_15_vitrine_musee": {
+   "target": "event:janvier_histoire_2027/jan27_15_vitrine_musee",
+   "sha": "5f09367cd9b53296",
+   "file": "jan27_15_vitrine_musee-5f09367cd9b53296.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The First Museum's Display Case\" (French name: \"La vitrine du premier musée\"); the icon shows this exact object and nothing else. Visual description: A single the first museum's display case, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique wooden display cabinet with a glass top, holding a single ordinary grey stone on a red velvet cushion. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The First Museum's Display Case",
+     "fr": "La vitrine du premier musée"
+    },
+    "brief": {
+     "subject": "A single the first museum's display case, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small antique wooden display cabinet with a glass top, holding a single ordinary grey stone on a red velvet cushion.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The First Museum's Display Case\" (French name: \"La vitrine du premier musée\"); the icon shows this exact object and nothing else. Visual description: A single the first museum's display case, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique wooden display cabinet with a glass top, holding a single ordinary grey stone on a red velvet cushion. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36458,
+    "checks": {
+     "margins": {
+      "left": 0.162109375,
+      "top": 0.1201171875,
+      "right": 0.1611328125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       117,
+       89,
+       71
+      ],
+      "highlightRatio": 0.22,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.18,
+       "bloc pierre (#374151)": 1.61,
+       "page (#111827)": 2.76
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.553,
+      "partialRatio": 0.4467
+     }
+    },
+    "masterSha256": "9c172e62fdb99b2ce7e986f3531177eac8fa90209f2fd965146ebcc2a369d37c"
+   }
+  },
+  "jan27_16_moulin_poche": {
+   "target": "event:janvier_histoire_2027/jan27_16_moulin_poche",
+   "sha": "5e017dc426a3a1f1",
+   "file": "jan27_16_moulin_poche-5e017dc426a3a1f1.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Pocket Windmill\" (French name: \"Le moulin à vent de poche\"); the icon shows this exact object and nothing else. Visual description: A single the pocket windmill, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A tiny wooden toy windmill with four canvas sails, a small dented knight's helmet leaning against its base. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Pocket Windmill",
+     "fr": "Le moulin à vent de poche"
+    },
+    "brief": {
+     "subject": "A single the pocket windmill, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A tiny wooden toy windmill with four canvas sails, a small dented knight's helmet leaning against its base.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Pocket Windmill\" (French name: \"Le moulin à vent de poche\"); the icon shows this exact object and nothing else. Visual description: A single the pocket windmill, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A tiny wooden toy windmill with four canvas sails, a small dented knight's helmet leaning against its base. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 39561,
+    "checks": {
+     "margins": {
+      "left": 0.197265625,
+      "top": 0.1201171875,
+      "right": 0.197265625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       146,
+       120,
+       94
+      ],
+      "highlightRatio": 0.427,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.83,
+       "bloc pierre (#374151)": 2.5,
+       "page (#111827)": 4.3
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.62,
+      "partialRatio": 0.3802
+     }
+    },
+    "masterSha256": "c2ebdeee3d3db6ad8a5bf5d4ad196d2015b5d8ab5d503a07a599459e6cd79e06"
+   }
+  },
+  "jan27_17_glacon_polaire": {
+   "target": "event:janvier_histoire_2027/jan27_17_glacon_polaire",
+   "sha": "70bb53fbe401f38f",
+   "file": "jan27_17_glacon_polaire-70bb53fbe401f38f.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Polar Circle Ice Cube\" (French name: \"Le glaçon du cercle polaire\"); the icon shows this exact object and nothing else. Visual description: A single the polar circle ice cube, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small chunk of clear blue-white sea ice with frost crystals, a short piece of old tarred ship rope wrapped around it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Polar Circle Ice Cube",
+     "fr": "Le glaçon du cercle polaire"
+    },
+    "brief": {
+     "subject": "A single the polar circle ice cube, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small chunk of clear blue-white sea ice with frost crystals, a short piece of old tarred ship rope wrapped around it.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Polar Circle Ice Cube\" (French name: \"Le glaçon du cercle polaire\"); the icon shows this exact object and nothing else. Visual description: A single the polar circle ice cube, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small chunk of clear blue-white sea ice with frost crystals, a short piece of old tarred ship rope wrapped around it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 42038,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1240234375,
+      "right": 0.1201171875,
+      "bottom": 0.123046875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       142,
+       157,
+       168
+      ],
+      "highlightRatio": 0.661,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.73,
+       "bloc pierre (#374151)": 3.72,
+       "page (#111827)": 6.4
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.571,
+      "partialRatio": 0.4289
+     }
+    },
+    "masterSha256": "1cf28fd4e3a1bf0d47469c523324b83d37cc3ca8da7ceb3493348f1753a45082"
+   }
+  },
+  "jan27_18_pot_miel": {
+   "target": "event:janvier_histoire_2027/jan27_18_pot_miel",
+   "sha": "7736e96b93ed0547",
+   "file": "jan27_18_pot_miel-7736e96b93ed0547.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Forgotten Honey Pot\" (French name: \"Le pot de miel oublié\"); the icon shows this exact object and nothing else. Visual description: A single the forgotten honey pot, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small round clay honey pot with a wooden honey dipper, golden honey dripping over the rim, no label and no character. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Forgotten Honey Pot",
+     "fr": "Le pot de miel oublié"
+    },
+    "brief": {
+     "subject": "A single the forgotten honey pot, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small round clay honey pot with a wooden honey dipper, golden honey dripping over the rim, no label and no character.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Forgotten Honey Pot\" (French name: \"Le pot de miel oublié\"); the icon shows this exact object and nothing else. Visual description: A single the forgotten honey pot, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small round clay honey pot with a wooden honey dipper, golden honey dripping over the rim, no label and no character. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38671,
+    "checks": {
+     "margins": {
+      "left": 0.21484375,
+      "top": 0.1201171875,
+      "right": 0.21484375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       139,
+       84,
+       44
+      ],
+      "highlightRatio": 0.232,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.22,
+       "bloc pierre (#374151)": 1.67,
+       "page (#111827)": 2.87
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.605,
+      "partialRatio": 0.3954
+     }
+    },
+    "masterSha256": "6b7feefce84d5b22b27169a4e70d8b395e1ef6d14b1dcd4a312d7d75c161a410"
+   }
+  },
+  "jan27_20_wagonnet_montagnes": {
+   "target": "event:janvier_histoire_2027/jan27_20_wagonnet_montagnes",
+   "sha": "eedaab2dc71d2552",
+   "file": "jan27_20_wagonnet_montagnes-eedaab2dc71d2552.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Roller-Coaster Mine Cart\" (French name: \"Le wagonnet des montagnes russes\"); the icon shows this exact object and nothing else. Visual description: A single the roller-coaster mine cart, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small red wooden mine cart with a little safety bar, sitting on a short curved section of wooden roller-coaster track. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Roller-Coaster Mine Cart",
+     "fr": "Le wagonnet des montagnes russes"
+    },
+    "brief": {
+     "subject": "A single the roller-coaster mine cart, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small red wooden mine cart with a little safety bar, sitting on a short curved section of wooden roller-coaster track.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Roller-Coaster Mine Cart\" (French name: \"Le wagonnet des montagnes russes\"); the icon shows this exact object and nothing else. Visual description: A single the roller-coaster mine cart, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small red wooden mine cart with a little safety bar, sitting on a short curved section of wooden roller-coaster track. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38913,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.16015625,
+      "right": 0.1201171875,
+      "bottom": 0.1591796875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       114,
+       68,
+       53
+      ],
+      "highlightRatio": 0.113,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.08,
+       "bloc pierre (#374151)": 1.27,
+       "page (#111827)": 2.18
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.579,
+      "partialRatio": 0.4208
+     }
+    },
+    "masterSha256": "3075491e300e9e8e2de3e6e09e8ff25dbc34eb35a23817defa8c6a440e448302"
+   }
+  },
+  "jan27_21_valise_supersonique": {
+   "target": "event:janvier_histoire_2027/jan27_21_valise_supersonique",
+   "sha": "0daf5a87f426a2d9",
+   "file": "jan27_21_valise_supersonique-0daf5a87f426a2d9.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Supersonic Suitcase\" (French name: \"La valise supersonique\"); the icon shows this exact object and nothing else. Visual description: A single the supersonic suitcase, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small vintage hard-shell suitcase with rounded corners and plain colourful travel stickers without text, a tiny white delta-wing paper plane resting on top. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Supersonic Suitcase",
+     "fr": "La valise supersonique"
+    },
+    "brief": {
+     "subject": "A single the supersonic suitcase, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small vintage hard-shell suitcase with rounded corners and plain colourful travel stickers without text, a tiny white delta-wing paper plane resting on top.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Supersonic Suitcase\" (French name: \"La valise supersonique\"); the icon shows this exact object and nothing else. Visual description: A single the supersonic suitcase, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small vintage hard-shell suitcase with rounded corners and plain colourful travel stickers without text, a tiny white delta-wing paper plane resting on top. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 39283,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1416015625,
+      "right": 0.1201171875,
+      "bottom": 0.140625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       114,
+       79,
+       59
+      ],
+      "highlightRatio": 0.178,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.04,
+       "bloc pierre (#374151)": 1.42,
+       "page (#111827)": 2.44
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.502,
+      "partialRatio": 0.4983
+     }
+    },
+    "masterSha256": "4ea9a724d30b613b09a68c42283649a99b22fc3e3f907652edc02234067b181b"
+   }
+  },
+  "jan27_22_stylo_amitie": {
+   "target": "event:janvier_histoire_2027/jan27_22_stylo_amitie",
+   "sha": "5ee3c0d23d897e6b",
+   "file": "jan27_22_stylo_amitie-5ee3c0d23d897e6b.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Friendship Pen\" (French name: \"Le stylo de l'amitié\"); the icon shows this exact object and nothing else. Visual description: A single the friendship pen, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. An elegant black fountain pen with a gold nib lying on a blank sheet of thick paper sealed with a plain red wax seal without any emblem. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Friendship Pen",
+     "fr": "Le stylo de l'amitié"
+    },
+    "brief": {
+     "subject": "A single the friendship pen, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "An elegant black fountain pen with a gold nib lying on a blank sheet of thick paper sealed with a plain red wax seal without any emblem.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Friendship Pen\" (French name: \"Le stylo de l'amitié\"); the icon shows this exact object and nothing else. Visual description: A single the friendship pen, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. An elegant black fountain pen with a gold nib lying on a blank sheet of thick paper sealed with a plain red wax seal without any emblem. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36809,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.162109375,
+      "right": 0.1201171875,
+      "bottom": 0.1611328125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       171,
+       147,
+       127
+      ],
+      "highlightRatio": 0.637,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.61,
+       "bloc pierre (#374151)": 3.55,
+       "page (#111827)": 6.12
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.617,
+      "partialRatio": 0.3828
+     }
+    },
+    "masterSha256": "0a71f7683fbb55adcdea6135a7909a8dcb724484f3ee5492d379726f7715a151"
+   }
+  },
+  "jan27_23_hublot_trieste": {
+   "target": "event:janvier_histoire_2027/jan27_23_hublot_trieste",
+   "sha": "4ed5fb153fb22736",
+   "file": "jan27_23_hublot_trieste-4ed5fb153fb22736.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Trieste's Porthole\" (French name: \"Le hublot du Trieste\"); the icon shows this exact object and nothing else. Visual description: A single the trieste's porthole, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A thick round porthole window of a deep-sea submersible, heavy steel frame with large bolts, dark blue water and one tiny glowing fish visible through the glass. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Trieste's Porthole",
+     "fr": "Le hublot du Trieste"
+    },
+    "brief": {
+     "subject": "A single the trieste's porthole, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A thick round porthole window of a deep-sea submersible, heavy steel frame with large bolts, dark blue water and one tiny glowing fish visible through the glass.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Trieste's Porthole\" (French name: \"Le hublot du Trieste\"); the icon shows this exact object and nothing else. Visual description: A single the trieste's porthole, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A thick round porthole window of a deep-sea submersible, heavy steel frame with large bolts, dark blue water and one tiny glowing fish visible through the glass. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 39495,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.123046875,
+      "right": 0.1201171875,
+      "bottom": 0.1220703125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       86,
+       91,
+       90
+      ],
+      "highlightRatio": 0.201,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.1,
+       "bloc pierre (#374151)": 1.5,
+       "page (#111827)": 2.57
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.504,
+      "partialRatio": 0.4958
+     }
+    },
+    "masterSha256": "23916e0f94a708f4c8bb6f33cf3cf200d0b19c983717effd1e8e57b9a7649b8e"
+   }
+  },
+  "jan27_24_pepite_marshall": {
+   "target": "event:janvier_histoire_2027/jan27_24_pepite_marshall",
+   "sha": "93e47627eafc9563",
+   "file": "jan27_24_pepite_marshall-93e47627eafc9563.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"Marshall's Nugget\" (French name: \"La pépite de Marshall\"); the icon shows this exact object and nothing else. Visual description: A single marshall's nugget, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single irregular raw gold nugget with a rough shiny surface, a few grains of river sand scattered around it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "Marshall's Nugget",
+     "fr": "La pépite de Marshall"
+    },
+    "brief": {
+     "subject": "A single marshall's nugget, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A single irregular raw gold nugget with a rough shiny surface, a few grains of river sand scattered around it.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"Marshall's Nugget\" (French name: \"La pépite de Marshall\"); the icon shows this exact object and nothing else. Visual description: A single marshall's nugget, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single irregular raw gold nugget with a rough shiny surface, a few grains of river sand scattered around it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 40882,
+    "checks": {
+     "margins": {
+      "left": 0.1396484375,
+      "top": 0.1201171875,
+      "right": 0.138671875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       181,
+       129,
+       42
+      ],
+      "highlightRatio": 0.453,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.21,
+       "bloc pierre (#374151)": 3.01,
+       "page (#111827)": 5.19
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.571,
+      "partialRatio": 0.4295
+     }
+    },
+    "masterSha256": "923a4f10f20035e99a4dc0aa01eb536adfe87917b1ff832ea30a29ea90fbc10e"
+   }
+  },
+  "jan27_25_patin_chamonix": {
+   "target": "event:janvier_histoire_2027/jan27_25_patin_chamonix",
+   "sha": "d6a2b7a661d6a247",
+   "file": "jan27_25_patin_chamonix-d6a2b7a661d6a247.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Chamonix Skate\" (French name: \"Le patin de Chamonix\"); the icon shows this exact object and nothing else. Visual description: A single the chamonix skate, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single vintage brown leather ice skate with a long steel blade and loose laces, a light frost on the blade. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Chamonix Skate",
+     "fr": "Le patin de Chamonix"
+    },
+    "brief": {
+     "subject": "A single the chamonix skate, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A single vintage brown leather ice skate with a long steel blade and loose laces, a light frost on the blade.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Chamonix Skate\" (French name: \"Le patin de Chamonix\"); the icon shows this exact object and nothing else. Visual description: A single the chamonix skate, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single vintage brown leather ice skate with a long steel blade and loose laces, a light frost on the blade. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 41283,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1201171875,
+      "right": 0.1201171875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       103,
+       79,
+       68
+      ],
+      "highlightRatio": 0.156,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.01,
+       "bloc pierre (#374151)": 1.37,
+       "page (#111827)": 2.36
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.579,
+      "partialRatio": 0.4214
+     }
+    },
+    "masterSha256": "a76b83831905dd718cb0c9ea859583e6693681e425db2f384361273fb0d7a12a"
+   }
+  },
+  "jan27_26_ecran_gresille": {
+   "target": "event:janvier_histoire_2027/jan27_26_ecran_gresille",
+   "sha": "f8eb555d0a25632a",
+   "file": "jan27_26_ecran_gresille-f8eb555d0a25632a.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Flickering Screen\" (French name: \"L'écran qui grésille\"); the icon shows this exact object and nothing else. Visual description: A single the flickering screen, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique mechanical television: a wooden box with a tiny round glowing orange screen, a large spinning perforated disc visible at the side. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Flickering Screen",
+     "fr": "L'écran qui grésille"
+    },
+    "brief": {
+     "subject": "A single the flickering screen, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small antique mechanical television: a wooden box with a tiny round glowing orange screen, a large spinning perforated disc visible at the side.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Flickering Screen\" (French name: \"L'écran qui grésille\"); the icon shows this exact object and nothing else. Visual description: A single the flickering screen, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique mechanical television: a wooden box with a tiny round glowing orange screen, a large spinning perforated disc visible at the side. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 39986,
+    "checks": {
+     "margins": {
+      "left": 0.126953125,
+      "top": 0.1201171875,
+      "right": 0.1259765625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       105,
+       74,
+       50
+      ],
+      "highlightRatio": 0.143,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.06,
+       "bloc pierre (#374151)": 1.29,
+       "page (#111827)": 2.22
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.516,
+      "partialRatio": 0.4837
+     }
+    },
+    "masterSha256": "c0f67e8f4076d3fc74bcbade6b44a2c346158ed51d842b07b010f8a04b0cac6c"
+   }
+  },
+  "jan27_27_ampoule_edison": {
+   "target": "event:janvier_histoire_2027/jan27_27_ampoule_edison",
+   "sha": "548a6c76643c0b86",
+   "file": "jan27_27_ampoule_edison-548a6c76643c0b86.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"Edison's Bulb\" (French name: \"L'ampoule d'Edison\"); the icon shows this exact object and nothing else. Visual description: A single edison's bulb, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single antique clear glass light bulb with a glowing looped carbon filament and a brass screw base. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "Edison's Bulb",
+     "fr": "L'ampoule d'Edison"
+    },
+    "brief": {
+     "subject": "A single edison's bulb, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A single antique clear glass light bulb with a glowing looped carbon filament and a brass screw base.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"Edison's Bulb\" (French name: \"L'ampoule d'Edison\"); the icon shows this exact object and nothing else. Visual description: A single edison's bulb, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A single antique clear glass light bulb with a glowing looped carbon filament and a brass screw base. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36053,
+    "checks": {
+     "margins": {
+      "left": 0.25390625,
+      "top": 0.1201171875,
+      "right": 0.25390625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       180,
+       147,
+       103
+      ],
+      "highlightRatio": 0.603,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.63,
+       "bloc pierre (#374151)": 3.59,
+       "page (#111827)": 6.18
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.722,
+      "partialRatio": 0.2781
+     }
+    },
+    "masterSha256": "8c2cbf8e49cfdacfbee0bccbc326f6d657a7fd9a84605086f3868e03d33b9ca1"
+   }
+  },
+  "jan27_28_tasse_the": {
+   "target": "event:janvier_histoire_2027/jan27_28_tasse_the",
+   "sha": "f7c1c3d8f401f193",
+   "file": "jan27_28_tasse_the-f7c1c3d8f401f193.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Teacup of Pride\" (French name: \"La tasse de thé de l'orgueil\"); the icon shows this exact object and nothing else. Visual description: A single the teacup of pride, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A delicate porcelain teacup and saucer decorated with tiny blue flowers, a wisp of steam, a small folded letter with a plain wax seal beside it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Teacup of Pride",
+     "fr": "La tasse de thé de l'orgueil"
+    },
+    "brief": {
+     "subject": "A single the teacup of pride, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A delicate porcelain teacup and saucer decorated with tiny blue flowers, a wisp of steam, a small folded letter with a plain wax seal beside it.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Teacup of Pride\" (French name: \"La tasse de thé de l'orgueil\"); the icon shows this exact object and nothing else. Visual description: A single the teacup of pride, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A delicate porcelain teacup and saucer decorated with tiny blue flowers, a wisp of steam, a small folded letter with a plain wax seal beside it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35812,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1396484375,
+      "right": 0.1201171875,
+      "bottom": 0.1396484375,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       179,
+       155,
+       130
+      ],
+      "highlightRatio": 0.623,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.84,
+       "bloc pierre (#374151)": 3.88,
+       "page (#111827)": 6.68
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.577,
+      "partialRatio": 0.423
+     }
+    },
+    "masterSha256": "d909747c773732d7a591ee260266eea0afab467cc12faab8d2dc940aa62390b8"
+   }
+  },
+  "jan27_29_manivelle_auto": {
+   "target": "event:janvier_histoire_2027/jan27_29_manivelle_auto",
+   "sha": "d3d4c8e29cad1ae4",
+   "file": "jan27_29_manivelle_auto-d3d4c8e29cad1ae4.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The First Car's Crank\" (French name: \"La manivelle de la première auto\"); the icon shows this exact object and nothing else. Visual description: A single the first car's crank, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique brass engine crank handle lying next to a single spoked wooden wheel with a thin iron tyre. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The First Car's Crank",
+     "fr": "La manivelle de la première auto"
+    },
+    "brief": {
+     "subject": "A single the first car's crank, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small antique brass engine crank handle lying next to a single spoked wooden wheel with a thin iron tyre.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The First Car's Crank\" (French name: \"La manivelle de la première auto\"); the icon shows this exact object and nothing else. Visual description: A single the first car's crank, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small antique brass engine crank handle lying next to a single spoked wooden wheel with a thin iron tyre. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38235,
+    "checks": {
+     "margins": {
+      "left": 0.12890625,
+      "top": 0.1201171875,
+      "right": 0.1279296875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       118,
+       87,
+       64
+      ],
+      "highlightRatio": 0.139,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.16,
+       "bloc pierre (#374151)": 1.58,
+       "page (#111827)": 2.72
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.606,
+      "partialRatio": 0.3943
+     }
+    },
+    "masterSha256": "7684220f9b2f920364e6b39e5ad576a0eb7f847481f7dd8d593d52a4cce8e23f"
+   }
+  },
+  "jan27_30_micro_toit": {
+   "target": "event:janvier_histoire_2027/jan27_30_micro_toit",
+   "sha": "73b825f6b6ced2f5",
+   "file": "jan27_30_micro_toit-73b825f6b6ced2f5.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Rooftop Microphone\" (French name: \"Le micro du toit\"); the icon shows this exact object and nothing else. Visual description: A single the rooftop microphone, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A vintage chrome microphone on a short stand with a tangled black cable, a few grey roof slates beneath it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Rooftop Microphone",
+     "fr": "Le micro du toit"
+    },
+    "brief": {
+     "subject": "A single the rooftop microphone, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A vintage chrome microphone on a short stand with a tangled black cable, a few grey roof slates beneath it.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Rooftop Microphone\" (French name: \"Le micro du toit\"); the icon shows this exact object and nothing else. Visual description: A single the rooftop microphone, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A vintage chrome microphone on a short stand with a tangled black cable, a few grey roof slates beneath it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36465,
+    "checks": {
+     "margins": {
+      "left": 0.18359375,
+      "top": 0.1201171875,
+      "right": 0.1826171875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       109,
+       101,
+       95
+      ],
+      "highlightRatio": 0.269,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.33,
+       "bloc pierre (#374151)": 1.81,
+       "page (#111827)": 3.12
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.651,
+      "partialRatio": 0.3489
+     }
+    },
+    "masterSha256": "b08f3289293907f67a6d23b2e0b8cf75fc8bb766993b9ce005f01bbab17389f4"
+   }
+  },
+  "jan27_31_antenne_explorer": {
+   "target": "event:janvier_histoire_2027/jan27_31_antenne_explorer",
+   "sha": "572bb3605da3b39c",
+   "file": "jan27_31_antenne_explorer-572bb3605da3b39c.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"Explorer 1's Antenna\" (French name: \"L'antenne d'Explorer 1\"); the icon shows this exact object and nothing else. Visual description: A single explorer 1's antenna, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A slender pencil-shaped small satellite with four thin whip antennas, polished metal body with white and dark stripes, no text. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "Explorer 1's Antenna",
+     "fr": "L'antenne d'Explorer 1"
+    },
+    "brief": {
+     "subject": "A single explorer 1's antenna, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A slender pencil-shaped small satellite with four thin whip antennas, polished metal body with white and dark stripes, no text.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"Explorer 1's Antenna\" (French name: \"L'antenne d'Explorer 1\"); the icon shows this exact object and nothing else. Visual description: A single explorer 1's antenna, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A slender pencil-shaped small satellite with four thin whip antennas, polished metal body with white and dark stripes, no text. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34249,
+    "checks": {
+     "margins": {
+      "left": 0.1357421875,
+      "top": 0.1201171875,
+      "right": 0.1357421875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       138,
+       128,
+       115
+      ],
+      "highlightRatio": 0.427,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.95,
+       "bloc pierre (#374151)": 2.66,
+       "page (#111827)": 4.58
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.841,
+      "partialRatio": 0.1586
+     }
+    },
+    "masterSha256": "86183c22fcf30fb2dc5c05e48eb9f4c42e52f4703ada1e291ac7ebe438d9ce34"
+   }
+  },
+  "jan27_14_galet_titan": {
+   "target": "event:janvier_histoire_2027/jan27_14_galet_titan",
+   "sha": "9e34b7b8e7986d27",
+   "file": "jan27_14_galet_titan-9e34b7b8e7986d27.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"The Titan Pebble\" (French name: \"Le galet de Titan\"); the icon shows this exact object and nothing else. Visual description: A single the titan pebble, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A smooth rounded orange-brown icy pebble with a frosty sheen, resting on a small patch of orange hazy sand. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Titan Pebble",
+     "fr": "Le galet de Titan"
+    },
+    "brief": {
+     "subject": "A single the titan pebble, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A smooth rounded orange-brown icy pebble with a frosty sheen, resting on a small patch of orange hazy sand.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Titan Pebble\" (French name: \"Le galet de Titan\"); the icon shows this exact object and nothing else. Visual description: A single the titan pebble, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A smooth rounded orange-brown icy pebble with a frosty sheen, resting on a small patch of orange hazy sand. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37311,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.14453125,
+      "right": 0.1201171875,
+      "bottom": 0.1435546875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       172,
+       102,
+       55
+      ],
+      "highlightRatio": 0.329,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.69,
+       "bloc pierre (#374151)": 2.31,
+       "page (#111827)": 3.97
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.519,
+      "partialRatio": 0.4807
+     }
+    },
+    "masterSha256": "044e958fe75ea80052a5799d547f3e0cd6521d9702064c3f3075f0704ef81bfe"
+   }
+  },
+  "jan27_19_bouilloire_watt": {
+   "target": "event:janvier_histoire_2027/jan27_19_bouilloire_watt",
+   "sha": "3e1ffef2f721f092",
+   "file": "jan27_19_bouilloire_watt-3e1ffef2f721f092.webp",
+   "meta": {
+    "kind": "event",
+    "prompt": "Object to depict: \"Watt's Kettle\" (French name: \"La bouilloire de Watt\"); the icon shows this exact object and nothing else. Visual description: A single watt's kettle, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small dented copper kettle puffing a curl of white steam, a tiny brass gear lying next to it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "Watt's Kettle",
+     "fr": "La bouilloire de Watt"
+    },
+    "brief": {
+     "subject": "A single watt's kettle, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event",
+     "details": "A small dented copper kettle puffing a curl of white steam, a tiny brass gear lying next to it.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"Watt's Kettle\" (French name: \"La bouilloire de Watt\"); the icon shows this exact object and nothing else. Visual description: A single watt's kettle, a collectible souvenir of the \"January: The Mine Travels Back in Time\" event, premium stylized 3D low-poly game collectible item icon. A small dented copper kettle puffing a curl of white steam, a tiny brass gear lying next to it. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37631,
+    "checks": {
+     "margins": {
+      "left": 0.1533203125,
+      "top": 0.1201171875,
+      "right": 0.15234375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       133,
+       91,
+       60
+      ],
+      "highlightRatio": 0.231,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.28,
+       "bloc pierre (#374151)": 1.75,
+       "page (#111827)": 3.01
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.583,
+      "partialRatio": 0.4173
+     }
+    },
+    "masterSha256": "2cd2f83d725183439fe3020f0ec1bb4de19e8e05aab6e6697c049e74ec01600d"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "event:janvier_histoire_2027/jan27_09_lampe_davy",
+   "sha": "a5c3da8fb69dbb23",
+   "at": "2026-12-24T22:50:24.349Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29551,
+   "usage": {
+    "input_tokens": 1367,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 343
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3123
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_01_euro_tout_neuf",
+   "sha": "033d32e2da36bd86",
+   "at": "2026-12-24T22:51:14.225Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31621,
+   "usage": {
+    "input_tokens": 1377,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 353
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3133
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_02_poussiere_comete",
+   "sha": "cba5e6abfb141a1b",
+   "at": "2026-12-24T22:51:52.704Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32123,
+   "usage": {
+    "input_tokens": 1374,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 350
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3130
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_03_paille_secours",
+   "sha": "b5a7b2f748f41b28",
+   "at": "2026-12-24T22:52:34.876Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33324,
+   "usage": {
+    "input_tokens": 1365,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 341
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3121
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_04_tablette_six_points",
+   "sha": "dea99ff7e53b9a24",
+   "at": "2026-12-24T22:53:12.798Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31348,
+   "usage": {
+    "input_tokens": 1371,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 347
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3127
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_05_rivet_pont_dore",
+   "sha": "55d7cf64d4c343bd",
+   "at": "2026-12-24T22:53:51.047Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30046,
+   "usage": {
+    "input_tokens": 1368,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 344
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3124
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_06_puzzle_continents",
+   "sha": "751954a5d54c1921",
+   "at": "2026-12-24T22:54:35.925Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33764,
+   "usage": {
+    "input_tokens": 1361,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 337
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3117
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_07_billes_galilee",
+   "sha": "c0b4976f96ad8825",
+   "at": "2026-12-24T22:55:14.426Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29753,
+   "usage": {
+    "input_tokens": 1374,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 350
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3130
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_08_carte_perforee",
+   "sha": "d7c9b1c41cb009e8",
+   "at": "2026-12-24T22:55:52.943Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30195,
+   "usage": {
+    "input_tokens": 1361,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 337
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3117
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_10_ticket_metro",
+   "sha": "e63c7c70405bea72",
+   "at": "2026-12-24T22:56:30.290Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29440,
+   "usage": {
+    "input_tokens": 1361,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 337
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3117
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_11_flacon_toronto",
+   "sha": "e955e86e069efab2",
+   "at": "2026-12-24T22:57:08.616Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30652,
+   "usage": {
+    "input_tokens": 1367,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 343
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3123
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_12_cailloux_poucet",
+   "sha": "1f093fa8be8048c0",
+   "at": "2026-12-24T22:57:45.422Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 28108,
+   "usage": {
+    "input_tokens": 1368,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 344
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3124
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_13_plume_aurore",
+   "sha": "a5f368561b1092e0",
+   "at": "2026-12-24T22:58:29.933Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32528,
+   "usage": {
+    "input_tokens": 1375,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 351
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3131
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_15_vitrine_musee",
+   "sha": "5f09367cd9b53296",
+   "at": "2026-12-24T22:59:40.018Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29346,
+   "usage": {
+    "input_tokens": 1365,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 341
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3121
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_16_moulin_poche",
+   "sha": "5e017dc426a3a1f1",
+   "at": "2026-12-24T23:00:21.196Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32326,
+   "usage": {
+    "input_tokens": 1361,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 337
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3117
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_17_glacon_polaire",
+   "sha": "70bb53fbe401f38f",
+   "at": "2026-12-24T23:01:05.513Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32478,
+   "usage": {
+    "input_tokens": 1367,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 343
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3123
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_18_pot_miel",
+   "sha": "7736e96b93ed0547",
+   "at": "2026-12-24T23:01:45.662Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31760,
+   "usage": {
+    "input_tokens": 1363,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 339
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3119
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_20_wagonnet_montagnes",
+   "sha": "eedaab2dc71d2552",
+   "at": "2026-12-24T23:02:58.429Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31814,
+   "usage": {
+    "input_tokens": 1368,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 344
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3124
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_21_valise_supersonique",
+   "sha": "0daf5a87f426a2d9",
+   "at": "2026-12-24T23:03:39.294Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31416,
+   "usage": {
+    "input_tokens": 1369,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 345
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3125
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_22_stylo_amitie",
+   "sha": "5ee3c0d23d897e6b",
+   "at": "2026-12-24T23:04:18.857Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30045,
+   "usage": {
+    "input_tokens": 1365,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 341
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3121
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_23_hublot_trieste",
+   "sha": "4ed5fb153fb22736",
+   "at": "2026-12-24T23:04:59.949Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31757,
+   "usage": {
+    "input_tokens": 1381,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 357
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3137
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_24_pepite_marshall",
+   "sha": "93e47627eafc9563",
+   "at": "2026-12-24T23:05:42.619Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32701,
+   "usage": {
+    "input_tokens": 1361,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 337
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3117
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_25_patin_chamonix",
+   "sha": "d6a2b7a661d6a247",
+   "at": "2026-12-24T23:06:25.783Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33166,
+   "usage": {
+    "input_tokens": 1365,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 341
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3121
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_26_ecran_gresille",
+   "sha": "f8eb555d0a25632a",
+   "at": "2026-12-24T23:07:07.647Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33014,
+   "usage": {
+    "input_tokens": 1366,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 342
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3122
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_27_ampoule_edison",
+   "sha": "548a6c76643c0b86",
+   "at": "2026-12-24T23:07:45.314Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29362,
+   "usage": {
+    "input_tokens": 1360,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 336
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3116
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_28_tasse_the",
+   "sha": "f7c1c3d8f401f193",
+   "at": "2026-12-24T23:08:22.801Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31151,
+   "usage": {
+    "input_tokens": 1378,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 354
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3134
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_29_manivelle_auto",
+   "sha": "d3d4c8e29cad1ae4",
+   "at": "2026-12-24T23:09:06.054Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32835,
+   "usage": {
+    "input_tokens": 1365,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 341
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3121
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_30_micro_toit",
+   "sha": "73b825f6b6ced2f5",
+   "at": "2026-12-24T23:09:44.407Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31528,
+   "usage": {
+    "input_tokens": 1360,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 336
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3116
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_31_antenne_explorer",
+   "sha": "572bb3605da3b39c",
+   "at": "2026-12-24T23:10:23.410Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29706,
+   "usage": {
+    "input_tokens": 1368,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 344
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3124
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_14_galet_titan",
+   "sha": "9e34b7b8e7986d27",
+   "at": "2026-12-24T23:15:10.756Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32144,
+   "usage": {
+    "input_tokens": 1363,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 339
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3119
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_19_bouilloire_watt",
+   "sha": "3e1ffef2f721f092",
+   "at": "2026-12-24T23:15:49.886Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32038,
+   "usage": {
+    "input_tokens": 1361,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 337
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3117
+   }
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_05_rivet_pont_dore",
+   "sha": "89e69ab34cf4c3cb",
+   "at": "2026-12-24T23:18:59.838Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32315,
+   "usage": {
+    "input_tokens": 1385,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 361
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3141
+   }
+  }
+ ],
+ "refusedByControls": [
+  {
+   "target": "event:janvier_histoire_2027/jan27_14_galet_titan",
+   "at": "2026-12-24T22:59:01Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "reason": "Image refusée par les contrôles tools/icons/process.js (coins non transparents) — second essai manuel réussi"
+  },
+  {
+   "target": "event:janvier_histoire_2027/jan27_19_bouilloire_watt",
+   "at": "2026-12-24T23:02:17Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "reason": "Image refusée par les contrôles tools/icons/process.js (coins non transparents) — second essai manuel réussi"
+  }
+ ]
+}

@@ -2178,9 +2178,11 @@ function showEventItemSheet(ev, it, active, opener) {
   const lang = I18n.getCurrent();
   const fmt = iso => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
   const evName = `${ev.icon || '🎉'} ${_badgeText(ev.names)}`;
-  const when = active ? t('events.until', { date: fmt(ev.endsAt) }) : t('events.ended', { date: fmt(ev.endsAt) });
+  // Fin EXCLUE (1er du mois suivant 00:00, #56) : la dernière minute couverte est la veille (#165, même règle que _eventDayLong)
+  const last = new Date(Date.parse(ev.endsAt) - 1).toISOString();
+  const when = active ? t('events.until', { date: fmt(last) }) : t('events.ended', { date: fmt(last) });
   // Carte (#137, 19/12) : la date est celle de la DISPONIBILITÉ au minage, jamais celle des effets (souvent permanents)
-  const avail = t(active ? 'events.avail_until' : 'events.avail_ended', { date: fmt(ev.endsAt) });
+  const avail = t(active ? 'events.avail_until' : 'events.avail_ended', { date: fmt(last) });
   if (_cardsOn()) { _openItemSheet(_eventItemCard(ev, it, active, { lang, fmt, avail }), opener); return; }
   _openItemSheet({
     found: !!it.found,

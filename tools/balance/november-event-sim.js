@@ -50,13 +50,13 @@ function rng(seed) {   // mulberry32, indépendant du hasard du jeu
  *   found = part des joueurs qui ont l'objet fin novembre ; byDay = nombre moyen d'objets et
  *   part de collections complètes à la fin du jour N de jeu.
  */
-function run(profile, { runs = 10000, scale = 1, seed = 86, items = EVENT.items } = {}) {
+function run(profile, { runs = 10000, scale = 1, seed = 86, items = EVENT.items, totalDays = DAYS, checkDays = CHECK_DAYS } = {}) {
   const list = items.filter(i => i.enabled !== false).map(i => ({ ...i, p: Math.min(1, i.chancePct * scale / 100) }));
-  const days = DAYS - (profile.startDay || 0);
+  const days = totalDays - (profile.startDay || 0);
   const seasons = Math.ceil(days / 7);
   const rules = sim.currentRules();
   const found = Object.fromEntries(list.map(i => [i.id, 0]));
-  const atDay = CHECK_DAYS.filter(d => d <= days);
+  const atDay = checkDays.filter(d => d <= days);
   const sumAt = atDay.map(() => 0), allAt = atDay.map(() => 0);
   const blocks = [];
   for (let r = 0; r < runs; r++) {

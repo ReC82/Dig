@@ -1,0 +1,409 @@
+{
+  "eventId": "janvier_histoire_2027",
+  "_note": "#165 (24/12/2026) — « Pourquoi cet objet ? » : chaque fait (jour/mois/année) relu le 24/12/2026 sur la source citée (lecture directe de la page, termes et date contrôlés). Importé seulement pour les objets sans explication ; une saisie admin n'est jamais écrasée.",
+  "items": {
+    "jan27_01_euro_tout_neuf": {
+      "refDate": "01-01",
+      "historicDate": "2002-01-01",
+      "sourceUrl": "https://www.ecb.europa.eu/euro/intro/html/index.en.html",
+      "sourceTitle": "Banque centrale européenne — Introduction of the euro",
+      "verified": true,
+      "explains": {
+        "fr": "Le 1er janvier 2002, les billets et les pièces en euro entrent en circulation, notamment en Belgique. Ils remplacent les monnaies nationales, comme le franc belge, à des taux de conversion fixes.",
+        "en": "On 1 January 2002, euro banknotes and coins entered circulation, including in Belgium. They replaced the national currencies, such as the Belgian franc, at fixed conversion rates.",
+        "nl": "Op 1 januari 2002 kwamen de eurobiljetten en -munten in omloop, onder meer in België. Ze vervingen de nationale munten, zoals de Belgische frank, tegen vaste omrekeningskoersen.",
+        "es": "El 1 de enero de 2002 entraron en circulación los billetes y monedas de euro, entre otros lugares en Bélgica. Sustituyeron a las monedas nacionales, como el franco belga, a tipos de conversión fijos."
+      }
+    },
+    "jan27_02_poussiere_comete": {
+      "refDate": "01-02",
+      "historicDate": "2004-01-02",
+      "sourceUrl": "https://science.nasa.gov/mission/stardust/",
+      "sourceTitle": "NASA — Stardust",
+      "verified": true,
+      "explains": {
+        "fr": "Le 2 janvier 2004, la sonde Stardust de la NASA passe au plus près de la comète Wild 2 et capture des grains de sa poussière dans un piège en aérogel. Les échantillons sont revenus sur Terre le 15 janvier 2006.",
+        "en": "On 2 January 2004, NASA's Stardust probe made its closest approach to Comet Wild 2 and captured grains of its dust in an aerogel trap. The samples returned to Earth on 15 January 2006.",
+        "nl": "Op 2 januari 2004 kwam de NASA-sonde Stardust het dichtst bij komeet Wild 2 en ving stofkorrels op in een val van aerogel. De stalen kwamen op 15 januari 2006 terug op aarde.",
+        "es": "El 2 de enero de 2004, la sonda Stardust de la NASA pasó lo más cerca posible del cometa Wild 2 y capturó granos de su polvo en una trampa de aerogel. Las muestras regresaron a la Tierra el 15 de enero de 2006."
+      }
+    },
+    "jan27_03_paille_secours": {
+      "refDate": "01-03",
+      "historicDate": "1888-01-03",
+      "sourceUrl": "https://patents.google.com/patent/US375962A/en",
+      "sourceTitle": "Google Patents — US 375 962, Artificial straw (M. C. Stone)",
+      "verified": true,
+      "explains": {
+        "fr": "Le 3 janvier 1888, l'Américain Marvin C. Stone, de Washington, obtient le brevet américain n° 375 962 pour une « paille artificielle » en papier, qui remplace les tiges de paille naturelle utilisées pour boire.",
+        "en": "On 3 January 1888, Marvin C. Stone of Washington was granted US patent no. 375,962 for an \"artificial straw\" made of paper, replacing the natural straw stems used for drinking.",
+        "nl": "Op 3 januari 1888 kreeg de Amerikaan Marvin C. Stone uit Washington het Amerikaanse octrooi nr. 375.962 voor een papieren \"kunstmatig rietje\", ter vervanging van de natuurlijke strohalmen om mee te drinken.",
+        "es": "El 3 de enero de 1888, el estadounidense Marvin C. Stone, de Washington, obtuvo la patente estadounidense n.º 375.962 de una «pajita artificial» de papel, que sustituía a los tallos de paja natural usados para beber."
+      }
+    },
+    "jan27_04_tablette_six_points": {
+      "refDate": "01-04",
+      "historicDate": "1809-01-04",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Louis_Braille",
+      "sourceTitle": "Wikipedia (EN) — Louis Braille",
+      "verified": true,
+      "explains": {
+        "fr": "Louis Braille naît le 4 janvier 1809 à Coupvray, en France. Devenu aveugle enfant, il invente un système d'écriture en points en relief, lisible du bout des doigts, aujourd'hui utilisé dans le monde entier.",
+        "en": "Louis Braille was born on 4 January 1809 in Coupvray, France. Blind from childhood, he invented a writing system of raised dots, read with the fingertips and now used all over the world.",
+        "nl": "Louis Braille werd geboren op 4 januari 1809 in Coupvray, Frankrijk. Als kind werd hij blind; hij bedacht een schrift van voelbare puntjes, leesbaar met de vingertoppen en nu wereldwijd gebruikt.",
+        "es": "Louis Braille nació el 4 de enero de 1809 en Coupvray, Francia. Ciego desde niño, inventó un sistema de escritura de puntos en relieve, que se lee con la yema de los dedos y hoy se usa en todo el mundo."
+      }
+    },
+    "jan27_05_rivet_pont_dore": {
+      "refDate": "01-05",
+      "historicDate": "1933-01-05",
+      "sourceUrl": "https://www.goldengate.org/bridge/history-research/bridge-construction/construction/",
+      "sourceTitle": "Golden Gate Bridge District — Construction",
+      "verified": true,
+      "explains": {
+        "fr": "Le 5 janvier 1933 commence la construction du Golden Gate Bridge, le pont suspendu qui franchit l'entrée de la baie de San Francisco. Les travaux s'achèvent en 1937.",
+        "en": "On 5 January 1933, construction began on the Golden Gate Bridge, the suspension bridge spanning the entrance to San Francisco Bay. The work was completed in 1937.",
+        "nl": "Op 5 januari 1933 begon de bouw van de Golden Gate Bridge, de hangbrug over de ingang van de Baai van San Francisco. De werken waren in 1937 klaar.",
+        "es": "El 5 de enero de 1933 comenzó la construcción del Golden Gate, el puente colgante que cruza la entrada de la bahía de San Francisco. Las obras terminaron en 1937."
+      }
+    },
+    "jan27_06_puzzle_continents": {
+      "refDate": "01-06",
+      "historicDate": "1912-01-06",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Alfred_Wegener",
+      "sourceTitle": "Wikipedia (EN) — Alfred Wegener",
+      "verified": true,
+      "explains": {
+        "fr": "Le 6 janvier 1912, à Francfort, le scientifique allemand Alfred Wegener présente pour la première fois son idée de dérive des continents lors d'une conférence. Longtemps rejetée, elle a ouvert la voie à la tectonique des plaques.",
+        "en": "On 6 January 1912, in Frankfurt, the German scientist Alfred Wegener presented his idea of continental drift for the first time in a lecture. Long rejected, it paved the way for plate tectonics.",
+        "nl": "Op 6 januari 1912 stelde de Duitse wetenschapper Alfred Wegener in Frankfurt voor het eerst zijn idee van de continentverschuiving voor tijdens een lezing. Lang verworpen, effende het de weg voor de platentektoniek.",
+        "es": "El 6 de enero de 1912, en Fráncfort, el científico alemán Alfred Wegener presentó por primera vez su idea de la deriva continental en una conferencia. Rechazada durante mucho tiempo, abrió el camino a la tectónica de placas."
+      }
+    },
+    "jan27_07_billes_galilee": {
+      "refDate": "01-07",
+      "historicDate": "1610-01-07",
+      "sourceUrl": "https://www.nasa.gov/general/415-years-ago-astronomer-galileo-discovers-jupiters-moons/",
+      "sourceTitle": "NASA — 415 Years Ago: Astronomer Galileo Discovers Jupiter’s Moons",
+      "verified": true,
+      "explains": {
+        "fr": "Le 7 janvier 1610, Galilée observe Jupiter avec sa lunette améliorée et remarque de petits points lumineux près de la planète. Il comprend bientôt que ce sont des lunes : Io, Europe, Ganymède et Callisto.",
+        "en": "On 7 January 1610, Galileo observed Jupiter with his improved telescope and noticed small points of light near the planet. He soon understood they were moons: Io, Europa, Ganymede and Callisto.",
+        "nl": "Op 7 januari 1610 bekeek Galilei Jupiter met zijn verbeterde telescoop en zag kleine lichtpuntjes bij de planeet. Hij begreep al snel dat het manen waren: Io, Europa, Ganymedes en Callisto.",
+        "es": "El 7 de enero de 1610, Galileo observó Júpiter con su telescopio mejorado y vio pequeños puntos de luz cerca del planeta. Pronto comprendió que eran lunas: Ío, Europa, Ganímedes y Calisto."
+      }
+    },
+    "jan27_08_carte_perforee": {
+      "refDate": "01-08",
+      "historicDate": "1889-01-08",
+      "sourceUrl": "https://patents.google.com/patent/US395782A/en",
+      "sourceTitle": "Google Patents — US 395 782, Art of compiling statistics (H. Hollerith)",
+      "verified": true,
+      "explains": {
+        "fr": "Le 8 janvier 1889, l'Américain Herman Hollerith obtient un brevet pour une méthode de compilation des statistiques à l'aide de cartes perforées lues par une machine. Ce principe est l'un des ancêtres de l'informatique.",
+        "en": "On 8 January 1889, the American Herman Hollerith was granted a patent for a method of compiling statistics using punched cards read by a machine. This principle is one of the ancestors of computing.",
+        "nl": "Op 8 januari 1889 kreeg de Amerikaan Herman Hollerith een octrooi op een methode om statistieken samen te stellen met ponskaarten die door een machine gelezen worden. Dat principe is een van de voorlopers van de informatica.",
+        "es": "El 8 de enero de 1889, el estadounidense Herman Hollerith obtuvo una patente para un método de compilar estadísticas con tarjetas perforadas leídas por una máquina. Este principio es uno de los antepasados de la informática."
+      }
+    },
+    "jan27_09_lampe_davy": {
+      "refDate": "01-09",
+      "historicDate": "1816-01-09",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Davy_lamp",
+      "sourceTitle": "Wikipedia (EN) — Davy lamp",
+      "verified": true,
+      "explains": {
+        "fr": "Le 9 janvier 1816, la lampe de sûreté de Humphry Davy est essayée pour la première fois dans une mine, à la houillère de Hebburn, en Angleterre. Sa flamme est entourée d'une toile métallique qui l'empêche d'allumer le grisou.",
+        "en": "On 9 January 1816, Humphry Davy's safety lamp was tried for the first time in a mine, at Hebburn Colliery in England. Its flame is surrounded by a wire gauze that stops it from igniting firedamp.",
+        "nl": "Op 9 januari 1816 werd de veiligheidslamp van Humphry Davy voor het eerst getest in een mijn, de kolenmijn van Hebburn in Engeland. De vlam zit in metaalgaas, zodat ze het mijngas niet kan ontsteken.",
+        "es": "El 9 de enero de 1816 se probó por primera vez en una mina la lámpara de seguridad de Humphry Davy, en la mina de carbón de Hebburn, Inglaterra. Su llama está rodeada por una malla metálica que impide que prenda el grisú."
+      }
+    },
+    "jan27_10_ticket_metro": {
+      "refDate": "01-10",
+      "historicDate": "1863-01-10",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Metropolitan_Railway",
+      "sourceTitle": "Wikipedia (EN) — Metropolitan Railway",
+      "verified": true,
+      "explains": {
+        "fr": "Le 10 janvier 1863, le Metropolitan Railway ouvre au public à Londres, entre Paddington et Farringdon. C'est le premier chemin de fer souterrain de voyageurs au monde, avec des voitures en bois tirées par des locomotives à vapeur.",
+        "en": "On 10 January 1863, the Metropolitan Railway opened to the public in London, between Paddington and Farringdon. It was the world's first underground passenger railway, with wooden carriages hauled by steam locomotives.",
+        "nl": "Op 10 januari 1863 opende de Metropolitan Railway in Londen voor het publiek, tussen Paddington en Farringdon. Het was 's werelds eerste ondergrondse spoorlijn voor reizigers, met houten rijtuigen getrokken door stoomlocomotieven.",
+        "es": "El 10 de enero de 1863 abrió al público en Londres el Metropolitan Railway, entre Paddington y Farringdon. Fue el primer ferrocarril subterráneo de pasajeros del mundo, con vagones de madera arrastrados por locomotoras de vapor."
+      }
+    },
+    "jan27_11_flacon_toronto": {
+      "refDate": "01-11",
+      "historicDate": "1922-01-11",
+      "sourceUrl": "https://fisherdigitus.library.utoronto.ca/exhibits/show/insulin100/early-patients/leonard-thompson",
+      "sourceTitle": "University of Toronto Libraries — Insulin 100 : Leonard Thompson",
+      "verified": true,
+      "explains": {
+        "fr": "Le 11 janvier 1922, à l'hôpital général de Toronto, Leonard Thompson, 14 ans, reçoit l'extrait pancréatique préparé par Frederick Banting et Charles Best. Le 23 janvier, il reçoit l'extrait purifié par James Collip : les débuts du traitement du diabète par l'insuline.",
+        "en": "On 11 January 1922, at Toronto General Hospital, 14-year-old Leonard Thompson received the pancreatic extract prepared by Frederick Banting and Charles Best. On 23 January he received the extract purified by James Collip: the beginnings of insulin treatment for diabetes.",
+        "nl": "Op 11 januari 1922 kreeg de 14-jarige Leonard Thompson in het Toronto General Hospital het pancreasextract van Frederick Banting en Charles Best. Op 23 januari kreeg hij het door James Collip gezuiverde extract: het begin van de behandeling van diabetes met insuline.",
+        "es": "El 11 de enero de 1922, en el Hospital General de Toronto, Leonard Thompson, de 14 años, recibió el extracto pancreático preparado por Frederick Banting y Charles Best. El 23 de enero recibió el extracto purificado por James Collip: el comienzo del tratamiento de la diabetes con insulina."
+      }
+    },
+    "jan27_12_cailloux_poucet": {
+      "refDate": "01-12",
+      "historicDate": "1628-01-12",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Charles_Perrault",
+      "sourceTitle": "Wikipedia (EN) — Charles Perrault",
+      "verified": true,
+      "explains": {
+        "fr": "Charles Perrault naît le 12 janvier 1628 à Paris. En 1697, il publie les Histoires ou contes du temps passé, qui réunissent notamment Le Petit Poucet, Cendrillon et Le Petit Chaperon rouge.",
+        "en": "Charles Perrault was born on 12 January 1628 in Paris. In 1697 he published Histoires ou contes du temps passé, which includes Little Thumbling (Tom Thumb), Cinderella and Little Red Riding Hood.",
+        "nl": "Charles Perrault werd geboren op 12 januari 1628 in Parijs. In 1697 publiceerde hij de Histoires ou contes du temps passé, met onder meer Klein Duimpje, Assepoester en Roodkapje.",
+        "es": "Charles Perrault nació el 12 de enero de 1628 en París. En 1697 publicó los Histoires ou contes du temps passé, que reúnen, entre otros, Pulgarcito, Cenicienta y Caperucita Roja."
+      }
+    },
+    "jan27_13_plume_aurore": {
+      "refDate": "01-13",
+      "historicDate": "1898-01-13",
+      "sourceUrl": "https://fr.wikipedia.org/wiki/J%27accuse%E2%80%A6!",
+      "sourceTitle": "Wikipédia — J'accuse…!",
+      "verified": true,
+      "explains": {
+        "fr": "Le 13 janvier 1898, le journal L'Aurore publie à la une « J'accuse…! », une lettre ouverte d'Émile Zola au président Félix Faure. L'écrivain y prend la défense du capitaine Alfred Dreyfus, condamné à tort.",
+        "en": "On 13 January 1898, the newspaper L'Aurore published \"J'accuse…!\" on its front page, an open letter from Émile Zola to President Félix Faure. In it, the writer defended Captain Alfred Dreyfus, who had been wrongly convicted.",
+        "nl": "Op 13 januari 1898 verscheen op de voorpagina van de krant L'Aurore \"J'accuse…!\", een open brief van Émile Zola aan president Félix Faure. De schrijver nam het daarin op voor kapitein Alfred Dreyfus, die onterecht veroordeeld was.",
+        "es": "El 13 de enero de 1898, el periódico L'Aurore publicó en portada «J'accuse…!», una carta abierta de Émile Zola al presidente Félix Faure. En ella, el escritor defendía al capitán Alfred Dreyfus, condenado injustamente."
+      }
+    },
+    "jan27_14_galet_titan": {
+      "refDate": "01-14",
+      "historicDate": "2005-01-14",
+      "sourceUrl": "https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/The_Huygens_landing_br_one_year_on",
+      "sourceTitle": "ESA — The Huygens landing, one year on",
+      "verified": true,
+      "explains": {
+        "fr": "Le 14 janvier 2005, la sonde Huygens de l'Agence spatiale européenne traverse l'atmosphère de Titan, la grande lune de Saturne, et se pose à sa surface. C'est l'atterrissage le plus lointain jamais réussi par un engin humain.",
+        "en": "On 14 January 2005, the European Space Agency's Huygens probe descended through the atmosphere of Titan, Saturn's large moon, and landed on its surface. It is the farthest landing ever achieved by a human-made spacecraft.",
+        "nl": "Op 14 januari 2005 daalde de Huygens-sonde van het Europees Ruimteagentschap door de atmosfeer van Titan, de grote maan van Saturnus, en landde op het oppervlak. Het is de verste landing die een door mensen gemaakt toestel ooit lukte.",
+        "es": "El 14 de enero de 2005, la sonda Huygens de la Agencia Espacial Europea atravesó la atmósfera de Titán, la gran luna de Saturno, y se posó en su superficie. Es el aterrizaje más lejano jamás logrado por una nave humana."
+      }
+    },
+    "jan27_15_vitrine_musee": {
+      "refDate": "01-15",
+      "historicDate": "1759-01-15",
+      "sourceUrl": "https://en.wikipedia.org/wiki/British_Museum",
+      "sourceTitle": "Wikipedia (EN) — British Museum",
+      "verified": true,
+      "explains": {
+        "fr": "Le 15 janvier 1759, le British Museum ouvre au public à Londres, dans Montagu House. Né des collections du médecin Hans Sloane, il est le premier musée national public, à l'entrée gratuite.",
+        "en": "On 15 January 1759, the British Museum opened to the public in London, in Montagu House. Founded on the collections of the physician Hans Sloane, it was the first public national museum, with free admission.",
+        "nl": "Op 15 januari 1759 opende het British Museum in Londen voor het publiek, in Montagu House. Het ontstond uit de verzamelingen van arts Hans Sloane en was het eerste openbare nationale museum, met gratis toegang.",
+        "es": "El 15 de enero de 1759 abrió al público en Londres el Museo Británico, en Montagu House. Nacido de las colecciones del médico Hans Sloane, fue el primer museo nacional público, con entrada gratuita."
+      }
+    },
+    "jan27_16_moulin_poche": {
+      "refDate": "01-16",
+      "historicDate": "1605-01-16",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Don_Quixote",
+      "sourceTitle": "Wikipedia (EN) — Don Quixote",
+      "verified": true,
+      "explains": {
+        "fr": "Le 16 janvier 1605 paraît à Madrid la première partie de Don Quichotte, de Miguel de Cervantès. Son héros, qui charge des moulins à vent en croyant voir des géants, devient l'un des personnages les plus célèbres de la littérature.",
+        "en": "On 16 January 1605, the first part of Don Quixote by Miguel de Cervantes was published in Madrid. Its hero, who charges at windmills believing them to be giants, became one of the most famous characters in literature.",
+        "nl": "Op 16 januari 1605 verscheen in Madrid het eerste deel van Don Quichot van Miguel de Cervantes. De held, die windmolens aanvalt omdat hij denkt dat het reuzen zijn, werd een van de bekendste personages uit de literatuur.",
+        "es": "El 16 de enero de 1605 se publicó en Madrid la primera parte del Quijote, de Miguel de Cervantes. Su héroe, que arremete contra molinos de viento creyendo que son gigantes, se convirtió en uno de los personajes más célebres de la literatura."
+      }
+    },
+    "jan27_17_glacon_polaire": {
+      "refDate": "01-17",
+      "historicDate": "1773-01-17",
+      "sourceUrl": "https://en.wikipedia.org/wiki/HMS_Resolution_(1771)",
+      "sourceTitle": "Wikipedia (EN) — HMS Resolution (1771)",
+      "verified": true,
+      "explains": {
+        "fr": "Le 17 janvier 1773, le HMS Resolution, navire de l'expédition de James Cook, est le premier navire à franchir le cercle polaire antarctique. Il le franchira encore deux fois au cours du voyage.",
+        "en": "On 17 January 1773, HMS Resolution, the ship of James Cook's expedition, became the first ship to cross the Antarctic Circle. It crossed it twice more during the voyage.",
+        "nl": "Op 17 januari 1773 was HMS Resolution, het schip van de expeditie van James Cook, het eerste schip dat de zuidpoolcirkel overstak. Tijdens de reis stak het hem nog twee keer over.",
+        "es": "El 17 de enero de 1773, el HMS Resolution, barco de la expedición de James Cook, fue el primer barco en cruzar el círculo polar antártico. Volvió a cruzarlo dos veces más durante el viaje."
+      }
+    },
+    "jan27_18_pot_miel": {
+      "refDate": "01-18",
+      "historicDate": "1882-01-18",
+      "sourceUrl": "https://en.wikipedia.org/wiki/A._A._Milne",
+      "sourceTitle": "Wikipedia (EN) — A. A. Milne",
+      "verified": true,
+      "explains": {
+        "fr": "Alan Alexander Milne naît le 18 janvier 1882 à Londres. En 1926, il publie Winnie-the-Pooh, les aventures d'un ourson en peluche inspirées des jouets de son fils Christopher Robin.",
+        "en": "Alan Alexander Milne was born on 18 January 1882 in London. In 1926 he published Winnie-the-Pooh, the adventures of a teddy bear inspired by the toys of his son Christopher Robin.",
+        "nl": "Alan Alexander Milne werd geboren op 18 januari 1882 in Londen. In 1926 publiceerde hij Winnie-the-Pooh, de avonturen van een teddybeer, geïnspireerd door het speelgoed van zijn zoon Christopher Robin.",
+        "es": "Alan Alexander Milne nació el 18 de enero de 1882 en Londres. En 1926 publicó Winnie-the-Pooh, las aventuras de un osito de peluche inspiradas en los juguetes de su hijo Christopher Robin."
+      }
+    },
+    "jan27_19_bouilloire_watt": {
+      "refDate": "01-19",
+      "historicDate": "1736-01-19",
+      "sourceUrl": "https://en.wikipedia.org/wiki/James_Watt",
+      "sourceTitle": "Wikipedia (EN) — James Watt",
+      "verified": true,
+      "explains": {
+        "fr": "James Watt naît le 19 janvier 1736 à Greenock, en Écosse. Grâce à son condenseur séparé, il rend la machine à vapeur bien plus efficace, notamment pour pomper l'eau des mines, et contribue à la révolution industrielle.",
+        "en": "James Watt was born on 19 January 1736 in Greenock, Scotland. With his separate condenser, he made the steam engine far more efficient, notably for pumping water out of mines, and helped drive the Industrial Revolution.",
+        "nl": "James Watt werd geboren op 19 januari 1736 in Greenock, Schotland. Met zijn aparte condensor maakte hij de stoommachine veel efficiënter, onder meer om water uit mijnen te pompen, en droeg hij bij aan de industriële revolutie.",
+        "es": "James Watt nació el 19 de enero de 1736 en Greenock, Escocia. Con su condensador separado hizo la máquina de vapor mucho más eficiente, sobre todo para bombear agua de las minas, y contribuyó a la Revolución Industrial."
+      }
+    },
+    "jan27_20_wagonnet_montagnes": {
+      "refDate": "01-20",
+      "historicDate": "1885-01-20",
+      "sourceUrl": "https://patents.google.com/patent/US310966A/en",
+      "sourceTitle": "Google Patents — US 310 966, Roller coasting structure (L. A. Thompson)",
+      "verified": true,
+      "explains": {
+        "fr": "Le 20 janvier 1885, l'Américain LaMarcus Adna Thompson obtient le brevet n° 310 966 pour une « roller coasting structure » : des voitures qui roulent sur des rails grâce à la seule pente, l'une des premières montagnes russes.",
+        "en": "On 20 January 1885, the American LaMarcus Adna Thompson was granted patent no. 310,966 for a \"roller coasting structure\": cars rolling along rails by gravity alone, one of the first roller coasters.",
+        "nl": "Op 20 januari 1885 kreeg de Amerikaan LaMarcus Adna Thompson octrooi nr. 310.966 voor een \"roller coasting structure\": wagentjes die alleen door de helling over rails rollen, een van de eerste achtbanen.",
+        "es": "El 20 de enero de 1885, el estadounidense LaMarcus Adna Thompson obtuvo la patente n.º 310.966 de una «roller coasting structure»: vagones que ruedan por raíles solo gracias a la pendiente, una de las primeras montañas rusas."
+      }
+    },
+    "jan27_21_valise_supersonique": {
+      "refDate": "01-21",
+      "historicDate": "1976-01-21",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Concorde",
+      "sourceTitle": "Wikipedia (EN) — Concorde",
+      "verified": true,
+      "explains": {
+        "fr": "Le 21 janvier 1976, le Concorde, avion de ligne supersonique franco-britannique, effectue ses premiers vols commerciaux : Londres–Bahreïn pour British Airways et Paris–Dakar–Rio de Janeiro pour Air France. Il volait à plus de deux fois la vitesse du son.",
+        "en": "On 21 January 1976, Concorde, the Anglo-French supersonic airliner, made its first commercial flights: London–Bahrain for British Airways and Paris–Dakar–Rio de Janeiro for Air France. It flew at more than twice the speed of sound.",
+        "nl": "Op 21 januari 1976 maakte de Concorde, het Frans-Britse supersonische lijnvliegtuig, zijn eerste commerciële vluchten: Londen–Bahrein voor British Airways en Parijs–Dakar–Rio de Janeiro voor Air France. Hij vloog meer dan twee keer zo snel als het geluid.",
+        "es": "El 21 de enero de 1976, el Concorde, avión de pasajeros supersónico franco-británico, realizó sus primeros vuelos comerciales: Londres–Baréin para British Airways y París–Dakar–Río de Janeiro para Air France. Volaba a más del doble de la velocidad del sonido."
+      }
+    },
+    "jan27_22_stylo_amitie": {
+      "refDate": "01-22",
+      "historicDate": "1963-01-22",
+      "sourceUrl": "https://en.wikipedia.org/wiki/%C3%89lys%C3%A9e_Treaty",
+      "sourceTitle": "Wikipedia (EN) — Élysée Treaty",
+      "verified": true,
+      "explains": {
+        "fr": "Le 22 janvier 1963, au palais de l'Élysée à Paris, le président Charles de Gaulle et le chancelier Konrad Adenauer signent le traité de l'Élysée, traité d'amitié entre la France et l'Allemagne de l'Ouest.",
+        "en": "On 22 January 1963, at the Élysée Palace in Paris, President Charles de Gaulle and Chancellor Konrad Adenauer signed the Élysée Treaty, a treaty of friendship between France and West Germany.",
+        "nl": "Op 22 januari 1963 ondertekenden president Charles de Gaulle en bondskanselier Konrad Adenauer in het Élyséepaleis in Parijs het Élyséeverdrag, een vriendschapsverdrag tussen Frankrijk en West-Duitsland.",
+        "es": "El 22 de enero de 1963, en el Palacio del Elíseo de París, el presidente Charles de Gaulle y el canciller Konrad Adenauer firmaron el Tratado del Elíseo, un tratado de amistad entre Francia y Alemania Occidental."
+      }
+    },
+    "jan27_23_hublot_trieste": {
+      "refDate": "01-23",
+      "historicDate": "1960-01-23",
+      "sourceUrl": "https://www.onr.navy.mil/media-center/news-releases/lucky-day-navy-celebrates-60th-anniversary-deepest-ocean-dive",
+      "sourceTitle": "US Office of Naval Research — 60th anniversary of the deepest ocean dive",
+      "verified": true,
+      "explains": {
+        "fr": "Le 23 janvier 1960, Jacques Piccard et Don Walsh atteignent à bord du bathyscaphe Trieste le fond de la fosse Challenger, dans la fosse des Mariannes, à environ 11 000 mètres sous la surface. C'est la plongée humaine la plus profonde jamais réalisée à l'époque.",
+        "en": "On 23 January 1960, Jacques Piccard and Don Walsh reached the bottom of the Challenger Deep, in the Mariana Trench, aboard the bathyscaphe Trieste, about 11,000 metres below the surface. It was the deepest human dive ever made at the time.",
+        "nl": "Op 23 januari 1960 bereikten Jacques Piccard en Don Walsh met de bathyscaaf Trieste de bodem van de Challenger Deep in de Marianentrog, zo'n 11.000 meter onder het oppervlak. Het was toen de diepste duik ooit door mensen.",
+        "es": "El 23 de enero de 1960, Jacques Piccard y Don Walsh alcanzaron a bordo del batiscafo Trieste el fondo del abismo Challenger, en la fosa de las Marianas, a unos 11.000 metros bajo la superficie. Fue la inmersión humana más profunda realizada hasta entonces."
+      }
+    },
+    "jan27_24_pepite_marshall": {
+      "refDate": "01-24",
+      "historicDate": "1848-01-24",
+      "sourceUrl": "https://www.nps.gov/cali/learn/historyculture/california-gold-rush.htm",
+      "sourceTitle": "National Park Service — The California Gold Rush",
+      "verified": true,
+      "explains": {
+        "fr": "Le 24 janvier 1848, James Marshall découvre une pépite d'or près du moulin à scie qu'il construit pour John Sutter, au bord de l'American River, en Californie. La nouvelle déclenche la ruée vers l'or.",
+        "en": "On 24 January 1848, James Marshall found a gold nugget near the sawmill he was building for John Sutter on the American River in California. The news set off the Gold Rush.",
+        "nl": "Op 24 januari 1848 vond James Marshall een goudklompje bij de houtzagerij die hij voor John Sutter bouwde aan de American River in Californië. Het nieuws ontketende de goudkoorts.",
+        "es": "El 24 de enero de 1848, James Marshall encontró una pepita de oro cerca del aserradero que construía para John Sutter junto al río American, en California. La noticia desató la fiebre del oro."
+      }
+    },
+    "jan27_25_patin_chamonix": {
+      "refDate": "01-25",
+      "historicDate": "1924-01-25",
+      "sourceUrl": "https://en.wikipedia.org/wiki/1924_Winter_Olympics",
+      "sourceTitle": "Wikipedia (EN) — 1924 Winter Olympics",
+      "verified": true,
+      "explains": {
+        "fr": "Le 25 janvier 1924 s'ouvre à Chamonix, en France, une « Semaine internationale des sports d'hiver », jusqu'au 5 février. Ces compétitions sont aujourd'hui reconnues comme les premiers Jeux olympiques d'hiver.",
+        "en": "On 25 January 1924, an \"International Winter Sports Week\" opened in Chamonix, France, running until 5 February. These competitions are now recognised as the first Winter Olympic Games.",
+        "nl": "Op 25 januari 1924 begon in Chamonix, Frankrijk, een \"Internationale Wintersportweek\", tot 5 februari. Die wedstrijden worden nu erkend als de eerste Olympische Winterspelen.",
+        "es": "El 25 de enero de 1924 se inauguró en Chamonix, Francia, una «Semana Internacional de Deportes de Invierno», hasta el 5 de febrero. Hoy esas competiciones se reconocen como los primeros Juegos Olímpicos de Invierno."
+      }
+    },
+    "jan27_26_ecran_gresille": {
+      "refDate": "01-26",
+      "historicDate": "1926-01-26",
+      "sourceUrl": "https://en.wikipedia.org/wiki/John_Logie_Baird",
+      "sourceTitle": "Wikipedia (EN) — John Logie Baird",
+      "verified": true,
+      "explains": {
+        "fr": "Le 26 janvier 1926, dans son laboratoire de Frith Street à Londres, l'ingénieur écossais John Logie Baird fait la première démonstration publique d'images de télévision devant des membres de la Royal Institution, avec un système mécanique.",
+        "en": "On 26 January 1926, in his laboratory on Frith Street in London, the Scottish engineer John Logie Baird gave the first public demonstration of television images to members of the Royal Institution, using a mechanical system.",
+        "nl": "Op 26 januari 1926 gaf de Schotse ingenieur John Logie Baird in zijn laboratorium in Frith Street in Londen de eerste openbare demonstratie van televisiebeelden voor leden van de Royal Institution, met een mechanisch systeem.",
+        "es": "El 26 de enero de 1926, en su laboratorio de Frith Street en Londres, el ingeniero escocés John Logie Baird hizo la primera demostración pública de imágenes de televisión ante miembros de la Royal Institution, con un sistema mecánico."
+      }
+    },
+    "jan27_27_ampoule_edison": {
+      "refDate": "01-27",
+      "historicDate": "1880-01-27",
+      "sourceUrl": "https://patents.google.com/patent/US223898A/en",
+      "sourceTitle": "Google Patents — US 223 898, Electric-Lamp (T. A. Edison)",
+      "verified": true,
+      "explains": {
+        "fr": "Le 27 janvier 1880, Thomas Edison obtient le brevet américain n° 223 898 pour une lampe électrique à incandescence dont le filament de carbone brille dans une ampoule de verre vidée de son air.",
+        "en": "On 27 January 1880, Thomas Edison was granted US patent no. 223,898 for an incandescent electric lamp whose carbon filament glows inside a glass bulb emptied of air.",
+        "nl": "Op 27 januari 1880 kreeg Thomas Edison het Amerikaanse octrooi nr. 223.898 voor een elektrische gloeilamp waarvan de koolstofdraad gloeit in een luchtledige glazen bol.",
+        "es": "El 27 de enero de 1880, Thomas Edison obtuvo la patente estadounidense n.º 223.898 de una lámpara eléctrica incandescente cuyo filamento de carbono brilla dentro de una ampolla de vidrio vaciada de aire."
+      }
+    },
+    "jan27_28_tasse_the": {
+      "refDate": "01-28",
+      "historicDate": "1813-01-28",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Pride_and_Prejudice",
+      "sourceTitle": "Wikipedia (EN) — Pride and Prejudice",
+      "verified": true,
+      "explains": {
+        "fr": "Le 28 janvier 1813, l'éditeur londonien Thomas Egerton publie Orgueil et Préjugés, de Jane Austen, en trois volumes. Le roman paraît sans nom d'auteur, présenté comme l'œuvre de « l'auteur de Raison et Sentiments ».",
+        "en": "On 28 January 1813, the London publisher Thomas Egerton published Jane Austen's Pride and Prejudice in three volumes. The novel appeared without the author's name, credited to \"the author of Sense and Sensibility\".",
+        "nl": "Op 28 januari 1813 gaf de Londense uitgever Thomas Egerton Pride and Prejudice van Jane Austen uit, in drie delen. De roman verscheen zonder naam van de auteur, toegeschreven aan \"de auteur van Sense and Sensibility\".",
+        "es": "El 28 de enero de 1813, el editor londinense Thomas Egerton publicó Orgullo y prejuicio, de Jane Austen, en tres volúmenes. La novela apareció sin nombre de autor, atribuida a «la autora de Sentido y sensibilidad»."
+      }
+    },
+    "jan27_29_manivelle_auto": {
+      "refDate": "01-29",
+      "historicDate": "1886-01-29",
+      "sourceUrl": "https://group.mercedes-benz.com/company/tradition/company-history/1885-1886.html",
+      "sourceTitle": "Mercedes-Benz Group — Company history 1885–1886",
+      "verified": true,
+      "explains": {
+        "fr": "Le 29 janvier 1886, Carl Benz dépose une demande de brevet pour son « véhicule à moteur à gaz », un tricycle. Ce brevet n° 37435 est considéré comme l'acte de naissance de l'automobile.",
+        "en": "On 29 January 1886, Carl Benz applied for a patent for his \"vehicle powered by a gas engine\", a three-wheeler. This patent, no. 37435, is regarded as the birth certificate of the automobile.",
+        "nl": "Op 29 januari 1886 vroeg Carl Benz octrooi aan voor zijn \"voertuig met gasmotor\", een driewieler. Dat octrooi nr. 37435 geldt als de geboorteakte van de auto.",
+        "es": "El 29 de enero de 1886, Carl Benz solicitó la patente de su «vehículo propulsado por un motor de gas», un triciclo. Esta patente n.º 37435 se considera el acta de nacimiento del automóvil."
+      }
+    },
+    "jan27_30_micro_toit": {
+      "refDate": "01-30",
+      "historicDate": "1969-01-30",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Rooftop_concert",
+      "sourceTitle": "Wikipedia (EN) — The Beatles' rooftop concert",
+      "verified": true,
+      "explains": {
+        "fr": "Le 30 janvier 1969, les Beatles jouent par surprise sur le toit de leur société Apple Corps, au 3 Savile Row à Londres. Le concert dure 42 minutes, jusqu'à l'arrivée de la police : c'est leur dernière prestation publique.",
+        "en": "On 30 January 1969, the Beatles played a surprise concert on the roof of their company Apple Corps, at 3 Savile Row in London. It lasted 42 minutes, until the police arrived: their final public performance.",
+        "nl": "Op 30 januari 1969 speelden de Beatles onverwacht op het dak van hun bedrijf Apple Corps, op 3 Savile Row in Londen. Het concert duurde 42 minuten, tot de politie kwam: hun laatste openbare optreden.",
+        "es": "El 30 de enero de 1969, los Beatles tocaron por sorpresa en la azotea de su empresa Apple Corps, en el 3 de Savile Row de Londres. El concierto duró 42 minutos, hasta que llegó la policía: fue su última actuación en público."
+      }
+    },
+    "jan27_31_antenne_explorer": {
+      "refDate": "01-31",
+      "historicDate": "1958-01-31",
+      "sourceUrl": "https://science.nasa.gov/mission/explorer-1/",
+      "sourceTitle": "NASA — Explorer 1",
+      "verified": true,
+      "explains": {
+        "fr": "Le 31 janvier 1958, les États-Unis lancent Explorer 1, leur premier satellite. Il emporte un détecteur de rayonnement conçu par le physicien James Van Allen.",
+        "en": "On 31 January 1958, the United States launched Explorer 1, its first satellite. It carried a radiation detector designed by the physicist James Van Allen.",
+        "nl": "Op 31 januari 1958 lanceerden de Verenigde Staten Explorer 1, hun eerste satelliet. Hij had een stralingsdetector aan boord, ontworpen door natuurkundige James Van Allen.",
+        "es": "El 31 de enero de 1958, Estados Unidos lanzó el Explorer 1, su primer satélite. Llevaba un detector de radiación diseñado por el físico James Van Allen."
+      }
+    }
+  }
+}
