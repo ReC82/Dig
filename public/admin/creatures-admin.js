@@ -118,9 +118,90 @@ function renderCreaturesAdmin(d) {
   _creEl('cre-ed-go').value = ''; _creEl('cre-ed-note').value = '';
   _creEl('cre-pub-go').value = ''; _creEl('cre-pub-note').value = ''; _creEl('cre-pub-prov').checked = false;
   _creVisuals(d, sel.value);
+  _creSpMeta(d, sel.value);
+  _creStarter(d);
   _creOwnerTest(d);
   _creExplore(d);
   if (typeof admZoneClean === 'function') admZoneClean(_creEl('cre-card'));
+}
+
+/** #163 — premier œuf : état, barème (simulation exacte de la chance cumulée), types, compatibilité des incubateurs. */
+function _creStarter(d) {
+  if (!_creEl('cre-st-on')) return;
+  const st = d.settings.starter, ss = d.starterStats || {};
+  _creEl('cre-st-on').checked = !!st.enabled;
+  _creEl('cre-st-base').value = st.baseChancePerMillion; _creEl('cre-st-step').value = st.stepPerMillion; _creEl('cre-st-g').value = st.guaranteeBlocks;
+  _creOpts(_creEl('cre-st-ed'), d.editions.map(e => [e.id, `${e.names.fr || e.id} (${e.status}, starter ${e.channels.starter?.issued ?? 0}/${e.channels.starter?.quota ?? 0})`]), st.editionId);
+  _creEl('cre-st-state').textContent = `Premier œuf : ${st.enabled ? 'ACTIF' : 'OFF'} (activation n° ${st.epoch}) · œufs attribués : ${ss.eggs ?? 0}`
+    + ` · joueurs en cours de comptage : ${ss.players ?? 0} · numéros publics attribués : ${ss.publicCounter ?? 0}.`;
+  _creStarterSim();
+  const tb = _creEl('cre-types'); tb.textContent = '';
+  for (const t of d.types) tb.appendChild(_creTypeRow(t));
+  const box = _creEl('cre-compat'); box.textContent = '';
+  const kinds = d.incubatorKinds || [];
+  if (!kinds.length) box.appendChild(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'Aucun incubateur dans le catalogue du village.' }));
+  for (const k of kinds) {
+    const list = (d.settings.compat || {})[k.id] || ['*'];
+    const row = document.createElement('div'); row.className = 'cre-compat-row'; row.dataset.id = k.id; row.style.cssText = 'margin:6px 0';
+    const h = document.createElement('strong'); h.textContent = `${k.names?.fr || k.id} (${k.id}) : `; row.appendChild(h);
+    const lab = (val, text, on) => { const l = document.createElement('label'); l.style.cssText = 'display:inline-block;margin-right:10px';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.value = val; i.checked = on; l.append(i, ` ${text}`); row.appendChild(l); };
+    lab('*', 'tous les types', list.includes('*'));
+    for (const t of d.types.filter(x => x.status === 'active')) lab(t.id, `${t.icon || ''} ${t.names.fr || t.id}`, !list.includes('*') && list.includes(t.id));
+    box.appendChild(row);
+  }
+}
+/** Chance cumulée exacte (même formule que le serveur) après 25 / 50 / 100 blocs et médiane. */
+function _creStarterSim() {
+  const b = Number(_creEl('cre-st-base').value) || 0, p = Number(_creEl('cre-st-step').value) || 0, g = Math.max(1, Number(_creEl('cre-st-g').value) || 1);
+  let miss = 1, med = null; const at = {};
+  for (let k = 1; k <= g; k++) { const c = k >= g ? 1 : Math.min(1, (b + p * (k - 1)) / 1e6); miss *= 1 - c; if (med == null && 1 - miss >= 0.5) med = k; if ([25, 50, 100].includes(k)) at[k] = 1 - miss; }
+  const pct = x => (x == null ? '—' : `${Math.round(x * 100)} %`);
+  _creEl('cre-st-sim').textContent = `Simulation : trouvé après 25 blocs ${pct(at[25] ?? (g <= 25 ? 1 : null))} · 50 blocs ${pct(at[50] ?? (g <= 50 ? 1 : null))} · 100 blocs ${pct(at[100] ?? (g <= 100 ? 1 : null))} · médiane ≈ ${med ?? g} blocs · garanti au bloc ${g}.`;
+}
+function _creTypeRow(t, isNew = false) {
+  const tr = document.createElement('tr');
+  const td = () => { const x = document.createElement('td'); tr.appendChild(x); return x; };
+  const inp = (cls, value, w, type = 'text') => { const i = document.createElement('input'); i.type = type; i.className = cls; i.value = value ?? ''; i.style.width = w; return i; };
+  const idTd = td();
+  if (isNew) idTd.appendChild(inp('cre-t-id', '', '6em')); else idTd.textContent = t.id;
+  td().appendChild(inp('cre-t-icon', t.icon, '3em'));
+  td().appendChild(inp('cre-t-color', t.color || '#888888', '3.5em', 'color'));
+  td().appendChild(inp('cre-t-sort', t.sort ?? 100, '4em', 'number'));
+  for (const l of ['fr', 'en', 'nl', 'es']) td().appendChild(inp(`cre-t-${l}`, t.names?.[l] || '', '6em'));
+  const sel = document.createElement('select'); sel.className = 'cre-t-status'; _creOpts(sel, [['active', 'actif'], ['hidden', 'masqué']], t.status || 'active'); td().appendChild(sel);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm btn-primary'; b.textContent = isNew ? 'Créer' : 'Enregistrer';
+  b.addEventListener('click', () => {
+    const id = isNew ? tr.querySelector('.cre-t-id').value.trim() : t.id;
+    const names = {}; for (const l of ['fr', 'en', 'nl', 'es']) names[l] = tr.querySelector(`.cre-t-${l}`).value.trim();
+    _creSend('PUT', `/api/admin/creatures/types/${encodeURIComponent(id)}`, { icon: tr.querySelector('.cre-t-icon').value.trim(), color: tr.querySelector('.cre-t-color').value,
+      sort: Number(tr.querySelector('.cre-t-sort').value), names, status: tr.querySelector('.cre-t-status').value }, `Type ${id} enregistré.`);
+  });
+  td().appendChild(b);
+  return tr;
+}
+function _creSpMeta(d, spId) {
+  if (!_creEl('cre-sp-type')) return;
+  const sp = d.species.find(s => s.id === spId);
+  _creOpts(_creEl('cre-sp-type'), [['', '— aucun —'], ...d.types.map(t => [t.id, `${t.icon || ''} ${t.names.fr || t.id}${t.status === 'hidden' ? ' (masqué)' : ''}`])], sp?.typeId || '');
+  _creEl('cre-sp-best').value = sp?.bestiary || 'auto';
+}
+function creaturesAdminStarterSave() {
+  const n = id => Number(_creEl(id).value);
+  return _creSend('PUT', '/api/admin/creatures/settings', { starter: { enabled: _creEl('cre-st-on').checked, baseChancePerMillion: n('cre-st-base'), stepPerMillion: n('cre-st-step'),
+    guaranteeBlocks: n('cre-st-g'), editionId: _creEl('cre-st-ed').value } }, 'Premier œuf enregistré.');
+}
+function creaturesAdminCompatSave() {
+  const compat = {};
+  for (const row of document.querySelectorAll('#cre-compat .cre-compat-row')) {
+    const on = [...row.querySelectorAll('input:checked')].map(i => i.value);
+    compat[row.dataset.id] = on.includes('*') || !on.length ? ['*'] : on;
+  }
+  return _creSend('PUT', '/api/admin/creatures/settings', { compat }, 'Compatibilité enregistrée (vérifiée au prochain placement d\'un œuf).');
+}
+function creaturesAdminSpMetaSave() {
+  const id = _creEl('cre-sp-sel').value;
+  return _creSend('PUT', `/api/admin/creatures/species/${encodeURIComponent(id)}`, { typeId: _creEl('cre-sp-type').value || null, bestiary: _creEl('cre-sp-best').value }, `Espèce ${id} : type et bestiaire enregistrés.`);
 }
 
 /** #157 — recette de l'incubation (œuf expérimental), bâtiment, œuf de parrainage. */
@@ -309,7 +390,13 @@ if (_creEl('cre-card')) {
   _creEl('cre-x-save-zones').addEventListener('click', creaturesAdminExploreZones);
   _creEl('cre-x-reset').addEventListener('click', creaturesAdminExploreReset);
   _creEl('cre-ref-scan').addEventListener('click', () => _creSend('POST', '/api/admin/creatures/referral-scan', {}, 'Parrainages réexaminés.'));
-  _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) _creVisuals(_cre, _creEl('cre-sp-sel').value); });
+  _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) { _creVisuals(_cre, _creEl('cre-sp-sel').value); _creSpMeta(_cre, _creEl('cre-sp-sel').value); } });
+  // #163 — premier œuf, types, compatibilité, type et bestiaire de l'espèce
+  _creEl('cre-st-save').addEventListener('click', creaturesAdminStarterSave);
+  for (const id of ['cre-st-base', 'cre-st-step', 'cre-st-g']) _creEl(id).addEventListener('input', _creStarterSim);
+  _creEl('cre-compat-save').addEventListener('click', creaturesAdminCompatSave);
+  _creEl('cre-sp-meta').addEventListener('click', creaturesAdminSpMetaSave);
+  _creEl('cre-type-add').addEventListener('click', () => { _creEl('cre-types').appendChild(_creTypeRow({ names: {}, status: 'active', sort: 100 }, true)); });
   _creEl('cre-pub-btn').addEventListener('click', creaturesAdminPublishSpecies);
   _creEl('cre-ed-add').addEventListener('click', () => { if (_cre) _creEl('cre-eds').appendChild(_creEdRow({ names: {}, channels: {}, status: 'draft', cap: 0, speciesId: _cre.species[0]?.id }, _cre, true)); });
 }

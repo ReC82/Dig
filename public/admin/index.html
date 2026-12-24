@@ -4083,9 +4083,40 @@
       <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Nom FR</th><th>Espèce</th><th>Plafond</th><th>Palier (m)</th><th>Statut</th><th>Quotas (émis/quota)</th><th>Éclos / créatures</th><th></th></tr></thead><tbody id="cre-eds"></tbody></table></div>
       <button type="button" class="btn" id="cre-ed-add">＋ Ajouter une édition</button>
       </div>
+      <div data-sub="starter">
+      <!-- #163 : premier œuf (une fois par compte, chance progressive + garantie), types d'espèces, compatibilité des incubateurs -->
+      <div class="cre-box" style="border:1px solid #4f7a3a;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🌱 Premier œuf (#163)</h4>
+        <details class="mb-fold adm-help"><summary>ⓘ Règle</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Une fois par compte inscrit, édition propre (aucun quota Lithor ni parrainage). Seuls les blocs <strong>manuels validés</strong> et <strong>finis d'un coup manuel</strong> comptent (jamais l'Auto-Dig), sans palier de profondeur. Chance du bloc n° k = base + pas × (k − 1) (par million), garantie au bloc indiqué. Comptes existants éligibles sans attribution automatique : le compteur part de la première sauvegarde après l'activation. OFF puis ON = nouveau point de départ. L'incubation publique reste fermée.</p></div></details>
+        <p id="cre-st-state" class="contest-banner"></p>
+        <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+          <label><input type="checkbox" id="cre-st-on"> Premier œuf actif</label>
+          <label>Chance de base (par million)<br><input type="number" id="cre-st-base" min="0" max="1000000" style="width:7em"></label>
+          <label>Pas par bloc (par million)<br><input type="number" id="cre-st-step" min="0" max="1000000" style="width:7em"></label>
+          <label>Garantie au bloc n°<br><input type="number" id="cre-st-g" min="1" max="100000" style="width:6em"></label>
+          <label>Édition<br><select id="cre-st-ed"></select></label>
+          <button type="button" class="btn btn-primary" id="cre-st-save">Enregistrer</button>
+        </div>
+        <p id="cre-st-sim" class="muted" style="font-size:0.85rem"></p>
+      </div>
+      <div class="cre-box" style="border:1px solid #444;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🏷️ Types d'espèces (descriptifs : aucun combat, aucune affinité)</h4>
+        <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Picto</th><th>Couleur</th><th>Ordre</th><th>FR</th><th>EN</th><th>NL</th><th>ES</th><th>Statut</th><th></th></tr></thead><tbody id="cre-types"></tbody></table></div>
+        <button type="button" class="btn" id="cre-type-add">＋ Ajouter un type</button>
+      </div>
+      <div class="cre-box" style="border:1px solid #444;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🥚 Compatibilité des incubateurs</h4>
+        <p class="muted" style="font-size:0.82rem">Par incubateur du catalogue du village : « tous les types » (universel) ou une liste. L'incubateur actuel reste universel ; un incubateur spécialisé s'ajoute d'abord au catalogue du village (rien n'est imposé aux joueurs). Vérifié au moment de placer un œuf.</p>
+        <div id="cre-compat"></div>
+        <button type="button" class="btn btn-primary" id="cre-compat-save">Enregistrer la compatibilité</button>
+      </div>
+      </div>
       <div data-sub="species">
       <h4 style="margin-top:10px">Espèces (pool validé, tirage serveur à l'éclosion)</h4>
-      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label>Espèce<br><select id="cre-sp-sel"></select></label><label>ou nouvelle (id)<br><input type="text" id="cre-sp-new" style="width:9em" placeholder="ex. trilobix"></label></div>
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label>Espèce<br><select id="cre-sp-sel"></select></label><label>ou nouvelle (id)<br><input type="text" id="cre-sp-new" style="width:9em" placeholder="ex. trilobix"></label>
+        <label>Type (#163)<br><select id="cre-sp-type"></select></label>
+        <label>Bestiaire<br><select id="cre-sp-best"><option value="auto">auto (source publique active ou possédée)</option><option value="shown">toujours affichée</option><option value="hidden">masquée</option></select></label>
+        <button type="button" class="btn" id="cre-sp-meta">Enregistrer type + bestiaire</button></div>
       <details class="mb-fold adm-help"><summary>ⓘ Contenu de la fiche JSON</summary><div class="adm-help-body"><p class="muted" style="font-size:0.8rem">Fiche en JSON contrôlé par le serveur : noms et descriptions FR/EN/NL/ES, rareté (provisoire, aucune formule rareté ↔ profondeur), stats, compétences, variantes, <code>briefs</code> (consignes visuelles en anglais pour l'atelier : <code>creature</code> puis <code>egg</code>). Le brouillon peut évoluer : les joueurs ne voient que la fiche <strong>publiée</strong> (figée).</p></div></details>
       <textarea id="cre-sp-json" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea>
       <button type="button" class="btn btn-primary" id="cre-sp-save">Enregistrer l'espèce (brouillon)</button>

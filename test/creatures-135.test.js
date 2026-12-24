@@ -73,7 +73,7 @@ test('initialisation idempotente : réglages provisoires, drop réel OFF, éditi
   const e = creatures.editions().find(x => x.id === 'fondatrice');
   // Proposition du propriétaire du 17/12 16:27–16:28 : Lithor, 20 = 10 minage / 4 classement / 3 VIP / 3 événement, dès 250 m
   assert.deepStrictEqual([e.status, e.cap, e.issued, e.speciesId, e.minDepth], ['draft', 20, 0, 'lithor', 250]);
-  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 10, ranking: 4, event: 3, vip: 3, admin: 0, referral: 0 });   // canal referral ajouté par #157 (0 ici)
+  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 10, ranking: 4, event: 3, vip: 3, admin: 0, referral: 0, starter: 0 });   // canaux referral (#157) et starter (#163) : 0 ici
   assert.deepStrictEqual([s.drop.audience, s.drop.epoch], ['registered', 0]);
   const sp = creatures.species().find(x => x.id === 'lithor');
   for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(sp.names[l] && sp.descriptions[l], l);

@@ -51,6 +51,17 @@ const DigCreatures = (() => {
       x_test_txt: 'Recette : le butin est inscrit à part et n\'entre jamais dans ton inventaire.', x_last: 'Dernier butin : {l}',
       e_tired: 'Ta créature est trop fatiguée : laisse-la se reposer.', e_already_away: 'Ta créature est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
       e_nothing_to_claim: 'Butin déjà récupéré.', e_explore_closed: 'L\'exploration n\'est pas encore ouverte.', e_explore_soon: 'Les explorations arrivent bientôt.',
+      // #163 — premier œuf, bestiaire, types, numéro public
+      egg_starter: 'Œuf moussu', serial_open: 'n° {n}', ch_starter: 'Premier œuf',
+      starter_line: '🌱 Premier œuf : {b} / {g} blocs cassés à la main. Il arrive au plus tard au {g}e (l\'Auto-Dig ne compte pas).',
+      found_toast_starter: 'Tu as trouvé ton premier œuf ! 🥚', disc_title_starter: 'Ton premier œuf !',
+      disc_story_starter: 'Niché entre deux racines, un petit œuf tiède couvert de mousse. Quelque chose y ronronne doucement…',
+      v_mine: '🦎 Mes créatures ({n})', v_bestiary: '📖 Bestiaire {d}/{t}', b_unknown: '???', b_back: '← Bestiaire',
+      b_secret: 'Fais éclore un œuf de cette espèce pour la découvrir.', b_sources: 'Où la trouver', b_none_src: 'Source à venir.',
+      b_egg_held: '🥚 Tu as un œuf de cette espèce.', b_mine: 'Tes créatures', b_none_mine: 'Tu n\'en possèdes pas encore.', b_empty: 'Aucune espèce à découvrir pour l\'instant.',
+      src_mining: '⛏️ {m} cassé à la main dès {d} m · {r} / {c} œufs restants · 1 par joueur', src_referral: '🤝 Parrainage : {n} filleuls qui atteignent {d} m',
+      src_starter: '🌱 Premier œuf : en cassant des blocs à la main, 1 par compte', r_commun: 'Commune', r_peu_commun: 'Peu commune', r_rare: 'Rare', r_epique: 'Épique', r_legendaire: 'Légendaire',
+      e_incubator_incompatible: 'Cet incubateur n\'accepte pas ce type d\'œuf.',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
     },
     en: {
@@ -93,6 +104,16 @@ const DigCreatures = (() => {
       x_test_txt: 'Test run: the loot is recorded separately and never enters your inventory.', x_last: 'Last loot: {l}',
       e_tired: 'Your creature is too tired: let it rest.', e_already_away: 'Your creature is already exploring.', e_not_back: 'Not back yet.',
       e_nothing_to_claim: 'Loot already collected.', e_explore_closed: 'Exploration is not open yet.', e_explore_soon: 'Explorations are coming soon.',
+      egg_starter: 'Mossy egg', serial_open: 'No. {n}', ch_starter: 'First egg',
+      starter_line: '🌱 First egg: {b} / {g} blocks broken by hand. It arrives by block {g} at the latest (Auto-Dig does not count).',
+      found_toast_starter: 'You found your first egg! 🥚', disc_title_starter: 'Your first egg!',
+      disc_story_starter: 'Nestled between two roots, a small warm egg covered in moss. Something inside is softly purring…',
+      v_mine: '🦎 My creatures ({n})', v_bestiary: '📖 Bestiary {d}/{t}', b_unknown: '???', b_back: '← Bestiary',
+      b_secret: 'Hatch an egg of this species to discover it.', b_sources: 'Where to find it', b_none_src: 'Source coming later.',
+      b_egg_held: '🥚 You have an egg of this species.', b_mine: 'Your creatures', b_none_mine: 'You don\'t own one yet.', b_empty: 'No species to discover yet.',
+      src_mining: '⛏️ {m} broken by hand from {d} m · {r} / {c} eggs left · 1 per player', src_referral: '🤝 Referrals: {n} referees who reach {d} m',
+      src_starter: '🌱 First egg: by breaking blocks by hand, 1 per account', r_commun: 'Common', r_peu_commun: 'Uncommon', r_rare: 'Rare', r_epique: 'Epic', r_legendaire: 'Legendary',
+      e_incubator_incompatible: 'This incubator does not accept this type of egg.',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
     },
     nl: {
@@ -135,6 +156,16 @@ const DigCreatures = (() => {
       x_test_txt: 'Testronde: de buit wordt apart genoteerd en komt nooit in je inventaris.', x_last: 'Laatste buit: {l}',
       e_tired: 'Je wezen is te moe: laat het rusten.', e_already_away: 'Je wezen is al op verkenning.', e_not_back: 'Nog niet terug.',
       e_nothing_to_claim: 'Buit al opgehaald.', e_explore_closed: 'Verkennen is nog niet open.', e_explore_soon: 'Verkenningen komen binnenkort.',
+      egg_starter: 'Bemost ei', serial_open: 'nr. {n}', ch_starter: 'Eerste ei',
+      starter_line: '🌱 Eerste ei: {b} / {g} blokken met de hand gebroken. Het komt uiterlijk bij blok {g} (Auto-Dig telt niet).',
+      found_toast_starter: 'Je hebt je eerste ei gevonden! 🥚', disc_title_starter: 'Je eerste ei!',
+      disc_story_starter: 'Tussen twee wortels genesteld: een klein, lauw ei vol mos. Binnenin spint iets zachtjes…',
+      v_mine: '🦎 Mijn wezens ({n})', v_bestiary: '📖 Bestiarium {d}/{t}', b_unknown: '???', b_back: '← Bestiarium',
+      b_secret: 'Broed een ei van deze soort uit om hem te ontdekken.', b_sources: 'Waar te vinden', b_none_src: 'Bron volgt later.',
+      b_egg_held: '🥚 Je hebt een ei van deze soort.', b_mine: 'Jouw wezens', b_none_mine: 'Je hebt er nog geen.', b_empty: 'Nog geen soorten om te ontdekken.',
+      src_mining: '⛏️ {m} met de hand gebroken vanaf {d} m · nog {r} / {c} eieren · 1 per speler', src_referral: '🤝 Peterschap: {n} petekinderen die {d} m halen',
+      src_starter: '🌱 Eerste ei: door blokken met de hand te breken, 1 per account', r_commun: 'Gewoon', r_peu_commun: 'Ongewoon', r_rare: 'Zeldzaam', r_epique: 'Episch', r_legendaire: 'Legendarisch',
+      e_incubator_incompatible: 'Deze broedmachine accepteert dit soort ei niet.',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
     },
     es: {
@@ -177,6 +208,16 @@ const DigCreatures = (() => {
       x_test_txt: 'Prueba: el botín se anota aparte y nunca entra en tu inventario.', x_last: 'Último botín: {l}',
       e_tired: 'Tu criatura está demasiado cansada: déjala descansar.', e_already_away: 'Tu criatura ya está explorando.', e_not_back: 'Aún no ha vuelto.',
       e_nothing_to_claim: 'Botín ya recogido.', e_explore_closed: 'La exploración aún no está abierta.', e_explore_soon: 'Las exploraciones llegan pronto.',
+      egg_starter: 'Huevo musgoso', serial_open: 'n.º {n}', ch_starter: 'Primer huevo',
+      starter_line: '🌱 Primer huevo: {b} / {g} bloques rotos a mano. Llega como muy tarde en el bloque {g} (el Auto-Dig no cuenta).',
+      found_toast_starter: '¡Has encontrado tu primer huevo! 🥚', disc_title_starter: '¡Tu primer huevo!',
+      disc_story_starter: 'Entre dos raíces, un pequeño huevo tibio cubierto de musgo. Algo ronronea suavemente dentro…',
+      v_mine: '🦎 Mis criaturas ({n})', v_bestiary: '📖 Bestiario {d}/{t}', b_unknown: '???', b_back: '← Bestiario',
+      b_secret: 'Haz eclosionar un huevo de esta especie para descubrirla.', b_sources: 'Dónde encontrarla', b_none_src: 'Fuente próximamente.',
+      b_egg_held: '🥚 Tienes un huevo de esta especie.', b_mine: 'Tus criaturas', b_none_mine: 'Aún no tienes ninguna.', b_empty: 'Aún no hay especies por descubrir.',
+      src_mining: '⛏️ {m} roto a mano desde {d} m · quedan {r} / {c} huevos · 1 por jugador', src_referral: '🤝 Padrinazgo: {n} ahijados que llegan a {d} m',
+      src_starter: '🌱 Primer huevo: rompiendo bloques a mano, 1 por cuenta', r_commun: 'Común', r_peu_commun: 'Poco común', r_rare: 'Rara', r_epique: 'Épica', r_legendaire: 'Legendaria',
+      e_incubator_incompatible: 'Esta incubadora no acepta este tipo de huevo.',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
     },
   };
@@ -277,8 +318,8 @@ const DigCreatures = (() => {
     const head = el('div', 'cr-head');
     head.appendChild(_eggArt(e));
     const t = el('div', 'cr-title');
-    t.appendChild(el('strong', null, tr('egg')));
-    t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : e.synthetic ? tr('serial_test', { n: e.serial }) : tr('serial', { n: e.serial, c: e.edition.cap ?? '?' })));
+    t.appendChild(el('strong', null, tr(e.channel === 'starter' ? 'egg_starter' : 'egg')));
+    t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : e.synthetic ? tr('serial_test', { n: e.serial }) : _serial(e.serial, e.edition)));
     t.appendChild(el('span', 'cr-sub muted', `${loc(e.edition.names)} · ${tr('found', { d: day(e.foundAt) })}`));
     head.appendChild(t);
     card.appendChild(head);
@@ -330,17 +371,24 @@ const DigCreatures = (() => {
     return card;
   }
 
+  /** Numéro d'œuf : « n° 3 / 20 » (édition limitée) ou « n° 3 » (édition ouverte, #163). */
+  function _serial(n, ed) { return ed && ed.cap != null ? tr('serial', { n, c: ed.cap }) : tr('serial_open', { n }); }
+
   function paneSpecial() {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
     if (flash) box.appendChild(el('p', `mon-msg${flash.ok ? '' : ' is-error'}`, flash.text));
-    if (!data.eggs.length) box.appendChild(el('p', 'mon-note muted', tr('no_special')));
+    const stLive = !!(data.starter && data.starter.live && !data.starter.found);
+    if (!data.eggs.length && !stLive) box.appendChild(el('p', 'mon-note muted', tr('no_special')));   // #163 : le premier œuf n'est pas « extrêmement rare »
     const dsc = data.discovery;
     if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau, œufs restants
       box.appendChild(el('p', 'mon-note cr-hunt', tr('hunt', { d: num(dsc.minDepth), m: `${dsc.materialIcon ? dsc.materialIcon + ' ' : ''}${loc(dsc.materialNames) || dsc.materialId}`,
         e: loc(dsc.edition.names), r: num(dsc.edition.remaining), c: num(dsc.edition.cap) })));
     }
+    // #163 — premier œuf : progression publique (blocs cassés à la main, garantie)
+    const st = data.starter;
+    if (stLive) box.appendChild(el('p', 'mon-note cr-hunt cr-starter', tr('starter_line', { b: num(st.blocks), g: num(st.guarantee) })));
     for (const e of data.eggs) box.appendChild(_eggCard(e));
     // Bac à sable : durées affichées en temps RÉEL (horloge accélérée ×k)
     const r = data.testRules && data.eggs.some(e => e.test) && !data.publicIncubation ? data.testRules : data.rules, k = r.timeScale || 1;
@@ -360,8 +408,12 @@ const DigCreatures = (() => {
     head.appendChild(ico);
     const t = el('div', 'cr-title');
     t.appendChild(el('strong', null, c.nickname || loc(c.species.names)));
-    t.appendChild(el('span', 'cr-serial', c.test ? tr('i_test_c') : c.synthetic ? tr('serial_test', { n: c.serial }) : tr('serial', { n: c.serial, c: c.edition.cap ?? '?' })));
+    // #163 — numéro public individuel (#0001) en premier, puis numéro de l'œuf dans son édition
+    t.appendChild(el('span', 'cr-serial', c.test ? tr('i_test_c') : c.synthetic ? tr('serial_test', { n: c.serial })
+      : `${c.publicId ? `${c.publicId} · ` : ''}${_serial(c.serial, c.edition)}`));
     t.appendChild(el('span', 'cr-sub', `${c.sex === 'm' ? tr('male') : tr('female')} · ${tr('level', { n: c.level })}${c.variant !== 'normal' ? ` · ${tr('variant', { v: loc(c.variantNames) })}` : ''}`));
+    const ty = _typeOf(c.species.typeId);
+    if (ty) t.appendChild(_typeChip(ty, c.species.rarity));
     head.appendChild(t);
     card.appendChild(head);
     // #158 : stamina effective (récupération calculée par le serveur) quand l'exploration concerne cette créature
@@ -526,11 +578,103 @@ const DigCreatures = (() => {
     return box;
   }
 
+  // ── #163 : types, bestiaire et collection personnelle ─────────────────────────
+  let bView = null, bDetail = null;   // 'mine' | 'bestiary' ; clé d'espèce ouverte dans le bestiaire
+  const _typeOf = id => (id && data && Array.isArray(data.types) ? data.types.find(t => t.id === id) : null) || null;
+  const _rar = r => (r ? tr(`r_${String(r).replace(/-/g, '_')}`) : '');
+  /** Pastille « 🌿 Nature · Commune » (type descriptif, aucune affinité). */
+  function _typeChip(t, rarity) {
+    const c = el('span', `cr-type rar-${rarity || 'commun'}`, `${t.icon || ''} ${loc(t.names)}${rarity ? ` · ${_rar(rarity)}` : ''}`);
+    c.style.setProperty('--cr-type', t.color || '#888');
+    return c;
+  }
+  function _srcText(x) {
+    if (x.kind === 'mining') return tr('src_mining', { m: `${x.materialIcon ? `${x.materialIcon} ` : ''}${loc(x.materialNames) || x.materialId || ''}`, d: num(x.minDepth), r: num(x.remaining), c: num(x.cap) });
+    if (x.kind === 'referral') return tr('src_referral', { n: num(x.referees), d: num(x.depth) });
+    if (x.kind === 'starter') return tr('src_starter');
+    return '';
+  }
+  function _bArt(sp, cls) {
+    const a = el('div', `cr-bart ${cls || ''}${sp.discovered ? '' : ' is-unknown'}`);
+    a.style.setProperty('--cr-color', sp.color || '#5a6070');
+    a.setAttribute('aria-hidden', 'true');
+    const src = sp.discovered ? sp.image : sp.silhouette;
+    if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; img.loading = 'lazy'; img.onerror = () => { img.remove(); a.textContent = sp.discovered ? (sp.icon || '🦎') : '❔'; }; a.appendChild(img); }
+    else a.textContent = sp.discovered ? (sp.icon || '🦎') : '❔';
+    return a;
+  }
+  function _bestiaryGrid(b) {
+    const box = el('div', 'cr-bgrid');
+    if (!b.species.length) { box.appendChild(el('p', 'mon-note muted', tr('b_empty'))); return box; }
+    for (const sp of b.species) {
+      const tile = el('button', `cr-btile rar-${sp.rarity || 'commun'}${sp.discovered ? ' is-found' : ''}`);
+      tile.type = 'button';
+      tile.appendChild(_bArt(sp));
+      tile.appendChild(el('span', 'cr-bname', sp.discovered ? loc(sp.names) : tr('b_unknown')));
+      tile.appendChild(el('span', 'cr-bmeta', `${sp.type ? sp.type.icon || '' : ''} ${_rar(sp.rarity)}`.trim()));
+      if (sp.eggsHeld) tile.appendChild(el('span', 'cr-bbadge', '🥚'));
+      tile.setAttribute('aria-label', `${sp.discovered ? loc(sp.names) : tr('b_unknown')} · ${sp.type ? loc(sp.type.names) : ''} · ${_rar(sp.rarity)}`);
+      tile.addEventListener('click', () => { bDetail = sp.key; _redraw(); });
+      box.appendChild(tile);
+    }
+    return box;
+  }
+  function _bestiaryDetail(sp) {
+    const box = el('div', 'cr-bdetail');
+    const back = el('button', 'btn btn-sm cr-bback', tr('b_back')); back.type = 'button';
+    back.addEventListener('click', () => { bDetail = null; _redraw(); });
+    box.appendChild(back);
+    const card = el('article', `cr-card cr-bsheet rar-${sp.rarity || 'commun'}`);
+    const head = el('div', 'cr-head');
+    head.appendChild(_bArt(sp, 'is-big'));
+    const t = el('div', 'cr-title');
+    t.appendChild(el('strong', null, sp.discovered ? loc(sp.names) : tr('b_unknown')));
+    if (sp.type) t.appendChild(_typeChip(sp.type, sp.rarity));
+    else if (sp.rarity) t.appendChild(el('span', 'cr-sub', _rar(sp.rarity)));
+    head.appendChild(t);
+    card.appendChild(head);
+    card.appendChild(el('p', `cr-line${sp.discovered ? '' : ' muted'}`, sp.discovered ? loc(sp.descriptions) : tr('b_secret')));
+    if (sp.eggsHeld) card.appendChild(el('p', 'cr-line cr-hint', tr('b_egg_held')));
+    card.appendChild(el('p', 'cr-line cr-bh', tr('b_sources')));
+    const ul = el('ul', 'cr-bsrc');
+    for (const x of sp.sources || []) ul.appendChild(el('li', null, _srcText(x)));
+    if (!(sp.sources || []).length) ul.appendChild(el('li', 'muted', tr('b_none_src')));
+    card.appendChild(ul);
+    box.appendChild(card);
+    if (sp.discovered) {
+      box.appendChild(el('p', 'cr-line cr-bh', tr('b_mine')));
+      const mine = (sp.mine || []).map(m => data.creatures.find(c => c.uuid === m.uuid)).filter(Boolean);
+      if (!mine.length) box.appendChild(el('p', 'mon-note muted', tr('b_none_mine')));
+      for (const c of mine) box.appendChild(_creatureCard(c));
+    }
+    return box;
+  }
+  function _viewNav(b, view) {
+    const nav = el('div', 'cr-views');
+    nav.setAttribute('role', 'tablist');
+    for (const [k, label] of [['mine', tr('v_mine', { n: num(data.creatures.length) })], ['bestiary', tr('v_bestiary', { d: num(b.discovered), t: num(b.total) })]]) {
+      const x = el('button', `mon-chip${view === k ? ' is-on' : ''}`, label);
+      x.type = 'button'; x.setAttribute('role', 'tab'); x.setAttribute('aria-selected', String(view === k));
+      x.addEventListener('click', () => { bView = k; bDetail = null; _redraw(); });
+      nav.appendChild(x);
+    }
+    return nav;
+  }
+
   function paneCreatures() {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
+    const b = data.bestiary;
+    // Sans créature, le bestiaire s'ouvre d'abord (silhouettes et sources) ; sinon la collection personnelle
+    const view = b ? (bView || (data.creatures.length ? 'mine' : 'bestiary')) : 'mine';
+    if (b) box.appendChild(_viewNav(b, view));
+    if (view === 'bestiary') {
+      const sp = bDetail ? b.species.find(x => x.key === bDetail) : null;
+      box.appendChild(sp ? _bestiaryDetail(sp) : _bestiaryGrid(b));
+      return box;
+    }
     if (!data.creatures.length) box.appendChild(el('p', 'mon-note muted', tr('no_creatures')));
     for (const c of data.creatures) box.appendChild(_creatureCard(c));
     if (data.creatures.length && !data.creatures.every(c => c.exploration)) box.appendChild(el('p', 'mon-note muted', tr('soon_note')));
@@ -765,9 +909,9 @@ const DigCreatures = (() => {
   /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
   function discoverySheet(e) {
     // #157 : cadeau de parrainage et œuf expérimental ont leur propre texte (pas « détaché de la roche »)
-    const ch = e.test ? 'test' : e.channel === 'referral' ? 'ref' : null;
+    const ch = e.test ? 'test' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : null;
     return { found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
-      context: e.test ? tr('i_test') : tr('disc_edition', { e: loc(e.edition && e.edition.names), n: e.serial, c: (e.edition && e.edition.cap) ?? '?' }),
+      context: e.test ? tr('i_test') : `${loc(e.edition && e.edition.names)} · ${_serial(e.serial, e.edition)}`,
       foundText: tr('found', { d: day(e.foundAt) }), story: tr(ch ? `disc_story_${ch}` : 'disc_story'), extra: [{ note: true, text: tr('disc_note') }] };
   }
 

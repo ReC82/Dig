@@ -15,7 +15,9 @@
  *   GET  /api/admin/creatures           réglages, éditions + canaux, espèces, statistiques, journal
  *   PUT  /api/admin/creatures/settings  { incubation?, drop?, go?, note? }  (drop réel : « GO » + note)
  *   PUT  /api/admin/creatures/editions/:id   { speciesId?, cap?, status?, names?, channels? }
- *   PUT  /api/admin/creatures/species/:id    pool validé de l'espèce, consignes visuelles
+ *   PUT  /api/admin/creatures/species/:id    pool validé de l'espèce, consignes visuelles, type et bestiaire (#163)
+ *   PUT  /api/admin/creatures/types/:id      type d'espèce (#163, descriptif) { names, icon, color, sort, status }
+ *   GET  /media/creatures/silhouette/:key.webp  silhouette mystère du bestiaire (#163, public)
  *   POST /api/admin/creatures/species/:id/publish  { go: 'GO', note, provisionalVisuals? }  publication explicite de la fiche
  *   POST /api/admin/creatures/test-egg  { user, editionId?, fuel? }        œuf SYNTHÉTIQUE (bac à sable seulement)
  *   POST /api/admin/creatures/owner-test/grant  { username, confirm, attempt? }  œuf EXPÉRIMENTAL réel du compte de recette (#157)
@@ -70,6 +72,17 @@ function register(app, { limit, requireAdmin, actorOf }) {
     try { res.json({ ok: true, ...creatures.markSeen(uid, req.body ?? {}) }); } catch (err) { fail(res, err, 'POST /api/creatures/seen'); }
   });
 
+  // #163 — silhouette mystère du bestiaire (clé opaque ; image noircie générée par le serveur, jamais l'originale)
+  app.get('/media/creatures/silhouette/:file', async (req, res) => {
+    const m = /^([0-9a-f]{16})\.webp$/.exec(String(req.params.file));
+    try {
+      const bytes = m ? await creatures.silhouette(m[1]) : null;
+      if (!bytes) return res.status(404).end();
+      res.set({ 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+      res.send(bytes);
+    } catch (err) { console.error('[GET silhouette]', err.message); res.status(404).end(); }
+  });
+
   const admin = (method, path, fn) => app[method](path, requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try { res.json(fn(req)); } catch (err) { fail(res, err, `${method.toUpperCase()} ${path}`); }
@@ -77,6 +90,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
   admin('get', '/api/admin/creatures', () => creatures.adminView());
   admin('put', '/api/admin/creatures/settings', req => ({ ...creatures.updateSettings(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('put', '/api/admin/creatures/editions/:id', req => ({ item: creatures.saveEdition(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
+  admin('put', '/api/admin/creatures/types/:id', req => ({ item: creatures.saveType(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('put', '/api/admin/creatures/species/:id', req => ({ item: creatures.saveSpecies(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/species/:id/publish', req => ({ item: creatures.publishSpecies(req.params.id, req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
   admin('post', '/api/admin/creatures/owner-test/grant', req => ({ ...creatures.grantOwnerTestEgg(req.body ?? {}, { actor: actorOf(req) }), ...creatures.adminView() }));
