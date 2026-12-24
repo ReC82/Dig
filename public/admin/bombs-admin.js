@@ -1,5 +1,5 @@
 /**
- * bombs-admin.js — Carte « 💣 Bombes spécialisées » de la rubrique 🎅 Monuments (#146).
+ * bombs-admin.js — Carte « 💣 Bombes spécialisées » de la rubrique 🛒 Matériaux, runes & bombes (#146, #162).
  * Par bombe : prix (vide = barème provisoire ; toujours > revente du matériau compatible le plus cher, vérifié par le
  * serveur), en vente oui/non, matériaux compatibles (cases à cocher ; coffres et blocs festifs exclus). Surveillance des
  * achats et utilisations RÉELS, journal. Utilise api(), adMessage(), admZone(), mbCell().

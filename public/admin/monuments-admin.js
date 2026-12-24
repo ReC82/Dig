@@ -2,9 +2,10 @@
  * monuments-admin.js — Rubrique « 🎅 Monuments » du panel (#132).
  * Ajouter / modifier / archiver / supprimer (sans don réel) un monument : noms et textes FR/EN/NL/ES, recette en
  * matériaux du catalogue, dates, état, visibilité (public = « GO »), récompense AFFICHÉE (aucun bonus de jeu).
- * Image IA low poly statique : une à la fois, refusée tant qu'aucun plafond de dépense n'est actif, puis validée
- * à la main. Progression de TEST (bac à sable) et RÉELLE affichées séparément. Utilise api(), adMessage(),
- * admConfirm(), admPrompt(), mbCell().
+ * Images vues par les joueurs : stades illustrés (#132, 19/12), sinon image unique ou pictogramme. Image IA unique
+ * facultative : le serveur la refuse tant qu'aucun plafond de dépense n'est actif (garde-fou #132 conservé), puis
+ * validation à la main. Progression de TEST (bac à sable) et RÉELLE affichées séparément. Ajouter / Modifier ouvrent
+ * la fiche dédiée #mon-dialog (#162). Utilise api(), adMessage(), admConfirm(), admPrompt(), mbCell(), admDialog*().
  */
 'use strict';
 
@@ -29,7 +30,8 @@ function renderMonumentsAdmin(d) {
   document.getElementById('mon-status').textContent = `Drapeaux (rubrique 🧪 Avant-premières) : inventaire ${String(d.feature.inventory).toUpperCase()}, `
     + `monuments ${String(d.feature.monuments).toUpperCase()} (dons réels seulement si les deux sont PUBLIC). `
     + `Inventaire réel : ${d.realInventory.units} matériau(x) chez ${d.realInventory.players} joueur(s). `
-    + `Images IA : ${ai.configured === false ? `non configurées (${ai.reason || '?'})` : ai.capEnabled ? `plafond ACTIF ${ai.capUsd} USD, ${ai.spentUsd ?? '?'} USD déjà dépensés` : 'AUCUN plafond actif → génération refusée (⚙ Config → Budget IA)'}.`;
+    + `Images vues en jeu : ${d.monuments.filter(m => (m.stagesResolved || []).some(x => x.url)).length}/${d.monuments.length} monument(s) avec stades illustrés. `
+    + `Image IA unique (facultative) : ${ai.configured === false ? `API non configurée (${ai.reason || '?'})` : ai.capEnabled ? `possible — plafond ${ai.capUsd} USD actif` : 'bouton fermé — ce bouton exige un plafond de dépense actif (garde-fou propre aux monuments, ⚙ Config → Budget IA) ; les autres images IA suivent #154'}.`;
   const tel = document.getElementById('mon-telemetry');
   if (tel) {
     const per = (tmo.byMonument || []).map(x => { const m = d.monuments.find(y => y.id === x.monumentId); return `${m ? m.names.fr : `#${x.monumentId}`} : ${x.players} joueur(s), ${x.gifts} don(s), ${x.units} u.`; });
@@ -48,7 +50,6 @@ function renderMonumentsAdmin(d) {
   document.getElementById('mon-materials').textContent = d.materials.map(m => `${m.icon || ''} ${m.id} (${m.category}, ≥ ${m.minDepth} m)`).join(' · ');
   const host = document.getElementById('mon-list');
   host.textContent = '';
-  if (_monEdit !== 'new') document.getElementById('mon-new').textContent = '';
   if (!d.monuments.length) host.appendChild(monEl('p', { class: 'muted' }, 'Aucun monument.'));
   for (const m of d.monuments) host.appendChild(_monCard(m));
   const tb = document.getElementById('mon-audit');
@@ -95,7 +96,8 @@ function _monCard(m) {
   card.appendChild(stBox);
   const st = m.imageState;
   const imgLine = monEl('p', { style: 'font-size:0.8rem;margin:4px 0' },
-    st?.status === 'pending' ? `🎨 Génération en cours depuis ${st.at}…` : st?.status === 'error' ? `🎨 Échec : ${st.error}` : st?.status === 'ok' ? `🎨 Image générée ${st.at}${st.costUsd != null ? ` (${st.costUsd} USD)` : ''}` : '🎨 Aucune image IA demandée.');
+    `${(m.stagesResolved || []).some(x => x.url) ? '🖼️ En jeu : stades illustrés' : m.image ? '🖼️ En jeu : image unique' : '🖼️ En jeu : pictogramme'} · `
+    + (st?.status === 'pending' ? `🎨 Génération en cours depuis ${st.at}…` : st?.status === 'error' ? `🎨 Échec : ${st.error}` : st?.status === 'ok' ? `🎨 Image IA générée ${st.at}${st.costUsd != null ? ` (${st.costUsd} USD)` : ''}` : '🎨 aucune image IA demandée (facultatif).'));
   card.appendChild(imgLine);
   if (m.imageCandidate) {
     const c = monEl('div', { style: 'display:flex;gap:8px;align-items:center' });
@@ -111,10 +113,10 @@ function _monCard(m) {
   }
   const row = monEl('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' });
   const edit = monEl('button', { class: 'btn btn-sm', type: 'button' }, '✎ Modifier');
-  edit.addEventListener('click', () => _monForm(m));
+  edit.addEventListener('click', e => _monForm(m, e.currentTarget));
   const gen = monEl('button', { class: 'btn btn-sm', type: 'button' }, '🎨 Générer UNE image IA');
   gen.disabled = st?.status === 'pending' || !(_mon.ai?.capEnabled);
-  gen.title = _mon.ai?.capEnabled ? 'Une image low poly statique, avec la référence de style ; coût journalisé.' : 'Active d\'abord un plafond de dépense (⚙ Config → Budget IA).';
+  gen.title = _mon.ai?.capEnabled ? 'Une image low poly statique, avec la référence de style ; coût journalisé.' : 'Garde-fou des monuments : le serveur refuse cette génération sans plafond de dépense actif (⚙ Config → Budget IA).';
   gen.addEventListener('click', () => _monGenerate(m));
   row.append(edit, gen);
   if (m.image) { const rm = monEl('button', { class: 'btn btn-sm', type: 'button' }, 'Retirer l\'image'); rm.addEventListener('click', () => _monImageAction(m, 'remove')); row.appendChild(rm); }
@@ -124,11 +126,23 @@ function _monCard(m) {
   del.addEventListener('click', () => _monDelete(m));
   row.appendChild(del);
   card.appendChild(row);
-  if (_monEdit === m.id) card.appendChild(_monFormEl(m));
   return card;
 }
 
-function _monForm(m) { _monEdit = m ? m.id : 'new'; renderMonumentsAdmin(_mon); const f = document.querySelector('[data-mon-form]'); if (f) f.scrollIntoView({ block: 'center' }); }
+/** Ajouter / Modifier : fiche dédiée (#162) — confirmation si on la ferme avec des saisies non enregistrées (#61). */
+function _monForm(m, opener) {
+  _monEdit = m ? m.id : 'new';
+  const body = document.getElementById('mon-dialog-body');
+  body.textContent = '';
+  body.appendChild(_monFormEl(m));
+  document.getElementById('mon-dialog-title').textContent = m ? `✎ Modifier « ${m.names.fr || m.slug} »` : '＋ Ajouter un monument';
+  admDialogOpen('mon-dialog', opener, body.querySelector(m ? '[data-k="name_fr"]' : '[data-k="slug"]'));
+}
+function _monCloseForm(force = false) {
+  const dlg = document.getElementById('mon-dialog');
+  if (force) { dlg._admTrack?.clean(); dlg.close(); } else dlg._admRequestClose();   // « Continuer à modifier » : fiche gardée
+}
+document.getElementById('mon-dialog')?.addEventListener('close', () => { _monEdit = null; });
 
 function _monFormEl(m) {
   const f = monEl('div', { 'data-mon-form': '1', style: 'border-top:1px solid var(--border);margin-top:8px;padding-top:8px;display:grid;gap:6px' });
@@ -173,7 +187,7 @@ function _monFormEl(m) {
   const row = monEl('div', { style: 'display:flex;gap:6px' });
   const save = monEl('button', { class: 'btn btn-primary', type: 'button' }, m ? 'Enregistrer' : 'Ajouter');
   const cancel = monEl('button', { class: 'btn', type: 'button' }, 'Annuler');
-  cancel.addEventListener('click', () => { _monEdit = null; renderMonumentsAdmin(_mon); });
+  cancel.addEventListener('click', () => _monCloseForm());
   save.addEventListener('click', async () => {
     const texts = p => Object.fromEntries(MON_LANGS.map(l => [l, f.querySelector(`[data-k="${p}_${l}"]`).value.trim()]));
     const body = {
@@ -191,10 +205,11 @@ function _monFormEl(m) {
       body.go = go.trim();
     }
     const r = m ? await api('PUT', `/api/admin/monuments/${m.id}`, body) : await api('POST', '/api/admin/monuments', body);
-    adMessage('mon-msg', r.ok ? (m ? 'Monument enregistré.' : 'Monument ajouté.') : (r.data.error || 'Erreur.'), r.ok);
-    if (r.ok) { _monEdit = null; renderMonumentsAdmin(r.data); }
+    adMessage(r.ok ? 'mon-msg' : 'mon-form-msg', r.ok ? (m ? 'Monument enregistré.' : 'Monument ajouté.') : (r.data.error || 'Erreur.'), r.ok);   // refus : affiché dans la fiche
+    if (r.ok) { _monCloseForm(true); renderMonumentsAdmin(r.data); }
   });
   row.append(save, cancel);
+  f.appendChild(monEl('p', { id: 'mon-form-msg', class: 'hidden' }));
   f.appendChild(row);
   return f;
 }
@@ -244,11 +259,5 @@ async function _monDelete(m) {
   if (r.ok) renderMonumentsAdmin(r.data);
 }
 
-function monumentsAdminAdd() {
-  _monEdit = 'new';
-  const host = document.getElementById('mon-new');
-  host.textContent = '';
-  host.appendChild(_monFormEl(null));
-  host.querySelector('[data-k="slug"]').focus();
-}
+function monumentsAdminAdd(e) { _monForm(null, e?.currentTarget); }
 document.getElementById('mon-add')?.addEventListener('click', monumentsAdminAdd);

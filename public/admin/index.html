@@ -41,6 +41,7 @@
         <input id="nav-search" type="search" placeholder="Rubrique ou action (ex. joueur, reset)…" aria-label="Chercher une rubrique ou une action (Entrée : premier résultat)" autocomplete="off">
       </div>
       <button id="nav-plan-btn" class="nav-plan-btn" type="button" aria-haspopup="dialog" title="Plan du panel et actions courantes"><span class="nav-ico" aria-hidden="true">🧭</span> <span class="nav-lbl">Plan &amp; actions courantes</span></button>
+      <div id="nav-quick" class="nav-quick" role="group" aria-label="Accès rapide"></div>
       <p id="nav-search-empty" class="nav-search-empty muted hidden" role="status">Aucune rubrique ni action ne correspond.</p>
       <div id="nav-actions" class="nav-actions hidden" role="group" aria-label="Actions trouvées"></div>
       <div id="nav-groups" class="nav-groups"></div>
@@ -3840,20 +3841,38 @@
   </section>
 
   <section id="tab-monuments" class="tab-content hidden">
-    <!-- #132 : inventaire permanent et monuments communautaires ; visibles seulement via l'avant-première (rubrique 🧪) tant qu'elle n'est pas publique. -->
+    <!-- #132 : monuments communautaires seuls (#162 : revente, runes, bombes, village et créatures ont chacun leur rubrique). -->
     <div class="section-header"><h2>🎅 Monuments</h2></div>
     <div class="overview-card">
-      <p class="muted" style="font-size:0.85rem">Les joueurs donnent <strong>volontairement</strong> des matériaux de leur inventaire (blocs détruits validés par le serveur, 1 bloc = 1 matériau). Aucun don automatique, aucun bonus de jeu : classement des contributeurs et galerie permanente. Qui voit quoi dépend de DEUX drapeaux séparés (🧪 Avant-premières) : « inventory » (collecte et inventaire) et « monuments » (dons, exige aussi l'inventaire) ; en privé/pilote, stocks et dons vont dans le bac à sable de TEST (réinitialisable là-bas), jamais transférés vers le réel.</p>
       <p id="mon-status" class="contest-banner"></p>
       <p id="mon-telemetry" class="muted" style="font-size:0.85rem"></p>
       <p id="mon-msg" class="hidden"></p>
       <button type="button" class="btn btn-primary" id="mon-add">＋ Ajouter un monument</button>
-      <div id="mon-new"></div>
+      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Les joueurs donnent <strong>volontairement</strong> des matériaux de leur inventaire (blocs détruits validés par le serveur, 1 bloc = 1 matériau). Aucun don automatique, aucun bonus de jeu : classement des contributeurs et galerie permanente. Qui voit quoi dépend de DEUX drapeaux séparés (🧪 Avant-premières) : « inventory » (collecte et inventaire) et « monuments » (dons, exige aussi l'inventaire) ; en privé/pilote, stocks et dons vont dans le bac à sable de TEST (réinitialisable là-bas), jamais transférés vers le réel.</p></div></details>
     </div>
-    <div class="overview-card" id="ms-card">
+    <div id="mon-list"></div>
+    <div class="overview-card">
+      <details class="mb-fold"><summary>Matériaux utilisables dans une recette (catalogue publié, hors coffres et blocs festifs)</summary><p id="mon-materials" class="muted" style="font-size:0.8rem"></p></details>
+      <details class="mb-fold"><summary>Journal (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Monument</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="mon-audit"></tbody></table></div></details>
+    </div>
+  </section>
+
+  <!-- #162 : formulaire dédié Ajouter / Modifier un monument (fiche modale, confirmation si modifiée) -->
+  <dialog id="mon-dialog" class="bk-dialog adm-dialog" aria-labelledby="mon-dialog-title">
+    <div class="section-header bk-dialog-head">
+      <h3 class="overview-card-title" id="mon-dialog-title">Monument</h3>
+      <button type="button" class="btn btn-outline" data-close aria-label="Fermer la fiche du monument">✕ Fermer</button>
+    </div>
+    <div id="mon-dialog-body"></div>
+  </dialog>
+
+  <section id="tab-consumables" class="tab-content hidden">
+    <!-- #162 : barèmes des articles de la Boutique payés en pièces — matériaux (revente + stock commun), runes, bombes. -->
+    <div class="section-header"><h2>🛒 Matériaux, runes &amp; bombes</h2></div>
+    <div class="overview-card" data-sub="materials" id="ms-card">
       <!-- #134 : revente volontaire des matériaux contre des pièces ; drapeau « material_sale » (🧪 Avant-premières), indépendant. -->
       <h3 class="overview-card-title">💰 Revente des matériaux</h3>
-      <p class="muted" style="font-size:0.85rem">Les joueurs vendent <strong>volontairement</strong> au jeu des matériaux de leur inventaire (aucune vente automatique, aucun marché entre joueurs), avec confirmation du prix et de la quantité. Prix provisoires très faibles : par défaut un pourcentage de la récompense de <strong>base</strong> du bloc (1 m, sans Sac, boost, relique, souvenir ni VIP — aucun multiplicateur). Ouvrir, fermer ou passer en privé : drapeau <code>material_sale</code> dans 🧪 Avant-premières (pièces réelles seulement si inventaire ET vente sont publics ; sinon ventes de TEST sans pièce).</p>
+      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Les joueurs vendent <strong>volontairement</strong> au jeu des matériaux de leur inventaire (aucune vente automatique, aucun marché entre joueurs), avec confirmation du prix et de la quantité. Prix provisoires très faibles : par défaut un pourcentage de la récompense de <strong>base</strong> du bloc (1 m, sans Sac, boost, relique, souvenir ni VIP — aucun multiplicateur). Ouvrir, fermer ou passer en privé : drapeau <code>material_sale</code> dans 🧪 Avant-premières (pièces réelles seulement si inventaire ET vente sont publics ; sinon ventes de TEST sans pièce).</p></div></details>
       <p id="ms-status" class="contest-banner"></p>
       <p id="ms-telemetry" class="muted" style="font-size:0.85rem"></p>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
@@ -3871,10 +3890,10 @@
       <details class="mb-fold"><summary>Dernières ventes (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Matériau</th><th>Qté</th><th>Prix unit.</th><th>Total</th><th>Stock après</th></tr></thead><tbody id="ms-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="ms-audit"></tbody></table></div></details>
     </div>
-    <div class="overview-card" id="rn-card">
+    <div class="overview-card" data-sub="runes" id="rn-card">
       <!-- #144 : runes de transmutation — drapeau « runes » (🧪 Avant-premières), indépendant ; barème provisoire réglable ici. -->
       <h3 class="overview-card-title">🔮 Runes de transmutation</h3>
-      <p class="muted" style="font-size:0.85rem">Consommable acheté en pièces (Boutique → 🔮 Runes), rangé dans un stock personnel, activé volontairement : les <strong>10 prochains blocs ordinaires qui apparaissent</strong> prennent l'apparence du matériau choisi et vont dans l'inventaire comme ce matériau (PV, pièces, gemme, trouvailles, profondeur et classement = ceux du bloc tiré ; coffres, gemmes, légendaires, blocs festifs et bloc déjà affiché jamais remplacés). Le serveur convertit exactement les blocs transformés cassés (main, Auto-Dig, bombe) déclarés par la sauvegarde, une seule fois. Une seule rune active à la fois, aucune minuterie ni perte hors ligne. Rune disponible seulement pour un matériau déjà miné par le joueur. Pas de revente ni d'échange de runes. Prix toujours supérieur à la revente des matériaux obtenus (vérifié par le serveur). Ouvrir, fermer ou passer en privé : drapeau <code>runes</code> dans 🧪 Avant-premières.</p>
+      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Consommable acheté en pièces (Boutique → 🔮 Runes), rangé dans un stock personnel, activé volontairement : les <strong>10 prochains blocs</strong> (réglage « Blocs par rune ») prennent l'apparence du matériau choisi et vont dans l'inventaire comme ce matériau (PV, pièces, gemme, trouvailles, profondeur et classement = ceux du bloc tiré). <strong>Règle stricte du 17/12</strong> : tout matériau est remplacé, gemmes et légendaires compris, ainsi que le bloc affiché s'il est intact ; jamais les coffres, les blocs festifs ni un bloc déjà entamé. Le serveur convertit exactement les blocs transformés cassés (main, Auto-Dig, bombe) déclarés par la sauvegarde, une seule fois. Une seule rune active à la fois, aucune minuterie ni perte hors ligne. Rune disponible seulement pour un matériau déjà miné par le joueur. Pas de revente ni d'échange de runes. Prix toujours supérieur à la revente des matériaux obtenus (vérifié par le serveur). Ouvrir, fermer ou passer en privé : drapeau <code>runes</code> dans 🧪 Avant-premières.</p></div></details>
       <p id="rn-status" class="contest-banner"></p>
       <p id="rn-telemetry" class="muted" style="font-size:0.85rem"></p>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
@@ -3894,10 +3913,10 @@
       <button type="button" class="btn btn-primary" id="rn-save">Enregistrer le barème des runes</button>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="rn-audit"></tbody></table></div></details>
     </div>
-    <div class="overview-card" id="bm-card">
+    <div class="overview-card" data-sub="bombs" id="bm-card">
       <!-- #146 : bombes spécialisées — drapeau « bombs » (🧪 Avant-premières), indépendant ; barème provisoire réglable ici. -->
       <h3 class="overview-card-title">💣 Bombes spécialisées</h3>
-      <p class="muted" style="font-size:0.85rem">Consommable acheté en pièces (Boutique → 💣 Bombes), utilisé avec confirmation sur le bloc affiché (bouton sous le bloc) : détruit d'un coup un bloc <strong>compatible</strong>, quels que soient ses PV. Le joueur reçoit le matériau du bloc (une fois) et descend d'un mètre, <strong>sans pièces</strong> ni gemme, trouvaille ou mission ; jamais compté comme bloc manuel (classement) ; aucune charge de pioche. Bloc incompatible, coffre, bloc festif, duel en cours ou vérification anti-bot : refus sans débit. Le serveur crédite à l'anti-bot le mètre et les PV de chaque bloc bombardé (une fois). Pas de revente ni d'échange. Noms et prix provisoires. Ouvrir, fermer ou passer en privé : drapeau <code>bombs</code> dans 🧪 Avant-premières.</p>
+      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Consommable acheté en pièces (Boutique → 💣 Bombes), utilisé sur le bloc affiché par un <strong>appui maintenu de 2 secondes</strong> sur l'icône 💣 à côté du bloc (progression visible sur le minerai, relâcher = rien n'est débité) : détruit d'un coup un bloc <strong>compatible</strong>, quels que soient ses PV. Le joueur reçoit le matériau du bloc (une fois) et descend d'un mètre, <strong>sans pièces</strong> ni gemme, trouvaille ou mission ; jamais compté comme bloc manuel (classement) ; aucune charge de pioche. Bloc incompatible, coffre, bloc festif, duel en cours ou vérification anti-bot : refus sans débit. Le serveur crédite à l'anti-bot le mètre et les PV de chaque bloc bombardé (une fois). Pas de revente ni d'échange. Noms et prix provisoires. Ouvrir, fermer ou passer en privé : drapeau <code>bombs</code> dans 🧪 Avant-premières.</p></div></details>
       <p id="bm-status" class="contest-banner"></p>
       <p id="bm-telemetry" class="muted" style="font-size:0.85rem"></p>
       <div id="bm-bombs"></div>
@@ -3905,11 +3924,16 @@
       <button type="button" class="btn btn-primary" id="bm-save">Enregistrer les bombes</button>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="bm-audit"></tbody></table></div></details>
     </div>
+  </section>
+
+  <section id="tab-village" class="tab-content hidden">
+    <div class="section-header"><h2>🏡 Mon village</h2></div>
     <div class="overview-card" id="vil-card">
       <!-- #136 : Mon village — drapeau « village » (🧪 Avant-premières), indépendant ; barème provisoire réglable ici. -->
-      <h3 class="overview-card-title">🏡 Mon village</h3>
-      <p class="muted" style="font-size:0.85rem">Terrain personnel permanent (entre saisons). Parcours imposé : <strong>achat du terrain</strong> → <strong>maison principale</strong> (sur la première parcelle) → extensions et autres bâtiments. Recettes libres : pièces + gemmes + fragments + matériaux de l'inventaire. Ouvrir, fermer ou passer en privé : drapeau <code>village</code> dans 🧪 Avant-premières (réel seulement si inventaire ET village sont publics ; sinon village de TEST, aucune monnaie débitée). Recette : <code>coins=5000; gems=0; fragments=0; pierre=40; gres=25</code> (identifiants des matériaux ci-dessous).</p>
       <p id="vil-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Terrain personnel permanent (entre saisons). Parcours imposé : <strong>achat du terrain</strong> → <strong>maison principale</strong> (sur la première parcelle) → extensions et autres bâtiments. Recettes libres : pièces + gemmes + fragments + matériaux de l'inventaire. Ouvrir, fermer ou passer en privé : drapeau <code>village</code> dans 🧪 Avant-premières (réel seulement si inventaire ET village sont publics ; sinon village de TEST, aucune monnaie débitée). Recette : <code>coins=5000; gems=0; fragments=0; pierre=40; gres=25</code> (identifiants des matériaux ci-dessous).</p></div></details>
+      <div data-sub="settings">
+      <h4 style="margin-top:10px">Terrain, extensions et chantiers</h4>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label>Taille d'une parcelle (cases)<br><input type="number" id="vil-psize" min="2" max="8" style="width:6em"></label>
         <label>Grille (parcelles par côté, impair)<br><input type="number" id="vil-grid" min="3" max="15" step="2" style="width:6em"></label>
@@ -3919,37 +3943,50 @@
         <label>Fragments par extension (1re, 2e, … ; la dernière valeur se répète)<br><input type="text" id="vil-pfrag" style="width:16em"></label>
         <label>Appui long (ms)<br><input type="number" id="vil-lp" min="300" max="3000" step="50" style="width:7em"></label>
       </div>
-      <label style="display:block;margin-top:8px">Recette du terrain initial<br><input type="text" id="vil-land" style="width:100%"></label>
-      <label style="display:block;margin-top:8px">Recette de la 1re extension (×progression ensuite)<br><input type="text" id="vil-parcel" style="width:100%"></label>
-      <p id="vil-msg" class="hidden"></p>
-      <button type="button" class="btn btn-primary" id="vil-save">Enregistrer les réglages</button>
-      <h4 style="margin-top:16px">Catalogue des bâtiments</h4>
-      <p class="muted" style="font-size:0.8rem">Statut : <code>active</code> (constructible), <code>soon</code> (affiché « Bientôt »), <code>hidden</code> (caché). Empreinte et type verrouillés dès qu'un bâtiment réel de ce type existe. Une seule maison principale active. Images : chemin d'un fichier existant du jeu (aucune génération IA ici).</p>
-      <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Noms FR / EN / NL / ES</th><th>Type</th><th>L×H</th><th>Max</th><th>Statut</th><th>Ordre</th><th>Picto / couleur</th><th>Recette</th><th>Construits</th><th></th></tr></thead><tbody id="vil-cat"></tbody></table></div>
-      <p id="vil-cat-msg" class="hidden"></p>
-      <button type="button" class="btn" id="vil-add">＋ Ajouter un bâtiment</button>
-      <h4 style="margin-top:14px">Niveaux et travaux (maison évolutive)</h4>
-      <p class="muted" style="font-size:0.82rem">Une table par type de bâtiment. Niveau 1 = construction (seuls ses effets comptent). Maison : « extensions max » fixe le nombre d'extensions achetables ; les parcelles déjà achetées ne sont jamais retirées. Durée en heures (travaux conclus par le serveur, même hors ligne). Mode : <b>off</b> = invisible et aucun plafond ; <b>pilot</b> = seulement les comptes pilotes ; <b>on</b> = tous les inscrits.</p>
       <div class="admin-grid" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label>Chantiers simultanés par village<br><input type="number" id="vil-slots" min="1" max="5" style="width:6em"></label>
         <label>Comptes pilotes (pseudos ou ID, séparés par des virgules)<br><input type="text" id="vil-pilots" style="width:22em"></label>
       </div>
+      <label style="display:block;margin-top:8px">Recette du terrain initial<br><input type="text" id="vil-land" style="width:100%"></label>
+      <label style="display:block;margin-top:8px">Recette de la 1re extension (×progression ensuite)<br><input type="text" id="vil-parcel" style="width:100%"></label>
+      <p id="vil-msg" class="hidden"></p>
+      <button type="button" class="btn btn-primary" id="vil-save">Enregistrer les réglages</button>
+      </div>
+      <div data-sub="catalog">
+      <h4 style="margin-top:10px">Catalogue des bâtiments</h4>
+      <details class="mb-fold adm-help"><summary>ⓘ Statuts du catalogue</summary><div class="adm-help-body"><p class="muted" style="font-size:0.8rem">Statut : <code>active</code> (constructible), <code>soon</code> (affiché « Bientôt »), <code>hidden</code> (caché). Empreinte et type verrouillés dès qu'un bâtiment réel de ce type existe. Une seule maison principale active. Images : chemin d'un fichier existant du jeu (aucune génération IA ici). Sous le statut, « en jeu » indique ce que voit réellement un joueur inscrit : un type à porte (🥚 incubateur) suit l'interrupteur de 🥚 Créatures → Incubateur &amp; parrainage, pas ce statut.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Noms FR / EN / NL / ES</th><th>Type</th><th>L×H</th><th>Max</th><th>Statut</th><th>Ordre</th><th>Picto / couleur</th><th>Recette</th><th>Construits</th><th></th></tr></thead><tbody id="vil-cat"></tbody></table></div>
+      <p id="vil-cat-msg" class="hidden"></p>
+      <button type="button" class="btn" id="vil-add">＋ Ajouter un bâtiment</button>
+      </div>
+      <div data-sub="levels">
+      <h4 style="margin-top:10px">Niveaux et travaux (maison évolutive)</h4>
+      <details class="mb-fold adm-help"><summary>ⓘ Niveaux, durées et modes</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une table par type de bâtiment. Niveau 1 = construction (seuls ses effets comptent). Maison : « extensions max » fixe le nombre d'extensions achetables ; les parcelles déjà achetées ne sont jamais retirées. Durée en heures (travaux conclus par le serveur, même hors ligne). Mode : <b>off</b> = invisible et aucun plafond ; <b>pilot</b> = seulement les comptes pilotes ; <b>on</b> = tous les inscrits.</p></div></details>
       <div id="vil-levels"></div>
       <p id="vil-lv-msg" class="hidden"></p>
+      </div>
+      <div data-sub="logs">
       <details class="mb-fold"><summary>Matériaux utilisables (identifiants)</summary><p id="vil-mats" class="muted" style="font-size:0.8rem"></p></details>
       <details class="mb-fold"><summary>Dernières actions des joueurs (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Action</th><th>Détails</th><th>Coût</th></tr></thead><tbody id="vil-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="vil-audit"></tbody></table></div></details>
+      </div>
     </div>
+  </section>
+
+  <section id="tab-creatures" class="tab-content hidden">
+    <div class="section-header"><h2>🥚 Créatures</h2></div>
     <div class="overview-card" id="cre-card">
       <!-- #135 : œufs fossilisés, incubateur, éclosion — drapeau « creatures » (🧪 Avant-premières) ; drop réel verrouillé (GO). -->
-      <h3 class="overview-card-title">🥚 Œufs fossilisés et créatures</h3>
-      <p class="muted" style="font-size:0.85rem">Premier incrément (#135). Ouvrir, fermer ou passer en privé : drapeau <code>creatures</code> dans 🧪 Avant-premières. <strong>Privé/pilote</strong> = recette isolée : œufs SYNTHÉTIQUES donnés ici, incubateur de test sans bâtiment, charbon du stock de TEST, horloge accélérée ; aucun quota réel consommé. <strong>Public</strong> = incubateur à construire dans Mon village (après terrain + maison), charbon de l'inventaire réel. Le <strong>drop réel</strong> par le minage est un interrupteur séparé, ouvert à <strong>tous les inscrits</strong> (sans incubateur ni avant-première, décision du 17/12) : seulement des blocs finis d'un <strong>coup manuel</strong> validé par le serveur (jamais l'Auto-Dig, même en bloc mixte), à une profondeur validée ≥ palier de l'édition (seuil inclus), aucun rétro-drop.
-      <strong>Ordre de publication</strong> : ① fiche de l'espèce (nom, description, rareté) → ② visuels créature puis œuf dans l'🎨 Atelier d'icônes (une image par clic, coût affiché) → ③ « Publier la fiche » (GO) → ④ édition : quotas + palier, statut <code>active</code> (GO) → ⑤ drop : probabilité + « GO ». Reproduction, combats, expéditions, échanges, VIP et NFT : non activés.</p>
       <p id="cre-status" class="contest-banner"></p>
+      <p id="cre-msg" class="hidden"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement et ordre de publication</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Premier incrément (#135). Ouvrir, fermer ou passer en privé : drapeau <code>creatures</code> dans 🧪 Avant-premières. <strong>Privé/pilote</strong> = recette isolée : œufs SYNTHÉTIQUES donnés ici, incubateur de test sans bâtiment, charbon du stock de TEST, horloge accélérée ; aucun quota réel consommé. <strong>Public</strong> = charbon de l'inventaire réel. <strong>Incubateur du village</strong> : constructible par tous dès que « Incubateur constructible par tous » est coché (sous-rubrique 🏗️ Incubateur &amp; parrainage), même si le catalogue du village indique <code>soon</code>. Le <strong>drop réel</strong> par le minage est un interrupteur séparé, ouvert à <strong>tous les inscrits</strong> (sans incubateur ni avant-première, décision du 17/12) : seulement des blocs finis d'un <strong>coup manuel</strong> validé par le serveur (jamais l'Auto-Dig, même en bloc mixte), à une profondeur validée ≥ palier de l'édition (seuil inclus), aucun rétro-drop.
+<strong>Ordre de publication</strong> : ① fiche de l'espèce (nom, description, rareté) → ② visuels créature puis œuf dans l'🎨 Atelier d'icônes (une image par clic, coût affiché) → ③ « Publier la fiche » (GO) → ④ édition : quotas + palier, statut <code>active</code> (GO) → ⑤ drop : probabilité + « GO ». Reproduction, combats, expéditions, échanges, VIP et NFT : non activés.</p></div></details>
+      <div data-sub="tests">
+      <p class="muted adm-tests-legend" style="font-size:0.82rem"><strong>Deux sortes d'essais, jamais mélangées :</strong> 🟨 <strong>recette réelle</strong> (compte du propriétaire, vrai village, vrai charbon, marquée test, sans effet classement) et 🟦 <strong>bac à sable</strong> (données synthétiques séparées, comptes listés en privé/pilote).</p>
       <!-- #157 : recette réelle répétable de l'incubation (œuf expérimental du compte du propriétaire), bâtiment, parrainage -->
-      <section id="cre-owner-test" style="border:1px dashed #c9a24a;border-radius:10px;padding:10px;margin:8px 0">
+      <div id="cre-owner-test" class="cre-box" style="border:1px dashed #c9a24a;border-radius:10px;padding:10px;margin:8px 0">
         <h4 style="margin-top:0">🧪 Recette de l'incubation (#157) — œuf expérimental</h4>
-        <p class="muted" style="font-size:0.85rem">Espèce de recette <strong>Opalisse</strong> (aucune source publique), œuf RÉEL marqué test : vrai incubateur du village, vrai charbon de l'inventaire, temps réel. Aucun quota Lithor, aucun effet classement/bonus, non échangeable. Une seule attribution ; après « Remettre à zéro » (rien n'est supprimé : œuf/créature retirés de la vue, charbon non brûlé rendu), réattribution avec « REATTRIBUER ».</p>
+        <details class="mb-fold adm-help"><summary>ⓘ Règles de la recette</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Espèce de recette <strong>Opalisse</strong> (aucune source publique), œuf RÉEL marqué test : vrai incubateur du village, vrai charbon de l'inventaire, temps réel. Aucun quota Lithor, aucun effet classement/bonus, non échangeable. Une seule attribution ; après « Remettre à zéro » (rien n'est supprimé : œuf/créature retirés de la vue, charbon non brûlé rendu), réattribution avec « REATTRIBUER ».</p></div></details>
         <p id="cre-ot-state" class="contest-banner"></p>
         <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
           <label>Identité : pseudo du compte<br><input type="text" id="cre-ot-user" style="width:8em" autocomplete="off"></label>
@@ -3967,11 +4004,11 @@
           <button type="button" class="btn" id="cre-ot-save">Enregistrer (prochain œuf mis en incubation)</button>
         </div>
         <details class="mb-fold"><summary>Journal de la recette</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Œuf</th><th>Détails</th></tr></thead><tbody id="cre-ot-log"></tbody></table></div></details>
-      </section>
+      </div>
       <!-- #158 : exploration des créatures — recette du propriétaire (créature de recette), OFF jusqu'à la confirmation de l'éclosion -->
-      <section id="cre-explore" style="border:1px dashed #6fb3c9;border-radius:10px;padding:10px;margin:8px 0">
+      <div id="cre-explore" class="cre-box" style="border:1px dashed #6fb3c9;border-radius:10px;padding:10px;margin:8px 0">
         <h4 style="margin-top:0">🧭 Exploration des créatures (#158) — recette</h4>
-        <p class="muted" style="font-size:0.85rem">Seule la <strong>créature de recette</strong> (Opalisse éclose, compte de recette) peut partir. Ouvrir = « GO » + note, <strong>après ta confirmation de l'éclosion</strong>. Le butin de recette est inscrit dans un registre à part : <strong>jamais crédité dans l'inventaire réel</strong> (aucun effet économique). Matériaux seulement (bois, pierre, charbon…) : ni pièces, ni rang, ni œufs. Exploration publique : non branchée (décision séparée après la recette).</p>
+        <details class="mb-fold adm-help"><summary>ⓘ Règles de la recette</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Seule la <strong>créature de recette</strong> (Opalisse éclose, compte de recette) peut partir. Ouvrir = « GO » + note, <strong>après ta confirmation de l'éclosion</strong>. Le butin de recette est inscrit dans un registre à part : <strong>jamais crédité dans l'inventaire réel</strong> (aucun effet économique). Matériaux seulement (bois, pierre, charbon…) : ni pièces, ni rang, ni œufs. Exploration publique : non branchée (décision séparée après la recette).</p></div></details>
         <p id="cre-x-state" class="contest-banner"></p>
         <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
           <label><input type="checkbox" id="cre-x-on"> Exploration de recette ouverte</label>
@@ -3997,22 +4034,20 @@
           <button type="button" class="btn" id="cre-x-reset">♻️ Annuler l'exploration en cours + stamina pleine</button>
         </div>
         <details class="mb-fold"><summary>Explorations récentes</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ (UTC)</th><th>Joueur</th><th>Zone</th><th>État</th><th>Butin</th></tr></thead><tbody id="cre-x-log"></tbody></table></div></details>
-      </section>
-      <section style="border:1px solid #444;border-radius:10px;padding:10px;margin:8px 0">
-        <h4 style="margin-top:0">🏗️ Bâtiment et 🤝 œuf de parrainage (#157)</h4>
+      </div>
+      <div id="cre-sandbox" class="cre-box" style="border:1px dashed #5b7bd5;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🟦 Bac à sable : œuf de TEST (données synthétiques)</h4>
+        <p class="muted" style="font-size:0.82rem">Œuf synthétique dans le bac à sable du compte (listé dans le drapeau « creatures » en privé/pilote) : aucun quota réel, aucune donnée réelle touchée.</p>
         <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
-          <label><input type="checkbox" id="cre-bld-on"> Incubateur constructible par tous (OFF = arrêt d'urgence)</label>
-          <label><input type="checkbox" id="cre-ref-on"> Récompense de parrainage active</label>
-          <label>Filleuls distincts<br><input type="number" id="cre-ref-n" min="1" max="50" style="width:5em"></label>
-          <label>Profondeur validée (m)<br><input type="number" id="cre-ref-d" min="1" max="100000" style="width:6em"></label>
-          <label>Blocs manuels validés min.<br><input type="number" id="cre-ref-m" min="0" max="100000" style="width:6em"></label>
-          <label>Ancienneté du filleul (h)<br><input type="number" id="cre-ref-age" min="0" max="720" style="width:5em"></label>
-          <button type="button" class="btn btn-primary" id="cre-ref-save">Enregistrer</button>
-          <button type="button" class="btn" id="cre-ref-scan">🔄 Réexaminer les parrainages</button>
+          <label>Compte (pseudo ou ID, listé en privé/pilote)<br><input type="text" id="cre-test-user" style="width:12em" autocomplete="off"></label>
+          <label>Édition<br><select id="cre-test-ed"></select></label>
+          <label>Charbon de test ajouté<br><input type="number" id="cre-test-fuel" min="0" max="100000" value="200" style="width:6em"></label>
+          <button type="button" class="btn" id="cre-test-go">🥚 Donner un œuf de test</button>
         </div>
-        <p id="cre-ref-state" class="muted" style="font-size:0.85rem"></p>
-      </section>
-      <h4>Incubation</h4>
+      </div>
+      </div>
+      <div data-sub="incubation">
+      <h4 style="margin-top:10px">Incubation</h4>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label>Durée (heures)<br><input type="number" id="cre-dur" min="1" max="1440" style="width:6em"></label>
         <label>Combustible<br><select id="cre-fuel-item"></select></label>
@@ -4025,7 +4060,9 @@
       </div>
       <p class="muted" style="font-size:0.8rem">Les réglages sont figés dans chaque incubation au moment où l'œuf entre dans l'incubateur (un œuf en cours n'est jamais modifié).</p>
       <button type="button" class="btn btn-primary" id="cre-save-inc">Enregistrer l'incubation</button>
-      <h4 style="margin-top:14px">Drop réel par le minage validé</h4>
+      </div>
+      <div data-sub="drop">
+      <h4 style="margin-top:10px">Drop réel par le minage validé</h4>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label><input type="checkbox" id="cre-drop-on"> Drop réel activé</label>
         <label>Matériau ciblé (#153)<br><select id="cre-drop-mat"></select></label>
@@ -4037,22 +4074,23 @@
         <label>Note (décision du propriétaire)<br><input type="text" id="cre-note" style="min-width:16em" autocomplete="off"></label>
       </div>
       <button type="button" class="btn btn-primary" id="cre-save-drop">Enregistrer le drop</button>
-      <p id="cre-msg" class="hidden"></p>
       <h4 style="margin-top:14px">Éditions limitées (plafond global unique, sous-quotas par canal)</h4>
-      <p class="muted" style="font-size:0.8rem">Somme des quotas ≤ plafond ; jamais sous ce qui est déjà émis ; les réserves (classement, événement, VIP…) ne sont jamais accessibles au drop minage. Statut <code>draft</code> : aucun œuf réel ; <code>active</code> : émission possible (publication : GO + note ci-dessous, fiche de l'espèce publiée) ; <code>closed</code> : terminé. <strong>Palier</strong> : profondeur validée minimale (m, incluse), indépendante de la rareté et de la probabilité. Seul le canal minage est branché aujourd'hui.</p>
+      <details class="mb-fold adm-help"><summary>ⓘ Quotas, statuts et palier</summary><div class="adm-help-body"><p class="muted" style="font-size:0.8rem">Somme des quotas ≤ plafond ; jamais sous ce qui est déjà émis ; les réserves (classement, événement, VIP…) ne sont jamais accessibles au drop minage. Statut <code>draft</code> : aucun œuf réel ; <code>active</code> : émission possible (publication : GO + note ci-dessous, fiche de l'espèce publiée) ; <code>closed</code> : terminé. <strong>Palier</strong> : profondeur validée minimale (m, incluse), indépendante de la rareté et de la probabilité. Seul le canal minage est branché aujourd'hui.</p></div></details>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label>Publication d'une édition (passage à active) : tape GO<br><input type="text" id="cre-ed-go" style="width:5em" autocomplete="off"></label>
         <label>Note (décision du propriétaire)<br><input type="text" id="cre-ed-note" style="min-width:16em" autocomplete="off"></label>
       </div>
       <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Nom FR</th><th>Espèce</th><th>Plafond</th><th>Palier (m)</th><th>Statut</th><th>Quotas (émis/quota)</th><th>Éclos / créatures</th><th></th></tr></thead><tbody id="cre-eds"></tbody></table></div>
       <button type="button" class="btn" id="cre-ed-add">＋ Ajouter une édition</button>
-      <h4 style="margin-top:14px">Espèces (pool validé, tirage serveur à l'éclosion)</h4>
+      </div>
+      <div data-sub="species">
+      <h4 style="margin-top:10px">Espèces (pool validé, tirage serveur à l'éclosion)</h4>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label>Espèce<br><select id="cre-sp-sel"></select></label><label>ou nouvelle (id)<br><input type="text" id="cre-sp-new" style="width:9em" placeholder="ex. trilobix"></label></div>
-      <p class="muted" style="font-size:0.8rem">Fiche en JSON contrôlé par le serveur : noms et descriptions FR/EN/NL/ES, rareté (provisoire, aucune formule rareté ↔ profondeur), stats, compétences, variantes, <code>briefs</code> (consignes visuelles en anglais pour l'atelier : <code>creature</code> puis <code>egg</code>). Le brouillon peut évoluer : les joueurs ne voient que la fiche <strong>publiée</strong> (figée).</p>
+      <details class="mb-fold adm-help"><summary>ⓘ Contenu de la fiche JSON</summary><div class="adm-help-body"><p class="muted" style="font-size:0.8rem">Fiche en JSON contrôlé par le serveur : noms et descriptions FR/EN/NL/ES, rareté (provisoire, aucune formule rareté ↔ profondeur), stats, compétences, variantes, <code>briefs</code> (consignes visuelles en anglais pour l'atelier : <code>creature</code> puis <code>egg</code>). Le brouillon peut évoluer : les joueurs ne voient que la fiche <strong>publiée</strong> (figée).</p></div></details>
       <textarea id="cre-sp-json" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea>
       <button type="button" class="btn btn-primary" id="cre-sp-save">Enregistrer l'espèce (brouillon)</button>
       <h4 style="margin-top:14px">Visuels IA et publication de la fiche</h4>
-      <p class="muted" style="font-size:0.8rem">Aucune génération automatique : chaque image est lancée par toi dans l'🎨 Atelier d'icônes (aperçu, « Refaire », validation manuelle, coût affiché, plafond de dépense de ⚙ Config → Budget IA). Ordre : la <strong>créature</strong>, puis l'<strong>œuf</strong> (l'image validée de la créature sert de référence visuelle). « Appliquer » met l'image dans le brouillon de la fiche ; rien n'est visible en jeu avant « Publier la fiche ».</p>
+      <details class="mb-fold adm-help"><summary>ⓘ Ordre des visuels</summary><div class="adm-help-body"><p class="muted" style="font-size:0.8rem">Aucune génération automatique : chaque image est lancée par toi dans l'🎨 Atelier d'icônes (aperçu, « Refaire », validation manuelle, coût affiché, plafond de dépense de ⚙ Config → Budget IA). Ordre : la <strong>créature</strong>, puis l'<strong>œuf</strong> (l'image validée de la créature sert de référence visuelle). « Appliquer » met l'image dans le brouillon de la fiche ; rien n'est visible en jeu avant « Publier la fiche ».</p></div></details>
       <p id="cre-studio" class="muted" style="font-size:0.85rem"></p>
       <div id="cre-visuals" style="display:flex;gap:16px;flex-wrap:wrap"></div>
       <p id="cre-pub-state" class="contest-banner"></p>
@@ -4062,20 +4100,27 @@
         <label>Note (décision du propriétaire)<br><input type="text" id="cre-pub-note" style="min-width:16em" autocomplete="off"></label>
         <button type="button" class="btn btn-primary" id="cre-pub-btn">📣 Publier la fiche</button>
       </div>
-      <h4 style="margin-top:14px">Recette : œuf de TEST (bac à sable)</h4>
-      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
-        <label>Compte (pseudo ou ID, listé en privé/pilote)<br><input type="text" id="cre-test-user" style="width:12em" autocomplete="off"></label>
-        <label>Édition<br><select id="cre-test-ed"></select></label>
-        <label>Charbon de test ajouté<br><input type="number" id="cre-test-fuel" min="0" max="100000" value="200" style="width:6em"></label>
-        <button type="button" class="btn" id="cre-test-go">🥚 Donner un œuf de test</button>
       </div>
+      <div data-sub="referral">
+      <div class="cre-box" style="border:1px solid #444;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🏗️ Bâtiment et 🤝 œuf de parrainage (#157)</h4>
+        <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+          <label><input type="checkbox" id="cre-bld-on"> Incubateur constructible par tous (OFF = arrêt d'urgence)</label>
+          <label><input type="checkbox" id="cre-ref-on"> Récompense de parrainage active</label>
+          <label>Filleuls distincts<br><input type="number" id="cre-ref-n" min="1" max="50" style="width:5em"></label>
+          <label>Profondeur validée (m)<br><input type="number" id="cre-ref-d" min="1" max="100000" style="width:6em"></label>
+          <label>Blocs manuels validés min.<br><input type="number" id="cre-ref-m" min="0" max="100000" style="width:6em"></label>
+          <label>Ancienneté du filleul (h)<br><input type="number" id="cre-ref-age" min="0" max="720" style="width:5em"></label>
+          <button type="button" class="btn btn-primary" id="cre-ref-save">Enregistrer</button>
+          <button type="button" class="btn" id="cre-ref-scan">🔄 Réexaminer les parrainages</button>
+        </div>
+        <p id="cre-ref-state" class="muted" style="font-size:0.85rem"></p>
+      </div>
+      </div>
+      <div data-sub="logs">
       <details class="mb-fold"><summary>Dernières actions (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Action</th><th>Œuf</th><th>Détails</th></tr></thead><tbody id="cre-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="cre-audit"></tbody></table></div></details>
-    </div>
-    <div id="mon-list"></div>
-    <div class="overview-card">
-      <details class="mb-fold"><summary>Matériaux utilisables dans une recette (catalogue publié, hors coffres et blocs festifs)</summary><p id="mon-materials" class="muted" style="font-size:0.8rem"></p></details>
-      <details class="mb-fold"><summary>Journal (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Monument</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="mon-audit"></tbody></table></div></details>
+      </div>
     </div>
   </section>
 

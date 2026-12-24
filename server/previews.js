@@ -73,7 +73,7 @@ const FEATURES = {
     ticket: 134,
     items: 'block',
     ownEntry: true,
-    description: 'Le joueur vend volontairement des matériaux de son inventaire au jeu (barème 🎅 Monuments → 💰 Revente). Exige aussi l\'inventaire. Pièces RÉELLES seulement si inventaire ET vente sont publics ; sinon ventes de TEST sans pièce.',
+    description: 'Le joueur vend volontairement des matériaux de son inventaire au jeu (barème 🛒 Matériaux, runes & bombes → 🧱 Matériaux). Exige aussi l\'inventaire. Pièces RÉELLES seulement si inventaire ET vente sont publics ; sinon ventes de TEST sans pièce.',
   },
   // #134 (GO du propriétaire du 17/12/2026) : boutique communautaire des matériaux. Stock commun alimenté UNIQUEMENT
   // par les ventes au jeu ; achat en pièces → inventaire personnel. Exige aussi l'inventaire. Achats RÉELS seulement si
@@ -83,7 +83,7 @@ const FEATURES = {
     ticket: 134,
     items: 'block',
     ownEntry: true,
-    description: 'Le joueur achète en pièces des matériaux au stock commun, alimenté seulement par les ventes des joueurs (Boutique → 🧱 Matériaux). Prix 🎅 Monuments → 💰 Revente. Exige aussi l\'inventaire. Achats RÉELS seulement si inventaire ET boutique sont publics ; sinon achats de TEST.',
+    description: 'Le joueur achète en pièces des matériaux au stock commun, alimenté seulement par les ventes des joueurs (Boutique → 🧱 Matériaux). Prix 🛒 Matériaux, runes & bombes → 🧱 Matériaux. Exige aussi l\'inventaire. Achats RÉELS seulement si inventaire ET boutique sont publics ; sinon achats de TEST.',
   },
   // #93 : échanges de souvenirs mensuels entre joueurs (GO du propriétaire du 17/12/2026). Recette privée à deux comptes
   // AVANT l'ouverture publique (réglage séparé « trades_enabled », admin ✨ Micro-bonus → 🔄 Échanges). Exception à la
@@ -122,7 +122,7 @@ const FEATURES = {
     ticket: 144,
     items: 'block',
     ownEntry: true,
-    description: 'Boutique → 🔮 Runes : rune achetée en pièces, activée volontairement, transforme les 10 prochains blocs ordinaires validés en matériau choisi (PV, pièces et profondeur inchangés). Barème 🎅 Monuments → 🔮 Runes. Exige l\'inventaire. Réel seulement si inventaire ET runes sont publics ; sinon TEST sans pièce.',
+    description: 'Boutique → 🔮 Runes : rune achetée en pièces, activée volontairement, transforme les 10 prochains blocs en matériau choisi, gemmes et légendaires compris (jamais coffres, blocs festifs ni bloc entamé ; PV, pièces et profondeur inchangés). Barème 🛒 Matériaux, runes & bombes → 🔮 Runes. Exige l\'inventaire. Réel seulement si inventaire ET runes sont publics ; sinon TEST sans pièce.',
   },
   // #146 : bombes spécialisées (GO du propriétaire du 17/12/2026). Indépendant de l'inventaire. Réel seulement en public ;
   // privé/pilote = bombes de TEST (achat sans pièce, utilisation simulée : le bloc n'est pas détruit).
@@ -131,7 +131,7 @@ const FEATURES = {
     ticket: 146,
     items: 'none',
     ownEntry: true,
-    description: 'Boutique → 💣 Bombes : bombe achetée en pièces, utilisée sur le bloc affiché (confirmation) : détruit d\'un coup un bloc compatible (matériau crédité une fois, +1 m, aucune pièce, jamais compté manuel). Barème et compatibilités 🎅 Monuments → 💣 Bombes. Privé/pilote : TEST sans pièce, bloc non détruit.',
+    description: 'Boutique → 💣 Bombes : bombe achetée en pièces, utilisée sur le bloc affiché par un appui maintenu de 2 s : détruit d\'un coup un bloc compatible (matériau crédité une fois, +1 m, aucune pièce, jamais compté manuel). Barème et compatibilités 🛒 Matériaux, runes & bombes → 💣 Bombes. Privé/pilote : TEST sans pièce, bloc non détruit.',
   },
   // #137 (GO du propriétaire du 17/12/2026) : fiches des objets de collection au format « carte à collectionner Dig ».
   // Affichage seul (aucun drop, bonus ni possession modifié). Off = ancienne fiche ; public = tous les inscrits.

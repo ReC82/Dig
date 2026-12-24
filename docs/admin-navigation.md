@@ -14,62 +14,87 @@ Liens directs (à ajouter après `/admin/`) : `#<rubrique>` (ex. `#players`), `#
 
 ## Actions courantes
 
+Pastille ⭐ = affichée dans l'**Accès rapide** du menu.
+
 | Action | Où | Lien direct |
 |---|---|---|
-| Trouver un joueur (ouvrir sa fiche) | Joueurs & testeurs › Joueurs › recherche du pseudo (en tête de page) | `#a/find-player` |
+| ⭐ Trouver un joueur (ouvrir sa fiche) | Joueurs › Joueurs › recherche du pseudo (en tête de page) | `#a/find-player` |
 | Recommencer un test à zéro (joueur) | Joueurs › fiche du joueur › 🧪 Essais de test › « Recommencer un test à zéro » | `#a/reset-test` |
 | Exporter l'historique des essais d'un joueur | Joueurs › fiche du joueur › 🧪 Essais de test › Exporter CSV / JSON | `#a/export-tests` |
 | Supprimer un compte de test (refaire l'inscription) | Joueurs › fiche du joueur › 🗑 Actions sensibles (repliée) › marquer comme compte de test, puis « Supprimer le compte de test… » | `#a/delete-test-account` |
 | Réinitialisation saisonnière partielle (joueur) | Joueurs › fiche du joueur › ⚠ Réinitialisation saisonnière partielle (repliée) | `#a/partial-reset` |
-| Tester la protection anti-bot sur un compte | Joueurs & testeurs › Anti-bot › Tester la protection (parcours en 5 étapes) | `#a/sec-test` |
-| Voir l'anti-bot d'un joueur | Joueurs & testeurs › Anti-bot › Joueurs à surveiller › Ouvrir la fiche d'un joueur (ou bouton 🛡 de la fiche Joueurs) | `#a/player-antibot` |
-| Consulter le journal de sécurité | Joueurs & testeurs › Anti-bot › Diagnostic et historique › Journal des anomalies joueurs | `#a/sec-journal` |
-| Préparer une invitation bêta | Joueurs & testeurs › Bêta fermée › « ➕ Inviter un testeur » | `#a/invite` |
-| Lire les retours des testeurs | Joueurs & testeurs › Bêta fermée › Retours | `#a/beta-feedback` |
-| Révoquer ou archiver un lien, retirer un testeur | Joueurs & testeurs › Bêta fermée › 🗂️ Gérer les invitations et testeurs | `#a/beta-manage` |
-| Archiver un retour de test traité | Joueurs & testeurs › Bêta fermée › Retours › 🗄️ Archiver | `#a/beta-archive` |
-| Modifier les gains (multiplicateurs) | Jeu & progression › Économie › Gains (prix des coffres en lecture) | `#a/gains` |
-| Changer le prix des coffres | Jeu & progression › Coffres & drops (fiche du coffre, brouillon puis publication, #88) | `#a/chest-costs` |
-| Vérifier le registre de gemmes | Jeu & progression › Économie › Registre de gemmes | `#a/gem-ledger` |
-| Changer la date de fin de la saison | Saisons & compétition › Saison en cours › Date de fin de la saison active | `#a/season-end` |
-| Clore la saison (zone critique) | Saisons & compétition › Saison en cours › Zone critique | `#a/season-close` |
-| Ajuster les points de récompense d'un joueur | Saisons & compétition › Points de récompense › Ajustement manuel | `#a/points-adjust` |
-| Gagnants du concours et remise des lots | Saisons & compétition › Concours › Gagnants et remise des lots | `#a/contest-winners` |
-| Traiter les commandes de cadeaux | Saisons & compétition › Boutique de cadeaux › Commandes | `#a/shop-orders` |
-| Suspendre une amélioration en urgence | Jeu & progression › Améliorations › 🚨 Suspension d'urgence | `#a/upgrade-suspend` |
-| Rédiger une actualité | Contenu & événements › Actualités › « ＋ Ajouter » | `#a/news-add` |
-| Préparer un événement | Contenu & événements › Événements › « ＋ Nouvel événement » | `#a/event-add` |
-| Tester le passage au mois suivant | Contenu & événements › Événements › Préparation du mois prochain › « 🧪 Tester le passage au mois suivant » | `#a/event-transition` |
-| Ajouter un bloc | Jeu & progression › Blocs › « ＋ Ajouter un bloc » | `#a/block-add` |
-| Ajouter une mission quotidienne | Jeu & progression › Missions quotidiennes › « ＋ Ajouter une mission » | `#a/mission-add` |
-| Voir les dépenses IA (budget) | Exploitation & paramètres › Configuration › 🤖 Budget IA | `#a/ai-budget` |
-| Régler le mode anti-bot | Exploitation & paramètres › Configuration › 🛡 Protections (anti-triche) | `#a/antibot-mode` |
+| Tester la protection anti-bot sur un compte | Joueurs › Anti-bot › Tester la protection (parcours en 5 étapes) | `#a/sec-test` |
+| Voir l'anti-bot d'un joueur | Joueurs › Anti-bot › Joueurs à surveiller › Ouvrir la fiche d'un joueur (ou bouton 🛡 de la fiche Joueurs) | `#a/player-antibot` |
+| Consulter le journal de sécurité | Joueurs › Anti-bot › Diagnostic et historique › Journal des anomalies joueurs | `#a/sec-journal` |
+| Préparer une invitation bêta | Joueurs › Bêta fermée › « ➕ Inviter un testeur » | `#a/invite` |
+| Lire les retours des testeurs | Joueurs › Bêta fermée › Retours | `#a/beta-feedback` |
+| Révoquer ou archiver un lien, retirer un testeur | Joueurs › Bêta fermée › 🗂️ Gérer les invitations et testeurs | `#a/beta-manage` |
+| Archiver un retour de test traité | Joueurs › Bêta fermée › Retours › 🗄️ Archiver | `#a/beta-archive` |
+| Modifier les gains (multiplicateurs) | Économie & boutique › Économie › Gains (prix des coffres en lecture) | `#a/gains` |
+| Changer le prix des coffres | Économie & boutique › Coffres & drops (fiche du coffre, brouillon puis publication, #88) | `#a/chest-costs` |
+| Vérifier le registre de gemmes | Économie & boutique › Économie › Registre de gemmes | `#a/gem-ledger` |
+| ⭐ Changer la date de fin de la saison | Compétition › Saison en cours › Date de fin de la saison active | `#a/season-end` |
+| Clore la saison (zone critique) | Compétition › Saison en cours › Zone critique | `#a/season-close` |
+| Ajuster les points de récompense d'un joueur | Compétition › Points de récompense › Ajustement manuel | `#a/points-adjust` |
+| Gagnants du concours et remise des lots | Compétition › Concours › Gagnants et remise des lots | `#a/contest-winners` |
+| Traiter les commandes de cadeaux | Compétition › Boutique de cadeaux › Commandes | `#a/shop-orders` |
+| Suspendre une amélioration en urgence | Jeu & minage › Améliorations › 🚨 Suspension d'urgence | `#a/upgrade-suspend` |
+| ⭐ Rédiger une actualité | Contenu & visuels › Actualités › « ＋ Ajouter » | `#a/news-add` |
+| Préparer un événement | Contenu & visuels › Événements › « ＋ Nouvel événement » | `#a/event-add` |
+| Tester le passage au mois suivant | Contenu & visuels › Événements › Préparation du mois prochain › « 🧪 Tester le passage au mois suivant » | `#a/event-transition` |
+| Ajouter un bloc | Jeu & minage › Blocs › « ＋ Ajouter un bloc » | `#a/block-add` |
+| Ajouter une mission quotidienne | Jeu & minage › Missions quotidiennes › « ＋ Ajouter une mission » | `#a/mission-add` |
+| ⭐ Recette de l'incubation (œuf expérimental) | Village & créatures › Créatures › 🧪 Tests admin — 🥚 Créatures → 🧪 Tests admin → Recette de l'incubation : état de l'œuf, attribution (GO), remise à zéro (RESET), réglages de recette. | `#a/incubation-recipe` |
+| Recette de l'exploration des créatures | Village & créatures › Créatures › 🧪 Tests admin — 🥚 Créatures → 🧪 Tests admin → Exploration : ouverture (GO + note après l'éclosion), durée, zones (JSON avancé replié), remise à zéro. | `#a/explore-recipe` |
+| Régler l'œuf de parrainage | Village & créatures › Créatures › Incubateur & parrainage — 🥚 Créatures → Incubateur & parrainage : conditions (filleuls, profondeur, blocs, ancienneté), activation, réexamen. | `#a/referral-egg` |
+| Ajouter un monument | Village & créatures › Monuments — « ＋ Ajouter un monument » ouvre la fiche dédiée ; « ✎ Modifier » sur un monument aussi. | `#a/monument-add` |
+| Régler la revente et le stock des matériaux | Économie & boutique › Matériaux, runes & bombes › 🧱 Matériaux — 🛒 Matériaux, runes & bombes → 🧱 Matériaux : barème, plafond quotidien, prix par matériau. | `#a/material-prices` |
+| Ajouter un bâtiment au village | Village & créatures › Mon village › Bâtiments — 🏡 Mon village → Bâtiments → « ＋ Ajouter un bâtiment » (une ligne = un type). | `#a/village-building-add` |
+| Voir les dépenses IA (budget) | Configuration & tests › Configuration › 🤖 Budget IA | `#a/ai-budget` |
+| Régler le mode anti-bot | Configuration & tests › Configuration › 🛡 Protections (anti-triche) | `#a/antibot-mode` |
 
 ## Toutes les rubriques
 
-- **👥 Joueurs & testeurs**
+Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ouverte à la fois dans le menu (celle de la rubrique affichée), pastilles **Accès rapide** sous « Plan & actions courantes », sous-rubriques en pastilles en tête de page (mobile et PC).
+
+- **👥 Joueurs**
   - 👤 Joueurs (`#players`) — liste paginée (tri, filtre, recherche), fiche : progression, 🧪 essais de test, réinitialisation partielle, 🛡 anti-bot du joueur, 🗑 actions sensibles (compte de test)
   - 🛡 Anti-bot (`#security`)
   - 🧪 Bêta fermée (`#beta`)
-- **⛏ Jeu & progression**
+- **⛏ Jeu & minage**
   - 🧱 Blocs (`#blocks`)
-  - 🎲 Coffres & drops (`#rewards`)
   - ⬆ Améliorations (`#upgrades`)
   - 🔋 Pioche à charges (`#pickaxe`)
   - 🔮 Reliques (`#relics`)
   - 🎯 Missions quotidiennes (`#missions`)
-  - ⚔ Duels PvP (`#pvp`) — drapeau OFF par défaut (#126) : duels asynchrones, mode off / pilote / actif (GO + note), barème, durée d'un défi ouvert, diagnostic des duels
-  - 👥 Compagnies (duos) (`#companies`) — pilote duos de mineurs (#82, GO du 17/12) : mode off / actif, paramètres provisoires, classement provisoire et éligibilité au concours privé, anomalies, palmarès figés, renommer / retirer un membre, journal
-  - 🧪 Avant-premières (`#previews`) — #131 : avant-premières privées par compte (OFF / privé / pilote / public avec GO + note), comptes par ID stable, bac à sable isolé par compte, injection de ressources fictives, reset du seul bac à sable (retaper la clé), journal en ajout seul ; PvP affiché en lecture seule
-  - 🎅 Monuments (`#monuments`) — #132 : inventaire permanent et monuments communautaires ; bouton « ＋ Ajouter un monument », dates, recette (matériaux du catalogue), état, visibilité (public = GO), récompense affichée sans bonus, image IA low poly une à la fois (plafond de dépense actif exigé) puis validation, progression TEST et RÉELLE séparées, suppression seulement sans don réel, journal en ajout seul
-  - 👑 Pass VIP (`#vip`) — #130 : architecture seulement (aucun paiement, aucun avantage branché) ; droits VIP temporaires cumulables sans renouvellement automatique, attribution manuelle (TEST en privé/pilote via l'avant-première « vip_pass », réelle en public avec GO), révocation, récompense VIP du parrainage OFF (activation = GO + note + avant-première publique, seuil de blocs manuels, 5 filleuls à vie), aperçu rétroactif sans écriture, catalogue d'étude des avantages, journal en ajout seul
+- **🏡 Village & créatures**
+  - 🏡 Mon village (`#village`) — #136 (rubrique propre depuis #162) : terrain, extensions, chantiers et comptes pilotes ; catalogue des bâtiments avec l'état « en jeu » effectif (ex. incubateur piloté par 🥚 Créatures) ; niveaux et branches de la forge ; journaux repliés
+    - Terrain & réglages (`#village/settings`)
+    - Bâtiments (`#village/catalog`)
+    - Niveaux & forge (`#village/levels`)
+    - Journaux (`#village/logs`)
+  - 🥚 Créatures (`#creatures`) — #135/#153/#157/#158 (rubrique propre depuis #162) : 🧪 Tests admin en premier (🟨 recette réelle de l'incubation et de l'exploration du compte du propriétaire, 🟦 bac à sable synthétique, clairement séparés), incubation, drop réel et éditions (GO + note), espèces (JSON contrôlé) et visuels, incubateur constructible + œuf de parrainage, journaux
+    - 🧪 Tests admin (`#creatures/tests`)
+    - Incubation (`#creatures/incubation`)
+    - Drop & éditions (`#creatures/drop`)
+    - Espèces & visuels (`#creatures/species`)
+    - Incubateur & parrainage (`#creatures/referral`)
+    - Journaux (`#creatures/logs`)
+  - 🎅 Monuments (`#monuments`) — #132 : monuments communautaires seuls (#162) ; « ＋ Ajouter » / « ✎ Modifier » ouvrent la fiche dédiée (dates, recette, stades illustrés, état, visibilité public = GO, récompense affichée sans bonus) ; image IA unique facultative (le serveur exige un plafond de dépense actif) puis validation ; progression TEST et RÉELLE séparées ; suppression seulement sans don réel ; journal replié
+- **💰 Économie & boutique**
   - 💰 Économie (`#economy`)
     - Gains (prix des coffres en lecture) (`#economy/gains`)
     - Registre de gemmes (`#economy/ledger`)
     - Règles économiques (`#economy/rules`)
     - Boutique en gemmes (`#economy/gemshop`)
     - Lot de fragments (€) (`#economy/fragpack`) — offre #85 désactivée : prix, plafonds, journal, activation refusée sans prestataire de paiement
-- **🏆 Saisons & compétition**
+  - 🎲 Coffres & drops (`#rewards`)
+  - 🛒 Matériaux, runes & bombes (`#consumables`) — barèmes des articles de la Boutique payés en pièces (#162 : sortis de Monuments) : 🧱 revente des matériaux et stock commun (#134), 🔮 runes (#144), 💣 bombes (#146) ; chaque barème a son bouton Enregistrer et son journal replié
+    - 🧱 Matériaux (`#consumables/materials`)
+    - 🔮 Runes (`#consumables/runes`)
+    - 💣 Bombes (`#consumables/bombs`)
+  - 👑 Pass VIP (`#vip`) — #130 : architecture seulement (aucun paiement, aucun avantage branché) ; droits VIP temporaires cumulables sans renouvellement automatique, attribution manuelle (TEST en privé/pilote via l'avant-première « vip_pass », réelle en public avec GO), révocation, récompense VIP du parrainage OFF (activation = GO + note + avant-première publique, seuil de blocs manuels, 5 filleuls à vie), aperçu rétroactif sans écriture, catalogue d'étude des avantages, journal en ajout seul
+- **🏆 Compétition**
   - 📊 Saison en cours (`#season-overview`)
   - 🗓 Historique des saisons (`#seasons`, rubrique par défaut)
   - 🏅 Ligues (`#leagues`)
@@ -77,17 +102,19 @@ Liens directs (à ajouter après `/admin/`) : `#<rubrique>` (ex. `#players`), `#
   - ⭐ Points de récompense (`#points`)
   - 🛍 Boutique de cadeaux (`#shop`)
   - 🎁 Concours (`#contest`)
-- **📰 Contenu & événements**
+  - ⚔ Duels PvP (`#pvp`) — drapeau OFF par défaut (#126) : duels asynchrones, mode off / pilote / actif (GO + note), barème, durée d'un défi ouvert, diagnostic des duels
+  - 👥 Compagnies (duos) (`#companies`) — pilote duos de mineurs (#82, GO du 17/12) : mode off / actif, paramètres provisoires, classement provisoire et éligibilité au concours privé, anomalies, palmarès figés, renommer / retirer un membre, journal
+- **📰 Contenu & visuels**
   - 📰 Actualités (`#news`)
   - 🎉 Événements (`#events`)
   - ✨ Micro-bonus (brouillons) (`#microbonus`) — #81 : bonus de dégâts fractionnaires préparés en brouillon, jamais actifs en jeu
   - 📿 Collections (`#collections`)
   - 🎖 Badges (`#badges`)
-- **🎨 Visuels**
   - 🎨 Atelier d'icônes (`#icons`)
-- **🛠 Exploitation & paramètres**
-  - 📢 Publicité (`#ads`)
+- **⚙ Configuration & tests**
   - ⚙ Configuration (`#config`)
+  - 🧪 Avant-premières (`#previews`) — #131 : avant-premières privées par compte (OFF / privé / pilote / public avec GO + note), comptes par ID stable, bac à sable isolé par compte, injection de ressources fictives, reset du seul bac à sable (retaper la clé), journal en ajout seul ; PvP affiché en lecture seule
+  - 📢 Publicité (`#ads`)
 
 ## Ajouter une rubrique ou une action
 

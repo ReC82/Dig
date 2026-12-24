@@ -102,6 +102,20 @@ header { gap: 8px; flex-wrap: wrap; }
 .nav-plan-btn { display: flex; align-items: center; gap: 9px; width: 100%; margin-top: 6px; background: none; color: var(--text);
   border: 1px dashed var(--border); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 0.82rem; text-align: left; }
 .nav-plan-btn:hover { border-color: var(--gold); }
+/* Accès rapide (#162) : actions fréquentes en pastilles compactes, sous le plan. */
+.nav-quick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.nav-quick:empty { display: none; }
+.nav-quick-btn { background: rgba(251,191,36,0.08); color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 9px; font-size: 0.76rem; cursor: pointer; white-space: nowrap; }
+.nav-quick-btn:hover, .nav-quick-btn:focus-visible { border-color: var(--gold); outline: none; }
+.nav-collapsed .nav-quick { display: none; }
+/* Aide et règles repliées par défaut (#162) : la page commence par l'état et les actions. */
+.adm-help { margin: 6px 0; }
+.adm-help > summary { font-size: 0.8rem; color: var(--muted); }
+.adm-help-body > p { margin: 6px 0 0; }
+/* Champs à largeur fixe des formulaires de page : jamais plus larges que l'écran (320 px, #162). */
+.tab-content .form-row > label, .tab-content .admin-grid > label { min-width: 0; max-width: 100%; }
+.tab-content input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), .tab-content select, .tab-content textarea { max-width: 100%; }
 .nav-actions { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
 .nav-act-btn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; width: 100%; text-align: left; background: none;
   border: none; color: var(--text); cursor: pointer; padding: 6px 10px; border-radius: 6px; font-size: 0.82rem; line-height: 1.25; }
@@ -162,6 +176,7 @@ header { gap: 8px; flex-wrap: wrap; }
   .admin-nav.is-open .nav-panel { display: block; max-height: calc(100vh - 64px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 2px 6px; }
   .nav-collapsed .nav-search-wrap, .nav-collapsed .nav-group-btn, .nav-collapsed .tab-btn.active + .nav-subs { display: flex; }
   .nav-collapsed .nav-actions:not(.hidden) { display: flex; }
+  .nav-collapsed .nav-quick:not(:empty) { display: flex; }
   .nav-collapsed .nav-plan-btn { justify-content: flex-start; padding: 6px 10px; }
   .nav-collapsed .nav-plan-btn .nav-lbl { position: static; width: auto; height: auto; clip: auto; }
   .nav-collapsed .nav-group > .nav-group-items { display: flex !important; }

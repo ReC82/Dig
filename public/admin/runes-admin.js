@@ -1,5 +1,5 @@
 /**
- * runes-admin.js — Carte « 🔮 Runes de transmutation » de la rubrique 🎅 Monuments (#144).
+ * runes-admin.js — Carte « 🔮 Runes de transmutation » de la rubrique 🛒 Matériaux, runes & bombes (#144, #162).
  * Barème provisoire : blocs par rune × récompense de base × % × multiplicateur de rareté (plancher en pièces), prix propre
  * ou suspension par matériau (toujours > revente des matériaux obtenus, vérifié par le serveur). Surveillance des achats
  * RÉELS, effets actifs, matériaux transformés, journal. Utilise api(), adMessage(), admZone(), mbCell().

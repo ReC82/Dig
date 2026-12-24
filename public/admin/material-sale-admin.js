@@ -1,5 +1,5 @@
 /**
- * material-sale-admin.js — Carte « 💰 Revente des matériaux » de la rubrique 🎅 Monuments (#134).
+ * material-sale-admin.js — Carte « 💰 Revente des matériaux » de la rubrique 🛒 Matériaux, runes & bombes (#134, #162).
  * Barème : pourcentage par défaut de la récompense de base, prix propre ou suspension par matériau, plafond
  * facultatif de pièces par joueur sur 24 h (aucun par défaut). Surveillance des ventes RÉELLES (24 h, 7 j, total,
  * par matériau, plus gros vendeur) pour suivre l'inflation. Utilise api(), adMessage(), admZone(), mbCell().

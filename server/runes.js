@@ -27,7 +27,7 @@
  *     idempotent, sous la main de jeu (#35). Pas de revente ni d'échange de runes.
  *   - Rune disponible seulement pour un matériau DÉJÀ DÉCOUVERT par le joueur (au moins un bloc validé de ce type) et
  *     activé dans le barème (matériaux spéciaux fer météorique / cristal ancien désactivés par défaut, non validés).
- *   - Prix (barème provisoire bêta, panel 🎅 Monuments → 🔮 Runes) : blocsParRune × récompense de base × pct % ×
+ *   - Prix (barème provisoire bêta, panel 🛒 Matériaux, runes & bombes → 🔮 Runes) : blocsParRune × récompense de base × pct % ×
  *     multiplicateur de rareté, au moins `minCoins`, et TOUJOURS > valeur de revente des blocs obtenus (#134) ⇒
  *     acheter une rune puis revendre ses matériaux perd toujours des pièces. Prix propre ou suspension par matériau.
  *   - Portées (drapeau `runes` de #131, exige aussi l'inventaire) : OFF → 404 et conversion en pause (l'effet reste,
