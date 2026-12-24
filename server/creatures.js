@@ -80,7 +80,9 @@ const DEFAULT_SETTINGS = {
   // materialId (#153) : matériau naturel ciblé — seul un bloc de ce matériau (nature tirée, jamais transmuté par une rune ni
   // détruit par une bombe) achevé d'un coup manuel peut cacher un œuf ; chancePerMillion devient alors la chance PAR bloc
   // de ce matériau. null = tous les blocs éligibles (comportement #135).
-  drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', audience: 'registered', epoch: 0, materialId: null },
+  // materialRarity (#153, GO du 24/12) : rareté du catalogue publié ciblée (ex. 'legendaire') — TOUS les matériaux naturels
+  // de cette rareté comptent, en plus de materialId s'il est classé autrement (l'ensemble est l'union des deux).
+  drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', audience: 'registered', epoch: 0, materialId: null, materialRarity: null },
   incubation: { durationHours: 168, fuelItem: 'charbon', fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50, sandboxTimeScale: 24 },
   // #157 — incubateur du village constructible par tous (décision appliquée une fois ; OFF = bouton d'urgence du panel).
   // L'incubation des œufs PUBLICS reste fermée (drapeau `creatures`) jusqu'à la recette + GO du propriétaire.
@@ -302,6 +304,7 @@ const OWNER_DECISIONS = [
     note: 'Correction du propriétaire du 20/12/2026 (#139) : avant-premières retirées de l\'expérience joueur, compte propriétaire compris ; ciblage privé résiduel refermé, drop réel #153 inchangé, incubation non autorisée' },
   { id: 'issue157-incubator-referral-test-2026-12-21', kind: 'incubator157' },
   { id: 'issue163-starter-egg-types-2026-12-24', kind: 'starter163' },
+  { id: 'issue153-legendary-materials-2026-12-24', kind: 'legendary153' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
 
@@ -320,6 +323,19 @@ const FOUNDING_153 = {
   drop: { materialId: 'diamant', chancePerMillion: 100_000, maxPerPlayerPerEdition: 1, audience: 'registered' },
   visuals: { dir: 'art/creatures/lithor', creature: { target: 'creature:lithor', sha: 'f7b646c48b54d846', file: 'creature-f7b646c48b54d846.webp' },
     egg: { target: 'creature:lithor/oeuf', sha: 'b1210bef9741a00b', file: 'oeuf-b1210bef9741a00b.webp' } },
+};
+
+/**
+ * #153 — GO prioritaire du propriétaire du 24/12/2026 (commentaire 8034480017) : le déclencheur « diamant seul » de l'œuf
+ * fondateur devient TOUS les matériaux de rareté légendaire du catalogue (diamant conservé même s'il était reclassé), 10 %
+ * par bloc éligible inchangé ; palier 250 m, quota 20, 1 par joueur, exclusions Auto-Dig/bombes/runes inchangés.
+ * Appliquée une fois, seulement si le panel n'a pas changé le matériau depuis #153 (diamant seul, sans rareté).
+ */
+const LEGENDARY_153 = {
+  id: 'issue153-legendary-materials-2026-12-24',
+  note: 'GO prioritaire du propriétaire du 24/12/2026 (#153) : œuf fondateur — tous les matériaux légendaires du catalogue + diamant, 10 % par bloc, 250 m, 20 œufs, 1 par joueur',
+  from: { materialId: 'diamant', materialRarity: null },
+  drop: { materialId: 'diamant', materialRarity: 'legendaire' },
 };
 
 /**
@@ -647,6 +663,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
+    if (d.kind === 'legendary153') {
+      try { const r = applyLegendary153(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     if (d.kind === 'founding153') {
       try { const r = applyFoundingOpening(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
@@ -730,6 +751,26 @@ function _importFoundingVisuals(cfg = FOUNDING_153) {
  * en brouillon ; édition activée seulement depuis le brouillon ; drop activé seulement s'il n'a jamais été activé (epoch 0) —
  * un OFF du panel n'est jamais rejoué.
  */
+/** Décision LEGENDARY_153 : n'active rien (un OFF du panel reste OFF), ne change que la règle de matériau si elle est encore celle de #153. */
+function applyLegendary153(d = { id: LEGENDARY_153.id }, cfg = LEGENDARY_153) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`;
+    const before = settings().drop;
+    let done;
+    if ((before.materialId ?? null) === cfg.from.materialId && (before.materialRarity ?? null) === cfg.from.materialRarity) {
+      updateSettings({ drop: { ...cfg.drop }, note: cfg.note }, { actor });
+      done = { drop: { from: cfg.from, to: cfg.drop, materials: dropMaterials(settings().drop) } };
+    } else done = { drop: `inchangé (matériau ${before.materialId ?? '—'}, rareté ${before.materialRarity ?? '—'} choisis au panel)` };
+    _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_founding_drop', JSON.stringify({ materialId: before.materialId ?? null, materialRarity: before.materialRarity ?? null }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
 function applyFoundingOpening(d = { id: FOUNDING_153.id }, cfg = FOUNDING_153) {
   const c = conn();
   try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
@@ -990,6 +1031,11 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       const m = drp.materialId == null || drp.materialId === '' ? null : String(drp.materialId);
       if (m !== null && !monuments.materials().has(m)) throw new CreatureError(400, 'Matériau ciblé : un matériau naturel publié du catalogue (ou vide = tous).', 'bad_material');
       next.drop.materialId = m;
+    }
+    if (drp.materialRarity !== undefined) {
+      const r = drp.materialRarity == null || drp.materialRarity === '' ? null : String(drp.materialRarity);
+      if (r !== null && !RARITIES.includes(r)) throw new CreatureError(400, `Rareté ciblée : ${RARITIES.join(', ')} (ou vide).`, 'bad_rarity');
+      next.drop.materialRarity = r;
     }
     if (drp.enabled !== undefined) next.drop.enabled = drp.enabled === true;
   }
@@ -1543,6 +1589,25 @@ function _validatedOf(userId, materialId) {
   catch (_) { return 0; }
 }
 /**
+ * Matériaux ciblés par le drop (#153) : union du matériau explicite et de tous les matériaux naturels publiés de la rareté
+ * ciblée (24/12 : légendaires). Tableau trié, ou null = aucun ciblage (tous les blocs éligibles, comportement #135).
+ */
+function dropMaterials(s = settings().drop) {
+  if (!s.materialId && !s.materialRarity) return null;
+  const set = new Set();
+  if (s.materialId) set.add(String(s.materialId));
+  if (s.materialRarity) for (const m of monuments.materials().values()) if (m.rarity === s.materialRarity) set.add(m.id);
+  return [...set].sort();
+}
+/** Somme des compteurs client (handFinalByType) des matériaux ciblés ; null si la table manque (ancien client). */
+function _handOfSet(seasonStats, ids) {
+  let sum = 0;
+  for (const id of ids) { const v = _handOf(seasonStats, id); if (v == null) return null; sum += v; }
+  return sum;
+}
+const _validatedOfSet = (userId, ids) => ids.reduce((a, id) => a + _validatedOf(userId, id), 0);
+
+/**
  * Compteur client par matériau (blocs NATURELS finis d'un coup manuel, ni rune ni bombe) → entier ≥ 0, ou null.
  * Table présente mais matériau absent = 0 (aucun bloc de ce matériau fini à la main cette saison) : sans cela le curseur
  * restait à null et le PREMIER diamant fini à la main n'était jamais compté (#153, constat du 20/12). Table absente
@@ -1581,9 +1646,12 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const manual = _manualValidated(userId);
     const hand = _count(seasonStats?.handFinalBlocks);
     const depth = _validatedDepth(userId, season);
-    const mat = s.materialId || null;
-    const matHand = mat ? _handOf(seasonStats, mat) : null;
-    const matValid = mat ? _validatedOf(userId, mat) : null;
+    // Ensemble ciblé (#153 du 24/12 : légendaires + diamant) : compteurs SOMMÉS sur l'ensemble ; mat_id = clé de l'ensemble
+    // (un ensemble modifié — catalogue ou panel — repart d'un nouveau point de départ, sans rétro-drop)
+    const mats = dropMaterials(s);
+    const mat = mats ? mats.join(',') : null;
+    const matHand = mats ? _handOfSet(seasonStats, mats) : null;
+    const matValid = mats ? _validatedOfSet(userId, mats) : null;
     const cur = conn().prepare('SELECT * FROM creature_cursors WHERE user_id = ?').get(userId);
     conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch, mat_id, last_mat_hand, last_mat_valid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET last_manual = excluded.last_manual, last_hand = excluded.last_hand, last_depth = excluded.last_depth,
@@ -1615,7 +1683,7 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const p = 1 - Math.pow(1 - s.chancePerMillion / 1_000_000, n);
     if (rand() >= p) return null;
     const egg = mintEgg({ scope: 'real', userId, editionId: e.id, channel: 'mining',
-      provenance: { source: 'mining', manualBlocks: manual, eligibleBlocks: n, depth, minDepth: e.minDepth, seasonId: season, ...(mat ? { materialId: mat } : {}), at: new Date(nowMs).toISOString() } });
+      provenance: { source: 'mining', manualBlocks: manual, eligibleBlocks: n, depth, minDepth: e.minDepth, seasonId: season, ...(mats ? { materialId: mats.length === 1 ? mats[0] : mat, materials: mats } : {}), at: new Date(nowMs).toISOString() } });
     return egg ? { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: e.cap } : null;
   });
 }
@@ -1953,6 +2021,20 @@ const _openEdition = id => !!DEFAULT_EDITIONS.find(e => e.id === id && e.open) |
 
 // ── #163 : bestiaire du joueur ──────────────────────────────────────────────────
 
+/**
+ * Matériaux ciblés, vue publique (#153) : `materials` [{ id, names, icon }] (ordre du catalogue : profondeur puis id),
+ * `materialRarity` ; materialId/materialNames/materialIcon gardés pour un ancien client (premier matériau).
+ */
+function _materialsView(drop) {
+  const ids = dropMaterials(drop);
+  if (!ids) return { materialId: null, materialNames: null, materialIcon: null, materials: null, materialRarity: null };
+  const cat = monuments.materials();
+  const list = ids.map(id => { const m = cat.get(id); return { id, names: m?.names ?? null, icon: m?.icon ?? null, minDepth: m?.minDepth ?? 0 }; })
+    .sort((a, b) => a.minDepth - b.minDepth || a.id.localeCompare(b.id)).map(({ id, names, icon }) => ({ id, names, icon }));
+  const first = (drop.materialId && list.find(m => m.id === drop.materialId)) || list[0];
+  return { materialId: first?.id ?? null, materialNames: first?.names ?? null, materialIcon: first?.icon ?? null, materials: list, materialRarity: drop.materialRarity ?? null };
+}
+
 const _silKey = url => crypto.createHash('sha256').update(`dig-silhouette-v1:${url}`).digest('hex').slice(0, 16);
 /**
  * Sources PUBLIQUES actives d'une espèce (jamais une probabilité ni une réserve non ouverte) : minage (#153), parrainage
@@ -1963,8 +2045,8 @@ function _publicSources(spId, st = settings()) {
   const eds = editions().filter(e => e.speciesId === spId && e.status === 'active');
   for (const e of eds) {
     if (st.drop.enabled && st.drop.audience === 'registered' && st.drop.editionId === e.id && e.channels.mining.quota > 0) {
-      const m = st.drop.materialId ? monuments.materials().get(st.drop.materialId) : null;
-      out.push({ kind: 'mining', minDepth: e.minDepth, materialId: st.drop.materialId || null, materialNames: m?.names ?? null, materialIcon: m?.icon ?? null,
+      const mv = _materialsView(st.drop);
+      out.push({ kind: 'mining', minDepth: e.minDepth, ...mv,
         remaining: Math.max(0, e.channels.mining.quota - e.channels.mining.issued), cap: e.cap, perPlayer: st.drop.maxPerPlayerPerEdition, editionNames: e.names });
     }
     if (st.referral.enabled && st.referral.editionId === e.id && e.channels.referral.quota > 0) {
@@ -2069,10 +2151,10 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     building: settings().building.enabled === true, publicIncubation: va.incubation && scope === 'real',
     discovery: (() => {
       const de = _edition(drop.editionId);
-      const m = drop.materialId ? monuments.materials().get(drop.materialId) : null;
+      const mv = _materialsView(drop);
       // Règle publique de la chasse (#153) : palier, matériau ciblé, œufs restants du minage, limite par joueur — jamais la probabilité
       return { live: !!(drop.enabled && dropAudience(userId, drop) && de?.status === 'active'), minDepth: de?.minDepth ?? 0,
-        materialId: drop.materialId || null, materialNames: m?.names ?? null, materialIcon: m?.icon ?? null,
+        ...mv,
         edition: de ? { names: de.names, cap: de.cap, remaining: Math.max(0, (de.channels.mining?.quota ?? 0) - (de.channels.mining?.issued ?? 0)) } : null,
         perPlayer: drop.maxPerPlayerPerEdition };
     })(),
@@ -2280,12 +2362,12 @@ function adminView() {
   return { feature: pv.mode, privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
     types: types(), incubatorKinds: _incubatorKinds(), starterStats, bestiaryModes: BESTIARY_MODES,
     ownerTest: ownerTestView(), referralEggs, exploration,
-    channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, stats: stats(), recent, audit, studio, visuals,
+    channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, dropMaterials: dropMaterials(), stats: stats(), recent, audit, studio, visuals,
     materials: [...monuments.materials().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id })) };
 }
 
 module.exports = {
-  eligibleMaterialBlocks, miningTalentBonus, talentResources, applyFoundingOpening, FOUNDING_153,
+  eligibleMaterialBlocks, miningTalentBonus, talentResources, applyFoundingOpening, FOUNDING_153, LEGENDARY_153, applyLegendary153, dropMaterials,
   KEY, CHANNELS, DEFAULT_SETTINGS, DEFAULT_SPECIES, DEFAULT_EDITIONS, OWNER_DECISIONS, CreatureError,
   init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
   viewAccess, dropAudience, eligibleBlocks, markSeen, AUDIENCES,

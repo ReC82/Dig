@@ -16,6 +16,8 @@ const DigCreatures = (() => {
       egg: 'Œuf fossilisé', serial: 'n° {n} / {c}', serial_test: 'n° {n} (TEST)', found: 'Trouvé le {d}', edition: '{e}',
       no_special: 'Aucun objet spécial pour l\'instant. Les œufs fossilisés sont extrêmement rares : continue de miner !',
       talent_soon: 'bientôt actif',
+      hunt_leg: 'Sous {d} m, chaque bloc légendaire ({m}) cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
+      src_mining_leg: '⛏️ Bloc légendaire {m} cassé à la main dès {d} m · {r} / {c} œufs restants · 1 par joueur',
       hunt: 'Sous {d} m, un bloc de {m} cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
       no_creatures: 'Aucune créature pour l\'instant. Fais éclore un œuf fossilisé dans ton incubateur.',
       st_stored: 'Conservé dans ton inventaire', incubate: '🪺 Mettre en incubation', need_incubator: 'Construis d\'abord un incubateur dans 🏡 Mon village (après la maison).',
@@ -69,6 +71,8 @@ const DigCreatures = (() => {
       egg: 'Fossil egg', serial: 'No. {n} / {c}', serial_test: 'No. {n} (TEST)', found: 'Found on {d}', edition: '{e}',
       no_special: 'No special items yet. Fossil eggs are extremely rare: keep digging!',
       talent_soon: 'active soon',
+      hunt_leg: 'Below {d} m, every legendary block ({m}) broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
+      src_mining_leg: '⛏️ Legendary block {m} broken by hand from {d} m · {r} / {c} eggs left · 1 per player',
       hunt: 'Below {d} m, a {m} block broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
       no_creatures: 'No creatures yet. Hatch a fossil egg in your incubator.',
       st_stored: 'Kept in your inventory', incubate: '🪺 Place in incubator', need_incubator: 'First build an incubator in 🏡 My village (after the house).',
@@ -121,6 +125,8 @@ const DigCreatures = (() => {
       egg: 'Fossiel ei', serial: 'nr. {n} / {c}', serial_test: 'nr. {n} (TEST)', found: 'Gevonden op {d}', edition: '{e}',
       no_special: 'Nog geen speciale voorwerpen. Fossiele eieren zijn uiterst zeldzaam: blijf graven!',
       talent_soon: 'binnenkort actief',
+      hunt_leg: 'Onder {d} m kan elk met de hand gebroken legendarisch blok ({m}) een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
+      src_mining_leg: '⛏️ Legendarisch blok {m} met de hand gebroken vanaf {d} m · nog {r} / {c} eieren · 1 per speler',
       hunt: 'Onder {d} m kan een met de hand gebroken blok {m} een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
       no_creatures: 'Nog geen wezens. Laat een fossiel ei uitkomen in je broedmachine.',
       st_stored: 'Bewaard in je inventaris', incubate: '🪺 In de broedmachine leggen', need_incubator: 'Bouw eerst een broedmachine in 🏡 Mijn dorp (na het huis).',
@@ -173,6 +179,8 @@ const DigCreatures = (() => {
       egg: 'Huevo fósil', serial: 'n.º {n} / {c}', serial_test: 'n.º {n} (PRUEBA)', found: 'Encontrado el {d}', edition: '{e}',
       no_special: 'Aún no tienes objetos especiales. Los huevos fósiles son extremadamente raros: ¡sigue cavando!',
       talent_soon: 'pronto activo',
+      hunt_leg: 'Por debajo de {d} m, cada bloque legendario ({m}) roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
+      src_mining_leg: '⛏️ Bloque legendario {m} roto a mano desde {d} m · quedan {r} / {c} huevos · 1 por jugador',
       hunt: 'Por debajo de {d} m, un bloque de {m} roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
       no_creatures: 'Aún no tienes criaturas. Haz eclosionar un huevo fósil en tu incubadora.',
       st_stored: 'Guardado en tu inventario', incubate: '🪺 Poner en la incubadora', need_incubator: 'Primero construye una incubadora en 🏡 Mi aldea (después de la casa).',
@@ -382,8 +390,8 @@ const DigCreatures = (() => {
     const stLive = !!(data.starter && data.starter.live && !data.starter.found);
     if (!data.eggs.length && !stLive) box.appendChild(el('p', 'mon-note muted', tr('no_special')));   // #163 : le premier œuf n'est pas « extrêmement rare »
     const dsc = data.discovery;
-    if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau, œufs restants
-      box.appendChild(el('p', 'mon-note cr-hunt', tr('hunt', { d: num(dsc.minDepth), m: `${dsc.materialIcon ? dsc.materialIcon + ' ' : ''}${loc(dsc.materialNames) || dsc.materialId}`,
+    if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau(x), œufs restants
+      box.appendChild(el('p', 'mon-note cr-hunt', tr(_legend(dsc) ? 'hunt_leg' : 'hunt', { d: num(dsc.minDepth), m: _matsLabel(dsc, true),
         e: loc(dsc.edition.names), r: num(dsc.edition.remaining), c: num(dsc.edition.cap) })));
     }
     // #163 — premier œuf : progression publique (blocs cassés à la main, garantie)
@@ -588,8 +596,15 @@ const DigCreatures = (() => {
     c.style.setProperty('--cr-type', t.color || '#888');
     return c;
   }
+  // #153 (24/12) : plusieurs matériaux ciblés (tous les légendaires) — noms complets dans la règle, icônes seules dans le bestiaire
+  function _legend(x) { return x.materialRarity === 'legendaire' && Array.isArray(x.materials) && x.materials.length > 1; }
+  function _matsLabel(x, long) {
+    const one = m => `${m.icon ? `${m.icon} ` : ''}${loc(m.names) || m.id || ''}`.trim();
+    if (Array.isArray(x.materials) && x.materials.length > 1) return long ? x.materials.map(one).join(', ') : x.materials.map(m => m.icon || loc(m.names) || m.id).join('');
+    return one({ id: x.materialId, names: x.materialNames, icon: x.materialIcon });
+  }
   function _srcText(x) {
-    if (x.kind === 'mining') return tr('src_mining', { m: `${x.materialIcon ? `${x.materialIcon} ` : ''}${loc(x.materialNames) || x.materialId || ''}`, d: num(x.minDepth), r: num(x.remaining), c: num(x.cap) });
+    if (x.kind === 'mining') return tr(_legend(x) ? 'src_mining_leg' : 'src_mining', { m: _matsLabel(x, false), d: num(x.minDepth), r: num(x.remaining), c: num(x.cap) });
     if (x.kind === 'referral') return tr('src_referral', { n: num(x.referees), d: num(x.depth) });
     if (x.kind === 'starter') return tr('src_starter');
     return '';
