@@ -51,6 +51,55 @@ signaler sans prétendre à une garantie ; **ne pas bloquer de fonctionnalité s
   désactivée : **à vérifier par le propriétaire** dans *Settings → Billing → Auto recharge* (doit être OFF). Tant que
   c'est le cas, la limite réelle est le solde prépayé (refus `insufficient_quota` non facturé).
 
+### Reprise du 24/12/2026 : image individuelle sans plafond obligatoire
+
+Commentaire du propriétaire (https://github.com/ReC82/Dig/issues/154#issuecomment-8035413188) : l'arbitrage du 21/12
+vaut pour **tous** les parcours ; le budget est géré par le propriétaire, aucun plafond local supplémentaire n'est
+obligatoire. Le refus `cap_required` des monuments (#132, signalé par #162) contredisait cette règle.
+
+- **Retiré** : le « plafond de dépense ACTIF exigé » pour générer **une** image de monument (`server/monumentRoutes.js`)
+  et le bouton fermé correspondant (`public/admin/monuments-admin.js`).
+- **Conservés** : une image par appel ; une génération à la fois (monument et `blockAi`) ; quota anti-spam de 40 appels
+  IA / 24 h du panel (`blockAi`) ; plafond ⚙ Config → Budget IA **facultatif**, appliqué seulement s'il est
+  explicitement activé (refus `cap_reached`) ; coût et modèle journalisés (`block_ai_calls` + journal commun) ;
+  permissions admin ; jamais d'achat, recharge ni abonnement.
+- **Ajouté — arrêt sur crédits épuisés dans le panel** (`server/blockAi.js`, tous les appels IA du panel : monuments,
+  blocs, collections, badges, actualités) : un refus du fournisseur pour crédit/facturation (`insufficient_quota`…) rend
+  `quota_exhausted` avec un message clair, **sans essai automatique** ; tout nouvel appel est refusé pendant 60 min si
+  aucun appel n'a réussi depuis (pause courte : le propriétaire peut recréditer puis relancer lui-même un clic).
+- Recharge automatique : toujours **non vérifiable** depuis la machine (§ précédent).
+- Tests : `test/ai-single-image-154.test.js` (transport factice, aucune dépense), `test/inventory-monuments-132.test.js`.
+
+### Instruction permanente du 24/12/2026 : assets IA et animations dans la définition de « livré »
+
+Commentaire du propriétaire (https://github.com/ReC82/Dig/issues/154#issuecomment-8037967776). Résumé appliqué par chaque
+session dans `CLAUDE.md` (section « Assets IA et animations ») et `docs/UX-MOBILE.md` (critères U13, U14).
+
+- **Toute nouvelle fonctionnalité qui introduit un élément de jeu sans visuel adapté** est livrée avec les
+  icônes/illustrations nécessaires, **créées automatiquement par la session** avec l'API image autorisée et intégrées
+  dans Dig, sans attendre une génération du propriétaire dans le panel ni un nouveau GO (exemples : potions et Rage
+  #166, œufs/Diglings, bâtiments du village, runes, boutons de jeu spécifiques, matériaux, objets, coffres,
+  collections/événements, récompenses). Plus d'emoji, glyphe ou placeholder générique comme rendu final quand une
+  illustration propre est possible.
+- **Réutiliser** un asset IA existant cohérent qui représente déjà exactement la même chose (ne pas repayer ni
+  dupliquer). **Conserver** les pictogrammes utilitaires standards (fermer, retour, aide…) et les libellés.
+- **Contrôles de chaque asset** : 1 image par appel, 2 essais max, limites par lot/concurrence, journal des appels et
+  coûts, vérification du fichier, taille, cadrage/transparence, provenance, style DA Dig (#22/#40/#67) et rendu à
+  taille réelle.
+- **Crédits indisponibles** : le signaler clairement **une seule fois**, garder temporairement le meilleur placeholder,
+  mettre la cible dans la file graphique (rapport du ticket + #167), continuer le reste sans bloquer un P0 ; reprendre
+  après disponibilité sans GO redondant.
+- **Animation / feedback** : chaque nouveau mécanisme pense dès sa conception au retour visuel et, si pertinent, aux
+  animations contextuelles (destruction, découverte, éclosion, construction, effet consommable, succès/état), courtes,
+  soignées et dans l'élément concerné ; pas de toast/pop-up superflu, pas de texte technique, pas de flash/vibration
+  agressif ; une vraie fenêtre volontaire reste requise pour une découverte importante (#163). Fluidité, batterie,
+  performances mobiles, accessibilité et `prefers-reduced-motion` préservées ; aucun double déclenchement ni règle de
+  jeu liée au rendu ; CSS/canvas/sprites, API seulement pour les assets visuels nécessaires, aucune vidéo.
+- **Préservés** : GO de gameplay (une image ne publie ni n'active rien, #139), recettes et images déjà validées.
+  Le **rattrapage** du patrimoine graphique (icône œuf « Objets spéciaux », icône Village, icône rapide de rune…) est
+  traité à part (#167, basse priorité), jamais au détriment de #101, #157, #165 et des urgences.
+- Aucune dépense API n'a été engagée pour écrire cette règle.
+
 ## 2. Fournisseurs : nature réelle, limites, garanties d'arrêt (vérifié le 20/12/2026)
 
 | | OpenAI (API) | Claude (Anthropic) |
@@ -93,7 +142,9 @@ service non configuré ou facturé hors enveloppe.
 | Garde-fou mensuel local de tout Dig — **retiré le 21/12/2026** | `tools/icons/ai-budget.js`, `DIG_AI_MONTHLY_GUARD_USD` (**aucun par défaut** ; réactivable par le propriétaire seul dans openai.env) | s'il est réactivé : dépense estimée du mois civil UTC (journal commun, panel compris) + réservation ≤ garde-fou, sinon refus `AI_MONTHLY_GUARD`. L'environnement peut seulement poser un plafond **plus strict** |
 | **Arrêt sur crédits épuisés** | `ai-budget.exhaustion()`, `openai-images.callImages()` (`err.quotaExhausted`) | après un refus `insufficient_quota` non suivi d'un succès : aucun appel pendant 6 h (`AI_EXHAUSTED`), puis un seul essai (non facturé s'il est refusé) |
 | Une image / un appel à la fois | client commun (`n: 1`), panel (une génération à la fois, quotas 24 h) | inchangé |
-| Panel admin | ⚙ Config → Budget IA (`server/aiSpendCap.js`) | **inchangé** : plafond désactivé par défaut (décision du 03/11), réactivable par l'admin ; ses dépenses figurent dans le journal commun (bilan `ai-usage.js`) |
+| Panel admin | ⚙ Config → Budget IA (`server/aiSpendCap.js`) | plafond **facultatif**, désactivé par défaut (décision du 03/11), réactivable par l'admin (`cap_reached`) ; **aucun parcours d'image individuelle ne l'exige** (24/12) ; ses dépenses figurent dans le journal commun (bilan `ai-usage.js`) |
+| Arrêt sur crédits épuisés du panel | `server/blockAi.js` (`quota_exhausted`) | refus fournisseur crédit/facturation → message clair, aucun essai automatique, nouvel appel refusé 60 min sans succès intermédiaire (24/12) |
+| Lots de l'atelier d'icônes | `server/iconStudio.js` | **conservé** (contrôle de lot, pas d'image individuelle) : lot seulement avec un plafond actif, 40 images de lot / 24 h ; « Générer une image » reste sans quota ni plafond (#110) |
 | Traductions IA | `tools/i18n` | plafond par commande (`--max-usd`) + arrêt sur épuisement (+ garde-fou mensuel seulement s'il est réactivé) |
 
 Les montants du journal sont des **estimations** (usage renvoyé par l'API × tarifs configurés) : le solde réel est
@@ -117,7 +168,10 @@ retiré par le propriétaire le 21/12).
 | Plafond du panel désactivé par défaut | décision du 03/11, `server/aiSpendCap.js` | **Inchangé** (outil du propriétaire) |
 | « 2027 : rien ne sera dépensé avant accord sur le budget » | `docs/EVENEMENTS-CALENDRIER-IA-2027.md` | **Question budget levée** (crédits disponibles) ; le chantier lui-même attend toujours son GO (périmètre, publication) |
 | « Aucun coût IA » / « Pas de nouvelle dépense IA » / « réutiliser les assets provisoires » dans un ticket | commentaires du propriétaire (#136 18/12, #136 19/12 13:03 et 13:12…) | **Levées pour les images par l'autorisation générale du 21/12** (§1) : génération permise si nécessaire, après réutilisation des assets pertinents. Une interdiction écrite après le 21/12 prime |
-| Quota atelier 40 images / 24 h, une génération à la fois | #40/#110, panel | inchangé |
+| Quota atelier 40 images / 24 h, une génération à la fois | #40/#110, panel | inchangé (lots seulement ; l'image unitaire n'est pas limitée, #110) |
+| « Plafond de dépense ACTIF exigé » pour l'image unique d'un monument (`cap_required`) | #132, `server/monumentRoutes.js` | **Retiré le 24/12/2026** (commentaire 8035413188) ; plafond ⚙ Config appliqué seulement s'il est activé |
+| Quota panel 40 appels IA / 24 h (`blockAi`, texte compris) | #37 | **Conservé** comme anti-spam (le propriétaire peut demander de le relever) |
+| Arrêt sur épuisement absent du panel | `server/blockAi.js` | **Ajouté le 24/12/2026** (`quota_exhausted`, pause 60 min) |
 | Clé jamais lue, affichée ni journalisée | règles de session | inchangé |
 
 ## 6. Texte proposé pour la consigne DIGORCH (à recopier par le propriétaire, hors session)
@@ -134,7 +188,22 @@ mention « générer des images payantes hors du cadre #22 ci-dessous » par :
 et la section « Ticket #22 (icônes) — cadre de génération autorisé » par un renvoi à ce document (la direction
 artistique « pierre C » et `defaultLibrary = legacy` jusqu'à validation visuelle restent propres au ticket #22).
 
+**Ajout du 24/12/2026 (définition de « livré »)** — à intégrer **uniquement par la procédure administrateur légitime
+#101/#139** (installateur du propriétaire, sans toucher `/opt` depuis une session, sans casser ses empreintes ni
+retarder le correctif P0 d'installation). Dans le cycle « développer → tester → … », ajouter :
+
+> Une fonctionnalité qui introduit un élément de jeu est « livrée » avec ses visuels adaptés (icônes/illustrations
+> créées via l'API image dans le cadre #154 et intégrées, asset existant réutilisé s'il représente exactement la même
+> chose, jamais d'emoji/placeholder générique comme rendu final) et un feedback visuel/animation contextuelle soigné
+> (`prefers-reduced-motion` respecté), critères U13/U14 de `docs/UX-MOBILE.md`. Crédits épuisés : signaler une fois,
+> placeholder provisoire, cible dans la file graphique, continuer.
+
+et remplacer « images payantes hors du cadre #22 » / « au plus 3 propositions par matériau » par le texte ci-dessus
+(§6, premier encadré). Tant que ce n'est pas fait, `CLAUDE.md` (chargé à chaque session) prime et suffit.
+
 ## 7. Rapport de ticket
 
 Section « API IA » : appels (nombre, modèle, point d'accès), coût estimé, essais refusés, sortie de
-`node tools/icons/ai-usage.js` (mois / garde-fou éventuel / épuisement), ou « aucun appel IA ».
+`node tools/icons/ai-usage.js` (mois / garde-fou éventuel / épuisement), ou « aucun appel IA ». Pour une fonctionnalité
+de jeu : assets créés/réutilisés, placeholders restants et cibles mises en file graphique (U13), feedback/animations
+livrés (U14).

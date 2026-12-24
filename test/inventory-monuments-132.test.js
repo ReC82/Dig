@@ -7,7 +7,7 @@
  * ajout seul, administration (recette sous le donné réel, GO public, suppression).
  * Partie 2 (HTTP réel) : 404 pour un autre compte et quand OFF, 401 invité, injection admin, dons concurrents
  * (jamais de stock négatif ni de dépassement), même clé en parallèle = un seul débit, reset du bac à sable sans
- * toucher sauvegardes/comptes/classement, image IA refusée sans plafond puis une à la fois avec plafond (factice),
+ * toucher sauvegardes/comptes/classement, image IA sans plafond obligatoire (#154), refusée si un plafond activé est dépassé (factice),
  * validation de l'image, interface FR/EN/NL/ES.
  * Lancer : npm test
  */
@@ -395,7 +395,7 @@ function fingerprint(file) {
   } finally { d.close(); }
 }
 
-test('HTTP : accès par compte, dons concurrents, idempotence, reset isolé, image IA (plafond exigé), FR/EN/NL/ES', { timeout: 120_000 }, async () => {
+test('HTTP : accès par compte, dons concurrents, idempotence, reset isolé, image IA (plafond facultatif #154), FR/EN/NL/ES', { timeout: 120_000 }, async () => {
   const hdir = makeTmpDir('dig-monuments-132-http-');
   const dbFile = path.join(hdir, 'http.sqlite');
   const env = { ...process.env, NODE_ENV: 'test', PORT, RATE_LIMIT: 'off', SESSIONS_DIR: path.join(hdir, 'sessions'), DB_FILE: dbFile,
@@ -464,19 +464,23 @@ test('HTTP : accès par compte, dons concurrents, idempotence, reset isolé, ima
     assert.deepStrictEqual([v.stock.length, v.monuments[0].progress.done], [0, 0]);
     assert.deepStrictEqual(fingerprint(dbFile), before, 'comptes, sauvegardes et classement intacts');
 
-    // Admin : ajout, image IA refusée sans plafond, puis une à la fois avec plafond (transport factice)
+    // Admin : ajout ; plafond ACTIVÉ et trop bas → refus « cap_reached » ; sans plafond (#154, 24/12) → une image, une à la fois
     r = await admin('POST', '/api/admin/monuments', { slug: 'http-test', names: { fr: 'Test' }, recipe: [{ item: 'pierre', qty: 5 }],
       startsAt: '2026-12-01T00:00:00Z', endsAt: '2027-01-01T00:00:00Z' });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     const mid = r.body.monument.id;
-    r = await admin('POST', `/api/admin/monuments/${mid}/image`, {});
-    assert.strictEqual(r.status, 402); assert.strictEqual(r.body.code, 'cap_required');
     const Database = require('better-sqlite3');
-    const d = new Database(dbFile);
-    d.prepare("INSERT OR REPLACE INTO icon_studio_settings (key, value) VALUES ('spend_cap_usd', '5'), ('spend_cap_enabled', '1')").run();
+    let d = new Database(dbFile);
+    d.prepare("INSERT OR REPLACE INTO icon_studio_settings (key, value) VALUES ('spend_cap_usd', '0.001'), ('spend_cap_enabled', '1')").run();
+    d.close();
+    r = await admin('POST', `/api/admin/monuments/${mid}/image`, {});
+    assert.strictEqual(r.status, 402, JSON.stringify(r.body)); assert.strictEqual(r.body.code, 'cap_reached');
+    d = new Database(dbFile);
+    d.prepare("INSERT OR REPLACE INTO icon_studio_settings (key, value) VALUES ('spend_cap_enabled', '0')").run();
     d.close();
     r = await admin('POST', `/api/admin/monuments/${mid}/image`, {});
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+    assert.notStrictEqual(r.body.code, 'cap_required');
     let m = null;
     for (let i = 0; i < 50; i++) {
       m = (await admin('GET', '/api/admin/monuments')).body.monuments.find(x => x.id === mid);

@@ -39,7 +39,28 @@ const CONCEPT_MAX = 500;
 const IMAGE_URL_RE = /^\/media\/blocks\/([a-f0-9]{16})\.webp$/;
 
 class AiError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+  constructor(status, message, code = null) { super(message); this.status = status; if (code) this.code = code; }
+}
+
+/**
+ * Arrêt sur crédits épuisés (#154, 24/12/2026) : après un refus du fournisseur pour crédit/facturation
+ * (« insufficient_quota »…) sans appel réussi depuis, le panel refuse tout nouvel appel pendant
+ * PANEL_EXHAUSTION_PAUSE_MIN minutes (aucun essai automatique, aucun achat ni recharge). Pause courte : le
+ * propriétaire peut recréditer son compte et relancer lui-même un clic ensuite.
+ */
+const PANEL_EXHAUSTION_PAUSE_MIN = 60;
+const _quotaMsg = m => require('../tools/icons/ai-budget').isQuotaExhaustedMessage(m);
+function _exhaustion(now = Date.now()) {
+  const rows = conn().prepare("SELECT created_at, ok, error FROM block_ai_calls WHERE created_at >= datetime('now', ?) ORDER BY id DESC LIMIT 50")
+    .all(`-${PANEL_EXHAUSTION_PAUSE_MIN} minutes`);
+  for (const r of rows) {
+    if (r.ok) return null;
+    if (_quotaMsg(r.error)) {
+      const at = Date.parse(String(r.created_at).replace(' ', 'T') + 'Z');
+      return { at: r.created_at, retryInMin: Math.max(1, Math.ceil(PANEL_EXHAUSTION_PAUSE_MIN - (now - at) / 60e3)) };
+    }
+  }
+  return null;
 }
 
 const conn = () => db.getDb();
@@ -186,8 +207,14 @@ function _precheck(estUsd) {
   if (_callsToday() >= MAX_CALLS_PER_DAY) throw new AiError(429, `Quota atteint : ${MAX_CALLS_PER_DAY} appels IA par 24 h.`);
   let cfg;
   try { cfg = config(); } catch (err) { throw new AiError(503, `API IA non configurée : ${oa().redact(err.message.replace(os.homedir(), '~'))}`); }
+  const ex = _exhaustion();
+  if (ex) {
+    throw new AiError(402, `Crédits API épuisés (refus du fournisseur à ${ex.at} UTC) : aucun nouvel appel pendant ${ex.retryInMin} min. `
+      + 'Aucun achat ni recharge automatique depuis Dig (#154) ; vérifie le solde dans le tableau de bord du fournisseur.', 'quota_exhausted');
+  }
+  // Plafond facultatif (⚙ Config → Budget IA) : il ne bloque que s'il a été explicitement activé
   const why = aiSpendCap.refusal(_spent(), estUsd);
-  if (why) throw new AiError(402, why);
+  if (why) throw new AiError(402, why, 'cap_reached');
   return cfg;
 }
 
@@ -204,6 +231,10 @@ async function _guarded(kind, proposalId, estUsd, fn, source = 'admin-blocks') {
     _logCall({ proposalId, kind, model: kind === 'image' ? (cfg.editModel || cfg.model) : cfg.textModel, ok: false, error: msg,
       cost: { cost_usd: 0, basis: 'échec' }, durationMs: Date.now() - started, source });
     if (err instanceof AiError) throw err;
+    if (_quotaMsg(msg)) {
+      throw new AiError(402, `Crédits API épuisés (refus du fournisseur, rien n'a été facturé) : aucun nouvel essai automatique. `
+        + 'Aucun achat ni recharge depuis Dig (#154) ; vérifie le solde dans le tableau de bord du fournisseur.', 'quota_exhausted');
+    }
     throw new AiError(502, `Échec de l'appel IA (${kind}) : ${msg}`);
   } finally {
     _busy = false;

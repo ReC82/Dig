@@ -176,9 +176,9 @@ test('textes obsolètes corrigés sans toucher aux mécaniques', () => {
   // monuments : plus de « AUCUN plafond actif → génération refusée » générique ; état réel des images en jeu
   assert.doesNotMatch(MON, /AUCUN plafond actif → génération refusée/);
   assert.match(MON, /Images vues en jeu : \$\{d\.monuments\.filter\(m => \(m\.stagesResolved \|\| \[\]\)\.some\(x => x\.url\)\)\.length\}/);
-  assert.match(MON, /garde-fou propre aux monuments/);
-  // la garde serveur reste inchangée (aucun changement de mécanique)
-  assert.match(read('server/monumentRoutes.js'), /if \(!aiSpendCap\.policy\(\)\.enabled\) \{\n\s+throw new monuments\.MonumentError\(402,/);
+  // #154 (24/12) : plafond obligatoire des monuments retiré — texte et garde serveur harmonisés (test ai-single-image-154)
+  assert.match(MON, /aucun plafond à saisir \(crédits disponibles, #154\)/);
+  assert.doesNotMatch(read('server/monumentRoutes.js'), /if \(!aiSpendCap\.policy\(\)\.enabled\) \{/);
   // plus aucun renvoi vers l'ancienne page Monuments pour ces réglages
   for (const f of ['server/previews.js', 'server/runes.js', 'server/bombs.js', 'server/materialShop.js', 'public/admin/admin.js']) {
     assert.doesNotMatch(read(f), /🎅 Monuments → (💰|🔮|💣|🥚)/, f);

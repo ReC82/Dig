@@ -144,15 +144,20 @@ harmonisation : `docs/AI-API-POLICY.md`.
   garde-fou mensuel local de 20 USD retiré** (la limite est celle des crédits prépayés ; seul le propriétaire peut en
   réactiver un via `DIG_AI_MONTHLY_GUARD_USD`). L'état de la recharge automatique OpenAI n'est **pas vérifiable** depuis
   la machine : ne jamais prétendre qu'elle est désactivée, renvoyer le propriétaire à son tableau de bord.
-- **Ne bloquer aucune fonctionnalité en redemandant un GO image** : l'autorisation générale suffit.
-- **Épuisement** : le signaler (rapport, commentaire, statut) et continuer la tâche sans API.
+- **Ne bloquer aucune fonctionnalité en redemandant un GO image** : l'autorisation générale suffit. **Aucun plafond à
+  saisir pour une image individuelle** du panel (24/12/2026 : ancien « plafond exigé » des monuments retiré) ; le
+  plafond ⚙ Config → Budget IA ne bloque que s'il est explicitement activé ; restent une image par appel, un appel à
+  la fois, quotas anti-spam, plafond par lot, arrêt sur crédits épuisés, coût/modèle journalisés.
+- **Épuisement** : le signaler **une fois** (rapport, commentaire, statut), garder temporairement le meilleur
+  placeholder, mettre la cible dans la file graphique, continuer la tâche sans API ; reprendre après disponibilité sans
+  GO redondant.
 - **Rapport** : section « API IA » (appels, modèle, coût estimé) + sortie de `node tools/icons/ai-usage.js`, ou
   « aucun appel IA ».
 
 ## UX mobile-first et qualité visuelle (#139, règle permanente du propriétaire du 19/12/2026)
 
 Ergonomie **et** qualité visuelle font partie du « terminé », pas seulement le fonctionnement. Détails, critères
-U1–U12 et audit progressif : `docs/UX-MOBILE.md`.
+U1–U14 et audit progressif : `docs/UX-MOBILE.md`.
 
 - **Mobile-first, espace écran prioritaire** : actions et informations essentielles visibles immédiatement (320, 390
   et PC) ; **aucun long texte explicatif par défaut** — règles/aide derrière une icône ⓘ/?, un accordéon fermé ou un
@@ -165,6 +170,29 @@ U1–U12 et audit progressif : `docs/UX-MOBILE.md`.
 - **Existant** : appliquer aux corrections #82 et #137 à leur reprise ; auditer progressivement les autres écrans
   (inventaire dans `docs/UX-MOBILE.md` §5) et proposer des **corrections groupées** pour éviter que le propriétaire
   répète les mêmes retours. Les P0 et urgences restent prioritaires : l'audit ne les bloque jamais.
+
+## Assets IA et animations = définition de « livré » (#154, instruction permanente du propriétaire du 24/12/2026)
+
+Détails : `docs/AI-API-POLICY.md` §1 et `docs/UX-MOBILE.md` (U13, U14). S'applique à tous les tickets autorisés, y compris
+ceux déjà en file, sauf exception explicite du propriétaire ou crédits épuisés.
+
+- **Visuels** : toute fonctionnalité qui introduit un élément de jeu sans visuel adapté (potion, œuf/créature, bâtiment,
+  rune, matériau, objet, coffre, collection/événement, récompense, bouton de jeu spécifique) est livrée avec ses
+  icônes/illustrations **créées par la session** via l'API image autorisée et **intégrées dans Dig**, sans attendre que
+  le propriétaire les génère dans le panel ni redemander un GO. Pas d'emoji, glyphe ou placeholder générique comme
+  rendu final quand une illustration propre est possible. Réutiliser un asset IA existant qui représente exactement la
+  même chose (pas de doublon payé) ; conserver les pictogrammes utilitaires (fermer, retour, aide…) et les libellés.
+  Contrôles : fichier, taille, cadrage/transparence, provenance, style DA Dig (#22/#40/#67), rendu à taille réelle.
+- **Animations / feedback** : chaque nouveau mécanisme pense dès sa conception au retour visuel et, si pertinent, à une
+  animation contextuelle dans l'élément concerné (destruction, découverte, éclosion, construction, consommable,
+  succès/état), courte et soignée ; pas de toast/pop-up superflu ni de texte technique, pas de flash/vibration
+  agressif ; vraie fenêtre volontaire pour une découverte importante (#163). `prefers-reduced-motion`, fluidité,
+  batterie et accessibilité préservés ; aucun double déclenchement ni règle de jeu dépendante du rendu ; CSS/canvas/
+  sprites, pas de vidéo ni de dépense superflue.
+- **Préservés** : GO de gameplay, recettes et images déjà validées (choix de style du propriétaire). Le rattrapage du
+  patrimoine graphique (icône œuf « Objets spéciaux », icône Village, icône rapide de rune…) est un ticket dédié basse
+  priorité (#167), jamais au détriment des P0, de #101, #157, #165 et des urgences.
+- **Rapport** : sections « API IA » et « Recette UX » (U13/U14 tenus ou non, placeholders restants et file graphique).
 
 ## Skills GameDev Craft : usage ciblé (#148, GO du propriétaire du 18/12/2026)
 
