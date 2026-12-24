@@ -13,7 +13,7 @@
  *   POST   /api/admin/monuments                       ajouter
  *   PUT    /api/admin/monuments/:id                   modifier (dates, recette, visibilité, état, récompense…)
  *   DELETE /api/admin/monuments/:id                   supprimer (seulement sans don réel)
- *   POST   /api/admin/monuments/:id/image             générer UNE image IA low poly (plafond de dépense ACTIF exigé)
+ *   POST   /api/admin/monuments/:id/image             générer UNE image IA low poly (une à la fois ; plafond facultatif, #154)
  *   POST   /api/admin/monuments/:id/image/:action     validate | discard | remove
  */
 
@@ -31,7 +31,7 @@ const _jobs = new Map();
 function send(res, err, label) {
   if (err instanceof monuments.MonumentError) return res.status(err.status).json({ error: err.message, code: err.code });
   if (err instanceof previews.PreviewError) return res.status(err.status).json({ error: err.message, code: err.code });
-  if (err instanceof blockAi.AiError) return res.status(err.status).json({ error: err.message });
+  if (err instanceof blockAi.AiError) return res.status(err.status).json({ error: err.message, code: err.code ?? null });
   console.error(`[${label}]`, err);
   return res.status(500).json({ error: 'Erreur serveur.' });
 }
@@ -97,10 +97,9 @@ function register(app, { limit, requireAdmin, actorOf }) {
   app.post('/api/admin/monuments/:id/image', requireAdmin, admin('POST image', req => {
     const m = monuments.getMonument(Number(req.params.id));
     if (!m) throw new monuments.MonumentError(404, 'Monument introuvable.', 'not_found');
-    // Décision #132 : aucune dépense IA nouvelle sans plafond autorisé → plafond ACTIF exigé, en plus des garde-fous habituels
-    if (!aiSpendCap.policy().enabled) {
-      throw new monuments.MonumentError(402, 'Aucune génération sans plafond : active d\'abord un plafond de dépense dans ⚙ Config → Budget IA (montant choisi par le propriétaire).', 'cap_required');
-    }
+    // #154 (propriétaire, 24/12/2026) : plus de plafond OBLIGATOIRE pour UNE image (ancien refus « plafond exigé » de
+    // #132 retiré). Restent : une image par appel, une à la fois (ci-dessous), quota 24 h, plafond ⚙ Config → Budget IA
+    // s'il est explicitement activé, arrêt sur crédits épuisés, coût/modèle journalisés (blockAi._precheck/_guarded).
     if (_jobs.size) throw new monuments.MonumentError(429, 'Une image de monument est déjà en cours : une à la fois.', 'busy');
     blockAi.precheckImage();
     const p = imagePrompt(m);
@@ -108,7 +107,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
     monuments.setImageState(m.id, { state: { status: 'pending', at }, prompt: `${p.subject} — ${p.details}` });
     const job = blockAi.generateStandaloneImage({ ...p, source: 'admin-monuments' })
       .then(r => monuments.setImageState(m.id, { state: { status: 'ok', at: new Date().toISOString(), costUsd: r.costUsd }, candidateSha: r.sha }))
-      .catch(err => monuments.setImageState(m.id, { state: { status: 'error', at: new Date().toISOString(), error: String(err.message || err).slice(0, 300) } }))
+      .catch(err => monuments.setImageState(m.id, { state: { status: 'error', at: new Date().toISOString(), code: err.code ?? null, error: String(err.message || err).slice(0, 300) } }))
       .finally(() => _jobs.delete(m.id));
     _jobs.set(m.id, job);
     return { started: true, ...view() };

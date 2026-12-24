@@ -82,7 +82,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
     - Espèces & visuels (`#creatures/species`)
     - Incubateur & parrainage (`#creatures/referral`)
     - Journaux (`#creatures/logs`)
-  - 🎅 Monuments (`#monuments`) — #132 : monuments communautaires seuls (#162) ; « ＋ Ajouter » / « ✎ Modifier » ouvrent la fiche dédiée (dates, recette, stades illustrés, état, visibilité public = GO, récompense affichée sans bonus) ; image IA unique facultative (le serveur exige un plafond de dépense actif) puis validation ; progression TEST et RÉELLE séparées ; suppression seulement sans don réel ; journal replié
+  - 🎅 Monuments (`#monuments`) — #132 : monuments communautaires seuls (#162) ; « ＋ Ajouter » / « ✎ Modifier » ouvrent la fiche dédiée (dates, recette, stades illustrés, état, visibilité public = GO, récompense affichée sans bonus) ; image IA unique facultative (une par clic, sans plafond obligatoire depuis #154 du 24/12 ; plafond ⚙ Config → Budget IA appliqué seulement s'il est activé) puis validation ; progression TEST et RÉELLE séparées ; suppression seulement sans don réel ; journal replié
 - **💰 Économie & boutique**
   - 💰 Économie (`#economy`)
     - Gains (prix des coffres en lecture) (`#economy/gains`)

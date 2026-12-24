@@ -3,7 +3,7 @@
  * Ajouter / modifier / archiver / supprimer (sans don réel) un monument : noms et textes FR/EN/NL/ES, recette en
  * matériaux du catalogue, dates, état, visibilité (public = « GO »), récompense AFFICHÉE (aucun bonus de jeu).
  * Images vues par les joueurs : stades illustrés (#132, 19/12), sinon image unique ou pictogramme. Image IA unique
- * facultative : le serveur la refuse tant qu'aucun plafond de dépense n'est actif (garde-fou #132 conservé), puis
+ * facultative : une par clic et une à la fois, sans plafond obligatoire (#154, 24/12 ; plafond ⚙ Config facultatif), puis
  * validation à la main. Progression de TEST (bac à sable) et RÉELLE affichées séparément. Ajouter / Modifier ouvrent
  * la fiche dédiée #mon-dialog (#162). Utilise api(), adMessage(), admConfirm(), admPrompt(), mbCell(), admDialog*().
  */
@@ -31,7 +31,7 @@ function renderMonumentsAdmin(d) {
     + `monuments ${String(d.feature.monuments).toUpperCase()} (dons réels seulement si les deux sont PUBLIC). `
     + `Inventaire réel : ${d.realInventory.units} matériau(x) chez ${d.realInventory.players} joueur(s). `
     + `Images vues en jeu : ${d.monuments.filter(m => (m.stagesResolved || []).some(x => x.url)).length}/${d.monuments.length} monument(s) avec stades illustrés. `
-    + `Image IA unique (facultative) : ${ai.configured === false ? `API non configurée (${ai.reason || '?'})` : ai.capEnabled ? `possible — plafond ${ai.capUsd} USD actif` : 'bouton fermé — ce bouton exige un plafond de dépense actif (garde-fou propre aux monuments, ⚙ Config → Budget IA) ; les autres images IA suivent #154'}.`;
+    + `Image IA unique (facultative) : ${ai.configured === false ? `API non configurée (${ai.reason || '?'})` : `possible — une image par clic, une à la fois, coût journalisé${ai.capEnabled ? ` ; plafond facultatif ${ai.capUsd} USD actif (⚙ Config → Budget IA)` : ' ; aucun plafond à saisir (crédits disponibles, #154)'}`}.`;
   const tel = document.getElementById('mon-telemetry');
   if (tel) {
     const per = (tmo.byMonument || []).map(x => { const m = d.monuments.find(y => y.id === x.monumentId); return `${m ? m.names.fr : `#${x.monumentId}`} : ${x.players} joueur(s), ${x.gifts} don(s), ${x.units} u.`; });
@@ -115,8 +115,8 @@ function _monCard(m) {
   const edit = monEl('button', { class: 'btn btn-sm', type: 'button' }, '✎ Modifier');
   edit.addEventListener('click', e => _monForm(m, e.currentTarget));
   const gen = monEl('button', { class: 'btn btn-sm', type: 'button' }, '🎨 Générer UNE image IA');
-  gen.disabled = st?.status === 'pending' || !(_mon.ai?.capEnabled);
-  gen.title = _mon.ai?.capEnabled ? 'Une image low poly statique, avec la référence de style ; coût journalisé.' : 'Garde-fou des monuments : le serveur refuse cette génération sans plafond de dépense actif (⚙ Config → Budget IA).';
+  gen.disabled = st?.status === 'pending' || _mon.ai?.configured === false;
+  gen.title = _mon.ai?.configured === false ? 'API IA non configurée.' : 'Une image low poly statique, avec la référence de style ; une à la fois, coût et modèle journalisés.';
   gen.addEventListener('click', () => _monGenerate(m));
   row.append(edit, gen);
   if (m.image) { const rm = monEl('button', { class: 'btn btn-sm', type: 'button' }, 'Retirer l\'image'); rm.addEventListener('click', () => _monImageAction(m, 'remove')); row.appendChild(rm); }
@@ -238,7 +238,7 @@ async function _monCandidateAsStage(m) {
 
 async function _monGenerate(m) {
   if (!await admConfirm({ title: `Générer UNE image IA pour « ${m.names.fr || m.slug} » ?`, ok: 'Générer',
-    text: 'Statue low poly statique, référence de style jointe. Appel payant unique, coût journalisé et compté dans le plafond.',
+    text: 'Statue low poly statique, référence de style jointe. Appel payant unique dans les crédits disponibles, coût et modèle journalisés (plafond ⚙ Config appliqué s\'il est activé).',
     impact: ['L\'image arrive comme CANDIDATE : rien ne change dans le jeu avant « ✓ Valider ».', 'Une seule génération à la fois.'] })) return;
   const r = await api('POST', `/api/admin/monuments/${m.id}/image`, {});
   adMessage('mon-msg', r.ok ? 'Génération lancée : la fiche se met à jour toute seule.' : (r.data.error || 'Erreur.'), r.ok);

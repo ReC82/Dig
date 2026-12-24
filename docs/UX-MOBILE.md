@@ -34,13 +34,15 @@ Décisions du propriétaire du 19/12/2026 (#139, commentaires 13:20 et 13:28). R
 | U10 | Illustration pertinente quand elle aide (objet, bâtiment, récompense), produite dans le cadre de #154 (API IA autorisées dans les crédits disponibles), jamais décorative au détriment des actions | revue |
 | U11 | Consentements et règles serveur intacts (confirmations, quotas, contrôles) | tests automatisés existants |
 | U12 | Navigation : retour unique et prévisible, état conservé, pas de sous-menu supplémentaire inutile (voir #155) | parcours réel |
+| U13 | **Visuel adapté de chaque nouvel élément de jeu** (#154, 24/12/2026) : objet, matériau, consommable, œuf/créature, bâtiment, coffre, récompense, bouton de jeu spécifique — illustration IA créée et intégrée par la session (réutiliser un asset IA existant s'il représente exactement la même chose) ; pas d'emoji, glyphe ou placeholder générique comme rendu final. Pictogrammes utilitaires (fermer, retour, aide…) et libellés conservés | captures à taille réelle + section « API IA » du rapport (ou « crédits épuisés : placeholder provisoire, cible en file graphique ») |
+| U14 | **Feedback et animation contextuels** (#154, 24/12/2026) : chaque nouveau mécanisme a un retour visuel dans l'élément concerné (destruction, découverte, éclosion, construction, effet consommable, succès/état), court et soigné ; pas de toast/pop-up superflu ni de texte technique, pas de flash/vibration agressif ; vraie fenêtre volontaire pour une découverte importante (#163) ; `prefers-reduced-motion` respecté, aucun double déclenchement, aucune règle de jeu dépendante du rendu, fluidité/batterie mobile préservées (CSS/canvas/sprites, pas de vidéo) | parcours réel + capture/enregistrement + test reduced-motion |
 
 Les P0 et urgences restent prioritaires : une correction urgente n'attend pas la recette UX complète, mais le rapport
 dit ce qui reste à reprendre.
 
 ## 3. Application
 
-- **Nouveaux écrans** : critères U1–U12 dès la première livraison.
+- **Nouveaux écrans** : critères U1–U14 dès la première livraison.
 - **Corrections en cours** : appliquées aux corrections existantes **#82 (Compagnies)** et **#137 (cartes de
   collection)** lors de leur prochaine reprise, et à la refonte de navigation **#155**.
 - **Écrans existants** : audit **progressif** (§5), corrections **groupées** par lot cohérent pour éviter que le

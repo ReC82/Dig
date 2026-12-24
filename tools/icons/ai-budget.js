@@ -15,7 +15,8 @@
  *   2. épuisement des crédits : si le dernier événement significatif du journal est un refus « insufficient_quota »
  *      (crédits prépayés épuisés) de moins de EXHAUSTION_PAUSE_H heures, aucun nouvel appel : on signale et on continue
  *      la tâche sans API. Passé ce délai, un seul essai est permis (un refus pour crédit épuisé n'est pas facturé).
- * Le panel admin (⚙ Config → Budget IA) garde sa règle propre (plafond désactivé par défaut, décision du 03/11).
+ * Le panel admin (⚙ Config → Budget IA) garde un plafond FACULTATIF (désactivé par défaut, décision du 03/11) ; aucune
+ * image individuelle ne l'exige (24/12/2026) et il a son propre arrêt sur crédits épuisés (server/blockAi.js).
  */
 
 'use strict';

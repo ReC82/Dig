@@ -137,3 +137,18 @@ test('politique #154 inscrite : CLAUDE.md + docs/AI-API-POLICY.md', () => {
     assert.ok(doc.includes(s), `doc : « ${s} » attendu`);
   }
 });
+
+test('instructions du 24/12 inscrites : image individuelle sans plafond, assets IA + animations = « livré » (U13/U14)', () => {
+  const claude = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  const doc = fs.readFileSync(path.join(ROOT, 'docs', 'AI-API-POLICY.md'), 'utf8');
+  const ux = fs.readFileSync(path.join(ROOT, 'docs', 'UX-MOBILE.md'), 'utf8');
+  assert.match(claude, /Assets IA et animations = définition de « livré »/);
+  assert.match(claude, /Aucun plafond à\s+saisir pour une image individuelle/);
+  assert.match(claude, /prefers-reduced-motion/);
+  assert.match(claude, /U1–U14/);
+  assert.ok(doc.includes('Reprise du 24/12/2026 : image individuelle sans plafond obligatoire'));
+  assert.ok(doc.includes('Instruction permanente du 24/12/2026 : assets IA et animations'));
+  assert.ok(doc.includes('quota_exhausted'));
+  assert.match(ux, /\| U13 \|/);
+  assert.match(ux, /\| U14 \|/);
+});
