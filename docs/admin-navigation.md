@@ -44,13 +44,13 @@ Pastille ⭐ = affichée dans l'**Accès rapide** du menu.
 | Tester le passage au mois suivant | Contenu & visuels › Événements › Préparation du mois prochain › « 🧪 Tester le passage au mois suivant » | `#a/event-transition` |
 | Ajouter un bloc | Jeu & minage › Blocs › « ＋ Ajouter un bloc » | `#a/block-add` |
 | Ajouter une mission quotidienne | Jeu & minage › Missions quotidiennes › « ＋ Ajouter une mission » | `#a/mission-add` |
-| ⭐ Recette de l'incubation (œuf expérimental) | Village & créatures › Créatures › 🧪 Tests admin — 🥚 Créatures → 🧪 Tests admin → Recette de l'incubation : état de l'œuf, attribution (GO), remise à zéro (RESET), réglages de recette. | `#a/incubation-recipe` |
-| Recette de l'exploration des créatures | Village & créatures › Créatures › 🧪 Tests admin — 🥚 Créatures → 🧪 Tests admin → Exploration : ouverture (GO + note après l'éclosion), durée, zones (JSON avancé replié), remise à zéro. | `#a/explore-recipe` |
-| Régler le premier œuf (chance, garantie) | Village & créatures › Créatures › 🌱 Premier œuf & types — 🥚 Créatures → 🌱 Premier œuf & types : activation, chance de base, pas, garantie ; types d'espèces ; compatibilité des incubateurs ; visibilité au bestiaire. | `#a/starter-egg` |
-| Régler l'œuf de parrainage | Village & créatures › Créatures › Incubateur & parrainage — 🥚 Créatures → Incubateur & parrainage : conditions (filleuls, profondeur, blocs, ancienneté), activation, réexamen. | `#a/referral-egg` |
-| Ajouter un monument | Village & créatures › Monuments — « ＋ Ajouter un monument » ouvre la fiche dédiée ; « ✎ Modifier » sur un monument aussi. | `#a/monument-add` |
+| ⭐ Recette de l'incubation (œuf expérimental) | Village & Diglings › Diglings (créatures) › 🧪 Tests admin — 🥚 Diglings → 🧪 Tests admin → Recette de l'incubation : état de l'œuf, attribution (GO), remise à zéro (RESET), réglages de recette. | `#a/incubation-recipe` |
+| Recette de l'exploration des créatures | Village & Diglings › Diglings (créatures) › 🧪 Tests admin — 🥚 Diglings → 🧪 Tests admin → Exploration : ouverture (GO + note après l'éclosion), durée, zones (JSON avancé replié), remise à zéro. | `#a/explore-recipe` |
+| Régler le premier œuf (chance, garantie) | Village & Diglings › Diglings (créatures) › 🌱 Premier œuf & types — 🥚 Diglings → 🌱 Premier œuf & types : activation, chance de base, pas, garantie ; types d'espèces ; compatibilité des incubateurs ; visibilité au bestiaire. | `#a/starter-egg` |
+| Régler l'œuf de parrainage | Village & Diglings › Diglings (créatures) › Incubateur & parrainage — 🥚 Diglings → Incubateur & parrainage : conditions (filleuls, profondeur, blocs, ancienneté), activation, réexamen. | `#a/referral-egg` |
+| Ajouter un monument | Village & Diglings › Monuments — « ＋ Ajouter un monument » ouvre la fiche dédiée ; « ✎ Modifier » sur un monument aussi. | `#a/monument-add` |
 | Régler la revente et le stock des matériaux | Économie & boutique › Matériaux, runes & bombes › 🧱 Matériaux — 🛒 Matériaux, runes & bombes → 🧱 Matériaux : barème, plafond quotidien, prix par matériau. | `#a/material-prices` |
-| Ajouter un bâtiment au village | Village & créatures › Mon village › Bâtiments — 🏡 Mon village → Bâtiments → « ＋ Ajouter un bâtiment » (une ligne = un type). | `#a/village-building-add` |
+| Ajouter un bâtiment au village | Village & Diglings › Mon village › Bâtiments — 🏡 Mon village → Bâtiments → « ＋ Ajouter un bâtiment » (une ligne = un type). | `#a/village-building-add` |
 | Voir les dépenses IA (budget) | Configuration & tests › Configuration › 🤖 Budget IA | `#a/ai-budget` |
 | Régler le mode anti-bot | Configuration & tests › Configuration › 🛡 Protections (anti-triche) | `#a/antibot-mode` |
 
@@ -68,13 +68,13 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - 🔋 Pioche à charges (`#pickaxe`)
   - 🔮 Reliques (`#relics`)
   - 🎯 Missions quotidiennes (`#missions`)
-- **🏡 Village & créatures**
-  - 🏡 Mon village (`#village`) — #136 (rubrique propre depuis #162) : terrain, extensions, chantiers et comptes pilotes ; catalogue des bâtiments avec l'état « en jeu » effectif (ex. incubateur piloté par 🥚 Créatures) ; niveaux et branches de la forge ; journaux repliés
+- **🏡 Village & Diglings**
+  - 🏡 Mon village (`#village`) — #136 (rubrique propre depuis #162) : terrain, extensions, chantiers et comptes pilotes ; catalogue des bâtiments avec l'état « en jeu » effectif (ex. incubateur piloté par 🥚 Diglings) ; niveaux et branches de la forge ; journaux repliés
     - Terrain & réglages (`#village/settings`)
     - Bâtiments (`#village/catalog`)
     - Niveaux & forge (`#village/levels`)
     - Journaux (`#village/logs`)
-  - 🥚 Créatures (`#creatures`) — #135/#153/#157/#158 (rubrique propre depuis #162) : 🧪 Tests admin en premier (🟨 recette réelle de l'incubation et de l'exploration du compte du propriétaire, 🟦 bac à sable synthétique, clairement séparés), incubation, drop réel et éditions (GO + note), espèces (JSON contrôlé) et visuels, incubateur constructible + œuf de parrainage, journaux
+  - 🥚 Diglings (créatures) (`#creatures`) — #135/#153/#157/#158 (rubrique propre depuis #162) : 🧪 Tests admin en premier (🟨 recette réelle de l'incubation et de l'exploration du compte du propriétaire, 🟦 bac à sable synthétique, clairement séparés), incubation, drop réel et éditions (GO + note), espèces (JSON contrôlé) et visuels, incubateur constructible + œuf de parrainage, journaux
     - 🧪 Tests admin (`#creatures/tests`)
     - Incubation (`#creatures/incubation`)
     - Drop & éditions (`#creatures/drop`)

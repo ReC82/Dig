@@ -3954,7 +3954,7 @@
       </div>
       <div data-sub="catalog">
       <h4 style="margin-top:10px">Catalogue des bâtiments</h4>
-      <details class="mb-fold adm-help"><summary>ⓘ Statuts du catalogue</summary><div class="adm-help-body"><p class="muted" style="font-size:0.8rem">Statut : <code>active</code> (constructible), <code>soon</code> (affiché « Bientôt »), <code>hidden</code> (caché). Empreinte et type verrouillés dès qu'un bâtiment réel de ce type existe. Une seule maison principale active. Images : chemin d'un fichier existant du jeu (aucune génération IA ici). Sous le statut, « en jeu » indique ce que voit réellement un joueur inscrit : un type à porte (🥚 incubateur) suit l'interrupteur de 🥚 Créatures → Incubateur &amp; parrainage, pas ce statut.</p></div></details>
+      <details class="mb-fold adm-help"><summary>ⓘ Statuts du catalogue</summary><div class="adm-help-body"><p class="muted" style="font-size:0.8rem">Statut : <code>active</code> (constructible), <code>soon</code> (affiché « Bientôt »), <code>hidden</code> (caché). Empreinte et type verrouillés dès qu'un bâtiment réel de ce type existe. Une seule maison principale active. Images : chemin d'un fichier existant du jeu (aucune génération IA ici). Sous le statut, « en jeu » indique ce que voit réellement un joueur inscrit : un type à porte (🥚 incubateur) suit l'interrupteur de 🥚 Diglings → Incubateur &amp; parrainage, pas ce statut.</p></div></details>
       <div style="overflow-x:auto"><table><thead><tr><th>Id</th><th>Noms FR / EN / NL / ES</th><th>Type</th><th>L×H</th><th>Max</th><th>Statut</th><th>Ordre</th><th>Picto / couleur</th><th>Recette</th><th>Construits</th><th></th></tr></thead><tbody id="vil-cat"></tbody></table></div>
       <p id="vil-cat-msg" class="hidden"></p>
       <button type="button" class="btn" id="vil-add">＋ Ajouter un bâtiment</button>
@@ -3974,7 +3974,7 @@
   </section>
 
   <section id="tab-creatures" class="tab-content hidden">
-    <div class="section-header"><h2>🥚 Créatures</h2></div>
+    <div class="section-header"><h2>🥚 Diglings (créatures)</h2></div>
     <div class="overview-card" id="cre-card">
       <!-- #135 : œufs fossilisés, incubateur, éclosion — drapeau « creatures » (🧪 Avant-premières) ; drop réel verrouillé (GO). -->
       <p id="cre-status" class="contest-banner"></p>
@@ -4099,6 +4099,12 @@
           <button type="button" class="btn btn-primary" id="cre-st-save">Enregistrer</button>
         </div>
         <p id="cre-st-sim" class="muted" style="font-size:0.85rem"></p>
+      </div>
+      <div class="cre-box" style="border:1px solid #444;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🔤 Nom collectif des créatures (provisoire)</h4>
+        <details class="mb-fold adm-help"><summary>ⓘ Usage</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Nom affiché aux joueurs à la place de « créature(s) » (menus, bestiaire, œufs, explorations, fenêtres de découverte). Renommable à tout moment, dans les 4 langues : aucun identifiant technique, nom d'espèce ni donnée n'est modifié. Effet au prochain chargement du jeu.</p></div></details>
+        <div class="form-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end" id="cre-nm-fields"></div>
+        <button type="button" class="btn btn-primary" id="cre-nm-save">Enregistrer le nom</button>
       </div>
       <div class="cre-box" style="border:1px solid #444;border-radius:10px;padding:10px;margin:8px 0">
         <h4 style="margin-top:0">🏷️ Types d'espèces (descriptifs : aucun combat, aucune affinité)</h4>

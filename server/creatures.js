@@ -99,6 +99,9 @@ const DEFAULT_SETTINGS = {
   // déjà comptés (par million), garantie au plus tard au bloc `guaranteeBlocks`. Comptes existants éligibles SANS attribution
   // automatique : le compteur part de la première sauvegarde après l'activation (epoch). Barème réversible, réglable au panel.
   starter: { enabled: false, editionId: 'premiers_pas', baseChancePerMillion: 3000, stepPerMillion: 300, guaranteeBlocks: 150, epoch: 0 },
+  // #163 (GO du propriétaire du 24/12, correction « Diglings ») : nom collectif PROVISOIRE des créatures, centralisé et
+  // renommable depuis le panel dans les 4 langues ; identifiants techniques, espèces et données inchangés (aucune migration)
+  naming: { singular: { fr: 'Digling', en: 'Digling', nl: 'Digling', es: 'Digling' }, plural: { fr: 'Diglings', en: 'Diglings', nl: 'Diglings', es: 'Diglings' } },
   // #163 — compatibilité des incubateurs (id du catalogue du village → types acceptés ; '*' = universel). L'incubateur actuel
   // reste UNIVERSEL ; des incubateurs spécialisés pourront être ajoutés au catalogue du village plus tard (aucun imposé).
   compat: { incubateur: ['*'] },
@@ -922,6 +925,18 @@ function applyStarter163(d = { id: STARTER_163.id }, cfg = STARTER_163) {
 
 // ── Réglages, espèces, éditions ─────────────────────────────────────────────────
 
+const NAMING_LANGS = ['fr', 'en', 'nl', 'es'];
+const NAMING_RE = /^[\p{L}][\p{L}\p{M} '’-]{0,22}[\p{L}\p{M}]$/u;
+/** Nom collectif (#163) : valeur enregistrée par langue, repli sur le défaut (jamais vide). */
+function _naming(n) {
+  const out = { singular: {}, plural: {} };
+  for (const g of ['singular', 'plural']) for (const l of NAMING_LANGS) {
+    const v = n && n[g] && typeof n[g][l] === 'string' ? n[g][l] : null;
+    out[g][l] = v && NAMING_RE.test(v) ? v : DEFAULT_SETTINGS.naming[g][l];
+  }
+  return out;
+}
+
 function settings() {
   const r = conn().prepare('SELECT * FROM creature_settings WHERE id = 1').get();
   const d = _json(r?.data, {});
@@ -933,6 +948,7 @@ function settings() {
     referral: { ...DEFAULT_SETTINGS.referral, ...(d.referral ?? {}) },
     starter: { ...DEFAULT_SETTINGS.starter, ...(d.starter ?? {}) },
     compat: { ...DEFAULT_SETTINGS.compat, ...(d.compat && typeof d.compat === 'object' ? d.compat : {}) },
+    naming: _naming(d.naming),
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
 }
@@ -944,7 +960,7 @@ function settings() {
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
   const next = { drop: { ...before.drop }, incubation: { ...before.incubation }, building: { ...before.building }, test: { ...before.test }, referral: { ...before.referral },
-    starter: { ...before.starter }, compat: { ...before.compat } };
+    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming) };
   const num = (obj, k, src, min, max, { int = true } = {}) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -1052,6 +1068,20 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     }
     if (drp.enabled !== undefined) next.drop.enabled = drp.enabled === true;
   }
+  if (input.naming !== undefined) {   // #163 : nom collectif des créatures (Digling / Diglings), 4 langues
+    const nm = input.naming;
+    if (!nm || typeof nm !== 'object') throw new CreatureError(400, 'Nom collectif : réglages invalides.', 'bad_setting');
+    for (const g of ['singular', 'plural']) {
+      if (nm[g] === undefined) continue;
+      if (!nm[g] || typeof nm[g] !== 'object') throw new CreatureError(400, 'Nom collectif : réglages invalides.', 'bad_setting');
+      for (const l of NAMING_LANGS) {
+        if (nm[g][l] === undefined) continue;
+        const v = String(nm[g][l] ?? '').replace(/\s+/g, ' ').trim();
+        if (!NAMING_RE.test(v)) throw new CreatureError(400, `Nom collectif (${g === 'singular' ? 'singulier' : 'pluriel'} ${l.toUpperCase()}) : 2 à 24 lettres (espaces, tirets et apostrophes admis).`, 'bad_naming');
+        next.naming[g] = { ...next.naming[g], [l]: v };
+      }
+    }
+  }
   const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (next.drop.enabled && !before.drop.enabled) {
     if (input.go !== 'GO') throw new CreatureError(400, 'Drop réel : tape « GO » (décision écrite du propriétaire sur plafond et probabilité).', 'go_required');
@@ -1065,7 +1095,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.drop.epoch = (Number(before.drop.epoch) || 0) + 1;   // nouvelle activation : curseurs repartent de zéro (aucun rétro-drop)
   }
   const changes = {};
-  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat']) for (const k of Object.keys(next[g])) {
+  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming']) for (const k of Object.keys(next[g])) {
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (Object.keys(changes).length) {
@@ -1768,7 +1798,10 @@ function starterProgress(userId) {
   const egg = _starterEgg(userId);
   if (!s.enabled && !egg) return null;
   const cur = conn().prepare('SELECT blocks, epoch FROM creature_starter_cursors WHERE user_id = ?').get(userId);
-  return { live: !!s.enabled, found: !!egg, blocks: cur && cur.epoch === s.epoch ? Math.min(cur.blocks, s.guaranteeBlocks) : 0, guarantee: s.guaranteeBlocks };
+  // Visuel PUBLIÉ de l'œuf de l'édition (carte du premier œuf) : jamais l'espèce ni son image avant l'éclosion
+  let eggImage = null;
+  try { const e0 = _edition(s.editionId); eggImage = e0 ? _speciesPublic(_species(e0.speciesId), 'real')?.eggImage ?? null : null; } catch (_) { eggImage = null; }
+  return { live: !!s.enabled, found: !!egg, blocks: cur && cur.epoch === s.epoch ? Math.min(cur.blocks, s.guaranteeBlocks) : 0, guarantee: s.guaranteeBlocks, eggImage };
 }
 
 // ── Incubation (calcul pur, hors ligne) ────────────────────────────────────────
@@ -2229,6 +2262,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     starter: starterProgress(userId),
     bestiary: bestiary(userId),
     types: types().filter(t => t.status === 'active').map(t => ({ id: t.id, icon: t.icon, color: t.color, names: t.names })),
+    naming: settings().naming,   // #163 : nom collectif (Digling / Diglings) appliqué par public/js/naming.js
   };
 }
 

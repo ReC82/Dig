@@ -1443,7 +1443,7 @@ I18n.registerLocale("it", {
   "disabled": "Gli inviti sono in pausa per il momento.",
   "egg_done": "Uovo ricevuto! Lo trovi in Collezione → 🎒 Inventario → 🥚 Oggetti speciali.",
   "egg_progress": "{q} / {g} amici a {d} m",
-  "egg_rules": "Quando {g} amici diversi, iscritti con il tuo link, raggiungono {d} m verificati dal server (con almeno {m} blocchi scavati a mano), ricevi un uovo di creatura unico, una sola volta. Una volta raggiunti, i {d} m restano validi anche dopo la fine della stagione. Gli account revocati o bloccati non contano.",
+  "egg_rules": "Quando {g} amici diversi, iscritti con il tuo link, raggiungono {d} m verificati dal server (con almeno {m} blocchi scavati a mano), ricevi un uovo di {DIGLING} unico, una sola volta. Una volta raggiunti, i {d} m restano validi anche dopo la fine della stagione. Gli account revocati o bloccati non contano.",
   "egg_title": "Uovo degli inviti",
   "error": "Impossibile caricare il tuo link ora. Riprova più tardi.",
   "form_notice": "🤝 Invito di un amico: la tua iscrizione sarà collegata a lui o lei.",

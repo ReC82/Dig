@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-24-diglings-decouverte-oeuf",
+  "ticket": 163,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🥚",
+  "link": "collection",
+  "audience": "registered",
+  "image": "/assets/creatures/v1/oeuf-premier-256.webp",
+  "titles": {
+    "fr": "Les créatures s'appellent désormais les Diglings",
+    "en": "Creatures are now called Diglings",
+    "nl": "Wezens heten voortaan Diglings",
+    "es": "Las criaturas ahora se llaman Diglings"
+  },
+  "summaries": {
+    "fr": "Quand tu trouves un œuf, une vraie fenêtre de découverte s'ouvre et reste affichée jusqu'à ce que tu la fermes. Ton premier œuf a sa carte avec une barre de progression, et le bestiaire est plus lisible.",
+    "en": "When you find an egg, a real discovery window opens and stays until you close it. Your first egg has its own card with a progress bar, and the bestiary is easier to read.",
+    "nl": "Als je een ei vindt, opent een echt ontdekkingsvenster dat blijft staan tot je het sluit. Je eerste ei heeft een eigen kaart met een voortgangsbalk, en het bestiarium is beter leesbaar.",
+    "es": "Cuando encuentras un huevo, se abre una auténtica ventana de descubrimiento que se queda hasta que la cierras. Tu primer huevo tiene su tarjeta con barra de progreso y el bestiario es más fácil de leer."
+  }
+}

@@ -572,7 +572,7 @@ document.getElementById('logout-all-btn').addEventListener('click', async () => 
 const ADM_NAV_GROUPS = [
   { id: 'players',     icon: '👥', label: 'Joueurs' },
   { id: 'game',        icon: '⛏', label: 'Jeu & minage' },
-  { id: 'village',     icon: '🏡', label: 'Village & créatures' },
+  { id: 'village',     icon: '🏡', label: 'Village & Diglings' },
   { id: 'economy',     icon: '💰', label: 'Économie & boutique' },
   { id: 'competition', icon: '🏆', label: 'Compétition' },
   { id: 'content',     icon: '📰', label: 'Contenu & visuels' },
@@ -600,7 +600,7 @@ const ADM_NAV = [
       { id: 'levels',   label: 'Niveaux & forge',     keywords: 'niveaux travaux maison forge branches durée mode pilote' },
       { id: 'logs',     label: 'Journaux',            keywords: 'dernières actions journal réglages matériaux identifiants' },
     ] },
-  { id: 'creatures',       group: 'village',     order: 20, icon: '🥚', label: 'Créatures',                keywords: 'œufs oeufs fossilisés créatures incubateur incubation éclosion opalisse exploration lithor taupyre mousselin premier œuf types bestiaire espèces éditions drop', load: () => loadCreaturesAdmin(),
+  { id: 'creatures',       group: 'village',     order: 20, icon: '🥚', label: 'Diglings (créatures)',                keywords: 'diglings digling œufs oeufs fossilisés créatures incubateur incubation éclosion opalisse exploration lithor taupyre mousselin premier œuf types bestiaire espèces éditions drop', load: () => loadCreaturesAdmin(),
     subs: [
       { id: 'tests',      label: '🧪 Tests admin',        keywords: 'recette incubation opalisse œuf expérimental exploration bac à sable test éclosion' },
       { id: 'incubation', label: 'Incubation',            keywords: 'durée combustible charbon caresse soin réserve horloge' },
@@ -695,10 +695,10 @@ const ADM_NAV_ACTIONS = [
   { id: 'block-add',      tab: 'blocks',   target: 'btn-bk-add',           label: 'Ajouter un bloc',                                keywords: 'minerai matériau nouveau', help: 'Le bloc entre dans le brouillon ; « Publier » le met en jeu.' },
   { id: 'mission-add',    tab: 'missions', target: 'btn-mq-add',           label: 'Ajouter une mission quotidienne',                keywords: 'quête nouvelle', help: '« ＋ Ajouter une mission » ouvre la fiche.' },
   // #162 : rubriques issues de l'ancienne page Monuments (pin = accès rapide en tête du menu, libellé court)
-  { id: 'incubation-recipe', tab: 'creatures', sub: 'tests', target: 'cre-owner-test', pin: '🥚 Recette incubation', label: 'Recette de l\'incubation (œuf expérimental)', keywords: 'opalisse éclosion œuf oeuf test incubateur recette propriétaire reset réattribuer', help: '🥚 Créatures → 🧪 Tests admin → Recette de l\'incubation : état de l\'œuf, attribution (GO), remise à zéro (RESET), réglages de recette.' },
-  { id: 'explore-recipe', tab: 'creatures', sub: 'tests', target: 'cre-explore', label: 'Recette de l\'exploration des créatures', keywords: 'exploration stamina zones butin créature recette', help: '🥚 Créatures → 🧪 Tests admin → Exploration : ouverture (GO + note après l\'éclosion), durée, zones (JSON avancé replié), remise à zéro.' },
-  { id: 'starter-egg',    tab: 'creatures', sub: 'starter', target: 'cre-st-on', label: 'Régler le premier œuf (chance, garantie)', keywords: 'premier œuf oeuf starter garantie chance mousselin types compatibilité incubateurs bestiaire', help: '🥚 Créatures → 🌱 Premier œuf & types : activation, chance de base, pas, garantie ; types d\'espèces ; compatibilité des incubateurs ; visibilité au bestiaire.' },
-  { id: 'referral-egg',   tab: 'creatures', sub: 'referral', target: 'cre-ref-n', label: 'Régler l\'œuf de parrainage', keywords: 'parrainage filleuls conditions récompense taupyre', help: '🥚 Créatures → Incubateur & parrainage : conditions (filleuls, profondeur, blocs, ancienneté), activation, réexamen.' },
+  { id: 'incubation-recipe', tab: 'creatures', sub: 'tests', target: 'cre-owner-test', pin: '🥚 Recette incubation', label: 'Recette de l\'incubation (œuf expérimental)', keywords: 'opalisse éclosion œuf oeuf test incubateur recette propriétaire reset réattribuer', help: '🥚 Diglings → 🧪 Tests admin → Recette de l\'incubation : état de l\'œuf, attribution (GO), remise à zéro (RESET), réglages de recette.' },
+  { id: 'explore-recipe', tab: 'creatures', sub: 'tests', target: 'cre-explore', label: 'Recette de l\'exploration des créatures', keywords: 'exploration stamina zones butin créature recette', help: '🥚 Diglings → 🧪 Tests admin → Exploration : ouverture (GO + note après l\'éclosion), durée, zones (JSON avancé replié), remise à zéro.' },
+  { id: 'starter-egg',    tab: 'creatures', sub: 'starter', target: 'cre-st-on', label: 'Régler le premier œuf (chance, garantie)', keywords: 'premier œuf oeuf starter garantie chance mousselin types compatibilité incubateurs bestiaire', help: '🥚 Diglings → 🌱 Premier œuf & types : activation, chance de base, pas, garantie ; types d\'espèces ; compatibilité des incubateurs ; visibilité au bestiaire.' },
+  { id: 'referral-egg',   tab: 'creatures', sub: 'referral', target: 'cre-ref-n', label: 'Régler l\'œuf de parrainage', keywords: 'parrainage filleuls conditions récompense taupyre', help: '🥚 Diglings → Incubateur & parrainage : conditions (filleuls, profondeur, blocs, ancienneté), activation, réexamen.' },
   { id: 'monument-add',   tab: 'monuments', target: 'mon-add', label: 'Ajouter un monument', keywords: 'nouveau monument recette dates', help: '« ＋ Ajouter un monument » ouvre la fiche dédiée ; « ✎ Modifier » sur un monument aussi.' },
   { id: 'material-prices', tab: 'consumables', sub: 'materials', target: 'ms-pct', label: 'Régler la revente et le stock des matériaux', keywords: 'revente prix achat plafond stock commun', help: '🛒 Matériaux, runes & bombes → 🧱 Matériaux : barème, plafond quotidien, prix par matériau.' },
   { id: 'village-building-add', tab: 'village', sub: 'catalog', target: 'vil-add', label: 'Ajouter un bâtiment au village', keywords: 'catalogue bâtiment nouveau', help: '🏡 Mon village → Bâtiments → « ＋ Ajouter un bâtiment » (une ligne = un type).' },
@@ -9140,7 +9140,7 @@ function icRenderSheet() {
   if (_icFrom?.kind === 'rewards' && t.key === _icFrom.key) icButton(head, '← Retour à Coffres & drops', () => rwBackFromStudio());
   if (t.kind === 'event' && t.event) icButton(head, '← Retour à la fiche de l\'objet d\'événement', () => evBackTo(t.event.id, t.event.itemId));
   // Créature / œuf fossilisé (#135) : retour à 🥚 Créatures → Espèces & visuels (#162), où se fait la publication de la fiche
-  if (t.kind === 'creature') icButton(head, '← Retour à la fiche de l\'espèce (🥚 Créatures)', () => {
+  if (t.kind === 'creature') icButton(head, '← Retour à la fiche de l\'espèce (🥚 Diglings)', () => {
     admNavOpen('creatures', 'species');
     if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad({ force: true });
     document.getElementById('cre-card')?.scrollIntoView({ block: 'start' });
@@ -9155,7 +9155,7 @@ function icRenderSheet() {
   // #67 : pictogramme d'interface raccordé au jeu (application immédiate, confirmée) ou seulement stocké
   if (t.kind === 'ui' && !t.applicable) box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--warn' }, `Stockage seulement : ${t.notDeployable ?? 'ce pictogramme n\'est pas raccordé au jeu.'} Aucune image n'est appliquée automatiquement.`));
   // #66 : coffre de la boutique, même cycle que les pictogrammes (application en jeu confirmée, pas de brouillon)
-  if (t.kind === 'creature') box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--info' }, `Fiche d'espèce (#135) : une image par clic, jamais de génération automatique. « Appliquer » met l'image dans le BROUILLON de la fiche ; les joueurs ne la voient qu'après « Publier la fiche » (🥚 Créatures → Espèces & visuels). `
+  if (t.kind === 'creature') box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--info' }, `Fiche d'espèce (#135) : une image par clic, jamais de génération automatique. « Appliquer » met l'image dans le BROUILLON de la fiche ; les joueurs ne la voient qu'après « Publier la fiche » (🥚 Diglings → Espèces & visuels). `
     + (/\/oeuf$/.test(t.id) ? 'Œuf : l\'image validée (ou appliquée) de la créature est envoyée comme référence visuelle.' : 'Commence par la créature : elle servira de référence pour l\'œuf.')));
   if (t.kind === 'chest') box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--info' }, `Emplacement en jeu : ${t.where}. Seul le visuel change : récompenses, prix et chances restent ceux de 🎲 Coffres & drops. `
     + 'Une proposition n\'est jamais appliquée automatiquement : « Appliquer cette image dans le jeu » la rend visible pour tous les joueurs après confirmation, « Revenir à l\'icône précédente » ou « Revenir à l\'emoji d\'origine » l\'annule.'));

@@ -1377,6 +1377,15 @@ function discoveryOpen() { return !!_discCur; }
 function _queueDiscoveries(list) {
   for (const d of list || []) {
     if (!d || typeof d !== 'object') continue;
+    if (d.kind === 'egg') {
+      // Œuf réel (#163, recette du 24/12) : vraie fenêtre volontaire, une par œuf et par page ; acquittée (seen) seulement
+      // à la fermeture VOLONTAIRE → représentée au chargement suivant si la page se ferme avant (F5, reconnexion)
+      const key = `egg:${d.uuid}`;
+      if (typeof d.uuid !== 'string' || _discSeen.has(key)) continue;
+      _discSeen.add(key);
+      _discQueue.push(d);
+      continue;
+    }
     if (d.kind === 'collection') {
       // Objet de collection (#120) : acquisition déjà faite dans la sauvegarde (Collection.add / addServerFinds),
       // une fenêtre par objet et par page ; rien à acquitter côté serveur (un seul exemplaire, jamais redonné).
@@ -1419,11 +1428,10 @@ async function _creatureDiscoveries() {
   _creatureDiscBusy = true;
   try {
     const d = await DigCreatures.load(_apiFetch).catch(() => null);
-    const egg = d && Array.isArray(d.eggs) ? d.eggs.find(e => e.real && !e.seen) : null;
-    if (egg) {
-      _openItemSheet(DigCreatures.discoverySheet(egg), null);
-      _apiFetch('POST', '/api/creatures/seen', { eggUuid: egg.uuid }).catch(() => null);
-    }
+    // #163 (recette du 24/12) : fenêtre de découverte VOLONTAIRE (#56) au lieu de la fiche ; plus d'acquittement à
+    // l'ouverture (la fenêtre pouvait se fermer sous les taps de minage et ne plus jamais revenir)
+    const eggs = d && Array.isArray(d.eggs) ? d.eggs.filter(e => e.real && !e.seen) : [];
+    if (eggs.length) _queueDiscoveries(eggs.map(egg => ({ kind: 'egg', uuid: egg.uuid, ...DigCreatures.discoverySheet(egg) })));
   } finally { _creatureDiscBusy = false; }
 }
 
@@ -1495,6 +1503,10 @@ function _showNextDiscovery() {
   const d = _discQueue.shift();
   _discCur = d;
   const $ = id => document.getElementById(id);
+  if (d.kind === 'egg') { _discArm(modal); _showEggDiscovery(modal, d); return; }
+  _discArmedAt = 0;   // souvenirs et collection (#56/#120) : comportement inchangé
+  const art0 = $('discovery-art'); if (art0 && art0.classList) art0.classList.remove('disc-egg');
+  const alt0 = $('btn-discovery-alt'); if (alt0) alt0.hidden = true;
   const rarity = Object.prototype.hasOwnProperty.call(DISC_KICKER, d.rarity) ? d.rarity : 'commun';
   const col = d.kind === 'collection';
   const name = col ? d.name : (_badgeText(d.names) || d.itemId || '');
@@ -1563,6 +1575,7 @@ function _showNextDiscovery() {
   close.onclick = _closeDiscovery;
   // Fermeture manuelle seulement (bouton, Entrée/Espace dessus, Échap) : un clic à côté ne ferme pas
   modal.onclick = null;
+  modal.onpointerdown = null;
   modal.onkeydown = e => {
     if (e.key === 'Escape') { e.preventDefault(); _closeDiscovery(); }
     else if (e.key === 'Tab') { e.preventDefault(); close.focus(); }
@@ -1572,13 +1585,92 @@ function _showNextDiscovery() {
   close.focus();
 }
 
+/**
+ * Fenêtre « armée » après un court délai (#163) : un tap de minage déjà en cours au moment où elle s'ouvre ne la ferme
+ * pas par accident (boutons inactifs 0,9 s). Le fond ne ferme jamais la fenêtre.
+ */
+const DISC_ARM_MS = 900;
+let _discArmedAt = 0;
+function _discArm(modal) {
+  _discArmedAt = Date.now() + DISC_ARM_MS;
+  const inner = document.getElementById('discovery-inner');
+  if (inner && inner.classList) {
+    inner.classList.add('disc-arming');
+    setTimeout(() => { if (inner.classList) inner.classList.remove('disc-arming'); }, DISC_ARM_MS);
+  }
+  // Les taps/pointeurs sur le fond ne traversent jamais vers le bloc (minage suspendu pendant la fenêtre)
+  modal.onpointerdown = e => { if (e.target === modal) e.preventDefault(); };
+}
+const _discArmed = () => Date.now() >= _discArmedAt;
+
+/** Découverte d'un œuf réel (#163) : visuel de l'œuf, nom/édition/numéro, félicitations ; l'espèce reste secrète. */
+function _showEggDiscovery(modal, d) {
+  const $ = id => document.getElementById(id);
+  const C = typeof DigCreatures !== 'undefined' ? DigCreatures : null;
+  const tr = (k, v) => (C ? C.tr(k, v) : k);
+  $('discovery-inner').className = 'disc-rarity-egg';
+  $('discovery-preview').hidden = true;
+  $('discovery-kicker').textContent = `🎉 ${tr('disc_congrats')}`;
+  const art = $('discovery-art');
+  art.textContent = '';
+  art.classList.add('disc-egg');
+  if (typeof d.image === 'string' && /^\/[^/]/.test(d.image)) {
+    const img = document.createElement('img');
+    img.src = d.image; img.alt = '';
+    img.onerror = () => { art.textContent = '🥚'; };
+    art.appendChild(img);
+  } else art.textContent = '🥚';
+  $('discovery-rarity').replaceChildren();
+  $('discovery-title').textContent = d.title || '';
+  $('discovery-event').textContent = d.context || '';
+  $('discovery-desc').textContent = d.story || '';
+  $('discovery-bonus').textContent = ''; $('discovery-bonus').hidden = true;
+  $('discovery-note').textContent = `${tr('disc_secret')} ${tr('disc_note')}`.trim();
+  _discMoreText();
+  const close = $('btn-discovery-close');
+  close.textContent = tr('disc_ok');
+  close.onclick = () => { if (_discArmed()) _closeDiscovery(); };
+  const alt = $('btn-discovery-alt');
+  if (alt) {
+    alt.hidden = false;
+    alt.textContent = tr('disc_inv');
+    alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); _openEggInventory(); };
+  }
+  modal.onclick = null;
+  modal.onkeydown = e => {
+    if (e.key === 'Escape') { e.preventDefault(); if (_discArmed()) _closeDiscovery(); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      const f = [close, alt].filter(x => x && !x.hidden);
+      const i = f.indexOf(document.activeElement);
+      f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+    }
+  };
+  if (!_discOpener) _discOpener = document.activeElement;
+  modal.hidden = false;
+  close.focus();
+}
+
+/** « Voir mon œuf » : Collection → 🎒 Inventaire → 🥚 Objets spéciaux. */
+let _invTabNext = null;
+function _openEggInventory() {
+  try {
+    if (!_invAccess.inventory) return;
+    _invTabNext = 'egg';
+    switchView('collection');
+    _setCollectionTab('inventory', { focus: true });
+  } catch (_) { /* navigation indisponible : la fenêtre est déjà fermée, rien n'est perdu */ }
+}
+
 function _closeDiscovery() {
   const d = _discCur;
   if (!d) return;
   const modal = document.getElementById('discovery-modal');
   modal.hidden = true;
   _discCur = null;
-  if (!d.preview && d.kind !== 'collection') _apiFetch('POST', '/api/me/event-discoveries/ack', { ids: [d.discoveryId] }).catch(() => {});   // échec : représentée au prochain chargement
+  // Œuf (#163) : vu seulement après une fermeture volontaire ; échec réseau → représenté au prochain chargement
+  if (d.kind === 'egg') _apiFetch('POST', '/api/creatures/seen', { eggUuid: d.uuid }).catch(() => {});
+  else if (!d.preview && d.kind !== 'collection') _apiFetch('POST', '/api/me/event-discoveries/ack', { ids: [d.discoveryId] }).catch(() => {});   // échec : représentée au prochain chargement
   if (_discQueue.length) { setTimeout(_showNextDiscovery, 200); return; }
   const back = _discOpener;
   _discOpener = null;
@@ -2569,7 +2661,7 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
   if (tab !== 'relics') { const el = document.getElementById('relics-grid'); if (el) el.innerHTML = ''; }
   if (tab !== 'inventory' && typeof DigMonuments !== 'undefined') { const el = document.getElementById('inventory-panel'); if (el && el.childNodes.length) { DigMonuments.detach(); el.innerHTML = ''; } }
   if (tab !== 'trades' && typeof DigTrades !== 'undefined') { const el = document.getElementById('trades-panel'); if (el && el.childNodes.length) { DigTrades.detach(); el.innerHTML = ''; } }
-  if (tab === 'inventory') { const el = document.getElementById('inventory-panel'); if (el && typeof DigMonuments !== 'undefined') DigMonuments.render(el, _apiFetch, { tab: 'inv' }); }
+  if (tab === 'inventory') { const el = document.getElementById('inventory-panel'); const sub = _invTabNext || 'inv'; _invTabNext = null; if (el && typeof DigMonuments !== 'undefined') DigMonuments.render(el, _apiFetch, { tab: sub }); }
   else if (tab === 'trades') {
     // #93 : échanges de souvenirs ; ouvrir l'onglet lit les notifications (pastille retirée)
     const el = document.getElementById('trades-panel');

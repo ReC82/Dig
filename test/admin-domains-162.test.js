@@ -197,7 +197,7 @@ test('village : le catalogue affiche l\'état effectif en jeu (incubateur pilot�
   const on = !!creatures.settings().building.enabled;
   assert.deepStrictEqual(v().catalogEffective.incubateur, { gated: true, status: on ? 'active' : 'soon' });
   assert.strictEqual(v().catalogEffective.maison.gated, false);
-  assert.match(VIL, /note\.textContent = `en jeu : \$\{eff\.status\}\$\{eff\.gated \? ' \(piloté par 🥚 Créatures → Incubateur & parrainage\)' : ''\}`/);
+  assert.match(VIL, /note\.textContent = `en jeu : \$\{eff\.status\}\$\{eff\.gated \? ' \(piloté par 🥚 Diglings → Incubateur & parrainage\)' : ''\}`/);
 });
 
 test('scripts du panel : aucune déclaration globale en double (sinon tout le script est rejeté par le navigateur)', () => {

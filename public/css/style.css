@@ -2338,7 +2338,21 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 }
 .disc-close:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 @keyframes disc-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { #discovery-inner { animation: none; } }
+/* #163 — découverte d'un œuf : bouton secondaire, armement (taps de minage absorbés), œuf qui frémit dans un halo */
+.disc-alt { background: transparent; color: var(--text); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 12px; min-height: 44px;
+  min-width: 160px; padding: 8px 22px; font: inherit; font-weight: 700; cursor: pointer; }
+.disc-alt[hidden] { display: none; }
+.disc-alt:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+#discovery-inner.disc-arming .disc-close, #discovery-inner.disc-arming .disc-alt { opacity: 0.55; transition: opacity 0.2s; }
+#discovery-inner.disc-rarity-egg { --disc-glow: rgba(140, 220, 120, 0.42); }
+.disc-art.disc-egg { position: relative; }
+.disc-art.disc-egg::before { content: ''; position: absolute; inset: 8% 14%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, rgba(190, 255, 160, 0.38), transparent 68%); animation: disc-egg-halo 2.4s ease-in-out infinite; }
+.disc-art.disc-egg > img, .disc-art.disc-egg { animation: disc-egg-wobble 2.2s ease-in-out 0.4s infinite; transform-origin: 50% 85%; }
+.disc-art.disc-egg > img { animation: none; }
+@keyframes disc-egg-wobble { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-6deg); } 84% { transform: rotate(5deg); } 92% { transform: rotate(-2deg); } }
+@keyframes disc-egg-halo { 0%, 100% { opacity: 0.55; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { #discovery-inner { animation: none; } .disc-art.disc-egg, .disc-art.disc-egg::before { animation: none; } }
 @media (max-height: 560px) { .disc-art { min-height: 80px; font-size: 3.5rem; } .disc-art img { width: min(120px, 34vw); height: min(120px, 34vw); } }
 
 /* ── Daily ───────────────────────────────────── */
