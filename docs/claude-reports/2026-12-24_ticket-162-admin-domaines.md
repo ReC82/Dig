@@ -194,3 +194,14 @@ Aucun appel IA.
 Aucune entrée : changement du panel d'administration uniquement, aucun effet visible par les joueurs
 (`Changelog-joueur: aucun (panel admin seulement)`). Pas d'annonce Bientôt (fonction admin). Aucun drapeau touché :
 `beta-flags-audit.js` n'est pas concerné.
+
+## Suivi (24/12, fin de session)
+
+- GitHub Actions : `develop` 038d1b5 **success** (run 51585070564), `main` 038d1b5 **success** (run 51587582669), `develop` ae6e265 (rapport) **success** (run 51587692267).
+- Nettoyage #138 :
+
+  **Nettoyage fin de ticket #162** : 2 élément(s) supprimé(s) (30.2 Mo) · libre 23.75 Go → 23.77 Go · conservés 1 · échecs 0
+  - supprimé : dossier de session /tmp/dig-session-162-psPZph (28.0 Mo)
+  - supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-162/server/data/test-162.sqlite (2.3 Mo)
+  - conservé : /home/ubuntu/dig-worktrees/ticket-162 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+  - puis worktree du ticket supprimé (`--remove-worktree`), branche `feature/162-admin-domaines` conservée.
