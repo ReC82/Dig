@@ -199,3 +199,17 @@
 .cr-bh { font-weight: 700; margin-top: 8px; }
 .cr-bsrc { margin: 4px 0 0; padding-left: 1.1em; font-size: 0.85rem; }
 .cr-bsrc li + li { margin-top: 3px; }
+
+/* ── #157 (recette du 24/12) : boutons de l'incubateur et des cartes d'œufs lisibles — le volet n'hérite d'aucun style commun
+   de bouton (cf. .crx #158) ; CTA « Faire éclore » / « Fermer » doré et bien visible, action disponible ≠ grisée ── */
+.cri .btn, .cr-btn { border: 1px solid rgba(255, 210, 140, 0.45); border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: #f8eedc; font-weight: 600; cursor: pointer; padding: 6px 12px; }
+.cri .btn:hover:not(:disabled), .cr-btn:hover:not(:disabled), .cri .btn:focus-visible, .cr-btn:focus-visible { background: rgba(255, 210, 140, 0.2); }
+.cri .btn-primary, .cr-btn.btn-primary { background: linear-gradient(180deg, #f6c35a, #d07f1c); color: #2a1600; border-color: #ffd98a; font-weight: 800; box-shadow: 0 3px 0 #8a4f0c, 0 0 0 1px rgba(255, 217, 138, 0.25); }
+.cri .btn-primary:hover:not(:disabled), .cr-btn.btn-primary:hover:not(:disabled), .cri .btn-primary:focus-visible, .cr-btn.btn-primary:focus-visible { background: linear-gradient(180deg, #ffd474, #e08c22); }
+.cri .btn:active:not(:disabled), .cr-btn:active:not(:disabled) { transform: translateY(1px); }
+.cri .btn:focus-visible, .cr-btn:focus-visible { outline: 2px solid #ffe2a6; outline-offset: 2px; }
+.cri .btn:disabled, .cr-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.5); box-shadow: none; }
+.cri-hatch:not(:disabled), .cr-hatch:not(:disabled) { animation: cri-cta 1.6s ease-in-out infinite; }
+.cri-close { min-height: 48px; width: 100%; }
+@keyframes cri-cta { 0%, 100% { box-shadow: 0 3px 0 #8a4f0c, 0 0 0 0 rgba(255, 207, 122, 0.55); } 50% { box-shadow: 0 3px 0 #8a4f0c, 0 0 0 8px rgba(255, 207, 122, 0); } }
+@media (prefers-reduced-motion: reduce) { .cri-hatch, .cr-hatch { animation: none !important; } }
