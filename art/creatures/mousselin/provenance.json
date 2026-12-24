@@ -1,0 +1,175 @@
+{
+ "ticket": 163,
+ "authorization": "Demande du propriétaire (#163) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:mousselin",
+   "sha": "8bdab4a562d29c63",
+   "file": "creature-8bdab4a562d29c63.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original round moss creature named Mossykin, sitting on four tiny stubby legs, premium stylized 3D low-poly game collectible item icon. Plump round body covered with soft bright green moss like a little cushion, three small clover leaves and one tiny mushroom sprouting on its back, a small light-brown face with big round amber eyes and a tiny smile, two short round ears, gentle and cheerful look; an original creature, not resembling any existing franchise character. Palette: fresh moss green and leaf green, warm light-brown face and legs, amber eyes, a touch of cream on the mushroom. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original round moss creature named Mossykin, sitting on four tiny stubby legs",
+     "details": "Plump round body covered with soft bright green moss like a little cushion, three small clover leaves and one tiny mushroom sprouting on its back, a small light-brown face with big round amber eyes and a tiny smile, two short round ears, gentle and cheerful look; an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: fresh moss green and leaf green, warm light-brown face and legs, amber eyes, a touch of cream on the mushroom.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original round moss creature named Mossykin, sitting on four tiny stubby legs, premium stylized 3D low-poly game collectible item icon. Plump round body covered with soft bright green moss like a little cushion, three small clover leaves and one tiny mushroom sprouting on its back, a small light-brown face with big round amber eyes and a tiny smile, two short round ears, gentle and cheerful look; an original creature, not resembling any existing franchise character. Palette: fresh moss green and leaf green, warm light-brown face and legs, amber eyes, a touch of cream on the mushroom. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 40856,
+    "checks": {
+     "margins": {
+      "left": 0.1455078125,
+      "top": 0.1201171875,
+      "right": 0.14453125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       114,
+       109,
+       41
+      ],
+      "highlightRatio": 0.283,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.42,
+       "bloc pierre (#374151)": 1.94,
+       "page (#111827)": 3.34
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.548,
+      "partialRatio": 0.4517
+     }
+    },
+    "masterSha256": "de42dee2b150a1ffedb67cf6ec55eb48078d265ddb80601d29881231bf0be795"
+   }
+  },
+  "egg": {
+   "target": "creature:mousselin/oeuf",
+   "sha": "aa153d3bf339de6c",
+   "file": "oeuf-aa153d3bf339de6c.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same moss creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a light-brown earthy shell partly covered with soft green moss patches, two tiny clover leaves and a small root curling around its base; same moss and earth materials as the reference creature. Palette: light earthy brown shell, fresh moss green patches, small clover leaves. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same moss creature, standing upright",
+     "details": "Oval egg with a light-brown earthy shell partly covered with soft green moss patches, two tiny clover leaves and a small root curling around its base; same moss and earth materials as the reference creature.",
+     "palette": "Palette: light earthy brown shell, fresh moss green patches, small clover leaves.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same moss creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a light-brown earthy shell partly covered with soft green moss patches, two tiny clover leaves and a small root curling around its base; same moss and earth materials as the reference creature. Palette: light earthy brown shell, fresh moss green patches, small clover leaves. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "mousselin.png"
+    },
+    "reference": "creature:mousselin@8bdab4a562d29c63",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38056,
+    "checks": {
+     "margins": {
+      "left": 0.228515625,
+      "top": 0.1201171875,
+      "right": 0.228515625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       122,
+       112,
+       45
+      ],
+      "highlightRatio": 0.287,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.51,
+       "bloc pierre (#374151)": 2.06,
+       "page (#111827)": 3.54
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.678,
+      "partialRatio": 0.3222
+     }
+    },
+    "masterSha256": "39829f924bce5b131fffbb9e8ec5872a80fbe218c88ef09715e0473b450a51f8"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:mousselin",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 35860,
+   "usage": {
+    "input_tokens": 1393,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 369
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3149
+   }
+  },
+  {
+   "target": "creature:mousselin/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33863,
+   "usage": {
+    "input_tokens": 581,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 325
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2337
+   }
+  }
+ ]
+}

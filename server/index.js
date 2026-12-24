@@ -691,6 +691,9 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let creatureFind = null;
     try { creatureFind = creatures.processSave(req.session.userId, { seasonStats: data.seasonStats }); }
     catch (err) { console.error('[POST /api/me/save] œufs fossilisés', err.message); }
+    // Premier œuf (#163) : une fois par compte, blocs manuels validés finis à la main, chance progressive puis garantie
+    try { const st = creatures.processStarter(req.session.userId, { seasonStats: data.seasonStats }); if (st && !creatureFind) creatureFind = st; }
+    catch (err) { console.error('[POST /api/me/save] premier œuf', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée

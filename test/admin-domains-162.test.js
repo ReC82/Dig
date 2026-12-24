@@ -75,7 +75,7 @@ test('Monuments scindé : chaque identifiant d\'origine existe une fois, dans sa
 test('registre : 4 rubriques au lieu d\'une page fourre-tout, chargements séparés, sous-rubriques présentes dans la page', () => {
   const t = id => ctx.N.find(x => x.id === id);
   assert.deepStrictEqual(['monuments', 'village', 'creatures', 'consumables'].map(id => t(id).group), ['village', 'village', 'village', 'economy']);
-  assert.deepStrictEqual([...t('creatures').subs.map(s => s.id)], ['tests', 'incubation', 'drop', 'species', 'referral', 'logs'], 'Tests admin en premier');
+  assert.deepStrictEqual([...t('creatures').subs.map(s => s.id)], ['tests', 'incubation', 'drop', 'starter', 'species', 'referral', 'logs'], 'Tests admin en premier (#163 : sous-rubrique Premier œuf & types)');
   assert.deepStrictEqual([...t('village').subs.map(s => s.id)], ['settings', 'catalog', 'levels', 'logs']);
   assert.deepStrictEqual([...t('consumables').subs.map(s => s.id)], ['materials', 'runes', 'bombs']);
   for (const id of ['village', 'creatures', 'consumables']) {

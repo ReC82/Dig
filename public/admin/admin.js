@@ -600,11 +600,12 @@ const ADM_NAV = [
       { id: 'levels',   label: 'Niveaux & forge',     keywords: 'niveaux travaux maison forge branches durée mode pilote' },
       { id: 'logs',     label: 'Journaux',            keywords: 'dernières actions journal réglages matériaux identifiants' },
     ] },
-  { id: 'creatures',       group: 'village',     order: 20, icon: '🥚', label: 'Créatures',                keywords: 'œufs oeufs fossilisés créatures incubateur incubation éclosion opalisse exploration lithor taupyre espèces éditions drop', load: () => loadCreaturesAdmin(),
+  { id: 'creatures',       group: 'village',     order: 20, icon: '🥚', label: 'Créatures',                keywords: 'œufs oeufs fossilisés créatures incubateur incubation éclosion opalisse exploration lithor taupyre mousselin premier œuf types bestiaire espèces éditions drop', load: () => loadCreaturesAdmin(),
     subs: [
       { id: 'tests',      label: '🧪 Tests admin',        keywords: 'recette incubation opalisse œuf expérimental exploration bac à sable test éclosion' },
       { id: 'incubation', label: 'Incubation',            keywords: 'durée combustible charbon caresse soin réserve horloge' },
       { id: 'drop',       label: 'Drop & éditions',       keywords: 'drop minage probabilité édition quota plafond palier go' },
+      { id: 'starter',    label: '🌱 Premier œuf & types', keywords: 'premier œuf oeuf starter mousselin garantie chance progressive types roche feu nature eau cristal terre compatibilité incubateurs bestiaire' },
       { id: 'species',    label: 'Espèces & visuels',     keywords: 'espèce fiche json visuels images atelier publication' },
       { id: 'referral',   label: 'Incubateur & parrainage', keywords: 'parrainage filleuls œuf taupyre bâtiment incubateur constructible arrêt urgence' },
       { id: 'logs',       label: 'Journaux',              keywords: 'actions journal réglages' },
@@ -696,6 +697,7 @@ const ADM_NAV_ACTIONS = [
   // #162 : rubriques issues de l'ancienne page Monuments (pin = accès rapide en tête du menu, libellé court)
   { id: 'incubation-recipe', tab: 'creatures', sub: 'tests', target: 'cre-owner-test', pin: '🥚 Recette incubation', label: 'Recette de l\'incubation (œuf expérimental)', keywords: 'opalisse éclosion œuf oeuf test incubateur recette propriétaire reset réattribuer', help: '🥚 Créatures → 🧪 Tests admin → Recette de l\'incubation : état de l\'œuf, attribution (GO), remise à zéro (RESET), réglages de recette.' },
   { id: 'explore-recipe', tab: 'creatures', sub: 'tests', target: 'cre-explore', label: 'Recette de l\'exploration des créatures', keywords: 'exploration stamina zones butin créature recette', help: '🥚 Créatures → 🧪 Tests admin → Exploration : ouverture (GO + note après l\'éclosion), durée, zones (JSON avancé replié), remise à zéro.' },
+  { id: 'starter-egg',    tab: 'creatures', sub: 'starter', target: 'cre-st-on', label: 'Régler le premier œuf (chance, garantie)', keywords: 'premier œuf oeuf starter garantie chance mousselin types compatibilité incubateurs bestiaire', help: '🥚 Créatures → 🌱 Premier œuf & types : activation, chance de base, pas, garantie ; types d\'espèces ; compatibilité des incubateurs ; visibilité au bestiaire.' },
   { id: 'referral-egg',   tab: 'creatures', sub: 'referral', target: 'cre-ref-n', label: 'Régler l\'œuf de parrainage', keywords: 'parrainage filleuls conditions récompense taupyre', help: '🥚 Créatures → Incubateur & parrainage : conditions (filleuls, profondeur, blocs, ancienneté), activation, réexamen.' },
   { id: 'monument-add',   tab: 'monuments', target: 'mon-add', label: 'Ajouter un monument', keywords: 'nouveau monument recette dates', help: '« ＋ Ajouter un monument » ouvre la fiche dédiée ; « ✎ Modifier » sur un monument aussi.' },
   { id: 'material-prices', tab: 'consumables', sub: 'materials', target: 'ms-pct', label: 'Régler la revente et le stock des matériaux', keywords: 'revente prix achat plafond stock commun', help: '🛒 Matériaux, runes & bombes → 🧱 Matériaux : barème, plafond quotidien, prix par matériau.' },

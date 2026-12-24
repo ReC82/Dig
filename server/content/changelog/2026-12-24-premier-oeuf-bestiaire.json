@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-24-premier-oeuf-bestiaire",
+  "ticket": 163,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "link": "collection",
+  "audience": "registered",
+  "image": "/assets/creatures/v1/oeuf-premier-256.webp",
+  "titles": {
+    "fr": "Ton premier œuf t'attend, et le bestiaire est ouvert",
+    "en": "Your first egg is waiting, and the bestiary is open",
+    "nl": "Je eerste ei wacht op je, en het bestiarium is open",
+    "es": "Tu primer huevo te espera y el bestiario ya está abierto"
+  },
+  "summaries": {
+    "fr": "Casse des blocs à la main : tu trouveras un œuf moussu, au plus tard après 150 blocs, une fois par compte. Le bestiaire (Collection → Inventaire → Créatures) montre les espèces à découvrir, leur type et où les trouver.",
+    "en": "Break blocks by hand: you will find a mossy egg after 150 blocks at the latest, once per account. The bestiary (Collection → Inventory → Creatures) shows the species to discover, their type and where to find them.",
+    "nl": "Breek blokken met de hand: je vindt een bemost ei, uiterlijk na 150 blokken, één keer per account. Het bestiarium (Collectie → Inventaris → Wezens) toont de soorten om te ontdekken, hun type en waar je ze vindt.",
+    "es": "Rompe bloques a mano: encontrarás un huevo musgoso como muy tarde tras 150 bloques, una vez por cuenta. El bestiario (Colección → Inventario → Criaturas) muestra las especies por descubrir, su tipo y dónde encontrarlas."
+  }
+}

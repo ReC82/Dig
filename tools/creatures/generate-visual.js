@@ -32,7 +32,7 @@ async function main() {
   const key = which === 'egg' ? `creature:${id}/oeuf` : `creature:${id}`;
   studio.generate(key);
   const job = await studio.waitJob();
-  if (job.status !== 'done') { console.error(`[creatures-157] ÉCHEC ${key} : ${job.error}`); process.exit(1); }
+  if (job.status !== 'done') { console.error(`[creatures] ÉCHEC ${key} : ${job.error}`); process.exit(1); }
   const sha = job.result.sha;
   studio.mark(key, sha, 'validated');
   const db = require('../../server/db').getDb();
@@ -45,15 +45,19 @@ async function main() {
   const provFile = path.join(dir, 'provenance.json');
   let prov = {};
   try { prov = JSON.parse(fs.readFileSync(provFile, 'utf8')); } catch (_) { prov = {}; }
-  prov.ticket = 157;
-  prov.authorization = 'GO du propriétaire du 21/12/2026 (#157) + politique #154 : API images dans les crédits disponibles, une image par appel, créature puis œuf';
+  // Ticket demandeur (#163 : CREATURE_TICKET=163) ; défaut historique #157
+  const ticket = Number(process.env.CREATURE_TICKET || 157);
+  prov.ticket = ticket;
+  prov.authorization = ticket === 157
+    ? 'GO du propriétaire du 21/12/2026 (#157) + politique #154 : API images dans les crédits disponibles, une image par appel, créature puis œuf'
+    : `Demande du propriétaire (#${ticket}) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf`;
   prov.pipeline = 'server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence';
   prov.assets = prov.assets || {};
   prov.assets[which] = { target: key, sha, file, meta: JSON.parse(row.meta) };
   prov.calls = (prov.calls || []).filter(c => c.target !== key);
   prov.calls.push({ target: key, model: call.model, cost_usd: call.cost_usd, cost_basis: call.cost_basis, duration_ms: call.duration_ms, usage: call.usage ? JSON.parse(call.usage) : null });
   fs.writeFileSync(provFile, JSON.stringify(prov, null, 1) + '\n');
-  console.log(`[creatures-157] OK ${key} → art/creatures/${id}/${file} — ${call.cost_usd} USD (${call.cost_basis})`);
+  console.log(`[creatures] OK ${key} → art/creatures/${id}/${file} — ${call.cost_usd} USD (${call.cost_basis})`);
 }
 
 main().catch(err => { console.error(err.message); process.exit(1); });

@@ -130,6 +130,9 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
     const audience = d.audience ?? 'registered';
     const state = !d.enabled ? 'off' : audience === 'registered' ? 'public' : 'restreint';
     rows.push(_row('creatures:drop', 'Drop réel des œufs (#135)', state, [], `drop ${d.enabled ? 'ON' : 'OFF'}, public ${audience}`));
+    // #163 — premier œuf : tous les inscrits quand il est actif (aucune liste de comptes)
+    const st = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).starter ?? {};
+    rows.push(_row('creatures:starter', 'Premier œuf (#163)', st.enabled ? 'public' : 'off', [], `premier œuf ${st.enabled ? 'ON' : 'OFF'}, tous les inscrits`));
   }
   return rows;
 }

@@ -4308,7 +4308,8 @@ async function _pushSave(retry) {
     }
     // Œuf fossilisé (#135) : trouvé par le serveur sur les blocs validés → annonce + inventaire à jour
     if (res.data.creatureFind && typeof DigCreatures !== 'undefined') {
-      showAchievement('🥚', DigCreatures.tr('found_toast', { n: res.data.creatureFind.serial }), 'success', { cat: 'mine', key: `creature-find:${res.data.creatureFind.uuid}` });
+      const cf = res.data.creatureFind;   // #163 : premier œuf (source starter) → message dédié
+      showAchievement('🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', key: `creature-find:${cf.uuid}` });
       _creatureDiscoveries();
       setNavBadge('collection');
     }

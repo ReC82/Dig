@@ -46,6 +46,7 @@ Pastille ⭐ = affichée dans l'**Accès rapide** du menu.
 | Ajouter une mission quotidienne | Jeu & minage › Missions quotidiennes › « ＋ Ajouter une mission » | `#a/mission-add` |
 | ⭐ Recette de l'incubation (œuf expérimental) | Village & créatures › Créatures › 🧪 Tests admin — 🥚 Créatures → 🧪 Tests admin → Recette de l'incubation : état de l'œuf, attribution (GO), remise à zéro (RESET), réglages de recette. | `#a/incubation-recipe` |
 | Recette de l'exploration des créatures | Village & créatures › Créatures › 🧪 Tests admin — 🥚 Créatures → 🧪 Tests admin → Exploration : ouverture (GO + note après l'éclosion), durée, zones (JSON avancé replié), remise à zéro. | `#a/explore-recipe` |
+| Régler le premier œuf (chance, garantie) | Village & créatures › Créatures › 🌱 Premier œuf & types — 🥚 Créatures → 🌱 Premier œuf & types : activation, chance de base, pas, garantie ; types d'espèces ; compatibilité des incubateurs ; visibilité au bestiaire. | `#a/starter-egg` |
 | Régler l'œuf de parrainage | Village & créatures › Créatures › Incubateur & parrainage — 🥚 Créatures → Incubateur & parrainage : conditions (filleuls, profondeur, blocs, ancienneté), activation, réexamen. | `#a/referral-egg` |
 | Ajouter un monument | Village & créatures › Monuments — « ＋ Ajouter un monument » ouvre la fiche dédiée ; « ✎ Modifier » sur un monument aussi. | `#a/monument-add` |
 | Régler la revente et le stock des matériaux | Économie & boutique › Matériaux, runes & bombes › 🧱 Matériaux — 🛒 Matériaux, runes & bombes → 🧱 Matériaux : barème, plafond quotidien, prix par matériau. | `#a/material-prices` |
@@ -77,6 +78,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
     - 🧪 Tests admin (`#creatures/tests`)
     - Incubation (`#creatures/incubation`)
     - Drop & éditions (`#creatures/drop`)
+    - 🌱 Premier œuf & types (`#creatures/starter`)
     - Espèces & visuels (`#creatures/species`)
     - Incubateur & parrainage (`#creatures/referral`)
     - Journaux (`#creatures/logs`)
