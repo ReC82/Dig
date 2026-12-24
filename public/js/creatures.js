@@ -597,9 +597,13 @@ const DigCreatures = (() => {
     return c;
   }
   // #153 (24/12) : plusieurs matériaux ciblés (tous les légendaires) — noms complets dans la règle, icônes seules dans le bestiaire
+  // Blocs d'origine sans `names` au catalogue (émeraude, diamant…) : nom traduit du jeu, comme l'inventaire
+  function _blockName(id) {
+    try { const t = id && typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; return t ? Blocks.displayName(t) : null; } catch (_) { return null; }
+  }
   function _legend(x) { return x.materialRarity === 'legendaire' && Array.isArray(x.materials) && x.materials.length > 1; }
   function _matsLabel(x, long) {
-    const one = m => `${m.icon ? `${m.icon} ` : ''}${loc(m.names) || m.id || ''}`.trim();
+    const one = m => `${m.icon ? `${m.icon} ` : ''}${loc(m.names) || _blockName(m.id) || m.id || ''}`.trim();
     if (Array.isArray(x.materials) && x.materials.length > 1) return long ? x.materials.map(one).join(', ') : x.materials.map(m => m.icon || loc(m.names) || m.id).join('');
     return one({ id: x.materialId, names: x.materialNames, icon: x.materialIcon });
   }
