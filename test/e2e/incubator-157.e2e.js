@@ -80,7 +80,8 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
   check('panel : œuf expérimental attribué', g.status === 200 && g.body.egg && g.body.egg.test, JSON.stringify(g.body && g.body.egg && g.body.egg.serial));
   const dec = await admin('GET', '/api/admin/creatures');
   check('décision #157 appliquée (Parrains active, bâtiment, parrainage)', dec.body.editions.find(e => e.id === 'parrains').status === 'active' && dec.body.settings.building.enabled && dec.body.settings.referral.enabled);
-  check('drapeau creatures inchangé (incubation publique fermée)', dec.body.feature === 'off', dec.body.feature);
+  // 24/12 (GO du propriétaire) : la décision d'ouverture publique passe le drapeau à « public » au démarrage
+  check('drapeau creatures public (incubation publique ouverte le 24/12)', dec.body.feature === 'public', dec.body.feature);
 
   // Village : carte avec l'incubateur, puis écran dédié
   await page.evaluate(() => switchView('village'));
@@ -98,7 +99,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
   });
   check('écran incubateur : illustration IA du bâtiment', pl.img);
   check('écran incubateur : œuf de recette proposé (avec son visuel)', pl.pick === 1 && /recette/.test(pl.tag || '') && pl.egg, JSON.stringify(pl));
-  check('écran incubateur : incubation publique expliquée', /ouvre bientôt/.test(pl.note || ''), pl.note);
+  check('écran incubateur : plus de mention « ouvre bientôt » (incubation ouverte)', !/ouvre bientôt/.test(pl.note || ''), pl.note);
   await shots('placement');
   await page.locator('.cri-pick button').click();
   await page.waitForSelector('.cri-gauges', { timeout: 8000 });

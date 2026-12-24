@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-24-incubation-ouverte",
+  "ticket": 157,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🐣",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/incubator-1-256.webp",
+  "titles": {
+    "fr": "Tes œufs peuvent enfin éclore",
+    "en": "Your eggs can finally hatch",
+    "nl": "Je eieren kunnen eindelijk uitkomen",
+    "es": "Tus huevos por fin pueden eclosionar"
+  },
+  "summaries": {
+    "fr": "Construis un incubateur dans ton village, places-y ton œuf, garde-le au chaud avec du charbon de ton inventaire et caresse-le de temps en temps. S'il a froid ou attend une caresse, il patiente sans rien perdre, même quand tu n'es pas là.",
+    "en": "Build an incubator in your village, place your egg in it, keep it warm with coal from your inventory and pet it from time to time. If it gets cold or waits for a pat, it simply waits without losing anything, even while you are away.",
+    "nl": "Bouw een broedmachine in je dorp, leg je ei erin, houd het warm met steenkool uit je inventaris en aai het af en toe. Heeft het het koud of wacht het op een aai, dan wacht het zonder iets te verliezen, ook als je er niet bent.",
+    "es": "Construye una incubadora en tu aldea, coloca tu huevo, mantenlo caliente con carbón de tu inventario y acarícialo de vez en cuando. Si tiene frío o espera una caricia, aguarda sin perder nada, incluso cuando no estás."
+  }
+}

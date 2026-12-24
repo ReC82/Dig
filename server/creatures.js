@@ -305,6 +305,12 @@ const OWNER_DECISIONS = [
   { id: 'issue157-incubator-referral-test-2026-12-21', kind: 'incubator157' },
   { id: 'issue163-starter-egg-types-2026-12-24', kind: 'starter163' },
   { id: 'issue153-legendary-materials-2026-12-24', kind: 'legendary153' },
+  // #157 — GO du propriétaire du 24/12/2026 (commentaires 8035051389, 8035413963, 8036540867) après l'éclosion réussie de
+  // l'œuf de recette : incubation PUBLIQUE ouverte (drapeau `creatures` → public, tous les inscrits, incubateur du village et
+  // charbon de l'inventaire réels), paramètres normaux de chaque espèce. Appliquée une fois, seulement si le drapeau est OFF
+  // par décision (jamais après un OFF manuel du panel). Exploration, combats et reproduction publics : NON ouverts.
+  { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
+    note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
 
@@ -678,7 +684,14 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
         const s = previews.settings(KEY);
         let done;
-        if (d.kind === 'previewOff139') {
+        if (d.kind === 'publicIncubation157') {
+          // OFF posé par une DÉCISION (jamais par un admin dans le panel) → public ; tout autre état est laissé tel quel
+          const byDecision = s.updatedAt == null || String(s.updatedBy ?? '').startsWith('décision ');
+          if (s.mode === 'off' && byDecision) {
+            previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
+            done = { [KEY]: 'off → public' };
+          } else done = { [KEY]: `inchangé (${s.mode}${byDecision ? '' : ', réglé dans le panel'})` };
+        } else if (d.kind === 'previewOff139') {
           // Seulement si un ciblage privé/pilote subsiste ; un mode public ou OFF (choix du panel) n'est jamais touché
           if (s.mode === 'private' || s.mode === 'pilot') {
             previews.updateSettings(KEY, { mode: 'off', privateAccounts: [], pilotAccounts: [], note: d.note }, { actor: `décision ${d.id}` });
@@ -1272,6 +1285,9 @@ function saveSpecies(id, input = {}, { actor = 'admin' } = {}) {
     if (!v.variants.some(x => x.weight > 0)) throw new CreatureError(400, 'Variantes : au moins un poids > 0.', 'bad_variants');
   }
   if (input.talents !== undefined) v.talents = _checkTalents(input.talents, old?.talents ?? null);
+  // #157 — paramètres d'incubation NORMAUX de l'espèce (réglables dans le JSON de la fiche ; null = réglages communs).
+  // Appliqués aux œufs placés APRÈS l'enregistrement (une incubation en cours garde ses paramètres figés).
+  if (input.incubation !== undefined) v.incubation = _checkIncubation(input.incubation);
   // #163 — type (descriptif, aucun effet) et visibilité dans le bestiaire (auto : espèce publiée avec une source publique active)
   if (input.typeId !== undefined) {
     const t = input.typeId == null || input.typeId === '' ? null : String(input.typeId);
@@ -1765,8 +1781,35 @@ function _params(scope, s = settings().incubation, egg = null) {
     return { durationMs: Math.round(t.durationHours * HOUR), fuelPerHour: t.fuelPerHour, reserveMax: t.reserveMax, careMs: Math.round(t.careIntervalMinutes * 60_000),
       careExpired: t.careExpired, slowPct: t.slowPct, fuelItem: s.fuelItem, timeScale: 1, test: true };
   }
-  return { durationMs: Math.round(s.durationHours * HOUR), fuelPerHour: s.fuelPerHour, reserveMax: s.reserveMax, careMs: Math.round(s.careIntervalHours * HOUR),
-    careExpired: s.careExpired, slowPct: s.slowPct, fuelItem: s.fuelItem, timeScale: scope === 'sandbox' ? s.sandboxTimeScale : 1 };
+  // #157 (GO d'ouverture publique du 24/12) : œuf RÉEL → paramètres NORMAUX propres à l'espèce (fiche du panel) s'ils existent,
+  // sinon réglages communs. Le bac à sable (horloge accélérée, tests admin) garde les réglages communs. Combustible commun.
+  // Figés au placement (aucun effet rétroactif sur une incubation en cours).
+  const r = scope === 'real' ? speciesIncubation(egg?.speciesId, s) : s;
+  return { durationMs: Math.round(r.durationHours * HOUR), fuelPerHour: r.fuelPerHour, reserveMax: r.reserveMax, careMs: Math.round(r.careIntervalHours * HOUR),
+    careExpired: r.careExpired, slowPct: r.slowPct, fuelItem: s.fuelItem, timeScale: scope === 'sandbox' ? s.sandboxTimeScale : 1 };
+}
+function _checkIncubation(x) {
+  if (x === null) return null;
+  if (typeof x !== 'object' || Array.isArray(x)) throw new CreatureError(400, 'Incubation : objet ou null.', 'bad_incubation');
+  const num = (k, min, max) => { const n = Number(x[k]); if (!Number.isFinite(n) || n < min || n > max) throw new CreatureError(400, `Incubation.${k} : ${min} à ${max}.`, 'bad_incubation'); return n; };
+  if (!['pause', 'slow'].includes(x.careExpired)) throw new CreatureError(400, 'Incubation.careExpired : pause ou slow.', 'bad_incubation');
+  return { durationHours: num('durationHours', 0.5, 2000), fuelPerHour: num('fuelPerHour', 0.01, 1000), reserveMax: num('reserveMax', 1, 100_000),
+    careIntervalHours: num('careIntervalHours', 0.1, 2000), careExpired: x.careExpired, slowPct: num('slowPct', 0, 100) };
+}
+/** Réglages d'incubation normaux d'une espèce : fiche de l'espèce (champs valides) par-dessus les réglages communs. */
+function speciesIncubation(speciesId, s = settings().incubation) {
+  const own = speciesId ? (_species(speciesId)?.incubation ?? null) : null;
+  const out = { durationHours: s.durationHours, fuelPerHour: s.fuelPerHour, reserveMax: s.reserveMax, careIntervalHours: s.careIntervalHours, careExpired: s.careExpired, slowPct: s.slowPct };
+  if (own && typeof own === 'object') {
+    for (const k of ['durationHours', 'fuelPerHour', 'reserveMax', 'careIntervalHours', 'slowPct']) if (Number.isFinite(own[k]) && own[k] >= 0) out[k] = own[k];
+    if (own.careExpired === 'pause' || own.careExpired === 'slow') out.careExpired = own.careExpired;
+  }
+  if (!(out.durationHours > 0)) out.durationHours = s.durationHours;
+  if (!(out.fuelPerHour > 0)) out.fuelPerHour = s.fuelPerHour;
+  if (!(out.reserveMax >= 1)) out.reserveMax = s.reserveMax;
+  if (!(out.careIntervalHours > 0)) out.careIntervalHours = s.careIntervalHours;
+  out.slowPct = Math.max(0, Math.min(100, out.slowPct));
+  return out;
 }
 
 /**
@@ -1822,7 +1865,7 @@ function _incView(inc, nowMs) {
     fuel: st.fuelMilli / 1000, fuelMax: p.reserveMax, fuelItem: p.fuelItem, fuelPerHour: p.fuelPerHour, fuelRealMsLeft: fuelGameMs == null ? null : Math.floor(fuelGameMs / k),
     heating: st.heating, cold: !st.ready && rate > 0 && st.fuelMilli <= 0, speed: st.speed, careExpired: st.careExpired,
     lastCareAt: new Date(inc.lastCareMs).toISOString(), careDueAt: new Date(careEnd).toISOString(), careMode: p.careExpired, slowPct: p.slowPct,
-    startedAt: new Date(inc.startedMs).toISOString(), etaMs, timeScale: k, cares: inc.cares, fuelLoaded: inc.fuelLoaded,
+    startedAt: new Date(inc.startedMs).toISOString(), etaMs, timeScale: k, cares: inc.cares, fuelLoaded: inc.fuelLoaded, careMs: p.careMs,
   };
 }
 
@@ -2115,6 +2158,10 @@ async function silhouette(key) {
   return bytes;
 }
 
+function _rulesView(p) {
+  return { durationHours: p.durationMs / HOUR, fuelItem: p.fuelItem, fuelPerHour: p.fuelPerHour, reserveMax: p.reserveMax, careIntervalHours: p.careMs / HOUR,
+    careExpired: p.careExpired, slowPct: p.slowPct, timeScale: p.timeScale || 1 };
+}
 function playerView(userId, { nowMs = Date.now() } = {}) {
   const va = viewAccess(userId);
   if (!va) throw new CreatureError(404, 'Fonctionnalité indisponible.', 'preview_off');
@@ -2167,7 +2214,9 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     eggs: eggs.map(e => ({ uuid: e.uuid, serial: e.serial, synthetic: e.synthetic, real: e.scope === 'real', status: e.status, foundAt: e.foundAt, channel: e.channel, edition: ed(e.editionId),
       species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId, e.scope),
       eggImage: spView(e.speciesId, e.scope).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
-      test: !!e.test, canIncubate: (va.incubation && e.scope === scope) || (e.test && e.scope === 'real'), incubation: incs.get(e.uuid) ?? null })),
+      test: !!e.test, canIncubate: (va.incubation && e.scope === scope) || (e.test && e.scope === 'real'), incubation: incs.get(e.uuid) ?? null,
+      // #157 — règles NORMALES de CET œuf (espèce ; recette = réglages de test), pour l'aide ⓘ et la durée affichée
+      rules: _rulesView(_params(e.scope, s, e)) })),
     creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: spView(c.speciesId, c.scope),
       skills: { active: c.skills.active.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })),
         passive: c.skills.passive.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })) },
@@ -2376,4 +2425,6 @@ module.exports = {
   // #163
   STARTER_163, DEFAULT_TYPES, applyStarter163, processStarter, starterChance, starterWindowChance, starterProgress, types, saveType, incubatorAccepts,
   bestiary, silhouette, publicId,
+  // #157 — ouverture publique (24/12)
+  speciesIncubation,
 };

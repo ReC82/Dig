@@ -19,7 +19,7 @@ const DigCreatures = (() => {
       hunt_leg: 'Sous {d} m, chaque bloc légendaire ({m}) cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
       src_mining_leg: '⛏️ Bloc légendaire {m} cassé à la main dès {d} m · {r} / {c} œufs restants · 1 par joueur',
       hunt: 'Sous {d} m, un bloc de {m} cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
-      no_creatures: 'Aucune créature pour l\'instant. Fais éclore un œuf fossilisé dans ton incubateur.',
+      no_creatures: 'Aucune créature pour l\'instant. Fais éclore un œuf dans ton incubateur.',
       st_stored: 'Conservé dans ton inventaire', incubate: '🪺 Mettre en incubation', need_incubator: 'Construis d\'abord un incubateur dans 🏡 Mon village (après la maison).',
       incubator_busy: 'Ton incubateur est occupé par un autre œuf.',
       warm: '🔥 Au chaud', cold: '🥶 Froid : ajoute du charbon', slowed: '😴 Ralenti ({p} %) : caresse-le !', paused: '⏸️ En pause : caresse-le !', ready: '🐣 Prêt à éclore !',
@@ -36,8 +36,8 @@ const DigCreatures = (() => {
       disc_title: 'Œuf fossilisé découvert !', disc_story: 'Une forme ovale et lourde, fissurée d\'ambre, s\'est détachée de la roche. Quelque chose dort à l\'intérieur depuis des millénaires…',
       disc_note: 'Il est rangé dans Collection → 🎒 Inventaire → 🥚 Objets spéciaux. Son numéro est unique et le restera.', disc_edition: '{e} · n° {n} / {c}',
       incubation_soon: 'Garde-le précieusement : l\'incubation arrive bientôt.',
-      e_incubation_closed: 'L\'incubation des œufs fossilisés ouvre bientôt.', e_no_incubator: 'Construis d\'abord un incubateur dans ton village.', e_incubator_busy: 'Ton incubateur est déjà occupé.',
-      i_title: 'Incubateur', i_empty: 'Aucun œuf à incuber pour l\'instant.', i_public_soon: '🔒 L\'incubation des œufs fossilisés ouvre bientôt : garde tes œufs, ils ne craignent rien.',
+      e_incubation_closed: 'L\'incubation des œufs ouvre bientôt.', e_no_incubator: 'Construis d\'abord un incubateur dans ton village.', e_incubator_busy: 'Ton incubateur est déjà occupé.',
+      i_title: 'Incubateur', i_empty: 'Aucun œuf à incuber pour l\'instant.', i_public_soon: '🔒 L\'incubation des œufs ouvre bientôt : garde tes œufs, ils ne craignent rien.', i_dur: '⏳ Éclosion en {t} au chaud et caressé',
       i_place: '🪺 Placer cet œuf', i_heat: 'Chaleur', i_care: 'Soins', i_heat_ok: '≈ {t}', i_heat_none: 'Froid', i_care_ok: 'Encore {t}', i_care_late: 'Maintenant !',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Remplir (+{n})', i_left: 'Éclosion dans ≈ {t}', i_paused: 'En pause — rien n\'est perdu', i_rules: 'Règles',
       i_rules_txt: 'Chaleur : {f} charbon/h, réserve {m} (≈ {h}). Soin : toutes les {c}. Sans chaleur ou sans soin, l\'incubation se met en pause sans rien perdre, et reprend dès que tu agis. Calculé par le serveur, même hors ligne. Durée : {d}.',
@@ -74,7 +74,7 @@ const DigCreatures = (() => {
       hunt_leg: 'Below {d} m, every legendary block ({m}) broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
       src_mining_leg: '⛏️ Legendary block {m} broken by hand from {d} m · {r} / {c} eggs left · 1 per player',
       hunt: 'Below {d} m, a {m} block broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
-      no_creatures: 'No creatures yet. Hatch a fossil egg in your incubator.',
+      no_creatures: 'No creatures yet. Hatch an egg in your incubator.',
       st_stored: 'Kept in your inventory', incubate: '🪺 Place in incubator', need_incubator: 'First build an incubator in 🏡 My village (after the house).',
       incubator_busy: 'Your incubator is busy with another egg.',
       warm: '🔥 Warm', cold: '🥶 Cold: add coal', slowed: '😴 Slowed down ({p}%): pet it!', paused: '⏸️ Paused: pet it!', ready: '🐣 Ready to hatch!',
@@ -91,8 +91,8 @@ const DigCreatures = (() => {
       disc_title: 'Fossil egg discovered!', disc_story: 'A heavy oval shape, cracked with amber, came loose from the rock. Something has been sleeping inside for millennia…',
       disc_note: 'It is stored in Collection → 🎒 Inventory → 🥚 Special items. Its number is unique and will stay that way.', disc_edition: '{e} · No. {n} / {c}',
       incubation_soon: 'Keep it safe: incubation is coming soon.',
-      e_incubation_closed: 'Fossil egg incubation opens soon.', e_no_incubator: 'First build an incubator in your village.', e_incubator_busy: 'Your incubator is already busy.',
-      i_title: 'Incubator', i_empty: 'No egg to incubate yet.', i_public_soon: '🔒 Fossil egg incubation opens soon: keep your eggs, they are safe.',
+      e_incubation_closed: 'Egg incubation opens soon.', e_no_incubator: 'First build an incubator in your village.', e_incubator_busy: 'Your incubator is already busy.',
+      i_title: 'Incubator', i_empty: 'No egg to incubate yet.', i_public_soon: '🔒 Egg incubation opens soon: keep your eggs, they are safe.', i_dur: '⏳ Hatches in {t} kept warm and petted',
       i_place: '🪺 Place this egg', i_heat: 'Heat', i_care: 'Care', i_heat_ok: '≈ {t}', i_heat_none: 'Cold', i_care_ok: '{t} left', i_care_late: 'Now!',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Fill (+{n})', i_left: 'Hatches in ≈ {t}', i_paused: 'Paused — nothing is lost', i_rules: 'Rules',
       i_rules_txt: 'Heat: {f} coal/h, reserve {m} (≈ {h}). Care: every {c}. Without heat or care, incubation pauses without losing anything and resumes as soon as you act. Computed by the server, even offline. Duration: {d}.',
@@ -128,7 +128,7 @@ const DigCreatures = (() => {
       hunt_leg: 'Onder {d} m kan elk met de hand gebroken legendarisch blok ({m}) een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
       src_mining_leg: '⛏️ Legendarisch blok {m} met de hand gebroken vanaf {d} m · nog {r} / {c} eieren · 1 per speler',
       hunt: 'Onder {d} m kan een met de hand gebroken blok {m} een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
-      no_creatures: 'Nog geen wezens. Laat een fossiel ei uitkomen in je broedmachine.',
+      no_creatures: 'Nog geen wezens. Laat een ei uitkomen in je broedmachine.',
       st_stored: 'Bewaard in je inventaris', incubate: '🪺 In de broedmachine leggen', need_incubator: 'Bouw eerst een broedmachine in 🏡 Mijn dorp (na het huis).',
       incubator_busy: 'Je broedmachine is bezet door een ander ei.',
       warm: '🔥 Warm', cold: '🥶 Koud: voeg steenkool toe', slowed: '😴 Vertraagd ({p} %): aai het!', paused: '⏸️ Gepauzeerd: aai het!', ready: '🐣 Klaar om uit te komen!',
@@ -145,8 +145,8 @@ const DigCreatures = (() => {
       disc_title: 'Fossiel ei ontdekt!', disc_story: 'Een zware ovale vorm vol barnsteenbarsten kwam los uit de rots. Er slaapt al millennia iets in…',
       disc_note: 'Het ligt in Collectie → 🎒 Inventaris → 🥚 Speciale voorwerpen. Het nummer is uniek en blijft dat ook.', disc_edition: '{e} · nr. {n} / {c}',
       incubation_soon: 'Bewaar het goed: broeden komt binnenkort.',
-      e_incubation_closed: 'Fossiele eieren uitbroeden kan binnenkort.', e_no_incubator: 'Bouw eerst een broedmachine in je dorp.', e_incubator_busy: 'Je broedmachine is al bezet.',
-      i_title: 'Broedmachine', i_empty: 'Nog geen ei om uit te broeden.', i_public_soon: '🔒 Fossiele eieren uitbroeden kan binnenkort: bewaar je eieren, ze zijn veilig.',
+      e_incubation_closed: 'Eieren uitbroeden kan binnenkort.', e_no_incubator: 'Bouw eerst een broedmachine in je dorp.', e_incubator_busy: 'Je broedmachine is al bezet.',
+      i_title: 'Broedmachine', i_empty: 'Nog geen ei om uit te broeden.', i_public_soon: '🔒 Eieren uitbroeden kan binnenkort: bewaar je eieren, ze zijn veilig.', i_dur: '⏳ Komt uit in {t} als het warm blijft en geaaid wordt',
       i_place: '🪺 Dit ei plaatsen', i_heat: 'Warmte', i_care: 'Zorg', i_heat_ok: '≈ {t}', i_heat_none: 'Koud', i_care_ok: 'Nog {t}', i_care_late: 'Nu!',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Vullen (+{n})', i_left: 'Komt uit over ≈ {t}', i_paused: 'Gepauzeerd — er gaat niets verloren', i_rules: 'Regels',
       i_rules_txt: 'Warmte: {f} steenkool/u, reserve {m} (≈ {h}). Zorg: om de {c}. Zonder warmte of zorg pauzeert het broeden zonder verlies en gaat het verder zodra je iets doet. Berekend door de server, ook offline. Duur: {d}.',
@@ -182,7 +182,7 @@ const DigCreatures = (() => {
       hunt_leg: 'Por debajo de {d} m, cada bloque legendario ({m}) roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
       src_mining_leg: '⛏️ Bloque legendario {m} roto a mano desde {d} m · quedan {r} / {c} huevos · 1 por jugador',
       hunt: 'Por debajo de {d} m, un bloque de {m} roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
-      no_creatures: 'Aún no tienes criaturas. Haz eclosionar un huevo fósil en tu incubadora.',
+      no_creatures: 'Aún no tienes criaturas. Haz eclosionar un huevo en tu incubadora.',
       st_stored: 'Guardado en tu inventario', incubate: '🪺 Poner en la incubadora', need_incubator: 'Primero construye una incubadora en 🏡 Mi aldea (después de la casa).',
       incubator_busy: 'Tu incubadora está ocupada por otro huevo.',
       warm: '🔥 Caliente', cold: '🥶 Frío: añade carbón', slowed: '😴 Ralentizado ({p} %): ¡acarícialo!', paused: '⏸️ En pausa: ¡acarícialo!', ready: '🐣 ¡Listo para eclosionar!',
@@ -199,8 +199,8 @@ const DigCreatures = (() => {
       disc_title: '¡Huevo fósil descubierto!', disc_story: 'Una forma ovalada y pesada, agrietada de ámbar, se ha desprendido de la roca. Algo duerme dentro desde hace milenios…',
       disc_note: 'Está guardado en Colección → 🎒 Inventario → 🥚 Objetos especiales. Su número es único y lo seguirá siendo.', disc_edition: '{e} · n.º {n} / {c}',
       incubation_soon: 'Guárdalo bien: la incubación llegará pronto.',
-      e_incubation_closed: 'La incubación de huevos fósiles abrirá pronto.', e_no_incubator: 'Primero construye una incubadora en tu aldea.', e_incubator_busy: 'Tu incubadora ya está ocupada.',
-      i_title: 'Incubadora', i_empty: 'Aún no tienes huevos que incubar.', i_public_soon: '🔒 La incubación de huevos fósiles abrirá pronto: guarda tus huevos, están a salvo.',
+      e_incubation_closed: 'La incubación de huevos abrirá pronto.', e_no_incubator: 'Primero construye una incubadora en tu aldea.', e_incubator_busy: 'Tu incubadora ya está ocupada.',
+      i_title: 'Incubadora', i_empty: 'Aún no tienes huevos que incubar.', i_public_soon: '🔒 La incubación de huevos abrirá pronto: guarda tus huevos, están a salvo.', i_dur: '⏳ Eclosiona en {t} con calor y caricias',
       i_place: '🪺 Colocar este huevo', i_heat: 'Calor', i_care: 'Cuidados', i_heat_ok: '≈ {t}', i_heat_none: 'Frío', i_care_ok: 'Quedan {t}', i_care_late: '¡Ahora!',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Llenar (+{n})', i_left: 'Eclosiona en ≈ {t}', i_paused: 'En pausa — no se pierde nada', i_rules: 'Reglas',
       i_rules_txt: 'Calor: {f} carbón/h, reserva {m} (≈ {h}). Cuidados: cada {c}. Sin calor o sin cuidados, la incubación se pausa sin perder nada y sigue en cuanto actúas. Calculado por el servidor, incluso sin conexión. Duración: {d}.',
@@ -399,7 +399,7 @@ const DigCreatures = (() => {
     if (stLive) box.appendChild(el('p', 'mon-note cr-hunt cr-starter', tr('starter_line', { b: num(st.blocks), g: num(st.guarantee) })));
     for (const e of data.eggs) box.appendChild(_eggCard(e));
     // Bac à sable : durées affichées en temps RÉEL (horloge accélérée ×k)
-    const r = data.testRules && data.eggs.some(e => e.test) && !data.publicIncubation ? data.testRules : data.rules, k = r.timeScale || 1;
+    const r = data.testRules && data.eggs.some(e => e.test) && !data.publicIncubation ? data.testRules : (data.eggs.find(e => e.rules && !e.test) || {}).rules || data.rules, k = r.timeScale || 1;
     box.appendChild(el('p', 'mon-note muted cr-rules', tr('rules', { f: num(r.fuelPerHour * k, 2), m: num(r.reserveMax), c: num(r.careIntervalHours / k, 2), d: dur((r.durationHours * 3_600_000) / k) })));
     return box;
   }
@@ -813,7 +813,7 @@ const DigCreatures = (() => {
       box.appendChild(hb);
     }
     if (e.test) box.appendChild(el('p', 'cri-muted', tr('i_test_note')));
-    box.appendChild(_rulesBox(e.test && data.testRules ? data.testRules : data.rules));
+    box.appendChild(_rulesBox(_eggRules(e)));
     _fillIncubator(e, _project(inc, Date.now() - _inc.at));
     if (flash && flash.pet === e.uuid) { const h = box.querySelector('.cri-hearts'); if (h) h.classList.add('is-on'); }
   }
@@ -841,13 +841,15 @@ const DigCreatures = (() => {
     }
     const care = q('.is-care');
     if (care) {
-      const total = (data.testRules && e.test ? data.testRules.careIntervalHours : data.rules.careIntervalHours) * 3_600_000 / (p.timeScale || 1);
+      const total = (e.incubation && e.incubation.careMs ? e.incubation.careMs : _eggRules(e).careIntervalHours * 3_600_000) / (p.timeScale || 1);
       const ratio = Math.max(0, Math.min(1, p.careLeft / Math.max(1, total)));
       care.querySelector('.cri-g-val').textContent = p.careLeft > 0 ? tr('i_care_ok', { t: dur(p.careLeft) }) : tr('i_care_late');
       care.querySelector('.cri-g-bar > span').style.width = `${Math.round(ratio * 100)}%`;
       care.classList.toggle('is-low', p.careLeft <= 0 || ratio < 0.25);
     }
   }
+  /** Règles de CET œuf (#157 : paramètres normaux de l'espèce, recette = réglages de test), sinon règles communes. */
+  function _eggRules(e) { return (e && e.rules) || (e && e.test && data.testRules ? data.testRules : data.rules); }
   function _rulesBox(r) {
     const k = r.timeScale || 1;
     const det = el('details', 'cri-rules');
@@ -875,8 +877,9 @@ const DigCreatures = (() => {
       const row = el('div', 'cri-pick');
       row.appendChild(_eggArt(e));
       const t = el('div', 'cr-title');
-      t.appendChild(el('strong', null, tr('egg')));
-      t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : tr('serial', { n: e.serial, c: e.edition.cap ?? '?' })));
+      t.appendChild(el('strong', null, tr(e.channel === 'starter' ? 'egg_starter' : 'egg')));
+      t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : _serial(e.serial, e.edition)));
+      t.appendChild(el('span', 'cr-sub muted', tr('i_dur', { t: dur(_eggRules(e).durationHours * 3_600_000 / (_eggRules(e).timeScale || 1)) })));
       row.appendChild(t);
       const b = el('button', 'btn btn-primary cri-btn', tr('i_place')); b.type = 'button'; b.disabled = busy;
       b.addEventListener('click', () => _act('incubate', e, _inc.buildingId != null ? { incubatorId: _inc.buildingId } : {}));
@@ -884,7 +887,7 @@ const DigCreatures = (() => {
       box.appendChild(row);
     }
     if (!data || !data.publicIncubation) box.appendChild(el('p', 'cri-note', tr('i_public_soon')));
-    if (data) box.appendChild(_rulesBox(ok.some(e => e.test) && data.testRules ? data.testRules : data.rules));
+    if (data) box.appendChild(_rulesBox(ok.length ? _eggRules(ok[0]) : data.rules));
   }
   /** Éclosion : l'œuf tremble, se fissure, éclat de lumière, la créature apparaît avec sa fiche. */
   async function _hatchFlow(e) {
@@ -918,7 +921,7 @@ const DigCreatures = (() => {
       wrap.appendChild(el('p', 'cri-meet', tr('i_meet', { n: c.nickname || loc(c.species.names) })));
       wrap.appendChild(_creatureCard(c, { explore: false }));
       wrap.appendChild(el('p', 'cri-muted', tr('i_sheet')));
-      const b = el('button', 'btn cri-btn', tr('i_close')); b.type = 'button';
+      const b = el('button', 'btn btn-primary cri-btn cri-close', tr('i_close')); b.type = 'button';
       b.addEventListener('click', () => { if (_inc) { _inc.hatch = null; _drawIncubator(); } });
       wrap.appendChild(b);
     } else wrap.appendChild(el('p', 'cri-meet', tr('i_hatching')));
