@@ -12,14 +12,14 @@ const DigCreatures = (() => {
 
   const TXT = {
     fr: {
-      tab_special: '🥚 Objets spéciaux', tab_creatures: '🦎 Créatures', sandbox: 'Avant-première : œufs et charbon de TEST, horloge accélérée (×{k}). Rien ne touche ta vraie partie.',
+      tab_special: '🥚 Objets spéciaux', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Avant-première : œufs et charbon de TEST, horloge accélérée (×{k}). Rien ne touche ta vraie partie.',
       egg: 'Œuf fossilisé', serial: 'n° {n} / {c}', serial_test: 'n° {n} (TEST)', found: 'Trouvé le {d}', edition: '{e}',
       no_special: 'Aucun objet spécial pour l\'instant. Les œufs fossilisés sont extrêmement rares : continue de miner !',
       talent_soon: 'bientôt actif',
       hunt_leg: 'Sous {d} m, chaque bloc légendaire ({m}) cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
       src_mining_leg: '⛏️ Bloc légendaire {m} cassé à la main dès {d} m · {r} / {c} œufs restants · 1 par joueur',
       hunt: 'Sous {d} m, un bloc de {m} cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
-      no_creatures: 'Aucune créature pour l\'instant. Fais éclore un œuf dans ton incubateur.',
+      no_creatures: 'Aucun {DIGLING} pour l\'instant. Fais éclore un œuf dans ton incubateur.',
       st_stored: 'Conservé dans ton inventaire', incubate: '🪺 Mettre en incubation', need_incubator: 'Construis d\'abord un incubateur dans 🏡 Mon village (après la maison).',
       incubator_busy: 'Ton incubateur est occupé par un autre œuf.',
       warm: '🔥 Au chaud', cold: '🥶 Froid : ajoute du charbon', slowed: '😴 Ralenti ({p} %) : caresse-le !', paused: '⏸️ En pause : caresse-le !', ready: '🐣 Prêt à éclore !',
@@ -32,7 +32,7 @@ const DigCreatures = (() => {
       e_missing: 'Pas assez de charbon dans ton inventaire.', e_reserve_full: 'La réserve est trop pleine pour cette quantité (place : {room}).', e_not_ready: 'Pas encore prêt.',
       male: '♂ Mâle', female: '♀ Femelle', level: 'Niveau {n}', stamina: 'Stamina {a} / {b}', variant: 'Variante : {v}', born: 'Éclos le {d}', from_egg: 'Né de l\'œuf n° {n}, trouvé le {d}',
       stats: 'Statistiques', s_hp: 'PV', s_atk: 'Attaque', s_def: 'Défense', s_shield: 'Bouclier', s_speed: 'Vitesse', skills: 'Compétences', active: 'Active', passive: 'Passive',
-      cost_cd: 'coût {c} · recharge {s} s', test: 'TEST', soon_note: 'Bientôt : niveaux, expéditions et plus encore. Pour l\'instant, ta créature est une pièce unique de ta collection.',
+      cost_cd: 'coût {c} · recharge {s} s', test: 'TEST', soon_note: 'Bientôt : niveaux, expéditions et plus encore. Pour l\'instant, ton {DIGLING} est une pièce unique de ta collection.',
       disc_title: 'Œuf fossilisé découvert !', disc_story: 'Une forme ovale et lourde, fissurée d\'ambre, s\'est détachée de la roche. Quelque chose dort à l\'intérieur depuis des millénaires…',
       disc_note: 'Il est rangé dans Collection → 🎒 Inventaire → 🥚 Objets spéciaux. Son numéro est unique et le restera.', disc_edition: '{e} · n° {n} / {c}',
       incubation_soon: 'Garde-le précieusement : l\'incubation arrive bientôt.',
@@ -41,8 +41,8 @@ const DigCreatures = (() => {
       i_place: '🪺 Placer cet œuf', i_heat: 'Chaleur', i_care: 'Soins', i_heat_ok: '≈ {t}', i_heat_none: 'Froid', i_care_ok: 'Encore {t}', i_care_late: 'Maintenant !',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Remplir (+{n})', i_left: 'Éclosion dans ≈ {t}', i_paused: 'En pause — rien n\'est perdu', i_rules: 'Règles',
       i_rules_txt: 'Chaleur : {f} charbon/h, réserve {m} (≈ {h}). Soin : toutes les {c}. Sans chaleur ou sans soin, l\'incubation se met en pause sans rien perdre, et reprend dès que tu agis. Calculé par le serveur, même hors ligne. Durée : {d}.',
-      i_test: '🧪 Œuf de recette', i_test_c: '🧪 Créature de recette', i_test_note: 'Œuf expérimental : sans effet sur le classement ni bonus, non échangeable.', i_hatching: 'Éclosion…', i_meet: 'Voici {n} !',
-      i_sheet: 'Fiche dans Collection → 🎒 Inventaire → 🦎 Créatures.', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
+      i_test: '🧪 Œuf de recette', i_test_c: '🧪 {DIGLING} de recette', i_test_note: 'Œuf expérimental : sans effet sur le classement ni bonus, non échangeable.', i_hatching: 'Éclosion…', i_meet: 'Voici {n} !',
+      i_sheet: 'Fiche dans Collection → 🎒 Inventaire → 🦎 {DIGLINGS}.', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
       ch_referral: 'Cadeau de parrainage', ch_admin: 'Recette', disc_title_ref: 'Œuf de parrainage reçu !', disc_story_ref: 'Tes filleuls ont creusé profond : ce gros œuf chaud est ta récompense. Quelque chose bouge à l\'intérieur…',
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf de recette pour tester l\'incubateur : place-le dans ton incubateur du village.',
       x_title: '🧭 Exploration', x_test: '🧪 Recette', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
@@ -51,30 +51,31 @@ const DigCreatures = (() => {
       x_test_loot: '🧪 Butin de recette (non crédité) : {l}', x_rules: 'Règles',
       x_rules_txt: 'Une exploration dure {d} et coûte ⚡{c} de stamina. La stamina revient à la maison (+{r} par heure) ; ton absence ne coûte rien. Une seule exploration à la fois. Le butin (matériaux seulement) est tiré au départ et récupéré au retour, une seule fois.',
       x_test_txt: 'Recette : le butin est inscrit à part et n\'entre jamais dans ton inventaire.', x_last: 'Dernier butin : {l}',
-      e_tired: 'Ta créature est trop fatiguée : laisse-la se reposer.', e_already_away: 'Ta créature est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
+      e_tired: 'Ton {DIGLING} est trop fatigué : laisse-le se reposer.', e_already_away: 'Ton {DIGLING} est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
       e_nothing_to_claim: 'Butin déjà récupéré.', e_explore_closed: 'L\'exploration n\'est pas encore ouverte.', e_explore_soon: 'Les explorations arrivent bientôt.',
       // #163 — premier œuf, bestiaire, types, numéro public
       egg_starter: 'Œuf moussu', serial_open: 'n° {n}', ch_starter: 'Premier œuf',
       starter_line: '🌱 Premier œuf : {b} / {g} blocs cassés à la main. Il arrive au plus tard au {g}e (l\'Auto-Dig ne compte pas).',
       found_toast_starter: 'Tu as trouvé ton premier œuf ! 🥚', disc_title_starter: 'Ton premier œuf !',
       disc_story_starter: 'Niché entre deux racines, un petit œuf tiède couvert de mousse. Quelque chose y ronronne doucement…',
-      v_mine: '🦎 Mes créatures ({n})', v_bestiary: '📖 Bestiaire {d}/{t}', b_unknown: '???', b_back: '← Bestiaire',
+      v_mine: '🦎 Mes {DIGLINGS} ({n})', v_bestiary: '📖 Bestiaire {d}/{t}', b_unknown: '???', b_back: '← Bestiaire',
       b_secret: 'Fais éclore un œuf de cette espèce pour la découvrir.', b_sources: 'Où la trouver', b_none_src: 'Source à venir.',
-      b_egg_held: '🥚 Tu as un œuf de cette espèce.', b_mine: 'Tes créatures', b_none_mine: 'Tu n\'en possèdes pas encore.', b_empty: 'Aucune espèce à découvrir pour l\'instant.',
+      b_egg_held: '🥚 Tu as un œuf de cette espèce.', b_mine: 'Tes {DIGLINGS}', b_none_mine: 'Tu n\'en possèdes pas encore.', b_empty: 'Aucune espèce à découvrir pour l\'instant.',
       src_mining: '⛏️ {m} cassé à la main dès {d} m · {r} / {c} œufs restants · 1 par joueur', src_referral: '🤝 Parrainage : {n} filleuls qui atteignent {d} m',
       src_starter: '🌱 Premier œuf : en cassant des blocs à la main, 1 par compte', r_commun: 'Commune', r_peu_commun: 'Peu commune', r_rare: 'Rare', r_epique: 'Épique', r_legendaire: 'Légendaire',
       e_incubator_incompatible: 'Cet incubateur n\'accepte pas ce type d\'œuf.',
+      st_title: '🌱 Ton premier œuf', st_gift: 'Offert · 1 par compte', st_blocks: '{b} / {g} blocs', st_help: 'Casse des blocs à la main : ton premier œuf peut apparaître à chaque bloc, et au plus tard au {g}e. L\'Auto-Dig et les bombes ne comptent pas. Différent des œufs fossiles en édition limitée.', st_help_btn: 'Comment ça marche ?', rules_btn: 'Règles de l\'incubation', disc_secret: 'Le {DIGLING} qui dort dedans reste un mystère jusqu\'à l\'éclosion.', disc_inv: '🎒 Voir mon œuf', disc_ok: 'Génial !', disc_congrats: 'Bravo !', b_count: 'Espèces découvertes : {d} / {t}', b_test_note: 'Ton {DIGLING} de recette n\'entre pas dans le bestiaire.', b_type: 'Type', b_rarity: 'Rareté',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
     },
     en: {
-      tab_special: '🥚 Special items', tab_creatures: '🦎 Creatures', sandbox: 'Preview: TEST eggs and coal, accelerated clock (×{k}). Nothing touches your real game.',
+      tab_special: '🥚 Special items', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Preview: TEST eggs and coal, accelerated clock (×{k}). Nothing touches your real game.',
       egg: 'Fossil egg', serial: 'No. {n} / {c}', serial_test: 'No. {n} (TEST)', found: 'Found on {d}', edition: '{e}',
       no_special: 'No special items yet. Fossil eggs are extremely rare: keep digging!',
       talent_soon: 'active soon',
       hunt_leg: 'Below {d} m, every legendary block ({m}) broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
       src_mining_leg: '⛏️ Legendary block {m} broken by hand from {d} m · {r} / {c} eggs left · 1 per player',
       hunt: 'Below {d} m, a {m} block broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
-      no_creatures: 'No creatures yet. Hatch an egg in your incubator.',
+      no_creatures: 'No {DIGLINGS} yet. Hatch an egg in your incubator.',
       st_stored: 'Kept in your inventory', incubate: '🪺 Place in incubator', need_incubator: 'First build an incubator in 🏡 My village (after the house).',
       incubator_busy: 'Your incubator is busy with another egg.',
       warm: '🔥 Warm', cold: '🥶 Cold: add coal', slowed: '😴 Slowed down ({p}%): pet it!', paused: '⏸️ Paused: pet it!', ready: '🐣 Ready to hatch!',
@@ -87,7 +88,7 @@ const DigCreatures = (() => {
       e_missing: 'Not enough coal in your inventory.', e_reserve_full: 'The reserve is too full for that amount (room: {room}).', e_not_ready: 'Not ready yet.',
       male: '♂ Male', female: '♀ Female', level: 'Level {n}', stamina: 'Stamina {a} / {b}', variant: 'Variant: {v}', born: 'Hatched on {d}', from_egg: 'Born from egg No. {n}, found on {d}',
       stats: 'Stats', s_hp: 'HP', s_atk: 'Attack', s_def: 'Defense', s_shield: 'Shield', s_speed: 'Speed', skills: 'Skills', active: 'Active', passive: 'Passive',
-      cost_cd: 'cost {c} · cooldown {s} s', test: 'TEST', soon_note: 'Coming soon: levels, expeditions and more. For now, your creature is a unique piece of your collection.',
+      cost_cd: 'cost {c} · cooldown {s} s', test: 'TEST', soon_note: 'Coming soon: levels, expeditions and more. For now, your {DIGLING} is a unique piece of your collection.',
       disc_title: 'Fossil egg discovered!', disc_story: 'A heavy oval shape, cracked with amber, came loose from the rock. Something has been sleeping inside for millennia…',
       disc_note: 'It is stored in Collection → 🎒 Inventory → 🥚 Special items. Its number is unique and will stay that way.', disc_edition: '{e} · No. {n} / {c}',
       incubation_soon: 'Keep it safe: incubation is coming soon.',
@@ -96,8 +97,8 @@ const DigCreatures = (() => {
       i_place: '🪺 Place this egg', i_heat: 'Heat', i_care: 'Care', i_heat_ok: '≈ {t}', i_heat_none: 'Cold', i_care_ok: '{t} left', i_care_late: 'Now!',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Fill (+{n})', i_left: 'Hatches in ≈ {t}', i_paused: 'Paused — nothing is lost', i_rules: 'Rules',
       i_rules_txt: 'Heat: {f} coal/h, reserve {m} (≈ {h}). Care: every {c}. Without heat or care, incubation pauses without losing anything and resumes as soon as you act. Computed by the server, even offline. Duration: {d}.',
-      i_test: '🧪 Test egg', i_test_c: '🧪 Test creature', i_test_note: 'Experimental egg: no effect on rankings or bonuses, not tradable.', i_hatching: 'Hatching…', i_meet: 'Meet {n}!',
-      i_sheet: 'Card in Collection → 🎒 Inventory → 🦎 Creatures.', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
+      i_test: '🧪 Test egg', i_test_c: '🧪 Test {DIGLING}', i_test_note: 'Experimental egg: no effect on rankings or bonuses, not tradable.', i_hatching: 'Hatching…', i_meet: 'Meet {n}!',
+      i_sheet: 'Card in Collection → 🎒 Inventory → 🦎 {DIGLINGS}.', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
       ch_referral: 'Referral gift', ch_admin: 'Test', disc_title_ref: 'Referral egg received!', disc_story_ref: 'Your friends dug deep: this big warm egg is your reward. Something is moving inside…',
       disc_title_test: 'Experimental egg received', disc_story_test: 'A test egg to try the incubator: place it in your village incubator.',
       x_title: '🧭 Exploration', x_test: '🧪 Test run', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
@@ -106,29 +107,30 @@ const DigCreatures = (() => {
       x_test_loot: '🧪 Test loot (not credited): {l}', x_rules: 'Rules',
       x_rules_txt: 'An exploration lasts {d} and costs ⚡{c} stamina. Stamina comes back at home (+{r} per hour); being away costs you nothing. One exploration at a time. The loot (materials only) is drawn at departure and collected on return, only once.',
       x_test_txt: 'Test run: the loot is recorded separately and never enters your inventory.', x_last: 'Last loot: {l}',
-      e_tired: 'Your creature is too tired: let it rest.', e_already_away: 'Your creature is already exploring.', e_not_back: 'Not back yet.',
+      e_tired: 'Your {DIGLING} is too tired: let it rest.', e_already_away: 'Your {DIGLING} is already exploring.', e_not_back: 'Not back yet.',
       e_nothing_to_claim: 'Loot already collected.', e_explore_closed: 'Exploration is not open yet.', e_explore_soon: 'Explorations are coming soon.',
       egg_starter: 'Mossy egg', serial_open: 'No. {n}', ch_starter: 'First egg',
       starter_line: '🌱 First egg: {b} / {g} blocks broken by hand. It arrives by block {g} at the latest (Auto-Dig does not count).',
       found_toast_starter: 'You found your first egg! 🥚', disc_title_starter: 'Your first egg!',
       disc_story_starter: 'Nestled between two roots, a small warm egg covered in moss. Something inside is softly purring…',
-      v_mine: '🦎 My creatures ({n})', v_bestiary: '📖 Bestiary {d}/{t}', b_unknown: '???', b_back: '← Bestiary',
+      v_mine: '🦎 My {DIGLINGS} ({n})', v_bestiary: '📖 Bestiary {d}/{t}', b_unknown: '???', b_back: '← Bestiary',
       b_secret: 'Hatch an egg of this species to discover it.', b_sources: 'Where to find it', b_none_src: 'Source coming later.',
-      b_egg_held: '🥚 You have an egg of this species.', b_mine: 'Your creatures', b_none_mine: 'You don\'t own one yet.', b_empty: 'No species to discover yet.',
+      b_egg_held: '🥚 You have an egg of this species.', b_mine: 'Your {DIGLINGS}', b_none_mine: 'You don\'t own one yet.', b_empty: 'No species to discover yet.',
       src_mining: '⛏️ {m} broken by hand from {d} m · {r} / {c} eggs left · 1 per player', src_referral: '🤝 Referrals: {n} referees who reach {d} m',
       src_starter: '🌱 First egg: by breaking blocks by hand, 1 per account', r_commun: 'Common', r_peu_commun: 'Uncommon', r_rare: 'Rare', r_epique: 'Epic', r_legendaire: 'Legendary',
       e_incubator_incompatible: 'This incubator does not accept this type of egg.',
+      st_title: '🌱 Your first egg', st_gift: 'Free · 1 per account', st_blocks: '{b} / {g} blocks', st_help: 'Break blocks by hand: your first egg can appear on any block, and at the latest on block {g}. Auto-Dig and bombs don\'t count. Different from the limited-edition fossil eggs.', st_help_btn: 'How does it work?', rules_btn: 'Incubation rules', disc_secret: 'The {DIGLING} sleeping inside stays a mystery until it hatches.', disc_inv: '🎒 See my egg', disc_ok: 'Awesome!', disc_congrats: 'Well done!', b_count: 'Species discovered: {d} / {t}', b_test_note: 'Your test {DIGLING} is not part of the bestiary.', b_type: 'Type', b_rarity: 'Rarity',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
     },
     nl: {
-      tab_special: '🥚 Speciale voorwerpen', tab_creatures: '🦎 Wezens', sandbox: 'Voorproef: TEST-eieren en -steenkool, versnelde klok (×{k}). Niets raakt je echte spel.',
+      tab_special: '🥚 Speciale voorwerpen', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Voorproef: TEST-eieren en -steenkool, versnelde klok (×{k}). Niets raakt je echte spel.',
       egg: 'Fossiel ei', serial: 'nr. {n} / {c}', serial_test: 'nr. {n} (TEST)', found: 'Gevonden op {d}', edition: '{e}',
       no_special: 'Nog geen speciale voorwerpen. Fossiele eieren zijn uiterst zeldzaam: blijf graven!',
       talent_soon: 'binnenkort actief',
       hunt_leg: 'Onder {d} m kan elk met de hand gebroken legendarisch blok ({m}) een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
       src_mining_leg: '⛏️ Legendarisch blok {m} met de hand gebroken vanaf {d} m · nog {r} / {c} eieren · 1 per speler',
       hunt: 'Onder {d} m kan een met de hand gebroken blok {m} een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
-      no_creatures: 'Nog geen wezens. Laat een ei uitkomen in je broedmachine.',
+      no_creatures: 'Nog geen {DIGLINGS}. Laat een ei uitkomen in je broedmachine.',
       st_stored: 'Bewaard in je inventaris', incubate: '🪺 In de broedmachine leggen', need_incubator: 'Bouw eerst een broedmachine in 🏡 Mijn dorp (na het huis).',
       incubator_busy: 'Je broedmachine is bezet door een ander ei.',
       warm: '🔥 Warm', cold: '🥶 Koud: voeg steenkool toe', slowed: '😴 Vertraagd ({p} %): aai het!', paused: '⏸️ Gepauzeerd: aai het!', ready: '🐣 Klaar om uit te komen!',
@@ -141,7 +143,7 @@ const DigCreatures = (() => {
       e_missing: 'Niet genoeg steenkool in je inventaris.', e_reserve_full: 'De reserve is te vol voor deze hoeveelheid (ruimte: {room}).', e_not_ready: 'Nog niet klaar.',
       male: '♂ Mannetje', female: '♀ Vrouwtje', level: 'Niveau {n}', stamina: 'Uithouding {a} / {b}', variant: 'Variant: {v}', born: 'Uitgekomen op {d}', from_egg: 'Geboren uit ei nr. {n}, gevonden op {d}',
       stats: 'Statistieken', s_hp: 'LP', s_atk: 'Aanval', s_def: 'Verdediging', s_shield: 'Schild', s_speed: 'Snelheid', skills: 'Vaardigheden', active: 'Actief', passive: 'Passief',
-      cost_cd: 'kost {c} · herlaad {s} s', test: 'TEST', soon_note: 'Binnenkort: niveaus, expedities en meer. Voorlopig is je wezen een uniek stuk van je collectie.',
+      cost_cd: 'kost {c} · herlaad {s} s', test: 'TEST', soon_note: 'Binnenkort: niveaus, expedities en meer. Voorlopig is je {DIGLING} een uniek stuk van je collectie.',
       disc_title: 'Fossiel ei ontdekt!', disc_story: 'Een zware ovale vorm vol barnsteenbarsten kwam los uit de rots. Er slaapt al millennia iets in…',
       disc_note: 'Het ligt in Collectie → 🎒 Inventaris → 🥚 Speciale voorwerpen. Het nummer is uniek en blijft dat ook.', disc_edition: '{e} · nr. {n} / {c}',
       incubation_soon: 'Bewaar het goed: broeden komt binnenkort.',
@@ -150,8 +152,8 @@ const DigCreatures = (() => {
       i_place: '🪺 Dit ei plaatsen', i_heat: 'Warmte', i_care: 'Zorg', i_heat_ok: '≈ {t}', i_heat_none: 'Koud', i_care_ok: 'Nog {t}', i_care_late: 'Nu!',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Vullen (+{n})', i_left: 'Komt uit over ≈ {t}', i_paused: 'Gepauzeerd — er gaat niets verloren', i_rules: 'Regels',
       i_rules_txt: 'Warmte: {f} steenkool/u, reserve {m} (≈ {h}). Zorg: om de {c}. Zonder warmte of zorg pauzeert het broeden zonder verlies en gaat het verder zodra je iets doet. Berekend door de server, ook offline. Duur: {d}.',
-      i_test: '🧪 Testei', i_test_c: '🧪 Testwezen', i_test_note: 'Experimenteel ei: geen effect op klassement of bonussen, niet ruilbaar.', i_hatching: 'Uitkomen…', i_meet: 'Maak kennis met {n}!',
-      i_sheet: 'Fiche in Collectie → 🎒 Inventaris → 🦎 Wezens.', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
+      i_test: '🧪 Testei', i_test_c: '🧪 Test-{DIGLING}', i_test_note: 'Experimenteel ei: geen effect op klassement of bonussen, niet ruilbaar.', i_hatching: 'Uitkomen…', i_meet: 'Maak kennis met {n}!',
+      i_sheet: 'Fiche in Collectie → 🎒 Inventaris → 🦎 {DIGLINGS}.', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
       ch_referral: 'Peterschapscadeau', ch_admin: 'Test', disc_title_ref: 'Peterschapsei ontvangen!', disc_story_ref: 'Je vrienden groeven diep: dit grote warme ei is je beloning. Er beweegt iets binnenin…',
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een testei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
       x_title: '🧭 Verkenning', x_test: '🧪 Testronde', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
@@ -160,29 +162,30 @@ const DigCreatures = (() => {
       x_test_loot: '🧪 Testbuit (niet bijgeschreven): {l}', x_rules: 'Regels',
       x_rules_txt: 'Een verkenning duurt {d} en kost ⚡{c} uithouding. Uithouding komt thuis terug (+{r} per uur); je afwezigheid kost niets. Eén verkenning tegelijk. De buit (alleen materialen) wordt bij vertrek getrokken en bij terugkeer opgehaald, maar één keer.',
       x_test_txt: 'Testronde: de buit wordt apart genoteerd en komt nooit in je inventaris.', x_last: 'Laatste buit: {l}',
-      e_tired: 'Je wezen is te moe: laat het rusten.', e_already_away: 'Je wezen is al op verkenning.', e_not_back: 'Nog niet terug.',
+      e_tired: 'Je {DIGLING} is te moe: laat hem rusten.', e_already_away: 'Je {DIGLING} is al op verkenning.', e_not_back: 'Nog niet terug.',
       e_nothing_to_claim: 'Buit al opgehaald.', e_explore_closed: 'Verkennen is nog niet open.', e_explore_soon: 'Verkenningen komen binnenkort.',
       egg_starter: 'Bemost ei', serial_open: 'nr. {n}', ch_starter: 'Eerste ei',
       starter_line: '🌱 Eerste ei: {b} / {g} blokken met de hand gebroken. Het komt uiterlijk bij blok {g} (Auto-Dig telt niet).',
       found_toast_starter: 'Je hebt je eerste ei gevonden! 🥚', disc_title_starter: 'Je eerste ei!',
       disc_story_starter: 'Tussen twee wortels genesteld: een klein, lauw ei vol mos. Binnenin spint iets zachtjes…',
-      v_mine: '🦎 Mijn wezens ({n})', v_bestiary: '📖 Bestiarium {d}/{t}', b_unknown: '???', b_back: '← Bestiarium',
+      v_mine: '🦎 Mijn {DIGLINGS} ({n})', v_bestiary: '📖 Bestiarium {d}/{t}', b_unknown: '???', b_back: '← Bestiarium',
       b_secret: 'Broed een ei van deze soort uit om hem te ontdekken.', b_sources: 'Waar te vinden', b_none_src: 'Bron volgt later.',
-      b_egg_held: '🥚 Je hebt een ei van deze soort.', b_mine: 'Jouw wezens', b_none_mine: 'Je hebt er nog geen.', b_empty: 'Nog geen soorten om te ontdekken.',
+      b_egg_held: '🥚 Je hebt een ei van deze soort.', b_mine: 'Jouw {DIGLINGS}', b_none_mine: 'Je hebt er nog geen.', b_empty: 'Nog geen soorten om te ontdekken.',
       src_mining: '⛏️ {m} met de hand gebroken vanaf {d} m · nog {r} / {c} eieren · 1 per speler', src_referral: '🤝 Peterschap: {n} petekinderen die {d} m halen',
       src_starter: '🌱 Eerste ei: door blokken met de hand te breken, 1 per account', r_commun: 'Gewoon', r_peu_commun: 'Ongewoon', r_rare: 'Zeldzaam', r_epique: 'Episch', r_legendaire: 'Legendarisch',
       e_incubator_incompatible: 'Deze broedmachine accepteert dit soort ei niet.',
+      st_title: '🌱 Je eerste ei', st_gift: 'Gratis · 1 per account', st_blocks: '{b} / {g} blokken', st_help: 'Breek blokken met de hand: je eerste ei kan bij elk blok verschijnen, en uiterlijk bij blok {g}. Auto-Dig en bommen tellen niet. Anders dan de fossiele eieren in beperkte oplage.', st_help_btn: 'Hoe werkt het?', rules_btn: 'Regels van het broeden', disc_secret: 'De {DIGLING} die erin slaapt, blijft een geheim tot het uitkomt.', disc_inv: '🎒 Bekijk mijn ei', disc_ok: 'Geweldig!', disc_congrats: 'Bravo!', b_count: 'Ontdekte soorten: {d} / {t}', b_test_note: 'Je test-{DIGLING} telt niet mee in het bestiarium.', b_type: 'Type', b_rarity: 'Zeldzaamheid',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
     },
     es: {
-      tab_special: '🥚 Objetos especiales', tab_creatures: '🦎 Criaturas', sandbox: 'Vista previa: huevos y carbón de PRUEBA, reloj acelerado (×{k}). Nada toca tu partida real.',
+      tab_special: '🥚 Objetos especiales', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Vista previa: huevos y carbón de PRUEBA, reloj acelerado (×{k}). Nada toca tu partida real.',
       egg: 'Huevo fósil', serial: 'n.º {n} / {c}', serial_test: 'n.º {n} (PRUEBA)', found: 'Encontrado el {d}', edition: '{e}',
       no_special: 'Aún no tienes objetos especiales. Los huevos fósiles son extremadamente raros: ¡sigue cavando!',
       talent_soon: 'pronto activo',
       hunt_leg: 'Por debajo de {d} m, cada bloque legendario ({m}) roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
       src_mining_leg: '⛏️ Bloque legendario {m} roto a mano desde {d} m · quedan {r} / {c} huevos · 1 por jugador',
       hunt: 'Por debajo de {d} m, un bloque de {m} roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
-      no_creatures: 'Aún no tienes criaturas. Haz eclosionar un huevo en tu incubadora.',
+      no_creatures: 'Aún no tienes {DIGLINGS}. Haz eclosionar un huevo en tu incubadora.',
       st_stored: 'Guardado en tu inventario', incubate: '🪺 Poner en la incubadora', need_incubator: 'Primero construye una incubadora en 🏡 Mi aldea (después de la casa).',
       incubator_busy: 'Tu incubadora está ocupada por otro huevo.',
       warm: '🔥 Caliente', cold: '🥶 Frío: añade carbón', slowed: '😴 Ralentizado ({p} %): ¡acarícialo!', paused: '⏸️ En pausa: ¡acarícialo!', ready: '🐣 ¡Listo para eclosionar!',
@@ -195,7 +198,7 @@ const DigCreatures = (() => {
       e_missing: 'No tienes suficiente carbón en tu inventario.', e_reserve_full: 'La reserva está demasiado llena para esa cantidad (espacio: {room}).', e_not_ready: 'Aún no está listo.',
       male: '♂ Macho', female: '♀ Hembra', level: 'Nivel {n}', stamina: 'Energía {a} / {b}', variant: 'Variante: {v}', born: 'Eclosionó el {d}', from_egg: 'Nacido del huevo n.º {n}, encontrado el {d}',
       stats: 'Estadísticas', s_hp: 'PV', s_atk: 'Ataque', s_def: 'Defensa', s_shield: 'Escudo', s_speed: 'Velocidad', skills: 'Habilidades', active: 'Activa', passive: 'Pasiva',
-      cost_cd: 'coste {c} · recarga {s} s', test: 'PRUEBA', soon_note: 'Próximamente: niveles, expediciones y más. Por ahora, tu criatura es una pieza única de tu colección.',
+      cost_cd: 'coste {c} · recarga {s} s', test: 'PRUEBA', soon_note: 'Próximamente: niveles, expediciones y más. Por ahora, tu {DIGLING} es una pieza única de tu colección.',
       disc_title: '¡Huevo fósil descubierto!', disc_story: 'Una forma ovalada y pesada, agrietada de ámbar, se ha desprendido de la roca. Algo duerme dentro desde hace milenios…',
       disc_note: 'Está guardado en Colección → 🎒 Inventario → 🥚 Objetos especiales. Su número es único y lo seguirá siendo.', disc_edition: '{e} · n.º {n} / {c}',
       incubation_soon: 'Guárdalo bien: la incubación llegará pronto.',
@@ -204,8 +207,8 @@ const DigCreatures = (() => {
       i_place: '🪺 Colocar este huevo', i_heat: 'Calor', i_care: 'Cuidados', i_heat_ok: '≈ {t}', i_heat_none: 'Frío', i_care_ok: 'Quedan {t}', i_care_late: '¡Ahora!',
       i_fuel1: '+1 🔥', i_fuel_fill: 'Llenar (+{n})', i_left: 'Eclosiona en ≈ {t}', i_paused: 'En pausa — no se pierde nada', i_rules: 'Reglas',
       i_rules_txt: 'Calor: {f} carbón/h, reserva {m} (≈ {h}). Cuidados: cada {c}. Sin calor o sin cuidados, la incubación se pausa sin perder nada y sigue en cuanto actúas. Calculado por el servidor, incluso sin conexión. Duración: {d}.',
-      i_test: '🧪 Huevo de prueba', i_test_c: '🧪 Criatura de prueba', i_test_note: 'Huevo experimental: sin efecto en la clasificación ni bonus, no intercambiable.', i_hatching: 'Eclosionando…', i_meet: '¡Te presentamos a {n}!',
-      i_sheet: 'Ficha en Colección → 🎒 Inventario → 🦎 Criaturas.', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
+      i_test: '🧪 Huevo de prueba', i_test_c: '🧪 {DIGLING} de prueba', i_test_note: 'Huevo experimental: sin efecto en la clasificación ni bonus, no intercambiable.', i_hatching: 'Eclosionando…', i_meet: '¡Te presentamos a {n}!',
+      i_sheet: 'Ficha en Colección → 🎒 Inventario → 🦎 {DIGLINGS}.', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
       ch_referral: 'Regalo de padrino', ch_admin: 'Prueba', disc_title_ref: '¡Huevo de padrino recibido!', disc_story_ref: 'Tus ahijados cavaron hondo: este gran huevo tibio es tu recompensa. Algo se mueve dentro…',
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
       x_title: '🧭 Exploración', x_test: '🧪 Prueba', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
@@ -214,18 +217,19 @@ const DigCreatures = (() => {
       x_test_loot: '🧪 Botín de prueba (no acreditado): {l}', x_rules: 'Reglas',
       x_rules_txt: 'Una exploración dura {d} y cuesta ⚡{c} de energía. La energía vuelve en casa (+{r} por hora); tu ausencia no cuesta nada. Una sola exploración a la vez. El botín (solo materiales) se sortea al salir y se recoge al volver, una sola vez.',
       x_test_txt: 'Prueba: el botín se anota aparte y nunca entra en tu inventario.', x_last: 'Último botín: {l}',
-      e_tired: 'Tu criatura está demasiado cansada: déjala descansar.', e_already_away: 'Tu criatura ya está explorando.', e_not_back: 'Aún no ha vuelto.',
+      e_tired: 'Tu {DIGLING} está demasiado cansado: déjalo descansar.', e_already_away: 'Tu {DIGLING} ya está explorando.', e_not_back: 'Aún no ha vuelto.',
       e_nothing_to_claim: 'Botín ya recogido.', e_explore_closed: 'La exploración aún no está abierta.', e_explore_soon: 'Las exploraciones llegan pronto.',
       egg_starter: 'Huevo musgoso', serial_open: 'n.º {n}', ch_starter: 'Primer huevo',
       starter_line: '🌱 Primer huevo: {b} / {g} bloques rotos a mano. Llega como muy tarde en el bloque {g} (el Auto-Dig no cuenta).',
       found_toast_starter: '¡Has encontrado tu primer huevo! 🥚', disc_title_starter: '¡Tu primer huevo!',
       disc_story_starter: 'Entre dos raíces, un pequeño huevo tibio cubierto de musgo. Algo ronronea suavemente dentro…',
-      v_mine: '🦎 Mis criaturas ({n})', v_bestiary: '📖 Bestiario {d}/{t}', b_unknown: '???', b_back: '← Bestiario',
+      v_mine: '🦎 Mis {DIGLINGS} ({n})', v_bestiary: '📖 Bestiario {d}/{t}', b_unknown: '???', b_back: '← Bestiario',
       b_secret: 'Haz eclosionar un huevo de esta especie para descubrirla.', b_sources: 'Dónde encontrarla', b_none_src: 'Fuente próximamente.',
-      b_egg_held: '🥚 Tienes un huevo de esta especie.', b_mine: 'Tus criaturas', b_none_mine: 'Aún no tienes ninguna.', b_empty: 'Aún no hay especies por descubrir.',
+      b_egg_held: '🥚 Tienes un huevo de esta especie.', b_mine: 'Tus {DIGLINGS}', b_none_mine: 'Aún no tienes ninguna.', b_empty: 'Aún no hay especies por descubrir.',
       src_mining: '⛏️ {m} roto a mano desde {d} m · quedan {r} / {c} huevos · 1 por jugador', src_referral: '🤝 Padrinazgo: {n} ahijados que llegan a {d} m',
       src_starter: '🌱 Primer huevo: rompiendo bloques a mano, 1 por cuenta', r_commun: 'Común', r_peu_commun: 'Poco común', r_rare: 'Rara', r_epique: 'Épica', r_legendaire: 'Legendaria',
       e_incubator_incompatible: 'Esta incubadora no acepta este tipo de huevo.',
+      st_title: '🌱 Tu primer huevo', st_gift: 'Gratis · 1 por cuenta', st_blocks: '{b} / {g} bloques', st_help: 'Rompe bloques a mano: tu primer huevo puede aparecer en cualquier bloque, y como muy tarde en el bloque {g}. El Auto-Dig y las bombas no cuentan. Distinto de los huevos fósiles de edición limitada.', st_help_btn: '¿Cómo funciona?', rules_btn: 'Reglas de la incubación', disc_secret: 'El {DIGLING} que duerme dentro seguirá siendo un misterio hasta que eclosione.', disc_inv: '🎒 Ver mi huevo', disc_ok: '¡Genial!', disc_congrats: '¡Bravo!', b_count: 'Especies descubiertas: {d} / {t}', b_test_note: 'Tu {DIGLING} de prueba no cuenta en el bestiario.', b_type: 'Tipo', b_rarity: 'Rareza',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
     },
   };
@@ -233,7 +237,9 @@ const DigCreatures = (() => {
   function tr(key, vars = {}) {
     const d = TXT[_lang()] || TXT.en;
     const s = d[key] ?? TXT.fr[key] ?? key;
-    return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+    // #163 : {DIGLING} / {DIGLINGS} = nom collectif réglable (naming.js), puis variables du texte
+    const named = typeof DigNaming !== 'undefined' ? DigNaming.apply(s, _lang()) : s.replace(/\{DIGLINGS\}/g, 'Diglings').replace(/\{DIGLING\}/g, 'Digling');
+    return named.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
   }
   const loc = o => (o && (o[_lang()] || o.fr || o.en)) || '';
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -262,6 +268,7 @@ const DigCreatures = (() => {
     api = apiFn || api || (typeof _apiFetch === 'function' ? _apiFetch : null);
     if (!api) return null;
     try { const r = await api('GET', '/api/creatures'); data = r.ok ? r.data : null; } catch (_) { data = null; }
+    if (data && data.naming && typeof DigNaming !== 'undefined') DigNaming.set(data.naming);   // #163 : nom collectif du panel
     if (data && data.nowMs) _skew = data.nowMs - Date.now();
     return data;
   }
@@ -389,19 +396,54 @@ const DigCreatures = (() => {
     if (flash) box.appendChild(el('p', `mon-msg${flash.ok ? '' : ' is-error'}`, flash.text));
     const stLive = !!(data.starter && data.starter.live && !data.starter.found);
     if (!data.eggs.length && !stLive) box.appendChild(el('p', 'mon-note muted', tr('no_special')));   // #163 : le premier œuf n'est pas « extrêmement rare »
+    // #163 (recette du 24/12) — premier œuf EN TÊTE (carte compacte), distinct de la chasse fondatrice limitée en dessous
+    const st = data.starter;
+    if (stLive) box.appendChild(_starterCard(st));
     const dsc = data.discovery;
     if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau(x), œufs restants
-      box.appendChild(el('p', 'mon-note cr-hunt', tr(_legend(dsc) ? 'hunt_leg' : 'hunt', { d: num(dsc.minDepth), m: _matsLabel(dsc, true),
+      box.appendChild(el('p', 'mon-note cr-hunt muted', tr(_legend(dsc) ? 'hunt_leg' : 'hunt', { d: num(dsc.minDepth), m: _matsLabel(dsc, true),
         e: loc(dsc.edition.names), r: num(dsc.edition.remaining), c: num(dsc.edition.cap) })));
     }
-    // #163 — premier œuf : progression publique (blocs cassés à la main, garantie)
-    const st = data.starter;
-    if (stLive) box.appendChild(el('p', 'mon-note cr-hunt cr-starter', tr('starter_line', { b: num(st.blocks), g: num(st.guarantee) })));
     for (const e of data.eggs) box.appendChild(_eggCard(e));
     // Bac à sable : durées affichées en temps RÉEL (horloge accélérée ×k)
     const r = data.testRules && data.eggs.some(e => e.test) && !data.publicIncubation ? data.testRules : (data.eggs.find(e => e.rules && !e.test) || {}).rules || data.rules, k = r.timeScale || 1;
-    box.appendChild(el('p', 'mon-note muted cr-rules', tr('rules', { f: num(r.fuelPerHour * k, 2), m: num(r.reserveMax), c: num(r.careIntervalHours / k, 2), d: dur((r.durationHours * 3_600_000) / k) })));
+    // Règles derrière un accordion fermé (#163, UX mobile-first) : seulement quand un œuf est concerné par l'incubation
+    if (data.eggs.length) box.appendChild(_fold(tr('rules_btn'), tr('rules', { f: num(r.fuelPerHour * k, 2), m: num(r.reserveMax), c: num(r.careIntervalHours / k, 2), d: dur((r.durationHours * 3_600_000) / k) }), 'cr-rules'));
     return box;
+  }
+
+  /** Accordion fermé par défaut (aide ⓘ) : texte seul. */
+  function _fold(summary, text, cls) {
+    const d = el('details', `cr-fold${cls ? ` ${cls}` : ''}`);
+    d.appendChild(el('summary', null, `ⓘ ${summary}`));
+    d.appendChild(el('p', null, text));
+    return d;
+  }
+
+  /**
+   * #163 (recette du 24/12) — carte compacte du premier œuf : visuel de l'œuf publié (repli œuf CSS), compteur, barre de
+   * progression et explication courte derrière ⓘ. Distincte des œufs fossiles en édition limitée.
+   */
+  function _starterCard(st) {
+    const card = el('article', 'cr-starter-card');
+    const art = _eggArt({ eggImage: st.eggImage || null });
+    art.classList.add('cr-st-egg');
+    card.appendChild(art);
+    const body = el('div', 'cr-st-body');
+    const head = el('div', 'cr-st-head');
+    head.appendChild(el('strong', null, tr('st_title')));
+    head.appendChild(el('span', 'cr-st-gift', tr('st_gift')));
+    body.appendChild(head);
+    const g = Math.max(1, st.guarantee || 1), b = Math.min(g, Math.max(0, st.blocks || 0));
+    body.appendChild(el('span', 'cr-st-count', tr('st_blocks', { b: num(b), g: num(g) })));
+    const bar = el('div', 'cr-bar cr-st-bar'); bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(g)); bar.setAttribute('aria-valuenow', String(b));
+    bar.setAttribute('aria-label', tr('st_title'));
+    const fill = el('span'); fill.style.width = `${Math.round((b / g) * 100)}%`; bar.appendChild(fill);
+    body.appendChild(bar);
+    body.appendChild(_fold(tr('st_help_btn'), tr('st_help', { g: num(g) }), 'cr-st-help'));
+    card.appendChild(body);
+    return card;
   }
 
   // ── Créatures ──────────────────────────────────────────────────────────────────
@@ -623,8 +665,13 @@ const DigCreatures = (() => {
     return a;
   }
   function _bestiaryGrid(b) {
+    const wrap = el('div', 'cr-bwrap');
+    // #163 (recette du 24/12) : espèces publiques découvertes ≠ créatures possédées (une créature de recette n'y entre pas)
+    wrap.appendChild(el('p', 'cr-bcount', tr('b_count', { d: num(b.discovered), t: num(b.total) })));
+    if ((data.creatures || []).some(c => c.test || c.synthetic)) wrap.appendChild(el('p', 'cr-bnote', tr('b_test_note')));
     const box = el('div', 'cr-bgrid');
-    if (!b.species.length) { box.appendChild(el('p', 'mon-note muted', tr('b_empty'))); return box; }
+    wrap.appendChild(box);
+    if (!b.species.length) { box.appendChild(el('p', 'mon-note muted', tr('b_empty'))); return wrap; }
     for (const sp of b.species) {
       const tile = el('button', `cr-btile rar-${sp.rarity || 'commun'}${sp.discovered ? ' is-found' : ''}`);
       tile.type = 'button';
@@ -636,11 +683,11 @@ const DigCreatures = (() => {
       tile.addEventListener('click', () => { bDetail = sp.key; _redraw(); });
       box.appendChild(tile);
     }
-    return box;
+    return wrap;
   }
   function _bestiaryDetail(sp) {
     const box = el('div', 'cr-bdetail');
-    const back = el('button', 'btn btn-sm cr-bback', tr('b_back')); back.type = 'button';
+    const back = el('button', 'cr-bback', tr('b_back')); back.type = 'button';   // #163 : lien de retour Dig (plus de bouton gris natif)
     back.addEventListener('click', () => { bDetail = null; _redraw(); });
     box.appendChild(back);
     const card = el('article', `cr-card cr-bsheet rar-${sp.rarity || 'commun'}`);
@@ -652,16 +699,16 @@ const DigCreatures = (() => {
     else if (sp.rarity) t.appendChild(el('span', 'cr-sub', _rar(sp.rarity)));
     head.appendChild(t);
     card.appendChild(head);
-    card.appendChild(el('p', `cr-line${sp.discovered ? '' : ' muted'}`, sp.discovered ? loc(sp.descriptions) : tr('b_secret')));
+    card.appendChild(el('p', `cr-line cr-bdesc${sp.discovered ? '' : ' is-secret'}`, sp.discovered ? loc(sp.descriptions) : tr('b_secret')));
     if (sp.eggsHeld) card.appendChild(el('p', 'cr-line cr-hint', tr('b_egg_held')));
-    card.appendChild(el('p', 'cr-line cr-bh', tr('b_sources')));
+    card.appendChild(el('h4', 'cr-bh', tr('b_sources')));
     const ul = el('ul', 'cr-bsrc');
     for (const x of sp.sources || []) ul.appendChild(el('li', null, _srcText(x)));
     if (!(sp.sources || []).length) ul.appendChild(el('li', 'muted', tr('b_none_src')));
     card.appendChild(ul);
     box.appendChild(card);
     if (sp.discovered) {
-      box.appendChild(el('p', 'cr-line cr-bh', tr('b_mine')));
+      box.appendChild(el('h4', 'cr-bh', tr('b_mine')));
       const mine = (sp.mine || []).map(m => data.creatures.find(c => c.uuid === m.uuid)).filter(Boolean);
       if (!mine.length) box.appendChild(el('p', 'mon-note muted', tr('b_none_mine')));
       for (const c of mine) box.appendChild(_creatureCard(c));
@@ -669,10 +716,10 @@ const DigCreatures = (() => {
     return box;
   }
   function _viewNav(b, view) {
-    const nav = el('div', 'cr-views');
+    const nav = el('div', 'cr-views cr-seg');   // #163 : contrôle segmenté léger (plus de 2e rangée de puces lourdes)
     nav.setAttribute('role', 'tablist');
     for (const [k, label] of [['mine', tr('v_mine', { n: num(data.creatures.length) })], ['bestiary', tr('v_bestiary', { d: num(b.discovered), t: num(b.total) })]]) {
-      const x = el('button', `mon-chip${view === k ? ' is-on' : ''}`, label);
+      const x = el('button', `cr-seg-btn${view === k ? ' is-on' : ''}`, label);
       x.type = 'button'; x.setAttribute('role', 'tab'); x.setAttribute('aria-selected', String(view === k));
       x.addEventListener('click', () => { bView = k; bDetail = null; _redraw(); });
       nav.appendChild(x);

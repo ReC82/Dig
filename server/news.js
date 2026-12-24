@@ -1172,6 +1172,47 @@ const SOON_IMAGE_DECISIONS = [
   { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];
 
+// Textes des annonces Bientôt déjà publiées (#163, GO du propriétaire du 24/12 : nom collectif « Diglings ») : une fois
+// (admin_config_decisions) ; seulement si l'annonce est encore publiée ET que son titre FR est resté celui d'origine
+// (jamais d'écrasement d'un texte retouché dans le panel). Aucune nouvelle annonce, aucune date.
+const SOON_TEXT_DECISIONS = [
+  { id: 'issue163-soon-text-diglings-exploration-2026-12-24', soonKey: 'exploration-creatures', ifTitleFr: 'Tes créatures partent explorer',
+    titles: { fr: 'Tes Diglings partent explorer', en: 'Your Diglings go exploring', nl: 'Je Diglings gaan op verkenning', es: 'Tus Diglings salen a explorar' },
+    summaries: { fr: 'Un Digling éclos pourra partir explorer les bois ou une vieille carrière et te rapporter des matériaux.',
+      en: 'A hatched Digling will be able to explore the woods or an old quarry and bring you back materials.',
+      nl: 'Een uitgekomen Digling kan het bos of een oude groeve verkennen en materialen voor je meebrengen.',
+      es: 'Un Digling nacido podrá explorar el bosque o una vieja cantera y traerte materiales.' } },
+];
+
+function applySoonTextDecisions(list = SOON_TEXT_DECISIONS) {
+  const c = conn();
+  const out = [];
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch { return out; }
+  for (const d of list) {
+    try {
+      const r = db.runTransaction(() => {
+        if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+        const row = c.prepare("SELECT id, titles, summaries FROM news_items WHERE auto_key = ? AND category = ? AND status = 'published'").get(SOON_KEY_PREFIX + d.soonKey, SOON);
+        let cur = null;
+        try { cur = row ? JSON.parse(row.titles) : null; } catch (_) { cur = null; }
+        const outcome = row && cur && cur.fr === d.ifTitleFr ? 'applied' : 'skipped';
+        if (outcome === 'applied') {
+          c.prepare("UPDATE news_items SET titles = ?, summaries = ?, updated_at = datetime('now') WHERE id = ?").run(JSON.stringify(d.titles), JSON.stringify(d.summaries), row.id);
+          _log(row.id, 'text', { decision: d.id });
+        }
+        c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+          .run(d.id, 'news_soon_text', row ? JSON.stringify({ titles: cur, summaries: row.summaries }) : null, JSON.stringify({ newsId: row?.id ?? null, titles: d.titles }), outcome);
+        return { id: d.id, outcome, newsId: row?.id ?? null };
+      });
+      if (r) { console.log(`[news] Décision ${r.id} : textes ${r.outcome === 'applied' ? `mis à jour sur l'annonce n° ${r.newsId}` : 'inchangés (annonce absente, archivée ou retouchée)'}`); out.push(r); }
+    } catch (err) {
+      console.warn(`[news] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+      out.push({ id: d.id, outcome: 'error', error: err.message });
+    }
+  }
+  return out;
+}
+
 function applySoonImageDecisions(list = SOON_IMAGE_DECISIONS) {
   const c = conn();
   const out = [];
@@ -1205,5 +1246,5 @@ module.exports = {
   _internal: { conn, fmt, parse, iso, J, _row, _public, _visible, _log, _texts, _line, _emoji, MAX },
   NewsError, LANGS, CATEGORIES, DEFAULTS, init, settings, updateSettings, validateConfigValue, normalizeInput,
   publicView, markSeen, getPrefs, setPrefs, listAdmin, getItem, createItem, updateItem, publishItem, unpublishItem,
-  archiveItem, deliverItem, startProposal, SOON, SOON_DECISIONS, SOON_KEY_PREFIX, SOON_KEY_RE, soonKeys, retireSoon, applySoonDecisions, SOON_IMAGE_DECISIONS, applySoonImageDecisions, getProposal, listProposals, discardProposal, sync, onSave, waitJob,
+  archiveItem, deliverItem, startProposal, SOON, SOON_DECISIONS, SOON_KEY_PREFIX, SOON_KEY_RE, soonKeys, retireSoon, applySoonDecisions, SOON_IMAGE_DECISIONS, applySoonImageDecisions, SOON_TEXT_DECISIONS, applySoonTextDecisions, getProposal, listProposals, discardProposal, sync, onSave, waitJob,
 };

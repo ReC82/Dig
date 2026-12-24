@@ -3822,7 +3822,7 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_EARLY_ACCESS_RETRO !== '0
 badgeAi.init();                  // propositions de badges assistées par IA (#38)
 tutorial.init();                 // tutoriel de première partie : état par compte, table en ajout seul (#79)
 news.init();                     // centre d'actualités : annonces, lu par compte, IA, faits joueurs (#50)
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_NEWS_DECISIONS !== '0') { news.applySoonDecisions(); news.applySoonImageDecisions(); }   // Bientôt (#121) + vignettes (19/12)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_NEWS_DECISIONS !== '0') { news.applySoonDecisions(); news.applySoonImageDecisions(); news.applySoonTextDecisions(); }   // Bientôt (#121) + vignettes (19/12)
 // GO public du propriétaire du 16/12/2026 (#126) : duels PvP ouverts à tous les inscrits, UNE fois (admin_config_decisions),
 // sans écraser un OFF ultérieur du panel ; annonce 🔜 Bientôt « Duels PvP » archivée (après les décisions Bientôt) ; pas en test
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PVP_DECISIONS !== '0') pvpDuels.applyOwnerDecisions();

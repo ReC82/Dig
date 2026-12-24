@@ -136,6 +136,7 @@ function _creStarter(d) {
   _creEl('cre-st-state').textContent = `Premier œuf : ${st.enabled ? 'ACTIF' : 'OFF'} (activation n° ${st.epoch}) · œufs attribués : ${ss.eggs ?? 0}`
     + ` · joueurs en cours de comptage : ${ss.players ?? 0} · numéros publics attribués : ${ss.publicCounter ?? 0}.`;
   _creStarterSim();
+  _creNaming(d.settings.naming);
   const tb = _creEl('cre-types'); tb.textContent = '';
   for (const t of d.types) tb.appendChild(_creTypeRow(t));
   const box = _creEl('cre-compat'); box.textContent = '';
@@ -186,6 +187,24 @@ function _creSpMeta(d, spId) {
   const sp = d.species.find(s => s.id === spId);
   _creOpts(_creEl('cre-sp-type'), [['', '— aucun —'], ...d.types.map(t => [t.id, `${t.icon || ''} ${t.names.fr || t.id}${t.status === 'hidden' ? ' (masqué)' : ''}`])], sp?.typeId || '');
   _creEl('cre-sp-best').value = sp?.bestiary || 'auto';
+}
+/** #163 — nom collectif (Digling / Diglings) : singulier et pluriel dans les 4 langues. */
+function _creNaming(nm) {
+  const box = _creEl('cre-nm-fields');
+  if (!box || !nm) return;
+  box.textContent = '';
+  for (const g of ['singular', 'plural']) for (const l of ['fr', 'en', 'nl', 'es']) {
+    const lab = document.createElement('label');
+    lab.append(`${g === 'singular' ? 'Singulier' : 'Pluriel'} ${l.toUpperCase()}`, document.createElement('br'));
+    const i = document.createElement('input');
+    i.type = 'text'; i.maxLength = 24; i.style.width = '8em'; i.id = `cre-nm-${g}-${l}`; i.value = nm[g]?.[l] || '';
+    lab.appendChild(i); box.appendChild(lab);
+  }
+}
+function creaturesAdminNamingSave() {
+  const naming = { singular: {}, plural: {} };
+  for (const g of ['singular', 'plural']) for (const l of ['fr', 'en', 'nl', 'es']) naming[g][l] = _creEl(`cre-nm-${g}-${l}`)?.value ?? '';
+  return _creSend('PUT', '/api/admin/creatures/settings', { naming }, 'Nom collectif enregistré.');
 }
 function creaturesAdminStarterSave() {
   const n = id => Number(_creEl(id).value);
@@ -394,6 +413,7 @@ if (_creEl('cre-card')) {
   _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) { _creVisuals(_cre, _creEl('cre-sp-sel').value); _creSpMeta(_cre, _creEl('cre-sp-sel').value); } });
   // #163 — premier œuf, types, compatibilité, type et bestiaire de l'espèce
   _creEl('cre-st-save').addEventListener('click', creaturesAdminStarterSave);
+  _creEl('cre-nm-save')?.addEventListener('click', creaturesAdminNamingSave);
   for (const id of ['cre-st-base', 'cre-st-step', 'cre-st-g']) _creEl(id).addEventListener('input', _creStarterSim);
   _creEl('cre-compat-save').addEventListener('click', creaturesAdminCompatSave);
   _creEl('cre-sp-meta').addEventListener('click', creaturesAdminSpMetaSave);

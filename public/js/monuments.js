@@ -208,6 +208,7 @@ const DigMonuments = (() => {
       b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(tab === k));
       b.addEventListener('click', () => { tab = k; pending = null; detail = null; _scrollMem = null; if (_cr()) _cr().clearFlash(); _draw(); });
       nav.appendChild(b);
+      if (tab === k && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, b.offsetLeft - nav.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2); });   // #163 : onglet actif visible
     }
     return nav;
   }

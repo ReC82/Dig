@@ -1207,7 +1207,7 @@ const I18n = (() => {
         egg_title: "Œuf de parrainage",
         egg_progress: "{q} / {g} amis à {d} m",
         egg_done: "Œuf reçu ! Retrouve-le dans Collection → 🎒 Inventaire → 🥚 Objets spéciaux.",
-        egg_rules: "Quand {g} amis différents, inscrits avec ton lien, atteignent {d} m vérifiés par le serveur (dont au moins {m} blocs minés à la main), tu reçois un œuf de créature unique, une seule fois. Une fois atteints, les {d} m restent comptés même après la fin de la saison. Les comptes révoqués ou bloqués ne comptent pas.",
+        egg_rules: "Quand {g} amis différents, inscrits avec ton lien, atteignent {d} m vérifiés par le serveur (dont au moins {m} blocs minés à la main), tu reçois un œuf de {DIGLING} unique, une seule fois. Une fois atteints, les {d} m restent comptés même après la fin de la saison. Les comptes révoqués ou bloqués ne comptent pas.",
         title: "Inviter des amis",
         intro: "Partage ton lien personnel avec tes amis (SMS, WhatsApp, Discord…). Chaque ami qui crée un compte depuis ce lien est rattaché au tien.",
         reward_rule: "+{n} fragment par ami qui s'inscrit et commence à jouer ({blocks} blocs minés à la main, vérifiés par le serveur).",
@@ -2878,7 +2878,7 @@ const I18n = (() => {
         egg_title: "Referral egg",
         egg_progress: "{q} / {g} friends at {d} m",
         egg_done: "Egg received! Find it in Collection → 🎒 Inventory → 🥚 Special items.",
-        egg_rules: "When {g} different friends who signed up with your link reach {d} m checked by the server (including at least {m} blocks mined by hand), you get a unique creature egg, only once. Once reached, the {d} m stay counted even after the season ends. Revoked or blocked accounts don't count.",
+        egg_rules: "When {g} different friends who signed up with your link reach {d} m checked by the server (including at least {m} blocks mined by hand), you get a unique {DIGLING} egg, only once. Once reached, the {d} m stay counted even after the season ends. Revoked or blocked accounts don't count.",
         title: "Invite friends",
         intro: "Share your personal link with friends (SMS, WhatsApp, Discord…). Every friend who creates an account from this link is attached to yours.",
         reward_rule: "+{n} fragment per friend who signs up and starts playing ({blocks} blocks mined by hand, checked by the server).",
@@ -4549,7 +4549,7 @@ const I18n = (() => {
         egg_title: "Peterschapsei",
         egg_progress: "{q} / {g} vrienden op {d} m",
         egg_done: "Ei ontvangen! Je vindt het in Collectie → 🎒 Inventaris → 🥚 Speciale voorwerpen.",
-        egg_rules: "Wanneer {g} verschillende vrienden die zich met jouw link registreerden {d} m bereiken, gecontroleerd door de server (waarvan minstens {m} blokken met de hand gemijnd), krijg je één keer een uniek wezensei. Eenmaal bereikt blijven de {d} m meetellen, ook na het einde van het seizoen. Ingetrokken of geblokkeerde accounts tellen niet mee.",
+        egg_rules: "Wanneer {g} verschillende vrienden die zich met jouw link registreerden {d} m bereiken, gecontroleerd door de server (waarvan minstens {m} blokken met de hand gemijnd), krijg je één keer een uniek {DIGLING}-ei. Eenmaal bereikt blijven de {d} m meetellen, ook na het einde van het seizoen. Ingetrokken of geblokkeerde accounts tellen niet mee.",
         title: "Vrienden uitnodigen",
         intro: "Deel je persoonlijke link met je vrienden (sms, WhatsApp, Discord…). Elke vriend die via deze link een account aanmaakt, wordt aan jouw account gekoppeld.",
         reward_rule: "+{n} fragment per vriend die zich registreert en begint te spelen ({blocks} blokken met de hand gemijnd, gecontroleerd door de server).",
@@ -6220,7 +6220,7 @@ const I18n = (() => {
         egg_title: "Huevo de padrino",
         egg_progress: "{q} / {g} amigos a {d} m",
         egg_done: "¡Huevo recibido! Encuéntralo en Colección → 🎒 Inventario → 🥚 Objetos especiales.",
-        egg_rules: "Cuando {g} amigos distintos que se registraron con tu enlace alcanzan {d} m comprobados por el servidor (con al menos {m} bloques minados a mano), recibes un huevo de criatura único, una sola vez. Una vez alcanzados, los {d} m siguen contando aunque termine la temporada. Las cuentas revocadas o bloqueadas no cuentan.",
+        egg_rules: "Cuando {g} amigos distintos que se registraron con tu enlace alcanzan {d} m comprobados por el servidor (con al menos {m} bloques minados a mano), recibes un huevo de {DIGLING} único, una sola vez. Una vez alcanzados, los {d} m siguen contando aunque termine la temporada. Las cuentas revocadas o bloqueadas no cuentan.",
         title: "Invitar a amigos",
         intro: "Comparte tu enlace personal con tus amigos (SMS, WhatsApp, Discord…). Cada amigo que cree una cuenta desde este enlace queda vinculado a la tuya.",
         reward_rule: "+{n} fragmento por cada amigo que se registre y empiece a jugar ({blocks} bloques minados a mano, verificados por el servidor).",
@@ -6847,7 +6847,9 @@ const I18n = (() => {
     if (str == null || (typeof str === 'object' && typeof str.other !== 'string')) { str = _resolve(key, 'fr'); lang = 'fr'; }
     if (str && typeof str === 'object' && typeof str.other === 'string') str = _plural(str, params, lang);
     if (typeof str !== 'string') return key;
-    return str.replace(/\{(\w+)\}/g, (_, k) => (k in params ? params[k] : `{${k}}`));
+    // #163 : {DIGLING} / {DIGLINGS} = nom collectif des créatures (naming.js, réglable au panel)
+    return str.replace(/\{(\w+)\}/g, (_, k) => (k in params ? params[k]
+      : (k === 'DIGLING' || k === 'DIGLINGS') && typeof DigNaming !== 'undefined' ? DigNaming.apply(`{${k}}`, lang) : `{${k}}`));
   }
 
   /** Remplit tous les éléments [data-i18n], [data-i18n-aria], [data-i18n-placeholder]. */

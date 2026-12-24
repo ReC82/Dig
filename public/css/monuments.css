@@ -135,3 +135,8 @@
 .inv-sell-li .mon-form .btn-primary { border-color: #eab308; background: rgba(234, 179, 8, 0.22); color: #fef3c7; }
 .mon-form .btn:hover:not(:disabled), .mon-form .btn:focus-visible { filter: brightness(1.15); }
 .mon-form .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* #163 (recette du 24/12) — onglets de l'inventaire allégés : une seule ligne, défilement horizontal discret si besoin
+   (5 onglets avec Objets spéciaux et Diglings), au lieu de tuiles hautes sur deux lignes coupées à droite */
+#inventory-panel .mon-tabs { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#inventory-panel .mon-tabs::-webkit-scrollbar { display: none; }
+#inventory-panel .mon-tabs .mon-tab { flex: 1 0 auto; white-space: nowrap; min-height: 36px; padding: 4px 10px; border-radius: 999px; }

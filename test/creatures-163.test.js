@@ -138,7 +138,9 @@ test('premier œuf : comptes existants sans attribution automatique, blocs manue
   // Une seule fois par compte
   assert.strictEqual(save(u, 6200, 6200, { rand: always }), null);
   assert.strictEqual(db.getDb().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE channel = 'starter' AND owner_id = ?").get(u).n, 1);
-  assert.deepStrictEqual(creatures.starterProgress(u), { live: true, found: true, blocks: 150, guarantee: 150 });
+  const sp = creatures.starterProgress(u);
+  assert.deepStrictEqual([sp.live, sp.found, sp.blocks, sp.guarantee], [true, true, 150, 150]);
+  assert.ok(sp.eggImage === null || /^\//.test(sp.eggImage), 'visuel publié de l\'œuf (ou rien), jamais l\'espèce');
   // Vue joueur : œuf réel conservé, édition sans plafond affiché, incubation publique fermée
   const v = creatures.playerView(u);
   const egg = v.eggs.find(e => e.uuid === f.uuid);
@@ -167,6 +169,42 @@ test('premier œuf : tirage chanceux avant la garantie, invité et retenue anti-
   creatures.updateSettings({ starter: { enabled: true } });
   save(w, 210, 210);                                          // nouvelle activation : nouveau point de départ
   assert.strictEqual(creatures.starterProgress(w).blocks, 0);
+});
+
+test('premier œuf (recette du 24/12) : coup sur un bloc non fini, bombes et charges ne comptent ni ne tirent ; gagnant avant 150', () => {
+  const u = newUser();
+  save(u, 100, 40);                                          // point de départ
+  // Coups sur un bloc encore debout : aucun bloc validé ni fini à la main → aucun tirage, même avec un tirage gagnant
+  assert.strictEqual(save(u, 100, 40, { rand: always }), null);
+  // Bombes / charges à minerai (#146) : le client n'incrémente ni manualBlocks ni handFinalBlocks ; si seul le compteur
+  // « à la main » restait immobile (Auto-Dig, bombe), rien n'est compté
+  assert.strictEqual(save(u, 105, 40, { rand: always }), null);
+  assert.strictEqual(creatures.starterProgress(u).blocks, 0);
+  // Les blocs manuels validés finis à la main comptent : premier bloc éligible, tirage gagnant → œuf au bloc 1
+  const f = save(u, 106, 41, { rand: always });
+  assert.ok(f && f.starter, 'œuf gagné bien avant la garantie');
+  assert.strictEqual(JSON.parse(db.getDb().prepare('SELECT provenance FROM creature_eggs WHERE uuid = ?').get(f.uuid).provenance).blocks, 1);
+  // Fenêtre de découverte : l'œuf n'est pas « vu » tant que le joueur n'a pas fermé la fenêtre (seen_at NULL)
+  assert.strictEqual(creatures.playerView(u).eggs.find(e => e.uuid === f.uuid).seen, false);
+  assert.strictEqual(creatures.markSeen(u, { eggUuid: f.uuid }).changed, true);
+  assert.strictEqual(creatures.markSeen(u, { eggUuid: f.uuid }).changed, false, 'acquittement idempotent');
+  assert.strictEqual(creatures.playerView(u).eggs.find(e => e.uuid === f.uuid).seen, true);
+});
+
+test('nom collectif « Digling / Diglings » : défaut, vue joueur, réglage du panel validé (4 langues), sans toucher aux espèces', () => {
+  const nm = creatures.settings().naming;
+  assert.deepStrictEqual([nm.singular.fr, nm.plural.fr, nm.singular.es, nm.plural.nl], ['Digling', 'Diglings', 'Digling', 'Diglings']);
+  const u = newUser();
+  assert.deepStrictEqual(creatures.playerView(u).naming, nm);
+  const species = JSON.stringify(creatures.species().map(s => [s.id, s.names]));
+  creatures.updateSettings({ naming: { plural: { en: 'Diglets' } } });
+  assert.strictEqual(creatures.settings().naming.plural.en, 'Diglets');
+  assert.strictEqual(creatures.settings().naming.plural.fr, 'Diglings', 'autres langues inchangées');
+  err(() => creatures.updateSettings({ naming: { singular: { fr: '' } } }), 'bad_naming');
+  err(() => creatures.updateSettings({ naming: { singular: { fr: '<b>x</b>' } } }), 'bad_naming');
+  err(() => creatures.updateSettings({ naming: { singular: { fr: 'x'.repeat(30) } } }), 'bad_naming');
+  creatures.updateSettings({ naming: { plural: { en: 'Diglings' } } });
+  assert.strictEqual(JSON.stringify(creatures.species().map(s => [s.id, s.names])), species, 'espèces et identifiants intacts');
 });
 
 test('réglages du premier œuf bornés ; types ajoutés et validés ; espèce typée', () => {

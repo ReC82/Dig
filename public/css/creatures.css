@@ -170,10 +170,41 @@
 .crx .btn:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.4); }
 
 /* ── #163 : bestiaire (silhouettes, types), collection personnelle, premier œuf — mobile d'abord (320 px : 3 colonnes) ── */
-.cr-starter { color: #b8e6a0; }
 .cr-views { display: flex; gap: 6px; flex-wrap: wrap; }
-.cr-views .mon-chip { min-height: 40px; }
-.cr-views .mon-chip.is-on { background: rgba(255, 207, 122, 0.2); border-color: #ffcf7a; color: #ffe3a3; }
+/* #163 (recette du 24/12) — Mes Diglings / Bestiaire : contrôle segmenté léger sous les onglets de l'inventaire */
+.cr-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.cr-seg-btn { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted, #b8b8c8); font: inherit; font-size: 0.88rem;
+  font-weight: 700; cursor: pointer; padding: 6px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-seg-btn.is-on { background: rgba(255, 207, 122, 0.18); color: #ffe3a3; box-shadow: inset 0 0 0 1px rgba(255, 207, 122, 0.55); }
+.cr-seg-btn:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 1px; }
+/* Carte du premier œuf : visuel, compteur, barre, aide repliée */
+.cr-starter-card { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(95, 160, 70, 0.22), rgba(40, 60, 35, 0.35)); border: 1px solid rgba(150, 220, 120, 0.45); }
+.cr-starter-card .cr-st-egg { width: 54px; height: 68px; animation: cr-st-breathe 3.2s ease-in-out infinite; }
+.cr-starter-card .cr-egg:not(.has-img) { background: radial-gradient(circle at 35% 30%, #d9f2b8, #7fae55 60%, #4d7a33); }
+.cr-st-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cr-st-head { display: flex; gap: 6px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.cr-st-head strong { color: #d6f5c2; font-size: 0.98rem; }
+.cr-st-gift { font-size: 0.7rem; font-weight: 700; color: #b8e6a0; padding: 1px 7px; border-radius: 999px; background: rgba(150, 220, 120, 0.16); white-space: nowrap; }
+.cr-st-count { font-size: 1.05rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.cr-st-bar > span { background: linear-gradient(90deg, #6fbf4a, #c9f59a); }
+@keyframes cr-st-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .cr-starter-card .cr-st-egg { animation: none; } }
+/* Aide repliée ⓘ (règles, premier œuf) */
+.cr-fold { font-size: 0.8rem; color: var(--muted, #b8b8c8); }
+.cr-fold > summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 600; list-style: none; }
+.cr-fold > summary::-webkit-details-marker { display: none; }
+.cr-fold > p { margin: 2px 0 4px; line-height: 1.45; }
+.cr-st-help > summary { min-height: 28px; color: #b8e6a0; }
+/* Bestiaire : compteur, note de recette, tuiles plus lisibles, fiche et retour */
+.cr-bwrap { display: flex; flex-direction: column; gap: 8px; }
+.cr-bcount { margin: 0; font-size: 0.85rem; font-weight: 700; color: #ffe3a3; }
+.cr-bnote { margin: 0; font-size: 0.75rem; color: var(--muted, #b8b8c8); }
+.cr-bback { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 6px 12px 6px 8px; border-radius: 999px;
+  border: 1px solid rgba(255, 207, 122, 0.45); background: rgba(255, 207, 122, 0.1); color: #ffe3a3; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.cr-bback:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
+.cr-bdesc.is-secret { font-style: italic; color: #c9cee0; }
+h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: #ffcf7a; }
 .cr-type { align-self: flex-start; margin-top: 3px; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;
   background: color-mix(in srgb, var(--cr-type, #888) 22%, transparent); border: 1px solid color-mix(in srgb, var(--cr-type, #888) 60%, transparent); }
 .cr-bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
@@ -213,3 +244,16 @@
 .cri-close { min-height: 48px; width: 100%; }
 @keyframes cri-cta { 0%, 100% { box-shadow: 0 3px 0 #8a4f0c, 0 0 0 0 rgba(255, 207, 122, 0.55); } 50% { box-shadow: 0 3px 0 #8a4f0c, 0 0 0 8px rgba(255, 207, 122, 0); } }
 @media (prefers-reduced-motion: reduce) { .cri-hatch, .cr-hatch { animation: none !important; } }
+/* #163 (recette du 24/12) — cartes mystère du bestiaire harmonisées : même gabarit, silhouette plus lisible, espace mieux utilisé */
+.cr-bgrid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+.cr-btile { gap: 4px; padding: 10px 6px 8px; min-height: 132px; justify-content: flex-start;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rar) 14%, transparent), rgba(255, 255, 255, 0.03) 70%); }
+.cr-btile:not(.is-found) .cr-bname { letter-spacing: 0.18em; color: #c9cee0; }
+.cr-btile .cr-bart { width: 72px; height: 72px; }
+.cr-btile .cr-bart.is-unknown { background: radial-gradient(circle at 50% 42%, rgba(200, 210, 240, 0.22), rgba(20, 24, 36, 0.5) 72%); border-radius: 50%; }
+.cr-bart.is-unknown img { filter: brightness(1.25) drop-shadow(0 0 1px rgba(220, 230, 255, 0.85)) drop-shadow(0 0 8px rgba(160, 180, 230, 0.35)); }
+.cr-bmeta { opacity: 1; font-weight: 600; }
+.cr-bsheet .cr-head { align-items: center; }
+.cr-bsrc li { margin: 2px 0; line-height: 1.4; }
+@media (min-width: 720px) { .cr-bgrid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); } .cr-btile .cr-bart { width: 84px; height: 84px; } }
+@media (max-width: 360px) { .cr-seg-btn { font-size: 0.76rem; padding: 6px 3px; } }
