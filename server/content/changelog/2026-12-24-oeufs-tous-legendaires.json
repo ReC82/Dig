@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-24-oeufs-tous-legendaires",
+  "ticket": 153,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "link": "collection",
+  "image": "/assets/news/v1/oeuf-lithor-256.webp",
+  "audience": "registered",
+  "titles": {
+    "fr": "Œufs fossilisés : tous les blocs légendaires comptent",
+    "en": "Fossil eggs: every legendary block counts",
+    "nl": "Fossiele eieren: elk legendarisch blok telt",
+    "es": "Huevos fósiles: todos los bloques legendarios cuentan"
+  },
+  "summaries": {
+    "fr": "L'œuf de l'Édition fondatrice ne se cache plus seulement dans le diamant : sous 250 m, chaque bloc légendaire cassé à la main (émeraude, diamant, fer météorique, cristal ancien) te donne sa chance. Toujours 1 œuf par joueur ; Auto-Dig, bombes et runes ne comptent pas.",
+    "en": "The Founding Edition egg no longer hides only in diamonds: below 250 m, every legendary block broken by hand (emerald, diamond, meteoric iron, ancient crystal) gives you a chance. Still 1 egg per player; Auto-Dig, bombs and runes never count.",
+    "nl": "Het ei van de Stichtingseditie zit niet meer alleen in diamant: onder 250 m geeft elk met de hand gebroken legendarisch blok (smaragd, diamant, meteorietijzer, oeroud kristal) je een kans. Nog steeds 1 ei per speler; Auto-Dig, bommen en runen tellen niet.",
+    "es": "El huevo de la Edición fundadora ya no está solo en el diamante: bajo 250 m, cada bloque legendario roto a mano (esmeralda, diamante, hierro meteórico, cristal antiguo) te da una oportunidad. Sigue 1 huevo por jugador; Auto-Dig, bombas y runas no cuentan."
+  }
+}

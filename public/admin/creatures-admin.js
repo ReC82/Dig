@@ -21,7 +21,7 @@ async function creaturesAdminLoad({ force = false } = {}) {
 function _creInfo(d) {
   const st = d.stats, dr = d.settings.drop;
   _creEl('cre-status').textContent = `Drapeau « creatures » : ${String(d.feature).toUpperCase()}${d.privateIds.length ? ` (privé : ${d.privateIds.map(i => `#${i}`).join(', ')})` : ''}`
-    + ` · drop réel : ${dr.enabled ? `ACTIVÉ (${dr.chancePerMillion} / million${dr.materialId ? ` par bloc de ${dr.materialId}` : ''}, édition ${dr.editionId}, ${dr.audience === 'preview' ? 'comptes du drapeau' : 'tous les inscrits'})` : 'OFF'}`
+    + ` · drop réel : ${dr.enabled ? `ACTIVÉ (${dr.chancePerMillion} / million${dr.materialId || dr.materialRarity ? ` par bloc de ${[dr.materialId, dr.materialRarity ? `tout « ${dr.materialRarity} »` : null].filter(Boolean).join(' + ')}${d.dropMaterials ? ` = ${d.dropMaterials.join(', ')}` : ''}` : ''}, édition ${dr.editionId}, ${dr.audience === 'preview' ? 'comptes du drapeau' : 'tous les inscrits'})` : 'OFF'}`
     + ` · œufs réels : ${st.realEggs} (en incubation : ${st.realIncubating}) · créatures réelles : ${st.realCreatures}`
     + ` · bac à sable : ${st.sandboxEggs} œuf(s), ${st.sandboxCreatures} créature(s)`
     + `${d.settings.updatedBy ? ` · réglages modifiés par ${d.settings.updatedBy} (${d.settings.updatedAt} UTC)` : ''}.`;
@@ -103,6 +103,7 @@ function renderCreaturesAdmin(d) {
   _creEl('cre-chance').value = dr.chancePerMillion;
   _creEl('cre-maxpp').value = dr.maxPerPlayerPerEdition;
   _creOpts(_creEl('cre-drop-mat'), [['', 'tous les blocs éligibles'], ...d.materials.map(m => [m.id, `${m.name} (${m.id})`])], dr.materialId || '');
+  _creOpts(_creEl('cre-drop-rar'), [['', 'aucune'], ...(d.rarities || []).map(r => [r, r])], dr.materialRarity || '');
   const eds = d.editions.map(e => [e.id, `${e.names.fr || e.id} (${e.status}, ${e.issued}/${e.cap})`]);
   _creOpts(_creEl('cre-drop-ed'), eds, dr.editionId);
   _creOpts(_creEl('cre-test-ed'), eds, dr.editionId);
@@ -350,7 +351,7 @@ function creaturesAdminSaveIncubation() {
 }
 function creaturesAdminSaveDrop() {
   return _creSend('PUT', '/api/admin/creatures/settings', { drop: { enabled: _creEl('cre-drop-on').checked, chancePerMillion: Number(_creEl('cre-chance').value),
-    maxPerPlayerPerEdition: Number(_creEl('cre-maxpp').value), editionId: _creEl('cre-drop-ed').value, audience: _creEl('cre-drop-aud').value, materialId: _creEl('cre-drop-mat').value || null }, go: _creEl('cre-go').value.trim(), note: _creEl('cre-note').value }, 'Drop enregistré.');
+    maxPerPlayerPerEdition: Number(_creEl('cre-maxpp').value), editionId: _creEl('cre-drop-ed').value, audience: _creEl('cre-drop-aud').value, materialId: _creEl('cre-drop-mat').value || null, materialRarity: _creEl('cre-drop-rar').value || null }, go: _creEl('cre-go').value.trim(), note: _creEl('cre-note').value }, 'Drop enregistré.');
 }
 function creaturesAdminSaveEdition(tr, id) {
   const key = id || tr.querySelector('.cre-ed-id').value.trim();
