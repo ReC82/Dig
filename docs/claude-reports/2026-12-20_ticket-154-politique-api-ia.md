@@ -360,3 +360,9 @@ lors de l'intervention #101/#139 ; vérifier l'*Auto recharge* OpenAI.
 ### Reste à faire
 
 Alignement de la consigne DIGORCH externe (procédure #101, propriétaire). Rattrapage graphique : #167.
+
+### Nettoyage fin de ticket (24/12)
+
+**Nettoyage fin de ticket #154** : 3 élément(s) supprimé(s) (360.3 Mo) · libre 23.52 Go → 23.87 Go · conservés 0 · échecs 0
+(dossier de session, worktree de release `release-2222f31`, worktree du ticket ; branche conservée). Commentaire GitHub :
+https://github.com/ReC82/Dig/issues/154#issuecomment-8041762236
