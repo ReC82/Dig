@@ -2,6 +2,9 @@
 
 Lien : https://github.com/ReC82/Dig/issues/101
 
+> **24/12/2026, 17 h 45** : `check` corrigé après l'échec réel de l'opérateur à 16 h 04 (droits du dossier
+> temporaire) — voir la section « Mise à jour du 24/12/2026 (soir) » en fin de rapport.
+>
 > **24/12/2026** : procédure unique #101 + #139 + #154 prête et testée hors ligne. Voir la dernière section et
 > `docs/claude-reports/ticket-101/2026-12-24/README.md`. Il manque seulement une exécution par un opérateur.
 
@@ -480,3 +483,84 @@ Aucune décision métier. Il manque seulement l'exécution, par un opérateur, d
 Classement : Après lancement (outillage interne). Changelog joueur : aucun (outillage DIGORCH, rien de visible en
 jeu). Bientôt : aucune annonce (pas une fonctionnalité de jeu). API IA : aucun appel. Recette UX : sans objet.
 #105 et #139 restent bloqués tant que l'installation n'a pas eu lieu.
+
+## Mise à jour du 24/12/2026 (soir) — `check` corrigé après la recette opérateur de 16 h 04
+
+**Ticket** : #101 — https://github.com/ReC82/Dig/issues/101 (commentaire du propriétaire du 24/12 à 16 h 06).
+
+### État réel
+
+**Intégré dans `develop` (0ecbe23), rien installé.** Le correctif concerne uniquement l'installateur
+(`docs/` et CI), pas le jeu : aucun déploiement du jeu nécessaire, version servie inchangée. L'installation
+reste une action de l'opérateur hors session Claude (autorisation du 06/12 acquise, non redemandée).
+
+### Cause (confirmée)
+
+`check`/`install` préparaient le code dans `$W` (`mktemp -d` en root), faisaient `chmod -R a+rX "$W"` puis
+lançaient les tests en `ubuntu` avec `TMPDIR="$W"`. `ubuntu` pouvait lire mais pas écrire : `mktemp` refusé
+(« Permission denied »), et l'import de `lqorch.py` doit aussi écrire `__pycache__` à côté du code. Le banc hors
+ligne (`TEST_MODE=1`) tournait sous un seul UID et ne pouvait pas le voir.
+
+### Correctif (`docs/claude-reports/ticket-101/2026-12-24/`)
+
+- **Préparation root privée** `/tmp/dig-session-101-install-…` : root, **700**, jamais rendue lisible (plus de
+  `chmod a+rX`) ; exactement les 3 fichiers, en 600 ; compilation de contrôle **sans écriture** ;
+  `check_stage` vérifie propriétaire, mode, contenu exact et empreintes finales **après la préparation, après les
+  tests et juste avant l'écriture** (étape 6, fichier par fichier).
+- **Zone de test séparée** `/tmp/dig-session-101-tests-…` : créée et remplie par root avec des **copies**, puis
+  `chown -R -P ubuntu:ubuntu` (aucun lien ne peut être suivi), **700/600**, `TMPDIR` = `zone/tmp`, dossier
+  courant dans la zone. Jamais utilisée pour l'installation ; supprimée après les tests et dans le piège EXIT.
+- `run-code-tests.sh` : garde explicite « Zone de test non inscriptible par <utilisateur> » au lieu d'un `mktemp`
+  cryptique. Tests eux-mêmes inchangés (aucun contournement).
+- Retour arrière, sauvegarde, attente, redémarrage unique, labels, revue : **inchangés**.
+- Aucun `chmod 777`, aucun fichier lisible par les autres (`find -perm /077` vide contrôlé).
+
+Empreintes git : `digorch-install.sh` `c8c1c2a4`, `run-code-tests.sh` `80e10a23`, `test-install-uid.sh` `99338071`.
+
+### Tests
+
+- **Régression UID distincts réels** `test-install-uid.sh` (nouveau, fichiers fictifs, ni `/opt`, ni service, ni
+  secret) — job CI « DIGORCH #101 — installateur, UID distincts » (root → utilisateur système jetable
+  `digtest101`) : **20 OK, 0 échec** (run https://github.com/ReC82/Dig/actions/runs/51626195713). Il reproduit
+  l'ancien modèle (`mktemp` refusé) et prouve : l'utilisateur de test ne lit ni n'écrit la préparation ; un tiers
+  (`nobody`) ne lit rien ; mktemp, `__pycache__`, import et `instance.env` fonctionnent dans la zone ; préparation
+  intacte après les tests ; altération, mode 755 ou entrée en trop refusés ; nettoyage complet.
+- Même script sans root (session) : 14 OK, 5 non applicables (ceux qui exigent deux UID).
+- Banc complet `test-install.sh` (faux `/opt`, `systemctl`, `digorch`, `gh`) : **50 OK, 0 échec** (41 avant) —
+  `check` réel sur copie des 3 fichiers en service : 3/3 séries (44 #101 + 8 #23 + 20 combinés) ; nouveaux cas :
+  annonce des deux dossiers 700, nettoyage des deux dossiers (succès, pannes, interruptions), préparation altérée
+  pendant l'attente → rien écrit et mode remis, `TMPDIR` invalide → refus propre.
+- Aucune commande `sudo`, rien lancé sur `/opt`, systemd ou le service depuis la session.
+
+### Re-test opérateur (Session Manager / SSH, hors session Claude)
+
+```
+sudo -iu ubuntu git -C /home/ubuntu/dig-worktrees/develop pull --ff-only
+S=/home/ubuntu/dig-worktrees/develop/docs/claude-reports/ticket-101/2026-12-24/digorch-install.sh
+sudo bash "$S" check
+```
+
+Attendu : les 3 empreintes « d'origine », puis
+`préparation root privée : /tmp/dig-session-101-install-… (700, root) ; zone de test : /tmp/dig-session-101-tests-… (700, ubuntu)`,
+`Tests de code : 3/3 séries réussies.` et **« Prêt »**. **Seulement dans ce cas** :
+
+```
+sudo systemd-run --unit=digorch-install-101 --collect bash "$S" install
+journalctl -fu digorch-install-101
+```
+
+Sinon : ne rien lancer, copier la sortie dans le ticket. Après l'installation : relire le plan affiché puis
+`digorch relabel <plan> --apply`.
+
+### Classement
+
+Bloquant MVP public : non (outillage du superviseur). P0 pour la fiabilité des statuts et e-mails.
+
+### Décisions demandées
+
+Aucune décision utilisateur nécessaire — seulement l'exécution opérateur ci-dessus.
+
+### Reste à faire
+
+Exécution `check` puis `install` par l'opérateur ; ensuite recette DIGORCH (un e-mail « Travail démarré » puis un
+e-mail de fin par lot ; `backlog:concept` → SUSPENDED).
