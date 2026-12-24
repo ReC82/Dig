@@ -115,6 +115,7 @@ const publicProfile = require('./publicProfile');
 const badgeAi = require('./badgeAi');
 const news    = require('./news');
 const whatsNew = require('./whatsNew');
+const discovery = require('./discovery');
 const tutorial = require('./tutorial');
 const monthlyEvents = require('./monthlyEvents');
 const rewardPoints = require('./rewardPoints');
@@ -2679,6 +2680,25 @@ app.post('/api/news/recap-shown', limit.news, requireUser, newsRoute('POST /api/
 app.get('/api/news/changes', limit.news, newsRoute('GET /api/news/changes', req => whatsNew.history(req.session.userId || null, {
   offset: intParam(req.query.offset, { def: 0, min: 0, max: 10000 }), limit: intParam(req.query.limit, { def: 20, min: 1, max: 50 }),
   kind: String(req.query.kind || '') || null })));
+
+// Points « nouveau » sur les fonctionnalités jamais consultées (#164) : état serveur par compte, multi-appareils.
+function discoverRoute(label, fn) {
+  return (req, res) => {
+    try { res.setHeader('Cache-Control', 'no-store'); res.json(fn(req)); }
+    catch (err) {
+      if (err instanceof discovery.DiscoveryError) return res.status(err.status).json({ error: err.message });
+      console.error(`[${label}]`, err); res.status(500).json({ error: 'Erreur serveur.' });
+    }
+  };
+}
+app.get('/api/discover', limit.news, discoverRoute('GET /api/discover', req => discovery.playerView(req.session.userId || null)));
+app.post('/api/discover/seen', limit.news, requireUser, discoverRoute('POST /api/discover/seen', req => discovery.markSeen(req.session.userId, req.body?.keys)));
+app.get('/api/admin/discover', requireAdmin, discoverRoute('GET /api/admin/discover', () => discovery.adminView()));
+app.put('/api/admin/discover', requireAdmin, discoverRoute('PUT /api/admin/discover', req => {
+  const out = discovery.updateSettings(req.body ?? {});
+  try { require('./news')._internal._log(null, 'discover_settings', out); } catch (_) { /* journal facultatif */ }
+  return { settings: out, ...discovery.adminView() };
+}));
 
 // Tutoriel de première partie (#79) : état par compte (jamais commencé / en cours / terminé / passé).
 app.get('/api/me/tutorial', limit.tutorial, requireUser, (req, res) => {

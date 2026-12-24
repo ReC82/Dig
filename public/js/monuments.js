@@ -206,6 +206,7 @@ const DigMonuments = (() => {
     for (const [k, label] of _tabList()) {
       const b = el('button', 'mon-tab', label);
       b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(tab === k));
+      b.dataset.discNode = `inv:${k}`;   // point « nouveau » (#164)
       b.addEventListener('click', () => { tab = k; pending = null; detail = null; _scrollMem = null; if (_cr()) _cr().clearFlash(); _draw(); });
       nav.appendChild(b);
       if (tab === k && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, b.offsetLeft - nav.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2); });   // #163 : onglet actif visible
@@ -652,6 +653,11 @@ const DigMonuments = (() => {
     }
     if (keepFocus && keepFocus.includes('mon-qty-input')) { const i = host.querySelector('.mon-qty-input'); if (i) i.focus(); }
     if (keepFocus && keepFocus.includes('inv-sell')) { const i = host.querySelector('.inv-sell-qty') || host.querySelector('.inv-sell[aria-expanded="true"]'); if (i) i.focus(); }
+    // #164 : onglet réellement affiché au joueur (jamais l'aperçu admin ni le bac à sable) → consulté ; points reposés
+    if (typeof DigDiscover !== 'undefined') {
+      if (!data.sandbox && !host.closest('.previews-feature') && host.getClientRects().length) DigDiscover.visit(`inv:${tab}`);
+      DigDiscover.render();
+    }
   }
 
   async function load() {

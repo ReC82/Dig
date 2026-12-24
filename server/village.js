@@ -856,6 +856,11 @@ function _effectiveStatus(t, userId) {
   try { ok = !!gate(userId); } catch (_) { ok = false; }
   return ok ? 'active' : 'soon';
 }
+/** Bâtiment constructible pour de vrai par ce compte (statut effectif « active ») — points « nouveau » (#164). */
+function buildingActive(typeId, userId) {
+  const t = _type(typeId);
+  return !!t && _effectiveStatus(t, userId) === 'active';
+}
 
 /** Village réel seulement si inventaire ET village sont publics pour ce compte ; sinon bac à sable (stock de TEST). */
 function access(userId) {
@@ -1311,5 +1316,5 @@ module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe,
   init, applyOwnerDecisions, registerKindGate, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
-  buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
+  buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
 };

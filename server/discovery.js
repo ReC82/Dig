@@ -1,0 +1,203 @@
+'use strict';
+/**
+ * discovery.js — Points « nouveau » sur les fonctionnalités jamais consultées (#164, GO du propriétaire du 24/12/2026).
+ *
+ * Un point rouge signale une fonctionnalité RÉELLEMENT ouverte à ce compte et jamais consultée. Le client le propage à
+ * tous les menus parents (ex. Collection › Inventaire › Monuments) et ne le retire qu'à la consultation effective de la
+ * destination (POST /api/discover/seen). L'état est gardé côté serveur, par compte : il suit le joueur sur tous ses
+ * appareils.
+ *
+ * Règles :
+ * - **Jamais** pour une fonction fermée, en bac à sable / avant-première, pilote ou admin : seul l'accès PUBLIC (même
+ *   décision serveur que la fonctionnalité elle-même) allume un point. Les invités n'en ont aucun.
+ * - **Joueurs existants** : on ne prétend pas connaître les visites passées, qui n'étaient pas tracées. À la première
+ *   lecture, seules les PREUVES en base (village fondé, Forge construite, don à un monument, échange, duel…) marquent une
+ *   fonctionnalité comme déjà vue (`source = 'evidence'`) ; le reste garde son point jusqu'à la première visite.
+ * - **Nouveaux joueurs** : déblocage progressif. Chaque fonctionnalité a un palier de blocs détruits (`minBlocks`,
+ *   vérifié par le client sur sa partie) : un débutant ne reçoit pas tous les points dès la première minute.
+ * - **Distinct** des actions à réclamer (pastilles existantes) et des notifications : forme et position différentes
+ *   côté client, aucune incidence sur le jeu (affichage seulement, aucune règle de gameplay).
+ * - Admin : 📰 Actualités → « Points nouveau » : interrupteur global et par fonctionnalité, compteurs vus / total.
+ *
+ * Ajouter une fonctionnalité (cycle de livraison #139) : une entrée dans FEATURES ici + son chemin dans
+ * public/js/discover.js (NODES), puis la livraison réellement active. Une clé inconnue est refusée.
+ */
+const db = require('./db');
+
+/**
+ * Registre. `since` : mise en service publique réelle (UTC, information admin). `minBlocks` : palier de blocs détruits
+ * avant d'afficher le point. `gate(uid)` : vrai seulement si la fonctionnalité est PUBLIQUE pour ce compte.
+ * `evidence` : requête SQL (paramètres répétés = uid) qui prouve une consultation passée.
+ */
+const FEATURES = [
+  { key: 'village', since: '2026-12-17', minBlocks: 100, label: 'Mon village',
+    gate: uid => _villageReal(uid),
+    evidence: "SELECT 1 FROM village_plots WHERE scope = 'real' AND user_id = ? LIMIT 1" },
+  { key: 'forge', since: '2026-12-21', minBlocks: 300, label: 'Village › Forge',
+    gate: uid => _villageReal(uid) && _building('forge', uid),
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'forge' LIMIT 1" },
+  { key: 'incubator', since: '2026-12-24', minBlocks: 150, label: 'Village › Incubateur',
+    gate: uid => _villageReal(uid) && _building('incubateur', uid),
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'incubateur' LIMIT 1" },
+  { key: 'inventory', since: '2026-12-16', minBlocks: 30, label: 'Collection › Inventaire',
+    gate: uid => { const a = _monAccess(uid); return !!a && a.inventory && !a.sandbox; },
+    evidence: "SELECT 1 FROM monument_contributions WHERE scope = 'real' AND user_id = ? LIMIT 1" },
+  { key: 'monuments', since: '2026-12-16', minBlocks: 50, label: 'Collection › Inventaire › Monuments',
+    gate: uid => { const a = _monAccess(uid); return !!a && a.monuments && !a.sandbox; },
+    evidence: "SELECT 1 FROM monument_contributions WHERE scope = 'real' AND user_id = ? LIMIT 1" },
+  { key: 'eggs', since: '2026-12-19', minBlocks: 150, label: 'Collection › Inventaire › Objets spéciaux',
+    gate: uid => _creaturesReal(uid),
+    evidence: "SELECT 1 FROM creature_incubations WHERE scope = 'real' AND user_id = ? LIMIT 1" },
+  { key: 'creatures', since: '2026-12-24', minBlocks: 150, label: 'Collection › Inventaire › Diglings et bestiaire',
+    gate: uid => _creaturesReal(uid),
+    evidence: null },
+  { key: 'trades', since: '2026-12-17', minBlocks: 100, label: 'Collection › Échanges',
+    gate: uid => { try { return require('./souvenirInventory').tradeAccess(uid).public === true; } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM souvenir_trades WHERE from_user = ? OR to_user = ? LIMIT 1' },
+  { key: 'companies', since: '2026-12-18', minBlocks: 200, label: 'Saison › Duo (Compagnies)',
+    gate: uid => { try { return require('./companies').accessFor(uid).allowed === true; } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM company_members WHERE user_id = ? LIMIT 1' },
+  { key: 'duels', since: '2026-12-16', minBlocks: 200, label: 'Mine › Duels',
+    gate: uid => { try { const a = require('./pvpDuels').accessFor(uid); return a.allowed === true && a.reason !== 'pilot'; } catch (_) { return false; } },
+    evidence: 'SELECT 1 FROM pvp_matches WHERE creator_id = ? OR opponent_id = ? LIMIT 1' },
+];
+const KEYS = FEATURES.map(f => f.key);
+const BY_KEY = new Map(FEATURES.map(f => [f.key, f]));
+
+function _villageReal(uid) {
+  try { const a = require('./village').access(uid); return !!a && a.scope === 'real'; } catch (_) { return false; }
+}
+/** Bâtiment constructible pour de vrai ET maison déjà posée (sinon le bouton « Construire » n'existe pas : pas de point fantôme). */
+function _building(type, uid) {
+  try {
+    if (!require('./village').buildingActive(type, uid)) return false;
+    return !!conn().prepare(`SELECT 1 FROM village_buildings b JOIN village_catalog c ON c.id = b.type
+      WHERE b.scope = 'real' AND b.user_id = ? AND c.kind = 'house' LIMIT 1`).get(uid);
+  } catch (_) { return false; }
+}
+function _monAccess(uid) {
+  try { return require('./monuments').accessInfo(uid); } catch (_) { return null; }
+}
+function _creaturesReal(uid) {
+  try { return require('./creatures').realAccess(uid); } catch (_) { return false; }
+}
+
+// ── Schéma (ajout seul, idempotent) ──────────────────────────────────────────────
+
+let _initFor = null;
+const conn = () => { const c = db.getDb(); if (_initFor !== c) { _initFor = c; init(c); } return c; };
+
+function init(c = db.getDb()) {
+  _initFor = c;
+  c.exec(`
+    CREATE TABLE IF NOT EXISTS player_discoveries (
+      user_id     INTEGER NOT NULL,
+      feature_key TEXT    NOT NULL,
+      seen_at     TEXT    NOT NULL DEFAULT (datetime('now')),
+      source      TEXT    NOT NULL DEFAULT 'visit' CHECK (source IN ('visit', 'evidence')),
+      PRIMARY KEY (user_id, feature_key)
+    );
+    CREATE TABLE IF NOT EXISTS player_discovery_init (
+      user_id  INTEGER PRIMARY KEY,
+      init_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+      keys     TEXT    NOT NULL DEFAULT ''
+    );
+  `);
+}
+
+// ── Réglages (admin_config, panel 📰 Actualités) ──────────────────────────────────
+
+function settings(config = db.getAdminConfig()) {
+  const off = String(config.discover_off_keys ?? '').split(',').map(x => x.trim()).filter(k => BY_KEY.has(k));
+  return { enabled: (config.discover_enabled ?? 'true') === 'true', off };
+}
+
+class DiscoveryError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+function updateSettings(input = {}) {
+  if (input.enabled !== undefined) {
+    if (typeof input.enabled !== 'boolean') throw new DiscoveryError(400, 'enabled : true ou false attendu.');
+    db.setAdminConfig('discover_enabled', input.enabled ? 'true' : 'false');
+  }
+  if (input.off !== undefined) {
+    if (!Array.isArray(input.off) || input.off.some(k => !BY_KEY.has(k))) throw new DiscoveryError(400, `off : liste de clés parmi ${KEYS.join(', ')}.`);
+    db.setAdminConfig('discover_off_keys', [...new Set(input.off)].join(','));
+  }
+  return settings();
+}
+
+// ── Joueur ─────────────────────────────────────────────────────────────────────
+
+const _uid = v => { const n = Number(v); return Number.isSafeInteger(n) && n > 0 ? n : null; };
+
+/**
+ * Première lecture d'un compte : seules les preuves en base marquent « déjà vu » (jamais de visite supposée).
+ * Une clé ajoutée plus tard au registre est examinée à la lecture suivante (liste `keys` mémorisée).
+ */
+function _ensureInit(uid) {
+  const c = conn();
+  const row = c.prepare('SELECT keys FROM player_discovery_init WHERE user_id = ?').get(uid);
+  const done = new Set(String(row?.keys ?? '').split(',').filter(Boolean));
+  const todo = FEATURES.filter(f => !done.has(f.key));
+  if (!todo.length) return;
+  const ins = c.prepare("INSERT OR IGNORE INTO player_discoveries (user_id, feature_key, source) VALUES (?, ?, 'evidence')");
+  c.transaction(() => {
+    for (const f of todo) {
+      if (!f.evidence) continue;
+      let hit = false;
+      try { const n = (f.evidence.match(/\?/g) || []).length; hit = !!c.prepare(f.evidence).get(...Array(n).fill(uid)); } catch (_) { hit = false; }   // table absente : pas de preuve
+      if (hit) ins.run(uid, f.key);
+    }
+    c.prepare(`INSERT INTO player_discovery_init (user_id, keys) VALUES (?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET keys = excluded.keys`).run(uid, KEYS.join(','));
+  })();
+}
+
+/** GET /api/discover : fonctionnalités publiques pour ce compte et jamais consultées. Invité : rien. */
+function playerView(userId) {
+  const uid = _uid(userId);
+  const s = settings();
+  if (!uid || !s.enabled) return { enabled: s.enabled && !!uid, features: [] };
+  _ensureInit(uid);
+  const seen = new Set(conn().prepare('SELECT feature_key FROM player_discoveries WHERE user_id = ?').all(uid).map(r => r.feature_key));
+  const features = [];
+  for (const f of FEATURES) {
+    if (seen.has(f.key) || s.off.includes(f.key)) continue;
+    let ok = false;
+    try { ok = !!f.gate(uid); } catch (_) { ok = false; }
+    if (ok) features.push({ key: f.key, minBlocks: f.minBlocks });
+  }
+  return { enabled: true, features };
+}
+
+/** POST /api/discover/seen : destination consultée. Idempotent ; clés inconnues refusées. */
+function markSeen(userId, keys) {
+  const uid = _uid(userId);
+  if (!uid) throw new DiscoveryError(401, 'Connexion requise.');
+  if (!Array.isArray(keys) || !keys.length || keys.length > KEYS.length || keys.some(k => !BY_KEY.has(k))) {
+    throw new DiscoveryError(400, 'Clés de fonctionnalités invalides.');
+  }
+  const c = conn();
+  const ins = c.prepare("INSERT OR IGNORE INTO player_discoveries (user_id, feature_key, source) VALUES (?, ?, 'visit')");
+  let added = 0;
+  c.transaction(() => { for (const k of new Set(keys)) added += ins.run(uid, k).changes; })();
+  return { ok: true, added };
+}
+
+/** Panel : registre, réglages et compteurs (vus par visite / par preuve, comptes examinés). Aucune donnée personnelle. */
+function adminView() {
+  const c = conn();
+  const s = settings();
+  const counts = new Map(c.prepare('SELECT feature_key, source, COUNT(*) n FROM player_discoveries GROUP BY feature_key, source').all()
+    .map(r => [`${r.feature_key}:${r.source}`, r.n]));
+  const players = c.prepare('SELECT COUNT(*) n FROM player_discovery_init').get().n;
+  return {
+    settings: s, players,
+    features: FEATURES.map(f => ({ key: f.key, label: f.label, since: f.since, minBlocks: f.minBlocks, active: !s.off.includes(f.key),
+      visits: counts.get(`${f.key}:visit`) || 0, evidence: counts.get(`${f.key}:evidence`) || 0 })),
+  };
+}
+
+module.exports = { FEATURES, KEYS, DiscoveryError, init, settings, updateSettings, playerView, markSeen, adminView };

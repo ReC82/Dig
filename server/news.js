@@ -51,6 +51,8 @@ const STATUSES = ['draft', 'published', 'archived'];
 const KINDS = ['feature', 'fix'];
 const IMPORTANCES = ['critical', 'major', 'minor'];
 const APP_LINKS = ['dig', 'upgrades', 'collection', 'daily', 'shop', 'season', 'profile', 'settings', 'help', 'news', 'village', 'chests'];   // chests : Boutique → 📦 Coffres (#155)
+// #164 : liens directs vers un sous-écran de Collection (bouton « Voir … » des nouveautés)
+APP_LINKS.push('inventory', 'monuments', 'eggs', 'creatures', 'trades');
 const AUDIENCES = ['all', 'registered'];
 const CHANGELOG_PREFIX = 'changelog:';
 const MAX = { title: 90, summary: 280, body: 2000, url: 300, label: 40, raw: 4000 };

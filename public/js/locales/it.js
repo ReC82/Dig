@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1618/1618 textes. Absents → français. */
+/* Italian (preview) : 1625/1625 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1088,6 +1088,7 @@ I18n.registerLocale("it", {
  },
  "news": {
   "close": "Chiudi le notizie",
+  "disc_new_aria": "Nuovo: non ancora scoperto",
   "discord": "💬 Unisciti al Discord",
   "discord_aria": "Si apre in una nuova scheda",
   "discord_hint": "Facoltativo: chatta con gli altri giocatori e con il team. Il gioco resta aperto e la tua partita continua; Discord non è necessario per giocare.",
@@ -1111,6 +1112,7 @@ I18n.registerLocale("it", {
   },
   "upcoming": "In arrivo",
   "wn_all_read": "Novità segnate come lette.",
+  "wn_also": "Anche nuovo ({n})",
   "wn_close": "Chiudi (leggi più tardi)",
   "wn_count_features": {
    "one": "{n} novità",
@@ -1133,14 +1135,19 @@ I18n.registerLocale("it", {
   "wn_open": "Apri",
   "wn_open_chests": "Vedi i forzieri",
   "wn_open_collection": "Vai a Collezione",
+  "wn_open_creatures": "Vai al bestiario",
   "wn_open_daily": "Vai a Missioni",
   "wn_open_dig": "Torna alla miniera",
+  "wn_open_eggs": "Vai ai miei oggetti speciali",
   "wn_open_help": "Vai ad Aiuto",
+  "wn_open_inventory": "Vai al mio inventario",
+  "wn_open_monuments": "Vai ai monumenti",
   "wn_open_news": "Vai alla campanella",
   "wn_open_profile": "Vai a Profilo",
   "wn_open_season": "Vai a Stagione",
   "wn_open_settings": "Vai a Impostazioni",
   "wn_open_shop": "Vai al Negozio",
+  "wn_open_trades": "Vai agli scambi",
   "wn_open_upgrades": "Vai a Potenziamenti",
   "wn_open_village": "Vai al mio villaggio",
   "wn_read_all": "Segna tutto come letto",

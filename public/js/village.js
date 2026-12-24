@@ -516,8 +516,11 @@ const DigVillage = (() => {
       return;
     }
     const row = el('div', 'vil-row');
-    row.appendChild(btn(tr('build'), 'vil-btn vil-btn-primary', () => { _sel = { kind: 'catalog' }; _msg = null; render(); }));
+    const bb = btn(tr('build'), 'vil-btn vil-btn-primary', () => { _sel = { kind: 'catalog' }; _msg = null; render(); });
+    bb.dataset.discNode = 'vil:build';   // point « nouveau » (#164) : Forge, Incubateur…
+    row.appendChild(bb);
     _sheet.appendChild(row);
+    if (typeof DigDiscover !== 'undefined') DigDiscover.render();
     if (_data.buildings.length > 1) _sheet.appendChild(el('p', 'vil-muted vil-tip', tr('long_press_tip')));
   }
 
@@ -529,6 +532,7 @@ const DigVillage = (() => {
   }
 
   function _sheetCatalog() {
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:build');   // #164 : catalogue consulté
     _sheet.appendChild(_sheetHead(tr('catalog_title')));
     const list = el('ul', 'vil-cat');
     for (const c of _data.catalog || []) {
@@ -652,6 +656,7 @@ const DigVillage = (() => {
   function _openScreen(id) {
     _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null;
     render();
+    try { const b = _data && (_data.buildings || []).find(x => x.id === id); if (b && typeof DigDiscover !== 'undefined') DigDiscover.visit(`vil:b:${b.type}`); } catch (_) {}
     try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
   }
   function _closeScreen(redraw = true) {

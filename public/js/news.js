@@ -49,6 +49,9 @@ const DigNews = (() => {
     dig: 'news.wn_open_dig', upgrades: 'news.wn_open_upgrades', collection: 'news.wn_open_collection', daily: 'news.wn_open_daily',
     shop: 'news.wn_open_shop', season: 'news.wn_open_season', profile: 'news.wn_open_profile', settings: 'news.wn_open_settings',
     help: 'news.wn_open_help', news: 'news.wn_open_news', village: 'news.wn_open_village', chests: 'news.wn_open_chests',
+    // #164 : liens directs vers un sous-écran
+    inventory: 'news.wn_open_inventory', monuments: 'news.wn_open_monuments', eggs: 'news.wn_open_eggs',
+    creatures: 'news.wn_open_creatures', trades: 'news.wn_open_trades',
   };
 
   const $ = id => document.getElementById(id);
@@ -126,7 +129,8 @@ const DigNews = (() => {
   // (atelier d'icônes #67), sinon l'emoji de l'annonce sur une tuile colorée. Jamais d'image cassée.
   const IMG_RE = /^(?:https:\/\/[^\s<>"'()]{3,290}|\/[A-Za-z0-9_\-./]{1,200}\.(?:png|jpe?g|webp|gif|svg))$/;
   const APP_ICON = { dig: 'creuser', upgrades: 'ameliorations', collection: 'collection', daily: 'quotidien', shop: 'boutique',
-    season: 'saison', profile: 'profil', settings: 'parametres', help: 'aide', news: 'actualites', chests: 'coffres' };
+    season: 'saison', profile: 'profil', settings: 'parametres', help: 'aide', news: 'actualites', chests: 'coffres',
+    inventory: 'collection', monuments: 'collection', eggs: 'collection', creatures: 'collection', trades: 'collection' };
   const CAT_ICON = { season: 'saison', event: 'cadeau' };
   const VILLAGE_IMG = '/assets/village/v1/house-1-256.webp';
   const TAB_ICON = { feature: '✨', fix: '🛠️', soon: '🔜', news: '📰' };
@@ -414,9 +418,11 @@ const DigNews = (() => {
 
   /** Une entrée du changelog : icône, titre, date de disponibilité, résumé, bouton vers l'écran concerné. */
   function _change(it, { onGo, inRecap = false } = {}) {
-    const li = _el('li', `news-item wn-item wn-${it.kind}${_isUnread(it) ? ' is-new' : ''}${it.importance !== 'minor' ? ' is-major' : ''}`);
+    const li = _el('li', `news-item wn-item wn-${it.kind}${_isUnread(it) ? ' is-new' : ''}${it.importance !== 'minor' ? ' is-major' : ''}${inRecap ? ' has-thumb' : ''}`);
     li.dataset.id = it.id;
-    li.appendChild(_el('span', 'news-item-icon', it.icon || (it.kind === 'fix' ? '🛠️' : '✨'))).setAttribute('aria-hidden', 'true');
+    // #164 : récapitulatif illustré — vignette de l'annonce (image, pictogramme de l'écran, sinon l'emoji)
+    if (inRecap) li.appendChild(_thumb(it, it.kind === 'fix' ? 'fix' : 'feature'));
+    else li.appendChild(_el('span', 'news-item-icon', it.icon || (it.kind === 'fix' ? '🛠️' : '✨'))).setAttribute('aria-hidden', 'true');
     const title = _el('div', 'news-item-title', _txt(it.titles));
     if (it.importance !== 'minor') title.appendChild(_el('span', 'wn-flag', t('news.wn_important')));
     if (_isUnread(it) && !inRecap) title.appendChild(_el('span', 'news-item-new', t('news.new')));   // tout y est nouveau
@@ -512,14 +518,49 @@ const DigNews = (() => {
     return el;
   }
 
+  /**
+   * À la une du récapitulatif (#164) : la première nouveauté importante ILLUSTRÉE (image de l'annonce), en grand, avec son
+   * bouton direct vers l'écran concerné. Les autres suivent en liste compacte : une seule fenêtre, jamais une avalanche.
+   */
+  function _recapHero(it, go) {
+    const box = _el('section', 'wn-hero');
+    box.setAttribute('aria-labelledby', `wn-hero-t-${it.id}`);
+    const img = _el('img', 'wn-hero-img');
+    img.alt = '';
+    img.decoding = 'async';
+    img.src = _ownImage(it);
+    img.addEventListener('error', () => img.remove());   // jamais d'image cassée : le texte reste
+    box.appendChild(img);
+    const body = _el('div', 'wn-hero-body');
+    const h = _el('h3', 'wn-hero-title', `${it.icon ? `${it.icon} ` : ''}${_txt(it.titles)}`);
+    h.id = `wn-hero-t-${it.id}`;
+    body.appendChild(h);
+    const sum = _txt(it.summaries);
+    if (sum) body.appendChild(_el('p', 'wn-hero-sum', sum));
+    if (it.appLink) {
+      const b = _el('button', 'wn-go wn-primary', `${t(OPEN_KEYS[it.appLink] || 'news.wn_open')} →`);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        if (_logged() && _isUnread(it)) _post('/api/news/viewed', { ids: [it.id] }).catch(() => {});
+        go();
+        _hooks.go(it.appLink);
+      });
+      body.appendChild(b);
+    }
+    box.appendChild(body);
+    return box;
+  }
+
   function _renderRecap() {
     const el = _recapEl();
     if (!_recap) return;
-    const feats = _recap.items.filter(i => i.kind === 'feature');
+    const allFeats = _recap.items.filter(i => i.kind === 'feature');
+    const hero = allFeats.find(i => i.importance !== 'minor' && _ownImage(i)) || null;
+    const feats = hero ? allFeats.filter(i => i !== hero) : allFeats;
     const fixes = _recap.items.filter(i => i.kind === 'fix');
     $('wn-recap-title').textContent = t('news.wn_title');
     $('wn-recap-counts').textContent = [
-      feats.length ? t('news.wn_count_features', { n: feats.length }) : null,
+      allFeats.length ? t('news.wn_count_features', { n: allFeats.length }) : null,
       fixes.length ? t('news.wn_count_fixes', { n: fixes.length }) : null,
     ].filter(Boolean).join(' · ');
     $('btn-wn-close').setAttribute('aria-label', t('news.wn_close'));
@@ -529,9 +570,10 @@ const DigNews = (() => {
     const body = $('wn-recap-body');
     body.textContent = '';
     const go = () => closeRecap('later');
+    if (hero) body.appendChild(_recapHero(hero, go));
     if (feats.length) {
       const sec = _el('section', 'wn-block');
-      sec.appendChild(_el('h3', 'wn-block-title', `${t('news.wn_features')} (${feats.length})`));
+      sec.appendChild(_el('h3', 'wn-block-title', hero ? t('news.wn_also', { n: feats.length }) : `${t('news.wn_features')} (${feats.length})`));
       const ul = _el('ul', 'news-list');
       feats.slice(0, TOP_N).forEach(it => ul.appendChild(_change(it, { onGo: go, inRecap: true })));
       sec.appendChild(ul);
@@ -557,7 +599,7 @@ const DigNews = (() => {
     if (fixes.length) {
       // Corrections visibles mais moins intrusives : repliées, avec leur nombre
       const det = _el('details', 'wn-block wn-fixes');
-      if (!feats.length) det.open = true;
+      if (!allFeats.length) det.open = true;
       det.appendChild(_el('summary', 'wn-block-title', `${t('news.wn_fixes')} (${fixes.length})`));
       const ul = _el('ul', 'news-list');
       fixes.forEach(it => ul.appendChild(_change(it, { onGo: go, inRecap: true })));

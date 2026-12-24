@@ -544,7 +544,7 @@ function switchView(viewId, opts = {}) {
   if (viewId === 'settings') {
     renderSettings();
   }
-  if (viewId === 'village' && typeof DigVillage !== 'undefined') DigVillage.open();
+  if (viewId === 'village' && typeof DigVillage !== 'undefined') { DigVillage.open(); if (typeof DigDiscover !== 'undefined') DigDiscover.visit('village'); }
   if (viewId === 'profile') {
     // #115 : Aperçu par défaut ; `profileTab` ('badges' | 'account') et `profileSub` ('discord' | 'referral')
     renderProfile({ tab: opts.profileTab || 'overview', sub: opts.profileSub || null });
@@ -2663,6 +2663,7 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
   if (tab !== 'trades' && typeof DigTrades !== 'undefined') { const el = document.getElementById('trades-panel'); if (el && el.childNodes.length) { DigTrades.detach(); el.innerHTML = ''; } }
   if (tab === 'inventory') { const el = document.getElementById('inventory-panel'); const sub = _invTabNext || 'inv'; _invTabNext = null; if (el && typeof DigMonuments !== 'undefined') DigMonuments.render(el, _apiFetch, { tab: sub }); }
   else if (tab === 'trades') {
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('coll:trades');   // #164 : destination consultée
     // #93 : échanges de souvenirs ; ouvrir l'onglet lit les notifications (pastille retirée)
     const el = document.getElementById('trades-panel');
     const dot = document.getElementById('trades-dot');
@@ -3164,6 +3165,8 @@ async function _collectPvpFragments() {
   } catch (_) { /* hors ligne : versé au prochain essai */ }
   return 0;
 }
+// Points « nouveau » (#164) : fonctionnalités publiques jamais consultées, état serveur par compte
+if (typeof DigDiscover !== 'undefined') DigDiscover.init({ api: _apiFetch, blocks: () => GameState.stats.blocksDestroyed });
 if (typeof DigPvp !== 'undefined') {
   DigPvp.init({ api: _apiFetch, collect: _collectPvpFragments, toast: (icon, text, type) => showAchievement(icon, text, type) });
 }
@@ -4279,6 +4282,7 @@ async function _doLogout() {
   _updateMinelogDot();
   DigTutorial.onLogout();   // appareil partagé : l'état du tutoriel reste dans le compte (#79)
   if (typeof DigPvp !== 'undefined') DigPvp.onAccount(null);   // duels PvP (#126)
+  if (typeof DigDiscover !== 'undefined') DigDiscover.onAccount(null);   // points « nouveau » (#164) : aucun pour l'invité
   if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(null);   // Compagnies (#82)
   if (typeof DigVillage !== 'undefined') DigVillage.onAccount(null);   // Mon village (#136)
   _loadInventoryAccess();   // onglet 🎒 Inventaire masqué pour la partie invitée (#132)
@@ -4552,6 +4556,7 @@ function _whatsNewCanShow() {
   if (typeof DigTutorial !== 'undefined' && DigTutorial.isActive()) return false;
   if (typeof DigInstall !== 'undefined' && DigInstall.isOpen()) return false;
   if (typeof DigGuest !== 'undefined' && DigGuest.isOpen()) return false;
+  if (typeof DigPvp !== 'undefined' && DigPvp.busy) return false;   // #164 : jamais pendant un duel (manche ou fenêtre)
   return ![...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
     .some(d => d.id !== 'whatsnew-recap' && !d.hidden && d.getClientRects().length > 0);
 }
@@ -4562,6 +4567,18 @@ function _whatsNewGo(link) {
   if (link === 'help') { if (typeof DigHelp !== 'undefined') DigHelp.open(); return; }
   if (link === 'village') { if (typeof DigVillage !== 'undefined' && DigVillage.isAllowed()) switchView('village'); return; }
   if (link === 'chests') { _openShopTab('chests'); return; }   // #155 : coffres dans la Boutique
+  // #164 : liens directs vers un sous-écran de Collection (repli : Collection si l'onglet n'est pas ouvert à ce compte)
+  const INV_SUB = { inventory: 'inv', monuments: 'mon', eggs: 'egg', creatures: 'cre' };
+  if (link in INV_SUB) {
+    switchView('collection');
+    if (_invAccess.inventory) { _invTabNext = INV_SUB[link]; _setCollectionTab('inventory', { focus: true }); }
+    return;
+  }
+  if (link === 'trades') {
+    switchView('collection');
+    if (_tradesAccess.allowed) _setCollectionTab('trades', { focus: true });
+    return;
+  }
   if (['dig', 'upgrades', 'collection', 'daily', 'shop', 'season', 'profile', 'settings'].includes(link)) switchView(link);
 }
 
@@ -4747,6 +4764,7 @@ async function _syncAfterLogin(forceCloud = false) {
     _loadReferral();             // parrainage (#99) : fragments crédités en attente de versement
     _loadFestive();              // décembre festif (#103) : bloc festif en attente (F5, autre appareil)
     if (typeof DigPvp !== 'undefined') DigPvp.onAccount(_account);   // duels PvP (#126) : invisible si le serveur ne l'ouvre pas
+    if (typeof DigDiscover !== 'undefined') DigDiscover.onAccount(_account);   // points « nouveau » (#164)
     if (typeof DigCompanies !== 'undefined') DigCompanies.onAccount(_account);   // Compagnies (#82) : invisible si OFF
     if (typeof DigVillage !== 'undefined') DigVillage.onAccount(_account);   // Mon village (#136) : onglet seulement si le serveur l'ouvre
     _loadInventoryAccess();      // onglet 🎒 Inventaire (#132) : seulement si le serveur l'ouvre à ce compte
