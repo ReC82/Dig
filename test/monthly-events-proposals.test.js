@@ -198,7 +198,11 @@ test('Noël 2026 : 26 propositions importées une seule fois, 5 objets planifié
   assert.deepStrictEqual(at('2026-11-30T23:59:59'), ['novembre_histoire_2026']);
   assert.deepStrictEqual(at('2026-12-01T00:00:00'), []);
   assert.deepStrictEqual(at('2026-12-01T00:01:00'), ['noel_2026']);
-  assert.strictEqual(ev.preparation(B('2026-11-08T16:00')).following.state, 'absent', 'janvier 2027 : rien d\'inventé');
+  // Janvier 2027 : brouillon préparé par #165 (server/content/events), jamais planifié automatiquement
+  const following = ev.preparation(B('2026-11-08T16:00')).following;
+  assert.strictEqual(following.state, 'unscheduled', 'janvier 2027 : brouillon préparé, rien de planifié');
+  assert.strictEqual(following.event?.id, 'janvier_histoire_2027');
+  assert.strictEqual(ev.getEvent('janvier_histoire_2027').status, 'draft');
   // Aucun drop des propositions en décembre
   const user = newUser();
   const dec = B('2026-12-10T12:00');

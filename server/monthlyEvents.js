@@ -62,6 +62,8 @@ const ANNOUNCE_DAYS = 7;            // annonce « à venir » dans le centre d'a
 const CONTENT_DIR = path.join(__dirname, 'content', 'events');
 const LORE_DIR = path.join(__dirname, 'content', 'event-lore');
 const PROPOSALS_DIR = path.join(__dirname, 'content', 'event-proposals');
+/** Illustrations IA préparées hors ligne (#165) : art/events/<événement>/<objet>-<sha>.webp + provenance.json. */
+const ART_DIR = path.join(__dirname, '..', 'art', 'events');
 
 class EventError extends Error {
   constructor(status, message, code = null) { super(message); this.status = status; this.code = code; }
@@ -1511,6 +1513,72 @@ function importPrepared(dir = CONTENT_DIR) {
 }
 
 /**
+ * Illustrations préparées (#165) : `art/events/<événement>/provenance.json` liste, par objet, une image générée hors ligne
+ * par l'atelier d'icônes (tools/events/generate-item-image.js, même pipeline que le panel). Au démarrage, chaque image
+ * (empreinte vérifiée) est rangée dans l'atelier (`icon_studio_assets`, cible `event:<événement>/<objet>`, avec son coût
+ * journalisé) puis placée dans la FICHE de l'objet — jamais dans l'image publiée : les joueurs ne la voient qu'après
+ * « Publier les images » ou la planification. Une seule fois par image (clé `prepared-image:…`) ; une fiche qui a déjà
+ * une image n'est jamais modifiée, et une image retirée dans le panel n'est jamais remise.
+ * @returns {number} images placées dans une fiche
+ */
+function importPreparedImages(dir = ART_DIR) {
+  if (!fs.existsSync(dir)) return 0;
+  let placed = 0;
+  for (const sub of fs.readdirSync(dir).sort()) {
+    const base = path.join(dir, sub);
+    let prov;
+    try { prov = JSON.parse(fs.readFileSync(path.join(base, 'provenance.json'), 'utf8')); } catch (_) { continue; }
+    const ev = getEvent(String(prov?.eventId ?? ''));
+    if (!ev) continue;
+    let here = 0;
+    for (const [itemId, a] of Object.entries(prov.assets ?? {})) {
+      try {
+        const key = `prepared-image:${ev.id}/${itemId}:${a?.sha}`;
+        if (conn().prepare('SELECT 1 FROM monthly_event_meta WHERE key = ?').get(key)) continue;
+        const it = ev.items.find(i => i.id === itemId);
+        const target = `event:${ev.id}/${itemId}`;
+        if (!it || a.target !== target || !/^[a-f0-9]{16}$/.test(String(a.sha)) || path.basename(String(a.file)) !== a.file) continue;
+        const bytes = fs.readFileSync(path.join(base, a.file));
+        if (crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16) !== a.sha) {
+          console.error(`[events] image préparée ${a.file} ignorée : empreinte différente`);
+          continue;
+        }
+        const url = `/media/icons/${a.sha}.webp`;
+        const done = db.runTransaction(() => {
+          const c = conn();
+          const ins = c.prepare('INSERT OR IGNORE INTO icon_studio_assets (sha, target, source, mime, bytes, meta) VALUES (?, ?, ?, ?, ?, ?)')
+            .run(a.sha, target, 'ai', 'image/webp', bytes, JSON.stringify({ ...(a.meta ?? {}), importedBy: `prepared:${sub}` }));
+          const evt = c.prepare('INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES (?, ?, ?, ?)');
+          if (ins.changes === 1) {
+            for (const call of (prov.calls ?? []).filter(x => x.target === target && x.sha === a.sha)) {
+              c.prepare('INSERT INTO icon_studio_calls (target, model, ok, error, cost_usd, cost_basis, duration_ms, usage) VALUES (?, ?, 1, NULL, ?, ?, ?, ?)')
+                .run(target, call.model ?? null, Number(call.cost_usd) || 0, call.cost_basis ?? null, call.duration_ms ?? null, call.usage ? JSON.stringify(call.usage) : null);
+            }
+            evt.run(target, 'generated', a.sha, JSON.stringify({ prepared: sub, ticket: prov.ticket ?? null }));
+            evt.run(target, 'validated', a.sha, JSON.stringify({ prepared: sub, ticket: prov.ticket ?? null }));
+          }
+          const cur = getEvent(ev.id).items.find(i => i.id === itemId);
+          let applied = false;
+          if (cur && !cur.image && !cur.publishedImage) {
+            setItemImage(ev.id, itemId, url);
+            evt.run(target, 'applied', a.sha, JSON.stringify({ before: null, after: url, prepared: sub }));
+            applied = true;
+          }
+          c.prepare('INSERT INTO monthly_event_meta (key, value) VALUES (?, ?)').run(key, new Date().toISOString());
+          return applied;
+        });
+        if (done) here++;
+      } catch (err) {
+        console.error(`[events] image préparée ${sub}/${itemId} impossible à importer :`, err.message);
+      }
+    }
+    placed += here;
+    if (here) console.log(`[events] ${here} illustration(s) préparée(s) rangée(s) dans les fiches de « ${ev.id} » (brouillon, non publiées)`);
+  }
+  return placed;
+}
+
+/**
  * Souvenirs proposés préparés (`server/content/event-proposals/*.json` : { eventId, itemTarget, items }) —
  * recette #56-K. Une seule fois par fichier : ajoute en PROPOSITION (jamais publiée, jamais tirée) les objets
  * dont l'identifiant n'existe pas encore, sans toucher au statut, aux dates ni aux objets existants ;
@@ -1690,6 +1758,6 @@ module.exports = {
   startAiDraft, getAiJob, listAiJobs, adminView, MAX_BLOCKS_PER_SAVE,
   imageState, publishImages, setItemImage, studioKey, ID_RE,
   normalizeLore, safeSourceUrl, getLore, setItemLore, loreReadiness, importLore, loreKindOf,
-  addProposal, updateProposal, removeProposal, publishProposals, unpublishProposals, proposalBlocking, setItemTarget, contentChecks, importProposals,
+  addProposal, updateProposal, removeProposal, publishProposals, unpublishProposals, proposalBlocking, setItemTarget, contentChecks, importProposals, importPreparedImages,
   monthBounds, monthOf, isFullMonth, frRange, monthStatus, preparation, transitionPreview, publicActiveAt, applyOwnerDecisions, OWNER_DECISIONS,
 };
