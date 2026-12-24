@@ -1,5 +1,5 @@
 /**
- * creatures-admin.js — Carte « 🥚 Œufs fossilisés et créatures » de la rubrique 🎅 Monuments (#135).
+ * creatures-admin.js — Rubrique « 🥚 Créatures » (#135 ; rubrique propre depuis #162 : Tests admin, Incubation, Drop & éditions, Espèces, Parrainage, Journaux).
  * Incubation (réglages figés par incubation), drop réel verrouillé (GO + note), éditions à plafond global + quotas par
  * canal, pool validé des espèces (JSON contrôlé par le serveur), œuf de TEST pour la recette en bac à sable, journaux.
  * Utilise api(), adMessage(), mbCell(), admZone().

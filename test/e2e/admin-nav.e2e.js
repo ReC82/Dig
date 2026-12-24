@@ -41,27 +41,28 @@ const visibleSection = page => page.evaluate(() => [...document.querySelectorAll
     const nav = await page.evaluate(() => {
       const n = document.getElementById('admin-nav').getBoundingClientRect();
       const m = document.getElementById('admin-main').getBoundingClientRect();
-      const btns = [...document.querySelectorAll('.tab-btn')].map(b => b.getBoundingClientRect());
+      const all = [...document.querySelectorAll('.tab-btn')];
+      const btns = all.filter(b => b.offsetParent).map(b => b.getBoundingClientRect());   // accordéon (#162) : catégories fermées masquées
       return { navW: Math.round(n.width), mainLeft: Math.round(m.left), mainW: Math.round(m.width), cols: new Set(btns.map(r => Math.round(r.left))).size,
-        n: btns.length, groups: document.querySelectorAll('.nav-group').length, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+        n: all.length, groups: document.querySelectorAll('.nav-group').length, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
-    check(tag, 'menu latéral : une seule colonne, aucune ligne d\'onglets', nav.cols === 1 && nav.n >= 23 && nav.groups === 6, JSON.stringify(nav));
+    check(tag, 'menu latéral : une seule colonne, aucune ligne d\'onglets', nav.cols === 1 && nav.n >= 33 && nav.groups === 7, JSON.stringify(nav));
     check(tag, 'contenu à droite du menu, pas de défilement horizontal', nav.mainLeft >= nav.navW - 1 && nav.overflow <= 0);
     await page.screenshot({ path: `${OUT}/pc-1280-saisons.png` });
     for (const t of ['blocks', 'missions', 'news']) {
-      await page.click(`.tab-btn[data-tab="${t}"]`); await page.waitForTimeout(500);
+      await admOpenTab(page, t); await page.waitForTimeout(500);
       const ok1 = (await visibleSection(page)).join() === `tab-${t}` && page.url().endsWith(`#${t}`);
       await page.reload(); await page.waitForSelector('#admin-app:not(.hidden)'); await page.waitForTimeout(600);
       const cur = await page.getAttribute('.tab-btn[aria-current="page"]', 'data-tab');
       check(tag, `« ${t} » puis F5 : même rubrique, marquée active`, ok1 && (await visibleSection(page)).join() === `tab-${t}` && cur === t);
     }
     await page.screenshot({ path: `${OUT}/pc-1280-actualites.png` });
-    // groupe replié mémorisé
+    // #162 : une seule catégorie ouverte à la fois ; après F5, seule celle de la rubrique affichée
     await page.click('.nav-group[data-group="ops"] .nav-group-btn');
-    const closed = await page.getAttribute('.nav-group[data-group="ops"] .nav-group-btn', 'aria-expanded') === 'false' && !(await page.isVisible('.tab-btn[data-tab="config"]'));
+    const acc = await page.$$eval('.nav-group', ws => ws.filter(w => !w.classList.contains('is-closed')).map(w => w.dataset.group));
     await page.reload(); await page.waitForSelector('#admin-app:not(.hidden)'); await page.waitForTimeout(400);
-    check(tag, 'groupe replié (aria-expanded=false) et mémorisé après F5', closed && !(await page.isVisible('.tab-btn[data-tab="config"]')));
-    await page.click('.nav-group[data-group="ops"] .nav-group-btn');
+    const accF5 = await page.$$eval('.nav-group', ws => ws.filter(w => !w.classList.contains('is-closed')).map(w => w.dataset.group));
+    check(tag, 'accordéon : ouvrir une catégorie ferme les autres ; F5 → seule celle de la rubrique affichée', acc.join() === 'ops' && accF5.join() === 'content', `${acc} / ${accF5}`);
     // recherche
     await page.fill('#nav-search', 'amelio');
     const shown = await page.$$eval('.tab-btn', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.tab));
@@ -79,17 +80,17 @@ const visibleSection = page => page.evaluate(() => [...document.querySelectorAll
     const next = await page.evaluate(() => document.activeElement.className);
     check(tag, 'clavier : « / » → recherche, ↓ → entrée suivante (plan)', focused === 'nav-search' && /nav-plan-btn/.test(next), `${focused} ${next}`);
     // saisie conservée en changeant de rubrique
-    await page.click('.tab-btn[data-tab="config"]'); await page.waitForTimeout(700);
-    const cfg = page.locator('.config-value').first();
+    await admOpenTab(page, 'config'); await page.waitForTimeout(700);
+    const cfg = page.locator('input.config-value').first();
     const v0 = await cfg.inputValue();
     await cfg.fill(v0 + '9');
-    await page.click('.tab-btn[data-tab="blocks"]'); await page.waitForTimeout(500);
-    await page.click('.tab-btn[data-tab="config"]'); await page.waitForTimeout(700);
+    await admOpenTab(page, 'blocks'); await page.waitForTimeout(500);
+    await admOpenTab(page, 'config'); await page.waitForTimeout(700);
     check(tag, 'Configuration : saisie conservée après changement de rubrique, départ de la page protégé',
-      await page.locator('.config-value').first().inputValue() === v0 + '9' && await page.evaluate(() => admAnyDirty()));
+      await page.locator('input.config-value').first().inputValue() === v0 + '9' && await page.evaluate(() => admAnyDirty()));
     await cfg.fill(v0);
     // fiche ouverte : modale, menu inaccessible
-    await page.click('.tab-btn[data-tab="badges"]'); await page.waitForTimeout(600);
+    await admOpenTab(page, 'badges'); await page.waitForTimeout(600);
     await page.click('#btn-bg-add'); await page.waitForTimeout(200);
     let blocked;
     try { await page.click('.tab-btn[data-tab="news"]', { timeout: 800 }); blocked = (await visibleSection(page)).join() === 'tab-badges'; }
@@ -105,7 +106,7 @@ const visibleSection = page => page.evaluate(() => [...document.querySelectorAll
     await page.reload(); await page.waitForSelector('#admin-app:not(.hidden)'); await page.waitForTimeout(400);
     const kept = await page.evaluate(() => document.getElementById('admin-shell').classList.contains('nav-collapsed'));
     check(tag, 'menu réduit aux icônes (≤ 60 px), libellé en infobulle, mémorisé', col.w <= 60 && col.pressed === 'true' && col.lbl === '1px' && col.title === 'Actualités' && kept, JSON.stringify(col));
-    await page.click('.tab-btn[data-tab="events"]'); await page.waitForTimeout(400);
+    await admOpenTab(page, 'events'); await page.waitForTimeout(400);
     check(tag, 'mode icônes : navigation fonctionnelle', (await visibleSection(page)).join() === 'tab-events');
     await page.click('#nav-collapse-btn');
     // ── Recette du 05/11 : rubrique Joueurs, actions, sous-rubriques, plan ──
@@ -140,14 +141,14 @@ const visibleSection = page => page.evaluate(() => [...document.querySelectorAll
     const subVis = () => page.evaluate(() => [...document.querySelectorAll('#tab-economy [data-sub]')].filter(e => e.offsetParent).map(e => e.dataset.sub));
     const sv = await subVis();
     check(tag, 'lien direct #economy/ledger : seul le registre de gemmes affiché, sous-menu actif', new Set(sv).size === 1 && sv[0] === 'ledger'
-      && await page.getAttribute('.nav-subs .nav-sub-btn[aria-current="true"]', 'data-subid') === 'ledger' && await page.getAttribute('.sub-nav .nav-sub-btn[aria-current="true"]', 'data-subid') === 'ledger');
+      && await page.getAttribute('.nav-subs .nav-sub-btn[data-subnav="economy"][aria-current="true"]', 'data-subid') === 'ledger' && await page.getAttribute('.sub-nav .nav-sub-btn[data-subnav="economy"][aria-current="true"]', 'data-subid') === 'ledger');
     await page.screenshot({ path: `${OUT}/pc-1280-economie-registre.png` });
     await page.click('.sub-nav .nav-sub-btn[data-subid="gains"]'); await page.waitForTimeout(200);
     await page.fill('#eco-coin-gain', '1.3');
     await page.click('.nav-subs .nav-sub-btn[data-subid="rules"]'); await page.waitForTimeout(200);
     const urlRules = page.url();
-    await page.click('.tab-btn[data-tab="blocks"]'); await page.waitForTimeout(400);
-    await page.click('.tab-btn[data-tab="economy"]'); await page.waitForTimeout(600);
+    await admOpenTab(page, 'blocks'); await page.waitForTimeout(400);
+    await admOpenTab(page, 'economy'); await page.waitForTimeout(600);
     const back = await subVis();
     await page.click('.sub-nav .nav-sub-btn[data-subid="gains"]'); await page.waitForTimeout(200);
     check(tag, 'sous-rubrique retenue, URL #economy/rules, saisie « gains » conservée', urlRules.endsWith('#economy/rules') && back[0] === 'rules' && await page.inputValue('#eco-coin-gain') === '1.3', `${urlRules} ${back}`);
@@ -177,7 +178,7 @@ const visibleSection = page => page.evaluate(() => [...document.querySelectorAll
     check(tag, 'fragment inconnu → rubrique par défaut, marquée active', (await visibleSection(page)).join() === 'tab-seasons' && await page.getAttribute('.tab-btn.active', 'data-tab') === 'seasons');
     // lien interne programmé (fiche → Atelier d'icônes) : la bonne rubrique et son groupe
     await page.evaluate(() => document.querySelector('.tab-btn[data-tab="icons"]').click()); await page.waitForTimeout(300);
-    check(tag, 'lien interne vers l\'Atelier : rubrique et groupe actifs', await page.getAttribute('.nav-group.has-active', 'data-group') === 'visuals');
+    check(tag, 'lien interne vers l\'Atelier : rubrique et groupe actifs', await page.getAttribute('.nav-group.has-active', 'data-group') === 'content');
     await ctx.close();
   }
 
@@ -199,6 +200,7 @@ const visibleSection = page => page.evaluate(() => [...document.querySelectorAll
     });
     check(tag, 'ouverture : aria-expanded, aucun libellé coupé, pas de débordement', open.expanded === 'true' && !open.cut.length && open.overflow <= 0, JSON.stringify(open));
     await page.screenshot({ path: `${OUT}/mobile-390-ouvert.png` });
+    await page.tap('.nav-group[data-group="game"] .nav-group-btn'); await page.waitForTimeout(150);   // accordéon (#162)
     await page.tap('.tab-btn[data-tab="blocks"]'); await page.waitForTimeout(500);
     check(tag, 'choix « Blocs » : menu refermé, rubrique affichée, intitulé à jour',
       await page.getAttribute('#nav-menu-btn', 'aria-expanded') === 'false' && (await visibleSection(page)).join() === 'tab-blocks'

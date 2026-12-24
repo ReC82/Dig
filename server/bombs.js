@@ -24,7 +24,7 @@
  *     (seaux #9) et les PV du bloc (budget de dégâts #25 et PV réels #77) — un bloc payé n'est jamais freiné, et rien
  *     d'autre n'est crédité (depthCredit, appelé par seasons.validateDepth).
  *   - Pas de revente ni d'échange de bombes. Journaux en ajout seul.
- *   - Prix (barème provisoire bêta, panel 🎅 Monuments → 💣 Bombes) : fixes, croissants avec la puissance ; toujours
+ *   - Prix (barème provisoire bêta, panel 🛒 Matériaux, runes & bombes → 💣 Bombes) : fixes, croissants avec la puissance ; toujours
  *     supérieurs à la revente (#134) du matériau le plus cher compatible.
  *   - Portées (drapeau `bombs` de #131) : OFF → 404 ; privé/pilote → bombes de TEST (achat sans pièce, utilisation
  *     simulée : le bloc n'est PAS détruit, rien du réel ne bouge) ; public → réel.

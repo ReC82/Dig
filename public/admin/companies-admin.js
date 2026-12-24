@@ -6,7 +6,7 @@
  */
 'use strict';
 
-let _co = null;
+let _cmpAdm = null;
 const CO_FIELDS = { seniorityHours: 'co-seniority', minSharePct: 'co-share', cooldownHours: 'co-cooldown', maxReplacements: 'co-repl', lockHours: 'co-lock', excludeAfterHours: 'co-exclude', inviteTtlHours: 'co-ttl' };
 const CO_ANOM = { same_ip: 'même adresse IP', young_account: 'compte créé < 48 h avant l\'arrivée', antibot_challenge: 'vérification anti-bot en attente', antibot_suspended: 'suspension anti-bot active', late_departure: 'départ pendant le verrouillage', replacement: 'remplacement' };
 const coAnom = list => (list || []).map(a => `${CO_ANOM[a.type] || a.type}${a.user ? ` (${a.user})` : ''}${a.users ? ` (${a.users.join(', ')})` : ''}${a.count ? ` ×${a.count}` : ''}`).join(' · ');
@@ -14,7 +14,7 @@ const coDate = iso => (iso ? iso.replace('T', ' ').slice(0, 16) : '—');
 const coMember = m => `${m.username}${m.founder ? ' ★' : ''} : ${m.blocks} (${m.sharePct} %) · ${m.seniorityOk ? '✓' : '✗'} anc. · ${m.shareOk ? '✓' : '✗'} part${m.eligible ? ' → ÉLIGIBLE' : ''}`;
 
 function renderCompaniesAdmin(d) {
-  _co = d;
+  _cmpAdm = d;
   const s = d.settings;
   document.getElementById('co-status').textContent = `${s.mode === 'on' ? '✅ ACTIF pour tous les comptes inscrits' : '⛔ OFF — bouton caché, API fermée, aucun crédit'}. `
     + `Compagnies actives ${d.totals.active} (complètes ${d.totals.complete}), dissoutes ${d.totals.dissolved}, classées cette saison ${d.totals.ranked}. `
@@ -107,10 +107,10 @@ async function coPost(url, body, okText) {
 }
 
 document.getElementById('btn-co-save').addEventListener('click', async () => {
-  if (!_co) return;
+  if (!_cmpAdm) return;
   const body = { mode: document.getElementById('co-mode').value, note: document.getElementById('co-note').value.trim() };
   for (const [k, id] of Object.entries(CO_FIELDS)) body[k] = Number(document.getElementById(id).value);
-  if (body.mode === 'off' && _co.settings.mode !== 'off') {
+  if (body.mode === 'off' && _cmpAdm.settings.mode !== 'off') {
     if (!await admConfirm({ title: 'Couper les Compagnies ?', ok: 'Couper', danger: true,
       text: 'Le bouton disparaît pour tous, plus aucune action ni aucun crédit de blocs tant que c\'est OFF. Les compagnies, scores et journaux sont conservés.' })) return;
   }

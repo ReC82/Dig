@@ -1,5 +1,5 @@
 /**
- * village-admin.js — Carte « 🏡 Mon village » de la rubrique 🎅 Monuments (#136).
+ * village-admin.js — Rubrique « 🏡 Mon village » (#136 ; rubrique propre depuis #162, sous-rubriques Terrain, Bâtiments, Niveaux, Journaux).
  * Réglages (géométrie verrouillée dès qu'un joueur possède un terrain, recettes du terrain et des extensions),
  * catalogue des bâtiments (bouton « Ajouter », une ligne = un type), dernières actions des joueurs, journal.
  * Recettes saisies en texte : « coins=5000; gems=0; fragments=0; pierre=40 ». Utilise api(), adMessage(), mbCell().
@@ -95,7 +95,18 @@ function _vilCatRow(c, d, isNew = false) {
   fp.appendChild(document.createTextNode('×'));
   fp.appendChild(_vilInput('number', c.h ?? 2, { class: 'vil-h', min: 1, max: 8, style: 'width:3.5em' }));
   td().appendChild(_vilInput('number', c.maxCount ?? 0, { class: 'vil-max', min: 0, max: 99, style: 'width:4em', title: '0 = illimité' }));
-  _vilOpt(td().appendChild(document.createElement('select')), d.statuses, c.status || 'hidden').className = 'vil-status';
+  const stTd = td();
+  _vilOpt(stTd.appendChild(document.createElement('select')), d.statuses, c.status || 'hidden').className = 'vil-status';
+  // #162 : état réellement vu par un joueur inscrit (diffère du statut saisi pour un type à porte, ex. l'incubateur)
+  const eff = !isNew && d.catalogEffective?.[c.id];
+  if (eff) {
+    const note = document.createElement('div');
+    note.className = 'vil-eff muted';
+    note.style.cssText = 'font-size:0.74rem;margin-top:2px';
+    note.textContent = `en jeu : ${eff.status}${eff.gated ? ' (piloté par 🥚 Créatures → Incubateur & parrainage)' : ''}`;
+    if (eff.status !== c.status) note.style.color = 'var(--gold)';
+    stTd.appendChild(note);
+  }
   td().appendChild(_vilInput('number', c.sort ?? 100, { class: 'vil-sort', min: 0, max: 9999, style: 'width:4.5em' }));
   const ic = td();
   ic.appendChild(_vilInput('text', c.icon || '🏗️', { class: 'vil-icon', style: 'width:3em' }));

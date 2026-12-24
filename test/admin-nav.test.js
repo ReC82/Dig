@@ -34,15 +34,18 @@ test('registre : chaque section a exactement une rubrique, et inversement', () =
   assert.strictEqual(new Set(orders).size, orders.length, 'ordre sans ex-aequo dans un groupe');
 });
 
-test('regroupement demandé : Joueurs & testeurs en tête (recette du 05/11), rubriques à leur place', () => {
-  assert.deepStrictEqual([...ctx.G.map(g => g.id)], ['players', 'game', 'competition', 'content', 'visuals', 'ops']);
+test('regroupement par domaines (#162) : Joueurs en tête, rubriques à leur place, aucun doublon', () => {
+  assert.deepStrictEqual([...ctx.G.map(g => g.id)], ['players', 'game', 'village', 'economy', 'competition', 'content', 'ops']);
   const at = id => ctx.N.find(t => t.id === id).group;
   for (const id of ['players', 'security', 'beta']) assert.strictEqual(at(id), 'players', id);
-  for (const id of ['blocks', 'rewards', 'upgrades', 'relics', 'missions', 'economy']) assert.strictEqual(at(id), 'game', id);
-  for (const id of ['season-overview', 'seasons', 'leagues', 'leaderboard', 'points', 'contest']) assert.strictEqual(at(id), 'competition', id);
-  for (const id of ['collections', 'badges', 'events', 'news']) assert.strictEqual(at(id), 'content', id);
-  assert.strictEqual(at('icons'), 'visuals');
-  for (const id of ['ads', 'config']) assert.strictEqual(at(id), 'ops', id);
+  for (const id of ['blocks', 'upgrades', 'pickaxe', 'relics', 'missions']) assert.strictEqual(at(id), 'game', id);
+  for (const id of ['village', 'creatures', 'monuments']) assert.strictEqual(at(id), 'village', id);
+  for (const id of ['economy', 'rewards', 'consumables', 'vip']) assert.strictEqual(at(id), 'economy', id);
+  for (const id of ['season-overview', 'seasons', 'leagues', 'leaderboard', 'points', 'shop', 'contest', 'pvp', 'companies']) assert.strictEqual(at(id), 'competition', id);
+  for (const id of ['collections', 'badges', 'events', 'news', 'microbonus', 'icons']) assert.strictEqual(at(id), 'content', id);
+  for (const id of ['config', 'previews', 'ads']) assert.strictEqual(at(id), 'ops', id);
+  // pas de catégorie d'une seule rubrique, pas plus de 9 rubriques par catégorie (menu lisible sur smartphone)
+  for (const g of ctx.G) { const n = ctx.N.filter(t => t.group === g.id).length; assert.ok(n >= 3 && n <= 9, `${g.id} : ${n} rubriques`); }
   // doublon d'intitulé levé : « Ligues & Saisons » / « Saisons »
   const labels = ctx.N.map(t => t.label);
   assert.strictEqual(new Set(labels).size, labels.length, 'libellés distincts');
@@ -105,7 +108,10 @@ test('recherche « Aller à une rubrique » : sans accents, par libellé, groupe
   const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const find = q => [...ctx.N].filter(t => fold(`${t.label} ${t.id} ${ctx.G.find(g => g.id === t.group).label} ${t.keywords ?? ''}`).includes(fold(q))).map(t => t.id);
   assert.deepStrictEqual(find('mensuel'), ['events']);
-  assert.deepStrictEqual(find('evenement'), ['news', 'microbonus', 'events', 'collections', 'badges'], 'nom du groupe : toutes ses rubriques');
+  assert.deepStrictEqual(find('visuels'), ['news', 'microbonus', 'events', 'collections', 'badges', 'icons'], 'nom du groupe : toutes ses rubriques');
+  assert.ok(find('evenement').includes('events'));
+  assert.deepStrictEqual(find('opalisse'), ['creatures'], 'recette de l\'incubation trouvée par son nom');
+  assert.deepStrictEqual(find('runes'), ['consumables']);
   assert.ok(find('ligues & saisons').includes('season-overview'), 'ancien intitulé retrouvé');
   assert.ok(find('missions').includes('missions'));
   assert.deepStrictEqual(find('amelio'), ['upgrades']);

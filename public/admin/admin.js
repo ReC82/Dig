@@ -567,30 +567,55 @@ document.getElementById('logout-all-btn').addEventListener('click', async () => 
 // - load : chargement de la rubrique à chaque ouverture (comme avant) ;
 // - available : condition de disponibilité (rubrique masquée du menu ET des liens directs si elle renvoie false).
 // Choix de regroupement documentés dans docs/claude-reports/2026-11-04_ticket-70-navigation-admin.md.
+// #162 (recette du 24/12) : regroupement par DOMAINES, une seule catégorie ouverte à la fois (celle de la rubrique
+// affichée), sans doublon. Audit et choix : docs/claude-reports/2026-12-24_ticket-162-admin-domaines.md.
 const ADM_NAV_GROUPS = [
-  { id: 'players',     icon: '👥', label: 'Joueurs & testeurs' },
-  { id: 'game',        icon: '⛏', label: 'Jeu & progression' },
-  { id: 'competition', icon: '🏆', label: 'Saisons & compétition' },
-  { id: 'content',     icon: '📰', label: 'Contenu & événements' },
-  { id: 'visuals',     icon: '🎨', label: 'Visuels' },
-  { id: 'ops',         icon: '🛠', label: 'Exploitation & paramètres' },
+  { id: 'players',     icon: '👥', label: 'Joueurs' },
+  { id: 'game',        icon: '⛏', label: 'Jeu & minage' },
+  { id: 'village',     icon: '🏡', label: 'Village & créatures' },
+  { id: 'economy',     icon: '💰', label: 'Économie & boutique' },
+  { id: 'competition', icon: '🏆', label: 'Compétition' },
+  { id: 'content',     icon: '📰', label: 'Contenu & visuels' },
+  { id: 'ops',         icon: '⚙', label: 'Configuration & tests' },
 ];
 const ADM_NAV = [
   { id: 'players',         group: 'players',     order: 10, icon: '👤', label: 'Joueurs',                  keywords: 'gestion joueur pseudo fiche recherche debug essais test reset réinitialiser progression sauvegarde liste supprimer compte', load: () => loadPlayersList() },
   { id: 'security',        group: 'players',     order: 20, icon: '🛡', label: 'Anti-bot',                 keywords: 'sécurité triche autoclic sanctions risque',     load: () => loadSecurity() },
   { id: 'beta',            group: 'players',     order: 30, icon: '🧪', label: 'Bêta fermée',              keywords: 'invitations testeurs retours',                  load: () => loadBeta() },
   { id: 'blocks',          group: 'game',        order: 10, icon: '🧱', label: 'Blocs',                    keywords: 'catalogue minerais matériaux ia',               load: () => { loadBlocks(); loadAi(); } },
-  { id: 'rewards',         group: 'game',        order: 20, icon: '🎲', label: 'Coffres & drops',          keywords: 'récompenses tables butin loot',                 load: () => loadRewards() },
+  { id: 'rewards',         group: 'economy',     order: 20, icon: '🎲', label: 'Coffres & drops',          keywords: 'récompenses tables butin loot',                 load: () => loadRewards() },
   { id: 'upgrades',        group: 'game',        order: 30, icon: '⬆', label: 'Améliorations',            keywords: 'niveaux barème suspension urgence',             load: () => loadUpgrades() },
   { id: 'pickaxe',         group: 'game',        order: 35, icon: '🔋', label: 'Pioche à charges',         keywords: 'réserve coups charges recharge usure durabilité drapeau testeurs', load: () => loadPickaxe() },
   { id: 'relics',          group: 'game',        order: 40, icon: '🔮', label: 'Reliques',                 keywords: 'effets coûts',                                  load: () => loadRelics() },
   { id: 'missions',        group: 'game',        order: 50, icon: '🎯', label: 'Missions quotidiennes',    keywords: 'quêtes journalières',                           load: () => loadMissions() },
-  { id: 'pvp',             group: 'game',        order: 55, icon: '⚔', label: 'Duels PvP',                keywords: 'pvp duel combat arène fragments quotidien pilote go', load: () => loadPvpAdmin() },
-  { id: 'companies',       group: 'game',        order: 56, icon: '👥', label: 'Compagnies (duos)',        keywords: 'compagnie équipe duo guilde coopératif classement concours collègues palmarès éligibilité anomalies', load: () => loadCompaniesAdmin() },
-  { id: 'previews',        group: 'game',        order: 57, icon: '🧪', label: 'Avant-premières',          keywords: 'aperçu privé preview sandbox bac à sable pilote lody test reset injection', load: () => loadPreviewsAdmin() },
-  { id: 'vip',             group: 'game',        order: 59, icon: '👑', label: 'Pass VIP',                 keywords: 'vip abonnement pass droits jours parrainage filleul avantages confort étude attribution révocation', load: () => loadVipAdmin() },
-  { id: 'monuments',       group: 'game',        order: 58, icon: '🎅', label: 'Monuments',                keywords: 'inventaire matériaux monument père noël dons contributions galerie recette communauté revente vendre vente prix barème', load: () => loadMonumentsAdmin() },
-  { id: 'economy',         group: 'game',        order: 60, icon: '💰', label: 'Économie',                 keywords: 'gemmes barèmes',                                load: () => { loadEconomy(); loadGemLedger(); loadEconomyRules(); loadGemShop(); loadFragmentPack(); },
+  { id: 'pvp',             group: 'competition', order: 80, icon: '⚔', label: 'Duels PvP',                keywords: 'pvp duel combat arène fragments quotidien pilote go', load: () => loadPvpAdmin() },
+  { id: 'companies',       group: 'competition', order: 90, icon: '👥', label: 'Compagnies (duos)',        keywords: 'compagnie équipe duo guilde coopératif classement concours collègues palmarès éligibilité anomalies', load: () => loadCompaniesAdmin() },
+  { id: 'previews',        group: 'ops',         order: 20, icon: '🧪', label: 'Avant-premières',          keywords: 'aperçu privé preview sandbox bac à sable pilote lody test reset injection', load: () => loadPreviewsAdmin() },
+  { id: 'vip',             group: 'economy',     order: 40, icon: '👑', label: 'Pass VIP',                 keywords: 'vip abonnement pass droits jours parrainage filleul avantages confort étude attribution révocation', load: () => loadVipAdmin() },
+  { id: 'monuments',       group: 'village',     order: 30, icon: '🎅', label: 'Monuments',                keywords: 'monument père noël dons contributions contributeurs galerie recette stades illustrés images phases communauté', load: () => loadMonumentsAdmin() },
+  { id: 'village',         group: 'village',     order: 10, icon: '🏡', label: 'Mon village',              keywords: 'terrain parcelles extensions maison bâtiments catalogue niveaux travaux chantiers forge pilotes', load: () => loadVillageAdmin(),
+    subs: [
+      { id: 'settings', label: 'Terrain & réglages',  keywords: 'parcelle grille extensions recette terrain chantiers pilotes appui long' },
+      { id: 'catalog',  label: 'Bâtiments',           keywords: 'catalogue bâtiment ajouter statut soon active hidden incubateur forge' },
+      { id: 'levels',   label: 'Niveaux & forge',     keywords: 'niveaux travaux maison forge branches durée mode pilote' },
+      { id: 'logs',     label: 'Journaux',            keywords: 'dernières actions journal réglages matériaux identifiants' },
+    ] },
+  { id: 'creatures',       group: 'village',     order: 20, icon: '🥚', label: 'Créatures',                keywords: 'œufs oeufs fossilisés créatures incubateur incubation éclosion opalisse exploration lithor taupyre espèces éditions drop', load: () => loadCreaturesAdmin(),
+    subs: [
+      { id: 'tests',      label: '🧪 Tests admin',        keywords: 'recette incubation opalisse œuf expérimental exploration bac à sable test éclosion' },
+      { id: 'incubation', label: 'Incubation',            keywords: 'durée combustible charbon caresse soin réserve horloge' },
+      { id: 'drop',       label: 'Drop & éditions',       keywords: 'drop minage probabilité édition quota plafond palier go' },
+      { id: 'species',    label: 'Espèces & visuels',     keywords: 'espèce fiche json visuels images atelier publication' },
+      { id: 'referral',   label: 'Incubateur & parrainage', keywords: 'parrainage filleuls œuf taupyre bâtiment incubateur constructible arrêt urgence' },
+      { id: 'logs',       label: 'Journaux',              keywords: 'actions journal réglages' },
+    ] },
+  { id: 'consumables',     group: 'economy',     order: 30, icon: '🛒', label: 'Matériaux, runes & bombes', keywords: 'revente vendre vente matériaux stock commun boutique achat runes transmutation bombes barème prix compatibilités', load: () => loadConsumablesAdmin(),
+    subs: [
+      { id: 'materials', label: '🧱 Matériaux',  keywords: 'revente vente achat stock commun plafond quotidien barème prix' },
+      { id: 'runes',     label: '🔮 Runes',      keywords: 'runes transmutation courbe coefficient exposant blocs par rune rareté' },
+      { id: 'bombs',     label: '💣 Bombes',     keywords: 'bombes explosion compatibilités prix suspension' },
+    ] },
+  { id: 'economy',         group: 'economy',     order: 10, icon: '💰', label: 'Économie',                 keywords: 'gemmes barèmes',                                load: () => { loadEconomy(); loadGemLedger(); loadEconomyRules(); loadGemShop(); loadFragmentPack(); },
     subs: [
       { id: 'gains',   label: 'Gains (prix des coffres en lecture)', keywords: 'multiplicateurs pièces fragments prix coffres' },
       { id: 'ledger',  label: 'Registre de gemmes',        keywords: 'soldes référence anomalies mode' },
@@ -610,9 +635,9 @@ const ADM_NAV = [
   { id: 'events',          group: 'content',     order: 20, icon: '🎉', label: 'Événements',               keywords: 'mensuels calendrier souvenirs',                 load: () => loadEvents() },
   { id: 'collections',     group: 'content',     order: 30, icon: '📿', label: 'Collections',              keywords: 'objets séries fiches narratives',               load: () => loadCollections() },
   { id: 'badges',          group: 'content',     order: 40, icon: '🎖', label: 'Badges',                   keywords: 'succès honorifiques',                           load: () => loadBadges() },
-  { id: 'icons',           group: 'visuals',     order: 10, icon: '🎨', label: 'Atelier d\'icônes',        keywords: 'images ia pictogrammes visuels coffres souvenirs', load: () => loadIcons() },
+  { id: 'icons',           group: 'content',     order: 60, icon: '🎨', label: 'Atelier d\'icônes',        keywords: 'images ia pictogrammes visuels coffres souvenirs', load: () => loadIcons() },
   { id: 'ads',             group: 'ops',         order: 30, icon: '📢', label: 'Publicité',                keywords: 'adsense annonces',                              load: () => loadAds() },
-  { id: 'config',          group: 'ops',         order: 40, icon: '⚙', label: 'Configuration',            keywords: 'config réglages paramètres budget ia',          load: () => loadAiBudget() },
+  { id: 'config',          group: 'ops',         order: 10, icon: '⚙', label: 'Configuration',            keywords: 'config réglages paramètres budget ia',          load: () => loadAiBudget() },
 ];
 /** Duels PvP (#126) : la rubrique vit dans pvp-admin.js (chargé après admin.js). */
 function loadPvpAdmin() { if (typeof pvpAdminLoad === 'function') pvpAdminLoad(); }
@@ -622,14 +647,17 @@ function loadCompaniesAdmin() { if (typeof companiesAdminLoad === 'function') co
 function loadPreviewsAdmin() { if (typeof previewsAdminLoad === 'function') previewsAdminLoad(); }
 /** Pass VIP (#130) : la rubrique vit dans vip-admin.js (chargé après admin.js). */
 function loadVipAdmin() { if (typeof vipAdminLoad === 'function') vipAdminLoad(); }
-/** Inventaire et monuments (#132) : la rubrique vit dans monuments-admin.js (chargé après admin.js). */
-function loadMonumentsAdmin() {
-  if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad();
-  if (typeof materialSaleAdminLoad === 'function') materialSaleAdminLoad();   // revente des matériaux (#134)
-  if (typeof runesAdminLoad === 'function') runesAdminLoad();   // runes de transmutation (#144)
-  if (typeof bombsAdminLoad === 'function') bombsAdminLoad();   // bombes spécialisées (#146)
-  if (typeof villageAdminLoad === 'function') villageAdminLoad();             // Mon village (#136)
-  if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad();         // Œufs fossilisés et créatures (#135)
+/** Monuments (#132) : la rubrique vit dans monuments-admin.js (chargé après admin.js). Scindée en 4 rubriques (#162). */
+function loadMonumentsAdmin() { if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad(); }
+/** Mon village (#136) : village-admin.js. */
+function loadVillageAdmin() { if (typeof villageAdminLoad === 'function') villageAdminLoad(); }
+/** Œufs fossilisés et créatures (#135, #157, #158) : creatures-admin.js. */
+function loadCreaturesAdmin() { if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad(); }
+/** Articles de la Boutique payés en pièces : revente/stock des matériaux (#134), runes (#144), bombes (#146). */
+function loadConsumablesAdmin() {
+  if (typeof materialSaleAdminLoad === 'function') materialSaleAdminLoad();
+  if (typeof runesAdminLoad === 'function') runesAdminLoad();
+  if (typeof bombsAdminLoad === 'function') bombsAdminLoad();
 }
 const ADM_NAV_DEFAULT = 'seasons';   // rubrique affichée sans fragment d'URL (inchangée)
 
@@ -639,7 +667,7 @@ const ADM_NAV_DEFAULT = 'seasons';   // rubrique affichée sans fragment d'URL (
 // player : l'endroit est dans la fiche d'un joueur → sans fiche ouverte, curseur sur la recherche de pseudo puis,
 // une fois le joueur choisi, la fiche s'ouvre directement sur cette section. Lien direct : #a/<id>.
 const ADM_NAV_ACTIONS = [
-  { id: 'find-player',    tab: 'players',  target: 'player-search-input',  label: 'Trouver un joueur (ouvrir sa fiche)',             keywords: 'pseudo chercher recherche debug joueur fiche gabpok', help: 'Tapez le pseudo et choisissez la suggestion : la fiche s\'ouvre sous la recherche.' },
+  { id: 'find-player',    tab: 'players',  target: 'player-search-input',  pin: '👤 Joueur', label: 'Trouver un joueur (ouvrir sa fiche)',             keywords: 'pseudo chercher recherche debug joueur fiche gabpok', help: 'Tapez le pseudo et choisissez la suggestion : la fiche s\'ouvre sous la recherche.' },
   { id: 'reset-test',     tab: 'players',  target: 'pd-sec-tests', player: true, label: 'Recommencer un test à zéro (joueur)', keywords: 'reset réinitialiser rejouer essai remise à zéro tentative snapshot instantané', help: 'Fiche du joueur → 🧪 Essais de test → « Recommencer un test à zéro ». Confirmation avec motif et pseudo ; instantané archivé avant.' },
   { id: 'export-tests',   tab: 'players',  target: 'pd-sec-tests', player: true, label: 'Exporter l\'historique des essais d\'un joueur', keywords: 'csv json tentatives historique', help: 'Fiche du joueur → 🧪 Essais de test → « Exporter CSV » ou « Exporter JSON complet ».' },
   { id: 'delete-test-account', tab: 'players', target: 'pd-sec-sensitive', player: true, label: 'Supprimer un compte de test (refaire l\'inscription)', keywords: 'supprimer effacer compte test inscription réinscription signup', help: 'Fiche du joueur → 🗑 Actions sensibles : marquer comme compte de test, puis « Supprimer le compte de test » (pseudo exact + SUPPRIMER + motif).' },
@@ -654,21 +682,29 @@ const ADM_NAV_ACTIONS = [
   { id: 'gains',          tab: 'economy',  sub: 'gains', target: 'eco-coin-gain', label: 'Modifier les gains (multiplicateurs)',     keywords: 'gain pièces fragments multiplicateur économie', help: 'Économie → Gains : saisir puis « Enregistrer les paramètres économiques ».' },
   { id: 'chest-costs',    tab: 'rewards',  target: 'rw-cards', label: 'Changer le prix des coffres',           keywords: 'coût prix coffre simple rare antique limite', help: '🎲 Coffres & drops → « Modifier ce coffre » : prix, limite et récompenses vont dans le brouillon, appliqués ensemble à la publication (#88).' },
   { id: 'gem-ledger',     tab: 'economy',  sub: 'ledger', target: 'gem-ledger-card', label: 'Vérifier le registre de gemmes',       keywords: 'gemmes soldes écart', help: 'Économie → Registre de gemmes (lecture ; changer le mode demande une note).' },
-  { id: 'season-end',     tab: 'season-overview', target: 'season-end-card', label: 'Changer la date de fin de la saison',        keywords: 'prolonger avancer fin saison date', help: 'Saison en cours → « Date de fin de la saison active » (journalisé).' },
+  { id: 'season-end',     tab: 'season-overview', target: 'season-end-card', pin: '📅 Fin de saison', label: 'Changer la date de fin de la saison',        keywords: 'prolonger avancer fin saison date', help: 'Saison en cours → « Date de fin de la saison active » (journalisé).' },
   { id: 'season-close',   tab: 'season-overview', target: 'season-critical-card', label: 'Clore la saison (zone critique)',      keywords: 'terminer fermer saison', help: 'Saison en cours → Zone critique. Confirmation obligatoire.' },
   { id: 'points-adjust',  tab: 'points',   target: 'pt-adjust-card',       label: 'Ajuster les points de récompense d\'un joueur',  keywords: 'corriger points mérite manuel', help: 'Ajustement motivé et tracé.' },
   { id: 'contest-winners',tab: 'contest',  target: 'ct-winners-card',      label: 'Gagnants du concours et remise des lots',        keywords: 'tirage attribution lot remise', help: 'Concours → Gagnants et remise des lots.' },
   { id: 'shop-orders',    tab: 'shop',     target: 'sh-orders-card',       label: 'Traiter les commandes de cadeaux',               keywords: 'commande expédition livraison', help: 'Boutique de cadeaux → Commandes.' },
   { id: 'upgrade-suspend',tab: 'upgrades', target: 'up-ctl-card',          label: 'Suspendre une amélioration en urgence',          keywords: 'désactiver bloquer urgence', help: 'Améliorations → 🚨 Suspension d\'urgence (motif demandé).' },
-  { id: 'news-add',       tab: 'news',     target: 'btn-news-add',         label: 'Rédiger une actualité',                          keywords: 'annonce publier nouvelle', help: '« ＋ Ajouter » ouvre la fiche ; la publication se fait dans la fiche.' },
+  { id: 'news-add',       tab: 'news',     target: 'btn-news-add',         pin: '📰 Actualité',         label: 'Rédiger une actualité',                          keywords: 'annonce publier nouvelle', help: '« ＋ Ajouter » ouvre la fiche ; la publication se fait dans la fiche.' },
   { id: 'event-add',      tab: 'events',   target: 'btn-ev-add',           label: 'Préparer un événement',                          keywords: 'mensuel calendrier', help: '« ＋ Nouvel événement » ouvre la fiche ; pour un objet : fiche de l\'événement → « ＋ Ajouter un souvenir ».' },
   { id: 'event-transition', tab: 'events', target: 'btn-ev-transition',    label: 'Tester le passage au mois suivant',              keywords: 'bascule simulation mois événement minuit', help: 'Simulation en lecture seule : événement actif à 23:59:59, 00:00:00 et 00:01.' },
   { id: 'block-add',      tab: 'blocks',   target: 'btn-bk-add',           label: 'Ajouter un bloc',                                keywords: 'minerai matériau nouveau', help: 'Le bloc entre dans le brouillon ; « Publier » le met en jeu.' },
   { id: 'mission-add',    tab: 'missions', target: 'btn-mq-add',           label: 'Ajouter une mission quotidienne',                keywords: 'quête nouvelle', help: '« ＋ Ajouter une mission » ouvre la fiche.' },
+  // #162 : rubriques issues de l'ancienne page Monuments (pin = accès rapide en tête du menu, libellé court)
+  { id: 'incubation-recipe', tab: 'creatures', sub: 'tests', target: 'cre-owner-test', pin: '🥚 Recette incubation', label: 'Recette de l\'incubation (œuf expérimental)', keywords: 'opalisse éclosion œuf oeuf test incubateur recette propriétaire reset réattribuer', help: '🥚 Créatures → 🧪 Tests admin → Recette de l\'incubation : état de l\'œuf, attribution (GO), remise à zéro (RESET), réglages de recette.' },
+  { id: 'explore-recipe', tab: 'creatures', sub: 'tests', target: 'cre-explore', label: 'Recette de l\'exploration des créatures', keywords: 'exploration stamina zones butin créature recette', help: '🥚 Créatures → 🧪 Tests admin → Exploration : ouverture (GO + note après l\'éclosion), durée, zones (JSON avancé replié), remise à zéro.' },
+  { id: 'referral-egg',   tab: 'creatures', sub: 'referral', target: 'cre-ref-n', label: 'Régler l\'œuf de parrainage', keywords: 'parrainage filleuls conditions récompense taupyre', help: '🥚 Créatures → Incubateur & parrainage : conditions (filleuls, profondeur, blocs, ancienneté), activation, réexamen.' },
+  { id: 'monument-add',   tab: 'monuments', target: 'mon-add', label: 'Ajouter un monument', keywords: 'nouveau monument recette dates', help: '« ＋ Ajouter un monument » ouvre la fiche dédiée ; « ✎ Modifier » sur un monument aussi.' },
+  { id: 'material-prices', tab: 'consumables', sub: 'materials', target: 'ms-pct', label: 'Régler la revente et le stock des matériaux', keywords: 'revente prix achat plafond stock commun', help: '🛒 Matériaux, runes & bombes → 🧱 Matériaux : barème, plafond quotidien, prix par matériau.' },
+  { id: 'village-building-add', tab: 'village', sub: 'catalog', target: 'vil-add', label: 'Ajouter un bâtiment au village', keywords: 'catalogue bâtiment nouveau', help: '🏡 Mon village → Bâtiments → « ＋ Ajouter un bâtiment » (une ligne = un type).' },
   { id: 'ai-budget',      tab: 'config',   target: 'ai-budget-card',       label: 'Voir les dépenses IA (budget)',                  keywords: 'openai coût plafond', help: 'Configuration → 🤖 Budget IA.' },
   { id: 'antibot-mode',   tab: 'config',   target: 'config-rows',          label: 'Régler le mode anti-bot',                        keywords: 'off shadow observation protection', help: 'Configuration → 🛡 Protections (anti-triche) → Mode anti-bot.' },
 ];
 const admNavItem = id => ADM_NAV.find(t => t.id === id && (!t.available || t.available())) ?? null;
+admDialogSetup('mon-dialog');   // fiche Ajouter / Modifier un monument (#162), remplie par monuments-admin.js
 
 // Préférences d'affichage du menu (replié aux icônes, groupes fermés) : seul état gardé dans le navigateur, purement
 // visuel ; la rubrique courante reste dans le fragment d'URL (#50-F). Aucune donnée d'administration n'y est stockée.
@@ -719,16 +755,12 @@ function admNavBuild() {
       list.appendChild(btn);
       if (t.subs) list.appendChild(admNavSubBar(t, 'nav-subs'));
     }
-    head.addEventListener('click', () => {
-      const open = head.getAttribute('aria-expanded') !== 'true';
-      admNavSetGroup(g.id, open);
-      const p = admNavPrefs();
-      p.closed = open ? p.closed.filter(x => x !== g.id) : [...new Set([...p.closed, g.id])];
-      admNavSavePrefs(p);
-    });
+    // #162 : une seule catégorie ouverte à la fois (accordéon) ; rien n'est retenu dans le navigateur, la catégorie
+    // ouverte au chargement est celle de la rubrique affichée (admNavMark).
+    head.addEventListener('click', () => admNavSetGroup(g.id, head.getAttribute('aria-expanded') !== 'true'));
     wrap.append(head, list);
     host.appendChild(wrap);
-    admNavSetGroup(g.id, !prefs.closed.includes(g.id));
+    admNavSetGroup(g.id, false);
   }
   // Sous-rubriques : même barre en tête de la rubrique (visible aussi sur smartphone, menu fermé).
   for (const t of ADM_NAV) {
@@ -737,6 +769,20 @@ function admNavBuild() {
     const head = sec.querySelector(':scope > .section-header');
     const bar = admNavSubBar(t, 'sub-nav');
     if (head) head.after(bar); else sec.prepend(bar);
+  }
+  // Accès rapide (#162) : quelques actions fréquentes en tête du menu (mêmes destinations que le plan 🧭, rien n'est déclenché)
+  const quick = document.getElementById('nav-quick');
+  quick.textContent = '';
+  for (const a of ADM_NAV_ACTIONS) {
+    if (!a.pin || !admNavItem(a.tab)) continue;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'nav-quick-btn';
+    b.dataset.action = a.id;
+    b.textContent = a.pin;
+    b.title = `${a.label} — ${a.help}`;
+    b.addEventListener('click', () => { if (admNavNarrow()) admNavMenu(false); admNavRun(a); });
+    quick.appendChild(b);
   }
   admNavCollapse(prefs.collapsed);
 }
@@ -825,6 +871,7 @@ function admNavPoint(el) {
 function admNavSetGroup(id, open) {
   const wrap = document.querySelector(`.nav-group[data-group="${id}"]`);
   if (!wrap) return;
+  if (open) for (const w of document.querySelectorAll('.nav-group')) if (w !== wrap) admNavSetGroup(w.dataset.group, false);   // accordéon (#162)
   wrap.querySelector('.nav-group-btn').setAttribute('aria-expanded', String(open));
   wrap.classList.toggle('is-closed', !open);
 }
@@ -9090,9 +9137,9 @@ function icRenderSheet() {
   if (_icFrom?.kind === 'mission' && t.key === `mission:${_icFrom.id}`) icButton(head, '← Retour à la fiche de la mission', () => mqBackTo(_icFrom.id));
   if (_icFrom?.kind === 'rewards' && t.key === _icFrom.key) icButton(head, '← Retour à Coffres & drops', () => rwBackFromStudio());
   if (t.kind === 'event' && t.event) icButton(head, '← Retour à la fiche de l\'objet d\'événement', () => evBackTo(t.event.id, t.event.itemId));
-  // Créature / œuf fossilisé (#135) : retour à la carte 🥚 (rubrique Monuments), où se fait la publication de la fiche
-  if (t.kind === 'creature') icButton(head, '← Retour aux œufs fossilisés et créatures', () => {
-    document.querySelector('.tab-btn[data-tab="monuments"]')?.click();
+  // Créature / œuf fossilisé (#135) : retour à 🥚 Créatures → Espèces & visuels (#162), où se fait la publication de la fiche
+  if (t.kind === 'creature') icButton(head, '← Retour à la fiche de l\'espèce (🥚 Créatures)', () => {
+    admNavOpen('creatures', 'species');
     if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad({ force: true });
     document.getElementById('cre-card')?.scrollIntoView({ block: 'start' });
   });
@@ -9106,7 +9153,7 @@ function icRenderSheet() {
   // #67 : pictogramme d'interface raccordé au jeu (application immédiate, confirmée) ou seulement stocké
   if (t.kind === 'ui' && !t.applicable) box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--warn' }, `Stockage seulement : ${t.notDeployable ?? 'ce pictogramme n\'est pas raccordé au jeu.'} Aucune image n'est appliquée automatiquement.`));
   // #66 : coffre de la boutique, même cycle que les pictogrammes (application en jeu confirmée, pas de brouillon)
-  if (t.kind === 'creature') box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--info' }, `Fiche d'espèce (#135) : une image par clic, jamais de génération automatique. « Appliquer » met l'image dans le BROUILLON de la fiche ; les joueurs ne la voient qu'après « Publier la fiche » (🎅 Monuments → 🥚). `
+  if (t.kind === 'creature') box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--info' }, `Fiche d'espèce (#135) : une image par clic, jamais de génération automatique. « Appliquer » met l'image dans le BROUILLON de la fiche ; les joueurs ne la voient qu'après « Publier la fiche » (🥚 Créatures → Espèces & visuels). `
     + (/\/oeuf$/.test(t.id) ? 'Œuf : l\'image validée (ou appliquée) de la créature est envoyée comme référence visuelle.' : 'Commence par la créature : elle servira de référence pour l\'œuf.')));
   if (t.kind === 'chest') box.appendChild(aiEl('p', { class: 'ic-notice ic-notice--info' }, `Emplacement en jeu : ${t.where}. Seul le visuel change : récompenses, prix et chances restent ceux de 🎲 Coffres & drops. `
     + 'Une proposition n\'est jamais appliquée automatiquement : « Appliquer cette image dans le jeu » la rend visible pour tous les joueurs après confirmation, « Revenir à l\'icône précédente » ou « Revenir à l\'emoji d\'origine » l\'annule.'));

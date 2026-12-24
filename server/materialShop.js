@@ -20,7 +20,7 @@
  *     portefeuille au centime (#113, nouvelle révision), journal `material_buys` (ajout seul).
  *   - Prix d'achat par défaut : `buyPct` % de la récompense de base du bloc (catalogue publié, 1 m, sans bonus), et
  *     TOUJOURS strictement supérieur au prix de vente courant (pas d'arbitrage vente → achat). Prix propre ou
- *     suspension par matériau dans le panel (🎅 Monuments → 💰 Revente).
+ *     suspension par matériau dans le panel (🛒 Matériaux, runes & bombes → 🧱 Matériaux).
  *   - Portées (drapeau `material_shop` de #131, indépendant de la vente) : OFF → 404 ; privé/pilote ou inventaire en
  *     avant-première → achat de TEST (stock commun de test, stock de test, aucune pièce débitée) ; public ET
  *     inventaire public → achat réel. Jamais de passage bac à sable → réel.
