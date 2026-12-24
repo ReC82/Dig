@@ -206,3 +206,105 @@ Crédits : aucun refus « insufficient_quota » en cours
     modèles : gpt-image-2.5-sunburst 133× 10.81 · gpt-5-mini-2025-08-07 47× 0.03 · gpt-5-mini 36× 0.00 · gpt-image-2.5-flare 5× 0.36
 Derniers échecs :
 ```
+
+---
+
+## Reprise du 24/12/2026 (soir) — ouverture de l'incubation publique (GO du propriétaire)
+
+### 1. Ticket
+#157 — [P1 urgent] Créatures — incubateur jouable, œuf administrateur et récompense parrainage avant 28/12 —
+https://github.com/ReC82/Dig/issues/157
+
+### 2. État réel
+**Déployé en production (SHA `57df526`) — en attente de recette.** Incubation publique **ACTIVE** pour tous les inscrits
+(drapeau `creatures` : `off` → `public`, décision `issue157-public-incubation-2026-12-24` appliquée au démarrage à 19:54:55).
+
+Base : commentaires du propriétaire du 24/12 — 8035051389 (éclosion Opalisse validée, GO pour lever le verrou de l'incubation
+publique, boutons « Faire éclore »/« Fermer » trop gris, persistance de la fiche à vérifier), 8035413963 (reprise de file, aucun GO
+public pour l'exploration/combat/reproduction) et 8036540867 (l'Œuf moussu n° 1 de Lloyd n'est pas incubable : exécuter
+l'ouverture sans nouvelle demande, pas de durée de recette pour cet œuf).
+
+### 3. Changements
+- `server/creatures.js`
+  - décision unique `publicIncubation157` : passe le drapeau `creatures` à `public` **seulement** s'il est OFF par une décision
+    (jamais après un OFF manuel du panel ; jamais rejouée) ; note citant le commentaire 8035051389 ;
+  - œufs **réels** : paramètres d'incubation **propres à l'espèce** (fiche de l'espèce) au lieu des réglages communs —
+    Mousselin 48 h, Opalisse 72 h, Taupyre 120 h, Lithor 168 h (valeurs proposées le 21/12) ; figés au placement ;
+    bac à sable et œuf de recette inchangés (réglages communs / réglages de test) ;
+  - `saveSpecies` accepte et borne `incubation` (durée 0,5–2000 h, charbon/h, réserve, intervalle de soin, `pause`/`slow`,
+    ralentissement %) : **réglable dans le panel** (🥚 Créatures → fiche espèce, champ JSON `incubation`) ;
+  - vue joueur : `rules` par œuf (aide ⓘ et durée affichée), `careMs` de l'incubation en cours.
+- `public/js/creatures.js` : libellés génériques (« œuf » et non « œuf fossilisé » : l'œuf moussu n'est pas fossile), nom
+  « Œuf moussu » et numéro ouvert dans la liste de placement, durée normale affichée (« ⏳ Éclosion en 2 j… »), règles ⓘ de
+  l'œuf, bouton « Fermer » de la fiche d'éclosion en bouton principal.
+- `public/css/creatures.css` : les boutons du volet n'héritaient d'aucun style commun (d'où l'aspect gris) → style local :
+  CTA doré (dégradé, relief), « Faire éclore » avec halo pulsé discret (désactivé sous `prefers-reduced-motion`), « Fermer »
+  doré pleine largeur, boutons secondaires lisibles, état désactivé distinct (opacité + gris).
+- `scripts/beta-flags-audit.js` : exception `preview:creatures` remplacée par l'état ouvert (24/12).
+- Changelog joueur : `server/content/changelog/2026-12-24-incubation-ouverte.json` (✨ feature, major, inscrits, lien village,
+  vignette de l'incubateur). Aucune annonce Bientôt à livrer (`oeufs-creatures` déjà archivée le 19/12) ; l'annonce
+  `exploration-creatures` (#158) reste dans Bientôt.
+- Tests : `test/creatures-157-public.test.js` (5), `test/e2e/incubator-157-public.e2e.js` (20 contrôles), e2e
+  `incubator-157` adapté au drapeau public.
+
+### 4. SHA et procédure de test
+- Branche `feature/157-ouverture-incubation-publique` (commit `d8e985f`), **develop `57df526`** (merge), déployé `57df526`.
+- `npm test` : 1859/1859 (branche, HOME temporaire sans clé IA) ; 1859/1859 (release `57df526`, HOME temporaire).
+- e2e Chromium (serveur de test 3101, base neuve, décisions appliquées) : `incubator-157-public` **20/20** ; `incubator-157`
+  **24/24** ; captures 320/390/PC revues.
+- GitHub Actions : develop `57df526` **success** (https://github.com/ReC82/Dig/actions/runs/51645552338) ; main `57df526`
+  voir le commentaire du ticket (run https://github.com/ReC82/Dig/actions/runs/51647940320).
+
+### 5. Vérifications, limites, données joueurs
+- Copie de la base de production démarrée avec la release : décision appliquée, empreintes identiques (users, user_saves,
+  season_rankings, seasons, leagues, player_click_tracking, creature_eggs, creatures, creature_incubations, inventory_stock).
+- Sur cette copie, compte du propriétaire : Œuf moussu n° 1 **incubable** avec les paramètres normaux (48 h, soin toutes les
+  24 h), incubateur libre ; Opalisse de recette **préservée** (PV 98, attaque 9, défense 16, bouclier 14, vitesse 8, stamina 100).
+- Fiche persistante après reconnexion : vérifiée en e2e (nouveau navigateur, connexion par mot de passe → même créature,
+  mêmes stats) et côté serveur (nouvelle lecture).
+- Aucune donnée supprimée ni réécrite ; aucune migration de schéma (lecture d'un champ déjà présent dans les fiches).
+- Non ouverts : exploration publique, combats, reproduction (l'exploration reste réservée à la créature de recette, #158).
+- Limite : une incubation déjà en cours garde ses paramètres d'origine (voulu : pas d'effet rétroactif).
+
+### 6. Déploiement
+- Avance rapide `main` 2222f31 → `57df526`, `scripts/deploy.sh` de la release : sauvegarde vérifiée
+  `~/backups/dig/dig-20261224-195454-pre-deploy-57df526.sqlite`, santé + version OK.
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+57df526` ; `quick_check` ok ;
+  journal sans erreur ; drapeau `creatures` = `public` ; empreintes joueurs identiques à la sauvegarde.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep 2222f31` + redémarrage ; ou, sans code, 🧪 Avant-premières →
+  `creatures` → OFF dans le panel (respecté, jamais rejoué).
+
+**Test fonctionnel à faire par le propriétaire (compte lody)** :
+1. Village → incubateur → l'Œuf moussu n° 1 est proposé avec « ⏳ Éclosion en 2 j au chaud et caressé » (pas « ouvre bientôt »).
+2. « Placer » → état « Froid » ; « Remplir » (24 charbons de l'inventaire) + « Caresser » → « Au chaud », chaleur ≈ 1 j, soin ≈ 1 j.
+3. Revenir dans 1–2 jours (caresser au moins une fois par 24 h, recharger) → « Prêt à éclore ! » avec le bouton doré pulsé →
+   éclosion animée → Mousselin + numéro public #000x ; « Fermer » doré.
+4. Se déconnecter / reconnecter : la fiche Mousselin et l'Opalisse restent dans Collection → Inventaire → Créatures.
+Classement : **Après lancement** (contenu, pas bloquant MVP).
+
+### 7. Choix techniques faits seul
+- Paramètres normaux par espèce (valeurs proposées le 21/12, réversibles, réglables par fiche) appliqués aux œufs réels ; le
+  bac à sable garde les réglages communs (horloge accélérée des tests admin).
+- Garde de la décision : seul un OFF posé par une décision est rouvert ; un OFF d'un admin est respecté.
+- Style local des boutons (même approche que l'exploration #158) plutôt qu'un style global `.btn` (risque d'effets de bord).
+
+### 8. Décisions demandées au propriétaire
+Aucune décision indispensable. Barèmes en service, réversibles (#139) : durées 48/72/120/168 h, coût de l'incubateur
+inchangé (12 000 pièces + 2 fragments + 10 quartz + 10 obsidienne), seuils de parrainage inchangés (50 blocs à la main,
+compte ≥ 24 h) — à ajuster au panel sur retour.
+
+### 9. Reste à faire
+- Recette propriétaire d'une éclosion publique réelle (≥ 2 jours pour le Mousselin).
+- Exploration publique / combats / reproduction : décisions séparées (#158 et suivants).
+
+### Recette UX
+U1–U12 : actions visibles immédiatement à 320/390/PC (captures `incubator157pub-*`), règles derrière ⓘ, libellés courts.
+U13 : visuels IA existants réutilisés (œuf/créature Mousselin, incubateur) — aucun placeholder ajouté. U14 : CTA d'éclosion
+animé (halo), animation d'éclosion existante conservée, `prefers-reduced-motion` respecté. Aucun placeholder restant.
+
+### API IA
+Aucun appel IA (assets existants réutilisés).
+
+### Changelog joueur / Bientôt
+`2026-12-24-incubation-ouverte` ajouté (publié 10 min après la mise en service confirmée). Bientôt : aucune annonce à livrer
+(`oeufs-creatures` déjà archivée) ; `exploration-creatures` conservée.
