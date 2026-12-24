@@ -3,6 +3,82 @@
 https://github.com/ReC82/Dig/issues/158 · Session DIGORCH du 21/12/2026 · GO de préparation du propriétaire du 21/12
 (dépendance #157 : « ne pas activer l'exploration, même de test, avant le GO éclosion »).
 
+
+## Reprise du 24/12/2026 — ouverture de la recette (GO du propriétaire)
+
+**État réel : Déployé en production (SHA `6250788`) — exploration de recette ACTIVE, en attente de ta recette.** Exploration de **recette OUVERTE** (créature de recette
+uniquement) ; **exploration publique toujours fermée** jusqu'à ta recette.
+
+- **Déclencheur** : ton commentaire du 24/12 (8035052225 : « Éclosion #157 validée… GO activation du parcours exploration
+  expérimental… sans activation publique ») et la remise en file (8035413595 : recette seule, sans reset ni réattribution
+  d'œuf, butin isolé, 30 min, ⚡30, note GO).
+- **État réel vérifié avant (base de production, lecture seule)** : version `57df526` ; Opalisse de recette **éclose le
+  24/12 à 13:47 UTC** (compte de recette, stamina 100/100, non retirée) ; réglage « Exploration de recette ouverte » =
+  **OFF** (jamais touché depuis le 21/12) ; 0 exploration, 0 butin. Aucune autre créature éclose.
+- **Changement** : décision appliquée **une seule fois** au démarrage, `issue158-explore-test-open-2026-12-24`
+  (`server/creatureExplore.js` → `applyOwnerDecisions`, appelée par `server/index.js`), note citant ton GO. Elle ne fait
+  que passer `test.enabled` OFF → ON, **seulement si le panel n'a jamais touché ces réglages** ; jamais rejouée (un OFF
+  du panel est respecté). Barème de recette inchangé : **30 min, ⚡30 sur 100, récupération 60/h**, zones Lisière des
+  bois / Vieille carrière. Butin de recette **isolé** (registre `creature_explore_loot`, jamais crédité dans l'inventaire
+  réel). Aucun reset, aucun œuf attribué ni réattribué, aucune donnée joueur modifiée.
+- **Exploration publique** : non ouverte — les créatures non-recette (premier œuf Mousselin, incubation publique #157…)
+  reçoivent toujours « bientôt » (`explore_soon`). L'annonce 🔜 Bientôt « exploration-creatures » reste en place.
+- **Test** : `test/creatures-explore-decision-158.test.js` (2 tests) — ouverture une fois, barème/zones inchangés,
+  rejouée = rien, OFF du panel jamais annulé, liste limitée à la recette. Tests du 21/12 inchangés et verts.
+
+### Accès et procédure de recette (chemins #162)
+
+1. **Panel** → domaine 🏘️ Village → **🥚 Créatures → 🧪 Tests admin → 🧭 Exploration des créatures (#158) — recette** :
+   attendu « ouverte », créature de recette Opalisse (stamina 100), 0 exploration. (Recherche du panel : « exploration ».)
+2. **Jeu** (compte de recette) → **Collection → 🎒 Inventaire → 🦎 Créatures** → fiche de l'Opalisse → bloc
+   **🧭 Exploration** : 2 zones illustrées ; « Partir · 30 min · ⚡30 » vers la **Lisière des bois**.
+   Attendu : stamina 100 → 70, scène animée (départ → exploration → retour), compte à rebours 30 min.
+3. Fermer l'app / changer d'appareil : l'exploration continue côté serveur. Au retour : **🎒 Récupérer le butin** →
+   bois 3–6 (+ pierre 0–2), affiché « 🧪 Butin de recette (non crédité) » ; ton inventaire réel ne change pas ; un
+   second clic ou l'autre appareil ne donne rien de plus.
+4. Repartir vers la **Vieille carrière** (pierre 4–8 + charbon 1–3) ; après 3 sorties d'affilée : « Repos : encore X min ».
+5. Recommencer à volonté : panel → même section → `RESET` (exploration en cours annulée sans butin, stamina pleine).
+6. Pour refermer : décocher « Exploration de recette ouverte » → Enregistrer (jamais rouvert automatiquement).
+
+**Changelog joueur** : aucune entrée (recette administrateur sur la créature de recette, rien de nouveau pour les
+joueurs ; `Changelog-joueur: aucun` dans le commit). L'entrée viendra à l'ouverture publique (`replacesSoon`).
+**Bientôt** : annonce « exploration-creatures » conservée (fonctionnalité encore en chantier côté public).
+**Drapeaux (#139)** : aucun drapeau `previews` touché ; `beta-flags-audit.js` avant : 18 lignes, 0 restreinte,
+0 « lody seul ». La restriction « créature de recette seule » est voulue par ton GO (pas d'ouverture publique avant recette).
+**API IA** : aucun appel (visuels des zones du 21/12 réutilisés). **Recette UX** : aucun écran modifié (captures du 21/12
+toujours valables, U13/U14 tenus : zones illustrées IA + animation du trajet).
+
+### Déploiement (24/12/2026 20:57 Bruxelles)
+
+- Branche `feature/158-exploration-creatures` (`373f03b`), develop **`6250788`**, déployé **`6250788`** (avant : `57df526`)
+  par `scripts/deploy.sh` de la release ; `npm ci` non nécessaire (lock inchangé).
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261224-205705-pre-deploy-6250788.sqlite`.
+- **Tests locaux** : branche 1861/1861 (sans fichier de clé IA, `HOME` temporaire) ; develop = arbre identique à la
+  branche testée ; release `6250788` (`npm ci`, sans clé IA) 1861/1861.
+- **GitHub Actions** : develop `6250788` → **success** (https://github.com/ReC82/Dig/actions/runs/51654375662) ;
+  main `6250788` → https://github.com/ReC82/Dig/actions/runs/51657091049 (en cours à l'écriture, conclusion dans le
+  commentaire du ticket).
+- **Copie de la base de production** (release, port 3122) : santé ok, version `6250788`, décision appliquée
+  (`false → true`), fiche de l'Opalisse = mode recette, ⚡100, 2 zones ; empreintes des 6 tables joueurs **identiques** ;
+  copie supprimée.
+- **Version servie** : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+6250788`.
+- Après déploiement : journal « Décision issue158-explore-test-open-2026-12-24 appliquée : test.enabled false → true »,
+  aucune erreur ; `quick_check` ok ; réglage recette ON (30 min, ⚡30, +60/h) ; 0 exploration ; Opalisse intacte (⚡100,
+  non retirée) ; empreintes joueurs = sauvegarde pré-déploiement.
+- Retour arrière : panel → décocher « Exploration de recette ouverte » (immédiat) ; code :
+  `git -C /home/ubuntu/Dig reset --keep 57df526` + `sudo systemctl restart dig` (la décision reste inscrite, inerte).
+- **Classement** : Après lancement (P1 créatures, aucune incidence sur le MVP public).
+
+### Décisions demandées
+
+1. Après ta recette : **ouverture publique** de l'exploration ? Recommandation : barème normal 4 h / ⚡40 / +10 par heure,
+   butin réel dans l'inventaire, quantités ≈ ×2 pour 4 h. Rien n'est ouvert sans ta décision.
+2. Butin de recette : rester isolé (recommandé) — aucune action si d'accord.
+
+---
+
+## Rapport initial du 21/12/2026
+
 ## 1. État réel
 
 **Déployé en production (SHA `306d935`) — exploration de recette prête mais FERMÉE**, en attente de ta confirmation de
