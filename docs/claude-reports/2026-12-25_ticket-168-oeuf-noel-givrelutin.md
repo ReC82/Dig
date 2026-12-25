@@ -243,4 +243,11 @@ inventaire.
    ressource apparaît dans 🎒 Inventaire.
 
 ## Nettoyage de fin de ticket (#138)
-(bilan ajouté après `end-ticket 168 --apply`, voir ci-dessous)
+`node scripts/storage-hygiene.js end-ticket 168 --apply --remove-worktree` :
+
+**Nettoyage fin de ticket #168** : 3 élément(s) supprimé(s) (409.5 Mo) · libre 23.23 Go → 23.62 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-168-hc9DxV (39.5 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-1e7654a (185.0 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-168 (185.0 Mo)
+
+Branche `feature/168-givrelutin-noel` conservée (poussée, intégrée à develop et main). Serveurs de test arrêtés ; copies de base supprimées.
