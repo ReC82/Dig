@@ -49,14 +49,17 @@ function removeRunDir(runDir) {
 function main(argv) {
   const runDir = fs.mkdtempSync(path.join(os.tmpdir(), RUN_PREFIX));
   const keep = process.env.DIG_TEST_KEEP_TMP === '1';
-  const files = argv.length ? argv : defaultTestFiles();
+  // #190 : les options `--…` (ex. `--test-reporter=…`) sont transmises à node --test ; le reste = fichiers.
+  const extraFlags = argv.filter((a) => a.startsWith('--'));
+  const fileArgs = argv.filter((a) => !a.startsWith('--'));
+  const files = fileArgs.length ? fileArgs : defaultTestFiles();
   const env = { ...process.env, TMPDIR: runDir, TMP: runDir, TEMP: runDir, DIG_TEST_RUN_DIR: runDir };
   // Lancé depuis un test (test #128), ne pas hériter du mode « sous-processus » de node --test.
   delete env.NODE_TEST_CONTEXT;
   // #168 : le cadeau de Noël (horloge réelle) ne doit pas créer d'œufs ni d'événements dans les serveurs des autres suites.
   if (env.DIG_HOLIDAY_GIFT === undefined) env.DIG_HOLIDAY_GIFT = '0';
 
-  const child = spawn(process.execPath, [...NODE_TEST_FLAGS, ...files], { cwd: ROOT, env, stdio: 'inherit' });
+  const child = spawn(process.execPath, [...NODE_TEST_FLAGS, ...extraFlags, ...files], { cwd: ROOT, env, stdio: 'inherit' });
 
   let finished = false;
   const finish = (code) => {
