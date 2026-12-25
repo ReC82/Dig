@@ -6,16 +6,16 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { makeTmpDir } = require('./helpers/tmp-dir'); // #128 : supprimé à la sortie
 
 const ROOT = path.join(__dirname, '..');
 const SCRIPT = path.join(ROOT, 'tools', 'collections', 'horizon-ticket.sh');
 const WORKFLOW = path.join(ROOT, '.github', 'workflows', 'weekly-collections-horizon.yml');
 
 function sandbox(openIssues) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-48j-'));
+  const dir = makeTmpDir('dig-48j-');
   const log = path.join(dir, 'gh.log');
   // Faux gh : `issue list` renvoie la sortie jq attendue (numéros), `issue create` est journalisé.
   fs.writeFileSync(path.join(dir, 'gh'), `#!/usr/bin/env bash
