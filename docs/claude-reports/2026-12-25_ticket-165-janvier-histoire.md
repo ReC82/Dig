@@ -2,6 +2,60 @@
 
 Lien : https://github.com/ReC82/Dig/issues/165 — session DIGORCH du 24–25/12/2026 (nuit, Bruxelles).
 
+
+## Mise à jour du 25/12/2026 (soir) — GO PUBLICATION JANVIER appliqué
+
+**Déployé en production (SHA `e73ccf0`) — événement PLANIFIÉ, actif automatiquement le 01/01/2027 à 00:01 (Bruxelles). En attente de recette.**
+
+Le propriétaire a donné son GO écrit le 25/12 (issuecomment-8067061297). Il demande de publier et planifier
+l'événement tel qu'il a été préparé, sans aucune modification.
+
+**Ce qui a été fait**
+- `server/monthlyEvents.js` : nouvelle décision écrite unique `issue165-janvier-histoire-2027-planifie` dans `OWNER_DECISIONS`, avec le même mécanisme que novembre et Noël (#56).
+  - Elle n'est appliquée que si la fiche est encore le brouillon public de révision 32 (celui relu en production), et elle passe les contrôles du bouton « Planifier ».
+  - Elle est journalisée et appliquée une seule fois (`monthly_event_meta`). Elle n'est jamais rejouée, même après un « Repasser en brouillon » fait dans le panel.
+  - Nouvelle option `publishImages: true` : la décision publie aussi les 31 illustrations retenues, comme le demande le GO. Les décisions précédentes, qui n'ont pas cette option, ne changent pas.
+- Catalogue, textes, euro du 01/01, fiche du 13/01, barème de novembre et règles de bonus : **inchangés** (c'est testé). Aucune image n'a été générée.
+- `server/content/changelog/2027-01-01-janvier-remonte-le-temps.json` : annonce joueur ✨ (`major`, lien Collection), avec `availableAt` = 31/12/2026 23:01 UTC (soit le 01/01 00:01 à Bruxelles). Elle n'est donc jamais publiée avant le début de l'événement. Pas d'annonce Bientôt : il n'en existait aucune pour janvier, et l'événement n'est pas un chantier en cours.
+- `test/january-publish-165.test.js` (4 tests) :
+  - la révision visée est celle d'un import frais (fichier + explications + 31 illustrations) ;
+  - la décision est appliquée une seule fois, planifie l'événement et publie 31/31 images, sans changer le barème ;
+  - les bascules d'heure sont exactes : Noël seul jusqu'au 31/12 23:59:59, aucun événement à 00:00, janvier du 01/01 00:01 au 31/01 23:59:59, fin le 01/02 à 00:00 ;
+  - aucun drop avant 00:01 ; avec un tirage forcé, les 31 souvenirs sortent pendant janvier ; plus rien après la fin ; les souvenirs de décembre et de janvier restent dans l'inventaire.
+
+**Vérifications**
+- Tests locaux : `node scripts/validate.js`, profil CRITIQUE, 261/261 fichiers, **1962/1962 verts** (13 min 43 s, HOME isolé), arbre `c6c83d0b8ec5`. Pour develop et la release, la preuve a été réutilisée (arbre identique).
+- GitHub Actions : run https://github.com/ReC82/Dig/actions/runs/51844666331 → **success** sur `e73ccf0`.
+- Copie de la base de production (release) :
+  - démarrage `NODE_ENV=production` sur le port 3122 : `/health` ok, `/api/version` = `1.0.0+e73ccf0` ;
+  - la décision est appliquée au démarrage (planifié, rév. 33, 31 images) ;
+  - les empreintes de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` sont identiques ;
+  - la copie a été supprimée ensuite.
+- Production après `scripts/deploy.sh` :
+  - sauvegarde vérifiée `dig-20261225-214210-pre-deploy-e73ccf0.sqlite` ;
+  - les 2 domaines répondent 200, version `1.0.0+e73ccf0` ;
+  - journal : « Décision issue165-janvier-histoire-2027-planifie : planifié du 1er janvier 2027 à 00 h 01 au 31 janvier 2027 à 23 h 59, heure de Bruxelles, 31 image(s) publiée(s) » ;
+  - `quick_check` ok ; empreintes joueurs identiques à la sauvegarde ;
+  - `janvier_histoire_2027` : `scheduled`, 2026-12-31T23:01Z → 2027-01-31T23:00Z ; les 31 images sont publiées et servies (31 × HTTP 200) ;
+  - `noel_2026` reste `scheduled` et **actif** jusqu'au 01/01 00:00 ;
+  - `/api/events` : `active` = Noël (31 objets) ; janvier n'apparaît que dans `upcoming`, sans objets. Il n'est jamais présenté comme actif ;
+  - l'annonce du changelog n'est pas encore visible (normal avant le 01/01 00:01).
+- Non fait : nouvelle capture e2e. Aucun écran n'a été modifié : seules les données de l'événement changent, et l'affichage reste celui de novembre et Noël, déjà recetté.
+
+**Retour arrière** : Admin → 🎉 Événements → Janvier → « Repasser en brouillon ». Les drops s'arrêtent aussitôt et les objets déjà trouvés sont conservés ; la décision n'est jamais rejouée. Pour le code : redéployer `9044831`, sans effet sur les données.
+
+**Test fonctionnel à faire par le propriétaire**
+1. Dès maintenant : Admin → 🎉 Événements. Janvier doit être affiché « Planifié » du 01/01 00:01 au 31/01 23:59, avec 31 objets et leurs images. Côté joueur, Noël est toujours actif et janvier n'est pas encore actif.
+2. Le 01/01 après 00:01 : jouer quelques minutes. Collection → souvenirs du mois : l'événement ⏳ « Janvier, la mine remonte le temps » est affiché. Un souvenir trouvé montre son image et son « Pourquoi cet objet ? ». La cloche affiche la nouveauté. Les souvenirs de Noël sont toujours là.
+
+Classement : **Après lancement** (contenu mensuel, échéance calendaire tenue).
+
+**Décisions demandées au propriétaire** : aucune. Les questions de la session précédente (publication, barème, euro, 13/01) sont tranchées par le GO du 25/12.
+
+**Changelog joueur** : `2027-01-01-janvier-remonte-le-temps` ajouté. **Bientôt** : aucune annonce existante, aucune ajoutée (voir plus haut). **API IA** : aucun appel IA.
+
+---
+
 ## 1. État réel
 
 **Déployé en production (SHA `ee27b87`) — événement en BROUILLON, en attente de la recette et de la décision de publication du propriétaire.**
