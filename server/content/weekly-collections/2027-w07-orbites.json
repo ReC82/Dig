@@ -1,0 +1,199 @@
+{
+  "pack": "semaine_2027_w07_orbites_v1",
+  "week": "2027-W07",
+  "concept": "Collection de la semaine S07 « La Saison des Orbites » (15/02/2027 → 21/02/2027) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 25/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "orbites_2027",
+    "icon": "🪐",
+    "names": {
+      "fr": "Les Reliques des Orbites",
+      "en": "The Orbit Relics",
+      "nl": "De relikwieën van de banen",
+      "es": "Las reliquias de las órbitas"
+    }
+  },
+  "items": [
+    {
+      "id": "piece_decimale",
+      "refDate": "2027-02-15",
+      "rarity": "commun",
+      "icon": "🪙",
+      "names": {
+        "fr": "La pièce décimale toute neuve",
+        "en": "The brand-new decimal coin",
+        "nl": "De gloednieuwe decimale munt",
+        "es": "La moneda decimal flamante"
+      },
+      "stories": {
+        "fr": "Cette petite pièce a quitté son porte-monnaie le jour où l'on a changé de calcul. Perdue entre shillings et pence, elle a creusé pour réfléchir au calme. Elle sait maintenant compter jusqu'à cent, mais seulement à l'envers.",
+        "en": "This little coin left its purse on the day the sums changed. Lost between shillings and pence, it dug down to think in peace. It can now count to one hundred, but only backwards.",
+        "nl": "Dit muntje verliet zijn portemonnee op de dag dat het rekenen veranderde. Verdwaald tussen shillings en pence groef het zich in om rustig na te denken. Nu kan het tot honderd tellen, maar alleen achterstevoren.",
+        "es": "Esta monedita dejó su monedero el día en que cambiaron las cuentas. Perdida entre chelines y peniques, cavó hacia abajo para pensar con calma. Ya sabe contar hasta cien, pero solo al revés."
+      },
+      "context": {
+        "fr": "15 février 1971 : c'est le « Decimal Day » au Royaume-Uni et en Irlande. La livre n'est plus divisée en 20 shillings de 12 pence, mais en 100 nouveaux pence, avec de nouvelles pièces.",
+        "en": "15 February 1971: it is Decimal Day in the United Kingdom and Ireland. The pound is no longer divided into 20 shillings of 12 pence each, but into 100 new pence, with new coins.",
+        "nl": "15 februari 1971: Decimal Day in het Verenigd Koninkrijk en Ierland. Het pond wordt niet langer verdeeld in 20 shilling van 12 pence, maar in 100 nieuwe pence, met nieuwe munten.",
+        "es": "15 de febrero de 1971: es el Decimal Day en el Reino Unido e Irlanda. La libra deja de dividirse en 20 chelines de 12 peniques y pasa a valer 100 nuevos peniques, con monedas nuevas."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Decimal_Day",
+      "sourceTitle": "Wikipedia — Decimal Day"
+    },
+    {
+      "id": "telephone_trois_chiffres",
+      "refDate": "2027-02-16",
+      "rarity": "commun",
+      "icon": "☎️",
+      "names": {
+        "fr": "Le téléphone à trois chiffres",
+        "en": "The three-digit telephone",
+        "nl": "De telefoon met drie cijfers",
+        "es": "El teléfono de tres cifras"
+      },
+      "stories": {
+        "fr": "Ce vieux téléphone rouge ne retient que trois chiffres, mais il les compose avec un sérieux absolu. Si ta pioche reste coincée dans un bloc de granit, il sonne tout seul pour prévenir les secours. Ils n'arrivent jamais : trop profond.",
+        "en": "This old red telephone only remembers three digits, but it dials them with total seriousness. If your pickaxe gets stuck in a granite block, it rings by itself to call for help. Help never arrives: far too deep.",
+        "nl": "Deze oude rode telefoon onthoudt maar drie cijfers, maar draait ze heel serieus. Zit je houweel vast in een blok graniet, dan belt hij vanzelf de hulpdiensten. Die komen nooit: veel te diep.",
+        "es": "Este viejo teléfono rojo solo recuerda tres cifras, pero las marca con total seriedad. Si tu pico se queda atascado en un bloque de granito, suena solo para pedir ayuda. La ayuda nunca llega: está demasiado hondo."
+      },
+      "context": {
+        "fr": "16 février 1968 : à Haleyville, en Alabama (États-Unis), le premier système téléphonique d'urgence 9-1-1 du pays entre en service. Ce numéro court à trois chiffres est ensuite adopté dans tout le pays.",
+        "en": "16 February 1968: in Haleyville, Alabama (United States), the country's first 9-1-1 emergency telephone system goes into service. The short three-digit number is later adopted across the nation.",
+        "nl": "16 februari 1968: in Haleyville, Alabama (Verenigde Staten), wordt het eerste 9-1-1-noodnummersysteem van het land in gebruik genomen. Dat korte nummer van drie cijfers wordt later in het hele land ingevoerd.",
+        "es": "16 de febrero de 1968: en Haleyville, Alabama (Estados Unidos), entra en servicio el primer sistema telefónico de emergencias 9-1-1 del país. Ese número corto de tres cifras se adopta después en todo el país."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Haleyville,_Alabama",
+      "sourceTitle": "Wikipedia — Haleyville, Alabama"
+    },
+    {
+      "id": "satellite_parapluie",
+      "refDate": "2027-02-17",
+      "rarity": "peu-commun",
+      "icon": "🛰️",
+      "names": {
+        "fr": "Le satellite parapluie",
+        "en": "The umbrella satellite",
+        "nl": "De paraplusatelliet",
+        "es": "El satélite paraguas"
+      },
+      "stories": {
+        "fr": "Ce petit satellite devait observer les nuages depuis l'espace. Il a fini dans ta mine, où il ne pleut jamais. Vexé, il annonce quand même la météo chaque matin : sec, sombre, quelques chutes de cailloux en fin de journée.",
+        "en": "This little satellite was meant to watch clouds from space. It ended up in your mine, where it never rains. Offended, it still gives the forecast every morning: dry, dark, a few falling pebbles late in the day.",
+        "nl": "Deze kleine satelliet moest vanuit de ruimte de wolken bekijken. Hij belandde in jouw mijn, waar het nooit regent. Beledigd geeft hij toch elke ochtend het weerbericht: droog, donker, later op de dag wat vallende steentjes.",
+        "es": "Este pequeño satélite debía observar las nubes desde el espacio. Acabó en tu mina, donde nunca llueve. Ofendido, da igualmente el tiempo cada mañana: seco, oscuro y alguna caída de piedras al final del día."
+      },
+      "context": {
+        "fr": "17 février 1959 : lancement depuis Cap Canaveral du satellite américain Vanguard 2, l'un des tout premiers satellites météorologiques, conçu pour mesurer la couverture nuageuse sur la face éclairée de la Terre.",
+        "en": "17 February 1959: the American satellite Vanguard 2 is launched from Cape Canaveral. One of the very first weather satellites, it was designed to measure cloud cover over the sunlit side of the Earth.",
+        "nl": "17 februari 1959: vanaf Cape Canaveral wordt de Amerikaanse satelliet Vanguard 2 gelanceerd, een van de allereerste weersatellieten. Hij moest de bewolking meten boven de verlichte kant van de aarde.",
+        "es": "17 de febrero de 1959: se lanza desde Cabo Cañaveral el satélite estadounidense Vanguard 2, uno de los primeros satélites meteorológicos, diseñado para medir la nubosidad sobre la cara iluminada de la Tierra."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Vanguard_2",
+      "sourceTitle": "Wikipedia — Vanguard 2"
+    },
+    {
+      "id": "pile_a_rondelles",
+      "refDate": "2027-02-18",
+      "rarity": "rare",
+      "icon": "🔋",
+      "names": {
+        "fr": "La pile à rondelles",
+        "en": "The stacked-disc battery",
+        "nl": "De batterij van schijfjes",
+        "es": "La pila de arandelas"
+      },
+      "stories": {
+        "fr": "Cette petite tour de rondelles de métal et de carton mouillé picote les doigts quand on la touche. Pose-la près de ta lampe de mineur : elle clignote de joie. Pose-la près de ta pioche : elle frétille. Ne la pose pas sur ta langue.",
+        "en": "This little tower of metal discs and damp cardboard tingles your fingers when you touch it. Put it next to your miner's lamp: it flickers with joy. Put it next to your pickaxe: it wiggles. Do not put it on your tongue.",
+        "nl": "Dit torentje van metalen schijfjes en nat karton prikt in je vingers als je het aanraakt. Zet het naast je mijnlamp: die flikkert van plezier. Zet het naast je houweel: dat wiebelt. Leg het niet op je tong.",
+        "es": "Esta torrecita de arandelas de metal y cartón mojado te hace cosquillas en los dedos al tocarla. Ponla junto a tu lámpara de minero: parpadea de alegría. Ponla junto a tu pico: se menea. No te la pongas en la lengua."
+      },
+      "context": {
+        "fr": "18 février 1745 : naissance d'Alessandro Volta à Côme (Italie). Physicien et chimiste, il invente en 1799 la pile voltaïque, première pile électrique, et l'unité de tension électrique, le volt, porte son nom.",
+        "en": "18 February 1745: Alessandro Volta is born in Como (Italy). A physicist and chemist, he invented the voltaic pile, the first electric battery, in 1799, and the unit of electric potential, the volt, is named after him.",
+        "nl": "18 februari 1745: Alessandro Volta wordt geboren in Como (Italië). De natuur- en scheikundige vond in 1799 de zuil van Volta uit, de eerste elektrische batterij, en de eenheid van elektrische spanning, de volt, is naar hem genoemd.",
+        "es": "18 de febrero de 1745: nace Alessandro Volta en Como (Italia). Físico y químico, inventó en 1799 la pila voltaica, la primera pila eléctrica, y la unidad de tensión eléctrica, el voltio, lleva su nombre."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Alessandro_Volta",
+      "sourceTitle": "Wikipedia — Alessandro Volta"
+    },
+    {
+      "id": "maquette_heliocentrique",
+      "refDate": "2027-02-19",
+      "rarity": "peu-commun",
+      "icon": "☀️",
+      "names": {
+        "fr": "La maquette du Soleil au centre",
+        "en": "The Sun-in-the-middle model",
+        "nl": "Het model met de zon in het midden",
+        "es": "La maqueta del Sol en el centro"
+      },
+      "stories": {
+        "fr": "Sur cette maquette en laiton, les planètes tournent autour d'un petit soleil doré. Tu l'as remontée, et maintenant tout tourne : les planètes, la lampe, ton wagonnet… Seul le bloc de granit refuse de bouger. Il a ses principes.",
+        "en": "On this brass model, the planets circle a little golden sun. You wound it up, and now everything spins: the planets, the lamp, your mine cart… Only the granite block refuses to move. It has principles.",
+        "nl": "Op dit koperen model draaien de planeten rond een gouden zonnetje. Jij hebt het opgewonden en nu draait alles: de planeten, de lamp, je mijnkarretje… Alleen het blok graniet weigert te bewegen. Het heeft principes.",
+        "es": "En esta maqueta de latón, los planetas giran alrededor de un solecito dorado. Le diste cuerda y ahora todo gira: los planetas, la lámpara, tu vagoneta… Solo el bloque de granito se niega a moverse. Tiene principios."
+      },
+      "context": {
+        "fr": "19 février 1473 : naissance de Nicolas Copernic à Toruń (Pologne). Astronome, il a proposé un modèle de l'Univers où la Terre et les planètes tournent autour du Soleil, et non l'inverse.",
+        "en": "19 February 1473: Nicolaus Copernicus is born in Toruń (Poland). An astronomer, he proposed a model of the universe in which the Earth and the planets orbit the Sun, rather than the other way round.",
+        "nl": "19 februari 1473: Nicolaus Copernicus wordt geboren in Toruń (Polen). Deze sterrenkundige stelde een model van het heelal voor waarin de aarde en de planeten rond de zon draaien, en niet omgekeerd.",
+        "es": "19 de febrero de 1473: nace Nicolás Copérnico en Toruń (Polonia). Astrónomo, propuso un modelo del universo en el que la Tierra y los planetas giran alrededor del Sol, y no al revés."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Nicolaus_Copernicus",
+      "sourceTitle": "Wikipedia — Nicolaus Copernicus"
+    },
+    {
+      "id": "chronometre_trois_orbites",
+      "refDate": "2027-02-20",
+      "rarity": "peu-commun",
+      "icon": "⏱️",
+      "names": {
+        "fr": "Le chrono des trois tours",
+        "en": "The three-lap stopwatch",
+        "nl": "De stopwatch van drie rondjes",
+        "es": "El cronómetro de las tres vueltas"
+      },
+      "stories": {
+        "fr": "Ce chronomètre a compté trois tours complets de la Terre sans perdre une seconde. Depuis, il chronomètre tout : tes coups de pioche, tes pauses, tes bâillements. Record actuel : un bloc de charbon en quatre secondes. Il attend mieux.",
+        "en": "This stopwatch counted three full laps around the Earth without losing a second. Since then it times everything: your pickaxe swings, your breaks, your yawns. Current record: one coal block in four seconds. It expects better.",
+        "nl": "Deze stopwatch telde drie volledige rondjes rond de aarde zonder een seconde te verliezen. Sindsdien timet hij alles: je houweelslagen, je pauzes, je gegaap. Huidig record: één blok steenkool in vier seconden. Hij verwacht beter.",
+        "es": "Este cronómetro contó tres vueltas completas a la Tierra sin perder un segundo. Desde entonces lo cronometra todo: tus golpes de pico, tus pausas, tus bostezos. Récord actual: un bloque de carbón en cuatro segundos. Espera más."
+      },
+      "context": {
+        "fr": "20 février 1962 : lors de la mission Mercury-Atlas 6, l'astronaute John Glenn, à bord de la capsule Friendship 7, devient le premier Américain à faire le tour de la Terre en orbite. Il en accomplit trois.",
+        "en": "20 February 1962: during the Mercury-Atlas 6 mission, astronaut John Glenn, aboard the Friendship 7 capsule, becomes the first American to orbit the Earth. He completes three orbits.",
+        "nl": "20 februari 1962: tijdens de missie Mercury-Atlas 6 wordt astronaut John Glenn, aan boord van de capsule Friendship 7, de eerste Amerikaan die in een baan om de aarde draait. Hij voltooit drie omlopen.",
+        "es": "20 de febrero de 1962: en la misión Mercury-Atlas 6, el astronauta John Glenn, a bordo de la cápsula Friendship 7, se convierte en el primer estadounidense en orbitar la Tierra. Completa tres órbitas."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Mercury-Atlas_6",
+      "sourceTitle": "Wikipedia — Mercury-Atlas 6"
+    },
+    {
+      "id": "rail_fonte_tordu",
+      "refDate": "2027-02-21",
+      "rarity": "legendaire",
+      "icon": "🚂",
+      "names": {
+        "fr": "Le rail en fonte tout tordu",
+        "en": "The bent cast-iron rail",
+        "nl": "De kromme gietijzeren rail",
+        "es": "El raíl de hierro fundido torcido"
+      },
+      "stories": {
+        "fr": "Ce bout de rail a vu passer la toute première locomotive, chargée de fer et de passagers ravis. Il a beaucoup soufflé, beaucoup plié, et le voilà tout tordu. Pose-le sous ton wagonnet : il fait des virages tout seul.",
+        "en": "This piece of rail saw the very first locomotive go by, loaded with iron and delighted passengers. It puffed a lot, bent a lot, and now it is all twisted. Put it under your mine cart: it takes corners by itself.",
+        "nl": "Dit stuk rail zag de allereerste locomotief voorbijkomen, vol ijzer en blije passagiers. Het zuchtte veel, boog veel en is nu helemaal krom. Leg het onder je mijnkarretje: het neemt vanzelf de bochten.",
+        "es": "Este trozo de raíl vio pasar la primerísima locomotora, cargada de hierro y de pasajeros encantados. Resopló mucho, se dobló mucho y ahora está todo torcido. Ponlo bajo tu vagoneta: toma las curvas solo."
+      },
+      "context": {
+        "fr": "21 février 1804 : au pays de Galles, la locomotive à vapeur de Richard Trevithick tire un train sur la voie des forges de Penydarren, de Merthyr Tydfil à Abercynon, avec 10 tonnes de fer et 70 hommes.",
+        "en": "21 February 1804: in Wales, Richard Trevithick's steam locomotive hauls a train along the Penydarren Ironworks tramway, from Merthyr Tydfil to Abercynon, carrying 10 tons of iron and 70 men.",
+        "nl": "21 februari 1804: in Wales trekt de stoomlocomotief van Richard Trevithick een trein over de sporen van de ijzerfabriek van Penydarren, van Merthyr Tydfil naar Abercynon, met 10 ton ijzer en 70 man.",
+        "es": "21 de febrero de 1804: en Gales, la locomotora de vapor de Richard Trevithick arrastra un tren por la vía de la ferrería de Penydarren, de Merthyr Tydfil a Abercynon, con 10 toneladas de hierro y 70 hombres."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Richard_Trevithick",
+      "sourceTitle": "Wikipedia — Richard Trevithick"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "pack": "saison_enigmes_v1",
+  "preferredWeek": "2027-W08",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "🧩",
+  "names": {
+    "fr": "La Saison des Énigmes",
+    "en": "The Riddle Season",
+    "nl": "Het seizoen van de raadsels",
+    "es": "La Temporada de los Enigmas"
+  },
+  "taglines": {
+    "fr": "La mine pose ses énigmes : ondes invisibles, étoile en retard, contes de Grimm et secret de la vie.",
+    "en": "The mine sets its riddles: invisible waves, a late star, Grimm's tales and the secret of life.",
+    "nl": "De mijn geeft raadsels op: onzichtbare golven, een verlate ster, sprookjes van Grimm en het geheim van het leven.",
+    "es": "La mina plantea sus enigmas: ondas invisibles, una estrella retrasada, cuentos de Grimm y el secreto de la vida."
+  }
+}

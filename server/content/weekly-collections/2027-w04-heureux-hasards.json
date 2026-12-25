@@ -1,0 +1,199 @@
+{
+  "pack": "semaine_2027_w04_heureux_hasards_v1",
+  "week": "2027-W04",
+  "concept": "Collection de la semaine S04 « La Saison des Heureux Hasards » (25/01/2027 → 31/01/2027) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 25/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "heureux_hasards_2027",
+    "icon": "🍀",
+    "names": {
+      "fr": "Les Coups de Chance de la Galerie",
+      "en": "The Lucky Strikes of the Tunnel",
+      "nl": "De gelukstreffers van de mijngang",
+      "es": "Los golpes de suerte de la galería"
+    }
+  },
+  "items": [
+    {
+      "id": "cornemuse_burns",
+      "refDate": "2027-01-25",
+      "rarity": "commun",
+      "icon": "🎶",
+      "names": {
+        "fr": "La cornemuse de poche",
+        "en": "The pocket bagpipes",
+        "nl": "De zakdoedelzak",
+        "es": "La gaita de bolsillo"
+      },
+      "stories": {
+        "fr": "Cette petite cornemuse joue toute seule chaque fois que tu casses un bloc. Le son résonne dans les galeries et fait trembler les stalactites. Les mineurs voisins réclament un poème avec, ou au moins des bouchons d'oreilles.",
+        "en": "These little bagpipes play all by themselves every time you break a block. The sound echoes through the tunnels and makes the stalactites tremble. The neighbouring miners want a poem with it, or at least some earplugs.",
+        "nl": "Deze kleine doedelzak speelt vanzelf telkens als je een blok kapotslaat. Het geluid galmt door de gangen en laat de stalactieten trillen. De mijnwerkers hiernaast willen er een gedicht bij, of op zijn minst oordopjes.",
+        "es": "Esta gaita pequeñita suena sola cada vez que rompes un bloque. El sonido retumba por las galerías y hace temblar las estalactitas. Los mineros vecinos piden que venga con un poema o, como mínimo, con tapones para los oídos."
+      },
+      "context": {
+        "fr": "25 janvier 1759 : naissance de Robert Burns à Alloway, en Écosse. Considéré comme le poète national écossais, il est fêté chaque année le jour de son anniversaire lors de la Burns Night, avec des « Burns suppers ».",
+        "en": "25 January 1759: Robert Burns is born in Alloway, Scotland. Regarded as Scotland's national poet, he is celebrated every year on his birthday on Burns Night, with Burns suppers around the world.",
+        "nl": "25 januari 1759: Robert Burns wordt geboren in Alloway, in Schotland. Hij geldt als de nationale dichter van Schotland en wordt elk jaar op zijn verjaardag gevierd tijdens Burns Night, met Burns suppers.",
+        "es": "25 de enero de 1759: nace Robert Burns en Alloway (Escocia). Considerado el poeta nacional escocés, se le celebra cada año el día de su cumpleaños en la Burns Night, con cenas llamadas Burns suppers."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Robert_Burns",
+      "sourceTitle": "Wikipedia — Robert Burns"
+    },
+    {
+      "id": "eclat_cullinan",
+      "refDate": "2027-01-26",
+      "rarity": "legendaire",
+      "icon": "💎",
+      "names": {
+        "fr": "L'éclat du diamant record",
+        "en": "The record diamond chip",
+        "nl": "De splinter van de recorddiamant",
+        "es": "La esquirla del diamante récord"
+      },
+      "stories": {
+        "fr": "Ce petit éclat prétend être le cousin du plus gros diamant brut jamais trouvé. Pour qu'on le croie, il brille si fort que tu dois creuser avec des lunettes de soleil. Il ne parle qu'en carats et refuse le wagonnet ordinaire.",
+        "en": "This little chip claims to be a cousin of the biggest rough diamond ever found. To make you believe it, it shines so brightly that you need sunglasses to dig. It only talks in carats and refuses to ride in an ordinary mine cart.",
+        "nl": "Deze kleine splinter beweert familie te zijn van de grootste ruwe diamant ooit gevonden. Om je te overtuigen, schittert hij zo fel dat je met een zonnebril moet graven. Hij praat alleen in karaat en weigert een gewoon mijnkarretje.",
+        "es": "Esta pequeña esquirla asegura ser prima del mayor diamante en bruto jamás encontrado. Para que la creas, brilla tanto que tienes que cavar con gafas de sol. Solo habla en quilates y se niega a subir a una vagoneta normal."
+      },
+      "context": {
+        "fr": "26 janvier 1905 : dans la mine Premier, à Cullinan (Afrique du Sud), Frederick Wells découvre le diamant Cullinan, 3 106 carats, le plus gros diamant brut de qualité gemme jamais trouvé.",
+        "en": "26 January 1905: at the Premier Mine in Cullinan, South Africa, Frederick Wells discovers the Cullinan Diamond, 3,106 carats, the largest gem-quality rough diamond ever found.",
+        "nl": "26 januari 1905: in de Premier-mijn in Cullinan (Zuid-Afrika) vindt Frederick Wells de Cullinan-diamant van 3106 karaat, de grootste ruwe diamant van edelsteenkwaliteit die ooit werd gevonden.",
+        "es": "26 de enero de 1905: en la mina Premier, en Cullinan (Sudáfrica), Frederick Wells descubre el diamante Cullinan, de 3106 quilates, el mayor diamante en bruto de calidad gema jamás encontrado."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Cullinan_Diamond",
+      "sourceTitle": "Wikipedia — Cullinan Diamond"
+    },
+    {
+      "id": "boite_musique_mozart",
+      "refDate": "2027-01-27",
+      "rarity": "peu-commun",
+      "icon": "🎼",
+      "names": {
+        "fr": "La boîte à musique prodige",
+        "en": "The child-prodigy music box",
+        "nl": "Het wonderkind-speeldoosje",
+        "es": "La caja de música prodigio"
+      },
+      "stories": {
+        "fr": "Tourne la manivelle de cette boîte à musique : elle joue une mélodie, puis en invente une autre, puis compose une symphonie entière avant que tu aies fini ton bloc. Elle a commencé toute petite et ne s'arrête plus.",
+        "en": "Turn the handle of this music box: it plays a tune, then invents another, then writes a whole symphony before you have finished your block. It started composing when it was very small and has never stopped since.",
+        "nl": "Draai aan het hendeltje van dit speeldoosje: het speelt een melodie, verzint er dan nog een en componeert een hele symfonie voor jij je blok kapot hebt. Het begon al toen het piepklein was en houdt niet meer op.",
+        "es": "Gira la manivela de esta caja de música: toca una melodía, luego inventa otra y compone una sinfonía entera antes de que termines tu bloque. Empezó cuando era muy pequeñita y ya no hay quien la pare."
+      },
+      "context": {
+        "fr": "27 janvier 1756 : naissance de Wolfgang Amadeus Mozart à Salzbourg. Enfant prodige, il devient l'un des plus grands compositeurs de la musique classique et achève plus de 800 œuvres.",
+        "en": "27 January 1756: Wolfgang Amadeus Mozart is born in Salzburg. A child prodigy, he became one of the greatest composers of classical music and completed more than 800 works.",
+        "nl": "27 januari 1756: Wolfgang Amadeus Mozart wordt geboren in Salzburg. Het wonderkind groeide uit tot een van de grootste componisten van de klassieke muziek en voltooide meer dan 800 werken.",
+        "es": "27 de enero de 1756: nace Wolfgang Amadeus Mozart en Salzburgo. Niño prodigio, llegó a ser uno de los más grandes compositores de la música clásica y completó más de 800 obras."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart",
+      "sourceTitle": "Wikipedia — Wolfgang Amadeus Mozart"
+    },
+    {
+      "id": "loupe_serendipite",
+      "refDate": "2027-01-28",
+      "rarity": "peu-commun",
+      "icon": "🔍",
+      "names": {
+        "fr": "La loupe des heureux hasards",
+        "en": "The serendipity magnifier",
+        "nl": "Het vergrootglas van het toeval",
+        "es": "La lupa de la serendipia"
+      },
+      "stories": {
+        "fr": "Avec cette loupe, tu ne trouves jamais ce que tu cherches. Tu cherches du charbon ? Tu trouves un bouton. Tu cherches ton bouton ? Tu tombes sur une pépite. Les mineurs l'adorent, les gens pressés un peu moins.",
+        "en": "With this magnifying glass, you never find what you are looking for. Looking for coal? You find a button. Looking for your button? You stumble on a nugget. Miners love it; people in a hurry, not so much.",
+        "nl": "Met dit vergrootglas vind je nooit wat je zoekt. Zoek je steenkool? Dan vind je een knoop. Zoek je die knoop? Dan struikel je over een goudklompje. Mijnwerkers zijn er dol op, mensen die haast hebben iets minder.",
+        "es": "Con esta lupa nunca encuentras lo que buscas. ¿Buscas carbón? Encuentras un botón. ¿Buscas tu botón? Te topas con una pepita. A los mineros les encanta; a la gente con prisa, bastante menos."
+      },
+      "context": {
+        "fr": "28 janvier 1754 : dans une lettre à son ami Horace Mann, l'écrivain anglais Horace Walpole emploie pour la première fois le mot « serendipity », tiré du conte des Trois Princes de Serendip, pour une découverte faite par hasard.",
+        "en": "28 January 1754: in a letter to his friend Horace Mann, English writer Horace Walpole first uses the word “serendipity”, taken from the tale The Three Princes of Serendip, to describe an unexpected discovery.",
+        "nl": "28 januari 1754: in een brief aan zijn vriend Horace Mann gebruikt de Engelse schrijver Horace Walpole voor het eerst het woord “serendipity”, naar het verhaal De drie prinsen van Serendip, voor een toevallige ontdekking.",
+        "es": "28 de enero de 1754: en una carta a su amigo Horace Mann, el escritor inglés Horace Walpole usa por primera vez la palabra «serendipity», tomada del cuento Los tres príncipes de Serendip, para un hallazgo inesperado."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Serendipity",
+      "sourceTitle": "Wikipedia — Serendipity"
+    },
+    {
+      "id": "corbeau_jamais_plus",
+      "refDate": "2027-01-29",
+      "rarity": "commun",
+      "icon": "🐦",
+      "names": {
+        "fr": "Le corbeau qui radote",
+        "en": "The repetitive raven",
+        "nl": "De raaf die steeds hetzelfde zegt",
+        "es": "El cuervo repetitivo"
+      },
+      "stories": {
+        "fr": "Ce corbeau en pierre noire ne connaît qu'un seul mot : « Jamais plus ! » Il reste du charbon ? « Jamais plus ! » On fait une pause ? « Jamais plus ! » Il exagère : en creusant un peu, il y en a toujours plus.",
+        "en": "This black stone raven knows only one word: “Nevermore!” Any coal left? “Nevermore!” Time for a break? “Nevermore!” He is exaggerating: if you dig a little deeper, there is always more.",
+        "nl": "Deze raaf van zwarte steen kent maar één woord: “Nooit meer!” Is er nog steenkool? “Nooit meer!” Even pauzeren? “Nooit meer!” Hij overdrijft: als je wat dieper graaft, is er altijd meer.",
+        "es": "Este cuervo de piedra negra solo sabe una palabra: «¡Nunca más!» ¿Queda carbón? «¡Nunca más!» ¿Hacemos una pausa? «¡Nunca más!» Exagera: si cavas un poco más hondo, siempre hay más."
+      },
+      "context": {
+        "fr": "29 janvier 1845 : le poème « Le Corbeau » (The Raven) d'Edgar Allan Poe paraît pour la première fois sous son nom dans le New York Evening Mirror. Ce poème rend l'auteur célèbre de son vivant.",
+        "en": "29 January 1845: Edgar Allan Poe's poem “The Raven” is first published under his name in the New York Evening Mirror. The poem made the author famous during his lifetime.",
+        "nl": "29 januari 1845: het gedicht “The Raven” (De raaf) van Edgar Allan Poe verschijnt voor het eerst onder zijn naam in de New York Evening Mirror. Het gedicht maakte de schrijver nog tijdens zijn leven beroemd.",
+        "es": "29 de enero de 1845: el poema «El cuervo» (The Raven) de Edgar Allan Poe se publica por primera vez con su nombre en el New York Evening Mirror. El poema hizo famoso al autor en vida."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/The_Raven",
+      "sourceTitle": "Wikipedia — The Raven"
+    },
+    {
+      "id": "canot_greathead",
+      "refDate": "2027-01-30",
+      "rarity": "commun",
+      "icon": "🛟",
+      "names": {
+        "fr": "Le canot insubmersible",
+        "en": "The unsinkable lifeboat",
+        "nl": "De onzinkbare reddingsboot",
+        "es": "El bote insumergible"
+      },
+      "stories": {
+        "fr": "Ce petit canot doublé de liège refuse de couler, même au fond d'une galerie inondée. Pose-le dans une flaque : il flotte. Pose-le sur un bloc : il flotte presque. Il rêve d'une vraie tempête, mais se contente de ta gourde.",
+        "en": "This little cork-lined boat refuses to sink, even at the bottom of a flooded tunnel. Put it in a puddle: it floats. Put it on a block: it almost floats. It dreams of a real storm, but makes do with your water bottle.",
+        "nl": "Dit bootje met een kurken rand weigert te zinken, zelfs onder in een ondergelopen gang. Zet het in een plas: het drijft. Zet het op een blok: het drijft bijna. Het droomt van een echte storm, maar neemt genoegen met je drinkfles.",
+        "es": "Este botecito forrado de corcho se niega a hundirse, incluso en el fondo de una galería inundada. Ponlo en un charco: flota. Ponlo sobre un bloque: casi flota. Sueña con una tormenta de verdad, pero se conforma con tu cantimplora."
+      },
+      "context": {
+        "fr": "30 janvier 1790 : à South Shields, en Angleterre, un canot de sauvetage construit par Henry Greathead fait son premier essai. Ses flancs doublés de liège le rendaient très flottant ; il pouvait porter vingt personnes.",
+        "en": "30 January 1790: in South Shields, England, a lifeboat built by Henry Greathead goes out on its first trial. Its cork-cased sides made it very buoyant, and it could carry twenty people.",
+        "nl": "30 januari 1790: in South Shields, in Engeland, maakt een reddingsboot van Henry Greathead zijn eerste proefvaart. Dankzij de met kurk beklede zijkanten bleef hij goed drijven; hij kon twintig mensen vervoeren.",
+        "es": "30 de enero de 1790: en South Shields (Inglaterra), un bote salvavidas construido por Henry Greathead sale a su primera prueba. Sus costados forrados de corcho lo hacían muy flotante y podía llevar a veinte personas."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Henry_Greathead",
+      "sourceTitle": "Wikipedia — Henry Greathead"
+    },
+    {
+      "id": "banane_spatiale_ham",
+      "refDate": "2027-01-31",
+      "rarity": "rare",
+      "icon": "🍌",
+      "names": {
+        "fr": "La banane de l'astronaute",
+        "en": "The astronaut's banana",
+        "nl": "De banaan van de astronaut",
+        "es": "El plátano del astronauta"
+      },
+      "stories": {
+        "fr": "Cette banane a fait un aller-retour dans l'espace et reste très fière de son voyage. Elle sert de récompense : appuie sur le bon levier au bon moment et elle te sourit. Tu préfères ta pioche ? Elle trouve ça vexant.",
+        "en": "This banana went to space and back and is still very proud of the trip. It works as a reward: pull the right lever at the right moment and it smiles at you. You'd rather have your pickaxe? It finds that rather hurtful.",
+        "nl": "Deze banaan is heen en terug naar de ruimte geweest en is daar nog altijd heel trots op. Ze dient als beloning: duw op het goede moment op de juiste hendel en ze lacht naar je. Je hebt liever je houweel? Dat vindt ze kwetsend.",
+        "es": "Este plátano fue al espacio y volvió, y sigue muy orgulloso de su viaje. Sirve de premio: empuja la palanca correcta en el momento justo y te sonríe. ¿Prefieres tu pico? Eso le parece de muy mal gusto."
+      },
+      "context": {
+        "fr": "31 janvier 1961 : le chimpanzé Ham effectue un vol suborbital lors de la mission américaine Mercury-Redstone 2. Premier grand singe envoyé dans l'espace, il est récupéré dans l'Atlantique le jour même.",
+        "en": "31 January 1961: the chimpanzee Ham makes a suborbital flight on the American Mercury-Redstone 2 mission. The first great ape launched into space, he is recovered from the Atlantic later that day.",
+        "nl": "31 januari 1961: de chimpansee Ham maakt een suborbitale vlucht tijdens de Amerikaanse missie Mercury-Redstone 2. Als eerste mensaap in de ruimte wordt hij later die dag uit de Atlantische Oceaan opgepikt.",
+        "es": "31 de enero de 1961: el chimpancé Ham realiza un vuelo suborbital en la misión estadounidense Mercury-Redstone 2. Primer gran simio enviado al espacio, es rescatado en el Atlántico ese mismo día."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Ham_(chimpanzee)",
+      "sourceTitle": "Wikipedia — Ham (chimpanzee)"
+    }
+  ]
+}

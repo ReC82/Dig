@@ -666,6 +666,8 @@ function adminView(now = new Date()) {
     exclusions: conn().prepare("SELECT name_key AS key, label, created_at AS createdAt FROM season_theme_names WHERE reason = 'excluded' ORDER BY created_at DESC").all(),
     packs, imageBudget: spent,
     plan: (() => { try { return preparationCalendar(now); } catch (err) { console.warn(`[seasonThemes] calendrier : ${err.message}`); return []; } })(),
+    // Horizon glissant des collections de la semaine (#48, instruction du 25/12/2026) : lecture seule
+    horizon: (() => { try { const h = require('./weeklyCollectionsAuto').horizon(now); return { ...h, weeks: h.weeks.slice(0, 8) }; } catch (err) { console.warn(`[seasonThemes] horizon : ${err.message}`); return null; } })(),
     events: conn().prepare('SELECT * FROM season_theme_events ORDER BY id DESC LIMIT 20').all()
       .map(e => ({ id: e.id, themeId: e.theme_id, action: e.action, details: e.details ? JSON.parse(e.details) : null, createdAt: e.created_at })),
   };

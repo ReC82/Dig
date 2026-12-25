@@ -1,0 +1,199 @@
+{
+  "pack": "semaine_2027_w08_enigmes_v1",
+  "week": "2027-W08",
+  "concept": "Collection de la semaine S08 « La Saison des Énigmes » (22/02/2027 → 28/02/2027) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 25/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "enigmes_2027",
+    "icon": "🧩",
+    "names": {
+      "fr": "Les Indices de l'Énigme",
+      "en": "The Riddle Clues",
+      "nl": "De aanwijzingen van het raadsel",
+      "es": "Las pistas del enigma"
+    }
+  },
+  "items": [
+    {
+      "id": "antenne_a_etincelles",
+      "refDate": "2027-02-22",
+      "rarity": "commun",
+      "icon": "📡",
+      "names": {
+        "fr": "L'antenne à étincelles",
+        "en": "The spark antenna",
+        "nl": "De vonkenantenne",
+        "es": "La antena de chispas"
+      },
+      "stories": {
+        "fr": "Cette drôle d'antenne crépite dès qu'on l'approche d'un filon. Elle prétend capter des ondes invisibles venues de très loin. Pour l'instant, elle n'a capté que les ronflements du mineur d'à côté, mais en très haute fidélité.",
+        "en": "This odd antenna crackles whenever you bring it near a vein of ore. It claims to catch invisible waves from very far away. So far it has only picked up the snoring of the miner next door, but in very high fidelity.",
+        "nl": "Deze rare antenne knettert zodra je haar bij een ertsader houdt. Ze beweert onzichtbare golven van heel ver op te vangen. Tot nu toe ving ze alleen het gesnurk van de mijnwerker hiernaast op, maar wel in heel hoge kwaliteit.",
+        "es": "Esta antena tan rara chisporrotea en cuanto la acercas a una veta. Asegura que capta ondas invisibles llegadas de muy lejos. De momento solo ha captado los ronquidos del minero de al lado, pero en altísima fidelidad."
+      },
+      "context": {
+        "fr": "22 février 1857 : naissance du physicien allemand Heinrich Hertz à Hambourg. Il a été le premier à prouver de façon concluante l'existence des ondes électromagnétiques, et l'unité de fréquence, le hertz, porte son nom.",
+        "en": "22 February 1857: German physicist Heinrich Hertz is born in Hamburg. He was the first to conclusively prove the existence of electromagnetic waves, and the unit of frequency, the hertz, is named after him.",
+        "nl": "22 februari 1857: de Duitse natuurkundige Heinrich Hertz wordt geboren in Hamburg. Hij bewees als eerste overtuigend dat elektromagnetische golven bestaan, en de eenheid van frequentie, de hertz, is naar hem genoemd.",
+        "es": "22 de febrero de 1857: nace en Hamburgo el físico alemán Heinrich Hertz. Fue el primero en demostrar de forma concluyente la existencia de las ondas electromagnéticas, y la unidad de frecuencia, el hercio, lleva su nombre."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Heinrich_Hertz",
+      "sourceTitle": "Wikipedia — Heinrich Hertz"
+    },
+    {
+      "id": "eclat_supernova",
+      "refDate": "2027-02-23",
+      "rarity": "rare",
+      "icon": "🌟",
+      "names": {
+        "fr": "L'éclat d'étoile en retard",
+        "en": "The late starburst shard",
+        "nl": "De verlate sterrenscherf",
+        "es": "La esquirla de estrella retrasada"
+      },
+      "stories": {
+        "fr": "Ce petit éclat brillant vient d'une étoile qui a explosé il y a très, très longtemps. Il a voyagé si loin qu'il arrive avec des milliers de siècles de retard. Il s'excuse beaucoup et éclaire ta galerie pour se faire pardonner.",
+        "en": "This shiny little shard comes from a star that exploded a very, very long time ago. It travelled so far that it arrives thousands of centuries late. It apologises a lot and lights up your tunnel to make up for it.",
+        "nl": "Deze glimmende scherf komt van een ster die heel, heel lang geleden ontplofte. Hij reisde zo ver dat hij duizenden eeuwen te laat aankomt. Hij verontschuldigt zich voortdurend en verlicht je gang om het goed te maken.",
+        "es": "Esta esquirla brillante viene de una estrella que explotó hace muchísimo tiempo. Viajó tan lejos que llega con miles de siglos de retraso. Pide perdón sin parar e ilumina tu galería para hacerse perdonar."
+      },
+      "context": {
+        "fr": "23 février 1987 : la lumière et les neutrinos de la supernova SN 1987A atteignent la Terre. L'explosion a eu lieu dans le Grand Nuage de Magellan, une petite galaxie voisine située à environ 168 000 années-lumière.",
+        "en": "23 February 1987: light and neutrinos from supernova SN 1987A reach Earth. The explosion took place in the Large Magellanic Cloud, a small neighbouring galaxy about 168,000 light-years away.",
+        "nl": "23 februari 1987: het licht en de neutrino's van supernova SN 1987A bereiken de aarde. De explosie vond plaats in de Grote Magelhaense Wolk, een klein naburig sterrenstelsel op zo'n 168.000 lichtjaar afstand.",
+        "es": "23 de febrero de 1987: la luz y los neutrinos de la supernova SN 1987A llegan a la Tierra. La explosión ocurrió en la Gran Nube de Magallanes, una pequeña galaxia vecina situada a unos 168 000 años luz."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/SN_1987A",
+      "sourceTitle": "Wikipedia — SN 1987A"
+    },
+    {
+      "id": "pioche_des_contes",
+      "refDate": "2027-02-24",
+      "rarity": "peu-commun",
+      "icon": "⛏️",
+      "names": {
+        "fr": "La toute petite pioche des contes",
+        "en": "The tiny fairy-tale pickaxe",
+        "nl": "Het piepkleine sprookjeshouweel",
+        "es": "El pico diminuto de los cuentos"
+      },
+      "stories": {
+        "fr": "Cette pioche minuscule appartenait à un mineur de conte de fées, de ceux qui creusent dans la montagne et rentrent le soir en chantant. Elle tient dans ta main, mais elle casse un bloc en sifflotant. Il manque juste le bonnet.",
+        "en": "This tiny pickaxe belonged to a fairy-tale miner, the kind who digs in the mountain and comes home singing in the evening. It fits in your hand, yet it breaks a block while whistling. Only the hat is missing.",
+        "nl": "Dit piepkleine houweel was van een sprookjesmijnwerker, zo een die in de berg graaft en 's avonds zingend thuiskomt. Het past in je hand, maar het slaat fluitend een blok kapot. Alleen het mutsje ontbreekt nog.",
+        "es": "Este pico diminuto era de un minero de cuento de hadas, de los que cavan en la montaña y vuelven cantando por la noche. Cabe en tu mano, pero rompe un bloque silbando. Solo le falta el gorro."
+      },
+      "context": {
+        "fr": "24 février 1786 : naissance de Wilhelm Grimm à Hanau (Allemagne). Avec son frère Jacob, il a recueilli et publié les Contes de l'enfance et du foyer, connus dans le monde entier comme les contes de Grimm.",
+        "en": "24 February 1786: Wilhelm Grimm is born in Hanau (Germany). With his brother Jacob, he collected and published the Children's and Household Tales, known worldwide as Grimms' Fairy Tales.",
+        "nl": "24 februari 1786: Wilhelm Grimm wordt geboren in Hanau (Duitsland). Samen met zijn broer Jacob verzamelde en publiceerde hij de Kinder- und Hausmärchen, wereldwijd bekend als de sprookjes van Grimm.",
+        "es": "24 de febrero de 1786: nace Wilhelm Grimm en Hanau (Alemania). Con su hermano Jacob, recopiló y publicó los Cuentos de la infancia y del hogar, conocidos en todo el mundo como los cuentos de los hermanos Grimm."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Wilhelm_Grimm",
+      "sourceTitle": "Wikipedia — Wilhelm Grimm"
+    },
+    {
+      "id": "pinceau_impressionniste",
+      "refDate": "2027-02-25",
+      "rarity": "commun",
+      "icon": "🖌️",
+      "names": {
+        "fr": "Le pinceau impressionniste",
+        "en": "The Impressionist paintbrush",
+        "nl": "Het impressionistische penseel",
+        "es": "El pincel impresionista"
+      },
+      "stories": {
+        "fr": "Ce pinceau ne peint que par petites touches de lumière. Tu as essayé de peindre ta galerie : de près, ce ne sont que des taches ; de loin, c'est une jolie promenade au soleil. Le charbon, lui, n'a jamais eu l'air aussi joyeux.",
+        "en": "This brush only paints in little dabs of light. You tried to paint your tunnel: up close, it is just blobs; from afar, it is a lovely sunny stroll. As for the coal, it has never looked so cheerful.",
+        "nl": "Dit penseel schildert alleen met kleine toetsjes licht. Jij probeerde je gang te schilderen: van dichtbij zijn het maar vlekken, van ver een mooie wandeling in de zon. De steenkool zag er nog nooit zo vrolijk uit.",
+        "es": "Este pincel solo pinta a pequeños toques de luz. Intentaste pintar tu galería: de cerca solo son manchas; de lejos, un bonito paseo al sol. El carbón, eso sí, nunca había parecido tan alegre."
+      },
+      "context": {
+        "fr": "25 février 1841 : naissance de Pierre-Auguste Renoir à Limoges (France). Peintre majeur de l'impressionnisme, il est célèbre pour ses scènes lumineuses de fêtes, de promenades et de portraits.",
+        "en": "25 February 1841: Pierre-Auguste Renoir is born in Limoges (France). A leading painter of Impressionism, he is famous for his luminous scenes of festivities, outings and portraits.",
+        "nl": "25 februari 1841: Pierre-Auguste Renoir wordt geboren in Limoges (Frankrijk). Als belangrijk schilder van het impressionisme is hij beroemd om zijn lichte taferelen van feesten, uitstapjes en portretten.",
+        "es": "25 de febrero de 1841: nace Pierre-Auguste Renoir en Limoges (Francia). Gran pintor del impresionismo, es famoso por sus luminosas escenas de fiestas, paseos y retratos."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Pierre-Auguste_Renoir",
+      "sourceTitle": "Wikipedia — Pierre-Auguste Renoir"
+    },
+    {
+      "id": "cloche_du_sonneur",
+      "refDate": "2027-02-26",
+      "rarity": "peu-commun",
+      "icon": "🔔",
+      "names": {
+        "fr": "La cloche du sonneur",
+        "en": "The bell-ringer's bell",
+        "nl": "De klok van de klokkenluider",
+        "es": "La campana del campanero"
+      },
+      "stories": {
+        "fr": "Cette cloche s'est échappée d'une haute tour de cathédrale pour trouver un peu de calme. Raté : sous terre, l'écho est encore plus fort. Chaque fois que tu frappes un bloc, elle répond « DONG ». Les chauves-souris ont porté plainte.",
+        "en": "This bell escaped from a tall cathedral tower to find some peace and quiet. No luck: underground, the echo is even louder. Every time you hit a block, it answers DONG. The bats have filed a complaint.",
+        "nl": "Deze klok ontsnapte uit een hoge kathedraaltoren om wat rust te vinden. Mislukt: onder de grond is de echo nog harder. Telkens als jij een blok raakt, antwoordt ze DONG. De vleermuizen hebben een klacht ingediend.",
+        "es": "Esta campana se escapó de la alta torre de una catedral para encontrar un poco de calma. Fracaso: bajo tierra el eco es aún más fuerte. Cada vez que golpeas un bloque, responde DONG. Los murciélagos ya han puesto una queja."
+      },
+      "context": {
+        "fr": "26 février 1802 : naissance de Victor Hugo à Besançon (France). Poète, dramaturge et romancier, il est l'auteur des Misérables et de Notre-Dame de Paris, dont le héros, Quasimodo, est le sonneur de cloches.",
+        "en": "26 February 1802: Victor Hugo is born in Besançon (France). A poet, playwright and novelist, he wrote Les Misérables and The Hunchback of Notre-Dame, whose hero, Quasimodo, is the bell-ringer.",
+        "nl": "26 februari 1802: Victor Hugo wordt geboren in Besançon (Frankrijk). De dichter, toneelschrijver en romancier schreef Les Misérables en De klokkenluider van de Notre-Dame, met Quasimodo als klokkenluider.",
+        "es": "26 de febrero de 1802: nace Victor Hugo en Besanzón (Francia). Poeta, dramaturgo y novelista, escribió Los miserables y Nuestra Señora de París, cuyo protagonista, Quasimodo, es el campanero."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Victor_Hugo",
+      "sourceTitle": "Wikipedia — Victor Hugo"
+    },
+    {
+      "id": "charbon_horloge",
+      "refDate": "2027-02-27",
+      "rarity": "commun",
+      "icon": "⏳",
+      "names": {
+        "fr": "Le charbon qui donne l'heure",
+        "en": "The time-telling lump of coal",
+        "nl": "De steenkool die de tijd weet",
+        "es": "El carbón que da la hora"
+      },
+      "stories": {
+        "fr": "Ce morceau de charbon a une horloge cachée à l'intérieur. Demande-lui son âge : il répond au millier d'années près, très fier. Demande-lui l'heure qu'il est maintenant : il hésite, il n'a jamais été doué pour le présent.",
+        "en": "This lump of coal has a hidden clock inside. Ask its age: it answers to the nearest thousand years, very proud. Ask what time it is right now: it hesitates, it has never been good with the present.",
+        "nl": "Dit stuk steenkool heeft een verborgen klok vanbinnen. Vraag hoe oud het is: het antwoordt trots tot op duizend jaar nauwkeurig. Vraag hoe laat het nu is: het twijfelt, met het heden is het nooit goed geweest.",
+        "es": "Este trozo de carbón esconde un reloj por dentro. Pregúntale su edad: responde, muy orgulloso, con un margen de mil años. Pregúntale qué hora es ahora: duda, nunca se le ha dado bien el presente."
+      },
+      "context": {
+        "fr": "27 février 1940 : à Berkeley, en Californie, Martin Kamen et Sam Ruben découvrent le carbone 14. Ce carbone radioactif permet ensuite de dater des restes anciens : c'est la datation au radiocarbone.",
+        "en": "27 February 1940: in Berkeley, California, Martin Kamen and Sam Ruben discover carbon-14. This radioactive form of carbon later makes it possible to date ancient remains: radiocarbon dating.",
+        "nl": "27 februari 1940: in Berkeley, Californië, ontdekken Martin Kamen en Sam Ruben koolstof-14. Met deze radioactieve koolstof kun je later oude resten dateren: de koolstofdatering.",
+        "es": "27 de febrero de 1940: en Berkeley, California, Martin Kamen y Sam Ruben descubren el carbono 14. Este carbono radiactivo permitirá después fechar restos antiguos: es la datación por radiocarbono."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Carbon-14",
+      "sourceTitle": "Wikipedia — Carbon-14"
+    },
+    {
+      "id": "echelle_double_helice",
+      "refDate": "2027-02-28",
+      "rarity": "legendaire",
+      "icon": "🧬",
+      "names": {
+        "fr": "L'échelle en double hélice",
+        "en": "The double-helix ladder",
+        "nl": "De ladder in dubbele helix",
+        "es": "La escalera de doble hélice"
+      },
+      "stories": {
+        "fr": "Cette échelle est tordue sur elle-même, et c'est voulu. Chaque barreau va par paire avec un autre, jamais avec n'importe qui. Grimpe dessus pour sortir de ta mine : tu tourneras un peu, mais tu découvriras le secret de la vie.",
+        "en": "This ladder is twisted around itself, and on purpose. Each rung pairs with one specific partner, never with just anyone. Climb it to get out of your mine: you will spin a little, but you will discover the secret of life.",
+        "nl": "Deze ladder is om zichzelf gedraaid, en dat is de bedoeling. Elke sport hoort bij één vaste partner, nooit zomaar bij iemand. Klim erop om je mijn uit te komen: je draait een beetje, maar je ontdekt het geheim van het leven.",
+        "es": "Esta escalera está retorcida sobre sí misma, y a propósito. Cada peldaño va en pareja con otro concreto, nunca con cualquiera. Súbete para salir de tu mina: darás unas vueltas, pero descubrirás el secreto de la vida."
+      },
+      "context": {
+        "fr": "28 février 1953 : au pub The Eagle de Cambridge (Royaume-Uni), Francis Crick annonce qu'avec James Watson il a découvert « le secret de la vie » : la structure en double hélice de l'ADN.",
+        "en": "28 February 1953: at The Eagle pub in Cambridge (United Kingdom), Francis Crick announces that he and James Watson have discovered “the secret of life”: the double-helix structure of DNA.",
+        "nl": "28 februari 1953: in de pub The Eagle in Cambridge (Verenigd Koninkrijk) kondigt Francis Crick aan dat hij met James Watson “het geheim van het leven” heeft ontdekt: de dubbele helixstructuur van DNA.",
+        "es": "28 de febrero de 1953: en el pub The Eagle de Cambridge (Reino Unido), Francis Crick anuncia que, junto con James Watson, ha descubierto «el secreto de la vida»: la estructura en doble hélice del ADN."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/The_Eagle,_Cambridge",
+      "sourceTitle": "Wikipedia — The Eagle, Cambridge"
+    }
+  ]
+}

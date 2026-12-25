@@ -1,0 +1,627 @@
+{
+ "ticket": 48,
+ "week": "2027-W07",
+ "seriesId": "orbites_2027",
+ "authorization": "Instruction du propriétaire du 25/12/2026 (#48, issuecomment-8067443497) + politique #154 : illustrations IA des objets hebdomadaires dans les crédits disponibles, une image par appel, au plus 2 essais par objet",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; référence de style « pierre »",
+ "assets": {
+  "piece_decimale": {
+   "target": "item:piece_decimale",
+   "sha": "63060ffe35f2e837",
+   "file": "piece_decimale-63060ffe35f2e837.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The brand-new decimal coin\" (French name: \"La pièce décimale toute neuve\"); the icon shows this exact object and nothing else. Visual description: A single the brand-new decimal coin, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little coin left its purse on the day the sums changed. Lost between shillings and pence, it dug down to think in peace. It can now count to one hundred, but only backwards. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The brand-new decimal coin",
+     "fr": "La pièce décimale toute neuve"
+    },
+    "brief": {
+     "subject": "A single the brand-new decimal coin, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This little coin left its purse on the day the sums changed. Lost between shillings and pence, it dug down to think in peace. It can now count to one hundred, but only backwards.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The brand-new decimal coin\" (French name: \"La pièce décimale toute neuve\"); the icon shows this exact object and nothing else. Visual description: A single the brand-new decimal coin, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little coin left its purse on the day the sums changed. Lost between shillings and pence, it dug down to think in peace. It can now count to one hundred, but only backwards. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34608,
+    "checks": {
+     "margins": {
+      "left": 0.1328125,
+      "top": 0.12109375,
+      "right": 0.1318359375,
+      "bottom": 0.1201171875,
+      "coverage": 0.7587890625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       176,
+       136,
+       75
+      ],
+      "highlightRatio": 0.603,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.32,
+       "bloc pierre (#374151)": 3.16,
+       "page (#111827)": 5.45
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.576,
+      "partialRatio": 0.4239
+     }
+    },
+    "masterSha256": "c9b67ff7138396920b17eaa82239dea172fd28dfc965195c8ad74db657e49aa1"
+   }
+  },
+  "telephone_trois_chiffres": {
+   "target": "item:telephone_trois_chiffres",
+   "sha": "3341271f3e0dcad8",
+   "file": "telephone_trois_chiffres-3341271f3e0dcad8.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The three-digit telephone\" (French name: \"Le téléphone à trois chiffres\"); the icon shows this exact object and nothing else. Visual description: A single the three-digit telephone, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This old red telephone only remembers three digits, but it dials them with total seriousness. If your pickaxe gets stuck in a granite block, it rings by itself to call for help. Help never arrives: far too deep. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The three-digit telephone",
+     "fr": "Le téléphone à trois chiffres"
+    },
+    "brief": {
+     "subject": "A single the three-digit telephone, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This old red telephone only remembers three digits, but it dials them with total seriousness. If your pickaxe gets stuck in a granite block, it rings by itself to call for help. Help never arrives: far too deep.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The three-digit telephone\" (French name: \"Le téléphone à trois chiffres\"); the icon shows this exact object and nothing else. Visual description: A single the three-digit telephone, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This old red telephone only remembers three digits, but it dials them with total seriousness. If your pickaxe gets stuck in a granite block, it rings by itself to call for help. Help never arrives: far too deep. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 39062,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1767578125,
+      "right": 0.1201171875,
+      "bottom": 0.17578125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       127,
+       54,
+       44
+      ],
+      "highlightRatio": 0.121,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.12,
+       "bloc pierre (#374151)": 1.21,
+       "page (#111827)": 2.09
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.482,
+      "partialRatio": 0.5182
+     }
+    },
+    "masterSha256": "f151a83f541bad21ff00db43bbcd7ca61d244c1131ddad4c51e8c1ee73ea1471"
+   }
+  },
+  "satellite_parapluie": {
+   "target": "item:satellite_parapluie",
+   "sha": "57e951776223e68f",
+   "file": "satellite_parapluie-57e951776223e68f.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The umbrella satellite\" (French name: \"Le satellite parapluie\"); the icon shows this exact object and nothing else. Visual description: A single the umbrella satellite, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little satellite was meant to watch clouds from space. It ended up in your mine, where it never rains. Offended, it still gives the forecast every morning: dry, dark, a few falling pebbles late in the day. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The umbrella satellite",
+     "fr": "Le satellite parapluie"
+    },
+    "brief": {
+     "subject": "A single the umbrella satellite, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This little satellite was meant to watch clouds from space. It ended up in your mine, where it never rains. Offended, it still gives the forecast every morning: dry, dark, a few falling pebbles late in the day.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The umbrella satellite\" (French name: \"Le satellite parapluie\"); the icon shows this exact object and nothing else. Visual description: A single the umbrella satellite, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little satellite was meant to watch clouds from space. It ended up in your mine, where it never rains. Offended, it still gives the forecast every morning: dry, dark, a few falling pebbles late in the day. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37946,
+    "checks": {
+     "margins": {
+      "left": 0.12890625,
+      "top": 0.1201171875,
+      "right": 0.1279296875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       138,
+       126,
+       112
+      ],
+      "highlightRatio": 0.43,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.9,
+       "bloc pierre (#374151)": 2.6,
+       "page (#111827)": 4.47
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.615,
+      "partialRatio": 0.3849
+     }
+    },
+    "masterSha256": "5dc98eb4e0e7664f518e3d581d05a8891b6fc032f44a6256e64ff3736f112939"
+   }
+  },
+  "pile_a_rondelles": {
+   "target": "item:pile_a_rondelles",
+   "sha": "dbfdc7f639f11850",
+   "file": "pile_a_rondelles-dbfdc7f639f11850.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The stacked-disc battery\" (French name: \"La pile à rondelles\"); the icon shows this exact object and nothing else. Visual description: A single the stacked-disc battery, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little tower of metal discs and damp cardboard tingles your fingers when you touch it. Put it next to your miner's lamp: it flickers with joy. Put it next to your pickaxe: it wiggles. Do not put it on your tongue. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The stacked-disc battery",
+     "fr": "La pile à rondelles"
+    },
+    "brief": {
+     "subject": "A single the stacked-disc battery, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This little tower of metal discs and damp cardboard tingles your fingers when you touch it. Put it next to your miner's lamp: it flickers with joy. Put it next to your pickaxe: it wiggles. Do not put it on your tongue.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The stacked-disc battery\" (French name: \"La pile à rondelles\"); the icon shows this exact object and nothing else. Visual description: A single the stacked-disc battery, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little tower of metal discs and damp cardboard tingles your fingers when you touch it. Put it next to your miner's lamp: it flickers with joy. Put it next to your pickaxe: it wiggles. Do not put it on your tongue. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35551,
+    "checks": {
+     "margins": {
+      "left": 0.224609375,
+      "top": 0.1201171875,
+      "right": 0.224609375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       114,
+       96,
+       77
+      ],
+      "highlightRatio": 0.252,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.26,
+       "bloc pierre (#374151)": 1.72,
+       "page (#111827)": 2.97
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.565,
+      "partialRatio": 0.4348
+     }
+    },
+    "masterSha256": "bee6b120956918453106f6f12f7a3fdee0f462e7de43340b7bd80a9ba92902f4"
+   }
+  },
+  "maquette_heliocentrique": {
+   "target": "item:maquette_heliocentrique",
+   "sha": "49b7a91c8f950e74",
+   "file": "maquette_heliocentrique-49b7a91c8f950e74.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The Sun-in-the-middle model\" (French name: \"La maquette du Soleil au centre\"); the icon shows this exact object and nothing else. Visual description: A single the sun-in-the-middle model, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): On this brass model, the planets circle a little golden sun. You wound it up, and now everything spins: the planets, the lamp, your mine cart… Only the granite block refuses to move. It has principles. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Sun-in-the-middle model",
+     "fr": "La maquette du Soleil au centre"
+    },
+    "brief": {
+     "subject": "A single the sun-in-the-middle model, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): On this brass model, the planets circle a little golden sun. You wound it up, and now everything spins: the planets, the lamp, your mine cart… Only the granite block refuses to move. It has principles.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Sun-in-the-middle model\" (French name: \"La maquette du Soleil au centre\"); the icon shows this exact object and nothing else. Visual description: A single the sun-in-the-middle model, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): On this brass model, the planets circle a little golden sun. You wound it up, and now everything spins: the planets, the lamp, your mine cart… Only the granite block refuses to move. It has principles. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 39623,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1708984375,
+      "right": 0.1201171875,
+      "bottom": 0.169921875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       144,
+       112,
+       63
+      ],
+      "highlightRatio": 0.32,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.64,
+       "bloc pierre (#374151)": 2.24,
+       "page (#111827)": 3.86
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.612,
+      "partialRatio": 0.3882
+     }
+    },
+    "masterSha256": "6e0ef45ad2fb325ec4d425fa21f1c39318dbcdf1c9314bb6810ad49a81e0876b"
+   }
+  },
+  "chronometre_trois_orbites": {
+   "target": "item:chronometre_trois_orbites",
+   "sha": "33c1103a03b808f9",
+   "file": "chronometre_trois_orbites-33c1103a03b808f9.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The three-lap stopwatch\" (French name: \"Le chrono des trois tours\"); the icon shows this exact object and nothing else. Visual description: A single the three-lap stopwatch, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This stopwatch counted three full laps around the Earth without losing a second. Since then it times everything: your pickaxe swings, your breaks, your yawns. Current record: one coal block in four seconds. It expects be Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The three-lap stopwatch",
+     "fr": "Le chrono des trois tours"
+    },
+    "brief": {
+     "subject": "A single the three-lap stopwatch, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This stopwatch counted three full laps around the Earth without losing a second. Since then it times everything: your pickaxe swings, your breaks, your yawns. Current record: one coal block in four seconds. It expects be",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The three-lap stopwatch\" (French name: \"Le chrono des trois tours\"); the icon shows this exact object and nothing else. Visual description: A single the three-lap stopwatch, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This stopwatch counted three full laps around the Earth without losing a second. Since then it times everything: your pickaxe swings, your breaks, your yawns. Current record: one coal block in four seconds. It expects be Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34450,
+    "checks": {
+     "margins": {
+      "left": 0.224609375,
+      "top": 0.1201171875,
+      "right": 0.2236328125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       135,
+       124,
+       111
+      ],
+      "highlightRatio": 0.42,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.85,
+       "bloc pierre (#374151)": 2.52,
+       "page (#111827)": 4.34
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.592,
+      "partialRatio": 0.408
+     }
+    },
+    "masterSha256": "5725dcba6c66d993853f7917200a6245bad81a2b0b26f34bea4353e05a29b686"
+   }
+  },
+  "rail_fonte_tordu": {
+   "target": "item:rail_fonte_tordu",
+   "sha": "e07d5b9cfd23ec99",
+   "file": "rail_fonte_tordu-e07d5b9cfd23ec99.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The bent cast-iron rail\" (French name: \"Le rail en fonte tout tordu\"); the icon shows this exact object and nothing else. Visual description: A single the bent cast-iron rail, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This piece of rail saw the very first locomotive go by, loaded with iron and delighted passengers. It puffed a lot, bent a lot, and now it is all twisted. Put it under your mine cart: it takes corners by itself. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The bent cast-iron rail",
+     "fr": "Le rail en fonte tout tordu"
+    },
+    "brief": {
+     "subject": "A single the bent cast-iron rail, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This piece of rail saw the very first locomotive go by, loaded with iron and delighted passengers. It puffed a lot, bent a lot, and now it is all twisted. Put it under your mine cart: it takes corners by itself.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The bent cast-iron rail\" (French name: \"Le rail en fonte tout tordu\"); the icon shows this exact object and nothing else. Visual description: A single the bent cast-iron rail, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This piece of rail saw the very first locomotive go by, loaded with iron and delighted passengers. It puffed a lot, bent a lot, and now it is all twisted. Put it under your mine cart: it takes corners by itself. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34638,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.173828125,
+      "right": 0.1201171875,
+      "bottom": 0.173828125,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       96,
+       82,
+       73
+      ],
+      "highlightRatio": 0.145,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.01,
+       "bloc pierre (#374151)": 1.38,
+       "page (#111827)": 2.37
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.72,
+      "partialRatio": 0.2798
+     }
+    },
+    "masterSha256": "1c42bea30cc7faab5723b1bfdfbe66ae2a2f236b53f3d94b83a4bcee6dea03e0"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "item:piece_decimale",
+   "sha": "63060ffe35f2e837",
+   "at": "2026-12-25T14:24:36.177Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29432,
+   "usage": {
+    "input_tokens": 1389,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 365
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3145
+   }
+  },
+  {
+   "target": "item:telephone_trois_chiffres",
+   "sha": "3341271f3e0dcad8",
+   "at": "2026-12-25T14:25:15.290Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 34208,
+   "usage": {
+    "input_tokens": 1388,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 364
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3144
+   }
+  },
+  {
+   "target": "item:satellite_parapluie",
+   "sha": "57e951776223e68f",
+   "at": "2026-12-25T14:25:53.286Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32644,
+   "usage": {
+    "input_tokens": 1389,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 365
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3145
+   }
+  },
+  {
+   "target": "item:pile_a_rondelles",
+   "sha": "dbfdc7f639f11850",
+   "at": "2026-12-25T14:26:28.884Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31334,
+   "usage": {
+    "input_tokens": 1395,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 371
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3151
+   }
+  },
+  {
+   "target": "item:maquette_heliocentrique",
+   "sha": "49b7a91c8f950e74",
+   "at": "2026-12-25T14:27:08.575Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33026,
+   "usage": {
+    "input_tokens": 1393,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 369
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3149
+   }
+  },
+  {
+   "target": "item:chronometre_trois_orbites",
+   "sha": "33c1103a03b808f9",
+   "at": "2026-12-25T14:27:43.074Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30116,
+   "usage": {
+    "input_tokens": 1389,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 365
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3145
+   }
+  },
+  {
+   "target": "item:rail_fonte_tordu",
+   "sha": "e07d5b9cfd23ec99",
+   "at": "2026-12-25T14:28:17.763Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30446,
+   "usage": {
+    "input_tokens": 1397,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 373
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3153
+   }
+  }
+ ]
+}

@@ -12382,6 +12382,14 @@ function stPlan(el, data) {
   if (!plan.length) return;
   const box = aiEl('section', { class: 'st-plan-box', 'aria-label': 'Préparation des collections de la semaine' });
   box.appendChild(aiEl('h4', {}, '📅 Collections de la semaine — 7 objets par semaine'));
+  // Horizon glissant (#48, 25/12) : semaines SUIVANTES prêtes d'avance, relance automatique sous le seuil
+  const hz = data.horizon;
+  if (hz) {
+    const last = hz.weeks[hz.ready - 1];
+    box.appendChild(aiEl('p', { class: hz.ok ? 'st-small' : 'error st-small', 'data-horizon': String(hz.ready) }, hz.ok
+      ? `✅ Horizon : ${hz.ready} semaine(s) suivante(s) prête(s) (objectif ${hz.target}${last ? `, jusqu'à ${last.week}` : ''}).${hz.refillNeeded ? ' Préparation des semaines suivantes relancée automatiquement.' : ''}`
+      : `⚠️ Horizon : ${hz.ready}/${hz.target} semaine(s) suivante(s) prête(s) — à préparer : ${hz.missing.slice(0, 4).join(', ')} (relance automatique du ticket de préparation).`));
+  }
   const alerts = plan.filter(w => w.alert && w.alert.level !== 'info');
   box.appendChild(aiEl('p', { class: alerts.some(w => w.alert.level === 'critical') ? 'error st-small' : 'muted st-small' }, alerts.length
     ? `${alerts.length} semaine(s) sans pack conforme (alerte à J-7, urgente à J-1). Les packs conformes sont publiés automatiquement ; sinon, l'assistant « Finaliser et publier » reste disponible. Images facultatives (emojis admis).`

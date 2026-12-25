@@ -1,0 +1,18 @@
+{
+  "pack": "saison_audacieux_v1",
+  "preferredWeek": "2027-W01",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "🎈",
+  "names": {
+    "fr": "La Saison des Audacieux",
+    "en": "The Daring Season",
+    "nl": "Het seizoen van de durfals",
+    "es": "La Temporada de los Audaces"
+  },
+  "taglines": {
+    "fr": "Pour bien commencer l'année, la mine ose tout : ballon au-dessus de la Manche, robot sur Mars et lustre d'opéra.",
+    "en": "To start the year right, the mine dares everything: a balloon over the Channel, a rover on Mars and an opera chandelier.",
+    "nl": "Om het jaar goed te beginnen, durft de mijn alles: een ballon boven het Kanaal, een robot op Mars en een operakroonluchter.",
+    "es": "Para empezar bien el año, la mina se atreve a todo: un globo sobre la Mancha, un robot en Marte y una lámpara de ópera."
+  }
+}

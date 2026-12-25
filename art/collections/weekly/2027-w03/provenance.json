@@ -1,0 +1,627 @@
+{
+ "ticket": 48,
+ "week": "2027-W03",
+ "seriesId": "esprits_vifs_2027",
+ "authorization": "Instruction du propriétaire du 25/12/2026 (#48, issuecomment-8067443497) + politique #154 : illustrations IA des objets hebdomadaires dans les crédits disponibles, une image par appel, au plus 2 essais par objet",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; référence de style « pierre »",
+ "assets": {
+  "chapeau_melon_hardy": {
+   "target": "item:chapeau_melon_hardy",
+   "sha": "0c03ac9235ff5e0c",
+   "file": "chapeau_melon_hardy-0c03ac9235ff5e0c.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The clumsy bowler hat\" (French name: \"Le chapeau melon maladroit\"); the icon shows this exact object and nothing else. Visual description: A single the clumsy bowler hat, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This bowler hat starred in films where everything ends up falling: pianos, ladders, cakes… Put it on and your pickaxe slips, your mine cart rolls back and you laugh anyway. It calls that a fine mess. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The clumsy bowler hat",
+     "fr": "Le chapeau melon maladroit"
+    },
+    "brief": {
+     "subject": "A single the clumsy bowler hat, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This bowler hat starred in films where everything ends up falling: pianos, ladders, cakes… Put it on and your pickaxe slips, your mine cart rolls back and you laugh anyway. It calls that a fine mess.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The clumsy bowler hat\" (French name: \"Le chapeau melon maladroit\"); the icon shows this exact object and nothing else. Visual description: A single the clumsy bowler hat, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This bowler hat starred in films where everything ends up falling: pianos, ladders, cakes… Put it on and your pickaxe slips, your mine cart rolls back and you laugh anyway. It calls that a fine mess. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38573,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.2109375,
+      "right": 0.1201171875,
+      "bottom": 0.2109375,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       90,
+       86,
+       83
+      ],
+      "highlightRatio": 0.177,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.04,
+       "bloc pierre (#374151)": 1.42,
+       "page (#111827)": 2.45
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.556,
+      "partialRatio": 0.4441
+     }
+    },
+    "masterSha256": "7f092e457d6af851bef2a130aea092d44a03d01f974b46adc9f0798f7156322d"
+   }
+  },
+  "pomme_cezanne": {
+   "target": "item:pomme_cezanne",
+   "sha": "b013639631c3e831",
+   "file": "pomme_cezanne-b013639631c3e831.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The posing apple\" (French name: \"La pomme qui posait\"); the icon shows this exact object and nothing else. Visual description: A single the posing apple, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This apple posed for a painter for so long that it refuses to be eaten: as soon as you come close, it strikes a pose. It only asks you to light it from the left, three-quarter view. Apparently that is its best side. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The posing apple",
+     "fr": "La pomme qui posait"
+    },
+    "brief": {
+     "subject": "A single the posing apple, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This apple posed for a painter for so long that it refuses to be eaten: as soon as you come close, it strikes a pose. It only asks you to light it from the left, three-quarter view. Apparently that is its best side.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The posing apple\" (French name: \"La pomme qui posait\"); the icon shows this exact object and nothing else. Visual description: A single the posing apple, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This apple posed for a painter for so long that it refuses to be eaten: as soon as you come close, it strikes a pose. It only asks you to light it from the left, three-quarter view. Apparently that is its best side. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37792,
+    "checks": {
+     "margins": {
+      "left": 0.173828125,
+      "top": 0.1201171875,
+      "right": 0.1728515625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       151,
+       63,
+       40
+      ],
+      "highlightRatio": 0.21,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.1,
+       "bloc pierre (#374151)": 1.5,
+       "page (#111827)": 2.58
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.526,
+      "partialRatio": 0.4744
+     }
+    },
+    "masterSha256": "d167506364c20a2b45a7e0722b12c2cc9fb2e0a038ac84d0c025840682ad5935"
+   }
+  },
+  "bobine_ampere": {
+   "target": "item:bobine_ampere",
+   "sha": "daf8cc32f850bb8f",
+   "file": "bobine_ampere-daf8cc32f850bb8f.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"Ampère's coil\" (French name: \"La bobine d'Ampère\"); the icon shows this exact object and nothing else. Visual description: A single ampère's coil, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This coil of copper wire has an electric personality: bring a compass close and the needle starts to dance. The nearby mine carts say it gives them the shivers. Friendly advice: don't keep it in the same pocket as your k Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "Ampère's coil",
+     "fr": "La bobine d'Ampère"
+    },
+    "brief": {
+     "subject": "A single ampère's coil, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This coil of copper wire has an electric personality: bring a compass close and the needle starts to dance. The nearby mine carts say it gives them the shivers. Friendly advice: don't keep it in the same pocket as your k",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"Ampère's coil\" (French name: \"La bobine d'Ampère\"); the icon shows this exact object and nothing else. Visual description: A single ampère's coil, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This coil of copper wire has an electric personality: bring a compass close and the needle starts to dance. The nearby mine carts say it gives them the shivers. Friendly advice: don't keep it in the same pocket as your k Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 40399,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.166015625,
+      "right": 0.1201171875,
+      "bottom": 0.1640625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       136,
+       85,
+       53
+      ],
+      "highlightRatio": 0.189,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.22,
+       "bloc pierre (#374151)": 1.67,
+       "page (#111827)": 2.87
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.67,
+      "partialRatio": 0.3297
+     }
+    },
+    "masterSha256": "08d1f8f340371b5f270e56dca2593d5470ed8f2c975e9be41096c5955ad7b195"
+   }
+  },
+  "dirigeable_norge": {
+   "target": "item:dirigeable_norge",
+   "sha": "4e011efaad12ae08",
+   "file": "dirigeable_norge-4e011efaad12ae08.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The pocket airship\" (French name: \"Le dirigeable de poche\"); the icon shows this exact object and nothing else. Visual description: A single the pocket airship, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little airship flew over the North Pole in its dreams and, more modestly, over every tunnel of your mine. It floats along the ceiling, bumps into stalactites and apologises every time. In the gondola, a tiny dog bar Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The pocket airship",
+     "fr": "Le dirigeable de poche"
+    },
+    "brief": {
+     "subject": "A single the pocket airship, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This little airship flew over the North Pole in its dreams and, more modestly, over every tunnel of your mine. It floats along the ceiling, bumps into stalactites and apologises every time. In the gondola, a tiny dog bar",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The pocket airship\" (French name: \"Le dirigeable de poche\"); the icon shows this exact object and nothing else. Visual description: A single the pocket airship, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little airship flew over the North Pole in its dreams and, more modestly, over every tunnel of your mine. It floats along the ceiling, bumps into stalactites and apologises every time. In the gondola, a tiny dog bar Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 43631,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1640625,
+      "right": 0.1201171875,
+      "bottom": 0.1640625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       139,
+       113,
+       85
+      ],
+      "highlightRatio": 0.35,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.64,
+       "bloc pierre (#374151)": 2.24,
+       "page (#111827)": 3.86
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.561,
+      "partialRatio": 0.4389
+     }
+    },
+    "masterSha256": "23f297d9cb327b0f2e08c11959bf6986ae9081913caa917c4268264b24e1a9e3"
+   }
+  },
+  "boule_neige_bacon": {
+   "target": "item:boule_neige_bacon",
+   "sha": "e7a88736d87b0653",
+   "file": "boule_neige_bacon-e7a88736d87b0653.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The experimental snowball\" (French name: \"La boule de neige expérimentale\"); the icon shows this exact object and nothing else. Visual description: A single the experimental snowball, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This snowball never melts: it is waiting for someone to run an experiment on it. Measure it, weigh it, write everything down… but please don't stuff it into your packed lunch to see whether it keeps better. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The experimental snowball",
+     "fr": "La boule de neige expérimentale"
+    },
+    "brief": {
+     "subject": "A single the experimental snowball, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This snowball never melts: it is waiting for someone to run an experiment on it. Measure it, weigh it, write everything down… but please don't stuff it into your packed lunch to see whether it keeps better.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The experimental snowball\" (French name: \"La boule de neige expérimentale\"); the icon shows this exact object and nothing else. Visual description: A single the experimental snowball, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This snowball never melts: it is waiting for someone to run an experiment on it. Measure it, weigh it, write everything down… but please don't stuff it into your packed lunch to see whether it keeps better. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37879,
+    "checks": {
+     "margins": {
+      "left": 0.1240234375,
+      "top": 0.1201171875,
+      "right": 0.123046875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       185,
+       191,
+       203
+      ],
+      "highlightRatio": 0.849,
+      "contrast": {
+       "bloc pierre (#4b5563)": 4.09,
+       "bloc pierre (#374151)": 5.58,
+       "page (#111827)": 9.6
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.583,
+      "partialRatio": 0.4174
+     }
+    },
+    "masterSha256": "ef6c99557c921f066b6e542dce8b3b62fe22f5ad6e3166881c5480944d69cd84"
+   }
+  },
+  "stethoscope_blackwell": {
+   "target": "item:stethoscope_blackwell",
+   "sha": "00bc046df26533fe",
+   "file": "stethoscope_blackwell-00bc046df26533fe.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The pioneer doctor's stethoscope\" (French name: \"Le stéthoscope de la pionnière\"); the icon shows this exact object and nothing else. Visual description: A single the pioneer doctor's stethoscope, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): Put this stethoscope against a rock wall: you can hear the heart of the mine beating, thump… thump… thump. It says the mine is in great shape but should go to bed earlier. Prescription: one block of coal a day. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The pioneer doctor's stethoscope",
+     "fr": "Le stéthoscope de la pionnière"
+    },
+    "brief": {
+     "subject": "A single the pioneer doctor's stethoscope, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): Put this stethoscope against a rock wall: you can hear the heart of the mine beating, thump… thump… thump. It says the mine is in great shape but should go to bed earlier. Prescription: one block of coal a day.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The pioneer doctor's stethoscope\" (French name: \"Le stéthoscope de la pionnière\"); the icon shows this exact object and nothing else. Visual description: A single the pioneer doctor's stethoscope, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): Put this stethoscope against a rock wall: you can hear the heart of the mine beating, thump… thump… thump. It says the mine is in great shape but should go to bed earlier. Prescription: one block of coal a day. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0824,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38127,
+    "checks": {
+     "margins": {
+      "left": 0.185546875,
+      "top": 0.1201171875,
+      "right": 0.1845703125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       103,
+       95,
+       85
+      ],
+      "highlightRatio": 0.217,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.2,
+       "bloc pierre (#374151)": 1.64,
+       "page (#111827)": 2.82
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.77,
+      "partialRatio": 0.2304
+     }
+    },
+    "masterSha256": "0d2cd271b43ff77b8fc4f1d1ca2384a66c98b7e2f8c058e4fd3cce6d10ed0028"
+   }
+  },
+  "bille_uranus": {
+   "target": "item:bille_uranus",
+   "sha": "8c0f5dbf2affeb38",
+   "file": "bille_uranus-8c0f5dbf2affeb38.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The Uranus marble\" (French name: \"La bille d'Uranus\"); the icon shows this exact object and nothing else. Visual description: A single the uranus marble, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This blue-green marble doesn't roll like the others: it spins lying on its side, just like the planet it imitates. A space probe took its picture in passing, then sped off without stopping. Ever since, it has been sulkin Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Uranus marble",
+     "fr": "La bille d'Uranus"
+    },
+    "brief": {
+     "subject": "A single the uranus marble, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This blue-green marble doesn't roll like the others: it spins lying on its side, just like the planet it imitates. A space probe took its picture in passing, then sped off without stopping. Ever since, it has been sulkin",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Uranus marble\" (French name: \"La bille d'Uranus\"); the icon shows this exact object and nothing else. Visual description: A single the uranus marble, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This blue-green marble doesn't roll like the others: it spins lying on its side, just like the planet it imitates. A space probe took its picture in passing, then sped off without stopping. Ever since, it has been sulkin Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 41890,
+    "checks": {
+     "margins": {
+      "left": 0.126953125,
+      "top": 0.1201171875,
+      "right": 0.1259765625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       83,
+       141,
+       146
+      ],
+      "highlightRatio": 0.466,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2,
+       "bloc pierre (#374151)": 2.73,
+       "page (#111827)": 4.7
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.565,
+      "partialRatio": 0.435
+     }
+    },
+    "masterSha256": "14da66b1d032554b1fefa63d635c61a56925d03d89ac3af44591af2f912c0e76"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "item:chapeau_melon_hardy",
+   "sha": "0c03ac9235ff5e0c",
+   "at": "2026-12-25T14:06:39.977Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31846,
+   "usage": {
+    "input_tokens": 1394,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 370
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3150
+   }
+  },
+  {
+   "target": "item:pomme_cezanne",
+   "sha": "b013639631c3e831",
+   "at": "2026-12-25T14:07:19.146Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30442,
+   "usage": {
+    "input_tokens": 1390,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 366
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3146
+   }
+  },
+  {
+   "target": "item:bobine_ampere",
+   "sha": "daf8cc32f850bb8f",
+   "at": "2026-12-25T14:08:01.559Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32467,
+   "usage": {
+    "input_tokens": 1390,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 366
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3146
+   }
+  },
+  {
+   "target": "item:dirigeable_norge",
+   "sha": "4e011efaad12ae08",
+   "at": "2026-12-25T14:08:47.672Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 35561,
+   "usage": {
+    "input_tokens": 1393,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 369
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3149
+   }
+  },
+  {
+   "target": "item:boule_neige_bacon",
+   "sha": "e7a88736d87b0653",
+   "at": "2026-12-25T14:09:27.060Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29577,
+   "usage": {
+    "input_tokens": 1387,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 363
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3143
+   }
+  },
+  {
+   "target": "item:stethoscope_blackwell",
+   "sha": "00bc046df26533fe",
+   "at": "2026-12-25T14:10:06.575Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0824,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31470,
+   "usage": {
+    "input_tokens": 1404,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 380
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3160
+   }
+  },
+  {
+   "target": "item:bille_uranus",
+   "sha": "8c0f5dbf2affeb38",
+   "at": "2026-12-25T14:10:50.373Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33116,
+   "usage": {
+    "input_tokens": 1391,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 367
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3147
+   }
+  }
+ ]
+}

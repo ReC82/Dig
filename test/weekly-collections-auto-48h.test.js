@@ -34,8 +34,14 @@ for (const f of ['2026-w51-explorateurs.json', '2026-w52-solstice.json', '2026-w
 }
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 process.env.DIG_SEASON_PACKS = themePacks;
-const WEEKLY = path.join(REAL, 'weekly-collections');
+// Packs de 2026 seulement (S49 → S53, périmètre historique de #48-H) ; 2027 : test/weekly-collections-horizon-48i.test.js
+const WEEKLY = path.join(dir, 'weekly-2026');
+fs.mkdirSync(WEEKLY);
+for (const f of fs.readdirSync(path.join(REAL, 'weekly-collections')).filter(f => /^2026-w\d{2}-.+\.json$/.test(f))) {
+  fs.copyFileSync(path.join(REAL, 'weekly-collections', f), path.join(WEEKLY, f));
+}
 process.env.DIG_WEEKLY_PACKS_DIR = WEEKLY;
+process.env.DIG_PREPARED_WEEKLY_IMAGES = '0';
 
 const db      = require('../server/db');
 const seasons = require('../server/seasons');

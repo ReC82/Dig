@@ -1,0 +1,627 @@
+{
+ "ticket": 48,
+ "week": "2027-W05",
+ "seriesId": "marmotte_2027",
+ "authorization": "Instruction du propriétaire du 25/12/2026 (#48, issuecomment-8067443497) + politique #154 : illustrations IA des objets hebdomadaires dans les crédits disponibles, une image par appel, au plus 2 essais par objet",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; référence de style « pierre »",
+ "assets": {
+  "fiche_dictionnaire": {
+   "target": "item:fiche_dictionnaire",
+   "sha": "a474620df0886aab",
+   "file": "fiche_dictionnaire-a474620df0886aab.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The big dictionary's slip\" (French name: \"La fiche du grand dictionnaire\"); the icon shows this exact object and nothing else. Visual description: A single the big dictionary's slip, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little slip was meant to explain a word starting with “A”. It slid out of a pile of millions and landed in your mine. It has had time to learn every miner's word since. Its favourite one: “pickaxe”. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The big dictionary's slip",
+     "fr": "La fiche du grand dictionnaire"
+    },
+    "brief": {
+     "subject": "A single the big dictionary's slip, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This little slip was meant to explain a word starting with “A”. It slid out of a pile of millions and landed in your mine. It has had time to learn every miner's word since. Its favourite one: “pickaxe”.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The big dictionary's slip\" (French name: \"La fiche du grand dictionnaire\"); the icon shows this exact object and nothing else. Visual description: A single the big dictionary's slip, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This little slip was meant to explain a word starting with “A”. It slid out of a pile of millions and landed in your mine. It has had time to learn every miner's word since. Its favourite one: “pickaxe”. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35658,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1796875,
+      "right": 0.1201171875,
+      "bottom": 0.1796875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       190,
+       169,
+       140
+      ],
+      "highlightRatio": 0.86,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.33,
+       "bloc pierre (#374151)": 4.54,
+       "page (#111827)": 7.82
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.573,
+      "partialRatio": 0.4273
+     }
+    },
+    "masterSha256": "41fb1bde2c961b3646113cfc1f45578d91cc277009e66a3921960ed52ef5ca21"
+   }
+  },
+  "haut_de_forme_marmotte": {
+   "target": "item:haut_de_forme_marmotte",
+   "sha": "34899e4c351e63f5",
+   "file": "haut_de_forme_marmotte-34899e4c351e63f5.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The groundhog's top hat\" (French name: \"Le haut-de-forme de la marmotte\"); the icon shows this exact object and nothing else. Visual description: A single the groundhog's top hat, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): A weather-forecasting groundhog obviously wears a fancy hat. This one dug a little too far to check its shadow and left it at your place. Good news: at the bottom of the mine there is no shadow, so spring is guaranteed! Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The groundhog's top hat",
+     "fr": "Le haut-de-forme de la marmotte"
+    },
+    "brief": {
+     "subject": "A single the groundhog's top hat, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): A weather-forecasting groundhog obviously wears a fancy hat. This one dug a little too far to check its shadow and left it at your place. Good news: at the bottom of the mine there is no shadow, so spring is guaranteed!",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The groundhog's top hat\" (French name: \"Le haut-de-forme de la marmotte\"); the icon shows this exact object and nothing else. Visual description: A single the groundhog's top hat, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): A weather-forecasting groundhog obviously wears a fancy hat. This one dug a little too far to check its shadow and left it at your place. Good news: at the bottom of the mine there is no shadow, so spring is guaranteed! Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0824,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37237,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1494140625,
+      "right": 0.1201171875,
+      "bottom": 0.1484375,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       81,
+       68,
+       59
+      ],
+      "highlightRatio": 0.097,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.25,
+       "bloc pierre (#374151)": 1.09,
+       "page (#111827)": 1.88
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.53,
+      "partialRatio": 0.4698
+     }
+    },
+    "masterSha256": "29c3fc7892ed55e5aa3aff094ab24da05631d0d0214988082db5667869f4e8c5"
+   }
+  },
+  "capsule_rebondissante": {
+   "target": "item:capsule_rebondissante",
+   "sha": "66616043744256b7",
+   "file": "capsule_rebondissante-66616043744256b7.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The bouncing capsule\" (French name: \"La capsule rebondissante\"); the icon shows this exact object and nothing else. Visual description: A single the bouncing capsule, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This capsule bounced several times on the Moon before it stopped. It loved it so much that it kept bouncing from tunnel to tunnel all the way to your mine. Grab it quickly, before it heads for the ceiling again! Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The bouncing capsule",
+     "fr": "La capsule rebondissante"
+    },
+    "brief": {
+     "subject": "A single the bouncing capsule, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This capsule bounced several times on the Moon before it stopped. It loved it so much that it kept bouncing from tunnel to tunnel all the way to your mine. Grab it quickly, before it heads for the ceiling again!",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The bouncing capsule\" (French name: \"La capsule rebondissante\"); the icon shows this exact object and nothing else. Visual description: A single the bouncing capsule, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This capsule bounced several times on the Moon before it stopped. It loved it so much that it kept bouncing from tunnel to tunnel all the way to your mine. Grab it quickly, before it heads for the ceiling again! Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35638,
+    "checks": {
+     "margins": {
+      "left": 0.13671875,
+      "top": 0.1201171875,
+      "right": 0.1357421875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       146,
+       124,
+       94
+      ],
+      "highlightRatio": 0.417,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.89,
+       "bloc pierre (#374151)": 2.58,
+       "page (#111827)": 4.43
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.65,
+      "partialRatio": 0.35
+     }
+    },
+    "masterSha256": "ff25dc8b104edd0032ea9fa30c5a924364c5e0cfefd23c5b81bf946fdd9c5b2b"
+   }
+  },
+  "cage_porte_ouverte": {
+   "target": "item:cage_porte_ouverte",
+   "sha": "fb7d468c6fd20666",
+   "file": "cage_porte_ouverte-fb7d468c6fd20666.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The cage with the open door\" (French name: \"La cage à la porte ouverte\"); the icon shows this exact object and nothing else. Visual description: A single the cage with the open door, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): A poet painted this cage with its door wide open, then waited for a bird to kindly step in. The bird took its time… and a miner got there first. Sing a little: maybe it will come back. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The cage with the open door",
+     "fr": "La cage à la porte ouverte"
+    },
+    "brief": {
+     "subject": "A single the cage with the open door, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): A poet painted this cage with its door wide open, then waited for a bird to kindly step in. The bird took its time… and a miner got there first. Sing a little: maybe it will come back.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The cage with the open door\" (French name: \"La cage à la porte ouverte\"); the icon shows this exact object and nothing else. Visual description: A single the cage with the open door, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): A poet painted this cage with its door wide open, then waited for a bird to kindly step in. The bird took its time… and a miner got there first. Sing a little: maybe it will come back. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35112,
+    "checks": {
+     "margins": {
+      "left": 0.19921875,
+      "top": 0.1201171875,
+      "right": 0.19921875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       128,
+       103,
+       77
+      ],
+      "highlightRatio": 0.25,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.43,
+       "bloc pierre (#374151)": 1.95,
+       "page (#111827)": 3.36
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.646,
+      "partialRatio": 0.3542
+     }
+    },
+    "masterSha256": "e04dbd373489d9902d1a774d805f36c99316c9e5c95f0d45bf4a594551f4703d"
+   }
+  },
+  "bouton_bakelite": {
+   "target": "item:bouton_bakelite",
+   "sha": "9347303fba2d09fd",
+   "file": "bouton_bakelite-9347303fba2d09fd.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The Bakelite knob\" (French name: \"Le bouton en bakélite\"); the icon shows this exact object and nothing else. Visual description: A single the bakelite knob, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This brown knob ran an old radio for years. Neither heat nor knocks ever damaged it, so a little rockfall was nothing… Turn it: it no longer picks up any station, but it makes a lovely, very satisfying click. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The Bakelite knob",
+     "fr": "Le bouton en bakélite"
+    },
+    "brief": {
+     "subject": "A single the bakelite knob, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This brown knob ran an old radio for years. Neither heat nor knocks ever damaged it, so a little rockfall was nothing… Turn it: it no longer picks up any station, but it makes a lovely, very satisfying click.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The Bakelite knob\" (French name: \"Le bouton en bakélite\"); the icon shows this exact object and nothing else. Visual description: A single the bakelite knob, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This brown knob ran an old radio for years. Neither heat nor knocks ever damaged it, so a little rockfall was nothing… Turn it: it no longer picks up any station, but it makes a lovely, very satisfying click. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 33583,
+    "checks": {
+     "margins": {
+      "left": 0.12890625,
+      "top": 0.1201171875,
+      "right": 0.1279296875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       78,
+       47,
+       34
+      ],
+      "highlightRatio": 0.056,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.58,
+       "bloc pierre (#374151)": 1.16,
+       "page (#111827)": 1.48
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.562,
+      "partialRatio": 0.4377
+     }
+    },
+    "masterSha256": "3c14686b02d0f321b40eb092b9c2e8f9fe5c7d8792a9eec4fdd9083ffa8f5b38"
+   }
+  },
+  "moulage_empreinte": {
+   "target": "item:moulage_empreinte",
+   "sha": "53e1ff0141359904",
+   "file": "moulage_empreinte-53e1ff0141359904.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The footprint cast\" (French name: \"Le moulage d'empreinte\"); the icon shows this exact object and nothing else. Visual description: A single the footprint cast, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This cast copies footprints that are millions of years old. When it was put on the ground, it recognised the prints of your miner's boots and started comparing them. Verdict: great discovery, but the shoe size needs chec Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The footprint cast",
+     "fr": "Le moulage d'empreinte"
+    },
+    "brief": {
+     "subject": "A single the footprint cast, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This cast copies footprints that are millions of years old. When it was put on the ground, it recognised the prints of your miner's boots and started comparing them. Verdict: great discovery, but the shoe size needs chec",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The footprint cast\" (French name: \"Le moulage d'empreinte\"); the icon shows this exact object and nothing else. Visual description: A single the footprint cast, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This cast copies footprints that are millions of years old. When it was put on the ground, it recognised the prints of your miner's boots and started comparing them. Verdict: great discovery, but the shoe size needs chec Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34846,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.154296875,
+      "right": 0.1201171875,
+      "bottom": 0.154296875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       156,
+       144,
+       128
+      ],
+      "highlightRatio": 0.58,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.42,
+       "bloc pierre (#374151)": 3.31,
+       "page (#111827)": 5.69
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.568,
+      "partialRatio": 0.4315
+     }
+    },
+    "masterSha256": "55fa8ede33b6f23adabafbbaf4278b2dc7f9b5a73d944f0ced926410ee6c091b"
+   }
+  },
+  "bonnet_prairie": {
+   "target": "item:bonnet_prairie",
+   "sha": "236aaf2151518429",
+   "file": "bonnet_prairie-236aaf2151518429.webp",
+   "meta": {
+    "kind": "item",
+    "prompt": "Object to depict: \"The prairie bonnet\" (French name: \"Le bonnet de la prairie\"); the icon shows this exact object and nothing else. Visual description: A single the prairie bonnet, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This bonnet crossed endless prairies in a wagon, through sun and wind. It thought it had seen it all… until it discovered your mine. It finds the “little house” down there very dark, but really very tidy. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.3",
+    "identity": {
+     "name": "The prairie bonnet",
+     "fr": "Le bonnet de la prairie"
+    },
+    "brief": {
+     "subject": "A single the prairie bonnet, shown with its usual real-world shape",
+     "details": "Its story only suggests wear and mood (draw nothing else it mentions): This bonnet crossed endless prairies in a wagon, through sun and wind. It thought it had seen it all… until it discovered your mine. It finds the “little house” down there very dark, but really very tidy.",
+     "palette": "",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Object to depict: \"The prairie bonnet\" (French name: \"Le bonnet de la prairie\"); the icon shows this exact object and nothing else. Visual description: A single the prairie bonnet, shown with its usual real-world shape, premium stylized 3D low-poly game collectible item icon. Its story only suggests wear and mood (draw nothing else it mentions): This bonnet crossed endless prairies in a wagon, through sun and wind. It thought it had seen it all… until it discovered your mine. It finds the “little house” down there very dark, but really very tidy. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34424,
+    "checks": {
+     "margins": {
+      "left": 0.1484375,
+      "top": 0.1201171875,
+      "right": 0.1474609375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       146,
+       119,
+       99
+      ],
+      "highlightRatio": 0.368,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.82,
+       "bloc pierre (#374151)": 2.48,
+       "page (#111827)": 4.26
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.606,
+      "partialRatio": 0.3939
+     }
+    },
+    "masterSha256": "a615beef67a4c5a558dda9d65171608bce2dafb1d75eee09f0921a8e0cb4da21"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "item:fiche_dictionnaire",
+   "sha": "a474620df0886aab",
+   "at": "2026-12-25T14:16:01.949Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31521,
+   "usage": {
+    "input_tokens": 1393,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 369
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3149
+   }
+  },
+  {
+   "target": "item:haut_de_forme_marmotte",
+   "sha": "34899e4c351e63f5",
+   "at": "2026-12-25T14:16:41.095Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0824,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32740,
+   "usage": {
+    "input_tokens": 1400,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 376
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3156
+   }
+  },
+  {
+   "target": "item:capsule_rebondissante",
+   "sha": "66616043744256b7",
+   "at": "2026-12-25T14:17:18.690Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31280,
+   "usage": {
+    "input_tokens": 1384,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 360
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3140
+   }
+  },
+  {
+   "target": "item:cage_porte_ouverte",
+   "sha": "fb7d468c6fd20666",
+   "at": "2026-12-25T14:17:55.557Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29355,
+   "usage": {
+    "input_tokens": 1391,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 367
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3147
+   }
+  },
+  {
+   "target": "item:bouton_bakelite",
+   "sha": "9347303fba2d09fd",
+   "at": "2026-12-25T14:18:30.697Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 28466,
+   "usage": {
+    "input_tokens": 1389,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 365
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3145
+   }
+  },
+  {
+   "target": "item:moulage_empreinte",
+   "sha": "53e1ff0141359904",
+   "at": "2026-12-25T14:19:07.299Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29618,
+   "usage": {
+    "input_tokens": 1387,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 363
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3143
+   }
+  },
+  {
+   "target": "item:bonnet_prairie",
+   "sha": "236aaf2151518429",
+   "at": "2026-12-25T14:19:43.443Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29767,
+   "usage": {
+    "input_tokens": 1387,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 363
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3143
+   }
+  }
+ ]
+}
