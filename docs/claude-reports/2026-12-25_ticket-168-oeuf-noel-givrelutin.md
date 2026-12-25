@@ -251,3 +251,47 @@ inventaire.
 - supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-168 (185.0 Mo)
 
 Branche `feature/168-givrelutin-noel` conservée (poussée, intégrée à develop et main). Serveurs de test arrêtés ; copies de base supprimées.
+
+---
+
+## Mise à jour du 25/12/2026 (après-midi) — nom public « Niviko »
+
+**Ticket** : [#168](https://github.com/ReC82/Dig/issues/168). **État réel** : déployé en production (SHA `d8bdbb0`, 25/12 13:32 Bruxelles), en attente de recette.
+
+**Pourquoi** : la précision du propriétaire du 25/12 à 10:04 ([commentaire](https://github.com/ReC82/Dig/issues/168#issuecomment-8063030745)) demandait que le Digling s'appelle **Niviko**, sans traduction. Ce nom n'avait pas été appliqué lors de la livraison `1e7654a`, qui affichait encore Givrelutin, Frostkin ou Escarchín selon la langue.
+
+**Changements** (commit `f8d3114`, fusion `d8bdbb0`) :
+- Le nom de l'espèce est **Niviko en FR/EN/NL/ES**. L'italien n'a pas de textes Diglings et retombe sur le même nom. Les autres textes passent aussi à Niviko : talent « Expédition hivernale », règles des expéditions, descriptions de la Glace antique, libellés du panel et de l'audit des drapeaux.
+- Les **identifiants techniques ne changent pas** : espèce `givrelutin`, édition `noel_2026`, clé `holiday2026:<id>`, fichiers `art/creatures/givrelutin/`, cibles d'icônes et clé de changelog. Rien n'a été recréé ni dupliqué.
+- Une **décision unique au démarrage**, `issue168-niviko-name-2026-12-25` (`admin_config_decisions`), renomme la fiche déjà en base (noms, texte du talent, fiche publiée). Elle ne remplace que les textes encore identiques à l'ancien nom, donc un nom choisi au panel est conservé. Elle n'est jamais rejouée et ne touche à aucun œuf.
+- Le brief IA d'origine (« named Frostkin ») est **conservé** : c'est l'historique de l'image déjà validée. Aucune image n'a été régénérée.
+- Le **secret est maintenu** : l'œuf et la fenêtre de Noël ne nomment toujours pas le Digling. Le parcours e2e vérifie que « Niviko » n'apparaît pas avant l'éclosion.
+
+**Tests** :
+- Tests locaux : `npm test` 1917/1917 sur la branche (sans clé IA, `HOME` temporaire) et 1917/1917 sur la release `d8bdbb0`.
+- Nouveau test unitaire dans `test/holiday-egg-168.test.js` : il simule la fiche de production avec l'ancien nom, puis vérifie le renommage, que la décision ne se rejoue pas, que les identifiants et les œufs sont intacts, et qu'un nom choisi au panel est respecté.
+- Le parcours e2e Chromium n'a pas été relancé : le changement ne touche que des textes, et le contrôle du secret dans l'e2e a été adapté au nouveau nom.
+
+**GitHub Actions** : develop `d8bdbb0` réussi ([run 51782957920](https://github.com/ReC82/Dig/actions/runs/51782957920)). Pour main `d8bdbb0`, voir le commentaire du ticket.
+
+**Déploiement** :
+- Sauvegarde vérifiée : `dig-20261225-133232-pre-deploy-d8bdbb0.sqlite`.
+- Copie de la base de prod : empreintes identiques avant et après le démarrage, renommage appliqué, 1 œuf intact.
+- Production : `/api/version` = `1.0.0+d8bdbb0` sur les 2 domaines (200), `quick_check` ok, empreintes identiques à la sauvegarde, `creatures.js` servi sans l'ancien nom.
+- Journal : `Décision issue168-niviko-name-2026-12-25 appliquée : {"names":"Niviko","talentText":"renommé","published":"renommée"}`.
+- Retour arrière : `git reset --keep 1e7654a` puis redémarrage. Le nom en base resterait Niviko ; on peut le changer au panel si besoin.
+
+**Données joueurs** : aucun compte, aucune progression ni aucun œuf modifié. Seule la fiche de l'espèce change, et uniquement ses textes.
+
+**Changelog joueur** : aucune entrée. L'espèce est secrète jusqu'à l'éclosion, impossible avant le 27/12 (48 h), et l'annonce du 25/12 ne nomme pas le Digling. **Bientôt** : rien à changer.
+
+**API IA** : aucun appel.
+
+**Recette UX** : seuls des textes ont changé. Les mises en page et les visuels sont ceux de `1e7654a` (déjà vus en 320/390/PC).
+
+**Test à faire par le propriétaire** :
+1. Panel ⚙ Diglings : la carte « Cadeau de Noël 2026 — œuf Niviko » s'affiche et la fiche de l'espèce `givrelutin` affiche Niviko dans les 4 langues.
+2. Côté joueur, la fenêtre de Noël et l'œuf ne révèlent toujours aucun nom.
+3. À l'éclosion (dès le 27/12) : « Niviko », dans le bestiaire comme dans les expéditions hivernales, quelle que soit la langue.
+
+**Classement** : après lancement (événement de Noël). **Décisions demandées** : aucune.
