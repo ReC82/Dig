@@ -5,8 +5,8 @@
  * GO de préparation du propriétaire du 21/12/2026 (ticket #158, dépendance #157) :
  *   - une créature éclose part explorer une ZONE pendant une durée configurable (30 min pour la recette), calculée par le
  *     serveur (hors ligne compris) : départ → exploration → retour → butin à récupérer ;
- *   - butin = MATÉRIAUX seulement (bois — ressource non minière — et pierre / charbon selon la zone), quantités modestes et
- *     réglables ; jamais de pièces, de rang, d'œuf ni de gemme ;
+ *   - butin = ressources HORS MINE seulement (bois ; décision ferme du 25/12/2026 : jamais pierre, charbon, minerais ni
+ *     aucune ressource obtenable au minage), quantités modestes et réglables ; jamais de pièces, de rang, d'œuf ni de gemme ;
  *   - stamina réglable : coût au départ, récupération lente à la maison, AUCUNE pénalité d'absence (rien ne baisse quand le
  *     joueur ne vient pas) ;
  *   - une seule exploration à la fois par créature (index unique), départ et récupération atomiques et idempotents (clé de
@@ -46,6 +46,18 @@ const WOOD = { id: 'bois', icon: '🪵', rarity: 'commun', color: '#9a6b3f', cat
     'Houtblokken die je wezens van de bosrand meebrengen.', 'Troncos que tus criaturas traen del linde del bosque.') };
 
 /**
+ * #158 — DÉCISION FERME du propriétaire du 25/12/2026 (commentaire 8068279053) : aucun Digling ne rapporte une ressource
+ * déjà obtenable au minage (pierre, charbon, minerais, gemmes… = `monuments.materials()`, source « mining ») — les runes
+ * ciblent déjà les matériaux. Les explorations ne rapportent que des ressources EXCLUSIVES hors mine (bois ; Glace antique
+ * et Éclat d'étoile de Noël de Niviko #168). Garde-fous : refus à l'enregistrement d'une zone (`mining_item`), et filtrage
+ * à la lecture des réglages (une ancienne configuration enregistrée ne peut ni tirer ni afficher une ressource minière ;
+ * une zone sans récompense autorisée disparaît). « Vieille carrière » (pierre + charbon) retirée. Les explorations déjà
+ * engagées gardent leur butin figé au départ (rien de rétroactif ; butin de recette toujours isolé, non crédité).
+ */
+const LISIERE_TEXT = N('Des sous-bois calmes où ramasser du bois mort.', 'Quiet undergrowth to gather dead wood.',
+  'Rustig kreupelhout om dood hout te verzamelen.', 'Sotobosque tranquilo para recoger leña.');
+
+/**
  * Zones proposées (barème raisonnable et réversible, #139) — quantités par exploration, tirées au départ (uniforme entier
  * min–max, inclus). Ordre de grandeur : une exploration de 30 min ≈ ce que rapportent quelques minutes de minage à la main ;
  * le butin de recette n'est de toute façon jamais crédité.
@@ -53,14 +65,8 @@ const WOOD = { id: 'bois', icon: '🪵', rarity: 'commun', color: '#9a6b3f', cat
 const DEFAULT_ZONES = [
   { id: 'lisiere', status: 'active', order: 1, icon: '🌲', image: '/assets/creatures/zones/v1/lisiere-640.webp', thumb: '/assets/creatures/zones/v1/lisiere-320.webp',
     names: N('Lisière des bois', 'Woodland edge', 'Bosrand', 'Linde del bosque'),
-    descriptions: N('Des sous-bois calmes où ramasser du bois mort et quelques pierres.', 'Quiet undergrowth to gather dead wood and a few stones.',
-      'Rustig kreupelhout om dood hout en wat stenen te verzamelen.', 'Sotobosque tranquilo para recoger leña y algunas piedras.'),
-    rewards: [{ item: 'bois', min: 3, max: 6 }, { item: 'pierre', min: 0, max: 2 }] },
-  { id: 'carriere', status: 'active', order: 2, icon: '⛰️', image: '/assets/creatures/zones/v1/carriere-640.webp', thumb: '/assets/creatures/zones/v1/carriere-320.webp',
-    names: N('Vieille carrière', 'Old quarry', 'Oude groeve', 'Vieja cantera'),
-    descriptions: N('Une carrière abandonnée : pierre taillée et quelques morceaux de charbon.', 'An abandoned quarry: cut stone and a few lumps of coal.',
-      'Een verlaten groeve: gehouwen steen en wat brokken steenkool.', 'Una cantera abandonada: piedra tallada y algunos trozos de carbón.'),
-    rewards: [{ item: 'pierre', min: 4, max: 8 }, { item: 'charbon', min: 1, max: 3 }] },
+    descriptions: LISIERE_TEXT,
+    rewards: [{ item: 'bois', min: 3, max: 6 }] },
 ];
 
 /**
@@ -180,13 +186,35 @@ function settings() {
     test: { ...DEFAULT_SETTINGS.test, ...(d.test ?? {}) },
     normal: { ...DEFAULT_SETTINGS.normal, ...(d.normal ?? {}) },
     givre: { ...DEFAULT_SETTINGS.givre, ...(d.givre ?? {}), zones: GIVRE_ZONES },
-    zones: Array.isArray(d.zones) && d.zones.length ? d.zones : DEFAULT_ZONES,
+    zones: _sanitizeZones(Array.isArray(d.zones) && d.zones.length ? d.zones : DEFAULT_ZONES),
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
 }
 
 /** Objets que l'exploration peut rapporter : matériaux de minage publiés + ressources enregistrées (bois). */
 const _knownItem = id => { try { return monuments.resources().has(id); } catch (_) { return false; } };
+/** Ressource du minage (catalogue des blocs) : jamais rapportée par un Digling (#158, décision du 25/12/2026). */
+// Inconnu = refusé ; catalogue des blocs illisible : seules les ressources hors mine de ce module restent admises (bois, #168).
+const _OWN_NON_MINING = new Set([WOOD.id, ...HOLIDAY_IDS]);
+function _isMiningItem(id) {
+  try {
+    if (monuments.materials().has(id)) return true;
+    const r = monuments.resources().get(id);
+    return r ? r.source === 'mining' : true;
+  } catch (_) { return !_OWN_NON_MINING.has(id); }
+}
+
+/** Filtre de lecture : retire toute récompense minière ; une zone sans récompense autorisée (> 0) est retirée. */
+function _sanitizeZones(list) {
+  const out = [];
+  for (const z of list) {
+    if (!z || !Array.isArray(z.rewards)) continue;
+    const rewards = z.rewards.filter(r => r && !_isMiningItem(String(r.item ?? '')));
+    if (!rewards.some(r => Number(r.max) > 0)) continue;
+    out.push(rewards.length === z.rewards.length ? z : { ...z, rewards });
+  }
+  return out;
+}
 
 function _checkZones(list, old) {
   if (!Array.isArray(list) || !list.length || list.length > 12) throw new ExploreError(400, 'Zones : 1 à 12 zones.', 'bad_zones');
@@ -212,6 +240,7 @@ function _checkZones(list, old) {
     const rw = rewards.map(r => {
       const item = String(r?.item ?? '');
       if (!_knownItem(item) || items.has(item)) throw new ExploreError(400, `Zone ${id} : matériau inconnu ou en double (${item}).`, 'bad_material');
+      if (_isMiningItem(item)) throw new ExploreError(400, `Zone ${id} : ${item} s'obtient au minage — les Diglings ne rapportent que des ressources hors mine.`, 'mining_item');   // #158 (25/12)
       if (HOLIDAY_IDS.has(item)) throw new ExploreError(400, `Zone ${id} : ${item} est exclusif aux expéditions de Niviko.`, 'exclusive_item');   // #168
       items.add(item);
       const min = Number(r.min), max = Number(r.max);
@@ -556,7 +585,28 @@ const OWNER_DECISIONS = [
   // jamais rejouée après un réglage « givre » fait dans le panel. Recette #158 et exploration publique : inchangées.
   { id: 'issue168-givre-expeditions-2026-12-25', kind: 'openGivre',
     note: 'GO du propriétaire du 25/12/2026 (#168) : expéditions hivernales exclusives de Niviko éclos — 15 min, 1 unité, 2 par jour (Bruxelles) ; zones normales et autres espèces fermées' },
+  // #158 — décision ferme du propriétaire du 25/12/2026 (commentaire 8068279053) : plus aucune ressource minière dans les
+  // zones ENREGISTRÉES (pierre retirée de la Lisière, Vieille carrière retirée). Restriction de sécurité : appliquée même si
+  // le panel a touché les réglages (elle n'ouvre rien). Explorations engagées, journaux et butins existants : inchangés.
+  { id: 'issue158-no-mining-loot-2026-12-25', kind: 'noMiningLoot',
+    note: 'Décision du propriétaire du 25/12/2026 (#158, commentaire 8068279053) : aucun Digling ne rapporte de ressource obtenable au minage — Lisière = bois seul, Vieille carrière retirée ; sorties engagées et butins existants inchangés' },
 ];
+
+const _OLD_LISIERE_FR = 'Des sous-bois calmes où ramasser du bois mort et quelques pierres.';
+/** Zones enregistrées sans ressource minière (et texte de la Lisière mis à jour s'il citait encore les pierres). */
+function _stripMiningFromStored(c, d) {
+  const r = c.prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get();
+  const data = _json(r?.data, null);
+  if (!data || !Array.isArray(data.zones) || !data.zones.length) return { zones: 'défauts (bois seul)' };
+  const before = data.zones.map(z => ({ id: z.id, rewards: (z.rewards ?? []).map(x => x.item) }));
+  const zones = _sanitizeZones(data.zones).map(z => (z.id === 'lisiere' && z.descriptions?.fr === _OLD_LISIERE_FR ? { ...z, descriptions: LISIERE_TEXT } : z));
+  // Catalogue illisible au démarrage (tout serait jugé « minier ») : ne rien écrire, décision retentée au prochain démarrage
+  if (!zones.length || !_knownItem('pierre') || _isMiningItem('bois')) throw new Error('catalogue des ressources indisponible');
+  if (JSON.stringify(zones) === JSON.stringify(data.zones)) return { zones: 'inchangées (aucune ressource minière)' };
+  c.prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify({ ...data, zones }), `décision ${d.id}`);
+  _audit('explore_settings', { zones: { from: before, to: zones.map(z => ({ id: z.id, rewards: z.rewards })) }, note: d.note }, `décision ${d.id}`);
+  return { zones: { from: before, to: zones.map(z => ({ id: z.id, rewards: z.rewards.map(x => x.item) })) } };
+}
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
   const c = conn();
@@ -569,7 +619,9 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         const s = settings();
         const untouched = s.updatedBy === 'réglages initiaux #158' || String(s.updatedBy ?? '').startsWith('décision ');
         let done;
-        if (d.kind === 'openGivre') {
+        if (d.kind === 'noMiningLoot') {
+          done = _stripMiningFromStored(c, d);
+        } else if (d.kind === 'openGivre') {
           const givreTouched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'explore_settings' AND details LIKE '%\"givre.%' LIMIT 1").get();
           if (!s.givre.enabled && !givreTouched) {
             updateSettings({ givre: { enabled: true }, note: d.note }, { actor: `décision ${d.id}` });
@@ -581,7 +633,8 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         } else done = { 'test.enabled': `inchangé (${s.test.enabled}${untouched ? '' : ', réglé dans le panel'})` };
         _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : 'creature_explore_test', JSON.stringify({ enabled: d.kind === 'openGivre' ? s.givre.enabled : s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
+          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : 'creature_explore_test',
+            JSON.stringify(d.kind === 'noMiningLoot' ? { updatedBy: s.updatedBy } : { enabled: d.kind === 'openGivre' ? s.givre.enabled : s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
         return { id: d.id, done };
       });
       if (r) { console.log(`[explore] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }
