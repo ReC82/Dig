@@ -41,6 +41,7 @@ const path = require('path');
 const db   = require('./db');
 const cal  = require('./seasonCalendar');
 const sharedSmtp = require('./sharedSmtp');
+const { assertRealMailAllowed } = require('./testMailGuard');
 const { sharedSmtpPath } = sharedSmtp;
 
 const conn = () => db.getDb();
@@ -178,6 +179,7 @@ function resolveTransport(env = process.env) {
     mode: 'smtp-env', available: !reason, reason, recipient,
     send: async msg => {
       const cfg = readSmtpEnv(file);          // relu à chaque envoi : une rotation du mot de passe s'applique seule
+      assertRealMailAllowed(cfg.HOST, env);   // #190 : jamais le SMTP administrateur réel depuis un test
       const nodemailer = require('nodemailer');
       const port = parseInt(cfg.PORT, 10) || 465;
       const transport = nodemailer.createTransport({
