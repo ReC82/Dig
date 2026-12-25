@@ -117,3 +117,10 @@ d'origine » ou nouvelle proposition ; le lot suivant en tiendra compte.)
 Lot 2 proposé (≤ 6 images) : médailles argent/bronze (compléter la série de l'or), icônes des bombes, réutilisations
 sans coût (`quete_coins100` ← pièces, `quete_find_gem` ← gemmes, `coffres` ← coffre simple). Détail et statuts :
 `docs/DA-RATTRAPAGE-167.md`.
+
+## 11. Nettoyage de fin de ticket (#138)
+
+**Nettoyage fin de ticket #167** : 3 élément(s) supprimé(s) (193.1 Mo) · libre 23.51 Go → 23.70 Go · conservés 0 · échecs 0
+- supprimé : dossier de session `/tmp/dig-session-167-…` (7.7 Mo)
+- supprimé : base de test du worktree `ticket-167/server/data/test-167.sqlite` (5.1 Mo)
+- supprimé : worktree du ticket `/home/ubuntu/dig-worktrees/ticket-167` (180.3 Mo) — branche conservée
