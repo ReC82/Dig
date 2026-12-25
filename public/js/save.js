@@ -172,6 +172,7 @@ const Save = {
     GameState.stats.chestsFound         = s.chestsFound         ?? 0;
     GameState.stats.totalUpgradesBought = s.totalUpgradesBought ?? 0;
     GameState.stats.minedByType         = s.minedByType && typeof s.minedByType === 'object' && !Array.isArray(s.minedByType) ? { ...s.minedByType } : {};
+    GameState.stats.rageHits            = Number.isSafeInteger(s.rageHits) && s.rageHits >= 0 ? s.rageHits : 0;   // #166 : frappes éligibles (jauge, écart validé serveur)
 
     const dd = data.daily ?? {};
     GameState.daily.lastClaimDate = dd.lastClaimDate ?? null;

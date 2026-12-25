@@ -1,0 +1,299 @@
+/**
+ * rage.js — Mode Rage manuel et potions Rage I/II/III (#166, GO du propriétaire du 24/12/2026).
+ *
+ * Fine jauge sous le bloc (frappes manuelles à pleine charge, plafonnée) ; « Activer » quand elle est pleine ; potions
+ * dans un petit sélecteur 🧪 ; pendant la Rage, MAINTENIR 3 s sur le bloc le détruit (coffres compris) avec des
+ * fissures incandescentes puis un éclat. C'est le SERVEUR qui horodate le maintien, vérifie le bloc, la durée et
+ * l'expiration ; ce module affiche et transmet. Un toucher court reste un coup normal. Relâcher, quitter le bloc,
+ * changer de bloc, passer en arrière-plan ou l'expiration annulent le maintien sans rien consommer.
+ */
+const DigRage = (() => {
+  'use strict';
+  const TXT = {
+    fr: { rage: 'Rage', ready: 'Prête !', activate: 'Activer la rage', active: 'RAGE {s} s', hold: 'Maintiens 3 s sur le bloc',
+      potions: 'Potions de Rage', drink: 'Boire ({s} s)', none: 'Aucune potion. Tu en gagnes à 100, 250 et 500 m de profondeur.',
+      info: 'Chaque coup de pioche à pleine charge remplit la jauge. Pleine, active la Rage : pendant {s} s, maintiens 3 s sur le bloc pour le détruire d\'un coup (coffres compris). Les potions lancent la même Rage sans vider la jauge.',
+      ranked: 'Rage naturelle : chaque bloc compte au classement.', unranked: 'Rage de potion : blocs hors classement.',
+      grant: 'Palier {m} m atteint : {p} reçue !', started: 'Rage activée : {s} s !', ended: 'La Rage est terminée.',
+      e_already_active: 'Une Rage est déjà active : rien n\'a été consommé.', e_gauge_not_full: 'La jauge n\'est pas encore pleine.',
+      e_no_potion: 'Tu n\'as pas cette potion.', e_expired: 'La Rage était terminée : bloc non détruit.', e_hold_short: 'Maintien trop court.',
+      e_block_mismatch: 'Le bloc a changé : maintiens à nouveau.', e_already_broken: 'Ce bloc a déjà été détruit.', e_not_allowed: 'La Rage ne sert pas sur ce bloc.',
+      e_pvp_busy: 'Duel en cours : la Rage attend.', e_antibot_hold: 'Vérification en cours : la Rage attend.', e_net: 'Réseau indisponible : réessaie.', err: 'L\'action a échoué.',
+      close: 'Fermer', gauge_aria: 'Jauge de Rage : {p} %' },
+    en: { rage: 'Rage', ready: 'Ready!', activate: 'Activate rage', active: 'RAGE {s} s', hold: 'Hold the block for 3 s',
+      potions: 'Rage potions', drink: 'Drink ({s} s)', none: 'No potions yet. You earn them at 100, 250 and 500 m deep.',
+      info: 'Every full-charge pickaxe hit fills the gauge. When full, activate Rage: for {s} s, hold the block for 3 s to destroy it in one go (chests too). Potions start the same Rage without emptying the gauge.',
+      ranked: 'Natural Rage: every block counts for the ranking.', unranked: 'Potion Rage: blocks don\'t count for the ranking.',
+      grant: '{m} m milestone reached: {p} received!', started: 'Rage on: {s} s!', ended: 'Rage is over.',
+      e_already_active: 'A Rage is already active: nothing was used.', e_gauge_not_full: 'The gauge isn\'t full yet.',
+      e_no_potion: 'You don\'t have this potion.', e_expired: 'Rage had ended: block not destroyed.', e_hold_short: 'Hold was too short.',
+      e_block_mismatch: 'The block changed: hold again.', e_already_broken: 'This block was already destroyed.', e_not_allowed: 'Rage doesn\'t work on this block.',
+      e_pvp_busy: 'Duel in progress: Rage waits.', e_antibot_hold: 'Check in progress: Rage waits.', e_net: 'Network unavailable: try again.', err: 'The action failed.',
+      close: 'Close', gauge_aria: 'Rage gauge: {p} %' },
+    nl: { rage: 'Woede', ready: 'Klaar!', activate: 'Woede activeren', active: 'WOEDE {s} s', hold: 'Houd het blok 3 s ingedrukt',
+      potions: 'Woededranken', drink: 'Drinken ({s} s)', none: 'Nog geen drankjes. Je krijgt ze op 100, 250 en 500 m diepte.',
+      info: 'Elke slag met volle lading vult de meter. Vol? Activeer de Woede: {s} s lang houd je het blok 3 s ingedrukt om het in één keer te vernietigen (kisten ook). Drankjes starten dezelfde Woede zonder de meter te legen.',
+      ranked: 'Natuurlijke Woede: elk blok telt voor het klassement.', unranked: 'Woede van een drankje: blokken tellen niet voor het klassement.',
+      grant: 'Mijlpaal {m} m bereikt: {p} ontvangen!', started: 'Woede actief: {s} s!', ended: 'De Woede is voorbij.',
+      e_already_active: 'Er is al een Woede actief: niets verbruikt.', e_gauge_not_full: 'De meter is nog niet vol.',
+      e_no_potion: 'Je hebt dit drankje niet.', e_expired: 'De Woede was voorbij: blok niet vernietigd.', e_hold_short: 'Te kort ingedrukt.',
+      e_block_mismatch: 'Het blok is veranderd: houd opnieuw ingedrukt.', e_already_broken: 'Dit blok is al vernietigd.', e_not_allowed: 'Woede werkt niet op dit blok.',
+      e_pvp_busy: 'Duel bezig: de Woede wacht.', e_antibot_hold: 'Controle bezig: de Woede wacht.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw.', err: 'De actie is mislukt.',
+      close: 'Sluiten', gauge_aria: 'Woedemeter: {p} %' },
+    es: { rage: 'Furia', ready: '¡Lista!', activate: 'Activar la furia', active: 'FURIA {s} s', hold: 'Mantén el bloque 3 s',
+      potions: 'Pociones de Furia', drink: 'Beber ({s} s)', none: 'Aún no tienes pociones. Las ganas a 100, 250 y 500 m de profundidad.',
+      info: 'Cada golpe de pico con carga completa llena la barra. Llena, activa la Furia: durante {s} s, mantén el bloque 3 s para destruirlo de golpe (cofres incluidos). Las pociones lanzan la misma Furia sin vaciar la barra.',
+      ranked: 'Furia natural: cada bloque cuenta para la clasificación.', unranked: 'Furia de poción: bloques fuera de la clasificación.',
+      grant: 'Hito de {m} m alcanzado: ¡{p} recibida!', started: '¡Furia activada: {s} s!', ended: 'La Furia ha terminado.',
+      e_already_active: 'Ya hay una Furia activa: no se ha gastado nada.', e_gauge_not_full: 'La barra aún no está llena.',
+      e_no_potion: 'No tienes esta poción.', e_expired: 'La Furia había terminado: bloque no destruido.', e_hold_short: 'Mantenido demasiado poco.',
+      e_block_mismatch: 'El bloque ha cambiado: mantén de nuevo.', e_already_broken: 'Este bloque ya fue destruido.', e_not_allowed: 'La Furia no sirve en este bloque.',
+      e_pvp_busy: 'Duelo en curso: la Furia espera.', e_antibot_hold: 'Verificación en curso: la Furia espera.', e_net: 'Red no disponible: inténtalo de nuevo.', err: 'La acción ha fallado.',
+      close: 'Cerrar', gauge_aria: 'Barra de Furia: {p} %' },
+  };
+  const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
+  function tr(key, vars = {}) {
+    const d = TXT[_lang()] || TXT.en;
+    const s = d[key] ?? TXT.fr[key] ?? key;
+    return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+  }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const _reqId = () => { try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {} return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`; };
+  const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+  const ICON = { rage_1: '/assets/rage/rage_1-128.webp', rage_2: '/assets/rage/rage_2-128.webp', rage_3: '/assets/rage/rage_3-128.webp', emblem: '/assets/rage/rage_emblem-128.webp' };
+  function potionIco(item) {
+    const i = el('img', 'rage-potion-ico'); i.src = ICON[item] || ''; i.alt = ''; i.width = 28; i.height = 28; i.decoding = 'async';
+    i.onerror = () => { const s = el('span', 'rage-potion-ico', '🧪'); i.replaceWith(s); };
+    return i;
+  }
+
+  let deps = { api: null, notify: null, prepare: null, block: () => null, canPlay: () => true, onBreak: null, onChange: null };
+  let data = null, allowed = null, clockSkew = 0, sentHits = 0, host = null, tickTimer = 0, wasActive = false;
+  let hold = null, blockWired = false;
+
+  function setDeps(d) { deps = { ...deps, ...d }; }
+  const _changed = () => { render(); if (deps.onChange) try { deps.onChange(); } catch (_) {} };
+  const now = () => Date.now() + clockSkew;
+
+  async function load() {
+    if (!deps.api) return null;
+    let r = null;
+    try { r = await deps.api('GET', '/api/rage'); } catch (_) { r = null; }
+    if (r && r.ok && r.data) {
+      data = r.data; allowed = true;
+      if (Number.isFinite(data.serverNow)) clockSkew = data.serverNow - Date.now();
+      sentHits = _localHits();
+      const fresh = (data.milestones || []).filter(m => !m.seen);
+      if (fresh.length) {
+        for (const m of fresh) _grantMsg(m);
+        deps.api('POST', '/api/rage/seen', {}).catch(() => {});
+      }
+      _changed(); return data;
+    }
+    if (r && (r.status === 404 || r.status === 401)) { allowed = false; data = null; _cancelHold(); _changed(); }
+    return null;
+  }
+  function reset() { data = null; allowed = null; _cancelHold(); render(); }
+  const _localHits = () => { try { return GameState.stats.rageHits || 0; } catch (_) { return 0; } };
+  const _potion = id => (data && data.potions ? data.potions.find(p => p.item === id) : null);
+  const _pName = p => (p && p.names && (p.names[_lang()] || p.names.fr)) || (p && p.item) || '';
+  function _grantMsg(m) {
+    if (deps.notify) deps.notify('🧪', tr('grant', { m: Number(m.threshold).toLocaleString(_lang()), p: _pName(_potion(m.item)) }), 'success');
+  }
+
+  function isActive() { return !!(data && data.active && data.active.endsMs > now()); }
+  function remainingSecs() { return isActive() ? Math.ceil((data.active.endsMs - now()) / 1000) : 0; }
+  /** Jauge affichée : valeur serveur + frappes locales pas encore envoyées (le serveur recale à chaque sauvegarde). */
+  function gaugePct() {
+    if (!data) return 0;
+    const g = Math.min(data.threshold, (data.gauge || 0) + (isActive() ? 0 : Math.max(0, _localHits() - sentHits)));
+    return Math.floor((g / data.threshold) * 100);
+  }
+  /** Coup manuel à pleine charge : compté pour la jauge (jamais pendant une Rage). */
+  function noteHit(strike, suspicious) {
+    if (allowed !== true || isActive() || suspicious || !strike || !strike.full || strike.saved) return;
+    try { GameState.stats.rageHits = (GameState.stats.rageHits || 0) + 1; } catch (_) {}
+    render();
+  }
+  function snapshot() { return _localHits(); }
+  function onSaveState(st, snap) {
+    if (!st || !data) return;
+    data.gauge = st.gauge; sentHits = Number.isFinite(snap) ? snap : _localHits();
+    if (Array.isArray(st.grants) && st.grants.length) { for (const g of st.grants) _grantMsg(g); load().catch(() => {}); }
+    render();
+  }
+
+  // ── Activation ─────────────────────────────────────────────────────────────────
+  let busy = false;
+  async function activate(source, item) {
+    if (busy || !deps.api || !deps.canPlay()) return;
+    busy = true; render();
+    let r = null;
+    try {
+      if (deps.prepare) await deps.prepare();   // jauge à jour côté serveur (frappes non envoyées)
+      r = await deps.api('POST', '/api/rage/activate', { source, ...(item ? { item } : {}), requestId: _reqId(), controllerId: deps.controllerId && deps.controllerId() });
+    } catch (_) { r = null; }
+    busy = false;
+    if (r && r.ok && r.data) {
+      if (Number.isFinite(r.data.serverNow)) clockSkew = r.data.serverNow - Date.now();
+      data.active = r.data.active; data.gauge = r.data.gauge; sentHits = _localHits();
+      for (const p of data.potions) p.owned = (r.data.owned && r.data.owned[p.item]) || 0;
+      pickOpen = false;
+      if (deps.notify) deps.notify('🔥', tr('started', { s: Math.round((data.active.endsMs - data.active.startedMs) / 1000) }), 'success');
+    } else _err(r);
+    _changed();
+  }
+  function _err(r) {
+    const code = r && r.data && r.data.code;
+    const msg = !r || !r.status ? tr('e_net') : (TXT.fr[`e_${code}`] ? tr(`e_${code}`) : (r.data && r.data.error) || tr('err'));
+    if (deps.notify) deps.notify('🔥', msg, 'warning');
+    if (r && r.status === 409) load().catch(() => {});
+  }
+
+  // ── Maintien sur le bloc ───────────────────────────────────────────────────────
+  function _blockEl() { return document.getElementById('block'); }
+  function _setHold(p) {
+    const b = _blockEl();
+    if (!b) return;
+    if (!b.querySelector('.rage-crack')) { const c = el('span', 'rage-crack'); c.setAttribute('aria-hidden', 'true'); b.appendChild(c); }
+    b.style.setProperty('--rage-hold', String(p));
+    b.classList.toggle('rage-holding', p > 0);
+  }
+  function wireBlock() {
+    if (blockWired) return;
+    const b = _blockEl();
+    if (!b) return;
+    blockWired = true;
+    b.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!isActive() || hold) return;
+      _startHold(e.pointerId);
+    });
+    b.addEventListener('pointermove', e => {
+      if (!hold || hold.pointerId !== e.pointerId) return;
+      const r = b.getBoundingClientRect(), m = 12;
+      if (e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) _cancelHold(true);
+    });
+    for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, e => { if (hold && hold.pointerId === e.pointerId) _cancelHold(true); });
+    b.addEventListener('contextmenu', e => { if (isActive()) e.preventDefault(); });
+    window.addEventListener('blur', () => _cancelHold(true));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) _cancelHold(true); });
+  }
+  async function _startHold(pointerId) {
+    const blk = deps.block();
+    if (!blk || !(Number(blk.hp) > 0) || blk.festiveId || !deps.canPlay()) return;
+    const h = { pointerId, seq: blk.seq, depth: blk.depth, t0: Date.now(), endAt: Date.now() + (data.holdMs || 3000), acked: false, raf: 0, timer: 0 };
+    hold = h;
+    const tick = () => {
+      if (hold !== h) return;
+      _setHold(Math.min(1, (Date.now() - h.t0) / Math.max(1, h.endAt - h.t0)));
+      h.raf = requestAnimationFrame(tick);
+    };
+    tick();
+    let r = null;
+    try {
+      if (deps.prepare) await deps.prepare();   // le serveur vise le bloc de la dernière sauvegarde
+      if (hold !== h) return;
+      r = await deps.api('POST', '/api/rage/hold', { seq: h.seq, depth: h.depth, controllerId: deps.controllerId && deps.controllerId() });
+    } catch (_) { r = null; }
+    if (hold !== h) { if (r && r.ok) deps.api('POST', '/api/rage/hold-cancel', {}).catch(() => {}); return; }
+    if (!r || !r.ok) { _cancelHold(false); _err(r); return; }
+    h.acked = true;
+    // Fin au plus tôt 3 s après l'accusé serveur (la durée réelle est mesurée par le serveur)
+    h.endAt = Math.max(h.endAt, Date.now() + (data.holdMs || 3000) + 40);
+    h.timer = setTimeout(() => _finish(h), Math.max(0, h.endAt - Date.now()));
+  }
+  let longHoldEndAt = 0;
+  /** Souris : le « click » qui suit un long maintien n'est pas un coup de pioche (pas de double événement). */
+  function swallowClick() { return !!hold || Date.now() - longHoldEndAt < 400; }
+  function _clear() {
+    const h = hold;
+    hold = null;
+    if (h) { cancelAnimationFrame(h.raf); clearTimeout(h.timer); if (Date.now() - h.t0 > 400) longHoldEndAt = Date.now(); }
+    _setHold(0);
+    return h;
+  }
+  function _cancelHold(tellServer) {
+    const h = _clear();
+    if (h && h.acked && tellServer && deps.api) deps.api('POST', '/api/rage/hold-cancel', {}).catch(() => {});
+  }
+  async function _finish(h) {
+    if (hold !== h) return;
+    const blk = deps.block();
+    if (!blk || blk.seq !== h.seq || blk.depth !== h.depth || !isActive() || document.hidden) { _cancelHold(true); return; }
+    hold = null; cancelAnimationFrame(h.raf); longHoldEndAt = Date.now() + 5000;   // jusqu'à la réponse : aucun clic compté
+    let r = null;
+    try { r = await deps.api('POST', '/api/rage/break', { seq: h.seq, depth: h.depth, requestId: _reqId(), controllerId: deps.controllerId && deps.controllerId() }); }
+    catch (_) { r = null; }
+    _setHold(0);
+    longHoldEndAt = Date.now();
+    if (r && r.ok && r.data && r.data.break) {
+      const cur = deps.block();
+      if (cur && cur.seq === h.seq && cur.depth === h.depth && deps.onBreak) deps.onBreak(r.data.break);
+    } else _err(r);
+  }
+  /** Bloc affiché changé (Auto-Dig, autre action) : maintien annulé. */
+  function onBlock(blk) {
+    if (hold && (!blk || blk.seq !== hold.seq || blk.depth !== hold.depth)) _cancelHold(true);
+  }
+
+  // ── Barre sous le bloc ─────────────────────────────────────────────────────────
+  let pickOpen = false, infoOpen = false;
+  function render() {
+    host = host || document.getElementById('rage-bar');
+    if (!host) return;
+    if (allowed !== true || !data) { host.hidden = true; return; }
+    host.hidden = false;
+    host.textContent = '';
+    const act = isActive();
+    if (wasActive && !act) { _cancelHold(true); if (deps.notify) deps.notify('🔥', tr('ended'), 'info'); }
+    wasActive = act;
+    const pct = gaugePct();
+    const row = el('div', 'rage-row');
+    const bar = el('div', `rage-gauge${act ? ' is-active' : pct >= 100 ? ' is-full' : ''}`);
+    bar.setAttribute('role', 'meter'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
+    bar.setAttribute('aria-valuenow', String(act ? 100 : pct)); bar.setAttribute('aria-label', tr('gauge_aria', { p: pct }));
+    const fill = el('span', 'rage-fill');
+    const rem = act ? Math.max(0, (data.active.endsMs - now()) / (data.active.endsMs - data.active.startedMs)) : pct / 100;
+    fill.style.width = `${Math.round(rem * 1000) / 10}%`;
+    bar.appendChild(fill);
+    const label = el('span', 'rage-label', act ? tr('active', { s: remainingSecs() }) : pct >= 100 ? tr('ready') : `${tr('rage')} ${pct} %`);
+    const em = el('img', `rage-emblem${act ? ' is-active' : ''}`); em.src = ICON.emblem; em.alt = ''; em.width = 22; em.height = 22; em.decoding = 'async';
+    row.append(em, bar, label);
+    if (!act && pct >= 100) {
+      const go = el('button', 'rage-go', tr('activate')); go.type = 'button'; go.disabled = busy;
+      go.addEventListener('click', () => activate('gauge'));
+      row.appendChild(go);
+    }
+    const owned = data.potions.reduce((n, p) => n + (p.owned || 0), 0);
+    const pb = el('button', `rage-pbtn${owned ? '' : ' is-off'}`); pb.type = 'button';
+    pb.setAttribute('aria-expanded', String(pickOpen)); pb.setAttribute('aria-label', `${tr('potions')} (${owned})`); pb.title = tr('potions');
+    pb.append(potionIco(owned ? (data.potions.find(p => p.owned) || {}).item : 'rage_1'), el('span', 'rage-pn', String(owned)));
+    pb.addEventListener('click', () => { pickOpen = !pickOpen; infoOpen = false; render(); });
+    const ib = el('button', 'rage-info', 'ⓘ'); ib.type = 'button'; ib.setAttribute('aria-expanded', String(infoOpen)); ib.setAttribute('aria-label', tr('rage'));
+    ib.addEventListener('click', () => { infoOpen = !infoOpen; pickOpen = false; render(); });
+    row.append(pb, ib);
+    host.appendChild(row);
+    if (act) host.appendChild(el('p', 'rage-sub', `${tr('hold')} · ${data.active.ranked ? tr('ranked') : tr('unranked')}`));
+    if (infoOpen) host.appendChild(el('p', 'rage-sub rage-help', tr('info', { s: data.naturalSecs })));
+    if (pickOpen) {
+      const box = el('div', 'rage-pick');
+      if (!owned) box.appendChild(el('p', 'rage-sub', tr('none')));
+      for (const p of data.potions) {
+        if (!p.owned) continue;
+        const li = el('div', 'rage-prow');
+        li.append(potionIco(p.item), el('span', 'rage-pname', `${_pName(p)} ×${p.owned}`));
+        const b = el('button', 'rage-drink', tr('drink', { s: p.secs })); b.type = 'button'; b.disabled = busy || act;
+        b.addEventListener('click', () => activate('potion', p.item));
+        li.appendChild(b);
+        box.appendChild(li);
+      }
+      host.appendChild(box);
+    }
+    clearTimeout(tickTimer);
+    if (act) tickTimer = setTimeout(render, 250);
+  }
+
+  return { tr, setDeps, swallowClick, load, reset, isActive, noteHit, snapshot, onSaveState, wireBlock, onBlock, render, remainingSecs, gaugePct, access: () => allowed === true };
+})();
+if (typeof module !== 'undefined') module.exports = DigRage;

@@ -32,6 +32,8 @@ const OWNER_ID = 1; // compte du propriétaire `lody` en production (#131)
  */
 const EXCEPTIONS = {
   'preview:vip_pass': 'Monétisation (#130) : architecture seulement, 8 décisions du propriétaire en attente.',
+  'preview:rage': 'Mode Rage + potions (#166) : le ticket du 24/12 demande une recette du propriétaire sur son compte AVANT l\'ouverture publique, '
+    + 'puis une validation ciblée du barème et de la règle de classement des potions/extension VIP (décision issue166-rage-owner-recette-2026-12-24).',
   'preview:creatures': 'Incubation publique (#135/#157) : OUVERTE à tous les inscrits le 24/12 (GO du propriétaire après l\'éclosion de recette, '
     + 'décision issue157-public-incubation-2026-12-24) ; un OFF du panel (urgence) est respecté et jamais rejoué. Exploration, combats et '
     + 'reproduction publics restent fermés (#158, décisions séparées).',

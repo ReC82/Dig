@@ -221,3 +221,13 @@ test('réglages : bornes, paliers ordonnés, journal ; décision propriétaire a
   rage.updateSettings({ potion1Secs: 45 });
   assert.strictEqual(db.getDb().prepare("SELECT COUNT(*) n FROM rage_audit WHERE action = 'settings'").get().n, 2);
 });
+
+test('outil de recette admin : potions et jauge pleine journalisées, bornes', () => {
+  const u = newUser(); const name = db.getUserById(u).username;
+  err(() => rage.adminGrant({ username: 'personne_x' }), 'no_user');
+  err(() => rage.adminGrant({ username: name, item: 'rage_9', qty: 1 }), 'not_potion');
+  err(() => rage.adminGrant({ username: name, item: 'rage_1', qty: 99 }), 'bad_qty');
+  const r = rage.adminGrant({ username: name, item: 'rage_2', qty: 2, fillGauge: true }, { actor: 't' });
+  assert.deepStrictEqual(r.owned, { rage_2: 2 }); assert.strictEqual(r.gauge, rage.settings().threshold);
+  assert.strictEqual(db.getDb().prepare("SELECT COUNT(*) n FROM rage_audit WHERE action = 'admin_grant'").get().n, 1);
+});

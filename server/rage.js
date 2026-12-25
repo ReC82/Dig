@@ -600,6 +600,30 @@ function adminView({ nowMs = Date.now() } = {}) {
   };
 }
 
+/**
+ * Outils de recette admin (journalisés) : donner `qty` potions (kind « admin ») et/ou remplir la jauge d'un compte.
+ * Aucun effet sur les pièces, la sauvegarde ni le classement.
+ */
+function adminGrant({ username, item, qty = 0, fillGauge = false } = {}, { actor = 'admin' } = {}) {
+  const u = db.getDb().prepare('SELECT id, username FROM users WHERE username = ? COLLATE NOCASE').get(String(username ?? '').trim());
+  if (!u) throw new RageError(404, 'Compte introuvable.', 'no_user');
+  const n = Number(qty);
+  if (!Number.isSafeInteger(n) || n < 0 || n > 20) throw new RageError(400, 'Quantité : 0 à 20.', 'bad_qty');
+  if (n > 0 && !POTION_BY_ID.has(String(item))) throw new RageError(400, 'Potion inconnue.', 'not_potion');
+  if (!n && !fillGauge) throw new RageError(400, 'Rien à faire.', 'nothing');
+  return db.runTransaction(() => {
+    const ref = `admin:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+    if (n > 0) _adjust(u.id, String(item), n, { kind: 'admin', ref });
+    if (fillGauge) {
+      conn().prepare(`INSERT INTO rage_state (user_id, gauge, hits_ref, hits_ms) VALUES (?, ?, 0, ?)
+        ON CONFLICT(user_id) DO UPDATE SET gauge = excluded.gauge, updated_at = datetime('now')`).run(u.id, settings().threshold, Date.now());
+    }
+    conn().prepare('INSERT INTO rage_audit (action, details, actor) VALUES (?, ?, ?)')
+      .run('admin_grant', JSON.stringify({ user: u.username, item: n ? item : null, qty: n, fillGauge: !!fillGauge }), actor);
+    return { ok: true, user: u.username, owned: stockOf(u.id), gauge: _state(u.id)?.gauge ?? 0 };
+  });
+}
+
 // ── Décision du propriétaire (une fois) ─────────────────────────────────────────
 
 const OWNER_DECISIONS = [
@@ -639,5 +663,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 module.exports = {
   KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, init, applyOwnerDecisions, settings, updateSettings, access, stockOf,
   onSave, provenDepth, grantMilestones, playerView, markSeen, activate, holdStart, holdCancel, breakBlock, activeSession,
-  depthCredit, rankCredit, adminView,
+  depthCredit, rankCredit, adminView, adminGrant,
 };

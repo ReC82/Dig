@@ -12,6 +12,7 @@
  * Admin :
  *   GET  /api/admin/rage         réglages, surveillance, journal
  *   PUT  /api/admin/rage         { settings: { threshold?, naturalSecs?, … } }
+ *   POST /api/admin/rage/grant   { username, item?, qty?, fillGauge? } outil de recette (journalisé)
  */
 const rage     = require('./rage');
 const previews = require('./previews');
@@ -50,6 +51,10 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   app.get('/api/admin/rage', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try { res.json(rage.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/rage'); }
+  });
+  app.post('/api/admin/rage/grant', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(rage.adminGrant(req.body ?? {}, { actor: actorOf(req) })); } catch (err) { fail(res, err, 'POST /api/admin/rage/grant'); }
   });
   app.put('/api/admin/rage', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

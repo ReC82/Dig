@@ -3935,6 +3935,27 @@
       <button type="button" class="btn btn-primary" id="bm-save">Enregistrer les bombes</button>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="bm-audit"></tbody></table></div></details>
     </div>
+    <div class="overview-card" data-sub="rage" id="rg-card">
+      <!-- #166 : mode Rage + potions — drapeau « rage » (🧪 Avant-premières) ; privé/pilote = RÉEL pour les comptes listés -->
+      <h3 class="overview-card-title">🔥 Mode Rage & potions</h3>
+      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Jauge remplie par les coups manuels à pleine charge (écart validé par le serveur, borné par max_effective_cps, jamais pendant une Rage). Pleine : « Activer la rage » (durée naturelle, classée). Pendant la Rage, un <strong>maintien de N ms</strong> sur le bloc (horodaté par le serveur) le détruit, coffres compris, avec les récompenses normales du bloc ; 1 bloc manuel classé par destruction de la Rage naturelle (portion commune) ; potions et extension VIP non classées sauf réglage. Potions Rage I/II/III données une fois par palier de profondeur prouvé (max des profondeurs retenues, rétroactif). Ouvrir/fermer : drapeau <code>rage</code> dans 🧪 Avant-premières (privé/pilote = réel pour les comptes listés).</p></div></details>
+      <p id="rg-status" class="contest-banner"></p>
+      <p id="rg-telemetry" class="muted" style="font-size:0.85rem"></p>
+      <div id="rg-settings" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <p id="rg-msg" class="hidden"></p>
+      <button type="button" class="btn btn-primary" id="rg-save">Enregistrer les réglages de la Rage</button>
+      <details class="mb-fold"><summary>🧪 Outil de recette : donner des potions / remplir une jauge</summary>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
+          <label>Compte<br><input type="text" id="rg-g-user" autocomplete="off" style="width:10em"></label>
+          <label>Potion<br><select id="rg-g-item"><option value="rage_1">Rage I</option><option value="rage_2">Rage II</option><option value="rage_3">Rage III</option></select></label>
+          <label>Quantité<br><input type="number" id="rg-g-qty" min="0" max="20" value="1" style="width:5em"></label>
+          <label><input type="checkbox" id="rg-g-fill"> Remplir la jauge</label>
+          <button type="button" class="btn" id="rg-g-go">Appliquer (journalisé)</button>
+        </div>
+      </details>
+      <details class="mb-fold"><summary>Dernières activations / destructions</summary><div id="rg-recent" class="muted" style="font-size:0.8rem"></div></details>
+      <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="rg-audit"></tbody></table></div></details>
+    </div>
   </section>
 
   <section id="tab-village" class="tab-content hidden">
@@ -4799,6 +4820,7 @@
 <script src="material-sale-admin.js"></script>
 <script src="runes-admin.js"></script>
 <script src="bombs-admin.js"></script>
+<script src="rage-admin.js"></script>
 <script src="village-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>

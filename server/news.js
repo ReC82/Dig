@@ -1094,6 +1094,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #166 (GO de développement du propriétaire du 24/12) : mode Rage + potions en recette du propriétaire, ouverture
+    // publique après validation du barème. La nouveauté du changelog (replacesSoon « mode-rage ») l'archivera alors.
+    id: 'issue166-soon-mode-rage-2026-12-25', soonKey: 'mode-rage',
+    item: {
+      category: SOON, icon: '🔥', sortOrder: 20,
+      titles: { fr: 'Le mode Rage', en: 'Rage mode', nl: 'De Woedemodus', es: 'El modo Furia' },
+      summaries: { fr: 'Remplis ta jauge en minant à la main, puis déchaîne ta Rage pour pulvériser les blocs.',
+        en: 'Fill your gauge by mining by hand, then unleash your Rage to smash blocks.',
+        nl: 'Vul je meter door met de hand te hakken en ontketen dan je Woede om blokken te verpulveren.',
+        es: 'Llena tu barra picando a mano y desata tu Furia para pulverizar los bloques.' },
+      bodies: {
+        fr: 'Pendant la Rage, maintiens le doigt sur un bloc pour le briser d\'un coup. Des potions de Rage t\'attendront aussi au fil de ta descente.',
+        en: 'During Rage, hold your finger on a block to break it in one go. Rage potions will also await you as you dig deeper.',
+        nl: 'Houd tijdens de Woede je vinger op een blok om het in één keer te breken. Onderweg naar beneden wachten ook woededranken op je.',
+        es: 'Durante la Furia, mantén el dedo sobre un bloque para romperlo de golpe. También te esperarán pociones de Furia a medida que bajes.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
