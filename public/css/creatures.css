@@ -142,6 +142,8 @@
 .crx-info { grid-area: info; display: flex; flex-direction: column; min-width: 0; }
 .crx-info strong { font-size: 0.92rem; }
 .crx-loot { font-size: 0.78rem; color: #ffcf7a; }
+/* #158 : anciennes ressources de mine des recettes (retirées le 25/12) — ligne secondaire, discrète */
+.crx-testlegacy { font-size: 0.72rem; opacity: 0.75; font-style: italic; }
 .crx-go { grid-area: go; min-height: 40px; white-space: nowrap; }
 .crx-claim { min-height: 44px; width: 100%; font-size: 1.02rem; }
 .crx-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; flex-wrap: wrap; }

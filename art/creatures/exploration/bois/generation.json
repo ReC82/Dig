@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-25T20:49:54.491Z",
+  "material": "bois",
+  "candidate": "bois-20261225-204923-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A small bundle of three freshly cut wooden logs, firewood gathered at the edge of a forest, premium stylized 3D low-poly game resource icon. Three short round logs stacked in a small neat pile, visible pale wood end grain with growth rings on the cut faces, warm brown bark with a little green moss and one tiny leaf; a common off-mine resource of a mining game, clearly wood and not stone. Palette: warm chestnut and caramel bark browns, pale honey-beige end grain, a touch of moss green. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "9c9ee521cb2cd9c766f41adab0a6ba3fc112f63a3bb091b79b39f0ed2fc5985e",
+  "usage": {
+    "input_tokens": 1315,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 291
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3071
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 31191,
+  "raw_sha256": "1ecf836663c20aa9991363f13798e588f8cc3e40c4979b7c4c14155cebd9b4e2",
+  "prompt": "A small bundle of three freshly cut wooden logs, firewood gathered at the edge of a forest, premium stylized 3D low-poly game resource icon. Three short round logs stacked in a small neat pile, visible pale wood end grain with growth rings on the cut faces, warm brown bark with a little green moss and one tiny leaf; a common off-mine resource of a mining game, clearly wood and not stone. Palette: warm chestnut and caramel bark browns, pale honey-beige end grain, a touch of moss green. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "bois-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5891380310058594,
+        "partialRatio": 0.4108619689941406,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 81,
+          "top": 176,
+          "right": 945,
+          "bottom": 894,
+          "width": 865,
+          "height": 719
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1201171875,
+      "top": 0.1845703125,
+      "right": 0.1201171875,
+      "bottom": 0.18359375,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        142,
+        103,
+        63
+      ],
+      "highlightRatio": 0.414,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.5,
+        "bloc pierre (#374151)": 2.05,
+        "page (#111827)": 3.52
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1043780,
+        "sha256": "67500a8bc2d79c8811eeae673592acada337789e4a0a4f20a9fb89da80f51eb9"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 13668,
+        "sha256": "0da2cac284726b4ab044cf941c3701e3ef59383518274c53460c4adce6a2d263"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5176,
+        "sha256": "5afdcb08f604468ec94b9912071c143d0a0b16f32470e8afd3a447b3e86749a3"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

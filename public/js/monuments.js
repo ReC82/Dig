@@ -282,7 +282,8 @@ const DigMonuments = (() => {
       for (const s of rows) {
         const li = el('li', `inv-row has-rar rar-${RANK[s.rarity] == null ? 'commun' : s.rarity}`);
         li.append(_ico(s.item, s.icon), el('span', 'inv-name', _matName(s.item)), el('span', 'inv-rar', _rarLabel(s.rarity)), el('span', 'inv-qty', num(s.qty)));
-        if (sale) {
+        // Ressource hors mine (bois #158, givre #168) : jamais vendable → pas de bouton « Vendre » grisé trompeur
+        if (sale && !s.source) {
           const price = _price(s.item);
           const open = !!(sellPending && sellPending.item === s.item);
           const b = el('button', 'inv-sell', tr('sell')); b.type = 'button';

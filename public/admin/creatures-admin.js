@@ -288,10 +288,12 @@ function _creExplore(d) {
   const s = x.settings, t = s.test;
   const tc = x.testCreatures;
   _creEl('cre-x-state').textContent = `Exploration de recette : ${t.enabled ? 'OUVERTE' : 'FERMÉE'} · ${t.durationMinutes} min, ⚡${t.staminaCost}, +${t.staminaRegenPerHour}/h`
+    + ` · expéditions publiques : ${s.normal.enabled ? 'OUVERTES' : 'FERMÉES'} (${s.normal.durationMinutes} min, ⚡${s.normal.staminaCost}, +${s.normal.staminaRegenPerHour}/h)`
     + ` · créature de recette : ${tc.length ? tc.map(c => `${c.speciesId} (${c.username}) stamina ${c.stamina}/${c.staminaMax}`).join(', ') : 'aucune (éclosion à faire)'}`
     + ` · explorations : ${x.counts.n || 0} (en cours ${x.counts.away || 0}, récupérées ${x.counts.claimed || 0}, annulées ${x.counts.cancelled || 0})`
     + ` · butin de recette (non crédité) : ${x.totals.filter(r => r.test).map(r => `${r.item} ${r.n}`).join(', ') || '—'}.`;
   _creEl('cre-x-on').checked = !!t.enabled;
+  if (_creEl('cre-x-pub-on')) _creEl('cre-x-pub-on').checked = !!s.normal.enabled;
   _creEl('cre-x-go').value = ''; _creEl('cre-x-note').value = ''; _creEl('cre-x-reset-confirm').value = '';
   _creEl('cre-x-dur').value = t.durationMinutes; _creEl('cre-x-cost').value = t.staminaCost; _creEl('cre-x-regen').value = t.staminaRegenPerHour;
   _creEl('cre-x-ndur').value = s.normal.durationMinutes; _creEl('cre-x-ncost').value = s.normal.staminaCost; _creEl('cre-x-nregen').value = s.normal.staminaRegenPerHour;
@@ -314,8 +316,8 @@ function creaturesAdminExploreZones() {
   let zones;
   try { zones = JSON.parse(_creEl('cre-x-zones').value); } catch (e) { adMessage('cre-msg', `JSON illisible : ${e.message}`, false); return null; }
   const n = id => Number(_creEl(id).value);
-  return _creSend('PUT', '/api/admin/creatures/explore', { zones, normal: { durationMinutes: n('cre-x-ndur'), staminaCost: n('cre-x-ncost'), staminaRegenPerHour: n('cre-x-nregen') } },
-    'Zones et barème normal enregistrés (les explorations en cours gardent leurs paramètres).');
+  return _creSend('PUT', '/api/admin/creatures/explore', { zones, normal: { enabled: _creEl('cre-x-pub-on').checked, durationMinutes: n('cre-x-ndur'), staminaCost: n('cre-x-ncost'), staminaRegenPerHour: n('cre-x-nregen') },
+    go: _creEl('cre-x-go').value.trim(), note: _creEl('cre-x-note').value }, 'Zones et barème public enregistrés (les explorations en cours gardent leurs paramètres).');
 }
 function creaturesAdminExploreReset() {
   if (!window.confirm('Annuler l\'exploration de recette en cours (sans butin) et remettre la stamina au maximum ? Rien n\'est supprimé.')) return null;

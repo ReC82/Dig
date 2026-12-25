@@ -31,7 +31,7 @@ test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel
   assert.deepStrictEqual(r.map(x => x.id), [ID]);
   const s = explore.settings();
   assert.deepStrictEqual([s.test.enabled, s.test.durationMinutes, s.test.staminaCost, s.test.staminaRegenPerHour], [true, 30, 30, 60]);
-  assert.deepStrictEqual([s.normal.durationMinutes, s.normal.staminaCost], [240, 40], 'barème normal intact (inactif)');
+  assert.deepStrictEqual([s.normal.enabled, s.normal.durationMinutes, s.normal.staminaCost], [false, 120, 40], 'barème public intact (fermé : décision openTest seule)');
   assert.deepStrictEqual(s.zones.map(z => z.id), ['lisiere']);
   assert.ok(s.updatedBy.startsWith('décision '), s.updatedBy);
   assert.strictEqual(decision().outcome, 'applied');
@@ -46,10 +46,10 @@ test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel
   assert.strictEqual(explore.settings().test.enabled, false, 'OFF du panel respecté');
 });
 
-test('décision #158 : liste limitée à la recette (aucune ouverture publique)', () => {
-  // #168 : seule autre décision = expéditions « givre » (portée distincte réservée à Niviko éclos), jamais l'exploration normale
-  assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest'], ['issue168-givre-expeditions-2026-12-25', 'openGivre'], ['issue158-no-mining-loot-2026-12-25', 'noMiningLoot']]);
-  assert.ok(explore.OWNER_DECISIONS.every(d => d.kind !== 'openNormal' && !/normal\.enabled/.test(JSON.stringify(d))));
+test('décisions #158 : recette, givre #168, sans mine, puis ouverture publique 2 h (GO du 25/12) — dans cet ordre', () => {
+  assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest'], ['issue168-givre-expeditions-2026-12-25', 'openGivre'],
+    ['issue158-no-mining-loot-2026-12-25', 'noMiningLoot'], ['issue158-public-open-2026-12-25', 'openPublic']]);
+  assert.match(explore.OWNER_DECISIONS[3].note, /8075943383/);
   assert.match(explore.OWNER_DECISIONS[0].note, /8035052225/);
   assert.match(explore.OWNER_DECISIONS[0].note, /publique non ouverte/);
 });

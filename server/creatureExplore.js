@@ -17,8 +17,12 @@
  *     aucun effet économique, l'inventaire réel est préservé ;
  *   - ACTIVATION : l'exploration de recette reste FERMÉE (réglage `test.enabled` OFF) tant que le propriétaire n'a pas confirmé
  *     l'éclosion (#157) ; l'ouvrir exige « GO » + une note dans le panel. Éclosion validée le 24/12 : ouverte une fois par la
- *     décision `issue158-explore-test-open-2026-12-24` (applyOwnerDecisions). L'exploration PUBLIQUE n'existe pas encore : aucune
- *     créature non-recette ne peut partir (décision séparée du propriétaire après la recette).
+ *     décision `issue158-explore-test-open-2026-12-24` (applyOwnerDecisions).
+ *   - EXPÉDITIONS PUBLIQUES (GO conditionnel du 25/12/2026, commentaire 8075943383) : 2 h, ⚡40, +20/h, toute créature réelle
+ *     éclose hors recette et hors Niviko (#168, périmètre « givre » séparé) ; butin réel crédité UNE fois dans l'inventaire
+ *     (transition away → claimed conditionnelle + index unique exploration × objet). Ouvertes par la décision unique
+ *     `issue158-public-open-2026-12-25` ; interrupteur d'urgence `normal.enabled` dans le panel (OFF : plus de départ, un butin
+ *     déjà en route reste récupérable).
  */
 
 const crypto   = require('crypto');
@@ -40,7 +44,7 @@ class ExploreError extends Error {
 }
 
 /** Ressource NON minière apportée par l'exploration (catalogue commun des ressources #136/#142, source « exploration »). */
-const WOOD = { id: 'bois', icon: '🪵', rarity: 'commun', color: '#9a6b3f', category: 'resource',
+const WOOD = { id: 'bois', icon: '🪵', rarity: 'commun', color: '#9a6b3f', category: 'resource', image: '/assets/creatures/resources/v1/bois-128.webp',   // icône IA #158 (25/12)
   names: N('Bois', 'Wood', 'Hout', 'Madera'),
   descriptions: N('Bûches rapportées de la lisière des bois par tes créatures.', 'Logs brought back from the woodland edge by your creatures.',
     'Houtblokken die je wezens van de bosrand meebrengen.', 'Troncos que tus criaturas traen del linde del bosque.') };
@@ -68,6 +72,8 @@ const DEFAULT_ZONES = [
     descriptions: LISIERE_TEXT,
     rewards: [{ item: 'bois', min: 3, max: 6 }] },
 ];
+/** Quantités de bois de la Lisière pour une sortie de 2 h (#158, 25/12) : 4–8 (≈ 6 en moyenne), au lieu de 3–6 (recette 30 min). */
+const LISIERE_PUBLIC_REWARDS = [{ item: 'bois', min: 4, max: 8 }];
 
 /**
  * #168 — ressources EXCLUSIVES de Niviko (GO du propriétaire du 25/12/2026) : inventaire permanent, aucune recette, aucune
@@ -106,7 +112,10 @@ const GIVRE_ZONES = [
  */
 const DEFAULT_SETTINGS = {
   test: { enabled: false, durationMinutes: 30, staminaCost: 30, staminaRegenPerHour: 60 },
-  normal: { durationMinutes: 240, staminaCost: 40, staminaRegenPerHour: 10 },
+  // #158 — expéditions PUBLIQUES (GO conditionnel du propriétaire du 25/12/2026, commentaire 8075943383 : 2 h validées).
+  // Barème raisonnable et réversible (#139) : ⚡40 sur 100, +20/h au repos (≈ 2 h de repos après 2 h de sortie). Fermées par
+  // défaut ; ouvertes une fois par la décision `issue158-public-open-2026-12-25` (interrupteur d'urgence dans le panel).
+  normal: { enabled: false, durationMinutes: 120, staminaCost: 40, staminaRegenPerHour: 20 },
   zones: DEFAULT_ZONES,
   // #168 — expéditions hivernales EXCLUSIVES de Niviko éclos (périmètre distinct : ni zones normales, ni autres espèces, ni
   // recette #158). Barème prudent proposé par le propriétaire : 15 min, 1 unité, 2 sorties par compte et par jour de Bruxelles
@@ -282,6 +291,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     num(next.normal, 'durationMinutes', n, 5, 7 * 24 * 60);
     num(next.normal, 'staminaCost', n, 0, 1000);
     num(next.normal, 'staminaRegenPerHour', n, 1, 10_000);
+    if (n.enabled !== undefined) next.normal.enabled = n.enabled === true;
   }
   if (gv) {   // #168 — barème réversible du talent de Niviko (zones et ressources fixes, non réglables)
     num(next.givre, 'durationMinutes', gv, 1, 24 * 60);
@@ -295,6 +305,10 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   if (next.test.enabled && !before.test.enabled) {
     if (input.go !== 'GO') throw new ExploreError(400, 'Exploration de recette : tape « GO » (après la confirmation de l\'éclosion par le propriétaire).', 'go_required');
     if (note.length < 3) throw new ExploreError(400, 'Exploration de recette : note obligatoire (référence de la confirmation du propriétaire).', 'note_required');
+  }
+  if (next.normal.enabled && !before.normal.enabled) {   // #158 : ouverture publique = « GO » + note (autorisation du propriétaire)
+    if (input.go !== 'GO') throw new ExploreError(400, 'Expéditions publiques : tape « GO » (autorisation du propriétaire).', 'go_required');
+    if (note.length < 3) throw new ExploreError(400, 'Expéditions publiques : note obligatoire (référence de l\'autorisation du propriétaire).', 'note_required');
   }
   const changes = {};
   for (const g of ['test', 'normal', 'givre']) for (const k of Object.keys(next[g])) {
@@ -345,7 +359,8 @@ function _mode(row, s = settings()) {
   if (row.test) return s.test.enabled ? { mode: 'test', params: s.test } : { mode: null, reason: 'explore_closed' };
   // #168 — talent exclusif : seul Niviko éclos (créature réelle, publique) part en expédition hivernale
   if (row.species_id === s.givre.speciesId) return s.givre.enabled ? { mode: 'givre', params: s.givre } : { mode: null, reason: 'givre_off' };
-  return { mode: null, reason: 'explore_soon' };
+  // #158 — expéditions publiques (2 h) : toute autre créature réelle éclose, butin réel crédité dans l'inventaire
+  return s.normal.enabled ? { mode: 'normal', params: s.normal } : { mode: null, reason: 'explore_soon' };
 }
 
 /** Zones d'un mode : le périmètre « givre » n'a accès qu'à ses deux destinations (jamais aux zones normales, et inversement). */
@@ -459,11 +474,16 @@ function claim(userId, body = {}) {
     if (nowMs < e.ends_ms) throw new ExploreError(409, 'Ta créature n\'est pas encore rentrée.', 'not_back', { backInMs: e.ends_ms - nowMs });
     const r = conn().prepare("UPDATE creature_explorations SET status = 'claimed', claimed_ms = ? WHERE id = ? AND status = 'away'").run(nowMs, e.id);
     if (r.changes !== 1) throw new ExploreError(409, 'Aucun butin à récupérer.', 'nothing_to_claim');
-    const loot = _json(e.loot, {});
+    const frozen = _json(e.loot, {});
     const test = !!e.test;
-    for (const [item, qty] of Object.entries(loot)) {
+    // #158 (25/12) : garde-fou final — une ressource du minage n'entre JAMAIS dans l'inventaire réel, même figée par une
+    // ancienne configuration ; le butin de recette (registre isolé, jamais crédité) reste tel qu'il a été figé au départ.
+    const loot = {};
+    for (const [item, qty] of Object.entries(frozen)) {
       if (!(qty > 0)) continue;
-      // Butin réel (exploration publique future) : inventaire réel ; butin de RECETTE : registre isolé seulement
+      if (!test && _isMiningItem(item)) continue;
+      loot[item] = qty;
+      // Butin réel (expéditions publiques) : inventaire réel ; butin de RECETTE : registre isolé seulement
       if (!test) monuments.adjustStock('real', userId, item, qty, { kind: 'exploration', ref: `explore:${e.uuid}` });
       conn().prepare('INSERT INTO creature_explore_loot (user_id, exploration_id, item, qty, test, credited) VALUES (?, ?, ?, ?, ?, ?)').run(userId, e.id, item, qty, test ? 1 : 0, test ? 0 : 1);
     }
@@ -489,6 +509,16 @@ function lootTotals(userId, { test = true } = {}) {
   for (const r of conn().prepare('SELECT item, SUM(qty) n FROM creature_explore_loot WHERE user_id = ? AND test = ? GROUP BY item ORDER BY item').all(userId, test ? 1 : 0)) out[r.item] = r.n;
   return out;
 }
+/**
+ * #158 (retour de recette du 25/12, commentaire 8075943383) : cumul de recette séparé en deux — ressources encore
+ * rapportées (bois) et ANCIENNES ressources de mine (pierre, charbon… tirées avant la correction du 25/12, jamais
+ * créditées, plus jamais rapportées). Lecture seule : journaux et registre inchangés.
+ */
+function splitLegacy(totals) {
+  const current = {}, legacy = {};
+  for (const [item, n] of Object.entries(totals || {})) (_isMiningItem(item) ? legacy : current)[item] = n;
+  return { current, legacy };
+}
 
 /**
  * État d'exploration d'une créature pour la fiche du joueur (null si l'exploration ne la concerne pas encore : la fiche
@@ -501,7 +531,11 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
   const p = m.params;
   const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, p.staminaRegenPerHour, nowMs);
   const cur = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid);
-  const last = cur ? null : conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'claimed' ORDER BY id DESC LIMIT 1").get(row.uuid);
+  // Dernier butin récupéré : affiché aussi pendant une nouvelle sortie (distinction « dernier butin » / « cumul », #158)
+  const last = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'claimed' ORDER BY id DESC LIMIT 1").get(row.uuid);
+  const tl = m.mode === 'test' ? splitLegacy(lootTotals(userId, { test: true })) : null;
+  const lastView = _expView(last, nowMs);
+  if (lastView && lastView.loot) lastView.legacy = Object.keys(splitLegacy(lastView.loot).legacy);
   return {
     mode: m.mode, stamina: st.value, staminaMax: row.stamina_max, staminaFullInMs: st.fullInMs,
     // Délai avant de pouvoir repartir (ancrage éventuellement dans le futur : retour d'une exploration en cours)
@@ -509,8 +543,8 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
     rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour },
     zones: _zonesOf(m.mode, s).filter(z => z.status === 'active').map(_zonePublic),
     ...(m.mode === 'givre' ? (() => { const d = givreUsedToday(userId, nowMs); return { daily: { used: d.used, max: p.dailyMax, resetInMs: Math.max(0, d.resetMs - nowMs) } }; })() : {}),
-    current: _expView(cur, nowMs), last: _expView(last, nowMs),
-    testLoot: m.mode === 'test' ? lootTotals(userId, { test: true }) : null,
+    current: _expView(cur, nowMs), last: lastView,
+    testLoot: tl ? tl.current : null, testLootLegacy: tl && Object.keys(tl.legacy).length ? tl.legacy : null,
   };
 }
 
@@ -590,6 +624,12 @@ const OWNER_DECISIONS = [
   // le panel a touché les réglages (elle n'ouvre rien). Explorations engagées, journaux et butins existants : inchangés.
   { id: 'issue158-no-mining-loot-2026-12-25', kind: 'noMiningLoot',
     note: 'Décision du propriétaire du 25/12/2026 (#158, commentaire 8068279053) : aucun Digling ne rapporte de ressource obtenable au minage — Lisière = bois seul, Vieille carrière retirée ; sorties engagées et butins existants inchangés' },
+  // #158 — GO conditionnel du propriétaire du 25/12/2026 (commentaire 8075943383) : expéditions PUBLIQUES de 2 h ouvertes à
+  // toute créature éclose (hors recette et hors Niviko #168), butin réel (bois) crédité une fois dans l'inventaire. Conditions
+  // remplies dans la même livraison : ressources sans mine vérifiées + cumul de recette clarifié. Appliquée une fois ; jamais
+  // rejouée, et sans effet si le panel a déjà réglé l'ouverture publique (un OFF manuel est respecté).
+  { id: 'issue158-public-open-2026-12-25', kind: 'openPublic',
+    note: 'GO conditionnel du propriétaire du 25/12/2026 (#158, commentaire 8075943383) : expéditions publiques 2 h (120 min), ⚡40, +20/h, Lisière bois 4–8 crédité dans l\'inventaire ; recette Opalisse 30 min isolée et Niviko #168 inchangés' },
 ];
 
 const _OLD_LISIERE_FR = 'Des sous-bois calmes où ramasser du bois mort et quelques pierres.';
@@ -621,6 +661,17 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         let done;
         if (d.kind === 'noMiningLoot') {
           done = _stripMiningFromStored(c, d);
+        } else if (d.kind === 'openPublic') {
+          const pubTouched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'explore_settings' AND details LIKE '%\"normal.enabled\"%' LIMIT 1").get();
+          if (!s.normal.enabled && !pubTouched) {
+            // Lisière : 3–6 (recette 30 min) → 4–8 pour 2 h, seulement si la table enregistrée est restée celle d'origine
+            const lis = s.zones.find(z => z.id === 'lisiere');
+            const zones = lis && JSON.stringify(lis.rewards) === JSON.stringify([{ item: 'bois', min: 3, max: 6 }])
+              ? s.zones.map(z => (z.id === 'lisiere' ? { ...z, rewards: LISIERE_PUBLIC_REWARDS } : z)) : undefined;
+            updateSettings({ normal: { enabled: true, durationMinutes: 120, staminaCost: 40, staminaRegenPerHour: 20 }, ...(zones ? { zones } : {}), go: 'GO', note: d.note },
+              { actor: `décision ${d.id}` });
+            done = { 'normal.enabled': 'false → true', normal: '120 min, ⚡40, +20/h', lisiere: zones ? 'bois 3–6 → 4–8' : 'inchangée (réglée dans le panel)' };
+          } else done = { 'normal.enabled': `inchangé (${s.normal.enabled}${pubTouched ? ', réglé dans le panel' : ''})` };
         } else if (d.kind === 'openGivre') {
           const givreTouched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'explore_settings' AND details LIKE '%\"givre.%' LIMIT 1").get();
           if (!s.givre.enabled && !givreTouched) {
@@ -633,8 +684,9 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         } else done = { 'test.enabled': `inchangé (${s.test.enabled}${untouched ? '' : ', réglé dans le panel'})` };
         _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : 'creature_explore_test',
-            JSON.stringify(d.kind === 'noMiningLoot' ? { updatedBy: s.updatedBy } : { enabled: d.kind === 'openGivre' ? s.givre.enabled : s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
+          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : d.kind === 'openPublic' ? 'creature_explore_normal' : 'creature_explore_test',
+            JSON.stringify(d.kind === 'noMiningLoot' ? { updatedBy: s.updatedBy } : d.kind === 'openPublic' ? { normal: s.normal, updatedBy: s.updatedBy }
+              : { enabled: d.kind === 'openGivre' ? s.givre.enabled : s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
         return { id: d.id, done };
       });
       if (r) { console.log(`[explore] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }
@@ -648,6 +700,6 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
-  depart, claim, creatureState, itemInfo, lootTotals, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
+  depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
   HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday,
 };
