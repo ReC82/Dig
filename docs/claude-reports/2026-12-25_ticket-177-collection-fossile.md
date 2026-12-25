@@ -286,3 +286,14 @@ Aucune décision bloquante. Points ouverts, non bloquants :
 - Animations des Diglings (#185) : les visuels statiques restent la source. Aucune génération d'animation n'a été
   lancée avant la validation du prototype.
 - #166 : signaler que le chemin « Rage naturelle → jet fossile » est intégré ici, sans le refaire.
+
+## 13. Nettoyage du stockage (#138)
+
+`node scripts/storage-hygiene.js end-ticket 177 --apply` (26/12, après déploiement) :
+
+**Nettoyage fin de ticket #177** : 2 élément(s) supprimé(s) (226.3 Mo) · libre 23.26 Go → 23.47 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-177-ZCfSBq (37.5 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-0040c89 (188.8 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-177 — supprimé ensuite par `end-ticket 177 --apply --remove-worktree` après intégration de ce rapport dans develop.
+
+Serveurs de test (ports 3101, 3122) arrêtés ; aucune base de test hors du worktree.
