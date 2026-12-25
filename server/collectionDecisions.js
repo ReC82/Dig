@@ -11,7 +11,8 @@
  *     retentée au prochain démarrage) — la publication ciblée laisse les AUTRES séries du brouillon
  *     en brouillon, inchangées.
  * Le contenu (7 objets, textes FR/EN/NL/ES, jour de référence, source) est livré avec le code
- * (`server/content/weekly-collections/*.json`). Aucune image générée : l'emoji s'affiche.
+ * (`server/content/weekly-collections/*.json`). Image : celle préparée hors ligne (#48, 25/12) si elle existe,
+ * sinon l'emoji s'affiche.
  */
 
 'use strict';
@@ -70,7 +71,7 @@ function loadPack(file, dir = CONTENT_DIR) {
 /** Objets d'un pack hebdomadaire, prêts pour le brouillon : drop de base de la rareté + modèle choisi, trouvables. */
 function packItems(pack, presetId) {
   const items = pack.items.map(i => ({
-    id: i.id, seriesId: pack.series.id, names: i.names, stories: i.stories, rarity: i.rarity, icon: i.icon, image: null,
+    id: i.id, seriesId: pack.series.id, names: i.names, stories: i.stories, rarity: i.rarity, icon: i.icon, image: i.image ?? null,
     drop: { ...BASE_DROPS[i.rarity], from: [...BASE_DROPS[i.rarity].from] }, dropEnabled: true, active: true,
     refDate: i.refDate, context: i.context, sourceUrl: i.sourceUrl, sourceTitle: i.sourceTitle,
   }));
@@ -106,7 +107,7 @@ function _apply(d, pack) {
     const cur = inDraft.get(it.id);
     if (cur && cur.seriesId !== sid) throw new Error(`identifiant « ${it.id} » déjà utilisé par la série ${cur.seriesId}`);
     // Objet déjà au brouillon : textes et illustration conservés ; ancrage éditorial ajouté s'il manque
-    catalog.upsertDraftItem(cur ? { ...cur, drop: it.drop, dropEnabled: true, active: true,
+    catalog.upsertDraftItem(cur ? { ...cur, image: cur.image ?? it.image ?? null, drop: it.drop, dropEnabled: true, active: true,
       refDate: cur.refDate ?? it.refDate, context: cur.context ?? it.context,
       sourceUrl: cur.sourceUrl ?? it.sourceUrl, sourceTitle: cur.sourceUrl ? cur.sourceTitle : it.sourceTitle } : it);
   }

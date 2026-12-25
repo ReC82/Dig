@@ -1,0 +1,199 @@
+{
+  "pack": "semaine_2027_w02_curieux_v1",
+  "week": "2027-W02",
+  "concept": "Collection de la semaine S02 « La Saison des Curieux » (11/01/2027 → 17/01/2027) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 25/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "curieux_2027",
+    "icon": "📖",
+    "names": {
+      "fr": "Le Cabinet des Curiosités",
+      "en": "The Cabinet of Curiosities",
+      "nl": "Het rariteitenkabinet",
+      "es": "El gabinete de curiosidades"
+    }
+  },
+  "items": [
+    {
+      "id": "caillou_strates_canyon",
+      "refDate": "2027-01-11",
+      "rarity": "legendaire",
+      "icon": "🏜️",
+      "names": {
+        "fr": "Le caillou aux mille strates",
+        "en": "The thousand-layer pebble",
+        "nl": "Het steentje met duizend lagen",
+        "es": "El guijarro de las mil capas"
+      },
+      "stories": {
+        "fr": "Chaque rayure de ce caillou raconte des millions d'années. Une rivière a mis une éternité à le sculpter, et toi tu l'as trouvé en trois coups de pioche. La rivière est un peu vexée. Le caillou, lui, est très fier.",
+        "en": "Every stripe on this pebble tells millions of years. A river took forever to carve it, and you found it in three pickaxe hits. The river is a little offended. The pebble, on the other hand, is very proud.",
+        "nl": "Elke streep op dit steentje vertelt miljoenen jaren. Een rivier deed er een eeuwigheid over om het uit te slijpen, en jij vond het met drie houweelslagen. De rivier is een beetje beledigd. Het steentje is apetrots.",
+        "es": "Cada raya de este guijarro cuenta millones de años. Un río tardó una eternidad en esculpirlo y tú lo encontraste en tres golpes de pico. El río está un poco ofendido. El guijarro, en cambio, está muy orgulloso."
+      },
+      "context": {
+        "fr": "11 janvier 1908 : le président américain Theodore Roosevelt crée le monument national du Grand Canyon, en Arizona, pour protéger ces gorges creusées par le fleuve Colorado. Il devient parc national en 1919.",
+        "en": "11 January 1908: US President Theodore Roosevelt creates Grand Canyon National Monument, in Arizona, to protect the gorge carved by the Colorado River. It became a national park in 1919.",
+        "nl": "11 januari 1908: de Amerikaanse president Theodore Roosevelt richt het Grand Canyon National Monument in Arizona op, om de door de Colorado uitgesleten kloof te beschermen. In 1919 wordt het een nationaal park.",
+        "es": "11 de enero de 1908: el presidente estadounidense Theodore Roosevelt crea el monumento nacional del Gran Cañón, en Arizona, para proteger el desfiladero excavado por el río Colorado. En 1919 pasa a ser parque nacional."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Grand_Canyon_National_Park",
+      "sourceTitle": "Wikipedia — Grand Canyon National Park"
+    },
+    {
+      "id": "cle_vieux_manoir",
+      "refDate": "2027-01-12",
+      "rarity": "commun",
+      "icon": "🗝️",
+      "names": {
+        "fr": "La clé du vieux manoir",
+        "en": "The old manor key",
+        "nl": "De sleutel van het oude landhuis",
+        "es": "La llave de la vieja mansión"
+      },
+      "stories": {
+        "fr": "Cette grosse clé ouvre un vieux manoir, un jardin secret et peut-être une colline entière. Elle ne sait plus très bien. Elle est descendue dans ta mine pour réfléchir au calme. Ne la perds pas : elle est précieuse.",
+        "en": "This big key opens an old manor, a secret garden and maybe a whole hill. It isn't quite sure anymore. It came down into your mine to think in peace. Don't lose it: it is precious.",
+        "nl": "Deze grote sleutel opent een oud landhuis, een geheime tuin en misschien een hele heuvel. Hij weet het zelf niet meer zo goed. Hij kwam naar jouw mijn om rustig na te denken. Verlies hem niet: hij is kostbaar.",
+        "es": "Esta llave tan grande abre una vieja mansión, un jardín secreto y quizá una colina entera. Ya no lo sabe muy bien. Bajó a tu mina para pensar con calma. No la pierdas: es muy valiosa."
+      },
+      "context": {
+        "fr": "12 janvier 1895 : au Royaume-Uni, le National Trust est officiellement enregistré, à l'initiative notamment d'Octavia Hill. Il a pour mission de préserver des lieux d'intérêt historique ou d'une grande beauté naturelle.",
+        "en": "12 January 1895: in the United Kingdom, the National Trust is officially registered, founded notably by Octavia Hill. Its purpose is to preserve places of historic interest or natural beauty.",
+        "nl": "12 januari 1895: in het Verenigd Koninkrijk wordt de National Trust officieel ingeschreven, onder meer op initiatief van Octavia Hill. De organisatie wil plaatsen van historisch belang of natuurlijke schoonheid bewaren.",
+        "es": "12 de enero de 1895: en el Reino Unido se registra oficialmente el National Trust, fundado entre otros por Octavia Hill. Su misión es conservar lugares de interés histórico o de gran belleza natural."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/National_Trust",
+      "sourceTitle": "Wikipedia — National Trust"
+    },
+    {
+      "id": "cadre_jaune_explorateur",
+      "refDate": "2027-01-13",
+      "rarity": "peu-commun",
+      "icon": "🖼️",
+      "names": {
+        "fr": "Le cadre jaune de l'aventurier",
+        "en": "The adventurer's yellow frame",
+        "nl": "Het gele kader van de avonturier",
+        "es": "El marco amarillo del aventurero"
+      },
+      "stories": {
+        "fr": "Mets ce cadre jaune devant n'importe quel coin de ta mine : hop, ça ressemble à une photo de magazine d'aventure. Même un tas de gravats. Surtout un tas de gravats. Pense à prendre la pose, pioche à l'épaule.",
+        "en": "Hold this yellow frame up to any corner of your mine and, presto, it looks like an adventure magazine photo. Even a pile of rubble. Especially a pile of rubble. Remember to strike a pose, pickaxe on your shoulder.",
+        "nl": "Hou dit gele kader voor eender welk hoekje van jouw mijn en hop, het lijkt een foto uit een avonturenblad. Zelfs een hoop puin. Vooral een hoop puin. Vergeet niet te poseren, met je houweel op je schouder.",
+        "es": "Pon este marco amarillo delante de cualquier rincón de tu mina y, zas, parece una foto de revista de aventuras. Hasta un montón de escombros. Sobre todo un montón de escombros. Posa con el pico al hombro."
+      },
+      "context": {
+        "fr": "13 janvier 1888 : à Washington, 33 explorateurs et scientifiques réunis au Cosmos Club fondent la National Geographic Society, pour « accroître et diffuser les connaissances géographiques ».",
+        "en": "13 January 1888: in Washington, D.C., 33 explorers and scientists meeting at the Cosmos Club found the National Geographic Society, “to increase and diffuse geographic knowledge”.",
+        "nl": "13 januari 1888: in Washington richten 33 ontdekkingsreizigers en wetenschappers in de Cosmos Club de National Geographic Society op, om geografische kennis te vergroten en te verspreiden.",
+        "es": "13 de enero de 1888: en Washington, 33 exploradores y científicos reunidos en el Cosmos Club fundan la National Geographic Society, para «aumentar y difundir el conocimiento geográfico»."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/National_Geographic_Society",
+      "sourceTitle": "Wikipedia — National Geographic Society"
+    },
+    {
+      "id": "combine_royal",
+      "refDate": "2027-01-14",
+      "rarity": "peu-commun",
+      "icon": "☎️",
+      "names": {
+        "fr": "Le combiné royal",
+        "en": "The royal telephone receiver",
+        "nl": "De koninklijke telefoonhoorn",
+        "es": "El auricular real"
+      },
+      "stories": {
+        "fr": "Ce combiné a eu l'honneur de parler à une reine. Depuis, il ne répond plus qu'aux appels très importants. Tu l'as décroché dans ta mine et il a dit : « Ici le sous-sol, j'écoute. » Puis il a raccroché, très digne.",
+        "en": "This receiver once had the honour of speaking to a queen. Since then, it only answers very important calls. You picked it up in your mine and it said: “Underground here, I'm listening.” Then it hung up, very dignified.",
+        "nl": "Deze hoorn had ooit de eer om met een koningin te praten. Sindsdien neemt hij alleen nog heel belangrijke oproepen aan. Jij nam hem op in je mijn en hij zei: “Hier de ondergrond, ik luister.” Toen hing hij statig op.",
+        "es": "Este auricular tuvo el honor de hablar con una reina. Desde entonces solo contesta llamadas muy importantes. Lo descolgaste en tu mina y dijo: «Aquí el subsuelo, le escucho». Luego colgó, muy digno."
+      },
+      "context": {
+        "fr": "14 janvier 1878 : Alexander Graham Bell présente son téléphone à la reine Victoria, qui peut l'essayer. Des appels sont passés vers Cowes, Southampton et Londres, premiers appels longue distance du Royaume-Uni.",
+        "en": "14 January 1878: Alexander Graham Bell demonstrates his telephone to Queen Victoria and lets her try it. Calls are made to Cowes, Southampton and London, the first long-distance calls in the UK.",
+        "nl": "14 januari 1878: Alexander Graham Bell toont zijn telefoon aan koningin Victoria, die hem mag uitproberen. Er wordt gebeld naar Cowes, Southampton en Londen: de eerste interlokale gesprekken in het Verenigd Koninkrijk.",
+        "es": "14 de enero de 1878: Alexander Graham Bell presenta su teléfono a la reina Victoria, que puede probarlo. Se hacen llamadas a Cowes, Southampton y Londres, las primeras de larga distancia del Reino Unido."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_the_telephone",
+      "sourceTitle": "Wikipedia — Timeline of the telephone"
+    },
+    {
+      "id": "encyclopedie_ouverte",
+      "refDate": "2027-01-15",
+      "rarity": "rare",
+      "icon": "📖",
+      "names": {
+        "fr": "L'encyclopédie qui grandit",
+        "en": "The ever-growing encyclopedia",
+        "nl": "De groeiende encyclopedie",
+        "es": "La enciclopedia que crece"
+      },
+      "stories": {
+        "fr": "Ce livre s'écrit tout seul : chaque fois que tu découvres un bloc, une nouvelle page apparaît. Il est déjà plus épais que ta pioche est longue. Petit conseil : ne le laisse pas tomber sur ton pied.",
+        "en": "This book writes itself: every time you discover a block, a new page appears. It is already thicker than your pickaxe is long. Small tip: don't drop it on your foot.",
+        "nl": "Dit boek schrijft zichzelf: telkens als jij een blok ontdekt, verschijnt er een nieuwe bladzijde. Het is nu al dikker dan je houweel lang is. Kleine tip: laat het niet op je voet vallen.",
+        "es": "Este libro se escribe solo: cada vez que descubres un bloque, aparece una página nueva. Ya es más gordo que largo es tu pico. Un consejo: no lo dejes caer sobre tu pie."
+      },
+      "context": {
+        "fr": "15 janvier 2001 : lancement de Wikipédia, d'abord en anglais. Cette encyclopédie libre en ligne, écrite par des bénévoles, existe aujourd'hui dans de très nombreuses langues.",
+        "en": "15 January 2001: Wikipedia is launched, first in English only. This free online encyclopedia, written by volunteers, now exists in a great many languages.",
+        "nl": "15 januari 2001: Wikipedia wordt gelanceerd, eerst in het Engels. Deze vrije online encyclopedie, geschreven door vrijwilligers, bestaat vandaag in heel veel talen.",
+        "es": "15 de enero de 2001: se lanza Wikipedia, primero en inglés. Esta enciclopedia libre en línea, escrita por voluntarios, existe hoy en muchísimos idiomas."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Wikipedia",
+      "sourceTitle": "Wikipedia — Wikipedia"
+    },
+    {
+      "id": "clarinette_swing",
+      "refDate": "2027-01-16",
+      "rarity": "commun",
+      "icon": "🎷",
+      "names": {
+        "fr": "La clarinette qui swingue",
+        "en": "The swinging clarinet",
+        "nl": "De swingende klarinet",
+        "es": "El clarinete con swing"
+      },
+      "stories": {
+        "fr": "Dès que tu souffles dedans, les wagonnets se mettent à danser et les pierres battent la mesure. Une seule note suffit pour transformer ta galerie en salle de concert. Les chauves-souris réclament déjà un rappel.",
+        "en": "As soon as you blow into it, the mine carts start dancing and the stones tap along. One single note turns your tunnel into a concert hall. The bats are already shouting for an encore.",
+        "nl": "Zodra je erin blaast, beginnen de mijnkarretjes te dansen en tikken de stenen de maat mee. Eén noot volstaat om je gang in een concertzaal te veranderen. De vleermuizen roepen nu al om een toegift.",
+        "es": "En cuanto soplas, las vagonetas se ponen a bailar y las piedras marcan el ritmo. Una sola nota convierte tu galería en una sala de conciertos. Los murciélagos ya piden otra."
+      },
+      "context": {
+        "fr": "16 janvier 1938 : à New York, le clarinettiste Benny Goodman et son orchestre donnent un concert au Carnegie Hall, première prestation d'un big band de jazz dans cette célèbre salle de concert.",
+        "en": "16 January 1938: in New York, clarinettist Benny Goodman and his orchestra play a concert at Carnegie Hall, the first performance by a jazz big band in that famous concert hall.",
+        "nl": "16 januari 1938: in New York geeft klarinettist Benny Goodman met zijn orkest een concert in Carnegie Hall, het eerste optreden van een jazzbigband in die beroemde concertzaal.",
+        "es": "16 de enero de 1938: en Nueva York, el clarinetista Benny Goodman y su orquesta dan un concierto en el Carnegie Hall, la primera actuación de una big band de jazz en esa famosa sala."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/The_Famous_1938_Carnegie_Hall_Jazz_Concert",
+      "sourceTitle": "Wikipedia — The Famous 1938 Carnegie Hall Jazz Concert"
+    },
+    {
+      "id": "cle_cerf_volant",
+      "refDate": "2027-01-17",
+      "rarity": "commun",
+      "icon": "🪁",
+      "names": {
+        "fr": "La clé du cerf-volant",
+        "en": "The kite key",
+        "nl": "De sleutel van de vlieger",
+        "es": "La llave de la cometa"
+      },
+      "stories": {
+        "fr": "Cette petite clé pendait au bout d'un cerf-volant, un jour d'orage. Depuis, elle a les cheveux qui se dressent sur la tête, enfin, les dents. Elle n'ouvre aucune porte de ta mine, mais elle fait de jolies étincelles.",
+        "en": "This little key once hung from a kite on a stormy day. Ever since, its hair stands on end, well, its teeth do. It doesn't open any door in your mine, but it makes lovely sparks.",
+        "nl": "Dit sleuteltje hing ooit aan een vlieger op een onweersdag. Sindsdien staan zijn haren recht overeind, nou ja, zijn tandjes. Het opent geen enkele deur in jouw mijn, maar het maakt wel mooie vonkjes.",
+        "es": "Esta llavecita colgó una vez de una cometa en un día de tormenta. Desde entonces tiene los pelos de punta, bueno, los dientes. No abre ninguna puerta de tu mina, pero hace unas chispas preciosas."
+      },
+      "context": {
+        "fr": "17 janvier 1706 : naissance de Benjamin Franklin à Boston. Écrivain, savant et inventeur, il étudie l'électricité, notamment avec son expérience du cerf-volant, et invente le paratonnerre.",
+        "en": "17 January 1706: Benjamin Franklin is born in Boston. A writer, scientist and inventor, he studied electricity, notably with his kite experiment, and invented the lightning rod.",
+        "nl": "17 januari 1706: Benjamin Franklin wordt geboren in Boston. Als schrijver, wetenschapper en uitvinder bestudeerde hij elektriciteit, onder meer met zijn vliegerexperiment, en vond hij de bliksemafleider uit.",
+        "es": "17 de enero de 1706: nace Benjamin Franklin en Boston. Escritor, científico e inventor, estudió la electricidad, sobre todo con su experimento de la cometa, e inventó el pararrayos."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Benjamin_Franklin",
+      "sourceTitle": "Wikipedia — Benjamin Franklin"
+    }
+  ]
+}

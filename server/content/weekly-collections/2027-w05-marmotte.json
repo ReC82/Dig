@@ -1,0 +1,199 @@
+{
+  "pack": "semaine_2027_w05_marmotte_v1",
+  "week": "2027-W05",
+  "concept": "Collection de la semaine S05 « La Saison de la Marmotte » (01/02/2027 → 07/02/2027) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 25/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "marmotte_2027",
+    "icon": "🎩",
+    "names": {
+      "fr": "Les Trouvailles de la Marmotte",
+      "en": "The Groundhog's Finds",
+      "nl": "De vondsten van de marmot",
+      "es": "Los hallazgos de la marmota"
+    }
+  },
+  "items": [
+    {
+      "id": "fiche_dictionnaire",
+      "refDate": "2027-02-01",
+      "rarity": "commun",
+      "icon": "📖",
+      "names": {
+        "fr": "La fiche du grand dictionnaire",
+        "en": "The big dictionary's slip",
+        "nl": "Het fiche van het grote woordenboek",
+        "es": "La ficha del gran diccionario"
+      },
+      "stories": {
+        "fr": "Cette petite fiche devait expliquer un mot commençant par « A ». Elle a glissé d'une pile de millions d'autres et a atterri dans ta mine. Elle a eu le temps d'apprendre tous les mots de mineur. Son préféré : « pioche ».",
+        "en": "This little slip was meant to explain a word starting with “A”. It slid out of a pile of millions and landed in your mine. It has had time to learn every miner's word since. Its favourite one: “pickaxe”.",
+        "nl": "Dit kleine fiche moest een woord met een “A” uitleggen. Het gleed uit een stapel van miljoenen andere en belandde in jouw mijn. Intussen kent het alle mijnwerkerswoorden. Zijn lievelingswoord: “houweel”.",
+        "es": "Esta fichita debía explicar una palabra que empieza por «A». Se escapó de un montón de millones de fichas y aterrizó en tu mina. Desde entonces se ha aprendido todas las palabras de minero. Su favorita: «pico»."
+      },
+      "context": {
+        "fr": "1er février 1884 : à Oxford, parution du premier fascicule du futur Oxford English Dictionary, qui va de « A » à « Ant ». Le dictionnaire complet, nourri de millions de fiches de citations, ne sera achevé qu'en 1928.",
+        "en": "1 February 1884: in Oxford, the first fascicle of what became the Oxford English Dictionary is published, covering “A” to “Ant”. Built from millions of quotation slips, the full dictionary was only completed in 1928.",
+        "nl": "1 februari 1884: in Oxford verschijnt de eerste aflevering van wat later het Oxford English Dictionary wordt, van “A” tot “Ant”. Het volledige woordenboek, opgebouwd uit miljoenen citaatfiches, was pas in 1928 klaar.",
+        "es": "1 de febrero de 1884: en Oxford se publica el primer fascículo del futuro Oxford English Dictionary, de «A» a «Ant». El diccionario completo, basado en millones de fichas de citas, no se terminó hasta 1928."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Oxford_English_Dictionary",
+      "sourceTitle": "Wikipedia — Oxford English Dictionary"
+    },
+    {
+      "id": "haut_de_forme_marmotte",
+      "refDate": "2027-02-02",
+      "rarity": "peu-commun",
+      "icon": "🎩",
+      "names": {
+        "fr": "Le haut-de-forme de la marmotte",
+        "en": "The groundhog's top hat",
+        "nl": "De hoge hoed van de marmot",
+        "es": "La chistera de la marmota"
+      },
+      "stories": {
+        "fr": "Une marmotte qui prédit la météo, ça porte forcément un chapeau chic. Celle-ci a creusé un peu trop loin pour vérifier son ombre et l'a oublié chez toi. Bonne nouvelle : au fond de la mine, pas d'ombre, donc printemps assuré !",
+        "en": "A weather-forecasting groundhog obviously wears a fancy hat. This one dug a little too far to check its shadow and left it at your place. Good news: at the bottom of the mine there is no shadow, so spring is guaranteed!",
+        "nl": "Een marmot die het weer voorspelt, draagt natuurlijk een chique hoed. Deze groef iets te ver om zijn schaduw te checken en liet hem bij jou liggen. Goed nieuws: onder in de mijn is er geen schaduw, dus de lente komt zeker!",
+        "es": "Una marmota que predice el tiempo lleva, por supuesto, un sombrero elegante. Esta cavó un poco de más para mirar su sombra y se lo dejó en tu casa. Buena noticia: en el fondo de la mina no hay sombra, ¡así que la primavera está asegurada!"
+      },
+      "context": {
+        "fr": "2 février : Groundhog Day (jour de la marmotte) aux États-Unis et au Canada. À Punxsutawney, en Pennsylvanie, la tradition est célébrée officiellement depuis 1887 : si la marmotte voit son ombre, l'hiver durera encore six semaines.",
+        "en": "2 February: Groundhog Day in the United States and Canada. In Punxsutawney, Pennsylvania, the tradition has been officially celebrated since 1887: if the groundhog sees its shadow, winter will last six more weeks.",
+        "nl": "2 februari: Groundhog Day (marmottendag) in de Verenigde Staten en Canada. In Punxsutawney, Pennsylvania, wordt de traditie sinds 1887 officieel gevierd: ziet de marmot zijn schaduw, dan duurt de winter nog zes weken.",
+        "es": "2 de febrero: Groundhog Day (Día de la Marmota) en Estados Unidos y Canadá. En Punxsutawney, Pensilvania, la tradición se celebra oficialmente desde 1887: si la marmota ve su sombra, el invierno durará seis semanas más."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Punxsutawney_Phil",
+      "sourceTitle": "Wikipedia — Punxsutawney Phil"
+    },
+    {
+      "id": "capsule_rebondissante",
+      "refDate": "2027-02-03",
+      "rarity": "legendaire",
+      "icon": "🛰️",
+      "names": {
+        "fr": "La capsule rebondissante",
+        "en": "The bouncing capsule",
+        "nl": "De stuiterende capsule",
+        "es": "La cápsula saltarina"
+      },
+      "stories": {
+        "fr": "Cette capsule a rebondi plusieurs fois sur la Lune avant de s'arrêter. Elle a tellement aimé ça qu'elle a continué à rebondir de galerie en galerie jusqu'à ta mine. Attrape-la vite, avant qu'elle ne reparte vers le plafond !",
+        "en": "This capsule bounced several times on the Moon before it stopped. It loved it so much that it kept bouncing from tunnel to tunnel all the way to your mine. Grab it quickly, before it heads for the ceiling again!",
+        "nl": "Deze capsule stuiterde een paar keer op de maan voor ze stillag. Ze vond het zo leuk dat ze bleef stuiteren, van gang tot gang, tot in jouw mijn. Pak haar snel, voor ze weer naar het plafond vertrekt!",
+        "es": "Esta cápsula rebotó varias veces sobre la Luna antes de detenerse. Le gustó tanto que siguió rebotando de galería en galería hasta llegar a tu mina. ¡Atrápala rápido, antes de que vuelva a salir disparada hacia el techo!"
+      },
+      "context": {
+        "fr": "3 février 1966 : la sonde soviétique Luna 9 réussit le premier atterrissage en douceur sur la Lune. Sa capsule rebondit plusieurs fois dans l'océan des Tempêtes, puis envoie les premières images prises depuis la surface lunaire.",
+        "en": "3 February 1966: the Soviet probe Luna 9 makes the first soft landing on the Moon. Its capsule bounces several times in the Ocean of Storms, then sends back the first images taken from the lunar surface.",
+        "nl": "3 februari 1966: de Sovjetsonde Luna 9 maakt de eerste zachte landing op de maan. De capsule stuitert een paar keer in de Oceaan der Stormen en stuurt daarna de eerste beelden vanaf het maanoppervlak door.",
+        "es": "3 de febrero de 1966: la sonda soviética Luna 9 logra el primer alunizaje suave. Su cápsula rebota varias veces en el océano de las Tormentas y luego envía las primeras imágenes tomadas desde la superficie lunar."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Luna_9",
+      "sourceTitle": "Wikipedia — Luna 9"
+    },
+    {
+      "id": "cage_porte_ouverte",
+      "refDate": "2027-02-04",
+      "rarity": "rare",
+      "icon": "🐦",
+      "names": {
+        "fr": "La cage à la porte ouverte",
+        "en": "The cage with the open door",
+        "nl": "De kooi met de open deur",
+        "es": "La jaula de la puerta abierta"
+      },
+      "stories": {
+        "fr": "Un poète a peint cette cage avec la porte grande ouverte, puis il a attendu qu'un oiseau veuille bien entrer. L'oiseau a pris son temps… et c'est un mineur qui est arrivé le premier. Chante un peu : il reviendra peut-être.",
+        "en": "A poet painted this cage with its door wide open, then waited for a bird to kindly step in. The bird took its time… and a miner got there first. Sing a little: maybe it will come back.",
+        "nl": "Een dichter schilderde deze kooi met de deur wagenwijd open en wachtte tot er een vogel binnen wilde. De vogel nam zijn tijd… en er kwam eerst een mijnwerker binnen. Zing maar een liedje: misschien komt hij nog terug.",
+        "es": "Un poeta pintó esta jaula con la puerta abierta de par en par y esperó a que un pájaro quisiera entrar. El pájaro se tomó su tiempo… y llegó antes un minero. Canta un poco: a lo mejor vuelve."
+      },
+      "context": {
+        "fr": "4 février 1900 : naissance de Jacques Prévert à Neuilly-sur-Seine. Poète et scénariste, il publie le recueil Paroles en 1946 et travaille avec Paul Grimault sur le film d'animation qui deviendra Le Roi et l'Oiseau.",
+        "en": "4 February 1900: Jacques Prévert is born in Neuilly-sur-Seine. A poet and screenwriter, he published the collection Paroles in 1946 and worked with Paul Grimault on the animated film that became Le Roi et l'Oiseau.",
+        "nl": "4 februari 1900: Jacques Prévert wordt geboren in Neuilly-sur-Seine. Deze dichter en scenarist publiceerde in 1946 de bundel Paroles en werkte met Paul Grimault aan de animatiefilm die Le Roi et l'Oiseau zou worden.",
+        "es": "4 de febrero de 1900: nace Jacques Prévert en Neuilly-sur-Seine. Poeta y guionista, publicó el poemario Paroles en 1946 y trabajó con Paul Grimault en la película de animación que se convertiría en Le Roi et l'Oiseau."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Jacques_Pr%C3%A9vert",
+      "sourceTitle": "Wikipedia — Jacques Prévert"
+    },
+    {
+      "id": "bouton_bakelite",
+      "refDate": "2027-02-05",
+      "rarity": "commun",
+      "icon": "🔘",
+      "names": {
+        "fr": "Le bouton en bakélite",
+        "en": "The Bakelite knob",
+        "nl": "De bakelieten knop",
+        "es": "El botón de baquelita"
+      },
+      "stories": {
+        "fr": "Ce bouton tout brun a fait marcher une vieille radio pendant des années. Ni la chaleur ni les chocs ne l'ont abîmé, alors un éboulement, tu penses… Tourne-le : il ne capte plus rien, mais il fait un joli clic très satisfaisant.",
+        "en": "This brown knob ran an old radio for years. Neither heat nor knocks ever damaged it, so a little rockfall was nothing… Turn it: it no longer picks up any station, but it makes a lovely, very satisfying click.",
+        "nl": "Deze bruine knop deed jarenlang een oude radio werken. Hitte en schokken deden hem niets, dus een steenlawine al helemaal niet… Draai eraan: hij ontvangt geen enkele zender meer, maar hij maakt een heerlijk tevreden klikje.",
+        "es": "Este botón marrón hizo funcionar una vieja radio durante años. Ni el calor ni los golpes pudieron con él, así que un derrumbe, imagínate… Gíralo: ya no sintoniza nada, pero hace un clic precioso y muy satisfactorio."
+      },
+      "context": {
+        "fr": "5 février 1909 : le chimiste d'origine belge Leo Baekeland présente sa bakélite à une réunion de l'American Chemical Society. Résistant à la chaleur, ce matériau devient le premier plastique synthétique commercialisé au monde.",
+        "en": "5 February 1909: Belgian-born chemist Leo Baekeland presents his Bakelite at a meeting of the American Chemical Society. Heat-resistant, it becomes the world's first commercial synthetic plastic.",
+        "nl": "5 februari 1909: de in België geboren chemicus Leo Baekeland stelt zijn bakeliet voor op een vergadering van de American Chemical Society. Dit hittebestendige materiaal wordt 's werelds eerste commerciële synthetische kunststof.",
+        "es": "5 de febrero de 1909: el químico de origen belga Leo Baekeland presenta su baquelita en una reunión de la American Chemical Society. Resistente al calor, se convierte en el primer plástico sintético comercial del mundo."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Bakelite",
+      "sourceTitle": "Wikipedia — Bakelite"
+    },
+    {
+      "id": "moulage_empreinte",
+      "refDate": "2027-02-06",
+      "rarity": "peu-commun",
+      "icon": "👣",
+      "names": {
+        "fr": "Le moulage d'empreinte",
+        "en": "The footprint cast",
+        "nl": "Het afgietsel van een voetspoor",
+        "es": "El molde de la huella"
+      },
+      "stories": {
+        "fr": "Ce moulage reproduit des traces de pas vieilles de millions d'années. En le posant au sol, il a reconnu les empreintes de tes bottes de mineur et s'est mis à les comparer. Verdict : grande découverte, mais pointure à revoir.",
+        "en": "This cast copies footprints that are millions of years old. When it was put on the ground, it recognised the prints of your miner's boots and started comparing them. Verdict: great discovery, but the shoe size needs checking.",
+        "nl": "Dit afgietsel toont voetsporen van miljoenen jaren oud. Toen het op de grond lag, herkende het de afdrukken van jouw mijnwerkerslaarzen en begon het te vergelijken. Oordeel: grote ontdekking, maar de schoenmaat klopt niet helemaal.",
+        "es": "Este molde reproduce huellas de millones de años. Al dejarlo en el suelo, reconoció las huellas de tus botas de minero y se puso a compararlas. Veredicto: gran descubrimiento, pero habrá que revisar la talla del calzado."
+      },
+      "context": {
+        "fr": "6 février 1913 : naissance de Mary Leakey à Londres. Archéologue et pionnière de la paléoanthropologie, elle a fouillé pendant plus de 60 ans en Afrique de l'Est, où son équipe a mis au jour les célèbres empreintes de pas de Laetoli.",
+        "en": "6 February 1913: Mary Leakey is born in London. An archaeologist and pioneer of paleoanthropology, she excavated in East Africa for more than 60 years, where her team uncovered the famous Laetoli footprints.",
+        "nl": "6 februari 1913: Mary Leakey wordt geboren in Londen. Deze archeologe, een pionier van de paleoantropologie, deed meer dan 60 jaar opgravingen in Oost-Afrika, waar haar team de beroemde voetafdrukken van Laetoli blootlegde.",
+        "es": "6 de febrero de 1913: nace Mary Leakey en Londres. Arqueóloga y pionera de la paleoantropología, excavó durante más de 60 años en África oriental, donde su equipo sacó a la luz las famosas huellas de Laetoli."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Mary_Leakey",
+      "sourceTitle": "Wikipedia — Mary Leakey"
+    },
+    {
+      "id": "bonnet_prairie",
+      "refDate": "2027-02-07",
+      "rarity": "commun",
+      "icon": "👒",
+      "names": {
+        "fr": "Le bonnet de la prairie",
+        "en": "The prairie bonnet",
+        "nl": "Het prairiekapje",
+        "es": "La cofia de la pradera"
+      },
+      "stories": {
+        "fr": "Ce bonnet a traversé des prairies immenses en charrette, sous le soleil et le vent. Il pensait avoir tout vu… jusqu'à ce qu'il découvre ta mine. Il trouve la « petite maison » du fond très sombre, mais vraiment très bien rangée.",
+        "en": "This bonnet crossed endless prairies in a wagon, through sun and wind. It thought it had seen it all… until it discovered your mine. It finds the “little house” down there very dark, but really very tidy.",
+        "nl": "Dit kapje trok met de huifkar door eindeloze prairies, in zon en wind. Het dacht dat het alles al gezien had… tot het jouw mijn ontdekte. Het vindt het “kleine huis” daarbeneden erg donker, maar echt heel netjes.",
+        "es": "Esta cofia cruzó praderas inmensas en carreta, bajo el sol y el viento. Creía haberlo visto todo… hasta que descubrió tu mina. Le parece que la «casa de la pradera» del fondo está muy oscura, pero de lo más ordenada."
+      },
+      "context": {
+        "fr": "7 février 1867 : naissance de Laura Ingalls Wilder près de Pepin, dans le Wisconsin. Elle raconte son enfance de famille de pionniers dans la série de livres La Petite Maison dans la prairie, publiée de 1932 à 1943.",
+        "en": "7 February 1867: Laura Ingalls Wilder is born near Pepin, Wisconsin. She told the story of her childhood in a pioneer family in the Little House on the Prairie book series, published from 1932 to 1943.",
+        "nl": "7 februari 1867: Laura Ingalls Wilder wordt geboren bij Pepin, Wisconsin. Ze vertelde over haar jeugd in een pioniersgezin in de boekenreeks Het kleine huis op de prairie, verschenen tussen 1932 en 1943.",
+        "es": "7 de febrero de 1867: nace Laura Ingalls Wilder cerca de Pepin, Wisconsin. Contó su infancia en una familia de pioneros en la serie de libros La casa de la pradera, publicada entre 1932 y 1943."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Laura_Ingalls_Wilder",
+      "sourceTitle": "Wikipedia — Laura Ingalls Wilder"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-28-collections-semaine-illustrees",
+  "ticket": 48,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🖼️",
+  "availableAt": "2026-12-28T00:00:00Z",
+  "link": "collection",
+  "audience": "all",
+  "titles": {
+    "fr": "Les objets de la collection de la semaine sont illustrés",
+    "en": "Weekly collection items now have illustrations",
+    "nl": "De stukken van de collectie van de week hebben nu illustraties",
+    "es": "Los objetos de la colección de la semana ya tienen ilustraciones"
+  },
+  "summaries": {
+    "fr": "Chaque semaine, les 7 objets de la collection arrivent avec leur propre image, et les collections des semaines à venir t'attendent déjà. Une nouvelle surprise se cache chaque lundi dans la mine.",
+    "en": "Every week, the 7 collection items come with their own picture, and the collections for the coming weeks are already prepared. A new surprise waits for you in the mine every Monday.",
+    "nl": "Elke week komen de 7 collectiestukken met hun eigen afbeelding, en de collecties van de komende weken liggen al klaar. Elke maandag wacht er een nieuwe verrassing op je in de mijn.",
+    "es": "Cada semana, los 7 objetos de la colección llegan con su propia imagen, y las colecciones de las semanas que vienen ya te esperan. Cada lunes se esconde una nueva sorpresa en la mina."
+  }
+}

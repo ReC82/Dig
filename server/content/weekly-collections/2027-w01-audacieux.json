@@ -1,0 +1,199 @@
+{
+  "pack": "semaine_2027_w01_audacieux_v1",
+  "week": "2027-W01",
+  "concept": "Collection de la semaine S01 « La Saison des Audacieux » (04/01/2027 → 10/01/2027) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 25/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "audacieux_2027",
+    "icon": "🎈",
+    "names": {
+      "fr": "Les Audaces de Janvier",
+      "en": "The January Daring Finds",
+      "nl": "De gedurfde vondsten van januari",
+      "es": "Las audacias de enero"
+    }
+  },
+  "items": [
+    {
+      "id": "roue_rover_martien",
+      "refDate": "2027-01-04",
+      "rarity": "rare",
+      "icon": "🛞",
+      "names": {
+        "fr": "La roue du robot martien",
+        "en": "The Mars rover's wheel",
+        "nl": "Het wiel van de marsrobot",
+        "es": "La rueda del robot marciano"
+      },
+      "stories": {
+        "fr": "Cette roue a roulé sur Mars pendant des années, puis elle a voulu voir si ta mine était aussi poussiéreuse. Verdict : presque. Elle laisse des traces rouges partout. Pense à t'essuyer les pieds en remontant.",
+        "en": "This wheel rolled across Mars for years, then wanted to check whether your mine was just as dusty. Verdict: almost. It leaves red tracks everywhere. Remember to wipe your feet on the way up.",
+        "nl": "Dit wiel reed jarenlang over Mars en wilde toen eens kijken of jouw mijn even stoffig was. Oordeel: bijna. Het laat overal rode sporen achter. Veeg je voeten maar goed als je weer naar boven gaat.",
+        "es": "Esta rueda rodó por Marte durante años y luego quiso comprobar si tu mina era igual de polvorienta. Veredicto: casi. Deja huellas rojas por todas partes. Acuérdate de limpiarte los pies al subir."
+      },
+      "context": {
+        "fr": "4 janvier 2004 : le robot Spirit de la NASA se pose sur Mars, dans le cratère Gusev. Prévu pour environ trois mois, il a exploré la planète rouge pendant plus de six ans.",
+        "en": "4 January 2004: NASA's Spirit rover lands on Mars, in Gusev crater. Planned for about three months, it ended up exploring the Red Planet for more than six years.",
+        "nl": "4 januari 2004: de marsrover Spirit van de NASA landt op Mars, in de krater Gusev. Hij was gepland voor ongeveer drie maanden, maar verkende de rode planeet uiteindelijk meer dan zes jaar.",
+        "es": "4 de enero de 2004: el róver Spirit de la NASA se posa en Marte, en el cráter Gusev. Previsto para unos tres meses, acabó explorando el planeta rojo durante más de seis años."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Spirit_(rover)",
+      "sourceTitle": "Wikipedia — Spirit (rover)"
+    },
+    {
+      "id": "pampille_grand_lustre",
+      "refDate": "2027-01-05",
+      "rarity": "peu-commun",
+      "icon": "💎",
+      "names": {
+        "fr": "La pampille du grand lustre",
+        "en": "The grand chandelier's crystal drop",
+        "nl": "Het kristal van de grote kroonluchter",
+        "es": "El cristal de la gran lámpara"
+      },
+      "stories": {
+        "fr": "Ce petit cristal s'est décroché d'un lustre gigantesque pendant un air d'opéra un peu trop aigu. Il a roulé, roulé… jusque dans ta mine. Depuis, il scintille dès que tu chantes faux. Il scintille donc souvent.",
+        "en": "This little crystal fell off a giant chandelier during an opera aria that was a bit too high-pitched. It rolled and rolled… all the way into your mine. Now it sparkles whenever you sing out of tune. So it sparkles a lot.",
+        "nl": "Dit kristalletje viel van een reusachtige kroonluchter tijdens een iets te hoge opera-aria. Het rolde en rolde… helemaal tot in jouw mijn. Sindsdien fonkelt het telkens als jij vals zingt. Het fonkelt dus vaak.",
+        "es": "Este cristalito se soltó de una lámpara gigantesca durante un aria de ópera demasiado aguda. Rodó y rodó… hasta tu mina. Desde entonces brilla cada vez que cantas desafinado. O sea, brilla a menudo."
+      },
+      "context": {
+        "fr": "5 janvier 1875 : à Paris, le Palais Garnier, nouvel opéra conçu par l'architecte Charles Garnier, est inauguré par une grande soirée de gala. Son immense lustre de cristal est resté célèbre.",
+        "en": "5 January 1875: in Paris, the Palais Garnier, a new opera house designed by architect Charles Garnier, is inaugurated with a grand gala evening. Its huge crystal chandelier has remained famous.",
+        "nl": "5 januari 1875: in Parijs wordt het Palais Garnier, een nieuw operagebouw ontworpen door architect Charles Garnier, ingehuldigd met een grote galavoorstelling. Zijn enorme kristallen kroonluchter is beroemd gebleven.",
+        "es": "5 de enero de 1875: en París se inaugura con una gran gala el Palais Garnier, la nueva ópera diseñada por el arquitecto Charles Garnier. Su enorme lámpara de cristal sigue siendo famosa."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Palais_Garnier",
+      "sourceTitle": "Wikipedia — Palais Garnier"
+    },
+    {
+      "id": "tour_cubes_roses",
+      "refDate": "2027-01-06",
+      "rarity": "commun",
+      "icon": "🧱",
+      "names": {
+        "fr": "La tour de cubes roses",
+        "en": "The pink cube tower",
+        "nl": "De roze blokjestoren",
+        "es": "La torre de cubos rosas"
+      },
+      "stories": {
+        "fr": "Dix cubes roses, du plus gros au plus petit. Le but : les empiler tout seul, sans aide. Tu as essayé avec des blocs de la mine : la tour s'est écroulée trois fois. Les cubes roses, eux, n'ont pas bougé. Respect.",
+        "en": "Ten pink cubes, from biggest to smallest. The goal: stack them all by yourself. You tried with blocks from the mine and the tower fell down three times. The pink cubes didn't move an inch. Respect.",
+        "nl": "Tien roze blokjes, van groot naar klein. De bedoeling: ze helemaal zelf opstapelen. Jij probeerde het met blokken uit de mijn en de toren viel drie keer om. De roze blokjes bleven gewoon staan. Respect.",
+        "es": "Diez cubos rosas, del más grande al más pequeño. El objetivo: apilarlos tú solo. Lo intentaste con bloques de la mina y la torre se cayó tres veces. Los cubos rosas ni se movieron. Respeto."
+      },
+      "context": {
+        "fr": "6 janvier 1907 : à Rome, dans le quartier de San Lorenzo, Maria Montessori ouvre sa première Casa dei Bambini (« maison des enfants »), où les petits apprennent par eux-mêmes avec du matériel adapté.",
+        "en": "6 January 1907: in Rome's San Lorenzo district, Maria Montessori opens her first Casa dei Bambini (“Children's House”), where young children learn by themselves with suitable materials.",
+        "nl": "6 januari 1907: in de Romeinse wijk San Lorenzo opent Maria Montessori haar eerste Casa dei Bambini (“kinderhuis”), waar jonge kinderen zelfstandig leren met aangepast materiaal.",
+        "es": "6 de enero de 1907: en el barrio romano de San Lorenzo, Maria Montessori abre su primera Casa dei Bambini («casa de los niños»), donde los pequeños aprenden por sí mismos con material adaptado."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Maria_Montessori",
+      "sourceTitle": "Wikipedia — Maria Montessori"
+    },
+    {
+      "id": "sac_lest_montgolfiere",
+      "refDate": "2027-01-07",
+      "rarity": "legendaire",
+      "icon": "🎈",
+      "names": {
+        "fr": "Le sac de lest de la Manche",
+        "en": "The Channel ballast bag",
+        "nl": "De ballastzak van het Kanaal",
+        "es": "El saco de lastre del canal"
+      },
+      "stories": {
+        "fr": "Pour ne pas tomber dans la mer, deux aéronautes ont tout jeté par-dessus bord, même ce sac. Il a traversé la Manche, puis le sol, puis le plafond de ta mine. Il pèse lourd, mais il a de très beaux souvenirs.",
+        "en": "To avoid falling into the sea, two balloonists threw everything overboard, even this bag. It crossed the Channel, then the ground, then the ceiling of your mine. It is heavy, but it has wonderful memories.",
+        "nl": "Om niet in zee te vallen, gooiden twee ballonvaarders alles overboord, zelfs deze zak. Hij stak het Kanaal over, toen de grond en toen het plafond van jouw mijn. Hij is zwaar, maar zit vol mooie herinneringen.",
+        "es": "Para no caer al mar, dos aeronautas lo tiraron todo por la borda, incluso este saco. Cruzó el canal de la Mancha, luego el suelo y luego el techo de tu mina. Pesa mucho, pero guarda recuerdos preciosos."
+      },
+      "context": {
+        "fr": "7 janvier 1785 : Jean-Pierre Blanchard et John Jeffries réussissent la première traversée aérienne de la Manche, en ballon à hydrogène, de Douvres à Guînes, en environ deux heures et demie.",
+        "en": "7 January 1785: Jean-Pierre Blanchard and John Jeffries make the first aerial crossing of the English Channel, in a hydrogen balloon, from Dover to Guînes, in about two and a half hours.",
+        "nl": "7 januari 1785: Jean-Pierre Blanchard en John Jeffries maken de eerste oversteek van het Kanaal door de lucht, in een waterstofballon, van Dover naar Guînes, in ongeveer tweeënhalf uur.",
+        "es": "7 de enero de 1785: Jean-Pierre Blanchard y John Jeffries realizan la primera travesía aérea del canal de la Mancha, en globo de hidrógeno, de Dover a Guînes, en unas dos horas y media."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Jean-Pierre_Blanchard",
+      "sourceTitle": "Wikipedia — Jean-Pierre Blanchard"
+    },
+    {
+      "id": "bille_trou_noir",
+      "refDate": "2027-01-08",
+      "rarity": "peu-commun",
+      "icon": "⚫",
+      "names": {
+        "fr": "La bille de trou noir",
+        "en": "The black hole marble",
+        "nl": "Het zwarte-gatknikker",
+        "es": "La canica de agujero negro"
+      },
+      "stories": {
+        "fr": "Cette bille toute noire avale les miettes, les cailloux et parfois une chaussette. Rassure-toi : elle relâche un tout petit peu d'énergie de temps en temps. Évite quand même de la poser à côté de ton casse-croûte.",
+        "en": "This pitch-black marble swallows crumbs, pebbles and sometimes a sock. Don't worry: now and then it lets out a tiny bit of energy. Still, better not put it next to your packed lunch.",
+        "nl": "Deze pikzwarte knikker slokt kruimels, steentjes en soms een sok op. Geen paniek: af en toe geeft hij een heel klein beetje energie terug. Leg hem toch maar niet naast je boterhammen.",
+        "es": "Esta canica negrísima se traga migas, piedrecitas y a veces un calcetín. Tranquilo: de vez en cuando suelta un poquito de energía. Aun así, mejor no la dejes al lado de tu bocadillo."
+      },
+      "context": {
+        "fr": "8 janvier 1942 : naissance de Stephen Hawking à Oxford. Ce physicien britannique a montré que les trous noirs devraient émettre un faible rayonnement et a écrit le best-seller Une brève histoire du temps.",
+        "en": "8 January 1942: Stephen Hawking is born in Oxford. The British physicist showed that black holes should give off faint radiation and wrote the best-seller A Brief History of Time.",
+        "nl": "8 januari 1942: Stephen Hawking wordt geboren in Oxford. De Britse natuurkundige toonde aan dat zwarte gaten een zwakke straling zouden moeten uitzenden en schreef de bestseller Het heelal.",
+        "es": "8 de enero de 1942: nace Stephen Hawking en Oxford. El físico británico demostró que los agujeros negros deberían emitir una débil radiación y escribió el éxito de ventas Historia del tiempo."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Stephen_Hawking",
+      "sourceTitle": "Wikipedia — Stephen Hawking"
+    },
+    {
+      "id": "robot_rouille_mineur",
+      "refDate": "2027-01-09",
+      "rarity": "commun",
+      "icon": "🤖",
+      "names": {
+        "fr": "Le petit robot rouillé",
+        "en": "The rusty little robot",
+        "nl": "Het roestige robotje",
+        "es": "El robotito oxidado"
+      },
+      "stories": {
+        "fr": "Ce petit robot a été fabriqué pour faire le travail pénible à ta place. Problème : il préfère regarder les cristaux briller. Il dit qu'il réfléchit. Toi, tu creuses. Lui, il réfléchit très fort.",
+        "en": "This little robot was built to do the hard work for you. Problem: it prefers watching the crystals sparkle. It says it is thinking. You dig. It thinks very, very hard.",
+        "nl": "Dit robotje werd gebouwd om het zware werk voor jou te doen. Probleem: het kijkt liever naar de fonkelende kristallen. Het zegt dat het nadenkt. Jij graaft. Het robotje denkt heel, heel hard na.",
+        "es": "Este robotito se fabricó para hacer el trabajo duro por ti. Problema: prefiere mirar cómo brillan los cristales. Dice que está pensando. Tú cavas. Él piensa muchísimo."
+      },
+      "context": {
+        "fr": "9 janvier 1890 : naissance de l'écrivain tchèque Karel Čapek à Malé Svatoňovice. Sa pièce R.U.R. (1920) a fait connaître dans le monde entier le mot « robot », suggéré par son frère Josef.",
+        "en": "9 January 1890: Czech writer Karel Čapek is born in Malé Svatoňovice. His play R.U.R. (1920) made the word “robot”, suggested by his brother Josef, known all over the world.",
+        "nl": "9 januari 1890: de Tsjechische schrijver Karel Čapek wordt geboren in Malé Svatoňovice. Zijn toneelstuk R.U.R. (1920) maakte het woord “robot”, bedacht door zijn broer Josef, wereldwijd bekend.",
+        "es": "9 de enero de 1890: nace el escritor checo Karel Čapek en Malé Svatoňovice. Su obra de teatro R.U.R. (1920) dio a conocer en todo el mundo la palabra «robot», sugerida por su hermano Josef."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Karel_%C4%8Capek",
+      "sourceTitle": "Wikipedia — Karel Čapek"
+    },
+    {
+      "id": "enveloppe_un_penny",
+      "refDate": "2027-01-10",
+      "rarity": "commun",
+      "icon": "✉️",
+      "names": {
+        "fr": "L'enveloppe à un penny",
+        "en": "The one-penny envelope",
+        "nl": "De envelop van één penny",
+        "es": "El sobre de un penique"
+      },
+      "stories": {
+        "fr": "Cette lettre a coûté un seul penny pour traverser tout le pays. Elle a trouvé ça si bon marché qu'elle a continué sous terre, jusqu'à ta mine. Dedans, un mot : « Bien arrivée, il fait sombre ici. »",
+        "en": "This letter cost just one penny to cross the whole country. It found that so cheap that it kept going underground, all the way to your mine. Inside, a note: “Arrived safely, it's dark down here.”",
+        "nl": "Deze brief kostte maar één penny om het hele land door te reizen. Dat vond hij zo goedkoop dat hij onder de grond verder reisde, tot in jouw mijn. Erin staat: “Goed aangekomen, het is hier donker.”",
+        "es": "Esta carta costó un solo penique para cruzar todo el país. Le pareció tan barato que siguió bajo tierra hasta tu mina. Dentro hay una nota: «Llegué bien, aquí está oscuro.»"
+      },
+      "context": {
+        "fr": "10 janvier 1840 : le Uniform Penny Post entre en vigueur dans toute la Grande-Bretagne et en Irlande. Une lettre ordinaire peut désormais voyager pour un seul penny, quelle que soit la distance.",
+        "en": "10 January 1840: the Uniform Penny Post comes into force throughout Great Britain and Ireland. An ordinary letter can now travel for a single penny, whatever the distance.",
+        "nl": "10 januari 1840: in heel Groot-Brittannië en Ierland gaat de Uniform Penny Post van start. Een gewone brief kan voortaan voor één penny verstuurd worden, ongeacht de afstand.",
+        "es": "10 de enero de 1840: entra en vigor el Uniform Penny Post en toda Gran Bretaña e Irlanda. Desde entonces, una carta normal puede viajar por un solo penique, sea cual sea la distancia."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Penny_Post",
+      "sourceTitle": "Wikipedia — Penny Post"
+    }
+  ]
+}

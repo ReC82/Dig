@@ -1,0 +1,199 @@
+{
+  "pack": "semaine_2027_w06_voyages_extraordinaires_v1",
+  "week": "2027-W06",
+  "concept": "Collection de la semaine S06 « La Saison des Voyages Extraordinaires » (08/02/2027 → 14/02/2027) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 25/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "voyages_extraordinaires_2027",
+    "icon": "📓",
+    "names": {
+      "fr": "Les Trouvailles Extraordinaires",
+      "en": "The Extraordinary Finds",
+      "nl": "De buitengewone vondsten",
+      "es": "Los hallazgos extraordinarios"
+    }
+  },
+  "items": [
+    {
+      "id": "carnet_centre_terre",
+      "refDate": "2027-02-08",
+      "rarity": "legendaire",
+      "icon": "📓",
+      "names": {
+        "fr": "Le carnet du voyage au centre",
+        "en": "The journey-to-the-centre notebook",
+        "nl": "Het reisboekje naar het middelpunt",
+        "es": "El cuaderno del viaje al centro"
+      },
+      "stories": {
+        "fr": "Ce carnet décrit un chemin qui descend jusqu'au centre de la Terre, avec dinosaures, mer souterraine et champignons géants. Il a été égaré par un explorateur très pressé. Bonne nouvelle : d'après la page 3, tu es sur la bonne route.",
+        "en": "This notebook describes a path all the way down to the centre of the Earth, with dinosaurs, an underground sea and giant mushrooms. A very hurried explorer lost it. Good news: according to page 3, you are on the right track.",
+        "nl": "Dit notitieboekje beschrijft een weg tot in het middelpunt van de aarde, met dinosaurussen, een ondergrondse zee en reuzenpaddenstoelen. Een gehaaste ontdekkingsreiziger verloor het. Goed nieuws: volgens pagina 3 zit jij op de goede weg.",
+        "es": "Este cuaderno describe un camino que baja hasta el centro de la Tierra, con dinosaurios, un mar subterráneo y setas gigantes. Lo perdió un explorador con mucha prisa. Buena noticia: según la página 3, vas por buen camino."
+      },
+      "context": {
+        "fr": "8 février 1828 : naissance de Jules Verne à Nantes. Romancier, il signe la série des Voyages extraordinaires, dont Voyage au centre de la Terre (1864), où des explorateurs descendent dans un volcan islandais.",
+        "en": "8 February 1828: Jules Verne is born in Nantes. A novelist, he wrote the Voyages extraordinaires series, including Journey to the Centre of the Earth (1864), in which explorers climb down into an Icelandic volcano.",
+        "nl": "8 februari 1828: Jules Verne wordt geboren in Nantes. Deze romanschrijver schreef de reeks Voyages extraordinaires, met onder meer De reis naar het middelpunt der aarde (1864), waarin ontdekkingsreizigers in een IJslandse vulkaan afdalen.",
+        "es": "8 de febrero de 1828: nace Jules Verne en Nantes. Novelista, escribió la serie de los Viajes extraordinarios, entre ellos Viaje al centro de la Tierra (1864), en el que unos exploradores bajan por un volcán de Islandia."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Jules_Verne",
+      "sourceTitle": "Wikipedia — Jules Verne"
+    },
+    {
+      "id": "meteore_file_indienne",
+      "refDate": "2027-02-09",
+      "rarity": "peu-commun",
+      "icon": "☄️",
+      "names": {
+        "fr": "Le météore en file indienne",
+        "en": "The single-file meteor",
+        "nl": "De meteoor in ganzenpas",
+        "es": "El meteoro en fila india"
+      },
+      "stories": {
+        "fr": "Ce petit météore traversait le ciel en rang, bien sagement derrière les autres. Il a raté un virage, s'est séparé du groupe et a creusé tout droit jusqu'à ta mine. Il attend que ses copains repassent pour reprendre sa place.",
+        "en": "This little meteor was crossing the sky in line, neatly behind the others. It missed a turn, lost the group and dug straight down into your mine. It is waiting for its friends to come back by so it can get back in line.",
+        "nl": "Deze kleine meteoor vloog netjes in de rij achter de anderen door de lucht. Hij miste een bocht, raakte de groep kwijt en groef zich recht naar beneden, tot in jouw mijn. Hij wacht tot zijn vriendjes terugkomen om weer aan te sluiten.",
+        "es": "Este pequeño meteoro cruzaba el cielo en fila, muy formalito detrás de los demás. Se saltó una curva, perdió al grupo y cavó en línea recta hasta tu mina. Espera a que sus amigos vuelvan a pasar para recuperar su sitio."
+      },
+      "context": {
+        "fr": "9 février 1913 : une longue procession de météores, passant lentement en groupes, est observée au Canada, dans le nord-est des États-Unis, aux Bermudes et depuis des navires en mer jusqu'au large du Brésil.",
+        "en": "9 February 1913: a long procession of meteors, slowly passing in groups, is seen across Canada, the northeastern United States and Bermuda, and from ships at sea as far south as Brazil.",
+        "nl": "9 februari 1913: een lange stoet meteoren, die langzaam in groepjes voorbijtrekt, wordt gezien in Canada, het noordoosten van de Verenigde Staten, op de Bermuda's en vanaf schepen op zee tot bij Brazilië.",
+        "es": "9 de febrero de 1913: una larga procesión de meteoros, que pasan despacio en grupos, se observa en Canadá, el noreste de Estados Unidos, las Bermudas y desde barcos en alta mar hasta frente a Brasil."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/1913_Great_Meteor_Procession",
+      "sourceTitle": "Wikipedia — 1913 Great Meteor Procession"
+    },
+    {
+      "id": "pion_ordinateur",
+      "refDate": "2027-02-10",
+      "rarity": "commun",
+      "icon": "♟️",
+      "names": {
+        "fr": "Le pion qui calculait trop",
+        "en": "The overthinking pawn",
+        "nl": "De pion die te veel rekende",
+        "es": "El peón que calculaba demasiado"
+      },
+      "stories": {
+        "fr": "Ce pion d'échecs a passé tant de temps à côté d'un ordinateur qu'il calcule 200 millions de coups avant d'avancer d'une case. Dans ta mine, il hésite encore entre creuser à gauche ou à droite. Sois patient : il réfléchit.",
+        "en": "This chess pawn spent so long next to a computer that it now works out 200 million moves before stepping forward one square. In your mine, it is still deciding whether to dig left or right. Be patient: it is thinking.",
+        "nl": "Deze schaakpion stond zo lang naast een computer dat hij nu 200 miljoen zetten doorrekent voordat hij één vakje vooruitgaat. In jouw mijn twijfelt hij nog of hij links of rechts moet graven. Even geduld: hij denkt na.",
+        "es": "Este peón de ajedrez pasó tanto tiempo junto a un ordenador que ahora calcula 200 millones de jugadas antes de avanzar una casilla. En tu mina, todavía duda entre cavar a la izquierda o a la derecha. Paciencia: está pensando."
+      },
+      "context": {
+        "fr": "10 février 1996 : à Philadelphie, l'ordinateur Deep Blue d'IBM bat le champion du monde Garry Kasparov dans la première partie de leur match, une première face à un champion du monde en titre en cadence classique.",
+        "en": "10 February 1996: in Philadelphia, IBM's Deep Blue computer beats world champion Garry Kasparov in the first game of their match, the first win by a computer against a reigning world champion under classical time controls.",
+        "nl": "10 februari 1996: in Philadelphia verslaat de computer Deep Blue van IBM wereldkampioen Garri Kasparov in de eerste partij van hun match, de eerste zege van een computer op een regerend wereldkampioen bij klassiek tempo.",
+        "es": "10 de febrero de 1996: en Filadelfia, el ordenador Deep Blue de IBM vence al campeón del mundo Garri Kaspárov en la primera partida de su encuentro, la primera victoria de una máquina ante un campeón mundial en ritmo clásico."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Deep_Blue_versus_Garry_Kasparov",
+      "sourceTitle": "Wikipedia — Deep Blue versus Garry Kasparov"
+    },
+    {
+      "id": "regle_elastique",
+      "refDate": "2027-02-11",
+      "rarity": "peu-commun",
+      "icon": "📏",
+      "names": {
+        "fr": "La règle qui frissonne",
+        "en": "The shivering ruler",
+        "nl": "De rillende liniaal",
+        "es": "La regla temblorosa"
+      },
+      "stories": {
+        "fr": "Cette règle a senti l'univers trembler, d'un tout petit rien, après une collision très lointaine. Depuis, elle frissonne à chaque coup de pioche. Mesure ta galerie avec : elle ne donne jamais deux fois la même longueur.",
+        "en": "This ruler felt the universe tremble, by the tiniest bit, after a faraway collision. Since then, it shivers at every swing of the pickaxe. Measure your tunnel with it: it never gives the same length twice.",
+        "nl": "Deze liniaal voelde het heelal een heel klein beetje trillen na een verre botsing. Sindsdien rilt ze bij elke slag met het houweel. Meet je gang ermee op: ze geeft nooit twee keer dezelfde lengte.",
+        "es": "Esta regla sintió temblar el universo, apenas un poquito, tras una colisión lejanísima. Desde entonces tiembla con cada golpe de pico. Mide tu galería con ella: nunca da dos veces la misma longitud."
+      },
+      "context": {
+        "fr": "11 février 2016 : à Washington, les collaborations LIGO et Virgo annoncent la première observation directe d'ondes gravitationnelles, captées le 14 septembre 2015 et produites par la fusion de deux trous noirs.",
+        "en": "11 February 2016: in Washington, D.C., the LIGO and Virgo collaborations announce the first direct observation of gravitational waves, detected on 14 September 2015 and produced by the merger of two black holes.",
+        "nl": "11 februari 2016: in Washington maken de LIGO- en Virgo-samenwerkingen de eerste rechtstreekse waarneming van zwaartekrachtgolven bekend. Ze werden op 14 september 2015 opgevangen en ontstonden bij het samensmelten van twee zwarte gaten.",
+        "es": "11 de febrero de 2016: en Washington, las colaboraciones LIGO y Virgo anuncian la primera observación directa de ondas gravitacionales, detectadas el 14 de septiembre de 2015 y producidas por la fusión de dos agujeros negros."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/First_observation_of_gravitational_waves",
+      "sourceTitle": "Wikipedia — First observation of gravitational waves"
+    },
+    {
+      "id": "partition_bleue",
+      "refDate": "2027-02-12",
+      "rarity": "commun",
+      "icon": "🎼",
+      "names": {
+        "fr": "La partition toute bleue",
+        "en": "The all-blue score",
+        "nl": "De helemaal blauwe partituur",
+        "es": "La partitura toda azul"
+      },
+      "stories": {
+        "fr": "Sur cette partition, même les notes ont le blues : elles sont toutes bleues. Pose-la sur un bloc de pierre et chaque coup de pioche se met à swinguer. Les chauves-souris de la mine réclament déjà un deuxième concert.",
+        "en": "On this score, even the notes have the blues: they are all blue. Put it on a stone block and every swing of your pickaxe starts to swing too. The mine's bats are already asking for a second concert.",
+        "nl": "Op deze partituur hebben zelfs de noten de blues: ze zijn allemaal blauw. Leg hem op een steenblok en elke slag met je houweel begint te swingen. De vleermuizen in de mijn vragen nu al om een tweede concert.",
+        "es": "En esta partitura hasta las notas tienen el blues: son todas azules. Ponla sobre un bloque de piedra y cada golpe de pico empezará a tener swing. Los murciélagos de la mina ya piden un segundo concierto."
+      },
+      "context": {
+        "fr": "12 février 1924 : à l'Aeolian Hall de New York, création de Rhapsody in Blue de George Gershwin, qui mêle musique classique et jazz. Gershwin est au piano avec l'orchestre de Paul Whiteman ; l'œuvre s'ouvre sur un célèbre glissando de clarinette.",
+        "en": "12 February 1924: at Aeolian Hall in New York, George Gershwin's Rhapsody in Blue, blending classical music and jazz, premieres. Gershwin plays piano with Paul Whiteman's band; the piece opens with a famous clarinet glissando.",
+        "nl": "12 februari 1924: in de Aeolian Hall in New York gaat Rhapsody in Blue van George Gershwin in première, een mix van klassieke muziek en jazz. Gershwin speelt piano met het orkest van Paul Whiteman; het stuk opent met een beroemd klarinetglissando.",
+        "es": "12 de febrero de 1924: en el Aeolian Hall de Nueva York se estrena Rhapsody in Blue de George Gershwin, que mezcla música clásica y jazz. Gershwin toca el piano con la orquesta de Paul Whiteman; la obra empieza con un célebre glissando de clarinete."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Rhapsody_in_Blue",
+      "sourceTitle": "Wikipedia — Rhapsody in Blue"
+    },
+    {
+      "id": "barque_senne",
+      "refDate": "2027-02-13",
+      "rarity": "commun",
+      "icon": "🛶",
+      "names": {
+        "fr": "La barque de la Senne",
+        "en": "The Senne rowing boat",
+        "nl": "Het bootje van de Zenne",
+        "es": "La barca del Senne"
+      },
+      "stories": {
+        "fr": "Cette barque voguait tranquillement sur une rivière en plein Bruxelles quand on a posé un couvercle dessus. Elle cherche la sortie depuis et a fini par ramer jusque dans ta mine. Elle demande poliment où se trouve la mer.",
+        "en": "This rowing boat was drifting peacefully on a river right in the middle of Brussels when someone put a lid on it. It has been looking for the way out ever since and ended up rowing into your mine. It politely asks where the sea is.",
+        "nl": "Dit bootje dobberde rustig op een rivier midden in Brussel toen iemand er een deksel op legde. Sindsdien zoekt het de uitgang en het is uiteindelijk tot in jouw mijn geroeid. Het vraagt heel beleefd waar de zee is.",
+        "es": "Esta barca navegaba tranquila por un río en pleno Bruselas cuando alguien le puso una tapa encima. Desde entonces busca la salida y ha acabado remando hasta tu mina. Pregunta muy educadamente dónde está el mar."
+      },
+      "context": {
+        "fr": "13 février 1867 : à Bruxelles débutent les grands travaux de voûtement de la Senne. La rivière, polluée et sujette aux crues, est couverte et cachée sous terre, et des boulevards centraux sont aménagés au-dessus.",
+        "en": "13 February 1867: in Brussels, the major works to cover the Senne begin. The polluted, flood-prone river is vaulted over and hidden underground, and new central boulevards are laid out on top of it.",
+        "nl": "13 februari 1867: in Brussel beginnen de grote werken om de Zenne te overwelven. De vervuilde rivier, die vaak buiten haar oevers trad, verdwijnt onder de grond en er worden centrale lanen bovenop aangelegd.",
+        "es": "13 de febrero de 1867: en Bruselas empiezan las grandes obras para cubrir el río Senne. El río, contaminado y propenso a las crecidas, queda abovedado y oculto bajo tierra, y encima se trazan nuevos bulevares céntricos."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Covering_of_the_Senne",
+      "sourceTitle": "Wikipedia — Covering of the Senne"
+    },
+    {
+      "id": "photo_point_bleu",
+      "refDate": "2027-02-14",
+      "rarity": "rare",
+      "icon": "🌍",
+      "names": {
+        "fr": "La photo du petit point bleu",
+        "en": "The pale blue dot photo",
+        "nl": "De foto van het blauwe stipje",
+        "es": "La foto del puntito azul"
+      },
+      "stories": {
+        "fr": "Sur cette photo prise de très, très loin, la Terre n'est qu'un minuscule point bleu. Quelque part dans ce point, il y a ta mine, et toi dedans. Parfait pour la Saint-Valentin : c'est la carte la plus romantique de l'univers.",
+        "en": "In this photo, taken from very, very far away, the Earth is just a tiny blue dot. Somewhere in that dot is your mine, with you inside. Perfect for Valentine's Day: it is the most romantic card in the universe.",
+        "nl": "Op deze foto, genomen van heel, heel ver weg, is de aarde maar een piepklein blauw stipje. Ergens in dat stipje zit jouw mijn, met jou erin. Perfect voor Valentijn: het is de romantischste kaart van het heelal.",
+        "es": "En esta foto, tomada desde muy, muy lejos, la Tierra es solo un puntito azul diminuto. En algún lugar de ese punto está tu mina, contigo dentro. Perfecta para San Valentín: es la tarjeta más romántica del universo."
+      },
+      "context": {
+        "fr": "14 février 1990 : la sonde Voyager 1, à plus de 6 milliards de kilomètres, photographie la Terre lors d'une série de portraits du système solaire. Sur l'image, baptisée Pale Blue Dot, notre planète n'est qu'un point minuscule.",
+        "en": "14 February 1990: the Voyager 1 probe, more than 6 billion kilometres away, photographs the Earth as part of a series of Solar System portraits. In the image, known as the Pale Blue Dot, our planet is just a tiny speck.",
+        "nl": "14 februari 1990: de ruimtesonde Voyager 1 fotografeert vanop meer dan 6 miljard kilometer de aarde, tijdens een reeks portretten van het zonnestelsel. Op de foto, de Pale Blue Dot, is onze planeet maar een piepklein stipje.",
+        "es": "14 de febrero de 1990: la sonda Voyager 1, a más de 6000 millones de kilómetros, fotografía la Tierra en una serie de retratos del sistema solar. En la imagen, llamada Pale Blue Dot, nuestro planeta es solo un punto diminuto."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Pale_Blue_Dot",
+      "sourceTitle": "Wikipedia — Pale Blue Dot"
+    }
+  ]
+}

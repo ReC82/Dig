@@ -1,0 +1,18 @@
+{
+  "pack": "saison_orbites_v1",
+  "preferredWeek": "2027-W07",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "🪐",
+  "names": {
+    "fr": "La Saison des Orbites",
+    "en": "The Orbit Season",
+    "nl": "Het seizoen van de banen",
+    "es": "La Temporada de las Órbitas"
+  },
+  "taglines": {
+    "fr": "Tout tourne sous la mine : pile qui picote, satellite météo, tour de la Terre et toute première locomotive.",
+    "en": "Everything spins under the mine: a tingling battery, a weather satellite, a lap of the Earth and the very first locomotive.",
+    "nl": "Alles draait onder de mijn: een prikkende batterij, een weersatelliet, een rondje om de aarde en de allereerste locomotief.",
+    "es": "Todo gira bajo la mina: una pila que pica, un satélite meteorológico, una vuelta a la Tierra y la primera locomotora."
+  }
+}

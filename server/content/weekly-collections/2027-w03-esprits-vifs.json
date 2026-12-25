@@ -1,0 +1,199 @@
+{
+  "pack": "semaine_2027_w03_esprits_vifs_v1",
+  "week": "2027-W03",
+  "concept": "Collection de la semaine S03 « La Saison des Esprits Vifs » (18/01/2027 → 24/01/2027) : un objet par jour, chacun inspiré d'un fait réel de ce jour-là (sources vérifiées le 25/12/2026), raconté avec humour et un clin d'œil à la mine. Le jour de référence est une inspiration : les 7 objets sont trouvables toute la semaine.",
+  "series": {
+    "id": "esprits_vifs_2027",
+    "icon": "🧠",
+    "names": {
+      "fr": "La Malle des Esprits Vifs",
+      "en": "The Quick Wits' Trunk",
+      "nl": "De koffer van de snelle denkers",
+      "es": "El baúl de los ingenios"
+    }
+  },
+  "items": [
+    {
+      "id": "chapeau_melon_hardy",
+      "refDate": "2027-01-18",
+      "rarity": "commun",
+      "icon": "🎩",
+      "names": {
+        "fr": "Le chapeau melon maladroit",
+        "en": "The clumsy bowler hat",
+        "nl": "De onhandige bolhoed",
+        "es": "El bombín torpe"
+      },
+      "stories": {
+        "fr": "Ce chapeau melon a joué dans des films où tout finit par tomber : les pianos, les échelles, les gâteaux… Mets-le sur ta tête et ta pioche glisse, ton wagonnet recule et tu ris quand même. Il appelle ça un beau gâchis.",
+        "en": "This bowler hat starred in films where everything ends up falling: pianos, ladders, cakes… Put it on and your pickaxe slips, your mine cart rolls back and you laugh anyway. It calls that a fine mess.",
+        "nl": "Deze bolhoed speelde in films waarin alles uiteindelijk valt: piano's, ladders, taarten… Zet hem op en je houweel glijdt weg, je mijnkarretje rolt achteruit en toch moet je lachen. Hij noemt dat een mooie boel.",
+        "es": "Este bombín actuó en películas donde todo acaba cayéndose: pianos, escaleras, tartas… Póntelo y se te resbala el pico, tu vagoneta da marcha atrás y aun así te ríes. Él lo llama un bonito desastre."
+      },
+      "context": {
+        "fr": "18 janvier 1892 : naissance d'Oliver Hardy en Géorgie, aux États-Unis. Acteur comique, il forme avec Stan Laurel le célèbre duo Laurel et Hardy, né à l'époque du cinéma muet et adoré dans le monde entier.",
+        "en": "18 January 1892: Oliver Hardy is born in Georgia, in the United States. A comic actor, he formed the famous double act Laurel and Hardy with Stan Laurel, which began in the silent film era.",
+        "nl": "18 januari 1892: Oliver Hardy wordt geboren in Georgia, in de Verenigde Staten. De komiek vormde met Stan Laurel het beroemde duo Laurel en Hardy, dat begon in het tijdperk van de stomme film.",
+        "es": "18 de enero de 1892: nace Oliver Hardy en Georgia (Estados Unidos). Actor cómico, formó con Stan Laurel el famoso dúo Laurel y Hardy, que nació en la época del cine mudo y conquistó a medio mundo."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Oliver_Hardy",
+      "sourceTitle": "Wikipedia — Oliver Hardy"
+    },
+    {
+      "id": "pomme_cezanne",
+      "refDate": "2027-01-19",
+      "rarity": "commun",
+      "icon": "🍎",
+      "names": {
+        "fr": "La pomme qui posait",
+        "en": "The posing apple",
+        "nl": "De poserende appel",
+        "es": "La manzana que posaba"
+      },
+      "stories": {
+        "fr": "Cette pomme a posé si longtemps pour un peintre qu'elle refuse d'être croquée : dès que tu approches, elle prend la pose. Elle te demande juste de l'éclairer de trois quarts, côté gauche. C'est son meilleur profil, paraît-il.",
+        "en": "This apple posed for a painter for so long that it refuses to be eaten: as soon as you come close, it strikes a pose. It only asks you to light it from the left, three-quarter view. Apparently that is its best side.",
+        "nl": "Deze appel heeft zo lang voor een schilder geposeerd dat hij weigert opgegeten te worden: zodra je dichterbij komt, neemt hij een pose aan. Hij vraagt alleen om licht van links, schuin van voren. Dat is zijn beste kant, zegt hij.",
+        "es": "Esta manzana posó tanto tiempo para un pintor que se niega a que la muerdan: en cuanto te acercas, se pone en pose. Solo te pide que la ilumines desde la izquierda, de tres cuartos. Dice que es su mejor perfil."
+      },
+      "context": {
+        "fr": "19 janvier 1839 : naissance de Paul Cézanne à Aix-en-Provence. Ce peintre post-impressionniste, célèbre entre autres pour ses natures mortes aux pommes, a ouvert la voie à l'art moderne.",
+        "en": "19 January 1839: Paul Cézanne is born in Aix-en-Provence. This Post-Impressionist painter, famous among other things for his still lifes with apples, paved the way for modern art.",
+        "nl": "19 januari 1839: Paul Cézanne wordt geboren in Aix-en-Provence. De postimpressionistische schilder, onder meer beroemd om zijn stillevens met appels, effende het pad voor de moderne kunst.",
+        "es": "19 de enero de 1839: nace Paul Cézanne en Aix-en-Provence. Este pintor postimpresionista, famoso entre otras cosas por sus naturalezas muertas con manzanas, abrió el camino al arte moderno."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Paul_C%C3%A9zanne",
+      "sourceTitle": "Wikipedia — Paul Cézanne"
+    },
+    {
+      "id": "bobine_ampere",
+      "refDate": "2027-01-20",
+      "rarity": "peu-commun",
+      "icon": "🧲",
+      "names": {
+        "fr": "La bobine d'Ampère",
+        "en": "Ampère's coil",
+        "nl": "De spoel van Ampère",
+        "es": "La bobina de Ampère"
+      },
+      "stories": {
+        "fr": "Cette bobine de fil de cuivre a un caractère électrique : approche une boussole et l'aiguille se met à danser. Les wagonnets voisins disent qu'elle leur donne des frissons. Conseil d'ami : ne la range pas avec tes clés.",
+        "en": "This coil of copper wire has an electric personality: bring a compass close and the needle starts to dance. The nearby mine carts say it gives them the shivers. Friendly advice: don't keep it in the same pocket as your keys.",
+        "nl": "Deze spoel koperdraad heeft een elektrisch karakter: hou er een kompas bij en de naald begint te dansen. De mijnkarretjes in de buurt zeggen dat ze er rillingen van krijgen. Goede raad: steek ze niet in dezelfde zak als je sleutels.",
+        "es": "Esta bobina de hilo de cobre tiene un carácter eléctrico: acércale una brújula y la aguja se pone a bailar. Las vagonetas vecinas dicen que les da escalofríos. Un consejo de amigo: no la guardes en el mismo bolsillo que tus llaves."
+      },
+      "context": {
+        "fr": "20 janvier 1775 : naissance d'André-Marie Ampère à Lyon. Physicien et mathématicien, il est l'un des fondateurs de l'électromagnétisme ; l'unité de courant électrique, l'ampère, porte son nom.",
+        "en": "20 January 1775: André-Marie Ampère is born in Lyon. A physicist and mathematician, he was one of the founders of electromagnetism; the unit of electric current, the ampere, is named after him.",
+        "nl": "20 januari 1775: André-Marie Ampère wordt geboren in Lyon. De natuurkundige en wiskundige was een van de grondleggers van het elektromagnetisme; de eenheid van elektrische stroom, de ampère, is naar hem genoemd.",
+        "es": "20 de enero de 1775: nace André-Marie Ampère en Lyon. Físico y matemático, fue uno de los fundadores del electromagnetismo; la unidad de corriente eléctrica, el amperio, lleva su nombre."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Andr%C3%A9-Marie_Amp%C3%A8re",
+      "sourceTitle": "Wikipedia — André-Marie Ampère"
+    },
+    {
+      "id": "dirigeable_norge",
+      "refDate": "2027-01-21",
+      "rarity": "peu-commun",
+      "icon": "🎈",
+      "names": {
+        "fr": "Le dirigeable de poche",
+        "en": "The pocket airship",
+        "nl": "Het zakluchtschip",
+        "es": "El dirigible de bolsillo"
+      },
+      "stories": {
+        "fr": "Ce petit dirigeable a survolé le pôle Nord dans ses rêves et, plus modestement, toutes les galeries de ta mine. Il flotte au plafond, se cogne aux stalactites et s'excuse à chaque fois. Dans la nacelle, un tout petit chien aboie.",
+        "en": "This little airship flew over the North Pole in its dreams and, more modestly, over every tunnel of your mine. It floats along the ceiling, bumps into stalactites and apologises every time. In the gondola, a tiny dog barks.",
+        "nl": "Dit luchtschipje vloog in zijn dromen over de Noordpool en, iets bescheidener, door alle gangen van jouw mijn. Het zweeft tegen het plafond, botst tegen de stalactieten en zegt telkens sorry. In de gondel blaft een piepklein hondje.",
+        "es": "Este pequeño dirigible sobrevoló el Polo Norte en sueños y, más modestamente, todas las galerías de tu mina. Flota pegado al techo, choca con las estalactitas y pide perdón cada vez. En la barquilla ladra un perrito diminuto."
+      },
+      "context": {
+        "fr": "21 janvier 1885 : naissance d'Umberto Nobile à Lauro (Italie). Ingénieur et explorateur, il a conçu et piloté le dirigeable Norge, le premier aéronef à traverser la calotte polaire de l'Europe à l'Amérique, en 1926.",
+        "en": "21 January 1885: Umberto Nobile is born in Lauro, Italy. An engineer and explorer, he designed and piloted the airship Norge, the first aircraft to fly across the polar ice cap from Europe to America, in 1926.",
+        "nl": "21 januari 1885: Umberto Nobile wordt geboren in Lauro (Italië). De ingenieur en ontdekkingsreiziger ontwierp en bestuurde het luchtschip Norge, dat in 1926 als eerste over de poolkap van Europa naar Amerika vloog.",
+        "es": "21 de enero de 1885: nace Umberto Nobile en Lauro (Italia). Ingeniero y explorador, diseñó y pilotó el dirigible Norge, la primera aeronave que cruzó el casquete polar de Europa a América, en 1926."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Umberto_Nobile",
+      "sourceTitle": "Wikipedia — Umberto Nobile"
+    },
+    {
+      "id": "boule_neige_bacon",
+      "refDate": "2027-01-22",
+      "rarity": "commun",
+      "icon": "❄️",
+      "names": {
+        "fr": "La boule de neige expérimentale",
+        "en": "The experimental snowball",
+        "nl": "De proefsneeuwbal",
+        "es": "La bola de nieve experimental"
+      },
+      "stories": {
+        "fr": "Cette boule de neige ne fond jamais : elle attend qu'on fasse une expérience avec elle. Mesure-la, pèse-la, note tout dans ton carnet… mais, par pitié, ne la glisse pas dans ton casse-croûte pour voir s'il se conserve mieux.",
+        "en": "This snowball never melts: it is waiting for someone to run an experiment on it. Measure it, weigh it, write everything down… but please don't stuff it into your packed lunch to see whether it keeps better.",
+        "nl": "Deze sneeuwbal smelt nooit: hij wacht tot iemand er een proef mee doet. Meet hem, weeg hem, schrijf alles op… maar stop hem alsjeblieft niet in je lunchpakket om te zien of je boterhammen dan langer goed blijven.",
+        "es": "Esta bola de nieve nunca se derrite: espera a que alguien haga un experimento con ella. Mídela, pésala, apúntalo todo… pero, por favor, no la metas en tu fiambrera para ver si el bocadillo se conserva mejor."
+      },
+      "context": {
+        "fr": "22 janvier 1561 : naissance de Francis Bacon à Londres. Philosophe et homme d'État anglais, il a défendu l'observation et l'expérience, ce qui fait de lui l'un des fondateurs de la méthode scientifique.",
+        "en": "22 January 1561: Francis Bacon is born in London. An English philosopher and statesman, he championed observation and experiment, which makes him one of the founders of the scientific method.",
+        "nl": "22 januari 1561: Francis Bacon wordt geboren in Londen. De Engelse filosoof en staatsman pleitte voor observatie en experiment en geldt daardoor als een van de grondleggers van de wetenschappelijke methode.",
+        "es": "22 de enero de 1561: nace Francis Bacon en Londres. Filósofo y estadista inglés, defendió la observación y la experimentación, lo que lo convierte en uno de los fundadores del método científico."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Francis_Bacon",
+      "sourceTitle": "Wikipedia — Francis Bacon"
+    },
+    {
+      "id": "stethoscope_blackwell",
+      "refDate": "2027-01-23",
+      "rarity": "rare",
+      "icon": "🩺",
+      "names": {
+        "fr": "Le stéthoscope de la pionnière",
+        "en": "The pioneer doctor's stethoscope",
+        "nl": "De stethoscoop van de pionierster",
+        "es": "El estetoscopio de la pionera"
+      },
+      "stories": {
+        "fr": "Pose ce stéthoscope contre une paroi : tu entends battre le cœur de la mine, boum… boum… boum. D'après lui, elle est en pleine forme, mais elle devrait se coucher plus tôt. Ordonnance : un bloc de charbon par jour.",
+        "en": "Put this stethoscope against a rock wall: you can hear the heart of the mine beating, thump… thump… thump. It says the mine is in great shape but should go to bed earlier. Prescription: one block of coal a day.",
+        "nl": "Leg deze stethoscoop tegen een rotswand: je hoort het hart van de mijn kloppen, boem… boem… boem. Volgens hem is de mijn kerngezond, maar ze moet wat vroeger gaan slapen. Voorschrift: één blok steenkool per dag.",
+        "es": "Apoya este estetoscopio en una pared de roca: oirás latir el corazón de la mina, pum… pum… pum. Según él, la mina está en plena forma, pero debería acostarse más temprano. Receta: un bloque de carbón al día."
+      },
+      "context": {
+        "fr": "23 janvier 1849 : Elizabeth Blackwell reçoit son diplôme du Geneva Medical College, dans l'État de New York. Elle devient la première femme diplômée en médecine aux États-Unis.",
+        "en": "23 January 1849: Elizabeth Blackwell graduates from Geneva Medical College, in the state of New York. She becomes the first woman to earn a medical degree in the United States.",
+        "nl": "23 januari 1849: Elizabeth Blackwell studeert af aan het Geneva Medical College, in de staat New York. Ze wordt de eerste vrouw die in de Verenigde Staten een diploma geneeskunde behaalt.",
+        "es": "23 de enero de 1849: Elizabeth Blackwell se gradúa en el Geneva Medical College, en el estado de Nueva York. Se convierte en la primera mujer que obtiene un título de medicina en Estados Unidos."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Elizabeth_Blackwell",
+      "sourceTitle": "Wikipedia — Elizabeth Blackwell"
+    },
+    {
+      "id": "bille_uranus",
+      "refDate": "2027-01-24",
+      "rarity": "legendaire",
+      "icon": "🪐",
+      "names": {
+        "fr": "La bille d'Uranus",
+        "en": "The Uranus marble",
+        "nl": "De knikker van Uranus",
+        "es": "La canica de Urano"
+      },
+      "stories": {
+        "fr": "Cette bille bleu-vert ne roule pas comme les autres : elle tourne couchée sur le côté, comme la planète qu'elle imite. Une sonde l'a photographiée en passant, puis a filé sans s'arrêter. Depuis, elle boude au fond de ta mine.",
+        "en": "This blue-green marble doesn't roll like the others: it spins lying on its side, just like the planet it imitates. A space probe took its picture in passing, then sped off without stopping. Ever since, it has been sulking deep in your mine.",
+        "nl": "Deze blauwgroene knikker rolt niet zoals de andere: hij draait op zijn zij, net als de planeet die hij nadoet. Een ruimtesonde fotografeerde hem in het voorbijgaan en vloog toen gewoon door. Sindsdien zit hij te mokken diep in jouw mijn.",
+        "es": "Esta canica azul verdosa no rueda como las demás: gira tumbada de lado, igual que el planeta al que imita. Una sonda le hizo una foto al pasar y siguió su camino sin pararse. Desde entonces está enfurruñada en el fondo de tu mina."
+      },
+      "context": {
+        "fr": "24 janvier 1986 : la sonde américaine Voyager 2 passe au plus près d'Uranus, à environ 81 500 km de ses nuages. Elle reste à ce jour le seul engin spatial à avoir visité cette planète.",
+        "en": "24 January 1986: the American probe Voyager 2 makes its closest approach to Uranus, about 81,500 km above its cloud tops. To this day, it is the only spacecraft to have visited the planet.",
+        "nl": "24 januari 1986: de Amerikaanse sonde Voyager 2 komt het dichtst bij Uranus, op zo'n 81.500 km boven de wolken. Tot vandaag is het het enige ruimtetuig dat deze planeet heeft bezocht.",
+        "es": "24 de enero de 1986: la sonda estadounidense Voyager 2 pasa lo más cerca de Urano, a unos 81 500 km de sus nubes. Hasta hoy es la única nave espacial que ha visitado este planeta."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Voyager_2",
+      "sourceTitle": "Wikipedia — Voyager 2"
+    }
+  ]
+}

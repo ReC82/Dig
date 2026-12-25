@@ -1,0 +1,18 @@
+{
+  "pack": "saison_voyages_extraordinaires_v1",
+  "preferredWeek": "2027-W06",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "📓",
+  "names": {
+    "fr": "La Saison des Voyages Extraordinaires",
+    "en": "The Extraordinary Journeys Season",
+    "nl": "Het seizoen van de buitengewone reizen",
+    "es": "La Temporada de Viajes Extraordinarios"
+  },
+  "taglines": {
+    "fr": "Du centre de la Terre au petit point bleu : météores en file, rivière cachée et pion savant pour une semaine de voyages.",
+    "en": "From the centre of the Earth to the pale blue dot: meteors in single file, a hidden river and a clever pawn for a week of journeys.",
+    "nl": "Van het middelpunt van de aarde tot het lichtblauwe stipje: meteoren op een rij, een verborgen rivier en een slimme pion voor een week vol reizen.",
+    "es": "Del centro de la Tierra al pálido punto azul: meteoros en fila, un río escondido y un peón sabio para una semana de viajes."
+  }
+}

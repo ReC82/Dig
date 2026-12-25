@@ -1,0 +1,18 @@
+{
+  "pack": "saison_esprits_vifs_v1",
+  "preferredWeek": "2027-W03",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "🧠",
+  "names": {
+    "fr": "La Saison des Esprits Vifs",
+    "en": "The Quick Wits Season",
+    "nl": "Het seizoen van de snelle denkers",
+    "es": "La Temporada de los Ingenios"
+  },
+  "taglines": {
+    "fr": "Chapeau melon, pomme, courant, dirigeable et planète couchée : cette semaine, la mine récompense les esprits vifs.",
+    "en": "A bowler hat, an apple, current, an airship and a sideways planet: this week, the mine rewards quick wits.",
+    "nl": "Een bolhoed, een appel, stroom, een luchtschip en een planeet op haar zij: deze week beloont de mijn snelle denkers.",
+    "es": "Un bombín, una manzana, corriente, un dirigible y un planeta tumbado: esta semana, la mina premia a los ingenios."
+  }
+}

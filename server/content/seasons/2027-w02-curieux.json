@@ -1,0 +1,18 @@
+{
+  "pack": "saison_curieux_v1",
+  "preferredWeek": "2027-W02",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "📖",
+  "names": {
+    "fr": "La Saison des Curieux",
+    "en": "The Curious Season",
+    "nl": "Het seizoen van de nieuwsgierigen",
+    "es": "La Temporada de los Curiosos"
+  },
+  "taglines": {
+    "fr": "Cette semaine, la mine veut tout savoir : canyon millénaire, encyclopédie géante, téléphone royal et clé de cerf-volant.",
+    "en": "This week, the mine wants to know everything: an ancient canyon, a giant encyclopedia, a royal telephone and a kite key.",
+    "nl": "Deze week wil de mijn alles weten: een eeuwenoude kloof, een reuzenencyclopedie, een koninklijke telefoon en een vliegersleutel.",
+    "es": "Esta semana la mina lo quiere saber todo: un cañón milenario, una enciclopedia gigante, un teléfono real y la llave de una cometa."
+  }
+}

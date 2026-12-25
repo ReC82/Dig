@@ -1,0 +1,18 @@
+{
+  "pack": "saison_marmotte_v1",
+  "preferredWeek": "2027-W05",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "🎩",
+  "names": {
+    "fr": "La Saison de la Marmotte",
+    "en": "The Groundhog Season",
+    "nl": "Het seizoen van de marmot",
+    "es": "La Temporada de la Marmota"
+  },
+  "taglines": {
+    "fr": "La marmotte guette son ombre, une capsule rebondit sur la Lune et un dictionnaire s'ouvre à la lettre A : la mine sort de l'hiver.",
+    "en": "The groundhog checks its shadow, a capsule bounces on the Moon and a dictionary opens at letter A: the mine comes out of winter.",
+    "nl": "De marmot zoekt zijn schaduw, een capsule stuitert op de maan en een woordenboek gaat open bij de A: de mijn komt uit de winter.",
+    "es": "La marmota busca su sombra, una cápsula rebota en la Luna y un diccionario se abre por la A: la mina sale del invierno."
+  }
+}

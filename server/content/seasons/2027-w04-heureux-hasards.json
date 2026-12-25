@@ -1,0 +1,18 @@
+{
+  "pack": "saison_heureux_hasards_v1",
+  "preferredWeek": "2027-W04",
+  "note": "Nom et accroche du thème #48 de la semaine ; la collection (7 objets) est publiée automatiquement depuis server/content/weekly-collections (décision du propriétaire du 05/12/2026).",
+  "icon": "🍀",
+  "names": {
+    "fr": "La Saison des Heureux Hasards",
+    "en": "The Happy Accidents Season",
+    "nl": "Het seizoen van het gelukkige toeval",
+    "es": "La Temporada de las Felices Casualidades"
+  },
+  "taglines": {
+    "fr": "Un diamant record, un mot inventé par hasard et une banane spatiale : creuse, la chance fait le reste.",
+    "en": "A record diamond, a word coined by chance and a space banana: keep digging, luck does the rest.",
+    "nl": "Een recorddiamant, een toevallig bedacht woord en een ruimtebanaan: blijf graven, het geluk doet de rest.",
+    "es": "Un diamante récord, una palabra inventada por casualidad y un plátano espacial: cava, que la suerte hace el resto."
+  }
+}
