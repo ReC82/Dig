@@ -46,7 +46,7 @@ test('#190 garde-fou : ce processus est reconnu comme test ; hôte local seul ad
   for (const h of ['127.0.0.1', '127.1.2.3', 'localhost', '::1', '[::1]']) assert.strictEqual(guard.isLoopbackHost(h), true, h);
   for (const h of ['smtp.one.com', '192.0.2.1', '', '127.0.0.1.example.com']) assert.strictEqual(guard.isLoopbackHost(h), false, h);
   assert.throws(() => guard.assertRealMailAllowed('smtp.one.com', { NODE_TEST_CONTEXT: 'child' }), { code: 'ETESTGUARD' });
-  assert.throws(() => guard.assertRealMailAllowed('smtp.one.com', { DIG_TEST_RUN_DIR: '/tmp/x' }), { code: 'ETESTGUARD' });
+  assert.throws(() => guard.assertRealMailAllowed('smtp.one.com', { DIG_TEST_RUN_DIR: 'dig-test-run-x' }), { code: 'ETESTGUARD' });
   assert.doesNotThrow(() => guard.assertRealMailAllowed('127.0.0.1', { NODE_TEST_CONTEXT: 'child' }));
   assert.doesNotThrow(() => guard.assertRealMailAllowed('smtp.one.com', {}));
 });

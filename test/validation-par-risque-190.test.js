@@ -90,7 +90,8 @@ test('#190 preuves : arbre du contenu réel (copie de travail) et diff limité a
   // Deux arbres qui diffèrent par du code ne sont jamais équivalents.
   const parent = execFileSync('git', ['rev-parse', 'HEAD~1^{tree}'], { cwd: ROOT, encoding: 'utf8' }).trim();
   const names = execFileSync('git', ['diff', '--name-only', parent, head], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
-  const onlyMd = names.length > 0 && names.every((n) => /\.md$/.test(n) && n !== 'CLAUDE.md');
+  // Arbres identiques (ex. HEAD = fusion sans effet d'un develop déjà contenu) : équivalents, comme ligne 89.
+  const onlyMd = names.every((n) => /\.md$/.test(n) && n !== 'CLAUDE.md');
   assert.strictEqual(proof.inertOnlyDiff(parent, head), onlyMd);
 });
 
