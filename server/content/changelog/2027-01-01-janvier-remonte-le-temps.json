@@ -1,0 +1,23 @@
+{
+  "key": "2027-01-01-janvier-remonte-le-temps",
+  "ticket": 165,
+  "kind": "feature",
+  "importance": "major",
+  "category": "event",
+  "icon": "⏳",
+  "availableAt": "2026-12-31T23:01:00Z",
+  "link": "collection",
+  "audience": "all",
+  "titles": {
+    "fr": "Janvier, la mine remonte le temps",
+    "en": "January, the mine goes back in time",
+    "nl": "Januari, de mijn gaat terug in de tijd",
+    "es": "Enero, la mina viaja en el tiempo"
+  },
+  "summaries": {
+    "fr": "Tout le mois de janvier, 31 nouveaux souvenirs historiques se cachent dans la mine, un pour chaque jour. Mine pour les trouver jusqu'au 31 janvier et ouvre leur fiche pour découvrir l'histoire de chaque objet.",
+    "en": "All through January, 31 new historical souvenirs are hidden in the mine, one for each day. Dig to find them until January 31 and open their card to discover the story behind each object.",
+    "nl": "De hele maand januari liggen er 31 nieuwe historische souvenirs verstopt in de mijn, één voor elke dag. Graaf tot 31 januari om ze te vinden en open hun kaart om het verhaal van elk voorwerp te ontdekken.",
+    "es": "Durante todo enero, 31 nuevos recuerdos históricos se esconden en la mina, uno por cada día. Excava para encontrarlos hasta el 31 de enero y abre su ficha para descubrir la historia de cada objeto."
+  }
+}
