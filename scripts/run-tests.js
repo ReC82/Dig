@@ -49,14 +49,23 @@ function removeRunDir(runDir) {
 function main(argv) {
   const runDir = fs.mkdtempSync(path.join(os.tmpdir(), RUN_PREFIX));
   const keep = process.env.DIG_TEST_KEEP_TMP === '1';
-  const files = argv.length ? argv : defaultTestFiles();
+  // #190 : les options `--…` (ex. `--test-reporter=…`) sont transmises à node --test ; le reste = fichiers.
+  const extraFlags = argv.filter((a) => a.startsWith('--'));
+  const fileArgs = argv.filter((a) => !a.startsWith('--'));
+  const files = fileArgs.length ? fileArgs : defaultTestFiles();
   const env = { ...process.env, TMPDIR: runDir, TMP: runDir, TEMP: runDir, DIG_TEST_RUN_DIR: runDir };
   // Lancé depuis un test (test #128), ne pas hériter du mode « sous-processus » de node --test.
   delete env.NODE_TEST_CONTEXT;
   // #168 : le cadeau de Noël (horloge réelle) ne doit pas créer d'œufs ni d'événements dans les serveurs des autres suites.
   if (env.DIG_HOLIDAY_GIFT === undefined) env.DIG_HOLIDAY_GIFT = '0';
 
-  const child = spawn(process.execPath, [...NODE_TEST_FLAGS, ...files], { cwd: ROOT, env, stdio: 'inherit' });
+  // #190 : groupe de processus dédié — une interruption arrête aussi les serveurs de test lancés par les
+  // fichiers (petits-enfants). Avant, un `kill` du lanceur laissait un `server/index.js` orphelin sur son port :
+  // la suite suivante interrogeait ce serveur périmé et échouait à tort (#43 SMTP, port 3243, 25/12).
+  const child = spawn(process.execPath, [...NODE_TEST_FLAGS, ...extraFlags, ...files], { cwd: ROOT, env, stdio: 'inherit', detached: process.platform !== 'win32' });
+  const killGroup = (sig) => {
+    try { process.kill(-child.pid, sig); } catch { try { child.kill(sig); } catch { /* déjà terminé */ } }
+  };
 
   let finished = false;
   const finish = (code) => {
@@ -71,13 +80,17 @@ function main(argv) {
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
     process.on(sig, () => {
       signalled = sig;
-      try { child.kill(sig); } catch { /* déjà terminé */ }
+      killGroup(sig);
       // Filet : si le processus de test ne s'arrête pas, on nettoie quand même.
-      setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* */ } finish(1); }, 10000).unref();
+      setTimeout(() => { killGroup('SIGKILL'); finish(1); }, 10000).unref();
     });
   }
   child.on('error', (e) => { process.stderr.write(`[run-tests] ${e.message}\n`); finish(1); });
-  child.on('exit', (code, sig) => finish(signalled || sig ? (code || 1) : (code ?? 1)));
+  child.on('exit', (code, sig) => {
+    // Un serveur de test resté vivant dans le groupe après la fin de node --test est un orphelin : arrêté.
+    try { process.kill(-child.pid, 'SIGTERM'); } catch { /* groupe vide : cas normal */ }
+    finish(signalled || sig ? (code || 1) : (code ?? 1));
+  });
 }
 
 module.exports = { RUN_PREFIX, removeRunDir, defaultTestFiles };

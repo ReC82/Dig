@@ -1,36 +1,78 @@
-# Intégration continue DIG! (ticket #17) : syntaxe + `npm test` sur chaque push (toutes
-# branches) et chaque Pull Request visant main ou develop. Les tests utilisent des bases et dossiers temporaires et des ports
-# 3105-3117 : aucun secret, aucune base réelle, aucun déploiement.
+# Intégration continue DIG! (#17, refonte #190 du 25/12/2026 : validation proportionnée au risque).
+#
+# 1. `plan` : profil du diff réel (scripts/ci-plan.js → scripts/test-plan.js) et preuve réutilisable :
+#    un contenu (arbre Git) déjà validé en suite COMPLÈTE verte par un run précédent (branche → develop → main)
+#    n'est pas rejoué ; le verdict cite ce run. Régression de nuit et lancement manuel : toujours complets.
+# 2. `quick` (toujours) : npm ci, syntaxe, changelog joueur (#102) et, en profil RAPIDE, les tests ciblés.
+# 3. `shard` (profils STANDARD/CRITIQUE sans preuve) : suite complète répartie en 4 jobs ISOLÉS (un runner
+#    GitHub chacun : ports 31xx, bases SQLite et fichiers temporaires réellement distincts ; aucun parallélisme
+#    dans un même runner) — répartition par durées mesurées (test/.timings.json).
+# 4. `verdict` : check unique à lire (« Verdict (PROFIL…) ») ; rouge si un job requis échoue ou manque.
+# Aucun secret, aucune base réelle, aucun déploiement. Dépôt public : minutes GitHub gratuites, hors AWS partagé.
 name: CI
 
 on:
   push:
   pull_request:
     branches: [main, develop]
+  schedule:
+    - cron: '40 2 * * *'   # régression complète de nuit sur develop (#190)
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+env:
+  # Nuit : develop (branche intégrée candidate) ; sinon le commit de l'événement.
+  CI_REF: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
 jobs:
-  test:
-    name: Tests (Node ${{ matrix.node }})
+  plan:
+    name: Plan de validation
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      matrix:
-        node: ['22']   # version de production (Node 20 est en fin de vie depuis avril 2026)
+    timeout-minutes: 5
+    outputs:
+      profile: ${{ steps.plan.outputs.profile }}
+      full: ${{ steps.plan.outputs.full }}
+      reuse_url: ${{ steps.plan.outputs.reuse_url }}
+      reuse_sha: ${{ steps.plan.outputs.reuse_sha }}
+      tests: ${{ steps.plan.outputs.tests }}
+      reason: ${{ steps.plan.outputs.reason }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ env.CI_REF }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - id: plan
+        name: Profil et preuve réutilisable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_BEFORE: ${{ github.event.before }}
+        run: |
+          node scripts/ci-plan.js | tee -a "$GITHUB_OUTPUT"
+
+  quick:
+    name: Contrôle rapide (syntaxe, changelog, tests ciblés)
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.CI_REF }}
           fetch-depth: 0     # test/deploy.test.js clone le dépôt et rejoue un déploiement git
       - uses: actions/setup-node@v5
         with:
-          node-version: ${{ matrix.node }}
+          node-version: '22'   # version de production
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Syntaxe des fichiers JavaScript
@@ -38,13 +80,88 @@ jobs:
       # Changelog joueur obligatoire (#102) : entrées valides partout ; sur une branche de ticket ou une PR,
       # un changement visible des joueurs doit ajouter une entrée (ou déclarer « Changelog-joueur: aucun »).
       - name: Changelog joueur
-        if: github.event_name == 'pull_request' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop')
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop')
         run: node scripts/check-player-changelog.js
         env:
           CHANGELOG_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
-      - name: Tests automatisés
-        run: npm test
-        timeout-minutes: 12   # 1 770 tests ≈ 8 min sur le runner GitHub (20/12, #147) ; le job reste borné à 15 min
+      - name: Tests ciblés (profil RAPIDE)
+        if: needs.plan.outputs.full != 'true' && needs.plan.outputs.reuse_url == '' && needs.plan.outputs.tests != ''
+        env:
+          TESTS: ${{ needs.plan.outputs.tests }}
+        run: node scripts/run-tests.js $TESTS
+
+  shard:
+    name: Suite complète ${{ matrix.shard }}/4
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.CI_REF }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Tests de la part ${{ matrix.shard }}/4
+        run: |
+          files=$(node scripts/test-plan.js --shard ${{ matrix.shard }}/4)
+          echo "$(echo "$files" | wc -l) fichiers de test"
+          node scripts/run-tests.js $files
+
+  verdict:
+    name: "Verdict (${{ needs.plan.outputs.profile }}${{ needs.plan.outputs.reuse_url != '' && format(' · preuve réutilisée {0}', needs.plan.outputs.reuse_sha) || '' }})"
+    needs: [plan, quick, shard]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Résultat
+        env:
+          PLAN: ${{ needs.plan.result }}
+          QUICK: ${{ needs.quick.result }}
+          SHARD: ${{ needs.shard.result }}
+          FULL: ${{ needs.plan.outputs.full }}
+          PROFILE: ${{ needs.plan.outputs.profile }}
+          REUSE: ${{ needs.plan.outputs.reuse_url }}
+          REASON: ${{ needs.plan.outputs.reason }}
+        run: |
+          {
+            echo "### Validation CI — profil ${PROFILE:-inconnu}"
+            echo "- Raison : ${REASON:-—}"
+            echo "- Plan : $PLAN · contrôle rapide : $QUICK · suite complète : $SHARD"
+            if [ -n "$REUSE" ]; then echo "- Suite complète NON rejouée : contenu identique déjà validé par $REUSE"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$PLAN" = success ] || { echo "plan en échec"; exit 1; }
+          [ "$QUICK" = success ] || { echo "contrôle rapide en échec"; exit 1; }
+          if [ "$FULL" = true ]; then [ "$SHARD" = success ] || { echo "suite complète en échec"; exit 1; }; fi
+          echo "vert"
+
+  # Régression de nuit en échec → un ticket P0 (un seul ouvert à la fois), pour isoler le commit responsable.
+  nightly-alert:
+    name: Alerte régression de nuit
+    needs: [verdict]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop
+      - name: Ticket P0 (dédoublonné)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash scripts/nightly-alert.sh
 
   # #101 (24/12/2026) : l'installateur DIGORCH tourne en root et lance ses tests en « ubuntu ». Le banc hors ligne
   # (même UID) n'avait pas vu l'échec réel du 24/12 16:04 (mktemp refusé). Ce job rejoue la préparation et la zone
@@ -56,6 +173,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.CI_REF }}
       - name: Utilisateur de test non root
         run: sudo useradd --system --no-create-home --shell /usr/sbin/nologin digtest101
       - name: Régression root → utilisateur de test (permissions réelles)

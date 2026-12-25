@@ -107,12 +107,14 @@ test('rotation planifiée sur 3 semaines : saisons contiguës, une seule active,
   // Avance minute par minute ; joue une sauvegarde chaque jour à 12:00 UTC
   const end = T0 + 21 * DAY;
   let maxLagMs = 0;
+  // #190 : requête préparée une fois (même contrôle à chaque minute, ~30 000 compilations SQL en moins).
+  const countActive = db.getDb().prepare("SELECT COUNT(*) AS n FROM seasons WHERE status='active'");
   while (Date.now() < end) {
     t.mock.timers.tick(MIN);
     const now    = Date.now();
     const active = db.getActiveSeason();
     // Invariant permanent : exactement une saison active, qui contient l'instant présent
-    assert.strictEqual(db.getDb().prepare("SELECT COUNT(*) AS n FROM seasons WHERE status='active'").get().n, 1);
+    assert.strictEqual(countActive.get().n, 1);
     if (!seasons.isWithinSeason(active, now)) {
       maxLagMs = Math.max(maxLagMs, now - cal.parseUtc(active.end_at).getTime());
     }

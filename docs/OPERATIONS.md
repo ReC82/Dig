@@ -429,7 +429,8 @@ Admin → Économie & joueurs → fiche du joueur → **🧪 Essais de test** :
 
 ```bash
 npm ci          # une fois (installe aussi les dépendances de développement)
-npm run check   # syntaxe de tous les fichiers .js suivis par git
+npm run check   # syntaxe de tous les fichiers .js suivis par git (un seul processus, #190)
+node scripts/validate.js   # tests proportionnés au risque + preuve réutilisable (#190, voir plus bas)
 npm test        # test/*.test.js, y compris les 62 contrôles historiques de server/test-season.js
 npm test -- test/x.test.js test/y.test.js   # seulement certains fichiers, même nettoyage
 ```
@@ -451,7 +452,57 @@ Les tests n'utilisent que des bases et des dossiers de sessions temporaires (`DB
 
 Ports surchargeables si l'un est occupé : variables `DIG_TEST_PORT_*` en tête de chaque fichier de `test/`.
 
-**Intégration continue** : `.github/workflows/ci.yml` (GitHub Actions, Node 22) lance `npm ci`, `npm run check` et `npm test` à chaque push et à chaque Pull Request vers `main` ou `develop`. Résultats : onglet *Actions* du dépôt. Aucun secret n'est nécessaire.
+**Intégration continue** : `.github/workflows/ci.yml` (GitHub Actions, Node 22) à chaque push, PR vers `main`/`develop`, chaque nuit et à la demande — plan → contrôle rapide → suite complète répartie → « Verdict », voir « Validation proportionnée au risque » ci-dessous. Résultats : onglet *Actions* du dépôt. Aucun secret n'est nécessaire.
+
+## Validation proportionnée au risque (ticket #190)
+
+Avant #190 (mesures des journaux DIGORCH des 24–25/12/2026, `scripts/session-timeline.js`) : chaque livraison
+lançait 3 à 6 suites complètes locales (branche, develop, release, HOME isolé ; 12 à 16 min chacune sur la
+machine partagée à 2 vCPU) et 3 runs CI identiques (branche, develop, main ; 7 à 10 min chacun) : 30 à 75 min
+de suites par session de 50 à 107 min, quelle que soit la taille du changement.
+
+```bash
+node scripts/validate.js            # plan auto (diff vs origin/develop) → tests du profil, preuve si vert
+node scripts/validate.js --plan     # profil, raisons, fichiers de test, preuve réutilisable — ne lance rien
+node scripts/validate.js --full     # suite complète imposée
+node scripts/validate.js --status   # validations en cours sur la machine : profil, n/total, écoulé, ETA
+node scripts/test-plan.js --files a.js,b.css --json    # plan d'une liste de fichiers (sans git)
+node scripts/test-proof.js list     # preuves enregistrées (arbre, profil, n verts, durée)
+node scripts/session-timeline.js ~/.local/state/dig-orch/sessions/<session>.jsonl [--now]   # où passe le temps
+```
+
+- **Profils** (`scripts/test-plan.js`, conservateur : inconnu, partagé, mélangé > 25 fichiers de code, test
+  supprimé, module utilisé par du code critique → CRITIQUE) :
+  | Profil | Fichiers | Local | CI |
+  |---|---|---|---|
+  | RAPIDE | CSS, HTML, images, `i18n.js`/locales, `server/content/*/*.json`, `CLAUDE.md` | tests qui citent les fichiers (+ i18n) | syntaxe + changelog + mêmes tests |
+  | STANDARD | `server/<module>.js` non critique, `public/js`, `public/admin/*.js`, `tools/`, `scripts/` non critiques, tests | tests impactés (require directs/inverses, mentions, n° du ticket) + socle `CORE` | suite complète répartie |
+  | CRITIQUE | auth/sessions, anti-triche/classement/saisons, monnaie/économie/boutiques/inventaire/œufs/VIP, `db.js`/`index.js`, npm, `.github/`, scripts de test/déploiement, `test/helpers` | suite complète | suite complète répartie |
+  Rapports et docs `.md` (hors `CLAUDE.md`) sont inertes : aucun test.
+- **Preuves** (`scripts/test-proof.js`, `~/.local/state/dig-tests/proofs/`) : enregistrées uniquement après
+  une exécution verte ; clé = arbre Git du contenu réel (copie de travail comprise, index temporaire), empreinte
+  de `package-lock.json`, Node majeur.mineur, plateforme, profil, HOME isolé ; 7 jours maximum. Réutilisées si
+  le contenu est identique ou ne diffère que par des `.md` inertes. Supprimer le dossier `proofs/` = tout
+  revalider (aucun autre effet).
+- **HOME isolé** systématique (aucune clé IA, comme le runner GitHub) : une seule exécution couvre l'ancien
+  « `HOME=$(mktemp -d) npm test` ». `npm test` reste disponible et inchangé (#128).
+- **Avancement** : toutes les 60 s, ligne `tests PROFIL : n/total fichiers · écoulé · ETA · fichier en cours`,
+  ETA = durées mesurées (`~/.local/state/dig-tests/timings.json`, à défaut `test/.timings.json`). Alerte au-delà
+  de 15 min (ciblé) / 30 min (complet) : vérifier `uptime`, `free -m` avant de conclure.
+- **CI** : `plan` (8 s) → `quick` (npm ci, syntaxe en un processus `scripts/check-syntax.js`, changelog #102,
+  tests ciblés en RAPIDE) ∥ `shard` 1..4 (STANDARD/CRITIQUE : un runner isolé par part, répartition par
+  durées) → `Verdict (PROFIL…)`, le check à lire. Preuve CI réutilisée : même arbre (ou `.md` seuls) déjà
+  validé par un run dont les 4 parts ont réellement tourné et réussi → parts sautées, verdict
+  « preuve réutilisée <sha> » + URL dans le résumé (cas de `main` après `develop`, de `develop` après la
+  branche, d'un commit de rapport). Nuit (02:40 UTC, develop) et lancement manuel : toujours complets, sans
+  réutilisation ; échec de nuit → `scripts/nightly-alert.sh` ouvre (ou commente) un seul ticket P0.
+- **Syntaxe** : `npm run check` = `scripts/check-syntax.js` (≈ 1 s au lieu de ≈ 25 s : un seul processus ;
+  tout fichier refusé est re-vérifié par `node --check`, verdict identique).
+- **Retour arrière** : `git revert` du commit #190 (rétablit l'ancien `ci.yml` à job unique et `npm run check`) ;
+  les sessions peuvent à tout moment utiliser `npm test` / `node scripts/validate.js --full`. Aucune donnée,
+  aucun service, aucune infrastructure touchés.
+- **Durées mesurées** : `test/.timings.json` (répartition CI) se régénère depuis
+  `~/.local/state/dig-tests/timings.json` après une suite complète locale ; un fichier inconnu prend la médiane.
 
 **Jeu de données de test** (`server/seed-test.js`) : `DB_FILE` est obligatoire et ne peut pas désigner `dig.sqlite` ; un `DB_FILE` présent seulement dans `.env` est ignoré. Le script refuse donc de tourner sur la base des joueurs.
 
