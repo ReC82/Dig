@@ -295,3 +295,146 @@ Branche `feature/168-givrelutin-noel` conservée (poussée, intégrée à develo
 3. À l'éclosion (dès le 27/12) : « Niviko », dans le bestiaire comme dans les expéditions hivernales, quelle que soit la langue.
 
 **Classement** : après lancement (événement de Noël). **Décisions demandées** : aucune.
+
+## Mise à jour du 25/12/2026 (après-midi, 2) — œuf de Noël en 2 h et incubateur événementiel
+
+**Ticket** : [#168](https://github.com/ReC82/Dig/issues/168). **État réel** : déployé en production (SHA `a7fc774`, 25/12 14:32 Bruxelles), en attente de recette.
+
+**Pourquoi** : ta recette du 25/12 à 11:53 ([commentaire](https://github.com/ReC82/Dig/issues/168#issuecomment-8065232743)). Tu as bien reçu l'œuf, donc l'attribution est validée. Tu demandais : 2 h d'incubation au lieu de 48 h, un incubateur spécial obligatoire pour les œufs d'événement, une migration sans perte des incubations déjà commencées, et le nom Niviko partout. Le nom avait déjà été livré dans `d8bdbb0` (section précédente), donc rien de plus ici.
+
+### Ce qui change pour les joueurs
+- **Niviko éclot en 2 h réelles cumulées** : temps passé au chaud et caressé. Il faut 1 charbon par heure (même tarif qu'avant) et la réserve monte à 4 charbons, assez pour 2 h plus une marge. Le charbon restant n'est pas rendu à l'éclosion, d'où une petite réserve. Le soin initial dure 24 h, donc il suffit pour les 2 h. Sans chaleur ou sans soin, l'œuf se met en pause sans rien perdre. L'éclosion reste volontaire (bouton « Faire éclore »).
+  - Ce n'est pas un mode test : c'est la durée normale de l'espèce, réglable au panel (⚙ Diglings → fiche `givrelutin` → incubation).
+  - Les autres espèces gardent leurs durées et leurs coûts.
+- **Nouveau bâtiment permanent dans Mon village : « Incubateur événementiel »** (EN Event incubator, NL Evenementbroedmachine, ES Incubadora de eventos).
+  - Emprise 2×2, une place, maximum 1, construction immédiate dès que la maison existe.
+  - Coût : **3 000 pièces, 20 pierre, 10 charbon**, sans gemme ni fragment ni ingrédient de Niviko.
+  - Visuel IA : une variante givrée de l'incubateur (dôme de verre glacé, cadre blanc, étoile dorée, ruban rouge).
+  - Point rouge « nouveau » ajouté (#164).
+  - Il reste disponible après le 31/12 et servira aux prochains cadeaux d'événement : aucun nouveau bâtiment par événement.
+- **Règle de placement, vérifiée par le serveur** :
+  - un œuf d'édition événementielle (aujourd'hui l'Édition Noël 2026) se place **seulement** dans l'Incubateur événementiel ;
+  - l'incubateur ordinaire ne les accepte plus, et l'événementiel n'accepte pas les œufs ordinaires (premier œuf, fondateur, parrainage, recette) ;
+  - les règles et les cycles de ces œufs ordinaires ne changent pas ;
+  - un refus ne consomme rien et ne modifie rien. Il donne un message clair (codes `event_incubator_required` et `ordinary_incubator_required`) et indique quel bâtiment construire.
+- **Liens côté joueur** :
+  - **Fiche de l'œuf** (Collection → Inventaire → Objets spéciaux) : « ❄️ Œuf d'événement : il se couve dans l'Incubateur événementiel du village » avec un bouton **🏗️ Construire l'incubateur**. Le bouton ouvre le village sur le catalogue, avec le bâtiment encadré et brièvement animé.
+  - **Écran de l'incubateur ordinaire** : l'œuf de Noël y est listé avec la même explication et le lien, mais sans bouton « Placer ».
+  - **Catalogue du village** : il affiche désormais les visuels IA des bâtiments (maison exclue, forge, incubateurs). Ce sont les mêmes images déjà validées, présentées en vignette au lieu du pictogramme coloré.
+- **Écran de l'incubateur événementiel** : même mécanique que l'incubateur ordinaire, avec un décor givré (dôme glacé, étoile dorée, flocons qui tombent lentement). L'animation est coupée si `prefers-reduced-motion` est actif.
+
+### Modèle serveur et migration
+- Nouvelle colonne `creature_editions.category` (`ordinary` / `event`, ajout seul, idempotent). Elle est réglable dans le panel (⚙ Diglings → Éditions → colonne « Catégorie ») pour les **futurs événements explicitement configurés**. Elle ne dépend ni d'un texte ni d'un type élémentaire.
+- Chaque incubateur a une classe, lue dans `meta.eggClass` de son entrée du catalogue du village.
+- La règle de type #163 (compatibilité configurable) s'applique toujours en plus de la règle de classe.
+- Une **décision unique au démarrage**, `issue168-event-incubator-2h-2026-12-25` (`admin_config_decisions`, jamais rejouée), fait trois choses :
+  1. elle passe l'édition Noël 2026 en `event`, seulement si sa catégorie n'avait jamais été réglée ;
+  2. elle passe la fiche de Niviko de 48 h à 2 h (réserve 4), seulement si la fiche était encore à 48 h, donc jamais par-dessus un réglage du panel ;
+  3. elle ramène à 2 h le temps requis des **incubations de Noël déjà commencées**, en conservant la progression acquise, le charbon chargé et le bâtiment. C'est l'exception de transition : le cycle se termine dans l'incubateur ordinaire. Si 2 h valides sont déjà acquises, l'œuf devient prêt à éclore, sans éclosion automatique ni rétro-temps fictif. Aucun autre cycle n'est touché.
+- **En production : 0 incubation de Noël en cours**. Le seul œuf de Noël attribué au moment du déploiement était encore stocké. Journal : `{"edition":"event","species":{"durationHours":2,"reserveMax":4},"cycles":{"found":0,"shortened":0,"readyNow":0}}`.
+- Aucune date de distribution changée, aucun nouvel œuf attribué, aucun effet sur les deux expéditions hivernales.
+
+### Fichiers
+- `server/creatures.js` : catégorie d'édition, `eggClass`, `incubatorTypeFor`, contrôle de placement, vue joueur (`eggClass`, `fits`, `incubatorTypes`), décision et paramètres de Niviko.
+- `server/village.js` : entrée `incubateur_evenement` du catalogue.
+- `server/discovery.js` et `public/js/discover.js` : point « nouveau ».
+- `public/js/creatures.js` : fiche de l'œuf, écran de l'incubateur, textes FR/EN/NL/ES.
+- `public/js/village.js` : `openCatalog`, vignettes du catalogue.
+- `public/js/villageAssets.js` et `public/assets/village/v1/incubator-event-1-{256,768}.webp` : visuel du bâtiment.
+- CSS `creatures.css` et `village.css`.
+- Panel (`creatures-admin.js`, `index.html`) : colonne Catégorie.
+- `tools/village/generate-asset.js` : prompt `incubator-event-1`.
+- Changelog `server/content/changelog/2026-12-25-incubateur-evenementiel.json`.
+- Tests : `test/event-incubator-168.test.js` (nouveau), `test/holiday-egg-168.test.js` (adapté) et `test/e2e/event-incubator-168.e2e.js` (nouveau).
+
+### Faisabilité pour un joueur récent (vérifiée)
+- Le bâtiment lui-même est bon marché, mais **le village impose déjà une extension avant tout second bâtiment**. La parcelle d'origine fait 4×4 et la maison 4×4 l'occupe entièrement.
+- Un joueur qui part de zéro doit donc payer : terrain (5 000 pièces + matériaux), maison (8 000 + 60 pierre, 30 granite, 15 fer), **1re extension (50 000 pièces + matériaux)**, puis l'incubateur événementiel (3 000 + 20 pierre + 10 charbon). Cela fait **environ 66 000 pièces au total**.
+- Une extension 4×4 peut accueillir l'incubateur 2×2. En revanche, elle ne peut pas accueillir à la fois l'incubateur ordinaire 3×3 et l'événementiel 2×2 : il faut alors une 2e extension, ou déplacer un bâtiment.
+- Ton village a une place libre en 2×2 (vérifié sur les données réelles, emplacement (14, 8)), et aucune construction existante n'est modifiée.
+- Voir la décision demandée n° 1 ci-dessous.
+
+### Tests
+- **Tests locaux** :
+  - `npm test` **1927/1927** sur la branche (HOME temporaire, sans clé IA) et **1927/1927** sur la release `a7fc774`.
+  - `test/event-incubator-168.test.js` (10 tests) couvre : la migration des cycles commencés (30 min conservées, 3 h → prêt sans éclosion automatique, charbon et bâtiment conservés, Mousselin intact, décision jamais rejouée) ; le refus d'un nouvel œuf de Noël dans l'ordinaire, sans rien consommer ; le catalogue ; la construction (maison obligatoire, coût débité une fois, rejeu idempotent, maximum 1) ; le refus d'un œuf ordinaire dans l'événementiel ; **119 min 59 s → pas prêt, 120 min → prêt** ; la pause chaleur et la pause soin sans perte ; la réserve de 4 ; l'éclosion volontaire et des numéros publics distincts ; la vue joueur avec l'espèce toujours secrète ; la catégorie réglable ; œuf et incubateur conservés après le 31/12.
+  - `holiday-egg-168` (14/14) est adapté : incubateur événementiel et 2 h.
+- **e2e Chromium**, sur un serveur de test (port 3101, base neuve, arrêté ensuite) : **45/45** après correction d'une expression régulière du script (espace fine dans « 3 000 »).
+  - Parcours : inscription → œuf de Noël ; fiche avec explication et bouton ; catalogue avec le bâtiment mis en avant et le visuel chargé ; incubateur ordinaire qui explique sans permettre de placer ; construction ; carte du village avec le visuel ; écran givré avec « 2 h » ; réserve de 4 ; prêt, puis « Voici Niviko ! ».
+  - Langues EN/NL/ES vérifiées, aucun débordement en 320/390/1280, aucune erreur JavaScript.
+- **Copie de la base de prod** : empreintes identiques avant et après le démarrage (`users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`), décision appliquée, 0 cycle à migrer.
+
+### CI GitHub Actions
+- develop `a7fc774` : **success** ([run 51792802518](https://github.com/ReC82/Dig/actions/runs/51792802518)).
+- main `a7fc774` : en cours au moment de ce rapport ([run 51792843921](https://github.com/ReC82/Dig/actions/runs/51792843921)), même arbre que develop ; conclusion dans le commentaire du ticket.
+
+### Déploiement
+- **SHA déployé** : `a7fc774` (d8bdbb0 → a7fc774), le 25/12 à 14:32 Bruxelles.
+- **Sauvegarde vérifiée** : `dig-20261225-143159-pre-deploy-a7fc774.sqlite`.
+- **Contrôles** :
+  - `/api/version` = `1.0.0+a7fc774` sur les 2 domaines (200) ;
+  - `quick_check` ok ;
+  - empreintes joueurs identiques à la sauvegarde pré-déploiement ;
+  - visuel `incubator-event-1-256.webp` servi (200) ;
+  - décision journalisée au démarrage.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep d8bdbb0`, puis `sudo systemctl restart dig`. La colonne ajoutée et le bâtiment au catalogue resteraient en base sans effet. La fiche de Niviko resterait à 2 h, mais tu peux la remettre au panel si besoin.
+
+### Données joueurs
+- Aucun compte, aucune progression, aucune monnaie ni aucun classement modifié.
+- Aucun œuf touché.
+- Seuls changent la fiche de l'espèce (paramètres d'incubation), la catégorie de l'édition et le catalogue du village (une entrée ajoutée).
+
+### API IA
+- 1 appel image (`gpt-image-2.5-sunburst`, édition à partir de `incubator-1`, qualité haute, fond transparent) : **0,0819 USD estimés**.
+- Le résultat a été accepté au premier essai. Contrôles faits : transparence (même profil alpha que l'incubateur existant), cadrage, style, rendu réel 2×2 sur la carte et en vignette.
+- Journal du lot village : 0,7138 USD. Mois de décembre : 15,35 USD estimés, aucun refus `insufficient_quota`.
+
+### Recette UX (U1–U14)
+- **Tenu** :
+  - essentiel visible sans défilement en 320/390/PC (fiche de l'œuf, catalogue, incubateur) ;
+  - textes courts, règles derrière ⓘ ;
+  - bouton d'action explicite ;
+  - cohérence graphique du village (visuel IA de la même famille) ;
+  - contraste ;
+  - U13 : visuel IA propre du nouveau bâtiment, sans emoji comme rendu final sur la carte ;
+  - U14 : décor givré animé dans l'incubateur et mise en avant animée du catalogue, tous deux coupés avec `prefers-reduced-motion`, sans toast superflu.
+- **Placeholders restants** : aucun.
+- **Limite** : dans le catalogue, la description de l'incubateur ordinaire reste longue (texte existant, inchangé).
+
+### Changelog joueur
+- Nouvelle entrée `2026-12-25-incubateur-evenementiel` (feature, major, public `registered`, lien `village`, vignette = visuel du bâtiment).
+- Elle ne nomme pas le Digling : le secret est maintenu.
+
+### Bientôt et drapeaux
+- **Bientôt** : rien. La fonctionnalité est livrée active et n'avait pas d'annonce.
+- **Drapeaux** : aucun changé. `beta-flags-audit` : 21 lignes, 1 restreinte (lody seul, déjà documentée), 0 à examiner.
+
+### Choix techniques faits seul
+- **Emprise 2×2 et coût 3 000 + 20 pierre + 10 charbon** : modeste, uniquement des matériaux de surface.
+- **Réserve de 4 charbons** : évite de gaspiller du charbon, puisque le reste n'est pas rendu à l'éclosion.
+- **Catégorie portée par l'édition** et classe portée par le catalogue du village : ce sont des réglages serveur et panel.
+- **Exception de transition** sans déplacement d'œuf : le cycle commencé se termine là où il est.
+- **Vignettes IA dans le catalogue** pour tous les bâtiments qui en ont une, par cohérence.
+
+Tous ces barèmes sont réglables au panel : 🏡 Village → catalogue pour le bâtiment, ⚙ Diglings pour la fiche de l'espèce et la catégorie des éditions.
+
+### Test à faire par le propriétaire
+1. **Collection → Inventaire → Objets spéciaux** : l'œuf de Noël indique qu'il se couve dans l'Incubateur événementiel. Le bouton **Construire l'incubateur** (ou **Ouvrir le village** s'il est déjà construit) ouvre le catalogue, avec le bâtiment encadré.
+2. **Construire l'Incubateur événementiel** (3 000 pièces, 20 pierre, 10 charbon) sur une case 2×2 libre, par exemple au-dessus de ta maison. Le visuel givré apparaît sur la carte.
+3. **Toucher le bâtiment** : l'œuf de Noël est proposé avec « Éclosion en 2 h ». Le placer, puis **Remplir** (4 charbons) et caresser. L'écran affiche « Éclosion dans ≈ 2 h ».
+4. **Contrôle croisé** : dans ton incubateur ordinaire, l'œuf de Noël est expliqué mais ne peut pas y être placé.
+5. **Après 2 h** : bouton **Faire éclore**, puis « Voici Niviko ! ». Ensuite, expédition hivernale depuis la fiche de Niviko (onglet Diglings).
+
+### Décisions demandées
+1. **Accessibilité pour un joueur récent** : pour placer un 2e bâtiment, il faut une extension à 50 000 pièces, soit environ 66 000 pièces au total. Options :
+   - (a) garder tel quel ;
+   - (b) rendre la 1re extension moins chère ;
+   - (c) passer l'incubateur événementiel en 1×1 pour qu'il tienne aussi à côté d'un incubateur 3×3 dans la même extension. Cela ne change rien pour un joueur sans extension.
+
+   **Recommandation : (a) pour Noël**, car le cadeau reste conservable après le 31/12, puis (b) si les retours montrent un blocage. Le barème des extensions a été validé par toi (#136), je n'y ai pas touché.
+
+### Restant à réaliser
+- Recette d'incubation, d'éclosion et d'exploration hivernale par le propriétaire.
+- La décision n° 1 ci-dessus.
+
+**Classement** : après lancement (événement de Noël).
