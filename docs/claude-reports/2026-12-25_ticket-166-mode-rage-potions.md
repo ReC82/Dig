@@ -1,0 +1,187 @@
+# Ticket #166 — Mode Rage manuel + potions Rage I/II/III et récompenses rétroactives de profondeur
+
+Lien : https://github.com/ReC82/Dig/issues/166 · Branche `feature/166-rage` · Rapport du 25/12/2026 (session DIGORCH).
+
+## 1. État réel
+
+**Déployé en production (SHA ffdd5c3) — activé pour la recette du propriétaire (compte lody), en attente de recette ; ouverture publique après décision sur le barème**
+
+Classement : **Après lancement** (fonction de confort/progression, pas un prérequis du MVP public).
+
+## 2. Résultat — ce que le joueur voit (compte de recette)
+
+Écran **Dig**, sous les PV du bloc, une ligne compacte : emblème (pioche enflammée IA) · fine jauge orange · « Rage 42 % »
+· bouton 🧪 potions (stock) · ⓘ (aide repliée, une phrase).
+
+- **Jauge** : chaque coup manuel **à pleine charge qui consomme une charge normale** remplit la jauge (pas les coups
+  émoussés, ni les coups gratuits de la pioche économe, ni les coups bridés/suspects, ni Auto-Dig/bombes/clics HUD, ni
+  pendant une Rage). Seuil 500 frappes, plafonnée à 100 %, persistante (compte, appareils, saisons), jamais dépensée
+  seule.
+- **« Activer la rage »** (visible seulement jauge pleine) : Rage de **30 s** mesurée par le serveur (minuterie
+  « RAGE 29 s » + rappel « Maintiens 3 s sur le bloc · Rage naturelle : chaque bloc compte au classement »).
+- **Pendant la Rage** : **maintenir 3 s** sur le bloc (coffres compris) → fissures incandescentes qui grandissent sur le
+  bloc, halo orange, puis éclat + éclats de roche + animation normale de casse ; bloc suivant. Un toucher court reste un
+  coup normal. Relâcher avant 3 s, glisser hors du bloc, changer de bloc (Auto-Dig), passer en arrière-plan, changer
+  d'appareil ou l'expiration annulent sans rien détruire. Le bloc détruit donne **les récompenses normales du moteur**
+  (pièces, matériau, +1 m ; coffre ouvert **une seule fois** avec le tirage déterministe du bloc).
+- **Potions** (🧪 → sélecteur) : Rage I 45 s, II 60 s, III 90 s ; « Boire » lance la même Rage **sans vider la jauge** ;
+  impossible pendant une Rage active (rien consommé). Icônes IA distinctes (fiole ronde orange / poire rouge cuivrée /
+  fiole ornée or-rouge).
+- **Paliers de profondeur** : 1 potion I à **100 m**, II à **250 m**, III à **500 m**, **rétroactifs**, une seule fois par
+  palier et par compte ; notification « Palier 500 m atteint : Potion de Rage III reçue ! ».
+
+## 3. Changements (fichiers)
+
+- `server/rage.js` (nouveau) : tables en ajout seul (`rage_settings`, `rage_state`, `rage_sessions`, `rage_holds`,
+  `rage_breaks`, `potion_stock`, `potion_ledger`, `rage_milestones`, `rage_audit`, déclencheurs anti-modification),
+  jauge (`onSave`), activation, maintien serveur (`holdStart`/`breakBlock`), crédits anti-bot (`depthCredit`) et
+  classement (`rankCredit`), paliers (`grantMilestones`), réglages, vue admin, outil de recette, décision propriétaire.
+- `server/rageRoutes.js` (nouveau) : `GET /api/rage`, `POST /api/rage/{activate,hold,hold-cancel,break,seen}`,
+  `GET|PUT /api/admin/rage`, `POST /api/admin/rage/grant`.
+- `server/seasons.js` : `validateDepth` ajoute le mètre + PV de chaque destruction Rage (comme les bombes) ;
+  `processAntiCheat` accepte **un bloc manuel sans clic par destruction Rage classée**, consommé une fois.
+- `server/index.js` (branchement, sauvegarde → `rage` dans la réponse), `server/previews.js` (drapeau `rage`),
+  `server/news.js` (annonce Bientôt `mode-rage`), `scripts/beta-flags-audit.js` (exception documentée).
+- Client : `public/js/rage.js` (nouveau), `public/js/main.js`, `public/js/save.js`, `public/js/gameState.js`
+  (`stats.rageHits`), `public/index.html`, `public/css/style.css` ; `public/assets/rage/*.webp` (4 icônes IA).
+- Admin : 🛒 Matériaux, runes & bombes → **🔥 Rage & potions** (`public/admin/rage-admin.js`) : barème réglable, état du
+  drapeau, surveillance (activations, destructions classées/non classées, paliers), journal, outil de recette
+  (donner des potions / remplir une jauge, journalisé). `docs/admin-navigation.md`.
+- Outil : `tools/icons/generate.js --materials <fichier>` (fiches hors catalogue de blocs) ; briefs et provenance dans
+  `art/rage/`.
+- Tests : `test/rage-166.test.js` (10 tests), `test/e2e/rage-166.e2e.js` (36 contrôles Chromium), mises à jour
+  `test/admin-domains-162.test.js`.
+
+## 4. SHA, procédure de test
+
+- SHA sur `develop` : `ffdd5c3` (merge de `066c877`) · branche `feature/166-rage`.
+- `npm test` ; `node --test test/rage-166.test.js` ; parcours réel :
+  `NODE_ENV=test DB_FILE=test-166.sqlite PORT=3101 ADMIN_SECRET=… node server/index.js` puis
+  `DIG_E2E_BASE=http://127.0.0.1:3101 DIG_E2E_ADMIN=… DIG_E2E_SHOTS=$D NODE_PATH=<playwright-core> node test/e2e/rage-166.e2e.js`.
+
+## 5. Vérifications
+
+- Unitaires (base temporaire) : accès off/privé/public/invité ; jauge sans rétro-crédit, bornée par
+  max_effective_cps × temps réel, plafond, rebase, aucune recharge en Rage ; activation (jauge pleine, idempotence,
+  refus si une Rage est active **sans consommer la potion**, autre appareil refusé) ; maintien **3 s complet accepté,
+  2,9 s refusé**, rejeu idempotent, bloc déjà détruit (Rage ou bombe) refusé, relâchement obligatoire entre deux blocs,
+  bloc changé pendant le maintien, fin après expiration refusée, coffre accepté, bloc festif refusé, duel PvP refusé ;
+  potions (stock, durée par niveau, jauge intacte, non classées) ; paliers 0/1/2/3, une seule fois, fermé → rien puis
+  attribution à l'ouverture sans doublon ; classement : `processAntiCheat` refuse un bloc sans clic sans Rage, accepte
+  **exactement un** bloc par destruction Rage naturelle, jamais deux ; crédit anti-bot mètre + PV une fois ; réglages
+  bornés et journalisés ; outil de recette.
+- Chromium réel 320×640 / 390×844 (tactile CDP) / PC 1280×900 (souris) : 36/36 OK (jauge prête, activation 30 s,
+  fissures pendant le maintien, maintien 2 s → rien, maintien 3 s → un bloc + un bloc manuel, toucher court = coup
+  normal, potion grisée pendant la Rage et conservée, aucun débordement, aucune erreur console).
+- `npm test` complet : 1 899/1 899 sur la branche (sans fichier de clé IA, `HOME=$(mktemp -d)`) et sur le SHA de release
+  `ffdd5c3` ; GitHub Actions `develop` ffdd5c3 : **success** (https://github.com/ReC82/Dig/actions/runs/51698457205).
+- Copie de la base de production : démarrage `NODE_ENV=production` sur la copie, `/health` + `/api/version` OK, décision
+  appliquée une fois (`rage` → privé `lody`), empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`,
+  `player_click_tracking` identiques, `quick_check` ok ; sur la copie, lody (profondeur prouvée 737 m) reçoit I+II+III une
+  seule fois, un autre compte rien. Copie supprimée.
+- Impact données joueurs : **tables ajoutées seulement**, aucune colonne/table existante modifiée, aucune sauvegarde
+  réécrite. Le compteur `stats.rageHits` est un nouveau champ de la sauvegarde (absent = 0).
+
+## 6. Déploiement
+
+- **Déployé** : `ffdd5c3` (avance rapide de `main` ee27b87 → ffdd5c3, `scripts/deploy.sh` de la release).
+- Sauvegarde pré-déploiement vérifiée : `~/backups/dig/dig-20261225-021829-pre-deploy-ffdd5c3.sqlite`.
+- Après déploiement : https://dig.lodygames.com et https://dig.lodylands.com → 200, `/api/version` = `1.0.0+ffdd5c3` ;
+  journal sans erreur ; `quick_check` ok ; empreintes joueurs identiques à la sauvegarde ; décisions
+  `issue166-rage-owner-recette-2026-12-24` (drapeau `rage` : off → **privé [lody]**) et `issue166-soon-mode-rage-2026-12-25`
+  (annonce Bientôt « Le mode Rage » publiée) appliquées une fois ; `/api/rage` → 401 sans session, `js/rage.js` et les
+  icônes → 200.
+- Drapeaux (`beta-flags-audit.js`) : avant 18 lignes, `rage` absent ; après 19 lignes, `rage` privé « lody seul » avec
+  exception documentée, 0 à examiner.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep ee27b87` + `sudo systemctl restart dig` (aucune migration à
+  défaire : tables ajoutées seulement) ; ou simplement drapeau `rage` → OFF dans 🧪 Avant-premières (stocks et jauges
+  conservés).
+
+### Recette du propriétaire (compte lody)
+
+1. Ouvre Dig (onglet ⛏). Sous les PV du bloc : la ligne Rage. Si tu es descendu à 500 m ou plus (profondeur retenue par
+   le serveur), trois notifications « Palier … m atteint : Potion de Rage I/II/III reçue ! » apparaissent et le bouton 🧪
+   affiche 3. Attendu : une seule fois, même après F5 ou sur un autre appareil.
+2. Mine à la main : la jauge monte (environ 500 coups à pleine charge). Pour tester vite : panel → 🛒 Matériaux, runes &
+   bombes → 🔥 Rage & potions → « Outil de recette » → compte `lody`, cocher « Remplir la jauge » (journalisé).
+3. « Activer la rage » → « RAGE 30 s ». Maintiens le doigt **3 s** sur le bloc : fissures incandescentes puis le bloc
+   éclate ; récompense normale ; le bloc suivant arrive. Relâche avant 3 s : rien ne se passe. Essaie aussi sur un coffre.
+4. Pendant la Rage, ouvre 🧪 : « Boire » est grisé. Après la fin, bois une Rage II : « RAGE 60 s », la jauge ne bouge pas,
+   le rappel indique « blocs hors classement ».
+5. Classement de la saison : +1 bloc manuel par bloc détruit pendant la Rage naturelle (pas pendant une potion).
+
+## 7. Choix techniques faits seul (barèmes réversibles, panel 🔥 Rage & potions)
+
+- **Barème de recette** (valeurs du ticket) : seuil 500 frappes, Rage naturelle 30 s, maintien 3 000 ms, potions
+  45/60/90 s, paliers 100/250/500 m, extension VIP 45 s **non branchée** (`vipEnabled` = non : aucun VIP réel n'existe ;
+  si activée, elle ne joue que pour un droit VIP **réel**, jamais de TEST, et la portion > 30 s n'est jamais classée),
+  potions non classées (`potionsRanked` = non). Tout est réglable dans le panel, journalisé.
+- **Drapeau `rage` en mode privé `lody`** (décision appliquée une fois au démarrage `issue166-rage-owner-recette-2026-12-24`) :
+  le ticket demande explicitement une recette du propriétaire sur son compte puis une validation ciblée du barème avant
+  l'ouverture publique ; c'est une exception documentée à la règle #139 (« plus d'avant-première lody seul »), inscrite
+  dans `EXCEPTIONS` de `beta-flags-audit.js`. En privé/pilote la Rage est **réelle** pour les comptes listés (comme les
+  échanges #93) — pas de bac à sable : potions et paliers attribués au vrai compte, sans doublon lors du passage public.
+- **Jauge** : compteur client cumulatif `stats.rageHits` (coups `strike.full && !strike.saved`, non suspects, hors Rage),
+  le serveur n'accepte que l'écart, borné par `max_effective_cps` × temps réel (fenêtre ≤ 120 s) ; premier passage = référence
+  sans rétro-crédit ; l'excédent est perdu (anti-farm). Pioche émoussée (#71/#145) : coups à 1 dégât **non comptés** ;
+  pioche économe : coups gratuits **non comptés** ; règle de la pioche inchangée.
+- **Maintien horodaté par le serveur** (`/hold` puis `/break` ≥ 3 000 − 80 ms de gigue) : 2,9 s est refusé ; le client
+  envoie la sauvegarde avant le maintien (bloc vérifié comme pour les bombes) ; fin client ≥ 3 s après l'accusé serveur
+  (le maintien réel fait donc 3 s + la latence d'envoi, ~0,1–0,3 s).
+- **Classement** : pas de clic artificiel — `processAntiCheat` reçoit une allocation « bloc sans clic » égale au nombre de
+  destructions Rage naturelles classées enregistrées par le serveur, consommée une seule fois. Les destructions Rage ne
+  sont **jamais** « finies à la main » (`handFinalBlocks`) : premier œuf, édition fondatrice et œufs (#135/#153/#163)
+  exclus. Les blocs festifs (#103) sont refusés.
+- **Interactions** : bombe et Rage sur le même bloc impossibles (index serveur) ; Auto-Dig qui détruit le bloc pendant le
+  maintien → maintien annulé ; rune active (#144) → le bloc transformé est compté une fois comme pour une casse normale ;
+  aucune charge de pioche consommée par la destruction Rage ; inventaire via `minedByType` comme une casse normale ;
+  coffres : tirage déterministe du bloc, jamais de second tirage ; anti-bot : mètre + PV crédités une fois (seaux #9,
+  budgets #25/#77), duel PvP et vérification anti-bot bloquent la Rage.
+- **Rendu** : calque enfant `.rage-crack` (SVG de fissures orangées, halo croissant) pour ne pas perturber
+  l'enchaînement `anim-break` du bloc ; éclat 0,5 s ; emblème qui pulse pendant la Rage ; `prefers-reduced-motion` :
+  aucune mise à l'échelle/pulsation. Pas de pop-up « BOUM » par bloc (seuls « Rage activée » et « Rage terminée »).
+
+### Simulation et impact (pour la décision d'ouverture publique)
+
+- 30 s de Rage = **au plus 10 blocs** (3 s chacun), **7–8 en pratique** (relâcher/re-poser, envoi de la sauvegarde,
+  animation de casse ~0,4 s). Potions : I ≤ 15, II ≤ 20, III ≤ 30 blocs.
+- Remplir la jauge = 500 coups à pleine charge ≈ 60–100 s de minage actif à 5–8 coups/s ; avec la pioche à charges
+  (réserve 5 000), cela consomme 10 % de la réserve.
+- Gain par cycle : un bloc qui demande H coups à la main prend H/6 s. Profondeur basse (H ≈ 5–20) : la Rage n'accélère
+  presque pas (3 s par bloc ≥ temps normal). Grande profondeur (H ≈ 100+, ≥ 15 s par bloc) : 8 blocs en 30 s au lieu de
+  ~2 → la Rage aide surtout les joueurs profonds. Classement : 500 coups donnent normalement 500/H blocs ; la Rage
+  ajoute ~8 blocs classés par cycle (≈ +80 % pour H = 50, ≈ +160 % pour H = 100).
+- Économie : récompenses normales par bloc (pièces/matériaux/coffres) ; pas de pièces créées hors moteur.
+- **Réglage prudent proposé pour l'ouverture publique** : garder 500 frappes / 30 s / 3 s, potions non classées, et
+  surveiller 1 semaine (panel : destructions classées par joueur) ; si l'écart de classement est trop fort, passer le
+  seuil à 750.
+
+### API IA
+
+4 appels image (une image par appel, aucun nouvel essai) `gpt-image-2.5-sunburst`, référence DA pierre :
+Potion I, II, III et emblème Rage — 4 × 0,0819 = **0,33 USD** estimés (provenance `art/rage/*/generation.json`).
+`node tools/icons/ai-usage.js` après la session : « 2026-12 : 14.59 USD estimés — aucun garde-fou mensuel local · aucun
+refus insufficient_quota en cours » (14.26 USD avant).
+
+### Recette UX (U1–U14)
+
+- Tenus : ligne Rage d'une hauteur (≈ 30 px) sans masquer bloc, PV, charges ni « Doubler » à 320/390/PC ; aide derrière ⓘ ;
+  cibles ≥ 30 px (bouton Activer ≈ 44 px de large) ; contraste orange sur fond sombre ; 4 langues (FR/EN/NL/ES) ; icônes IA
+  propres pour les 3 potions et l'emblème (U13) ; animation contextuelle courte sur le bloc, sans pop-up par bloc,
+  `prefers-reduced-motion` respecté (U14) ; aucune erreur console ; aucun débordement horizontal.
+- Limites : à 320 px, le sélecteur de potions ouvert pousse la ligne des charges sous le bouton (fermé par défaut) ; la
+  minuterie se rafraîchit 4×/s pendant la Rage (léger, mais pas de mode basse consommation dédié).
+
+## 8. Décisions demandées au propriétaire
+
+1. **Classement des potions et de l'extension VIP** : (a) hors classement (réglage actuel) ou (b) classées. Les potions
+   viennent aujourd'hui des mêmes paliers pour tous, mais une future vente/fabrication créerait un avantage acheté.
+   Recommandation : **(a)** ; l'extension VIP reste hors classement dans tous les cas.
+2. **Ouverture publique** après ta recette : garder le barème 500 frappes / 30 s / 3 s / 45-60-90 s / 100-250-500 m ?
+   Recommandation : oui, puis réévaluer après une semaine. L'ouverture = drapeau `rage` → public (GO + note) dans
+   🧪 Avant-premières ; la nouveauté du changelog (`replacesSoon: "mode-rage"`) sera ajoutée à ce moment.
+
+## 9. Reste à faire
+
+- Après GO : passage public + entrée de changelog joueur (`replacesSoon: "mode-rage"`) + point « nouveau » si pertinent.
+- Hors périmètre (registre #161) : atelier des potions, ingrédients, autres effets, VIP commercial.
