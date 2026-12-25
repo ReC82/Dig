@@ -64,15 +64,15 @@ const DEFAULT_ZONES = [
 ];
 
 /**
- * #168 — ressources EXCLUSIVES du Givrelutin (GO du propriétaire du 25/12/2026) : inventaire permanent, aucune recette, aucune
+ * #168 — ressources EXCLUSIVES de Niviko (GO du propriétaire du 25/12/2026) : inventaire permanent, aucune recette, aucune
  * vente/achat/échange ni conversion (elles ne sont PAS des matériaux de minage : `monuments.materials()` les ignore, donc ni
  * revente #134, ni runes, ni bombes, ni monuments) ; seules les expéditions « givre » les produisent.
  */
 const HOLIDAY_RESOURCES = [
   { id: 'glace_antique', icon: '🧊', rarity: 'epique', color: '#6fc6ee', category: 'creature', image: '/assets/creatures/resources/v1/glace_antique-128.webp',
     names: N('Glace antique', 'Ancient ice', 'Oeroud ijs', 'Hielo antiguo'),
-    descriptions: N('Fragment translucide de glace millénaire aux reflets bleus, rapporté par le Givrelutin.', 'A translucent shard of millennia-old ice with blue glints, brought back by Frostkin.',
-      'Doorschijnend scherf van duizenden jaren oud ijs met blauwe glans, meegebracht door Givrelutin.', 'Fragmento translúcido de hielo milenario con reflejos azules, traído por Escarchín.') },
+    descriptions: N('Fragment translucide de glace millénaire aux reflets bleus, rapporté par Niviko.', 'A translucent shard of millennia-old ice with blue glints, brought back by Niviko.',
+      'Doorschijnend scherf van duizenden jaren oud ijs met blauwe glans, meegebracht door Niviko.', 'Fragmento translúcido de hielo milenario con reflejos azules, traído por Niviko.') },
   { id: 'eclat_etoile_noel', icon: '🌟', rarity: 'epique', color: '#f2c14e', category: 'creature', image: '/assets/creatures/resources/v1/eclat_etoile_noel-128.webp',
     names: N('Éclat d\'étoile de Noël', 'Christmas star shard', 'Kerstster-scherf', 'Esquirla de estrella de Navidad'),
     descriptions: N('Pierre cristalline dorée aux reflets irisés, tombée d\'une étoile la nuit de Noël.', 'A golden crystalline stone with iridescent glints, fallen from a star on Christmas night.',
@@ -80,7 +80,7 @@ const HOLIDAY_RESOURCES = [
 ];
 const HOLIDAY_IDS = new Set(HOLIDAY_RESOURCES.map(r => r.id));
 
-/** Destinations hivernales du Givrelutin : 1 unité de la ressource choisie par sortie réussie (barème prudent #168). */
+/** Destinations hivernales de Niviko : 1 unité de la ressource choisie par sortie réussie (barème prudent #168). */
 const GIVRE_ZONES = [
   { id: 'grotte_givre', status: 'active', order: 1, icon: '🧊', image: '/assets/creatures/zones/v1/grotte_givre-640.webp', thumb: '/assets/creatures/zones/v1/grotte_givre-320.webp',
     names: N('Grotte du givre', 'Frost cave', 'Rijpgrot', 'Cueva de escarcha'),
@@ -102,7 +102,7 @@ const DEFAULT_SETTINGS = {
   test: { enabled: false, durationMinutes: 30, staminaCost: 30, staminaRegenPerHour: 60 },
   normal: { durationMinutes: 240, staminaCost: 40, staminaRegenPerHour: 10 },
   zones: DEFAULT_ZONES,
-  // #168 — expéditions hivernales EXCLUSIVES du Givrelutin éclos (périmètre distinct : ni zones normales, ni autres espèces, ni
+  // #168 — expéditions hivernales EXCLUSIVES de Niviko éclos (périmètre distinct : ni zones normales, ni autres espèces, ni
   // recette #158). Barème prudent proposé par le propriétaire : 15 min, 1 unité, 2 sorties par compte et par jour de Bruxelles
   // (toutes destinations), une seule à la fois ; ⚡30 sur 100, +30/h au repos (≈ 1 h), absence sans pénalité. `enabled` =
   // interrupteur d'urgence (OFF : plus de départ ; un butin déjà en route reste récupérable, rien n'est retiré).
@@ -212,7 +212,7 @@ function _checkZones(list, old) {
     const rw = rewards.map(r => {
       const item = String(r?.item ?? '');
       if (!_knownItem(item) || items.has(item)) throw new ExploreError(400, `Zone ${id} : matériau inconnu ou en double (${item}).`, 'bad_material');
-      if (HOLIDAY_IDS.has(item)) throw new ExploreError(400, `Zone ${id} : ${item} est exclusif aux expéditions du Givrelutin.`, 'exclusive_item');   // #168
+      if (HOLIDAY_IDS.has(item)) throw new ExploreError(400, `Zone ${id} : ${item} est exclusif aux expéditions de Niviko.`, 'exclusive_item');   // #168
       items.add(item);
       const min = Number(r.min), max = Number(r.max);
       // Quantités MODESTES (ticket) : 0 à 50 par exploration, jamais de pièces / gemmes / œufs (seuls des matériaux sont acceptés)
@@ -242,7 +242,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     obj[k] = v;
   };
   const grp = (v, label) => { if (v !== undefined && (!v || typeof v !== 'object' || Array.isArray(v))) throw new ExploreError(400, `${label} : réglages invalides.`, 'bad_setting'); return v; };
-  const t = grp(input.test, 'Recette'), n = grp(input.normal, 'Barème normal'), gv = grp(input.givre, 'Expéditions du Givrelutin');
+  const t = grp(input.test, 'Recette'), n = grp(input.normal, 'Barème normal'), gv = grp(input.givre, 'Expéditions de Niviko');
   if (t) {
     num(next.test, 'durationMinutes', t, 1, 24 * 60);
     num(next.test, 'staminaCost', t, 0, 1000);
@@ -254,7 +254,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     num(next.normal, 'staminaCost', n, 0, 1000);
     num(next.normal, 'staminaRegenPerHour', n, 1, 10_000);
   }
-  if (gv) {   // #168 — barème réversible du talent du Givrelutin (zones et ressources fixes, non réglables)
+  if (gv) {   // #168 — barème réversible du talent de Niviko (zones et ressources fixes, non réglables)
     num(next.givre, 'durationMinutes', gv, 1, 24 * 60);
     num(next.givre, 'staminaCost', gv, 0, 1000);
     num(next.givre, 'staminaRegenPerHour', gv, 1, 10_000);
@@ -314,7 +314,7 @@ function _creatureRow(uuid) {
 function _mode(row, s = settings()) {
   if (!row || row.scope !== 'real' || row.retired_at) return { mode: null, reason: 'not_found' };
   if (row.test) return s.test.enabled ? { mode: 'test', params: s.test } : { mode: null, reason: 'explore_closed' };
-  // #168 — talent exclusif : seul le Givrelutin éclos (créature réelle, publique) part en expédition hivernale
+  // #168 — talent exclusif : seul Niviko éclos (créature réelle, publique) part en expédition hivernale
   if (row.species_id === s.givre.speciesId) return s.givre.enabled ? { mode: 'givre', params: s.givre } : { mode: null, reason: 'givre_off' };
   return { mode: null, reason: 'explore_soon' };
 }
@@ -552,10 +552,10 @@ function adminView({ nowMs = Date.now() } = {}) {
 const OWNER_DECISIONS = [
   { id: 'issue158-explore-test-open-2026-12-24', kind: 'openTest',
     note: 'GO du propriétaire du 24/12/2026 (#158, commentaires 8035052225 et 8035413595) : éclosion #157 validée — exploration de recette ouverte (30 min, ⚡30, butin isolé non crédité) ; exploration publique non ouverte avant recette' },
-  // #168 — GO du propriétaire du 25/12/2026 : expéditions hivernales du Givrelutin éclos (seulement), activées une fois ;
+  // #168 — GO du propriétaire du 25/12/2026 : expéditions hivernales de Niviko éclos (seulement), activées une fois ;
   // jamais rejouée après un réglage « givre » fait dans le panel. Recette #158 et exploration publique : inchangées.
   { id: 'issue168-givre-expeditions-2026-12-25', kind: 'openGivre',
-    note: 'GO du propriétaire du 25/12/2026 (#168) : expéditions hivernales exclusives du Givrelutin éclos — 15 min, 1 unité, 2 par jour (Bruxelles) ; zones normales et autres espèces fermées' },
+    note: 'GO du propriétaire du 25/12/2026 (#168) : expéditions hivernales exclusives de Niviko éclos — 15 min, 1 unité, 2 par jour (Bruxelles) ; zones normales et autres espèces fermées' },
 ];
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {

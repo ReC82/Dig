@@ -1,11 +1,11 @@
 /**
- * #168 — Œuf exclusif Givrelutin offert à la connexion (Noël 2026), incubation obligatoire et expéditions hivernales.
+ * #168 — Œuf exclusif Niviko offert à la connexion (Noël 2026), incubation obligatoire et expéditions hivernales.
  *
  * Modules sur base temporaire : décision unique (fiche publiée avec ses visuels IA, édition Noël 2026 active, cadeau activé,
  * jamais rejouée) ; fenêtre Europe/Brussels 25/12 00:00 → 01/01 00:00 (bornes exactes) ; une seule attribution par compte
  * (clé unique, cache vidé, fenêtre déplacée) ; invité/compte inconnu exclus ; interrupteur OFF sans retrait ; réconciliation
  * rétroactive seulement avec une trace serveur DANS la fenêtre ; œuf secret jusqu'à l'éclosion, incubation #157 (48 h,
- * soin 24 h), éclosion + numéro public, bestiaire daté ; expéditions « givre » réservées au Givrelutin éclos (2 destinations,
+ * soin 24 h), éclosion + numéro public, bestiaire daté ; expéditions « givre » réservées à Niviko éclos (2 destinations,
  * 1 unité, 2 par jour de Bruxelles, une à la fois, butin réel unique, OFF sans perte) ; ressources exclusives (ni revente,
  * ni zones normales) et visibles dans l'inventaire.
  * Lancer : npm test
@@ -230,7 +230,7 @@ test('incubation obligatoire (#157 : incubateur, charbon, soins 24 h, 48 h) puis
   assert.ok(b && b.discovered && b.mine.length === 1);
 });
 
-test('expéditions hivernales : fermées avant la décision, puis Givrelutin seul, 2 destinations, 1 unité, 2 par jour', () => {
+test('expéditions hivernales : fermées avant la décision, puis Niviko seul, 2 destinations, 1 unité, 2 par jour', () => {
   const card = () => creatures.playerView(gifted).creatures.find(c => c.uuid === creature.uuid);
   assert.strictEqual(explore.settings().givre.enabled, false);
   assert.strictEqual(card().exploration, null);
@@ -313,4 +313,35 @@ test('ressources exclusives : inventaire seulement (ni minage, ni revente, ni zo
   const sale = require('../server/materialSale');
   sale.init();
   assert.ok(!Object.keys(sale.priceTable ? sale.priceTable() : {}).includes('glace_antique'), 'non vendable');
+});
+
+test('nom public Niviko (précision du propriétaire du 25/12) : identique dans toutes les langues, identifiants inchangés', () => {
+  const sp = creatures.species().find(x => x.id === 'givrelutin');
+  assert.deepStrictEqual(sp.names, { fr: 'Niviko', en: 'Niviko', nl: 'Niviko', es: 'Niviko' });
+  // Production : fiche enregistrée avec l'ancien nom de travail avant la précision → décision unique de renommage
+  const c = db.getDb();
+  const row = c.prepare('SELECT names, def, published FROM creature_species WHERE id = ?').get('givrelutin');
+  const OLD = { fr: 'Givrelutin', en: 'Frostkin', nl: 'Givrelutin', es: 'Escarchín' };
+  const back = t => t && t.split('Seul Niviko sait').join('Seul le Givrelutin sait').split('Only Niviko can').join('Only Frostkin can')
+    .split('Alleen Niviko vindt').join('Alleen Givrelutin vindt').split('Solo Niviko sabe').join('Solo Escarchín sabe');
+  const pub = row.published ? JSON.parse(back(row.published)) : null;
+  if (pub) pub.names = OLD;
+  c.prepare('UPDATE creature_species SET names = ?, def = ?, published = ? WHERE id = ?').run(JSON.stringify(OLD), back(row.def), pub ? JSON.stringify(pub) : null, 'givrelutin');
+  assert.match(JSON.stringify(c.prepare('SELECT * FROM creature_species WHERE id = ?').get('givrelutin')), /Frostkin/);
+  const eggsBefore = c.prepare("SELECT COUNT(*) n FROM creature_eggs WHERE species_id = 'givrelutin'").get().n;
+  const r = creatures.applyNiviko168();
+  assert.ok(r && r.done.names === 'Niviko', JSON.stringify(r));
+  const after = c.prepare('SELECT names, def, published FROM creature_species WHERE id = ?').get('givrelutin');
+  const txt = after.names + after.def + (after.published || '');
+  assert.ok(!/Givrelutin|Frostkin|Escarchín/.test(txt), txt);
+  assert.match(after.def, /Seul Niviko sait/);
+  assert.deepStrictEqual(creatures.species().find(x => x.id === 'givrelutin').names, { fr: 'Niviko', en: 'Niviko', nl: 'Niviko', es: 'Niviko' });
+  if (after.published) assert.deepStrictEqual(JSON.parse(after.published).names.es, 'Niviko');
+  assert.strictEqual(c.prepare("SELECT COUNT(*) n FROM creature_eggs WHERE species_id = 'givrelutin'").get().n, eggsBefore, 'aucun œuf touché');
+  assert.ok(c.prepare("SELECT 1 FROM creature_editions WHERE id = 'noel_2026' AND species_id = 'givrelutin'").get(), 'identifiants conservés');
+  assert.strictEqual(creatures.applyNiviko168(), null, 'jamais rejouée');
+  // un nom choisi ensuite au panel n'est jamais réécrasé
+  c.prepare('UPDATE creature_species SET names = ? WHERE id = ?').run(JSON.stringify({ ...OLD }), 'givrelutin');
+  assert.strictEqual(creatures.applyNiviko168(), null);
+  c.prepare('UPDATE creature_species SET names = ? WHERE id = ?').run(after.names, 'givrelutin');
 });

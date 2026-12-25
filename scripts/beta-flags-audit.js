@@ -136,12 +136,12 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
     rows.push(_row('creatures:starter', 'Premier œuf (#163)', st.enabled ? 'public' : 'off', [], `premier œuf ${st.enabled ? 'ON' : 'OFF'}, tous les inscrits`));
     // #168 — œuf de Noël : tous les inscrits actifs pendant la fenêtre (aucune liste de comptes)
     const ho = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).holiday ?? {};
-    rows.push(_row('creatures:holiday', 'Œuf de Noël Givrelutin (#168)', ho.enabled ? 'public' : 'off', [], `cadeau ${ho.enabled ? 'ON' : 'OFF'}, ${ho.startsAt || '?'} → ${ho.endsAt || '?'}, tous les inscrits`));
+    rows.push(_row('creatures:holiday', 'Œuf de Noël Niviko (#168)', ho.enabled ? 'public' : 'off', [], `cadeau ${ho.enabled ? 'ON' : 'OFF'}, ${ho.startsAt || '?'} → ${ho.endsAt || '?'}, tous les inscrits`));
   }
-  // #168 — expéditions hivernales : tout Givrelutin éclos (aucune liste de comptes) ; recette #158 non listée (bac à sable)
+  // #168 — expéditions hivernales : tout Niviko éclos (aucune liste de comptes) ; recette #158 non listée (bac à sable)
   if (_hasTable(conn, 'creature_explore_settings')) {
     const gv = _json(conn.prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get()?.data, {}).givre ?? {};
-    rows.push(_row('creatures:givre', 'Expéditions hivernales Givrelutin (#168)', gv.enabled ? 'public' : 'off', [], `givre ${gv.enabled ? 'ON' : 'OFF'}, Givrelutin éclos seulement`));
+    rows.push(_row('creatures:givre', 'Expéditions hivernales Niviko (#168)', gv.enabled ? 'public' : 'off', [], `givre ${gv.enabled ? 'ON' : 'OFF'}, Niviko éclos seulement`));
   }
   return rows;
 }

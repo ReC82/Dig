@@ -173,7 +173,7 @@ const DigMonuments = (() => {
   const _sellStock = id => (sale && sale.stock && sale.stock[id]) || 0;
   const _price = id => (sale && sale.prices && Number.isSafeInteger(sale.prices[id]) ? sale.prices[id] : null);
 
-  /** #168 : ressource non minière de l'inventaire (nom et visuel fournis par le serveur, ex. ressources du Givrelutin). */
+  /** #168 : ressource non minière de l'inventaire (nom et visuel fournis par le serveur, ex. ressources de Niviko). */
   const _res = id => (data && Array.isArray(data.stock) ? data.stock.find(r => r.item === id && r.source) : null) || null;
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
