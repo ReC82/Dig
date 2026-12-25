@@ -4,6 +4,101 @@ https://github.com/ReC82/Dig/issues/158 · Session DIGORCH du 21/12/2026 · GO d
 (dépendance #157 : « ne pas activer l'exploration, même de test, avant le GO éclosion »).
 
 
+## Reprise du 25/12/2026 (soir) — expéditions publiques de 2 h ouvertes et cumul de recette clarifié
+
+**État réel : Déployé en production (SHA `f3d5757`) — en attente de ta recette.** Classement : **Après lancement**
+(fonctionnalité de contenu, non bloquante pour le MVP).
+
+- **Déclencheur** : ta recette du 25/12 21:38 (commentaire 8075943383) — pierres historiques encore affichées dans le
+  cumul + **GO conditionnel** pour ouvrir les expéditions publiques à **2 h** une fois les ressources corrigées et le cumul
+  clair. Les deux conditions sont livrées dans la même version, donc l'ouverture est appliquée (#139, aucune nouvelle
+  validation préalable).
+
+### Ce qui change
+1. **Cumul de recette clarifié** (Opalisse uniquement) — trois lignes distinctes :
+   « Dernier butin de recette (non crédité) : Bois ×6 » (visible aussi pendant une nouvelle sortie),
+   « 🧪 Cumul de tes recettes (non crédité) : Bois ×20 » (ressources encore rapportées seulement) et une ligne discrète
+   séparée « 🗄️ Anciennes recettes, ressources de mine retirées (non créditées) : Pierre ×3 ». Lecture seule : journaux,
+   registre de recette et anciens gains **inchangés**, rien n'est transféré dans le véritable inventaire.
+2. **Expéditions publiques** : toute créature réelle éclose (hors Digling de recette et hors Niviko, qui garde ses
+   expéditions hivernales 15 min, 2/jour) part **2 h** à la Lisière des bois, **⚡40** sur 100, **+20/h** au repos ;
+   butin **bois 4–8** tiré et figé au départ, **crédité une seule fois dans l'inventaire réel** à la récupération
+   (transition away → claimed conditionnelle, index unique exploration × objet, clé de requête : F5, double clic et
+   second appareil ne doublent rien). Message « Butin rapporté : Bois ×N — ajouté à ton inventaire » ; l'onglet
+   Inventaire se relit aussitôt.
+3. **Garde-fous « aucune ressource minable »** : en plus du refus à l'enregistrement et du filtrage à la lecture déjà livrés,
+   la récupération **refuse de créditer** au véritable inventaire toute ressource du minage figée par une ancienne
+   configuration. Vérifié sur la copie de prod : zones = Lisière bois seul.
+4. **Bois illustré** : icône IA (style DA pierre C, une image), affichée dans la zone, l'inventaire et le butin ; plus de
+   bouton « Vendre » grisé sur les ressources hors mine (bois, ressources de Niviko : jamais vendables).
+5. **Panel** (🥚 Diglings → 🧪 Tests admin → Exploration) : état « expéditions publiques OUVERTES/FERMÉES », case
+   « Expéditions publiques ouvertes » (ouverture = GO + note ; décocher = arrêt d'urgence, un butin déjà en route reste
+   récupérable), barème public réglable.
+6. **Décision unique** `issue158-public-open-2026-12-25` (admin_config_decisions) appliquée au démarrage : `normal.enabled`
+   false → true, 120 min / ⚡40 / +20/h, Lisière bois 3–6 → 4–8 ; jamais rejouée, sans effet si le panel a réglé l'ouverture.
+7. **Changelog joueur** `server/content/changelog/2026-12-25-diglings-expeditions.json` (nouveauté majeure, lien Diglings,
+   `replacesSoon: "exploration-creatures"` → l'annonce Bientôt est archivée à la publication, 10 min après le service).
+
+### Barème retenu (raisonnable et réversible, réglable dans le panel)
+| Réglage | Valeur | Raison |
+|---|---|---|
+| Durée publique | **120 min** | validée par toi |
+| Coût | ⚡40 / 100 | ta proposition conservée : 2 sorties d'affilée possibles avec la stamina pleine |
+| Récupération | **+20/h** (au lieu de +10/h prévu pour 4 h) | 2 h de repos pour 2 h de sortie ; ≈ 6 sorties/jour au maximum pour un joueur très actif |
+| Bois Lisière | **4–8** (moyenne 6) | pas le ×2 prévu pour 4 h ; ≈ 3 bois/h de sortie, sans usage économique aujourd'hui (non vendable) |
+| Recette Opalisse | 30 min, ⚡30, +60/h, butin isolé | inchangé (elle affiche désormais aussi « Bois 4–8 » : table de zone commune, butin jamais crédité) |
+| Niviko #168 | 15 min, 1 unité, 2/jour | inchangé |
+
+### SHA, tests
+- Branche `feature/158-exploration-creatures` (`956eb82`), **develop `f3d5757`**, **déployé `f3d5757`**.
+- `node scripts/validate.js` : profil **CRITIQUE**, suite complète **1968/1968** (262 fichiers, 13 min 38 s, HOME isolé,
+  arbre `7de510a4d044`) ; develop et release = **preuve réutilisée** (arbre identique).
+- Nouveau `test/creatures-explore-public-158.test.js` (fermé avant décision, GO + note, décision unique, 2 h, crédit unique
+  multi-clés, garde-fou minier, cumul séparé, Niviko intact, OFF du panel respecté) ; `test/creatures-explore-decision-158.test.js`
+  mis à jour (liste des décisions).
+- Parcours Chromium `test/e2e/explore-public-158.e2e.js` sur serveur de test (décisions appliquées) : **9/9** (dont double
+  clic départ/récupération = 1 seule expédition, bois crédité une fois, inventaire relu, aucune erreur JS).
+- Copie de prod : décision appliquée, empreintes (users, user_saves, season_rankings, seasons, leagues,
+  player_click_tracking, inventory_stock, creature_explore_loot, creature_explorations) **identiques**.
+- Prod : `1.0.0+f3d5757` sur les 2 domaines (200), `quick_check` ok, empreintes = sauvegarde pré-déploiement
+  `dig-20261225-221424-pre-deploy-f3d5757.sqlite`, journal sans erreur, décision `applied`. Ta sortie Opalisse en cours n'est pas touchée.
+- GitHub Actions : voir le commentaire du ticket (run du SHA `f3d5757`).
+
+### Test fonctionnel à faire (en jeu)
+1. Collection → 🎒 Inventaire → 🦎 Diglings → **Opalisse** : 3 lignes distinctes (dernier butin / cumul bois seul /
+   « Anciennes recettes … Pierre ×3 » en petit italique).
+2. Avec un Digling **non-recette** éclos (ex. ton œuf moussu ou de parrainage une fois éclos) : « Partir · 2 h · ⚡40 »,
+   stamina 100 → 60 ; au retour (2 h), « Récupérer le butin » → « Bois ×N — ajouté à ton inventaire » ; l'onglet Inventaire
+   montre le Bois (icône bûches) ; un second clic ou un autre appareil ne rajoute rien.
+3. Niviko : toujours 15 min, 2 sorties/jour, ressources propres.
+4. Panel : la case « Expéditions publiques ouvertes » est cochée ; la décocher arrête les départs (urgence).
+- Note : en production, seuls Niviko et Opalisse sont éclos à cette heure ; les joueurs verront les expéditions dès
+  l'éclosion de leurs Diglings.
+
+### Recette UX (docs/UX-MOBILE.md)
+Captures 320 / 390 / PC revues (recette-cumul, public-zones, départ, butin, inventaire) : actions visibles, libellés
+courts, ligne « anciennes » secondaire, illustration de zone + icône IA du bois (U13 tenu), animation de trajet existante
+réutilisée (U14), règles derrière ⓘ. Non tenu / à suivre : la marche à reculons relève de #186.
+
+### API IA
+1 appel `gpt-image-2.5-sunburst` (icône « bois », référence pierre C), **≈ 0,08 USD** (estimation sur usage), journaux
+commun + lot `icons-bois.jsonl`, provenance `art/creatures/exploration/bois/generation.json`.
+
+### Choix techniques faits seul
+- Mode « normal » réutilise le moteur existant (aucune table nouvelle, aucune migration) ; un seul interrupteur `normal.enabled`.
+- Table de zone commune recette/public (plus simple, la recette n'est jamais créditée).
+- Aucun point rouge « nouveau » (#164) : l'expédition vit dans la fiche Diglings existante (déjà couverte par `creatures`).
+- `scripts/beta-flags-audit.js` inchangé (il ne liste pas encore les expéditions publiques ; décision visible dans
+  admin_config_decisions) — ajout proposé au prochain ticket d'outillage.
+
+### Décisions demandées au propriétaire
+Aucune décision utilisateur nécessaire. (Barème ajustable à ton retour : durée, coût, récupération, quantités de bois.)
+
+### Reste à faire
+- Usage du bois (village/artisanat) : hors ticket (#170/#181/#182/#188).
+- Démarche des Diglings : #186 ; animations : #185.
+
+
 ## Reprise du 25/12/2026 — plus aucune ressource minière rapportée par les Diglings (ton retour de recette)
 
 **État réel : Déployé en production (SHA `9044831`) — en attente de ta recette.** Recette toujours ouverte (créature de
