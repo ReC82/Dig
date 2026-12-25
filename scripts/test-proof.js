@@ -151,4 +151,4 @@ function main(argv) {
 }
 
 module.exports = { contentTree, environment, record, find, inertOnlyDiff, compatible, proofDir, stateDir, nodeMinor };
-if (require.main === module) main(process.argv.slice(2));
+if (require.main === module) { process.stdout.on('error', (e) => { if (e.code === 'EPIPE') process.exit(0); throw e; }); main(process.argv.slice(2)); }

@@ -23,6 +23,7 @@ const PHASES = [
   ['ci-wait', /ci-status\.js|gh run (watch|view|list)/],
   ['sleep', /(^|[;&|]\s*)sleep \d{2,}/],
   ['prodcopy', /prodcopy|PORT=3122/],
+  ['validate', /scripts\/validate\.js(?![^;&|]*--(status|plan))/],
   ['e2e', /test\/e2e\/|\.e2e\.js/],
   ['test-full', /(npm (run )?test|run-tests\.js)(?![^;&|]*test\/[\w./-]+\.test\.js)/],
   ['test-targeted', /(npm (run )?test|run-tests\.js|node --test)[^;&|]*test\/[\w./-]+\.test\.js/],
@@ -123,4 +124,4 @@ function main(argv) {
 }
 
 module.exports = { classify, parse, summarize, PHASES };
-if (require.main === module) main(process.argv.slice(2));
+if (require.main === module) { process.stdout.on('error', (e) => { if (e.code === 'EPIPE') process.exit(0); throw e; }); main(process.argv.slice(2)); }

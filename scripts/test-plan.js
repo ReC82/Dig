@@ -274,4 +274,4 @@ function main(argv) {
 }
 
 module.exports = { plan, classifyFile, shard, changedFiles, allTests, loadTimings, CORE, CRITICAL, FAST, INERT };
-if (require.main === module) main(process.argv.slice(2));
+if (require.main === module) { process.stdout.on('error', (e) => { if (e.code === 'EPIPE') process.exit(0); throw e; }); main(process.argv.slice(2)); }
