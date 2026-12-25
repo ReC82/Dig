@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-25-maison-mes-diglings",
+  "ticket": 136,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🦎",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/house-1-256.webp",
+  "titles": {
+    "fr": "🦎 Tes Diglings depuis ta maison",
+    "en": "🦎 Your Diglings from your house",
+    "nl": "🦎 Je Diglings vanuit je huis",
+    "es": "🦎 Tus Diglings desde tu casa"
+  },
+  "summaries": {
+    "fr": "Ouvre ta maison dans ton village : la section « Mes Diglings » montre qui peut partir, qui est en expédition et qui a rapporté un butin. Envoie-les en expédition et récupère leur butin sans quitter le village.",
+    "en": "Open your house in your village: the « My Diglings » section shows who is ready, away or back with loot. Send them on expeditions and collect their loot without leaving the village.",
+    "nl": "Open je huis in je dorp: het deel « Mijn Diglings » toont wie klaar is, op expeditie is of buit heeft meegebracht. Stuur ze op expeditie en haal hun buit op zonder het dorp te verlaten.",
+    "es": "Abre tu casa en tu aldea: la sección « Mis Diglings » muestra quién está listo, de expedición o ha vuelto con botín. Envíalos de expedición y recoge su botín sin salir de la aldea."
+  }
+}

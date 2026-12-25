@@ -210,3 +210,19 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-cat-item.is-focus { outline: 2px solid #8fd3ff; outline-offset: -2px; background: rgba(143, 211, 255, 0.12); animation: vil-cat-focus 1.2s ease-out 2; }
 @keyframes vil-cat-focus { 0% { box-shadow: 0 0 0 0 rgba(143, 211, 255, 0.55); } 100% { box-shadow: 0 0 0 10px rgba(143, 211, 255, 0); } }
 @media (prefers-reduced-motion: reduce) { .vil-cat-item.is-focus { animation: none; } }
+
+/* #136 (25/12) — « Mes Diglings » depuis la maison : entrée compacte (portraits, nombre, états) */
+.vil-dig-tile { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 200, 120, 0.3);
+  background: rgba(0, 0, 0, 0.18); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vil-dig-tile:hover, .vil-dig-tile:focus-visible { border-color: rgba(255, 200, 120, 0.7); background: rgba(255, 200, 120, 0.08); }
+.vil-dig-pics { display: flex; flex: 0 0 auto; }
+.vil-dig-ava { width: 40px; height: 40px; font-size: 1.3rem; border-radius: 50%; border: 2px solid rgba(20, 16, 10, 0.9); }
+.vil-dig-ava + .vil-dig-ava { margin-left: -12px; }
+.vil-dig-txt { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.vil-dig-states { font-size: 0.78rem; opacity: 0.85; }
+.vil-dig-chev, .crm-chev { font-size: 1.4rem; opacity: 0.6; flex: 0 0 auto; }
+.vil-dig-tile.has-loot { border-color: rgba(255, 207, 122, 0.8); animation: vil-dig-glow 2.4s ease-in-out infinite; }
+@keyframes vil-dig-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 207, 122, 0); } 50% { box-shadow: 0 0 10px 1px rgba(255, 207, 122, 0.35); } }
+.vil-dig-empty { margin: 0; }
+.vil-diglings { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .vil-dig-tile.has-loot { animation: none; } }
