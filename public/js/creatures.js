@@ -74,6 +74,12 @@ const DigCreatures = (() => {
       disc_story_xmas: 'Un œuf givré, noué d\'un ruban rouge, t\'attendait au pied du sapin. Joyeux Noël et belle année 2027 ! Place-le au chaud dans ton incubateur pour le faire éclore.',
       found_toast_xmas: 'Cadeau de Noël : un œuf givré t\'attend ! 🎄', xmas_gift: '🎁 Offert du {a} au {b} · 1 par compte',
       src_holiday: '🎄 Cadeau de Noël 2026 : offert à chaque compte connecté du {a} au {b}', src_holiday_past: '🎄 Cadeau de Noël 2026 (offert du {a} au {b})',
+      // #136 (25/12) — accès direct depuis la maison du village
+      vm_back_list: '← {DIGLINGS}', vm_title: '🦎 Mes {DIGLINGS}', vm_count: '{n} {DIGLINGS}', vm_one: '1 {DIGLING}', vm_open: 'Voir mes {DIGLINGS}',
+      vm_away: '{n} en expédition', vm_back: '{n} butin prêt', vm_ready: '{n} prêt(s) à partir',
+      vm_none: 'Pas encore de {DIGLING}. Casse des blocs à la main : ton premier œuf apparaît au plus tard au {g}e bloc, puis fais-le éclore dans un incubateur.',
+      vm_none_egg: 'Pas encore de {DIGLING} : fais éclore ton œuf dans un incubateur.', vm_none_short: 'Pas encore de {DIGLING} : trouve un œuf en minant à la main, puis fais-le éclore dans un incubateur.',
+      s_idle: 'Au repos', s_ready: '✅ Prêt à partir', s_away: '🧭 En expédition · {t}', s_back: '🎒 Butin prêt', s_rest: '💤 Repos · {t}', s_done: '🌙 Sorties du jour faites',
       x_title_givre: '❄️ Expédition hivernale', x_givre_tag: '🎄 Talent unique', x_daily: 'Sorties aujourd\'hui : {u} / {m}', x_daily_done: 'Reviens demain (dans {t}).',
       x_rules_givre: 'Seul Niviko trouve ces ressources. Une expédition dure {d} et coûte ⚡{c} (+{r} par heure au repos, ton absence ne coûte rien). {m} sorties par jour (minuit, heure de Bruxelles), une à la fois. Chaque sortie rapporte 1 ressource de la destination choisie, rangée pour toujours dans ton inventaire.',
       e_daily_limit: 'Plus d\'expédition aujourd\'hui : reviens demain.', e_givre_off: 'Les expéditions hivernales sont en pause.',
@@ -139,6 +145,11 @@ const DigCreatures = (() => {
       disc_story_xmas: 'A frosty egg tied with a red ribbon was waiting for you under the tree. Merry Christmas and happy 2027! Keep it warm in your incubator to hatch it.',
       found_toast_xmas: 'Christmas present: a frosty egg is waiting for you! 🎄', xmas_gift: '🎁 Free from {a} to {b} · 1 per account',
       src_holiday: '🎄 Christmas 2026 present: given to every account that logs in from {a} to {b}', src_holiday_past: '🎄 Christmas 2026 present (given from {a} to {b})',
+      vm_back_list: '← {DIGLINGS}', vm_title: '🦎 My {DIGLINGS}', vm_count: '{n} {DIGLINGS}', vm_one: '1 {DIGLING}', vm_open: 'See my {DIGLINGS}',
+      vm_away: '{n} on an expedition', vm_back: '{n} loot ready', vm_ready: '{n} ready to go',
+      vm_none: 'No {DIGLING} yet. Break blocks by hand: your first egg shows up by block {g} at the latest, then hatch it in an incubator.',
+      vm_none_egg: 'No {DIGLING} yet: hatch your egg in an incubator.', vm_none_short: 'No {DIGLING} yet: find an egg by mining by hand, then hatch it in an incubator.',
+      s_idle: 'Resting', s_ready: '✅ Ready to go', s_away: '🧭 On an expedition · {t}', s_back: '🎒 Loot ready', s_rest: '💤 Resting · {t}', s_done: '🌙 Done for today',
       x_title_givre: '❄️ Winter expedition', x_givre_tag: '🎄 Unique talent', x_daily: 'Trips today: {u} / {m}', x_daily_done: 'Come back tomorrow (in {t}).',
       x_rules_givre: 'Only Niviko can find these resources. An expedition lasts {d} and costs ⚡{c} (+{r} per hour at rest, being away costs nothing). {m} trips per day (midnight, Brussels time), one at a time. Each trip brings back 1 resource from the chosen destination, kept forever in your inventory.',
       e_daily_limit: 'No more expeditions today: come back tomorrow.', e_givre_off: 'Winter expeditions are paused.',
@@ -204,6 +215,11 @@ const DigCreatures = (() => {
       disc_story_xmas: 'Een berijpt ei met een rood lint wachtte op je onder de kerstboom. Vrolijk kerstfeest en een fijn 2027! Houd het warm in je broedmachine om het te laten uitkomen.',
       found_toast_xmas: 'Kerstcadeau: er wacht een berijpt ei op je! 🎄', xmas_gift: '🎁 Gratis van {a} tot {b} · 1 per account',
       src_holiday: '🎄 Kerstcadeau 2026: voor elk account dat inlogt van {a} tot {b}', src_holiday_past: '🎄 Kerstcadeau 2026 (gegeven van {a} tot {b})',
+      vm_back_list: '← {DIGLINGS}', vm_title: '🦎 Mijn {DIGLINGS}', vm_count: '{n} {DIGLINGS}', vm_one: '1 {DIGLING}', vm_open: 'Mijn {DIGLINGS} bekijken',
+      vm_away: '{n} op expeditie', vm_back: '{n} buit klaar', vm_ready: '{n} klaar om te vertrekken',
+      vm_none: 'Nog geen {DIGLING}. Breek blokken met de hand: je eerste ei verschijnt uiterlijk bij blok {g}, laat het daarna uitkomen in een broedmachine.',
+      vm_none_egg: 'Nog geen {DIGLING}: laat je ei uitkomen in een broedmachine.', vm_none_short: 'Nog geen {DIGLING}: vind een ei door met de hand te graven en laat het uitkomen in een broedmachine.',
+      s_idle: 'In rust', s_ready: '✅ Klaar om te vertrekken', s_away: '🧭 Op expeditie · {t}', s_back: '🎒 Buit klaar', s_rest: '💤 Rust · {t}', s_done: '🌙 Klaar voor vandaag',
       x_title_givre: '❄️ Winterexpeditie', x_givre_tag: '🎄 Uniek talent', x_daily: 'Tochten vandaag: {u} / {m}', x_daily_done: 'Kom morgen terug (over {t}).',
       x_rules_givre: 'Alleen Niviko vindt deze grondstoffen. Een expeditie duurt {d} en kost ⚡{c} (+{r} per uur rust, afwezig zijn kost niets). {m} tochten per dag (middernacht, Brusselse tijd), één tegelijk. Elke tocht brengt 1 grondstof van de gekozen bestemming mee, voor altijd in je inventaris.',
       e_daily_limit: 'Vandaag geen expeditie meer: kom morgen terug.', e_givre_off: 'De winterexpedities zijn gepauzeerd.',
@@ -269,6 +285,11 @@ const DigCreatures = (() => {
       disc_story_xmas: 'Un huevo escarchado, atado con una cinta roja, te esperaba al pie del árbol. ¡Feliz Navidad y feliz 2027! Mantenlo caliente en tu incubadora para que eclosione.',
       found_toast_xmas: 'Regalo de Navidad: ¡te espera un huevo escarchado! 🎄', xmas_gift: '🎁 Gratis del {a} al {b} · 1 por cuenta',
       src_holiday: '🎄 Regalo de Navidad 2026: para cada cuenta conectada del {a} al {b}', src_holiday_past: '🎄 Regalo de Navidad 2026 (entregado del {a} al {b})',
+      vm_back_list: '← {DIGLINGS}', vm_title: '🦎 Mis {DIGLINGS}', vm_count: '{n} {DIGLINGS}', vm_one: '1 {DIGLING}', vm_open: 'Ver mis {DIGLINGS}',
+      vm_away: '{n} de expedición', vm_back: '{n} botín listo', vm_ready: '{n} listo(s) para partir',
+      vm_none: 'Aún no tienes {DIGLING}. Rompe bloques a mano: tu primer huevo aparece como muy tarde en el bloque {g}; luego haz que eclosione en una incubadora.',
+      vm_none_egg: 'Aún no tienes {DIGLING}: haz eclosionar tu huevo en una incubadora.', vm_none_short: 'Aún no tienes {DIGLING}: encuentra un huevo minando a mano y haz que eclosione en una incubadora.',
+      s_idle: 'Descansando', s_ready: '✅ Listo para partir', s_away: '🧭 De expedición · {t}', s_back: '🎒 Botín listo', s_rest: '💤 Descanso · {t}', s_done: '🌙 Salidas de hoy hechas',
       x_title_givre: '❄️ Expedición invernal', x_givre_tag: '🎄 Talento único', x_daily: 'Salidas hoy: {u} / {m}', x_daily_done: 'Vuelve mañana (en {t}).',
       x_rules_givre: 'Solo Niviko encuentra estos recursos. Una expedición dura {d} y cuesta ⚡{c} (+{r} por hora en reposo, tu ausencia no cuesta nada). {m} salidas al día (medianoche, hora de Bruselas), una a la vez. Cada salida trae 1 recurso del destino elegido, guardado para siempre en tu inventario.',
       e_daily_limit: 'No más expediciones hoy: vuelve mañana.', e_givre_off: 'Las expediciones invernales están en pausa.',
@@ -306,6 +327,7 @@ const DigCreatures = (() => {
   }
 
   let api = null, data = null, flash = null, busy = false, redraw = null;
+  let _loadedAt = 0;
   // Clé de requête conservée par action tant qu'elle n'a pas abouti (renvoi après coupure réseau = même clé)
   const pendingKeys = new Map();
 
@@ -315,6 +337,7 @@ const DigCreatures = (() => {
     try { const r = await api('GET', '/api/creatures'); data = r.ok ? r.data : null; } catch (_) { data = null; }
     if (data && data.naming && typeof DigNaming !== 'undefined') DigNaming.set(data.naming);   // #163 : nom collectif du panel
     if (data && data.nowMs) _skew = data.nowMs - Date.now();
+    _loadedAt = Date.now();
     return data;
   }
   const available = () => !!data;
@@ -1077,11 +1100,125 @@ const DigCreatures = (() => {
       foundText: tr('found', { d: day(e.foundAt) }), story: tr(ch ? `disc_story_${ch}` : 'disc_story'), extra: [{ note: true, text: tr('disc_note') }] };
   }
 
+
+  // ── #136 (GO du propriétaire du 25/12) : « Mes Diglings » depuis la maison du village ─────────────
+  // Même données (/api/creatures), mêmes cartes et même bloc d'expédition que l'inventaire (#163/#158/#168) :
+  // aucune logique ni aucun droit dupliqué — le serveur décide de tout (zones ouvertes, stamina, limites, butin).
+  /** État affiché d'un Digling : en expédition, butin prêt, prêt à partir, repos, limite du jour ou simple repos. */
+  function mineState(c, nowMs = Date.now() + _skew) {
+    const x = c && c.exploration;
+    if (!x) return { k: 'idle', text: tr('s_idle') };
+    if (x.current) {
+      const p = _xPhase(x.current, nowMs);
+      return p.phase === 'back' ? { k: 'back', text: tr('s_back') } : { k: 'away', text: tr('s_away', { t: dur(p.leftMs) }), end: x.current.endsAt };
+    }
+    if (x.daily && x.daily.used >= x.daily.max) return { k: 'done', text: tr('s_done') };
+    if (x.stamina < x.rules.staminaCost) {
+      const left = Math.max(0, (x.staminaReadyInMs || 0) - (Date.now() - _loadedAt));
+      return { k: 'rest', text: tr('s_rest', { t: dur(left) }), due: left <= 0 };
+    }
+    return { k: 'ready', text: tr('s_ready') };
+  }
+  /** Résumé compact pour la fiche de la maison : nombre, portraits, compteurs d'état, texte « premier œuf » si aucun. */
+  function mineSummary() {
+    if (!data) return null;
+    const list = data.creatures || [];
+    const by = { away: 0, back: 0, ready: 0 };
+    for (const c of list) { const k = mineState(c).k; if (k in by) by[k]++; }
+    let empty = null;
+    if (!list.length) {
+      const st = data.starter;
+      empty = (data.eggs || []).length ? tr('vm_none_egg')
+        : st && st.live && !st.found ? tr('vm_none', { g: num(Math.max(1, st.guarantee || 1)) }) : tr('vm_none_short');
+    }
+    const parts = [];
+    if (by.back) parts.push(tr('vm_back', { n: num(by.back) }));
+    if (by.away) parts.push(tr('vm_away', { n: num(by.away) }));
+    if (by.ready) parts.push(tr('vm_ready', { n: num(by.ready) }));
+    return { count: list.length, label: list.length === 1 ? tr('vm_one') : tr('vm_count', { n: num(list.length) }), states: parts, back: by.back,
+      portraits: list.slice(0, 4).map(c => ({ image: c.species.image || null, icon: c.species.icon || '🦎', color: c.species.color || '#d98a1f', variant: c.variant })), empty };
+  }
+  function _mini(c) {
+    const ico = el('span', `cr-portrait crm-ava variant-${c.variant}`, c.species.image ? null : (c.species.icon || '🦎'));
+    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; img.loading = 'lazy'; ico.appendChild(img); }
+    ico.style.setProperty('--cr-color', c.species.color || '#d98a1f');
+    ico.setAttribute('aria-hidden', 'true');
+    return ico;
+  }
+  let _mine = null;   // { box, uuid, onPick, timer }
+  function _stopMine() { if (_mine && _mine.timer) clearInterval(_mine.timer); _mine = null; }
+  /** Liste personnelle (ligne par Digling → fiche) ou fiche d'un Digling (carte + expédition), montée dans `box`. */
+  async function mountMine(box, { uuid = null, onPick = null, apiFn = null, reload = true } = {}) {
+    _stopMine();
+    _mine = { box, uuid, onPick, timer: 0 };
+    box.classList.add('cr-pane', 'crm');
+    if (!data || reload) {
+      if (!data) box.appendChild(el('p', 'mon-note', tr('loading')));
+      await load(apiFn);
+      if (!_mine || _mine.box !== box) return;
+    }
+    redraw = () => { if (_mine && _mine.box === box && box.isConnected) _drawMine(); };
+    _drawMine();
+    _mine.timer = setInterval(() => {
+      if (!_mine || !box.isConnected) { _stopMine(); return; }
+      if (_mine.uuid) return;   // la fiche a sa propre minuterie d'expédition (_xTick)
+      let reloadNow = false;
+      box.querySelectorAll('.crm-state[data-uuid]').forEach(n => {
+        const c = data && data.creatures.find(x => x.uuid === n.dataset.uuid);
+        if (!c) return;
+        const s = mineState(c);
+        if ((s.k !== n.dataset.k && s.k === 'back') || s.due) reloadNow = true;
+        n.textContent = s.text;
+      });
+      // Seuil franchi (retour d'expédition, repos terminé) : UNE relecture du serveur, qui reste seul juge
+      if (reloadNow && !_mine.reloading && Date.now() - (_mine.lastReload || 0) > 10_000) {
+        _mine.reloading = true; _mine.lastReload = Date.now();
+        load().then(() => { if (_mine && _mine.box === box) { _mine.reloading = false; _drawMine(); } });
+      }
+    }, 1000);
+  }
+  function _drawMine() {
+    const { box, uuid } = _mine;
+    box.textContent = '';
+    if (!data) { box.appendChild(el('p', 'mon-note is-error', tr('e_net'))); return; }
+    const list = data.creatures || [];
+    const c = uuid ? list.find(x => x.uuid === uuid) : null;
+    if (c) { box.appendChild(_creatureCard(c)); return; }
+    if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
+    const sum = mineSummary();
+    if (!list.length) { box.appendChild(el('p', 'mon-note crm-empty', sum.empty)); return; }
+    const ul = el('ul', 'crm-list');
+    for (const cr of list) {
+      const li = el('li');
+      const b = el('button', 'crm-row'); b.type = 'button';
+      b.appendChild(_mini(cr));
+      const t = el('span', 'crm-txt');
+      t.appendChild(el('strong', null, cr.nickname || loc(cr.species.names)));
+      const s = mineState(cr);
+      const st = el('span', `crm-state is-${s.k}`, s.text); st.dataset.uuid = cr.uuid; st.dataset.k = s.k;
+      t.appendChild(st);
+      const sta = cr.exploration ? cr.exploration.stamina : cr.stamina;
+      const bar = el('span', 'cr-bar cr-stamina crm-sta'); const f = el('span'); f.style.width = `${Math.round((sta / Math.max(1, cr.staminaMax)) * 100)}%`; bar.appendChild(f);
+      bar.title = tr('stamina', { a: num(sta), b: num(cr.staminaMax) });
+      t.appendChild(bar);
+      b.appendChild(t);
+      b.appendChild(el('span', 'crm-chev', '›'));
+      b.setAttribute('aria-label', `${cr.nickname || loc(cr.species.names)} — ${s.text} — ${tr('stamina', { a: num(sta), b: num(cr.staminaMax) })}`);
+      b.addEventListener('click', () => { flash = null; if (_mine && typeof _mine.onPick === 'function') _mine.onPick(cr.uuid); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+  }
+  /** Nom affiché d'un Digling (titre de la fiche dans le village). */
+  function creatureName(uuid) { const c = data && (data.creatures || []).find(x => x.uuid === uuid); return c ? (c.nickname || loc(c.species.names)) : ''; }
+
   /** Le module qui héberge les onglets (inventaire) fournit sa fonction de redessin. */
   function setRedraw(fn) { redraw = typeof fn === 'function' ? fn : null; }
   function clearFlash() { flash = null; }
 
   return { load, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
+    mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
     _txt: TXT, _set: d => { data = d; }, _project };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;

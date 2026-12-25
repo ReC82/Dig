@@ -279,3 +279,19 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 .cr-egg-card.is-event-egg .cr-hint { color: #9fd3ff; }
 .cri-pick.is-wrong { opacity: 0.85; }
 @media (prefers-reduced-motion: reduce) { .cri.is-event .cri-scene::before, .cri.is-event .cri-scene::after { animation: none; top: 8px; } }
+
+/* #136 (25/12) — liste personnelle compacte des Diglings (maison du village) */
+.crm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.crm-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255, 200, 120, 0.25);
+  background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.crm-row:hover, .crm-row:focus-visible { border-color: rgba(255, 200, 120, 0.65); background: rgba(255, 200, 120, 0.07); }
+.crm-ava { width: 44px; height: 44px; font-size: 1.5rem; }
+.crm-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.crm-txt strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crm-state { font-size: 0.8rem; opacity: 0.9; }
+.crm-state.is-back { color: #ffcf7a; font-weight: 600; }
+.crm-state.is-ready { color: #8fe38f; }
+.crm-state.is-away { color: #9cc8ff; }
+.crm-state.is-rest, .crm-state.is-done, .crm-state.is-idle { opacity: 0.7; }
+.crm-sta { height: 5px; margin-top: 2px; max-width: 160px; }
+.crm-empty { margin: 0; }

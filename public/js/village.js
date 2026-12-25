@@ -48,7 +48,7 @@ const DigVillage = (() => {
       e_net: 'Réseau indisponible : réessaie, rien ne sera débité deux fois.', e_generic: 'Action impossible : {msg}', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
       summary: '{p} parcelle(s) · {b} bâtiment(s)', map_aria: 'Carte de ton village. Flèches : se déplacer ; + et − : zoom ; Entrée : choisir.',
       test_cur: 'TEST : {cost} non débités',
-      scr_back: '← Village', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Déplacer sur la carte',
+      scr_back_house: '← Maison', scr_back: '← Village', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Déplacer sur la carte',
       scr_works: '🚧 Travaux en cours : niveau {n} dans {t}', scr_works_done: '✅ Travaux terminés : mise à jour…',
       scr_next: 'Prochain niveau : {n}', scr_duration: 'Durée des travaux : {t}', scr_instant: 'Immédiat',
       scr_upgrade: '⬆️ Améliorer au niveau {n}', confirm_upgrade: 'Lancer les travaux du niveau {n} pour {cost} ?',
@@ -95,7 +95,7 @@ const DigVillage = (() => {
       e_net: 'Network unavailable: try again, nothing will be charged twice.', e_generic: 'Action not possible: {msg}', e_no_save: 'Play a few blocks first so you have a save.',
       summary: '{p} plot(s) · {b} building(s)', map_aria: 'Map of your village. Arrows: move; + and −: zoom; Enter: select.',
       test_cur: 'TEST: {cost} not spent',
-      scr_back: '← Village', scr_level: 'Level {n}', scr_level_max: 'Level {n} / {m}', scr_move: '↔️ Move on the map',
+      scr_back_house: '← House', scr_back: '← Village', scr_level: 'Level {n}', scr_level_max: 'Level {n} / {m}', scr_move: '↔️ Move on the map',
       scr_works: '🚧 Works in progress: level {n} in {t}', scr_works_done: '✅ Works finished: updating…',
       scr_next: 'Next level: {n}', scr_duration: 'Works duration: {t}', scr_instant: 'Instant',
       scr_upgrade: '⬆️ Upgrade to level {n}', confirm_upgrade: 'Start the level {n} works for {cost}?',
@@ -142,7 +142,7 @@ const DigVillage = (() => {
       e_net: 'Netwerk niet beschikbaar: probeer opnieuw, er wordt niets dubbel aangerekend.', e_generic: 'Actie niet mogelijk: {msg}', e_no_save: 'Speel eerst een paar blokken zodat je een opslag hebt.',
       summary: '{p} perceel/percelen · {b} gebouw(en)', map_aria: 'Kaart van je dorp. Pijlen: verplaatsen; + en −: zoomen; Enter: kiezen.',
       test_cur: 'TEST: {cost} niet uitgegeven',
-      scr_back: '← Dorp', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Verplaatsen op de kaart',
+      scr_back_house: '← Huis', scr_back: '← Dorp', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Verplaatsen op de kaart',
       scr_works: '🚧 Werken bezig: niveau {n} over {t}', scr_works_done: '✅ Werken klaar: bijwerken…',
       scr_next: 'Volgend niveau: {n}', scr_duration: 'Duur van de werken: {t}', scr_instant: 'Meteen',
       scr_upgrade: '⬆️ Verbeteren naar niveau {n}', confirm_upgrade: 'De werken voor niveau {n} starten voor {cost}?',
@@ -189,7 +189,7 @@ const DigVillage = (() => {
       e_net: 'Red no disponible: vuelve a intentarlo, nada se cobrará dos veces.', e_generic: 'Acción imposible: {msg}', e_no_save: 'Juega antes algunos bloques para tener una partida guardada.',
       summary: '{p} parcela(s) · {b} edificio(s)', map_aria: 'Mapa de tu aldea. Flechas: moverse; + y −: zoom; Intro: elegir.',
       test_cur: 'PRUEBA: {cost} no gastados',
-      scr_back: '← Aldea', scr_level: 'Nivel {n}', scr_level_max: 'Nivel {n} / {m}', scr_move: '↔️ Mover en el mapa',
+      scr_back_house: '← Casa', scr_back: '← Aldea', scr_level: 'Nivel {n}', scr_level_max: 'Nivel {n} / {m}', scr_move: '↔️ Mover en el mapa',
       scr_works: '🚧 Obras en curso: nivel {n} en {t}', scr_works_done: '✅ Obras terminadas: actualizando…',
       scr_next: 'Siguiente nivel: {n}', scr_duration: 'Duración de las obras: {t}', scr_instant: 'Inmediato',
       scr_upgrade: '⬆️ Mejorar al nivel {n}', confirm_upgrade: '¿Iniciar las obras del nivel {n} por {cost}?',
@@ -250,6 +250,8 @@ const DigVillage = (() => {
   let _pending = null;                 // action en cours (même clé de requête si le réseau coupe)
   let _msg = null;                     // { text, kind }
   let _screen = null;                  // id du bâtiment dont l'écran dédié est ouvert (la carte reste en mémoire, cachée)
+  let _crSub = null;                   // #136 (25/12) : sous-vue « Mes Diglings » de la maison — null | 'list' | uuid d'un Digling
+  let _crBox = null, _crLoaded = false;
   let _tick = 0;                       // minuterie du compte à rebours des travaux (écran dédié seulement)
   const _screens = {};                 // écrans métier par type de bâtiment (kind → fonction(box, b, c)) : maison ici
   let _canvas = null, _ctx = null, _stage = null, _sheet = null, _ro = null;
@@ -353,8 +355,15 @@ const DigVillage = (() => {
     const sb = _screen != null && _data && (_data.buildings || []).find(x => x.id === _screen);
     if (sb) {
       const c = _cat(sb.type);
-      bar.appendChild(btn(tr('scr_back'), 'vil-btn vil-scr-back', () => _closeScreen(), tr('scr_back')));
-      bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : sb.type));
+      const C = _crSub && _C();
+      if (C) {
+        const bl = _crSub === 'list' ? tr('scr_back_house') : C.tr('vm_back_list');
+        bar.appendChild(btn(bl, 'vil-btn vil-scr-back', () => _crBack(), bl));
+        bar.appendChild(el('h2', 'vil-title vil-title-scr', (_crSub !== 'list' && C.creatureName(_crSub)) || C.tr('vm_title')));
+      } else {
+        bar.appendChild(btn(tr('scr_back'), 'vil-btn vil-scr-back', () => _closeScreen(), tr('scr_back')));
+        bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : sb.type));
+      }
     } else {
       bar.appendChild(btn('←', 'vil-back', () => { if (hooks.back) hooks.back(); }, tr('back')));
       bar.appendChild(el('h2', 'vil-title', tr('title')));
@@ -669,14 +678,14 @@ const DigVillage = (() => {
   // La carte n'est pas détruite : elle est cachée, sa caméra et son zoom sont retrouvés tels quels au retour.
   function _stopTick() { if (_tick) { clearInterval(_tick); _tick = 0; } _tickers = []; }
   function _openScreen(id) {
-    _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null;
+    _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null; _crReset(); _crLoaded = false;
     render();
     try { const b = _data && (_data.buildings || []).find(x => x.id === id); if (b && typeof DigDiscover !== 'undefined') DigDiscover.visit(`vil:b:${b.type}`); } catch (_) {}
     try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
   }
   function _closeScreen(redraw = true) {
     _incBox = null; try { if (typeof DigCreatures !== 'undefined' && DigCreatures.stopIncubator) DigCreatures.stopIncubator(); } catch (_) {}
-    _screen = null; _confirm = null; _pending = null; _msg = null; _stopTick();
+    _screen = null; _confirm = null; _pending = null; _msg = null; _stopTick(); _crReset();
     const s = _root && _root.querySelector('.vil-bscreen');
     if (s) s.remove();
     if (_stage) _stage.hidden = false;
@@ -725,7 +734,65 @@ const DigVillage = (() => {
     sec.appendChild(grid);
     const locked = _data.lockedParcels || [];
     if (h.maxRing != null && locked.length) sec.appendChild(el('p', 'vil-muted', h.needLevel ? tr('h_locked', { n: h.needLevel }) : tr('h_locked_none')));
+    _diglingsSection(box);
   };
+  // ── « Mes Diglings » depuis la maison (#136, GO du propriétaire du 25/12) ─────────────────────────
+  // Entrée compacte (nombre, portraits, états) → liste personnelle → fiche + expédition, sans quitter le village.
+  // Tout le contenu vient de DigCreatures (mêmes données, cartes et actions que l'inventaire) : rien n'est dupliqué ici.
+  const _C = () => (typeof DigCreatures !== 'undefined' && DigCreatures.mountMine ? DigCreatures : null);
+  function _crReset() { _crSub = null; _crBox = null; try { const C = _C(); if (C) C.stopMine(); } catch (_) {} }
+  function _diglingsSection(box) {
+    const C = _C();
+    if (!C) return;
+    const sec = _section(box, C.tr('vm_title'), 'vil-sec-dig');
+    const fill = () => {
+      sec.querySelectorAll('.vil-dig').forEach(n => n.remove());
+      const s = C.mineSummary();
+      if (!s) { sec.appendChild(el('p', 'vil-muted vil-dig', C.tr('loading'))); return; }
+      if (!s.count) { sec.appendChild(el('p', 'vil-muted vil-dig vil-dig-empty', s.empty)); return; }
+      const b = btn('', `vil-dig vil-dig-tile${s.back ? ' has-loot' : ''}`, () => _crOpen('list'), `${C.tr('vm_open')} — ${s.label}${s.states.length ? ` · ${s.states.join(' · ')}` : ''}`);
+      const pics = el('span', 'vil-dig-pics');
+      for (const p of s.portraits) {
+        const a = el('span', `cr-portrait vil-dig-ava variant-${p.variant}`, p.image ? null : p.icon);
+        a.style.setProperty('--cr-color', p.color);
+        if (p.image) { const im = el('img'); im.src = p.image; im.alt = ''; im.loading = 'lazy'; a.appendChild(im); }
+        pics.appendChild(a);
+      }
+      b.appendChild(pics);
+      const t = el('span', 'vil-dig-txt');
+      t.appendChild(el('b', null, s.label));
+      if (s.states.length) t.appendChild(el('span', 'vil-dig-states', s.states.join(' · ')));
+      b.appendChild(t);
+      b.appendChild(el('span', 'vil-dig-chev', '›'));
+      sec.appendChild(b);
+    };
+    fill();
+    // Relecture serveur à chaque ouverture de la maison (états, stamina, butin) ; l'entrée se remplit ensuite
+    if (!_crLoaded) { _crLoaded = true; C.load().then(() => { if (sec.isConnected) fill(); }).catch(() => {}); }
+  }
+  /** Ouvre la liste ('list') ou la fiche d'un Digling (uuid) dans l'écran de la maison ; la carte reste intacte. */
+  function _crOpen(sub) {
+    _crSub = sub; _crBox = null; _msg = null; _confirm = null;
+    render();
+    try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
+  }
+  /** Retour : fiche → liste → maison (jamais vers la Collection ni l'Inventaire). */
+  function _crBack() {
+    if (_crSub && _crSub !== 'list') { _crOpen('list'); return; }
+    _crReset(); _crLoaded = true;
+    render();
+    try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { const b = s.querySelector('.vil-sec-dig .vil-dig-tile') || s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
+  }
+  function _renderDiglings(scr) {
+    const C = _C();
+    if (!C) { _crReset(); return false; }
+    if (!_crBox || _crBox.dataset.sub !== String(_crSub)) {
+      _crBox = el('div', 'vil-diglings'); _crBox.dataset.sub = String(_crSub);
+      scr.appendChild(_crBox);
+      C.mountMine(_crBox, { uuid: _crSub === 'list' ? null : _crSub, onPick: uuid => _crOpen(uuid), reload: _crSub === 'list' });
+    } else scr.appendChild(_crBox);
+    return true;
+  }
   /**
    * Forge (#136, GO du 19/12) : onglet « Pioche » = une carte par branche (matériau) avec niveau, bonus actuel,
    * prochain niveau (bonus, durée, recette) et travaux. Onglet « Fonte » annoncé, sans fausse fonctionnalité.
@@ -839,11 +906,14 @@ const DigVillage = (() => {
     const keepScroll = scr ? scr.scrollTop : 0;
     if (!scr) {
       scr = el('section', 'vil-bscreen'); scr.setAttribute('role', 'region'); _root.appendChild(scr);
-      scr.addEventListener('keydown', e => { if (e.key === 'Escape' && !_confirm) { e.preventDefault(); _closeScreen(); } });
+      scr.addEventListener('keydown', e => { if (e.key === 'Escape' && !_confirm) { e.preventDefault(); if (_crSub) _crBack(); else _closeScreen(); } });
     }
     _stopTick();
     scr.textContent = '';
     scr.setAttribute('aria-label', c ? loc(c.names) : b.type);
+    // #136 (25/12) : sous-vue « Mes Diglings » de la maison (liste ou fiche), à la place du contenu de la maison
+    if (_crSub && b.kind === 'house' && _renderDiglings(scr)) { scr.scrollTop = keepScroll; return; }
+    if (_crSub) _crReset();
     // ① Visuel + niveau actuel + description
     // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
     const hero = el('div', b.kind === 'incubator' ? 'vil-hero vil-hero-compact' : 'vil-hero');

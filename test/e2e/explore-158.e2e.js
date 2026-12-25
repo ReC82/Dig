@@ -78,7 +78,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     const inv = page.locator('button', { hasText: '🎒' }).first();
     if (await inv.count()) await inv.click().catch(() => null);
     await pause(500);
-    await page.locator('.mon-tab', { hasText: 'Créatures' }).click();
+    await page.locator('.mon-tab', { hasText: 'Diglings' }).click();
     await page.waitForSelector('.cr-creature', { timeout: 8000 });
     await pause(500);
   };
@@ -149,7 +149,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
   await page.evaluate(async () => { await DigCreatures.load(); });
   const inv = page.locator('button', { hasText: '🎒' }).first(); if (await inv.count()) await inv.click().catch(() => null);
   await pause(400);
-  await page.locator('.mon-tab', { hasText: 'Creatures' }).click();
+  await page.locator('.mon-tab', { hasText: 'Diglings' }).click();
   await page.waitForSelector('.crx'); await pause(400);
   st = await page.evaluate(() => document.querySelector('.crx').textContent);
   check('anglais : textes de l\'exploration traduits', /Exploration/.test(st) && /Woodland edge/.test(st) && /Resting/.test(st), st.slice(0, 120));
