@@ -72,6 +72,9 @@ mesures et retour arrière : `docs/OPERATIONS.md`, section « Validation proport
   supprimer ou désactiver un test pour gagner du temps. La régression complète de nuit (CI 02:40 UTC sur develop)
   ouvre un ticket « [P0][Auto] Régression complète de nuit en échec » : aucune promotion vers `main` d'un SHA
   qui la contient. Le pipeline de test est lui-même CRITIQUE.
+- **Aucun e-mail réel depuis un test** (incident du 25/12/2026) : garde-fou `server/testMailGuard.js` (SMTP non local
+  refusé sous test), `account-mail-test.js` exige `--send` ; jamais `node --test` sans fichier ; tout essai d'envoi
+  réel reste manuel, sur décision du propriétaire (`docs/OPERATIONS.md`).
 - **Rapport** : profil, fichiers de test lancés (n/total), durée, preuve réutilisée ou exécutée (arbre), URL du
   run CI et son verdict, SHA servi. Chronologie d'une session : `node scripts/session-timeline.js <journal.jsonl>`.
 

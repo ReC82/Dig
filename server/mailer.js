@@ -25,6 +25,7 @@
 const fs   = require('fs');
 const path = require('path');
 const { sharedSmtpPath, readSmtpEnv } = require('./sharedSmtp');
+const { assertRealMailAllowed } = require('./testMailGuard');
 
 /** Textes des e-mails (texte brut : rien à échapper, aucun contenu distant). */
 const TEMPLATES = {
@@ -204,9 +205,13 @@ function createMailer(env = process.env) {
       socketTimeout:     20_000,
     });
     const replyTo = (env.MAIL_REPLY_TO || '').trim() || undefined;
-    deliver = (msg) => transport.sendMail({ from, replyTo, ...msg });
+    // #190 : jamais de connexion à un vrai SMTP depuis un test (garde-fou vérifié à chaque appel).
+    deliver = async (msg) => { assertRealMailAllowed(smtpHost, env); return transport.sendMail({ from, replyTo, ...msg }); };
     // Connexion et authentification sans envoi (ticket #43) : erreur réduite à son code.
-    verify = () => transport.verify().then(() => ({ ok: true }), err => ({ ok: false, error: smtpErrorSummary(err) }));
+    verify = async () => {
+      try { assertRealMailAllowed(smtpHost, env); } catch (err) { return { ok: false, error: smtpErrorSummary(err) }; }
+      return transport.verify().then(() => ({ ok: true }), err => ({ ok: false, error: smtpErrorSummary(err) }));
+    };
     summary = `SMTP ${smtpHost}:${port} (${port === 465 || String(env.SMTP_SECURE || '').toLowerCase() === 'true' ? 'TLS direct' : 'STARTTLS si proposé'}), `
       + `expéditeur @${senderDomain(from) || '?'}${env.SMTP_USER ? ', authentifié' : ', sans authentification'}`;
   } else if (mode === 'shared') {
@@ -228,6 +233,7 @@ function createMailer(env = process.env) {
     const nodemailer = require('nodemailer');
     const open = () => {
       const c = readSmtpEnv(file, SHARED_REQUIRED);
+      assertRealMailAllowed(c.HOST, env);   // #190 : jamais le SMTP partagé réel depuis un test
       const port = parseInt(c.PORT, 10) || 465;
       return {
         from: { name: fromName, address: bareAddress(c.FROM) || fromAddr },

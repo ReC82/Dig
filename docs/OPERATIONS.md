@@ -512,6 +512,24 @@ DB_FILE=/tmp/dig-seed.sqlite node server/seed-test.js --check    # classement
 DB_FILE=/tmp/dig-seed.sqlite PORT=3101 node server/index.js      # serveur de test sur cette base
 ```
 
+### Aucun e-mail réel depuis un test (#190, retour du propriétaire du 25/12/2026)
+
+Incident démontré : le 25/12/2026 à 17:39:23 UTC, `node scripts/run-tests.js --test-reporter=…` (options sans
+fichier, ancienne version du lanceur) a laissé `node --test` appliquer son motif par défaut `**/*-test.js` ; il a
+exécuté `scripts/account-mail-test.js` avec le vrai HOME et un « DIG! — E-mail de test » réel est parti à
+17:39:24 UTC vers l'adresse administrateur du SMTP partagé. Protections :
+
+- `server/testMailGuard.js` : sous un exécuteur de tests (`NODE_TEST_CONTEXT` ou `DIG_TEST_RUN_DIR`, hérités par
+  les serveurs de test), toute connexion SMTP (envoi **et** vérification) vers un hôte non local est refusée
+  (`ETESTGUARD`) avant d'ouvrir la connexion — mailer dédié, SMTP partagé et e-mails de saison. Les faux SMTP
+  locaux (127.0.0.1) des tests restent utilisables. Sans effet en production ni pour une commande manuelle.
+- `scripts/account-mail-test.js` n'envoie rien sans `--send` explicite et refuse sous un exécuteur de tests.
+- Le lanceur passe toujours la liste explicite `test/*.test.js` ; l'inventaire des fichiers hors `test/` captés
+  par le motif par défaut de `node --test` est figé par `test/no-real-mail-190.test.js`.
+- Ne jamais lancer `node --test` sans fichier à la racine du dépôt. Un essai d'envoi réel
+  (`account-mail-test.js --send`, `mail-check.js --send`, `dig-smtp-config.sh --test`, `season-mail-test.js --send`)
+  reste une commande **manuelle**, sur décision explicite du propriétaire.
+
 ## Hygiène du stockage (ticket #138)
 
 `scripts/storage-hygiene.js` — audit en lecture seule, nettoyage sûr et bilan de fin de ticket.
