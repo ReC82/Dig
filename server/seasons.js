@@ -583,7 +583,11 @@ function processAntiCheat(userId, seasonId, seasonStats, config, username, nowMs
   // finir le bloc dans celle-ci. Un seul bloc est en cours à la fois : au plus UN clic reporté, et seulement si
   // le cumul déclaré a un clic d'avance sur les blocs (total blocs manuels ≤ total clics, toujours vrai).
   const carry          = manualBlockRule(config) === 'any_hit' && tracking.last_manual_clicks > tracking.last_blocks ? 1 : 0;
-  const validBlocks    = Math.min(deltaBlocks, deltaClicks + carry);
+  // Rage naturelle (#166, décision du propriétaire du 24/12) : chaque destruction classée enregistrée par le serveur
+  // (maintien de 3 s validé dans la portion commune) autorise UN bloc manuel sans clic, une seule fois. Aucun clic fictif.
+  let rageBlocks = 0;
+  try { rageBlocks = require('./rage').rankCredit(userId, seasonId, nowMs); } catch (_) { rageBlocks = 0; }
+  const validBlocks    = Math.min(deltaBlocks, deltaClicks + carry + rageBlocks);
   const windowSecs     = Math.min(deltaSecs, AC_MAX_WINDOW_SECS);
   const inferredCps    = deltaClicks / windowSecs;
   // Minimum 10 % pour ne jamais bloquer totalement un joueur, mais jamais plus que
@@ -918,6 +922,11 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
   let bombs = { meters: 0, minHp: 0, exactHp: 0 };
   try { bombs = require('./bombs').depthCredit(userId, seasonId, claimedDepth, nowMs); }
   catch (err) { console.error('[validateDepth] bombes', err.message); }
+  // Rage (#166) : chaque destruction Rage réelle crédite de même UNE fois son mètre et les PV de son bloc
+  try {
+    const rg = require('./rage').depthCredit(userId, seasonId, claimedDepth, nowMs);
+    bombs = { meters: bombs.meters + rg.meters, minHp: bombs.minHp + rg.minHp, exactHp: bombs.exactHp + rg.exactHp };
+  } catch (err) { console.error('[validateDepth] rage', err.message); }
   const ceiling  = Math.max(t.accepted_depth, 1) + hand.ok + auto.ok + bombs.meters;
   const target   = Math.min(claimedDepth, ceiling);
 
