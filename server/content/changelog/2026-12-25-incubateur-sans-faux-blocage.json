@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-25-incubateur-sans-faux-blocage",
+  "ticket": 168,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏡",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Village : plus de faux « Trop de tentatives »",
+    "en": "Village: no more false “Too many attempts”",
+    "nl": "Dorp: geen valse „Te veel pogingen” meer",
+    "es": "Aldea: se acabó el falso «Demasiados intentos»"
+  },
+  "summaries": {
+    "fr": "Le problème qui bloquait une construction après quelques soins à tes œufs est corrigé : tu peux chauffer, caresser puis construire sans attendre. Un incubateur vide n'affiche plus non plus le message d'une caresse faite ailleurs.",
+    "en": "The problem that blocked a construction after a few actions on your eggs is fixed: you can warm, pet and then build without waiting. An empty incubator also no longer shows the message of a pet done elsewhere.",
+    "nl": "Het probleem dat een bouwwerk blokkeerde na een paar acties met je eieren is opgelost: je kunt verwarmen, aaien en daarna meteen bouwen. Een lege broedmachine toont ook niet langer het bericht van een aai elders.",
+    "es": "Corregido el problema que bloqueaba una construcción tras unas cuantas acciones con tus huevos: puedes calentar, acariciar y luego construir sin esperar. Una incubadora vacía ya no muestra el mensaje de una caricia hecha en otro sitio."
+  }
+}

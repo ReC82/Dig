@@ -51,7 +51,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
     try { creatures.processHoliday(uid, { trigger: 'view' }); } catch (err) { console.error('[holiday168] view', err.message); }   // #168
     try { res.json(creatures.playerView(uid)); } catch (err) { fail(res, err, 'GET /api/creatures'); }
   });
-  const action = (path, fn) => app.post(path, limit.shop, (req, res) => {
+  const action = (path, fn) => app.post(path, limit.creatures || limit.shop, (req, res) => {
     const uid = player(req, res); if (!uid) return;
     try { const r = fn(uid, req.body ?? {}); res.json({ ok: true, ...r, creatures: view(uid) }); }
     catch (err) {
