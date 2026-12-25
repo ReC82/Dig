@@ -101,13 +101,17 @@ test('chaque légendaire naturel fini à la main et validé ≥ 250 m donne sa c
   save(b, { manual: 10, depth: 190 });
   assert.strictEqual(save(b, { manual: 20, depth: 200, hand: { emeraude: 1 } }, { rand: () => 0 }), null, 'émeraude sous 250 m');
   assert.ok(save(b, { manual: 80, depth: 260, hand: { emeraude: 2 } }, { rand: () => 0 }), 'palier 250 m inclus');
-  // Plusieurs légendaires dans une même sauvegarde : 1 − 0,9^n
+  // Plusieurs légendaires dans une même sauvegarde : un jet de 10 % PAR bloc (#177 : jet unique par bloc ; même
+  // probabilité 1 − 0,9^n qu'avant d'obtenir au moins un œuf)
+  const seqRand = vals => { const r = () => { r.calls++; return vals.length ? vals.shift() : 0.99; }; r.calls = 0; return r; };
   const m = newUser();
   save(m, { manual: 100, depth: 900 });
-  assert.strictEqual(save(m, { manual: 110, depth: 910, hand: { emeraude: 2, diamant: 1 } }, { rand: () => 1 - Math.pow(0.9, 3) + 1e-9 }), null);
+  const lose = seqRand([0.1, 0.5, 0.99]);
+  assert.strictEqual(save(m, { manual: 110, depth: 910, hand: { emeraude: 2, diamant: 1 } }, { rand: lose }), null);
+  assert.strictEqual(lose.calls, 3, '3 légendaires = 3 jets');
   const m2 = newUser();
   save(m2, { manual: 100, depth: 900 });
-  assert.ok(save(m2, { manual: 110, depth: 910, hand: { emeraude: 2, diamant: 1 } }, { rand: () => 1 - Math.pow(0.9, 3) - 1e-9 }), '3 légendaires = 3 chances');
+  assert.ok(save(m2, { manual: 110, depth: 910, hand: { emeraude: 2, diamant: 1 } }, { rand: seqRand([0.5, 0.5, 0.0999, 0]) }), '3 légendaires = 3 chances');
 });
 
 test('transition depuis un curseur « diamant seul » : nouveau point de départ, sans rétro-drop ni perte ensuite', () => {

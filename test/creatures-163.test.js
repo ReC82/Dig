@@ -63,7 +63,8 @@ test.before(() => {
 });
 
 test('types initiaux, édition Premiers pas et canal « starter » distincts de Lithor et du parrainage', () => {
-  assert.deepStrictEqual(creatures.types().map(t => t.id), ['roche', 'feu', 'nature', 'eau', 'cristal', 'terre']);
+  // #177 : Glace, Foudre, Air ajoutés APRÈS les 6 types initiaux (ordre et identifiants conservés)
+  assert.deepStrictEqual(creatures.types().map(t => t.id), ['roche', 'feu', 'nature', 'eau', 'cristal', 'terre', 'glace', 'foudre', 'air']);
   const e = creatures.editions().find(x => x.id === 'premiers_pas');
   assert.deepStrictEqual([e.speciesId, e.status, e.channels.starter.quota, e.channels.mining.quota, e.minDepth], ['mousselin', 'draft', 1_000_000, 0, 0]);
   assert.strictEqual(creatures.editions().find(x => x.id === 'fondatrice').channels.starter.quota, 0);

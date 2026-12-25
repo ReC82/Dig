@@ -18,6 +18,11 @@ const DigCreatures = (() => {
       talent_soon: 'bientôt actif',
       hunt_leg: 'Sous {d} m, chaque bloc légendaire ({m}) cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
       src_mining_leg: '⛏️ Bloc légendaire {m} cassé à la main dès {d} m · {r} / {c} œufs restants · 1 par joueur',
+      fp_title: '🦴 Collection fossile', fp_line: '{o} type(s) à trouver · {r} / {c} œufs restants', fp_owned: 'obtenu', fp_sold: 'épuisé', fp_help_btn: 'Comment ça marche ?',
+      fp_help: 'Sous {d} m, chaque bloc légendaire ({m}) cassé à la main{rage} a 1 chance sur {k} de cacher un œuf fossilisé — un seul tirage par bloc pour toute la collection. Le type est ensuite tiré au hasard parmi ceux encore disponibles pour toi : {n} œufs par type, 1 par joueur et par type. Ni l\'Auto-Dig, ni les bombes, ni les runes, ni les potions ne comptent. Le {DIGLING} reste secret jusqu\'à l\'éclosion.',
+      fp_rage: ' ou détruit par ta Rage naturelle', fp_done: 'Tu as déjà un œuf de chaque type disponible. Bravo !',
+      disc_story_fossil: 'Une forme ovale et lourde s\'est détachée de la roche : un œuf fossilisé de type {t}. Quelque chose dort à l\'intérieur depuis des millénaires…',
+      src_pool: '🎲 1 chance sur {k} par bloc pour toute la collection fossile, type au hasard',
       hunt: 'Sous {d} m, un bloc de {m} cassé à la main peut cacher un œuf fossilisé de l\'{e} : encore {r} / {c} à découvrir, 1 par joueur. Ni l\'Auto-Dig, ni les bombes, ni les runes ne comptent.',
       no_creatures: 'Aucun {DIGLING} pour l\'instant. Fais éclore un œuf dans ton incubateur.',
       st_stored: 'Conservé dans ton inventaire', incubate: '🪺 Mettre en incubation', need_incubator: 'Construis d\'abord un incubateur dans 🏡 Mon village (après la maison).',
@@ -91,6 +96,11 @@ const DigCreatures = (() => {
       talent_soon: 'active soon',
       hunt_leg: 'Below {d} m, every legendary block ({m}) broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
       src_mining_leg: '⛏️ Legendary block {m} broken by hand from {d} m · {r} / {c} eggs left · 1 per player',
+      fp_title: '🦴 Fossil collection', fp_line: '{o} type(s) to find · {r} / {c} eggs left', fp_owned: 'found', fp_sold: 'sold out', fp_help_btn: 'How does it work?',
+      fp_help: 'Below {d} m, every legendary block ({m}) broken by hand{rage} has a 1 in {k} chance to hide a fossil egg — a single draw per block for the whole collection. The type is then picked at random among those still available to you: {n} eggs per type, 1 per player and per type. Auto-Dig, bombs, runes and potions never count. The {DIGLING} stays secret until it hatches.',
+      fp_rage: ' or destroyed by your natural Rage', fp_done: 'You already have an egg of every available type. Well done!',
+      disc_story_fossil: 'A heavy oval shape came loose from the rock: a {t} fossil egg. Something has been sleeping inside for millennia…',
+      src_pool: '🎲 1 in {k} chance per block for the whole fossil collection, random type',
       hunt: 'Below {d} m, a {m} block broken by hand may hide a fossil egg from the {e}: {r} / {c} still to find, 1 per player. Auto-Dig, bombs and runes never count.',
       no_creatures: 'No {DIGLINGS} yet. Hatch an egg in your incubator.',
       st_stored: 'Kept in your inventory', incubate: '🪺 Place in incubator', need_incubator: 'First build an incubator in 🏡 My village (after the house).',
@@ -161,6 +171,11 @@ const DigCreatures = (() => {
       talent_soon: 'binnenkort actief',
       hunt_leg: 'Onder {d} m kan elk met de hand gebroken legendarisch blok ({m}) een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
       src_mining_leg: '⛏️ Legendarisch blok {m} met de hand gebroken vanaf {d} m · nog {r} / {c} eieren · 1 per speler',
+      fp_title: '🦴 Fossielencollectie', fp_line: '{o} type(s) te vinden · nog {r} / {c} eieren', fp_owned: 'gevonden', fp_sold: 'uitverkocht', fp_help_btn: 'Hoe werkt het?',
+      fp_help: 'Onder {d} m heeft elk met de hand gebroken legendarisch blok ({m}){rage} 1 kans op {k} om een fossiel ei te verbergen — één enkele trekking per blok voor de hele collectie. Het type wordt daarna willekeurig gekozen uit de types die nog voor jou beschikbaar zijn: {n} eieren per type, 1 per speler en per type. Auto-Dig, bommen, runen en drankjes tellen nooit mee. De {DIGLING} blijft geheim tot hij uitkomt.',
+      fp_rage: ' of vernietigd door je natuurlijke Woede', fp_done: 'Je hebt al een ei van elk beschikbaar type. Bravo!',
+      disc_story_fossil: 'Een zware ovale vorm kwam los uit de rots: een fossiel ei van het type {t}. Er slaapt al millennia iets in…',
+      src_pool: '🎲 1 kans op {k} per blok voor de hele fossielencollectie, willekeurig type',
       hunt: 'Onder {d} m kan een met de hand gebroken blok {m} een fossiel ei van de {e} verbergen: nog {r} / {c} te vinden, 1 per speler. Auto-Dig, bommen en runen tellen nooit mee.',
       no_creatures: 'Nog geen {DIGLINGS}. Laat een ei uitkomen in je broedmachine.',
       st_stored: 'Bewaard in je inventaris', incubate: '🪺 In de broedmachine leggen', need_incubator: 'Bouw eerst een broedmachine in 🏡 Mijn dorp (na het huis).',
@@ -231,6 +246,11 @@ const DigCreatures = (() => {
       talent_soon: 'pronto activo',
       hunt_leg: 'Por debajo de {d} m, cada bloque legendario ({m}) roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
       src_mining_leg: '⛏️ Bloque legendario {m} roto a mano desde {d} m · quedan {r} / {c} huevos · 1 por jugador',
+      fp_title: '🦴 Colección fósil', fp_line: '{o} tipo(s) por encontrar · quedan {r} / {c} huevos', fp_owned: 'conseguido', fp_sold: 'agotado', fp_help_btn: '¿Cómo funciona?',
+      fp_help: 'Por debajo de {d} m, cada bloque legendario ({m}) roto a mano{rage} tiene 1 posibilidad entre {k} de esconder un huevo fósil — un único sorteo por bloque para toda la colección. Después, el tipo se elige al azar entre los que aún tienes disponibles: {n} huevos por tipo, 1 por jugador y por tipo. Ni el Auto-Dig, ni las bombas, ni las runas, ni las pociones cuentan. El {DIGLING} sigue siendo un secreto hasta que eclosiona.',
+      fp_rage: ' o destruido por tu Furia natural', fp_done: 'Ya tienes un huevo de cada tipo disponible. ¡Bravo!',
+      disc_story_fossil: 'Una forma ovalada y pesada se ha desprendido de la roca: un huevo fósil de tipo {t}. Algo duerme dentro desde hace milenios…',
+      src_pool: '🎲 1 posibilidad entre {k} por bloque para toda la colección fósil, tipo al azar',
       hunt: 'Por debajo de {d} m, un bloque de {m} roto a mano puede esconder un huevo fósil de la {e}: quedan {r} / {c} por descubrir, 1 por jugador. Ni el Auto-Dig, ni las bombas, ni las runas cuentan.',
       no_creatures: 'Aún no tienes {DIGLINGS}. Haz eclosionar un huevo en tu incubadora.',
       st_stored: 'Guardado en tu inventario', incubate: '🪺 Poner en la incubadora', need_incubator: 'Primero construye una incubadora en 🏡 Mi aldea (después de la casa).',
@@ -496,7 +516,8 @@ const DigCreatures = (() => {
     const st = data.starter;
     if (stLive) box.appendChild(_starterCard(st));
     const dsc = data.discovery;
-    if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau(x), œufs restants
+    if (dsc && dsc.live && Array.isArray(dsc.pool) && dsc.pool.length > 1) box.appendChild(_fossilCard(dsc));   // #177 : collection multi-types
+    else if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau(x), œufs restants
       box.appendChild(el('p', 'mon-note cr-hunt muted', tr(_legend(dsc) ? 'hunt_leg' : 'hunt', { d: num(dsc.minDepth), m: _matsLabel(dsc, true),
         e: loc(dsc.edition.names), r: num(dsc.edition.remaining), c: num(dsc.edition.cap) })));
     }
@@ -506,6 +527,28 @@ const DigCreatures = (() => {
     // Règles derrière un accordion fermé (#163, UX mobile-first) : seulement quand un œuf est concerné par l'incubation
     if (data.eggs.length) box.appendChild(_fold(tr('rules_btn'), tr('rules', { f: num(r.fuelPerHour * k, 2), m: num(r.reserveMax), c: num(r.careIntervalHours / k, 2), d: dur((r.durationHours * 3_600_000) / k) }), 'cr-rules'));
     return box;
+  }
+
+  /**
+   * #177 — carte compacte de la collection fossile : une ligne (types à trouver, œufs restants), une puce par TYPE (jamais le
+   * nom ni l'image du {DIGLING}) avec son état — reste / obtenu / épuisé — et la règle complète derrière ⓘ (mobile-first).
+   */
+  function _fossilCard(dsc) {
+    const card = el('article', 'cr-fossil-card');
+    card.appendChild(el('strong', 'cr-fossil-title', tr('fp_title')));
+    card.appendChild(el('p', 'cr-fossil-line', dsc.poolOpenForMe > 0 ? tr('fp_line', { o: num(dsc.poolOpenForMe), r: num(dsc.poolRemaining), c: num(dsc.poolCap) }) : tr('fp_done')));
+    const chips = el('div', 'cr-fossil-types');
+    for (const x of dsc.pool) {
+      const label = x.state === 'owned' ? `✓ ${tr('fp_owned')}` : x.state === 'sold_out' ? tr('fp_sold') : `${num(x.remaining)} / ${num(x.cap)}`;
+      const c = el('span', `cr-fossil-chip is-${x.state}`, `${x.type ? x.type.icon || '' : '🥚'} ${x.type ? loc(x.type.names) : loc(x.names)} · ${label}`);
+      if (x.type && x.type.color) c.style.setProperty('--cr-type', x.type.color);
+      chips.appendChild(c);
+    }
+    card.appendChild(chips);
+    const k = dsc.chancePct > 0 ? Math.max(1, Math.round(100 / dsc.chancePct)) : 0;
+    const n = (dsc.pool.find(x => x.cap) || {}).cap || 0;
+    card.appendChild(_fold(tr('fp_help_btn'), tr('fp_help', { d: num(dsc.minDepth), m: _matsLabel(dsc, true), k: num(k), n: num(n), rage: dsc.rage ? tr('fp_rage') : '' }), 'cr-fossil-help'));
+    return card;
   }
 
   /** Accordion fermé par défaut (aide ⓘ) : texte seul. */
@@ -767,7 +810,11 @@ const DigCreatures = (() => {
     return one({ id: x.materialId, names: x.materialNames, icon: x.materialIcon });
   }
   function _srcText(x) {
-    if (x.kind === 'mining') return tr(_legend(x) ? 'src_mining_leg' : 'src_mining', { m: _matsLabel(x, false), d: num(x.minDepth), r: num(x.remaining), c: num(x.cap) });
+    if (x.kind === 'mining') {
+      const base = tr(_legend(x) ? 'src_mining_leg' : 'src_mining', { m: _matsLabel(x, false), d: num(x.minDepth), r: num(x.remaining), c: num(x.cap) });
+      // #177 : jet commun à toute la collection fossile (jamais 10 % par type)
+      return x.poolSize > 1 && x.chancePct > 0 ? `${base} · ${tr('src_pool', { k: num(Math.max(1, Math.round(100 / x.chancePct))) })}` : base;
+    }
     if (x.kind === 'referral') return tr('src_referral', { n: num(x.referees), d: num(x.depth) });
     if (x.kind === 'starter') return tr('src_starter');
     if (x.kind === 'holiday') return tr(x.live ? 'src_holiday' : 'src_holiday_past', { a: _hd(x.startsAt), b: _hd(x.endsAt, true) });   // #168
@@ -1121,7 +1168,9 @@ const DigCreatures = (() => {
     const ch = e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : null;
     return { festive: !!e.holiday, kicker: e.holiday ? tr('disc_kicker_xmas') : null, found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
       context: e.test ? tr('i_test') : `${loc(e.edition && e.edition.names)} · ${_serial(e.serial, e.edition)}`,
-      foundText: tr('found', { d: day(e.foundAt) }), story: tr(ch ? `disc_story_${ch}` : 'disc_story'), extra: [{ note: true, text: tr('disc_note') }] };
+      foundText: tr('found', { d: day(e.foundAt) }),
+      // #177 : œuf d'une édition fossile d'un autre type que l'ambre de Lithor → récit générique avec le TYPE (jamais l'espèce)
+      story: !ch && e.edition && e.edition.type && e.edition.id !== 'fondatrice' ? tr('disc_story_fossil', { t: loc(e.edition.type.names) }) : tr(ch ? `disc_story_${ch}` : 'disc_story'), extra: [{ note: true, text: tr('disc_note') }] };
   }
 
 

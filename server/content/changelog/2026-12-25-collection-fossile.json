@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-25-collection-fossile",
+  "ticket": 177,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🦴",
+  "link": "eggs",
+  "audience": "registered",
+  "image": "/assets/creatures/v1/oeuf-fossile-256.webp",
+  "titles": {
+    "fr": "🦴 Collection fossile : 9 types de Diglings à déterrer",
+    "en": "🦴 Fossil collection: 9 types of Diglings to dig up",
+    "nl": "🦴 Fossielencollectie: 9 soorten Diglings om op te graven",
+    "es": "🦴 Colección fósil: 9 tipos de Diglings por desenterrar"
+  },
+  "summaries": {
+    "fr": "Sous 250 m, chaque bloc légendaire cassé à la main a 1 chance sur 10 de cacher un œuf fossilisé, et le type est tiré au hasard : Roche, Feu, Nature, Eau, Cristal, Terre, Glace, Foudre ou Air. Chaque type n'a que 20 œufs, un seul par joueur : à toi de compléter ta collection !",
+    "en": "Below 250 m, every legendary block broken by hand has a 1 in 10 chance to hide a fossil egg, and its type is random: Rock, Fire, Nature, Water, Crystal, Earth, Ice, Lightning or Air. Each type has only 20 eggs, one per player: complete your collection!",
+    "nl": "Onder 250 m heeft elk met de hand gebroken legendarisch blok 1 kans op 10 om een fossiel ei te verbergen, en het type is willekeurig: Rots, Vuur, Natuur, Water, Kristal, Aarde, IJs, Bliksem of Lucht. Elk type heeft maar 20 eieren, één per speler: vervolledig je collectie!",
+    "es": "Por debajo de 250 m, cada bloque legendario roto a mano tiene 1 posibilidad entre 10 de esconder un huevo fósil, y el tipo es al azar: Roca, Fuego, Naturaleza, Agua, Cristal, Tierra, Hielo, Rayo o Aire. Cada tipo solo tiene 20 huevos, uno por jugador: ¡completa tu colección!"
+  }
+}

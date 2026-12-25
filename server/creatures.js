@@ -34,6 +34,7 @@ const monuments = require('./monuments');
 
 const conn = () => db.getDb();
 const KEY = 'creatures';
+const FOSSIL = require('./fossilCollection177');
 const HOUR = 3_600_000;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
@@ -46,6 +47,7 @@ const EDITION_CATEGORIES = ['ordinary', 'event'];   // #168 : 'event' = édition
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
 const STAT_KEYS = ['hp', 'atk', 'def', 'shield', 'speed'];
 const BESTIARY_MODES = ['auto', 'shown', 'hidden'];
+const DIETS = ['herbivore', 'carnivore', 'omnivore'];   // #177 / #170 : métadonnée descriptive, aucun nourrissage
 
 /**
  * #163 — Types d'espèces (proposition du propriétaire du 24/12 : Roche, Feu, Nature, Eau, Cristal, Terre). Modèle
@@ -59,6 +61,7 @@ const DEFAULT_TYPES = [
   { id: 'eau', icon: '💧', color: '#3d8fd6', sort: 40, names: N('Eau', 'Water', 'Water', 'Agua') },
   { id: 'cristal', icon: '💎', color: '#9b7fe0', sort: 50, names: N('Cristal', 'Crystal', 'Kristal', 'Cristal') },
   { id: 'terre', icon: '🟤', color: '#a0703c', sort: 60, names: N('Terre', 'Earth', 'Aarde', 'Tierra') },
+  ...FOSSIL.FOSSIL_TYPES_177,   // #177 : Glace, Foudre, Air (gamme initiale de 9 types, table toujours extensible)
 ];
 const TYPE_STATUSES = ['active', 'hidden'];
 /** Type initial des espèces existantes (posé une seule fois par la décision #163, jamais par-dessus un choix du panel). */
@@ -83,7 +86,8 @@ const DEFAULT_SETTINGS = {
   // de ce matériau. null = tous les blocs éligibles (comportement #135).
   // materialRarity (#153, GO du 24/12) : rareté du catalogue publié ciblée (ex. 'legendaire') — TOUS les matériaux naturels
   // de cette rareté comptent, en plus de materialId s'il est classé autrement (l'ensemble est l'union des deux).
-  drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', audience: 'registered', epoch: 0, materialId: null, materialRarity: null },
+  // editionIds (#177) : pool fossile — éditions (une par type) tirées par le MÊME jet ; vide = la seule editionId (#153).
+  drop: { enabled: false, chancePerMillion: 0, maxPerPlayerPerEdition: 1, editionId: 'fondatrice', editionIds: [], audience: 'registered', epoch: 0, materialId: null, materialRarity: null },
   incubation: { durationHours: 168, fuelItem: 'charbon', fuelPerHour: 1, reserveMax: 72, careIntervalHours: 48, careExpired: 'slow', slowPct: 50, sandboxTimeScale: 24 },
   // #157 — incubateur du village constructible par tous (décision appliquée une fois ; OFF = bouton d'urgence du panel).
   // L'incubation des œufs PUBLICS reste fermée (drapeau `creatures`) jusqu'à la recette + GO du propriétaire.
@@ -314,6 +318,8 @@ const DEFAULT_SPECIES = [
     // sans perte si froid ou sans soin, éclosion volontaire. Réglable au panel (fiche de l'espèce).
     incubation: { durationHours: 2, fuelPerHour: 1, reserveMax: 4, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 },
     talents: GIVRELUTIN_TALENTS },
+  // #177 — 8 espèces fossiles originales (une par type hors Roche) : fiches en BROUILLON jusqu'à la décision #177
+  ...FOSSIL.FOSSIL_SPECIES_177,
 ];
 
 /**
@@ -347,6 +353,8 @@ const DEFAULT_EDITIONS = [
   { id: 'noel_2026', speciesId: 'givrelutin', cap: 1_000_000, status: 'draft', minDepth: 0, open: true, category: 'event',
     names: N('Édition Noël 2026', 'Christmas 2026 edition', 'Kersteditie 2026', 'Edición Navidad 2026'),
     channels: { event: 1_000_000 } },
+  // #177 — 8 éditions fossiles limitées (20 œufs, canal minage, 250 m), brouillon jusqu'à la décision #177
+  ...FOSSIL.FOSSIL_EDITIONS_177,
 ];
 
 const OWNER_DECISIONS = [
@@ -369,6 +377,7 @@ const OWNER_DECISIONS = [
   { id: 'issue168-holiday-egg-2026-12-25', kind: 'holiday168' },
   { id: 'issue168-niviko-name-2026-12-25', kind: 'niviko168' },
   { id: 'issue168-event-incubator-2h-2026-12-25', kind: 'eventInc168' },
+  { id: 'issue177-fossil-pool-2026-12-25', kind: 'fossil177' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
 ];
@@ -620,6 +629,7 @@ function init() {
   addCol('creature_cursors', 'mat_id', 'TEXT');
   addCol('creature_cursors', 'last_mat_hand', 'INTEGER');
   addCol('creature_cursors', 'last_mat_valid', 'INTEGER');
+  addCol('creature_cursors', 'last_rage_id', 'INTEGER');                   // #177 : dernière destruction de Rage examinée
   // #157 (21/12) : œuf/créature expérimental du propriétaire (marqué test) et retrait SANS suppression (recette répétable)
   addCol('creature_eggs', 'test', 'INTEGER NOT NULL DEFAULT 0');
   addCol('creature_eggs', 'retired_at', 'TEXT');
@@ -760,6 +770,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
+    if (d.kind === 'fossil177') {
+      try { const r = applyFossil177(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     if (d.kind === 'legendary153') {
       try { const r = applyLegendary153(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
@@ -855,6 +870,68 @@ function _importFoundingVisuals(cfg = FOUNDING_153) {
  * en brouillon ; édition activée seulement depuis le brouillon ; drop activé seulement s'il n'a jamais été activé (epoch 0) —
  * un OFF du panel n'est jamais rejoué.
  */
+/**
+ * #177 — GO du propriétaire du 25/12/2026 (ticket #177 + compléments 15:23 / 15:26) : collection fossile multi-types.
+ * Pour chaque espèce fossile dont les DEUX visuels définitifs (créature puis œuf, API image #154) sont versionnés dans
+ * art/creatures/<espèce>/ (provenance.json) : import dans l'atelier, fiche publiée (jamais avec un visuel provisoire),
+ * édition activée depuis le brouillon. Pool du drop = Édition fondatrice + éditions fossiles prêtes, posé seulement si le
+ * panel n'a jamais choisi de pool. N'ACTIVE PAS le drop (un OFF du panel reste OFF) ; taux, matériaux, palier, quotas
+ * existants et Lithor inchangés. Une espèce non prête reste en brouillon, hors du tirage.
+ */
+const FOSSIL_177 = {
+  id: 'issue177-fossil-pool-2026-12-25',
+  note: 'GO du propriétaire du 25/12/2026 (#177) : collection fossile multi-types — 1 espèce par type, éditions de 20 œufs, 1 par joueur, jet unique 10 % par bloc légendaire éligible dès 250 m',
+};
+function _fossilVisuals(speciesId) {
+  const fs = require('fs'), path = require('path');
+  const dir = `art/creatures/${speciesId}`;
+  let prov = null;
+  try { prov = JSON.parse(fs.readFileSync(path.join(__dirname, '..', dir, 'provenance.json'), 'utf8')); } catch (_) { return null; }
+  const a = prov?.assets;
+  if (!a?.creature?.sha || !a?.egg?.sha) return null;
+  return { dir, creature: { target: a.creature.target, sha: a.creature.sha, file: a.creature.file }, egg: { target: a.egg.target, sha: a.egg.sha, file: a.egg.file } };
+}
+function applyFossil177(d = { id: FOSSIL_177.id }, cfg = FOSSIL_177, { species: list = FOSSIL.FOSSIL_SPECIES_177, editions: eds = FOSSIL.FOSSIL_EDITIONS_177 } = {}) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`;
+    const before = settings().drop;
+    const done = { species: {}, editions: {} };
+    const ready = [];
+    for (const def of list) {
+      const ed = eds.find(e => e.speciesId === def.id);
+      if (!_species(def.id) || !ed || !_edition(ed.id)) { done.species[def.id] = 'absente'; continue; }
+      const vis = _fossilVisuals(def.id);
+      const imported = vis ? _importFoundingVisuals({ id: d.id, speciesId: def.id, visuals: vis }) : null;
+      let sp = _species(def.id);
+      if (sp.catalogStatus !== 'published') {
+        if (!sp.image || !sp.eggImage) { done.species[def.id] = 'brouillon (visuels définitifs manquants)'; continue; }
+        publishSpecies(sp.id, { go: 'GO', note: cfg.note }, { actor });
+        done.species[def.id] = 'publiée (visuels définitifs)';
+      } else done.species[def.id] = 'déjà publiée';
+      sp = _species(def.id);
+      if (imported) done.species[def.id] += ` ${imported.creature ? '✓' : '✗'}/${imported.egg ? '✓' : '✗'}`;
+      const e = _edition(ed.id);
+      if (e.status === 'draft') { saveEdition(e.id, { status: 'active', go: 'GO', note: cfg.note }, { actor }); done.editions[e.id] = 'active'; }
+      else done.editions[e.id] = `inchangée (${e.status})`;
+      if (_edition(ed.id).status === 'active') ready.push(ed.id);
+    }
+    const touched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'settings' AND details LIKE '%\"drop.editionIds\"%' LIMIT 1").get();
+    if (!touched && !(Array.isArray(before.editionIds) && before.editionIds.length)) {
+      const pool = [...new Set([before.editionId, ...ready])];
+      updateSettings({ drop: { editionIds: pool }, note: cfg.note }, { actor });
+      done.pool = pool;
+    } else done.pool = `inchangé (${(before.editionIds ?? []).join(', ') || 'réglé dans le panel'})`;
+    done.drop = `inchangé (enabled=${before.enabled}, ${before.chancePerMillion} / million, palier par édition)`;
+    _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_fossil177', JSON.stringify({ editionIds: before.editionIds ?? [] }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
 /** Décision LEGENDARY_153 : n'active rien (un OFF du panel reste OFF), ne change que la règle de matériau si elle est encore celle de #153. */
 function applyLegendary153(d = { id: LEGENDARY_153.id }, cfg = LEGENDARY_153) {
   const c = conn();
@@ -1278,6 +1355,18 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       if (!_edition(drp.editionId)) throw new CreatureError(400, 'Édition inconnue.', 'bad_edition');
       next.drop.editionId = String(drp.editionId);
     }
+    // #177 — pool fossile : éditions tirées par le même jet (vide = la seule editionId). Ordre conservé, doublons retirés.
+    if (drp.editionIds !== undefined) {
+      const list = drp.editionIds == null ? [] : drp.editionIds;
+      if (!Array.isArray(list) || list.length > 30) throw new CreatureError(400, 'Pool fossile : liste de 30 éditions au plus.', 'bad_setting');
+      const ids = [...new Set(list.map(x => String(x ?? '').trim()).filter(Boolean))];
+      for (const id of ids) if (!_edition(id)) throw new CreatureError(400, `Pool fossile : édition inconnue (${id.slice(0, 32)}).`, 'bad_edition');
+      for (const id of ids) {
+        const ch = _edition(id).channels;
+        if (!(ch.mining?.quota > 0)) throw new CreatureError(400, `Pool fossile : « ${id.slice(0, 32)} » n'a pas de quota minage.`, 'no_quota');
+      }
+      next.drop.editionIds = ids;
+    }
     if (drp.audience !== undefined) {
       if (!AUDIENCES.includes(drp.audience)) throw new CreatureError(400, 'Public du drop : registered ou preview.', 'bad_setting');
       next.drop.audience = drp.audience;
@@ -1359,13 +1448,16 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 
 function _speciesDef(s) {
   return { stats: s.stats, variancePct: s.variancePct, staminaMax: s.staminaMax, skills: s.skills, variants: s.variants, ...(s.talents ? { talents: s.talents } : {}),
-    ...(s.incubation ? { incubation: s.incubation } : {}), ...(s.bestiary && s.bestiary !== 'auto' ? { bestiary: s.bestiary } : {}) };
+    ...(s.incubation ? { incubation: s.incubation } : {}), ...(s.bestiary && s.bestiary !== 'auto' ? { bestiary: s.bestiary } : {}),
+    // #177 : régime alimentaire propre à l'espèce (métadonnée #170, aucun effet)
+    ...(DIETS.includes(s.diet) ? { diet: s.diet, ...(s.dietDetail ? { dietDetail: String(s.dietDetail).slice(0, 24) } : {}) } : {}) };
 }
 function _speciesRow(r) {
   const d = _json(r.def, {});
   return { id: r.id, status: r.status, rarity: r.rarity, icon: r.icon, color: r.color, image: r.image, eggImage: r.egg_image ?? null,
     names: _json(r.names, {}), descriptions: _json(r.descriptions, {}), briefs: _json(r.briefs, {}),
     stats: d.stats ?? {}, variancePct: d.variancePct ?? 0, staminaMax: d.staminaMax ?? 100, skills: d.skills ?? { active: [], passive: [] }, variants: d.variants ?? [], talents: d.talents ?? null, incubation: d.incubation ?? null,
+    diet: DIETS.includes(d.diet) ? d.diet : null, dietDetail: DIETS.includes(d.diet) ? (d.dietDetail ?? null) : null,
     typeId: r.type_id ?? null, bestiary: BESTIARY_MODES.includes(d.bestiary) ? d.bestiary : 'auto',
     catalogStatus: r.catalog_status === 'published' ? 'published' : 'draft', published: _json(r.published, null), publishedAt: r.published_at ?? null, publishedBy: r.published_by ?? null,
     updatedAt: r.updated_at, updatedBy: r.updated_by };
@@ -1541,6 +1633,11 @@ function saveSpecies(id, input = {}, { actor = 'admin' } = {}) {
     v.stats = s;
   }
   if (input.variancePct !== undefined) { const n = Number(input.variancePct); if (!Number.isSafeInteger(n) || n < 0 || n > 50) throw new CreatureError(400, 'Variance : 0 à 50 %.', 'bad_stats'); v.variancePct = n; }
+  if (input.diet !== undefined) {   // #177 / #170 : régime (métadonnée, aucun effet) ; vide = non défini
+    const d = input.diet == null || input.diet === '' ? null : String(input.diet);
+    if (d !== null && !DIETS.includes(d)) throw new CreatureError(400, `Régime : ${DIETS.join(', ')} (ou vide).`, 'bad_diet');
+    v.diet = d; if (!d) v.dietDetail = null;
+  }
   if (input.staminaMax !== undefined) { const n = Number(input.staminaMax); if (!Number.isSafeInteger(n) || n < 1 || n > 100_000) throw new CreatureError(400, 'Stamina max : 1 à 100000.', 'bad_stats'); v.staminaMax = n; }
   if (input.skills !== undefined) {
     const sk = { active: [], passive: [] };
@@ -1953,16 +2050,82 @@ function eligibleMaterialBlocks({ eligible, matHandDelta, matValidDelta }) {
 }
 
 /**
+ * #177 — Pool fossile : éditions tirées par le MÊME jet de minage (une par type). `drop.editionIds` vide = la seule
+ * `drop.editionId` (comportement #153). L'Édition fondatrice reste la première (identifiants, stock et historique conservés).
+ */
+function dropPool(s = settings().drop) {
+  const ids = Array.isArray(s.editionIds) && s.editionIds.length ? s.editionIds : [s.editionId];
+  return [...new Set(ids.map(String))];
+}
+/** Éditions du pool « ouvertes » (indépendamment du joueur) : active, fiche publiée, quota minage > 0. */
+function _poolOpen(s = settings().drop) {
+  const out = [];
+  for (const id of dropPool(s)) {
+    const e = _edition(id);
+    if (!e || e.status !== 'active' || !(e.channels.mining?.quota > 0)) continue;
+    const sp = _species(e.speciesId);
+    if (!sp || sp.catalogStatus !== 'published') continue;   // jamais une espèce non publiée au tirage
+    out.push({ ...e, typeId: sp.typeId ?? null });
+  }
+  return out;
+}
+/** Œufs réels (non synthétiques) d'une édition déjà obtenus par ce joueur (tous canaux). */
+function _ownedOfEdition(userId, editionId) {
+  return conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND original_owner_id = ?").get(editionId, userId).n;
+}
+/**
+ * Éditions ACCESSIBLES à ce joueur pour un bloc à `depth` m : ouvertes, stock minage restant, plafond global non atteint,
+ * palier ≤ profondeur du bloc, limite par joueur non atteinte. Relu à chaque bloc (dans la transaction).
+ */
+function _poolAvailable(userId, s, depth) {
+  return _poolOpen(s).filter(e => e.channels.mining.issued < e.channels.mining.quota && e.issued < e.cap && depth >= e.minDepth
+    && !(s.maxPerPlayerPerEdition > 0 && _ownedOfEdition(userId, e.id) >= s.maxPerPlayerPerEdition));
+}
+
+/**
+ * #177 (décision du propriétaire du 25/12 15:26) — destructions de la Rage NATURELLE validées par le serveur depuis le curseur :
+ * jauge (jamais potion), portion commune classée (ranked = 1 : ni extension VIP, ni potion), bloc naturel (ni rune ni festif ;
+ * bombe impossible : index unique), mètre ET bloc manuel déjà crédités par l'anti-triche (applied_ms, rank_applied_ms).
+ * Renvoie { rows: blocs éligibles [{ depth, blockId }], last: nouveau curseur } ; une ligne pas encore créditée arrête le curseur
+ * (reprise à la sauvegarde suivante, jamais perdue ni comptée deux fois).
+ */
+function _rageEligible(userId, { since, seasonId, mats, minDepth, depthNow }) {
+  let rows = [];
+  try {
+    rows = conn().prepare('SELECT id, source, ranked, block_id, depth, season_id, natural, applied_ms, rank_applied_ms FROM rage_breaks WHERE user_id = ? AND id > ? ORDER BY id LIMIT 500')
+      .all(userId, since);
+  } catch (_) { return { rows: [], last: since }; }   // table de la Rage absente (bases de test partielles)
+  const out = [];
+  let last = since;
+  for (const r of rows) {
+    const pending = r.season_id === seasonId && r.ranked === 1 && (r.applied_ms == null || r.rank_applied_ms == null);
+    if (pending) break;
+    last = r.id;
+    if (r.source !== 'gauge' || r.ranked !== 1 || r.natural !== 1 || r.season_id !== seasonId) continue;
+    if (!(r.depth >= minDepth) || !(r.depth < depthNow)) continue;
+    if (mats && !mats.includes(r.block_id)) continue;
+    out.push({ depth: r.depth, blockId: r.block_id });
+  }
+  return { rows: out, last };
+}
+function _maxRageId(userId) {
+  try { return conn().prepare('SELECT COALESCE(MAX(id), 0) n FROM rage_breaks WHERE user_id = ?').get(userId).n; } catch (_) { return 0; }
+}
+
+/**
  * Après chaque sauvegarde acceptée (classement synchronisé) : tirage serveur sur les NOUVEAUX blocs éligibles
- * (eligibleBlocks ; avec un matériau ciblé #153 : eligibleMaterialBlocks). Rien tant que le drop réel n'est pas publié
- * (GO) ; curseur posé au premier passage de chaque activation (aucune rétro-attribution, y compris pour un joueur déjà
- * au-delà du palier). Quota, plafond et limite par joueur vérifiés DANS la transaction (atomique). Renvoie l'œuf ou null.
+ * (eligibleBlocks ; avec un matériau ciblé #153 : eligibleMaterialBlocks ; + destructions de Rage naturelle #177). Rien tant
+ * que le drop réel n'est pas publié (GO) ; curseur posé au premier passage de chaque activation (aucune rétro-attribution).
+ * #177 : UN SEUL jet par bloc éligible (chancePerMillion, 10 %) pour TOUT le pool ; en cas de succès, type tiré
+ * UNIFORMÉMENT parmi les éditions accessibles au joueur (stock restant, pas encore détenue) — une édition épuisée ou déjà
+ * détenue est simplement exclue, sans nouveau jet ; aucune édition accessible = aucun jet. Quota, plafond et limite par joueur
+ * relus DANS la transaction (atomique, concurrence sûre). Renvoie le premier œuf trouvé (et `count`) ou null.
  */
 function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Math.random } = {}) {
   const s = settings().drop;
   if (!s.enabled || !(s.chancePerMillion > 0) || !dropAudience(userId, s)) return null;
-  const e0 = _edition(s.editionId);
-  if (!e0 || e0.status !== 'active') return null;
+  const open0 = _poolOpen(s);
+  if (!open0.length) return null;
   return db.runTransaction(() => {
     const season = _activeSeason();
     const manual = _manualValidated(userId);
@@ -1975,12 +2138,16 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const matHand = mats ? _handOfSet(seasonStats, mats) : null;
     const matValid = mats ? _validatedOfSet(userId, mats) : null;
     const cur = conn().prepare('SELECT * FROM creature_cursors WHERE user_id = ?').get(userId);
-    conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch, mat_id, last_mat_hand, last_mat_valid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    const fresh = !cur || cur.epoch !== s.epoch || (mat && cur.mat_id !== mat);
+    const minDepth = Math.min(...open0.map(e => e.minDepth));
+    // Rage naturelle (#177) : curseur propre ; premier passage (ou ancienne ligne sans curseur) = point de départ, aucun rétro-drop
+    const rage = fresh || cur.last_rage_id == null ? { rows: [], last: _maxRageId(userId) }
+      : _rageEligible(userId, { since: cur.last_rage_id, seasonId: season, mats, minDepth, depthNow: depth });
+    conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch, mat_id, last_mat_hand, last_mat_valid, last_rage_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET last_manual = excluded.last_manual, last_hand = excluded.last_hand, last_depth = excluded.last_depth,
         season_id = excluded.season_id, epoch = excluded.epoch, mat_id = excluded.mat_id, last_mat_hand = excluded.last_mat_hand,
-        last_mat_valid = excluded.last_mat_valid, updated_at = datetime('now')`).run(userId, manual, hand, depth, season, s.epoch, mat, matHand, matValid);
-    if (!cur || cur.epoch !== s.epoch) return null;                         // premier passage de cette activation : aucun rétro-drop
-    if (mat && cur.mat_id !== mat) return null;                             // matériau changé : nouveau point de départ
+        last_mat_valid = excluded.last_mat_valid, last_rage_id = excluded.last_rage_id, updated_at = datetime('now')`).run(userId, manual, hand, depth, season, s.epoch, mat, matHand, matValid, rage.last);
+    if (fresh) return null;                                                // premier passage de cette activation / matériau changé : aucun rétro-drop
     const sameSeason = cur.season_id === season;
     const manualDelta = manual - cur.last_manual;
     if (manualDelta <= 0 || manualDelta > MAX_BLOCKS_PER_SAVE) return null;
@@ -1988,25 +2155,34 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const seasonDelta = (now, last) => now == null ? 0 : sameSeason ? (last != null && now >= last ? now - last : 0) : now;
     const handDelta = seasonDelta(hand, cur.last_hand);
     const depthBefore = sameSeason ? (cur.last_depth ?? depth) : 0;
-    const e = _edition(s.editionId);
-    let n = eligibleBlocks({ manualDelta, handDelta, depthBefore, depthNow: depth, minDepth: e.minDepth });
+    let n = eligibleBlocks({ manualDelta, handDelta, depthBefore, depthNow: depth, minDepth });
+    let matValidDelta = Infinity;
     if (mat) {
       // Blocs validés du matériau : compteur de toutes saisons (badges) ; recul impossible → 0
-      const matValidDelta = cur.last_mat_valid != null && matValid >= cur.last_mat_valid ? matValid - cur.last_mat_valid : 0;
+      matValidDelta = cur.last_mat_valid != null && matValid >= cur.last_mat_valid ? matValid - cur.last_mat_valid : 0;
       n = eligibleMaterialBlocks({ eligible: n, matHandDelta: seasonDelta(matHand, cur.last_mat_hand), matValidDelta });
     }
-    if (n <= 0) return null;
+    // + Rage naturelle : chaque destruction est un bloc distinct (jamais compté fini à la main), borné par les blocs validés
+    const rageN = rage.rows.length;
+    const total = Math.max(0, Math.min(n + rageN, manualDelta, matValidDelta));
+    if (total <= 0) return null;
     if (_antibotHold(userId, nowMs)) return null;
-    if (e.channels.mining.issued >= e.channels.mining.quota) return null;
-    if (s.maxPerPlayerPerEdition > 0) {
-      const mine = conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND original_owner_id = ?").get(e.id, userId).n;
-      if (mine >= s.maxPerPlayerPerEdition) return null;
+    const blockDepth = Math.max(minDepth, depth - 1);   // bloc le plus profond de l'envoi (palier par édition)
+    const p = s.chancePerMillion / 1_000_000;
+    const found = [];
+    for (let i = 0; i < total; i++) {
+      const avail = _poolAvailable(userId, s, blockDepth);
+      if (!avail.length) break;                                           // plus aucune édition accessible : aucun jet
+      if (rand() >= p) continue;                                          // UN seul jet par bloc pour tout le pool
+      const e = avail[Math.min(avail.length - 1, Math.floor(rand() * avail.length))];   // type uniforme parmi les accessibles
+      const viaRage = i >= n;
+      const egg = mintEgg({ scope: 'real', userId, editionId: e.id, channel: 'mining',
+        provenance: { source: viaRage ? 'rage' : 'mining', manualBlocks: manual, eligibleBlocks: total, depth, minDepth: e.minDepth, seasonId: season,
+          typeId: e.typeId, pool: avail.map(x => x.id), ...(viaRage ? { rageBlock: rage.rows[i - n] } : {}),
+          ...(mats ? { materialId: mats.length === 1 ? mats[0] : mat, materials: mats } : {}), at: new Date(nowMs).toISOString() } });
+      if (egg) found.push({ uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: e.cap, typeId: e.typeId });
     }
-    const p = 1 - Math.pow(1 - s.chancePerMillion / 1_000_000, n);
-    if (rand() >= p) return null;
-    const egg = mintEgg({ scope: 'real', userId, editionId: e.id, channel: 'mining',
-      provenance: { source: 'mining', manualBlocks: manual, eligibleBlocks: n, depth, minDepth: e.minDepth, seasonId: season, ...(mats ? { materialId: mats.length === 1 ? mats[0] : mat, materials: mats } : {}), at: new Date(nowMs).toISOString() } });
-    return egg ? { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: e.cap } : null;
+    return found.length ? { ...found[0], count: found.length } : null;
   });
 }
 
@@ -2510,10 +2686,11 @@ function _publicSources(spId, st = settings()) {
   const out = [];
   const eds = editions().filter(e => e.speciesId === spId && e.status === 'active');
   for (const e of eds) {
-    if (st.drop.enabled && st.drop.audience === 'registered' && st.drop.editionId === e.id && e.channels.mining.quota > 0) {
+    if (st.drop.enabled && st.drop.audience === 'registered' && dropPool(st.drop).includes(e.id) && e.channels.mining.quota > 0) {   // #177 : pool
       const mv = _materialsView(st.drop);
       out.push({ kind: 'mining', minDepth: e.minDepth, ...mv,
-        remaining: Math.max(0, e.channels.mining.quota - e.channels.mining.issued), cap: e.cap, perPlayer: st.drop.maxPerPlayerPerEdition, editionNames: e.names });
+        remaining: Math.max(0, e.channels.mining.quota - e.channels.mining.issued), cap: e.cap, perPlayer: st.drop.maxPerPlayerPerEdition, editionNames: e.names,
+        chancePct: st.drop.chancePerMillion / 10_000, poolSize: dropPool(st.drop).length });
     }
     if (st.referral.enabled && st.referral.editionId === e.id && e.channels.referral.quota > 0) {
       out.push({ kind: 'referral', referees: st.referral.referees, depth: st.referral.depth, editionNames: e.names });
@@ -2606,8 +2783,12 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   const incs = new Map(incScopes.flatMap(sc => conn().prepare("SELECT * FROM creature_incubations WHERE scope = ? AND user_id = ? AND status = 'active'").all(sc, userId))
     .map(r => [r.egg_uuid, _incView(_incRow(r), nowMs)]));
   const eds = new Map();
-  const ed = id => { if (!eds.has(id)) { const e = _edition(id); eds.set(id, e ? { id: e.id, names: e.names, cap: _openEdition(e.id) ? null : e.cap } : { id, names: {}, cap: null }); } return eds.get(id); };
   const spMap = new Map(species().map(x => [x.id, x]));
+  // #177 : éditions du pool fossile → type de l'œuf (jamais l'espèce avant l'éclosion) pour le texte de découverte
+  const poolIds = new Set(dropPool(drop));
+  const typeOf = new Map(types().map(t => [t.id, { id: t.id, icon: t.icon, color: t.color, names: t.names }]));
+  const ed = id => { if (!eds.has(id)) { const e = _edition(id); const t = e && poolIds.has(e.id) ? typeOf.get(spMap.get(e.speciesId)?.typeId) ?? null : null;
+    eds.set(id, e ? { id: e.id, names: e.names, cap: _openEdition(e.id) ? null : e.cap, ...(t ? { fossil: true, type: t } : {}) } : { id, names: {}, cap: null }); } return eds.get(id); };
   const spView = (id, sc = scope) => _speciesPublic(spMap.get(id), sc) ?? { id, names: {}, rarity: null, icon: '❔' };
   const crs = conn().prepare(`SELECT uuid, scope FROM creatures WHERE owner_id = ? AND (scope = ? OR scope = 'real') AND retired_at IS NULL ORDER BY hatched_at DESC, serial`).all(userId, scope)
     .map(r => ({ ..._creature(r.uuid), scope: r.scope }));
@@ -2634,11 +2815,27 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     discovery: (() => {
       const de = _edition(drop.editionId);
       const mv = _materialsView(drop);
-      // Règle publique de la chasse (#153) : palier, matériau ciblé, œufs restants du minage, limite par joueur — jamais la probabilité
-      return { live: !!(drop.enabled && dropAudience(userId, drop) && de?.status === 'active'), minDepth: de?.minDepth ?? 0,
+      // Règle publique de la chasse (#153) : palier, matériau ciblé, œufs restants du minage, limite par joueur.
+      // #177 (GO du 25/12 : « expliquer taux global, seuil, règles, types possibles/épuisés ») : UN jet par bloc éligible pour
+      // tout le pool (chancePct), puis type au hasard parmi les éditions encore accessibles ; par type : stock restant, œuf
+      // déjà obtenu — jamais le nom ni l'image du Digling avant éclosion (silhouettes du bestiaire).
+      const tmap = new Map(types().map(t => [t.id, t]));
+      const open = drop.enabled ? _poolOpen(drop) : [];
+      const pool = open.map(e => {
+        const t = e.typeId ? tmap.get(e.typeId) : null;
+        const remaining = Math.max(0, Math.min(e.channels.mining.quota - e.channels.mining.issued, e.cap - e.issued));
+        const owned = drop.maxPerPlayerPerEdition > 0 && _ownedOfEdition(userId, e.id) >= drop.maxPerPlayerPerEdition;
+        return { editionId: e.id, names: e.names, cap: e.cap, remaining, minDepth: e.minDepth, state: owned ? 'owned' : remaining > 0 ? 'open' : 'sold_out',
+          type: t ? { id: t.id, icon: t.icon, color: t.color, names: t.names } : null };
+      });
+      const live = !!(drop.enabled && dropAudience(userId, drop) && (open.length > 0 || de?.status === 'active'));
+      return { live, minDepth: open.length ? Math.min(...open.map(e => e.minDepth)) : (de?.minDepth ?? 0),
         ...mv,
         edition: de ? { names: de.names, cap: de.cap, remaining: Math.max(0, (de.channels.mining?.quota ?? 0) - (de.channels.mining?.issued ?? 0)) } : null,
-        perPlayer: drop.maxPerPlayerPerEdition };
+        perPlayer: drop.maxPerPlayerPerEdition, chancePct: drop.chancePerMillion / 10_000, pool,
+        poolRemaining: pool.reduce((a, x) => a + x.remaining, 0), poolCap: pool.reduce((a, x) => a + x.cap, 0),
+        poolOpenForMe: pool.filter(x => x.state === 'open').length,
+        rage: (() => { try { return !!require('./rage').access(userId); } catch (_) { return false; } })() };   // #177 : Rage naturelle mentionnée si ouverte au compte
     })(),
     rules: { durationHours: s.durationHours, fuelItem: s.fuelItem, fuelPerHour: s.fuelPerHour, reserveMax: s.reserveMax, careIntervalHours: s.careIntervalHours,
       careExpired: s.careExpired, slowPct: s.slowPct, timeScale: scope === 'sandbox' ? s.sandboxTimeScale : 1 },
@@ -2853,6 +3050,7 @@ function adminView() {
     types: types(), incubatorKinds: _incubatorKinds(), starterStats, bestiaryModes: BESTIARY_MODES,
     ownerTest: ownerTestView(), referralEggs, exploration, holiday: holidayStats(),
     channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, dropMaterials: dropMaterials(), stats: stats(), recent, audit, studio, visuals,
+    dropPool: dropPool(), dropPoolOpen: _poolOpen().map(e => ({ id: e.id, typeId: e.typeId, issued: e.channels.mining.issued, quota: e.channels.mining.quota })), diets: DIETS,
     materials: [...monuments.materials().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id })) };
 }
 
@@ -2873,4 +3071,6 @@ module.exports = {
   // #168 — cadeau de Noël 2026
   HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, NIVIKO_168, applyNiviko168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
   _resetHolidayCache: () => _holidayDone.clear(),
+  // #177 — collection fossile multi-types (pool à jet unique)
+  FOSSIL_177, applyFossil177, dropPool, DIETS,
 };
