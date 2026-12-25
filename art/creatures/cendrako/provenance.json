@@ -1,0 +1,175 @@
+{
+ "ticket": 177,
+ "authorization": "Demande du propriétaire (#177) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:cendrako",
+   "sha": "ca9c14304c7529ce",
+   "file": "creature-ca9c14304c7529ce.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original magma salamander creature named Cendrako, standing on four short legs, premium stylized 3D low-poly game collectible item icon. Slender lizard-like body covered with dark basalt-grey scales, glowing orange-red lava cracks running along its back and tail, a small crest of ember spikes on its head, bright yellow eyes, curious and lively look; an original creature, not resembling any existing franchise character. Palette: dark basalt grey and charcoal, glowing lava orange and ember red, touches of warm yellow. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original magma salamander creature named Cendrako, standing on four short legs",
+     "details": "Slender lizard-like body covered with dark basalt-grey scales, glowing orange-red lava cracks running along its back and tail, a small crest of ember spikes on its head, bright yellow eyes, curious and lively look; an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: dark basalt grey and charcoal, glowing lava orange and ember red, touches of warm yellow.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original magma salamander creature named Cendrako, standing on four short legs, premium stylized 3D low-poly game collectible item icon. Slender lizard-like body covered with dark basalt-grey scales, glowing orange-red lava cracks running along its back and tail, a small crest of ember spikes on its head, bright yellow eyes, curious and lively look; an original creature, not resembling any existing franchise character. Palette: dark basalt grey and charcoal, glowing lava orange and ember red, touches of warm yellow. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 39999,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.166015625,
+      "right": 0.1201171875,
+      "bottom": 0.166015625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       131,
+       82,
+       61
+      ],
+      "highlightRatio": 0.197,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.17,
+       "bloc pierre (#374151)": 1.6,
+       "page (#111827)": 2.75
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.618,
+      "partialRatio": 0.3824
+     }
+    },
+    "masterSha256": "f1ec69d3ab8c7280d155d84e2c49145115f65538e4a95f29a70fab057f24084f"
+   }
+  },
+  "egg": {
+   "target": "creature:cendrako/oeuf",
+   "sha": "08bbc836a311a3a2",
+   "file": "oeuf-08bbc836a311a3a2.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A fossilised volcanic egg of the same magma salamander creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg of dark porous basalt rock with a fossil texture, crossed by thin glowing lava-orange cracks, a few tiny ember flecks on its surface; same basalt and lava materials as the reference creature, but only the egg is visible. Palette: dark basalt grey, glowing lava orange cracks. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A fossilised volcanic egg of the same magma salamander creature, standing upright",
+     "details": "Oval egg of dark porous basalt rock with a fossil texture, crossed by thin glowing lava-orange cracks, a few tiny ember flecks on its surface; same basalt and lava materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: dark basalt grey, glowing lava orange cracks.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A fossilised volcanic egg of the same magma salamander creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg of dark porous basalt rock with a fossil texture, crossed by thin glowing lava-orange cracks, a few tiny ember flecks on its surface; same basalt and lava materials as the reference creature, but only the egg is visible. Palette: dark basalt grey, glowing lava orange cracks. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "cendrako.png"
+    },
+    "reference": "creature:cendrako@ca9c14304c7529ce",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37532,
+    "checks": {
+     "margins": {
+      "left": 0.2158203125,
+      "top": 0.1201171875,
+      "right": 0.21484375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       118,
+       71,
+       49
+      ],
+      "highlightRatio": 0.149,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.03,
+       "bloc pierre (#374151)": 1.33,
+       "page (#111827)": 2.28
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.653,
+      "partialRatio": 0.3471
+     }
+    },
+    "masterSha256": "9f5afea8697c1ce591d98e881936b64a122f7aa7da068f2cadbfa15bbc2722e3"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:cendrako",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 34649,
+   "usage": {
+    "input_tokens": 1372,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 348
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3128
+   }
+  },
+  {
+   "target": "creature:cendrako/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33293,
+   "usage": {
+    "input_tokens": 585,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 329
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2341
+   }
+  }
+ ]
+}

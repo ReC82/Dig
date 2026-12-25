@@ -22,7 +22,8 @@
  *     (pièces, coffre ouvert une seule fois avec le tirage déterministe du bloc, matériau, +1 m) — aucun second tirage.
  *   - CLASSEMENT (décision du 24/12) : une destruction de la Rage NATURELLE dans sa portion commune (≤ 30 s) crédite
  *     exactement UN bloc manuel classé (allocation consommée une fois par seasons.processAntiCheat, sans clic
- *     artificiel). Potions et extension VIP : non classées. Jamais compté comme fini à la main (#135/#163 : œufs exclus).
+ *     artificiel). Potions et extension VIP : non classées. Jamais compté comme fini à la main (#163 : premier œuf exclu) ; œufs fossilisés (#177, décision du 25/12) : une
+ *     destruction de Rage naturelle classée d'un bloc naturel compte pour le MÊME jet fossile (creatures._rageEligible).
  *   - ANTI-BOT : chaque destruction réelle crédite une fois le mètre et les PV de son bloc (seaux #9, budgets #25/#77)
  *     comme une bombe (depthCredit, appelé par seasons.validateDepth). Pas de consommation de charge de pioche.
  *   - PALIERS DE PROFONDEUR : Rage I à 100 m, II à 250 m, III à 500 m (réglables). Preuve serveur = maximum des
@@ -191,6 +192,9 @@ function init() {
     CREATE TRIGGER IF NOT EXISTS trg_rage_audit_no_delete BEFORE DELETE ON rage_audit
       BEGIN SELECT RAISE(ABORT, 'rage_audit est en ajout seul (#166)'); END;
   `);
+  // #177 : bloc NATUREL (ni transmuté par une rune) au moment de la destruction — œufs fossilisés (Rage naturelle) ;
+  // colonne ajoutée seulement (NULL pour les destructions antérieures = jamais éligibles)
+  if (!conn().prepare('PRAGMA table_info(rage_breaks)').all().some(c => c.name === 'natural')) conn().exec('ALTER TABLE rage_breaks ADD COLUMN natural INTEGER');
 }
 
 // ── Réglages ─────────────────────────────────────────────────────────────────────
@@ -288,7 +292,9 @@ function _currentBlock(data) {
   if (!(Number(b.hp) > 0)) return null;
   const id = String(b.name ?? '').replace(/^block\./, '');
   if (!ID_RE.test(id)) return null;
-  return { id, seed, seq: b.seq, depth: b.depth, hp: Number(b.hp), festive: !!b.festiveId };
+  // #144 : un bloc transformé par une rune porte sa nature d'origine (`nature`, `runeId`) — jamais « naturel » (#177)
+  const natural = !b.festiveId && b.nature == null && b.runeId == null;
+  return { id, seed, seq: b.seq, depth: b.depth, hp: Number(b.hp), festive: !!b.festiveId, natural };
 }
 
 // ── État joueur ──────────────────────────────────────────────────────────────────
@@ -534,8 +540,8 @@ function breakBlock(userId, { seq, depth, requestId } = {}, { mayWrite = () => t
     const hp = _budgetHp(cur.seed, cur.seq, cur.depth);
     const season = db.getActiveSeason();
     const id = Number(conn().prepare(`INSERT INTO rage_breaks (user_id, session_id, source, ranked, block_id, seed, seq, depth, hp_left, min_hp, exact_hp,
-        season_id, hold_ms, request_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(userId, sess.id, sess.source, ranked, cur.id, cur.seed, cur.seq, cur.depth, cur.hp, hp.min, hp.exact, season?.id ?? null, held, req).lastInsertRowid);
+        season_id, hold_ms, request_id, natural) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(userId, sess.id, sess.source, ranked, cur.id, cur.seed, cur.seq, cur.depth, cur.hp, hp.min, hp.exact, season?.id ?? null, held, req, cur.natural ? 1 : 0).lastInsertRowid);
     db.logUserEvent(userId, 'rage_break', { breakId: id, sessionId: sess.id, source: sess.source, ranked: ranked === 1, blockId: cur.id, seq: cur.seq, depth: cur.depth, heldMs: held });
     return { duplicate: false, break: _breakRow(conn().prepare('SELECT * FROM rage_breaks WHERE id = ?').get(id)), active: _sessionView(sess, nowMs) };
   });

@@ -21,7 +21,7 @@ async function creaturesAdminLoad({ force = false } = {}) {
 function _creInfo(d) {
   const st = d.stats, dr = d.settings.drop;
   _creEl('cre-status').textContent = `Drapeau « creatures » : ${String(d.feature).toUpperCase()}${d.privateIds.length ? ` (privé : ${d.privateIds.map(i => `#${i}`).join(', ')})` : ''}`
-    + ` · drop réel : ${dr.enabled ? `ACTIVÉ (${dr.chancePerMillion} / million${dr.materialId || dr.materialRarity ? ` par bloc de ${[dr.materialId, dr.materialRarity ? `tout « ${dr.materialRarity} »` : null].filter(Boolean).join(' + ')}${d.dropMaterials ? ` = ${d.dropMaterials.join(', ')}` : ''}` : ''}, édition ${dr.editionId}, ${dr.audience === 'preview' ? 'comptes du drapeau' : 'tous les inscrits'})` : 'OFF'}`
+    + ` · drop réel : ${dr.enabled ? `ACTIVÉ (${dr.chancePerMillion} / million${dr.materialId || dr.materialRarity ? ` par bloc de ${[dr.materialId, dr.materialRarity ? `tout « ${dr.materialRarity} »` : null].filter(Boolean).join(' + ')}${d.dropMaterials ? ` = ${d.dropMaterials.join(', ')}` : ''}` : ''}, ${(d.dropPool || []).length > 1 ? `pool ${d.dropPool.length} éditions (${(d.dropPoolOpen || []).length} ouvertes), un seul jet` : `édition ${dr.editionId}`}, ${dr.audience === 'preview' ? 'comptes du drapeau' : 'tous les inscrits'})` : 'OFF'}`
     + ` · œufs réels : ${st.realEggs} (en incubation : ${st.realIncubating}) · créatures réelles : ${st.realCreatures}`
     + ` · bac à sable : ${st.sandboxEggs} œuf(s), ${st.sandboxCreatures} créature(s)`
     + `${d.settings.updatedBy ? ` · réglages modifiés par ${d.settings.updatedBy} (${d.settings.updatedAt} UTC)` : ''}.`;
@@ -108,6 +108,19 @@ function renderCreaturesAdmin(d) {
   _creOpts(_creEl('cre-drop-rar'), [['', 'aucune'], ...(d.rarities || []).map(r => [r, r])], dr.materialRarity || '');
   const eds = d.editions.map(e => [e.id, `${e.names.fr || e.id} (${e.status}, ${e.issued}/${e.cap})`]);
   _creOpts(_creEl('cre-drop-ed'), eds, dr.editionId);
+  // #177 — pool fossile : éditions avec un quota minage (vide = la seule « Édition » ci-dessus)
+  const poolBox = _creEl('cre-drop-pool');
+  if (poolBox) {
+    poolBox.textContent = '';
+    const inPool = new Set(d.dropPool || [dr.editionId]);
+    for (const e of d.editions.filter(x => (x.channels.mining?.quota ?? 0) > 0)) {
+      const lab = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.value = e.id; cb.checked = inPool.has(e.id); cb.className = 'cre-pool-cb';
+      lab.append(cb, ` ${e.names.fr || e.id} (${e.status}, ${e.channels.mining.issued}/${e.channels.mining.quota})`);
+      poolBox.appendChild(lab);
+    }
+  }
   _creOpts(_creEl('cre-test-ed'), eds, dr.editionId);
   _creEl('cre-go').value = ''; _creEl('cre-note').value = '';
   const body = _creEl('cre-eds');
@@ -400,7 +413,8 @@ function creaturesAdminSaveIncubation() {
 }
 function creaturesAdminSaveDrop() {
   return _creSend('PUT', '/api/admin/creatures/settings', { drop: { enabled: _creEl('cre-drop-on').checked, chancePerMillion: Number(_creEl('cre-chance').value),
-    maxPerPlayerPerEdition: Number(_creEl('cre-maxpp').value), editionId: _creEl('cre-drop-ed').value, audience: _creEl('cre-drop-aud').value, materialId: _creEl('cre-drop-mat').value || null, materialRarity: _creEl('cre-drop-rar').value || null }, go: _creEl('cre-go').value.trim(), note: _creEl('cre-note').value }, 'Drop enregistré.');
+    maxPerPlayerPerEdition: Number(_creEl('cre-maxpp').value), editionId: _creEl('cre-drop-ed').value, audience: _creEl('cre-drop-aud').value, materialId: _creEl('cre-drop-mat').value || null, materialRarity: _creEl('cre-drop-rar').value || null,
+    editionIds: [...document.querySelectorAll('#cre-drop-pool .cre-pool-cb:checked')].map(cb => cb.value) }, go: _creEl('cre-go').value.trim(), note: _creEl('cre-note').value }, 'Drop enregistré.');
 }
 function creaturesAdminSaveEdition(tr, id) {
   const key = id || tr.querySelector('.cre-ed-id').value.trim();

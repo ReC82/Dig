@@ -1,0 +1,175 @@
+{
+ "ticket": 177,
+ "authorization": "Demande du propriétaire (#177) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:prismalo",
+   "sha": "422175f783d4d5fe",
+   "file": "creature-422175f783d4d5fe.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original geode bat creature named Prismalo, perched with its wings half open, premium stylized 3D low-poly game collectible item icon. Small furry lavender-grey body, two wings made of translucent faceted quartz crystal panels with violet and pale cyan reflections, big pointed ears, large bright violet eyes, cute and curious look; an original creature, not resembling any existing franchise character. Palette: soft lavender grey fur, translucent amethyst violet and pale cyan quartz, small white highlights. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original geode bat creature named Prismalo, perched with its wings half open",
+     "details": "Small furry lavender-grey body, two wings made of translucent faceted quartz crystal panels with violet and pale cyan reflections, big pointed ears, large bright violet eyes, cute and curious look; an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: soft lavender grey fur, translucent amethyst violet and pale cyan quartz, small white highlights.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original geode bat creature named Prismalo, perched with its wings half open, premium stylized 3D low-poly game collectible item icon. Small furry lavender-grey body, two wings made of translucent faceted quartz crystal panels with violet and pale cyan reflections, big pointed ears, large bright violet eyes, cute and curious look; an original creature, not resembling any existing franchise character. Palette: soft lavender grey fur, translucent amethyst violet and pale cyan quartz, small white highlights. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 43329,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1494140625,
+      "right": 0.1201171875,
+      "bottom": 0.1494140625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       156,
+       138,
+       167
+      ],
+      "highlightRatio": 0.558,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.38,
+       "bloc pierre (#374151)": 3.25,
+       "page (#111827)": 5.59
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.581,
+      "partialRatio": 0.4192
+     }
+    },
+    "masterSha256": "60bb5600c0ee0d14bd95034c69eecbf0c8c2eaee7534a79ee3e7ce3d3fd0a0fa"
+   }
+  },
+  "egg": {
+   "target": "creature:prismalo/oeuf",
+   "sha": "c525be5f37e62283",
+   "file": "oeuf-c525be5f37e62283.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A fossilised geode egg of the same crystal bat creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a rough grey-brown stone shell slightly cracked open on one side, revealing glowing violet amethyst and pale cyan quartz crystals inside; same stone and quartz materials as the reference creature, but only the egg is visible. Palette: grey-brown stone shell, glowing amethyst violet and pale cyan crystals. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A fossilised geode egg of the same crystal bat creature, standing upright",
+     "details": "Oval egg with a rough grey-brown stone shell slightly cracked open on one side, revealing glowing violet amethyst and pale cyan quartz crystals inside; same stone and quartz materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: grey-brown stone shell, glowing amethyst violet and pale cyan crystals.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A fossilised geode egg of the same crystal bat creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a rough grey-brown stone shell slightly cracked open on one side, revealing glowing violet amethyst and pale cyan quartz crystals inside; same stone and quartz materials as the reference creature, but only the egg is visible. Palette: grey-brown stone shell, glowing amethyst violet and pale cyan crystals. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "prismalo.png"
+    },
+    "reference": "creature:prismalo@422175f783d4d5fe",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0745,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34487,
+    "checks": {
+     "margins": {
+      "left": 0.21484375,
+      "top": 0.1201171875,
+      "right": 0.21484375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       143,
+       120,
+       144
+      ],
+      "highlightRatio": 0.414,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.9,
+       "bloc pierre (#374151)": 2.59,
+       "page (#111827)": 4.45
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.647,
+      "partialRatio": 0.3526
+     }
+    },
+    "masterSha256": "c5474fca28dcefce0c84fd8dc4fbf38bdd8e009801bb245bd1f21c26ca73353c"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:prismalo",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 35789,
+   "usage": {
+    "input_tokens": 1365,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 341
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3121
+   }
+  },
+  {
+   "target": "creature:prismalo/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0745,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29997,
+   "usage": {
+    "input_tokens": 590,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 334
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2346
+   }
+  }
+ ]
+}
