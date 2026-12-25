@@ -43,7 +43,7 @@ const PROMPTS = {
     'faces with clean faceted blocks, a small wooden mine cart with a few dark lumps of coal, scattered cut stones, a dark ' +
     'tunnel entrance framed by wooden beams in the background, a little dry grass on the ledges. Palette: warm grey and ' +
     'beige stone, dark charcoal coal, warm wood, pale blue sky. ' + COMMON,
-  // #168 — expéditions hivernales du Givrelutin (périmètre « givre », jamais les zones normales)
+  // #168 — expéditions hivernales de Niviko (périmètre « givre », jamais les zones normales)
   grotte_givre: 'Original scene: the entrance of a frozen ice cave in a snowy mountainside. Large translucent blue ice ' +
     'crystals and icicles framing a glowing cave mouth, a few ancient clear ice blocks with deep blue reflections beside ' +
     'the path, soft fresh snow on the rocks, a few small fir trees dusted with snow. Palette: icy blues and cyans, snow ' +

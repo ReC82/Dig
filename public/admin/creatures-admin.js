@@ -254,7 +254,7 @@ function _creOwnerTest(d) {
   _creEl('cre-ref-state').textContent = re ? `Édition ${st.referral.editionId} · filleuls qualifiés : ${re.qualifications} (chez ${re.referrers} parrain(s)) · œufs attribués : ${re.awarded}`
     + (re.top.length ? ` · ${re.top.slice(0, 5).map(x => `${x.username} ${x.qualified}/${st.referral.referees}`).join(', ')}` : '') + '.' : '';
 }
-/** #168 — cadeau de Noël (œuf Givrelutin) et expéditions hivernales : état, interrupteurs, fenêtre, barème. */
+/** #168 — cadeau de Noël (œuf Niviko) et expéditions hivernales : état, interrupteurs, fenêtre, barème. */
 function _creHoliday(d) {
   if (!_creEl('cre-holiday') || !d.holiday) return;
   const h = d.holiday, s = h.settings, g = d.exploration && d.exploration.settings && d.exploration.settings.givre;

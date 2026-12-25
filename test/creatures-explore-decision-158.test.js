@@ -47,7 +47,7 @@ test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel
 });
 
 test('décision #158 : liste limitée à la recette (aucune ouverture publique)', () => {
-  // #168 : seule autre décision = expéditions « givre » (portée distincte réservée au Givrelutin éclos), jamais l'exploration normale
+  // #168 : seule autre décision = expéditions « givre » (portée distincte réservée à Niviko éclos), jamais l'exploration normale
   assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest'], ['issue168-givre-expeditions-2026-12-25', 'openGivre']]);
   assert.ok(explore.OWNER_DECISIONS.every(d => d.kind !== 'openNormal' && !/normal\.enabled/.test(JSON.stringify(d))));
   assert.match(explore.OWNER_DECISIONS[0].note, /8035052225/);

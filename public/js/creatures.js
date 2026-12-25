@@ -66,13 +66,13 @@ const DigCreatures = (() => {
       e_incubator_incompatible: 'Cet incubateur n\'accepte pas ce type d\'œuf.',
       st_title: '🌱 Ton premier œuf', st_gift: 'Offert · 1 par compte', st_blocks: '{b} / {g} blocs', st_help: 'Casse des blocs à la main : ton premier œuf peut apparaître à chaque bloc, et au plus tard au {g}e. L\'Auto-Dig et les bombes ne comptent pas. Différent des œufs fossiles en édition limitée.', st_help_btn: 'Comment ça marche ?', rules_btn: 'Règles de l\'incubation', disc_secret: 'Le {DIGLING} qui dort dedans reste un mystère jusqu\'à l\'éclosion.', disc_inv: '🎒 Voir mon œuf', disc_ok: 'Génial !', disc_congrats: 'Bravo !', b_count: 'Espèces découvertes : {d} / {t}', b_test_note: 'Ton {DIGLING} de recette n\'entre pas dans le bestiaire.', b_type: 'Type', b_rarity: 'Rareté',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
-      // #168 — cadeau de Noël 2026 (œuf Givrelutin) et expéditions hivernales
+      // #168 — cadeau de Noël 2026 (œuf Niviko) et expéditions hivernales
       egg_xmas: 'Œuf de Noël', disc_title_xmas: 'Ton cadeau de Noël !', disc_kicker_xmas: '🎄 Joyeux Noël !',
       disc_story_xmas: 'Un œuf givré, noué d\'un ruban rouge, t\'attendait au pied du sapin. Joyeux Noël et belle année 2027 ! Place-le au chaud dans ton incubateur pour le faire éclore.',
       found_toast_xmas: 'Cadeau de Noël : un œuf givré t\'attend ! 🎄', xmas_gift: '🎁 Offert du {a} au {b} · 1 par compte',
       src_holiday: '🎄 Cadeau de Noël 2026 : offert à chaque compte connecté du {a} au {b}', src_holiday_past: '🎄 Cadeau de Noël 2026 (offert du {a} au {b})',
       x_title_givre: '❄️ Expédition hivernale', x_givre_tag: '🎄 Talent unique', x_daily: 'Sorties aujourd\'hui : {u} / {m}', x_daily_done: 'Reviens demain (dans {t}).',
-      x_rules_givre: 'Seul le Givrelutin trouve ces ressources. Une expédition dure {d} et coûte ⚡{c} (+{r} par heure au repos, ton absence ne coûte rien). {m} sorties par jour (minuit, heure de Bruxelles), une à la fois. Chaque sortie rapporte 1 ressource de la destination choisie, rangée pour toujours dans ton inventaire.',
+      x_rules_givre: 'Seul Niviko trouve ces ressources. Une expédition dure {d} et coûte ⚡{c} (+{r} par heure au repos, ton absence ne coûte rien). {m} sorties par jour (minuit, heure de Bruxelles), une à la fois. Chaque sortie rapporte 1 ressource de la destination choisie, rangée pour toujours dans ton inventaire.',
       e_daily_limit: 'Plus d\'expédition aujourd\'hui : reviens demain.', e_givre_off: 'Les expéditions hivernales sont en pause.',
     },
     en: {
@@ -134,7 +134,7 @@ const DigCreatures = (() => {
       found_toast_xmas: 'Christmas present: a frosty egg is waiting for you! 🎄', xmas_gift: '🎁 Free from {a} to {b} · 1 per account',
       src_holiday: '🎄 Christmas 2026 present: given to every account that logs in from {a} to {b}', src_holiday_past: '🎄 Christmas 2026 present (given from {a} to {b})',
       x_title_givre: '❄️ Winter expedition', x_givre_tag: '🎄 Unique talent', x_daily: 'Trips today: {u} / {m}', x_daily_done: 'Come back tomorrow (in {t}).',
-      x_rules_givre: 'Only Frostkin can find these resources. An expedition lasts {d} and costs ⚡{c} (+{r} per hour at rest, being away costs nothing). {m} trips per day (midnight, Brussels time), one at a time. Each trip brings back 1 resource from the chosen destination, kept forever in your inventory.',
+      x_rules_givre: 'Only Niviko can find these resources. An expedition lasts {d} and costs ⚡{c} (+{r} per hour at rest, being away costs nothing). {m} trips per day (midnight, Brussels time), one at a time. Each trip brings back 1 resource from the chosen destination, kept forever in your inventory.',
       e_daily_limit: 'No more expeditions today: come back tomorrow.', e_givre_off: 'Winter expeditions are paused.',
     },
     nl: {
@@ -196,7 +196,7 @@ const DigCreatures = (() => {
       found_toast_xmas: 'Kerstcadeau: er wacht een berijpt ei op je! 🎄', xmas_gift: '🎁 Gratis van {a} tot {b} · 1 per account',
       src_holiday: '🎄 Kerstcadeau 2026: voor elk account dat inlogt van {a} tot {b}', src_holiday_past: '🎄 Kerstcadeau 2026 (gegeven van {a} tot {b})',
       x_title_givre: '❄️ Winterexpeditie', x_givre_tag: '🎄 Uniek talent', x_daily: 'Tochten vandaag: {u} / {m}', x_daily_done: 'Kom morgen terug (over {t}).',
-      x_rules_givre: 'Alleen Givrelutin vindt deze grondstoffen. Een expeditie duurt {d} en kost ⚡{c} (+{r} per uur rust, afwezig zijn kost niets). {m} tochten per dag (middernacht, Brusselse tijd), één tegelijk. Elke tocht brengt 1 grondstof van de gekozen bestemming mee, voor altijd in je inventaris.',
+      x_rules_givre: 'Alleen Niviko vindt deze grondstoffen. Een expeditie duurt {d} en kost ⚡{c} (+{r} per uur rust, afwezig zijn kost niets). {m} tochten per dag (middernacht, Brusselse tijd), één tegelijk. Elke tocht brengt 1 grondstof van de gekozen bestemming mee, voor altijd in je inventaris.',
       e_daily_limit: 'Vandaag geen expeditie meer: kom morgen terug.', e_givre_off: 'De winterexpedities zijn gepauzeerd.',
     },
     es: {
@@ -258,7 +258,7 @@ const DigCreatures = (() => {
       found_toast_xmas: 'Regalo de Navidad: ¡te espera un huevo escarchado! 🎄', xmas_gift: '🎁 Gratis del {a} al {b} · 1 por cuenta',
       src_holiday: '🎄 Regalo de Navidad 2026: para cada cuenta conectada del {a} al {b}', src_holiday_past: '🎄 Regalo de Navidad 2026 (entregado del {a} al {b})',
       x_title_givre: '❄️ Expedición invernal', x_givre_tag: '🎄 Talento único', x_daily: 'Salidas hoy: {u} / {m}', x_daily_done: 'Vuelve mañana (en {t}).',
-      x_rules_givre: 'Solo Escarchín encuentra estos recursos. Una expedición dura {d} y cuesta ⚡{c} (+{r} por hora en reposo, tu ausencia no cuesta nada). {m} salidas al día (medianoche, hora de Bruselas), una a la vez. Cada salida trae 1 recurso del destino elegido, guardado para siempre en tu inventario.',
+      x_rules_givre: 'Solo Niviko encuentra estos recursos. Una expedición dura {d} y cuesta ⚡{c} (+{r} por hora en reposo, tu ausencia no cuesta nada). {m} salidas al día (medianoche, hora de Bruselas), una a la vez. Cada salida trae 1 recurso del destino elegido, guardado para siempre en tu inventario.',
       e_daily_limit: 'No más expediciones hoy: vuelve mañana.', e_givre_off: 'Las expediciones invernales están en pausa.',
     },
   };
@@ -604,7 +604,7 @@ const DigCreatures = (() => {
   }
   function _exploreBlock(c) {
     const x = c.exploration;
-    const gv = x.mode === 'givre';   // #168 : expédition hivernale exclusive du Givrelutin
+    const gv = x.mode === 'givre';   // #168 : expédition hivernale exclusive de Niviko
     const box = el('section', `crx${x.mode === 'test' ? ' is-test' : ''}${gv ? ' is-givre' : ''}`);
     const head = el('div', 'crx-head');
     head.appendChild(el('strong', null, tr(gv ? 'x_title_givre' : 'x_title')));

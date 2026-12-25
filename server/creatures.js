@@ -144,16 +144,16 @@ const LITHOR_TALENTS = {
 };
 
 /**
- * #168 — talent EXCLUSIF du Givrelutin (descriptif ; le moteur est creatureExplore.js, périmètre « givre ») : expéditions
+ * #168 — talent EXCLUSIF de Niviko (descriptif ; le moteur est creatureExplore.js, périmètre « givre ») : expéditions
  * hivernales courtes vers deux destinations, une ressource exclusive rapportée par sortie réussie, quota journalier.
  */
 const GIVRELUTIN_TALENTS = {
   exploration: { id: 'expedition_hivernale', active: true, scope: 'givre',
     names: N('Expédition hivernale', 'Winter expedition', 'Winterexpeditie', 'Expedición invernal'),
-    descriptions: N('Seul le Givrelutin sait trouver la Glace antique et les Éclats d\'étoile de Noël : envoie-le en courte expédition, 2 fois par jour.',
-      'Only Frostkin can find Ancient ice and Christmas star shards: send it on a short expedition, twice a day.',
-      'Alleen Givrelutin vindt Oeroud ijs en Kerstster-scherven: stuur hem op een korte expeditie, 2 keer per dag.',
-      'Solo Escarchín sabe encontrar Hielo antiguo y Esquirlas de estrella de Navidad: envíalo de expedición corta, 2 veces al día.') },
+    descriptions: N('Seul Niviko sait trouver la Glace antique et les Éclats d\'étoile de Noël : envoie-le en courte expédition, 2 fois par jour.',
+      'Only Niviko can find Ancient ice and Christmas star shards: send it on a short expedition, twice a day.',
+      'Alleen Niviko vindt Oeroud ijs en Kerstster-scherven: stuur hem op een korte expeditie, 2 keer per dag.',
+      'Solo Niviko sabe encontrar Hielo antiguo y Esquirlas de estrella de Navidad: envíalo de expedición corta, 2 veces al día.') },
 };
 
 /**
@@ -289,7 +289,7 @@ const DEFAULT_SPECIES = [
   // 31/12/2026 (Bruxelles). Stats équilibrées d'une épique, sans aucun effet de combat ni de classement. Son talent unique
   // (expéditions hivernales courtes) est porté par creatureExplore.js (périmètre « givre » distinct de la recette #158).
   { id: 'givrelutin', rarity: 'epique', icon: '❄️', color: '#d94a4a', status: 'active', typeId: 'cristal',
-    names: N('Givrelutin', 'Frostkin', 'Givrelutin', 'Escarchín'),
+    names: N('Niviko', 'Niviko', 'Niviko', 'Niviko'),
     descriptions: N('Petit lutin des neiges né dans une géode de givre la nuit de Noël. Ses grelots dorés tintent dès qu\'il flaire un trésor gelé.',
       'A little snow sprite born in a frost geode on Christmas night. Its golden bells jingle as soon as it sniffs out a frozen treasure.',
       'Een klein sneeuwelfje, op kerstnacht geboren in een geode van rijp. Zijn gouden belletjes rinkelen zodra hij een bevroren schat ruikt.',
@@ -362,6 +362,7 @@ const OWNER_DECISIONS = [
   // charbon de l'inventaire réels), paramètres normaux de chaque espèce. Appliquée une fois, seulement si le drapeau est OFF
   // par décision (jamais après un OFF manuel du panel). Exploration, combats et reproduction publics : NON ouverts.
   { id: 'issue168-holiday-egg-2026-12-25', kind: 'holiday168' },
+  { id: 'issue168-niviko-name-2026-12-25', kind: 'niviko168' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
 ];
@@ -431,14 +432,14 @@ const STARTER_163 = {
 
 /**
  * #168 — GO du propriétaire du 25/12/2026 (ticket #168 + rectificatif 10:03 « il faut l'incubation ») : œuf EXCLUSIF de Noël
- * (Givrelutin, édition Noël 2026, canal « event ») offert UNE fois à chaque compte inscrit actif du 25/12 00:00 au 01/01/2027
+ * (Niviko, édition Noël 2026, canal « event ») offert UNE fois à chaque compte inscrit actif du 25/12 00:00 au 01/01/2027
  * 00:00 (Bruxelles) ; incubation obligatoire (incubateur universel #157) ; visuels IA (#154) versionnés dans
  * art/creatures/givrelutin/. Appliquée une fois : fiche publiée et édition activée depuis le brouillon seulement, cadeau
  * activé seulement s'il ne l'a jamais été (un OFF du panel n'est jamais rejoué), puis réconciliation rétroactive prouvée.
  */
 const HOLIDAY_168 = {
   id: 'issue168-holiday-egg-2026-12-25',
-  note: 'GO du propriétaire du 25/12/2026 (#168) : œuf exclusif Givrelutin offert une fois par compte inscrit actif du 25/12 au 31/12/2026 (Bruxelles), incubation obligatoire',
+  note: 'GO du propriétaire du 25/12/2026 (#168) : œuf exclusif Niviko offert une fois par compte inscrit actif du 25/12 au 31/12/2026 (Bruxelles), incubation obligatoire',
   speciesId: 'givrelutin', editionId: 'noel_2026',
   visuals: { dir: 'art/creatures/givrelutin', creature: { target: 'creature:givrelutin', sha: 'edba2ebba5479b83', file: 'creature-edba2ebba5479b83.webp' },
     egg: { target: 'creature:givrelutin/oeuf', sha: '5f6208d3d005ab9b', file: 'oeuf-5f6208d3d005ab9b.webp' } },
@@ -742,6 +743,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
+    if (d.kind === 'niviko168') {
+      try { const r = applyNiviko168(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     if (d.kind === 'legendary153') {
       try { const r = applyLegendary153(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
@@ -1021,6 +1027,56 @@ function applyHoliday168(d = { id: HOLIDAY_168.id }, cfg = HOLIDAY_168) {
     _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
     c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
       .run(d.id, 'creatures_holiday168', JSON.stringify({ holiday: before.holiday }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
+/**
+ * #168 — précision du propriétaire du 25/12/2026 (10:04) : le nom propre du Digling de Noël est « Niviko », identique dans
+ * toutes les langues (nom de travail Givrelutin abandonné). Identifiants techniques inchangés (givrelutin, noel_2026, fichiers).
+ * Appliquée UNE fois : ne remplace que les textes encore égaux à l'ancien nom (un nom ou un texte modifié au panel est conservé).
+ */
+const NIVIKO_168 = {
+  id: 'issue168-niviko-name-2026-12-25', speciesId: 'givrelutin',
+  note: 'Précision du propriétaire du 25/12/2026 (#168) : nom public « Niviko » dans toutes les langues, sans traduction ; identifiants inchangés',
+  oldNames: N('Givrelutin', 'Frostkin', 'Givrelutin', 'Escarchín'), name: 'Niviko',
+  texts: [['Seul le Givrelutin sait', 'Seul Niviko sait'], ['Only Frostkin can', 'Only Niviko can'],
+    ['Alleen Givrelutin vindt', 'Alleen Niviko vindt'], ['Solo Escarchín sabe', 'Solo Niviko sabe']],
+};
+function _renameNiviko(names, cfg) {
+  if (!names || typeof names !== 'object') return { names, changed: false };
+  const out = { ...names }; let changed = false;
+  for (const [l, old] of Object.entries(cfg.oldNames)) if (out[l] === old) { out[l] = cfg.name; changed = true; }
+  return { names: out, changed };
+}
+function applyNiviko168(d = { id: NIVIKO_168.id }, cfg = NIVIKO_168) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`;
+    const row = c.prepare('SELECT names, def, published FROM creature_species WHERE id = ?').get(cfg.speciesId);
+    const done = {};
+    if (row) {
+      const swap = t => { if (typeof t !== 'string') return t; for (const [a, b] of cfg.texts) t = t.split(a).join(b); return t; };
+      const n = _renameNiviko(_json(row.names, null), cfg);
+      const def = swap(row.def);
+      let pub = row.published;
+      const p = _json(row.published, null);
+      if (p && typeof p === 'object') { const pn = _renameNiviko(p.names, cfg); if (pn.changed) p.names = pn.names; pub = swap(JSON.stringify(p)); }
+      const names = n.changed ? JSON.stringify(n.names) : row.names;
+      const cur = _json(row.names, {}) || {};
+      done.names = n.changed ? cfg.name : (Object.keys(cfg.oldNames).every(l => cur[l] === cfg.name) ? 'déjà Niviko' : 'inchangé (nom modifié au panel)');
+      done.talentText = def !== row.def ? 'renommé' : 'inchangé';
+      done.published = pub !== row.published ? 'renommée' : 'inchangée';
+      if (names !== row.names || def !== row.def || pub !== row.published) {
+        c.prepare("UPDATE creature_species SET names = ?, def = ?, published = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?")
+          .run(names, def, pub, actor, cfg.speciesId);
+      }
+    } else done.species = 'absente (créée avec le nom Niviko au prochain amorçage)';
+    _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_species_name', JSON.stringify(row ? { names: _json(row.names, null) } : null), JSON.stringify(done), 'applied');
     return { id: d.id, done };
   });
 }
@@ -2699,6 +2755,6 @@ module.exports = {
   // #157 — ouverture publique (24/12)
   speciesIncubation,
   // #168 — cadeau de Noël 2026
-  HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
+  HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, NIVIKO_168, applyNiviko168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
   _resetHolidayCache: () => _holidayDone.clear(),
 };

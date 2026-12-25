@@ -4,7 +4,7 @@
  *  - inscription pendant la fenêtre → œuf de Noël attribué par le serveur, fenêtre festive volontaire (titre, visuel, Digling
  *    secret, « Voir mon œuf »), taps immédiats ignorés, pas de nouvelle fenêtre après F5 ;
  *  - Objets spéciaux : carte « Œuf de Noël » (dates, 1 par compte) ; bestiaire : source datée ;
- *  - Givrelutin éclos (préparé en base) : expédition hivernale (2 destinations illustrées, ressource, quota 0/2), départ et
+ *  - Niviko éclos (préparé en base) : expédition hivernale (2 destinations illustrées, ressource, quota 0/2), départ et
  *    trajet animé ; inventaire : Glace antique avec son nom et son icône ;
  *  - FR/EN/NL/ES, captures 320 / 390 / 1280, aucun débordement, aucune erreur JavaScript.
  *
@@ -79,8 +79,8 @@ async function openInv(page, sub) {
   await page.waitForSelector('#discovery-modal:not([hidden])', { timeout: 15_000 }).catch(() => null);
   const p1 = await popup(page);
   const allTxt = await page.evaluate(() => document.getElementById('discovery-modal').textContent);
-  check('Digling non révélé dans la fenêtre', !/Givrelutin/.test(allTxt));
-  check('fenêtre festive : « Ton cadeau de Noël ! », « Joyeux Noël », visuel, Digling secret, « Voir mon œuf »', p1.open && /cadeau de Noël/.test(p1.title) && /Joyeux Noël/.test(p1.kicker) && p1.img && p1.alt && p1.festive && !/Givrelutin/.test(p1.title + p1.story + p1.note + p1.kicker), JSON.stringify(p1));
+  check('Digling non révélé dans la fenêtre', !/Niviko/.test(allTxt));
+  check('fenêtre festive : « Ton cadeau de Noël ! », « Joyeux Noël », visuel, Digling secret, « Voir mon œuf »', p1.open && /cadeau de Noël/.test(p1.title) && /Joyeux Noël/.test(p1.kicker) && p1.img && p1.alt && p1.festive && !/Niviko/.test(p1.title + p1.story + p1.note + p1.kicker), JSON.stringify(p1));
   check('message de Noël / Nouvel An', /Joyeux Noël/.test(p1.story) && /2027/.test(p1.story), p1.story);
   await page.locator('#btn-discovery-close').click({ force: true }).catch(() => {});
   check('tap immédiat ignoré (fenêtre armée)', (await popup(page)).open);
@@ -102,7 +102,7 @@ async function openInv(page, sub) {
   const tiles = await page.evaluate(() => [...document.querySelectorAll('.cr-btile')].length);
   check('bestiaire accessible (espèce secrète en silhouette)', best && tiles >= 1, String(tiles));
 
-  // ── Givrelutin éclos (préparé en base) : expédition hivernale ──
+  // ── Niviko éclos (préparé en base) : expédition hivernale ──
   const cu = crypto.randomUUID();
   db.prepare("UPDATE creature_eggs SET status = 'hatched', hatched_at = datetime('now'), creature_uuid = ? WHERE uuid = ?").run(cu, eggRow.uuid);
   db.prepare(`INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, public_no)
@@ -121,7 +121,7 @@ async function openInv(page, sub) {
   await page.locator('.crx.is-givre .crx-go').first().click();
   await pause(1500);
   const live = await page.evaluate(() => { const x = document.querySelector('.crx.is-givre'); return x && { live: !!x.querySelector('.crx-live'), bg: (x.querySelector('.crx-scene') || {}).style?.backgroundImage || '', walker: !!x.querySelector('.crx-walker img') }; });
-  check('départ : trajet animé dans la grotte du givre (Givrelutin visible)', live && live.live && /grotte_givre/.test(live.bg) && live.walker, JSON.stringify(live));
+  check('départ : trajet animé dans la grotte du givre (Niviko visible)', live && live.live && /grotte_givre/.test(live.bg) && live.walker, JSON.stringify(live));
   const ex = db.prepare("SELECT zone_id, params FROM creature_explorations WHERE user_id = ? ORDER BY id DESC LIMIT 1").get(ua);
   check('expédition enregistrée par le serveur (mode givre, 15 min)', ex && ex.zone_id === 'grotte_givre' && /"mode":"givre"/.test(ex.params) && /"durationMinutes":15/.test(ex.params), JSON.stringify(ex));
   await page.evaluate(() => document.querySelector('.crx.is-givre').scrollIntoView({ block: 'center' }));
