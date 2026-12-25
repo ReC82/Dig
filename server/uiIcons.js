@@ -45,6 +45,9 @@ const UI_TARGETS = [
     subject: 'A small mine cart full of gold coins', details: 'Rail mine cart seen in three-quarter view, heaped with coins.', palette: 'Palette: dark iron cart, shiny gold coins.' },
   { id: 'saison', zone: 'nav', emoji: '🏆', name: 'Saison / classement', en: 'Season', where: 'onglet « Saison » de la barre du bas', context: `"Season" ${NAV}, opens the seasonal leaderboard`,
     subject: 'A golden trophy cup', details: 'Two-handled cup on a short base, faceted gold.', palette: 'Palette: rich gold with warm highlights.' },
+  // #167 (rattrapage graphique, lot 1) : onglet « Village » (#136), affiché seulement si le serveur ouvre le village
+  { id: 'village', zone: 'nav', emoji: '🏡', name: 'Mon village', en: 'My village', where: 'onglet « Village » de la barre du bas (ouvre Mon village, #136)', context: `"My village" ${NAV}, opens the player's personal village plot where buildings are placed`,
+    subject: 'A small cozy village cottage standing on a tiny square plot of grass', details: 'Chunky stone-and-timber cottage with a warm red tiled roof, a lit window and a little chimney, on a small floating square of green grass with a dirt edge; reads clearly as a HOME VILLAGE at 24 pixels, distinct from the shop cart and the collection crate.', palette: 'Palette: warm red roof, beige stone walls, brown timber, fresh green grass, warm yellow window light.' },
 
   // ── En-tête (index.html, header) ──
   { id: 'profil', zone: 'header', emoji: '👤', name: 'Profil / compte', en: 'Profile', where: 'bouton « personne » en haut à droite (ouvre le Profil, #63)', context: 'round "Profile" button at the top right of the game header, opens the player profile',
@@ -120,6 +123,9 @@ const UI_TARGETS = [
   // ── Minage (vue Dig) ──
   { id: 'doubler', zone: 'dig', emoji: '📺', name: 'Bouton « Doubler la récompense »', en: 'Double the reward', where: 'pictogramme du bouton « Doubler la récompense » sous le bloc (vue Dig)', context: 'icon of the "double your rewards" button under the mining block',
     subject: 'A small retro TV screen showing a bold x2', details: 'Compact television with a play triangle and a tiny x2 sparkle, readable at 20 pixels.', palette: 'Palette: dark gray TV, bright gold x2 and play triangle.' },
+  // #167 : icône ronde des runes à droite du bloc (#144) — grisée sans stock, halo violet quand une rune est active
+  { id: 'runes', zone: 'dig', emoji: '🔮', name: 'Raccourci Runes (icône ronde à droite du bloc)', en: 'Runes', where: 'icône ronde à droite du bloc dans la vue Dig (ouvre le sélecteur des runes de transmutation, #144) ; grisée sans stock', context: 'round quick-access button next to the mining block that opens the transmutation runes the player owns',
+    subject: 'A single flat rune stone engraved with a glowing magic glyph', details: 'Small rounded slab of dark gray stone with one bold carved angular rune symbol (not a letter of any alphabet) glowing violet from inside, a few tiny sparkles; clearly a MAGIC RUNE STONE, never a crystal ball, a gem or a shard; readable at 28 pixels inside a round button.', palette: 'Palette: dark slate stone, bright violet and lilac glowing glyph, soft magenta sparkles.' },
 
   // ── Saison ──
   { id: 'saison_theme', zone: 'season', emoji: '🏮', name: 'Thème de la semaine (emblème de la carte)', en: 'Theme of the week', where: 'grand pictogramme de la carte « Thème de la semaine » en haut de Saison. Le jeu y montre sinon l\'icône propre au thème en cours (🏮 pour « La Saison des Lanternes ») : une image appliquée ici remplace l\'icône de CHAQUE thème hebdomadaire', context: 'large emblem of the "Theme of the week" card at the top of the season screen',
@@ -164,6 +170,9 @@ const UI_TARGETS = [
     subject: 'A small shield badge with a star', details: 'Heraldic shield with an embossed star, distinct from the reward points token.', palette: 'Palette: silver shield, gold star, blue ribbon.' },
   { id: 'evenements', zone: 'sections', emoji: '🎉', name: 'Événements (titre)', en: 'Events', where: 'titre de section « 🎉 Événements » (Collection, pendant un événement)', context: 'symbol in front of the "Events" section title',
     subject: 'A party popper with confetti', details: 'Cone popper bursting colourful confetti.', palette: 'Palette: gold cone, multicolour confetti.' },
+  // #167 : onglet « 🥚 Objets spéciaux » de Collection → Inventaire (#135/#163) — un œuf MYSTÈRE, jamais une espèce
+  { id: 'objets_speciaux', zone: 'sections', emoji: '🥚', name: 'Objets spéciaux (onglet œufs de l\'inventaire)', en: 'Special items', where: 'onglet « 🥚 Objets spéciaux » de Collection → Inventaire (œufs fossilisés, incubation)', context: 'symbol in front of the "Special items" tab of the inventory, which holds the player\'s mysterious fossil eggs',
+    subject: 'A single mysterious fossilised egg resting in a little nest of straw', details: 'Smooth oval stone-like egg with faint speckles and one thin hairline crack leaking a soft golden glow; nothing visible inside, no creature, no eyes, no claws; generic mystery egg that hints at a hidden surprise, readable at 18 pixels.', palette: 'Palette: warm cream and sandy beige shell with brown speckles, soft golden glow, light straw yellow.' },
 ];
 
 for (const u of UI_TARGETS) if (u.deployable === undefined) u.deployable = true;

@@ -1436,6 +1436,60 @@ function _applyUi(t, { url, sha, before, live, override, doubtful }) {
   return { target: getTarget(t.key), draft: false, catalog: t.kind === 'chest' ? 'chests' : 'ui', rev: uiIconMap().rev };
 }
 
+/**
+ * Pictogrammes d'interface préparés HORS LIGNE (#167, tools/icons/generate-ui-icon.js → art/ui-icons/provenance.json).
+ * Au démarrage, chaque image dont l'empreinte est vérifiée est rangée dans l'atelier (cible `ui:<id>`, coût journalisé,
+ * « générée » + « validée ») ; elle n'est APPLIQUÉE en jeu que si ce pictogramme n'a jamais été appliqué ni ramené à
+ * son emoji dans le panel. Une seule fois par image (l'image déjà rangée n'est plus jamais réappliquée) : un retour
+ * arrière fait dans le panel (image précédente ou emoji d'origine) reste définitif. Rien n'est supprimé.
+ */
+const PREPARED_UI_DIR = path.join(ROOT, 'art', 'ui-icons');
+function importPreparedUiIcons(dir = PREPARED_UI_DIR) {
+  let prov;
+  try { prov = JSON.parse(fs.readFileSync(path.join(dir, 'provenance.json'), 'utf8')); } catch (_) { return { stored: 0, applied: [] }; }
+  const out = { stored: 0, applied: [] };
+  for (const [id, a] of Object.entries(prov?.assets ?? {})) {
+    try {
+      const def = UI_TARGETS.find(u => u.id === id);
+      const target = `ui:${id}`;
+      if (!def || !def.deployable || a?.target !== target || !SHA_RE.test(String(a.sha)) || path.basename(String(a.file)) !== a.file) continue;
+      if (conn().prepare('SELECT 1 FROM icon_studio_assets WHERE sha = ? AND target = ?').get(a.sha, target)) continue;   // déjà rangée
+      const bytes = fs.readFileSync(path.join(dir, a.file));
+      if (crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16) !== a.sha) {
+        console.error(`[icon-studio] pictogramme préparé ${a.file} ignoré : empreinte différente`);
+        continue;
+      }
+      const applied = db.runTransaction(() => {
+        const c = conn();
+        const ins = c.prepare('INSERT OR IGNORE INTO icon_studio_assets (sha, target, source, mime, bytes, meta) VALUES (?, ?, ?, ?, ?, ?)')
+          .run(a.sha, target, 'ai', 'image/webp', bytes, JSON.stringify({ ...(a.meta ?? {}), importedBy: `prepared:ui-icons#${prov.ticket ?? ''}` }));
+        if (ins.changes !== 1) return false;
+        for (const call of (prov.calls ?? []).filter(x => x.target === target && x.sha === a.sha)) {
+          c.prepare('INSERT INTO icon_studio_calls (target, model, ok, error, cost_usd, cost_basis, duration_ms, usage) VALUES (?, ?, 1, NULL, ?, ?, ?, ?)')
+            .run(target, call.model ?? null, Number(call.cost_usd) || 0, call.cost_basis ?? null, call.duration_ms ?? null, call.usage ? JSON.stringify(call.usage) : null);
+        }
+        const details = { prepared: 'art/ui-icons', ticket: prov.ticket ?? null };
+        _event(target, 'generated', a.sha, details);
+        _event(target, 'validated', a.sha, details);
+        const touched = c.prepare("SELECT 1 FROM icon_studio_events WHERE target = ? AND action IN ('applied', 'reverted_to_emoji') LIMIT 1").get(target);
+        if (touched) return false;   // choix du panel (image ou emoji) : jamais écrasé
+        const url = imageUrl(a.sha);
+        _event(target, 'applied', a.sha, { before: null, after: url, live: true, ...details });
+        return true;
+      });
+      out.stored++;
+      if (applied) out.applied.push(id);
+    } catch (err) {
+      console.error(`[icon-studio] pictogramme préparé ${id} impossible à importer :`, err.message);
+    }
+  }
+  if (out.stored) {
+    _uiCache = null;
+    console.log(`[icon-studio] ${out.stored} pictogramme(s) préparé(s) rangé(s) dans l'atelier${out.applied.length ? `, appliqué(s) en jeu : ${out.applied.join(', ')}` : ''}`);
+  }
+  return out;
+}
+
 /** Images des AUTRES pictogrammes d'interface, réutilisables sans nouvelle génération (#67). */
 function _uiReusable(key) {
   const statuses = {};
@@ -1485,5 +1539,5 @@ function subjectCheck(key, { instruction = '', subject = null, details = null } 
 
 module.exports = {
   StudioError, UI_TARGETS, uiOrigin, init, status, setSpendCap, listTargets, getTarget, setBrief, generate, jobView, waitJob,
-  upload, mark, apply, subjectCheck, uiIconMap, chestTargets, UI_PROMPT_VERSION, promptSummary, reserveFromCosts, listCalls, overview, seriesPlan, generateSeries, cancelJob, checkAsset, PROMPT_VERSION, getImage, buildPrompt, setFakeTransport, fakeIconPng, imageUrl, providerLimit,
+  upload, mark, apply, subjectCheck, uiIconMap, importPreparedUiIcons, chestTargets, UI_PROMPT_VERSION, promptSummary, reserveFromCosts, listCalls, overview, seriesPlan, generateSeries, cancelJob, checkAsset, PROMPT_VERSION, getImage, buildPrompt, setFakeTransport, fakeIconPng, imageUrl, providerLimit,
 };

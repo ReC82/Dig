@@ -1,0 +1,279 @@
+{
+ "ticket": 167,
+ "authorization": "GO du propriétaire du 24/12/2026 (#167, rattrapage graphique) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, au plus 2 essais par cible",
+ "pipeline": "server/iconStudio.js (prompt des pictogrammes d'interface) sur base de travail, contrôles tools/icons/process.js, WebP 256",
+ "assets": {
+  "village": {
+   "target": "ui:village",
+   "sha": "93b7c828513e93dd",
+   "file": "village-93b7c828513e93dd.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"My village\" (French label: \"Mon village\"), the \"My village\" tab button of the bottom navigation bar of the DIG! mobile mining game, opens the player's personal village plot where buildings are placed; the icon must clearly evoke this function and nothing else. Visual description: A small cozy village cottage standing on a tiny square plot of grass, game interface pictogram in a premium stylized 3D low-poly style. Chunky stone-and-timber cottage with a warm red tiled roof, a lit window and a little chimney, on a small floating square of green grass with a dirt edge; reads clearly as a HOME VILLAGE at 24 pixels, distinct from the shop cart and the collection crate. Palette: warm red roof, beige stone walls, brown timber, fresh green grass, warm yellow window light. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Mon village",
+     "en": "My village",
+     "context": "\"My village\" tab button of the bottom navigation bar of the DIG! mobile mining game, opens the player's personal village plot where buildings are placed"
+    },
+    "brief": {
+     "subject": "A small cozy village cottage standing on a tiny square plot of grass",
+     "details": "Chunky stone-and-timber cottage with a warm red tiled roof, a lit window and a little chimney, on a small floating square of green grass with a dirt edge; reads clearly as a HOME VILLAGE at 24 pixels, distinct from the shop cart and the collection crate.",
+     "palette": "Palette: warm red roof, beige stone walls, brown timber, fresh green grass, warm yellow window light.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"My village\" (French label: \"Mon village\"), the \"My village\" tab button of the bottom navigation bar of the DIG! mobile mining game, opens the player's personal village plot where buildings are placed; the icon must clearly evoke this function and nothing else. Visual description: A small cozy village cottage standing on a tiny square plot of grass, game interface pictogram in a premium stylized 3D low-poly style. Chunky stone-and-timber cottage with a warm red tiled roof, a lit window and a little chimney, on a small floating square of green grass with a dirt edge; reads clearly as a HOME VILLAGE at 24 pixels, distinct from the shop cart and the collection crate. Palette: warm red roof, beige stone walls, brown timber, fresh green grass, warm yellow window light. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37647,
+    "checks": {
+     "margins": {
+      "left": 0.13671875,
+      "top": 0.1201171875,
+      "right": 0.134765625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       134,
+       94,
+       52
+      ],
+      "highlightRatio": 0.238,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.32,
+       "bloc pierre (#374151)": 1.8,
+       "page (#111827)": 3.09
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.561,
+      "partialRatio": 0.4386
+     }
+    },
+    "masterSha256": "2aaa93f319ccf1e8b6aac77548e927915c5c71f7253d3b0ec46427acbf203389"
+   }
+  },
+  "runes": {
+   "target": "ui:runes",
+   "sha": "1c3a044159e66514",
+   "file": "runes-1c3a044159e66514.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Runes\" (French label: \"Raccourci Runes (icône ronde à droite du bloc)\"), the round quick-access button next to the mining block that opens the transmutation runes the player owns; the icon must clearly evoke this function and nothing else. Visual description: A single flat rune stone engraved with a glowing magic glyph, game interface pictogram in a premium stylized 3D low-poly style. Small rounded slab of dark gray stone with one bold carved angular rune symbol (not a letter of any alphabet) glowing violet from inside, a few tiny sparkles; clearly a MAGIC RUNE STONE, never a crystal ball, a gem or a shard; readable at 28 pixels inside a round button. Palette: dark slate stone, bright violet and lilac glowing glyph, soft magenta sparkles. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Raccourci Runes (icône ronde à droite du bloc)",
+     "en": "Runes",
+     "context": "round quick-access button next to the mining block that opens the transmutation runes the player owns"
+    },
+    "brief": {
+     "subject": "A single flat rune stone engraved with a glowing magic glyph",
+     "details": "Small rounded slab of dark gray stone with one bold carved angular rune symbol (not a letter of any alphabet) glowing violet from inside, a few tiny sparkles; clearly a MAGIC RUNE STONE, never a crystal ball, a gem or a shard; readable at 28 pixels inside a round button.",
+     "palette": "Palette: dark slate stone, bright violet and lilac glowing glyph, soft magenta sparkles.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Runes\" (French label: \"Raccourci Runes (icône ronde à droite du bloc)\"), the round quick-access button next to the mining block that opens the transmutation runes the player owns; the icon must clearly evoke this function and nothing else. Visual description: A single flat rune stone engraved with a glowing magic glyph, game interface pictogram in a premium stylized 3D low-poly style. Small rounded slab of dark gray stone with one bold carved angular rune symbol (not a letter of any alphabet) glowing violet from inside, a few tiny sparkles; clearly a MAGIC RUNE STONE, never a crystal ball, a gem or a shard; readable at 28 pixels inside a round button. Palette: dark slate stone, bright violet and lilac glowing glyph, soft magenta sparkles. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 33521,
+    "checks": {
+     "margins": {
+      "left": 0.1494140625,
+      "top": 0.1201171875,
+      "right": 0.1484375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       121,
+       100,
+       129
+      ],
+      "highlightRatio": 0.247,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.43,
+       "bloc pierre (#374151)": 1.95,
+       "page (#111827)": 3.35
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.6,
+      "partialRatio": 0.4001
+     }
+    },
+    "masterSha256": "39500139f29c5c605722447d93ff51601d1b396a5e88857fd407344fa577ee87"
+   }
+  },
+  "objets_speciaux": {
+   "target": "ui:objets_speciaux",
+   "sha": "0d3c38e9955ccf70",
+   "file": "objets_speciaux-0d3c38e9955ccf70.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Special items\" (French label: \"Objets spéciaux (onglet œufs de l'inventaire)\"), the symbol in front of the \"Special items\" tab of the inventory, which holds the player's mysterious fossil eggs; the icon must clearly evoke this function and nothing else. Visual description: A single mysterious fossilised egg resting in a little nest of straw, game interface pictogram in a premium stylized 3D low-poly style. Smooth oval stone-like egg with faint speckles and one thin hairline crack leaking a soft golden glow; nothing visible inside, no creature, no eyes, no claws; generic mystery egg that hints at a hidden surprise, readable at 18 pixels. Palette: warm cream and sandy beige shell with brown speckles, soft golden glow, light straw yellow. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Objets spéciaux (onglet œufs de l'inventaire)",
+     "en": "Special items",
+     "context": "symbol in front of the \"Special items\" tab of the inventory, which holds the player's mysterious fossil eggs"
+    },
+    "brief": {
+     "subject": "A single mysterious fossilised egg resting in a little nest of straw",
+     "details": "Smooth oval stone-like egg with faint speckles and one thin hairline crack leaking a soft golden glow; nothing visible inside, no creature, no eyes, no claws; generic mystery egg that hints at a hidden surprise, readable at 18 pixels.",
+     "palette": "Palette: warm cream and sandy beige shell with brown speckles, soft golden glow, light straw yellow.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Special items\" (French label: \"Objets spéciaux (onglet œufs de l'inventaire)\"), the symbol in front of the \"Special items\" tab of the inventory, which holds the player's mysterious fossil eggs; the icon must clearly evoke this function and nothing else. Visual description: A single mysterious fossilised egg resting in a little nest of straw, game interface pictogram in a premium stylized 3D low-poly style. Smooth oval stone-like egg with faint speckles and one thin hairline crack leaking a soft golden glow; nothing visible inside, no creature, no eyes, no claws; generic mystery egg that hints at a hidden surprise, readable at 18 pixels. Palette: warm cream and sandy beige shell with brown speckles, soft golden glow, light straw yellow. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38949,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.142578125,
+      "right": 0.1201171875,
+      "bottom": 0.1416015625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       171,
+       139,
+       93
+      ],
+      "highlightRatio": 0.543,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.37,
+       "bloc pierre (#374151)": 3.23,
+       "page (#111827)": 5.56
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.561,
+      "partialRatio": 0.4394
+     }
+    },
+    "masterSha256": "e1dba2344b61408004bc7b7e40e286eda1d6ffb9149b12b966dc2dfe34fe11a1"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "ui:village",
+   "sha": "93b7c828513e93dd",
+   "at": "2026-12-25T01:25:25.014Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32582,
+   "usage": {
+    "input_tokens": 1368,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 344
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3124
+   }
+  },
+  {
+   "target": "ui:runes",
+   "sha": "1c3a044159e66514",
+   "at": "2026-12-25T01:25:58.719Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 28821,
+   "usage": {
+    "input_tokens": 1371,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 347
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3127
+   }
+  },
+  {
+   "target": "ui:objets_speciaux",
+   "sha": "0d3c38e9955ccf70",
+   "at": "2026-12-25T01:26:37.824Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 34146,
+   "usage": {
+    "input_tokens": 1364,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 340
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3120
+   }
+  }
+ ]
+}

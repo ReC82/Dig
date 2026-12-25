@@ -5238,6 +5238,7 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
   background: radial-gradient(circle at 35% 30%, rgba(161, 161, 170, 0.25), rgba(24, 24, 27, 0.92) 70%); }
 .rune-quick.is-off:hover, .rune-quick.is-off:focus-visible { opacity: 0.75; }
 .rune-quick-ico { font-size: 1.4rem; line-height: 1; pointer-events: none; }
+.rune-quick-ico .ui-ico { display: block; width: 34px; height: 34px; }   /* #167 : rune gravée de l'atelier */
 .rune-quick-n { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center; background: #8b5cf6; color: #fff; font-size: 0.74rem; font-weight: 800;
   font-variant-numeric: tabular-nums; border: 2px solid rgba(24, 24, 27, 0.95); pointer-events: none; }

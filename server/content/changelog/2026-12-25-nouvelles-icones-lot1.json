@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-25-nouvelles-icones-lot1",
+  "ticket": 167,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎨",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Nouvelles icônes : Village, Runes et Objets spéciaux",
+    "en": "New icons: Village, Runes and Special items",
+    "nl": "Nieuwe iconen: Dorp, Runen en Speciale voorwerpen",
+    "es": "Nuevos iconos: Aldea, Runas y Objetos especiales"
+  },
+  "summaries": {
+    "fr": "L'onglet Village, le bouton rond des runes à côté du bloc et l'onglet Objets spéciaux de l'inventaire ont maintenant leurs propres illustrations. Rien ne change dans le jeu, c'est juste plus lisible.",
+    "en": "The Village tab, the round runes button next to the block and the Special items tab of the inventory now have their own illustrations. Nothing changes in the game, it's just easier to read.",
+    "nl": "Het tabblad Dorp, de ronde runenknop naast het blok en het tabblad Speciale voorwerpen van de inventaris hebben nu hun eigen illustraties. Er verandert niets aan het spel, het is gewoon duidelijker.",
+    "es": "La pestaña Aldea, el botón redondo de las runas junto al bloque y la pestaña Objetos especiales del inventario tienen ahora sus propias ilustraciones. Nada cambia en el juego, solo es más fácil de leer."
+  }
+}

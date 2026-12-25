@@ -207,10 +207,12 @@ const DigMonuments = (() => {
       const b = el('button', 'mon-tab', label);
       b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(tab === k));
       b.dataset.discNode = `inv:${k}`;   // point « nouveau » (#164)
+      if (k === 'egg') b.dataset.uiLead = 'objets_speciaux';   // œuf mystère de l'atelier (#167), repli 🥚
       b.addEventListener('click', () => { tab = k; pending = null; detail = null; _scrollMem = null; if (_cr()) _cr().clearFlash(); _draw(); });
       nav.appendChild(b);
       if (tab === k && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, b.offsetLeft - nav.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2); });   // #163 : onglet actif visible
     }
+    if (typeof UiIcons !== 'undefined') UiIcons.decorate(nav);
     return nav;
   }
 
