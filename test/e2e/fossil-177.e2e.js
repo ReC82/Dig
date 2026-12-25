@@ -28,6 +28,7 @@ const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
 const results = [];
 const check = (name, cond, extra = '') => { results.push(`${cond ? 'OK  ' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); };
 const pause = ms => new Promise(r => setTimeout(r, ms));
+const RUN = Date.now().toString(36).slice(-5);   // pseudos uniques : parcours rejouable sur la même base
 const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
 const NAMES = ['Cendrako', 'Fougerol', 'Nacrelle', 'Prismalo', 'Glaisor', 'Frimal', 'Fulgaro', 'Aerolo'];
 const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DIG_E2E_ADMIN}` }, body: body ? JSON.stringify(body) : undefined })
@@ -62,7 +63,7 @@ async function openInv(page, sub) {
       if (lang !== 'fr' && size[2] === 'pc') continue;
       const { ctx, page } = await newPage(browser, lang, size);
       watch(page);
-      const u = `f177_${lang}_${size[2]}_${++n}`;
+      const u = `f${RUN}_${lang}_${size[2]}_${++n}`;
       await page.goto(BASE + '/');
       const st = await page.evaluate(async u => (await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: u, email: `${u}@example.invalid`, password: 'secret123' }) })).status, u);
