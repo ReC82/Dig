@@ -2,6 +2,99 @@
 
 Lien : https://github.com/ReC82/Dig/issues/48 — session du 03/11/2026 (nuit).
 
+## Mise à jour du 25/12/2026 : #48-I — saisons hebdomadaires futures, autonomie complète (horizon glissant, packs 2027 illustrés)
+
+### 1. État réel
+
+**Déployé en production (SHA `facae3d`), en attente de recette.** Branche `feature/48-saisons-thematiques` (commits `49ec282`, `2d64c0a`). Classement : **Après lancement** (continuité du contenu hebdomadaire, sans effet sur la stabilité).
+
+### 2. Demande traitée
+
+Instruction du propriétaire du 25/12 ([issuecomment-8067443497](https://github.com/ReC82/Dig/issues/48#issuecomment-8067443497)), qui s'appuie sur le GO permanent du 05/12 (aucune autorisation redemandée). Demandes : audit du calendrier réel, préparation des semaines manquantes, horizon glissant d'au moins 4 semaines prêtes avec reprise automatique, illustrations IA automatiques. Moteur existant (J-21, rotation, garde-fous) réutilisé, pas réécrit.
+
+### 3. Audit du calendrier en production (lecture seule, 25/12 avant déploiement)
+
+| Semaine | Contenu | Publication | Images |
+|---|---|---|---|
+| 2026-W52 (21–27/12, en cours) | « Les Étincelles du Solstice », 7/7 | publiée (v11) | 7/7 |
+| 2026-W53 (28/12–03/01) | « Les Trouvailles du Passage », 7/7, semaine ISO correcte | publiée automatiquement le 07/12 (v13), active à la rotation du 28/12 00:00 UTC | **0/7 en jeu** : les 7 images générées dans le panel le 17/12 étaient restées dans le **brouillon**, jamais publiées |
+| 2027-W01 → W04 | **aucun pack** | — | — |
+
+Cérès (S53, 1/1/1801) et l'euro (#165, 1/1/2002) sont bien deux objets distincts (sources différentes, test automatique).
+
+### 4. Résultat après déploiement (`facae3d`, journal du serveur du 25/12 16:06)
+
+| Semaine | Thème (nom inédit) | Série | État | Images |
+|---|---|---|---|---|
+| 2026-W53 | La Saison du Passage | Les Trouvailles du Passage | publiée | **7/7 publiées** (images du panel réutilisées, aucun nouvel appel), v20 |
+| 2027-W01 (04–10/01) | La Saison des Audacieux | Les Audaces de Janvier 🎈 | **publiée** (v18) | 7/7 (6 à la publication, la 7e préparée ensuite : publiée à la passe suivante) |
+| 2027-W02 (11–17/01) | La Saison des Curieux | Le Cabinet des Curiosités 📖 | **publiée** (v19) | 7/7 |
+| 2027-W03 (18–24/01) | La Saison des Esprits Vifs | La Malle des Esprits Vifs 🧠 | programmée le 28/12 (J-21) | 7/7 |
+| 2027-W04 (25–31/01) | La Saison des Heureux Hasards | Les Coups de Chance de la Galerie 🍀 | programmée le 04/01 | 6/7 (Cullinan : emoji 💎, deux essais refusés par le contrôle de transparence) |
+| 2027-W05 (01–07/02) | La Saison de la Marmotte | Les Trouvailles de la Marmotte 🎩 | programmée le 11/01 | 7/7 |
+| 2027-W06 (08–14/02) | La Saison des Voyages Extraordinaires | Les Trouvailles Extraordinaires 📓 | programmée le 18/01 | 7/7 |
+| 2027-W07 (15–21/02) | La Saison des Orbites | Les Reliques des Orbites 🪐 | programmée le 25/01 | 7/7 |
+| 2027-W08 (22–28/02) | La Saison des Énigmes | Les Indices de l'Énigme 🧩 | programmée le 01/02 | 7/7 |
+
+**Horizon au 25/12 : 9 semaines suivantes prêtes** (objectif 4). Chaque semaine contient 7 objets originaux, un événement historique réel par jour à la date exacte (ex. Spirit sur Mars 4/1/2004, Blanchard et la Manche 7/1/1785, Cullinan 26/1/1905, Luna 9 3/2/1966, Deep Blue 10/2/1996, Trevithick 21/2/1804, double hélice 28/2/1953). Les histoires sont humoristiques et le contexte est factuel, en FR/EN/NL/ES. Chaque source HTTPS a été vérifiée (code 200 et date présente dans la page). Gabarit : 1 légendaire, 1 rare, 0 épique, au moins 2 communs et 2 peu communs, barème « chance croissante » posé par le serveur. Aucun doublon d'objet, de source, de thème ou de série, et aucun recoupement avec les souvenirs mensuels (#165). Récompenses, classement, ligues et points inchangés.
+
+### 5. Changements
+
+- `server/weeklyCollectionsAuto.js` :
+  - **horizon** : semaines suivantes couvertes par un pack conforme, une série publiée ou une semaine retirée par le propriétaire. Objectif 4, relance automatique sous 6.
+  - **images** : les images préparées hors ligne sont publiées avec la série et rangées une fois dans l'atelier d'icônes (coût journalisé). `publishImages` publie l'image seule pour une série déjà publiée : celle appliquée au brouillon dans le panel, sinon celle préparée hors ligne. Cette publication a lieu une fois par image (`auto48-img-<objet>-<sha>`). Elle est refusée si le brouillon de la série contient d'autres modifications, qui restent au propriétaire. Un retour à l'emoji n'est jamais annulé. Jamais de semaine bloquée faute d'image.
+- `server/collectionDecisions.js` : image du pack acceptée (sinon `null`, comme avant).
+- `tools/collections/check-weekly-packs.js` (base temporaire) : contrôles de publication, longueurs, thème unique par semaine, doublons de sources et de noms, horizon. `--horizon` renvoie le code 3 sous le seuil.
+- `tools/collections/generate-weekly-image.js` : pipeline de l'atelier d'icônes sur une base de travail, une image par appel, au plus 2 essais, arrêt du lot sur crédits épuisés ou 401/403/429. Sortie : `art/collections/weekly/<semaine>/` + `provenance.json`.
+- **Reprise automatique sans /opt ni systemd** : `.github/workflows/weekly-collections-horizon.yml`. Chaque jour, sur `main`, sous 6 semaines prêtes, la tâche ouvre **un** ticket `[P1][Auto] Collections de la semaine — préparer …` (labels `agent:auto`, `P1`, `priority:P1`), sans doublon tant qu'il est ouvert. DIGORCH le traite selon `docs/WEEKLY-COLLECTIONS.md`. Premier déclenchement attendu vers le 25/01/2027 (W08 deviendra la 5e semaine suivante).
+- Admin → Ligues & Saisons → 📅 : ligne « ✅ Horizon : N semaine(s) suivante(s) prête(s) » (ou ⚠️ avec les semaines à préparer).
+- 8 packs `server/content/weekly-collections/2027-w0[1-8]-*.json` + 8 thèmes `server/content/seasons/2027-w0[1-8]-*.json`.
+- Changelog joueur `2026-12-28-collections-semaine-illustrees` (feature, minor, `availableAt` 28/12 00:00 UTC, lien Collection). Bientôt : aucune annonce n'existait pour ce sujet, rien à archiver.
+- Tests : `test/weekly-collections-horizon-48i.test.js` (5 tests) ; `test/weekly-collections-auto-48h.test.js` limité aux packs 2026.
+
+### 6. Vérifications
+
+- Tests locaux : `npm test` 1932/1932 sur la branche, sur develop `facae3d` et sur la release (3 passages).
+- GitHub Actions : run [51802444445](https://github.com/ReC82/Dig/actions/runs/51802444445) sur `facae3d`, **success**.
+- Copie de la production (mode production, port 3122) : W01 et W02 publiées (v18, v19), 7 images S53 publiées (v20), image servie en 200, empreintes joueurs identiques. Simulation de rotation jusqu'au 04/01 : thèmes « Audacieux »/« Curieux » attribués et reliés, W03/W04 publiées à J-21, horizon 7.
+- Déploiement `facae3d` : sauvegarde `dig-20261225-160654-pre-deploy-facae3d.sqlite` vérifiée. Les 2 domaines répondent 200 avec `1.0.0+facae3d`. `quick_check` ok. Nombres de lignes identiques ; `user_saves`, `season_rankings` et `player_click_tracking` progressent (+1 bloc manuel d'une partie en cours), aucune perte. Journal sans erreur.
+- Audit des drapeaux bêta : aucun drapeau touché.
+
+### 7. API IA
+
+- 59 appels image `gpt-image-2.5-sunburst` (une image par appel) : 55 retenues, 4 refusées par le contrôle de transparence. Coût estimé : **4,53 USD** pour les images retenues, environ 0,33 USD pour les essais refusés.
+- Contrôle du sujet `gpt-6-luna` : coût négligeable. Il a été sauté pour 12 images (quota local de 40 appels/24 h de la base de travail) ; ces images ont été vérifiées visuellement à 128 px sur des planches contact.
+- Aucun refus `insufficient_quota`. `node tools/icons/ai-usage.js` : décembre 2026 = 20,21 USD estimés, aucun garde-fou mensuel local.
+- File graphique : `eclat_cullinan` (W04, 2 essais faits, emoji 💎 en attendant).
+
+### 8. Recette UX
+
+U13 tenu : 55/56 objets illustrés (style DA Dig, transparence et cadrage contrôlés, planches vérifiées). U14 : aucun nouveau mécanisme d'animation, la fenêtre de découverte existante (#120) affiche l'image. Captures joueur 320/390/PC non faites : la S53 illustrée n'est visible qu'à partir du 28/12 (série invisible avant sa saison). Calendrier admin : une ligne courte en plus.
+
+### 9. Test à faire par le propriétaire
+
+1. Admin → Ligues & Saisons → 📅 : lire « ✅ Horizon : 8 semaine(s) suivante(s) prête(s) » (ou plus) ; W53, W01 et W02 « Prête 7/7 ».
+2. Admin → Collections : les séries `audacieux_2027` et `curieux_2027` sont publiées et illustrées ; `passage_2027` a ses 7 images.
+3. Lundi 28/12 après 01:00 (Bruxelles) : Collection → semaine « Les Trouvailles du Passage » avec images ; un objet trouvé ouvre la fenêtre illustrée.
+4. GitHub → Actions → « Horizon des collections de la semaine » → *Run workflow* : succès sans ouvrir de ticket (horizon ≥ 6).
+
+### 10. Choix techniques faits seul
+
+- Horizon compté sur les semaines **suivantes**, seuil de relance à 6 (deux semaines de marge) ; 8 semaines rédigées d'avance (jusqu'au 28/02).
+- Relance par GitHub Actions plutôt que par un service local : directive #101, rien dans /opt ni systemd.
+- Images S53 : réutilisation de celles du panel (pas de doublon payé).
+- 10/02 : la « Journée mondiale des légumineuses » (célébration annuelle, pas un événement daté) a été remplacée par Deep Blue contre Kasparov (10/02/1996).
+
+### 11. Décisions demandées au propriétaire
+
+Aucune décision indispensable. Point à confirmer : que DIGORCH prend bien en file un ticket ouvert automatiquement par `github-actions[bot]` avec `agent:auto`. À défaut, la ligne ⚠️ Horizon du panel et ce ticket restent les alertes.
+
+### 12. Reste à faire
+
+- Illustration de `eclat_cullinan` (file graphique, 2 essais déjà faits).
+- Semaines 2027-W09 et suivantes : ticket automatique vers le 25/01/2027.
+
+
 ## Mise à jour du 05/12/2026 (après-midi) : #48-H — collections de la semaine publiées automatiquement, sans clic ni image
 
 ### 1. État réel
