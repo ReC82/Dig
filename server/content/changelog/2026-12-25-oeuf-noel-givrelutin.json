@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-25-oeuf-noel-givrelutin",
+  "ticket": 168,
+  "kind": "feature",
+  "importance": "major",
+  "category": "event",
+  "icon": "🎄",
+  "link": "eggs",
+  "audience": "registered",
+  "image": "/assets/creatures/v1/oeuf-noel-256.webp",
+  "titles": {
+    "fr": "🎄 Ton œuf de Noël t'attend",
+    "en": "🎄 Your Christmas egg is waiting",
+    "nl": "🎄 Je kerstei wacht op je",
+    "es": "🎄 Tu huevo de Navidad te espera"
+  },
+  "summaries": {
+    "fr": "Connecte-toi entre le 25 et le 31 décembre : un œuf de Noël exclusif t'est offert, une fois par compte. Fais-le éclore dans ton incubateur pour découvrir le Digling qui s'y cache et son talent unique. L'œuf reste à toi après les fêtes.",
+    "en": "Log in between 25 and 31 December: an exclusive Christmas egg is yours, once per account. Hatch it in your incubator to discover the Digling inside and its unique talent. The egg stays yours after the holidays.",
+    "nl": "Log in tussen 25 en 31 december: je krijgt een exclusief kerstei, één keer per account. Laat het uitkomen in je broedmachine om de Digling erin en zijn unieke talent te ontdekken. Het ei blijft van jou na de feestdagen.",
+    "es": "Conéctate entre el 25 y el 31 de diciembre: recibes un huevo de Navidad exclusivo, una vez por cuenta. Hazlo eclosionar en tu incubadora para descubrir el Digling que esconde y su talento único. El huevo sigue siendo tuyo después de las fiestas."
+  }
+}

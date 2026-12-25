@@ -20,13 +20,14 @@ const creatures = require('../server/creatures');
 const explore   = require('../server/creatureExplore');
 
 const ID = 'issue158-explore-test-open-2026-12-24';
+const T158 = () => explore.OWNER_DECISIONS.filter(d => d.kind === 'openTest');   // #168 : la décision « givre » est testée à part
 const decision = () => db.getDb().prepare('SELECT * FROM admin_config_decisions WHERE id = ?').get(ID);
 
 test.before(() => { db.initDb(); monuments.init(); creatures.init(); explore.init(); });
 
 test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel jamais annulé', () => {
   assert.strictEqual(explore.settings().test.enabled, false, 'fermée avant la décision');
-  const r = explore.applyOwnerDecisions();
+  const r = explore.applyOwnerDecisions(T158());
   assert.deepStrictEqual(r.map(x => x.id), [ID]);
   const s = explore.settings();
   assert.deepStrictEqual([s.test.enabled, s.test.durationMinutes, s.test.staminaCost, s.test.staminaRegenPerHour], [true, 30, 30, 60]);
@@ -36,17 +37,19 @@ test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel
   assert.strictEqual(decision().outcome, 'applied');
   assert.match(decision().new_value, /false → true/);
   // Rejouée : rien
-  assert.deepStrictEqual(explore.applyOwnerDecisions(), []);
+  assert.deepStrictEqual(explore.applyOwnerDecisions(T158()), []);
   // OFF du panel puis décision supprimée de la table (simulation) : jamais réouverte car le panel a touché aux réglages
   explore.updateSettings({ test: { enabled: false } }, { actor: 'admin' });
   db.getDb().prepare('DELETE FROM admin_config_decisions WHERE id = ?').run(ID);
-  const again = explore.applyOwnerDecisions();
+  const again = explore.applyOwnerDecisions(T158());
   assert.match(JSON.stringify(again[0].done), /réglé dans le panel/);
   assert.strictEqual(explore.settings().test.enabled, false, 'OFF du panel respecté');
 });
 
 test('décision #158 : liste limitée à la recette (aucune ouverture publique)', () => {
-  assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest']]);
+  // #168 : seule autre décision = expéditions « givre » (portée distincte réservée au Givrelutin éclos), jamais l'exploration normale
+  assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest'], ['issue168-givre-expeditions-2026-12-25', 'openGivre']]);
+  assert.ok(explore.OWNER_DECISIONS.every(d => d.kind !== 'openNormal' && !/normal\.enabled/.test(JSON.stringify(d))));
   assert.match(explore.OWNER_DECISIONS[0].note, /8035052225/);
   assert.match(explore.OWNER_DECISIONS[0].note, /publique non ouverte/);
 });

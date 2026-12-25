@@ -48,6 +48,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
   const view = uid => { try { return creatures.playerView(uid); } catch (_) { return null; } };
   app.get('/api/creatures', limit.profile, (req, res) => {
     const uid = player(req, res); if (!uid) return;
+    try { creatures.processHoliday(uid, { trigger: 'view' }); } catch (err) { console.error('[holiday168] view', err.message); }   // #168
     try { res.json(creatures.playerView(uid)); } catch (err) { fail(res, err, 'GET /api/creatures'); }
   });
   const action = (path, fn) => app.post(path, limit.shop, (req, res) => {

@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-25T10:13:57.412Z",
+  "material": "glace_antique",
+  "candidate": "glace_antique-20261225-101324-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A translucent fragment of ancient ice, a millennia-old shard of frozen glacier, premium stylized 3D low-poly game resource icon. Irregular angular chunk of crystal-clear ancient ice with deep inner blue reflections, tiny trapped air bubbles and faint frozen layers inside, a few sharp frosty edges with white rime; a rare winter resource of a mining game, clearly ice and not a gemstone. Palette: translucent glacier blue and cyan, deep sapphire core reflections, white frost on the edges. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "8bda3f505673f0053b07f4c11a12bad5233268aff7af0a0ea7f99071b3d39af1",
+  "usage": {
+    "input_tokens": 1304,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 280
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3060
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 32960,
+  "raw_sha256": "ca5dab71d9928e54b898333087d2cee90e3c9b1ce024cf6f0ee16fbe07c741d5",
+  "prompt": "A translucent fragment of ancient ice, a millennia-old shard of frozen glacier, premium stylized 3D low-poly game resource icon. Irregular angular chunk of crystal-clear ancient ice with deep inner blue reflections, tiny trapped air bubbles and faint frozen layers inside, a few sharp frosty edges with white rime; a rare winter resource of a mining game, clearly ice and not a gemstone. Palette: translucent glacier blue and cyan, deep sapphire core reflections, white frost on the edges. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "glace_antique-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5952062606811523,
+        "partialRatio": 0.40479373931884766,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 133,
+          "top": 117,
+          "right": 894,
+          "bottom": 912,
+          "width": 762,
+          "height": 796
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.13671875,
+      "top": 0.1201171875,
+      "right": 0.1357421875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        127,
+        171,
+        198
+      ],
+      "highlightRatio": 0.71,
+      "contrast": {
+        "bloc pierre (#4b5563)": 3.07,
+        "bloc pierre (#374151)": 4.19,
+        "page (#111827)": 7.21
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1320958,
+        "sha256": "80dc3bff81fa8b84041db68ef21f0d2c20d4ff44ad79ff09e5bcab1f01089454"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 17728,
+        "sha256": "67b863d723f5006c5201d1587bdfa2bd8ab9f27cab68e818b8b4dcfc431abe50"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 6314,
+        "sha256": "ec424f72ce13a05eb3ebfca442c5f892edb7ba40e974560719e0a459b9d24275"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

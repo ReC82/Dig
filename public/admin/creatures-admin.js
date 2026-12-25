@@ -123,6 +123,7 @@ function renderCreaturesAdmin(d) {
   _creStarter(d);
   _creOwnerTest(d);
   _creExplore(d);
+  _creHoliday(d);
   if (typeof admZoneClean === 'function') admZoneClean(_creEl('cre-card'));
 }
 
@@ -252,6 +253,31 @@ function _creOwnerTest(d) {
   const re = d.referralEggs;
   _creEl('cre-ref-state').textContent = re ? `Édition ${st.referral.editionId} · filleuls qualifiés : ${re.qualifications} (chez ${re.referrers} parrain(s)) · œufs attribués : ${re.awarded}`
     + (re.top.length ? ` · ${re.top.slice(0, 5).map(x => `${x.username} ${x.qualified}/${st.referral.referees}`).join(', ')}` : '') + '.' : '';
+}
+/** #168 — cadeau de Noël (œuf Givrelutin) et expéditions hivernales : état, interrupteurs, fenêtre, barème. */
+function _creHoliday(d) {
+  if (!_creEl('cre-holiday') || !d.holiday) return;
+  const h = d.holiday, s = h.settings, g = d.exploration && d.exploration.settings && d.exploration.settings.givre;
+  const loot = (d.exploration && d.exploration.totals || []).filter(r => !r.test && ['glace_antique', 'eclat_etoile_noel'].includes(r.item));
+  _creEl('cre-hol-state').textContent = `Cadeau : ${s.enabled ? 'ACTIF' : 'OFF'}${h.live ? ' (fenêtre en cours)' : ' (hors fenêtre)'} · œufs donnés : ${h.eggs} dont ${h.retro} rétroactifs`
+    + ` · en incubation : ${h.incubating} · éclos : ${h.hatched} · comptes inscrits : ${h.registered}`
+    + (g ? ` · expéditions : ${g.enabled ? 'OUVERTES' : 'FERMÉES'} (${g.durationMinutes} min, ⚡${g.staminaCost}, ${g.dailyMax}/jour)` : '')
+    + ` · ressources rapportées : ${loot.map(r => `${r.item} ${r.n}`).join(', ') || '—'}.`;
+  _creEl('cre-hol-on').checked = !!s.enabled;
+  _creEl('cre-hol-start').value = s.startsAt; _creEl('cre-hol-end').value = s.endsAt;
+  if (g) {
+    _creEl('cre-gv-on').checked = !!g.enabled;
+    _creEl('cre-gv-dur').value = g.durationMinutes; _creEl('cre-gv-cost').value = g.staminaCost; _creEl('cre-gv-regen').value = g.staminaRegenPerHour; _creEl('cre-gv-max').value = g.dailyMax;
+  }
+}
+function creaturesAdminHolidaySave() {
+  return _creSend('PUT', '/api/admin/creatures/settings', { holiday: { enabled: _creEl('cre-hol-on').checked, startsAt: _creEl('cre-hol-start').value.trim(), endsAt: _creEl('cre-hol-end').value.trim() } },
+    'Cadeau de Noël enregistré (les œufs déjà donnés restent acquis).');
+}
+function creaturesAdminGivreSave() {
+  const n = id => Number(_creEl(id).value);
+  return _creSend('PUT', '/api/admin/creatures/explore', { givre: { enabled: _creEl('cre-gv-on').checked, durationMinutes: n('cre-gv-dur'), staminaCost: n('cre-gv-cost'),
+    staminaRegenPerHour: n('cre-gv-regen'), dailyMax: n('cre-gv-max') } }, 'Expéditions hivernales enregistrées (une expédition en cours garde ses paramètres).');
 }
 /** #158 — exploration de recette : état, réglages (GO + note à l'ouverture), zones, remise à zéro, journal. */
 function _creExplore(d) {
@@ -409,6 +435,8 @@ if (_creEl('cre-card')) {
   _creEl('cre-x-save').addEventListener('click', creaturesAdminExploreSave);
   _creEl('cre-x-save-zones').addEventListener('click', creaturesAdminExploreZones);
   _creEl('cre-x-reset').addEventListener('click', creaturesAdminExploreReset);
+  _creEl('cre-hol-save')?.addEventListener('click', creaturesAdminHolidaySave);   // #168
+  _creEl('cre-gv-save')?.addEventListener('click', creaturesAdminGivreSave);
   _creEl('cre-ref-scan').addEventListener('click', () => _creSend('POST', '/api/admin/creatures/referral-scan', {}, 'Parrainages réexaminés.'));
   _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) { _creVisuals(_cre, _creEl('cre-sp-sel').value); _creSpMeta(_cre, _creEl('cre-sp-sel').value); } });
   // #163 — premier œuf, types, compatibilité, type et bestiaire de l'espèce

@@ -1,0 +1,175 @@
+{
+ "ticket": 168,
+ "authorization": "Demande du propriétaire (#168) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:givrelutin",
+   "sha": "edba2ebba5479b83",
+   "file": "creature-edba2ebba5479b83.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original snow sprite creature named Frostkin, standing on two short legs, premium stylized 3D low-poly game collectible item icon. Round fluffy snow-white body with tiny sparkling ice crystals in its fur, a small pointed crest of translucent festive red and fir-green ice crystals on top of its head like a little hood, a tiny golden bell on a red ribbon around its neck, big bright icy-blue eyes, rosy cheeks, two small round paws, cheerful and adorable festive look; an original creature, not resembling any existing franchise character. Palette: snow white, festive red, fir green, touches of warm gold, pale icy blue crystals. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original snow sprite creature named Frostkin, standing on two short legs",
+     "details": "Round fluffy snow-white body with tiny sparkling ice crystals in its fur, a small pointed crest of translucent festive red and fir-green ice crystals on top of its head like a little hood, a tiny golden bell on a red ribbon around its neck, big bright icy-blue eyes, rosy cheeks, two small round paws, cheerful and adorable festive look; an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: snow white, festive red, fir green, touches of warm gold, pale icy blue crystals.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original snow sprite creature named Frostkin, standing on two short legs, premium stylized 3D low-poly game collectible item icon. Round fluffy snow-white body with tiny sparkling ice crystals in its fur, a small pointed crest of translucent festive red and fir-green ice crystals on top of its head like a little hood, a tiny golden bell on a red ribbon around its neck, big bright icy-blue eyes, rosy cheeks, two small round paws, cheerful and adorable festive look; an original creature, not resembling any existing franchise character. Palette: snow white, festive red, fir green, touches of warm gold, pale icy blue crystals. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 42139,
+    "checks": {
+     "margins": {
+      "left": 0.22265625,
+      "top": 0.1201171875,
+      "right": 0.2216796875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       186,
+       172,
+       168
+      ],
+      "highlightRatio": 0.761,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.44,
+       "bloc pierre (#374151)": 4.69,
+       "page (#111827)": 8.07
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.607,
+      "partialRatio": 0.3934
+     }
+    },
+    "masterSha256": "71ada77d4b483eaf5353b3df505f0d7f1018d76248659200d37dcfa0da8fb16f"
+   }
+  },
+  "egg": {
+   "target": "creature:givrelutin/oeuf",
+   "sha": "5f6208d3d005ab9b",
+   "file": "oeuf-5f6208d3d005ab9b.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A decorated Christmas egg of the same snow sprite creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a frosted snow-white shell sparkling with frost, wrapped by a festive red ribbon band with a small fir-green bow, tiny golden star and snowflake motifs painted on the shell, a few translucent icy blue crystals growing on top like frost; same snow, ice and festive materials as the reference creature, but only the egg is visible. Palette: frosted snow white shell, festive red ribbon, fir green bow, warm gold stars, pale icy blue frost crystals. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A decorated Christmas egg of the same snow sprite creature, standing upright",
+     "details": "Oval egg with a frosted snow-white shell sparkling with frost, wrapped by a festive red ribbon band with a small fir-green bow, tiny golden star and snowflake motifs painted on the shell, a few translucent icy blue crystals growing on top like frost; same snow, ice and festive materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: frosted snow white shell, festive red ribbon, fir green bow, warm gold stars, pale icy blue frost crystals.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A decorated Christmas egg of the same snow sprite creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a frosted snow-white shell sparkling with frost, wrapped by a festive red ribbon band with a small fir-green bow, tiny golden star and snowflake motifs painted on the shell, a few translucent icy blue crystals growing on top like frost; same snow, ice and festive materials as the reference creature, but only the egg is visible. Palette: frosted snow white shell, festive red ribbon, fir green bow, warm gold stars, pale icy blue frost crystals. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "givrelutin.png"
+    },
+    "reference": "creature:givrelutin@edba2ebba5479b83",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0746,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34256,
+    "checks": {
+     "margins": {
+      "left": 0.2421875,
+      "top": 0.1201171875,
+      "right": 0.2421875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       174,
+       162,
+       152
+      ],
+      "highlightRatio": 0.684,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.04,
+       "bloc pierre (#374151)": 4.15,
+       "page (#111827)": 7.14
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.694,
+      "partialRatio": 0.3062
+     }
+    },
+    "masterSha256": "1bf4acab1467212f2025ffecc45b7923505e43d01d9436558e849f9b2ecf3ad7"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:givrelutin",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 36210,
+   "usage": {
+    "input_tokens": 1396,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 372
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3152
+   }
+  },
+  {
+   "target": "creature:givrelutin/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0746,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29998,
+   "usage": {
+    "input_tokens": 621,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 365
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2377
+   }
+  }
+ ]
+}

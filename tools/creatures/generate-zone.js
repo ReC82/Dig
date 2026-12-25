@@ -43,6 +43,15 @@ const PROMPTS = {
     'faces with clean faceted blocks, a small wooden mine cart with a few dark lumps of coal, scattered cut stones, a dark ' +
     'tunnel entrance framed by wooden beams in the background, a little dry grass on the ledges. Palette: warm grey and ' +
     'beige stone, dark charcoal coal, warm wood, pale blue sky. ' + COMMON,
+  // #168 — expéditions hivernales du Givrelutin (périmètre « givre », jamais les zones normales)
+  grotte_givre: 'Original scene: the entrance of a frozen ice cave in a snowy mountainside. Large translucent blue ice ' +
+    'crystals and icicles framing a glowing cave mouth, a few ancient clear ice blocks with deep blue reflections beside ' +
+    'the path, soft fresh snow on the rocks, a few small fir trees dusted with snow. Palette: icy blues and cyans, snow ' +
+    'white, cool grey stone, a touch of warm light from inside the cave. ' + COMMON.replace('warm soft daylight', 'soft cold winter daylight'),
+  clairiere_etoiles: 'Original scene: a snowy forest clearing on a calm winter evening, decorated for Christmas. Snow-covered ' +
+    'fir trees with a few tiny warm golden lights, small golden star-shaped crystals glittering in the snow beside the path, ' +
+    'a gentle deep blue twilight sky with a few bright stars, soft snowflakes. Palette: snow white, fir green, festive red ' +
+    'accents, warm gold glows, deep twilight blue. ' + COMMON.replace('warm soft daylight from the top-left', 'soft twilight light with warm golden glows'),
 };
 
 function lotEntries() { return oa.readLedger(LOT_LEDGER); }
