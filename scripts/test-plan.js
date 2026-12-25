@@ -52,7 +52,7 @@ const CRITICAL = [
 /** RAPIDE : rendu, textes et données de contenu (sans règle de jeu). */
 const FAST = [
   /^public\/css\//, /^public\/assets\//, /^art\//, /^public\/[^/]+\.(html|webmanifest|png|svg|ico|webp)$/, /^public\/admin\/[^/]+\.(html|css)$/,
-  /^CLAUDE\.md$/, /^public\/js\/i18n\.js$/, /^public\/js\/locales\//, /^server\/content\/[^/]+\/[^/]+\.(json|md)$/,
+  /^CLAUDE\.md$/, /^i18n\/[^/]+\.json$/, /^public\/js\/i18n\.js$/, /^public\/js\/locales\//, /^server\/content\/[^/]+\/[^/]+\.(json|md)$/,
   /\.(png|webp|jpg|jpeg|svg|gif|mp3|ogg|wav)$/,
 ];
 
@@ -61,7 +61,7 @@ const STANDARD = [/^server\/[A-Za-z0-9_-]+\.js$/, /^public\/js\/.+\.js$/, /^publ
 
 /** Socle d'invariants critiques ajouté à tout profil STANDARD (données joueur, monnaie, classement, sécurité). */
 const CORE = [
-  'test/wallet-cents-113.test.js', 'test/save-revision.test.js', 'test/security.test.js', 'test/ranking-manual-blocks.test.js', 'test/deploy.test.js',
+  'test/wallet-cents-113.test.js', 'test/save-revision.test.js', 'test/save-serialize.test.js', 'test/security.test.js', 'test/ranking-manual-blocks.test.js', 'test/antibot.test.js',
 ];
 
 /** Au-delà de ce nombre de fichiers de code modifiés, le risque est « mélangé » → CRITIQUE. */
@@ -209,7 +209,7 @@ function plan({ base = 'origin/develop', files = null } = {}) {
     }
     if (profile !== 'CRITIQUE') {
       for (const t of testsCiting([...targets], tests, graph)) selected.add(t);
-      if (relevant.some((f) => /^public\/js\/(i18n\.js|locales\/)/.test(f))) for (const t of tests) if (/i18n|lang|locale|translat/i.test(t)) selected.add(t);
+      if (relevant.some((f) => /^public\/js\/(i18n\.js|locales\/)|^i18n\//.test(f))) for (const t of tests) if (/i18n|lang|locale|translat/i.test(t)) selected.add(t);
       const n = ticketNumber();
       if (n && relevant.length) for (const t of tests) if (new RegExp(`(^|[^0-9])${n}([^0-9]|$)`).test(path.basename(t))) selected.add(t);
       if (profile === 'STANDARD') for (const t of CORE) if (fs.existsSync(path.join(ROOT, t))) selected.add(t);

@@ -58,6 +58,28 @@ function status() {
   if (!any) process.stdout.write('aucune validation en cours\n');
 }
 
+/**
+ * Serveurs de test orphelins (`server/index.js` dont le dossier d'exécution dig-testrun a disparu) : ils gardent
+ * leur port fixe et font échouer à tort la suite suivante. Signalés (jamais tués : ils peuvent appartenir à une
+ * autre session) avec PID et commande d'arrêt.
+ */
+function orphanTestServers() {
+  const out = [];
+  let pids = [];
+  try { pids = fs.readdirSync('/proc').filter((n) => /^\d+$/.test(n)); } catch { return out; }
+  for (const pid of pids) {
+    try {
+      const cmd = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0');
+      if (!cmd.some((a) => /server\/index\.js$/.test(a))) continue;
+      const env = fs.readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0');
+      const run = (env.find((e) => e.startsWith('DIG_TEST_RUN_DIR=')) || '').slice('DIG_TEST_RUN_DIR='.length);
+      const port = (env.find((e) => e.startsWith('PORT=')) || '').slice(5);
+      if (run && !fs.existsSync(run)) out.push({ pid: Number(pid), port, cwd: fs.readlinkSync(`/proc/${pid}/cwd`) });
+    } catch { /* autre utilisateur ou processus terminé */ }
+  }
+  return out;
+}
+
 function parseTap(file) {
   let txt = ''; try { txt = fs.readFileSync(file, 'utf8'); } catch { txt = ''; }
   const num = (k) => { const m = txt.match(new RegExp(`^# ${k} (\\d+)$`, 'm')); return m ? Number(m[1]) : null; };
@@ -91,6 +113,8 @@ async function main(argv) {
   }
   if (argv.includes('--plan')) { if (files.length && RANK[required] < 2) for (const f of files) log(`  ${f}`); return 0; }
   if (!files.length) { log('aucun test concerné (seuls des fichiers inertes ont changé) : rien à lancer'); return 0; }
+
+  for (const o of orphanTestServers()) log(`ATTENTION : serveur de test orphelin PID ${o.pid} (port ${o.port || '?'}, ${o.cwd}) — un test sur ce port échouera à tort ; s'il vient de cette session : kill ${o.pid}`);
 
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-validate-'));
   const home = path.join(work, 'home');
@@ -153,4 +177,4 @@ async function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { log(`erreur : ${e.stack || e.message}`); process.exit(2); });
-module.exports = { parseTap };
+module.exports = { parseTap, orphanTestServers };

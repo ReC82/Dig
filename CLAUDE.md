@@ -38,8 +38,42 @@ et le commentaire, **séparément** : tests locaux · GitHub Actions (URL du run
 échec) · version réellement servie (`/api/version`). Ne dis jamais « terminé » ou « tout est vert »
 avec un run distant rouge : nomme l'échec, corrige-le dans le même ticket s'il vient du ticket, sinon
 signale-le. Un run historique rouge sur un SHA remplacé ne bloque pas une version saine déjà déployée.
-Teste aussi sans le fichier de clé IA : `HOME=$(mktemp -d) npm test`. Un run `cancelled` est
+Le test « sans fichier de clé IA » est intégré : `node scripts/validate.js` lance toujours les tests avec
+un HOME isolé (#190) — plus de seconde suite `HOME=$(mktemp -d) npm test`. Un run `cancelled` est
 normal (push plus récent sur la même branche, `concurrency: cancel-in-progress`).
+
+## Validation proportionnée au risque, preuve unique (#190, GO du propriétaire du 25/12/2026, P0)
+
+Remplace la répétition « suite complète sur branche + develop + release + HOME isolé + 3 runs CI ». Détails,
+mesures et retour arrière : `docs/OPERATIONS.md`, section « Validation proportionnée au risque ».
+
+- **Outil unique** : `node scripts/validate.js` (≡ `npm run validate`). Il calcule le profil sur le diff réel
+  (`scripts/test-plan.js`, base `origin/develop`), lance les tests de ce profil avec HOME isolé, affiche toutes
+  les 60 s phase · fichiers faits/total · temps écoulé · ETA mesurée, alerte au-delà de 15 min (ciblé) / 30 min
+  (complet), et enregistre une **preuve** seulement si tout est vert. `--plan` : plan seul ; `--status` : état
+  des validations en cours ; `--full` : suite complète imposée.
+- **Profils** (classement conservateur, doute → CRITIQUE ; jamais descendu à la main) :
+  RAPIDE (CSS/HTML/images, textes/traductions, contenu JSON, docs) = tests qui citent les fichiers + validateurs ;
+  STANDARD (module circonscrit, `public/js`, outils) = tests impactés + socle d'invariants ; CI : suite complète ;
+  CRITIQUE (auth/sessions, anti-triche/classement, monnaie/économie/inventaire, œufs/gains, VIP/paiements,
+  base/migrations, serveur commun, dépendances, CI, scripts de test/déploiement) = **une** suite complète locale
+  + suite complète CI. Migration toujours testée sur copie de la base (inchangé).
+- **Une preuve ne se rejoue pas** : même contenu (arbre Git, `package-lock.json`, Node, HOME isolé) déjà vert à
+  un profil suffisant → `validate.js` cite la preuve et ne relance rien (develop identique à la branche, release
+  identique à develop, rapport `.md` seul). Merge avec un develop qui a bougé = nouveau contenu = nouvelle
+  validation. Les consignes de session « `npm test` complet » (develop, release) s'exécutent par
+  `node scripts/validate.js` : la preuve citée (ou l'exécution) remplace la relance identique.
+- **Ordre conseillé** : coder avec `validate.js` (ciblé) → `git merge origin/develop` dans la branche → dernier
+  `validate.js` → push branche → merge `--no-ff` dans develop (preuve réutilisée) → push → release (preuve
+  réutilisée) + copie de base → CI : le check **« Verdict (PROFIL…) »** du SHA livré doit être vert
+  (`node scripts/ci-status.js <sha>` ; « preuve réutilisée <sha> » = suite complète déjà verte sur le même arbre).
+- **Jamais** : relancer un test rouge jusqu'au vert (seule exception inchangée : `rate-limit` « connexion : 429 »),
+  réutiliser une preuve rouge/annulée/d'un autre contenu, augmenter `--test-concurrency` sur la machine partagée,
+  supprimer ou désactiver un test pour gagner du temps. La régression complète de nuit (CI 02:40 UTC sur develop)
+  ouvre un ticket « [P0][Auto] Régression complète de nuit en échec » : aucune promotion vers `main` d'un SHA
+  qui la contient. Le pipeline de test est lui-même CRITIQUE.
+- **Rapport** : profil, fichiers de test lancés (n/total), durée, preuve réutilisée ou exécutée (arbre), URL du
+  run CI et son verdict, SHA servi. Chronologie d'une session : `node scripts/session-timeline.js <journal.jsonl>`.
 
 ## Onglet 🔜 Bientôt tenu à jour à chaque livraison (#121, décision du propriétaire du 17/12/2026)
 

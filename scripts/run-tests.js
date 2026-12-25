@@ -59,7 +59,13 @@ function main(argv) {
   // #168 : le cadeau de Noël (horloge réelle) ne doit pas créer d'œufs ni d'événements dans les serveurs des autres suites.
   if (env.DIG_HOLIDAY_GIFT === undefined) env.DIG_HOLIDAY_GIFT = '0';
 
-  const child = spawn(process.execPath, [...NODE_TEST_FLAGS, ...extraFlags, ...files], { cwd: ROOT, env, stdio: 'inherit' });
+  // #190 : groupe de processus dédié — une interruption arrête aussi les serveurs de test lancés par les
+  // fichiers (petits-enfants). Avant, un `kill` du lanceur laissait un `server/index.js` orphelin sur son port :
+  // la suite suivante interrogeait ce serveur périmé et échouait à tort (#43 SMTP, port 3243, 25/12).
+  const child = spawn(process.execPath, [...NODE_TEST_FLAGS, ...extraFlags, ...files], { cwd: ROOT, env, stdio: 'inherit', detached: process.platform !== 'win32' });
+  const killGroup = (sig) => {
+    try { process.kill(-child.pid, sig); } catch { try { child.kill(sig); } catch { /* déjà terminé */ } }
+  };
 
   let finished = false;
   const finish = (code) => {
@@ -74,13 +80,17 @@ function main(argv) {
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
     process.on(sig, () => {
       signalled = sig;
-      try { child.kill(sig); } catch { /* déjà terminé */ }
+      killGroup(sig);
       // Filet : si le processus de test ne s'arrête pas, on nettoie quand même.
-      setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* */ } finish(1); }, 10000).unref();
+      setTimeout(() => { killGroup('SIGKILL'); finish(1); }, 10000).unref();
     });
   }
   child.on('error', (e) => { process.stderr.write(`[run-tests] ${e.message}\n`); finish(1); });
-  child.on('exit', (code, sig) => finish(signalled || sig ? (code || 1) : (code ?? 1)));
+  child.on('exit', (code, sig) => {
+    // Un serveur de test resté vivant dans le groupe après la fin de node --test est un orphelin : arrêté.
+    try { process.kill(-child.pid, 'SIGTERM'); } catch { /* groupe vide : cas normal */ }
+    finish(signalled || sig ? (code || 1) : (code ?? 1));
+  });
 }
 
 module.exports = { RUN_PREFIX, removeRunDir, defaultTestFiles };

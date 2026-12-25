@@ -130,3 +130,30 @@ test('#190 résultat TAP : un échec reste un échec (pas de relance, pas de pre
   assert.match(src, /exitCode === 0 && res\.fail === 0 && res\.pass > 0/);
   assert.doesNotMatch(src, /retry/i, 'aucune relance automatique');
 });
+
+test('#190 lanceur : aucun serveur de test orphelin après la fin ou une interruption', async () => {
+  const dir = makeTmpDir('dig-orphan-190-');
+  const pidFile = path.join(dir, 'pid');
+  const f = path.join(dir, 'orphan.test.js');
+  fs.writeFileSync(f, `const t=require('node:test');const {spawn}=require('child_process');
+t('lance un « serveur » qui ne s arrête pas', async () => {
+  const c = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' });
+  require('fs').writeFileSync(${JSON.stringify(pidFile)}, String(c.pid)); c.unref();
+  if (process.env.ORPHAN_WAIT) await new Promise(r => setTimeout(r, 60000));
+});\n`);
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  const waitDead = async (pid) => { for (let i = 0; i < 50 && alive(pid); i++) await new Promise((r) => setTimeout(r, 100)); return !alive(pid); };
+  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+  // 1) fin normale
+  execFileSync(process.execPath, [path.join(ROOT, 'scripts/run-tests.js'), f], { cwd: ROOT, env, stdio: 'ignore' });
+  assert.ok(await waitDead(Number(fs.readFileSync(pidFile, 'utf8'))), 'orphelin arrêté à la fin');
+  // 2) interruption pendant le test
+  fs.unlinkSync(pidFile);
+  const { spawn } = require('child_process');
+  const runner = spawn(process.execPath, [path.join(ROOT, 'scripts/run-tests.js'), f], { cwd: ROOT, env: { ...env, ORPHAN_WAIT: '1' }, stdio: 'ignore' });
+  for (let i = 0; i < 100 && !fs.existsSync(pidFile); i++) await new Promise((r) => setTimeout(r, 100));
+  const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+  runner.kill('SIGTERM');
+  await new Promise((r) => runner.on('exit', r));
+  assert.ok(await waitDead(pid), 'orphelin arrêté après SIGTERM du lanceur');
+});
