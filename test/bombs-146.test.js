@@ -128,7 +128,11 @@ test('utilisation : bloc compatible détruit côté serveur (1 bombe), aucune pi
   // Accepté : 1 bombe débitée, pièces et sauvegarde inchangées (le client détruit le bloc et l'envoie ensuite)
   const before = saveOf(u);
   const req = rid();
-  const r = bombs.use(u, { item: 'charge_gemmes', seq: 40, depth: 30, requestId: req });
+  // #179 : émeraude = bloc légendaire → confirmation explicite (jeton) avant tout débit
+  let ack = null;
+  assert.throws(() => bombs.use(u, { item: 'charge_gemmes', seq: 40, depth: 30, requestId: req }), e => { ack = e.extra && e.extra.ackToken; return e.code === 'legendary_confirm'; });
+  assert.deepStrictEqual(stock(u), owned0, '#179 : rien débité avant la confirmation');
+  const r = bombs.use(u, { item: 'charge_gemmes', seq: 40, depth: 30, requestId: req, legendaryAck: ack });
   assert.deepStrictEqual([r.duplicate, r.sandbox, r.owned, r.use.blockId, r.use.seq, r.use.depth], [false, false, 0, 'emeraude', 40, 30]);
   assert.deepStrictEqual(saveOf(u), before, 'la sauvegarde (pièces, gemmes, PV) n\'est pas touchée par le serveur');
   const again = bombs.use(u, { item: 'charge_gemmes', seq: 40, depth: 30, requestId: req });

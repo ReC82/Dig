@@ -6,6 +6,7 @@
  * par le serveur) : le joueur reçoit le matériau du bloc et descend d'un mètre, SANS pièces ; le bloc n'est jamais
  * compté comme manuel. C'est le SERVEUR qui vérifie et débite ; ce module affiche et transmet. Pas de revente ni
  * d'échange de bombes.
+ * #179 : sur un bloc légendaire, fenêtre de confirmation OBLIGATOIRE à la fin du maintien (le serveur l'exige avant tout débit).
  */
 const DigBombs = (() => {
   'use strict';
@@ -28,6 +29,11 @@ const DigBombs = (() => {
       e_not_material: 'Les bombes ne servent pas sur ce bloc (coffre, bloc festif…) : rien n\'a été débité.', e_block_mismatch: 'Le bloc a changé : réessaie sur le bloc affiché.',
       e_already_bombed: 'Une bombe a déjà détruit ce bloc.', e_pvp_busy: 'Duel en cours : les bombes attendent la fin de ta manche.',
       e_antibot_hold: 'Vérification en cours : les bombes attendent.', e_busy: 'Attends la fin de l\'action en cours.',
+      lg_title: 'Bloc légendaire', lg_text: 'Es-tu sûr de vouloir utiliser une bombe sur ce bloc légendaire ? Le détruire avec une bombe t\'empêche de trouver un œuf.',
+      lg_egg: 'Miné à la main, ce bloc aurait {p} % de chance de te donner un œuf fossile.', lg_keep: 'Continuer à miner', lg_use: 'Utiliser la bombe',
+      lg_what: '{b} sur {m}', lg_cancelled: 'Bombe rangée : rien n\'a été débité.', lg_changed: 'Le bloc a changé : bombe rangée, rien n\'a été débité.',
+      e_legendary_ack_expired: 'Confirmation expirée : le bloc est intact et rien n\'a été débité. Maintiens de nouveau la bombe.',
+      e_legendary_ack_invalid: 'Cette confirmation ne vaut pas pour ce bloc : rien n\'a été débité.',
     },
     en: {
       hold_aria: '{b} ×{n}: hold 2 seconds to blow up {m}', hold_hint: 'Hold 2 s', hold_cancel: 'Blast cancelled: nothing was charged.',
@@ -47,6 +53,11 @@ const DigBombs = (() => {
       e_not_material: 'Bombs don\'t work on this block (chest, festive block…): nothing was charged.', e_block_mismatch: 'The block changed: try again on the block on screen.',
       e_already_bombed: 'A bomb already destroyed this block.', e_pvp_busy: 'Duel in progress: bombs wait until your round is over.',
       e_antibot_hold: 'Check in progress: bombs are on hold.', e_busy: 'Wait for the current action to finish.',
+      lg_title: 'Legendary block', lg_text: 'Are you sure you want to use a bomb on this legendary block? Destroying it with a bomb stops you from finding an egg.',
+      lg_egg: 'Mined by hand, this block would have a {p}% chance of giving you a fossil egg.', lg_keep: 'Keep mining', lg_use: 'Use the bomb',
+      lg_what: '{b} on {m}', lg_cancelled: 'Bomb put away: nothing was charged.', lg_changed: 'The block changed: bomb put away, nothing was charged.',
+      e_legendary_ack_expired: 'Confirmation expired: the block is intact and nothing was charged. Hold the bomb again.',
+      e_legendary_ack_invalid: 'This confirmation isn\'t valid for this block: nothing was charged.',
     },
     nl: {
       hold_aria: '{b} ×{n}: houd 2 seconden ingedrukt om {m} op te blazen', hold_hint: 'Houd 2 s', hold_cancel: 'Ontploffing geannuleerd: er is niets afgeschreven.',
@@ -66,6 +77,11 @@ const DigBombs = (() => {
       e_not_material: 'Bommen werken niet op dit blok (kist, feestblok…): er is niets afgeschreven.', e_block_mismatch: 'Het blok is veranderd: probeer opnieuw op het getoonde blok.',
       e_already_bombed: 'Dit blok is al door een bom vernietigd.', e_pvp_busy: 'Duel bezig: bommen wachten tot je ronde voorbij is.',
       e_antibot_hold: 'Controle bezig: bommen wachten.', e_busy: 'Wacht tot de huidige actie klaar is.',
+      lg_title: 'Legendarisch blok', lg_text: 'Weet je zeker dat je een bom wilt gebruiken op dit legendarische blok? Als je het met een bom vernietigt, kun je geen ei vinden.',
+      lg_egg: 'Met de hand gehakt zou dit blok {p} % kans geven op een fossiel ei.', lg_keep: 'Verder hakken', lg_use: 'Bom gebruiken',
+      lg_what: '{b} op {m}', lg_cancelled: 'Bom opgeborgen: er is niets afgeschreven.', lg_changed: 'Het blok is veranderd: bom opgeborgen, er is niets afgeschreven.',
+      e_legendary_ack_expired: 'Bevestiging verlopen: het blok is intact en er is niets afgeschreven. Houd de bom opnieuw ingedrukt.',
+      e_legendary_ack_invalid: 'Deze bevestiging geldt niet voor dit blok: er is niets afgeschreven.',
     },
     es: {
       hold_aria: '{b} ×{n}: mantén 2 segundos para hacer explotar {m}', hold_hint: 'Mantén 2 s', hold_cancel: 'Explosión cancelada: no se ha cobrado nada.',
@@ -85,6 +101,11 @@ const DigBombs = (() => {
       e_not_material: 'Las bombas no sirven en este bloque (cofre, bloque festivo…): no se ha cobrado nada.', e_block_mismatch: 'El bloque ha cambiado: vuelve a intentarlo en el bloque en pantalla.',
       e_already_bombed: 'Una bomba ya destruyó este bloque.', e_pvp_busy: 'Duelo en curso: las bombas esperan al final de tu ronda.',
       e_antibot_hold: 'Comprobación en curso: las bombas esperan.', e_busy: 'Espera a que termine la acción en curso.',
+      lg_title: 'Bloque legendario', lg_text: '¿Seguro que quieres usar una bomba en este bloque legendario? Destruirlo con una bomba te impide encontrar un huevo.',
+      lg_egg: 'Picado a mano, este bloque tendría un {p} % de probabilidad de darte un huevo fósil.', lg_keep: 'Seguir picando', lg_use: 'Usar la bomba',
+      lg_what: '{b} en {m}', lg_cancelled: 'Bomba guardada: no se ha cobrado nada.', lg_changed: 'El bloque ha cambiado: bomba guardada, no se ha cobrado nada.',
+      e_legendary_ack_expired: 'Confirmación caducada: el bloque está intacto y no se ha cobrado nada. Vuelve a mantener la bomba.',
+      e_legendary_ack_invalid: 'Esta confirmación no vale para este bloque: no se ha cobrado nada.',
     },
   };
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
@@ -230,7 +251,7 @@ const DigBombs = (() => {
   }
   function _canHold() {
     const block = lastBlock;
-    return !!quickBtn && !quickBtn.hidden && !_busy() && !!block && Number(block.hp) > 0 && !!pick(block);
+    return !!quickBtn && !quickBtn.hidden && !_busy() && !lg && !!block && Number(block.hp) > 0 && !!pick(block);
   }
   /** Calque de progression posé sur le bloc (#151) : créé une fois dans #block, sans capter les clics de minage. */
   function _blockFill() {
@@ -322,6 +343,9 @@ const DigBombs = (() => {
     if (!quickBtn) return;
     _wire();
     if (hold && (!block || block.seq !== hold.seq || block.depth !== hold.depth)) _cancelHold(false);   // autre bloc : annulé sans débit
+    if (lg && !lg.busy && (!block || block.seq !== lg.seq || block.depth !== lg.depth)) {   // #179 : Auto-Dig, autre appareil… → rangée
+      _closeLegendary(); if (quick && !quick.busy) quick = null; _showHint(tr('lg_changed'));
+    }
     if (quick && !quick.busy && (!block || quick.seq !== block.seq)) quick = null;
     if (allowed !== true || !data || !block) { _cancelHold(false); quickBtn.hidden = true; return; }
     const busy = _busy();
@@ -343,14 +367,16 @@ const DigBombs = (() => {
     quickBtn.dataset.item = b ? b.item : '';
   }
 
-  async function _fire(b) {
+  /** `ack` (#179) : jeton de confirmation « bloc légendaire » remis par le serveur, présenté une seule fois. */
+  async function _fire(b, ack = null) {
     const block = lastBlock;
     if (!user || !block || _busy()) return;
     if (!quick || quick.seq !== block.seq || quick.item !== b.item) quick = { seq: block.seq, depth: block.depth, item: b.item };
     if (!quick.requestId) quick.requestId = _reqId();    // réseau coupé : même clé à la tentative suivante (jamais deux débits)
     quick.busy = true; _changed();
     let r = { ok: false, status: 0, data: null };
-    try { r = await user({ item: b.item, requestId: quick.requestId, seq: quick.seq, depth: quick.depth }); } catch (_) {}
+    try { r = await user({ item: b.item, requestId: quick.requestId, seq: quick.seq, depth: quick.depth, ...(ack ? { legendaryAck: ack } : {}) }); } catch (_) {}
+    _closeLegendary();
     if (r && r.ok) {
       quick = null;
       noteUsed(b.item, r.data && r.data.owned);
@@ -360,10 +386,99 @@ const DigBombs = (() => {
     if (r && r.handled) { quick = null; _changed(); return; }
     if (!quick) return;
     quick.busy = false;
+    const code = r && r.data && r.data.code;
+    if (!ack && r && r.status === 409 && code === 'legendary_confirm' && r.data.ackToken) {   // #179 : rien débité, choix du joueur
+      _openLegendary(b, r.data);
+      _changed();
+      return;
+    }
     if (r && r.status) quick.requestId = null;           // refus définitif : nouvelle clé à la prochaine tentative
     if (notify) notify('💣', _errMsg(r), 'warning');
     if (r && r.status === 409) await load();
     _changed();
+  }
+
+  // ── #179 : avertissement obligatoire avant une bombe sur un bloc légendaire (GO du propriétaire du 25/12) ──
+  // Le serveur a refusé la première demande (rien débité, bloc intact) et remis un jeton à usage unique. Vraie fenêtre
+  // modale : le fond capte les touchers (un tap de minage ne la ferme pas et ne valide rien), « Continuer à miner » est
+  // l'action par défaut (focus, Échap), « Utiliser la bombe » est séparée. Rangée sans débit si le bloc change (Auto-Dig,
+  // autre appareil), à l'expiration du jeton ou à la déconnexion. Jamais mémorisée (« ne plus demander » impossible).
+  let lg = null;   // { el, token, seq, depth, item, timer, busy }
+  const lgOpen = () => !!lg;
+  function _closeLegendary() {
+    if (!lg) return;
+    const box = lg;
+    lg = null;
+    clearTimeout(box.timer);
+    if (box.el && box.el.parentNode) box.el.parentNode.removeChild(box.el);
+    if (box.prevFocus && typeof box.prevFocus.focus === 'function' && box.prevFocus.isConnected) { try { box.prevFocus.focus({ preventScroll: true }); } catch (_) {} }
+  }
+  function _cancelLegendary(msgKey = 'lg_cancelled') {
+    if (!lg || lg.busy) return;
+    _closeLegendary();
+    if (quick && !quick.busy) quick = null;              // rien n'a été débité : prochaine tentative = nouvelle demande
+    _showHint(tr(msgKey));
+    _changed();
+  }
+  function _openLegendary(b, d) {
+    const block = lastBlock;
+    if (typeof document === 'undefined' || !document.body || !block || block.seq !== d.seq || block.depth !== d.depth) return;
+    _closeLegendary();
+    const mName = matName(d.blockId || _blockId(block));
+    const wrap = el('div', 'bomb-legend-modal');
+    wrap.id = 'bomb-legend-modal';
+    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-labelledby', 'bomb-legend-title'); wrap.setAttribute('aria-describedby', 'bomb-legend-text');
+    const sheet = el('div', 'bomb-legend-sheet');
+    const art = el('div', 'bomb-legend-art'); art.setAttribute('aria-hidden', 'true');
+    const blk = el('span', 'bomb-legend-block');
+    try { if (typeof IconLibrary !== 'undefined' && block.type) IconLibrary.render(blk, block.type); else blk.textContent = (block.type && block.type.icon) || '💎'; }
+    catch (_) { blk.textContent = (block.type && block.type.icon) || '💎'; }
+    const egg = el('span', 'bomb-legend-egg');
+    const img = el('img'); img.src = 'assets/creatures/v1/oeuf-fossile-256.webp'; img.alt = ''; img.width = 64; img.height = 64; img.decoding = 'async';
+    img.addEventListener('error', () => { img.remove(); egg.textContent = '🥚'; });
+    egg.append(img, el('span', 'bomb-legend-no'));
+    art.append(blk, el('span', 'bomb-legend-bomb', b.icon || '💣'), egg);
+    const h = el('h2', 'bomb-legend-title', tr('lg_title')); h.id = 'bomb-legend-title';
+    const p = el('p', 'bomb-legend-text', tr('lg_text')); p.id = 'bomb-legend-text';
+    sheet.append(art, h, p);
+    if (d.egg && Number(d.egg.chancePct) > 0) sheet.appendChild(el('p', 'bomb-legend-chance', tr('lg_egg', { p: Number(d.egg.chancePct).toLocaleString(_lang()) })));
+    sheet.appendChild(el('p', 'bomb-legend-what', tr('lg_what', { b: `${b.icon || '💣'} ${name(b)}`, m: mName })));
+    const keep = el('button', 'btn btn-primary bomb-legend-keep', tr('lg_keep')); keep.type = 'button';
+    const use = el('button', 'btn bomb-legend-use', tr('lg_use')); use.type = 'button';
+    keep.addEventListener('click', e => { e.stopPropagation(); _cancelLegendary(); });
+    use.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!lg || lg.busy) return;                                    // double clic : une seule demande
+      const cur = lastBlock, bb = byId(lg.item);
+      if (!cur || cur.seq !== lg.seq || cur.depth !== lg.depth || !(Number(cur.hp) > 0)) { _cancelLegendary('lg_changed'); return; }
+      if (!bb || !(bb.owned > 0)) { _cancelLegendary(); return; }
+      lg.busy = true; keep.disabled = true; use.disabled = true; use.textContent = tr('sending');
+      _fire(bb, lg.token);
+    });
+    const btns = el('div', 'bomb-legend-actions'); btns.append(keep, use);
+    sheet.appendChild(btns);
+    wrap.appendChild(sheet);
+    // Le fond capte tout : aucun tap ne traverse vers le bloc, aucun tap hors fenêtre ne la ferme ni ne valide
+    for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'mousedown']) wrap.addEventListener(ev, e => { e.stopPropagation(); }, { passive: ev === 'touchstart' });
+    wrap.addEventListener('contextmenu', e => e.preventDefault());
+    wrap.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); _cancelLegendary(); return; }
+      if (e.key === 'Tab') {                                           // focus piégé dans la fenêtre
+        const f = [keep, use].filter(x => !x.disabled);
+        if (!f.length) { e.preventDefault(); return; }
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+      }
+    });
+    const ttl = Math.max(5_000, Number(d.ttlMs) || 60_000);
+    lg = { el: wrap, token: d.ackToken, seq: d.seq, depth: d.depth, item: d.item || b.item, busy: false,
+      prevFocus: typeof document !== 'undefined' ? document.activeElement : null,
+      timer: setTimeout(() => { if (lg && !lg.busy) _cancelLegendary('e_legendary_ack_expired'); }, Math.max(1_000, ttl - 2_000)) };
+    document.body.appendChild(wrap);
+    try { keep.focus({ preventScroll: true }); } catch (_) {}
   }
 
   function _errMsg(r) {
@@ -502,11 +617,11 @@ const DigBombs = (() => {
   }
 
   /** Déconnexion / changement de compte : tout est oublié (rechargé au prochain compte). */
-  function reset() { _clearHold(); allowed = null; data = null; pending = null; flash = null; quick = null; _changed(); }
+  function reset() { _clearHold(); _closeLegendary(); allowed = null; data = null; pending = null; flash = null; quick = null; _changed(); }
   const isOpen = () => allowed === true;
   const isSandbox = () => !!(data && data.sandbox);
 
   return { setDeps, access, load, reset, render, renderQuick, usable, pick, shopTarget, HOLD_MS, compatible, pendingUse, clearPending, noteUsed,
-    isOpen, isSandbox, byId, name, matName, tr, _txt: TXT };
+    isOpen, isSandbox, byId, name, matName, tr, lgOpen, _txt: TXT };
 })();
 if (typeof module !== 'undefined') module.exports = DigBombs;

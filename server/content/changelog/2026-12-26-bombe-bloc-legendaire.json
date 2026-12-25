@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-26-bombe-bloc-legendaire",
+  "ticket": 179,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "💣",
+  "link": "dig",
+  "image": "/assets/news/v1/bombes-256.webp",
+  "audience": "registered",
+  "titles": {
+    "fr": "Bombes : avertissement sur les blocs légendaires",
+    "en": "Bombs: warning on legendary blocks",
+    "nl": "Bommen: waarschuwing bij legendarische blokken",
+    "es": "Bombas: aviso en los bloques legendarios"
+  },
+  "summaries": {
+    "fr": "Avant qu'une bombe détruise un bloc légendaire, une fenêtre te demande de confirmer : un bloc détruit à la bombe ne peut pas te donner d'œuf. « Continuer à miner » ne coûte rien, la bombe reste dans ton stock.",
+    "en": "Before a bomb destroys a legendary block, a window asks you to confirm: a block destroyed by a bomb can't give you an egg. \"Keep mining\" costs nothing, the bomb stays in your stock.",
+    "nl": "Voordat een bom een legendarisch blok vernietigt, vraagt een venster je om te bevestigen: een blok dat met een bom is vernietigd, kan je geen ei geven. \"Verder hakken\" kost niets, de bom blijft in je voorraad.",
+    "es": "Antes de que una bomba destruya un bloque legendario, una ventana te pide que confirmes: un bloque destruido con una bomba no puede darte un huevo. «Seguir picando» no cuesta nada, la bomba se queda en tu inventario."
+  }
+}

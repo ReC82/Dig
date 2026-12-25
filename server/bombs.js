@@ -283,7 +283,10 @@ function _currentBlock(data) {
   if (!(Number(b.hp) > 0)) return null;
   const id = String(b.name ?? '').replace(/^block\./, '');
   if (!ID_RE.test(id)) return null;
-  return { id, seed, seq: b.seq, depth: b.depth, hp: Number(b.hp), maxHp: Number(b.maxHp) || null };
+  const nature = typeof b.nature === 'string' ? b.nature.replace(/^block\./, '') : null;
+  const runed = Number.isSafeInteger(b.runeId) && b.runeId > 0;
+  return { id, seed, seq: b.seq, depth: b.depth, hp: Number(b.hp), maxHp: Number(b.maxHp) || null,
+    natureId: runed && nature && ID_RE.test(nature) ? nature : id, natural: !runed && !b.festiveId };
 }
 
 /** Bombe réelle déjà payée pour le bloc courant de la sauvegarde, mais pas encore appliquée par le client (reprise). */
@@ -322,7 +325,7 @@ function playerView(userId) {
   const recent = conn().prepare('SELECT id, item, qty, unit_cents, total_cents, created_at FROM bomb_buys WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 10')
     .all(a.scope, userId).map(r => ({ id: r.id, item: r.item, qty: r.qty, unitCents: r.unit_cents, totalCents: r.total_cents, at: r.created_at }));
   const s = a.scope === 'real' ? _saveData(userId) : null;
-  return { scope: a.scope, sandbox: a.scope === 'sandbox', items, recent, prefs: prefsOf(userId),
+  return { scope: a.scope, sandbox: a.scope === 'sandbox', items, recent, prefs: prefsOf(userId), legendary: legendaryIds(),
     pending: s && s.data ? _pendingUse(userId, s.data) : null,
     coinsCents: s && s.data ? (() => { try { return Wallet.read(s.data).cents; } catch (_) { return null; } })() : null };
 }
@@ -382,6 +385,49 @@ function buy(userId, { item, qty, unitCents, requestId } = {}, { mayWrite = () =
   });
 }
 
+// ── Avertissement « bloc légendaire » (#179, GO du propriétaire du 25/12/2026) ───────────────────────
+//
+// Une bombe ne donne JAMAIS d'œuf fossile (décision ferme #153/#177, inchangée). Pour qu'un joueur ne détruise pas par
+// mégarde un bloc légendaire qui, miné à la main, aurait pu en donner un : à la fin du maintien de 2 s, le serveur REFUSE
+// la première demande sur un bloc légendaire (aucun débit, bloc intact) et remet un jeton de confirmation à usage unique,
+// lié au compte, à l'onglet de jeu (controllerId), au bloc précis (graine, n°, profondeur, matériau) et à la bombe, valable
+// LEGENDARY_ACK_TTL_MS. Seule une seconde demande portant ce jeton, après le choix « Utiliser la bombe » dans la fenêtre,
+// débite et détruit. Toujours exigé : la préférence « ne plus confirmer » (bomb_prefs) ne le désactive pas, et rien n'est
+// mémorisé. Jetons en mémoire : un redémarrage du serveur les annule (erreur claire, le joueur recommence le maintien).
+const LEGENDARY_ACK_TTL_MS = 60_000;
+const ACK_RE = /^[a-f0-9]{32}$/;
+const _acks = new Map();   // jeton → { userId, controllerId, seed, seq, depth, blockId, item, expMs }
+
+/** Matériaux protégés : rareté « legendaire » du catalogue publié + matériaux ciblés par l'œuf fossile (diamant…). */
+function legendaryIds() {
+  const set = new Set();
+  for (const m of monuments.materials().values()) if (m.rarity === 'legendaire') set.add(m.id);
+  try { for (const id of require('./creatures').dropMaterials() ?? []) set.add(id); } catch (_) { /* créatures absentes (tests) */ }
+  return [...set].sort();
+}
+function _isLegendary(cur) {
+  const ids = legendaryIds();
+  return ids.includes(cur.id) || ids.includes(cur.natureId);
+}
+function _purgeAcks(nowMs) { for (const [k, a] of _acks) if (a.expMs <= nowMs) _acks.delete(k); }
+function _issueAck(userId, controllerId, cur, item, nowMs) {
+  _purgeAcks(nowMs);
+  for (const [k, a] of _acks) if (a.userId === userId) _acks.delete(k);   // un seul jeton en attente par compte
+  const token = require('crypto').randomBytes(16).toString('hex');
+  _acks.set(token, { userId, controllerId, seed: cur.seed, seq: cur.seq, depth: cur.depth, blockId: cur.id, item, expMs: nowMs + LEGENDARY_ACK_TTL_MS });
+  return token;
+}
+/** Jeton présenté → vérifié (sans le consommer) ; lève legendary_ack_expired / legendary_ack_invalid. */
+function _checkAck(token, userId, controllerId, cur, item, nowMs) {
+  const a = ACK_RE.test(token) ? _acks.get(token) : null;
+  if (!a || a.userId !== userId) throw new BombError(409, 'Confirmation expirée : le bloc est intact et rien n\'a été débité.', 'legendary_ack_expired');
+  if (a.expMs <= nowMs) { _acks.delete(token); throw new BombError(409, 'Confirmation expirée : le bloc est intact et rien n\'a été débité.', 'legendary_ack_expired'); }
+  if (a.controllerId !== controllerId || a.seed !== cur.seed || a.seq !== cur.seq || a.depth !== cur.depth || a.blockId !== cur.id || a.item !== item) {
+    _acks.delete(token);
+    throw new BombError(409, 'Cette confirmation ne vaut pas pour ce bloc ou cette bombe.', 'legendary_ack_invalid');
+  }
+}
+
 // ── Utilisation ──────────────────────────────────────────────────────────────────
 
 /** PV comptés par les budgets anti-bot pour ce bloc : minimum #25 et borne exacte #77 (si calculable). */
@@ -402,7 +448,7 @@ function _budgetHp(seed, seq, depth) {
  * bloc déjà détruit ou différent, duel PvP en cours, vérification anti-bot. Réel : 1 bombe débitée + utilisation
  * enregistrée (le client détruit alors le bloc). TEST : 1 bombe de TEST débitée, aucun bloc détruit.
  */
-function use(userId, { item, requestId, seq, depth } = {}, { mayWrite = () => true, nowMs = Date.now() } = {}) {
+function use(userId, { item, requestId, seq, depth, legendaryAck, controllerId } = {}, { mayWrite = () => true, nowMs = Date.now() } = {}) {
   const { scope } = _must(userId);
   const req = _req(requestId);
   const it = String(item ?? '');
@@ -437,13 +483,29 @@ function use(userId, { item, requestId, seq, depth } = {}, { mayWrite = () => tr
     if (scope === 'real' && conn().prepare("SELECT 1 FROM bomb_uses WHERE scope = 'real' AND user_id = ? AND seed = ? AND seq = ?").get(userId, cur.seed, cur.seq)) {
       throw new BombError(409, 'Une bombe a déjà détruit ce bloc.', 'already_bombed');
     }
+    // #179 : bloc légendaire → confirmation explicite obligatoire (jeton à usage unique), AVANT tout débit
+    const ack = legendaryAck == null || legendaryAck === '' ? null : String(legendaryAck);
+    const ctl = controllerId == null ? '' : String(controllerId);
+    if (_isLegendary(cur)) {
+      if (!ack) {
+        let egg = null;
+        try { egg = require('./creatures').eggHintForBlock(userId, { blockId: cur.natureId, depth: cur.depth, natural: cur.natural && cur.natureId === cur.id, nowMs }); }
+        catch (_) { egg = null; }
+        const token = _issueAck(userId, ctl, cur, it, nowMs);
+        throw new BombError(409, 'Bloc légendaire : confirme avant d\'utiliser la bombe (elle t\'empêche de trouver un œuf).', 'legendary_confirm',
+          { ackToken: token, ttlMs: LEGENDARY_ACK_TTL_MS, blockId: cur.id, seq: cur.seq, depth: cur.depth, item: it, egg });
+      }
+      _checkAck(ack, userId, ctl, cur, it, nowMs);
+    }
     const owned = _adjust(scope, userId, it, -1, { kind: 'use', ref: `use:${req}` });
+    if (ack) _acks.delete(ack);   // usage unique (consommé avec le débit)
     const hp = _budgetHp(cur.seed, cur.seq, cur.depth);
     const season = db.getActiveSeason();
     const id = Number(conn().prepare(`INSERT INTO bomb_uses (scope, user_id, item, block_id, seed, seq, depth, hp_left, max_hp, min_hp, exact_hp, season_id, stock_after, request_id)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(scope, userId, it, cur.id, cur.seed, cur.seq, cur.depth, cur.hp, cur.maxHp, hp.min, hp.exact, season?.id ?? null, owned, req).lastInsertRowid);
-    if (scope === 'real') db.logUserEvent(userId, 'bomb_use', { item: it, useId: id, blockId: cur.id, seq: cur.seq, depth: cur.depth, hpLeft: cur.hp, owned });
+    if (scope === 'real') db.logUserEvent(userId, 'bomb_use', { item: it, useId: id, blockId: cur.id, seq: cur.seq, depth: cur.depth, hpLeft: cur.hp, owned,
+      ...(ack ? { legendaryConfirmed: true } : {}) });
     const row = conn().prepare('SELECT * FROM bomb_uses WHERE id = ?').get(id);
     return { duplicate: false, sandbox: scope === 'sandbox', use: _useRow(row), owned };
   });
@@ -614,5 +676,6 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 
 module.exports = {
   KEY, BOMBS, BombError, OWNER_DECISIONS, init, applyOwnerDecisions, catalog, access, stockOf, playerView, buy, use,
-  prefsOf, setPrefs, depthCredit, updateSettings, adminView, grantFromChest,
+  prefsOf, setPrefs, depthCredit, updateSettings, adminView, grantFromChest, legendaryIds, LEGENDARY_ACK_TTL_MS,
+  _acks,
 };
