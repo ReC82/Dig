@@ -32,7 +32,7 @@ test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel
   const s = explore.settings();
   assert.deepStrictEqual([s.test.enabled, s.test.durationMinutes, s.test.staminaCost, s.test.staminaRegenPerHour], [true, 30, 30, 60]);
   assert.deepStrictEqual([s.normal.durationMinutes, s.normal.staminaCost], [240, 40], 'barème normal intact (inactif)');
-  assert.deepStrictEqual(s.zones.map(z => z.id), ['lisiere', 'carriere']);
+  assert.deepStrictEqual(s.zones.map(z => z.id), ['lisiere']);
   assert.ok(s.updatedBy.startsWith('décision '), s.updatedBy);
   assert.strictEqual(decision().outcome, 'applied');
   assert.match(decision().new_value, /false → true/);
@@ -48,7 +48,7 @@ test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel
 
 test('décision #158 : liste limitée à la recette (aucune ouverture publique)', () => {
   // #168 : seule autre décision = expéditions « givre » (portée distincte réservée à Niviko éclos), jamais l'exploration normale
-  assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest'], ['issue168-givre-expeditions-2026-12-25', 'openGivre']]);
+  assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest'], ['issue168-givre-expeditions-2026-12-25', 'openGivre'], ['issue158-no-mining-loot-2026-12-25', 'noMiningLoot']]);
   assert.ok(explore.OWNER_DECISIONS.every(d => d.kind !== 'openNormal' && !/normal\.enabled/.test(JSON.stringify(d))));
   assert.match(explore.OWNER_DECISIONS[0].note, /8035052225/);
   assert.match(explore.OWNER_DECISIONS[0].note, /publique non ouverte/);

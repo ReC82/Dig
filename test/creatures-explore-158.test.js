@@ -86,7 +86,8 @@ test.after(() => { Date.now = realNow; });
 test('recette fermée par défaut ; ouverture = GO + note ; créature publique jamais envoyée', () => {
   const s = explore.settings();
   assert.deepStrictEqual([s.test.enabled, s.test.durationMinutes, s.test.staminaCost, s.test.staminaRegenPerHour], [false, 30, 30, 60]);
-  assert.deepStrictEqual(s.zones.map(z => z.id), ['lisiere', 'carriere']);
+  assert.deepStrictEqual(s.zones.map(z => z.id), ['lisiere'], 'Vieille carrière retirée (décision du 25/12 : aucune ressource minière)');
+  assert.deepStrictEqual(s.zones[0].rewards, [{ item: 'bois', min: 3, max: 6 }], 'Lisière : bois seul');
   assert.strictEqual(card(owner, creature.uuid).exploration, null, 'fermée : aucune exploration proposée sur la fiche');
   err(() => explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: rid() }), 'explore_closed');
   err(() => explore.updateSettings({ test: { enabled: true } }), 'go_required');
@@ -107,14 +108,14 @@ test('recette fermée par défaut ; ouverture = GO + note ; créature publique j
 test('départ → phases → retour → butin de recette isolé, idempotent, sans double récompense', () => {
   const stockBefore = Object.fromEntries(['bois', 'pierre', 'charbon'].map(i => [i, realStock(owner, i)]));
   let x = card(owner, creature.uuid).exploration;
-  assert.deepStrictEqual([x.mode, x.stamina, x.staminaMax, x.current, x.zones.length], ['test', 100, 100, null, 2]);
+  assert.deepStrictEqual([x.mode, x.stamina, x.staminaMax, x.current, x.zones.length], ['test', 100, 100, null, 1]);
   assert.ok(x.zones[0].image.startsWith('/assets/creatures/zones/v1/'), 'illustration de la zone');
   err(() => explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'nulle_part', requestId: rid() }), 'bad_zone');
   const k = rid();
   const d = explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: k }, { rand: n => n - 1 });   // tirage max
   assert.strictEqual(d.duplicate, false);
   assert.strictEqual(explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: k }).duplicate, true, 'F5 / double clic : même départ');
-  err(() => explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'carriere', requestId: rid() }), 'already_away');   // un seul à la fois (autre appareil)
+  err(() => explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: rid() }), 'already_away');   // un seul à la fois (autre appareil)
   x = card(owner, creature.uuid).exploration;
   assert.deepStrictEqual([x.stamina, x.current.phase, x.current.zoneId, x.current.loot], [70, 'depart', 'lisiere', undefined], 'butin secret avant le retour');
   travel(10 * MIN);
@@ -128,15 +129,15 @@ test('départ → phases → retour → butin de recette isolé, idempotent, san
   // Deux appareils / F5 : même clé → même réponse ; autre clé → rien de plus
   const ck = rid();
   const c1 = explore.claim(owner, { creatureUuid: creature.uuid, requestId: ck });
-  assert.deepStrictEqual([c1.duplicate, c1.result.test, c1.result.credited, c1.result.loot], [false, true, false, { bois: 6, pierre: 2 }]);
+  assert.deepStrictEqual([c1.duplicate, c1.result.test, c1.result.credited, c1.result.loot], [false, true, false, { bois: 6 }]);
   assert.deepStrictEqual(explore.claim(owner, { creatureUuid: creature.uuid, requestId: ck }).result, c1.result);
   err(() => explore.claim(owner, { creatureUuid: creature.uuid, requestId: rid() }), 'nothing_to_claim');
   // Butin de RECETTE : registre isolé, inventaire réel intact
-  assert.deepStrictEqual(explore.lootTotals(owner, { test: true }), { bois: 6, pierre: 2 });
+  assert.deepStrictEqual(explore.lootTotals(owner, { test: true }), { bois: 6 });
   assert.deepStrictEqual(Object.fromEntries(['bois', 'pierre', 'charbon'].map(i => [i, realStock(owner, i)])), stockBefore);
   assert.strictEqual(db.getDb().prepare("SELECT COUNT(*) n FROM inventory_ledger WHERE kind = 'exploration'").get().n, 0);
   x = card(owner, creature.uuid).exploration;
-  assert.deepStrictEqual([x.current, x.last.loot, x.testLoot], [null, { bois: 6, pierre: 2 }, { bois: 6, pierre: 2 }]);
+  assert.deepStrictEqual([x.current, x.last.loot, x.testLoot], [null, { bois: 6 }, { bois: 6 }]);
   // Journal en ajout seul
   assert.deepStrictEqual(db.getDb().prepare("SELECT kind FROM creature_ops WHERE kind LIKE 'explore%' ORDER BY id").all().map(r => r.kind), ['explore', 'explore_claim']);
   assert.throws(() => db.getDb().prepare('DELETE FROM creature_explore_loot').run(), /ajout seul/);
@@ -153,22 +154,22 @@ test('stamina : récupération à la maison, fatigue, aucune pénalité d\'absen
   // Créature : 70 après la première exploration ; la récupération ne court qu'à la maison → 2e départ (40), retour, 3e départ
   // immédiat (≈ 11), puis fatiguée avec un délai annoncé
   openTest({ staminaCost: 30 });
-  explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'carriere', requestId: rid() });
+  explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: rid() });
   assert.strictEqual(card(owner, creature.uuid).exploration.stamina, 40);
   travel(31 * MIN);
   explore.claim(owner, { creatureUuid: creature.uuid, requestId: rid() });
   assert.strictEqual(card(owner, creature.uuid).exploration.stamina, 41, '1 min à la maison = +1');
-  explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'carriere', requestId: rid() });
+  explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: rid() });
   travel(30 * MIN + 1000);
   explore.claim(owner, { creatureUuid: creature.uuid, requestId: rid() });
   const y = card(owner, creature.uuid).exploration;
   assert.ok(y.stamina === 11 && y.staminaReadyInMs > 18 * MIN && y.staminaReadyInMs <= 19 * MIN, JSON.stringify([y.stamina, y.staminaReadyInMs]));
-  err(() => explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'carriere', requestId: rid() }), 'tired');
+  err(() => explore.depart(owner, { creatureUuid: creature.uuid, zoneId: 'lisiere', requestId: rid() }), 'tired');
   // Longue absence (hors ligne) : stamina pleine, rien perdu, rien qui expire
   travel(48 * H);
   assert.strictEqual(card(owner, creature.uuid).exploration.stamina, 100);
   const tot = explore.lootTotals(owner, { test: true });
-  assert.ok(tot.pierre >= 2 + 2 * 4 && tot.charbon >= 2, JSON.stringify(tot));
+  assert.ok(tot.bois >= 6 + 2 * 3 && Object.keys(tot).join() === 'bois', JSON.stringify(tot));
 });
 
 test('remises à zéro ciblées : exploration (RESET) puis recette #157 — rien n\'est supprimé', () => {
@@ -199,8 +200,15 @@ test('réglages bornés : matériaux seulement, quantités modestes, panel OFF r
   err(() => explore.updateSettings({ zones: [{ id: 'lisiere', rewards: [{ item: 'bois', min: 1, max: 500 }] }] }), 'bad_rewards');
   err(() => explore.updateSettings({ zones: [{ id: 'lisiere', rewards: [{ item: 'bois', min: 5, max: 2 }] }] }), 'bad_rewards');
   err(() => explore.updateSettings({ test: { durationMinutes: 0 } }), 'bad_setting');
+  // #158 (décision ferme du 25/12/2026) : aucune ressource obtenable au minage, même mêlée à du bois, même zone cachée
+  for (const item of ['pierre', 'charbon', 'minerai_fer', 'gres']) {
+    err(() => explore.updateSettings({ zones: [{ id: 'lisiere', rewards: [{ item: 'bois', min: 1, max: 2 }, { item, min: 0, max: 1 }] }] }), 'mining_item');
+    err(() => explore.updateSettings({ zones: [{ id: 'carriere', status: 'hidden', names: { fr: 'Carrière' }, rewards: [{ item, min: 1, max: 3 }] }] }), 'mining_item');
+  }
+  err(() => explore.updateSettings({ zones: [{ id: 'lisiere', rewards: [{ item: 'glace_antique', min: 1, max: 1 }] }] }), 'exclusive_item');
+  assert.deepStrictEqual(explore.settings().zones.map(z => [z.id, z.rewards.map(r => r.item)]), [['lisiere', ['bois']]], 'refus : rien d\'enregistré');
   // Zone modifiée : seules les explorations FUTURES changent ; texte et image conservés
-  const r = explore.updateSettings({ zones: [{ id: 'lisiere', rewards: [{ item: 'bois', min: 1, max: 2 }] }, { id: 'carriere' }] });
+  const r = explore.updateSettings({ zones: [{ id: 'lisiere', rewards: [{ item: 'bois', min: 1, max: 2 }] }] });
   assert.strictEqual(r.changed, true);
   const z = explore.settings().zones.find(x => x.id === 'lisiere');
   assert.deepStrictEqual([z.names.fr, z.rewards, !!z.image], ['Lisière des bois', [{ item: 'bois', min: 1, max: 2 }], true]);
@@ -275,10 +283,10 @@ test('HTTP : droits admin, départs et récupérations simultanés (deux apparei
     assert.deepStrictEqual([r.status, r.body.exploration.settings.test.enabled], [200, true]);
     r = await pc('GET', '/api/creatures');
     const x = r.body.creatures.find(c => c.uuid === cu).exploration;
-    assert.deepStrictEqual([x.mode, x.zones.length, !!r.body.exploreItems.bois], ['test', 2, true]);
+    assert.deepStrictEqual([x.mode, x.zones.length, !!r.body.exploreItems.bois, r.body.exploreItems.pierre], ['test', 1, true, undefined]);
     // Deux appareils partent en même temps : une seule exploration
     const [a, b] = await Promise.all([pc('POST', '/api/creatures/explore', { creatureUuid: cu, zoneId: 'lisiere', requestId: rid() }),
-      phone('POST', '/api/creatures/explore', { creatureUuid: cu, zoneId: 'carriere', requestId: rid() })]);
+      phone('POST', '/api/creatures/explore', { creatureUuid: cu, zoneId: 'lisiere', requestId: rid() })]);
     assert.deepStrictEqual([a.status, b.status].sort(), [200, 409], JSON.stringify([a.body, b.body]));
     assert.strictEqual((a.status === 409 ? a : b).body.code, 'already_away');
     r = await other('POST', '/api/creatures/explore/claim', { creatureUuid: cu, requestId: rid() });
