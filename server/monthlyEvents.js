@@ -1363,7 +1363,8 @@ function proposeCalendar(year, nowMs = Date.now()) {
 // que le bouton « Planifier » (fiche complète, période non terminée) et n'est appliquée que si la fiche
 // est encore EXACTEMENT celle relue (brouillon, même révision) ; sinon elle est ignorée et journalisée.
 // Jamais rejouée (clé dans monthly_event_meta) : un « Repasser en brouillon » du propriétaire reste acquis.
-// Les images de la fiche ne sont PAS publiées par ces décisions (emoji affichés ; « Publier les images » reste un clic admin).
+// Les images de la fiche ne sont PAS publiées par ces décisions (emoji affichés ; « Publier les images » reste un clic admin),
+// sauf décision qui le demande explicitement (`publishImages: true`, #165).
 const OWNER_DECISIONS = [
   // #56 issuecomment-6722406304 et #86 issuecomment-6722405932 (08/11/2026) : novembre 01/11 00:01 → 01/12 00:00,
   // barème validé #86 issuecomment-6720004334 (0,25 / 0,15 / 0,08 / 0,05 dès 10 m / 0,03 % dès 20 m), aucun drop rétroactif.
@@ -1387,6 +1388,11 @@ const OWNER_DECISIONS = [
   // chances, profondeurs, drop_from, noms, images et statut restent identiques. Rév. 5 = juste après la publication.
   { id: 'issue56-noel-2026-refdates', kind: 'refDates', eventId: 'noel_2026', revision: 5, status: 'scheduled',
     refDates: { noel26_guirlande: '12-01', noel26_charbon: '12-06', noel26_boule_neige: '12-21', noel26_clochette: '12-23', noel26_carte_traineau: '12-24' } },
+  // #165 issuecomment-8067061297 (25/12/2026, « GO PUBLICATION JANVIER ») : planifier « Janvier, la mine remonte le temps »
+  // tel que préparé (31 souvenirs, barème de novembre des fiches, euro le 01/01, fiche du 13/01) du 01/01/2027 00:01 au
+  // 01/02/2027 00:00 (Europe/Brussels), ET publier ses 31 illustrations retenues (demande explicite du propriétaire).
+  // Rév. 32 = brouillon relu en production (31 images rangées par importPreparedImages).
+  { id: 'issue165-janvier-histoire-2027-planifie', eventId: 'janvier_histoire_2027', revision: 32, year: 2027, month: 1, publishImages: true },
 ];
 
 /** Contrôles et application d'une décision ; renvoie { outcome, reason }. Appelée dans une transaction. */
@@ -1428,6 +1434,8 @@ function _applyDecision(d, cur, nowMs) {
     _log(d.eventId, 'owner_decision_dates', { decision: d.id, previous: { startsAt: cur.startsAt, endsAt: cur.endsAt }, startsAt: b.startsAt, endsAt: b.endsAt });
   }
   _write(ev, { status: 'scheduled', source: cur.source, action: 'schedule_public_owner_decision' });
+  // Images : seulement si la décision écrite le demande (#165) ; sinon emoji jusqu'au clic « Publier les images ».
+  if (d.publishImages) return { outcome: 'applied', reason: '', imagesPublished: _publishImages(ev).length };
   return { outcome: 'applied', reason: '' };
 }
 
@@ -1436,7 +1444,8 @@ function _decisionLabel(d, res) {
   if (d.kind === 'publishProposals') return `${res.published} proposition(s) publiée(s) dans « ${d.eventId} » (barème des fiches inchangé)`;
   if (d.kind === 'refDates') return `dates de référence de ${Object.keys(d.refDates).length} objet(s) de « ${d.eventId} » renseignées`;
   const b = monthBounds(d.year, d.month);
-  return `« ${d.eventId} » planifié ${frRange(b.startsAt, b.endsAt)}`;
+  const imgs = res.imagesPublished !== undefined ? `, ${res.imagesPublished} image(s) publiée(s)` : '';
+  return `« ${d.eventId} » planifié ${frRange(b.startsAt, b.endsAt)}${imgs}`;
 }
 
 function applyOwnerDecisions(list = OWNER_DECISIONS, nowMs = Date.now()) {
