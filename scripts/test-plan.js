@@ -177,8 +177,18 @@ function classifyFile(file) {
 
 function plan({ base = 'origin/develop', files = null } = {}) {
   const tests = allTests();
-  const ch = files ? { mergeBase: '', files: files.map((f) => ({ file: f, status: 'M' })) } : changedFiles(base);
+  let ch = files ? { mergeBase: '', files: files.map((f) => ({ file: f, status: 'M' })) } : changedFiles(base);
   const reasons = [];
+  // Copie sans changement propre par rapport à la base (worktree de release = develop, develop après merge) :
+  // le diff utile est celui avec la production (`origin/main`). Sans cela, « 0 fichier modifié » ferait passer
+  // une release sans aucun test ni preuve.
+  if (!files && base !== 'origin/main' && ch.files.length === 0) {
+    let head = '';
+    try { head = git(['rev-parse', 'HEAD']); } catch { head = ''; }
+    if (ch.mergeBase && ch.mergeBase === head) {
+      try { git(['rev-parse', '--verify', 'origin/main']); ch = changedFiles('origin/main'); base = 'origin/main'; reasons.push('aucun changement propre vs la base : diff avec origin/main (production)'); } catch { /* pas de main */ }
+    }
+  }
   let profile = 'RAPIDE';
   const bump = (lvl, why) => { if (RANK[lvl] > RANK[profile]) profile = lvl; if (why) reasons.push(why); };
   const relevant = [];
