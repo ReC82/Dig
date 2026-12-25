@@ -310,6 +310,9 @@ const DigVillage = (() => {
   const isAllowed = () => _allowed;
 
   // ── Ouverture / fermeture ────────────────────────────────────────────────────
+  let _wantCatalog = null;
+  /** #168 : prochaine ouverture du village → catalogue de construction, `type` mis en avant (ex. incubateur événementiel). */
+  function openCatalog(type) { _wantCatalog = typeof type === 'string' && type ? type : '*'; }
   async function open() {
     _root = document.getElementById('view-village');
     if (!_root) return;
@@ -329,6 +332,9 @@ const DigVillage = (() => {
       _root.appendChild(box);
       return;
     }
+    // #168 : ouverture demandée depuis une fiche d'œuf (« Construire l'incubateur ») → catalogue, bâtiment mis en avant
+    if (_wantCatalog && _data && _data.stage === 'developing') _sel = { kind: 'catalog', focus: _wantCatalog };
+    _wantCatalog = null;
     render();
   }
   function close() {
@@ -539,6 +545,15 @@ const DigVillage = (() => {
       if (c.kind === 'house') continue;
       const li = el('li', 'vil-cat-item');
       const ico = el('span', 'vil-cat-ico', c.icon || '🏗️'); ico.style.background = c.color || '#777';
+      // #168 : visuel IA du bâtiment dans le catalogue quand il existe (repli : pictogramme coloré)
+      const art = typeof VillageAssets !== 'undefined' ? VillageAssets.buildingAsset({ type: c.id, kind: c.kind, level: 1 }) : null;
+      if (art) {
+        const im = document.createElement('img'); im.className = 'vil-cat-img'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+        im.src = VillageAssets.buildingUrl(art.file, 256);
+        im.addEventListener('error', () => { im.remove(); ico.classList.remove('has-img'); }, { once: true });
+        ico.classList.add('has-img'); ico.appendChild(im);
+      }
+      if (_sel && _sel.focus && _sel.focus === c.id) { li.classList.add('is-focus'); setTimeout(() => { try { li.scrollIntoView({ block: 'nearest' }); } catch (_) {} }, 0); }
       li.appendChild(ico);
       const info = el('div', 'vil-cat-info');
       info.appendChild(el('strong', null, `${loc(c.names)} · ${c.w}×${c.h}`));
@@ -1338,7 +1353,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, close, isAllowed, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, open, openCatalog, close, isAllowed, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

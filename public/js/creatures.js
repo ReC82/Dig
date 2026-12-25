@@ -64,6 +64,9 @@ const DigCreatures = (() => {
       src_mining: '⛏️ {m} cassé à la main dès {d} m · {r} / {c} œufs restants · 1 par joueur', src_referral: '🤝 Parrainage : {n} filleuls qui atteignent {d} m',
       src_starter: '🌱 Premier œuf : en cassant des blocs à la main, 1 par compte', r_commun: 'Commune', r_peu_commun: 'Peu commune', r_rare: 'Rare', r_epique: 'Épique', r_legendaire: 'Légendaire',
       e_incubator_incompatible: 'Cet incubateur n\'accepte pas ce type d\'œuf.',
+      e_event_incubator_required: 'Cet œuf d\'événement se couve uniquement dans l\'Incubateur événementiel.', e_ordinary_incubator_required: 'L\'Incubateur événementiel est réservé aux œufs d\'événement.',
+      need_event_inc: '❄️ Œuf d\'événement : il se couve dans l\'Incubateur événementiel du village.', build_inc: '🏗️ Construire l\'incubateur', open_village: '🏡 Ouvrir le village',
+      i_wrong_event: 'Œuf d\'événement : à couver dans l\'Incubateur événementiel.', i_wrong_ordinary: 'Cet incubateur est réservé aux œufs d\'événement.', i_event_tag: '❄️ Événement',
       st_title: '🌱 Ton premier œuf', st_gift: 'Offert · 1 par compte', st_blocks: '{b} / {g} blocs', st_help: 'Casse des blocs à la main : ton premier œuf peut apparaître à chaque bloc, et au plus tard au {g}e. L\'Auto-Dig et les bombes ne comptent pas. Différent des œufs fossiles en édition limitée.', st_help_btn: 'Comment ça marche ?', rules_btn: 'Règles de l\'incubation', disc_secret: 'Le {DIGLING} qui dort dedans reste un mystère jusqu\'à l\'éclosion.', disc_inv: '🎒 Voir mon œuf', disc_ok: 'Génial !', disc_congrats: 'Bravo !', b_count: 'Espèces découvertes : {d} / {t}', b_test_note: 'Ton {DIGLING} de recette n\'entre pas dans le bestiaire.', b_type: 'Type', b_rarity: 'Rareté',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
       // #168 — cadeau de Noël 2026 (œuf Niviko) et expéditions hivernales
@@ -127,6 +130,9 @@ const DigCreatures = (() => {
       src_mining: '⛏️ {m} broken by hand from {d} m · {r} / {c} eggs left · 1 per player', src_referral: '🤝 Referrals: {n} referees who reach {d} m',
       src_starter: '🌱 First egg: by breaking blocks by hand, 1 per account', r_commun: 'Common', r_peu_commun: 'Uncommon', r_rare: 'Rare', r_epique: 'Epic', r_legendaire: 'Legendary',
       e_incubator_incompatible: 'This incubator does not accept this type of egg.',
+      e_event_incubator_required: 'This event egg can only be incubated in the Event incubator.', e_ordinary_incubator_required: 'The Event incubator is reserved for event eggs.',
+      need_event_inc: '❄️ Event egg: it is incubated in the village Event incubator.', build_inc: '🏗️ Build the incubator', open_village: '🏡 Open the village',
+      i_wrong_event: 'Event egg: incubate it in the Event incubator.', i_wrong_ordinary: 'This incubator is reserved for event eggs.', i_event_tag: '❄️ Event',
       st_title: '🌱 Your first egg', st_gift: 'Free · 1 per account', st_blocks: '{b} / {g} blocks', st_help: 'Break blocks by hand: your first egg can appear on any block, and at the latest on block {g}. Auto-Dig and bombs don\'t count. Different from the limited-edition fossil eggs.', st_help_btn: 'How does it work?', rules_btn: 'Incubation rules', disc_secret: 'The {DIGLING} sleeping inside stays a mystery until it hatches.', disc_inv: '🎒 See my egg', disc_ok: 'Awesome!', disc_congrats: 'Well done!', b_count: 'Species discovered: {d} / {t}', b_test_note: 'Your test {DIGLING} is not part of the bestiary.', b_type: 'Type', b_rarity: 'Rarity',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
       egg_xmas: 'Christmas egg', disc_title_xmas: 'Your Christmas present!', disc_kicker_xmas: '🎄 Merry Christmas!',
@@ -189,6 +195,9 @@ const DigCreatures = (() => {
       src_mining: '⛏️ {m} met de hand gebroken vanaf {d} m · nog {r} / {c} eieren · 1 per speler', src_referral: '🤝 Peterschap: {n} petekinderen die {d} m halen',
       src_starter: '🌱 Eerste ei: door blokken met de hand te breken, 1 per account', r_commun: 'Gewoon', r_peu_commun: 'Ongewoon', r_rare: 'Zeldzaam', r_epique: 'Episch', r_legendaire: 'Legendarisch',
       e_incubator_incompatible: 'Deze broedmachine accepteert dit soort ei niet.',
+      e_event_incubator_required: 'Dit evenementei kan alleen in de Evenementbroedmachine uitbroeden.', e_ordinary_incubator_required: 'De Evenementbroedmachine is alleen voor evenementeieren.',
+      need_event_inc: '❄️ Evenementei: het broedt in de Evenementbroedmachine van je dorp.', build_inc: '🏗️ Broedmachine bouwen', open_village: '🏡 Dorp openen',
+      i_wrong_event: 'Evenementei: laat het uitbroeden in de Evenementbroedmachine.', i_wrong_ordinary: 'Deze broedmachine is alleen voor evenementeieren.', i_event_tag: '❄️ Evenement',
       st_title: '🌱 Je eerste ei', st_gift: 'Gratis · 1 per account', st_blocks: '{b} / {g} blokken', st_help: 'Breek blokken met de hand: je eerste ei kan bij elk blok verschijnen, en uiterlijk bij blok {g}. Auto-Dig en bommen tellen niet. Anders dan de fossiele eieren in beperkte oplage.', st_help_btn: 'Hoe werkt het?', rules_btn: 'Regels van het broeden', disc_secret: 'De {DIGLING} die erin slaapt, blijft een geheim tot het uitkomt.', disc_inv: '🎒 Bekijk mijn ei', disc_ok: 'Geweldig!', disc_congrats: 'Bravo!', b_count: 'Ontdekte soorten: {d} / {t}', b_test_note: 'Je test-{DIGLING} telt niet mee in het bestiarium.', b_type: 'Type', b_rarity: 'Zeldzaamheid',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
       egg_xmas: 'Kerstei', disc_title_xmas: 'Je kerstcadeau!', disc_kicker_xmas: '🎄 Vrolijk kerstfeest!',
@@ -251,6 +260,9 @@ const DigCreatures = (() => {
       src_mining: '⛏️ {m} roto a mano desde {d} m · quedan {r} / {c} huevos · 1 por jugador', src_referral: '🤝 Padrinazgo: {n} ahijados que llegan a {d} m',
       src_starter: '🌱 Primer huevo: rompiendo bloques a mano, 1 por cuenta', r_commun: 'Común', r_peu_commun: 'Poco común', r_rare: 'Rara', r_epique: 'Épica', r_legendaire: 'Legendaria',
       e_incubator_incompatible: 'Esta incubadora no acepta este tipo de huevo.',
+      e_event_incubator_required: 'Este huevo de evento solo se incuba en la Incubadora de eventos.', e_ordinary_incubator_required: 'La Incubadora de eventos está reservada a los huevos de evento.',
+      need_event_inc: '❄️ Huevo de evento: se incuba en la Incubadora de eventos de tu aldea.', build_inc: '🏗️ Construir la incubadora', open_village: '🏡 Abrir la aldea',
+      i_wrong_event: 'Huevo de evento: incúbalo en la Incubadora de eventos.', i_wrong_ordinary: 'Esta incubadora está reservada a los huevos de evento.', i_event_tag: '❄️ Evento',
       st_title: '🌱 Tu primer huevo', st_gift: 'Gratis · 1 por cuenta', st_blocks: '{b} / {g} bloques', st_help: 'Rompe bloques a mano: tu primer huevo puede aparecer en cualquier bloque, y como muy tarde en el bloque {g}. El Auto-Dig y las bombas no cuentan. Distinto de los huevos fósiles de edición limitada.', st_help_btn: '¿Cómo funciona?', rules_btn: 'Reglas de la incubación', disc_secret: 'El {DIGLING} que duerme dentro seguirá siendo un misterio hasta que eclosione.', disc_inv: '🎒 Ver mi huevo', disc_ok: '¡Genial!', disc_congrats: '¡Bravo!', b_count: 'Especies descubiertas: {d} / {t}', b_test_note: 'Tu {DIGLING} de prueba no cuenta en el bestiario.', b_type: 'Tipo', b_rarity: 'Rareza',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
       egg_xmas: 'Huevo de Navidad', disc_title_xmas: '¡Tu regalo de Navidad!', disc_kicker_xmas: '🎄 ¡Feliz Navidad!',
@@ -361,6 +373,19 @@ const DigCreatures = (() => {
     return a;
   }
 
+  /**
+   * #168 — lien vers l'incubateur adapté à la classe de l'œuf : écran de l'incubateur s'il est déjà construit (bâtiment
+   * du village), sinon catalogue de construction avec ce bâtiment mis en avant. null si le village est indisponible.
+   */
+  function _buildLink(cls, small = false) {
+    if (typeof DigVillage === 'undefined' || !DigVillage.isAllowed() || typeof switchView !== 'function') return null;
+    const type = data && data.incubatorTypes ? data.incubatorTypes[cls === 'event' ? 'event' : 'ordinary'] : null;
+    const built = (data.incubators || []).some(i => i.eggClass === (cls === 'event' ? 'event' : 'ordinary'));
+    const b = el('button', `btn ${small ? 'cri-btn' : 'cr-btn'}`, tr(built ? 'open_village' : 'build_inc')); b.type = 'button';
+    b.addEventListener('click', () => { if (!built && type) DigVillage.openCatalog(type); switchView('village'); });
+    return b;
+  }
+
   function _eggCard(e) {
     const card = el('article', `cr-card cr-egg-card${e.synthetic || e.test ? ' is-test' : ''}`);
     const head = el('div', 'cr-head');
@@ -377,9 +402,17 @@ const DigCreatures = (() => {
       card.appendChild(el('p', 'cr-line muted', tr('st_stored')));
       if (!e.canIncubate) { card.appendChild(el('p', 'cr-line cr-hint', data.building ? tr('i_public_soon') : tr('incubation_soon'))); return card; }
       if (e.test) card.appendChild(el('p', 'cr-line muted', tr('i_test_note')));
-      const free = (data.incubators || []).find(i => !i.busy);
-      if (!data.incubators.length) card.appendChild(el('p', 'cr-line cr-hint', tr('need_incubator')));
-      else if (!free) card.appendChild(el('p', 'cr-line cr-hint', tr('incubator_busy')));
+      // #168 : seuls les incubateurs compatibles avec CET œuf (événement ↔ incubateur événementiel) ; sinon lien de construction
+      const fits = (data.incubators || []).filter(i => !Array.isArray(e.fits) || e.fits.includes(i.id));
+      const free = fits.find(i => !i.busy);
+      if (e.eggClass === 'event') card.classList.add('is-event-egg');
+      if (!fits.length) {
+        card.appendChild(el('p', 'cr-line cr-hint', tr(e.eggClass === 'event' ? 'need_event_inc' : 'need_incubator')));
+        const go = _buildLink(e.eggClass);
+        if (go) card.appendChild(go);
+        return card;
+      }
+      if (!free) card.appendChild(el('p', 'cr-line cr-hint', tr('incubator_busy')));
       const b = el('button', 'btn btn-primary cr-btn', tr('incubate')); b.type = 'button'; b.disabled = busy || !free;
       b.addEventListener('click', () => _act('incubate', e, free ? { incubatorId: free.id } : {}));
       card.appendChild(b);
@@ -853,6 +886,9 @@ const DigCreatures = (() => {
   function _drawIncubator() {
     const box = _inc.box;
     box.textContent = '';
+    // #168 : incubateur événementiel → décor givré (dôme glacé, flocons) ; même mécanique que l'incubateur ordinaire
+    const bld = _inc.buildingId != null && data ? (data.incubators || []).find(i => i.id === _inc.buildingId) : null;
+    box.classList.toggle('is-event', !!bld && bld.eggClass === 'event');
     if (flash) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
     if (_inc.hatch) { box.appendChild(_hatchScene(_inc.hatch)); return; }
     const e = _incEgg();
@@ -960,7 +996,11 @@ const DigCreatures = (() => {
       return;
     }
     const eggs = data ? data.eggs.filter(e => !e.incubation) : [];
-    const ok = eggs.filter(e => e.canIncubate);
+    // #168 : dans CET incubateur, seulement les œufs de sa classe (événement / ordinaire) ; les autres sont expliqués
+    const here = _inc.buildingId != null ? (data.incubators || []).find(i => i.id === _inc.buildingId) : null;
+    const fitsHere = e => !here || !Array.isArray(e.fits) || e.fits.includes(here.id);
+    const ok = eggs.filter(e => e.canIncubate && fitsHere(e));
+    const wrong = eggs.filter(e => e.canIncubate && !fitsHere(e));
     if (!eggs.length) box.appendChild(el('p', 'cri-note', tr('i_empty')));
     for (const e of ok) {
       const row = el('div', 'cri-pick');
@@ -973,6 +1013,17 @@ const DigCreatures = (() => {
       const b = el('button', 'btn btn-primary cri-btn', tr('i_place')); b.type = 'button'; b.disabled = busy;
       b.addEventListener('click', () => _act('incubate', e, _inc.buildingId != null ? { incubatorId: _inc.buildingId } : {}));
       row.appendChild(b);
+      box.appendChild(row);
+    }
+    for (const e of wrong) {
+      const row = el('div', 'cri-pick is-wrong');
+      row.appendChild(_eggArt(e));
+      const t = el('div', 'cr-title');
+      t.appendChild(el('strong', null, _eggName(e)));
+      t.appendChild(el('span', 'cr-sub muted', tr(e.eggClass === 'event' ? 'i_wrong_event' : 'i_wrong_ordinary')));
+      row.appendChild(t);
+      const go = _buildLink(e.eggClass, true);
+      if (go) row.appendChild(go);
       box.appendChild(row);
     }
     if (!data || !data.publicIncubation) box.appendChild(el('p', 'cri-note', tr('i_public_soon')));
