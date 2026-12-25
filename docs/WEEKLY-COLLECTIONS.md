@@ -20,7 +20,11 @@ autorisation par semaine. Ce GO couvre les collections **hebdomadaires** seuleme
    modifié autrement reste au propriétaire). Retrait / retour arrière dans le panel : jamais rejoué.
 4. **Horizon** : `node tools/collections/check-weekly-packs.js` (contrôles + horizon). Objectif : au moins **4** semaines
    suivantes prêtes ; sous **6**, la tâche planifiée `.github/workflows/weekly-collections-horizon.yml` (chaque jour, sur
-   `main`) ouvre un ticket `[P1][Auto] Collections de la semaine …` (`agent:auto`) pour DIGORCH, un seul à la fois.
+   `main`) ouvre un ticket `[P1][Auto] Collections de la semaine …` (`agent:auto`, `P1`, `priority:P1`,
+   `statut: à faire`) pour DIGORCH, un seul à la fois (`tools/collections/horizon-ticket.sh`). Premier déclenchement
+   attendu avec les packs actuels (W08 au plus loin) : **18/01/2027** (horizon 5). Contrôle sans ticket : Actions →
+   « Horizon des collections de la semaine » → Run workflow avec une date simulée (simulation forcée, rien n'est créé).
+   Prise en file vérifiée sur le superviseur installé et la version préparée #101 (rapport #48-J).
    Le calendrier admin (Ligues & Saisons → 📅) affiche la même ligne « Horizon ».
 
 ## Règles de contenu
