@@ -181,3 +181,10 @@ Aucune décision utilisateur nécessaire. (Facultatif : si tu veux que l'onglet 
 - **Drapeaux bêta** : aucun drapeau touché (audit #139 non nécessaire).
 - **API IA** : aucun appel IA.
 - **Recette UX** : sans objet (aucun écran modifié).
+
+## 11. Nettoyage fin de ticket (#138)
+
+**Nettoyage fin de ticket #190** : 2 élément(s) supprimé(s) (189.5 Mo) · libre 23.27 Go → 23.45 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-190-x5JAck (1.3 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-190 (188.2 Mo)
+- arrêté (créé par cette session) : un serveur de test orphelin (port 3243) laissé par le premier lancement interrompu.
