@@ -27,7 +27,7 @@ Cérès (S53, 1/1/1801) et l'euro (#165, 1/1/2002) sont bien deux objets distinc
 | Semaine | Thème (nom inédit) | Série | État | Images |
 |---|---|---|---|---|
 | 2026-W53 | La Saison du Passage | Les Trouvailles du Passage | publiée | **7/7 publiées** (images du panel réutilisées, aucun nouvel appel), v20 |
-| 2027-W01 (04–10/01) | La Saison des Audacieux | Les Audaces de Janvier 🎈 | **publiée** (v18) | 7/7 (6 à la publication, la 7e préparée ensuite : publiée à la passe suivante) |
+| 2027-W01 (04–10/01) | La Saison des Audacieux | Les Audaces de Janvier 🎈 | **publiée** (v18) | 7/7 publiées avec la série |
 | 2027-W02 (11–17/01) | La Saison des Curieux | Le Cabinet des Curiosités 📖 | **publiée** (v19) | 7/7 |
 | 2027-W03 (18–24/01) | La Saison des Esprits Vifs | La Malle des Esprits Vifs 🧠 | programmée le 28/12 (J-21) | 7/7 |
 | 2027-W04 (25–31/01) | La Saison des Heureux Hasards | Les Coups de Chance de la Galerie 🍀 | programmée le 04/01 | 6/7 (Cullinan : emoji 💎, deux essais refusés par le contrôle de transparence) |
