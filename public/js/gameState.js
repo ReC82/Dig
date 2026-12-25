@@ -56,6 +56,7 @@ const GameState = {
     chestsFound:         0,
     totalUpgradesBought: 0,
     minedByType:         {},   // { idBloc: n } cumulé — badges #38 (crédité par le serveur, borné)
+    rageHits:            0,    // frappes manuelles à pleine charge (jauge de Rage #166, écart borné par le serveur)
   },
 
   // ── Récompense quotidienne ────────────────────
@@ -305,7 +306,7 @@ const GameState = {
     this.quests       = {};
     this.stats        = {
       blocksDestroyed: 0, totalCoinsEarned: 0, earnedCentsCarry: 0,
-      gemsFound: 0, chestsFound: 0, totalUpgradesBought: 0, minedByType: {},
+      gemsFound: 0, chestsFound: 0, totalUpgradesBought: 0, minedByType: {}, rageHits: 0,
     };
     this.daily        = { lastClaimDate: null, streakDay: 0, history: [] };
     this.relics        = {};

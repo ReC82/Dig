@@ -1,0 +1,100 @@
+{
+ "at": "2026-12-25T00:32:46.380Z",
+ "material": "rage_1",
+ "candidate": "rage_1-20261225-003213-a",
+ "ok": true,
+ "model": "gpt-image-2.5-sunburst",
+ "endpoint": "https://api.openai.com/v1/images/edits",
+ "params": {
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "A small round glass potion flask of rage with a cork stopper, premium stylized 3D low-poly game resource icon. Short round-bottomed glass flask, half filled with a glowing bright orange liquid with a few tiny bubbles, a small cork stopper tied with a thin leather cord, a single small flame-shaped glint inside the liquid; level one, the simplest of three rage potions. Palette: clear faceted glass with cool highlights, glowing amber-orange liquid, warm brown cork. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "size": "1024x1024",
+  "quality": "high",
+  "n": 1,
+  "background": "transparent",
+  "output_format": "png",
+  "reference": "pierre.png"
+ },
+ "prompt_sha256": "a8032621d968c97105e58206451209eac103a7ba9238607700c9c4147934d0dd",
+ "cost_usd": 0.0819,
+ "cost_basis": "usage API × tarifs configurés (estimation)",
+ "duration_ms": 32691,
+ "raw_sha256": "78010f75dd2442ddac1d0edf11d460299d17abcccef859f7f8fb86fcae73c06c",
+ "prompt": "A small round glass potion flask of rage with a cork stopper, premium stylized 3D low-poly game resource icon. Short round-bottomed glass flask, half filled with a glowing bright orange liquid with a few tiny bubbles, a small cork stopper tied with a thin leather cord, a single small flame-shaped glint inside the liquid; level one, the simplest of three rage potions. Palette: clear faceted glass with cool highlights, glowing amber-orange liquid, warm brown cork. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+ "prompt_source": "prompt-master.md",
+ "prompt_master_version": "v1.0",
+ "revised_prompt": null,
+ "reference": "art/icons/v1/reference/pierre.png",
+ "processing": {
+  "source": {
+   "file": "rage_1-brut.png",
+   "width": 1024,
+   "height": 1024,
+   "channels": 4,
+   "stats": {
+    "transparentRatio": 0.639683723449707,
+    "partialRatio": 0.36031627655029297,
+    "cornersTransparent": true,
+    "bbox": {
+     "left": 191,
+     "top": 56,
+     "right": 833,
+     "bottom": 925,
+     "width": 643,
+     "height": 870
+    }
+   },
+   "ok": true,
+   "problems": []
+  },
+  "margins": {
+   "left": 0.2197265625,
+   "top": 0.1201171875,
+   "right": 0.21875,
+   "bottom": 0.1201171875,
+   "coverage": 0.759765625
+  },
+  "legibility": {
+   "objectMeanRgb": [
+    177,
+    110,
+    66
+   ],
+   "highlightRatio": 0.372,
+   "contrast": {
+    "bloc pierre (#4b5563)": 1.86,
+    "bloc pierre (#374151)": 2.54,
+    "page (#111827)": 4.37
+   }
+  },
+  "verify": {
+   "png": {
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "hasAlpha": true,
+    "bytes": 928419,
+    "sha256": "39c5bafbb4e49e59dc7a848d49d8344818c8e30021727e1f0bb2f31b07285734"
+   },
+   "webp256": {
+    "width": 256,
+    "height": 256,
+    "channels": 4,
+    "hasAlpha": true,
+    "bytes": 13416,
+    "sha256": "cc803b8c5cffa5da199e2b8bf58cf88cfe8fd1703353aa26a4ac3abe1f2b4700"
+   },
+   "webp128": {
+    "width": 128,
+    "height": 128,
+    "channels": 4,
+    "hasAlpha": true,
+    "bytes": 5292,
+    "sha256": "f927155f8c9e366a6634950deb1cfadfff601151b141d74fd04911ff898e66ec"
+   }
+  }
+ },
+ "processing_error": null,
+ "tool": "tools/icons/generate.js",
+ "library": "v1"
+}

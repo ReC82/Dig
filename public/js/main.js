@@ -762,6 +762,7 @@ function renderBlock() {
   _renderRuneHud();
   // Bombes (#146) : icône ronde à côté du bloc (maintien 2 s, #151 ; grisée sans bombe compatible)
   _renderBombHud();
+  if (typeof DigRage !== 'undefined') DigRage.onBlock(Blocks.current);   // #166 : bloc changé → maintien annulé
   if (typeof DigRunes !== 'undefined') _placeRuneQuick();
 
   // HP
@@ -2601,6 +2602,16 @@ async function _loadInventoryAccess() {
     if (_account) DigBombs.load().then(() => { _renderBombHud(); _bombResume(); }).catch(() => {});
     else DigBombs.reset();
   }
+  // #166 : mode Rage — jauge sous le bloc, potions, maintien de 3 s pendant la Rage
+  if (typeof DigRage !== 'undefined') {
+    DigRage.setDeps({ api: _apiFetch, controllerId: () => _tabId, block: () => Blocks.current, onBreak: _rageDestroy,
+      canPlay: () => !Save.disabled && !blockAnimating && !discoveryOpen(),
+      prepare: async () => { Save.save(); await _syncToCloud(); },
+      notify: (icon, msg, type) => showAchievement(icon, msg, type || 'warning', { cat: 'mine' }) });
+    DigRage.wireBlock();
+    if (_account) DigRage.load().catch(() => {});
+    else DigRage.reset();
+  }
   _loadTradesAccess();
   _loadCardsAccess();   // #137 : fiches en cartes (décision serveur)
 }
@@ -4098,7 +4109,7 @@ async function _apiFetch(method, url, body) {
 }
 
 /** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
-const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|village\/)/;
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|rage\/(activate|hold|hold-cancel|break)|village\/)/;
 function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**
@@ -4379,6 +4390,7 @@ async function _pushSave(retry) {
   _lastSentSaveTime = data.lastSaveTime ?? null;
   const tele = _teleSnapshot();
   const runeSnap = typeof DigRunes !== 'undefined' ? DigRunes.snapshot() : 0;   // #144 : blocs prévus inclus dans cet envoi
+  const rageSnap = typeof DigRage !== 'undefined' ? DigRage.snapshot() : 0;     // #166 : frappes de jauge incluses dans cet envoi
   let res;
   try {
     res = await _apiFetch('POST', '/api/me/save', { data, baseRevision: _baseRevision(), telemetry: _telePayload(tele), controllerId: _tabId });
@@ -4387,6 +4399,7 @@ async function _pushSave(retry) {
     _teleConsume(tele);
     // Runes (#144) : état serveur de l'effet actif (compteur sous le bloc)
     if (typeof DigRunes !== 'undefined' && 'runes' in res.data) DigRunes.onSaveState(res.data.runes, runeSnap);
+    if (typeof DigRage !== 'undefined' && res.data.rage) DigRage.onSaveState(res.data.rage, rageSnap);   // #166 : jauge serveur, paliers
     _setCloudMeta(res.data.revision);
     // Défi / suspension du minage manuel décidés par le serveur (#25 lot C, mode Appliqué seulement)
     if ('antibot' in res.data && typeof AntibotGate !== 'undefined') {
@@ -7739,6 +7752,26 @@ function _bombDestroy(message) {
   });
 }
 
+/**
+ * Destruction par la Rage (#166) : le serveur a validé le maintien de 3 s. Moteur NORMAL du bloc (pièces, coffre ouvert
+ * une seule fois avec le tirage déterministe du bloc, matériau, +1 m) ; compté manuel seulement si le serveur l'a classé
+ * (Rage naturelle, portion commune). Jamais « fini à la main » (œufs #135/#163 exclus), aucune charge de pioche.
+ */
+function _rageDestroy(brk) {
+  const cur = Blocks.current;
+  if (!cur || !(cur.hp > 0) || blockAnimating || Save.disabled) return;
+  cur.hp = 0;
+  const rect = elBlock.getBoundingClientRect();
+  // Éclat incandescent (calque enfant .rage-crack : son animationend ne touche pas l'enchaînement anim-break du bloc)
+  if (!elBlock.querySelector('.rage-crack')) { const c = document.createElement('span'); c.className = 'rage-crack'; c.setAttribute('aria-hidden', 'true'); elBlock.appendChild(c); }
+  elBlock.classList.remove('rage-burst'); void elBlock.offsetWidth; elBlock.classList.add('rage-burst');
+  setTimeout(() => elBlock.classList.remove('rage-burst'), 650);
+  handleBlockDestroyed(rect.left + rect.width / 2, rect.top + rect.height / 2, brk && brk.ranked ? { isManual: true } : {});
+  renderBlock();
+  renderStats();
+  Save.save();
+}
+
 /** Explosion payée mais pas appliquée (coupure, F5 juste après la confirmation) : appliquée au chargement, sans débit. */
 function _bombResume() {
   if (typeof DigBombs === 'undefined') return;
@@ -8640,6 +8673,8 @@ function onBlockHit(cx, cy, ev) {
   const destroyed = Blocks.hit(strike.damage);
   // Contribution manuelle au bloc (#118) : coup non suspect, même émoussé ; sert à la règle des blocs mixtes
   if (!suspicious) Blocks.current.handHit = true;
+  // Jauge de Rage (#166) : seulement un coup à pleine charge qui consomme une charge normale, non suspect, hors Rage
+  if (typeof DigRage !== 'undefined') DigRage.noteHit(strike, suspicious);
 
   elBlock.classList.remove('anim-hit');
   void elBlock.offsetWidth;
@@ -8718,6 +8753,7 @@ function coordsFrom(e) {
 }
 
 elBlock.addEventListener('click', (e) => {
+  if (typeof DigRage !== 'undefined' && DigRage.swallowClick()) return;   // #166 : fin d'un maintien Rage à la souris
   const { x, y } = coordsFrom(e);
   onBlockHit(x, y, e);
 });

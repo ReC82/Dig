@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "ticket": 166,
+  "materials": {
+    "rage_1": {
+      "subject": "A small round glass potion flask of rage with a cork stopper",
+      "details": "Short round-bottomed glass flask, half filled with a glowing bright orange liquid with a few tiny bubbles, a small cork stopper tied with a thin leather cord, a single small flame-shaped glint inside the liquid; level one, the simplest of three rage potions.",
+      "palette": "Palette: clear faceted glass with cool highlights, glowing amber-orange liquid, warm brown cork."
+    },
+    "rage_2": {
+      "subject": "A medium glass potion flask of rage with a cork stopper and a copper ring",
+      "details": "Taller pear-shaped glass flask almost full of a glowing deep red-orange liquid, small rising embers inside, a copper metal ring around the neck and a cork stopper; level two of three rage potions, clearly stronger than the small one.",
+      "palette": "Palette: faceted glass, glowing crimson and orange liquid with yellow ember sparks, polished copper ring, brown cork."
+    },
+    "rage_3": {
+      "subject": "A large ornate glass potion flask of rage with a golden stopper",
+      "details": "Tall ornate diamond-shaped glass flask full of a blazing molten red-gold liquid with swirling flames inside, a faceted golden stopper and golden filigree bands around the body, a few ember sparks escaping from the top; level three, the most powerful of three rage potions.",
+      "palette": "Palette: faceted glass, blazing molten red, orange and gold liquid, rich gold metal stopper and bands."
+    },
+    "rage_emblem": {
+      "subject": "A mining pickaxe engulfed in fiery rage flames",
+      "details": "A sturdy steel-headed mining pickaxe with a wooden handle, tilted diagonally, its head glowing white-hot and wrapped in bright orange and red flames with a few ember sparks, conveying a burst of power; emblem of the rage mode of a mining game.",
+      "palette": "Palette: glowing orange, red and yellow flames, hot white-yellow core on the steel head, warm brown wooden handle."
+    }
+  }
+}

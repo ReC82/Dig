@@ -5327,3 +5327,52 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .shop-chests-tip { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; font-size: 0.72rem; font-weight: 700;
   color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 #shop-guide-chests { margin-top: 14px; }
+
+/* ── Mode Rage (#166) : jauge fine sous le bloc, fissures incandescentes pendant le maintien, éclat à la destruction ── */
+.rage-bar { width: 260px; max-width: 94%; margin: 4px auto 0; display: flex; flex-direction: column; gap: 3px; }
+.rage-row { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+.rage-gauge { position: relative; flex: 1 1 auto; height: 8px; border-radius: 6px; background: rgba(255,255,255,0.08);
+  overflow: hidden; border: 1px solid rgba(255,140,40,0.28); min-width: 60px; }
+.rage-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit;
+  background: linear-gradient(90deg, #b4320f, #ff7a1a 60%, #ffd166); transition: width 0.25s linear; }
+.rage-gauge.is-full { box-shadow: 0 0 8px rgba(255,122,26,0.55); }
+.rage-gauge.is-active { border-color: rgba(255,90,30,0.75); box-shadow: 0 0 10px rgba(255,90,30,0.6); }
+.rage-label { font-size: 0.72rem; color: #ffb27a; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rage-go { font-size: 0.74rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 1px solid #ff8a3d; cursor: pointer;
+  background: linear-gradient(180deg, #ff7a1a, #c2410c); color: #fff; min-height: 30px; }
+.rage-go:disabled { opacity: 0.6; cursor: default; }
+.rage-pbtn, .rage-info { display: inline-flex; align-items: center; gap: 2px; min-width: 32px; min-height: 30px; padding: 0 6px;
+  border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: var(--text, #eee); cursor: pointer; font-size: 0.75rem; }
+.rage-pbtn.is-off { opacity: 0.55; }
+.rage-potion-ico { width: 22px; height: 22px; object-fit: contain; display: inline-block; line-height: 22px; text-align: center; }
+.rage-pn { font-variant-numeric: tabular-nums; }
+.rage-sub { margin: 0; font-size: 0.7rem; color: var(--muted, #aaa); text-align: center; }
+.rage-help { text-align: left; }
+.rage-pick { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(20,14,10,0.92);
+  border: 1px solid rgba(255,140,40,0.3); }
+.rage-prow { display: flex; align-items: center; gap: 6px; }
+.rage-pname { flex: 1 1 auto; font-size: 0.75rem; }
+.rage-drink { font-size: 0.72rem; padding: 4px 8px; min-height: 30px; border-radius: 999px; border: 1px solid #ff8a3d; background: #7c2d12; color: #fff; cursor: pointer; }
+.rage-drink:disabled { opacity: 0.5; cursor: default; }
+.rage-crack { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23ffb347' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 50 L38 30 L41 14 L33 2'/%3E%3Cpath d='M50 50 L70 40 L84 44 L98 34'/%3E%3Cpath d='M50 50 L58 70 L52 84 L60 98'/%3E%3Cpath d='M50 50 L30 58 L16 54 L2 64'/%3E%3Cpath d='M41 14 L52 8'/%3E%3Cpath d='M70 40 L74 26'/%3E%3Cpath d='M30 58 L24 74'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%; filter: drop-shadow(0 0 3px #ff6a00) drop-shadow(0 0 6px rgba(255,90,0,0.7));
+  transform: scale(calc(0.55 + 0.45 * var(--rage-hold, 0))); transition: opacity 0.12s; }
+#block.rage-holding .rage-crack { opacity: calc(0.25 + 0.75 * var(--rage-hold, 0)); }
+#block.rage-holding { box-shadow: 0 12px 40px rgba(0,0,0,0.65), 0 0 calc(10px + 26px * var(--rage-hold, 0)) rgba(255,100,20,0.75),
+  inset 0 0 calc(18px * var(--rage-hold, 0)) rgba(255,120,30,0.55) !important; }
+#block.rage-burst .rage-crack { animation: rage-burst 0.5s ease-out forwards; }
+@keyframes rage-burst {
+  0% { opacity: 1; transform: scale(1); }
+  40% { opacity: 1; transform: scale(1.35); filter: drop-shadow(0 0 8px #ffd166) drop-shadow(0 0 16px #ff6a00); }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rage-crack { transform: none; transition: none; }
+  #block.rage-burst .rage-crack { animation: none; }
+  .rage-fill { transition: none; }
+}
+.rage-emblem { width: 22px; height: 22px; object-fit: contain; flex: 0 0 auto; }
+.rage-emblem.is-active { animation: rage-emblem-pulse 0.9s ease-in-out infinite; }
+@keyframes rage-emblem-pulse { 0%, 100% { transform: scale(1); filter: none; } 50% { transform: scale(1.12); filter: drop-shadow(0 0 4px #ff7a1a); } }
+@media (prefers-reduced-motion: reduce) { .rage-emblem.is-active { animation: none; } }

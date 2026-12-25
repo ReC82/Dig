@@ -667,6 +667,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     let runeState = null;
     try { runeState = require('./runes').stateFor(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] runes', err.message); }
+    // Mode Rage (#166) : frappes éligibles → jauge (écart borné), paliers de profondeur prouvés → potions, une fois
+    let rageState = null;
+    try { rageState = require('./rage').onSave(req.session.userId, data); }
+    catch (err) { console.error('[POST /api/me/save] rage', err.message); }
     // Actualités (#50) : palier de profondeur validée, seulement si activé et accepté par le joueur
     try { news.onSave(req.session.userId); }
     catch (err) { console.error('[POST /api/me/save] actualités', err.message); }
@@ -713,7 +717,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
       ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
-      ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}),
+      ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}), ...(rageState ? { rage: rageState } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {
     console.error('[POST /api/me/save]', err);
@@ -3159,6 +3163,7 @@ require('./monumentRoutes').register(app, { limit, requireAdmin, actorOf: req =>
 require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./runeRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // runes (#144)
 require('./bombRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // bombes (#146)
+require('./rageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // mode Rage + potions (#166)
 require('./collectionCards').register(app, { limit });   // fiches de collection en cartes (#137) : affichage seul
 require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./creatureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
@@ -3796,6 +3801,8 @@ require('./runes').init();          // runes de transmutation (#144) : tables en
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./runes').applyOwnerDecisions();
 require('./bombs').init();          // bombes spécialisées (#146) : tables en ajout seul, barème provisoire
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./bombs').applyOwnerDecisions();
+require('./rage').init();           // mode Rage + potions (#166) : tables en ajout seul, barème de recette réglable
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./rage').applyOwnerDecisions();
 require('./chestLoot').init();      // consommables rares des coffres (#147) : journal en ajout seul
 // GO du propriétaire du 19/12/2026 (#147) : coffres de la boutique v. consommables + coffre simple < 80 %, UNE fois,
 // seulement si les tables publiées sont toujours la v2 d'origine (un choix fait depuis le panel n'est jamais écrasé)

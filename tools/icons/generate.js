@@ -69,7 +69,8 @@ async function main(argv) {
   const opt = (k, d) => { const i = argv.indexOf(k); return i > 0 ? argv[i + 1] : d; };
   const count = Number(opt('--count', 1));
   const dryRun = argv.includes('--dry-run');
-  const materials = JSON.parse(fs.readFileSync(path.join(__dirname, 'materials.json'), 'utf8')).materials;
+  // --materials <fichier> : fiches hors catalogue de blocs (ex. potions #166), même format que materials.json
+  const materials = JSON.parse(fs.readFileSync(opt('--materials', path.join(__dirname, 'materials.json')), 'utf8')).materials;
   const material = materials[name];
   if (!material) throw new Error(`matériau inconnu : ${name} (voir tools/icons/materials.json)`);
 

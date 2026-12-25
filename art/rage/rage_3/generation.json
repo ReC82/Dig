@@ -1,0 +1,100 @@
+{
+ "at": "2026-12-25T00:33:57.822Z",
+ "material": "rage_3",
+ "candidate": "rage_3-20261225-003327-a",
+ "ok": true,
+ "model": "gpt-image-2.5-sunburst",
+ "endpoint": "https://api.openai.com/v1/images/edits",
+ "params": {
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "A large ornate glass potion flask of rage with a golden stopper, premium stylized 3D low-poly game resource icon. Tall ornate diamond-shaped glass flask full of a blazing molten red-gold liquid with swirling flames inside, a faceted golden stopper and golden filigree bands around the body, a few ember sparks escaping from the top; level three, the most powerful of three rage potions. Palette: faceted glass, blazing molten red, orange and gold liquid, rich gold metal stopper and bands. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "size": "1024x1024",
+  "quality": "high",
+  "n": 1,
+  "background": "transparent",
+  "output_format": "png",
+  "reference": "pierre.png"
+ },
+ "prompt_sha256": "35eaf31c414dcfb1430f1b3e7eaee6b5c59f771ef72689734bacc59f82aba8ad",
+ "cost_usd": 0.0819,
+ "cost_basis": "usage API × tarifs configurés (estimation)",
+ "duration_ms": 30626,
+ "raw_sha256": "aa2da0981e2de3e9ab3ee62dda11ef18aead14afbb9021328a379d27faa7210d",
+ "prompt": "A large ornate glass potion flask of rage with a golden stopper, premium stylized 3D low-poly game resource icon. Tall ornate diamond-shaped glass flask full of a blazing molten red-gold liquid with swirling flames inside, a faceted golden stopper and golden filigree bands around the body, a few ember sparks escaping from the top; level three, the most powerful of three rage potions. Palette: faceted glass, blazing molten red, orange and gold liquid, rich gold metal stopper and bands. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+ "prompt_source": "prompt-master.md",
+ "prompt_master_version": "v1.0",
+ "revised_prompt": null,
+ "reference": "art/icons/v1/reference/pierre.png",
+ "processing": {
+  "source": {
+   "file": "rage_3-brut.png",
+   "width": 1024,
+   "height": 1024,
+   "channels": 4,
+   "stats": {
+    "transparentRatio": 0.6557931900024414,
+    "partialRatio": 0.3442068099975586,
+    "cornersTransparent": true,
+    "bbox": {
+     "left": 181,
+     "top": 27,
+     "right": 832,
+     "bottom": 984,
+     "width": 652,
+     "height": 958
+    }
+   },
+   "ok": true,
+   "problems": []
+  },
+  "margins": {
+   "left": 0.2421875,
+   "top": 0.1201171875,
+   "right": 0.2412109375,
+   "bottom": 0.1201171875,
+   "coverage": 0.759765625
+  },
+  "legibility": {
+   "objectMeanRgb": [
+    196,
+    96,
+    42
+   ],
+   "highlightRatio": 0.392,
+   "contrast": {
+    "bloc pierre (#4b5563)": 1.82,
+    "bloc pierre (#374151)": 2.48,
+    "page (#111827)": 4.26
+   }
+  },
+  "verify": {
+   "png": {
+    "width": 1024,
+    "height": 1024,
+    "channels": 4,
+    "hasAlpha": true,
+    "bytes": 787343,
+    "sha256": "818340a00d3bf5364661f3fde32319b394aafea40ecd727a5b0f9e6f0686fb24"
+   },
+   "webp256": {
+    "width": 256,
+    "height": 256,
+    "channels": 4,
+    "hasAlpha": true,
+    "bytes": 14184,
+    "sha256": "3cded4aeefd087704db3472c6a66af650b4d5ba336ce3d4f40f926e6fc64f6e6"
+   },
+   "webp128": {
+    "width": 128,
+    "height": 128,
+    "channels": 4,
+    "hasAlpha": true,
+    "bytes": 5232,
+    "sha256": "7fd3a63d1fc7aab405505edc870ccacd36723d3381d359f212dd218472214c9b"
+   }
+  }
+ },
+ "processing_error": null,
+ "tool": "tools/icons/generate.js",
+ "library": "v1"
+}

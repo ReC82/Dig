@@ -142,6 +142,16 @@ const FEATURES = {
     ownEntry: true,
     description: 'Collection : toucher un objet (semaine, souvenir du mois, archives) ouvre une carte à collectionner (cadre de rareté, n°, histoire, effets exacts, exemplaires). Affichage seul. Off = ancienne fiche ; invités : ancienne fiche.',
   },
+  // #166 : mode Rage manuel + potions (GO de développement / recette du propriétaire du 24/12/2026). Exception à la règle du
+  // bac à sable (comme souvenir_trades) : en private/pilot, la Rage est RÉELLE pour les comptes listés seulement (recette
+  // propriétaire demandée sur son vrai compte, potions rétroactives prouvées) ; public = tous les inscrits après GO barème.
+  rage: {
+    label: 'Mode Rage manuel et potions Rage I/II/III',
+    ticket: 166,
+    items: 'none',
+    ownEntry: true,
+    description: 'Écran Dig : jauge de Rage (frappes manuelles à pleine charge), « Activer la rage » (30 s), maintien de 3 s sur le bloc = bloc détruit (coffres compris, récompenses normales). Potions Rage I/II/III (paliers 100/250/500 m, rétroactifs). Réglages ⛏ Rage du panel. Privé/pilote : RÉEL pour les comptes listés seulement.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

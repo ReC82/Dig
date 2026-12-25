@@ -95,6 +95,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
     - 🧱 Matériaux (`#consumables/materials`)
     - 🔮 Runes (`#consumables/runes`)
     - 💣 Bombes (`#consumables/bombs`)
+    - 🔥 Rage & potions (`#consumables/rage`)
   - 👑 Pass VIP (`#vip`) — #130 : architecture seulement (aucun paiement, aucun avantage branché) ; droits VIP temporaires cumulables sans renouvellement automatique, attribution manuelle (TEST en privé/pilote via l'avant-première « vip_pass », réelle en public avec GO), révocation, récompense VIP du parrainage OFF (activation = GO + note + avant-première publique, seuil de blocs manuels, 5 filleuls à vie), aperçu rétroactif sans écriture, catalogue d'étude des avantages, journal en ajout seul
 - **🏆 Compétition**
   - 📊 Saison en cours (`#season-overview`)

@@ -615,6 +615,7 @@ const ADM_NAV = [
       { id: 'materials', label: '🧱 Matériaux',  keywords: 'revente vente achat stock commun plafond quotidien barème prix' },
       { id: 'runes',     label: '🔮 Runes',      keywords: 'runes transmutation courbe coefficient exposant blocs par rune rareté' },
       { id: 'bombs',     label: '💣 Bombes',     keywords: 'bombes explosion compatibilités prix suspension' },
+      { id: 'rage',      label: '🔥 Rage & potions', keywords: 'rage jauge maintien potions paliers profondeur rétroactif classement vip' },
     ] },
   { id: 'economy',         group: 'economy',     order: 10, icon: '💰', label: 'Économie',                 keywords: 'gemmes barèmes',                                load: () => { loadEconomy(); loadGemLedger(); loadEconomyRules(); loadGemShop(); loadFragmentPack(); },
     subs: [
@@ -659,6 +660,7 @@ function loadConsumablesAdmin() {
   if (typeof materialSaleAdminLoad === 'function') materialSaleAdminLoad();
   if (typeof runesAdminLoad === 'function') runesAdminLoad();
   if (typeof bombsAdminLoad === 'function') bombsAdminLoad();
+  if (typeof rageAdminLoad === 'function') rageAdminLoad();
 }
 const ADM_NAV_DEFAULT = 'seasons';   // rubrique affichée sans fragment d'URL (inchangée)
 
