@@ -47,8 +47,8 @@ const DigCreatures = (() => {
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf de recette pour tester l\'incubateur : place-le dans ton incubateur du village.',
       x_title: '🧭 Exploration', x_test: '🧪 Recette', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
       x_depart: '🎒 Départ…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
-      x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l}', x_got_test: 'Butin de recette : {l} (non crédité)', x_nothing: 'rien cette fois',
-      x_test_loot: '🧪 Butin de recette (non crédité) : {l}', x_rules: 'Règles',
+      x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l} — ajouté à ton inventaire', x_got_test: 'Butin de recette : {l} (non crédité)', x_nothing: 'rien cette fois',
+      x_test_loot: '🧪 Cumul de tes recettes (non crédité) : {l}', x_test_legacy: '🗄️ Anciennes recettes, ressources de mine retirées (non créditées) : {l}', x_old: 'ancien', x_last_test: 'Dernier butin de recette (non crédité) : {l}', x_rules: 'Règles',
       x_rules_txt: 'Une exploration dure {d} et coûte ⚡{c} de stamina. La stamina revient à la maison (+{r} par heure) ; ton absence ne coûte rien. Une seule exploration à la fois. Le butin (ressources hors mine seulement) est tiré au départ et récupéré au retour, une seule fois.',
       x_test_txt: 'Recette : le butin est inscrit à part et n\'entre jamais dans ton inventaire.', x_last: 'Dernier butin : {l}',
       e_tired: 'Ton {DIGLING} est trop fatigué : laisse-le se reposer.', e_already_away: 'Ton {DIGLING} est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
@@ -120,8 +120,8 @@ const DigCreatures = (() => {
       disc_title_test: 'Experimental egg received', disc_story_test: 'A test egg to try the incubator: place it in your village incubator.',
       x_title: '🧭 Exploration', x_test: '🧪 Test run', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
       x_depart: '🎒 Setting off…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
-      x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l}', x_got_test: 'Test loot: {l} (not credited)', x_nothing: 'nothing this time',
-      x_test_loot: '🧪 Test loot (not credited): {l}', x_rules: 'Rules',
+      x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l} — added to your inventory', x_got_test: 'Test loot: {l} (not credited)', x_nothing: 'nothing this time',
+      x_test_loot: '🧪 All your test runs (not credited): {l}', x_test_legacy: '🗄️ Older test runs, mine resources removed (not credited): {l}', x_old: 'old', x_last_test: 'Last test loot (not credited): {l}', x_rules: 'Rules',
       x_rules_txt: 'An exploration lasts {d} and costs ⚡{c} stamina. Stamina comes back at home (+{r} per hour); being away costs you nothing. One exploration at a time. The loot (off-mine resources only) is drawn at departure and collected on return, only once.',
       x_test_txt: 'Test run: the loot is recorded separately and never enters your inventory.', x_last: 'Last loot: {l}',
       e_tired: 'Your {DIGLING} is too tired: let it rest.', e_already_away: 'Your {DIGLING} is already exploring.', e_not_back: 'Not back yet.',
@@ -190,8 +190,8 @@ const DigCreatures = (() => {
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een testei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
       x_title: '🧭 Verkenning', x_test: '🧪 Testronde', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
       x_depart: '🎒 Vertrek…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
-      x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l}', x_got_test: 'Testbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
-      x_test_loot: '🧪 Testbuit (niet bijgeschreven): {l}', x_rules: 'Regels',
+      x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l} — in je inventaris', x_got_test: 'Testbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
+      x_test_loot: '🧪 Totaal van je testrondes (niet bijgeschreven): {l}', x_test_legacy: '🗄️ Oudere testrondes, mijngrondstoffen verwijderd (niet bijgeschreven): {l}', x_old: 'oud', x_last_test: 'Laatste testbuit (niet bijgeschreven): {l}', x_rules: 'Regels',
       x_rules_txt: 'Een verkenning duurt {d} en kost ⚡{c} uithouding. Uithouding komt thuis terug (+{r} per uur); je afwezigheid kost niets. Eén verkenning tegelijk. De buit (alleen grondstoffen van buiten de mijn) wordt bij vertrek getrokken en bij terugkeer opgehaald, maar één keer.',
       x_test_txt: 'Testronde: de buit wordt apart genoteerd en komt nooit in je inventaris.', x_last: 'Laatste buit: {l}',
       e_tired: 'Je {DIGLING} is te moe: laat hem rusten.', e_already_away: 'Je {DIGLING} is al op verkenning.', e_not_back: 'Nog niet terug.',
@@ -260,8 +260,8 @@ const DigCreatures = (() => {
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
       x_title: '🧭 Exploración', x_test: '🧪 Prueba', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
       x_depart: '🎒 Saliendo…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
-      x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l}', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
-      x_test_loot: '🧪 Botín de prueba (no acreditado): {l}', x_rules: 'Reglas',
+      x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l} — añadido a tu inventario', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
+      x_test_loot: '🧪 Total de tus pruebas (no acreditado): {l}', x_test_legacy: '🗄️ Pruebas antiguas, recursos de mina retirados (no acreditados): {l}', x_old: 'antiguo', x_last_test: 'Último botín de prueba (no acreditado): {l}', x_rules: 'Reglas',
       x_rules_txt: 'Una exploración dura {d} y cuesta ⚡{c} de energía. La energía vuelve en casa (+{r} por hora); tu ausencia no cuesta nada. Una sola exploración a la vez. El botín (solo recursos de fuera de la mina) se sortea al salir y se recoge al volver, una sola vez.',
       x_test_txt: 'Prueba: el botín se anota aparte y nunca entra en tu inventario.', x_last: 'Último botín: {l}',
       e_tired: 'Tu {DIGLING} está demasiado cansado: déjalo descansar.', e_already_away: 'Tu {DIGLING} ya está explorando.', e_not_back: 'Aún no ha vuelto.',
@@ -593,9 +593,16 @@ const DigCreatures = (() => {
     const it = ((data && data.exploreItems) || {})[id];
     return loc(it && it.names) || id;
   }
-  function _items(loot) {
-    const it = (data && data.exploreItems) || {};
-    const parts = Object.entries(loot || {}).filter(([, q]) => q > 0).map(([id, q]) => `${(it[id] && it[id].icon) || '•'} ${_iname(id)} ×${num(q)}`);
+  /** Icône d'un objet rapporté : serveur (bois, givre), sinon catalogue des blocs (anciennes ressources de mine de recette). */
+  function _iicon(id) {
+    const it = ((data && data.exploreItems) || {})[id];
+    if (it && it.icon) return it.icon;
+    try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t && t.icon) return t.icon; } catch (_) {}
+    return '•';
+  }
+  function _items(loot, old = []) {
+    // #158 : une ancienne ressource de mine (butin de recette d'avant le 25/12) est marquée « ancien »
+    const parts = Object.entries(loot || {}).filter(([, q]) => q > 0).map(([id, q]) => `${_iicon(id)} ${_iname(id)} ×${num(q)}${old.includes(id) ? ` (${tr('x_old')})` : ''}`);
     return parts.length ? parts.join(' · ') : tr('x_nothing');
   }
   function _range(r) {
@@ -621,6 +628,8 @@ const DigCreatures = (() => {
       const res = r.data.result || {};
       flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid };
       try { if (typeof showAchievement === 'function') showAchievement('🎒', flash.text, 'success', { key: `explore:${res.exploration}` }); } catch (_) {}
+      // #158 : butin réel crédité → l'onglet Inventaire relit son stock (sinon il resterait celui d'avant la récupération)
+      if (res.credited) try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {}
     }
     _redraw();
   }
@@ -702,9 +711,11 @@ const DigCreatures = (() => {
         t.appendChild(th);
         const info = el('div', 'crx-info');
         info.appendChild(el('strong', null, `${z.icon ? z.icon + ' ' : ''}${loc(z.names)}`));
-        const lootLine = el('span', 'crx-loot', z.rewards.map(_range).join(' · '));
-        const rimg = gv && z.rewards[0] && ((data && data.exploreItems) || {})[z.rewards[0].item];
-        if (rimg && rimg.image) { const im = document.createElement('img'); im.className = 'crx-res-img'; im.src = rimg.image; im.alt = ''; im.onerror = () => im.remove(); lootLine.prepend(im); }
+        // Visuel IA de la ressource (bois #158, givre #168) à la place de son emoji (pas de doublon image + emoji)
+        const rimg = z.rewards[0] && ((data && data.exploreItems) || {})[z.rewards[0].item];
+        const withImg = !!(rimg && rimg.image);
+        const lootLine = el('span', 'crx-loot', z.rewards.map((r, i) => (withImg && i === 0 ? _range(r).replace(/^\S+\s/, '') : _range(r))).join(' · '));
+        if (withImg) { const im = document.createElement('img'); im.className = 'crx-res-img'; im.src = rimg.image; im.alt = ''; im.onerror = () => im.remove(); lootLine.prepend(im); }
         info.appendChild(lootLine);
         t.appendChild(info);
         const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost })); b.type = 'button';
@@ -714,9 +725,12 @@ const DigCreatures = (() => {
         list.appendChild(t);
       }
       box.appendChild(list);
-      if (x.last && x.last.loot && !(flash && flash.x === c.uuid)) box.appendChild(el('p', 'cr-line muted', tr('x_last', { l: _items(x.last.loot) })));
     }
+    // #158 (recette du 25/12) : « dernier butin » (même pendant une nouvelle sortie) distinct du « cumul » des recettes ;
+    // les anciennes ressources de mine sont sur une ligne à part, marquées comme retirées (journal et registre inchangés).
+    if (x.last && x.last.loot && !(flash && flash.x === c.uuid)) box.appendChild(el('p', 'cr-line muted crx-last', tr(x.mode === 'test' ? 'x_last_test' : 'x_last', { l: _items(x.last.loot, x.last.legacy || []) })));
     if (x.testLoot && Object.keys(x.testLoot).length) box.appendChild(el('p', 'cr-line muted crx-testloot', tr('x_test_loot', { l: _items(x.testLoot) })));
+    if (x.testLootLegacy && Object.keys(x.testLootLegacy).length) box.appendChild(el('p', 'cr-line muted crx-testlegacy', tr('x_test_legacy', { l: _items(x.testLootLegacy) })));
     const det = el('details', 'cri-rules');
     det.appendChild(el('summary', null, `ⓘ ${tr('x_rules')}`));
     det.appendChild(el('p', 'cri-muted', tr(gv ? 'x_rules_givre' : 'x_rules_txt', { d: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost, r: x.rules.staminaRegenPerHour, m: num(x.daily ? x.daily.max : 0) })));

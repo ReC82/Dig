@@ -4060,7 +4060,7 @@
       <!-- #158 : exploration des créatures — recette du propriétaire (créature de recette), OFF jusqu'à la confirmation de l'éclosion -->
       <div id="cre-explore" class="cre-box" style="border:1px dashed #6fb3c9;border-radius:10px;padding:10px;margin:8px 0">
         <h4 style="margin-top:0">🧭 Exploration des créatures (#158) — recette</h4>
-        <details class="mb-fold adm-help"><summary>ⓘ Règles de la recette</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Seule la <strong>créature de recette</strong> (Opalisse éclose, compte de recette) peut partir. Ouvrir = « GO » + note, <strong>après ta confirmation de l'éclosion</strong>. Le butin de recette est inscrit dans un registre à part : <strong>jamais crédité dans l'inventaire réel</strong> (aucun effet économique). Matériaux seulement (bois, pierre, charbon…) : ni pièces, ni rang, ni œufs. Exploration publique : non branchée (décision séparée après la recette).</p></div></details>
+        <details class="mb-fold adm-help"><summary>ⓘ Règles de la recette</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Seule la <strong>créature de recette</strong> (Opalisse éclose, compte de recette) peut partir. Ouvrir = « GO » + note, <strong>après ta confirmation de l'éclosion</strong>. Le butin de recette est inscrit dans un registre à part : <strong>jamais crédité dans l'inventaire réel</strong> (aucun effet économique). Matériaux seulement (bois, pierre, charbon…) : ni pièces, ni rang, ni œufs. Expéditions publiques (GO du 25/12 : 2 h) : toute créature éclose hors recette et hors Niviko, butin réel crédité une fois dans l'inventaire.</p></div></details>
         <p id="cre-x-state" class="contest-banner"></p>
         <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
           <label><input type="checkbox" id="cre-x-on"> Exploration de recette ouverte</label>
@@ -4071,14 +4071,15 @@
           <label>Récupération / h<br><input type="number" id="cre-x-regen" min="1" max="10000" style="width:5em"></label>
           <button type="button" class="btn btn-primary" id="cre-x-save">Enregistrer</button>
         </div>
-        <details class="mb-fold"><summary>Zones et récompenses (JSON) · barème normal proposé (inactif)</summary>
+        <details class="mb-fold"><summary>Zones et récompenses (JSON) · barème public</summary>
           <p class="muted" style="font-size:0.8rem">Récompenses par exploration : <code>{ "item": "bois", "min": 3, "max": 6 }</code> (0 ≤ min ≤ max ≤ 50 ; ressources <b>hors mine</b> seulement, ex. <code>bois</code> — pierre, charbon, minerais et tout matériau du minage sont refusés, décision du 25/12). Tirées au départ, figées. Statut <code>active</code> ou <code>hidden</code>.</p>
           <textarea id="cre-x-zones" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea>
           <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:6px">
-            <label>Normal : durée (min)<br><input type="number" id="cre-x-ndur" min="5" max="10080" style="width:6em"></label>
-            <label>Normal : coût<br><input type="number" id="cre-x-ncost" min="0" max="1000" style="width:5em"></label>
-            <label>Normal : récupération / h<br><input type="number" id="cre-x-nregen" min="1" max="10000" style="width:5em"></label>
-            <button type="button" class="btn" id="cre-x-save-zones">Enregistrer zones + barème normal</button>
+            <label><input type="checkbox" id="cre-x-pub-on"> Expéditions publiques ouvertes (GO + note ci-dessus à l'ouverture ; décocher = arrêt d'urgence)</label>
+            <label>Public : durée (min)<br><input type="number" id="cre-x-ndur" min="5" max="10080" style="width:6em"></label>
+            <label>Public : coût<br><input type="number" id="cre-x-ncost" min="0" max="1000" style="width:5em"></label>
+            <label>Public : récupération / h<br><input type="number" id="cre-x-nregen" min="1" max="10000" style="width:5em"></label>
+            <button type="button" class="btn" id="cre-x-save-zones">Enregistrer zones + barème public</button>
           </div>
         </details>
         <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">

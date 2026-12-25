@@ -1,0 +1,24 @@
+{
+  "key": "2026-12-25-diglings-expeditions",
+  "ticket": 158,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🧭",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/zones/v1/lisiere-320.webp",
+  "replacesSoon": "exploration-creatures",
+  "titles": {
+    "fr": "🧭 Tes Diglings partent en expédition",
+    "en": "🧭 Your Diglings go on expeditions",
+    "nl": "🧭 Je Diglings gaan op expeditie",
+    "es": "🧭 Tus Diglings salen de expedición"
+  },
+  "summaries": {
+    "fr": "Envoie un Digling éclos à la Lisière des bois pendant 2 h : il revient avec du bois, rangé dans ton inventaire. Il se repose ensuite à la maison avant de repartir, et ton absence ne lui coûte rien.",
+    "en": "Send a hatched Digling to the Woodland edge for 2 h: it comes back with wood, stored in your inventory. It then rests at home before heading out again, and being away costs you nothing.",
+    "nl": "Stuur een uitgekomen Digling 2 uur naar de Bosrand: hij komt terug met hout, dat in je inventaris belandt. Daarna rust hij thuis uit voor hij weer vertrekt, en je afwezigheid kost niets.",
+    "es": "Envía a un Digling nacido al Linde del bosque durante 2 h: vuelve con madera, guardada en tu inventario. Después descansa en casa antes de volver a salir, y tu ausencia no le cuesta nada."
+  }
+}
