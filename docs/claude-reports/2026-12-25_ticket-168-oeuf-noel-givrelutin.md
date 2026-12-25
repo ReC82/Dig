@@ -438,3 +438,111 @@ Tous ces barèmes sont réglables au panel : 🏡 Village → catalogue pour le 
 - La décision n° 1 ci-dessus.
 
 **Classement** : après lancement (événement de Noël).
+
+## Mise à jour du 25/12/2026 (soir) — faux « Trop de tentatives » et caresse fantôme corrigés
+
+**Ticket** : [#168](https://github.com/ReC82/Dig/issues/168). **État réel** : **déployé en production (SHA `cc9b5a2`, 25/12 23:01 Bruxelles) — en attente de recette**. Branche `feature/168-givrelutin-noel` (commit `d380c5c`), develop `cc9b5a2`.
+
+**Pourquoi** : ta recette mobile du 25/12 à 14:47–14:48 ([commentaire](https://github.com/ReC82/Dig/issues/168#issuecomment-8067950329)). Validé par toi et non redemandé : la construction (attente et instantanée), le coût, les 2 h, le fonctionnement général, puis la fin d'incubation (17:08) et l'éclosion réelle de Niviko (17:19). Deux bugs restaient à corriger.
+
+### 1. « Action impossible : Trop de tentatives. Réessayez dans 21 s. » à la construction
+- **Preuve (journal nginx, 25/12, heure de Bruxelles)** :
+  - entre 14:47:08 et 14:47:30, ton appareil a envoyé 10 actions Diglings : 1 placement d'œuf, 6 « +1 charbon » et 3 caresses, toutes acceptées ;
+  - à 14:47:47, `POST /api/village/build` a reçu une réponse **429** ;
+  - à 14:48:41, la même construction a réussi (200).
+  - Le compteur d'une minute avait démarré à 14:47:08 et se vidait à 14:48:08, soit exactement les « 21 s » affichées.
+- **Cause** : toutes les actions du village et des Diglings partageaient le compteur anti-abus de la **boutique** (`shop` : 10 actions par minute et par compte, avec les bombes, runes, achats de matériaux…). La construction était la 11e action de la minute.
+  - Ni la prévisualisation ni un double clic ne sont en cause : la prévisualisation de placement est calculée sur l'appareil, sans appel serveur, et le bouton Confirmer est déjà verrouillé pendant l'envoi.
+  - La racine est commune au Village (#136), donc elle est corrigée ici.
+- **Correction** :
+  - compteurs séparés : `village` (30 actions par minute et par compte : terrain, extension, construction, déplacement, amélioration, forge) et `creatures` (60 par minute : placer, charbon, caresse, éclosion, expédition) ;
+  - la boutique garde son compteur de 10 par minute, inchangé ;
+  - une vraie rafale reste refusée (429 avec délai), et chaque action reste transactionnelle et idempotente (clé de requête), donc jamais de double débit ni de double placement ;
+  - plafonds réglables par variables d'environnement (`RATE_VILLAGE_MAX`, `RATE_CREATURES_MAX`).
+- **Message** : si une vraie rafale survient, le joueur voit « Trop d'actions d'affilée : réessaie dans N s. » (traduit FR/EN/NL/ES) au lieu du texte brut du serveur. Dans le village, la fenêtre de confirmation reste ouverte, avec la même clé de requête : il suffit de retoucher Confirmer.
+
+### 2. « Tu caresses l'œuf… il frémit doucement. 💛 » dans un incubateur vide
+- **Cause** : un problème d'affichage uniquement. Le message d'une action était gardé en mémoire dans le module des Diglings, sans savoir de quel incubateur il venait. Ta caresse de 14:47:30 dans ton incubateur ordinaire s'est donc réaffichée à l'ouverture de l'Incubateur événementiel, tout juste construit et vide.
+  - Côté serveur, rien d'incorrect : aucun soin n'a été enregistré sur un incubateur vide.
+- **Correction** :
+  - le message est lié à l'ouverture de l'incubateur d'où part l'action, et à l'œuf concerné ;
+  - il est effacé à chaque ouverture d'incubateur ;
+  - il n'est plus recopié dans l'onglet Inventaire.
+  - Un incubateur vide n'affiche donc jamais de message de soin, seulement le bouton de placement normal. Une vraie caresse affiche toujours son message et l'animation des cœurs.
+- **Ton cycle** : rien n'est modifié côté serveur. Aucune migration, aucune remise à zéro, aucun débit, aucune éclosion automatique. Niviko et tes incubateurs restent tels quels.
+
+### Fichiers
+- `server/rateLimits.js` : limiteurs `village` et `creatures`.
+- `server/villageRoutes.js`, `server/creatureRoutes.js` : utilisent leur limiteur.
+- `public/js/creatures.js` : message limité à son incubateur, message 429 traduit.
+- `public/js/village.js` : message 429 traduit, confirmation conservée.
+- `server/content/changelog/2026-12-25-incubateur-sans-faux-blocage.json` : entrée joueur `fix`.
+- Tests : `test/incubator-incidents-168.test.js`, `test/e2e/incubator-incidents-168.e2e.js`.
+
+### Tests
+- `test/incubator-incidents-168.test.js` (4 tests) :
+  - côté serveur : la scène de 14:47 (10 actions Diglings puis construction) ne donne plus de 429 ; la boutique est toujours limitée à 10 par minute ; une rafale reste refusée au-delà de 60 actions Diglings et de 30 actions village, avec `Retry-After` ;
+  - côté client : pas de message dans un incubateur vide, ni à la réouverture, ni dans l'Inventaire ; une vraie caresse reste visible avec les cœurs ; le message 429 est traduit ;
+  - **le test client échoue sur l'ancien code** (« incubateur vide : aucun message de caresse fantôme »), ce qui confirme qu'il reproduit bien l'incident.
+- **E2E Chromium** `incubator-incidents-168` : **45/45** en FR/EN/NL/ES, mobile 390 et captures 320/390/1280, sans erreur JavaScript. Le parcours enchaîne : placement, 4 × charbon, 5 caresses, achat d'extension juste après (200, sans 429), incubateur ordinaire vide sans message hérité, retour sans message rejoué, Inventaire sans message, un seul œuf en incubation.
+- **Validation** (`node scripts/validate.js`, HOME isolé) :
+  - profil **CRITIQUE**, car `server/rateLimits.js` et `server/creatureRoutes.js` sont des fichiers communs ;
+  - **263/263 fichiers, 1972/1972 tests verts, 13 min 31 s**, sur l'arbre `fe48ee8011ae` ;
+  - preuve réutilisée sans rien relancer pour develop `cc9b5a2` et pour la release, car l'arbre est identique.
+
+### Recette UX
+- U1 à U12 tenus : écran inchangé, sauf qu'un message erroné disparaît. Pas de débordement à 320 px. Le message 429 est court et traduit.
+- U13 : sans objet, aucun nouvel élément de jeu.
+- U14 : le retour réel de la caresse (message et cœurs) est conservé.
+- Captures revues : caresse à 320, incubateur ordinaire vide à 390.
+
+### Changelog, Bientôt, drapeaux, API IA
+- Changelog joueur : `2026-12-25-incubateur-sans-faux-blocage` (`kind: fix`, mineur, inscrits, lien village).
+- Bientôt : aucune annonce à ajouter ni à livrer. C'est une correction ; l'incubateur événementiel est déjà annoncé.
+- Drapeaux : aucun changé, donc `beta-flags-audit` n'est pas concerné.
+- API IA : aucun appel IA.
+
+### Choix techniques faits seul
+- **30 actions village et 60 actions Diglings par minute et par compte** :
+  - une visite normale compte au plus une quinzaine d'actions (charbon touche par touche, caresses, placement, construction), et la marge reste large ;
+  - des scripts en rafale restent freinés ;
+  - les compteurs sont séparés de la boutique pour qu'une activité ne bloque plus l'autre.
+
+### Test à faire par le propriétaire
+1. Dans un incubateur occupé, toucher plusieurs fois « +1 🔥 » puis « Caresser », revenir au village et construire ou acheter une extension tout de suite : **aucun « Trop de tentatives »**.
+2. Caresser l'œuf d'un incubateur, puis ouvrir un **autre** incubateur vide : **aucun message de caresse**, seulement la liste des œufs ou « Aucun œuf à incuber ».
+3. Reste de la recette : **expédition hivernale de Niviko** et sa récompense.
+
+### Décisions demandées
+- La question n° 1 de la section précédente (accessibilité, extension à 50 000 pièces) reste ouverte. Conformément à ton retour (« pas d'arbitrage de prix/extension dans ce retour »), je n'ai rien changé.
+
+### Déploiement
+- **SHA déployé** : `cc9b5a2`, par avance rapide de `main` (`f3d5757..cc9b5a2`), avec `scripts/deploy.sh` de la release.
+- **Sauvegarde vérifiée** : `~/backups/dig/dig-20261225-230138-pre-deploy-cc9b5a2.sqlite`. Pas de `npm ci` (lock inchangé).
+- **Copie de la base de production avant déploiement** : démarrage de la release sur la copie (`/health` ok, `/api/version` `1.0.0+cc9b5a2`). Les empreintes (lignes et hachage de toutes les colonnes) de `users`, `user_saves`, `season_rankings`, `seasons`, `leagues` et `player_click_tracking` sont **identiques**. Aucune migration. Copie supprimée.
+- **Après déploiement** :
+  - dig.lodygames.com et dig.lodylands.com répondent 200, `/api/version` = `1.0.0+cc9b5a2` ;
+  - journal sans erreur ;
+  - `quick_check` ok ;
+  - empreintes de production identiques à la sauvegarde pré-déploiement ;
+  - nouveau `creatures.js` servi.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep f3d5757` puis `sudo systemctl restart dig`. Code seul, aucune donnée concernée.
+- **Classement** : après lancement (événement de Noël). Le correctif du limiteur profite aussi à tout le Village (#136).
+
+### Tests locaux, GitHub Actions et version servie
+- **Tests locaux** : CRITIQUE **1972/1972 verts**, 263/263 fichiers, 13 min 31 s, HOME isolé, arbre `fe48ee8011ae`. E2E Chromium `incubator-incidents-168` **45/45**.
+- **GitHub Actions** :
+  - `main` `cc9b5a2` : **success** ([run 51854412920](https://github.com/ReC82/Dig/actions/runs/51854412920)), suite complète sur le même arbre.
+  - `develop` `cc9b5a2` : **failure** ([run 51854091130](https://github.com/ReC82/Dig/actions/runs/51854091130)). Part 2/4 : `test/gem-ledger.test.js` › « HTTP : routes admin protégées, désactivé par défaut, observation sans modifier la sauvegarde, mode « fait foi » ». `POST /api/me/save` a renvoyé **401** au lieu de 200, juste après une inscription réussie : la session n'a pas été retrouvée.
+  - Ce chemin (inscription, session, sauvegarde, registre de gemmes) n'est pas touché par ce ticket. Le même test est vert sur `main` (même SHA, même arbre) et en local.
+  - Je le classe comme **échec intermittent préexistant hors ticket** : probablement une lecture de session sur le runner lent, non démontrée.
+  - Je ne l'ai pas relancé jusqu'au vert, conformément à la règle #190. **Signalé** : un suivi est proposé ci-dessous.
+- **Version servie** : `/api/version` = `1.0.0+cc9b5a2` sur dig.lodygames.com et dig.lodylands.com.
+
+### Restant à réaliser
+- Recette de l'**expédition hivernale de Niviko** et de sa récompense par le propriétaire.
+- Décision n° 1 (accessibilité, extension à 50 000 pièces) : différée par le propriétaire.
+- **Suivi proposé (hors ticket)** : fiabiliser `test/gem-ledger.test.js` (401 intermittent sur `/api/me/save` juste après l'inscription, vu une fois en CI le 25/12).
+
+### Nettoyage de fin de ticket (#138)
+Voir le bilan dans le commentaire GitHub et le statut du superviseur : `end-ticket 168 --apply` est exécuté après l'intégration de ce rapport.
