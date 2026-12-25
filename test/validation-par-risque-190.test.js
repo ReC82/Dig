@@ -157,3 +157,14 @@ t('lance un « serveur » qui ne s arrête pas', async () => {
   await new Promise((r) => runner.on('exit', r));
   assert.ok(await waitDead(pid), 'orphelin arrêté après SIGTERM du lanceur');
 });
+
+test('#190 release sans changement propre vs develop : le diff utile est celui avec la production (jamais « 0 test » à tort)', () => {
+  const git = (a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  let main = '';
+  try { main = git(['rev-parse', 'origin/main']); } catch { return; }
+  const clean = git(['status', '--porcelain']) === '';
+  if (!clean || git(['rev-parse', 'HEAD']) === main) return; // copie en cours d'édition ou identique à la production
+  const p = planMod.plan({ base: 'HEAD' });
+  assert.ok(p.reasons.some((r) => /origin\/main/.test(r)), JSON.stringify(p.reasons));
+  assert.ok(p.changed.length > 0, 'diff avec la production pris en compte');
+});
