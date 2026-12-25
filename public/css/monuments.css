@@ -140,3 +140,6 @@
 #inventory-panel .mon-tabs { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 #inventory-panel .mon-tabs::-webkit-scrollbar { display: none; }
 #inventory-panel .mon-tabs .mon-tab { flex: 1 0 auto; white-space: nowrap; min-height: 36px; padding: 4px 10px; border-radius: 999px; }
+
+/* #167 : œuf mystère de l'atelier devant « Objets spéciaux » (repli 🥚) */
+.mon-tab .ui-lead .ui-ico { width: 1.35em; height: 1.35em; vertical-align: -0.3em; }

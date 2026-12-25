@@ -3864,6 +3864,8 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') 
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importLore();
 // Illustrations IA préparées hors ligne (art/events, #165) : rangées dans la FICHE des objets sans image, jamais publiées ici
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importPreparedImages();
+// Pictogrammes d'interface préparés hors ligne (art/ui-icons, #167) : rangés dans l'atelier, appliqués une fois s'ils n'ont jamais été choisis
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_UI_ICONS !== '0') iconStudio.importPreparedUiIcons();
 // Décisions écrites du propriétaire (planification de novembre et Noël 2026), une seule fois, mêmes contrôles que « Planifier »
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_EVENT_DECISIONS !== '0') monthlyEvents.applyOwnerDecisions();
 // Souvenirs PROPOSÉS préparés (server/content/event-proposals) : jamais publiés ni tirés, après les décisions (#56-K)

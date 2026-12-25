@@ -1,0 +1,98 @@
+/**
+ * Rattrapage graphique #167 — pictogrammes d'interface préparés hors ligne (art/ui-icons) :
+ * - provenance : chaque image du lot existe, empreinte = sha, cible du registre, WebP 256 transparent ;
+ * - import au démarrage : rangée dans l'atelier (générée + validée, coût journalisé), appliquée UNE fois,
+ *   servie par GET /api/ui-icons (uiIconMap) ; second démarrage sans effet ;
+ * - un choix du panel (image ou retour à l'emoji) n'est jamais écrasé ; empreinte modifiée → ignorée ;
+ * - jeu : raccordement village (nav), runes (icône ronde), objets spéciaux (onglet de l'inventaire), repli emoji.
+ * Aucun appel IA. Lancer : npm test
+ */
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const { makeTmpDir } = require('./helpers/tmp-dir');
+
+const ROOT = path.join(__dirname, '..');
+const ART = path.join(ROOT, 'art', 'ui-icons');
+const LOT = ['village', 'runes', 'objets_speciaux'];
+const dir = makeTmpDir('dig-ui-prepared-167-');
+process.env.DB_FILE = path.join(dir, 'unit.sqlite');
+
+const db = require('../server/db');
+db.initDb();
+const studio = require('../server/iconStudio');
+studio.init();
+const { UI_TARGETS } = require('../server/uiIcons');
+const conn = () => db.getDb();
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const prov = JSON.parse(fs.readFileSync(path.join(ART, 'provenance.json'), 'utf8'));
+
+test('provenance du lot 1 : fichiers présents, empreintes exactes, cibles du registre, coûts journalisés', async () => {
+  const sharp = require('sharp');
+  assert.strictEqual(prov.ticket, 167);
+  for (const id of LOT) {
+    const a = prov.assets[id];
+    assert.ok(a, `image préparée : ${id}`);
+    assert.strictEqual(a.target, `ui:${id}`);
+    const u = UI_TARGETS.find(x => x.id === id);
+    assert.ok(u && u.deployable, `cible déployable du registre : ${id}`);
+    const bytes = fs.readFileSync(path.join(ART, a.file));
+    assert.strictEqual(crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16), a.sha);
+    const m = await sharp(bytes).metadata();
+    assert.deepStrictEqual([m.format, m.width, m.height, m.hasAlpha], ['webp', 256, 256, true]);
+    assert.ok(bytes.length < 40000, `image web légère : ${id}`);
+    assert.ok(prov.calls.some(c => c.target === a.target && c.sha === a.sha && c.cost_usd > 0), `coût journalisé : ${id}`);
+  }
+});
+
+test('import : rangé et appliqué une seule fois, servi au jeu ; second démarrage sans effet', () => {
+  // Choix du panel déjà fait pour les runes (retour à l'emoji) : ne doit jamais être écrasé
+  conn().prepare("INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES ('ui:runes', 'reverted_to_emoji', NULL, NULL)").run();
+  const r = studio.importPreparedUiIcons();
+  assert.strictEqual(r.stored, 3);
+  assert.deepStrictEqual(r.applied.sort(), ['objets_speciaux', 'village']);
+  const icons = studio.uiIconMap().icons;
+  assert.strictEqual(icons.village, `/media/icons/${prov.assets.village.sha}.webp`);
+  assert.strictEqual(icons.objets_speciaux, `/media/icons/${prov.assets.objets_speciaux.sha}.webp`);
+  assert.strictEqual(icons.runes, undefined, 'retour à l\'emoji du panel respecté');
+  for (const id of LOT) {
+    const acts = conn().prepare('SELECT action FROM icon_studio_events WHERE target = ? AND asset_sha = ? ORDER BY id').all(`ui:${id}`, prov.assets[id].sha).map(e => e.action);
+    assert.deepStrictEqual(acts.slice(0, 2), ['generated', 'validated']);
+    assert.ok(studio.getImage(prov.assets[id].sha), `image servie : ${id}`);
+  }
+  const calls = conn().prepare("SELECT COUNT(*) n FROM icon_studio_calls WHERE target IN ('ui:village','ui:runes','ui:objets_speciaux')").get().n;
+  assert.ok(calls >= 3);
+  // Panel : le propriétaire ramène le village à l'emoji → le redémarrage suivant ne le réapplique pas
+  conn().prepare("INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES ('ui:village', 'reverted_to_emoji', NULL, NULL)").run();
+  const again = studio.importPreparedUiIcons();
+  assert.deepStrictEqual(again, { stored: 0, applied: [] });
+  assert.strictEqual(conn().prepare("SELECT COUNT(*) n FROM icon_studio_calls WHERE target IN ('ui:village','ui:runes','ui:objets_speciaux')").get().n, calls, 'coûts non dupliqués');
+});
+
+test('empreinte modifiée ou cible inconnue : ignorée', () => {
+  const alt = makeTmpDir('dig-ui-prepared-167-alt-');
+  fs.writeFileSync(path.join(alt, 'x.webp'), Buffer.from('pas une image'));
+  fs.writeFileSync(path.join(alt, 'provenance.json'), JSON.stringify({ ticket: 167, assets: {
+    saison: { target: 'ui:saison', sha: '0123456789abcdef', file: 'x.webp' },
+    inconnu: { target: 'ui:inconnu', sha: crypto.createHash('sha256').update(Buffer.from('pas une image')).digest('hex').slice(0, 16), file: 'x.webp' },
+    logo: { target: 'ui:logo', sha: crypto.createHash('sha256').update(Buffer.from('pas une image')).digest('hex').slice(0, 16), file: 'x.webp' },
+  } }));
+  assert.deepStrictEqual(studio.importPreparedUiIcons(alt), { stored: 0, applied: [] });
+  assert.deepStrictEqual(studio.importPreparedUiIcons(path.join(alt, 'absent')), { stored: 0, applied: [] });
+});
+
+test('jeu : village, runes et objets spéciaux raccordés, emoji d\'origine en repli', () => {
+  const html = read('public/index.html');
+  assert.match(html, /data-view="village"[\s\S]{0,200}<span class="nav-icon" data-ui-icon="village">🏡<\/span>/);
+  const runes = read('public/js/runes.js');
+  assert.match(runes, /el\('span', 'rune-quick-ico', '🔮'\)[\s\S]{0,120}uiIcon = 'runes'/);
+  assert.match(runes, /UiIcons\.decorate\(qBtn\)/);
+  const mon = read('public/js/monuments.js');
+  assert.match(mon, /k === 'egg'\) b\.dataset\.uiLead = 'objets_speciaux'/);
+  assert.match(mon, /UiIcons\.decorate\(nav\)/);
+  assert.match(read('server/index.js'), /iconStudio\.importPreparedUiIcons\(\)/);
+});

@@ -449,6 +449,7 @@ const DigRunes = (() => {
     if (!qBtn.querySelector('.rune-quick-ico')) {
       qBtn.textContent = '';
       const ico = el('span', 'rune-quick-ico', '🔮'); ico.setAttribute('aria-hidden', 'true');
+      ico.dataset.uiIcon = 'runes';   // image de l'atelier (#167), repli 🔮
       const n = el('span', 'rune-quick-n', ''); n.setAttribute('aria-hidden', 'true');
       qBtn.append(ico, n);
     }
@@ -474,6 +475,7 @@ const DigRunes = (() => {
     qBtn.title = label;
     p.n.hidden = st === 'off';
     p.n.textContent = st === 'active' ? num(predicted()) : num(total);
+    if (typeof UiIcons !== 'undefined') UiIcons.decorate(qBtn);   // sans effet si l'image est déjà en place
     if (qOpen) _drawQuick();
   }
   /** Toucher de l'icône : Boutique (grisée) ou sélecteur (état serveur rechargé d'abord : autre appareil, autre onglet). */
