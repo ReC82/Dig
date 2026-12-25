@@ -597,3 +597,77 @@ Aucune décision utilisateur nécessaire. (Facultatif plus tard : niveaux 3+ de 
 ### 16.11 Reste à faire
 
 Recette du propriétaire. Suites possibles (non lancées) : branches de Forge supplémentaires, onglet Fonte, niveaux 3+ de la maison.
+
+## 17. 25/12/2026 — « Mes Diglings » depuis la maison du village (GO du propriétaire du 25/12 13:54)
+
+**Ticket** : #136 — [P1] Mon village — https://github.com/ReC82/Dig/issues/136 (commentaire 8068000646).
+**État réel** : **Déployé en production (SHA `b31e68a`) — en attente de recette.** Actif pour tous les inscrits qui ont une maison (aucun drapeau, aucun réglage modifié).
+
+### 17.1 Résultat
+
+- **Fiche de la Maison principale** : nouvelle section **« 🦎 Mes Diglings »** entre « En bref » et « Amélioration ». Une seule tuile compacte : portraits illustrés existants (4 au plus, superposés), « 2 Diglings », états comptés (« 1 butin prêt · 1 en expédition · 1 prêt(s) à partir »). La tuile brille doucement quand un butin attend (désactivé avec `prefers-reduced-motion`).
+- **Aucun Digling** : pas de bouton vide, une phrase courte : premier œuf garanti au plus tard au 150ᵉ bloc cassé à la main puis incubateur (ou « fais éclore ton œuf » si un œuf est déjà possédé).
+- **Tuile → liste personnelle** (pas le bestiaire) : une ligne par Digling avec portrait, nom, état (✅ Prêt à partir · 🧭 En expédition · 29 min · 🎒 Butin prêt · 💤 Repos · 2 h 10 · 🌙 Sorties du jour faites · Au repos si aucune expédition n'est ouverte pour lui) et barre de stamina. Les comptes à rebours avancent à la seconde ; au retour ou à la fin du repos, une relecture du serveur.
+- **Ligne → fiche** : la carte existante du Digling (stamina, stats, compétences) avec **le même bloc d'expédition** que l'inventaire (zones illustrées, « Partir », trajet animé, « Récupérer le butin », règles derrière ⓘ). Expéditions hivernales de Niviko (#168) et recette Opalisse (#158) apparaissent seulement quand le serveur les ouvre déjà pour ce Digling.
+- **Retours** : un seul bouton en haut. « ← Diglings » (fiche → liste), puis « ← Maison » (liste → fiche de la maison), puis « ← Village » (carte, caméra et zoom conservés). Échap pareil. Jamais de passage par Collection ou Inventaire.
+- **Inventaire** : accès historique « Collection → Inventaire → Diglings » inchangé (joueurs sans maison).
+
+### 17.2 Fichiers
+
+- `public/js/creatures.js` : `mineState` (état affiché), `mineSummary` (résumé de la tuile), `mountMine` (liste ou fiche montée dans un conteneur, minuterie unique), `creatureName` ; textes FR/EN/NL/ES (`vm_*`, `s_*`).
+- `public/js/village.js` : section de la maison, sous-vue `_crSub` (liste / fiche) dans l'écran du bâtiment, barre du haut et Échap ; libellé `scr_back_house` 4 langues.
+- `public/css/village.css`, `public/css/creatures.css` : tuile et liste compactes.
+- `test/village-diglings-136.test.js` (4 tests), `test/e2e/village-diglings-136.e2e.js` (21 contrôles), mise à jour des e2e `village-screens-136` (nouvelle section ; fenêtre d'accueil des duels masquée) et `explore-158` (onglet renommé « Diglings »).
+- `server/content/changelog/2026-12-25-maison-mes-diglings.json` (feature, minor, `link: village`, inscrits, vignette maison existante).
+
+**Aucun changement serveur** : aucune route, aucun droit, aucun schéma. Départ et récupération passent par `/api/creatures/explore` et `/explore/claim`, avec les mêmes clés d'idempotence que l'inventaire. Stamina, limites journalières, zones et butin restent décidés par le serveur.
+
+### 17.3 SHA et procédure de test
+
+Branche `feature/136-mon-village` (`1df1c22`), **develop `b31e68a`** (merge). `npm test` ; e2e : en-tête de `test/e2e/village-diglings-136.e2e.js`.
+
+### 17.4 Vérifications
+
+- `npm test` **1936/1936** dans le worktree puis sur le SHA exact `b31e68a` (release) **sans clé IA** (HOME temporaire).
+- Chromium réel, base de test : **21/21** pour `village-diglings-136` (aucun Digling ; deux Diglings dont un avec expédition et un sans ; liste, fiche, double clic « Partir » = 1 départ ; retours fiche → liste → maison → carte avec caméra identique ; fermeture/reconnexion → « 1 butin prêt » ; double clic « Récupérer » = 1 butin ; accès par l'inventaire ; EN/NL/ES ; aucune erreur JS). Captures 320 / 390 / 1280 relues.
+- Régression : `village-screens-136` **48/48**. `explore-158` **15/16** : le contrôle « avant le GO : aucun bloc d'exploration » est périmé, parce que la décision du 24/12 ouvre la recette d'exploration au démarrage. L'écart existait déjà et n'a pas de lien avec ce lot.
+- GitHub Actions develop `b31e68a` ✅ https://github.com/ReC82/Dig/actions/runs/51811167081.
+- Copie de la production (port 3122) : santé + `1.0.0+b31e68a`, empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`, `player_click_tracking`, `creatures`, `creature_explorations`, `village_buildings`, `inventory_stock` identiques avant/après démarrage.
+- `check-player-changelog.js` : 94 entrées valides. `beta-flags-audit.js` : aucun drapeau changé (inventaire identique avant/après : 21 lignes, 1 restreinte documentée).
+
+### 17.5 Déploiement
+
+`b31e68a` déployé le 25/12 17:19 (Bruxelles). Sauvegarde vérifiée `~/backups/dig/dig-20261225-171939-pre-deploy-b31e68a.sqlite`. Les deux domaines répondent 200 + `1.0.0+b31e68a`. Journal sans erreur, `quick_check` ok. Empreintes après déploiement : seulement la progression de parties en cours (sauvegardes, classement, inventaire) et une créature de plus (éclosion d'un joueur), aucune perte. Retour arrière : `git -C /home/ubuntu/Dig reset --keep facae3d` puis redémarrage (client seulement, aucune donnée concernée).
+
+### 17.6 Recette UX
+
+Critères tenus : section visible au premier défilement de la fiche maison en 390 et 320, une seule tuile sans menu en plus, textes courts, aide derrière ⓘ dans la fiche, portraits IA déjà existants (U13 : aucun nouveau visuel nécessaire), animation discrète du butin prêt et trajet d'expédition déjà animé (U14), un seul bouton retour, 4 langues.
+Limites : en 320 px, le titre de la barre du haut est masqué par les compteurs de monnaie (comportement existant de tous les écrans du village). La liste n'a pas de tri.
+
+### 17.7 Test fonctionnel à faire par le propriétaire
+
+1. Village → toucher la Maison : section « 🦎 Mes Diglings » avec tes Diglings éclos (Niviko si éclos, Digling de recette), nombre et état.
+2. Toucher la tuile → liste ; toucher Niviko → fiche avec « ❄️ Expédition hivernale » → « Partir » sur une destination.
+3. « ← Diglings » : « En expédition · … » ; « ← Maison » : « 1 en expédition » ; « ← Village » : carte au même zoom et au même endroit.
+4. Au retour de Niviko (fermer puis rouvrir le jeu au besoin) : la tuile indique « 1 butin prêt » → fiche → « Récupérer le butin » ; la ressource est dans l'inventaire, une seule fois.
+5. Collection → Inventaire → Diglings fonctionne toujours.
+
+Classement : **Après lancement** (confort d'accès).
+
+### 17.8 Choix faits seul
+
+- Placement entre « En bref » et « Amélioration » : visible sans long défilement, la fiche maison reste intacte (amélioration, déplacement, niveaux).
+- Liste puis fiche (et non toutes les cartes dépliées) : lisible en portrait même avec plusieurs Diglings.
+- Pas de point rouge « nouveau » (#164) : ce n'est pas une nouvelle zone, juste un raccourci vers un écran existant. L'annonce passe par le changelog.
+- Onglet Bientôt : aucune annonce existante pour ce raccourci, rien à archiver ; aucune nouvelle annonce (livré actif).
+- Enclos et logement des Diglings (#161, concept suspendu) : non commencés, comme demandé.
+
+### 17.9 Décisions demandées au propriétaire
+
+Aucune décision utilisateur nécessaire.
+
+### 17.10 Reste à faire
+
+Recette du propriétaire. Possible plus tard (non lancé) : tri de la liste (butin prêt en premier), mise à jour du contrôle périmé de l'e2e `explore-158`.
+
+**API IA** : aucun appel IA.
