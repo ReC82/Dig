@@ -105,6 +105,11 @@ const DEFAULT_SETTINGS = {
   // #163 — compatibilité des incubateurs (id du catalogue du village → types acceptés ; '*' = universel). L'incubateur actuel
   // reste UNIVERSEL ; des incubateurs spécialisés pourront être ajoutés au catalogue du village plus tard (aucun imposé).
   compat: { incubateur: ['*'] },
+  // #168 — cadeau de Noël 2026 : UN œuf de l'édition `editionId` par compte INSCRIT (clé d'émission `<key>:<id>`), déclenché
+  // par le serveur sur une activité authentifiée (connexion, reprise, sauvegarde) dans la fenêtre [startsAt, endsAt[ (instants
+  // UTC ; défaut = 25/12/2026 00:00 → 01/01/2027 00:00 Europe/Brussels, UTC+1 en hiver). `enabled` = interrupteur d'urgence du
+  // panel : OFF n'attribue plus rien et ne retire JAMAIS un œuf déjà donné. Activé une fois par la décision #168.
+  holiday: { enabled: false, editionId: 'noel_2026', key: 'holiday2026', startsAt: '2026-12-24T23:00:00.000Z', endsAt: '2026-12-31T23:00:00.000Z' },
 };
 const AUDIENCES = ['registered', 'preview'];
 
@@ -136,6 +141,19 @@ const LITHOR_TALENTS = {
       'Once hatched, Lithor helps you split stone: +1 damage per manual hit on this material.',
       'Eenmaal uitgekomen helpt Lithor je steen te splijten: +1 schade per handmatige slag op dit materiaal.',
       'Una vez nacido, Lithor te ayuda a partir la piedra: +1 de daño por golpe manual en este material.') },
+};
+
+/**
+ * #168 — talent EXCLUSIF du Givrelutin (descriptif ; le moteur est creatureExplore.js, périmètre « givre ») : expéditions
+ * hivernales courtes vers deux destinations, une ressource exclusive rapportée par sortie réussie, quota journalier.
+ */
+const GIVRELUTIN_TALENTS = {
+  exploration: { id: 'expedition_hivernale', active: true, scope: 'givre',
+    names: N('Expédition hivernale', 'Winter expedition', 'Winterexpeditie', 'Expedición invernal'),
+    descriptions: N('Seul le Givrelutin sait trouver la Glace antique et les Éclats d\'étoile de Noël : envoie-le en courte expédition, 2 fois par jour.',
+      'Only Frostkin can find Ancient ice and Christmas star shards: send it on a short expedition, twice a day.',
+      'Alleen Givrelutin vindt Oeroud ijs en Kerstster-scherven: stuur hem op een korte expeditie, 2 keer per dag.',
+      'Solo Escarchín sabe encontrar Hielo antiguo y Esquirlas de estrella de Navidad: envíalo de expedición corta, 2 veces al día.') },
 };
 
 /**
@@ -266,6 +284,32 @@ const DEFAULT_SPECIES = [
     },
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'fleurie', weight: 5, names: N('Fleurie', 'Blossoming', 'Bloeiend', 'Florida') }],
     incubation: { durationHours: 48, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 } },
+  // #168 (GO du propriétaire du 25/12/2026, nom et design proposés) — Digling EXCLUSIF de Noël 2026, type Cristal : un petit
+  // lutin des neiges né dans une géode de givre. Offert en ŒUF (incubation obligatoire) aux inscrits connectés du 25/12 au
+  // 31/12/2026 (Bruxelles). Stats équilibrées d'une épique, sans aucun effet de combat ni de classement. Son talent unique
+  // (expéditions hivernales courtes) est porté par creatureExplore.js (périmètre « givre » distinct de la recette #158).
+  { id: 'givrelutin', rarity: 'epique', icon: '❄️', color: '#d94a4a', status: 'active', typeId: 'cristal',
+    names: N('Givrelutin', 'Frostkin', 'Givrelutin', 'Escarchín'),
+    descriptions: N('Petit lutin des neiges né dans une géode de givre la nuit de Noël. Ses grelots dorés tintent dès qu\'il flaire un trésor gelé.',
+      'A little snow sprite born in a frost geode on Christmas night. Its golden bells jingle as soon as it sniffs out a frozen treasure.',
+      'Een klein sneeuwelfje, op kerstnacht geboren in een geode van rijp. Zijn gouden belletjes rinkelen zodra hij een bevroren schat ruikt.',
+      'Un pequeño duende de las nieves nacido en una geoda de escarcha la noche de Navidad. Sus cascabeles dorados tintinean en cuanto huele un tesoro helado.'),
+    briefs: {
+      creature: { subject: 'A small original snow sprite creature named Frostkin, standing on two short legs',
+        details: 'Round fluffy snow-white body with tiny sparkling ice crystals in its fur, a small pointed crest of translucent festive red and fir-green ice crystals on top of its head like a little hood, a tiny golden bell on a red ribbon around its neck, big bright icy-blue eyes, rosy cheeks, two small round paws, cheerful and adorable festive look; an original creature, not resembling any existing franchise character.',
+        palette: 'Palette: snow white, festive red, fir green, touches of warm gold, pale icy blue crystals.' },
+      egg: { subject: 'A decorated Christmas egg of the same snow sprite creature, standing upright',
+        details: 'Oval egg with a frosted snow-white shell sparkling with frost, wrapped by a festive red ribbon band with a small fir-green bow, tiny golden star and snowflake motifs painted on the shell, a few translucent icy blue crystals growing on top like frost; same snow, ice and festive materials as the reference creature, but only the egg is visible.',
+        palette: 'Palette: frosted snow white shell, festive red ribbon, fir green bow, warm gold stars, pale icy blue frost crystals.' },
+    },
+    stats: { hp: 100, atk: 10, def: 12, shield: 10, speed: 14 }, variancePct: 10, staminaMax: 100,
+    skills: {
+      active: [{ id: 'souffle_givre', names: N('Souffle de givre', 'Frost breath', 'Rijpadem', 'Aliento de escarcha'), cost: 15, cooldownS: 20 }],
+      passive: [{ id: 'flair_hivernal', names: N('Flair hivernal', 'Winter sense', 'Wintergevoel', 'Olfato invernal') }],
+    },
+    variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'etoilee', weight: 5, names: N('Étoilée', 'Starry', 'Sterrig', 'Estrellada') }],
+    incubation: { durationHours: 48, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 },
+    talents: GIVRELUTIN_TALENTS },
 ];
 
 /**
@@ -293,6 +337,11 @@ const DEFAULT_EDITIONS = [
   { id: 'premiers_pas', speciesId: 'mousselin', cap: 1_000_000, status: 'draft', minDepth: 0, open: true,
     names: N('Premiers pas', 'First steps', 'Eerste stappen', 'Primeros pasos'),
     channels: { starter: 1_000_000 } },
+  // #168 — Édition Noël 2026 : édition OUVERTE (aucune limite de population, numérotation propre), canal « event » seulement ;
+  // ne touche aucune autre édition. Jamais redistribuée automatiquement à Noël 2027 (fenêtre et clé propres à 2026).
+  { id: 'noel_2026', speciesId: 'givrelutin', cap: 1_000_000, status: 'draft', minDepth: 0, open: true,
+    names: N('Édition Noël 2026', 'Christmas 2026 edition', 'Kersteditie 2026', 'Edición Navidad 2026'),
+    channels: { event: 1_000_000 } },
 ];
 
 const OWNER_DECISIONS = [
@@ -312,6 +361,7 @@ const OWNER_DECISIONS = [
   // l'œuf de recette : incubation PUBLIQUE ouverte (drapeau `creatures` → public, tous les inscrits, incubateur du village et
   // charbon de l'inventaire réels), paramètres normaux de chaque espèce. Appliquée une fois, seulement si le drapeau est OFF
   // par décision (jamais après un OFF manuel du panel). Exploration, combats et reproduction publics : NON ouverts.
+  { id: 'issue168-holiday-egg-2026-12-25', kind: 'holiday168' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
 ];
@@ -377,6 +427,21 @@ const STARTER_163 = {
   speciesId: 'mousselin', editionId: 'premiers_pas',
   visuals: { dir: 'art/creatures/mousselin', creature: { target: 'creature:mousselin', sha: '8bdab4a562d29c63', file: 'creature-8bdab4a562d29c63.webp' },
     egg: { target: 'creature:mousselin/oeuf', sha: 'aa153d3bf339de6c', file: 'oeuf-aa153d3bf339de6c.webp' } },
+};
+
+/**
+ * #168 — GO du propriétaire du 25/12/2026 (ticket #168 + rectificatif 10:03 « il faut l'incubation ») : œuf EXCLUSIF de Noël
+ * (Givrelutin, édition Noël 2026, canal « event ») offert UNE fois à chaque compte inscrit actif du 25/12 00:00 au 01/01/2027
+ * 00:00 (Bruxelles) ; incubation obligatoire (incubateur universel #157) ; visuels IA (#154) versionnés dans
+ * art/creatures/givrelutin/. Appliquée une fois : fiche publiée et édition activée depuis le brouillon seulement, cadeau
+ * activé seulement s'il ne l'a jamais été (un OFF du panel n'est jamais rejoué), puis réconciliation rétroactive prouvée.
+ */
+const HOLIDAY_168 = {
+  id: 'issue168-holiday-egg-2026-12-25',
+  note: 'GO du propriétaire du 25/12/2026 (#168) : œuf exclusif Givrelutin offert une fois par compte inscrit actif du 25/12 au 31/12/2026 (Bruxelles), incubation obligatoire',
+  speciesId: 'givrelutin', editionId: 'noel_2026',
+  visuals: { dir: 'art/creatures/givrelutin', creature: { target: 'creature:givrelutin', sha: 'edba2ebba5479b83', file: 'creature-edba2ebba5479b83.webp' },
+    egg: { target: 'creature:givrelutin/oeuf', sha: '5f6208d3d005ab9b', file: 'oeuf-5f6208d3d005ab9b.webp' } },
 };
 
 /** Compte autorisé à recevoir l'œuf expérimental (#157 : « compte lody, vérifier identité ») : ID ET pseudo vérifiés. */
@@ -672,6 +737,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
+    if (d.kind === 'holiday168') {
+      try { const r = applyHoliday168(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     if (d.kind === 'legendary153') {
       try { const r = applyLegendary153(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
@@ -923,6 +993,38 @@ function applyStarter163(d = { id: STARTER_163.id }, cfg = STARTER_163) {
   });
 }
 
+/** Applique UNE fois la décision #168 (voir HOLIDAY_168) ; la réconciliation rétroactive suit (hors transaction de la décision). */
+function applyHoliday168(d = { id: HOLIDAY_168.id }, cfg = HOLIDAY_168) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`;
+    const before = settings();
+    const done = {};
+    if (!_species(cfg.speciesId)) throw new CreatureError(500, `espèce ${cfg.speciesId} absente`, 'bad_species');
+    done.visuals = cfg.visuals.creature.file ? _importFoundingVisuals({ id: d.id, speciesId: cfg.speciesId, visuals: cfg.visuals }) : null;
+    const sp = _species(cfg.speciesId);
+    if (sp.catalogStatus !== 'published') {
+      const provisional = !sp.image || !sp.eggImage;
+      publishSpecies(sp.id, { go: 'GO', note: cfg.note, provisionalVisuals: provisional }, { actor });
+      done.species = provisional ? 'publiée (visuels provisoires)' : 'publiée (visuels définitifs)';
+    } else done.species = 'déjà publiée';
+    const e = _edition(cfg.editionId);
+    if (e?.status === 'draft') { saveEdition(e.id, { status: 'active', go: 'GO', note: cfg.note }, { actor }); done.edition = 'active'; }
+    else done.edition = `inchangée (${e?.status ?? 'absente'})`;
+    const touched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'settings' AND details LIKE '%\"holiday.%' LIMIT 1").get();
+    if (!before.holiday.enabled && !touched && _edition(cfg.editionId)?.status === 'active') {
+      updateSettings({ holiday: { enabled: true, editionId: cfg.editionId }, note: cfg.note }, { actor });
+      done.holiday = { enabled: true, startsAt: settings().holiday.startsAt, endsAt: settings().holiday.endsAt };
+    } else done.holiday = `inchangé (enabled=${before.holiday.enabled}${touched ? ', réglé dans le panel' : ''})`;
+    _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_holiday168', JSON.stringify({ holiday: before.holiday }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
 // ── Réglages, espèces, éditions ─────────────────────────────────────────────────
 
 const NAMING_LANGS = ['fr', 'en', 'nl', 'es'];
@@ -949,6 +1051,7 @@ function settings() {
     starter: { ...DEFAULT_SETTINGS.starter, ...(d.starter ?? {}) },
     compat: { ...DEFAULT_SETTINGS.compat, ...(d.compat && typeof d.compat === 'object' ? d.compat : {}) },
     naming: _naming(d.naming),
+    holiday: { ...DEFAULT_SETTINGS.holiday, ...(d.holiday && typeof d.holiday === 'object' ? d.holiday : {}) },
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
 }
@@ -960,7 +1063,7 @@ function settings() {
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
   const next = { drop: { ...before.drop }, incubation: { ...before.incubation }, building: { ...before.building }, test: { ...before.test }, referral: { ...before.referral },
-    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming) };
+    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday } };
   const num = (obj, k, src, min, max, { int = true } = {}) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -1068,6 +1171,30 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     }
     if (drp.enabled !== undefined) next.drop.enabled = drp.enabled === true;
   }
+  // #168 — cadeau de Noël : interrupteur d'urgence, fenêtre (instants ISO), édition (canal « event » obligatoire). La clé
+  // d'émission n'est pas réglable : une fenêtre déplacée ne redonne jamais un second œuf au même compte.
+  const hol = grp(input.holiday, 'Cadeau de Noël');
+  if (hol) {
+    for (const k of ['startsAt', 'endsAt']) {
+      if (hol[k] === undefined) continue;
+      const ms = Date.parse(String(hol[k]));
+      if (!Number.isFinite(ms)) throw new CreatureError(400, `Cadeau de Noël : ${k} doit être une date ISO.`, 'bad_setting');
+      next.holiday[k] = new Date(ms).toISOString();
+    }
+    if (!(Date.parse(next.holiday.endsAt) > Date.parse(next.holiday.startsAt))) throw new CreatureError(400, 'Cadeau de Noël : la fin doit suivre le début.', 'bad_setting');
+    if (Date.parse(next.holiday.endsAt) - Date.parse(next.holiday.startsAt) > 31 * 24 * HOUR) throw new CreatureError(400, 'Cadeau de Noël : fenêtre de 31 jours au plus.', 'bad_setting');
+    if (hol.editionId !== undefined) {
+      const e = _edition(hol.editionId);
+      if (!e) throw new CreatureError(400, 'Édition inconnue.', 'bad_edition');
+      next.holiday.editionId = e.id;
+    }
+    if (hol.enabled !== undefined) next.holiday.enabled = hol.enabled === true;
+    if (next.holiday.enabled && !before.holiday.enabled) {
+      const e = _edition(next.holiday.editionId);
+      if (!e || e.status !== 'active') throw new CreatureError(409, 'Cadeau de Noël : l\'édition doit être « active ».', 'edition_not_active');
+      if (!(e.channels.event?.quota > 0)) throw new CreatureError(409, 'Cadeau de Noël : quota « event » nul dans cette édition.', 'no_quota');
+    }
+  }
   if (input.naming !== undefined) {   // #163 : nom collectif des créatures (Digling / Diglings), 4 langues
     const nm = input.naming;
     if (!nm || typeof nm !== 'object') throw new CreatureError(400, 'Nom collectif : réglages invalides.', 'bad_setting');
@@ -1095,7 +1222,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.drop.epoch = (Number(before.drop.epoch) || 0) + 1;   // nouvelle activation : curseurs repartent de zéro (aucun rétro-drop)
   }
   const changes = {};
-  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming']) for (const k of Object.keys(next[g])) {
+  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday']) for (const k of Object.keys(next[g])) {
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (Object.keys(changes).length) {
@@ -1804,6 +1931,108 @@ function starterProgress(userId) {
   return { live: !!s.enabled, found: !!egg, blocks: cur && cur.epoch === s.epoch ? Math.min(cur.blocks, s.guaranteeBlocks) : 0, guarantee: s.guaranteeBlocks, eggImage };
 }
 
+// ── #168 : cadeau de Noël 2026 (œuf exclusif, une fois par compte inscrit) ─────────
+
+const _holidayKey = (userId, s = settings().holiday) => `${s.key}:${userId}`;
+/** Instant dans la fenêtre [startsAt, endsAt[ (instants UTC ; Bruxelles 25/12 00:00 → 01/01 00:00 par défaut). */
+function holidayInWindow(nowMs, s = settings().holiday) {
+  return nowMs >= Date.parse(s.startsAt) && nowMs < Date.parse(s.endsAt);
+}
+const _holidayDone = new Set();   // comptes déjà servis (cache mémoire : évite une lecture par requête ; la base fait foi)
+function _holidayEgg(userId, s = settings().holiday) {
+  const r = conn().prepare("SELECT uuid FROM creature_eggs WHERE scope = 'real' AND mint_key = ?").get(_holidayKey(userId, s));
+  return r ? _egg(r.uuid) : null;
+}
+
+/**
+ * Attribue l'œuf de Noël à un compte INSCRIT sur une activité authentifiée (connexion, reprise de session, sauvegarde) pendant
+ * la fenêtre. Atomique et idempotent : clé d'émission `<key>:<id>` (index unique, même transaction que le compteur du canal) —
+ * plusieurs appareils, actualisations ou redémarrages ne donnent jamais un second œuf. Aucun invité (pas de compte), aucun
+ * prérequis (maison, profondeur, incubateur). `trigger` et `evidence` sont journalisés dans la provenance.
+ * @returns {{ uuid, editionId, serial, holiday: true }|null}
+ */
+function processHoliday(userId, { nowMs = Date.now(), trigger = 'activity', evidence = null } = {}) {
+  const uid = Number(userId);
+  if (!Number.isSafeInteger(uid) || uid <= 0 || _holidayDone.has(uid)) return null;
+  const s = settings().holiday;
+  if (!s.enabled) return null;
+  const evMs = evidence?.at ? Date.parse(evidence.at) : nowMs;   // rétroactif : l'activité prouvée doit être DANS la fenêtre
+  if (!holidayInWindow(evMs, s)) return null;
+  if (!_registered(uid)) return null;
+  const e0 = _edition(s.editionId);
+  if (!e0 || e0.status !== 'active') return null;
+  if (_holidayEgg(uid, s)) { _holidayDone.add(uid); return null; }
+  const egg = mintEgg({ scope: 'real', userId: uid, editionId: e0.id, channel: 'event', mintKey: _holidayKey(uid, s),
+    provenance: { source: 'holiday', key: s.key, trigger, ...(evidence ? { evidence } : {}), window: { startsAt: s.startsAt, endsAt: s.endsAt }, at: new Date(nowMs).toISOString() } });
+  if (!egg) return null;                                   // édition fermée ou quota épuisé (jamais attendu : édition ouverte)
+  _holidayDone.add(uid);
+  if (egg.duplicate) return null;
+  try { _audit('holiday_egg', { userId: uid, uuid: egg.uuid, serial: egg.serial, trigger, ...(evidence ? { evidence } : {}) }, 'cadeau #168'); } catch (_) { /* journal facultatif */ }
+  return { uuid: egg.uuid, editionId: egg.editionId, serial: egg.serial, cap: null, holiday: true };
+}
+
+/**
+ * Réconciliation RÉTROACTIVE (#168 : « récompenser aussi les joueurs déjà connectés depuis le 25 avant la mise en production si
+ * une trace serveur fiable prouve leur activité pendant la fenêtre »). Traces retenues, toutes écrites par le serveur pour une
+ * session authentifiée : dernière sauvegarde cloud (`user_saves.saved_at`), journal du joueur (`user_events`), récompense de
+ * connexion quotidienne (`daily_login_claims`, jour de Bruxelles). Aucune trace = aucun œuf (jamais « tous les comptes »).
+ * Idempotente (même clé d'émission) ; appelée au démarrage. Rend { checked, granted, already, evidence }.
+ */
+function reconcileHoliday({ nowMs = Date.now() } = {}) {
+  const s = settings().holiday;
+  const out = { checked: 0, granted: 0, already: 0, skipped: 0 };
+  if (!s.enabled) return { ...out, reason: 'off' };
+  const from = new Date(Date.parse(s.startsAt)).toISOString().replace('T', ' ').slice(0, 19);
+  const toMs = Math.min(nowMs, Date.parse(s.endsAt));
+  const to = new Date(toMs).toISOString().replace('T', ' ').slice(0, 19);
+  const ev = new Map();
+  const add = (uid, at, src) => { if (uid != null && at && !ev.has(uid)) ev.set(uid, { source: src, at }); };
+  const iso = t => `${String(t).replace(' ', 'T')}${/Z$|[+-]\d\d:\d\d$/.test(String(t)) ? '' : 'Z'}`;
+  const q = (sql, src, ...a) => { try { for (const r of conn().prepare(sql).all(...a)) add(r.uid, iso(r.at), src); } catch (_) { /* table absente */ } };
+  q('SELECT user_id uid, saved_at at FROM user_saves WHERE saved_at >= ? AND saved_at < ?', 'user_saves.saved_at', from, to);
+  q('SELECT user_id uid, MIN(created_at) at FROM user_events WHERE created_at >= ? AND created_at < ? GROUP BY user_id', 'user_events', from, to);
+  // Jour de connexion (Bruxelles) : midi du jour réclamé, borné à la fenêtre (jour entier compris dans [25/12, 31/12])
+  try {
+    const d0 = _brusselsDay(Date.parse(s.startsAt)), d1 = _brusselsDay(Math.max(Date.parse(s.startsAt), toMs - 1));
+    for (const r of conn().prepare('SELECT user_id uid, MIN(claim_date) day FROM daily_login_claims WHERE claim_date >= ? AND claim_date <= ? GROUP BY user_id').all(d0, d1)) {
+      add(r.uid, new Date(Math.min(Math.max(Date.parse(`${r.day}T11:00:00Z`), Date.parse(s.startsAt)), toMs - 1)).toISOString(), 'daily_login_claims');
+    }
+  } catch (_) { /* table absente */ }
+  for (const [uid, evidence] of ev) {
+    out.checked++;
+    if (_holidayEgg(uid, s)) { out.already++; continue; }
+    const r = processHoliday(uid, { nowMs, trigger: 'retro', evidence });
+    if (r) out.granted++; else out.skipped++;
+  }
+  if (out.granted) _audit('holiday_reconcile', out, 'cadeau #168');
+  return out;
+}
+function _brusselsDay(ms) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+}
+
+/** Vue publique du cadeau (joueur) : fenêtre, état et œuf reçu — jamais l'espèce avant l'éclosion. */
+function holidayView(userId, { nowMs = Date.now() } = {}) {
+  const s = settings().holiday;
+  const egg = _holidayEgg(userId, s);
+  if (!s.enabled && !egg) return null;
+  return { live: !!s.enabled && holidayInWindow(nowMs, s), startsAt: s.startsAt, endsAt: s.endsAt, received: !!egg, eggUuid: egg?.uuid ?? null };
+}
+
+/** Bilan du cadeau pour le panel. */
+function holidayStats() {
+  const s = settings().holiday;
+  const q = (sql, ...a) => { try { return conn().prepare(sql).get(...a).n; } catch (_) { return 0; } };
+  return {
+    settings: s, live: !!s.enabled && holidayInWindow(Date.now(), s),
+    eggs: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND mint_key LIKE ?", `${s.key}:%`),
+    retro: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND mint_key LIKE ? AND provenance LIKE '%\"trigger\":\"retro\"%'", `${s.key}:%`),
+    incubating: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND mint_key LIKE ? AND status = 'incubating'", `${s.key}:%`),
+    hatched: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND mint_key LIKE ? AND status = 'hatched'", `${s.key}:%`),
+    registered: q('SELECT COUNT(*) n FROM users'),
+  };
+}
+
 // ── Incubation (calcul pur, hors ligne) ────────────────────────────────────────
 
 /** Paramètres figés au démarrage d'une incubation (un réglage changé ensuite ne modifie pas un œuf en cours). */
@@ -2131,6 +2360,12 @@ function _publicSources(spId, st = settings()) {
     if (st.starter.enabled && st.starter.editionId === e.id && e.channels.starter.quota > 0) {
       out.push({ kind: 'starter', guarantee: st.starter.guaranteeBlocks, editionNames: e.names });
     }
+    // #168 — source DATÉE : affichée pendant la fenêtre (live) et après (période passée), jamais une probabilité
+    if (st.holiday.editionId === e.id && e.channels.event.quota > 0 && (st.holiday.enabled || e.channels.event.issued > 0)) {
+      const now = Date.now();
+      out.push({ kind: 'holiday', startsAt: st.holiday.startsAt, endsAt: st.holiday.endsAt, live: !!st.holiday.enabled && now >= Date.parse(st.holiday.startsAt) && now < Date.parse(st.holiday.endsAt),
+        editionNames: e.names });
+    }
   }
   return out;
 }
@@ -2247,6 +2482,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     eggs: eggs.map(e => ({ uuid: e.uuid, serial: e.serial, synthetic: e.synthetic, real: e.scope === 'real', status: e.status, foundAt: e.foundAt, channel: e.channel, edition: ed(e.editionId),
       species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId, e.scope),
       eggImage: spView(e.speciesId, e.scope).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
+      holiday: e.channel === 'event' && e.provenance?.source === 'holiday',   // #168 : œuf de Noël (fenêtre festive, libellé dédié)
       test: !!e.test, canIncubate: (va.incubation && e.scope === scope) || (e.test && e.scope === 'real'), incubation: incs.get(e.uuid) ?? null,
       // #157 — règles NORMALES de CET œuf (espèce ; recette = réglages de test), pour l'aide ⓘ et la durée affichée
       rules: _rulesView(_params(e.scope, s, e)) })),
@@ -2260,6 +2496,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     history,
     // #163 — premier œuf (progression publique, garantie) et bestiaire
     starter: starterProgress(userId),
+    holiday: holidayView(userId, { nowMs }),   // #168 : cadeau de Noël (fenêtre, reçu)
     bestiary: bestiary(userId),
     types: types().filter(t => t.status === 'active').map(t => ({ id: t.id, icon: t.icon, color: t.color, names: t.names })),
     naming: settings().naming,   // #163 : nom collectif (Digling / Diglings) appliqué par public/js/naming.js
@@ -2444,7 +2681,7 @@ function adminView() {
   starterStats.publicCounter = conn().prepare('SELECT last FROM creature_public_counter WHERE id = 1').get()?.last ?? 0;
   return { feature: pv.mode, privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
     types: types(), incubatorKinds: _incubatorKinds(), starterStats, bestiaryModes: BESTIARY_MODES,
-    ownerTest: ownerTestView(), referralEggs, exploration,
+    ownerTest: ownerTestView(), referralEggs, exploration, holiday: holidayStats(),
     channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, dropMaterials: dropMaterials(), stats: stats(), recent, audit, studio, visuals,
     materials: [...monuments.materials().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id })) };
 }
@@ -2461,4 +2698,7 @@ module.exports = {
   bestiary, silhouette, publicId,
   // #157 — ouverture publique (24/12)
   speciesIncubation,
+  // #168 — cadeau de Noël 2026
+  HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
+  _resetHolidayCache: () => _holidayDone.clear(),
 };

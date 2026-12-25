@@ -173,12 +173,22 @@ const DigMonuments = (() => {
   const _sellStock = id => (sale && sale.stock && sale.stock[id]) || 0;
   const _price = id => (sale && sale.prices && Number.isSafeInteger(sale.prices[id]) ? sale.prices[id] : null);
 
+  /** #168 : ressource non minière de l'inventaire (nom et visuel fournis par le serveur, ex. ressources du Givrelutin). */
+  const _res = id => (data && Array.isArray(data.stock) ? data.stock.find(r => r.item === id && r.source) : null) || null;
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
-    return id;
+    const r = _res(id);
+    return (r && loc(r.names)) || id;
   }
   function _ico(id, fallback) {
     const s = el('span', 'mon-ico');
+    const r = _res(id);
+    if (r && r.image) {
+      const img = document.createElement('img'); img.src = r.image; img.alt = ''; img.loading = 'lazy'; img.className = 'mon-ico-img';
+      img.onerror = () => { img.remove(); s.textContent = r.icon || fallback || '⬜'; };
+      s.appendChild(img);
+      return s;
+    }
     let t = null;
     try { t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; } catch (_) {}
     try { if (t && typeof IconLibrary !== 'undefined') IconLibrary.render(s, t); else s.textContent = (t && t.icon) || fallback || '⬜'; }

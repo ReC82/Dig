@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "ticket": 168,
+  "materials": {
+    "glace_antique": {
+      "subject": "A translucent fragment of ancient ice, a millennia-old shard of frozen glacier",
+      "details": "Irregular angular chunk of crystal-clear ancient ice with deep inner blue reflections, tiny trapped air bubbles and faint frozen layers inside, a few sharp frosty edges with white rime; a rare winter resource of a mining game, clearly ice and not a gemstone.",
+      "palette": "Palette: translucent glacier blue and cyan, deep sapphire core reflections, white frost on the edges."
+    },
+    "eclat_etoile_noel": {
+      "subject": "A Christmas star shard, a small crystalline stone shaped like a five-pointed star",
+      "details": "Small faceted five-pointed star made of glowing golden crystal with soft iridescent rainbow reflections, a warm inner light at its heart, a few tiny sparkles around its tips; a rare festive resource of a mining game linked to Christmas.",
+      "palette": "Palette: warm glowing gold and honey, iridescent pink, mint and pale blue reflections, bright white sparkle."
+    }
+  }
+}

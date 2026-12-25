@@ -5377,3 +5377,11 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .rage-emblem.is-active { animation: rage-emblem-pulse 0.9s ease-in-out infinite; }
 @keyframes rage-emblem-pulse { 0%, 100% { transform: scale(1); filter: none; } 50% { transform: scale(1.12); filter: drop-shadow(0 0 4px #ff7a1a); } }
 @media (prefers-reduced-motion: reduce) { .rage-emblem.is-active { animation: none; } }
+
+/* #168 — fenêtre de découverte de l'œuf de Noël : halo or/rouge et quelques flocons qui tombent (léger, sans flash) */
+#discovery-inner.disc-xmas { border-color: rgba(242, 193, 78, 0.7); background-image: linear-gradient(170deg, rgba(217, 74, 74, 0.22), rgba(29, 44, 61, 0) 55%, rgba(46, 125, 80, 0.2)); position: relative; overflow: hidden; }
+#discovery-inner.disc-xmas::after { content: '❄ ❅ ❄ ❆ ❄ ❅'; position: absolute; left: 0; right: 0; top: -1.5em; text-align: center; letter-spacing: 1.6em; color: rgba(255, 255, 255, 0.55);
+  font-size: 0.9rem; pointer-events: none; animation: disc-xmas-snow 6s linear infinite; }
+.disc-art.disc-egg.disc-xmas-art::before { background: radial-gradient(circle, rgba(255, 214, 120, 0.5), rgba(217, 74, 74, 0.18) 45%, transparent 70%); }
+@keyframes disc-xmas-snow { from { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 0.8; } to { transform: translateY(22em); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #discovery-inner.disc-xmas::after { animation: none; display: none; } }

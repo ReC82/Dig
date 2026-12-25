@@ -663,7 +663,9 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   const mats = resources();
   const items = Object.entries(stock).filter(([, q]) => q > 0).map(([id, qty]) => {
     const t = mats.get(id);
-    return { item: id, qty, category: t?.category ?? null, rarity: t?.rarity ?? null, icon: t?.icon ?? null, minDepth: t?.minDepth ?? 0 };
+    // #168 : ressource NON minière (source enregistrée) → nom et visuel du serveur (le client ne la connaît pas par le catalogue de blocs)
+    const extra = t && t.source && t.source !== 'mining' ? { names: t.names ?? null, image: t.image ?? null, source: t.source } : {};
+    return { item: id, qty, category: t?.category ?? null, rarity: t?.rarity ?? null, icon: t?.icon ?? null, minDepth: t?.minDepth ?? 0, ...extra };
   }).sort((a, b) => (RARITY_RANK[b.rarity] ?? -1) - (RARITY_RANK[a.rarity] ?? -1) || b.qty - a.qty || a.item.localeCompare(b.item));
   const cur = conn().prepare('SELECT created_at FROM inventory_cursors WHERE scope = ? AND user_id = ?').get(scope, userId);
   const ma = monAccess(userId);

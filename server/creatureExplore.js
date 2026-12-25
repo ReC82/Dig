@@ -64,6 +64,35 @@ const DEFAULT_ZONES = [
 ];
 
 /**
+ * #168 — ressources EXCLUSIVES du Givrelutin (GO du propriétaire du 25/12/2026) : inventaire permanent, aucune recette, aucune
+ * vente/achat/échange ni conversion (elles ne sont PAS des matériaux de minage : `monuments.materials()` les ignore, donc ni
+ * revente #134, ni runes, ni bombes, ni monuments) ; seules les expéditions « givre » les produisent.
+ */
+const HOLIDAY_RESOURCES = [
+  { id: 'glace_antique', icon: '🧊', rarity: 'epique', color: '#6fc6ee', category: 'creature', image: '/assets/creatures/resources/v1/glace_antique-128.webp',
+    names: N('Glace antique', 'Ancient ice', 'Oeroud ijs', 'Hielo antiguo'),
+    descriptions: N('Fragment translucide de glace millénaire aux reflets bleus, rapporté par le Givrelutin.', 'A translucent shard of millennia-old ice with blue glints, brought back by Frostkin.',
+      'Doorschijnend scherf van duizenden jaren oud ijs met blauwe glans, meegebracht door Givrelutin.', 'Fragmento translúcido de hielo milenario con reflejos azules, traído por Escarchín.') },
+  { id: 'eclat_etoile_noel', icon: '🌟', rarity: 'epique', color: '#f2c14e', category: 'creature', image: '/assets/creatures/resources/v1/eclat_etoile_noel-128.webp',
+    names: N('Éclat d\'étoile de Noël', 'Christmas star shard', 'Kerstster-scherf', 'Esquirla de estrella de Navidad'),
+    descriptions: N('Pierre cristalline dorée aux reflets irisés, tombée d\'une étoile la nuit de Noël.', 'A golden crystalline stone with iridescent glints, fallen from a star on Christmas night.',
+      'Gouden kristallijne steen met iriserende glans, op kerstnacht van een ster gevallen.', 'Piedra cristalina dorada con reflejos irisados, caída de una estrella la noche de Navidad.') },
+];
+const HOLIDAY_IDS = new Set(HOLIDAY_RESOURCES.map(r => r.id));
+
+/** Destinations hivernales du Givrelutin : 1 unité de la ressource choisie par sortie réussie (barème prudent #168). */
+const GIVRE_ZONES = [
+  { id: 'grotte_givre', status: 'active', order: 1, icon: '🧊', image: '/assets/creatures/zones/v1/grotte_givre-640.webp', thumb: '/assets/creatures/zones/v1/grotte_givre-320.webp',
+    names: N('Grotte du givre', 'Frost cave', 'Rijpgrot', 'Cueva de escarcha'),
+    descriptions: N('Une caverne de glace où dort la glace millénaire.', 'An ice cavern where millennia-old ice sleeps.', 'Een ijsgrot waar duizenden jaren oud ijs slaapt.', 'Una caverna de hielo donde duerme el hielo milenario.'),
+    rewards: [{ item: 'glace_antique', min: 1, max: 1 }] },
+  { id: 'clairiere_etoiles', status: 'active', order: 2, icon: '🌟', image: '/assets/creatures/zones/v1/clairiere_etoiles-640.webp', thumb: '/assets/creatures/zones/v1/clairiere_etoiles-320.webp',
+    names: N('Clairière des étoiles', 'Starlit clearing', 'Sterrenopen plek', 'Claro de las estrellas'),
+    descriptions: N('Une clairière enneigée où brillent des éclats tombés des étoiles.', 'A snowy clearing where shards fallen from the stars glitter.', 'Een besneeuwde open plek waar scherven van sterren glinsteren.', 'Un claro nevado donde brillan esquirlas caídas de las estrellas.'),
+    rewards: [{ item: 'eclat_etoile_noel', min: 1, max: 1 }] },
+];
+
+/**
  * Réglages. `test` : recette du propriétaire (créature de recette #157) — durée 30 min, coût 30 stamina sur 100, récupération
  * 60 / h (≈ 30 min de repos pour repartir : recette répétable dans la soirée). `normal` : PROPOSITION inactive pour
  * l'exploration publique future (4 h, 40 stamina, 10 / h ≈ 4 h de repos) — non branchée tant que le propriétaire n'a pas
@@ -73,6 +102,11 @@ const DEFAULT_SETTINGS = {
   test: { enabled: false, durationMinutes: 30, staminaCost: 30, staminaRegenPerHour: 60 },
   normal: { durationMinutes: 240, staminaCost: 40, staminaRegenPerHour: 10 },
   zones: DEFAULT_ZONES,
+  // #168 — expéditions hivernales EXCLUSIVES du Givrelutin éclos (périmètre distinct : ni zones normales, ni autres espèces, ni
+  // recette #158). Barème prudent proposé par le propriétaire : 15 min, 1 unité, 2 sorties par compte et par jour de Bruxelles
+  // (toutes destinations), une seule à la fois ; ⚡30 sur 100, +30/h au repos (≈ 1 h), absence sans pénalité. `enabled` =
+  // interrupteur d'urgence (OFF : plus de départ ; un butin déjà en route reste récupérable, rien n'est retiré).
+  givre: { enabled: false, speciesId: 'givrelutin', durationMinutes: 15, staminaCost: 30, staminaRegenPerHour: 30, dailyMax: 2 },
 };
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
@@ -128,6 +162,7 @@ function init() {
   if (!conn().prepare('PRAGMA table_info(creatures)').all().some(c => c.name === 'stamina_ms')) conn().exec('ALTER TABLE creatures ADD COLUMN stamina_ms INTEGER');
   conn().prepare('INSERT OR IGNORE INTO creature_explore_settings (id, data, updated_by) VALUES (1, ?, ?)').run(JSON.stringify(DEFAULT_SETTINGS), 'réglages initiaux #158');
   try { monuments.registerResourceSource('exploration', () => [WOOD]); } catch (_) { /* déjà enregistrée */ }
+  try { monuments.registerResourceSource('givrelutin', () => HOLIDAY_RESOURCES); } catch (_) { /* déjà enregistrée */ }   // #168
 }
 
 const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
@@ -144,6 +179,7 @@ function settings() {
   return {
     test: { ...DEFAULT_SETTINGS.test, ...(d.test ?? {}) },
     normal: { ...DEFAULT_SETTINGS.normal, ...(d.normal ?? {}) },
+    givre: { ...DEFAULT_SETTINGS.givre, ...(d.givre ?? {}), zones: GIVRE_ZONES },
     zones: Array.isArray(d.zones) && d.zones.length ? d.zones : DEFAULT_ZONES,
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
@@ -176,6 +212,7 @@ function _checkZones(list, old) {
     const rw = rewards.map(r => {
       const item = String(r?.item ?? '');
       if (!_knownItem(item) || items.has(item)) throw new ExploreError(400, `Zone ${id} : matériau inconnu ou en double (${item}).`, 'bad_material');
+      if (HOLIDAY_IDS.has(item)) throw new ExploreError(400, `Zone ${id} : ${item} est exclusif aux expéditions du Givrelutin.`, 'exclusive_item');   // #168
       items.add(item);
       const min = Number(r.min), max = Number(r.max);
       // Quantités MODESTES (ticket) : 0 à 50 par exploration, jamais de pièces / gemmes / œufs (seuls des matériaux sont acceptés)
@@ -197,7 +234,7 @@ function _checkZones(list, old) {
  */
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
-  const next = { test: { ...before.test }, normal: { ...before.normal }, zones: before.zones };
+  const next = { test: { ...before.test }, normal: { ...before.normal }, givre: { ...before.givre }, zones: before.zones };
   const num = (obj, k, src, min, max) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -205,7 +242,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     obj[k] = v;
   };
   const grp = (v, label) => { if (v !== undefined && (!v || typeof v !== 'object' || Array.isArray(v))) throw new ExploreError(400, `${label} : réglages invalides.`, 'bad_setting'); return v; };
-  const t = grp(input.test, 'Recette'), n = grp(input.normal, 'Barème normal');
+  const t = grp(input.test, 'Recette'), n = grp(input.normal, 'Barème normal'), gv = grp(input.givre, 'Expéditions du Givrelutin');
   if (t) {
     num(next.test, 'durationMinutes', t, 1, 24 * 60);
     num(next.test, 'staminaCost', t, 0, 1000);
@@ -217,6 +254,13 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     num(next.normal, 'staminaCost', n, 0, 1000);
     num(next.normal, 'staminaRegenPerHour', n, 1, 10_000);
   }
+  if (gv) {   // #168 — barème réversible du talent du Givrelutin (zones et ressources fixes, non réglables)
+    num(next.givre, 'durationMinutes', gv, 1, 24 * 60);
+    num(next.givre, 'staminaCost', gv, 0, 1000);
+    num(next.givre, 'staminaRegenPerHour', gv, 1, 10_000);
+    num(next.givre, 'dailyMax', gv, 0, 20);
+    if (gv.enabled !== undefined) next.givre.enabled = gv.enabled === true;
+  }
   if (input.zones !== undefined) next.zones = _checkZones(input.zones, before.zones);
   const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (next.test.enabled && !before.test.enabled) {
@@ -224,13 +268,15 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (note.length < 3) throw new ExploreError(400, 'Exploration de recette : note obligatoire (référence de la confirmation du propriétaire).', 'note_required');
   }
   const changes = {};
-  for (const g of ['test', 'normal']) for (const k of Object.keys(next[g])) {
+  for (const g of ['test', 'normal', 'givre']) for (const k of Object.keys(next[g])) {
+    if (k === 'zones') continue;
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (JSON.stringify(next.zones) !== JSON.stringify(before.zones)) changes.zones = { from: before.zones.map(z => z.id), to: next.zones.map(z => ({ id: z.id, status: z.status, rewards: z.rewards })) };
   if (Object.keys(changes).length) {
     db.runTransaction(() => {
-      conn().prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify(next), actor);
+      const { zones: _gz, ...givre } = next.givre;
+      conn().prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify({ ...next, givre }), actor);
       _audit('explore_settings', { ...changes, ...(note ? { note } : {}) }, actor);
     });
   }
@@ -268,10 +314,35 @@ function _creatureRow(uuid) {
 function _mode(row, s = settings()) {
   if (!row || row.scope !== 'real' || row.retired_at) return { mode: null, reason: 'not_found' };
   if (row.test) return s.test.enabled ? { mode: 'test', params: s.test } : { mode: null, reason: 'explore_closed' };
+  // #168 — talent exclusif : seul le Givrelutin éclos (créature réelle, publique) part en expédition hivernale
+  if (row.species_id === s.givre.speciesId) return s.givre.enabled ? { mode: 'givre', params: s.givre } : { mode: null, reason: 'givre_off' };
   return { mode: null, reason: 'explore_soon' };
 }
 
-function _zone(id, s = settings()) { return s.zones.find(z => z.id === id && z.status === 'active') ?? null; }
+/** Zones d'un mode : le périmètre « givre » n'a accès qu'à ses deux destinations (jamais aux zones normales, et inversement). */
+const _zonesOf = (mode, s = settings()) => (mode === 'givre' ? s.givre.zones : s.zones);
+function _zone(id, s = settings(), mode = 'test') { return _zonesOf(mode, s).find(z => z.id === id && z.status === 'active') ?? null; }
+
+// Jour de Bruxelles (quota des expéditions hivernales) : minuit local en ms UTC, et minuit suivant
+const TZ = 'Europe/Brussels';
+function _tzOffset(ms) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms))) p[x.type] = x.value;
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+}
+function brusselsDay(nowMs = Date.now()) {
+  const local = new Date(nowMs + _tzOffset(nowMs));
+  const midnightUtc = d => { const t = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + d); return t - _tzOffset(t - _tzOffset(t)); };
+  return { startMs: midnightUtc(0), resetMs: midnightUtc(1) };
+}
+/** Sorties « givre » de ce compte depuis minuit (Bruxelles), toutes destinations et créatures, annulations exclues. */
+function givreUsedToday(userId, nowMs = Date.now()) {
+  const { startMs, resetMs } = brusselsDay(nowMs);
+  const used = conn().prepare(`SELECT COUNT(*) n FROM creature_explorations WHERE user_id = ? AND test = 0 AND status != 'cancelled'
+    AND started_ms >= ? AND started_ms < ? AND params LIKE '%"mode":"givre"%'`).get(userId, startMs, resetMs).n;
+  return { used, startMs, resetMs };
+}
 
 function _phase(e, nowMs) {
   if (e.status !== 'away') return e.status;
@@ -320,18 +391,24 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
   return _op(userId, 'explore', body, ({ row, nowMs }) => {
     const s = settings();
     const m = _mode(row, s);
-    if (!m.mode) throw new ExploreError(409, m.reason === 'explore_closed' ? 'L\'exploration de recette n\'est pas encore ouverte.' : 'Les explorations arrivent bientôt.', m.reason);
-    const zone = _zone(String(body.zoneId ?? ''), s);
+    if (!m.mode) throw new ExploreError(409, m.reason === 'explore_closed' ? 'L\'exploration de recette n\'est pas encore ouverte.' : m.reason === 'givre_off' ? 'Les expéditions hivernales sont en pause.' : 'Les explorations arrivent bientôt.', m.reason);
+    const zone = _zone(String(body.zoneId ?? ''), s, m.mode);
     if (!zone) throw new ExploreError(404, 'Zone inconnue.', 'bad_zone');
     if (conn().prepare("SELECT 1 FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid)) throw new ExploreError(409, 'Cette créature est déjà en exploration.', 'already_away');
     const p = m.params;
+    if (m.mode === 'givre') {   // #168 : une seule expédition en cours par compte, et quota journalier (Bruxelles), dans la transaction
+      if (conn().prepare("SELECT 1 FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND params LIKE '%\"mode\":\"givre\"%'").get(userId)) throw new ExploreError(409, 'Une expédition hivernale est déjà en cours.', 'already_away');
+      const d = givreUsedToday(userId, nowMs);
+      if (d.used >= p.dailyMax) throw new ExploreError(409, 'Plus d\'expédition hivernale aujourd\'hui : reviens demain.', 'daily_limit', { used: d.used, max: p.dailyMax, resetInMs: d.resetMs - nowMs });
+    }
     const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, p.staminaRegenPerHour, nowMs);
     if (st.value < p.staminaCost) throw new ExploreError(409, 'Ta créature est trop fatiguée : laisse-la se reposer.', 'tired', { stamina: st.value, need: p.staminaCost, readyInMs: Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) });
     const durationMs = Math.round(p.durationMinutes * MIN);
     const endsMs = nowMs + durationMs;
     const loot = rollLoot(zone, rand);
     const uuid = crypto.randomUUID();
-    const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour, rewards: zone.rewards };
+    const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour, rewards: zone.rewards,
+      ...(m.mode === 'givre' ? { dailyMax: p.dailyMax } : {}) };
     const id = Number(conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, userId, row.uuid, row.test ? 1 : 0, zone.id, nowMs, endsMs, p.staminaCost, JSON.stringify(loot), JSON.stringify(params)).lastInsertRowid);
     // Stamina : valeur après le coût, récupération seulement à partir du retour
@@ -401,7 +478,8 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
     // Délai avant de pouvoir repartir (ancrage éventuellement dans le futur : retour d'une exploration en cours)
     staminaReadyInMs: st.value >= p.staminaCost ? 0 : Math.max(0, Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) - (nowMs - st.anchorMs)),
     rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour },
-    zones: s.zones.filter(z => z.status === 'active').map(_zonePublic),
+    zones: _zonesOf(m.mode, s).filter(z => z.status === 'active').map(_zonePublic),
+    ...(m.mode === 'givre' ? (() => { const d = givreUsedToday(userId, nowMs); return { daily: { used: d.used, max: p.dailyMax, resetInMs: Math.max(0, d.resetMs - nowMs) } }; })() : {}),
     current: _expView(cur, nowMs), last: _expView(last, nowMs),
     testLoot: m.mode === 'test' ? lootTotals(userId, { test: true }) : null,
   };
@@ -411,7 +489,8 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
 function itemInfo() {
   const res = monuments.resources();
   const out = {};
-  for (const z of settings().zones) for (const r of z.rewards) {
+  const s = settings();
+  for (const z of [...s.zones, ...s.givre.zones]) for (const r of z.rewards) {
     const x = res.get(r.item);
     out[r.item] = { names: x?.names ?? { fr: r.item }, icon: x?.icon ?? null, image: x?.image ?? null };
   }
@@ -473,6 +552,10 @@ function adminView({ nowMs = Date.now() } = {}) {
 const OWNER_DECISIONS = [
   { id: 'issue158-explore-test-open-2026-12-24', kind: 'openTest',
     note: 'GO du propriétaire du 24/12/2026 (#158, commentaires 8035052225 et 8035413595) : éclosion #157 validée — exploration de recette ouverte (30 min, ⚡30, butin isolé non crédité) ; exploration publique non ouverte avant recette' },
+  // #168 — GO du propriétaire du 25/12/2026 : expéditions hivernales du Givrelutin éclos (seulement), activées une fois ;
+  // jamais rejouée après un réglage « givre » fait dans le panel. Recette #158 et exploration publique : inchangées.
+  { id: 'issue168-givre-expeditions-2026-12-25', kind: 'openGivre',
+    note: 'GO du propriétaire du 25/12/2026 (#168) : expéditions hivernales exclusives du Givrelutin éclos — 15 min, 1 unité, 2 par jour (Bruxelles) ; zones normales et autres espèces fermées' },
 ];
 
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
@@ -486,13 +569,19 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         const s = settings();
         const untouched = s.updatedBy === 'réglages initiaux #158' || String(s.updatedBy ?? '').startsWith('décision ');
         let done;
-        if (d.kind === 'openTest' && !s.test.enabled && untouched) {
+        if (d.kind === 'openGivre') {
+          const givreTouched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'explore_settings' AND details LIKE '%\"givre.%' LIMIT 1").get();
+          if (!s.givre.enabled && !givreTouched) {
+            updateSettings({ givre: { enabled: true }, note: d.note }, { actor: `décision ${d.id}` });
+            done = { 'givre.enabled': 'false → true' };
+          } else done = { 'givre.enabled': `inchangé (${s.givre.enabled}${givreTouched ? ', réglé dans le panel' : ''})` };
+        } else if (d.kind === 'openTest' && !s.test.enabled && untouched) {
           updateSettings({ test: { enabled: true }, go: 'GO', note: d.note }, { actor: `décision ${d.id}` });
           done = { 'test.enabled': 'false → true' };
         } else done = { 'test.enabled': `inchangé (${s.test.enabled}${untouched ? '' : ', réglé dans le panel'})` };
         _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, 'creature_explore_test', JSON.stringify({ enabled: s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
+          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : 'creature_explore_test', JSON.stringify({ enabled: d.kind === 'openGivre' ? s.givre.enabled : s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
         return { id: d.id, done };
       });
       if (r) { console.log(`[explore] Décision ${r.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); }
@@ -507,4 +596,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 module.exports = {
   ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
   depart, claim, creatureState, itemInfo, lootTotals, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
+  HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday,
 };

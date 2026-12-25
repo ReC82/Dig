@@ -449,6 +449,7 @@ app.post('/api/register', limit.register, async (req, res) => {
     const user = beta.registerWithInvite(inviteCode, () => createUser(username, email, hash), new Date(), { referralPass, afterCreate });
     req.session.userId      = user.id;
     req.session.authVersion = 0;
+    _holidayTouch(user.id, 'register');   // #168 : œuf de Noël (nouveau compte inscrit pendant la fenêtre)
     res.json({ user: { id: user.id, username: user.username }, ...(referred ? { referral: { attached: true } } : {}) });
   } catch (err) {
     if (err instanceof beta.BetaError || err instanceof referral.ReferralError) return res.status(err.status).json({ error: err.message, code: err.code });
@@ -483,6 +484,7 @@ app.post('/api/login', limit.login, async (req, res) => {
     }
     req.session.userId      = row.id;
     req.session.authVersion = row.auth_version ?? 0;
+    _holidayTouch(row.id, 'login');       // #168 : œuf de Noël (connexion authentifiée pendant la fenêtre)
     // Compte Google en attente (#28) : proposé à la liaison, jamais lié sans confirmation.
     const socialPending = social.onPasswordLogin(req, row);
     res.json({ user: { id: row.id, username: row.username }, ...(socialPending ? { socialPending } : {}) });
@@ -496,6 +498,16 @@ app.post('/api/login', limit.login, async (req, res) => {
  * GET /api/me
  * Retourne l'utilisateur actuellement connecté, ou { user: null }.
  */
+/**
+ * #168 — cadeau de Noël 2026 : œuf exclusif attribué par le serveur sur une activité AUTHENTIFIÉE (inscription, connexion,
+ * reprise de session, sauvegarde, vue des créatures) pendant la fenêtre. Idempotent (clé d'émission unique) et sans effet hors
+ * fenêtre ou interrupteur OFF ; une erreur n'empêche jamais la requête.
+ */
+function _holidayTouch(userId, trigger) {
+  try { return creatures.processHoliday(userId, { trigger }); }
+  catch (err) { console.error(`[holiday168] ${trigger}`, err.message); return null; }
+}
+
 app.get('/api/me', (req, res) => {
   try {
     const mail = mailer.enabled;
@@ -507,6 +519,7 @@ app.get('/api/me', (req, res) => {
     }
     const user = getUserAuth(req.session.userId);
     if (!user) { req.session.destroy(() => {}); return res.json({ user: null, mail }); }
+    _holidayTouch(user.id, 'session');    // #168 : reprise d'une session déjà ouverte (aucune reconnexion nécessaire)
     res.json({ user: publicAccount(user), mail, social: social.describe(req, user), x: xStatus.describe(user), discord: discordStatus.describe(user) });
   } catch (err) {
     console.error('[GET /api/me]', err);
@@ -699,6 +712,8 @@ app.post('/api/me/save', limit.save, (req, res) => {
     // Premier œuf (#163) : une fois par compte, blocs manuels validés finis à la main, chance progressive puis garantie
     try { const st = creatures.processStarter(req.session.userId, { seasonStats: data.seasonStats }); if (st && !creatureFind) creatureFind = st; }
     catch (err) { console.error('[POST /api/me/save] premier œuf', err.message); }
+    // Œuf de Noël 2026 (#168) : activité authentifiée pendant la fenêtre → une fois par compte
+    { const hol = _holidayTouch(req.session.userId, 'save'); if (hol && !creatureFind) creatureFind = hol; }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée
@@ -3815,7 +3830,9 @@ village.init();                  // Mon village (#136) : tables en ajout seul, c
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyOwnerDecisions();
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
 require('./creatureExplore').init();   // #158 : exploration des créatures (ajout seul) ; recette OFF jusqu'au GO éclosion
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions();
+// #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites
+// (l'horloge réelle peut tomber dans la fenêtre) ; la production n'a pas cette variable.
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions(process.env.DIG_HOLIDAY_GIFT === '0' ? creatures.OWNER_DECISIONS.filter(d => d.kind !== 'holiday168') : undefined);
 // #158 : ouverture de l'exploration de RECETTE (GO du propriétaire du 24/12 après l'éclosion #157), une seule fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./creatureExplore').applyOwnerDecisions();
 festive.init();                  // décembre festif : blocs festifs, curseurs, journal en ajout seul (#103)
@@ -3826,6 +3843,12 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
   catch (err) { console.warn('[referral-egg] rétroactif', err.message); }
 }
 dailyLogin.init();               // journal des récompenses de connexion quotidienne (#116) : table en ajout seul
+// #168 : œuf de Noël — réconciliation RÉTROACTIVE des comptes dont une trace serveur prouve l'activité pendant la fenêtre
+// (sauvegarde, journal, connexion quotidienne) ; idempotente (clé d'émission unique), rien sans preuve
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') {
+  if (process.env.DIG_HOLIDAY_GIFT !== '0') try { const r = creatures.reconcileHoliday(); if (r.checked) console.log(`[holiday168] rétroactif : ${JSON.stringify(r)}`); }
+  catch (err) { console.warn('[holiday168] rétroactif', err.message); }
+}
 weeklyTrophies.init();           // trophées de collection hebdomadaire complète (#100) : tables en ajout seul
 // Rétroactivité contrôlée (#100) : sauvegardes déjà à 7/7 → trophée unique (source « retro »), mêmes contrôles
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_WEEKLY_TROPHY_RETRO !== '0') {

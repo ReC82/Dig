@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-25T10:14:38.682Z",
+  "material": "eclat_etoile_noel",
+  "candidate": "eclat_etoile_noel-20261225-101405-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A Christmas star shard, a small crystalline stone shaped like a five-pointed star, premium stylized 3D low-poly game resource icon. Small faceted five-pointed star made of glowing golden crystal with soft iridescent rainbow reflections, a warm inner light at its heart, a few tiny sparkles around its tips; a rare festive resource of a mining game linked to Christmas. Palette: warm glowing gold and honey, iridescent pink, mint and pale blue reflections, bright white sparkle. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "bfa7cc1262138a847ba5135d42490adfafded194b1f0d8dae959864778cac992",
+  "usage": {
+    "input_tokens": 1306,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 282
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3062
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 33241,
+  "raw_sha256": "8fd9ceeb2a88705eb65dd0d3cef34e404515a069c2877bfbca7727230a01325b",
+  "prompt": "A Christmas star shard, a small crystalline stone shaped like a five-pointed star, premium stylized 3D low-poly game resource icon. Small faceted five-pointed star made of glowing golden crystal with soft iridescent rainbow reflections, a warm inner light at its heart, a few tiny sparkles around its tips; a rare festive resource of a mining game linked to Christmas. Palette: warm glowing gold and honey, iridescent pink, mint and pale blue reflections, bright white sparkle. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "eclat_etoile_noel-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6223239898681641,
+        "partialRatio": 0.37767601013183594,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 97,
+          "top": 57,
+          "right": 945,
+          "bottom": 945,
+          "width": 849,
+          "height": 889
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1376953125,
+      "top": 0.12109375,
+      "right": 0.13671875,
+      "bottom": 0.1201171875,
+      "coverage": 0.7587890625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        223,
+        183,
+        119
+      ],
+      "highlightRatio": 0.903,
+      "contrast": {
+        "bloc pierre (#4b5563)": 4.03,
+        "bloc pierre (#374151)": 5.5,
+        "page (#111827)": 9.46
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 921183,
+        "sha256": "91349b16dce54745c7cfa0faa7f06fe92914a7b869400828c5f3b2e76a23cb20"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 15198,
+        "sha256": "eb65137111192e79e6d9376fb40e601abc8b1e25b7f0c9b2ca5b65a5c319d5ee"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5638,
+        "sha256": "14c733f674d9de759b22bfab3000d160ff9081d863e73d5b29833e85aafd410e"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

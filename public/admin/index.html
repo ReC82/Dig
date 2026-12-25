@@ -4037,6 +4037,26 @@
         </div>
         <details class="mb-fold"><summary>Journal de la recette</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Œuf</th><th>Détails</th></tr></thead><tbody id="cre-ot-log"></tbody></table></div></details>
       </div>
+      <!-- #168 : cadeau de Noël 2026 (œuf Givrelutin) et expéditions hivernales exclusives -->
+      <div id="cre-holiday" class="cre-box" style="border:1px dashed #d94a4a;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">🎄 Cadeau de Noël 2026 — œuf Givrelutin (#168)</h4>
+        <details class="mb-fold adm-help"><summary>ⓘ Règles</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Un <strong>œuf</strong> (jamais le Digling) par compte inscrit, attribué par le serveur sur une activité authentifiée (inscription, connexion, reprise de session, sauvegarde) pendant la fenêtre. Clé unique par compte : jamais de doublon, même en changeant la fenêtre. <strong>OFF</strong> = plus aucune attribution ; les œufs, incubations et Givrelutins déjà donnés restent acquis. Incubation normale (#157, 48 h, soin / 24 h). Expéditions : seul le Givrelutin éclos, deux destinations, 1 ressource exclusive par sortie, quota journalier (Bruxelles) ; OFF = plus de départ (un butin en route reste récupérable).</p></div></details>
+        <p id="cre-hol-state" class="contest-banner"></p>
+        <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+          <label><input type="checkbox" id="cre-hol-on"> Cadeau actif</label>
+          <label>Début (ISO, UTC)<br><input type="text" id="cre-hol-start" style="width:15em" autocomplete="off"></label>
+          <label>Fin exclue (ISO, UTC)<br><input type="text" id="cre-hol-end" style="width:15em" autocomplete="off"></label>
+          <button type="button" class="btn btn-primary" id="cre-hol-save">Enregistrer le cadeau</button>
+        </div>
+        <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+          <label><input type="checkbox" id="cre-gv-on"> Expéditions hivernales ouvertes</label>
+          <label>Durée (min)<br><input type="number" id="cre-gv-dur" min="1" max="1440" style="width:5em"></label>
+          <label>Coût stamina<br><input type="number" id="cre-gv-cost" min="0" max="1000" style="width:5em"></label>
+          <label>Récupération / h<br><input type="number" id="cre-gv-regen" min="1" max="10000" style="width:5em"></label>
+          <label>Sorties / jour<br><input type="number" id="cre-gv-max" min="0" max="20" style="width:4em"></label>
+          <button type="button" class="btn" id="cre-gv-save">Enregistrer les expéditions</button>
+        </div>
+      </div>
       <!-- #158 : exploration des créatures — recette du propriétaire (créature de recette), OFF jusqu'à la confirmation de l'éclosion -->
       <div id="cre-explore" class="cre-box" style="border:1px dashed #6fb3c9;border-radius:10px;padding:10px;margin:8px 0">
         <h4 style="margin-top:0">🧭 Exploration des créatures (#158) — recette</h4>

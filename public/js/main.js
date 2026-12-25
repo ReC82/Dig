@@ -1609,12 +1609,14 @@ function _showEggDiscovery(modal, d) {
   const $ = id => document.getElementById(id);
   const C = typeof DigCreatures !== 'undefined' ? DigCreatures : null;
   const tr = (k, v) => (C ? C.tr(k, v) : k);
-  $('discovery-inner').className = 'disc-rarity-egg';
+  // #168 : œuf de Noël → habillage festif (halo or/rouge, flocons légers) ; l'espèce reste secrète
+  $('discovery-inner').className = d.festive ? 'disc-rarity-egg disc-xmas' : 'disc-rarity-egg';
   $('discovery-preview').hidden = true;
-  $('discovery-kicker').textContent = `🎉 ${tr('disc_congrats')}`;
+  $('discovery-kicker').textContent = d.kicker || `🎉 ${tr('disc_congrats')}`;
   const art = $('discovery-art');
   art.textContent = '';
   art.classList.add('disc-egg');
+  art.classList.toggle('disc-xmas-art', !!d.festive);
   if (typeof d.image === 'string' && /^\/[^/]/.test(d.image)) {
     const img = document.createElement('img');
     img.src = d.image; img.alt = '';
@@ -4420,7 +4422,7 @@ async function _pushSave(retry) {
     // Œuf fossilisé (#135) : trouvé par le serveur sur les blocs validés → annonce + inventaire à jour
     if (res.data.creatureFind && typeof DigCreatures !== 'undefined') {
       const cf = res.data.creatureFind;   // #163 : premier œuf (source starter) → message dédié
-      showAchievement('🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', key: `creature-find:${cf.uuid}` });
+      showAchievement(cf.holiday ? '🎄' : '🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : cf.holiday ? DigCreatures.tr('found_toast_xmas') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', key: `creature-find:${cf.uuid}` });
       _creatureDiscoveries();
       setNavBadge('collection');
     }

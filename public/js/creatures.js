@@ -66,6 +66,14 @@ const DigCreatures = (() => {
       e_incubator_incompatible: 'Cet incubateur n\'accepte pas ce type d\'œuf.',
       st_title: '🌱 Ton premier œuf', st_gift: 'Offert · 1 par compte', st_blocks: '{b} / {g} blocs', st_help: 'Casse des blocs à la main : ton premier œuf peut apparaître à chaque bloc, et au plus tard au {g}e. L\'Auto-Dig et les bombes ne comptent pas. Différent des œufs fossiles en édition limitée.', st_help_btn: 'Comment ça marche ?', rules_btn: 'Règles de l\'incubation', disc_secret: 'Le {DIGLING} qui dort dedans reste un mystère jusqu\'à l\'éclosion.', disc_inv: '🎒 Voir mon œuf', disc_ok: 'Génial !', disc_congrats: 'Bravo !', b_count: 'Espèces découvertes : {d} / {t}', b_test_note: 'Ton {DIGLING} de recette n\'entre pas dans le bestiaire.', b_type: 'Type', b_rarity: 'Rareté',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
+      // #168 — cadeau de Noël 2026 (œuf Givrelutin) et expéditions hivernales
+      egg_xmas: 'Œuf de Noël', disc_title_xmas: 'Ton cadeau de Noël !', disc_kicker_xmas: '🎄 Joyeux Noël !',
+      disc_story_xmas: 'Un œuf givré, noué d\'un ruban rouge, t\'attendait au pied du sapin. Joyeux Noël et belle année 2027 ! Place-le au chaud dans ton incubateur pour le faire éclore.',
+      found_toast_xmas: 'Cadeau de Noël : un œuf givré t\'attend ! 🎄', xmas_gift: '🎁 Offert du {a} au {b} · 1 par compte',
+      src_holiday: '🎄 Cadeau de Noël 2026 : offert à chaque compte connecté du {a} au {b}', src_holiday_past: '🎄 Cadeau de Noël 2026 (offert du {a} au {b})',
+      x_title_givre: '❄️ Expédition hivernale', x_givre_tag: '🎄 Talent unique', x_daily: 'Sorties aujourd\'hui : {u} / {m}', x_daily_done: 'Reviens demain (dans {t}).',
+      x_rules_givre: 'Seul le Givrelutin trouve ces ressources. Une expédition dure {d} et coûte ⚡{c} (+{r} par heure au repos, ton absence ne coûte rien). {m} sorties par jour (minuit, heure de Bruxelles), une à la fois. Chaque sortie rapporte 1 ressource de la destination choisie, rangée pour toujours dans ton inventaire.',
+      e_daily_limit: 'Plus d\'expédition aujourd\'hui : reviens demain.', e_givre_off: 'Les expéditions hivernales sont en pause.',
     },
     en: {
       tab_special: '🥚 Special items', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Preview: TEST eggs and coal, accelerated clock (×{k}). Nothing touches your real game.',
@@ -121,6 +129,13 @@ const DigCreatures = (() => {
       e_incubator_incompatible: 'This incubator does not accept this type of egg.',
       st_title: '🌱 Your first egg', st_gift: 'Free · 1 per account', st_blocks: '{b} / {g} blocks', st_help: 'Break blocks by hand: your first egg can appear on any block, and at the latest on block {g}. Auto-Dig and bombs don\'t count. Different from the limited-edition fossil eggs.', st_help_btn: 'How does it work?', rules_btn: 'Incubation rules', disc_secret: 'The {DIGLING} sleeping inside stays a mystery until it hatches.', disc_inv: '🎒 See my egg', disc_ok: 'Awesome!', disc_congrats: 'Well done!', b_count: 'Species discovered: {d} / {t}', b_test_note: 'Your test {DIGLING} is not part of the bestiary.', b_type: 'Type', b_rarity: 'Rarity',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
+      egg_xmas: 'Christmas egg', disc_title_xmas: 'Your Christmas present!', disc_kicker_xmas: '🎄 Merry Christmas!',
+      disc_story_xmas: 'A frosty egg tied with a red ribbon was waiting for you under the tree. Merry Christmas and happy 2027! Keep it warm in your incubator to hatch it.',
+      found_toast_xmas: 'Christmas present: a frosty egg is waiting for you! 🎄', xmas_gift: '🎁 Free from {a} to {b} · 1 per account',
+      src_holiday: '🎄 Christmas 2026 present: given to every account that logs in from {a} to {b}', src_holiday_past: '🎄 Christmas 2026 present (given from {a} to {b})',
+      x_title_givre: '❄️ Winter expedition', x_givre_tag: '🎄 Unique talent', x_daily: 'Trips today: {u} / {m}', x_daily_done: 'Come back tomorrow (in {t}).',
+      x_rules_givre: 'Only Frostkin can find these resources. An expedition lasts {d} and costs ⚡{c} (+{r} per hour at rest, being away costs nothing). {m} trips per day (midnight, Brussels time), one at a time. Each trip brings back 1 resource from the chosen destination, kept forever in your inventory.',
+      e_daily_limit: 'No more expeditions today: come back tomorrow.', e_givre_off: 'Winter expeditions are paused.',
     },
     nl: {
       tab_special: '🥚 Speciale voorwerpen', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Voorproef: TEST-eieren en -steenkool, versnelde klok (×{k}). Niets raakt je echte spel.',
@@ -176,6 +191,13 @@ const DigCreatures = (() => {
       e_incubator_incompatible: 'Deze broedmachine accepteert dit soort ei niet.',
       st_title: '🌱 Je eerste ei', st_gift: 'Gratis · 1 per account', st_blocks: '{b} / {g} blokken', st_help: 'Breek blokken met de hand: je eerste ei kan bij elk blok verschijnen, en uiterlijk bij blok {g}. Auto-Dig en bommen tellen niet. Anders dan de fossiele eieren in beperkte oplage.', st_help_btn: 'Hoe werkt het?', rules_btn: 'Regels van het broeden', disc_secret: 'De {DIGLING} die erin slaapt, blijft een geheim tot het uitkomt.', disc_inv: '🎒 Bekijk mijn ei', disc_ok: 'Geweldig!', disc_congrats: 'Bravo!', b_count: 'Ontdekte soorten: {d} / {t}', b_test_note: 'Je test-{DIGLING} telt niet mee in het bestiarium.', b_type: 'Type', b_rarity: 'Zeldzaamheid',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
+      egg_xmas: 'Kerstei', disc_title_xmas: 'Je kerstcadeau!', disc_kicker_xmas: '🎄 Vrolijk kerstfeest!',
+      disc_story_xmas: 'Een berijpt ei met een rood lint wachtte op je onder de kerstboom. Vrolijk kerstfeest en een fijn 2027! Houd het warm in je broedmachine om het te laten uitkomen.',
+      found_toast_xmas: 'Kerstcadeau: er wacht een berijpt ei op je! 🎄', xmas_gift: '🎁 Gratis van {a} tot {b} · 1 per account',
+      src_holiday: '🎄 Kerstcadeau 2026: voor elk account dat inlogt van {a} tot {b}', src_holiday_past: '🎄 Kerstcadeau 2026 (gegeven van {a} tot {b})',
+      x_title_givre: '❄️ Winterexpeditie', x_givre_tag: '🎄 Uniek talent', x_daily: 'Tochten vandaag: {u} / {m}', x_daily_done: 'Kom morgen terug (over {t}).',
+      x_rules_givre: 'Alleen Givrelutin vindt deze grondstoffen. Een expeditie duurt {d} en kost ⚡{c} (+{r} per uur rust, afwezig zijn kost niets). {m} tochten per dag (middernacht, Brusselse tijd), één tegelijk. Elke tocht brengt 1 grondstof van de gekozen bestemming mee, voor altijd in je inventaris.',
+      e_daily_limit: 'Vandaag geen expeditie meer: kom morgen terug.', e_givre_off: 'De winterexpedities zijn gepauzeerd.',
     },
     es: {
       tab_special: '🥚 Objetos especiales', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Vista previa: huevos y carbón de PRUEBA, reloj acelerado (×{k}). Nada toca tu partida real.',
@@ -231,6 +253,13 @@ const DigCreatures = (() => {
       e_incubator_incompatible: 'Esta incubadora no acepta este tipo de huevo.',
       st_title: '🌱 Tu primer huevo', st_gift: 'Gratis · 1 por cuenta', st_blocks: '{b} / {g} bloques', st_help: 'Rompe bloques a mano: tu primer huevo puede aparecer en cualquier bloque, y como muy tarde en el bloque {g}. El Auto-Dig y las bombas no cuentan. Distinto de los huevos fósiles de edición limitada.', st_help_btn: '¿Cómo funciona?', rules_btn: 'Reglas de la incubación', disc_secret: 'El {DIGLING} que duerme dentro seguirá siendo un misterio hasta que eclosione.', disc_inv: '🎒 Ver mi huevo', disc_ok: '¡Genial!', disc_congrats: '¡Bravo!', b_count: 'Especies descubiertas: {d} / {t}', b_test_note: 'Tu {DIGLING} de prueba no cuenta en el bestiario.', b_type: 'Tipo', b_rarity: 'Rareza',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
+      egg_xmas: 'Huevo de Navidad', disc_title_xmas: '¡Tu regalo de Navidad!', disc_kicker_xmas: '🎄 ¡Feliz Navidad!',
+      disc_story_xmas: 'Un huevo escarchado, atado con una cinta roja, te esperaba al pie del árbol. ¡Feliz Navidad y feliz 2027! Mantenlo caliente en tu incubadora para que eclosione.',
+      found_toast_xmas: 'Regalo de Navidad: ¡te espera un huevo escarchado! 🎄', xmas_gift: '🎁 Gratis del {a} al {b} · 1 por cuenta',
+      src_holiday: '🎄 Regalo de Navidad 2026: para cada cuenta conectada del {a} al {b}', src_holiday_past: '🎄 Regalo de Navidad 2026 (entregado del {a} al {b})',
+      x_title_givre: '❄️ Expedición invernal', x_givre_tag: '🎄 Talento único', x_daily: 'Salidas hoy: {u} / {m}', x_daily_done: 'Vuelve mañana (en {t}).',
+      x_rules_givre: 'Solo Escarchín encuentra estos recursos. Una expedición dura {d} y cuesta ⚡{c} (+{r} por hora en reposo, tu ausencia no cuesta nada). {m} salidas al día (medianoche, hora de Bruselas), una a la vez. Cada salida trae 1 recurso del destino elegido, guardado para siempre en tu inventario.',
+      e_daily_limit: 'No más expediciones hoy: vuelve mañana.', e_givre_off: 'Las expediciones invernales están en pausa.',
     },
   };
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
@@ -246,6 +275,10 @@ const DigCreatures = (() => {
   const num = (n, d = 0) => Number(n || 0).toLocaleString(_lang(), { maximumFractionDigits: d, minimumFractionDigits: 0 });
   const _date = iso => { try { return new Date(String(iso).includes('T') ? iso : `${String(iso).replace(' ', 'T')}Z`); } catch (_) { return null; } };
   const day = iso => { const d = _date(iso); return d ? d.toLocaleDateString(_lang(), { day: 'numeric', month: 'long' }) : ''; };
+  /** #168 — jour de Bruxelles d'un instant ; `excl` : fin exclue (01/01 00:00) → dernier jour inclus (31/12). */
+  const _hd = (iso, excl) => { const t = Date.parse(iso); if (!Number.isFinite(t)) return ''; try { return new Date(excl ? t - 1 : t).toLocaleDateString(_lang(), { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' }); } catch (_) { return ''; } };
+  /** Nom d'un œuf selon sa source : premier œuf, œuf de Noël (#168), sinon œuf fossilisé. */
+  const _eggName = e => tr(e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : 'egg');
   const when = iso => { const d = _date(iso); return d ? d.toLocaleString(_lang(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
   /** Durée courte localisée : « 4 j 3 h », « 3 h 12 min », « 12 min ». */
   function dur(ms) {
@@ -333,11 +366,12 @@ const DigCreatures = (() => {
     const head = el('div', 'cr-head');
     head.appendChild(_eggArt(e));
     const t = el('div', 'cr-title');
-    t.appendChild(el('strong', null, tr(e.channel === 'starter' ? 'egg_starter' : 'egg')));
+    t.appendChild(el('strong', null, _eggName(e)));
     t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : e.synthetic ? tr('serial_test', { n: e.serial }) : _serial(e.serial, e.edition)));
     t.appendChild(el('span', 'cr-sub muted', `${loc(e.edition.names)} · ${tr('found', { d: day(e.foundAt) })}`));
     head.appendChild(t);
     card.appendChild(head);
+    if (e.holiday) { card.classList.add('is-xmas'); if (data.holiday) card.appendChild(el('p', 'cr-line cr-xmas-gift', tr('xmas_gift', { a: _hd(data.holiday.startsAt), b: _hd(data.holiday.endsAt, true) }))); }
     const inc = e.incubation;
     if (!inc) {
       card.appendChild(el('p', 'cr-line muted', tr('st_stored')));
@@ -481,7 +515,7 @@ const DigCreatures = (() => {
     for (const s of c.skills.passive) ul.appendChild(el('li', null, `🛡️ ${loc(s.names)} — ${tr('passive')}`));
     // Talents (#153) : préparés, actifs seulement quand le moteur des créatures écloses sera branché (« bientôt »)
     const tl = c.species.talents || {};
-    for (const [k, ico] of [['production', '🟠'], ['mining', '⛏️']]) {
+    for (const [k, ico] of [['production', '🟠'], ['mining', '⛏️'], ['exploration', '❄️']]) {
       const x = tl[k];
       if (x && x.names) ul.appendChild(el('li', null, `${ico} ${loc(x.names)} — ${loc(x.descriptions)}${x.active ? '' : ` (${tr('talent_soon')})`}`));
     }
@@ -570,10 +604,12 @@ const DigCreatures = (() => {
   }
   function _exploreBlock(c) {
     const x = c.exploration;
-    const box = el('section', `crx${x.mode === 'test' ? ' is-test' : ''}`);
+    const gv = x.mode === 'givre';   // #168 : expédition hivernale exclusive du Givrelutin
+    const box = el('section', `crx${x.mode === 'test' ? ' is-test' : ''}${gv ? ' is-givre' : ''}`);
     const head = el('div', 'crx-head');
-    head.appendChild(el('strong', null, tr('x_title')));
+    head.appendChild(el('strong', null, tr(gv ? 'x_title_givre' : 'x_title')));
     if (x.mode === 'test') head.appendChild(el('span', 'cri-tag', tr('x_test')));
+    if (gv) head.appendChild(el('span', 'cri-tag crx-givre-tag', tr('x_givre_tag')));
     box.appendChild(head);
     if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
     const zoneOf = id => x.zones.find(z => z.id === id) || null;
@@ -598,7 +634,9 @@ const DigCreatures = (() => {
       } else if (!_xTimer) _xTimer = setInterval(_xTick, 1000);
     } else {
       const tired = x.stamina < x.rules.staminaCost;
-      if (tired) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(x.staminaReadyInMs) })));
+      const done = !!(x.daily && x.daily.used >= x.daily.max);
+      if (x.daily) box.appendChild(el('p', `cr-line crx-daily${done ? ' is-warn' : ''}`, `${tr('x_daily', { u: num(x.daily.used), m: num(x.daily.max) })}${done ? ` · ${tr('x_daily_done', { t: dur(x.daily.resetInMs) })}` : ''}`));
+      if (tired && !done) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(x.staminaReadyInMs) })));
       const list = el('div', 'crx-zones');
       for (const z of x.zones) {
         const t = el('div', 'crx-zone');
@@ -608,10 +646,13 @@ const DigCreatures = (() => {
         t.appendChild(th);
         const info = el('div', 'crx-info');
         info.appendChild(el('strong', null, `${z.icon ? z.icon + ' ' : ''}${loc(z.names)}`));
-        info.appendChild(el('span', 'crx-loot', z.rewards.map(_range).join(' · ')));
+        const lootLine = el('span', 'crx-loot', z.rewards.map(_range).join(' · '));
+        const rimg = gv && z.rewards[0] && ((data && data.exploreItems) || {})[z.rewards[0].item];
+        if (rimg && rimg.image) { const im = document.createElement('img'); im.className = 'crx-res-img'; im.src = rimg.image; im.alt = ''; im.onerror = () => im.remove(); lootLine.prepend(im); }
+        info.appendChild(lootLine);
         t.appendChild(info);
         const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost })); b.type = 'button';
-        b.disabled = busy || tired;
+        b.disabled = busy || tired || done;
         b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));
         t.appendChild(b);
         list.appendChild(t);
@@ -622,7 +663,7 @@ const DigCreatures = (() => {
     if (x.testLoot && Object.keys(x.testLoot).length) box.appendChild(el('p', 'cr-line muted crx-testloot', tr('x_test_loot', { l: _items(x.testLoot) })));
     const det = el('details', 'cri-rules');
     det.appendChild(el('summary', null, `ⓘ ${tr('x_rules')}`));
-    det.appendChild(el('p', 'cri-muted', tr('x_rules_txt', { d: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost, r: x.rules.staminaRegenPerHour })));
+    det.appendChild(el('p', 'cri-muted', tr(gv ? 'x_rules_givre' : 'x_rules_txt', { d: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost, r: x.rules.staminaRegenPerHour, m: num(x.daily ? x.daily.max : 0) })));
     if (x.mode === 'test') det.appendChild(el('p', 'cri-muted', tr('x_test_txt')));
     box.appendChild(det);
     return box;
@@ -653,6 +694,7 @@ const DigCreatures = (() => {
     if (x.kind === 'mining') return tr(_legend(x) ? 'src_mining_leg' : 'src_mining', { m: _matsLabel(x, false), d: num(x.minDepth), r: num(x.remaining), c: num(x.cap) });
     if (x.kind === 'referral') return tr('src_referral', { n: num(x.referees), d: num(x.depth) });
     if (x.kind === 'starter') return tr('src_starter');
+    if (x.kind === 'holiday') return tr(x.live ? 'src_holiday' : 'src_holiday_past', { a: _hd(x.startsAt), b: _hd(x.endsAt, true) });   // #168
     return '';
   }
   function _bArt(sp, cls) {
@@ -924,7 +966,7 @@ const DigCreatures = (() => {
       const row = el('div', 'cri-pick');
       row.appendChild(_eggArt(e));
       const t = el('div', 'cr-title');
-      t.appendChild(el('strong', null, tr(e.channel === 'starter' ? 'egg_starter' : 'egg')));
+      t.appendChild(el('strong', null, _eggName(e)));
       t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : _serial(e.serial, e.edition)));
       t.appendChild(el('span', 'cr-sub muted', tr('i_dur', { t: dur(_eggRules(e).durationHours * 3_600_000 / (_eggRules(e).timeScale || 1)) })));
       row.appendChild(t);
@@ -978,8 +1020,8 @@ const DigCreatures = (() => {
   /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
   function discoverySheet(e) {
     // #157 : cadeau de parrainage et œuf expérimental ont leur propre texte (pas « détaché de la roche »)
-    const ch = e.test ? 'test' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : null;
-    return { found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
+    const ch = e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : null;
+    return { festive: !!e.holiday, kicker: e.holiday ? tr('disc_kicker_xmas') : null, found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
       context: e.test ? tr('i_test') : `${loc(e.edition && e.edition.names)} · ${_serial(e.serial, e.edition)}`,
       foundText: tr('found', { d: day(e.foundAt) }), story: tr(ch ? `disc_story_${ch}` : 'disc_story'), extra: [{ note: true, text: tr('disc_note') }] };
   }
