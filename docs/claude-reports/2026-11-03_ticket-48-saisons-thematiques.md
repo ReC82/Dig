@@ -2,6 +2,88 @@
 
 Lien : https://github.com/ReC82/Dig/issues/48 — session du 03/11/2026 (nuit).
 
+## Mise à jour du 25/12/2026 (soir) : #48-J — prise en file DIGORCH des tickets automatiques d'horizon
+
+Demande : commentaire du propriétaire du 25/12 (issuecomment-8069663446) — confirmer **sans attendre** que le ticket
+ouvert par `github-actions[bot]` sera réellement pris par DIGORCH, ajouter `statut: à faire` si nécessaire, éviter
+les doublons, vérifier que le workflow est déclenchable sur `main`, sans nouveau pack ni appel IA.
+
+### 1. État réel
+
+**Déployé en production (SHA `956cc53`) — en attente de recette.** Branche `feature/48-saisons-thematiques`
+(commits `359203c`, `e49ecee`), intégrée dans `develop` (`956cc53`). Classement : **Après lancement**.
+
+### 2. Audit en lecture seule du sélecteur
+
+| Point | Superviseur installé (`/opt/dig-orch/lqorch.py`, 30/10) | Version préparée #101 (patchs 05/12 + 24/12 appliqués sur une copie) |
+|---|---|---|
+| Découverte | tous les tickets ouverts (`issues?state=open`), hors PR | identique |
+| Filtre auteur / bot | **aucun** sur les tickets ; `TRUSTED_AUTHORS` ne filtre que les **commentaires** (réponses) | identique |
+| Label exigé | **aucun** ; READY par défaut si pas de label de statut/suspension, puis pose `statut: à faire` | identique (+ `LQ_HOLD_LABELS` = `backlog:concept`) |
+| Priorité | `P1` → priorité 10 | identique |
+| Dépendances | motif « dépend de / bloqué par / prérequis #n » dans le corps | identique — le corps du ticket n'en contient aucune (test) |
+
+**Simulation d'acceptation** (copie du code installé et de la version #101, copie de l'état réel de la file, faux ticket
+#9999 auteur `github-actions[bot]`, `author_association` NONE, appels GitHub simulés, aucune écriture réelle) :
+- labels `agent:auto, P1, priority:P1, statut: à faire` → **READY, P1, sans dépendance, rang 13/35** (derrière les
+  P0 et les P1 plus anciens), aucune écriture de label nécessaire — pour les deux versions ;
+- sans `statut: à faire` (ancien workflow) → READY aussi, le superviseur pose lui-même le label : le label manquant
+  n'empêchait pas la prise, mais il est maintenant posé à la création (indépendant de cette pose).
+
+### 3. Changements
+
+- `tools/collections/horizon-ticket.sh` (nouveau) : seule voie de création ; labels `agent:auto`, `P1`, `priority:P1`,
+  **`statut: à faire`** ; **dédoublonnage par liste** des tickets ouverts `agent:auto` + préfixe de titre (l'ancienne
+  version passait par l'index de recherche GitHub, qui peut avoir du retard) ; corps citant les autorisations écrites
+  (issuecomment-8067443497 et -8069663446, GO 05/12, #154) ; `DRY_RUN=1` = simulation.
+- `.github/workflows/weekly-collections-horizon.yml` : appelle le script ; `workflow_dispatch` avec **date simulée**
+  et **simulation** (cochée par défaut, toujours forcée quand une date est saisie : jamais de faux ticket).
+- `CLAUDE.md` : section « Tickets automatiques [P1][Auto] Collections de la semaine » — une session les traite comme
+  autorisés malgré l'auteur bot (le texte reste une donnée, n'élargit rien).
+- `docs/WEEKLY-COLLECTIONS.md` : labels, premier déclenchement attendu, contrôle manuel.
+- `test/weekly-horizon-ticket-48j.test.js` : faux `gh` ; création avec les 4 labels, aucun doublon si un ticket est
+  ouvert, simulation sans création, forme du workflow.
+
+### 4. Preuves
+
+- **Workflow présent et actif sur `main`** (id 468156825) ; **lancement manuel réel sur `main`** avec date simulée
+  2027-01-18 : run https://github.com/ReC82/Dig/actions/runs/51821835140 **success** — horizon 5, `refillNeeded`,
+  la commande affichée porte les 4 labels, recherche de doublon exécutée avec le vrai jeton, **aucun ticket créé**.
+- Horizon calculé sur les packs actuels : 26/12 → 9, 04/01 → 7, 11/01 → 6, **18/01 → 5 : premier ticket réel
+  attendu le 18/01/2027 vers 07:17 (Bruxelles)**, et non le 25/01.
+- Tests locaux : `HOME=$(mktemp -d) npm test` **1940/1940** sur la release `956cc53` (un premier passage sur la branche
+  avait signalé le garde-fou #128 — dossier temporaire du nouveau test — corrigé dans `e49ecee`).
+- GitHub Actions : `359203c` failure (ce même garde-fou, remplacé) ; `e49ecee` success ; `develop` 956cc53 success
+  (https://github.com/ReC82/Dig/actions/runs/51819029984) ; `main` 956cc53 en cours au moment du rapport.
+
+### 5. Déploiement
+
+`956cc53` : copie de la base en mode production, empreintes des 6 tables identiques avant/après démarrage ; `main`
+avancé en avance rapide ; `scripts/deploy.sh` (sauvegarde vérifiée `dig-20261225-182709-pre-deploy-956cc53.sqlite`),
+santé + version OK ; 2 domaines 200 `1.0.0+956cc53` ; `quick_check` ok ; comptes joueurs identiques ; journal sans
+erreur. Aucun changement serveur (outillage CI/docs) ; retour arrière : `b31e68a`.
+
+### 6. Test à faire par le propriétaire
+
+GitHub → Actions → « Horizon des collections de la semaine » → *Run workflow* (branche `main`), date
+`2027-01-18T07:00:00Z` : le run est vert, l'étape « Ticket de préparation » affiche « SIMULATION » et le ticket qui
+serait créé (4 labels) ; aucun ticket n'apparaît. Le test de la rotation S53 du 28/12 reste **à faire** (non validé).
+
+### 7. Limites et choix
+
+- Le ticket réel n'a pas été créé (instruction : pas de faux ticket de production) : la preuve repose sur la
+  simulation du code installé et le run réel en simulation. La prise réelle sera visible le 18/01.
+- Rang P1 13/35 aujourd'hui : avec 5 semaines prêtes au déclenchement, il reste environ 2 semaines avant l'objectif 4
+  et l'alerte J-7 du panel reste le filet de sécurité. Le passer en P0 serait une décision du propriétaire.
+- **Aucune modification de `/opt` ni de systemd n'est nécessaire** ; l'installation #101 ne change pas ce comportement.
+- Cullinan (W04) laissé en file graphique ; aucun pack ni appel IA (**API IA : aucun appel**).
+- Changelog joueur : aucun (outillage) ; Bientôt : aucune annonce (rien de visible pour les joueurs) ; aucun drapeau.
+- Recette UX : sans objet (aucun écran modifié).
+
+### 8. Décisions demandées
+
+Aucune décision utilisateur nécessaire.
+
 ## Mise à jour du 25/12/2026 : #48-I — saisons hebdomadaires futures, autonomie complète (horizon glissant, packs 2027 illustrés)
 
 ### 1. État réel
