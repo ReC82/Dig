@@ -185,3 +185,11 @@ refus insufficient_quota en cours » (14.26 USD avant).
 
 - Après GO : passage public + entrée de changelog joueur (`replacesSoon: "mode-rage"`) + point « nouveau » si pertinent.
 - Hors périmètre (registre #161) : atelier des potions, ingrédients, autres effets, VIP commercial.
+
+## Nettoyage fin de ticket (#138)
+
+**Nettoyage fin de ticket #166** : 2 élément(s) supprimé(s) (190.7 Mo) · libre 23.54 Go → 23.72 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-166-Kuq1eI (10.5 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-166 (180.1 Mo)
+- worktree de release `release-ffdd5c3` retiré ; copie de la base de production et base de test supprimées ; serveurs de
+  test (3101, 3122) arrêtés. Branche `feature/166-rage` conservée.
