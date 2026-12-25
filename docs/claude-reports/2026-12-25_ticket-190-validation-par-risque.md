@@ -6,7 +6,8 @@
 
 ## 1. État réel
 
-**Déployé en production (`ffe0524`, 25/12 19:48 Bruxelles) — en attente de recette.** Politique permanente
+**Déployé en production (`72700e8`, 25/12 20:37 Bruxelles ; précédemment `ffe0524`) — en attente de recette.**
+Reprise du soir : cause démontrée de l'e-mail de test reçu par le propriétaire + garde-fou (section 12). Politique permanente
 appliquée dès ce ticket (preuve unique branche → develop → release → main, CI répartie). Aucun changement de jeu.
 
 ## 2. Diagnostic mesuré (avant)
@@ -188,3 +189,83 @@ Aucune décision utilisateur nécessaire. (Facultatif : si tu veux que l'onglet 
 - supprimé : dossier de session /tmp/dig-session-190-x5JAck (1.3 Mo)
 - supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-190 (188.2 Mo)
 - arrêté (créé par cette session) : un serveur de test orphelin (port 3243) laissé par le premier lancement interrompu.
+
+## 12. Reprise du 25/12 (soir) — « DIG! — E-mail de test » reçu par le propriétaire
+
+Retour du propriétaire (issuecomment-8072766408 et -8072866123) : e-mail réel « DIG! — E-mail de test » reçu le
+25/12/2026 à 17:39:24 UTC ; demande de démontrer le déclencheur, d'empêcher tout envoi réel depuis les tests et
+recettes automatiques, sans nouvel envoi ni effacement de journaux.
+
+### Cause démontrée
+
+- **Mécanisme** : le corps reçu se termine par « (25/12/2026 18:39:24, heure de Bruxelles) ». Seul
+  `scripts/account-mail-test.js` ajoute « , heure de Bruxelles » au gabarit `test` de `server/mailer.js`
+  (`mail-check.js --send` n'envoie que la date). Ce script envoie dès son lancement, **sans argument**, à l'adresse
+  administrateur du SMTP partagé (`~/.config/plugadmin/smtp.env`, lu depuis le HOME).
+- **Déclencheur** (journal DIGORCH `2026-12-25T173628Z-190-25e731b8.jsonl`) : à **17:39:23.42 UTC**, la session
+  #190 précédente a lancé, pour mesurer la suite, `node scripts/run-tests.js --test-reporter=tap … --test-reporter=dot …`
+  avec le **vrai HOME**. L'ancien lanceur prenait ces options pour des fichiers : `node --test` a reçu des options
+  sans fichier et a appliqué son **motif par défaut**, dont `**/*-test.js` → `scripts/account-mail-test.js` exécuté →
+  e-mail parti **1 s plus tard** (17:39:24). La session a interrompu ce lancement à 17:39:28 et corrigé le lanceur
+  (options transmises à part) à 17:39:35, sans voir l'envoi. C'est donc une session Claude (#190) qui l'a déclenché,
+  involontairement.
+- **Recherche d'autres occurrences** : aucun autre lancement de `node --test` sans fichier ni de
+  `account-mail-test.js` dans les journaux DIGORCH depuis sa création (07/12) ni dans les transcriptions Claude du
+  25/12 ; les autres correspondances sont des `ps`/`grep`. La CI GitHub n'a pas de fichier SMTP. Aucun journal effacé,
+  aucun e-mail envoyé pour vérifier.
+
+### Corrections (commits `c2075fd` + `563ddfe`, develop `72700e8`)
+
+- `server/testMailGuard.js` (nouveau) : sous un exécuteur de tests (`NODE_TEST_CONTEXT` posé par `node --test`, ou
+  `DIG_TEST_RUN_DIR` posé par `run-tests.js`, hérités par les serveurs de test), toute connexion SMTP vers un hôte
+  **non local** est refusée (`ETESTGUARD`) **avant** d'ouvrir la connexion : envoi **et** vérification (aucune
+  authentification avec des identifiants réels). Branché sur le mailer SMTP dédié, le SMTP partagé (`server/mailer.js`)
+  et les e-mails de saison (`server/seasonMail.js`). Les faux SMTP locaux des tests (127.0.0.1) fonctionnent toujours.
+  **Aucun effet en production** ni pour une commande manuelle (variables absentes) : les vrais e-mails de
+  début/fin de saison, de compte et les rapports DIGORCH ne changent pas.
+- `scripts/account-mail-test.js` : n'envoie plus rien sans `--send` explicite (code 2) et refuse sous un exécuteur de
+  tests. L'essai réel reste une commande manuelle, sur décision explicite.
+- `test/no-real-mail-190.test.js` (5 tests) : garde-fou (hôtes locaux/non locaux), refus immédiat des trois
+  transports, **reproduction exacte de l'appel du 25/12** (script lancé sans argument avec un HOME contenant un
+  smtp.env → code 2, **zéro connexion** sur le faux serveur), inventaire figé des fichiers hors `test/` captés par
+  le motif par défaut de `node --test` (tout nouveau `*-test.js` doit être inoffensif sans argument), lanceur à liste
+  explicite.
+- Règle permanente : `docs/OPERATIONS.md` (« Aucun e-mail réel depuis un test ») et `CLAUDE.md` (section #190).
+- Test existant corrigé : `#190 preuves` supposait à tort que deux commits successifs ont des arbres différents (faux
+  après une fusion sans effet d'un develop déjà contenu) ; arbres identiques = équivalents, comme son assertion
+  précédente. Mon nouveau test contenait un chemin `/tmp` en dur (règle #128) : retiré.
+
+Changelog joueur : aucun (outillage interne, rien de visible). Bientôt : aucune annonce (technique).
+
+### Validation, CI, déploiement
+
+- **Tests locaux** : `validate.js` profil **CRITIQUE** (mailer = code commun) — 259/259 fichiers, **1955/1955 verts**,
+  13 min 44 s, HOME isolé, preuve arbre `6093d0bf09e6`. Un premier passage (1953/1955) avait révélé les deux défauts
+  de test corrigés ci-dessus ; aucun test relancé « jusqu'au vert ». Develop et release : **preuve réutilisée**
+  (arbre identique), aucun test relancé.
+- **GitHub Actions** : branche `563ddfe` success (run 51836967215) ; develop `72700e8` **success**, Verdict
+  (CRITIQUE), 4 parts (https://github.com/ReC82/Dig/actions/runs/51836978712).
+- **Copie de la base de production** (release `72700e8`, port 3122, e-mails coupés) : `/health` ok, version
+  `1.0.0+72700e8`, empreintes des 6 tables identiques avant/après démarrage ; copie supprimée.
+- **Déploiement** : `main` avancé `ffe0524 → 72700e8` (avance rapide), `deploy.sh` de la release, sauvegarde
+  vérifiée `dig-20261225-203657-pre-deploy-72700e8.sqlite`, santé + version OK. Après : les deux domaines 200 et
+  `1.0.0+72700e8`, `quick_check` ok, empreintes joueurs identiques à la sauvegarde, aucun `error` au journal ; au
+  démarrage, le mailer de production annonce toujours « e-mails de compte actifs … connexion SMTP vérifiée » : le
+  garde-fou n'agit pas en production. Retour arrière : `git -C /home/ubuntu/Dig reset --keep ffe0524` + redémarrage.
+- **API IA** : aucun appel. **Recette UX** : sans objet (aucun écran).
+
+### Test à faire par le propriétaire
+
+Rien à faire en jeu. Contrôle facultatif : **ne plus recevoir** de « DIG! — E-mail de test » non demandé ; les
+e-mails légitimes (compte, début/fin de saison, rapports DIGORCH) continuent d'arriver normalement.
+
+### Décisions demandées
+
+Aucune décision utilisateur nécessaire.
+
+### Restes / signalé (non fait, hors périmètre)
+
+- `server/seed-test.js`, `server/test-season.js`, `scripts/test-*.js` sont aussi captés par le motif par défaut
+  de `node --test` ; ils sont inoffensifs sans argument (garde DB_FILE, base isolée, lecture seule) et figés par
+  l'inventaire. Un renommage (sortir du motif) serait plus propre mais casserait des commandes documentées : à
+  proposer si souhaité.
