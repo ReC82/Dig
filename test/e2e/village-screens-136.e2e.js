@@ -51,6 +51,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     await page.goto(BASE + '/');
     await page.waitForSelector('#block-name:not(:empty)');
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    await page.addStyleTag({ content: '#pvp-intro { display: none !important; }' });   // fenêtre d'accueil des duels (#126)
     await pause(800);
     await page.evaluate(async () => { GameState.coinsCents = 2_000_000_000; GameState.relicFragments = 50; renderStats(); Save.save(); await _syncToCloud(); });
     const uid = db.prepare('SELECT id FROM users WHERE username = ?').get(user).id;
@@ -85,7 +86,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     check(tag, 'maison : niveau visible sur le visuel', scr.badge === 'Niv. 1', scr.badge);
     check(tag, 'un seul bouton retour', scr.backs === 1, String(scr.backs));
     check(tag, 'titre = nom du bâtiment', /Maison principale/.test(scr.title || ''), scr.title);
-    check(tag, 'sections hiérarchisées (En bref → Amélioration)', scr.secs.join('|') === 'En bref|Amélioration', scr.secs.join('|'));
+    check(tag, 'sections hiérarchisées (En bref → Mes Diglings → Amélioration)', scr.secs.join('|') === 'En bref|🦎 Mes Diglings|Amélioration', scr.secs.join('|'));
     check(tag, 'emplacement niveau 2 « bientôt » sans bouton', /Niveau 2 — bientôt/.test(scr.soon) && /diagonales/.test(scr.soon) && !scr.upBtn, scr.soon.slice(0, 120));
     check(tag, 'infos parcelles', scr.stats.length === 3 && /Parcelles2/.test(scr.stats[0].replace(/\s/g, '')), scr.stats.join(' / '));
     await page.screenshot({ path: `${SHOTS}/village136-${tag}-maison.png`, fullPage: false });
