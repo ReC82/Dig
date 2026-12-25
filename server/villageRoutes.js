@@ -40,7 +40,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     const uid = player(req, res); if (!uid) return;
     try { res.json(village.playerView(uid)); } catch (err) { fail(res, err, 'GET /api/village'); }
   });
-  const action = (path, fn) => app.post(path, limit.shop, (req, res) => {
+  const action = (path, fn) => app.post(path, limit.village || limit.shop, (req, res) => {
     const uid = player(req, res); if (!uid) return;
     const b = req.body ?? {};
     if (b.controllerId !== undefined && !playSession.isValidControllerId(b.controllerId)) return res.status(400).json({ error: 'Champ "controllerId" invalide.' });

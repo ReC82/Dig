@@ -45,7 +45,7 @@ const DigVillage = (() => {
       ok_land: 'Terrain acheté ! Construis maintenant ta maison.', ok_house: 'Maison construite ! Ton village peut grandir.', ok_build: '{name} construit !',
       ok_move: 'Bâtiment déplacé.', ok_parcel: 'Nouvelle parcelle achetée !', ok_test: '(TEST : aucune monnaie débitée)',
       e_missing: 'Il te manque des ressources.', e_stale: 'Ton village a changé sur un autre appareil : vue actualisée.',
-      e_net: 'Réseau indisponible : réessaie, rien ne sera débité deux fois.', e_generic: 'Action impossible : {msg}', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
+      e_rate: 'Trop d\'actions d\'affilée : réessaie dans {s} s.', e_net: 'Réseau indisponible : réessaie, rien ne sera débité deux fois.', e_generic: 'Action impossible : {msg}', e_no_save: 'Joue d\'abord quelques blocs pour avoir une sauvegarde.',
       summary: '{p} parcelle(s) · {b} bâtiment(s)', map_aria: 'Carte de ton village. Flèches : se déplacer ; + et − : zoom ; Entrée : choisir.',
       test_cur: 'TEST : {cost} non débités',
       scr_back_house: '← Maison', scr_back: '← Village', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Déplacer sur la carte',
@@ -92,7 +92,7 @@ const DigVillage = (() => {
       ok_land: 'Land bought! Now build your house.', ok_house: 'House built! Your village can grow.', ok_build: '{name} built!',
       ok_move: 'Building moved.', ok_parcel: 'New plot bought!', ok_test: '(TEST: no currency spent)',
       e_missing: 'You\'re missing some resources.', e_stale: 'Your village changed on another device: view refreshed.',
-      e_net: 'Network unavailable: try again, nothing will be charged twice.', e_generic: 'Action not possible: {msg}', e_no_save: 'Play a few blocks first so you have a save.',
+      e_rate: 'Too many actions in a row: try again in {s} s.', e_net: 'Network unavailable: try again, nothing will be charged twice.', e_generic: 'Action not possible: {msg}', e_no_save: 'Play a few blocks first so you have a save.',
       summary: '{p} plot(s) · {b} building(s)', map_aria: 'Map of your village. Arrows: move; + and −: zoom; Enter: select.',
       test_cur: 'TEST: {cost} not spent',
       scr_back_house: '← House', scr_back: '← Village', scr_level: 'Level {n}', scr_level_max: 'Level {n} / {m}', scr_move: '↔️ Move on the map',
@@ -139,7 +139,7 @@ const DigVillage = (() => {
       ok_land: 'Grond gekocht! Bouw nu je huis.', ok_house: 'Huis gebouwd! Je dorp kan groeien.', ok_build: '{name} gebouwd!',
       ok_move: 'Gebouw verplaatst.', ok_parcel: 'Nieuw perceel gekocht!', ok_test: '(TEST: niets uitgegeven)',
       e_missing: 'Je mist grondstoffen.', e_stale: 'Je dorp is op een ander toestel gewijzigd: weergave vernieuwd.',
-      e_net: 'Netwerk niet beschikbaar: probeer opnieuw, er wordt niets dubbel aangerekend.', e_generic: 'Actie niet mogelijk: {msg}', e_no_save: 'Speel eerst een paar blokken zodat je een opslag hebt.',
+      e_rate: 'Te veel acties na elkaar: probeer het over {s} s opnieuw.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw, er wordt niets dubbel aangerekend.', e_generic: 'Actie niet mogelijk: {msg}', e_no_save: 'Speel eerst een paar blokken zodat je een opslag hebt.',
       summary: '{p} perceel/percelen · {b} gebouw(en)', map_aria: 'Kaart van je dorp. Pijlen: verplaatsen; + en −: zoomen; Enter: kiezen.',
       test_cur: 'TEST: {cost} niet uitgegeven',
       scr_back_house: '← Huis', scr_back: '← Dorp', scr_level: 'Niveau {n}', scr_level_max: 'Niveau {n} / {m}', scr_move: '↔️ Verplaatsen op de kaart',
@@ -186,7 +186,7 @@ const DigVillage = (() => {
       ok_land: '¡Terreno comprado! Ahora construye tu casa.', ok_house: '¡Casa construida! Tu aldea puede crecer.', ok_build: '¡{name} construido!',
       ok_move: 'Edificio movido.', ok_parcel: '¡Nueva parcela comprada!', ok_test: '(PRUEBA: no se gasta nada)',
       e_missing: 'Te faltan recursos.', e_stale: 'Tu aldea cambió en otro dispositivo: vista actualizada.',
-      e_net: 'Red no disponible: vuelve a intentarlo, nada se cobrará dos veces.', e_generic: 'Acción imposible: {msg}', e_no_save: 'Juega antes algunos bloques para tener una partida guardada.',
+      e_rate: 'Demasiadas acciones seguidas: vuelve a intentarlo en {s} s.', e_net: 'Red no disponible: vuelve a intentarlo, nada se cobrará dos veces.', e_generic: 'Acción imposible: {msg}', e_no_save: 'Juega antes algunos bloques para tener una partida guardada.',
       summary: '{p} parcela(s) · {b} edificio(s)', map_aria: 'Mapa de tu aldea. Flechas: moverse; + y −: zoom; Intro: elegir.',
       test_cur: 'PRUEBA: {cost} no gastados',
       scr_back_house: '← Casa', scr_back: '← Aldea', scr_level: 'Nivel {n}', scr_level_max: 'Nivel {n} / {m}', scr_move: '↔️ Mover en el mapa',
@@ -1052,6 +1052,13 @@ const DigVillage = (() => {
       if (!p.keepScreen) _screen = null;
       _msg = { text: `${p.ok()}${d.sandbox ? ` ${tr('ok_test')}` : ''}`, kind: 'ok' };
       if (hooks.toast && !d.duplicate) try { hooks.toast('🏡', p.ok(), 'success'); } catch (_) {}
+      render();
+      return;
+    }
+    // #168 : plafond anti-rafale (429) — rien n'a été débité ; la confirmation reste ouverte avec la même clé de
+    // requête, le joueur réessaie après le délai indiqué (message traduit, plus de « Action impossible : … »).
+    if (r.status === 429) {
+      _msg = { text: tr('e_rate', { s: Math.max(1, Math.round(Number(d.retryAfter) || 60)) }), kind: 'err' };
       render();
       return;
     }

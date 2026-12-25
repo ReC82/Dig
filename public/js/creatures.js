@@ -28,7 +28,7 @@ const DigCreatures = (() => {
       add_fuel: '🔥 Ajouter', fuel_qty: 'Charbon à ajouter', stock: 'Ton stock : {n}', pet: '🤲 Caresser', hatch: '🐣 Faire éclore',
       rules: 'Garde l\'œuf au chaud ({f} charbon par heure, réserve max {m}) et caresse-le au moins toutes les {c} h. Sans charbon ou sans caresse, il attend : il n\'est jamais perdu. Durée : {d}.',
       petted: 'Tu caresses l\'œuf… il frémit doucement. 💛', fueled: '{q} charbon ajouté.', hatched: 'L\'œuf a éclos : voici {n} ! 🎉', incubated: 'Œuf placé dans l\'incubateur.',
-      found_toast: 'Incroyable ! Tu as trouvé un œuf fossilisé (n° {n}) ! 🥚', err: 'Action impossible.', e_net: 'Réseau indisponible : réessaie, rien ne sera compté deux fois.',
+      found_toast: 'Incroyable ! Tu as trouvé un œuf fossilisé (n° {n}) ! 🥚', err: 'Action impossible.', e_rate: 'Trop d\'actions d\'affilée : réessaie dans {s} s.', e_net: 'Réseau indisponible : réessaie, rien ne sera compté deux fois.',
       e_missing: 'Pas assez de charbon dans ton inventaire.', e_reserve_full: 'La réserve est trop pleine pour cette quantité (place : {room}).', e_not_ready: 'Pas encore prêt.',
       male: '♂ Mâle', female: '♀ Femelle', level: 'Niveau {n}', stamina: 'Stamina {a} / {b}', variant: 'Variante : {v}', born: 'Éclos le {d}', from_egg: 'Né de l\'œuf n° {n}, trouvé le {d}',
       stats: 'Statistiques', s_hp: 'PV', s_atk: 'Attaque', s_def: 'Défense', s_shield: 'Bouclier', s_speed: 'Vitesse', skills: 'Compétences', active: 'Active', passive: 'Passive',
@@ -101,7 +101,7 @@ const DigCreatures = (() => {
       add_fuel: '🔥 Add', fuel_qty: 'Coal to add', stock: 'Your stock: {n}', pet: '🤲 Pet', hatch: '🐣 Hatch',
       rules: 'Keep the egg warm ({f} coal per hour, max reserve {m}) and pet it at least every {c} h. Without coal or petting it just waits: it is never lost. Duration: {d}.',
       petted: 'You pet the egg… it gently quivers. 💛', fueled: '{q} coal added.', hatched: 'The egg hatched: meet {n}! 🎉', incubated: 'Egg placed in the incubator.',
-      found_toast: 'Amazing! You found a fossil egg (No. {n})! 🥚', err: 'Action not possible.', e_net: 'Network unavailable: try again, nothing will be counted twice.',
+      found_toast: 'Amazing! You found a fossil egg (No. {n})! 🥚', err: 'Action not possible.', e_rate: 'Too many actions in a row: try again in {s} s.', e_net: 'Network unavailable: try again, nothing will be counted twice.',
       e_missing: 'Not enough coal in your inventory.', e_reserve_full: 'The reserve is too full for that amount (room: {room}).', e_not_ready: 'Not ready yet.',
       male: '♂ Male', female: '♀ Female', level: 'Level {n}', stamina: 'Stamina {a} / {b}', variant: 'Variant: {v}', born: 'Hatched on {d}', from_egg: 'Born from egg No. {n}, found on {d}',
       stats: 'Stats', s_hp: 'HP', s_atk: 'Attack', s_def: 'Defense', s_shield: 'Shield', s_speed: 'Speed', skills: 'Skills', active: 'Active', passive: 'Passive',
@@ -171,7 +171,7 @@ const DigCreatures = (() => {
       add_fuel: '🔥 Toevoegen', fuel_qty: 'Steenkool toevoegen', stock: 'Je voorraad: {n}', pet: '🤲 Aaien', hatch: '🐣 Laten uitkomen',
       rules: 'Houd het ei warm ({f} steenkool per uur, max. reserve {m}) en aai het minstens om de {c} u. Zonder steenkool of aaien wacht het gewoon: het gaat nooit verloren. Duur: {d}.',
       petted: 'Je aait het ei… het trilt zachtjes. 💛', fueled: '{q} steenkool toegevoegd.', hatched: 'Het ei is uitgekomen: maak kennis met {n}! 🎉', incubated: 'Ei in de broedmachine gelegd.',
-      found_toast: 'Ongelooflijk! Je vond een fossiel ei (nr. {n})! 🥚', err: 'Actie niet mogelijk.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw, niets wordt dubbel geteld.',
+      found_toast: 'Ongelooflijk! Je vond een fossiel ei (nr. {n})! 🥚', err: 'Actie niet mogelijk.', e_rate: 'Te veel acties na elkaar: probeer het over {s} s opnieuw.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw, niets wordt dubbel geteld.',
       e_missing: 'Niet genoeg steenkool in je inventaris.', e_reserve_full: 'De reserve is te vol voor deze hoeveelheid (ruimte: {room}).', e_not_ready: 'Nog niet klaar.',
       male: '♂ Mannetje', female: '♀ Vrouwtje', level: 'Niveau {n}', stamina: 'Uithouding {a} / {b}', variant: 'Variant: {v}', born: 'Uitgekomen op {d}', from_egg: 'Geboren uit ei nr. {n}, gevonden op {d}',
       stats: 'Statistieken', s_hp: 'LP', s_atk: 'Aanval', s_def: 'Verdediging', s_shield: 'Schild', s_speed: 'Snelheid', skills: 'Vaardigheden', active: 'Actief', passive: 'Passief',
@@ -241,7 +241,7 @@ const DigCreatures = (() => {
       add_fuel: '🔥 Añadir', fuel_qty: 'Carbón a añadir', stock: 'Tu reserva: {n}', pet: '🤲 Acariciar', hatch: '🐣 Eclosionar',
       rules: 'Mantén el huevo caliente ({f} carbón por hora, reserva máx. {m}) y acarícialo al menos cada {c} h. Sin carbón o sin caricias, simplemente espera: nunca se pierde. Duración: {d}.',
       petted: 'Acaricias el huevo… tiembla suavemente. 💛', fueled: '{q} de carbón añadido.', hatched: 'El huevo ha eclosionado: ¡te presentamos a {n}! 🎉', incubated: 'Huevo colocado en la incubadora.',
-      found_toast: '¡Increíble! ¡Has encontrado un huevo fósil (n.º {n})! 🥚', err: 'Acción imposible.', e_net: 'Red no disponible: vuelve a intentarlo, nada contará dos veces.',
+      found_toast: '¡Increíble! ¡Has encontrado un huevo fósil (n.º {n})! 🥚', err: 'Acción imposible.', e_rate: 'Demasiadas acciones seguidas: vuelve a intentarlo en {s} s.', e_net: 'Red no disponible: vuelve a intentarlo, nada contará dos veces.',
       e_missing: 'No tienes suficiente carbón en tu inventario.', e_reserve_full: 'La reserva está demasiado llena para esa cantidad (espacio: {room}).', e_not_ready: 'Aún no está listo.',
       male: '♂ Macho', female: '♀ Hembra', level: 'Nivel {n}', stamina: 'Energía {a} / {b}', variant: 'Variante: {v}', born: 'Eclosionó el {d}', from_egg: 'Nacido del huevo n.º {n}, encontrado el {d}',
       stats: 'Estadísticas', s_hp: 'PV', s_atk: 'Ataque', s_def: 'Defensa', s_shield: 'Escudo', s_speed: 'Velocidad', skills: 'Habilidades', active: 'Activa', passive: 'Pasiva',
@@ -348,19 +348,23 @@ const DigCreatures = (() => {
     const k = `${kind}:${egg.uuid}:${JSON.stringify(extra)}`;
     if (!pendingKeys.has(k)) pendingKeys.set(k, _reqId());
     busy = true; flash = null;
+    const scope = _inc;   // #168 : le message n'appartient qu'à l'incubateur (ouverture) d'où part l'action
     let r = null;
     try { r = await api('POST', `/api/creatures/${kind}`, { eggUuid: egg.uuid, requestId: pendingKeys.get(k), ...extra }); }
     catch (_) { r = null; }
     busy = false;
-    if (!r) { flash = { ok: false, text: tr('e_net') }; _redraw(); return; }
+    if (!r) { flash = { ok: false, text: tr('e_net'), inc: scope }; _redraw(); return; }
     pendingKeys.delete(k);
     if (r.data && r.data.creatures) data = r.data.creatures;
-    if (!r.ok) {
+    if (!r.ok && r.status === 429) {
+      // #168 : plafond anti-rafale — rien n'a été compté, message traduit avec le délai réel
+      flash = { ok: false, text: tr('e_rate', { s: Math.max(1, Math.round(Number(r.data && r.data.retryAfter) || 60)) }) };
+    } else if (!r.ok) {
       const c = r.data && r.data.code;
       const key = `e_${c}`;
       flash = { ok: false, text: TXT.fr[key] ? tr(key, { room: r.data.room ?? '' }) : (r.data && r.data.error) || tr('err') };
     } else if (kind === 'care') flash = { ok: true, text: tr('petted'), pet: egg.uuid };
-    else if (kind === 'fuel') flash = { ok: true, text: tr('fueled', { q: num(extra.qty) }) };
+    else if (kind === 'fuel') flash = { ok: true, text: tr('fueled', { q: num(extra.qty) }), egg: egg.uuid };
     else if (kind === 'incubate') flash = { ok: true, text: tr('incubated') };
     else if (kind === 'hatch') {
       const cr = r.data.result && r.data.result.creature;
@@ -369,6 +373,7 @@ const DigCreatures = (() => {
       flash = { ok: true, text: tr('hatched', { n: name }) };
       try { if (typeof showAchievement === 'function') showAchievement('🐣', tr('hatched', { n: name }), 'success', { key: `creature-hatch:${egg.uuid}` }); } catch (_) {}
     }
+    if (flash) flash.inc = scope;
     _redraw();
   }
   function _redraw() { if (typeof redraw === 'function') redraw(); }
@@ -383,7 +388,7 @@ const DigCreatures = (() => {
       if (inc.progress >= 0.5) cls.push('crack-1');
       if (inc.progress >= 0.85) cls.push('crack-2');
     }
-    if (flash && flash.pet === e.uuid) cls.push('is-petted');
+    if (flash && flash.pet === e.uuid && (flash.inc || null) === (_inc || null)) cls.push('is-petted');
     const a = el('div', cls.join(' '));
     a.setAttribute('aria-hidden', 'true');
     if (e.eggImage) {   // visuel validé et publié (atelier d'icônes) ; repli : œuf dessiné en CSS
@@ -483,7 +488,8 @@ const DigCreatures = (() => {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
-    if (flash) box.appendChild(el('p', `mon-msg${flash.ok ? '' : ' is-error'}`, flash.text));
+    // #168 : les messages d'un incubateur du village (caresse, charbon…) restent dans cet incubateur
+    if (flash && !flash.inc) box.appendChild(el('p', `mon-msg${flash.ok ? '' : ' is-error'}`, flash.text));
     const stLive = !!(data.starter && data.starter.live && !data.starter.found);
     if (!data.eggs.length && !stLive) box.appendChild(el('p', 'mon-note muted', tr('no_special')));   // #163 : le premier œuf n'est pas « extrêmement rare »
     // #163 (recette du 24/12) — premier œuf EN TÊTE (carte compacte), distinct de la chasse fondatrice limitée en dessous
@@ -866,6 +872,7 @@ const DigCreatures = (() => {
   function _stopIncubator() { if (_inc && _inc.timer) clearInterval(_inc.timer); _inc = null; }
   async function mountIncubator(box, { buildingId = null, apiFn = null } = {}) {
     _stopIncubator();
+    flash = null;   // #168 : jamais de message hérité d'un autre incubateur, d'un onglet ou d'une ouverture précédente
     _inc = { box, buildingId, at: Date.now(), timer: 0, hatch: null, err: false };
     box.classList.add('cri');
     box.appendChild(el('p', 'cri-muted', tr('loading')));
@@ -926,9 +933,12 @@ const DigCreatures = (() => {
     // #168 : incubateur événementiel → décor givré (dôme glacé, flocons) ; même mécanique que l'incubateur ordinaire
     const bld = _inc.buildingId != null && data ? (data.incubators || []).find(i => i.id === _inc.buildingId) : null;
     box.classList.toggle('is-event', !!bld && bld.eggClass === 'event');
-    if (flash) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
-    if (_inc.hatch) { box.appendChild(_hatchScene(_inc.hatch)); return; }
     const e = _incEgg();
+    // #168 : message affiché seulement s'il vient d'une action faite dans CET incubateur ; une caresse (ou le
+    // charbon) ne s'affiche qu'avec l'œuf concerné encore présent — incubateur vide = jamais « Tu caresses l'œuf ».
+    const own = !!flash && flash.inc === _inc && (!flash.pet || (!!e && e.uuid === flash.pet)) && (!!e || !flash.egg || !!_inc.hatch);
+    if (own) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
+    if (_inc.hatch) { box.appendChild(_hatchScene(_inc.hatch)); return; }
     if (!e) { _drawPlacement(box); return; }
     const inc = e.incubation;
     const scene = el('div', 'cri-scene');
@@ -977,7 +987,7 @@ const DigCreatures = (() => {
     if (e.test) box.appendChild(el('p', 'cri-muted', tr('i_test_note')));
     box.appendChild(_rulesBox(_eggRules(e)));
     _fillIncubator(e, _project(inc, Date.now() - _inc.at));
-    if (flash && flash.pet === e.uuid) { const h = box.querySelector('.cri-hearts'); if (h) h.classList.add('is-on'); }
+    if (own && flash.pet === e.uuid) { const h = box.querySelector('.cri-hearts'); if (h) h.classList.add('is-on'); }
   }
   /** Met à jour les valeurs vivantes (chaque seconde) sans reconstruire les boutons. */
   function _fillIncubator(e, p) {
