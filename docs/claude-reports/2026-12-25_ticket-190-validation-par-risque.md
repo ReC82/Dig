@@ -6,7 +6,8 @@
 
 ## 1. État réel
 
-__ETAT__
+**Déployé en production (`ffe0524`, 25/12 19:48 Bruxelles) — en attente de recette.** Politique permanente
+appliquée dès ce ticket (preuve unique branche → develop → release → main, CI répartie). Aucun changement de jeu.
 
 ## 2. Diagnostic mesuré (avant)
 
@@ -73,7 +74,29 @@ code critique, aucun test ne couvre le code) → CRITIQUE.
 
 ## 4. Mesures après (mêmes conditions : même machine, même Node 22.23, même suite)
 
-__APRES__
+Mesures de ce ticket (profil CRITIQUE : il touche le pipeline lui-même) et essais STANDARD/RAPIDE :
+
+| Étape | Avant (24–25/12) | Après (mesuré 25/12) |
+|---|---|---|
+| Suite complète locale | 12–16 min, **3 à 6 fois** par livraison | 13 min 37 s / 13 min 47 s, **1 fois** (CRITIQUE seulement) |
+| Tests locaux STANDARD (ex. `public/js/village.js` + CSS, comme #136) | 3 suites complètes ≈ 44 min | **33 fichiers, 48–50 s** (289 tests) |
+| Tests locaux RAPIDE (rapport, CSS, contenu) | 3 suites complètes | 0 à quelques fichiers, secondes |
+| Même contenu déjà vert (develop, release, rapport `.md`) | suite complète rejouée | **preuve réutilisée : 0,2–1,3 s** |
+| Contrôle « sans clé IA » | 1 suite complète de plus | inclus (HOME isolé systématique) |
+| `npm run check` | 25 s | **1,2 s** |
+| CI branche (suite complète) | 7 min 30 – 10 min, 1 job | **4 min 03 – 4 min 20 s**, 4 parts isolées ([run 51829527542](https://github.com/ReC82/Dig/actions/runs/51829527542)) |
+| CI develop après merge (arbre identique) | 7–10 min, tout rejoué | **1 min 19 s**, « Verdict (CRITIQUE · preuve réutilisée c3a8754) » ([run 51829005994](https://github.com/ReC82/Dig/actions/runs/51829005994), [run 51831371474](https://github.com/ReC82/Dig/actions/runs/51831371474)) |
+| CI main (même SHA que develop) | 7–10 min, tout rejoué | parts sautées, preuve citée ([run 51831682689](https://github.com/ReC82/Dig/actions/runs/51831682689)) |
+| Suites complètes par livraison (local + CI) | 6 à 9 | STANDARD : 0 local + 1 CI ; CRITIQUE : 1 local + 1 CI ; RAPIDE : 0 (+ nuit) |
+
+Temps technique estimé d'une livraison (hors codage, mesures ci-dessus + `npm ci` release 1 min 57 s + copie de
+base ≈ 1 min + déploiement 2 s) : **RAPIDE ≈ 5 min, STANDARD ≈ 8–10 min** (CI 4 min en parallèle du merge),
+**CRITIQUE ≈ 20 min** (dont 14 min de suite locale) — contre 45 à 75 min de suites mesurées avant.
+
+Rejeu du classement sur les dernières intégrations réelles de develop : #136 Mes Diglings → STANDARD 35 fichiers
+(≈ 50 s) ; #168 auto-activation → STANDARD 8 fichiers (≈ 21 s) ; rapports → RAPIDE 0 test ; #168 Givrelutin,
+#48-J, #167, #165, #164, #166 → CRITIQUE (ils touchent `server/index.js`, `creatures.js`, un workflow…), donc une
+seule suite complète au lieu de 4 locales + 3 CI. Ce classement prudent est voulu (« doute → CRITIQUE »).
 
 ## 5. Vérifications
 
@@ -89,7 +112,27 @@ __APRES__
 
 ## 6. Déploiement
 
-__DEPLOY__
+- SHA déployé : **`ffe0524`** (develop, merge #190) — `main` avancé en avance rapide `956cc53 → ffe0524`.
+- Tests : suite complète locale 1 950/1 950 (13 min 47 s, HOME isolé, preuve arbre `08eeaac0`) sur le contenu
+  exact de la branche `797d922` ; develop `ffe0524` et release : **même arbre**, preuve réutilisée (citée) ; CI
+  branche 797d922 [success](https://github.com/ReC82/Dig/actions/runs/51829527542) (4 parts), CI develop ffe0524
+  [success](https://github.com/ReC82/Dig/actions/runs/51831371474) (preuve réutilisée 797d922).
+- Copie de la base de production : serveur démarré sur la release (port 3122), `/health` ok, `/api/version` =
+  `1.0.0+ffe0524`, empreintes `users`, `user_saves`, `season_rankings`, `seasons`, `leagues`,
+  `player_click_tracking` identiques avant/après ; copie supprimée.
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261225-194811-pre-deploy-ffe0524.sqlite` ; `deploy.sh` : santé et
+  version OK (`npm ci` non nécessaire, lockfile inchangé).
+- Après déploiement : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+ffe0524` ; journal
+  sans erreur ; `pragma quick_check` = ok ; empreintes joueurs identiques à la sauvegarde pré-déploiement.
+
+**Test à faire par le propriétaire (aucun test en jeu : rien ne change pour les joueurs)** :
+1. GitHub → Actions → CI : les runs du 25/12 ~19:30–19:50 montrent « Plan de validation », « Contrôle rapide »,
+   « Suite complète 1/4…4/4 » puis « Verdict (CRITIQUE) » ; sur develop/main : « Verdict (CRITIQUE · preuve
+   réutilisée …) » en ~1 min 20 s, parts sautées.
+2. Demain 26/12 après 03:40 Bruxelles : un run « schedule » complet sur develop (4 parts), vert ; aucun ticket
+   « [P0][Auto] Régression complète de nuit » ouvert.
+3. À la prochaine petite retouche (UI/contenu) : le rapport de la session doit citer « profil RAPIDE/STANDARD,
+   n/258 fichiers, durée » et « preuve réutilisée » pour develop/release, sans 3 suites complètes.
 
 Aucune donnée joueur, aucun schéma, aucun réglage, aucune infrastructure touchés ; le serveur de jeu est inchangé
 (le déploiement redémarre le service comme tout déploiement ordinaire).
@@ -127,3 +170,14 @@ Aucune décision utilisateur nécessaire. (Facultatif : si tu veux que l'onglet 
 - Ports fixes en collision (3193, 3196) : ports dynamiques si un jour on veut paralléliser localement.
 - Mesurer la prochaine session réelle avec `node scripts/session-timeline.js <journal> ` et ajuster le classement
   (ex. modules serveur que l'expérience montre sûrs en STANDARD).
+
+## 10. Rubriques obligatoires
+
+- **Tests locaux** : `validate.js` CRITIQUE 1 950/1 950 (797d922, 13 min 47 s) ; régression volontaire bloquée (code 1) ; tests #190 10/10.
+- **GitHub Actions** : branche 797d922 success (4 parts) ; develop ffe0524 success (preuve réutilisée 797d922) ; main ffe0524 : preuve réutilisée, parts sautées (run 51831682689).
+- **Version servie** : `1.0.0+ffe0524` sur les deux domaines.
+- **Changelog joueur** : aucun — changement purement technique (pipeline de tests/CI), ligne `Changelog-joueur: aucun (…)` dans les commits.
+- **Onglet Bientôt** : aucune annonce — outillage interne, rien de visible pour les joueurs.
+- **Drapeaux bêta** : aucun drapeau touché (audit #139 non nécessaire).
+- **API IA** : aucun appel IA.
+- **Recette UX** : sans objet (aucun écran modifié).
