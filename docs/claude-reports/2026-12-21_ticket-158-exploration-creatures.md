@@ -4,6 +4,80 @@ https://github.com/ReC82/Dig/issues/158 · Session DIGORCH du 21/12/2026 · GO d
 (dépendance #157 : « ne pas activer l'exploration, même de test, avant le GO éclosion »).
 
 
+## Reprise du 25/12/2026 — plus aucune ressource minière rapportée par les Diglings (ton retour de recette)
+
+**État réel : Déployé en production (SHA `9044831`) — en attente de ta recette.** Recette toujours ouverte (créature de
+recette seule), **exploration publique toujours fermée**.
+
+- **Déclencheur** : ton retour de recette du 25/12 14:59 (commentaire 8068279053) — parcours validé, mais **décision
+  ferme : aucun Digling ne rapporte une ressource déjà obtenable au minage** (pierre, charbon, minerais ; les runes ciblent
+  déjà les matériaux) ; exception : expéditions hivernales Niviko #168 (Glace antique, Éclat d'étoile de Noël).
+  Coordination #186 / #188 respectée : moteur, durée, recette inchangés, aucun mode « Aventure » ajouté ici.
+- **Changement** (`server/creatureExplore.js`) :
+  1. **Zones par défaut** : Lisière des bois = **bois 3–6 seul** (texte FR/EN/NL/ES sans « pierres ») ; **Vieille carrière
+     retirée** (ses images restent dans `public/assets`, inutilisées).
+  2. **Garde-fou d'enregistrement** : toute récompense qui est un matériau du minage (catalogue des blocs publié,
+     `monuments.materials()` / source « mining ») est refusée par le panel et l'API admin (`mining_item`), même mêlée à
+     du bois ou dans une zone cachée — valable aussi pour les futures tables publiques (même liste de zones).
+  3. **Garde-fou de lecture** : `settings()` filtre toute ressource minière d'une configuration enregistrée (ou injectée
+     en base) ; une zone sans récompense autorisée disparaît. Départ, tirage, aperçu des gains (`rewards` des zones) et
+     objets affichés (`exploreItems`) passent tous par ce filtre. Objet inconnu = refusé ; catalogue illisible = seuls
+     bois et ressources #168 admis.
+  4. **Décision unique** `issue158-no-mining-loot-2026-12-25` (appliquée au démarrage, jamais rejouée) : nettoie la
+     configuration enregistrée en production (Lisière bois + pierre → bois ; carrière retirée ; texte mis à jour). Elle
+     n'ouvre rien et n'écrit rien si le catalogue est illisible (retentée au démarrage suivant).
+  5. Textes joueur des règles : « matériaux seulement » → « ressources hors mine seulement » (4 langues) ; aide du panel.
+- **Rien de rétroactif** : explorations déjà engagées (butin figé au départ, ex. `bois 4 + pierre 1`), journaux et butin
+  de recette déjà enregistré (bois 14, pierre 3 — isolé, jamais crédité) **inchangés**. Recette 30 min / ⚡30 / +60/h,
+  stamina, idempotence, RESET et séparation du butin de test **inchangés**. Expéditions Niviko #168 **inchangées**
+  (une expédition « givre » d'un joueur était en cours au déploiement : intacte).
+- **Tests** : nouveau `test/creatures-explore-no-mining-158.test.js` (configuration de production reproduite : filtrage
+  avant décision, décision unique, autres réglages intacts, exploration engagée et butin intacts, refus panel, injection
+  en base jamais tirée) ; `creatures-explore-158` et `creatures-explore-decision-158` mis à jour (1 zone, butin bois seul,
+  refus pierre/charbon/minerai_fer/grès, `exclusive_item` #168 conservé).
+
+### Validation, déploiement (25/12/2026 21:09 Bruxelles)
+
+- **Profil CRITIQUE** (`server/creatureExplore.js` = économie/inventaire) : suite complète **1958/1958 verts**, 260/260
+  fichiers, 13 min 45 s, HOME isolé, arbre `67960cc65bc0` (branche `8f626f2`). develop `9044831` et release : **même
+  arbre → preuve réutilisée**, aucun test relancé.
+- Branche `feature/158-exploration-creatures` `8f626f2` → develop **`9044831`** → main (avance rapide `72700e8..9044831`) →
+  déployé **`9044831`** par `scripts/deploy.sh` de la release (`npm ci` inutile, lock inchangé).
+- **Copie de la base de production** (release, port 3122) : santé ok, version `9044831`, décision appliquée (Lisière bois
+  + pierre → bois, carrière retirée), recette et Niviko ON, explorations engagées intactes ; empreintes des 6 tables
+  joueurs **identiques** ; copie supprimée.
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261225-210950-pre-deploy-9044831.sqlite`.
+- **Production** : dig.lodygames.com et dig.lodylands.com → 200, `/api/version` = `1.0.0+9044831` ; journal : décision
+  appliquée, aucune erreur ; `quick_check` ok ; empreintes joueurs = sauvegarde pré-déploiement.
+- **GitHub Actions** : voir le commentaire du ticket (statut du check « Verdict » de `9044831`).
+- Non fait : essai navigateur (seuls un texte de règles et les données de zone changent ; vérifié par l'API sur la copie).
+- **Retour arrière** : code `git -C /home/ubuntu/Dig reset --keep 72700e8` + `sudo systemctl restart dig` (la configuration
+  nettoyée reste bois seul : c'est voulu) ; aucune donnée joueur touchée.
+- **Changelog joueur** : aucun (recette administrateur ; exploration publique fermée ; #168 inchangé) —
+  `Changelog-joueur: aucun` dans le commit. **Bientôt** : « exploration-creatures » conservée. **Drapeaux #139** : aucun
+  touché. **API IA** : aucun appel. **Recette UX** : aucun écran nouveau ; la fiche montre désormais 1 zone (U13 : zone
+  illustrée IA existante ; U14 : animation du trajet inchangée).
+- **Classement** : Après lancement.
+
+### Ta recette
+
+1. Jeu (compte de recette) → **Collection → 🎒 Inventaire → 🦎 Créatures → Opalisse → 🧭 Exploration** : une seule
+   destination, **Lisière des bois**, aperçu « 🪵 Bois 3–6 », plus aucune pierre ni « Vieille carrière ».
+2. **Partir** (30 min, ⚡30) → au retour **Récupérer le butin** : bois seul, « Butin de recette (non crédité) ».
+   (Une sortie partie avant 21:09 garde son butin tiré au départ.)
+3. Panel → 🏘️ Village → 🥚 Créatures → 🧪 Tests admin → 🧭 Exploration → JSON des zones : ajouter
+   `{ "item": "pierre", "min": 1, "max": 2 }` → **refus** « pierre s'obtient au minage… ».
+4. Niviko (#168) : Grotte du givre / Clairière des étoiles toujours disponibles, inchangées.
+
+### Décisions demandées
+
+1. Après cette recette : **ouverture publique** de l'exploration ? Recommandation inchangée : 4 h / ⚡40 / +10 par heure,
+   butin réel (bois) dans l'inventaire, quantités ≈ ×2. Rien n'est ouvert sans ta décision.
+2. Une seule destination bois en recette pour l'instant (ta consigne) ; nouvelles ressources/destinations = lots #170 /
+   #188 (non préemptés ici).
+
+---
+
 ## Reprise du 24/12/2026 — ouverture de la recette (GO du propriétaire)
 
 **État réel : Déployé en production (SHA `6250788`) — exploration de recette ACTIVE, en attente de ta recette.** Exploration de **recette OUVERTE** (créature de recette
