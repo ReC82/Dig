@@ -39,6 +39,10 @@ const FEATURES = [
   { key: 'incubator', since: '2026-12-24', minBlocks: 150, label: 'Village › Incubateur',
     gate: uid => _villageReal(uid) && _building('incubateur', uid),
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'incubateur' LIMIT 1" },
+  // #168 (25/12) : incubateur événementiel (œufs d'événement, dont l'œuf de Noël)
+  { key: 'event_incubator', since: '2026-12-25', minBlocks: 100, label: 'Village › Incubateur événementiel',
+    gate: uid => _villageReal(uid) && _building('incubateur_evenement', uid),
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'incubateur_evenement' LIMIT 1" },
   { key: 'inventory', since: '2026-12-16', minBlocks: 30, label: 'Collection › Inventaire',
     gate: uid => { const a = _monAccess(uid); return !!a && a.inventory && !a.sandbox; },
     evidence: "SELECT 1 FROM monument_contributions WHERE scope = 'real' AND user_id = ? LIMIT 1" },

@@ -104,9 +104,25 @@ const PROMPTS = {
       'Centered, the incubator fills about 90% of the square. Fully transparent background: no ground, no grass, ' +
       'no terrain, no cast shadow on the ground, no smoke, no text, no icon, no emoji, no border, no frame.',
   },
+  // #168 (recette du propriétaire du 25/12/2026 + politique #154) : incubateur ÉVÉNEMENTIEL, variante festive et hivernale
+  // identifiable de incubator-1 (image de référence : même rendu, même caméra, même lumière), emprise compacte 2×2.
+  'incubator-event-1': {
+    kind: 'building', ref: 'incubator-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, ' +
+      'same high top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same ' +
+      'materials and scale logic). Create a clearly identifiable FESTIVE WINTER VARIANT of this egg incubator for ' +
+      'special event eggs: a smaller and more compact building whose footprint reads as a square that fits a square ' +
+      'grid of 2 by 2 tiles. Exactly the same viewing direction as the reference: perfectly frontal, front side parallel ' +
+      'to the bottom edge, left-right symmetric framing. A round pale grey-blue stone base dusted with snow, a domed roof ' +
+      'of frosted icy-blue glass panes held by a white-painted wooden frame with a little snow on top, a small golden star ' +
+      'ornament at the very top of the dome, a festive red ribbon with a bow around the stone base, a soft nest of straw ' +
+      'visible through the frosted glass holding one oval egg, and a tiny brazier with warm glowing embers at the front ' +
+      '(bottom) side. Centered, the building fills about 90% of the square. Fully transparent background: no ground, no ' +
+      'grass, no terrain, no cast shadow on the ground, no smoke, no text, no icon, no emoji, no border, no frame.',
+  },
 };
 
-function lotEntries() { return oa.readLedger(LOT_LEDGER); }
+function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {
   if (!fs.existsSync(OUT_DIR)) return null;

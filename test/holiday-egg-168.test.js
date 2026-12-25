@@ -66,7 +66,7 @@ test('avant la décision : espèce et édition en brouillon, cadeau OFF, rien n\
   const e = creatures.editions().find(x => x.id === 'noel_2026');
   assert.deepStrictEqual([e.speciesId, e.status, e.channels.event.quota, e.channels.mining.quota, e.minDepth], ['givrelutin', 'draft', 1_000_000, 0, 0]);
   const sp = creatures.species().find(x => x.id === 'givrelutin');
-  assert.deepStrictEqual([sp.typeId, sp.rarity, sp.catalogStatus, sp.incubation.durationHours, sp.incubation.careIntervalHours], ['cristal', 'epique', 'draft', 48, 24]);
+  assert.deepStrictEqual([sp.typeId, sp.rarity, sp.catalogStatus, sp.incubation.durationHours, sp.incubation.careIntervalHours], ['cristal', 'epique', 'draft', 2, 24]);   // #168 (25/12) : 2 h
   assert.strictEqual(creatures.settings().holiday.enabled, false);
   assert.strictEqual(grant(newUser()), null);
 });
@@ -196,7 +196,7 @@ test('vue joueur : œuf de Noël secret (libellé dédié, visuel publié), best
   assert.deepStrictEqual(e.species, { id: null, icon: '🥚', hidden: true }, 'espèce secrète avant l\'éclosion');
   assert.match(e.eggImage, /5f6208d3d005ab9b/);
   assert.strictEqual(e.edition.cap, null, 'édition ouverte : numéro seul');
-  assert.strictEqual(e.rules.durationHours, 48);
+  assert.strictEqual(e.rules.durationHours, 2);
   assert.deepStrictEqual([v.holiday.live, v.holiday.received, v.holiday.eggUuid], [true, true, g.uuid]);
   const b = v.bestiary.species.find(x => x.sources.some(s => s.kind === 'holiday'));
   assert.ok(b && !b.discovered && !b.names && b.eggsHeld === 1, JSON.stringify(b));
@@ -207,21 +207,24 @@ test('vue joueur : œuf de Noël secret (libellé dédié, visuel publié), best
 });
 
 let creature = null;
-test('incubation obligatoire (#157 : incubateur, charbon, soins 24 h, 48 h) puis éclosion et numéro public', () => {
-  err(() => creatures.incubate(gifted, { eggUuid: giftedEgg, requestId: rid() }), 'no_incubator');
+test('incubation obligatoire (incubateur ÉVÉNEMENTIEL, charbon, soins 24 h, 2 h) puis éclosion et numéro public', () => {
+  err(() => creatures.incubate(gifted, { eggUuid: giftedEgg, requestId: rid() }), 'event_incubator_required');
   village.buyLand(gifted, { requestId: rid() });
   village.build(gifted, { type: 'maison', x: 12, y: 12, requestId: rid() });
   village.buyParcel(gifted, { px: 4, py: 3, requestId: rid() });
   village.build(gifted, { type: 'incubateur', x: 16, y: 12, requestId: rid() });
+  err(() => creatures.incubate(gifted, { eggUuid: giftedEgg, requestId: rid() }), 'event_incubator_required');   // #168 : ordinaire refusé
+  village.buyParcel(gifted, { px: 2, py: 3, requestId: rid() });
+  village.build(gifted, { type: 'incubateur_evenement', x: 8, y: 12, requestId: rid() });
   creatures.incubate(gifted, { eggUuid: giftedEgg, requestId: rid() });
   const inc = db.getDb().prepare("SELECT params FROM creature_incubations WHERE egg_uuid = ? AND status = 'active'").get(giftedEgg);
   const p = JSON.parse(inc.params);
-  assert.deepStrictEqual([p.durationMs, p.careMs, p.careExpired, p.timeScale], [48 * H, 24 * H, 'pause', 1], 'paramètres normaux de l\'espèce, sans accélération');
+  assert.deepStrictEqual([p.durationMs, p.careMs, p.careExpired, p.timeScale], [2 * H, 24 * H, 'pause', 1], 'paramètres normaux de l\'espèce, sans accélération');
   err(() => creatures.hatch(gifted, { eggUuid: giftedEgg, requestId: rid() }), 'not_ready');
   creatures.fuel(gifted, { eggUuid: giftedEgg, qty: 3, requestId: rid() });
   // Exploration impossible avant l'éclosion : aucune créature
   assert.strictEqual(creatures.playerView(gifted).creatures.length, 0);
-  db.getDb().prepare("UPDATE creature_incubations SET progress_ms = ? WHERE egg_uuid = ? AND status = 'active'").run(48 * H, giftedEgg);
+  db.getDb().prepare("UPDATE creature_incubations SET progress_ms = ? WHERE egg_uuid = ? AND status = 'active'").run(2 * H, giftedEgg);
   const before = db.getDb().prepare('SELECT last FROM creature_public_counter WHERE id = 1').get().last;
   creature = creatures.hatch(gifted, { eggUuid: giftedEgg, requestId: rid() }).result.creature;
   assert.deepStrictEqual([creature.speciesId, creature.editionId, creature.rarity], ['givrelutin', 'noel_2026', 'epique']);

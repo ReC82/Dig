@@ -42,6 +42,7 @@ const LANGS = ['fr', 'en', 'nl', 'es'];
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
 const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin', 'referral', 'starter'];   // referral : #157 (5 filleuls à 100 m) ; starter : #163 (premier œuf)
 const EDITION_STATUSES = ['draft', 'active', 'closed'];
+const EDITION_CATEGORIES = ['ordinary', 'event'];   // #168 : 'event' = édition événementielle (incubateur événementiel obligatoire)
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
 const STAT_KEYS = ['hp', 'atk', 'def', 'shield', 'speed'];
 const BESTIARY_MODES = ['auto', 'shown', 'hidden'];
@@ -308,7 +309,10 @@ const DEFAULT_SPECIES = [
       passive: [{ id: 'flair_hivernal', names: N('Flair hivernal', 'Winter sense', 'Wintergevoel', 'Olfato invernal') }],
     },
     variants: [{ id: 'normal', weight: 95, names: N('Normal', 'Normal', 'Normaal', 'Normal') }, { id: 'etoilee', weight: 5, names: N('Étoilée', 'Starry', 'Sterrig', 'Estrellada') }],
-    incubation: { durationHours: 48, fuelPerHour: 1, reserveMax: 24, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 },
+    // #168 (recette du propriétaire du 25/12/2026 11:53) : 2 h d'incubation RÉELLE cumulée (durée normale, pas un mode test),
+    // charbon au tarif commun (1/h, réserve 4 = 2 h + marge, aucun charbon gaspillé), soin initial suffisant (24 h), pause
+    // sans perte si froid ou sans soin, éclosion volontaire. Réglable au panel (fiche de l'espèce).
+    incubation: { durationHours: 2, fuelPerHour: 1, reserveMax: 4, careIntervalHours: 24, careExpired: 'pause', slowPct: 0 },
     talents: GIVRELUTIN_TALENTS },
 ];
 
@@ -339,7 +343,8 @@ const DEFAULT_EDITIONS = [
     channels: { starter: 1_000_000 } },
   // #168 — Édition Noël 2026 : édition OUVERTE (aucune limite de population, numérotation propre), canal « event » seulement ;
   // ne touche aucune autre édition. Jamais redistribuée automatiquement à Noël 2027 (fenêtre et clé propres à 2026).
-  { id: 'noel_2026', speciesId: 'givrelutin', cap: 1_000_000, status: 'draft', minDepth: 0, open: true,
+  // category 'event' (#168, 25/12) : œufs d'ÉDITION ÉVÉNEMENTIELLE → incubateur événementiel obligatoire (voir eggClass).
+  { id: 'noel_2026', speciesId: 'givrelutin', cap: 1_000_000, status: 'draft', minDepth: 0, open: true, category: 'event',
     names: N('Édition Noël 2026', 'Christmas 2026 edition', 'Kersteditie 2026', 'Edición Navidad 2026'),
     channels: { event: 1_000_000 } },
 ];
@@ -363,6 +368,7 @@ const OWNER_DECISIONS = [
   // par décision (jamais après un OFF manuel du panel). Exploration, combats et reproduction publics : NON ouverts.
   { id: 'issue168-holiday-egg-2026-12-25', kind: 'holiday168' },
   { id: 'issue168-niviko-name-2026-12-25', kind: 'niviko168' },
+  { id: 'issue168-event-incubator-2h-2026-12-25', kind: 'eventInc168' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
 ];
@@ -597,6 +603,7 @@ function init() {
   const addCol = (t, col, ddl) => {
     if (!conn().prepare(`PRAGMA table_info(${t})`).all().some(c => c.name === col)) conn().exec(`ALTER TABLE ${t} ADD COLUMN ${col} ${ddl}`);
   };
+  addCol('creature_editions', 'category', 'TEXT');                         // #168 : 'event' = œufs d'édition événementielle (sinon ordinaire)
   addCol('creature_species', 'egg_image', 'TEXT');                         // visuel de l'œuf (brouillon)
   addCol('creature_species', 'briefs', 'TEXT');                            // consignes visuelles créature / œuf (atelier IA)
   addCol('creature_species', 'catalog_status', "TEXT NOT NULL DEFAULT 'draft'");   // draft | published
@@ -663,10 +670,10 @@ function init() {
   for (const s of DEFAULT_SPECIES) {
     insS.run(s.id, s.status, s.rarity, s.icon, s.color, JSON.stringify(s.names), JSON.stringify(s.descriptions), JSON.stringify(_speciesDef(s)), s.briefs ? JSON.stringify(s.briefs) : null, s.typeId ?? null);
   }
-  const insE = conn().prepare(`INSERT OR IGNORE INTO creature_editions (id, species_id, cap, status, names, min_depth, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)`);
+  const insE = conn().prepare(`INSERT OR IGNORE INTO creature_editions (id, species_id, cap, status, names, min_depth, category, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
   const insC = conn().prepare('INSERT OR IGNORE INTO creature_edition_channels (edition_id, channel, quota) VALUES (?, ?, ?)');
   for (const e of DEFAULT_EDITIONS) {
-    insE.run(e.id, e.speciesId, e.cap, e.status, JSON.stringify(e.names), e.minDepth ?? 0, EDITION_PROPOSAL);
+    insE.run(e.id, e.speciesId, e.cap, e.status, JSON.stringify(e.names), e.minDepth ?? 0, e.category ?? null, EDITION_PROPOSAL);
     for (const ch of CHANNELS) insC.run(e.id, ch, e.channels[ch] ?? 0);
   }
   _applyEditionProposal();
@@ -745,6 +752,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     }
     if (d.kind === 'niviko168') {
       try { const r = applyNiviko168(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
+    if (d.kind === 'eventInc168') {
+      try { const r = applyEventIncubator168(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
@@ -1081,6 +1093,61 @@ function applyNiviko168(d = { id: NIVIKO_168.id }, cfg = NIVIKO_168) {
   });
 }
 
+/**
+ * #168 — recette du propriétaire du 25/12/2026 11:53 (commentaire 8065232743, « GO de développement/déploiement actif après
+ * tests ») : œuf de Niviko incubé en 2 h réelles cumulées (au lieu de 48 h) et incubateur ÉVÉNEMENTIEL obligatoire pour les
+ * œufs d'édition événementielle. Appliquée UNE fois au démarrage, jamais rejouée :
+ *  - édition Noël 2026 → catégorie « event » (seulement si jamais réglée au panel) ;
+ *  - fiche de l'espèce : paramètres d'incubation 2 h (seulement s'ils sont encore ceux d'origine, 48 h) ;
+ *  - incubations de Noël DÉJÀ commencées : temps requis ramené à 2 h, progression (chaleur + soin) conservée telle quelle,
+ *    charbon chargé conservé, bâtiment inchangé (exception de transition : le cycle se termine dans l'incubateur ordinaire),
+ *    aucune éclosion automatique (≥ 2 h → simplement prêt à éclore), aucun autre cycle touché.
+ */
+const EVENT_INC_168 = {
+  id: 'issue168-event-incubator-2h-2026-12-25', editionId: 'noel_2026', speciesId: 'givrelutin', durationMs: 2 * HOUR,
+  oldIncubation: { durationHours: 48 },
+  note: 'Recette du propriétaire du 25/12/2026 (#168, commentaire 8065232743) : œuf de Noël incubé en 2 h, incubateur événementiel obligatoire pour les œufs d\'événement, cycles commencés conservés',
+};
+function applyEventIncubator168(d = { id: EVENT_INC_168.id }, cfg = EVENT_INC_168) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`;
+    const done = {};
+    const ed = c.prepare('SELECT category FROM creature_editions WHERE id = ?').get(cfg.editionId);
+    if (!ed) done.edition = 'absente';
+    else if (ed.category == null) {
+      c.prepare("UPDATE creature_editions SET category = 'event', updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(actor, cfg.editionId);
+      done.edition = 'event';
+    } else done.edition = `inchangée (${ed.category})`;
+    const sp = _species(cfg.speciesId);
+    const want = DEFAULT_SPECIES.find(x => x.id === cfg.speciesId)?.incubation ?? null;
+    const before = sp?.incubation ?? null;
+    if (!sp || !want) done.species = 'absente';
+    else if (!before || before.durationHours === cfg.oldIncubation.durationHours) {
+      c.prepare(`UPDATE creature_species SET def = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?`)
+        .run(JSON.stringify(_speciesDef({ ...sp, incubation: { ...want } })), actor, cfg.speciesId);
+      done.species = { durationHours: want.durationHours, reserveMax: want.reserveMax };
+    } else done.species = before.durationHours === want.durationHours ? `déjà ${want.durationHours} h` : `inchangée (${before.durationHours} h réglées au panel)`;
+    const rows = c.prepare(`SELECT i.id, i.params, i.progress_ms FROM creature_incubations i JOIN creature_eggs e ON e.uuid = i.egg_uuid
+      WHERE i.status = 'active' AND i.scope = 'real' AND e.edition_id = ?`).all(cfg.editionId);
+    const upd = c.prepare('UPDATE creature_incubations SET params = ? WHERE id = ?');
+    done.cycles = { found: rows.length, shortened: 0, readyNow: 0 };
+    for (const r of rows) {
+      const p = _json(r.params, null);
+      if (!p || !(p.durationMs > cfg.durationMs)) continue;
+      upd.run(JSON.stringify({ ...p, durationMs: cfg.durationMs, migratedFrom: { durationMs: p.durationMs, by: d.id } }), r.id);
+      done.cycles.shortened++;
+      if (r.progress_ms >= cfg.durationMs) done.cycles.readyNow++;
+    }
+    _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_event_incubator168', JSON.stringify({ category: ed?.category ?? null, incubation: before }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
 // ── Réglages, espèces, éditions ─────────────────────────────────────────────────
 
 const NAMING_LANGS = ['fr', 'en', 'nl', 'es'];
@@ -1346,6 +1413,25 @@ function incubatorAccepts(catalogId, typeId, compat = settings().compat) {
   return list.includes('*') || (typeId != null && list.includes(typeId));
 }
 
+/**
+ * #168 — classe d'un œuf : 'event' si son ÉDITION est de catégorie « event » (modèle serveur, jamais un texte ni un type
+ * élémentaire), sinon 'ordinary'. Classe d'un incubateur : `meta.eggClass` de son entrée du catalogue du village ('event'
+ * pour l'incubateur événementiel), sinon 'ordinary'. Règle de placement : classes IDENTIQUES (en plus de la compatibilité
+ * de type #163). L'incubateur de TEST du bac à sable reste universel. Une incubation déjà en cours n'est jamais déplacée.
+ */
+function eggClass(egg) {
+  const r = egg?.editionId ? conn().prepare('SELECT category FROM creature_editions WHERE id = ?').get(String(egg.editionId)) : null;
+  return r?.category === 'event' ? 'event' : 'ordinary';
+}
+const _incClass = meta => (_json(meta, null)?.eggClass === 'event' ? 'event' : 'ordinary');
+/** Identifiant du catalogue de l'incubateur d'une classe (lien « construire » côté joueur), ou null. */
+function incubatorTypeFor(cls) {
+  try {
+    return conn().prepare("SELECT id, meta FROM village_catalog WHERE kind = 'incubator' AND status != 'hidden' ORDER BY sort, id").all()
+      .find(r => _incClass(r.meta) === cls)?.id ?? null;
+  } catch (_) { return null; }
+}
+
 // ── #163 : numéro public individuel (#0001, #0002…) ─────────────────────────────
 /** Format public : « #0001 » (4 chiffres au moins, puis plus si besoin). */
 const publicId = n => (Number.isSafeInteger(n) && n > 0 ? `#${String(n).padStart(4, '0')}` : null);
@@ -1574,7 +1660,8 @@ function _edition(id) {
   for (const ch of CHANNELS) channels[ch] = channels[ch] ?? { quota: 0, issued: 0 };
   const issued = Object.values(channels).reduce((a, c) => a + c.issued, 0);
   const q = sql => conn().prepare(sql).get(r.id).n;
-  return { id: r.id, speciesId: r.species_id, cap: r.cap, status: r.status, minDepth: r.min_depth ?? 0, names: _json(r.names, {}), channels, issued,
+  return { id: r.id, speciesId: r.species_id, cap: r.cap, status: r.status, minDepth: r.min_depth ?? 0, category: EDITION_CATEGORIES.includes(r.category) ? r.category : 'ordinary',
+    names: _json(r.names, {}), channels, issued,
     remaining: Math.max(0, r.cap - issued),
     hatched: q("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND synthetic = 0 AND edition_id = ? AND status = 'hatched'"),
     creatures: q("SELECT COUNT(*) n FROM creatures WHERE scope = 'real' AND synthetic = 0 AND edition_id = ?"),
@@ -1591,8 +1678,14 @@ function saveEdition(id, input = {}, { actor = 'admin' } = {}) {
   if (!ID_RE.test(key)) throw new CreatureError(400, 'Identifiant : minuscules, chiffres et _ (2 à 32).', 'bad_id');
   return db.runTransaction(() => {
     const old = _edition(key);
-    const v = old ? { speciesId: old.speciesId, cap: old.cap, status: old.status, minDepth: old.minDepth, names: old.names, quotas: Object.fromEntries(CHANNELS.map(c => [c, old.channels[c].quota])) }
-      : { speciesId: null, cap: 0, status: 'draft', minDepth: 0, names: {}, quotas: Object.fromEntries(CHANNELS.map(c => [c, 0])) };
+    const v = old ? { speciesId: old.speciesId, cap: old.cap, status: old.status, minDepth: old.minDepth, category: old.category, names: old.names, quotas: Object.fromEntries(CHANNELS.map(c => [c, old.channels[c].quota])) }
+      : { speciesId: null, cap: 0, status: 'draft', minDepth: 0, category: 'ordinary', names: {}, quotas: Object.fromEntries(CHANNELS.map(c => [c, 0])) };
+    // #168 — catégorie de l'édition : 'event' (œufs d'événement → incubateur événementiel obligatoire) ou 'ordinary'.
+    // Ne touche que les PROCHAINS placements : une incubation en cours termine son cycle dans son bâtiment actuel.
+    if (input.category !== undefined) {
+      if (!EDITION_CATEGORIES.includes(input.category)) throw new CreatureError(400, 'Catégorie : ordinary ou event.', 'bad_category');
+      v.category = input.category;
+    }
     if (input.speciesId !== undefined) {
       if (!_species(input.speciesId)) throw new CreatureError(400, 'Espèce inconnue.', 'bad_species');
       if (old && old.speciesId !== input.speciesId && old.issued > 0) throw new CreatureError(409, 'Espèce verrouillée : des œufs de cette édition existent déjà.', 'species_locked');
@@ -1625,14 +1718,14 @@ function saveEdition(id, input = {}, { actor = 'admin' } = {}) {
     if (v.status === 'active' && old?.status !== 'active' && _species(v.speciesId)?.catalogStatus !== 'published') {
       throw new CreatureError(409, 'Publication de l\'édition : publie d\'abord la fiche de l\'espèce (catalogue et visuels).', 'species_not_published');
     }
-    conn().prepare(`INSERT INTO creature_editions (id, species_id, cap, status, names, min_depth, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)
+    conn().prepare(`INSERT INTO creature_editions (id, species_id, cap, status, names, min_depth, category, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET species_id = excluded.species_id, cap = excluded.cap, status = excluded.status, names = excluded.names,
-        min_depth = excluded.min_depth, updated_at = datetime('now'), updated_by = excluded.updated_by`).run(key, v.speciesId, v.cap, v.status, JSON.stringify(v.names), v.minDepth, actor);
+        min_depth = excluded.min_depth, category = excluded.category, updated_at = datetime('now'), updated_by = excluded.updated_by`).run(key, v.speciesId, v.cap, v.status, JSON.stringify(v.names), v.minDepth, v.category, actor);
     for (const ch of CHANNELS) {
       conn().prepare(`INSERT INTO creature_edition_channels (edition_id, channel, quota) VALUES (?, ?, ?)
         ON CONFLICT(edition_id, channel) DO UPDATE SET quota = excluded.quota`).run(key, ch, v.quotas[ch]);
     }
-    _audit(old ? 'edition_update' : 'edition_add', { id: key, from: old ? { cap: old.cap, status: old.status, speciesId: old.speciesId, minDepth: old.minDepth, quotas: Object.fromEntries(CHANNELS.map(c => [c, old.channels[c].quota])) } : null, to: v, ...(note ? { note } : {}) }, actor);
+    _audit(old ? 'edition_update' : 'edition_add', { id: key, from: old ? { cap: old.cap, status: old.status, speciesId: old.speciesId, minDepth: old.minDepth, category: old.category, quotas: Object.fromEntries(CHANNELS.map(c => [c, old.channels[c].quota])) } : null, to: v, ...(note ? { note } : {}) }, actor);
     return _edition(key);
   });
 }
@@ -2192,8 +2285,8 @@ function _incView(inc, nowMs) {
 function _incubators(scope, userId) {
   if (scope === 'sandbox') return [{ id: 0, test: true }];
   try {
-    return conn().prepare(`SELECT b.id, b.type FROM village_buildings b JOIN village_catalog k ON k.id = b.type
-      WHERE b.scope = 'real' AND b.user_id = ? AND k.kind = 'incubator' ORDER BY b.id`).all(userId).map(r => ({ id: r.id, type: r.type, test: false }));
+    return conn().prepare(`SELECT b.id, b.type, k.meta FROM village_buildings b JOIN village_catalog k ON k.id = b.type
+      WHERE b.scope = 'real' AND b.user_id = ? AND k.kind = 'incubator' ORDER BY b.id`).all(userId).map(r => ({ id: r.id, type: r.type, eggClass: _incClass(r.meta), test: false }));
   } catch (_) { return []; }
 }
 
@@ -2249,19 +2342,31 @@ function incubate(userId, body = {}) {
   return _op(userId, 'incubate', body, ({ scope, egg, nowMs }) => {
     if (egg.status !== 'stored') throw new CreatureError(409, egg.status === 'hatched' ? 'Cet œuf a déjà éclos.' : 'Cet œuf est déjà en incubation.', 'bad_state');
     const incs = _incubators(scope, userId);
-    if (!incs.length) throw new CreatureError(409, 'Construis d\'abord un incubateur dans ton village.', 'no_incubator');
+    // #168 — œuf d'événement : incubateur événementiel obligatoire (et réciproquement) ; refus SANS rien consommer ni modifier
+    const cls = eggClass(egg);
+    const classOk = i => i.test || i.eggClass === cls;
+    const wrongClass = () => new CreatureError(409, cls === 'event'
+      ? 'Cet œuf d\'événement se couve uniquement dans l\'Incubateur événementiel : construis-le dans ton village.'
+      : 'L\'Incubateur événementiel est réservé aux œufs d\'événement : place cet œuf dans ton incubateur.',
+    cls === 'event' ? 'event_incubator_required' : 'ordinary_incubator_required', { eggClass: cls, buildType: incubatorTypeFor(cls) });
+    if (!incs.length) {
+      if (cls === 'event') throw wrongClass();
+      throw new CreatureError(409, 'Construis d\'abord un incubateur dans ton village.', 'no_incubator');
+    }
     const busy = new Set(conn().prepare("SELECT building_id FROM creature_incubations WHERE scope = ? AND user_id = ? AND status = 'active'").all(scope, userId).map(r => r.building_id));
     // #163 — compatibilité configurable (type de l'espèce ↔ incubateur du catalogue) ; incubateur de TEST et actuel : universels
     const typeId = _species(egg.speciesId)?.typeId ?? null;
     const compat = settings().compat;
-    const fits = i => i.test || incubatorAccepts(i.type, typeId, compat);
+    const fits = i => i.test || (classOk(i) && incubatorAccepts(i.type, typeId, compat));
     let target;
     if (body.incubatorId !== undefined && body.incubatorId !== null) {
       target = incs.find(i => i.id === Number(body.incubatorId));
       if (!target) throw new CreatureError(404, 'Incubateur introuvable.', 'no_incubator');
+      if (!classOk(target)) throw wrongClass();
       if (busy.has(target.id)) throw new CreatureError(409, 'Cet incubateur est déjà occupé.', 'incubator_busy');
       if (!fits(target)) throw new CreatureError(409, 'Cet incubateur n\'accepte pas ce type d\'œuf.', 'incubator_incompatible');
     } else {
+      if (!incs.some(classOk)) throw wrongClass();
       if (!incs.some(fits)) throw new CreatureError(409, 'Aucun de tes incubateurs n\'accepte ce type d\'œuf.', 'incubator_incompatible');
       target = incs.find(i => fits(i) && !busy.has(i.id));
       if (!target) throw new CreatureError(409, 'Ton incubateur est déjà occupé.', 'incubator_busy');
@@ -2514,6 +2619,12 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   const busy = new Set([...incs.values()].map(i => i.buildingId));
   const incubators = va.incubation || hasTest ? _incubators(va.incubation ? scope : 'real', userId).map(i => ({ ...i, busy: busy.has(i.id) })) : [];
   const ts = settings().test;
+  // #168 — incubateurs compatibles avec CHAQUE œuf (classe événement/ordinaire + type #163) : boutons et liens du client
+  const compat = settings().compat;
+  const _fitIds = e => {
+    const cls = eggClass(e), typeId = spMap.get(e.speciesId)?.typeId ?? null;
+    return incubators.filter(i => i.test || (i.eggClass === cls && incubatorAccepts(i.type, typeId, compat))).map(i => i.id);
+  };
   const history = conn().prepare('SELECT kind, egg_uuid, payload, result, created_at FROM creature_ops WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 15').all(scope, userId)
     .map(r => ({ kind: r.kind, eggUuid: r.egg_uuid, at: r.created_at, payload: _json(r.payload, null) }));
   return {
@@ -2535,11 +2646,14 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
       careIntervalHours: ts.careIntervalMinutes / 60, careExpired: ts.careExpired, slowPct: ts.slowPct, timeScale: 1 } : null,
     fuelStock: _fuelStock(scope, userId, s.fuelItem),
     incubators,
+    // #168 — bâtiment à construire selon la classe de l'œuf (lien « Construire » vers le catalogue du village)
+    incubatorTypes: { event: incubatorTypeFor('event'), ordinary: incubatorTypeFor('ordinary') },
     eggs: eggs.map(e => ({ uuid: e.uuid, serial: e.serial, synthetic: e.synthetic, real: e.scope === 'real', status: e.status, foundAt: e.foundAt, channel: e.channel, edition: ed(e.editionId),
       species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId, e.scope),
       eggImage: spView(e.speciesId, e.scope).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
       holiday: e.channel === 'event' && e.provenance?.source === 'holiday',   // #168 : œuf de Noël (fenêtre festive, libellé dédié)
       test: !!e.test, canIncubate: (va.incubation && e.scope === scope) || (e.test && e.scope === 'real'), incubation: incs.get(e.uuid) ?? null,
+      eggClass: eggClass(e), fits: e.status === 'stored' ? _fitIds(e) : [],   // #168 : œuf d'événement → incubateur événementiel
       // #157 — règles NORMALES de CET œuf (espèce ; recette = réglages de test), pour l'aide ⓘ et la durée affichée
       rules: _rulesView(_params(e.scope, s, e)) })),
     creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: spView(c.speciesId, c.scope),
@@ -2754,6 +2868,8 @@ module.exports = {
   bestiary, silhouette, publicId,
   // #157 — ouverture publique (24/12)
   speciesIncubation,
+  // #168 — incubateur événementiel + 2 h (recette du 25/12)
+  EVENT_INC_168, applyEventIncubator168, eggClass, incubatorTypeFor,
   // #168 — cadeau de Noël 2026
   HOLIDAY_168, GIVRELUTIN_TALENTS, applyHoliday168, NIVIKO_168, applyNiviko168, processHoliday, reconcileHoliday, holidayInWindow, holidayView, holidayStats,
   _resetHolidayCache: () => _holidayDone.clear(),

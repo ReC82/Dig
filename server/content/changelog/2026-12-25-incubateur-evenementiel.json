@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-25-incubateur-evenementiel",
+  "ticket": 168,
+  "kind": "feature",
+  "importance": "major",
+  "category": "event",
+  "icon": "❄️",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/incubator-event-1-256.webp",
+  "titles": {
+    "fr": "❄️ Œuf de Noël : 2 h dans l'incubateur événementiel",
+    "en": "❄️ Christmas egg: 2 h in the event incubator",
+    "nl": "❄️ Kerstei: 2 u in de evenementbroedmachine",
+    "es": "❄️ Huevo de Navidad: 2 h en la incubadora de eventos"
+  },
+  "summaries": {
+    "fr": "Nouveau bâtiment dans ton village : l'Incubateur événementiel, petit et peu coûteux. Les œufs offerts lors des événements s'y couvent, et ton œuf de Noël n'a plus besoin que de 2 heures au chaud pour éclore. Un œuf déjà en incubation garde son temps acquis.",
+    "en": "New building in your village: the Event incubator, small and cheap. Eggs given during events are incubated there, and your Christmas egg now only needs 2 hours of warmth to hatch. An egg already incubating keeps the time it has earned.",
+    "nl": "Nieuw gebouw in je dorp: de Evenementbroedmachine, klein en goedkoop. Eieren die je tijdens evenementen krijgt, broeden daarin, en je kerstei heeft nu maar 2 uur warmte nodig om uit te komen. Een ei dat al broedt, houdt zijn opgebouwde tijd.",
+    "es": "Nuevo edificio en tu aldea: la Incubadora de eventos, pequeña y barata. Los huevos regalados en los eventos se incuban allí, y tu huevo de Navidad ahora solo necesita 2 horas de calor para eclosionar. Un huevo que ya está incubando conserva el tiempo acumulado."
+  }
+}

@@ -203,3 +203,10 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-branch-next { margin: 8px 0 2px; font-weight: 700; }
 @media (min-width: 900px) { .vil-hero-art { height: 240px; } .vil-hero-compact .vil-hero-art { height: 140px; } }
 @media (prefers-reduced-motion: reduce) { .vil-works-fill { transition: none; } }
+
+/* #168 — visuel IA dans le catalogue ; bâtiment mis en avant depuis une fiche d'œuf (incubateur événementiel) */
+.vil-cat-ico.has-img { font-size: 0; background: rgba(255, 255, 255, 0.08) !important; overflow: hidden; }
+.vil-cat-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.vil-cat-item.is-focus { outline: 2px solid #8fd3ff; outline-offset: -2px; background: rgba(143, 211, 255, 0.12); animation: vil-cat-focus 1.2s ease-out 2; }
+@keyframes vil-cat-focus { 0% { box-shadow: 0 0 0 0 rgba(143, 211, 255, 0.55); } 100% { box-shadow: 0 0 0 10px rgba(143, 211, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { .vil-cat-item.is-focus { animation: none; } }

@@ -122,6 +122,17 @@ const DEFAULT_CATALOG = [
     names: N('Incubateur', 'Incubator', 'Broedmachine', 'Incubadora'),
     descriptions: N('Bientôt.', 'Coming soon.', 'Binnenkort.', 'Próximamente.'),
     recipe: { coins: 12000, gems: 0, fragments: 2, materials: { quartz: 10, obsidienne: 10 } } },
+  // #168 (recette du propriétaire du 25/12/2026) : incubateur ÉVÉNEMENTIEL permanent, réutilisable pour tous les futurs
+  // cadeaux d'événement. `meta.eggClass = 'event'` : il n'accepte QUE les œufs des éditions de catégorie « event »
+  // (server/creatures.js), et l'incubateur ordinaire ne les accepte plus. Emprise compacte 2×2, une place, construction
+  // immédiate dès la maison ; barème modeste (pièces + matériaux de surface, ni gemme ni fragment), réglable au panel.
+  { id: 'incubateur_evenement', kind: 'incubator', w: 2, h: 2, maxCount: 1, status: 'active', sort: 75, icon: '❄️', color: '#5b9bd5',
+    names: N('Incubateur événementiel', 'Event incubator', 'Evenementbroedmachine', 'Incubadora de eventos'),
+    descriptions: N('Réservé aux œufs offerts lors des événements (comme l\'œuf de Noël) : garde-le au chaud avec du charbon.',
+      'Reserved for eggs given during events (like the Christmas egg): keep it warm with coal.',
+      'Alleen voor eieren die je tijdens evenementen krijgt (zoals het kerstei): houd het warm met steenkool.',
+      'Reservada a los huevos regalados en los eventos (como el huevo de Navidad): mantenlo caliente con carbón.'),
+    recipe: { coins: 3000, gems: 0, fragments: 0, materials: { pierre: 20, charbon: 10 } }, meta: { eggClass: 'event' } },
 ];
 
 /**

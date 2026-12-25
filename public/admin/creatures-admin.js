@@ -61,6 +61,8 @@ function _creEdRow(e, d, isNew = false) {
   _creOpts(td().appendChild(document.createElement('select')), d.species.map(s => [s.id, `${s.icon || ''} ${s.names.fr || s.id}`]), e.speciesId).className = 'cre-ed-sp';
   td().appendChild(inp('number', e.cap ?? 0, { class: 'cre-ed-cap', min: 0, style: 'width:5em' }));
   td().appendChild(inp('number', e.minDepth ?? 0, { class: 'cre-ed-depth', min: 0, style: 'width:5em', title: 'Profondeur validée minimale (m, incluse)' }));
+  // #168 : catégorie de l'édition — « event » = œufs d'événement, incubés seulement dans l'incubateur événementiel du village
+  _creOpts(td().appendChild(document.createElement('select')), [['ordinary', 'ordinaire'], ['event', 'événement']], e.category || 'ordinary').className = 'cre-ed-cat';
   _creOpts(td().appendChild(document.createElement('select')), ['draft', 'active', 'closed'].map(x => [x, x]), e.status || 'draft').className = 'cre-ed-status';
   const q = td();
   for (const ch of d.channels) {
@@ -405,7 +407,7 @@ function creaturesAdminSaveEdition(tr, id) {
   const prev = id && _cre ? (_cre.editions.find(e => e.id === id)?.names || {}) : {};
   return _creSend('PUT', `/api/admin/creatures/editions/${encodeURIComponent(key)}`, { names: { ...prev, fr: tr.querySelector('.cre-ed-name').value.trim() },
     speciesId: tr.querySelector('.cre-ed-sp').value, cap: Number(tr.querySelector('.cre-ed-cap').value), minDepth: Number(tr.querySelector('.cre-ed-depth').value),
-    status: tr.querySelector('.cre-ed-status').value, channels, go: _creEl('cre-ed-go').value.trim(), note: _creEl('cre-ed-note').value }, `Édition ${key} enregistrée.`);
+    category: tr.querySelector('.cre-ed-cat').value, status: tr.querySelector('.cre-ed-status').value, channels, go: _creEl('cre-ed-go').value.trim(), note: _creEl('cre-ed-note').value }, `Édition ${key} enregistrée.`);
 }
 function creaturesAdminSaveSpecies() {
   const id = _creEl('cre-sp-new').value.trim() || _creEl('cre-sp-sel').value;
