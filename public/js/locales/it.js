@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1640/1640 textes. Absents → français. */
+/* Italian (preview) : 1642/1642 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -455,6 +455,7 @@ I18n.registerLocale("it", {
   "reward_unlocked": "Sbloccata — collezione completa!",
   "reward_unlocked_short": "Sbloccata",
   "series_origins": "Collezione delle origini",
+  "tab_creatures": "🦎 {DIGLINGS}",
   "tab_events": "🎉 Eventi",
   "tab_inventory": "🎒 Inventario",
   "tab_relics": "✨ Reliquie",
@@ -876,7 +877,7 @@ I18n.registerLocale("it", {
     "title": "Classifica"
    },
    "relics": {
-    "short": "Le reliquie danno bonus permanenti: più danni, più monete, più frammenti, più blocchi rari… Sbloccale e poi potenziale con i frammenti, nella scheda {tab_collection}. Si conservano da una stagione all'altra.",
+    "short": "Le reliquie danno bonus permanenti: più danni, più monete, più frammenti, più blocchi rari… Sbloccale e poi potenziale con i frammenti, nella scheda {tab_upgrades}, vista «Reliquie». Si conservano da una stagione all'altra.",
     "title": "Reliquie"
    },
    "season": {
@@ -1766,7 +1767,7 @@ I18n.registerLocale("it", {
    "autodig": "L’Auto-Dig, in «{tab_upgrades}», colpisce il blocco da solo, anche quando non tocchi lo schermo.",
    "coins": "Ogni blocco rotto dà monete: apri «{tab_upgrades}» per scegliere un potenziamento.",
    "hp": "La barra mostra i PV del blocco: ogni colpo toglie i tuoi danni, finché non si rompe.",
-   "more": "Ritrovamenti, eventi e reliquie sono in «{tab_collection}»; il ? in alto riapre l’aiuto e questo tutorial.",
+   "more": "Ritrovamenti ed eventi: «{tab_collection}»; reliquie: «{tab_upgrades}»; il ? in alto riapre l’aiuto e questo tutorial.",
    "ranking": "Nella classifica della stagione contano solo i blocchi rotti a mano, non la profondità.",
    "tap": "Tocca il blocco per scavarlo."
   },
@@ -1934,6 +1935,7 @@ I18n.registerLocale("it", {
   "tab_inactive_title": "Gioco aperto in un’altra scheda",
   "update_available": "Aggiornamento disponibile",
   "update_reload": "↻ Ricarica",
+  "upgrades_tabs_aria": "Potenziamenti e reliquie",
   "view_collection": "📦 Collezione",
   "view_daily": "📅 Giornaliero",
   "view_shop": "🛒 Negozio",

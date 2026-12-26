@@ -31,7 +31,8 @@ let blockAnimating = false;
 const BLOCK_BREAK_FALLBACK_MS = 600;
 const BLOCK_SPAWN_FALLBACK_MS = 700;
 let toastTimer     = null;
-let _collTab = 'week';         // vue affichée dans Collection (#114) : 'week' | 'events' | 'relics'
+let _collTab = 'week';         // vue affichée dans Collection (#114) : 'week' | 'events' | 'creatures' | 'inventory' | 'trades'
+let _upgTab  = 'upgrades';     // vue affichée dans Amélios (#187) : 'upgrades' | 'relics'
 let _villageBack   = 'dig';   // onglet à rouvrir en quittant Mon village (#136)
 let _previousView  = 'dig';   // vue à restaurer quand on ferme le profil ou les paramètres
 let _account              = null;    // { id, username, email, emailVerified } si connecté, null sinon
@@ -474,12 +475,13 @@ const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings', shop: '
 
 /**
  * @param {string} viewId
- * @param {object} [opts]  Profil (#115) : `profileTab`, `profileSub`. Collection (#114) : `collectionTab` ('week' | 'events' | 'relics') ouvre cette vue,
+ * @param {object} [opts]  Profil (#115) : `profileTab`, `profileSub`. Amélios (#187) : `upgradesTab: 'relics'`. Collection (#114) : `collectionTab` ('week' | 'events'…) ouvre cette vue,
  *   `eventId` ouvre ce mois ; `keepCollectionTab` (retour d'une vue de l'en-tête) garde l'onglet en cours.
  *   Sans option, Collection s'ouvre toujours sur « Semaine » (décision du propriétaire du 06/12).
  */
 function switchView(viewId, opts = {}) {
   if (!opts || typeof opts !== 'object') opts = {};
+  if (viewId === 'collection' && opts.collectionTab === 'relics') { viewId = 'upgrades'; opts = { upgradesTab: 'relics' }; }   // #187 : ancien emplacement des reliques
   if (viewId !== 'collection') _leaveCollectionTab();
   if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu
   if (viewId !== 'season') { _goGiftShop = false; _leaveSeason(); }   // guide des boutiques : intention abandonnée ; #117 : Classement au retour
@@ -520,13 +522,14 @@ function switchView(viewId, opts = {}) {
   }
   if (viewId === 'upgrades') {
     renderUpgrades();   // #155 : uniquement la progression du minage (coffres → Boutique, objectifs → Quotidien)
+    _setUpgradesTab(opts.upgradesTab || (opts.keepCollectionTab ? _upgTab : 'upgrades'));   // #187
     clearNavBadge('upgrades');
+    _relicBadge();   // gardée tant qu'une relique est abordable
   }
   if (viewId === 'collection') {
     // Un seul onglet rendu à la fois (#114) : les deux autres vues sont vidées
     _setCollectionTab(opts.collectionTab || (opts.keepCollectionTab ? _collTab : 'week'), { eventId: opts.eventId || null });
-    // Badge : effacer seulement si aucune relique n'est désormais abordable/améliorable
-    if (!Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) clearNavBadge('collection');
+    clearNavBadge('collection');
   }
   if (viewId === 'daily') {
     renderDaily();
@@ -609,6 +612,15 @@ function setNavBadge(name) {
   if (el) el.hidden = false;
 }
 
+/** Une relique peut être débloquée ou améliorée : pastille sur Amélios et point sur son onglet Reliques (#187). */
+function _relicBadge() {
+  const on = Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id));
+  if (on) setNavBadge('upgrades');
+  const dot = document.getElementById('relics-dot');
+  if (dot) dot.hidden = !on;
+  return on;
+}
+
 function clearNavBadge(name) {
   const el = document.getElementById(`badge-${name}`);
   if (el) el.hidden = true;
@@ -656,6 +668,7 @@ function _backLayers() {
   const out = _viewStack(view).map(v => ({ id: `view:${v}`, back: () => _viewBack(v) }));
   const add = (n, id, back) => { for (let i = 0; i < n; i++) out.push({ id, back }); };
   if (view === 'season') add((_seasTab !== 'ranking') + !!_seasSub, 'season', _seasonUp);
+  if (view === 'upgrades' && _upgTab === 'relics') add(1, 'relics', () => _setUpgradesTab('upgrades'));   // #187
   if (view === 'profile') add((_profTab !== 'overview') + !!_profSub, 'profile', _profileUp);
   if (view === 'collection' && _collTab === 'events' && _eventsMonth) add(1, 'month', _closeEventMonth);
   if (view === 'village') add(DigVillage.backDepth(), 'village', DigVillage.goUp);
@@ -955,7 +968,7 @@ function renderUpgrades() {
             Blocks.spawn(GameState.depth);
             renderBlock();
           }
-          if (def.id === 'fragment_shop') renderRelics();
+          if (def.id === 'fragment_shop') { renderRelics(); _relicBadge(); }
           renderUpgrades();
           renderStats();
           const completed = Quests.checkAll();
@@ -1139,9 +1152,7 @@ async function openShopChest(chestId) {
   renderStats();
   renderShopChests();
   if (reward.type === 'boost') renderBoostBanner();
-  if (reward.type === 'relics' && Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) {
-    setNavBadge('collection');
-  }
+  if (reward.type === 'relics') _relicBadge();
 
   Save.save();
   _showShopChestReward(def, reward);
@@ -2603,11 +2614,20 @@ function showBadgeSheet(b, opener, pins = null) {
 
 // ── Onglets de Collection (#114) ─────────────────────────────────────────────
 
-const COLLECTION_TABS_ALL = ['week', 'events', 'relics', 'inventory', 'trades'];
-let _invAccess = { inventory: false, monuments: false };   // inventaire / monuments ouverts à ce compte (#132, décision serveur)
+const COLLECTION_TABS_ALL = ['week', 'events', 'creatures', 'inventory', 'trades'];
+let _invAccess = { inventory: false, monuments: false, creatures: false };   // inventaire / monuments ouverts à ce compte (#132, décision serveur)
 let _tradesAccess = { allowed: false, public: false, unread: 0 };   // échanges de souvenirs ouverts à ce compte (#93, décision serveur)
-/** Onglets affichés : « 🎒 Inventaire » (#132) et « 🔄 Échanges » (#93) seulement si le serveur les ouvre à ce compte. */
-const _collTabs = () => COLLECTION_TABS_ALL.filter(k => (k !== 'inventory' || _invAccess.inventory) && (k !== 'trades' || _tradesAccess.allowed));
+/** Onglets affichés : « 🦎 Diglings » (#192), « 🎒 Inventaire » (#132) et « 🔄 Échanges » (#93) seulement si le serveur les ouvre à ce compte. */
+const _collTabs = () => COLLECTION_TABS_ALL.filter(k => (k !== 'creatures' || _invAccess.creatures) && (k !== 'inventory' || _invAccess.inventory) && (k !== 'trades' || _tradesAccess.allowed));
+
+/** Touches de largeur égale, sur une ligne, selon le nombre d'onglets ouverts à ce compte. */
+function _layoutCollTabs() {
+  const n = _collTabs().length;
+  const list = document.getElementById('collection-tabs');
+  list?.classList.toggle('has-2', n === 2);
+  list?.classList.toggle('has-inv', n === 4);
+  list?.classList.toggle('has-5', n === 5);
+}
 
 /** Connexion, déconnexion : l'onglet Inventaire suit la décision du serveur (invité : jamais). */
 /**
@@ -2642,8 +2662,12 @@ async function _loadInventoryAccess() {
   if (_account && typeof DigMonuments !== 'undefined') a = await DigMonuments.access(_apiFetch);
   _invAccess = a;
   if (btn) btn.hidden = !a.inventory;
-  document.getElementById('collection-tabs')?.classList.toggle('has-inv', !!a.inventory);
-  if (!a.inventory && _collTab === 'inventory') _setCollectionTab('week');
+  // #192 : onglet Diglings, avec le nom collectif du panel (#163)
+  if (a.naming && typeof DigNaming !== 'undefined') DigNaming.set(a.naming);
+  const cre = document.getElementById('coll-tab-creatures');
+  if (cre) { cre.hidden = !a.creatures; const s = cre.querySelector('[data-i18n]'); if (s) s.textContent = t('collection.tab_creatures'); }
+  _layoutCollTabs();
+  if ((!a.inventory && _collTab === 'inventory') || (!a.creatures && _collTab === 'creatures')) _setCollectionTab('week');
   // #134 : boutique communautaire chargée tôt (raccourcis « 🛒 Acheter » du village et des monuments)
   if (_account && a.inventory && typeof DigMatShop !== 'undefined') DigMatShop.access(_apiFetch).catch(() => {});
   // #144 : runes — effet actif chargé tôt pour le compteur sous le bloc
@@ -2688,10 +2712,7 @@ async function _loadTradesAccess() {
   if (_account && typeof DigTrades !== 'undefined') a = await DigTrades.access(_apiFetch);
   _tradesAccess = a;
   if (btn) btn.hidden = !a.allowed;
-  const n = _collTabs().length;
-  const list = document.getElementById('collection-tabs');
-  list?.classList.toggle('has-inv', n === 4);
-  list?.classList.toggle('has-5', n === 5);
+  _layoutCollTabs();
   if (!a.allowed && _collTab === 'trades') _setCollectionTab('week');
   if (a.allowed && a.unread > 0) {
     if (_collTab === 'trades' && isViewActive('collection') && DigTrades.isOpen()) { DigTrades.load(); return; }
@@ -2708,11 +2729,12 @@ if (typeof DigTrades !== 'undefined') DigTrades.setOnChange(() => { _loadSouveni
 if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden && _account) _loadTradesAccess(); }, 120_000);
 
 /**
- * Affiche UNE vue de Collection (Semaine | Événements | Reliques) : onglet sélectionné (aria-selected, focus
- * itinérant), panneau visible, et les deux autres vidés — aucune grande grille cachée ne reste dans le DOM.
- * Pas de rechargement ni de sauvegarde : le minage continue. `eventId` : ouvre ce mois (souvenir passé).
+ * Affiche UNE vue de Collection (Semaine | Événements | Diglings…) : onglet sélectionné (aria-selected, focus
+ * itinérant), panneau visible, et les autres vidés — aucune grande grille cachée ne reste dans le DOM.
+ * Pas de rechargement ni de sauvegarde : le minage continue. `eventId` : ouvre ce mois (souvenir passé) ; `creature` : fiche de ce Digling (#192).
  */
-function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
+function _setCollectionTab(tab, { eventId = null, focus = false, creature = null } = {}) {
+  if (tab === 'inventory' && _invTabNext === 'cre') { tab = 'creatures'; _invTabNext = null; }   // #192 : ancien chemin Inventaire → Diglings
   if (!_collTabs().includes(tab)) tab = 'week';
   if (tab !== _collTab) _leaveCollectionTab();
   _collTab = tab;
@@ -2733,10 +2755,15 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
   // Vider les vues masquées
   if (tab !== 'week') { for (const id of ['collection-grid', 'collection-archives']) { const el = document.getElementById(id); if (el) el.innerHTML = ''; } }
   if (tab !== 'events') { const el = document.getElementById('events-panel'); if (el) { el.innerHTML = ''; el.onclick = null; } }
-  if (tab !== 'relics') { const el = document.getElementById('relics-grid'); if (el) el.innerHTML = ''; }
+  if (tab !== 'creatures' && typeof DigCreatures !== 'undefined') DigCreatures.unmountTab();
   if (tab !== 'inventory' && typeof DigMonuments !== 'undefined') { const el = document.getElementById('inventory-panel'); if (el && el.childNodes.length) { DigMonuments.detach(); el.innerHTML = ''; } }
   if (tab !== 'trades' && typeof DigTrades !== 'undefined') { const el = document.getElementById('trades-panel'); if (el && el.childNodes.length) { DigTrades.detach(); el.innerHTML = ''; } }
-  if (tab === 'inventory') { const el = document.getElementById('inventory-panel'); const sub = _invTabNext || 'inv'; _invTabNext = null; if (el && typeof DigMonuments !== 'undefined') DigMonuments.render(el, _apiFetch, { tab: sub }); }
+  if (tab === 'creatures') {   // #192 : mêmes cartes, expéditions et bestiaire qu'avant, sans passer par l'inventaire
+    const el = document.getElementById('creatures-panel');
+    if (el && typeof DigCreatures !== 'undefined') DigCreatures.mountTab(el, { uuid: creature, apiFn: _apiFetch,
+      onShown: () => { if (typeof DigDiscover !== 'undefined' && el.getClientRects().length) DigDiscover.visit('coll:creatures'); } });   // #164
+  }
+  else if (tab === 'inventory') { const el = document.getElementById('inventory-panel'); const sub = _invTabNext || 'inv'; _invTabNext = null; if (el && typeof DigMonuments !== 'undefined') DigMonuments.render(el, _apiFetch, { tab: sub }); }
   else if (tab === 'trades') {
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('coll:trades');   // #164 : destination consultée
     // #93 : échanges de souvenirs ; ouvrir l'onglet lit les notifications (pastille retirée)
@@ -2756,7 +2783,34 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
   else if (tab === 'events') {
     if (eventId) _eventsMonth = eventId;
     renderEvents();
-  } else renderRelics();
+  }
+}
+
+/** #192 : fiche d'un Digling dans Collection → 🦎 Diglings (repli de « Voir … » quand il n'y a pas de maison). */
+function _openCreatureSheet(uuid) {
+  switchView('collection');
+  _setCollectionTab('creatures', { focus: true, creature: uuid });
+}
+
+/** Amélios (#187) : Améliorations | Reliques. Un seul onglet affiché ; la grille des reliques est vidée quand elle est masquée. */
+const UPGRADES_TABS = ['upgrades', 'relics'];
+function _setUpgradesTab(tab, { focus = false } = {}) {
+  _upgTab = UPGRADES_TABS.includes(tab) ? tab : 'upgrades';
+  for (const k of UPGRADES_TABS) {
+    const btn = document.getElementById(`upg-tab-${k}`), panel = document.getElementById(`upg-panel-${k}`), on = k === _upgTab;
+    if (btn) {
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+      btn.classList.toggle('is-active', on);
+      if (on && focus) btn.focus();
+    }
+    if (panel) panel.hidden = !on;
+    const help = document.getElementById(`upg-help-${k}`);
+    if (help) help.hidden = !on;
+  }
+  const view = document.getElementById('view-upgrades');
+  if (view) view.scrollTop = 0;
+  renderRelics();
 }
 
 /** On quitte la vue Événements (autre onglet ou autre écran) : mois refermé. */
@@ -2768,6 +2822,17 @@ function _leaveCollectionTab() {
 }
 
 function _initCollectionTabs() {
+  const upg = document.getElementById('upgrades-tabs');
+  upg?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-upg-tab]');
+    if (btn && btn.dataset.upgTab !== _upgTab) _setUpgradesTab(btn.dataset.upgTab);
+  });
+  upg?.addEventListener('keydown', e => {
+    const next = { ArrowRight: 1, ArrowLeft: 1, Home: 'upgrades', End: 'relics' }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    _setUpgradesTab(next === 1 ? (_upgTab === 'relics' ? 'upgrades' : 'relics') : next, { focus: true });
+  });
   const list = document.getElementById('collection-tabs');
   if (!list) return;
   list.addEventListener('click', e => {
@@ -3138,7 +3203,7 @@ async function _collectTrophyFragments() {
     if (data.revision) _setCloudMeta(data.revision);
     for (const tr of Object.values(GameState.weeklyTrophies || {})) if (tr && tr.fragments > 0) tr.fragmentsDelivered = true;
     renderStats();
-    if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+    _relicBadge();
     Save.save();
   } catch (_) { /* nouvel essai au prochain chargement */ }
   finally { _trophyCollecting = false; }
@@ -3194,7 +3259,7 @@ async function _claimFestive(id, attempt = 0) {
       const type = Blocks.byId(data.typeId);
       showAchievement('🎁', t('festive.claimed_toast', { n: data.delivered, name: type ? Blocks.displayName(type) : '' }), 'success', { cat: 'mine', ev: 'festive', key: `festive:${id}` });
       renderStats();
-      if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+      _relicBadge();
       Save.save();
       return;
     }
@@ -3225,7 +3290,7 @@ async function _collectPvpFragments() {
       GameState.relicFragments = data.newRelicFragments;
       if (data.revision) _setCloudMeta(data.revision);
       renderStats();
-      if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+      _relicBadge();
       Save.save();
       return data.delivered;
     }
@@ -3736,7 +3801,7 @@ function renderRelics() {
   const grid = document.getElementById('relics-grid');
   const info = document.getElementById('relics-info');
   if (!grid) return;
-  if (_collTab !== 'relics') { grid.innerHTML = ''; return; }   // #114 : vue Reliques masquée
+  if (_upgTab !== 'relics') { grid.innerHTML = ''; return; }   // #114/#187 : vue Reliques masquée
 
   const unlockedCount = Object.values(GameState.relics).filter(l => l >= 1).length;
   const totalCount    = Relics.DEFS.filter(d => Relics.isVisible(d)).length;
@@ -3808,9 +3873,7 @@ function renderRelics() {
       ${actionHtml}`;
 
     const _clearBadgeIfNeeded = () => {
-      if (!Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) {
-        clearNavBadge('collection');
-      }
+      if (!_relicBadge()) clearNavBadge('upgrades');
     };
 
     // #114 : fiche de la relique (description, effet actuel, niveau suivant) au toucher de son nom ou de son icône
@@ -4639,12 +4702,13 @@ function _whatsNewGo(link, opts = {}) {
   if (link === 'village') { if (typeof DigVillage !== 'undefined' && DigVillage.isAllowed()) switchView('village'); return; }
   if (link === 'chests') { _openShopTab('chests'); return; }   // #155 : coffres dans la Boutique
   // #164 : liens directs vers un sous-écran de Collection (repli : Collection si l'onglet n'est pas ouvert à ce compte)
-  const INV_SUB = { inventory: 'inv', monuments: 'mon', eggs: 'egg', creatures: 'cre' };
+  const INV_SUB = { inventory: 'inv', monuments: 'mon', eggs: 'egg' };
   if (link in INV_SUB) {
     switchView('collection');
     if (_invAccess.inventory) { _invTabNext = INV_SUB[link]; _setCollectionTab('inventory', { focus: true }); }
     return;
   }
+  if (link === 'creatures') { _openCreatureSheet(null); return; }   // #192 : onglet Diglings de Collection
   if (link === 'trades') {
     switchView('collection');
     if (_tradesAccess.allowed) _setCollectionTab('trades', { focus: true });
@@ -6634,7 +6698,7 @@ async function _collectDiscordFragments() {
     GameState.relicFragments = data.newRelicFragments;
     if (data.revision) _setCloudMeta(data.revision);
     renderStats();
-    if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+    _relicBadge();
     Save.save();
     if (_discordStatus?.bonus) _discordStatus.bonus.delivered = true;
     showAchievement('🎮', t('discord.credited', { n: data.delivered }), 'success');
@@ -6765,7 +6829,7 @@ async function _collectReferralFragments() {
     GameState.relicFragments = data.newRelicFragments;
     if (data.revision) _setCloudMeta(data.revision);
     renderStats();
-    if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+    _relicBadge();
     Save.save();
     showAchievement('🤝', t('referral.credited', { n: data.delivered }), 'success');
     if (_referralData?.view) _referralData.view.pendingFragments = 0;
@@ -8360,9 +8424,7 @@ function showChestPopup(chestType, reward, { test = false } = {}) {
     renderStats();
     if (reward.type === 'boost') renderBoostBanner();
     // Si des fragments ont été gagnés, signaler si une relique devient abordable/améliorable
-    if (reward.type === 'relics' && Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) {
-      setNavBadge('collection');
-    }
+    if (reward.type === 'relics') _relicBadge();
     Save.save();
   };
   // Recette autoclicker (#25, 08/11) : le serveur signale l'essai sur ce compte → même récompense,
@@ -8943,13 +9005,14 @@ function _refreshAllAfterReset() {
   renderShopChests();
   renderQuests();
   renderCollection();
-  if (isViewActive('collection')) renderRelics();
+  if (isViewActive('upgrades')) renderRelics();
   renderBoostBanner();
   updateAdButtonState();
   if (isViewActive('daily')) renderDaily();
   if (isViewActive('shop'))  renderShop();
   updateDailyBadge();
-  clearNavBadge('collection');    // plus de reliques abordables après reset
+  clearNavBadge('collection');
+  if (!_relicBadge()) clearNavBadge('upgrades');   // plus de reliques abordables après reset
   spawnBlock();
   renderStats();
 }
@@ -8998,8 +9061,8 @@ function init() {
     if (isViewActive('dig'))        { renderBlock(); renderStats(); }
     if (isViewActive('settings'))   renderSettings();
     if (isViewActive('profile'))    renderProfile();
-    if (isViewActive('upgrades'))   renderUpgrades();
-    if (isViewActive('collection')) { renderCollection(); renderRelics(); }
+    if (isViewActive('upgrades'))   { renderUpgrades(); renderRelics(); }
+    if (isViewActive('collection')) renderCollection();
     if (isViewActive('daily'))      renderDaily();
     if (isViewActive('shop'))       renderShop();
   });
@@ -9039,7 +9102,7 @@ function init() {
   renderStats();
 
   updateDailyBadge();
-  if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+  _relicBadge();
 
   if (offlineGains) showOfflinePopup(offlineGains);
 
@@ -9057,11 +9120,11 @@ function init() {
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).
   DigHelp.init();
   _initRarityChips();   // pastilles de rareté compactes + bulle (#39, retour du 06/12)
-  _initCollectionTabs();   // Collection : Semaine | Événements | Reliques (#114)
+  _initCollectionTabs();   // Collection : Semaine | Événements | Diglings… (#114/#192) ; Amélios : Améliorations | Reliques (#187)
   // Fiches de la barre du haut (#108) : « Améliorations » / « Boutique » depuis une fiche changent d'onglet
   if (typeof HudSheets !== 'undefined') HudSheets.init(v => {
     if (v !== 'relics') { switchView(v); return; }
-    switchView('collection', { collectionTab: 'relics' });   // #114 : directement la vue Reliques de Collection
+    switchView('upgrades', { upgradesTab: 'relics' });   // #187 : directement l'onglet Reliques d'Amélios
   });
   // Aperçu admin de la fenêtre de découverte d'un souvenir (#56) : seulement avec ?apercu-decouverte=1
   _discoveryPreviewFromAdmin();

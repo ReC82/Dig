@@ -74,7 +74,7 @@ const FEATURES = [
   { key: 'eggs', since: '2026-12-19', minBlocks: 150, label: 'Collection › Inventaire › Objets spéciaux',
     gate: uid => _creaturesReal(uid),
     evidence: "SELECT 1 FROM creature_incubations WHERE scope = 'real' AND user_id = ? LIMIT 1" },
-  { key: 'creatures', since: '2026-12-24', minBlocks: 150, label: 'Collection › Inventaire › Diglings et bestiaire',
+  { key: 'creatures', since: '2026-12-24', minBlocks: 150, label: 'Collection › Diglings et bestiaire',
     gate: uid => _creaturesReal(uid),
     evidence: null },
   { key: 'trades', since: '2026-12-17', minBlocks: 100, label: 'Collection › Échanges',

@@ -122,7 +122,7 @@ const FEATURES = {
     beta: true,
     items: 'block',
     ownEntry: true,
-    description: 'Collection → 🎒 Inventaire → 🥚 Objets spéciaux / 🦎 Créatures. Privé/pilote : œufs de TEST (rubrique 🥚 Créatures du panel), incubateur de test, charbon de test (injecter « charbon »). Public : incubateur à construire dans Mon village, charbon de l\'inventaire réel. Drop réel : interrupteur séparé (GO).',
+    description: 'Collection → 🎒 Inventaire → 🥚 Objets spéciaux et Collection → 🦎 Diglings. Privé/pilote : œufs de TEST (rubrique 🥚 Créatures du panel), incubateur de test, charbon de test (injecter « charbon »). Public : incubateur à construire dans Mon village, charbon de l\'inventaire réel. Drop réel : interrupteur séparé (GO).',
   },
   // #144 : runes de transmutation (GO du propriétaire du 17/12/2026). Exige aussi l'inventaire. Réel seulement si inventaire ET
   // runes sont publics ; sinon runes de TEST (aucune pièce, matériaux transformés versés dans un stock de TEST).
@@ -227,7 +227,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Grottes sauvages (#184) : TEST gratuit seulement. L\'ouverture réelle demande une décision du propriétaire (barème, œufs), puis une livraison.',
-    description: 'Collection → Inventaire → Diglings : cinq combats au tour par tour, une attente réglable entre deux étapes, puis un œuf d\'essai. TEST, privé et pilote : copie des Diglings du joueur (ou Digling prêté), énergie, parcours et œuf d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : parcours et énergie d\'essai effacés. Réglages 🥚 Diglings → 🕳️ Grottes.',
+    description: 'Collection → Diglings : cinq combats au tour par tour, une attente réglable entre deux étapes, puis un œuf d\'essai. TEST, privé et pilote : copie des Diglings du joueur (ou Digling prêté), énergie, parcours et œuf d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : parcours et énergie d\'essai effacés. Réglages 🥚 Diglings → 🕳️ Grottes.',
     testReady: 'test/wild-caves-184.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   // #188 : aventures de découverte. TEST gratuit pour tous (#139). `publicLocked` : liaison avec les vrais Diglings, coût et butins réels à décider.
@@ -237,7 +237,7 @@ const FEATURES = {
     items: 'none',
     ownEntry: true,
     publicLocked: 'Aventures de découverte (#188) : TEST gratuit seulement. L\'ouverture réelle demande une décision du propriétaire (barème, butins), puis une livraison.',
-    description: 'Collection → Inventaire → Diglings, et Maison du village : une aventure de 2 h découvre un lieu inconnu, une expédition récolte dans un lieu connu. TEST : copie des Diglings du joueur (ou Digling prêté), énergie, lieux et butin d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : lieux à redécouvrir. Barème et lieux : 🥚 Diglings → 🧭 Aventures.',
+    description: 'Collection → Diglings, et Maison du village : une aventure de 2 h découvre un lieu inconnu, une expédition récolte dans un lieu connu. TEST : copie des Diglings du joueur (ou Digling prêté), énergie, lieux et butin d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : lieux à redécouvrir. Barème et lieux : 🥚 Diglings → 🧭 Aventures.',
     testReady: 'test/adventures-188.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans Digling',
   },
   vip_pass: {

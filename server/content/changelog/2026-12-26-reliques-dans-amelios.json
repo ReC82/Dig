@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-reliques-dans-amelios",
+  "ticket": 187,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "audience": "all",
+  "icon": "✨",
+  "link": "upgrades",
+  "titles": {
+    "fr": "✨ Les reliques rejoignent Amélios",
+    "en": "✨ Relics move to Upgrades",
+    "nl": "✨ Relikwieën verhuizen naar Verbeteringen",
+    "es": "✨ Las reliquias pasan a Mejoras"
+  },
+  "summaries": {
+    "fr": "Tes reliques se trouvent maintenant dans Amélios, juste à côté de tes améliorations. Leurs niveaux, leurs coûts et leurs bonus ne changent pas.",
+    "en": "Your relics are now in Upgrades, right next to your other upgrades. Their levels, costs and bonuses do not change.",
+    "nl": "Je relikwieën staan nu bij de verbeteringen, vlak naast je andere upgrades. Hun niveaus, kosten en bonussen veranderen niet.",
+    "es": "Tus reliquias están ahora en Mejoras, junto a tus otras mejoras. Sus niveles, costes y bonus no cambian."
+  }
+}

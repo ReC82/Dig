@@ -112,12 +112,12 @@ async function player(browser, db, name, opts) {
   check('flèche interne → Collection, onglet Inventaire gardé, une entrée retirée', await view() === 'collection' && await page.getAttribute('#coll-tab-inventory', 'aria-selected') === 'true' && await pos() === 1, `${await view()} ${await pos()}`);
 
   // ② Collection : fiche, bestiaire, Boutique par-dessus
-  await page.evaluate(() => { _invTabNext = 'cre'; _setCollectionTab('inventory'); }); await pause(1200);
+  await page.evaluate(() => { _setCollectionTab('creatures'); }); await pause(1200);
   await open('.cr-seg-btn:nth-child(2)'); await open('.cr-btile');
   check('fiche du bestiaire : un niveau de plus', await pos() === 2 && await page.locator('.cr-bsheet').count() === 1);
   await back(); check('Retour : fiche → bestiaire', await page.locator('.cr-bgrid').count() === 1 && await view() === 'collection');
   await open('#btn-shop'); check('Boutique par-dessus Collection', await view() === 'shop' && await pos() === 2);
-  await back(); check('Retour : Boutique → Collection, même onglet', await view() === 'collection' && await page.getAttribute('#coll-tab-inventory', 'aria-selected') === 'true');
+  await back(); check('Retour : Boutique → Collection, même onglet', await view() === 'collection' && await page.getAttribute('#coll-tab-creatures', 'aria-selected') === 'true');
   await open('#coll-tab-week');
   await open('#collection-grid .help-tip-btn');
   check('bulle « ? » : un niveau', await pos() === 2);
