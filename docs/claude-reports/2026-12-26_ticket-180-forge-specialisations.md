@@ -2,6 +2,8 @@
 
 Lien : https://github.com/ReC82/Dig/issues/180 — session DIGORCH du 26/12/2026.
 
+> **Mise à jour du 26/12, 13:55** : Sanctuaire, Forge v3 et paliers **ouverts à tous**, déployé `bbb9364`. Voir « Ouverture publique du 26/12/2026 » en fin de rapport.
+>
 > **Mise à jour du 26/12, 13:30** : amélioration de la Forge confirmée dans une fenêtre, déployée `e0ce865`. Voir « Fenêtre d'amélioration de la Forge » en fin de rapport.
 >
 > **Mise à jour du 26/12, 11:04** : Forge v3 testable en recette privée, déployée `be7273c`. Voir « Reprise du 26/12/2026 » en fin de rapport.
@@ -464,3 +466,73 @@ La confirmation d'une spécialisation (« Forger le niveau N ») et celles de la
 ## F10. Nettoyage
 
 Dossier de session (17,0 Mo) et worktree du ticket (242,7 Mo) supprimés, aucun échec. Worktree de release, bases de test et copie de la base supprimés aussi.
+
+---
+
+# Ouverture publique du 26/12/2026 — Sanctuaire, Forge v3 et paliers
+
+## P1. État réel
+
+**Déployé en production (SHA bbb9364), ouvert à tous les inscrits.** Demande : ton GO public conjoint du 26/12 (https://github.com/ReC82/Dig/issues/180#issuecomment-8092899866).
+Cette livraison couvre aussi l'ouverture demandée dans #183. **Il ne reste à #183 que 5 images de pierres provisoires.**
+
+## P2. Ce qui change pour les joueurs
+
+- Le **Sanctuaire de lithomancie** se construit pour de vrai (15 000 🪙, 40 pierre, 20 grès, 10 charbon).
+- La **Forge** demande des pierres d'affinité : 1 pour le niveau 1, jusqu'à 5 pour le niveau 5. Le niveau 1 de Pierre passe de 150 pierres à 1 pierre d'affinité (5 pierre + 2 charbon), 8 charbon et 4 fer.
+- La **Forge a 5 niveaux** qui ouvrent les 17 matériaux par rareté.
+- Ajout : s'il manque une pierre d'affinité, « 💠 Aller au Sanctuaire » y mène, ou mène à sa construction.
+- Ajout : point rouge « nouveau » pour le Sanctuaire.
+- Corrigé avant l'ouverture : la Forge proposait « 🛒 Acheter » à côté d'une pierre d'affinité, qui n'est jamais en vente.
+
+Coûts et durées : ceux des rapports #180 (R2, §3.3) et #183, sans changement. Aucune v2 n'a été appliquée. Tout reste réglable : panel → 🏡 Mon village → Niveaux & forge.
+
+## P3. Ta recette de test
+
+- Rien n'a été converti. Pierre niveau 1, Forge niveau 2, stock de test et Sanctuaire de test ont été copiés dans le journal d'administration, puis retirés.
+- Ta vraie Forge reste niveau 1, sans spécialisation. Tes monnaies, matériaux et autres bâtiments sont inchangés.
+- Fonte, clés, cultures, puits, Rage et grottes n'ont pas bougé.
+
+## P4. Test en jeu (5 min, puis 30 min d'attente)
+
+1. Ctrl+F5 → 🏡 Mon village → Forge. Attendu : plus d'onglet Recette ; Pierre demande « Pierre d'affinité (Pierre) 0 / 1 ».
+2. « Aller au Sanctuaire ». Attendu : le catalogue s'ouvre sur le Sanctuaire. Il faut 40 pierre ; tu en avais 2 au moment du contrôle.
+3. Construire, puis lancer une incantation Pierre. Attendu : 5 pierre et 2 charbon débités, 30 min.
+4. Récupérer, puis Forge → « Forger le niveau 1 ». Attendu : 100 000 🪙, 1 🔮, 1 pierre d'affinité, 8 charbon et 4 fer débités ; 4 h de travaux, puis +1 dégât par coup à la main sur la pierre.
+
+## P5. Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 283/283 fichiers, **2169/2169 verts** en 14 min 32 s (arbre `69d146781e24`). Preuve réutilisée pour develop et la release, au contenu identique.
+- **GitHub Actions** : branche `9395b76` success (https://github.com/ReC82/Dig/actions/runs/51948871062) ; develop `bbb9364` success (https://github.com/ReC82/Dig/actions/runs/51950510486). `main` : même SHA.
+- **Version servie** : `1.0.0+bbb9364` sur les deux domaines.
+- `test/forge-opening-180.test.js` (7 tests) : ouverture tout ou rien, jamais rejouée, OFF du panel respecté, recette archivée sans conversion, travail payé avant l'ouverture conclu sans second paiement, chaque pierre fabricable au même niveau que sa branche, coûts exacts, renvoi sans second débit, retour arrière.
+- **Parcours Chromium 35/35** sur serveur de test (320, 390, PC, 4 langues) : construction, incantation, récupération, niveaux 1 et 2, double clic, rechargement, fenêtre d'amélioration.
+- **Copie de la base de production** : 16 tables de joueurs identiques après démarrage. Chaîne complète rejouée sur la copie avec ton compte, matériaux complétés pour l'essai : bonus 0 → 1 → 2, puis Forge niveau 2 et 7 matériaux ouverts.
+- **Non fait** : vrai téléphone, durées réelles, niveaux 3 à 5 à la main (couverts par les tests de données, comme convenu).
+
+## P6. Déploiement et retour arrière
+
+- `e0ce865` → `bbb9364` le 26/12 à 13:55, par `scripts/deploy.sh`. Sauvegarde vérifiée : `dig-20261226-135543-pre-deploy-bbb9364.sqlite`. Ensuite : 200 sur les deux domaines, `quick_check` ok, aucune erreur au journal, 16 tables de joueurs identiques à la sauvegarde.
+- **Drapeaux** : `lithomancy` privé → public ; paliers de la Forge off → on ; 17 branches en v3. Décision unique `issue180-183-public-opening-2026-12-26`. Audit bêta : 5 restrictions restantes, toutes documentées.
+- **Couper sans toucher au code**, dans cet ordre : panel → Niveaux & forge → « Appliquer v1-136 », paliers de la Forge sur off, puis 🧪 Avant-premières → `lithomancy` sur OFF. Niveaux, pierres et bonus acquis sont gardés. Couper le Sanctuaire seul laisserait la Forge demander des pierres impossibles à fabriquer.
+- **Code** : `git -C /home/ubuntu/Dig reset --keep e0ce865` puis `sudo systemctl restart dig`. L'ancien code a été démarré avec succès sur une copie de la base ouverte.
+- **Changelog** : `2026-12-26-sanctuaire-et-forge`, publié après 10 min de service ; il archive les annonces Bientôt `forge-niveaux` et `sanctuaire-lithomancie`.
+- Classement : **Après lancement**.
+
+## P7. Choix faits seul
+
+- **Une seule transaction** pour les trois ouvertures : la Forge ne peut jamais demander des pierres sans Sanctuaire ouvert.
+- **Ouvrir avec 5 images provisoires** (améthyste, émeraude, diamant, fer météorique, cristal ancien) : le garde-fou IA suspendait les appels jusqu'à environ 14:53 après le refus du matin, et ton GO demande de ne pas attendre pour une retouche visuelle. Elles restent dans la file de #183.
+
+## P8. Décision facultative
+
+La nouvelle fenêtre de confirmation ne sert qu'à l'amélioration de la Forge. L'étendre à « Forger le niveau N », à la Maison, au Sanctuaire et à la Fonte ? Recommandation : oui, dans un petit lot séparé.
+
+## P9. API IA et recette UX
+
+- **API IA** : aucun appel.
+- **Recette UX** : captures 320 / 390 / PC relues. Tenus : actions visibles, aucun débordement, coûts lisibles, animations existantes. Non tenus : à 320 px, « Pierre d'affinité (…) » est tronqué quand elle manque ; à 320 px, les titres « Forge » et « Sanctuaire » le sont dans la barre du haut ; 5 pierres provisoires (U13).
+
+## P10. Nettoyage
+
+Supprimés sans échec : dossier de session (captures, copies de la base), base de test, worktree de release. Le worktree du ticket est retiré après intégration de ce rapport ; bilan dans le commentaire du ticket.
