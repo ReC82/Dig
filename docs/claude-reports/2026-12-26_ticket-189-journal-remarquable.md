@@ -41,7 +41,8 @@ Les messages de compte et de sauvegarde restent dans l'onglet Tout.
 - **Tests locaux** : profil STANDARD, 155/291 fichiers, 1319/1319 verts en 5 min 10 s (arbre `28ce4114001c`). Preuve réutilisée pour
   `develop` et la release, au contenu identique.
 - **GitHub Actions** : branche `397a278` success, suite complète (https://github.com/ReC82/Dig/actions/runs/51998230712) ; develop
-  `2e43d6b` success, « Verdict (STANDARD · preuve réutilisée 397a278) » (https://github.com/ReC82/Dig/actions/runs/51998865182).
+  `2e43d6b` success, « Verdict (STANDARD · preuve réutilisée 397a278) » (https://github.com/ReC82/Dig/actions/runs/51998865182) ; main
+  `2e43d6b` success (https://github.com/ReC82/Dig/actions/runs/51999124682).
 - **Parcours Chromium** à 1280, 390 et 320 px : journal saturé de 197 anciennes bombes, 40 bombes, coffres, gemme, 4 langues,
   rechargement : tout est vert. Parcours #106 (rafale de 12 s à 10 coups/s) : 66/66.
 - **Test unitaire** : 200 bombes, 200 runes, 200 pioches vides et 400 coffres ordinaires laissent en place la découverte antérieure.
@@ -81,3 +82,6 @@ Aucune décision utilisateur nécessaire.
 
 ## Reste à faire
 Rien.
+
+## Nettoyage
+3 éléments supprimés (285,6 Mo) : dossier de session, base de test, worktree du ticket. Worktree de release retiré. Conservés : 0. Échecs : 0.
