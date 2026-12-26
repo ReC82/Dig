@@ -171,6 +171,9 @@ Classement : **Bloquant MVP public** (clarté du classement).
 - Rage par potion classée : portée par #166, non traitée ici comme demandé.
 - Idée non réalisée : montrer au joueur ses blocs « trop rapides » dans son écran Saison, pour qu'il comprenne l'écart.
 
+**Nettoyage fin de ticket** : 2 éléments supprimés (258 Mo : dossier de session et worktree du ticket) ; conservés 0 ; échecs 0. Le
+worktree de release a été retiré à part.
+
 ---
 
 ## Session du 06/12/2026 (soir), avant la rotation S49 → S50
