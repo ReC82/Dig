@@ -96,6 +96,36 @@ COMMENTS[:] = [{"id": 11, "issue_url": "https://api.github.com/repos/ReC82/Dig/i
 L.scan_replies(con)
 ok(st(200) == "READY", "commentaire posté avant la revue toujours détecté → READY")
 
+# #197 : un titre renommé suit GitHub sans relance, sans e-mail, sans changer l'ordre ni la date d'attente
+L.update_task(con, 200, status="WAITING_OWNER", gh_since="2026-12-11T00:00:00Z")
+COMMENTS[:] = []
+before, mails = dict(L.task(con, 200)), len(SENT)
+renamed = issue(200, ["P1", "agent:auto", "statut: déployé — à tester"])
+renamed["title"] = "[P1] Titre du travail actuel"
+ISSUES[:] = [renamed, issue(159, ["P1", "agent:auto"])]
+L.sync_github(con)
+after = dict(L.task(con, 200))
+ok(after["title"] == "[P1] Titre du travail actuel", "#197 : le nouveau titre est repris de GitHub")
+ok(all(after[k] == before[k] for k in ("status", "priority", "gh_since", "attempts", "commit_sha")) and len(SENT) == mails,
+   "#197 : titre changé → aucune relance, aucun e-mail, priorité et date d'attente inchangées")
+
+# #197 : raccord « digorch status » vers la vue du dépôt, sans jamais casser la commande
+import pathlib  # noqa: E402
+base = pathlib.Path(TMP) / "repo"
+(base / "scripts").mkdir(parents=True)
+L.LAUNCH_DIR, L.WORKDIR, calls = base, pathlib.Path(TMP) / "none", []
+answer = [0, "À ESSAYER : vue du dépôt"]
+L.ro_run = lambda args, timeout=5: (calls.append(args), tuple(answer))[1]
+L.os.geteuid = lambda: 1000
+ok(L.owner_view() == "" and not calls, "#197 : script absent → rien d'affiché, rien lancé")
+(base / "scripts" / "owner-status.js").write_text("// faux")
+ok(L.owner_view() == answer[1] and calls[-1][-1] == "--embed", "#197 : vue du dépôt affichée")
+answer[0] = 1
+ok(L.owner_view() == "", "#197 : script en erreur → rien d'affiché")
+answer[0], n = 0, len(calls)
+L.os.geteuid = lambda: 0
+ok(L.owner_view() == "" and len(calls) == n, "#197 : jamais exécuté en root")
+
 # #154 : consigne
 p = open(f"{SRC}/session_prompt.md", encoding="utf-8").read()
 ok("images payantes hors du cadre #22" not in p, "#154 : ancienne interdiction « cadre #22 » retirée")

@@ -78,6 +78,25 @@ mesures et retour arrière : `docs/OPERATIONS.md`, section « Validation proport
 - **Rapport** : profil, fichiers de test lancés (n/total), durée, preuve réutilisée ou exécutée (arbre), URL du
   run CI et son verdict, SHA servi. Chronologie d'une session : `node scripts/session-timeline.js <journal.jsonl>`.
 
+## Titre et statut = travail actuel, pas l'ancien MVP (#197, demande du propriétaire du 25/12/2026)
+
+Le propriétaire doit voir d'un coup d'œil ce qui est **déjà livré**, ce qui est **traité maintenant** et ce qu'il lui
+**reste à essayer**. Détails : `docs/OPERATIONS.md`, section « Vue du propriétaire ».
+
+- **Au début de chaque session**, écrire la fiche du ticket : `node scripts/owner-status.js --brief <n> --before "…" --now "…"
+  --phase "…"` (une phrase simple chacun) ; mettre `--phase` à jour aux grandes étapes. **À la fin** : `--new "…"` (nouveau depuis
+  le dernier rapport) et `--test "…"` (l'essai concret restant), ou `--no-game-test "<contrôle automatique restant, ou : aucun>"`.
+- **Titre** : si le ticket est repris pour une demande vraiment différente, ou pour un reste de recette précis, le renommer
+  (`gh issue edit <n> --title "…"`) en français simple selon le travail actuel. Garder `[Pn][Domaine]`, numéro, labels, description
+  et historique. Pas de renommage à chaque étape ; jamais « création de X » si X est en ligne. Un titre changé ne relance,
+  ne rouvre et ne ferme rien. Périmètre distinct et autonome → proposer un nouveau ticket, sans doublon.
+- **`summary`, rapport, commentaire** : après le statut obligatoire (#139), une phrase « Déjà livré : … → Cette session : … »,
+  puis la version servie et l'essai restant. `next_action` contient **l'essai lui-même** (« Collection → Diglings → Retour »), pas
+  « voir le commentaire ». Ne jamais redemander une validation déjà consignée.
+- **Mots distincts** : en cours · prévu · bloqué · intégré, pas en ligne · en ligne, à essayer · en ligne, rien à essayer.
+  Ticket technique : écrire « pas de test en jeu ».
+- **Simple mise à jour de statut ou de label** : aucun développement, rapport complet ni commentaire en double.
+
 ## Onglet 🔜 Bientôt tenu à jour à chaque livraison (#121, décision du propriétaire du 17/12/2026)
 
 L'onglet Bientôt de la cloche annonce aux testeurs les fonctionnalités **autorisées et en cours de
