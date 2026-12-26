@@ -118,7 +118,12 @@ Classement : **Après lancement**.
 - Les gains sont simulés avec un choix parfait. Non testé sur un téléphone réel.
 - Le stock commun reste presque vide : comme demandé, je n'y ai pas touché.
 
-## 11. Décisions et suite
+## 11. Nettoyage
+
+Dossier de session supprimé (34,4 Mo, copies de la base comprises), worktree de release supprimé, worktree du ticket supprimé après
+intégration. Aucun échec. Audit des drapeaux : aucun changement, 0 ligne à examiner.
+
+## 12. Décisions et suite
 
 Aucune décision nécessaire. **Bilan conseillé vers le 31/12**, après 4 à 5 jours : achats de runes et de bombes par joueur,
 ventes et achats de matériaux, plafond du jour atteint ou non, part de blocs bombardés au-delà de 500 m. Si les bombes sont trop
