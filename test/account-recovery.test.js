@@ -48,7 +48,8 @@ async function startUp({ mail = true, dbFile, env = {} } = {}) {
   child.exited = new Promise(r => child.on('exit', code => r(code)));
   child.outbox = outbox;
   child.db = db;
-  for (let i = 0; i < 100; i++) {
+  // Démarrage normal : 2 s ; marge pour la machine partagée (#182 : 10 s dépassées pendant une suite complète)
+  for (const end = Date.now() + 30_000; Date.now() < end;) {
     try { await fetch(`${BASE}/health`); return child; } catch (_) {}
     if (child.exitCode !== null) break;
     await new Promise(r => setTimeout(r, 100));
