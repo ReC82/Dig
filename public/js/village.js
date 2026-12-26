@@ -379,7 +379,24 @@ const DigVillage = (() => {
     return bar;
   }
 
+  // ── Bouton Retour du téléphone (#196) : niveaux ouverts au-dessus de la carte, un de moins à chaque retour ──
+  function backDepth() {
+    if (!_opened || !_data) return 0;
+    const top = _confirm || _mode !== 'view' ? 1 : 0;
+    if (_screen != null) return top + 1 + (_crSub ? (_crSub === 'list' ? 1 : 2) : 0);
+    return top || (_sel ? 1 : 0);
+  }
+  /** Annule la confirmation ou le placement, sinon remonte d'un écran. Envoi en cours : on attend la réponse. */
+  function goUp() {
+    if (_busy) return;
+    if (_confirm) { _confirm = null; _pending = null; render(); }
+    else if (_mode !== 'view') _cancelPlace();
+    else if (_screen != null) { if (_crSub) _crBack(); else _closeScreen(); }
+    else if (_sel) { _sel = null; _msg = null; render(); }
+  }
+
   function render() {
+    if (typeof DigBack !== 'undefined') DigBack.sync();
     if (!_root || !_opened) return;
     if (!_data) return;
     if (_data.stage === 'none') { _screen = null; _stopTick(); _renderAcq(); return; }
@@ -1480,7 +1497,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, openCatalog, close, isAllowed, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, open, openCatalog, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

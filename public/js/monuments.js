@@ -360,7 +360,7 @@ const DigMonuments = (() => {
     const allB = el('button', 'mon-chip', `${tr('all')} (${num(max)})`); allB.type = 'button';
     allB.addEventListener('click', () => { input.value = String(max); sync(); });
     quick.appendChild(allB);
-    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { sellPending = null; _drawList(); });
     ok.addEventListener('click', () => _sellSend(item, price, max));
     input.addEventListener('input', sync);
@@ -466,7 +466,7 @@ const DigMonuments = (() => {
     quick.appendChild(allB);
     const btns = el('div', 'mon-actions');
     const ok = el('button', 'btn btn-primary mon-confirm', tr('confirm')); ok.type = 'button';
-    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { pending = null; _draw(); });
     ok.addEventListener('click', () => _send(m, line, max));
     input.addEventListener('input', sync);
@@ -596,7 +596,7 @@ const DigMonuments = (() => {
 
   function _detail(m) {
     const box = el('article', `mon-detail mon-${m.phase}`);
-    const back = el('button', 'mon-back', tr(m.phase === 'completed' && tab === 'gal' ? 'back_gal' : 'back')); back.type = 'button';
+    const back = el('button', 'mon-back', tr(m.phase === 'completed' && tab === 'gal' ? 'back_gal' : 'back')); back.type = 'button'; back.dataset.navBack = '';
     back.addEventListener('click', _closeDetail);
     box.appendChild(back);
     const fig = el('figure', 'mon-fig');

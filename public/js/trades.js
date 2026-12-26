@@ -250,7 +250,7 @@ const DigTrades = (() => {
       bar.appendChild(x);
     }
     if (onBack) {
-      const b = el('button', 'mon-chip trd-back', tr('back')); b.type = 'button'; b.setAttribute('aria-label', tr('back_aria'));
+      const b = el('button', 'mon-chip trd-back', tr('back')); b.type = 'button'; b.dataset.navBack = ''; b.setAttribute('aria-label', tr('back_aria'));
       b.addEventListener('click', () => { const f = onBack; f(); });
       bar.appendChild(b);
     }
@@ -450,7 +450,7 @@ const DigTrades = (() => {
       box.appendChild(el('p', 'mon-note trd-summary', tr('confirm_take', { p: o.from, r: cardName(o.want), g: cardName(o.offer) })));
       const ok = el('button', 'btn btn-primary', busy ? tr('sending') : tr('confirm_yes')); ok.type = 'button'; ok.disabled = busy;
       ok.addEventListener('click', () => _take(o));
-      const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button';
+      const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button'; no.dataset.navBack = '';
       no.addEventListener('click', () => { confirmId = null; _draw(); });
       const btns = el('div', 'mon-actions'); btns.append(ok, no);
       box.appendChild(btns);
@@ -500,7 +500,7 @@ const DigTrades = (() => {
     const ok = el('button', 'btn btn-primary', busy ? tr('sending') : tr('pub_send')); ok.type = 'button';
     ok.disabled = busy || !(pub.give && pub.want);
     ok.addEventListener('click', _publish);
-    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { pub = null; _draw(); });
     const btns = el('div', 'mon-actions'); btns.append(ok, no);
     box.appendChild(btns);
@@ -547,7 +547,7 @@ const DigTrades = (() => {
     const ok = el('button', 'btn btn-primary', busy ? tr('sending') : tr('send')); ok.type = 'button';
     ok.disabled = busy || !(form.give && form.get);
     ok.addEventListener('click', _send);
-    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { form = null; _draw(); });
     const btns = el('div', 'mon-actions'); btns.append(ok, no);
     box.appendChild(btns);
@@ -606,7 +606,7 @@ const DigTrades = (() => {
       if (r.status !== 0) ctr.requestId = null;
       ctr.msg = _err(r); _draw();
     });
-    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel_form')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { ctr = null; _draw(); });
     const btns = el('div', 'mon-actions'); btns.append(ok, no);
     box.appendChild(btns);

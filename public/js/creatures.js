@@ -852,7 +852,7 @@ const DigCreatures = (() => {
   }
   function _bestiaryDetail(sp) {
     const box = el('div', 'cr-bdetail');
-    const back = el('button', 'cr-bback', tr('b_back')); back.type = 'button';   // #163 : lien de retour Dig (plus de bouton gris natif)
+    const back = el('button', 'cr-bback', tr('b_back')); back.type = 'button'; back.dataset.navBack = '';   // #163 : lien de retour Dig (plus de bouton gris natif)
     back.addEventListener('click', () => { bDetail = null; _redraw(); });
     box.appendChild(back);
     const card = el('article', `cr-card cr-bsheet rar-${sp.rarity || 'commun'}`);

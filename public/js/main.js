@@ -481,7 +481,7 @@ const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings', shop: '
 function switchView(viewId, opts = {}) {
   if (!opts || typeof opts !== 'object') opts = {};
   if (viewId !== 'collection') _leaveCollectionTab();
-  if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu, entrée d'historique retirée
+  if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu
   if (viewId !== 'season') { _goGiftShop = false; _leaveSeason(); }   // guide des boutiques : intention abandonnée ; #117 : Classement au retour
   if (viewId !== 'dig' && typeof DigInstall !== 'undefined') DigInstall.hide();   // invitation #96 : écran de minage seulement
   // Mon village (#136) : vue plein écran ; on mémorise l'onglet d'origine pour le bouton « Retour »
@@ -495,7 +495,7 @@ function switchView(viewId, opts = {}) {
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.view === viewId);
     });
-  }
+  } else _previousView = _navTab();   // #196 : même retour quel que soit l'accès (bouton, lien, fiche)
   // #134 (18/12) : vue de l'en-tête ouverte (Boutique, Profil, Paramètres) → aucun onglet du bas n'est montré comme
   // sélectionné (l'onglet d'origine reste mémorisé pour le retour, seul son surlignage est retiré)
   document.getElementById('bottom-nav')?.classList.toggle('hdr-view-open', viewId in HEADER_VIEWS);
@@ -539,7 +539,7 @@ function switchView(viewId, opts = {}) {
   if (viewId === 'season') {
     // #117 : Classement par défaut ; `seasonTab` ('rewards' | 'history') ouvre cet onglet
     if (opts.seasonTab) { _seasTab = SEASON_TABS.includes(opts.seasonTab) ? opts.seasonTab : 'ranking'; _seasSub = null; }
-    _openSeasonView().then(() => _syncSeasonHist());
+    _openSeasonView();
   }
   if (viewId === 'settings') {
     renderSettings();
@@ -612,6 +612,72 @@ function setNavBadge(name) {
 function clearNavBadge(name) {
   const el = document.getElementById(`badge-${name}`);
   if (el) el.hidden = true;
+}
+
+// ── Bouton Retour du téléphone / du navigateur (#196) ─────────────────────────
+// L'historique vit dans backNav.js ; ici, la liste des niveaux ouverts et la façon de remonter de chacun. Chaque retour
+// réutilise la fonction de fermeture, d'annulation ou de retour déjà présente à l'écran : jamais une validation.
+
+/** Onglet du bas en cours (inchangé tant qu'une vue de l'en-tête est ouverte par-dessus). */
+function _navTab() { return document.querySelector('.nav-btn.active')?.dataset.view || 'dig'; }
+
+/** Vues empilées sous (et avec) la vue donnée, minage exclu : Boutique ouverte depuis Collection → [collection, shop]. */
+function _viewStack(view) {
+  if (view === 'dig') return [];
+  if (view in HEADER_VIEWS) return [..._viewStack(_navTab()), view];
+  if (view === 'village' && _villageBack !== 'village') return [..._viewStack(_villageBack), view];
+  return [view];
+}
+
+/** Quitte une vue vers celle d'où elle a été ouverte (minage par défaut), onglet de Collection conservé. */
+function _viewBack(view) {
+  const st = _viewStack(view);
+  switchView(st[st.length - 2] || 'dig', { keepCollectionTab: true });
+}
+
+// Fenêtres sans retour : choix obligatoire (langue, consentement) ou partie verrouillée. Retour agit comme sans elles.
+const BACK_IGNORE = ['lang-pick-screen', 'tab-inactive-modal', 'ad-consent'];
+const BACK_CLOSE = {
+  'hud-modal': () => HudSheets.close(),
+  'news-panel': () => DigNews.close(),
+  'help-panel': () => DigHelp.close(),
+  'minelog-panel': () => closeMinelog(),
+  // Un seul bouton : prendre connaissance d'un gain déjà acquis (le perdre serait pire que le récupérer)
+  'offline-modal': () => document.getElementById('btn-collect-offline').click(),
+  'chest-modal': () => document.getElementById('btn-collect-chest').click(),
+  'bonus-modal': () => { const skip = document.getElementById('btn-skip-bonus'); (skip.hidden ? document.getElementById('btn-close-bonus') : skip).click(); },
+};
+
+/** Fenêtre générique : même effet qu'Échap dans CETTE fenêtre (événement non propagé, rien d'autre ne se ferme). */
+function _escapeDialog(el) { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: false, cancelable: true })); }
+
+function _backLayers() {
+  const view = document.querySelector('.view:not(.hidden)')?.id.slice(5) || 'dig';
+  const out = _viewStack(view).map(v => ({ id: `view:${v}`, back: () => _viewBack(v) }));
+  const add = (n, id, back) => { for (let i = 0; i < n; i++) out.push({ id, back }); };
+  if (view === 'season') add((_seasTab !== 'ranking') + !!_seasSub, 'season', _seasonUp);
+  if (view === 'profile') add((_profTab !== 'overview') + !!_profSub, 'profile', _profileUp);
+  if (view === 'collection' && _collTab === 'events' && _eventsMonth) add(1, 'month', _closeEventMonth);
+  if (view === 'village') add(DigVillage.backDepth(), 'village', DigVillage.goUp);
+  const shown = el => !el.hidden && el.getClientRects().length > 0;
+  // Sous-écrans et confirmations en ligne : leur bouton « ← » ou « Annuler » porte data-nav-back
+  if (view !== 'dig') {
+    for (const b of document.querySelectorAll(`#view-${view} [data-nav-back]`)) if (shown(b)) add(1, 'inline', () => b.click());
+  }
+  // Petits panneaux non bloquants
+  if (view === 'dig' && typeof DigRunes !== 'undefined' && DigRunes.isQuickOpen()) add(1, 'runes', DigRunes.closeQuick);
+  const lang = document.getElementById('lang-menu');
+  if (lang && shown(lang)) add(1, 'lang', () => document.getElementById('lang-current').click());
+  const tip = document.getElementById('help-tip');
+  if (tip && shown(tip)) add(1, 'tip', () => DigHelp.closeTip(true));
+  // Fenêtres, la plus haute à l'écran en dernier
+  const z = el => Number(getComputedStyle(el).zIndex) || 0;
+  [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
+    .filter(el => shown(el) && !BACK_IGNORE.includes(el.id))
+    .map((el, i) => ({ el, i, z: z(el) }))
+    .sort((a, b) => a.z - b.z || a.i - b.i)
+    .forEach(({ el }) => add(1, el.id, BACK_CLOSE[el.id] || (() => _escapeDialog(el))));
+  return out;
 }
 
 function isViewActive(viewId) {
@@ -1717,7 +1783,6 @@ function _discoveryPreviewFromAdmin() {
 let _eventsReq = 0;
 let _eventsData = null;        // dernière réponse GET /api/events (vue Événements, #114)
 let _eventsMonth = null;       // mois passé ouvert (id d'événement) ou null : liste des tuiles
-let _eventsMonthHist = false;  // une entrée d'historique a été poussée pour le mois ouvert (retour Android)
 let _eventsMonthScroll = 0;    // défilement de la vue avant l'ouverture d'un mois (restauré au retour)
 let _eventsBonusOpen = false;  // « Voir tous mes bonus » déplié
 let _eventsAt = 0;             // heure de la dernière lecture réussie
@@ -1916,7 +1981,7 @@ function _bindEventsPanel(el) {
 function _viewScroller() { return document.getElementById('view-collection'); }
 
 /** Ouvre la grille d'un mois passé à la place des tuiles (une seule grille passée dans le DOM). */
-function _openEventMonth(id, { push = true } = {}) {
+function _openEventMonth(id) {
   if (!_eventsData || !(_eventsData.souvenirs || []).some(ev => ev.id === id)) return;
   const sc = _viewScroller();
   _eventsMonthScroll = sc ? sc.scrollTop : 0;
@@ -1924,22 +1989,13 @@ function _openEventMonth(id, { push = true } = {}) {
   const box = document.getElementById('month-archives');
   if (!box) return;
   box.innerHTML = _monthArchivesHtml(_eventsData, I18n.getCurrent());
-  if (push && !_eventsMonthHist) {
-    try { history.pushState({ digMonth: id }, ''); _eventsMonthHist = true; } catch (_) { _eventsMonthHist = false; }
-  }
   const title = document.getElementById('month-detail-title');
   if (title) { title.scrollIntoView?.({ block: 'start' }); title.focus({ preventScroll: true }); }
 }
 
 /** Retour à la liste des mois : tuile du mois refocalisée, défilement d'avant restauré. */
-function _closeEventMonth({ fromPop = false } = {}) {
+function _closeEventMonth() {
   if (!_eventsMonth) return;
-  if (_eventsMonthHist && !fromPop) {   // l'entrée d'historique est consommée : popstate referme le mois
-    _eventsMonthHist = false;
-    _eventsMonthSkipPop = true;
-    try { history.back(); } catch (_) { /* rien */ }
-  }
-  if (fromPop) _eventsMonthHist = false;
   const id = _eventsMonth;
   _eventsMonth = null;
   const box = document.getElementById('month-archives');
@@ -1949,13 +2005,6 @@ function _closeEventMonth({ fromPop = false } = {}) {
   if (sc) sc.scrollTop = _eventsMonthScroll;
   box.querySelector(`.month-tile[data-month="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
 }
-let _eventsMonthSkipPop = false;
-window.addEventListener?.('popstate', () => {
-  if (_eventsMonthSkipPop) { _eventsMonthSkipPop = false; return; }
-  // Retour depuis une fiche du HUD (#108) ouverte par-dessus : on revient SUR l'entrée du mois, il reste ouvert
-  if (history.state && history.state.digMonth === _eventsMonth) return;
-  if (_eventsMonth && _eventsMonthHist) _closeEventMonth({ fromPop: true });
-});
 
 /** Fiche de l'événement en cours (« Jusqu'au 31/12 ») : phrase d'accroche, date exacte, objets gardés à vie. */
 function _showEventSheet(ev, opener) {
@@ -2699,19 +2748,12 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
   } else renderRelics();
 }
 
-/** On quitte la vue Événements (autre onglet ou autre écran) : mois refermé, entrée d'historique retirée. */
+/** On quitte la vue Événements (autre onglet ou autre écran) : mois refermé. */
 function _leaveCollectionTab() {
   if (_collTab !== 'events') return;
   _eventsReq++;   // réponse en vol ignorée
   _eventsBonusOpen = false;
-  if (_eventsMonth) {
-    _eventsMonth = null;
-    if (_eventsMonthHist) {
-      _eventsMonthHist = false;
-      _eventsMonthSkipPop = true;
-      try { history.back(); } catch (_) { _eventsMonthSkipPop = false; }
-    }
-  }
+  _eventsMonth = null;
 }
 
 function _initCollectionTabs() {
@@ -3228,7 +3270,7 @@ if (typeof DigVillage !== 'undefined') {
     api: _apiFetch, pay: _villagePay,
     wallet: () => ({ coins: GameState.coins, gems: GameState.gems, fragments: GameState.relicFragments }),
     toast: (icon, text, type) => showAchievement(icon, text, type),
-    back: () => switchView(_villageBack || 'dig'),
+    back: () => _viewBack('village'),
   });
 }
 
@@ -4950,8 +4992,6 @@ const SEASON_TABS = ['ranking', 'rewards', 'history'];
 const SEASON_TAB_ICONS = { ranking: 'saison', rewards: 'points_recompense', history: 'saison_resultat' };
 let _seasTab = 'ranking';
 let _seasSub = null;            // 'rules' : sous-vue « Comprendre les saisons »
-let _seasHist = false;          // une entrée d'historique couvre l'état « hors Classement » (retour Android)
-let _seasSkipPop = false;
 let _seasData = null;           // dernière réponse de GET /api/seasons/current
 let _seasLb = null;             // { seasonId, rows, page, totalPages, total, state }
 let _seasLbBusy = false;
@@ -5311,7 +5351,6 @@ function _setSeasonTab(tab, { focus = false } = {}) {
   const el = document.getElementById('view-season');
   if (el) el.scrollTop = 0;
   _renderSeasonPanel();
-  _syncSeasonHist();
 }
 
 function _openSeasonRules() {
@@ -5320,7 +5359,6 @@ function _openSeasonRules() {
   const el = document.getElementById('view-season');
   if (el) el.scrollTop = 0;
   document.querySelector('#season-panel .prof-sub-back')?.focus({ preventScroll: true });
-  _syncSeasonHist();
 }
 
 /** Un niveau plus haut : règles → onglet, onglet → Classement. false si déjà au Classement. */
@@ -5329,41 +5367,16 @@ function _seasonUp() {
     _seasSub = null;
     _renderSeasonPanel();
     document.getElementById('season-rules-row')?.focus({ preventScroll: true });
-    _syncSeasonHist();
     return true;
   }
   if (_seasTab !== 'ranking') { _setSeasonTab('ranking', { focus: true }); return true; }
   return false;
 }
 
-function _syncSeasonHist() {
-  const root = _seasTab === 'ranking' && !_seasSub;
-  if (!root && !_seasHist && isViewActive('season')) {
-    try { history.pushState({ digSeason: 1 }, ''); _seasHist = true; } catch (_) { _seasHist = false; }
-  } else if (root && _seasHist) {
-    _seasHist = false;
-    _seasSkipPop = true;
-    try { history.back(); } catch (_) { _seasSkipPop = false; }
-  }
-}
-
-/** On quitte l'onglet Saison : Classement au prochain affichage, entrée d'historique retirée. */
+/** On quitte l'onglet Saison : Classement au prochain affichage. */
 function _leaveSeason() {
   _seasTab = 'ranking'; _seasSub = null; _seasNextOpen = false; _seasEndsOpen = false; _seasLbLimit = SEASON_LB_FIRST;
-  if (_seasHist) {
-    _seasHist = false;
-    _seasSkipPop = true;
-    try { history.back(); } catch (_) { _seasSkipPop = false; }
-  }
 }
-
-window.addEventListener?.('popstate', () => {
-  if (_seasSkipPop) { _seasSkipPop = false; return; }
-  if (history.state && history.state.digSeason) return;   // fiche refermée par-dessus l'onglet Saison
-  if (!_seasHist) return;
-  _seasHist = false;
-  if (isViewActive('season')) _seasonUp();   // re-pousse une entrée s'il reste un niveau (règles → onglet)
-});
 
 function _onSeasonToggle(e) {
   const y = e.target?.dataset?.seasonYear;
@@ -6166,8 +6179,6 @@ const PROFILE_TABS = ['overview', 'badges', 'account'];
 const PROFILE_SUBS = ['discord', 'referral'];
 let _profTab = 'overview';
 let _profSub = null;          // sous-vue de Compte : 'discord' | 'referral'
-let _profHist = false;        // une entrée d'historique couvre l'état « hors Aperçu » (retour Android)
-let _profSkipPop = false;
 let _profScroll = 0;          // défilement de l'Aperçu, restauré au retour
 let _profReturn = null;       // sélecteur refocalisé au retour sur l'Aperçu / la liste Compte
 let _profPendingScroll = null; // défilement de l'Aperçu à ré-appliquer une fois la carte des badges remplie
@@ -6217,7 +6228,6 @@ function _renderProfilePanel() {
     if (_profSub === 'referral') _bindReferralCard(container);
     if (_profSub === 'discord') _bindDiscordCard(container);
   }
-  _syncProfileHist();
 }
 
 function _profileOverviewHtml() {
@@ -6404,35 +6414,10 @@ function _profileUp() {
   return false;
 }
 
-/** Retour Android : une entrée d'historique tant que le Profil n'est pas à l'Aperçu. */
-function _syncProfileHist() {
-  const root = _profTab === 'overview' && !_profSub;
-  if (!root && !_profHist && isViewActive('profile')) {
-    try { history.pushState({ digProfile: 1 }, ''); _profHist = true; } catch (_) { _profHist = false; }
-  } else if (root && _profHist) {
-    _profHist = false;
-    _profSkipPop = true;
-    try { history.back(); } catch (_) { _profSkipPop = false; }
-  }
-}
-
-/** On quitte la vue Profil : Aperçu par défaut au prochain affichage, entrée d'historique retirée. */
+/** On quitte la vue Profil : Aperçu par défaut au prochain affichage. */
 function _leaveProfile() {
   _profTab = 'overview'; _profSub = null; _profReturn = null; _profScroll = 0;
-  if (_profHist) {
-    _profHist = false;
-    _profSkipPop = true;
-    try { history.back(); } catch (_) { _profSkipPop = false; }
-  }
 }
-
-window.addEventListener?.('popstate', () => {
-  if (_profSkipPop) { _profSkipPop = false; return; }
-  if (history.state && history.state.digProfile) return;   // fiche du HUD (#108) refermée par-dessus le Profil
-  if (!_profHist) return;
-  _profHist = false;
-  if (isViewActive('profile')) _profileUp();   // re-pousse une entrée s'il reste un niveau (sous-vue → Compte)
-});
 
 function _onProfileClick(e) {
   const tabBtn = e.target.closest('[data-prof-tab]');
@@ -9016,6 +9001,9 @@ function init() {
   // ou d'un onglet restauré, et enregistrement du service worker (#21).
   _maybeCheckForUpdate(true);
   _registerServiceWorker();
+
+  // Bouton Retour (#196) : une fois la page chargée, écrans de démarrage compris
+  if (typeof DigBack !== 'undefined') { DigBack.setLayers(_backLayers); window.addEventListener('load', () => DigBack.init(), { once: true }); }
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -90,6 +90,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     check(tag, 'B clic extérieur ferme', await page.evaluate(() => document.getElementById('hud-modal').hidden));
     // Bouton Retour (historique)
     await tap('[data-hud="pickaxe"]');
+    await pause(60);   // #196 : l'historique est aligné au tour suivant ; un doigt n'enchaîne jamais fermer, rouvrir et Retour en quelques ms
     await page.goBack().catch(() => {});
     await pause(300);
     check(tag, 'B Retour ferme sans quitter le jeu', await page.evaluate(() => document.getElementById('hud-modal').hidden && !!document.getElementById('block')), page.url());

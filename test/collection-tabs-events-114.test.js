@@ -258,9 +258,8 @@ test('page : trois onglets accessibles, Semaine par défaut, vues masquées vid�
   assert.match(main, /ArrowRight: i \+ 1, ArrowLeft: i - 1, Home: 0, End: tabs\.length - 1/);
   assert.match(html, /id="coll-tab-inventory"[^>]*hidden/);
   assert.match(html, /id="coll-panel-inventory"[^>]*hidden/);
-  // Retour Android : le mois ouvert pousse une entrée d'historique, popstate le referme
-  assert.match(main, /history\.pushState\(\{ digMonth: id \}, ''\)/);
-  assert.match(main, /_closeEventMonth\(\{ fromPop: true \}\)/);
+  // Retour Android (#196) : le mois ouvert est un niveau du gestionnaire commun, qui le referme
+  assert.match(main, /_eventsMonth\) add\(1, 'month', _closeEventMonth\)/);
   // Cibles tactiles
   const css = read('public/css/style.css');
   assert.match(css, /\.coll-tab \{[^}]*min-height: 44px/);
