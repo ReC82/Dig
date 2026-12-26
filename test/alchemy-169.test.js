@@ -348,3 +348,42 @@ test('panel : recettes, minutes et quantité réglables et journalisées ; valeu
   const back = alchemy.updateSettings({ recipes: { catalyst_3: { recipe: alchemy.DEFAULTS.recipes.catalyst_3.recipe } } });
   assert.strictEqual(back.proportional, true);
 });
+
+test('affichage : minutes gardées au-delà d\'un jour, gain réel du serveur chiffré (48 h / 72 h, frontière 24 h, 4 langues)', () => {
+  const C = require('../public/js/creatures.js');
+  const D = 24 * H;
+  assert.strictEqual(C.dur(D + 4 * H + 27 * MIN, true), '1 j 4 h 27 min');
+  assert.strictEqual(C.dur(D + 27 * MIN, true), '1 j 27 min');
+  assert.strictEqual(C.dur(D, true), '1 j');
+  assert.strictEqual(C.dur(D - MIN, true), '23 h 59 min');
+  assert.strictEqual(C.dur(3 * D - 10 * MIN, true), '2 j 23 h 50 min');
+  assert.strictEqual(C.dur(D + 4 * H + 27 * MIN), '1 j 4 h', 'forme courte inchangée ailleurs');
+
+  // Valeurs réellement renvoyées par le serveur, puis affichées
+  const u = withVillage(player({ gems: 60 })), uuid = starterEgg(u);
+  for (const it of ['catalyst_1', 'catalyst_2', 'catalyst_3']) craft(u, it, 5);
+  incubating(u, uuid);
+  const total = JSON.parse(incOf(uuid).params).durationMs;
+  const show = (left, it, extra) => {
+    c().prepare('UPDATE creature_incubations SET progress_ms = ?, last_tick_ms = ? WHERE egg_uuid = ?').run(total - left, Date.now(), uuid);
+    const r = use(u, uuid, it, extra).result;
+    return C._catMsg(r.beforeMs - r.afterMs, r.ready ? 0 : r.afterMs);
+  };
+  const t0 = realNow(); setNow(t0);
+  try {
+    c().prepare("UPDATE creature_incubations SET last_care_ms = ? WHERE egg_uuid = ?").run(t0, uuid);
+    for (const [left, it, want] of [
+      [2 * D, 'catalyst_1', '−10 min d\'incubation · reste 1 j 23 h 50 min'],
+      [2 * D, 'catalyst_2', '−30 min d\'incubation · reste 1 j 23 h 30 min'],
+      [2 * D, 'catalyst_3', '−60 min d\'incubation · reste 1 j 23 h'],
+      [D + 4 * H + 37 * MIN, 'catalyst_1', '−10 min d\'incubation · reste 1 j 4 h 27 min'],
+      [D + 5 * MIN, 'catalyst_1', '−10 min d\'incubation · reste 23 h 55 min'],
+      [D + 10 * MIN, 'catalyst_1', '−10 min d\'incubation · reste 1 j'],
+      [8 * MIN, 'catalyst_2', '−8 min d\'incubation · ton œuf est prêt à éclore ! ✨'],
+    ]) assert.strictEqual(show(left, it, left < 30 * MIN ? { acceptLoss: true } : {}), want);
+  } finally { Date.now = realNow; }
+  for (const l of ['fr', 'en', 'nl', 'es']) {
+    assert.ok(C._txt[l].cat_done.includes('{g}') && C._txt[l].cat_done.includes('{t}'), l);
+    assert.ok(C._txt[l].cat_done_ready.includes('{g}'), l);
+  }
+});

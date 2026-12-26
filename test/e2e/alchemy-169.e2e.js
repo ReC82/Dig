@@ -39,7 +39,7 @@ async function register(page, u) {
   check(`inscription ${u}`, st === 200, String(st));
   await page.goto(BASE + '/');
   await page.waitForSelector('#block-name:not(:empty)');
-  await page.addStyleTag({ content: '#pvp-intro { display: none !important; }' });
+  await page.addStyleTag({ content: '#pvp-intro, #discovery-modal { display: none !important; }' });
   await pause(1500);
   await page.evaluate(() => { const m = document.getElementById('discovery-modal'); if (m && !m.hidden) document.getElementById('btn-discovery-close').click(); });
   await pause(300);
@@ -100,7 +100,7 @@ async function register(page, u) {
   const r = await pay('/api/village/build', { type: 'alchimie', x: 10, y: 12 });
   check('atelier construit', r.ok, JSON.stringify(r));
   await page.reload(); await page.waitForSelector('#block-name:not(:empty)'); await pause(1200);
-  await page.addStyleTag({ content: '#pvp-intro { display: none !important; }' });
+  await page.addStyleTag({ content: '#pvp-intro, #discovery-modal { display: none !important; }' });
   await page.evaluate(() => switchView('village')); await page.waitForSelector('.vil-canvas'); await pause(1500);
   await shots(page, 'carte');
 
@@ -163,7 +163,7 @@ async function register(page, u) {
     const s = await seed(page, `alchi169${l}`, 20);
     await s.pay('/api/village/build', { type: 'alchimie', x: 10, y: 12 });
     await page.reload(); await page.waitForSelector('#block-name:not(:empty)'); await pause(1000);
-    await page.addStyleTag({ content: '#pvp-intro { display: none !important; }' });
+    await page.addStyleTag({ content: '#pvp-intro, #discovery-modal { display: none !important; }' });
     await openB(page, 'alchimie');
     const t = await page.evaluate(() => document.querySelector('.vil-alch')?.textContent);
     check(`langue ${l} : atelier`, re.test(t || ''), t);
