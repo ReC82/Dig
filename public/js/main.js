@@ -863,10 +863,10 @@ function renderBlock() {
   elBlock.classList.toggle('is-festive', !!b.festiveId);
 }
 var _blockLinesLast = '';   // var : renderBlock peut être appelé avant cette ligne au démarrage
-// Lignes sous le bloc (#133) : ouvrent la fiche « Détail du bloc » sur la section touchée (délégation : le contenu est réécrit)
+// Lignes sous le bloc (#133) : ouvrent la fiche « Détail du bloc » sur l'onglet touché, Pioche ou Pièces (#174 ; délégation : le contenu est réécrit)
 elBlockReward.addEventListener('click', e => {
   const btn = e.target.closest?.('[data-blk]');
-  if (btn) HudSheets.open('block', btn, btn.dataset.blk === 'coins' ? 'coins' : null);
+  if (btn) HudSheets.open('block', btn, btn.dataset.blk);
 });
 
 // ── Rendu upgrades ────────────────────────────────────────────────────────────

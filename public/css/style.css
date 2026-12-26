@@ -4977,7 +4977,37 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .hud-item-v { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
 .hud-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .hud-links .hud-go { flex: 1 1 160px; margin: 0; min-height: 44px; }
+/* Fiche « Détail du bloc » compacte (#174) : bloc sur deux lignes, onglets collés en haut portant leur total réel */
+.hud-blk { text-align: center; }
+.hud-blk p { margin: 0; }
+.hud-blk .hud-hero-lv { font-size: 1rem; color: var(--text); overflow-wrap: break-word; }
+.hud-blk-s { font-size: 0.82rem; color: var(--hud-soft); font-variant-numeric: tabular-nums; }
+.hud-tabs {
+  position: sticky; top: -12px; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  padding: 6px 0; background: var(--surface2); border-bottom: 1px solid var(--border);
+}
+.hud-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 56px; min-width: 0; margin: 0; padding: 4px 6px; border-radius: 12px; cursor: pointer;
+  font: inherit; line-height: 1.25; color: var(--hud-soft); background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+}
+.hud-tab[aria-selected="true"] { color: var(--text); background: rgba(251,191,36,0.13); border-color: rgba(251,191,36,0.7); }
+.hud-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.hud-tab-n { font-size: 0.82rem; font-weight: 700; }
+.hud-tab-v { max-width: 100%; font-variant-numeric: tabular-nums; }
+.hud-tab-v b { font-size: 1.12rem; white-space: nowrap; }
+.hud-tab-v b.is-long { font-size: 0.92rem; }   /* montant de 10 caractères et plus : entier à 320 px */
+.hud-tabp { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hud-tabp[hidden] { display: none; }
+.hud-cat > summary { gap: 8px; color: var(--text); font-size: inherit; background: rgba(255,255,255,0.03); }
+.hud-cat > summary::-webkit-details-marker { display: none; }
+.hud-cat > summary::before { content: '▸'; flex-shrink: 0; color: var(--gold); }
+.hud-cat[open] > summary::before { content: '▾'; }
+.hud-cat > summary > .hud-row-l { flex: 1; }
+.hud-cat[open] { padding-bottom: 6px; }
+.hud-cat > .hud-note { padding: 4px 8px; }
 @media (max-width: 360px) {
+  .hud-tabs { top: -10px; }
   #hud-modal { padding: 6px; }
   #hud-modal-scroll { padding: 10px 8px 10px; }
   .hud-card { padding: 8px 6px; }

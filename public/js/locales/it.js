@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1625/1625 textes. Absents → français. */
+/* Italian (preview) : 1633/1633 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -329,13 +329,21 @@ I18n.registerLocale("it", {
    "one": "{n} bonus non applicato qui",
    "other": "{n} bonus non applicati qui"
   },
+  "mults": "Moltiplicatori",
   "no_coins": "Questo blocco non dà monete.",
   "none": "Nessun blocco per ora.",
+  "off_block": "Per un altro blocco",
+  "off_time": "Non in questo momento",
   "open_coins": "Vedi il calcolo delle monete",
   "open_dmg": "Vedi il calcolo dei danni",
+  "other_src": "Altri",
   "per_block": "/ blocco",
   "per_hit": "/ colpo",
-  "title": "Dettaglio del blocco"
+  "souvenirs": "Souvenir",
+  "tab_coins": "Monete",
+  "tab_dmg": "Piccone",
+  "title": "Dettaglio del blocco",
+  "trophies": "Trofei"
  },
  "block": {
   "amethyste": "Ametista",
