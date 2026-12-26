@@ -2,6 +2,9 @@
 
 Lien : https://github.com/ReC82/Dig/issues/166 · Branche `feature/166-rage` · Rapport du 25/12/2026 (session DIGORCH).
 
+> **Mise à jour du 26/12/2026** : version en service `81d5597`, voir la section datée en fin de rapport (œufs fossiles, potions jamais
+> achetables). Les sections 1 à 9 décrivent la livraison du 25/12 ; leur mention « œufs exclus » est remplacée pour la Rage naturelle.
+
 ## 1. État réel
 
 **Déployé en production (SHA ffdd5c3) — activé pour la recette du propriétaire (compte lody), en attente de recette ; ouverture publique après décision sur le barème**
@@ -193,3 +196,81 @@ refus insufficient_quota en cours » (14.26 USD avant).
 - supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-166 (180.1 Mo)
 - worktree de release `release-ffdd5c3` retiré ; copie de la base de production et base de test supprimées ; serveurs de
   test (3101, 3122) arrêtés. Branche `feature/166-rage` conservée.
+
+---
+
+# Mise à jour du 26/12/2026 — retours du propriétaire du 25/12 (potions non achetables, œufs fossiles)
+
+## A. État réel
+
+**Déployé en production (SHA 81d5597) — en attente de recette sur le compte lody.** Rage toujours privée : aucun passage public
+(le GO du 25/12 15:26 l'exclut). Classement : **Après lancement**.
+
+## B. Résultat
+
+1. **Potions jamais achetables** (25/12 15:23) : c'était déjà le cas, c'est maintenant verrouillé par un test. Les seules
+   origines d'une potion sont un palier de profondeur ou l'outil de recette admin. Tes trois potions de palier (100/250/500 m)
+   sont intactes. Aucune recette d'alchimie ajoutée (#169).
+2. **Rage naturelle → même jet fossile de 10 % dès 250 m** (GO du 25/12 15:26) : la règle avait été livrée par #177 (`0040c89`)
+   et n'a pas été refaite. En la testant par la vraie chaîne serveur (activation → maintien → destruction → sauvegarde),
+   **un défaut a été trouvé et corrigé** : si deux sauvegardes arrivaient à moins de 3 s d'intervalle, le jet pouvait être perdu
+   sans trace. Cas rare avec le jeu officiel ; aucun joueur touché : les 34 destructions enregistrées avant cette session
+   datent d'avant #177 et aucune ne visait un légendaire.
+3. **Toujours exclus** : potions I/II/III, extension VIP, bloc transformé par une rune, bombe, Auto-Dig. Taux, quotas, limite d'un
+   œuf par édition, casse manuelle et classement : inchangés.
+
+## C. Changements (fichiers)
+
+- `server/creatures.js` : une destruction de Rage naturelle n'est plus bornée par l'écart « matériau validé » de la même
+  sauvegarde (ce compteur avance une sauvegarde avant le bloc manuel quand l'anti-autoclic reporte sa décision). En
+  contrepartie, chaque destruction est vérifiée : type de bloc publié et possible à cette profondeur. Un bloc de Rage qu'un
+  client modifié déclarerait aussi « fini à la main » ne compte qu'une fois.
+- `server/rage.js` : commentaire de règle (potions jamais achetables).
+- `test/rage-fossil-166.test.js` (nouveau, 8 tests) : jet unique, sauvegardes rapprochées, double déclaration, chaque légendaire
+  publié à sa profondeur et trop tôt, potions/VIP/rune/bombe, maintien court, expiration, autre appareil, rejeu, 249/250 m,
+  origines des potions. Sans le correctif, le test « sauvegardes rapprochées » échoue.
+
+## D. Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 268/268 fichiers, **2013/2013 verts** en 13 min 53 s (arbre `c44b7117bd88`) ; preuve réutilisée
+  pour `develop` et la release (arbre identique).
+- **GitHub Actions** : branche `f7460a8` success (https://github.com/ReC82/Dig/actions/runs/51881253338) ; `develop` `81d5597`
+  success (https://github.com/ReC82/Dig/actions/runs/51882772208) ; `main` `81d5597` : success (https://github.com/ReC82/Dig/actions/runs/51883742582).
+- **Copie de la base de production** : démarrage, `/health` et `/api/version` corrects, `quick_check` ok, empreintes identiques
+  (comptes, sauvegardes, classements, saisons, ligues, suivi des clics, Rage, potions, paliers, œufs). Copie supprimée.
+
+- Impact sur les données : aucun changement de schéma, aucune donnée réécrite.
+- Non vérifié : pas de parcours navigateur ni de nouvel essai Chromium (aucun fichier client modifié) ; obtention réelle d'un
+  œuf en jeu pendant une Rage, à cause du hasard (10 %).
+
+## E. Déploiement
+
+- `cb300ca` → **`81d5597`** par `scripts/deploy.sh` ; sauvegarde vérifiée
+  `~/backups/dig/dig-20261226-032540-pre-deploy-81d5597.sqlite`.
+- Après : 200 et `1.0.0+81d5597` sur les deux domaines, journal sans erreur, `quick_check` ok, empreintes identiques à la sauvegarde.
+- Retour arrière : `git -C /home/ubuntu/Dig reset --keep cb300ca` puis `sudo systemctl restart dig` (aucune migration).
+
+## F. Recette (compte lody)
+
+1. Dig → « Activer la rage » (jauge à remplir au besoin : panel → 🛒 Matériaux, runes & bombes → 🔥 Rage & potions → Outil de recette).
+2. Maintiens 3 s sur un bloc, puis sur un coffre : il éclate une fois, récompense normale, +1 bloc classé.
+3. Sous 250 m, sur un bloc légendaire (diamant, émeraude, fer météorique, cristal ancien) : 1 chance sur 10 d'œuf, comme à la main.
+4. Bois une potion : mêmes destructions, mais ni classement ni œuf. Boutique : aucune potion de Rage en vente.
+
+## G. Choix faits seul
+
+- Correctif limité à la Rage. La casse manuelle suit la même mécanique de sauvegardes et pourrait, dans le même cas rare, perdre
+  un jet : elle relève de #177 et n'a pas été modifiée (signalé, non corrigé).
+- Classement : potions et extension VIP restent hors classement (« aucun changement de classement déjà appliqué », 25/12).
+- Changelog joueur : aucune entrée (Rage non publique). Bientôt : « Le mode Rage » reste affichée. API IA : aucun appel.
+  Recette UX : aucun écran modifié. Drapeaux : `rage` privé (lody) avant et après, 21 lignes, 0 à examiner.
+
+## H. Décision demandée
+
+1. **Ouverture publique après ta recette** : garder 500 frappes / 30 s / 3 s, potions 45/60/90 s, paliers 100/250/500 m ?
+   Recommandation : oui, avec un bilan après une semaine.
+
+## I. Reste à faire
+
+- Après GO : drapeau `rage` public et entrée de changelog (`replacesSoon: "mode-rage"`).
+- Fabrication des potions : #169 / #161, séparément.
