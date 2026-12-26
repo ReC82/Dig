@@ -78,6 +78,7 @@ const DigVillage = (() => {
       // #182 — atelier d'artisanat (clés des coffres de la mine)
       // #180 — Forge v3 de recette
       ft_tab: '🧪 Recette', ft_real: '⛏️ Réel', ft_note: '🧪 Recette : stock de test, rien de réel n\'est débité ni gagné.', ft_pick: 'Choisis un matériau', ft_lv: 'Niveau de test {n} / {m}', ft_stones: 'Pierres d\'affinité : {n}', ft_next: 'Niveau {n} : +{d} dégât(s) par coup', ft_plan: 'Prévu en vrai, non débité : {cost} · {t}', ft_go: '🔨 Forger le niveau {n}', ft_confirm: 'Forger le niveau de test {n} ({mat}) avec {cost} de test ? Durée : {t}.', ft_works: '🔥 Niveau de test {n} dans {t}', ft_ready: 'Niveau {n} prêt !', ft_collect: 'Récupérer le niveau {n}', ft_prev: 'Aperçu : +{d} dégât(s) par coup à la main sur {mat}, non appliqué', ft_none: 'Aucun niveau de test', ft_refill: '🧪 Compléter mes matériaux de test', ft_okrefill: 'Matériaux de test complétés.', ft_need: 'Il manque des pierres d\'affinité : lance une incantation au Sanctuaire.', ft_sanct: '💠 Aller au Sanctuaire', ft_busy: 'La Forge de test travaille déjà sur : {mat}.', ft_bld: 'Forge de test : niveau {n} / {m}', ft_up: 'Améliorer au niveau {n}', ft_help: 'Le niveau 1 demande 1 pierre d\'affinité, le niveau 2 en demande 2, et ainsi de suite jusqu\'à 5. L\'onglet Réel garde ta vraie Forge, avec ses coûts et ses niveaux actuels.', ft_speed: 'Recette ×{s} plus rapide', e_trial_empty: 'Ce niveau a déjà été récupéré.', e_trial_wait: 'Le travail de forge n\'est pas terminé.',
+      up_ttl: 'Améliorer la Forge au niveau {n}', up_gain_2: 'Débloque les matériaux peu communs', up_gain_3: 'Débloque les matériaux rares', up_gain_4: 'Débloque les matériaux épiques', up_gain_5: 'Débloque les matériaux légendaires', up_free: '🧪 Essai gratuit : rien n\'est débité. Coûts prévus en réel, comparés à ton vrai stock.', up_t_test: 'Durée de test : {t}', up_t_real: 'Prévue en réel : {t}', lv_test: '🧪 Test : niv. {n}', lv_real: 'Réel : niv. {n}',
       // #183 — sanctuaire de lithomancie
       li_tier_eff: 'ouvre les pierres {r}', li_pick: 'Choisis une pierre', li_stock: 'En stock : {n}', li_go: '✨ Lancer l\'incantation ×{n}', li_confirm: 'Lancer l\'incantation pour {n} × {item} ? Coût : {cost}. Durée : {t}.', li_works: 'Incantation : {t}', li_ready: 'Pierres prêtes !', li_collect: 'Récupérer ×{n}', li_paused: 'Cette pierre est en pause.', li_more: '🔒 À débloquer ({n})', li_need: 'Niveau {n}', li_help_txt: 'Le maître des pierres change quelques matériaux et un ingrédient en pierre d\'affinité. Chaque matériau a la sienne : aucune ne remplace une autre. On ne les trouve ni dans la mine ni en boutique, seulement ici. Une incantation à la fois ; elle continue quand tu ne joues pas et les pierres t\'attendent sans limite de temps.', li_test: '🧪 Recette : matériaux et pierres de test', li_off: 'Le sanctuaire ouvrira bientôt.', li_free: '🧪 Recette : niveau gratuit et accéléré (prévu : {cost})', e_incant_busy: 'Une incantation est déjà en cours. Rien n\'a été débité.', e_incant_empty: 'Ces pierres ont déjà été récupérées.', e_incant_wait: 'L\'incantation n\'est pas terminée.', e_stone_locked: 'Améliore ton sanctuaire pour cette pierre. Rien n\'a été débité.', e_sanctuary_required: 'Construis d\'abord ton Sanctuaire.',
       ky_opens: 'Ouvre : {chest}', ky_owned: 'Tu en as {n}', ky_go: '🗝️ Fabriquer ×{n}', ky_confirm: 'Fabriquer {n} × {item} pour {cost} ? Durée : {t}.', ky_works: 'Fabrication : {t}', ky_ready: 'Clés prêtes !', ky_collect: 'Récupérer ×{n}', ky_paused: 'Cette clé est en pause.', ky_pick: 'Choisis une clé', ky_help_txt: 'Quand un coffre apparaît dans la mine, touche le bouton clé à côté du bloc : sa clé l\'ouvre d\'un coup. Le contenu est celui que tu aurais eu en le cassant. Un coffre ouvert avec une clé ne compte pas pour le classement et ne donne pas d\'œuf. Un lot à la fois, {m} clés de chaque type au plus. Tes clés restent à toi d\'une saison à l\'autre.', ky_test: '🧪 Recette : ingrédients et clés de test, coffre non ouvert pour de vrai', ky_off: 'L\'atelier ouvrira bientôt.', e_key_busy: 'L\'atelier travaille déjà. Rien n\'a été débité.', e_key_empty: 'Ces clés ont déjà été récupérées.', e_key_wait: 'Les clés ne sont pas encore prêtes.', e_key_full: 'Tu as déjà le maximum de clés de ce type. Rien n\'a été débité.', e_craft_required: 'Construis d\'abord ton Atelier d\'artisanat.',
@@ -142,6 +143,7 @@ const DigVillage = (() => {
       // #182 — atelier d'artisanat (clés des coffres de la mine)
       // #180 — Forge v3 de recette
       ft_tab: '🧪 Trial', ft_real: '⛏️ Real', ft_note: '🧪 Trial: test stock, nothing real is spent or gained.', ft_pick: 'Choose a material', ft_lv: 'Test level {n} / {m}', ft_stones: 'Affinity stones: {n}', ft_next: 'Level {n}: +{d} damage per hit', ft_plan: 'Planned for real, not charged: {cost} · {t}', ft_go: '🔨 Forge level {n}', ft_confirm: 'Forge test level {n} ({mat}) with {cost} from your test stock? Time: {t}.', ft_works: '🔥 Test level {n} in {t}', ft_ready: 'Level {n} is ready!', ft_collect: 'Collect level {n}', ft_prev: 'Preview: +{d} damage per manual hit on {mat}, not applied', ft_none: 'No test level yet', ft_refill: '🧪 Top up my test materials', ft_okrefill: 'Test materials topped up.', ft_need: 'You need more affinity stones: cast an incantation at the Sanctuary.', ft_sanct: '💠 Go to the Sanctuary', ft_busy: 'The test Forge is already working on: {mat}.', ft_bld: 'Test Forge: level {n} / {m}', ft_up: 'Upgrade to level {n}', ft_help: 'Level 1 takes 1 affinity stone, level 2 takes 2, and so on up to 5. The Real tab keeps your actual Forge, with its current costs and levels.', ft_speed: 'Trial runs ×{s} faster', e_trial_empty: 'This level has already been collected.', e_trial_wait: 'The forge work is not finished.',
+      up_ttl: 'Upgrade the Forge to level {n}', up_gain_2: 'Unlocks uncommon materials', up_gain_3: 'Unlocks rare materials', up_gain_4: 'Unlocks epic materials', up_gain_5: 'Unlocks legendary materials', up_free: '🧪 Free trial: nothing is charged. Costs planned for real, compared with your real stock.', up_t_test: 'Test time: {t}', up_t_real: 'Planned for real: {t}', lv_test: '🧪 Test: lv. {n}', lv_real: 'Real: lv. {n}',
       // #183 — sanctuaire de lithomancie
       li_tier_eff: 'opens {r} stones', li_pick: 'Choose a stone', li_stock: 'In stock: {n}', li_go: '✨ Cast the incantation ×{n}', li_confirm: 'Cast the incantation for {n} × {item}? Cost: {cost}. Time: {t}.', li_works: 'Incantation: {t}', li_ready: 'Stones ready!', li_collect: 'Collect ×{n}', li_paused: 'This stone is paused.', li_more: '🔒 To unlock ({n})', li_need: 'Level {n}', li_help_txt: 'The stone master turns a few materials and one ingredient into an affinity stone. Each material has its own: none can replace another. You won\'t find them in the mine or the shop, only here. One incantation at a time; it keeps going while you\'re away and the stones wait for you with no time limit.', li_test: '🧪 Trial: test materials and stones', li_off: 'The sanctuary will open soon.', li_free: '🧪 Trial: free, faster level (planned: {cost})', e_incant_busy: 'An incantation is already in progress. Nothing was charged.', e_incant_empty: 'These stones have already been collected.', e_incant_wait: 'The incantation isn\'t finished yet.', e_stone_locked: 'Upgrade your sanctuary for this stone. Nothing was charged.', e_sanctuary_required: 'Build your Sanctuary first.',
       ky_opens: 'Opens: {chest}', ky_owned: 'You have {n}', ky_go: '🗝️ Craft ×{n}', ky_confirm: 'Craft {n} × {item} for {cost}? Time: {t}.', ky_works: 'Crafting: {t}', ky_ready: 'Keys ready!', ky_collect: 'Collect ×{n}', ky_paused: 'This key is paused.', ky_pick: 'Choose a key', ky_help_txt: 'When a chest appears in the mine, tap the key button next to the block: its key opens it in one go. You get exactly what breaking it would have given you. A chest opened with a key doesn\'t count for the ranking and gives no egg. One batch at a time, up to {m} keys of each type. Your keys stay yours from season to season.', ky_test: '🧪 Trial: test ingredients and keys, chest not really opened', ky_off: 'The workshop will open soon.', e_key_busy: 'The workshop is already busy. Nothing was charged.', e_key_empty: 'These keys have already been collected.', e_key_wait: 'The keys aren\'t ready yet.', e_key_full: 'You already have the maximum number of these keys. Nothing was charged.', e_craft_required: 'Build your Craft workshop first.',
@@ -206,6 +208,7 @@ const DigVillage = (() => {
       // #182 — atelier d'artisanat (clés des coffres de la mine)
       // #180 — Forge v3 de recette
       ft_tab: '🧪 Proef', ft_real: '⛏️ Echt', ft_note: '🧪 Proef: testvoorraad, je verliest en wint niets echts.', ft_pick: 'Kies een materiaal', ft_lv: 'Testniveau {n} / {m}', ft_stones: 'Affiniteitsstenen: {n}', ft_next: 'Niveau {n}: +{d} schade per slag', ft_plan: 'Gepland in het echt, niet afgeschreven: {cost} · {t}', ft_go: '🔨 Smeed niveau {n}', ft_confirm: 'Testniveau {n} ({mat}) smeden met {cost} uit je testvoorraad? Duur: {t}.', ft_works: '🔥 Testniveau {n} over {t}', ft_ready: 'Niveau {n} is klaar!', ft_collect: 'Niveau {n} ophalen', ft_prev: 'Voorbeeld: +{d} schade per handmatige slag op {mat}, niet toegepast', ft_none: 'Nog geen testniveau', ft_refill: '🧪 Testmaterialen aanvullen', ft_okrefill: 'Testmaterialen aangevuld.', ft_need: 'Je hebt meer affiniteitsstenen nodig: start een bezwering in het Heiligdom.', ft_sanct: '💠 Naar het Heiligdom', ft_busy: 'De testsmederij werkt al aan: {mat}.', ft_bld: 'Testsmederij: niveau {n} / {m}', ft_up: 'Verbeteren naar niveau {n}', ft_help: 'Niveau 1 vraagt 1 affiniteitssteen, niveau 2 vraagt er 2, enzovoort tot 5. Het tabblad Echt toont je echte Smederij, met de huidige kosten en niveaus.', ft_speed: 'Proef ×{s} sneller', e_trial_empty: 'Dit niveau is al opgehaald.', e_trial_wait: 'Het smeedwerk is nog niet klaar.',
+      up_ttl: 'Smederij verbeteren naar niveau {n}', up_gain_2: 'Ontgrendelt ongewone materialen', up_gain_3: 'Ontgrendelt zeldzame materialen', up_gain_4: 'Ontgrendelt epische materialen', up_gain_5: 'Ontgrendelt legendarische materialen', up_free: '🧪 Gratis proef: er wordt niets afgeschreven. Kosten gepland in het echt, vergeleken met je echte voorraad.', up_t_test: 'Testduur: {t}', up_t_real: 'Gepland in het echt: {t}', lv_test: '🧪 Test: niv. {n}', lv_real: 'Echt: niv. {n}',
       // #183 — sanctuaire de lithomancie
       li_tier_eff: 'opent de {r} stenen', li_pick: 'Kies een steen', li_stock: 'Op voorraad: {n}', li_go: '✨ Start de bezwering ×{n}', li_confirm: 'De bezwering starten voor {n} × {item}? Kosten: {cost}. Duur: {t}.', li_works: 'Bezwering: {t}', li_ready: 'Stenen klaar!', li_collect: 'Ophalen ×{n}', li_paused: 'Deze steen is gepauzeerd.', li_more: '🔒 Te ontgrendelen ({n})', li_need: 'Niveau {n}', li_help_txt: 'De steenmeester maakt van enkele materialen en één ingrediënt een affiniteitssteen. Elk materiaal heeft zijn eigen steen: de ene vervangt nooit de andere. Je vindt ze niet in de mijn of de winkel, alleen hier. Eén bezwering tegelijk; ze loopt door terwijl je weg bent en de stenen blijven zonder tijdslimiet op je wachten.', li_test: '🧪 Proef: testmaterialen en -stenen', li_off: 'Het heiligdom opent binnenkort.', li_free: '🧪 Proef: gratis, sneller niveau (gepland: {cost})', e_incant_busy: 'Er loopt al een bezwering. Er is niets aangerekend.', e_incant_empty: 'Deze stenen zijn al opgehaald.', e_incant_wait: 'De bezwering is nog niet klaar.', e_stone_locked: 'Verbeter je heiligdom voor deze steen. Er is niets aangerekend.', e_sanctuary_required: 'Bouw eerst je Heiligdom.',
       ky_opens: 'Opent: {chest}', ky_owned: 'Je hebt er {n}', ky_go: '🗝️ Maak ×{n}', ky_confirm: '{n} × {item} maken voor {cost}? Duur: {t}.', ky_works: 'Aan het maken: {t}', ky_ready: 'Sleutels klaar!', ky_collect: 'Ophalen ×{n}', ky_paused: 'Deze sleutel is gepauzeerd.', ky_pick: 'Kies een sleutel', ky_help_txt: 'Verschijnt er een kist in de mijn, tik dan op de sleutelknop naast het blok: haar sleutel opent ze in één keer. Je krijgt precies wat je ook door breken had gekregen. Een kist die je met een sleutel opent, telt niet mee voor de ranglijst en geeft geen ei. Eén lading tegelijk, hoogstens {m} sleutels van elk type. Je sleutels blijven van jou, seizoen na seizoen.', ky_test: '🧪 Proef: testingrediënten en -sleutels, kist gaat niet echt open', ky_off: 'De werkplaats opent binnenkort.', e_key_busy: 'De werkplaats is al bezig. Er is niets aangerekend.', e_key_empty: 'Deze sleutels zijn al opgehaald.', e_key_wait: 'De sleutels zijn nog niet klaar.', e_key_full: 'Je hebt al het maximum van deze sleutels. Er is niets aangerekend.', e_craft_required: 'Bouw eerst je Ambachtswerkplaats.',
@@ -270,6 +273,7 @@ const DigVillage = (() => {
       // #182 — atelier d'artisanat (clés des coffres de la mine)
       // #180 — Forge v3 de recette
       ft_tab: '🧪 Prueba', ft_real: '⛏️ Real', ft_note: '🧪 Prueba: reserva de prueba, no gastas ni ganas nada real.', ft_pick: 'Elige un material', ft_lv: 'Nivel de prueba {n} / {m}', ft_stones: 'Piedras de afinidad: {n}', ft_next: 'Nivel {n}: +{d} de daño por golpe', ft_plan: 'Previsto de verdad, no cobrado: {cost} · {t}', ft_go: '🔨 Forjar el nivel {n}', ft_confirm: '¿Forjar el nivel de prueba {n} ({mat}) con {cost} de prueba? Duración: {t}.', ft_works: '🔥 Nivel de prueba {n} en {t}', ft_ready: '¡Nivel {n} listo!', ft_collect: 'Recoger el nivel {n}', ft_prev: 'Vista previa: +{d} de daño por golpe manual en {mat}, sin aplicar', ft_none: 'Aún sin nivel de prueba', ft_refill: '🧪 Completar mis materiales de prueba', ft_okrefill: 'Materiales de prueba completados.', ft_need: 'Te faltan piedras de afinidad: lanza un conjuro en el Santuario.', ft_sanct: '💠 Ir al Santuario', ft_busy: 'La forja de prueba ya trabaja en: {mat}.', ft_bld: 'Forja de prueba: nivel {n} / {m}', ft_up: 'Mejorar al nivel {n}', ft_help: 'El nivel 1 pide 1 piedra de afinidad, el nivel 2 pide 2, y así hasta 5. La pestaña Real conserva tu Forja de verdad, con sus costes y niveles actuales.', ft_speed: 'Prueba ×{s} más rápida', e_trial_empty: 'Este nivel ya se ha recogido.', e_trial_wait: 'El trabajo de forja no ha terminado.',
+      up_ttl: 'Mejorar la Forja al nivel {n}', up_gain_2: 'Desbloquea materiales poco comunes', up_gain_3: 'Desbloquea materiales raros', up_gain_4: 'Desbloquea materiales épicos', up_gain_5: 'Desbloquea materiales legendarios', up_free: '🧪 Prueba gratis: no se cobra nada. Costes previstos de verdad, comparados con tu reserva real.', up_t_test: 'Duración de prueba: {t}', up_t_real: 'Prevista de verdad: {t}', lv_test: '🧪 Prueba: niv. {n}', lv_real: 'Real: niv. {n}',
       // #183 — sanctuaire de lithomancie
       li_tier_eff: 'abre las piedras {r}', li_pick: 'Elige una piedra', li_stock: 'En reserva: {n}', li_go: '✨ Lanzar el conjuro ×{n}', li_confirm: '¿Lanzar el conjuro para {n} × {item}? Coste: {cost}. Duración: {t}.', li_works: 'Conjuro: {t}', li_ready: '¡Piedras listas!', li_collect: 'Recoger ×{n}', li_paused: 'Esta piedra está en pausa.', li_more: '🔒 Por desbloquear ({n})', li_need: 'Nivel {n}', li_help_txt: 'El maestro de las piedras convierte unos materiales y un ingrediente en una piedra de afinidad. Cada material tiene la suya: ninguna sustituye a otra. No están en la mina ni en la tienda, solo aquí. Un conjuro a la vez; continúa cuando no juegas y las piedras te esperan sin límite de tiempo.', li_test: '🧪 Prueba: materiales y piedras de prueba', li_off: 'El santuario abrirá pronto.', li_free: '🧪 Prueba: nivel gratis y más rápido (previsto: {cost})', e_incant_busy: 'Ya hay un conjuro en curso. No se ha cobrado nada.', e_incant_empty: 'Estas piedras ya se han recogido.', e_incant_wait: 'El conjuro aún no ha terminado.', e_stone_locked: 'Mejora tu santuario para esta piedra. No se ha cobrado nada.', e_sanctuary_required: 'Construye primero tu Santuario.',
       ky_opens: 'Abre: {chest}', ky_owned: 'Tienes {n}', ky_go: '🗝️ Fabricar ×{n}', ky_confirm: '¿Fabricar {n} × {item} por {cost}? Duración: {t}.', ky_works: 'Fabricando: {t}', ky_ready: '¡Llaves listas!', ky_collect: 'Recoger ×{n}', ky_paused: 'Esta llave está en pausa.', ky_pick: 'Elige una llave', ky_help_txt: 'Cuando aparezca un cofre en la mina, toca el botón de llave junto al bloque: su llave lo abre de golpe. Recibes lo mismo que si lo hubieras roto. Un cofre abierto con llave no cuenta para la clasificación ni da huevos. Un lote a la vez, {m} llaves de cada tipo como máximo. Tus llaves siguen siendo tuyas de una temporada a otra.', ky_test: '🧪 Prueba: ingredientes y llaves de prueba, el cofre no se abre de verdad', ky_off: 'El taller abrirá pronto.', e_key_busy: 'El taller ya está ocupado. No se ha cobrado nada.', e_key_empty: 'Estas llaves ya se han recogido.', e_key_wait: 'Las llaves aún no están listas.', e_key_full: 'Ya tienes el máximo de estas llaves. No se ha cobrado nada.', e_craft_required: 'Construye primero tu Taller de artesanía.',
@@ -316,12 +320,13 @@ const DigVillage = (() => {
   // ── État ─────────────────────────────────────────────────────────────────────
   let hooks = { api: null, pay: null, wallet: () => ({ coins: 0, gems: 0, fragments: 0 }), toast: null, back: null };
   let _allowed = false, _account = null, _data = null, _root = null, _opened = false, _busy = false;
-  let _confirm = null;                 // { text, run } confirmation en attente dans la feuille
+  let _confirm = null;                 // { text, run } confirmation en attente dans la feuille ; `modal: true` (#180) : en fenêtre, voir _syncModal
   let _sel = null;                     // { kind: 'building', id } | { kind: 'parcel', px, py }
   let _mode = 'view';                  // 'view' | 'place' | 'move'
   let _ghost = null;                   // { type, name, kind, w, h, x, y, buildingId?, icon, color }
   let _pending = null;                 // action en cours (même clé de requête si le réseau coupe)
   let _msg = null;                     // { text, kind }
+  let _msgAt = null;                   // 'up' : message affiché dans la section Amélioration, là où le joueur a agi (#180)
   let _screen = null;                  // id du bâtiment dont l'écran dédié est ouvert (la carte reste en mémoire, cachée)
   let _crSub = null;                   // #136 (25/12) : sous-vue « Mes Diglings » de la maison — null | 'list' | uuid d'un Digling
   let _crBox = null, _crLoaded = false;
@@ -468,7 +473,7 @@ const DigVillage = (() => {
   // ── Bouton Retour du téléphone (#196) : niveaux ouverts au-dessus de la carte, un de moins à chaque retour ──
   function backDepth() {
     if (!_opened || !_data) return 0;
-    const top = _confirm || _mode !== 'view' ? 1 : 0;
+    const top = (_confirm && !_confirm.modal) || _mode !== 'view' ? 1 : 0;   // fenêtre modale : comptée d'office par main.js (role="dialog")
     if (_screen != null) return top + 1 + (_crSub ? (_crSub === 'list' ? 1 : 2) : 0);
     return top || (_sel ? 1 : 0);
   }
@@ -481,7 +486,8 @@ const DigVillage = (() => {
     else if (_sel) { _sel = null; _msg = null; render(); }
   }
 
-  function render() {
+  function render() { _renderView(); _syncModal(); }
+  function _renderView() {
     if (typeof DigBack !== 'undefined') DigBack.sync();
     if (!_root || !_opened) return;
     if (!_data) return;
@@ -497,8 +503,8 @@ const DigVillage = (() => {
     _cropLive();
   }
 
-  /** `stock` : autre réserve que l'inventaire affiché (#181 : fonte, minerais de test ou réels) — sans raccourci d'achat. */
-  function _recipeBox(recipe, stock) {
+  /** `stock` : autre réserve que l'inventaire affiché (#181 : fonte, minerais de test ou réels) — sans raccourci d'achat. `noBuy` : même inventaire, sans raccourci. */
+  function _recipeBox(recipe, stock, noBuy) {
     const chk = stock ? G.compare(recipe, { coins: 0, gems: 0, fragments: 0, materials: stock }) : _check(recipe);
     const box = el('div', 'vil-recipe');
     const list = el('ul', 'vil-lines');
@@ -507,9 +513,11 @@ const DigVillage = (() => {
       if (l.res === 'material') li.appendChild(_matIco(l.id)); else li.appendChild(el('span', 'vil-ico', RES_ICON[l.res]));
       li.appendChild(el('span', 'vil-line-name', l.res === 'material' ? _matName(l.id) : tr(`r_${l.res}`)));
       li.appendChild(el('span', 'vil-line-qty', `${num(Math.floor(l.have))} / ${num(l.need)}`));
-      li.appendChild(el('span', 'vil-line-state', l.missing > 0 ? `✕ ${tr('missing', { n: num(Math.ceil(l.missing)) })}` : '✓'));
+      const st = el('span', 'vil-line-state', l.missing > 0 ? '✕' : '✓');
+      if (l.missing > 0) st.appendChild(el('span', 'vil-line-lack', ` ${tr('missing', { n: num(Math.ceil(l.missing)) })}`));
+      li.appendChild(st);
       // #134 : raccourci vers la boutique communautaire (stock, prix et confirmation dans la Boutique)
-      const buy = !stock && l.res === 'material' && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
+      const buy = !stock && !noBuy && l.res === 'material' && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
       if (buy) { li.classList.add('has-buy'); li.appendChild(buy); }
       list.appendChild(li);
     }
@@ -547,6 +555,65 @@ const DigVillage = (() => {
     setTimeout(() => { try { ok.focus(); } catch (_) {} }, 0);
     return box;
   }
+
+  /**
+   * Confirmation en fenêtre (#180, amélioration de la Forge) : posée sur l'écran sans le déplacer ni changer son défilement. Annuler, fond, Échap et
+   * Retour du téléphone ferment sans action. `test` : essai gratuit, le stock réel est montré mais ne bloque jamais.
+   */
+  function _syncModal() {
+    if (!_root) return;
+    const old = _root.querySelector('.vil-modal'), c = _opened && _confirm && _confirm.modal ? _confirm : null;
+    if (!c) {
+      if (!old) return;
+      old.remove();
+      const back = _root.querySelector('.vil-up-go:not([disabled])') || _root.querySelector('.vil-bscreen');
+      if (back) { if (back.tagName !== 'BUTTON') back.tabIndex = -1; try { back.focus({ preventScroll: true }); } catch (_) {} }
+      return;
+    }
+    const opening = !old || old._for !== c, top = old ? old.firstChild.scrollTop : 0, onCancel = !!old && old.contains(document.activeElement) && document.activeElement.classList.contains('vil-modal-no');
+    if (opening) c.at = Date.now();
+    const settled = () => Date.now() - c.at > 350;   // 2e tap d'un double tap sur « Améliorer » : ni validation ni fermeture
+    const cancel = () => { if (_busy || _confirm !== c) return; _confirm = null; _pending = null; _msg = null; render(); };
+    const wrap = el('div', 'vil-modal'), sheet = el('div', `vil-modal-sheet${opening ? ' is-in' : ''}`);
+    wrap._for = c; wrap.id = 'vil-modal';
+    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'vil-modal-title');
+    const h = el('h3', 'vil-modal-title', c.title); h.id = 'vil-modal-title';
+    sheet.appendChild(h);
+    if (c.gain) sheet.appendChild(el('p', 'vil-modal-gain', `🔓 ${c.gain}`));
+    const { box, ok } = _upCost(c.recipe, c.test);
+    sheet.appendChild(box);
+    const times = el('p', 'vil-modal-times');
+    for (const t of c.times) times.appendChild(el('span', null, `⏱ ${t}`));
+    sheet.appendChild(times);
+    const m = _msgEl(); if (m) sheet.appendChild(m);
+    const row = el('div', 'vil-row');
+    const no = btn(tr('cancel'), 'vil-btn vil-modal-no', () => { if (settled()) cancel(); });
+    const yes = btn(_busy ? tr('sending') : tr('confirm'), 'vil-btn vil-btn-primary vil-modal-yes', () => { if (settled() && !_busy && _confirm === c) c.run(); });
+    no.disabled = _busy; yes.disabled = _busy || !ok;
+    row.append(no, yes); sheet.appendChild(row); wrap.appendChild(sheet);
+    wrap.addEventListener('mousedown', e => { if (!e.target.closest('button')) e.preventDefault(); });   // le focus reste dans la fenêtre (Échap, Tab)
+    wrap.addEventListener('click', e => { if (e.target === wrap && settled()) cancel(); });
+    wrap.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      else if (e.key === 'Tab') {   // focus gardé dans la fenêtre
+        const f = [no, yes].filter(x => !x.disabled), i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        if (f.length) f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+      }
+    });
+    if (old) old.replaceWith(wrap); else _root.appendChild(wrap);
+    sheet.scrollTop = top; sheet.tabIndex = -1;
+    try { (_busy ? sheet : onCancel || yes.disabled ? no : yes).focus({ preventScroll: true }); } catch (_) {}
+  }
+  /** Coût d'une amélioration de la Forge en lignes de recette : même rendu dans la section et dans la fenêtre. */
+  function _upCost(recipe, test) {
+    const { box, ok } = _recipeBox(recipe, null, test);
+    box.classList.add('vil-recipe-compact', 'vil-up-cost');
+    if (test) box.prepend(el('p', 'vil-up-free', tr('up_free')));
+    return { box, ok: ok || !!test };
+  }
+  const _upGain = tier => (tier >= 2 && tier <= 5 ? tr(`up_gain_${tier}`) : '');
 
   function _renderAcq() {
     _stage = null; _canvas = null; _sheet = null;
@@ -1333,12 +1400,16 @@ const DigVillage = (() => {
       b.disabled = lock; box.appendChild(b);
     }
     // Bâtiment de TEST : ses paliers ouvrent les raretés ; le vrai bâtiment ne change pas
-    const bl = f.building, sec = _section(box, tr('ft_bld', { n: bl.level, m: bl.maxLevel }), 'vil-trial-bld');
+    const bl = f.building, sec = _section(box, tr('ft_bld', { n: bl.level, m: bl.maxLevel }), 'vil-trial-bld vil-up-sec');
     if (bl.work) sec.appendChild(_countdown(bl.work, t => tr('scr_works', { n: bl.work.target, t })));
     else if (bl.next) {
-      const nx = bl.next, t = _dur(nx.ms / 1000), eff = _effText('forge', { tier: nx.tier }), free = tr('li_free', { cost: _costText(nx.recipe) });
-      sec.append(el('p', 'vil-branch-next', `${tr('scr_next', { n: nx.level })} — ${eff} · ⏱\u00a0${t.replace(/ /g, '\u00a0')}`), el('p', 'vil-muted', free));
-      const go = btn(tr('ft_up', { n: nx.level }), 'vil-btn vil-btn-wide', () => { send('upgrade', {}); _confirm = { text: `${tr('ft_up', { n: nx.level })} — ${free}`, run: () => _send() }; render(); });
+      const nx = bl.next, t = _dur(nx.ms / 1000), gain = _upGain(nx.tier);
+      sec.append(el('p', 'vil-branch-next', `${tr('scr_next', { n: nx.level })} — ${gain} · ⏱\u00a0${t.replace(/ /g, '\u00a0')}`), _upCost(nx.recipe, true).box);
+      const go = btn(tr('ft_up', { n: nx.level }), 'vil-btn vil-btn-wide vil-up-go', () => {
+        send('upgrade', {}, { at: 'up' });
+        _confirm = { modal: true, test: true, title: tr('up_ttl', { n: nx.level }), gain, recipe: nx.recipe, times: [tr('up_t_test', { t }), tr('up_t_real', { t: _dur(nx.realSec) })], run: () => _send() };
+        render();
+      });
       go.disabled = lock; sec.appendChild(go);
     } else sec.appendChild(el('p', 'vil-muted', tr('scr_max')));
     const locked = f.tracks.filter(t => t.locked);
@@ -1688,6 +1759,11 @@ const DigVillage = (() => {
     } else art.appendChild(el('span', 'vil-hero-emoji', (c && c.icon) || '🏗️'));
     const badge = el('span', 'vil-hero-lv', tr('scr_lvl_badge', { n: b.level }));
     art.appendChild(badge);
+    // #180 : onglet Recette de la Forge — niveau de test et niveau réel nommés, jamais confondus
+    if (b.kind === 'forge' && _onTrial()) {
+      badge.textContent = tr('lv_test', { n: _data.forgeTrial.building.level });
+      art.appendChild(el('span', 'vil-hero-lv vil-hero-lv-real', tr('lv_real', { n: b.level })));
+    }
     return art;
   }
   function _renderScreen() {
@@ -1697,6 +1773,8 @@ const DigVillage = (() => {
     const t = _root.querySelector('.vil-top'); if (t) t.replaceWith(_top());
     let scr = _root.querySelector('.vil-bscreen');
     const keepScroll = scr ? scr.scrollTop : 0;
+    // #180 : la section où le joueur vient d'agir garde sa place à l'écran, même si un ancien message disparaît au-dessus d'elle
+    const upTop = () => { const u = ((_confirm && _confirm.modal) || _msgAt === 'up') && scr.querySelector('.vil-up-sec'); return u ? u.getBoundingClientRect().top : null; }, top0 = scr ? upTop() : null;
     if (!scr) {
       scr = el('section', 'vil-bscreen'); scr.setAttribute('role', 'region'); _root.appendChild(scr);
       scr.addEventListener('keydown', e => { if (e.key === 'Escape' && !_confirm) { e.preventDefault(); if (_crSub) _crBack(); else _closeScreen(); } });
@@ -1713,12 +1791,12 @@ const DigVillage = (() => {
     hero.appendChild(_heroArt(b, c));
     const cap = el('div', 'vil-hero-cap');
     // Niveau déjà sur le visuel : ici seulement la progression « n / max » quand le bâtiment a plusieurs niveaux
-    if (b.maxLevel > 1) cap.appendChild(el('span', 'vil-scr-level', tr('scr_level_max', { n: b.level, m: b.maxLevel })));
+    if (b.maxLevel > 1 && !(b.kind === 'forge' && _onTrial())) cap.appendChild(el('span', 'vil-scr-level', tr('scr_level_max', { n: b.level, m: b.maxLevel })));
     if (c && loc(c.descriptions) && b.kind !== 'incubator' && !(b.kind === 'forge' && _onTrial())) cap.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
     hero.appendChild(cap);
     if (!(b.kind === 'forge' && _onSmelt()) && !(b.kind === 'sanctuary' && _data.lithomancy)) scr.appendChild(hero);   // #181 : le fourneau est le visuel de l'onglet Fonte
-    const m = _msgEl(); if (m) scr.appendChild(m);
-    if (_confirm) scr.appendChild(_confirmBox());
+    const m = _confirm && _confirm.modal ? null : _msgEl(); if (m) scr.appendChild(m);
+    if (_confirm && !_confirm.modal) scr.appendChild(_confirmBox());
     // ② Contenu métier du type (maison, forge… : chacun le sien)
     const body = el('div', 'vil-scr-body');
     const fn = _screens[b.kind];
@@ -1726,6 +1804,7 @@ const DigVillage = (() => {
     scr.appendChild(body);
     // ③ Amélioration (commune) : travaux, prochain niveau, ou emplacement « bientôt » sans bouton
     if (!(b.kind === 'forge' && (_onSmelt() || _onTrial()))) _screenLevels(scr, b, c);
+    if (m && _msgAt === 'up') { const up = scr.querySelector('.vil-up-sec'); if (up) up.appendChild(m); }   // rien ne s'insère au-dessus : l'écran ne bouge pas
     // ④ Actions secondaires
     const foot = el('div', 'vil-row vil-scr-foot');
     foot.appendChild(btn(tr('scr_move'), 'vil-btn', () => { _closeScreen(false); _startMove(b); }));
@@ -1734,11 +1813,13 @@ const DigVillage = (() => {
     try { d = new Date(`${String(b.builtAt).replace(' ', 'T')}Z`).toLocaleDateString(_lang(), { day: 'numeric', month: 'long' }); } catch (_) {}
     scr.appendChild(el('p', 'vil-muted', tr('bld_built', { d })));
     scr.scrollTop = keepScroll;
+    const top1 = top0 == null ? null : upTop();
+    if (top1 != null) scr.scrollTop += top1 - top0;
   }
   /** Partie commune « niveau / travaux / amélioration » (tous les types qui ont des niveaux actifs). */
   function _screenLevels(scr, b, c) {
     if (b.work) {
-      const sec = _section(scr, tr('scr_sec_up'));
+      const sec = _section(scr, tr('scr_sec_up'), 'vil-up-sec');
       sec.appendChild(_countdown(b.work, t => tr('scr_works', { n: b.work.target, t })));
       sec.appendChild(el('p', 'vil-muted', tr('scr_offline')));
       return;
@@ -1756,20 +1837,21 @@ const DigVillage = (() => {
     }
     if (!b.next) { scr.appendChild(el('p', 'vil-muted', tr('scr_max'))); return; }
     const nx = b.next;
-    const card = _section(scr, tr('scr_sec_up'), 'vil-next');
+    const card = _section(scr, tr('scr_sec_up'), 'vil-next vil-up-sec');
     const eff = _effText(b.kind, nx.effects);
     card.appendChild(el('h4', 'vil-h4', `${tr('scr_next', { n: nx.level })}${eff ? ` — ${eff}` : ''}`));
     card.appendChild(el('p', 'vil-muted', tr('scr_duration', { t: nx.durationSec > 0 ? _dur(nx.durationSec) : tr('scr_instant') })));
     const { box, ok: enough } = _recipeBox(nx.recipe), ok = enough || !!nx.free;
     card.appendChild(nx.free ? el('p', 'vil-muted', tr('li_free', { cost: _costText(nx.recipe) })) : box);   // #183 : bâtiment de recette, rien n'est débité
     if (nx.slotsFull) card.appendChild(el('p', 'vil-muted', tr('scr_slots')));
-    if (!_confirm) {
-      const go = btn(tr('scr_upgrade', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide', () => {
+    if (!_confirm || _confirm.modal) {
+      const go = btn(tr('scr_upgrade', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide vil-up-go', () => {
         _msg = null;
-        const instant = !(nx.durationSec > 0);
-        _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true,
+        const instant = !(nx.durationSec > 0), forge = b.kind === 'forge';   // #180 : fenêtre pour la Forge seulement
+        _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, at: forge ? 'up' : null,
           ok: () => tr(instant ? 'ok_upgrade_now' : 'ok_upgrade') };
-        _confirm = { text: nx.free ? `${tr('scr_upgrade', { n: nx.level })} — ${tr('li_free', { cost: _costText(nx.recipe) })}` : tr('confirm_upgrade', { n: nx.level, cost: _costText(nx.recipe) }), run: () => _send() };
+        if (forge) _confirm = { modal: true, test: !!nx.free, title: tr('up_ttl', { n: nx.level }), gain: _upGain(nx.effects && nx.effects.tier), recipe: nx.recipe, times: [tr('scr_duration', { t: instant ? tr('scr_instant') : _dur(nx.durationSec) })], run: () => _send() };
+        else _confirm = { text: nx.free ? `${tr('scr_upgrade', { n: nx.level })} — ${tr('li_free', { cost: _costText(nx.recipe) })}` : tr('confirm_upgrade', { n: nx.level, cost: _costText(nx.recipe) }), run: () => _send() };
         render();
       });
       go.disabled = !ok || !!nx.slotsFull || _busy;
@@ -1831,8 +1913,9 @@ const DigVillage = (() => {
   /** Envoie l'action en attente (la même clé de requête est réutilisée si le réseau coupe : jamais deux débits). */
   async function _send() {
     if (!_pending || _busy) return;
-    _busy = true; render();
     const p = _pending;
+    _msg = _confirm && _confirm.modal ? null : _msg; _msgAt = p.at || null;
+    _busy = true; render();
     let r = null;
     try { r = p.pay && hooks.pay ? await hooks.pay(p.path, p.body) : await hooks.api('POST', p.path, p.body); } catch (_) { r = null; }
     _busy = false;

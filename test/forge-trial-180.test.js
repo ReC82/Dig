@@ -162,4 +162,19 @@ test('langues : mêmes textes de recette en FR, EN, NL et ES', () => {
   const keys = [...src.matchAll(/\/\/ #180 — Forge v3 de recette\n(.*)\n/g)].map(m => [...m[1].matchAll(/\b((?:ft|e_trial)_\w+): '/g)].map(x => x[1]).join());
   assert.strictEqual(keys.length, 4);
   assert.strictEqual(new Set(keys).size, 1);
+  assert.ok(keys[0].includes('ft_up'));
+});
+
+test('amélioration du bâtiment : confirmation en fenêtre accessible, pour la Forge seulement, textes dans les 4 langues', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'village.js'), 'utf8');
+  for (const k of ['up_ttl', 'up_gain_2', 'up_gain_3', 'up_gain_4', 'up_gain_5', 'up_free', 'up_t_test', 'up_t_real', 'lv_test', 'lv_real']) assert.strictEqual([...src.matchAll(new RegExp(`\\b${k}: '`, 'g'))].length, 4, k);
+  assert.match(src, /setAttribute\('role', 'dialog'\); wrap\.setAttribute\('aria-modal', 'true'\)/);
+  // Une seule entrée « Retour » pour la fenêtre : main.js la compte déjà par son rôle, backDepth ne la compte pas une 2e fois
+  assert.match(src, /\(_confirm && !_confirm\.modal\) \|\| _mode !== 'view'/);
+  assert.match(src, /if \(forge\) _confirm = \{ modal: true/);
+});
+
+test('amélioration du bâtiment : prévu réel annoncé (coût, 6 h) et durée de test distincte dans la vue', () => {
+  const nx = view(lody).building.next;
+  assert.deepStrictEqual([nx.level, nx.tier, nx.realSec, nx.ms < nx.realSec * 1000, nx.recipe], [2, 2, 6 * 3600, true, FR.BUILDING_TIERS[1].recipe]);
 });

@@ -102,8 +102,19 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     await page.screenshot({ path: `${SHOTS}/forge180-${tag}-2-amelioration.png`, fullPage: false });
     // Amélioration du bâtiment depuis l'écran
     await page.locator('.vil-bscreen button', { hasText: 'Améliorer' }).first().click();
-    await page.waitForSelector('.vil-confirm');
-    await page.locator('.vil-confirm .vil-btn-primary').click();
+    await page.waitForSelector('.vil-modal'); await pause(450);
+    const m = await page.locator('.vil-modal').innerText();
+    check(tag, 'fenêtre réelle : 5 ressources, durée réelle, aucun texte de recette', await page.locator('.vil-modal .vil-line.is-ok').count() === 5 && /6 h/.test(m) && !/test|gratuit/i.test(m), m);
+    await page.screenshot({ path: `${SHOTS}/forge180-${tag}-2b-fenetre-reelle.png` });
+    // Stock tombé à 0 entre-temps (autre appareil) : le serveur refuse, message près du bouton, rien n'est lancé
+    up.run(uid, 'granite', 0);
+    await page.locator('.vil-modal-yes').click(); await pause(1200);
+    check(tag, 'ressource disparue : refus du serveur, message dans la section, bouton inactif', await page.locator('.vil-up-sec .vil-msg-err').count() === 1 && await page.locator('.vil-up-go').isDisabled() && db.prepare("SELECT work_target t FROM village_buildings WHERE user_id = ? AND type = 'forge'").get(uid).t === null);
+    up.run(uid, 'granite', 2000);
+    await page.evaluate(() => DigVillage.goUp()); await page.evaluate(() => { switchView('dig'); switchView('village'); }); await page.waitForSelector('.vil-canvas', { timeout: 10_000 }); await pause(800);
+    await openForge();
+    await page.locator('.vil-up-go').click(); await pause(450);
+    await page.locator('.vil-modal-yes').click();
     await pause(1500);
     f = await read();
     check(tag, 'travaux du bâtiment lancés', /Travaux|travaux/.test(f.txt) && f.up.length === 0, f.txt.slice(0, 160));
