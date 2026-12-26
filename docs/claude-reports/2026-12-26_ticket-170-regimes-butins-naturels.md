@@ -151,5 +151,5 @@ message bref de récupération.
 
 ## Nettoyage
 
-Copie de la base de production et worktree de release supprimés. Dossier de session (4,6 Mo) et worktree du ticket :
-supprimés par `end-ticket 170 --apply --remove-worktree` après l'intégration de ce rapport ; simulation sans échec.
+Bilan `end-ticket 170 --apply --remove-worktree` : 2 éléments supprimés (198,6 Mo : dossier de session 4,6 Mo, worktree du
+ticket 193,9 Mo), 0 conservé, **0 échec**. Copie de la base de production et worktree de release supprimés avant.
