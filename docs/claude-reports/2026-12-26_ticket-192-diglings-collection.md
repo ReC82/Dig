@@ -82,3 +82,9 @@ Aucune décision utilisateur nécessaire.
 
 ## Reste à réaliser
 Rien pour #192 ni #187, hors ta recette.
+
+## Nettoyage
+**Nettoyage fin de ticket #192** : 3 élément(s) supprimé(s) (570.2 Mo) · libre 22.03 Go → 22.58 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-192-UYuYZb (13.1 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-7f2f6fc (278.4 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-192 (278.8 Mo)
