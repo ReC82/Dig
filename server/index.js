@@ -3911,6 +3911,13 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') 
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importPreparedImages();
 // Pictogrammes d'interface préparés hors ligne (art/ui-icons, #167) : rangés dans l'atelier, appliqués une fois s'ils n'ont jamais été choisis
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_UI_ICONS !== '0') iconStudio.importPreparedUiIcons();
+// Illustrations de blocs choisies dans l'atelier mais restées au brouillon (#167, Fer météorique) : publiées une seule fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_UI_ICONS !== '0') {
+  try {
+    const r = blockCatalog.publishChosenImages(undefined, { hasImage: sha => !!iconStudio.getImage(sha) });
+    if (r.published.length) console.log(`[block-catalog] images publiées (v${r.version}) : ${r.published.join(', ')}`);
+  } catch (err) { console.error('[block-catalog] images choisies non publiées :', err.message); }
+}
 // Décisions écrites du propriétaire (planification de novembre et Noël 2026), une seule fois, mêmes contrôles que « Planifier »
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_EVENT_DECISIONS !== '0') monthlyEvents.applyOwnerDecisions();
 // Souvenirs PROPOSÉS préparés (server/content/event-proposals) : jamais publiés ni tirés, après les décisions (#56-K)

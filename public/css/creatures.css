@@ -232,6 +232,8 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 .cr-bh { font-weight: 700; margin-top: 8px; }
 .cr-bsrc { margin: 4px 0 0; padding-left: 1.1em; font-size: 0.85rem; }
 .cr-bsrc li + li { margin-top: 3px; }
+.cr-mat { display: inline-block; vertical-align: -0.3em; }   /* #167 : matériau illustré dans un texte */
+.cr-mat img { display: block; width: 1.5em; height: 1.5em; object-fit: contain; }
 
 /* ── #157 (recette du 24/12) : boutons de l'incubateur et des cartes d'œufs lisibles — le volet n'hérite d'aucun style commun
    de bouton (cf. .crx #158) ; CTA « Faire éclore » / « Fermer » doré et bien visible, action disponible ≠ grisée ── */

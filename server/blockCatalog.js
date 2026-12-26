@@ -258,6 +258,56 @@ function _runContentMigrations() {
   }
 }
 
+// ── Images choisies dans l'atelier, restées au brouillon (#167) ─────────────
+
+/**
+ * Illustrations IA appliquées par le propriétaire dans l'atelier le 17/12/2026 : l'atelier n'écrit que le BROUILLON du
+ * catalogue de blocs, qui n'a jamais été publié ensuite → les joueurs voyaient toujours l'emoji (retour du 25/12/2026
+ * sur le Fer météorique ; GO de publication écrit dans #167, issuecomment-8068180805).
+ */
+const CHOSEN_IMAGES_167 = {
+  key: 'issue167-chosen-block-images',
+  note: 'Rattrapage graphique (#167) : illustrations choisies dans l\'atelier le 17/12 et restées au brouillon (GO du propriétaire du 25/12/2026)',
+  images: {
+    fer_meteorique: 'aea003b6f1fae59a', cristal_ancien: '086deccedeb044bc',
+    festif_boule_neige: '03892c480176c3d5', festif_paquet_cadeau: '74c6afa6ea61664c',
+    festif_bonnet_noel: 'c2fa7cffe60bca26', festif_bouchon_champagne: 'ab7a9591c3ad241d',
+  },
+};
+
+/**
+ * Publie UNE fois ces images, et rien d'autre : seulement si le brouillon porte encore exactement ce choix, si le bloc
+ * publié n'a pas d'image et si le fichier existe (`hasImage`). Tout autre changement du brouillon y reste, non publié.
+ * Retour arrière : panel → catalogue de blocs → version précédente (jamais rejoué ensuite).
+ */
+function publishChosenImages(decision = CHOSEN_IMAGES_167, { hasImage }) {
+  const action = `decision:${decision.key}`;
+  return conn().transaction(() => {
+    if (conn().prepare('SELECT 1 FROM block_catalog_audit WHERE action = ?').get(action)) return { published: [] };
+    const current = getPublished();
+    const draft = getDraft();
+    const drafted = new Map((draft?.types ?? []).map(t => [t.id, t.image ?? null]));
+    const published = [];
+    const types = current.types.map(t => {
+      const sha = decision.images[t.id], url = sha ? `/media/icons/${sha}.webp` : null;
+      if (!url || t.image || drafted.get(t.id) !== url || !hasImage(sha)) return t;
+      published.push(t.id);
+      return { ...t, image: url };
+    });
+    if (!published.length) { _audit(action, null, { changes: [] }); return { published }; }
+    const v = validateCatalog(types);
+    if (v.errors.length) throw new Error(`Images de blocs ${decision.key} : ${v.errors.join(' ; ')}`);
+    const version = current.version + 1;
+    conn().prepare("INSERT INTO block_catalog_versions (version, types, source, note, from_version) VALUES (?, ?, 'publish', ?, ?)")
+      .run(version, JSON.stringify(v.types), decision.note, current.version);
+    _invalidate();
+    _audit(action, version, { changes: diff(current.types, v.types) });
+    // Brouillon parti de la version précédente : base avancée (ses autres saisies gardées), supprimé s'il ne reste aucun écart
+    if (draft.basedOn === current.version) { _saveDraft(draft.types, version); _dropIfClean(); }
+    return { published, version };
+  })();
+}
+
 function _audit(action, version, details) {
   conn().prepare('INSERT INTO block_catalog_audit (action, version, details) VALUES (?, ?, ?)')
     .run(action, version ?? null, details ? JSON.stringify(details) : null);
@@ -711,5 +761,6 @@ module.exports = {
   init, originTypes, liftLegacyBound, getPublished, getVersion, getDraft, listVersions, publicCatalog, publishedIds,
   STEP_B_TYPES, SURFACE_FADE, CONTENT_MIGRATIONS,
   normalizeType, validateCatalog, odds, weightAt, simulate, diff, minHpSegments, refreshAntibot,
+  CHOSEN_IMAGES_167, publishChosenImages,
   upsertDraftType, revertDraftType, removeDraftType, discardDraft, publishDraft, rollbackTo, listAudit, buildAdminView,
 };

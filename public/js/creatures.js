@@ -573,8 +573,8 @@ const DigCreatures = (() => {
     const dsc = data.discovery;
     if (dsc && dsc.live && Array.isArray(dsc.pool) && dsc.pool.length > 1) box.appendChild(_fossilCard(dsc));   // #177 : collection multi-types
     else if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau(x), œufs restants
-      box.appendChild(el('p', 'mon-note cr-hunt muted', tr(_legend(dsc) ? 'hunt_leg' : 'hunt', { d: num(dsc.minDepth), m: _matsLabel(dsc, true),
-        e: loc(dsc.edition.names), r: num(dsc.edition.remaining), c: num(dsc.edition.cap) })));
+      box.appendChild(_matIcons(el('p', 'mon-note cr-hunt muted', tr(_legend(dsc) ? 'hunt_leg' : 'hunt', { d: num(dsc.minDepth), m: _matsLabel(dsc, true),
+        e: loc(dsc.edition.names), r: num(dsc.edition.remaining), c: num(dsc.edition.cap) })), dsc, true));
     }
     for (const e of data.eggs) box.appendChild(_eggCard(e));
     // Bac à sable : durées affichées en temps RÉEL (horloge accélérée ×k)
@@ -602,7 +602,9 @@ const DigCreatures = (() => {
     card.appendChild(chips);
     const k = dsc.chancePct > 0 ? Math.max(1, Math.round(100 / dsc.chancePct)) : 0;
     const n = (dsc.pool.find(x => x.cap) || {}).cap || 0;
-    card.appendChild(_fold(tr('fp_help_btn'), tr('fp_help', { d: num(dsc.minDepth), m: _matsLabel(dsc, true), k: num(k), n: num(n), rage: dsc.rage ? tr('fp_rage') : '' }), 'cr-fossil-help'));
+    const help = _fold(tr('fp_help_btn'), tr('fp_help', { d: num(dsc.minDepth), m: _matsLabel(dsc, true), k: num(k), n: num(n), rage: dsc.rage ? tr('fp_rage') : '' }), 'cr-fossil-help');
+    _matIcons(help.lastElementChild, dsc, true);
+    card.appendChild(help);
     return card;
   }
 
@@ -945,6 +947,27 @@ const DigCreatures = (() => {
     if (Array.isArray(x.materials) && x.materials.length > 1) return long ? x.materials.map(one).join(', ') : x.materials.map(m => m.icon || loc(m.names) || m.id).join('');
     return one({ id: x.materialId, names: x.materialNames, icon: x.materialIcon });
   }
+  /**
+   * #167 — dans un texte qui cite des matériaux, chaque emoji de matériau devient son illustration de bloc (même image
+   * qu'au minage et dans l'inventaire, IconLibrary). Sans image : emoji d'origine, texte inchangé.
+   */
+  function _matIcons(node, x, named) {
+    if (!x || typeof IconLibrary === 'undefined' || typeof Blocks === 'undefined') return node;
+    for (const m of (Array.isArray(x.materials) && x.materials.length ? x.materials : [{ id: x.materialId, icon: x.materialIcon }])) {
+      let type = null;
+      try { type = m.id ? Blocks.byId(m.id) : null; } catch (_) {}
+      if (!type || !m.icon) continue;
+      const txt = [...node.childNodes].find(c => c.nodeType === 3 && c.data.includes(m.icon));
+      if (!txt) continue;
+      const i = txt.data.indexOf(m.icon), rest = txt.splitText(i), s = el('span', 'cr-mat');
+      rest.data = rest.data.slice(m.icon.length);
+      if (named) s.setAttribute('aria-hidden', 'true');   // le nom suit déjà l'icône
+      else { s.title = _blockName(m.id) || ''; s.setAttribute('role', 'img'); s.setAttribute('aria-label', s.title); }
+      IconLibrary.render(s, type);
+      rest.before(s);
+    }
+    return node;
+  }
   function _srcText(x) {
     if (x.kind === 'mining') {
       const base = tr(_legend(x) ? 'src_mining_leg' : 'src_mining', { m: _matsLabel(x, false), d: num(x.minDepth), r: num(x.remaining), c: num(x.cap) });
@@ -1005,7 +1028,7 @@ const DigCreatures = (() => {
     if (sp.eggsHeld) card.appendChild(el('p', 'cr-line cr-hint', tr('b_egg_held')));
     card.appendChild(el('h4', 'cr-bh', tr('b_sources')));
     const ul = el('ul', 'cr-bsrc');
-    for (const x of sp.sources || []) ul.appendChild(el('li', null, _srcText(x)));
+    for (const x of sp.sources || []) ul.appendChild(_matIcons(el('li', null, _srcText(x)), x.kind === 'mining' ? x : null, !_legend(x)));
     if (!(sp.sources || []).length) ul.appendChild(el('li', 'muted', tr('b_none_src')));
     card.appendChild(ul);
     box.appendChild(card);
