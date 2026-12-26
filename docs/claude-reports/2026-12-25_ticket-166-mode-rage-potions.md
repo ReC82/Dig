@@ -2,8 +2,8 @@
 
 Lien : https://github.com/ReC82/Dig/issues/166 · Branche `feature/166-rage` · Rapport du 25/12/2026 (session DIGORCH).
 
-> **Mise à jour du 26/12/2026** : version en service `81d5597`, voir la section datée en fin de rapport (œufs fossiles, potions jamais
-> achetables). Les sections 1 à 9 décrivent la livraison du 25/12 ; leur mention « œufs exclus » est remplacée pour la Rage naturelle.
+> **Version en service : `dba478b` (26/12/2026, 14:32)** : Rage naturelle ouverte à tous, potions classées, sans œuf et toujours privées.
+> Voir la dernière section datée ; elle remplace les mentions contraires des sections plus anciennes.
 
 ## 1. État réel
 
@@ -281,3 +281,109 @@ refus insufficient_quota en cours » (14.26 USD avant).
 - supprimé : dossier de session /tmp/dig-session-166-ITTWgI (68 Ko)
 - supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-166 (189.1 Mo)
 - worktree de release `release-81d5597` retiré, copie de la base supprimée, serveur de test (3122) arrêté.
+
+---
+
+# Mise à jour du 26/12/2026 (après-midi) — Rage naturelle ouverte à tous, potions classées mais sans œuf
+
+## A. État réel
+
+**Déployé en production (SHA `dba478b`) — Rage naturelle ACTIVE pour tous les inscrits, en attente de recette.**
+Classement : **Après lancement**.
+
+## B. Résultat
+
+Deux décisions du propriétaire du 26/12 sont appliquées (09:38 : ouverture ; 10:01 : classement des potions).
+
+1. **La Rage naturelle est ouverte à tous les inscrits** : 500 coups à pleine charge, activation volontaire, 30 s, maintien de 3 s
+   (coffres compris). +1 bloc classé, et le même jet de 10 % que la casse à la main sur un légendaire naturel dès 250 m. Pas les invités.
+2. **Un bloc détruit pendant une potion de Rage compte au classement** : +1 bloc, +1 m, matériau normal, une seule fois. Aucun score
+   passé n'est recalculé.
+3. **Une potion ne donne jamais d'œuf fossile**, même si le bloc est classé.
+4. **Les potions restent en recette privée** (compte lody). Les autres joueurs n'en voient aucune et ne reçoivent aucun palier. Les trois
+   potions de lody sont conservées.
+5. L'extension VIP reste débranchée et hors classement. Aucun achat, aucune fabrication.
+
+## C. Changements
+
+- `server/rage.js`, `server/previews.js` : deux drapeaux. `rage` = Rage naturelle ; `rage_potions` = potions et paliers. `rage` sur OFF ferme
+  aussi les potions. Décision `issue166-natural-rage-public-2026-12-26`, appliquée une seule fois ; un OFF fait au panel est respecté.
+- `server/creatures.js` : l'œuf dépend de la source (jauge ou potion), jamais du seul fait d'être classé. Un client modifié qui
+  déclarerait un bloc de potion « fini à la main » n'obtient pas de jet non plus.
+- `public/js/rage.js` : bouton des potions masqué sans accès ; pendant une potion, « Classement : oui. Œuf fossile : non. » (FR/EN/NL/ES).
+- **Défaut trouvé avant l'ouverture et corrigé** : pendant une Rage, chaque toucher court envoyait une sauvegarde et un maintien au
+  serveur. En tapant vite, un joueur pouvait atteindre la limite de requêtes et voir son maintien refusé. Un toucher de moins de 180 ms
+  n'envoie plus rien, et la Rage a son propre compteur (`server/rateLimits.js`, 90 par minute).
+- La jauge ne se redessine plus à chaque coup, seulement à chaque pour cent gagné.
+- Panel 🔥 Rage & potions : état des deux drapeaux et règles à jour. Fiche joueur (#118) : les potions classées sont comptées parmi les
+  blocs manuels, plus parmi les blocs spéciaux.
+
+## D. SHA et procédure de test
+
+- `develop` : `dba478b` · branche `feature/166-rage`.
+- `node --test test/rage-166.test.js test/rage-fossil-166.test.js test/rage-opening-166.test.js` ; navigateur : `test/e2e/rage-166.e2e.js`
+  (serveur de test sur le port 3101).
+
+## E. Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 284/284 fichiers, **2174/2174 verts** en 14 min 29 s (arbre `6225fe7a8b9e`) ; preuve réutilisée pour `develop` et la
+  release (arbre identique).
+- **GitHub Actions** : branche `1194005` success (https://github.com/ReC82/Dig/actions/runs/51952918063) ; `develop` `dba478b` success
+  (https://github.com/ReC82/Dig/actions/runs/51954558679) ; `main` `dba478b` success (https://github.com/ReC82/Dig/actions/runs/51954838013).
+- **Navigateur réel (Chromium 320 / 390 / PC)** : 48/48 : maintien de 2 s sans effet, maintien de 3 s = un bloc et un bloc manuel, rafale de
+  12 touchers courts = aucun appel de maintien, potion classée, compte sans accès aux potions = jauge seule.
+- **Copie de la base de production** : démarrage, `/health` et `/api/version` corrects, `quick_check` ok, empreintes identiques sur 13 tables. Les 8 comptes ont
+  accès à la Rage, seul lody a accès aux potions, aucun palier attribué à un autre compte. Copie supprimée.
+- Données des joueurs : aucun changement de schéma, aucune sauvegarde ni aucun score réécrit.
+- **Non vérifié** : téléphone réel ; gain réel d'un œuf pendant une Rage (hasard de 10 %) ; effet sur l'écart entre joueurs au classement.
+
+## F. Déploiement
+
+- `bbb9364` → **`dba478b`** le 26/12 à 14:32 par `scripts/deploy.sh` ; sauvegarde vérifiée
+  `~/backups/dig/dig-20261226-143159-pre-deploy-dba478b.sqlite`.
+- Après : 200 et `1.0.0+dba478b` sur les deux domaines, journal sans erreur, `quick_check` ok, empreintes identiques à la sauvegarde,
+  décision appliquée une fois, nouveauté publiée et annonce Bientôt archivée.
+- **Retour arrière** : le plus simple est `rage` → OFF dans 🧪 Avant-premières (jauges et potions conservées). Pour le code : d'abord remettre
+  `rage` en privé (lody), car l'ancienne version ouvrirait aussi les potions à tous, puis `git -C /home/ubuntu/Dig reset --keep bbb9364` et
+  `sudo systemctl restart dig`.
+
+## G. Test à faire en jeu (5 min)
+
+1. Avec un **autre compte que lody** : une jauge « Rage » apparaît sous le bloc, sans bouton de potion. Elle monte avec les coups à pleine
+   charge. Pour aller vite : panel → 🛒 Matériaux, runes & bombes → 🔥 Rage & potions → Outil de recette → ce compte → « Remplir la jauge ».
+2. « Activer la rage », puis maintiens 3 s sur un bloc et sur un coffre : chacun éclate une fois, +1 bloc classé dans Saison.
+3. Tape vite pendant la Rage : ce sont des coups normaux, sans message d'erreur.
+4. Avec **lody**, bois une potion : « Classement : oui. Œuf fossile : non. », puis +1 bloc classé par bloc détruit.
+
+## H. Choix faits seul
+
+- **Deux drapeaux** plutôt qu'un réglage : tu peux fermer ou ouvrir les potions sans toucher à la Rage, dans 🧪 Avant-premières.
+- **Toucher court = moins de 180 ms** : le maintien réel dure donc environ 3,2 s au lieu de 3 s, plus le délai du réseau. Constante `TAP_MS`.
+- **Classement des potions** : réglage « Potions classées » du panel, désormais actif par défaut ; il est fixé au moment où la potion est bue.
+- Un compte sans accès à qui l'outil de recette donnerait une potion la garde en stock, sans pouvoir l'utiliser.
+
+## I. Sections obligatoires
+
+- **Changelog joueur** : `2026-12-26-mode-rage` (nouveauté, 4 langues), publié 10 min après la mise en service. Il ne parle pas des potions.
+- **Bientôt** : « Le mode Rage » est archivé par cette entrée (`replacesSoon`). Pas d'annonce pour les potions : leur obtention n'est pas validée.
+- **Point « nouveau »** : aucun, la Rage n'est pas un nouvel écran.
+- **Drapeaux** : `rage` privé (lody) → **public** ; `rage_potions` (nouveau) → **privé (lody)**, exception documentée.
+- **API IA** : aucun appel. **Recette UX** (captures 320 / 390 / PC relues) : tenus — une seule ligne sous le bloc, aide repliée derrière ⓘ, aucun
+  débordement, icône et animation existantes (U13/U14). Limite : pendant une potion, le rappel passe sur deux lignes.
+
+## J. Décisions demandées
+
+Aucune décision utilisateur nécessaire.
+
+## K. Reste à faire
+
+- Bilan du classement après une semaine d'ouverture : la Rage avantage surtout les joueurs profonds (environ 8 blocs classés par jauge, §7).
+  Si l'écart est trop fort, le seuil de 500 coups se règle dans le panel.
+- Ouverture des potions : quand leur obtention ou leur fabrication sera validée (#161 / #169).
+
+## Nettoyage fin de ticket du 26/12, après-midi (#138)
+
+**Nettoyage fin de ticket #166** : 2 élément(s) supprimé(s) (244.1 Mo) · libre 22.39 Go → 22.62 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-166-xskoHK (1.4 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-166 (242.8 Mo)
+- worktree de release `release-dba478b` retiré, copie de la base et base de test supprimées, serveurs de test (3101, 3122) arrêtés.
