@@ -2,6 +2,117 @@
 
 Lien : https://github.com/ReC82/Dig/issues/118 · Branche : `fix/118-comptage-blocs-manuels`
 
+## Session du 26/12/2026 (après-midi) — ton GO 1b / 2a / 3a appliqué
+
+### 1. État réel
+
+**Déployé en production (SHA `691a012`, 26/12 à 12:42, heure de Bruxelles) — en attente de recette.** Bloquant MVP public.
+
+- **1b, nouvelle règle active** : un bloc qui a reçu au moins un coup manuel valide compte **une fois**, même si la dernière tape
+  était trop rapide. Un bloc qui n'a reçu que des coups non valides ne compte toujours pas.
+- **2a, seuil de 8 tapes/s conservé**, comme la cadence maximale (12/s) et tous les réglages anti-bot.
+- **3a, rien de rétroactif** : aucun score, bloc passé ou récompense modifié. La règle vaut pour les blocs cassés avec la version à jour.
+- **Nouveau dans Saison** : « Blocs non comptés », visible seulement pour son propre compte.
+
+### 2. Ce qui change
+
+| Cas | Avant | Maintenant |
+|---|---|---|
+| Coup valide, puis dernière tape trop rapide | non compté | **+1 bloc, une seule fois** |
+| Uniquement des tapes trop rapides | non compté | non compté |
+| Coup valide, puis Auto-Dig | +1 | +1 |
+| Auto-Dig seul, bombe, clé | 0 | 0 |
+| Rage naturelle ou potion | selon #166 | inchangé |
+
+- **La preuve est attachée au bloc** (`handHit`) : elle est posée par un coup valide, suit la sauvegarde (F5, autre appareil) et
+  repart à zéro au bloc suivant. Une simple frappe ne crédite rien ; seul un bloc détruit compte.
+- **Contrôles du serveur inchangés** : réduction selon la cadence, jamais plus de blocs que de clics, rejeu, changement de saison,
+  vérifications anti-bot, session unique. Un autoclicker à 12/s qui déclarerait tous ses blocs reste ramené à 8/12.
+- **Volontairement non étendu** : les œufs fossilisés et les blocs festifs exigent toujours une dernière tape valide. Ton GO porte
+  sur le classement.
+- **Effet lié** : ces blocs entrent aussi dans les compteurs qui lisent la même valeur que le classement (missions, badges, profil),
+  comme les blocs mixtes depuis #122.
+
+**Écran Saison.** Une ligne fermée sous le classement, absente s'il n'y a rien à montrer. Au toucher : la règle en une phrase,
+« Tapes trop rapides », « Non validés par le serveur », et le rappel que l'Auto-Dig et les bombes ne sont pas une pénalité. Les blocs
+comptés avant la nouvelle règle sont indiqués à part, car certains avaient peut-être reçu un coup valide. Une décision encore en
+attente au serveur n'est pas affichée. Aucun seuil ni donnée d'un autre joueur n'est montré.
+
+**Fiche admin** (Anti-bot → joueur) : « dont N finis par une tape trop rapide après un coup valide » mesure l'effet réel de 1b.
+
+Fichiers : `public/js/blocks.js`, `main.js`, `gameState.js`, `save.js`, `i18n.js`, `public/css/style.css`, `server/seasons.js`,
+`server/antibot.js`, `server/db.js` (une colonne de mesure ajoutée), `server/guestTransfer.js`, `server/testRuns.js`,
+`public/admin/admin.js`, italien (`i18n/it.json`).
+
+### 3. Effet observé sur les joueurs
+
+**Pas encore mesurable** : personne n'a joué entre la mise en service et ce rapport. Point de départ, relevé juste après :
+
+| Joueur | Déclarés / validés | Finis par une tape trop rapide (avant la règle) | Classés grâce à 1b |
+|---|---|---|---|
+| lody | 388 / 375 | 276 | — |
+| adrien | 79 / 77 | 61 | — |
+| bfincoeur | 60 / 60 | 0 | — |
+| hugo | 11 / 11 | 0 | — |
+
+Ce qu'on peut attendre : bfincoeur et hugo n'ont perdu aucun bloc à cause de la cadence, donc rien ne devrait changer pour eux. Adrien et lody
+perdaient environ 4 blocs cassés à la main sur 10 ; une bonne part devrait désormais compter. Je ne donne pas de chiffre : le jeu n'enregistrait
+pas, pour les blocs passés, s'ils avaient reçu un coup valide. La mesure est visible dans la fiche admin dès qu'ils rejouent avec
+la page rechargée.
+
+### 4. Vérifications
+
+- **Nouveaux tests** `test/fast-finish-118.test.js` (12) : règle, cas négatifs, `last_hit` inchangé, F5, autoclicker à 12/s, rejeu,
+  blocs sans clic, changement de saison, indication dans 4 langues et cas où elle ne doit pas apparaître.
+- **Vrai jeu dans Chromium**, base jetable : rafale à 9,7 tapes/s → bloc compté une fois (0 en `last_hit`) ; uniquement des tapes trop
+  rapides → 0 ; F5 → conservé ; 6 blocs déclarés = 6 validés = 6 au classement.
+- **Tests locaux** : profil CRITIQUE, 281 fichiers sur 281, **2152/2152** en 14 min 30 s (arbre `a59b8bacbede`) ; preuve réutilisée pour
+  `develop` et la release, au contenu identique. Un premier passage avait 2 échecs (2150/2152) : deux tests figeaient l'ancien texte
+  du code et l'ancienne forme de la fiche admin ; ils ont été mis à jour.
+- **GitHub Actions** : branche success (https://github.com/ReC82/Dig/actions/runs/51940135894 ; le premier run 51938031018 était rouge,
+  suite complète en échec, avant la mise à jour des deux tests), `develop` success (https://github.com/ReC82/Dig/actions/runs/51942254089),
+  `main` success (https://github.com/ReC82/Dig/actions/runs/51942753643).
+- **Version servie** : `1.0.0+691a012` sur dig.lodygames.com et dig.lodylands.com.
+- **Non vérifié** : vrai téléphone, vrai joueur rapide avec la nouvelle règle, clôture réelle de S52 (28/12 à 00:59).
+
+**Recette UX** : captures 320, 390 et 1280 px relues ; détail fermé par défaut (U3), zone tactile ≥ 44 px (U5), aucun débordement (U2),
+composants existants de Saison (U6). U13 et U14 sans objet : aucun nouvel élément de jeu. **API IA** : aucun appel. **E-mails** : aucun.
+**Changelog joueur** : `2026-12-26-tape-rapide-coup-valide`. **Bientôt** : aucune annonce n'existait. **Drapeaux** : aucun changé.
+
+### 5. Déploiement
+
+- **SHA sur `develop` et déployé : `691a012`** (branche `fix/118-coup-valide-tape-rapide`).
+- Copie de la base de production démarrée avec cette version : 9 tables comparées identiques, une colonne de mesure ajoutée.
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261226-124250-pre-deploy-691a012.sqlite`. Après déploiement : données identiques à
+  cette sauvegarde, `quick_check` ok, journal sans erreur, visite navigateur 1280 et 390 px sans erreur.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 4bd09ef` puis `sudo systemctl restart dig`. La colonne ajoutée est
+  ignorée par l'ancienne version.
+
+### 6. Test à faire (3 min)
+
+1. Recharge le jeu. Note tes « Blocs manuels » dans Saison.
+2. Tape un bloc calmement une ou deux fois, puis finis-le le plus vite possible → **+1 bloc, +1 m**.
+3. Saison → « Blocs non comptés » → le détail s'ouvre. Chez toi, l'essentiel est « avant la nouvelle règle ».
+4. Fais recharger puis jouer Adrien quelques minutes, puis panel → Anti-bot → sa fiche → « Blocs détruits : d'où viennent-ils ? ».
+
+### 7. Choix faits seul
+
+- L'indication disparaît si le panel repasse à `last_hit` : sa phrase d'explication serait alors fausse.
+- Dans le détail, « Tapes trop rapides » couvre tous les coups non valides, sans décrire comment ils sont détectés.
+
+### 8. Décisions demandées
+
+**Aucune décision utilisateur nécessaire.**
+
+### 9. Reste à faire
+
+Relire la mesure quand Adrien aura rejoué, avant toute hausse future du seuil (ta consigne 2a).
+
+**Nettoyage (#138)** : dossier de session `/tmp/dig-session-118-*` (524 Ko), copie de la base et dossiers de travail `release-691a012` et
+`ticket-118` supprimés ; branche conservée ; aucun échec.
+
+---
+
 ## Session du 26/12/2026 — double-check S52 avant clôture (demande du propriétaire du 26/12)
 
 ### 1. État réel
