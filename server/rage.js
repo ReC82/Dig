@@ -15,6 +15,8 @@
  *     portion au-delà des 30 s communes n'est jamais classée. POTIONS (stock serveur, 45/60/90 s) : même moteur, la
  *     jauge n'est pas touchée, destructions non classées (arbitrage du propriétaire en attente). Jamais deux Rages en
  *     même temps (rien n'est consommé si une Rage est active), pas de cumul ni de renouvellement automatique.
+ *     Potions JAMAIS achetables (propriétaire, 25/12/2026 : ni pièces, gemmes, fragments, argent réel, boutique ou VIP) :
+ *     seules origines = palier de profondeur ou outil de recette admin (contrainte CHECK de potion_ledger.kind).
  *   - DESTRUCTION : pendant la Rage, maintien continu de 3 s sur le bloc courant (coffres compris). Le serveur
  *     horodate le début du maintien (/hold) et refuse la destruction (/break) avant 3 s réelles, après l'expiration,
  *     sur un autre bloc, sur un bloc déjà détruit (bombe ou Rage : index unique), pendant un duel ou une vérification
