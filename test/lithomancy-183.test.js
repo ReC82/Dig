@@ -289,4 +289,10 @@ test('langues et visuels : textes complets, images présentes et légères', () 
     const st = fs.statSync(path.join(PUB, 'assets', 'village', 'v1', `${f}-${size}.webp`));
     assert.ok(st.size > 1000 && st.size < 160_000, `${f}-${size} : ${st.size}`);
   }
+  // Fichiers servis avec un cache d'un an : l'adresse change avec ASSET_VERSION ; chaque pierre a sa propre illustration d'origine (plus de teinte provisoire)
+  const sources = fs.readdirSync(path.join(__dirname, '..', 'art', 'village', 'v1', 'source'));
+  for (const i of litho.items()) {
+    assert.strictEqual(i.image, `/assets/village/v1/affinity-${i.material}-256.webp?v=${Assets.ASSET_VERSION}`);
+    assert.ok(sources.some(f => f.startsWith(`affinity-${i.material}-`)), `${i.id} : illustration d'origine absente`);
+  }
 });

@@ -20,7 +20,7 @@ const monuments = require('./monuments');
 const village   = require('./village');
 const FR        = require('./forgeRecipes');
 const Grid      = require('../public/js/villageGrid');
-const { AFFINITY } = require('../public/js/villageAssets');
+const { AFFINITY, ASSET_VERSION } = require('../public/js/villageAssets');
 
 const conn = () => db.getDb();
 const KEY = 'lithomancy', SOURCE = 'lithomancy';
@@ -49,7 +49,7 @@ const PREFIX = FR.affinityId('');
 function _stone(material, tk = null) {
   const m = monuments.materials().get(material), n = _matNames(material);
   return { id: FR.affinityId(material), material, category: 'affinity', rarity: tk?.rarity ?? m?.rarity ?? null, tier: tk?.tier ?? 1, legacy: !!tk?.legacy, icon: '💠', color: m?.color ?? null,
-    image: AFFINITY.includes(material) ? `/assets/village/v1/affinity-${material}-256.webp` : null,
+    image: AFFINITY.includes(material) ? `/assets/village/v1/affinity-${material}-256.webp?v=${ASSET_VERSION}` : null,
     names: Object.fromEntries(Object.entries(NAMES).map(([l, t]) => [l, `${t} (${n[l] ?? n.fr ?? material})`])) };
 }
 const items = () => village.forgeTracks().map(tk => _stone(tk.material, tk));
