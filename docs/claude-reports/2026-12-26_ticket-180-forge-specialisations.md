@@ -460,3 +460,7 @@ La confirmation d'une spécialisation (« Forger le niveau N ») et celles de la
 
 - **API IA** : aucun appel.
 - **Recette UX** : captures 320 / 390 / PC relues. Tenus : fenêtre entière et actions visibles sans défiler, boutons d'au moins 44 px, aucun débordement, focus gardé dans la fenêtre, Retour géré, animation courte et mouvement réduit respecté. Non tenu : « Améliorer » demande toujours de défiler, la section étant en bas de l'écran (U1). Les images provisoires de pierres restent suivies dans #183 (U13).
+
+## F10. Nettoyage
+
+Dossier de session (17,0 Mo) et worktree du ticket (242,7 Mo) supprimés, aucun échec. Worktree de release, bases de test et copie de la base supprimés aussi.
