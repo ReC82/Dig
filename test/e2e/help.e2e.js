@@ -47,7 +47,7 @@ const overlap = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width &
     // A. En-tête
     const bHelp = await box('#btn-help');
     const others = { cloche: await box('#btn-news'), logo: await box('#game-logo img'), profil: await box('#btn-account'),
-      parametres: await box('#btn-settings'), beta: await box('#beta-banner') };
+      boutique: await box('#btn-shop'), beta: await box('#beta-banner') };
     check(tag, 'A bouton Aide visible, ≥ 40×44', bHelp && bHelp.width >= 40 && bHelp.height >= 44, JSON.stringify(bHelp));
     check(tag, 'A Aide tout à gauche (avant la cloche)', bHelp && others.cloche && bHelp.x + bHelp.width <= others.cloche.x + 0.5);
     for (const [n, b] of Object.entries(others)) if (b) check(tag, `A aucun chevauchement avec ${n}`, !overlap(bHelp, b), JSON.stringify(b));

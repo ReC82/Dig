@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-entete-compact",
+  "ticket": 194,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "👤",
+  "link": "profile",
+  "audience": "all",
+  "titles": {
+    "fr": "Un haut d'écran plus compact",
+    "en": "A more compact top bar",
+    "nl": "Een compactere bovenbalk",
+    "es": "Una cabecera más compacta"
+  },
+  "summaries": {
+    "fr": "Les Paramètres s'ouvrent maintenant depuis ton Profil : langue, sons, mot de passe et déconnexion y sont toujours. Le bandeau BÊTA est plus fin ; pour signaler un bug, passe par Profil, puis Paramètres.",
+    "en": "Settings now open from your Profile: language, sounds, password and log out are all still there. The BETA banner is slimmer; to report a bug, go to Profile, then Settings.",
+    "nl": "Instellingen open je nu via je Profiel: taal, geluiden, wachtwoord en uitloggen vind je daar nog steeds. De BÈTA-balk is smaller; een bug melden doe je via Profiel en dan Instellingen.",
+    "es": "Los Ajustes se abren ahora desde tu Perfil: idioma, sonidos, contraseña y cierre de sesión siguen ahí. La barra BETA es más fina; para informar de un error, ve a Perfil y luego a Ajustes."
+  }
+}

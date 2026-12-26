@@ -47,7 +47,8 @@ body {
 
 /* ── Header ─────────────────────────────────── */
 header {
-  padding: 14px 16px 0;
+  /* #194 : 48 px en tout ; les boutons de 44 px tiennent dedans sans mordre sur le bandeau ni les compteurs */
+  padding: 6px 16px 2px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -63,7 +64,7 @@ h1 {
   text-shadow: 0 0 24px rgba(245, 197, 24, 0.4);
 }
 
-/* ── Boutons Header (Compte + Paramètres) ──────── */
+/* ── Bouton Profil, seul à droite de l'en-tête (#194) ──────── */
 .header-btns {
   position: absolute;
   right: 8px;
@@ -94,7 +95,7 @@ h1 {
 .header-btns button:hover  { color: var(--text); background: rgba(255,255,255,0.07); }
 .header-btns button:active { background: rgba(255,255,255,0.12); }
 .hdr-ico { width: 22px; height: 22px; fill: currentColor; display: block; }
-/* Profil : silhouette pleine dorée dans une pastille cerclée — forme et contraste distincts de l'engrenage. */
+/* Profil : silhouette pleine dorée dans une pastille cerclée — forme et contraste distincts des boutons de gauche. */
 .hdr-btn-profile .hdr-ico {
   width: 30px; height: 30px;
   padding: 5px;
@@ -104,13 +105,8 @@ h1 {
   box-shadow: inset 0 0 0 1.5px rgba(245, 197, 24, 0.55);
 }
 .hdr-btn-profile:hover .hdr-ico { background: rgba(245, 197, 24, 0.24); }
-/* Paramètres : engrenage ajouré gris clair, sans pastille. */
-.header-btns .hdr-btn-settings       { color: #b6bccb; }
-.header-btns .hdr-btn-settings:hover { color: var(--text); }
-.hdr-btn-settings .hdr-ico { width: 24px; height: 24px; }
-/* #63 : vue ouverte (Profil ou Paramètres) signalée sur son bouton ; un second appui ramène à l'onglet */
+/* #63/#194 : Profil ou Paramètres ouverts, signalés sur ce bouton */
 .header-btns button.is-active { background: rgba(255,255,255,0.10); }
-.header-btns .hdr-btn-settings.is-active { color: var(--text); }
 .hdr-btn-profile.is-active .hdr-ico { background: rgba(245, 197, 24, 0.30); }
 
 /* ── Cloche des actualités (#50) : à gauche du logo, symétrique des boutons de droite ── */
@@ -400,16 +396,14 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 
 /* Petits écrans : 40 px de large (44 de haut) et bord plus proche, pour ne pas toucher le titre. */
 @media (max-width: 380px) {
-  .header-btns        { right: 4px; gap: 0; }
+  .header-btns        { right: 4px; }
   .header-left        { left: 4px; }
   .header-left button { width: 40px; }
-  .header-btns button { width: 40px; }
 }
-/* #134 : trois boutons à gauche (aide, cloche, boutique) — très petits écrans : boutons et logo un peu plus étroits */
+/* #194 : très petits écrans — un seul bouton à droite : le logo (taille inchangée) se décale un peu pour laisser 40 px
+   à chacun des trois boutons de gauche */
 @media (max-width: 340px) {
-  .header-left button { width: 35px; }
-  .header-btns button { width: 36px; }
-  #game-logo img      { width: 88px; height: auto; }
+  header { padding-left: 56px; }
 }
 /* ── Boutique en rayons exclusifs (#134, 18/12) : barre d'onglets collée en haut, défilable au doigt sur téléphone ── */
 .shop-tabs {
@@ -711,7 +705,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   /* #108 : 5 compteurs ; la pioche (niveau · dégâts) a plus de place */
   grid-template-columns: 1fr 0.95fr 0.9fr 2.2fr 0.8fr;
   gap: 6px;
-  padding: 14px 16px 0;
+  padding: 8px 16px 0;
   flex-shrink: 0;
 }
 
@@ -3841,7 +3835,7 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   padding-right: env(safe-area-inset-right, 0px);
 }
 header {
-  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  padding-top: calc(6px + env(safe-area-inset-top, 0px));
 }
 #lang-pick-screen,
 #bonus-modal, #offline-modal, #chest-modal, #tab-inactive-modal {
@@ -4136,25 +4130,19 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 3px 10px;
+  padding: 0 0 0 16px;
   font-size: 0.72rem;
   background: rgba(124, 58, 237, 0.18);
   border-bottom: 1px solid rgba(124, 58, 237, 0.35);
   color: var(--text);
 }
 .beta-banner-label { flex: 1; min-width: 0; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.beta-banner-btn, .beta-banner-close {
-  background: none;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 0.72rem;
-  padding: 2px 8px;
-  cursor: pointer;
-  white-space: nowrap;
-  touch-action: manipulation;
+/* #194 : bandeau d'une ligne (statut + croix) ; la croix garde une zone de 44 × 26 px */
+.beta-banner-close {
+  flex: none; width: 44px; height: 26px; padding: 0;
+  background: none; border: none; color: var(--text); font-size: 1rem; line-height: 1;
+  cursor: pointer; touch-action: manipulation;
 }
-.beta-banner-close { border: none; font-size: 1rem; line-height: 1; padding: 2px 6px; }
 
 .settings-section-beta { padding-bottom: 14px; }
 .settings-section-beta > :not(.settings-section-label) { margin-left: 16px; margin-right: 16px; }
@@ -5104,7 +5092,7 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
    Sélecteur collé en haut (mêmes touches que la Collection #114) ; un seul panneau dans le DOM. */
 .prof-tabs { margin-bottom: 12px; }
 .prof-panel > .settings-section:first-child { margin-top: 0; }
-.profile-card { padding: 12px 14px; }
+.profile-card { padding: 12px 14px; margin-bottom: 12px; }
 .profile-card .profile-avatar { width: 46px; height: 46px; font-size: 1.25rem; }
 .profile-stats { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 @media (max-width: 359px) { .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -5169,6 +5157,8 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .prof-row-main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 .prof-row-title { font-weight: 700; font-size: 0.88rem; }
 .prof-row-state { font-size: 0.74rem; color: var(--muted); overflow-wrap: anywhere; }
+.prof-row-ico .ui-ico { width: 1.4em; height: 1.4em; }
+.prof-settings-entry { margin-bottom: 12px; }
 .prof-row-chev { color: var(--gold); font-size: 1.2rem; }
 .prof-sub-back { margin: 0 0 10px; }
 .prof-panel { margin-bottom: 12px; }

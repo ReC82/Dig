@@ -65,12 +65,12 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     check(tag, 'A bloc de 5 PV détruit en 4 coups de 1,25', hits === 4, `${hits} coups`);
 
     // B. Option précise
-    await tap('#btn-settings');
+    await tap('#btn-account'); await tap('#prof-row-settings');
     await page.waitForSelector('#opt-precise');
     await page.screenshot({ path: `${SHOTS}/81-${tag}-parametres.png` });
     await tap('#opt-precise');
     check(tag, 'B option mémorisée', await page.evaluate(() => localStorage.getItem('dig.precise') === '1'));
-    await tap('#btn-settings-back');
+    await tap('#btn-settings-back'); await tap('#btn-profile-back');
     await page.evaluate(() => { GameState.damage = 1.25; renderStats(); Blocks.current.hp = 5; Blocks.current.maxHp = 5; renderBlock(); });
     await page.evaluate(() => { const r = document.getElementById('block').getBoundingClientRect(); onBlockHit(r.left + r.width / 2, r.top + r.height / 2, null); });
     const precise = await page.evaluate(() => ({ dmg: document.getElementById('stat-damage').textContent.trim(), hp: document.getElementById('hp-text')?.textContent.trim() }));

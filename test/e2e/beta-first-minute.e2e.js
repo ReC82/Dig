@@ -92,7 +92,7 @@ async function api(method, path, body) {
   const p = await ctx.newPage();
   p.on('pageerror', e => errors.push(`login: ${e.message}`));
   await p.goto(`${BASE}/`);
-  await p.click('#btn-settings');
+  await p.click('#btn-account'); await p.click('#prof-row-settings');
   await p.fill('#acc-username', 'coll84_1280');
   await p.fill('#acc-password', 'motdepasse84');
   await p.press('#acc-password', 'Enter');

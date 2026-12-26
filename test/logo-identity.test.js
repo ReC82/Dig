@@ -40,17 +40,15 @@ test('logo par défaut : A « Lingot » (choix du propriétaire), texte alternat
   assert.match(html, /<script src="js\/logoPreview\.js"><\/script>/);
 });
 
-test('en-tête : Profil (personne) et Paramètres (engrenage) différenciés, labels et zones tactiles', () => {
+test('en-tête : Profil (personne) lisible, label et zone tactile ; plus d\'engrenage (#194)', () => {
   const html = read('public/index.html');
   const btn = id => html.match(new RegExp(`<button id="${id}"[\\s\\S]*?</button>`))[0];
-  const profile = btn('btn-account'), settings = btn('btn-settings');
+  const profile = btn('btn-account');
+  assert.doesNotMatch(html, /btn-settings|data-ui-icon="parametres"/);
   assert.match(profile, /data-i18n-aria="account\.header_aria"/);
-  assert.match(settings, /data-i18n-aria="settings\.title"/);
   assert.match(profile, /<circle /, 'tête de la silhouette');
   assert.doesNotMatch(profile, /👤|⚙/);
-  assert.doesNotMatch(settings, /👤|⚙/);
-  assert.notStrictEqual(profile.match(/<svg[\s\S]*<\/svg>/)[0], settings.match(/<svg[\s\S]*<\/svg>/)[0]);
-  for (const b of [profile, settings]) {
+  for (const b of [profile]) {
     assert.match(b, /aria-hidden="true"/, 'pictogramme décoratif, le libellé porte le sens');
     assert.match(b, /type="button"/);
   }

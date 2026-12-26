@@ -470,8 +470,10 @@ function screenFlash(color) {
 
 let _goGiftShop = false;   // guide des boutiques (#34) : ouvrir la carte cadeaux dès qu'elle est rendue
 
-// Vues ouvertes depuis l'en-tête (#63) : Profil (personne) et Paramètres (engrenage)
-const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings', shop: 'btn-shop' };   // #134 : Boutique dans l'en-tête
+// Vues ouvertes par-dessus un onglet (#63) et bouton de l'en-tête qui les signale. #134 : Boutique. #194 : les Paramètres
+// n'ont plus leur propre bouton, ils s'ouvrent depuis le Profil (bouton « personne » montré actif)
+const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-account', shop: 'btn-shop' };
+let _settingsFrom = null;   // #194 : onglet du Profil d'où les Paramètres ont été ouverts (null = lien direct)
 
 /**
  * @param {string} viewId
@@ -482,6 +484,8 @@ const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings', shop: '
 function switchView(viewId, opts = {}) {
   if (!opts || typeof opts !== 'object') opts = {};
   if (viewId === 'collection' && opts.collectionTab === 'relics') { viewId = 'upgrades'; opts = { upgradesTab: 'relics' }; }   // #187 : ancien emplacement des reliques
+  if (viewId !== 'settings') _settingsFrom = null;
+  else if (!isViewActive('settings')) _settingsFrom = isViewActive('profile') ? _profTab : null;
   if (viewId !== 'collection') _leaveCollectionTab();
   if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu
   if (viewId !== 'season') { _goGiftShop = false; _leaveSeason(); }   // guide des boutiques : intention abandonnée ; #117 : Classement au retour
@@ -501,11 +505,12 @@ function switchView(viewId, opts = {}) {
   // #134 (18/12) : vue de l'en-tête ouverte (Boutique, Profil, Paramètres) → aucun onglet du bas n'est montré comme
   // sélectionné (l'onglet d'origine reste mémorisé pour le retour, seul son surlignage est retiré)
   document.getElementById('bottom-nav')?.classList.toggle('hdr-view-open', viewId in HEADER_VIEWS);
-  for (const [view, id] of Object.entries(HEADER_VIEWS)) {
+  for (const id of new Set(Object.values(HEADER_VIEWS))) {
     const btn = document.getElementById(id);
     if (!btn) continue;
-    btn.classList.toggle('is-active', view === viewId);
-    if (view === viewId) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+    const on = HEADER_VIEWS[viewId] === id;
+    btn.classList.toggle('is-active', on);
+    if (on) btn.setAttribute('aria-current', viewId === 'settings' ? 'true' : 'page'); else btn.removeAttribute('aria-current');
   }
 
   document.querySelectorAll('.view').forEach(v => {
@@ -636,6 +641,7 @@ function _navTab() { return document.querySelector('.nav-btn.active')?.dataset.v
 /** Vues empilées sous (et avec) la vue donnée, minage exclu : Boutique ouverte depuis Collection → [collection, shop]. */
 function _viewStack(view) {
   if (view === 'dig') return [];
+  if (view === 'settings' && _settingsFrom) return [..._viewStack('profile'), view];   // #194
   if (view in HEADER_VIEWS) return [..._viewStack(_navTab()), view];
   if (view === 'village' && _villageBack !== 'village') return [..._viewStack(_villageBack), view];
   return [view];
@@ -643,8 +649,9 @@ function _viewStack(view) {
 
 /** Quitte une vue vers celle d'où elle a été ouverte (minage par défaut), onglet de Collection conservé. */
 function _viewBack(view) {
-  const st = _viewStack(view);
-  switchView(st[st.length - 2] || 'dig', { keepCollectionTab: true });
+  const st = _viewStack(view), from = _settingsFrom;
+  switchView(st[st.length - 2] || 'dig', { keepCollectionTab: true, profileTab: view === 'settings' ? from : null });
+  if (view === 'settings' && from) document.getElementById('prof-row-settings')?.focus({ preventScroll: true });
 }
 
 // Fenêtres sans retour : choix obligatoire (langue, consentement) ou partie verrouillée. Retour agit comme sans elles.
@@ -667,6 +674,8 @@ function _backLayers() {
   const view = document.querySelector('.view:not(.hidden)')?.id.slice(5) || 'dig';
   const out = _viewStack(view).map(v => ({ id: `view:${v}`, back: () => _viewBack(v) }));
   const add = (n, id, back) => { for (let i = 0; i < n; i++) out.push({ id, back }); };
+  // Paramètres ouverts depuis Profil → Compte : l'onglet Compte garde son niveau sous les Paramètres (#194)
+  if (view === 'settings' && _settingsFrom && _settingsFrom !== 'overview') out.splice(-1, 0, { id: 'profile', back: _profileUp });
   if (view === 'season') add((_seasTab !== 'ranking') + !!_seasSub, 'season', _seasonUp);
   if (view === 'upgrades' && _upgTab === 'relics') add(1, 'relics', () => _setUpgradesTab('upgrades'));   // #187
   if (view === 'profile') add((_profTab !== 'overview') + !!_profSub, 'profile', _profileUp);
@@ -6385,6 +6394,7 @@ function _profileOverviewHtml() {
         ${since}${x}
       </div>
     </section>
+    <div class="prof-rows prof-settings-entry">${_profileRow('data-profile-go="settings" id="prof-row-settings"', UiIcons.html('parametres', '⚙️'), t('settings.title'), t('profile.row_settings_state'))}</div>
     ${acc ? '' : `<section class="settings-section profile-guest">
       <p class="profile-line">${t('profile.guest_hint')}</p>
       <button type="button" class="account-submit-btn profile-action" data-profile-go="settings">${t('profile.btn_login')}</button>
@@ -6442,19 +6452,24 @@ function _showProfileStats(opener) {
   _openItemSheet({ found: true, icon: '📊', title: t('profile.btn_all_stats'), extra }, opener);
 }
 
+/** Ligne d'accès du Profil : pictogramme, titre, précision, chevron. */
+function _profileRow(attrs, icon, title, state) {
+  return `<button type="button" class="prof-row" ${attrs}>
+      <span class="prof-row-ico" aria-hidden="true">${icon}</span>
+      <span class="prof-row-main"><span class="prof-row-title">${title}</span>${state ? `<span class="prof-row-state">${state}</span>` : ''}</span>
+      <span class="prof-row-chev" aria-hidden="true">›</span></button>`;
+}
+
 /** Compte : une ligne par entrée ; Discord et parrainage dans une sous-vue. */
 function _profileAccountHtml() {
   const acc = _account;
   if (acc && _profSub === 'discord') return `<button type="button" class="profile-link prof-sub-back" data-prof-sub-back="1">‹ ${t('profile.tab_account')}</button>${_discordCardHtml()}`;
   if (acc && _profSub === 'referral') return `<button type="button" class="profile-link prof-sub-back" data-prof-sub-back="1">‹ ${t('profile.tab_account')}</button>${_referralCardHtml()}`;
-  const row = (attrs, icon, title, state) => `<button type="button" class="prof-row" ${attrs}>
-      <span class="prof-row-ico" aria-hidden="true">${icon}</span>
-      <span class="prof-row-main"><span class="prof-row-title">${title}</span>${state ? `<span class="prof-row-state">${state}</span>` : ''}</span>
-      <span class="prof-row-chev" aria-hidden="true">›</span></button>`;
+  const row = _profileRow;
   return `<nav class="prof-rows" aria-label="${escapeHtml(t('profile.tab_account'))}">
     ${acc ? row('data-prof-sub="discord" id="prof-row-discord"', '🎮', t('profile.row_linked'), _profileDiscordState()) : ''}
     ${acc ? row('data-prof-sub="referral" id="prof-row-referral"', '🤝', t('referral.title'), _profileReferralState()) : ''}
-    ${row('data-profile-go="settings" id="prof-row-settings"', '⚙️', acc ? t('profile.row_settings') : t('profile.btn_login'), '')}
+    ${row('data-profile-go="settings" id="prof-row-settings"', UiIcons.html('parametres', '⚙️'), t('settings.title'), t('profile.row_settings_state'))}
     ${row('data-profile-go="privacy" id="prof-row-privacy"', '🔒', t('profile.privacy_title'), escapeHtml(t('profile.row_privacy_state')))}
   </nav>`;
 }
@@ -6919,7 +6934,7 @@ function renderSettings() {
 
   // Retour à la vue précédente
   document.getElementById('btn-settings-back')
-    .addEventListener('click', () => switchView(_previousView, { keepCollectionTab: true }));
+    .addEventListener('click', () => _viewBack('settings'));   // #194 : Profil s'ils en ont été ouverts, sinon l'onglet
 }
 
 /** Ouverture/fermeture du sélecteur de langue compact (#42) : clic, Échap, clic à l'extérieur. */
@@ -8974,7 +8989,7 @@ document.getElementById('btn-bonus-boost').addEventListener('click', () => {
   );
 });
 
-// En-tête (#63) : personne → Profil, engrenage → Paramètres. Un second appui sur le bouton de la
+// En-tête (#63) : personne → Profil (d'où s'ouvrent les Paramètres, #194), chariot → Boutique. Un second appui sur le bouton de la
 // vue ouverte ramène à l'onglet d'origine (la nav du bas n'a pas changé : bloc et partie intacts).
 function _toggleHeaderView(viewId, opts = {}) {
   if (isViewActive(viewId)) { switchView(_previousView, { keepCollectionTab: true }); return; }
@@ -8982,7 +8997,6 @@ function _toggleHeaderView(viewId, opts = {}) {
   _previousView = activeBtn ? activeBtn.dataset.view : 'dig';
   switchView(viewId, opts);
 }
-document.getElementById('btn-settings').addEventListener('click', () => _toggleHeaderView('settings'));
 document.getElementById('btn-account').addEventListener('click', () => _toggleHeaderView('profile'));
 document.getElementById('btn-shop')?.addEventListener('click', () => _toggleHeaderView('shop'));   // #134
 // Collection → lien secondaire vers Profil → Badges (vue dédiée #115 ; « Retour » ramène à la Collection)
