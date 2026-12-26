@@ -60,6 +60,8 @@ const LEVEL_EFFECTS = {
   forge: { tier: { min: 1, max: 5, label: 'raretés de branches ouvertes (1 commun … 5 légendaire)' } },
   // Sanctuaire de lithomancie (#183) : niveau du bâtiment → raretés de pierres d'affinité ouvertes (server/lithomancy.js).
   sanctuary: { tier: { min: 1, max: 5, label: 'raretés de pierres ouvertes (1 commun … 5 légendaire)' } },
+  // Atelier d'artisanat (#182) : niveau du bâtiment → clés ouvertes, dans l'ordre des coffres de la mine (server/chestKeys.js).
+  crafting: { tier: { min: 1, max: 3, label: 'clés ouvertes (1 vieille caisse, 2 + coffre en bois, 3 + coffre en fer)' } },
 };
 
 /**
@@ -190,7 +192,16 @@ const SANCTUARY_LEVELS = [
   { level: 4, durationSec: 12 * 3600, effects: { tier: 4 }, recipe: { coins: 800_000, gems: 0, fragments: 1, materials: { minerai_or: 10, quartz: 8 } } },
   { level: 5, durationSec: 86400, effects: { tier: 5 }, recipe: { coins: 2_000_000, gems: 0, fragments: 2, materials: { minerai_or: 15, minerai_argent: 8, obsidienne: 10 } } },
 ];
-const LEVELS_ON = ['sanctuaire'];
+/**
+ * Niveaux de l'Atelier d'artisanat (#182, GO du propriétaire du 26/12/2026) : le niveau N ouvre la Ne clé. Barème de départ réversible, sous
+ * celui du Sanctuaire car une clé n'est qu'un confort : pièces et matériaux minables, ni gemme, ni fragment, ni lingot, ni clé.
+ */
+const CRAFT_LEVELS = [
+  { level: 1, durationSec: 0, effects: { tier: 1 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
+  { level: 2, durationSec: 3600, effects: { tier: 2 }, recipe: { coins: 40_000, gems: 0, fragments: 0, materials: { granite: 20, minerai_fer: 10 } } },
+  { level: 3, durationSec: 3 * 3600, effects: { tier: 3 }, recipe: { coins: 120_000, gems: 0, fragments: 0, materials: { granite: 30, minerai_fer: 15, minerai_or: 5 } } },
+];
+const LEVELS_ON = ['sanctuaire', 'artisanat'];
 
 /**
  * Maison évolutive (#136, GO du propriétaire du 18/12/2026) : le niveau de la maison fixe le nombre MAXIMAL
@@ -224,6 +235,7 @@ const DEFAULT_LEVELS = {
   // Paliers du bâtiment Forge (#180) : proposition insérée une fois, INACTIVE (`forgeTiersMode = off`), réglable au panel
   forge: FR.BUILDING_TIERS,
   sanctuaire: SANCTUARY_LEVELS,
+  artisanat: CRAFT_LEVELS,
 };
 /**
  * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon
@@ -849,7 +861,7 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
         if (tr && durationSec < 1) throw new VillageError(400, `${label} : durée d'au moins 1 s (travaux de forge).`, 'bad_levels');
         return { level, recipe, durationSec: level === 1 && !tr ? 0 : durationSec, effects: _checkEffects(effKind, r.effects, label) };
       });
-      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : t.kind === 'forge' || t.kind === 'sanctuary' ? 'tier' : null;
+      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : ['forge', 'sanctuary', 'crafting'].includes(t.kind) ? 'tier' : null;
       if (key) {
         for (let i = 1; i < rows.length; i++) {
           if (rows[i].effects[key] < rows[i - 1].effects[key]) throw new VillageError(400, `${LEVEL_EFFECTS[effKind][key].label} : croissant d'un niveau à l'autre.`, 'bad_levels');
@@ -1129,7 +1141,7 @@ function playerView(userId) {
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     crops: (() => { try { return require('./crops').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #171 : null hors recette
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
-    chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #182 : null = clés fermées
+    chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
     forgeTrial: (() => { try { return require('./forgeTrial').villageView(userId, a.scope, now); } catch (_) { return null; } })(),   // #180 : null hors recette de la Forge v3
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,

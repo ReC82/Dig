@@ -59,6 +59,8 @@ function refused(uid, fn, code) {
   const pic = () => JSON.stringify([real(uid), ...tables.map(t => c().prepare(`SELECT * FROM ${t}`).all())]);
   const b = pic(); err(fn, code); assert.strictEqual(pic(), b, `${code} : rien de modifié`);
 }
+const shop = uid => village.playerView(uid).buildings.find(b => b.type === 'artisanat');
+const up = uid => go(village.upgrade, uid, { buildingId: shop(uid).id });
 /** Clés réelles ou de test déjà en stock (raccourci de préparation, par le vrai chemin de fabrication). */
 function craft(uid, item, qty = 1) { start(uid, item, qty); clock += DAY; collect(uid); }
 
@@ -119,6 +121,20 @@ test('construction en recette : atelier de test, rien débité ; nécessaire pou
   go(village.build, lody, { type: 'artisanat', x: 16, y: 12 });
   assert.strictEqual(real(lody), before);
   assert.strictEqual(c().prepare("SELECT state FROM village_buildings WHERE type = 'artisanat'").get().state, 'test');
+});
+
+test('niveaux en recette : une clé par niveau, refus sans débit, amélioration gratuite et accélérée', () => {
+  const locks = () => view(lody).items.map(i => [i.id, i.needLevel, i.locked]);
+  assert.deepStrictEqual(locks(), [['cle_commun', 1, false], ['cle_rare', 2, true], ['cle_epique', 3, true]]);
+  refused(lody, () => start(lody, 'cle_rare'), 'key_locked'); refused(lody, () => start(lody, 'cle_epique'), 'key_locked');
+  const before = real(lody);
+  assert.strictEqual(up(lody).result.work.endsAt, clock + 60 * SEC, '1 h ÷ 60');
+  refused(lody, () => start(lody, 'cle_rare'), 'key_locked');   // travaux en cours : pas encore ouverte
+  clock += MIN;
+  assert.deepStrictEqual([view(lody).level, view(lody).items[1].locked, view(lody).items[2].locked], [2, false, true]);
+  up(lody); clock += 3 * MIN;
+  assert.strictEqual(view(lody).items.some(i => i.locked), false);
+  assert.strictEqual(real(lody), before);
 });
 
 test('fabrication : débit unique de tous les ingrédients, durée × quantité, rejeu, un lot à la fois, rien de réel', () => {
@@ -185,11 +201,25 @@ test('public : GO obligatoire, atelier payé, ingrédients réels, atelier de te
   go(village.build, other, { type: 'artisanat', x: 16, y: 12 });
   assert.strictEqual(b - coins(), 800_000);
   assert.deepStrictEqual(inv(other), { granite: 80, lingot_fer: 40, minerai_fer: 30, minerai_or: 40, pierre: 70 });
+  // Niveaux réels : payés une fois, la fabrication en cours et les clés acquises continuent pendant les travaux
+  refused(other, () => start(other, 'cle_epique'), 'key_locked');
+  start(other, 'cle_commun', 1);
+  const b1 = coins(), requestId = rid(), pay = () => village.upgrade(other, { buildingId: shop(other).id, requestId });
+  pay(); assert.strictEqual(pay().duplicate, true);
+  assert.strictEqual(b1 - coins(), 4_000_000);
+  assert.deepStrictEqual(inv(other), { granite: 60, lingot_fer: 39, minerai_fer: 20, minerai_or: 40, pierre: 65 });
+  clock += 60 * MIN - 1; assert.strictEqual(shop(other).level, 1);
+  assert.strictEqual(collect(other).result.owned, 1);
+  clock += 1; assert.strictEqual(shop(other).level, 2);
+  refused(other, () => start(other, 'cle_epique'), 'key_locked');
+  up(other); clock += 180 * MIN;
+  assert.deepStrictEqual([shop(other).level, shop(other).next, b1 - coins()], [3, null, 16_000_000]);
+  assert.deepStrictEqual(inv(other), { granite: 30, lingot_fer: 39, minerai_fer: 5, minerai_or: 35, pierre: 65 });
   const r = start(other, 'cle_epique', 2);
   assert.strictEqual(r.result.readyMs, clock + 60 * MIN, 'aucune accélération en réel');
-  assert.deepStrictEqual(inv(other), { granite: 80, lingot_fer: 34, minerai_fer: 30, minerai_or: 36, pierre: 70 });
+  assert.deepStrictEqual(inv(other), { granite: 30, lingot_fer: 33, minerai_fer: 5, minerai_or: 31, pierre: 65 });
   clock += DAY; collect(other);
-  craft(other, 'cle_commun', 5); craft(other, 'cle_rare', 2);
+  craft(other, 'cle_commun', 4); craft(other, 'cle_rare', 2);
   assert.deepStrictEqual(owned(other), { cle_commun: 5, cle_rare: 2, cle_epique: 2 });
 });
 
@@ -292,6 +322,14 @@ test('réglages : versionnés, validés, sans effet sur le lot en cours ; pause 
   for (const bad of [{ maxQty: 0 }, { maxOwned: null }, { speed: 'x' }, { recipes: { cle_rare: { minutes: 0 } } }, { recipes: { cle_rare: { enabled: 1 } } }, { recipes: { cle_rare: { materials: { granite: 0 } } } }]) err(() => keys.updateSettings(bad), 'bad_setting');
   err(() => keys.updateSettings({ recipes: { cle_or: {} } }), 'bad_item');
   err(() => keys.updateSettings({ recipes: { cle_rare: { materials: { diamant: 1 } } } }), 'bad_recipe');
+  // Niveaux réglables ; un niveau acquis ouvre toujours ce qu'il ouvrait, un lot lancé se récupère même si sa clé se reverrouille
+  const table = village.levels('artisanat'), rows = table.map(({ level, recipe, durationSec, effects }) => ({ level, recipe, durationSec, effects }));
+  err(() => village.saveLevels('artisanat', { levels: rows.map((r, i) => ({ ...r, effects: { tier: 3 - i } })) }), 'bad_levels');
+  start(other, 'cle_epique', 1); clock += DAY;
+  village.saveLevels('artisanat', { levels: rows.map(r => ({ ...r, effects: { tier: Math.min(r.level, 2) } })) });
+  assert.deepStrictEqual([view(other).items[2].needLevel, view(other).items[2].locked], [null, true]);
+  collect(other); refused(other, () => start(other, 'cle_epique'), 'key_locked');
+  village.saveLevels('artisanat', { levels: rows });
   const a = keys.adminView();
   assert.ok(a.recent.length && a.uses.some(u => u.scope === 'real') && a.stats.some(s => s.kind === 'use'));
 });
@@ -300,7 +338,7 @@ test('visuels et langues', () => {
   for (const n of ['crafting-1', ...Assets.KEY_FILES]) for (const z of Assets.BUILDING_SIZES) assert.ok(fs.existsSync(path.join(PUB, Assets.BASE, `${n}-${z}.webp`)), n);
   for (const i of keys.ITEMS) { assert.ok(fs.existsSync(path.join(PUB, i.image))); assert.deepStrictEqual(Object.keys(i.names).sort(), ['en', 'es', 'fr', 'nl']); }
   const src = fs.readFileSync(path.join(PUB, 'js/village.js'), 'utf8');
-  for (const k of new Set([...src.matchAll(/tr\('(ky_[a-z_]+)'/g)].map(m => m[1]).concat('e_key_busy', 'e_key_empty', 'e_key_wait', 'e_key_full', 'e_craft_required'))) assert.strictEqual(src.split(` ${k}: '`).length - 1, 4, `${k} : FR/EN/NL/ES`);
+  for (const k of new Set([...src.matchAll(/tr\('(ky_[a-z_]+)'/g)].map(m => m[1]).concat('e_key_busy', 'e_key_empty', 'e_key_wait', 'e_key_full', 'e_key_locked', 'e_craft_required'))) assert.strictEqual(src.split(` ${k}: '`).length - 1, 4, `${k} : FR/EN/NL/ES`);
   const { TXT } = require('../public/js/chestKeys');
   for (const l of ['en', 'nl', 'es']) assert.deepStrictEqual(Object.keys(TXT[l]), Object.keys(TXT.fr), l);
 });

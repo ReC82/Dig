@@ -1,0 +1,24 @@
+{
+  "key": "2026-12-26-fonte-et-cles",
+  "ticket": 182,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🗝️",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/crafting-1-256.webp",
+  "replacesSoon": ["forge-fonte", "cles-coffres"],
+  "titles": {
+    "fr": "Fonds des lingots et fabrique des clés de coffre",
+    "en": "Smelt ingots and craft chest keys",
+    "nl": "Smelt staven en maak sleutels voor kisten",
+    "es": "Funde lingotes y fabrica llaves de cofre"
+  },
+  "summaries": {
+    "fr": "Ta Forge fond maintenant le minerai de fer en lingots. Construis l'Atelier d'artisanat pour en faire des clés : chacune ouvre d'un coup son coffre dans la mine, sans compter pour le classement. Améliore l'atelier pour débloquer les trois clés.",
+    "en": "Your Forge now smelts iron ore into ingots. Build the Craft workshop to turn them into keys: each opens its own chest in the mine in one go, without counting for the ranking. Upgrade the workshop to unlock all three keys.",
+    "nl": "Je smidse smelt nu ijzererts tot staven. Bouw de Ambachtswerkplaats om er sleutels van te maken: elke sleutel opent zijn kist in de mijn in één keer, zonder mee te tellen voor de ranglijst. Verbeter de werkplaats voor alle drie de sleutels.",
+    "es": "Tu forja ya funde mineral de hierro en lingotes. Construye el Taller de artesanía para convertirlos en llaves: cada una abre de golpe su cofre en la mina, sin contar para la clasificación. Mejora el taller para desbloquear las tres."
+  }
+}

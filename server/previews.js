@@ -196,7 +196,7 @@ const FEATURES = {
     items: 'list',
     itemIds: () => require('./smelting').itemIds(),
     ownEntry: true,
-    description: 'Mon village → Forge → 🔥 Fonte : minerai de fer + charbon → lingots de fer, un lot à la fois. Privé/pilote : stock de TEST ci-dessous, jamais l\'inventaire réel. Public (GO + note, après validation du barème) : minerais et lingots de l\'inventaire réel. Réglages 🏡 Mon village → Niveaux & forge. OFF : fonte fermée, lots et stocks conservés.',
+    description: 'Mon village → Forge → 🔥 Fonte : minerai de fer + charbon → lingots de fer, un lot à la fois. Ouverte à tous le 26/12/2026 avec les clés de coffre (GO conjoint #181/#182) : inventaire réel. Privé/pilote : stock de TEST ci-dessous. Les clés demandent des lingots : couper aussi « chest_keys » si l\'arrêt dure. Réglages 🏡 Mon village → Niveaux & forge. OFF : fonte fermée, lots et stocks conservés.',
   },
   // #182 : Atelier d'artisanat et clés de coffre (demande du propriétaire du 25/12/2026). Privé/pilote = stocks de TEST, ouverture simulée.
   chest_keys: {
@@ -206,7 +206,7 @@ const FEATURES = {
     items: 'list',
     itemIds: () => require('./chestKeys').itemIds(),
     ownEntry: true,
-    description: 'Mon village → Atelier d\'artisanat : lingots + matériaux → une clé par coffre de la mine, un lot à la fois ; écran Dig : bouton clé quand le bloc est un coffre. Privé/pilote : bâtiment non débité, stock de TEST ci-dessous (lingots : bac à sable « smelting »), ouverture SIMULÉE. Public (GO + note, après validation du barème et de la règle de classement, avec la fonte) : tout est réel. Réinitialiser le bac à sable avant d\'ouvrir au public (retire l\'atelier de test). Réglages 🏡 Mon village → Niveaux & forge.',
+    description: 'Mon village → Atelier d\'artisanat : lingots + matériaux → une clé par coffre de la mine, un lot à la fois ; le niveau de l\'atelier ouvre les clés ; écran Dig : bouton clé quand le bloc est un coffre. Ouvert à tous le 26/12/2026 avec la fonte (GO conjoint #181/#182) : tout est réel. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous (lingots : bac à sable « smelting »), ouverture SIMULÉE. OFF : fermé, clés, lots et ateliers conservés. Réglages 🏡 Mon village → Niveaux & forge.',
   },
   // #183 : Sanctuaire de lithomancie (demande du propriétaire du 25/12/2026). Privé/pilote = stock de TEST, bâtiment et niveaux non débités.
   lithomancy: {
