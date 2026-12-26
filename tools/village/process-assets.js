@@ -15,7 +15,7 @@
  * Contrôles : mosaïque 5×5 (répartition par coordonnées) et mesure des raccords (écart moyen au bord ÷ écart moyen
  * entre colonnes intérieures voisines ; ≈ 1 = raccord invisible).
  *
- * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops | --well]
+ * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops | --well | --smelt]
  */
 'use strict';
 
@@ -196,6 +196,12 @@ async function main() {
   // --buildings : seulement les bâtiments (les textures de sol déjà livrées ne sont pas réencodées)
   // --crops : seulement les cultures (#171) ; --well : seulement le puits et son écran (#172)
   if (process.argv.includes('--well')) { console.log(JSON.stringify(await processWell(), null, 2)); return; }
+  // --smelt : seulement la fonte (#181) — fourneau éteint et allumé dans le MÊME cadre, lingot recadré
+  if (process.argv.includes('--smelt')) {
+    const out = { 'ingot-iron': await processBuilding('ingot-iron') };
+    for (const id of ['furnace-off', 'furnace-on']) out[id] = await processCrop(id);
+    console.log(JSON.stringify(out, null, 2)); return;
+  }
   const crops = {};
   if (!process.argv.includes('--buildings')) for (const file of Assets.CROP_FILES) crops[file] = await processCrop(file);
   if (process.argv.includes('--crops')) { console.log(JSON.stringify({ crops }, null, 2)); return; }

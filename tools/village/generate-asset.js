@@ -193,6 +193,30 @@ const PROMPTS = {
       'camera, same light. Only fill it to the brim with clear bright turquoise-blue water with small light reflections, and add ' +
       'two or three small water drops on the outside of the staves. Fully transparent background, no shadow, no text, no border, no frame.',
   },
+  // #181 (demande du propriétaire du 25/12/2026 + politique #154) : fonte de la Forge — lingot de fer, fourneau éteint et allumé (même cadre).
+  'ingot-iron': {
+    kind: 'sprite',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single refined iron ingot, a solid ' +
+      'trapezoidal metal bar seen from the front and slightly from above in three-quarter view, smooth brushed light steel-grey metal with ' +
+      'cool blue reflections, crisp bevelled edges, a small plain recessed rectangle on the top face. Clearly refined metal: not raw ore, not ' +
+      'rock, not gold, not silver coins. Centered, the ingot fills about 88% of the width. Fully transparent background, no shadow, no text, ' +
+      'no letters, no border, no frame.',
+  },
+  'furnace-off': {
+    kind: 'sprite',
+    prompt: 'Original game asset for a cozy village-builder game, stylized low-poly rendering with soft daylight from the top-left: a small ' +
+      'medieval smelting furnace seen straight from the front, left-right symmetric. Squat dome of chunky grey-brown stone blocks with dark iron ' +
+      'bands and a short stone chimney on top, one large arched opening in the centre that is dark, cold and empty, and under it a short stone ' +
+      'spout leading to an empty rectangular iron casting mould at the bottom centre. No fire, no glow, no smoke. No character, no tools. ' +
+      'Centered, the furnace fills about 90% of the square. Fully transparent background: no ground, no shadow, no text, no border, no frame.',
+  },
+  'furnace-on': {
+    kind: 'sprite', ref: 'furnace-off',
+    prompt: 'Keep the furnace of the reference image exactly as it is: same stones, same iron bands, same chimney, same mould, same size, same ' +
+      'position in the frame, same camera. Only light it: a bright orange and yellow fire burns inside the arched opening over glowing coals, ' +
+      'a thin stream of glowing molten orange metal runs down the spout, the casting mould is filled with glowing molten metal, and a warm ' +
+      'orange light falls on the stones around the opening. No smoke. Fully transparent background: no ground, no shadow, no text, no border, no frame.',
+  },
 };
 
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }

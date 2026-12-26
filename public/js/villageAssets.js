@@ -44,6 +44,9 @@ const VillageAssets = (() => {
   /** Écran du puits (#172) : fond du conduit et seau suspendu (vide / plein, même cadre). */
   const WELL_FILES = ['well-shaft', 'well-bucket-empty', 'well-bucket-full'];
 
+  /** Fonte de la Forge (#181) : fourneau éteint / allumé (même cadre) et lingot de fer. */
+  const SMELT_FILES = ['furnace-off', 'furnace-on', 'ingot-iron'];
+
   /** Cultures (#171) : même carré de terre à tous les stades (cadre identique), `sown` commun à toutes les plantes. */
   const CROPS = ['ble', 'roncier', 'lampiole'];
   const CROP_FILES = ['crop-sown', ...CROPS.flatMap(p => [`crop-${p}-grow`, `crop-${p}-ripe`])];
@@ -100,7 +103,7 @@ const VillageAssets = (() => {
   /** Taille de texture adaptée à la taille affichée (pixels physiques). */
   function pickSize(sizes, devicePx) { for (let i = sizes.length - 1; i >= 0; i--) if (sizes[i] >= devicePx) return sizes[i]; return sizes[0]; }
 
-  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, WELL_FILES, CROPS, CROP_FILES, cropFile,
+  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, WELL_FILES, SMELT_FILES, CROPS, CROP_FILES, cropFile,
     hash2, terrainAt, terrainUrl, buildingAsset, buildingUrl, image, onReady, pickSize };
 })();
 

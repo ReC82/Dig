@@ -172,6 +172,15 @@ const FEATURES = {
     publicLocked: 'Cultures (#171) : recette seulement. L\'ouverture publique demande la validation de la boucle graines-eau-cultures, puis une livraison.',
     description: 'Mon village : construire un puits (#172, coût non débité) et y puiser l\'eau, planter une graine sur une parcelle sans bâtiment, arroser, récolter. Graines, eau et récoltes de TEST (stock ci-dessous), jamais l\'inventaire réel. Réglages 🏡 Mon village → 🌱 Cultures. OFF : cultures et stock conservés, parcelles constructibles.',
   },
+  // #181 : fonte de la Forge (demande du propriétaire du 25/12/2026). Privé/pilote = minerais et lingots de TEST ; public = inventaire réel.
+  smelting: {
+    label: 'Fonte de la Forge (lingots de fer)',
+    ticket: 181,
+    items: 'list',
+    itemIds: () => require('./smelting').itemIds(),
+    ownEntry: true,
+    description: 'Mon village → Forge → 🔥 Fonte : minerai de fer + charbon → lingots de fer, un lot à la fois. Privé/pilote : stock de TEST ci-dessous, jamais l\'inventaire réel. Public (GO + note, après validation du barème) : minerais et lingots de l\'inventaire réel. Réglages 🏡 Mon village → Niveaux & forge. OFF : fonte fermée, lots et stocks conservés.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

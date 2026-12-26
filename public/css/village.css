@@ -308,3 +308,26 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-well-info.is-ready .vil-crop-state { color: #ffe08a; }
 .vil-well-row { border-color: rgba(143, 211, 255, 0.4); }
 @media (prefers-reduced-motion: reduce) { .vil-well .vil-well-line, .vil-well .vil-well-bucket, .vil-well-gain { animation: none !important; } }
+
+/* Fonte de la Forge (#181) */
+button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit; font-family: inherit; cursor: pointer; }
+.vil-smelt { position: relative; height: clamp(150px, 27vh, 250px); margin: 4px auto; text-align: center; border-radius: 12px; border: 2px solid rgba(255, 200, 120, 0.25);
+  background: radial-gradient(circle at 50% 70%, rgba(90, 66, 48, 0.55), rgba(24, 20, 26, 0.7)); overflow: hidden; }
+.vil-smelt-pic { height: 100%; aspect-ratio: 1; object-fit: contain; padding: 4px; box-sizing: border-box; }
+.vil-smelt.is-melting { border-color: rgba(255, 154, 60, 0.7); background: radial-gradient(circle at 50% 70%, rgba(255, 140, 40, 0.5), rgba(60, 24, 14, 0.75)); }
+.vil-smelt.is-melting .vil-smelt-pic { animation: vil-smelt-glow 2.6s ease-in-out infinite; }
+.vil-smelt.fx-light .vil-smelt-pic { animation: vil-smelt-light 1s ease-out, vil-smelt-glow 2.6s ease-in-out 1s infinite; }
+.vil-smelt.is-ready { border-color: rgba(255, 213, 74, 0.8); }
+.vil-smelt-out { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(14, 18, 24, 0.85); }
+.vil-smelt-out img { width: 52px; height: 52px; object-fit: contain; }
+.vil-smelt-out b { font-size: 1.3rem; color: #ffe08a; }
+.vil-smelt-out.fx-gain { animation: vil-smelt-gain 0.8s ease-out; }
+.vil-smelt-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin: 6px 0; }
+.vil-smelt-info .vil-muted { margin: 0; font-variant-numeric: tabular-nums; }
+.vil-smelt-ready { color: #ffe08a; }
+.vil-smelt-gives { margin: 4px 0 8px; font-weight: 700; }
+.vil-alch-row .vil-smelt-max { flex-basis: 58px; font-size: 0.9rem; }
+@keyframes vil-smelt-glow { 50% { filter: brightness(1.12); } }
+@keyframes vil-smelt-light { from { filter: brightness(0.35); } }
+@keyframes vil-smelt-gain { 0% { transform: translate(-50%, 24px) scale(0.6); opacity: 0; } 60% { transform: translate(-50%, -6px) scale(1.1); opacity: 1; } 100% { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .vil-smelt .vil-smelt-pic, .vil-smelt .vil-smelt-out { animation: none !important; } }

@@ -69,7 +69,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - 🔮 Reliques (`#relics`)
   - 🎯 Missions quotidiennes (`#missions`)
 - **🏡 Village & Diglings**
-  - 🏡 Mon village (`#village`) — #136 (rubrique propre depuis #162) : terrain, extensions, chantiers et comptes pilotes ; catalogue des bâtiments avec l'état « en jeu » effectif (ex. incubateur piloté par 🥚 Diglings) ; niveaux et branches de la forge ; recettes et stocks de l'atelier d'alchimie (#169) ; journaux repliés
+  - 🏡 Mon village (`#village`) — #136 (rubrique propre depuis #162) : terrain, extensions, chantiers et comptes pilotes ; catalogue des bâtiments avec l'état « en jeu » effectif (ex. incubateur piloté par 🥚 Diglings) ; niveaux et branches de la forge, fonte des lingots (#181) ; recettes et stocks de l'atelier d'alchimie (#169) ; journaux repliés
     - Terrain & réglages (`#village/settings`)
     - Bâtiments (`#village/catalog`)
     - Niveaux & forge (`#village/levels`)
