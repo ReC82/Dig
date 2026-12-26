@@ -88,7 +88,7 @@ test('jeu : objet de collection trouvé → fenêtre de découverte (image, nom,
   assert.match(g.el('discovery-note').textContent, /1\/3 objets de cette collection/);
   assert.strictEqual(g.doc.activeElement, g.el('btn-discovery-close'));
   assert.ok(!g.calls.some(c => c[0] === 'toast'), 'fenêtre au lieu du simple toast');
-  assert.ok(g.calls.some(c => c[0] === 'log' && c[4] === 'find:botte'), 'ligne du Journal du minage');
+  assert.ok(g.calls.some(c => c[0] === 'log' && c[4] === 'find' && c[5] === 'find:botte'), 'ligne du Journal du minage');
   // Fermeture identique aux événements (Échap / bouton), aucun acquittement serveur
   assert.strictEqual(g.el('discovery-modal').onclick, null, 'un clic à côté ne ferme pas');
   g.el('discovery-modal').onkeydown({ key: 'Escape', preventDefault: () => {} });

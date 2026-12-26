@@ -1034,11 +1034,11 @@ I18n.registerLocale("it", {
  },
  "minelog": {
   "btn": "Diario",
-  "empty": "Ancora nessun evento di scavo. Ritrovamenti, gemme, forzieri e frammenti appariranno qui.",
+  "empty": "Ancora nessun evento notevole. Uova, gemme, ritrovamenti e forzieri dal contenuto raro appariranno qui.",
   "filter_all": "Tutto",
   "filter_aria": "Mostra",
   "filter_mine": "⛏ Scavo",
-  "local_note": "Gli ultimi {n} messaggi utili, salvati solo su questo dispositivo (cancellati alla disconnessione). I danni non vengono registrati.",
+  "local_note": "I tuoi ultimi {n} eventi notevoli, salvati solo su questo dispositivo (cancellati alla disconnessione).",
   "open": "Diario di scavo",
   "title": "📜 Diario"
  },

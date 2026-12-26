@@ -103,7 +103,7 @@ const DigRage = (() => {
   const _potion = id => (data && data.potions ? data.potions.find(p => p.item === id) : null);
   const _pName = p => (p && p.names && (p.names[_lang()] || p.names.fr)) || (p && p.item) || '';
   function _grantMsg(m) {
-    if (deps.notify) deps.notify('🧪', tr('grant', { m: Number(m.threshold).toLocaleString(_lang()), p: _pName(_potion(m.item)) }), 'success');
+    if (deps.notify) deps.notify('🧪', tr('grant', { m: Number(m.threshold).toLocaleString(_lang()), p: _pName(_potion(m.item)) }), 'success', 'milestone');   // unique par palier (#189)
   }
 
   function isActive() { return !!(data && data.active && data.active.endsMs > now()); }

@@ -1345,6 +1345,11 @@ function _showShopChestReward(def, reward) {
   titleEl.textContent  = t('ui.shop_chest_opened', { name: t('shop_chest.' + def.id + '.name') });
   rewardEl.textContent = _shopChestRewardLabel(reward);
   modal.hidden = false;
+  // Historique (#189) : contenu rare seulement ; un objet de collection a déjà sa ligne (handleFindDrop)
+  if (Chests.isRemarkable(reward) && reward.type !== 'collection') {
+    NotifLog.add({ icon: '📦', type: 'success', ev: 'chest_rare', text: t('notif.chest_log', { name: t('shop_chest.' + def.id + '.name'), reward: _shopChestRewardLabel(reward) }) });
+    _onNotifLogged();
+  }
 
   btn.onclick = () => { modal.hidden = true; };
 }
@@ -1401,9 +1406,9 @@ function _onBadgesEarned(list) {
   fresh.forEach(b => _badgeToasted.add(b.id));
   if (fresh.length > 3) {
     // Plusieurs badges d'un coup (paliers repris des données déjà prouvées) : un seul message, pas une rafale
-    showAchievement('🏅', t('badges.toast_many', { n: fresh.length }), 'success', { cat: 'mine' });
+    showAchievement('🏅', t('badges.toast_many', { n: fresh.length }), 'success', { cat: 'mine', ev: 'badge' });
   } else {
-    fresh.forEach((b, i) => setTimeout(() => showAchievement('🏅', t('badges.toast', { name: _badgeText(b.names) || b.id }), 'success', { cat: 'mine', key: `badge:${b.id}` }), i * 600));
+    fresh.forEach((b, i) => setTimeout(() => showAchievement('🏅', t('badges.toast', { name: _badgeText(b.names) || b.id }), 'success', { cat: 'mine', ev: 'badge', key: `badge:${b.id}` }), i * 600));
   }
   const ids = list.map(b => b && b.id).filter(id => typeof id === 'string');
   if (ids.length) _apiFetch('POST', '/api/me/badges/seen', { ids }).catch(() => {});   // échec : renvoyé à la prochaine sauvegarde
@@ -1418,7 +1423,7 @@ function _onEventFinds(list) {
   // #56 (10/11) : chaque acquisition confirmée par le serveur ouvre la fenêtre de découverte ; repli toast sans identifiant
   list.forEach((f, i) => {
     if (Number.isSafeInteger(f && f.discoveryId)) return;
-    setTimeout(() => showAchievement(f.icon || '🎁', t('events.toast', { name: _badgeText(f.names) }), 'success', { cat: 'mine' }), i * 600);
+    setTimeout(() => showAchievement(f.icon || '🎁', t('events.toast', { name: _badgeText(f.names) }), 'success', { cat: 'mine', ev: 'souvenir' }), i * 600);
   });
   _queueDiscoveries(list.filter(f => Number.isSafeInteger(f && f.discoveryId)));
   _loadSouvenirBonuses();   // nouveau type possédé → son bonus s'applique aussitôt (#81)
@@ -1467,7 +1472,7 @@ function _queueDiscoveries(list) {
     if (!d.preview) {
       _discSeen.add(id);
       // Journal (#106) : noté une seule fois par découverte, même si le serveur la représente (F5)
-      _logMineEvent(String(d.icon || '🎁').slice(0, 8), t('events.toast', { name: _badgeText(d.names) || d.itemId || '' }), 'success', `disc:${id}`);
+      _logMineEvent(String(d.icon || '🎁').slice(0, 8), t('events.toast', { name: _badgeText(d.names) || d.itemId || '' }), 'success', 'souvenir', `disc:${id}`);
     }
     _discQueue.push(d);
   }
@@ -2643,13 +2648,13 @@ async function _loadInventoryAccess() {
   if (_account && a.inventory && typeof DigMatShop !== 'undefined') DigMatShop.access(_apiFetch).catch(() => {});
   // #144 : runes — effet actif chargé tôt pour le compteur sous le bloc
   if (_account && a.inventory && typeof DigRunes !== 'undefined') {
-    DigRunes.setDeps({ api: _apiFetch, buyer: _buyRune, activator: _activateRune, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
+    DigRunes.setDeps({ api: _apiFetch, buyer: _buyRune, activator: _activateRune, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine', ev: 'rune' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
     DigRunes.load().then(_renderRuneHud).catch(() => {});
   }
   // #146 : bombes — stock chargé tôt pour le bouton sous le bloc ; reprise d'une explosion déjà payée
   if (typeof DigBombs !== 'undefined') {
     DigBombs.setDeps({ api: _apiFetch, user: _useBomb, buyer: _buyBomb, coins: () => GameState.coinsCents, onChange: _renderBombHud, openShop: _openBombShop,
-      notify: (icon, msg, type) => showAchievement(icon, msg, type || 'warning', { cat: 'mine' }) });
+      notify: (icon, msg, type) => showAchievement(icon, msg, type || 'warning', { cat: 'mine', ev: 'bomb' }) });
     if (_account) DigBombs.load().then(() => { _renderBombHud(); _bombResume(); }).catch(() => {});
     else DigBombs.reset();
   }
@@ -2664,7 +2669,7 @@ async function _loadInventoryAccess() {
     DigRage.setDeps({ api: _apiFetch, controllerId: () => _tabId, block: () => Blocks.current, onBreak: _rageDestroy,
       canPlay: () => !Save.disabled && !blockAnimating && !discoveryOpen(),
       prepare: async () => { Save.save(); await _syncToCloud(); },
-      notify: (icon, msg, type) => showAchievement(icon, msg, type || 'warning', { cat: 'mine' }) });
+      notify: (icon, msg, type, ev) => showAchievement(icon, msg, type || 'warning', { cat: 'mine', ev: ev || 'rage' }) });
     DigRage.wireBlock();
     if (_account) DigRage.load().catch(() => {});
     else DigRage.reset();
@@ -3187,7 +3192,7 @@ async function _claimFestive(id, attempt = 0) {
       if (DigFestive.pending && DigFestive.pending.id === id) DigFestive.pending = null;
       if (DigFestive.counts) DigFestive.counts.found += 1;
       const type = Blocks.byId(data.typeId);
-      showAchievement('🎁', t('festive.claimed_toast', { n: data.delivered, name: type ? Blocks.displayName(type) : '' }), 'success', { cat: 'mine', key: `festive:${id}` });
+      showAchievement('🎁', t('festive.claimed_toast', { n: data.delivered, name: type ? Blocks.displayName(type) : '' }), 'success', { cat: 'mine', ev: 'festive', key: `festive:${id}` });
       renderStats();
       if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
       Save.save();
@@ -3201,7 +3206,7 @@ async function _claimFestive(id, attempt = 0) {
       return;
     }
     // Vérification anti-bot, arrêt d'urgence, bloc pas encore validé : le bloc festif reviendra plus tard
-    showAchievement('🎄', t('festive.claim_later'), 'warning', { cat: 'mine' });
+    showAchievement('🎄', t('festive.claim_later'), 'warning', { cat: 'mine', ev: 'festive_block' });
   } catch (_) { /* hors ligne : le bloc festif en attente reviendra */ }
   finally { if (!retry && _festiveClaiming === id) _festiveClaiming = null; }
 }
@@ -3275,7 +3280,7 @@ if (typeof DigVillage !== 'undefined') {
   DigVillage.init({
     api: _apiFetch, pay: _villagePay,
     wallet: () => ({ coins: GameState.coins, gems: GameState.gems, fragments: GameState.relicFragments }),
-    toast: (icon, text, type) => showAchievement(icon, text, type),
+    toast: (icon, text, type, ev) => showAchievement(icon, text, type, ev ? { ev } : undefined),
     back: () => _viewBack('village'),
   });
 }
@@ -3287,7 +3292,7 @@ function _celebrateWeeklyTrophy(tr) {
   const lang = I18n.getCurrent();
   const name = _badgeText(tr.names) || t('collection.reward_title');
   const series = (Collection.SERIES || []).find(s => s.id === tr.seriesId);
-  showAchievement('🏆', t('collection.trophy_toast', { name }), 'success', { cat: 'mine' });   // historique des notifications (#26)
+  showAchievement('🏆', t('collection.trophy_toast', { name }), 'success', { cat: 'mine', ev: 'trophy' });   // historique des notifications (#26)
   const show = () => {
     const modal = document.getElementById('find-modal');
     if (modal && !modal.hidden) { setTimeout(show, 1500); return; }   // une autre fiche est ouverte : après
@@ -4470,12 +4475,12 @@ async function _pushSave(retry) {
     // Œuf fossilisé (#135) : trouvé par le serveur sur les blocs validés → annonce + inventaire à jour
     if (res.data.creatureFind && typeof DigCreatures !== 'undefined') {
       const cf = res.data.creatureFind;   // #163 : premier œuf (source starter) → message dédié
-      showAchievement(cf.holiday ? '🎄' : '🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : cf.holiday ? DigCreatures.tr('found_toast_xmas') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', key: `creature-find:${cf.uuid}` });
+      showAchievement(cf.holiday ? '🎄' : '🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : cf.holiday ? DigCreatures.tr('found_toast_xmas') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', ev: 'egg', key: `creature-find:${cf.uuid}` });
       _creatureDiscoveries();
       setNavBadge('collection');
     }
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
-    if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', key: `festive-spawn:${res.data.festiveSpawn.id}` });
+    if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', ev: 'festive_block' });
     // Collection à chance croissante (#39) : objet tiré par le serveur, ajouté et annoncé comme un drop
     if (Array.isArray(res.data.collectionFinds) && res.data.collectionFinds.length) {
       Collection.addServerFinds(res.data.collectionFinds).forEach((f, i) => setTimeout(() => handleFindDrop(f), i * 600));
@@ -7742,7 +7747,7 @@ async function _useBomb(body) {
     const mat = DigBombs.matName(Blocks.idOf(cur.type));
     if (d.sandbox) {
       elBlock.classList.remove('anim-hit'); void elBlock.offsetWidth; elBlock.classList.add('anim-hit');
-      showAchievement('💣', DigBombs.tr('used_test', { m: mat }), undefined, { cat: 'mine' });
+      showAchievement('💣', DigBombs.tr('used_test', { m: mat }), undefined, { cat: 'mine', ev: 'bomb' });
       return r;
     }
     if (Blocks.current === cur && d.use && d.use.seq === cur.seq) {
@@ -7774,7 +7779,7 @@ function _bombDestroy(message) {
   spawnParticles(type.accent);
   screenFlash(type.accent);
   spawnFloatText('💥', 'chest', rect.left + rect.width / 2, rect.top + rect.height / 2 - 40);
-  showAchievement('💣', message, 'success', { cat: 'mine' });
+  showAchievement('💣', message, 'success', { cat: 'mine', ev: 'bomb' });   // à l'écran seulement (#189)
   renderStats();
   blockAnimating = true;
   elBlock.classList.remove('anim-hit', 'crack-1', 'crack-2', 'crack-3', 'hp-critical');
@@ -7832,7 +7837,7 @@ async function _useKey() {
     const r = await DigKeys.use(key, cur, _tabId);
     if (!r.ok) {
       if (r.status === 409 && r.data?.notController) _lockPlay(r.data.adminReset ? 'reset' : 'device');
-      else showAchievement('🗝️', DigKeys.errorText(r), 'warning', { cat: 'mine' });
+      else showAchievement('🗝️', DigKeys.errorText(r), 'warning', { cat: 'mine', ev: 'key' });
       return;
     }
     if (Blocks.current !== cur) return;
@@ -7915,7 +7920,7 @@ function _renderRuneShop(container) {
   DigRunes.access(_apiFetch).then(ok => {
     if (!ok || !host.isConnected) return;
     DigRunes.render(container.querySelector('#shop-runes'), { api: _apiFetch, buyer: _buyRune, activator: _activateRune, coins: () => GameState.coinsCents,
-      notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
+      notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine', ev: 'rune' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
   });
 }
 
@@ -8124,19 +8129,20 @@ function _fillShopGrid(gridId, items) {
  * Affiché dans la zone d'événements (DigToasts : 5 s, 2 au plus, regroupés ×N) et non plus comme
  * un texte flottant de 2,4 s perdu sous les « −19 ».
  * @param {string} [type]  info | success | warning | error (déduit de l'icône sinon)
- * @param {{ cat?: 'mine', key?: string }} [opts]  cat 'mine' : événement de la partie (filtre Minage) ;
+ * @param {{ cat?: 'mine', ev?: string, key?: string }} [opts]  cat 'mine' : événement de la partie (filtre Minage) ;
+ *        ev : type d'événement (#189) — absent de NotifLog.REMARKABLE : message à l'écran, rien dans l'historique ;
  *        key : identifiant d'un événement unique — déjà noté (F5, autre onglet) → ni note ni message
  */
 function showAchievement(icon, text, type, opts) {
-  const noted = NotifLog.add({ icon, text, type, cat: opts?.cat, key: opts?.key });
-  if (!noted && opts?.key) return;
-  _onNotifLogged();
+  const noted = NotifLog.add({ icon, text, type, cat: opts?.cat, ev: opts?.ev, key: opts?.key });
+  if (!noted && opts?.key && NotifLog.accepts(opts)) return;
+  if (noted) _onNotifLogged();
   DigToasts.show({ icon, text, type: type || NotifLog.typeForIcon(icon) });
 }
 
 /** Note un événement de minage dans le Journal sans message à l'écran (fenêtre déjà affichée : coffre, découverte). */
-function _logMineEvent(icon, text, type = 'success', key) {
-  if (NotifLog.add({ icon, text, type, cat: 'mine', key })) _onNotifLogged();
+function _logMineEvent(icon, text, type, ev, key) {
+  if (NotifLog.add({ icon, text, type, cat: 'mine', ev, key })) _onNotifLogged();
 }
 
 /** Historique ouvert (Paramètres ou Journal) relu ; pastille du bouton Journal. */
@@ -8149,7 +8155,7 @@ function _onNotifLogged() {
 function handleQuestsCompleted(completed) {
   if (completed.length === 0) return;
   completed.forEach((q, i) => {
-    setTimeout(() => showAchievement('🎯', t('notif.quest_done', { name: t(q.name) }), undefined, { cat: 'mine' }), i * 500);
+    setTimeout(() => showAchievement('🎯', t('notif.quest_done', { name: t(q.name) }), undefined, { cat: 'mine', ev: 'quest' }), i * 500);
   });
   renderStats();
   if (isViewActive('daily')) renderQuests();   // #155 : objectifs dans Quotidien (récompense déjà versée, aucune pastille)
@@ -8157,8 +8163,8 @@ function handleQuestsCompleted(completed) {
 
 function handleFindDrop(find) {
   // #120 : fenêtre de découverte (comme les souvenirs d'événement) + ligne du Journal ; repli toast sans fenêtre
-  if (_queueCollectionDiscovery(find)) _logMineEvent('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', `find:${find.id}`);
-  else showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', { cat: 'mine' });
+  if (_queueCollectionDiscovery(find)) _logMineEvent('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', 'find', `find:${find.id}`);
+  else showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', { cat: 'mine', ev: 'find' });
   // #39-N : objet d'une série rangée aux archives (origines…) → archives dépliées pour le retrouver
   const known = find && Collection.getById(find.id);
   const sid = known ? (known.seriesId || 'origines') : null;
@@ -8342,8 +8348,8 @@ function showChestPopup(chestType, reward, { test = false } = {}) {
   rewardEl.textContent = test ? `${Chests.rewardLabel(reward)} — ${DigKeys.tr('test_result')}` : Chests.rewardLabel(reward);
 
   modal.hidden = false;
-  // Journal (#106) : le contenu du coffre reste consultable après la fermeture de la fenêtre
-  if (!test) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }));
+  // Journal (#106) : contenu consultable après la fermeture de la fenêtre, seulement s'il est rare (#189)
+  if (!test && Chests.isRemarkable(reward)) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), 'success', 'chest_rare');
 
   collectBtn.onclick = () => {
     modal.hidden = true;
@@ -8442,7 +8448,7 @@ function renderCharges() {
   refillBtn.textContent = t(blunt ? 'pickaxe.btn_refill_blunt' : 'pickaxe.btn_refill');
   // Fin de panne : bonus de la pioche de retour (une seule annonce)
   if (_pickWasBlunt && !blunt) {
-    if (Date.now() - _pickBluntSince >= PICK_RESUMED_TOAST_MIN_MS) showAchievement('⛏', t('pickaxe.resumed_toast'), 'success', { cat: 'mine' });
+    if (Date.now() - _pickBluntSince >= PICK_RESUMED_TOAST_MIN_MS) showAchievement('⛏', t('pickaxe.resumed_toast'), 'success', { cat: 'mine', ev: 'pickaxe' });
     renderStats();
   }
   if (blunt && !_pickWasBlunt) _pickBluntSince = Date.now();
@@ -8579,7 +8585,7 @@ function _buyPickaxeRefill(pct, shownCost) {
   }
   const o = PickaxeCharges.buyRefill(pct, now, maxCost);
   if (!o) { renderShop(); return; }
-  showAchievement('⚡', t('pickaxe.bought_refill', { add: _fmtN(o.add) }), 'success');
+  showAchievement('⚡', t('pickaxe.bought_refill', { add: _fmtN(o.add) }), 'success', { ev: 'pickaxe' });
   Save.save();
   renderShop(); renderStats(); renderCharges();
 }
@@ -8713,7 +8719,7 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     _souvenirCoinFloat(sc, cx, cy);   // ✨ unique : part des souvenirs, réserve ou pièce créditée (#81, 05/12)
     if (type.isGem) {
       spawnFloatText(t('notif.gem_float'), 'gem', cx, cy - 55);
-      showAchievement('💎', t('notif.gem_log', { name: Blocks.displayName(type) }), 'success', { cat: 'mine' });   // #106
+      showAchievement('💎', t('notif.gem_log', { name: Blocks.displayName(type) }), 'success', { cat: 'mine', ev: 'gem' });   // #106
     }
     handleQuestsCompleted(Quests.checkAll());
     updateDailyBadge();
@@ -8803,7 +8809,7 @@ function onBlockHit(cx, cy, ev) {
     if (nowP - _pickEmptiedToastAt >= PICK_EMPTIED_TOAST_COOLDOWN_MS) {
       _pickEmptiedToastAt = nowP;
       const need = PickaxeCharges.resumeAt(), time = _fmtWait(PickaxeCharges.msUntilResume());
-      showAchievement('🪫', need <= 1 ? t('pickaxe.emptied_toast_next', { time }) : t('pickaxe.emptied_toast', { n: need, time }), 'warning', { cat: 'mine' });
+      showAchievement('🪫', need <= 1 ? t('pickaxe.emptied_toast_next', { time }) : t('pickaxe.emptied_toast', { n: need, time }), 'warning', { cat: 'mine', ev: 'pickaxe' });
     }
   }
   renderCharges();

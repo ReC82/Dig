@@ -99,6 +99,13 @@ const Chests = {
     return result;
   },
 
+  /**
+   * Contenus notés au Journal (#189), liste explicite des types des tables (mine #37 et boutique #20/#147) : fragments
+   * de relique, objet de collection, bombe, rune. Jamais les pièces (même un gros lot) ni les boosts de quelques minutes.
+   */
+  REMARKABLE_TYPES: ['relics', 'collection', 'bomb', 'rune'],
+  isRemarkable(reward) { return !!reward && this.REMARKABLE_TYPES.includes(reward.type); },
+
   // ── Libellé ───────────────────────────────────────────────────────────────
 
   /** Retourne le texte affiché dans la popup de coffre. */

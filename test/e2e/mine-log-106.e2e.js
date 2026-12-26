@@ -15,14 +15,16 @@ const { chromium } = require('playwright-core');
 const fs = require('fs');
 const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3106';
 if (/:3000\b|lodygames|lodylands/.test(BASE)) throw new Error('Parcours réservé à un serveur de test.');
-const exe = fs.readdirSync(process.env.HOME + '/.cache/ms-playwright').filter(d => d.startsWith('chromium-')).sort().pop();
+const exe = fs.readdirSync(process.env.HOME + '/.cache/ms-playwright').filter(d => d.startsWith('chromium')).sort().pop();
+const EXE = ['chrome-linux64/chrome', 'chrome-linux/headless_shell', 'chrome-headless-shell-linux64/chrome-headless-shell']
+  .map(p => `${process.env.HOME}/.cache/ms-playwright/${exe}/${p}`).find(p => fs.existsSync(p));
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
 const results = [];
 const check = (tag, name, cond, extra = '') => { results.push(`${cond ? 'OK  ' : 'FAIL'} [${tag}] ${name}${extra ? ' — ' + extra : ''}`); };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: `${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux64/chrome` });
+  const browser = await chromium.launch({ executablePath: EXE });
   const ONLY = process.env.DIG_E2E_ONLY ? process.env.DIG_E2E_ONLY.split(',') : null;   // ex. mob,m320
   for (const [w, h, tag] of [[1280, 900, 'pc'], [390, 844, 'mob'], [320, 640, 'm320']].filter(v => !ONLY || ONLY.includes(v[2]))) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: tag !== 'pc', isMobile: tag !== 'pc' });
@@ -119,23 +121,24 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
     check(tag, 'B pastille éteinte après lecture', !(await page.isVisible('#btn-minelog .minelog-dot')));
 
     // C. F5 : conservé, sans doublon ; découverte serveur représentée deux fois → une ligne
-    await page.evaluate(() => { _logMineEvent('🎁', 'Objet d\'événement trouvé : Boule test', 'success', 'disc:999001'); });
+    await page.evaluate(() => { _logMineEvent('🎁', 'Objet d\'événement trouvé : Boule test', 'success', 'souvenir', 'disc:999001'); });
     const n1 = await page.evaluate(() => NotifLog.list().length);
+    await pause(600);   // retour d'historique du volet fermé (#196)
     await page.reload();
     await page.waitForSelector('#block-name:not(:empty)');
-    await page.evaluate(() => { _logMineEvent('🎁', 'Objet d\'événement trouvé : Boule test', 'success', 'disc:999001'); });
+    await page.evaluate(() => { _logMineEvent('🎁', 'Objet d\'événement trouvé : Boule test', 'success', 'souvenir', 'disc:999001'); });
     const n2 = await page.evaluate(() => NotifLog.list().length);
     check(tag, 'C F5 : journal conservé, découverte non dupliquée', n1 === n2 && n1 > 0, `${n1} → ${n2}`);
 
     // D. 205 événements → 200
-    await page.evaluate(() => { for (let i = 1; i <= 205; i++) NotifLog.add({ icon: '🔍', text: `Trouvaille ${i}`, cat: 'mine' }); });
+    await page.evaluate(() => { for (let i = 1; i <= 205; i++) NotifLog.add({ icon: '🔍', text: `Trouvaille ${i}`, cat: 'mine', ev: 'find' }); });
     const l = await page.evaluate(() => NotifLog.list().map(e => e.text));
     check(tag, 'D 200 lignes au plus, la plus ancienne évincée', l.length === 200 && l[0] === 'Trouvaille 205' && !l.includes('Trouvaille 5') && l.includes('Trouvaille 6'), `${l.length}`);
     await page.click('#btn-minelog');
     page.once('dialog', d => d.accept());
     await page.click('#btn-minelog-clear');
     await pause(200);
-    check(tag, 'D Effacer → message explicite', /Aucun événement de minage/.test(await page.textContent('#minelog-body')));
+    check(tag, 'D Effacer → message explicite', /Aucun événement remarquable/.test(await page.textContent('#minelog-body')));
     await page.click('[data-notif-filter="all"]');
     check(tag, 'D filtre « Tout »', (await page.getAttribute('[data-notif-filter="all"]', 'aria-pressed')) === 'true');
     await page.click('#btn-minelog-close');
