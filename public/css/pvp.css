@@ -1,17 +1,9 @@
 /* Duels PvP (#126) — bouton d'entrée, fenêtre, arène. Invisible tant que le serveur n'ouvre pas le PvP. */
-#btn-pvp {
-  position: absolute; top: -6px; left: 4px; z-index: 2;
-  display: inline-flex; align-items: center; gap: 4px;
-  min-width: 40px; min-height: 36px; padding: 4px 9px; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-  font: inherit; font-size: 0.75rem; font-weight: 700; touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
+/* Forme et taille communes aux raccourcis de l'écran de minage : style.css, .mine-btn (#195) */
+#btn-pvp { position: absolute; top: 0; left: 0; z-index: 2; }
 #btn-pvp[hidden] { display: none; }
-#btn-pvp:hover, #btn-pvp:focus-visible { color: var(--text); border-color: var(--gold); }
-#btn-pvp .pvp-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
+#btn-pvp .pvp-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
 #btn-pvp .pvp-dot[hidden] { display: none; }
-@media (max-width: 400px) { #btn-pvp .pvp-entry-label { display: none; } }
 
 .pvp-modal {
   position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center;

@@ -1976,6 +1976,13 @@
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
   },
+  "blk.bonus": {
+   "text": "Bonus",
+   "src": "eeb9866a47e7",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.539Z"
+  },
   "blk.boost_off": {
    "text": "Boost temporaneo: nessuno",
    "src": "422d02e6ffdc",
@@ -2175,6 +2182,13 @@
    "by": "claude-opus-5-6 (session #174, relu)",
    "at": "2026-12-26T05:41:35.340Z"
   },
+  "blk.open_bonus": {
+   "text": "Mostra bonus del blocco",
+   "src": "4be4983f54ac",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.538Z"
+  },
   "blk.open_coins": {
    "text": "Vedi il calcolo delle monete",
    "src": "ff0481739fc3",
@@ -2209,6 +2223,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.reward": {
+   "text": "Ricompensa",
+   "src": "fdbe698f0c50",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.539Z"
   },
   "blk.souvenirs": {
    "text": "Souvenir",
@@ -7813,6 +7834,13 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
+  "pickaxe.refill_aria": {
+   "text": "Ricarica il piccone",
+   "src": "335bb9d6db6b",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.538Z"
+  },
   "pickaxe.refill_desc": {
    "text": "+{add} colpi per {cost} monete",
    "src": "6bb496b0649a",
@@ -10475,6 +10503,20 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.bonus_explain": {
+   "text": "Guarda una breve pubblicità (simulata durante la beta): le tue monete valgono ×{mult} per {min} min.",
+   "src": "fd562cc53f1c",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.539Z"
+  },
+  "ui.bonus_watch": {
+   "text": "Guarda",
+   "src": "1aec7de71f2f",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.539Z"
   },
   "ui.boost_active": {
    "text": "⚡ Bonus monete ×{mult} attivo",

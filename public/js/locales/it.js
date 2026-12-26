@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1641/1641 textes. Absents → français. */
+/* Italian (preview) : 1647/1647 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -302,6 +302,7 @@ I18n.registerLocale("it", {
   "auto_title": "Auto-Dig (a parte)",
   "auto_total": "Danni al secondo",
   "blunt": "Piccone spuntato: colpo reale",
+  "bonus": "Bonus",
   "boost_off": "Boost temporaneo: nessuno",
   "c_base": "Monete del blocco (senza bonus)",
   "c_base_help": "Valore del blocco a questa profondità, prima dei tuoi bonus.",
@@ -333,11 +334,13 @@ I18n.registerLocale("it", {
   "none": "Nessun blocco per ora.",
   "off_block": "Per un altro blocco",
   "off_time": "Non in questo momento",
+  "open_bonus": "Mostra bonus del blocco",
   "open_coins": "Vedi il calcolo delle monete",
   "open_dmg": "Vedi il calcolo dei danni",
   "other_src": "Altri",
   "per_block": "/ blocco",
   "per_hit": "/ colpo",
+  "reward": "Ricompensa",
   "souvenirs": "Souvenir",
   "tab_coins": "Monete",
   "tab_dmg": "Piccone",
@@ -1299,6 +1302,7 @@ I18n.registerLocale("it", {
   "maxed": "Livello massimo",
   "not_enough_coins": "{cost} 🪙 (non bastano)",
   "not_enough_gems": "{price} 💎 (non bastano)",
+  "refill_aria": "Ricarica il piccone",
   "refill_desc": "+{add} colpi per {cost} monete",
   "refill_fill_desc": "+{add} colpi per {cost} monete: riserva piena ({cap})",
   "refill_fill_name": "Completa la riserva",
@@ -1782,6 +1786,8 @@ I18n.registerLocale("it", {
   "admin_reset_title": "Progressi azzerati dal team",
   "block_aria": "Scava il blocco (Invio o Spazio)",
   "block_reward": "Ricompensa: 💰 {amount}",
+  "bonus_explain": "Guarda una breve pubblicità (simulata durante la beta): le tue monete valgono ×{mult} per {min} min.",
+  "bonus_watch": "Guarda",
   "boost_active": "⚡ Bonus monete ×{mult} attivo",
   "boost_remaining": "— ancora {min}:{sec}",
   "btn_claim": "Riscuoti la ricompensa",

@@ -75,8 +75,8 @@ visible sans défilement sur les 9 écrans et les 3 formats.
 | Écran | Constat | Critère | Lot |
 |-------|---------|---------|-----|
 | Barre du haut (tous) | À 320 px, les 5 compteurs passent sur **2 lignes** (~110 px, 17 % de la hauteur) | U9 | A |
-| Dig | À 320 px, la pastille de rareté (« COMMUN ») est **coupée / chevauchée** par le bouton du journal de minage | U2 | A |
-| Dig | Bouton du journal de minage < 44 px | U5 | A |
+| Dig | À 320 px, la pastille de rareté (« COMMUN ») est **coupée / chevauchée** par le bouton du journal de minage | U2 | A — corrigé #195 |
+| Dig | Bouton du journal de minage < 44 px | U5 | A — corrigé #195 |
 | Tous (« ? » contextuels) | Boutons d'aide de 28 px, sans zone de toucher élargie | U5 | A |
 | Boutique › Pioche | Paragraphe explicatif de la réserve (≈ 6 lignes) **ouvert par défaut** au-dessus des achats | U3 | B |
 | Paramètres | Une description de 2 à 4 lignes sous chaque option affichée par défaut ; cases à cocher < 44 px | U3, U5 | B |

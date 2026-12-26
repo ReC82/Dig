@@ -158,7 +158,7 @@ test('combinaison complète : dégâts de la trace = coup réel ; pièces de la 
   assert.strictEqual(m.coins.gainCents, ex.creditedCents - 15_400);
 });
 
-test('lignes sous le bloc : valeur réelle et gain vs base, identiques à la trace ; image et mois réels dans la fiche', () => {
+test('synthèse sous le bloc : totaux réels, identiques à la trace ; image et mois réels dans la fiche', () => {
   const c = client();
   const now = Date.now();
   richPlayer(c, now);
@@ -168,8 +168,10 @@ test('lignes sous le bloc : valeur réelle et gain vs base, identiques à la tra
   assert.match(html, new RegExp(`data-blk="dmg"[^]*<b class="blk-v">${c.H.num(m.damage.total).replace('.', '\\.')}</b>`));
   const credited = vm.runInContext(`NumFmt.coinsExact(${m.coins.example.creditedCents})`, c);
   assert.ok(html.includes(`>${credited}</b>`), 'pièces créditées affichées');
-  assert.ok(html.includes(`+${c.H.num(m.damage.gain)}`), 'gain de dégâts vs niveau de pioche');
-  assert.ok(html.includes('⚡') && html.includes('🎁') && html.includes('✨'), 'boosts actifs signalés');
+  // #195 : le gain n'est plus affiché à côté du total (infobulle et fiche) ; un repère unique signale un bonus actif
+  assert.ok(html.includes(`(+${c.H.num(m.damage.gain)})`), 'gain de dégâts dans l\'infobulle');
+  assert.doesNotMatch(html.replace(/title="[^"]*"/g, ''), /\+|⚡|🎁|✨/, 'ni gain ni accumulation d\'emojis à l\'écran');
+  assert.match(html, /^<div class="blk-lines" data-fx="1">/);
   const sheet = c.H.blockHtml(m);
   assert.ok(sheet.includes(`src="/api/collections/images/${'b'.repeat(64)}.png"`), 'image publiée du souvenir');
   assert.ok(sheet.includes('Étoile du sapin') && /décembre 2026/.test(sheet), 'nom exact et mois');

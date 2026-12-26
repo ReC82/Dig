@@ -117,7 +117,7 @@ const admin = (method, path, body) => fetch(`${BASE}${path}`, { method, headers:
     // 6. Potions fermées à ce compte (état public du 26/12) : ni bouton, ni palier, activation refusée
     await admin('PUT', '/api/admin/previews/rage_potions', { mode: 'off' });
     await page.evaluate(() => DigRage.load());
-    await page.click('#rage-bar .rage-info');
+    await page.click('#rage-bar .rage-gauge-btn');
     const pub = await page.evaluate(async () => ({ btn: document.querySelectorAll('#rage-bar .rage-pbtn').length, bar: !document.getElementById('rage-bar').hidden, txt: document.getElementById('rage-bar').textContent,
       act: (await fetch('/api/rage/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'potion', item: 'rage_2', requestId: 'e2e166potion' }) })).status }));
     check(tag, 'sans accès aux potions : jauge seule, aucune mention', pub.bar && pub.btn === 0 && !/otion/.test(pub.txt) && pub.act === 404, JSON.stringify(pub).slice(0, 200));
