@@ -2980,6 +2980,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
       exploration: _exploreState(c, userId, nowMs) })),
     badge: previews.playerMode(KEY, userId),   // #139 : pastille BÊTA / TEST
     caves: (() => { try { return require('./wildCave').summary(userId); } catch (_) { return null; } })(),   // #184 : null = grottes fermées pour ce compte
+    adventures: (() => { try { return require('./adventures').summary(userId); } catch (_) { return null; } })(),   // #188 : null = aventures fermées pour ce compte
     exploreItems: crs.length ? _exploreItems({ natural: crs.some(c => c.test) }) : null,
     history,
     // #163 — premier œuf (progression publique, garantie) et bestiaire

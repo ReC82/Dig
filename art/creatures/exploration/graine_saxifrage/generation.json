@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T18:58:39.912Z",
+  "material": "graine_saxifrage",
+  "candidate": "graine_saxifrage-20261226-185809-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One rare magical saxifrage seed, premium stylized 3D low-poly game resource icon. A single plump heart-shaped seed with a smooth dusty rose shell and fine cracks, one tiny grey-green rosette sprout on top; it must read as a seed. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: dusty rose shell, soft pink glow, grey-green sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "b0d68730869421defecf624b6b7f400e2c6a3d515725a11471366b5dd587560c",
+  "usage": {
+    "input_tokens": 1299,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 275
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3055
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30223,
+  "raw_sha256": "e05cf2c087a413d05d6913e4f4b7b56b49db4232745ef31f20e9d7d51c3dbc23",
+  "prompt": "One rare magical saxifrage seed, premium stylized 3D low-poly game resource icon. A single plump heart-shaped seed with a smooth dusty rose shell and fine cracks, one tiny grey-green rosette sprout on top; it must read as a seed. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: dusty rose shell, soft pink glow, grey-green sprout. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "graine_saxifrage-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5912408828735352,
+        "partialRatio": 0.40875911712646484,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 153,
+          "top": 96,
+          "right": 883,
+          "bottom": 924,
+          "width": 731,
+          "height": 829
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1650390625,
+      "top": 0.1201171875,
+      "right": 0.1650390625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        157,
+        98,
+        90
+      ],
+      "highlightRatio": 0.345,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.56,
+        "bloc pierre (#374151)": 2.13,
+        "page (#111827)": 3.66
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1080161,
+        "sha256": "bc267539ecea84583395135ba76165e7e1c2c20143997b2e211dfb842d4a8167"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 12554,
+        "sha256": "64646bbd728e867d39531f209e64cf2a8f9a67cc3c4ffed893fbc88acc4eaa75"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 4994,
+        "sha256": "33bb3d448b073a713c6567a6d4446229a175a58d3c7aad7d632ce4bfdc2549ab"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

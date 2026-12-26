@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "ticket": "158, 170, 171",
+  "ticket": "158, 170, 171, 188",
   "materials": {
     "bois": {
       "subject": "A small bundle of three freshly cut wooden logs, firewood gathered at the edge of a forest",
@@ -81,6 +81,71 @@
       "subject": "One small wooden bucket full of clear water",
       "details": "A single sturdy round wooden bucket with two iron hoops and a curved rope handle, filled to the brim with clear bright blue water with one tiny splash; clearly water in a bucket, not a stone or gem.",
       "palette": "Palette: warm oak brown staves, dark iron hoops, bright clear aqua water, beige rope."
+    },
+    "saxifrage": {
+      "subject": "A small tuft of saxifrage flowers",
+      "details": "One compact cushion of thick rosette leaves with four star-shaped five-petal pink flowers on short stems, no rock. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: rose pink petals with pale centers, grey-green succulent leaves."
+    },
+    "graine_saxifrage": {
+      "subject": "One rare magical saxifrage seed",
+      "details": "A single plump heart-shaped seed with a smooth dusty rose shell and fine cracks, one tiny grey-green rosette sprout on top; it must read as a seed. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: dusty rose shell, soft pink glow, grey-green sprout."
+    },
+    "plume": {
+      "subject": "Two large wild bird feathers",
+      "details": "Two crossed elegant feathers with clearly visible quill and chunky faceted barbs, one bigger than the other, no bird. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: pale sky blue and cream barbs, warm brown tips, ivory quills."
+    },
+    "algues": {
+      "subject": "A small bundle of glowing marsh algae",
+      "details": "A few wavy ribbon-like algae fronds gathered in a clump, with small round air bladders that glow softly. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: deep emerald and teal fronds, soft lime-green glowing bladders."
+    },
+    "champignon": {
+      "subject": "A small cluster of three mist mushrooms",
+      "details": "Three chunky rounded-cap mushrooms of different sizes growing from one common base, faceted caps with pale spots, soft gills visible. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: muted lavender-blue caps, cream spots and stems, a touch of moss green."
+    },
+    "graine_champignon": {
+      "subject": "One rare magical mushroom spore pod",
+      "details": "A single round papery spore pod, slightly open at the top like a tiny puffball, with a few big soft glowing lavender spores floating just above; it must read as something to plant. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: cream and beige pod, lavender glowing spores."
+    },
+    "luciole": {
+      "subject": "A small cork-stoppered glass vial of glowing firefly dust",
+      "details": "One rounded little glass vial with a cork, filled with warm glowing golden-green dust and three bright sparkles inside, no label. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm golden yellow and soft lime glow, clear glass, brown cork."
+    },
+    "pomme": {
+      "subject": "One wild apple",
+      "details": "A single plump slightly irregular apple with chunky facets, a short woody stem and one green leaf. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: ripe orange-red skin with golden yellow patches, fresh green leaf."
+    },
+    "graine_pommier": {
+      "subject": "One rare magical apple tree pip",
+      "details": "A single large glossy teardrop apple pip with a tiny two-leaf green sprout at the tip and a faint warm glow; it must read as a seed. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: deep mahogany brown pip, warm red-orange glow, fresh green sprout."
+    },
+    "racine_doree": {
+      "subject": "One golden root",
+      "details": "A single thick twisted edible root, like a ginseng or parsnip, with two forked ends, chunky facets and a few small green leaves on top; not metallic, clearly a plant. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm honey-golden root skin, amber creases, fresh green leaves."
+    },
+    "graine_racine_doree": {
+      "subject": "One rare magical golden root seed",
+      "details": "A single spiral-ribbed oval seed with one small golden rootlet curling out at the bottom and a tiny green sprout on top; it must read as a seed. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: ochre brown shell, honey-golden rootlet, bright green sprout."
+    },
+    "airelle": {
+      "subject": "A small sprig of frosted lingonberries",
+      "details": "Five round bright red berries on a short sprig with small thick dark green oval leaves, a light dusting of white frost on the upper faces. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: bright scarlet berries, dark evergreen leaves, soft white frost."
+    },
+    "graine_airelle": {
+      "subject": "One rare magical frost berry seed",
+      "details": "A single round ruby-red seed with a pale frosty cap and one tiny dark green two-leaf sprout, a faint cool glow; it must read as a seed, not a gem. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: deep ruby shell, pale icy white cap, dark green sprout."
     }
   }
 }

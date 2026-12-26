@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T19:02:17.591Z",
+  "material": "pomme",
+  "candidate": "pomme-20261226-190146-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One wild apple, premium stylized 3D low-poly game resource icon. A single plump slightly irregular apple with chunky facets, a short woody stem and one green leaf. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: ripe orange-red skin with golden yellow patches, fresh green leaf. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "f13458ad24e65c27e5b608d06a30050158ada2e17acf7df85e2c96905dfc4f1d",
+  "usage": {
+    "input_tokens": 1280,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 256
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3036
+  },
+  "cost_usd": 0.0818,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 31360,
+  "raw_sha256": "6fc81f2d92fbe3a9ca15e5c732bfe3793c733ff1496bbd6631b0c10ba91add7a",
+  "prompt": "One wild apple, premium stylized 3D low-poly game resource icon. A single plump slightly irregular apple with chunky facets, a short woody stem and one green leaf. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: ripe orange-red skin with golden yellow patches, fresh green leaf. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "pomme-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5280723571777344,
+        "partialRatio": 0.4719276428222656,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 130,
+          "top": 84,
+          "right": 930,
+          "bottom": 937,
+          "width": 801,
+          "height": 854
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1435546875,
+      "top": 0.1201171875,
+      "right": 0.1435546875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        168,
+        79,
+        44
+      ],
+      "highlightRatio": 0.275,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.38,
+        "bloc pierre (#374151)": 1.88,
+        "page (#111827)": 3.23
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1168214,
+        "sha256": "3b454e164f0b4ed5f69afe2cf00c8d5fcb2a5d2d4ed56f9166b76d51d8ca1755"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 13490,
+        "sha256": "b74c42159c573687b4c9ca54724b5c7d528c4605c54c806664958b7eb5a67b09"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5184,
+        "sha256": "e204cb4ef78884d4b113ab15f5f8bbe9bfc6e59a84e5cf3b0e5000efd2fd2014"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

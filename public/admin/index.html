@@ -4317,6 +4317,19 @@
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="cre-audit"></tbody></table></div></details>
       </div>
     </div>
+    <div class="overview-card" id="adva-card" data-sub="adventures">
+      <!-- #188 : aventures de découverte — essai gratuit isolé ; ouverture réelle verrouillée -->
+      <h4 style="margin-top:10px">🧭 Aventures de découverte — essai gratuit isolé</h4>
+      <p id="adva-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une aventure réserve un lieu inconnu du compte au départ et le découvre au retour. Une expédition récolte dans un lieu connu. Tout est figé au départ : un réglage ne change que les sorties suivantes. Fermer un lieu suspend ses expéditions et sa découverte, sans retirer les découvertes déjà faites. « Faire rentrer » termine les sorties d'essai d'un compte. Recommencer à zéro : 🧪 Avant-premières → <code>adventures</code> → Réinitialiser. Les expéditions réelles (#158, Niviko) se règlent ailleurs et ne changent pas.</p></div></details>
+      <div id="adva-rules" style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Ouvert</th><th>Lieu</th><th>Connu au départ</th><th>Découvert par</th><th>Ce qu'on y trouve (selon le régime)</th></tr></thead><tbody id="adva-places"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="adva-save">Enregistrer les aventures</button>
+      <p id="adva-msg" class="hidden"></p>
+      <h4>Derniers joueurs</h4>
+      <div id="adva-accounts"></div>
+      <details class="mb-fold"><summary>Dernières sorties</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ (UTC)</th><th>Joueur</th><th>Sortie</th><th>Lieu</th><th>État</th></tr></thead><tbody id="adva-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="wca-card" data-sub="caves">
       <!-- #184 : grottes sauvages — essai gratuit isolé ; ouverture réelle verrouillée -->
       <h4 style="margin-top:10px">🕳️ Grottes sauvages — essai gratuit isolé</h4>
@@ -4971,6 +4984,7 @@
 <script src="lithomancy-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="wild-cave-admin.js"></script>
+<script src="adventures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>
 </html>

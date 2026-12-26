@@ -121,13 +121,13 @@ function dietView(sp) {
   return d ? { id: d.id, detail: d.detail, icon: d.icon, names: d.names } : null;
 }
 
-/** Entrées d'un lieu compatibles avec un régime : { finds: […], seeds: […] }. */
+/** Entrées d'un lieu compatibles avec un régime : { finds: […], seeds: […] }. `cfg.catalog` (Map) : ressources d'un autre module (#188). */
 function compatible(cfg, zoneId, key) {
   const d = diet(key);
   const out = { finds: [], seeds: [] };
   if (!d) return out;
   for (const e of cfg.tables?.[zoneId] ?? []) {
-    const r = BY_ID.get(e.item);
+    const r = cfg.catalog?.get(e.item) ?? BY_ID.get(e.item);
     if (!r || !d.eats.includes(r.food)) continue;
     const x = { item: r.id, min: e.min, max: e.max, rarity: e.rarity ?? r.rarity };
     if (r.food === 'seed') out.seeds.push(x);

@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-26-essai-aventures",
+  "ticket": 188,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🧭",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/zones/v1/inconnu-320.webp",
+  "titles": {
+    "fr": "Essaie les aventures : huit lieux à découvrir",
+    "en": "Try adventures: eight places to discover",
+    "nl": "Probeer avonturen: acht plekken om te ontdekken",
+    "es": "Prueba las aventuras: ocho lugares por descubrir"
+  },
+  "summaries": {
+    "fr": "Collection → Diglings : envoie une copie de ton Digling à l'aventure, il revient deux heures plus tard avec un nouveau lieu où partir en expédition. Pas encore de Digling ? On t'en confie un. Essai marqué TEST : rien n'est dépensé ni gagné dans ta partie.",
+    "en": "Collection → Diglings: send a copy of your Digling on an adventure and it returns two hours later with a new place for expeditions. No Digling yet? We'll lend you one. It's a trial marked TEST: nothing is spent or earned in your game.",
+    "nl": "Collectie → Diglings: stuur een kopie van je Digling op avontuur en na twee uur komt hij terug met een nieuwe plek voor expedities. Nog geen Digling? Je krijgt er een te leen. Het is een proef met het label TEST: in je spel wordt niets verbruikt of verdiend.",
+    "es": "Colección → Diglings: envía una copia de tu Digling de aventura y volverá dos horas después con un nuevo lugar para tus expediciones. ¿Aún no tienes Digling? Te prestamos uno. Es una prueba marcada PRUEBA: en tu partida no se gasta ni se gana nada."
+  }
+}
