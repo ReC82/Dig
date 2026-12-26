@@ -55,6 +55,7 @@ devient `e77036d4…`.
   en 14 min 46 s, sur `7bad1c7`.
 - **GitHub Actions, branche `7bad1c7`** : success, https://github.com/ReC82/Dig/actions/runs/52023232876. Le premier passage
   (`ce4cb1c`) était rouge : mon nouveau test créait son dossier temporaire sans l'outil prévu (#128). Corrigé.
+- **GitHub Actions, `develop` `ff89f1a`** (code livré) : success, https://github.com/ReC82/Dig/actions/runs/52024927801.
 - **Installateur de #101** : code préparé 78/78 contrôles ; banc complet hors ligne 50/50 ; job CI avec vrais comptes distincts vert.
 - **`digorch status` avec le code préparé**, sur une copie de l'état réel : section « POUR VOUS » affichée.
 - **Version du jeu servie** : `d3f9e6e`, inchangée.
@@ -85,3 +86,8 @@ Aucune décision utilisateur nécessaire.
 ## 9. Reste à réaliser
 
 Lancement de l'installateur unique par l'opérateur, déjà suivi dans #101.
+
+## Nettoyage (#138)
+
+Dossier de session `/tmp/dig-session-197-…` (17 Mo) et worktree du ticket supprimés ; branche `feature/197-titres-status`
+conservée. 0 échec à la simulation ; résultat final dans le commentaire du ticket.
