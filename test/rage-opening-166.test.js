@@ -79,7 +79,7 @@ test('compte inscrit ordinaire : Rage naturelle complète ; ni potion, ni palier
 test('client : textes dans les 4 langues, potions masquées sans accès ; changelog et Bientôt', () => {
   const src = fs.readFileSync(path.join(ROOT, 'public/js/rage.js'), 'utf8');
   for (const k of ['ranked', 'ranked_potion', 'unranked', 'info', 'info_potions']) assert.strictEqual(src.match(new RegExp(`\\b${k}: '`, 'g')).length, 4, k);
-  assert.match(src, /if \(potionsOpen\) row\.append\(pb\)/);
+  assert.match(src, /if \(potionsOpen\) \{\s*const pb = btn\('potions'/);   // comportement réel vérifié dans mine-compact-195
   const e = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/content/changelog/2026-12-26-mode-rage.json'), 'utf8'));
   assert.strictEqual(e.replacesSoon, 'mode-rage'); assert.strictEqual(e.audience, 'registered');
   assert.doesNotMatch(JSON.stringify([e.titles, e.summaries]), /potion|drank|poci/i, 'les potions ne sont pas annoncées');

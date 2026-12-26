@@ -2,8 +2,8 @@
  * rage.js — Mode Rage manuel et potions Rage I/II/III (#166, GO du propriétaire du 24/12/2026).
  *
  * Jauge sous le bloc avec son texte dedans (#195 ; frappes manuelles à pleine charge, plafonnée) ; la toucher ouvre
- * l'explication ; « Activer » quand elle est pleine ; potions dans un petit sélecteur (l'ouvrir ne consomme rien) ; pendant la Rage, MAINTENIR 3 s sur le bloc le détruit (coffres compris) avec des
- * fissures incandescentes puis un éclat. C'est le SERVEUR qui horodate le maintien, vérifie le bloc, la durée et
+ * l'explication ; « Activer » quand elle est pleine ; potions dans un petit sélecteur (l'ouvrir ne consomme rien) ;
+ * pendant la Rage, MAINTENIR 3 s sur le bloc le détruit (coffres compris) avec des fissures incandescentes puis un éclat. C'est le SERVEUR qui horodate le maintien, vérifie le bloc, la durée et
  * l'expiration ; ce module affiche et transmet. Un toucher court reste un coup normal. Relâcher, quitter le bloc,
  * changer de bloc, passer en arrière-plan ou l'expiration annulent le maintien sans rien consommer.
  */

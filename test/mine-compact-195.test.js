@@ -92,5 +92,11 @@ test('Rage : ouvrir la jauge ou les potions ne consomme rien et ne reconstruit p
     R.closePop();
     assert.ok(!find('rage-pop'));
     assert.deepStrictEqual(calls, ['GET /api/rage'], 'aucune consommation ni activation');
+    state.potions = [];   // potions réelles fermées à ce compte (#139) : jauge et explication seules
+    return R.load();
+  }).then(() => {
+    assert.ok(find('rage-gauge-btn') && !find('rage-pbtn'), 'sans accès : aucun bouton de potion');
+    find('rage-gauge-btn').on.click();
+    assert.ok(find('rage-help') && !all(host).some(n => /potion/i.test(n._t)), 'l\'explication ne parle pas des potions');
   }).finally(() => { for (const k of ['document', 'window', 'GameState', 'I18n']) delete global[k]; });
 });
