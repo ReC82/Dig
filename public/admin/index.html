@@ -4003,6 +4003,22 @@
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="vil-audit"></tbody></table></div></details>
       </div>
     </div>
+    <div class="overview-card" id="smt-card" data-sub="levels">
+      <!-- #181 : fonte de la Forge — recette privée tant que le barème n'est pas validé -->
+      <h4 style="margin-top:10px">🔥 Fonte de la Forge — lingots</h4>
+      <p id="smt-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Un seul lot à la fois par village : ingrédients débités au lancement, lingots récupérés à la main, sans limite de temps. Indépendant des améliorations de pioche. Ingrédients et durée sont figés au lancement : un réglage ne change pas un lot en cours. En pause, un lot lancé se récupère toujours. Drapeau <code>smelting</code> (🧪 Avant-premières) : privé/pilote = minerais et lingots de TEST, durée divisée par l'accélération ; public (GO + note, après validation du barème) = inventaire réel, sans accélération ; OFF = fonte fermée, lots et stocks conservés.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Produit</th><th>Ingrédients par lingot</th><th>Durée (min par lingot)</th><th>Ouverte</th></tr></thead><tbody id="smt-rows"></tbody></table></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <label>Lingots par lot (maximum)<br><input type="number" id="smt-max" min="1" max="100" style="width:6em"></label>
+        <label>Accélération de recette (×)<br><input type="number" id="smt-speed" min="1" max="3600" style="width:6em"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="smt-save">Enregistrer la fonte</button>
+      <p id="smt-msg" class="hidden"></p>
+      <h4>Comptes en recette</h4>
+      <div id="smt-accounts"></div>
+      <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Portée</th><th>Joueur</th><th>Lot</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="smt-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="crp-card" data-sub="crops">
       <!-- #171 : cultures du village — recette seulement -->
       <h4 style="margin-top:10px">🌱 Cultures et puits — recette isolée</h4>
@@ -4892,6 +4908,7 @@
 <script src="village-admin.js"></script>
 <script src="alchemy-admin.js"></script>
 <script src="crops-admin.js"></script>
+<script src="smelting-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>

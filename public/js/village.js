@@ -73,6 +73,8 @@ const DigVillage = (() => {
       cr_open: '🌱 Cultures', cr_title: 'Mes cultures', cr_sandbox: '🧪 Recette : graines, eau et récoltes de test', cr_free: '{n} parcelle(s) libre(s)', cr_none: 'Aucune culture. Touche une parcelle sans bâtiment pour planter.', cr_full: 'Plus de parcelle libre : déplace un bâtiment ou agrandis ton terrain.', cr_choose: 'Choisis une graine', cr_plant: 'Planter', cr_confirm: 'Planter « {item} » sur cette parcelle ?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (en vrai : {t})', cr_built: 'Un bâtiment occupe cette parcelle.', cr_covered: 'sous un bâtiment', cr_soon: 'Culture à venir', cr_paused: 'En pause', cr_noseed: 'Pas de graine', cr_sown: 'Arrose pour lancer la pousse', cr_growing: 'En pousse : {t}', cr_thirsty: 'En pause : il manque de l\'eau', cr_ripe: 'Récolte prête !', cr_next_water: 'Prochain seau dans {t}', cr_water: '💧 Arroser ({n})', cr_water_n: 'Eau : {a} / {b}', cr_harvest: '🧺 Récolter', cr_uproot: 'Déterrer', cr_uproot_confirm: 'Déterrer cette culture ? La graine et l\'eau te sont rendues, le temps de pousse est perdu.', cr_ok_plant: '{item} : c\'est planté !', cr_ok_water: 'Arrosé !', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Parcelle libérée, graine rendue.', cr_help: 'Comment ça marche ?', cr_help_txt: 'Une culture occupe une parcelle entière sans bâtiment. Elle pousse même hors ligne. Sans eau, elle attend : elle ne meurt jamais. Mûre, elle t\'attend aussi longtemps qu\'il faut.', spot_crop: '✕ Une culture occupe cette parcelle', e_crop_gone: 'Cette culture n\'est plus là : vue actualisée.', e_crop_here: 'Une culture pousse déjà ici.', e_crop_changed: 'Les cultures viennent d\'être réglées : vérifie avant de planter.', e_crop_paused: 'Cette plante est en pause.', e_crop_full: 'Cette culture a assez d\'eau.', e_crop_ripe: 'C\'est mûr : récolte plutôt !', e_not_ripe: 'Ce n\'est pas encore mûr.', e_no_seed: 'Tu n\'as pas cette graine.', e_no_water: 'Il te faut un seau d\'eau.', e_parcel_built: 'Un bâtiment occupe cette parcelle.',
       // #172 — puits (recette)
       wl_open: 'Puits', wl_build: 'Construire un puits', wl_go: 'Aller au puits', wl_empty: 'Le puits est libre', wl_down: 'Le seau se remplit : {t}', wl_ready: 'Seau plein !', wl_lower: 'Descendre le seau', wl_raise: 'Remonter le seau', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En stock : {n}', wl_ok_lower: 'Seau descendu !', wl_paused: 'Le puits est en pause. Un seau déjà descendu peut toujours être remonté.', wl_closed: 'Le puits est fermé pour l\'instant.', wl_crops: '🌱 Arroser mes cultures', wl_test: '🧪 Recette : eau de test', wl_help_txt: 'Un seau à la fois. Il se remplit même hors ligne, puis t\'attend sans limite de temps. Remonte-le toi-même, puis arrose tes cultures.', e_well_gone: 'Ce puits n\'est plus là : vue actualisée.', e_well_busy: 'Un seau est déjà descendu.', e_well_paused: 'Le puits est en pause.', e_well_empty: 'Ce seau a déjà été remonté : vue actualisée.', e_well_wait: 'Le seau se remplit encore.',
+      // #181 — fonte de la Forge
+      sm_tab: '🔥 Fonte', sm_stock: 'En stock : {n}', sm_go: '🔥 Fondre ×{n}', sm_max: 'Max', sm_minus: 'Un de moins', sm_plus: 'Un de plus', sm_gives: '{n} × {item}', sm_confirm: 'Fondre {n} × {item} pour {cost} ? Durée : {t}.', sm_works: 'Fonte en cours : {t}', sm_ready: 'Lingots prêts !', sm_collect: 'Récupérer ×{n}', sm_paused: 'La fonte est en pause. Un lot déjà lancé peut toujours être récupéré.', sm_help_txt: 'Un seul lot à la fois. Il fond même hors ligne, puis t\'attend sans limite de temps. Tes améliorations de pioche continuent en parallèle. Les lingots ne se minent pas et ne se vendent pas.', sm_test: '🧪 Recette : minerais et lingots de test, ton inventaire ne change pas', sm_real: '×{s} (en vrai : {t} par lingot)', e_smelt_busy: 'Le fourneau est déjà occupé.', e_smelt_empty: 'Ce lot a déjà été récupéré : vue actualisée.', e_smelt_wait: 'La fonte n\'est pas terminée.',
     },
     en: {
       nav: 'Village', title: '🏡 My village', back: 'Back', loading: 'Loading…', load_err: 'Couldn\'t load your village.', retry: 'Try again',
@@ -129,6 +131,8 @@ const DigVillage = (() => {
       cr_open: '🌱 Crops', cr_title: 'My crops', cr_sandbox: '🧪 Trial: test seeds, water and harvests', cr_free: '{n} free plot(s)', cr_none: 'No crops yet. Tap a plot without a building to plant.', cr_full: 'No free plot left: move a building or expand your land.', cr_choose: 'Choose a seed', cr_plant: 'Plant', cr_confirm: 'Plant “{item}” on this plot?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (real time: {t})', cr_built: 'A building stands on this plot.', cr_covered: 'under a building', cr_soon: 'Crop coming later', cr_paused: 'Paused', cr_noseed: 'No seed', cr_sown: 'Water it to start growth', cr_growing: 'Growing: {t}', cr_thirsty: 'Paused: it needs water', cr_ripe: 'Ripe: ready to harvest!', cr_next_water: 'Next bucket in {t}', cr_water: '💧 Water ({n})', cr_water_n: 'Water: {a} / {b}', cr_harvest: '🧺 Harvest', cr_uproot: 'Dig up', cr_uproot_confirm: 'Dig up this crop? You get the seed and the water back, but the growing time is lost.', cr_ok_plant: '{item}: planted!', cr_ok_water: 'Watered!', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Plot cleared, seed returned.', cr_help: 'How does it work?', cr_help_txt: 'A crop takes one whole plot without buildings. It grows even while you are offline. Without water it waits: it never dies. Once ripe, it waits for you as long as needed.', spot_crop: '✕ A crop is growing on this plot', e_crop_gone: 'This crop is no longer there: view refreshed.', e_crop_here: 'A crop is already growing here.', e_crop_changed: 'Crops have just been adjusted: check before planting.', e_crop_paused: 'This plant is paused.', e_crop_full: 'This crop has enough water.', e_crop_ripe: 'It is ripe: harvest it instead!', e_not_ripe: 'It is not ripe yet.', e_no_seed: 'You do not have this seed.', e_no_water: 'You need a bucket of water.', e_parcel_built: 'A building stands on this plot.',
       // #172 — puits (recette)
       wl_open: 'Well', wl_build: 'Build a well', wl_go: 'Go to the well', wl_empty: 'The well is free', wl_down: 'The bucket is filling: {t}', wl_ready: 'Bucket full!', wl_lower: 'Lower the bucket', wl_raise: 'Pull up the bucket', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In stock: {n}', wl_ok_lower: 'Bucket lowered!', wl_paused: 'The well is paused. A bucket already lowered can still be pulled up.', wl_closed: 'The well is closed for now.', wl_crops: '🌱 Water my crops', wl_test: '🧪 Trial: test water', wl_help_txt: 'One bucket at a time. It fills even while you are offline, then waits for you with no time limit. Pull it up yourself, then water your crops.', e_well_gone: 'This well is no longer there: view refreshed.', e_well_busy: 'A bucket is already down.', e_well_paused: 'The well is paused.', e_well_empty: 'This bucket has already been pulled up: view refreshed.', e_well_wait: 'The bucket is still filling.',
+      // #181 — fonte de la Forge
+      sm_tab: '🔥 Smelting', sm_stock: 'In stock: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'One less', sm_plus: 'One more', sm_gives: '{n} × {item}', sm_confirm: 'Smelt {n} × {item} for {cost}? Time: {t}.', sm_works: 'Smelting: {t}', sm_ready: 'Ingots ready!', sm_collect: 'Collect ×{n}', sm_paused: 'Smelting is paused. A batch already started can still be collected.', sm_help_txt: 'One batch at a time. It melts even offline, then waits for you with no time limit. Your pickaxe upgrades keep going alongside. Ingots can\'t be mined or sold.', sm_test: '🧪 Trial: test ore and ingots, your inventory does not change', sm_real: '×{s} (for real: {t} per ingot)', e_smelt_busy: 'The furnace is already in use.', e_smelt_empty: 'This batch was already collected: view refreshed.', e_smelt_wait: 'Smelting isn\'t finished yet.',
     },
     nl: {
       nav: 'Dorp', title: '🏡 Mijn dorp', back: 'Terug', loading: 'Laden…', load_err: 'Je dorp kon niet geladen worden.', retry: 'Opnieuw proberen',
@@ -185,6 +189,8 @@ const DigVillage = (() => {
       cr_open: '🌱 Gewassen', cr_title: 'Mijn gewassen', cr_sandbox: '🧪 Proef: testzaden, -water en -oogst', cr_free: '{n} vrij(e) perce(e)l(en)', cr_none: 'Nog geen gewassen. Tik op een perceel zonder gebouw om te planten.', cr_full: 'Geen vrij perceel meer: verplaats een gebouw of breid je terrein uit.', cr_choose: 'Kies een zaadje', cr_plant: 'Planten', cr_confirm: '“{item}” op dit perceel planten?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (echte tijd: {t})', cr_built: 'Er staat een gebouw op dit perceel.', cr_covered: 'onder een gebouw', cr_soon: 'Gewas komt later', cr_paused: 'Gepauzeerd', cr_noseed: 'Geen zaad', cr_sown: 'Geef water om de groei te starten', cr_growing: 'Groeit: {t}', cr_thirsty: 'Gepauzeerd: heeft water nodig', cr_ripe: 'Rijp: klaar om te oogsten!', cr_next_water: 'Volgende emmer over {t}', cr_water: '💧 Water geven ({n})', cr_water_n: 'Water: {a} / {b}', cr_harvest: '🧺 Oogsten', cr_uproot: 'Uitgraven', cr_uproot_confirm: 'Dit gewas uitgraven? Je krijgt het zaad en het water terug, maar de groeitijd is verloren.', cr_ok_plant: '{item}: geplant!', cr_ok_water: 'Water gegeven!', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Perceel vrij, zaad teruggekregen.', cr_help: 'Hoe werkt het?', cr_help_txt: 'Een gewas neemt een heel perceel zonder gebouw in. Het groeit ook als je offline bent. Zonder water wacht het: het sterft nooit. Eenmaal rijp wacht het zo lang als nodig op je.', spot_crop: '✕ Op dit perceel groeit een gewas', e_crop_gone: 'Dit gewas is er niet meer: weergave vernieuwd.', e_crop_here: 'Hier groeit al een gewas.', e_crop_changed: 'De gewassen zijn net aangepast: controleer voor je plant.', e_crop_paused: 'Deze plant is gepauzeerd.', e_crop_full: 'Dit gewas heeft genoeg water.', e_crop_ripe: 'Het is rijp: oogst het liever!', e_not_ripe: 'Het is nog niet rijp.', e_no_seed: 'Je hebt dit zaad niet.', e_no_water: 'Je hebt een emmer water nodig.', e_parcel_built: 'Er staat een gebouw op dit perceel.',
       // #172 — puits (recette)
       wl_open: 'Waterput', wl_build: 'Bouw een waterput', wl_go: 'Naar de waterput', wl_empty: 'De waterput is vrij', wl_down: 'De emmer vult zich: {t}', wl_ready: 'Emmer vol!', wl_lower: 'Emmer laten zakken', wl_raise: 'Emmer ophalen', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In voorraad: {n}', wl_ok_lower: 'Emmer neergelaten!', wl_paused: 'De waterput is gepauzeerd. Een emmer die al beneden is, kun je nog ophalen.', wl_closed: 'De waterput is voorlopig gesloten.', wl_crops: '🌱 Mijn gewassen water geven', wl_test: '🧪 Test: testwater', wl_help_txt: 'Eén emmer tegelijk. Hij vult zich ook als je offline bent en wacht daarna zonder tijdslimiet. Haal hem zelf op en geef je gewassen water.', e_well_gone: 'Deze waterput is er niet meer: weergave vernieuwd.', e_well_busy: 'Er is al een emmer beneden.', e_well_paused: 'De waterput is gepauzeerd.', e_well_empty: 'Deze emmer is al opgehaald: weergave vernieuwd.', e_well_wait: 'De emmer vult zich nog.',
+      // #181 — fonte de la Forge
+      sm_tab: '🔥 Smelten', sm_stock: 'Op voorraad: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'Eén minder', sm_plus: 'Eén meer', sm_gives: '{n} × {item}', sm_confirm: '{n} × {item} smelten voor {cost}? Duur: {t}.', sm_works: 'Aan het smelten: {t}', sm_ready: 'Staven klaar!', sm_collect: 'Ophalen ×{n}', sm_paused: 'Het smelten is gepauzeerd. Een gestarte lading kun je nog altijd ophalen.', sm_help_txt: 'Eén lading tegelijk. Ze smelt ook offline en blijft daarna onbeperkt op je wachten. Je houweelverbeteringen gaan gewoon door. Staven kun je niet delven of verkopen.', sm_test: '🧪 Proef: testerts en teststaven, je inventaris verandert niet', sm_real: '×{s} (in het echt: {t} per staaf)', e_smelt_busy: 'De oven is al bezig.', e_smelt_empty: 'Deze lading is al opgehaald: weergave vernieuwd.', e_smelt_wait: 'Het smelten is nog niet klaar.',
     },
     es: {
       nav: 'Aldea', title: '🏡 Mi aldea', back: 'Volver', loading: 'Cargando…', load_err: 'No se pudo cargar tu aldea.', retry: 'Reintentar',
@@ -241,6 +247,8 @@ const DigVillage = (() => {
       cr_open: '🌱 Cultivos', cr_title: 'Mis cultivos', cr_sandbox: '🧪 Prueba: semillas, agua y cosechas de prueba', cr_free: '{n} parcela(s) libre(s)', cr_none: 'Ningún cultivo. Toca una parcela sin edificio para plantar.', cr_full: 'No quedan parcelas libres: mueve un edificio o amplía tu terreno.', cr_choose: 'Elige una semilla', cr_plant: 'Plantar', cr_confirm: '¿Plantar «{item}» en esta parcela?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (tiempo real: {t})', cr_built: 'Un edificio ocupa esta parcela.', cr_covered: 'bajo un edificio', cr_soon: 'Cultivo más adelante', cr_paused: 'En pausa', cr_noseed: 'Sin semilla', cr_sown: 'Riega para que empiece a crecer', cr_growing: 'Creciendo: {t}', cr_thirsty: 'En pausa: le falta agua', cr_ripe: '¡Cosecha lista!', cr_next_water: 'Próximo cubo en {t}', cr_water: '💧 Regar ({n})', cr_water_n: 'Agua: {a} / {b}', cr_harvest: '🧺 Cosechar', cr_uproot: 'Desenterrar', cr_uproot_confirm: '¿Desenterrar este cultivo? Recuperas la semilla y el agua, pero pierdes el tiempo de crecimiento.', cr_ok_plant: '{item}: ¡listo, plantado!', cr_ok_water: '¡Regado!', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Parcela libre, semilla devuelta.', cr_help: '¿Cómo funciona?', cr_help_txt: 'Un cultivo ocupa una parcela entera sin edificios. Crece aunque no estés conectado. Sin agua, espera: nunca muere. Una vez maduro, te espera todo el tiempo necesario.', spot_crop: '✕ Un cultivo ocupa esta parcela', e_crop_gone: 'Este cultivo ya no está: vista actualizada.', e_crop_here: 'Ya crece un cultivo aquí.', e_crop_changed: 'Los cultivos se acaban de ajustar: comprueba antes de plantar.', e_crop_paused: 'Esta planta está en pausa.', e_crop_full: 'Este cultivo tiene agua suficiente.', e_crop_ripe: 'Está maduro: ¡mejor cosecha!', e_not_ripe: 'Todavía no está maduro.', e_no_seed: 'No tienes esta semilla.', e_no_water: 'Necesitas un cubo de agua.', e_parcel_built: 'Un edificio ocupa esta parcela.',
       // #172 — puits (recette)
       wl_open: 'Pozo', wl_build: 'Construir un pozo', wl_go: 'Ir al pozo', wl_empty: 'El pozo está libre', wl_down: 'El cubo se está llenando: {t}', wl_ready: '¡Cubo lleno!', wl_lower: 'Bajar el cubo', wl_raise: 'Subir el cubo', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En reserva: {n}', wl_ok_lower: '¡Cubo bajado!', wl_paused: 'El pozo está en pausa. Un cubo ya bajado todavía se puede subir.', wl_closed: 'El pozo está cerrado por ahora.', wl_crops: '🌱 Regar mis cultivos', wl_test: '🧪 Prueba: agua de prueba', wl_help_txt: 'Un cubo a la vez. Se llena aunque no estés conectado y luego te espera sin límite de tiempo. Súbelo tú mismo y riega tus cultivos.', e_well_gone: 'Este pozo ya no está: vista actualizada.', e_well_busy: 'Ya hay un cubo abajo.', e_well_paused: 'El pozo está en pausa.', e_well_empty: 'Este cubo ya se ha subido: vista actualizada.', e_well_wait: 'El cubo todavía se está llenando.',
+      // #181 — fonte de la Forge
+      sm_tab: '🔥 Fundición', sm_stock: 'En reserva: {n}', sm_go: '🔥 Fundir ×{n}', sm_max: 'Máx.', sm_minus: 'Uno menos', sm_plus: 'Uno más', sm_gives: '{n} × {item}', sm_confirm: '¿Fundir {n} × {item} por {cost}? Duración: {t}.', sm_works: 'Fundiendo: {t}', sm_ready: '¡Lingotes listos!', sm_collect: 'Recoger ×{n}', sm_paused: 'La fundición está en pausa. Un lote ya empezado siempre se puede recoger.', sm_help_txt: 'Un solo lote a la vez. Se funde aunque no estés conectado y luego te espera sin límite de tiempo. Las mejoras de tu pico siguen en paralelo. Los lingotes no se extraen ni se venden.', sm_test: '🧪 Prueba: mineral y lingotes de prueba, tu inventario no cambia', sm_real: '×{s} (en real: {t} por lingote)', e_smelt_busy: 'El horno ya está ocupado.', e_smelt_empty: 'Este lote ya se recogió: vista actualizada.', e_smelt_wait: 'La fundición aún no ha terminado.',
     },
   };
   // ── fin TXT
@@ -458,8 +466,9 @@ const DigVillage = (() => {
     _cropLive();
   }
 
-  function _recipeBox(recipe) {
-    const chk = _check(recipe);
+  /** `stock` : autre réserve que l'inventaire affiché (#181 : fonte, minerais de test ou réels) — sans raccourci d'achat. */
+  function _recipeBox(recipe, stock) {
+    const chk = stock ? G.compare(recipe, { coins: 0, gems: 0, fragments: 0, materials: stock }) : _check(recipe);
     const box = el('div', 'vil-recipe');
     const list = el('ul', 'vil-lines');
     for (const l of chk.lines) {
@@ -469,7 +478,7 @@ const DigVillage = (() => {
       li.appendChild(el('span', 'vil-line-qty', `${num(Math.floor(l.have))} / ${num(l.need)}`));
       li.appendChild(el('span', 'vil-line-state', l.missing > 0 ? `✕ ${tr('missing', { n: num(Math.ceil(l.missing)) })}` : '✓'));
       // #134 : raccourci vers la boutique communautaire (stock, prix et confirmation dans la Boutique)
-      const buy = l.res === 'material' && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
+      const buy = !stock && l.res === 'material' && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
       if (buy) { li.classList.add('has-buy'); li.appendChild(buy); }
       list.appendChild(li);
     }
@@ -1009,7 +1018,7 @@ const DigVillage = (() => {
   // La carte n'est pas détruite : elle est cachée, sa caméra et son zoom sont retrouvés tels quels au retour.
   function _stopTick() { if (_tick) { clearInterval(_tick); _tick = 0; } _tickers = []; }
   function _openScreen(id) {
-    _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null; _crReset(); _crLoaded = false;
+    _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null; _crReset(); _crLoaded = false; _forgeTab = _smeltReady() ? 'smelt' : 'pick'; _smQty = 1;
     render();
     try { const b = _data && (_data.buildings || []).find(x => x.id === id); if (b && typeof DigDiscover !== 'undefined') DigDiscover.visit(`vil:b:${b.type}`); } catch (_) {}
     try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
@@ -1133,16 +1142,28 @@ const DigVillage = (() => {
   }
   /**
    * Forge (#136, GO du 19/12) : onglet « Pioche » = une carte par branche (matériau) avec niveau, bonus actuel,
-   * prochain niveau (bonus, durée, recette) et travaux. Onglet « Fonte » annoncé, sans fausse fonctionnalité.
+   * prochain niveau (bonus, durée, recette) et travaux. Onglet « Fonte » (#181) : actif si la fonte est ouverte au compte,
+   * sinon annoncé « bientôt ».
    */
+  let _forgeTab = 'pick';              // onglet affiché : 'pick' | 'smelt'
   _screens.forge = (box) => {
     const f = _data.forge;
     if (!f) { box.appendChild(el('p', 'vil-muted', tr('scr_no_effect'))); return; }
     const tabs = el('div', 'vil-tabs');
-    const t1 = el('span', 'vil-tab is-on', tr('f_tab_pick')); t1.setAttribute('aria-current', 'true');
-    tabs.appendChild(t1);
-    tabs.appendChild(el('span', 'vil-tab is-off', tr('f_tab_smelt')));
+    if (_data.smelting) {
+      for (const [id, label] of [['pick', tr('f_tab_pick')], ['smelt', tr('sm_tab')]]) {
+        const on = _forgeTab === id;
+        const t = btn(label, `vil-tab${on ? ' is-on' : ''}`, () => { if (_busy || _forgeTab === id) return; _forgeTab = id; _msg = null; _confirm = null; _pending = null; render(); });
+        if (on) t.setAttribute('aria-current', 'true');
+        tabs.appendChild(t);
+      }
+    } else {
+      const t1 = el('span', 'vil-tab is-on', tr('f_tab_pick')); t1.setAttribute('aria-current', 'true');
+      tabs.appendChild(t1);
+      tabs.appendChild(el('span', 'vil-tab is-off', tr('f_tab_smelt')));
+    }
     box.appendChild(tabs);
+    if (_onSmelt()) { _smeltScreen(box, _data.smelting); return; }
     box.appendChild(el('p', 'vil-p', tr('f_intro')));
     box.appendChild(el('p', 'vil-muted', tr('f_rules')));
     if (!f.open) box.appendChild(el('p', 'vil-soon-note', tr('f_soon')));
@@ -1224,6 +1245,70 @@ const DigVillage = (() => {
       box.appendChild(sec);
     }
   };
+  // ── Fonte (#181) : un lot à la fois, lancé puis récupéré à la main ; débits, durée et échéance viennent du serveur ──
+  const _onSmelt = () => _forgeTab === 'smelt' && !!_data.smelting;
+  const _smeltReady = () => { const j = _data && _data.smelting && _data.smelting.job; return !!j && j.endsAt <= _srvNow(); };
+  let _smQty = 1, _smFx = null;        // quantité choisie ; 'light' | 'gain' : animation jouée une fois après la réponse
+  function _smeltScreen(box, sm) {
+    const job = sm.job, ready = _smeltReady(), fx = _smFx; _smFx = null;
+    const it = (job && sm.recipes.find(r => r.id === job.recipe)) || sm.recipes[0], name = loc(it.names);
+    const scene = el('div', `vil-smelt${job ? (ready ? ' is-ready' : ' is-melting') : ''}${fx === 'light' ? ' fx-light' : ''}`);
+    const pic = el('img', 'vil-smelt-pic'); pic.alt = ''; pic.decoding = 'async'; pic.src = A.buildingUrl(job && !ready ? 'furnace-on' : 'furnace-off', 768);
+    scene.appendChild(pic);
+    if (ready || fx === 'gain') {
+      const out = el('div', `vil-smelt-out${fx === 'gain' ? ' fx-gain' : ''}`);
+      const im = el('img'); im.src = it.image; im.alt = ''; im.decoding = 'async';
+      out.append(im, el('b', null, `${fx === 'gain' ? '+' : '×'}${num(ready ? job.qty : _smGain)}`));
+      scene.appendChild(out);
+    }
+    box.appendChild(scene);
+    const info = el('div', 'vil-smelt-info');
+    const label = el('b', ready ? 'vil-smelt-ready' : null, ready ? tr('sm_ready') : name); if (ready) label.setAttribute('role', 'status');
+    info.append(label, el('span', 'vil-muted', tr('sm_stock', { n: num(sm.stock[it.id]) })));
+    box.appendChild(info);
+    if (ready) {
+      const go = btn(tr('sm_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-smelt-act', () => {
+        _msg = null;
+        _pending = { path: '/api/village/smelt/collect', body: { smeltId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+          ok: () => '', done: d => { _smGain = d.result.qty; _smFx = 'gain'; } };
+        _send();
+      });
+      go.disabled = _busy;
+      box.appendChild(go);
+    } else if (job) {
+      box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('sm_works', { t })}`));
+    } else if (it.enabled) _smeltForm(box, sm, it, name);
+    if (!it.enabled) box.appendChild(el('p', 'vil-muted', tr('sm_paused')));
+    const h = el('details', 'vil-alch-help');
+    h.appendChild(el('summary', null, `ⓘ ${tr('al_help')}`));
+    h.appendChild(el('p', 'vil-muted', tr('sm_help_txt')));
+    if (sm.test) h.appendChild(el('p', 'vil-muted', `${tr('sm_test')}${sm.speed > 1 ? ` · ${tr('sm_real', { s: num(sm.speed), t: _dur(it.minutes * 60) })}` : ''}`));
+    box.appendChild(h);
+  }
+  let _smGain = 0;
+  /** Choix de la quantité : ingrédients et durée du lot, lancement confirmé. */
+  function _smeltForm(box, sm, it, name) {
+    const can = Math.min(sm.maxQty, ...Object.entries(it.materials).map(([m, q]) => Math.floor((sm.stock[m] || 0) / q)));
+    const n = _smQty = Math.max(1, Math.min(sm.maxQty, _smQty));
+    const cost = _timesRecipe({ coins: 0, gems: 0, fragments: 0, materials: it.materials }, n), time = _dur(it.unitMs * n / 1000);
+    const { box: rb, ok } = _recipeBox(cost, sm.stock);
+    rb.classList.add('vil-recipe-compact');
+    box.appendChild(rb);
+    box.appendChild(el('p', 'vil-smelt-gives', `→ ${tr('sm_gives', { n: num(n), item: name })} · ⏱ ${time}`));
+    const row = el('div', 'vil-row vil-alch-row'), lock = _busy || !!_confirm;
+    const step = (txt, to, aria, off) => { const b = btn(txt, 'vil-btn vil-alch-step', () => { _smQty = to; _msg = null; render(); }, aria); b.disabled = off || lock; return b; };
+    const go = btn(tr('sm_go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go vil-smelt-act', () => {
+      _msg = null;
+      _pending = { path: '/api/village/smelt/start', body: { recipe: it.id, qty: n, version: sm.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+        ok: () => '', done: () => { _smQty = 1; _smFx = 'light'; } };
+      _confirm = { text: tr('sm_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() };
+      render();
+    });
+    go.disabled = !ok || lock;
+    row.append(step('−', n - 1, tr('sm_minus'), n <= 1), step('+', n + 1, tr('sm_plus'), n >= sm.maxQty), step(tr('sm_max'), Math.max(1, can), null, can <= 1 || n === can), go);
+    row.children[2].classList.add('vil-smelt-max');
+    box.appendChild(row);
+  }
   /**
    * Incubateur (#157) : écran dédié fourni par DigCreatures (œuf, chaleur au charbon de l'inventaire, soins, éclosion).
    * Monté une fois par ouverture de l'écran ; les re-rendus du village réutilisent le même conteneur (minuterie unique).
@@ -1359,7 +1444,7 @@ const DigVillage = (() => {
     if (b.maxLevel > 1) cap.appendChild(el('span', 'vil-scr-level', tr('scr_level_max', { n: b.level, m: b.maxLevel })));
     if (c && loc(c.descriptions) && b.kind !== 'incubator') cap.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
     hero.appendChild(cap);
-    scr.appendChild(hero);
+    if (!(b.kind === 'forge' && _onSmelt())) scr.appendChild(hero);   // #181 : le fourneau est le visuel de l'onglet Fonte
     const m = _msgEl(); if (m) scr.appendChild(m);
     if (_confirm) scr.appendChild(_confirmBox());
     // ② Contenu métier du type (maison, forge… : chacun le sien)
@@ -1368,7 +1453,7 @@ const DigVillage = (() => {
     if (fn) { try { fn(body, b, c); } catch (_) {} } else body.appendChild(el('p', 'vil-muted', tr('scr_no_effect')));
     scr.appendChild(body);
     // ③ Amélioration (commune) : travaux, prochain niveau, ou emplacement « bientôt » sans bouton
-    _screenLevels(scr, b, c);
+    if (!(b.kind === 'forge' && _onSmelt())) _screenLevels(scr, b, c);
     // ④ Actions secondaires
     const foot = el('div', 'vil-row vil-scr-foot');
     foot.appendChild(btn(tr('scr_move'), 'vil-btn', () => { _closeScreen(false); _startMove(b); }));
@@ -1506,7 +1591,7 @@ const DigVillage = (() => {
     else if (code === 'missing') _msg = { text: tr('e_missing'), kind: 'err' };
     else if (code === 'no_save') _msg = { text: tr('e_no_save'), kind: 'err' };
     else if (['house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'recipe_changed', 'recipe_off', 'alchemy_required',
-      'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
+      'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
     if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }
@@ -1761,6 +1846,7 @@ const DigVillage = (() => {
         ctx.fillText('🚧', (b.x + b.w) * T - 2 / cam.s, b.y * T + 2 / cam.s);
       }
       if (b.kind === 'well' && _bucket(b.id) && G.wellState(_bucket(b.id), _srvNow()).state === 'ready') _mark(ctx, '💧', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #172
+      if (b.kind === 'forge' && _smeltReady()) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #181 : lingots prêts
       ctx.globalAlpha = 1;
     }
     if (_ghost && !_ghost.none) {

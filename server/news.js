@@ -1189,6 +1189,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #181 (ticket du propriétaire du 25/12) : fonte de la Forge en recette privée ; publique après validation du barème.
+    // L'entrée du changelog (replacesSoon « forge-fonte ») l'archivera alors.
+    id: 'issue181-soon-forge-fonte-2026-12-26', soonKey: 'forge-fonte',
+    item: {
+      category: SOON, icon: '🔥', sortOrder: 25,
+      titles: { fr: 'Ta Forge va fondre du métal', en: 'Your Forge will smelt metal', nl: 'Je smidse gaat metaal smelten', es: 'Tu forja fundirá metal' },
+      summaries: { fr: 'Transforme ton minerai de fer et ton charbon en lingots de fer.',
+        en: 'Turn your iron ore and coal into iron ingots.',
+        nl: 'Maak van je ijzererts en steenkool ijzerstaven.',
+        es: 'Convierte tu mineral de hierro y tu carbón en lingotes de hierro.' },
+      bodies: {
+        fr: 'Choisis une quantité, allume le fourneau et reviens chercher tes lingots. La fonte continuera même quand tu ne joues pas.',
+        en: 'Pick a quantity, light the furnace and come back for your ingots. Smelting will continue even while you are not playing.',
+        nl: 'Kies een hoeveelheid, steek de oven aan en kom je staven ophalen. Het smelten gaat door, ook als je niet speelt.',
+        es: 'Elige una cantidad, enciende el horno y vuelve a por tus lingotes. La fundición seguirá aunque no estés jugando.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
@@ -1269,6 +1288,7 @@ const SOON_IMAGE_DECISIONS = [
   { id: 'issue170-soon-image-expeditions-naturelles-2026-12-26', soonKey: 'expeditions-naturelles', image: '/assets/creatures/zones/v1/rives_lac-320.webp' },
   { id: 'issue171-soon-image-cultures-village-2026-12-26', soonKey: 'cultures-village', image: '/assets/village/v1/crop-ble-ripe-256.webp' },
   { id: 'issue172-soon-image-puits-village-2026-12-26', soonKey: 'puits-village', image: '/assets/village/v1/well-1-256.webp' },
+  { id: 'issue181-soon-image-forge-fonte-2026-12-26', soonKey: 'forge-fonte', image: '/assets/village/v1/furnace-on-256.webp' },
   // #158 : vignette de l'annonce Bientôt de l'exploration (illustration de la zone « lisière », générée pour le ticket)
   { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];
