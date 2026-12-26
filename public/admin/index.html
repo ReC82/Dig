@@ -4095,6 +4095,21 @@
             <button type="button" class="btn" id="cre-x-save-zones">Enregistrer zones + barème public</button>
           </div>
         </details>
+        <details class="mb-fold" id="cre-forage"><summary>🌿 Régimes et butins naturels (#170) — recette seulement</summary>
+          <p class="muted" style="font-size:0.8rem">Le lieu fixe ce qui s'y trouve, le régime de l'espèce filtre ce qu'elle rapporte. Butin de recette <b>jamais crédité</b> ; expéditions publiques et Niviko non concernés. Régime d'une espèce : <code>diet</code> et <code>dietDetail</code> dans sa fiche JSON.</p>
+          <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+            <label><input type="checkbox" id="cre-fo-on"> Butins naturels de recette ouverts</label>
+            <label>Régime simulé (créature de recette)<br><select id="cre-fo-sim"></select></label>
+            <label>Trouvailles / sortie<br><input type="number" id="cre-fo-finds" min="1" max="4" style="width:5em"></label>
+            <label>Chance de graine (%)<br><input type="number" id="cre-fo-seed" min="0" max="100" style="width:5em"></label>
+            <label>Poids commun<br><input type="number" id="cre-fo-w0" min="0" max="1000" style="width:5em"></label>
+            <label>Poids peu commun<br><input type="number" id="cre-fo-w1" min="0" max="1000" style="width:5em"></label>
+            <label>Poids rare<br><input type="number" id="cre-fo-w2" min="0" max="1000" style="width:5em"></label>
+          </div>
+          <details class="mb-fold"><summary>Butins par lieu (JSON)</summary><textarea id="cre-fo-tables" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea></details>
+          <button type="button" class="btn btn-primary" id="cre-fo-save">Enregistrer les butins naturels</button>
+          <div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Espèce</th><th>Régime proposé</th><th>Lisière des bois</th><th>Rives du lac</th></tr></thead><tbody id="cre-fo-rows"></tbody></table></div>
+        </details>
         <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
           <label>Remise à zéro : tape RESET<br><input type="text" id="cre-x-reset-confirm" style="width:6em" autocomplete="off"></label>
           <button type="button" class="btn" id="cre-x-reset">♻️ Annuler l'exploration en cours + stamina pleine</button>

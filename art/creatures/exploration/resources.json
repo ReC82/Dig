@@ -1,11 +1,61 @@
 {
   "version": "v1",
-  "ticket": 158,
+  "ticket": "158, 170",
   "materials": {
     "bois": {
       "subject": "A small bundle of three freshly cut wooden logs, firewood gathered at the edge of a forest",
       "details": "Three short round logs stacked in a small neat pile, visible pale wood end grain with growth rings on the cut faces, warm brown bark with a little green moss and one tiny leaf; a common off-mine resource of a mining game, clearly wood and not stone.",
       "palette": "Palette: warm chestnut and caramel bark browns, pale honey-beige end grain, a touch of moss green."
+    },
+    "baies": {
+      "subject": "A small cluster of ripe wild forest berries",
+      "details": "Five to six plump round red and dark-purple berries on a short woody twig with two green faceted leaves. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: ripe crimson and deep plum berries, fresh leaf green, a touch of warm brown twig."
+    },
+    "herbes": {
+      "subject": "A small tied bundle of fresh wild herbs",
+      "details": "Long slender green grass blades and leafy herb stems with two tiny white flowers, tied in the middle by a thin straw string. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: fresh spring greens, pale yellow-green tips, tiny cream-white flowers, straw beige string."
+    },
+    "roseau": {
+      "subject": "A small bundle of cut lake reeds",
+      "details": "Four upright cattail reeds with brown velvety cylindrical heads and long narrow green leaves, tied at the base with a thin rope. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm chocolate brown cattail heads, sage and olive green leaves, beige rope."
+    },
+    "insectes": {
+      "subject": "A small group of three harmless woodland beetles",
+      "details": "Three small rounded beetles with glossy faceted shells close together on one single green leaf, simple cute shapes, not frightening. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: teal and bronze iridescent shells, dark brown legs, fresh green leaf."
+    },
+    "soie": {
+      "subject": "A small skein of wild spun silk",
+      "details": "One soft oval skein of pale silk thread, neatly wound with visible thread strands and one loose curled end, resting around a tiny twig. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: ivory and pearl white silk with soft lavender shadows, a touch of brown twig."
+    },
+    "poisson": {
+      "subject": "One freshly caught small lake fish",
+      "details": "A single plump freshwater fish seen from the side, faceted scales, neat fins and tail, calm friendly look. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: silver-blue and teal scales, pale cream belly, soft orange fins."
+    },
+    "viande": {
+      "subject": "One stylized piece of game meat on the bone",
+      "details": "A single cartoon-friendly chunky haunch of meat with one clean pale bone end, neat and appetizing, no blood. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm russet brown and rosy red meat, thin cream fat edge, ivory bone."
+    },
+    "cuir": {
+      "subject": "One small rolled piece of tanned leather",
+      "details": "A single neatly rolled leather hide with one visible soft edge and simple stitched border, tied by a thin leather cord. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: caramel and saddle brown leather, darker brown folds, pale tan inner side."
+    },
+    "graine_roncier": {
+      "subject": "One rare magical bramble seed",
+      "details": "A single large teardrop-shaped seed with a ridged brown shell, tiny curved thorns and one small green sprout with a hint of purple at its tip, a faint soft glow; it must read as a seed, not a berry. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: rich brown shell, plum purple accents, bright sprout green, subtle warm glow."
+    },
+    "graine_roseau": {
+      "subject": "One rare magical lake reed seed",
+      "details": "A single elongated slender seed with a smooth pale shell, a small fluffy silky tuft at the top and a tiny blue-green sprout, a faint soft aqua glow; it must read as a seed. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: pale straw-gold shell, cream tuft, aqua and blue-green sprout, subtle aqua glow."
     }
   }
 }

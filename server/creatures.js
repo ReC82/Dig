@@ -47,7 +47,8 @@ const EDITION_CATEGORIES = ['ordinary', 'event'];   // #168 : 'event' = édition
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
 const STAT_KEYS = ['hp', 'atk', 'def', 'shield', 'speed'];
 const BESTIARY_MODES = ['auto', 'shown', 'hidden'];
-const DIETS = ['herbivore', 'carnivore', 'omnivore'];   // #177 / #170 : métadonnée descriptive, aucun nourrissage
+const forage = require('./creatureForage');   // #170 : catalogue des régimes (données pures)
+const DIETS = Object.keys(forage.DIETS);   // #177 / #170 : métadonnée descriptive, aucun nourrissage
 
 /**
  * #163 — Types d'espèces (proposition du propriétaire du 24/12 : Roche, Feu, Nature, Eau, Cristal, Terre). Modèle
@@ -380,6 +381,8 @@ const OWNER_DECISIONS = [
   { id: 'issue177-fossil-pool-2026-12-25', kind: 'fossil177' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
+  { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',
+    note: 'Ticket #170 du propriétaire (25/12/2026) : régime propre à chaque espèce — associations proposées pour recette, réglables dans la fiche ; descriptif (ni faim, ni nourrissage, ni bonus)' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
 
@@ -775,6 +778,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
+    if (d.kind === 'diets170') {
+      try { const r = applyDiets170(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
     if (d.kind === 'legendary153') {
       try { const r = applyLegendary153(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
@@ -928,6 +936,30 @@ function applyFossil177(d = { id: FOSSIL_177.id }, cfg = FOSSIL_177, { species: 
     _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
     c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
       .run(d.id, 'creatures_fossil177', JSON.stringify({ editionIds: before.editionIds ?? [] }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
+/** #170 — régime d'une espèce ({ diet, dietDetail }) pour le moteur d'expédition ; null si l'espèce est inconnue. */
+function speciesDiet(id) { const sp = _species(id); return sp ? { diet: sp.diet, dietDetail: sp.dietDetail } : null; }
+
+/** #170 — régimes proposés, écrits UNE fois sur les fiches qui n'en ont pas (un choix du panel n'est jamais écrasé). */
+function applyDiets170(d) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, done = {};
+    for (const [id, x] of Object.entries(forage.SPECIES_DIETS)) {
+      const sp = _species(id);
+      if (!sp) { done[id] = 'absente'; continue; }
+      if (sp.diet) { done[id] = `inchangé (${forage.dietKey(sp)})`; continue; }
+      saveSpecies(id, { diet: x.diet, dietDetail: x.dietDetail ?? null }, { actor });
+      done[id] = forage.dietKey(x);
+    }
+    _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creature_species_diets', null, JSON.stringify(done), 'applied');
     return { id: d.id, done };
   });
 }
@@ -1636,7 +1668,13 @@ function saveSpecies(id, input = {}, { actor = 'admin' } = {}) {
   if (input.diet !== undefined) {   // #177 / #170 : régime (métadonnée, aucun effet) ; vide = non défini
     const d = input.diet == null || input.diet === '' ? null : String(input.diet);
     if (d !== null && !DIETS.includes(d)) throw new CreatureError(400, `Régime : ${DIETS.join(', ')} (ou vide).`, 'bad_diet');
-    v.diet = d; if (!d) v.dietDetail = null;
+    if (d !== v.diet) v.dietDetail = null;   // une spécialisation ne survit pas à un changement de régime
+    v.diet = d;
+  }
+  if (input.dietDetail !== undefined) {   // #170 : spécialisation, propre au régime principal
+    const x = input.dietDetail == null || input.dietDetail === '' ? null : String(input.dietDetail);
+    if (x !== null && !(Object.hasOwn(forage.DIET_DETAILS, x) && forage.DIET_DETAILS[x].of === v.diet)) throw new CreatureError(400, `Spécialisation : ${Object.entries(forage.DIET_DETAILS).map(([k, y]) => `${k} (${y.of})`).join(', ')} (ou vide).`, 'bad_diet');
+    v.dietDetail = x;
   }
   if (input.staminaMax !== undefined) { const n = Number(input.staminaMax); if (!Number.isSafeInteger(n) || n < 1 || n > 100_000) throw new CreatureError(400, 'Stamina max : 1 à 100000.', 'bad_stats'); v.staminaMax = n; }
   if (input.skills !== undefined) {
@@ -2719,7 +2757,7 @@ function _speciesPublic(sp, scope) {
   const pub = scope === 'real' ? sp.published : null;
   const f = pub ?? (scope === 'real' ? { names: sp.names, descriptions: sp.descriptions, rarity: sp.rarity, icon: sp.icon, color: sp.color, image: null, eggImage: null } : _publicSnapshot(sp));
   return { id: sp.id, names: f.names ?? {}, descriptions: f.descriptions ?? {}, rarity: f.rarity, icon: f.icon || '🦎', color: f.color, image: f.image ?? null, eggImage: f.eggImage ?? null,
-    talents: f.talents ?? null, typeId: sp.typeId ?? null };
+    talents: f.talents ?? null, typeId: sp.typeId ?? null, diet: forage.dietView(sp) };   // #170 : régime de l'espèce
 }
 
 /** Édition « ouverte » (#163, Premiers pas) : pas de plafond affiché au joueur (numéro seul). */
@@ -2798,7 +2836,7 @@ function bestiary(userId) {
     const base = { key: discovered ? sp.id : `x${_silKey(sp.id).slice(0, 10)}`, discovered, rarity: pub.rarity, color: pub.color,
       type: t ? { id: t.id, icon: t.icon, color: t.color, names: t.names } : null, sources, eggsHeld: eggsHeld.get(sp.id) ?? 0 };
     if (discovered) {
-      list.push({ ...base, id: sp.id, names: pub.names, descriptions: pub.descriptions, icon: pub.icon, image: pub.image, eggImage: pub.eggImage,
+      list.push({ ...base, id: sp.id, names: pub.names, descriptions: pub.descriptions, icon: pub.icon, image: pub.image, eggImage: pub.eggImage, diet: pub.diet,
         mine: mineC.filter(c => c.speciesId === sp.id).map(c => ({ uuid: c.uuid, publicId: c.publicId, sex: c.sex, variant: c.variant, level: c.level })) });
     } else {
       list.push({ ...base, silhouette: pub.image ? `/media/creatures/silhouette/${_silKey(pub.image)}.webp` : null });
@@ -2924,7 +2962,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
       variantNames: variantNames[`${c.speciesId}:${c.variant}`] ?? { fr: c.variant },
       // #158 — exploration (null tant qu'elle ne concerne pas cette créature : recette fermée, ou créature publique)
       exploration: _exploreState(c, userId, nowMs) })),
-    exploreItems: crs.length ? _exploreItems() : null,
+    exploreItems: crs.length ? _exploreItems({ natural: crs.some(c => c.test) }) : null,
     history,
     // #163 — premier œuf (progression publique, garantie) et bestiaire
     starter: starterProgress(userId),
@@ -2939,7 +2977,7 @@ function _exploreState(c, userId, nowMs) {
   if (c.scope !== 'real') return null;
   try { return require('./creatureExplore').creatureState(c, userId, { nowMs }); } catch (_) { return null; }
 }
-function _exploreItems() { try { return require('./creatureExplore').itemInfo(); } catch (_) { return null; } }
+function _exploreItems(o) { try { return require('./creatureExplore').itemInfo(o); } catch (_) { return null; } }
 
 /** Fenêtre de découverte d'un œuf réel vue par le joueur (présentée au chargement suivant tant qu'elle ne l'est pas). */
 function markSeen(userId, body = {}) {
@@ -3139,4 +3177,6 @@ module.exports = {
   _resetHolidayCache: () => _holidayDone.clear(),
   // #177 — collection fossile multi-types (pool à jet unique)
   FOSSIL_177, applyFossil177, dropPool, DIETS,
+  // #170 — régimes par espèce
+  speciesDiet, applyDiets170,
 };

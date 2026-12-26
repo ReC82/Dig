@@ -48,7 +48,7 @@ test('décision #158 : recette ouverte une fois, barème inchangé, OFF du panel
 
 test('décisions #158 : recette, givre #168, sans mine, puis ouverture publique 2 h (GO du 25/12) — dans cet ordre', () => {
   assert.deepStrictEqual(explore.OWNER_DECISIONS.map(d => [d.id, d.kind]), [[ID, 'openTest'], ['issue168-givre-expeditions-2026-12-25', 'openGivre'],
-    ['issue158-no-mining-loot-2026-12-25', 'noMiningLoot'], ['issue158-public-open-2026-12-25', 'openPublic']]);
+    ['issue158-no-mining-loot-2026-12-25', 'noMiningLoot'], ['issue158-public-open-2026-12-25', 'openPublic'], ['issue170-forage-test-open-2026-12-26', 'openForage']]);
   assert.match(explore.OWNER_DECISIONS[3].note, /8075943383/);
   assert.match(explore.OWNER_DECISIONS[0].note, /8035052225/);
   assert.match(explore.OWNER_DECISIONS[0].note, /publique non ouverte/);

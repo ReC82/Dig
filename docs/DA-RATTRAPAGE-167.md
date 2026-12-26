@@ -50,6 +50,7 @@ Réutilisation possible avant tout appel : `quete_coins100` ← image IA de `pie
 | Blocs / minerais (bibliothèque v1, #22) | ✅ 12 blocs appliqués dans l'atelier | vérifier les blocs festifs/nouveaux au prochain lot |
 | Potions Rage (#166) | ✅ 3 potions + emblème | — |
 | Atelier d'alchimie + catalyseurs (#169) | ✅ bâtiment `alchemy-1` + 3 catalyseurs (`public/assets/alchemy/`) | — |
+| Butins naturels d'expédition (#170) | ✅ 8 ressources + 2 graines (`public/assets/creatures/resources/v1/`), destination `rives_lac` | — |
 | Créatures et œufs d'espèces | ✅ 4 espèces + œufs | ⛔ jamais d'espèce non validée |
 | Village (terrain, maison, forge, incubateur) | ✅ #149/#157 | — |
 | Bombes (icône ronde + rayon de la Boutique) | ⬜ emoji 💣 et emoji propre à chaque bombe | lot 2 : une illustration par bombe existante |

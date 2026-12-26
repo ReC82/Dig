@@ -50,6 +50,8 @@ const DigCreatures = (() => {
       i_sheet: 'Fiche dans Collection → 🎒 Inventaire → 🦎 {DIGLINGS}.', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
       ch_referral: 'Cadeau de parrainage', ch_admin: 'Recette', disc_title_ref: 'Œuf de parrainage reçu !', disc_story_ref: 'Tes filleuls ont creusé profond : ce gros œuf chaud est ta récompense. Quelque chose bouge à l\'intérieur…',
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf de recette pour tester l\'incubateur : place-le dans ton incubateur du village.',
+      d_line: 'Régime : {d}', x_got_bag: 'Butin de recette (non crédité) :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: '🧪 Inventaire de recette (non crédité)',
+      x_natural_txt: 'Le lieu décide de ce qui s\'y trouve, le régime de l\'espèce décide de ce que ton {DIGLING} rapporte. Aucun besoin de le nourrir.',
       x_title: '🧭 Exploration', x_test: '🧪 Recette', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
       x_depart: '🎒 Départ…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
       x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l} — ajouté à ton inventaire', x_got_test: 'Butin de recette : {l} (non crédité)', x_nothing: 'rien cette fois',
@@ -133,6 +135,8 @@ const DigCreatures = (() => {
       i_sheet: 'Card in Collection → 🎒 Inventory → 🦎 {DIGLINGS}.', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
       ch_referral: 'Referral gift', ch_admin: 'Test', disc_title_ref: 'Referral egg received!', disc_story_ref: 'Your friends dug deep: this big warm egg is your reward. Something is moving inside…',
       disc_title_test: 'Experimental egg received', disc_story_test: 'A test egg to try the incubator: place it in your village incubator.',
+      d_line: 'Diet: {d}', x_got_bag: 'Test loot (not credited):', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: '🧪 Test inventory (not credited)',
+      x_natural_txt: 'The place decides what can be found, the species\' diet decides what your {DIGLING} brings back. You never need to feed it.',
       x_title: '🧭 Exploration', x_test: '🧪 Test run', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
       x_depart: '🎒 Setting off…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
       x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l} — added to your inventory', x_got_test: 'Test loot: {l} (not credited)', x_nothing: 'nothing this time',
@@ -213,6 +217,8 @@ const DigCreatures = (() => {
       i_sheet: 'Fiche in Collectie → 🎒 Inventaris → 🦎 {DIGLINGS}.', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
       ch_referral: 'Peterschapscadeau', ch_admin: 'Test', disc_title_ref: 'Peterschapsei ontvangen!', disc_story_ref: 'Je vrienden groeven diep: dit grote warme ei is je beloning. Er beweegt iets binnenin…',
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een testei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
+      d_line: 'Dieet: {d}', x_got_bag: 'Testbuit (niet bijgeschreven):', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: '🧪 Testinventaris (niet bijgeschreven)',
+      x_natural_txt: 'De plek bepaalt wat er te vinden is, het dieet van de soort bepaalt wat je {DIGLING} meebrengt. Je hoeft hem nooit te voeren.',
       x_title: '🧭 Verkenning', x_test: '🧪 Testronde', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
       x_depart: '🎒 Vertrek…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
       x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l} — in je inventaris', x_got_test: 'Testbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
@@ -293,6 +299,8 @@ const DigCreatures = (() => {
       i_sheet: 'Ficha en Colección → 🎒 Inventario → 🦎 {DIGLINGS}.', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
       ch_referral: 'Regalo de padrino', ch_admin: 'Prueba', disc_title_ref: '¡Huevo de padrino recibido!', disc_story_ref: 'Tus ahijados cavaron hondo: este gran huevo tibio es tu recompensa. Algo se mueve dentro…',
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
+      d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: '🧪 Inventario de prueba (no acreditado)',
+      x_natural_txt: 'El lugar decide lo que se puede encontrar y la dieta de la especie decide lo que trae tu {DIGLING}. Nunca hace falta alimentarlo.',
       x_title: '🧭 Exploración', x_test: '🧪 Prueba', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
       x_depart: '🎒 Saliendo…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
       x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l} — añadido a tu inventario', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
@@ -629,6 +637,7 @@ const DigCreatures = (() => {
     t.appendChild(el('span', 'cr-sub', `${c.sex === 'm' ? tr('male') : tr('female')} · ${tr('level', { n: c.level })}${c.variant !== 'normal' ? ` · ${tr('variant', { v: loc(c.variantNames) })}` : ''}`));
     const ty = _typeOf(c.species.typeId);
     if (ty) t.appendChild(_typeChip(ty, c.species.rarity));
+    if (c.species.diet) t.appendChild(_dietChip(c.species.diet));
     head.appendChild(t);
     card.appendChild(head);
     // #158 : stamina effective (récupération calculée par le serveur) quand l'exploration concerne cette créature
@@ -684,6 +693,33 @@ const DigCreatures = (() => {
     const it = ((data && data.exploreItems) || {})[r.item];
     return `${(it && it.icon) || '•'} ${_iname(r.item)} ${r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`}`;
   }
+  /** #170 — pastilles illustrées de ressources : [{ item, text, seed?, title? }] (visuel IA, repli emoji). */
+  function _resChips(list, cls = '') {
+    const ul = el('ul', `crx-chips${cls ? ` ${cls}` : ''}`);
+    for (const x of list) {
+      const it = ((data && data.exploreItems) || {})[x.item] || {};
+      const li = el('li', `crx-chip rar-${x.rarity || it.rarity || 'commun'}${x.seed ? ' is-seed' : ''}`);
+      if (it.image) { const im = document.createElement('img'); im.src = it.image; im.alt = ''; im.onerror = () => im.replaceWith(el('span', null, _iicon(x.item))); li.appendChild(im); }
+      else li.appendChild(el('span', null, _iicon(x.item)));
+      li.appendChild(el('span', null, `${_iname(x.item)} ${x.text}`));
+      if (x.title) li.title = x.title;
+      ul.appendChild(li);
+    }
+    return ul;
+  }
+  const _lootChips = (loot, cls) => _resChips(Object.entries(loot || {}).filter(([, q]) => q > 0).map(([item, q]) => ({ item, text: `×${num(q)}`, seed: /^graine_/.test(item) })), cls);
+  /** #170 — butins naturels possibles d'un lieu pour CE Digling (calculés par le serveur selon le régime de l'espèce). */
+  function _forageBlock(f, x) {
+    const box = el('div', 'crx-forage');
+    const d = loc(x.forage && x.forage.diet && x.forage.diet.names) || '—';
+    const label = x.forage && x.forage.simulated ? `${d}, ${tr('x_sim')}` : d;
+    if (!f.items.length && !f.seeds.length) { box.appendChild(el('span', 'crx-fo-none', tr('x_natural_none', { d: label }))); return box; }
+    if (f.items.length) box.appendChild(el('span', 'crx-fo-title', tr('x_natural', { n: num(f.finds), d: x.forage && x.forage.simulated ? ` (${label})` : '' })));
+    const q = r => (r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`);
+    box.appendChild(_resChips([...f.items.map(r => ({ item: r.item, rarity: r.rarity, text: q(r), title: _rar(r.rarity) })),
+      ...f.seeds.map(r => ({ item: r.item, rarity: r.rarity, seed: true, text: tr('x_seed', { p: num(f.seedChancePct) }), title: tr('x_seed_t', { p: num(f.seedChancePct) }) }))]));
+    return box;
+  }
   async function _xact(kind, c, extra = {}) {
     if (busy || !api) return;
     const k = `${kind}:${c.uuid}:${JSON.stringify(extra)}`;
@@ -701,7 +737,7 @@ const DigCreatures = (() => {
       flash = { ok: false, text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err'), x: c.uuid };
     } else if (kind === 'claim') {
       const res = r.data.result || {};
-      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid };
+      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.test ? res.loot : null };
       try { if (typeof showAchievement === 'function') showAchievement('🎒', flash.text, 'success', { key: `explore:${res.exploration}` }); } catch (_) {}
       // #158 : butin réel crédité → l'onglet Inventaire relit son stock (sinon il resterait celui d'avant la récupération)
       if (res.credited) try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {}
@@ -751,7 +787,8 @@ const DigCreatures = (() => {
     if (x.mode === 'test') head.appendChild(el('span', 'cri-tag', tr('x_test')));
     if (gv) head.appendChild(el('span', 'cri-tag crx-givre-tag', tr('x_givre_tag')));
     box.appendChild(head);
-    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
+    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.loot && x.forage ? tr('x_got_bag') : flash.text));
+    if (flash && flash.x === c.uuid && flash.loot && x.forage) { box.appendChild(_lootChips(flash.loot, flash.shown ? '' : 'is-new')); flash.shown = true; }   // #170 : animé une seule fois
     const zoneOf = id => x.zones.find(z => z.id === id) || null;
     if (x.current) {
       const zone = zoneOf(x.current.zoneId);
@@ -779,7 +816,7 @@ const DigCreatures = (() => {
       if (tired && !done) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(x.staminaReadyInMs) })));
       const list = el('div', 'crx-zones');
       for (const z of x.zones) {
-        const t = el('div', 'crx-zone');
+        const t = el('div', `crx-zone${z.forage ? ' has-forage' : ''}`);
         const th = el('div', 'crx-thumb');
         if (z.thumb || z.image) th.style.backgroundImage = `url("${z.thumb || z.image}")`; else th.textContent = z.icon || '🧭';
         th.setAttribute('aria-hidden', 'true');
@@ -791,8 +828,9 @@ const DigCreatures = (() => {
         const withImg = !!(rimg && rimg.image);
         const lootLine = el('span', 'crx-loot', z.rewards.map((r, i) => (withImg && i === 0 ? _range(r).replace(/^\S+\s/, '') : _range(r))).join(' · '));
         if (withImg) { const im = document.createElement('img'); im.className = 'crx-res-img'; im.src = rimg.image; im.alt = ''; im.onerror = () => im.remove(); lootLine.prepend(im); }
-        info.appendChild(lootLine);
+        if (z.rewards.length) info.appendChild(lootLine);
         t.appendChild(info);
+        if (z.forage) t.appendChild(_forageBlock(z.forage, x));
         const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost })); b.type = 'button';
         b.disabled = busy || tired || done;
         b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));
@@ -804,11 +842,19 @@ const DigCreatures = (() => {
     // #158 (recette du 25/12) : « dernier butin » (même pendant une nouvelle sortie) distinct du « cumul » des recettes ;
     // les anciennes ressources de mine sont sur une ligne à part, marquées comme retirées (journal et registre inchangés).
     if (x.last && x.last.loot && !(flash && flash.x === c.uuid)) box.appendChild(el('p', 'cr-line muted crx-last', tr(x.mode === 'test' ? 'x_last_test' : 'x_last', { l: _items(x.last.loot, x.last.legacy || []) })));
-    if (x.testLoot && Object.keys(x.testLoot).length) box.appendChild(el('p', 'cr-line muted crx-testloot', tr('x_test_loot', { l: _items(x.testLoot) })));
+    if (x.testLoot && Object.keys(x.testLoot).length) {
+      if (x.forage) {   // #170 : inventaire de recette illustré, replié
+        const inv = el('details', 'cri-rules crx-bag');
+        inv.appendChild(el('summary', null, `${tr('x_bag')} · ${num(Object.keys(x.testLoot).length)}`));
+        inv.appendChild(_lootChips(x.testLoot));
+        box.appendChild(inv);
+      } else box.appendChild(el('p', 'cr-line muted crx-testloot', tr('x_test_loot', { l: _items(x.testLoot) })));
+    }
     if (x.testLootLegacy && Object.keys(x.testLootLegacy).length) box.appendChild(el('p', 'cr-line muted crx-testlegacy', tr('x_test_legacy', { l: _items(x.testLootLegacy) })));
     const det = el('details', 'cri-rules');
     det.appendChild(el('summary', null, `ⓘ ${tr('x_rules')}`));
     det.appendChild(el('p', 'cri-muted', tr(gv ? 'x_rules_givre' : 'x_rules_txt', { d: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost, r: x.rules.staminaRegenPerHour, m: num(x.daily ? x.daily.max : 0) })));
+    if (x.forage) det.appendChild(el('p', 'cri-muted', tr('x_natural_txt')));
     if (x.mode === 'test') det.appendChild(el('p', 'cri-muted', tr('x_test_txt')));
     box.appendChild(det);
     return box;
@@ -822,6 +868,12 @@ const DigCreatures = (() => {
   function _typeChip(t, rarity) {
     const c = el('span', `cr-type rar-${rarity || 'commun'}`, `${t.icon || ''} ${loc(t.names)}${rarity ? ` · ${_rar(rarity)}` : ''}`);
     c.style.setProperty('--cr-type', t.color || '#888');
+    return c;
+  }
+  /** #170 — pastille du régime alimentaire de l'espèce (descriptif : ni faim, ni nourrissage). */
+  function _dietChip(d) {
+    const n = loc(d.names), c = el('span', 'cr-diet', `${d.icon || ''} ${n}`);
+    c.title = tr('d_line', { d: n }); c.setAttribute('aria-label', c.title);
     return c;
   }
   // #153 (24/12) : plusieurs matériaux ciblés (tous les légendaires) — noms complets dans la règle, icônes seules dans le bestiaire
@@ -888,6 +940,7 @@ const DigCreatures = (() => {
     t.appendChild(el('strong', null, sp.discovered ? loc(sp.names) : tr('b_unknown')));
     if (sp.type) t.appendChild(_typeChip(sp.type, sp.rarity));
     else if (sp.rarity) t.appendChild(el('span', 'cr-sub', _rar(sp.rarity)));
+    if (sp.discovered && sp.diet) t.appendChild(_dietChip(sp.diet));
     head.appendChild(t);
     card.appendChild(head);
     card.appendChild(el('p', `cr-line cr-bdesc${sp.discovered ? '' : ' is-secret'}`, sp.discovered ? loc(sp.descriptions) : tr('b_secret')));

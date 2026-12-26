@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T03:18:49.920Z",
+  "material": "soie",
+  "candidate": "soie-20261226-031819-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A small skein of wild spun silk, premium stylized 3D low-poly game resource icon. One soft oval skein of pale silk thread, neatly wound with visible thread strands and one loose curled end, resting around a tiny twig. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: ivory and pearl white silk with soft lavender shadows, a touch of brown twig. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "419f041f0aa2cbaf6cdb74e59a82b7c84ad8b18ff0dee7c851b0c11b1700a45a",
+  "usage": {
+    "input_tokens": 1295,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 271
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3051
+  },
+  "cost_usd": 0.0818,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30361,
+  "raw_sha256": "1729e2138bb237e579bb9f6ec371c4902548e9109813e39f036044c01cadd5fd",
+  "prompt": "A small skein of wild spun silk, premium stylized 3D low-poly game resource icon. One soft oval skein of pale silk thread, neatly wound with visible thread strands and one loose curled end, resting around a tiny twig. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: ivory and pearl white silk with soft lavender shadows, a touch of brown twig. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "soie-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6049861907958984,
+        "partialRatio": 0.39501380920410156,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 100,
+          "top": 134,
+          "right": 919,
+          "bottom": 885,
+          "width": 820,
+          "height": 752
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1201171875,
+      "top": 0.15234375,
+      "right": 0.1201171875,
+      "bottom": 0.1513671875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        187,
+        171,
+        164
+      ],
+      "highlightRatio": 0.73,
+      "contrast": {
+        "bloc pierre (#4b5563)": 3.41,
+        "bloc pierre (#374151)": 4.65,
+        "page (#111827)": 8
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1088906,
+        "sha256": "3c7d6aaad36c8ec625b4a6b34581e0b5bc7ff1feece6eab1d3b2e09f7e1884ef"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 14942,
+        "sha256": "66eb04103999cd7f2bf5d1e2822e1029b3b7a4532079e55eb5982b4f1b743543"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5802,
+        "sha256": "6485fe772db114dd79bdbb48162d2802a2c551319575e1a5ecd581674cb381f5"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}
