@@ -661,6 +661,14 @@ const I18n = (() => {
       },
       // Fiches de la barre du haut (#108)
       blk: {
+        tab_dmg: "Pioche",
+        tab_coins: "Pièces",
+        souvenirs: "Souvenirs",
+        trophies: "Trophées",
+        mults: "Multiplicateurs",
+        other_src: "Autres",
+        off_block: "Pour un autre bloc",
+        off_time: "Pas en ce moment",
         title: "Détail du bloc",
         none: "Aucun bloc pour l'instant.",
         hp: "Points de vie",
@@ -2340,6 +2348,14 @@ const I18n = (() => {
       },
       // Fiches de la barre du haut (#108)
       blk: {
+        tab_dmg: "Pickaxe",
+        tab_coins: "Coins",
+        souvenirs: "Souvenirs",
+        trophies: "Trophies",
+        mults: "Multipliers",
+        other_src: "Others",
+        off_block: "For another block",
+        off_time: "Not right now",
         title: "Block details",
         none: "No block right now.",
         hp: "Hit points",
@@ -4018,6 +4034,14 @@ const I18n = (() => {
       },
       // Fiches de la barre du haut (#108)
       blk: {
+        tab_dmg: "Houweel",
+        tab_coins: "Munten",
+        souvenirs: "Souvenirs",
+        trophies: "Trofeeën",
+        mults: "Vermenigvuldigers",
+        other_src: "Andere",
+        off_block: "Voor een ander blok",
+        off_time: "Niet op dit moment",
         title: "Blokdetails",
         none: "Nu geen blok.",
         hp: "Levenspunten",
@@ -5696,6 +5720,14 @@ const I18n = (() => {
       },
       // Fiches de la barre du haut (#108)
       blk: {
+        tab_dmg: "Pico",
+        tab_coins: "Monedas",
+        souvenirs: "Recuerdos",
+        trophies: "Trofeos",
+        mults: "Multiplicadores",
+        other_src: "Otros",
+        off_block: "Para otro bloque",
+        off_time: "Ahora no",
         title: "Detalle del bloque",
         none: "Ningún bloque por ahora.",
         hp: "Puntos de vida",

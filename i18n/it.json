@@ -2147,6 +2147,13 @@
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
   },
+  "blk.mults": {
+   "text": "Moltiplicatori",
+   "src": "f9fcf437147d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
   "blk.no_coins": {
    "text": "Questo blocco non dà monete.",
    "src": "d98a872ac110",
@@ -2160,6 +2167,20 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.off_block": {
+   "text": "Per un altro blocco",
+   "src": "2a10f0e6833a",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
+  "blk.off_time": {
+   "text": "Non in questo momento",
+   "src": "754951d9e8b7",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
   },
   "blk.open_coins": {
    "text": "Vedi il calcolo delle monete",
@@ -2175,6 +2196,13 @@
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
   },
+  "blk.other_src": {
+   "text": "Altri",
+   "src": "10771c69aa25",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
   "blk.per_block": {
    "text": "/ blocco",
    "src": "86e2507e7386",
@@ -2189,12 +2217,40 @@
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
   },
+  "blk.souvenirs": {
+   "text": "Souvenir",
+   "src": "fba69e9484ad",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
+  "blk.tab_coins": {
+   "text": "Monete",
+   "src": "9573520bd14d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
+  "blk.tab_dmg": {
+   "text": "Piccone",
+   "src": "8c365a9e9e49",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.339Z"
+  },
   "blk.title": {
    "text": "Dettaglio del blocco",
    "src": "10838e29d0c5",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.trophies": {
+   "text": "Trofei",
+   "src": "91a11b38ddc5",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
   },
   "block.amethyste": {
    "text": "Ametista",
