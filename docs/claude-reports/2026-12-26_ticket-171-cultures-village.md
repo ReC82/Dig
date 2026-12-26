@@ -1,3 +1,129 @@
+# Ticket #171 — Cultures, puits et butins naturels du village
+
+- Ticket pilote : #171 « [P2][Village] Ouvrir cultures, puits et butins naturels ensemble (#170/#172) » — https://github.com/ReC82/Dig/issues/171
+- Livré avec : #170 (butins naturels d'expédition) et #172 (puits). Session DIGORCH du 26/12/2026, après-midi.
+
+## Ouverture publique du 26/12/2026 — GO conjoint #170 + #171 + #172
+
+### 1. État réel
+
+**Déployé en production `5c587f1` le 26/12/2026 à 15:40** (Bruxelles), en **un seul déploiement** pour les trois tickets, et **actif pour tous les
+inscrits**. Le bac à sable de `lody` est archivé puis retiré. En attente de recette du propriétaire, qui seul ferme les tickets.
+
+### 2. Ce qui change pour les joueurs
+
+1. **Expédition de 2 h** (⚡40) : le Digling rapporte 3 trouvailles naturelles selon son régime et le lieu, en plus du bois de la Lisière. Un herbivore
+   ou un omnivore a 25 % de chance de rapporter une graine.
+2. **Puits** : à construire dans Mon village. On descend le seau, on attend 30 min, on le remonte : 1 seau d'eau.
+3. **Cultures** : planter une graine sur une parcelle sans bâtiment, arroser, récolter. La parcelle redevient libre.
+
+Graines, eau et récoltes sont dans le vrai inventaire. Rien n'est vendable, consommable ni compté au classement.
+
+| Culture | Où trouver la graine | Chance par sortie | Pousse | Eau | Récolte |
+|---|---|---|---|---|---|
+| Blé | Lisière des bois, Rives du lac | 12,5 % | 4 h | 1 seau | 3–5 blés |
+| Roncier | Lisière des bois | 12,5 % | 12 h | 2 seaux | 3–6 baies |
+| Lampiole | Rives du lac | 12,5 % | 24 h | 3 seaux | 1–2 fleurs |
+
+Le Mousselin, premier œuf de chaque compte, est herbivore : les trois graines sont accessibles à tous.
+
+| Autre valeur | Réglage | Où la changer (panel) |
+|---|---|---|
+| Puits | 5 000 pièces, 40 pierre, 15 argile (débités) | 🏡 Mon village → Bâtiments → `puits` |
+| Seau | 30 min, 1 seau | 🏡 Mon village → 🌱 Cultures |
+| Pousse, eau, récolte | tableau ci-dessus | 🏡 Mon village → 🌱 Cultures |
+| Trouvailles et graines | 3 par sortie, 25 % | 🥚 Diglings → Tests admin → Exploration |
+
+Ces valeurs sont celles des rapports #170, #171 et #172, sans changement.
+
+**Point à surveiller** : la maison remplit la première parcelle. Il faut donc deux extensions (50 000 puis 100 000 pièces, plus des matériaux) pour avoir le
+puits et une culture. C'est le prix actuel du terrain, non modifié ici.
+
+Ajouts faits en chemin :
+
+- Sans graine, l'écran dit où en trouver et mène aux Diglings.
+- Le bâtiment décoratif « Parcelle cultivable » (1 500 pièces) annonçait encore des cultures « plus tard ». Son texte dit maintenant que c'est une
+  décoration et que l'on plante sur une parcelle sans bâtiment.
+- La durée de 24 h s'affichait « 1 j », même en anglais : corrigé.
+- Points « nouveau » sur Cultures et Puits.
+
+### 3. Fonctionnement technique
+
+- **Une seule décision, une seule transaction** (`crops.applyOpening`, id `issue170-171-172-public-opening-2026-12-26`) : cultures, puits et butins s'ouvrent
+  ensemble ou pas du tout. Elle ne se rejoue jamais et respecte un OFF du panel.
+- **Recette** : le stock de test (graines et eau) est copié dans `village_audit`, puis retiré. Rien n'est converti.
+- **Défaut corrigé avant l'ouverture** : réinitialiser la recette aurait effacé de vraies cultures, car les lignes de test et réelles portaient la même
+  étiquette. Elles sont maintenant séparées, et un test le vérifie.
+- Fichiers principaux : `server/crops.js`, `server/well.js`, `server/previews.js`, `server/discovery.js`, `public/js/village.js`, panel Cultures.
+
+### 4. Test à faire dans le jeu (environ 5 min, plus les attentes)
+
+1. Recharge le jeu → 🏡 Mon village → 🌱 Cultures. Attendu : aucun texte de recette, stock de test disparu.
+2. Puits → Construire. Attendu : 5 000 pièces, 40 pierre et 15 argile débitées une fois.
+3. Descendre le seau ; 30 min plus tard, le remonter. Attendu : +1 seau.
+4. Mes Diglings → un herbivore ou un omnivore (Mousselin, par exemple) → Exploration → 2 h → récupérer. Attendu : trouvailles dans Collection → Inventaire,
+   et une graine environ une fois sur quatre.
+5. Avec une graine de blé : planter, arroser, revenir 4 h plus tard, récolter. Attendu : 3 à 5 blés, parcelle libre.
+
+Pour les développeurs : `node scripts/validate.js` ; `test/crops-opening-171.test.js` ; `test/e2e/crops-opening-171.e2e.js` (commande dans son en-tête).
+
+### 5. Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 285/285 fichiers, **2184/2184 verts** en 14 min 31 s, arbre `d21539e7ddd6`. Preuve réutilisée pour develop et la
+  release (contenu identique).
+- **GitHub Actions** : success sur la branche (https://github.com/ReC82/Dig/actions/runs/51960628769), sur develop
+  (https://github.com/ReC82/Dig/actions/runs/51962310598) et sur main (https://github.com/ReC82/Dig/actions/runs/51962627007).
+- **Version servie** : `1.0.0+5c587f1`, code 200 sur dig.lodygames.com et dig.lodylands.com.
+- **Copie de la base de production** : ouverture appliquée une fois, non rejouée au second démarrage, 16 tables de joueurs identiques.
+- **Production après déploiement** : quick_check ok, mêmes 16 tables identiques à la sauvegarde, décision notée une fois, aucune erreur au journal.
+- **Drapeaux** : `crops` private → public, butins naturels off → ouverts ; lignes restreintes 5 → 4, à examiner 1 → 0.
+- `test/crops-opening-171.test.js` (7 tests) : boucle réelle complète, chaque action envoyée deux fois sans double gain ni double débit, manque d'eau sans
+  perte, autre appareil refusé, bâtiment et culture jamais superposés, OFF, redémarrage, réinitialisation de recette, échec d'ouverture annulé en entier.
+- Navigateur, parcours réel **41/41** : 320 / 390 / PC, FR/EN/NL/ES, double clic, deux appareils, inventaire, panel. Parcours de recette rejoués :
+  cultures 42/42, puits 56/56, butins 36/36.
+- **Non fait** : téléphone réel ; attentes de 30 min, 2 h et 4 à 24 h en temps réel (l'heure est avancée dans la base de test).
+- Limite : le village n'est traduit qu'en FR/EN/NL/ES.
+
+### 6. Déploiement
+
+- Version précédente `dba478b` → `5c587f1`, sans `npm ci`. Sauvegarde vérifiée : `dig-20261226-154029-pre-deploy-5c587f1.sqlite`.
+- **Retour arrière du code** : `git -C /home/ubuntu/Dig reset --keep dba478b && sudo systemctl restart dig`, base conservée. L'ancien code traite les
+  cultures comme fermées aux joueurs : préférer l'arrêt par le panel si des cultures sont en cours.
+- **Arrêt d'urgence** : panel → drapeau `crops` sur OFF (cultures, seaux et stocks conservés). Si l'arrêt dure, couper aussi les butins naturels.
+- Classement : **Après lancement**.
+
+### 7. Règles de livraison
+
+- **Changelog joueur** : `2026-12-26-cultures-et-puits` (nouveauté majeure), publiée à 15:50, constaté en base.
+- **Bientôt** : `cultures-village`, `puits-village` et `expeditions-naturelles` archivées par cette entrée (`replacesSoon`).
+- **API IA** : aucun appel IA ; visuels déjà créés par #170, #171 et #172.
+- **Recette UX** : captures 320 / 390 / PC relues. Tenus : action principale visible, textes courts, règles derrière ⓘ, aucun débordement, visuels IA (U13),
+  animations de seau et de récolte jouées une fois (U14). Non tenus : à 320 px, la liste des graines demande de défiler quand on n'en a aucune ; à 320 px,
+  le titre « Puits » est coupé dans l'en-tête.
+- **Choix faits seul** : barèmes des rapports gardés tels quels ; une récolte ne rend pas de graine (à revoir avec #188) ; la graine de roseau n'est pas
+  distribuée, aucune culture ne l'utilise.
+
+### 8. Décisions demandées
+
+Aucune décision utilisateur nécessaire.
+
+### 9. Reste à faire
+
+Rien pour ces trois briques. Suites déjà prévues ailleurs : nouveaux lieux (#188), terrain (#173).
+
+### 10. Nettoyage
+
+**Nettoyage fin de ticket #171** : 2 élément(s) supprimé(s) (339.1 Mo) · libre 22.01 Go → 22.34 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-171-3gJQrg (96.3 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-5c587f1 (242.8 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-171 — worktree du ticket conservé (ajouter --remove-worktree une fois tout intégré)
+
+Quatre scripts temporaires de la session à la racine de `/tmp` supprimés aussi. Le worktree du ticket est retiré après l'intégration de ce rapport.
+
+---
+
+*La suite décrit la première livraison (26/12, nuit, recette privée).*
+
 # Ticket #171 — Cultures du village : graines, plantation sur parcelle et récolte
 
 - Ticket : #171 « [P2][Village] Cultures — graines rares, plantation sur parcelles et récolte » — https://github.com/ReC82/Dig/issues/171
