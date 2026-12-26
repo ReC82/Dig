@@ -645,6 +645,7 @@ function init() {
   addCol('creatures', 'test', 'INTEGER NOT NULL DEFAULT 0');
   addCol('creatures', 'retired_at', 'TEXT');
   addCol('creature_incubations', 'retired_at', 'TEXT');
+  addCol('creature_incubations', 'ready_read_at', 'TEXT');                  // #191 : avis « prêt à éclore » lu dans la cloche
   // #163 (24/12) : types d'espèces (descriptifs), numéro public individuel des créatures (#0001…), premier œuf
   addCol('creature_species', 'type_id', 'TEXT');
   addCol('creatures', 'public_no', 'INTEGER');
@@ -2536,6 +2537,51 @@ function _incView(inc, nowMs) {
   };
 }
 
+// ── #191 : carte du village et avis « prêt à éclore » (lecture seule, rien n'est avancé en base) ─────────────
+
+/** Incubations RÉELLES en cours dans un bâtiment du village, tant que l'incubation est ouverte à ce compte (ou œuf de recette). */
+function _placedIncs(userId, nowMs) {
+  const open = access(userId)?.scope === 'real';
+  return conn().prepare(`SELECT i.*, b.type AS b_type, b.level AS b_level, k.names AS b_names FROM creature_incubations i
+      JOIN creature_eggs e ON e.uuid = i.egg_uuid AND e.status = 'incubating' AND e.retired_at IS NULL
+      JOIN village_buildings b ON b.id = i.building_id AND b.scope = 'real' AND b.user_id = i.user_id
+      LEFT JOIN village_catalog k ON k.id = b.type
+     WHERE i.scope = 'real' AND i.user_id = ? AND i.status = 'active' AND i.retired_at IS NULL AND (? OR e.test = 1) ORDER BY i.id`)
+    .all(userId, open ? 1 : 0).map(r => ({ row: r, inc: _incRow(r), view: _incView(_incRow(r), nowMs) }));
+}
+/** État compact par incubateur pour la carte : le client ne fait que l'extrapoler (VillageGrid.incState). */
+function mapIncubations(userId, nowMs = Date.now()) {
+  return _placedIncs(userId, nowMs).map(({ view: v }) => ({ id: v.id, buildingId: v.buildingId, ready: v.ready, progressMs: v.progressMs, durationMs: v.durationMs,
+    speed: v.speed, timeScale: v.timeScale, heatMs: v.fuelRealMsLeft, careMs: Math.max(0, Date.parse(v.careDueAt) - nowMs) }));
+}
+/**
+ * Avis personnels de la cloche : UN par cycle (identifiant = incubation), déduit de l'état réel à chaque lecture — fin hors
+ * ligne et autre appareil compris, jamais pour un cycle éclos. `nextMs` : délai réel avant la prochaine fin prévue
+ * (chaleur et soin suffisants), pour une seule relecture au bon moment.
+ */
+function readyNotices(userId, nowMs = Date.now()) {
+  const items = [];
+  let nextMs = null;
+  for (const { row, inc, view: v } of _placedIncs(userId, nowMs)) {
+    if (v.ready) {
+      items.push({ id: inc.id, kind: 'egg_ready', buildingId: inc.buildingId, building: { type: row.b_type, level: row.b_level, names: _json(row.b_names, {}) }, read: !!row.ready_read_at });
+    } else if (v.heating && v.speed > 0) {
+      const eta = Math.ceil((v.durationMs - v.progressMs) / (v.timeScale * v.speed));
+      if (advance(inc, inc.params, nowMs + eta + 1000).ready) nextMs = nextMs == null ? eta : Math.min(nextMs, eta);
+    }
+  }
+  return { items, nextMs };
+}
+/** Avis lus (panneau ouvert) : seulement ceux du compte, seulement une fois l'œuf réellement prêt. */
+function markReadyRead(userId, ids, nowMs = Date.now()) {
+  const want = new Set((Array.isArray(ids) ? ids : []).slice(0, 50).map(Number).filter(Number.isInteger));
+  if (!want.size) return 0;
+  const upd = conn().prepare("UPDATE creature_incubations SET ready_read_at = datetime('now') WHERE id = ? AND user_id = ? AND ready_read_at IS NULL");
+  let n = 0;
+  for (const it of readyNotices(userId, nowMs).items) if (want.has(it.id)) n += upd.run(it.id, userId).changes;
+  return n;
+}
+
 // ── Opérations joueur (atomiques, idempotentes) ────────────────────────────────
 
 function _incubators(scope, userId) {
@@ -3220,6 +3266,8 @@ module.exports = {
   speciesDiet, applyDiets170,
   // #184 — grottes sauvages
   creature: _creature, speciesView, retireTestEggs,
+  // #191 — jauge de la carte du village et avis « prêt à éclore »
+  mapIncubations, readyNotices, markReadyRead,
   // #178 — galerie du propriétaire (lecture seule)
   publicSources: _publicSources,
 };

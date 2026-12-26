@@ -374,6 +374,14 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .nm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
 .nm-acts .wn-go { margin: 0; }
 .nm-acts .news-item-link { margin: 0; }
+/* Avis personnel (#191) : œuf prêt à éclore, mène à l'incubateur concerné */
+.news-notice {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) 26px; gap: 10px; align-items: center; width: 100%; margin: 0 0 8px; padding: 8px 10px;
+  border: 1px solid rgba(76, 217, 100, 0.45); border-radius: 12px; background: rgba(76, 217, 100, 0.09); color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.news-notice.is-new { border-color: #4cd964; }
+.news-notice:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.news-notice-ok { width: 24px; height: 24px; border-radius: 50%; background: #1f8f3a; color: #fff; font-weight: 800; font-size: 0.8rem; line-height: 24px; text-align: center; }
 /* À la une : grande vignette au-dessus du texte */
 .nm-hero .nm-main { grid-template-columns: minmax(0, 1fr) 12px; }
 .nm-hero .nm-thumb { grid-column: 1 / -1; width: 100%; height: 120px; border-radius: 10px; }

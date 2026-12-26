@@ -6534,6 +6534,13 @@
    "by": "claude-opus-5-5 (session #50, relu)",
    "at": "2026-11-07T09:39:38.934Z"
   },
+  "news.egg_ready": {
+   "text": "Il tuo uovo è pronto a schiudersi",
+   "src": "4cd031f971a2",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #191)",
+   "at": "2026-12-26T20:18:43.990Z"
+  },
   "news.empty_latest": {
    "text": "Nessuna notizia al momento.",
    "src": "980332ad7d58",

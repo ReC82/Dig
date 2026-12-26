@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1639/1639 textes. Absents → français. */
+/* Italian (preview) : 1640/1640 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1100,6 +1100,7 @@ I18n.registerLocale("it", {
   "discord": "💬 Unisciti al Discord",
   "discord_aria": "Si apre in una nuova scheda",
   "discord_hint": "Facoltativo: chatta con gli altri giocatori e con il team. Il gioco resta aperto e la tua partita continua; Discord non è necessario per giocare.",
+  "egg_ready": "Il tuo uovo è pronto a schiudersi",
   "empty_latest": "Nessuna notizia al momento.",
   "empty_upcoming": "Niente in programma per ora.",
   "latest": "Ultime notizie",

@@ -19,6 +19,7 @@ const DigVillage = (() => {
 
   const TXT = {
     fr: {
+      inc_run: '{n} : incubation {p} %', inc_wait: '{n} : {p} %, ton œuf a besoin de toi', inc_ready: '{n} : œuf prêt à éclore',
       nav: 'Village', title: '🏡 Mon village', back: 'Retour', loading: 'Chargement…', load_err: 'Impossible de charger ton village.', retry: 'Réessayer',
       sandbox: 'Avant-première : village de TEST (stock de test ; aucune pièce, gemme ni fragment n\'est débité).',
       acq_title: 'Ton futur terrain', acq_intro: 'Achète ton premier terrain pour fonder ton village. Il est à toi pour toujours, d\'une saison à l\'autre.',
@@ -84,6 +85,7 @@ const DigVillage = (() => {
       ky_need: '🔒 Atelier niveau {n}', ky_tier_eff: 'ouvre : {k}', ky_smelt: '🔥 Fondre des lingots', e_key_locked: 'Améliore ton atelier pour cette clé. Rien n\'a été débité.', ky_opens: 'Ouvre : {chest}', ky_owned: 'Tu en as {n}', ky_go: '🗝️ Fabriquer ×{n}', ky_confirm: 'Fabriquer {n} × {item} pour {cost} ? Durée : {t}.', ky_works: 'Fabrication : {t}', ky_ready: 'Clés prêtes !', ky_collect: 'Récupérer ×{n}', ky_paused: 'Cette clé est en pause.', ky_pick: 'Choisis une clé', ky_help_txt: 'Quand un coffre apparaît dans la mine, touche le bouton clé à côté du bloc : sa clé l\'ouvre d\'un coup. Le contenu est celui que tu aurais eu en le cassant. Un coffre ouvert avec une clé ne compte pas pour le classement et ne donne pas d\'œuf. Améliore l\'atelier pour débloquer les autres clés. Un lot à la fois, {m} clés de chaque type au plus. Tes clés restent à toi d\'une saison à l\'autre.', ky_test: '🧪 Recette : ingrédients et clés de test, coffre non ouvert pour de vrai', ky_off: 'L\'atelier ouvrira bientôt.', e_key_busy: 'L\'atelier travaille déjà. Rien n\'a été débité.', e_key_empty: 'Ces clés ont déjà été récupérées.', e_key_wait: 'Les clés ne sont pas encore prêtes.', e_key_full: 'Tu as déjà le maximum de clés de ce type. Rien n\'a été débité.', e_craft_required: 'Construis d\'abord ton Atelier d\'artisanat.',
     },
     en: {
+      inc_run: '{n}: incubation {p}%', inc_wait: '{n}: {p}%, your egg needs you', inc_ready: '{n}: egg ready to hatch',
       nav: 'Village', title: '🏡 My village', back: 'Back', loading: 'Loading…', load_err: 'Couldn\'t load your village.', retry: 'Try again',
       sandbox: 'Preview: TEST village (test stock; no coins, gems or fragments are spent).',
       acq_title: 'Your future land', acq_intro: 'Buy your first plot of land to found your village. It\'s yours forever, from one season to the next.',
@@ -149,6 +151,7 @@ const DigVillage = (() => {
       ky_need: '🔒 Workshop level {n}', ky_tier_eff: 'unlocks: {k}', ky_smelt: '🔥 Smelt ingots', e_key_locked: 'Upgrade your workshop for this key. Nothing was charged.', ky_opens: 'Opens: {chest}', ky_owned: 'You have {n}', ky_go: '🗝️ Craft ×{n}', ky_confirm: 'Craft {n} × {item} for {cost}? Time: {t}.', ky_works: 'Crafting: {t}', ky_ready: 'Keys ready!', ky_collect: 'Collect ×{n}', ky_paused: 'This key is paused.', ky_pick: 'Choose a key', ky_help_txt: 'When a chest appears in the mine, tap the key button next to the block: its key opens it in one go. You get exactly what breaking it would have given you. A chest opened with a key doesn\'t count for the ranking and gives no egg. Upgrade the workshop to unlock the other keys. One batch at a time, up to {m} keys of each type. Your keys stay yours from season to season.', ky_test: '🧪 Trial: test ingredients and keys, chest not really opened', ky_off: 'The workshop will open soon.', e_key_busy: 'The workshop is already busy. Nothing was charged.', e_key_empty: 'These keys have already been collected.', e_key_wait: 'The keys aren\'t ready yet.', e_key_full: 'You already have the maximum number of these keys. Nothing was charged.', e_craft_required: 'Build your Craft workshop first.',
     },
     nl: {
+      inc_run: '{n}: broeden {p}%', inc_wait: '{n}: {p}%, je ei heeft je nodig', inc_ready: '{n}: ei klaar om uit te komen',
       nav: 'Dorp', title: '🏡 Mijn dorp', back: 'Terug', loading: 'Laden…', load_err: 'Je dorp kon niet geladen worden.', retry: 'Opnieuw proberen',
       sandbox: 'Voorproefje: TEST-dorp (testvoorraad; er worden geen munten, edelstenen of fragmenten uitgegeven).',
       acq_title: 'Je toekomstige grond', acq_intro: 'Koop je eerste stuk grond om je dorp te stichten. Het blijft voor altijd van jou, van seizoen tot seizoen.',
@@ -214,6 +217,7 @@ const DigVillage = (() => {
       ky_need: '🔒 Werkplaats niveau {n}', ky_tier_eff: 'ontgrendelt: {k}', ky_smelt: '🔥 Staven smelten', e_key_locked: 'Verbeter je werkplaats voor deze sleutel. Er is niets aangerekend.', ky_opens: 'Opent: {chest}', ky_owned: 'Je hebt er {n}', ky_go: '🗝️ Maak ×{n}', ky_confirm: '{n} × {item} maken voor {cost}? Duur: {t}.', ky_works: 'Aan het maken: {t}', ky_ready: 'Sleutels klaar!', ky_collect: 'Ophalen ×{n}', ky_paused: 'Deze sleutel is gepauzeerd.', ky_pick: 'Kies een sleutel', ky_help_txt: 'Verschijnt er een kist in de mijn, tik dan op de sleutelknop naast het blok: haar sleutel opent ze in één keer. Je krijgt precies wat je ook door breken had gekregen. Een kist die je met een sleutel opent, telt niet mee voor de ranglijst en geeft geen ei. Verbeter de werkplaats om de andere sleutels te ontgrendelen. Eén lading tegelijk, hoogstens {m} sleutels van elk type. Je sleutels blijven van jou, seizoen na seizoen.', ky_test: '🧪 Proef: testingrediënten en -sleutels, kist gaat niet echt open', ky_off: 'De werkplaats opent binnenkort.', e_key_busy: 'De werkplaats is al bezig. Er is niets aangerekend.', e_key_empty: 'Deze sleutels zijn al opgehaald.', e_key_wait: 'De sleutels zijn nog niet klaar.', e_key_full: 'Je hebt al het maximum van deze sleutels. Er is niets aangerekend.', e_craft_required: 'Bouw eerst je Ambachtswerkplaats.',
     },
     es: {
+      inc_run: '{n}: incubación {p} %', inc_wait: '{n}: {p} %, tu huevo te necesita', inc_ready: '{n}: huevo listo para eclosionar',
       nav: 'Aldea', title: '🏡 Mi aldea', back: 'Volver', loading: 'Cargando…', load_err: 'No se pudo cargar tu aldea.', retry: 'Reintentar',
       sandbox: 'Avance: aldea de PRUEBA (stock de prueba; no se gastan monedas, gemas ni fragmentos).',
       acq_title: 'Tu futuro terreno', acq_intro: 'Compra tu primer terreno para fundar tu aldea. Es tuyo para siempre, de una temporada a otra.',
@@ -361,7 +365,7 @@ const DigVillage = (() => {
   const _cfg = () => (_data && _data.config) || { parcelSize: 4, gridParcels: 7, longPressMs: 1000 };
 
   /** Vue reçue : écart d'horloge mémorisé une fois (comptes à rebours des cultures, #171). */
-  function _setData(d) { _data = d; if (d) d._skew = d.now ? Date.now() - d.now : 0; _lithoWatch(); }
+  function _setData(d) { _data = d; if (d) d._incAt = Date.now(); if (d) d._skew = d.now ? Date.now() - d.now : 0; _lithoWatch(); }
   async function _load() {
     if (!hooks.api) return null;
     let r;
@@ -404,6 +408,18 @@ const DigVillage = (() => {
     openCatalog(type);
     if (typeof switchView === 'function') switchView('village');
   }
+  let _wantBuilding = null;
+  /** #191 : écran d'UN bâtiment précis (avis « prêt à éclore »), le village étant ouvert ou non ; absent → la carte. */
+  function goToBuilding(id) {
+    if (!_allowed) return;
+    if (_opened && _data) {
+      if (_mode !== 'view') _cancelPlace();
+      if (_screen != null) _closeScreen(false);
+      if ((_data.buildings || []).some(b => b.id === id)) { _openScreen(id); return; }
+    }
+    _wantBuilding = id;
+    if (typeof switchView === 'function') switchView('village');
+  }
   async function open() {
     _root = document.getElementById('view-village');
     if (!_root) return;
@@ -428,10 +444,11 @@ const DigVillage = (() => {
     const want = _wantCatalog, built = want && _data && (_data.buildings || []).find(x => x.type === want); _wantCatalog = null;
     if (want && !built && _data && _data.stage === 'developing') _sel = { kind: 'catalog', focus: want };
     render();
-    if (built) _openScreen(built.id);
+    const target = built || (_wantBuilding != null && _data && (_data.buildings || []).find(x => x.id === _wantBuilding)); _wantBuilding = null;
+    if (target) _openScreen(target.id);
   }
   function close() {
-    _opened = false; _screen = null; _stopTick(); if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } _cropGain = null; _cropFx = null;
+    _opened = false; _screen = null; _stopTick(); if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } _incStop(); _cropGain = null; _cropFx = null;
     document.documentElement.classList.remove('vil-open');
     if (_ro) { try { _ro.disconnect(); } catch (_) {} _ro = null; }
     if (_raf) cancelAnimationFrame(_raf);
@@ -500,7 +517,7 @@ const DigVillage = (() => {
     _renderOverlay();
     _renderSheet();
     if (fresh) _fitOwned(); else _draw();
-    _cropLive();
+    _cropLive(); _incLive();
   }
 
   /** `stock` : autre réserve que l'inventaire affiché (#181 : fonte, minerais de test ou réels) — sans raccourci d'achat. `noBuy` : même inventaire, sans raccourci. */
@@ -683,6 +700,11 @@ const DigVillage = (() => {
     if (_data.sandbox) over.appendChild(el('p', 'vil-sandbox', tr('sandbox')));
     if (_mode === 'view') {
       over.appendChild(el('p', 'vil-summary', tr('summary', { p: _data.parcels.length, b: _data.buildings.length })));
+      for (const b of _data.buildings) {   // #191 : même information que les jauges du canevas, pour les lecteurs d'écran
+        const st = _incOf(b); if (st.state === 'empty') continue;
+        const c = _cat(b.type);
+        over.appendChild(el('p', 'sr-only vil-inc-sr', tr(`inc_${st.state}`, { n: c ? loc(c.names) : b.type, p: Math.floor(st.progress * 100) })));
+      }
     }
   }
 
@@ -897,6 +919,68 @@ const DigVillage = (() => {
         if (p) _crFill(n, G.cropState(p, _srvNow()));
       }
     }, 1000);
+  }
+  // ── Incubateurs sur la carte (#191) ─────────────────────────────────────────────────────────────
+  // État reçu avec le village (ou, plus frais, avec l'écran de l'incubateur), extrapolé sans requête. Relecture seulement à une
+  // transition (froid, soin dû, fin prévue), au retour dans l'onglet et toutes les 2 min (autre appareil) ; « prêt » = serveur seul.
+  const INC_TICK = 2000, INC_RESYNC = 120_000, INC_MIN_GAP = 15_000;
+  let _incTimer = 0, _incSigLast = '', _incAsked = 0;
+  function _incOf(b) {
+    if (!G || !_data || b.kind !== 'incubator') return { state: 'empty', progress: 0, due: false };
+    return G.incState((_data.incubations || []).find(i => i.buildingId === b.id), Date.now() - _data._incAt);
+  }
+  const _incAll = () => (_data && _data.buildings || []).map(_incOf).filter(s => s.state !== 'empty');
+  const _incSig = () => _incAll().map(s => `${s.state}:${Math.floor(s.progress * 100)}`).join();
+  function _incStop() { if (_incTimer) { clearInterval(_incTimer); _incTimer = 0; } }
+  /** Au retour de l'écran de l'incubateur : ses données (caresse, charbon, éclosion) remplacent celles de la carte si plus fraîches. */
+  function _incAdopt() {
+    const l = _data && !_data.sandbox && typeof DigCreatures !== 'undefined' && DigCreatures.mapIncubations ? DigCreatures.mapIncubations() : null;
+    if (l && l.at > _data._incAt) { _data.incubations = l.list; _data._incAt = l.at; }
+  }
+  async function _incSync() {
+    if (!_opened || _screen != null || !_data || !hooks.api || Date.now() - _incAsked < INC_MIN_GAP) return;
+    _incAsked = Date.now();
+    let r = null;
+    try { r = await hooks.api('GET', '/api/village'); } catch (_) { r = null; }
+    if (!r || !r.ok || !_data || !_opened) return;
+    if (_incAsked > _data._incAt) { _data.incubations = r.data.incubations || []; _data._incAt = Date.now(); }   // le reste de la vue suit ses propres chargements
+    if (_screen == null) { _renderOverlay(); _draw(); }
+  }
+  function _incLive() {
+    if (!_opened || _screen != null || !(_data.buildings || []).some(b => b.kind === 'incubator')) { _incStop(); return; }
+    _incSigLast = _incSig();
+    if (_incTimer) return;
+    _incTimer = setInterval(() => {
+      if (!_opened || _screen != null || !_data || !_stage) { _incStop(); return; }
+      if (document.visibilityState === 'hidden') return;
+      if (_incAll().some(s => s.due) || Date.now() - _data._incAt > INC_RESYNC) _incSync();
+      const sig = _incSig();
+      if (sig !== _incSigLast) { _incSigLast = sig; _renderOverlay(); _draw(); }
+    }, INC_TICK);
+  }
+  /**
+   * Jauge d'état d'un bâtiment (générique) : barre au bas de l'EMPRISE et pastille dans un coin, tailles bornées en pixels
+   * d'écran — lisible à tout zoom, jamais sur un voisin. `st` = { state: 'run' | 'wait' | 'ready', progress }.
+   */
+  function _drawGauge(ctx, x, y, w, h, st, left) {
+    const px = 1 / cam.s, side = Math.min(w, h), sp = side * cam.s;
+    if (sp < 12) return;
+    const color = st.state === 'ready' ? '#4cd964' : st.state === 'wait' ? '#ffb020' : '#ffd54a';
+    if (sp >= 20) {
+      const bw = w * 0.76, bh = Math.max(4, Math.min(8, sp * 0.07)) * px, bx = x + (w - bw) / 2, by = y + h - bh - Math.max(2, Math.min(6, sp * 0.04)) * px;
+      ctx.fillStyle = 'rgba(10,16,12,0.88)'; ctx.fillRect(bx - 1.5 * px, by - 1.5 * px, bw + 3 * px, bh + 3 * px);
+      ctx.fillStyle = 'rgba(255,255,255,0.20)'; ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = color; ctx.fillRect(bx, by, bw * Math.max(0, Math.min(1, st.progress)), bh);
+    }
+    if (st.state === 'run') return;
+    const r = Math.max(5, Math.min(13, sp * 0.15)) * px, cx = left ? x + r * 1.25 : x + w - r * 1.25, cy = y + r * 1.25;
+    ctx.fillStyle = st.state === 'ready' ? '#1f8f3a' : 'rgba(14,22,16,0.92)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = st.state === 'ready' ? '#ffffff' : color; ctx.lineWidth = r * 0.16; ctx.stroke();
+    ctx.strokeStyle = st.state === 'ready' ? '#ffffff' : color; ctx.lineWidth = r * 0.28;
+    ctx.beginPath();
+    if (st.state === 'ready') { ctx.moveTo(cx - r * 0.45, cy + r * 0.02); ctx.lineTo(cx - r * 0.12, cy + r * 0.36); ctx.lineTo(cx + r * 0.46, cy - r * 0.34); }
+    else { ctx.moveTo(cx, cy - r * 0.55); ctx.lineTo(cx, cy + r * 0.12); ctx.moveTo(cx, cy + r * 0.36); ctx.lineTo(cx, cy + r * 0.58); }
+    ctx.stroke();
   }
   /** Bloc d'état réutilisé (fiche, liste) : texte, barre et prochain seau. */
   function _crFill(n, st) {
@@ -1143,7 +1227,7 @@ const DigVillage = (() => {
   }
   function _closeScreen(redraw = true) {
     _alQty = {}; _incBox = null; try { if (typeof DigCreatures !== 'undefined' && DigCreatures.stopIncubator) DigCreatures.stopIncubator(); } catch (_) {}
-    _screen = null; _confirm = null; _pending = null; _msg = null; _stopTick(); _crReset();
+    _screen = null; _confirm = null; _pending = null; _msg = null; _stopTick(); _crReset(); _incAdopt();
     const s = _root && _root.querySelector('.vil-bscreen');
     if (s) s.remove();
     if (_stage) _stage.hidden = false;
@@ -2246,6 +2330,8 @@ const DigVillage = (() => {
         ctx.font = `${fs}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
         ctx.fillText('🚧', (b.x + b.w) * T - 2 / cam.s, b.y * T + 2 / cam.s);
       }
+      const inc = _incOf(b);   // #191
+      if (inc.state !== 'empty') _drawGauge(ctx, b.x * T, b.y * T, b.w * T, b.h * T, inc, !!b.work);
       if (b.kind === 'well' && _bucket(b.id) && G.wellState(_bucket(b.id), _srvNow()).state === 'ready') _mark(ctx, '💧', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #172
       if (b.kind === 'forge' && _smeltReady()) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #181 : lingots prêts
       else if (b.kind === 'forge' && _trialReady()) _mark(ctx, '🧪', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #180 : niveau de recette prêt
@@ -2356,13 +2442,14 @@ const DigVillage = (() => {
 
   function init(h) {
     hooks = { ...hooks, ...(h || {}) };
+    try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && _opened && _incAll().length) _incSync(); }); } catch (_) {}   // #191 : reprise
     try { if (typeof I18n !== 'undefined' && I18n.onLangChange) I18n.onLangChange(() => { _setAllowed(_allowed); if (_opened) render(); }); } catch (_) {}
   }
 
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, openCatalog, goTo, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, open, openCatalog, goTo, goToBuilding, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

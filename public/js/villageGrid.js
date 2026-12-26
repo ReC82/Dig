@@ -180,7 +180,22 @@ const VillageGrid = (() => {
     return { state: leftMs ? 'down' : 'ready', progress: 1 - Math.min(1, leftMs / (w.readyMs - w.startedMs)), leftMs };
   }
 
-  return { wellState, parcelRect, parcelFree, checkBuild, cropState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+  /**
+   * État d'un incubateur sur la carte (#191), `elapsed` ms après la lecture du serveur : empty | run | wait (chaleur ou soin
+   * manquant : le % s'arrête) | ready. Indicatif : « ready » vient UNIQUEMENT du serveur ; `due` = seuil franchi, à relire.
+   */
+  function incState(i, elapsed = 0) {
+    if (!i) return { state: 'empty', progress: 0, due: false };
+    if (i.ready) return { state: 'ready', progress: 1, due: false };
+    const ms = Math.max(0, elapsed), heat = i.heatMs == null ? Infinity : i.heatMs;
+    const waitAt = t => heat - t <= 0 || i.careMs - t <= 0;
+    const run = i.speed > 0 ? Math.min(ms, heat, i.careMs > 0 ? i.careMs : Infinity) : 0;   // soin déjà dépassé : vitesse ralentie du serveur
+    const p = i.durationMs > 0 ? (i.progressMs + run * i.speed * (i.timeScale || 1)) / i.durationMs : 0;
+    const wait = p < 1 && waitAt(ms);   // fin prévue atteinte avant la pause : au chaud jusqu'à la réponse du serveur
+    return { state: wait ? 'wait' : 'run', progress: Math.max(0, Math.min(0.99, p)), due: p >= 1 || wait !== waitAt(0) };
+  }
+
+  return { incState, wellState, parcelRect, parcelFree, checkBuild, cropState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;
