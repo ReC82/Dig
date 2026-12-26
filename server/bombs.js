@@ -13,6 +13,7 @@
  *     n'est pas dans sa liste (« la bombe de roche ne détruit pas une émeraude »), SANS débit. Jamais : coffres, blocs
  *     festifs (#103), objets d'événement (#56), œufs (#135) — ce ne sont pas des matériaux —, ni pendant une manche de
  *     duel PvP (#126), ni pendant une vérification ou une suspension anti-bot (#25/#91).
+ *   - Bloc transformé par une rune (#144) : la bombe doit détruire AUSSI son matériau d'origine (#134, GO du 26/12/2026).
  *   - Effet : le bloc affiché est détruit d'un coup, quels que soient ses PV restants. Crédit normal UNIQUE : le
  *     matériau du bloc (inventaire #132 via les blocs validés), un mètre de profondeur. PAS de pièces, de gemme, de
  *     trouvaille, de coffre ni de mission pour ce bloc (aucune pièce créée ⇒ aucun arbitrage achat/gain), PAS de charge
@@ -283,11 +284,18 @@ function _currentBlock(data) {
   if (!(Number(b.hp) > 0)) return null;
   const id = String(b.name ?? '').replace(/^block\./, '');
   if (!ID_RE.test(id)) return null;
-  const nature = typeof b.nature === 'string' ? b.nature.replace(/^block\./, '') : null;
-  const runed = Number.isSafeInteger(b.runeId) && b.runeId > 0;
+  // Bloc transformé par une rune (#144) : matériau d'origine. Marque incomplète ou illisible → origine inconnue (null)
+  const runed = b.runeId != null || b.nature != null;
+  const nature = Number.isSafeInteger(b.runeId) && b.runeId > 0 && typeof b.nature === 'string' ? b.nature.replace(/^block\./, '') : '';
   return { id, seed, seq: b.seq, depth: b.depth, hp: Number(b.hp), maxHp: Number(b.maxHp) || null,
-    natureId: runed && nature && ID_RE.test(nature) ? nature : id, natural: !runed && !b.festiveId };
+    natureId: !runed ? id : (ID_RE.test(nature) ? nature : null), natural: !runed && !b.festiveId };
 }
+
+/**
+ * La bombe détruit-elle ce bloc ? Matériau AFFICHÉ et matériau d'ORIGINE tous deux dans sa liste (#134, GO du 26/12) :
+ * une rune ne rend jamais un bloc accessible à une bombe moins puissante. Origine inconnue → refus.
+ */
+const canDestroy = (b, cur) => b.compat.includes(cur.id) && b.compat.includes(cur.natureId);
 
 /** Bombe réelle déjà payée pour le bloc courant de la sauvegarde, mais pas encore appliquée par le client (reprise). */
 function _pendingUse(userId, data) {
@@ -480,6 +488,7 @@ function use(userId, { item, requestId, seq, depth, legendaryAck, controllerId }
     const mats = monuments.materials();
     if (!mats.has(cur.id)) throw new BombError(409, 'Les bombes ne servent pas sur ce bloc (coffre, bloc festif ou objet spécial).', 'not_material', { blockId: cur.id });
     if (!b.compat.includes(cur.id)) throw new BombError(409, 'Cette bombe ne peut pas détruire ce bloc.', 'incompatible', { blockId: cur.id, compat: b.compat });
+    if (!canDestroy(b, cur)) throw new BombError(409, 'Cette bombe ne détruit pas le matériau d\'origine de ce bloc transformé.', 'incompatible_origin', { blockId: cur.id, originId: cur.natureId, compat: b.compat });
     if (scope === 'real' && conn().prepare("SELECT 1 FROM bomb_uses WHERE scope = 'real' AND user_id = ? AND seed = ? AND seq = ?").get(userId, cur.seed, cur.seq)) {
       throw new BombError(409, 'Une bombe a déjà détruit ce bloc.', 'already_bombed');
     }
@@ -677,6 +686,6 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 module.exports = {
   KEY, BOMBS, BombError, OWNER_DECISIONS, init, applyOwnerDecisions, catalog, access, stockOf, playerView, buy, use,
   prefsOf, setPrefs, depthCredit, updateSettings, adminView, grantFromChest, legendaryIds, LEGENDARY_ACK_TTL_MS,
-  _acks,
+  _acks, canDestroy,
   currentBlock: _currentBlock, budgetHp: _budgetHp,   // #182 : clés de coffre (même bloc visé, mêmes PV crédités)
 };

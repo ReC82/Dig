@@ -14,7 +14,9 @@ const DigBombs = (() => {
     fr: {
       hold_aria: '{b} ×{n} : maintiens 2 secondes pour faire exploser {m}', hold_hint: 'Maintiens 2 s', hold_cancel: 'Explosion annulée : rien n\'a été débité.',
       off_aria: 'Aucune bombe en stock pour {m} : ouvrir la boutique des bombes', off_none: 'Les bombes ne servent pas sur ce bloc : ouvrir la boutique des bombes',
-      title: 'Bombes', intro: 'Une bombe détruit d\'un coup le bloc affiché, quels que soient ses PV, s\'il fait partie de ses matériaux. Tu reçois le matériau du bloc et tu descends d\'un mètre, sans pièces. Le bloc ne compte pas comme cassé à la main. Pas de revente ni d\'échange.',
+      title: 'Bombes', intro: 'Une bombe détruit d\'un coup le bloc affiché, quels que soient ses PV, s\'il fait partie de ses matériaux. Tu reçois le matériau du bloc et tu descends d\'un mètre, sans pièces. Le bloc ne compte pas comme cassé à la main. Pas de revente ni d\'échange. Bloc sous une rune : la bombe doit aussi détruire son matériau d\'origine.',
+      origin_m: '{m} (à l\'origine : {o})', origin_flash: 'Rune active : à l\'origine, ce bloc est « {o} ». Il faut une bombe qui détruit aussi ce matériau.',
+      e_incompatible_origin: 'Cette bombe ne détruit pas le matériau d\'origine de ce bloc transformé : rien n\'a été débité.',
       intro_short: 'Une bombe détruit d\'un coup le bloc qui te résiste, s\'il fait partie de ses matériaux.',
       test: 'Bombes de TEST : aucune pièce débitée, le bloc n\'est pas vraiment détruit.', price: 'Prix', owned: 'Tu en as {n}', destroys: 'Détruit : {list}',
       buy: 'Acheter', qty: 'Quantité', total: 'Total', after: 'Après l\'achat : {c} pièces, et {s} bombe(s).', confirm: 'Confirmer l\'achat', cancel: 'Annuler',
@@ -38,7 +40,9 @@ const DigBombs = (() => {
     en: {
       hold_aria: '{b} ×{n}: hold 2 seconds to blow up {m}', hold_hint: 'Hold 2 s', hold_cancel: 'Blast cancelled: nothing was charged.',
       off_aria: 'No bomb in stock for {m}: open the bomb shop', off_none: 'Bombs don\'t work on this block: open the bomb shop',
-      title: 'Bombs', intro: 'A bomb destroys the block on screen in one go, whatever its HP, if it is one of its materials. You get the block\'s material and go one metre down, without coins. The block doesn\'t count as broken by hand. Bombs can\'t be resold or traded.',
+      title: 'Bombs', intro: 'A bomb destroys the block on screen in one go, whatever its HP, if it is one of its materials. You get the block\'s material and go one metre down, without coins. The block doesn\'t count as broken by hand. Bombs can\'t be resold or traded. Block under a rune: the bomb must also destroy its original material.',
+      origin_m: '{m} (originally: {o})', origin_flash: 'Rune active: this block was originally “{o}”. You need a bomb that also destroys that material.',
+      e_incompatible_origin: 'This bomb can\'t destroy the original material of this transformed block: nothing was charged.',
       intro_short: 'A bomb blows up the block that resists you in one go, if it is one of its materials.',
       test: 'TEST bombs: no coins taken, the block isn\'t really destroyed.', price: 'Price', owned: 'You have {n}', destroys: 'Destroys: {list}',
       buy: 'Buy', qty: 'Quantity', total: 'Total', after: 'After buying: {c} coins, and {s} bomb(s).', confirm: 'Confirm purchase', cancel: 'Cancel',
@@ -62,7 +66,9 @@ const DigBombs = (() => {
     nl: {
       hold_aria: '{b} ×{n}: houd 2 seconden ingedrukt om {m} op te blazen', hold_hint: 'Houd 2 s', hold_cancel: 'Ontploffing geannuleerd: er is niets afgeschreven.',
       off_aria: 'Geen bom op voorraad voor {m}: open de bommenwinkel', off_none: 'Bommen werken niet op dit blok: open de bommenwinkel',
-      title: 'Bommen', intro: 'Een bom vernietigt het getoonde blok in één keer, hoeveel HP het ook heeft, als het bij zijn materialen hoort. Je krijgt het materiaal van het blok en zakt één meter, zonder munten. Het blok telt niet als met de hand gebroken. Bommen kun je niet verkopen of ruilen.',
+      title: 'Bommen', intro: 'Een bom vernietigt het getoonde blok in één keer, hoeveel HP het ook heeft, als het bij zijn materialen hoort. Je krijgt het materiaal van het blok en zakt één meter, zonder munten. Het blok telt niet als met de hand gebroken. Bommen kun je niet verkopen of ruilen. Blok onder een rune: de bom moet ook het oorspronkelijke materiaal vernietigen.',
+      origin_m: '{m} (oorspronkelijk: {o})', origin_flash: 'Rune actief: dit blok was oorspronkelijk ‘{o}’. Je hebt een bom nodig die ook dat materiaal vernietigt.',
+      e_incompatible_origin: 'Deze bom kan het oorspronkelijke materiaal van dit veranderde blok niet vernietigen: er is niets afgeschreven.',
       intro_short: 'Een bom blaast het blok dat je tegenhoudt in één keer op, als het bij zijn materialen hoort.',
       test: 'TEST-bommen: er worden geen munten afgeschreven, het blok wordt niet echt vernietigd.', price: 'Prijs', owned: 'Je hebt er {n}', destroys: 'Vernietigt: {list}',
       buy: 'Kopen', qty: 'Aantal', total: 'Totaal', after: 'Na de aankoop: {c} munten, en {s} bom(men).', confirm: 'Aankoop bevestigen', cancel: 'Annuleren',
@@ -86,7 +92,9 @@ const DigBombs = (() => {
     es: {
       hold_aria: '{b} ×{n}: mantén 2 segundos para hacer explotar {m}', hold_hint: 'Mantén 2 s', hold_cancel: 'Explosión cancelada: no se ha cobrado nada.',
       off_aria: 'No tienes bombas para {m}: abrir la tienda de bombas', off_none: 'Las bombas no sirven en este bloque: abrir la tienda de bombas',
-      title: 'Bombas', intro: 'Una bomba destruye de golpe el bloque en pantalla, tenga los PV que tenga, si es uno de sus materiales. Recibes el material del bloque y bajas un metro, sin monedas. El bloque no cuenta como roto a mano. Las bombas no se revenden ni se intercambian.',
+      title: 'Bombas', intro: 'Una bomba destruye de golpe el bloque en pantalla, tenga los PV que tenga, si es uno de sus materiales. Recibes el material del bloque y bajas un metro, sin monedas. El bloque no cuenta como roto a mano. Las bombas no se revenden ni se intercambian. Bloque bajo una runa: la bomba también debe destruir su material original.',
+      origin_m: '{m} (original: {o})', origin_flash: 'Runa activa: en origen, este bloque es «{o}». Necesitas una bomba que también destruya ese material.',
+      e_incompatible_origin: 'Esta bomba no puede destruir el material original de este bloque transformado: no se ha cobrado nada.',
       intro_short: 'Una bomba hace saltar de golpe el bloque que se te resiste, si es uno de sus materiales.',
       test: 'Bombas de PRUEBA: no se cobra ninguna moneda, el bloque no se destruye de verdad.', price: 'Precio', owned: 'Tienes {n}', destroys: 'Destruye: {list}',
       buy: 'Comprar', qty: 'Cantidad', total: 'Total', after: 'Tras la compra: {c} monedas, y {s} bomba(s).', confirm: 'Confirmar la compra', cancel: 'Cancelar',
@@ -150,11 +158,15 @@ const DigBombs = (() => {
   const name = b => (b && b.names && (b.names[_lang()] || b.names.fr)) || (b && b.item) || '';
   const byId = id => (data && data.items ? data.items.find(b => b.item === id) : null);
   const ownedTotal = () => (data && data.items ? data.items.reduce((n, b) => n + (b.owned || 0), 0) : 0);
-  /** Bombe compatible avec le bloc ? (affichage ; le serveur décide) */
+  /** Matériau d'origine d'un bloc transformé par une rune (#144) ; celui affiché sinon. */
+  const _originId = block => (block && block.nature ? _blockId({ type: block.nature }) : _blockId(block));
+  /** Bombe compatible avec le bloc ? Matériau affiché ET d'origine (#134, GO du 26/12). Affichage ; le serveur décide. */
   function compatible(b, block) {
     const id = _blockId(block);
-    return !!b && !!id && !block.festiveId && Array.isArray(b.compat) && b.compat.includes(id);
+    return !!b && !!id && !block.festiveId && Array.isArray(b.compat) && b.compat.includes(id) && b.compat.includes(_originId(block));
   }
+  /** Rune : une bombe suffirait pour l'apparence du bloc mais pas pour son origine → explication en Boutique. */
+  const _originBlocks = block => !!(data && block && block.nature) && data.items.some(b => compatible(b, { type: block.type }) && !compatible(b, block));
   /** Utilisation réelle déjà payée pour ce bloc (reprise après coupure) : { item, seq, depth } ou null. */
   const pendingUse = () => (data && data.pending ? data.pending : null);
   function clearPending() { if (data) data.pending = null; }
@@ -332,8 +344,9 @@ const DigBombs = (() => {
   /** Icône grisée : Boutique → Bombes, formulaire d'achat ouvert sur la bombe compatible la moins puissante (si elle existe). */
   function _openShopFor() {
     const t = shopTarget(lastBlock);
-    pending = t && t.enabled ? { item: t.item, qty: 1 } : null;
-    flash = null;
+    const why = _originBlocks(lastBlock) ? tr('origin_flash', { o: matName(_originId(lastBlock)) }) : null;   // #134
+    pending = t && t.enabled ? { item: t.item, qty: 1, why } : null;
+    flash = pending ? null : why;
     if (openShop) openShop(t ? t.item : null);
   }
 
@@ -351,7 +364,8 @@ const DigBombs = (() => {
     const busy = _busy();
     const b = busy ? (byId(quick.item) || pick(block)) : pick(block);
     if (hold && (!b || b.item !== hold.item)) _cancelHold(false);
-    const mName = matName(_blockId(block));
+    const shown = matName(_blockId(block)), origin = matName(_originId(block));
+    const mName = origin === shown ? shown : tr('origin_m', { m: shown, o: origin });
     quickBtn.hidden = false;
     _blockFill();                                         // calque de progression prêt sur le bloc (#151)
     quickBtn.classList.toggle('is-off', !b);
@@ -532,7 +546,7 @@ const DigBombs = (() => {
         li.appendChild(b);
       }
       ul.appendChild(li);
-      if (pending && pending.item === it.item) { const f = el('li', 'inv-sell-li'); f.appendChild(_buyForm(it)); ul.appendChild(f); }
+      if (pending && pending.item === it.item) { const f = el('li', 'inv-sell-li'); if (pending.why) f.appendChild(el('p', 'mon-note bomb-origin', pending.why)); f.appendChild(_buyForm(it)); ul.appendChild(f); }
     }
     box.appendChild(ul);
     box.appendChild(el('p', 'mon-note muted', tr('intro')));

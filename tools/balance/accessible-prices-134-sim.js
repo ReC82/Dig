@@ -92,7 +92,22 @@ function bestIncome(cells, offers) {
   return { income: lo, used: act(lo).used };
 }
 
-module.exports = { PROPOSALS, ORDER, BOMB_ORDER, guard, bestIncome };
+/**
+ * Revenu optimal avec la rune `r` active en continu (prix `rp` pour 10 blocs) puis des bombes. `strict` = règle du 26/12 :
+ * la bombe doit détruire l'apparence ET l'origine ; sinon ancienne règle (apparence seule). Un bloc déjà du matériau de la
+ * rune n'en consomme pas. `sell` (facultatif) : revente du matériau obtenu, SANS plafond (majorant volontaire).
+ */
+function runeBombIncome(cells, r, rp, bombs, compat, { strict = true, sell = null } = {}) {
+  const ids = Object.keys(bombs).filter(id => !r || compat[id].includes(r));
+  const cs = cells.map(c => {
+    if (c.chest) return c;
+    const cost = r && c.id !== r ? rp / 10 : 0, mat = sell ? sell(r || c.id) : 0;
+    return { ...c, v: c.v - cost + mat, rune: cost - mat };
+  });
+  return bestIncome(cs, ids.map(id => ({ price: bombs[id], t: 2.5, compat: r && !strict ? '*' : new Set(compat[id]) })));
+}
+
+module.exports = { runeBombIncome, PROPOSALS, ORDER, BOMB_ORDER, guard, bestIncome };
 
 if (require.main === module) {
   const src = process.argv[2];
@@ -219,6 +234,33 @@ if (require.main === module) {
     })]);
   }
   table(['Situation', 'Sans bombe', ...[...Object.values(ALL), MIX].flatMap(P => [P.label, 'meilleure rune + bombe'])], rows5);
+
+  // ── Règle du 26/12 et runes d'entrée ────────────────────────────────────────
+  const { TABLE } = S('accessiblePrices134');
+  say('## 5 bis. Bombe liée au matériau d\'origine : TOUTES les runes × toutes les bombes (barème appliqué)\n');
+  say('Écart de revenu maximal face aux bombes SEULES (négatif = la rune fait perdre des pièces). « Revente » : tout matériau obtenu revendu sans aucun plafond, majorant volontaire.\n');
+  const cand = [[3000, 6000], [4000, 8000], [5000, 9000], [45000, 63000]];
+  const rowsR = [], sellT = id => TABLE.materials[id]?.[1] ?? 0;
+  let combos = 0, positive = 0;
+  for (const e of EQ) for (const blunt of [false, true]) {
+    const cells = cellsOf(e, blunt);
+    const alone = runeBombIncome(cells, null, 0, TABLE.bombs, compat).income, aloneS = runeBombIncome(cells, null, 0, TABLE.bombs, compat, { sell: sellT }).income;
+    const best = (prices, opt, ref) => Math.max(...Object.entries(prices).map(([r, rp]) => runeBombIncome(cells, r, rp, TABLE.bombs, compat, opt).income / ref - 1));
+    for (const sell of [null, sellT]) for (const [r, rp] of Object.entries(TABLE.runes)) { combos++; if (runeBombIncome(cells, r, rp, TABLE.bombs, compat, { sell }).income > (sell ? aloneS : alone) * (1 + 1e-9)) positive++; }
+    rowsR.push([`${e.label.split(',')[0]}${blunt ? ' · pioche émoussée' : ''}`, f(alone * 60), ...cand.flatMap(([t, a]) => {
+      const p = { ...TABLE.runes, terre_meuble: t, argile: a };
+      return [pct(best(p, { strict: false }, alone)), pct(best(p, {}, alone))];
+    }), pct(best(TABLE.runes, { sell: sellT }, aloneS))]);
+  }
+  table(['Situation', 'Bombes seules (pièces/min)', ...cand.flatMap(([t, a]) => [`terre ${f(t)} / argile ${f(a)} : ancienne règle`, 'nouvelle règle']), `${f(TABLE.runes.terre_meuble)} / ${f(TABLE.runes.argile)} + revente sans plafond`], rowsR);
+  say(`Combinaisons rune × situation testées : ${combos} ; rune rentable avec la nouvelle règle : ${positive}.\n`);
+  table(['Rune', 'Prix', 'Revente des 10', 'Achat des 10 en boutique', ...STAGE.map(s => s[0])], ['terre_meuble', 'argile', 'pierre'].map(id => [names[id], f(TABLE.runes[id]), f(10 * TABLE.materials[id][1]), f(10 * TABLE.materials[id][0]), ...eff(TABLE.runes[id])]));
+  const week = income => income * 3 * 3600 * 7;
+  say('Saison (7 jours × 3 h, politique parfaite en continu), pièces : barème d\'avant, puis barème appliqué, puis avec la meilleure rune en plus.\n');
+  table(['Situation', 'Sans bombe', 'Bombes, ancien barème', 'Ancien barème + meilleure rune (ancienne règle)', 'Bombes, barème appliqué', 'Barème appliqué + meilleure rune'], EQ.map(e => {
+    const c = cellsOf(e, false), top = (P, strict) => Math.max(...Object.entries(P.runes).map(([r, rp]) => runeBombIncome(c, r, rp, P.bombs, compat, { strict }).income));
+    return [e.label.split(',')[0], ...[bestIncome(c, []).income, runeBombIncome(c, null, 0, cur.bombs, compat).income, top(cur, false), runeBombIncome(c, null, 0, TABLE.bombs, compat).income, top(TABLE, true)].map(x => f(week(x)))];
+  }));
 
   // ── Recettes ────────────────────────────────────────────────────────────────
   const add = (...rs) => { const o = {}; for (const r of rs) for (const [k, n] of Object.entries(r)) o[k] = (o[k] || 0) + n; return o; };
