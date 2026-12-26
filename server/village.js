@@ -1509,7 +1509,7 @@ function adminView() {
     geometryLocked: _realVillages() > 0, stats: stats(), recent, audit,
     // #162 : état EFFECTIF en jeu pour un compte inscrit ordinaire (lecture seule) ; un type à porte (#135 : incubateur)
     // ne suit pas le statut du catalogue mais la porte (ex. « Incubateur constructible par tous » dans 🥚 Créatures).
-    catalogEffective: Object.fromEntries(catalog().map(c => [c.id, { gated: _kindGates.has(c.kind), test: _testKinds.has(c.kind), status: _effectiveStatus(c, 0) }])),
+    catalogEffective: Object.fromEntries(catalog().map(c => [c.id, { gated: _kindGates.has(c.kind), ...(_testKinds.has(c.kind) ? { test: true } : {}), status: _effectiveStatus(c, 0) }])),
     levelModes: LEVEL_MODES, levelEffects: LEVEL_EFFECTS,
     levelsPilots: settings().levelsPilots.map(id => ({ id, username: db.getUserById(id)?.username ?? `#${id}` })),
     levelTables: [
