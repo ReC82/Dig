@@ -54,6 +54,12 @@ const RESOURCES = [
   R('cuir', 'game', 'peu-commun', '🟤', '#9a6236', N('Cuir', 'Leather', 'Leer', 'Cuero', 'Cuoio')),
   R('graine_roncier', 'seed', 'rare', '🌰', '#7b4a86', N('Graine de roncier', 'Bramble seed', 'Braamzaad', 'Semilla de zarza', 'Seme di rovo'), { plantId: 'roncier', harvest: 'baies', zoneId: 'lisiere' }),
   R('graine_roseau', 'seed', 'rare', '🌱', '#5fb8a8', N('Graine de roseau', 'Reed seed', 'Rietzaad', 'Semilla de junco', 'Seme di canna'), { plantId: 'roseau', harvest: 'roseau', zoneId: 'rives_lac' }),
+  // #171 — cultures : blé et lampiole. `zoneId: null` = aucun lieu ne donne encore cette graine (à placer avec #188) ; elles ne
+  // figurent dans aucune table de butin.
+  R('graine_ble', 'seed', 'rare', '🌾', '#d9b14a', N('Graine de blé', 'Wheat seed', 'Tarwezaad', 'Semilla de trigo', 'Seme di grano'), { plantId: 'ble', harvest: 'ble', zoneId: null }),
+  R('ble', 'plant', 'commun', '🌾', '#e0b83f', N('Blé', 'Wheat', 'Tarwe', 'Trigo', 'Grano')),
+  R('graine_lampiole', 'seed', 'rare', '🌱', '#5a4fb0', N('Graine de lampiole', 'Lanternbell seed', 'Lampionbloemzaad', 'Semilla de farolilla', 'Seme di lanternella'), { plantId: 'lampiole', harvest: 'lampiole', zoneId: null }),
+  R('lampiole', 'plant', 'rare', '🏮', '#7a63c9', N('Fleur de lampiole', 'Lanternbell flower', 'Lampionbloem', 'Flor de farolilla', 'Fiore di lanternella')),
 ];
 const BY_ID = new Map(RESOURCES.map(r => [r.id, Object.freeze(r)]));
 const isNatural = id => BY_ID.has(id);

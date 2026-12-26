@@ -10,7 +10,10 @@
  *   POST /api/village/move            { buildingId, x, y, requestId, expectRev }       déplacement gratuit
  *   POST /api/village/alchemy         { item, qty, version, requestId, controllerId, expectRev } fabrication de catalyseurs (#169)
  *   POST /api/village/upgrade         { buildingId, requestId, controllerId, expectRev } amélioration (travaux)
+ *   POST /api/village/crop/plant      { px, py, plant, version, requestId, controllerId, expectRev } cultures (#171, recette)
+ *   POST /api/village/crop/{water,harvest,uproot}  { cropId, requestId, controllerId, expectRev }
  * Admin :
+ *   GET/PUT /api/admin/crops, POST /api/admin/crops/kit { userId }   réglages et kit de recette des cultures (#171)
  *   GET  /api/admin/village           réglages, catalogue, statistiques, journal
  *   PUT  /api/admin/village           { parcelSize?, gridParcels?, maxParcels?, parcelGrowth?, longPressMs?, landRecipe?, parcelRecipe? }
  *   GET/PUT /api/admin/alchemy        recettes des catalyseurs, stocks, journal (#169)
@@ -22,6 +25,7 @@ const village   = require('./village');
 const monuments = require('./monuments');
 const previews  = require('./previews');
 const alchemy   = require('./alchemy');
+const crops     = require('./crops');
 
 function register(app, { limit, requireAdmin, actorOf, playSession, notControllerBody }) {
   const fail = (res, err, label) => {
@@ -54,7 +58,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -71,6 +75,25 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
 
   action('/api/village/alchemy', alchemy.craft);        // #169 : catalyseurs d'éclosion
 
+  action('/api/village/crop/plant', crops.plant);       // #171 : cultures (recette seulement, 404 sinon)
+  action('/api/village/crop/water', crops.water);
+  action('/api/village/crop/harvest', crops.harvest);
+  action('/api/village/crop/uproot', crops.uproot);
+
+  app.get('/api/admin/crops', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(crops.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/crops'); }
+  });
+  app.put('/api/admin/crops', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { const r = crops.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...crops.adminView() }); }
+    catch (err) { fail(res, err, 'PUT /api/admin/crops'); }
+  });
+  app.post('/api/admin/crops/kit', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { const r = crops.giveKit(req.body?.userId, { actor: actorOf(req) }); res.json({ given: r, ...crops.adminView() }); }
+    catch (err) { fail(res, err, 'POST /api/admin/crops/kit'); }
+  });
   app.get('/api/admin/alchemy', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try { res.json(alchemy.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/alchemy'); }

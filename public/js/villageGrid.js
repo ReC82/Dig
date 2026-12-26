@@ -105,11 +105,11 @@ const VillageGrid = (() => {
   }
 
   /** Première position libre (balayage ligne par ligne) pour un aperçu initial, ou null. */
-  function firstFreeSpot(cfg, state, cand) {
+  function firstFreeSpot(cfg, state, cand, crops) {
     const W = worldTiles(cfg);
     for (let y = 0; y <= W - cand.h; y++) {
       for (let x = 0; x <= W - cand.w; x++) {
-        if (checkPlacement(cfg, state, { ...cand, x, y }).ok) return { x, y };
+        if (checkBuild(cfg, state, { ...cand, x, y }, crops).ok) return { x, y };
       }
     }
     return null;
@@ -146,7 +146,34 @@ const VillageGrid = (() => {
     return { ok: lines.every(l => l.missing === 0), lines, progress: prog };
   }
 
-  return { firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+  // ── Cultures (#171) : une culture = une parcelle entière ──────────────────────────────────────────
+  /** Rectangle de cases d'une parcelle (occupation du sol par une culture). */
+  function parcelRect(p, size) { return { id: `crop:${p.px},${p.py}`, x: p.px * size, y: p.py * size, w: size, h: size }; }
+  /** Parcelle sans aucun bâtiment, même à cheval sur deux parcelles. */
+  function parcelFree(cfg, buildings, p) { const r = parcelRect(p, cfg.parcelSize); return !(buildings || []).some(b => overlaps(r, b)); }
+  /** Placement d'un bâtiment en tenant compte des parcelles cultivées : raison `crop` si seule une culture gêne. */
+  function checkBuild(cfg, state, cand, crops) {
+    const r = checkPlacement(cfg, state, cand);
+    if (!r.ok || !(crops || []).length) return r;
+    const c = checkPlacement(cfg, { parcels: state.parcels, buildings: crops }, { ...cand, ignoreId: null });
+    return c.ok ? r : { ...c, reason: 'crop' };
+  }
+  /**
+   * État d'une culture à l'instant `now` (ms serveur). L'eau versée plafonne la pousse : chaque seau en couvre 1/besoin.
+   * state : sown (jamais arrosée) | growing | thirsty (pause, il manque un seau) | ripe. leftMs = pousse restante ;
+   * nextMs = délai avant le prochain changement d'état (soif ou maturité), null si rien ne bouge.
+   */
+  function cropState(c, now) {
+    const D = c.durationMs, N = c.waterNeeded;
+    const cap = N > 0 ? Math.floor(D * Math.min(N, c.waterGiven) / N) : D;
+    const grownMs = Math.max(c.grownMs, Math.min(cap, c.grownMs + Math.max(0, now - c.sinceMs)));
+    const state = grownMs >= D ? 'ripe' : grownMs < cap ? 'growing' : c.waterGiven > 0 ? 'thirsty' : 'sown';
+    const progress = grownMs / D;
+    return { state, grownMs, progress, leftMs: D - grownMs, nextMs: state === 'growing' ? cap - grownMs : null,
+      stage: state === 'ripe' ? 'ripe' : progress >= 0.25 ? 'grow' : 'sown' };
+  }
+
+  return { parcelRect, parcelFree, checkBuild, cropState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;

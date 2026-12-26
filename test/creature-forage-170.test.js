@@ -62,7 +62,8 @@ test.before(() => {
 test.after(() => { Date.now = realNow; });
 
 test('catalogue : ids stables, textes, visuels, rien de minable ni d\'exclusif à Niviko, contrat des graines', () => {
-  assert.deepStrictEqual(forage.RESOURCES.map(r => r.id), ['baies', 'herbes', 'roseau', 'insectes', 'soie', 'poisson', 'viande', 'cuir', 'graine_roncier', 'graine_roseau']);
+  assert.deepStrictEqual(forage.RESOURCES.map(r => r.id), ['baies', 'herbes', 'roseau', 'insectes', 'soie', 'poisson', 'viande', 'cuir', 'graine_roncier', 'graine_roseau',
+    'graine_ble', 'ble', 'graine_lampiole', 'lampiole'], 'les 4 derniers : cultures (#171)');
   const reserved = new Set(explore.HOLIDAY_RESOURCES.map(r => r.id));
   for (const r of forage.RESOURCES) {
     assert.ok(!monuments.materials().has(r.id), `${r.id} n'est pas minable`);
@@ -73,7 +74,8 @@ test('catalogue : ids stables, textes, visuels, rien de minable ni d\'exclusif �
     if (r.food === 'seed') {
       assert.deepStrictEqual([r.rarity, Object.keys(r.seed).sort()], ['rare', ['harvest', 'plantId', 'zoneId']]);
       assert.ok(forage.isNatural(r.seed.harvest));
-      assert.ok(forage.DEFAULT_FORAGE.tables[r.seed.zoneId].some(e => e.item === r.id), 'graine trouvée dans son lieu');
+      const zones = Object.entries(forage.DEFAULT_FORAGE.tables).filter(([, t]) => t.some(e => e.item === r.id)).map(([z]) => z);
+      assert.deepStrictEqual(zones, r.seed.zoneId ? [r.seed.zoneId] : [], 'graine trouvée dans son lieu, ou nulle part (#171)');
     }
   }
   for (const z of forage.TEST_ZONES) for (const f of [z.image, z.thumb]) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', f)), f);

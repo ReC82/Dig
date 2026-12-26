@@ -413,6 +413,12 @@ function _sandboxRows(uid, mode) {
     n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${where}`).get(...args).n
       : conn().prepare(`DELETE FROM ${t} WHERE ${where}`).run(...args).changes;
   }
+  // #171 : cultures d'un village de TEST effacé avec lui (table créée par crops.js)
+  if (conn().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'village_crops'").get()) {
+    const one = uid === previews.SHARED ? '' : ' AND user_id = ?', args = one ? [uid] : [];
+    n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM village_crops WHERE scope = 'sandbox'${one}`).get(...args).n
+      : conn().prepare(`DELETE FROM village_crops WHERE scope = 'sandbox'${one}`).run(...args).changes;
+  }
   return n;
 }
 
@@ -927,6 +933,10 @@ function registerKindGate(kind, fn) {
   if (!KINDS.includes(kind) || typeof fn !== 'function') throw new Error(`registerKindGate : type invalide (${kind})`);
   _kindGates.set(kind, fn);
 }
+/** Occupation du sol par une autre fonctionnalité (#171 : cultures) : rectangles de cases interdits aux bâtiments. */
+const _occupancy = [];
+function registerOccupancy(fn) { if (!_occupancy.includes(fn)) _occupancy.push(fn); }
+const _occupied = (scope, userId, st) => _occupancy.flatMap(fn => fn(scope, userId, st));
 function _effectiveStatus(t, userId) {
   const gate = _kindGates.get(t.kind);
   if (!gate || t.status === 'hidden') return t.status;
@@ -1048,6 +1058,7 @@ function playerView(userId) {
     lockedParcels: s.stage === 'developing' && nextRecipe && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
+    crops: (() => { try { return require('./crops').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #171 : null hors recette
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1,
       blocked: capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
@@ -1190,7 +1201,7 @@ function build(userId, body = {}, opts = {}) {
     } else if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
     const built = state.buildings.filter(b => b.type === t.id).length;
     if (t.maxCount > 0 && built >= t.maxCount) throw new VillageError(409, 'Nombre maximum atteint pour ce bâtiment.', 'max_count');
-    const chk = Grid.checkPlacement(st, state, { x, y, w: t.w, h: t.h, kind: t.kind });
+    const chk = Grid.checkBuild(st, state, { x, y, w: t.w, h: t.h, kind: t.kind }, _occupied(scope, userId, st));
     if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
     const paid = _pay(scope, userId, stockKey, t.recipe, req);
     const id = Number(conn().prepare('INSERT INTO village_buildings (scope, user_id, type, x, y, w, h) VALUES (?, ?, ?, ?, ?, ?, ?)')
@@ -1243,7 +1254,7 @@ function move(userId, body = {}, opts = {}) {
     const b = state.buildings.find(v => v.id === bid);
     if (!b) throw new VillageError(404, 'Bâtiment introuvable.', 'not_found');
     if (b.x === x && b.y === y) throw new VillageError(409, 'Le bâtiment est déjà à cet endroit.', 'same_place');
-    const chk = Grid.checkPlacement(st, state, { x, y, w: b.w, h: b.h, kind: b.kind, ignoreId: b.id });
+    const chk = Grid.checkBuild(st, state, { x, y, w: b.w, h: b.h, kind: b.kind, ignoreId: b.id }, _occupied(scope, userId, st));
     if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
     conn().prepare("UPDATE village_buildings SET x = ?, y = ?, moved_at = datetime('now') WHERE id = ? AND scope = ? AND user_id = ?").run(x, y, bid, scope, userId);
     return { payload: { buildingId: bid, from: { x: b.x, y: b.y }, x, y }, cost: null, result: { building: { ...b, x, y } } };
@@ -1493,7 +1504,7 @@ function adminView() {
 module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, registerKindGate, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
+  init, applyOwnerDecisions, registerKindGate, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
   buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

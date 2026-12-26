@@ -260,3 +260,28 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-alch-img.is-new { animation: vil-alch-new 0.9s ease-out; }
 @keyframes vil-alch-new { 0% { transform: translateY(14px) scale(0.6); opacity: 0.2; filter: brightness(1.8); } 55% { transform: translateY(-6px) scale(1.15); opacity: 1; } 100% { transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .vil-alch-img.is-new { animation: none; } }
+
+/* Cultures (#171, recette) */
+.vil-crop-ico { width: 44px; height: 44px; object-fit: contain; flex: 0 0 auto; display: grid; place-items: center; font-size: 1.6rem; }
+.vil-crop-list .vil-cat-item { grid-template-columns: 44px 1fr auto; }
+.vil-crop-list .vil-cat-item.is-empty { opacity: 0.6; }
+.vil-crop-list .vil-muted { font-size: 0.74rem; margin: 0; }
+.vil-crop-st { display: block; }
+.vil-crop-state { display: block; font-weight: 700; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.vil-crop-st.is-ripe .vil-crop-state { color: #ffe08a; }
+.vil-crop-st.is-sown .vil-crop-state, .vil-crop-st.is-thirsty .vil-crop-state { color: #8fd3ff; }
+.vil-crop-st .vil-prog { margin: 5px 0; }
+.vil-crop-next { display: block; margin: 0; font-variant-numeric: tabular-nums; }
+.vil-crop-next:empty { display: none; }
+.vil-crop-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.vil-crop-chip { display: inline-flex; align-items: center; gap: 4px; }
+.vil-crop-chip .vil-crop-ico { width: 26px; height: 26px; font-size: 1rem; }
+.vil-crop-test { margin: 2px 0 6px; }
+.vil-crop-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vil-crop-row:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+.vil-crop-row-txt { flex: 1 1 auto; min-width: 0; }
+.vil-crop-gain { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.1rem; color: #ffe08a; }
+.vil-crop-gain .vil-crop-ico { width: 64px; height: 64px; }
+.vil-crop-ico.is-new { animation: vil-alch-new 0.9s ease-out; }
+@media (prefers-reduced-motion: reduce) { .vil-crop-ico.is-new { animation: none; } }

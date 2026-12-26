@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "ticket": "158, 170",
+  "ticket": "158, 170, 171",
   "materials": {
     "bois": {
       "subject": "A small bundle of three freshly cut wooden logs, firewood gathered at the edge of a forest",
@@ -56,6 +56,31 @@
       "subject": "One rare magical lake reed seed",
       "details": "A single elongated slender seed with a smooth pale shell, a small fluffy silky tuft at the top and a tiny blue-green sprout, a faint soft aqua glow; it must read as a seed. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
       "palette": "Palette: pale straw-gold shell, cream tuft, aqua and blue-green sprout, subtle aqua glow."
+    },
+    "graine_ble": {
+      "subject": "A tiny pile of three golden wheat grains",
+      "details": "Three large plump oval wheat grains with the typical central crease, resting close together, one of them with a tiny pale green sprout; they must read as seeds, no wheat ear. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm golden honey and light amber grains, a touch of fresh sprout green."
+    },
+    "ble": {
+      "subject": "A small tied sheaf of ripe golden wheat",
+      "details": "Five or six thick wheat ears with chunky faceted grains on golden stalks, tied in the middle by a thin straw string. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: rich golden yellow ears, warm straw stalks, a touch of brown string."
+    },
+    "graine_lampiole": {
+      "subject": "One rare magical glow-flower seed from an underground cave",
+      "details": "A single round bulb-like seed with a dark indigo ridged shell, split by one thin curved crack showing soft warm golden light inside, and a tiny curled turquoise sprout on top; it must read as a seed, not a gem. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: deep indigo shell, warm golden inner light, turquoise sprout."
+    },
+    "lampiole": {
+      "subject": "One cut magical lantern flower that glows like a miner's lamp",
+      "details": "A single thick curved turquoise stem with two small leaves, bearing one large drooping bell-shaped blossom like a tiny lantern, with a warm glowing golden heart inside; clearly a flower. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: indigo and violet petals, warm golden glow, turquoise stem and leaves."
+    },
+    "seau_eau": {
+      "subject": "One small wooden bucket full of clear water",
+      "details": "A single sturdy round wooden bucket with two iron hoops and a curved rope handle, filled to the brim with clear bright blue water with one tiny splash; clearly water in a bucket, not a stone or gem.",
+      "palette": "Palette: warm oak brown staves, dark iron hoops, bright clear aqua water, beige rope."
     }
   }
 }

@@ -15,7 +15,7 @@
  * Contrôles : mosaïque 5×5 (répartition par coordonnées) et mesure des raccords (écart moyen au bord ÷ écart moyen
  * entre colonnes intérieures voisines ; ≈ 1 = raccord invisible).
  *
- * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings]
+ * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops]
  */
 'use strict';
 
@@ -166,14 +166,34 @@ async function processBuilding(id) {
   return { source: path.relative(ROOT, src), bbox: { x0, y0, w, h }, transparentShare: Number(tr.toFixed(3)), bytes: out };
 }
 
+/** Culture (#171) : image entière sans recadrage — le carré de terre garde exactement la même place à chaque stade. */
+async function processCrop(id) {
+  const src = latest(id);
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const alpha = (x, y) => data[(y * info.width + x) * 4 + 3];
+  if (info.width !== info.height || [[0, 0], [info.width - 1, 0], [0, info.height - 1], [info.width - 1, info.height - 1]].some(([x, y]) => alpha(x, y) > 0)) throw new Error(`${id} : image carrée à coins transparents attendue`);
+  for (let p = 0; p < info.width * info.height; p++) if (data[p * 4 + 3] === 0) data[p * 4] = data[p * 4 + 1] = data[p * 4 + 2] = 0;
+  const out = {};
+  for (const size of Assets.BUILDING_SIZES) {
+    const file = path.join(OUT, `${id}-${size}.webp`);
+    await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).resize(size, size, { kernel: 'lanczos3' }).webp({ quality: 86, alphaQuality: 100, effort: 6 }).toFile(file);
+    out[size] = fs.statSync(file).size;
+  }
+  return { source: path.relative(ROOT, src), bytes: out };
+}
+
 async function main() {
   const i = process.argv.indexOf('--checks');
   const checks = i > 0 ? process.argv[i + 1] : null;
   // --buildings : seulement les bâtiments (les textures de sol déjà livrées ne sont pas réencodées)
+  // --crops : seulement les cultures (#171)
+  const crops = {};
+  if (!process.argv.includes('--buildings')) for (const file of Assets.CROP_FILES) crops[file] = await processCrop(file);
+  if (process.argv.includes('--crops')) { console.log(JSON.stringify({ crops }, null, 2)); return; }
   const terrain = process.argv.includes('--buildings') ? null : await processTerrain(checks);
   const buildings = {};
   for (const set of Object.values(Assets.BUILDINGS)) for (const { file } of Object.values(set)) buildings[file] = await processBuilding(file);
-  console.log(JSON.stringify({ terrain, buildings }, null, 2));
+  console.log(JSON.stringify({ terrain, crops, buildings }, null, 2));
 }
 
 if (require.main === module) main().catch(err => { console.error(err); process.exit(1); });
