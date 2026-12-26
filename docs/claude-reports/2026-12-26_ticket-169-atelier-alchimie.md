@@ -2,6 +2,65 @@
 
 Lien : https://github.com/ReC82/Dig/issues/169 · Branche `feature/169-alchimie` · Rapport du 26/12/2026 (session DIGORCH).
 
+# Mise à jour du 26/12/2026, 10:33 — minutes visibles au-delà d'un jour
+
+**État réel : déployé en production (SHA `1613d34`) — en attente de recette.** Classement : après lancement.
+
+Ta recette de 10:10 valide la fabrication et l'utilisation des trois catalyseurs. Il restait un défaut d'affichage : au-delà
+de 24 h, le temps restant était arrondi à l'heure et le gain de 10 minutes ne se voyait pas. C'est corrigé.
+
+## Ce qui change pour le joueur
+
+- **Compte à rebours** : « Éclosion dans ≈ 1 j 4 h 27 min » (écran de l'incubateur et fiche de l'œuf dans l'inventaire).
+- **Confirmation** : « Reste 1 j 4 h 37 min → 1 j 4 h 27 min ».
+- **Message après usage** : « −10 min d'incubation · reste 1 j 4 h 27 min », de même pour −30 et −60. Le gain affiché est celui
+  que le serveur a réellement appliqué. Effet partiel : « −8 min d'incubation · ton œuf est prêt à éclore ! ✨ ».
+- **En pause (froid ou sans soin)** : le message et le « avant → après » disparaissent, aucun temps trompeur n'est affiché.
+
+Inchangés : calcul du serveur, chaleur, soins, durées, quantités, coûts, animations et protections.
+
+## Test à faire (1 minute, seulement si tu as un catalyseur)
+
+1. Mon village → incubateur avec un œuf au chaud et caressé, à plus d'un jour de l'éclosion : les minutes sont affichées.
+2. Touche −10 min : la ligne « Reste … → … » montre 10 minutes d'écart.
+3. Utiliser : le message indique « −10 min d'incubation · reste … », avec le même temps que le compte à rebours.
+
+## Fichiers et choix
+
+- `public/js/creatures.js` : format exact pour l'incubation seulement, message chiffré, masquage en pause.
+- `public/css/creatures.css` : à 320 px, la durée ne se coupe plus entre deux lignes.
+- Une valeur nulle est omise : « 1 j » pour 24 h pile, « 1 j 27 min » pour 24 h 27.
+- Le « reste » du message suit le compte à rebours, pour que les deux ne se contredisent jamais.
+- Branche `fix/169-minutes-restantes` (`77924ff`), fusionnée dans `develop` (`1613d34`).
+
+## Vérifications
+
+- **Tests locaux** : profil STANDARD, 36/277 fichiers, 320/320 verts en 1 min 06 s (arbre `0881b9981f49`) ; preuve réutilisée
+  pour develop et la release. Nouveau test : 48 h, frontière 24 h, 10/30/60, effet partiel, avec les vraies réponses du serveur.
+- **Navigateur** : `alchemy-minutes-169.e2e.js` 107/107 (48 h et 72 h, frontière 24 h, pause, prêt, 4 langues ; captures en
+  français à 320, 390 et 1280 px) ; parcours d'origine `alchemy-169.e2e.js` 74/74. Ce dernier masque désormais la fenêtre de
+  l'œuf de Noël, qui bloquait parfois ses clics.
+- **GitHub Actions** : succès sur la [branche](https://github.com/ReC82/Dig/actions/runs/51928312715) et sur
+  [develop](https://github.com/ReC82/Dig/actions/runs/51928316539), même SHA que la production.
+  [Run de main](https://github.com/ReC82/Dig/actions/runs/51928845877) : succès.
+- **Production** : `1.0.0+1613d34` sur les deux domaines (200), journal sans erreur, `quick_check` ok.
+- **Données des joueurs** : copie de la base identique avant et après démarrage ; production identique à la sauvegarde
+  `dig-20261226-103345-pre-deploy-1613d34.sqlite`, catalyseurs et incubations compris. Rien n'a été fabriqué ni consommé sur ton compte.
+- **Non testé** : téléphone physique.
+
+## Changelog, Bientôt, API IA, Recette UX
+
+- Changelog : `2026-12-26-incubation-minutes-visibles` (correction, mineure, comptes inscrits). Bientôt : rien à annoncer.
+- API IA : aucun appel. Drapeaux : aucun changement.
+- Recette UX : captures relues à 320, 390 et PC ; aucun débordement, texte court. U13 et U14 inchangés.
+- À 320 px, le titre de l'en-tête du village reste presque masqué par les soldes : défaut déjà signalé, hors de ce ticket.
+
+**Retour arrière** : `110a920`. **Décision demandée** : aucune. **Reste à faire** : rien.
+
+---
+
+# Livraison initiale du 26/12/2026, 04:01
+
 ## 1. État réel
 
 **Déployé en production (SHA `f913425`, 26/12/2026 04:01) — actif pour tous les comptes inscrits, en attente de recette**
@@ -127,3 +186,5 @@ aucun essai sur un téléphone physique.
 
 Worktree de livraison `release-f913425`, copie de base et bases de test : supprimés. Dossier de session `/tmp/dig-session-169-40tHdU`
 (27 Mo) et worktree `ticket-169` : supprimés en fin de session par `storage-hygiene.js` ; le bilan final est dans le commentaire du ticket.
+
+**Nettoyage (mise à jour)** : dossier de session et worktree de release supprimés (277 Mo), aucun échec ; worktree du ticket supprimé après fusion du rapport.
