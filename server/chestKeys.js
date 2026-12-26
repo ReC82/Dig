@@ -2,7 +2,9 @@
 /**
  * chestKeys.js — Atelier d'artisanat du village et clés des coffres de la mine (#182, demande du propriétaire du 25/12/2026).
  *
- *   - BÂTIMENT `artisanat` (type « crafting », niveau 1) du catalogue du village #136, distinct de la Forge et de l'alchimie.
+ *   - BÂTIMENT `artisanat` (type « crafting ») du catalogue du village #136, distinct de la Forge et de l'alchimie. Son niveau (table de
+ *     niveaux commune, effet `tier`) ouvre les clés dans l'ordre des coffres ; contrôlé à chaque lancement, jamais à la récupération
+ *     ni à l'usage : une clé ou un lot déjà acquis ne se perd pas.
  *   - CLÉS : une par coffre RÉELLEMENT trouvé en minant (chestVisuals.MINED_CHEST_BLOCKS : Vieille caisse, Coffre en bois, Coffre en
  *     fer). Aucun lien avec les coffres de la boutique. Un bloc ajouté au catalogue n'a pas de clé tant qu'il n'est pas listé ici.
  *   - FABRICATION : un seul lot à la fois, tout débité au lancement, échéance serveur (hors ligne compris), récupération volontaire et
@@ -42,11 +44,11 @@ const NAMES = {
   epique: { fr: 'Clé de coffre en fer', en: 'Iron chest key', nl: 'Sleutel voor ijzeren kist', es: 'Llave de cofre de hierro' },
 };
 /** Une clé par coffre de la mine ; `blockId` = identifiant du bloc dans le catalogue publié. */
-const ITEMS = MINED_CHEST_BLOCKS.map(b => ({ id: `cle_${b.rarity}`, blockId: b.id, rarity: b.rarity, icon: '🗝️',
+const ITEMS = MINED_CHEST_BLOCKS.map((b, i) => ({ id: `cle_${b.rarity}`, blockId: b.id, rarity: b.rarity, tier: i + 1, icon: '🗝️',
   image: `/assets/village/v1/key-${b.rarity}-256.webp`, names: NAMES[b.rarity] }));
 const BY_ID = new Map(ITEMS.map(i => [i.id, i]));
 
-/** Barème PROPOSÉ (tools/balance/chest-keys-182-sim.js), à valider avant ouverture publique : par clé. */
+/** Barème de départ validé par le propriétaire le 26/12/2026 (tools/balance/chest-keys-182-sim.js), réglable au panel : par clé. */
 const DEFAULTS = {
   maxQty: 5, maxOwned: 10, speed: 60,
   recipes: {
@@ -133,7 +135,7 @@ function init() {
       BEGIN SELECT RAISE(ABORT, 'Ouvertures réelles conservées (#182)'); END;
   `);
   // Recette : bâtiment visible des seuls comptes ouverts, coût affiché mais jamais débité. Public : bâtiment ordinaire, payé.
-  village.registerTestKind(KIND, open, () => !isPublic());
+  village.registerTestKind(KIND, open, () => !isPublic(), () => settings().speed);
   previews.registerSandboxHook(KEY, { count: uid => _sandbox(uid, 'SELECT COUNT(*) n FROM'), reset: uid => _sandbox(uid, 'DELETE FROM') });
 }
 
@@ -267,24 +269,31 @@ const _pub = r => (r ? { id: r.id, item: r.item, qty: r.qty, startedAt: r.starte
 /** Durée d'une clé ; en recette, divisée par l'accélération. */
 const _unitMs = (s, id, scope) => Math.max(1000, Math.round(s.recipes[id].minutes * 60_000 / (scope === 'sandbox' ? s.speed : 1)));
 
+/** Premier niveau de l'atelier qui ouvre cette clé ; null si aucun. */
+const _needLevel = (it, rows) => (it.tier <= 1 ? 1 : rows.find(r => Number(r.effects?.tier) >= it.tier)?.level ?? null);
+const _unlocked = (it, level, rows) => { const n = _needLevel(it, rows); return n != null && level >= n; };
+/** L'atelier qui compte dans cette portée : en réel, un atelier de recette (jamais payé) ne compte pas. */
+const _workshop = (buildings, scope) => buildings.find(b => b.kind === KIND && (scope === 'sandbox' || !b.test));
+
 function _op(userId, kind, body, opts, fn) {
   if (!open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'keys_off');
   return village.operate(userId, kind, body, opts, ctx => {
     const scope = scopeOf(userId, ctx.scope);
     if (!scope) throw new VillageError(404, 'Fonctionnalité indisponible.', 'keys_off');
-    // En réel, un atelier de recette (jamais payé) ne compte pas
-    if (!ctx.state.buildings.some(b => b.kind === KIND && (scope === 'sandbox' || !b.test))) throw new VillageError(409, 'Construis d\'abord ton Atelier d\'artisanat.', 'craft_required');
-    return fn({ ...ctx, scope }, active(scope, userId));
+    const b = _workshop(ctx.state.buildings, scope);
+    if (!b) throw new VillageError(409, 'Construis d\'abord ton Atelier d\'artisanat.', 'craft_required');
+    return fn({ ...ctx, scope, level: b.level }, active(scope, userId));
   });
 }
 
 /** Lance un lot de clés. `version` = barème vu par le joueur : refus sans débit s'il a changé. */
 function start(userId, body = {}, opts = {}) {
   const it = BY_ID.get(String(body.item ?? '')), qty = body.qty;
-  return _op(userId, 'key_start', body, opts, ({ scope, req, now }, cur) => {
+  return _op(userId, 'key_start', body, opts, ({ scope, req, now, level }, cur) => {
     if (!it) throw new VillageError(400, 'Clé inconnue.', 'bad_item');
-    const s = settings(), x = s.recipes[it.id];
+    const s = settings(), x = s.recipes[it.id], rows = village.levels(TYPE);
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > s.maxQty) throw new VillageError(400, `Quantité : entre 1 et ${s.maxQty}.`, 'bad_qty');
+    if (!_unlocked(it, level, rows)) throw new VillageError(409, 'Cette clé demande un atelier de niveau supérieur.', 'key_locked', { needLevel: _needLevel(it, rows) });
     if (cur) throw new VillageError(409, 'L\'atelier est déjà occupé.', 'key_busy');
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
     if (!x.enabled) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
@@ -397,15 +406,15 @@ function depthCredit(userId, seasonId, claimedDepth, nowMs = Date.now()) {
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
-/** Bloc `chestKeys` de la vue du village (écran de l'atelier) ; null = fermé pour ce compte. */
-function villageView(userId, villageScope) {
+/** Bloc `chestKeys` de la vue du village (écran de l'atelier) ; null = fermé pour ce compte. `level` = niveau de son atelier (0 = pas construit). */
+function villageView(userId, villageScope, buildings = []) {
   const scope = scopeOf(userId, villageScope);
   if (!scope) return null;
-  const s = settings(), own = stockOf(scope, userId);
-  return { test: scope === 'sandbox', version: s.version, maxQty: s.maxQty, maxOwned: s.maxOwned, speed: scope === 'sandbox' ? s.speed : 1,
+  const s = settings(), own = stockOf(scope, userId), rows = village.levels(TYPE), level = _workshop(buildings, scope)?.level ?? 0;
+  return { test: scope === 'sandbox', version: s.version, maxQty: s.maxQty, maxOwned: s.maxOwned, speed: scope === 'sandbox' ? s.speed : 1, level,
     refined: Object.fromEntries(smelting.ITEMS.map(i => [i.id, { names: i.names, image: i.image }])),
     stock: materialsOf(scope, userId), job: _pub(active(scope, userId)),
-    items: ITEMS.map(i => ({ ...i, ...s.recipes[i.id], unitMs: _unitMs(s, i.id, scope), owned: own[i.id] })) };
+    items: ITEMS.map(i => ({ ...i, ...s.recipes[i.id], unitMs: _unitMs(s, i.id, scope), owned: own[i.id], needLevel: _needLevel(i, rows), locked: !_unlocked(i, level, rows) })) };
 }
 
 /** Écran de minage : clés possédées, et ouverture réelle payée mais pas encore appliquée par le client (coupure, F5). */
@@ -445,6 +454,49 @@ const OWNER_DECISIONS = [
     note: 'Demande du propriétaire du 25/12/2026 (#182) : Atelier d\'artisanat et clés de coffre en recette privée sur son compte (stocks de test, '
       + 'ouverture simulée) ; pas d\'activation publique avant validation des recettes et de la règle de classement' },
 ];
+/** GO PUBLIC CONJOINT du propriétaire du 26/12/2026 (#181 et #182) : fonte + atelier de clés par niveau, dans UNE transaction, une seule fois. */
+const OPENING = { id: 'issue181-182-public-opening-2026-12-26',
+  note: 'GO public conjoint du propriétaire du 26/12/2026 (#182 commentaire 8089906533, #181 commentaire 8089906794) : fonte de la Forge et clés des coffres '
+    + 'de la mine ouvertes à tous les inscrits, clés débloquées par niveau de l\'Atelier d\'artisanat' };
+/**
+ * Un OFF fait au panel sur l'un des deux drapeaux est respecté : rien n'est ouvert (les clés demandent des lingots). La recette (stocks, lots, clés,
+ * ouvertures simulées et atelier de TEST) est copiée dans `village_audit` puis retirée, jamais convertie. Tout ce qui est réel reste intact.
+ */
+function applyOpening(d = OPENING) {
+  const c = conn(), flags = [smelting.KEY, KEY];
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  try {
+    const done = db.runTransaction(() => {
+      if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+      const s = flags.map(k => previews.settings(k)), actor = `décision ${d.id}`, old = Object.fromEntries(flags.map((k, i) => [k, s[i].mode]));
+      const open = !s.some(x => x.mode === 'off' && x.updatedAt != null);
+      let out = Object.fromEntries(flags.map((k, i) => [k, `inchangé (${s[i].mode} au panel)`]));
+      if (open) {
+        const sb = t => c.prepare(`SELECT * FROM ${t} WHERE scope = 'sandbox'`).all();
+        const archive = {
+          stock: c.prepare('SELECT * FROM preview_sandbox_stock WHERE feature_key IN (?, ?)').all(...flags),
+          smelts: sb('village_smelts'), crafts: sb('chest_key_crafts'), keys: sb('chest_key_stock'), ledger: sb('chest_key_ledger'), uses: sb('chest_key_uses'),
+          buildings: c.prepare("SELECT * FROM village_buildings WHERE type = ? AND state = 'test'").all(TYPE),
+        };
+        const users = [...new Set(Object.values(archive).flat().map(r => r.user_id))];
+        if (users.length) _audit('sandbox_archive', { id: d.id, ...archive }, actor);
+        for (const uid of users) for (const k of flags) previews.resetSandbox(k, uid, { confirm: k, actor });
+        flags.forEach((k, i) => { if (s[i].mode !== 'public') previews.updateSettings(k, { mode: 'public', go: 'GO', note: d.note }, { actor }); });
+        out = { [smelting.KEY]: 'public', [KEY]: 'public', sandboxAccounts: users.length };
+      }
+      _audit('owner_decision', { id: d.id, note: d.note, done: out }, actor);
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+        .run(d.id, 'previews_smelting+chest_keys', JSON.stringify(old), JSON.stringify(out), open ? 'applied' : 'skipped');
+      return out;
+    });
+    if (done) console.log(`[clés] Décision ${d.id} : ${JSON.stringify(done)}`);
+    return done && { id: d.id, done };
+  } catch (err) {
+    console.warn(`[clés] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+    return { id: d.id, error: err.message };
+  }
+}
+
 /** Ouvre la recette une seule fois, seulement si le drapeau n'a jamais été touché (un OFF du panel est respecté). */
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
   const c = conn();
@@ -474,5 +526,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   return out;
 }
 
-module.exports = { KEY, TYPE, KIND, ITEMS, DEFAULTS, LIMITS, KIT, OWNER_DECISIONS, KeyError, init, applyOwnerDecisions, isPublic, scopeOf, open, settings, updateSettings,
+module.exports = { KEY, TYPE, KIND, ITEMS, DEFAULTS, LIMITS, KIT, OWNER_DECISIONS, OPENING, KeyError, init, applyOwnerDecisions, applyOpening, isPublic, scopeOf, open, settings, updateSettings,
   itemIds, materialsOf, stockOf, giveKit, start, collect, use, opened, depthCredit, villageView, playerView, adminView };

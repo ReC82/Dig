@@ -3837,10 +3837,10 @@ require('./alchemy').init();     // Atelier d'alchimie (#169) : tables en ajout 
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./alchemy').applyOwnerDecisions();
 require('./crops').init();       // Cultures et puits (#171, #172) : tables en ajout seul ; ouverture publique plus bas, avec les butins naturels
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./crops').applyOwnerDecisions();
-require('./smelting').init();    // Fonte de la Forge (#181) : tables en ajout seul, recette privée tant que le barème n'est pas validé
+require('./smelting').init();    // Fonte de la Forge (#181) : tables en ajout seul ; ouverte à tous avec les clés (GO du 26/12, #182), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./smelting').applyOwnerDecisions();
-require('./chestKeys').init();   // Clés des coffres de la mine (#182) : tables en ajout seul, recette privée tant que barème et classement ne sont pas validés
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./chestKeys').applyOwnerDecisions();
+require('./chestKeys').init();   // Clés des coffres de la mine (#182) : tables en ajout seul ; ouvertes à tous avec la fonte (GO du 26/12), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./chestKeys').applyOwnerDecisions(); require('./chestKeys').applyOpening(); }
 require('./lithomancy').init();  // Sanctuaire de lithomancie (#183) : tables en ajout seul ; ouvert à tous avec la Forge v3 et ses paliers (GO du 26/12, #180), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./lithomancy').applyOwnerDecisions(); require('./lithomancy').applyOpening(); }
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)

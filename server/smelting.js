@@ -10,8 +10,8 @@
  *   - EXCLUSIVITÉ : le fourneau est INDÉPENDANT des améliorations de pioche (`village_tracks`, 4 h à 4 jours). Une spécialisation
  *     lancée n'est ni bloquée, ni interrompue, ni effacée par la fonte, et inversement.
  *   - DRAPEAU `smelting` (#131). Privé/pilote = RECETTE : ingrédients et lingots de TEST (`preview_sandbox_stock`), durée ÷ `speed`,
- *     jamais l'inventaire réel. Public = RÉEL : minerais débités et lingots crédités dans l'inventaire permanent (#132). L'ouverture
- *     publique attend la validation du barème par le propriétaire (« GO » + note dans le panel). OFF = tout est fermé et conservé.
+ *     jamais l'inventaire réel. Public = RÉEL : minerais débités et lingots crédités dans l'inventaire permanent (#132). Ouvert à
+ *     tous avec les clés de coffre (chestKeys.applyOpening, GO conjoint du 26/12/2026). OFF = tout est fermé et conservé.
  *   - Le lingot est une ressource NON minière (`registerResourceSource`) : absent de `materials()`, donc jamais miné, transmuté,
  *     bombardé, vendu, acheté ni échangé.
  * Chaque action passe par village.operate : transaction, clé de requête, main de jeu, révision (deux appareils), journal.
@@ -35,7 +35,7 @@ const ITEMS = [INGOT];
 const RECIPES = [{ id: INGOT.id, output: INGOT.id }];
 const BY_ID = new Map(RECIPES.map(r => [r.id, r]));
 
-/** Barème PROPOSÉ (tools/balance/smelting-181-sim.js), à valider avant ouverture publique : par lingot. */
+/** Barème de départ validé par le propriétaire le 26/12/2026 (tools/balance/smelting-181-sim.js), réglable au panel : par lingot. */
 const DEFAULTS = {
   maxQty: 10, speed: 60,
   recipes: { lingot_fer: { enabled: true, minutes: 15, materials: { minerai_fer: 3, charbon: 1 } } },

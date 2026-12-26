@@ -83,6 +83,7 @@ const USER = 'cles182';
 
   // ── Recette : bouton sans clé, atelier ──
   mode('private', uid); bld.run(uid, 'artisanat', 16, 2, 2, 'test');
+  db.prepare("UPDATE village_buildings SET level = 3 WHERE type = 'artisanat'").run();   // niveaux : keys-opening-182.e2e.js
   const sb = db.prepare("INSERT INTO preview_sandbox_stock (feature_key, user_id, item, qty) VALUES ('chest_keys', ?, ?, ?)");
   for (const [it, q] of [['lingot_fer', 12], ['pierre', 30], ['granite', 30], ['minerai_or', 10]]) sb.run(uid, it, q);
   await home();
