@@ -2,6 +2,8 @@
 
 Lien : https://github.com/ReC82/Dig/issues/180 — session DIGORCH du 26/12/2026.
 
+> **Mise à jour du 26/12, 11:04** : Forge v3 testable en recette privée, déployée `be7273c`. Voir « Reprise du 26/12/2026 » en fin de rapport.
+
 ## 1. État réel
 
 **Déployé en production (SHA 72ac8c0) — fonctionnalités livrées DÉSACTIVÉES, en attente de ta validation du barème**
@@ -278,3 +280,111 @@ Autres usages : monuments communautaires (#132, contributions volontaires), reve
 | 30 | +3 % | +7 % | +10 % | +13 % | +17 % |
 
 Le bonus est manuel seulement, jamais sur l'Auto-Dig ni sur un coup émoussé (règle #136 inchangée) : il aide surtout les petites pioches.
+
+---
+
+# Reprise du 26/12/2026 — Forge v3 testable en recette privée
+
+## R1. État réel
+
+**Déployé en production (SHA be7273c) — en attente de ta recette.** Visible par le compte `lody` seulement. Les autres joueurs gardent
+l'ancien barème (150 pierres au niveau 1). Le barème v3 n'est pas activé et aucune v2 n'a été appliquée.
+
+Demande : ton retour du 26/12 (https://github.com/ReC82/Dig/issues/180#issuecomment-8089570284).
+
+## R2. Ce qui change dans le jeu (compte `lody`)
+
+La Forge s'ouvre sur un nouvel onglet **🧪 Recette**. L'ancien onglet « Pioche » s'appelle **⛏️ Réel** pour ce compte et n'a pas changé.
+
+- Le niveau n demande n pierres d'affinité du matériau, prises dans le stock de test du Sanctuaire, plus du charbon et du minerai de fer de test.
+- Déroulé : confirmer, attendre, récupérer. Le niveau de test monte alors et l'écran affiche l'aperçu du bonus, marqué « non appliqué ».
+- Les pièces, les fragments et la durée prévus en vrai sont affichés, jamais débités.
+- La Forge de test a ses 5 paliers, gratuits, qui ouvrent les 17 matériaux par rareté.
+- S'il manque des pierres, un bouton mène au Sanctuaire. « Compléter mes matériaux de test » redonne des ingrédients, jamais de pierres d'affinité.
+- Ta pierre d'affinité actuelle est conservée.
+
+| Niveau (Pierre) | Pierres d'affinité | Charbon + fer de test | Attente en recette | Prévu en vrai, non débité |
+|---|---|---|---|---|
+| +1 | 1 | 8 + 4 | 4 min | 100 000 🪙, 1 🔮, 4 h |
+| +2 | 2 | 12 + 6 | 10 min | 300 000 🪙, 1 🔮, 10 h |
+| +3 | 3 | 20 + 10 | 20 min | 800 000 🪙, 2 🔮, 20 h |
+| +4 | 4 | 28 + 14 | 40 min | 2 000 000 🪙, 3 🔮, 40 h |
+| +5 | 5 | 40 + 20 | 1 h 20 | 5 000 000 🪙, 4 🔮, 80 h |
+
+Paliers de la Forge de test : 6, 12, 24 et 48 min.
+
+## R3. Isolation du réel
+
+- Niveaux et travaux de test sont dans une table à part (`forge_trials`). Le calcul des dégâts et le contrôle antibot ne la lisent pas.
+- Les débits ne visent que le stock de test. Aucune action de l'onglet Recette ne touche aux pièces, fragments, matériaux, travaux ou niveaux réels.
+- Tout autre compte reçoit une réponse 404, sans indice.
+- Si le Sanctuaire passe en public ou sur OFF, l'onglet se ferme. Rien ne passe dans le réel.
+
+Fichiers : `server/forgeTrial.js` (nouveau), `server/lithomancy.js`, `server/village.js`, `server/villageRoutes.js`, `server/previews.js` (description),
+`public/js/village.js`, `public/css/village.css`, `test/forge-trial-180.test.js`, `test/e2e/forge-trial-180.e2e.js`.
+
+## R4. Test à faire en jeu (environ 10 min, dont 4 min puis 10 min d'attente)
+
+1. Ctrl+F5 → 🏡 Mon village → Forge. Attendu : onglet « 🧪 Recette », Pierre, « Pierre d'affinité (Pierre) 1 / 1 ».
+2. « Forger le niveau 1 » → Confirmer. Attendu : ta pierre d'affinité passe à 0, attente de 4 min.
+3. Quitter, revenir après 4 min : pastille 🧪 sur la Forge, puis « Récupérer le niveau 1 ». Attendu : niveau de test 1 / 5 et aperçu « +1 … non appliqué ».
+4. Le niveau 2 demande 2 pierres : « Aller au Sanctuaire », en lancer 2 (1 min), les récupérer, revenir et forger (10 min).
+5. « Améliorer au niveau 2 » en bas de l'écran (6 min). Attendu : fer, granite, quartz et obsidienne s'ouvrent.
+6. Onglet « ⛏️ Réel » : toujours 150 pierres, niveau 0, stock réel et monnaies inchangés.
+
+Tout remettre à zéro (facultatif) : panel → 🧪 Avant-premières → `lithomancy` → Réinitialiser. Cela efface aussi le Sanctuaire et le stock de test.
+
+## R5. Vérifications
+
+- Suite locale : profil CRITIQUE, 278/278 fichiers, **2127/2127 verts** en 14 min 24 s (arbre `c89bc1a13519`). Preuve réutilisée pour develop et la release, au contenu identique.
+- GitHub Actions : branche `caa8684` success (https://github.com/ReC82/Dig/actions/runs/51930280287) ; develop `be7273c` success (https://github.com/ReC82/Dig/actions/runs/51931836677) ; main `be7273c` success (https://github.com/ReC82/Dig/actions/runs/51932080597).
+- Version servie : `1.0.0+be7273c` sur les deux domaines.
+- `test/forge-trial-180.test.js`, 7 tests : accès, chemin 1 → 5, 15 pierres consommées au total, rejeu, refus sans débit, paliers, persistance, OFF,
+  ouverture publique, réinitialisation, isolation du réel.
+- Parcours Chromium 45/45 (320, 390, PC ; FR/EN/NL/ES) : départ avec 1 pierre d'affinité de test et 17 pierres réelles, double clic, rechargement,
+  chemin 1 → 2 en passant par le Sanctuaire, second compte sans aucune trace.
+- Copie de la base : démarrage sain, empreintes des 14 tables contrôlées identiques. Sur une copie de la sauvegarde, le compte `lody` voit « 1 pierre d'affinité, stock 1 » ; un lancement consomme cette pierre de test et laisse sauvegarde, inventaire, niveaux et bonus réels identiques ; un autre compte ne reçoit rien.
+- **Non fait** : essai sur un vrai téléphone ; attente réelle des durées (l'heure est avancée dans la base de test).
+
+## R6. Déploiement
+
+- `1613d34` → `be7273c` le 26/12 à 11:04 (UTC de la machine 10:04), par `scripts/deploy.sh`. Sauvegarde vérifiée : `dig-20261226-110409-pre-deploy-be7273c.sqlite`.
+- Après : 200 sur les deux domaines, `quick_check` ok, aucune erreur au journal, tables contrôlées identiques à la sauvegarde.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 1613d34` puis `sudo systemctl restart dig` (la table ajoutée est ignorée).
+
+- Données des joueurs : une table ajoutée (`forge_trials`), aucune ligne existante modifiée.
+- Drapeaux : aucun changement (`lithomancy` reste `private` [`lody`], `forge_tiers_mode` reste `off`).
+- Changelog joueur : aucun (recette privée). Bientôt : l'annonce `forge-niveaux` reste, rien n'est ouvert au public.
+- Classement : **Après lancement**.
+
+## R7. Choix techniques
+
+- **Accès lié au drapeau du Sanctuaire** : un seul interrupteur, donc pas de Forge v3 de recette sans pierres de recette.
+- **Même accélération que le Sanctuaire (×60)**, réglable au même endroit.
+- **Onglet Recette ouvert par défaut** pour ce compte, sauf si des lingots de test attendent dans la Fonte.
+- **Récupération volontaire** du niveau, comme au Sanctuaire ; les paliers du bâtiment se terminent seuls.
+- **Bouton « Compléter »** dans le jeu, pour que tu n'aies rien à faire dans le panel.
+
+## R8. Décisions à prendre après ta recette
+
+1. Valides-tu les coûts et durées v3 ci-dessus ? Recommandation : oui si le rythme te convient en jeu.
+2. Valides-tu les 5 paliers de la Forge (§3.3) ? Recommandation : oui.
+3. Ouvrir ensemble Sanctuaire, Forge v3 et paliers à tous ? Recommandation : oui, le même jour, sans passer par la v2.
+
+## R9. Reste à réaliser
+
+Après ton GO conjoint #180/#183 : réinitialiser la recette, ouvrir le Sanctuaire, appliquer v3, ouvrir les paliers, puis publier l'entrée de changelog.
+
+## API IA
+
+Aucun appel : les visuels des pierres (#183) et de la Forge (#136) sont réutilisés. Cinq pierres gardent leur image provisoire, suivie dans #183.
+
+## Recette UX
+
+Captures 320 / 390 / PC relues. Tenus : coût et action visibles sans défiler à 390 px et sur PC, texte court, règles derrière ⓘ, verrous repliés, aucun
+débordement, animation courte à la récupération et mouvement réduit respecté (U14). À 320 px, le bouton « Forger » demande un court défilement.
+U13 partiel : les 5 images provisoires de #183.
+
+## Nettoyage
+
+Worktree de release, bases de test et copies de la base supprimés. Dossier de session et worktree du ticket : `storage-hygiene.js end-ticket 180`, bilan dans le commentaire du ticket.
