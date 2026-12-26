@@ -61,6 +61,7 @@ const DigCreatures = (() => {
       e_tired: 'Ton {DIGLING} est trop fatigué : laisse-le se reposer.', e_already_away: 'Ton {DIGLING} est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
       e_nothing_to_claim: 'Butin déjà récupéré.', e_explore_closed: 'L\'exploration n\'est pas encore ouverte.', e_explore_soon: 'Les explorations arrivent bientôt.',
       // #163 — premier œuf, bestiaire, types, numéro public
+      egg_cave: 'Œuf cavernicole', disc_title_cave: 'La colonie te confie un œuf', disc_story_cave: 'Tu as franchi chaque étape de la grotte. Au fond du nid, un œuf de calcaire luit doucement : aucune mine n\'en cache de pareil.', e_in_cave: 'Ton {DIGLING} combat dans une grotte.',
       egg_starter: 'Œuf moussu', serial_open: 'n° {n}', ch_starter: 'Premier œuf',
       starter_line: '🌱 Premier œuf : {b} / {g} blocs cassés à la main. Il arrive au plus tard au {g}e (l\'Auto-Dig ne compte pas).',
       found_toast_starter: 'Tu as trouvé ton premier œuf ! 🥚', disc_title_starter: 'Ton premier œuf !',
@@ -145,6 +146,7 @@ const DigCreatures = (() => {
       x_test_txt: 'Test run: the loot is recorded separately and never enters your inventory.', x_last: 'Last loot: {l}',
       e_tired: 'Your {DIGLING} is too tired: let it rest.', e_already_away: 'Your {DIGLING} is already exploring.', e_not_back: 'Not back yet.',
       e_nothing_to_claim: 'Loot already collected.', e_explore_closed: 'Exploration is not open yet.', e_explore_soon: 'Explorations are coming soon.',
+      egg_cave: 'Cave egg', disc_title_cave: 'The colony entrusts you with an egg', disc_story_cave: 'You made it through every stage of the cave. Deep in the nest, a limestone egg glows softly: no mine hides one like it.', e_in_cave: 'Your {DIGLING} is fighting in a cave.',
       egg_starter: 'Mossy egg', serial_open: 'No. {n}', ch_starter: 'First egg',
       starter_line: '🌱 First egg: {b} / {g} blocks broken by hand. It arrives by block {g} at the latest (Auto-Dig does not count).',
       found_toast_starter: 'You found your first egg! 🥚', disc_title_starter: 'Your first egg!',
@@ -227,6 +229,7 @@ const DigCreatures = (() => {
       x_test_txt: 'Testronde: de buit wordt apart genoteerd en komt nooit in je inventaris.', x_last: 'Laatste buit: {l}',
       e_tired: 'Je {DIGLING} is te moe: laat hem rusten.', e_already_away: 'Je {DIGLING} is al op verkenning.', e_not_back: 'Nog niet terug.',
       e_nothing_to_claim: 'Buit al opgehaald.', e_explore_closed: 'Verkennen is nog niet open.', e_explore_soon: 'Verkenningen komen binnenkort.',
+      egg_cave: 'Grottenei', disc_title_cave: 'De kolonie vertrouwt je een ei toe', disc_story_cave: 'Je hebt elke etappe van de grot doorstaan. Diep in het nest gloeit zacht een kalkstenen ei: geen enkele mijn verbergt er zo een.', e_in_cave: 'Je {DIGLING} vecht in een grot.',
       egg_starter: 'Bemost ei', serial_open: 'nr. {n}', ch_starter: 'Eerste ei',
       starter_line: '🌱 Eerste ei: {b} / {g} blokken met de hand gebroken. Het komt uiterlijk bij blok {g} (Auto-Dig telt niet).',
       found_toast_starter: 'Je hebt je eerste ei gevonden! 🥚', disc_title_starter: 'Je eerste ei!',
@@ -309,6 +312,7 @@ const DigCreatures = (() => {
       x_test_txt: 'Prueba: el botín se anota aparte y nunca entra en tu inventario.', x_last: 'Último botín: {l}',
       e_tired: 'Tu {DIGLING} está demasiado cansado: déjalo descansar.', e_already_away: 'Tu {DIGLING} ya está explorando.', e_not_back: 'Aún no ha vuelto.',
       e_nothing_to_claim: 'Botín ya recogido.', e_explore_closed: 'La exploración aún no está abierta.', e_explore_soon: 'Las exploraciones llegan pronto.',
+      egg_cave: 'Huevo cavernícola', disc_title_cave: 'La colonia te confía un huevo', disc_story_cave: 'Has superado cada etapa de la cueva. Al fondo del nido, un huevo de caliza brilla suavemente: ninguna mina esconde uno igual.', e_in_cave: 'Tu {DIGLING} está combatiendo en una cueva.',
       egg_starter: 'Huevo musgoso', serial_open: 'n.º {n}', ch_starter: 'Primer huevo',
       starter_line: '🌱 Primer huevo: {b} / {g} bloques rotos a mano. Llega como muy tarde en el bloque {g} (el Auto-Dig no cuenta).',
       found_toast_starter: '¡Has encontrado tu primer huevo! 🥚', disc_title_starter: '¡Tu primer huevo!',
@@ -359,7 +363,7 @@ const DigCreatures = (() => {
   /** #168 — jour de Bruxelles d'un instant ; `excl` : fin exclue (01/01 00:00) → dernier jour inclus (31/12). */
   const _hd = (iso, excl) => { const t = Date.parse(iso); if (!Number.isFinite(t)) return ''; try { return new Date(excl ? t - 1 : t).toLocaleDateString(_lang(), { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' }); } catch (_) { return ''; } };
   /** Nom d'un œuf selon sa source : premier œuf, œuf de Noël (#168), sinon œuf fossilisé. */
-  const _eggName = e => tr(e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : 'egg');
+  const _eggName = e => tr(e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : e && e.channel === 'cave' ? 'egg_cave' : 'egg');
   const when = iso => { const d = _date(iso); return d ? d.toLocaleString(_lang(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
   /** Durée courte localisée : « 4 j 3 h », « 3 h 12 min », « 12 min ». */
   function dur(ms) {
@@ -971,11 +975,18 @@ const DigCreatures = (() => {
     return nav;
   }
 
+  /** #184 — entrée des grottes sauvages ; rien si elles sont fermées pour ce compte. Au retour, stamina et résumé sont relus. */
+  function _caveTile() {
+    if (!data || !data.caves || typeof DigWildCave === 'undefined') return null;
+    return DigWildCave.tile(data.caves, () => load().then(_redraw));
+  }
+
   function paneCreatures() {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
+    const cave = _caveTile(); if (cave) box.appendChild(cave);
     const b = data.bestiary;
     // Sans créature, le bestiaire s'ouvre d'abord (silhouettes et sources) ; sinon la collection personnelle
     const view = b ? (bView || (data.creatures.length ? 'mine' : 'bestiary')) : 'mine';
@@ -1313,7 +1324,7 @@ const DigCreatures = (() => {
   /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
   function discoverySheet(e) {
     // #157 : cadeau de parrainage et œuf expérimental ont leur propre texte (pas « détaché de la roche »)
-    const ch = e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : null;
+    const ch = e.channel === 'cave' ? 'cave' : e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : null;
     return { festive: !!e.holiday, kicker: e.holiday ? tr('disc_kicker_xmas') : null, found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
       context: e.test ? tr('i_test') : `${loc(e.edition && e.edition.names)} · ${_serial(e.serial, e.edition)}`,
       foundText: tr('found', { d: day(e.foundAt) }),
@@ -1408,6 +1419,7 @@ const DigCreatures = (() => {
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
     const sum = mineSummary();
     if (!list.length) { box.appendChild(el('p', 'mon-note crm-empty', sum.empty)); return; }
+    const cave = _caveTile(); if (cave) box.appendChild(cave);
     const ul = el('ul', 'crm-list');
     for (const cr of list) {
       const li = el('li');

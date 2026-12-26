@@ -3183,6 +3183,7 @@ require('./chestKeyRoutes').register(app, { limit, requireAdmin, actorOf: req =>
 require('./collectionCards').register(app, { limit });   // fiches de collection en cartes (#137) : affichage seul
 require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./creatureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
+require('./wildCaveRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 require('./ownerGallery').register(app, { limit });   // galerie privée du propriétaire (#178) : lecture seule, session joueur du propriétaire
 // Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché
 require('./vipRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
@@ -3842,6 +3843,8 @@ require('./lithomancy').init();  // Sanctuaire de lithomancie (#183) : tables en
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./lithomancy').applyOwnerDecisions();
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
 require('./creatureExplore').init();   // #158 : exploration des créatures (ajout seul) ; recette OFF jusqu'au GO éclosion
+require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul, recette privée (ouverture publique verrouillée)
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./wildCave').applyOwnerDecisions();
 // #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites
 // (l'horloge réelle peut tomber dans la fenêtre) ; la production n'a pas cette variable.
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions(process.env.DIG_HOLIDAY_GIFT === '0' ? creatures.OWNER_DECISIONS.filter(d => d.kind !== 'holiday168') : undefined);

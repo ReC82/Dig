@@ -1246,6 +1246,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #184 (ticket du propriétaire du 25/12) : prototype de grotte en recette privée ; publique après son retour.
+    // L'entrée du changelog (replacesSoon « grottes-sauvages ») l'archivera alors.
+    id: 'issue184-soon-grottes-sauvages-2026-12-26', soonKey: 'grottes-sauvages',
+    item: {
+      category: SOON, icon: '🕳️', sortOrder: 28,
+      titles: { fr: 'Des grottes sauvages à conquérir', en: 'Wild caves to conquer', nl: 'Wilde grotten om te veroveren', es: 'Cuevas salvajes por conquistar' },
+      summaries: { fr: 'Entre avec ta créature et fais tes preuves, jour après jour.',
+        en: 'Enter with your creature and prove yourself, day after day.',
+        nl: 'Ga met je wezen naar binnen en bewijs jezelf, dag na dag.',
+        es: 'Entra con tu criatura y demuestra lo que vales, día tras día.' },
+      bodies: {
+        fr: 'Une colonie veille au fond de la roche. Observe ses gestes, choisis le bon moment et avance étape par étape.',
+        en: 'A colony keeps watch deep in the rock. Read its moves, pick your moment and advance stage by stage.',
+        nl: 'Diep in de rots houdt een kolonie de wacht. Lees haar bewegingen, kies je moment en vorder etappe per etappe.',
+        es: 'Una colonia vigila en lo profundo de la roca. Observa sus gestos, elige el momento y avanza etapa a etapa.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.

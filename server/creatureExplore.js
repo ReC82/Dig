@@ -422,6 +422,27 @@ function rollLoot(zone, rand = _rand) {
   return out;
 }
 
+// ── Grottes sauvages (#184) : même stamina, jamais les deux à la fois ───────────
+
+function _inCave(uuid) { try { return require('./wildCave').isFighting(uuid); } catch (_) { return false; } }
+const _regenOf = (row, s = settings()) => (row.test ? s.test : row.species_id === s.givre.speciesId ? s.givre : s.normal).staminaRegenPerHour;
+/** Repos d'une créature pour un effort de `cost` : { stamina, staminaMax, state: ready | tired | away, readyInMs }. */
+function restOf(uuid, cost, nowMs = Date.now()) {
+  const row = _creatureRow(uuid), regen = _regenOf(row);
+  const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, regen, nowMs);
+  const away = conn().prepare("SELECT ends_ms FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(uuid);
+  return { stamina: st.value, staminaMax: row.stamina_max, state: away ? 'away' : st.value < cost ? 'tired' : 'ready',
+    readyInMs: away ? Math.max(0, away.ends_ms - nowMs) : st.value < cost ? Math.max(0, Math.ceil((cost - st.value) * HOUR / regen) - (nowMs - st.anchorMs)) : 0 };
+}
+/** Débite la stamina d'un combat, DANS la transaction de l'appelant. */
+function spendForCave(uuid, cost, nowMs) {
+  const r = restOf(uuid, cost, nowMs), row = _creatureRow(uuid);
+  if (r.state === 'away') throw new ExploreError(409, 'Cette créature est en exploration.', 'already_away');
+  if (r.state === 'tired') throw new ExploreError(409, 'Ta créature est trop fatiguée : laisse-la se reposer.', 'tired', { stamina: r.stamina, need: cost, readyInMs: r.readyInMs });
+  const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, _regenOf(row), nowMs);
+  conn().prepare('UPDATE creatures SET stamina = ?, stamina_ms = ? WHERE uuid = ?').run(st.value - cost, st.anchorMs, uuid);
+}
+
 // ── Opérations joueur (atomiques, idempotentes) ────────────────────────────────
 
 function _op(userId, kind, body, fn) {
@@ -456,6 +477,7 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     const zone = _zone(String(body.zoneId ?? ''), s, m.mode);
     if (!zone) throw new ExploreError(404, 'Zone inconnue.', 'bad_zone');
     if (conn().prepare("SELECT 1 FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid)) throw new ExploreError(409, 'Cette créature est déjà en exploration.', 'already_away');
+    if (_inCave(row.uuid)) throw new ExploreError(409, 'Cette créature combat dans une grotte.', 'in_cave');   // #184
     const p = m.params;
     if (m.mode === 'givre') {   // #168 : une seule expédition en cours par compte, et quota journalier (Bruxelles), dans la transaction
       if (conn().prepare("SELECT 1 FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND params LIKE '%\"mode\":\"givre\"%'").get(userId)) throw new ExploreError(409, 'Une expédition hivernale est déjà en cours.', 'already_away');
@@ -614,6 +636,7 @@ function resetTest({ confirm } = {}, { actor = 'admin' } = {}) {
 
 /** Retire les explorations en cours d'une créature retirée (remise à zéro de la recette #157) : annulées, sans butin. */
 function retireForCreature(creatureUuid, actor = 'admin') {
+  try { require('./wildCave').cancelFor(creatureUuid); } catch (_) { /* grottes absentes (bases de test partielles) */ }   // #184
   return conn().prepare("UPDATE creature_explorations SET status = 'cancelled', cancelled_by = ? WHERE creature_uuid = ? AND status = 'away'").run(actor, creatureUuid).changes;
 }
 
@@ -750,5 +773,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 module.exports = {
   ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
   depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
-  HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday,
+  HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday, restOf, spendForCave,
 };

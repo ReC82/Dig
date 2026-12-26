@@ -56,6 +56,7 @@ Réutilisation possible avant tout appel : `quete_coins100` ← image IA de `pie
 | Fonte de la Forge (#181, recette) | ✅ fourneau `furnace-off` / `furnace-on`, lingot `ingot-iron` | — |
 | Atelier d'artisanat et clés (#182, recette) | ✅ bâtiment `crafting-1`, clés `key-commun` / `key-rare` / `key-epique` | — |
 | Sanctuaire de lithomancie (#183, recette) | ✅ bâtiment `sanctuary-1`, maître des pierres `ritual-off` / `ritual-on`, 12 pierres `affinity-*` définitives | **File graphique** : 5 pierres provisoires (`amethyste`, `emeraude`, `diamant`, `fer_meteorique`, `cristal_ancien`), teintées localement depuis une pierre voisine le 26/12 (crédits image épuisés) — à générer avec `tools/village/generate-asset.js` (prompts prêts) puis `process-assets.js --litho --only <id>` |
+| Grotte des Karstos (#184, recette) | 🟡 5 dessins vectoriels maison provisoires (`tools/creatures/draw-cave-placeholders.js`), crédits image épuisés le 26/12 | **File graphique** : créature et œuf `karsto` (consignes prêtes dans `server/wildCaveData.js`, outil `generate-visual.js`), puis `calcaire` (3:2, entrée à gauche, nid à droite), `arene` (16:9, sol dégagé), `nid` (3:2) : mêmes noms de fichiers dans `public/assets/creatures/caves/v1/` |
 | Créatures et œufs d'espèces | ✅ 4 espèces + œufs | ⛔ jamais d'espèce non validée |
 | Village (terrain, maison, forge, incubateur) | ✅ #149/#157 | — |
 | Bombes (icône ronde + rayon de la Boutique) | ⬜ emoji 💣 et emoji propre à chaque bombe | lot 2 : une illustration par bombe existante |
