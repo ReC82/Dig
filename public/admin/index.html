@@ -4088,6 +4088,22 @@
 
   <section id="tab-creatures" class="tab-content hidden">
     <div class="section-header"><h2>🥚 Diglings (créatures)</h2></div>
+    <div class="overview-card" id="wca-card" data-sub="caves">
+      <!-- #184 : grottes sauvages — recette seulement, ouverture publique verrouillée -->
+      <h4 style="margin-top:10px">🕳️ Grottes sauvages — recette isolée</h4>
+      <p id="wca-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Cinq combats sans hasard, puis un œuf garanti. Les forces sont figées au début d'un combat : un réglage ne change que les suivants. Gestes possibles : <code>strike</code> attaque, <code>gather</code> élan (ne frappe pas), <code>smash</code> coup puissant, <code>shell</code> carapace. « Jour suivant » rouvre l'étape du jour sans toucher à l'horloge. Recommencer à zéro : 🧪 Avant-premières → <code>wild_caves</code> → Réinitialiser.</p></div></details>
+      <h4>Comptes en recette</h4>
+      <div id="wca-accounts"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <label>Victoires par jour<br><input type="number" id="wca-wins" min="1" style="width:6em"></label>
+        <label>Stamina par combat<br><input type="number" id="wca-cost" min="0" max="100" style="width:6em"></label>
+      </div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Étape</th><th>PV</th><th>Attaque</th><th>Défense</th><th>Bouclier</th><th>Vitesse</th><th>Gestes annoncés, en boucle</th></tr></thead><tbody id="wca-rows"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="wca-save">Enregistrer les grottes</button>
+      <p id="wca-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers combats</summary><div style="overflow-x:auto"><table><thead><tr><th>Début (UTC)</th><th>Portée</th><th>Joueur</th><th>Étape</th><th>Tours</th><th>État</th></tr></thead><tbody id="wca-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="cre-card">
       <!-- #135 : œufs fossilisés, incubateur, éclosion — drapeau « creatures » (🧪 Avant-premières) ; drop réel verrouillé (GO). -->
       <p id="cre-status" class="contest-banner"></p>
@@ -4946,6 +4962,7 @@
 <script src="chest-keys-admin.js"></script>
 <script src="lithomancy-admin.js"></script>
 <script src="creatures-admin.js"></script>
+<script src="wild-cave-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>
 </html>

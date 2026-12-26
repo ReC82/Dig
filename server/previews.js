@@ -199,6 +199,16 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Sanctuaire de lithomancie : quelques unités d\'un matériau + un catalyseur → une pierre d\'affinité, une incantation à la fois ; le niveau du bâtiment ouvre les raretés. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous. Public (GO + note, après validation du barème avec #180) : tout est réel. Réinitialiser le bac à sable avant d\'ouvrir au public (retire le sanctuaire de test). Tant que ce n\'est pas public, le barème v3 de la Forge est refusé ; une fois v3 appliqué, repasser d\'abord la Forge en v1 ou v2 avant un OFF durable. Réglages 🏡 Mon village → Niveaux & forge.',
   },
+  // #184 : grottes sauvages PvE (demande du propriétaire du 25/12/2026) — prototype de RECETTE. `publicLocked` : barème, quota d'œufs,
+  // répétabilité et fiche de l'espèce restent à valider avant une livraison d'ouverture.
+  wild_caves: {
+    label: 'Grottes sauvages (combats PvE des Diglings)',
+    ticket: 184,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Grottes sauvages (#184) : recette seulement. L\'ouverture publique demande le retour du propriétaire (barème, œufs, visuels), puis une livraison.',
+    description: 'Collection → Inventaire → Diglings, et Mon village → Maison → Mes Diglings : une grotte, cinq combats au tour par tour, une victoire par jour, puis un œuf exclusif. Créatures de recette seulement, œuf synthétique marqué test. Réinitialiser le bac à sable : parcours effacé, œuf et créature de grotte retirés de la vue. Réglages 🥚 Diglings → 🕳️ Grottes.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

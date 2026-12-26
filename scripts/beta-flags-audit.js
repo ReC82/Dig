@@ -42,6 +42,8 @@ const EXCEPTIONS = {
     + 'validation des recettes et de la règle de classement par le propriétaire (décision issue182-chest-keys-owner-recette-2026-12-26).',
   'preview:lithomancy': 'Sanctuaire de lithomancie (#183) : le ticket du 25/12 autorise le développement en recette et interdit tout changement de barème public '
     + 'avant validation conjointe avec la Forge (#180) par le propriétaire (décision issue183-lithomancy-owner-recette-2026-12-26).',
+  'preview:wild_caves': 'Grottes sauvages PvE (#184) : le ticket du 25/12 demande un prototype en recette propriétaire et interdit l\'activation publique et les '
+    + 'barèmes définitifs avant son retour (décision issue184-wild-caves-owner-recette-2026-12-26 ; ouverture verrouillée dans le code).',
   'preview:creatures': 'Incubation publique (#135/#157) : OUVERTE à tous les inscrits le 24/12 (GO du propriétaire après l\'éclosion de recette, '
     + 'décision issue157-public-incubation-2026-12-24) ; un OFF du panel (urgence) est respecté et jamais rejoué. Exploration, combats et '
     + 'reproduction publics restent fermés (#158, décisions séparées).',

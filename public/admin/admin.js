@@ -605,6 +605,7 @@ const ADM_NAV = [
   { id: 'creatures',       group: 'village',     order: 20, icon: '🥚', label: 'Diglings (créatures)',                keywords: 'diglings digling œufs oeufs fossilisés créatures incubateur incubation éclosion opalisse exploration lithor taupyre mousselin premier œuf types bestiaire espèces éditions drop', load: () => loadCreaturesAdmin(),
     subs: [
       { id: 'tests',      label: '🧪 Tests admin',        keywords: 'recette incubation opalisse œuf expérimental exploration bac à sable test éclosion' },
+      { id: 'caves',      label: '🕳️ Grottes',             keywords: 'grotte sauvage pve combat étape karsto nid victoire par jour stamina colonie gardienne recette' },
       { id: 'incubation', label: 'Incubation',            keywords: 'durée combustible charbon caresse soin réserve horloge' },
       { id: 'drop',       label: 'Drop & éditions',       keywords: 'drop minage probabilité édition quota plafond palier go' },
       { id: 'starter',    label: '🌱 Premier œuf & types', keywords: 'premier œuf oeuf starter mousselin garantie chance progressive types roche feu nature eau cristal terre compatibilité incubateurs bestiaire' },
@@ -663,7 +664,10 @@ function loadVillageAdmin() {
   if (typeof lithomancyAdminLoad === 'function') lithomancyAdminLoad();
 }
 /** Œufs fossilisés et créatures (#135, #157, #158) : creatures-admin.js. */
-function loadCreaturesAdmin() { if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad(); }
+function loadCreaturesAdmin() {
+  if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad();
+  if (typeof wildCaveAdminLoad === 'function') wildCaveAdminLoad();   // #184
+}
 /** Articles de la Boutique payés en pièces : revente/stock des matériaux (#134), runes (#144), bombes (#146). */
 function loadConsumablesAdmin() {
   if (typeof materialSaleAdminLoad === 'function') materialSaleAdminLoad();
