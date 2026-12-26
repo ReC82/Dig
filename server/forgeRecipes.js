@@ -12,9 +12,8 @@
  *   - `v2-direct-180` : PROPOSITION transitoire (#180) — matériau cible très minoritaire, ajusté à la rareté, croissance
  *                       modérée ; pièces / fragments / durées identiques à v1 (aucun rééquilibrage implicite) ;
  *   - `v3-affinite-183` : cible finale (#183, commentaire du 25/12) — le niveau n consomme n pierres d'affinité du
- *                       matériau (15 cumulées pour +5), plus aucun matériau brut cible. NON applicable tant que le
- *                       Sanctuaire de lithomancie n'existe pas (les pierres ne sont pas des ressources) : données de
- *                       simulation et de rapport seulement.
+ *                       matériau (15 cumulées pour +5), plus aucun matériau brut cible. Applicable SEULEMENT quand le
+ *                       Sanctuaire de lithomancie est public (`requires`) : pas de pierres exigées avant d'être fabricables.
  *
  * Paliers du bâtiment Forge : niveau N du bâtiment = branches des raretés 1…N ouvertes (commun → légendaire, hiérarchie
  * réelle du catalogue `blockCatalog.RARITIES`). Les branches historiques Pierre et Charbon restent ouvertes dès le
@@ -79,8 +78,19 @@ function v2Merged(material) {
   return Object.entries(ROLE_MATERIAL).filter(([, m]) => m === material).map(([role]) => role);
 }
 
-// ── v3 (#183, cible finale — données seulement) ──────────────────────────────────
-/** Hypothèse de travail pour #183 (non contractuelle) : 1 pierre d'affinité = q matériau cible + catalyseur, durée. */
+// ── v3 (#183, cible finale) ──────────────────────────────────────────────────────
+/**
+ * Catalyseur PROPRE à chaque pierre d'affinité (#183, proposition) : jamais plus rare que la cible, jamais une gemme, minable
+ * au plus tard à la profondeur de la cible (Pierre : charbon dès 8 m). Quantité cible et durée : V3_STONE, par rareté.
+ */
+const STONE_CATALYST = {
+  pierre: { charbon: 2 }, gres: { pierre: 3 },
+  charbon: { pierre: 3 }, minerai_fer: { charbon: 2 }, granite: { minerai_fer: 1 }, quartz: { gres: 3 }, obsidienne: { charbon: 3 },
+  minerai_or: { charbon: 3 }, minerai_argent: { quartz: 1 }, minerai_platine: { obsidienne: 2 },
+  rubis: { charbon: 4 }, saphir: { minerai_argent: 1 }, amethyste: { quartz: 3 },
+  emeraude: { granite: 4 }, diamant: { charbon: 6 }, fer_meteorique: { minerai_fer: 3 }, cristal_ancien: { quartz: 3 },
+};
+/** Par rareté : matériau cible par pierre, durée, et catalyseur de repli pour un matériau publié plus tard. */
 const V3_STONE = {
   1: { target: 5, catalyst: { charbon: 2 }, durationSec: 30 * 60 },
   2: { target: 4, catalyst: { charbon: 2 }, durationSec: 45 * 60 },
@@ -92,14 +102,14 @@ const V3_FUEL = [8, 12, 20, 28, 40];
 const V3_METAL = [4, 6, 10, 14, 20];
 const V3_FRAGS = [1, 1, 2, 3, 4];
 const V3_DURS = [4 * H, 10 * H, 20 * H, 40 * H, 80 * H];
-/** Identifiant (futur) de la pierre d'affinité d'un matériau — #183 le fixera ; jamais minable ni achetable. */
+/** Identifiant de la pierre d'affinité d'un matériau (#183) ; jamais minable ni achetable. */
 const affinityId = material => `affinite_${material}`;
 
 function v3Stone(material, rarity) {
   const s = V3_STONE[tierOf(rarity)];
   const mats = { [material]: s.target };
-  for (const [k, q] of Object.entries(s.catalyst)) {
-    // cible déjà catalyseur (ex. charbon) : une seule ligne, la cible compte (pas de double coût)
+  for (const [k, q] of Object.entries(STONE_CATALYST[material] ?? s.catalyst)) {
+    // cible déjà catalyseur : une seule ligne, la cible compte (pas de double coût)
     if (k === material) continue;
     mats[k] = q;
   }
@@ -125,11 +135,11 @@ const BUILDING_TIERS = [
   { level: 5, durationSec: 2 * D, effects: { tier: 5 }, recipe: { coins: 5_000_000, gems: 0, fragments: 4, materials: { minerai_or: 30, minerai_argent: 15, obsidienne: 20 } } },
 ];
 
-/** Jeux applicables depuis le panel (v3 exclu tant que les pierres d'affinité n'existent pas). */
+/** Jeux applicables depuis le panel (`requires` : drapeau qui doit être PUBLIC, contrôlé par server/village.js). */
 const SETS = {
   'v1-136': { label: 'v1 (#136, actif depuis le 21/12)', applicable: true, table: (m) => v1Table(m) },
   'v2-direct-180': { label: 'v2 directe réduite (#180, proposition)', applicable: true, table: (m, r) => v2Table(m, r) },
-  'v3-affinite-183': { label: 'v3 pierres d\'affinité (#183, cible finale — Sanctuaire requis)', applicable: false, table: (m) => v3Table(m) },
+  'v3-affinite-183': { label: 'v3 pierres d\'affinité (#183, cible finale — Sanctuaire public requis)', applicable: true, requires: 'lithomancy', table: (m) => v3Table(m) },
 };
 
 /** Branches dérivées du catalogue PUBLIÉ : actives, roches/minerais/gemmes, hors festifs ; historiques d'abord. */
@@ -156,6 +166,6 @@ function tracksFromCatalog(types = []) {
 }
 
 module.exports = {
-  RARITIES, TRACK_CATEGORIES, LEGACY_TRACKS, ROLE_MATERIAL, V2_TARGET, V3_STONE, BUILDING_TIERS, SETS,
+  RARITIES, TRACK_CATEGORIES, LEGACY_TRACKS, ROLE_MATERIAL, V2_TARGET, V3_STONE, STONE_CATALYST, BUILDING_TIERS, SETS,
   tierOf, tracksFromCatalog, v1Table, v2Table, v2Merged, v3Table, v3Stone, affinityId,
 };

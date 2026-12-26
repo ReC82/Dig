@@ -15,7 +15,7 @@
  * Contrôles : mosaïque 5×5 (répartition par coordonnées) et mesure des raccords (écart moyen au bord ÷ écart moyen
  * entre colonnes intérieures voisines ; ≈ 1 = raccord invisible).
  *
- * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops | --well | --smelt | --keys]
+ * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops | --well | --smelt | --keys | --litho [--only id,id]]
  */
 'use strict';
 
@@ -137,9 +137,10 @@ async function processTerrain(checksDir) {
   return report;
 }
 
-async function processBuilding(id) {
-  const src = latest(id);
+async function processBuilding(id, buffer = null) {
+  const src = buffer ?? latest(id);
   const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let k = 3; k < data.length; k += 4) if (data[k] <= 3) data[k] = 0;   // voile invisible laissé par le modèle (alpha ≤ 3/255)
   let x0 = info.width, y0 = info.height, x1 = -1, y1 = -1, transparent = 0;
   for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
     const a = data[(y * info.width + x) * 4 + 3];
@@ -163,13 +164,14 @@ async function processBuilding(id) {
     await sharp(square).resize(size, size, { kernel: 'lanczos3' }).webp({ quality: 86, alphaQuality: 100, effort: 6 }).toFile(file);
     out[size] = fs.statSync(file).size;
   }
-  return { source: path.relative(ROOT, src), bbox: { x0, y0, w, h }, transparentShare: Number(tr.toFixed(3)), bytes: out };
+  return { source: buffer ? 'provisoire dérivé' : path.relative(ROOT, src), bbox: { x0, y0, w, h }, transparentShare: Number(tr.toFixed(3)), bytes: out };
 }
 
 /** Culture (#171) : image entière sans recadrage — le carré de terre garde exactement la même place à chaque stade. */
 async function processCrop(id) {
   const src = latest(id);
   const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let k = 3; k < data.length; k += 4) if (data[k] <= 3) data[k] = 0;   // voile invisible laissé par le modèle (alpha ≤ 3/255)
   const alpha = (x, y) => data[(y * info.width + x) * 4 + 3];
   if (info.width !== info.height || [[0, 0], [info.width - 1, 0], [0, info.height - 1], [info.width - 1, info.height - 1]].some(([x, y]) => alpha(x, y) > 0)) throw new Error(`${id} : image carrée à coins transparents attendue`);
   for (let p = 0; p < info.width * info.height; p++) if (data[p * 4 + 3] === 0) data[p * 4] = data[p * 4 + 1] = data[p * 4 + 2] = 0;
@@ -190,6 +192,42 @@ async function processWell() {
   return out;
 }
 
+/**
+ * Pierres d'affinité sans image propre (#183 : crédits API épuisés le 26/12/2026) : PROVISOIRES dérivés, sans appel, d'un médaillon déjà généré —
+ * seule la pierre est recolorée, la monture reste intacte. Une source `affinity-<matériau>-*.png` ajoutée plus tard est prioritaire.
+ * Dégradé [sombre, moyen, clair] appliqué à la luminance ; `tint` : seconde teinte des clairs, du haut vers le bas.
+ */
+const DERIVED = {
+  amethyste: { from: 'quartz', ramp: [[38, 8, 74], [142, 72, 208], [240, 214, 255]] },
+  emeraude: { from: 'rubis', ramp: [[0, 38, 20], [14, 150, 78], [196, 255, 214]] },
+  diamant: { from: 'saphir', ramp: [[74, 116, 150], [176, 220, 242], [255, 255, 255]] },
+  fer_meteorique: { from: 'minerai_argent', ramp: [[14, 16, 22], [74, 80, 92], [204, 212, 224]] },
+  cristal_ancien: { from: 'quartz', ramp: [[6, 62, 84], [38, 188, 196], [222, 255, 250]], tint: [246, 150, 214] },
+};
+async function deriveAffinity(m) {
+  const { from, ramp, tint } = DERIVED[m];
+  const load = f => sharp(latest(f)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await load(`affinity-${from}`), W = info.width, H = info.height;
+  // Contour de la pierre : pixels bleus du saphir (même médaillon, même cadrage), une bande par ligne
+  const mask = (await load('affinity-saphir')).data, inside = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    let a = W, b = -1;
+    for (let x = 0; x < W; x++) { const k = (y * W + x) * 4; if (mask[k + 3] > 200 && mask[k + 2] > mask[k] + 50 && y > H * 0.17) { a = Math.min(a, x); b = Math.max(b, x); } }
+    for (let x = a; x <= b; x++) inside[y * W + x] = Math.min(1, (Math.min(x - a, b - x) + 1) / 5);
+  }
+  const lum = k => 0.3 * data[k] + 0.55 * data[k + 1] + 0.15 * data[k + 2], vals = [];
+  for (let i = 0; i < W * H; i++) if (inside[i] === 1) vals.push(lum(i * 4));
+  vals.sort((x, y) => x - y);
+  const lo = vals[Math.floor(vals.length * 0.02)], hi = vals[Math.floor(vals.length * 0.98)];
+  for (let i = 0; i < W * H; i++) {
+    if (!inside[i]) continue;
+    const k = i * 4, t = Math.max(0, Math.min(1, (lum(k) - lo) / (hi - lo))) * 2, [c0, c1] = t < 1 ? [ramp[0], ramp[1]] : [ramp[1], ramp[2]], u = t % 1 || (t >= 2 ? 1 : 0);
+    const mix = tint ? 0.55 * Math.min(1, t) * Math.max(0, Math.sin((i % W) / W * 7 + Math.floor(i / W) / H * 5)) : 0;
+    for (let c = 0; c < 3; c++) { let v = c0[c] + (c1[c] - c0[c]) * u; if (mix) v += (tint[c] - v) * mix; data[k + c] = data[k + c] * (1 - inside[i]) + v * inside[i]; }
+  }
+  return sharp(data, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
+}
+
 async function main() {
   const i = process.argv.indexOf('--checks');
   const checks = i > 0 ? process.argv[i + 1] : null;
@@ -206,6 +244,17 @@ async function main() {
   if (process.argv.includes('--keys')) {
     const out = {};
     for (const id of ['crafting-1', ...Assets.KEY_FILES]) out[id] = await processBuilding(id);
+    console.log(JSON.stringify(out, null, 2)); return;
+  }
+  // --litho : sanctuaire, maître des pierres (deux états, même cadre) et pierres d'affinité (#183)
+  if (process.argv.includes('--litho')) {
+    const o = process.argv.indexOf('--only'), only = o > 0 ? process.argv[o + 1].split(',') : null, want = id => !only || only.includes(id);
+    const out = {};
+    for (const id of ['sanctuary-1', ...Assets.AFFINITY_FILES].filter(want)) {
+      const m = id.replace('affinity-', ''), own = fs.readdirSync(SRC).some(f => f.startsWith(`${id}-`));
+      out[id] = await processBuilding(id, !own && DERIVED[m] ? await deriveAffinity(m) : null);
+    }
+    for (const id of Assets.RITUAL_FILES.filter(want)) out[id] = await processCrop(id);
     console.log(JSON.stringify(out, null, 2)); return;
   }
   const crops = {};

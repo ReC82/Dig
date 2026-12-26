@@ -215,6 +215,7 @@ function _isMiningItem(id) {
     if (monuments.materials().has(id)) return true;
     if (forage.isNatural(id)) return false;   // #170
     const r = monuments.resources().get(id);
+    if (r?.source === 'lithomancy') return true;   // #183 : pierre d'affinité = fabrication seulement
     return r ? r.source === 'mining' : true;
   } catch (_) { return !_OWN_NON_MINING.has(id); }
 }
@@ -256,7 +257,7 @@ function _checkZones(list, old) {
       const item = String(r?.item ?? '');
       if (forage.isNatural(item)) throw new ExploreError(400, `Zone ${id} : ${item} est un butin naturel de recette, pas encore ouvert aux expéditions publiques.`, 'recipe_only');   // #170
       if (!_knownItem(item) || items.has(item)) throw new ExploreError(400, `Zone ${id} : matériau inconnu ou en double (${item}).`, 'bad_material');
-      if (_isMiningItem(item)) throw new ExploreError(400, `Zone ${id} : ${item} s'obtient au minage — les Diglings ne rapportent que des ressources hors mine.`, 'mining_item');   // #158 (25/12)
+      if (_isMiningItem(item)) throw new ExploreError(400, `Zone ${id} : ${item} s'obtient au minage ou par fabrication — les Diglings ne rapportent que des ressources hors mine.`, 'mining_item');   // #158 (25/12)
       if (HOLIDAY_IDS.has(item)) throw new ExploreError(400, `Zone ${id} : ${item} est exclusif aux expéditions de Niviko.`, 'exclusive_item');   // #168
       items.add(item);
       const min = Number(r.min), max = Number(r.max);

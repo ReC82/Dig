@@ -190,6 +190,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Atelier d\'artisanat : lingots + matériaux → une clé par coffre de la mine, un lot à la fois ; écran Dig : bouton clé quand le bloc est un coffre. Privé/pilote : bâtiment non débité, stock de TEST ci-dessous (lingots : bac à sable « smelting »), ouverture SIMULÉE. Public (GO + note, après validation du barème et de la règle de classement, avec la fonte) : tout est réel. Réinitialiser le bac à sable avant d\'ouvrir au public (retire l\'atelier de test). Réglages 🏡 Mon village → Niveaux & forge.',
   },
+  // #183 : Sanctuaire de lithomancie (demande du propriétaire du 25/12/2026). Privé/pilote = stock de TEST, bâtiment et niveaux non débités.
+  lithomancy: {
+    label: 'Sanctuaire de lithomancie (pierres d\'affinité)',
+    ticket: 183,
+    items: 'list',
+    itemIds: () => require('./lithomancy').itemIds(),
+    ownEntry: true,
+    description: 'Mon village → Sanctuaire de lithomancie : quelques unités d\'un matériau + un catalyseur → une pierre d\'affinité, une incantation à la fois ; le niveau du bâtiment ouvre les raretés. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous. Public (GO + note, après validation du barème avec #180) : tout est réel. Réinitialiser le bac à sable avant d\'ouvrir au public (retire le sanctuaire de test). Tant que ce n\'est pas public, le barème v3 de la Forge est refusé ; une fois v3 appliqué, repasser d\'abord la Forge en v1 ou v2 avant un OFF durable. Réglages 🏡 Mon village → Niveaux & forge.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,
