@@ -131,7 +131,7 @@ test('client : un coup au-delà de la cadence ne fait ni dégât ni gain et n\'e
 
 test('client : un bloc cassé par un coup suspect est compté (suspiciousBlocks), jamais comme manuel', () => {
   const hit = fnSource('onBlockHit');
-  assert.match(hit, /handleBlockDestroyed\(cx, cy, \{ isManual: !suspicious, isSuspicious: suspicious \}\)/);
+  assert.match(hit, /handleBlockDestroyed\(cx, cy, \{ isManual: counted, isSuspicious: !counted, fastFinish: counted && suspicious \}\)/);
   const destroyed = fnSource('handleBlockDestroyed');
   assert.match(destroyed, /else if \(isSuspicious\)[\s\S]*?suspiciousBlocks/);
   const gs = fs.readFileSync(path.join(ROOT, 'public/js/gameState.js'), 'utf8');

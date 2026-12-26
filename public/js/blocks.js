@@ -377,6 +377,15 @@ const Blocks = {
   },
 
   /**
+   * Bloc achevé par un COUP MANUEL : compté comme manuel ? (#118, GO du propriétaire du 26/12/2026)
+   * Coup final valide → toujours. Coup final trop rapide → seulement en 'any_hit' et si un coup valide a déjà touché
+   * CE bloc ; un bloc frappé uniquement par des coups non valides ne compte jamais.
+   */
+  handBreakCountsManual(block, suspicious, rule) {
+    return !suspicious || this.autoBreakCountsManual(block, rule);
+  },
+
+  /**
    * Nature tirée du bloc (#144) : celle qui compte pour les pièces, la gemme, les trouvailles, les bonus de dégâts et la
    * validation serveur (stats.minedByType). Différente de `block.type` seulement pour un bloc transformé par une rune.
    */

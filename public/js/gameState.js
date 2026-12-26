@@ -153,6 +153,8 @@ const GameState = {
     suspiciousScore: 0,     // cumul de clics suspects détectés par l'anti-autoclicker
     suspiciousBlocks: 0,    // blocs cassés par un coup suspect (ni manuels ni auto, #74)
     suspiciousValidBlocks: 0, // parmi eux, blocs déjà touchés par un coup valide (diagnostic #118, aucun effet)
+    fastManualBlocks: 0,    // blocs classés finis par une tape trop rapide, après un coup valide (mesure #118)
+    fastOnlyBlocks:  0,     // blocs non classés depuis la règle du 26/12 : aucun coup valide reçu (#118)
     throttledHits:   0,     // coups au-delà de la cadence maximale, sans dégât (#74)
     regularityScore: 0,     // régularité des intervalles (0=humain, 1=robotique)
     isActive:        false, // true dès le 1er bloc manuel → joueur actif dans la saison

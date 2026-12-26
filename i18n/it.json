@@ -9776,6 +9776,48 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "season.uncounted.auto": {
+   "text": "I blocchi rotti solo dall'Auto-Dig o da una bomba sono a parte: non è una penalità.",
+   "src": "3d0a14267003",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.before": {
+   "text": "di cui {n} prima della nuova regola",
+   "src": "ed353b282708",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.fast": {
+   "text": "Tocchi troppo veloci",
+   "src": "13adcdfde4b2",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.line": {
+   "text": "Blocchi non contati: {n}",
+   "src": "4767861de56b",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.refused": {
+   "text": "Non convalidati dal server",
+   "src": "f3375d03b6a2",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.rule": {
+   "text": "Un blocco deve aver ricevuto almeno un colpo manuale valido per contare.",
+   "src": "b6fb15c6dd10",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
   "season.your_stats": {
    "text": "Le tue statistiche",
    "src": "2e7b5aadf633",

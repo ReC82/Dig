@@ -784,6 +784,7 @@ function initDb() {
     ['player_click_tracking', 'accept_rest', 'REAL NOT NULL DEFAULT 0'],
     ['antibot_save_samples', 'suspicious_blocks', 'INTEGER'],
     ['antibot_save_samples', 'suspicious_valid_blocks', 'INTEGER'],
+    ['antibot_save_samples', 'fast_manual_blocks', 'INTEGER'],   // classés malgré une dernière tape trop rapide (GO du 26/12)
   ]) {
     if (_db.prepare(`PRAGMA table_info(${table})`).all().some(r => r.name === col)) continue;
     _db.prepare(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`).run();

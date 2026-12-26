@@ -564,7 +564,7 @@ test('interface : textes FR/EN/NL/ES complets, onglets branchés dans l\'inventa
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   assert.match(main, /res\.data\.creatureFind/);
   // Règle du 17/12 17:12 : seul le clic manuel compte un « coup final manuel » ; l'Auto-Dig (bloc mixte compris) jamais
-  assert.match(main, /handleBlockDestroyed\(cx, cy, \{ isManual: !suspicious, isSuspicious: suspicious \}\);\n.*\n  if \(destroyed && !suspicious\) GameState\.seasonStats\.handFinalBlocks = /);
+  assert.match(main, /handleBlockDestroyed\(cx, cy, \{ isManual: counted, isSuspicious: !counted, fastFinish: counted && suspicious \}\);\n.*\n  if \(destroyed && !suspicious\) GameState\.seasonStats\.handFinalBlocks = /);
   const auto = main.slice(main.indexOf('function autoDigTick()'), main.indexOf('// ── Événements', main.indexOf('function autoDigTick()')));
   assert.ok(auto.length > 100 && !/handFinal/.test(auto), 'autoDigTick ne compte jamais de coup final manuel');
   assert.strictEqual(main.split('handFinalBlocks = (').length - 1, 1, 'un seul endroit incrémente le compteur (clic manuel)');

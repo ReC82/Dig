@@ -57,7 +57,8 @@ function player(rule, d = device()) {
     hand(dmg, { suspicious = false } = {}) {
       G.seasonStats.manualClicks++;
       if (!suspicious) B.current.handHit = true;
-      if (B.hit(dmg)) destroyed({ isManual: !suspicious, isSuspicious: suspicious });
+      const broken = B.hit(dmg), counted = B.handBreakCountsManual(B.current, suspicious, rule);
+      if (broken) destroyed({ isManual: counted, isSuspicious: !counted });
     },
     auto(dmg) {
       if (B.hit(dmg)) {
@@ -77,7 +78,7 @@ test('source : main.js applique la règle dans autoDigTick et marque handHit sur
   const hit = src.slice(src.indexOf('function onBlockHit('), src.indexOf('function autoDigTick('));
   assert.match(hit, /const destroyed = Blocks\.hit\(strike\.damage\);\s*\n\s*\/\/[^\n]*#118[^\n]*\n\s*if \(!suspicious\) Blocks\.current\.handHit = true;/);
   assert.ok(hit.indexOf('handHit = true') < hit.indexOf('if (destroyed) handleBlockDestroyed'), 'marqué avant le bloc suivant');
-  assert.match(hit, /handleBlockDestroyed\(cx, cy, \{ isManual: !suspicious, isSuspicious: suspicious \}\)/);
+  assert.match(hit, /handleBlockDestroyed\(cx, cy, \{ isManual: counted, isSuspicious: !counted, fastFinish: counted && suspicious \}\)/);
   const tick = src.slice(src.indexOf('function autoDigTick('), src.indexOf('// ── Événements ──', src.indexOf('function autoDigTick(')));
   assert.match(tick, /const mixed = _isMixedManual\(Blocks\.current\);/);
   assert.match(tick, /mixed \? \{ isManual: true \} : \{ isAuto: true \}/);
@@ -129,9 +130,14 @@ for (const rule of ['last_hit', 'any_hit']) {
     p.hand(1, { suspicious: true }); p.auto(hp);
     assert.deepStrictEqual(p.counts(), { manual: 0, auto: 1, suspicious: 0, destroyed: 1, depth: 51 });
 
-    // 8. Bloc cassé par un coup suspect : « suspect », jamais manuel (règle #74 inchangée)
+    // 8. Coup valide puis bloc cassé par un coup suspect : compté une fois en any_hit (GO du 26/12), « suspect » en last_hit (#74)
     p = player(rule); hp = p.hp();
     p.hand(1); p.hand(hp, { suspicious: true });
+    assert.deepStrictEqual(p.counts(), { manual: rule === 'any_hit' ? 1 : 0, auto: 0, suspicious: rule === 'any_hit' ? 0 : 1, destroyed: 1, depth: 51 });
+
+    // 9. Uniquement des coups suspects : jamais manuel, dans les deux règles
+    p = player(rule); hp = p.hp();
+    p.hand(1, { suspicious: true }); p.hand(hp, { suspicious: true });
     assert.deepStrictEqual(p.counts(), { manual: 0, auto: 0, suspicious: 1, destroyed: 1, depth: 51 });
   });
 

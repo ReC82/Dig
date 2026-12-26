@@ -150,7 +150,7 @@ test('fiche (#76) : origine des blocs détruits — saison (manuels / Auto-Dig /
   }));
   const r = antibot.playerReport(u, { config: db.getAdminConfig() });
   assert.strictEqual(r.uncountedBlocks, 342, 'valeur historique inchangée');
-  assert.deepStrictEqual(r.blockOrigin, { total: 510, manual: 131, auto: 37, suspicious: 0, suspiciousValid: null, special: 0, validated: 0, season: 168, outsideSeason: 342, seasonDepthBlocks: 168 });
+  assert.deepStrictEqual(r.blockOrigin, { total: 510, manual: 131, auto: 37, suspicious: 0, suspiciousValid: null, fastManual: null, special: 0, validated: 0, season: 168, outsideSeason: 342, seasonDepthBlocks: 168 });
   assert.strictEqual(r.save.seasonStats.suspiciousBlocks, 0);
   assert.ok(['off', 'shadow', 'enforce'].includes(r.modes.exactHpMode));
 

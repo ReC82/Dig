@@ -1690,6 +1690,14 @@ const I18n = (() => {
         no_league:      'Non classé',
         depth_label:    'Prof. max',
         blocks_label:   'Blocs détruits manuellement',
+        uncounted: {
+          line: "Blocs non comptés : {n}",
+          rule: "Un bloc doit avoir reçu au moins un coup manuel valide pour compter.",
+          fast: "Tapes trop rapides",
+          before: "dont {n} avant la nouvelle règle",
+          refused: "Non validés par le serveur",
+          auto: "Les blocs cassés seulement par l'Auto-Dig ou une bombe sont à part : ce n'est pas une pénalité.",
+        },
         not_ranked:     'Pas encore classé',
         leaderboard_blocks: 'Classement — blocs détruits manuellement',
         lb: {
@@ -3376,6 +3384,14 @@ const I18n = (() => {
         no_league:      'Unranked',
         depth_label:    'Max depth',
         blocks_label:   'Blocks destroyed by hand',
+        uncounted: {
+          line: "Blocks not counted: {n}",
+          rule: "A block must have received at least one valid manual hit to count.",
+          fast: "Taps too fast",
+          before: "{n} of them before the new rule",
+          refused: "Not validated by the server",
+          auto: "Blocks broken only by Auto-Dig or a bomb are separate: this is not a penalty.",
+        },
         not_ranked:     'Not ranked yet',
         leaderboard_blocks: 'Leaderboard — blocks destroyed by hand',
         lb: {
@@ -5062,6 +5078,14 @@ const I18n = (() => {
         no_league:      'Niet geklasseerd',
         depth_label:    'Max diepte',
         blocks_label:   'Met de hand gebroken blokken',
+        uncounted: {
+          line: "Niet meegetelde blokken: {n}",
+          rule: "Een blok telt pas als het minstens één geldige handmatige slag kreeg.",
+          fast: "Te snelle tikken",
+          before: "waarvan {n} vóór de nieuwe regel",
+          refused: "Niet gevalideerd door de server",
+          auto: "Blokken die alleen Auto-Dig of een bom breekt, staan apart: dat is geen straf.",
+        },
         not_ranked:     'Nog niet geklasseerd',
         leaderboard_blocks: 'Klassement — met de hand gebroken blokken',
         lb: {
@@ -6748,6 +6772,14 @@ const I18n = (() => {
         no_league:      'Sin clasificar',
         depth_label:    'Prof. máx.',
         blocks_label:   'Bloques destruidos a mano',
+        uncounted: {
+          line: "Bloques no contados: {n}",
+          rule: "Un bloque debe haber recibido al menos un golpe manual válido para contar.",
+          fast: "Toques demasiado rápidos",
+          before: "{n} antes de la nueva regla",
+          refused: "No validados por el servidor",
+          auto: "Los bloques rotos solo por el Auto-Dig o una bomba van aparte: no es una penalización.",
+        },
         not_ranked:     'Aún sin clasificar',
         leaderboard_blocks: 'Clasificación — bloques destruidos a mano',
         lb: {

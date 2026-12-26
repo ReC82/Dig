@@ -224,7 +224,7 @@ test('client : neige CSS légère, sans clic, derrière le bloc ; réglage par a
 
   const main = read('public/js/main.js');
   assert.match(main, /if \(Blocks\.current && Blocks\.current\.festiveId\) return;\s+\/\/ bloc festif/, 'l\'Auto-Dig attend devant un bloc festif');
-  assert.match(main, /if \(festiveId && isManual\) _claimFestive\(festiveId\);/, 'paiement demandé seulement après un coup manuel');
+  assert.match(main, /if \(festiveId && isManual && !fastFinish\) _claimFestive\(festiveId\);/, 'paiement demandé seulement après un coup manuel');
   assert.match(main, /'\/api\/me\/festive\/claim'/);
   const html = read('public/index.html');
   assert.ok(html.indexOf('js/festive.js') > 0 && html.indexOf('js/festive.js') < html.indexOf('js/main.js'));
