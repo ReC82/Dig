@@ -513,7 +513,9 @@ const DigVillage = (() => {
       if (l.res === 'material') li.appendChild(_matIco(l.id)); else li.appendChild(el('span', 'vil-ico', RES_ICON[l.res]));
       li.appendChild(el('span', 'vil-line-name', l.res === 'material' ? _matName(l.id) : tr(`r_${l.res}`)));
       li.appendChild(el('span', 'vil-line-qty', `${num(Math.floor(l.have))} / ${num(l.need)}`));
-      li.appendChild(el('span', 'vil-line-state', l.missing > 0 ? `✕ ${tr('missing', { n: num(Math.ceil(l.missing)) })}` : '✓'));
+      const st = el('span', 'vil-line-state', l.missing > 0 ? '✕' : '✓');
+      if (l.missing > 0) st.appendChild(el('span', 'vil-line-lack', ` ${tr('missing', { n: num(Math.ceil(l.missing)) })}`));
+      li.appendChild(st);
       // #134 : raccourci vers la boutique communautaire (stock, prix et confirmation dans la Boutique)
       const buy = !stock && !noBuy && l.res === 'material' && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
       if (buy) { li.classList.add('has-buy'); li.appendChild(buy); }
@@ -607,7 +609,7 @@ const DigVillage = (() => {
   /** Coût d'une amélioration de la Forge en lignes de recette : même rendu dans la section et dans la fenêtre. */
   function _upCost(recipe, test) {
     const { box, ok } = _recipeBox(recipe, null, test);
-    box.classList.add('vil-recipe-compact');
+    box.classList.add('vil-recipe-compact', 'vil-up-cost');
     if (test) box.prepend(el('p', 'vil-up-free', tr('up_free')));
     return { box, ok: ok || !!test };
   }

@@ -377,5 +377,6 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-modal .vil-row { flex-wrap: nowrap; }
 .vil-modal .vil-row .vil-btn { flex: 1 1 0; }
 .vil-up-free { margin: 0 0 6px; padding: 6px 8px; border-radius: 8px; font-size: 0.78rem; line-height: 1.35; background: rgba(70, 120, 180, 0.24); border: 1px solid rgba(120, 200, 255, 0.35); }
+@media (max-width: 359px) { .vil-up-cost .vil-line-lack { display: none; } }   /* nom entier ; possédé / nécessaire dit déjà ce qui manque */
 .vil-hero-lv-real { left: auto; right: 10px; color: #f1f5ec; font-weight: 600; font-size: 0.8rem; border-color: rgba(255, 255, 255, 0.25); }
 @media (prefers-reduced-motion: reduce) { .vil-modal-sheet.is-in { animation: none; } }

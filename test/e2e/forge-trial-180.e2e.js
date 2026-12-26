@@ -113,6 +113,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
     check(`fenêtre ${tag} : double tap sur Améliorer → ouverte, rien lancé, écran immobile`, await modal.count() === 1 && job() === null && !posts.length && Math.abs(await scroll() - y0) <= 1, `${y0} → ${await scroll()}`);
     check(`fenêtre ${tag} : entière à l'écran, boutons ≥ 44 px`, await page.evaluate(() => { const r = document.querySelector('.vil-modal-sheet').getBoundingClientRect(), s = document.querySelector('.vil-modal-sheet'); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && s.scrollHeight <= s.clientHeight + 1 && s.scrollWidth <= s.clientWidth + 1 && [...s.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44); }));
     await page.screenshot({ path: `${SHOTS}/forge180-fenetre-${tag}.png` });
+    check(`fenêtre ${tag} : aucun nom tronqué`, await page.evaluate(() => [...document.querySelectorAll('.vil-modal .vil-line-name')].every(e => e.scrollWidth <= e.clientWidth + 1)));
     if (tag === '320') await page.locator('.vil-modal-no').click();
     else if (tag === '390') await page.evaluate(() => history.back());
     else await page.keyboard.press('Escape');
@@ -128,7 +129,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   await page.locator('.vil-modal-no').click(); await page.setViewportSize({ width: 320, height: 640 });
   for (const l of ['en', 'nl', 'es']) {
     await page.evaluate(x => I18n.setLang(x), l); await pause(300); await up.click(); await pause(450);
-    check(`fenêtre ${l} 320 : traduite, sans débordement`, !/Améliorer|Débloque|Prévue/.test(await modal.innerText()) && await page.evaluate(() => { const s = document.querySelector('.vil-modal-sheet'); return s.scrollWidth <= s.clientWidth + 1 && s.getBoundingClientRect().bottom <= innerHeight; }), await modal.innerText());
+    check(`fenêtre ${l} 320 : traduite, sans débordement`, !/Améliorer|Débloque|Prévue/.test(await modal.innerText()) && await page.evaluate(() => { const s = document.querySelector('.vil-modal-sheet'); return s.scrollWidth <= s.clientWidth + 1 && s.getBoundingClientRect().bottom <= innerHeight && [...s.querySelectorAll('.vil-line-name')].every(e => e.scrollWidth <= e.clientWidth + 1); }), await modal.innerText());
     await page.screenshot({ path: `${SHOTS}/forge180-fenetre-${l}-320.png` });
     await page.locator('.vil-modal-no').click(); await pause(150);
   }
