@@ -100,7 +100,48 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   check('chemin 1 → 2 : 2 pierres consommées, niveau de test 2', own('affinite_pierre') === 0 && /Niveau de test 2 \/ 5/.test(await text()));
   await page.locator('.vil-trial-refill').click(); await pause(600);
   check('compléter : sans pierre d\'affinité', own('charbon') >= 138 && own('affinite_pierre') === 0 && await page.locator('.vil-trial-refill').count() === 0, String(own('charbon')));
-  await page.locator('.vil-trial-bld button').click(); await yes().click(); await pause(600); age(); await forge();
+  // Amélioration du bâtiment : coût en lignes de recette, vraie fenêtre, aucun déplacement de l'écran
+  const modal = page.locator('.vil-modal'), up = page.locator('.vil-up-go'), scroll = () => page.evaluate(() => Math.round(document.querySelector('.vil-trial-bld').getBoundingClientRect().top));   // place de la section à l'écran
+  const job = () => db.prepare("SELECT work_ends_ms FROM forge_trials WHERE user_id = ? AND track = ''").get(uid)?.work_ends_ms ?? null;
+  const posts = []; page.on('request', r => { if (/forge-trial\/upgrade/.test(r.url())) posts.push(r.url()); });
+  check('badges : niveau de test et niveau réel distincts', await page.evaluate(() => [...document.querySelectorAll('.vil-hero-lv')].map(e => e.textContent).join('|')) === '🧪 Test : niv. 1|Réel : niv. 1');
+  await page.locator('.vil-trial-bld').scrollIntoViewIfNeeded(); await shots('batiment');
+  check('section : coût en lignes (5), aucun coût en texte continu, aucun achat proposé', await page.locator('.vil-trial-bld .vil-line').count() === 5 && !/250 000 🪙/.test(await page.locator('.vil-trial-bld').innerText()) && await page.locator('.vil-trial-bld .has-buy').count() === 0);
+  for (const [w, h, tag] of SIZES) {
+    await page.setViewportSize({ width: w, height: h }); await pause(200); await up.scrollIntoViewIfNeeded(); await pause(200); const y0 = await scroll();
+    await up.dblclick(); await pause(450);
+    check(`fenêtre ${tag} : double tap sur Améliorer → ouverte, rien lancé, écran immobile`, await modal.count() === 1 && job() === null && !posts.length && Math.abs(await scroll() - y0) <= 1, `${y0} → ${await scroll()}`);
+    check(`fenêtre ${tag} : entière à l'écran, boutons ≥ 44 px`, await page.evaluate(() => { const r = document.querySelector('.vil-modal-sheet').getBoundingClientRect(), s = document.querySelector('.vil-modal-sheet'); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && s.scrollHeight <= s.clientHeight + 1 && s.scrollWidth <= s.clientWidth + 1 && [...s.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44); }));
+    await page.screenshot({ path: `${SHOTS}/forge180-fenetre-${tag}.png` });
+    if (tag === '320') await page.locator('.vil-modal-no').click();
+    else if (tag === '390') await page.evaluate(() => history.back());
+    else await page.keyboard.press('Escape');
+    await pause(400);
+    check(`fenêtre ${tag} : ${tag === '320' ? 'Annuler' : tag === '390' ? 'Retour du téléphone' : 'Échap'} ferme sans action, Forge toujours ouverte, écran immobile`, await modal.count() === 0 && await up.count() === 1 && job() === null && !posts.length && Math.abs(await scroll() - y0) <= 1, `${y0} → ${await scroll()}`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 }); await pause(150); await up.click(); await pause(450);
+  const mt = await modal.innerText();
+  check('fenêtre : titre, gain, quantités réelles / nécessaires, durées, essai gratuit', /Améliorer la Forge au niveau 2/.test(mt) && /Débloque les matériaux peu communs/.test(mt) && /Granite\s*0 \/ 40\s*✕/.test(mt) && /Durée de test : 6 min/.test(mt) && /Prévue en réel : 6 h/.test(mt) && /rien n'est débité/.test(mt), mt);
+  check('fenêtre : stock réel insuffisant n\'empêche pas l\'essai', await page.locator('.vil-modal .is-missing').count() > 0 && await page.locator('.vil-modal-yes').isEnabled());
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  check('fenêtre : focus gardé dedans', await page.evaluate(() => document.querySelector('.vil-modal').contains(document.activeElement)));
+  await page.locator('.vil-modal-no').click(); await page.setViewportSize({ width: 320, height: 640 });
+  for (const l of ['en', 'nl', 'es']) {
+    await page.evaluate(x => I18n.setLang(x), l); await pause(300); await up.click(); await pause(450);
+    check(`fenêtre ${l} 320 : traduite, sans débordement`, !/Améliorer|Débloque|Prévue/.test(await modal.innerText()) && await page.evaluate(() => { const s = document.querySelector('.vil-modal-sheet'); return s.scrollWidth <= s.clientWidth + 1 && s.getBoundingClientRect().bottom <= innerHeight; }), await modal.innerText());
+    await page.screenshot({ path: `${SHOTS}/forge180-fenetre-${l}-320.png` });
+    await page.locator('.vil-modal-no').click(); await pause(150);
+  }
+  await page.evaluate(() => I18n.setLang('fr')); await page.setViewportSize({ width: 390, height: 844 }); await pause(300);
+  await page.route('**/forge-trial/upgrade', r => r.abort(), { times: 1 }); await up.scrollIntoViewIfNeeded(); await up.click(); await pause(450); await page.locator('.vil-modal-yes').click(); await pause(500);
+  check('réseau coupé : message dans la fenêtre, rien lancé', await page.locator('.vil-modal .vil-msg-err').count() === 1 && job() === null);
+  posts.length = 0; const y1 = await scroll();
+  await page.locator('.vil-modal-yes').dblclick().catch(() => {}); await pause(900);
+  check('confirmation unique : une seule demande, travaux lancés, fenêtre fermée, section toujours à l\'écran', posts.length === 1 && job() > Date.now() && await modal.count() === 0 && await scroll() >= 0 && await scroll() < 760 && /niveau 2 dans/.test(await page.locator('.vil-trial-bld').innerText()), `${posts.length} ; ${y1} → ${await scroll()}`);
+  await shots('batiment-travaux');
+  await forge(); check('travaux conservés après rechargement', /niveau 2 dans/.test(await page.locator('.vil-trial-bld').innerText()));
+  age(); await forge();
+  check('badge : test niv. 2, réel niv. 1', await page.evaluate(() => [...document.querySelectorAll('.vil-hero-lv')].map(e => e.textContent).join('|')) === '🧪 Test : niv. 2|Réel : niv. 1');
   check('palier 2 : 7 branches ouvertes', await page.locator('.vil-stone').count() === 7 && /Forge de test : niveau 2 \/ 5/i.test(await text()), String(await page.locator('.vil-stone').count()));
   await page.locator('.vil-trial-bld').scrollIntoViewIfNeeded(); await shots('palier');
   await page.setViewportSize({ width: 320, height: 640 });
@@ -111,6 +152,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   await page.evaluate(() => I18n.setLang('fr')); await page.setViewportSize({ width: 390, height: 844 }); await pause(300);
   await page.locator('.vil-tab', { hasText: 'Réel' }).click(); await pause(300);
   check('onglet Réel : ancien coût, niveau 0, aucun bonus', /17 \/ 150/.test(await text()) && /Niv\. 0 \/ 5/.test(await text()) && !/affinité/.test(await text()), (await text()).slice(0, 500));
+  check('onglet Réel : un seul badge, niveau réel', await page.evaluate(() => [...document.querySelectorAll('.vil-hero-lv')].map(e => e.textContent).join('|')) === 'Niv. 1');
   await shots('reel');
   check('rien de réel modifié (stock, niveaux, bâtiments, monnaies)', realPic() === before && await wallet() === money);
 

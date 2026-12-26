@@ -359,3 +359,23 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 /* Forge v3 de recette (#180) : même grille que le Sanctuaire, carte bleutée pour ne pas la confondre avec la vraie Forge */
 .vil-trial { border-color: rgba(120, 200, 255, 0.35); background: rgba(70, 120, 180, 0.14); }
 .vil-trial-refill, .vil-trial .vil-btn-wide { margin-top: 8px; }
+
+/* #180 : confirmation en fenêtre (amélioration de la Forge) + niveau de test / niveau réel sur le visuel */
+.vil-modal {
+  position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(4, 10, 6, 0.78);
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain;
+}
+.vil-modal-sheet {
+  width: min(400px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 14px; border-radius: 16px; outline: none;
+  background: linear-gradient(180deg, #24352a, #17231b); border: 1px solid rgba(255, 213, 74, 0.5); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+.vil-modal-sheet.is-in { animation: vil-modal-in 180ms ease-out; }
+@keyframes vil-modal-in { from { transform: scale(0.95); opacity: 0; } to { transform: none; opacity: 1; } }
+.vil-modal-title { margin: 0 0 4px; font-size: 1.05rem; color: #ffe08a; }
+.vil-modal-gain { margin: 0 0 8px; font-size: 0.9rem; font-weight: 700; }
+.vil-modal-times { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0; font-size: 0.82rem; }
+.vil-modal .vil-row { flex-wrap: nowrap; }
+.vil-modal .vil-row .vil-btn { flex: 1 1 0; }
+.vil-up-free { margin: 0 0 6px; padding: 6px 8px; border-radius: 8px; font-size: 0.78rem; line-height: 1.35; background: rgba(70, 120, 180, 0.24); border: 1px solid rgba(120, 200, 255, 0.35); }
+.vil-hero-lv-real { left: auto; right: 10px; color: #f1f5ec; font-weight: 600; font-size: 0.8rem; border-color: rgba(255, 255, 255, 0.25); }
+@media (prefers-reduced-motion: reduce) { .vil-modal-sheet.is-in { animation: none; } }
