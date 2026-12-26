@@ -197,7 +197,7 @@ const FEATURES = {
     items: 'list',
     itemIds: () => require('./lithomancy').itemIds(),
     ownEntry: true,
-    description: 'Mon village → Sanctuaire de lithomancie : quelques unités d\'un matériau + un catalyseur → une pierre d\'affinité, une incantation à la fois ; le niveau du bâtiment ouvre les raretés. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous. Public (GO + note, après validation du barème avec #180) : tout est réel. Réinitialiser le bac à sable avant d\'ouvrir au public (retire le sanctuaire de test). Tant que ce n\'est pas public, le barème v3 de la Forge est refusé ; une fois v3 appliqué, repasser d\'abord la Forge en v1 ou v2 avant un OFF durable. Réglages 🏡 Mon village → Niveaux & forge.',
+    description: 'Mon village → Sanctuaire de lithomancie : quelques unités d\'un matériau + un catalyseur → une pierre d\'affinité, une incantation à la fois ; le niveau du bâtiment ouvre les raretés. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous ; la Forge montre aussi un onglet 🧪 Recette (#180) qui consomme ces pierres de test, sans bonus réel. Public (GO + note, après validation du barème avec #180) : tout est réel. Réinitialiser le bac à sable avant d\'ouvrir au public (retire le sanctuaire de test). Tant que ce n\'est pas public, le barème v3 de la Forge est refusé ; une fois v3 appliqué, repasser d\'abord la Forge en v1 ou v2 avant un OFF durable. Réglages 🏡 Mon village → Niveaux & forge.',
   },
   // #184 : grottes sauvages PvE (demande du propriétaire du 25/12/2026) — prototype de RECETTE. `publicLocked` : barème, quota d'œufs,
   // répétabilité et fiche de l'espèce restent à valider avant une livraison d'ouverture.

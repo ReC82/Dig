@@ -1129,6 +1129,7 @@ function playerView(userId) {
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
     chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
+    forgeTrial: (() => { try { return require('./forgeTrial').villageView(userId, a.scope, now); } catch (_) { return null; } })(),   // #180 : null hors recette de la Forge v3
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1,
       blocked: capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
