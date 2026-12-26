@@ -962,6 +962,11 @@ function _effectiveStatus(t, userId) {
   try { ok = !!gate(userId); } catch (_) { ok = false; }
   return ok ? 'active' : 'soon';
 }
+/** Disponibilité effective d'un type pour ce compte (#178, lecture seule) : statut, bâtiment en recette, niveaux ouverts à tous. */
+function availability(t, userId) {
+  const st = settings();
+  return { status: _effectiveStatus(t, userId), test: _testKinds.has(t.kind), levelsOpen: (t.kind === 'forge' ? st.forgeTiersMode : t.levelsMode) === 'on' };
+}
 /** Bâtiment constructible pour de vrai par ce compte (statut effectif « active ») — points « nouveau » (#164). */
 function buildingActive(typeId, userId) {
   const t = _type(typeId);
@@ -1526,6 +1531,6 @@ module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
   init, applyOwnerDecisions, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
-  buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
+  availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

@@ -574,3 +574,16 @@ compact à copier dans le rapport.
 **Rattrapage périodique proposé** : `audit` une fois par semaine (lecture seule) par une session
 digorch ; aucun timer n'est installé par le dépôt (le nettoyage quotidien de secours reste celui de
 knovelys#126, pour les `dig-testrun-*` laissés par un `kill -9`).
+
+## Galerie privée du propriétaire (ticket #178)
+
+`https://dig.lodygames.com/galerie` (ou `dig.lodylands.com/galerie`) : bestiaire complet et visuels des bâtiments, en
+**lecture seule**, sans clé admin. Code : `server/ownerGallery.js` + `server/ownerGalleryPage.html` (hors de `public/`).
+
+- **Accès** : session joueur normale du compte propriétaire (`creatures.TEST_ACCOUNT` : ID **et** pseudo vérifiés en base à
+  chaque requête, plus la version d'authentification). Anonyme : 401 ; autre compte, VIP compris : 404. La page, le JSON, les images
+  et l'export ont le même contrôle. Aucune route admin n'est ouverte et rien n'est écrit.
+- **Contenu** : relu à chaque affichage dans les catalogues réels (espèces, éditions, village, niveaux, monuments, cultures).
+  Rien à maintenir : une espèce ou un visuel ajouté apparaît seul, un visuel absent est affiché « manquant ».
+- **Export** : bouton ⬇ → un fichier HTML autonome daté. C'est une copie figée, à retélécharger pour suivre les nouveautés.
+- **Interdit** : déposer un export ou une capture de la galerie dans `public/` ou dans le dépôt (il est public).
