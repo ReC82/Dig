@@ -62,6 +62,7 @@ test('décision : recette privée ouverte une seule fois avec un kit de test, ja
   const r = crops.applyOwnerDecisions();
   assert.deepStrictEqual(r[0].done, { crops: 'private', accounts: ['lody'], kit: crops.KIT });
   assert.deepStrictEqual(crops.stockOf(lody), Object.fromEntries(Object.entries(crops.KIT).sort()));
+  put(lody, 'seau_eau', 15);   // #172 : l'eau vient du puits, plus du kit
   previews.updateSettings('crops', { mode: 'off' });
   assert.deepStrictEqual(crops.applyOwnerDecisions(), []);
   assert.strictEqual(previews.settings('crops').mode, 'off');

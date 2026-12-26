@@ -1,5 +1,5 @@
 /**
- * crops-admin.js — Carte « 🌱 Cultures » de la rubrique 🏡 Mon village (#171) : durées, eau, récoltes, accélération de
+ * crops-admin.js — Carte « 🌱 Cultures » de la rubrique 🏡 Mon village (#171, puits #172) : durées, eau, récoltes, accélération de
  * recette et kit de test. Utilise api(), adMessage(), mbCell().
  */
 'use strict';
@@ -19,6 +19,10 @@ function renderCropsAdmin(d, form = true) {
   document.getElementById('crp-status').textContent = `Drapeau « crops » : ${String(d.feature).toUpperCase()} — recette seulement, aucun stock réel.`;
   if (form) {
     document.getElementById('crp-speed').value = String(d.settings.speed);
+    const w = d.settings.well;
+    document.getElementById('crp-well-minutes').value = String(w.minutes);
+    document.getElementById('crp-well-qty').value = String(w.qty);
+    document.getElementById('crp-well-enabled').checked = w.enabled;
     const tb = document.getElementById('crp-rows');
     tb.textContent = '';
     for (const p of d.plants) {
@@ -60,6 +64,13 @@ function renderCropsAdmin(d, form = true) {
     for (const v of [c.plantedAt.slice(0, 16).replace('T', ' '), c.username, c.plant, `${c.px},${c.py}`, c.water, _CRP_STATES[c.state] ?? c.state, c.qty == null ? '' : `+${c.qty}`]) mbCell(tr, v);
     rec.appendChild(tr);
   }
+  const wells = document.getElementById('crp-wells');
+  wells.textContent = '';
+  for (const w of d.recentWells) {
+    const tr = document.createElement('tr');
+    for (const v of [w.startedAt.slice(0, 16).replace('T', ' '), w.username, { down: 'se remplit', ready: 'prêt', raised: 'remonté' }[w.state] ?? w.state, `×${w.qty}`]) mbCell(tr, v);
+    wells.appendChild(tr);
+  }
 }
 
 document.getElementById('crp-save')?.addEventListener('click', async () => {
@@ -69,7 +80,9 @@ document.getElementById('crp-save')?.addEventListener('click', async () => {
     for (const i of tr.querySelectorAll('input')) x[i.dataset.k] = i.type === 'checkbox' ? i.checked : Number(i.value);
     plants[tr.dataset.plant] = x;
   }
-  const r = await api('PUT', '/api/admin/crops', { speed: Number(document.getElementById('crp-speed').value), plants });
+  const r = await api('PUT', '/api/admin/crops', { speed: Number(document.getElementById('crp-speed').value), plants, well: {
+    minutes: Number(document.getElementById('crp-well-minutes').value), qty: Number(document.getElementById('crp-well-qty').value),
+    enabled: document.getElementById('crp-well-enabled').checked } });
   if (!r.ok) { adMessage('crp-msg', r.data?.error || 'Erreur.', false); return; }
   adMessage('crp-msg', r.data.changed ? 'Réglages enregistrés.' : 'Aucun changement.', true);
   renderCropsAdmin(r.data);

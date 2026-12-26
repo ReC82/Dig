@@ -35,7 +35,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -156,6 +156,12 @@ const DEFAULT_CATALOG = [
     descriptions: N('Fabrique des catalyseurs qui réduisent le temps d\'incubation de tes œufs.', 'Craft catalysts that shorten your eggs\' incubation time.',
       'Maak katalysatoren die de broedtijd van je eieren verkorten.', 'Fabrica catalizadores que acortan la incubación de tus huevos.'),
     recipe: { coins: 6000, gems: 0, fragments: 0, materials: { pierre: 30, granite: 15, charbon: 10 } } },
+  // #172 (demande du propriétaire du 25/12/2026) : puits manuel (server/well.js), type de RECETTE — invisible hors des comptes listés.
+  { id: 'puits', kind: 'well', w: 2, h: 2, maxCount: 1, status: 'active', sort: 45, icon: '🪣', color: '#4f7f96',
+    names: N('Puits', 'Well', 'Waterput', 'Pozo'),
+    descriptions: N('Descends le seau, attends, puis remonte l\'eau pour arroser tes cultures.', 'Lower the bucket, wait, then pull up water for your crops.',
+      'Laat de emmer zakken, wacht en haal water op voor je gewassen.', 'Baja el cubo, espera y sube agua para regar tus cultivos.'),
+    recipe: { coins: 5000, gems: 0, fragments: 0, materials: { pierre: 40, argile: 15 } } },
 ];
 
 /**
@@ -413,11 +419,12 @@ function _sandboxRows(uid, mode) {
     n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${where}`).get(...args).n
       : conn().prepare(`DELETE FROM ${t} WHERE ${where}`).run(...args).changes;
   }
-  // #171 : cultures d'un village de TEST effacé avec lui (table créée par crops.js)
-  if (conn().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'village_crops'").get()) {
+  // #171/#172 : cultures et seaux d'un village de TEST effacés avec lui (tables créées par crops.js et well.js)
+  for (const t of ['village_crops', 'village_wells']) {
+    if (!conn().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t)) continue;
     const one = uid === previews.SHARED ? '' : ' AND user_id = ?', args = one ? [uid] : [];
-    n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM village_crops WHERE scope = 'sandbox'${one}`).get(...args).n
-      : conn().prepare(`DELETE FROM village_crops WHERE scope = 'sandbox'${one}`).run(...args).changes;
+    n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM ${t} WHERE scope = 'sandbox'${one}`).get(...args).n
+      : conn().prepare(`DELETE FROM ${t} WHERE scope = 'sandbox'${one}`).run(...args).changes;
   }
   return n;
 }
@@ -937,7 +944,18 @@ function registerKindGate(kind, fn) {
 const _occupancy = [];
 function registerOccupancy(fn) { if (!_occupancy.includes(fn)) _occupancy.push(fn); }
 const _occupied = (scope, userId, st) => _occupancy.flatMap(fn => fn(scope, userId, st));
+/**
+ * Type de bâtiment en RECETTE (#172 : puits) : « hidden » pour tout compte où `open` est faux (aucun indice), constructible
+ * sinon — coût affiché mais jamais débité, bâtiment marqué `state = 'test'` (retiré avec le bac à sable de sa fonctionnalité).
+ */
+const _testKinds = new Map();
+function registerTestKind(kind, open) { _testKinds.set(kind, open); }
 function _effectiveStatus(t, userId) {
+  if (_testKinds.has(t.kind)) {
+    let open = false;
+    try { open = !!_testKinds.get(t.kind)(userId); } catch (_) { open = false; }
+    return open ? t.status : 'hidden';
+  }
   const gate = _kindGates.get(t.kind);
   if (!gate || t.status === 'hidden') return t.status;
   let ok = false;
@@ -971,7 +989,7 @@ function _state(scope, userId) {
   const parcels = plot ? conn().prepare('SELECT px, py, ordinal, acquired_at FROM village_parcels WHERE scope = ? AND user_id = ? ORDER BY ordinal').all(scope, userId)
     .map(r => ({ px: r.px, py: r.py, ordinal: r.ordinal, at: r.acquired_at })) : [];
   const buildings = plot ? conn().prepare('SELECT * FROM village_buildings WHERE scope = ? AND user_id = ? ORDER BY id').all(scope, userId)
-    .map(r => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, level: r.level, builtAt: r.built_at, movedAt: r.moved_at,
+    .map(r => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, level: r.level, test: r.state === 'test', builtAt: r.built_at, movedAt: r.moved_at,
       work: r.work_ends_ms != null ? { target: r.work_target, startedAt: r.work_started_ms, endsAt: r.work_ends_ms } : null })) : [];
   const kinds = new Map(conn().prepare('SELECT id, kind FROM village_catalog').all().map(r => [r.id, r.kind]));
   for (const b of buildings) b.kind = kinds.get(b.type) ?? 'other';
@@ -1024,9 +1042,11 @@ function playerView(userId) {
   const house = _houseInfo(s, userId, st);
   const now = _now();
   const have = _have(a.scope, userId, a.stockKey);
-  const cat = catalog({ includeHidden: false });
   const counts = {};
   for (const b of s.buildings) counts[b.type] = (counts[b.type] ?? 0) + 1;
+  // Type masqué pour ce compte : absent du catalogue, sauf s'il en possède déjà un (nom et visuel conservés, plus constructible)
+  const shown = c => { const e = _effectiveStatus(c, userId); return e === 'hidden' && counts[c.id] ? 'soon' : e; };
+  const cat = catalog({ includeHidden: false }).filter(c => shown(c) !== 'hidden');
   const extensions = Math.max(0, s.parcels.length - 1);
   const nextRecipe = s.parcels.length >= st.maxParcels ? null : nextParcelRecipe(st, extensions + 1);
   const capBlocked = !!(house && house.capReached);
@@ -1062,7 +1082,7 @@ function playerView(userId) {
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1,
       blocked: capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
-    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: _effectiveStatus(c, userId), icon: c.icon, color: c.color, image: c.image,
+    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _testKinds.has(c.kind), icon: c.icon, color: c.color, image: c.image,
       names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have) })),
     have: { coins: have.coins, gems: have.gems, fragments: have.fragments, materials: have.materials, noSave: !!have.noSave },
     recent,
@@ -1203,10 +1223,11 @@ function build(userId, body = {}, opts = {}) {
     if (t.maxCount > 0 && built >= t.maxCount) throw new VillageError(409, 'Nombre maximum atteint pour ce bâtiment.', 'max_count');
     const chk = Grid.checkBuild(st, state, { x, y, w: t.w, h: t.h, kind: t.kind }, _occupied(scope, userId, st));
     if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
-    const paid = _pay(scope, userId, stockKey, t.recipe, req);
-    const id = Number(conn().prepare('INSERT INTO village_buildings (scope, user_id, type, x, y, w, h) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(scope, userId, t.id, x, y, t.w, t.h).lastInsertRowid);
-    return { payload: { type: t.id, x, y }, cost: t.recipe, result: { building: { id, type: t.id, kind: t.kind, x, y, w: t.w, h: t.h, level: 1 } }, paid };
+    const test = _testKinds.has(t.kind);   // #172 : recette → rien n'est débité, le coût prévu reste au journal
+    const paid = test ? null : _pay(scope, userId, stockKey, t.recipe, req);
+    const id = Number(conn().prepare('INSERT INTO village_buildings (scope, user_id, type, x, y, w, h, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(scope, userId, t.id, x, y, t.w, t.h, test ? 'test' : null).lastInsertRowid);
+    return { payload: { type: t.id, x, y, ...(test ? { test: true, unpaid: t.recipe } : {}) }, cost: test ? null : t.recipe, result: { building: { id, type: t.id, kind: t.kind, x, y, w: t.w, h: t.h, level: 1 } }, paid };
   });
 }
 
@@ -1488,7 +1509,7 @@ function adminView() {
     geometryLocked: _realVillages() > 0, stats: stats(), recent, audit,
     // #162 : état EFFECTIF en jeu pour un compte inscrit ordinaire (lecture seule) ; un type à porte (#135 : incubateur)
     // ne suit pas le statut du catalogue mais la porte (ex. « Incubateur constructible par tous » dans 🥚 Créatures).
-    catalogEffective: Object.fromEntries(catalog().map(c => [c.id, { gated: _kindGates.has(c.kind), status: _effectiveStatus(c, 0) }])),
+    catalogEffective: Object.fromEntries(catalog().map(c => [c.id, { gated: _kindGates.has(c.kind), ...(_testKinds.has(c.kind) ? { test: true } : {}), status: _effectiveStatus(c, 0) }])),
     levelModes: LEVEL_MODES, levelEffects: LEVEL_EFFECTS,
     levelsPilots: settings().levelsPilots.map(id => ({ id, username: db.getUserById(id)?.username ?? `#${id}` })),
     levelTables: [
@@ -1504,7 +1525,7 @@ function adminView() {
 module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, registerKindGate, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
+  init, applyOwnerDecisions, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
   buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

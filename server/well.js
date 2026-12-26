@@ -1,0 +1,108 @@
+'use strict';
+/**
+ * well.js — Puits manuel du village : descendre un seau, attendre, le remonter (#172, demande du propriétaire du 25/12/2026).
+ *
+ * RECETTE SEULEMENT, même drapeau et même bac à sable que les cultures (`crops`, #171) : la boucle graines-eau-cultures s'ouvrira
+ * d'un bloc, après validation du propriétaire. Fermé, le bâtiment n'apparaît dans aucun catalogue de joueur.
+ *   - BÂTIMENT `puits` (type « well ») du catalogue du village #136, niveau 1 : placement, collisions et déplacement communs ;
+ *     recette réglable au panel, AFFICHÉE mais jamais débitée en recette (village.registerTestKind). Marqué « test » : la
+ *     réinitialisation du bac à sable `crops` le retire, sans toucher un vrai bâtiment.
+ *   - CYCLE volontaire : vide → `lower` (seau descendu, durée serveur) → prêt → `raise` (eau créditée UNE fois) → vide. Aucune
+ *     production passive ni relance automatique. Un seul seau par puits (index unique en base). Un seau prêt attend sans limite.
+ *   - Durée et quantité FIGÉES à la descente ; durée ÷ accélération de recette des cultures (`speed`).
+ *   - L'eau est l'objet `seau_eau` du stock de test, débité par l'arrosage de crops.js (contrat #171) : aucun second moteur.
+ * Chaque action passe par village.operate : transaction, clé de requête, main de jeu, révision (deux appareils), journal.
+ * Puits en pause (réglage) : plus de nouvelle descente, mais un seau déjà descendu se remonte toujours.
+ */
+const db       = require('./db');
+const previews = require('./previews');
+const village  = require('./village');
+const crops    = require('./crops');
+const Grid     = require('../public/js/villageGrid');
+
+const conn = () => db.getDb();
+const TYPE = 'puits', KIND = 'well';
+const { VillageError } = village;
+
+function init() {
+  conn().exec(`
+    CREATE TABLE IF NOT EXISTS village_wells (
+      id          INTEGER PRIMARY KEY AUTOINCREMENT,
+      scope       TEXT    NOT NULL,
+      user_id     INTEGER NOT NULL,
+      building_id INTEGER NOT NULL,
+      qty         INTEGER NOT NULL CHECK (qty > 0),
+      started_ms  INTEGER NOT NULL,
+      ready_ms    INTEGER NOT NULL CHECK (ready_ms > started_ms),
+      raised_ms   INTEGER
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_village_wells_active ON village_wells (building_id) WHERE raised_ms IS NULL;
+    CREATE INDEX IF NOT EXISTS idx_village_wells_user ON village_wells (user_id, id);
+  `);
+  village.registerTestKind(KIND, crops.open);
+  crops.registerSandboxPart({ count: uid => _sandbox(uid, 'SELECT COUNT(*) n FROM'), reset: uid => _sandbox(uid, 'DELETE FROM') });
+}
+
+/** Bac à sable `crops` : seaux et puits de TEST de ce compte (0 = tous), jamais un bâtiment payé. */
+function _sandbox(uid, verb) {
+  const all = uid === previews.SHARED, args = all ? [] : [uid], one = all ? '' : ' AND user_id = ?';
+  let n = 0;
+  for (const from of [`village_wells WHERE 1 = 1${one}`, `village_buildings WHERE type = '${TYPE}' AND state = 'test'${one}`]) {
+    const st = conn().prepare(`${verb} ${from}`);
+    n += verb.startsWith('SELECT') ? st.get(...args).n : st.run(...args).changes;
+  }
+  return n;
+}
+
+const active = (scope, userId) => conn().prepare('SELECT * FROM village_wells WHERE scope = ? AND user_id = ? AND raised_ms IS NULL ORDER BY id').all(scope, userId);
+const _pub = r => ({ id: r.id, buildingId: r.building_id, qty: r.qty, startedMs: r.started_ms, readyMs: r.ready_ms });
+const _duration = s => Math.max(1000, Math.round(s.well.minutes * 60_000 / s.speed));
+
+function _op(userId, kind, body, opts, fn) {
+  if (!crops.open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'crops_off');
+  const bid = Number(body.buildingId);
+  if (!Number.isSafeInteger(bid)) throw new VillageError(400, 'Bâtiment invalide.', 'bad_building');
+  return village.operate(userId, kind, body, opts, ctx => {
+    if (!ctx.state.buildings.some(b => b.id === bid && b.kind === KIND)) throw new VillageError(409, 'Ce puits n\'est plus là : vue actualisée.', 'well_gone');
+    return fn(ctx, bid, active(ctx.scope, userId).find(r => r.building_id === bid) ?? null);
+  });
+}
+
+/** Descend le seau : rien à payer, l'eau ne sera créditée qu'à la remontée. */
+function lower(userId, body = {}, opts = {}) {
+  return _op(userId, 'well_lower', body, opts, ({ scope, now }, bid, cur) => {
+    if (cur) throw new VillageError(409, 'Un seau est déjà descendu.', 'well_busy');
+    const s = crops.settings();
+    if (!s.well.enabled) throw new VillageError(409, 'Le puits est en pause.', 'well_paused');
+    const ready = now + _duration(s);
+    const id = Number(conn().prepare('INSERT INTO village_wells (scope, user_id, building_id, qty, started_ms, ready_ms) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(scope, userId, bid, s.well.qty, now, ready).lastInsertRowid);
+    return { payload: { buildingId: bid, wellId: id, readyMs: ready, test: true }, result: { wellId: id, readyMs: ready } };
+  });
+}
+
+/** Remonte le seau prêt : eau ajoutée une seule fois au stock de test, puits de nouveau vide. */
+function raise(userId, body = {}, opts = {}) {
+  return _op(userId, 'well_raise', body, opts, ({ scope, now }, bid, cur) => {
+    if (!cur) throw new VillageError(409, 'Aucun seau à remonter : vue actualisée.', 'well_empty');
+    if (Grid.wellState(_pub(cur), now).state !== 'ready') throw new VillageError(409, 'Le seau se remplit encore.', 'well_wait');
+    const u = conn().prepare('UPDATE village_wells SET raised_ms = ? WHERE id = ? AND scope = ? AND raised_ms IS NULL').run(now, cur.id, scope);
+    if (u.changes !== 1) throw new VillageError(409, 'Aucun seau à remonter : vue actualisée.', 'well_empty');
+    previews.adjustStock(crops.KEY, userId, crops.WATER, cur.qty, { kind: 'well', idem: `well:${cur.id}` });
+    return { payload: { buildingId: bid, wellId: cur.id, item: crops.WATER, qty: cur.qty, test: true }, result: { item: crops.WATER, qty: cur.qty } };
+  });
+}
+
+/** Bloc `crops.well` de la vue du village (compte en recette seulement). */
+function villageView(userId, scope) {
+  const s = crops.settings();
+  return { type: TYPE, enabled: s.well.enabled, qty: s.well.qty, minutes: s.well.minutes, durationMs: _duration(s), buckets: active(scope, userId).map(_pub) };
+}
+
+function adminRecent() {
+  const now = Date.now();
+  return conn().prepare('SELECT * FROM village_wells ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, username: db.getUserById(r.user_id)?.username ?? `#${r.user_id}`,
+    startedAt: new Date(r.started_ms).toISOString(), qty: r.qty, state: r.raised_ms ? 'raised' : Grid.wellState(_pub(r), now).state }));
+}
+
+module.exports = { TYPE, KIND, init, lower, raise, villageView, adminRecent };

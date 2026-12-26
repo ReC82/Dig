@@ -104,6 +104,7 @@ function _vilCatRow(c, d, isNew = false) {
     note.className = 'vil-eff muted';
     note.style.cssText = 'font-size:0.74rem;margin-top:2px';
     note.textContent = `en jeu : ${eff.status}${eff.gated ? ' (piloté par 🥚 Diglings → Incubateur & parrainage)' : ''}`;
+    if (eff.test) note.textContent += ' (recette : drapeau crops, coût non débité)';
     if (eff.status !== c.status) note.style.color = 'var(--gold)';
     stTd.appendChild(note);
   }

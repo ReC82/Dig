@@ -78,7 +78,8 @@ const HIDE = '#pvp-intro, #discovery-modal, #news-modal { display: none !importa
   await adm.waitForSelector('#admin-app:not(.hidden)'); await adm.evaluate(() => { location.hash = '#village/crops'; });
   await adm.waitForSelector('#crp-accounts button', { timeout: 10_000 });
   await adm.click('#crp-accounts button'); await adm.waitForFunction(() => /graine_ble ×3/.test(document.getElementById('crp-accounts').textContent));
-  check('panel : kit de recette donné', own('graine_ble') === 3 && own('seau_eau') === 15);
+  check('panel : kit de recette donné', own('graine_ble') === 3 && own('seau_eau') === 0);
+  db.prepare("INSERT INTO preview_sandbox_stock (feature_key, user_id, item, qty) VALUES ('crops', ?, 'seau_eau', 15)").run(uid);   // #172 : l'eau vient du puits
   await adm.fill('#crp-speed', '30'); await adm.click('#crp-save'); await pause(700);
   check('panel : accélération enregistrée', JSON.parse(db.prepare('SELECT data FROM crop_settings').get().data).speed === 30);
   await adm.screenshot({ path: `${SHOTS}/crp171-panel-pc.png` });

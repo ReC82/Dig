@@ -12,7 +12,7 @@
  *   - POUSSE : temps serveur, hors ligne compris. Durée, besoin en eau et rendement sont FIGÉS à la plantation (un réglage du
  *     panel ne change pas une culture en cours). `speed` accélère la recette (×60 : 4 h → 4 min).
  *   - EAU (contrat #172) : `water()` débite un `seau_eau` ; chaque seau couvre 1/besoin de la pousse. Sans eau, la pousse se met
- *     en PAUSE, jamais de perte. Tant que le puits n'existe pas, l'eau vient du kit de recette donné par l'admin.
+ *     en PAUSE, jamais de perte. L'eau vient du puits (well.js, #172), plus du kit de recette.
  *   - RÉCOLTE volontaire, une seule fois par cycle, sans limite de temps. DÉTERRER avant maturité rend la graine et l'eau versée.
  * Chaque action passe par village.operate : transaction, clé de requête, main de jeu, révision (deux appareils), journal.
  * OFF (urgence) : écran et actions fermés, cultures et stocks conservés, parcelles constructibles.
@@ -49,9 +49,10 @@ const DEFAULTS = {
     roncier:  { enabled: true, minutes: 720,  water: 2, min: 3, max: 6 },
     lampiole: { enabled: true, minutes: 1440, water: 3, min: 1, max: 2 },
   },
+  well: { enabled: true, minutes: 30, qty: 1 },   // #172 : un seau = 30 min réelles, 1 seau d'eau
 };
-const LIMITS = { speed: [1, 3600], minutes: [1, 20160], water: [0, 10], min: [1, 99], max: [1, 99] };
-const KIT = { graine_ble: 3, graine_roncier: 2, graine_lampiole: 2, [WATER]: 15 };
+const LIMITS = { speed: [1, 3600], minutes: [1, 20160], water: [0, 10], min: [1, 99], max: [1, 99], wellMinutes: [1, 1440], wellQty: [1, 20] };
+const KIT = { graine_ble: 3, graine_roncier: 2, graine_lampiole: 2 };
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
@@ -88,8 +89,15 @@ function init() {
   `);
   village.registerOccupancy((scope, userId, st) => (open(userId) ? active(scope, userId).map(r => Grid.parcelRect(r, st.parcelSize)) : []));
   // Réinitialiser le bac à sable « crops » efface aussi ses cultures (données de recette), jamais un bâtiment ni une parcelle
-  previews.registerSandboxHook(KEY, { count: uid => _sandbox(uid, 'SELECT COUNT(*) n FROM'), reset: uid => _sandbox(uid, 'DELETE FROM') });
+  previews.registerSandboxHook(KEY, {
+    count: uid => _parts.reduce((n, p) => n + p.count(uid), _sandbox(uid, 'SELECT COUNT(*) n FROM')),
+    reset: uid => _parts.reduce((n, p) => n + p.reset(uid), _sandbox(uid, 'DELETE FROM')),
+  });
+  require('./well').init();   // #172 : puits, même recette et même bac à sable (chargé ici : well.js dépend de ce module)
 }
+/** Autres données de recette effacées avec ce bac à sable (#172 : puits). */
+const _parts = [];
+function registerSandboxPart(p) { _parts.length = 0; _parts.push(p); }
 function _sandbox(uid, verb) {
   const all = uid === previews.SHARED;
   const st = conn().prepare(`${verb} village_crops${all ? '' : ' WHERE user_id = ?'}`);
@@ -109,7 +117,7 @@ function settings() {
   const d = _json(r?.data, {}) || {};
   const plants = {};
   for (const p of PLANTS) plants[p.id] = { ...DEFAULTS.plants[p.id], ...(d.plants?.[p.id] ?? {}) };
-  return { speed: d.speed ?? DEFAULTS.speed, plants, version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
+  return { speed: d.speed ?? DEFAULTS.speed, plants, well: { ...DEFAULTS.well, ...(d.well ?? {}) }, version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
 }
 
 function _audit(action, details, actor) {
@@ -119,7 +127,7 @@ function _audit(action, details, actor) {
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new VillageError(400, 'Réglages invalides.', 'bad_setting');
   const before = settings();
-  const next = { speed: before.speed, plants: structuredClone(before.plants) };
+  const next = { speed: before.speed, plants: structuredClone(before.plants), well: { ...before.well } };
   const int = (v, [lo, hi], label) => {
     const n = Number(v);
     if (v === null || v === '' || !Number.isSafeInteger(n) || n < lo || n > hi) throw new VillageError(400, `${label} : entier entre ${lo} et ${hi}.`, 'bad_setting');
@@ -139,7 +147,14 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     }
     if (cur.min > cur.max) throw new VillageError(400, `${p.names.fr} : récolte min ≤ max.`, 'bad_setting');
   }
+  if (input.well?.enabled !== undefined) {
+    if (typeof input.well.enabled !== 'boolean') throw new VillageError(400, 'Puits : ouvert = vrai ou faux.', 'bad_setting');
+    next.well.enabled = input.well.enabled;
+  }
+  if (input.well?.minutes !== undefined) next.well.minutes = int(input.well.minutes, LIMITS.wellMinutes, 'Puits : minutes');
+  if (input.well?.qty !== undefined) next.well.qty = int(input.well.qty, LIMITS.wellQty, 'Puits : seaux par remontée');
   const changes = {};
+  if (JSON.stringify(next.well) !== JSON.stringify(before.well)) changes.well = { from: before.well, to: next.well };
   if (next.speed !== before.speed) changes.speed = { from: before.speed, to: next.speed };
   for (const p of PLANTS) if (JSON.stringify(next.plants[p.id]) !== JSON.stringify(before.plants[p.id])) changes[p.id] = { from: before.plants[p.id], to: next.plants[p.id] };
   if (Object.keys(changes).length) {
@@ -161,7 +176,7 @@ function _debit(userId, item, req, kind, code, message) {
   previews.adjustStock(KEY, userId, item, -1, { kind, idem: `${kind}:${req}` });
 }
 
-/** Kit de recette (admin) : graines et eau de TEST pour un compte listé ; aucun stock réel. */
+/** Kit de recette (admin) : graines de TEST pour un compte listé ; aucun stock réel. */
 function giveKit(userId, { actor = 'admin' } = {}) {
   const uid = Number(userId);
   if (!open(uid)) throw new VillageError(400, 'Ce compte n\'est pas dans la recette des cultures (🧪 Avant-premières → crops).', 'not_listed');
@@ -223,7 +238,7 @@ function plant(userId, body = {}, opts = {}) {
 }
 
 /**
- * Verse un seau (contrat #172 : le puits n'aura qu'à créditer `seau_eau`). La pousse acquise est d'abord figée au plafond de
+ * Verse un seau (contrat #172 : le puits crédite `seau_eau`). La pousse acquise est d'abord figée au plafond de
  * l'eau déjà versée : le temps passé sans eau n'est jamais rattrapé, mais rien n'est perdu.
  */
 function water(userId, body = {}, opts = {}) {
@@ -278,7 +293,7 @@ function villageView(userId, scope) {
   return { version: s.version, speed: s.speed, water: WATER, stock: stockOf(userId), items,
     plants: PLANTS.map(p => ({ id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
       durationMs: Math.max(1000, Math.round(s.plants[p.id].minutes * 60_000 / s.speed)) })),
-    plots: active(scope, userId).map(_pub) };
+    plots: active(scope, userId).map(_pub), well: require('./well').villageView(userId, scope) };
 }
 
 function adminView() {
@@ -288,6 +303,7 @@ function adminView() {
     feature: f.mode, settings: settings(), defaults: DEFAULTS, limits: LIMITS, kit: KIT,
     plants: PLANTS.map(p => ({ id: p.id, name: p.names.fr, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, rarity: forage.resource(p.seed).rarity, zoneId: forage.resource(p.seed).seed.zoneId })),
     accounts: [...new Set([...f.privateIds, ...(f.mode === 'pilot' ? f.pilotIds : [])])].map(id => ({ id, username: name(id), open: open(id), stock: stockOf(id) })),
+    recentWells: require('./well').adminRecent(),
     recent: conn().prepare('SELECT * FROM village_crops ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, username: name(r.user_id), plant: r.plant, px: r.px, py: r.py,
       plantedAt: new Date(r.planted_ms).toISOString(), water: `${r.water_given}/${r.water_needed}`, state: r.ended ?? Grid.cropState(_pub(r), now).state, qty: r.ended === 'harvest' ? r.yield_qty : null })),
   };
@@ -329,5 +345,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   return out;
 }
 
-module.exports = { KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
+module.exports = { KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
   plant, water, harvest, uproot, villageView, adminView };

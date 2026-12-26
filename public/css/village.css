@@ -285,3 +285,26 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-crop-gain .vil-crop-ico { width: 64px; height: 64px; }
 .vil-crop-ico.is-new { animation: vil-alch-new 0.9s ease-out; }
 @media (prefers-reduced-motion: reduce) { .vil-crop-ico.is-new { animation: none; } }
+
+/* Puits (#172, recette) : conduit illustré ; --y = hauteur du seau (0 % en haut, 100 % dans l'eau) */
+.vil-well { position: relative; width: 100%; max-width: 420px; height: clamp(190px, 34vh, 300px); margin: 6px auto; overflow: hidden; border-radius: 12px; border: 2px solid rgba(255, 200, 120, 0.35);
+  background: #1d2a33 center bottom / cover no-repeat; --y: 0; }
+.vil-well.is-down, .vil-well.is-ready { --y: 1; }
+.vil-well-line { position: absolute; left: 50%; top: 0; width: 92px; margin-left: -46px; height: 100%; transform: translateY(calc(-100% + 104px + var(--y) * (100% - 138px))); }
+.vil-well-rope { position: absolute; left: 50%; bottom: 84px; width: 6px; height: 200%; margin-left: -3px; border-radius: 3px;
+  background: repeating-linear-gradient(160deg, #d9b67a 0 5px, #a67c42 5px 8px); box-shadow: 0 0 2px rgba(0, 0, 0, 0.6); }
+.vil-well-bucket { position: absolute; left: 0; bottom: 0; width: 92px; height: 92px; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+.vil-well-water { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; background: linear-gradient(rgba(24, 110, 150, 0), rgba(24, 110, 150, 0.7)); }
+.vil-well.is-down .vil-well-bucket { animation: vil-well-bob 2.8s ease-in-out 1.6s infinite; }
+.vil-well.is-ready { border-color: rgba(255, 213, 74, 0.8); }
+.vil-well.fx-lower .vil-well-line { animation: vil-well-lower 1.6s cubic-bezier(0.45, 0, 0.6, 1); }
+.vil-well.fx-raise .vil-well-line { animation: vil-well-raise 1.5s cubic-bezier(0.3, 0, 0.3, 1); }
+.vil-well-gain { position: absolute; left: calc(50% + 50px); top: 34px; font-size: 1.4rem; color: #bfefff; text-shadow: 0 2px 4px #000; animation: vil-well-gain 0.5s ease-out 1.3s backwards; }
+@keyframes vil-well-lower { from { transform: translateY(calc(-100% + 104px)); } }
+@keyframes vil-well-raise { from { transform: translateY(-34px); } }
+@keyframes vil-well-bob { 50% { transform: translateY(5px) rotate(2deg); } }
+@keyframes vil-well-gain { from { transform: translateY(16px) scale(0.6); opacity: 0; } }
+.vil-well-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 8px 0; }
+.vil-well-info.is-ready .vil-crop-state { color: #ffe08a; }
+.vil-well-row { border-color: rgba(143, 211, 255, 0.4); }
+@media (prefers-reduced-motion: reduce) { .vil-well .vil-well-line, .vil-well .vil-well-bucket, .vil-well-gain { animation: none !important; } }

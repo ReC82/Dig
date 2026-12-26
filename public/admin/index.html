@@ -4005,16 +4005,21 @@
     </div>
     <div class="overview-card" id="crp-card" data-sub="crops">
       <!-- #171 : cultures du village — recette seulement -->
-      <h4 style="margin-top:10px">🌱 Cultures — recette isolée</h4>
+      <h4 style="margin-top:10px">🌱 Cultures et puits — recette isolée</h4>
       <p id="crp-status" class="contest-banner"></p>
-      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Graines, eau et récoltes sont des données de TEST (bac à sable <code>crops</code>), jamais l'inventaire réel. Durées en minutes réelles, divisées par l'accélération de recette. Un seau couvre une part égale de la pousse ; 0 = pas besoin d'eau. Un réglage ne change pas une culture déjà plantée. Arrêt : drapeau <code>crops</code> sur OFF (cultures et stock conservés). Tout effacer : réinitialiser le bac à sable <code>crops</code>. Ouverture publique impossible depuis le panel.</p></div></details>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Graines, eau et récoltes sont des données de TEST (bac à sable <code>crops</code>), jamais l'inventaire réel. Durées en minutes réelles, divisées par l'accélération de recette. Un seau couvre une part égale de la pousse ; 0 = pas besoin d'eau. Puits (#172) : un seau à la fois, descendu puis remonté à la main ; durée et quantité figées à la descente ; en pause, un seau descendu se remonte toujours. Coût du bâtiment : Bâtiments → <code>puits</code> (affiché, non débité en recette). Un réglage ne change pas une culture déjà plantée. Arrêt : drapeau <code>crops</code> sur OFF (cultures et stock conservés). Tout effacer : réinitialiser le bac à sable <code>crops</code>. Ouverture publique impossible depuis le panel.</p></div></details>
       <div style="overflow-x:auto"><table><thead><tr><th>Plante</th><th>Pousse (min)</th><th>Seaux</th><th>Récolte min</th><th>max</th><th>Ouverte</th></tr></thead><tbody id="crp-rows"></tbody></table></div>
+      <p style="margin:8px 0"><b>🪣 Puits</b>
+        <label style="display:inline-block;margin-right:12px">Remplissage (min) <input type="number" id="crp-well-minutes" min="1" max="1440" style="width:5.5em"></label>
+        <label style="display:inline-block;margin-right:12px">Seaux d'eau par remontée <input type="number" id="crp-well-qty" min="1" max="20" style="width:4.5em"></label>
+        <label style="display:inline-block"><input type="checkbox" id="crp-well-enabled" style="width:auto"> ouvert</label></p>
       <label>Accélération de recette (×)<br><input type="number" id="crp-speed" min="1" max="3600" style="width:6em"></label>
       <button type="button" class="btn btn-primary" id="crp-save">Enregistrer les cultures</button>
       <p id="crp-msg" class="hidden"></p>
       <h4>Comptes en recette</h4>
       <div id="crp-accounts"></div>
       <details class="mb-fold"><summary>Dernières cultures</summary><div style="overflow-x:auto"><table><thead><tr><th>Plantée (UTC)</th><th>Joueur</th><th>Plante</th><th>Parcelle</th><th>Eau</th><th>État</th><th>Récolte</th></tr></thead><tbody id="crp-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Derniers seaux du puits</summary><div style="overflow-x:auto"><table><thead><tr><th>Descendu (UTC)</th><th>Joueur</th><th>État</th><th>Eau</th></tr></thead><tbody id="crp-wells"></tbody></table></div></details>
     </div>
     <div class="overview-card" id="alc-card" data-sub="alchemy">
       <!-- #169 : atelier d'alchimie — recettes des catalyseurs d'éclosion -->

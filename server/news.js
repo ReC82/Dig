@@ -1171,6 +1171,24 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #172 (ticket du propriétaire du 25/12) : puits manuel, en recette avec les cultures ; même ouverture que « cultures-village ».
+    id: 'issue172-soon-puits-village-2026-12-26', soonKey: 'puits-village',
+    item: {
+      category: SOON, icon: '🪣', sortOrder: 24,
+      titles: { fr: 'Un puits dans ton village', en: 'A well in your village', nl: 'Een waterput in je dorp', es: 'Un pozo en tu aldea' },
+      summaries: { fr: 'Descends le seau, puis remonte l\'eau pour arroser tes cultures.',
+        en: 'Lower the bucket, then pull up water for your crops.',
+        nl: 'Laat de emmer zakken en haal water op voor je gewassen.',
+        es: 'Baja el cubo y sube agua para regar tus cultivos.' },
+      bodies: {
+        fr: 'Le seau se remplira même quand tu n\'es pas là, et l\'eau t\'attendra sans jamais se perdre.',
+        en: 'The bucket will fill even while you are away, and the water will wait for you without ever being lost.',
+        nl: 'De emmer vult zich ook als je er niet bent, en het water blijft op je wachten zonder ooit verloren te gaan.',
+        es: 'El cubo se llenará aunque no estés, y el agua te esperará sin perderse nunca.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
@@ -1250,6 +1268,7 @@ const SOON_IMAGE_DECISIONS = [
   { id: 'issue180-soon-image-forge-niveaux-2026-12-26', soonKey: 'forge-niveaux', image: '/assets/village/v1/forge-1-256.webp' },
   { id: 'issue170-soon-image-expeditions-naturelles-2026-12-26', soonKey: 'expeditions-naturelles', image: '/assets/creatures/zones/v1/rives_lac-320.webp' },
   { id: 'issue171-soon-image-cultures-village-2026-12-26', soonKey: 'cultures-village', image: '/assets/village/v1/crop-ble-ripe-256.webp' },
+  { id: 'issue172-soon-image-puits-village-2026-12-26', soonKey: 'puits-village', image: '/assets/village/v1/well-1-256.webp' },
   // #158 : vignette de l'annonce Bientôt de l'exploration (illustration de la zone « lisière », générée pour le ticket)
   { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];

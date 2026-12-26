@@ -34,7 +34,7 @@ const EXCEPTIONS = {
   'preview:vip_pass': 'Monétisation (#130) : architecture seulement, 8 décisions du propriétaire en attente.',
   'preview:rage': 'Mode Rage + potions (#166) : le ticket du 24/12 demande une recette du propriétaire sur son compte AVANT l\'ouverture publique, '
     + 'puis une validation ciblée du barème et de la règle de classement des potions/extension VIP (décision issue166-rage-owner-recette-2026-12-24).',
-  'preview:crops': 'Cultures du village (#171) : le ticket du 25/12 demande une recette isolée et interdit l\'ouverture publique avant validation de la '
+  'preview:crops': 'Cultures et puits du village (#171, #172) : les tickets du 25/12 demandent une recette isolée et interdisent l\'ouverture publique avant validation de la '
     + 'boucle graines-eau-cultures par le propriétaire (décision issue171-crops-owner-recette-2026-12-26).',
   'preview:creatures': 'Incubation publique (#135/#157) : OUVERTE à tous les inscrits le 24/12 (GO du propriétaire après l\'éclosion de recette, '
     + 'décision issue157-public-incubation-2026-12-24) ; un OFF du panel (urgence) est respecté et jamais rejoué. Exploration, combats et '
