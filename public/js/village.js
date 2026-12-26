@@ -58,7 +58,7 @@ const DigVillage = (() => {
       scr_house_soon: 'Évolutions de la maison : bientôt.', scr_eff_ext: 'jusqu\'à {n} extension(s)',
       scr_table: 'Progression', scr_table_row: 'Niv. {l} : {e}', scr_kept: 'Tes parcelles déjà achetées restent à toi.',
       scr_no_effect: 'Ce bâtiment n\'a pas encore d\'effet de jeu.',
-      scr_lvl_badge: 'Niv. {n}', scr_sec_info: 'En bref', scr_sec_up: 'Amélioration', scr_up_soon: 'Niveau {n} — bientôt', scr_up_soon_txt: 'Coût et durée annoncés à l\'ouverture des améliorations.', scr_unlocks: 'Débloque : {e}', h_parcels: 'Parcelles', h_ring: 'Agrandissement', h_ring_free: 'Sans limite pour l\'instant', h_open: 'Achetables maintenant', eff_ring_1: 'les 4 parcelles autour de ta première (N, S, E, O)', eff_ring_2: 'les diagonales et le 2ᵉ rang autour de ta première parcelle', eff_ring_n: 'jusqu\'à {n} parcelles de ta première', h_ring_v: 'Couronne {n}', h_locked: '🔒 Plus loin : maison niveau {n} nécessaire.', h_locked_none: '🔒 Les parcelles plus éloignées ne sont pas encore ouvertes.', parcel_ring_lvl: 'Parcelle de la couronne {r} : il faut la maison niveau {n}.', parcel_ring_none: 'Parcelle de la couronne {r} : pas encore ouverte.', e_forge_busy: 'La Forge travaille déjà : attends la fin du travail en cours.', e_forge_required: 'Construis d\'abord ta Forge.', f_tab_pick: '⛏️ Pioche', f_tab_smelt: '🔥 Fonte · bientôt', f_intro: 'Renforce ta pioche pour un matériau : chaque niveau ajoute des dégâts à tes coups à la main sur ce matériau.', f_rules: 'Coups à la main seulement · pas l\'Auto-Dig · pas la pioche émoussée.', f_lv: 'Niv. {n} / {m}', f_now: 'Actuel : +{d} dégât(s) par coup', f_none: 'Pas encore de bonus', f_next: 'Niveau {n} : +{d} dégât(s) par coup', f_go: '🔨 Forger le niveau {n}', f_confirm: 'Forger le niveau {n} ({mat}) pour {cost} ?', f_works: '🔥 Forge en cours : niveau {n} dans {t}', f_busy: 'La Forge travaille déjà sur une autre branche.', f_max: 'Niveau maximum atteint.', f_soon: 'Améliorations de la Forge : bientôt.', ok_forge: 'La Forge est au travail !',
+      scr_lvl_badge: 'Niv. {n}', scr_sec_info: 'En bref', scr_sec_up: 'Amélioration', scr_up_soon: 'Niveau {n} — bientôt', scr_up_soon_txt: 'Coût et durée annoncés à l\'ouverture des améliorations.', scr_unlocks: 'Débloque : {e}', h_parcels: 'Parcelles', h_ring: 'Agrandissement', h_ring_free: 'Sans limite pour l\'instant', h_open: 'Achetables maintenant', eff_ring_1: 'les 4 parcelles autour de ta première (N, S, E, O)', eff_ring_2: 'les diagonales et le 2ᵉ rang autour de ta première parcelle', eff_ring_n: 'jusqu\'à {n} parcelles de ta première', h_ring_v: 'Couronne {n}', h_locked: '🔒 Plus loin : maison niveau {n} nécessaire.', h_locked_none: '🔒 Les parcelles plus éloignées ne sont pas encore ouvertes.', parcel_ring_lvl: 'Parcelle de la couronne {r} : il faut la maison niveau {n}.', parcel_ring_none: 'Parcelle de la couronne {r} : pas encore ouverte.', e_forge_busy: 'La Forge travaille déjà : attends la fin du travail en cours.', e_forge_required: 'Construis d\'abord ta Forge.', f_tab_pick: '⛏️ Pioche', f_tab_smelt: '🔥 Fonte · bientôt', f_intro: 'Renforce ta pioche pour un matériau : chaque niveau ajoute des dégâts à tes coups à la main sur ce matériau.', f_rules: 'Coups à la main seulement · pas l\'Auto-Dig · pas la pioche émoussée.', f_lv: 'Niv. {n} / {m}', f_now: 'Actuel : +{d} dégât(s) par coup', f_none: 'Pas encore de bonus', f_next: 'Niveau {n} : +{d} dégât(s) par coup', f_go: '🔨 Forger le niveau {n}', f_confirm: 'Forger le niveau {n} ({mat}) pour {cost} ?', f_works: '🔥 Forge en cours : niveau {n} dans {t}', f_busy: 'La Forge travaille déjà sur une autre branche.', f_max: 'Niveau maximum atteint.', f_soon: 'Améliorations de la Forge : bientôt.', ok_forge: 'La Forge est au travail !', f_tier_now: 'Forge niv. {n} · branches jusqu\'à : {r}', f_tier_eff: 'ouvre les branches {r}', f_locked: '🔒 Forge niveau {n}', f_locked_none: '🔒 Pas encore ouverte', f_all: 'Toutes', f_legacy: 'historique', rar_commun: 'communes', rar_peu_commun: 'peu communes', rar_rare: 'rares', rar_epique: 'épiques', rar_legendaire: 'légendaires', r1_commun: 'Commun', r1_peu_commun: 'Peu commun', r1_rare: 'Rare', r1_epique: 'Épique', r1_legendaire: 'Légendaire', e_forge_tier: 'Améliore d\'abord ta Forge pour ouvrir cette branche.',
       parcel_house_lvl: 'Améliore ta maison au niveau {n} pour acheter d\'autres parcelles ({e}/{m} extensions).',
       parcel_house_lvl_max: 'Ta maison permet {m} extension(s) : tu les as déjà.',
       ok_upgrade: 'Travaux lancés !', ok_upgrade_now: 'Bâtiment amélioré !',
@@ -105,7 +105,7 @@ const DigVillage = (() => {
       scr_house_soon: 'House upgrades: coming soon.', scr_eff_ext: 'up to {n} extension(s)',
       scr_table: 'Progression', scr_table_row: 'Lv. {l}: {e}', scr_kept: 'Plots you already bought stay yours.',
       scr_no_effect: 'This building has no gameplay effect yet.',
-      scr_lvl_badge: 'Lv. {n}', scr_sec_info: 'At a glance', scr_sec_up: 'Upgrade', scr_up_soon: 'Level {n} — coming soon', scr_up_soon_txt: 'Cost and duration will be announced when upgrades open.', scr_unlocks: 'Unlocks: {e}', h_parcels: 'Plots', h_ring: 'Expansion', h_ring_free: 'No limit for now', h_open: 'Buyable now', eff_ring_1: 'the 4 plots around your first one (N, S, E, W)', eff_ring_2: 'the diagonals and the 2nd row around your first plot', eff_ring_n: 'up to {n} plots from your first one', h_ring_v: 'Ring {n}', h_locked: '🔒 Further out: house level {n} required.', h_locked_none: '🔒 Plots further out are not open yet.', parcel_ring_lvl: 'Ring {r} plot: you need house level {n}.', parcel_ring_none: 'Ring {r} plot: not open yet.', e_forge_busy: 'The Forge is already working: wait until the current job ends.', e_forge_required: 'Build your Forge first.', f_tab_pick: '⛏️ Pickaxe', f_tab_smelt: '🔥 Smelting · soon', f_intro: 'Strengthen your pickaxe for one material: each level adds damage to your manual hits on that material.', f_rules: 'Manual hits only · not Auto-Dig · not a blunt pickaxe.', f_lv: 'Lv. {n} / {m}', f_now: 'Now: +{d} damage per hit', f_none: 'No bonus yet', f_next: 'Level {n}: +{d} damage per hit', f_go: '🔨 Forge level {n}', f_confirm: 'Forge level {n} ({mat}) for {cost}?', f_works: '🔥 Forging: level {n} in {t}', f_busy: 'The Forge is already working on another branch.', f_max: 'Maximum level reached.', f_soon: 'Forge upgrades: coming soon.', ok_forge: 'The Forge is at work!',
+      scr_lvl_badge: 'Lv. {n}', scr_sec_info: 'At a glance', scr_sec_up: 'Upgrade', scr_up_soon: 'Level {n} — coming soon', scr_up_soon_txt: 'Cost and duration will be announced when upgrades open.', scr_unlocks: 'Unlocks: {e}', h_parcels: 'Plots', h_ring: 'Expansion', h_ring_free: 'No limit for now', h_open: 'Buyable now', eff_ring_1: 'the 4 plots around your first one (N, S, E, W)', eff_ring_2: 'the diagonals and the 2nd row around your first plot', eff_ring_n: 'up to {n} plots from your first one', h_ring_v: 'Ring {n}', h_locked: '🔒 Further out: house level {n} required.', h_locked_none: '🔒 Plots further out are not open yet.', parcel_ring_lvl: 'Ring {r} plot: you need house level {n}.', parcel_ring_none: 'Ring {r} plot: not open yet.', e_forge_busy: 'The Forge is already working: wait until the current job ends.', e_forge_required: 'Build your Forge first.', f_tab_pick: '⛏️ Pickaxe', f_tab_smelt: '🔥 Smelting · soon', f_intro: 'Strengthen your pickaxe for one material: each level adds damage to your manual hits on that material.', f_rules: 'Manual hits only · not Auto-Dig · not a blunt pickaxe.', f_lv: 'Lv. {n} / {m}', f_now: 'Now: +{d} damage per hit', f_none: 'No bonus yet', f_next: 'Level {n}: +{d} damage per hit', f_go: '🔨 Forge level {n}', f_confirm: 'Forge level {n} ({mat}) for {cost}?', f_works: '🔥 Forging: level {n} in {t}', f_busy: 'The Forge is already working on another branch.', f_max: 'Maximum level reached.', f_soon: 'Forge upgrades: coming soon.', ok_forge: 'The Forge is at work!', f_tier_now: 'Forge lv. {n} · branches up to: {r}', f_tier_eff: 'opens {r} branches', f_locked: '🔒 Forge level {n}', f_locked_none: '🔒 Not open yet', f_all: 'All', f_legacy: 'original', rar_commun: 'common', rar_peu_commun: 'uncommon', rar_rare: 'rare', rar_epique: 'epic', rar_legendaire: 'legendary', r1_commun: 'Common', r1_peu_commun: 'Uncommon', r1_rare: 'Rare', r1_epique: 'Epic', r1_legendaire: 'Legendary', e_forge_tier: 'Upgrade your Forge first to open this branch.',
       parcel_house_lvl: 'Upgrade your house to level {n} to buy more plots ({e}/{m} extensions).',
       parcel_house_lvl_max: 'Your house allows {m} extension(s): you already have them.',
       ok_upgrade: 'Works started!', ok_upgrade_now: 'Building upgraded!',
@@ -152,7 +152,7 @@ const DigVillage = (() => {
       scr_house_soon: 'Verbeteringen van het huis: binnenkort.', scr_eff_ext: 'tot {n} uitbreiding(en)',
       scr_table: 'Verloop', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Percelen die je al kocht, blijven van jou.',
       scr_no_effect: 'Dit gebouw heeft nog geen spelfunctie.',
-      scr_lvl_badge: 'Niv. {n}', scr_sec_info: 'In het kort', scr_sec_up: 'Verbetering', scr_up_soon: 'Niveau {n} — binnenkort', scr_up_soon_txt: 'Kosten en duur worden bekendgemaakt als de verbeteringen opengaan.', scr_unlocks: 'Ontgrendelt: {e}', h_parcels: 'Percelen', h_ring: 'Uitbreiding', h_ring_free: 'Voorlopig geen limiet', h_open: 'Nu te koop', eff_ring_1: 'de 4 percelen rond je eerste (N, Z, O, W)', eff_ring_2: 'de diagonalen en de 2e rij rond je eerste perceel', eff_ring_n: 'tot {n} percelen van je eerste', h_ring_v: 'Ring {n}', h_locked: '🔒 Verder weg: huis niveau {n} nodig.', h_locked_none: '🔒 Verder gelegen percelen zijn nog niet open.', parcel_ring_lvl: 'Perceel in ring {r}: je hebt huis niveau {n} nodig.', parcel_ring_none: 'Perceel in ring {r}: nog niet open.', e_forge_busy: 'De smidse is al bezig: wacht tot het huidige werk klaar is.', e_forge_required: 'Bouw eerst je smidse.', f_tab_pick: '⛏️ Houweel', f_tab_smelt: '🔥 Smelten · binnenkort', f_intro: 'Versterk je houweel voor één materiaal: elk niveau geeft extra schade bij je handmatige slagen op dat materiaal.', f_rules: 'Alleen handmatige slagen · niet Auto-Dig · niet met een botte houweel.', f_lv: 'Niv. {n} / {m}', f_now: 'Nu: +{d} schade per slag', f_none: 'Nog geen bonus', f_next: 'Niveau {n}: +{d} schade per slag', f_go: '🔨 Niveau {n} smeden', f_confirm: 'Niveau {n} ({mat}) smeden voor {cost}?', f_works: '🔥 Smeden bezig: niveau {n} over {t}', f_busy: 'De smidse werkt al aan een andere tak.', f_max: 'Maximumniveau bereikt.', f_soon: 'Verbeteringen van de smidse: binnenkort.', ok_forge: 'De smidse is aan het werk!',
+      scr_lvl_badge: 'Niv. {n}', scr_sec_info: 'In het kort', scr_sec_up: 'Verbetering', scr_up_soon: 'Niveau {n} — binnenkort', scr_up_soon_txt: 'Kosten en duur worden bekendgemaakt als de verbeteringen opengaan.', scr_unlocks: 'Ontgrendelt: {e}', h_parcels: 'Percelen', h_ring: 'Uitbreiding', h_ring_free: 'Voorlopig geen limiet', h_open: 'Nu te koop', eff_ring_1: 'de 4 percelen rond je eerste (N, Z, O, W)', eff_ring_2: 'de diagonalen en de 2e rij rond je eerste perceel', eff_ring_n: 'tot {n} percelen van je eerste', h_ring_v: 'Ring {n}', h_locked: '🔒 Verder weg: huis niveau {n} nodig.', h_locked_none: '🔒 Verder gelegen percelen zijn nog niet open.', parcel_ring_lvl: 'Perceel in ring {r}: je hebt huis niveau {n} nodig.', parcel_ring_none: 'Perceel in ring {r}: nog niet open.', e_forge_busy: 'De smidse is al bezig: wacht tot het huidige werk klaar is.', e_forge_required: 'Bouw eerst je smidse.', f_tab_pick: '⛏️ Houweel', f_tab_smelt: '🔥 Smelten · binnenkort', f_intro: 'Versterk je houweel voor één materiaal: elk niveau geeft extra schade bij je handmatige slagen op dat materiaal.', f_rules: 'Alleen handmatige slagen · niet Auto-Dig · niet met een botte houweel.', f_lv: 'Niv. {n} / {m}', f_now: 'Nu: +{d} schade per slag', f_none: 'Nog geen bonus', f_next: 'Niveau {n}: +{d} schade per slag', f_go: '🔨 Niveau {n} smeden', f_confirm: 'Niveau {n} ({mat}) smeden voor {cost}?', f_works: '🔥 Smeden bezig: niveau {n} over {t}', f_busy: 'De smidse werkt al aan een andere tak.', f_max: 'Maximumniveau bereikt.', f_soon: 'Verbeteringen van de smidse: binnenkort.', ok_forge: 'De smidse is aan het werk!', f_tier_now: 'Smidse niv. {n} · takken tot: {r}', f_tier_eff: 'opent de {r} takken', f_locked: '🔒 Smidse niveau {n}', f_locked_none: '🔒 Nog niet open', f_all: 'Alle', f_legacy: 'oorspronkelijk', rar_commun: 'gewone', rar_peu_commun: 'ongewone', rar_rare: 'zeldzame', rar_epique: 'epische', rar_legendaire: 'legendarische', r1_commun: 'Gewoon', r1_peu_commun: 'Ongewoon', r1_rare: 'Zeldzaam', r1_epique: 'Episch', r1_legendaire: 'Legendarisch', e_forge_tier: 'Verbeter eerst je smidse om deze tak te openen.',
       parcel_house_lvl: 'Verbeter je huis naar niveau {n} om meer percelen te kopen ({e}/{m} uitbreidingen).',
       parcel_house_lvl_max: 'Je huis laat {m} uitbreiding(en) toe: die heb je al.',
       ok_upgrade: 'Werken gestart!', ok_upgrade_now: 'Gebouw verbeterd!',
@@ -199,7 +199,7 @@ const DigVillage = (() => {
       scr_house_soon: 'Mejoras de la casa: próximamente.', scr_eff_ext: 'hasta {n} ampliación(es)',
       scr_table: 'Progresión', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Las parcelas que ya compraste siguen siendo tuyas.',
       scr_no_effect: 'Este edificio aún no tiene efecto en el juego.',
-      scr_lvl_badge: 'Niv. {n}', scr_sec_info: 'En resumen', scr_sec_up: 'Mejora', scr_up_soon: 'Nivel {n} — próximamente', scr_up_soon_txt: 'El coste y la duración se anunciarán cuando se abran las mejoras.', scr_unlocks: 'Desbloquea: {e}', h_parcels: 'Parcelas', h_ring: 'Ampliación', h_ring_free: 'Sin límite por ahora', h_open: 'A la venta ahora', eff_ring_1: 'las 4 parcelas alrededor de la primera (N, S, E, O)', eff_ring_2: 'las diagonales y la 2.ª fila alrededor de tu primera parcela', eff_ring_n: 'hasta {n} parcelas de la primera', h_ring_v: 'Anillo {n}', h_locked: '🔒 Más lejos: hace falta la casa de nivel {n}.', h_locked_none: '🔒 Las parcelas más lejanas aún no están abiertas.', parcel_ring_lvl: 'Parcela del anillo {r}: necesitas la casa de nivel {n}.', parcel_ring_none: 'Parcela del anillo {r}: aún no está abierta.', e_forge_busy: 'La forja ya está trabajando: espera a que termine el trabajo actual.', e_forge_required: 'Construye primero tu forja.', f_tab_pick: '⛏️ Pico', f_tab_smelt: '🔥 Fundición · pronto', f_intro: 'Refuerza tu pico para un material: cada nivel añade daño a tus golpes manuales sobre ese material.', f_rules: 'Solo golpes manuales · no el Auto-Dig · no con el pico desafilado.', f_lv: 'Niv. {n} / {m}', f_now: 'Ahora: +{d} de daño por golpe', f_none: 'Aún sin bonus', f_next: 'Nivel {n}: +{d} de daño por golpe', f_go: '🔨 Forjar el nivel {n}', f_confirm: '¿Forjar el nivel {n} ({mat}) por {cost}?', f_works: '🔥 Forjando: nivel {n} en {t}', f_busy: 'La forja ya trabaja en otra rama.', f_max: 'Nivel máximo alcanzado.', f_soon: 'Mejoras de la forja: próximamente.', ok_forge: '¡La forja está trabajando!',
+      scr_lvl_badge: 'Niv. {n}', scr_sec_info: 'En resumen', scr_sec_up: 'Mejora', scr_up_soon: 'Nivel {n} — próximamente', scr_up_soon_txt: 'El coste y la duración se anunciarán cuando se abran las mejoras.', scr_unlocks: 'Desbloquea: {e}', h_parcels: 'Parcelas', h_ring: 'Ampliación', h_ring_free: 'Sin límite por ahora', h_open: 'A la venta ahora', eff_ring_1: 'las 4 parcelas alrededor de la primera (N, S, E, O)', eff_ring_2: 'las diagonales y la 2.ª fila alrededor de tu primera parcela', eff_ring_n: 'hasta {n} parcelas de la primera', h_ring_v: 'Anillo {n}', h_locked: '🔒 Más lejos: hace falta la casa de nivel {n}.', h_locked_none: '🔒 Las parcelas más lejanas aún no están abiertas.', parcel_ring_lvl: 'Parcela del anillo {r}: necesitas la casa de nivel {n}.', parcel_ring_none: 'Parcela del anillo {r}: aún no está abierta.', e_forge_busy: 'La forja ya está trabajando: espera a que termine el trabajo actual.', e_forge_required: 'Construye primero tu forja.', f_tab_pick: '⛏️ Pico', f_tab_smelt: '🔥 Fundición · pronto', f_intro: 'Refuerza tu pico para un material: cada nivel añade daño a tus golpes manuales sobre ese material.', f_rules: 'Solo golpes manuales · no el Auto-Dig · no con el pico desafilado.', f_lv: 'Niv. {n} / {m}', f_now: 'Ahora: +{d} de daño por golpe', f_none: 'Aún sin bonus', f_next: 'Nivel {n}: +{d} de daño por golpe', f_go: '🔨 Forjar el nivel {n}', f_confirm: '¿Forjar el nivel {n} ({mat}) por {cost}?', f_works: '🔥 Forjando: nivel {n} en {t}', f_busy: 'La forja ya trabaja en otra rama.', f_max: 'Nivel máximo alcanzado.', f_soon: 'Mejoras de la forja: próximamente.', ok_forge: '¡La forja está trabajando!', f_tier_now: 'Forja niv. {n} · ramas hasta: {r}', f_tier_eff: 'abre las ramas {r}', f_locked: '🔒 Forja de nivel {n}', f_locked_none: '🔒 Aún no abierta', f_all: 'Todas', f_legacy: 'original', rar_commun: 'comunes', rar_peu_commun: 'poco comunes', rar_rare: 'raras', rar_epique: 'épicas', rar_legendaire: 'legendarias', r1_commun: 'Común', r1_peu_commun: 'Poco común', r1_rare: 'Raro', r1_epique: 'Épico', r1_legendaire: 'Legendario', e_forge_tier: 'Mejora primero tu forja para abrir esta rama.',
       parcel_house_lvl: 'Mejora tu casa al nivel {n} para comprar más parcelas ({e}/{m} ampliaciones).',
       parcel_house_lvl_max: 'Tu casa permite {m} ampliación(es): ya las tienes.',
       ok_upgrade: '¡Obras iniciadas!', ok_upgrade_now: '¡Edificio mejorado!',
@@ -701,9 +701,16 @@ const DigVillage = (() => {
   function _effText(kind, eff) {
     if (!eff) return '';
     if (kind === 'house' && Number.isFinite(eff.maxRing)) return _ringText(eff.maxRing);
+    if (kind === 'forge' && Number.isFinite(eff.tier)) return tr('f_tier_eff', { r: _rarPl(eff.tier) });
     return '';
   }
   const _ringText = n => (n === 1 ? tr('eff_ring_1') : n === 2 ? tr('eff_ring_2') : tr('eff_ring_n', { n }));
+  // Forge #180 : palier n (1 commun … 5 légendaire) → libellés de rareté
+  const RAR = ['commun', 'peu_commun', 'rare', 'epique', 'legendaire'];
+  const _rarKey = t => RAR[Math.max(1, Math.min(5, Number(t) || 1)) - 1];
+  const _rarPl = t => tr(`rar_${_rarKey(t)}`);
+  const _rar1 = t => tr(`r1_${_rarKey(t)}`);
+  let _forgeFilter = 'all';            // filtre de rareté de l'écran Forge (#180) : 'all' | 1…5
   /** Tuile d'information (composant commun) : icône, libellé, valeur, note facultative. */
   function _stat(icon, label, value, note) {
     const d = el('div', 'vil-stat');
@@ -809,7 +816,29 @@ const DigVillage = (() => {
     box.appendChild(el('p', 'vil-muted', tr('f_rules')));
     if (!f.open) box.appendChild(el('p', 'vil-soon-note', tr('f_soon')));
     const busy = f.busy >= f.slots;
-    for (const tk of f.tracks) {
+    // Paliers du bâtiment (#180) : rareté ouverte, filtre par rareté, branches verrouillées en lignes compactes
+    let list = f.tracks;
+    if (f.tiers) {
+      box.appendChild(el('p', 'vil-forge-tier', tr('f_tier_now', { n: f.tiers.level, r: _rar1(Math.max(1, f.tiers.tier)) })));
+      const tiersPresent = [...new Set(f.tracks.map(t => t.tier))].sort((a, b) => a - b);
+      if (tiersPresent.length > 1) {
+        const chips = el('div', 'vil-fchips');
+        chips.setAttribute('role', 'group');
+        const chip = (val, label, n) => {
+          const c = btn(`${label} · ${n}`, `vil-fchip${String(_forgeFilter) === String(val) ? ' is-on' : ''}`, () => { _forgeFilter = val; render(); });
+          c.setAttribute('aria-pressed', String(String(_forgeFilter) === String(val)));
+          chips.appendChild(c);
+        };
+        chip('all', tr('f_all'), f.tracks.length);
+        for (const t of tiersPresent) chip(t, _rar1(t), f.tracks.filter(x => x.tier === t).length);
+        box.appendChild(chips);
+      }
+      if (_forgeFilter !== 'all' && !tiersPresent.includes(Number(_forgeFilter))) _forgeFilter = 'all';
+      if (_forgeFilter !== 'all') list = f.tracks.filter(t => t.tier === Number(_forgeFilter));
+    }
+    const lockedRows = [];
+    for (const tk of list) {
+      if (tk.locked) { lockedRows.push(tk); continue; }
       const card = el('div', `vil-branch${tk.work ? ' is-working' : ''}`);
       const head = el('div', 'vil-branch-head');
       head.appendChild(_matIco(tk.material));
@@ -817,6 +846,7 @@ const DigVillage = (() => {
       nm.appendChild(el('b', null, _matName(tk.material)));
       nm.appendChild(el('span', 'vil-scr-level', tr('f_lv', { n: tk.level, m: tk.maxLevel || '?' })));
       head.appendChild(nm);
+      if (f.tiers) head.appendChild(el('span', `vil-rar vil-rar-${_rarKey(tk.tier)}`, _rar1(tk.tier)));
       card.appendChild(head);
       card.appendChild(el('p', tk.damage > 0 ? 'vil-branch-now' : 'vil-muted', tk.damage > 0 ? tr('f_now', { d: num(tk.damage) }) : tr('f_none')));
       if (tk.work) {
@@ -841,6 +871,26 @@ const DigVillage = (() => {
         }
       } else if (f.open && tk.level > 0 && tk.level >= tk.maxLevel) card.appendChild(el('p', 'vil-muted', tr('f_max')));
       box.appendChild(card);
+    }
+    // Branches verrouillées : une ligne par niveau de Forge requis (matériaux en pastilles), sans recette ni bouton
+    if (lockedRows.length) {
+      const byLv = new Map();
+      for (const tk of lockedRows) { const k = tk.locked.needLevel ?? 0; if (!byLv.has(k)) byLv.set(k, []); byLv.get(k).push(tk); }
+      const sec = el('div', 'vil-locked-list');
+      for (const [lv, arr] of [...byLv.entries()].sort((a, b) => (a[0] || 99) - (b[0] || 99))) {
+        const row = el('div', 'vil-locked-row');
+        row.appendChild(el('b', 'vil-locked-h', lv ? tr('f_locked', { n: lv }) : tr('f_locked_none')));
+        const mats = el('span', 'vil-locked-mats');
+        for (const tk of arr) {
+          const m = el('span', 'vil-locked-mat');
+          m.appendChild(_matIco(tk.material));
+          m.appendChild(el('span', null, _matName(tk.material)));
+          mats.appendChild(m);
+        }
+        row.appendChild(mats);
+        sec.appendChild(row);
+      }
+      box.appendChild(sec);
     }
   };
   /**
@@ -1067,7 +1117,7 @@ const DigVillage = (() => {
     if (code === 'stale') { _mode = 'view'; _ghost = null; _msg = { text: tr('e_stale'), kind: 'err' }; }
     else if (code === 'missing') _msg = { text: tr('e_missing'), kind: 'err' };
     else if (code === 'no_save') _msg = { text: tr('e_no_save'), kind: 'err' };
-    else if (['house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
+    else if (['house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
     if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }

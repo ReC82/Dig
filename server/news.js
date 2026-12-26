@@ -1113,6 +1113,26 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #180 (demande du propriétaire du 25/12) : niveaux du bâtiment Forge et recettes de spécialisation allégées, en
+    // développement ; barème à valider avant activation. La nouveauté du changelog (replacesSoon « forge-niveaux »)
+    // l'archivera à l'ouverture.
+    id: 'issue180-soon-forge-niveaux-2026-12-26', soonKey: 'forge-niveaux',
+    item: {
+      category: SOON, icon: '⚒️', sortOrder: 21,
+      titles: { fr: 'Ta Forge va monter en niveau', en: 'Your Forge will level up', nl: 'Je smidse gaat een niveau omhoog', es: 'Tu forja subirá de nivel' },
+      summaries: { fr: 'Améliore ta Forge pour renforcer ta pioche sur des matériaux de plus en plus rares.',
+        en: 'Upgrade your Forge to strengthen your pickaxe on rarer and rarer materials.',
+        nl: 'Verbeter je smidse om je houweel te versterken op steeds zeldzamere materialen.',
+        es: 'Mejora tu forja para reforzar tu pico en materiales cada vez más raros.' },
+      bodies: {
+        fr: 'Chaque niveau de ta Forge ouvre de nouveaux matériaux à travailler, des plus communs aux légendaires. Les améliorations demanderont aussi beaucoup moins du matériau visé.',
+        en: 'Each Forge level opens new materials to work on, from the most common to legendary ones. Upgrades will also need much less of the target material.',
+        nl: 'Elk niveau van je smidse opent nieuwe materialen om te bewerken, van de gewoonste tot de legendarische. Verbeteringen vragen ook veel minder van het gekozen materiaal.',
+        es: 'Cada nivel de tu forja abre nuevos materiales para trabajar, de los más comunes a los legendarios. Las mejoras pedirán también mucho menos del material elegido.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
@@ -1189,6 +1209,7 @@ function applySoonDecisions(list = SOON_DECISIONS, { now = new Date(), changelog
 // jamais si l'admin a déjà choisi une image ; annonce absente ou archivée : rien.
 const SOON_IMAGE_DECISIONS = [
   { id: 'issue121-soon-image-village-2026-12-19', soonKey: 'village-evolutions', image: '/assets/village/v1/house-1-256.webp' },
+  { id: 'issue180-soon-image-forge-niveaux-2026-12-26', soonKey: 'forge-niveaux', image: '/assets/village/v1/forge-1-256.webp' },
   // #158 : vignette de l'annonce Bientôt de l'exploration (illustration de la zone « lisière », générée pour le ticket)
   { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];

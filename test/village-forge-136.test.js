@@ -174,7 +174,10 @@ test('panel : tables de branche validées (niveau 1 payant, durée > 0, dégâts
   assert.strictEqual(village.catalog().find(c => c.id === 'forge').levelsMode, 'pilot', 'un seul interrupteur pour toutes les branches');
   forgeOn('off');
   const a = village.adminView();
-  assert.deepStrictEqual(a.levelTables.filter(t => t.kind === 'forge_track').map(t => t.type), ['forge.pierre', 'forge.charbon']);
+  // #180 : branches historiques d'abord, puis une table (inactive) par matériau publié de roche/minerai/gemme
+  const tracks = a.levelTables.filter(t => t.kind === 'forge_track');
+  assert.deepStrictEqual(tracks.slice(0, 2).map(t => t.type), ['forge.pierre', 'forge.charbon']);
+  assert.ok(tracks.slice(2).every(t => !t.legacy && t.tier >= 1), 'nouvelles branches marquées non historiques');
 });
 
 test('MicroBonus : la Forge dépasse la borne d\'un micro-bonus, cible un seul matériau, jamais un souvenir', () => {

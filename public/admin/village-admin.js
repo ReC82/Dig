@@ -201,6 +201,7 @@ function _vilLevels(d) {
   if (!box) return;
   box.textContent = '';
   const tables = [...(d.levelTables || [])];
+  let newTracks = null;
   const sel = document.createElement('select');
   for (const c of d.catalog) if (!tables.some(t => t.type === c.id)) { const o = document.createElement('option'); o.value = c.id; o.textContent = c.id; sel.appendChild(o); }
   for (const t of tables) {
@@ -216,7 +217,8 @@ function _vilLevels(d) {
     const track = t.kind === 'forge_track';
     const used = track ? (d.stats.forge || []).filter(x => `${t.sharedModeWith}.${x.track}` === t.type).map(x => `niv. ${x.level} : ${x.n}${x.working ? ` (${x.working} en travaux)` : ''}`).join(', ')
       : (d.stats.levels || []).filter(x => x.type === t.type).map(x => `niv. ${x.level} : ${x.n}`).join(', ');
-    head.appendChild(document.createTextNode(track ? ` · branche Forge (${t.material}), mode commun à toutes les branches · joueurs réels : ${used || 'aucun'}`
+    head.appendChild(document.createTextNode(track ? ` · branche Forge (${t.material}${t.rarity ? `, ${t.rarity}, palier ${t.tier}` : ''}${t.legacy ? ', historique' : ''}), mode commun à toutes les branches · joueurs réels : ${used || 'aucun'}`
+      : t.tiers ? ` · niveaux du BÂTIMENT Forge (#180) : chaque niveau ouvre les branches d'une rareté ; mode PROPRE aux paliers (off = seulement Pierre/Charbon) · bâtiments réels : ${used || 'aucun'}`
       : ` · bâtiments réels : ${used || 'aucun'}`));
     wrap.appendChild(head);
     const eff = Object.keys((d.levelEffects || {})[t.kind] || {});
@@ -252,8 +254,18 @@ function _vilLevels(d) {
     const save = document.createElement('button'); save.type = 'button'; save.className = 'btn btn-primary btn-sm'; save.textContent = `Enregistrer les niveaux de ${t.type}`;
     save.addEventListener('click', () => villageAdminSaveLevels(wrap));
     wrap.append(add, ' ', del, ' ', save);
-    box.appendChild(wrap);
+    if (track && !t.legacy) {
+      if (!newTracks) {
+        newTracks = document.createElement('details');
+        const sm = document.createElement('summary');
+        sm.textContent = `Nouvelles branches de la Forge (#180) — visibles seulement si les paliers du bâtiment sont ouverts`;
+        newTracks.appendChild(sm);
+        box.appendChild(newTracks);
+      }
+      newTracks.appendChild(wrap);
+    } else box.appendChild(wrap);
   }
+  _vilForgeSets(d, box);
   if (sel.options.length) {
     const row = document.createElement('p');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm'; b.textContent = '＋ Table de niveaux pour';
@@ -264,6 +276,59 @@ function _vilLevels(d) {
     row.append(b, ' ', sel);
     box.appendChild(row);
   }
+}
+
+/**
+ * Barèmes versionnés de la Forge (#180) : comparaison par branche (matériau cible par niveau, jeu actif reconnu) et
+ * application EXPLICITE d'un jeu à toutes les branches. Les acquis, stocks et travaux en cours ne changent pas.
+ */
+function _vilForgeSets(d, box) {
+  const fs = d.forgeRecipeSets;
+  if (!fs || !fs.tracks) return;
+  const det = document.createElement('details');
+  det.style.margin = '10px 0';
+  const sm = document.createElement('summary');
+  const counts = {};
+  for (const t of fs.tracks) counts[t.matches || 'personnalisé'] = (counts[t.matches || 'personnalisé'] || 0) + 1;
+  sm.textContent = `Barèmes versionnés de la Forge (#180) — actif : ${Object.entries(counts).map(([k, n]) => `${k} × ${n}`).join(', ')}`;
+  det.appendChild(sm);
+  const p = document.createElement('p'); p.className = 'muted';
+  p.textContent = 'Matériau cible par niveau (+1 … +5). v2 : pièces, fragments et durées identiques à v1 ; combustible charbon, métal fer, or aux niveaux 3+ ; un rôle déjà tenu par la cible = une seule ligne. v3 (#183) : n pierres d\'affinité au niveau n, non applicable tant que le Sanctuaire n\'existe pas. Appliquer un jeu ne refacture rien et ne touche ni niveaux acquis ni travaux en cours.';
+  det.appendChild(p);
+  const table = document.createElement('table');
+  const th = ['Branche', 'Rareté', 'Actif'];
+  for (const s of fs.sets) th.push(`${s.id} (cible)`);
+  table.innerHTML = `<thead><tr>${th.map(x => `<th>${x}</th>`).join('')}</tr></thead>`;
+  const tb = document.createElement('tbody');
+  for (const t of fs.tracks) {
+    const tr = document.createElement('tr');
+    mbCell(tr, `${t.material}${t.legacy ? ' (historique)' : ''}`);
+    mbCell(tr, `${t.rarity || '?'} · palier ${t.tier}`);
+    mbCell(tr, t.matches || 'personnalisé');
+    for (const s of fs.sets) {
+      const rows = t.sets[s.id] || [];
+      const key = s.id.startsWith('v3') ? `affinite_${t.material}` : t.material;
+      mbCell(tr, rows.map(r => r.recipe.materials[key] ?? 0).join(' / '));
+    }
+    tb.appendChild(tr);
+  }
+  table.appendChild(tb);
+  const sc = document.createElement('div'); sc.style.overflowX = 'auto'; sc.appendChild(table);
+  det.appendChild(sc);
+  const row = document.createElement('p');
+  for (const s of fs.sets.filter(x => x.applicable)) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm'; b.textContent = `Appliquer ${s.id} à toutes les branches`;
+    b.addEventListener('click', async () => {
+      if (!confirm(`Appliquer le barème ${s.label} à TOUTES les branches de la Forge ? Les prochaines améliorations des joueurs utiliseront ce barème (journalisé, version +1). Rien n'est refacturé ni remboursé.`)) return;
+      const r = await api('POST', '/api/admin/village/forge-recipes', { set: s.id });
+      if (!r.ok) { adMessage('vil-lv-msg', r.data?.error || 'Application refusée.', false); return; }
+      renderVillageAdmin(r.data);
+      adMessage('vil-lv-msg', `Barème ${s.id} appliqué : ${(r.data.applied?.changed || []).length} branche(s) modifiée(s).`, true);
+    });
+    row.append(b, ' ');
+  }
+  det.appendChild(row);
+  box.appendChild(det);
 }
 
 async function villageAdminSaveLevels(wrap) {

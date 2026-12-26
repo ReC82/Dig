@@ -226,3 +226,24 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-dig-empty { margin: 0; }
 .vil-diglings { margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .vil-dig-tile.has-loot { animation: none; } }
+
+/* #180 — Forge : paliers du bâtiment (raretés ouvertes), filtre par rareté, branches verrouillées compactes */
+.vil-forge-tier { margin: 6px 0; font-weight: 700; color: #ffe08a; }
+.vil-fchips { display: flex; flex-wrap: nowrap; gap: 6px; margin: 6px 0 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.vil-fchips::-webkit-scrollbar { display: none; }
+@media (min-width: 700px) { .vil-fchips { flex-wrap: wrap; overflow: visible; } }
+.vil-fchip { flex: 0 0 auto; white-space: nowrap; min-height: 32px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: inherit; font-size: 0.8rem; cursor: pointer; }
+.vil-fchip.is-on { background: rgba(255, 213, 74, 0.22); border-color: rgba(255, 213, 74, 0.6); color: #ffe08a; font-weight: 700; }
+.vil-fchip:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+.vil-rar { margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, 0.08); }
+.vil-rar-commun { color: #d7dde4; }
+.vil-rar-peu_commun { color: #9be37f; }
+.vil-rar-rare { color: #7fc4ff; }
+.vil-rar-epique { color: #d6a4ff; }
+.vil-rar-legendaire { color: #ffcf5a; }
+.vil-locked-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.vil-locked-row { padding: 8px 10px; border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.22); background: rgba(0, 0, 0, 0.15); opacity: 0.85; }
+.vil-locked-h { display: block; font-size: 0.84rem; margin-bottom: 4px; }
+.vil-locked-mats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.8rem; }
+.vil-locked-mat { display: inline-flex; align-items: center; gap: 4px; }
+.vil-locked-mat .vil-ico { width: 18px; height: 18px; font-size: 14px; }
