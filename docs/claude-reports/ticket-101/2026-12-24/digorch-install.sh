@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # DIGORCH — installation UNIQUE et réversible des correctifs #101 (statuts, contrôle de livraison, e-mails)
-# + #139 (label backlog:concept → SUSPENDED) + #154 (consigne IA) + correctif de revue du 24/12/2026.
+# + #139 (label backlog:concept → SUSPENDED) + #154 (consigne IA) + #197 (vue du propriétaire dans status) + correctif de revue du 24/12/2026.
 # Remplace apply.sh (05–06/12) et apply-hold-labels.sh (#139), qui ne doivent plus être lancés.
 #
 # À lancer par un OPÉRATEUR, HORS de toute session Claude (console AWS → Session Manager), par exemple :
@@ -17,7 +17,7 @@
 #  - empreintes MD5 exactes des 3 fichiers avant TOUT changement ; une empreinte inattendue (configuration
 #    concurrente, #139 seul déjà appliqué…) arrête tout, rien n'est écrasé ; re-contrôle juste avant l'écriture ;
 #  - code préparé dans un dossier root privé (700, jamais accessible à l'utilisateur de test), patchs appliqués sans approximation (-F0), empreintes finales
-#    attendues, puis 72 contrôles hors ligne AVANT la pause, lancés en $RUN_AS sur une COPIE placée dans une
+#    attendues, puis 78 contrôles hors ligne AVANT la pause, lancés en $RUN_AS sur une COPIE placée dans une
 #    zone de test privée séparée ; empreintes de la préparation re-contrôlées après les tests et avant l'écriture ;
 #  - sauvegarde vérifiée (empreintes + modes/propriétaires + copie de state.db avec quick_check) ;
 #  - pause de DIGORCH, attente de la fin RÉELLE de la session en cours (processus vivant), sans interblocage :
@@ -52,7 +52,7 @@ CGROUP_FILE=${DIGORCH_CGROUP_FILE:-/proc/self/cgroup}
 FILES=(lqorch.py session_prompt.md instance.env)
 declare -A ORIG=([lqorch.py]=1aeb6e0aa0e3bccec1c643a75cca4f4b [session_prompt.md]=bb4fda1ad20edf4acc0c6870161810eb
                  [instance.env]=8455cdb4ad3d4d771373e26fd773d2a4)
-declare -A FINAL=([lqorch.py]=c342a7386b47bfad934794e72d158aec [session_prompt.md]=093037c6f8d614cb01f34954a9f66717
+declare -A FINAL=([lqorch.py]=e77036d4ce36ad6bb89d357b1b00ac04 [session_prompt.md]=093037c6f8d614cb01f34954a9f66717
                   [instance.env]=69db72af961ee12c8a3ef432d458706c)
 declare -A ONLY139=([lqorch.py]=a8b921a09e5cfd38bfb7fd29ab54b765 [instance.env]=e320ad165d99c08caba49a81f8f1c316)
 
@@ -141,6 +141,7 @@ stage() { # prépare le code final dans $W (root privé), le teste sur une copie
   for f in "${FILES[@]}"; do cp --no-preserve=mode,ownership "$OPT/$f" "$W/$f"; chmod 600 "$W/$f"; done
   for f in "${FILES[@]}"; do patch -s -p1 -F0 --no-backup-if-mismatch -d "$W" < "$P101/$f.patch"; done
   patch -s -p1 -F0 --no-backup-if-mismatch -d "$W" < "$HERE/lqorch.py.2026-12-24.patch"
+  patch -s -p1 -F0 --no-backup-if-mismatch -d "$W" < "$HERE/lqorch.py.197.patch"
   patch -s -p1 -F0 --no-backup-if-mismatch -d "$W" < "$HERE/instance.env.139.patch"
   patch -s -p1 -F0 --no-backup-if-mismatch -d "$W" < "$HERE/session_prompt.md.154.patch"
   check_stage "$W" || die "code préparé inattendu : rien installé." 4
