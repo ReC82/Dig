@@ -4019,6 +4019,24 @@
       <div id="smt-accounts"></div>
       <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Portée</th><th>Joueur</th><th>Lot</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="smt-recent"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="cky-card" data-sub="levels">
+      <!-- #182 : clés des coffres de la mine — recette privée tant que barème et classement ne sont pas validés -->
+      <h4 style="margin-top:10px">🗝️ Atelier d'artisanat — clés des coffres de la mine</h4>
+      <p id="cky-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une clé par coffre trouvé en minant, sans lien avec les coffres de la boutique. Un lot à la fois, débité au lancement ; coût et durée figés pour un lot en cours. Une clé ouvre le coffre affiché : même contenu qu'en le cassant, +1 m, jamais compté comme bloc manuel (classement), aucune chance d'œuf. Drapeau <code>chest_keys</code> (🧪 Avant-premières) : privé/pilote = atelier non débité, stocks de TEST, ouverture simulée ; public (GO + note, avec la fonte) = tout est réel ; OFF = fermé et conservé. Avant l'ouverture publique, réinitialiser le bac à sable pour retirer l'atelier de test.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Clé</th><th>Ingrédients par clé</th><th>Durée (min par clé)</th><th>Ouverte</th></tr></thead><tbody id="cky-rows"></tbody></table></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <label>Clés par lot (maximum)<br><input type="number" id="cky-max" min="1" max="50" style="width:6em"></label>
+        <label>Clés de chaque type possédées au plus<br><input type="number" id="cky-owned" min="1" max="1000" style="width:6em"></label>
+        <label>Accélération de recette (×)<br><input type="number" id="cky-speed" min="1" max="3600" style="width:6em"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="cky-save">Enregistrer les clés</button>
+      <p id="cky-msg" class="hidden"></p>
+      <h4>Comptes en recette</h4>
+      <div id="cky-accounts"></div>
+      <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Portée</th><th>Joueur</th><th>Lot</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="cky-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Dernières ouvertures</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Clé</th><th>Bloc</th></tr></thead><tbody id="cky-uses"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="crp-card" data-sub="crops">
       <!-- #171 : cultures du village — recette seulement -->
       <h4 style="margin-top:10px">🌱 Cultures et puits — recette isolée</h4>
@@ -4909,6 +4927,7 @@
 <script src="alchemy-admin.js"></script>
 <script src="crops-admin.js"></script>
 <script src="smelting-admin.js"></script>
+<script src="chest-keys-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>

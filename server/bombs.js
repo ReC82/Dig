@@ -678,4 +678,5 @@ module.exports = {
   KEY, BOMBS, BombError, OWNER_DECISIONS, init, applyOwnerDecisions, catalog, access, stockOf, playerView, buy, use,
   prefsOf, setPrefs, depthCredit, updateSettings, adminView, grantFromChest, legendaryIds, LEGENDARY_ACK_TTL_MS,
   _acks,
+  currentBlock: _currentBlock, budgetHp: _budgetHp,   // #182 : clés de coffre (même bloc visé, mêmes PV crédités)
 };

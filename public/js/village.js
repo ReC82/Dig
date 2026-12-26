@@ -75,6 +75,8 @@ const DigVillage = (() => {
       wl_open: 'Puits', wl_build: 'Construire un puits', wl_go: 'Aller au puits', wl_empty: 'Le puits est libre', wl_down: 'Le seau se remplit : {t}', wl_ready: 'Seau plein !', wl_lower: 'Descendre le seau', wl_raise: 'Remonter le seau', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En stock : {n}', wl_ok_lower: 'Seau descendu !', wl_paused: 'Le puits est en pause. Un seau déjà descendu peut toujours être remonté.', wl_closed: 'Le puits est fermé pour l\'instant.', wl_crops: '🌱 Arroser mes cultures', wl_test: '🧪 Recette : eau de test', wl_help_txt: 'Un seau à la fois. Il se remplit même hors ligne, puis t\'attend sans limite de temps. Remonte-le toi-même, puis arrose tes cultures.', e_well_gone: 'Ce puits n\'est plus là : vue actualisée.', e_well_busy: 'Un seau est déjà descendu.', e_well_paused: 'Le puits est en pause.', e_well_empty: 'Ce seau a déjà été remonté : vue actualisée.', e_well_wait: 'Le seau se remplit encore.',
       // #181 — fonte de la Forge
       sm_tab: '🔥 Fonte', sm_stock: 'En stock : {n}', sm_go: '🔥 Fondre ×{n}', sm_max: 'Max', sm_minus: 'Un de moins', sm_plus: 'Un de plus', sm_gives: '{n} × {item}', sm_confirm: 'Fondre {n} × {item} pour {cost} ? Durée : {t}.', sm_works: 'Fonte en cours : {t}', sm_ready: 'Lingots prêts !', sm_collect: 'Récupérer ×{n}', sm_paused: 'La fonte est en pause. Un lot déjà lancé peut toujours être récupéré.', sm_help_txt: 'Un seul lot à la fois. Il fond même hors ligne, puis t\'attend sans limite de temps. Tes améliorations de pioche continuent en parallèle. Les lingots ne se minent pas et ne se vendent pas.', sm_test: '🧪 Recette : minerais et lingots de test, ton inventaire ne change pas', sm_real: '×{s} (en vrai : {t} par lingot)', e_smelt_busy: 'Le fourneau est déjà occupé.', e_smelt_empty: 'Ce lot a déjà été récupéré : vue actualisée.', e_smelt_wait: 'La fonte n\'est pas terminée.',
+      // #182 — atelier d'artisanat (clés des coffres de la mine)
+      ky_opens: 'Ouvre : {chest}', ky_owned: 'Tu en as {n}', ky_go: '🗝️ Fabriquer ×{n}', ky_confirm: 'Fabriquer {n} × {item} pour {cost} ? Durée : {t}.', ky_works: 'Fabrication : {t}', ky_ready: 'Clés prêtes !', ky_collect: 'Récupérer ×{n}', ky_paused: 'Cette clé est en pause.', ky_pick: 'Choisis une clé', ky_help_txt: 'Quand un coffre apparaît dans la mine, touche le bouton clé à côté du bloc : sa clé l\'ouvre d\'un coup. Le contenu est celui que tu aurais eu en le cassant. Un coffre ouvert avec une clé ne compte pas pour le classement et ne donne pas d\'œuf. Un lot à la fois, {m} clés de chaque type au plus. Tes clés restent à toi d\'une saison à l\'autre.', ky_test: '🧪 Recette : ingrédients et clés de test, coffre non ouvert pour de vrai', ky_off: 'L\'atelier ouvrira bientôt.', e_key_busy: 'L\'atelier travaille déjà. Rien n\'a été débité.', e_key_empty: 'Ces clés ont déjà été récupérées.', e_key_wait: 'Les clés ne sont pas encore prêtes.', e_key_full: 'Tu as déjà le maximum de clés de ce type. Rien n\'a été débité.', e_craft_required: 'Construis d\'abord ton Atelier d\'artisanat.',
     },
     en: {
       nav: 'Village', title: '🏡 My village', back: 'Back', loading: 'Loading…', load_err: 'Couldn\'t load your village.', retry: 'Try again',
@@ -133,6 +135,8 @@ const DigVillage = (() => {
       wl_open: 'Well', wl_build: 'Build a well', wl_go: 'Go to the well', wl_empty: 'The well is free', wl_down: 'The bucket is filling: {t}', wl_ready: 'Bucket full!', wl_lower: 'Lower the bucket', wl_raise: 'Pull up the bucket', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In stock: {n}', wl_ok_lower: 'Bucket lowered!', wl_paused: 'The well is paused. A bucket already lowered can still be pulled up.', wl_closed: 'The well is closed for now.', wl_crops: '🌱 Water my crops', wl_test: '🧪 Trial: test water', wl_help_txt: 'One bucket at a time. It fills even while you are offline, then waits for you with no time limit. Pull it up yourself, then water your crops.', e_well_gone: 'This well is no longer there: view refreshed.', e_well_busy: 'A bucket is already down.', e_well_paused: 'The well is paused.', e_well_empty: 'This bucket has already been pulled up: view refreshed.', e_well_wait: 'The bucket is still filling.',
       // #181 — fonte de la Forge
       sm_tab: '🔥 Smelting', sm_stock: 'In stock: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'One less', sm_plus: 'One more', sm_gives: '{n} × {item}', sm_confirm: 'Smelt {n} × {item} for {cost}? Time: {t}.', sm_works: 'Smelting: {t}', sm_ready: 'Ingots ready!', sm_collect: 'Collect ×{n}', sm_paused: 'Smelting is paused. A batch already started can still be collected.', sm_help_txt: 'One batch at a time. It melts even offline, then waits for you with no time limit. Your pickaxe upgrades keep going alongside. Ingots can\'t be mined or sold.', sm_test: '🧪 Trial: test ore and ingots, your inventory does not change', sm_real: '×{s} (for real: {t} per ingot)', e_smelt_busy: 'The furnace is already in use.', e_smelt_empty: 'This batch was already collected: view refreshed.', e_smelt_wait: 'Smelting isn\'t finished yet.',
+      // #182 — atelier d'artisanat (clés des coffres de la mine)
+      ky_opens: 'Opens: {chest}', ky_owned: 'You have {n}', ky_go: '🗝️ Craft ×{n}', ky_confirm: 'Craft {n} × {item} for {cost}? Time: {t}.', ky_works: 'Crafting: {t}', ky_ready: 'Keys ready!', ky_collect: 'Collect ×{n}', ky_paused: 'This key is paused.', ky_pick: 'Choose a key', ky_help_txt: 'When a chest appears in the mine, tap the key button next to the block: its key opens it in one go. You get exactly what breaking it would have given you. A chest opened with a key doesn\'t count for the ranking and gives no egg. One batch at a time, up to {m} keys of each type. Your keys stay yours from season to season.', ky_test: '🧪 Trial: test ingredients and keys, chest not really opened', ky_off: 'The workshop will open soon.', e_key_busy: 'The workshop is already busy. Nothing was charged.', e_key_empty: 'These keys have already been collected.', e_key_wait: 'The keys aren\'t ready yet.', e_key_full: 'You already have the maximum number of these keys. Nothing was charged.', e_craft_required: 'Build your Craft workshop first.',
     },
     nl: {
       nav: 'Dorp', title: '🏡 Mijn dorp', back: 'Terug', loading: 'Laden…', load_err: 'Je dorp kon niet geladen worden.', retry: 'Opnieuw proberen',
@@ -191,6 +195,8 @@ const DigVillage = (() => {
       wl_open: 'Waterput', wl_build: 'Bouw een waterput', wl_go: 'Naar de waterput', wl_empty: 'De waterput is vrij', wl_down: 'De emmer vult zich: {t}', wl_ready: 'Emmer vol!', wl_lower: 'Emmer laten zakken', wl_raise: 'Emmer ophalen', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In voorraad: {n}', wl_ok_lower: 'Emmer neergelaten!', wl_paused: 'De waterput is gepauzeerd. Een emmer die al beneden is, kun je nog ophalen.', wl_closed: 'De waterput is voorlopig gesloten.', wl_crops: '🌱 Mijn gewassen water geven', wl_test: '🧪 Test: testwater', wl_help_txt: 'Eén emmer tegelijk. Hij vult zich ook als je offline bent en wacht daarna zonder tijdslimiet. Haal hem zelf op en geef je gewassen water.', e_well_gone: 'Deze waterput is er niet meer: weergave vernieuwd.', e_well_busy: 'Er is al een emmer beneden.', e_well_paused: 'De waterput is gepauzeerd.', e_well_empty: 'Deze emmer is al opgehaald: weergave vernieuwd.', e_well_wait: 'De emmer vult zich nog.',
       // #181 — fonte de la Forge
       sm_tab: '🔥 Smelten', sm_stock: 'Op voorraad: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'Eén minder', sm_plus: 'Eén meer', sm_gives: '{n} × {item}', sm_confirm: '{n} × {item} smelten voor {cost}? Duur: {t}.', sm_works: 'Aan het smelten: {t}', sm_ready: 'Staven klaar!', sm_collect: 'Ophalen ×{n}', sm_paused: 'Het smelten is gepauzeerd. Een gestarte lading kun je nog altijd ophalen.', sm_help_txt: 'Eén lading tegelijk. Ze smelt ook offline en blijft daarna onbeperkt op je wachten. Je houweelverbeteringen gaan gewoon door. Staven kun je niet delven of verkopen.', sm_test: '🧪 Proef: testerts en teststaven, je inventaris verandert niet', sm_real: '×{s} (in het echt: {t} per staaf)', e_smelt_busy: 'De oven is al bezig.', e_smelt_empty: 'Deze lading is al opgehaald: weergave vernieuwd.', e_smelt_wait: 'Het smelten is nog niet klaar.',
+      // #182 — atelier d'artisanat (clés des coffres de la mine)
+      ky_opens: 'Opent: {chest}', ky_owned: 'Je hebt er {n}', ky_go: '🗝️ Maak ×{n}', ky_confirm: '{n} × {item} maken voor {cost}? Duur: {t}.', ky_works: 'Aan het maken: {t}', ky_ready: 'Sleutels klaar!', ky_collect: 'Ophalen ×{n}', ky_paused: 'Deze sleutel is gepauzeerd.', ky_pick: 'Kies een sleutel', ky_help_txt: 'Verschijnt er een kist in de mijn, tik dan op de sleutelknop naast het blok: haar sleutel opent ze in één keer. Je krijgt precies wat je ook door breken had gekregen. Een kist die je met een sleutel opent, telt niet mee voor de ranglijst en geeft geen ei. Eén lading tegelijk, hoogstens {m} sleutels van elk type. Je sleutels blijven van jou, seizoen na seizoen.', ky_test: '🧪 Proef: testingrediënten en -sleutels, kist gaat niet echt open', ky_off: 'De werkplaats opent binnenkort.', e_key_busy: 'De werkplaats is al bezig. Er is niets aangerekend.', e_key_empty: 'Deze sleutels zijn al opgehaald.', e_key_wait: 'De sleutels zijn nog niet klaar.', e_key_full: 'Je hebt al het maximum van deze sleutels. Er is niets aangerekend.', e_craft_required: 'Bouw eerst je Ambachtswerkplaats.',
     },
     es: {
       nav: 'Aldea', title: '🏡 Mi aldea', back: 'Volver', loading: 'Cargando…', load_err: 'No se pudo cargar tu aldea.', retry: 'Reintentar',
@@ -249,6 +255,8 @@ const DigVillage = (() => {
       wl_open: 'Pozo', wl_build: 'Construir un pozo', wl_go: 'Ir al pozo', wl_empty: 'El pozo está libre', wl_down: 'El cubo se está llenando: {t}', wl_ready: '¡Cubo lleno!', wl_lower: 'Bajar el cubo', wl_raise: 'Subir el cubo', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En reserva: {n}', wl_ok_lower: '¡Cubo bajado!', wl_paused: 'El pozo está en pausa. Un cubo ya bajado todavía se puede subir.', wl_closed: 'El pozo está cerrado por ahora.', wl_crops: '🌱 Regar mis cultivos', wl_test: '🧪 Prueba: agua de prueba', wl_help_txt: 'Un cubo a la vez. Se llena aunque no estés conectado y luego te espera sin límite de tiempo. Súbelo tú mismo y riega tus cultivos.', e_well_gone: 'Este pozo ya no está: vista actualizada.', e_well_busy: 'Ya hay un cubo abajo.', e_well_paused: 'El pozo está en pausa.', e_well_empty: 'Este cubo ya se ha subido: vista actualizada.', e_well_wait: 'El cubo todavía se está llenando.',
       // #181 — fonte de la Forge
       sm_tab: '🔥 Fundición', sm_stock: 'En reserva: {n}', sm_go: '🔥 Fundir ×{n}', sm_max: 'Máx.', sm_minus: 'Uno menos', sm_plus: 'Uno más', sm_gives: '{n} × {item}', sm_confirm: '¿Fundir {n} × {item} por {cost}? Duración: {t}.', sm_works: 'Fundiendo: {t}', sm_ready: '¡Lingotes listos!', sm_collect: 'Recoger ×{n}', sm_paused: 'La fundición está en pausa. Un lote ya empezado siempre se puede recoger.', sm_help_txt: 'Un solo lote a la vez. Se funde aunque no estés conectado y luego te espera sin límite de tiempo. Las mejoras de tu pico siguen en paralelo. Los lingotes no se extraen ni se venden.', sm_test: '🧪 Prueba: mineral y lingotes de prueba, tu inventario no cambia', sm_real: '×{s} (en real: {t} por lingote)', e_smelt_busy: 'El horno ya está ocupado.', e_smelt_empty: 'Este lote ya se recogió: vista actualizada.', e_smelt_wait: 'La fundición aún no ha terminado.',
+      // #182 — atelier d'artisanat (clés des coffres de la mine)
+      ky_opens: 'Abre: {chest}', ky_owned: 'Tienes {n}', ky_go: '🗝️ Fabricar ×{n}', ky_confirm: '¿Fabricar {n} × {item} por {cost}? Duración: {t}.', ky_works: 'Fabricando: {t}', ky_ready: '¡Llaves listas!', ky_collect: 'Recoger ×{n}', ky_paused: 'Esta llave está en pausa.', ky_pick: 'Elige una llave', ky_help_txt: 'Cuando aparezca un cofre en la mina, toca el botón de llave junto al bloque: su llave lo abre de golpe. Recibes lo mismo que si lo hubieras roto. Un cofre abierto con llave no cuenta para la clasificación ni da huevos. Un lote a la vez, {m} llaves de cada tipo como máximo. Tus llaves siguen siendo tuyas de una temporada a otra.', ky_test: '🧪 Prueba: ingredientes y llaves de prueba, el cofre no se abre de verdad', ky_off: 'El taller abrirá pronto.', e_key_busy: 'El taller ya está ocupado. No se ha cobrado nada.', e_key_empty: 'Estas llaves ya se han recogido.', e_key_wait: 'Las llaves aún no están listas.', e_key_full: 'Ya tienes el máximo de estas llaves. No se ha cobrado nada.', e_craft_required: 'Construye primero tu Taller de artesanía.',
     },
   };
   // ── fin TXT
@@ -271,12 +279,17 @@ const DigVillage = (() => {
     try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {}
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
   }
+  /** Matériau raffiné (lingot, #181/#182) : hors catalogue des blocs, décrit par le serveur. */
+  const _refined = id => _data?.chestKeys?.refined?.[id] || null;
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
-    return id;
+    const r = _refined(id);
+    return r ? loc(r.names) : id;
   }
   function _matIco(id) {
     const s = el('span', 'vil-ico');
+    const r = _refined(id);
+    if (r) { const im = el('img'); im.src = r.image; im.alt = ''; im.decoding = 'async'; s.appendChild(im); return s; }
     let t = null;
     try { t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; } catch (_) {}
     try { if (t && typeof IconLibrary !== 'undefined') IconLibrary.render(s, t); else s.textContent = (t && t.icon) || '⬜'; } catch (_) { s.textContent = '⬜'; }
@@ -390,9 +403,11 @@ const DigVillage = (() => {
       return;
     }
     // #168 : ouverture demandée depuis une fiche d'œuf (« Construire l'incubateur ») → catalogue, bâtiment mis en avant
-    if (_wantCatalog && _data && _data.stage === 'developing') _sel = { kind: 'catalog', focus: _wantCatalog };
-    _wantCatalog = null;
+    // #182 : déjà construit (bouton clé de la mine) → son écran
+    const want = _wantCatalog, built = want && _data && (_data.buildings || []).find(x => x.type === want); _wantCatalog = null;
+    if (want && !built && _data && _data.stage === 'developing') _sel = { kind: 'catalog', focus: want };
     render();
+    if (built) _openScreen(built.id);
   }
   function close() {
     _opened = false; _screen = null; _stopTick(); if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } _cropGain = null; _cropFx = null;
@@ -1309,6 +1324,69 @@ const DigVillage = (() => {
     row.children[2].classList.add('vil-smelt-max');
     box.appendChild(row);
   }
+  // ── Atelier d'artisanat (#182) : une clé par coffre de la mine, un lot à la fois, tout vient du serveur ──
+  const _keysReady = () => { const j = _data && _data.chestKeys && _data.chestKeys.job; return !!j && j.endsAt <= _srvNow(); };
+  let _kyItem = null, _kyQty = 1, _kyNew = null;   // clé choisie, quantité ; clé qui vient d'être récupérée (animation, une fois)
+  _screens.crafting = (box) => {
+    const ck = _data.chestKeys;
+    if (!ck) { box.appendChild(el('p', 'vil-soon-note', tr('ky_off'))); return; }
+    const job = ck.job, ready = _keysReady(), fresh = _kyNew; _kyNew = null;
+    if (job) _kyItem = job.item;
+    const it = ck.items.find(i => i.id === _kyItem) || ck.items[0], name = loc(it.names), lock = _busy || !!_confirm;
+    const row = el('div', 'vil-keys'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('ky_pick'));
+    for (const k of ck.items) {
+      const on = k.id === it.id;
+      const b = btn('', `vil-key rarity-${k.rarity}${on ? ' is-on' : ''}${fresh === k.id ? ' is-new' : ''}`, () => { _kyItem = k.id; _kyQty = 1; _msg = null; render(); }, `${loc(k.names)} — ${tr('ky_owned', { n: num(k.owned) })}`);
+      b.setAttribute('aria-pressed', String(on)); b.disabled = lock || !!job;
+      const im = el('img'); im.src = k.image; im.alt = ''; im.decoding = 'async';
+      b.append(im, el('b', 'vil-key-n', num(k.owned)));
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    const info = el('div', 'vil-smelt-info');
+    let chest = it.blockId; try { chest = Blocks.displayName(Blocks.byId(it.blockId)); } catch (_) {}
+    info.append(el('b', null, name), el('span', 'vil-muted', tr('ky_opens', { chest })));
+    box.appendChild(info);
+    if (ready) {
+      const p = el('p', 'vil-smelt-gives vil-smelt-ready', tr('ky_ready')); p.setAttribute('role', 'status'); box.appendChild(p);
+      const go = btn(tr('ky_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-key-act', () => {
+        _msg = null;
+        _pending = { path: '/api/village/keys/collect', body: { craftId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+          ok: () => '', done: d => { _kyNew = d.result.item; if (typeof DigKeys !== 'undefined') DigKeys.load(); } };
+        _send();
+      });
+      go.disabled = _busy;
+      box.appendChild(go);
+    } else if (job) box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('ky_works', { t })}`));
+    else if (!it.enabled) box.appendChild(el('p', 'vil-muted', tr('ky_paused')));
+    else _keyForm(box, ck, it, name, lock);
+    const h = el('details', 'vil-alch-help');
+    h.appendChild(el('summary', null, `ⓘ ${tr('al_help')}`));
+    h.appendChild(el('p', 'vil-muted', tr('ky_help_txt', { m: num(ck.maxOwned) })));
+    if (ck.test) h.appendChild(el('p', 'vil-muted', `${tr('ky_test')}${ck.speed > 1 ? ` · ${tr('sm_real', { s: num(ck.speed), t: _dur(it.minutes * 60) })}` : ''}`));
+    box.appendChild(h);
+  };
+  function _keyForm(box, ck, it, name, lock) {
+    const max = Math.max(1, Math.min(ck.maxQty, ck.maxOwned - it.owned)), n = _kyQty = Math.max(1, Math.min(max, _kyQty));
+    const cost = _timesRecipe({ coins: 0, gems: 0, fragments: 0, materials: it.materials }, n), time = _dur(it.unitMs * n / 1000);
+    const { box: rb, ok } = _recipeBox(cost, ck.stock);
+    rb.classList.add('vil-recipe-compact');
+    box.appendChild(rb);
+    const full = it.owned >= ck.maxOwned;
+    box.appendChild(el('p', full ? 'vil-muted' : 'vil-smelt-gives', full ? tr('e_key_full') : `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`));
+    const row = el('div', 'vil-row vil-alch-row');
+    const step = (txt, to, aria, off) => { const b = btn(txt, 'vil-btn vil-alch-step', () => { _kyQty = to; _msg = null; render(); }, aria); b.disabled = off || lock; return b; };
+    const go = btn(tr('ky_go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go vil-key-act', () => {
+      _msg = null;
+      _pending = { path: '/api/village/keys/start', body: { item: it.id, qty: n, version: ck.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+        ok: () => '', done: () => { _kyQty = 1; } };
+      _confirm = { text: tr('ky_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() };
+      render();
+    });
+    go.disabled = !ok || full || lock;
+    row.append(step('−', n - 1, tr('sm_minus'), n <= 1), step('+', n + 1, tr('sm_plus'), n >= max), go);
+    box.appendChild(row);
+  }
   /**
    * Incubateur (#157) : écran dédié fourni par DigCreatures (œuf, chaleur au charbon de l'inventaire, soins, éclosion).
    * Monté une fois par ouverture de l'écran ; les re-rendus du village réutilisent le même conteneur (minuterie unique).
@@ -1437,7 +1515,7 @@ const DigVillage = (() => {
     if (_crSub) _crReset();
     // ① Visuel + niveau actuel + description
     // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
-    const hero = el('div', b.kind === 'incubator' || (b.kind === 'well' && _cr()) ? 'vil-hero vil-hero-compact' : 'vil-hero');
+    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'well' && _cr()) ? 'vil-hero vil-hero-compact' : 'vil-hero');
     hero.appendChild(_heroArt(b, c));
     const cap = el('div', 'vil-hero-cap');
     // Niveau déjà sur le visuel : ici seulement la progression « n / max » quand le bâtiment a plusieurs niveaux
@@ -1591,7 +1669,7 @@ const DigVillage = (() => {
     else if (code === 'missing') _msg = { text: tr('e_missing'), kind: 'err' };
     else if (code === 'no_save') _msg = { text: tr('e_no_save'), kind: 'err' };
     else if (['house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'recipe_changed', 'recipe_off', 'alchemy_required',
-      'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
+      'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
     if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }
@@ -1847,6 +1925,7 @@ const DigVillage = (() => {
       }
       if (b.kind === 'well' && _bucket(b.id) && G.wellState(_bucket(b.id), _srvNow()).state === 'ready') _mark(ctx, '💧', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #172
       if (b.kind === 'forge' && _smeltReady()) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #181 : lingots prêts
+      if (b.kind === 'crafting' && _keysReady()) _mark(ctx, '🗝️', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #182 : clés prêtes
       ctx.globalAlpha = 1;
     }
     if (_ghost && !_ghost.none) {

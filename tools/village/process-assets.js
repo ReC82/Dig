@@ -15,7 +15,7 @@
  * Contrôles : mosaïque 5×5 (répartition par coordonnées) et mesure des raccords (écart moyen au bord ÷ écart moyen
  * entre colonnes intérieures voisines ; ≈ 1 = raccord invisible).
  *
- * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops | --well | --smelt]
+ * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops | --well | --smelt | --keys]
  */
 'use strict';
 
@@ -200,6 +200,12 @@ async function main() {
   if (process.argv.includes('--smelt')) {
     const out = { 'ingot-iron': await processBuilding('ingot-iron') };
     for (const id of ['furnace-off', 'furnace-on']) out[id] = await processCrop(id);
+    console.log(JSON.stringify(out, null, 2)); return;
+  }
+  // --keys : atelier d'artisanat et clés de coffre (#182)
+  if (process.argv.includes('--keys')) {
+    const out = {};
+    for (const id of ['crafting-1', ...Assets.KEY_FILES]) out[id] = await processBuilding(id);
     console.log(JSON.stringify(out, null, 2)); return;
   }
   const crops = {};

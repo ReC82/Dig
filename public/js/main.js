@@ -2653,6 +2653,12 @@ async function _loadInventoryAccess() {
     if (_account) DigBombs.load().then(() => { _renderBombHud(); _bombResume(); }).catch(() => {});
     else DigBombs.reset();
   }
+  // #182 : clés de coffre — stock chargé tôt pour le bouton à côté du bloc ; reprise d'une ouverture déjà payée
+  if (typeof DigKeys !== 'undefined') {
+    DigKeys.setDeps({ api: _apiFetch, onChange: _renderBombHud });
+    if (_account) DigKeys.load().then(_keyResume).catch(() => {});
+    else DigKeys.reset();
+  }
   // #166 : mode Rage — jauge sous le bloc, potions, maintien de 3 s pendant la Rage
   if (typeof DigRage !== 'undefined') {
     DigRage.setDeps({ api: _apiFetch, controllerId: () => _tabId, block: () => Blocks.current, onBreak: _rageDestroy,
@@ -4153,7 +4159,7 @@ async function _apiFetch(method, url, body) {
 }
 
 /** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
-const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|rage\/(activate|hold|hold-cancel|break)|village\/)/;
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
 function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**
@@ -7759,6 +7765,68 @@ function _rageDestroy(brk) {
   Save.save();
 }
 
+// ── Clés des coffres de la mine (#182) ───────────────────────────────────────────
+// Bouton visible seulement sur un coffre qui a sa clé. Le serveur vérifie le bloc et débite ; le coffre s'ouvre ensuite par le moteur
+// normal (même tirage déterministe, +1 m), sans bloc manuel, sans œuf, sans jauge de Rage ni charge de pioche.
+const KEY_TURN_MS = 700;
+/** Un toucher : confirmation, sauvegarde envoyée, débit serveur, ouverture. Coups et Auto-Dig suspendus pendant ce temps. */
+async function _useKey() {
+  const cur = Blocks.current, key = DigKeys.forBlock(cur);
+  if (!_account || !key || blockAnimating || Save.disabled || !(cur.hp > 0)) return;
+  if (!key.owned) { if (typeof DigVillage !== 'undefined') DigVillage.goTo(DigKeys.workshop()); return; }
+  const chest = Blocks.displayName(cur.type), test = DigKeys.isTest();
+  blockAnimating = true;
+  let done = false;
+  try {
+    const yes = await _shopConfirm({
+      title: DigKeys.tr('title'), item: { imageUrl: key.image }, itemTitle: chest,
+      rows: [[DigKeys.name(key), `${key.owned} → ${key.owned - 1}`, true]],
+      note: DigKeys.tr(test ? 'note_test' : 'note'), okLabel: DigKeys.tr('open'), backLabel: DigKeys.tr('back'),
+    });
+    if (!yes || Blocks.current !== cur) return;
+    Save.save();
+    await _syncToCloud();
+    const r = await DigKeys.use(key, cur, _tabId);
+    if (!r.ok) {
+      if (r.status === 409 && r.data?.notController) _lockPlay(r.data.adminReset ? 'reset' : 'device');
+      else showAchievement('🗝️', DigKeys.errorText(r), 'warning', { cat: 'mine' });
+      return;
+    }
+    if (Blocks.current !== cur) return;
+    done = true;
+    _keyTurn(key, () => (r.data.sandbox ? showChestPopup(cur.type, Chests.roll(cur.type.rarityKey, Blocks.rewardRng('chest')), { test: true }) : _keyDestroy()));
+  } finally {
+    if (!done) blockAnimating = false;
+    _renderBombHud();
+  }
+}
+/** La clé tourne sur le coffre, puis `cb` ; immédiat si le joueur réduit les animations. */
+function _keyTurn(key, cb) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { cb(); return; }
+  const im = document.createElement('img');
+  im.className = 'key-turn'; im.src = key.image; im.alt = '';
+  elBlock.appendChild(im);
+  setTimeout(() => { im.remove(); cb(); }, KEY_TURN_MS);
+}
+function _keyDestroy() {
+  const cur = Blocks.current;
+  if (!cur || !(cur.hp > 0) || Save.disabled) { blockAnimating = false; return; }
+  cur.hp = 0;
+  DigKeys.clearPending();
+  const rect = elBlock.getBoundingClientRect();
+  handleBlockDestroyed(rect.left + rect.width / 2, rect.top + rect.height / 2);   // ni manuel ni Auto-Dig
+  renderBlock();
+  renderStats();
+  Save.save();
+}
+/** Clé débitée mais coffre pas encore ouvert (coupure, F5) : ouvert au chargement, sans second débit. */
+function _keyResume() {
+  const p = DigKeys.pendingUse(), cur = Blocks.current;
+  if (!p || !cur || blockAnimating || Save.disabled || cur.seq !== p.seq || cur.depth !== p.depth || Blocks.idOf(cur.type) !== p.blockId) return;
+  _keyDestroy();
+}
+document.getElementById('key-quick')?.addEventListener('click', _useKey);
+
 /** Explosion payée mais pas appliquée (coupure, F5 juste après la confirmation) : appliquée au chargement, sans débit. */
 function _bombResume() {
   if (typeof DigBombs === 'undefined') return;
@@ -7779,13 +7847,16 @@ function _renderBombHud() {
   const btn = document.getElementById('bomb-quick');
   if (!btn) return;
   DigBombs.renderQuick(btn, Blocks.current);
+  // Coffre et clés ouvertes à ce compte (#182) : la clé prend la place de la bombe, qui ne sert jamais sur un coffre
+  const key = document.getElementById('key-quick');
+  if (key && typeof DigKeys !== 'undefined' && DigKeys.renderQuick(key, Blocks.current)) btn.hidden = true;
   _placeBombQuick();
 }
 
-/** Place l'icône à gauche du bloc (centrée verticalement). */
+/** Place l'icône affichée (bombe, ou clé sur un coffre) à gauche du bloc, centrée verticalement. */
 function _placeBombQuick() {
-  const btn = document.getElementById('bomb-quick');
-  if (!btn || btn.hidden || !elBlock) return;
+  const btn = ['key-quick', 'bomb-quick'].map(id => document.getElementById(id)).find(b => b && !b.hidden);
+  if (!btn || !elBlock) return;
   const bw = btn.offsetWidth || 48, bh = btn.offsetHeight || 48;
   const left = Math.max(6, elBlock.offsetLeft - bw - 14);
   btn.style.left = `${left}px`;
@@ -8198,7 +8269,8 @@ function _showOfflineMaterials(rep) {
 
 // ── Popup coffre ──────────────────────────────────────────────────────────────
 
-function showChestPopup(chestType, reward) {
+/** `test` (#182, clé de recette) : contenu montré seulement — rien n'est crédité, le coffre reste en place. */
+function showChestPopup(chestType, reward, { test = false } = {}) {
   const modal      = document.getElementById('chest-modal');
   const inner      = document.getElementById('chest-modal-inner');
   const iconEl     = document.getElementById('chest-modal-icon');
@@ -8224,15 +8296,16 @@ function showChestPopup(chestType, reward) {
   IconLibrary.render(iconEl, chestType);   // image v1 du coffre (emoji en legacy)
   rarityEl.innerHTML   = `<span class="rarity-badge rarity-${chestType.rarityKey}">${t('rarity.' + chestType.rarityKey.replace('-', '_'))}</span>`;
   titleEl.textContent  = t('ui.chest_title', { name: t(chestType.name) });
-  rewardEl.textContent = Chests.rewardLabel(reward);
+  rewardEl.textContent = test ? `${Chests.rewardLabel(reward)} — ${DigKeys.tr('test_result')}` : Chests.rewardLabel(reward);
 
   modal.hidden = false;
   // Journal (#106) : le contenu du coffre reste consultable après la fermeture de la fenêtre
-  _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }));
+  if (!test) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }));
 
   collectBtn.onclick = () => {
     modal.hidden = true;
     blockAnimating = false;
+    if (test) { renderBlock(); return; }   // recette : même coffre, partie inchangée
     nextBlock();
     renderStats();
     if (reward.type === 'boost') renderBoostBanner();

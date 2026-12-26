@@ -478,6 +478,7 @@ function _checkBlock(userId, seq, depth) {
       throw new RageError(409, 'Une bombe a déjà détruit ce bloc.', 'already_broken');
     }
   } catch (err) { if (err instanceof RageError) throw err; }
+  if (require('./chestKeys').opened(userId, cur.seed, cur.seq)) throw new RageError(409, 'Une clé a déjà ouvert ce coffre.', 'already_broken');   // #182
   return cur;
 }
 

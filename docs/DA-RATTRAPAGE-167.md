@@ -54,6 +54,7 @@ Réutilisation possible avant tout appel : `quete_coins100` ← image IA de `pie
 | Cultures du village (#171, recette) | ✅ 7 stades sur parcelle (`crop-*`), 2 graines, 2 récoltes, seau d'eau | lampiole mûre : sillon avant sans fleur |
 | Puits (#172, recette) | ✅ bâtiment `well-1`, conduit `well-shaft`, seau vide / plein `well-bucket-*` | — |
 | Fonte de la Forge (#181, recette) | ✅ fourneau `furnace-off` / `furnace-on`, lingot `ingot-iron` | — |
+| Atelier d'artisanat et clés (#182, recette) | ✅ bâtiment `crafting-1`, clés `key-commun` / `key-rare` / `key-epique` | — |
 | Créatures et œufs d'espèces | ✅ 4 espèces + œufs | ⛔ jamais d'espèce non validée |
 | Village (terrain, maison, forge, incubateur) | ✅ #149/#157 | — |
 | Bombes (icône ronde + rayon de la Boutique) | ⬜ emoji 💣 et emoji propre à chaque bombe | lot 2 : une illustration par bombe existante |

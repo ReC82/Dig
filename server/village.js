@@ -35,7 +35,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -162,6 +162,12 @@ const DEFAULT_CATALOG = [
     descriptions: N('Descends le seau, attends, puis remonte l\'eau pour arroser tes cultures.', 'Lower the bucket, wait, then pull up water for your crops.',
       'Laat de emmer zakken, wacht en haal water op voor je gewassen.', 'Baja el cubo, espera y sube agua para regar tus cultivos.'),
     recipe: { coins: 5000, gems: 0, fragments: 0, materials: { pierre: 40, argile: 15 } } },
+  // #182 (demande du propriétaire du 25/12/2026) : clés des coffres de la mine (server/chestKeys.js) — invisible hors des comptes en recette.
+  { id: 'artisanat', kind: 'crafting', w: 2, h: 2, maxCount: 1, status: 'active', sort: 79, icon: '🗝️', color: '#b7832f',
+    names: N('Atelier d\'artisanat', 'Craft workshop', 'Ambachtswerkplaats', 'Taller de artesanía'),
+    descriptions: N('Fabrique des clés qui ouvrent d\'un coup les coffres de la mine.', 'Craft keys that open the mine\'s chests in one go.',
+      'Maak sleutels die de kisten in de mijn in één keer openen.', 'Fabrica llaves que abren de golpe los cofres de la mina.'),
+    recipe: { coins: 8000, gems: 0, fragments: 0, materials: { pierre: 30, granite: 20, minerai_fer: 10 } } },
 ];
 
 /**
@@ -947,13 +953,15 @@ const _occupied = (scope, userId, st) => _occupancy.flatMap(fn => fn(scope, user
 /**
  * Type de bâtiment en RECETTE (#172 : puits) : « hidden » pour tout compte où `open` est faux (aucun indice), constructible
  * sinon — coût affiché mais jamais débité, bâtiment marqué `state = 'test'` (retiré avec le bac à sable de sa fonctionnalité).
+ * `isTest` faux (#182, fonctionnalité devenue publique) : bâtiment ordinaire, payé.
  */
 const _testKinds = new Map();
-function registerTestKind(kind, open) { _testKinds.set(kind, open); }
+function registerTestKind(kind, open, isTest = () => true) { _testKinds.set(kind, { open, isTest }); }
+const _isTestKind = kind => _testKinds.has(kind) && _testKinds.get(kind).isTest();
 function _effectiveStatus(t, userId) {
   if (_testKinds.has(t.kind)) {
     let open = false;
-    try { open = !!_testKinds.get(t.kind)(userId); } catch (_) { open = false; }
+    try { open = !!_testKinds.get(t.kind).open(userId); } catch (_) { open = false; }
     return open ? t.status : 'hidden';
   }
   const gate = _kindGates.get(t.kind);
@@ -965,7 +973,7 @@ function _effectiveStatus(t, userId) {
 /** Disponibilité effective d'un type pour ce compte (#178, lecture seule) : statut, bâtiment en recette, niveaux ouverts à tous. */
 function availability(t, userId) {
   const st = settings();
-  return { status: _effectiveStatus(t, userId), test: _testKinds.has(t.kind), levelsOpen: (t.kind === 'forge' ? st.forgeTiersMode : t.levelsMode) === 'on' };
+  return { status: _effectiveStatus(t, userId), test: _isTestKind(t.kind), levelsOpen: (t.kind === 'forge' ? st.forgeTiersMode : t.levelsMode) === 'on' };
 }
 /** Bâtiment constructible pour de vrai par ce compte (statut effectif « active ») — points « nouveau » (#164). */
 function buildingActive(typeId, userId) {
@@ -1085,10 +1093,11 @@ function playerView(userId) {
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     crops: (() => { try { return require('./crops').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #171 : null hors recette
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
+    chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #182 : null = clés fermées
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1,
       blocked: capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
-    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _testKinds.has(c.kind), icon: c.icon, color: c.color, image: c.image,
+    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _isTestKind(c.kind), icon: c.icon, color: c.color, image: c.image,
       names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have) })),
     have: { coins: have.coins, gems: have.gems, fragments: have.fragments, materials: have.materials, noSave: !!have.noSave },
     recent,
@@ -1229,7 +1238,7 @@ function build(userId, body = {}, opts = {}) {
     if (t.maxCount > 0 && built >= t.maxCount) throw new VillageError(409, 'Nombre maximum atteint pour ce bâtiment.', 'max_count');
     const chk = Grid.checkBuild(st, state, { x, y, w: t.w, h: t.h, kind: t.kind }, _occupied(scope, userId, st));
     if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
-    const test = _testKinds.has(t.kind);   // #172 : recette → rien n'est débité, le coût prévu reste au journal
+    const test = _isTestKind(t.kind);   // #172 : recette → rien n'est débité, le coût prévu reste au journal
     const paid = test ? null : _pay(scope, userId, stockKey, t.recipe, req);
     const id = Number(conn().prepare('INSERT INTO village_buildings (scope, user_id, type, x, y, w, h, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run(scope, userId, t.id, x, y, t.w, t.h, test ? 'test' : null).lastInsertRowid);
@@ -1515,7 +1524,7 @@ function adminView() {
     geometryLocked: _realVillages() > 0, stats: stats(), recent, audit,
     // #162 : état EFFECTIF en jeu pour un compte inscrit ordinaire (lecture seule) ; un type à porte (#135 : incubateur)
     // ne suit pas le statut du catalogue mais la porte (ex. « Incubateur constructible par tous » dans 🥚 Créatures).
-    catalogEffective: Object.fromEntries(catalog().map(c => [c.id, { gated: _kindGates.has(c.kind), ...(_testKinds.has(c.kind) ? { test: true } : {}), status: _effectiveStatus(c, 0) }])),
+    catalogEffective: Object.fromEntries(catalog().map(c => [c.id, { gated: _kindGates.has(c.kind), ...(_isTestKind(c.kind) ? { test: true } : {}), status: _effectiveStatus(c, 0) }])),
     levelModes: LEVEL_MODES, levelEffects: LEVEL_EFFECTS,
     levelsPilots: settings().levelsPilots.map(id => ({ id, username: db.getUserById(id)?.username ?? `#${id}` })),
     levelTables: [

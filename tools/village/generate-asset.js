@@ -217,6 +217,44 @@ const PROMPTS = {
       'a thin stream of glowing molten orange metal runs down the spout, the casting mould is filled with glowing molten metal, and a warm ' +
       'orange light falls on the stones around the opening. No smoke. Fully transparent background: no ground, no shadow, no text, no border, no frame.',
   },
+  // #182 (demande du propriétaire du 25/12/2026 + politique #154) : atelier d'artisanat niveau 1 (emprise 2×2) et une clé par coffre de la mine.
+  'crafting-1': {
+    kind: 'building', ref: 'incubator-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+      'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same materials and scale logic). ' +
+      'Do NOT copy the incubator: create a different building, a small level-1 locksmith and craft workshop for a cozy village-builder ' +
+      'game, compact, whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same viewing direction as ' +
+      'the reference: perfectly frontal, front side parallel to the bottom edge, left-right symmetric framing, no three-quarter or ' +
+      'isometric rotation. Warm timber walls on a low stone base, a wide golden-ochre wooden shingle roof with one big decorative iron key ' +
+      'mounted on its front gable, an open front (bottom) side under the roof showing a sturdy workbench with a small vice, a hammer, ' +
+      'files and three hanging keys. No forge fire, no anvil, no cauldron, no egg. Centered, the building fills about 90% of the ' +
+      'square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no ' +
+      'icon, no emoji, no border, no frame.',
+  },
+  'key-commun': {
+    kind: 'sprite',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single medieval treasure-chest key seen flat ' +
+      'from the front, standing perfectly upright, bow (handle) at the top, long shaft, bit (teeth) at the bottom right. ' +
+      'A humble simple key of plain grey wrought iron: one plain round ring as bow, thin collar, two square teeth, a small rust-brown leather cord tied to the ring. ' +
+      'Chunky, thick, instantly readable silhouette even at 40 pixels. Centered, the key fills about 90% of the height. Fully transparent ' +
+      'background, no shadow, no text, no letters, no border, no frame.',
+  },
+  'key-rare': {
+    kind: 'sprite', ref: 'key-commun',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single medieval treasure-chest key seen flat ' +
+      'from the front, standing perfectly upright, bow (handle) at the top, long shaft, bit (teeth) at the bottom right. ' +
+      'Same rendering and same framing as the reference image, but a clearly different, finer key: warm polished bronze and iron, a bow shaped like a three-leaf clover with a carved oak wood inlay, two collars, three teeth. No cord. ' +
+      'Chunky, thick, instantly readable silhouette even at 40 pixels. Centered, the key fills about 90% of the height. Fully transparent ' +
+      'background, no shadow, no text, no letters, no border, no frame.',
+  },
+  'key-epique': {
+    kind: 'sprite', ref: 'key-commun',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single medieval treasure-chest key seen flat ' +
+      'from the front, standing perfectly upright, bow (handle) at the top, long shaft, bit (teeth) at the bottom right. ' +
+      'Same rendering and same framing as the reference image, but a clearly different, prestigious key: dark blue steel with bright gold edges, a large crown-shaped bow holding one glowing violet diamond-shaped gem, twisted shaft, four complex teeth. No cord. ' +
+      'Chunky, thick, instantly readable silhouette even at 40 pixels. Centered, the key fills about 90% of the height. Fully transparent ' +
+      'background, no shadow, no text, no letters, no border, no frame.',
+  },
 };
 
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
