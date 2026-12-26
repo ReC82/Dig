@@ -17,7 +17,7 @@
 const VillageAssets = (() => {
   'use strict';
 
-  const ASSET_VERSION = '169-alchemy-1';
+  const ASSET_VERSION = '171-crops-1';
   const BASE = 'assets/village/v1/';
   const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
   const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
@@ -40,6 +40,11 @@ const VillageAssets = (() => {
     incubateur_evenement: { 1: { file: 'incubator-event-1', fit: 'bottom' } },   // #168 : type précis (prioritaire sur le kind), emprise 2×2
     alchemy: { 1: { file: 'alchemy-1', fit: 'bottom' } },   // #169 : emprise 2×2
   };
+
+  /** Cultures (#171) : même carré de terre à tous les stades (cadre identique), `sown` commun à toutes les plantes. */
+  const CROPS = ['ble', 'roncier', 'lampiole'];
+  const CROP_FILES = ['crop-sown', ...CROPS.flatMap(p => [`crop-${p}-grow`, `crop-${p}-ripe`])];
+  function cropFile(plant, stage) { return stage === 'sown' ? 'crop-sown' : CROPS.includes(plant) ? `crop-${plant}-${stage}` : null; }
 
   const NATURE = {};
 
@@ -92,7 +97,7 @@ const VillageAssets = (() => {
   /** Taille de texture adaptée à la taille affichée (pixels physiques). */
   function pickSize(sizes, devicePx) { for (let i = sizes.length - 1; i >= 0; i--) if (sizes[i] >= devicePx) return sizes[i]; return sizes[0]; }
 
-  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE,
+  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, CROPS, CROP_FILES, cropFile,
     hash2, terrainAt, terrainUrl, buildingAsset, buildingUrl, image, onReady, pickSize };
 })();
 

@@ -37,6 +37,12 @@ const TERRAIN_COMMON =
   'no grid lines, no text, no watermark. Fills the square edge to edge. Must tile seamlessly on all four sides.';
 
 /** Prompts du lot. `ref` : asset de référence (édition) pour garder palette, échelle et lumière communes. */
+const CROP_END = 'Fully transparent background: no grass, no terrain around the bed, no cast shadow outside the bed, no text, no icon, no ' +
+  'emoji, no border, no frame.';
+const cropPrompt = plants => 'Keep the garden bed of the reference image exactly as it is: same square soil bed, same size, same position in the ' +
+  'frame, same camera, same light, same stylized low-poly rendering. Only add plants growing in its furrows: ' + plants + '. The plants stay ' +
+  'inside the bed and inside the image, evenly spread over the whole bed, left-right balanced. ' + CROP_END;
+
 const PROMPTS = {
   'terrain-grass': {
     kind: 'terrain',
@@ -135,6 +141,23 @@ const PROMPTS = {
       'fills about 90% of the square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on ' +
       'the ground, no smoke, no text, no icon, no emoji, no border, no frame.',
   },
+  // #171 (demande du propriétaire du 25/12/2026 + politique #154) : stades des cultures sur une parcelle. `crop-sown` fixe le
+  // carré de terre commun ; chaque stade le prend comme référence (même cadre, même caméra) : rien ne bouge quand ça pousse.
+  'crop-sown': {
+    kind: 'crop', ref: 'incubator-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+      'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left). Do NOT draw any building: ' +
+      'create one square garden bed for a cozy village-builder game, seen perfectly frontal, front side parallel to the bottom ' +
+      'edge, left-right symmetric. A square patch of dark brown freshly tilled soil with four straight horizontal furrows, ' +
+      'softly rounded irregular earthy edges, a few small seeds visible in the furrows. No plant, no fence, no wooden frame, no stones. ' +
+      'Centered, the bed fills about 92% of the square. ' + CROP_END,
+  },
+  'crop-ble-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young wheat: neat rows of short fresh green wheat shoots, ankle high, soil still clearly visible between the rows') },
+  'crop-ble-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('ripe wheat ready to harvest: four dense rows of tall golden wheat with chunky heavy ears, glowing warm yellow') },
+  'crop-roncier-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young bramble: four small low leafy bramble bushes with curved green and purple stems, no berries at all, soil clearly visible around them') },
+  'crop-roncier-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('ripe bramble ready to harvest: four full rounded leafy bramble bushes covered with many large crimson and dark purple berries') },
+  'crop-lampiole-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young magical cave flower: four small curled turquoise sprouts with two leaves and one closed dark indigo bud each, no light yet, soil clearly visible around them') },
+  'crop-lampiole-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('magical lantern flowers ready to harvest, filling ALL FOUR furrows including the bottom (front) one, no loose seeds left: in every furrow, four tall curved turquoise stems, each with large drooping bell-shaped indigo-violet blossoms glowing with warm golden light inside like tiny miner lamps') },
 };
 
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }

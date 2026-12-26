@@ -1,0 +1,76 @@
+/**
+ * crops-admin.js — Carte « 🌱 Cultures » de la rubrique 🏡 Mon village (#171) : durées, eau, récoltes, accélération de
+ * recette et kit de test. Utilise api(), adMessage(), mbCell().
+ */
+'use strict';
+
+const _crpZone = typeof admZone === 'function' ? admZone(document.getElementById('crp-card')) : null;   // saisie protégée (#61)
+const _CRP_FIELDS = [['minutes', 'minutes'], ['water', 'seaux'], ['min', 'récolte min'], ['max', 'récolte max']];
+const _CRP_STATES = { sown: 'semée (à arroser)', growing: 'en pousse', thirsty: 'en pause (eau)', ripe: 'mûre', harvest: 'récoltée', uproot: 'déterrée' };
+
+async function cropsAdminLoad() {
+  if (!document.getElementById('crp-rows')) return;
+  const r = await api('GET', '/api/admin/crops');
+  if (!r.ok) { adMessage('crp-msg', r.data?.error || 'Erreur de chargement.', false); return; }
+  renderCropsAdmin(r.data, !(_crpZone && admZoneDirty(_crpZone)));
+}
+
+function renderCropsAdmin(d, form = true) {
+  document.getElementById('crp-status').textContent = `Drapeau « crops » : ${String(d.feature).toUpperCase()} — recette seulement, aucun stock réel.`;
+  if (form) {
+    document.getElementById('crp-speed').value = String(d.settings.speed);
+    const tb = document.getElementById('crp-rows');
+    tb.textContent = '';
+    for (const p of d.plants) {
+      const s = d.settings.plants[p.id], tr = document.createElement('tr');
+      tr.dataset.plant = p.id;
+      mbCell(tr, p.name);
+      const input = (k, label, type = 'number') => {
+        const i = document.createElement('input'); i.type = type; i.dataset.k = k; i.setAttribute('aria-label', `${p.name} : ${label}`);
+        if (type === 'number') { [i.min, i.max] = d.limits[k].map(String); i.style.width = '5.5em'; i.value = String(s[k]); } else i.checked = s[k];
+        const td = document.createElement('td'); td.appendChild(i); tr.appendChild(td);
+      };
+      for (const [k, label] of _CRP_FIELDS) input(k, label);
+      input('enabled', 'ouverte', 'checkbox');
+      tb.appendChild(tr);
+    }
+    if (_crpZone) admZoneClean(_crpZone);
+  }
+  const box = document.getElementById('crp-accounts');
+  box.textContent = d.accounts.length ? '' : 'Aucun compte listé (🧪 Avant-premières → crops).';
+  for (const a of d.accounts) {
+    const p = document.createElement('p');
+    p.textContent = `${a.username} : ${Object.entries(a.stock).map(([k, n]) => `${k} ×${n}`).join(', ') || 'stock vide'} `;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-secondary'; b.textContent = '🎁 Donner un kit de recette';
+    b.title = Object.entries(d.kit).map(([k, n]) => `${k} ×${n}`).join(', ');
+    b.disabled = !a.open;
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      const r = await api('POST', '/api/admin/crops/kit', { userId: a.id });
+      adMessage('crp-msg', r.ok ? `Kit donné à ${a.username} (stock de test).` : r.data?.error || 'Erreur.', r.ok);
+      if (r.ok) renderCropsAdmin(r.data, false); else b.disabled = false;
+    });
+    p.appendChild(b); box.appendChild(p);
+  }
+  const rec = document.getElementById('crp-recent');
+  rec.textContent = '';
+  for (const c of d.recent) {
+    const tr = document.createElement('tr');
+    for (const v of [c.plantedAt.slice(0, 16).replace('T', ' '), c.username, c.plant, `${c.px},${c.py}`, c.water, _CRP_STATES[c.state] ?? c.state, c.qty == null ? '' : `+${c.qty}`]) mbCell(tr, v);
+    rec.appendChild(tr);
+  }
+}
+
+document.getElementById('crp-save')?.addEventListener('click', async () => {
+  const plants = {};
+  for (const tr of document.querySelectorAll('#crp-rows tr')) {
+    const x = {};
+    for (const i of tr.querySelectorAll('input')) x[i.dataset.k] = i.type === 'checkbox' ? i.checked : Number(i.value);
+    plants[tr.dataset.plant] = x;
+  }
+  const r = await api('PUT', '/api/admin/crops', { speed: Number(document.getElementById('crp-speed').value), plants });
+  if (!r.ok) { adMessage('crp-msg', r.data?.error || 'Erreur.', false); return; }
+  adMessage('crp-msg', r.data.changed ? 'Réglages enregistrés.' : 'Aucun changement.', true);
+  renderCropsAdmin(r.data);
+});

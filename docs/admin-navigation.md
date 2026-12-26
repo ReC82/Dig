@@ -73,6 +73,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
     - Terrain & réglages (`#village/settings`)
     - Bâtiments (`#village/catalog`)
     - Niveaux & forge (`#village/levels`)
+    - 🌱 Cultures (`#village/crops`)
     - ⚗️ Alchimie (`#village/alchemy`)
     - Journaux (`#village/logs`)
   - 🥚 Diglings (créatures) (`#creatures`) — #135/#153/#157/#158 (rubrique propre depuis #162) : 🧪 Tests admin en premier (🟨 recette réelle de l'incubation et de l'exploration du compte du propriétaire, 🟦 bac à sable synthétique, clairement séparés), incubation, drop réel et éditions (GO + note), espèces (JSON contrôlé) et visuels, incubateur constructible + œuf de parrainage, journaux

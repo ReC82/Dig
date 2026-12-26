@@ -1152,6 +1152,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #171 (ticket du propriétaire du 25/12) : cultures du village en recette du propriétaire ; ouverture publique après
+    // validation de la boucle graines-eau-cultures. L'entrée du changelog (replacesSoon « cultures-village ») l'archivera alors.
+    id: 'issue171-soon-cultures-village-2026-12-26', soonKey: 'cultures-village',
+    item: {
+      category: SOON, icon: '🌾', sortOrder: 23,
+      titles: { fr: 'Des cultures dans ton village', en: 'Crops in your village', nl: 'Gewassen in je dorp', es: 'Cultivos en tu aldea' },
+      summaries: { fr: 'Plante des graines rares sur tes parcelles libres, puis récolte quand c\'est mûr.',
+        en: 'Plant rare seeds on your free plots, then harvest when they are ripe.',
+        nl: 'Plant zeldzame zaden op je vrije percelen en oogst zodra ze rijp zijn.',
+        es: 'Planta semillas raras en tus parcelas libres y cosecha cuando estén maduras.' },
+      bodies: {
+        fr: 'Tes cultures pousseront même quand tu n\'es pas là, et une récolte mûre t\'attendra sans jamais se perdre.',
+        en: 'Your crops will grow even while you are away, and a ripe harvest will wait for you without ever being lost.',
+        nl: 'Je gewassen groeien ook als je er niet bent, en een rijpe oogst blijft op je wachten zonder ooit verloren te gaan.',
+        es: 'Tus cultivos crecerán aunque no estés, y una cosecha madura te esperará sin perderse nunca.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
@@ -1230,6 +1249,7 @@ const SOON_IMAGE_DECISIONS = [
   { id: 'issue121-soon-image-village-2026-12-19', soonKey: 'village-evolutions', image: '/assets/village/v1/house-1-256.webp' },
   { id: 'issue180-soon-image-forge-niveaux-2026-12-26', soonKey: 'forge-niveaux', image: '/assets/village/v1/forge-1-256.webp' },
   { id: 'issue170-soon-image-expeditions-naturelles-2026-12-26', soonKey: 'expeditions-naturelles', image: '/assets/creatures/zones/v1/rives_lac-320.webp' },
+  { id: 'issue171-soon-image-cultures-village-2026-12-26', soonKey: 'cultures-village', image: '/assets/village/v1/crop-ble-ripe-256.webp' },
   // #158 : vignette de l'annonce Bientôt de l'exploration (illustration de la zone « lisière », générée pour le ticket)
   { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];

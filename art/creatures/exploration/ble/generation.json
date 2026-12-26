@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T04:17:19.115Z",
+  "material": "ble",
+  "candidate": "ble-20261226-041650-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A small tied sheaf of ripe golden wheat, premium stylized 3D low-poly game resource icon. Five or six thick wheat ears with chunky faceted grains on golden stalks, tied in the middle by a thin straw string. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: rich golden yellow ears, warm straw stalks, a touch of brown string. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "038d75e372a7ab5fe75b8a192b3cbbcf220d9da270a4268716030e6f1812e372",
+  "usage": {
+    "input_tokens": 1291,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 267
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3047
+  },
+  "cost_usd": 0.0818,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 28849,
+  "raw_sha256": "e7cb6d9c2ebb69615467821c57708653ee38910053b836d6c64b1364f9d92089",
+  "prompt": "A small tied sheaf of ripe golden wheat, premium stylized 3D low-poly game resource icon. Five or six thick wheat ears with chunky faceted grains on golden stalks, tied in the middle by a thin straw string. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: rich golden yellow ears, warm straw stalks, a touch of brown string. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "ble-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6740741729736328,
+        "partialRatio": 0.3259258270263672,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 150,
+          "top": 43,
+          "right": 900,
+          "bottom": 958,
+          "width": 751,
+          "height": 916
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1884765625,
+      "top": 0.1201171875,
+      "right": 0.1884765625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        186,
+        135,
+        49
+      ],
+      "highlightRatio": 0.544,
+      "contrast": {
+        "bloc pierre (#4b5563)": 2.37,
+        "bloc pierre (#374151)": 3.23,
+        "page (#111827)": 5.55
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 768145,
+        "sha256": "04d00517e02932d2087e429d6b771dc2c5b63a555f406aa2c772bcfda7318fb1"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 14538,
+        "sha256": "5f27fa4ea81d21d2c0a2ea20e3f781a301dec98d042539e20de3a9ec37bb887c"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5804,
+        "sha256": "f7cb7db94ff98adae931ed87e15f602425e78fc2882180a6b6126426560d016d"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

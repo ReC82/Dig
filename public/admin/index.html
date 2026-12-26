@@ -4003,6 +4003,19 @@
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="vil-audit"></tbody></table></div></details>
       </div>
     </div>
+    <div class="overview-card" id="crp-card" data-sub="crops">
+      <!-- #171 : cultures du village — recette seulement -->
+      <h4 style="margin-top:10px">🌱 Cultures — recette isolée</h4>
+      <p id="crp-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Graines, eau et récoltes sont des données de TEST (bac à sable <code>crops</code>), jamais l'inventaire réel. Durées en minutes réelles, divisées par l'accélération de recette. Un seau couvre une part égale de la pousse ; 0 = pas besoin d'eau. Un réglage ne change pas une culture déjà plantée. Arrêt : drapeau <code>crops</code> sur OFF (cultures et stock conservés). Tout effacer : réinitialiser le bac à sable <code>crops</code>. Ouverture publique impossible depuis le panel.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Plante</th><th>Pousse (min)</th><th>Seaux</th><th>Récolte min</th><th>max</th><th>Ouverte</th></tr></thead><tbody id="crp-rows"></tbody></table></div>
+      <label>Accélération de recette (×)<br><input type="number" id="crp-speed" min="1" max="3600" style="width:6em"></label>
+      <button type="button" class="btn btn-primary" id="crp-save">Enregistrer les cultures</button>
+      <p id="crp-msg" class="hidden"></p>
+      <h4>Comptes en recette</h4>
+      <div id="crp-accounts"></div>
+      <details class="mb-fold"><summary>Dernières cultures</summary><div style="overflow-x:auto"><table><thead><tr><th>Plantée (UTC)</th><th>Joueur</th><th>Plante</th><th>Parcelle</th><th>Eau</th><th>État</th><th>Récolte</th></tr></thead><tbody id="crp-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="alc-card" data-sub="alchemy">
       <!-- #169 : atelier d'alchimie — recettes des catalyseurs d'éclosion -->
       <h4 style="margin-top:10px">⚗️ Atelier d'alchimie — catalyseurs d'éclosion</h4>
@@ -4873,6 +4886,7 @@
 <script src="rage-admin.js"></script>
 <script src="village-admin.js"></script>
 <script src="alchemy-admin.js"></script>
+<script src="crops-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>

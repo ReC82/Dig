@@ -598,6 +598,7 @@ const ADM_NAV = [
       { id: 'settings', label: 'Terrain & réglages',  keywords: 'parcelle grille extensions recette terrain chantiers pilotes appui long' },
       { id: 'catalog',  label: 'Bâtiments',           keywords: 'catalogue bâtiment ajouter statut soon active hidden incubateur forge' },
       { id: 'levels',   label: 'Niveaux & forge',     keywords: 'niveaux travaux maison forge branches durée mode pilote' },
+      { id: 'crops',    label: '🌱 Cultures',          keywords: 'culture graine blé roncier lampiole plantation parcelle récolte eau arrosage seau pousse recette' },
       { id: 'alchemy',  label: '⚗️ Alchimie',          keywords: 'atelier alchimie catalyseur éclosion recette gemmes charbon minutes accélérateur incubation' },
       { id: 'logs',     label: 'Journaux',            keywords: 'dernières actions journal réglages matériaux identifiants' },
     ] },
@@ -656,6 +657,7 @@ function loadMonumentsAdmin() { if (typeof monumentsAdminLoad === 'function') mo
 function loadVillageAdmin() {
   if (typeof villageAdminLoad === 'function') villageAdminLoad();
   if (typeof alchemyAdminLoad === 'function') alchemyAdminLoad();
+  if (typeof cropsAdminLoad === 'function') cropsAdminLoad();
 }
 /** Œufs fossilisés et créatures (#135, #157, #158) : creatures-admin.js. */
 function loadCreaturesAdmin() { if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad(); }

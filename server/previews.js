@@ -161,6 +161,17 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village : bâtiment Atelier d\'alchimie, fabrication de catalyseurs (−10 / −30 / −60 min d\'incubation) et utilisation sur un œuf au chaud et soigné. Exige aussi le village. Recettes 🏡 Mon village → ⚗️ Alchimie. OFF : fabrication et utilisation suspendues, stocks conservés. Privé/pilote : RÉEL pour les comptes listés.',
   },
+  // #171 : cultures du village (demande du propriétaire du 25/12/2026) — RECETTE isolée seulement. `publicLocked` : le stock réel
+  // n'existe pas encore, l'ouverture publique demande la validation de la boucle graines-eau-cultures PUIS une livraison.
+  crops: {
+    label: 'Cultures du village (graines, eau, récolte)',
+    ticket: 171,
+    items: 'list',
+    itemIds: () => require('./crops').ITEM_IDS,
+    ownEntry: true,
+    publicLocked: 'Cultures (#171) : recette seulement. L\'ouverture publique demande la validation de la boucle graines-eau-cultures, puis une livraison.',
+    description: 'Mon village : planter une graine sur une parcelle sans bâtiment, arroser, récolter. Graines, eau et récoltes de TEST (stock ci-dessous), jamais l\'inventaire réel. Réglages 🏡 Mon village → 🌱 Cultures. OFF : cultures et stock conservés, parcelles constructibles.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,
@@ -323,6 +334,7 @@ function updateSettings(key, input = {}, { actor = 'admin' } = {}) {
   }
   if (input.privateAccounts !== undefined) next.privateIds = _resolve(input.privateAccounts, 'Accès privé');
   if (input.pilotAccounts !== undefined) next.pilotIds = _resolve(input.pilotAccounts, 'Pilotes');
+  if (next.mode === 'public' && FEATURES[k].publicLocked) throw new PreviewError(409, FEATURES[k].publicLocked, 'public_locked');
   if (next.mode === 'public' && before.mode !== 'public') {
     if (input.go !== 'GO') throw new PreviewError(400, 'Ouverture à tous : tape « GO » (décision écrite du propriétaire).', 'go_required');
     if (note.length < 3) throw new PreviewError(400, 'Ouverture à tous : note obligatoire (référence de la décision du propriétaire).', 'note_required');
@@ -362,6 +374,7 @@ function _checkItem(k, item) {
   if (FEATURES[k].items === 'none') throw new PreviewError(400, 'Cette avant-première n\'a pas de stock de test.', 'no_items');
   if (!ITEM_RE.test(it)) throw new PreviewError(400, 'Article invalide (lettres minuscules, chiffres, _ . : -).', 'bad_item');
   if (FEATURES[k].items === 'block' && !_blockTypes().has(it)) throw new PreviewError(400, `Article inconnu du catalogue de blocs : « ${it} ».`, 'unknown_item');
+  if (FEATURES[k].itemIds && !FEATURES[k].itemIds().includes(it)) throw new PreviewError(400, `Article inconnu de cette avant-première : « ${it} ».`, 'unknown_item');
   return it;
 }
 function _uid(userId, { allowShared = false } = {}) {

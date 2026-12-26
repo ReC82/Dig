@@ -509,6 +509,8 @@ function claim(userId, body = {}) {
       if (!test) monuments.adjustStock('real', userId, item, qty, { kind: 'exploration', ref: `explore:${e.uuid}` });
       conn().prepare('INSERT INTO creature_explore_loot (user_id, exploration_id, item, qty, test, credited) VALUES (?, ?, ?, ?, ?, ?)').run(userId, e.id, item, qty, test ? 1 : 0, test ? 0 : 1);
     }
+    // #171 : les graines de recette alimentent aussi le stock de TEST des cultures (compte en recette seulement)
+    if (test) try { require('./crops').onTestLoot(userId, loot, e.uuid); } catch (err) { console.warn(`[crops] graines de recette non reportées : ${err.message}`); }
     return { payload: { exploration: e.uuid, zone: e.zone_id, loot, test }, result: { exploration: e.uuid, zone: e.zone_id, loot, test, credited: !test } };
   });
 }

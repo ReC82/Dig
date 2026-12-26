@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T04:18:27.422Z",
+  "material": "lampiole",
+  "candidate": "lampiole-20261226-041757-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One cut magical lantern flower that glows like a miner's lamp, premium stylized 3D low-poly game resource icon. A single thick curved turquoise stem with two small leaves, bearing one large drooping bell-shaped blossom like a tiny lantern, with a warm glowing golden heart inside; clearly a flower. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: indigo and violet petals, warm golden glow, turquoise stem and leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "b7a40d3efddb2e6345777dca7b270dc1e20bf085d9492eb914e8658cf560e1c0",
+  "usage": {
+    "input_tokens": 1304,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 280
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3060
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30204,
+  "raw_sha256": "11d7c8d290a8b84a8d5fbc412f46f965b4243298d64cbc6618ecb9d22ae21abf",
+  "prompt": "One cut magical lantern flower that glows like a miner's lamp, premium stylized 3D low-poly game resource icon. A single thick curved turquoise stem with two small leaves, bearing one large drooping bell-shaped blossom like a tiny lantern, with a warm glowing golden heart inside; clearly a flower. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: indigo and violet petals, warm golden glow, turquoise stem and leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "lampiole-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6394233703613281,
+        "partialRatio": 0.3605766296386719,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 96,
+          "top": 76,
+          "right": 967,
+          "bottom": 960,
+          "width": 872,
+          "height": 885
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1259765625,
+      "top": 0.1201171875,
+      "right": 0.125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        109,
+        109,
+        115
+      ],
+      "highlightRatio": 0.3,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.48,
+        "bloc pierre (#374151)": 2.02,
+        "page (#111827)": 3.47
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 939621,
+        "sha256": "c4e5998bf9ba8eb0919f5c6f45a6c0dd087c079a8b9de1c5fd935b0338020955"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 16424,
+        "sha256": "9a0f02dd13f07254fe2cd7b057b1fff83ecbed2ad51346c3722d5576e6214d5d"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 6454,
+        "sha256": "a3f6398d6be47e3a0bd8cdff829e5473a118022e888f25a51fdbc4ab4f06ffd2"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}
