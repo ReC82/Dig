@@ -2,23 +2,25 @@
 /**
  * crops.js — Cultures du village : graines, plantation sur parcelle, eau, récolte (#171, demande du propriétaire du 25/12/2026).
  *
- * RECETTE SEULEMENT (drapeau `crops` de #131, jamais « public » tant que la boucle graines-eau-cultures n'est pas validée) :
+ * PORTÉE (drapeau `crops` de #131, `scopeOf`) : `real` pour tous depuis l'ouverture conjointe #170/#171/#172 (GO du 26/12/2026, `applyOpening`) ;
+ * `sandbox` en privé/pilote. Chaque culture et chaque seau portent leur portée : réinitialiser la recette n'efface jamais une vraie culture.
  *   - TERRAIN : une culture occupe une PARCELLE entière possédée et sans aucun bâtiment (même à cheval). Un seul cycle actif par
  *     parcelle (index unique en base). Les cases de la parcelle comptent comme occupées pour construire ou déplacer un
  *     bâtiment. Récoltée ou déterrée, la parcelle redevient libre. Aucun terrain agricole à acheter, aucun bâtiment touché.
- *   - STOCK : graines, eau et récoltes vivent dans le bac à sable `preview_sandbox_stock` (#131) du compte de recette — jamais
- *     dans l'inventaire réel, sans vente, échange, consommation, XP ni classement. Identifiants du catalogue commun
+ *   - STOCK : graines, eau et récoltes dans l'inventaire réel (monuments.js), ou dans `preview_sandbox_stock` (#131) en recette ; jamais de
+ *     passage de l'un à l'autre. Sans vente, échange, consommation, XP ni classement. Identifiants du catalogue commun
  *     (creatureForage.js, contrat #170/#188) : graine = { plantId, harvest, zoneId }.
  *   - POUSSE : temps serveur, hors ligne compris. Durée, besoin en eau et rendement sont FIGÉS à la plantation (un réglage du
- *     panel ne change pas une culture en cours). `speed` accélère la recette (×60 : 4 h → 4 min).
+ *     panel ne change pas une culture en cours). `speed` accélère la recette seulement (×60 : 4 h → 4 min).
  *   - EAU (contrat #172) : `water()` débite un `seau_eau` ; chaque seau couvre 1/besoin de la pousse. Sans eau, la pousse se met
- *     en PAUSE, jamais de perte. L'eau vient du puits (well.js, #172), plus du kit de recette.
+ *     en PAUSE, jamais de perte. L'eau vient du puits (well.js, #172). Graines : expéditions des Diglings (#170).
  *   - RÉCOLTE volontaire, une seule fois par cycle, sans limite de temps. DÉTERRER avant maturité rend la graine et l'eau versée.
  * Chaque action passe par village.operate : transaction, clé de requête, main de jeu, révision (deux appareils), journal.
  * OFF (urgence) : écran et actions fermés, cultures et stocks conservés, parcelles constructibles.
  */
 const db       = require('./db');
 const previews = require('./previews');
+const monuments = require('./monuments');
 const village  = require('./village');
 const forage   = require('./creatureForage');
 const Grid     = require('../public/js/villageGrid');
@@ -41,7 +43,7 @@ const WATER_ITEM = { id: WATER, icon: '🪣', image: '/assets/creatures/resource
 const SEEDS = forage.RESOURCES.filter(r => r.seed).map(r => r.id);
 const ITEM_IDS = [...new Set([...SEEDS, ...forage.RESOURCES.filter(r => r.seed).map(r => r.seed.harvest), WATER])];
 
-/** Barème de RECETTE proposé (réglable dans le panel, rien d'arbitré) : minutes réelles, seaux, récolte min-max. */
+/** Barème proposé, commun au réel et à la recette (réversible, réglable dans le panel) : minutes réelles, seaux, récolte min-max. */
 const DEFAULTS = {
   speed: 60,
   plants: {
@@ -87,7 +89,11 @@ function init() {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_village_crops_active ON village_crops (scope, user_id, px, py) WHERE ended_ms IS NULL;
     CREATE INDEX IF NOT EXISTS idx_village_crops_user ON village_crops (user_id, id);
   `);
-  village.registerOccupancy((scope, userId, st) => (open(userId) ? active(scope, userId).map(r => Grid.parcelRect(r, st.parcelSize)) : []));
+  village.registerOccupancy((villageScope, userId, st) => {
+    const scope = scopeOf(userId, villageScope);
+    return scope ? active(scope, userId).map(r => Grid.parcelRect(r, st.parcelSize)) : [];
+  });
+  monuments.registerResourceSource('crops', _circulating);
   // Réinitialiser le bac à sable « crops » efface aussi ses cultures (données de recette), jamais un bâtiment ni une parcelle
   previews.registerSandboxHook(KEY, {
     count: uid => _parts.reduce((n, p) => n + p.count(uid), _sandbox(uid, 'SELECT COUNT(*) n FROM')),
@@ -100,15 +106,37 @@ const _parts = [];
 function registerSandboxPart(p) { _parts.length = 0; _parts.push(p); }
 function _sandbox(uid, verb) {
   const all = uid === previews.SHARED;
-  const st = conn().prepare(`${verb} village_crops${all ? '' : ' WHERE user_id = ?'}`);
+  const st = conn().prepare(`${verb} village_crops WHERE scope = 'sandbox'${all ? '' : ' AND user_id = ?'}`);   // jamais une vraie culture
   const args = all ? [] : [uid];
   return verb.startsWith('SELECT') ? st.get(...args).n : st.run(...args).changes;
 }
 
 // ── Accès et réglages ────────────────────────────────────────────────────────────
 
-/** Ouvert seulement en recette : un éventuel mode public n'ouvre rien (aucun stock réel n'existe). */
-function open(userId) { try { const a = previews.access(KEY, userId); return a.allowed && a.sandbox; } catch (_) { return false; } }
+const isPublic = () => { try { return previews.settings(KEY).mode === 'public'; } catch (_) { return false; } };
+/** null = fermé ; 'real' seulement si les cultures ET le village sont réels pour ce compte. */
+function scopeOf(userId, villageScope) {
+  let a;
+  try { a = previews.access(KEY, userId); } catch (_) { return null; }
+  if (!a.allowed) return null;
+  if (a.sandbox) return 'sandbox';
+  return villageScope === 'real' ? 'real' : null;
+}
+function open(userId) { const v = village.access(userId); return !!v && scopeOf(userId, v.scope) != null; }
+const _testing = userId => { try { const a = previews.access(KEY, userId); return a.allowed && a.sandbox; } catch (_) { return false; } };
+/** Portée des cultures dans une opération du village ; fermée entre-temps → refus sans effet. */
+function scopeIn(userId, villageScope) {
+  const s = scopeOf(userId, villageScope);
+  if (!s) throw new VillageError(404, 'Fonctionnalité indisponible.', 'crops_off');
+  return s;
+}
+/** Seau d'eau au catalogue commun : dès l'ouverture publique, puis tant qu'un joueur en possède (un OFF ne masque rien). */
+function _circulating() {
+  const w = { ...WATER_ITEM, category: 'natural', rarity: 'commun', color: '#4f7f96' };
+  return isPublic() || conn().prepare('SELECT 1 FROM inventory_stock WHERE item = ? LIMIT 1').get(WATER) ? [w] : [];
+}
+/** Durée effective : l'accélération ne vaut que pour la recette. */
+const durationOf = (minutes, scope, s = settings()) => Math.max(1000, Math.round(minutes * 60_000 / (scope === 'sandbox' ? s.speed : 1)));
 function _must(userId) { if (!open(userId)) throw new VillageError(404, 'Fonctionnalité indisponible.', 'crops_off'); }
 
 function settings() {
@@ -168,25 +196,27 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   return { changed: Object.keys(changes).length > 0, changes };
 }
 
-// ── Stock de recette ─────────────────────────────────────────────────────────────
+// ── Stock (réel ou recette) ──────────────────────────────────────────────────────
 
-const stockOf = userId => Object.fromEntries(previews.stock(KEY, userId).map(r => [r.item, r.qty]));
-function _debit(userId, item, req, kind, code, message) {
-  if (!((stockOf(userId)[item] ?? 0) > 0)) throw new VillageError(409, message, code);
-  previews.adjustStock(KEY, userId, item, -1, { kind, idem: `${kind}:${req}` });
+const stockOf = (scope, userId) => monuments.stockOf(scope, userId, KEY);
+/** Unique mouvement de stock, dans la transaction de l'appelant ; `ref` = requête, culture ou seau concerné. */
+const move = (scope, userId, item, delta, kind, ref) => monuments.adjustStock(scope, userId, item, delta, { kind, ref: String(ref), key: KEY });
+function _debit(scope, userId, item, req, kind, code, message) {
+  if (!((stockOf(scope, userId)[item] ?? 0) > 0)) throw new VillageError(409, message, code);
+  move(scope, userId, item, -1, kind, req);
 }
 
 /** Kit de recette (admin) : graines de TEST pour un compte listé ; aucun stock réel. */
 function giveKit(userId, { actor = 'admin' } = {}) {
   const uid = Number(userId);
-  if (!open(uid)) throw new VillageError(400, 'Ce compte n\'est pas dans la recette des cultures (🧪 Avant-premières → crops).', 'not_listed');
+  if (!_testing(uid)) throw new VillageError(400, 'Ce compte n\'est pas dans la recette des cultures (🧪 Avant-premières → crops).', 'not_listed');
   db.runTransaction(() => { for (const [item, qty] of Object.entries(KIT)) previews.inject(KEY, uid, item, qty, { actor, note: 'kit de recette #171' }); });
   return { userId: uid, kit: KIT };
 }
 
 /** Graines trouvées par la créature de RECETTE (#170) : ajoutées une fois au stock de test du même compte, s'il est en recette. */
 function onTestLoot(userId, loot, ref) {
-  if (!open(userId)) return 0;
+  if (!_testing(userId)) return 0;
   let n = 0;
   for (const [item, qty] of Object.entries(loot ?? {})) {
     if (!SEEDS.includes(item) || !(qty > 0)) continue;
@@ -200,6 +230,7 @@ function onTestLoot(userId, loot, ref) {
 const active = (scope, userId) => conn().prepare('SELECT * FROM village_crops WHERE scope = ? AND user_id = ? AND ended_ms IS NULL ORDER BY id').all(scope, userId);
 const _pub = r => ({ id: r.id, px: r.px, py: r.py, plant: r.plant, seed: r.seed, harvest: r.harvest, durationMs: r.duration_ms, waterNeeded: r.water_needed,
   waterGiven: r.water_given, grownMs: r.grown_ms, sinceMs: r.since_ms, plantedMs: r.planted_ms });
+const _t = scope => (scope === 'sandbox' ? { test: true } : {});
 const _rand = n => require('crypto').randomInt(n);
 
 function _parcel(body) {
@@ -219,7 +250,8 @@ function plant(userId, body = {}, opts = {}) {
   const p = BY_ID.get(String(body.plant ?? ''));
   if (!p) throw new VillageError(400, 'Plante inconnue.', 'bad_plant');
   const at = _parcel(body);
-  return village.operate(userId, 'crop_plant', body, opts, ({ scope, req, state, st, now }) => {
+  return village.operate(userId, 'crop_plant', body, opts, ({ scope: vs, req, state, st, now }) => {
+    const scope = scopeIn(userId, vs);
     if (!state.parcels.some(x => x.px === at.px && x.py === at.py)) throw new VillageError(409, 'Cette parcelle ne t\'appartient pas.', 'not_owned');
     if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
     if (!Grid.parcelFree(st, state.buildings, at)) throw new VillageError(409, 'Un bâtiment occupe cette parcelle.', 'parcel_built');
@@ -227,13 +259,13 @@ function plant(userId, body = {}, opts = {}) {
     const s = settings(), c = s.plants[p.id];
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'Les cultures viennent d\'être réglées : vérifie avant de planter.', 'crop_changed');
     if (!c.enabled) throw new VillageError(409, 'Cette plante est en pause.', 'crop_paused');
-    _debit(userId, p.seed, req, 'plant', 'no_seed', 'Tu n\'as pas cette graine.');
+    _debit(scope, userId, p.seed, req, 'crop_plant', 'no_seed', 'Tu n\'as pas cette graine.');
     const harvest = forage.resource(p.seed).seed.harvest;
-    const duration = Math.max(1000, Math.round(c.minutes * 60_000 / s.speed));
+    const duration = durationOf(c.minutes, scope, s);
     const qty = c.min + _rand(c.max - c.min + 1);   // figé à la plantation : identique sur tous les appareils
     const id = Number(conn().prepare(`INSERT INTO village_crops (scope, user_id, px, py, plant, seed, harvest, yield_qty, duration_ms, water_needed, since_ms, planted_ms)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, at.px, at.py, p.id, p.seed, harvest, qty, duration, c.water, now, now).lastInsertRowid);
-    return { payload: { ...at, plant: p.id, test: true }, result: { cropId: id, ...at, plant: p.id } };
+    return { payload: { ...at, plant: p.id, ..._t(scope) }, result: { cropId: id, ...at, plant: p.id } };
   });
 }
 
@@ -243,13 +275,14 @@ function plant(userId, body = {}, opts = {}) {
  */
 function water(userId, body = {}, opts = {}) {
   _must(userId);
-  return village.operate(userId, 'crop_water', body, opts, ({ scope, req, now }) => {
+  return village.operate(userId, 'crop_water', body, opts, ({ scope: vs, req, now }) => {
+    const scope = scopeIn(userId, vs);
     const r = _target(scope, userId, body);
     const s = Grid.cropState(_pub(r), now);
     if (r.water_given >= r.water_needed) throw new VillageError(409, 'Cette culture a assez d\'eau.', 'crop_full');
-    _debit(userId, WATER, req, 'water', 'no_water', 'Il te faut un seau d\'eau.');
+    _debit(scope, userId, WATER, req, 'crop_water', 'no_water', 'Il te faut un seau d\'eau.');
     conn().prepare('UPDATE village_crops SET water_given = water_given + 1, grown_ms = ?, since_ms = ? WHERE id = ? AND ended_ms IS NULL').run(s.grownMs, now, r.id);
-    return { payload: { cropId: r.id, plant: r.plant, test: true }, result: { cropId: r.id, waterGiven: r.water_given + 1 } };
+    return { payload: { cropId: r.id, plant: r.plant, ..._t(scope) }, result: { cropId: r.id, waterGiven: r.water_given + 1 } };
   });
 }
 
@@ -260,39 +293,59 @@ function _end(r, how, now) {
 
 function harvest(userId, body = {}, opts = {}) {
   _must(userId);
-  return village.operate(userId, 'crop_harvest', body, opts, ({ scope, now }) => {
+  return village.operate(userId, 'crop_harvest', body, opts, ({ scope: vs, now }) => {
+    const scope = scopeIn(userId, vs);
     const r = _target(scope, userId, body);
     if (Grid.cropState(_pub(r), now).state !== 'ripe') throw new VillageError(409, 'Ce n\'est pas encore mûr.', 'not_ripe');
     _end(r, 'harvest', now);
-    previews.adjustStock(KEY, userId, r.harvest, r.yield_qty, { kind: 'harvest', idem: `harvest:${r.id}` });
-    return { payload: { cropId: r.id, plant: r.plant, item: r.harvest, qty: r.yield_qty, test: true }, result: { cropId: r.id, item: r.harvest, qty: r.yield_qty } };
+    move(scope, userId, r.harvest, r.yield_qty, 'crop_harvest', `crop:${r.id}`);
+    return { payload: { cropId: r.id, plant: r.plant, item: r.harvest, qty: r.yield_qty, ..._t(scope) }, result: { cropId: r.id, item: r.harvest, qty: r.yield_qty } };
   });
 }
 
 /** Déterre une culture pas encore mûre : graine et eau versée rendues, seul le temps est perdu. */
 function uproot(userId, body = {}, opts = {}) {
   _must(userId);
-  return village.operate(userId, 'crop_uproot', body, opts, ({ scope, now }) => {
+  return village.operate(userId, 'crop_uproot', body, opts, ({ scope: vs, now }) => {
+    const scope = scopeIn(userId, vs);
     const r = _target(scope, userId, body);
     if (Grid.cropState(_pub(r), now).state === 'ripe') throw new VillageError(409, 'C\'est mûr : récolte plutôt !', 'crop_ripe');
     _end(r, 'uproot', now);
-    previews.adjustStock(KEY, userId, r.seed, 1, { kind: 'uproot', idem: `uproot:${r.id}` });
-    if (r.water_given > 0) previews.adjustStock(KEY, userId, WATER, r.water_given, { kind: 'uproot', idem: `uproot-water:${r.id}` });
-    return { payload: { cropId: r.id, plant: r.plant, test: true }, result: { cropId: r.id, seed: r.seed, water: r.water_given } };
+    move(scope, userId, r.seed, 1, 'crop_uproot', `crop:${r.id}`);
+    if (r.water_given > 0) move(scope, userId, WATER, r.water_given, 'crop_uproot_water', `crop:${r.id}`);
+    return { payload: { cropId: r.id, plant: r.plant, ..._t(scope) }, result: { cropId: r.id, seed: r.seed, water: r.water_given } };
   });
 }
 
 // ── Vues ─────────────────────────────────────────────────────────────────────────
 
-/** Bloc `crops` de la vue du village ; null = recette fermée pour ce compte (aucun indice). */
-function villageView(userId, scope) {
-  if (!open(userId)) return null;
+/** Lieux d'expédition qui rapportent vraiment chaque graine (barème public #170) : { graine: [noms localisés] } ; vide si les butins sont en pause. */
+function seedSources() {
+  const out = {};
+  try {
+    const x = require('./creatureExplore').settings(), f = x.forage.public;
+    if (!x.normal.enabled || !f.enabled || !(f.seedChancePct > 0)) return out;
+    const zones = new Map([...forage.TEST_ZONES, ...x.zones].map(z => [z.id, z]));
+    for (const [id, list] of Object.entries(f.tables)) {
+      const z = zones.get(id);
+      if (z?.status === 'active') for (const e of list) if (SEEDS.includes(e.item)) (out[e.item] ??= []).push(z.names);
+    }
+  } catch (_) { /* exploration non chargée : aucune source affichée */ }
+  return out;
+}
+
+/** Bloc `crops` de la vue du village ; null = fermé pour ce compte (aucun indice). */
+function villageView(userId, villageScope) {
+  const scope = scopeOf(userId, villageScope);
+  if (!scope) return null;
   const s = settings();
   const items = { [WATER]: WATER_ITEM };
   for (const id of ITEM_IDS) { const r = forage.resource(id); if (r) items[id] = { id, icon: r.icon, image: r.image, names: r.names, rarity: r.rarity }; }
-  return { version: s.version, speed: s.speed, water: WATER, stock: stockOf(userId), items,
+  const own = stockOf(scope, userId), sources = scope === 'real' ? seedSources() : {};
+  return { test: scope === 'sandbox', version: s.version, speed: scope === 'sandbox' ? s.speed : 1, water: WATER,
+    stock: Object.fromEntries(ITEM_IDS.filter(id => own[id] > 0).map(id => [id, own[id]])), items,
     plants: PLANTS.map(p => ({ id: p.id, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, names: p.names, ...s.plants[p.id],
-      durationMs: Math.max(1000, Math.round(s.plants[p.id].minutes * 60_000 / s.speed)) })),
+      durationMs: durationOf(s.plants[p.id].minutes, scope, s), sources: sources[p.seed] ?? [] })),
     plots: active(scope, userId).map(_pub), well: require('./well').villageView(userId, scope) };
 }
 
@@ -302,9 +355,9 @@ function adminView() {
   return {
     feature: f.mode, settings: settings(), defaults: DEFAULTS, limits: LIMITS, kit: KIT,
     plants: PLANTS.map(p => ({ id: p.id, name: p.names.fr, seed: p.seed, harvest: forage.resource(p.seed).seed.harvest, rarity: forage.resource(p.seed).rarity, zoneId: forage.resource(p.seed).seed.zoneId })),
-    accounts: [...new Set([...f.privateIds, ...(f.mode === 'pilot' ? f.pilotIds : [])])].map(id => ({ id, username: name(id), open: open(id), stock: stockOf(id) })),
+    accounts: [...new Set([...f.privateIds, ...(f.mode === 'pilot' ? f.pilotIds : [])])].map(id => ({ id, username: name(id), open: _testing(id), stock: stockOf('sandbox', id) })),
     recentWells: require('./well').adminRecent(),
-    recent: conn().prepare('SELECT * FROM village_crops ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, username: name(r.user_id), plant: r.plant, px: r.px, py: r.py,
+    recent: conn().prepare('SELECT * FROM village_crops ORDER BY id DESC LIMIT 30').all().map(r => ({ id: r.id, scope: r.scope, username: name(r.user_id), plant: r.plant, px: r.px, py: r.py,
       plantedAt: new Date(r.planted_ms).toISOString(), water: `${r.water_given}/${r.water_needed}`, state: r.ended ?? Grid.cropState(_pub(r), now).state, qty: r.ended === 'harvest' ? r.yield_qty : null })),
   };
 }
@@ -345,5 +398,64 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   return out;
 }
 
-module.exports = { KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
+/**
+ * GO PUBLIC CONJOINT du propriétaire du 26/12/2026 (#171 pilote, avec #170 et #172) : cultures, puits et butins naturels d'expédition ouverts dans UNE
+ * transaction, une seule fois. Une graine a donc toujours un lieu d'origine ET un usage.
+ */
+const OPENING = { id: 'issue170-171-172-public-opening-2026-12-26',
+  note: 'GO public conjoint du propriétaire du 26/12/2026 (#171 commentaire 8092900080, #170 8092899636, #172 8092900531) : cultures, puits et butins naturels d\'expédition ouverts à tous les inscrits' };
+/** Le bâtiment décoratif « Parcelle cultivable » (#136) annonçait des cultures à venir : texte corrigé, sauf s'il a été réécrit au panel. */
+const CHAMP = {
+  fr: 'Décoration, sans effet de jeu. Pour cultiver, plante tes graines sur une parcelle sans bâtiment.',
+  en: 'Decoration, no gameplay effect. To grow crops, plant your seeds on a plot without buildings.',
+  nl: 'Decoratie, zonder spelfunctie. Wil je telen, plant je zaden dan op een perceel zonder gebouw.',
+  es: 'Decoración, sin efecto en el juego. Para cultivar, planta tus semillas en una parcela sin edificios.',
+};
+/**
+ * Un OFF fait au panel est respecté : rien n'est ouvert. La recette (stock, cultures, seaux et puits de TEST) est copiée dans `village_audit` puis
+ * retirée, jamais convertie : ni graine, ni eau, ni bâtiment non payé ne passent au réel. À appeler après creatureExplore.init().
+ */
+function applyOpening(d = OPENING) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  try {
+    const done = db.runTransaction(() => {
+      if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+      const s = previews.settings(KEY), actor = `décision ${d.id}`;
+      let out = { [KEY]: 'inchangé (off au panel)' };
+      if (s.mode !== 'off' || s.updatedAt == null) {
+        let users = [];
+        if (s.mode !== 'public') {
+          // Avant cette livraison, la recette notait ses cultures et ses seaux avec la portée du village (« real ») : tout est de TEST ici
+          for (const t of ['village_crops', 'village_wells']) c.prepare(`UPDATE ${t} SET scope = 'sandbox' WHERE scope = 'real'`).run();
+          const archive = {
+            stock: c.prepare('SELECT * FROM preview_sandbox_stock WHERE feature_key = ?').all(KEY),
+            crops: c.prepare("SELECT * FROM village_crops WHERE scope = 'sandbox'").all(),
+            wells: c.prepare("SELECT * FROM village_wells WHERE scope = 'sandbox'").all(),
+            buildings: c.prepare("SELECT * FROM village_buildings WHERE type = 'puits' AND state = 'test'").all(),
+          };
+          users = [...new Set(Object.values(archive).flat().map(r => r.user_id))];
+          if (users.length) _audit('sandbox_archive', { id: d.id, ...archive }, actor);
+          for (const uid of users) previews.resetSandbox(KEY, uid, { confirm: KEY, actor });
+          previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor });
+        }
+        const champ = _json(c.prepare("SELECT descriptions FROM village_catalog WHERE id = 'champ'").get()?.descriptions, null);
+        if (champ && /^Les cultures arriveront plus tard/.test(champ.fr ?? '')) village.saveCatalogItem('champ', { descriptions: { ...champ, ...CHAMP } }, { actor });
+        const f = require('./creatureExplore').openPublicForage({ note: d.note, actor });
+        out = { [KEY]: 'public', well: 'public', forage: f.enabled ? 'public' : 'inchangé (off au panel)', sandboxAccounts: users.length };
+      }
+      _audit('owner_decision', { id: d.id, note: d.note, done: out }, actor);
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+        .run(d.id, 'previews_crops', JSON.stringify({ [KEY]: s.mode }), JSON.stringify(out), out.forage ? 'applied' : 'skipped');
+      return out;
+    });
+    if (done) console.log(`[crops] Décision ${d.id} : ${JSON.stringify(done)}`);
+    return done && { id: d.id, done };
+  } catch (err) {
+    console.warn(`[crops] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+    return { id: d.id, error: err.message };
+  }
+}
+
+module.exports = { OPENING, applyOpening, isPublic, scopeOf, scopeIn, durationOf, move, seedSources, KEY, WATER, PLANTS, SEEDS, ITEM_IDS, DEFAULTS, KIT, OWNER_DECISIONS, init, registerSandboxPart, applyOwnerDecisions, open, settings, updateSettings, stockOf, giveKit, onTestLoot,
   plant, water, harvest, uproot, villageView, adminView };

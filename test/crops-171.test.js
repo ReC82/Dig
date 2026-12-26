@@ -31,7 +31,7 @@ const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
 let clock = Date.parse('2026-12-26T10:00:00Z');
 const go = (fn, uid, body = {}, opts) => fn(uid, { requestId: rid(), ...body }, opts);
 const plots = uid => village.playerView(uid).crops.plots;
-const stock = (uid, it) => crops.stockOf(uid)[it] ?? 0;
+const stock = (uid, it) => crops.stockOf('sandbox', uid)[it] ?? 0;
 const put = (uid, it, n) => previews.adjustStock('crops', uid, it, n, { kind: 'test' });
 const real = uid => JSON.stringify([c().prepare('SELECT item, qty FROM inventory_stock WHERE user_id = ? ORDER BY item').all(uid), db.getUserSave(uid)?.data]);
 
@@ -61,7 +61,7 @@ test('décision : recette privée ouverte une seule fois avec un kit de test, ja
   assert.strictEqual(village.playerView(lody).crops, null, 'fermé avant la décision');
   const r = crops.applyOwnerDecisions();
   assert.deepStrictEqual(r[0].done, { crops: 'private', accounts: ['lody'], kit: crops.KIT });
-  assert.deepStrictEqual(crops.stockOf(lody), Object.fromEntries(Object.entries(crops.KIT).sort()));
+  assert.deepStrictEqual(crops.stockOf('sandbox', lody), Object.fromEntries(Object.entries(crops.KIT).sort()));
   put(lody, 'seau_eau', 15);   // #172 : l'eau vient du puits, plus du kit
   previews.updateSettings('crops', { mode: 'off' });
   assert.deepStrictEqual(crops.applyOwnerDecisions(), []);
@@ -69,11 +69,10 @@ test('décision : recette privée ouverte une seule fois avec un kit de test, ja
   previews.updateSettings('crops', { mode: 'private', privateAccounts: ['lody'] });
 });
 
-test('accès : aucun indice ni action hors recette ; ouverture publique refusée', () => {
+test('accès : aucun indice ni action hors recette ; stock limité au catalogue des cultures', () => {
   assert.strictEqual(village.playerView(other).crops, null);
   for (const fn of [crops.plant, crops.water, crops.harvest, crops.uproot]) err(() => go(fn, other, { px: 4, py: 3, plant: 'ble', cropId: 1 }), 'crops_off');
   err(() => crops.giveKit(other), 'not_listed');
-  err(() => previews.updateSettings('crops', { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
   err(() => previews.adjustStock('crops', lody, 'pierre', 1), 'unknown_item');
 });
 
@@ -106,7 +105,7 @@ test('parcelle : possédée, sans bâtiment même à cheval, une seule culture ;
   err(() => go(crops.plant, lody, { px: 4, py: 3, plant: 'roncier' }), 'crop_here');
   assert.strictEqual(stock(lody, 'graine_ble'), n - 1);
   assert.throws(() => c().prepare(`INSERT INTO village_crops (scope, user_id, px, py, plant, seed, harvest, yield_qty, duration_ms, water_needed, since_ms, planted_ms)
-    VALUES ('real', ?, 4, 3, 'ble', 'graine_ble', 'ble', 1, 1, 0, 0, 0)`).run(lody), /UNIQUE/, 'garde-fou en base');
+    VALUES ('sandbox', ?, 4, 3, 'ble', 'graine_ble', 'ble', 1, 1, 0, 0, 0)`).run(lody), /UNIQUE/, 'garde-fou en base');
 });
 
 test('bâtiments : ni construction ni déplacement sur une culture, sans débit ; possible ailleurs', () => {
@@ -203,7 +202,7 @@ test('graines d\'expédition de recette (#170) : ajoutées une fois, seulement p
 });
 
 test('changement de saison : cultures, stock et bâtiments conservés', () => {
-  const snap = () => JSON.stringify([plots(lody), crops.stockOf(lody), village.playerView(lody).buildings.map(b => [b.id, b.type, b.x, b.y])]);
+  const snap = () => JSON.stringify([plots(lody), crops.stockOf('sandbox', lody), village.playerView(lody).buildings.map(b => [b.id, b.type, b.x, b.y])]);
   const before = snap();
   db.upsertUserSave(lody, JSON.stringify({ coinsCents: 0, gems: 10, relicFragments: 5, stats: {}, seasonId: 99 }));   // effet d'une remise à zéro de saison sur la sauvegarde
   assert.strictEqual(snap(), before);
@@ -222,7 +221,7 @@ test('OFF d\'urgence : tout est caché, rien n\'est perdu, la parcelle reste con
   go(crops.harvest, lody, { cropId: kept.find(p => p.px === 4).id });   // récoltable même sous un bâtiment
   const blds = c().prepare('SELECT COUNT(*) n FROM village_buildings').get().n, before = real(lody);
   previews.resetSandbox('crops', lody, { confirm: 'crops' });
-  assert.deepStrictEqual([plots(lody), crops.stockOf(lody)], [[], {}]);
+  assert.deepStrictEqual([plots(lody), crops.stockOf('sandbox', lody)], [[], {}]);
   assert.strictEqual(c().prepare('SELECT COUNT(*) n FROM village_buildings').get().n, blds);
   assert.strictEqual(real(lody), before);
 });

@@ -1,0 +1,28 @@
+{
+  "key": "2026-12-26-cultures-et-puits",
+  "ticket": 171,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🌾",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/crop-ble-ripe-256.webp",
+  "replacesSoon": [
+    "cultures-village",
+    "puits-village",
+    "expeditions-naturelles"
+  ],
+  "titles": {
+    "fr": "Des cultures et un puits dans ton village",
+    "en": "Crops and a well in your village",
+    "nl": "Gewassen en een waterput in je dorp",
+    "es": "Cultivos y un pozo en tu aldea"
+  },
+  "summaries": {
+    "fr": "Tes Diglings rapportent maintenant des trouvailles naturelles de leurs expéditions, et parfois une graine rare. Plante-la sur une parcelle libre de ton village, puise l'eau à ton puits pour l'arroser, puis récolte. Rien ne se perd si tu t'absentes.",
+    "en": "Your Diglings now bring natural finds back from their expeditions, and sometimes a rare seed. Plant it on a free plot in your village, draw water from your well, then harvest. Nothing is lost while you are away.",
+    "nl": "Je Diglings brengen nu natuurlijke vondsten mee van hun expedities, en soms een zeldzaam zaadje. Plant het op een vrij perceel in je dorp, haal water uit je waterput en oogst. Er gaat niets verloren als je weg bent.",
+    "es": "Tus Diglings traen ahora hallazgos naturales de sus expediciones y, a veces, una semilla rara. Plántala en una parcela libre de tu aldea, saca agua de tu pozo para regarla y cosecha. No se pierde nada si te ausentas."
+  }
+}

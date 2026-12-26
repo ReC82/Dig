@@ -6,6 +6,9 @@
  *
  *   DB_FILE=test-171.sqlite PORT=3171 ADMIN_SECRET=… node server/index.js
  *   DIG_E2E_BASE=http://127.0.0.1:3171 DIG_E2E_ADMIN=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/crops-171.e2e.js
+ *
+ * Depuis l'ouverture publique (#171, 26/12) : parcours de RECETTE ; il referme d'abord la fonctionnalité dans la base de TEST.
+ * Parcours réel : crops-opening-171.e2e.js.
  */
 const { chromium } = require('playwright-core');
 const fs = require('fs');
@@ -28,6 +31,7 @@ const HIDE = '#pvp-intro, #discovery-modal, #news-modal { display: none !importa
 
 (async () => {
   const db = new Database(DBF);
+  db.prepare("UPDATE preview_features SET mode = 'off' WHERE feature_key = 'crops'").run();   // état d'avant l'ouverture publique
   const browser = await chromium.launch({ executablePath: EXE });
   const errors = [];
   const LIMIT = 8000;

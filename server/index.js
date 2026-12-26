@@ -3835,7 +3835,7 @@ village.init();                  // Mon village (#136) : tables en ajout seul, c
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyOwnerDecisions();
 require('./alchemy').init();     // Atelier d'alchimie (#169) : tables en ajout seul, recettes réglables, porte du bâtiment
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./alchemy').applyOwnerDecisions();
-require('./crops').init();       // Cultures (#171) : recette seulement, tables en ajout seul, stock dans le bac à sable
+require('./crops').init();       // Cultures et puits (#171, #172) : tables en ajout seul ; ouverture publique plus bas, avec les butins naturels
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./crops').applyOwnerDecisions();
 require('./smelting').init();    // Fonte de la Forge (#181) : tables en ajout seul, recette privée tant que le barème n'est pas validé
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./smelting').applyOwnerDecisions();
@@ -3845,6 +3845,8 @@ require('./lithomancy').init();  // Sanctuaire de lithomancie (#183) : tables en
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./lithomancy').applyOwnerDecisions(); require('./lithomancy').applyOpening(); }
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
 require('./creatureExplore').init();   // #158 : exploration des créatures (ajout seul) ; recette OFF jusqu'au GO éclosion
+// GO conjoint du propriétaire du 26/12/2026 (#170, #171, #172) : cultures + puits + butins naturels, une fois, après les réglages d'exploration
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./crops').applyOpening();
 require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul, recette privée (ouverture publique verrouillée)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./wildCave').applyOwnerDecisions();
 // #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites

@@ -31,7 +31,7 @@ const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
 let clock = Date.parse('2026-12-26T10:00:00Z');
 const go = (fn, uid, body = {}, opts) => fn(uid, { requestId: rid(), ...body }, opts);
 const view = uid => village.playerView(uid);
-const water = uid => crops.stockOf(uid).seau_eau ?? 0;
+const water = uid => crops.stockOf('sandbox', uid).seau_eau ?? 0;
 const state = uid => Grid.wellState(view(uid).crops.well.buckets[0], clock).state;
 const puits = uid => view(uid).buildings.find(b => b.type === 'puits');
 /** Tout ce qui est RÉEL : inventaire, sauvegarde, bâtiments payés. */
@@ -178,7 +178,7 @@ test('OFF d\'urgence : actions fermées, puits et seau conservés ; réinitialis
   assert.strictEqual(view(lody).crops.well.buckets.length, 1);
   assert.ok(previews.sandboxCounts('crops', lody).extra >= 2);
   previews.resetSandbox('crops', lody, { confirm: 'crops' });
-  assert.deepStrictEqual([puits(lody), view(lody).crops.well.buckets, crops.stockOf(lody)], [undefined, [], {}]);
+  assert.deepStrictEqual([puits(lody), view(lody).crops.well.buckets, crops.stockOf('sandbox', lody)], [undefined, [], {}]);
   assert.strictEqual(real(lody), before, 'vrais bâtiments, inventaire et sauvegarde intacts');
   go(village.build, lody, { type: 'puits', x: 16, y: 12 });
 });

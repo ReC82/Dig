@@ -51,6 +51,13 @@ const FEATURES = [
   { key: 'sanctuary', since: '2026-12-26', minBlocks: 300, label: 'Village › Sanctuaire de lithomancie',
     gate: uid => { try { return require('./lithomancy').isPublic() && _villageReal(uid) && _building('sanctuaire', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'sanctuaire' AND state IS NULL LIMIT 1" },
+  // #171/#172 (26/12) : cultures (bouton de la carte, une fois la maison posée) et puits, seulement si le drapeau est PUBLIC
+  { key: 'crops', since: '2026-12-26', minBlocks: 200, label: 'Village › Cultures',
+    gate: uid => { try { return require('./crops').isPublic() && _villageReal(uid) && _building('puits', uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_crops WHERE scope = 'real' AND user_id = ? LIMIT 1" },
+  { key: 'well', since: '2026-12-26', minBlocks: 200, label: 'Village › Puits',
+    gate: uid => { try { return require('./crops').isPublic() && _villageReal(uid) && _building('puits', uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'puits' AND state IS NULL LIMIT 1" },
   { key: 'inventory', since: '2026-12-16', minBlocks: 30, label: 'Collection › Inventaire',
     gate: uid => { const a = _monAccess(uid); return !!a && a.inventory && !a.sandbox; },
     evidence: "SELECT 1 FROM monument_contributions WHERE scope = 'real' AND user_id = ? LIMIT 1" },

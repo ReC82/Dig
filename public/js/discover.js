@@ -23,6 +23,8 @@ const DigDiscover = (() => {
     event_incubator: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:incubateur_evenement'] },   // #168
     alchemy: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:alchimie'] },   // #169
     sanctuary: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:sanctuaire'] },   // #183
+    crops: { path: ['nav:village', 'vil:crops'], leaves: ['vil:crops'] },   // #171
+    well: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:puits'] },   // #172
     inventory: { path: ['nav:collection', 'coll:inventory', 'inv:inv'], leaves: ['inv:inv'] },
     monuments: { path: ['nav:collection', 'coll:inventory', 'inv:mon'], leaves: ['inv:mon', 'inv:gal'] },
     eggs:      { path: ['nav:collection', 'coll:inventory', 'inv:egg'], leaves: ['inv:egg'] },
