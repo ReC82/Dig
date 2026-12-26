@@ -7,9 +7,9 @@
  *     des spécialisations extensibles (insectivore, piscivore). Descriptif : ni faim, ni nourrissage, ni malus d'absence.
  *   - RESSOURCES NATURELLES : petit catalogue à identifiants STABLES. Le LIEU fixe ce qui s'y trouve, le régime filtre ce que
  *     l'espèce rapporte. Rien de minable ; les ressources exclusives de Niviko (#168) n'en font pas partie.
- *   - RECETTE SEULEMENT : volontairement NON enregistrées dans le catalogue commun (`monuments.resources()`). Elles ne peuvent
- *     donc entrer ni dans l'inventaire réel, ni dans une vente, un échange, un coût du village ou une zone publique. Les
- *     mettre en circulation est une décision du propriétaire après sa recette.
+ *   - DEUX BARÈMES : recette (créature de test, jamais créditée) et PUBLIC (`forage.public`, expéditions de 2 h, inventaire réel).
+ *     Le public est prêt mais fermé : seul creatureExplore.openPublicForage(), appelé par la décision conjointe #170/#171/#172,
+ *     l'ouvre. D'ici là, aucune de ces ressources n'est au catalogue commun (`monuments.resources()`).
  *   - GRAINES : contrat commun avec #171 (cultures) et #188 (aventures) : `seed = { plantId, harvest, zoneId }`.
  */
 
@@ -54,17 +54,16 @@ const RESOURCES = [
   R('cuir', 'game', 'peu-commun', '🟤', '#9a6236', N('Cuir', 'Leather', 'Leer', 'Cuero', 'Cuoio')),
   R('graine_roncier', 'seed', 'rare', '🌰', '#7b4a86', N('Graine de roncier', 'Bramble seed', 'Braamzaad', 'Semilla de zarza', 'Seme di rovo'), { plantId: 'roncier', harvest: 'baies', zoneId: 'lisiere' }),
   R('graine_roseau', 'seed', 'rare', '🌱', '#5fb8a8', N('Graine de roseau', 'Reed seed', 'Rietzaad', 'Semilla de junco', 'Seme di canna'), { plantId: 'roseau', harvest: 'roseau', zoneId: 'rives_lac' }),
-  // #171 — cultures : blé et lampiole. `zoneId: null` = aucun lieu ne donne encore cette graine (à placer avec #188) ; elles ne
-  // figurent dans aucune table de butin.
-  R('graine_ble', 'seed', 'rare', '🌾', '#d9b14a', N('Graine de blé', 'Wheat seed', 'Tarwezaad', 'Semilla de trigo', 'Seme di grano'), { plantId: 'ble', harvest: 'ble', zoneId: null }),
+  // #171 — cultures : blé et lampiole. `zoneId` = lieu principal de la graine dans le barème PUBLIC (tables de recette inchangées).
+  R('graine_ble', 'seed', 'rare', '🌾', '#d9b14a', N('Graine de blé', 'Wheat seed', 'Tarwezaad', 'Semilla de trigo', 'Seme di grano'), { plantId: 'ble', harvest: 'ble', zoneId: 'lisiere' }),
   R('ble', 'plant', 'commun', '🌾', '#e0b83f', N('Blé', 'Wheat', 'Tarwe', 'Trigo', 'Grano')),
-  R('graine_lampiole', 'seed', 'rare', '🌱', '#5a4fb0', N('Graine de lampiole', 'Lanternbell seed', 'Lampionbloemzaad', 'Semilla de farolilla', 'Seme di lanternella'), { plantId: 'lampiole', harvest: 'lampiole', zoneId: null }),
+  R('graine_lampiole', 'seed', 'rare', '🌱', '#5a4fb0', N('Graine de lampiole', 'Lanternbell seed', 'Lampionbloemzaad', 'Semilla de farolilla', 'Seme di lanternella'), { plantId: 'lampiole', harvest: 'lampiole', zoneId: 'rives_lac' }),
   R('lampiole', 'plant', 'rare', '🏮', '#7a63c9', N('Fleur de lampiole', 'Lanternbell flower', 'Lampionbloem', 'Flor de farolilla', 'Fiore di lanternella')),
 ];
 const BY_ID = new Map(RESOURCES.map(r => [r.id, Object.freeze(r)]));
 const isNatural = id => BY_ID.has(id);
 
-/** Destination de RECETTE (Opalisse seulement), ajoutée aux zones #158 quand les butins naturels de recette sont ouverts. */
+/** Destination propre aux butins naturels, ajoutée aux zones #158 quand ils sont ouverts (recette, puis public). */
 const TEST_ZONES = [
   { id: 'rives_lac', status: 'active', order: 20, icon: '🏞️', image: '/assets/creatures/zones/v1/rives_lac-640.webp', thumb: '/assets/creatures/zones/v1/rives_lac-320.webp',
     names: N('Rives du lac', 'Lake shore', 'Meeroever', 'Orillas del lago', 'Rive del lago'),
@@ -88,6 +87,20 @@ const DEFAULT_FORAGE = {
       { item: 'graine_roseau', min: 1, max: 1 }],
   },
 };
+/**
+ * Barème PUBLIC (sorties de 2 h, ⚡40) : raisonnable, réversible, réglable dans le panel. 3 trouvailles au lieu de 2, et une graine
+ * toutes les 4 sorties en moyenne : à 5 %, une parcelle resterait vide pendant des jours. Chaque culture #171 a une source : roncier
+ * en Lisière, lampiole au lac, blé aux deux. La graine de roseau n'y est pas : aucune culture ne l'utilise encore. Un carnivore ne
+ * rapporte pas de graine ; le Mousselin (herbivore, premier œuf garanti à chaque compte) en rend les trois accessibles à tous.
+ */
+const DEFAULT_PUBLIC = {
+  enabled: false, openedAt: null, finds: 3, seedChancePct: 25,
+  tables: {
+    lisiere: [...DEFAULT_FORAGE.tables.lisiere, { item: 'graine_ble', min: 1, max: 1 }],
+    rives_lac: [...DEFAULT_FORAGE.tables.rives_lac.filter(e => e.item !== 'graine_roseau'), { item: 'graine_lampiole', min: 1, max: 1 }, { item: 'graine_ble', min: 1, max: 1 }],
+  },
+};
+DEFAULT_FORAGE.public = DEFAULT_PUBLIC;
 const RARITIES = Object.keys(DEFAULT_FORAGE.rarityWeights);
 
 /** Clé d'un régime : 'herbivore' ou 'carnivore/insectivore'. */
@@ -123,14 +136,14 @@ function compatible(cfg, zoneId, key) {
   return out;
 }
 
-/** Aperçu exact des quantités d'UNE sortie (toutes trouvailles cumulées) pour la fiche. */
+/** Aperçu exact des quantités d'UNE sortie (toutes trouvailles cumulées) pour la fiche ; `pct` = chance de CHAQUE graine (jet unique partagé). */
 function preview(cfg, zoneId, key) {
   const c = compatible(cfg, zoneId, key);
   const only = c.finds.length === 1;
   return {
     finds: cfg.finds,
     items: c.finds.map(x => ({ item: x.item, rarity: x.rarity, min: only ? x.min * cfg.finds : x.min, max: x.max * cfg.finds })),
-    seeds: cfg.seedChancePct > 0 ? c.seeds.map(x => ({ item: x.item, rarity: x.rarity, min: x.min, max: x.max })) : [],
+    seeds: cfg.seedChancePct > 0 ? c.seeds.map(x => ({ item: x.item, rarity: x.rarity, min: x.min, max: x.max, pct: Math.round(cfg.seedChancePct * 10 / c.seeds.length) / 10 })) : [],
     seedChancePct: c.seeds.length ? cfg.seedChancePct : 0,
   };
 }
@@ -152,18 +165,47 @@ function roll(cfg, zoneId, key, rand) {
 /** Lecture tolérante : entrées inconnues ignorées, lieux absents = valeurs par défaut. */
 function normalize(raw) {
   const d = raw && typeof raw === 'object' ? raw : {};
-  const tables = {};
-  for (const [z, def] of Object.entries(DEFAULT_FORAGE.tables)) tables[z] = (Array.isArray(d.tables?.[z]) ? d.tables[z] : def).filter(e => isNatural(e?.item));
-  return { ...DEFAULT_FORAGE, ...d, simulateDiet: diet(d.simulateDiet)?.key ?? null, rarityWeights: { ...DEFAULT_FORAGE.rarityWeights, ...(d.rarityWeights ?? {}) }, tables };
+  const read = (raw, defs) => Object.fromEntries(Object.entries(defs).map(([z, def]) => [z, (Array.isArray(raw?.[z]) ? raw[z] : def).filter(e => isNatural(e?.item))]));
+  const tables = read(d.tables, DEFAULT_FORAGE.tables);
+  const pub = { ...DEFAULT_PUBLIC, ...(d.public ?? {}), tables: read(d.public?.tables, DEFAULT_PUBLIC.tables) };
+  return { ...DEFAULT_FORAGE, ...d, public: pub, simulateDiet: diet(d.simulateDiet)?.key ?? null, rarityWeights: { ...DEFAULT_FORAGE.rarityWeights, ...(d.rarityWeights ?? {}) }, tables };
+}
+
+/** Barème public sous la forme attendue par compatible/preview/roll (poids de rareté communs aux deux barèmes). */
+const publicCfg = cfg => ({ ...cfg.public, rarityWeights: cfg.rarityWeights });
+
+function _checkTables(input, out, int, fail) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('Butins naturels : objet { lieu: [entrées] }.', 'bad_forage');
+  for (const [z, list] of Object.entries(input)) {
+    if (!Object.hasOwn(DEFAULT_FORAGE.tables, z)) fail(`Butins naturels : lieu inconnu (${z}).`, 'bad_forage');
+    if (!Array.isArray(list) || list.length > RESOURCES.length) fail(`Butins naturels ${z} : liste de ${RESOURCES.length} entrées au plus.`, 'bad_forage');
+    const seen = new Set();
+    out[z] = list.map(e => {
+      const r = BY_ID.get(String(e?.item ?? ''));
+      if (!r || seen.has(r.id)) fail(`Butins naturels ${z} : ressource inconnue ou en double (${e?.item}). Rien de minable, rien d'exclusif à Niviko.`, 'bad_material');
+      seen.add(r.id);
+      const min = int(e.min, 0, MAX_QTY, `${z}/${r.id} min`), max = int(e.max, 1, r.food === 'seed' ? 1 : MAX_QTY, `${z}/${r.id} max`);
+      if (min > max) fail(`${z}/${r.id} : min ≤ max.`, 'bad_forage');
+      if (e.rarity !== undefined && !RARITIES.includes(e.rarity)) fail(`${z}/${r.id} : rareté ${RARITIES.join(', ')}.`, 'bad_rarity');
+      return { item: r.id, min, max, ...(e.rarity ? { rarity: e.rarity } : {}) };
+    });
+  }
 }
 
 /** Contrôle d'une saisie du panel ; `fail(message, code)` doit lever l'erreur du module appelant. */
 function check(input, before, fail) {
-  const next = { ...before, rarityWeights: { ...before.rarityWeights }, tables: { ...before.tables } };
+  const next = { ...before, rarityWeights: { ...before.rarityWeights }, tables: { ...before.tables }, public: { ...before.public, tables: { ...before.public.tables } } };
   const int = (v, min, max, label) => { const n = Number(v); if (v === null || v === '' || !Number.isSafeInteger(n) || n < min || n > max) fail(`${label} : entier entre ${min} et ${max}.`, 'bad_setting'); return n; };
-  if (input.enabled !== undefined) next.enabled = input.enabled === true;
-  if (input.finds !== undefined) next.finds = int(input.finds, 1, MAX_FINDS, 'Trouvailles par sortie');
-  if (input.seedChancePct !== undefined) next.seedChancePct = int(input.seedChancePct, 0, 100, 'Chance de graine (%)');
+  const pub = input.public;
+  if (pub !== undefined && (!pub || typeof pub !== 'object' || Array.isArray(pub))) fail('Butins naturels publics : réglages invalides.', 'bad_forage');
+  // Première ouverture : jamais depuis le panel (les graines doivent servir) ; ensuite, OFF/ON d'urgence libre
+  if (pub?.enabled === true && !next.public.openedAt) fail('Butins naturels publics : ouverts seulement avec les cultures et le puits (#171).', 'public_locked');
+  for (const [src, dst] of [[input, next], [pub ?? {}, next.public]]) {
+    if (src.enabled !== undefined) dst.enabled = src.enabled === true;
+    if (src.finds !== undefined) dst.finds = int(src.finds, 1, MAX_FINDS, 'Trouvailles par sortie');
+    if (src.seedChancePct !== undefined) dst.seedChancePct = int(src.seedChancePct, 0, 100, 'Chance de graine (%)');
+    if (src.tables !== undefined) _checkTables(src.tables, dst.tables, int, fail);
+  }
   if (input.simulateDiet !== undefined) {
     if (input.simulateDiet && !DIET_KEYS.includes(input.simulateDiet)) fail(`Régime simulé : ${DIET_KEYS.join(', ')} (ou vide).`, 'bad_diet');
     next.simulateDiet = input.simulateDiet || null;
@@ -172,25 +214,8 @@ function check(input, before, fail) {
     for (const k of RARITIES) if (input.rarityWeights?.[k] !== undefined) next.rarityWeights[k] = int(input.rarityWeights[k], 0, 1000, `Poids ${k}`);
     if (!RARITIES.some(k => next.rarityWeights[k] > 0)) fail('Poids de rareté : au moins un poids > 0.', 'bad_setting');
   }
-  if (input.tables !== undefined) {
-    if (!input.tables || typeof input.tables !== 'object' || Array.isArray(input.tables)) fail('Butins naturels : objet { lieu: [entrées] }.', 'bad_forage');
-    for (const [z, list] of Object.entries(input.tables)) {
-      if (!Object.hasOwn(DEFAULT_FORAGE.tables, z)) fail(`Butins naturels : lieu inconnu (${z}).`, 'bad_forage');
-      if (!Array.isArray(list) || list.length > RESOURCES.length) fail(`Butins naturels ${z} : liste de ${RESOURCES.length} entrées au plus.`, 'bad_forage');
-      const seen = new Set();
-      next.tables[z] = list.map(e => {
-        const r = BY_ID.get(String(e?.item ?? ''));
-        if (!r || seen.has(r.id)) fail(`Butins naturels ${z} : ressource inconnue ou en double (${e?.item}). Rien de minable, rien d'exclusif à Niviko.`, 'bad_material');
-        seen.add(r.id);
-        const min = int(e.min, 0, MAX_QTY, `${z}/${r.id} min`), max = int(e.max, 1, r.food === 'seed' ? 1 : MAX_QTY, `${z}/${r.id} max`);
-        if (min > max) fail(`${z}/${r.id} : min ≤ max.`, 'bad_forage');
-        if (e.rarity !== undefined && !RARITIES.includes(e.rarity)) fail(`${z}/${r.id} : rareté ${RARITIES.join(', ')}.`, 'bad_rarity');
-        return { item: r.id, min, max, ...(e.rarity ? { rarity: e.rarity } : {}) };
-      });
-    }
-  }
   return next;
 }
 
-module.exports = { CONTRACT_VERSION, DIETS, DIET_DETAILS, DIET_KEYS, SPECIES_DIETS, RESOURCES, TEST_ZONES, DEFAULT_FORAGE, isNatural, resource: id => BY_ID.get(id) ?? null,
+module.exports = { publicCfg, DEFAULT_PUBLIC, CONTRACT_VERSION, DIETS, DIET_DETAILS, DIET_KEYS, SPECIES_DIETS, RESOURCES, TEST_ZONES, DEFAULT_FORAGE, isNatural, resource: id => BY_ID.get(id) ?? null,
   dietKey, diet, dietView, compatible, preview, roll, normalize, check };

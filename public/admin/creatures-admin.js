@@ -321,7 +321,7 @@ function _creExplore(d) {
   }
   if (!x.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucune exploration.').colSpan = 5; log.appendChild(tr); }
 }
-/** #170 — régimes par espèce et butins naturels de recette : réglages et aperçu espèce × lieu. */
+/** #170 — régimes par espèce et butins naturels (recette et public) : réglages et aperçu espèce × lieu. */
 const _CRE_FO_W = [['cre-fo-w0', 'commun'], ['cre-fo-w1', 'peu-commun'], ['cre-fo-w2', 'rare']];
 function _creForage(x) {
   const f = x.forage, s = x.settings.forage;
@@ -331,22 +331,28 @@ function _creForage(x) {
   _creEl('cre-fo-finds').value = s.finds; _creEl('cre-fo-seed').value = s.seedChancePct;
   for (const [id, k] of _CRE_FO_W) _creEl(id).value = s.rarityWeights[k];
   _creEl('cre-fo-tables').value = JSON.stringify(s.tables, null, 1);
+  const p = s.public;
+  _creEl('cre-fo-pon').checked = !!p.enabled; _creEl('cre-fo-pon').disabled = !p.openedAt;
+  _creEl('cre-fo-pstate').textContent = p.openedAt ? '' : '— prêt, s\'ouvre avec les cultures et le puits (#171)';
+  _creEl('cre-fo-pfinds').value = p.finds; _creEl('cre-fo-pseed').value = p.seedChancePct;
+  _creEl('cre-fo-ptables').value = JSON.stringify(p.tables, null, 1);
   const name = id => f.resources.find(r => r.id === id)?.name ?? id;
-  const cell = z => (!z ? '—' : [...z.items.map(i => `${name(i.item)} ${i.min}–${i.max} (${i.rarity})`), ...z.seeds.map(i => `${name(i.item)} ${z.seedChancePct} %`)].join(', ') || 'rien pour son régime');
+  const cell = z => (!z ? '—' : [...z.items.map(i => `${name(i.item)} ${i.min}–${i.max} (${i.rarity})`), ...z.seeds.map(i => `${name(i.item)} ${i.pct} %`)].join(', ') || 'rien pour son régime');
   const body = _creEl('cre-fo-rows'); body.textContent = '';
   for (const sp of f.species) {
     const tr = document.createElement('tr');
     mbCell(tr, `${sp.icon || ''} ${sp.name}${sp.catalogStatus === 'published' ? '' : ' (brouillon)'}`); mbCell(tr, sp.diet ? `${sp.diet} (${sp.key})` : '— non défini —');
-    for (const z of ['lisiere', 'rives_lac']) mbCell(tr, cell(sp.zones[z]));
+    for (const zones of [sp.zones, sp.publicZones]) for (const z of ['lisiere', 'rives_lac']) mbCell(tr, cell(zones[z]));
     body.appendChild(tr);
   }
 }
 function creaturesAdminForageSave() {
-  let tables;
-  try { tables = JSON.parse(_creEl('cre-fo-tables').value); } catch (e) { adMessage('cre-msg', `JSON illisible : ${e.message}`, false); return null; }
+  let tables, ptables;
+  try { tables = JSON.parse(_creEl('cre-fo-tables').value); ptables = JSON.parse(_creEl('cre-fo-ptables').value); } catch (e) { adMessage('cre-msg', `JSON illisible : ${e.message}`, false); return null; }
   const n = id => Number(_creEl(id).value);
   return _creSend('PUT', '/api/admin/creatures/explore', { forage: { enabled: _creEl('cre-fo-on').checked, simulateDiet: _creEl('cre-fo-sim').value || null, finds: n('cre-fo-finds'),
-    seedChancePct: n('cre-fo-seed'), rarityWeights: Object.fromEntries(_CRE_FO_W.map(([id, k]) => [k, n(id)])), tables } }, 'Butins naturels de recette enregistrés (les sorties en cours gardent leur butin).');
+    seedChancePct: n('cre-fo-seed'), rarityWeights: Object.fromEntries(_CRE_FO_W.map(([id, k]) => [k, n(id)])), tables,
+    public: { ...(_creEl('cre-fo-pon').disabled ? {} : { enabled: _creEl('cre-fo-pon').checked }), finds: n('cre-fo-pfinds'), seedChancePct: n('cre-fo-pseed'), tables: ptables } } }, 'Butins naturels enregistrés (les sorties en cours gardent leur butin).');
 }
 function creaturesAdminExploreSave() {
   const n = id => Number(_creEl(id).value);

@@ -148,8 +148,11 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
   }
   // #168 — expéditions hivernales : tout Niviko éclos (aucune liste de comptes) ; recette #158 non listée (bac à sable)
   if (_hasTable(conn, 'creature_explore_settings')) {
-    const gv = _json(conn.prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get()?.data, {}).givre ?? {};
+    const xs = _json(conn.prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get()?.data, {});
+    const gv = xs.givre ?? {}, fp = xs.forage?.public ?? {};
     rows.push(_row('creatures:givre', 'Expéditions hivernales Niviko (#168)', gv.enabled ? 'public' : 'off', [], `givre ${gv.enabled ? 'ON' : 'OFF'}, Niviko éclos seulement`));
+    // #170 — butins naturels publics : ouverts par la décision conjointe #170/#171/#172 seulement
+    rows.push(_row('creatures:forage', 'Butins naturels d\'expédition (#170)', fp.enabled ? 'public' : 'off', [], fp.openedAt ? `ouverts le ${fp.openedAt.slice(0, 10)}, ${fp.enabled ? 'ON' : 'OFF'}` : 'prêts, ouverture avec #171/#172'));
   }
   return rows;
 }

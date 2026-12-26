@@ -1,11 +1,12 @@
 /**
- * #170 — Régimes alimentaires par espèce et butins naturels d'expédition (recette seulement).
+ * #170 — Régimes alimentaires par espèce et butins naturels d'expédition (recette ; public fermé jusqu'à openPublicForage).
  *
  *   - catalogue : ids stables, textes, visuels présents, rien de minable ni d'exclusif à Niviko, contrat des graines ;
  *   - régime propre à l'espèce : proposition écrite une fois, choix du panel jamais écrasé, jamais dévoilé avant l'éclosion ;
  *   - compatibilité espèce × régime × lieu ; graine rare possible ; quantités bornées ;
  *   - recette : butin figé au départ, retour hors ligne, une seule récupération, inventaire réel intact ;
- *   - public et Niviko : zones, butins et refus inchangés.
+ *   - public fermé et Niviko : zones, butins et refus inchangés ;
+ *   - ouverture publique (appelée par #171) : verrouillée sans cultures, crédit réel unique, OFF respecté, recette isolée.
  * Lancer : npm test
  */
 'use strict';
@@ -27,6 +28,7 @@ const monuments    = require('../server/monuments');
 const creatures    = require('../server/creatures');
 const explore      = require('../server/creatureExplore');
 const forage       = require('../server/creatureForage');
+const crops        = require('../server/crops');
 
 const MIN = 60_000;
 const rid = () => crypto.randomBytes(8).toString('hex');
@@ -74,8 +76,10 @@ test('catalogue : ids stables, textes, visuels, rien de minable ni d\'exclusif �
     if (r.food === 'seed') {
       assert.deepStrictEqual([r.rarity, Object.keys(r.seed).sort()], ['rare', ['harvest', 'plantId', 'zoneId']]);
       assert.ok(forage.isNatural(r.seed.harvest));
-      const zones = Object.entries(forage.DEFAULT_FORAGE.tables).filter(([, t]) => t.some(e => e.item === r.id)).map(([z]) => z);
-      assert.deepStrictEqual(zones, r.seed.zoneId ? [r.seed.zoneId] : [], 'graine trouvée dans son lieu, ou nulle part (#171)');
+      const zones = Object.entries(forage.DEFAULT_PUBLIC.tables).filter(([, t]) => t.some(e => e.item === r.id)).map(([z]) => z);
+      // Public : chaque culture de #171 a une source ; une graine sans culture n'est pas distribuée
+      assert.deepStrictEqual(zones, { graine_ble: ['lisiere', 'rives_lac'], graine_roncier: ['lisiere'], graine_lampiole: ['rives_lac'] }[r.id] ?? [], r.id);
+      if (zones.length) assert.ok(zones.includes(r.seed.zoneId) && crops.SEEDS.includes(r.id) && crops.PLANTS.some(p => p.seed === r.id));
     }
   }
   for (const z of forage.TEST_ZONES) for (const f of [z.image, z.thumb]) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', f)), f);
@@ -229,4 +233,73 @@ test('panel : réglages bornés, rien de minable ni d\'exclusif, OFF respecté, 
   assert.match(JSON.stringify(explore.applyOwnerDecisions(DEC())[0].done), /réglé dans le panel/);
   assert.strictEqual(cfg().enabled, false);
   assert.deepStrictEqual(state(owner, testCr).zones.map(z => z.id), ['lisiere']);
+});
+
+test('ouverture publique : verrouillée sans cultures, puis unique ; OFF du panel jamais annulé', () => {
+  const open = () => explore.openPublicForage({ note: 'GO conjoint', actor: 'décision test' });
+  err(open, 'crops_required');
+  err(() => explore.updateSettings({ forage: { public: { enabled: true } } }), 'public_locked');
+  explore.updateSettings({ forage: { public: { finds: 3, seedChancePct: 25 } } });   // barème réglable avant l'ouverture
+  assert.ok(!monuments.resources().has('baies') && !('baies' in explore.itemInfo()));
+  const before = explore.settings();
+  db.getDb().prepare(`INSERT INTO preview_features (feature_key, mode) VALUES ('crops', 'public') ON CONFLICT(feature_key) DO UPDATE SET mode = 'public'`).run();
+  assert.strictEqual(previews.settings('crops').mode, 'public', 'simulation de l\'ouverture faite par #171');
+  err(() => explore.openPublicForage({}), 'note_required');
+  assert.deepStrictEqual(open(), { changed: true, enabled: true });
+  assert.deepStrictEqual(open(), { changed: false, enabled: true });
+  const after = explore.settings();
+  for (const k of ['test', 'normal', 'givre', 'zones']) assert.deepStrictEqual(after[k], before[k], `${k} inchangé`);
+  explore.updateSettings({ forage: { public: { enabled: false } } });
+  assert.deepStrictEqual(open(), { changed: false, enabled: false }, 'OFF respecté');
+  assert.deepStrictEqual(state(pub, pubCr).zones.map(z => z.id), ['lisiere']);
+  explore.updateSettings({ forage: { public: { enabled: true } } });
+  // Au catalogue commun, mais jamais une ressource du minage (ni vente, ni rune, ni bombe)
+  for (const r of forage.RESOURCES) assert.ok(monuments.resources().get(r.id).source === 'nature' && !monuments.materials().has(r.id), r.id);
+});
+
+test('public : 2 h, butin selon le régime et le lieu, crédité une seule fois au stock réel ; Niviko exclu', () => {
+  rest(pubCr);
+  const x = state(pub, pubCr);
+  assert.deepStrictEqual([x.mode, x.rules.durationMinutes, x.zones.map(z => z.id), x.forage.diet.id, x.forage.simulated], ['normal', 120, ['lisiere', 'rives_lac'], 'herbivore', false]);
+  assert.deepStrictEqual(x.zones.map(z => z.forage.seeds.map(i => i.item)), [['graine_roncier', 'graine_ble'], ['graine_lampiole', 'graine_ble']]);
+  assert.ok(x.zones.every(z => z.forage.seeds.every(i => i.pct === 12.5)), 'chance affichée = chance de chaque graine');
+  const stock = () => Object.fromEntries(JSON.parse(stockAll(pub)).map(r => [r.item, r.qty]));
+  for (const zone of ['lisiere', 'rives_lac']) {
+    rest(pubCr);
+    const before = stock(), k = rid();
+    explore.depart(pub, { creatureUuid: pubCr, zoneId: zone, requestId: rid() }, { rand: () => 0 });   // tirage minimal : la graine tombe
+    if (zone === 'rives_lac') explore.updateSettings({ forage: { public: { enabled: false } } });   // OFF pendant la sortie
+    travel(119 * MIN);
+    err(() => explore.claim(pub, { creatureUuid: pubCr, requestId: rid() }), 'not_back');
+    travel(2 * MIN);
+    const c = explore.claim(pub, { creatureUuid: pubCr, requestId: k });
+    assert.deepStrictEqual(c.result.loot, zone === 'lisiere' ? { bois: 3, baies: 3, graine_roncier: 1 } : { herbes: 3, graine_lampiole: 1 });
+    assert.deepStrictEqual([c.result.test, c.result.credited], [false, true]);
+    const got = stock();
+    for (const [i, q] of Object.entries(c.result.loot)) assert.strictEqual(got[i], (before[i] ?? 0) + q, i);
+    assert.deepStrictEqual(explore.claim(pub, { creatureUuid: pubCr, requestId: k }).result, c.result, 'renvoi : même réponse');
+    err(() => explore.claim(pub, { creatureUuid: pubCr, requestId: rid() }), 'nothing_to_claim');
+    assert.deepStrictEqual(stock(), got, 'aucun double crédit');
+  }
+  const inv = monuments.playerView(pub).stock.find(i => i.item === 'graine_lampiole');   // OFF : biens conservés et nommés
+  assert.deepStrictEqual([inv.qty, inv.names.fr, inv.source], [1, 'Graine de lampiole', 'nature']);
+  explore.updateSettings({ forage: { public: { enabled: true } } });
+  const n = state(niv, nivCr);
+  assert.deepStrictEqual([n.mode, n.zones.map(z => z.id), n.forage], ['givre', explore.GIVRE_ZONES.map(z => z.id), undefined]);
+  err(() => explore.depart(niv, { creatureUuid: nivCr, zoneId: 'rives_lac', requestId: rid() }), 'bad_zone');
+});
+
+test('public : recette toujours isolée ; lieu sans rien pour le régime refusé sans débit', () => {
+  explore.updateSettings({ forage: { enabled: true, simulateDiet: 'herbivore', seedChancePct: 100 } });
+  rest(testCr);
+  const before = stockAll(owner);
+  explore.depart(owner, { creatureUuid: testCr, zoneId: 'rives_lac', requestId: rid() });
+  travel(31 * MIN);
+  assert.strictEqual(explore.claim(owner, { creatureUuid: testCr, requestId: rid() }).result.credited, false);
+  assert.strictEqual(stockAll(owner), before);
+  assert.strictEqual(state(pub, pubCr).forage.simulated, false, 'régime simulé : recette seulement');
+  explore.updateSettings({ forage: { public: { tables: { rives_lac: [{ item: 'poisson', min: 1, max: 2 }] } } } });
+  rest(pubCr);
+  err(() => explore.depart(pub, { creatureUuid: pubCr, zoneId: 'rives_lac', requestId: rid() }), 'nothing_here');
+  assert.deepStrictEqual([state(pub, pubCr).stamina, state(pub, pubCr).current], [100, null]);
 });
