@@ -2,6 +2,8 @@
 
 Lien : https://github.com/ReC82/Dig/issues/180 — session DIGORCH du 26/12/2026.
 
+> **Mise à jour du 26/12, 13:30** : amélioration de la Forge confirmée dans une fenêtre, déployée `e0ce865`. Voir « Fenêtre d'amélioration de la Forge » en fin de rapport.
+>
 > **Mise à jour du 26/12, 11:04** : Forge v3 testable en recette privée, déployée `be7273c`. Voir « Reprise du 26/12/2026 » en fin de rapport.
 
 ## 1. État réel
@@ -388,3 +390,73 @@ U13 partiel : les 5 images provisoires de #183.
 ## Nettoyage
 
 Worktree de release, bases de test et copies de la base supprimés. Dossier de session et worktree du ticket : `storage-hygiene.js end-ticket 180`, bilan dans le commentaire du ticket.
+
+# Fenêtre d'amélioration de la Forge — 26/12/2026, 13:30
+
+## F1. État réel
+
+**Déployé en production (SHA e0ce865) — en attente de ta recette.** Visible par le compte `lody` seulement. Aucun barème, drapeau ni accès public n'a changé.
+
+Demandes : tes retours du 26/12 sur la confirmation (https://github.com/ReC82/Dig/issues/180#issuecomment-8091092824) et sur le badge de niveau (https://github.com/ReC82/Dig/issues/180#issuecomment-8091349943).
+Déjà validés par toi, à ne pas refaire : niveau 1 de la spécialisation Pierre, Forge de test niveau 2, ouverture des matériaux peu communs.
+
+## F2. Ce qui change
+
+- **Fenêtre de confirmation** : « Améliorer la Forge au niveau N » s'ouvre par-dessus l'écran, qui ne bouge plus. Elle montre ce que le niveau débloque, les coûts, les durées, puis Annuler et Confirmer.
+- **Coûts en lignes**, comme pour les spécialisations : pictogramme, possédé / nécessaire, vert ou rouge. La section du bâtiment et la fenêtre utilisent le même affichage.
+- **En recette** : les quantités possédées sont celles de ton vrai stock. Une ligne rouge n'empêche pas l'essai, et l'écran dit « Essai gratuit : rien n'est débité ». La durée de test et la durée réelle sont séparées.
+- **Badges** : « 🧪 Test : niv. 2 » et « Réel : niv. 1 » sur l'image dans l'onglet Recette ; l'onglet Réel garde « Niv. 1 ».
+- **Fermer sans action** : Annuler, toucher le fond, Échap ou le bouton Retour du téléphone.
+- **Double tap** : il ne valide pas la fenêtre qui vient de s'ouvrir, et une confirmation n'envoie qu'une demande.
+- **Messages d'erreur** : dans la fenêtre si le réseau coupe, sinon dans la section du bâtiment, plus en haut de l'écran.
+
+La vraie Forge utilisera la même fenêtre quand ses paliers ouvriront : bouton inactif s'il manque une ressource, serveur inchangé et toujours seul juge du débit.
+
+Fichiers : `public/js/village.js`, `public/css/village.css`, `test/forge-trial-180.test.js`, `test/e2e/forge-trial-180.e2e.js`, `test/e2e/forge-tiers-180.e2e.js`. Aucun fichier serveur modifié.
+
+## F3. Test à faire en jeu (2 min)
+
+1. Ctrl+F5 → 🏡 Mon village → Forge → 🧪 Recette. Attendu : badges « Test : niv. 2 » et « Réel : niv. 1 ».
+2. Descendre à « Forge de test », toucher « Améliorer au niveau 3 ». Attendu : la fenêtre s'ouvre sans déplacer l'écran ; pièces, fragments, granite, fer et or en lignes ; 12 min en test, 12 h en réel.
+3. Annuler, rouvrir, puis Retour du téléphone. Attendu : la fenêtre se ferme, la Forge reste ouverte, rien n'est lancé.
+4. Facultatif : Confirmer. Attendu : travaux de 12 min, monnaies et stock réels inchangés.
+
+## F4. Vérifications
+
+- Tests locaux : profil STANDARD, 48/282 fichiers, **440/440 verts** en 1 min 14 s (arbre `584e7e7286f0`). Preuve réutilisée pour develop et la release, au contenu identique.
+- GitHub Actions, suite complète : branche `14d7c10` success (https://github.com/ReC82/Dig/actions/runs/51947271515) ; develop `e0ce865` success (https://github.com/ReC82/Dig/actions/runs/51947424119). `main` : même SHA.
+- Parcours Chromium recette 76/76 et Forge réelle sur serveur de test 56/56 (320, 390, PC ; fenêtre en 4 langues) : annulation par trois moyens, double tap, coupure réseau, demande unique, rechargement, ressource disparue avant confirmation, isolation du réel.
+- Défauts trouvés et corrigés pendant ces essais : Échap sans effet après un double clic, décalage de 35 px à l'ouverture, noms de ressources coupés à 320 px.
+- Copie de la base de production : démarrage sain, empreintes de 14 tables identiques.
+- **Non fait** : essai sur un vrai téléphone ; lecteur d'écran.
+
+## F5. Déploiement
+
+- `8be73c7` → `e0ce865` le 26/12 à 13:30, par `scripts/deploy.sh`. Sauvegarde vérifiée : `dig-20261226-133006-pre-deploy-e0ce865.sqlite`.
+- Après : 200 et version `1.0.0+e0ce865` sur les deux domaines, `quick_check` ok, aucune erreur au journal, 14 tables identiques à la sauvegarde.
+- Ta progression de test est conservée : Pierre niveau 1, Forge niveau 2.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 8be73c7` puis `sudo systemctl restart dig` (aucune donnée concernée).
+- Changelog joueur : aucun (recette privée, paliers publics désactivés). Bientôt : l'annonce `forge-niveaux` reste.
+- Classement : **Après lancement**.
+
+## F6. Choix techniques
+
+- **Vrai stock affiché en recette** : le coût annoncé est le coût réel, le comparer au stock de test aurait été trompeur. Aucun raccourci d'achat n'est proposé pour un essai gratuit.
+- **À moins de 360 px de large**, « manque N » devient « ✕ » pour garder les noms entiers.
+- **Fenêtre réservée au bâtiment Forge**, comme demandé.
+
+## F7. Repéré, non modifié
+
+La confirmation d'une spécialisation (« Forger le niveau N ») et celles de la Maison, du Sanctuaire et de la Fonte s'affichent encore en bloc en haut de l'écran. La même fenêtre peut leur servir.
+
+## F8. Décisions à prendre
+
+1. Valides-tu les coûts et durées v3 (tableau R2) ? Recommandation : oui si le rythme te convient.
+2. Valides-tu les coûts des 5 paliers de la Forge ? Recommandation : oui.
+3. Ouvrir ensemble Sanctuaire, Forge v3 et paliers à tous ? Recommandation : oui, le même jour.
+4. Étendre la fenêtre aux autres confirmations du village (F7) ? Recommandation : oui, avant l'ouverture publique.
+
+## F9. API IA et recette UX
+
+- **API IA** : aucun appel.
+- **Recette UX** : captures 320 / 390 / PC relues. Tenus : fenêtre entière et actions visibles sans défiler, boutons d'au moins 44 px, aucun débordement, focus gardé dans la fenêtre, Retour géré, animation courte et mouvement réduit respecté. Non tenu : « Améliorer » demande toujours de défiler, la section étant en bas de l'écran (U1). Les images provisoires de pierres restent suivies dans #183 (U13).
