@@ -8,10 +8,12 @@
  *   POST /api/village/parcel          { px, py, requestId, controllerId, expectRev }   extension adjacente
  *   POST /api/village/build           { type, x, y, requestId, controllerId, expectRev } construction
  *   POST /api/village/move            { buildingId, x, y, requestId, expectRev }       déplacement gratuit
+ *   POST /api/village/alchemy         { item, qty, version, requestId, controllerId, expectRev } fabrication de catalyseurs (#169)
  *   POST /api/village/upgrade         { buildingId, requestId, controllerId, expectRev } amélioration (travaux)
  * Admin :
  *   GET  /api/admin/village           réglages, catalogue, statistiques, journal
  *   PUT  /api/admin/village           { parcelSize?, gridParcels?, maxParcels?, parcelGrowth?, longPressMs?, landRecipe?, parcelRecipe? }
+ *   GET/PUT /api/admin/alchemy        recettes des catalyseurs, stocks, journal (#169)
  *   PUT  /api/admin/village/catalog/:id   ajout / modification d'un type de bâtiment
  *   PUT  /api/admin/village/levels/:id    { mode?, levels? } table des niveaux d'un type (off / pilot / on)
  *   POST /api/admin/village/forge-recipes { set, tracks? } applique un jeu de recettes versionné aux branches (#180)
@@ -19,6 +21,7 @@
 const village   = require('./village');
 const monuments = require('./monuments');
 const previews  = require('./previews');
+const alchemy   = require('./alchemy');
 
 function register(app, { limit, requireAdmin, actorOf, playSession, notControllerBody }) {
   const fail = (res, err, label) => {
@@ -51,7 +54,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -66,6 +69,17 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/upgrade', village.upgrade);
   action('/api/village/forge', village.forgeUpgrade);   // #136 : branche de Forge (améliorations permanentes de pioche)
 
+  action('/api/village/alchemy', alchemy.craft);        // #169 : catalyseurs d'éclosion
+
+  app.get('/api/admin/alchemy', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(alchemy.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/alchemy'); }
+  });
+  app.put('/api/admin/alchemy', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { const r = alchemy.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...alchemy.adminView() }); }
+    catch (err) { fail(res, err, 'PUT /api/admin/alchemy'); }
+  });
   app.get('/api/admin/village', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try { res.json(village.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/village'); }

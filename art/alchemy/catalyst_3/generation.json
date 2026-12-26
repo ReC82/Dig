@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T02:33:54.131Z",
+  "material": "catalyst_3",
+  "candidate": "catalyst_3-20261226-023322-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A large ornate egg-shaped glass flask of hatching catalyst with golden stand and stopper, premium stylized 3D low-poly game resource icon. Large ornate egg-shaped glass flask full of a radiant violet liquid with a bright spiral of light inside, a faceted golden stopper, golden filigree bands and a small golden three-legged base; level three, the most powerful of three incubation catalysts. Palette: faceted glass, radiant violet and magenta liquid with a white-gold spiral, rich gold metal stopper, bands and base. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "b46f8bf9515665b4041935ab78395176ef102dd991c1776c2534620cdd279bfa",
+  "usage": {
+    "input_tokens": 1312,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 288
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3068
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 31985,
+  "raw_sha256": "6ba051eb94cd4df2852d0932832a7121de1a4406b9d2993c99ed355296cb80c8",
+  "prompt": "A large ornate egg-shaped glass flask of hatching catalyst with golden stand and stopper, premium stylized 3D low-poly game resource icon. Large ornate egg-shaped glass flask full of a radiant violet liquid with a bright spiral of light inside, a faceted golden stopper, golden filigree bands and a small golden three-legged base; level three, the most powerful of three incubation catalysts. Palette: faceted glass, radiant violet and magenta liquid with a white-gold spiral, rich gold metal stopper, bands and base. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "catalyst_3-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6624279022216797,
+        "partialRatio": 0.3375720977783203,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 220,
+          "top": 26,
+          "right": 807,
+          "bottom": 969,
+          "width": 588,
+          "height": 944
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.263671875,
+      "top": 0.1201171875,
+      "right": 0.2626953125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        183,
+        98,
+        144
+      ],
+      "highlightRatio": 0.407,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.86,
+        "bloc pierre (#374151)": 2.54,
+        "page (#111827)": 4.37
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 813386,
+        "sha256": "b31a1e13981b678be2da5ba857dac7d76dc1a2717e9f9196cd8972932d3027a2"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 13742,
+        "sha256": "ceef84bb5fdcc5ee1571b4b4ec74b073f2b28e5acac418771f2b02185a115eea"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5290,
+        "sha256": "c215dbb0505ce6bdb0e6ddd09400cbd5d4c48d8f953ea73edd94cd56caf68c88"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

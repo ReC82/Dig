@@ -152,6 +152,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Écran Dig : jauge de Rage (frappes manuelles à pleine charge), « Activer la rage » (30 s), maintien de 3 s sur le bloc = bloc détruit (coffres compris, récompenses normales). Potions Rage I/II/III (paliers 100/250/500 m, rétroactifs). Réglages ⛏ Rage du panel. Privé/pilote : RÉEL pour les comptes listés seulement.',
   },
+  // #169 : Atelier d'alchimie (GO du propriétaire du 25/12/2026). Comme `rage` : en private/pilot, RÉEL pour les comptes listés.
+  // OFF = arrêt d'urgence : ni fabrication ni utilisation, bâtiments et stocks de catalyseurs conservés.
+  alchemy: {
+    label: 'Atelier d\'alchimie et catalyseurs d\'éclosion',
+    ticket: 169,
+    items: 'none',
+    ownEntry: true,
+    description: 'Mon village : bâtiment Atelier d\'alchimie, fabrication de catalyseurs (−10 / −30 / −60 min d\'incubation) et utilisation sur un œuf au chaud et soigné. Exige aussi le village. Recettes 🏡 Mon village → ⚗️ Alchimie. OFF : fabrication et utilisation suspendues, stocks conservés. Privé/pilote : RÉEL pour les comptes listés.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

@@ -17,7 +17,7 @@
 const VillageAssets = (() => {
   'use strict';
 
-  const ASSET_VERSION = '168-incubator-event-1';
+  const ASSET_VERSION = '169-alchemy-1';
   const BASE = 'assets/village/v1/';
   const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
   const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
@@ -38,6 +38,7 @@ const VillageAssets = (() => {
     forge: { 1: { file: 'forge-1', fit: 'bottom' } },   // #136 : emprise 3×3
     incubator: { 1: { file: 'incubator-1', fit: 'bottom' } },   // #157 : emprise 3×3
     incubateur_evenement: { 1: { file: 'incubator-event-1', fit: 'bottom' } },   // #168 : type précis (prioritaire sur le kind), emprise 2×2
+    alchemy: { 1: { file: 'alchemy-1', fit: 'bottom' } },   // #169 : emprise 2×2
   };
 
   const NATURE = {};

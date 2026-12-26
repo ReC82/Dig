@@ -598,6 +598,7 @@ const ADM_NAV = [
       { id: 'settings', label: 'Terrain & réglages',  keywords: 'parcelle grille extensions recette terrain chantiers pilotes appui long' },
       { id: 'catalog',  label: 'Bâtiments',           keywords: 'catalogue bâtiment ajouter statut soon active hidden incubateur forge' },
       { id: 'levels',   label: 'Niveaux & forge',     keywords: 'niveaux travaux maison forge branches durée mode pilote' },
+      { id: 'alchemy',  label: '⚗️ Alchimie',          keywords: 'atelier alchimie catalyseur éclosion recette gemmes charbon minutes accélérateur incubation' },
       { id: 'logs',     label: 'Journaux',            keywords: 'dernières actions journal réglages matériaux identifiants' },
     ] },
   { id: 'creatures',       group: 'village',     order: 20, icon: '🥚', label: 'Diglings (créatures)',                keywords: 'diglings digling œufs oeufs fossilisés créatures incubateur incubation éclosion opalisse exploration lithor taupyre mousselin premier œuf types bestiaire espèces éditions drop', load: () => loadCreaturesAdmin(),
@@ -652,7 +653,10 @@ function loadVipAdmin() { if (typeof vipAdminLoad === 'function') vipAdminLoad()
 /** Monuments (#132) : la rubrique vit dans monuments-admin.js (chargé après admin.js). Scindée en 4 rubriques (#162). */
 function loadMonumentsAdmin() { if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad(); }
 /** Mon village (#136) : village-admin.js. */
-function loadVillageAdmin() { if (typeof villageAdminLoad === 'function') villageAdminLoad(); }
+function loadVillageAdmin() {
+  if (typeof villageAdminLoad === 'function') villageAdminLoad();
+  if (typeof alchemyAdminLoad === 'function') alchemyAdminLoad();
+}
 /** Œufs fossilisés et créatures (#135, #157, #158) : creatures-admin.js. */
 function loadCreaturesAdmin() { if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad(); }
 /** Articles de la Boutique payés en pièces : revente/stock des matériaux (#134), runes (#144), bombes (#146). */
