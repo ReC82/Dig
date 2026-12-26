@@ -1,128 +1,92 @@
 # Ticket #184 — Grottes sauvages PvE des Diglings
 
-- Ticket : #184 « [P2][Diglings] Grottes sauvages PvE — prototype de conquête sur plusieurs jours et œuf exclusif » — https://github.com/ReC82/Dig/issues/184
-- Session DIGORCH du 26/12/2026.
+- Ticket : #184 « [P2][Grottes PvE] TEST public — étapes toutes les 1 h et progression par niveau de grotte » — https://github.com/ReC82/Dig/issues/184
+- Sessions DIGORCH du 26/12/2026 : prototype privé (`110a920`, matin), puis essai public (`1f71159`, soir). Ce rapport décrit l'état actuel.
 
 ## 1. État réel
 
-**Déployé en production `110a920` le 26/12/2026 à 10:08** (Bruxelles), **en recette privée pour le compte `lody` seul**. Les autres joueurs ne voient que
-l'annonce « Bientôt ». Le prototype est jouable du début à la fin.
+**EN LIGNE — TEST GRATUIT (tous)**, `1f71159`, déployé le 26/12/2026 à 19:15 (Bruxelles). En attente de ta recette. Classement : après lancement.
 
-**Les cinq visuels sont provisoires** : dessins vectoriels faits maison, car les crédits image OpenAI sont épuisés (section « API IA »).
+Tous les inscrits peuvent jouer les cinq combats de la Grotte des Karstos, recueillir un œuf d'essai et le faire éclore. Rien n'est dépensé ni gagné dans leur partie.
 
-![Aperçus : carte, combat, nid, œuf](ticket-184/apercus.webp)
+![Digling prêté, attente d'une heure, gardienne, éclosion d'essai](ticket-184/apercus-v2.webp)
 
-## 2. Résultat
+## 2. Ce qui change
 
-- Une grotte, la **Grotte des Karstos**, et une espèce exclusive proposée : le **Karsto**, un hérisson de calcaire (type roche, épique).
-- **Cinq étapes** : entrée, galerie basse, salle des piliers, pont des veilleurs, gardienne du nid. Une étape gagnée reste acquise, même après des semaines d'absence.
-- **Combat au tour par tour, sans hasard.** L'adversaire annonce son geste ; on choisit Attaquer, Se protéger ou la compétence. Les dégâts sont affichés avant de choisir.
-- **Une victoire par jour au plus**, minuit heure de Bruxelles : la grotte prend donc au moins cinq jours.
-- Un combat coûte 15 de stamina. Une défaite ne retire rien d'autre et la créature ne risque rien.
-- Au bout, **un œuf garanti**, à recueillir soi-même, une seule fois. Il ouvre la fenêtre de découverte habituelle, puis va dans l'incubateur.
-- Fermer le jeu en plein combat le suspend : on le reprend au même tour, sur n'importe quel appareil.
-- Une créature ne peut pas être à la fois en expédition et au combat.
+- **Ouvert à tous en TEST**, annoncé sur l'entrée et dans la grotte.
+- **1 heure entre deux étapes gagnées**, au lieu du lendemain. Le compte à rebours est réel et l'étape se rouvre sans recharger la page. Aucun délai après une défaite, ni avant l'œuf : environ 4 h pour les cinq combats.
+- **Tes 20 % sont gardés.** Ta victoire date de 10 h 54 : la « Galerie basse » est ouverte tout de suite.
+- **Une copie de ton Digling combat à sa place.** Elle a sa propre énergie ; le vrai n'est ni fatigué ni bloqué. Un joueur sans Digling reçoit un Mousselin prêté, avec l'explication pour obtenir le sien.
+- **L'œuf et l'éclosion d'essai restent dans la grotte** : ni incubateur, ni bestiaire, ni collection.
+- **Niveaux de grotte** : recueillir l'œuf termine le niveau 1 (100 %, conservé, non rejouable) et débloque le niveau 2, affiché « À venir ». Une étape et un niveau portent maintenant des noms différents à l'écran.
+- **Visuels définitifs** : Karsto, œuf, carte, arène et nid.
 
-### Barème proposé (à valider)
+### Réglages (panel → 🥚 Diglings → 🕳️ Grottes)
 
-| Étape | PV | Attaque | Défense | Bouclier | Vitesse | Gestes, en boucle |
-|---|---|---|---|---|---|---|
-| 1. Entrée | 52 | 8 | 8 | 0 | 8 | attaque, élan, coup puissant |
-| 2. Galerie basse | 62 | 9 | 9 | 4 | 8 | attaque, attaque, élan, coup puissant |
-| 3. Salle des piliers | 66 | 10 | 10 | 6 | 9 | attaque, carapace, élan, coup puissant |
-| 4. Pont des veilleurs | 70 | 11 | 11 | 8 | 10 | élan, coup puissant, attaque, carapace |
-| 5. Gardienne du nid | 80 | 11 | 12 | 10 | 10 | attaque, élan, coup puissant, carapace, attaque |
+| Réglage | Valeur | Origine |
+|---|---|---|
+| Attente, niveaux 1 / 2 / 3 / 4 | 1 h / 2 h / 4 h / 8 h | ton arbitrage |
+| Énergie par combat | 15 | ton arbitrage |
+| Énergie d'essai rendue | 1 par minute, 100 au départ | mon choix : les cinq combats passent sans attendre ; fixé dans `server/wildCaveData.js` |
+| Digling prêté | Mousselin, statistiques moyennes | mon choix : la créature commune du premier œuf |
 
-Vie restante de la créature après un combat joué en lisant les annonces, puis en attaquant sans arrêt (statistiques moyennes de l'espèce) :
+Un changement d'attente s'applique aussi aux attentes en cours. « Lever l'attente » rouvre l'étape d'un compte ; ce bouton reste réservé au panel.
 
-| Espèce | Étape 1 | Étape 3 | Étape 5 |
-|---|---|---|---|
-| Mousselin (commun) | 69 % / 58 % | 60 % / 27 % | 18 % / **défaite** |
-| Opalisse (rare) | 83 % / 74 % | 75 % / 50 % | 30 % / **défaite** |
-| Fougerol | 87 % / 74 % | 82 % / 65 % | 52 % / 26 % |
-| Cendrako | 96 % / 96 % | 93 % / 93 % | 82 % / 55 % |
+## 3. Test à faire (5 min, puis 1 h d'attente)
 
-- Chaque espèce peut gagner chaque étape, même avec des statistiques 10 % sous la moyenne. Dans ce dernier cas, Mousselin et Opalisse doivent jouer finement contre la gardienne.
-- Les espèces les plus fortes passent toute la grotte en attaquant sans arrêt : la difficulté n'est pas encore égale pour tous.
-- Chiffres simulés : `node tools/balance/wild-cave-184-sim.js`.
+1. Jeu (Ctrl+F5) → 📦 Collection → 🎒 Inventaire → 🦎 Diglings → **Grottes sauvages**. Attendu : pastille TEST, 20 %, « Galerie basse » jouable.
+2. Choisir l'Opalisse ou Niviko → « Combattre ». Attaquer sur « prend son élan », se protéger sur « coup puissant ! ». Attendu : 40 %, puis un décompte proche de 60:00.
+3. Fermer et rouvrir : le décompte continue. Regarder la fiche du vrai Digling : stamina inchangée.
+4. Avec un autre compte : même entrée, à 0 %, avec un Mousselin prêté.
+5. Après les cinq étapes : « Recueillir l'œuf », « Faire éclore », puis « Grotte niveau 2 débloquée ».
 
-### Garde-fous
-
-- Tout est décidé par le serveur : ordre des étapes, jour, dégâts, dépense, œuf. Changer de créature, d'appareil ou d'heure sur le téléphone ne donne pas de seconde victoire.
-- Double clic, renvoi ou deux appareils : un seul combat, une seule dépense, un seul tour, un seul œuf.
-- Les forces sont figées au début du combat : un réglage ne change que les suivants. Le panel refuse un réglage permettant de finir en un jour.
-- Le Karsto ne peut venir que du nid : le panel refuse de lui ouvrir une autre source.
-- Aucune pièce, aucun fragment, aucun point de classement, aucun bonus de pioche.
-- **En recette** : seules les créatures de test entrent, l'œuf est un œuf de test (hors quota, sans numéro public, absent du bestiaire) et l'incubateur reçoit une première réserve de charbon offerte (48 h).
-- Extensible : une grotte, ses étapes, ses statistiques et ses prérequis sont des données. Des embranchements sont possibles sans refonte ; les types existent, mais sans effet.
-
-Fichiers principaux : `server/wildCave.js`, `server/wildCaveCombat.js`, `server/wildCaveData.js`, `server/wildCaveRoutes.js`, `public/js/wildCave.js`, `public/admin/wild-cave-admin.js`.
-
-## 3. Procédure de test (propriétaire, environ 10 min)
-
-1. Jeu (Ctrl+F5) → 📦 Collection → 🎒 Inventaire → 🦎 Diglings → **Grottes sauvages**. Attendu : carte de la grotte, 0 %, une étape ouverte.
-2. Choisir l'Opalisse de test, « Combattre ». Attendu : 15 de stamina en moins.
-3. Attaquer sur « prend son élan », se protéger sur « coup puissant ! ». Attendu : victoire, 20 %, puis « La colonie se repose ».
-4. En plein combat, fermer l'onglet et revenir. Attendu : même tour.
-5. Panel → 🥚 Diglings → 🕳️ Grottes → **Jour suivant**, puis étape suivante. Répéter jusqu'à la gardienne.
-6. « Recueillir l'œuf ». Attendu : fenêtre de découverte, œuf cavernicole dans 🥚 Objets spéciaux.
-7. Placer l'œuf dans un incubateur libre. L'incubation proposée dure 96 h. Les 48 premières heures de charbon sont offertes ; ensuite, il faut
-   recharger avec ton charbon et caresser l'œuf chaque jour.
-8. Autre compte : aucune entrée « Grottes sauvages ».
-
-La stamina remonte avec le temps. Pour enchaîner les cinq étapes, mets « Stamina par combat » à 0 dans la même carte du panel.
-Tout recommencer : panel → 🧪 Avant-premières → `wild_caves` → Réinitialiser (l'œuf et le Karsto de test sont retirés, l'Opalisse reste).
-
-Pour les développeurs : `node --test test/wild-caves-184.test.js` et `test/e2e/wild-cave-184.e2e.js` (serveur de test, port 3184).
+Pour aller plus vite : panel → Grottes → **Lever l'attente**.
 
 ## 4. Vérifications
 
-- **Tests locaux** : profil CRITIQUE, 277/277 fichiers, **2119/2119 verts** en 14 min 22 s (arbre `73a25b219f5a`). Preuve réutilisée pour develop et la
-  release, au contenu identique.
-- **GitHub Actions** : branche `a63d3ba` success (https://github.com/ReC82/Dig/actions/runs/51924290004) ; develop `110a920` success
-  (https://github.com/ReC82/Dig/actions/runs/51925850134) ; main `110a920` success (https://github.com/ReC82/Dig/actions/runs/51926136861).
-- **Version servie** : `1.0.0+110a920` sur les deux domaines.
-- **Copie de la base de production** : démarrage sain, `quick_check` ok, données des joueurs identiques avant et après.
-- `test/wild-caves-184.test.js` (11 tests) : combat, accès, une victoire par jour avec minuit à la milliseconde, combat à cheval sur minuit, quarante jours d'absence, défaite, abandon, expédition, œuf unique, incubation, éclosion, réglages, remise à zéro, langues et images.
-- Parcours Chromium **71/71** : 320 / 390 / PC, FR/EN/NL/ES, double clic, F5 en plein combat, second appareil, Retour du téléphone, mouvement réduit, cinq étapes, œuf, panel.
-- **Défauts trouvés et corrigés pendant la recette** : boutons principaux gris, en-tête décalé, léger débordement à 320 px.
-- **Non fait** : essai sur téléphone réel ; attente réelle de plusieurs jours et des 96 h d'incubation (l'heure est avancée dans les tests).
-
-**Données des joueurs** : trois tables ajoutées (`wild_cave_settings`, `wild_cave_progress`, `wild_cave_battles`), une espèce et une édition en brouillon ; aucune donnée de joueur modifiée.
+- **Isolation** : la base entière est comparée avant et après un parcours complet (défaite, cinq victoires, œuf, éclosion), pour lody, un inscrit et un joueur sans Digling. Seules les tables de l'essai changent.
+- **Rythme** : refus à 0, 31, 59 min et à 1 ms de l'heure, ouverture à 60 min ; minuit, 40 jours d'absence, changement de Digling, horloge du téléphone faussée, horloge du serveur reculée.
+- **Ancien verrou** : étape conservée et ouverte une heure après la victoire, même si la date manque.
+- **Niveaux** : une grotte de niveau 2 fictive vérifie l'ouverture unique, l'attente de 2 h et la progression séparée.
+- **Tests locaux** : profil CRITIQUE, 288/288 fichiers, **2214/2214 verts** en 14 min 41 s (arbre `fc5ff1283a42`) ; preuve réutilisée pour develop et la release, au contenu identique.
+- **Parcours Chromium** : 102/102 (320 / 390 / PC, FR/EN/NL/ES, double clic, F5, second appareil, Retour, mouvement réduit).
+- **GitHub Actions** : branche `ea8347c` success (https://github.com/ReC82/Dig/actions/runs/51986229191) ; develop `1f71159` success (https://github.com/ReC82/Dig/actions/runs/51988063995) ; main `1f71159` encore en cours à la rédaction, même contenu (https://github.com/ReC82/Dig/actions/runs/51988351195).
+- **Copie de la base de production** : démarrage sain, `quick_check` ok, comptes, sauvegardes, classements, créatures, œufs et inventaires identiques.
+- **Non fait** : essai sur téléphone réel ; quatre heures d'attente réelles (l'heure est simulée).
 
 ## 5. Déploiement
 
-- `aef3f5d` → `110a920`, par `scripts/deploy.sh`. Sauvegarde vérifiée : `dig-20261226-100849-pre-deploy-110a920.sqlite`.
-- Après déploiement : 200 sur les deux domaines, aucun redémarrage automatique, aucune erreur trouvée au journal, `quick_check` ok. Comptes, sauvegardes,
-  classements, bâtiments, inventaires, œufs et créatures identiques à la sauvegarde juste après la mise en service.
-- Décision `issue184-wild-caves-owner-recette-2026-12-26` appliquée une fois.
-- **Retour arrière** : panel → 🧪 Avant-premières → `wild_caves` sur OFF (parcours et œuf conservés, créature libérée). Pour le code :
-  `git -C /home/ubuntu/Dig reset --keep aef3f5d` puis `sudo systemctl restart dig` (base à conserver).
-- **Drapeaux (#139)** : `wild_caves` absent → `private` [`lody`], exception documentée dans `scripts/beta-flags-audit.js`. Aucun autre changement.
+- `6277743` → `1f71159` par `scripts/deploy.sh`. Sauvegarde vérifiée : `dig-20261226-191539-pre-deploy-1f71159.sqlite`.
+- Servi : `1.0.0+1f71159` sur les deux domaines (200), aucun redémarrage automatique, aucune erreur au journal, `quick_check` ok. Comptes, sauvegardes, classements, créatures, œufs et inventaires identiques à la sauvegarde.
 
-## 6. Recette UX (#139)
+- **Données** : une table ajoutée (`wild_cave_trial_fighters`) et une colonne (`wild_cave_progress.hatched_ms`). Aucune donnée joueur modifiée.
+- **Drapeau (#139)** : `wild_caves` : privé [lody] → TEST (tous), par la décision `issue184-wild-caves-free-test-2026-12-26`, appliquée une fois. Un OFF du panel est respecté.
+- **Retour arrière** : d'abord panel → 🧪 Avant-premières → `wild_caves` sur OFF, car l'ancien code créait un œuf de test dans le stock commun. Puis `git -C /home/ubuntu/Dig reset --keep 6277743` et `sudo systemctl restart dig` (base à conserver).
 
-- Tenus : action principale visible sans défiler à 320 × 640 (carte, combat, nid), règles derrière ⓘ, textes courts, cibles d'au moins 44 px, clavier et Échap, mouvement réduit, animations courtes dans l'élément concerné (élan, impact, jauge).
-- **U13 non tenu** : cinq visuels provisoires (Karsto, œuf, carte, arène, nid). Ils sont propres, mais plus simples que le reste du jeu.
-- Sur PC, la fenêtre reste une colonne centrée de 640 px.
+## 6. Choix faits seul
 
-## 7. API IA (#154)
+- L'éclosion d'essai est immédiate : l'incubateur du village est réel et aurait été occupé.
+- L'annonce « Bientôt » est archivée par la nouveauté, pour ne pas annoncer comme futur ce qui est jouable. L'ouverture réelle aura sa propre annonce.
+- Pas de point rouge « nouveau » : il est réservé aux zones réelles, pas aux essais (#164).
+- La progression réelle reste verrouillée dans le code. Elle partirait de zéro, sans rien reprendre de l'essai.
+- Un niveau événementiel pourra s'ajouter comme une grotte de plus. Rien n'est développé pour cela.
 
-**Aucun appel.** Les crédits image étaient déjà épuisés (`insufficient_quota`, 26/12 à 08:53, session #183). Les visuels définitifs sont dans la file graphique
-(`docs/DA-RATTRAPAGE-167.md`) et remplaceront les provisoires sous les mêmes noms de fichiers.
+## 7. Recette UX (#139)
 
-## 8. Changelog, Bientôt et nettoyage
+Tenus : action principale visible sans défiler (320 × 640, 390, PC), règles derrière ⓘ, textes courts, cibles tactiles, mouvement réduit, **U13** (visuels définitifs), **U14** (œuf qui remue, éclosion, décompte). Sur PC, la fenêtre reste une colonne centrée.
 
-- Changelog joueur : aucun, recette privée.
-- Bientôt : « Des grottes sauvages à conquérir » (`grottes-sauvages`), sans date ni nom d'espèce. À l'ouverture : `"replacesSoon": "grottes-sauvages"`.
-- Animation du ticket #185 non reprise : elle n'est pas validée.
-- Stockage : supprimés, dossier de session (13,3 Mo), base de test (6,2 Mo), worktree de release (242,3 Mo) et worktree du ticket ; échecs : 0.
+## 8. API IA (#154)
 
-## 9. Questions au propriétaire
+5 appels `gpt-image-2.5-sunburst`, 5 images retenues au premier essai, **≈ 0,34 USD**. Provenance : `art/creatures/karsto/provenance.json` et journal `caves-184.jsonl` ; outils `generate-visual.js` et `generate-cave.js`. Décembre : ≈ 26,84 USD estimés, aucun refus de crédit en cours.
 
-1. **Gardes-tu le Karsto** (nom, hérisson de calcaire) ? Recommandé : oui.
-2. **Valides-tu 5 étapes, 1 victoire par jour et 15 de stamina ?** Recommandé : oui pour ouvrir, puis ajuster sur retours.
-3. **Combien d'œufs, et la grotte se rejoue-t-elle ?** Recommandé : un œuf par compte à vie, sans limite globale, grotte non rejouable. Personne n'arrive trop tard, et l'œuf reste une preuve de conquête.
-4. **Ouvrir avant ou après les visuels définitifs ?** Recommandé : après, ce qui demande une recharge des crédits image, de ta main.
+## 9. Changelog et nettoyage
 
-L'ouverture publique est verrouillée dans le code jusqu'à ces réponses.
+- Changelog : `2026-12-26-essai-grottes` (« Essaie les grottes sauvages gratuitement »), `replacesSoon: grottes-sauvages`.
+- Stockage : supprimés, dossier de session (56,2 Mo) et worktree de release ; worktree du ticket retiré après intégration ; échecs : 0.
+
+## 10. Suite et décisions
+
+Aucune décision nécessaire pour cet essai. Après tes retours, il restera à décider :
+
+1. l'ouverture réelle : œuf réel, quota, grotte rejouable ou non (recommandé : un œuf par compte, sans limite globale, non rejouable) ;
+2. le contenu du niveau 2. Je propose une autre roche et une autre espèce, avec cinq à six étapes et des adversaires environ 25 % plus solides.
