@@ -347,7 +347,7 @@ const DigRunes = (() => {
       b.addEventListener('click', () => { input.value = String(q); sync(); });
       quick.appendChild(b);
     }
-    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { pending = null; _draw(); });
     ok.addEventListener('click', () => _sendBuy(it));
     input.addEventListener('input', sync);
@@ -366,7 +366,7 @@ const DigRunes = (() => {
     if (data.sandbox) f.appendChild(el('p', 'mon-note muted', tr('test')));
     const ok = el('button', 'btn btn-primary matshop-confirm', tr('act_confirm')); ok.type = 'button';
     ok.disabled = !!active || !!pending.busy;
-    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { pending = null; _draw(); });
     ok.addEventListener('click', () => _sendActivate(it));
     const btns = el('div', 'mon-actions'); btns.append(ok, no);

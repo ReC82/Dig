@@ -580,7 +580,7 @@ const DigBombs = (() => {
       b.addEventListener('click', () => { input.value = String(q); sync(); });
       quick.appendChild(b);
     }
-    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { pending = null; _draw(); });
     ok.addEventListener('click', () => _sendBuy(it));
     input.addEventListener('input', sync);

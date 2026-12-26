@@ -667,7 +667,6 @@ const HudSheets = (() => {
   let _opener = null;
   let _last = '';
   let _timer = null;
-  let _hist = false;
 
   const $ = id => document.getElementById(id);
   const isOpen = () => !!_kind;
@@ -708,7 +707,6 @@ const HudSheets = (() => {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 
-  function _onPop() { if (_kind) { _hist = false; close(); } }
 
   /** Ouvre la fiche `kind` ; une autre fiche ouverte est remplacée (jamais deux à la fois). */
   function open(kind, opener, sec = null) {
@@ -734,8 +732,6 @@ const HudSheets = (() => {
     if (sc && sec) { const el = $('hud-modal-body')?.querySelector(`[data-sec="${sec}"]`); if (el) sc.scrollTop = Math.max(0, el.offsetTop - sc.offsetTop - 8); }
     if (first) {
       document.addEventListener('keydown', _onKey);
-      // Bouton Retour du téléphone : ferme la fiche au lieu de quitter le jeu
-      try { history.pushState({ digHud: 1 }, ''); _hist = true; window.addEventListener('popstate', _onPop); } catch (_) { _hist = false; }
       _timer = setInterval(() => { if (!document.hidden) _paint(false); }, 1000);
     }
     $('btn-hud-modal-x')?.focus({ preventScroll: true });
@@ -757,8 +753,6 @@ const HudSheets = (() => {
     clearInterval(_timer);
     _timer = null;
     document.removeEventListener('keydown', _onKey);
-    window.removeEventListener('popstate', _onPop);
-    if (_hist) { _hist = false; try { if (history.state && history.state.digHud) history.back(); } catch (_) {} }
     const o = _opener;
     _opener = null;
     if (o && o.isConnected && typeof o.focus === 'function') o.focus({ preventScroll: true });

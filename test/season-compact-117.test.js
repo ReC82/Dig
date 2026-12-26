@@ -264,8 +264,7 @@ test('navigation : un seul panneau, retour Android et sortie de l\'onglet', () =
   const sw = MAIN.slice(MAIN.indexOf('function switchView('), MAIN.indexOf('// ── Guide des trois boutiques'));
   assert.match(sw, /_leaveSeason\(\)/);
   assert.match(sw, /opts\.seasonTab/);
-  assert.match(MAIN, /history\.pushState\(\{ digSeason: 1 \}, ''\)/);
-  assert.match(MAIN, /if \(history\.state && history\.state\.digSeason\) return;/);
+  assert.match(MAIN, /add\(\(_seasTab !== 'ranking'\) \+ !!_seasSub, 'season', _seasonUp\)/);   // gestionnaire commun (#196)
   assert.match(MAIN, /e\.key === 'Escape'[^\n]*_seasonUp\(\)/);
   // Collection → Semaine, jamais une ancre
   assert.match(MAIN, /data-season-collection\]'\)\) \{ switchView\('collection', \{ collectionTab: 'week' \}\)/);
