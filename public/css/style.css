@@ -5323,6 +5323,35 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .matshop-form .btn:disabled { opacity: 0.5; cursor: default; }
 .bomb-ico { font-size: 1.4rem; display: inline-flex; align-items: center; justify-content: center; }
 .bombshop .bomb-compat { white-space: normal; }
+/* #179 : avertissement obligatoire avant une bombe sur un bloc légendaire — vraie fenêtre modale (le fond capte les taps). */
+.bomb-legend-modal { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: center; justify-content: center; padding: 14px;
+  background: rgba(2, 6, 23, 0.78); touch-action: none; }
+.bomb-legend-sheet { width: min(380px, 100%); max-height: calc(100vh - 28px); overflow: auto; padding: 16px 16px 14px; border-radius: 16px; text-align: center;
+  background: linear-gradient(180deg, #1f2937, #111827); border: 1px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), 0 0 24px rgba(250, 204, 21, 0.18); color: var(--text, #f1f5ec);
+  animation: bomb-legend-in 180ms ease-out; }
+@keyframes bomb-legend-in { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
+.bomb-legend-art { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
+.bomb-legend-block { width: 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center; font-size: 2.6rem; border-radius: 12px;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.25), transparent 70%); }
+.bomb-legend-block img { width: 56px; height: 56px; object-fit: contain; }
+.bomb-legend-bomb { font-size: 1.6rem; }
+.bomb-legend-egg { position: relative; width: 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center; font-size: 2.4rem; }
+.bomb-legend-egg img { width: 64px; height: 64px; object-fit: contain; filter: grayscale(0.55) brightness(0.8); }
+.bomb-legend-no { position: absolute; inset: 6px; border: 4px solid #ef4444; border-radius: 50%; pointer-events: none; }
+.bomb-legend-no::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: #ef4444; transform: rotate(45deg); }
+.bomb-legend-title { margin: 2px 0 6px; font-size: 1.1rem; color: #fde68a; }
+.bomb-legend-text { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.35; }
+.bomb-legend-chance { margin: 0 0 8px; font-size: 0.85rem; font-weight: 700; color: #86efac; }
+.bomb-legend-what { margin: 0 0 12px; font-size: 0.78rem; color: var(--muted, #a1a1aa); }
+.bomb-legend-actions { display: flex; flex-direction: column; gap: 8px; }
+.bomb-legend-actions .btn { min-height: 44px; padding: 8px 14px; border-radius: 12px; font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+  touch-action: manipulation; border: 1px solid var(--border, rgba(255,255,255,0.18)); background: rgba(255, 255, 255, 0.07); color: var(--text, #f1f5ec); }
+.bomb-legend-keep { border-color: rgba(250, 204, 21, 0.85) !important; background: rgba(250, 204, 21, 0.24) !important; color: #fde68a !important; }
+.bomb-legend-use { color: #fca5a5 !important; border-color: rgba(248, 113, 113, 0.55) !important; font-size: 0.85rem !important; }
+.bomb-legend-actions .btn:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+.bomb-legend-actions .btn:disabled { opacity: 0.55; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .bomb-legend-sheet { animation: none; } }
 
 /* #155 : rayon 📦 Coffres de la Boutique — liste d'abord, guide des boutiques ensuite */
 .shop-chests-tip { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; font-size: 0.72rem; font-weight: 700;

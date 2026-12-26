@@ -2186,6 +2186,26 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
   });
 }
 
+/**
+ * #179 (GO du propriétaire du 25/12) — LECTURE SEULE, aucune règle de tirage modifiée : un bloc de matériau `blockId` à
+ * `depth` m, s'il était fini À LA MAIN, pourrait-il donner un œuf fossile à ce joueur ? Sert seulement au texte de
+ * l'avertissement avant une bombe (« le minage manuel aurait 10 % de chance »), jamais à un tirage : la bombe reste exclue
+ * (index unique, compteur handFinalByType). Conditions : drop publié pour ce compte, chance > 0, matériau ciblé, bloc
+ * NATUREL (`natural` : ni rune ni bloc festif), au moins une édition accessible à cette profondeur (stock, plafond, limite
+ * par joueur), aucune vérification anti-bot. Renvoie { chancePct } ou null (ne jamais promettre un tirage impossible).
+ */
+function eggHintForBlock(userId, { blockId, depth, natural, nowMs = Date.now() } = {}) {
+  try {
+    const s = settings().drop;
+    if (!natural || !s.enabled || !(s.chancePerMillion > 0) || !dropAudience(userId, s)) return null;
+    const mats = dropMaterials(s);
+    if (mats && !mats.includes(String(blockId))) return null;
+    if (!Number.isSafeInteger(depth) || !_poolAvailable(userId, s, depth).length) return null;
+    if (_antibotHold(userId, nowMs)) return null;
+    return { chancePct: Math.round(s.chancePerMillion / 100) / 100 };
+  } catch (_) { return null; }
+}
+
 // ── #163 : premier œuf (source « starter ») ─────────────────────────────────────
 
 const _starterKey = userId => `starter:${userId}`;
@@ -3055,6 +3075,7 @@ function adminView() {
 }
 
 module.exports = {
+  eggHintForBlock,
   eligibleMaterialBlocks, miningTalentBonus, talentResources, applyFoundingOpening, FOUNDING_153, LEGENDARY_153, applyLegendary153, dropMaterials,
   KEY, CHANNELS, DEFAULT_SETTINGS, DEFAULT_SPECIES, DEFAULT_EDITIONS, OWNER_DECISIONS, CreatureError,
   init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
