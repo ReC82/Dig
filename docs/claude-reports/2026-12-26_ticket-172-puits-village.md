@@ -54,7 +54,7 @@ Pour les développeurs : `node --test test/well-172.test.js` et `test/e2e/well-1
   Preuve réutilisée pour develop et la release (même arbre). Un premier passage, arrêté, avait révélé un échec dans `admin-domains-162` (mention ajoutée
   au panel) : corrigé, puis suite complète rejouée.
 - **GitHub Actions** : success pour la [branche `200fa72`](https://github.com/ReC82/Dig/actions/runs/51901924167) ; success pour
-  [develop `acba6ca`](success) ; success pour [main `acba6ca`](success).
+  [develop `acba6ca`](https://github.com/ReC82/Dig/actions/runs/51903406536) ; success pour [main `acba6ca`](https://github.com/ReC82/Dig/actions/runs/51903647485).
 - **Version servie** : `1.0.0+acba6ca` sur dig.lodygames.com et dig.lodylands.com (200).
 - `test/well-172.test.js` (9 tests) : temps serveur, double envoi, deux appareils, eau unique, boucle complète avec les cultures, déplacement,
   saison, pause, arrêt d'urgence, réinitialisation limitée à la recette, compte non listé refusé, biens réels inchangés.
@@ -108,4 +108,5 @@ le style Dig (U13), descente et remontée jouées une seule fois, mouvement réd
 
 ## Nettoyage
 
-@CLEAN@
+Bilan `end-ticket 172 --apply --remove-worktree` : 2 éléments supprimés (280,8 Mo : dossier de session 69,6 Mo, worktree du ticket 211,2 Mo),
+0 conservé, **0 échec**. Copie de la base de production et worktree de release supprimés avant.
