@@ -200,3 +200,10 @@ Choix faits seul : publier aussi les 5 autres images déjà choisies au brouillo
 ## Reste à faire
 
 Lot 3 proposé dans `docs/DA-RATTRAPAGE-167.md` (22 pictogrammes restants).
+
+## Nettoyage de fin de ticket
+
+**Nettoyage fin de ticket #167** : 3 élément(s) supprimé(s) (598.0 Mo) · libre 22.01 Go → 22.59 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-167-NOBJ2D (39.9 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-d1595ea (279.1 Mo)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-167 (279.1 Mo)
