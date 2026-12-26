@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-ecran-de-minage-compact",
+  "ticket": 195,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Un écran de minage plus clair",
+    "en": "A clearer mining screen",
+    "nl": "Een duidelijker mijnscherm",
+    "es": "Una pantalla de minería más clara"
+  },
+  "summaries": {
+    "fr": "Les points de vie, la Rage et les charges de ta pioche se lisent maintenant dans leurs barres. Le bouton « Bonus » montre tout ce qui augmente tes dégâts et tes pièces. La télé ×2 double toujours tes pièces, et t'explique d'abord comment.",
+    "en": "Hit points, Rage and your pickaxe charges are now written inside their bars. The \"Bonus\" button shows everything that boosts your damage and coins. The ×2 TV still doubles your coins, and explains how first.",
+    "nl": "Levenspunten, Woede en de ladingen van je houweel staan nu in hun balken. De knop \"Bonus\" toont alles wat je schade en munten verhoogt. De ×2-tv verdubbelt nog steeds je munten en legt eerst uit hoe.",
+    "es": "Los puntos de vida, la Furia y las cargas de tu pico se leen ahora dentro de sus barras. El botón «Bonus» muestra todo lo que aumenta tu daño y tus monedas. La tele ×2 sigue duplicando tus monedas y antes te explica cómo."
+  }
+}

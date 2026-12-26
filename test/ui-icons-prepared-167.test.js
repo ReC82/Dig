@@ -18,7 +18,7 @@ const { makeTmpDir } = require('./helpers/tmp-dir');
 
 const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, 'art', 'ui-icons');
-const LOT = ['village', 'runes', 'objets_speciaux'];
+const LOT = ['village', 'runes', 'objets_speciaux', 'duel'];   // duel : #195
 const dir = makeTmpDir('dig-ui-prepared-167-');
 process.env.DB_FILE = path.join(dir, 'unit.sqlite');
 
@@ -53,8 +53,8 @@ test('import : rangé et appliqué une seule fois, servi au jeu ; second démarr
   // Choix du panel déjà fait pour les runes (retour à l'emoji) : ne doit jamais être écrasé
   conn().prepare("INSERT INTO icon_studio_events (target, action, asset_sha, details) VALUES ('ui:runes', 'reverted_to_emoji', NULL, NULL)").run();
   const r = studio.importPreparedUiIcons();
-  assert.strictEqual(r.stored, 3);
-  assert.deepStrictEqual(r.applied.sort(), ['objets_speciaux', 'village']);
+  assert.strictEqual(r.stored, LOT.length);
+  assert.deepStrictEqual(r.applied.sort(), ['duel', 'objets_speciaux', 'village']);
   const icons = studio.uiIconMap().icons;
   assert.strictEqual(icons.village, `/media/icons/${prov.assets.village.sha}.webp`);
   assert.strictEqual(icons.objets_speciaux, `/media/icons/${prov.assets.objets_speciaux.sha}.webp`);

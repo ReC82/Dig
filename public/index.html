@@ -127,7 +127,7 @@
         <!-- Journal des événements du minage (#106) : hors du bloc, ne détourne aucun coup -->
         <button id="btn-minelog" type="button" aria-haspopup="dialog" aria-controls="minelog-panel" aria-expanded="false"
           aria-label="Journal du minage" title="Journal du minage" data-i18n-aria="minelog.open" data-i18n-title="minelog.open">
-          <span aria-hidden="true">📜</span><span class="minelog-label" data-i18n="minelog.btn">Journal</span><span class="minelog-dot" hidden></span>
+          <span class="mine-btn-i" aria-hidden="true">📜</span><span class="minelog-label mine-btn-l" data-i18n="minelog.btn">Journal</span><span class="minelog-dot" hidden></span>
         </button>
 
         <div id="block-header">
@@ -141,11 +141,12 @@
           <span id="block-icon"></span>
         </div>
 
+        <!-- #195 : PV actuels / max écrits dans la barre -->
         <div id="hp-bar-wrap">
           <div id="hp-bar"></div>
+          <div id="hp-text"></div>
         </div>
-        <div id="hp-text"></div>
-        <!-- Mode Rage (#166) : fine jauge, « Activer la rage », potions 🧪, aide ⓘ ; maintien de 3 s sur le bloc pendant la Rage -->
+        <!-- Mode Rage (#166, #195) : jauge avec texte intégré (la toucher ouvre l'explication), « Activer la rage », potions ; maintien de 3 s sur le bloc pendant la Rage -->
         <div id="rage-bar" class="rage-bar" hidden></div>
         <!-- Runes de transmutation (#144) : effet actif (prévision, recalée par le serveur à chaque sauvegarde) -->
         <button id="rune-hud" type="button" class="rune-hud" hidden></button>
@@ -162,27 +163,37 @@
         <div id="rune-pick" class="rune-pick" hidden></div>
         <!-- Pioche à charges (#71) : affichée seulement si le serveur l'active pour ce joueur -->
         <div id="pick-charges" class="pick-charges" hidden>
-          <div class="pick-charges-bar" aria-hidden="true"><div id="pick-charges-fill"></div></div>
           <div class="pick-charges-row">
-            <span id="pick-charges-text" class="pick-charges-text" aria-hidden="true"></span>
+            <div class="pick-charges-bar"><div id="pick-charges-fill"></div><span id="pick-charges-text" class="pick-charges-text" aria-hidden="true"></span></div>
             <span id="pick-charges-sr" class="sr-only"></span>
-            <span id="pick-charges-sub" class="pick-charges-sub" hidden></span>
-            <button id="btn-pick-refill" type="button" class="pick-charges-btn" data-i18n="pickaxe.btn_refill">Recharger</button>
+            <button id="btn-pick-refill" type="button" class="pick-charges-btn" data-i18n-aria="pickaxe.refill_aria" data-i18n-title="pickaxe.refill_aria"
+              aria-label="Recharger la pioche" title="Recharger la pioche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 9.2A8 8 0 0 0 5.4 7.4M4.4 14.8a8 8 0 0 0 14.2 1.8"/><path d="M5 3.4v4.2h4.2M19 20.6v-4.2h-4.2"/></svg></button>
+          </div>
+          <span id="pick-charges-sub" class="pick-charges-sub" hidden></span>
+        </div>
+        <!-- #195 : une seule rangée — dégâts et pièces réels du bloc, accès unique « Bonus » (fiche à onglets #174), récompense ×2 -->
+        <div class="mine-sum">
+          <div id="block-reward" aria-live="off"></div>
+          <button id="btn-block-bonus" type="button" class="mine-btn" aria-haspopup="dialog" data-i18n-aria="blk.open_bonus" data-i18n-title="blk.open_bonus"
+            aria-label="Voir les bonus du bloc" title="Voir les bonus du bloc">
+            <svg class="mine-btn-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4.5 11H9v9h6v-9h4.5z"/></svg><span class="mine-btn-l" data-i18n="blk.bonus">Bonus</span>
+          </button>
+          <!-- Bonus ×2 (publicité simulée). Noms neutres : les bloqueurs masquent .ad-btn, #ad-… (#46) -->
+          <div id="bonus-zone">
+            <button id="btn-bonus-boost" class="bonus-btn" type="button" aria-haspopup="dialog" aria-controls="bonus-pop" aria-expanded="false"
+              aria-label="Doubler la récompense">
+              <span class="bonus-btn-icon" aria-hidden="true">📺</span>
+              <span id="bonus-timer" class="bonus-btn-n" aria-hidden="true">×2</span>
+            </button>
+          </div>
+          <!-- Explication avant la pub : rien ne se lance au premier toucher (#195) -->
+          <div id="bonus-pop" class="bonus-pop" role="dialog" aria-labelledby="bonus-pop-title" hidden>
+            <strong id="bonus-pop-title" data-i18n="ui.btn_watch_ad">Doubler la récompense</strong>
+            <p id="bonus-pop-text"></p>
+            <button id="btn-bonus-watch" type="button" class="bonus-watch" data-i18n="ui.bonus_watch">Regarder</button>
           </div>
         </div>
-        <div id="block-reward" aria-live="off"></div>
-
-        <!-- Bonus ×2 (publicité simulée). Noms neutres : les bloqueurs masquent .ad-btn, #ad-… (#46) -->
-        <div id="bonus-zone">
-          <button id="btn-bonus-boost" class="bonus-btn"
-            data-i18n-aria="ui.btn_watch_ad"
-            aria-label="Doubler la récompense">
-            <span class="bonus-btn-icon">📺</span>
-            <span class="bonus-btn-text" data-i18n="ui.btn_watch_ad">Doubler la récompense</span>
-          </button>
-          <div id="bonus-timer" aria-live="polite"></div>
-        </div>
-        <!-- Bloc festif (#103) : indication sous le bouton (#156 : aucun décalage du bouton entre deux blocs) -->
+        <!-- Bloc festif (#103) : indication sous la rangée (#156 : aucun décalage entre deux blocs) -->
         <div id="festive-hint" class="festive-hint" hidden></div>
 
       </div>

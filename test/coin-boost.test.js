@@ -108,5 +108,6 @@ test('toutes les sources passent par setCoinBoost (aucune écriture directe de e
   }
   const main = read('public/js/main.js');
   assert.match(main, /_applyShopChestReward[\s\S]*?setCoinBoost\(reward\.mult/);
-  assert.match(main, /btn-bonus-boost[\s\S]*?setCoinBoost\(2, 2 \* 60_000\)/);
+  assert.match(main, /btn-bonus-boost[\s\S]*?setCoinBoost\(BONUS_MULT, BONUS_MIN \* 60_000\)/);
+  assert.match(main, /const BONUS_MULT = 2, BONUS_MIN = 2;/);   // ×2 pendant 2 min, inchangé (#195)
 });

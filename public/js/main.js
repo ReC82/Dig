@@ -15,7 +15,7 @@ const elBlockIcon    = document.getElementById('block-icon');
 const elBlockName    = document.getElementById('block-name');
 const elBlockRarity  = document.getElementById('block-rarity');
 const elBlockReward  = document.getElementById('block-reward');
-const elFestiveHint  = document.getElementById('festive-hint');   // bloc festif (#103), sous le bouton Doubler (#156)
+const elFestiveHint  = document.getElementById('festive-hint');   // bloc festif (#103), sous la rangée de synthèse (#156)
 const elHpBar        = document.getElementById('hp-bar');
 const elHpText       = document.getElementById('hp-text');
 const elUpgradesList = document.getElementById('upgrades-list');
@@ -688,6 +688,8 @@ function _backLayers() {
   }
   // Petits panneaux non bloquants
   if (view === 'dig' && typeof DigRunes !== 'undefined' && DigRunes.isQuickOpen()) add(1, 'runes', DigRunes.closeQuick);
+  if (view === 'dig' && typeof DigRage !== 'undefined' && DigRage.isPopOpen()) add(1, 'rage', DigRage.closePop);
+  if (view === 'dig' && !document.getElementById('bonus-pop').hidden) add(1, 'bonus', () => _toggleBonusPop(false));
   const lang = document.getElementById('lang-menu');
   if (lang && shown(lang)) add(1, 'lang', () => document.getElementById('lang-current').click());
   const tip = document.getElementById('help-tip');
@@ -771,55 +773,58 @@ function renderBoostBanner() {
 
 // ── Rendu bouton pub ──────────────────────────────────────────────────────────
 
+const BONUS_MULT = 2, BONUS_MIN = 2;   // multiplicateur et durée réellement accordés par la pub (gestionnaire plus bas)
+
 /**
- * Source de vérité unique pour l'état du bouton pub.
- * Gère : visibilité (jamais display:none), disabled, icône, texte, timer.
- *
- * Trois états :
- *   ready    — pub disponible → bouton actif, texte d'invitation
- *   used     — regardée il y a < 30 s → icône ✅, "Bonus déjà utilisé"
- *   cooldown — cooldown actif → icône ⏳, texte + countdown sous le bouton
+ * Source de vérité unique pour l'état du bouton ×2 (pub récompensée, #46, compact #195) : icône ronde + badge.
+ *   ready    — pub disponible → badge « ×2 »
+ *   used     — regardée il y a < 30 s → badge « ✓ »
+ *   cooldown — attente → badge « m:ss »
+ * Le bouton reste touchable dans tous les états : il ouvre l'explication (#bonus-pop), jamais la pub directement.
  */
 function updateAdButtonState() {
-  const btn    = document.getElementById('btn-bonus-boost');
-  const textEl = btn ? btn.querySelector('.bonus-btn-text') : null;
-  const iconEl = btn ? btn.querySelector('.bonus-btn-icon') : null;
-  const timer  = document.getElementById('bonus-timer');
+  const btn = document.getElementById('btn-bonus-boost');
   if (!btn) return;
+  const iconEl = btn.querySelector('.bonus-btn-icon');
+  const badge  = document.getElementById('bonus-timer');
+  const put = (el, k, v) => { if (el && el[k] !== v) el[k] = v; };   // appelé chaque seconde : rien n'est réécrit sans changement
+  btn.style.display = '';   // annule tout display:none hérité ou inline
 
-  // Garantit la présence dans le flux — annule tout display:none hérité ou inline
-  btn.style.display = '';
-
-  const available = Monetization.canWatchAd();
-  const remainMs  = Monetization.getCooldownRemainingMs();
-
-  if (available) {
-    // ── Pub disponible ────────────────────────────────────────────────────────
-    btn.disabled        = false;
+  const remainMs = Monetization.getCooldownRemainingMs();
+  const totalSec = Math.ceil(remainMs / 1000);
+  const min = Math.floor(totalSec / 60), sec = String(totalSec % 60).padStart(2, '0');
+  let wait = '';
+  if (Monetization.canWatchAd()) {
     btn.dataset.bonusState = 'ready';
-    if (iconEl) iconEl.innerHTML = UiIcons.html('doubler', '📺');   // pictogramme de l'atelier (#67-B)
-    if (textEl) textEl.textContent = t('ui.btn_watch_ad');
-    if (timer)  timer.textContent  = '';
-
-  } else if (remainMs > Monetization.AD_COOLDOWN_MS - 30_000) {
-    // ── Vient d'être regardée (< 30 s) ───────────────────────────────────────
-    btn.disabled        = true;
-    btn.dataset.bonusState = 'used';
-    if (iconEl) iconEl.textContent = '✅';
-    if (textEl) textEl.textContent = t('ui.ad_used');
-    if (timer)  timer.textContent  = '';
-
+    put(badge, 'textContent', `×${BONUS_MULT}`);
   } else {
-    // ── Cooldown actif ────────────────────────────────────────────────────────
-    btn.disabled        = true;
-    btn.dataset.bonusState = 'cooldown';
-    const totalSec = Math.ceil(remainMs / 1000);
-    const min      = Math.floor(totalSec / 60);
-    const sec      = totalSec % 60;
-    if (iconEl) iconEl.textContent = '⏳';
-    if (textEl) textEl.textContent = t('ui.ad_soon');
-    if (timer)  timer.textContent  = t('ui.ad_cooldown', { min, sec: String(sec).padStart(2, '0') });
+    wait = t('ui.ad_cooldown', { min, sec });
+    if (remainMs > Monetization.AD_COOLDOWN_MS - 30_000) {
+      btn.dataset.bonusState = 'used';
+      put(badge, 'textContent', '✓');
+    } else {
+      btn.dataset.bonusState = 'cooldown';
+      put(badge, 'textContent', `${min}:${sec}`);
+    }
   }
+  const ico = UiIcons.html('doubler', '📺');   // pictogramme de l'atelier (#67-B)
+  if (iconEl && iconEl.dataset.src !== ico) { iconEl.dataset.src = ico; iconEl.innerHTML = ico; }
+  const label = t('ui.btn_watch_ad') + (wait ? ` — ${wait}` : '');
+  if (btn.getAttribute('aria-label') !== label) { btn.setAttribute('aria-label', label); btn.title = label; }
+  put(document.getElementById('bonus-pop-text'), 'textContent', t('ui.bonus_explain', { mult: BONUS_MULT, min: BONUS_MIN }) + (wait ? ` ${wait}.` : ''));
+  put(document.getElementById('btn-bonus-watch'), 'disabled', !!wait);
+}
+
+/** Explication du bonus ×2 : ouverte par l'icône ; Échap, Retour ou un toucher ailleurs la ferme. */
+function _toggleBonusPop(open) {
+  const pop = document.getElementById('bonus-pop'), btn = document.getElementById('btn-bonus-boost');
+  if (!pop || pop.hidden === !open) return;
+  const inside = pop.contains(document.activeElement);
+  if (open) updateAdButtonState();
+  pop.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) document.getElementById('btn-bonus-watch').focus({ preventScroll: true });
+  else if (inside) btn.focus({ preventScroll: true });
 }
 
 // ── Rendu bloc ────────────────────────────────────────────────────────────────
@@ -870,14 +875,16 @@ function renderBlock() {
   // Pulsation critique
   elBlock.classList.toggle('hp-critical', ratio <= 0.25);
 
-  // Deux lignes compactes cliquables (#133, demande du propriétaire du 09/12) : dégâts du prochain coup et pièces
-  // de CE bloc (valeur réelle, gain par rapport à la base) ; le calcul complet est dans la fiche « Détail du bloc ».
+  // Synthèse compacte (#133, #195) : dégâts réels du prochain coup et pièces réelles de CE bloc ; la base, les bonus
+  // et le calcul complet sont dans la fiche « Détail du bloc » (bouton « Bonus »).
   // Coffre : ses récompenses viennent de sa table de loot (aucun calcul de pièces).
   const rewardHtml = HudSheets.blockLinesHtml();
   // Réécrit seulement si le contenu change : garde le focus clavier sur une ligne et évite le clignotement
-  if (rewardHtml !== _blockLinesLast) { _blockLinesLast = rewardHtml; elBlockReward.innerHTML = rewardHtml; }
-  // Bloc festif (#103) : indication SOUS le bouton « Doubler » (#156) — elle ne décale plus ni les lignes ni le
-  // bouton d'un bloc à l'autre ; un repère 🎄 est aussi dans la ligne des pièces.
+  if (rewardHtml !== _blockLinesLast) {
+    _blockLinesLast = rewardHtml; elBlockReward.innerHTML = rewardHtml;
+    document.getElementById('btn-block-bonus')?.classList.toggle('is-on', rewardHtml.includes(' data-fx='));   // au moins un bonus actif (#195)
+  }
+  // Bloc festif (#103) : indication SOUS la rangée de synthèse (#156) — elle ne décale rien d'un bloc à l'autre.
   const festiveTxt = b.festiveId ? t('festive.block_hint') + (Upgrades.getAutoDigDamage() > 0 ? ` ${t('festive.autodig_hint')}` : '') : '';
   if (elFestiveHint && elFestiveHint.textContent !== festiveTxt) { elFestiveHint.textContent = festiveTxt; elFestiveHint.hidden = !festiveTxt; }
   HudSheets.refresh();   // fiche « Détail du bloc » ouverte : suit le nouveau bloc, les PV et les bonus
@@ -890,6 +897,8 @@ elBlockReward.addEventListener('click', e => {
   const btn = e.target.closest?.('[data-blk]');
   if (btn) HudSheets.open('block', btn, btn.dataset.blk);
 });
+// Accès unique « Bonus » (#195) : même fiche, onglet Pioche puis Pièces (#174)
+document.getElementById('btn-block-bonus')?.addEventListener('click', e => HudSheets.open('block', e.currentTarget, 'dmg'));
 
 // ── Rendu upgrades ────────────────────────────────────────────────────────────
 
@@ -8522,8 +8531,6 @@ function renderCharges() {
   if (gSr) gSr.textContent = gFull;
   const refillBtn = document.getElementById('btn-pick-refill');
   refillBtn.hidden = !(PickaxeCharges.config.refillPacks || []).length || p.charges >= cap - 1;
-  // En panne, l'accès à la recharge en pièces est explicite (#145)
-  refillBtn.textContent = t(blunt ? 'pickaxe.btn_refill_blunt' : 'pickaxe.btn_refill');
   // Fin de panne : bonus de la pioche de retour (une seule annonce)
   if (_pickWasBlunt && !blunt) {
     if (Date.now() - _pickBluntSince >= PICK_RESUMED_TOAST_MIN_MS) showAchievement('⛏', t('pickaxe.resumed_toast'), 'success', { cat: 'mine', ev: 'pickaxe' });
@@ -8970,13 +8977,18 @@ elBlock.addEventListener('keydown', (e) => {
 
 // Bouton pub récompensée — accorde un boost ×2 pendant 2 min (visible sur le bloc)
 // Si un boost est déjà actif, la pub prolonge sa durée (règle de setCoinBoost, #47).
-document.getElementById('btn-bonus-boost').addEventListener('click', () => {
+// L'icône ouvre l'explication ; seul « Regarder » lance la pub (#195).
+document.getElementById('btn-bonus-boost').addEventListener('click', () => _toggleBonusPop(document.getElementById('bonus-pop').hidden));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') _toggleBonusPop(false); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest?.('#bonus-pop, #btn-bonus-boost')) _toggleBonusPop(false); }, true);
+document.getElementById('btn-bonus-watch').addEventListener('click', () => {
+  _toggleBonusPop(false);
   if (!Monetization.canWatchAd()) return;
   if (!Blocks.current) return;
 
   Monetization.showRewardedAd(
     () => {
-      GameState.setCoinBoost(2, 2 * 60_000);
+      GameState.setCoinBoost(BONUS_MULT, BONUS_MIN * 60_000);
       const finalMult = GameState.getCoinBoostMultiplier();
       showAchievement('📺', t('notif.boost_activated', { mult: finalMult }));
       renderBlock();          // affiche immédiatement "💰 X ⚡×N → 💰 Y"

@@ -21,7 +21,7 @@ const DigPvp = (() => {
 
   const TXT = {
     fr: {
-      entry: 'Duels', title: '⚔️ Duels', close: 'Fermer',
+      entry: 'Duel', title: '⚔️ Duels', close: 'Fermer',
       today: 'Manches du jour : {used}/{max}', frags_today: 'Fragments gagnés aujourd\'hui : {n}/{max} 🔮',
       all_done: 'Tes 3 manches du jour sont jouées. Nouvelles manches à {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
@@ -53,7 +53,7 @@ const DigPvp = (() => {
       err: 'Action impossible : {msg}',
     },
     en: {
-      entry: 'Duels', title: '⚔️ Duels', close: 'Close',
+      entry: 'Duel', title: '⚔️ Duels', close: 'Close',
       today: 'Today\'s rounds: {used}/{max}', frags_today: 'Fragments won today: {n}/{max} 🔮',
       all_done: 'You\'ve played your 3 rounds for today. New rounds at {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
@@ -85,7 +85,7 @@ const DigPvp = (() => {
       err: 'Action not possible: {msg}',
     },
     nl: {
-      entry: 'Duels', title: '⚔️ Duels', close: 'Sluiten',
+      entry: 'Duel', title: '⚔️ Duels', close: 'Sluiten',
       today: 'Rondes vandaag: {used}/{max}', frags_today: 'Fragmenten gewonnen vandaag: {n}/{max} 🔮',
       all_done: 'Je hebt je 3 rondes van vandaag gespeeld. Nieuwe rondes om {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
@@ -117,7 +117,7 @@ const DigPvp = (() => {
       err: 'Actie niet mogelijk: {msg}',
     },
     es: {
-      entry: 'Duelos', title: '⚔️ Duelos', close: 'Cerrar',
+      entry: 'Duelo', title: '⚔️ Duelos', close: 'Cerrar',
       today: 'Rondas de hoy: {used}/{max}', frags_today: 'Fragmentos ganados hoy: {n}/{max} 🔮',
       all_done: 'Ya jugaste tus 3 rondas de hoy. Nuevas rondas a las {when}.',
       tier: '{d} · {r} 🔮', min: '{n} min', sec: '{n} s',
@@ -321,10 +321,11 @@ const DigPvp = (() => {
     _entry.id = 'btn-pvp'; _entry.type = 'button'; _entry.hidden = true;
     _entry.dataset.discNode = 'dig:pvp';   // point « nouveau » (#164)
     _entry.setAttribute('aria-haspopup', 'dialog'); _entry.setAttribute('aria-controls', 'pvp-modal');
-    _entry.innerHTML = '<span aria-hidden="true">⚔️</span><span class="pvp-entry-label"></span><span class="pvp-dot" hidden></span>';
+    _entry.innerHTML = '<span class="mine-btn-i" aria-hidden="true" data-ui-icon="duel">⚔️</span><span class="pvp-entry-label mine-btn-l"></span><span class="pvp-dot" hidden></span>';
     _entry.addEventListener('click', e => { e.stopPropagation(); openModal(); });
     const host = document.getElementById('block-container') || document.body;
     host.appendChild(_entry);
+    if (typeof UiIcons !== 'undefined') UiIcons.decorate(_entry);   // deux mineurs face à face (#195), épées en repli
     _modal = document.createElement('div');
     _modal.id = 'pvp-modal'; _modal.className = 'pvp-modal'; _modal.hidden = true;
     _modal.setAttribute('role', 'dialog'); _modal.setAttribute('aria-modal', 'true'); _modal.setAttribute('aria-labelledby', 'pvp-title');

@@ -206,6 +206,74 @@
     },
     "masterSha256": "e1dba2344b61408004bc7b7e40e286eda1d6ffb9149b12b966dc2dfe34fe11a1"
    }
+  },
+  "duel": {
+   "target": "ui:duel",
+   "sha": "428118395697750a",
+   "file": "duel-428118395697750a.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Duel\" (French label: \"Raccourci Duel (en haut à gauche du bloc)\"), the small \"Duel\" shortcut button of the mining screen that opens the one-versus-one miner duels; the icon must clearly evoke this function and nothing else. Visual description: Two rival miners' heads in profile facing each other nose to nose, game interface pictogram in a premium stylized 3D low-poly style. Two bold stylized realistic miner heads seen strictly from the side, staring each other down face to face with determined looks: the left one a bearded man with a yellow mining helmet, the right one a woman with a red mining helmet, each helmet with a small headlamp; heads and helmets only, cropped at the neck, very large in the frame, a thin bright gap between the two noses; no weapons, no swords, no gloves, no bodies; the CONFRONTATION must read at 24 pixels. Palette: warm skin tones, bright yellow helmet on the left, bright red helmet on the right, brown beard, warm white headlamps. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Raccourci Duel (en haut à gauche du bloc)",
+     "en": "Duel",
+     "context": "small \"Duel\" shortcut button of the mining screen that opens the one-versus-one miner duels"
+    },
+    "brief": {
+     "subject": "Two rival miners' heads in profile facing each other nose to nose",
+     "details": "Two bold stylized realistic miner heads seen strictly from the side, staring each other down face to face with determined looks: the left one a bearded man with a yellow mining helmet, the right one a woman with a red mining helmet, each helmet with a small headlamp; heads and helmets only, cropped at the neck, very large in the frame, a thin bright gap between the two noses; no weapons, no swords, no gloves, no bodies; the CONFRONTATION must read at 24 pixels.",
+     "palette": "Palette: warm skin tones, bright yellow helmet on the left, bright red helmet on the right, brown beard, warm white headlamps.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Duel\" (French label: \"Raccourci Duel (en haut à gauche du bloc)\"), the small \"Duel\" shortcut button of the mining screen that opens the one-versus-one miner duels; the icon must clearly evoke this function and nothing else. Visual description: Two rival miners' heads in profile facing each other nose to nose, game interface pictogram in a premium stylized 3D low-poly style. Two bold stylized realistic miner heads seen strictly from the side, staring each other down face to face with determined looks: the left one a bearded man with a yellow mining helmet, the right one a woman with a red mining helmet, each helmet with a small headlamp; heads and helmets only, cropped at the neck, very large in the frame, a thin bright gap between the two noses; no weapons, no swords, no gloves, no bodies; the CONFRONTATION must read at 24 pixels. Palette: warm skin tones, bright yellow helmet on the left, bright red helmet on the right, brown beard, warm white headlamps. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0825,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38442,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.23828125,
+      "right": 0.1201171875,
+      "bottom": 0.2373046875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       149,
+       91,
+       52
+      ],
+      "highlightRatio": 0.305,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.37,
+       "bloc pierre (#374151)": 1.87,
+       "page (#111827)": 3.22
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.502,
+      "partialRatio": 0.4982
+     }
+    },
+    "masterSha256": "7ba501c22f14a0f1545e0a46cced9d5bdf6b06eafcc5eb31f9e34878eb0ea1e3"
+   }
   }
  },
  "calls": [
@@ -273,6 +341,28 @@
      "text_tokens": 0
     },
     "total_tokens": 3120
+   }
+  },
+  {
+   "target": "ui:duel",
+   "sha": "428118395697750a",
+   "at": "2026-12-26T22:04:00.435Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0825,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33448,
+   "usage": {
+    "input_tokens": 1425,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 401
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3181
    }
   }
  ]

@@ -1,8 +1,8 @@
 /**
  * rage.js — Mode Rage manuel et potions Rage I/II/III (#166, GO du propriétaire du 24/12/2026).
  *
- * Fine jauge sous le bloc (frappes manuelles à pleine charge, plafonnée) ; « Activer » quand elle est pleine ; potions
- * dans un petit sélecteur 🧪 ; pendant la Rage, MAINTENIR 3 s sur le bloc le détruit (coffres compris) avec des
+ * Jauge sous le bloc avec son texte dedans (#195 ; frappes manuelles à pleine charge, plafonnée) ; la toucher ouvre
+ * l'explication ; « Activer » quand elle est pleine ; potions dans un petit sélecteur (l'ouvrir ne consomme rien) ; pendant la Rage, MAINTENIR 3 s sur le bloc le détruit (coffres compris) avec des
  * fissures incandescentes puis un éclat. C'est le SERVEUR qui horodate le maintien, vérifie le bloc, la durée et
  * l'expiration ; ce module affiche et transmet. Un toucher court reste un coup normal. Relâcher, quitter le bloc,
  * changer de bloc, passer en arrière-plan ou l'expiration annulent le maintien sans rien consommer.
@@ -20,7 +20,7 @@ const DigRage = (() => {
       e_no_potion: 'Tu n\'as pas cette potion.', e_expired: 'La Rage était terminée : bloc non détruit.', e_hold_short: 'Maintien trop court.',
       e_block_mismatch: 'Le bloc a changé : maintiens à nouveau.', e_already_broken: 'Ce bloc a déjà été détruit.', e_not_allowed: 'La Rage ne sert pas sur ce bloc.',
       e_pvp_busy: 'Duel en cours : la Rage attend.', e_antibot_hold: 'Vérification en cours : la Rage attend.', e_net: 'Réseau indisponible : réessaie.', err: 'L\'action a échoué.',
-      close: 'Fermer', gauge_aria: 'Jauge de Rage : {p} %' },
+      close: 'Fermer', how: 'Comment ça marche ?', gauge_aria: 'Jauge de Rage : {p} %' },
     en: { rage: 'Rage', ready: 'Ready!', activate: 'Activate rage', active: 'RAGE {s} s', hold: 'Hold the block for 3 s',
       potions: 'Rage potions', drink: 'Drink ({s} s)', none: 'No potions yet. You earn them at 100, 250 and 500 m deep.',
       info: 'Every full-charge pickaxe hit fills the gauge. When full, activate Rage: for {s} s, hold the block for 3 s to destroy it in one go (chests too). Every destroyed block counts for the ranking.',
@@ -31,7 +31,7 @@ const DigRage = (() => {
       e_no_potion: 'You don\'t have this potion.', e_expired: 'Rage had ended: block not destroyed.', e_hold_short: 'Hold was too short.',
       e_block_mismatch: 'The block changed: hold again.', e_already_broken: 'This block was already destroyed.', e_not_allowed: 'Rage doesn\'t work on this block.',
       e_pvp_busy: 'Duel in progress: Rage waits.', e_antibot_hold: 'Check in progress: Rage waits.', e_net: 'Network unavailable: try again.', err: 'The action failed.',
-      close: 'Close', gauge_aria: 'Rage gauge: {p} %' },
+      close: 'Close', how: 'How does it work?', gauge_aria: 'Rage gauge: {p} %' },
     nl: { rage: 'Woede', ready: 'Klaar!', activate: 'Woede activeren', active: 'WOEDE {s} s', hold: 'Houd het blok 3 s ingedrukt',
       potions: 'Woededranken', drink: 'Drinken ({s} s)', none: 'Nog geen drankjes. Je krijgt ze op 100, 250 en 500 m diepte.',
       info: 'Elke slag met volle lading vult de meter. Vol? Activeer de Woede: {s} s lang houd je het blok 3 s ingedrukt om het in één keer te vernietigen (kisten ook). Elk vernietigd blok telt voor het klassement.',
@@ -42,7 +42,7 @@ const DigRage = (() => {
       e_no_potion: 'Je hebt dit drankje niet.', e_expired: 'De Woede was voorbij: blok niet vernietigd.', e_hold_short: 'Te kort ingedrukt.',
       e_block_mismatch: 'Het blok is veranderd: houd opnieuw ingedrukt.', e_already_broken: 'Dit blok is al vernietigd.', e_not_allowed: 'Woede werkt niet op dit blok.',
       e_pvp_busy: 'Duel bezig: de Woede wacht.', e_antibot_hold: 'Controle bezig: de Woede wacht.', e_net: 'Netwerk niet beschikbaar: probeer opnieuw.', err: 'De actie is mislukt.',
-      close: 'Sluiten', gauge_aria: 'Woedemeter: {p} %' },
+      close: 'Sluiten', how: 'Hoe werkt het?', gauge_aria: 'Woedemeter: {p} %' },
     es: { rage: 'Furia', ready: '¡Lista!', activate: 'Activar la furia', active: 'FURIA {s} s', hold: 'Mantén el bloque 3 s',
       potions: 'Pociones de Furia', drink: 'Beber ({s} s)', none: 'Aún no tienes pociones. Las ganas a 100, 250 y 500 m de profundidad.',
       info: 'Cada golpe de pico con carga completa llena la barra. Llena, activa la Furia: durante {s} s, mantén el bloque 3 s para destruirlo de golpe (cofres incluidos). Cada bloque destruido cuenta para la clasificación.',
@@ -53,7 +53,7 @@ const DigRage = (() => {
       e_no_potion: 'No tienes esta poción.', e_expired: 'La Furia había terminado: bloque no destruido.', e_hold_short: 'Mantenido demasiado poco.',
       e_block_mismatch: 'El bloque ha cambiado: mantén de nuevo.', e_already_broken: 'Este bloque ya fue destruido.', e_not_allowed: 'La Furia no sirve en este bloque.',
       e_pvp_busy: 'Duelo en curso: la Furia espera.', e_antibot_hold: 'Verificación en curso: la Furia espera.', e_net: 'Red no disponible: inténtalo de nuevo.', err: 'La acción ha fallado.',
-      close: 'Cerrar', gauge_aria: 'Barra de Furia: {p} %' },
+      close: 'Cerrar', how: '¿Cómo funciona?', gauge_aria: 'Barra de Furia: {p} %' },
   };
   const _lang = () => { try { return I18n.getCurrent(); } catch (_) { return 'fr'; } };
   function tr(key, vars = {}) {
@@ -246,73 +246,100 @@ const DigRage = (() => {
   }
 
   // ── Barre sous le bloc ─────────────────────────────────────────────────────────
-  let pickOpen = false, infoOpen = false;
+  // Reconstruite seulement si sa STRUCTURE change (#195) : pendant une Rage (4 rendus/s), un toucher ou le focus clavier
+  // sur la jauge ou les potions ne sont jamais perdus ; entre deux, seuls la largeur et le texte bougent.
+  let pickOpen = false, infoOpen = false, sig = '', ui = null;
+  const isPopOpen = () => pickOpen || infoOpen;
+  function closePop() { if (isPopOpen()) { pickOpen = infoOpen = false; render(); } }
+  function _wirePop() {
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+    document.addEventListener('pointerdown', e => { if (isPopOpen() && !(e.target.closest && e.target.closest('#rage-bar'))) closePop(); }, true);
+  }
   function render() {
-    host = host || document.getElementById('rage-bar');
+    if (!host) { host = document.getElementById('rage-bar'); if (host) _wirePop(); }
     if (!host) return;
-    if (allowed !== true || !data) { host.hidden = true; return; }
+    if (allowed !== true || !data) { host.hidden = true; pickOpen = infoOpen = false; return; }
     host.hidden = false;
-    host.textContent = '';
     const act = isActive();
     if (wasActive && !act) { _cancelHold(true); if (deps.notify) deps.notify('🔥', tr('ended'), 'info'); }
     wasActive = act;
-    const pct = gaugePct();
-    const row = el('div', 'rage-row');
-    const bar = el('div', `rage-gauge${act ? ' is-active' : pct >= 100 ? ' is-full' : ''}`);
-    bar.setAttribute('role', 'meter'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
-    bar.setAttribute('aria-valuenow', String(act ? 100 : pct)); bar.setAttribute('aria-label', tr('gauge_aria', { p: pct }));
-    const fill = el('span', 'rage-fill');
+    const pct = gaugePct(), full = !act && pct >= 100;
+    const potionsOpen = data.potions.length > 0;   // potions réelles ouvertes à ce compte (jamais en mode TEST, #139)
+    if (!potionsOpen) pickOpen = false;
+    const test = !potionsOpen && !!data.potionsTest && !act && typeof DigRageTest !== 'undefined';
+    const s = JSON.stringify([_lang(), act, full, busy, pickOpen, infoOpen, test, data.potions.map(p => p.owned || 0), act ? [data.active.ranked, data.active.source] : 0]);
+    if (s !== sig || !ui) { sig = s; _build({ act, full, potionsOpen, test }); }
     const rem = act ? Math.max(0, (data.active.endsMs - now()) / (data.active.endsMs - data.active.startedMs)) : pct / 100;
-    fill.style.width = `${Math.round(rem * 1000) / 10}%`;
-    bar.appendChild(fill);
-    const label = el('span', 'rage-label', act ? tr('active', { s: remainingSecs() }) : pct >= 100 ? tr('ready') : `${tr('rage')} ${pct} %`);
+    ui.fill.style.width = `${Math.round(rem * 1000) / 10}%`;
+    const txt = act ? tr('active', { s: remainingSecs() }) : `${tr('rage')} ${pct} %`;
+    if (ui.label.textContent !== txt) ui.label.textContent = txt;
+    const aria = `${act ? txt : tr('gauge_aria', { p: pct })} — ${tr('how')}`;
+    if (ui.gauge.getAttribute('aria-label') !== aria) ui.gauge.setAttribute('aria-label', aria);
+    clearTimeout(tickTimer);
+    if (act) tickTimer = setTimeout(render, 250);
+  }
+  function _build({ act, full, potionsOpen, test }) {
+    const f = document.activeElement, focusK = f && host.contains(f) ? f.dataset.rk : null;
+    host.textContent = '';
+    const row = el('div', 'rage-row');
+    const btn = (k, cls, text) => { const b = el('button', cls, text); b.type = 'button'; b.dataset.rk = k; return b; };
+    const gauge = btn('gauge', 'rage-gauge-btn');
+    gauge.setAttribute('aria-expanded', String(infoOpen)); gauge.title = tr('how');
+    const bar = el('span', `rage-gauge${act ? ' is-active' : full ? ' is-full' : ''}`);
+    const fill = el('span', 'rage-fill'), label = el('span', 'rage-label'), q = el('span', 'rage-q', '?');
+    q.setAttribute('aria-hidden', 'true');
     const em = el('img', `rage-emblem${act ? ' is-active' : ''}`); em.src = ICON.emblem; em.alt = ''; em.width = 22; em.height = 22; em.decoding = 'async';
-    row.append(em, bar, label);
-    if (!act && pct >= 100) {
-      const go = el('button', 'rage-go', tr('activate')); go.type = 'button'; go.disabled = busy;
+    bar.append(fill, em, label, q);
+    gauge.appendChild(bar);
+    gauge.addEventListener('click', () => { infoOpen = !infoOpen; pickOpen = false; render(); });
+    row.append(gauge);
+    if (full) {
+      const go = btn('go', 'rage-go', tr('activate')); go.disabled = busy;
       go.addEventListener('click', () => activate('gauge'));
       row.appendChild(go);
     }
     const owned = data.potions.reduce((n, p) => n + (p.owned || 0), 0);
-    const potionsOpen = data.potions.length > 0;   // potions réelles ouvertes à ce compte (jamais en mode TEST, #139)
-    if (!potionsOpen) pickOpen = false;
-    const pb = el('button', `rage-pbtn${owned ? '' : ' is-off'}`); pb.type = 'button';
-    pb.setAttribute('aria-expanded', String(pickOpen)); pb.setAttribute('aria-label', `${tr('potions')} (${owned})`); pb.title = tr('potions');
-    pb.append(potionIco(owned ? (data.potions.find(p => p.owned) || {}).item : 'rage_1'), el('span', 'rage-pn', String(owned)));
-    pb.addEventListener('click', () => { pickOpen = !pickOpen; infoOpen = false; render(); });
-    const ib = el('button', 'rage-info', 'ⓘ'); ib.type = 'button'; ib.setAttribute('aria-expanded', String(infoOpen)); ib.setAttribute('aria-label', tr('rage'));
-    ib.addEventListener('click', () => { infoOpen = !infoOpen; pickOpen = false; render(); });
-    if (potionsOpen) row.append(pb);
-    // #139 : essai gratuit des potions dans une mine à part (rageTest.js), jamais sur ce bloc ; caché pendant une vraie Rage
-    else if (data.potionsTest && !act && typeof DigRageTest !== 'undefined') {
-      const tb = el('button', 'rage-pbtn is-test'), tag = (DigModeBadge.text('test', _lang()) || {}).tag; tb.type = 'button';
+    if (potionsOpen) {
+      const pb = btn('potions', `rage-pbtn${owned ? '' : ' is-off'}`);
+      pb.setAttribute('aria-expanded', String(pickOpen)); pb.setAttribute('aria-label', `${tr('potions')} (${owned})`); pb.title = tr('potions');
+      pb.append(potionIco(owned ? (data.potions.find(p => p.owned) || {}).item : 'rage_1'), el('span', 'rage-pn', String(owned)));
+      pb.addEventListener('click', () => { pickOpen = !pickOpen; infoOpen = false; render(); });
+      row.append(pb);
+    } else if (test) {
+      // #139 : essai gratuit des potions dans une mine à part (rageTest.js), jamais sur ce bloc ; caché pendant une vraie Rage
+      const tb = btn('potions', 'rage-pbtn is-test'), tag = (DigModeBadge.text('test', _lang()) || {}).tag;
       tb.setAttribute('aria-haspopup', 'dialog'); tb.setAttribute('aria-label', `${DigRageTest.tr('title')} (${tag})`); tb.title = DigRageTest.tr('title');
       tb.append(potionIco('rage_2'), el('span', 'rage-pn', tag));
       tb.addEventListener('click', () => DigRageTest.open({ api: deps.api, kept: data.keptPotions || 0 }));
       row.append(tb);
     }
-    row.append(ib);
     host.appendChild(row);
     if (act) host.appendChild(el('p', 'rage-sub', `${tr('hold')} · ${tr(!data.active.ranked ? 'unranked' : data.active.source === 'potion' ? 'ranked_potion' : 'ranked')}`));
-    if (infoOpen) host.appendChild(el('p', 'rage-sub rage-help', `${tr('info', { s: data.naturalSecs })}${potionsOpen ? ` ${tr('info_potions')}` : ''}`));
+    // Panneau par-dessus la suite de l'écran : rien ne se décale à l'ouverture
+    if (infoOpen) {
+      const box = el('div', 'rage-pop');
+      box.appendChild(el('p', 'rage-help', tr('info', { s: data.naturalSecs })));
+      host.appendChild(box);
+    }
     if (pickOpen) {
-      const box = el('div', 'rage-pick');
+      const box = el('div', 'rage-pop rage-pick');
       if (!owned) box.appendChild(el('p', 'rage-sub', tr('none')));
       for (const p of data.potions) {
         if (!p.owned) continue;
         const li = el('div', 'rage-prow');
         li.append(potionIco(p.item), el('span', 'rage-pname', `${_pName(p)} ×${p.owned}`));
-        const b = el('button', 'rage-drink', tr('drink', { s: p.secs })); b.type = 'button'; b.disabled = busy || act;
+        const b = btn(`drink-${p.item}`, 'rage-drink', tr('drink', { s: p.secs })); b.disabled = busy || act;
         b.addEventListener('click', () => activate('potion', p.item));
         li.appendChild(b);
         box.appendChild(li);
       }
+      box.appendChild(el('p', 'rage-help', tr('info_potions')));
       host.appendChild(box);
     }
-    clearTimeout(tickTimer);
-    if (act) tickTimer = setTimeout(render, 250);
+    ui = { gauge, fill, label };
+    if (focusK) host.querySelector(`[data-rk="${focusK}"]`)?.focus({ preventScroll: true });
   }
 
-  return { tr, setDeps, swallowClick, load, reset, isActive, noteHit, snapshot, onSaveState, wireBlock, onBlock, render, remainingSecs, gaugePct, access: () => allowed === true };
+  return { tr, setDeps, swallowClick, load, reset, isActive, noteHit, snapshot, onSaveState, wireBlock, onBlock, render, isPopOpen, closePop, remainingSecs, gaugePct, access: () => allowed === true };
 })();
 if (typeof module !== 'undefined') module.exports = DigRage;

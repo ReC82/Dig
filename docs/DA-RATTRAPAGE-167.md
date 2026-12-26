@@ -29,6 +29,14 @@ Légende : ✅ IA en jeu · 🟡 proposition IA existante non appliquée · ⬜ 
 | `ui:runes` — icône ronde des runes près du bloc | ⬜ 🔮 (même emoji que Fragments) | ✅ pierre gravée d'une rune violette | grisée sans stock, halo violet si rune active (inchangé) ; une vignette d'actualité « runes » IA existait déjà (`public/assets/news/v1/runes-256.webp`, glyphe plus fin, moins lisible à 30 px) |
 | `ui:objets_speciaux` — onglet « Objets spéciaux » de l'inventaire | ⬜ 🥚 | ✅ œuf mystère fêlé dans un nid de paille | ne montre aucune espèce (ni yeux ni griffes) ; distinct des œufs d'espèces |
 
+### Cibles ajoutées par d'autres tickets
+
+| Cible | Avant | Après | Remarque |
+|---|---|---|---|
+| `ui:duel` — raccourci « Duel » de l'écran de minage (#195, 26/12/2026) | ⬜ ⚔️ | ✅ deux mineurs face à face | 1 essai ; même pipeline et même import unique au démarrage |
+
+Les dégâts affichés sous le bloc réutilisent `upgrade_pickaxe` (#195, aucun appel).
+
 ### Pictogrammes d'interface restants (`ui:`), constat du 25/12/2026 sur la production
 
 ⬜ sans image appliquée (26) : `medaille_argent` 🥈, `medaille_bronze` 🥉 (la médaille d'or est IA → série à

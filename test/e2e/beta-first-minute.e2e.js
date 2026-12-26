@@ -74,6 +74,7 @@ async function api(method, path, body) {
     // Pub simulée honnête
     await p.click('#tuto-card button:has-text("Passer")');
     await p.click('#btn-bonus-boost');
+    await p.click('#btn-bonus-watch');   // explication d'abord (#195)
     await p.waitForSelector('#bonus-modal:not([hidden])');
     const ad = await p.textContent('#bonus-modal');
     assert.doesNotMatch(ad, /Edition Pro/);

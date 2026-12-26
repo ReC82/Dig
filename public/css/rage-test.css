@@ -45,10 +45,8 @@
 .rt-help p { margin: 0 0 8px; }
 .rt-modal :focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
 /* Entrée sous le vrai bloc : bouton de la jauge, marqué TEST */
-.rage-pbtn.is-test { flex: 0 0 auto; border: 1px dashed rgba(34, 211, 238, 0.7); }
-.rage-pbtn.is-test .rage-pn { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.03em; color: #67e8f9; }
+.rage-pbtn.is-test { border: 1px dashed rgba(34, 211, 238, 0.7); }
+.rage-pbtn.is-test .rage-pn { right: 50%; transform: translateX(50%); font-size: 0.62rem; letter-spacing: 0.03em; background: #155e75; }
 @media (max-height: 700px) { .rt-block { width: 120px; height: 120px; } .rt-icon { font-size: 3rem; } .rt-box { gap: 6px; } .rt-mine { gap: 4px; } }
 @media (prefers-reduced-motion: reduce) { .rt-modal *, .rt-modal *::before { animation: none !important; transition: none !important; } }
 /* Jauge pleine : « Activer la rage » dit déjà qu'elle est prête, le libellé laisse sa place à la fiole */
-.rage-row:has(.rage-go):has(.is-test) .rage-label { display: none; }
-.rage-row:has(.rage-go):has(.is-test) .rage-gauge { min-width: 36px; }
