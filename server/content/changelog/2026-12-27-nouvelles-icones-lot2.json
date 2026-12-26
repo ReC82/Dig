@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-nouvelles-icones-lot2",
+  "ticket": 167,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🎨",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Le Fer météorique a enfin son vrai visuel",
+    "en": "Meteoric iron finally has its real look",
+    "nl": "Meteorietijzer heeft eindelijk zijn echte uiterlijk",
+    "es": "El Hierro meteórico ya tiene su verdadero aspecto"
+  },
+  "summaries": {
+    "fr": "Le Fer météorique, le Cristal ancien et quatre blocs festifs ont maintenant leur propre illustration. Les médailles d'argent et de bronze du classement aussi. Rien ne change dans le jeu, c'est juste plus beau et plus lisible.",
+    "en": "Meteoric iron, Ancient crystal and four festive blocks now have their own illustration. So do the silver and bronze leaderboard medals. Nothing changes in the game, it just looks better and is easier to read.",
+    "nl": "Meteorietijzer, Oeroud kristal en vier feestelijke blokken hebben nu hun eigen illustratie. De zilveren en bronzen medailles van de ranglijst ook. Er verandert niets aan het spel, het is gewoon mooier en duidelijker.",
+    "es": "El Hierro meteórico, el Cristal antiguo y cuatro bloques festivos tienen ahora su propia ilustración. También las medallas de plata y bronce de la clasificación. Nada cambia en el juego, solo se ve mejor y más claro."
+  }
+}
