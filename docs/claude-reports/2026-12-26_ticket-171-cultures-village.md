@@ -130,5 +130,5 @@ faire défiler un peu.
 
 ## Nettoyage
 
-Bilan `end-ticket 171 --apply --remove-worktree` : 3 éléments supprimés (256,6 Mo : dossier de session 38,1 Mo, base de test 6,1 Mo,
-worktree du ticket 212,5 Mo), 0 conservé, **0 échec**. Copie de la base de production et worktree de release supprimés avant.
+Bilan `end-ticket 171 --apply --remove-worktree` : 3 éléments supprimés (250,6 Mo : dossier de session 38,1 Mo, base de test 6,1 Mo,
+worktree du ticket 206,4 Mo), 0 conservé, **0 échec**. Copie de la base de production et worktree de release supprimés avant.
