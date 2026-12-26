@@ -3,6 +3,84 @@
 - Ticket : #170 « [P2][Diglings] Régimes alimentaires par espèce et butins naturels d'expédition » — https://github.com/ReC82/Dig/issues/170
 - Session DIGORCH du 26/12/2026.
 
+## Mise à jour du 26/12 après-midi — GO public groupé #170 + #171 + #172
+
+**État réel : partie #170 prête et intégrée à `develop`, non déployée, non ouverte aux joueurs.** Ton GO (commentaires
+8092899636 et 8092900080) demande une seule ouverture, pilotée par #171. Mettre #170 en ligne seul donnerait des graines
+impossibles à planter ; le code partira donc avec la livraison de #171. Production inchangée.
+
+### Ce qui est prêt
+
+- **Vraies ressources** : une expédition publique de 2 h (⚡40) rapportera, selon le régime et le lieu, des trouvailles créditées
+  **une seule fois** dans l'inventaire réel. Le bois de la Lisière (4–8) reste en plus.
+- **Une source pour chaque culture** :
+
+| Graine | Lisière des bois | Rives du lac | Culture (#171) |
+|---|---|---|---|
+| Roncier | 12,5 % | — | 12 h |
+| Lampiole | — | 12,5 % | 24 h |
+| Blé | 12,5 % | 12,5 % | 4 h |
+
+- Seuls les herbivores et omnivores rapportent des graines. Le Mousselin, premier œuf garanti à chaque compte, est herbivore :
+  les trois graines sont donc accessibles à tous.
+- La graine de roseau n'est pas distribuée au public : aucune culture ne l'utilise.
+- Affichage : la chance indiquée est celle de **chaque** graine (défaut trouvé pendant les essais : 25 % était annoncé pour
+  chacune alors que c'est le total). Message « Ajouté à ton inventaire » avec les visuels.
+- Un lieu qui n'offre rien au régime du Digling est refusé sans coûter de stamina.
+- Panel (Diglings → Tests admin → Exploration → Régimes et butins naturels) : barème public séparé, réglable dès maintenant,
+  aperçu par espèce ; la case d'ouverture reste grisée jusqu'à la décision de #171, puis sert d'arrêt d'urgence.
+
+### Barème public retenu (réversible, réglable dans le panel)
+
+| Réglage | Recette (30 min) | Public (2 h) | Raison |
+|---|---|---|---|
+| Trouvailles par sortie | 2 | **3** | sortie plus longue ; même logique que le bois |
+| Chance d'une graine (total) | 5 % | **25 %** | 1 graine toutes les 4 sorties ; avec 2 h de repos par sortie, au plus ≈ 1,5 par jour et par Digling |
+| Quantité par trouvaille | 1–2 (1 si peu commun) | identique | — |
+
+### Contrat pour #171 (ticket pilote)
+
+1. Dans **la même transaction** : ouvrir `crops` au public, puis appeler
+   `require('./creatureExplore').openPublicForage({ note, actor })`. Refus `crops_required` si les cultures ne sont pas publiques ;
+   un second appel ne change rien et ne rouvre pas après un OFF du panel.
+2. Graines et récoltes entrent alors seules au catalogue commun (`monuments.resources()`, source `nature`). Stock réel :
+   `monuments.stockOf('real', userId)` et `monuments.adjustStock('real', …)`.
+3. Reste à faire dans #171/#172 : `crops.open()` n'accepte que la recette, stock réel des cultures et du puits, retrait de
+   `publicLocked`, `seau_eau` à enregistrer comme ressource, coût réel du puits.
+4. Changelog commun avec `replacesSoon` : `expeditions-naturelles`, `cultures-village`, `puits-village`. Les butins de recette ne
+   sont jamais transférés.
+
+### Procédure de test
+
+`node scripts/validate.js` ; `test/creature-forage-170.test.js` ; parcours `test/e2e/forage-170.e2e.js` (commande dans son
+en-tête). Test en jeu : après l'ouverture par #171, un Digling herbivore éclos → Exploration → Rives du lac → 2 h → butin visible
+dans l'inventaire. Rien à tester pour toi d'ici là.
+
+### Vérifications
+
+- Tests du ticket 11/11, dont : cultures fermées = refus, crédit unique (renvoi et second appareil), OFF pendant une sortie,
+  inventaire conservé après un OFF, recette isolée, Niviko exclu.
+- Navigateur 36/36 : départ, retour, récupération, inventaire, panel ; 320 / 390 / PC.
+- Suite complète locale (profil CRITIQUE) : 284/284 fichiers, **2177/2177** en 14 min 37 s, sur `1505b2e` ; preuve réutilisée pour
+  `develop`. GitHub Actions, branche `1505b2e` : **success** (https://github.com/ReC82/Dig/actions/runs/51956984565). Version servie :
+  toujours `dba478b`.
+- Non fait : copie de la base de production (aucune table ni migration, aucun déploiement ici), téléphone réel, 2 h en temps réel,
+  boucle complète jusqu'à la récolte (à faire dans #171).
+
+**Données des joueurs** : aucune modification. **Retour arrière** : `git revert` de la fusion ; après ouverture, case du panel.
+**Changelog / Bientôt** : aucun changelog (rien d'actif) ; l'annonce Bientôt « expeditions-naturelles » reste en place.
+**Drapeaux** : aucun changé ; l'audit liste maintenant « Butins naturels d'expédition (#170) » : off, prêts.
+**API IA** : aucun appel IA. **MVP** : après lancement.
+**Recette UX** : action visible, règles repliées, aucun débordement, visuels IA (U13), apparition animée unique (U14). Non tenu : à
+320 px, chaque lieu occupe quatre lignes de pastilles ; à revoir avec #188 quand les lieux se multiplieront.
+
+**Décisions demandées** : aucune. Les régimes sont validés et l'ouverture est autorisée.
+**Reste à réaliser** : l'ouverture conjointe, dans #171.
+
+---
+
+*La suite décrit la première livraison (26/12, nuit).*
+
 ## 1. État réel
 
 **Déployé en production `5dbd2bc` le 26/12/2026 à 04:57** (Bruxelles), en attente de ta recette. Les butins naturels ne sont
