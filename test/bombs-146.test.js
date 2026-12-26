@@ -180,17 +180,20 @@ test('recette 17/12 : préférence « Ne plus me demander de confirmer » par co
   setMode('public');
 });
 
-test('rune #144 : la bombe vise le matériau AFFICHÉ (bloc transformé), jamais la nature cachée ; aucun contournement', () => {
+test('rune #144/#134 : la bombe doit détruire le matériau AFFICHÉ et le matériau d\'ORIGINE ; aucun contournement', () => {
   // Bloc ordinaire transformé par une rune Diamant : affiché diamant, nature tirée pierre → la bombe de roche refuse (sans débit)
   const u = player({ block: 'diamant', extra: {} });
   const d = saveOf(u).data; d.block.nature = 'block.pierre'; d.block.runeId = 7; db.upsertUserSave(u, JSON.stringify(d));
   bombs.buy(u, { item: 'bombe_roche', qty: 1, unitCents: price('bombe_roche'), requestId: rid() });
   err(() => bombs.use(u, { item: 'bombe_roche', seq: 40, depth: 30, requestId: rid() }), 'incompatible');
   assert.strictEqual(stock(u).bombe_roche, 1, 'rien débité');
-  // Rune Pierre : affiché pierre, nature quartz → la bombe de roche détruit le bloc affiché (matériau de la rune)
+  // Rune Pierre : affiché pierre, nature quartz → refus de la bombe de roche (GO du 26/12, #134), puis nature grès → détruit
   const v = player({ block: 'pierre' });
   const e = saveOf(v).data; e.block.nature = 'block.quartz'; e.block.runeId = 8; db.upsertUserSave(v, JSON.stringify(e));
   bombs.buy(v, { item: 'bombe_roche', qty: 1, unitCents: price('bombe_roche'), requestId: rid() });
+  err(() => bombs.use(v, { item: 'bombe_roche', seq: 40, depth: 30, requestId: rid() }), 'incompatible_origin');
+  assert.strictEqual(stock(v).bombe_roche, 1, 'rien débité');
+  e.block.nature = 'block.gres'; e.coins = saveOf(v).data.coins; e.coinsCents = saveOf(v).data.coinsCents; db.upsertUserSave(v, JSON.stringify(e));
   const r = bombs.use(v, { item: 'bombe_roche', seq: 40, depth: 30, requestId: rid() });
   assert.deepStrictEqual([r.use.blockId, r.owned], ['pierre', 0]);
   // Client : la destruction par bombe passe par la rune (décompte) puis nextBlock() → Blocks.spawn applique runeOverride

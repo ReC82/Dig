@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-26-prix-accessibles",
+  "ticket": 134,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🛒",
+  "link": "shop",
+  "image": "/assets/news/v1/bombes-256.webp",
+  "audience": "registered",
+  "titles": {
+    "fr": "Matériaux, runes et bombes : des prix plus doux",
+    "en": "Materials, runes and bombs: friendlier prices",
+    "nl": "Materialen, runen en bommen: zachtere prijzen",
+    "es": "Materiales, runas y bombas: precios más asequibles"
+  },
+  "summaries": {
+    "fr": "Une pierre s'achète 600 pièces, la rune Pierre 12 000 et le pétard 3 500. La revente de la plupart des matériaux baisse aussi. Nouvelle règle : sur un bloc changé par une rune, la bombe doit aussi pouvoir détruire le matériau d'origine.",
+    "en": "A stone now costs 600 coins, the Stone rune 12,000 and the firecracker 3,500. Most materials also sell for less. New rule: on a block changed by a rune, the bomb must also be able to destroy the original material.",
+    "nl": "Een steen kost nu 600 munten, de Steenrune 12.000 en het rotje 3.500. De meeste materialen leveren ook minder op. Nieuwe regel: bij een blok dat door een rune veranderd is, moet de bom ook het oorspronkelijke materiaal aankunnen.",
+    "es": "Una piedra cuesta ahora 600 monedas, la runa de Piedra 12.000 y el petardo 3.500. La mayoría de los materiales también se venden por menos. Nueva regla: en un bloque cambiado por una runa, la bomba debe poder destruir también el material original."
+  }
+}

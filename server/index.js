@@ -3827,6 +3827,8 @@ require('./chestLoot').init();      // consommables rares des coffres (#147) : j
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') rewardTables.applyOwnerDecisions();
 // Barème « ancré » + plafond quotidien de revente (#134, GO du 19/12) : APRÈS runes et bombes, dont il vérifie les prix
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') materialSale.applyPriceDecisions();
+// Barème accessible matériaux + runes + bombes (#134, GO du 26/12) : APRÈS toutes les décisions de prix précédentes
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./accessiblePrices134').applyDecision();
 // GO du propriétaire du 17/12/2026 (#137) : cartes de collection pour tous les inscrits, UNE fois, sans écraser le panel
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./collectionCards').applyOwnerDecisions();
 village.init();                  // Mon village (#136) : tables en ajout seul, catalogue initial, barème provisoire réglable

@@ -575,6 +575,19 @@ compact à copier dans le rapport.
 digorch ; aucun timer n'est installé par le dépôt (le nettoyage quotidien de secours reste celui de
 knovelys#126, pour les `dig-testrun-*` laissés par un `kill -9`).
 
+## Barème accessible : retour arrière des prix (ticket #134)
+
+La décision `issue134-accessible-prices-2026-12-26` (`server/accessiblePrices134.js`) écrit 19 prix de matériaux, 17 de runes et
+4 de bombes **dans la base**. Revenir à un code plus ancien ne les annule donc pas.
+
+- **Attention** : les runes terre et argile (4 000 / 8 000) ne sont sûres qu'avec la règle « la bombe doit aussi détruire le
+  matériau d'origine ». Si le code revient avant #134, remonter **tout de suite** ces deux prix à 45 000 et 63 000 dans le
+  panel (🛒 Matériaux, runes & bombes → 🔮 Runes).
+- **Un prix** : le changer dans le panel ; la décision n'est jamais rejouée.
+- **Tout le barème** : les prix d'avant sont dans `admin_config_decisions.old_value` de cette décision. Livrer un appel
+  `applyDecision({ id: '<nouvel id>', table: <old_value>, note: … })` : même transaction, mêmes contrôles (testé par
+  `test/accessible-prices-134.test.js`). Stocks et achats passés ne bougent pas.
+
 ## Galerie privée du propriétaire (ticket #178)
 
 `https://dig.lodygames.com/galerie` (ou `dig.lodylands.com/galerie`) : bestiaire complet et visuels des bâtiments, en
