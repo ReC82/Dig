@@ -356,3 +356,6 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-stone .vil-key-n { right: 2px; bottom: 2px; min-width: 18px; padding: 1px 5px; font-size: 0.75rem; }
 .vil-lith ~ .vil-alch-help .vil-locked-mat .vil-ico, .vil-lith ~ .vil-alch-help .vil-locked-mat .vil-ico img { width: 26px; height: 28px; }
 @keyframes vil-lith-cast { from { filter: brightness(0.5); transform: translateY(6px); } }
+/* Forge v3 de recette (#180) : même grille que le Sanctuaire, carte bleutée pour ne pas la confondre avec la vraie Forge */
+.vil-trial { border-color: rgba(120, 200, 255, 0.35); background: rgba(70, 120, 180, 0.14); }
+.vil-trial-refill, .vil-trial .vil-btn-wide { margin-top: 8px; }

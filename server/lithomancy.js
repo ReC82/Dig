@@ -79,6 +79,17 @@ function init() {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_village_incantations_active ON village_incantations (scope, user_id) WHERE collected_ms IS NULL;
     CREATE INDEX IF NOT EXISTS idx_village_incantations_user ON village_incantations (user_id, id);
+    -- #180 : Forge v3 de recette (server/forgeTrial.js), niveaux et travaux de TEST seulement ; track '' = bâtiment
+    CREATE TABLE IF NOT EXISTS forge_trials (
+      user_id         INTEGER NOT NULL,
+      track           TEXT    NOT NULL,
+      level           INTEGER NOT NULL DEFAULT 0,
+      work_target     INTEGER,
+      work_started_ms INTEGER,
+      work_ends_ms    INTEGER,
+      PRIMARY KEY (user_id, track)
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_forge_trials_active ON forge_trials (user_id) WHERE track <> '' AND work_ends_ms IS NOT NULL;
     CREATE TRIGGER IF NOT EXISTS trg_village_incantations_real_no_delete BEFORE DELETE ON village_incantations WHEN old.scope = 'real'
       BEGIN SELECT RAISE(ABORT, 'Incantations réelles conservées (#183)'); END;
   `);
@@ -94,11 +105,11 @@ function _circulating() {
   const held = conn().prepare('SELECT DISTINCT item FROM inventory_stock WHERE item GLOB ?').all(`${PREFIX}*`).map(r => r.item);
   return held.map(id => list.find(i => i.id === id) ?? _stone(id.slice(PREFIX.length)));
 }
-/** Bac à sable : incantations et sanctuaire de TEST de ce compte (0 = tous), jamais rien de réel ni de payé. */
+/** Bac à sable : incantations, sanctuaire et Forge v3 (#180) de TEST de ce compte (0 = tous), jamais rien de réel ni de payé. */
 function _sandbox(uid, verb) {
   const all = uid === previews.SHARED, args = all ? [] : [uid], one = all ? '' : ' AND user_id = ?';
   let n = 0;
-  for (const from of [`village_incantations WHERE scope = 'sandbox'${one}`, `village_buildings WHERE type = '${TYPE}' AND state = 'test'${one}`]) {
+  for (const from of [`village_incantations WHERE scope = 'sandbox'${one}`, `village_buildings WHERE type = '${TYPE}' AND state = 'test'${one}`, `forge_trials WHERE 1 = 1${one}`]) {
     const st = conn().prepare(`${verb} ${from}`);
     n += verb.startsWith('SELECT') ? st.get(...args).n : st.run(...args).changes;
   }
