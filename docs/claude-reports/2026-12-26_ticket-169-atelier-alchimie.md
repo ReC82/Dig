@@ -64,7 +64,7 @@ fabriqués ; cette protection reste intacte. Les cycles et durées de #168 ne so
 
 ## 4. SHA et procédure de test
 
-- Branche : `f8bbf07` · livré : `f913425` (merge dans `develop`, puis `main`)`.
+- Branche : `f8bbf07` · livré : `f913425` (merge dans `develop`, puis `main`).
 - `node scripts/validate.js` ; `node --test test/alchemy-169.test.js` ; parcours navigateur : en-tête de
   `test/e2e/alchemy-169.e2e.js`.
 
