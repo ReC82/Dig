@@ -6,39 +6,39 @@
 const DigWildCave = (() => {
   'use strict';
   const TXT = {
-    fr: { close: 'Fermer', test: 'Recette : créature et œuf de test', loading: 'Chargement…', net: 'Pas de réseau : réessaie.', level: 'Niveau {n}', guardian: 'Gardienne', pct: 'Conquête : {p} %', won: 'Gagnée', locked: 'Verrouillée', open: 'À conquérir',
+    fr: { close: 'Fermer', test: 'Recette : créature et œuf de test', loading: 'Chargement…', net: 'Pas de réseau : réessaie.', cave_level: 'Grotte niveau {n}', level: 'Niveau {n}', guardian: 'Gardienne', pct: 'Conquête : {p} %', won: 'Gagnée', locked: 'Verrouillée', open: 'À conquérir',
       fight: 'Combattre', resume: 'Reprendre le combat', tomorrow: 'La colonie se repose. Suite dans {t}.', tired: 'Repos : {t}', away: 'En expédition : {t}', none: 'Il te faut un {DIGLING} éclos pour entrer.', who: 'Qui entre ?',
       attack: 'Attaquer', guard: 'Se protéger', skill: 'Compétence', wait: 'dans {n} t.', turn: 'Tour {n}', leave: 'Quitter le combat', leave_q: 'Quitter ? Cette étape sera à refaire.', yes: 'Quitter', no: 'Rester',
-      i_strike: 'va attaquer', i_gather: 'prend son élan', i_smash: 'coup puissant !', i_shell: 'se met en boule', shield: 'bouclier {n}',
-      r_won: 'Étape gagnée !', r_won_t: '{s} est à toi pour de bon.', r_lost: 'Repoussé…', r_lost_t: 'Tes étapes gagnées restent acquises. Lis ses gestes et retente.', map: 'Voir la grotte', retry: 'Retenter',
-      nest_open: 'Le nid est à toi', claim: 'Recueillir l\'œuf', claimed: 'Œuf recueilli. Place-le dans un incubateur.', nest: 'Nid', to_nest: '{n} étapes avant le nid',
+      i_strike: 'va attaquer', i_gather: 'prend son élan', i_smash: 'coup puissant\u00a0!', i_shell: 'se met en boule', shield: 'bouclier {n}',
+      r_won: 'Étape gagnée\u00a0!', r_won_t: '«\u00a0{s}\u00a0» est à toi pour de bon.', r_lost: 'Repoussé…', r_lost_t: 'Tes étapes gagnées restent acquises. Lis ses gestes et retente.', map: 'Voir la grotte', retry: 'Retenter',
+      nest_open: 'Le nid est à toi', claim: 'Recueillir l\'œuf', claimed: 'Œuf recueilli. Place-le dans un incubateur.', nest: 'Nid',
       help: 'Règles', h1: 'Gagne chaque étape pour atteindre le nid et son œuf : {m} victoire par jour au plus (minuit, heure de Bruxelles).', h2: 'L\'adversaire annonce son geste. Protège-toi du coup puissant, frappe quand il prend son élan. Aucun hasard.',
       h3: 'Un combat coûte {c} d\'énergie. Une défaite ne retire rien et ton {DIGLING} ne risque rien.', tile: 'Grottes sauvages', t_battle: 'Combat en cours', t_ready: 'Une étape t\'attend', t_wait: 'Suite demain', t_egg: 'Un œuf t\'attend', t_done: 'Conquise',
       e_tired: 'Ton {DIGLING} doit se reposer.', e_already_away: 'Ton {DIGLING} est en expédition.', e_daily_limit: 'La colonie se repose : reviens demain.', e_stale_turn: 'Tour déjà joué.', e_rate: 'Doucement : réessaie dans un instant.', err: 'Action impossible pour le moment.' },
-    en: { close: 'Close', test: 'Trial: test creature and egg', loading: 'Loading…', net: 'No network: try again.', level: 'Level {n}', guardian: 'Guardian', pct: 'Conquest: {p}%', won: 'Won', locked: 'Locked', open: 'To conquer',
+    en: { close: 'Close', test: 'Trial: test creature and egg', loading: 'Loading…', net: 'No network: try again.', cave_level: 'Cave level {n}', level: 'Level {n}', guardian: 'Guardian', pct: 'Conquest: {p}%', won: 'Won', locked: 'Locked', open: 'To conquer',
       fight: 'Fight', resume: 'Resume the fight', tomorrow: 'The colony is resting. More in {t}.', tired: 'Resting: {t}', away: 'On an expedition: {t}', none: 'You need a hatched {DIGLING} to enter.', who: 'Who goes in?',
       attack: 'Attack', guard: 'Guard', skill: 'Skill', wait: 'in {n} t.', turn: 'Turn {n}', leave: 'Leave the fight', leave_q: 'Leave? You\'ll have to redo this stage.', yes: 'Leave', no: 'Stay',
       i_strike: 'is about to attack', i_gather: 'is winding up', i_smash: 'powerful blow!', i_shell: 'curls up', shield: 'shield {n}',
-      r_won: 'Stage won!', r_won_t: '{s} is yours for good.', r_lost: 'Driven back…', r_lost_t: 'The stages you won stay yours. Read its moves and try again.', map: 'See the cave', retry: 'Try again',
-      nest_open: 'The nest is yours', claim: 'Collect the egg', claimed: 'Egg collected. Place it in an incubator.', nest: 'Nest', to_nest: '{n} stages to the nest',
+      r_won: 'Stage won!', r_won_t: '“{s}” is yours for good.', r_lost: 'Driven back…', r_lost_t: 'The stages you won stay yours. Read its moves and try again.', map: 'See the cave', retry: 'Try again',
+      nest_open: 'The nest is yours', claim: 'Collect the egg', claimed: 'Egg collected. Place it in an incubator.', nest: 'Nest',
       help: 'Rules', h1: 'Win every stage to reach the nest and its egg: {m} win per day at most (midnight, Brussels time).', h2: 'Your opponent shows its next move. Guard against the powerful blow, strike while it winds up. No luck involved.',
       h3: 'A fight costs {c} energy. Losing takes nothing away and your {DIGLING} is never at risk.', tile: 'Wild caves', t_battle: 'Fight in progress', t_ready: 'A stage awaits', t_wait: 'More tomorrow', t_egg: 'An egg awaits', t_done: 'Conquered',
       e_tired: 'Your {DIGLING} needs rest.', e_already_away: 'Your {DIGLING} is on an expedition.', e_daily_limit: 'The colony is resting: come back tomorrow.', e_stale_turn: 'Turn already played.', e_rate: 'Easy: try again in a moment.', err: 'Not possible right now.' },
-    nl: { close: 'Sluiten', test: 'Proef: testwezen en testei', loading: 'Laden…', net: 'Geen netwerk: probeer opnieuw.', level: 'Niveau {n}', guardian: 'Wachter', pct: 'Verovering: {p} %', won: 'Gewonnen', locked: 'Vergrendeld', open: 'Te veroveren',
+    nl: { close: 'Sluiten', test: 'Proef: testwezen en testei', loading: 'Laden…', net: 'Geen netwerk: probeer opnieuw.', cave_level: 'Grot niveau {n}', level: 'Niveau {n}', guardian: 'Wachter', pct: 'Verovering: {p} %', won: 'Gewonnen', locked: 'Vergrendeld', open: 'Te veroveren',
       fight: 'Vechten', resume: 'Gevecht hervatten', tomorrow: 'De kolonie rust. Verder over {t}.', tired: 'Rust: {t}', away: 'Op expeditie: {t}', none: 'Je hebt een uitgekomen {DIGLING} nodig.', who: 'Wie gaat naar binnen?',
       attack: 'Aanvallen', guard: 'Beschermen', skill: 'Vaardigheid', wait: 'over {n} b.', turn: 'Beurt {n}', leave: 'Gevecht verlaten', leave_q: 'Verlaten? Je moet deze etappe opnieuw doen.', yes: 'Verlaten', no: 'Blijven',
       i_strike: 'gaat aanvallen', i_gather: 'neemt een aanloop', i_smash: 'zware klap!', i_shell: 'rolt zich op', shield: 'schild {n}',
-      r_won: 'Etappe gewonnen!', r_won_t: '{s} is voorgoed van jou.', r_lost: 'Teruggedreven…', r_lost_t: 'Je gewonnen etappes blijven van jou. Lees zijn bewegingen en probeer opnieuw.', map: 'Grot bekijken', retry: 'Opnieuw',
-      nest_open: 'Het nest is van jou', claim: 'Ei meenemen', claimed: 'Ei meegenomen. Leg het in een broedmachine.', nest: 'Nest', to_nest: 'nog {n} etappes tot het nest',
+      r_won: 'Etappe gewonnen!', r_won_t: '“{s}” is voorgoed van jou.', r_lost: 'Teruggedreven…', r_lost_t: 'Je gewonnen etappes blijven van jou. Lees zijn bewegingen en probeer opnieuw.', map: 'Grot bekijken', retry: 'Opnieuw',
+      nest_open: 'Het nest is van jou', claim: 'Ei meenemen', claimed: 'Ei meegenomen. Leg het in een broedmachine.', nest: 'Nest',
       help: 'Regels', h1: 'Win elke etappe om het nest en zijn ei te bereiken: hooguit {m} overwinning per dag (middernacht, tijd van Brussel).', h2: 'Je tegenstander toont zijn volgende zet. Bescherm je tegen de zware klap, sla toe tijdens zijn aanloop. Geen geluk.',
       h3: 'Een gevecht kost {c} energie. Verliezen kost niets en je {DIGLING} loopt geen gevaar.', tile: 'Wilde grotten', t_battle: 'Gevecht bezig', t_ready: 'Een etappe wacht', t_wait: 'Morgen verder', t_egg: 'Een ei wacht', t_done: 'Veroverd',
       e_tired: 'Je {DIGLING} moet rusten.', e_already_away: 'Je {DIGLING} is op expeditie.', e_daily_limit: 'De kolonie rust: kom morgen terug.', e_stale_turn: 'Beurt al gespeeld.', e_rate: 'Rustig: probeer zo opnieuw.', err: 'Nu niet mogelijk.' },
-    es: { close: 'Cerrar', test: 'Prueba: criatura y huevo de prueba', loading: 'Cargando…', net: 'Sin red: inténtalo de nuevo.', level: 'Nivel {n}', guardian: 'Guardiana', pct: 'Conquista: {p} %', won: 'Ganada', locked: 'Bloqueada', open: 'Por conquistar',
+    es: { close: 'Cerrar', test: 'Prueba: criatura y huevo de prueba', loading: 'Cargando…', net: 'Sin red: inténtalo de nuevo.', cave_level: 'Cueva nivel {n}', level: 'Nivel {n}', guardian: 'Guardiana', pct: 'Conquista: {p} %', won: 'Ganada', locked: 'Bloqueada', open: 'Por conquistar',
       fight: 'Combatir', resume: 'Seguir el combate', tomorrow: 'La colonia descansa. Sigue en {t}.', tired: 'Descanso: {t}', away: 'De expedición: {t}', none: 'Necesitas un {DIGLING} nacido para entrar.', who: '¿Quién entra?',
       attack: 'Atacar', guard: 'Protegerse', skill: 'Habilidad', wait: 'en {n} t.', turn: 'Turno {n}', leave: 'Dejar el combate', leave_q: '¿Dejarlo? Tendrás que repetir esta etapa.', yes: 'Dejarlo', no: 'Seguir',
       i_strike: 'va a atacar', i_gather: 'toma impulso', i_smash: '¡golpe potente!', i_shell: 'se hace una bola', shield: 'escudo {n}',
-      r_won: '¡Etapa ganada!', r_won_t: '{s} es tuya para siempre.', r_lost: 'Rechazado…', r_lost_t: 'Conservas las etapas ganadas. Lee sus gestos e inténtalo de nuevo.', map: 'Ver la cueva', retry: 'Reintentar',
-      nest_open: 'El nido es tuyo', claim: 'Recoger el huevo', claimed: 'Huevo recogido. Ponlo en una incubadora.', nest: 'Nido', to_nest: '{n} etapas hasta el nido',
+      r_won: '¡Etapa ganada!', r_won_t: '«{s}» es tuya para siempre.', r_lost: 'Rechazado…', r_lost_t: 'Conservas las etapas ganadas. Lee sus gestos e inténtalo de nuevo.', map: 'Ver la cueva', retry: 'Reintentar',
+      nest_open: 'El nido es tuyo', claim: 'Recoger el huevo', claimed: 'Huevo recogido. Ponlo en una incubadora.', nest: 'Nido',
       help: 'Reglas', h1: 'Gana cada etapa para llegar al nido y a su huevo: {m} victoria al día como máximo (medianoche, hora de Bruselas).', h2: 'El rival anuncia su gesto. Protégete del golpe potente y ataca cuando toma impulso. Sin azar.',
       h3: 'Un combate cuesta {c} de energía. Perder no quita nada y tu {DIGLING} no corre peligro.', tile: 'Cuevas salvajes', t_battle: 'Combate en curso', t_ready: 'Te espera una etapa', t_wait: 'Sigue mañana', t_egg: 'Te espera un huevo', t_done: 'Conquistada',
       e_tired: 'Tu {DIGLING} necesita descansar.', e_already_away: 'Tu {DIGLING} está de expedición.', e_daily_limit: 'La colonia descansa: vuelve mañana.', e_stale_turn: 'Turno ya jugado.', e_rate: 'Con calma: inténtalo en un momento.', err: 'No es posible ahora.' },
@@ -190,7 +190,7 @@ const DigWildCave = (() => {
     });
     const n = el('li', `wc-spot wc-spot-nest${c.nest.open && !c.nest.claimed ? ' is-next' : ''}`); n.style.left = `${spots.nest[0]}%`; n.style.top = `${spots.nest[1]}%`; n.appendChild(el('span', 'sr-only', tr('nest'))); list.appendChild(n);
     map.appendChild(list); body.appendChild(map);
-    const p = el('div', 'wc-pct'); p.appendChild(el('strong', null, tr('pct', { p: c.pct }))); p.appendChild(el('span', null, tr('level', { n: c.level }))); body.append(p, meter(c.pct, 'is-conquest'), m);
+    const p = el('div', 'wc-pct'); p.appendChild(el('strong', null, tr('pct', { p: c.pct }))); p.appendChild(el('span', null, tr('cave_level', { n: c.level }))); body.append(p, meter(c.pct, 'is-conquest'), m);
     if (c.nest.open) drawNest(c); else drawStage(c, next);
     const d = el('details', 'wc-help'); d.appendChild(el('summary', null, `ⓘ ${tr('help')}`));
     for (const t of [tr('h1', { m: c.quota.max }), tr('h2'), tr('h3', { c: data.staminaCost })]) d.appendChild(el('p', null, t));

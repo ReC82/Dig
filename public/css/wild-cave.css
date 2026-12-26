@@ -11,8 +11,8 @@
 
 .wc-modal { position: fixed; inset: 0; z-index: 518; background: rgba(8, 10, 18, 0.9); display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; overscroll-behavior: contain; }
 .wc-box { width: 100%; max-width: 640px; min-height: 100%; box-sizing: border-box; padding: 0 12px calc(14px + env(safe-area-inset-bottom)); background: #171b29; color: #f2efe6; display: flex; flex-direction: column; gap: 8px; }
-.wc-head { display: flex; align-items: center; gap: 8px; padding-top: env(safe-area-inset-top); }
-.wc-head h2 { margin: 0; font-size: 1.1rem; flex: 1 1 auto; min-width: 0; }
+.wc-box > .wc-head { display: flex; align-items: center; gap: 8px; height: auto; margin: 0; padding: env(safe-area-inset-top) 0 0; border: 0; background: none; box-shadow: none; }
+.wc-box > .wc-head h2 { margin: 0; padding: 0; text-align: left; font-size: 1.1rem; flex: 1 1 auto; min-width: 0; }
 .wc-test { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 8px; border: 1px dashed #ffcf7a; color: #ffcf7a; }
 .wc-close { width: 44px; height: 44px; margin-right: -8px; border: 0; background: none; color: inherit; font-size: 1.1rem; cursor: pointer; }
 .wc-ico { width: 20px; height: 20px; flex: 0 0 auto; }
@@ -21,7 +21,7 @@
 .wc-note { margin: 0; color: #c9cddb; font-size: 0.9rem; text-align: center; }
 
 .wc-map, .wc-arena { position: relative; margin: 0 -12px; background-size: cover; background-position: center; }
-.wc-map { aspect-ratio: 3 / 2; }
+.wc-map { aspect-ratio: 3 / 2; overflow: hidden; }
 .wc-spots { list-style: none; margin: 0; padding: 0; }
 .wc-spot { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; border: 2px solid #8b8478; background: rgba(23, 27, 41, 0.88); color: #a9adbd; }
 .wc-spot.is-won { border-color: #8fe38f; color: #8fe38f; }
@@ -51,7 +51,10 @@
 .wc-pick-pic { width: 42px; height: 42px; font-size: 1.6rem; }
 .wc-pick-txt { display: flex; flex-direction: column; }
 .wc-pick-txt small { font-size: 0.8rem; color: #c9cddb; }
-.wc-go, .wc-result .btn, .wc-ask .btn { width: 100%; min-height: 48px; font-size: 1rem; }
+.wc-go, .wc-result .btn, .wc-ask .btn { width: 100%; min-height: 48px; font-size: 1rem; border-radius: 10px; font-weight: 700; cursor: pointer; }
+.wc-box .btn-primary { background: linear-gradient(180deg, #f0b04a, #c8781c); border: 1px solid #ffd894; color: #241402; }
+.wc-box .btn-secondary { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.3); color: inherit; }
+.wc-box .btn:disabled { opacity: 0.5; cursor: default; }
 .wc-help { font-size: 0.86rem; color: #c9cddb; }
 .wc-help summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .wc-help p { margin: 0 0 8px; }
