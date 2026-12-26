@@ -15,7 +15,7 @@
  * Contrôles : mosaïque 5×5 (répartition par coordonnées) et mesure des raccords (écart moyen au bord ÷ écart moyen
  * entre colonnes intérieures voisines ; ≈ 1 = raccord invisible).
  *
- * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops]
+ * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops | --well]
  */
 'use strict';
 
@@ -182,11 +182,20 @@ async function processCrop(id) {
   return { source: path.relative(ROOT, src), bytes: out };
 }
 
+/** Puits (#172) : bâtiment, fond opaque du conduit, seau vide et plein dans le MÊME cadre (aucun recadrage). */
+async function processWell() {
+  const src = latest('well-shaft'), out = { 'well-1': await processBuilding('well-1') };
+  for (const size of Assets.BUILDING_SIZES) await sharp(src).removeAlpha().resize(size, size, { kernel: 'lanczos3' }).webp({ quality: 82, effort: 6 }).toFile(path.join(OUT, `well-shaft-${size}.webp`));
+  for (const id of ['well-bucket-empty', 'well-bucket-full']) out[id] = await processCrop(id);
+  return out;
+}
+
 async function main() {
   const i = process.argv.indexOf('--checks');
   const checks = i > 0 ? process.argv[i + 1] : null;
   // --buildings : seulement les bâtiments (les textures de sol déjà livrées ne sont pas réencodées)
-  // --crops : seulement les cultures (#171)
+  // --crops : seulement les cultures (#171) ; --well : seulement le puits et son écran (#172)
+  if (process.argv.includes('--well')) { console.log(JSON.stringify(await processWell(), null, 2)); return; }
   const crops = {};
   if (!process.argv.includes('--buildings')) for (const file of Assets.CROP_FILES) crops[file] = await processCrop(file);
   if (process.argv.includes('--crops')) { console.log(JSON.stringify({ crops }, null, 2)); return; }

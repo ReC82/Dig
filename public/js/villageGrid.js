@@ -173,7 +173,14 @@ const VillageGrid = (() => {
       stage: state === 'ripe' ? 'ripe' : progress >= 0.25 ? 'grow' : 'sown' };
   }
 
-  return { parcelRect, parcelFree, checkBuild, cropState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+  /** État d'un seau du puits (#172) à l'instant `now` (ms serveur) : empty (pas de seau) | down (se remplit) | ready. */
+  function wellState(w, now) {
+    if (!w) return { state: 'empty', progress: 0, leftMs: 0 };
+    const leftMs = Math.max(0, w.readyMs - now);
+    return { state: leftMs ? 'down' : 'ready', progress: 1 - Math.min(1, leftMs / (w.readyMs - w.startedMs)), leftMs };
+  }
+
+  return { wellState, parcelRect, parcelFree, checkBuild, cropState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;

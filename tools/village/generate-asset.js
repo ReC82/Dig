@@ -158,6 +158,41 @@ const PROMPTS = {
   'crop-roncier-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('ripe bramble ready to harvest: four full rounded leafy bramble bushes covered with many large crimson and dark purple berries') },
   'crop-lampiole-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young magical cave flower: four small curled turquoise sprouts with two leaves and one closed dark indigo bud each, no light yet, soil clearly visible around them') },
   'crop-lampiole-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('magical lantern flowers ready to harvest, filling ALL FOUR furrows including the bottom (front) one, no loose seeds left: in every furrow, four tall curved turquoise stems, each with large drooping bell-shaped indigo-violet blossoms glowing with warm golden light inside like tiny miner lamps') },
+  // #172 (demande du propriétaire du 25/12/2026 + politique #154) : puits niveau 1 (emprise 2×2), fond de l'écran du puits et seau suspendu.
+  'well-1': {
+    kind: 'building', ref: 'incubator-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+      'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same materials and scale logic). ' +
+      'Do NOT copy the incubator: create a different building, a small level-1 water well for a cozy village-builder game, ' +
+      'compact, whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same viewing direction ' +
+      'as the reference: perfectly frontal, left-right symmetric framing, no three-quarter or isometric rotation. A round thick ' +
+      'grey stone wall with clearly visible dark blue water inside, two sturdy warm timber posts carrying a small terracotta tile ' +
+      'roof set towards the back so the water stays visible, a wooden winch beam with rope and a small wooden bucket hanging ' +
+      'above the water. No egg anywhere. Centered, the well fills about 90% of the square. Fully transparent background: no ground, ' +
+      'no grass, no terrain, no cast shadow on the ground, no text, no icon, no emoji, no border, no frame.',
+  },
+  'well-shaft': {
+    kind: 'terrain',
+    prompt: 'Background illustration for a cozy stylized low-poly mobile game: straight frontal cutaway view inside a round stone ' +
+      'well shaft. The whole square is filled edge to edge by curved walls of chunky grey-brown stone blocks with a little moss, ' +
+      'warm daylight at the top fading to a cool blue darkness lower down. The bottom quarter of the image is calm glowing ' +
+      'turquoise-blue water with a flat horizontal surface and gentle ripples. The centre column is completely empty and ' +
+      'uncluttered from top to water. No bucket, no rope, no beam, no roof, no character, no text, no frame, no border.',
+  },
+  'well-bucket-empty': {
+    kind: 'sprite',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one empty wooden bucket hanging ' +
+      'straight, seen from the front and slightly from above, warm brown staves with two dark iron bands, dark empty inside, no water. ' +
+      'Its curved iron handle is raised straight UP and forms a clean arch above the bucket, with the top of the arch exactly at ' +
+      'the horizontal centre. No rope. Left-right symmetric, centered, the bucket with its handle fills about 90% of the square. ' +
+      'Fully transparent background, no shadow, no text, no border, no frame.',
+  },
+  'well-bucket-full': {
+    kind: 'sprite', ref: 'well-bucket-empty',
+    prompt: 'Keep the bucket of the reference image exactly as it is: same bucket, same raised handle, same size, same position, same ' +
+      'camera, same light. Only fill it to the brim with clear bright turquoise-blue water with small light reflections, and add ' +
+      'two or three small water drops on the outside of the staves. Fully transparent background, no shadow, no text, no border, no frame.',
+  },
 };
 
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }

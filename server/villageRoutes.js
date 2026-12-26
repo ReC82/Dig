@@ -12,8 +12,9 @@
  *   POST /api/village/upgrade         { buildingId, requestId, controllerId, expectRev } amélioration (travaux)
  *   POST /api/village/crop/plant      { px, py, plant, version, requestId, controllerId, expectRev } cultures (#171, recette)
  *   POST /api/village/crop/{water,harvest,uproot}  { cropId, requestId, controllerId, expectRev }
+ *   POST /api/village/well/{lower,raise}  { buildingId, requestId, controllerId, expectRev } puits manuel (#172, recette)
  * Admin :
- *   GET/PUT /api/admin/crops, POST /api/admin/crops/kit { userId }   réglages et kit de recette des cultures (#171)
+ *   GET/PUT /api/admin/crops, POST /api/admin/crops/kit { userId }   réglages et kit de recette des cultures (#171) et du puits (#172)
  *   GET  /api/admin/village           réglages, catalogue, statistiques, journal
  *   PUT  /api/admin/village           { parcelSize?, gridParcels?, maxParcels?, parcelGrowth?, longPressMs?, landRecipe?, parcelRecipe? }
  *   GET/PUT /api/admin/alchemy        recettes des catalyseurs, stocks, journal (#169)
@@ -26,6 +27,7 @@ const monuments = require('./monuments');
 const previews  = require('./previews');
 const alchemy   = require('./alchemy');
 const crops     = require('./crops');
+const well      = require('./well');
 
 function register(app, { limit, requireAdmin, actorOf, playSession, notControllerBody }) {
   const fail = (res, err, label) => {
@@ -58,7 +60,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -79,6 +81,8 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/crop/water', crops.water);
   action('/api/village/crop/harvest', crops.harvest);
   action('/api/village/crop/uproot', crops.uproot);
+  action('/api/village/well/lower', well.lower);        // #172 : puits (même recette que les cultures)
+  action('/api/village/well/raise', well.raise);
 
   app.get('/api/admin/crops', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

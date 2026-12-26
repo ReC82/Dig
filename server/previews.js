@@ -164,13 +164,13 @@ const FEATURES = {
   // #171 : cultures du village (demande du propriétaire du 25/12/2026) — RECETTE isolée seulement. `publicLocked` : le stock réel
   // n'existe pas encore, l'ouverture publique demande la validation de la boucle graines-eau-cultures PUIS une livraison.
   crops: {
-    label: 'Cultures du village (graines, eau, récolte)',
+    label: 'Cultures et puits du village (graines, eau, récolte)',
     ticket: 171,
     items: 'list',
     itemIds: () => require('./crops').ITEM_IDS,
     ownEntry: true,
     publicLocked: 'Cultures (#171) : recette seulement. L\'ouverture publique demande la validation de la boucle graines-eau-cultures, puis une livraison.',
-    description: 'Mon village : planter une graine sur une parcelle sans bâtiment, arroser, récolter. Graines, eau et récoltes de TEST (stock ci-dessous), jamais l\'inventaire réel. Réglages 🏡 Mon village → 🌱 Cultures. OFF : cultures et stock conservés, parcelles constructibles.',
+    description: 'Mon village : construire un puits (#172, coût non débité) et y puiser l\'eau, planter une graine sur une parcelle sans bâtiment, arroser, récolter. Graines, eau et récoltes de TEST (stock ci-dessous), jamais l\'inventaire réel. Réglages 🏡 Mon village → 🌱 Cultures. OFF : cultures et stock conservés, parcelles constructibles.',
   },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',

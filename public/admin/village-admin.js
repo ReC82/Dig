@@ -103,7 +103,7 @@ function _vilCatRow(c, d, isNew = false) {
     const note = document.createElement('div');
     note.className = 'vil-eff muted';
     note.style.cssText = 'font-size:0.74rem;margin-top:2px';
-    note.textContent = `en jeu : ${eff.status}${eff.gated ? ' (piloté par 🥚 Diglings → Incubateur & parrainage)' : ''}`;
+    note.textContent = `en jeu : ${eff.status}${eff.test ? ' (recette : drapeau crops, coût non débité)' : ''}${eff.gated ? ' (piloté par 🥚 Diglings → Incubateur & parrainage)' : ''}`;
     if (eff.status !== c.status) note.style.color = 'var(--gold)';
     stTd.appendChild(note);
   }
