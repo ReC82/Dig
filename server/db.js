@@ -778,6 +778,17 @@ function initDb() {
     _db.prepare('ALTER TABLE antibot_save_samples ADD COLUMN exact_depth INTEGER').run();
     console.log('[db] Migration : antibot_save_samples.exact_depth ajouté');
   }
+  // Réconciliation des blocs (#118, 26/12) : ajout seul. accept_rest : fraction de bloc reportée par l'anti-autoclic ;
+  // suspicious_* : blocs finis par une tape trop rapide, et parmi eux ceux déjà touchés par un coup valide (diagnostic)
+  for (const [table, col, type] of [
+    ['player_click_tracking', 'accept_rest', 'REAL NOT NULL DEFAULT 0'],
+    ['antibot_save_samples', 'suspicious_blocks', 'INTEGER'],
+    ['antibot_save_samples', 'suspicious_valid_blocks', 'INTEGER'],
+  ]) {
+    if (_db.prepare(`PRAGMA table_info(${table})`).all().some(r => r.name === col)) continue;
+    _db.prepare(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`).run();
+    console.log(`[db] Migration : ${table}.${col} ajouté`);
+  }
   // Réponses anti-bot (#25 lot C, décision du 06/11) : mesures d'activité manuelle, défis et
   // suspensions du MINAGE MANUEL. Tables ajoutées seules ; aucune donnée existante modifiée.
   _db.exec(`
@@ -1858,18 +1869,20 @@ function getClickTracking(userId) {
 }
 
 /** Crée ou met à jour le tracking de clics d'un joueur. */
-function upsertClickTracking(userId, seasonId, lastClicks, lastBlocks, saveAt, acceptedBlocks) {
+/** `rest` : fraction de bloc reportée (#118) ; absente = valeur en base inchangée. */
+function upsertClickTracking(userId, seasonId, lastClicks, lastBlocks, saveAt, acceptedBlocks, rest = null) {
   getDb().prepare(`
     INSERT INTO player_click_tracking
-      (user_id, season_id, last_manual_clicks, last_blocks, last_save_at, accepted_blocks)
-    VALUES (?, ?, ?, ?, ?, ?)
+      (user_id, season_id, last_manual_clicks, last_blocks, last_save_at, accepted_blocks, accept_rest)
+    VALUES (?, ?, ?, ?, ?, ?, COALESCE(?, 0))
     ON CONFLICT(user_id) DO UPDATE SET
       season_id           = excluded.season_id,
       last_manual_clicks  = excluded.last_manual_clicks,
       last_blocks         = excluded.last_blocks,
       last_save_at        = excluded.last_save_at,
-      accepted_blocks     = excluded.accepted_blocks
-  `).run(userId, seasonId ?? null, lastClicks, lastBlocks, saveAt, acceptedBlocks);
+      accepted_blocks     = excluded.accepted_blocks,
+      accept_rest         = COALESCE(?, accept_rest)
+  `).run(userId, seasonId ?? null, lastClicks, lastBlocks, saveAt, acceptedBlocks, rest, rest);
 }
 
 /** Insère un événement dans le journal anti-autoclicker. `details` : objet sérialisé en JSON (optionnel). */

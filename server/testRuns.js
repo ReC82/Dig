@@ -326,7 +326,7 @@ function freshSave(old, seasonId, nowMs = Date.now()) {
     shopChestsBought: { simple: 0, rare: 0, antique: 0 },
     dailyMissions: { date: dm.date ?? null, missions: Array.isArray(dm.missions) ? dm.missions : [], baselineStats: baseline },
     seasonStats: { seasonId: seasonId ?? 0, maxDepth: 0, manualBlocks: 0, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0,
-      suspiciousBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false },
+      suspiciousBlocks: 0, suspiciousValidBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false },
     blockSeed: Number.isSafeInteger(o.blockSeed) ? o.blockSeed : 0,
     blockSeq: Number.isSafeInteger(o.blockSeq) ? o.blockSeq : 0,
     block: null,

@@ -28,7 +28,7 @@ const ID_RE = /^[a-z0-9-]{8,64}$/i;
 const MAX_VALUE = 1e15;   // borne de vraisemblance (pièces, gemmes, fragments, compteurs)
 
 /** Compteurs de saison remis à zéro au transfert (jamais crédités rétroactivement au classement). */
-const RANKED_COUNTERS = ['manualBlocks', 'autoBlocks', 'manualClicks', 'suspiciousScore', 'suspiciousBlocks',
+const RANKED_COUNTERS = ['manualBlocks', 'autoBlocks', 'manualClicks', 'suspiciousScore', 'suspiciousBlocks', 'suspiciousValidBlocks',
   'throttledHits', 'regularityScore'];
 
 // ── Réglages du rappel d'inscription (panel admin, sans redéploiement) ────────

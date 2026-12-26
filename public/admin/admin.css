@@ -1413,6 +1413,7 @@ details.nw-sec:not([open]) > summary { margin-bottom: 0; }
 .sec-fiche .sec-origin-seg--manual { background: #4caf50; }
 .sec-fiche .sec-origin-seg--auto { background: #4a90d9; }
 .sec-fiche .sec-origin-seg--susp { background: #d9534f; }
+.sec-fiche .sec-origin-seg--special { background: #8e5bd0; }
 .sec-fiche .sec-origin-seg--outside { background: #8a8a8a; }
 .sec-fiche .sec-origin-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2px 14px; font-size: 0.8rem; }
 .sec-fiche .sec-origin-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }

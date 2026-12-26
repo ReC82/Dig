@@ -4922,7 +4922,7 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.damage          = 1;
   GameState.upgrades         = { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
   GameState.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
-  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
+  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
   _clickTimestamps.length   = 0;   // reset du buffer d'intervalles
   _clickLog.length          = 0;   // reset du buffer CPS
   // Recalcule damage = pickaxeLevel (1) + relicBonuses.damageFlat (permanent)
@@ -8606,6 +8606,8 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   } else if (isSuspicious) {
     // Bloc cassé par un coup jugé suspect : compté à part, jamais classé comme manuel (#74)
     GameState.seasonStats.suspiciousBlocks = (GameState.seasonStats.suspiciousBlocks || 0) + 1;
+    // Mesure seule (#118) : ce bloc avait déjà reçu un coup valide (aucun effet sur le classement)
+    if (Blocks.current.handHit) GameState.seasonStats.suspiciousValidBlocks = (GameState.seasonStats.suspiciousValidBlocks || 0) + 1;
   }
 
   const { reward: baseReward, festiveId } = Blocks.current;

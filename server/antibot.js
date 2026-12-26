@@ -461,7 +461,7 @@ function relieveRisk(userId, seasonId, { nowMs = Date.now(), factor = 0.5 } = {}
 
 // ── Lot A : signaux tirés de la sauvegarde ───────────────────────────────────
 
-const COUNTER_FIELDS = ['maxDepth', 'manualClicks', 'manualBlocks', 'autoBlocks', 'suspiciousBlocks', 'throttledHits'];
+const COUNTER_FIELDS = ['maxDepth', 'manualClicks', 'manualBlocks', 'autoBlocks', 'suspiciousBlocks', 'suspiciousValidBlocks', 'throttledHits'];
 /** Au-delà, un compteur de saison est irréaliste (≈ 1 an à 30 clics/s). */
 const COUNTER_MAX = 1e9;
 
@@ -680,12 +680,13 @@ function recordSaveSample(userId, seasonId, { reportedDepth, acceptedDepth, budg
   const db = getDb();
   db.prepare(`
     INSERT INTO antibot_save_samples (user_id, season_id, at_ms, reported_depth, accepted_depth, budget_depth, exact_depth,
-      manual_clicks, manual_blocks, auto_blocks, blocks_destroyed, autodig_level, ac_action, tel)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      manual_clicks, manual_blocks, auto_blocks, blocks_destroyed, autodig_level, ac_action, tel, suspicious_blocks, suspicious_valid_blocks)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(userId, seasonId, nowMs, _sampleInt(reportedDepth), _sampleInt(acceptedDepth), _sampleInt(budgetDepth), _sampleInt(exactDepth),
          _sampleInt(seasonStats?.manualClicks), _sampleInt(seasonStats?.manualBlocks), _sampleInt(seasonStats?.autoBlocks),
          _sampleInt(blocksDestroyed), _sampleInt(autodigLevel), acAction ? String(acAction).slice(0, 20) : null,
-         telemetry ? JSON.stringify(telemetry) : null);
+         telemetry ? JSON.stringify(telemetry) : null,
+         _sampleInt(seasonStats?.suspiciousBlocks), _sampleInt(seasonStats?.suspiciousValidBlocks));
   db.prepare(`
     DELETE FROM antibot_save_samples WHERE user_id = ? AND id <= (
       SELECT id FROM antibot_save_samples WHERE user_id = ? ORDER BY id DESC LIMIT 1 OFFSET ?)
@@ -710,6 +711,19 @@ const _json = t => { try { return t ? JSON.parse(t) : null; } catch (_) { return
 
 /** Niveau d'une amélioration dans la sauvegarde (nombre ou { level }). */
 const _lvl = v => (typeof v === 'number' ? v : (v && typeof v === 'object' && typeof v.level === 'number' ? v.level : 0));
+
+/** Blocs de la saison détruits par un objet enregistré par le serveur, hors classement manuel (table absente → 0). */
+function _specialBreaks(userId, seasonId) {
+  let n = 0;
+  for (const sql of [
+    "SELECT COUNT(*) AS n FROM bomb_uses WHERE scope = 'real' AND user_id = ? AND season_id = ?",
+    'SELECT COUNT(*) AS n FROM rage_breaks WHERE ranked = 0 AND user_id = ? AND season_id = ?',
+    "SELECT COUNT(*) AS n FROM chest_key_uses WHERE scope = 'real' AND user_id = ? AND season_id = ?",
+  ]) {
+    try { n += getDb().prepare(sql).get(userId, seasonId).n; } catch (_) { /* table absente */ }
+  }
+  return n;
+}
 
 /**
  * Fiche diagnostique d'un joueur pour une saison (lecture seule). Chaque valeur est qualifiée :
@@ -780,6 +794,8 @@ function playerReport(userId, { seasonId = null, config = {}, nowMs = Date.now()
         suspiciousScore: num(sd.seasonStats.suspiciousScore),
         // blocs cassés par un coup suspect : compteur séparé depuis #74 (absent des sauvegardes plus anciennes)
         suspiciousBlocks: num(sd.seasonStats.suspiciousBlocks),
+        // parmi eux, blocs déjà touchés par un coup valide (#118, 26/12 ; absent des versions antérieures du jeu)
+        suspiciousValidBlocks: num(sd.seasonStats.suspiciousValidBlocks),
       } : null,
     };
   }
@@ -859,9 +875,13 @@ function playerReport(userId, { seasonId = null, config = {}, nowMs = Date.now()
   // vient donc surtout des saisons précédentes (et, avant #74, des blocs cassés par un coup suspect).
   const blockOrigin = uncountedBlocks == null ? null : (() => {
     const suspicious = declared.suspiciousBlocks ?? null;
-    const season = declared.manualBlocks + declared.autoBlocks + (suspicious ?? 0);
+    // Bombes, potions de Rage et clés réelles (#118) : +1 m chacune, jamais dans les compteurs manuel / auto / suspect
+    const special = _specialBreaks(userId, sid);
+    const season = declared.manualBlocks + declared.autoBlocks + (suspicious ?? 0) + special;
     return {
       total: save.blocksDestroyed, manual: declared.manualBlocks, auto: declared.autoBlocks, suspicious,
+      suspiciousValid: declared.suspiciousValidBlocks ?? null, special,
+      validated: ranking ? Math.min(ranking.effective_manual_blocks, ranking.manual_blocks) : null,
       season, outsideSeason: Math.max(0, save.blocksDestroyed - season),
       // la profondeur repart à 1 en début de saison : ~1 bloc détruit par mètre gagné
       seasonDepthBlocks: declared.maxDepth != null ? Math.max(0, declared.maxDepth - 1) : null,
