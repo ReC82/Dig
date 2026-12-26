@@ -491,3 +491,83 @@ aucun appel IA.
    qu'un commentaire ne peut pas élargir).
 
 Classement : **Après lancement** (règle de travail, aucun effet joueur).
+
+---
+
+## 26/12/2026 — Deux modes joueur (BÊTA réelle / TEST gratuit), fin des recettes réservées à lody
+
+Ticket : [#139](https://github.com/ReC82/Dig/issues/139) · décision du propriétaire du 26/12 15:15 (commentaire 8095093535).
+
+**Statut : EN LIGNE — BÊTA RÉELLE (tous)** pour les pastilles et le nouveau cadre, SHA servi `7c523f3`. **Aucune fonctionnalité n'est
+encore ouverte en TEST gratuit** : le mode est prêt, les grottes l'utiliseront en premier (#184).
+
+### Ce qui change
+
+- **Mode TEST GRATUIT** (`server/previews.js`) : ouvert à tous les inscrits, bac à sable par compte, même accès pour lody et un inscrit.
+  Le serveur le refuse tant que la fonctionnalité ne déclare pas une isolation testée (`testReady`). Données de test conservées d'un mode
+  à l'autre, jamais converties. Aucun outil admin exposé.
+- **Pastille BÊTA** (`public/js/modeBadge.js`, FR/EN/NL/ES) : Diglings, œufs, cultures et puits, Sanctuaire, alchimie. Elle apparaîtra
+  seule sur la fonte et l'Atelier d'artisanat à leur ouverture. Un toucher affiche « Les règles peuvent encore évoluer. Tes ressources et
+  ta progression sont réelles. »
+- **Pastille TEST** : prête, texte toujours visible « Essai gratuit : aucune ressource réelle utilisée, aucun gain réel. »
+- **Audit** (`scripts/beta-flags-audit.js`) : affiche les trois statuts demandés et le ticket qui porte chaque ouverture décidée ; les
+  paliers de la Forge y sont ajoutés.
+- **Règle permanente** dans `CLAUDE.md`, dont le statut obligatoire de chaque livraison.
+
+### Audit de la production (lecture seule, avant = après, aucun drapeau changé)
+
+30 lignes, 0 sans suivi. Quatre fonctionnalités sont encore limitées à lody ; toutes : **NON EN LIGNE / en développement**.
+
+| Fonctionnalité | Destination | Ticket | Ce qui manque |
+|---|---|---|---|
+| Grottes sauvages | TEST GRATUIT | #184 | créature et énergie de test par compte, 1 h entre deux étapes |
+| Potions de Rage | TEST GRATUIT | #166 | simulation de minage isolée (aucun vrai bloc) |
+| Fonte | BÊTA RÉELLE | #182 (avec #181) | ouverture conjointe avec les clés |
+| Clés de coffre | BÊTA RÉELLE | #182 | déblocage par niveau d'atelier |
+
+VIP et l'ancien drapeau `souvenir_trades` restent OFF (les échanges sont ouverts par leur propre réglage).
+
+### Choix faits seul
+
+- **Ouvertures laissées à leurs tickets**, tous READY : chacune demande un développement propre. Aujourd'hui les grottes n'acceptent que des
+  créatures de recette ; les ouvrir telles quelles aurait montré un écran inutilisable aux joueurs. La file les classe P2 : #166 passe avant #184.
+- **Colonne ajoutée, table non recréée** : le mode TEST est stocké « pilote + `test_open` ». Un retour arrière du code le referme sur les
+  comptes listés, jamais en réel.
+- **Pastille BÊTA limitée aux fonctionnalités récentes** ; rien sur l'écran de minage ni sur les fonctionnalités stables. Réglage : `beta`
+  dans `FEATURES`.
+- `digorch status` : le superviseur est interdit aux sessions ; le statut est donc placé au début du résumé qu'il enregistre.
+
+### Contrôles
+
+- **Tests locaux** : profil CRITIQUE, 286/286 fichiers, **2193/2193** verts en 14 min 29 s (arbre `00086b4113a3`) ; preuve réutilisée pour
+  `develop` et la release, même arbre. Nouveau : `test/player-modes-139.test.js` (9 tests).
+- **Navigateur** (`test/e2e/player-modes-139.e2e.js`) : 16/16 ; lody et compte normal identiques, 4 langues, panel.
+- **GitHub Actions** : branche `a00d9d5` success https://github.com/ReC82/Dig/actions/runs/51965291586 ; develop `7c523f3` success
+  https://github.com/ReC82/Dig/actions/runs/51967325817 ; main `7c523f3` : in_progress https://github.com/ReC82/Dig/actions/runs/51967612908.
+- **Copie de la base** : 11 tables et les réglages existants identiques avant et après démarrage ; une colonne ajoutée. Copie supprimée.
+- **Déploiement** : `5c587f1` → `7c523f3` le 26/12 à 16:23, sauvegarde vérifiée `dig-20261226-162302-pre-deploy-7c523f3.sqlite`. Les deux
+  domaines répondent 200 et `1.0.0+7c523f3` ; journal sans erreur ; `quick_check` ok ; 11 tables identiques à la sauvegarde.
+- **Non vérifié en conditions réelles** : le mode TEST avec une vraie fonctionnalité, puisqu'aucune ne le déclare encore. Il est couvert par
+  des tests au niveau du serveur.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 5c587f1` puis `sudo systemctl restart dig` (la colonne ajoutée est ignorée).
+
+### Recette UX
+
+Captures 320 / 390 / PC relues : pastille courte, zone tactile de 44 px, texte long replié (BÊTA), avertissement TEST visible, aucun
+débordement. U13 sans objet (pastille utilitaire) ; U14 : aucune animation nécessaire. Non testé sur téléphone réel.
+
+### Changelog / Bientôt / API IA
+
+Entrée `2026-12-26-pastille-beta` (mineure) · Bientôt : aucune annonce (pas de nouvelle fonctionnalité) · aucun appel IA.
+
+### Essai possible (1 min)
+
+Village → 🌱 Cultures → toucher **BÊTA** : l'avertissement s'affiche. Même résultat avec un compte normal. Collection → Inventaire →
+Diglings : même pastille.
+
+### Décision demandée
+
+1. Correctif superviseur `backlog:concept` (inchangé, hors session) : `sudo sh /home/ubuntu/Dig/docs/claude-reports/ticket-139/apply-hold-labels.sh`,
+   puis `sudo systemctl restart dig-orch` quand aucune session n'est active — recommandé.
+
+Classement : **Après lancement**.
