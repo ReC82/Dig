@@ -3,6 +3,32 @@
 - Ticket : #172 « [P2][Village] Puits manuel — collecte d'eau et raccordement à l'irrigation » — https://github.com/ReC82/Dig/issues/172
 - Session DIGORCH du 26/12/2026.
 
+## Ouverture publique du 26/12/2026 (réconciliation, session de 17:05)
+
+**État réel : EN LIGNE — BÊTA RÉELLE (tous).** Le puits est ouvert à tous les inscrits depuis le 26/12/2026 à 15:40, SHA `5c587f1`, en un seul
+déploiement avec les cultures (#171) et les butins naturels (#170), selon le GO public groupé du propriétaire du 26/12. En attente de recette.
+Les sections 1 à 8 ci-dessous décrivent la première livraison, en recette privée (`acba6ca`) : elles sont remplacées par celle-ci sur l'accès, le
+coût (désormais débité), le stock (désormais réel) et les décisions demandées.
+
+- **Cette session n'a rien changé au code et n'a rien redéployé** : le GO était déjà appliqué par #171, qui pilotait l'ouverture.
+- **Règles en service** : 5 000 pièces, 40 pierre et 15 argile débités une fois ; un puits par village ; 30 min par seau ; 1 seau par remontée,
+  dans le vrai inventaire. Un seau prêt ne se perd pas. Le stock de recette a été archivé puis retiré, rien n'a été converti.
+- **Contrôles en production (lecture seule, 26/12 vers 17:10)** : version servie `1.0.0+d1777c1`, qui contient `5c587f1`, code 200 sur les deux
+  domaines ; drapeau `crops` en mode `public` ; bâtiment `puits` actif au coût prévu ; décision d'ouverture appliquée une fois ; `quick_check` ok.
+- **Usage réel** : aucun puits construit ni aucune culture plantée par un joueur au moment du contrôle. La boucle n'est donc prouvée que par les
+  tests de #171 (2184/2184, parcours navigateur 41/41), pas encore par une partie réelle.
+- **Tests de cette session** : aucun relancé, pas de code modifié. GitHub Actions sur `d1777c1` : success,
+  [main](https://github.com/ReC82/Dig/actions/runs/51972238195) et [develop](https://github.com/ReC82/Dig/actions/runs/51972235722).
+- **Test à faire (2 min, puis 30 min d'attente)** : 🏡 Mon village → 🌱 Cultures → Puits → Construire (coût débité une fois) → Descendre le seau →
+  30 min plus tard, Remonter le seau : +1 seau d'eau → Arroser une parcelle semée. Une parcelle libre est nécessaire pour le puits.
+- **Arrêt d'urgence** : panel → `crops` sur OFF (cultures, puits et stocks conservés).
+- **Décisions demandées** : aucune. Les deux questions de la section 7 sont tranchées par le GO (1 seau par remontée, ouverture autorisée).
+- **À surveiller** : le puits et une culture demandent deux extensions de terrain (50 000 + 100 000 pièces, plus des matériaux). Prix non modifié.
+- **Changelog joueur / Bientôt** : aucune entrée ajoutée ; annonce commune déjà publiée par #171 à 15:50, annonces « Bientôt » archivées.
+- **API IA** : aucun appel. **Recette UX** : aucun écran modifié. **Classement** : après lancement.
+
+Détails de l'ouverture : [rapport #171](2026-12-26_ticket-171-cultures-village.md).
+
 ## 1. État réel
 
 **Déployé en production `acba6ca` le 26/12/2026 à 06:34** (Bruxelles), **en recette privée pour le compte `lody` seul**. Les autres joueurs
