@@ -14,6 +14,7 @@
  *   PUT  /api/admin/village           { parcelSize?, gridParcels?, maxParcels?, parcelGrowth?, longPressMs?, landRecipe?, parcelRecipe? }
  *   PUT  /api/admin/village/catalog/:id   ajout / modification d'un type de bâtiment
  *   PUT  /api/admin/village/levels/:id    { mode?, levels? } table des niveaux d'un type (off / pilot / on)
+ *   POST /api/admin/village/forge-recipes { set, tracks? } applique un jeu de recettes versionné aux branches (#180)
  */
 const village   = require('./village');
 const monuments = require('./monuments');
@@ -50,7 +51,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -78,6 +79,14 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     res.setHeader('Cache-Control', 'no-store');
     try { const r = village.saveLevels(req.params.id, req.body ?? {}, { actor: actorOf(req) }); res.json({ saved: r, ...village.adminView() }); }
     catch (err) { fail(res, err, 'PUT /api/admin/village/levels'); }
+  });
+  app.post('/api/admin/village/forge-recipes', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const b = req.body ?? {};
+      const r = village.applyForgeRecipeSet(b.set, { tracks: Array.isArray(b.tracks) ? b.tracks : null, actor: actorOf(req) });
+      res.json({ applied: r, ...village.adminView() });
+    } catch (err) { fail(res, err, 'POST /api/admin/village/forge-recipes'); }
   });
   app.put('/api/admin/village/catalog/:id', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

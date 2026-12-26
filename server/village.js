@@ -28,6 +28,7 @@ const previews  = require('./previews');
 const monuments = require('./monuments');
 const Wallet    = require('./wallet');
 const Grid      = require('../public/js/villageGrid');
+const FR        = require('./forgeRecipes');
 
 const conn = () => db.getDb();
 const KEY = 'village';
@@ -54,6 +55,9 @@ const LEVEL_EFFECTS = {
   // Branches de la Forge (#136, GO du 19/12 issuecomment-7867645104) : dégâts AJOUTÉS (cumul au niveau) à un coup manuel
   // sur le matériau de la branche. Additif, jamais multiplié, sans effet sur un coup émoussé (#71/#145).
   forge_track: { damage: { min: 1, max: 20, label: 'dégâts par coup (cumul)' } },
+  // Paliers du bâtiment Forge (#180, 25/12) : niveau du BÂTIMENT → raretés de branches ouvertes (1 = commun … 5 =
+  // légendaire). Distinct du niveau de chaque branche (0…5, +1 dégât chacun). Interrupteur propre : `forgeTiersMode`.
+  forge: { tier: { min: 1, max: 5, label: 'raretés de branches ouvertes (1 commun … 5 légendaire)' } },
 };
 
 /**
@@ -67,6 +71,18 @@ const FORGE_TRACKS = [
   { id: 'charbon', material: 'charbon', icon: '⚫' },
 ];
 const FORGE_SLOTS = 1;   // un seul travail de forge à la fois (indépendant des chantiers de bâtiments)
+const TRACK_ICONS = { pierre: '🪨', charbon: '⚫' };
+
+/**
+ * Branches de la Forge (#180) : les deux historiques (toujours ouvertes dès le niveau 1) + une branche par matériau
+ * PUBLIÉ et actif du catalogue (roches, minerais, gemmes), palier = rareté du catalogue. Sans catalogue lisible :
+ * branches historiques seulement (comportement #136 inchangé).
+ */
+function forgeTracks() {
+  let types = [];
+  try { types = require('./blockCatalog').getPublished()?.types || []; } catch (_) { types = []; }
+  return FR.tracksFromCatalog(types).map(t => ({ ...t, icon: TRACK_ICONS[t.id] || null }));
+}
 
 class VillageError extends Error {
   constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
@@ -164,6 +180,8 @@ const DEFAULT_LEVELS = {
   maison: HOUSE_RING_LEVELS,
   'forge.pierre': _forgeTable('pierre', 'charbon'),
   'forge.charbon': _forgeTable('charbon', 'pierre'),
+  // Paliers du bâtiment Forge (#180) : proposition insérée une fois, INACTIVE (`forgeTiersMode = off`), réglable au panel
+  forge: FR.BUILDING_TIERS,
 };
 /**
  * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon
@@ -287,6 +305,7 @@ function init() {
     if (conn().prepare('SELECT 1 FROM village_levels WHERE type = ? LIMIT 1').get(type)) continue;   // le panel fait foi
     for (const r of rows) insL.run(type, r.level, JSON.stringify(r.recipe), r.durationSec, JSON.stringify(r.effects));
   }
+  _ensureTrackTables();
   previews.registerSandboxHook(KEY, {
     count: uid => _sandboxRows(uid, 'count'),
     reset: uid => _sandboxRows(uid, 'delete'),
@@ -313,6 +332,7 @@ function _migrateLevels() {
   add('village_buildings', 'work_version', 'INTEGER');
   add('village_settings', 'parcel_fragments', 'TEXT');
   add('village_settings', 'parcel_coins', 'TEXT');   // #136 (20/12) : pièces par rang d'extension, vide = croissance
+  add('village_settings', 'forge_tiers_mode', "TEXT NOT NULL DEFAULT 'off'");   // #180 : paliers du bâtiment Forge
   c.exec(`
     CREATE TABLE IF NOT EXISTS village_tracks (
       scope           TEXT    NOT NULL,
@@ -348,6 +368,26 @@ function _migrateLevels() {
 }
 
 const _newSeed = () => crypto.randomBytes(16).toString('hex');
+
+/**
+ * Tables des NOUVELLES branches (#180) : barème proposé v2 inséré une fois par branche absente (le panel fait foi
+ * ensuite). Sans effet tant que les paliers de la Forge sont OFF : ces branches ne sont ni visibles ni achetables.
+ * Les branches historiques ne sont jamais touchées ici (leur barème actif reste celui du panel).
+ */
+function _ensureTrackTables() {
+  const f = _forgeType();
+  if (!f) return 0;
+  const has = conn().prepare('SELECT 1 FROM village_levels WHERE type = ? LIMIT 1');
+  const ins = conn().prepare(`INSERT OR IGNORE INTO village_levels (type, level, recipe, duration_sec, effects, updated_by)
+    VALUES (?, ?, ?, ?, ?, 'barème proposé #180 v2 (paliers inactifs)')`);
+  let n = 0;
+  for (const tk of forgeTracks()) {
+    if (tk.legacy || has.get(`${f.id}.${tk.id}`)) continue;
+    for (const r of FR.v2Table(tk.material, tk.rarity)) ins.run(`${f.id}.${tk.id}`, r.level, JSON.stringify(r.recipe), r.durationSec, JSON.stringify(r.effects));
+    n++;
+  }
+  return n;
+}
 
 /**
  * Graine serveur d'une parcelle (#136, vision 18/12) : tirée à l'acquisition, jamais renvoyée au client, jamais
@@ -493,13 +533,14 @@ function _normRecipe(r) {
 
 function settings() {
   const r = conn().prepare('SELECT * FROM village_settings WHERE id = 1').get();
-  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], parcelFragments: [], parcelCoins: [], updatedAt: null, updatedBy: null };
+  if (!r) return { ...DEFAULT_SETTINGS, workSlots: 1, levelsPilots: [], parcelFragments: [], parcelCoins: [], forgeTiersMode: 'off', updatedAt: null, updatedBy: null };
   return { parcelSize: r.parcel_size, gridParcels: r.grid_parcels, maxParcels: r.max_parcels, parcelGrowth: r.parcel_growth, longPressMs: r.long_press_ms,
     landRecipe: _normRecipe(_json(r.land_recipe, {})), parcelRecipe: _normRecipe(_json(r.parcel_recipe, {})),
     workSlots: Number.isSafeInteger(r.work_slots) && r.work_slots > 0 ? r.work_slots : 1,
     levelsPilots: (_json(r.levels_pilots, []) || []).filter(Number.isSafeInteger),
     parcelFragments: _fragList(_json(r.parcel_fragments, [])),
     parcelCoins: _coinList(_json(r.parcel_coins, [])),
+    forgeTiersMode: LEVEL_MODES.includes(r.forge_tiers_mode) ? r.forge_tiers_mode : 'off',
     updatedAt: r.updated_at, updatedBy: r.updated_by };
 }
 const _coinList = v => (Array.isArray(v) ? v.filter(n => Number.isSafeInteger(n) && n >= 0 && n <= MAX_COINS).slice(0, 40) : []);
@@ -565,6 +606,10 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     };
     int('parcelSize', 2, 8); int('gridParcels', 3, 15); int('maxParcels', 1, 225); int('longPressMs', 300, 3000); int('workSlots', 1, 5);
     if (input.levelsPilots !== undefined) next.levelsPilots = _resolvePilots(input.levelsPilots);
+    if (input.forgeTiersMode !== undefined) {
+      if (!LEVEL_MODES.includes(input.forgeTiersMode)) throw new VillageError(400, 'Paliers de la Forge : off, pilot ou on.', 'bad_setting');
+      next.forgeTiersMode = input.forgeTiersMode;
+    }
     if (input.parcelFragments !== undefined) {
       const raw = typeof input.parcelFragments === 'string' ? input.parcelFragments.split(/[\s,;]+/).filter(Boolean).map(Number) : input.parcelFragments;
       if (!Array.isArray(raw) || raw.length > 40 || !raw.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000)) {
@@ -595,14 +640,14 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (input.landRecipe !== undefined) next.landRecipe = _checkRecipe(input.landRecipe, 'Terrain initial');
     if (input.parcelRecipe !== undefined) next.parcelRecipe = _checkRecipe(input.parcelRecipe, 'Extension');
     const changes = {};
-    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots', 'parcelFragments', 'parcelCoins']) {
+    for (const k of ['parcelSize', 'gridParcels', 'maxParcels', 'parcelGrowth', 'longPressMs', 'landRecipe', 'parcelRecipe', 'workSlots', 'levelsPilots', 'parcelFragments', 'parcelCoins', 'forgeTiersMode']) {
       if (JSON.stringify(next[k]) !== JSON.stringify(before[k])) changes[k] = { from: before[k], to: next[k] };
     }
     if (Object.keys(changes).length) {
       conn().prepare(`UPDATE village_settings SET parcel_size = ?, grid_parcels = ?, max_parcels = ?, parcel_growth = ?, long_press_ms = ?, land_recipe = ?,
-          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, parcel_fragments = ?, parcel_coins = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
+          parcel_recipe = ?, work_slots = ?, levels_pilots = ?, parcel_fragments = ?, parcel_coins = ?, forge_tiers_mode = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1`)
         .run(next.parcelSize, next.gridParcels, next.maxParcels, next.parcelGrowth, next.longPressMs, JSON.stringify(next.landRecipe), JSON.stringify(next.parcelRecipe),
-          next.workSlots, JSON.stringify(next.levelsPilots), JSON.stringify(next.parcelFragments), JSON.stringify(next.parcelCoins), actor);
+          next.workSlots, JSON.stringify(next.levelsPilots), JSON.stringify(next.parcelFragments), JSON.stringify(next.parcelCoins), next.forgeTiersMode, actor);
       _audit('settings', changes, actor);
     }
     return { changed: Object.keys(changes).length > 0, changes };
@@ -692,6 +737,17 @@ function _levelsOn(t, userId, st = settings()) {
   return false;
 }
 
+/** Paliers du bâtiment Forge (#180) ouverts pour ce compte ? Interrupteur propre, indépendant des branches (#136). */
+function _tiersOn(userId, st = settings()) {
+  if (st.forgeTiersMode === 'on') return true;
+  if (st.forgeTiersMode === 'pilot') return st.levelsPilots.includes(userId);
+  return false;
+}
+/** Niveaux d'un BÂTIMENT actifs : la Forge suit ses paliers (son `levels_mode` est l'interrupteur des branches #136). */
+function _bLevelsOn(t, userId, st = settings()) {
+  return t && t.kind === 'forge' ? _tiersOn(userId, st) : _levelsOn(t, userId, st);
+}
+
 function _checkEffects(kind, eff, label) {
   const schema = LEVEL_EFFECTS[kind] || {};
   const o = eff && typeof eff === 'object' && !Array.isArray(eff) ? eff : {};
@@ -718,7 +774,10 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
   if (!t) throw new VillageError(404, 'Type de bâtiment inconnu.', 'not_found');
   const tableId = tr ? tr.type : t.id;
   const effKind = tr ? 'forge_track' : t.kind;
-  const before = { mode: t.levelsMode, levels: levels(tableId).map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects })) };
+  // Bâtiment Forge (#180) : son mode est celui des PALIERS (réglage du village), pas celui des branches
+  const tiers = !tr && t.kind === 'forge';
+  const curMode = tiers ? settings().forgeTiersMode : t.levelsMode;
+  const before = { mode: curMode, levels: levels(tableId).map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects })) };
   return db.runTransaction(() => {
     let rows = null;
     if (input.levels !== undefined) {
@@ -736,14 +795,14 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
         if (tr && durationSec < 1) throw new VillageError(400, `${label} : durée d'au moins 1 s (travaux de forge).`, 'bad_levels');
         return { level, recipe, durationSec: level === 1 && !tr ? 0 : durationSec, effects: _checkEffects(effKind, r.effects, label) };
       });
-      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : null;
+      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : t.kind === 'forge' ? 'tier' : null;
       if (key) {
         for (let i = 1; i < rows.length; i++) {
           if (rows[i].effects[key] < rows[i - 1].effects[key]) throw new VillageError(400, `${LEVEL_EFFECTS[effKind][key].label} : croissant d'un niveau à l'autre.`, 'bad_levels');
         }
       }
     }
-    let mode = t.levelsMode;
+    let mode = curMode;
     if (input.mode !== undefined) {
       if (!LEVEL_MODES.includes(input.mode)) throw new VillageError(400, 'Mode : off, pilot ou on.', 'bad_mode');
       mode = input.mode;
@@ -757,7 +816,8 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
       const same = JSON.stringify(rows.map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects }))) === JSON.stringify(before.levels);
       if (!same) conn().prepare('UPDATE village_catalog SET levels_version = levels_version + 1 WHERE id = ?').run(t.id);
     }
-    if (mode !== t.levelsMode) conn().prepare("UPDATE village_catalog SET levels_mode = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(mode, actor, t.id);
+    if (mode !== curMode && tiers) conn().prepare("UPDATE village_settings SET forge_tiers_mode = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(mode, actor);
+    else if (mode !== curMode) conn().prepare("UPDATE village_catalog SET levels_mode = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(mode, actor, t.id);
     const after = { mode, levels: rows ?? before.levels };
     const changed = JSON.stringify(after) !== JSON.stringify(before);
     if (changed) _audit('levels', { type: tableId, from: before, to: after }, actor);
@@ -775,7 +835,7 @@ function _trackOf(type) {
   const m = /^([a-z][a-z0-9_]{1,31})\.([a-z][a-z0-9_]{1,31})$/.exec(String(type ?? ''));
   if (!m) return null;
   const forge = _type(m[1]);
-  const track = FORGE_TRACKS.find(x => x.id === m[2]);
+  const track = forgeTracks().find(x => x.id === m[2]);
   return forge && forge.kind === 'forge' && track ? { forge, track, type: `${forge.id}.${track.id}` } : null;
 }
 function _tracks(scope, userId) {
@@ -957,7 +1017,7 @@ function playerView(userId) {
   const working = s.buildings.filter(b => b.work).length;
   const bView = b => {
     const t = typeCache.get(b.type) || _type(b.type);
-    const on = _levelsOn(t, userId, st);
+    const on = _bLevelsOn(t, userId, st);
     const rows = on ? levels(b.type) : [];
     const nx = on && !b.work ? rows.find(r => r.level === b.level + 1) : null;
     return { ...b, levelsOn: on, maxLevel: on ? Math.max(b.level, rows.length ? rows[rows.length - 1].level : 1) : null,
@@ -967,7 +1027,8 @@ function playerView(userId) {
         slotsFull: working >= st.workSlots } : null,
       table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec })) : null,
       // Niveaux inactifs : l'EFFET du prochain niveau seulement (règle validée), jamais coût ni durée non arbitrés
-      upcoming: on ? null : (u => (u ? { level: u.level, effects: u.effects } : null))(levels(b.type).find(r => r.level === b.level + 1)) };
+      // Forge (#180) : paliers fermés = rien d'annoncé sur l'écran (barème non arbitré, ni effet ni coût affichés)
+      upcoming: on || (t && t.kind === 'forge') ? null : (u => (u ? { level: u.level, effects: u.effects } : null))(levels(b.type).find(r => r.level === b.level + 1)) };
   };
   const recent = conn().prepare('SELECT id, kind, payload, cost, created_at FROM village_ops WHERE scope = ? AND user_id = ? ORDER BY id DESC LIMIT 10')
     .all(a.scope, userId).map(r => ({ id: r.id, kind: r.kind, payload: _json(r.payload, null), cost: _json(r.cost, null), at: r.created_at }));
@@ -1143,7 +1204,7 @@ function upgrade(userId, body = {}, opts = {}) {
     const b = state.buildings.find(v => v.id === bid);
     if (!b) throw new VillageError(404, 'Bâtiment introuvable.', 'not_found');
     const t = _type(b.type);
-    if (!_levelsOn(t, userId, st)) throw new VillageError(409, 'Les améliorations de ce bâtiment ne sont pas encore ouvertes.', 'levels_off');
+    if (!_bLevelsOn(t, userId, st)) throw new VillageError(409, 'Les améliorations de ce bâtiment ne sont pas encore ouvertes.', 'levels_off');
     if (b.work) throw new VillageError(409, 'Des travaux sont déjà en cours sur ce bâtiment.', 'busy', { endsAt: b.work.endsAt });
     const working = state.buildings.filter(v => v.work).length;
     if (working >= st.workSlots) throw new VillageError(409, 'Un autre chantier est en cours : attends qu\'il se termine.', 'works_full', { slots: st.workSlots });
@@ -1194,38 +1255,81 @@ function _forgeView(scope, userId, state, have, st, now) {
   const built = state.buildings.find(b => b.kind === 'forge') || null;
   const mine = _tracks(scope, userId);
   const busy = [...mine.values()].filter(r => r.work_ends_ms != null).length;
-  const tracks = FORGE_TRACKS.map(tk => {
-    const rows = levels(`${f.id}.${tk.id}`);
+  const tier = _forgeTierInfo(f, built, userId, st);
+  const tracks = [];
+  for (const tk of forgeTracks()) {
     const row = mine.get(tk.id);
     const level = row?.level ?? 0;
+    const owned = level > 0 || (row && row.work_ends_ms != null);
+    // Paliers fermés : branches historiques + branches déjà acquises seulement (comportement #136, rien ne disparaît)
+    if (!tier.on && !tk.legacy && !owned) continue;
+    const unlocked = _trackUnlocked(tk, tier, owned);
+    const rows = levels(`${f.id}.${tk.id}`);
     const cur = level > 0 ? _effectsAt(rows, level) : null;
     const nx = rows.find(r => r.level === level + 1) || null;
     const work = row && row.work_ends_ms != null ? { target: row.work_target, startedAt: row.work_started_ms, endsAt: row.work_ends_ms,
       remainingSec: Math.max(0, Math.ceil((row.work_ends_ms - now) / 1000)) } : null;
-    return { id: tk.id, material: tk.material, icon: tk.icon, level, damage: cur?.damage ?? 0, maxLevel: rows.length ? rows[rows.length - 1].level : 0, work,
-      next: on && nx && !work ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: nx.durationSec, damage: nx.effects.damage ?? 0 } : null,
-      table: rows.map(r => ({ level: r.level, damage: r.effects.damage ?? 0, durationSec: r.durationSec })) };
-  });
-  return { type: f.id, open: on, built: built ? { id: built.id } : null, slots: FORGE_SLOTS, busy, manualOnly: true, tracks };
+    tracks.push({ id: tk.id, material: tk.material, icon: tk.icon, rarity: tk.rarity, tier: tk.tier, legacy: !!tk.legacy, level, damage: cur?.damage ?? 0,
+      maxLevel: rows.length ? rows[rows.length - 1].level : 0, work,
+      locked: unlocked ? null : { needLevel: _levelForTier(tier.rows, tk.tier) },
+      next: on && unlocked && nx && !work ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: nx.durationSec, damage: nx.effects.damage ?? 0 } : null,
+      table: rows.map(r => ({ level: r.level, damage: r.effects.damage ?? 0, durationSec: r.durationSec })) });
+  }
+  return { type: f.id, open: on, built: built ? { id: built.id } : null, slots: FORGE_SLOTS, busy, manualOnly: true,
+    tiers: tier.on ? { level: built ? built.level : 0, tier: tier.tier, maxTier: FR.RARITIES.length, rarities: FR.RARITIES,
+      table: tier.rows.map(r => ({ level: r.level, tier: r.effects.tier ?? null })) } : null,
+    tracks };
+}
+
+/**
+ * Palier de rareté ouvert par le bâtiment Forge (#180) : niveau du bâtiment → effet `tier` de sa table (la plus haute
+ * ligne ≤ niveau : un niveau acquis ne se perd jamais). Paliers fermés → `on: false` (branches historiques seulement).
+ */
+function _forgeTierInfo(f, built, userId, st) {
+  if (!_tiersOn(userId, st)) return { on: false, tier: 1, rows: [] };
+  const rows = levels(f.id);
+  const eff = built ? _effectsAt(rows, built.level) : null;
+  return { on: true, tier: built ? Math.max(1, Number(eff?.tier) || 1) : 0, rows };
+}
+/** Branche ouverte : historique (dès la Forge construite), déjà acquise, ou rareté ≤ palier du bâtiment. */
+function _trackUnlocked(tk, tier, owned) {
+  if (owned || tk.legacy) return true;
+  return tier.on && tier.tier >= tk.tier;
+}
+/** Premier niveau du bâtiment qui ouvre ce palier (null si aucune ligne ne l'ouvre). */
+function _levelForTier(rows, t) {
+  const r = (rows || []).find(x => Number(x.effects?.tier) >= t);
+  return r ? r.level : null;
 }
 
 /**
  * Amélioration d'une branche de la Forge : Forge construite, améliorations ouvertes pour ce compte, aucun autre
  * travail de forge en cours, recette payée dans la même transaction, travaux persistants (fin en base, conclue même
- * hors ligne). Le bonus n'existe qu'à la FIN des travaux. Aucune accélération, aucune annulation.
+ * hors ligne). Le bonus n'existe qu'à la FIN des travaux. Aucune accélération, aucune annulation. #180 : une branche
+ * non historique exige les paliers ouverts et le niveau de bâtiment de sa rareté (refus SANS débit).
  */
 function forgeUpgrade(userId, body = {}, opts = {}) {
   const trackId = String(body.track ?? '');
-  if (!FORGE_TRACKS.some(t => t.id === trackId)) throw new VillageError(400, 'Branche de forge inconnue.', 'bad_track');
+  const tk = forgeTracks().find(t => t.id === trackId);
+  if (!tk) throw new VillageError(400, 'Branche de forge inconnue.', 'bad_track');
   return _op(userId, 'forge', body, opts, ({ scope, stockKey, req, state, st, now }) => {
     const f = _forgeType();
     if (!f || !_levelsOn(f, userId, st)) throw new VillageError(409, 'Les améliorations de la Forge ne sont pas encore ouvertes.', 'levels_off');
-    if (!state.buildings.some(b => b.kind === 'forge')) throw new VillageError(409, 'Construis d\'abord ta Forge.', 'forge_required');
+    const built = state.buildings.find(b => b.kind === 'forge');
+    if (!built) throw new VillageError(409, 'Construis d\'abord ta Forge.', 'forge_required');
     const mine = _tracks(scope, userId);
+    const cur = mine.get(trackId);
+    const tier = _forgeTierInfo(f, built, userId, st);
+    if (!_trackUnlocked(tk, tier, (cur?.level ?? 0) > 0)) {
+      if (!tier.on) throw new VillageError(400, 'Branche de forge inconnue.', 'bad_track');   // invisible : même réponse qu'inconnue
+      const needLevel = _levelForTier(tier.rows, tk.tier);
+      throw new VillageError(409, needLevel ? `Forge niveau ${needLevel} nécessaire pour cette branche.` : 'Cette branche n\'est pas encore ouverte.', 'forge_tier',
+        { needLevel, tier: tk.tier });
+    }
     if ([...mine.values()].filter(r => r.work_ends_ms != null).length >= FORGE_SLOTS) {
       throw new VillageError(409, 'La Forge travaille déjà : attends la fin du travail en cours.', 'forge_busy');
     }
-    const level = mine.get(trackId)?.level ?? 0;
+    const level = cur?.level ?? 0;
     const nx = levels(`${f.id}.${trackId}`).find(r => r.level === level + 1);
     if (!nx) throw new VillageError(409, 'Niveau maximum atteint.', 'max_level');
     const paid = _pay(scope, userId, stockKey, nx.recipe, req);
@@ -1257,8 +1361,9 @@ function forgeBonuses(userId) {
     const f = _forgeType();
     if (!f || !_levelsOn(f, userId)) return [];
     const out = [];
+    const all = forgeTracks();
     for (const r of _realTrackLevels(userId)) {
-      const tk = FORGE_TRACKS.find(t => t.id === r.track);
+      const tk = all.find(t => t.id === r.track);
       const eff = tk ? _effectsAt(levels(`${f.id}.${tk.id}`), r.level) : null;
       if (eff && eff.damage > 0) out.push({ kind: 'damage_flat', value: eff.damage, target: { type: 'block', id: tk.material }, schedule: {}, source: { forge: tk.id, level: r.level } });
     }
@@ -1284,6 +1389,57 @@ function forgeOwnedMax(userId) {
   } catch (_) { return 0; }
 }
 
+// ── Barèmes versionnés de la Forge (#180) ────────────────────────────────────────
+
+/**
+ * Comparaison des jeux de recettes (panel, rapport) : pour chaque branche, la table ACTIVE et chaque jeu proposé, plus
+ * le jeu reconnu (`matches`) si la table active lui est identique. Lecture seule.
+ */
+function forgeRecipeSets() {
+  const f = _forgeType();
+  if (!f) return null;
+  const norm = rows => JSON.stringify(rows.map(r => ({ level: r.level, recipe: _normRecipe(r.recipe), durationSec: r.durationSec, effects: r.effects })));
+  const sets = Object.entries(FR.SETS).map(([id, x]) => ({ id, label: x.label, applicable: x.applicable }));
+  const tracks = forgeTracks().map(tk => {
+    const active = levels(`${f.id}.${tk.id}`).map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects }));
+    const bySet = {};
+    let matches = null;
+    for (const [id, x] of Object.entries(FR.SETS)) {
+      bySet[id] = x.table(tk.material, tk.rarity);
+      if (!matches && active.length && norm(active) === norm(bySet[id])) matches = id;
+    }
+    return { id: tk.id, material: tk.material, rarity: tk.rarity, tier: tk.tier, legacy: !!tk.legacy, active, matches, sets: bySet, merged: FR.v2Merged(tk.material) };
+  });
+  return { sets, tracks, stone: Object.fromEntries(forgeTracks().map(tk => [tk.id, FR.v3Stone(tk.material, tk.rarity)])) };
+}
+
+/**
+ * Applique un jeu de recettes aux tables de branches (action EXPLICITE du propriétaire dans le panel, après validation) :
+ * toutes les branches, ou celles listées. Tables de réglages seulement (version de barème +1, journal) : niveaux acquis,
+ * stocks et travaux en cours (payés à l'ancienne version) intacts ; rien n'est refacturé ni remboursé. Le mode des
+ * branches et des paliers n'est PAS modifié. `v3` refusé tant que les pierres d'affinité n'existent pas (#183).
+ */
+function applyForgeRecipeSet(setId, { tracks = null, actor = 'admin' } = {}) {
+  const set = FR.SETS[String(setId ?? '')];
+  if (!set) throw new VillageError(400, 'Jeu de recettes inconnu.', 'bad_set');
+  if (!set.applicable) throw new VillageError(409, 'Ce jeu de recettes exige des ressources qui n\'existent pas encore (Sanctuaire #183).', 'set_unavailable');
+  const f = _forgeType();
+  if (!f) throw new VillageError(404, 'Forge absente du catalogue.', 'not_found');
+  const all = forgeTracks();
+  const ids = Array.isArray(tracks) && tracks.length ? tracks.map(String) : all.map(t => t.id);
+  const unknown = ids.filter(id => !all.some(t => t.id === id));
+  if (unknown.length) throw new VillageError(400, `Branche(s) inconnue(s) : ${unknown.slice(0, 5).join(', ')}.`, 'bad_track');
+  return db.runTransaction(() => {
+    const out = [];
+    for (const tk of all.filter(t => ids.includes(t.id))) {
+      const r = saveLevels(`${f.id}.${tk.id}`, { levels: set.table(tk.material, tk.rarity) }, { actor });
+      if (r.changed) out.push(tk.id);
+    }
+    _audit('forge_recipe_set', { set: setId, tracks: out }, actor);
+    return { set: setId, changed: out, levelsVersion: _type(f.id).levelsVersion };
+  });
+}
+
 // ── Administration ──────────────────────────────────────────────────────────────
 
 function stats() {
@@ -1306,6 +1462,7 @@ function stats() {
 function adminView() {
   const recent = conn().prepare('SELECT id, scope, user_id, kind, payload, cost, created_at FROM village_ops ORDER BY id DESC LIMIT 40').all()
     .map(r => ({ id: r.id, scope: r.scope, username: db.getUserById(r.user_id)?.username ?? `#${r.user_id}`, kind: r.kind, payload: _json(r.payload, null), cost: _json(r.cost, null), at: r.created_at }));
+  _ensureTrackTables();   // matériau publié depuis le démarrage : sa table proposée (inactive) existe aussi
   const audit = conn().prepare('SELECT * FROM village_audit ORDER BY id DESC LIMIT 40').all()
     .map(r => ({ id: r.id, createdAt: r.created_at, action: r.action, actor: r.actor, details: _json(r.details, null) }));
   return { feature: previews.settings(KEY).mode, inventory: previews.settings(INV_KEY).mode, settings: settings(), catalog: catalog(), kinds: KINDS, statuses: STATUSES,
@@ -1316,16 +1473,18 @@ function adminView() {
     levelModes: LEVEL_MODES, levelEffects: LEVEL_EFFECTS,
     levelsPilots: settings().levelsPilots.map(id => ({ id, username: db.getUserById(id)?.username ?? `#${id}` })),
     levelTables: [
-      ...catalog().map(c => ({ type: c.id, kind: c.kind, mode: c.levelsMode, levels: levels(c.id) })).filter(x => x.levels.length || x.kind === 'house'),
-      ...(f => (f ? FORGE_TRACKS.map(tk => ({ type: `${f.id}.${tk.id}`, kind: 'forge_track', track: tk.id, material: tk.material, mode: f.levelsMode, sharedModeWith: f.id, levels: levels(`${f.id}.${tk.id}`) })) : []))(_forgeType()),
+      ...catalog().map(c => ({ type: c.id, kind: c.kind, mode: c.kind === 'forge' ? settings().forgeTiersMode : c.levelsMode, tiers: c.kind === 'forge', levels: levels(c.id) }))
+        .filter(x => x.levels.length || x.kind === 'house'),
+      ...(f => (f ? forgeTracks().map(tk => ({ type: `${f.id}.${tk.id}`, kind: 'forge_track', track: tk.id, material: tk.material, rarity: tk.rarity, tier: tk.tier, legacy: !!tk.legacy,
+        mode: f.levelsMode, sharedModeWith: f.id, levels: levels(`${f.id}.${tk.id}`) })) : []))(_forgeType()),
     ],
-    forgeTracks: FORGE_TRACKS, proposedParcelFragments: PROPOSED_PARCEL_FRAGMENTS, proposedParcelCoins: PROPOSED_PARCEL_COINS,
+    forgeTracks: forgeTracks(), forgeTiersMode: settings().forgeTiersMode, forgeRecipeSets: forgeRecipeSets(), proposedParcelFragments: PROPOSED_PARCEL_FRAGMENTS, proposedParcelCoins: PROPOSED_PARCEL_COINS,
     materials: [...monuments.resources().values()].map(m => ({ id: m.id, name: m.names?.fr ?? m.id, rarity: m.rarity, minDepth: m.minDepth, source: m.source })) };
 }
 
 module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
-  FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe,
+  FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
   init, applyOwnerDecisions, registerKindGate, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
   buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
 };
