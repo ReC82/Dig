@@ -1,7 +1,7 @@
 /**
- * #184 — Grottes sauvages : combat sans hasard et gagnable par toutes les espèces, accès, une victoire par jour de Bruxelles, étapes acquises,
- * échec, abandon, tour unique, créature unique (expédition ou combat), œuf garanti réclamé une fois, incubation et éclosion, espèce sans autre
- * source, réglages, remise à zéro, verrou public, langues et visuels.
+ * #184 — Grottes sauvages : combat sans hasard et gagnable par toutes les espèces ; TEST gratuit ouvert à tous et isolé (base ENTIÈRE comparée avant /
+ * après un parcours complet, compte standard et lody) ; 1 h entre deux étapes, minuit sans effet, ancien verrou levé ; défaite, abandon, tour unique ;
+ * œuf d'essai unique, éclosion sur place, niveau suivant ; espèce sans autre source, réglages, remise à zéro, verrou réel, langues et visuels.
  * Lancer : npm test
  */
 'use strict';
@@ -19,14 +19,15 @@ const monuments = require('../server/monuments');
 const creatures = require('../server/creatures');
 const explore   = require('../server/creatureExplore');
 const caves     = require('../server/wildCave');
+const audit     = require('../scripts/beta-flags-audit');
 const Combat    = require('../server/wildCaveCombat');
 const D         = require('../server/wildCaveData');
 const Sim       = require('../tools/balance/wild-cave-184-sim');
 const PUB = path.join(__dirname, '..', 'public');
-const DAY = 24 * 3_600_000, STAGES = D.CAVES[0].stages.map(s => s.id);
+const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR, STAGES = D.CAVES[0].stages.map(s => s.id);
 const c = () => db.getDb(), rid = () => crypto.randomBytes(8).toString('hex');
 const err = (fn, code) => assert.throws(fn, e => e.code === code, code);
-let clock = Date.now(), lody, other, opal, wild;
+let clock = Date.now(), lody, other, novice, opal, wild;
 
 function hatched(uid, { test: isTest = true, speciesId = 'opalisse', stats = { hp: 98, atk: 9, def: 16, shield: 14, speed: 8 } } = {}) {
   const egg = crypto.randomUUID(), uuid = crypto.randomUUID(), n = c().prepare('SELECT COUNT(*) n FROM creature_eggs').get().n + 1;
@@ -37,18 +38,27 @@ function hatched(uid, { test: isTest = true, speciesId = 'opalisse', stats = { h
 }
 const newUser = name => Number(c().prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)').run(name, 'x').lastInsertRowid);
 const cave = uid => caves.playerView(uid).caves[0];
-const rest = u => c().prepare('UPDATE creatures SET stamina = 100, stamina_ms = NULL WHERE uuid = ?').run(u);
-const stamina = u => c().prepare('SELECT stamina FROM creatures WHERE uuid = ?').get(u).stamina;
-const start = (uid, stageId, creatureUuid = opal, requestId = rid()) => caves.start(uid, { caveId: 'calcaire', stageId, creatureUuid, requestId });
-/** Joue jusqu'au bout avec une façon de jouer du simulateur. */
-function fight(uid, stageId, how = 'lire', who = opal) {
-  start(uid, stageId, who);
+const copy = u => `essai:${u}`, fighterOf = (uid, who = copy(opal)) => caves.playerView(uid).fighters.find(f => f.uuid === who);
+const tire = (uid, stamina, who = copy(opal)) => c().prepare('INSERT INTO wild_cave_trial_fighters VALUES (?, ?, ?, ?) ON CONFLICT(user_id, fighter_id) DO UPDATE SET stamina = excluded.stamina, stamina_ms = excluded.stamina_ms').run(uid, who, stamina, clock);
+const rest = (uid, who) => tire(uid, 100, who);
+const reset = uid => previews.resetSandbox('wild_caves', uid, { confirm: 'wild_caves' });
+const start = (uid, stageId, creatureUuid = copy(opal), requestId = rid()) => caves.start(uid, { caveId: 'calcaire', stageId, creatureUuid, requestId });
+/** Joue le combat en cours jusqu'au bout avec une façon de jouer du simulateur. */
+function finish(uid, stageId, how = 'lire') {
   for (;;) {
-    const b = caves.playerView(uid).battle, st = { turn: b.turn, cooldown: b.cooldown };
-    const foe = { pattern: caves.settings().stages.calcaire[stageId].pattern };
-    const r = caves.turn(uid, { battleUuid: b.uuid, turn: b.turn, action: how === 'garde' ? 'guard' : Sim.POLICIES[how](st, null, foe) });
+    const b = caves.playerView(uid).battle, foe = { pattern: caves.settings().stages.calcaire[stageId].pattern };
+    const r = caves.turn(uid, { battleUuid: b.uuid, turn: b.turn, action: how === 'garde' ? 'guard' : Sim.POLICIES[how]({ turn: b.turn, cooldown: b.cooldown }, null, foe) });
     if (r.outcome) return r.outcome;
   }
+}
+const fight = (uid, stageId, how, who) => { start(uid, stageId, who); return finish(uid, stageId, how); };
+/** Empreinte de chaque table de la base, sauf celles de l'essai. */
+function fingerprint() {
+  const out = {};
+  for (const { name } of c().prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('wild_cave_progress', 'wild_cave_battles', 'wild_cave_trial_fighters')").all()) {
+    out[name] = crypto.createHash('sha256').update(JSON.stringify(c().prepare(`SELECT * FROM "${name}"`).all())).digest('hex');
+  }
+  return out;
 }
 
 test.before(() => {
@@ -57,7 +67,8 @@ test.before(() => {
   caves._setNow(() => clock);
   // Midi à Bruxelles : loin de minuit, quelle que soit l'heure du test
   clock = explore.brusselsDay(Date.now()).startMs + 12 * 3_600_000;
-  lody = newUser('lody'); other = newUser('voisin'); opal = hatched(lody); wild = hatched(lody, { test: false, speciesId: 'mousselin' }); hatched(other);
+  for (const k of ['inventory', 'village', 'creatures']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test 184' });
+  lody = newUser('lody'); other = newUser('voisin'); novice = newUser('novice'); opal = hatched(lody); wild = hatched(lody, { test: false, speciesId: 'mousselin' }); hatched(other, { test: false });
 });
 test.after(() => caves._setNow(null));
 
@@ -78,25 +89,31 @@ test('combat : sans hasard, forces figées, toutes les espèces peuvent gagner c
   assert.ok(!rows.find(y => y.id === 'mousselin' && y.k === 1).stages.at(-1).marteler.won);
 });
 
-test('fermé par défaut ; recette par décision unique ; ouverture publique verrouillée', () => {
+test('ouverture : fermé par défaut, recette puis TEST pour tous une seule fois, OFF du panel respecté, réel verrouillé', () => {
   err(() => caves.playerView(lody), 'preview_off'); assert.strictEqual(caves.summary(lody), null); err(() => start(lody, 'entree'), 'preview_off');
   assert.strictEqual(creatures.playerView(lody).caves, null);
-  assert.strictEqual(caves.applyOwnerDecisions().length, 1);
-  assert.deepStrictEqual([previews.settings('wild_caves').mode, previews.settings('wild_caves').privateIds], ['private', [lody]]);
-  previews.updateSettings('wild_caves', { mode: 'off' }); assert.strictEqual(caves.applyOwnerDecisions().length, 0);
-  assert.strictEqual(previews.settings('wild_caves').mode, 'off', 'OFF du panel respecté');
-  previews.updateSettings('wild_caves', { mode: 'private' });
-  err(() => caves.playerView(other), 'preview_off');
+  assert.strictEqual(caves.applyOwnerDecisions().length, 1); err(() => caves.playerView(other), 'preview_off');
+  assert.deepStrictEqual(caves.applyTrialOpening().done, { wild_caves: 'test' }); assert.strictEqual(caves.applyTrialOpening(), null);
+  assert.deepStrictEqual([previews.settings('wild_caves').mode, previews.settings('wild_caves').privateIds], ['test', [lody]]);
+  previews.updateSettings('wild_caves', { mode: 'off' }); assert.strictEqual(caves.applyTrialOpening(), null);
+  assert.strictEqual(caves.applyTrialOpening({ ...caves.TRIAL_OPENING, id: 'essai-off' }).done.wild_caves, 'inchangé (off)'); err(() => caves.playerView(other), 'preview_off');
+  previews.updateSettings('wild_caves', { mode: 'test', note: 'test 184' });
   err(() => previews.updateSettings('wild_caves', { mode: 'public', go: 'GO', note: 'essai' }), 'public_locked');
+  for (const guest of [0, null, undefined]) err(() => caves.playerView(guest), 'preview_off');
+  for (const u of [lody, other, novice]) assert.deepStrictEqual([caves.playerView(u).mode, caves.summary(u).mode, creatures.playerView(u).caves.test], ['test', 'test', true]);
+  assert.ok(!audit.FOLLOWUPS['preview:wild_caves']); assert.strictEqual(audit.inventory(c()).find(x => x.id === 'preview:wild_caves').status, 'EN LIGNE — TEST GRATUIT (tous)');
 });
 
-test('entrée : créature de recette reposée seulement, étapes dans l\'ordre, une seule dépense par demande', () => {
-  assert.deepStrictEqual(caves.playerView(lody).fighters.map(f => f.uuid), [opal], 'la vraie créature n\'est pas proposée');
-  err(() => start(lody, 'entree', wild), 'not_found'); err(() => start(lody, 'galerie'), 'stage_locked'); err(() => start(lody, 'nulle'), 'bad_stage'); err(() => start(lody, 'entree', opal, 'x'), 'bad_request_id');
-  c().prepare('UPDATE creatures SET stamina = 14, stamina_ms = ? WHERE uuid = ?').run(clock, opal);
-  err(() => start(lody, 'entree'), 'tired'); assert.strictEqual(stamina(opal), 14); rest(opal);
-  const key = rid(), a = start(lody, 'entree', opal, key), b = start(lody, 'entree', opal, key);
-  assert.deepStrictEqual([b.duplicate, b.battle, stamina(opal)], [true, a.battle, 85]);
+test('entrée : copies de ses Diglings ou Digling prêté, jamais ceux d\'un autre ; ordre des étapes ; une seule dépense par demande', () => {
+  assert.deepStrictEqual(caves.playerView(lody).fighters.map(f => f.uuid).sort(), [opal, wild].map(copy).sort());
+  const [loan] = caves.playerView(novice).fighters;
+  assert.deepStrictEqual([loan.uuid, loan.loan, loan.names.fr, loan.stamina, loan.state], ['essai:pret', true, 'Mousselin', 100, 'ready']); assert.ok(loan.skill && loan.stats.hp > 1);
+  err(() => start(lody, 'entree', 'essai:pret'), 'not_found'); err(() => start(other, 'entree', copy(opal)), 'not_found'); err(() => start(lody, 'entree', opal), 'not_found');
+  err(() => start(lody, 'galerie'), 'stage_locked'); err(() => start(lody, 'nulle'), 'bad_stage'); err(() => start(lody, 'entree', copy(opal), 'x'), 'bad_request_id');
+  tire(lody, 14); err(() => start(lody, 'entree'), 'tired'); assert.strictEqual(fighterOf(lody).readyInMs, MIN);
+  clock += MIN; assert.deepStrictEqual([fighterOf(lody).stamina, fighterOf(lody).state], [15, 'ready'], 'une énergie d\'essai par minute'); rest(lody);
+  const key = rid(), a = start(lody, 'entree', copy(opal), key), b = start(lody, 'entree', copy(opal), key);
+  assert.deepStrictEqual([b.duplicate, b.battle, fighterOf(lody).stamina], [true, a.battle, 85]);
   err(() => start(lody, 'entree'), 'battle_active');
 });
 
@@ -106,66 +123,108 @@ test('tour : joué une fois (double clic, second appareil), compétence en recha
   caves.turn(lody, body); const after = caves.playerView(lody).battle;
   err(() => caves.turn(lody, body), 'stale_turn');
   assert.deepStrictEqual(caves.playerView(lody).battle, after); assert.strictEqual(after.turn, 2);
-  err(() => caves.turn(other, body), 'preview_off');
+  err(() => caves.turn(other, body), 'no_battle'); assert.strictEqual(caves.leave(other, { battleUuid: b.uuid }).left, false, 'combat d\'un autre joueur');
   // Forces figées : un réglage en cours de combat ne change rien à celui-ci
   caves.updateSettings({ stages: { calcaire: { entree: { hp: 999 } } } }); assert.strictEqual(caves.playerView(lody).battle.foe.hp, 52); caves.updateSettings({ stages: { calcaire: { entree: { hp: 52 } } } });
 });
 
-test('combat ou expédition, jamais les deux', () => {
+test('la vraie créature n\'est jamais immobilisée : elle part en expédition pendant que sa copie combat', () => {
   explore.updateSettings({ test: { enabled: true }, go: 'GO', note: 'test 184' });
-  const go = () => explore.depart(lody, { creatureUuid: opal, zoneId: 'lisiere', requestId: rid() });
-  err(go, 'in_cave');
+  assert.strictEqual(caves.isFighting(opal), false);
+  explore.depart(lody, { creatureUuid: opal, zoneId: 'lisiere', requestId: rid() });
+  assert.strictEqual(fighterOf(lody).state, 'ready');
   const id = caves.playerView(lody).battle.uuid;
-  previews.updateSettings('wild_caves', { mode: 'off' }); assert.strictEqual(caves.isFighting(opal), false, 'grottes fermées : la créature n\'est pas bloquée'); previews.updateSettings('wild_caves', { mode: 'private' });
   assert.strictEqual(caves.leave(lody, { battleUuid: id }).left, true); assert.strictEqual(caves.leave(lody, { battleUuid: id }).left, false);
-  assert.strictEqual(cave(lody).won, 0); rest(opal);
-  go(); err(() => start(lody, 'entree'), 'already_away'); assert.strictEqual(caves.playerView(lody).fighters[0].state, 'away');
-  explore.resetTest({ confirm: 'RESET' }); rest(opal);
+  assert.strictEqual(cave(lody).won, 0); start(lody, 'entree'); caves.leave(lody, { battleUuid: caves.playerView(lody).battle.uuid });
+  explore.resetTest({ confirm: 'RESET' }); rest(lody);
 });
 
-test('conquête sur plusieurs jours : une victoire par jour, défaites sans perte, absence sans perte', () => {
-  assert.strictEqual(fight(lody, 'entree', 'garde'), 'lost'); assert.strictEqual(cave(lody).pct, 0); assert.ok(cave(lody).quota.open, 'une défaite ne consomme pas la victoire du jour');
-  rest(opal); assert.strictEqual(fight(lody, 'entree'), 'won');
-  assert.deepStrictEqual([cave(lody).pct, cave(lody).quota.open], [20, false]);
-  rest(opal); err(() => start(lody, 'galerie'), 'daily_limit'); err(() => start(lody, 'entree'), 'stage_won');
-  const second = hatched(lody); err(() => start(lody, 'galerie', second), 'daily_limit'); c().prepare("UPDATE creatures SET retired_at = datetime('now') WHERE uuid = ?").run(second);
-  err(() => caves.claim(lody, { caveId: 'calcaire' }), 'nest_guarded');
-  // Minuit à Bruxelles, à la milliseconde
-  const { resetMs } = explore.brusselsDay(clock); clock = resetMs - 1; err(() => start(lody, 'galerie'), 'daily_limit');
-  clock = resetMs; assert.strictEqual(fight(lody, 'galerie'), 'won');
-  // Combat commencé avant minuit et gagné après : compte pour le jour de la victoire
-  clock = explore.brusselsDay(clock).resetMs; rest(opal); start(lody, 'salle'); clock = explore.brusselsDay(clock).resetMs + 1000;
-  for (let out = null; !out;) { const b = caves.playerView(lody).battle; out = caves.turn(lody, { battleUuid: b.uuid, turn: b.turn, action: Sim.POLICIES.lire(b, null, { pattern: caves.settings().stages.calcaire.salle.pattern }) }).outcome; }
-  assert.strictEqual(cave(lody).won, 3); rest(opal); err(() => start(lody, 'veilleur'), 'daily_limit');
-  clock += 40 * DAY; assert.strictEqual(cave(lody).pct, 60, 'quarante jours d\'absence : rien de perdu');
-  assert.strictEqual(fight(lody, 'veilleur'), 'won');
-  // « Jour suivant » du panel : recette seulement
-  caves.skipDay(lody); err(() => caves.skipDay(other), 'not_sandbox'); assert.ok(cave(lody).quota.open);
-  clock += 1000; rest(opal); assert.strictEqual(fight(lody, 'gardienne'), 'won'); assert.deepStrictEqual([cave(lody).pct, cave(lody).nest], [100, { open: true, claimed: false }]);
+test('isolation : un parcours complet ne change AUCUNE autre table, pour lody, un inscrit et un joueur sans Digling', () => {
+  const before = fingerprint();
+  for (const u of [lody, other, novice]) {
+    const who = caves.playerView(u).fighters[0].uuid;
+    assert.strictEqual(fight(u, 'entree', 'garde', who), 'lost');
+    for (const id of STAGES) { rest(u, who); assert.strictEqual(fight(u, id, 'lire', who), 'won', `${u} ${id}`); clock += HOUR; }
+    const a = caves.claim(u, { caveId: 'calcaire' }), b = caves.claim(u, { caveId: 'calcaire' });
+    assert.deepStrictEqual([a.duplicate, b.duplicate, b.eggUuid], [false, true, a.eggUuid], 'un seul œuf d\'essai');
+    assert.deepStrictEqual([caves.hatch(u, { caveId: 'calcaire' }).duplicate, caves.hatch(u, { caveId: 'calcaire' }).duplicate], [false, true]);
+    assert.deepStrictEqual(cave(u).nest, { open: true, claimed: true, hatched: true });
+    err(() => start(u, 'entree', who), 'stage_won');
+  }
+  assert.deepStrictEqual(fingerprint(), before);
+  assert.strictEqual(c().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE channel = 'cave'").get().n, 0);
+  for (const u of [lody, other, novice]) reset(u);
 });
 
-test('nid : un œuf garanti, réclamé une fois, de test, sans quota ni vraie ressource ; incubation et éclosion', () => {
-  const real = () => JSON.stringify(['inventory_stock', 'creature_public_counter', 'season_rankings', 'user_saves'].map(t => c().prepare(`SELECT * FROM ${t}`).all()));
-  const before = real();
-  const a = caves.claim(lody, { caveId: 'calcaire' }), b = caves.claim(lody, { caveId: 'calcaire' });
-  assert.deepStrictEqual([a.duplicate, b.duplicate, b.eggUuid], [false, true, a.eggUuid]);
-  const e = creatures.playerView(lody).eggs.find(x => x.uuid === a.eggUuid);
-  assert.deepStrictEqual([e.channel, e.test, e.seen, e.canIncubate, e.species.hidden, e.eggImage], ['cave', true, false, true, true, D.PROVISIONAL.egg]);
-  assert.strictEqual(c().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE channel = 'cave'").get().n, 1);
-  assert.strictEqual(c().prepare("SELECT issued FROM creature_edition_channels WHERE edition_id = 'cavernicole' AND channel = 'cave'").get().issued, 0);
-  // La recette #157 (Opalisse) ignore l'œuf de grotte
-  assert.strictEqual(creatures.ownerTestView().active?.uuid === a.eggUuid, false);
+test('rythme : 1 h après chaque victoire à la milliseconde, rien après une défaite, minuit et absence sans effet', () => {
+  assert.strictEqual(cave(lody).wait.leftMs, 0, 'premier combat immédiat');
+  assert.strictEqual(fight(lody, 'entree', 'garde'), 'lost'); assert.deepStrictEqual([cave(lody).pct, cave(lody).wait.open], [0, true], 'aucun délai après une défaite');
+  // Victoire à 23 h 30 : minuit n'ouvre rien, l'heure est entière
+  clock = explore.brusselsDay(clock).resetMs - 30 * MIN; rest(lody); assert.strictEqual(fight(lody, 'entree'), 'won'); const won = clock; rest(lody);
+  assert.deepStrictEqual([cave(lody).pct, cave(lody).wait], [20, { open: false, everyMs: HOUR, leftMs: HOUR }]); assert.deepStrictEqual([caves.summary(lody).ready, caves.summary(lody).waitMs], [false, HOUR]);
+  for (const at of [0, 31 * MIN, 59 * MIN, HOUR - 1]) { clock = won + at; err(() => start(lody, 'galerie'), 'resting'); err(() => start(lody, 'galerie', copy(wild)), 'resting'); assert.strictEqual(cave(lody).wait.leftMs, HOUR - at); }
+  err(() => start(lody, 'entree'), 'stage_won'); err(() => caves.claim(lody, { caveId: 'calcaire' }), 'nest_guarded'); err(() => caves.hatch(lody, { caveId: 'calcaire' }), 'no_egg');
+  assert.strictEqual(cave(other).wait.leftMs, 0, 'délai propre à chaque compte');
+  clock = won + HOUR; assert.strictEqual(fight(lody, 'galerie'), 'won');
+  // Combat commencé puis suspendu deux heures : le délai part de la victoire
+  clock += HOUR; rest(lody); start(lody, 'salle'); clock += 2 * HOUR; assert.strictEqual(finish(lody, 'salle'), 'won'); assert.strictEqual(cave(lody).wait.leftMs, HOUR);
+  clock += 40 * DAY; assert.deepStrictEqual([cave(lody).pct, cave(lody).wait.open], [60, true], 'quarante jours d\'absence : rien de perdu');
+  rest(lody); assert.strictEqual(fight(lody, 'veilleur'), 'won'); rest(lody);
+  // Panel : attente levée pour ce compte ; horloge du serveur reculée : jamais plus d'une heure
+  clock -= 3 * DAY; assert.strictEqual(cave(lody).wait.leftMs, HOUR); clock += 3 * DAY;
+  err(() => caves.skipWait(999999), 'not_sandbox'); caves.skipWait(lody); assert.ok(cave(lody).wait.open);
+  assert.strictEqual(fight(lody, 'gardienne'), 'won');
+  assert.deepStrictEqual([cave(lody).pct, cave(lody).nest, caves.summary(lody).egg], [100, { open: true, claimed: false, hatched: false }, true]);
+  assert.deepStrictEqual(caves.playerView(lody).levels.map(l => [l.level, l.state, l.everyMs / HOUR]), [[1, 'open', 1], [2, 'locked', 2], [3, 'locked', 4], [4, 'locked', 8]], 'niveau 2 fermé tant que l\'œuf attend');
+  assert.strictEqual(caves.claim(lody, { caveId: 'calcaire' }).duplicate, false, 'aucun cinquième délai avant l\'œuf');
+});
+
+test('ancien verrou de minuit : étape gagnée conservée, rouverte une heure après la victoire, même sans date de fin', () => {
+  const insert = (u, ended) => c().prepare(`INSERT INTO wild_cave_battles (uuid, scope, user_id, cave_id, stage_id, creature_uuid, request_id, status, state, params, stamina_cost, started_ms, ended_ms)
+    VALUES (?, 'sandbox', ?, 'calcaire', 'entree', ?, ?, 'won', '{"turn":7}', '{}', 15, ?, ?)`).run(crypto.randomUUID(), u, opal, rid(), clock - 8 * HOUR, ended);
+  insert(other, clock - 8 * HOUR + MIN); assert.deepStrictEqual([cave(other).pct, cave(other).wait.leftMs], [20, 0]);
+  const third = newUser('sans-date'); insert(third, null); assert.deepStrictEqual([cave(third).pct, cave(third).wait.leftMs], [20, 0]);
+  assert.strictEqual(fight(other, 'galerie', 'lire', caves.playerView(other).fighters[0].uuid), 'won'); assert.strictEqual(cave(other).pct, 40);
+});
+
+test('niveaux : l\'œuf ouvre le suivant ; « à venir » sans contenu, jouable dès qu\'une grotte existe, délai et étapes séparés', () => {
+  const lv = u => caves.playerView(u).levels.map(l => l.state);
+  assert.deepStrictEqual([lv(lody), lv(other)], [['done', 'coming', 'locked', 'locked'], ['open', 'locked', 'locked', 'locked']]);
+  D.CAVES.push({ ...D.CAVES[0], id: 'essai2', level: 2 });
+  try {
+    const at2 = (u, stageId) => caves.start(u, { caveId: 'essai2', stageId, creatureUuid: caves.playerView(u).fighters[0].uuid, requestId: rid() }), c2 = u => caves.playerView(u).caves[1];
+    assert.deepStrictEqual([lv(lody), c2(lody).unlocked, c2(lody).pct, cave(lody).pct], [['done', 'open', 'locked', 'locked'], true, 0, 100]);
+    err(() => at2(other, 'entree'), 'level_locked'); err(() => at2(lody, 'galerie'), 'stage_locked');
+    const who = caves.playerView(lody).fighters[0].uuid; rest(lody, who); at2(lody, 'entree'); assert.strictEqual(finish(lody, 'entree'), 'won'); rest(lody, who);
+    assert.deepStrictEqual([c2(lody).wait.leftMs, c2(lody).pct, cave(lody).pct, caves.summary(lody).level], [2 * HOUR, 20, 100, 2]);
+    clock += 2 * HOUR - 1; err(() => at2(lody, 'galerie'), 'resting'); clock += 1; at2(lody, 'galerie'); caves.leave(lody, { battleUuid: caves.playerView(lody).battle.uuid });
+  } finally { D.CAVES.pop(); }
+});
+
+test('réel, encore verrouillé : vraie créature et vraie stamina, jamais au combat et en expédition ; rien n\'est repris de l\'essai', () => {
+  const lock = previews.FEATURES.wild_caves.publicLocked; delete previews.FEATURES.wild_caves.publicLocked;
+  try {
+    previews.updateSettings('wild_caves', { mode: 'public', go: 'GO', note: 'test 184' });
+    assert.deepStrictEqual([caves.playerView(lody).mode, cave(lody).pct, caves.playerView(lody).levels[0].state, caves.playerView(novice).fighters], ['beta', 0, 'open', []]);
+    assert.deepStrictEqual(caves.playerView(lody).fighters.map(f => f.uuid), [wild], 'ni copie, ni créature de recette');
+    start(lody, 'entree', wild); assert.strictEqual(c().prepare('SELECT stamina FROM creatures WHERE uuid = ?').get(wild).stamina, 85); assert.strictEqual(caves.isFighting(wild), true);
+    assert.strictEqual(finish(lody, 'entree'), 'won'); assert.strictEqual(cave(lody).wait.leftMs, HOUR); err(() => caves.hatch(lody, { caveId: 'calcaire' }), 'use_incubator'); err(() => caves.skipWait(lody), 'not_sandbox');
+  } finally { previews.FEATURES.wild_caves.publicLocked = lock; previews.updateSettings('wild_caves', { mode: 'test', note: 'test 184' }); }
+  assert.strictEqual(cave(lody).pct, 100, 'essai retrouvé tel quel');
+});
+
+test('œuf du canal « cave » (voie réelle à venir) : incubation et éclosion comme les autres, Karsto absent du bestiaire', () => {
+  const egg = creatures.mintEgg({ scope: 'real', userId: lody, editionId: 'cavernicole', channel: 'cave', synthetic: true, test: true, mintKey: 'unit184', provenance: { source: 'wild_cave', cave: 'calcaire', test: true } });
+  const e = creatures.playerView(lody).eggs.find(x => x.uuid === egg.uuid);
+  assert.deepStrictEqual([e.channel, e.test, e.canIncubate, e.species.hidden, e.eggImage], ['cave', true, true, true, D.VISUALS.egg]);
   c().prepare("INSERT INTO village_buildings (scope, user_id, type, x, y, w, h) VALUES ('real', ?, 'incubateur', 1, 1, 2, 2)").run(lody);
-  creatures.incubate(lody, { eggUuid: a.eggUuid, requestId: rid() });
-  const inc = c().prepare('SELECT * FROM creature_incubations WHERE egg_uuid = ?').get(a.eggUuid), p = JSON.parse(inc.params);
-  assert.deepStrictEqual([inc.fuel_milli, inc.fuel_loaded], [p.reserveMax * 1000, 0], 'réserve offerte');
-  // Prêt : progression amenée au terme, puis éclosion par la même voie que les autres
-  c().prepare('UPDATE creature_incubations SET progress_ms = ? WHERE id = ?').run(p.durationMs, inc.id);
-  const cr = creatures.hatch(lody, { eggUuid: a.eggUuid, requestId: rid() }).result.creature;
+  creatures.incubate(lody, { eggUuid: egg.uuid, requestId: rid() });
+  const inc = c().prepare('SELECT * FROM creature_incubations WHERE egg_uuid = ?').get(egg.uuid);
+  c().prepare('UPDATE creature_incubations SET progress_ms = ? WHERE id = ?').run(JSON.parse(inc.params).durationMs, inc.id);
+  const cr = creatures.hatch(lody, { eggUuid: egg.uuid, requestId: rid() }).result.creature;
   assert.deepStrictEqual([cr.speciesId, cr.test, cr.publicNo], ['karsto', true, null]);
-  const seen = creatures.playerView(lody).creatures.find(x => x.uuid === cr.uuid); assert.strictEqual(seen.species.image, D.PROVISIONAL.creature);
-  assert.ok(!creatures.playerView(lody).bestiary.species.some(s => s.id === 'karsto'), 'espèce de recette absente du bestiaire');
-  assert.strictEqual(real(), before, 'ni stock, ni compteur, ni classement, ni sauvegarde');
+  assert.ok(!creatures.playerView(lody).bestiary.species.some(x => x.id === 'karsto'));
+  assert.strictEqual(c().prepare("SELECT issued FROM creature_edition_channels WHERE edition_id = 'cavernicole' AND channel = 'cave'").get().issued, 0);
 });
 
 test('Karsto n\'a aucune autre source que le nid', () => {
@@ -176,21 +235,20 @@ test('Karsto n\'a aucune autre source que le nid', () => {
   assert.deepStrictEqual([e.status, Object.entries(e.channels).filter(([, v]) => v.quota > 0).map(([k]) => k)], ['draft', ['cave']]);
 });
 
-test('réglages : bornés, jamais finissable en un jour, versionnés', () => {
-  assert.strictEqual(caves.maxWinsPerDay(), STAGES.length - 1);
-  err(() => caves.updateSettings({ winsPerDay: STAGES.length }), 'bad_setting'); err(() => caves.updateSettings({ staminaCost: -1 }), 'bad_setting');
+test('réglages : bornés, par niveau, appliqués aux attentes en cours, versionnés', () => {
+  err(() => caves.updateSettings({ waitMinutes: { 1: -1 } }), 'bad_setting'); err(() => caves.updateSettings({ waitMinutes: { 9: 60 } }), 'bad_level'); err(() => caves.updateSettings({ staminaCost: -1 }), 'bad_setting');
   err(() => caves.updateSettings({ stages: { calcaire: { entree: { pattern: ['dormir'] } } } }), 'bad_pattern'); err(() => caves.updateSettings({ stages: { calcaire: { rien: {} } } }), 'bad_stage');
-  const v = caves.settings().version; assert.strictEqual(caves.updateSettings({ staminaCost: 15 }).changed, false);
-  assert.strictEqual(caves.updateSettings({ staminaCost: 20 }).changed, true); assert.deepStrictEqual([caves.settings().version, caves.settings().staminaCost], [v + 1, 20]);
+  const v = caves.settings().version; assert.strictEqual(caves.updateSettings({ staminaCost: 15, waitMinutes: { 1: 60 } }).changed, false);
+  assert.strictEqual(caves.updateSettings({ staminaCost: 20, waitMinutes: { 3: 300 } }).changed, true); assert.deepStrictEqual([caves.settings().version, caves.settings().staminaCost, caves.settings().waitMinutes], [v + 1, 20, { 1: 60, 2: 120, 3: 300, 4: 480 }]);
+  const a = caves.adminView(); assert.deepStrictEqual([a.feature, a.levels.length, a.accounts.some(x => x.id === other && x.sandbox)], ['test', 4, true]);
 });
 
-test('remise à zéro : parcours effacé, œuf et Karsto retirés sans suppression, Opalisse intacte, parcours rejouable', () => {
-  previews.resetSandbox('wild_caves', lody, { confirm: 'wild_caves' });
-  const v = caves.playerView(lody);
-  assert.deepStrictEqual([v.caves[0].won, v.caves[0].nest.claimed, v.fighters.map(f => f.uuid)], [0, false, [opal]]);
-  assert.strictEqual(c().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE channel = 'cave' AND retired_at IS NOT NULL").get().n, 1);
-  for (const id of STAGES) { rest(opal); assert.strictEqual(fight(lody, id), 'won'); clock += DAY; }
-  assert.strictEqual(caves.claim(lody, { caveId: 'calcaire' }).duplicate, false);
+test('remise à zéro d\'un essai : parcours et énergie effacés pour ce compte seulement, vraies créatures intactes', () => {
+  const kept = cave(other).pct, real = c().prepare("SELECT * FROM creatures WHERE species_id != 'karsto' ORDER BY uuid").all();
+  reset(lody); const v = caves.playerView(lody);
+  assert.deepStrictEqual([v.caves[0].won, v.caves[0].nest.claimed, v.levels[1].state, v.fighters.every(f => f.stamina === 100), cave(other).pct], [0, false, 'locked', true, kept]);
+  assert.deepStrictEqual(c().prepare("SELECT * FROM creatures WHERE species_id != 'karsto' ORDER BY uuid").all(), real);
+  assert.strictEqual(c().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE channel = 'cave' AND test = 1 AND retired_at IS NULL").get().n, 0, 'œuf de l\'ancienne recette retiré de la vue, jamais supprimé');
 });
 
 test('interface : quatre langues complètes, étapes placées, visuels livrés, fichiers chargés', () => {
@@ -202,7 +260,11 @@ test('interface : quatre langues complètes, étapes placées, visuels livrés, 
   for (const x of D.CAVES) {
     assert.strictEqual(W._spots[x.id].stages.length, x.stages.length);
     for (const o of [x.names, ...x.stages.map(s => s.names)]) assert.deepStrictEqual(Object.keys(o).sort(), ['en', 'es', 'fr', 'nl']);
-    for (const i of [...Object.values(x.images), ...Object.values(D.PROVISIONAL)]) assert.ok(fs.existsSync(path.join(PUB, i)), i);
+    for (const i of [...Object.values(x.images), ...Object.values(D.VISUALS)]) assert.ok(fs.existsSync(path.join(PUB, i)), i);
   }
   const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); assert.ok(html.includes('js/wildCave.js') && html.includes('css/wild-cave.css'));
+  for (const [k, col] of [['creature', 'image'], ['egg', 'egg_image']]) {   // dessin provisoire remplacé, image choisie dans l'atelier respectée
+    const get = () => c().prepare(`SELECT ${col} v FROM creature_species WHERE id = 'karsto'`).get().v, set = v => { c().prepare(`UPDATE creature_species SET ${col} = ? WHERE id = 'karsto'`).run(v); caves.init(); return get(); };
+    assert.strictEqual(set(D.PROVISIONAL[k]), D.VISUALS[k]); assert.strictEqual(set('/media/icons/x.webp'), '/media/icons/x.webp'); set(D.PROVISIONAL[k]);
+  }
 });

@@ -3123,7 +3123,7 @@ function retireTestEggs(uuids, { actor = 'admin', ref } = {}) {
 /** Fiche d'espèce pour les grottes (#184) : publiée, ou brouillon en recette ; compétences comprises. */
 function speciesView(id, draft = false) {
   const sp = _species(id);
-  return { ..._speciesPublic(sp, draft && !sp.published ? 'sandbox' : 'real'), skills: sp.skills };
+  return { ..._speciesPublic(sp, draft && !sp.published ? 'sandbox' : 'real'), skills: sp.skills, stats: sp.stats };
 }
 
 /** État de la recette pour le panel : compte vérifié, œuf/créature en jeu, incubation à l'instant, historique des essais. */

@@ -4318,16 +4318,17 @@
       </div>
     </div>
     <div class="overview-card" id="wca-card" data-sub="caves">
-      <!-- #184 : grottes sauvages — recette seulement, ouverture publique verrouillée -->
-      <h4 style="margin-top:10px">🕳️ Grottes sauvages — recette isolée</h4>
+      <!-- #184 : grottes sauvages — essai gratuit isolé ; ouverture réelle verrouillée -->
+      <h4 style="margin-top:10px">🕳️ Grottes sauvages — essai gratuit isolé</h4>
       <p id="wca-status" class="contest-banner"></p>
-      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Cinq combats sans hasard, puis un œuf garanti. Les forces sont figées au début d'un combat : un réglage ne change que les suivants. Gestes possibles : <code>strike</code> attaque, <code>gather</code> élan (ne frappe pas), <code>smash</code> coup puissant, <code>shell</code> carapace. « Jour suivant » rouvre l'étape du jour sans toucher à l'horloge. Recommencer à zéro : 🧪 Avant-premières → <code>wild_caves</code> → Réinitialiser.</p></div></details>
-      <h4>Comptes en recette</h4>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Cinq combats sans hasard, puis un œuf garanti. Les forces sont figées au début d'un combat : un réglage ne change que les suivants. Gestes possibles : <code>strike</code> attaque, <code>gather</code> élan (ne frappe pas), <code>smash</code> coup puissant, <code>shell</code> carapace. L'attente court depuis la dernière victoire, par niveau de grotte ; un changement s'applique tout de suite, même aux attentes en cours. « Lever l'attente » rouvre l'étape d'un compte sans toucher à l'horloge. Recommencer à zéro : 🧪 Avant-premières → <code>wild_caves</code> → Réinitialiser.</p></div></details>
+      <h4>Joueurs (listés, puis derniers entrés)</h4>
       <div id="wca-accounts"></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
-        <label>Victoires par jour<br><input type="number" id="wca-wins" min="1" style="width:6em"></label>
-        <label>Stamina par combat<br><input type="number" id="wca-cost" min="0" max="100" style="width:6em"></label>
+        <label>Énergie par combat<br><input type="number" id="wca-cost" min="0" max="100" style="width:6em"></label>
       </div>
+      <h4>Attente entre deux étapes gagnées</h4>
+      <div id="wca-waits" style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0"></div>
       <div style="overflow-x:auto"><table><thead><tr><th>Étape</th><th>PV</th><th>Attaque</th><th>Défense</th><th>Bouclier</th><th>Vitesse</th><th>Gestes annoncés, en boucle</th></tr></thead><tbody id="wca-rows"></tbody></table></div>
       <button type="button" class="btn btn-primary" id="wca-save">Enregistrer les grottes</button>
       <p id="wca-msg" class="hidden"></p>

@@ -1,0 +1,24 @@
+{
+  "key": "2026-12-26-essai-grottes",
+  "ticket": 184,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🕳️",
+  "link": "creatures",
+  "audience": "registered",
+  "image": "/assets/creatures/caves/v2/calcaire.webp",
+  "replacesSoon": "grottes-sauvages",
+  "titles": {
+    "fr": "Essaie les grottes sauvages gratuitement",
+    "en": "Try the wild caves for free",
+    "nl": "Probeer de wilde grotten gratis",
+    "es": "Prueba gratis las cuevas salvajes"
+  },
+  "summaries": {
+    "fr": "Collection → Diglings : affronte une colonie en cinq combats, à une heure d'écart, avec une copie de ton Digling, ou le nôtre si tu n'en as pas. Essai marqué TEST : rien n'est dépensé ni gagné dans ta partie.",
+    "en": "Collection → Diglings: face a colony in five fights, one hour apart, with a copy of your Digling or one on loan. It's a trial marked TEST: nothing is spent or earned in your game.",
+    "nl": "Collectie → Diglings: daag een kolonie uit in vijf gevechten, met een uur ertussen, met een kopie van je Digling of een geleende. Het is een proef met het label TEST: in je spel wordt niets verbruikt of verdiend.",
+    "es": "Colección → Diglings: enfréntate a una colonia en cinco combates, con una hora entre ellos, con una copia de tu Digling o uno prestado. Es una prueba marcada PRUEBA: en tu partida no se gasta ni se gana nada."
+  }
+}

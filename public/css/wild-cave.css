@@ -14,6 +14,21 @@
 .wc-box > .wc-head { display: flex; align-items: center; gap: 8px; height: auto; margin: 0; padding: env(safe-area-inset-top) 0 0; border: 0; background: none; box-shadow: none; }
 .wc-box > .wc-head h2 { margin: 0; padding: 0; text-align: left; font-size: 1.1rem; flex: 1 1 auto; min-width: 0; }
 .wc-test { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 8px; border: 1px dashed #ffcf7a; color: #ffcf7a; }
+.wc-tile .wc-test { margin-left: 4px; vertical-align: 2px; }
+.wc-tile-txt .wc-tile-free { color: #ffcf7a; }
+.wc-wait b { font-size: 1.15rem; color: #7ff0df; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wc-note.is-loan { font-size: 0.82rem; text-align: left; }
+.wc-pick-txt .wc-loan { color: #ffcf7a; }
+.wc-levels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wc-level { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: none; color: #c9cddb; font: inherit; font-size: 0.8rem; }
+button.wc-level { min-height: 44px; cursor: pointer; }
+.wc-level.is-open, .wc-level.is-on { border-color: #ffcf7a; color: #ffe3b0; }
+.wc-level.is-done { border-color: #8fe38f; color: #b9f0b9; }
+.wc-next { text-align: center; border-color: rgba(255, 207, 122, 0.5); }
+.wc-nest-pic { width: 168px; height: 168px; margin: 0 auto; font-size: 6rem; }
+.wc-nest.is-egg .wc-nest-pic { animation: wc-egg 2.4s ease-in-out infinite; }
+.wc-nest.is-born .wc-nest-pic { animation: wc-joy 0.7s ease 2; filter: drop-shadow(0 0 14px rgba(127, 240, 223, 0.55)); }
+@keyframes wc-egg { 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-4deg); } 95% { transform: rotate(4deg); } }
 .wc-close { width: 44px; height: 44px; margin-right: -8px; border: 0; background: none; color: inherit; font-size: 1.1rem; cursor: pointer; }
 .wc-ico { width: 20px; height: 20px; flex: 0 0 auto; }
 .wc-msg { margin: 0; color: #ffb36b; font-size: 0.88rem; }
@@ -113,3 +128,4 @@
 @keyframes wc-joy { 50% { transform: translateY(-12px); } }
 .wc-modal :focus-visible, .wc-tile:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .wc-modal *, .wc-tile { animation: none !important; transition: none !important; } .wc-f .wc-sprite { transform: none !important; } }
+@media (max-height: 700px) { .wc-nest { gap: 6px; padding: 8px 12px; } .wc-nest img { max-height: 104px; } .wc-nest-pic { width: 104px; height: 104px; } }

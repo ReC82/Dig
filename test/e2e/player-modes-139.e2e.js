@@ -80,7 +80,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
     check('ateliers, cultures : BÊTA ; Forge stable sans pastille', JSON.stringify([seen.inscrit139.sanctuary, seen.inscrit139.alchemy, seen.inscrit139.forge, seen.inscrit139.crops]) === '[["beta"],["beta"],[],["beta"]]', JSON.stringify(seen.inscrit139));
     check('lody et compte normal : mêmes pastilles', JSON.stringify({ ...seen.lody, api: seen.lody.api.modes }) === JSON.stringify({ ...seen.inscrit139, api: seen.inscrit139.api.modes }) && seen.lody.api.badge === seen.inscrit139.api.badge, JSON.stringify(seen));
     const adm = (m, u, b) => fetch(BASE + u, { method: m, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DIG_E2E_ADMIN}` }, body: b ? JSON.stringify(b) : undefined }).then(async r => ({ status: r.status, body: await r.json().catch(() => null) }));
-    const no = await adm('PUT', '/api/admin/previews/wild_caves', { mode: 'test', note: 'essai' });
+    const no = await adm('PUT', '/api/admin/previews/crops', { mode: 'test', note: 'essai' });
     check('panel : TEST refusé tant que l\'isolation n\'est pas déclarée', no.status === 409 && no.body.code === 'test_not_isolated', JSON.stringify(no));
     check('aucune erreur JavaScript', !errors.length, errors.join(' | '));
   } catch (e) { check('parcours complet', false, e.stack); }

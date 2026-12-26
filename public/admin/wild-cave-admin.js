@@ -1,5 +1,5 @@
 /**
- * wild-cave-admin.js — Carte « 🕳️ Grottes sauvages » de 🥚 Diglings → 🕳️ Grottes (#184) : barème, comptes en recette, « jour suivant » et
+ * wild-cave-admin.js — Carte « 🕳️ Grottes sauvages » de 🥚 Diglings → 🕳️ Grottes (#184) : barème, attente par niveau, comptes, « lever l'attente » et
  * derniers combats. Utilise api(), adMessage(), mbCell().
  */
 'use strict';
@@ -16,9 +16,15 @@ async function wildCaveAdminLoad() {
 }
 
 function renderWildCaveAdmin(d, form = true) {
-  document.getElementById('wca-status').textContent = `Drapeau « wild_caves » : ${String(d.feature).toUpperCase()} — créatures et œuf de test seulement. Barème v${d.settings.version}.`;
+  document.getElementById('wca-status').textContent = `Drapeau « wild_caves » : ${String(d.feature).toUpperCase()} — essai isolé : copies des Diglings, œuf d'essai, rien de réel. Barème v${d.settings.version}.`;
   if (form) {
-    const w = document.getElementById('wca-wins'); w.max = String(d.limits.winsPerDay[1]); w.value = String(d.settings.winsPerDay);
+    const w = document.getElementById('wca-waits'); w.textContent = '';
+    for (const l of d.levels) {
+      const lab = document.createElement('label'), i = document.createElement('input');
+      lab.append(`Niveau ${l.level}${l.cave ? '' : ' (à venir)'}, minutes`, document.createElement('br'), i);
+      i.type = 'number'; i.min = String(d.limits.waitMinutes[0]); i.max = String(d.limits.waitMinutes[1]); i.value = String(d.settings.waitMinutes[l.level]); i.dataset.level = String(l.level); i.style.width = '7em';
+      w.appendChild(lab);
+    }
     document.getElementById('wca-cost').value = String(d.settings.staminaCost);
     const tb = document.getElementById('wca-rows'); tb.textContent = '';
     for (const c of d.caves) for (const s of c.stages) {
@@ -36,15 +42,15 @@ function renderWildCaveAdmin(d, form = true) {
     if (_wcaZone) admZoneClean(_wcaZone);
   }
   const box = document.getElementById('wca-accounts');
-  box.textContent = d.accounts.length ? '' : 'Aucun compte listé (🧪 Avant-premières → wild_caves).';
+  box.textContent = d.accounts.length ? '' : 'Personne n\'est encore entré dans une grotte.';
   for (const a of d.accounts) {
     const p = document.createElement('p'), b = document.createElement('button');
-    p.textContent = `${a.username} : ${a.caves.map(c => `${c.won}/${c.total} étapes, ${c.claimed ? 'œuf recueilli' : c.quotaOpen ? 'étape du jour ouverte' : 'étape du jour faite'}`).join(' ; ') || 'fermé'}, ${a.fighters} créature(s) de test `;
-    b.type = 'button'; b.className = 'btn btn-secondary'; b.textContent = '⏭ Jour suivant'; b.disabled = !a.sandbox;
+    p.textContent = `${a.username} : ${a.caves.map(c => `${c.won}/${c.total} étapes, ${c.hatched ? 'œuf d\'essai éclos' : c.claimed ? 'œuf d\'essai recueilli' : c.waitMs ? `prochaine étape dans ${Math.ceil(c.waitMs / 60000)} min` : 'étape ouverte'}`).join(' ; ') || 'fermé'}, ${a.fighters} créature(s) d'essai `;
+    b.type = 'button'; b.className = 'btn btn-secondary'; b.textContent = '⏭ Lever l\'attente'; b.disabled = !a.sandbox || !a.caves.some(c => c.waitMs);
     b.addEventListener('click', async () => {
       b.disabled = true;
-      const r = await api('POST', '/api/admin/caves/skip-day', { userId: a.id });
-      adMessage('wca-msg', r.ok ? `Étape du jour rouverte pour ${a.username}.` : r.data?.error || 'Erreur.', r.ok);
+      const r = await api('POST', '/api/admin/caves/skip-wait', { userId: a.id });
+      adMessage('wca-msg', r.ok ? `Étape rouverte pour ${a.username}.` : r.data?.error || 'Erreur.', r.ok);
       if (r.ok) renderWildCaveAdmin(r.data, false); else b.disabled = false;
     });
     p.appendChild(b); box.appendChild(p);
@@ -52,7 +58,7 @@ function renderWildCaveAdmin(d, form = true) {
   const rec = document.getElementById('wca-recent'); rec.textContent = '';
   for (const j of d.recent) {
     const tr = document.createElement('tr');
-    for (const v of [j.startedAt.slice(0, 16).replace('T', ' '), j.scope === 'real' ? 'réel' : 'test', j.username, `${j.cave} / ${j.stage}`, String(j.turns), _WCA_STATES[j.status] ?? j.status]) mbCell(tr, v);
+    for (const v of [j.startedAt.slice(0, 16).replace('T', ' '), j.scope === 'real' ? 'réel' : 'essai', j.username, `${j.cave} / ${j.stage}`, String(j.turns), _WCA_STATES[j.status] ?? j.status]) mbCell(tr, v);
     rec.appendChild(tr);
   }
 }
@@ -64,7 +70,7 @@ document.getElementById('wca-save')?.addEventListener('click', async () => {
     for (const i of tr.querySelectorAll('input')) x[i.dataset.k] = i.dataset.k === 'pattern' ? i.value.split(/[\s,]+/).filter(Boolean) : Number(i.value);
     (stages[tr.dataset.cave] ??= {})[tr.dataset.stage] = x;
   }
-  const r = await api('PUT', '/api/admin/caves', { winsPerDay: Number(document.getElementById('wca-wins').value), staminaCost: Number(document.getElementById('wca-cost').value), stages });
+  const r = await api('PUT', '/api/admin/caves', { waitMinutes: Object.fromEntries([...document.querySelectorAll('#wca-waits input')].map(i => [i.dataset.level, Number(i.value)])), staminaCost: Number(document.getElementById('wca-cost').value), stages });
   if (!r.ok) { adMessage('wca-msg', r.data?.error || 'Erreur.', false); return; }
   adMessage('wca-msg', r.data.changed ? 'Réglages enregistrés.' : 'Aucun changement.', true);
   renderWildCaveAdmin(r.data);
