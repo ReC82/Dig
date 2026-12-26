@@ -4037,6 +4037,22 @@
       <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Portée</th><th>Joueur</th><th>Lot</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="cky-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Dernières ouvertures</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Clé</th><th>Bloc</th></tr></thead><tbody id="cky-uses"></tbody></table></div></details>
     </div>
+    <div class="overview-card" id="lit-card" data-sub="levels">
+      <!-- #183 : pierres d'affinité — recette privée tant que le barème n'est pas validé avec la Forge (#180) -->
+      <h4 style="margin-top:10px">💠 Sanctuaire de lithomancie — pierres d'affinité</h4>
+      <p id="lit-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une pierre par matériau de la Forge, obtenue seulement ici. Une incantation à la fois, débitée au lancement ; coût et durée figés pour une incantation en cours. Le niveau du bâtiment ouvre les raretés (table <code>sanctuaire</code> ci-dessus). Drapeau <code>lithomancy</code> (🧪 Avant-premières) : privé/pilote = bâtiment et niveaux non débités, stock de TEST ; public (GO + note) = inventaire réel. La Forge ne demande des pierres qu'après « Appliquer v3-affinite-183 », possible seulement quand le sanctuaire est public.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Pierre</th><th>Ingrédients par pierre</th><th>Durée (min par pierre)</th><th>Ouverte</th></tr></thead><tbody id="lit-rows"></tbody></table></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <label>Pierres par incantation (maximum)<br><input type="number" id="lit-max" min="1" max="50" style="width:6em"></label>
+        <label>Accélération de recette (×)<br><input type="number" id="lit-speed" min="1" max="3600" style="width:6em"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="lit-save">Enregistrer les pierres</button>
+      <p id="lit-msg" class="hidden"></p>
+      <h4>Comptes en recette</h4>
+      <div id="lit-accounts"></div>
+      <details class="mb-fold"><summary>Dernières incantations</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancée (UTC)</th><th>Portée</th><th>Joueur</th><th>Pierres</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="lit-recent"></tbody></table></div></details>
+    </div>
     <div class="overview-card" id="crp-card" data-sub="crops">
       <!-- #171 : cultures du village — recette seulement -->
       <h4 style="margin-top:10px">🌱 Cultures et puits — recette isolée</h4>
@@ -4928,6 +4944,7 @@
 <script src="crops-admin.js"></script>
 <script src="smelting-admin.js"></script>
 <script src="chest-keys-admin.js"></script>
+<script src="lithomancy-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>

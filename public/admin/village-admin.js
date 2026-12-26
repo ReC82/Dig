@@ -294,7 +294,7 @@ function _vilForgeSets(d, box) {
   sm.textContent = `Barèmes versionnés de la Forge (#180) — actif : ${Object.entries(counts).map(([k, n]) => `${k} × ${n}`).join(', ')}`;
   det.appendChild(sm);
   const p = document.createElement('p'); p.className = 'muted';
-  p.textContent = 'Matériau cible par niveau (+1 … +5). v2 : pièces, fragments et durées identiques à v1 ; combustible charbon, métal fer, or aux niveaux 3+ ; un rôle déjà tenu par la cible = une seule ligne. v3 (#183) : n pierres d\'affinité au niveau n, non applicable tant que le Sanctuaire n\'existe pas. Appliquer un jeu ne refacture rien et ne touche ni niveaux acquis ni travaux en cours.';
+  p.textContent = 'Matériau cible par niveau (+1 … +5). v2 : pièces, fragments et durées identiques à v1 ; combustible charbon, métal fer, or aux niveaux 3+ ; un rôle déjà tenu par la cible = une seule ligne. v3 (#183) : n pierres d\'affinité au niveau n, applicable seulement quand le Sanctuaire est ouvert à tous. Appliquer un jeu ne refacture rien et ne touche ni niveaux acquis ni travaux en cours.';
   det.appendChild(p);
   const table = document.createElement('table');
   const th = ['Branche', 'Rareté', 'Actif'];

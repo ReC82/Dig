@@ -257,6 +257,68 @@ const PROMPTS = {
   },
 };
 
+// #183 (demande du propriétaire du 25/12/2026 + politique #154) : Sanctuaire de lithomancie (emprise 2×2), cercle d'incantation éteint / actif
+// (même cadre) et une pierre d'affinité par matériau du catalogue, toutes sur le même médaillon pour rester une seule famille d'objets.
+const AFFINITY = {
+  pierre: 'plain light grey rough fieldstone with small chips',
+  gres: 'warm sandy beige sandstone with soft horizontal layers',
+  charbon: 'matte jet-black coal with sharp facets and tiny ember-orange cracks',
+  minerai_fer: 'grey-brown iron ore with rusty orange-red metallic veins',
+  granite: 'speckled pink, grey and black granite',
+  quartz: 'cluster of milky white translucent quartz crystal points',
+  obsidienne: 'glossy black volcanic glass with purple-blue reflections and curved sharp fractures',
+  minerai_or: 'dark rock full of bright yellow gold nuggets',
+  minerai_argent: 'blue-grey rock full of shiny polished silver veins',
+  minerai_platine: 'very pale, almost white mirror-like platinum metal with crisp cube facets',
+  rubis: 'deep red faceted ruby, large single gem',
+  saphir: 'deep royal blue faceted sapphire, large single gem',
+  amethyste: 'cluster of violet amethyst crystal points',
+  emeraude: 'rich green rectangular step-cut emerald, large single gem',
+  diamant: 'brilliant-cut colourless diamond with icy pale-blue sparkles, large single gem',
+  fer_meteorique: 'dark steel-grey meteoric iron with a criss-cross Widmanstatten line pattern and small melted craters',
+  cristal_ancien: 'turquoise and pink iridescent ancient crystal, spiral-shaped, glowing from inside',
+};
+const AFFINITY_BASE = 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single magic "affinity stone" ' +
+  'talisman seen flat from the front: an upright egg-shaped stone held by a slim open bronze ring band with four small claws and a small ' +
+  'pointed tip at the bottom, one simple softly glowing pale-cyan spiral engraved on the metal claw at the top. ';
+const AFFINITY_END = ' Chunky, instantly readable silhouette even at 40 pixels. Centered, the talisman fills about 90% of the height. Fully ' +
+  'transparent background, no shadow, no text, no letters, no border, no frame.';
+for (const [m, look] of Object.entries(AFFINITY)) {
+  PROMPTS[`affinity-${m}`] = { kind: 'sprite', ...(m === 'pierre' ? {} : { ref: 'affinity-pierre' }),
+    prompt: m === 'pierre' ? `${AFFINITY_BASE}The stone itself is made of ${look}.${AFFINITY_END}`
+      : 'Keep exactly the same talisman as the reference image: same bronze ring band, same four claws, same pointed tip, same glowing spiral, same size, ' +
+        `same framing, same light. Only replace the grey stone held in the middle by this material: ${look}. The material colour and texture must be ` +
+        `obvious at first glance.${AFFINITY_END}` };
+}
+PROMPTS['sanctuary-1'] = {
+  kind: 'building', ref: 'incubator-1',
+  prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+    'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same materials and scale logic). ' +
+    'Do NOT copy the incubator: create a different building, a small level-1 sanctuary of a stone mage for a cozy village-builder ' +
+    'game, compact, whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same viewing direction as ' +
+    'the reference: perfectly frontal, front side parallel to the bottom edge, left-right symmetric framing, no three-quarter or ' +
+    'isometric rotation. A round pale-stone shrine with a slate-blue conical roof topped by a floating cyan crystal, four small standing stones ' +
+    'with softly glowing cyan spiral engravings at its corners, an open arched front (bottom) side showing a round stone altar with three ' +
+    'coloured pebbles on it. No forge fire, no cauldron, no potion, no egg, no key. Centered, the building fills about 90% of the ' +
+    'square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no ' +
+    'icon, no emoji, no border, no frame.',
+};
+PROMPTS['ritual-off'] = {
+  kind: 'sprite',
+  prompt: 'Original game asset, stylized low-poly rendering for a cozy mobile village-builder game, frontal view slightly from above: a friendly old ' +
+    'stone mage (a lithomancer) with a long grey beard, a deep-blue hooded robe with bronze trim and a wooden staff topped by a raw crystal, standing calmly behind ' +
+    'a low round stone altar. The altar top is empty and in the open centre, its rim is engraved with a ring of spirals, all dark and unlit; a few raw stones lie ' +
+    'at the foot of the altar. Calm, resting pose, eyes closed. Everything fits inside the square with a small margin, left-right balanced. Fully ' +
+    'transparent background: no room, no wall, no ground shadow, no text, no letters, no border, no frame.',
+};
+PROMPTS['ritual-on'] = {
+  kind: 'sprite', ref: 'ritual-off',
+  prompt: 'Keep exactly the same scene as the reference image: same stone mage, same robe, same altar, same stones, same size, same position in the frame, ' +
+    'same camera. Only the ritual is now active: the mage has open eyes and raises both arms, the ring of spirals on the altar rim glows bright cyan, small rock ' +
+    'fragments float and swirl in a soft cyan-gold light above the altar, the staff crystal shines. Soft light, no harsh flash. Fully transparent ' +
+    'background: no room, no wall, no ground shadow, no text, no letters, no border, no frame.',
+};
+
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }
 
 function latestSource(id) {

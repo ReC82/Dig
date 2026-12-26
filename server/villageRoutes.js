@@ -16,10 +16,13 @@
  *   POST /api/village/smelt/collect   { smeltId, requestId, controllerId, expectRev }
  *   POST /api/village/keys/start      { item, qty, version, requestId, controllerId, expectRev } clés de coffre (#182, voir chestKeyRoutes.js)
  *   POST /api/village/keys/collect    { craftId, requestId, controllerId, expectRev }
+ *   POST /api/village/incant/start    { item, qty, version, requestId, controllerId, expectRev } pierres d'affinité (#183)
+ *   POST /api/village/incant/collect  { incantId, requestId, controllerId, expectRev }
  *   POST /api/village/well/{lower,raise}  { buildingId, requestId, controllerId, expectRev } puits manuel (#172, recette)
  * Admin :
  *   GET/PUT /api/admin/crops, POST /api/admin/crops/kit { userId }   réglages et kit de recette des cultures (#171) et du puits (#172)
  *   GET/PUT /api/admin/smelting, POST /api/admin/smelting/kit { userId }   réglages et kit de recette de la fonte (#181)
+ *   GET/PUT /api/admin/lithomancy, POST /api/admin/lithomancy/kit { userId }   réglages et kit de recette du sanctuaire (#183)
  *   GET  /api/admin/village           réglages, catalogue, statistiques, journal
  *   PUT  /api/admin/village           { parcelSize?, gridParcels?, maxParcels?, parcelGrowth?, longPressMs?, landRecipe?, parcelRecipe? }
  *   GET/PUT /api/admin/alchemy        recettes des catalyseurs, stocks, journal (#169)
@@ -35,6 +38,7 @@ const crops     = require('./crops');
 const well      = require('./well');
 const smelting  = require('./smelting');
 const chestKeys = require('./chestKeys');
+const lithomancy = require('./lithomancy');
 
 function register(app, { limit, requireAdmin, actorOf, playSession, notControllerBody }) {
   const fail = (res, err, label) => {
@@ -67,7 +71,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -94,6 +98,8 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/smelt/collect', smelting.collect);
   action('/api/village/keys/start', chestKeys.start);   // #182 : clés de coffre (404 si fermées pour ce compte)
   action('/api/village/keys/collect', chestKeys.collect);
+  action('/api/village/incant/start', lithomancy.start);   // #183 : pierres d'affinité (404 si fermé pour ce compte)
+  action('/api/village/incant/collect', lithomancy.collect);
 
   app.get('/api/admin/crops', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -122,6 +128,20 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     res.setHeader('Cache-Control', 'no-store');
     try { const r = smelting.giveKit(req.body?.userId, { actor: actorOf(req) }); res.json({ given: r, ...smelting.adminView() }); }
     catch (err) { fail(res, err, 'POST /api/admin/smelting/kit'); }
+  });
+  app.get('/api/admin/lithomancy', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json(lithomancy.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/lithomancy'); }
+  });
+  app.put('/api/admin/lithomancy', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { const r = lithomancy.updateSettings(req.body ?? {}, { actor: actorOf(req) }); res.json({ ...r, ...lithomancy.adminView() }); }
+    catch (err) { fail(res, err, 'PUT /api/admin/lithomancy'); }
+  });
+  app.post('/api/admin/lithomancy/kit', requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { const r = lithomancy.giveKit(req.body?.userId, { actor: actorOf(req) }); res.json({ given: r, ...lithomancy.adminView() }); }
+    catch (err) { fail(res, err, 'POST /api/admin/lithomancy/kit'); }
   });
   app.get('/api/admin/alchemy', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

@@ -1227,6 +1227,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #183 (ticket du propriétaire du 25/12) : pierres d'affinité en recette privée ; publiques après validation du barème avec #180.
+    // L'entrée du changelog (replacesSoon « sanctuaire-lithomancie ») l'archivera alors.
+    id: 'issue183-soon-sanctuaire-lithomancie-2026-12-26', soonKey: 'sanctuaire-lithomancie',
+    item: {
+      category: SOON, icon: '💠', sortOrder: 27,
+      titles: { fr: 'Le maître des pierres arrive', en: 'The stone master is coming', nl: 'De steenmeester komt eraan', es: 'Llega el maestro de las piedras' },
+      summaries: { fr: 'Un sanctuaire où tes matériaux deviennent des pierres d\'affinité.',
+        en: 'A sanctuary where your materials become affinity stones.',
+        nl: 'Een heiligdom waar je materialen affiniteitsstenen worden.',
+        es: 'Un santuario donde tus materiales se convierten en piedras de afinidad.' },
+      bodies: {
+        fr: 'Confie-lui quelques matériaux et lance une incantation : même quand tu ne joues pas, elle continue.',
+        en: 'Hand over a few materials and start an incantation: it keeps going even while you\'re away.',
+        nl: 'Geef hem een paar materialen en start een bezwering: ze loopt door, ook als je niet speelt.',
+        es: 'Entrégale unos materiales y lanza un conjuro: continúa incluso cuando no juegas.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
@@ -1309,6 +1328,7 @@ const SOON_IMAGE_DECISIONS = [
   { id: 'issue172-soon-image-puits-village-2026-12-26', soonKey: 'puits-village', image: '/assets/village/v1/well-1-256.webp' },
   { id: 'issue181-soon-image-forge-fonte-2026-12-26', soonKey: 'forge-fonte', image: '/assets/village/v1/furnace-on-256.webp' },
   { id: 'issue182-soon-image-cles-coffres-2026-12-26', soonKey: 'cles-coffres', image: '/assets/village/v1/crafting-1-256.webp' },
+  { id: 'issue183-soon-image-sanctuaire-lithomancie-2026-12-26', soonKey: 'sanctuaire-lithomancie', image: '/assets/village/v1/sanctuary-1-256.webp' },
   // #158 : vignette de l'annonce Bientôt de l'exploration (illustration de la zone « lisière », générée pour le ticket)
   { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];

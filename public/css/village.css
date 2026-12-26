@@ -342,3 +342,17 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-key.is-new img { animation: vil-smelt-pop 0.7s ease-out; }
 @keyframes vil-smelt-pop { 0% { transform: scale(0.5) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .vil-key.is-new img { animation: none; } }
+
+/* Sanctuaire de lithomancie (#183) */
+.vil-lith { border-color: rgba(120, 200, 255, 0.28); background: radial-gradient(circle at 50% 60%, rgba(70, 120, 180, 0.4), rgba(20, 28, 48, 0.8)); }
+.vil-lith.is-casting { border-color: rgba(103, 232, 249, 0.65); background: radial-gradient(circle at 50% 62%, rgba(60, 190, 220, 0.42), rgba(18, 26, 52, 0.85)); }
+.vil-lith.is-casting .vil-smelt-pic { animation: vil-smelt-glow 3.2s ease-in-out infinite; }
+.vil-lith.fx-cast .vil-smelt-pic { animation: vil-lith-cast 0.9s ease-out, vil-smelt-glow 3.2s ease-in-out 0.9s infinite; }
+.vil-lith .vil-hero-lv { left: 8px; right: auto; top: 8px; bottom: auto; }
+.vil-lith-ico, .vil-lith-ico img { width: 52px; height: 52px; object-fit: contain; }
+.vil-stones { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin: 6px 0; }
+.vil-stone { min-height: 58px; padding: 3px; display: grid; place-items: center; }
+.vil-stone .vil-ico, .vil-stone .vil-ico img { width: 44px; height: 48px; object-fit: contain; }
+.vil-stone .vil-key-n { right: 2px; bottom: 2px; min-width: 18px; padding: 1px 5px; font-size: 0.75rem; }
+.vil-lith ~ .vil-alch-help .vil-locked-mat .vil-ico, .vil-lith ~ .vil-alch-help .vil-locked-mat .vil-ico img { width: 26px; height: 28px; }
+@keyframes vil-lith-cast { from { filter: brightness(0.5); transform: translateY(6px); } }

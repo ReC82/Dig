@@ -3838,6 +3838,8 @@ require('./smelting').init();    // Fonte de la Forge (#181) : tables en ajout s
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./smelting').applyOwnerDecisions();
 require('./chestKeys').init();   // Clés des coffres de la mine (#182) : tables en ajout seul, recette privée tant que barème et classement ne sont pas validés
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./chestKeys').applyOwnerDecisions();
+require('./lithomancy').init();  // Sanctuaire de lithomancie (#183) : tables en ajout seul, recette privée tant que le barème n'est pas validé avec #180
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./lithomancy').applyOwnerDecisions();
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
 require('./creatureExplore').init();   // #158 : exploration des créatures (ajout seul) ; recette OFF jusqu'au GO éclosion
 // #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites

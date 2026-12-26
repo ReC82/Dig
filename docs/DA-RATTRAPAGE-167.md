@@ -55,6 +55,7 @@ Réutilisation possible avant tout appel : `quete_coins100` ← image IA de `pie
 | Puits (#172, recette) | ✅ bâtiment `well-1`, conduit `well-shaft`, seau vide / plein `well-bucket-*` | — |
 | Fonte de la Forge (#181, recette) | ✅ fourneau `furnace-off` / `furnace-on`, lingot `ingot-iron` | — |
 | Atelier d'artisanat et clés (#182, recette) | ✅ bâtiment `crafting-1`, clés `key-commun` / `key-rare` / `key-epique` | — |
+| Sanctuaire de lithomancie (#183, recette) | ✅ bâtiment `sanctuary-1`, maître des pierres `ritual-off` / `ritual-on`, 12 pierres `affinity-*` définitives | **File graphique** : 5 pierres provisoires (`amethyste`, `emeraude`, `diamant`, `fer_meteorique`, `cristal_ancien`), teintées localement depuis une pierre voisine le 26/12 (crédits image épuisés) — à générer avec `tools/village/generate-asset.js` (prompts prêts) puis `process-assets.js --litho --only <id>` |
 | Créatures et œufs d'espèces | ✅ 4 espèces + œufs | ⛔ jamais d'espèce non validée |
 | Village (terrain, maison, forge, incubateur) | ✅ #149/#157 | — |
 | Bombes (icône ronde + rayon de la Boutique) | ⬜ emoji 💣 et emoji propre à chaque bombe | lot 2 : une illustration par bombe existante |

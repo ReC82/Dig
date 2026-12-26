@@ -92,8 +92,8 @@ test('données : v1 reproduit le barème actif #136 ; v2 cible minoritaire, rôl
   assert.deepStrictEqual(v3.map(r => r.recipe.materials.affinite_pierre), [1, 2, 3, 4, 5]);
   assert.ok(v3.every(r => !('pierre' in r.recipe.materials)));
   assert.deepStrictEqual(FR.v3Stone('pierre', 'commun').materials, { pierre: 5, charbon: 2 });
-  assert.deepStrictEqual(FR.v3Stone('charbon', 'peu-commun').materials, { charbon: 4 }, 'cible = catalyseur : une seule ligne, pas de double coût');
-  assert.deepStrictEqual(FR.v3Stone('diamant', 'legendaire').materials, { diamant: 1, quartz: 2 });
+  assert.deepStrictEqual(FR.v3Stone('charbon', 'peu-commun').materials, { charbon: 4, pierre: 3 }, 'catalyseur propre à chaque pierre (#183), jamais la cible');
+  assert.deepStrictEqual(FR.v3Stone('diamant', 'legendaire').materials, { diamant: 1, charbon: 6 });
 });
 
 test('branches dérivées du catalogue publié : historiques d\'abord, roches/minerais/gemmes actifs, hors terre/coffres/festifs', () => {
