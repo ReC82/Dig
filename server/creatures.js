@@ -2618,6 +2618,41 @@ function care(userId, body = {}) {
   });
 }
 
+/**
+ * #169 — Catalyseur d'éclosion : retire UNE fois `minutes` de temps restant (jamais un multiplicateur). Seulement sur un œuf
+ * en cours d'incubation, au chaud ET soigné ; ni charbon, ni caresse, ni stamina ajoutés. Borné au temps restant : si une
+ * partie serait perdue, refus `catalyst_waste` sans rien consommer tant que le joueur n'a pas accepté (`acceptLoss`).
+ * À l'échéance : « prêt à éclore », l'éclosion reste volontaire. L'œuf de recette (#157) garde son temps réel.
+ */
+function catalyst(userId, body = {}) {
+  const A = require('./alchemy');
+  if (!A.open(userId)) throw new CreatureError(404, 'Fonctionnalité indisponible.', 'catalyst_off');
+  return _op(userId, 'catalyst', body, ({ scope, egg, req, nowMs }) => {
+    const it = A.item(body.item);
+    if (!it) throw new CreatureError(400, 'Catalyseur inconnu.', 'bad_item');
+    if (egg.test) throw new CreatureError(409, 'L\'œuf de recette garde son temps réel : aucun catalyseur.', 'catalyst_test');
+    const inc = _activeInc(egg.uuid);
+    if (!inc) throw new CreatureError(409, 'Cet œuf n\'est pas en incubation.', 'bad_state');
+    const p = inc.params, st = advance(inc, p, nowMs);
+    if (st.ready) throw new CreatureError(409, 'L\'œuf est déjà prêt à éclore.', 'ready');
+    if (st.careExpired) throw new CreatureError(409, 'Caresse d\'abord ton œuf.', 'catalyst_care');
+    if (!st.heating) throw new CreatureError(409, 'Remets d\'abord ton œuf au chaud.', 'catalyst_cold');
+    if ((A.stockOf(scope, userId)[it.id] ?? 0) < 1) throw new CreatureError(409, 'Tu n\'as pas ce catalyseur.', 'no_catalyst');
+    if (body.minutes !== undefined && body.minutes !== it.minutes) throw new CreatureError(409, 'L\'effet de ce catalyseur vient de changer : vérifie-le.', 'recipe_changed');
+    const k = p.timeScale || 1, left = p.durationMs - st.progressMs, full = it.minutes * 60_000 * k;
+    const gain = Math.min(left, full);
+    const beforeMs = Math.ceil(left / k), lostMs = Math.floor((full - gain) / k);
+    if (lostMs > 0 && body.acceptLoss !== true) {
+      throw new CreatureError(409, 'Une partie de ce catalyseur serait perdue.', 'catalyst_waste', { item: it.id, leftMs: beforeMs, lostMs });
+    }
+    const afterMs = Math.ceil((left - gain) / k);
+    const details = { eggUuid: egg.uuid, incubationId: inc.id, minutes: it.minutes, beforeMs, afterMs, lostMs };
+    const owned = A.adjust(scope, userId, it.id, -1, { kind: 'use', ref: `use:${req}`, details });
+    _persist(inc, { ...st, progressMs: st.progressMs + gain });
+    return { payload: { item: it.id, ...details }, result: { item: it.id, owned, beforeMs, afterMs, lostMs, ready: gain >= left } };
+  });
+}
+
 function _pickWeighted(list, rand) {
   const tot = list.reduce((a, x) => a + Math.max(0, x.weight ?? 1), 0);
   let r = rand() * tot;
@@ -2871,6 +2906,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     testRules: hasTest ? { durationHours: ts.durationHours, fuelItem: s.fuelItem, fuelPerHour: ts.fuelPerHour, reserveMax: ts.reserveMax,
       careIntervalHours: ts.careIntervalMinutes / 60, careExpired: ts.careExpired, slowPct: ts.slowPct, timeScale: 1 } : null,
     fuelStock: _fuelStock(scope, userId, s.fuelItem),
+    catalysts: (() => { try { return require('./alchemy').eggView(userId, scope); } catch (_) { return null; } })(),   // #169
     incubators,
     // #168 — bâtiment à construire selon la classe de l'œuf (lien « Construire » vers le catalogue du village)
     incubatorTypes: { event: incubatorTypeFor('event'), ordinary: incubatorTypeFor('ordinary') },
@@ -3089,7 +3125,7 @@ module.exports = {
   KEY, CHANNELS, DEFAULT_SETTINGS, DEFAULT_SPECIES, DEFAULT_EDITIONS, OWNER_DECISIONS, CreatureError,
   init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
   viewAccess, dropAudience, eligibleBlocks, markSeen, AUDIENCES,
-  mintEgg, claimVipEgg, processSave, advance, incubate, fuel, care, hatch, playerView, grantTestEgg, stats, adminView,
+  mintEgg, claimVipEgg, processSave, advance, incubate, fuel, care, catalyst, hatch, playerView, grantTestEgg, stats, adminView,
   INCUBATOR_157, TEST_ACCOUNT, TEST_EDITION, applyIncubator157, grantOwnerTestEgg, resetOwnerTest, ownerTestView,
   // #163
   STARTER_163, DEFAULT_TYPES, applyStarter163, processStarter, starterChance, starterWindowChance, starterProgress, types, saveType, incubatorAccepts,

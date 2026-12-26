@@ -35,7 +35,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -149,6 +149,13 @@ const DEFAULT_CATALOG = [
       'Alleen voor eieren die je tijdens evenementen krijgt (zoals het kerstei): houd het warm met steenkool.',
       'Reservada a los huevos regalados en los eventos (como el huevo de Navidad): mantenlo caliente con carbón.'),
     recipe: { coins: 3000, gems: 0, fragments: 0, materials: { pierre: 20, charbon: 10 } }, meta: { eggClass: 'event' } },
+  // #169 (GO du propriétaire du 25/12/2026) : atelier d'alchimie (catalyseurs d'éclosion, server/alchemy.js). Emprise compacte
+  // 2×2, dès la maison ; pièces + matériaux de surface seulement (ni gemme, ni fragment, ni ressource d'événement).
+  { id: 'alchimie', kind: 'alchemy', w: 2, h: 2, maxCount: 1, status: 'active', sort: 78, icon: '⚗️', color: '#3f9c86',
+    names: N('Atelier d\'alchimie', 'Alchemy workshop', 'Alchemistenwerkplaats', 'Taller de alquimia'),
+    descriptions: N('Fabrique des catalyseurs qui réduisent le temps d\'incubation de tes œufs.', 'Craft catalysts that shorten your eggs\' incubation time.',
+      'Maak katalysatoren die de broedtijd van je eieren verkorten.', 'Fabrica catalizadores que acortan la incubación de tus huevos.'),
+    recipe: { coins: 6000, gems: 0, fragments: 0, materials: { pierre: 30, granite: 15, charbon: 10 } } },
 ];
 
 /**
@@ -1040,6 +1047,7 @@ function playerView(userId) {
     buyable: s.stage === 'developing' && nextRecipe ? (house ? house.open.map(p => ({ px: p.px, py: p.py, ring: p.ring })) : Grid.adjacentParcels(s.parcels, st.gridParcels)) : [],
     lockedParcels: s.stage === 'developing' && nextRecipe && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
+    alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1,
       blocked: capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
@@ -1487,4 +1495,5 @@ module.exports = {
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
   init, applyOwnerDecisions, registerKindGate, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
   buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
+  operate: _op, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

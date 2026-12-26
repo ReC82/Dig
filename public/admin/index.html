@@ -4003,6 +4003,19 @@
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="vil-audit"></tbody></table></div></details>
       </div>
     </div>
+    <div class="overview-card" id="alc-card" data-sub="alchemy">
+      <!-- #169 : atelier d'alchimie — recettes des catalyseurs d'éclosion -->
+      <h4 style="margin-top:10px">⚗️ Atelier d'alchimie — catalyseurs d'éclosion</h4>
+      <p id="alc-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Le joueur fabrique dans son atelier, puis utilise le catalyseur sur un œuf en incubation, au chaud et soigné : le temps restant baisse une seule fois. Recette : même format que le catalogue (gemmes, charbon…). Changer les minutes vaut aussi pour les catalyseurs déjà en stock. Décocher « Ouverte » met une recette en pause sans toucher aux stocks. Coût et statut du bâtiment : onglet Bâtiments (<code>alchimie</code>). Arrêt d'urgence : drapeau <code>alchemy</code> sur OFF.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Catalyseur</th><th>Minutes retirées</th><th>Recette (1 unité)</th><th>Ouverte</th><th>Fabriqués / utilisés / en stock</th></tr></thead><tbody id="alc-rows"></tbody></table></div>
+      <p id="alc-prop" style="font-size:0.85rem"></p>
+      <label>Quantité max par fabrication<br><input type="number" id="alc-max" min="1" max="99" style="width:5em"></label>
+      <button type="button" class="btn btn-primary" id="alc-save">Enregistrer les recettes</button>
+      <p id="alc-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers mouvements (fabrications et utilisations)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Action</th><th>Stock</th><th>Détails</th></tr></thead><tbody id="alc-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="alc-audit"></tbody></table></div></details>
+      </div>
   </section>
 
   <section id="tab-creatures" class="tab-content hidden">
@@ -4844,6 +4857,7 @@
 <script src="bombs-admin.js"></script>
 <script src="rage-admin.js"></script>
 <script src="village-admin.js"></script>
+<script src="alchemy-admin.js"></script>
 <script src="creatures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>

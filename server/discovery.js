@@ -43,6 +43,10 @@ const FEATURES = [
   { key: 'event_incubator', since: '2026-12-25', minBlocks: 100, label: 'Village › Incubateur événementiel',
     gate: uid => _villageReal(uid) && _building('incubateur_evenement', uid),
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'incubateur_evenement' LIMIT 1" },
+  // #169 (26/12) : atelier d'alchimie (catalyseurs d'éclosion), seulement si le drapeau est PUBLIC
+  { key: 'alchemy', since: '2026-12-26', minBlocks: 200, label: 'Village › Atelier d\'alchimie',
+    gate: uid => { try { return require('./alchemy').isPublic() && _villageReal(uid) && _building('alchimie', uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'alchimie' LIMIT 1" },
   { key: 'inventory', since: '2026-12-16', minBlocks: 30, label: 'Collection › Inventaire',
     gate: uid => { const a = _monAccess(uid); return !!a && a.inventory && !a.sandbox; },
     evidence: "SELECT 1 FROM monument_contributions WHERE scope = 'real' AND user_id = ? LIMIT 1" },

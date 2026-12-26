@@ -247,3 +247,16 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-locked-mats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.8rem; }
 .vil-locked-mat { display: inline-flex; align-items: center; gap: 4px; }
 .vil-locked-mat .vil-ico { width: 18px; height: 18px; font-size: 14px; }
+
+/* Atelier d'alchimie (#169) */
+.vil-alch-img { width: 56px; height: 56px; object-fit: contain; flex: 0 0 auto; font-size: 2.2rem; display: grid; place-items: center; }
+.vil-alch-name { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; flex: 1 1 auto; min-width: 0; }
+.vil-alch-name b { grid-column: 1 / -1; }
+.vil-alch-min { font-weight: 700; color: #8ff0cf; font-variant-numeric: tabular-nums; }
+.vil-alch-own { margin: 0; font-variant-numeric: tabular-nums; }
+.vil-alch-row { flex-wrap: nowrap; }
+.vil-alch-row .vil-alch-step { flex: 0 0 48px; font-size: 1.2rem; padding: 0; }
+.vil-alch-help summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.88rem; opacity: 0.9; }
+.vil-alch-img.is-new { animation: vil-alch-new 0.9s ease-out; }
+@keyframes vil-alch-new { 0% { transform: translateY(14px) scale(0.6); opacity: 0.2; filter: brightness(1.8); } 55% { transform: translateY(-6px) scale(1.15); opacity: 1; } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .vil-alch-img.is-new { animation: none; } }

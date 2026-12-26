@@ -73,6 +73,11 @@ const DigCreatures = (() => {
       need_event_inc: '❄️ Œuf d\'événement : il se couve dans l\'Incubateur événementiel du village.', build_inc: '🏗️ Construire l\'incubateur', open_village: '🏡 Ouvrir le village',
       i_wrong_event: 'Œuf d\'événement : à couver dans l\'Incubateur événementiel.', i_wrong_ordinary: 'Cet incubateur est réservé aux œufs d\'événement.', i_event_tag: '❄️ Événement',
       st_title: '🌱 Ton premier œuf', st_gift: 'Offert · 1 par compte', st_blocks: '{b} / {g} blocs', st_help: 'Casse des blocs à la main : ton premier œuf peut apparaître à chaque bloc, et au plus tard au {g}e. L\'Auto-Dig et les bombes ne comptent pas. Différent des œufs fossiles en édition limitée.', st_help_btn: 'Comment ça marche ?', rules_btn: 'Règles de l\'incubation', disc_secret: 'Le {DIGLING} qui dort dedans reste un mystère jusqu\'à l\'éclosion.', disc_inv: '🎒 Voir mon œuf', disc_ok: 'Génial !', disc_congrats: 'Bravo !', b_count: 'Espèces découvertes : {d} / {t}', b_test_note: 'Ton {DIGLING} de recette n\'entre pas dans le bestiaire.', b_type: 'Type', b_rarity: 'Rareté',
+      cat_title: 'Catalyseurs', cat_get: '⚗️ Fabriquer des catalyseurs', cat_build: '⚗️ Construire l\'Atelier d\'alchimie', cat_need: 'D\'abord au chaud et caressé.', cat_eta: 'Reste {a} → {b}', cat_eta_ready: 'Reste {a} → prêt à éclore',
+      cat_loss: '⚠️ {l} de ce catalyseur seront perdues.', cat_smaller: '{n} suffirait.', cat_use: 'Utiliser', cat_use_loss: 'Utiliser quand même', cat_cancel: 'Annuler', cat_stock: 'en stock : {n}',
+      cat_done: 'Le catalyseur agit : reste {t}. ✨', cat_done_ready: 'Le catalyseur agit : ton œuf est prêt à éclore ! ✨',
+      e_catalyst_waste: 'Une partie serait perdue : confirme ou choisis un plus petit catalyseur. Rien n\'a été utilisé.', e_catalyst_cold: 'Remets d\'abord du charbon : rien n\'a été utilisé.', e_catalyst_care: 'Caresse d\'abord ton œuf : rien n\'a été utilisé.',
+      e_catalyst_test: 'Un œuf de test garde son temps réel : aucun catalyseur.', e_catalyst_off: 'Les catalyseurs sont en pause. Ton stock est conservé.', e_no_catalyst: 'Tu n\'as plus ce catalyseur.', e_recipe_changed: 'L\'effet de ce catalyseur vient de changer : vérifie-le. Rien n\'a été utilisé.',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
       // #168 — cadeau de Noël 2026 (œuf Niviko) et expéditions hivernales
       egg_xmas: 'Œuf de Noël', disc_title_xmas: 'Ton cadeau de Noël !', disc_kicker_xmas: '🎄 Joyeux Noël !',
@@ -150,6 +155,11 @@ const DigCreatures = (() => {
       need_event_inc: '❄️ Event egg: it is incubated in the village Event incubator.', build_inc: '🏗️ Build the incubator', open_village: '🏡 Open the village',
       i_wrong_event: 'Event egg: incubate it in the Event incubator.', i_wrong_ordinary: 'This incubator is reserved for event eggs.', i_event_tag: '❄️ Event',
       st_title: '🌱 Your first egg', st_gift: 'Free · 1 per account', st_blocks: '{b} / {g} blocks', st_help: 'Break blocks by hand: your first egg can appear on any block, and at the latest on block {g}. Auto-Dig and bombs don\'t count. Different from the limited-edition fossil eggs.', st_help_btn: 'How does it work?', rules_btn: 'Incubation rules', disc_secret: 'The {DIGLING} sleeping inside stays a mystery until it hatches.', disc_inv: '🎒 See my egg', disc_ok: 'Awesome!', disc_congrats: 'Well done!', b_count: 'Species discovered: {d} / {t}', b_test_note: 'Your test {DIGLING} is not part of the bestiary.', b_type: 'Type', b_rarity: 'Rarity',
+      cat_title: 'Catalysts', cat_get: '⚗️ Craft catalysts', cat_build: '⚗️ Build the Alchemy workshop', cat_need: 'Warm and petted first.', cat_eta: '{a} left → {b}', cat_eta_ready: '{a} left → ready to hatch',
+      cat_loss: '⚠️ {l} of this catalyst will be lost.', cat_smaller: '{n} would be enough.', cat_use: 'Use', cat_use_loss: 'Use anyway', cat_cancel: 'Cancel', cat_stock: 'in stock: {n}',
+      cat_done: 'The catalyst is working: {t} left. ✨', cat_done_ready: 'The catalyst worked: your egg is ready to hatch! ✨',
+      e_catalyst_waste: 'Part of it would be lost: confirm or pick a smaller catalyst. Nothing was used.', e_catalyst_cold: 'Add coal first: nothing was used.', e_catalyst_care: 'Pet your egg first: nothing was used.',
+      e_catalyst_test: 'A test egg keeps its real time: no catalysts.', e_catalyst_off: 'Catalysts are paused. Your stock is kept.', e_no_catalyst: 'You no longer have this catalyst.', e_recipe_changed: 'This catalyst\'s effect has just changed: check it. Nothing was used.',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
       egg_xmas: 'Christmas egg', disc_title_xmas: 'Your Christmas present!', disc_kicker_xmas: '🎄 Merry Christmas!',
       disc_story_xmas: 'A frosty egg tied with a red ribbon was waiting for you under the tree. Merry Christmas and happy 2027! Keep it warm in your incubator to hatch it.',
@@ -225,6 +235,11 @@ const DigCreatures = (() => {
       need_event_inc: '❄️ Evenementei: het broedt in de Evenementbroedmachine van je dorp.', build_inc: '🏗️ Broedmachine bouwen', open_village: '🏡 Dorp openen',
       i_wrong_event: 'Evenementei: laat het uitbroeden in de Evenementbroedmachine.', i_wrong_ordinary: 'Deze broedmachine is alleen voor evenementeieren.', i_event_tag: '❄️ Evenement',
       st_title: '🌱 Je eerste ei', st_gift: 'Gratis · 1 per account', st_blocks: '{b} / {g} blokken', st_help: 'Breek blokken met de hand: je eerste ei kan bij elk blok verschijnen, en uiterlijk bij blok {g}. Auto-Dig en bommen tellen niet. Anders dan de fossiele eieren in beperkte oplage.', st_help_btn: 'Hoe werkt het?', rules_btn: 'Regels van het broeden', disc_secret: 'De {DIGLING} die erin slaapt, blijft een geheim tot het uitkomt.', disc_inv: '🎒 Bekijk mijn ei', disc_ok: 'Geweldig!', disc_congrats: 'Bravo!', b_count: 'Ontdekte soorten: {d} / {t}', b_test_note: 'Je test-{DIGLING} telt niet mee in het bestiarium.', b_type: 'Type', b_rarity: 'Zeldzaamheid',
+      cat_title: 'Katalysatoren', cat_get: '⚗️ Katalysatoren maken', cat_build: '⚗️ De Alchemistenwerkplaats bouwen', cat_need: 'Eerst warm en geaaid.', cat_eta: 'Nog {a} → {b}', cat_eta_ready: 'Nog {a} → klaar om uit te komen',
+      cat_loss: '⚠️ {l} van deze katalysator gaat verloren.', cat_smaller: '{n} volstaat.', cat_use: 'Gebruiken', cat_use_loss: 'Toch gebruiken', cat_cancel: 'Annuleren', cat_stock: 'in voorraad: {n}',
+      cat_done: 'De katalysator werkt: nog {t}. ✨', cat_done_ready: 'De katalysator werkt: je ei is klaar om uit te komen! ✨',
+      e_catalyst_waste: 'Een deel zou verloren gaan: bevestig of kies een kleinere katalysator. Er is niets gebruikt.', e_catalyst_cold: 'Voeg eerst steenkool toe: er is niets gebruikt.', e_catalyst_care: 'Aai eerst je ei: er is niets gebruikt.',
+      e_catalyst_test: 'Een testei behoudt zijn echte tijd: geen katalysatoren.', e_catalyst_off: 'Katalysatoren zijn gepauzeerd. Je voorraad blijft bewaard.', e_no_catalyst: 'Je hebt deze katalysator niet meer.', e_recipe_changed: 'Het effect van deze katalysator is net gewijzigd: controleer het. Er is niets gebruikt.',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
       egg_xmas: 'Kerstei', disc_title_xmas: 'Je kerstcadeau!', disc_kicker_xmas: '🎄 Vrolijk kerstfeest!',
       disc_story_xmas: 'Een berijpt ei met een rood lint wachtte op je onder de kerstboom. Vrolijk kerstfeest en een fijn 2027! Houd het warm in je broedmachine om het te laten uitkomen.',
@@ -300,6 +315,11 @@ const DigCreatures = (() => {
       need_event_inc: '❄️ Huevo de evento: se incuba en la Incubadora de eventos de tu aldea.', build_inc: '🏗️ Construir la incubadora', open_village: '🏡 Abrir la aldea',
       i_wrong_event: 'Huevo de evento: incúbalo en la Incubadora de eventos.', i_wrong_ordinary: 'Esta incubadora está reservada a los huevos de evento.', i_event_tag: '❄️ Evento',
       st_title: '🌱 Tu primer huevo', st_gift: 'Gratis · 1 por cuenta', st_blocks: '{b} / {g} bloques', st_help: 'Rompe bloques a mano: tu primer huevo puede aparecer en cualquier bloque, y como muy tarde en el bloque {g}. El Auto-Dig y las bombas no cuentan. Distinto de los huevos fósiles de edición limitada.', st_help_btn: '¿Cómo funciona?', rules_btn: 'Reglas de la incubación', disc_secret: 'El {DIGLING} que duerme dentro seguirá siendo un misterio hasta que eclosione.', disc_inv: '🎒 Ver mi huevo', disc_ok: '¡Genial!', disc_congrats: '¡Bravo!', b_count: 'Especies descubiertas: {d} / {t}', b_test_note: 'Tu {DIGLING} de prueba no cuenta en el bestiario.', b_type: 'Tipo', b_rarity: 'Rareza',
+      cat_title: 'Catalizadores', cat_get: '⚗️ Fabricar catalizadores', cat_build: '⚗️ Construir el Taller de alquimia', cat_need: 'Primero caliente y acariciado.', cat_eta: 'Quedan {a} → {b}', cat_eta_ready: 'Quedan {a} → listo para eclosionar',
+      cat_loss: '⚠️ Se perderán {l} de este catalizador.', cat_smaller: 'Bastaría con {n}.', cat_use: 'Usar', cat_use_loss: 'Usar de todos modos', cat_cancel: 'Cancelar', cat_stock: 'en reserva: {n}',
+      cat_done: 'El catalizador actúa: quedan {t}. ✨', cat_done_ready: 'El catalizador actúa: ¡tu huevo está listo para eclosionar! ✨',
+      e_catalyst_waste: 'Se perdería una parte: confirma o elige un catalizador más pequeño. No se ha usado nada.', e_catalyst_cold: 'Añade antes carbón: no se ha usado nada.', e_catalyst_care: 'Acaricia antes tu huevo: no se ha usado nada.',
+      e_catalyst_test: 'Un huevo de prueba conserva su tiempo real: sin catalizadores.', e_catalyst_off: 'Los catalizadores están en pausa. Tu reserva se conserva.', e_no_catalyst: 'Ya no tienes este catalizador.', e_recipe_changed: 'El efecto de este catalizador acaba de cambiar: compruébalo. No se ha usado nada.',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
       egg_xmas: 'Huevo de Navidad', disc_title_xmas: '¡Tu regalo de Navidad!', disc_kicker_xmas: '🎄 ¡Feliz Navidad!',
       disc_story_xmas: 'Un huevo escarchado, atado con una cinta roja, te esperaba al pie del árbol. ¡Feliz Navidad y feliz 2027! Mantenlo caliente en tu incubadora para que eclosione.',
@@ -365,7 +385,8 @@ const DigCreatures = (() => {
 
   async function _act(kind, egg, extra = {}) {
     if (busy || !api) return;
-    const k = `${kind}:${egg.uuid}:${JSON.stringify(extra)}`;
+    // #169 : accepter la perte ne change pas de clé (un renvoi après coupure ne consomme jamais un second catalyseur)
+    const k = `${kind}:${egg.uuid}:${JSON.stringify({ ...extra, acceptLoss: undefined })}`;
     if (!pendingKeys.has(k)) pendingKeys.set(k, _reqId());
     busy = true; flash = null;
     const scope = _inc;   // #168 : le message n'appartient qu'à l'incubateur (ouverture) d'où part l'action
@@ -385,6 +406,11 @@ const DigCreatures = (() => {
       flash = { ok: false, text: TXT.fr[key] ? tr(key, { room: r.data.room ?? '' }) : (r.data && r.data.error) || tr('err') };
     } else if (kind === 'care') flash = { ok: true, text: tr('petted'), pet: egg.uuid };
     else if (kind === 'fuel') flash = { ok: true, text: tr('fueled', { q: num(extra.qty) }), egg: egg.uuid };
+    else if (kind === 'catalyst') {   // #169 : temps restant réel renvoyé par le serveur
+      const res = r.data.result || {};
+      _cat = null;
+      flash = { ok: true, text: res.ready ? tr('cat_done_ready') : tr('cat_done', { t: dur(res.afterMs) }), egg: egg.uuid, boost: egg.uuid };
+    }
     else if (kind === 'incubate') flash = { ok: true, text: tr('incubated') };
     else if (kind === 'hatch') {
       const cr = r.data.result && r.data.result.creature;
@@ -919,7 +945,7 @@ const DigCreatures = (() => {
   function _stopIncubator() { if (_inc && _inc.timer) clearInterval(_inc.timer); _inc = null; }
   async function mountIncubator(box, { buildingId = null, apiFn = null } = {}) {
     _stopIncubator();
-    flash = null;   // #168 : jamais de message hérité d'un autre incubateur, d'un onglet ou d'une ouverture précédente
+    _cat = null; flash = null;   // #168 : jamais de message hérité d'un autre incubateur, d'un onglet ou d'une ouverture précédente
     _inc = { box, buildingId, at: Date.now(), timer: 0, hatch: null, err: false };
     box.classList.add('cri');
     box.appendChild(el('p', 'cri-muted', tr('loading')));
@@ -1026,6 +1052,7 @@ const DigCreatures = (() => {
       const row2 = el('div', 'cri-g-acts'); row2.appendChild(pb); gc.appendChild(row2);
       gs.append(gh, gc);
       box.appendChild(gs);
+      const cs = _catalystSection(e); if (cs) box.appendChild(cs);
     } else {
       const hb = el('button', 'btn btn-primary cri-hatch', tr('hatch')); hb.type = 'button'; hb.disabled = busy;
       hb.addEventListener('click', () => _hatchFlow(e));
@@ -1034,7 +1061,74 @@ const DigCreatures = (() => {
     if (e.test) box.appendChild(el('p', 'cri-muted', tr('i_test_note')));
     box.appendChild(_rulesBox(_eggRules(e)));
     _fillIncubator(e, _project(inc, Date.now() - _inc.at));
+    if (own && flash.boost === e.uuid) { scene.appendChild(el('div', 'cri-boost')); flash.boost = null; }
     if (own && flash.pet === e.uuid) { const h = box.querySelector('.cri-hearts'); if (h) h.classList.add('is-on'); }
+  }
+  // ── Catalyseurs d'éclosion (#169) ───────────────────────────────────────────────
+  let _cat = null;   // { egg, item } : catalyseur choisi, en attente de confirmation
+  /** Tuiles des catalyseurs (effet, stock) + confirmation avec le temps restant avant → après. null = fermé ou œuf de test. */
+  function _catalystSection(e) {
+    const cs = data && data.catalysts;
+    if (!cs || e.test) return null;
+    const sec = el('section', 'cri-cats');
+    sec.appendChild(el('strong', 'cri-cats-h', tr('cat_title')));
+    if (_cat && (_cat.egg !== e.uuid || !cs.items.some(i => i.id === _cat.item && i.owned > 0))) _cat = null;
+    if (cs.items.some(i => i.owned > 0)) {
+      const row = el('div', 'cri-cats-row');
+      for (const it of cs.items) {
+        const on = !!_cat && _cat.item === it.id;
+        const b = el('button', `cri-cat${on ? ' is-on' : ''}`); b.type = 'button'; b.dataset.cat = it.id; b.dataset.owned = String(it.owned);
+        const im = document.createElement('img'); im.src = it.image; im.alt = ''; im.onerror = () => im.replaceWith(el('span', null, it.icon)); b.appendChild(im);
+        b.appendChild(el('b', null, `−${num(it.minutes)} min`));
+        b.appendChild(el('span', 'cri-cat-n', `×${num(it.owned)}`));
+        b.setAttribute('aria-label', `${loc(it.names)} : −${num(it.minutes)} min, ${tr('cat_stock', { n: num(it.owned) })}`);
+        b.setAttribute('aria-pressed', String(on));
+        b.addEventListener('click', () => { _cat = on ? null : { egg: e.uuid, item: it.id }; flash = null; _redraw(); });
+        row.appendChild(b);
+      }
+      sec.appendChild(row);
+      sec.appendChild(el('p', 'cri-muted cri-cat-need', tr('cat_need')));
+      if (_cat) {
+        const it = cs.items.find(i => i.id === _cat.item);
+        const c = el('div', 'cri-cat-ask'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', loc(it.names));
+        c.appendChild(el('strong', null, loc(it.names)));
+        c.appendChild(el('p', 'cri-cat-eta'));
+        c.appendChild(el('p', 'cri-cat-loss'));
+        const acts = el('div', 'cri-g-acts');
+        const go = el('button', 'btn btn-primary cri-btn cri-cat-go'); go.type = 'button';
+        go.addEventListener('click', () => _act('catalyst', e, { item: it.id, minutes: it.minutes, ...(go.dataset.loss ? { acceptLoss: true } : {}) }));
+        const no = el('button', 'btn cri-btn', tr('cat_cancel')); no.type = 'button'; no.disabled = busy;
+        no.addEventListener('click', () => { _cat = null; _redraw(); });
+        acts.append(go, no); c.appendChild(acts);
+        sec.appendChild(c);
+      }
+    } else if (typeof DigVillage !== 'undefined' && DigVillage.goTo) {
+      const b = el('button', 'btn cri-btn', tr(cs.built ? 'cat_get' : 'cat_build')); b.type = 'button';
+      b.addEventListener('click', () => DigVillage.goTo(cs.buildType));
+      sec.appendChild(b);
+    } else return null;
+    return sec;
+  }
+  /** Valeurs vivantes des catalyseurs : actifs seulement au chaud et caressé ; avant → après et perte recalculés chaque seconde. */
+  function _fillCatalysts(p) {
+    const sec = _inc.box.querySelector('.cri-cats');
+    if (!sec) return;
+    const usable = !p.ready && !p.cold && !p.careExpired;
+    sec.querySelectorAll('.cri-cat').forEach(b => { b.disabled = busy || !usable || !(Number(b.dataset.owned) > 0); });
+    const need = sec.querySelector('.cri-cat-need'); if (need) need.hidden = usable;
+    const ask = sec.querySelector('.cri-cat-ask');
+    if (!ask) return;
+    const items = data.catalysts.items, it = items.find(i => i.id === _cat.item);
+    const full = it.minutes * 60_000, after = Math.max(0, p.etaMs - full), lost = Math.max(0, full - p.etaMs);
+    ask.querySelector('.cri-cat-eta').textContent = tr(after > 0 ? 'cat_eta' : 'cat_eta_ready', { a: dur(p.etaMs), b: dur(after) });
+    const small = lost > 0 ? items.filter(i => i.owned > 0 && i.minutes < it.minutes && i.minutes * 60_000 >= p.etaMs).sort((a, b) => a.minutes - b.minutes)[0] : null;
+    const l = ask.querySelector('.cri-cat-loss');
+    l.hidden = !(lost > 0);
+    l.textContent = lost > 0 ? `${tr('cat_loss', { l: dur(lost) })}${small ? ` ${tr('cat_smaller', { n: loc(small.names) })}` : ''}` : '';
+    const go = ask.querySelector('.cri-cat-go');
+    if (lost > 0) go.dataset.loss = '1'; else delete go.dataset.loss;
+    go.textContent = tr(lost > 0 ? 'cat_use_loss' : 'cat_use');
+    go.disabled = busy || !usable;
   }
   /** Met à jour les valeurs vivantes (chaque seconde) sans reconstruire les boutons. */
   function _fillIncubator(e, p) {
@@ -1066,6 +1160,7 @@ const DigCreatures = (() => {
       care.querySelector('.cri-g-bar > span').style.width = `${Math.round(ratio * 100)}%`;
       care.classList.toggle('is-low', p.careLeft <= 0 || ratio < 0.25);
     }
+    _fillCatalysts(p);
   }
   /** Règles de CET œuf (#157 : paramètres normaux de l'espèce, recette = réglages de test), sinon règles communes. */
   function _eggRules(e) { return (e && e.rules) || (e && e.test && data.testRules ? data.testRules : data.rules); }
