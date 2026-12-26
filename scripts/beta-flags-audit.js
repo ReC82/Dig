@@ -45,7 +45,6 @@ const EXCEPTIONS = {
  * par le ticket qui ouvre. Aucun gameplay ne peut rester réservé au propriétaire sans figurer ici ou dans EXCEPTIONS.
  */
 const FOLLOWUPS = {
-  'preview:rage_potions': { target: 'test', ticket: 166, why: 'aucune simulation de minage isolée : un essai ne doit jamais utiliser un vrai bloc' },
   'preview:smelting':     { target: 'beta', ticket: 182, why: 'GO du 26/12 : ouverture conjointe avec les clés, après leur déblocage par niveau d\'atelier (#181)' },
   'preview:chest_keys':   { target: 'beta', ticket: 182, why: 'GO du 26/12 : ouverture conjointe avec la fonte, après le déblocage par niveau d\'atelier' },
   'preview:wild_caves':   { target: 'test', ticket: 184, why: 'GO du 26/12 : créature et énergie de test par compte, et 1 h entre deux étapes, à livrer avant l\'ouverture' },

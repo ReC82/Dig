@@ -151,8 +151,8 @@ const FEATURES = {
     ownEntry: true,
     description: 'Collection : toucher un objet (semaine, souvenir du mois, archives) ouvre une carte à collectionner (cadre de rareté, n°, histoire, effets exacts, exemplaires). Affichage seul. Off = ancienne fiche ; invités : ancienne fiche.',
   },
-  // #166 : Rage naturelle (`rage`, publique depuis le GO du propriétaire du 26/12/2026) et potions (`rage_potions`, recette privée)
-  // séparées. Exception à la règle du bac à sable (comme souvenir_trades) : en private/pilot, RÉEL pour les comptes listés seulement.
+  // #166 : Rage naturelle (`rage`, publique depuis le GO du propriétaire du 26/12/2026) et potions (`rage_potions`, essai gratuit pour
+  // tous depuis la décision du même jour, #139) séparées. Exception à la règle du bac à sable (comme souvenir_trades) : en private/pilot, RÉEL pour les comptes listés seulement.
   rage: {
     label: 'Mode Rage naturelle',
     ticket: 166,
@@ -165,7 +165,8 @@ const FEATURES = {
     ticket: 166,
     items: 'none',
     ownEntry: true,
-    description: 'Potions Rage I/II/III données aux paliers de 100/250/500 m (rétroactifs, une fois) : même Rage sans vider la jauge, blocs classés, jamais d\'œuf fossile. Exige aussi le mode Rage. OFF : potions masquées et inutilisables, stocks conservés. Privé/pilote : RÉEL pour les comptes listés seulement.',
+    description: 'Potions Rage I/II/III données aux paliers de 100/250/500 m (rétroactifs, une fois) : même Rage sans vider la jauge, blocs classés, jamais d\'œuf fossile. Exige aussi le mode Rage. TEST : mine d\'essai gratuite pour tous (potions, blocs et durée de test ; aucun débit ni gain), potions réelles fermées et conservées. OFF : potions masquées et inutilisables, stocks conservés. Privé/pilote : RÉEL pour les comptes listés seulement.',
+    testReady: 'test/rage-potions-test-166.test.js : base entière comparée avant / après un essai complet, compte standard et lody',
   },
   // #169 : Atelier d'alchimie (GO du propriétaire du 25/12/2026). Comme `rage` : en private/pilot, RÉEL pour les comptes listés.
   // OFF = arrêt d'urgence : ni fabrication ni utilisation, bâtiments et stocks de catalyseurs conservés.

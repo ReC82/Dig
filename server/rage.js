@@ -33,8 +33,9 @@
  *     profondeurs RETENUES (season_rankings.max_depth, toutes saisons, et depth_tracking.accepted_depth). Rétroactif,
  *     une seule fois par palier et par compte (clé primaire), potion + marqueur + journal dans la même transaction.
  *   - PORTÉES (#131), deux drapeaux depuis le GO du 26/12/2026 : `rage` = Rage naturelle, publique (tous les inscrits) ;
- *     `rage_potions` = potions et paliers, toujours en recette privée (RÉEL pour les comptes listés). `rage` OFF ferme tout ;
- *     `rage_potions` fermé : ni potion affichée, ni palier attribué, ni activation (stocks conservés). Invités : jamais.
+ *     `rage_potions` = potions et paliers. `rage` OFF ferme tout ; `rage_potions` fermé : ni potion affichée, ni palier attribué, ni
+ *     activation (stocks conservés). Depuis le 26/12/2026 (#139) : mode `test` = mine d'essai gratuite pour tous (ragePotionTest.js),
+ *     potions RÉELLES fermées à tous, lody compris, stocks conservés. Privé/pilote : RÉEL pour les comptes listés. Invités : jamais.
  */
 
 const db       = require('./db');
@@ -253,11 +254,14 @@ function access(userId) {
   try { a = previews.access(KEY, userId); } catch (_) { return null; }
   return a && a.allowed ? { reason: a.reason } : null;
 }
-/** Potions et paliers : Rage ouverte ET drapeau `rage_potions` ouvert à ce compte. */
-function potionAccess(userId) {
-  if (!access(userId)) return false;
-  try { return previews.access(POTIONS_KEY, userId).allowed; } catch (_) { return false; }
+function _potionReason(userId) {
+  if (!access(userId)) return null;
+  try { const a = previews.access(POTIONS_KEY, userId); return a.allowed ? a.reason : null; } catch (_) { return null; }
 }
+/** Potions RÉELLES et paliers : Rage ouverte ET drapeau `rage_potions` ouvert à ce compte, jamais en mode TEST (#139). */
+function potionAccess(userId) { const r = _potionReason(userId); return r !== null && r !== 'test'; }
+/** Mine d'essai des potions (ragePotionTest.js) : mode TEST seulement, même accès pour tous les inscrits. */
+const potionTestAccess = userId => _potionReason(userId) === 'test';
 function _must(userId) {
   const a = access(userId);
   if (!a) throw new RageError(404, 'Fonctionnalité indisponible.', 'preview_off');
@@ -396,10 +400,13 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   const st = _state(userId);
   const potionsOpen = potionAccess(userId);
   const stock = potionsOpen ? stockOf(userId) : {};
+  const potionsTest = potionTestAccess(userId);
   const ms = potionsOpen ? conn().prepare('SELECT tier, threshold, item, seen, created_at FROM rage_milestones WHERE user_id = ? ORDER BY tier').all(userId) : [];
   return {
     threshold: s.threshold, gauge: Math.min(s.threshold, st?.gauge ?? 0), holdMs: s.holdMs, naturalSecs: s.naturalSecs,
-    active: _sessionView(activeSession(userId, nowMs), nowMs), serverNow: nowMs, potionsOpen,
+    active: _sessionView(activeSession(userId, nowMs), nowMs), serverNow: nowMs, potionsOpen, potionsTest,
+    // Vraies potions déjà gagnées, gardées pendant l'essai : affichées pour information, jamais utilisables ici
+    keptPotions: potionsTest ? Object.values(stockOf(userId)).reduce((n, q) => n + q, 0) : 0,
     potions: potionsOpen ? POTIONS.map(p => ({ item: p.id, tier: p.tier, icon: p.icon, names: p.names, secs: potionSecs(s, p.tier), owned: stock[p.id] ?? 0,
       milestone: milestoneOf(s, p.tier) })) : [],
     milestones: ms.map(m => ({ tier: m.tier, threshold: m.threshold, item: m.item, at: m.created_at, seen: m.seen === 1 })),
@@ -722,8 +729,39 @@ function applyOpening(d = OPENING) {
   }
 }
 
+/**
+ * Décision du propriétaire du 26/12/2026 (#139, #166) : l'essai des potions passe en TEST GRATUIT pour tous les inscrits, une seule fois.
+ * Potions, paliers et journaux réels : intacts. Un OFF fait au panel ou une ouverture publique est respecté.
+ */
+const POTION_TEST = { id: 'issue166-potions-free-test-2026-12-26',
+  note: 'Décision du propriétaire du 26/12/2026 (#139/#166) : essai gratuit et isolé des potions pour tous les inscrits ; potions réelles '
+    + 'fermées tant que leur obtention n\'est pas validée, stocks conservés' };
+
+function applyPotionTest(d = POTION_TEST) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  try {
+    const done = db.runTransaction(() => {
+      if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+      const actor = `décision ${d.id}`, p = previews.settings(POTIONS_KEY);
+      const open = p.mode === 'private' || p.mode === 'pilot' || (p.mode === 'off' && p.updatedAt == null);
+      if (open) previews.updateSettings(POTIONS_KEY, { mode: 'test', note: d.note }, { actor });
+      const out = { [POTIONS_KEY]: open ? 'test' : `inchangé (${p.mode})` };
+      c.prepare('INSERT INTO rage_audit (action, details, actor) VALUES (?, ?, ?)').run('owner_decision', JSON.stringify({ id: d.id, old: p.mode, done: out }), actor);
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+        .run(d.id, 'previews_rage_potions', JSON.stringify({ [POTIONS_KEY]: p.mode }), JSON.stringify(out), open ? 'applied' : 'skipped');
+      return out;
+    });
+    if (done) console.log(`[rage] Décision ${d.id} : ${JSON.stringify(done)}`);
+    return done && { id: d.id, done };
+  } catch (err) {
+    console.warn(`[rage] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+    return { id: d.id, error: err.message };
+  }
+}
+
 module.exports = {
-  KEY, POTIONS_KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, OPENING, init, applyOwnerDecisions, applyOpening, settings, updateSettings, access, potionAccess, stockOf,
+  KEY, POTIONS_KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, OPENING, POTION_TEST, init, applyOwnerDecisions, applyOpening, applyPotionTest, settings, updateSettings, access, potionAccess, potionTestAccess, stockOf,
   onSave, provenDepth, grantMilestones, playerView, markSeen, activate, holdStart, holdCancel, breakBlock, activeSession,
   depthCredit, rankCredit, adminView, adminGrant,
 };
