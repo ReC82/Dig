@@ -1306,6 +1306,17 @@ function _formatRow(r, leagueMap, admin = false) {
 }
 
 /**
+ * Blocs manuels déclarés mais refusés par la validation (#118), pour le joueur lui-même. Seulement ce qui est décidé :
+ * une fenêtre en attente (< 3 s) n'est pas comptée, ni le bloc dont la fraction reportée reste à créditer.
+ */
+function _notValidatedBlocks(userId, entry) {
+  const c = getClickTracking(userId);
+  if (!c || c.season_id !== entry.season_id) return 0;
+  const decided = c.last_blocks - c.accepted_blocks - (c.accept_rest > 0 ? 1 : 0);
+  return Math.max(0, Math.min(decided, entry.manual_blocks - _validatedBlocks(entry)));
+}
+
+/**
  * Construit la réponse pour GET /api/seasons/current.
  * Inclut le rang global ET le rang intraligue du joueur connecté.
  */
@@ -1336,6 +1347,7 @@ function buildCurrentSeasonResponse(userId = null) {
         maxDepth:      entry.max_depth,
         manualBlocks:  _validatedBlocks(entry),   // même valeur que la ligne du classement
         manualBlocksBroken: entry.manual_blocks,  // total brut revendiqué par le client
+        notValidated:  _notValidatedBlocks(userId, entry),   // #118 : son propre compte seulement
         autoBlocks:    entry.auto_blocks,
         isActive:      true,
         rankGlobal,

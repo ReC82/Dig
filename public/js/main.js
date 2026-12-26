@@ -4922,7 +4922,7 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.damage          = 1;
   GameState.upgrades         = { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
   GameState.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
-  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
+  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
   _clickTimestamps.length   = 0;   // reset du buffer d'intervalles
   _clickLog.length          = 0;   // reset du buffer CPS
   // Recalcule damage = pickaxeLevel (1) + relicBonuses.damageFlat (permanent)
@@ -5005,6 +5005,7 @@ const SEASON_LB_FIRST = 10;     // lignes montrées d'abord : le reste par « Vo
 let _seasLbLimit = SEASON_LB_FIRST;
 let _seasEndsOpen = false;      // date exacte de fin affichée
 let _seasNextOpen = false;      // détails de la saison suivante dépliés
+let _seasUncOpen = false;       // détail des blocs non comptés déplié (#118)
 let _seasArch = null;           // archives : { rows, page, totalPages, total, state }
 let _seasArchBusy = false;
 const _seasArchOpen = new Set();       // saisons archivées dépliées (identifiant)
@@ -5132,6 +5133,38 @@ function _seasonRankTitleHtml(player) {
   return `<span aria-hidden="true">🏆</span> ${parts.join(' · ')}`;
 }
 
+/**
+ * Blocs de la saison non retenus au classement (#118), compte connecté seulement. Deux sources certaines et disjointes :
+ * blocs finis par une tape trop rapide (compteur du jeu) et blocs refusés par la validation (serveur, fenêtres décidées).
+ * `before` : ceux comptés par une version antérieure à la règle du 26/12 (certains avaient reçu un coup valide).
+ */
+function _seasonUncounted() {
+  const { season, player, config } = _seasData;
+  if (!_account || !player?.isActive || config?.manualBlockRule !== 'any_hit' || typeof GameState === 'undefined') return null;
+  const ss = GameState.seasonStats;
+  const c = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+  const fast = ss && ss.seasonId === season.id ? c(ss.suspiciousBlocks) : 0;
+  const before = fast ? Math.max(0, fast - c(ss.fastOnlyBlocks)) : 0;
+  const refused = c(player.notValidated);
+  return fast + refused > 0 ? { total: fast + refused, fast, before, refused } : null;
+}
+
+function _seasonUncountedHtml() {
+  const u = _seasonUncounted();
+  if (!u) return '';
+  const n = v => Number(v).toLocaleString(I18n.getCurrent());
+  const row = (key, v, sub = '') => `<li>${t(key)} : <strong>${n(v)}</strong>${sub}</li>`;
+  return `<li><button type="button" class="season-link" data-season-uncounted aria-expanded="${_seasUncOpen}" aria-controls="season-uncounted-more"><span aria-hidden="true">⛏️</span> ${t('season.uncounted.line', { n: n(u.total) })} ›</button>
+      <div class="season-next-more" id="season-uncounted-more"${_seasUncOpen ? '' : ' hidden'}>
+        <p>${t('season.uncounted.rule')}</p>
+        <ul class="season-info-list">
+          ${u.fast ? row('season.uncounted.fast', u.fast, u.before ? ` <span class="muted">(${t('season.uncounted.before', { n: n(u.before) })})</span>` : '') : ''}
+          ${u.refused ? row('season.uncounted.refused', u.refused) : ''}
+        </ul>
+        <p class="muted">${t('season.uncounted.auto')}</p>
+      </div></li>`;
+}
+
 function _seasonRankingHtml() {
   const { player } = _seasData;
   const n = v => Number(v).toLocaleString(I18n.getCurrent());
@@ -5185,6 +5218,8 @@ function _seasonRankingHtml() {
       </div>`;
     links.push(`<li><button type="button" class="season-link" data-season-next aria-expanded="${_seasNextOpen}" aria-controls="season-next-more"><span aria-hidden="true">⏭</span> ${t('season.next_line', { date, name: escapeHtml(_loc(next.theme.names)) })}</button>${more}</li>`);
   }
+  const uncounted = _seasonUncountedHtml();
+  if (uncounted) links.push(uncounted);
   links.push(`<li><button type="button" class="season-link" data-season-sub="rules" id="season-rules-row">${UiIcons.lead('info', `ℹ️ ${t('season.rules.open')}`)} ›</button></li>`);
 
   return `
@@ -5381,7 +5416,7 @@ function _seasonUp() {
 
 /** On quitte l'onglet Saison : Classement au prochain affichage. */
 function _leaveSeason() {
-  _seasTab = 'ranking'; _seasSub = null; _seasNextOpen = false; _seasEndsOpen = false; _seasLbLimit = SEASON_LB_FIRST;
+  _seasTab = 'ranking'; _seasSub = null; _seasNextOpen = false; _seasUncOpen = false; _seasEndsOpen = false; _seasLbLimit = SEASON_LB_FIRST;
 }
 
 function _onSeasonToggle(e) {
@@ -5402,6 +5437,14 @@ function _onSeasonClick(e) {
     ends.setAttribute('aria-expanded', String(_seasEndsOpen));
     const at = document.getElementById('season-ends-at');
     if (at) at.hidden = !_seasEndsOpen;
+    return;
+  }
+  const unc = e.target.closest('[data-season-uncounted]');
+  if (unc) {
+    _seasUncOpen = !_seasUncOpen;
+    unc.setAttribute('aria-expanded', String(_seasUncOpen));
+    const more = document.getElementById('season-uncounted-more');
+    if (more) more.hidden = !_seasUncOpen;
     return;
   }
   const nx = e.target.closest('[data-season-next]');
@@ -8591,7 +8634,7 @@ function _onBlockAnimEnd(ms, cb) {
   elBlock.addEventListener('animationend', onEnd);
 }
 
-function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSuspicious = false } = {}) {
+function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSuspicious = false, fastFinish = false } = {}) {
   // Avertissement unique si le joueur n'est pas connecté
   if (!_account && !_hasShownGuestWarning) {
     _hasShownGuestWarning = true;
@@ -8601,13 +8644,16 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   if (isManual) {
     GameState.seasonStats.manualBlocks++;
     GameState.seasonStats.isActive = true;
+    // Mesure (#118) : bloc classé grâce à un coup valide antérieur, alors que la dernière tape était trop rapide
+    if (fastFinish) GameState.seasonStats.fastManualBlocks = (GameState.seasonStats.fastManualBlocks || 0) + 1;
   } else if (isAuto) {
     GameState.seasonStats.autoBlocks++;
   } else if (isSuspicious) {
     // Bloc cassé par un coup jugé suspect : compté à part, jamais classé comme manuel (#74)
     GameState.seasonStats.suspiciousBlocks = (GameState.seasonStats.suspiciousBlocks || 0) + 1;
-    // Mesure seule (#118) : ce bloc avait déjà reçu un coup valide (aucun effet sur le classement)
+    // Mesure seule (#118) : bloc déjà touché par un coup valide (règle last_hit seulement), ou jamais (nouvelle règle)
     if (Blocks.current.handHit) GameState.seasonStats.suspiciousValidBlocks = (GameState.seasonStats.suspiciousValidBlocks || 0) + 1;
+    else GameState.seasonStats.fastOnlyBlocks = (GameState.seasonStats.fastOnlyBlocks || 0) + 1;
   }
 
   const { reward: baseReward, festiveId } = Blocks.current;
@@ -8618,7 +8664,7 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   const depth = GameState.depth;
   // Bloc festif (#103) : fragment demandé au serveur seulement s'il a été cassé À LA MAIN (coup non suspect).
   // Sinon, le bloc festif en attente revient comme bloc suivant (aucun fragment perdu ni gagné).
-  if (festiveId && isManual) _claimFestive(festiveId);
+  if (festiveId && isManual && !fastFinish) _claimFestive(festiveId);
   // Compteur cumulé par type pour les badges (#38) : le serveur ne crédite que l'écart, borné
   const minedId = Blocks.idOf(type);
   if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
@@ -8765,7 +8811,9 @@ function onBlockHit(cx, cy, ev) {
   // Œufs fossilisés (#153) : matériau NATUREL du bloc achevé à la main — un bloc transmuté par une rune (#144) n'y entre jamais
   const handNatural = destroyed && !suspicious && !(Blocks.current.runeId || (Blocks.current.nature && Blocks.current.nature !== Blocks.current.type))
     ? Blocks.idOf(Blocks.natureOf(Blocks.current)) : null;
-  if (destroyed) handleBlockDestroyed(cx, cy, { isManual: !suspicious, isSuspicious: suspicious });
+  // Classement (#118, GO du 26/12) : une dernière tape trop rapide n'annule plus un coup valide déjà porté à ce bloc
+  const counted = Blocks.handBreakCountsManual(Blocks.current, suspicious, _manualBlockRule);
+  if (destroyed) handleBlockDestroyed(cx, cy, { isManual: counted, isSuspicious: !counted, fastFinish: counted && suspicious });
   // Œufs fossilisés (#135, 17/12) : bloc achevé par un COUP MANUEL non suspect (jamais un bloc mixte fini par l'Auto-Dig)
   if (destroyed && !suspicious) GameState.seasonStats.handFinalBlocks = (GameState.seasonStats.handFinalBlocks || 0) + 1;
   if (handNatural) {

@@ -461,7 +461,7 @@ function relieveRisk(userId, seasonId, { nowMs = Date.now(), factor = 0.5 } = {}
 
 // ── Lot A : signaux tirés de la sauvegarde ───────────────────────────────────
 
-const COUNTER_FIELDS = ['maxDepth', 'manualClicks', 'manualBlocks', 'autoBlocks', 'suspiciousBlocks', 'suspiciousValidBlocks', 'throttledHits'];
+const COUNTER_FIELDS = ['maxDepth', 'manualClicks', 'manualBlocks', 'autoBlocks', 'suspiciousBlocks', 'suspiciousValidBlocks', 'fastManualBlocks', 'fastOnlyBlocks', 'throttledHits'];
 /** Au-delà, un compteur de saison est irréaliste (≈ 1 an à 30 clics/s). */
 const COUNTER_MAX = 1e9;
 
@@ -680,13 +680,14 @@ function recordSaveSample(userId, seasonId, { reportedDepth, acceptedDepth, budg
   const db = getDb();
   db.prepare(`
     INSERT INTO antibot_save_samples (user_id, season_id, at_ms, reported_depth, accepted_depth, budget_depth, exact_depth,
-      manual_clicks, manual_blocks, auto_blocks, blocks_destroyed, autodig_level, ac_action, tel, suspicious_blocks, suspicious_valid_blocks)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      manual_clicks, manual_blocks, auto_blocks, blocks_destroyed, autodig_level, ac_action, tel, suspicious_blocks, suspicious_valid_blocks, fast_manual_blocks)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(userId, seasonId, nowMs, _sampleInt(reportedDepth), _sampleInt(acceptedDepth), _sampleInt(budgetDepth), _sampleInt(exactDepth),
          _sampleInt(seasonStats?.manualClicks), _sampleInt(seasonStats?.manualBlocks), _sampleInt(seasonStats?.autoBlocks),
          _sampleInt(blocksDestroyed), _sampleInt(autodigLevel), acAction ? String(acAction).slice(0, 20) : null,
          telemetry ? JSON.stringify(telemetry) : null,
-         _sampleInt(seasonStats?.suspiciousBlocks), _sampleInt(seasonStats?.suspiciousValidBlocks));
+         _sampleInt(seasonStats?.suspiciousBlocks), _sampleInt(seasonStats?.suspiciousValidBlocks),
+         _sampleInt(seasonStats?.fastManualBlocks));
   db.prepare(`
     DELETE FROM antibot_save_samples WHERE user_id = ? AND id <= (
       SELECT id FROM antibot_save_samples WHERE user_id = ? ORDER BY id DESC LIMIT 1 OFFSET ?)
@@ -796,6 +797,8 @@ function playerReport(userId, { seasonId = null, config = {}, nowMs = Date.now()
         suspiciousBlocks: num(sd.seasonStats.suspiciousBlocks),
         // parmi eux, blocs déjà touchés par un coup valide (#118, 26/12 ; absent des versions antérieures du jeu)
         suspiciousValidBlocks: num(sd.seasonStats.suspiciousValidBlocks),
+        // blocs classés malgré une dernière tape trop rapide, car déjà touchés par un coup valide (GO du 26/12)
+        fastManualBlocks: num(sd.seasonStats.fastManualBlocks),
       } : null,
     };
   }
@@ -880,7 +883,7 @@ function playerReport(userId, { seasonId = null, config = {}, nowMs = Date.now()
     const season = declared.manualBlocks + declared.autoBlocks + (suspicious ?? 0) + special;
     return {
       total: save.blocksDestroyed, manual: declared.manualBlocks, auto: declared.autoBlocks, suspicious,
-      suspiciousValid: declared.suspiciousValidBlocks ?? null, special,
+      suspiciousValid: declared.suspiciousValidBlocks ?? null, fastManual: declared.fastManualBlocks ?? null, special,
       validated: ranking ? Math.min(ranking.effective_manual_blocks, ranking.manual_blocks) : null,
       season, outsideSeason: Math.max(0, save.blocksDestroyed - season),
       // la profondeur repart à 1 en début de saison : ~1 bloc détruit par mètre gagné

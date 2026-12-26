@@ -5202,6 +5202,10 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .season-link-go { margin-left: auto; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
 .season-next-more { padding: 6px 12px 2px; }
 .season-next-more p { margin: 2px 0; }
+#season-uncounted-more { font-size: 0.8rem; }
+#season-uncounted-more .season-info-list { margin: 4px 0; }
+#season-uncounted-more .season-info-list li { font-size: inherit; opacity: 1; }
+#season-uncounted-more .muted { color: var(--text); opacity: 0.75; }
 .season-rules-title { margin: 0; font-size: 1rem; }
 .season-rules-intro { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .season-rules-sec { border-radius: 10px; padding: 10px 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }

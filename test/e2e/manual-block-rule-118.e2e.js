@@ -117,7 +117,8 @@ async function run(browser, rule, viewport) {
   }, mixed ? { manual: 1, auto: 0 } : { manual: 0, auto: 1 });
   await scenario(game, 'E bloc 100 % Auto-Dig', async () => { await autoFinish(game); }, { manual: 0, auto: 1 });
 
-  // G (mesure de la règle #74, inchangée dans les deux règles) : rafale humaine rapide ~9,5 tapes/s pendant 4 s, puis le coup qui casse
+  // G : rafale humaine rapide ~9,5 tapes/s pendant 4 s, puis le coup qui casse. any_hit (GO du 26/12) : les premiers coups
+  // étaient valides → bloc compté une fois ; last_hit : « trop rapide », non compté. H : bloc suivant sans aucun coup valide → jamais compté
   {
     await game.waitForTimeout(3100);   // cadence retombée : les premiers coups de la rafale sont valides
     await idle(game);
@@ -132,6 +133,7 @@ async function run(browser, rule, viewport) {
       await game.waitForTimeout(Math.max(0, start + (i + 1) * 105 - Date.now()));   // ≈ 9,5 tapes/s
     }
     await setHp(game, 0.01);
+    const fast0 = await game.evaluate(() => [GameState.seasonStats.fastManualBlocks || 0, GameState.seasonStats.fastOnlyBlocks || 0]);
     await game.mouse.click(box.x + 30 + Math.random() * 20, box.y + 30 + Math.random() * 20);
     const cps = 39 / ((Date.now() - start) / 1000);
     await idle(game);
@@ -139,10 +141,28 @@ async function run(browser, rule, viewport) {
     const sus = await game.evaluate(() => GameState.seasonStats.suspiciousScore) - sus0;
     assert.ok(cps > 8.2, `cadence mesurée ${cps.toFixed(1)}`);
     assert.strictEqual(a.destroyed - b.destroyed, 1);
-    assert.strictEqual(a.suspicious - b.suspicious, 1, 'bloc cassé en rafale > max_effective_cps : « suspect » (règle #74)');
-    assert.strictEqual(a.manual - b.manual, 0);
-    assert.strictEqual(await game.evaluate(() => GameState.seasonStats.suspiciousValidBlocks || 0) - valid0, 1, 'mesuré : bloc déjà touché par un coup valide');
+    const fast1 = await game.evaluate(() => [GameState.seasonStats.fastManualBlocks || 0, GameState.seasonStats.fastOnlyBlocks || 0]);
+    assert.strictEqual(a.suspicious - b.suspicious, mixed ? 0 : 1, 'last_hit : « trop rapide » (règle #74)');
+    assert.strictEqual(a.manual - b.manual, mixed ? 1 : 0, 'any_hit : compté une seule fois');
+    assert.deepStrictEqual([fast1[0] - fast0[0], fast1[1] - fast0[1]], [mixed ? 1 : 0, 0], 'mesuré');
+    assert.strictEqual(await game.evaluate(() => GameState.seasonStats.suspiciousValidBlocks || 0) - valid0, mixed ? 0 : 1);
     log(`[${rule}] G rafale humaine ${cps.toFixed(1)} tapes/s (39 coups) puis coup final : manuels ${b.manual}→${a.manual}, suspects ${b.suspicious}→${a.suspicious}, ${sus}/39 coups jugés suspects`);
+  }
+
+  // H : la cadence reste trop rapide et le bloc neuf ne reçoit que des coups non valides → non compté dans les deux règles
+  {
+    await idle(game);
+    await game.waitForTimeout(3100);
+    const b = await counters(game);
+    // cadence déjà dépassée avant le premier coup sur ce bloc : même mesure que le jeu (_clickLog, 3 s)
+    await game.evaluate(() => { const t = Date.now(); for (let i = 0; i < 30; i++) _clickLog.push(t - 900 + i * 30); });
+    await setHp(game, 0.01);
+    await tap(game);
+    await idle(game);
+    const a = await counters(game);
+    assert.deepStrictEqual([a.manual - b.manual, a.suspicious - b.suspicious, a.depth - b.depth], [0, 1, 1]);
+    log(`[${rule}] H uniquement des coups trop rapides : manuels ${b.manual}→${a.manual}, non comptés ${b.suspicious}→${a.suspicious}`);
+    await game.waitForTimeout(3100);
   }
 
   // F : coup manuel, sauvegarde, F5, puis l'Auto-Dig termine le MÊME bloc
@@ -188,6 +208,29 @@ async function run(browser, rule, viewport) {
   assert.strictEqual(row.auto_blocks, final.auto);
   assert.strictEqual(final.manual + final.auto + final.suspicious, final.destroyed, 'chaque bloc dans exactement un compteur');
   log(`[${rule}] serveur : ${row.manual_blocks} déclarés / ${row.effective_manual_blocks} validés, ${row.auto_blocks} auto, profondeur ${row.max_depth} m (jeu : ${final.depth} m, ${final.destroyed} blocs cassés)`);
+  // Saison : « Blocs non comptés » visible pour soi sous any_hit, fermé par défaut, détail au toucher
+  await game.evaluate(() => switchView('season'));
+  await game.waitForSelector('#season-rules-row');
+  const btn = game.locator('[data-season-uncounted]');
+  assert.strictEqual(await btn.count(), mixed ? 1 : 0);
+  if (mixed) {
+    for (const [w, h] of [[320, 640], [390, 844], [1280, 900]]) {
+      await game.setViewportSize({ width: w, height: h });
+      if (await btn.getAttribute('aria-expanded') === 'true') await btn.click();
+      assert.ok(await game.locator('#season-uncounted-more').isHidden());
+      await btn.scrollIntoViewIfNeeded();
+      await btn.click();
+      assert.ok(await game.locator('#season-uncounted-more').isVisible());
+      assert.ok((await btn.boundingBox()).height >= 44, 'zone tactile');
+      assert.ok(await game.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement');
+      await game.locator('#season-uncounted-more').scrollIntoViewIfNeeded();
+      await game.screenshot({ path: `${SHOTS}/118-saison-${w}.png` });
+    }
+    const txt = (await game.locator('#season-uncounted-more').innerText()).replace(/\s+/g, ' ');
+    assert.match(await btn.innerText(), new RegExp(`: ${final.suspicious} `));
+    assert.ok(!/avant la nouvelle/.test(txt), txt);
+    log(`[${rule}] Saison : ${(await btn.innerText()).trim()} — ${txt}`);
+  }
   await game.screenshot({ path: `${SHOTS}/118-${rule}-${viewport.width}.png` });
   assert.deepStrictEqual(errors, []);
   await ctx.close();

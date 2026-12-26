@@ -29,6 +29,7 @@ const MAX_VALUE = 1e15;   // borne de vraisemblance (pièces, gemmes, fragments,
 
 /** Compteurs de saison remis à zéro au transfert (jamais crédités rétroactivement au classement). */
 const RANKED_COUNTERS = ['manualBlocks', 'autoBlocks', 'manualClicks', 'suspiciousScore', 'suspiciousBlocks', 'suspiciousValidBlocks',
+  'fastManualBlocks', 'fastOnlyBlocks',
   'throttledHits', 'regularityScore'];
 
 // ── Réglages du rappel d'inscription (panel admin, sans redéploiement) ────────

@@ -60,7 +60,7 @@ function load({ lang = 'fr', account = { id: 1, username: 'lody' } } = {}) {
     this.set = o => {
       if ('data' in o) _seasData = o.data; if ('lb' in o) _seasLb = o.lb; if ('pts' in o) _pointsData = o.pts;
       if ('shop' in o) _shopData = o.shop; if ('arch' in o) _seasArch = o.arch; if ('tab' in o) _seasTab = o.tab;
-      if ('sub' in o) _seasSub = o.sub; if ('nextOpen' in o) _seasNextOpen = o.nextOpen;
+      if ('sub' in o) _seasSub = o.sub; if ('nextOpen' in o) _seasNextOpen = o.nextOpen; if ('uncOpen' in o) _seasUncOpen = o.uncOpen;
     };
     this.panel = () => _seasonPanelHtml();
     this.short = n => _seasonShortName(n);

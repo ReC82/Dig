@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1633/1633 textes. Absents → français. */
+/* Italian (preview) : 1639/1639 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1646,6 +1646,14 @@ I18n.registerLocale("it", {
   "tabs_aria": "Viste della stagione",
   "theme_label": "Tema della settimana",
   "title": "Stagione",
+  "uncounted": {
+   "auto": "I blocchi rotti solo dall'Auto-Dig o da una bomba sono a parte: non è una penalità.",
+   "before": "di cui {n} prima della nuova regola",
+   "fast": "Tocchi troppo veloci",
+   "line": "Blocchi non contati: {n}",
+   "refused": "Non convalidati dal server",
+   "rule": "Un blocco deve aver ricevuto almeno un colpo manuale valido per contare."
+  },
   "your_stats": "Le tue statistiche"
  },
  "settings": {

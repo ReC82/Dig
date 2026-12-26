@@ -151,9 +151,9 @@ test('client : la mesure n\'ajoute aucun bloc manuel et suit la sauvegarde et le
   const d = main.slice(main.indexOf('function handleBlockDestroyed('), main.indexOf('const { reward: baseReward'));
   assert.match(d, /else if \(isSuspicious\) \{[\s\S]*if \(Blocks\.current\.handHit\) GameState\.seasonStats\.suspiciousValidBlocks/);
   assert.strictEqual((d.match(/manualBlocks\+\+/g) || []).length, 1);
-  assert.match(main, /suspiciousBlocks: 0, suspiciousValidBlocks: 0,/);
+  for (const src of [main, read('save.js')]) assert.match(src, /suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0,/);
+  for (const k of ['fastManualBlocks', 'fastOnlyBlocks']) assert.match(read('save.js'), new RegExp(`${k}\\s*= ss\\.${k}\\s*\\?\\? 0`));
   assert.match(read('save.js'), /suspiciousValidBlocks = ss\.suspiciousValidBlocks \?\? 0/);
-  assert.match(read('save.js'), /suspiciousBlocks: 0, suspiciousValidBlocks: 0,/);
 });
 
 test('fiche admin : bombes comptées dans la saison, validés distincts des déclarés', () => {
