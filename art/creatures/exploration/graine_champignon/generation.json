@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T19:01:05.153Z",
+  "material": "graine_champignon",
+  "candidate": "graine_champignon-20261226-190033-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One rare magical mushroom spore pod, premium stylized 3D low-poly game resource icon. A single round papery spore pod, slightly open at the top like a tiny puffball, with a few big soft glowing lavender spores floating just above; it must read as something to plant. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: cream and beige pod, lavender glowing spores. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "0f11bec54b8427c9999de92276d383829016721c3e8fe085f4c932750aa48825",
+  "usage": {
+    "input_tokens": 1300,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 276
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3056
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 32075,
+  "raw_sha256": "88758f01134df379d22d20d5f83c07f13c9544c9a46898625885c8045d4243fe",
+  "prompt": "One rare magical mushroom spore pod, premium stylized 3D low-poly game resource icon. A single round papery spore pod, slightly open at the top like a tiny puffball, with a few big soft glowing lavender spores floating just above; it must read as something to plant. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: cream and beige pod, lavender glowing spores. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "graine_champignon-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5954008102416992,
+        "partialRatio": 0.4045991897583008,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 185,
+          "top": 54,
+          "right": 846,
+          "bottom": 936,
+          "width": 662,
+          "height": 883
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.2158203125,
+      "top": 0.1201171875,
+      "right": 0.21484375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        177,
+        151,
+        132
+      ],
+      "highlightRatio": 0.663,
+      "contrast": {
+        "bloc pierre (#4b5563)": 2.74,
+        "bloc pierre (#374151)": 3.74,
+        "page (#111827)": 6.43
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 939936,
+        "sha256": "56ff4f7499e4a3c9647898a41c14ff850c5e1a9b243188e6edd4e7f834f89e93"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 12874,
+        "sha256": "b5f882d790b6116cc2263fbc93e683c341e45b6202f943b7848e1db33559aaf1"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5000,
+        "sha256": "c89dcb9b20c9e9abbb24df0a74597ed0fd2e014e7b2192e78469cebefbac8b4e"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

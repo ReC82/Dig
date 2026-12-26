@@ -676,6 +676,7 @@ const DigCreatures = (() => {
     det.appendChild(el('p', 'cr-line muted', `${tr('born', { d: day(c.hatchedAt) })} · ${loc(c.edition.names)}`));
     card.appendChild(det);
     if (c.exploration && opts.explore !== false) card.appendChild(_exploreBlock(c));
+    if (opts.explore !== false && !(c.exploration && c.exploration.mode === 'givre') && data.adventures && typeof DigAdventures !== 'undefined') card.appendChild(DigAdventures.shortcut(data.adventures, c.uuid, () => load().then(_redraw)));   // #188
     return card;
   }
 
@@ -818,6 +819,12 @@ const DigCreatures = (() => {
     sc.appendChild(sp);
     sc.setAttribute('aria-hidden', 'true');
     return sc;
+  }
+  /** #188 — même scène pour les aventures : place le Digling à `progress` (0…1) et renvoie l'étape affichée. */
+  function _sceneAt(sc, progress) {
+    const phase = progress >= 1 ? 'back' : progress < TRIP.out ? 'depart' : progress < TRIP.back ? 'explore' : 'return';
+    _xStage(sc, { phase, progress }, TRIP);
+    return phase;
   }
   function _exploreBlock(c) {
     const x = c.exploration;
@@ -1019,12 +1026,19 @@ const DigCreatures = (() => {
     return DigWildCave.tile(data.caves, () => load().then(_redraw));
   }
 
+  /** #188 — entrée des aventures de découverte ; rien si elles sont fermées pour ce compte. */
+  function _adventureTile() {
+    if (!data || !data.adventures || typeof DigAdventures === 'undefined') return null;
+    return DigAdventures.tile(data.adventures, () => load().then(_redraw));
+  }
+
   function paneCreatures() {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
     const mb = typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(data.badge, _lang()) : null; if (mb) box.appendChild(mb);   // #139
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
+    const adv = _adventureTile(); if (adv) box.appendChild(adv);
     const cave = _caveTile(); if (cave) box.appendChild(cave);
     const b = data.bestiary;
     // Sans créature, le bestiaire s'ouvre d'abord (silhouettes et sources) ; sinon la collection personnelle
@@ -1462,7 +1476,8 @@ const DigCreatures = (() => {
     if (c) { box.appendChild(_creatureCard(c)); return; }
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
     const sum = mineSummary();
-    if (!list.length) { box.appendChild(el('p', 'mon-note crm-empty', sum.empty)); return; }
+    if (!list.length) { box.appendChild(el('p', 'mon-note crm-empty', sum.empty)); const adv = _adventureTile(); if (adv) box.appendChild(adv); return; }
+    const adv = _adventureTile(); if (adv) box.appendChild(adv);
     const cave = _caveTile(); if (cave) box.appendChild(cave);
     const ul = el('ul', 'crm-list');
     for (const cr of list) {
@@ -1495,7 +1510,7 @@ const DigCreatures = (() => {
   function clearFlash() { flash = null; }
 
   return { load, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
-    _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
+    scene: _xScene, sceneAt: _sceneAt, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
     _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;

@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T19:03:28.964Z",
+  "material": "racine_doree",
+  "candidate": "racine_doree-20261226-190258-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One golden root, premium stylized 3D low-poly game resource icon. A single thick twisted edible root, like a ginseng or parsnip, with two forked ends, chunky facets and a few small green leaves on top; not metallic, clearly a plant. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: warm honey-golden root skin, amber creases, fresh green leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "ef3dba582d5628ec4b737f091dc18722f3109213c6623604d4ba7e3434af85a1",
+  "usage": {
+    "input_tokens": 1302,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 278
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3058
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30438,
+  "raw_sha256": "d356abefbab976eb2465fdf409cab71d4173094d908a1b6277b4d4e20f871d4b",
+  "prompt": "One golden root, premium stylized 3D low-poly game resource icon. A single thick twisted edible root, like a ginseng or parsnip, with two forked ends, chunky facets and a few small green leaves on top; not metallic, clearly a plant. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: warm honey-golden root skin, amber creases, fresh green leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "racine_doree-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6840724945068359,
+        "partialRatio": 0.31592750549316406,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 156,
+          "top": 43,
+          "right": 914,
+          "bottom": 983,
+          "width": 759,
+          "height": 941
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.193359375,
+      "top": 0.1201171875,
+      "right": 0.193359375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        171,
+        130,
+        55
+      ],
+      "highlightRatio": 0.473,
+      "contrast": {
+        "bloc pierre (#4b5563)": 2.16,
+        "bloc pierre (#374151)": 2.95,
+        "page (#111827)": 5.07
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 721181,
+        "sha256": "e3f67a1dec9dc99a0e880dd276959daec17f9ca663fe134f2dfe8c69cf50e213"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 12918,
+        "sha256": "99468feaef554d74ec5a20b8411ed281671fb82b0e87c6ef2ca0744a2dfa4840"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5386,
+        "sha256": "a75100348300eb4fea637aa36b0ffe0296072707307a688e3d6fedfbc915a750"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

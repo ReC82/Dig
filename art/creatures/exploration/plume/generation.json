@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T18:59:14.411Z",
+  "material": "plume",
+  "candidate": "plume-20261226-185844-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "Two large wild bird feathers, premium stylized 3D low-poly game resource icon. Two crossed elegant feathers with clearly visible quill and chunky faceted barbs, one bigger than the other, no bird. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: pale sky blue and cream barbs, warm brown tips, ivory quills. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "096a49377b56733c43fa76677bda23c7d440a38ce1fb1631593b872ba5b280dc",
+  "usage": {
+    "input_tokens": 1290,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 266
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3046
+  },
+  "cost_usd": 0.0818,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30323,
+  "raw_sha256": "97ca8158cb9cdc44767c9757406574b553b19ab452e7820783cb0ff10a40ca75",
+  "prompt": "Two large wild bird feathers, premium stylized 3D low-poly game resource icon. Two crossed elegant feathers with clearly visible quill and chunky faceted barbs, one bigger than the other, no bird. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: pale sky blue and cream barbs, warm brown tips, ivory quills. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "plume-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6451635360717773,
+        "partialRatio": 0.35483646392822266,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 136,
+          "top": 45,
+          "right": 912,
+          "bottom": 962,
+          "width": 777,
+          "height": 918
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1787109375,
+      "top": 0.1201171875,
+      "right": 0.177734375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        173,
+        164,
+        153
+      ],
+      "highlightRatio": 0.729,
+      "contrast": {
+        "bloc pierre (#4b5563)": 3.08,
+        "bloc pierre (#374151)": 4.21,
+        "page (#111827)": 7.24
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 801793,
+        "sha256": "eacfdd5decc18c9e6bc46225acb3ead88b7d00e5523df3a70473c0509aead6ee"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 12970,
+        "sha256": "29b22f13616127bfc50e3f32578efd9b5e0184cdfb9504fb68784eec2f195bbb"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5352,
+        "sha256": "2ecca8200e9be7ec7e4974ba527b21ba124076b7348f214ef2cfe4015e216f30"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

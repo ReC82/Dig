@@ -230,6 +230,16 @@ const FEATURES = {
     description: 'Collection → Inventaire → Diglings : cinq combats au tour par tour, une attente réglable entre deux étapes, puis un œuf d\'essai. TEST, privé et pilote : copie des Diglings du joueur (ou Digling prêté), énergie, parcours et œuf d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : parcours et énergie d\'essai effacés. Réglages 🥚 Diglings → 🕳️ Grottes.',
     testReady: 'test/wild-caves-184.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
+  // #188 : aventures de découverte. TEST gratuit pour tous (#139). `publicLocked` : liaison avec les vrais Diglings, coût et butins réels à décider.
+  adventures: {
+    label: 'Aventures de découverte (nouveaux lieux d\'expédition)',
+    ticket: 188,
+    items: 'none',
+    ownEntry: true,
+    publicLocked: 'Aventures de découverte (#188) : TEST gratuit seulement. L\'ouverture réelle demande une décision du propriétaire (barème, butins), puis une livraison.',
+    description: 'Collection → Inventaire → Diglings, et Maison du village : une aventure de 2 h découvre un lieu inconnu, une expédition récolte dans un lieu connu. TEST : copie des Diglings du joueur (ou Digling prêté), énergie, lieux et butin d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : lieux à redécouvrir. Barème et lieux : 🥚 Diglings → 🧭 Aventures.',
+    testReady: 'test/adventures-188.test.js : base entière comparée avant / après un parcours complet, compte standard, lody et joueur sans Digling',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

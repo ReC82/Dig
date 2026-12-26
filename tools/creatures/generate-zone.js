@@ -57,6 +57,35 @@ const PROMPTS = {
     'fir trees with a few tiny warm golden lights, small golden star-shaped crystals glittering in the snow beside the path, ' +
     'a gentle deep blue twilight sky with a few bright stars, soft snowflakes. Palette: snow white, fir green, festive red ' +
     'accents, warm gold glows, deep twilight blue. ' + COMMON.replace('warm soft daylight from the top-left', 'soft twilight light with warm golden glows'),
+  // #188 — lieux à découvrir en aventure (« carriere_verte » : la Vieille carrière #158, sans charbon ni wagonnet, reprise par la nature)
+  carriere_verte: 'Original scene: a very old stone quarry completely reclaimed by nature. Stepped pale beige rock ledges covered with thick ' +
+    'moss, hanging ivy and cushions of pink star-shaped flowers, a thin waterfall dropping into a small clear pool, young birch trees growing ' +
+    'on the ledges. No mine cart, no coal, no ore, no tunnel, no tools. Palette: warm beige stone, lush moss greens, rose pink flowers, pale blue sky. ' + COMMON,
+  prairie_vent: 'Original scene: a wide windy meadow on rolling hills. Tall golden and green grasses bending in the wind, patches of wild ' +
+    'wheat, a few blue and white wildflowers, one lone leaning tree, big fluffy clouds stretched by the wind. Palette: golden wheat yellow, ' +
+    'fresh green, sky blue, cream clouds. ' + COMMON,
+  marais_lumineux: 'Original scene: a peaceful glowing marsh at dusk. Still dark teal water between small grassy islets, glowing lime-green ' +
+    'algae under the surface, cattail reeds, gnarled mangrove-like trees with hanging moss, thin low mist. Palette: deep teal, emerald, soft ' +
+    'lime glow, plum dusk sky. ' + COMMON.replace('warm soft daylight from the top-left', 'soft dusk light with gentle green glows'),
+  foret_brumes: 'Original scene: an ancient forest wrapped in soft morning mist. Huge old tree trunks with wide mossy roots, clusters of ' +
+    'lavender-blue mushrooms beside the path, pale sunbeams crossing the fog, blurred tree silhouettes in the background. Palette: misty ' +
+    'blue-grey, lavender, deep moss green, pale gold rays. ' + COMMON.replace('warm soft daylight', 'soft misty morning light'),
+  vallon_lucioles: 'Original scene: a small sheltered valley on a warm summer night. Hundreds of tiny golden glowing dots floating above the ' +
+    'grass, big indigo lantern-shaped flowers glowing from inside, a tiny stream, round leafy trees, a deep blue starry sky. Palette: ' +
+    'midnight blue, indigo, warm golden lights, soft dark greens. ' + COMMON.replace('warm soft daylight from the top-left', 'soft moonlight with warm golden glows'),
+  verger_oublie: 'Original scene: a forgotten old orchard gone wild. Rows of crooked apple trees heavy with red-orange apples, fallen apples ' +
+    'in tall grass, a broken dry-stone wall and an old wooden ladder leaning on a tree, warm late-afternoon light. Palette: warm orange, apple ' +
+    'red, soft olive greens, honey light. ' + COMMON,
+  ravin_racines: 'Original scene: a deep narrow earthy ravine crossed by gigantic twisted tree roots forming natural arches and bridges, some ' +
+    'with golden-honey tips, ferns growing on the earth walls, light falling from the opening far above. No gold ore, no gems. Palette: rich ' +
+    'brown earth, honey-golden roots, fern green, pale warm light. ' + COMMON,
+  hautes_terres: 'Original scene: a cold high mountain plateau. Low red-berry bushes and hardy grasses dusted with frost, a few weathered ' +
+    'standing stones, a wide view over snowy blue peaks, crisp clear sky. No cave, no ice crystals, no Christmas decoration. Palette: frosty ' +
+    'pale blue, slate, scarlet berries, muted heath green. ' + COMMON.replace('warm soft daylight', 'crisp cold morning light'),
+  // #188 — aventure en cours : on ne sait pas encore où (jamais un lieu précis)
+  inconnu: 'Original scene: a small path leading out of a cozy valley toward unknown lands hidden in a sea of soft clouds and mist; only vague ' +
+    'silhouettes of hills, forests and peaks emerge in the distance, a plain blank wooden signpost beside the path, sunrise light. Palette: ' +
+    'soft peach and lilac mist, teal silhouettes, warm golden sunrise. ' + COMMON,
 };
 
 function lotEntries() { return oa.readLedger(LOT_LEDGER); }
