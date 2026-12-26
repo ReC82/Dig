@@ -1,10 +1,10 @@
 'use strict';
 // #197 — vue du propriétaire : déjà livré → maintenant → à essayer, à partir de l'état du superviseur (lecture seule).
-const { test, before, after } = require('node:test');
+const { test, before } = require('node:test');
 const assert = require('node:assert');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
-const os = require('node:os');
+const { makeTmpDir } = require('./helpers/tmp-dir');
 const path = require('node:path');
 const S = require('../scripts/owner-status');
 
@@ -14,7 +14,7 @@ const servedCheck = (sha) => ({ aaaaaaa: true, bbbbbbb: false }[sha] ?? null);
 const view = () => S.collect({ state, served: 'aaaaaaa', servedCheck, phase: () => '' });
 
 before(() => {
-  state = fs.mkdtempSync(path.join(os.tmpdir(), 'dig-owner-status-'));
+  state = makeTmpDir('dig-owner-status-');
   sqlite(`CREATE TABLE tasks(issue INTEGER PRIMARY KEY, title TEXT, status TEXT, priority INTEGER DEFAULT 20, commit_sha TEXT DEFAULT '',
       summary TEXT DEFAULT '', blockers TEXT DEFAULT '', next_action TEXT DEFAULT '', questions TEXT DEFAULT '[]', last_activity TEXT DEFAULT '', updated_at TEXT DEFAULT '');
     CREATE TABLE sessions(id TEXT, issue INTEGER, pid INTEGER, started_at TEXT, ended_at TEXT);
@@ -31,7 +31,6 @@ before(() => {
     (40,'[P3] Reprise','READY','aaaaaaa','','',''),(41,'[P3] Neuf','READY','','','',''),
     (50,'[P1] Fini','DONE','aaaaaaa','','',''),(51,'[CONCEPT] Idée','SUSPENDED','','','','')`);
 });
-after(() => fs.rmSync(state, { recursive: true, force: true }));
 
 test('sans session vivante : dit « aucune session active », même avec une ligne orpheline', () => {
   assert.match(S.render(view()), /^EN COURS : aucune session active\./);
