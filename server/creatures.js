@@ -48,6 +48,7 @@ const EDITION_CATEGORIES = ['ordinary', 'event'];   // #168 : 'event' = édition
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
 const STAT_KEYS = ['hp', 'atk', 'def', 'shield', 'speed'];
 const BESTIARY_MODES = ['auto', 'shown', 'hidden'];
+const { facingOf } = require('./creatureFacing');   // #186 : côté vers lequel regarde l'illustration
 const forage = require('./creatureForage');   // #170 : catalogue des régimes (données pures)
 const DIETS = Object.keys(forage.DIETS);   // #177 / #170 : métadonnée descriptive, aucun nourrissage
 
@@ -2770,7 +2771,7 @@ function _speciesPublic(sp, scope) {
   if (!sp) return null;
   const pub = scope === 'real' ? sp.published : null;
   const f = pub ?? (scope === 'real' ? { names: sp.names, descriptions: sp.descriptions, rarity: sp.rarity, icon: sp.icon, color: sp.color, image: null, eggImage: null } : _publicSnapshot(sp));
-  return { id: sp.id, names: f.names ?? {}, descriptions: f.descriptions ?? {}, rarity: f.rarity, icon: f.icon || '🦎', color: f.color, image: f.image ?? null, eggImage: f.eggImage ?? null,
+  return { id: sp.id, names: f.names ?? {}, descriptions: f.descriptions ?? {}, rarity: f.rarity, icon: f.icon || '🦎', color: f.color, image: f.image ?? null, facing: facingOf(f.image), eggImage: f.eggImage ?? null,
     talents: f.talents ?? null, typeId: sp.typeId ?? null, diet: forage.dietView(sp) };   // #170 : régime de l'espèce
 }
 

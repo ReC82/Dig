@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-diglings-marche-expedition",
+  "ticket": 186,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧭",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "🧭 Ton Digling marche dans le bon sens",
+    "en": "🧭 Your Digling walks the right way",
+    "nl": "🧭 Je Digling loopt de juiste kant op",
+    "es": "🧭 Tu Digling camina en el sentido correcto"
+  },
+  "summaries": {
+    "fr": "Le problème du Digling qui partait en expédition à reculons est corrigé. Il va jusqu'au lieu, l'explore, puis revient à son point de départ pile à la fin du temps restant. Durées et butins ne changent pas.",
+    "en": "The issue where your Digling left on expeditions walking backwards is fixed. It walks to the place, explores it, then gets back to its starting point right when the timer ends. Durations and loot are unchanged.",
+    "nl": "Het probleem waarbij je Digling achteruit op expeditie vertrok, is opgelost. Hij loopt naar de plek, verkent die en is precies aan het einde van de tijd terug bij zijn vertrekpunt. Duur en buit blijven gelijk.",
+    "es": "Se ha corregido el problema del Digling que salía de expedición caminando hacia atrás. Va hasta el lugar, lo explora y vuelve a su punto de partida justo cuando acaba el tiempo. Las duraciones y el botín no cambian."
+  }
+}

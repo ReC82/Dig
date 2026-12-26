@@ -53,7 +53,7 @@ const DigCreatures = (() => {
       d_line: 'Régime : {d}', x_got_bag: 'Butin de recette (non crédité) :', x_got_real: 'Ajouté à ton inventaire :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: '🧪 Inventaire de recette (non crédité)',
       x_natural_txt: 'Le lieu décide de ce qui s\'y trouve, le régime de l\'espèce décide de ce que ton {DIGLING} rapporte. Aucun besoin de le nourrir.',
       x_title: '🧭 Exploration', x_test: '🧪 Recette', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
-      x_depart: '🎒 Départ…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
+      x_depart: '🥾 En chemin…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
       x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l} — ajouté à ton inventaire', x_got_test: 'Butin de recette : {l} (non crédité)', x_nothing: 'rien cette fois',
       x_test_loot: '🧪 Cumul de tes recettes (non crédité) : {l}', x_test_legacy: '🗄️ Anciennes recettes, ressources de mine retirées (non créditées) : {l}', x_old: 'ancien', x_last_test: 'Dernier butin de recette (non crédité) : {l}', x_rules: 'Règles',
       x_rules_txt: 'Une exploration dure {d} et coûte ⚡{c} de stamina. La stamina revient à la maison (+{r} par heure) ; ton absence ne coûte rien. Une seule exploration à la fois. Le butin (ressources hors mine seulement) est tiré au départ et récupéré au retour, une seule fois.',
@@ -139,7 +139,7 @@ const DigCreatures = (() => {
       d_line: 'Diet: {d}', x_got_bag: 'Test loot (not credited):', x_got_real: 'Added to your inventory:', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: '🧪 Test inventory (not credited)',
       x_natural_txt: 'The place decides what can be found, the species\' diet decides what your {DIGLING} brings back. You never need to feed it.',
       x_title: '🧭 Exploration', x_test: '🧪 Test run', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
-      x_depart: '🎒 Setting off…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
+      x_depart: '🥾 On the way…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
       x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l} — added to your inventory', x_got_test: 'Test loot: {l} (not credited)', x_nothing: 'nothing this time',
       x_test_loot: '🧪 All your test runs (not credited): {l}', x_test_legacy: '🗄️ Older test runs, mine resources removed (not credited): {l}', x_old: 'old', x_last_test: 'Last test loot (not credited): {l}', x_rules: 'Rules',
       x_rules_txt: 'An exploration lasts {d} and costs ⚡{c} stamina. Stamina comes back at home (+{r} per hour); being away costs you nothing. One exploration at a time. The loot (off-mine resources only) is drawn at departure and collected on return, only once.',
@@ -222,7 +222,7 @@ const DigCreatures = (() => {
       d_line: 'Dieet: {d}', x_got_bag: 'Testbuit (niet bijgeschreven):', x_got_real: 'Toegevoegd aan je inventaris:', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: '🧪 Testinventaris (niet bijgeschreven)',
       x_natural_txt: 'De plek bepaalt wat er te vinden is, het dieet van de soort bepaalt wat je {DIGLING} meebrengt. Je hoeft hem nooit te voeren.',
       x_title: '🧭 Verkenning', x_test: '🧪 Testronde', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
-      x_depart: '🎒 Vertrek…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
+      x_depart: '🥾 Onderweg…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
       x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l} — in je inventaris', x_got_test: 'Testbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
       x_test_loot: '🧪 Totaal van je testrondes (niet bijgeschreven): {l}', x_test_legacy: '🗄️ Oudere testrondes, mijngrondstoffen verwijderd (niet bijgeschreven): {l}', x_old: 'oud', x_last_test: 'Laatste testbuit (niet bijgeschreven): {l}', x_rules: 'Regels',
       x_rules_txt: 'Een verkenning duurt {d} en kost ⚡{c} uithouding. Uithouding komt thuis terug (+{r} per uur); je afwezigheid kost niets. Eén verkenning tegelijk. De buit (alleen grondstoffen van buiten de mijn) wordt bij vertrek getrokken en bij terugkeer opgehaald, maar één keer.',
@@ -305,7 +305,7 @@ const DigCreatures = (() => {
       d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_got_real: 'Añadido a tu inventario:', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: '🧪 Inventario de prueba (no acreditado)',
       x_natural_txt: 'El lugar decide lo que se puede encontrar y la dieta de la especie decide lo que trae tu {DIGLING}. Nunca hace falta alimentarlo.',
       x_title: '🧭 Exploración', x_test: '🧪 Prueba', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
-      x_depart: '🎒 Saliendo…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
+      x_depart: '🥾 En camino…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
       x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l} — añadido a tu inventario', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
       x_test_loot: '🧪 Total de tus pruebas (no acreditado): {l}', x_test_legacy: '🗄️ Pruebas antiguas, recursos de mina retirados (no acreditados): {l}', x_old: 'antiguo', x_last_test: 'Último botín de prueba (no acreditado): {l}', x_rules: 'Reglas',
       x_rules_txt: 'Una exploración dura {d} y cuesta ⚡{c} de energía. La energía vuelve en casa (+{r} por hora); tu ausencia no cuesta nada. Una sola exploración a la vez. El botín (solo recursos de fuera de la mina) se sortea al salir y se recoge al volver, una sola vez.',
@@ -761,23 +761,48 @@ const DigCreatures = (() => {
     const t0 = Date.parse(x.startedAt), t1 = Date.parse(x.endsAt);
     if (nowMs >= t1) return { phase: 'back', progress: 1, leftMs: 0 };
     const f = Math.max(0, (nowMs - t0) / Math.max(1, t1 - t0));
-    return { phase: f < 0.1 ? 'depart' : f < 0.9 ? 'explore' : 'return', progress: f, leftMs: t1 - nowMs };
+    const { out, back } = x.trip || TRIP;
+    return { phase: f < out ? 'depart' : f < back ? 'explore' : 'return', progress: f, leftMs: t1 - nowMs };
   }
-  function _xLabel(ph, zone) { return ph === 'explore' ? tr('x_explore', { z: loc(zone && zone.names) }) : tr(`x_${ph}`); }
+  // #186 : étapes affichées du trajet (le serveur envoie les mêmes bornes avec l'expédition)
+  const TRIP = { out: 1 / 3, back: 2 / 3 };
+  /**
+   * #186 — place et sens de marche dans la scène, déduits du SEUL temps écoulé (comme la barre et le compte à rebours) :
+   * `at` 0 = point de départ, 1 = lieu exploré, sans saut entre les étapes ; `toward` = côté vers lequel il avance.
+   */
+  function _xPlace(progress, trip) {
+    const { out, back } = trip || TRIP;
+    const at = progress < out ? progress / out : progress < back ? 1 : (1 - progress) / (1 - back);
+    return { at: Math.max(0, Math.min(1, at)), toward: progress < back ? 'right' : 'left' };
+  }
+  /** Applique l'étape à la scène ; `snap` = sans glissement (retour sur l'onglet après une pause). */
+  function _xStage(sc, p, trip, snap) {
+    const w = _xPlace(p.progress, trip);
+    sc.className = `crx-scene is-${p.phase}${sc.dataset.facing === w.toward ? '' : ' is-flip'}${snap ? ' is-snap' : ''}`;
+    sc.style.setProperty('--crx-at', w.at.toFixed(5));
+  }
+  const _xPct = p => `${(p.progress * 100).toFixed(2)}%`;
+  /** Animations de la scène en pause hors écran. */
+  const _xSeen = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(es => es.forEach(e => {
+    if (!e.target.isConnected) _xSeen.unobserve(e.target); else e.target.toggleAttribute('data-off', !e.isIntersecting);
+  }));
+  function _xLabel(ph, zone) { return tr(`x_${ph}`, { z: loc(zone && zone.names) }); }
+  let _xLast = 0;
   function _xTick() {
     const nodes = document.querySelectorAll('.crx-live');
     if (!nodes.length) { clearInterval(_xTimer); _xTimer = 0; return; }
     const now = Date.now() + _skew;
+    const snap = Math.abs(now - _xLast) > 3000; _xLast = now;
     let reload = false;
     nodes.forEach(n => {
-      const x = { startedAt: n.dataset.start, endsAt: n.dataset.end };
+      const x = { startedAt: n.dataset.start, endsAt: n.dataset.end, trip: n.dataset.trip ? JSON.parse(n.dataset.trip) : null };
       const p = _xPhase(x, now);
       if (p.phase === 'back' && n.dataset.phase !== 'back') reload = true;
       n.dataset.phase = p.phase;
-      const sc = n.querySelector('.crx-scene'); if (sc) { sc.className = `crx-scene is-${p.phase}`; sc.style.setProperty('--crx-p', String(p.progress)); }
+      const sc = n.querySelector('.crx-scene'); if (sc) _xStage(sc, p, x.trip, snap);
       const lb = n.querySelector('.crx-state'); if (lb) lb.textContent = _xLabel(p.phase, { names: JSON.parse(n.dataset.zone || '{}') });
       const lf = n.querySelector('.crx-left'); if (lf) lf.textContent = p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : '';
-      const bar = n.querySelector('.crx-bar > span'); if (bar) bar.style.width = `${Math.round(p.progress * 100)}%`;
+      const bar = n.querySelector('.crx-bar > span'); if (bar) bar.style.width = _xPct(p);
     });
     if (reload) load().then(() => { _skew = (data && data.nowMs ? data.nowMs - Date.now() : 0); _redraw(); });
   }
@@ -785,8 +810,11 @@ const DigCreatures = (() => {
     const sc = el('div', 'crx-scene');
     if (zone && zone.image) sc.style.backgroundImage = `url("${zone.image}")`;
     const sp = el('div', `crx-walker variant-${c.variant}`);
-    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; sp.appendChild(img); }
-    else sp.textContent = c.species.icon || '🦎';
+    const turn = el('span', 'crx-turn', c.species.image ? null : (c.species.icon || '🦎'));   // #186 : seul le Digling se retourne
+    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; turn.appendChild(img); }
+    sp.appendChild(turn);
+    sc.dataset.facing = c.species.facing === 'right' ? 'right' : 'left';
+    if (_xSeen) _xSeen.observe(sc);
     sc.appendChild(sp);
     sc.setAttribute('aria-hidden', 'true');
     return sc;
@@ -807,15 +835,16 @@ const DigCreatures = (() => {
       const zone = zoneOf(x.current.zoneId);
       const live = el('div', 'crx-live');
       live.dataset.start = x.current.startedAt; live.dataset.end = x.current.endsAt; live.dataset.zone = JSON.stringify((zone && zone.names) || {});
+      if (x.current.trip) live.dataset.trip = JSON.stringify(x.current.trip);
       const p = _xPhase(x.current, Date.now() + _skew);
       live.dataset.phase = p.phase;
-      const sc = _xScene(zone, c); sc.className = `crx-scene is-${p.phase}`; sc.style.setProperty('--crx-p', String(p.progress));
+      const sc = _xScene(zone, c); _xStage(sc, p, x.current.trip);
       live.appendChild(sc);
       const row = el('div', 'crx-row');
       row.appendChild(el('span', 'crx-state', _xLabel(p.phase, zone)));
       row.appendChild(el('span', 'crx-left', p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : ''));
       live.appendChild(row);
-      const bar = el('div', 'cr-bar crx-bar'); const f = el('span'); f.style.width = `${Math.round(p.progress * 100)}%`; bar.appendChild(f); live.appendChild(bar);
+      const bar = el('div', 'cr-bar crx-bar'); const f = el('span'); f.style.width = _xPct(p); bar.appendChild(f); live.appendChild(bar);
       box.appendChild(live);
       if (p.phase === 'back') {
         const b = el('button', 'btn btn-primary crx-claim', tr('x_claim')); b.type = 'button'; b.disabled = busy;
@@ -1466,7 +1495,7 @@ const DigCreatures = (() => {
   function clearFlash() { flash = null; }
 
   return { load, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
-    mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
+    _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
     _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;
