@@ -2096,14 +2096,19 @@ function _rageEligible(userId, { since, seasonId, mats, minDepth, depthNow }) {
       .all(userId, since);
   } catch (_) { return { rows: [], last: since }; }   // table de la Rage absente (bases de test partielles)
   const out = [];
-  let last = since;
+  let last = since, published = null;
+  const blockTypes = () => published ?? (published = require('./blockCatalog').getPublished().types);
   for (const r of rows) {
-    const pending = r.season_id === seasonId && r.ranked === 1 && (r.applied_ms == null || r.rank_applied_ms == null);
+    // Profondeur retenue pas encore au-delà du bloc (sauvegarde bornée par l'anti-triche) : en attente aussi (#166)
+    const pending = r.season_id === seasonId && r.ranked === 1 && (r.applied_ms == null || r.rank_applied_ms == null || !(r.depth < depthNow));
     if (pending) break;
     last = r.id;
     if (r.source !== 'gauge' || r.ranked !== 1 || r.natural !== 1 || r.season_id !== seasonId) continue;
-    if (!(r.depth >= minDepth) || !(r.depth < depthNow)) continue;
+    if (!(r.depth >= minDepth)) continue;
     if (mats && !mats.includes(r.block_id)) continue;
+    // Bloc déclaré par la sauvegarde du client : type publié et possible à cette profondeur, comme pour les badges (#166)
+    const type = blockTypes().find(x => x.id === r.block_id);
+    if (!type || type.minDepth > r.depth) continue;
     out.push({ depth: r.depth, blockId: r.block_id });
   }
   return { rows: out, last };
@@ -2162,9 +2167,13 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
       matValidDelta = cur.last_mat_valid != null && matValid >= cur.last_mat_valid ? matValid - cur.last_mat_valid : 0;
       n = eligibleMaterialBlocks({ eligible: n, matHandDelta: seasonDelta(matHand, cur.last_mat_hand), matValidDelta });
     }
-    // + Rage naturelle : chaque destruction est un bloc distinct (jamais compté fini à la main), borné par les blocs validés
+    // + Rage naturelle : chaque destruction est un bloc distinct (jamais compté fini à la main), déjà prouvé ligne par ligne par
+    // le serveur (bloc, mètre et bloc manuel crédités). #166 : elle n'est PAS bornée par matValidDelta — quand l'anti-autoclic
+    // reporte sa décision (sauvegardes à moins de 3 s), le matériau est compté une sauvegarde AVANT le bloc manuel et le jet
+    // était perdu. Les blocs finis à la main, eux, ne prennent que le reste : un bloc ne compte jamais deux fois.
     const rageN = rage.rows.length;
-    const total = Math.max(0, Math.min(n + rageN, manualDelta, matValidDelta));
+    n = Math.min(n, Math.max(0, matValidDelta - rageN));
+    const total = Math.max(0, Math.min(n + rageN, manualDelta));
     if (total <= 0) return null;
     if (_antibotHold(userId, nowMs)) return null;
     const blockDepth = Math.max(minDepth, depth - 1);   // bloc le plus profond de l'envoi (palier par édition)
