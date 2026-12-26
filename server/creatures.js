@@ -3179,4 +3179,6 @@ module.exports = {
   FOSSIL_177, applyFossil177, dropPool, DIETS,
   // #170 — régimes par espèce
   speciesDiet, applyDiets170,
+  // #178 — galerie du propriétaire (lecture seule)
+  publicSources: _publicSources,
 };
