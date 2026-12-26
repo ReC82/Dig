@@ -2,8 +2,8 @@
 
 Lien : https://github.com/ReC82/Dig/issues/166 · Branche `feature/166-rage` · Rapport du 25/12/2026 (session DIGORCH).
 
-> **Version en service : `dba478b` (26/12/2026, 14:32)** : Rage naturelle ouverte à tous, potions classées, sans œuf et toujours privées.
-> Voir la dernière section datée ; elle remplace les mentions contraires des sections plus anciennes.
+> **Version en service : `d1777c1` (26/12/2026, 17:02)** : Rage naturelle ouverte à tous (BÊTA réelle) ; potions en TEST gratuit pour tous, vraies
+> potions gardées mais fermées. Voir la dernière section datée ; elle remplace les mentions contraires des sections plus anciennes.
 
 ## 1. État réel
 
@@ -387,3 +387,109 @@ Aucune décision utilisateur nécessaire.
 - supprimé : dossier de session /tmp/dig-session-166-xskoHK (1.4 Mo)
 - supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-166 (242.8 Mo)
 - worktree de release `release-dba478b` retiré, copie de la base et base de test supprimées, serveurs de test (3101, 3122) arrêtés.
+
+---
+
+# Mise à jour du 26/12/2026 (fin d'après-midi) — essai gratuit des potions, ouvert à tous
+
+## A. État réel
+
+**EN LIGNE — TEST GRATUIT (tous) : essai des potions de Rage. EN LIGNE — BÊTA RÉELLE (tous) : Rage naturelle, inchangée.**
+Déployé en production (SHA `d1777c1`), en attente de recette. Classement : **Après lancement**.
+
+## B. Résultat
+
+Ta demande du 26/12 (coordination #139) est appliquée : les potions ne sont plus réservées à lody.
+
+- À côté de la jauge de Rage, une fiole marquée **TEST** ouvre une **mine d'essai** en plein écran.
+- Le joueur y a trois potions d'essai (45, 60 et 90 s). Il en boit une, puis maintient 3 s sur un bloc ou un coffre pour le détruire. Les
+  touchers courts sont des coups normaux. « Reprendre des potions » en redonne, gratuitement et sans limite.
+- L'essai a ses propres blocs, sa pioche, ses potions et sa minuterie, pour chaque compte. Il ne touche **ni la partie, ni le vrai bloc** :
+  aucun débit et aucun gain. Un coffre d'essai est vide, et l'écran le dit.
+- **Tes trois potions sont intactes.** Elles ne peuvent plus être bues pour l'instant, par toi comme par les autres : leur usage réel attend que
+  leur obtention soit validée. L'aide de l'essai rappelle à leur propriétaire qu'elles sont gardées.
+- Règle future inchangée : un bloc détruit sous potion comptera au classement et ne donnera jamais d'œuf fossile.
+
+Il n'existait aucune simulation de minage. J'en ai créé une vraie : les blocs sont tirés du catalogue publié avec les probabilités et la
+résistance de leur profondeur, et la durée et le maintien sont contrôlés par le serveur, comme pour la vraie Rage.
+
+## C. Changements
+
+- `server/ragePotionTest.js` (nouveau) : règles de la mine d'essai. Une seule ligne écrite par compte, dans le bac à sable de #131.
+- `server/rage.js` : en mode TEST, les potions réelles et les paliers sont fermés à tous. Décision `issue166-potions-free-test-2026-12-26`,
+  appliquée une seule fois ; un OFF fait au panel est respecté.
+- `server/rageRoutes.js`, `server/rateLimits.js` : routes `/api/rage/test…`, avec leur propre limite de requêtes. Un essai n'entame donc jamais
+  celle de la vraie Rage.
+- `public/js/rageTest.js`, `public/css/rage-test.css` (nouveaux), `public/js/rage.js` : écran d'essai et fiole TEST. Quand la jauge est pleine, le
+  mot « Prête ! » laisse sa place à la fiole ; le bouton « Activer la rage » reste.
+- `server/previews.js`, `scripts/beta-flags-audit.js`, panel : isolation déclarée, suivi retiré de la liste des ouvertures à faire, textes à jour.
+
+## D. SHA et procédure de test
+
+- `develop` : `d1777c1` · branche `feature/166-potions-test`.
+- `node --test test/rage-potions-test-166.test.js` ; navigateur : `test/e2e/rage-potions-test-166.e2e.js` (serveur de test, port 3101).
+
+## E. Vérifications
+
+- **Isolation** : toutes les tables de la base sont comparées avant et après un essai complet (3 potions, 18 blocs dont des coffres), pour un
+  inscrit et pour lody avec ses vraies potions. Seule la ligne d'essai change.
+- **Tests locaux** : profil CRITIQUE, 287/287 fichiers, **2201/2201 verts** en 14 min 38 s (arbre `89284e708e6c`) ; preuve réutilisée pour `develop` et la
+  release (arbre identique).
+- **GitHub Actions** : branche `2526979` success (https://github.com/ReC82/Dig/actions/runs/51969255989) ; `develop` `d1777c1` success
+  (https://github.com/ReC82/Dig/actions/runs/51972235722) ; `main` `d1777c1` success (https://github.com/ReC82/Dig/actions/runs/51972238195).
+- **Navigateur (Chromium 320 / 390 / PC)** : parcours de l'essai entièrement vert, vraie partie identique avant et après (bloc, profondeur, pièces,
+  statistiques, jauge, potions). Parcours de la vraie Rage : 48/48, sans régression.
+- **Copie de la base de production** : démarrage correct, `quick_check` ok, empreintes identiques sur 16 tables, essai ouvert, potions de lody
+  conservées. Copie supprimée.
+- **Non vérifié** : téléphone réel.
+
+## F. Déploiement
+
+- `7c523f3` → **`d1777c1`** le 26/12 à 17:02 par `scripts/deploy.sh` ; sauvegarde vérifiée
+  `~/backups/dig/dig-20261226-170228-pre-deploy-d1777c1.sqlite`.
+- Après : 200 et `1.0.0+d1777c1` sur les deux domaines, journal sans erreur, `quick_check` ok, empreintes identiques à la sauvegarde sur 16 tables,
+  décision appliquée une fois, trois potions de lody présentes.
+- **Retour arrière** : le plus simple est 🧪 Avant-premières → `rage_potions` → OFF (la fiole disparaît, tout est conservé). Pour le code :
+  `git -C /home/ubuntu/Dig reset --keep 7c523f3` puis `sudo systemctl restart dig` ; l'ancienne version rend alors les vraies potions à lody seul.
+
+## G. Test à faire en jeu (3 min)
+
+1. Avec n'importe quel compte inscrit, écran Dig : touche la fiole **TEST** à côté de la jauge de Rage.
+2. Touche le bloc une fois : il perd un peu de résistance.
+3. Bois une potion, puis maintiens 3 s sur le bloc : il éclate et le suivant arrive. Le quatrième bloc est un coffre.
+4. Relâche avant 3 s : rien n'est détruit.
+5. Ferme : ton vrai bloc, ta profondeur, tes pièces et ta jauge n'ont pas changé.
+
+## H. Choix faits seul
+
+- **Potions d'essai gratuites et illimitées**, une de chaque à la fois : un quota n'aurait servi à rien, puisqu'il n'y a aucun gain.
+- **Mine d'essai à 100 m** (profondeur du premier palier), pioche d'essai à 10 dégâts : il faut une quinzaine de coups ou plus par bloc, ce qui
+  montre l'intérêt de la Rage. Constantes en tête de `ragePotionTest.js`.
+- **Un coffre tous les 4 blocs**, pour montrer que la Rage les détruit aussi.
+- Durées et maintien suivent les réglages du panel 🔥 Rage & potions.
+
+## I. Sections obligatoires
+
+- **Changelog joueur** : `2026-12-26-essai-potions-rage` (nouveauté, 4 langues), publié 10 min après la mise en service.
+- **Bientôt** : aucune annonce. L'essai est actif, et l'arrivée des vraies potions n'est pas encore décidée.
+- **Point « nouveau »** : aucun, la règle #164 l'exclut pour un TEST.
+- **Drapeaux** : `rage_potions` privé (lody) → **TEST gratuit (tous)** ; `rage` inchangé (public). Comptes réservés à lody : 4 → 3 (fonte,
+  clés, grottes, suivis par #182 et #184).
+- **API IA** : aucun appel ; les icônes de potions existantes sont réutilisées.
+- **Recette UX** (captures 320 / 390 / PC relues) : tenus — bloc et boutons visibles sans défiler, règles repliées, boutons de 44 px au moins, aucun
+  débordement, animation de la vraie Rage reprise, mouvement réduit respecté (U13/U14). Défaut trouvé et corrigé : à jauge pleine, la rangée
+  débordait de 23 px. Limite : à 320 px, « Activer la rage » passe sur deux lignes.
+
+## J. Décisions demandées
+
+Aucune décision utilisateur nécessaire.
+
+## K. Reste à faire
+
+- Ouverture des vraies potions : quand leur obtention ou leur fabrication sera validée (#161 / #169).
+- Bilan du classement après une semaine de Rage naturelle.
+
+## Nettoyage fin de ticket du 26/12, fin d'après-midi (#138)
+
+- supprimés par `end-ticket 166 --apply` : dossier de session, base de test, worktree de release `release-d1777c1`, puis worktree du ticket.
+- copies de la base de production supprimées, serveurs de test (3101, 3122) arrêtés.
