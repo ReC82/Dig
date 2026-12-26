@@ -9,6 +9,9 @@
  *
  *   DIG_HOLIDAY_GIFT=0 DB_FILE=<base> PORT=3170 ADMIN_SECRET=… node server/index.js        (sans NODE_ENV=test : décisions appliquées)
  *   DIG_E2E_BASE=http://127.0.0.1:3170 DIG_E2E_ADMIN=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/forage-170.e2e.js
+ *
+ * Depuis l'ouverture publique (#171, 26/12) : parcours de RECETTE ; il referme d'abord la fonctionnalité dans la base de TEST.
+ * Parcours réel : crops-opening-171.e2e.js.
  */
 const { chromium } = require('playwright-core');
 const fs = require('fs');
@@ -35,6 +38,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
 (async () => {
   for (const key of ['inventory', 'village']) await admin('PUT', `/api/admin/previews/${key}`, { mode: 'public', go: 'GO', note: 'e2e #170' });
   const db = new Database(DBF);
+  db.prepare("UPDATE creature_explore_settings SET data = json_set(data, '$.forage.public.enabled', json('false'), '$.forage.public.openedAt', NULL)").run();   // état d'avant l'ouverture publique
   const browser = await chromium.launch({ executablePath: exe });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   await ctx.addInitScript(() => { if (!localStorage.getItem('dig_lang')) localStorage.setItem('dig_lang', 'fr'); localStorage.setItem('dig_tutorial', JSON.stringify({ v: 1, state: 'skipped', step: 0, at: new Date().toISOString() })); });

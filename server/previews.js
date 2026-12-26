@@ -167,16 +167,14 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village : bâtiment Atelier d\'alchimie, fabrication de catalyseurs (−10 / −30 / −60 min d\'incubation) et utilisation sur un œuf au chaud et soigné. Exige aussi le village. Recettes 🏡 Mon village → ⚗️ Alchimie. OFF : fabrication et utilisation suspendues, stocks conservés. Privé/pilote : RÉEL pour les comptes listés.',
   },
-  // #171 : cultures du village (demande du propriétaire du 25/12/2026) — RECETTE isolée seulement. `publicLocked` : le stock réel
-  // n'existe pas encore, l'ouverture publique demande la validation de la boucle graines-eau-cultures PUIS une livraison.
+  // #171/#172 : cultures et puits du village, ouverts à tous avec les butins naturels d'expédition (#170) par le GO conjoint du 26/12/2026.
   crops: {
     label: 'Cultures et puits du village (graines, eau, récolte)',
     ticket: 171,
     items: 'list',
     itemIds: () => require('./crops').ITEM_IDS,
     ownEntry: true,
-    publicLocked: 'Cultures (#171) : recette seulement. L\'ouverture publique demande la validation de la boucle graines-eau-cultures, puis une livraison.',
-    description: 'Mon village : construire un puits (#172, coût non débité) et y puiser l\'eau, planter une graine sur une parcelle sans bâtiment, arroser, récolter. Graines, eau et récoltes de TEST (stock ci-dessous), jamais l\'inventaire réel. Réglages 🏡 Mon village → 🌱 Cultures. OFF : cultures et stock conservés, parcelles constructibles.',
+    description: 'Mon village : construire un puits (#172) et y puiser l\'eau, planter une graine sur une parcelle sans bâtiment, arroser, récolter. Ouvert à tous le 26/12/2026 avec les butins naturels d\'expédition (#170), seule source de graines : tout est réel (inventaire, coût du puits). Privé/pilote : puits non débité, stock de TEST ci-dessous. Réglages 🏡 Mon village → 🌱 Cultures. OFF : cultures, seaux et stocks conservés, parcelles constructibles ; couper aussi les butins naturels (🥚 Diglings → Exploration) si l\'arrêt dure.',
   },
   // #181 : fonte de la Forge (demande du propriétaire du 25/12/2026). Privé/pilote = minerais et lingots de TEST ; public = inventaire réel.
   smelting: {

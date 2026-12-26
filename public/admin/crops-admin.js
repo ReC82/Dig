@@ -16,7 +16,7 @@ async function cropsAdminLoad() {
 }
 
 function renderCropsAdmin(d, form = true) {
-  document.getElementById('crp-status').textContent = `Drapeau « crops » : ${String(d.feature).toUpperCase()} — recette seulement, aucun stock réel.`;
+  document.getElementById('crp-status').textContent = `Drapeau « crops » : ${String(d.feature).toUpperCase()}${d.feature === 'public' ? ' — réel : inventaire des joueurs, coût du puits débité.' : d.feature === 'off' ? ' — fermé, cultures et stocks conservés.' : ' — recette : stock de test.'}`;
   if (form) {
     document.getElementById('crp-speed').value = String(d.settings.speed);
     const w = d.settings.well;
@@ -41,7 +41,7 @@ function renderCropsAdmin(d, form = true) {
     if (_crpZone) admZoneClean(_crpZone);
   }
   const box = document.getElementById('crp-accounts');
-  box.textContent = d.accounts.length ? '' : 'Aucun compte listé (🧪 Avant-premières → crops).';
+  box.textContent = d.accounts.length ? '' : 'Aucun compte en recette (kit de test réservé au mode privé ou pilote).';
   for (const a of d.accounts) {
     const p = document.createElement('p');
     p.textContent = `${a.username} : ${Object.entries(a.stock).map(([k, n]) => `${k} ×${n}`).join(', ') || 'stock vide'} `;
@@ -61,14 +61,14 @@ function renderCropsAdmin(d, form = true) {
   rec.textContent = '';
   for (const c of d.recent) {
     const tr = document.createElement('tr');
-    for (const v of [c.plantedAt.slice(0, 16).replace('T', ' '), c.username, c.plant, `${c.px},${c.py}`, c.water, _CRP_STATES[c.state] ?? c.state, c.qty == null ? '' : `+${c.qty}`]) mbCell(tr, v);
+    for (const v of [c.plantedAt.slice(0, 16).replace('T', ' '), `${c.username}${c.scope === 'sandbox' ? ' 🧪' : ''}`, c.plant, `${c.px},${c.py}`, c.water, _CRP_STATES[c.state] ?? c.state, c.qty == null ? '' : `+${c.qty}`]) mbCell(tr, v);
     rec.appendChild(tr);
   }
   const wells = document.getElementById('crp-wells');
   wells.textContent = '';
   for (const w of d.recentWells) {
     const tr = document.createElement('tr');
-    for (const v of [w.startedAt.slice(0, 16).replace('T', ' '), w.username, { down: 'se remplit', ready: 'prêt', raised: 'remonté' }[w.state] ?? w.state, `×${w.qty}`]) mbCell(tr, v);
+    for (const v of [w.startedAt.slice(0, 16).replace('T', ' '), `${w.username}${w.scope === 'sandbox' ? ' 🧪' : ''}`, { down: 'se remplit', ready: 'prêt', raised: 'remonté' }[w.state] ?? w.state, `×${w.qty}`]) mbCell(tr, v);
     wells.appendChild(tr);
   }
 }

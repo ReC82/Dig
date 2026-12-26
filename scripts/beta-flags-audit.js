@@ -34,8 +34,6 @@ const EXCEPTIONS = {
   'preview:vip_pass': 'Monétisation (#130) : architecture seulement, 8 décisions du propriétaire en attente.',
   'preview:rage_potions': 'Potions de Rage (#166) : le GO du 26/12 ouvre la Rage naturelle seulement ; potions en recette privée tant que leur obtention ou leur '
     + 'fabrication n\'est pas validée par le propriétaire (décision issue166-natural-rage-public-2026-12-26).',
-  'preview:crops': 'Cultures et puits du village (#171, #172) : les tickets du 25/12 demandent une recette isolée et interdisent l\'ouverture publique avant validation de la '
-    + 'boucle graines-eau-cultures par le propriétaire (décision issue171-crops-owner-recette-2026-12-26).',
   'preview:smelting': 'Fonte de la Forge (#181) : le ticket du 25/12 demande des tests privés avec stocks contrôlés et interdit l\'activation publique avant '
     + 'présentation et validation du barème par le propriétaire (décision issue181-smelting-owner-recette-2026-12-26).',
   'preview:chest_keys': 'Atelier d\'artisanat et clés de coffre (#182) : le ticket du 25/12 demande une recette isolée et interdit l\'activation publique avant '
