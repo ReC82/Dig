@@ -108,6 +108,9 @@ composants existants de Saison (U6). U13 et U14 sans objet : aucun nouvel élém
 
 Relire la mesure quand Adrien aura rejoué, avant toute hausse future du seuil (ta consigne 2a).
 
+**Nettoyage (#138)** : dossier de session `/tmp/dig-session-118-*` (524 Ko), copie de la base et dossiers de travail `release-691a012` et
+`ticket-118` supprimés ; branche conservée ; aucun échec.
+
 ---
 
 ## Session du 26/12/2026 — double-check S52 avant clôture (demande du propriétaire du 26/12)
