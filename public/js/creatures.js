@@ -553,6 +553,7 @@ const DigCreatures = (() => {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
+    const mb = typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(data.badge, _lang()) : null; if (mb) box.appendChild(mb);   // #139
     // #168 : les messages d'un incubateur du village (caresse, charbon…) restent dans cet incubateur
     if (flash && !flash.inc) box.appendChild(el('p', `mon-msg${flash.ok ? '' : ' is-error'}`, flash.text));
     const stLive = !!(data.starter && data.starter.live && !data.starter.found);
@@ -993,6 +994,7 @@ const DigCreatures = (() => {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
+    const mb = typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(data.badge, _lang()) : null; if (mb) box.appendChild(mb);   // #139
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
     const cave = _caveTile(); if (cave) box.appendChild(cave);
     const b = data.bestiary;

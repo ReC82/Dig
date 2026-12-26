@@ -50,7 +50,7 @@
 .cr-stats dt { opacity: 0.75; }
 .cr-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
 .cr-skills { margin: 4px 0; padding-left: 1.1em; font-size: 0.85rem; }
-@media (min-width: 720px) { .cr-pane { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; } .cr-pane > .mon-note, .cr-pane > .previews-badge, .cr-pane > .mon-msg { grid-column: 1 / -1; } }
+@media (min-width: 720px) { .cr-pane { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; } .cr-pane > .mon-note, .cr-pane > .previews-badge, .cr-pane > .mode-badge, .cr-pane > .mon-msg { grid-column: 1 / -1; } }
 .cr-pane .mon-msg.is-error { color: #ff8a8a; }
 
 /* Visuels validés (atelier d'icônes, #135 17/12) : l'image remplace l'œuf CSS / le pictogramme */

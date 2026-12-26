@@ -2977,6 +2977,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
       variantNames: variantNames[`${c.speciesId}:${c.variant}`] ?? { fr: c.variant },
       // #158 — exploration (null tant qu'elle ne concerne pas cette créature : recette fermée, ou créature publique)
       exploration: _exploreState(c, userId, nowMs) })),
+    badge: previews.playerMode(KEY, userId),   // #139 : pastille BÊTA / TEST
     caves: (() => { try { return require('./wildCave').summary(userId); } catch (_) { return null; } })(),   // #184 : null = grottes fermées pour ce compte
     exploreItems: crs.length ? _exploreItems({ natural: crs.some(c => c.test) }) : null,
     history,

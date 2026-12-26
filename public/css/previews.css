@@ -4,3 +4,16 @@
 .previews-feature h4 { margin: 8px 0 4px; font-size: 0.85rem; color: var(--muted); }
 .previews-badge { margin: 4px 0; padding: 6px 8px; border-radius: 8px; font-size: 0.8rem; background: rgba(34, 211, 238, 0.1); border: 1px dashed rgba(34, 211, 238, 0.5); }
 .previews-badge.previews-live { background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.5); }
+
+/* #139 — pastille BÊTA (avertissement au toucher) / TEST (avertissement toujours visible) : js/modeBadge.js */
+.mode-badge { margin: 0; }
+.mode-badge.is-beta { margin: -8px 0; }
+.mode-badge { font-size: 0.8rem; line-height: 1.35; color: var(--text); }
+.mode-badge summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; list-style: none; }
+.mode-badge summary::-webkit-details-marker { display: none; }
+.mode-badge summary:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; border-radius: 8px; }
+.mode-badge-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; border: 1px solid #ffcf7a; color: #ffcf7a; background: rgba(255, 207, 122, 0.12); }
+.mode-badge-i { color: #ffcf7a; font-size: 0.85rem; }
+.mode-badge.is-beta .mode-badge-note { display: block; padding-bottom: 6px; }
+.mode-badge.is-test { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(34, 211, 238, 0.1); border: 1px dashed rgba(34, 211, 238, 0.6); }
+.mode-badge.is-test .mode-badge-tag { border-color: #67e8f9; color: #67e8f9; background: rgba(34, 211, 238, 0.14); }

@@ -119,7 +119,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - 🎨 Atelier d'icônes (`#icons`)
 - **⚙ Configuration & tests**
   - ⚙ Configuration (`#config`)
-  - 🧪 Avant-premières (`#previews`) — #131 : avant-premières privées par compte (OFF / privé / pilote / public avec GO + note), comptes par ID stable, bac à sable isolé par compte, injection de ressources fictives, reset du seul bac à sable (retaper la clé), journal en ajout seul ; PvP affiché en lecture seule
+  - 🧪 Avant-premières (`#previews`) — #131 : avant-premières privées par compte (OFF / privé / pilote / TEST GRATUIT ouvert à tous, seulement si la fonctionnalité déclare son isolation (#139) / BÊTA RÉELLE avec GO + note), comptes par ID stable, bac à sable isolé par compte, injection de ressources fictives, reset du seul bac à sable (retaper la clé), journal en ajout seul ; PvP affiché en lecture seule
   - 📢 Publicité (`#ads`)
 
 ## Ajouter une rubrique ou une action
