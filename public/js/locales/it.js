@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1642/1642 textes. Absents → français. */
+/* Italian (preview) : 1641/1641 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -73,7 +73,7 @@ I18n.registerLocale("it", {
   "title": "Account",
   "verify_fail": "Link di conferma non valido o scaduto.",
   "verify_ok": "Indirizzo e-mail confermato!",
-  "verify_reminder": "Proteggi il tuo account: conferma il tuo indirizzo e-mail in Impostazioni → Account.",
+  "verify_reminder": "Proteggi il tuo account: conferma il tuo indirizzo e-mail in Profilo → Impostazioni.",
   "verify_sent": "E-mail inviata: clicca sul link che contiene.",
   "verify_why": "Conferma il tuo indirizzo: è quello che ti permette di recuperare il tuo account (collezioni, frammenti, bonus) se dimentichi la password.",
   "x_badge_hint": "Stato social: account X verificato da X (non è un traguardo del gioco).",
@@ -257,7 +257,6 @@ I18n.registerLocale("it", {
  "beta": {
   "banner": "🧪 BETA — gioco in sviluppo",
   "banner_close": "Nascondi il banner",
-  "banner_report": "🐞 Segnala un bug",
   "cancel": "Chiudi",
   "confirm_close": "Chiudere senza inviare? Quello che hai scritto andrà perso.",
   "copied": "Copiato: incollalo in #bugs.",
@@ -824,7 +823,7 @@ I18n.registerLocale("it", {
    },
    "festive": {
     "more1": "I blocchi festivi compaiono solo rompendo blocchi a mano, al massimo {daily} al giorno e {period} per tutto il mese. L'Auto-Dig si ferma davanti a loro: tocca a te romperli.",
-    "more2": "La neve si disattiva in Impostazioni → Visualizzazione. Tutto finisce alla fine di dicembre, a mezzanotte (ora di Bruxelles); i frammenti guadagnati restano tuoi.",
+    "more2": "La neve si disattiva in Profilo → Impostazioni → Visualizzazione. Tutto finisce alla fine di dicembre, a mezzanotte (ora di Bruxelles); i frammenti guadagnati restano tuoi.",
     "short": "A dicembre nevica nella miniera e a volte, scavando, compaiono rari blocchi festivi: pupazzo di neve, palla di neve, pacco regalo, pan di zenzero, berretto di Babbo Natale e tappo di Capodanno. Rompine uno da solo: ti dà un frammento garantito, oltre alle sue monete.",
     "title": "Dicembre in festa"
    },
@@ -1380,7 +1379,7 @@ I18n.registerLocale("it", {
   "rewards_title": "Badge e stagione",
   "row_linked": "Account collegati",
   "row_privacy_state": "Cosa vedono gli altri di te",
-  "row_settings": "Impostazioni dell’account",
+  "row_settings_state": "Account, password, lingua, suoni",
   "season_title": "Stagione",
   "stat_active_days": "Giorni attivi",
   "stat_blocks": "Blocchi distrutti",

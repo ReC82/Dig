@@ -107,7 +107,7 @@ const PARAMS = { durationMs: 2 * H, fuelPerHour: 1, reserveMax: 48, careMs: 24 *
   const f1 = await page.evaluate(() => [GameState.relicFragments, Object.values(GameState.relics).filter(l => l > 0).length]);
   check('déblocage d\'une relique depuis Amélios', f1[0] < f0[0] && f1[1] === 1, JSON.stringify([f0, f1]));
   await open('#upg-help-relics'); check('aide des reliques', await page.locator('#help-tip:visible').count() === 1);
-  await back(); await open('#btn-settings'); await back();
+  await back(); await open('#btn-account'); await open('#prof-row-settings'); await back(); await back();
   check('Paramètres → Retour : onglet Reliques gardé', await view() === 'upgrades' && await page.locator('#relics-grid .relic-card').count() > 0);
   await back(); check('Retour : Reliques → Améliorations', await page.getAttribute('#upg-tab-upgrades', 'aria-selected') === 'true' && await view() === 'upgrades' && await page.locator('#relics-grid .relic-card').count() === 0);
   await back(); check('Retour : Amélios → Dig', await view() === 'dig');

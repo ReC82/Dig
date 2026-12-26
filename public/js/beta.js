@@ -128,12 +128,7 @@ const DigBeta = (() => {
     label.className = 'beta-banner-label';
     label.textContent = t('beta.banner');
     bar.appendChild(label);
-    if (_config.reports) {
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'beta-banner-btn'; btn.textContent = t('beta.banner_report');
-      btn.addEventListener('click', openReport);
-      bar.appendChild(btn);
-    }
+    // #194 : plus de bouton de signalement dans le bandeau ; le formulaire reste dans Paramètres → Bêta
     const close = document.createElement('button');
     close.type = 'button'; close.className = 'beta-banner-close'; close.textContent = '×';
     close.setAttribute('aria-label', t('beta.banner_close')); close.title = t('beta.banner_close');

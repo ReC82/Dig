@@ -113,17 +113,21 @@ async function player(browser, db, name, opts) {
 
   // ② Collection : fiche, bestiaire, Boutique par-dessus
   await page.evaluate(() => { _setCollectionTab('creatures'); }); await pause(1200);
-  await open('.cr-seg-btn:nth-child(2)'); await open('.cr-btile');
-  check('fiche du bestiaire : un niveau de plus', await pos() === 2 && await page.locator('.cr-bsheet').count() === 1);
-  await back(); check('Retour : fiche → bestiaire', await page.locator('.cr-bgrid').count() === 1 && await view() === 'collection');
+  await open('.cr-seg-btn:nth-child(2)'); 
+  if (await page.locator('.cr-btile').count()) {
+    await open('.cr-btile');
+    check('fiche du bestiaire : un niveau de plus', await pos() === 2 && await page.locator('.cr-bsheet').count() === 1);
+    await back(); check('Retour : fiche → bestiaire', await page.locator('.cr-bgrid').count() === 1 && await view() === 'collection');
+  } else results.push('INFO bestiaire vide sur cette base (aucune espèce publiée) : fiche non testée');
   await open('#btn-shop'); check('Boutique par-dessus Collection', await view() === 'shop' && await pos() === 2);
   await back(); check('Retour : Boutique → Collection, même onglet', await view() === 'collection' && await page.getAttribute('#coll-tab-creatures', 'aria-selected') === 'true');
   await open('#coll-tab-week');
   await open('#collection-grid .help-tip-btn');
   check('bulle « ? » : un niveau', await pos() === 2);
   await back(); check('Retour : bulle fermée, Collection affichée', !await page.locator('#help-tip:visible').count() && await view() === 'collection');
-  await page.locator('#collection-grid button:not(.help-tip-btn):not(.rar-chip)').first().click(); await pause(500);
-  if (await page.locator('#find-modal:visible').count()) {
+  const finds = page.locator('#collection-grid button:not(.help-tip-btn):not(.rar-chip)');
+  if (!await finds.count()) results.push('INFO aucune collection de la semaine sur cette base : fiche d\'objet non testée');
+  else if (await finds.first().click(), await pause(500), await page.locator('#find-modal:visible').count()) {
     check('fiche d\'objet : un niveau', await pos() === 2);
     await back(); check('Retour : fiche fermée, Collection affichée', !await page.locator('#find-modal:visible').count() && await view() === 'collection' && await pos() === 1);
   } else check('fiche d\'objet ouverte', false, await dbg() + await page.evaluate(() => document.getElementById('collection-grid').innerHTML.slice(0, 900)));
@@ -182,8 +186,9 @@ async function player(browser, db, name, opts) {
 
   // ⑧ PC : retour / suivant du navigateur, clavier
   const Q = await player(browser, db, 'retour196pc', { viewport: { width: 1280, height: 900 } });
-  await Q.open('.nav-btn[data-view="upgrades"]'); await Q.open('#btn-settings');
-  check('PC : Améliorations → Paramètres', await Q.pos() === 2);
+  await Q.open('.nav-btn[data-view="upgrades"]'); await Q.open('#btn-account'); await Q.open('#prof-row-settings');
+  check('PC : Améliorations → Profil → Paramètres', await Q.pos() === 3);
+  await Q.back(); check('PC : Retour → Profil (#194)', await Q.view() === 'profile');
   await Q.back(); check('PC : Retour → Améliorations', await Q.view() === 'upgrades');
   await Q.back(); check('PC : Retour → Dig', await Q.view() === 'dig');
   await Q.page.goForward({ timeout: 3000 }).catch(() => null); await pause(500);
