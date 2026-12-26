@@ -4185,6 +4185,13 @@
       <details class="mb-fold adm-help"><summary>ⓘ Ordre des visuels</summary><div class="adm-help-body"><p class="muted" style="font-size:0.8rem">Aucune génération automatique : chaque image est lancée par toi dans l'🎨 Atelier d'icônes (aperçu, « Refaire », validation manuelle, coût affiché, plafond de dépense de ⚙ Config → Budget IA). Ordre : la <strong>créature</strong>, puis l'<strong>œuf</strong> (l'image validée de la créature sert de référence visuelle). « Appliquer » met l'image dans le brouillon de la fiche ; rien n'est visible en jeu avant « Publier la fiche ».</p></div></details>
       <p id="cre-studio" class="muted" style="font-size:0.85rem"></p>
       <div id="cre-visuals" style="display:flex;gap:16px;flex-wrap:wrap"></div>
+      <!-- #185 : Diglings animés (prototype) — off = retour immédiat aux images fixes -->
+      <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
+        <label>🎞️ Animations des Diglings<br><select id="cre-anim-mode"><option value="off">désactivées (images fixes)</option><option value="test">prototype : Digling de recette</option><option value="public">tous les joueurs (GO + note)</option></select></label>
+        <label>Confirmation (GO)<br><input type="text" id="cre-anim-go" style="width:5em" autocomplete="off"></label>
+        <label>Note<br><input type="text" id="cre-anim-note" style="width:14em" autocomplete="off"></label>
+        <button type="button" class="btn" id="cre-anim-save">Enregistrer les animations</button>
+      </div>
       <p id="cre-pub-state" class="contest-banner"></p>
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
         <label><input type="checkbox" id="cre-pub-prov"> Visuels provisoires validés (publier sans image IA)</label>

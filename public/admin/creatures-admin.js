@@ -137,6 +137,7 @@ function renderCreaturesAdmin(d) {
   _creSpMeta(d, sel.value);
   _creStarter(d);
   _creOwnerTest(d);
+  _creEl('cre-anim-mode').value = d.settings.anim.mode; _creEl('cre-anim-go').value = ''; _creEl('cre-anim-note').value = '';   // #185
   _creExplore(d);
   _creHoliday(d);
   if (typeof admZoneClean === 'function') admZoneClean(_creEl('cre-card'));
@@ -320,6 +321,10 @@ function _creExplore(d) {
   }
   if (!x.recent.length) { const tr = document.createElement('tr'); mbCell(tr, 'Aucune exploration.').colSpan = 5; log.appendChild(tr); }
 }
+/** #185 — animations : off / recette / tous (GO + note). */
+function creaturesAdminAnimSave() {
+  return _creSend('PUT', '/api/admin/creatures/settings', { anim: { mode: _creEl('cre-anim-mode').value }, go: _creEl('cre-anim-go').value.trim(), note: _creEl('cre-anim-note').value }, 'Animations enregistrées.');
+}
 function creaturesAdminExploreSave() {
   const n = id => Number(_creEl(id).value);
   return _creSend('PUT', '/api/admin/creatures/explore', { test: { enabled: _creEl('cre-x-on').checked, durationMinutes: n('cre-x-dur'), staminaCost: n('cre-x-cost'),
@@ -451,6 +456,7 @@ if (_creEl('cre-card')) {
   _creEl('cre-ot-save').addEventListener('click', creaturesAdminOwnerSave);
   _creEl('cre-ref-save').addEventListener('click', creaturesAdminReferralSave);
   _creEl('cre-x-save').addEventListener('click', creaturesAdminExploreSave);
+  _creEl('cre-anim-save').addEventListener('click', creaturesAdminAnimSave);
   _creEl('cre-x-save-zones').addEventListener('click', creaturesAdminExploreZones);
   _creEl('cre-x-reset').addEventListener('click', creaturesAdminExploreReset);
   _creEl('cre-hol-save')?.addEventListener('click', creaturesAdminHolidaySave);   // #168

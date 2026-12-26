@@ -38,6 +38,8 @@ const EXCEPTIONS = {
     + 'décision issue157-public-incubation-2026-12-24) ; un OFF du panel (urgence) est respecté et jamais rejoué. Exploration, combats et '
     + 'reproduction publics restent fermés (#158, décisions séparées).',
   'creatures:drop': 'Drop réel des œufs (#135/#153) : ouvert le 19/12 (GO du propriétaire #153) ; un OFF du panel est respecté et jamais rejoué.',
+  'creatures:anim': 'Diglings animés (#185) : prototype sur le Digling de recette seulement ; le ticket réserve l\'extension aux autres à la décision '
+    + 'qualité du propriétaire (panel : GO + note).',
 };
 
 function parseArgs(argv) {
@@ -134,6 +136,9 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
     // #163 — premier œuf : tous les inscrits quand il est actif (aucune liste de comptes)
     const st = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).starter ?? {};
     rows.push(_row('creatures:starter', 'Premier œuf (#163)', st.enabled ? 'public' : 'off', [], `premier œuf ${st.enabled ? 'ON' : 'OFF'}, tous les inscrits`));
+    // #185 — Diglings animés : prototype du propriétaire (défaut « test » tant que rien n'est enregistré)
+    const an = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).anim?.mode ?? 'test';
+    rows.push(_row('creatures:anim', 'Diglings animés (#185)', an === 'test' ? 'restreint' : an, [], `mode ${an}`));
     // #168 — œuf de Noël : tous les inscrits actifs pendant la fenêtre (aucune liste de comptes)
     const ho = _json(conn.prepare('SELECT data FROM creature_settings WHERE id = 1').get()?.data, {}).holiday ?? {};
     rows.push(_row('creatures:holiday', 'Œuf de Noël Niviko (#168)', ho.enabled ? 'public' : 'off', [], `cadeau ${ho.enabled ? 'ON' : 'OFF'}, ${ho.startsAt || '?'} → ${ho.endsAt || '?'}, tous les inscrits`));

@@ -29,6 +29,7 @@
 
 const crypto   = require('crypto');
 const db       = require('./db');
+const diglingAnim = require('./diglingAnim');   // #185
 const previews = require('./previews');
 const monuments = require('./monuments');
 
@@ -115,6 +116,8 @@ const DEFAULT_SETTINGS = {
   // UTC ; défaut = 25/12/2026 00:00 → 01/01/2027 00:00 Europe/Brussels, UTC+1 en hiver). `enabled` = interrupteur d'urgence du
   // panel : OFF n'attribue plus rien et ne retire JAMAIS un œuf déjà donné. Activé une fois par la décision #168.
   holiday: { enabled: false, editionId: 'noel_2026', key: 'holiday2026', startsAt: '2026-12-24T23:00:00.000Z', endsAt: '2026-12-31T23:00:00.000Z' },
+  // #185 — Diglings animés : 'test' = Digling de recette du propriétaire seulement (prototype), 'public' = décision qualité, 'off' = images fixes
+  anim: { mode: 'test' },
 };
 const AUDIENCES = ['registered', 'preview'];
 
@@ -1252,6 +1255,7 @@ function settings() {
     compat: { ...DEFAULT_SETTINGS.compat, ...(d.compat && typeof d.compat === 'object' ? d.compat : {}) },
     naming: _naming(d.naming),
     holiday: { ...DEFAULT_SETTINGS.holiday, ...(d.holiday && typeof d.holiday === 'object' ? d.holiday : {}) },
+    anim: { mode: diglingAnim.MODES.includes(d.anim?.mode) ? d.anim.mode : DEFAULT_SETTINGS.anim.mode },
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
 }
@@ -1263,7 +1267,7 @@ function settings() {
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
   const next = { drop: { ...before.drop }, incubation: { ...before.incubation }, building: { ...before.building }, test: { ...before.test }, referral: { ...before.referral },
-    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday } };
+    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday }, anim: { ...before.anim } };
   const num = (obj, k, src, min, max, { int = true } = {}) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -1422,6 +1426,15 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     }
   }
   const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (input.anim !== undefined) {   // #185 : ouverture à tous = décision du propriétaire après le prototype
+    const mode = input.anim?.mode;
+    if (!diglingAnim.MODES.includes(mode)) throw new CreatureError(400, 'Animations : off, test ou public.', 'bad_setting');
+    if (mode === 'public' && before.anim.mode !== 'public') {
+      if (input.go !== 'GO') throw new CreatureError(400, 'Animations pour tous : tape « GO » (décision du propriétaire après le prototype).', 'go_required');
+      if (note.length < 3) throw new CreatureError(400, 'Animations pour tous : note obligatoire (référence de la décision).', 'note_required');
+    }
+    next.anim.mode = mode;
+  }
   if (next.drop.enabled && !before.drop.enabled) {
     if (input.go !== 'GO') throw new CreatureError(400, 'Drop réel : tape « GO » (décision écrite du propriétaire sur plafond et probabilité).', 'go_required');
     if (note.length < 3) throw new CreatureError(400, 'Drop réel : note obligatoire (référence de la décision du propriétaire).', 'note_required');
@@ -1434,7 +1447,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.drop.epoch = (Number(before.drop.epoch) || 0) + 1;   // nouvelle activation : curseurs repartent de zéro (aucun rétro-drop)
   }
   const changes = {};
-  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday']) for (const k of Object.keys(next[g])) {
+  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday', 'anim']) for (const k of Object.keys(next[g])) {
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (Object.keys(changes).length) {
@@ -2754,7 +2767,7 @@ function bestiary(userId) {
     const base = { key: discovered ? sp.id : `x${_silKey(sp.id).slice(0, 10)}`, discovered, rarity: pub.rarity, color: pub.color,
       type: t ? { id: t.id, icon: t.icon, color: t.color, names: t.names } : null, sources, eggsHeld: eggsHeld.get(sp.id) ?? 0 };
     if (discovered) {
-      list.push({ ...base, id: sp.id, names: pub.names, descriptions: pub.descriptions, icon: pub.icon, image: pub.image, eggImage: pub.eggImage,
+      list.push({ ...base, id: sp.id, names: pub.names, descriptions: pub.descriptions, icon: pub.icon, image: pub.image, eggImage: pub.eggImage, anim: diglingAnim.forCreature(pub, { mode: st.anim.mode }),
         mine: mineC.filter(c => c.speciesId === sp.id).map(c => ({ uuid: c.uuid, publicId: c.publicId, sex: c.sex, variant: c.variant, level: c.level })) });
     } else {
       list.push({ ...base, silhouette: pub.image ? `/media/creatures/silhouette/${_silKey(pub.image)}.webp` : null });
@@ -2810,6 +2823,8 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   const ed = id => { if (!eds.has(id)) { const e = _edition(id); const t = e && poolIds.has(e.id) ? typeOf.get(spMap.get(e.speciesId)?.typeId) ?? null : null;
     eds.set(id, e ? { id: e.id, names: e.names, cap: _openEdition(e.id) ? null : e.cap, ...(t ? { fossil: true, type: t } : {}) } : { id, names: {}, cap: null }); } return eds.get(id); };
   const spView = (id, sc = scope) => _speciesPublic(spMap.get(id), sc) ?? { id, names: {}, rarity: null, icon: '❔' };
+  const animMode = settings().anim.mode;   // #185
+  const animated = (sp, test) => ({ ...sp, anim: diglingAnim.forCreature(sp, { mode: animMode, test: !!test }) });
   const crs = conn().prepare(`SELECT uuid, scope FROM creatures WHERE owner_id = ? AND (scope = ? OR scope = 'real') AND retired_at IS NULL ORDER BY hatched_at DESC, serial`).all(userId, scope)
     .map(r => ({ ..._creature(r.uuid), scope: r.scope }));
   const skillNames = {}, variantNames = {};
@@ -2873,7 +2888,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
       eggClass: eggClass(e), fits: e.status === 'stored' ? _fitIds(e) : [],   // #168 : œuf d'événement → incubateur événementiel
       // #157 — règles NORMALES de CET œuf (espèce ; recette = réglages de test), pour l'aide ⓘ et la durée affichée
       rules: _rulesView(_params(e.scope, s, e)) })),
-    creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: spView(c.speciesId, c.scope),
+    creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: animated(spView(c.speciesId, c.scope), c.test),
       skills: { active: c.skills.active.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })),
         passive: c.skills.passive.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })) },
       variantNames: variantNames[`${c.speciesId}:${c.variant}`] ?? { fr: c.variant },

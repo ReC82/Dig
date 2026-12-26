@@ -1,0 +1,95 @@
+{
+ "ticket": 185,
+ "calls": [
+  {
+   "at": "2026-12-26T00:59:16.629Z",
+   "target": "creature:opalisse/anim/blink",
+   "file": "blink-20261226T005916.webp",
+   "reference": "creature-80a45d778758774b.webp",
+   "prompt": "This is a strict edit of the provided image, for a sprite animation frame: the result must overlay the original exactly. Same creature, same position, same size, same framing, same camera angle, same head, same face shape, same body outline, same scales or fur, same tail, same colours, same lighting and same rendering style. True transparent alpha background, no floor, no shadow, no text, nothing added. The ONLY change: both eyes are gently closed in a calm blink, with soft curved eyelids in the same colour as the face and a thin darker eyelash line where the lids meet. Everything else is unchanged.",
+   "model": "gpt-image-2.5-sunburst",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent",
+    "reference": "creature-80a45d778758774b.webp"
+   },
+   "usage": {
+    "input_tokens": 1169,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 145
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2925
+   },
+   "cost_usd": 0.0812,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29299
+  },
+  {
+   "at": "2026-12-26T00:59:55.772Z",
+   "target": "creature:opalisse/anim/walk-a",
+   "file": "walk-a-20261226T005955.webp",
+   "reference": "creature-80a45d778758774b.webp",
+   "prompt": "This is a strict edit of the provided image, for a sprite animation frame: the result must overlay the original exactly. Same creature, same position, same size, same framing, same camera angle, same head, same face shape, same body outline, same scales or fur, same tail, same colours, same lighting and same rendering style. True transparent alpha background, no floor, no shadow, no text, nothing added. The ONLY change is the legs, in the first contact pose of a slow four-legged walk seen from the side: the near front leg reaches forward (towards the head side) and the near back leg pushes backward (towards the tail side); the far front leg is back and the far back leg is forward. Feet stay on the same ground line. Body, head and tail are unchanged.",
+   "model": "gpt-image-2.5-sunburst",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent",
+    "reference": "creature-80a45d778758774b.webp"
+   },
+   "usage": {
+    "input_tokens": 1206,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 182
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2962
+   },
+   "cost_usd": 0.0814,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 25997
+  },
+  {
+   "at": "2026-12-26T01:00:30.991Z",
+   "target": "creature:opalisse/anim/walk-b",
+   "file": "walk-b-20261226T010030.webp",
+   "reference": "creature-80a45d778758774b.webp",
+   "prompt": "This is a strict edit of the provided image, for a sprite animation frame: the result must overlay the original exactly. Same creature, same position, same size, same framing, same camera angle, same head, same face shape, same body outline, same scales or fur, same tail, same colours, same lighting and same rendering style. True transparent alpha background, no floor, no shadow, no text, nothing added. The ONLY change is the legs, in the opposite contact pose of a slow four-legged walk seen from the side: the near front leg is moved backward (under the belly) and the near back leg is moved forward (under the belly), so the two near legs come close together; the far front leg reaches forward and the far back leg pushes backward. Feet stay on the same ground line. Body, head and tail are unchanged.",
+   "model": "gpt-image-2.5-sunburst",
+   "params": {
+    "size": "1024x1024",
+    "quality": "high",
+    "background": "transparent",
+    "reference": "creature-80a45d778758774b.webp"
+   },
+   "usage": {
+    "input_tokens": 1213,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 189
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2969
+   },
+   "cost_usd": 0.0814,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 27076
+  }
+ ]
+}

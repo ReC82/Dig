@@ -309,3 +309,17 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 .cr-fossil-chip.is-owned { background: rgba(120, 200, 110, 0.22); border-color: rgba(140, 220, 120, 0.7); }
 .cr-fossil-chip.is-sold_out { opacity: 0.5; text-decoration: line-through; }
 .cr-fossil-help > summary { min-height: 28px; color: #ffcf7a; }
+
+/* ── Diglings animés (#185, prototype) : planche par-dessus l'illustration fixe, qui reste le repli ─────────── */
+.dga { position: relative; display: block; width: 100%; height: 100%; }
+.dga.is-on > img { visibility: hidden; }
+.dga-view { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.dga.is-flip > .dga-view { transform: scaleX(-1); }
+.dga-body { position: absolute; inset: 0; transform-origin: 50% 82%; }
+.dga-strip { position: absolute; left: 0; top: 0; height: 100%; background: left top / 100% 100% no-repeat; }
+.dga-demo summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: 0.88rem; }
+.dga-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.dga-tile { margin: 0; text-align: center; font-size: 0.78rem; }
+.dga-stage { display: block; position: relative; overflow: hidden; aspect-ratio: 1; max-width: 180px; margin: 0 auto 2px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
+.dga-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.dga-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.88rem; }

@@ -1,0 +1,14 @@
+{
+ "species": "opalisse",
+ "facing": "left",
+ "_unites": "zones et décalages en 512e de l'image ; line = tout ce qui est SOUS la ligne vient de la pose ; dy = pose posée au sol",
+ "poses": {
+  "blink": { "file": "blink-20261226T005916.webp", "ellipses": [[84, 268, 17, 29], [158, 283, 27, 26]], "feather": 5 },
+  "walk-a": { "file": "walk-a-20261226T005955.webp", "line": [[0, 322], [112, 322], [190, 318], [215, 300], [260, 305], [300, 330], [365, 335], [400, 362], [512, 362]], "feather": 7, "dy": 16 },
+  "walk-b": { "file": "walk-b-20261226T010030.webp", "line": [[0, 322], [112, 322], [190, 318], [215, 300], [260, 305], [300, 330], [365, 335], [400, 362], [512, 362]], "feather": 7, "dy": 8 }
+ },
+ "clips": {
+  "idle": { "frames": ["base", "blink"], "sequence": [[0, 2600], [1, 140], [0, 3400], [1, 120], [0, 160], [1, 120]], "breath": { "scale": 0.02, "ms": 3600 } },
+  "walk": { "frames": ["base", "walk-a", "walk-b"], "sequence": [[1, 190], [0, 170], [2, 190], [0, 170]] }
+ }
+}
