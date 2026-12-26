@@ -74,6 +74,9 @@ dans l'inventaire. Rien à tester pour toi d'ici là.
 **Recette UX** : action visible, règles repliées, aucun débordement, visuels IA (U13), apparition animée unique (U14). Non tenu : à
 320 px, chaque lieu occupe quatre lignes de pastilles ; à revoir avec #188 quand les lieux se multiplieront.
 
+**SHA `develop`** : `3954558`, GitHub Actions **success** (https://github.com/ReC82/Dig/actions/runs/51958885570).
+**Nettoyage** : dossier de session (12,5 Mo) et worktree du ticket (242,8 Mo) supprimés, branche conservée.
+
 **Décisions demandées** : aucune. Les régimes sont validés et l'ouverture est autorisée.
 **Reste à réaliser** : l'ouverture conjointe, dans #171.
 
