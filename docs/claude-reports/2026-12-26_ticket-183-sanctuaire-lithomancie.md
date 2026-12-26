@@ -3,6 +3,66 @@
 - Ticket : #183 « [P2][Village] Sanctuaire de lithomancie — incantations et pierres d'affinité pour la forge » — https://github.com/ReC82/Dig/issues/183
 - Session DIGORCH du 26/12/2026.
 
+## Mise à jour du 26/12/2026 (soir) — les 17 pierres ont leur illustration définitive
+
+**Statut : EN LIGNE — BÊTA RÉELLE (tous)**, déployé `6277743` le 26/12/2026 à 18:39 (Bruxelles). Classement : **Après lancement**.
+Cette section remplace les états, décisions et restes à faire décrits plus bas, qui datent de la recette privée du matin.
+
+### Résultat
+
+- **Les 5 images provisoires sont remplacées** : améthyste, émeraude, diamant, fer météorique et cristal ancien. Même monture que les 12 autres.
+- **Tout le monde verra les nouvelles images** : le navigateur garde ces fichiers un an, donc leur adresse change maintenant avec la version des visuels.
+  Sans cela, l'ancienne image serait restée chez les joueurs qui l'avaient déjà vue.
+- L'outil qui fabriquait les versions teintées est retiré, il ne sert plus.
+- **L'ouverture publique n'a pas été refaite** : le Sanctuaire, la Forge en pierres d'affinité et ses 5 niveaux ont été ouverts ensemble par #180
+  (`bbb9364`, 26/12 à 13:55). Contrôlé en production : `lithomancy` en `public`, niveaux de Forge sur `on`, niveaux 1 à 5 de la branche Pierre à
+  1, 2, 3, 4 et 5 pierres d'affinité.
+- Recettes, durées, coûts, stocks et drapeaux : inchangés.
+
+Fichiers : `public/assets/village/v1/affinity-*` (5 pierres, 2 tailles), `art/village/v1/source/` (5 originaux), `server/lithomancy.js`,
+`public/js/villageAssets.js`, `tools/village/process-assets.js`, `docs/DA-RATTRAPAGE-167.md`.
+
+### Test à faire (1 min)
+
+1. Ctrl+F5 → 🏡 Mon village → Sanctuaire de lithomancie (à construire si ce n'est pas fait : 15 000 🪙, 40 pierre, 20 grès, 10 charbon).
+2. Regarder la grille des pierres, en dépliant « À débloquer » si besoin. Attendu : améthyste violette en cristaux, émeraude verte taillée en
+   rectangle, diamant bleu très pâle, fer météorique gris strié, cristal ancien turquoise et rose en spirale.
+
+### Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 288/288 fichiers, **2210/2210 verts** en 14 min 49 s (arbre `fd4ebac01e45`). Preuve réutilisée pour develop et la release, au contenu identique.
+- **GitHub Actions** : branche `1c75dc1` success, suite complète (https://github.com/ReC82/Dig/actions/runs/51981859434) ; develop `6277743` success (https://github.com/ReC82/Dig/actions/runs/51983652573) ; main `6277743` success (https://github.com/ReC82/Dig/actions/runs/51983937703), ces deux derniers avec la preuve de la branche
+- **Version servie** : `1.0.0+6277743` sur les deux domaines.
+- **Navigateur** (serveur de test) : parcours Sanctuaire → Forge 35/35 ; les 17 images chargées avec la nouvelle adresse, aucune image cassée ni débordement
+  à 320, 390 et sur PC.
+- Test ajouté dans `test/lithomancy-183.test.js` : chaque pierre a son illustration d'origine et une adresse liée à la version.
+- **Non testé** sur un vrai téléphone.
+
+### Déploiement
+
+- `6625e46` → `6277743` par `scripts/deploy.sh`. Sauvegarde vérifiée : `dig-20261226-183918-pre-deploy-6277743.sqlite`.
+- Copie de la base de production : démarrage sain, données des joueurs identiques. Aucune migration, aucune donnée de joueur modifiée.
+- **Retour arrière** : `git -C /home/ubuntu/Dig reset --keep 6625e46` puis `sudo systemctl restart dig`. Rien à fermer avant : seules des images changent.
+- **Drapeaux** : aucun changement. **Changelog joueur** : aucune entrée, car les pierres sont déjà annoncées. **Bientôt** : annonce déjà archivée par #180.
+
+### API IA
+
+5 appels, 5 images retenues au premier essai, `gpt-image-2.5-sunburst`, **≈ 0,41 USD** (estimation). Total du lot #183 : ≈ 1,60 USD. Aucun appel texte.
+Les crédits rechargés par le propriétaire fonctionnent.
+
+### Recette UX
+
+Captures 320 / 390 / PC relues. U13 est tenu : plus aucune image provisoire au Sanctuaire. U14 : animation d'incantation inchangée. Reste imparfait : le titre
+« Sanctuaire de lithomancie » est tronqué dans la barre du haut à 320 et 390 px.
+
+### Décisions et reste à faire
+
+**Aucune décision nécessaire.** Il ne reste rien à réaliser dans ce ticket, hors ton contrôle visuel.
+
+---
+
+# Historique — recette privée du 26/12/2026 au matin
+
 ## 1. État réel
 
 **Déployé en production `aef3f5d` le 26/12/2026 à 09:21** (Bruxelles), **en recette privée pour le compte `lody` seul**, avec des matériaux et des pierres
