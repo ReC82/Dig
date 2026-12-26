@@ -41,7 +41,7 @@ test.before(() => {
     const r = creatures.applyOwnerDecisions([d]);
     assert.ok(r.length === 1 && !r[0].error, JSON.stringify(r));
   }
-  previews.updateSettings('rage', { mode: 'public', go: 'GO', note: 'test #166' });
+  for (const k of ['rage', 'rage_potions']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test #166' });
 });
 
 /** Joueur simulé à `depth` m (300 par défaut) : `sync` rejoue l'ordre serveur d'une sauvegarde et compte les jets. Jets PERDANTS par
@@ -142,13 +142,13 @@ test('chaque légendaire publié compte à sa profondeur ; autre matériau, type
   assert.strictEqual(roll('pierre', 300), 0);
 });
 
-test('exclus : potions I/II/III (même classées par réglage), extension VIP, rune, bombe', () => {
-  for (const [item, ranked] of [['rage_1', false], ['rage_2', false], ['rage_3', false], ['rage_1', true]]) {
+test('exclus : potions I/II/III (classées depuis le 26/12, ou non par réglage), extension VIP, rune, bombe', () => {
+  for (const [item, ranked] of [['rage_1', true], ['rage_2', true], ['rage_3', true], ['rage_1', false]]) {
     rage.updateSettings({ potionsRanked: ranked });
     const p = player(); p.start(item); p.hold(); p.applyBreak(p.brk().ranked); p.sync(5); p.handBreak('pierre'); p.sync(5);
     assert.strictEqual(p.rolls, 0, `${item} classée=${ranked}`);
   }
-  rage.updateSettings({ potionsRanked: false });
+  rage.updateSettings({ potionsRanked: true });
   // Extension VIP : session de 45 s dont 30 s communes ; destruction à 33 s
   const v = player(); v.start();
   conn().prepare('INSERT INTO rage_sessions (user_id, source, started_ms, ends_ms, ranked_until_ms, vip, request_id) VALUES (?, ?, ?, ?, ?, 1, ?)')
@@ -168,6 +168,27 @@ test('exclus : potions I/II/III (même classées par réglage), extension VIP, r
   conn().prepare(`INSERT INTO bomb_uses (${all.join(',')}) VALUES (${all.map(() => '?').join(',')})`).run(...all.map(k => known[k] ?? 1));
   err(() => b.brk(), 'already_broken');
   assert.strictEqual(conn().prepare('SELECT COUNT(*) n FROM rage_breaks WHERE user_id = ?').get(b.uid).n, 0);
+});
+
+test('potion classée : +1 bloc au classement, +1 m, matériau une fois, 0 œuf même déclaré « fini à la main » ; la Rage naturelle suivante garde son jet', () => {
+  const row = uid => conn().prepare('SELECT effective_manual_blocks b, max_depth d FROM season_rankings WHERE user_id = ? AND season_id = ?').get(uid, seasonId);
+  const p = player(); p.rand = 0; const r0 = row(p.uid), clicks = p.clicks;
+  p.start('rage_1'); p.hold(); const b = p.brk(); assert.strictEqual(b.ranked, true);
+  p.sync(0.2);                                 // sauvegarde périodique avant que le client applique la destruction
+  p.applyBreak(b.ranked);
+  p.handBy.diamant = 1; p.hand++;              // client modifié
+  p.sync(5); p.sync(5);
+  const r1 = row(p.uid);
+  assert.strictEqual(r1.b, r0.b + 1); assert.strictEqual(r1.d, r0.d + 1); assert.strictEqual(p.clicks, clicks, 'aucun clic fictif');
+  assert.strictEqual(p.mined.diamant, 1);
+  assert.strictEqual(p.rolls, 0, 'aucun jet pour une potion');
+  p.handBreak('pierre'); p.sync(5); assert.strictEqual(p.rolls, 0);
+  p.rand = 0.99; p.now += 60_000; p.block = 'emeraude';
+  p.start(); p.hold(); p.applyBreak(p.brk().ranked); p.sync(5);
+  assert.strictEqual(p.rolls, 1, 'Rage naturelle : son jet');
+  const q = player();                          // potion + légendaire vraiment fini à la main dans le même envoi : un jet, celui de la main
+  q.start('rage_2'); q.hold(); q.applyBreak(q.brk().ranked); q.handBreak('emeraude'); q.sync(6);
+  assert.strictEqual(q.rolls, 1);
 });
 
 test('maintien trop court, expiration, autre appareil : aucune destruction, aucun jet ; rejeu de la requête : un seul jet', () => {

@@ -142,15 +142,21 @@ const FEATURES = {
     ownEntry: true,
     description: 'Collection : toucher un objet (semaine, souvenir du mois, archives) ouvre une carte à collectionner (cadre de rareté, n°, histoire, effets exacts, exemplaires). Affichage seul. Off = ancienne fiche ; invités : ancienne fiche.',
   },
-  // #166 : mode Rage manuel + potions (GO de développement / recette du propriétaire du 24/12/2026). Exception à la règle du
-  // bac à sable (comme souvenir_trades) : en private/pilot, la Rage est RÉELLE pour les comptes listés seulement (recette
-  // propriétaire demandée sur son vrai compte, potions rétroactives prouvées) ; public = tous les inscrits après GO barème.
+  // #166 : Rage naturelle (`rage`, publique depuis le GO du propriétaire du 26/12/2026) et potions (`rage_potions`, recette privée)
+  // séparées. Exception à la règle du bac à sable (comme souvenir_trades) : en private/pilot, RÉEL pour les comptes listés seulement.
   rage: {
-    label: 'Mode Rage manuel et potions Rage I/II/III',
+    label: 'Mode Rage naturelle',
     ticket: 166,
     items: 'none',
     ownEntry: true,
-    description: 'Écran Dig : jauge de Rage (frappes manuelles à pleine charge), « Activer la rage » (30 s), maintien de 3 s sur le bloc = bloc détruit (coffres compris, récompenses normales). Potions Rage I/II/III (paliers 100/250/500 m, rétroactifs). Réglages ⛏ Rage du panel. Privé/pilote : RÉEL pour les comptes listés seulement.',
+    description: 'Écran Dig : jauge de Rage (frappes manuelles à pleine charge), « Activer la rage » (30 s), maintien de 3 s sur le bloc = bloc détruit (coffres compris, récompenses normales, 1 bloc classé). Réglages 🔥 Rage & potions du panel. OFF : ferme aussi les potions. Privé/pilote : RÉEL pour les comptes listés seulement.',
+  },
+  rage_potions: {
+    label: 'Potions de Rage I/II/III',
+    ticket: 166,
+    items: 'none',
+    ownEntry: true,
+    description: 'Potions Rage I/II/III données aux paliers de 100/250/500 m (rétroactifs, une fois) : même Rage sans vider la jauge, blocs classés, jamais d\'œuf fossile. Exige aussi le mode Rage. OFF : potions masquées et inutilisables, stocks conservés. Privé/pilote : RÉEL pour les comptes listés seulement.',
   },
   // #169 : Atelier d'alchimie (GO du propriétaire du 25/12/2026). Comme `rage` : en private/pilot, RÉEL pour les comptes listés.
   // OFF = arrêt d'urgence : ni fabrication ni utilisation, bâtiments et stocks de catalyseurs conservés.

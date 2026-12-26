@@ -32,8 +32,8 @@ const OWNER_ID = 1; // compte du propriétaire `lody` en production (#131)
  */
 const EXCEPTIONS = {
   'preview:vip_pass': 'Monétisation (#130) : architecture seulement, 8 décisions du propriétaire en attente.',
-  'preview:rage': 'Mode Rage + potions (#166) : le ticket du 24/12 demande une recette du propriétaire sur son compte AVANT l\'ouverture publique, '
-    + 'puis une validation ciblée du barème et de la règle de classement des potions/extension VIP (décision issue166-rage-owner-recette-2026-12-24).',
+  'preview:rage_potions': 'Potions de Rage (#166) : le GO du 26/12 ouvre la Rage naturelle seulement ; potions en recette privée tant que leur obtention ou leur '
+    + 'fabrication n\'est pas validée par le propriétaire (décision issue166-natural-rage-public-2026-12-26).',
   'preview:crops': 'Cultures et puits du village (#171, #172) : les tickets du 25/12 demandent une recette isolée et interdisent l\'ouverture publique avant validation de la '
     + 'boucle graines-eau-cultures par le propriétaire (décision issue171-crops-owner-recette-2026-12-26).',
   'preview:smelting': 'Fonte de la Forge (#181) : le ticket du 25/12 demande des tests privés avec stocks contrôlés et interdit l\'activation publique avant '

@@ -27,7 +27,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     console.error(`[${label}]`, err);
     return res.status(500).json({ error: 'Erreur serveur.' });
   };
-  const player = (path, fn, label, lim = limit.shop) => app.post(path, lim, (req, res) => {
+  const player = (path, fn, label) => app.post(path, limit.rage, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const userId = req.session.userId;
     if (!userId) return res.status(401).json({ error: 'Non connecté.', code: 'no_session' });
@@ -38,16 +38,16 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
     try { res.json({ ok: true, serverNow: Date.now(), ...fn(userId, b, { mayWrite: () => playSession.mayWrite(userId, b.controllerId) }) }); }
     catch (err) { fail(res, err, label); }
   });
-  app.get('/api/rage', limit.profile, (req, res) => {
+  app.get('/api/rage', limit.rage, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.', code: 'no_session' });
     try { res.json(rage.playerView(req.session.userId)); } catch (err) { fail(res, err, 'GET /api/rage'); }
   });
   player('/api/rage/activate', rage.activate, 'POST /api/rage/activate');
-  player('/api/rage/hold', rage.holdStart, 'POST /api/rage/hold', limit.profile);
-  player('/api/rage/hold-cancel', uid => rage.holdCancel(uid), 'POST /api/rage/hold-cancel', limit.profile);
-  player('/api/rage/break', rage.breakBlock, 'POST /api/rage/break', limit.profile);
-  player('/api/rage/seen', uid => rage.markSeen(uid), 'POST /api/rage/seen', limit.profile);
+  player('/api/rage/hold', rage.holdStart, 'POST /api/rage/hold');
+  player('/api/rage/hold-cancel', uid => rage.holdCancel(uid), 'POST /api/rage/hold-cancel');
+  player('/api/rage/break', rage.breakBlock, 'POST /api/rage/break');
+  player('/api/rage/seen', uid => rage.markSeen(uid), 'POST /api/rage/seen');
   app.get('/api/admin/rage', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     try { res.json(rage.adminView()); } catch (err) { fail(res, err, 'GET /api/admin/rage'); }

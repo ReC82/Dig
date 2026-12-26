@@ -1,0 +1,24 @@
+{
+  "key": "2026-12-26-mode-rage",
+  "ticket": 166,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🔥",
+  "link": "dig",
+  "audience": "registered",
+  "image": "/assets/rage/rage_emblem-256.webp",
+  "replacesSoon": "mode-rage",
+  "titles": {
+    "fr": "Déchaîne ta Rage sur les blocs",
+    "en": "Unleash your Rage on the blocks",
+    "nl": "Laat je Woede los op de blokken",
+    "es": "Desata tu Furia sobre los bloques"
+  },
+  "summaries": {
+    "fr": "Tes coups de pioche à pleine charge remplissent la nouvelle jauge sous le bloc. Quand elle est pleine, active la Rage : pendant 30 secondes, maintiens ton doigt 3 secondes sur un bloc ou un coffre pour le détruire. Chaque bloc détruit ainsi compte au classement.",
+    "en": "Your full-charge pickaxe hits fill the new gauge under the block. When it is full, activate Rage: for 30 seconds, hold your finger on a block or chest for 3 seconds to destroy it. Every block destroyed this way counts for the ranking.",
+    "nl": "Je slagen met volle lading vullen de nieuwe meter onder het blok. Is hij vol, activeer dan de Woede: 30 seconden lang houd je je vinger 3 seconden op een blok of kist om die te vernietigen. Elk blok dat je zo vernietigt, telt voor het klassement.",
+    "es": "Tus golpes de pico con carga completa llenan la nueva barra bajo el bloque. Cuando esté llena, activa la Furia: durante 30 segundos, mantén el dedo 3 segundos sobre un bloque o un cofre para destruirlo. Cada bloque destruido así cuenta para la clasificación."
+  }
+}

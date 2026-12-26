@@ -878,7 +878,7 @@ function playerReport(userId, { seasonId = null, config = {}, nowMs = Date.now()
   // vient donc surtout des saisons précédentes (et, avant #74, des blocs cassés par un coup suspect).
   const blockOrigin = uncountedBlocks == null ? null : (() => {
     const suspicious = declared.suspiciousBlocks ?? null;
-    // Bombes, potions de Rage et clés réelles (#118) : +1 m chacune, jamais dans les compteurs manuel / auto / suspect
+    // Bombes, Rage non classée (extension VIP, potions d'avant le 26/12) et clés réelles (#118) : +1 m chacune, jamais dans les compteurs manuel / auto / suspect
     const special = _specialBreaks(userId, sid);
     const season = declared.manualBlocks + declared.autoBlocks + (suspicious ?? 0) + special;
     return {
