@@ -274,3 +274,10 @@ refus insufficient_quota en cours » (14.26 USD avant).
 
 - Après GO : drapeau `rage` public et entrée de changelog (`replacesSoon: "mode-rage"`).
 - Fabrication des potions : #169 / #161, séparément.
+
+## Nettoyage fin de ticket du 26/12 (#138)
+
+**Nettoyage fin de ticket #166** : 2 élément(s) supprimé(s) (189.2 Mo) · libre 23.19 Go → 23.37 Go · conservés 0 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-166-ITTWgI (68 Ko)
+- supprimé : worktree du ticket /home/ubuntu/dig-worktrees/ticket-166 (189.1 Mo)
+- worktree de release `release-81d5597` retiré, copie de la base supprimée, serveur de test (3122) arrêté.
