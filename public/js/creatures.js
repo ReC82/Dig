@@ -78,7 +78,7 @@ const DigCreatures = (() => {
       st_title: '🌱 Ton premier œuf', st_gift: 'Offert · 1 par compte', st_blocks: '{b} / {g} blocs', st_help: 'Casse des blocs à la main : ton premier œuf peut apparaître à chaque bloc, et au plus tard au {g}e. L\'Auto-Dig et les bombes ne comptent pas. Différent des œufs fossiles en édition limitée.', st_help_btn: 'Comment ça marche ?', rules_btn: 'Règles de l\'incubation', disc_secret: 'Le {DIGLING} qui dort dedans reste un mystère jusqu\'à l\'éclosion.', disc_inv: '🎒 Voir mon œuf', disc_ok: 'Génial !', disc_congrats: 'Bravo !', b_count: 'Espèces découvertes : {d} / {t}', b_test_note: 'Ton {DIGLING} de recette n\'entre pas dans le bestiaire.', b_type: 'Type', b_rarity: 'Rareté',
       cat_title: 'Catalyseurs', cat_get: '⚗️ Fabriquer des catalyseurs', cat_build: '⚗️ Construire l\'Atelier d\'alchimie', cat_need: 'D\'abord au chaud et caressé.', cat_eta: 'Reste {a} → {b}', cat_eta_ready: 'Reste {a} → prêt à éclore',
       cat_loss: '⚠️ {l} de ce catalyseur seront perdues.', cat_smaller: '{n} suffirait.', cat_use: 'Utiliser', cat_use_loss: 'Utiliser quand même', cat_cancel: 'Annuler', cat_stock: 'en stock : {n}',
-      cat_done: 'Le catalyseur agit : reste {t}. ✨', cat_done_ready: 'Le catalyseur agit : ton œuf est prêt à éclore ! ✨',
+      cat_done: '−{g} d\'incubation · reste {t}', cat_done_ready: '−{g} d\'incubation · ton œuf est prêt à éclore ! ✨',
       e_catalyst_waste: 'Une partie serait perdue : confirme ou choisis un plus petit catalyseur. Rien n\'a été utilisé.', e_catalyst_cold: 'Remets d\'abord du charbon : rien n\'a été utilisé.', e_catalyst_care: 'Caresse d\'abord ton œuf : rien n\'a été utilisé.',
       e_catalyst_test: 'Un œuf de test garde son temps réel : aucun catalyseur.', e_catalyst_off: 'Les catalyseurs sont en pause. Ton stock est conservé.', e_no_catalyst: 'Tu n\'as plus ce catalyseur.', e_recipe_changed: 'L\'effet de ce catalyseur vient de changer : vérifie-le. Rien n\'a été utilisé.',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
@@ -163,7 +163,7 @@ const DigCreatures = (() => {
       st_title: '🌱 Your first egg', st_gift: 'Free · 1 per account', st_blocks: '{b} / {g} blocks', st_help: 'Break blocks by hand: your first egg can appear on any block, and at the latest on block {g}. Auto-Dig and bombs don\'t count. Different from the limited-edition fossil eggs.', st_help_btn: 'How does it work?', rules_btn: 'Incubation rules', disc_secret: 'The {DIGLING} sleeping inside stays a mystery until it hatches.', disc_inv: '🎒 See my egg', disc_ok: 'Awesome!', disc_congrats: 'Well done!', b_count: 'Species discovered: {d} / {t}', b_test_note: 'Your test {DIGLING} is not part of the bestiary.', b_type: 'Type', b_rarity: 'Rarity',
       cat_title: 'Catalysts', cat_get: '⚗️ Craft catalysts', cat_build: '⚗️ Build the Alchemy workshop', cat_need: 'Warm and petted first.', cat_eta: '{a} left → {b}', cat_eta_ready: '{a} left → ready to hatch',
       cat_loss: '⚠️ {l} of this catalyst will be lost.', cat_smaller: '{n} would be enough.', cat_use: 'Use', cat_use_loss: 'Use anyway', cat_cancel: 'Cancel', cat_stock: 'in stock: {n}',
-      cat_done: 'The catalyst is working: {t} left. ✨', cat_done_ready: 'The catalyst worked: your egg is ready to hatch! ✨',
+      cat_done: '−{g} of incubation · {t} left', cat_done_ready: '−{g} of incubation · your egg is ready to hatch! ✨',
       e_catalyst_waste: 'Part of it would be lost: confirm or pick a smaller catalyst. Nothing was used.', e_catalyst_cold: 'Add coal first: nothing was used.', e_catalyst_care: 'Pet your egg first: nothing was used.',
       e_catalyst_test: 'A test egg keeps its real time: no catalysts.', e_catalyst_off: 'Catalysts are paused. Your stock is kept.', e_no_catalyst: 'You no longer have this catalyst.', e_recipe_changed: 'This catalyst\'s effect has just changed: check it. Nothing was used.',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
@@ -246,7 +246,7 @@ const DigCreatures = (() => {
       st_title: '🌱 Je eerste ei', st_gift: 'Gratis · 1 per account', st_blocks: '{b} / {g} blokken', st_help: 'Breek blokken met de hand: je eerste ei kan bij elk blok verschijnen, en uiterlijk bij blok {g}. Auto-Dig en bommen tellen niet. Anders dan de fossiele eieren in beperkte oplage.', st_help_btn: 'Hoe werkt het?', rules_btn: 'Regels van het broeden', disc_secret: 'De {DIGLING} die erin slaapt, blijft een geheim tot het uitkomt.', disc_inv: '🎒 Bekijk mijn ei', disc_ok: 'Geweldig!', disc_congrats: 'Bravo!', b_count: 'Ontdekte soorten: {d} / {t}', b_test_note: 'Je test-{DIGLING} telt niet mee in het bestiarium.', b_type: 'Type', b_rarity: 'Zeldzaamheid',
       cat_title: 'Katalysatoren', cat_get: '⚗️ Katalysatoren maken', cat_build: '⚗️ De Alchemistenwerkplaats bouwen', cat_need: 'Eerst warm en geaaid.', cat_eta: 'Nog {a} → {b}', cat_eta_ready: 'Nog {a} → klaar om uit te komen',
       cat_loss: '⚠️ {l} van deze katalysator gaat verloren.', cat_smaller: '{n} volstaat.', cat_use: 'Gebruiken', cat_use_loss: 'Toch gebruiken', cat_cancel: 'Annuleren', cat_stock: 'in voorraad: {n}',
-      cat_done: 'De katalysator werkt: nog {t}. ✨', cat_done_ready: 'De katalysator werkt: je ei is klaar om uit te komen! ✨',
+      cat_done: '−{g} broedtijd · nog {t}', cat_done_ready: '−{g} broedtijd · je ei is klaar om uit te komen! ✨',
       e_catalyst_waste: 'Een deel zou verloren gaan: bevestig of kies een kleinere katalysator. Er is niets gebruikt.', e_catalyst_cold: 'Voeg eerst steenkool toe: er is niets gebruikt.', e_catalyst_care: 'Aai eerst je ei: er is niets gebruikt.',
       e_catalyst_test: 'Een testei behoudt zijn echte tijd: geen katalysatoren.', e_catalyst_off: 'Katalysatoren zijn gepauzeerd. Je voorraad blijft bewaard.', e_no_catalyst: 'Je hebt deze katalysator niet meer.', e_recipe_changed: 'Het effect van deze katalysator is net gewijzigd: controleer het. Er is niets gebruikt.',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
@@ -329,7 +329,7 @@ const DigCreatures = (() => {
       st_title: '🌱 Tu primer huevo', st_gift: 'Gratis · 1 por cuenta', st_blocks: '{b} / {g} bloques', st_help: 'Rompe bloques a mano: tu primer huevo puede aparecer en cualquier bloque, y como muy tarde en el bloque {g}. El Auto-Dig y las bombas no cuentan. Distinto de los huevos fósiles de edición limitada.', st_help_btn: '¿Cómo funciona?', rules_btn: 'Reglas de la incubación', disc_secret: 'El {DIGLING} que duerme dentro seguirá siendo un misterio hasta que eclosione.', disc_inv: '🎒 Ver mi huevo', disc_ok: '¡Genial!', disc_congrats: '¡Bravo!', b_count: 'Especies descubiertas: {d} / {t}', b_test_note: 'Tu {DIGLING} de prueba no cuenta en el bestiario.', b_type: 'Tipo', b_rarity: 'Rareza',
       cat_title: 'Catalizadores', cat_get: '⚗️ Fabricar catalizadores', cat_build: '⚗️ Construir el Taller de alquimia', cat_need: 'Primero caliente y acariciado.', cat_eta: 'Quedan {a} → {b}', cat_eta_ready: 'Quedan {a} → listo para eclosionar',
       cat_loss: '⚠️ Se perderán {l} de este catalizador.', cat_smaller: 'Bastaría con {n}.', cat_use: 'Usar', cat_use_loss: 'Usar de todos modos', cat_cancel: 'Cancelar', cat_stock: 'en reserva: {n}',
-      cat_done: 'El catalizador actúa: quedan {t}. ✨', cat_done_ready: 'El catalizador actúa: ¡tu huevo está listo para eclosionar! ✨',
+      cat_done: '−{g} de incubación · quedan {t}', cat_done_ready: '−{g} de incubación · ¡tu huevo está listo para eclosionar! ✨',
       e_catalyst_waste: 'Se perdería una parte: confirma o elige un catalizador más pequeño. No se ha usado nada.', e_catalyst_cold: 'Añade antes carbón: no se ha usado nada.', e_catalyst_care: 'Acaricia antes tu huevo: no se ha usado nada.',
       e_catalyst_test: 'Un huevo de prueba conserva su tiempo real: sin catalizadores.', e_catalyst_off: 'Los catalizadores están en pausa. Tu reserva se conserva.', e_no_catalyst: 'Ya no tienes este catalizador.', e_recipe_changed: 'El efecto de este catalizador acaba de cambiar: compruébalo. No se ha usado nada.',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
@@ -365,13 +365,18 @@ const DigCreatures = (() => {
   /** Nom d'un œuf selon sa source : premier œuf, œuf de Noël (#168), sinon œuf fossilisé. */
   const _eggName = e => tr(e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : e && e.channel === 'cave' ? 'egg_cave' : 'egg');
   const when = iso => { const d = _date(iso); return d ? d.toLocaleString(_lang(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
-  /** Durée courte localisée : « 4 j 3 h », « 3 h 12 min », « 12 min ». */
-  function dur(ms) {
+  /** Durée courte localisée : « 4 j 3 h », « 3 h 12 min », « 12 min ». `exact` (#169) : minutes gardées au-delà d'un jour. */
+  function dur(ms, exact = false) {
     const m = Math.max(1, Math.round(Number(ms || 0) / 60000));
     const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
-    if (d) return `${d} ${tr('d')}${h ? ` ${h} ${tr('h')}` : ''}`;
+    if (d) return `${d} ${tr('d')}${h ? ` ${h} ${tr('h')}` : ''}${exact && mi ? ` ${mi} ${tr('m')}` : ''}`;
     if (h) return `${h} ${tr('h')}${mi ? ` ${mi} ${tr('m')}` : ''}`;
     return `${mi} ${tr('m')}`;
+  }
+  /** #169 : effet d'un catalyseur — minutes réellement retirées par le serveur, puis temps restant (0 = prêt à éclore). */
+  function _catMsg(gainMs, leftMs) {
+    const g = `${num(Math.max(1, Math.round(gainMs / 60_000)))} ${tr('m')}`;
+    return leftMs > 0 ? tr('cat_done', { g, t: dur(leftMs, true) }) : tr('cat_done_ready', { g });
   }
   function _reqId() {
     try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {}
@@ -418,10 +423,12 @@ const DigCreatures = (() => {
       flash = { ok: false, text: TXT.fr[key] ? tr(key, { room: r.data.room ?? '' }) : (r.data && r.data.error) || tr('err') };
     } else if (kind === 'care') flash = { ok: true, text: tr('petted'), pet: egg.uuid };
     else if (kind === 'fuel') flash = { ok: true, text: tr('fueled', { q: num(extra.qty) }), egg: egg.uuid };
-    else if (kind === 'catalyst') {   // #169 : temps restant réel renvoyé par le serveur
+    else if (kind === 'catalyst') {   // #169 : gain et temps restant réels renvoyés par le serveur
       const res = r.data.result || {};
       _cat = null;
-      flash = { ok: true, text: res.ready ? tr('cat_done_ready') : tr('cat_done', { t: dur(res.afterMs) }), egg: egg.uuid, boost: egg.uuid };
+      const gainMs = res.beforeMs - res.afterMs;
+      // `gainMs` conservé tant que l'œuf n'est pas prêt : le temps restant du message suit alors le compte à rebours
+      flash = { ok: true, text: _catMsg(gainMs, res.ready ? 0 : res.afterMs), egg: egg.uuid, boost: egg.uuid, gainMs: res.ready ? null : gainMs };
     }
     else if (kind === 'incubate') flash = { ok: true, text: tr('incubated') };
     else if (kind === 'hatch') {
@@ -518,7 +525,7 @@ const DigCreatures = (() => {
       card.appendChild(el('p', 'cr-line', tr('care_last', { t: dur(lastMs) })));
       const dueMs = Date.parse(inc.careDueAt) - (data.nowMs || Date.now());
       card.appendChild(el('p', `cr-line${dueMs <= 0 ? ' is-warn' : ''}`, dueMs > 0 ? tr('care_due', { d: when(inc.careDueAt) }) : tr('care_late', { t: dur(-dueMs) })));
-      card.appendChild(el('p', 'cr-line muted', tr('eta', { t: dur(inc.etaMs) })));
+      card.appendChild(el('p', 'cr-line muted', tr('eta', { t: dur(inc.etaMs, true) })));
       const acts = el('div', 'cr-actions');
       const room = Math.max(0, Math.floor(inc.fuelMax - inc.fuel));
       const def = Math.min(room, data.fuelStock || 0);
@@ -1074,7 +1081,7 @@ const DigCreatures = (() => {
     // #168 : message affiché seulement s'il vient d'une action faite dans CET incubateur ; une caresse (ou le
     // charbon) ne s'affiche qu'avec l'œuf concerné encore présent — incubateur vide = jamais « Tu caresses l'œuf ».
     const own = !!flash && flash.inc === _inc && (!flash.pet || (!!e && e.uuid === flash.pet)) && (!!e || !flash.egg || !!_inc.hatch);
-    if (own) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
+    if (own) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}${flash.gainMs ? ' is-cat' : ''}`, flash.text));
     if (_inc.hatch) { box.appendChild(_hatchScene(_inc.hatch)); return; }
     if (!e) { _drawPlacement(box); return; }
     const inc = e.incubation;
@@ -1184,10 +1191,12 @@ const DigCreatures = (() => {
     if (!ask) return;
     const items = data.catalysts.items, it = items.find(i => i.id === _cat.item);
     const full = it.minutes * 60_000, after = Math.max(0, p.etaMs - full), lost = Math.max(0, full - p.etaMs);
-    ask.querySelector('.cri-cat-eta').textContent = tr(after > 0 ? 'cat_eta' : 'cat_eta_ready', { a: dur(p.etaMs), b: dur(after) });
+    const eta = ask.querySelector('.cri-cat-eta');
+    eta.hidden = !usable;   // froid ou sans soin : le temps est arrêté, aucun « avant → après » à promettre
+    eta.textContent = tr(after > 0 ? 'cat_eta' : 'cat_eta_ready', { a: dur(p.etaMs, true), b: dur(after, true) });
     const small = lost > 0 ? items.filter(i => i.owned > 0 && i.minutes < it.minutes && i.minutes * 60_000 >= p.etaMs).sort((a, b) => a.minutes - b.minutes)[0] : null;
     const l = ask.querySelector('.cri-cat-loss');
-    l.hidden = !(lost > 0);
+    l.hidden = !usable || !(lost > 0);
     l.textContent = lost > 0 ? `${tr('cat_loss', { l: dur(lost) })}${small ? ` ${tr('cat_smaller', { n: loc(small.names) })}` : ''}` : '';
     const go = ask.querySelector('.cri-cat-go');
     if (lost > 0) go.dataset.loss = '1'; else delete go.dataset.loss;
@@ -1208,7 +1217,10 @@ const DigCreatures = (() => {
     const fill = q('.cri-bar > span'); if (fill) fill.style.width = `${pct}%`;
     const bar = q('.cri-bar'); if (bar) bar.setAttribute('aria-valuenow', String(Math.floor(pct)));
     const pt = q('.cri-pct');
-    if (pt) pt.textContent = p.ready ? tr('progress', { p: num(100) }) : `${tr('progress', { p: num(pct, 1) })} · ${p.paused ? tr('i_paused') : tr('i_left', { t: dur(p.etaMs) })}`;
+    if (pt) pt.textContent = p.ready ? tr('progress', { p: num(100) }) : `${tr('progress', { p: num(pct, 1) })} · ${p.paused ? tr('i_paused') : tr('i_left', { t: dur(p.etaMs, true) })}`;
+    // #169 : message du catalyseur — jamais un « reste » périmé, ni affiché en pause ou une fois l'œuf prêt
+    const cm = q('.cri-msg.is-cat');
+    if (cm) { if (stateKey === 'warm' && flash && flash.gainMs) cm.textContent = _catMsg(flash.gainMs, p.etaMs); else cm.remove(); }
     const heat = q('.is-heat');
     if (heat) {
       const ratio = p.fuelMax ? Math.max(0, Math.min(1, (p.fuelRealMsLeft ?? 0) / ((p.fuelMax / Math.max(0.0001, p.fuelPerHour)) * 3_600_000))) : 0;
@@ -1452,6 +1464,6 @@ const DigCreatures = (() => {
 
   return { load, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
     mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
-    _txt: TXT, _set: d => { data = d; }, _project };
+    _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;

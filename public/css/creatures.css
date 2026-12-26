@@ -62,7 +62,7 @@
 .cri { display: flex; flex-direction: column; gap: 10px; }
 .cri-muted { margin: 0; font-size: 0.8rem; opacity: 0.75; }
 .cri-note { margin: 0; font-size: 0.85rem; color: #ffcf7a; }
-.cri-msg { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(120, 220, 140, 0.12); font-size: 0.85rem; }
+.cri-msg { margin: 0; text-wrap: balance; padding: 6px 10px; border-radius: 8px; background: rgba(120, 220, 140, 0.12); font-size: 0.85rem; }
 .cri-msg.is-error { background: rgba(255, 110, 110, 0.12); color: #ff9a9a; }
 .cri-scene { position: relative; height: 170px; display: grid; place-items: center; border-radius: 14px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 70%, rgba(255, 170, 70, 0.28), transparent 65%), linear-gradient(180deg, #2a1d12, #17110b); }
@@ -93,7 +93,7 @@
 .cri-tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; border: 1px dashed rgba(255, 207, 122, 0.6); color: #ffcf7a; }
 .cri-bar { height: 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 .cri-bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9771a, #ffcf7a); border-radius: 8px; transition: width 0.8s linear; }
-.cri-pct { margin: 4px 0 0; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.cri-pct { margin: 4px 0 0; text-wrap: balance; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .cri-gauges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cri-gauge { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 200, 120, 0.2); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .cri-g-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.85rem; }
