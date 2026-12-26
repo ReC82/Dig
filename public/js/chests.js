@@ -72,31 +72,30 @@ const Chests = {
   // ── Ouverture ─────────────────────────────────────────────────────────────
 
   /**
-   * Tire une récompense, l'applique à GameState et la retourne.
+   * Tire une récompense SANS l'appliquer (ouverture simulée des clés de recette, #182).
    * @param {string} rarityKey  'commun' | 'rare' | 'epique'
    * @param {Function} [random]  générateur (reproductible pour un coffre-bloc, #35)
    * @returns {{ type: string, amount?: number, mult?: number, minutes?: number }}
    */
-  open(rarityKey, random = Math.random) {
-    const table  = this.TABLES[rarityKey] ?? this.TABLES.commun;
-    const entry  = this._pick(table, random);
-    const result = { type: entry.type };
+  roll(rarityKey, random = Math.random) {
+    const entry = this._pick(this.TABLES[rarityKey] ?? this.TABLES.commun, random);
+    if (entry.type === 'coins')  return { type: 'coins', amount: this._rand(entry.min, entry.max, random) };
+    if (entry.type === 'relics') return { type: 'relics', amount: entry.amount + (GameState.relicBonuses?.relicFragmentBonus ?? 0) };
+    if (entry.type === 'boost')  return { type: 'boost', mult: entry.mult, minutes: entry.minutes };
+    return { type: entry.type };
+  },
 
-    if (entry.type === 'coins') {
-      result.amount = this._rand(entry.min, entry.max, random);
+  /** Tire une récompense, l'applique à GameState et la retourne (mêmes paramètres que `roll`). */
+  open(rarityKey, random = Math.random) {
+    const result = this.roll(rarityKey, random);
+    if (result.type === 'coins') {
       GameState.addCoins(result.amount);
       GameState.stats.totalCoinsEarned += result.amount;
-
-    } else if (entry.type === 'relics') {
-      result.amount = entry.amount + (GameState.relicBonuses?.relicFragmentBonus ?? 0);
+    } else if (result.type === 'relics') {
       GameState.relicFragments += result.amount;
-
-    } else if (entry.type === 'boost') {
-      result.mult    = entry.mult;
-      result.minutes = entry.minutes;
-      GameState.setCoinBoost(entry.mult, entry.minutes * 60_000);
+    } else if (result.type === 'boost') {
+      GameState.setCoinBoost(result.mult, result.minutes * 60_000);
     }
-
     return result;
   },
 

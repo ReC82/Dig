@@ -5327,6 +5327,13 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .bomb-quick-hint { position: absolute; left: 0; bottom: calc(100% + 12px); width: max-content; max-width: 190px; padding: 5px 9px;
   border-radius: 8px; background: rgba(20, 20, 24, 0.96); border: 1px solid rgba(251, 146, 60, 0.7); color: #ffedd5;
   font-size: 0.78rem; font-weight: 600; line-height: 1.25; text-align: left; white-space: normal; pointer-events: none; }
+/* Clé d'un coffre (#182) : même place et même format que la bombe */
+.key-quick { border-color: #facc15; background: radial-gradient(circle at 35% 30%, rgba(250, 204, 21, 0.4), rgba(24, 24, 27, 0.92) 70%); }
+.key-quick img { width: 40px; height: 40px; object-fit: contain; transform: rotate(45deg); pointer-events: none; }
+.key-quick:disabled { cursor: progress; opacity: 0.6; }
+.key-turn { position: absolute; left: 50%; top: 50%; width: 62%; height: 62%; margin: -31% 0 0 -31%; object-fit: contain; z-index: 4; pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); animation: key-turn 0.7s ease-in-out both; }
+@keyframes key-turn { 0% { transform: translateY(40%) scale(0.7); opacity: 0; } 35% { transform: none; opacity: 1; } 55% { transform: none; } 100% { transform: rotate(90deg); opacity: 1; } }
 .bomb-quick[hidden], .bomb-quick-hint[hidden], .bomb-quick-n[hidden] { display: none; }
 /* Progression du maintien SUR LE BLOC (#151, GO du 19/12) : le pouce masque l'icône sur téléphone. Remplissage
    vertical semi-transparent de bas en haut (illustration visible, PV sous le bloc), ligne lumineuse au niveau atteint ;

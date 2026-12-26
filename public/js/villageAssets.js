@@ -17,7 +17,7 @@
 const VillageAssets = (() => {
   'use strict';
 
-  const ASSET_VERSION = '172-well-1';
+  const ASSET_VERSION = '182-keys-1';
   const BASE = 'assets/village/v1/';
   const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
   const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
@@ -40,12 +40,16 @@ const VillageAssets = (() => {
     incubateur_evenement: { 1: { file: 'incubator-event-1', fit: 'bottom' } },   // #168 : type précis (prioritaire sur le kind), emprise 2×2
     alchemy: { 1: { file: 'alchemy-1', fit: 'bottom' } },   // #169 : emprise 2×2
     well: { 1: { file: 'well-1', fit: 'bottom' } },   // #172 : emprise 2×2
+    crafting: { 1: { file: 'crafting-1', fit: 'bottom' } },   // #182 : emprise 2×2
   };
   /** Écran du puits (#172) : fond du conduit et seau suspendu (vide / plein, même cadre). */
   const WELL_FILES = ['well-shaft', 'well-bucket-empty', 'well-bucket-full'];
 
   /** Fonte de la Forge (#181) : fourneau éteint / allumé (même cadre) et lingot de fer. */
   const SMELT_FILES = ['furnace-off', 'furnace-on', 'ingot-iron'];
+
+  /** Clés des coffres de la mine (#182) : une par rareté. */
+  const KEY_FILES = ['key-commun', 'key-rare', 'key-epique'];
 
   /** Cultures (#171) : même carré de terre à tous les stades (cadre identique), `sown` commun à toutes les plantes. */
   const CROPS = ['ble', 'roncier', 'lampiole'];
@@ -103,7 +107,7 @@ const VillageAssets = (() => {
   /** Taille de texture adaptée à la taille affichée (pixels physiques). */
   function pickSize(sizes, devicePx) { for (let i = sizes.length - 1; i >= 0; i--) if (sizes[i] >= devicePx) return sizes[i]; return sizes[0]; }
 
-  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, WELL_FILES, SMELT_FILES, CROPS, CROP_FILES, cropFile,
+  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, WELL_FILES, SMELT_FILES, KEY_FILES, CROPS, CROP_FILES, cropFile,
     hash2, terrainAt, terrainUrl, buildingAsset, buildingUrl, image, onReady, pickSize };
 })();
 

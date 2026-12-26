@@ -927,6 +927,11 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
     const rg = require('./rage').depthCredit(userId, seasonId, claimedDepth, nowMs);
     bombs = { meters: bombs.meters + rg.meters, minHp: bombs.minHp + rg.minHp, exactHp: bombs.exactHp + rg.exactHp };
   } catch (err) { console.error('[validateDepth] rage', err.message); }
+  // Clés de coffre (#182) : chaque coffre ouvert par une clé réelle crédite de même UNE fois son mètre et ses PV (jamais un bloc manuel)
+  try {
+    const k = require('./chestKeys').depthCredit(userId, seasonId, claimedDepth, nowMs);
+    bombs = { meters: bombs.meters + k.meters, minHp: bombs.minHp + k.minHp, exactHp: bombs.exactHp + k.exactHp };
+  } catch (err) { console.error('[validateDepth] clés', err.message); }
   const ceiling  = Math.max(t.accepted_depth, 1) + hand.ok + auto.ok + bombs.meters;
   const target   = Math.min(claimedDepth, ceiling);
 

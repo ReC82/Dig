@@ -14,6 +14,8 @@
  *   POST /api/village/crop/{water,harvest,uproot}  { cropId, requestId, controllerId, expectRev }
  *   POST /api/village/smelt/start     { recipe, qty, version, requestId, controllerId, expectRev } fonte de la Forge (#181)
  *   POST /api/village/smelt/collect   { smeltId, requestId, controllerId, expectRev }
+ *   POST /api/village/keys/start      { item, qty, version, requestId, controllerId, expectRev } clés de coffre (#182, voir chestKeyRoutes.js)
+ *   POST /api/village/keys/collect    { craftId, requestId, controllerId, expectRev }
  *   POST /api/village/well/{lower,raise}  { buildingId, requestId, controllerId, expectRev } puits manuel (#172, recette)
  * Admin :
  *   GET/PUT /api/admin/crops, POST /api/admin/crops/kit { userId }   réglages et kit de recette des cultures (#171) et du puits (#172)
@@ -32,10 +34,11 @@ const alchemy   = require('./alchemy');
 const crops     = require('./crops');
 const well      = require('./well');
 const smelting  = require('./smelting');
+const chestKeys = require('./chestKeys');
 
 function register(app, { limit, requireAdmin, actorOf, playSession, notControllerBody }) {
   const fail = (res, err, label) => {
-    if (err instanceof village.VillageError) {
+    if (err instanceof village.VillageError || err instanceof chestKeys.KeyError) {
       if (err.code === 'not_controller') return res.status(409).json(notControllerBody(res.req.session.userId));
       return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}) });
     }
@@ -64,7 +67,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });
@@ -89,6 +92,8 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
   action('/api/village/well/raise', well.raise);
   action('/api/village/smelt/start', smelting.start);   // #181 : fonte (404 si fermée pour ce compte)
   action('/api/village/smelt/collect', smelting.collect);
+  action('/api/village/keys/start', chestKeys.start);   // #182 : clés de coffre (404 si fermées pour ce compte)
+  action('/api/village/keys/collect', chestKeys.collect);
 
   app.get('/api/admin/crops', requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

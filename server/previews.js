@@ -181,6 +181,15 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Forge → 🔥 Fonte : minerai de fer + charbon → lingots de fer, un lot à la fois. Privé/pilote : stock de TEST ci-dessous, jamais l\'inventaire réel. Public (GO + note, après validation du barème) : minerais et lingots de l\'inventaire réel. Réglages 🏡 Mon village → Niveaux & forge. OFF : fonte fermée, lots et stocks conservés.',
   },
+  // #182 : Atelier d'artisanat et clés de coffre (demande du propriétaire du 25/12/2026). Privé/pilote = stocks de TEST, ouverture simulée.
+  chest_keys: {
+    label: 'Atelier d\'artisanat et clés des coffres de la mine',
+    ticket: 182,
+    items: 'list',
+    itemIds: () => require('./chestKeys').itemIds(),
+    ownEntry: true,
+    description: 'Mon village → Atelier d\'artisanat : lingots + matériaux → une clé par coffre de la mine, un lot à la fois ; écran Dig : bouton clé quand le bloc est un coffre. Privé/pilote : bâtiment non débité, stock de TEST ci-dessous (lingots : bac à sable « smelting »), ouverture SIMULÉE. Public (GO + note, après validation du barème et de la règle de classement, avec la fonte) : tout est réel. Réinitialiser le bac à sable avant d\'ouvrir au public (retire l\'atelier de test). Réglages 🏡 Mon village → Niveaux & forge.',
+  },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',
     ticket: 130,

@@ -1208,6 +1208,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #182 (ticket du propriétaire du 25/12) : clés de coffre en recette privée ; publiques après validation du barème et du classement.
+    // L'entrée du changelog (replacesSoon « cles-coffres ») l'archivera alors.
+    id: 'issue182-soon-cles-coffres-2026-12-26', soonKey: 'cles-coffres',
+    item: {
+      category: SOON, icon: '🗝️', sortOrder: 26,
+      titles: { fr: 'Des clés pour les coffres de la mine', en: 'Keys for the mine\'s chests', nl: 'Sleutels voor de kisten in de mijn', es: 'Llaves para los cofres de la mina' },
+      summaries: { fr: 'Fabrique une clé dans ton village et ouvre un coffre de la mine d\'un seul coup.',
+        en: 'Craft a key in your village and open a chest in the mine in one go.',
+        nl: 'Maak een sleutel in je dorp en open een kist in de mijn in één keer.',
+        es: 'Fabrica una llave en tu aldea y abre de golpe un cofre de la mina.' },
+      bodies: {
+        fr: 'Un nouvel atelier transformera tes lingots en clés. Chaque coffre de la mine aura la sienne.',
+        en: 'A new workshop will turn your ingots into keys. Each chest in the mine will have its own.',
+        nl: 'Een nieuwe werkplaats maakt sleutels van je staven. Elke kist in de mijn krijgt haar eigen sleutel.',
+        es: 'Un nuevo taller convertirá tus lingotes en llaves. Cada cofre de la mina tendrá la suya.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
@@ -1289,6 +1308,7 @@ const SOON_IMAGE_DECISIONS = [
   { id: 'issue171-soon-image-cultures-village-2026-12-26', soonKey: 'cultures-village', image: '/assets/village/v1/crop-ble-ripe-256.webp' },
   { id: 'issue172-soon-image-puits-village-2026-12-26', soonKey: 'puits-village', image: '/assets/village/v1/well-1-256.webp' },
   { id: 'issue181-soon-image-forge-fonte-2026-12-26', soonKey: 'forge-fonte', image: '/assets/village/v1/furnace-on-256.webp' },
+  { id: 'issue182-soon-image-cles-coffres-2026-12-26', soonKey: 'cles-coffres', image: '/assets/village/v1/crafting-1-256.webp' },
   // #158 : vignette de l'annonce Bientôt de l'exploration (illustration de la zone « lisière », générée pour le ticket)
   { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];
