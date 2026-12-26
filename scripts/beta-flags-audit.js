@@ -40,8 +40,6 @@ const EXCEPTIONS = {
     + 'présentation et validation du barème par le propriétaire (décision issue181-smelting-owner-recette-2026-12-26).',
   'preview:chest_keys': 'Atelier d\'artisanat et clés de coffre (#182) : le ticket du 25/12 demande une recette isolée et interdit l\'activation publique avant '
     + 'validation des recettes et de la règle de classement par le propriétaire (décision issue182-chest-keys-owner-recette-2026-12-26).',
-  'preview:lithomancy': 'Sanctuaire de lithomancie (#183) : le ticket du 25/12 autorise le développement en recette et interdit tout changement de barème public '
-    + 'avant validation conjointe avec la Forge (#180) par le propriétaire (décision issue183-lithomancy-owner-recette-2026-12-26).',
   'preview:wild_caves': 'Grottes sauvages PvE (#184) : le ticket du 25/12 demande un prototype en recette propriétaire et interdit l\'activation publique et les '
     + 'barèmes définitifs avant son retour (décision issue184-wild-caves-owner-recette-2026-12-26 ; ouverture verrouillée dans le code).',
   'preview:creatures': 'Incubation publique (#135/#157) : OUVERTE à tous les inscrits le 24/12 (GO du propriétaire après l\'éclosion de recette, '

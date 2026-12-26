@@ -11,8 +11,8 @@
  *   - INCANTATION : une à la fois, quantité choisie, tout débité au lancement, échéance serveur (hors ligne compris), récupération
  *     volontaire et unique, jamais relancée seule. Coût, durée et version FIGÉS au lancement.
  *   - DRAPEAU `lithomancy` (#131). Privé/pilote = RECETTE : bâtiment et niveaux non débités, matériaux et pierres de TEST, durées ÷
- *     `speed`. Public = RÉEL. OFF = tout est fermé et conservé. La Forge ne consomme des pierres que si le propriétaire applique le barème
- *     `v3-affinite-183`, refusé tant que ce drapeau n'est pas public (server/village.js).
+ *     `speed`. Public = RÉEL. OFF = tout est fermé et conservé. Ouvert à tous avec le barème `v3-affinite-183`
+ *     de la Forge et ses paliers (applyOpening, GO du 26/12) ; ce barème est refusé tant que le drapeau n'est pas public (server/village.js).
  */
 const db        = require('./db');
 const previews  = require('./previews');
@@ -312,6 +312,51 @@ const OWNER_DECISIONS = [
     note: 'Demande du propriétaire du 25/12/2026 (#183) : Sanctuaire de lithomancie en recette privée sur son compte (matériaux et pierres de test) ; '
       + 'pas d\'activation publique ni de barème de Forge en pierres avant validation conjointe avec #180' },
 ];
+/**
+ * GO PUBLIC CONJOINT du propriétaire du 26/12/2026 (#180 et #183) : Sanctuaire + barème v3 de la Forge (pierres d'affinité) + 5 paliers du
+ * bâtiment, dans UNE transaction, une seule fois. Les pierres sont donc toujours fabricables quand la Forge en demande.
+ */
+const OPENING = { id: 'issue180-183-public-opening-2026-12-26', set: 'v3-affinite-183',
+  note: 'GO public conjoint du propriétaire du 26/12/2026 (#180 et #183) : Sanctuaire de lithomancie, Forge v3 en pierres d\'affinité et 5 paliers de la Forge ouverts à tous les inscrits, sans v2' };
+/**
+ * Un OFF fait au panel est respecté : rien n'est ouvert ni changé. La recette (stock, incantations, sanctuaire et Forge de TEST) est copiée dans
+ * `village_audit` puis retirée, jamais convertie. Niveaux, travaux payés, stocks et bonus réels : intacts.
+ */
+function applyOpening(d = OPENING) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  try {
+    const done = db.runTransaction(() => {
+      if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+      const s = previews.settings(KEY), actor = `décision ${d.id}`, old = { [KEY]: s.mode, forgeTiersMode: village.settings().forgeTiersMode };
+      let out = { [KEY]: 'inchangé (off au panel)' };
+      if (s.mode !== 'off' || s.updatedAt == null) {
+        const archive = {
+          stock: c.prepare('SELECT * FROM preview_sandbox_stock WHERE feature_key = ?').all(KEY),
+          incantations: c.prepare("SELECT * FROM village_incantations WHERE scope = 'sandbox'").all(),
+          buildings: c.prepare("SELECT * FROM village_buildings WHERE type = ? AND state = 'test'").all(TYPE),
+          forge: c.prepare('SELECT * FROM forge_trials').all(),
+        };
+        const users = [...new Set(Object.values(archive).flat().map(r => r.user_id))];
+        if (users.length) _audit('sandbox_archive', { id: d.id, ...archive }, actor);
+        for (const uid of users) previews.resetSandbox(KEY, uid, { confirm: KEY, actor });
+        if (s.mode !== 'public') previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor });
+        const set = village.applyForgeRecipeSet(d.set, { actor });
+        village.updateSettings({ forgeTiersMode: 'on' }, { actor });
+        out = { [KEY]: 'public', forgeSet: d.set, forgeTracks: set.changed.length, forgeTiersMode: 'on', sandboxAccounts: users.length };
+      }
+      _audit('owner_decision', { id: d.id, note: d.note, done: out }, actor);
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)').run(d.id, 'previews_lithomancy', JSON.stringify(old), JSON.stringify(out), out.forgeSet ? 'applied' : 'skipped');
+      return out;
+    });
+    if (done) console.log(`[lithomancie] Décision ${d.id} : ${JSON.stringify(done)}`);
+    return done && { id: d.id, done };
+  } catch (err) {
+    console.warn(`[lithomancie] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+    return { id: d.id, error: err.message };
+  }
+}
+
 /** Ouvre la recette une seule fois, seulement si le drapeau n'a jamais été touché (un OFF du panel est respecté). */
 function applyOwnerDecisions(list = OWNER_DECISIONS) {
   const c = conn();
@@ -341,5 +386,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   return out;
 }
 
-module.exports = { KEY, SOURCE, TYPE, KIND, DEFAULTS, LIMITS, OWNER_DECISIONS, init, applyOwnerDecisions, isPublic, scopeOf, open, items, settings, updateSettings, itemIds, stockOf,
+module.exports = { KEY, SOURCE, TYPE, KIND, DEFAULTS, LIMITS, OWNER_DECISIONS, OPENING, init, applyOwnerDecisions, applyOpening, isPublic, scopeOf, open, items, settings, updateSettings, itemIds, stockOf,
   kit, giveKit, start, collect, villageView, adminView };

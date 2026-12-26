@@ -516,8 +516,8 @@ const DigVillage = (() => {
       const st = el('span', 'vil-line-state', l.missing > 0 ? '✕' : '✓');
       if (l.missing > 0) st.appendChild(el('span', 'vil-line-lack', ` ${tr('missing', { n: num(Math.ceil(l.missing)) })}`));
       li.appendChild(st);
-      // #134 : raccourci vers la boutique communautaire (stock, prix et confirmation dans la Boutique)
-      const buy = !stock && !noBuy && l.res === 'material' && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
+      // #134 : raccourci vers la boutique communautaire (stock, prix et confirmation dans la Boutique) ; jamais pour une ressource fabriquée
+      const buy = !stock && !noBuy && l.res === 'material' && !_refined(l.id) && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
       if (buy) { li.classList.add('has-buy'); li.appendChild(buy); }
       list.appendChild(li);
     }
@@ -1315,6 +1315,13 @@ const DigVillage = (() => {
         rb.classList.add('vil-recipe-compact');
         card.appendChild(rb);
         if (busy) card.appendChild(el('p', 'vil-muted', tr('f_busy')));
+        // Barème v3 : pierres d'affinité manquantes → chemin direct vers le Sanctuaire (ou sa construction)
+        const li = _data.lithomancy, st = li && li.items.find(i => i.material === tk.material), need = st && nx.recipe.materials[st.id];
+        if (need && !li.test && st.owned < need) {
+          card.appendChild(el('p', 'vil-muted', tr('ft_need')));
+          const s = btn(tr('ft_sanct'), 'vil-btn vil-btn-wide vil-to-sanct', () => { _liItem = st.id; goTo('sanctuaire'); });
+          s.disabled = _busy || !!_confirm; card.appendChild(s);
+        }
         if (!_confirm) {
           const go = btn(tr('f_go', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide', () => {
             _msg = null;
