@@ -150,7 +150,9 @@ Le même prix pour tous ne peut pas être à la fois très bas pour un débutant
 - Outil : `tools/balance/accessible-prices-134-sim.js <copie de la base>` (3 s, lecture seule, refuse la base de production) ;
   60 joueurs simulés pour chacun des 4 profils. Tableaux complets : `2026-12-26_ticket-134-simulations-accessibles.md`.
 - Test : `test/accessible-prices-134-sim.test.js`, qui vérifie qu'aucun barème proposé n'ouvre de boucle.
-- VALIDATION_ICI
+- `node scripts/validate.js` : profil STANDARD, 11/280 fichiers, **102/102 verts** en 26 s (arbre `17e4672c5c95`). La suite complète est
+  lancée par GitHub Actions ; son résultat est donné dans le commentaire du ticket.
+- Branche `docs/134-bareme-accessible`, intégrée dans `develop`. Aucun déploiement : aucun fichier du jeu ne change.
 - **Limites** : les données réelles sont minces (4 joueurs actifs cette saison, à 12, 62, 142 et 802 m ; soldes de 5 600 pièces
   à 62 m et 11 300 à 142 m). Les efforts sont donc simulés, et supposent que toutes les pièces vont à l'achat. Les gains de bombes sont
   des maximums théoriques. L'effet d'une baisse sur le nombre de ventes n'est pas prévisible avec une seule vente observée.
