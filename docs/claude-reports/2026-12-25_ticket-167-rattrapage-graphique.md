@@ -124,3 +124,79 @@ sans coût (`quete_coins100` ← pièces, `quete_find_gem` ← gemmes, `coffres`
 - supprimé : dossier de session `/tmp/dig-session-167-…` (7.7 Mo)
 - supprimé : base de test du worktree `ticket-167/server/data/test-167.sqlite` (5.1 Mo)
 - supprimé : worktree du ticket `/home/ubuntu/dig-worktrees/ticket-167` (180.3 Mo) — branche conservée
+
+---
+
+# Session du 27/12/2026 — lot 2 : Fer météorique et médailles
+
+**EN LIGNE — BÊTA RÉELLE (tous) — SHA servi `d1595ea`, en attente de recette**
+Déjà livré : icônes du Village, des Runes et des Objets spéciaux → Cette session : vrai visuel du Fer météorique
+(retour du propriétaire du 25/12), cinq autres blocs dans le même cas, médailles d'argent et de bronze.
+
+## Pourquoi le Fer météorique montrait encore un emoji
+
+L'illustration existait : générée dans l'atelier le 17/12 à 13:04 et « appliquée » aussitôt. Mais pour un **bloc**,
+l'atelier n'écrit que le **brouillon** du catalogue ; ce brouillon n'a jamais été publié. Les joueurs voyaient donc
+toujours ☄. L'image représente bien une pierre métallique sombre à cratères et reflets : **aucune génération nécessaire**.
+Cristal ancien, boule de neige, paquet cadeau, bonnet de Noël et bouchon de champagne étaient dans le même cas.
+
+## Changements
+
+- `server/blockCatalog.js` `publishChosenImages` : publie **une seule fois** ces 6 images (nouvelle version du catalogue),
+  seulement si le brouillon porte encore ce choix exact et si le bloc publié n'a pas d'image. Seul le champ `image` change :
+  PV, récompense, poids, rareté, profondeur et identifiants identiques. Autres saisies du brouillon conservées.
+- Même image partout : minage, inventaire, runes, boutique de matériaux, village, duels (`IconLibrary`), et désormais les
+  sources d'œufs du bestiaire et de la chasse (`public/js/creatures.js`), qui affichaient encore des emojis.
+- Médailles d'argent et de bronze (`ui:medaille_argent`, `ui:medaille_bronze`), même forme que l'or.
+- Objectifs « 100 pièces » et « trouver une gemme » : réutilisation des images Pièces et Gemmes, sans appel.
+- Changelog joueur : `2026-12-27-nouvelles-icones-lot2`. Bientôt : aucune annonce (rattrapage graphique).
+
+## Non fait
+
+- **Bombes** : OpenAI a refusé les deux premières demandes (pétard, bombe de roche ; `moderation_blocked`, 0 USD). Je n'ai
+  pas reformulé pour contourner ce filtre, ni demandé les deux dernières. Les emojis restent.
+- Bonhomme de neige et pain d'épices : images existantes jamais choisies par le propriétaire (aspect de caillou), laissées en emoji.
+
+## API IA
+
+4 appels `gpt-image-2.5-sunburst` : 2 réussis (0,16 USD estimés), 2 refusés (0 USD).
+
+## Recette UX
+
+Captures réelles 320 / 390 / PC relues ; e2e `test/e2e/block-images-167.e2e.js` 31/31 (repli emoji si l'image échoue, aucun
+débordement, aucune erreur JS). U13 tenu sauf bombes ; U14 sans objet (images fixes). Cache : URL par empreinte, donc
+immuable sans risque d'ancienne image.
+Limite : les médailles et les matériaux de la boutique/inventaire sont contrôlés par leur rendu commun, pas écran par écran.
+
+## Validation et déploiement
+
+- **Tests locaux** : `validate.js` CRITIQUE, 296/296 fichiers, 2268/2268, 16 min 05 s (arbre `f45e34fa36ea`) ; preuve réutilisée
+  pour develop et la release (même arbre).
+- **GitHub Actions** : branche https://github.com/ReC82/Dig/actions/runs/52026326551 ; `develop` `d1595ea`
+  https://github.com/ReC82/Dig/actions/runs/52027961448 ; `main` https://github.com/ReC82/Dig/actions/runs/52027964233 — success.
+- **Version servie** : `1.0.0+d1595ea` sur dig.lodygames.com et dig.lodylands.com.
+- **SHA sur `develop`** : `d1595ea` (branche `c1a0ec0`). Procédure de test : en-tête de `test/e2e/block-images-167.e2e.js`.
+- Copie de la base : empreintes des 6 tables joueurs identiques ; catalogue v6 → v7, 6 champs `image` changés, 0 autre écart.
+- Sauvegarde vérifiée : `~/backups/dig/dig-20261227-005525-pre-deploy-d1595ea.sqlite`. Après déploiement : `quick_check` ok,
+  mêmes nombres de lignes, journal « images publiées (v7) », image du Fer météorique servie (200, `image/webp`).
+- Aucun drapeau modifié.
+
+## Retour arrière
+
+Panel → catalogue de blocs → version précédente (jamais rejoué) ; médailles et objectifs : Atelier → pictogramme d'origine.
+Code : SHA précédent `d3f9e6e`, base inchangée hors ajouts.
+
+## Test à faire
+
+1. Mine à partir de 650 m : le Fer météorique est une pierre métallique sombre à cratères (il est rare).
+2. Plus rapide : Collection → Diglings → Bestiaire → un Digling fossile : les blocs légendaires sont illustrés.
+3. Saison → Classement : les 2e et 3e places portent une médaille illustrée.
+
+## Décisions demandées
+
+Aucune décision utilisateur nécessaire. Classement : **Après lancement**.
+Choix faits seul : publier aussi les 5 autres images déjà choisies au brouillon ; ne pas insister sur les bombes.
+
+## Reste à faire
+
+Lot 3 proposé dans `docs/DA-RATTRAPAGE-167.md` (22 pictogrammes restants).
