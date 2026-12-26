@@ -1133,6 +1133,25 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #170 (ticket du propriétaire du 25/12) : butins naturels selon le régime, en recette du propriétaire ; ouverture publique
+    // après sa recette. L'entrée du changelog (replacesSoon « expeditions-naturelles ») l'archivera alors.
+    id: 'issue170-soon-expeditions-naturelles-2026-12-26', soonKey: 'expeditions-naturelles',
+    item: {
+      category: SOON, icon: '🌿', sortOrder: 22,
+      titles: { fr: 'De nouvelles trouvailles en expédition', en: 'New finds on expeditions', nl: 'Nieuwe vondsten op expeditie', es: 'Nuevos hallazgos en expedición' },
+      summaries: { fr: 'Chaque espèce de Digling rapportera des trouvailles naturelles liées à son régime alimentaire.',
+        en: 'Each Digling species will bring back natural finds that match its diet.',
+        nl: 'Elke Digling-soort brengt natuurlijke vondsten mee die bij zijn dieet passen.',
+        es: 'Cada especie de Digling traerá hallazgos naturales según su dieta.' },
+      bodies: {
+        fr: 'Un herbivore et un carnivore ne reviendront pas du même lieu avec le même butin. Avec de la chance, certains dénicheront même une graine rare.',
+        en: 'A herbivore and a carnivore won\'t come back from the same place with the same loot. With some luck, a few will even dig up a rare seed.',
+        nl: 'Een herbivoor en een carnivoor komen niet met dezelfde buit van dezelfde plek terug. Met wat geluk vinden sommige zelfs een zeldzaam zaadje.',
+        es: 'Un herbívoro y un carnívoro no volverán del mismo lugar con el mismo botín. Con suerte, algunos encontrarán incluso una semilla rara.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
@@ -1210,6 +1229,7 @@ function applySoonDecisions(list = SOON_DECISIONS, { now = new Date(), changelog
 const SOON_IMAGE_DECISIONS = [
   { id: 'issue121-soon-image-village-2026-12-19', soonKey: 'village-evolutions', image: '/assets/village/v1/house-1-256.webp' },
   { id: 'issue180-soon-image-forge-niveaux-2026-12-26', soonKey: 'forge-niveaux', image: '/assets/village/v1/forge-1-256.webp' },
+  { id: 'issue170-soon-image-expeditions-naturelles-2026-12-26', soonKey: 'expeditions-naturelles', image: '/assets/creatures/zones/v1/rives_lac-320.webp' },
   // #158 : vignette de l'annonce Bientôt de l'exploration (illustration de la zone « lisière », générée pour le ticket)
   { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];

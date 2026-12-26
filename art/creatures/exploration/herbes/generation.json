@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T03:17:10.566Z",
+  "material": "herbes",
+  "candidate": "herbes-20261226-031640-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A small tied bundle of fresh wild herbs, premium stylized 3D low-poly game resource icon. Long slender green grass blades and leafy herb stems with two tiny white flowers, tied in the middle by a thin straw string. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: fresh spring greens, pale yellow-green tips, tiny cream-white flowers, straw beige string. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "9690ee0352771a2ff86501881ea0b41fc18fe2512c7cf5044b8214273033c720",
+  "usage": {
+    "input_tokens": 1294,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 270
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3050
+  },
+  "cost_usd": 0.0818,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30222,
+  "raw_sha256": "36d27f342d08577efdf21a90402f291c713c2a72cb483d2d91dd16e39633d6c5",
+  "prompt": "A small tied bundle of fresh wild herbs, premium stylized 3D low-poly game resource icon. Long slender green grass blades and leafy herb stems with two tiny white flowers, tied in the middle by a thin straw string. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: fresh spring greens, pale yellow-green tips, tiny cream-white flowers, straw beige string. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "herbes-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6900596618652344,
+        "partialRatio": 0.3099403381347656,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 78,
+          "top": 40,
+          "right": 843,
+          "bottom": 973,
+          "width": 766,
+          "height": 934
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1884765625,
+      "top": 0.1201171875,
+      "right": 0.1884765625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        121,
+        127,
+        58
+      ],
+      "highlightRatio": 0.37,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.78,
+        "bloc pierre (#374151)": 2.42,
+        "page (#111827)": 4.17
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 715309,
+        "sha256": "cbc0e06ccce75a38d8653fe0e3e37b91710b8d900f45f2a140f6b4fc9b5ed4a5"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 15346,
+        "sha256": "cdc1e0a3eecddb8681baf2e7efd355bf833e6edb9f6b3a669362473136418f07"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5996,
+        "sha256": "375b27f99d6ee5269cbd9302c6ac865bdac1d05b3416788ba7f661ec42210226"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

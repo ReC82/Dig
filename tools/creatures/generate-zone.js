@@ -43,6 +43,11 @@ const PROMPTS = {
     'faces with clean faceted blocks, a small wooden mine cart with a few dark lumps of coal, scattered cut stones, a dark ' +
     'tunnel entrance framed by wooden beams in the background, a little dry grass on the ledges. Palette: warm grey and ' +
     'beige stone, dark charcoal coal, warm wood, pale blue sky. ' + COMMON,
+  // #170 — destination de RECETTE (Opalisse seulement) : rives d'un lac, butins naturels selon le régime
+  rives_lac: 'Original scene: the calm shore of a small forest lake. Clear turquoise water in the middle ground with gentle ' +
+    'ripples and a few lily pads, tall cattail reeds and grasses along the bank, a small weathered wooden jetty on the right, ' +
+    'soft green hills and a few trees in the background. Palette: turquoise and soft blue water, fresh reed greens, warm sand ' +
+    'and wood. ' + COMMON,
   // #168 — expéditions hivernales de Niviko (périmètre « givre », jamais les zones normales)
   grotte_givre: 'Original scene: the entrance of a frozen ice cave in a snowy mountainside. Large translucent blue ice ' +
     'crystals and icicles framing a glowing cave mouth, a few ancient clear ice blocks with deep blue reflections beside ' +
