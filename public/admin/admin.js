@@ -4661,7 +4661,8 @@ function secRenderPlayer(d) {
     const parts = [
       ['manual', '👆 Manuels (cette saison)', og.manual],
       ['auto', '🤖 Auto-Dig (cette saison)', og.auto],
-      ['susp', '⚠ Coups jugés suspects (cette saison)', og.suspicious],
+      ['susp', `⚠ Finis par une tape trop rapide (cette saison)${og.suspiciousValid ? `, dont ${secFmt(og.suspiciousValid)} déjà touchés par un coup valide` : ''}`, og.suspicious],
+      ...(og.special ? [['special', '💣 Bombes, potions de Rage et clés (cette saison)', og.special]] : []),
       ['outside', '📦 Ni manuels ni Auto-Dig (hors saison en cours)', og.outsideSeason],
     ];
     const bar = secEl('div', 'sec-origin-bar');
@@ -4695,7 +4696,8 @@ function secRenderPlayer(d) {
     if (og.seasonDepthBlocks != null) {
       const diff = og.seasonDepthBlocks - og.season;
       orig.appendChild(secEl('p', `sec-origin-check${Math.abs(diff) > 1 ? ' sec-origin-check--warn' : ''}`,
-        `Contrôle de cohérence (déduit) : la profondeur repart à 1 m à chaque saison ; ${secFmt(ss?.maxDepth, ' m')} atteints ≈ ${secFmt(og.seasonDepthBlocks)} blocs cassés cette saison, ${secFmt(og.season)} comptés (manuels + Auto-Dig + suspects). `
+        `Contrôle de cohérence (déduit) : la profondeur repart à 1 m à chaque saison ; ${secFmt(ss?.maxDepth, ' m')} atteints ≈ ${secFmt(og.seasonDepthBlocks)} blocs cassés cette saison, ${secFmt(og.season)} comptés (manuels + Auto-Dig + tapes trop rapides + bombes/potions/clés). `
+        + (og.validated != null && og.validated !== og.manual ? `Au classement : ${secFmt(og.validated)} des ${secFmt(og.manual)} blocs manuels validés par le serveur. ` : '')
         + (Math.abs(diff) <= 1 ? '✓ Tous les blocs de la saison sont attribués.'
           : diff > 0 ? `⚠ ${secFmt(diff)} bloc(s) de la saison non attribué(s) (coups suspects d’avant #74, ou compteur à vérifier dans le diagnostic avancé).`
             : `⚠ ${secFmt(-diff)} bloc(s) compté(s) de plus que la profondeur (retour en arrière ou compteur à vérifier dans le diagnostic avancé).`)));

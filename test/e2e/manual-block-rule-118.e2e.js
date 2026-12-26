@@ -36,6 +36,8 @@ async function api(method, url, body, headers = {}) {
 async function ready(game) {
   await game.waitForFunction(() => typeof GameState !== 'undefined' && Blocks.current && GameState.seasonStats.seasonId > 0, null, { timeout: 20000 });
   await game.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  // Fenêtres d'annonce (duels, quoi de neuf…) ajoutées depuis : hors sujet ici, masquées pour ne pas couvrir le bloc
+  await game.addStyleTag({ content: '#pvp-intro, #discovery-modal, #news-modal { display: none !important; }' });
   // Auto-Dig piloté par l'essai : 0 dégât entre les étapes (le minuteur réel du jeu tourne toujours)
   await game.evaluate(() => { window.__ad = 0; Upgrades.getAutoDigDamage = () => window.__ad; });
   await game.evaluate(() => _pollSeason());
@@ -115,9 +117,11 @@ async function run(browser, rule, viewport) {
   }, mixed ? { manual: 1, auto: 0 } : { manual: 0, auto: 1 });
   await scenario(game, 'E bloc 100 % Auto-Dig', async () => { await autoFinish(game); }, { manual: 0, auto: 1 });
 
-  // G (mesure de la règle #74, inchangée) : rafale humaine rapide ~9,5 tapes/s pendant 4 s, puis le coup qui casse
-  if (!mixed) {
+  // G (mesure de la règle #74, inchangée dans les deux règles) : rafale humaine rapide ~9,5 tapes/s pendant 4 s, puis le coup qui casse
+  {
+    await game.waitForTimeout(3100);   // cadence retombée : les premiers coups de la rafale sont valides
     await idle(game);
+    const valid0 = await game.evaluate(() => GameState.seasonStats.suspiciousValidBlocks || 0);
     const b = await counters(game);
     await setHp(game, 1e6);
     const box = await game.locator('#block').boundingBox();
@@ -137,6 +141,7 @@ async function run(browser, rule, viewport) {
     assert.strictEqual(a.destroyed - b.destroyed, 1);
     assert.strictEqual(a.suspicious - b.suspicious, 1, 'bloc cassé en rafale > max_effective_cps : « suspect » (règle #74)');
     assert.strictEqual(a.manual - b.manual, 0);
+    assert.strictEqual(await game.evaluate(() => GameState.seasonStats.suspiciousValidBlocks || 0) - valid0, 1, 'mesuré : bloc déjà touché par un coup valide');
     log(`[${rule}] G rafale humaine ${cps.toFixed(1)} tapes/s (39 coups) puis coup final : manuels ${b.manual}→${a.manual}, suspects ${b.suspicious}→${a.suspicious}, ${sus}/39 coups jugés suspects`);
   }
 
@@ -190,7 +195,7 @@ async function run(browser, rule, viewport) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   try {
     const res = [];
     res.push(await run(browser, 'last_hit', { width: 1280, height: 900 }));

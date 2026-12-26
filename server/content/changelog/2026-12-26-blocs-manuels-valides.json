@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-blocs-manuels-valides",
+  "ticket": 118,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "season",
+  "audience": "registered",
+  "titles": {
+    "fr": "Classement : des blocs cassés à la main ne sont plus perdus",
+    "en": "Ranking: blocks broken by hand are no longer lost",
+    "nl": "Klassement: met de hand gebroken blokken gaan niet meer verloren",
+    "es": "Clasificación: ya no se pierden bloques rotos a mano"
+  },
+  "summaries": {
+    "fr": "Le problème d'un bloc manuel parfois non compté quand tu tapais un peu trop vite est corrigé. Ta profondeur au classement suit aussi tout de suite un bloc que l'Auto-Dig termine après toi. Les scores passés ne changent pas.",
+    "en": "The problem of a manual block sometimes not counted when you tapped slightly too fast is fixed. Your depth in the ranking also follows right away when Auto-Dig finishes a block after you. Past scores do not change.",
+    "nl": "Het probleem dat een handmatig blok soms niet telde als je net iets te snel tikte, is opgelost. Je diepte in het klassement volgt nu ook meteen als Auto-Dig een blok na jou afmaakt. Eerdere scores veranderen niet.",
+    "es": "El problema de un bloque manual que a veces no contaba cuando tocabas un poco demasiado rápido está corregido. Tu profundidad en la clasificación también se actualiza al momento cuando el Auto-Dig termina un bloque después de ti. Los resultados pasados no cambian."
+  }
+}
