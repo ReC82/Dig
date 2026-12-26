@@ -41,7 +41,9 @@ const ZONE_RE = /^[a-z][a-z0-9_]{1,31}$/;
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
 // Phases visibles (fraction du trajet écoulée) : départ 0–10 %, exploration 10–90 %, retour 90–100 %, puis « rentrée ».
-const PHASE_DEPART = 0.1, PHASE_RETURN = 0.9;
+// Étapes AFFICHÉES du trajet (#186) : un tiers aller, un tiers sur place, un tiers retour — aucune incidence sur la durée,
+// le butin ou la stamina. Envoyées au client (`trip`) pour que la scène et l'étiquette suivent les mêmes bornes.
+const PHASE_DEPART = 1 / 3, PHASE_RETURN = 2 / 3;
 
 class ExploreError extends Error {
   constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
@@ -558,6 +560,7 @@ function _expView(e, nowMs) {
   if (!e) return null;
   const phase = _phase(e, nowMs);
   return { uuid: e.uuid, zoneId: e.zone_id, status: e.status, phase, test: !!e.test, startedAt: new Date(e.started_ms).toISOString(), endsAt: new Date(e.ends_ms).toISOString(),
+    trip: { out: PHASE_DEPART, back: PHASE_RETURN },
     durationMs: e.ends_ms - e.started_ms, leftMs: Math.max(0, e.ends_ms - nowMs), progress: Math.max(0, Math.min(1, (nowMs - e.started_ms) / Math.max(1, e.ends_ms - e.started_ms))),
     // Le butin reste secret jusqu'à la récupération
     ...(e.status === 'claimed' ? { loot: _json(e.loot, {}) } : {}) };
