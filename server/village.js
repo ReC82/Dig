@@ -1124,6 +1124,8 @@ function playerView(userId) {
     buyable: s.stage === 'developing' && nextRecipe ? (house ? house.open.map(p => ({ px: p.px, py: p.py, ring: p.ring })) : Grid.adjacentParcels(s.parcels, st.gridParcels)) : [],
     lockedParcels: s.stage === 'developing' && nextRecipe && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
+    // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
+    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy'].map(k => [k, previews.playerMode(k, userId)])),
     alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
     crops: (() => { try { return require('./crops').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #171 : null hors recette
     smelting: (() => { try { return require('./smelting').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #181 : null = fonte fermée

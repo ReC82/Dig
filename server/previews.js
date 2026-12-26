@@ -9,11 +9,15 @@
  *   - `off`     : personne. Les routes répondent 404, comme pour une fonctionnalité inconnue (aucune énumération).
  *   - `private` : seulement les comptes de la liste « privée » (le compte du propriétaire, résolu par son ID stable).
  *   - `pilot`   : liste privée + liste « pilotes ».
- *   - `public`  : tous les comptes inscrits. Exige « GO » + une note (décision écrite du propriétaire).
+ *   - `test`    : TEST GRATUIT (#139, décision du propriétaire du 26/12/2026) — tous les comptes inscrits, bac à sable par compte
+ *                 (`sandbox: true`), aucun débit ni gain réel. Refusé tant que la fonctionnalité ne déclare pas `testReady` (isolation
+ *                 vérifiée par ses tests). Une note suffit, pas de « GO ».
+ *   - `public`  : BÊTA RÉELLE — tous les comptes inscrits. Exige « GO » + une note (décision écrite du propriétaire).
+ * Les modes privé et pilote ne servent plus qu'à la mise au point technique : aucun gameplay jouable n'y reste réservé au propriétaire.
  * Les listes contiennent des ID de compte (users.id). Le panel accepte des pseudos ou des ID ; le serveur les
  * résout et ne stocke que l'ID : renommer un compte ne change pas l'accès.
  *
- * Bac à sable (modes private et pilot) : stocks, journal et état expérimentaux, rangés par (fonctionnalité,
+ * Bac à sable (modes private, pilot et test) : stocks, journal et état expérimentaux, rangés par (fonctionnalité,
  * compte) dans des tables dédiées `preview_sandbox_*`. Le compte 0 désigne l'état PARTAGÉ de la fonctionnalité
  * (ex. progression commune d'un monument en avant-première). Rien ici ne lit ni n'écrit la sauvegarde du joueur,
  * le classement, la monnaie ou un autre joueur : c'est la règle d'isolation, vérifiée par les tests.
@@ -32,9 +36,10 @@ const db = require('./db');
 
 const conn = () => db.getDb();
 
-const MODES = ['off', 'private', 'pilot', 'public'];
-const SANDBOX_MODES = new Set(['private', 'pilot']);
+const MODES = ['off', 'private', 'pilot', 'test', 'public'];
+const SANDBOX_MODES = new Set(['private', 'pilot', 'test']);
 const MAX_LIST = 20;
+const MAX_ADMIN_SANDBOXES = 50;   // mode test : un bac à sable par joueur, le panel n'en détaille que les derniers actifs
 const MAX_ITEMS = 300;
 const MAX_EVENTS = 2000;
 const MAX_STATE_BYTES = 64 * 1024;
@@ -46,6 +51,9 @@ const ITEM_RE = /^[a-z0-9][a-z0-9_.:-]{0,47}$/;
 /**
  * Fonctionnalités en avant-première. `items: 'block'` : les articles du stock sont des identifiants du
  * catalogue de blocs publié (refus des autres). Les textes joueur (FR/EN/NL/ES) vivent côté client.
+ * `beta: true` (#139) : une fois publique, l'écran porte la pastille BÊTA (règles encore susceptibles d'évoluer, progression réelle).
+ * `testReady: '<preuve>'` (#139) : l'isolation du mode TEST est faite et testée pour TOUT compte (aucun débit, gain, statistique ni
+ * immobilisation réels, aucun outil admin nécessaire). Sans elle, le mode `test` est refusé : la fonctionnalité reste « en développement ».
  */
 const FEATURES = {
   // #132 : inventaire et monuments séparés (commentaire du propriétaire du 16/12/2026) pour pouvoir les ouvrir,
@@ -111,6 +119,7 @@ const FEATURES = {
   creatures: {
     label: 'Œufs fossilisés, incubation et créatures',
     ticket: 135,
+    beta: true,
     items: 'block',
     ownEntry: true,
     description: 'Collection → 🎒 Inventaire → 🥚 Objets spéciaux / 🦎 Créatures. Privé/pilote : œufs de TEST (rubrique 🥚 Créatures du panel), incubateur de test, charbon de test (injecter « charbon »). Public : incubateur à construire dans Mon village, charbon de l\'inventaire réel. Drop réel : interrupteur séparé (GO).',
@@ -163,6 +172,7 @@ const FEATURES = {
   alchemy: {
     label: 'Atelier d\'alchimie et catalyseurs d\'éclosion',
     ticket: 169,
+    beta: true,
     items: 'none',
     ownEntry: true,
     description: 'Mon village : bâtiment Atelier d\'alchimie, fabrication de catalyseurs (−10 / −30 / −60 min d\'incubation) et utilisation sur un œuf au chaud et soigné. Exige aussi le village. Recettes 🏡 Mon village → ⚗️ Alchimie. OFF : fabrication et utilisation suspendues, stocks conservés. Privé/pilote : RÉEL pour les comptes listés.',
@@ -171,6 +181,7 @@ const FEATURES = {
   crops: {
     label: 'Cultures et puits du village (graines, eau, récolte)',
     ticket: 171,
+    beta: true,
     items: 'list',
     itemIds: () => require('./crops').ITEM_IDS,
     ownEntry: true,
@@ -180,6 +191,7 @@ const FEATURES = {
   smelting: {
     label: 'Fonte de la Forge (lingots de fer)',
     ticket: 181,
+    beta: true,
     items: 'list',
     itemIds: () => require('./smelting').itemIds(),
     ownEntry: true,
@@ -189,6 +201,7 @@ const FEATURES = {
   chest_keys: {
     label: 'Atelier d\'artisanat et clés des coffres de la mine',
     ticket: 182,
+    beta: true,
     items: 'list',
     itemIds: () => require('./chestKeys').itemIds(),
     ownEntry: true,
@@ -198,6 +211,7 @@ const FEATURES = {
   lithomancy: {
     label: 'Sanctuaire de lithomancie (pierres d\'affinité)',
     ticket: 183,
+    beta: true,
     items: 'list',
     itemIds: () => require('./lithomancy').itemIds(),
     ownEntry: true,
@@ -208,6 +222,7 @@ const FEATURES = {
   wild_caves: {
     label: 'Grottes sauvages (combats PvE des Diglings)',
     ticket: 184,
+    beta: true,
     items: 'none',
     ownEntry: true,
     publicLocked: 'Grottes sauvages (#184) : recette seulement. L\'ouverture publique demande le retour du propriétaire (barème, œufs, visuels), puis une livraison.',
@@ -291,6 +306,11 @@ function init() {
     CREATE TRIGGER IF NOT EXISTS trg_preview_audit_no_delete BEFORE DELETE ON preview_audit
       BEGIN SELECT RAISE(ABORT, 'preview_audit est en ajout seul (#131)'); END;
   `);
+  // #139 : mode TEST = ligne `pilot` + `test_open`. La contrainte CHECK de `mode` reste intacte (pas de table recréée) et un retour
+  // arrière du code retombe sur les seuls comptes listés, jamais sur une ouverture réelle.
+  if (!conn().prepare('PRAGMA table_info(preview_features)').all().some(c => c.name === 'test_open')) {
+    conn().exec('ALTER TABLE preview_features ADD COLUMN test_open INTEGER NOT NULL DEFAULT 0');
+  }
 }
 
 function _audit(key, action, { userId = null, details = null, actor = null } = {}) {
@@ -318,7 +338,7 @@ function settings(key) {
   const k = _mustFeature(key);
   const r = conn().prepare('SELECT * FROM preview_features WHERE feature_key = ?').get(k);
   return {
-    key: k, mode: r && MODES.includes(r.mode) ? r.mode : 'off',
+    key: k, mode: r && MODES.includes(r.mode) ? (r.mode === 'pilot' && r.test_open ? 'test' : r.mode) : 'off',
     privateIds: _ids(r?.private_ids), pilotIds: _ids(r?.pilot_ids),
     note: r?.note ?? null, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
@@ -336,12 +356,24 @@ function access(key, userId, s = null) {
   const st = s ?? settings(k);
   if (st.mode === 'off') return { allowed: false, reason: 'off', sandbox: false };
   if (st.mode === 'public') return { allowed: true, reason: 'public', sandbox: false };
+  if (st.mode === 'test') return { allowed: true, reason: 'test', sandbox: true };   // même essai pour tous, propriétaire compris
   if (st.privateIds.includes(uid)) return { allowed: true, reason: 'private', sandbox: true };
   if (st.mode === 'pilot' && st.pilotIds.includes(uid)) return { allowed: true, reason: 'pilot', sandbox: true };
   return { allowed: false, reason: st.mode === 'private' ? 'not_private' : 'not_pilot', sandbox: false };
 }
 /** Raccourci pour les notifications, annonces et popups : vrai seulement si le compte voit la fonctionnalité. */
 const visibleTo = (key, userId) => access(key, userId).allowed;
+
+/**
+ * Pastille du joueur (#139) : 'test' (essai gratuit), 'beta' (progression réelle, règles encore susceptibles d'évoluer) ou null
+ * (stable, fermé, ou mise au point technique). Ne dépend jamais du compte : propriétaire et inscrits voient le même statut.
+ */
+function playerMode(key, userId) {
+  const a = access(key, userId);
+  if (!a.allowed) return null;
+  if (a.reason === 'test') return 'test';
+  return a.reason === 'public' && FEATURES[_feature(key)].beta ? 'beta' : null;
+}
 
 /** Résout une liste de pseudos exacts (casse ignorée) ou d'ID en ID de compte existants ; refuse l'inconnu. */
 function _resolve(list, label) {
@@ -360,7 +392,7 @@ function _resolve(list, label) {
 }
 
 /**
- * Modifie le mode et/ou les listes (journalisé). Passage en `public` : `go: 'GO'` et une note obligatoires.
+ * Modifie le mode et/ou les listes (journalisé). Passage en `public` : `go: 'GO'` et une note obligatoires ; en `test` : isolation déclarée et note.
  * Passage en `private`/`pilot` sans aucun compte listé : refusé (la fonctionnalité serait ouverte à personne
  * sans qu'on le voie).
  */
@@ -370,7 +402,7 @@ function updateSettings(key, input = {}, { actor = 'admin' } = {}) {
   const next = { mode: before.mode, privateIds: before.privateIds, pilotIds: before.pilotIds };
   const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (input.mode !== undefined) {
-    if (!MODES.includes(input.mode)) throw new PreviewError(400, 'Mode : off, private, pilot ou public.', 'bad_mode');
+    if (!MODES.includes(input.mode)) throw new PreviewError(400, 'Mode : off, private, pilot, test ou public.', 'bad_mode');
     next.mode = input.mode;
   }
   if (input.privateAccounts !== undefined) next.privateIds = _resolve(input.privateAccounts, 'Accès privé');
@@ -380,17 +412,21 @@ function updateSettings(key, input = {}, { actor = 'admin' } = {}) {
     if (input.go !== 'GO') throw new PreviewError(400, 'Ouverture à tous : tape « GO » (décision écrite du propriétaire).', 'go_required');
     if (note.length < 3) throw new PreviewError(400, 'Ouverture à tous : note obligatoire (référence de la décision du propriétaire).', 'note_required');
   }
+  if (next.mode === 'test' && before.mode !== 'test') {
+    if (!FEATURES[k].testReady) throw new PreviewError(409, 'Test gratuit refusé : l\'isolation de cette fonctionnalité n\'est pas encore prête (testReady). Elle reste en développement.', 'test_not_isolated');
+    if (note.length < 3) throw new PreviewError(400, 'Test gratuit ouvert à tous : note obligatoire (référence du ticket).', 'note_required');
+  }
   if (next.mode === 'private' && !next.privateIds.length) throw new PreviewError(400, 'Mode privé : indique au moins un compte (ex. lody).', 'empty_list');
   if (next.mode === 'pilot' && !next.privateIds.length && !next.pilotIds.length) throw new PreviewError(400, 'Mode pilote : indique au moins un compte.', 'empty_list');
   const changes = {};
   for (const f of ['mode', 'privateIds', 'pilotIds']) if (JSON.stringify(before[f]) !== JSON.stringify(next[f])) changes[f] = { from: before[f], to: next[f] };
   if (!Object.keys(changes).length) return settings(k);
   db.runTransaction(() => {
-    conn().prepare(`INSERT INTO preview_features (feature_key, mode, private_ids, pilot_ids, note, updated_at, updated_by)
-      VALUES (?, ?, ?, ?, ?, datetime('now'), ?)
-      ON CONFLICT(feature_key) DO UPDATE SET mode = excluded.mode, private_ids = excluded.private_ids, pilot_ids = excluded.pilot_ids,
+    conn().prepare(`INSERT INTO preview_features (feature_key, mode, test_open, private_ids, pilot_ids, note, updated_at, updated_by)
+      VALUES (?, ?, ?, ?, ?, ?, datetime('now'), ?)
+      ON CONFLICT(feature_key) DO UPDATE SET mode = excluded.mode, test_open = excluded.test_open, private_ids = excluded.private_ids, pilot_ids = excluded.pilot_ids,
         note = excluded.note, updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
-      .run(k, next.mode, JSON.stringify(next.privateIds), JSON.stringify(next.pilotIds), note || null, actor);
+      .run(k, next.mode === 'test' ? 'pilot' : next.mode, next.mode === 'test' ? 1 : 0, JSON.stringify(next.privateIds), JSON.stringify(next.pilotIds), note || null, actor);
     _audit(k, 'settings', { details: { ...changes, ...(note ? { note } : {}) }, actor });
   });
   return settings(k);
@@ -423,10 +459,10 @@ function _uid(userId, { allowShared = false } = {}) {
   if (Number.isSafeInteger(n) && (n > 0 || (allowShared && n === SHARED))) return n;
   throw new PreviewError(400, 'Compte invalide.', 'bad_user');
 }
-/** Le bac à sable n'existe qu'en private/pilot ; en public ou off, aucune écriture de test n'est acceptée. */
+/** Le bac à sable n'existe qu'en private/pilot/test ; en public ou off, aucune écriture de test n'est acceptée. */
 function _mustSandbox(k) {
   const s = settings(k);
-  if (!SANDBOX_MODES.has(s.mode)) throw new PreviewError(409, 'Bac à sable fermé : la fonctionnalité n\'est ni en privé ni en pilote.', 'not_sandbox');
+  if (!SANDBOX_MODES.has(s.mode)) throw new PreviewError(409, 'Bac à sable fermé : la fonctionnalité n\'est ni en privé, ni en pilote, ni en test.', 'not_sandbox');
   return s;
 }
 
@@ -507,7 +543,7 @@ function inject(key, userId, item, qty, { actor = 'admin', note = '' } = {}) {
   const uid = _uid(userId, { allowShared: true });
   const s = _mustSandbox(k);
   // Même décision que pour le joueur : en mode privé, un compte seulement « pilote » n'a pas de bac à sable actif
-  if (uid !== SHARED && !access(k, uid, s).allowed) {
+  if (uid !== SHARED && (!access(k, uid, s).allowed || (s.mode === 'test' && !db.getUserById(uid)))) {
     throw new PreviewError(400, 'Ce compte n\'a pas accès à l\'avant-première dans le mode actuel : rien n\'est injecté.', 'not_listed');
   }
   const text = String(note ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -582,14 +618,16 @@ function _name(id) { return id === SHARED ? '(partagé)' : db.getUserById(id)?.u
 function adminView({ pvpSettings = null } = {}) {
   const features = Object.entries(FEATURES).map(([k, f]) => {
     const s = settings(k);
-    const users = conn().prepare(`SELECT user_id FROM preview_sandbox_stock WHERE feature_key = ? UNION SELECT user_id FROM preview_sandbox_events WHERE feature_key = ?
-      UNION SELECT user_id FROM preview_sandbox_state WHERE feature_key = ?`).all(k, k, k).map(r => r.user_id);
+    const active = conn().prepare(`SELECT user_id, MAX(at) AS at FROM (SELECT user_id, updated_at AS at FROM preview_sandbox_stock WHERE feature_key = ?
+      UNION ALL SELECT user_id, created_at FROM preview_sandbox_events WHERE feature_key = ? UNION ALL SELECT user_id, updated_at FROM preview_sandbox_state WHERE feature_key = ?)
+      GROUP BY user_id ORDER BY at DESC, user_id`).all(k, k, k).map(r => r.user_id);
+    const users = active.slice(0, MAX_ADMIN_SANDBOXES);
     for (const id of [...s.privateIds, ...s.pilotIds]) if (!users.includes(id)) users.push(id);
     if (!users.includes(SHARED) && _hooks.get(k)?.count(SHARED)) users.push(SHARED);
     return {
       key: k, label: f.label, ticket: f.ticket, items: f.items ?? null, description: f.description,
       settings: { ...s, privateAccounts: s.privateIds.map(id => ({ id, username: _name(id) })), pilotAccounts: s.pilotIds.map(id => ({ id, username: _name(id) })) },
-      sandboxOpen: SANDBOX_MODES.has(s.mode),
+      sandboxOpen: SANDBOX_MODES.has(s.mode), testReady: !!f.testReady, sandboxesHidden: active.length - Math.min(active.length, MAX_ADMIN_SANDBOXES),
       totals: sandboxCounts(k),
       sandboxes: users.sort((a, b) => a - b).map(id => ({ userId: id, username: _name(id), listed: access(k, id, s).allowed,
         ...sandboxCounts(k, id), stock: stock(k, id).slice(0, 60) })),
@@ -614,7 +652,7 @@ function adminSandbox(key, userId) {
 
 module.exports = {
   MODES, FEATURES, SHARED, PreviewError, init, registerSandboxHook,
-  settings, access, visibleTo, updateSettings,
+  settings, access, visibleTo, playerMode, updateSettings,
   stock, events, getState, setState, adjustStock, inject, sandboxCounts, resetSandbox,
   listFor, viewFor, adminView, adminSandbox,
   _limits: { MAX_ITEMS, MAX_EVENTS, MAX_STATE_BYTES, MAX_LIST },

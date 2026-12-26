@@ -724,6 +724,11 @@ const DigVillage = (() => {
     return h;
   }
 
+  /** #139 : pastille BÊTA / TEST décidée par le serveur, rien pour une fonctionnalité stable. */
+  function _modeBadge(host, key) {
+    const n = key && _data.modes && typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(_data.modes[key], _lang()) : null;
+    if (n) host.appendChild(n);
+  }
   function _sheetCatalog() {
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:build');   // #164 : catalogue consulté
     _sheet.appendChild(_sheetHead(tr('catalog_title')));
@@ -997,6 +1002,7 @@ const DigVillage = (() => {
     const C = _cr();
     if (!C) { _sel = null; _renderSheet(); return; }
     _sheet.appendChild(_sheetHead(tr('cr_title')));
+    _modeBadge(_sheet, 'crops');
     if (C.test) _sheet.appendChild(el('p', 'vil-muted vil-crop-test', tr('cr_sandbox')));
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:crops');   // #164 : écran consulté
     const chips = el('div', 'vil-crop-chips');
@@ -1818,6 +1824,7 @@ const DigVillage = (() => {
     if (!(b.kind === 'forge' && _onSmelt()) && !(b.kind === 'sanctuary' && _data.lithomancy)) scr.appendChild(hero);   // #181 : le fourneau est le visuel de l'onglet Fonte
     const m = _confirm && _confirm.modal ? null : _msgEl(); if (m) scr.appendChild(m);
     if (_confirm && !_confirm.modal) scr.appendChild(_confirmBox());
+    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', well: 'crops', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
     // ② Contenu métier du type (maison, forge… : chacun le sien)
     const body = el('div', 'vil-scr-body');
     const fn = _screens[b.kind];

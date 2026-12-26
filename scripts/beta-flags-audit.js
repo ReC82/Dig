@@ -14,8 +14,9 @@
  *   - les modes avec liste de pilotes/testeurs (PvP #126, missions graduées #68, pioche à charges #71, Compagnies #82) ;
  *   - les événements mensuels réservés aux testeurs encore en cours ou à venir (#56) ;
  *   - le drop réel des œufs (#135).
- * Chaque ligne est classée : `public`, `off`, `restreint` (privé/pilote/testeurs ; « lody seul » si la liste vaut [1]).
- * Une restriction sans exception documentée ci-dessous est signalée « ⚠ à examiner ». `--strict` : code 1 dans ce cas.
+ * Chaque ligne porte le statut des rapports (LABELS) : `public` = BÊTA RÉELLE, `test` = TEST GRATUIT, `off`, `restreint` (privé/pilote/testeurs ;
+ * « lody seul » si la liste vaut [1]).
+ * Une restriction sans exception (EXCEPTIONS) ni ouverture décidée (FOLLOWUPS) est signalée « ⚠ à examiner ». `--strict` : code 1 dans ce cas.
  * Sans `--db` : `server/data/$DB_FILE` (défaut dig.sqlite) du dossier courant du dépôt.
  */
 'use strict';
@@ -32,19 +33,26 @@ const OWNER_ID = 1; // compte du propriétaire `lody` en production (#131)
  */
 const EXCEPTIONS = {
   'preview:vip_pass': 'Monétisation (#130) : architecture seulement, 8 décisions du propriétaire en attente.',
-  'preview:rage_potions': 'Potions de Rage (#166) : le GO du 26/12 ouvre la Rage naturelle seulement ; potions en recette privée tant que leur obtention ou leur '
-    + 'fabrication n\'est pas validée par le propriétaire (décision issue166-natural-rage-public-2026-12-26).',
-  'preview:smelting': 'Fonte de la Forge (#181) : le ticket du 25/12 demande des tests privés avec stocks contrôlés et interdit l\'activation publique avant '
-    + 'présentation et validation du barème par le propriétaire (décision issue181-smelting-owner-recette-2026-12-26).',
-  'preview:chest_keys': 'Atelier d\'artisanat et clés de coffre (#182) : le ticket du 25/12 demande une recette isolée et interdit l\'activation publique avant '
-    + 'validation des recettes et de la règle de classement par le propriétaire (décision issue182-chest-keys-owner-recette-2026-12-26).',
-  'preview:wild_caves': 'Grottes sauvages PvE (#184) : le ticket du 25/12 demande un prototype en recette propriétaire et interdit l\'activation publique et les '
-    + 'barèmes définitifs avant son retour (décision issue184-wild-caves-owner-recette-2026-12-26 ; ouverture verrouillée dans le code).',
   'preview:creatures': 'Incubation publique (#135/#157) : OUVERTE à tous les inscrits le 24/12 (GO du propriétaire après l\'éclosion de recette, '
     + 'décision issue157-public-incubation-2026-12-24) ; un OFF du panel (urgence) est respecté et jamais rejoué. Exploration, combats et '
     + 'reproduction publics restent fermés (#158, décisions séparées).',
   'creatures:drop': 'Drop réel des œufs (#135/#153) : ouvert le 19/12 (GO du propriétaire #153) ; un OFF du panel est respecté et jamais rejoué.',
 };
+
+/**
+ * Restrictions TEMPORAIRES (#139, décision du propriétaire du 26/12/2026) : gameplay encore limité à des comptes listés, dont l'ouverture
+ * à tous est décidée et portée par un ticket. `target` : 'beta' (progression réelle) ou 'test' (essai gratuit isolé). La ligne est retirée
+ * par le ticket qui ouvre. Aucun gameplay ne peut rester réservé au propriétaire sans figurer ici ou dans EXCEPTIONS.
+ */
+const FOLLOWUPS = {
+  'preview:rage_potions': { target: 'test', ticket: 166, why: 'aucune simulation de minage isolée : un essai ne doit jamais utiliser un vrai bloc' },
+  'preview:smelting':     { target: 'beta', ticket: 182, why: 'GO du 26/12 : ouverture conjointe avec les clés, après leur déblocage par niveau d\'atelier (#181)' },
+  'preview:chest_keys':   { target: 'beta', ticket: 182, why: 'GO du 26/12 : ouverture conjointe avec la fonte, après le déblocage par niveau d\'atelier' },
+  'preview:wild_caves':   { target: 'test', ticket: 184, why: 'GO du 26/12 : créature et énergie de test par compte, et 1 h entre deux étapes, à livrer avant l\'ouverture' },
+};
+const TARGETS = { beta: 'BÊTA RÉELLE', test: 'TEST GRATUIT' };
+/** Libellés imposés dans tous les rapports (#139). */
+const LABELS = { public: 'EN LIGNE — BÊTA RÉELLE (tous)', test: 'EN LIGNE — TEST GRATUIT (tous)', off: 'NON EN LIGNE', restreint: 'NON EN LIGNE / en développement' };
 
 function parseArgs(argv) {
   const out = { db: null, json: false, strict: false };
@@ -69,11 +77,12 @@ function _cfg(conn, key) {
   return conn.prepare('SELECT value FROM admin_config WHERE key = ?').get(key)?.value ?? null;
 }
 
-/** Ligne d'inventaire : id, source, état (public/off/restreint), comptes listés, lody seul, exception, à examiner. */
+/** Ligne d'inventaire : id, source, état (public/test/off/restreint), comptes listés, lody seul, exception, à examiner. */
 function _row(id, label, state, ids = [], detail = '') {
   const lodyOnly = state === 'restreint' && ids.length > 0 && ids.every(x => x === OWNER_ID);
   const exception = EXCEPTIONS[id] ?? null;
-  return { id, label, state, ids, lodyOnly, detail, exception, review: state === 'restreint' && !exception };
+  const followup = state === 'restreint' ? FOLLOWUPS[id] ?? null : null;
+  return { id, label, state, status: LABELS[state], ids, lodyOnly, detail, exception, followup, review: state === 'restreint' && !exception && !followup };
 }
 
 /**
@@ -86,14 +95,14 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
   // 1. Avant-premières (#131) : toute fonctionnalité déclarée, même sans ligne en base (= off).
   const stored = new Map();
   if (_hasTable(conn, 'preview_features')) {
-    for (const r of conn.prepare('SELECT feature_key, mode, private_ids, pilot_ids FROM preview_features').all()) stored.set(r.feature_key, r);
+    for (const r of conn.prepare('SELECT * FROM preview_features').all()) stored.set(r.feature_key, r);
   }
   for (const key of new Set([...Object.keys(features), ...stored.keys()])) {
     const r = stored.get(key);
-    const mode = r?.mode ?? 'off';
+    const mode = r?.mode === 'pilot' && r.test_open ? 'test' : r?.mode ?? 'off';   // #139 : voir previews.init
     const ids = mode === 'private' ? _ids(_json(r.private_ids, []))
       : mode === 'pilot' ? [...new Set([..._ids(_json(r.private_ids, [])), ..._ids(_json(r.pilot_ids, []))])] : [];
-    const state = mode === 'public' ? 'public' : mode === 'off' ? 'off' : 'restreint';
+    const state = mode === 'public' || mode === 'test' || mode === 'off' ? mode : 'restreint';
     const ticket = features[key]?.ticket ? ` (#${features[key].ticket})` : ' (non déclarée dans FEATURES)';
     rows.push(_row(`preview:${key}`, `Avant-première ${key}${ticket}`, state, ids, `mode ${mode}`));
   }
@@ -120,6 +129,12 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
     const mode = c.mode ?? 'off';
     rows.push(_row('pickaxe_charges', 'Pioche à charges (#71)', mode === 'on' ? 'public' : mode === 'testers' ? 'restreint' : 'off',
       mode === 'testers' ? _ids(c.testers) : [], `mode ${mode}`));
+  }
+
+  if (_hasTable(conn, 'village_settings')) {   // #180 : paliers de la Forge (le mode « pilote » suit levels_pilots)
+    const v = conn.prepare('SELECT * FROM village_settings WHERE id = 1').get() ?? {}, mode = v.forge_tiers_mode ?? 'off';
+    rows.push(_row('forge_tiers', 'Paliers de la Forge (#180)', mode === 'on' ? 'public' : mode === 'pilot' ? 'restreint' : 'off',
+      mode === 'pilot' ? _ids(_json(v.levels_pilots, [])) : [], `forge_tiers_mode ${mode}`));
   }
 
   // 3. Événements mensuels réservés aux testeurs, pas encore terminés (un événement de test expiré n'est plus visible).
@@ -156,15 +171,15 @@ function inventory(conn, { features = require(path.join(ROOT, 'server', 'preview
 }
 
 function format(rows) {
-  const icon = { public: '✅ public', off: '⏸ off', restreint: '🔒 restreint' };
+  const icon = { public: '✅', test: '🧪', off: '⏸', restreint: '🔒' };
   const lines = rows.map((r) => {
     const who = r.state === 'restreint' ? ` — comptes [${r.ids.join(', ')}]${r.lodyOnly ? ' (lody seul)' : ''}` : '';
-    const tag = r.review ? '  ⚠ à examiner (aucune exception documentée)' : r.exception && r.state !== 'public' ? `  · exception : ${r.exception}` : '';
-    return `${(icon[r.state] ?? r.state).padEnd(13)} ${r.label} [${r.detail}]${who}${tag}`;
+    const tag = r.followup ? `  → ${TARGETS[r.followup.target]} par #${r.followup.ticket} : ${r.followup.why}` : r.review ? '  ⚠ à examiner (aucune exception documentée)' : r.exception && r.state !== 'public' && r.state !== 'test' ? `  · exception : ${r.exception}` : '';
+    return `${icon[r.state]} ${r.status} · ${r.label} [${r.detail}]${who}${tag}`;
   });
   const n = rows.filter(r => r.review).length;
   const lody = rows.filter(r => r.lodyOnly).length;
-  lines.push('', `${rows.length} ligne(s) · ${rows.filter(r => r.state === 'restreint').length} restreinte(s) dont ${lody} « lody seul » · ${n} à examiner`);
+  lines.push('', `${rows.length} ligne(s) · ${rows.filter(r => r.state === 'restreint').length} restreinte(s) dont ${lody} « lody seul » · ${rows.filter(r => r.followup).length} ouverture(s) décidée(s), portée(s) par un ticket · ${n} à examiner`);
   return lines.join('\n');
 }
 
@@ -184,4 +199,4 @@ if (require.main === module) {
   try { process.exitCode = main(); } catch (e) { console.error(`✗ ${e.message}`); process.exitCode = 2; }
 }
 
-module.exports = { inventory, format, EXCEPTIONS, OWNER_ID };
+module.exports = { inventory, format, EXCEPTIONS, FOLLOWUPS, LABELS, OWNER_ID };
