@@ -2687,7 +2687,7 @@ const newsId = req => intParam(req.params.id, { def: 0, min: 1 });
 
 // Jeu : annonces visibles (« À venir », « Dernières »), non lues et préférences du compte connecté.
 app.get('/api/news', limit.news, newsRoute('GET /api/news', req => news.publicView(req.session.userId || null)));
-app.post('/api/news/seen', limit.news, requireUser, newsRoute('POST /api/news/seen', req => news.markSeen(req.session.userId)));
+app.post('/api/news/seen', limit.news, requireUser, newsRoute('POST /api/news/seen', req => news.markSeen(req.session.userId, new Date(), { notices: req.body?.notices })));
 app.put('/api/news/prefs', limit.news, requireUser, newsRoute('PUT /api/news/prefs', req => ({ prefs: news.setPrefs(req.session.userId, req.body ?? {}) })));
 // Nouveautés au retour (#102) : récapitulatif unique, états par annonce, « Lire plus tard », historique paginé
 app.get('/api/news/recap', limit.news, requireUser, newsRoute('GET /api/news/recap',

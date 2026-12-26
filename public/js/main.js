@@ -4632,7 +4632,8 @@ function _whatsNewCanShow() {
 }
 
 /** Bouton « Ouvrir » d'une nouveauté : l'écran du jeu concerné (liste fermée côté serveur). */
-function _whatsNewGo(link) {
+function _whatsNewGo(link, opts = {}) {
+  if (link === 'building') { if (typeof DigVillage !== 'undefined') DigVillage.goToBuilding(opts.id); return; }   // #191 : l'incubateur concerné
   if (link === 'news') { DigNews.open(); return; }
   if (link === 'help') { if (typeof DigHelp !== 'undefined') DigHelp.open(); return; }
   if (link === 'village') { if (typeof DigVillage !== 'undefined' && DigVillage.isAllowed()) switchView('village'); return; }

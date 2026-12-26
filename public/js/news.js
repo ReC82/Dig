@@ -91,14 +91,50 @@ const DigNews = (() => {
     btn.title = label;
   }
 
+  // #191 : avis personnels (œuf prêt à éclore), un par cycle, décidés par le serveur ; une seule relecture à la fin prévue.
+  let _noticeTimer = null, _soonTimer = null, _refreshedAt = 0;
+  function _armNotice() {
+    clearTimeout(_noticeTimer);
+    const ms = _data?.noticeNextMs;
+    if (typeof ms === 'number' && ms < POLL_MS) _noticeTimer = setTimeout(() => refresh(), Math.max(3000, ms + 1500));
+  }
+  /** Après une action sur un œuf : relecture unique, groupée (caresses et charbon répétés = un seul appel). */
+  function refreshSoon() { clearTimeout(_soonTimer); _soonTimer = setTimeout(() => refresh(), 1500); }
+
+  /** Carte d'un avis : tout le bouton mène à l'incubateur concerné. */
+  function _notice(n) {
+    const b = _el('button', `news-notice${n.read ? '' : ' is-new'}`);
+    b.type = 'button';
+    b.dataset.notice = n.id;
+    const pic = _el('span', 'nm-thumb');
+    pic.setAttribute('aria-hidden', 'true');
+    pic.appendChild(_el('span', 'nm-emoji', '🥚'));
+    const A = typeof VillageAssets !== 'undefined' ? VillageAssets : null, asset = A && A.buildingAsset({ type: n.building?.type, kind: 'incubator', level: n.building?.level });
+    if (asset) {
+      const img = _el('img');
+      img.alt = ''; img.src = A.buildingUrl(asset.file, 256);
+      pic.classList.add('has-img');
+      img.addEventListener('error', () => { img.remove(); pic.classList.remove('has-img'); });
+      pic.appendChild(img);
+    }
+    const txt = _el('span', 'nm-text');
+    txt.append(_el('span', 'nm-title', t('news.egg_ready')), _el('span', 'nm-meta', _txt(n.building?.names)));
+    b.append(pic, txt);
+    b.appendChild(_el('span', 'news-notice-ok', '✓')).setAttribute('aria-hidden', 'true');
+    b.addEventListener('click', () => { close(); _hooks.go('building', { id: n.buildingId }); });
+    return b;
+  }
+
   async function refresh() {
     if (_loading) return _loading;
+    _refreshedAt = Date.now();
     _loading = (async () => {
       try {
         const r = await fetch('/api/news', { cache: 'no-store', credentials: 'same-origin' });
         if (r.ok) _data = await r.json();
       } catch { /* hors ligne : on garde la dernière liste */ }
       _renderBadge();
+      _armNotice();
       if (!$('news-panel')?.hidden) _renderPanel();
     })();
     try { await _loading; } finally { _loading = null; }
@@ -321,6 +357,7 @@ const DigNews = (() => {
     }
     const top = _topbar();
     if (top) body.appendChild(top);
+    for (const n of _data.notices || []) body.appendChild(_notice(n));
     const tabs = _tabs();
     if (!tabs.length) {
       body.appendChild(_el('p', 'news-empty', t('news.empty_latest')));
@@ -402,8 +439,11 @@ const DigNews = (() => {
       // la pastille garde ce nombre au lieu de disparaître puis revenir au rafraîchissement suivant.
       _data.unreadNews = 0;
       _data.unread = _data.changes?.unread || 0;
+      const notices = (_data.notices || []).filter(n => !n.read).map(n => n.id);   // l'avis reste affiché jusqu'à l'éclosion
+      _data.unreadNotices = 0;
+      for (const n of _data.notices || []) n.read = true;
       _data.seenAt = now;
-      fetch('/api/news/seen', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+      _post('/api/news/seen', { notices }).catch(() => {});
     }
     _renderBadge();
   }
@@ -721,7 +761,8 @@ const DigNews = (() => {
     I18n.onLangChange(() => { _renderBadge(); if (!$('news-panel')?.hidden) _renderPanel(); if (isRecapOpen()) _renderRecap(); });
     refresh();
     setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, POLL_MS);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - _refreshedAt > 120_000) refresh(); });   // #191 : reprise
   }
 
-  return { init, refresh, open, close, discordUrl, hooks, checkRecap, openRecap, closeRecap, isRecapOpen, markAllRead, reset };
+  return { init, refresh, refreshSoon, open, close, discordUrl, hooks, checkRecap, openRecap, closeRecap, isRecapOpen, markAllRead, reset };
 })();

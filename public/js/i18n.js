@@ -578,6 +578,7 @@ const I18n = (() => {
         wn_open_trades: 'Voir les échanges',
         wn_also: 'Aussi nouveau ({n})',
         disc_new_aria: 'Nouveau : pas encore découvert',
+        egg_ready: 'Ton œuf est prêt à éclore',
       },
       beta: {
         banner: '🧪 BÊTA — jeu en développement',
@@ -2273,6 +2274,7 @@ const I18n = (() => {
         wn_open_trades: 'See trades',
         wn_also: 'Also new ({n})',
         disc_new_aria: 'New: not discovered yet',
+        egg_ready: 'Your egg is ready to hatch',
       },
       beta: {
         banner: '🧪 BETA — game in development',
@@ -3967,6 +3969,7 @@ const I18n = (() => {
         wn_open_trades: 'Naar de ruilingen',
         wn_also: 'Ook nieuw ({n})',
         disc_new_aria: 'Nieuw: nog niet ontdekt',
+        egg_ready: 'Je ei is klaar om uit te komen',
       },
       beta: {
         banner: '🧪 BÈTA — spel in ontwikkeling',
@@ -5661,6 +5664,7 @@ const I18n = (() => {
         wn_open_trades: 'Ver los intercambios',
         wn_also: 'También nuevo ({n})',
         disc_new_aria: 'Nuevo: aún sin descubrir',
+        egg_ready: 'Tu huevo está listo para eclosionar',
       },
       beta: {
         banner: '🧪 BETA — juego en desarrollo',

@@ -394,8 +394,16 @@ const DigCreatures = (() => {
     try { const r = await api('GET', '/api/creatures'); data = r.ok ? r.data : null; } catch (_) { data = null; }
     if (data && data.naming && typeof DigNaming !== 'undefined') DigNaming.set(data.naming);   // #163 : nom collectif du panel
     if (data && data.nowMs) _skew = data.nowMs - Date.now();
-    _loadedAt = Date.now();
+    _loadedAt = _dataAt = Date.now();
     return data;
+  }
+  let _dataAt = 0;
+  /** #191 — incubations réelles déjà connues ici (écran de l'incubateur), au format de la carte du village ; null si rien de lu. */
+  function mapIncubations() {
+    if (!data || !data.nowMs || data.sandbox) return null;
+    const list = data.eggs.filter(e => e.incubation && e.incubation.buildingId > 0).map(({ incubation: i }) => ({ id: i.id, buildingId: i.buildingId, ready: i.ready,
+      progressMs: i.progressMs, durationMs: i.durationMs, speed: i.speed, timeScale: i.timeScale, heatMs: i.fuelRealMsLeft, careMs: Math.max(0, Date.parse(i.careDueAt) - data.nowMs) }));
+    return { at: _dataAt, list };
   }
   const available = () => !!data;
   const sandbox = () => !!(data && data.sandbox);
@@ -413,7 +421,8 @@ const DigCreatures = (() => {
     busy = false;
     if (!r) { flash = { ok: false, text: tr('e_net'), inc: scope }; _redraw(); return; }
     pendingKeys.delete(k);
-    if (r.data && r.data.creatures) data = r.data.creatures;
+    if (r.data && r.data.creatures) { data = r.data.creatures; _dataAt = Date.now(); }
+    if (r.ok) { try { if (typeof DigNews !== 'undefined') DigNews.refreshSoon(); } catch (_) {} }   // #191 : avis « prêt à éclore » à jour
     if (!r.ok && r.status === 429) {
       // #168 : plafond anti-rafale — rien n'a été compté, message traduit avec le délai réel
       flash = { ok: false, text: tr('e_rate', { s: Math.max(1, Math.round(Number(r.data && r.data.retryAfter) || 60)) }) };
@@ -1509,7 +1518,7 @@ const DigCreatures = (() => {
   function setRedraw(fn) { redraw = typeof fn === 'function' ? fn : null; }
   function clearFlash() { flash = null; }
 
-  return { load, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
+  return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
     scene: _xScene, sceneAt: _sceneAt, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
     _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
 })();

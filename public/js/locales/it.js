@@ -1097,6 +1097,7 @@ I18n.registerLocale("it", {
  "news": {
   "close": "Chiudi le notizie",
   "disc_new_aria": "Nuovo: non ancora scoperto",
+  "egg_ready": "Il tuo uovo è pronto a schiudersi",
   "discord": "💬 Unisciti al Discord",
   "discord_aria": "Si apre in una nuova scheda",
   "discord_hint": "Facoltativo: chatta con gli altri giocatori e con il team. Il gioco resta aperto e la tua partita continua; Discord non è necessario per giocare.",

@@ -382,15 +382,23 @@ function publicView(userId = null, now = new Date()) {
     const seen = conn().prepare('SELECT seen_at FROM news_reads WHERE user_id = ?').get(userId)?.seen_at ?? null;
     out.seenAt = iso(seen);
     out.unreadNews = rows.filter(r => !seen || r.publish_at > seen).length;
-    out.unread = out.unreadNews + out.changes.unread;   // une seule pastille (cloche) : annonces + nouveautés non lues
+    // #191 : avis PERSONNELS du compte (œuf prêt à éclore), jamais enregistrés comme annonces ; une panne n'empêche pas les actualités
+    let own = { items: [], nextMs: null };
+    try { own = require('./creatures').readyNotices(userId, now.getTime()); } catch (err) { console.error('[news] avis personnels', err.message); }
+    out.notices = own.items; out.noticeNextMs = own.nextMs;
+    out.unreadNotices = own.items.filter(i => !i.read).length;
+    out.unread = out.unreadNews + out.changes.unread + out.unreadNotices;   // une seule pastille (cloche) : annonces + nouveautés + avis non lus
     out.prefs = getPrefs(userId);
   }
   return out;
 }
 
-/** Panneau ouvert : tout ce qui est publié jusqu'ici est lu (jamais de recul). */
-function markSeen(userId, now = new Date()) {
+/** Panneau ouvert : tout ce qui est publié jusqu'ici est lu (jamais de recul) ; `notices` = avis personnels affichés (#191). */
+function markSeen(userId, now = new Date(), { notices = [] } = {}) {
   const v = fmt(now);
+  if (Array.isArray(notices) && notices.length) {
+    try { require('./creatures').markReadyRead(userId, notices, now.getTime()); } catch (err) { console.error('[news] avis lus', err.message); }
+  }
   conn().prepare(`INSERT INTO news_reads (user_id, seen_at) VALUES (?, ?)
     ON CONFLICT(user_id) DO UPDATE SET seen_at = MAX(seen_at, excluded.seen_at)`).run(userId, v);
   return { seenAt: iso(v) };
