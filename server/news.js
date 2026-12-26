@@ -1247,8 +1247,8 @@ const SOON_DECISIONS = [
     },
   },
   {
-    // #184 (ticket du propriétaire du 25/12) : prototype de grotte en recette privée ; publique après son retour.
-    // L'entrée du changelog (replacesSoon « grottes-sauvages ») l'archivera alors.
+    // #184 (ticket du propriétaire du 25/12) : annonce publiée pendant la recette privée. Archivée par la nouveauté
+    // « 2026-12-26-essai-grottes » (replacesSoon) : les grottes sont jouables par tous en TEST gratuit depuis le 26/12.
     id: 'issue184-soon-grottes-sauvages-2026-12-26', soonKey: 'grottes-sauvages',
     item: {
       category: SOON, icon: '🕳️', sortOrder: 28,

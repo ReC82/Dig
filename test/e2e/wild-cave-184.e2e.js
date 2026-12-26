@@ -1,10 +1,13 @@
 /**
  * Parcours Chromium réel #184 (grottes sauvages) — serveur de TEST seulement (base neuve) :
- *  fermé = invisible ; recette : carte, combat au doigt et au clavier, double clic, F5 et second appareil en plein combat, défaite, abandon, victoire,
- *  attente du lendemain, « Jour suivant » du panel, gardienne, nid, œuf en fenêtre de découverte ; Retour, mouvement réduit, 4 langues, 320/390/PC.
+ *  fermé = invisible ; TEST gratuit : carte, combat, double clic, F5 et second appareil en plein combat, défaite, abandon, victoire, compte à rebours
+ *  d'une heure et réouverture sans recharger, attente levée par le panel, gardienne, nid, œuf et éclosion d'essai, niveau 2 « à venir » ; compte sans
+ *  Digling (prêté) ; vraie créature et vraies tables intactes ; Retour, mouvement réduit, 4 langues, 320/390/PC.
+ *
+ *  Trois parties indépendantes, un compte chacune, à lancer ENSEMBLE sur le même serveur (≈ 1 min) : DIG_E2E_PART=combat | nid | novice.
  *
  *   DIG_HOLIDAY_GIFT=0 RATE_PROFILE_MAX=600 RATE_CREATURES_MAX=2000 DB_FILE=test-184.sqlite PORT=3184 ADMIN_SECRET=… node server/index.js
- *   DIG_E2E_BASE=http://127.0.0.1:3184 DIG_E2E_ADMIN=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/wild-cave-184.e2e.js
+ *   DIG_E2E_PART=combat DIG_E2E_BASE=http://127.0.0.1:3184 DIG_E2E_ADMIN=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/wild-cave-184.e2e.js
  */
 const { chromium } = require('playwright-core');
 const fs = require('fs');
@@ -18,6 +21,8 @@ if (!DBF || /\/home\/ubuntu\/Dig\//.test(DBF)) throw new Error('DIG_E2E_DB : bas
 const PW = process.env.DIG_E2E_BROWSERS || `${process.env.HOME}/.cache/ms-playwright`;
 const EXE = fs.readdirSync(PW).sort().reverse().flatMap(d => [`${PW}/${d}/chrome-linux64/chrome`, `${PW}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`]).find(f => fs.existsSync(f));
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
+const PART = process.env.DIG_E2E_PART;
+if (!['combat', 'nid', 'novice'].includes(PART)) throw new Error('DIG_E2E_PART : combat, nid ou novice');
 const results = [];
 const check = (name, cond, extra = '') => { results.push(`${cond ? 'OK  ' : 'FAIL'} ${name}${extra !== '' ? ' — ' + extra : ''}`); };
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -46,14 +51,22 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   };
   const diglings = async (p = page) => {
     await p.goto(BASE + '/'); await p.waitForSelector('#block-name:not(:empty)'); await pause(900);
-    await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); _invTabNext = 'cre'; switchView('collection'); _setCollectionTab('inventory', { focus: true }); });
+    for (let i = 0; i < 3; i++) {   // démarrage lent quand les trois parties tournent ensemble
+      await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); _invTabNext = 'cre'; switchView('collection'); _setCollectionTab('inventory', { focus: true }); });
+      if (await p.waitForSelector('.cr-pane', { timeout: 5000 }).catch(() => null)) break;
+    }
     await p.waitForSelector('.cr-pane'); await pause(400);
   };
   const enter = async (p = page) => { await diglings(p); await p.locator('.wc-tile').click(); await p.waitForSelector('#wild-cave-modal .wc-pct, #wild-cave-modal .wc-arena'); await pause(250); };
-  const battle = () => db.prepare('SELECT * FROM wild_cave_battles ORDER BY rowid DESC LIMIT 1').get();
+  const battle = () => db.prepare('SELECT * FROM wild_cave_battles WHERE user_id = ? ORDER BY id DESC LIMIT 1').get(uid);
   const turns = () => JSON.parse(battle().state).turn - 1;
-  const mode = m => db.prepare("INSERT INTO preview_features (feature_key, mode, private_ids) VALUES ('wild_caves', ?, ?) ON CONFLICT(feature_key) DO UPDATE SET mode = excluded.mode, private_ids = excluded.private_ids").run(m, JSON.stringify([uid]));
-  const rest = () => db.prepare('UPDATE creatures SET stamina = 100, stamina_ms = NULL WHERE test = 1').run();
+  const mode = m => db.prepare("INSERT INTO preview_features (feature_key, mode, test_open) VALUES ('wild_caves', ?, ?) ON CONFLICT(feature_key) DO UPDATE SET mode = excluded.mode, test_open = excluded.test_open, note = ?").run(m === 'test' ? 'pilot' : m, m === 'test' ? 1 : 0, m === 'test' ? 'e2e prêt' : null);
+  const rest = () => db.prepare('UPDATE wild_cave_trial_fighters SET stamina = 100 WHERE user_id = ?').run(uid);
+  const trialStamina = () => db.prepare('SELECT stamina FROM wild_cave_trial_fighters WHERE user_id = ? AND fighter_id = ?').get(uid, `essai:${uuid}`)?.stamina;
+  /** Avance le temps de l'attente : la dernière victoire est datée de `ago` ms (déclencheur de base retiré dans cette base de test seulement). */
+  const wonAgo = ago => { db.exec('DROP TRIGGER IF EXISTS trg_wild_cave_battles_final'); db.prepare("UPDATE wild_cave_battles SET ended_ms = ? WHERE id = (SELECT MAX(id) FROM wild_cave_battles WHERE status = 'won' AND user_id = ?)").run(Date.now() - ago, uid); };
+  const won = stage => db.prepare("INSERT INTO wild_cave_battles (uuid, scope, user_id, cave_id, stage_id, creature_uuid, request_id, status, state, params, stamina_cost, started_ms, ended_ms) VALUES (?, 'sandbox', ?, 'calcaire', ?, 'x', ?, 'won', '{\"turn\":5}', '{}', 15, ?, ?)").run(crypto.randomUUID(), uid, stage, crypto.randomUUID(), Date.now(), Date.now());
+  const real = () => JSON.stringify([['creatures', 'owner_id'], ['creature_eggs', 'owner_id'], ['creature_incubations', 'user_id'], ['inventory_stock', 'user_id'], ['season_rankings', 'user_id']].map(([t, k]) => db.prepare(`SELECT * FROM ${t} WHERE ${k} = ?`).all(uid)));
   const act = k => page.locator(`.wc-act.is-${k}`);
   /** Joue en lisant l'annonce : se protéger du coup puissant, compétence dès que possible. */
   async function win(p = page) {
@@ -67,20 +80,24 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   }
 
   await page.goto(BASE + '/');
-  const st = await page.evaluate(async () => (await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'grotte184', email: 'grotte184@example.invalid', password: 'secret123' }) })).status);
+  const NAME = `g184${PART}`, st = await page.evaluate(async name => (await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: name, email: `${name}@example.invalid`, password: 'secret123' }) })).status, NAME);
   check('inscription', st === 200, String(st));
-  const uid = db.prepare("SELECT id FROM users WHERE username = 'grotte184'").get().id;
+  const uid = db.prepare('SELECT id FROM users WHERE username = ?').get(NAME).id;
+  if (PART !== 'combat') for (let i = 0; i < 400 && db.prepare("SELECT note FROM preview_features WHERE feature_key = 'wild_caves'").get()?.note !== 'e2e prêt'; i++) await pause(100);   // la partie « combat » ferme puis rouvre les grottes
   for (const k of ['inventory', 'village', 'creatures']) db.prepare("INSERT INTO preview_features (feature_key, mode) VALUES (?, 'public') ON CONFLICT(feature_key) DO UPDATE SET mode = 'public'").run(k);
-  const egg = crypto.randomUUID(), uuid = crypto.randomUUID();
-  db.prepare("INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid, test, seen_at) VALUES (?, 'real', 1, 'recette', 'opalisse', 1, 'admin', ?, ?, 'hatched', ?, 1, datetime('now'))").run(egg, uid, uid, uuid);
-  db.prepare("INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test) VALUES (?, 'real', 1, ?, 'recette', 'opalisse', 1, ?, ?, 'f', 'rare', 'normal', ?, '{\"active\":[\"boule_opale\"],\"passive\":[]}', 100, 100, 1)").run(uuid, egg, uid, uid, JSON.stringify({ hp: 98, atk: 9, def: 16, shield: 14, speed: 8 }));
+  const egg = crypto.randomUUID(), uuid = crypto.randomUUID(), serial = 100 + uid;
+  if (PART !== 'novice') db.prepare("INSERT INTO creature_eggs (uuid, scope, synthetic, edition_id, species_id, serial, channel, owner_id, original_owner_id, status, creature_uuid, test, seen_at) VALUES (?, 'real', 0, 'recette', 'opalisse', ?, 'admin', ?, ?, 'hatched', ?, 0, datetime('now'))").run(egg, serial, uid, uid, uuid);
+  if (PART !== 'novice') db.prepare("INSERT INTO creatures (uuid, scope, synthetic, egg_uuid, edition_id, species_id, serial, owner_id, original_owner_id, sex, rarity, variant, birth_stats, skills, stamina, stamina_max, test) VALUES (?, 'real', 0, ?, 'recette', 'opalisse', ?, ?, ?, 'f', 'rare', 'normal', ?, '{\"active\":[\"boule_opale\"],\"passive\":[]}', 100, 100, 0)").run(uuid, egg, serial, uid, uid, JSON.stringify({ hp: 98, atk: 9, def: 16, shield: 14, speed: 8 }));
 
-  // ── Fermé puis recette ──
+  const before = real();
+  if (PART === 'combat') {
+  // ── Fermé puis TEST ──
   mode('off'); await diglings(); check('fermé : aucune entrée', await page.locator('.wc-tile').count() === 0);
-  mode('private'); await diglings(); check('recette : entrée visible', await page.locator('.wc-tile').count() === 1);
+  mode('test'); await diglings(); check('TEST : entrée visible, essai annoncé', await page.locator('.wc-tile').count() === 1 && /TEST[^]*Essai gratuit, aucun gain réel/.test(await page.locator('.wc-tile').innerText()));
   await page.evaluate(() => document.querySelector('.wc-tile').scrollIntoView({ block: 'center' })); await shots('entree');
   await page.locator('.wc-tile').click(); await page.waitForSelector('.wc-go');
   check('carte : 0 %, cinq étapes, une ouverte', /Conquête : 0 %/.test(await text()) && await page.locator('.wc-spot:not(.wc-spot-nest)').count() === 5 && await page.locator('.wc-spot.is-open').count() === 1);
+  check('dans la grotte : TEST expliqué, étape et niveau distincts', /TEST[^]*aucune ressource réelle utilisée, aucun gain réel/.test(await text()) && /Karsto · Étape 1/.test(await text()) && /Grotte niveau 1/.test(await text()) && /Niveau 2 · Verrouillée/.test(await text()));
   await shots('carte', '.wc-go');
   await page.keyboard.press('Escape'); await pause(250); check('Échap ferme la grotte', await page.locator('#wild-cave-modal').count() === 0);
   await page.locator('.wc-tile').click(); await page.waitForSelector('.wc-go'); await pause(400);
@@ -88,7 +105,7 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
 
   // ── Combat : double clic, F5, second appareil ──
   await page.locator('.wc-tile').click(); await page.locator('.wc-go').dblclick().catch(() => {}); await page.waitForSelector('.wc-arena'); await pause(300);
-  check('double clic : un combat, une dépense', db.prepare('SELECT COUNT(*) n FROM wild_cave_battles').get().n === 1 && db.prepare('SELECT stamina FROM creatures WHERE uuid = ?').get(uuid).stamina === 85);
+  check('double clic : un combat, une dépense', db.prepare('SELECT COUNT(*) n FROM wild_cave_battles WHERE user_id = ?').get(uid).n === 1 && trialStamina() === 85);
   await shots('combat', '.wc-act');
   await act('attack').dblclick().catch(() => {}); await page.waitForTimeout(150); await page.screenshot({ path: `${SHOTS}/grotte184-coup-390.png` });
   await page.waitForSelector('.wc-act.is-attack:not(:disabled)'); check('double clic : un seul tour', turns() === 1, battle().state);
@@ -106,15 +123,27 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
   check('défaite : rien de perdu, nouvel essai proposé', await page.locator('.wc-result.is-lost').count() === 1 && /restent acquises/.test(await text()) && /Retenter/.test(await text()), battle().state); await shots('defaite');
   await page.emulateMedia({ reducedMotion: 'no-preference' }); rest(); await page.locator('.wc-result .btn-primary').click(); await page.waitForSelector('.wc-arena');
   check('victoire de l\'entrée', await win() === 1); await shots('victoire', '.wc-result .btn');
-  await page.locator('.wc-result .btn').click(); await page.waitForSelector('.wc-pct'); check('suite demain : 20 %, délai affiché, aucun combat possible', /20 %/.test(await text()) && /Suite dans/.test(await text()) && await page.locator('.wc-go').count() === 0); await shots('demain');
+  await page.locator('.wc-result .btn').click(); await page.waitForSelector('.wc-pct'); const clockText = () => page.locator('.wc-wait b').innerText();
+  check('attente : 20 %, une heure affichée, aucun combat possible', /20 %/.test(await text()) && /^(59:\d\d|1:00:00|60:00)$/.test(await clockText()) && await page.locator('.wc-go').count() === 0, await clockText()); await shots('attente');
+  const c0 = await clockText(); await pause(2100); check('compte à rebours vivant', await clockText() !== c0);
+  wonAgo(3_600_000 - 6000); await enter(); check('rechargement : attente relue du serveur', /^00:0\d$/.test(await clockText()), await clockText());
+  await page.evaluate(() => { Date.now = () => 4e12; }); await page.waitForSelector('.wc-go', { timeout: 9000 }); check('étape rouverte seule, sans recharger ni croire l\'heure du téléphone', /Galerie basse/.test(await text()));
+  check('rien de réel : vraie créature et stamina identiques', real() === before);
+  }
 
-  // ── Panel : barème, jour suivant ──
+  if (PART === 'nid') {
+  won('entree'); await enter(); check('étape déjà gagnée conservée : 20 %', /20 %/.test(await text()));
+
+  // ── Panel : barème, attentes, attente levée ──
   const adm = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); watch(adm);
   await adm.goto(`${BASE}/admin/`); await adm.fill('#secret-input', process.env.DIG_E2E_ADMIN); await adm.click('#secret-btn'); await adm.waitForSelector('#admin-app:not(.hidden)');
   await adm.evaluate(() => { location.hash = '#creatures/caves'; }); await adm.waitForSelector('#wca-rows input');
-  await adm.fill('#wca-cost', '12'); await adm.click('#wca-save'); await pause(500); check('panel : barème enregistré', /"staminaCost":12/.test(JSON.stringify(db.prepare('SELECT * FROM wild_cave_settings').all()).replace(/\\/g, '')));
+  check('panel : attentes par niveau', JSON.stringify(await adm.locator('#wca-waits input').evaluateAll(l => l.map(i => i.value))) === '["60","120","240","480"]');
+  await adm.fill('#wca-waits input[data-level="4"]', '500'); await adm.click('#wca-save'); await pause(500);   // niveau 4 : sans effet sur les autres parties
+  check('panel : barème enregistré', JSON.parse(db.prepare('SELECT data FROM wild_cave_settings').get().data).waitMinutes[4] === 500);
   await adm.locator('#wca-card').scrollIntoViewIfNeeded(); await adm.screenshot({ path: `${SHOTS}/grotte184-panel-pc.png` });
-  const nextDay = async () => { await adm.locator('#wca-accounts button').click(); await pause(500); };
+  await adm.evaluate(() => wildCaveAdminLoad()); await pause(400);
+  const nextDay = async () => { await adm.evaluate(() => wildCaveAdminLoad()); await pause(400); await adm.locator('#wca-accounts p', { hasText: NAME }).locator('button').click(); await pause(500); };
 
   // ── Jours suivants, gardienne, nid ──
   for (const n of [40, 60, 80, 100]) {
@@ -123,17 +152,28 @@ const SIZES = [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']];
     check(`étape gagnée : ${n} %`, await win() === 1 && (await text()).includes(`${n} %`));
   }
   await page.locator('.wc-result .btn').click(); await page.waitForSelector('.wc-nest'); await shots('nid', '.wc-nest .wc-go');
-  await page.locator('.wc-nest .wc-go').dblclick().catch(() => {}); await page.addStyleTag({ content: '#discovery-modal { display: flex !important; }' }); await pause(1500);
-  check('œuf recueilli une fois, fenêtre de découverte', db.prepare("SELECT COUNT(*) n FROM creature_eggs WHERE channel = 'cave' AND test = 1").get().n === 1 && await page.evaluate(() => /colonie te confie/i.test(document.getElementById('discovery-modal').innerText)), await page.evaluate(() => document.getElementById('discovery-modal').innerText.slice(0, 200)));
-  for (const [w, h, tag] of SIZES) { await page.setViewportSize({ width: w, height: h }); await pause(300); await page.screenshot({ path: `${SHOTS}/grotte184-oeuf-${tag}.png` }); }
-  await page.setViewportSize({ width: 390, height: 844 }); await enter(); check('nid recueilli : plus rien à réclamer', /Œuf recueilli/.test(await text()) && await page.locator('.wc-go').count() === 0);
-  await page.evaluate(() => DigWildCave.close());
+  await page.locator('.wc-nest .wc-go').dblclick().catch(() => {}); await page.waitForSelector('.wc-nest.is-egg, .wc-nest.is-born'); await pause(300);
+  if (await page.locator('.wc-nest.is-egg').count()) { check('œuf d\'essai montré sur place', /Œuf d'essai recueilli/.test(await text())); await shots('oeuf', '.wc-nest .wc-go'); await page.locator('.wc-nest .wc-go').click(); }
+  await page.waitForSelector('.wc-nest.is-born'); check('éclosion d\'essai, niveau 2 débloqué et à venir', /Un Karsto est né/.test(await text()) && /ne rejoint pas ta collection/.test(await text()) && /Niveau 1 · Terminée/.test(await text()) && /Grotte niveau 2 débloquée[^]*2 h/.test(await text()) && await page.locator('.wc-go').count() === 0); await shots('eclosion');
+  check('rien de réel : créatures, œufs, incubateur, inventaire, classement identiques', real() === before);
+
+  }
+
+  if (PART === 'novice') {
+  // ── Compte sans Digling : créature prêtée ──
+  await enter(); check('sans Digling : Mousselin prêté, comment avoir le sien, parcours à 0 %', /Conquête : 0 %[^]*Mousselin[^]*Prêté pour l'essai[^]*premier œuf/.test(await text())); await shots('pret', '.wc-go');
+  await page.locator('.wc-go').click(); await page.waitForSelector('.wc-arena'); check('sans Digling : première étape gagnée', await win() === 1);
+  check('panel : refusé au joueur', await page.evaluate(async () => (await fetch('/api/admin/caves/skip-wait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"userId":1}' })).status) >= 401);
+  check('rien de réel pour ce compte', real() === before);
 
   // ── Langues à 320 px ──
+  for (const x of ['galerie', 'salle', 'veilleur', 'gardienne']) won(x);
+  db.prepare("INSERT INTO wild_cave_progress (scope, user_id, cave_id, claimed_ms, egg_uuid, hatched_ms) VALUES ('sandbox', ?, 'calcaire', 1, 'essai:x', 1)").run(uid);
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const [l, re] of Object.entries({ en: /Conquest: 100%[^]*Egg collected/, nl: /Verovering: 100 %[^]*Ei meegenomen/, es: /Conquista: 100 %[^]*Huevo recogido/ })) {
+  for (const [l, re] of Object.entries({ en: /Conquest: 100%[^]*A Karsto is born/, nl: /Verovering: 100 %[^]*een Karsto geboren/, es: /Conquista: 100 %[^]*Ha nacido un Karsto/ })) {
     await page.evaluate(x => localStorage.setItem('dig_lang', x), l); await enter();
     check(`langue ${l}`, re.test(await text()) && !(await overflow()), (await text()).slice(0, 200)); await page.screenshot({ path: `${SHOTS}/grotte184-${l}-320.png` });
+  }
   }
   check('aucune erreur JavaScript', !errors.length, errors.slice(0, 5).join(' | '));
   await browser.close();

@@ -218,16 +218,17 @@ const FEATURES = {
     ownEntry: true,
     description: 'Mon village → Sanctuaire de lithomancie : quelques unités d\'un matériau + un catalyseur → une pierre d\'affinité, une incantation à la fois ; le niveau du bâtiment ouvre les raretés. Ouvert à tous le 26/12/2026 avec la Forge v3 et ses paliers (GO conjoint #180/#183) : tout est réel. La Forge demande ces pierres : avant un OFF durable, appliquer le barème v1 à la Forge et couper ses paliers. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous. Réglages 🏡 Mon village → Niveaux & forge.',
   },
-  // #184 : grottes sauvages PvE (demande du propriétaire du 25/12/2026) — prototype de RECETTE. `publicLocked` : barème, quota d'œufs,
-  // répétabilité et fiche de l'espèce restent à valider avant une livraison d'ouverture.
+  // #184 : grottes sauvages PvE. TEST gratuit pour tous (GO du propriétaire du 26/12/2026). `publicLocked` : barème et œuf réels, quota et
+  // répétabilité restent à décider avant une livraison d'ouverture.
   wild_caves: {
     label: 'Grottes sauvages (combats PvE des Diglings)',
     ticket: 184,
     beta: true,
     items: 'none',
     ownEntry: true,
-    publicLocked: 'Grottes sauvages (#184) : recette seulement. L\'ouverture publique demande le retour du propriétaire (barème, œufs, visuels), puis une livraison.',
-    description: 'Collection → Inventaire → Diglings, et Mon village → Maison → Mes Diglings : une grotte, cinq combats au tour par tour, une victoire par jour, puis un œuf exclusif. Créatures de recette seulement, œuf synthétique marqué test. Réinitialiser le bac à sable : parcours effacé, œuf et créature de grotte retirés de la vue. Réglages 🥚 Diglings → 🕳️ Grottes.',
+    publicLocked: 'Grottes sauvages (#184) : TEST gratuit seulement. L\'ouverture réelle demande une décision du propriétaire (barème, œufs), puis une livraison.',
+    description: 'Collection → Inventaire → Diglings : cinq combats au tour par tour, une attente réglable entre deux étapes, puis un œuf d\'essai. TEST, privé et pilote : copie des Diglings du joueur (ou Digling prêté), énergie, parcours et œuf d\'essai, aucun débit ni gain réel. Réinitialiser le bac à sable : parcours et énergie d\'essai effacés. Réglages 🥚 Diglings → 🕳️ Grottes.',
+    testReady: 'test/wild-caves-184.test.js : base entière comparée avant / après un parcours complet, compte standard et lody',
   },
   vip_pass: {
     label: 'Pass VIP facultatif (architecture, aucun avantage branché)',

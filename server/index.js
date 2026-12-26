@@ -3847,8 +3847,8 @@ creatures.init();                // Œufs fossilisés, incubateur, éclosion (#1
 require('./creatureExplore').init();   // #158 : exploration des créatures (ajout seul) ; recette OFF jusqu'au GO éclosion
 // GO conjoint du propriétaire du 26/12/2026 (#170, #171, #172) : cultures + puits + butins naturels, une fois, après les réglages d'exploration
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./crops').applyOpening();
-require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul, recette privée (ouverture publique verrouillée)
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./wildCave').applyOwnerDecisions();
+require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul ; essai gratuit isolé pour tous (GO du 26/12), une fois ; réel verrouillé
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./wildCave').applyOwnerDecisions(); require('./wildCave').applyTrialOpening(); }
 // #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites
 // (l'horloge réelle peut tomber dans la fenêtre) ; la production n'a pas cette variable.
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions(process.env.DIG_HOLIDAY_GIFT === '0' ? creatures.OWNER_DECISIONS.filter(d => d.kind !== 'holiday168') : undefined);

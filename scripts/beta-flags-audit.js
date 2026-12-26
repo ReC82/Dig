@@ -45,7 +45,6 @@ const EXCEPTIONS = {
  * par le ticket qui ouvre. Aucun gameplay ne peut rester réservé au propriétaire sans figurer ici ou dans EXCEPTIONS.
  */
 const FOLLOWUPS = {
-  'preview:wild_caves':   { target: 'test', ticket: 184, why: 'GO du 26/12 : créature et énergie de test par compte, et 1 h entre deux étapes, à livrer avant l\'ouverture' },
 };
 const TARGETS = { beta: 'BÊTA RÉELLE', test: 'TEST GRATUIT' };
 /** Libellés imposés dans tous les rapports (#139). */

@@ -38,7 +38,7 @@ const stage = (id, requires, level, names, foe) => ({ id, requires, level, names
 const CAVES = [{
   id: 'calcaire', editionId: 'cavernicole', speciesId: 'karsto', level: 1,
   names: N('Grotte des Karstos', 'Karsto cave', 'Karstogrot', 'Cueva de los Karstos'),
-  images: { scene: '/assets/creatures/caves/v1/calcaire.webp', arena: '/assets/creatures/caves/v1/arene.webp', nest: '/assets/creatures/caves/v1/nid.webp' },
+  images: { scene: '/assets/creatures/caves/v2/calcaire.webp', arena: '/assets/creatures/caves/v2/arene.webp', nest: '/assets/creatures/caves/v2/nid.webp' },
   stages: [
     stage('entree', [], 1, N('Entrée', 'Entrance', 'Ingang', 'Entrada'), { hp: 52, atk: 8, def: 8, shield: 0, speed: 8, pattern: ['strike', 'gather', 'smash'] }),
     stage('galerie', ['entree'], 2, N('Galerie basse', 'Low tunnel', 'Lage gang', 'Galería baja'), { hp: 62, atk: 9, def: 9, shield: 4, speed: 8, pattern: ['strike', 'strike', 'gather', 'smash'] }),
@@ -48,7 +48,18 @@ const CAVES = [{
   ],
 }];
 
-/** Dessins vectoriels maison (art/creatures/caves/source), en attendant les images de l'atelier : crédits épuisés le 26/12/2026. */
+/**
+ * NIVEAUX de grotte (arbitrage du propriétaire du 26/12/2026) : un niveau = un parcours complet, à ne pas confondre avec une étape.
+ * `waitMinutes` : attente entre deux étapes gagnées, réglable dans le panel. Un niveau dont aucune entrée de CAVES ne porte le numéro est
+ * « à venir ». Ajouter un niveau = une entrée de CAVES (id, étapes, espèce et édition propres) + ses repères dans public/js/wildCave.js.
+ */
+const LEVELS = [{ level: 1, waitMinutes: 60 }, { level: 2, waitMinutes: 120 }, { level: 3, waitMinutes: 240 }, { level: 4, waitMinutes: 480 }];
+
+/** Essai gratuit : Digling prêté à qui n'en a pas encore, énergie propre à l'essai (15 rendus en 15 minutes). */
+const TRIAL = { loanSpeciesId: 'mousselin', staminaMax: 100, staminaPerHour: 60 };
+
+/** Visuels définitifs (API image, 26/12/2026) ; `PROVISIONAL` : dessins vectoriels de la première recette, encore cités par les bases à mettre à jour. */
+const VISUALS = { creature: '/assets/creatures/caves/v2/karsto.webp', egg: '/assets/creatures/caves/v2/karsto-oeuf.webp' };
 const PROVISIONAL = { creature: '/assets/creatures/caves/v1/karsto.webp', egg: '/assets/creatures/caves/v1/karsto-oeuf.webp' };
 
-module.exports = { PROVISIONAL, KARSTO, EDITION, CAVES };
+module.exports = { LEVELS, TRIAL, VISUALS, PROVISIONAL, KARSTO, EDITION, CAVES };

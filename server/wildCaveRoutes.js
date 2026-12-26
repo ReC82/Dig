@@ -8,9 +8,10 @@
  *   POST /api/caves/turn   { battleUuid, turn, action: attack | guard | skill }
  *   POST /api/caves/leave  { battleUuid }
  *   POST /api/caves/claim  { caveId }
+ *   POST /api/caves/hatch  { caveId } œuf d'essai seulement
  * Admin :
- *   GET/PUT /api/admin/caves             barème { winsPerDay, staminaCost, stages }, comptes en recette, derniers combats
- *   POST    /api/admin/caves/skip-day    { userId } rouvre l'étape du jour d'un compte en recette
+ *   GET/PUT /api/admin/caves             barème { waitMinutes: { niveau: minutes }, staminaCost, stages }, comptes, derniers combats
+ *   POST    /api/admin/caves/skip-wait   { userId } lève l'attente en cours d'un compte en essai
  */
 const caves   = require('./wildCave');
 const explore = require('./creatureExplore');
@@ -33,7 +34,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
     }
   });
   player('get', '/api/caves', limit.profile, uid => caves.playerView(uid));
-  for (const k of ['start', 'turn', 'leave', 'claim']) player('post', `/api/caves/${k}`, limit.creatures, (uid, b) => ({ ok: true, ...caves[k](uid, b), caves: caves.playerView(uid) }));
+  for (const k of ['start', 'turn', 'leave', 'claim', 'hatch']) player('post', `/api/caves/${k}`, limit.creatures, (uid, b) => ({ ok: true, ...caves[k](uid, b), caves: caves.playerView(uid) }));
 
   const admin = (method, path, fn) => app[method](path, requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -41,7 +42,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
   });
   admin('get', '/api/admin/caves', () => ({}));
   admin('put', '/api/admin/caves', req => caves.updateSettings(req.body ?? {}, { actor: actorOf(req) }));
-  admin('post', '/api/admin/caves/skip-day', req => caves.skipDay(req.body?.userId, { actor: actorOf(req) }));
+  admin('post', '/api/admin/caves/skip-wait', req => caves.skipWait(req.body?.userId, { actor: actorOf(req) }));
 }
 
 module.exports = { register };

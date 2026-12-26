@@ -110,10 +110,13 @@ test('audit : statuts des rapports, TEST distinct, ouvertures décidées suivies
   const by = Object.fromEntries(audit.inventory(c()).map(r => [r.id, r]));
   assert.strictEqual(by['preview:crops'].status, 'EN LIGNE — TEST GRATUIT (tous)');
   assert.strictEqual(by['preview:inventory'].status, 'EN LIGNE — BÊTA RÉELLE (tous)');
-  previews.updateSettings('wild_caves', { mode: 'private', privateAccounts: ['lody'], note: NOTE });
-  const s = Object.fromEntries(audit.inventory(c()).map(r => [r.id, r]))['preview:wild_caves'];
-  assert.deepStrictEqual([s.status, s.review, s.followup.target, s.followup.ticket], ['NON EN LIGNE / en développement', false, 'test', 184]);
-  assert.match(audit.format([s]), /TEST GRATUIT par #184/);
+  // Aucune ouverture en attente depuis #184 : le mécanisme est vérifié avec une entrée d'essai
+  previews.updateSettings('smelting', { mode: 'private', privateAccounts: ['lody'], note: NOTE });
+  audit.FOLLOWUPS['preview:smelting'] = { target: 'test', ticket: 181, why: 'essai' };
+  const s = Object.fromEntries(audit.inventory(c()).map(r => [r.id, r]))['preview:smelting'];
+  delete audit.FOLLOWUPS['preview:smelting'];
+  assert.deepStrictEqual([s.status, s.review, s.followup.target, s.followup.ticket], ['NON EN LIGNE / en développement', false, 'test', 181]);
+  assert.match(audit.format([s]), /TEST GRATUIT par #181/);
   for (const [id, f] of Object.entries(audit.FOLLOWUPS)) {
     assert.ok(previews.FEATURES[id.replace('preview:', '')], id);
     assert.ok(['beta', 'test'].includes(f.target) && Number.isInteger(f.ticket) && f.why, id);
