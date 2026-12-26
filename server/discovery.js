@@ -47,6 +47,10 @@ const FEATURES = [
   { key: 'alchemy', since: '2026-12-26', minBlocks: 200, label: 'Village › Atelier d\'alchimie',
     gate: uid => { try { return require('./alchemy').isPublic() && _villageReal(uid) && _building('alchimie', uid); } catch (_) { return false; } },
     evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'alchimie' LIMIT 1" },
+  // #183/#180 (26/12) : sanctuaire de lithomancie (pierres d'affinité de la Forge), seulement si le drapeau est PUBLIC
+  { key: 'sanctuary', since: '2026-12-26', minBlocks: 300, label: 'Village › Sanctuaire de lithomancie',
+    gate: uid => { try { return require('./lithomancy').isPublic() && _villageReal(uid) && _building('sanctuaire', uid); } catch (_) { return false; } },
+    evidence: "SELECT 1 FROM village_buildings WHERE scope = 'real' AND user_id = ? AND type = 'sanctuaire' AND state IS NULL LIMIT 1" },
   { key: 'inventory', since: '2026-12-16', minBlocks: 30, label: 'Collection › Inventaire',
     gate: uid => { const a = _monAccess(uid); return !!a && a.inventory && !a.sandbox; },
     evidence: "SELECT 1 FROM monument_contributions WHERE scope = 'real' AND user_id = ? LIMIT 1" },

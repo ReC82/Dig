@@ -1,0 +1,24 @@
+{
+  "key": "2026-12-26-sanctuaire-et-forge",
+  "ticket": 180,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "💠",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/sanctuary-1-256.webp",
+  "replacesSoon": ["forge-niveaux", "sanctuaire-lithomancie"],
+  "titles": {
+    "fr": "Le Sanctuaire ouvre et ta Forge monte en niveau",
+    "en": "The Sanctuary opens and your Forge levels up",
+    "nl": "Het Heiligdom opent en je smidse stijgt in niveau",
+    "es": "Abre el Santuario y tu forja sube de nivel"
+  },
+  "summaries": {
+    "fr": "Construis le Sanctuaire pour changer tes matériaux en pierres d'affinité. La Forge les utilise pour renforcer ta pioche, avec beaucoup moins de matériaux qu'avant. Améliore les deux bâtiments pour travailler des matériaux plus rares.",
+    "en": "Build the Sanctuary to turn your materials into affinity stones. The Forge uses them to strengthen your pickaxe, with far fewer materials than before. Upgrade both buildings to work on rarer materials.",
+    "nl": "Bouw het Heiligdom om je materialen in affiniteitsstenen te veranderen. De smidse versterkt er je houweel mee, met veel minder materialen dan vroeger. Verbeter beide gebouwen voor zeldzamere materialen.",
+    "es": "Construye el Santuario para convertir tus materiales en piedras de afinidad. La forja las usa para reforzar tu pico, con muchos menos materiales que antes. Mejora ambos edificios para trabajar materiales más raros."
+  }
+}
