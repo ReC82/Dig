@@ -6271,11 +6271,11 @@
    "at": "2026-12-06T04:16:30.452Z"
   },
   "minelog.empty": {
-   "text": "Ancora nessun evento di scavo. Ritrovamenti, gemme, forzieri e frammenti appariranno qui.",
-   "src": "0e433f99caf3",
+   "text": "Ancora nessun evento notevole. Uova, gemme, ritrovamenti e forzieri dal contenuto raro appariranno qui.",
+   "src": "c23945bbc7b6",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #106, relu)",
-   "at": "2026-12-06T04:16:30.452Z"
+   "by": "claude-opus-5-6 (session #189, relu)",
+   "at": "2026-12-26T19:34:24.011Z"
   },
   "minelog.filter_all": {
    "text": "Tutto",
@@ -6299,11 +6299,11 @@
    "at": "2026-12-06T04:16:30.452Z"
   },
   "minelog.local_note": {
-   "text": "Gli ultimi {n} messaggi utili, salvati solo su questo dispositivo (cancellati alla disconnessione). I danni non vengono registrati.",
-   "src": "0200b750e56f",
+   "text": "I tuoi ultimi {n} eventi notevoli, salvati solo su questo dispositivo (cancellati alla disconnessione).",
+   "src": "d1f385e46784",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #106, relu)",
-   "at": "2026-12-06T04:16:30.452Z"
+   "by": "claude-opus-5-6 (session #189, relu)",
+   "at": "2026-12-26T19:34:24.011Z"
   },
   "minelog.open": {
    "text": "Diario di scavo",

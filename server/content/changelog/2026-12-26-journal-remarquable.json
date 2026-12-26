@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-journal-remarquable",
+  "ticket": 189,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "📜",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Le Journal encombré par les bombes est corrigé",
+    "en": "The log flooded by bombs is fixed",
+    "nl": "Het logboek vol bommen is opgelost",
+    "es": "El diario lleno de bombas está corregido"
+  },
+  "summaries": {
+    "fr": "Ton 📜 Journal ne garde plus que les événements remarquables : œufs, gemmes, trouvailles, badges et coffres au contenu rare. Les bombes, les runes et les coffres à pièces n'y prennent plus de place.",
+    "en": "Your 📜 Log now keeps only remarkable events: eggs, gems, finds, badges and chests with rare contents. Bombs, runes and coin chests no longer take up space in it.",
+    "nl": "Je 📜 Logboek bewaart nu alleen bijzondere gebeurtenissen: eieren, edelstenen, vondsten, badges en kisten met zeldzame inhoud. Bommen, runen en kisten met munten nemen er geen plaats meer in.",
+    "es": "Tu 📜 Diario ahora solo guarda los eventos destacados: huevos, gemas, hallazgos, insignias y cofres con contenido raro. Las bombas, las runas y los cofres de monedas ya no ocupan sitio en él."
+  }
+}

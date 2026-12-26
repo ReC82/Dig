@@ -1393,8 +1393,8 @@ const I18n = (() => {
         filter_aria: 'Afficher',
         filter_mine: '⛏ Minage',
         filter_all: 'Tout',
-        empty: 'Aucun événement de minage pour l\'instant. Trouvailles, gemmes, coffres et fragments s\'afficheront ici.',
-        local_note: 'Les {n} derniers messages utiles, gardés sur cet appareil seulement (effacés à la déconnexion). Les dégâts ne sont pas notés.',
+        empty: 'Aucun événement remarquable pour l\'instant. Œufs, gemmes, trouvailles et coffres au contenu rare s\'afficheront ici.',
+        local_note: 'Tes {n} derniers événements remarquables, gardés sur cet appareil seulement (effacés à la déconnexion).',
       },
       settings: {
         danger_title: '⚠️ Zone sensible',
@@ -3087,8 +3087,8 @@ const I18n = (() => {
         filter_aria: 'Show',
         filter_mine: '⛏ Mining',
         filter_all: 'All',
-        empty: 'No mining events yet. Finds, gems, chests and fragments will show up here.',
-        local_note: 'The last {n} useful messages, kept on this device only (cleared when you log out). Damage is not logged.',
+        empty: 'No remarkable events yet. Eggs, gems, finds and chests with rare contents will show up here.',
+        local_note: 'Your last {n} remarkable events, kept on this device only (cleared when you log out).',
       },
       settings: {
         danger_title: '⚠️ Danger zone',
@@ -4781,8 +4781,8 @@ const I18n = (() => {
         filter_aria: 'Toon',
         filter_mine: '⛏ Mijnen',
         filter_all: 'Alles',
-        empty: 'Nog geen mijngebeurtenissen. Vondsten, edelstenen, kisten en fragmenten verschijnen hier.',
-        local_note: 'De laatste {n} nuttige berichten, alleen op dit toestel bewaard (gewist bij afmelden). Schade wordt niet bijgehouden.',
+        empty: 'Nog geen bijzondere gebeurtenissen. Eieren, edelstenen, vondsten en kisten met zeldzame inhoud verschijnen hier.',
+        local_note: 'Je laatste {n} bijzondere gebeurtenissen, alleen op dit toestel bewaard (gewist bij afmelden).',
       },
       settings: {
         danger_title: '⚠️ Gevoelige zone',
@@ -6475,8 +6475,8 @@ const I18n = (() => {
         filter_aria: 'Mostrar',
         filter_mine: '⛏ Minería',
         filter_all: 'Todo',
-        empty: 'Aún no hay eventos de minería. Hallazgos, gemas, cofres y fragmentos aparecerán aquí.',
-        local_note: 'Los últimos {n} mensajes útiles, guardados solo en este dispositivo (se borran al cerrar sesión). El daño no se registra.',
+        empty: 'Aún no hay eventos destacados. Huevos, gemas, hallazgos y cofres con contenido raro aparecerán aquí.',
+        local_note: 'Tus últimos {n} eventos destacados, guardados solo en este dispositivo (se borran al cerrar sesión).',
       },
       settings: {
         danger_title: '⚠️ Zona sensible',

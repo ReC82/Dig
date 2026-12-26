@@ -1975,7 +1975,7 @@ const DigVillage = (() => {
       const said = p.ok();
       _msg = said ? { text: `${said}${d.sandbox ? ` ${tr('ok_test')}` : ''}`, kind: 'ok' } : null;
       if (p.done && !d.duplicate) p.done(d);
-      if (hooks.toast && !d.duplicate && !p.quiet) try { hooks.toast('🏡', p.ok(), 'success'); } catch (_) {}
+      if (hooks.toast && !d.duplicate && !p.quiet) try { hooks.toast('🏡', p.ok(), 'success', p.path === '/api/village/move' ? 'village_move' : undefined); } catch (_) {}
       render();
       return;
     }
