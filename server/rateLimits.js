@@ -11,6 +11,7 @@
  *   RATE_MAIL_MAX        envois d'e-mails de compte par IP / 15 minutes (défaut 5, #28)
  *   RATE_TOKEN_MAX       liens e-mail refusés par IP / 15 minutes       (défaut 20, #28)
  *   RATE_SOCIAL_MAX      départs/retours de connexion Google par IP / 15 min (défaut 30, #28)
+ *   RATE_RAGE_MAX        actions du mode Rage par compte / minute         (défaut 90, #166)
  *   RATE_SHOP_MAX        échanges/annulations boutique par compte / minute (défaut 10, #34)
  *   RATE_PLAY_MAX        prises de contrôle + signaux de présence par compte / minute (défaut 30, #35)
  *   RATE_VILLAGE_MAX     actions du village (terrain, parcelle, construction, déplacement, amélioration, forge) par compte / minute (défaut 30, #168)
@@ -41,12 +42,12 @@ function tooManyRequests(req, res) {
 
 /**
  * Construit les trois limiteurs. Avec RATE_LIMIT=off, chaque limiteur est un middleware neutre.
- * @returns {{ login: Function, register: Function, save: Function, mail: Function, token: Function, chest: Function, social: Function, shop: Function, play: Function, icons: Function, feedback: Function, inviteCheck: Function, news: Function, tutorial: Function, village: Function, creatures: Function }}
+ * @returns {{ login: Function, register: Function, save: Function, mail: Function, token: Function, chest: Function, social: Function, shop: Function, play: Function, icons: Function, feedback: Function, inviteCheck: Function, news: Function, tutorial: Function, village: Function, creatures: Function, rage: Function }}
  */
 function createRateLimiters(env = process.env) {
   if (String(env.RATE_LIMIT || '').toLowerCase() === 'off') {
     const pass = (_req, _res, next) => next();
-    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, village: pass, creatures: pass };
+    return { login: pass, register: pass, save: pass, mail: pass, token: pass, chest: pass, social: pass, shop: pass, play: pass, icons: pass, feedback: pass, inviteCheck: pass, news: pass, tutorial: pass, profile: pass, pvp: pass, companies: pass, village: pass, creatures: pass, rage: pass };
   }
 
   const common = {
@@ -131,6 +132,15 @@ function createRateLimiters(env = process.env) {
       ...common,
       windowMs: 15 * MINUTE,
       limit:    intFromEnv(env, 'RATE_SOCIAL_MAX', 30),
+    }),
+
+    // Mode Rage (#166) : 10 maintiens au plus en 30 s, chacun ≤ 2 appels (début, puis fin ou annulation) ; compteur propre pour ne
+    // pas être bloqué par le profil ou la boutique.
+    rage: rateLimit({
+      ...common,
+      windowMs:     MINUTE,
+      limit:        intFromEnv(env, 'RATE_RAGE_MAX', 90),
+      keyGenerator: (req) => (req.session?.userId ? `u:${req.session.userId}` : `ip:${req.ip}`),
     }),
 
     // Village (#136, #168) : compteur propre, séparé de la boutique. Avant le 25/12/2026, le village et les

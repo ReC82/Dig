@@ -584,8 +584,8 @@ function processAntiCheat(userId, seasonId, seasonStats, config, username, nowMs
   // finir le bloc dans celle-ci. Un seul bloc est en cours à la fois : au plus UN clic reporté, et seulement si
   // le cumul déclaré a un clic d'avance sur les blocs (total blocs manuels ≤ total clics, toujours vrai).
   const carry          = manualBlockRule(config) === 'any_hit' && tracking.last_manual_clicks > tracking.last_blocks ? 1 : 0;
-  // Rage naturelle (#166, décision du propriétaire du 24/12) : chaque destruction classée enregistrée par le serveur
-  // (maintien de 3 s validé dans la portion commune) autorise UN bloc manuel sans clic, une seule fois. Aucun clic fictif.
+  // Rage naturelle et potions (#166, décisions du propriétaire du 24/12 et du 26/12) : chaque destruction classée enregistrée par le serveur
+  // (maintien de 3 s validé, hors extension VIP) autorise UN bloc manuel sans clic, une seule fois. Aucun clic fictif.
   let rageBlocks = 0;
   try { rageBlocks = require('./rage').rankCredit(userId, seasonId, nowMs); } catch (_) { rageBlocks = 0; }
   const validBlocks    = Math.min(deltaBlocks, deltaClicks + carry + rageBlocks);

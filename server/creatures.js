@@ -2131,7 +2131,9 @@ function _poolAvailable(userId, s, depth) {
  * #177 (décision du propriétaire du 25/12 15:26) — destructions de la Rage NATURELLE validées par le serveur depuis le curseur :
  * jauge (jamais potion), portion commune classée (ranked = 1 : ni extension VIP, ni potion), bloc naturel (ni rune ni festif ;
  * bombe impossible : index unique), mètre ET bloc manuel déjà crédités par l'anti-triche (applied_ms, rank_applied_ms).
- * Renvoie { rows: blocs éligibles [{ depth, blockId }], last: nouveau curseur } ; une ligne pas encore créditée arrête le curseur
+ * `barred` : blocs du matériau détruits par une Rage NON éligible (potion — classée depuis le 26/12 —, extension VIP, rune) : un client
+ * qui les déclarerait « finis à la main » n'obtient aucun jet (processSave les retire du matériau validé).
+ * Renvoie { rows: blocs éligibles [{ depth, blockId }], barred, last: nouveau curseur } ; une ligne pas encore créditée arrête le curseur
  * (reprise à la sauvegarde suivante, jamais perdue ni comptée deux fois).
  */
 function _rageEligible(userId, { since, seasonId, mats, minDepth, depthNow }) {
@@ -2139,16 +2141,19 @@ function _rageEligible(userId, { since, seasonId, mats, minDepth, depthNow }) {
   try {
     rows = conn().prepare('SELECT id, source, ranked, block_id, depth, season_id, natural, applied_ms, rank_applied_ms FROM rage_breaks WHERE user_id = ? AND id > ? ORDER BY id LIMIT 500')
       .all(userId, since);
-  } catch (_) { return { rows: [], last: since }; }   // table de la Rage absente (bases de test partielles)
+  } catch (_) { return { rows: [], barred: 0, last: since }; }   // table de la Rage absente (bases de test partielles)
   const out = [];
-  let last = since, published = null;
+  let last = since, published = null, barred = 0;
   const blockTypes = () => published ?? (published = require('./blockCatalog').getPublished().types);
   for (const r of rows) {
     // Profondeur retenue pas encore au-delà du bloc (sauvegarde bornée par l'anti-triche) : en attente aussi (#166)
-    const pending = r.season_id === seasonId && r.ranked === 1 && (r.applied_ms == null || r.rank_applied_ms == null || !(r.depth < depthNow));
+    // Rage non éligible : attendre seulement que son bloc soit dans une sauvegarde (même envoi que le matériau validé)
+    const gauge = r.source === 'gauge' && r.ranked === 1;
+    const pending = r.season_id === seasonId && (r.applied_ms == null || (gauge && (r.rank_applied_ms == null || !(r.depth < depthNow))));
     if (pending) break;
     last = r.id;
-    if (r.source !== 'gauge' || r.ranked !== 1 || r.natural !== 1 || r.season_id !== seasonId) continue;
+    if (r.season_id !== seasonId) continue;
+    if (!gauge || r.natural !== 1) { if (mats && mats.includes(r.block_id)) barred++; continue; }
     if (!(r.depth >= minDepth)) continue;
     if (mats && !mats.includes(r.block_id)) continue;
     // Bloc déclaré par la sauvegarde du client : type publié et possible à cette profondeur, comme pour les badges (#166)
@@ -2156,7 +2161,7 @@ function _rageEligible(userId, { since, seasonId, mats, minDepth, depthNow }) {
     if (!type || type.minDepth > r.depth) continue;
     out.push({ depth: r.depth, blockId: r.block_id });
   }
-  return { rows: out, last };
+  return { rows: out, barred, last };
 }
 function _maxRageId(userId) {
   try { return conn().prepare('SELECT COALESCE(MAX(id), 0) n FROM rage_breaks WHERE user_id = ?').get(userId).n; } catch (_) { return 0; }
@@ -2191,7 +2196,7 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const fresh = !cur || cur.epoch !== s.epoch || (mat && cur.mat_id !== mat);
     const minDepth = Math.min(...open0.map(e => e.minDepth));
     // Rage naturelle (#177) : curseur propre ; premier passage (ou ancienne ligne sans curseur) = point de départ, aucun rétro-drop
-    const rage = fresh || cur.last_rage_id == null ? { rows: [], last: _maxRageId(userId) }
+    const rage = fresh || cur.last_rage_id == null ? { rows: [], barred: 0, last: _maxRageId(userId) }
       : _rageEligible(userId, { since: cur.last_rage_id, seasonId: season, mats, minDepth, depthNow: depth });
     conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch, mat_id, last_mat_hand, last_mat_valid, last_rage_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET last_manual = excluded.last_manual, last_hand = excluded.last_hand, last_depth = excluded.last_depth,
@@ -2217,7 +2222,7 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     // reporte sa décision (sauvegardes à moins de 3 s), le matériau est compté une sauvegarde AVANT le bloc manuel et le jet
     // était perdu. Les blocs finis à la main, eux, ne prennent que le reste : un bloc ne compte jamais deux fois.
     const rageN = rage.rows.length;
-    n = Math.min(n, Math.max(0, matValidDelta - rageN));
+    n = Math.min(n, Math.max(0, matValidDelta - rageN - rage.barred));
     const total = Math.max(0, Math.min(n + rageN, manualDelta));
     if (total <= 0) return null;
     if (_antibotHold(userId, nowMs)) return null;

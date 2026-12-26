@@ -22,7 +22,7 @@ async function rageAdminLoad() {
 function renderRageAdmin(d) {
   const t = d.telemetry;
   const fmt = rows => rows.map(x => `${x.source}${x.ranked != null ? (x.ranked ? ' classé' : ' non classé') : ''} ${x.n}`).join(' · ') || 'aucune';
-  document.getElementById('rg-status').textContent = `Drapeau « rage » : ${String(d.feature).toUpperCase()} (privé/pilote = RÉEL pour les comptes listés ; OFF = jauge masquée, stocks et jauges conservés).`;
+  document.getElementById('rg-status').textContent = `Rage naturelle (« rage ») : ${String(d.feature).toUpperCase()} · Potions (« rage_potions ») : ${String(d.potionsFeature).toUpperCase()} (privé/pilote = RÉEL pour les comptes listés ; OFF = jauge masquée, stocks et jauges conservés).`;
   document.getElementById('rg-telemetry').textContent = `📊 24 h : activations ${fmt(t.last24h.sessions)} ; destructions ${fmt(t.last24h.breaks)} · total : activations ${fmt(t.total.sessions)} ; destructions ${fmt(t.total.breaks)} · `
     + `paliers attribués : ${t.milestones.map(m => `R${m.tier} ×${m.n}`).join(' · ') || 'aucun'} · jauges pleines : ${t.gaugeFull}`;
   const box = document.getElementById('rg-settings');

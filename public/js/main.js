@@ -7791,7 +7791,7 @@ function _bombDestroy(message) {
 /**
  * Destruction par la Rage (#166) : le serveur a validé le maintien de 3 s. Moteur NORMAL du bloc (pièces, coffre ouvert
  * une seule fois avec le tirage déterministe du bloc, matériau, +1 m) ; compté manuel seulement si le serveur l'a classé
- * (Rage naturelle, portion commune). Jamais « fini à la main » (œufs #135/#163 exclus), aucune charge de pioche.
+ * (Rage naturelle ou potion, jamais l'extension VIP). Jamais « fini à la main » (œufs : décidés par le serveur seul), aucune charge de pioche.
  */
 function _rageDestroy(brk) {
   const cur = Blocks.current;

@@ -12,8 +12,9 @@ const DigRage = (() => {
   const TXT = {
     fr: { rage: 'Rage', ready: 'Prête !', activate: 'Activer la rage', active: 'RAGE {s} s', hold: 'Maintiens 3 s sur le bloc',
       potions: 'Potions de Rage', drink: 'Boire ({s} s)', none: 'Aucune potion. Tu en gagnes à 100, 250 et 500 m de profondeur.',
-      info: 'Chaque coup de pioche à pleine charge remplit la jauge. Pleine, active la Rage : pendant {s} s, maintiens 3 s sur le bloc pour le détruire d\'un coup (coffres compris). Les potions lancent la même Rage sans vider la jauge.',
-      ranked: 'Rage naturelle : chaque bloc compte au classement.', unranked: 'Rage de potion : blocs hors classement.',
+      info: 'Chaque coup de pioche à pleine charge remplit la jauge. Pleine, active la Rage : pendant {s} s, maintiens 3 s sur le bloc pour le détruire d\'un coup (coffres compris). Chaque bloc détruit compte au classement.',
+      info_potions: 'Les potions lancent la même Rage sans vider la jauge. Leurs blocs comptent au classement, mais ne donnent jamais d\'œuf fossile.',
+      ranked: 'Chaque bloc compte au classement.', ranked_potion: 'Classement : oui. Œuf fossile : non.', unranked: 'Blocs hors classement.',
       grant: 'Palier {m} m atteint : {p} reçue !', started: 'Rage activée : {s} s !', ended: 'La Rage est terminée.',
       e_already_active: 'Une Rage est déjà active : rien n\'a été consommé.', e_gauge_not_full: 'La jauge n\'est pas encore pleine.',
       e_no_potion: 'Tu n\'as pas cette potion.', e_expired: 'La Rage était terminée : bloc non détruit.', e_hold_short: 'Maintien trop court.',
@@ -22,8 +23,9 @@ const DigRage = (() => {
       close: 'Fermer', gauge_aria: 'Jauge de Rage : {p} %' },
     en: { rage: 'Rage', ready: 'Ready!', activate: 'Activate rage', active: 'RAGE {s} s', hold: 'Hold the block for 3 s',
       potions: 'Rage potions', drink: 'Drink ({s} s)', none: 'No potions yet. You earn them at 100, 250 and 500 m deep.',
-      info: 'Every full-charge pickaxe hit fills the gauge. When full, activate Rage: for {s} s, hold the block for 3 s to destroy it in one go (chests too). Potions start the same Rage without emptying the gauge.',
-      ranked: 'Natural Rage: every block counts for the ranking.', unranked: 'Potion Rage: blocks don\'t count for the ranking.',
+      info: 'Every full-charge pickaxe hit fills the gauge. When full, activate Rage: for {s} s, hold the block for 3 s to destroy it in one go (chests too). Every destroyed block counts for the ranking.',
+      info_potions: 'Potions start the same Rage without emptying the gauge. Their blocks count for the ranking but never give a fossil egg.',
+      ranked: 'Every block counts for the ranking.', ranked_potion: 'Ranking: yes. Fossil egg: no.', unranked: 'Blocks don\'t count for the ranking.',
       grant: '{m} m milestone reached: {p} received!', started: 'Rage on: {s} s!', ended: 'Rage is over.',
       e_already_active: 'A Rage is already active: nothing was used.', e_gauge_not_full: 'The gauge isn\'t full yet.',
       e_no_potion: 'You don\'t have this potion.', e_expired: 'Rage had ended: block not destroyed.', e_hold_short: 'Hold was too short.',
@@ -32,8 +34,9 @@ const DigRage = (() => {
       close: 'Close', gauge_aria: 'Rage gauge: {p} %' },
     nl: { rage: 'Woede', ready: 'Klaar!', activate: 'Woede activeren', active: 'WOEDE {s} s', hold: 'Houd het blok 3 s ingedrukt',
       potions: 'Woededranken', drink: 'Drinken ({s} s)', none: 'Nog geen drankjes. Je krijgt ze op 100, 250 en 500 m diepte.',
-      info: 'Elke slag met volle lading vult de meter. Vol? Activeer de Woede: {s} s lang houd je het blok 3 s ingedrukt om het in één keer te vernietigen (kisten ook). Drankjes starten dezelfde Woede zonder de meter te legen.',
-      ranked: 'Natuurlijke Woede: elk blok telt voor het klassement.', unranked: 'Woede van een drankje: blokken tellen niet voor het klassement.',
+      info: 'Elke slag met volle lading vult de meter. Vol? Activeer de Woede: {s} s lang houd je het blok 3 s ingedrukt om het in één keer te vernietigen (kisten ook). Elk vernietigd blok telt voor het klassement.',
+      info_potions: 'Drankjes starten dezelfde Woede zonder de meter te legen. Hun blokken tellen voor het klassement, maar geven nooit een fossiel ei.',
+      ranked: 'Elk blok telt voor het klassement.', ranked_potion: 'Klassement: ja. Fossiel ei: nee.', unranked: 'Blokken tellen niet voor het klassement.',
       grant: 'Mijlpaal {m} m bereikt: {p} ontvangen!', started: 'Woede actief: {s} s!', ended: 'De Woede is voorbij.',
       e_already_active: 'Er is al een Woede actief: niets verbruikt.', e_gauge_not_full: 'De meter is nog niet vol.',
       e_no_potion: 'Je hebt dit drankje niet.', e_expired: 'De Woede was voorbij: blok niet vernietigd.', e_hold_short: 'Te kort ingedrukt.',
@@ -42,8 +45,9 @@ const DigRage = (() => {
       close: 'Sluiten', gauge_aria: 'Woedemeter: {p} %' },
     es: { rage: 'Furia', ready: '¡Lista!', activate: 'Activar la furia', active: 'FURIA {s} s', hold: 'Mantén el bloque 3 s',
       potions: 'Pociones de Furia', drink: 'Beber ({s} s)', none: 'Aún no tienes pociones. Las ganas a 100, 250 y 500 m de profundidad.',
-      info: 'Cada golpe de pico con carga completa llena la barra. Llena, activa la Furia: durante {s} s, mantén el bloque 3 s para destruirlo de golpe (cofres incluidos). Las pociones lanzan la misma Furia sin vaciar la barra.',
-      ranked: 'Furia natural: cada bloque cuenta para la clasificación.', unranked: 'Furia de poción: bloques fuera de la clasificación.',
+      info: 'Cada golpe de pico con carga completa llena la barra. Llena, activa la Furia: durante {s} s, mantén el bloque 3 s para destruirlo de golpe (cofres incluidos). Cada bloque destruido cuenta para la clasificación.',
+      info_potions: 'Las pociones lanzan la misma Furia sin vaciar la barra. Sus bloques cuentan para la clasificación, pero nunca dan un huevo fósil.',
+      ranked: 'Cada bloque cuenta para la clasificación.', ranked_potion: 'Clasificación: sí. Huevo fósil: no.', unranked: 'Bloques fuera de la clasificación.',
       grant: 'Hito de {m} m alcanzado: ¡{p} recibida!', started: '¡Furia activada: {s} s!', ended: 'La Furia ha terminado.',
       e_already_active: 'Ya hay una Furia activa: no se ha gastado nada.', e_gauge_not_full: 'La barra aún no está llena.',
       e_no_potion: 'No tienes esta poción.', e_expired: 'La Furia había terminado: bloque no destruido.', e_hold_short: 'Mantenido demasiado poco.',
@@ -70,6 +74,7 @@ const DigRage = (() => {
   let deps = { api: null, notify: null, prepare: null, block: () => null, canPlay: () => true, onBreak: null, onChange: null };
   let data = null, allowed = null, clockSkew = 0, sentHits = 0, host = null, tickTimer = 0, wasActive = false;
   let hold = null, blockWired = false;
+  const TAP_MS = 180;   // en dessous : toucher court, rien n'est envoyé au serveur (ni sauvegarde ni maintien)
 
   function setDeps(d) { deps = { ...deps, ...d }; }
   const _changed = () => { render(); if (deps.onChange) try { deps.onChange(); } catch (_) {} };
@@ -112,8 +117,9 @@ const DigRage = (() => {
   /** Coup manuel à pleine charge : compté pour la jauge (jamais pendant une Rage). */
   function noteHit(strike, suspicious) {
     if (allowed !== true || isActive() || suspicious || !strike || !strike.full || strike.saved) return;
+    const before = gaugePct();
     try { GameState.stats.rageHits = (GameState.stats.rageHits || 0) + 1; } catch (_) {}
-    render();
+    if (gaugePct() !== before) render();   // un rendu par % gagné, pas par coup
   }
   function snapshot() { return _localHits(); }
   function onSaveState(st, snap) {
@@ -182,7 +188,7 @@ const DigRage = (() => {
   async function _startHold(pointerId) {
     const blk = deps.block();
     if (!blk || !(Number(blk.hp) > 0) || blk.festiveId || !deps.canPlay()) return;
-    const h = { pointerId, seq: blk.seq, depth: blk.depth, t0: Date.now(), endAt: Date.now() + (data.holdMs || 3000), acked: false, raf: 0, timer: 0 };
+    const h = { pointerId, seq: blk.seq, depth: blk.depth, t0: Date.now(), endAt: Date.now() + TAP_MS + (data.holdMs || 3000), acked: false, raf: 0, timer: 0 };
     hold = h;
     const tick = () => {
       if (hold !== h) return;
@@ -190,6 +196,8 @@ const DigRage = (() => {
       h.raf = requestAnimationFrame(tick);
     };
     tick();
+    await new Promise(res => setTimeout(res, TAP_MS));
+    if (hold !== h) return;
     let r = null;
     try {
       if (deps.prepare) await deps.prepare();   // le serveur vise le bloc de la dernière sauvegarde
@@ -266,16 +274,19 @@ const DigRage = (() => {
       row.appendChild(go);
     }
     const owned = data.potions.reduce((n, p) => n + (p.owned || 0), 0);
+    const potionsOpen = data.potions.length > 0;   // recette privée (#166, 26/12) : rien n'est affiché aux autres comptes
+    if (!potionsOpen) pickOpen = false;
     const pb = el('button', `rage-pbtn${owned ? '' : ' is-off'}`); pb.type = 'button';
     pb.setAttribute('aria-expanded', String(pickOpen)); pb.setAttribute('aria-label', `${tr('potions')} (${owned})`); pb.title = tr('potions');
     pb.append(potionIco(owned ? (data.potions.find(p => p.owned) || {}).item : 'rage_1'), el('span', 'rage-pn', String(owned)));
     pb.addEventListener('click', () => { pickOpen = !pickOpen; infoOpen = false; render(); });
     const ib = el('button', 'rage-info', 'ⓘ'); ib.type = 'button'; ib.setAttribute('aria-expanded', String(infoOpen)); ib.setAttribute('aria-label', tr('rage'));
     ib.addEventListener('click', () => { infoOpen = !infoOpen; pickOpen = false; render(); });
-    row.append(pb, ib);
+    if (potionsOpen) row.append(pb);
+    row.append(ib);
     host.appendChild(row);
-    if (act) host.appendChild(el('p', 'rage-sub', `${tr('hold')} · ${data.active.ranked ? tr('ranked') : tr('unranked')}`));
-    if (infoOpen) host.appendChild(el('p', 'rage-sub rage-help', tr('info', { s: data.naturalSecs })));
+    if (act) host.appendChild(el('p', 'rage-sub', `${tr('hold')} · ${tr(!data.active.ranked ? 'unranked' : data.active.source === 'potion' ? 'ranked_potion' : 'ranked')}`));
+    if (infoOpen) host.appendChild(el('p', 'rage-sub rage-help', `${tr('info', { s: data.naturalSecs })}${potionsOpen ? ` ${tr('info_potions')}` : ''}`));
     if (pickOpen) {
       const box = el('div', 'rage-pick');
       if (!owned) box.appendChild(el('p', 'rage-sub', tr('none')));

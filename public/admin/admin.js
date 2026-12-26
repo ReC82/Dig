@@ -4662,7 +4662,7 @@ function secRenderPlayer(d) {
       ['manual', `👆 Manuels (cette saison)${og.fastManual ? `, dont ${secFmt(og.fastManual)} finis par une tape trop rapide après un coup valide` : ''}`, og.manual],
       ['auto', '🤖 Auto-Dig (cette saison)', og.auto],
       ['susp', `⚠ Finis par une tape trop rapide (cette saison)${og.suspiciousValid ? `, dont ${secFmt(og.suspiciousValid)} déjà touchés par un coup valide` : ''}`, og.suspicious],
-      ...(og.special ? [['special', '💣 Bombes, potions de Rage et clés (cette saison)', og.special]] : []),
+      ...(og.special ? [['special', '💣 Bombes, Rage non classée et clés (cette saison)', og.special]] : []),
       ['outside', '📦 Ni manuels ni Auto-Dig (hors saison en cours)', og.outsideSeason],
     ];
     const bar = secEl('div', 'sec-origin-bar');

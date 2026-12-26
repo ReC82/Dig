@@ -49,6 +49,7 @@ test.before(() => {
   db.initDb(); previews.init(); pvp.init(); bombs.init(); rage.init();
   seasons.checkAndRotateSeason();
   previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: 'test #166' });
+  previews.updateSettings('rage_potions', { mode: 'public', go: 'GO', note: 'test #166' });
 });
 
 test('accès : off → 404 ; privé → seulement les comptes listés (réel) ; invité refusé', () => {
@@ -142,7 +143,7 @@ test('duel PvP / vérification anti-bot : maintien refusé', () => {
   finally { pvp.roundInPlay = orig; }
 });
 
-test('potions : stock débité une fois, jauge intacte, durée par niveau, destructions non classées', () => {
+test('potions : stock débité une fois, jauge intacte, durée par niveau, destruction classée une fois (26/12)', () => {
   const u = newUser();
   save(u); rage.onSave(u, { stats: { rageHits: 0 } }, { nowMs: T0 });
   rage.onSave(u, { stats: { rageHits: 200 } }, { nowMs: T0 + 60_000 });
@@ -154,7 +155,19 @@ test('potions : stock débité une fois, jauge intacte, durée par niveau, destr
   assert.strictEqual(rage.stockOf(u).rage_3, 1);
   rage.holdStart(u, { seq: 40, depth: 30 }, { nowMs: T0 + 61_000 });
   const b = rage.breakBlock(u, { seq: 40, depth: 30, requestId: rid() }, { nowMs: T0 + 64_000 });
-  assert.strictEqual(b.break.ranked, false);
+  assert.strictEqual(b.break.ranked, true);
+  assert.ok(a.active.ranked && a.active.source === 'potion');
+  const sid = db.getActiveSeason().id;
+  assert.strictEqual(rage.rankCredit(u, sid), 1); assert.strictEqual(rage.rankCredit(u, sid), 0, 'jamais deux fois');
+  // Réglage du panel : potions hors classement, fixé à l'activation
+  rage.updateSettings({ potionsRanked: false });
+  const v = newUser(); save(v);
+  db.getDb().prepare('INSERT INTO potion_stock (user_id, item, qty) VALUES (?, ?, 1)').run(v, 'rage_1');
+  assert.strictEqual(rage.activate(v, { source: 'potion', item: 'rage_1', requestId: rid() }, { nowMs: T0 }).active.ranked, false);
+  rage.updateSettings({ potionsRanked: true });
+  rage.holdStart(v, { seq: 40, depth: 30 }, { nowMs: T0 });
+  assert.strictEqual(rage.breakBlock(v, { seq: 40, depth: 30, requestId: rid() }, { nowMs: T0 + 3000 }).break.ranked, false);
+  assert.strictEqual(rage.rankCredit(v, sid), 0);
 });
 
 test('paliers de profondeur : 0/1/2/3 selon la preuve serveur, rétroactifs, une seule fois', () => {
@@ -219,7 +232,7 @@ test('réglages : bornes, paliers ordonnés, journal ; décision propriétaire a
   const r = rage.updateSettings({ potion1Secs: 50 }, { actor: 't' });
   assert.ok(r.changed); assert.strictEqual(rage.settings().potion1Secs, 50);
   rage.updateSettings({ potion1Secs: 45 });
-  assert.strictEqual(db.getDb().prepare("SELECT COUNT(*) n FROM rage_audit WHERE action = 'settings'").get().n, 2);
+  assert.strictEqual(db.getDb().prepare("SELECT COUNT(*) n FROM rage_audit WHERE action = 'settings'").get().n, 4);   // 2 ici + 2 au test des potions
 });
 
 test('outil de recette admin : potions et jauge pleine journalisées, bornes', () => {
