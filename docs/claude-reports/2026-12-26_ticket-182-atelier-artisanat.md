@@ -3,6 +3,100 @@
 - Ticket : #182 « [P2][Village] Atelier d'artisanat — fabriquer des clés spécifiques aux coffres de la mine » — https://github.com/ReC82/Dig/issues/182
 - Session DIGORCH du 26/12/2026.
 
+## Ouverture publique du 26/12/2026 — clés par niveau d'atelier, fonte et clés pour tous (#181 + #182)
+
+### 1. État réel
+
+**EN LIGNE — BÊTA RÉELLE (tous)**, `6625e46`, déployé le 26/12/2026 à 18:00 (Bruxelles). Une seule livraison pour les deux tickets, sur ton GO du 26/12
+(#182 commentaire 8089906533, #181 commentaire 8089906794). Recette du propriétaire à faire ; lui seul ferme les tickets.
+
+### 2. Ce qui change pour les joueurs
+
+1. **Fonte** : l'onglet 🔥 Fonte de la Forge est ouvert. 3 minerais de fer + 1 charbon donnent 1 lingot en 15 min, par lots de 1 à 10.
+2. **Atelier d'artisanat** : il se construit dans Mon village (8 000 pièces, 30 pierre, 20 granite, 10 minerai de fer).
+3. **Clés débloquées par niveau d'atelier** (nouveau) :
+
+| Niveau | Clé débloquée | Coût de l'amélioration | Travaux | Recette de la clé | Fabrication |
+|---|---|---|---|---|---|
+| 1 | Vieille caisse | aucun (construction) | aucun | 1 lingot + 5 pierre | 5 min |
+| 2 | Coffre en bois | 40 000 pièces, 20 granite, 10 minerai de fer | 1 h | 2 lingots + 5 granite | 15 min |
+| 3 | Coffre en fer | 120 000 pièces, 30 granite, 15 minerai de fer, 5 minerai d'or | 3 h | 3 lingots + 2 minerai d'or | 30 min |
+
+4. **Dans la mine**, une clé ouvre vraiment son coffre : contenu normal crédité une fois, +1 m, bloc suivant. Jamais un bloc manuel au classement, ni
+   œuf, ni Rage. Clés et lingots ne s'achètent, ne se vendent et ne s'échangent pas.
+
+Une clé verrouillée montre sa recette et le niveau requis. S'il manque des lingots, un bouton mène au fourneau. Les travaux n'arrêtent pas une
+fabrication en cours, et une clé déjà fabriquée reste utilisable.
+
+### 3. Fin de ta recette privée
+
+- Ton **atelier de test a disparu** du village, avec ses stocks, sa clé de coffre en fer et ses lingots de test. Rien n'a été converti en réel.
+- Une copie complète est gardée dans le journal du village (`village_audit`, action `sandbox_archive`).
+- Ton inventaire, tes pièces, ta Forge et tes autres bâtiments sont intacts. Tu peux construire un vrai atelier au même endroit.
+
+### 4. Barème des niveaux : choix fait seul, réversible
+
+- Moins cher que le Sanctuaire (100 000 puis 300 000 pièces), car une clé fait gagner du temps, pas des pièces.
+- Ni gemme, ni fragment, ni lingot, ni clé demandés : aucune dépendance circulaire.
+- **À changer dans le panel** : 🏡 Mon village → Niveaux & forge → table `artisanat` (coûts, durées, ordre). Recettes : cartes 🔥 Fonte et 🗝️ Atelier.
+- **Aucune boucle rentable aux prix actuels** (barème accessible #134) : les ingrédients d'une clé se revendent 6 000 / 12 000 / 19 500 pièces, pour un
+  coffre qui en contient en moyenne 191 / 290 / 458. Une clé ne crée aucun coffre : elle ouvre celui qu'on aurait cassé.
+
+### 5. Test à faire (5 min, plus les attentes)
+
+1. Ctrl+F5 → 🏡 Mon village → Forge → 🔥 Fonte → fondre 1 lingot. Attendu : 3 fer et 1 charbon débités ; prêt dans 15 min, même jeu fermé.
+2. 🔨 Construire → Atelier d'artisanat. Attendu : coût débité, clés bois et fer avec un 🔒.
+3. Toucher la clé de coffre en bois. Attendu : « 🔒 Atelier niveau 2 » et sa recette ; l'amélioration est plus bas.
+4. Fabriquer une clé de vieille caisse (5 min), la récupérer, puis creuser jusqu'à une vieille caisse → bouton clé → « Ouvrir ».
+   Attendu : contenu crédité, **le coffre disparaît**, +1 m, et ton nombre de blocs manuels ne bouge pas.
+
+### 6. Vérifications
+
+- **Tests locaux** : profil CRITIQUE, 288/288 fichiers, **2210/2210**, 15 min 27 s (arbre `fe8807300c9c`) ; preuve réutilisée sur develop et la release, arbre identique.
+  Un premier passage complet était rouge (2209/2210) : dans `test/account-recovery.test.js`, le serveur de test n'avait pas démarré dans le délai de 10 s ; cause exacte de la lenteur
+  non établie. Ce test, seul, passait 3/3. Délai porté à 30 s, aucune vérification changée, puis nouvelle suite complète verte.
+- **GitHub Actions** : branche `ea344ba` success (https://github.com/ReC82/Dig/actions/runs/51976830207), develop `6625e46` success (https://github.com/ReC82/Dig/actions/runs/51978713608),
+  main `6625e46` success (https://github.com/ReC82/Dig/actions/runs/51979261909).
+- **Version servie** : `1.0.0+6625e46` sur les deux domaines (200).
+- **Parcours Chromium** : ouverture publique 46/46 (`test/e2e/keys-opening-182.e2e.js`) et parcours d'origine 62/62, chacun sur une base neuve : 320 / 390 / PC,
+  FR/EN/NL/ES, double clic, coupure puis reconnexion entre le débit et l'ouverture.
+- **Copie de la base de production** : ouverture appliquée une fois, `quick_check` ok, empreintes des joueurs identiques.
+- `test/keys-opening-182.test.js` (8 tests) : décision atomique, OFF respecté, archive, rien de converti, chaîne réelle au débit exact pour `lody` et un inscrit.
+- Défaut signalé par #181 (recette à plusieurs matériaux ne débitant que le premier) : il ne touche ni la fonte ni les clés ; débits réels vérifiés un par un.
+- **Non fait** : essai sur téléphone réel ; attentes réelles (l'heure est avancée dans la base de test).
+- **Données des joueurs** : une table de réglages de 3 lignes ajoutée ; aucune donnée réelle modifiée.
+
+### 7. Déploiement et retour arrière
+
+- **En service** : `6625e46`, 26/12 18:00, `quick_check` ok, empreintes des joueurs identiques avant/après, journal du service sans erreur. Avant : `d1777c1`.
+- **Sauvegarde** : `~/backups/dig/dig-20261226-180039-pre-deploy-6625e46.sqlite`.
+- **Contrôlé en production** : décision appliquée une fois, trois niveaux d'atelier enregistrés, archive complète de la recette, plus aucun bâtiment, stock, lot ni clé de test.
+- **Couper** : panel → 🧪 Avant-premières → `chest_keys` et `smelting` sur OFF. Clés, lingots, lots et ateliers sont conservés.
+- **Code** : `git -C /home/ubuntu/Dig reset --keep d1777c1` puis `sudo systemctl restart dig` (base à garder). Couper d'abord les deux drapeaux : l'ancien
+  code laisserait fabriquer les trois clés dès le niveau 1.
+- **Drapeaux** : `smelting` et `chest_keys` passent de `private` [`lody`] à `public`, par la décision unique `issue181-182-public-opening-2026-12-26`.
+  Audit des drapeaux : 3 restrictions « lody seul » avant, 1 après (`wild_caves`, #184) ; 2 lignes à examiner avant, 0 après.
+- **Changelog joueur** : `2026-12-26-fonte-et-cles`, publié environ 10 min après la mise en service ; il archive les annonces Bientôt `forge-fonte` et `cles-coffres`.
+- **Points « nouveau »** : atelier et fonte (pastille 🔥 sur la Forge de la carte).
+- Classement : **Après lancement**.
+
+### 8. Décisions demandées
+
+Aucune décision utilisateur nécessaire.
+
+### 9. API IA, UX, reste à faire
+
+- **API IA** : aucun appel ; les illustrations du matin sont réutilisées. L'atelier garde la même image aux trois niveaux.
+- **Recette UX** : six captures relues (320, 390 et PC), les autres seulement contrôlées par le parcours automatique. Tenus : recettes et verrous visibles, règles derrière ⓘ, aucun débordement, visuels IA, animations d'origine.
+  Non tenu : le titre « Atelier d'artisanat » reste tronqué dans la barre du haut à 320 et 390 px (déjà le cas avant).
+- **Reste à faire** : rien sur ce périmètre. #181 n'a plus de livraison propre, seulement ta recette.
+- **Nettoyage #138** : dossier de session (22,3 Mo), base de test du worktree (6,3 Mo), worktree de release (242,9 Mo) et worktree du ticket retirés en fin de session ;
+  le bilan exact est dans le statut du superviseur.
+
+---
+
+# Historique — recette privée du 26/12/2026 au matin
+
 ## 1. État réel
 
 **Déployé en production `547bf22` le 26/12/2026 à 08:37** (Bruxelles), **en recette privée pour le compte `lody` seul**, avec des ingrédients et des

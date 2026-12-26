@@ -3,6 +3,12 @@
 - Ticket : #181 « [P2][Village] Forge — activer la fonte et fabriquer des lingots de fer » — https://github.com/ReC82/Dig/issues/181
 - Session DIGORCH du 26/12/2026.
 
+## Ouverture publique du 26/12/2026
+
+**EN LIGNE — BÊTA RÉELLE (tous)**, `6625e46`, depuis le 26/12 à 18:00, dans la livraison unique de #182. Vrais minerais et charbon débités, 15 min par lingot,
+lots de 1 à 10. Les 7 lingots et stocks de recette sont archivés puis retirés, sans conversion. Détails, test et retour arrière :
+[rapport #182](2026-12-26_ticket-182-atelier-artisanat.md). Le reste de ce rapport décrit la recette privée du matin.
+
 ## 1. État réel
 
 **Déployé en production `a69f08e` le 26/12/2026 à 07:56** (Bruxelles), **en recette privée pour le compte `lody` seul**, avec des minerais et
