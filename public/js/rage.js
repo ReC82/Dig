@@ -274,7 +274,7 @@ const DigRage = (() => {
       row.appendChild(go);
     }
     const owned = data.potions.reduce((n, p) => n + (p.owned || 0), 0);
-    const potionsOpen = data.potions.length > 0;   // recette privée (#166, 26/12) : rien n'est affiché aux autres comptes
+    const potionsOpen = data.potions.length > 0;   // potions réelles ouvertes à ce compte (jamais en mode TEST, #139)
     if (!potionsOpen) pickOpen = false;
     const pb = el('button', `rage-pbtn${owned ? '' : ' is-off'}`); pb.type = 'button';
     pb.setAttribute('aria-expanded', String(pickOpen)); pb.setAttribute('aria-label', `${tr('potions')} (${owned})`); pb.title = tr('potions');
@@ -283,6 +283,14 @@ const DigRage = (() => {
     const ib = el('button', 'rage-info', 'ⓘ'); ib.type = 'button'; ib.setAttribute('aria-expanded', String(infoOpen)); ib.setAttribute('aria-label', tr('rage'));
     ib.addEventListener('click', () => { infoOpen = !infoOpen; pickOpen = false; render(); });
     if (potionsOpen) row.append(pb);
+    // #139 : essai gratuit des potions dans une mine à part (rageTest.js), jamais sur ce bloc ; caché pendant une vraie Rage
+    else if (data.potionsTest && !act && typeof DigRageTest !== 'undefined') {
+      const tb = el('button', 'rage-pbtn is-test'), tag = (DigModeBadge.text('test', _lang()) || {}).tag; tb.type = 'button';
+      tb.setAttribute('aria-haspopup', 'dialog'); tb.setAttribute('aria-label', `${DigRageTest.tr('title')} (${tag})`); tb.title = DigRageTest.tr('title');
+      tb.append(potionIco('rage_2'), el('span', 'rage-pn', tag));
+      tb.addEventListener('click', () => DigRageTest.open({ api: deps.api, kept: data.keptPotions || 0 }));
+      row.append(tb);
+    }
     row.append(ib);
     host.appendChild(row);
     if (act) host.appendChild(el('p', 'rage-sub', `${tr('hold')} · ${tr(!data.active.ranked ? 'unranked' : data.active.source === 'potion' ? 'ranked_potion' : 'ranked')}`));
