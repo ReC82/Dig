@@ -560,9 +560,10 @@ test('interface : textes FR/EN/NL/ES complets, onglets branchés dans l\'inventa
   assert.ok(html.indexOf('js/creatures.js') > 0 && html.indexOf('js/creatures.js') < html.indexOf('js/monuments.js'), 'creatures.js chargé avant monuments.js');
   assert.ok(html.includes('css/creatures.css'));
   const mon = fs.readFileSync(path.join(ROOT, 'public/js/monuments.js'), 'utf8');
-  assert.match(mon, /paneSpecial\(\)/); assert.match(mon, /paneCreatures\(\)/);
+  assert.match(mon, /paneSpecial\(\)/);
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   assert.match(main, /res\.data\.creatureFind/);
+  assert.match(main, /DigCreatures\.mountTab\(/);   // #192 : onglet Diglings de Collection
   // Règle du 17/12 17:12 : seul le clic manuel compte un « coup final manuel » ; l'Auto-Dig (bloc mixte compris) jamais
   assert.match(main, /handleBlockDestroyed\(cx, cy, \{ isManual: counted, isSuspicious: !counted, fastFinish: counted && suspicious \}\);\n.*\n  if \(destroyed && !suspicious\) GameState\.seasonStats\.handFinalBlocks = /);
   const auto = main.slice(main.indexOf('function autoDigTick()'), main.indexOf('// ── Événements', main.indexOf('function autoDigTick()')));

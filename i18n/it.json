@@ -10393,8 +10393,8 @@
    "at": "2026-11-05T17:34:15.700Z"
   },
   "tutorial.steps.more": {
-   "text": "Ritrovamenti ed eventi sono in «{tab_collection}», le reliquie in «{tab_upgrades}»; il ? in alto riapre l’aiuto e questo tutorial.",
-   "src": "77d8a622d5b7",
+   "text": "Ritrovamenti ed eventi: «{tab_collection}»; reliquie: «{tab_upgrades}»; il ? in alto riapre l’aiuto e questo tutorial.",
+   "src": "f4be41ea12a0",
    "origin": "ai",
    "by": "claude-opus-5-6 (session #192)",
    "at": "2026-12-26T20:44:06.671Z"

@@ -1767,7 +1767,7 @@ I18n.registerLocale("it", {
    "autodig": "L’Auto-Dig, in «{tab_upgrades}», colpisce il blocco da solo, anche quando non tocchi lo schermo.",
    "coins": "Ogni blocco rotto dà monete: apri «{tab_upgrades}» per scegliere un potenziamento.",
    "hp": "La barra mostra i PV del blocco: ogni colpo toglie i tuoi danni, finché non si rompe.",
-   "more": "Ritrovamenti ed eventi sono in «{tab_collection}», le reliquie in «{tab_upgrades}»; il ? in alto riapre l’aiuto e questo tutorial.",
+   "more": "Ritrovamenti ed eventi: «{tab_collection}»; reliquie: «{tab_upgrades}»; il ? in alto riapre l’aiuto e questo tutorial.",
    "ranking": "Nella classifica della stagione contano solo i blocchi rotti a mano, non la profondità.",
    "tap": "Tocca il blocco per scavarlo."
   },

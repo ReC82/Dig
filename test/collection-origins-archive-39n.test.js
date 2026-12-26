@@ -25,10 +25,10 @@ function i18n() {
   return ctx.I18n;
 }
 
-test('onglet Collection : onglets Semaine | Événements | Reliques, puis semaine + archives, souvenirs, reliques (#114)', () => {
+test('onglet Collection : onglets, puis semaine + archives, souvenirs, Diglings, inventaire (#114/#192)', () => {
   const html = read('public/index.html');
   assert.doesNotMatch(html, /collection-guide/);
-  const pos = ['collection-tabs', 'collection-grid', 'collection-archives', 'events-panel', 'relics-grid'].map(id => html.indexOf(`id="${id}"`));
+  const pos = ['collection-tabs', 'collection-grid', 'collection-archives', 'events-panel', 'creatures-panel', 'inventory-panel'].map(id => html.indexOf(`id="${id}"`));
   assert.ok(pos.every(p => p > 0), JSON.stringify(pos));
   assert.deepStrictEqual([...pos].sort((a, b) => a - b), pos);
 });
