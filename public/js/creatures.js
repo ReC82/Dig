@@ -1,5 +1,5 @@
 /**
- * creatures.js — Œufs fossilisés, incubation interactive et créatures (#135). Dessine deux onglets de l'inventaire
+ * creatures.js — Œufs fossilisés, incubation interactive et créatures (#135). Dessine deux onglets de Collection
  * (Collection → 🎒 Inventaire) : « 🥚 Objets spéciaux » (œufs, incubation) et « 🦎 Créatures ». Tout vient du serveur
  * (GET /api/creatures) : un compte sans accès reçoit un 404 et ces onglets n'apparaissent pas.
  *
@@ -47,7 +47,7 @@ const DigCreatures = (() => {
       i_fuel1: '+1 🔥', i_fuel_fill: 'Remplir (+{n})', i_left: 'Éclosion dans ≈ {t}', i_paused: 'En pause — rien n\'est perdu', i_rules: 'Règles',
       i_rules_txt: 'Chaleur : {f} charbon/h, réserve {m} (≈ {h}). Soin : toutes les {c}. Sans chaleur ou sans soin, l\'incubation se met en pause sans rien perdre, et reprend dès que tu agis. Calculé par le serveur, même hors ligne. Durée : {d}.',
       i_test: '🧪 Œuf de recette', i_test_c: '🧪 {DIGLING} de recette', i_test_note: 'Œuf expérimental : sans effet sur le classement ni bonus, non échangeable.', i_hatching: 'Éclosion…', i_meet: 'Voici {n} !',
-      i_sheet: 'Fiche dans Collection → 🎒 Inventaire → 🦎 {DIGLINGS}.', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
+      i_sheet: 'Toujours dans Collection → 🦎 {DIGLINGS}.', i_see: 'Voir {n}', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
       ch_referral: 'Cadeau de parrainage', ch_admin: 'Recette', disc_title_ref: 'Œuf de parrainage reçu !', disc_story_ref: 'Tes filleuls ont creusé profond : ce gros œuf chaud est ta récompense. Quelque chose bouge à l\'intérieur…',
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf de recette pour tester l\'incubateur : place-le dans ton incubateur du village.',
       d_line: 'Régime : {d}', x_got_bag: 'Butin de recette (non crédité) :', x_got_real: 'Ajouté à ton inventaire :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: '🧪 Inventaire de recette (non crédité)',
@@ -133,7 +133,7 @@ const DigCreatures = (() => {
       i_fuel1: '+1 🔥', i_fuel_fill: 'Fill (+{n})', i_left: 'Hatches in ≈ {t}', i_paused: 'Paused — nothing is lost', i_rules: 'Rules',
       i_rules_txt: 'Heat: {f} coal/h, reserve {m} (≈ {h}). Care: every {c}. Without heat or care, incubation pauses without losing anything and resumes as soon as you act. Computed by the server, even offline. Duration: {d}.',
       i_test: '🧪 Test egg', i_test_c: '🧪 Test {DIGLING}', i_test_note: 'Experimental egg: no effect on rankings or bonuses, not tradable.', i_hatching: 'Hatching…', i_meet: 'Meet {n}!',
-      i_sheet: 'Card in Collection → 🎒 Inventory → 🦎 {DIGLINGS}.', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
+      i_sheet: 'Always in Collection → 🦎 {DIGLINGS}.', i_see: 'See {n}', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
       ch_referral: 'Referral gift', ch_admin: 'Test', disc_title_ref: 'Referral egg received!', disc_story_ref: 'Your friends dug deep: this big warm egg is your reward. Something is moving inside…',
       disc_title_test: 'Experimental egg received', disc_story_test: 'A test egg to try the incubator: place it in your village incubator.',
       d_line: 'Diet: {d}', x_got_bag: 'Test loot (not credited):', x_got_real: 'Added to your inventory:', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: '🧪 Test inventory (not credited)',
@@ -216,7 +216,7 @@ const DigCreatures = (() => {
       i_fuel1: '+1 🔥', i_fuel_fill: 'Vullen (+{n})', i_left: 'Komt uit over ≈ {t}', i_paused: 'Gepauzeerd — er gaat niets verloren', i_rules: 'Regels',
       i_rules_txt: 'Warmte: {f} steenkool/u, reserve {m} (≈ {h}). Zorg: om de {c}. Zonder warmte of zorg pauzeert het broeden zonder verlies en gaat het verder zodra je iets doet. Berekend door de server, ook offline. Duur: {d}.',
       i_test: '🧪 Testei', i_test_c: '🧪 Test-{DIGLING}', i_test_note: 'Experimenteel ei: geen effect op klassement of bonussen, niet ruilbaar.', i_hatching: 'Uitkomen…', i_meet: 'Maak kennis met {n}!',
-      i_sheet: 'Fiche in Collectie → 🎒 Inventaris → 🦎 {DIGLINGS}.', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
+      i_sheet: 'Altijd in Collectie → 🦎 {DIGLINGS}.', i_see: '{n} bekijken', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
       ch_referral: 'Peterschapscadeau', ch_admin: 'Test', disc_title_ref: 'Peterschapsei ontvangen!', disc_story_ref: 'Je vrienden groeven diep: dit grote warme ei is je beloning. Er beweegt iets binnenin…',
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een testei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
       d_line: 'Dieet: {d}', x_got_bag: 'Testbuit (niet bijgeschreven):', x_got_real: 'Toegevoegd aan je inventaris:', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: '🧪 Testinventaris (niet bijgeschreven)',
@@ -299,7 +299,7 @@ const DigCreatures = (() => {
       i_fuel1: '+1 🔥', i_fuel_fill: 'Llenar (+{n})', i_left: 'Eclosiona en ≈ {t}', i_paused: 'En pausa — no se pierde nada', i_rules: 'Reglas',
       i_rules_txt: 'Calor: {f} carbón/h, reserva {m} (≈ {h}). Cuidados: cada {c}. Sin calor o sin cuidados, la incubación se pausa sin perder nada y sigue en cuanto actúas. Calculado por el servidor, incluso sin conexión. Duración: {d}.',
       i_test: '🧪 Huevo de prueba', i_test_c: '🧪 {DIGLING} de prueba', i_test_note: 'Huevo experimental: sin efecto en la clasificación ni bonus, no intercambiable.', i_hatching: 'Eclosionando…', i_meet: '¡Te presentamos a {n}!',
-      i_sheet: 'Ficha en Colección → 🎒 Inventario → 🦎 {DIGLINGS}.', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
+      i_sheet: 'Siempre en Colección → 🦎 {DIGLINGS}.', i_see: 'Ver a {n}', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
       ch_referral: 'Regalo de padrino', ch_admin: 'Prueba', disc_title_ref: '¡Huevo de padrino recibido!', disc_story_ref: 'Tus ahijados cavaron hondo: este gran huevo tibio es tu recompensa. Algo se mueve dentro…',
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
       d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_got_real: 'Añadido a tu inventario:', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: '🧪 Inventario de prueba (no acreditado)',
@@ -1044,6 +1044,14 @@ const DigCreatures = (() => {
   function paneCreatures() {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
+    // #192 : fiche d'UN Digling (« Voir … » après l'éclosion) ; retour vers toute la liste
+    const solo = _solo && data.creatures.find(c => c.uuid === _solo);
+    if (solo) {
+      const back = el('button', 'cr-bback', tr('vm_back_list')); back.type = 'button'; back.dataset.navBack = '';
+      back.addEventListener('click', () => { _solo = null; bView = 'mine'; flash = null; _redraw(); });
+      box.append(back, _creatureCard(solo));
+      return box;
+    }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
     const mb = typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(data.badge, _lang()) : null; if (mb) box.appendChild(mb);   // #139
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
@@ -1063,6 +1071,33 @@ const DigCreatures = (() => {
     if (data.creatures.length && !data.creatures.every(c => c.exploration)) box.appendChild(el('p', 'mon-note muted', tr('soon_note')));
     return box;
   }
+
+  // ── #192 : onglet « 🦎 Diglings » de Collection (Mes Diglings + Bestiaire), monté dans `box` ─────────────
+  let _solo = null;   // fiche affichée seule (uuid), sinon la liste
+  let _tab = null;    // { box, onShown }
+  async function mountTab(box, { uuid = null, apiFn = null, onShown = null } = {}) {
+    _stopMine(); flash = null; bDetail = null; _solo = uuid;
+    const me = _tab = { box, onShown };
+    redraw = _drawTab;
+    _drawTab();
+    await load(apiFn);
+    if (_tab === me) _drawTab(true);
+  }
+  function _drawTab(loaded = false) {
+    if (!_tab || !_tab.box.isConnected) return;
+    const { box, onShown } = _tab;
+    box.textContent = '';
+    if (!data && loaded) { box.appendChild(el('p', 'mon-note is-error', tr('e_net'))); return; }
+    box.appendChild(paneCreatures());
+    if (data && !data.sandbox && typeof onShown === 'function') onShown();
+  }
+  /** Onglet quitté : rien de caché ne reste dans le DOM. */
+  function unmountTab() {
+    if (_tab) _tab.box.textContent = '';
+    if (redraw === _drawTab) redraw = null;
+    _tab = null; _solo = null;
+  }
+  try { I18n.onLangChange(() => _drawTab()); } catch (_) {}
 
   // ── Écran dédié de l'incubateur (#157) : ouvert depuis le bâtiment du village ─────────────
   // Illustration (chambre ambrée + œuf), état clair, progression, jauges chaleur / soin, actions, éclosion animée.
@@ -1381,11 +1416,21 @@ const DigCreatures = (() => {
       wrap.appendChild(el('p', 'cri-meet', tr('i_meet', { n: c.nickname || loc(c.species.names) })));
       wrap.appendChild(_creatureCard(c, { explore: false }));
       wrap.appendChild(el('p', 'cri-muted', tr('i_sheet')));
-      const b = el('button', 'btn btn-primary cri-btn cri-close', tr('i_close')); b.type = 'button';
+      // #192 : fiche existante, sans chercher dans les menus ; l'éclosion est déjà faite, rien d'autre n'est envoyé
+      const see = el('button', 'btn btn-primary cri-btn cri-see', tr('i_see', { n: c.nickname || loc(c.species.names) })); see.type = 'button';
+      see.addEventListener('click', () => _openCreature(c.uuid));
+      wrap.appendChild(see);
+      const b = el('button', 'btn cri-btn cri-close', tr('i_close')); b.type = 'button';
       b.addEventListener('click', () => { if (_inc) { _inc.hatch = null; _drawIncubator(); } });
       wrap.appendChild(b);
     } else wrap.appendChild(el('p', 'cri-meet', tr('i_hatching')));
     return wrap;
+  }
+
+  /** Fiche d'un Digling : dans la Maison si le joueur est au village et l'a construite, sinon Collection → Diglings. */
+  function _openCreature(uuid) {
+    if (typeof DigVillage !== 'undefined' && DigVillage.openDigling && DigVillage.openDigling(uuid)) return;
+    if (typeof _openCreatureSheet === 'function') _openCreatureSheet(uuid);
   }
 
   /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
@@ -1518,7 +1563,7 @@ const DigCreatures = (() => {
   function setRedraw(fn) { redraw = typeof fn === 'function' ? fn : null; }
   function clearFlash() { flash = null; }
 
-  return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
+  return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
     scene: _xScene, sceneAt: _sceneAt, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
     _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
 })();

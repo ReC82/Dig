@@ -416,15 +416,15 @@ test('HTTP : accès par compte, dons concurrents, idempotence, reset isolé, ima
     assert.strictEqual((await lody('GET', '/api/monuments')).status, 404);
     assert.strictEqual((await guest('GET', '/api/monuments')).status, 401);
     assert.strictEqual((await guest('GET', '/api/admin/monuments')).status, 401);
-    assert.deepStrictEqual((await lody('GET', '/api/monuments/access')).body, { inventory: false, monuments: false, sandbox: false });
-    assert.deepStrictEqual((await guest('GET', '/api/monuments/access')).body, { inventory: false, monuments: false, sandbox: false });
+    assert.deepStrictEqual((await lody('GET', '/api/monuments/access')).body, { inventory: false, monuments: false, sandbox: false, creatures: false });
+    assert.deepStrictEqual((await guest('GET', '/api/monuments/access')).body, { inventory: false, monuments: false, sandbox: false, creatures: false });
     let r;
     for (const k of [INV, MON]) {
       r = await admin('PUT', `/api/admin/previews/${k}`, { mode: 'private', privateAccounts: ['lody'] });
       assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     }
-    assert.deepStrictEqual((await lody('GET', '/api/monuments/access')).body, { inventory: true, monuments: true, sandbox: true });
-    assert.deepStrictEqual((await other('GET', '/api/monuments/access')).body, { inventory: false, monuments: false, sandbox: false });
+    assert.deepStrictEqual((await lody('GET', '/api/monuments/access')).body, { inventory: true, monuments: true, sandbox: true, creatures: false });
+    assert.deepStrictEqual((await other('GET', '/api/monuments/access')).body, { inventory: false, monuments: false, sandbox: false, creatures: false });
     const view = await lody('GET', '/api/monuments');
     assert.strictEqual(view.status, 200);
     assert.strictEqual(view.body.sandbox, true);

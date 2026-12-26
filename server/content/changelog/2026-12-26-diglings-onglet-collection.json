@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-diglings-onglet-collection",
+  "ticket": 192,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "audience": "registered",
+  "icon": "🦎",
+  "link": "creatures",
+  "titles": {
+    "fr": "🦎 Tes Diglings en un geste",
+    "en": "🦎 Your Diglings in one tap",
+    "nl": "🦎 Je Diglings met één tik",
+    "es": "🦎 Tus Diglings en un toque"
+  },
+  "summaries": {
+    "fr": "Tes Diglings et le bestiaire ont maintenant leur propre onglet dans Collection : plus besoin de passer par l'inventaire. Après une éclosion, un bouton ouvre directement la fiche de ton nouveau Digling. Tes œufs restent dans l'inventaire.",
+    "en": "Your Diglings and the bestiary now have their own tab in Collection: no more going through the inventory. After a hatching, a button opens your new Digling's card right away. Your eggs stay in the inventory.",
+    "nl": "Je Diglings en het bestiarium hebben nu hun eigen tabblad in Collectie: je hoeft niet meer via de inventaris. Na het uitkomen opent een knop meteen de fiche van je nieuwe Digling. Je eieren blijven in de inventaris.",
+    "es": "Tus Diglings y el bestiario ya tienen su propia pestaña en Colección: no hace falta pasar por el inventario. Tras una eclosión, un botón abre directamente la ficha de tu nuevo Digling. Tus huevos siguen en el inventario."
+  }
+}

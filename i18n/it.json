@@ -2963,6 +2963,13 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "collection.tab_creatures": {
+   "text": "🦎 {DIGLINGS}",
+   "src": "8ff9c2960d82",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #192)",
+   "at": "2026-12-26T20:44:06.666Z"
+  },
   "collection.tab_events": {
    "text": "🎉 Eventi",
    "src": "981308f1fdee",
@@ -5295,11 +5302,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.relics.short": {
-   "text": "Le reliquie danno bonus permanenti: più danni, più monete, più frammenti, più blocchi rari… Sbloccale e poi potenziale con i frammenti, nella scheda {tab_collection}. Si conservano da una stagione all'altra.",
-   "src": "3009c0490697",
+   "text": "Le reliquie danno bonus permanenti: più danni, più monete, più frammenti, più blocchi rari… Sbloccale e poi potenziale con i frammenti, nella scheda {tab_upgrades}, vista «Reliquie». Si conservano da una stagione all'altra.",
+   "src": "5bf89bb74f3f",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "by": "claude-opus-5-6 (session #192)",
+   "at": "2026-12-26T20:44:06.671Z"
   },
   "help.topics.relics.title": {
    "text": "Reliquie",
@@ -10386,11 +10393,11 @@
    "at": "2026-11-05T17:34:15.700Z"
   },
   "tutorial.steps.more": {
-   "text": "Ritrovamenti, eventi e reliquie sono in «{tab_collection}»; il ? in alto riapre l’aiuto e questo tutorial.",
-   "src": "090748303a5b",
+   "text": "Ritrovamenti ed eventi sono in «{tab_collection}», le reliquie in «{tab_upgrades}»; il ? in alto riapre l’aiuto e questo tutorial.",
+   "src": "77d8a622d5b7",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #79, relu)",
-   "at": "2026-11-05T17:34:15.700Z"
+   "by": "claude-opus-5-6 (session #192)",
+   "at": "2026-12-26T20:44:06.671Z"
   },
   "tutorial.steps.ranking": {
    "text": "Nella classifica della stagione contano solo i blocchi rotti a mano, non la profondità.",
@@ -11319,6 +11326,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.upgrades_tabs_aria": {
+   "text": "Potenziamenti e reliquie",
+   "src": "7e9ceca6ff3a",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #192)",
+   "at": "2026-12-26T20:44:06.668Z"
   },
   "ui.view_collection": {
    "text": "📦 Collezione",

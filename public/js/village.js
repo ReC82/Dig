@@ -1330,6 +1330,15 @@ const DigVillage = (() => {
     render();
     try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
   }
+  /** #192 — fiche d'un Digling depuis un autre écran du village (éclosion) ; false si aucune maison construite. */
+  function openDigling(uuid) {
+    const h = _opened && _data && (_data.buildings || []).find(b => b.kind === 'house');
+    if (!h || !_C()) return false;
+    if (_screen != null) _closeScreen(false);
+    _openScreen(h.id);
+    _crOpen(uuid);
+    return true;
+  }
   /** Retour : fiche → liste → maison (jamais vers la Collection ni l'Inventaire). */
   function _crBack() {
     if (_crSub && _crSub !== 'list') { _crOpen('list'); return; }
@@ -2449,7 +2458,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, openCatalog, goTo, goToBuilding, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, open, openCatalog, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

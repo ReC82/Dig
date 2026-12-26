@@ -160,7 +160,8 @@ test('textes FR/EN/NL/ES (et pilote italien) des liens directs et du point', () 
 test('liens directs : acceptés par le serveur et gérés par le jeu ; entrées du changelog valides', () => {
   for (const l of ['inventory', 'monuments', 'eggs', 'creatures', 'trades']) assert.ok(news.APP_LINKS.includes(l), l);
   const main = read('public/js/main.js');
-  assert.match(main, /INV_SUB = \{ inventory: 'inv', monuments: 'mon', eggs: 'egg', creatures: 'cre' \}/);
+  assert.match(main, /INV_SUB = \{ inventory: 'inv', monuments: 'mon', eggs: 'egg' \}/);
+  assert.match(main, /link === 'creatures'\) \{ _openCreatureSheet\(null\); return; \}/);   // #192
   assert.match(main, /link === 'trades'/);
   const whatsNew = require('../server/whatsNew');
   const { entries, problems } = whatsNew.loadEntries();
