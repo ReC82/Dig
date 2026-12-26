@@ -50,7 +50,7 @@ const DigCreatures = (() => {
       i_sheet: 'Fiche dans Collection → 🎒 Inventaire → 🦎 {DIGLINGS}.', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
       ch_referral: 'Cadeau de parrainage', ch_admin: 'Recette', disc_title_ref: 'Œuf de parrainage reçu !', disc_story_ref: 'Tes filleuls ont creusé profond : ce gros œuf chaud est ta récompense. Quelque chose bouge à l\'intérieur…',
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf de recette pour tester l\'incubateur : place-le dans ton incubateur du village.',
-      d_line: 'Régime : {d}', x_got_bag: 'Butin de recette (non crédité) :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: '🧪 Inventaire de recette (non crédité)',
+      d_line: 'Régime : {d}', x_got_bag: 'Butin de recette (non crédité) :', x_got_real: 'Ajouté à ton inventaire :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: '🧪 Inventaire de recette (non crédité)',
       x_natural_txt: 'Le lieu décide de ce qui s\'y trouve, le régime de l\'espèce décide de ce que ton {DIGLING} rapporte. Aucun besoin de le nourrir.',
       x_title: '🧭 Exploration', x_test: '🧪 Recette', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
       x_depart: '🎒 Départ…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
@@ -136,7 +136,7 @@ const DigCreatures = (() => {
       i_sheet: 'Card in Collection → 🎒 Inventory → 🦎 {DIGLINGS}.', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
       ch_referral: 'Referral gift', ch_admin: 'Test', disc_title_ref: 'Referral egg received!', disc_story_ref: 'Your friends dug deep: this big warm egg is your reward. Something is moving inside…',
       disc_title_test: 'Experimental egg received', disc_story_test: 'A test egg to try the incubator: place it in your village incubator.',
-      d_line: 'Diet: {d}', x_got_bag: 'Test loot (not credited):', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: '🧪 Test inventory (not credited)',
+      d_line: 'Diet: {d}', x_got_bag: 'Test loot (not credited):', x_got_real: 'Added to your inventory:', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: '🧪 Test inventory (not credited)',
       x_natural_txt: 'The place decides what can be found, the species\' diet decides what your {DIGLING} brings back. You never need to feed it.',
       x_title: '🧭 Exploration', x_test: '🧪 Test run', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
       x_depart: '🎒 Setting off…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
@@ -219,7 +219,7 @@ const DigCreatures = (() => {
       i_sheet: 'Fiche in Collectie → 🎒 Inventaris → 🦎 {DIGLINGS}.', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
       ch_referral: 'Peterschapscadeau', ch_admin: 'Test', disc_title_ref: 'Peterschapsei ontvangen!', disc_story_ref: 'Je vrienden groeven diep: dit grote warme ei is je beloning. Er beweegt iets binnenin…',
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een testei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
-      d_line: 'Dieet: {d}', x_got_bag: 'Testbuit (niet bijgeschreven):', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: '🧪 Testinventaris (niet bijgeschreven)',
+      d_line: 'Dieet: {d}', x_got_bag: 'Testbuit (niet bijgeschreven):', x_got_real: 'Toegevoegd aan je inventaris:', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: '🧪 Testinventaris (niet bijgeschreven)',
       x_natural_txt: 'De plek bepaalt wat er te vinden is, het dieet van de soort bepaalt wat je {DIGLING} meebrengt. Je hoeft hem nooit te voeren.',
       x_title: '🧭 Verkenning', x_test: '🧪 Testronde', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
       x_depart: '🎒 Vertrek…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
@@ -302,7 +302,7 @@ const DigCreatures = (() => {
       i_sheet: 'Ficha en Colección → 🎒 Inventario → 🦎 {DIGLINGS}.', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
       ch_referral: 'Regalo de padrino', ch_admin: 'Prueba', disc_title_ref: '¡Huevo de padrino recibido!', disc_story_ref: 'Tus ahijados cavaron hondo: este gran huevo tibio es tu recompensa. Algo se mueve dentro…',
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
-      d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: '🧪 Inventario de prueba (no acreditado)',
+      d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_got_real: 'Añadido a tu inventario:', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: '🧪 Inventario de prueba (no acreditado)',
       x_natural_txt: 'El lugar decide lo que se puede encontrar y la dieta de la especie decide lo que trae tu {DIGLING}. Nunca hace falta alimentarlo.',
       x_title: '🧭 Exploración', x_test: '🧪 Prueba', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
       x_depart: '🎒 Saliendo…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
@@ -726,9 +726,10 @@ const DigCreatures = (() => {
     const label = x.forage && x.forage.simulated ? `${d}, ${tr('x_sim')}` : d;
     if (!f.items.length && !f.seeds.length) { box.appendChild(el('span', 'crx-fo-none', tr('x_natural_none', { d: label }))); return box; }
     if (f.items.length) box.appendChild(el('span', 'crx-fo-title', tr('x_natural', { n: num(f.finds), d: x.forage && x.forage.simulated ? ` (${label})` : '' })));
+    const _pct = r => num(r.pct ?? f.seedChancePct, 1);
     const q = r => (r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`);
     box.appendChild(_resChips([...f.items.map(r => ({ item: r.item, rarity: r.rarity, text: q(r), title: _rar(r.rarity) })),
-      ...f.seeds.map(r => ({ item: r.item, rarity: r.rarity, seed: true, text: tr('x_seed', { p: num(f.seedChancePct) }), title: tr('x_seed_t', { p: num(f.seedChancePct) }) }))]));
+      ...f.seeds.map(r => ({ item: r.item, rarity: r.rarity, seed: true, text: tr('x_seed', { p: _pct(r) }), title: tr('x_seed_t', { p: _pct(r) }) }))]));
     return box;
   }
   async function _xact(kind, c, extra = {}) {
@@ -748,7 +749,7 @@ const DigCreatures = (() => {
       flash = { ok: false, text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err'), x: c.uuid };
     } else if (kind === 'claim') {
       const res = r.data.result || {};
-      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.test ? res.loot : null };
+      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.loot, test: !!res.test };
       try { if (typeof showAchievement === 'function') showAchievement('🎒', flash.text, 'success', { key: `explore:${res.exploration}` }); } catch (_) {}
       // #158 : butin réel crédité → l'onglet Inventaire relit son stock (sinon il resterait celui d'avant la récupération)
       if (res.credited) try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {}
@@ -798,7 +799,7 @@ const DigCreatures = (() => {
     if (x.mode === 'test') head.appendChild(el('span', 'cri-tag', tr('x_test')));
     if (gv) head.appendChild(el('span', 'cri-tag crx-givre-tag', tr('x_givre_tag')));
     box.appendChild(head);
-    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.loot && x.forage ? tr('x_got_bag') : flash.text));
+    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.loot && x.forage ? tr(flash.test ? 'x_got_bag' : 'x_got_real') : flash.text));
     if (flash && flash.x === c.uuid && flash.loot && x.forage) { box.appendChild(_lootChips(flash.loot, flash.shown ? '' : 'is-new')); flash.shown = true; }   // #170 : animé une seule fois
     const zoneOf = id => x.zones.find(z => z.id === id) || null;
     if (x.current) {
@@ -843,7 +844,7 @@ const DigCreatures = (() => {
         t.appendChild(info);
         if (z.forage) t.appendChild(_forageBlock(z.forage, x));
         const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost })); b.type = 'button';
-        b.disabled = busy || tired || done;
+        b.disabled = busy || tired || done || (!z.rewards.length && !!z.forage && !z.forage.items.length && !z.forage.seeds.length);   // #170 : rien à y trouver
         b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));
         t.appendChild(b);
         list.appendChild(t);

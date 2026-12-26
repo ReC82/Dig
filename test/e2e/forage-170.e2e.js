@@ -4,9 +4,10 @@
  *  - Digling de recette (Opalisse) : 2 lieux, pastilles illustrées selon le régime ; régime simulé depuis l'API admin ;
  *    départ (double clic), retour, récupération, inventaire de recette, inventaire réel intact ;
  *  - Digling public (Fougerol) : régime affiché, Lisière et bois seulement ; 4 langues ; captures 320 / 390 / 1280 ;
+ *  - ouverture publique simulée : 2 lieux, départ, récupération, crédit réel, inventaire ;
  *  - panel admin : tableau espèce × lieu et enregistrement.
  *
- *   DB_FILE=<base> PORT=3170 ADMIN_SECRET=… node server/index.js        (sans NODE_ENV=test : décisions appliquées)
+ *   DIG_HOLIDAY_GIFT=0 DB_FILE=<base> PORT=3170 ADMIN_SECRET=… node server/index.js        (sans NODE_ENV=test : décisions appliquées)
  *   DIG_E2E_BASE=http://127.0.0.1:3170 DIG_E2E_ADMIN=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/forage-170.e2e.js
  */
 const { chromium } = require('playwright-core');
@@ -141,6 +142,31 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     st = await read();
     check(`langue ${l}`, st.diets.some(d => re.test(d)) && st.test[1].chips.length > 0 && !/x_|undefined/.test(st.test[1].fo), st.test[1].fo);
   }
+  // Ouverture publique (en production : décision conjointe de #171, openPublicForage) simulée dans la base de TEST
+  await sim({ public: { seedChancePct: 100 } });
+  const xs = JSON.parse(db.prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get().data);
+  Object.assign(xs.forage.public, { enabled: true, openedAt: new Date().toISOString() });
+  db.prepare('UPDATE creature_explore_settings SET data = ? WHERE id = 1').run(JSON.stringify(xs));
+  await refresh('fr');
+  st = await read();
+  check('public ouvert : 2 lieux, herbivore, visuels', st.pub.length === 2 && st.pub.every(z => z.imgs) && /Baies/.test(st.pub[0].chips.join()) && /Graine de lampiole 50 %/.test(st.pub[1].chips.join()) && !/Insectes|de roseau/.test(JSON.stringify(st.pub)), JSON.stringify(st.pub));
+  await shots('public-zones', '.crx:not(.is-test)');
+  await page.locator('.crx:not(.is-test) .crx-go').nth(1).click();
+  await page.waitForSelector('.crx:not(.is-test) .crx-live');
+  db.prepare("UPDATE creature_explorations SET started_ms = started_ms - ?, ends_ms = ends_ms - ? WHERE status = 'away'").run(121 * 60_000, 121 * 60_000);
+  await refresh();
+  const pc = page.locator('.crx:not(.is-test) .crx-claim');
+  await Promise.all([pc.click(), pc.click({ timeout: 1200 }).catch(() => null)]);
+  await page.waitForSelector('.crx:not(.is-test) .crx-chips.is-new');
+  await pause(700);
+  const pl = JSON.parse(db.prepare('SELECT loot FROM creature_explorations WHERE test = 0').get().loot), own = Object.fromEntries(JSON.parse(real()).map(r => [r.item, r.qty]));
+  check('butin public crédité une fois au stock réel', Object.keys(pl).length > 1 && Object.entries(pl).every(([i, q]) => own[i] === q), JSON.stringify([pl, own]));
+  check('message « ajouté à ton inventaire »', await page.evaluate(() => { const t = document.querySelector('.crx:not(.is-test) .cri-msg').textContent; return /Ajouté à ton inventaire/.test(t) && !/recette/i.test(t); }));
+  await shots('public-butin', '.crx:not(.is-test)');
+  await page.locator('.mon-tab').first().click();
+  await pause(900);
+  check('visible dans l\'inventaire', await page.evaluate(re => new RegExp(re).test(document.body.innerText), pl.graine_ble ? 'Graine de blé' : 'Graine de lampiole'));
+  for (const [w, h, tag] of [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']]) { await page.setViewportSize({ width: w, height: h }); await pause(250); await page.screenshot({ path: `${SHOTS}/forage170-inventaire-${tag}.png` }); }
   r = await admin('GET', '/api/admin/creatures');
   const row = r.body && r.body.exploration && r.body.exploration.forage.species.find(s => s.id === 'nacrelle');
   check('panel : aperçu espèce × lieu', !!row && row.key === 'carnivore/piscivore', JSON.stringify(row && row.key));
@@ -152,7 +178,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
   await page.evaluate(() => { const d = document.getElementById('cre-forage'); d.open = true; d.scrollIntoView(); });
   await page.selectOption('#cre-fo-sim', ''); await page.fill('#cre-fo-seed', '5'); await page.click('#cre-fo-save'); await pause(700);
   const fo = JSON.parse(db.prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get().data).forage;
-  check('panel : formulaire enregistré (régime réel, graine 5 %)', fo.simulateDiet === null && fo.seedChancePct === 5 && fo.enabled === true, JSON.stringify([fo.simulateDiet, fo.seedChancePct]));
+  check('panel : formulaire enregistré (régime réel, graine 5 %)', fo.simulateDiet === null && fo.seedChancePct === 5 && fo.enabled === true && fo.public.enabled === true && fo.public.tables.lisiere.length === 8, JSON.stringify([fo.simulateDiet, fo.seedChancePct]));
   await page.evaluate(() => document.getElementById('cre-forage').scrollIntoView());
   await page.screenshot({ path: `${SHOTS}/forage170-panel.png` });
   check('aucune erreur JavaScript ni visuel absent', errors.length === 0, errors.slice(0, 3).join(' | '));
