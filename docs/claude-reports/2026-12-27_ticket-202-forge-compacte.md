@@ -65,3 +65,8 @@ Aucun appel IA.
 
 ## Décisions et suites
 Aucune décision nécessaire. Suites déjà ticketées : #203 et #204.
+
+## Nettoyage
+- supprimé : dossier de session /tmp/dig-session-202-nj39YT (53.3 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-202 — commits non intégrés dans develop/main
+**Nettoyage fin de ticket #202** : 1 élément(s) supprimé(s) (53.3 Mo) · libre 21.89 Go → 21.94 Go · conservés 1 · échecs 0
