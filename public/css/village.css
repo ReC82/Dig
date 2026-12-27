@@ -291,13 +291,6 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) { .vil-dig-tile.has-loot { animation: none; } }
 
 /* #180 — Forge : paliers du bâtiment (raretés ouvertes), filtre par rareté, branches verrouillées compactes */
-.vil-forge-tier { margin: 6px 0; font-weight: 700; color: #ffe08a; }
-.vil-fchips { display: flex; flex-wrap: nowrap; gap: 6px; margin: 6px 0 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
-.vil-fchips::-webkit-scrollbar { display: none; }
-@media (min-width: 700px) { .vil-fchips { flex-wrap: wrap; overflow: visible; } }
-.vil-fchip { flex: 0 0 auto; white-space: nowrap; min-height: 32px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: inherit; font-size: 0.8rem; cursor: pointer; }
-.vil-fchip.is-on { background: rgba(255, 213, 74, 0.22); border-color: rgba(255, 213, 74, 0.6); color: #ffe08a; font-weight: 700; }
-.vil-fchip:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
 .vil-rar { margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, 0.08); }
 .vil-rar-commun { color: #d7dde4; }
 .vil-rar-peu_commun { color: #9be37f; }
@@ -463,3 +456,46 @@ button.vil-tab { min-height: 44px; border: 1px solid transparent; color: inherit
 .vil-pw-box .vil-line:not(.has-buy) .vil-line-qty { margin-left: auto; }
 .vil-parcel-go { position: sticky; bottom: 0; z-index: 1; margin-top: 8px; }
 .vil-parcel-go:disabled { opacity: 1; background: #3a4038; color: #b9c2b4; border-color: transparent; }
+
+/* #202 : Forge compacte — en-tête, entrée de la Fonte, tuiles des matériaux, une seule fiche */
+.vil-fg-head { margin: 0 0 8px; }
+.vil-fg-top { display: flex; align-items: center; gap: 12px; }
+.vil-fg-top .vil-hero-art { flex: 0 0 92px; height: 76px; border-radius: 12px; background-size: 40px 40px; }
+.vil-fg-top .vil-hero-emoji { font-size: 2.4rem; }
+.vil-fg-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.vil-fg-info .vil-btn { width: 100%; min-height: 44px; }
+.vil-fg-smelt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 12px 4px 6px; border-radius: 12px; border: 1px solid rgba(255, 154, 60, 0.45); background: rgba(120, 52, 20, 0.45); color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.vil-fg-smelt img { width: 40px; height: 40px; object-fit: contain; flex: 0 0 40px; }
+.vil-fg-smelt-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.vil-fg-smelt-st { font-size: 0.8rem; opacity: 0.9; font-variant-numeric: tabular-nums; }
+.vil-fg-smelt.is-ready { border-color: #ffd54a; }
+.vil-fg-smelt.is-ready .vil-fg-smelt-st { color: #ffe08a; font-weight: 700; opacity: 1; }
+.vil-fg-arrow { font-size: 1.4rem; opacity: 0.7; }
+.vil-fg-tiles { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; margin: 8px 0; }
+.vil-fg-tile { min-height: 50px; padding: 2px 2px 12px; border-radius: 10px; color: inherit; }
+.vil-fg-tile .vil-ico, .vil-fg-tile .vil-ico img { width: 32px; height: 32px; }
+.vil-fg-tile .vil-ico { font-size: 1.5rem; }
+.vil-fg-tile .vil-key-n { right: 50%; bottom: 1px; transform: translateX(50%); min-width: 0; padding: 0 5px; font-size: 0.7rem; line-height: 1.3; white-space: nowrap; }
+.vil-fg-tile.is-peu_commun { border-color: rgba(155, 227, 127, 0.4); }
+.vil-fg-tile.is-rare { border-color: rgba(127, 196, 255, 0.45); }
+.vil-fg-tile.is-epique { border-color: rgba(214, 164, 255, 0.5); }
+.vil-fg-tile.is-legendaire { border-color: rgba(255, 170, 60, 0.55); }
+.vil-fg-tile.is-on { border-color: #ffd54a; box-shadow: 0 0 0 1px #ffd54a; }
+.vil-fg-tile.is-locked .vil-ico { filter: grayscale(0.45) brightness(0.9); opacity: 0.8; }
+.vil-fg-tile.is-locked .vil-key-n { color: #d7dde4; }
+.vil-fg-tile.is-can::after { content: ''; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: #6fe07a; border: 1px solid #10240f; }
+.vil-fg-tile.is-new .vil-ico { animation: vil-smelt-pop 0.7s ease-out; }
+.vil-fg-tile:focus-visible, .vil-fg-smelt:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+.vil-fg-work { position: absolute; top: -2px; right: -2px; font-size: 0.9rem; animation: vil-fg-hit 1.2s ease-in-out infinite; transform-origin: 80% 80%; }
+@keyframes vil-fg-hit { 50% { transform: rotate(-28deg); } }
+.vil-fg-card { margin: 0; padding: 8px 10px; }
+.vil-fg-card .vil-branch-head .vil-ico, .vil-fg-card .vil-branch-head .vil-ico img { width: 32px; height: 32px; font-size: 1.5rem; }
+.vil-fg-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 6px 0; }
+.vil-fg-stat { display: flex; flex-direction: column; align-items: center; padding: 4px; border-radius: 8px; background: rgba(0, 0, 0, 0.2); text-align: center; line-height: 1.2; }
+.vil-fg-stat span, .vil-fg-stat small { font-size: 0.72rem; opacity: 0.8; }
+.vil-fg-stat b { font-size: 1.05rem; color: #b9f5a0; }
+.vil-fg-card .vil-to-sanct { margin-bottom: 6px; }
+.vil-fg-go { position: sticky; bottom: -16px; z-index: 2; min-height: 44px; }   /* visible dès que la fiche l'est (320 px) */
+.vil-fg-go:disabled { opacity: 1; filter: grayscale(0.8) brightness(0.6); }   /* opaque : la liste passe dessous */
+@media (min-width: 700px) { .vil-fg-tiles { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { .vil-fg-work, .vil-fg-tile.is-new .vil-ico { animation: none; } }

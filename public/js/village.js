@@ -65,7 +65,7 @@ const DigVillage = (() => {
       al_use: 'À utiliser dans l\'écran de ton incubateur, sur un œuf au chaud et caressé.', al_help: 'Comment ça marche ?',
       al_help_txt: 'Un catalyseur retire une seule fois du temps d\'incubation restant. Le coût suit exactement les minutes gagnées : un grand flacon n\'est pas plus avantageux. Ton stock reste à toi d\'une saison à l\'autre. Rien n\'est obligatoire : tous les œufs éclosent aussi sans catalyseur.',
       e_recipe_changed: 'La recette vient de changer : vérifie le nouveau coût. Rien n\'a été débité.', e_recipe_off: 'Cette recette est en pause. Rien n\'a été débité.', e_alchemy_required: 'Construis d\'abord ton Atelier d\'alchimie.',
-      scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Amélioration', scr_up_soon: 'Niveau {n} — bientôt', scr_up_soon_txt: 'Coût et durée annoncés à l\'ouverture des améliorations.', scr_unlocks: 'Débloque : {e}', eff_ring: 'de nouvelles parcelles', house_grow: 'Améliore ta maison pour agrandir ton village.', go_mine: 'Aller à la mine', parcel_need_lvl: 'Améliore ta maison au niveau {n} pour débloquer cette parcelle.', parcel_need_work: 'Ta maison passe au niveau {n} : cette parcelle se débloquera à la fin des travaux.', parcel_need_near: 'Il te faudra aussi une parcelle voisine.', parcel_future: 'Cette parcelle sera disponible lors d\'une future amélioration de la maison.', parcel_go_up: '⬆️ Améliorer la maison', parcel_go_see: '🏠 Voir la maison', e_forge_busy: 'La Forge travaille déjà : attends la fin du travail en cours.', e_forge_required: 'Construis d\'abord ta Forge.', f_tab_pick: '⛏️ Pioche', f_tab_smelt: '🔥 Fonte · bientôt', f_intro: 'Renforce ta pioche pour un matériau : chaque niveau ajoute des dégâts à tes coups à la main sur ce matériau.', f_rules: 'Coups à la main seulement · pas l\'Auto-Dig · pas la pioche émoussée.', f_lv: 'Niv. {n} / {m}', f_now: 'Actuel : +{d} dégât(s) par coup', f_none: 'Pas encore de bonus', f_next: 'Niveau {n} : +{d} dégât(s) par coup', f_go: '🔨 Forger le niveau {n}', f_confirm: 'Forger le niveau {n} ({mat}) pour {cost} ?', f_works: '🔥 Forge en cours : niveau {n} dans {t}', f_busy: 'La Forge travaille déjà sur une autre branche.', f_max: 'Niveau maximum atteint.', f_soon: 'Améliorations de la Forge : bientôt.', ok_forge: 'La Forge est au travail !', f_tier_now: 'Forge niv. {n} · branches jusqu\'à : {r}', f_tier_eff: 'ouvre les branches {r}', f_locked: '🔒 Forge niveau {n}', f_locked_none: '🔒 Pas encore ouverte', f_all: 'Toutes', f_legacy: 'historique', rar_commun: 'communes', rar_peu_commun: 'peu communes', rar_rare: 'rares', rar_epique: 'épiques', rar_legendaire: 'légendaires', r1_commun: 'Commun', r1_peu_commun: 'Peu commun', r1_rare: 'Rare', r1_epique: 'Épique', r1_legendaire: 'Légendaire', e_forge_tier: 'Améliore d\'abord ta Forge pour ouvrir cette branche.',
+      scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Amélioration', scr_up_soon: 'Niveau {n} — bientôt', scr_up_soon_txt: 'Coût et durée annoncés à l\'ouverture des améliorations.', scr_unlocks: 'Débloque : {e}', eff_ring: 'de nouvelles parcelles', house_grow: 'Améliore ta maison pour agrandir ton village.', go_mine: 'Aller à la mine', parcel_need_lvl: 'Améliore ta maison au niveau {n} pour débloquer cette parcelle.', parcel_need_work: 'Ta maison passe au niveau {n} : cette parcelle se débloquera à la fin des travaux.', parcel_need_near: 'Il te faudra aussi une parcelle voisine.', parcel_future: 'Cette parcelle sera disponible lors d\'une future amélioration de la maison.', parcel_go_up: '⬆️ Améliorer la maison', parcel_go_see: '🏠 Voir la maison', e_forge_busy: 'La Forge travaille déjà : attends la fin du travail en cours.', e_forge_required: 'Construis d\'abord ta Forge.', f_intro: 'Renforce ta pioche pour un matériau : chaque niveau ajoute des dégâts à tes coups à la main sur ce matériau.', f_rules: 'Coups à la main seulement · pas l\'Auto-Dig · pas la pioche émoussée.', f_lv: 'Niv. {n} / {m}', f_next: 'Niveau {n} : +{d} dégât(s) par coup', f_go: '🔨 Forger le niveau {n}', f_works: '🔥 Forge en cours : niveau {n} dans {t}', f_busy: 'La Forge travaille déjà : {mat}.', f_max: 'Niveau maximum atteint.', f_soon: 'Améliorations de la Forge : bientôt.', ok_forge: 'La Forge est au travail !', f_tier_eff: 'ouvre les matériaux : {r}', f_locked: '🔒 Forge niveau {n}', f_locked_none: '🔒 Pas encore ouvert', rar_commun: 'communes', rar_peu_commun: 'peu communes', rar_rare: 'rares', rar_epique: 'épiques', rar_legendaire: 'légendaires', r1_commun: 'Commun', r1_peu_commun: 'Peu commun', r1_rare: 'Rare', r1_epique: 'Épique', r1_legendaire: 'Légendaire', e_forge_tier: 'Améliore d\'abord ta Forge pour ouvrir ce matériau.',
       parcel_house_lvl: 'Améliore ta maison au niveau {n} pour acheter d\'autres parcelles ({e}/{m} extensions).',
       parcel_house_lvl_max: 'Ta maison permet {m} extension(s) : tu les as déjà.',
       // #199 — aménagement d'une parcelle, planches
@@ -77,8 +77,10 @@ const DigVillage = (() => {
       cr_open: '🌱 Cultures', cr_title: 'Mes cultures', cr_sandbox: 'Essai gratuit : graines, eau et récoltes de test', cr_free: '{n} parcelle(s) libre(s)', cr_none: 'Aucune culture. Touche une parcelle sans bâtiment pour planter.', cr_full: 'Plus de parcelle libre : déplace un bâtiment ou agrandis ton terrain.', cr_choose: 'Choisis une graine', cr_plant: 'Planter', cr_confirm: 'Planter « {item} » sur cette parcelle ?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (en vrai : {t})', cr_built: 'Un bâtiment occupe cette parcelle.', cr_covered: 'sous un bâtiment', cr_soon: 'Culture à venir', cr_paused: 'En pause', cr_noseed: 'Pas de graine', cr_sown: 'Arrose pour lancer la pousse', cr_growing: 'En pousse : {t}', cr_thirsty: 'En pause : il manque de l\'eau', cr_ripe: 'Récolte prête !', cr_next_water: 'Prochain seau dans {t}', cr_water: '💧 Arroser ({n})', cr_water_n: 'Eau : {a} / {b}', cr_harvest: '🧺 Récolter', cr_uproot: 'Déterrer', cr_uproot_confirm: 'Déterrer cette culture ? La graine et l\'eau te sont rendues, le temps de pousse est perdu.', cr_ok_plant: '{item} : c\'est planté !', cr_ok_water: 'Arrosé !', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Parcelle libérée, graine rendue.', cr_help: 'Comment ça marche ?', cr_help_txt: 'Une culture occupe une parcelle entière sans bâtiment. Elle pousse même hors ligne. Sans eau, elle attend : elle ne meurt jamais. Mûre, elle t\'attend aussi longtemps qu\'il faut. Les graines viennent des expéditions de tes Diglings herbivores ou omnivores.', cr_where: 'Tu n\'as pas encore de graine. Envoie un Digling herbivore ou omnivore en expédition : il en rapporte parfois une.', cr_diglings: '🥚 Voir mes Diglings', spot_crop: '✕ Une culture occupe cette parcelle', e_crop_gone: 'Cette culture n\'est plus là : vue actualisée.', e_crop_here: 'Une culture pousse déjà ici.', e_crop_changed: 'Les cultures viennent d\'être réglées : vérifie avant de planter.', e_crop_paused: 'Cette plante est en pause.', e_crop_full: 'Cette culture a assez d\'eau.', e_crop_ripe: 'C\'est mûr : récolte plutôt !', e_not_ripe: 'Ce n\'est pas encore mûr.', e_no_seed: 'Tu n\'as pas cette graine.', e_no_water: 'Il te faut un seau d\'eau.', e_parcel_built: 'Un bâtiment occupe cette parcelle.',
       // #172 — puits
       wl_open: 'Puits', wl_build: 'Construire un puits', wl_go: 'Aller au puits', wl_empty: 'Le puits est libre', wl_down: 'Le seau se remplit : {t}', wl_ready: 'Seau plein !', wl_lower: 'Descendre le seau', wl_raise: 'Remonter le seau', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En stock : {n}', wl_ok_lower: 'Seau descendu !', wl_paused: 'Le puits est en pause. Un seau déjà descendu peut toujours être remonté.', wl_closed: 'Le puits est fermé pour l\'instant.', wl_crops: '🌱 Arroser mes cultures', wl_test: 'Essai gratuit : eau de test', wl_help_txt: 'Un seau à la fois. Il se remplit même hors ligne, puis t\'attend sans limite de temps. Remonte-le toi-même, puis arrose tes cultures.', e_well_gone: 'Ce puits n\'est plus là : vue actualisée.', e_well_busy: 'Un seau est déjà descendu.', e_well_paused: 'Le puits est en pause.', e_well_empty: 'Ce seau a déjà été remonté : vue actualisée.', e_well_wait: 'Le seau se remplit encore.',
+      // #202 — Forge compacte et écran Fonte
+      fg_up: '⬆️ Améliorer la Forge', fg_now: 'Actuel', fg_lv: 'Niveau {n}', fg_time: 'Durée', fg_dmg: 'dégâts par coup', fg_can: 'amélioration possible', fg_working: 'travail en cours', fg_ttl: '{mat} : forger le niveau {n}', fg_back: '← Forge', fg_village: '🏘️ Retour au village', fg_smelt: 'Fonte', fg_smelt_sub: 'Transforme tes minerais en lingots', fg_dot: 'Point vert : tu as tout ce qu\'il faut pour améliorer ce matériau.', sm_ttl: 'Fondre {n} × {item}',
       // #181 — fonte de la Forge
-      sm_tab: '🔥 Fonte', sm_stock: 'En stock : {n}', sm_go: '🔥 Fondre ×{n}', sm_max: 'Max', sm_minus: 'Un de moins', sm_plus: 'Un de plus', sm_gives: '{n} × {item}', sm_confirm: 'Fondre {n} × {item} pour {cost} ? Durée : {t}.', sm_works: 'Fonte en cours : {t}', sm_ready: 'Lingots prêts !', sm_collect: 'Récupérer ×{n}', sm_paused: 'La fonte est en pause. Un lot déjà lancé peut toujours être récupéré.', sm_help_txt: 'Un seul lot à la fois. Il fond même hors ligne, puis t\'attend sans limite de temps. Tes améliorations de pioche continuent en parallèle. Les lingots ne se minent pas et ne se vendent pas.', sm_test: 'Essai gratuit : minerais et lingots de test, ton inventaire ne change pas', sm_real: '×{s} (en vrai : {t} par lingot)', e_smelt_busy: 'Le fourneau est déjà occupé.', e_smelt_empty: 'Ce lot a déjà été récupéré : vue actualisée.', e_smelt_wait: 'La fonte n\'est pas terminée.',
+      sm_stock: 'En stock : {n}', sm_go: '🔥 Fondre ×{n}', sm_max: 'Max', sm_minus: 'Un de moins', sm_plus: 'Un de plus', sm_gives: '{n} × {item}', sm_works: 'Fonte en cours : {t}', sm_ready: 'Lingots prêts !', sm_collect: 'Récupérer ×{n}', sm_paused: 'La fonte est en pause. Un lot déjà lancé peut toujours être récupéré.', sm_help_txt: 'Un seul lot à la fois. Il fond même hors ligne, puis t\'attend sans limite de temps. Tes améliorations de pioche continuent en parallèle. Les lingots ne se minent pas et ne se vendent pas.', sm_test: 'Essai gratuit : minerais et lingots de test, ton inventaire ne change pas', sm_real: '×{s} (en vrai : {t} par lingot)', e_smelt_busy: 'Le fourneau est déjà occupé.', e_smelt_empty: 'Ce lot a déjà été récupéré : vue actualisée.', e_smelt_wait: 'La fonte n\'est pas terminée.',
       // #182 — atelier d'artisanat (clés des coffres de la mine)
       // #180 — Forge v3 de recette
       ft_tab: 'Essai gratuit', ft_real: '⛏️ Réel', ft_note: 'Essai gratuit : stock séparé, rien de réel n\'est débité ni gagné.', ft_pick: 'Choisis un matériau', ft_lv: 'Niveau de test {n} / {m}', ft_stones: 'Pierres d\'affinité : {n}', ft_next: 'Niveau {n} : +{d} dégât(s) par coup', ft_plan: 'Prévu en vrai, non débité : {cost} · {t}', ft_go: '🔨 Forger le niveau {n}', ft_confirm: 'Forger le niveau de test {n} ({mat}) avec {cost} de test ? Durée : {t}.', ft_works: '🔥 Niveau de test {n} dans {t}', ft_ready: 'Niveau {n} prêt !', ft_collect: 'Récupérer le niveau {n}', ft_prev: 'Aperçu : +{d} dégât(s) par coup à la main sur {mat}, non appliqué', ft_none: 'Aucun niveau de test', ft_refill: '🧪 Compléter mes matériaux de test', ft_okrefill: 'Matériaux de test complétés.', ft_need: 'Il manque des pierres d\'affinité : lance une incantation au Sanctuaire.', ft_sanct: '💠 Aller au Sanctuaire', ft_busy: 'La Forge de test travaille déjà sur : {mat}.', ft_bld: 'Forge de test : niveau {n} / {m}', ft_up: 'Améliorer au niveau {n}', ft_help: 'Le niveau 1 demande 1 pierre d\'affinité, le niveau 2 en demande 2, et ainsi de suite jusqu\'à 5. L\'onglet Réel garde ta vraie Forge, avec ses coûts et ses niveaux actuels.', ft_speed: 'Recette ×{s} plus rapide', e_trial_empty: 'Ce niveau a déjà été récupéré.', e_trial_wait: 'Le travail de forge n\'est pas terminé.',
@@ -134,7 +136,7 @@ const DigVillage = (() => {
       al_use: 'Use them on your incubator screen, on an egg that is warm and petted.', al_help: 'How does it work?',
       al_help_txt: 'A catalyst removes some of the remaining incubation time, once. The cost exactly follows the minutes gained: a bigger flask is no better deal. Your stock stays yours from one season to the next. Nothing is mandatory: every egg also hatches without catalysts.',
       e_recipe_changed: 'The recipe has just changed: check the new cost. Nothing was charged.', e_recipe_off: 'This recipe is paused. Nothing was charged.', e_alchemy_required: 'Build your Alchemy workshop first.',
-      scr_lvl_badge: 'Lv. {n}', scr_sec_up: 'Upgrade', scr_up_soon: 'Level {n} — coming soon', scr_up_soon_txt: 'Cost and duration will be announced when upgrades open.', scr_unlocks: 'Unlocks: {e}', eff_ring: 'new plots', house_grow: 'Upgrade your house to expand your village.', go_mine: 'Go to the mine', parcel_need_lvl: 'Upgrade your house to level {n} to unlock this plot.', parcel_need_work: 'Your house is being upgraded to level {n}: this plot unlocks when the work is done.', parcel_need_near: 'You will also need a neighbouring plot.', parcel_future: 'This plot will become available with a future house upgrade.', parcel_go_up: '⬆️ Upgrade the house', parcel_go_see: '🏠 See the house', e_forge_busy: 'The Forge is already working: wait until the current job ends.', e_forge_required: 'Build your Forge first.', f_tab_pick: '⛏️ Pickaxe', f_tab_smelt: '🔥 Smelting · soon', f_intro: 'Strengthen your pickaxe for one material: each level adds damage to your manual hits on that material.', f_rules: 'Manual hits only · not Auto-Dig · not a blunt pickaxe.', f_lv: 'Lv. {n} / {m}', f_now: 'Now: +{d} damage per hit', f_none: 'No bonus yet', f_next: 'Level {n}: +{d} damage per hit', f_go: '🔨 Forge level {n}', f_confirm: 'Forge level {n} ({mat}) for {cost}?', f_works: '🔥 Forging: level {n} in {t}', f_busy: 'The Forge is already working on another branch.', f_max: 'Maximum level reached.', f_soon: 'Forge upgrades: coming soon.', ok_forge: 'The Forge is at work!', f_tier_now: 'Forge lv. {n} · branches up to: {r}', f_tier_eff: 'opens {r} branches', f_locked: '🔒 Forge level {n}', f_locked_none: '🔒 Not open yet', f_all: 'All', f_legacy: 'original', rar_commun: 'common', rar_peu_commun: 'uncommon', rar_rare: 'rare', rar_epique: 'epic', rar_legendaire: 'legendary', r1_commun: 'Common', r1_peu_commun: 'Uncommon', r1_rare: 'Rare', r1_epique: 'Epic', r1_legendaire: 'Legendary', e_forge_tier: 'Upgrade your Forge first to open this branch.',
+      scr_lvl_badge: 'Lv. {n}', scr_sec_up: 'Upgrade', scr_up_soon: 'Level {n} — coming soon', scr_up_soon_txt: 'Cost and duration will be announced when upgrades open.', scr_unlocks: 'Unlocks: {e}', eff_ring: 'new plots', house_grow: 'Upgrade your house to expand your village.', go_mine: 'Go to the mine', parcel_need_lvl: 'Upgrade your house to level {n} to unlock this plot.', parcel_need_work: 'Your house is being upgraded to level {n}: this plot unlocks when the work is done.', parcel_need_near: 'You will also need a neighbouring plot.', parcel_future: 'This plot will become available with a future house upgrade.', parcel_go_up: '⬆️ Upgrade the house', parcel_go_see: '🏠 See the house', e_forge_busy: 'The Forge is already working: wait until the current job ends.', e_forge_required: 'Build your Forge first.', f_intro: 'Strengthen your pickaxe for one material: each level adds damage to your manual hits on that material.', f_rules: 'Manual hits only · not Auto-Dig · not a blunt pickaxe.', f_lv: 'Lv. {n} / {m}', f_next: 'Level {n}: +{d} damage per hit', f_go: '🔨 Forge level {n}', f_works: '🔥 Forging: level {n} in {t}', f_busy: 'The Forge is already working on: {mat}.', f_max: 'Maximum level reached.', f_soon: 'Forge upgrades: coming soon.', ok_forge: 'The Forge is at work!', f_tier_eff: 'opens materials: {r}', f_locked: '🔒 Forge level {n}', f_locked_none: '🔒 Not open yet', rar_commun: 'common', rar_peu_commun: 'uncommon', rar_rare: 'rare', rar_epique: 'epic', rar_legendaire: 'legendary', r1_commun: 'Common', r1_peu_commun: 'Uncommon', r1_rare: 'Rare', r1_epique: 'Epic', r1_legendaire: 'Legendary', e_forge_tier: 'Upgrade your Forge first to open this material.',
       parcel_house_lvl: 'Upgrade your house to level {n} to buy more plots ({e}/{m} extensions).',
       parcel_house_lvl_max: 'Your house allows {m} extension(s): you already have them.',
       // #199 — aménagement d'une parcelle, planches
@@ -146,8 +148,10 @@ const DigVillage = (() => {
       cr_open: '🌱 Crops', cr_title: 'My crops', cr_sandbox: 'Free trial: test seeds, water and harvests', cr_free: '{n} free plot(s)', cr_none: 'No crops yet. Tap a plot without a building to plant.', cr_full: 'No free plot left: move a building or expand your land.', cr_choose: 'Choose a seed', cr_plant: 'Plant', cr_confirm: 'Plant “{item}” on this plot?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (real time: {t})', cr_built: 'A building stands on this plot.', cr_covered: 'under a building', cr_soon: 'Crop coming later', cr_paused: 'Paused', cr_noseed: 'No seed', cr_sown: 'Water it to start growth', cr_growing: 'Growing: {t}', cr_thirsty: 'Paused: it needs water', cr_ripe: 'Ripe: ready to harvest!', cr_next_water: 'Next bucket in {t}', cr_water: '💧 Water ({n})', cr_water_n: 'Water: {a} / {b}', cr_harvest: '🧺 Harvest', cr_uproot: 'Dig up', cr_uproot_confirm: 'Dig up this crop? You get the seed and the water back, but the growing time is lost.', cr_ok_plant: '{item}: planted!', cr_ok_water: 'Watered!', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Plot cleared, seed returned.', cr_help: 'How does it work?', cr_help_txt: 'A crop takes one whole plot without buildings. It grows even while you are offline. Without water it waits: it never dies. Once ripe, it waits for you as long as needed. Seeds come from the expeditions of your herbivore or omnivore Diglings.', cr_where: 'You have no seeds yet. Send a herbivore or omnivore Digling on an expedition: it sometimes brings one back.', cr_diglings: '🥚 See my Diglings', spot_crop: '✕ A crop is growing on this plot', e_crop_gone: 'This crop is no longer there: view refreshed.', e_crop_here: 'A crop is already growing here.', e_crop_changed: 'Crops have just been adjusted: check before planting.', e_crop_paused: 'This plant is paused.', e_crop_full: 'This crop has enough water.', e_crop_ripe: 'It is ripe: harvest it instead!', e_not_ripe: 'It is not ripe yet.', e_no_seed: 'You do not have this seed.', e_no_water: 'You need a bucket of water.', e_parcel_built: 'A building stands on this plot.',
       // #172 — puits
       wl_open: 'Well', wl_build: 'Build a well', wl_go: 'Go to the well', wl_empty: 'The well is free', wl_down: 'The bucket is filling: {t}', wl_ready: 'Bucket full!', wl_lower: 'Lower the bucket', wl_raise: 'Pull up the bucket', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In stock: {n}', wl_ok_lower: 'Bucket lowered!', wl_paused: 'The well is paused. A bucket already lowered can still be pulled up.', wl_closed: 'The well is closed for now.', wl_crops: '🌱 Water my crops', wl_test: 'Free trial: test water', wl_help_txt: 'One bucket at a time. It fills even while you are offline, then waits for you with no time limit. Pull it up yourself, then water your crops.', e_well_gone: 'This well is no longer there: view refreshed.', e_well_busy: 'A bucket is already down.', e_well_paused: 'The well is paused.', e_well_empty: 'This bucket has already been pulled up: view refreshed.', e_well_wait: 'The bucket is still filling.',
+      // #202 — Forge compacte et écran Fonte
+      fg_up: '⬆️ Upgrade the Forge', fg_now: 'Now', fg_lv: 'Level {n}', fg_time: 'Duration', fg_dmg: 'damage per hit', fg_can: 'upgrade possible', fg_working: 'work in progress', fg_ttl: '{mat}: forge level {n}', fg_back: '← Forge', fg_village: '🏘️ Back to the village', fg_smelt: 'Smelting', fg_smelt_sub: 'Turn your ore into ingots', fg_dot: 'Green dot: you have everything you need to upgrade this material.', sm_ttl: 'Smelt {n} × {item}',
       // #181 — fonte de la Forge
-      sm_tab: '🔥 Smelting', sm_stock: 'In stock: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'One less', sm_plus: 'One more', sm_gives: '{n} × {item}', sm_confirm: 'Smelt {n} × {item} for {cost}? Time: {t}.', sm_works: 'Smelting: {t}', sm_ready: 'Ingots ready!', sm_collect: 'Collect ×{n}', sm_paused: 'Smelting is paused. A batch already started can still be collected.', sm_help_txt: 'One batch at a time. It melts even offline, then waits for you with no time limit. Your pickaxe upgrades keep going alongside. Ingots can\'t be mined or sold.', sm_test: 'Free trial: test ore and ingots, your inventory does not change', sm_real: '×{s} (for real: {t} per ingot)', e_smelt_busy: 'The furnace is already in use.', e_smelt_empty: 'This batch was already collected: view refreshed.', e_smelt_wait: 'Smelting isn\'t finished yet.',
+      sm_stock: 'In stock: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'One less', sm_plus: 'One more', sm_gives: '{n} × {item}', sm_works: 'Smelting: {t}', sm_ready: 'Ingots ready!', sm_collect: 'Collect ×{n}', sm_paused: 'Smelting is paused. A batch already started can still be collected.', sm_help_txt: 'One batch at a time. It melts even offline, then waits for you with no time limit. Your pickaxe upgrades keep going alongside. Ingots can\'t be mined or sold.', sm_test: 'Free trial: test ore and ingots, your inventory does not change', sm_real: '×{s} (for real: {t} per ingot)', e_smelt_busy: 'The furnace is already in use.', e_smelt_empty: 'This batch was already collected: view refreshed.', e_smelt_wait: 'Smelting isn\'t finished yet.',
       // #182 — atelier d'artisanat (clés des coffres de la mine)
       // #180 — Forge v3 de recette
       ft_tab: 'Trial', ft_real: '⛏️ Real', ft_note: 'Free trial: test stock, nothing real is spent or gained.', ft_pick: 'Choose a material', ft_lv: 'Test level {n} / {m}', ft_stones: 'Affinity stones: {n}', ft_next: 'Level {n}: +{d} damage per hit', ft_plan: 'Planned for real, not charged: {cost} · {t}', ft_go: '🔨 Forge level {n}', ft_confirm: 'Forge test level {n} ({mat}) with {cost} from your test stock? Time: {t}.', ft_works: '🔥 Test level {n} in {t}', ft_ready: 'Level {n} is ready!', ft_collect: 'Collect level {n}', ft_prev: 'Preview: +{d} damage per manual hit on {mat}, not applied', ft_none: 'No test level yet', ft_refill: '🧪 Top up my test materials', ft_okrefill: 'Test materials topped up.', ft_need: 'You need more affinity stones: cast an incantation at the Sanctuary.', ft_sanct: '💠 Go to the Sanctuary', ft_busy: 'The test Forge is already working on: {mat}.', ft_bld: 'Test Forge: level {n} / {m}', ft_up: 'Upgrade to level {n}', ft_help: 'Level 1 takes 1 affinity stone, level 2 takes 2, and so on up to 5. The Real tab keeps your actual Forge, with its current costs and levels.', ft_speed: 'Trial runs ×{s} faster', e_trial_empty: 'This level has already been collected.', e_trial_wait: 'The forge work is not finished.',
@@ -203,7 +207,7 @@ const DigVillage = (() => {
       al_use: 'Gebruik ze in het scherm van je broedmachine, op een ei dat warm en geaaid is.', al_help: 'Hoe werkt het?',
       al_help_txt: 'Een katalysator haalt één keer tijd van de resterende broedtijd af. De kosten volgen precies de gewonnen minuten: een grotere fles is niet voordeliger. Je voorraad blijft van jou, seizoen na seizoen. Niets is verplicht: elk ei komt ook zonder katalysator uit.',
       e_recipe_changed: 'Het recept is net gewijzigd: controleer de nieuwe kosten. Er is niets aangerekend.', e_recipe_off: 'Dit recept is gepauzeerd. Er is niets aangerekend.', e_alchemy_required: 'Bouw eerst je Alchemistenwerkplaats.',
-      scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Verbetering', scr_up_soon: 'Niveau {n} — binnenkort', scr_up_soon_txt: 'Kosten en duur worden bekendgemaakt als de verbeteringen opengaan.', scr_unlocks: 'Ontgrendelt: {e}', eff_ring: 'nieuwe percelen', house_grow: 'Verbeter je huis om je dorp uit te breiden.', go_mine: 'Naar de mijn', parcel_need_lvl: 'Verbeter je huis naar niveau {n} om dit perceel te ontgrendelen.', parcel_need_work: 'Je huis gaat naar niveau {n}: dit perceel komt vrij zodra de werken klaar zijn.', parcel_need_near: 'Je hebt ook een aangrenzend perceel nodig.', parcel_future: 'Dit perceel komt beschikbaar bij een toekomstige verbetering van het huis.', parcel_go_up: '⬆️ Huis verbeteren', parcel_go_see: '🏠 Huis bekijken', e_forge_busy: 'De smidse is al bezig: wacht tot het huidige werk klaar is.', e_forge_required: 'Bouw eerst je smidse.', f_tab_pick: '⛏️ Houweel', f_tab_smelt: '🔥 Smelten · binnenkort', f_intro: 'Versterk je houweel voor één materiaal: elk niveau geeft extra schade bij je handmatige slagen op dat materiaal.', f_rules: 'Alleen handmatige slagen · niet Auto-Dig · niet met een botte houweel.', f_lv: 'Niv. {n} / {m}', f_now: 'Nu: +{d} schade per slag', f_none: 'Nog geen bonus', f_next: 'Niveau {n}: +{d} schade per slag', f_go: '🔨 Niveau {n} smeden', f_confirm: 'Niveau {n} ({mat}) smeden voor {cost}?', f_works: '🔥 Smeden bezig: niveau {n} over {t}', f_busy: 'De smidse werkt al aan een andere tak.', f_max: 'Maximumniveau bereikt.', f_soon: 'Verbeteringen van de smidse: binnenkort.', ok_forge: 'De smidse is aan het werk!', f_tier_now: 'Smidse niv. {n} · takken tot: {r}', f_tier_eff: 'opent de {r} takken', f_locked: '🔒 Smidse niveau {n}', f_locked_none: '🔒 Nog niet open', f_all: 'Alle', f_legacy: 'oorspronkelijk', rar_commun: 'gewone', rar_peu_commun: 'ongewone', rar_rare: 'zeldzame', rar_epique: 'epische', rar_legendaire: 'legendarische', r1_commun: 'Gewoon', r1_peu_commun: 'Ongewoon', r1_rare: 'Zeldzaam', r1_epique: 'Episch', r1_legendaire: 'Legendarisch', e_forge_tier: 'Verbeter eerst je smidse om deze tak te openen.',
+      scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Verbetering', scr_up_soon: 'Niveau {n} — binnenkort', scr_up_soon_txt: 'Kosten en duur worden bekendgemaakt als de verbeteringen opengaan.', scr_unlocks: 'Ontgrendelt: {e}', eff_ring: 'nieuwe percelen', house_grow: 'Verbeter je huis om je dorp uit te breiden.', go_mine: 'Naar de mijn', parcel_need_lvl: 'Verbeter je huis naar niveau {n} om dit perceel te ontgrendelen.', parcel_need_work: 'Je huis gaat naar niveau {n}: dit perceel komt vrij zodra de werken klaar zijn.', parcel_need_near: 'Je hebt ook een aangrenzend perceel nodig.', parcel_future: 'Dit perceel komt beschikbaar bij een toekomstige verbetering van het huis.', parcel_go_up: '⬆️ Huis verbeteren', parcel_go_see: '🏠 Huis bekijken', e_forge_busy: 'De smidse is al bezig: wacht tot het huidige werk klaar is.', e_forge_required: 'Bouw eerst je smidse.', f_intro: 'Versterk je houweel voor één materiaal: elk niveau geeft extra schade bij je handmatige slagen op dat materiaal.', f_rules: 'Alleen handmatige slagen · niet Auto-Dig · niet met een botte houweel.', f_lv: 'Niv. {n} / {m}', f_next: 'Niveau {n}: +{d} schade per slag', f_go: '🔨 Niveau {n} smeden', f_works: '🔥 Smeden bezig: niveau {n} over {t}', f_busy: 'De smidse werkt al aan: {mat}.', f_max: 'Maximumniveau bereikt.', f_soon: 'Verbeteringen van de smidse: binnenkort.', ok_forge: 'De smidse is aan het werk!', f_tier_eff: 'opent materialen: {r}', f_locked: '🔒 Smidse niveau {n}', f_locked_none: '🔒 Nog niet open', rar_commun: 'gewone', rar_peu_commun: 'ongewone', rar_rare: 'zeldzame', rar_epique: 'epische', rar_legendaire: 'legendarische', r1_commun: 'Gewoon', r1_peu_commun: 'Ongewoon', r1_rare: 'Zeldzaam', r1_epique: 'Episch', r1_legendaire: 'Legendarisch', e_forge_tier: 'Verbeter eerst je smidse om dit materiaal te openen.',
       parcel_house_lvl: 'Verbeter je huis naar niveau {n} om meer percelen te kopen ({e}/{m} uitbreidingen).',
       parcel_house_lvl_max: 'Je huis laat {m} uitbreiding(en) toe: die heb je al.',
       // #199 — aménagement d'une parcelle, planches
@@ -215,8 +219,10 @@ const DigVillage = (() => {
       cr_open: '🌱 Gewassen', cr_title: 'Mijn gewassen', cr_sandbox: 'Gratis proef: testzaden, -water en -oogst', cr_free: '{n} vrij(e) perce(e)l(en)', cr_none: 'Nog geen gewassen. Tik op een perceel zonder gebouw om te planten.', cr_full: 'Geen vrij perceel meer: verplaats een gebouw of breid je terrein uit.', cr_choose: 'Kies een zaadje', cr_plant: 'Planten', cr_confirm: '“{item}” op dit perceel planten?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (echte tijd: {t})', cr_built: 'Er staat een gebouw op dit perceel.', cr_covered: 'onder een gebouw', cr_soon: 'Gewas komt later', cr_paused: 'Gepauzeerd', cr_noseed: 'Geen zaad', cr_sown: 'Geef water om de groei te starten', cr_growing: 'Groeit: {t}', cr_thirsty: 'Gepauzeerd: heeft water nodig', cr_ripe: 'Rijp: klaar om te oogsten!', cr_next_water: 'Volgende emmer over {t}', cr_water: '💧 Water geven ({n})', cr_water_n: 'Water: {a} / {b}', cr_harvest: '🧺 Oogsten', cr_uproot: 'Uitgraven', cr_uproot_confirm: 'Dit gewas uitgraven? Je krijgt het zaad en het water terug, maar de groeitijd is verloren.', cr_ok_plant: '{item}: geplant!', cr_ok_water: 'Water gegeven!', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Perceel vrij, zaad teruggekregen.', cr_help: 'Hoe werkt het?', cr_help_txt: 'Een gewas neemt een heel perceel zonder gebouw in. Het groeit ook als je offline bent. Zonder water wacht het: het sterft nooit. Eenmaal rijp wacht het zo lang als nodig op je. Zaden komen van de expedities van je plantenetende of allesetende Diglings.', cr_where: 'Je hebt nog geen zaden. Stuur een plantenetende of allesetende Digling op expeditie: soms brengt hij er een mee.', cr_diglings: '🥚 Mijn Diglings bekijken', spot_crop: '✕ Op dit perceel groeit een gewas', e_crop_gone: 'Dit gewas is er niet meer: weergave vernieuwd.', e_crop_here: 'Hier groeit al een gewas.', e_crop_changed: 'De gewassen zijn net aangepast: controleer voor je plant.', e_crop_paused: 'Deze plant is gepauzeerd.', e_crop_full: 'Dit gewas heeft genoeg water.', e_crop_ripe: 'Het is rijp: oogst het liever!', e_not_ripe: 'Het is nog niet rijp.', e_no_seed: 'Je hebt dit zaad niet.', e_no_water: 'Je hebt een emmer water nodig.', e_parcel_built: 'Er staat een gebouw op dit perceel.',
       // #172 — puits
       wl_open: 'Waterput', wl_build: 'Bouw een waterput', wl_go: 'Naar de waterput', wl_empty: 'De waterput is vrij', wl_down: 'De emmer vult zich: {t}', wl_ready: 'Emmer vol!', wl_lower: 'Emmer laten zakken', wl_raise: 'Emmer ophalen', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In voorraad: {n}', wl_ok_lower: 'Emmer neergelaten!', wl_paused: 'De waterput is gepauzeerd. Een emmer die al beneden is, kun je nog ophalen.', wl_closed: 'De waterput is voorlopig gesloten.', wl_crops: '🌱 Mijn gewassen water geven', wl_test: 'Gratis proef: testwater', wl_help_txt: 'Eén emmer tegelijk. Hij vult zich ook als je offline bent en wacht daarna zonder tijdslimiet. Haal hem zelf op en geef je gewassen water.', e_well_gone: 'Deze waterput is er niet meer: weergave vernieuwd.', e_well_busy: 'Er is al een emmer beneden.', e_well_paused: 'De waterput is gepauzeerd.', e_well_empty: 'Deze emmer is al opgehaald: weergave vernieuwd.', e_well_wait: 'De emmer vult zich nog.',
+      // #202 — Forge compacte et écran Fonte
+      fg_up: '⬆️ Smederij verbeteren', fg_now: 'Nu', fg_lv: 'Niveau {n}', fg_time: 'Duur', fg_dmg: 'schade per slag', fg_can: 'verbetering mogelijk', fg_working: 'werk bezig', fg_ttl: '{mat}: niveau {n} smeden', fg_back: '← Smederij', fg_village: '🏘️ Terug naar het dorp', fg_smelt: 'Smelten', fg_smelt_sub: 'Maak staven van je erts', fg_dot: 'Groene stip: je hebt alles om dit materiaal te verbeteren.', sm_ttl: '{n} × {item} smelten',
       // #181 — fonte de la Forge
-      sm_tab: '🔥 Smelten', sm_stock: 'Op voorraad: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'Eén minder', sm_plus: 'Eén meer', sm_gives: '{n} × {item}', sm_confirm: '{n} × {item} smelten voor {cost}? Duur: {t}.', sm_works: 'Aan het smelten: {t}', sm_ready: 'Staven klaar!', sm_collect: 'Ophalen ×{n}', sm_paused: 'Het smelten is gepauzeerd. Een gestarte lading kun je nog altijd ophalen.', sm_help_txt: 'Eén lading tegelijk. Ze smelt ook offline en blijft daarna onbeperkt op je wachten. Je houweelverbeteringen gaan gewoon door. Staven kun je niet delven of verkopen.', sm_test: 'Gratis proef: testerts en teststaven, je inventaris verandert niet', sm_real: '×{s} (in het echt: {t} per staaf)', e_smelt_busy: 'De oven is al bezig.', e_smelt_empty: 'Deze lading is al opgehaald: weergave vernieuwd.', e_smelt_wait: 'Het smelten is nog niet klaar.',
+      sm_stock: 'Op voorraad: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'Eén minder', sm_plus: 'Eén meer', sm_gives: '{n} × {item}', sm_works: 'Aan het smelten: {t}', sm_ready: 'Staven klaar!', sm_collect: 'Ophalen ×{n}', sm_paused: 'Het smelten is gepauzeerd. Een gestarte lading kun je nog altijd ophalen.', sm_help_txt: 'Eén lading tegelijk. Ze smelt ook offline en blijft daarna onbeperkt op je wachten. Je houweelverbeteringen gaan gewoon door. Staven kun je niet delven of verkopen.', sm_test: 'Gratis proef: testerts en teststaven, je inventaris verandert niet', sm_real: '×{s} (in het echt: {t} per staaf)', e_smelt_busy: 'De oven is al bezig.', e_smelt_empty: 'Deze lading is al opgehaald: weergave vernieuwd.', e_smelt_wait: 'Het smelten is nog niet klaar.',
       // #182 — atelier d'artisanat (clés des coffres de la mine)
       // #180 — Forge v3 de recette
       ft_tab: 'Proef', ft_real: '⛏️ Echt', ft_note: 'Gratis proef: testvoorraad, je verliest en wint niets echts.', ft_pick: 'Kies een materiaal', ft_lv: 'Testniveau {n} / {m}', ft_stones: 'Affiniteitsstenen: {n}', ft_next: 'Niveau {n}: +{d} schade per slag', ft_plan: 'Gepland in het echt, niet afgeschreven: {cost} · {t}', ft_go: '🔨 Smeed niveau {n}', ft_confirm: 'Testniveau {n} ({mat}) smeden met {cost} uit je testvoorraad? Duur: {t}.', ft_works: '🔥 Testniveau {n} over {t}', ft_ready: 'Niveau {n} is klaar!', ft_collect: 'Niveau {n} ophalen', ft_prev: 'Voorbeeld: +{d} schade per handmatige slag op {mat}, niet toegepast', ft_none: 'Nog geen testniveau', ft_refill: '🧪 Testmaterialen aanvullen', ft_okrefill: 'Testmaterialen aangevuld.', ft_need: 'Je hebt meer affiniteitsstenen nodig: start een bezwering in het Heiligdom.', ft_sanct: '💠 Naar het Heiligdom', ft_busy: 'De testsmederij werkt al aan: {mat}.', ft_bld: 'Testsmederij: niveau {n} / {m}', ft_up: 'Verbeteren naar niveau {n}', ft_help: 'Niveau 1 vraagt 1 affiniteitssteen, niveau 2 vraagt er 2, enzovoort tot 5. Het tabblad Echt toont je echte Smederij, met de huidige kosten en niveaus.', ft_speed: 'Proef ×{s} sneller', e_trial_empty: 'Dit niveau is al opgehaald.', e_trial_wait: 'Het smeedwerk is nog niet klaar.',
@@ -272,7 +278,7 @@ const DigVillage = (() => {
       al_use: 'Úsalos en la pantalla de tu incubadora, con un huevo caliente y acariciado.', al_help: '¿Cómo funciona?',
       al_help_txt: 'Un catalizador quita una sola vez parte del tiempo de incubación restante. El coste sigue exactamente los minutos ganados: un frasco grande no sale más a cuenta. Tu reserva es tuya de una temporada a otra. Nada es obligatorio: todos los huevos eclosionan también sin catalizador.',
       e_recipe_changed: 'La receta acaba de cambiar: comprueba el nuevo coste. No se ha cobrado nada.', e_recipe_off: 'Esta receta está en pausa. No se ha cobrado nada.', e_alchemy_required: 'Construye primero tu Taller de alquimia.',
-      scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Mejora', scr_up_soon: 'Nivel {n} — próximamente', scr_up_soon_txt: 'El coste y la duración se anunciarán cuando se abran las mejoras.', scr_unlocks: 'Desbloquea: {e}', eff_ring: 'nuevas parcelas', house_grow: 'Mejora tu casa para ampliar tu aldea.', go_mine: 'Ir a la mina', parcel_need_lvl: 'Mejora tu casa al nivel {n} para desbloquear esta parcela.', parcel_need_work: 'Tu casa está subiendo al nivel {n}: esta parcela se desbloqueará al terminar las obras.', parcel_need_near: 'También necesitarás una parcela vecina.', parcel_future: 'Esta parcela estará disponible con una futura mejora de la casa.', parcel_go_up: '⬆️ Mejorar la casa', parcel_go_see: '🏠 Ver la casa', e_forge_busy: 'La forja ya está trabajando: espera a que termine el trabajo actual.', e_forge_required: 'Construye primero tu forja.', f_tab_pick: '⛏️ Pico', f_tab_smelt: '🔥 Fundición · pronto', f_intro: 'Refuerza tu pico para un material: cada nivel añade daño a tus golpes manuales sobre ese material.', f_rules: 'Solo golpes manuales · no el Auto-Dig · no con el pico desafilado.', f_lv: 'Niv. {n} / {m}', f_now: 'Ahora: +{d} de daño por golpe', f_none: 'Aún sin bonus', f_next: 'Nivel {n}: +{d} de daño por golpe', f_go: '🔨 Forjar el nivel {n}', f_confirm: '¿Forjar el nivel {n} ({mat}) por {cost}?', f_works: '🔥 Forjando: nivel {n} en {t}', f_busy: 'La forja ya trabaja en otra rama.', f_max: 'Nivel máximo alcanzado.', f_soon: 'Mejoras de la forja: próximamente.', ok_forge: '¡La forja está trabajando!', f_tier_now: 'Forja niv. {n} · ramas hasta: {r}', f_tier_eff: 'abre las ramas {r}', f_locked: '🔒 Forja de nivel {n}', f_locked_none: '🔒 Aún no abierta', f_all: 'Todas', f_legacy: 'original', rar_commun: 'comunes', rar_peu_commun: 'poco comunes', rar_rare: 'raras', rar_epique: 'épicas', rar_legendaire: 'legendarias', r1_commun: 'Común', r1_peu_commun: 'Poco común', r1_rare: 'Raro', r1_epique: 'Épico', r1_legendaire: 'Legendario', e_forge_tier: 'Mejora primero tu forja para abrir esta rama.',
+      scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Mejora', scr_up_soon: 'Nivel {n} — próximamente', scr_up_soon_txt: 'El coste y la duración se anunciarán cuando se abran las mejoras.', scr_unlocks: 'Desbloquea: {e}', eff_ring: 'nuevas parcelas', house_grow: 'Mejora tu casa para ampliar tu aldea.', go_mine: 'Ir a la mina', parcel_need_lvl: 'Mejora tu casa al nivel {n} para desbloquear esta parcela.', parcel_need_work: 'Tu casa está subiendo al nivel {n}: esta parcela se desbloqueará al terminar las obras.', parcel_need_near: 'También necesitarás una parcela vecina.', parcel_future: 'Esta parcela estará disponible con una futura mejora de la casa.', parcel_go_up: '⬆️ Mejorar la casa', parcel_go_see: '🏠 Ver la casa', e_forge_busy: 'La forja ya está trabajando: espera a que termine el trabajo actual.', e_forge_required: 'Construye primero tu forja.', f_intro: 'Refuerza tu pico para un material: cada nivel añade daño a tus golpes manuales sobre ese material.', f_rules: 'Solo golpes manuales · no el Auto-Dig · no con el pico desafilado.', f_lv: 'Niv. {n} / {m}', f_next: 'Nivel {n}: +{d} de daño por golpe', f_go: '🔨 Forjar el nivel {n}', f_works: '🔥 Forjando: nivel {n} en {t}', f_busy: 'La forja ya trabaja en: {mat}.', f_max: 'Nivel máximo alcanzado.', f_soon: 'Mejoras de la forja: próximamente.', ok_forge: '¡La forja está trabajando!', f_tier_eff: 'abre materiales: {r}', f_locked: '🔒 Forja de nivel {n}', f_locked_none: '🔒 Aún no abierto', rar_commun: 'comunes', rar_peu_commun: 'poco comunes', rar_rare: 'raras', rar_epique: 'épicas', rar_legendaire: 'legendarias', r1_commun: 'Común', r1_peu_commun: 'Poco común', r1_rare: 'Raro', r1_epique: 'Épico', r1_legendaire: 'Legendario', e_forge_tier: 'Mejora primero tu forja para abrir este material.',
       parcel_house_lvl: 'Mejora tu casa al nivel {n} para comprar más parcelas ({e}/{m} ampliaciones).',
       parcel_house_lvl_max: 'Tu casa permite {m} ampliación(es): ya las tienes.',
       // #199 — aménagement d'une parcelle, planches
@@ -284,8 +290,10 @@ const DigVillage = (() => {
       cr_open: '🌱 Cultivos', cr_title: 'Mis cultivos', cr_sandbox: 'Prueba gratuita: semillas, agua y cosechas de prueba', cr_free: '{n} parcela(s) libre(s)', cr_none: 'Ningún cultivo. Toca una parcela sin edificio para plantar.', cr_full: 'No quedan parcelas libres: mueve un edificio o amplía tu terreno.', cr_choose: 'Elige una semilla', cr_plant: 'Plantar', cr_confirm: '¿Plantar «{item}» en esta parcela?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (tiempo real: {t})', cr_built: 'Un edificio ocupa esta parcela.', cr_covered: 'bajo un edificio', cr_soon: 'Cultivo más adelante', cr_paused: 'En pausa', cr_noseed: 'Sin semilla', cr_sown: 'Riega para que empiece a crecer', cr_growing: 'Creciendo: {t}', cr_thirsty: 'En pausa: le falta agua', cr_ripe: '¡Cosecha lista!', cr_next_water: 'Próximo cubo en {t}', cr_water: '💧 Regar ({n})', cr_water_n: 'Agua: {a} / {b}', cr_harvest: '🧺 Cosechar', cr_uproot: 'Desenterrar', cr_uproot_confirm: '¿Desenterrar este cultivo? Recuperas la semilla y el agua, pero pierdes el tiempo de crecimiento.', cr_ok_plant: '{item}: ¡listo, plantado!', cr_ok_water: '¡Regado!', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Parcela libre, semilla devuelta.', cr_help: '¿Cómo funciona?', cr_help_txt: 'Un cultivo ocupa una parcela entera sin edificios. Crece aunque no estés conectado. Sin agua, espera: nunca muere. Una vez maduro, te espera todo el tiempo necesario. Las semillas vienen de las expediciones de tus Diglings herbívoros u omnívoros.', cr_where: 'Aún no tienes semillas. Envía un Digling herbívoro u omnívoro de expedición: a veces trae una.', cr_diglings: '🥚 Ver mis Diglings', spot_crop: '✕ Un cultivo ocupa esta parcela', e_crop_gone: 'Este cultivo ya no está: vista actualizada.', e_crop_here: 'Ya crece un cultivo aquí.', e_crop_changed: 'Los cultivos se acaban de ajustar: comprueba antes de plantar.', e_crop_paused: 'Esta planta está en pausa.', e_crop_full: 'Este cultivo tiene agua suficiente.', e_crop_ripe: 'Está maduro: ¡mejor cosecha!', e_not_ripe: 'Todavía no está maduro.', e_no_seed: 'No tienes esta semilla.', e_no_water: 'Necesitas un cubo de agua.', e_parcel_built: 'Un edificio ocupa esta parcela.',
       // #172 — puits
       wl_open: 'Pozo', wl_build: 'Construir un pozo', wl_go: 'Ir al pozo', wl_empty: 'El pozo está libre', wl_down: 'El cubo se está llenando: {t}', wl_ready: '¡Cubo lleno!', wl_lower: 'Bajar el cubo', wl_raise: 'Subir el cubo', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En reserva: {n}', wl_ok_lower: '¡Cubo bajado!', wl_paused: 'El pozo está en pausa. Un cubo ya bajado todavía se puede subir.', wl_closed: 'El pozo está cerrado por ahora.', wl_crops: '🌱 Regar mis cultivos', wl_test: 'Prueba gratuita: agua de prueba', wl_help_txt: 'Un cubo a la vez. Se llena aunque no estés conectado y luego te espera sin límite de tiempo. Súbelo tú mismo y riega tus cultivos.', e_well_gone: 'Este pozo ya no está: vista actualizada.', e_well_busy: 'Ya hay un cubo abajo.', e_well_paused: 'El pozo está en pausa.', e_well_empty: 'Este cubo ya se ha subido: vista actualizada.', e_well_wait: 'El cubo todavía se está llenando.',
+      // #202 — Forge compacte et écran Fonte
+      fg_up: '⬆️ Mejorar la Forja', fg_now: 'Ahora', fg_lv: 'Nivel {n}', fg_time: 'Duración', fg_dmg: 'de daño por golpe', fg_can: 'mejora posible', fg_working: 'trabajo en curso', fg_ttl: '{mat}: forjar el nivel {n}', fg_back: '← Forja', fg_village: '🏘️ Volver a la aldea', fg_smelt: 'Fundición', fg_smelt_sub: 'Convierte tus minerales en lingotes', fg_dot: 'Punto verde: tienes todo lo necesario para mejorar este material.', sm_ttl: 'Fundir {n} × {item}',
       // #181 — fonte de la Forge
-      sm_tab: '🔥 Fundición', sm_stock: 'En reserva: {n}', sm_go: '🔥 Fundir ×{n}', sm_max: 'Máx.', sm_minus: 'Uno menos', sm_plus: 'Uno más', sm_gives: '{n} × {item}', sm_confirm: '¿Fundir {n} × {item} por {cost}? Duración: {t}.', sm_works: 'Fundiendo: {t}', sm_ready: '¡Lingotes listos!', sm_collect: 'Recoger ×{n}', sm_paused: 'La fundición está en pausa. Un lote ya empezado siempre se puede recoger.', sm_help_txt: 'Un solo lote a la vez. Se funde aunque no estés conectado y luego te espera sin límite de tiempo. Las mejoras de tu pico siguen en paralelo. Los lingotes no se extraen ni se venden.', sm_test: 'Prueba gratuita: mineral y lingotes de prueba, tu inventario no cambia', sm_real: '×{s} (en real: {t} por lingote)', e_smelt_busy: 'El horno ya está ocupado.', e_smelt_empty: 'Este lote ya se recogió: vista actualizada.', e_smelt_wait: 'La fundición aún no ha terminado.',
+      sm_stock: 'En reserva: {n}', sm_go: '🔥 Fundir ×{n}', sm_max: 'Máx.', sm_minus: 'Uno menos', sm_plus: 'Uno más', sm_gives: '{n} × {item}', sm_works: 'Fundiendo: {t}', sm_ready: '¡Lingotes listos!', sm_collect: 'Recoger ×{n}', sm_paused: 'La fundición está en pausa. Un lote ya empezado siempre se puede recoger.', sm_help_txt: 'Un solo lote a la vez. Se funde aunque no estés conectado y luego te espera sin límite de tiempo. Las mejoras de tu pico siguen en paralelo. Los lingotes no se extraen ni se venden.', sm_test: 'Prueba gratuita: mineral y lingotes de prueba, tu inventario no cambia', sm_real: '×{s} (en real: {t} por lingote)', e_smelt_busy: 'El horno ya está ocupado.', e_smelt_empty: 'Este lote ya se recogió: vista actualizada.', e_smelt_wait: 'La fundición aún no ha terminado.',
       // #182 — atelier d'artisanat (clés des coffres de la mine)
       // #180 — Forge v3 de recette
       ft_tab: 'Prueba', ft_real: '⛏️ Real', ft_note: 'Prueba gratuita: reserva de prueba, no gastas ni ganas nada real.', ft_pick: 'Elige un material', ft_lv: 'Nivel de prueba {n} / {m}', ft_stones: 'Piedras de afinidad: {n}', ft_next: 'Nivel {n}: +{d} de daño por golpe', ft_plan: 'Previsto de verdad, no cobrado: {cost} · {t}', ft_go: '🔨 Forjar el nivel {n}', ft_confirm: '¿Forjar el nivel de prueba {n} ({mat}) con {cost} de prueba? Duración: {t}.', ft_works: '🔥 Nivel de prueba {n} en {t}', ft_ready: '¡Nivel {n} listo!', ft_collect: 'Recoger el nivel {n}', ft_prev: 'Vista previa: +{d} de daño por golpe manual en {mat}, sin aplicar', ft_none: 'Aún sin nivel de prueba', ft_refill: '🧪 Completar mis materiales de prueba', ft_okrefill: 'Materiales de prueba completados.', ft_need: 'Te faltan piedras de afinidad: lanza un conjuro en el Santuario.', ft_sanct: '💠 Ir al Santuario', ft_busy: 'La forja de prueba ya trabaja en: {mat}.', ft_bld: 'Forja de prueba: nivel {n} / {m}', ft_up: 'Mejorar al nivel {n}', ft_help: 'El nivel 1 pide 1 piedra de afinidad, el nivel 2 pide 2, y así hasta 5. La pestaña Real conserva tu Forja de verdad, con sus costes y niveles actuales.', ft_speed: 'Prueba ×{s} más rápida', e_trial_empty: 'Este nivel ya se ha recogido.', e_trial_wait: 'El trabajo de forja no ha terminado.',
@@ -482,6 +490,9 @@ const DigVillage = (() => {
         const bl = _crSub === 'list' ? tr('scr_back_house') : C.tr('vm_back_list');
         bar.appendChild(btn(bl, 'vil-btn vil-scr-back', () => _crBack(), bl));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', (_crSub !== 'list' && C.creatureName(_crSub)) || C.tr('vm_title')));
+      } else if (_inSmelt()) {   // #202 : la Fonte est un écran à part, son retour mène à la Forge
+        bar.appendChild(btn(tr('fg_back'), 'vil-btn vil-scr-back', goUp, tr('fg_back')));
+        bar.appendChild(el('h2', 'vil-title vil-title-scr', tr('fg_smelt')));
       } else {
         bar.appendChild(btn(tr('scr_back'), 'vil-btn vil-scr-back', () => _closeScreen(), tr('scr_back')));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : sb.type));
@@ -497,7 +508,7 @@ const DigVillage = (() => {
     const res = el('div', 'vil-res');
     const w = _have();
     for (const k of ['coins', 'gems', 'fragments']) {
-      const c = el('span', 'vil-chip', `${RES_ICON[k]} ${k === 'coins' ? (bar.classList.contains('is-build') ? _short(w[k]) : num(Math.floor(w[k]))) : num(w[k])}`);
+      const c = el('span', 'vil-chip', `${RES_ICON[k]} ${k === 'coins' ? (bar.classList.contains('is-build') || (sb && sb.kind === 'forge') ? _short(w[k]) : num(Math.floor(w[k]))) : num(w[k])}`);
       c.title = tr(`r_${k}`);
       res.appendChild(c);
     }
@@ -509,7 +520,7 @@ const DigVillage = (() => {
   function backDepth() {
     if (!_opened || !_data) return 0;
     const top = (_confirm && !_confirm.modal) || _mode !== 'view' ? 1 : 0;   // fenêtre modale : comptée d'office par main.js (role="dialog")
-    if (_screen != null) return top + 1 + (_crSub ? (_crSub === 'list' ? 1 : 2) : 0);
+    if (_screen != null) return top + 1 + (_crSub ? (_crSub === 'list' ? 1 : 2) : _inSmelt() ? 1 : 0);
     return top || (_sel ? 1 : 0);
   }
   /** Annule la confirmation ou le placement, sinon remonte d'un écran. Envoi en cours : on attend la réponse. */
@@ -517,7 +528,7 @@ const DigVillage = (() => {
     if (_busy) return;
     if (_confirm) { _confirm = null; _pending = null; render(); }
     else if (_mode !== 'view') _cancelPlace();
-    else if (_screen != null) { if (_crSub) _crBack(); else _closeScreen(); }
+    else if (_screen != null) { if (_crSub) _crBack(); else if (_inSmelt()) _forgeGo('pick'); else _closeScreen(); }
     else if (_sel) { _sel = null; _msg = null; render(); }
   }
 
@@ -592,7 +603,7 @@ const DigVillage = (() => {
   }
 
   /**
-   * Confirmation en fenêtre (#180, amélioration de la Forge) : posée sur l'écran sans le déplacer ni changer son défilement. Annuler, fond, Échap et
+   * Confirmation en fenêtre (#180 ; toute la Forge et la Fonte depuis #202) : posée sur l'écran sans le déplacer ni changer son défilement. Annuler, fond, Échap et
    * Retour du téléphone ferment sans action. `test` : essai gratuit, le stock réel est montré mais ne bloque jamais.
    */
   function _syncModal() {
@@ -601,7 +612,7 @@ const DigVillage = (() => {
     if (!c) {
       if (!old) return;
       old.remove();
-      const back = _root.querySelector('.vil-up-go:not([disabled])') || _root.querySelector('.vil-bscreen');
+      const back = _root.querySelector(`${old._for.back || '.vil-up-go'}:not([disabled])`) || _root.querySelector('.vil-bscreen');
       if (back) { if (back.tagName !== 'BUTTON') back.tabIndex = -1; try { back.focus({ preventScroll: true }); } catch (_) {} }
       return;
     }
@@ -614,9 +625,10 @@ const DigVillage = (() => {
     wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'vil-modal-title');
     const h = el('h3', 'vil-modal-title', c.title); h.id = 'vil-modal-title';
     sheet.appendChild(h);
-    if (c.gain) sheet.appendChild(el('p', 'vil-modal-gain', `🔓 ${c.gain}`));
-    const { box, ok } = _upCost(c.recipe, c.test);
+    if (c.gain) sheet.appendChild(el('p', 'vil-modal-gain', `${c.icon || '🔓'} ${c.gain}`));
+    const { box, ok } = _upCost(c.recipe, c.test, c.stock);
     sheet.appendChild(box);
+    if (c.note) sheet.appendChild(el('p', 'vil-muted', c.note));
     const times = el('p', 'vil-modal-times');
     for (const t of c.times) times.appendChild(el('span', null, `⏱ ${t}`));
     sheet.appendChild(times);
@@ -624,15 +636,17 @@ const DigVillage = (() => {
     const row = el('div', 'vil-row');
     const no = btn(tr('cancel'), 'vil-btn vil-modal-no', () => { if (settled()) cancel(); });
     const yes = btn(_busy ? tr('sending') : tr('confirm'), 'vil-btn vil-btn-primary vil-modal-yes', () => { if (settled() && !_busy && _confirm === c) c.run(); });
-    no.disabled = _busy; yes.disabled = _busy || !ok;
+    no.disabled = _busy; yes.disabled = _busy || !ok || !!c.note;   // `note` : raison d'attendre (autre chantier)
     row.append(no, yes); sheet.appendChild(row); wrap.appendChild(sheet);
     wrap.addEventListener('mousedown', e => { if (!e.target.closest('button')) e.preventDefault(); });   // le focus reste dans la fenêtre (Échap, Tab)
     wrap.addEventListener('click', e => { if (e.target === wrap && settled()) cancel(); });
+    // Raccourci « Acheter » d'une ressource manquante : la fenêtre se ferme d'abord, la Boutique s'ouvre à sa place
+    wrap.addEventListener('click', e => { if (e.target.closest('.matshop-shortcut')) cancel(); }, true);
     wrap.addEventListener('keydown', e => {
       e.stopPropagation();
       if (e.key === 'Escape') { e.preventDefault(); cancel(); }
       else if (e.key === 'Tab') {   // focus gardé dans la fenêtre
-        const f = [no, yes].filter(x => !x.disabled), i = f.indexOf(document.activeElement);
+        const f = [...sheet.querySelectorAll('button')].filter(x => !x.disabled), i = f.indexOf(document.activeElement);
         e.preventDefault();
         if (f.length) f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
       }
@@ -642,8 +656,8 @@ const DigVillage = (() => {
     try { (_busy ? sheet : onCancel || yes.disabled ? no : yes).focus({ preventScroll: true }); } catch (_) {}
   }
   /** Coût d'une amélioration de la Forge en lignes de recette : même rendu dans la section et dans la fenêtre. */
-  function _upCost(recipe, test) {
-    const { box, ok } = _recipeBox(recipe, null, test);
+  function _upCost(recipe, test, stock) {
+    const { box, ok } = _recipeBox(recipe, stock || null, test);
     box.classList.add('vil-recipe-compact', 'vil-up-cost');
     if (test) box.prepend(el('p', 'vil-up-free', tr('up_free')));
     return { box, ok: ok || !!test };
@@ -913,7 +927,7 @@ const DigVillage = (() => {
       const b = btn(`${c.built ? (ingot ? '🔥' : '🪵') : '🔨'} ${tr(c.built ? 'pw_make' : 'pw_build')}`, 'vil-btn vil-to-craft', () => {
         if (!ingot) { _kyItem = c.item; _kyQty = 1; }
         goTo(c.type);
-        if (ingot && c.built) { _forgeTab = 'smelt'; render(); }
+        if (ingot && c.built) _forgeGo('smelt');
       }, tr(ingot ? (c.built ? 'ky_smelt' : 'pw_forge') : c.built ? 'pw_plank' : 'pw_craft'));
       const li = rows.find(r => r.dataset.mat === c.item);
       if (li) { li.classList.add('has-buy'); li.appendChild(b); }
@@ -1519,124 +1533,156 @@ const DigVillage = (() => {
     return true;
   }
   /**
-   * Forge (#136, GO du 19/12) : onglet « Pioche » = une carte par branche (matériau) avec niveau, bonus actuel,
-   * prochain niveau (bonus, durée, recette) et travaux. Onglet « Fonte » (#181) : actif si la fonte est ouverte au compte,
-   * sinon annoncé « bientôt ».
+   * Forge (#136, compacte depuis #202) : en-tête (niveau, amélioration en fenêtre), entrée de la Fonte, tuiles des
+   * matériaux, puis UNE fiche — celle du matériau choisi. La Fonte (#181) est un écran à part du même bâtiment.
    */
-  let _forgeTab = 'pick';              // onglet affiché : 'trial' (#180, recette) | 'pick' | 'smelt'
-  _screens.forge = (box) => {
+  let _forgeTab = 'pick';              // vue affichée : 'pick' (Forge) | 'smelt' (Fonte) | 'trial' (#180, recette)
+  let _fgTrack = null, _fgSeen = null; // matériau choisi ; niveaux au rendu précédent (animation d'un niveau acquis, une fois)
+  const _inSmelt = () => _screen != null && _onSmelt() && !!_data && (_data.buildings || []).some(x => x.id === _screen && x.kind === 'forge');
+  /** Passe de la Forge à la Fonte et retour : haut de l'écran, focus sur le bouton Retour. */
+  function _forgeGo(tab) {
+    if (_busy || _forgeTab === tab) return;
+    _forgeTab = tab; _msg = null; _confirm = null; _pending = null; render();
+    const s = _root && _root.querySelector('.vil-bscreen'), b = _root && _root.querySelector('.vil-scr-back');
+    if (s) s.scrollTop = 0;
+    if (b) try { b.focus({ preventScroll: true }); } catch (_) {}
+  }
+  _screens.forge = (box, b, c) => {
     const f = _data.forge;
     if (!f) { box.appendChild(el('p', 'vil-muted', tr('scr_no_effect'))); return; }
-    const tabs = el('div', 'vil-tabs');
-    if (_data.smelting || _data.forgeTrial) {
-      if (_forgeTab === 'trial' && !_data.forgeTrial) _forgeTab = 'pick';   // recette fermée entre-temps
-      const list = [['pick', tr(_data.forgeTrial ? 'ft_real' : 'f_tab_pick')]];
-      if (_data.forgeTrial) list.unshift(['trial', tr('ft_tab')]);
-      if (_data.smelting) list.push(['smelt', tr('sm_tab')]);
-      for (const [id, label] of list) {
-        const on = _forgeTab === id;
-        const t = btn(label, `vil-tab${on ? ' is-on' : ''}`, () => { if (_busy || _forgeTab === id) return; _forgeTab = id; _msg = null; _confirm = null; _pending = null; render(); });
-        if (on) t.setAttribute('aria-current', 'true');
-        if (id === 'smelt') t.dataset.discNode = 'vil:smelt';   // #164 : point « nouveau »
+    if (_onSmelt()) {
+      if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:smelt');
+      _smeltScreen(box, _data.smelting); return;
+    }
+    if (_data.forgeTrial) {   // recette #180 (dormante) : essai et réel séparés
+      const tabs = el('div', 'vil-tabs');
+      for (const [id, label] of [['trial', tr('ft_tab')], ['pick', tr('ft_real')]]) {
+        const t = btn(label, `vil-tab${_forgeTab === id ? ' is-on' : ''}`, () => _forgeGo(id));
+        if (_forgeTab === id) t.setAttribute('aria-current', 'true');
         tabs.appendChild(t);
       }
-    } else {
-      const t1 = el('span', 'vil-tab is-on', tr('f_tab_pick')); t1.setAttribute('aria-current', 'true');
-      tabs.appendChild(t1);
-      tabs.appendChild(el('span', 'vil-tab is-off', tr('f_tab_smelt')));
+      box.appendChild(tabs);
+      if (_onTrial()) { _trialScreen(box, _data.forgeTrial); return; }
     }
-    box.appendChild(tabs);
-    if (_data.smelting && typeof DigDiscover !== 'undefined') { if (_onSmelt()) DigDiscover.visit('vil:smelt'); setTimeout(() => DigDiscover.render(), 0); }
-    if (_onSmelt()) { _smeltScreen(box, _data.smelting); return; }
-    if (_onTrial()) { _trialScreen(box, _data.forgeTrial); return; }
-    box.appendChild(el('p', 'vil-p', tr('f_intro')));
-    box.appendChild(el('p', 'vil-muted', tr('f_rules')));
+    _fgHead(box, b, c);
+    if (_data.smelting) _fgSmeltLink(box, _data.smelting);
     if (!f.open) box.appendChild(el('p', 'vil-soon-note', tr('f_soon')));
-    const busy = f.busy >= f.slots;
-    // Paliers du bâtiment (#180) : rareté ouverte, filtre par rareté, branches verrouillées en lignes compactes
-    let list = f.tracks;
-    if (f.tiers) {
-      box.appendChild(el('p', 'vil-forge-tier', tr('f_tier_now', { n: f.tiers.level, r: _rar1(Math.max(1, f.tiers.tier)) })));
-      const tiersPresent = [...new Set(f.tracks.map(t => t.tier))].sort((a, b) => a - b);
-      if (tiersPresent.length > 1) {
-        const chips = el('div', 'vil-fchips');
-        chips.setAttribute('role', 'group');
-        const chip = (val, label, n) => {
-          const c = btn(`${label} · ${n}`, `vil-fchip${String(_forgeFilter) === String(val) ? ' is-on' : ''}`, () => { _forgeFilter = val; render(); });
-          c.setAttribute('aria-pressed', String(String(_forgeFilter) === String(val)));
-          chips.appendChild(c);
-        };
-        chip('all', tr('f_all'), f.tracks.length);
-        for (const t of tiersPresent) chip(t, _rar1(t), f.tracks.filter(x => x.tier === t).length);
-        box.appendChild(chips);
-      }
-      if (_forgeFilter !== 'all' && !tiersPresent.includes(Number(_forgeFilter))) _forgeFilter = 'all';
-      if (_forgeFilter !== 'all') list = f.tracks.filter(t => t.tier === Number(_forgeFilter));
+    // Accessibles d'abord, puis verrouillés par niveau de Forge requis
+    const rank = t => (t.locked ? 10 + (t.locked.needLevel || 99) : 0), tracks = [...f.tracks].sort((x, y) => rank(x) - rank(y) || x.tier - y.tier);
+    const tk = tracks.find(t => t.id === _fgTrack) || tracks.find(t => t.work) || tracks[0];
+    if (tk) {
+      _fgTiles(box, f, tracks, tk);
+      _fgCard(box, f, tk, b);
     }
-    const lockedRows = [];
-    for (const tk of list) {
-      if (tk.locked) { lockedRows.push(tk); continue; }
-      const card = el('div', `vil-branch${tk.work ? ' is-working' : ''}`);
-      const head = el('div', 'vil-branch-head');
-      head.appendChild(_matIco(tk.material));
-      const nm = el('div', 'vil-branch-name');
-      nm.appendChild(el('b', null, _matName(tk.material)));
-      nm.appendChild(el('span', 'vil-scr-level', tr('f_lv', { n: tk.level, m: tk.maxLevel || '?' })));
-      head.appendChild(nm);
-      if (f.tiers) head.appendChild(el('span', `vil-rar vil-rar-${_rarKey(tk.tier)}`, _rar1(tk.tier)));
-      card.appendChild(head);
-      card.appendChild(el('p', tk.damage > 0 ? 'vil-branch-now' : 'vil-muted', tk.damage > 0 ? tr('f_now', { d: num(tk.damage) }) : tr('f_none')));
-      if (tk.work) {
-        card.appendChild(_countdown(tk.work, t => tr('f_works', { n: tk.work.target, t })));
-      } else if (tk.next) {
-        const nx = tk.next;
-        card.appendChild(el('p', 'vil-branch-next', tr('f_next', { n: nx.level, d: num(nx.damage) })));
-        card.appendChild(el('p', 'vil-muted', tr('scr_duration', { t: _dur(nx.durationSec) })));
-        const { box: rb, ok } = _recipeBox(nx.recipe);
-        rb.classList.add('vil-recipe-compact');
-        card.appendChild(rb);
-        if (busy) card.appendChild(el('p', 'vil-muted', tr('f_busy')));
-        // Barème v3 : pierres d'affinité manquantes → chemin direct vers le Sanctuaire (ou sa construction)
-        const li = _data.lithomancy, st = li && li.items.find(i => i.material === tk.material), need = st && nx.recipe.materials[st.id];
-        if (need && !li.test && st.owned < need) {
-          card.appendChild(el('p', 'vil-muted', tr('ft_need')));
-          const s = btn(tr('ft_sanct'), 'vil-btn vil-btn-wide vil-to-sanct', () => { _liItem = st.id; goTo('sanctuaire'); });
-          s.disabled = _busy || !!_confirm; card.appendChild(s);
-        }
-        if (!_confirm) {
-          const go = btn(tr('f_go', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide', () => {
-            _msg = null;
-            _pending = { path: '/api/village/forge', body: { track: tk.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, ok: () => tr('ok_forge') };
-            _confirm = { text: tr('f_confirm', { n: nx.level, mat: _matName(tk.material), cost: _costText(nx.recipe) }), run: () => _send() };
-            render();
-          });
-          go.disabled = !ok || busy || _busy || !f.built;
-          card.appendChild(go);
-        }
-      } else if (f.open && tk.level > 0 && tk.level >= tk.maxLevel) card.appendChild(el('p', 'vil-muted', tr('f_max')));
-      box.appendChild(card);
-    }
-    // Branches verrouillées : une ligne par niveau de Forge requis (matériaux en pastilles), sans recette ni bouton
-    if (lockedRows.length) {
-      const byLv = new Map();
-      for (const tk of lockedRows) { const k = tk.locked.needLevel ?? 0; if (!byLv.has(k)) byLv.set(k, []); byLv.get(k).push(tk); }
-      const sec = el('div', 'vil-locked-list');
-      for (const [lv, arr] of [...byLv.entries()].sort((a, b) => (a[0] || 99) - (b[0] || 99))) {
-        const row = el('div', 'vil-locked-row');
-        row.appendChild(el('b', 'vil-locked-h', lv ? tr('f_locked', { n: lv }) : tr('f_locked_none')));
-        const mats = el('span', 'vil-locked-mats');
-        for (const tk of arr) {
-          const m = el('span', 'vil-locked-mat');
-          m.appendChild(_matIco(tk.material));
-          m.appendChild(el('span', null, _matName(tk.material)));
-          mats.appendChild(m);
-        }
-        row.appendChild(mats);
-        sec.appendChild(row);
-      }
-      box.appendChild(sec);
-    }
+    const h = el('details', 'vil-alch-help');
+    h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', tr('f_intro')), el('p', 'vil-muted', tr('f_rules')), el('p', 'vil-muted', tr('fg_dot')));
+    box.appendChild(h);
   };
+  /** En-tête : petit visuel, niveau (écrit une seule fois), amélioration du bâtiment ou travaux en cours. */
+  function _fgHead(box, b, c) {
+    const head = el('div', 'vil-fg-head vil-up-sec'), row = el('div', 'vil-fg-top'), art = _heroArt(b, c), info = el('div', 'vil-fg-info'), lv = art.querySelector('.vil-hero-lv');
+    if (lv) lv.remove();
+    info.appendChild(el('span', 'vil-scr-level', b.maxLevel > 1 ? tr('scr_level_max', { n: b.level, m: b.maxLevel }) : tr('scr_lvl_badge', { n: b.level })));
+    if (b.levelsOn && !b.work) {
+      if (b.next) info.appendChild(_fgUpBtn(b, 'vil-up-go'));
+      else info.appendChild(el('span', 'vil-muted', tr('scr_max')));
+    }
+    row.append(art, info); head.appendChild(row);
+    if (b.work) head.appendChild(_countdown(b.work, t => tr('scr_works', { n: b.work.target, t })));
+    box.appendChild(head);
+  }
+  /** Bouton « Améliorer la Forge » : toujours ouvrable, la fenêtre montre coût, durée, déblocage et ce qui manque. */
+  function _fgUpBtn(b, cls) {
+    const nx = b.next, go = btn(tr('fg_up'), `vil-btn ${cls}`, () => {
+      const instant = !(nx.durationSec > 0);
+      _msg = null;
+      _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, quiet: true, at: 'up', ok: () => tr(instant ? 'ok_upgrade_now' : 'ok_upgrade') };
+      _confirm = { modal: true, back: `.${cls}`, test: !!nx.free, title: tr('up_ttl', { n: nx.level }), gain: _upGain(nx.effects && nx.effects.tier), recipe: nx.recipe, note: nx.slotsFull ? tr('scr_slots') : '',
+        times: [tr('scr_duration', { t: instant ? tr('scr_instant') : _dur(nx.durationSec) })], run: () => _send() };
+      render();
+    });
+    go.disabled = _busy;
+    return go;
+  }
+  /** Entrée de la Fonte : état du lot visible sans l'ouvrir. */
+  function _fgSmeltLink(box, sm) {
+    const go = btn('', `vil-fg-smelt${_smeltReady() ? ' is-ready' : ''}`, () => _forgeGo('smelt')), txt = el('span', 'vil-fg-smelt-txt'), st = el('span', 'vil-fg-smelt-st'), pic = el('img'), job = sm.job;
+    pic.alt = ''; pic.decoding = 'async'; pic.src = A.buildingUrl(job && !_smeltReady() ? 'furnace-on' : 'furnace-off', 256);
+    go.dataset.discNode = 'vil:smelt';   // #164 : point « nouveau »
+    const upd = () => {
+      if (!job) { st.textContent = tr('fg_smelt_sub'); return false; }
+      const left = Math.ceil((job.endsAt - _srvNow()) / 1000);
+      st.textContent = left > 0 ? tr('sm_works', { t: _dur(left) }) : tr('sm_ready');
+      go.classList.toggle('is-ready', left <= 0);
+      return left > 0;
+    };
+    if (upd()) { _tickers.push(upd); _startTick(); }
+    txt.append(el('b', null, tr('fg_smelt')), st);
+    go.append(pic, txt, el('span', 'vil-fg-arrow', '›'));
+    go.disabled = _busy;
+    box.appendChild(go);
+    if (typeof DigDiscover !== 'undefined') setTimeout(() => DigDiscover.render(), 0);
+  }
+  function _fgTiles(box, f, tracks, tk) {
+    const grid = el('div', 'vil-stones vil-fg-tiles'), seen = _fgSeen;
+    grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', tr('ft_pick'));
+    for (const t of tracks) {
+      const on = t.id === tk.id, can = !!t.next && f.built && f.busy < f.slots && _check(t.next.recipe).ok, need = t.locked && t.locked.needLevel;
+      const lv = tr('f_lv', { n: t.level, m: t.maxLevel || '?' }), state = t.locked ? (need ? tr('f_locked', { n: need }) : tr('f_locked_none')) : `${lv}${t.work ? `, ${tr('fg_working')}` : can ? `, ${tr('fg_can')}` : ''}`;
+      const b = btn('', `vil-key vil-stone vil-fg-tile is-${_rarKey(t.tier)}${on ? ' is-on' : ''}${t.locked ? ' is-locked' : ''}${t.work ? ' is-working' : ''}${can ? ' is-can' : ''}${seen && seen[t.id] < t.level ? ' is-new' : ''}`,
+        () => { _fgTrack = t.id; _msg = null; render(); }, `${_matName(t.material)} — ${state}`);
+      b.setAttribute('aria-pressed', String(on)); b.disabled = _busy; b.dataset.track = t.id;
+      b.append(_matIco(t.material), el('b', 'vil-key-n', t.locked ? `🔒${need || ''}` : `${t.level}/${t.maxLevel || '?'}`));
+      if (t.work) b.appendChild(el('span', 'vil-fg-work', '🔨'));
+      grid.appendChild(b);
+    }
+    _fgSeen = Object.fromEntries(tracks.map(t => [t.id, t.level]));
+    box.appendChild(grid);
+  }
+  /** Fiche du matériau choisi. Un futur choix Puissance / Rendement (#204) se placera entre l'en-tête et `_fgPower`. */
+  function _fgCard(box, f, tk, b) {
+    const card = el('div', `vil-branch vil-fg-card${tk.work ? ' is-working' : ''}`), head = el('div', 'vil-branch-head'), nm = el('div', 'vil-branch-name');
+    nm.append(el('b', null, _matName(tk.material)), el('span', 'vil-scr-level', tr('f_lv', { n: tk.level, m: tk.maxLevel || '?' })));
+    head.append(_matIco(tk.material), nm);
+    if (f.tiers) head.appendChild(el('span', `vil-rar vil-rar-${_rarKey(tk.tier)}`, _rar1(tk.tier)));
+    card.appendChild(head);
+    if (tk.locked) {
+      card.appendChild(el('p', 'vil-key-lock', tk.locked.needLevel ? tr('f_locked', { n: tk.locked.needLevel }) : tr('f_locked_none')));
+      if (tk.locked.needLevel && b.levelsOn && b.next && !b.work) { const up = _fgUpBtn(b, 'vil-fg-unlock'); up.classList.add('vil-btn-wide', 'vil-btn-primary'); card.appendChild(up); }
+    } else _fgPower(card, f, tk);
+    box.appendChild(card);
+  }
+  function _fgPower(card, f, tk) {
+    const nx = tk.next, stats = el('div', 'vil-fg-stats');
+    const stat = (label, value, unit) => { const s = el('div', 'vil-fg-stat'); s.append(el('span', null, label), el('b', null, value)); if (unit) s.appendChild(el('small', null, unit)); stats.appendChild(s); };
+    stat(tr('fg_now'), `+${num(tk.damage)}`, tr('fg_dmg'));
+    if (nx) { stat(tr('fg_lv', { n: nx.level }), `+${num(nx.damage)}`, tr('fg_dmg')); stat(tr('fg_time'), _dur(nx.durationSec)); }
+    const aim = tk.work && (tk.table || []).find(r => r.level === tk.work.target);
+    if (aim) stat(tr('fg_lv', { n: aim.level }), `+${num(aim.damage)}`, tr('fg_dmg'));
+    card.appendChild(stats);
+    if (tk.work) { card.appendChild(_countdown(tk.work, t => tr('f_works', { n: tk.work.target, t }))); return; }
+    if (!nx) { if (f.open && tk.level > 0 && tk.level >= tk.maxLevel) card.appendChild(el('p', 'vil-muted', tr('f_max'))); return; }
+    const { box: rb, ok } = _recipeBox(nx.recipe);
+    rb.classList.add('vil-recipe-compact', 'vil-up-cost');
+    card.appendChild(rb);
+    const other = f.busy >= f.slots && f.tracks.find(t => t.work);
+    if (other) card.appendChild(el('p', 'vil-muted', tr('f_busy', { mat: _matName(other.material) })));
+    // Pierres d'affinité manquantes (barème v3) → chemin direct vers le Sanctuaire (ou sa construction)
+    const li = _data.lithomancy, st = li && li.items.find(i => i.material === tk.material), need = st && nx.recipe.materials[st.id];
+    if (need && !li.test && st.owned < need) {
+      const s = btn(tr('ft_sanct'), 'vil-btn vil-btn-wide vil-to-sanct', () => { _liItem = st.id; goTo('sanctuaire'); }, tr('ft_need'));
+      s.disabled = _busy; card.appendChild(s);
+    }
+    const go = btn(tr('f_go', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide vil-fg-go', () => {
+      _msg = null;
+      _pending = { path: '/api/village/forge', body: { track: tk.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, quiet: true, at: 'card', ok: () => tr('ok_forge') };
+      _confirm = { modal: true, back: '.vil-fg-go', icon: '⛏️', title: tr('fg_ttl', { n: nx.level, mat: _matName(tk.material) }), gain: tr('f_next', { n: nx.level, d: num(nx.damage) }), recipe: nx.recipe,
+        times: [tr('scr_duration', { t: _dur(nx.durationSec) })], run: () => _send() };
+      render();
+    });
+    go.disabled = !ok || f.busy >= f.slots || _busy || !f.built;
+    card.appendChild(go);
+  }
   // ── Forge v3 de recette (#180) : pierres d'affinité de TEST, niveaux de TEST ; rien de réel, tout vient du serveur ──
   const _onTrial = () => _forgeTab === 'trial' && !!_data.forgeTrial;
   const _trialReady = () => { const f = _data && _data.forgeTrial; return !!f && f.tracks.some(t => t.work && t.work.endsAt <= _srvNow()); };
@@ -1772,7 +1818,7 @@ const DigVillage = (() => {
       _msg = null;
       _pending = { path: '/api/village/smelt/start', body: { recipe: it.id, qty: n, version: sm.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
         ok: () => '', done: () => { _smQty = 1; _smFx = 'light'; } };
-      _confirm = { text: tr('sm_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() };
+      _confirm = { modal: true, back: '.vil-smelt-act', title: tr('sm_ttl', { n: num(n), item: name }), recipe: cost, stock: sm.stock, times: [time], run: () => _send() };
       render();
     });
     go.disabled = !ok || lock;
@@ -2080,7 +2126,7 @@ const DigVillage = (() => {
     const upTop = () => { const u = ((_confirm && _confirm.modal) || _msgAt === 'up') && scr.querySelector('.vil-up-sec'); return u ? u.getBoundingClientRect().top : null; }, top0 = scr ? upTop() : null;
     if (!scr) {
       scr = el('section', 'vil-bscreen'); scr.setAttribute('role', 'region'); _root.appendChild(scr);
-      scr.addEventListener('keydown', e => { if (e.key === 'Escape' && !_confirm) { e.preventDefault(); if (_crSub) _crBack(); else _closeScreen(); } });
+      scr.addEventListener('keydown', e => { if (e.key === 'Escape' && !_confirm) { e.preventDefault(); goUp(); } });
     }
     _stopTick();
     scr.textContent = '';
@@ -2090,7 +2136,7 @@ const DigVillage = (() => {
     if (_crSub) _crReset();
     // ① Visuel + niveau actuel + description
     // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
-    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'well' && _cr()) || (b.kind === 'forge' && _onTrial()) ? 'vil-hero vil-hero-compact' : 'vil-hero');
+    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'well' && _cr()) || b.kind === 'forge' ? 'vil-hero vil-hero-compact' : 'vil-hero');
     const art = _heroArt(b, c);
     if (b.kind === 'house' && b.maxLevel > 1) { const lv = art.querySelector('.vil-hero-lv'); if (lv) lv.remove(); }   // #193 : niveau écrit une seule fois, dessous
     hero.appendChild(art);
@@ -2100,7 +2146,7 @@ const DigVillage = (() => {
     if (b.kind === 'house') { if (b.next) cap.appendChild(el('p', 'vil-desc', tr('house_grow'))); }   // #193
     else if (c && loc(c.descriptions) && b.kind !== 'incubator' && !(b.kind === 'forge' && _onTrial())) cap.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
     hero.appendChild(cap);
-    if (!(b.kind === 'forge' && _onSmelt()) && !(b.kind === 'sanctuary' && _data.lithomancy)) scr.appendChild(hero);   // #181 : le fourneau est le visuel de l'onglet Fonte
+    if (!(b.kind === 'forge' && !_onTrial()) && !(b.kind === 'sanctuary' && _data.lithomancy)) scr.appendChild(hero);   // #181/#202 : Forge et Fonte ont leur propre en-tête
     const m = _confirm && _confirm.modal ? null : _msgEl(); if (m) scr.appendChild(m);
     if (_confirm && !_confirm.modal) scr.appendChild(_confirmBox());
     _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', well: 'crops', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
@@ -2110,10 +2156,14 @@ const DigVillage = (() => {
     if (fn) { try { fn(body, b, c); } catch (_) {} } else if (!c || !loc(c.descriptions)) body.appendChild(el('p', 'vil-muted', tr('scr_no_effect')));   // #211 : la description le dit déjà
     scr.appendChild(body);
     // ③ Amélioration (commune) : travaux, prochain niveau, ou emplacement « bientôt » sans bouton
-    if (!(b.kind === 'forge' && (_onSmelt() || _onTrial()))) _screenLevels(scr, b, c);
-    if (m && _msgAt === 'up') { const up = scr.querySelector('.vil-up-sec'); if (up) up.appendChild(m); }   // rien ne s'insère au-dessus : l'écran ne bouge pas
+    if (b.kind !== 'forge') _screenLevels(scr, b, c);   // #202 : niveau de la Forge dans son en-tête, coût en fenêtre
+    if (m && _msgAt) { const at = scr.querySelector(_msgAt === 'up' ? '.vil-up-sec' : '.vil-fg-card'); if (at) at.appendChild(m); }   // rien ne s'insère au-dessus : l'écran ne bouge pas
     // ④ Actions secondaires
     const foot = el('div', 'vil-row vil-scr-foot');
+    if (_inSmelt()) {   // la Fonte n'est pas un bâtiment : ni déplacement ni date
+      foot.appendChild(btn(tr('fg_village'), 'vil-btn', () => _closeScreen()));
+      scr.appendChild(foot); scr.scrollTop = keepScroll; return;
+    }
     foot.appendChild(btn(tr('scr_move'), 'vil-btn', () => { _closeScreen(false); _startMove(b); }));
     scr.appendChild(foot);
     let d = b.builtAt;
@@ -2154,11 +2204,10 @@ const DigVillage = (() => {
     if (!_confirm || _confirm.modal) {
       const go = btn(tr('scr_upgrade', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide vil-up-go', () => {
         _msg = null;
-        const instant = !(nx.durationSec > 0), forge = b.kind === 'forge';   // #180 : fenêtre pour la Forge seulement
-        _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, at: forge ? 'up' : null,
+        const instant = !(nx.durationSec > 0);
+        _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true,
           ok: () => tr(instant ? 'ok_upgrade_now' : 'ok_upgrade') };
-        if (forge) _confirm = { modal: true, test: !!nx.free, title: tr('up_ttl', { n: nx.level }), gain: _upGain(nx.effects && nx.effects.tier), recipe: nx.recipe, times: [tr('scr_duration', { t: instant ? tr('scr_instant') : _dur(nx.durationSec) })], run: () => _send() };
-        else _confirm = { text: nx.free ? `${tr('scr_upgrade', { n: nx.level })} — ${tr('li_free', { cost: _costText(nx.recipe) })}` : tr('confirm_upgrade', { n: nx.level, cost: _costText(nx.recipe) }), run: () => _send() };
+        _confirm = { text: nx.free ? `${tr('scr_upgrade', { n: nx.level })} — ${tr('li_free', { cost: _costText(nx.recipe) })}` : tr('confirm_upgrade', { n: nx.level, cost: _costText(nx.recipe) }), run: () => _send() };
         render();
       });
       go.disabled = !ok || !!nx.slotsFull || _busy;

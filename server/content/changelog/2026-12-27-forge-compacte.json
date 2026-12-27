@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-forge-compacte",
+  "ticket": 202,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⚒️",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/forge-1-256.webp",
+  "titles": {
+    "fr": "Une Forge plus claire, et la Fonte sur son propre écran",
+    "en": "A clearer Forge, and Smelting on its own screen",
+    "nl": "Een duidelijkere Smederij, en Smelten op een eigen scherm",
+    "es": "Una Forja más clara y la Fundición en su propia pantalla"
+  },
+  "summaries": {
+    "fr": "Choisis un matériau parmi les tuiles : une seule fiche te montre ton bonus, le suivant et ce qui te manque. « Améliorer la Forge » est maintenant tout en haut, et la Fonte a son écran à elle. Les coûts, les durées et tes niveaux ne changent pas.",
+    "en": "Pick a material from the tiles: a single card shows your bonus, the next one and what you still need. “Upgrade the Forge” is now right at the top, and Smelting has its own screen. Costs, durations and your levels stay the same.",
+    "nl": "Kies een materiaal uit de tegels: één kaart toont je bonus, de volgende en wat je nog nodig hebt. “Smederij verbeteren” staat nu helemaal bovenaan en Smelten heeft een eigen scherm. Kosten, duur en je niveaus blijven gelijk.",
+    "es": "Elige un material entre las fichas: una sola tarjeta te muestra tu bonus, el siguiente y lo que te falta. «Mejorar la Forja» está ahora arriba del todo y la Fundición tiene su propia pantalla. Los costes, las duraciones y tus niveles no cambian."
+  }
+}

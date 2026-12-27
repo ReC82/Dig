@@ -18,7 +18,6 @@ const BASE = process.env.DIG_E2E_BASE || 'http://127.0.0.1:3101';
 if (/:3000\b|lodygames|lodylands/.test(BASE)) throw new Error('Parcours réservé à un serveur de test.');
 const DBF = process.env.DIG_E2E_DB;
 if (!DBF || /\/home\/ubuntu\/Dig\//.test(DBF)) throw new Error('DIG_E2E_DB : base de TEST obligatoire');
-const exe = fs.readdirSync(process.env.HOME + '/.cache/ms-playwright').filter(d => d.startsWith('chromium-')).sort().pop();
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
 const results = [];
 const check = (tag, name, cond, extra = '') => { results.push(`${cond ? 'OK  ' : 'FAIL'} [${tag}] ${name}${extra ? ' — ' + extra : ''}`); };
@@ -34,7 +33,8 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
   // Point de départ : niveaux de la maison inactifs (écran « bientôt »), même si la décision du 21/12 les a ouverts.
   await admin('PUT', '/api/admin/village/levels/maison', { mode: 'off' });
   const db = new Database(DBF);
-  const browser = await chromium.launch({ executablePath: `${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux64/chrome` });
+  const PW = `${process.env.HOME}/.cache/ms-playwright`, EXE = fs.readdirSync(PW).sort().reverse().flatMap(d => [`${PW}/${d}/chrome-linux64/chrome`, `${PW}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`]).find(f => fs.existsSync(f));
+  const browser = await chromium.launch({ executablePath: EXE });
   for (const [w, h, tag] of [[1280, 900, 'pc'], [390, 844, 'mob']]) {
     const mobile = tag !== 'pc';
     const user = `vil136${tag}${Date.now() % 100000}`;
@@ -136,20 +136,19 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
     const f = await page.evaluate(() => {
       const s = document.querySelector('.vil-bscreen');
       const img = s.querySelector('.vil-hero-img');
-      return { img: !!img && img.naturalWidth > 0 && /forge-1-768\.webp/.test(img.src), branches: [...s.querySelectorAll('.vil-branch')].map(e => e.querySelector('.vil-branch-name').textContent),
-        tabs: [...s.querySelectorAll('.vil-tab')].map(e => e.textContent), go: [...s.querySelectorAll('.vil-branch button')].map(b => ({ t: b.textContent, d: b.disabled })) };
+      return { img: !!img && img.naturalWidth > 0 && /forge-1-768\.webp/.test(img.src), branches: [...s.querySelectorAll('.vil-fg-tile')].map(e => e.getAttribute('aria-label')),
+        go: [...s.querySelectorAll('.vil-fg-go')].map(b => ({ t: b.textContent, d: b.disabled })) };
     });
     check(tag, 'forge : image générée affichée', f.img);
     check(tag, 'forge : branches Pierre et Charbon, niveau 0/5', f.branches.length === 2 && f.branches.every(t => /0 \/ 5/.test(t)), f.branches.join(' | '));
-    check(tag, 'forge : onglet Fonte annoncé (sans fonction)', f.tabs.length === 2 && /bientôt/.test(f.tabs[1]), f.tabs.join(' | '));
-    check(tag, 'forge : bouton Forger niveau 1 actif', f.go.length === 2 && f.go.every(b => /Forger le niveau 1/.test(b.t) && !b.d), JSON.stringify(f.go));
+    check(tag, 'forge : bouton Forger niveau 1 actif', f.go.length === 1 && f.go.every(b => /Forger le niveau 1/.test(b.t) && !b.d), JSON.stringify(f.go));
     await page.screenshot({ path: `${SHOTS}/village136-${tag}-forge.png`, fullPage: false });
-    await page.locator('.vil-branch button').first().click();
-    await page.waitForSelector('.vil-confirm');
-    await page.locator('.vil-confirm .vil-btn-primary').click();
+    await page.locator('.vil-fg-go').click();
+    await page.waitForSelector('.vil-modal'); await pause(450);
+    await page.locator('.vil-modal-yes').click();
     await page.waitForSelector('.vil-branch.is-working', { timeout: 8000 });
     await pause(1300);
-    const wk = await page.evaluate(() => ({ txt: document.querySelector('.vil-branch.is-working .vil-works-txt').textContent, others: [...document.querySelectorAll('.vil-branch button')].map(b => b.disabled) }));
+    const wk = await page.evaluate(() => { const txt = document.querySelector('.vil-branch.is-working .vil-works-txt').textContent; document.querySelector('.vil-fg-tile:not(.is-working)').click(); return { txt, others: [...document.querySelectorAll('.vil-fg-go')].map(b => b.disabled) }; });
     check(tag, 'forge : travaux en cours avec compte à rebours', /Forge en cours : niveau 1 dans 3 h 59|niveau 1 dans 4 h/.test(wk.txt), wk.txt);
     check(tag, 'forge : autre branche bloquée pendant le travail', wk.others.length === 1 && wk.others[0] === true, JSON.stringify(wk.others));
     await page.screenshot({ path: `${SHOTS}/village136-${tag}-forge-travaux.png`, fullPage: false });
