@@ -72,7 +72,7 @@ const SIZES = [[320, 640], [390, 844], [1280, 900]];
       }
     }
     // ── Écrans : aucune étiquette, aucun défilement horizontal imposé (reste connu : tickets #208, #212) ──
-    const KNOWN = ['shop-tabs', 'vil-cat-tabs'], known = new Set();
+    const KNOWN = ['vil-cat-tabs'], known = new Set();
     const scan = async (name, note = false) => {
       const r = await page.evaluate(() => {
         const vis = [...document.querySelectorAll('.view:not(.hidden), [role="dialog"]')].filter(e => e.getClientRects().length), side = [];

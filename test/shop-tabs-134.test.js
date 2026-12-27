@@ -89,11 +89,11 @@ test('vue de l\'en-tête ouverte : aucun onglet du bas surligné (onglet d\'orig
   assert.match(body('_toggleHeaderView'), /document\.querySelector\('\.nav-btn\.active'\)/);
 });
 
-test('textes des onglets en fr, en, nl, es ; barre défilable sur téléphone', () => {
+test('textes des onglets en fr, en, nl, es ; barre sans défilement latéral', () => {
   // Bloc shop de chaque langue (alignement propre à ce bloc)
   for (const k of ['tabs_aria', 'tab_pickaxe']) assert.strictEqual((i18n.match(new RegExp(`\\n {8}${k}: {2,}'[^']+',\\n`, 'g')) || []).length, 4, k);
   for (const v of ['Rayons de la boutique', 'Shop sections', 'Winkelafdelingen', 'Secciones de la tienda']) assert.ok(i18n.includes(`'${v}'`), v);
-  assert.match(css, /\.shop-tabs \{[\s\S]*?overflow-x: auto;/);
+  assert.doesNotMatch(css.match(/\n\.shop-tabs \{[^}]*\}/)[0], /overflow-x|nowrap/, 'aucun défilement latéral (#208)');
   assert.match(css, /\.shop-tab \{[\s\S]*?min-height: 44px;/);
 });
 

@@ -7827,13 +7827,6 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
-  "pickaxe.btn_coins": {
-   "text": "Ricarica — {cost} 🪙",
-   "src": "f6adbd09f9f5",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-11-05T01:31:31.078Z"
-  },
   "pickaxe.btn_gems": {
    "text": "Migliora — {price} 💎",
    "src": "489bd582370f",
@@ -8002,20 +7995,6 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
-  "pickaxe.not_enough_coins": {
-   "text": "{cost} 🪙 (non bastano)",
-   "src": "f3820a202528",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-11-05T01:31:31.078Z"
-  },
-  "pickaxe.not_enough_gems": {
-   "text": "{price} 💎 (non bastano)",
-   "src": "743211fa6e64",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-11-05T01:31:31.078Z"
-  },
   "pickaxe.refill_aria": {
    "text": "Ricarica il piccone",
    "src": "335bb9d6db6b",
@@ -8023,30 +8002,37 @@
    "by": "gpt-6-luna",
    "at": "2026-12-26T22:12:07.538Z"
   },
-  "pickaxe.refill_desc": {
-   "text": "+{add} colpi per {cost} monete",
-   "src": "6bb496b0649a",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-11-05T01:31:31.078Z"
+  "pickaxe.refill_confirm_add": {
+   "text": "Colpi aggiunti",
+   "src": "3185c33cab94",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
   },
-  "pickaxe.refill_fill_desc": {
-   "text": "+{add} colpi per {cost} monete: riserva piena ({cap})",
-   "src": "0565ec65a8f2",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #109, relu)",
-   "at": "2026-12-06T09:51:14.911Z"
+  "pickaxe.refill_confirm_left": {
+   "text": "Monete rimanenti",
+   "src": "20b9ae0d58a4",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.refill_confirm_note": {
+   "text": "Paghi solo i colpi che entrano davvero nella riserva.",
+   "src": "6dc84ac95018",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.refill_confirm_title": {
+   "text": "Ricaricare il piccone",
+   "src": "335bb9d6db6b",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
   },
   "pickaxe.refill_fill_name": {
    "text": "Completa la riserva",
    "src": "b0799742f504",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #109, relu)",
-   "at": "2026-12-06T09:51:14.911Z"
-  },
-  "pickaxe.refill_fill_same": {
-   "text": "Uguale per {packs}: la riserva è quasi piena.",
-   "src": "45c57e896c10",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #109, relu)",
    "at": "2026-12-06T09:51:14.911Z"
@@ -8093,12 +8079,47 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
+  "pickaxe.shop_add": {
+   "text": "+{add} colpi",
+   "src": "1f506fe21903",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_auto": {
+   "text": "La riserva si ricarica da sola, anche offline.",
+   "src": "f5cbbbdb3f30",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_cost": {
+   "text": "{cost} 🪙",
+   "src": "cb7ee55974e2",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_count": {
+   "text": "{n} / {cap} colpi",
+   "src": "4e07acaea8bc",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
   "pickaxe.shop_full_time": {
    "text": "Ricarica: +1 colpo ogni {sec} s, anche offline. Riserva vuota → piena ({cap} colpi): {time}.",
    "src": "86d3a3036e53",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-12-05T22:46:30.831Z"
+  },
+  "pickaxe.shop_how": {
+   "text": "Come funziona?",
+   "src": "b81036009db2",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
   },
   "pickaxe.shop_intro": {
    "text": "Ogni colpo a piena potenza consuma 1 carica. La riserva si ricarica da sola, anche offline. A riserva vuota continui a scavare, con 1 danno per colpo. L’Auto-Dig non è interessato.",
@@ -8107,19 +8128,68 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
-  "pickaxe.shop_permanent": {
-   "text": "Miglioramenti permanenti (gemme)",
-   "src": "94c6ce6d8f4c",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-11-05T01:31:31.078Z"
+  "pickaxe.shop_line_blunt": {
+   "text": "Piccone smussato: 1 danno per colpo · potenza normale tra {time}",
+   "src": "873198068c51",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
   },
-  "pickaxe.shop_refills": {
-   "text": "Ricariche immediate (monete)",
-   "src": "75e4d1eac759",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-11-05T01:31:31.078Z"
+  "pickaxe.shop_line_full_in": {
+   "text": "Piena tra {time}",
+   "src": "d4794763f77d",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_line_over": {
+   "text": "Oltre il massimo ({cap}): ricarica in pausa",
+   "src": "91859d7546b1",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_missing_coins": {
+   "text": "Ti mancano {n} 🪙",
+   "src": "c310596811a5",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_missing_gems": {
+   "text": "Ti mancano {n} 💎",
+   "src": "5aacc3955aaf",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_nothing": {
+   "text": "Niente da ricaricare per il momento.",
+   "src": "3ddcc9b2dafd",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_now": {
+   "text": "Ricarica ora",
+   "src": "0698bc41ff3d",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_permanent_short": {
+   "text": "Miglioramenti permanenti",
+   "src": "3a2e5ab5d8ef",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
+  },
+  "pickaxe.shop_rate": {
+   "text": "+1 colpo / {sec} s",
+   "src": "4f29b2399042",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
   },
   "pickaxe.shop_section": {
    "text": "⛏ Piccone e manutenzione",
@@ -8128,40 +8198,12 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
-  "pickaxe.shop_status": {
-   "text": "Riserva: {n} / {cap} colpi · piena tra {time}",
-   "src": "95c8bdd05199",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-11-05T01:31:31.078Z"
-  },
-  "pickaxe.shop_status_blunt": {
-   "text": "Piccone spuntato: riserva {n} / {need} colpi · piena potenza tra {time}. Una ricarica con le monete lo riaffila subito.",
-   "src": "9186a22e47a0",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #145, relu)",
-   "at": "2026-12-17T16:18:06.936Z"
-  },
-  "pickaxe.shop_status_full": {
-   "text": "Riserva piena: {cap} colpi",
-   "src": "23903f33524f",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-11-05T01:31:31.078Z"
-  },
-  "pickaxe.shop_status_over": {
-   "text": "Riserva: {n} colpi, sopra il massimo di {cap}. Questi colpi restano tuoi; la ricarica riprende sotto {cap}.",
-   "src": "c16675a93bfa",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-12-05T22:46:30.831Z"
-  },
-  "pickaxe.speed_desc": {
-   "text": "1 colpo / {now} s → 1 colpo / {next} s",
-   "src": "d36f6399a777",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #71)",
-   "at": "2026-11-05T01:31:31.078Z"
+  "pickaxe.speed_desc_short": {
+   "text": "1 colpo / {now} s → {next} s",
+   "src": "0456978ca400",
+   "origin": "human",
+   "by": "Claude (session #208)",
+   "at": "2026-12-27T21:26:56.165Z"
   },
   "pickaxe.speed_name": {
    "text": "Velocità di ricarica",

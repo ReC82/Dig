@@ -7836,14 +7836,15 @@ function _openShopTab(id) {
   if (isViewActive('shop')) { renderShop(); const v = document.getElementById('view-shop'); if (v) v.scrollTop = 0; }
   else if (typeof _toggleHeaderView === 'function') _toggleHeaderView('shop');
   else switchView('shop');
+  if (id === 'pickaxe') _showPickaxeRefill();   // #208
 }
 
 /** Solde utile au rayon affiché (pièces, gemmes ou les deux) ; rien pour les rayons payés en euros. */
 function _shopBalanceHtml(cur) {
-  const coins = `<span class="shop-bal">${UiIcons.html('pieces', '🪙')} <b>${NumFmt.coinsExact(GameState.coinsCents)}</b> ${escapeHtml(t('stats.coins'))}</span>`;
-  const gems = `<span class="shop-bal">${UiIcons.html('gemmes', '💎')} <b>${_fmtN(GameState.gems)}</b> ${escapeHtml(t('stats.gems'))}${DigHelp.tipHtml('gems')}</span>`;
+  const coins = `<span class="shop-bal">${UiIcons.html('pieces', '🪙')} <b>${NumFmt.coinsExact(GameState.coinsCents)}</b> <span class="shop-bal-l">${escapeHtml(t('stats.coins'))}</span></span>`;
+  const gems = `<span class="shop-bal">${UiIcons.html('gemmes', '💎')} <b>${_fmtN(GameState.gems)}</b> <span class="shop-bal-l">${escapeHtml(t('stats.gems'))}</span>${DigHelp.tipHtml('gems')}</span>`;
   const inner = cur === 'coins' ? coins : cur === 'gems' ? gems : cur === 'both' ? coins + gems : '';
-  return inner ? `<div class="shop-balance" role="group" aria-label="${escapeHtml(t('shop.balance_label'))}">${inner}</div>` : '';
+  return inner ? `<div class="shop-balance${cur === 'both' ? ' is-both' : ''}" role="group" aria-label="${escapeHtml(t('shop.balance_label'))}">${inner}</div>` : '';
 }
 
 /** Contenu statique d'un rayon (les rayons asynchrones sont remplis par leur module). */
@@ -7868,6 +7869,12 @@ function _resolveShopTab() {
   return first ? first.id : 'gems';
 }
 
+/** Onglet de rayon : pictogramme et texte séparés (téléphone : pictogrammes seuls, nom du rayon choisi dans le titre, #208). */
+function _shopTabParts(html) {
+  const img = /^(<img[^>]*>)\s*/.exec(html);
+  return img ? [img[1], html.slice(img[0].length)] : UiIcons.splitLead(html);
+}
+
 function renderShop() {
   const container = document.getElementById('view-shop');
   if (!container) return;
@@ -7876,12 +7883,13 @@ function renderShop() {
   const tabs = SHOP_TABS.map(d => {
     const st = _shopTabState(d);
     const on = d.id === active;
-    return `<button type="button" role="tab" class="shop-tab${on ? ' is-active' : ''}" id="shop-tab-${d.id}" data-shop-tab="${d.id}"
-      aria-selected="${on}" aria-controls="shop-panel-${d.id}" tabindex="${on ? 0 : -1}"${st === true || on ? '' : ' hidden'}>${d.label()}</button>`;
+    const [ico, txt] = _shopTabParts(d.label());
+    return `<button type="button" role="tab" title="${txt}" class="shop-tab${on ? ' is-active' : ''}" id="shop-tab-${d.id}" data-shop-tab="${d.id}"
+      aria-selected="${on}" aria-controls="shop-panel-${d.id}" tabindex="${on ? 0 : -1}"${st === true || on ? '' : ' hidden'}><span class="shop-tab-i" aria-hidden="true">${ico}</span> <span class="shop-tab-l">${txt}</span></button>`;
   }).join('');
 
   container.innerHTML = `
-    <div class="view-title-bar">${UiIcons.lead('boutique', t('ui.view_shop'))}</div>
+    <div class="view-title-bar">${UiIcons.lead('boutique', t('ui.view_shop'))}${def ? `<span class="shop-title-cur" aria-hidden="true"> · <b>${_shopTabParts(def.label())[1]}</b></span>` : ''}</div>
     <div class="shop-tabs" role="tablist" id="shop-tabs" aria-label="${escapeHtml(t('shop.tabs_aria'))}">${tabs}</div>
     ${_shopBalanceHtml(def ? def.cur : null)}
     <section class="shop-panel" role="tabpanel" id="shop-panel-${active}" data-shop-panel="${active}" aria-labelledby="shop-tab-${active}">
@@ -7905,9 +7913,6 @@ function renderShop() {
     e.preventDefault();
     _selectShopTab(vis[j].dataset.shopTab, true);
   });
-  // Téléphone : l'onglet choisi reste visible dans la barre défilante
-  const on = bar.querySelector('.shop-tab.is-active');
-  if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2);
 
   _renderShopPanel(container, active);
   // Rayons asynchrones : onglet révélé dès que le serveur ouvre le rayon ; rayon refusé → premier rayon disponible
@@ -7951,8 +7956,7 @@ function _renderShopPanel(container, id) {
   }
   // Pioche et entretien (#71) : remplace les skins de pioche (aucun skin vendu ni possédé)
   if (id === 'pickaxe') {
-    container.querySelectorAll('[data-pick-tree]').forEach(b => b.addEventListener('click', () => _buyPickaxeTree(b.dataset.pickTree)));
-    container.querySelectorAll('[data-pick-refill]').forEach(b => b.addEventListener('click', () => _buyPickaxeRefill(Number(b.dataset.pickRefill), Number(b.dataset.pickCost))));
+    _bindPickaxeShop(container);
   }
   if (id === 'boosts') _fillShopGrid('shop-grid-boosts', Monetization.SHOP_ITEMS.filter(i => i.type === 'boost'));
   if (id === 'chests') renderShopChests();
@@ -8775,63 +8779,151 @@ document.getElementById('rune-hud')?.addEventListener('click', () => {
   _openShopTab('runes');
 });
 
-/** Section « Pioche et entretien » de la boutique (remplace les skins de pioche, #71). */
+// Rayon ⛏ Pioche (#71, compact depuis #208) : réserve, recharge immédiate en pièces, puis améliorations en gemmes.
+let _pickHelpOpen = false;   // « Comment ça marche ? » : reste ouvert quand le rayon est rendu de nouveau
+const _pickMissingCoins = cost => Math.ceil((cost * 100 - GameState.coinsCents) / 100);
+
+/** Textes du résumé de réserve (une ligne d'état, une ligne de recharge). */
+function _pickReserveView() {
+  const p = GameState.pickaxe;
+  const cap = PickaxeCharges.capacity();
+  const rate = t('pickaxe.shop_rate', { sec: _fmtS(PickaxeCharges.regenSeconds()) });
+  const line = p.depleted ? t('pickaxe.shop_line_blunt', { time: _fmtExact(Math.ceil(PickaxeCharges.msUntilResume() / 1000)) })
+    : p.charges >= cap + 1 ? t('pickaxe.shop_line_over', { cap: _fmtN(cap) })
+    : p.charges >= cap - 1 ? t('pickaxe.refill_full')
+    : `${t('pickaxe.shop_line_full_in', { time: _fmtWait(PickaxeCharges.msUntilFull()) })} · ${rate}`;
+  return { count: t('pickaxe.shop_count', { n: _fmtN(p.charges), cap: _fmtN(cap) }), line, blunt: p.depleted,
+    pct: Math.max(0, Math.min(100, p.charges / cap * 100)) };
+}
+
+/** Textes d'une recharge : quantité réellement ajoutée, coût total exact ou pièces manquantes. */
+function _pickOfferView(o) {
+  return { add: t('pickaxe.shop_add', { add: _fmtN(o.add) }), cost: t('pickaxe.shop_cost', { cost: _fmtN(o.cost) }),
+    miss: o.affordable ? '' : t('pickaxe.shop_missing_coins', { n: _fmtN(_pickMissingCoins(o.cost)) }) };
+}
+
+/** Structure affichée : tant qu'elle ne change pas, seuls les textes sont mis à jour (_tickPickaxeShop). */
+const _pickShopSig = offers => JSON.stringify([GameState.pickaxe.depleted, offers.map(o => [o.pct, o.fill, o.add > 0, o.affordable, o.same.length])]);
+
+function _pickHelpHtml(hasOffers) {
+  const cap = PickaxeCharges.capacity();
+  const price = PickaxeCharges.refillPricePerCharge().toLocaleString(I18n.getCurrent(), { maximumFractionDigits: 2 });
+  return `<p>${t('pickaxe.shop_intro')}</p>
+    <p>${t('pickaxe.shop_full_time', { sec: _fmtS(PickaxeCharges.regenSeconds()), cap: _fmtN(cap), time: _fmtExact(PickaxeCharges.fullRefillSeconds()) })}</p>
+    ${hasOffers ? `<p>${t('pickaxe.refill_price_help', { price, depth: _fmtN(Math.max(1, GameState.depth || 1)) })}</p>` : ''}`;
+}
+
 function _pickaxeShopHtml() {
   if (!PickaxeCharges.isActive()) return '';
   PickaxeCharges.sync();
   const p = GameState.pickaxe;
   const cap = PickaxeCharges.capacity();
-  const status = p.depleted ? t('pickaxe.shop_status_blunt', { n: _fmtN(p.charges), need: _fmtN(PickaxeCharges.resumeAt()), time: _fmtExact(Math.ceil(PickaxeCharges.msUntilResume() / 1000)) })
-    : p.charges >= cap + 1 ? t('pickaxe.shop_status_over', { n: _fmtN(p.charges), cap: _fmtN(cap) })
-    : p.charges >= cap - 1 ? t('pickaxe.shop_status_full', { cap: _fmtN(cap) })
-    : t('pickaxe.shop_status', { n: _fmtN(p.charges), cap: _fmtN(cap), time: _fmtWait(PickaxeCharges.msUntilFull()) });
+  // Recharges (#109) : une ligne par formule qui entre entière dans la réserve, et une seule ligne
+  // « Compléter la réserve » quand plusieurs formules reviennent au même (même quantité, même prix).
+  const offers = PickaxeCharges.refillOffers();
+  const r = _pickReserveView();
+  const refill = o => {
+    const v = _pickOfferView(o);
+    return `<li class="pick-row" data-pick-offer="${o.pct}">
+      <span class="pick-row-txt" id="pick-offer-${o.pct}"><b data-pick-add>${v.add}</b><span data-pick-price>${v.cost}</span>${v.miss ? `<span class="pick-row-miss" data-pick-miss>${v.miss}</span>` : ''}</span>
+      <button type="button" class="shop-btn pick-row-btn" data-pick-refill="${o.pct}" aria-describedby="pick-offer-${o.pct}" ${o.affordable ? '' : 'disabled'}>${o.fill ? t('pickaxe.refill_fill_name') : t('pickaxe.refill_name', { pct: o.pct })}</button>
+    </li>`;
+  };
+  // Réserve pleine : une seule ligne, aucune recharge proposée
+  const full = offers.length && !offers.some(o => o.add > 0);
   const tree = kind => {
     const o = PickaxeCharges.treeNext(kind);
     const max = (kind === 'cap' ? PickaxeCharges.config.capacityMult : PickaxeCharges.config.speedMult).length - 1;
     const lvl = Math.min(kind === 'cap' ? p.capLevel : p.speedLevel, max);
     const desc = !o ? (kind === 'cap' ? t('pickaxe.cap_value', { n: _fmtN(cap) }) : t('pickaxe.speed_value', { sec: _fmtS(PickaxeCharges.regenSeconds()) }))
       : kind === 'cap' ? t('pickaxe.cap_desc', { now: _fmtN(o.now), next: _fmtN(o.next) })
-      : t('pickaxe.speed_desc', { now: _fmtS(o.now), next: _fmtS(o.next) });
-    const label = !o ? t('pickaxe.maxed') : o.affordable ? t('pickaxe.btn_gems', { price: o.price }) : t('pickaxe.not_enough_gems', { price: o.price });
-    return `<div class="shop-card pick-card">
-      <div class="shop-item-icon" aria-hidden="true">${kind === 'cap' ? UiIcons.html('pioche_reserve', '🔋') : UiIcons.html('pioche_vitesse', '⏱')}</div>
-      <div class="shop-item-name">${t(`pickaxe.${kind}_name`)}</div>
-      <div class="shop-item-label">${t('pickaxe.level', { n: lvl, max })}</div>
-      <div class="shop-item-label">${desc}</div>
-      <button type="button" class="shop-btn" data-pick-tree="${kind}" ${o && o.affordable ? '' : 'disabled'}>${label}</button>
-    </div>`;
+      : t('pickaxe.speed_desc_short', { now: _fmtS(o.now), next: _fmtS(o.next) });
+    const miss = o && !o.affordable ? `<span class="pick-row-miss">${t('pickaxe.shop_missing_gems', { n: _fmtN(o.price - GameState.gems) })}</span>` : '';
+    return `<li class="pick-row">
+      <span class="pick-row-ico" aria-hidden="true">${kind === 'cap' ? UiIcons.html('pioche_reserve', '🔋') : UiIcons.html('pioche_vitesse', '⏱')}</span>
+      <span class="pick-row-txt"><b>${t(`pickaxe.${kind}_name`)}</b><span class="pick-row-lvl">${t('pickaxe.level', { n: lvl, max })}</span><span>${desc}</span>${miss}</span>
+      ${o ? `<button type="button" class="shop-btn pick-row-btn is-gems" data-pick-tree="${kind}" aria-label="${escapeHtml(`${t(`pickaxe.${kind}_name`)} : ${t('pickaxe.btn_gems', { price: o.price })}`)}" ${o.affordable ? '' : 'disabled'}>${o.price} 💎</button>`
+        : `<span class="pick-row-max">${t('pickaxe.maxed')}</span>`}
+    </li>`;
   };
-  // Recharges (#109) : une carte par formule qui entre entière dans la réserve, et une seule carte
-  // « Compléter la réserve » quand plusieurs formules reviennent au même (même quantité, même prix).
-  const offers = PickaxeCharges.refillOffers();
-  const refill = o => {
-    const label = !o.add ? t('pickaxe.refill_full') : o.affordable ? t('pickaxe.btn_coins', { cost: _fmtN(o.cost) }) : t('pickaxe.not_enough_coins', { cost: _fmtN(o.cost) });
-    const name = o.fill ? t('pickaxe.refill_fill_name') : t('pickaxe.refill_name', { pct: o.pct });
-    const desc = !o.add ? t('pickaxe.shop_status_full', { cap: _fmtN(cap) })
-      : o.fill ? t('pickaxe.refill_fill_desc', { add: _fmtN(o.add), cost: _fmtN(o.cost), cap: _fmtN(cap) })
-      : t('pickaxe.refill_desc', { add: _fmtN(o.add), cost: _fmtN(o.cost) });
-    const same = o.add && o.same.length > 1
-      ? `<div class="shop-item-label pick-refill-same">${t('pickaxe.refill_fill_same', { packs: o.same.map(x => `+${x} %`).join(' · ') })}</div>` : '';
-    return `<div class="shop-card pick-card">
-      <div class="shop-item-icon" aria-hidden="true">${UiIcons.html('pioche_recharge', '⚡')}</div>
-      <div class="shop-item-name">${name}</div>
-      <div class="shop-item-label">${desc}</div>${same}
-      <button type="button" class="shop-btn" data-pick-refill="${o.pct}" data-pick-cost="${o.cost}" ${o.affordable ? '' : 'disabled'}>${label}</button>
-    </div>`;
-  };
-  const ppc = PickaxeCharges.refillPricePerCharge();
-  const priceHelp = offers.length ? `<p class="pick-shop-help">${t('pickaxe.refill_price_help', {
-    price: ppc.toLocaleString(I18n.getCurrent(), { maximumFractionDigits: 2 }), depth: _fmtN(Math.max(1, GameState.depth || 1)) })}</p>` : '';
   // Rayon ⛏ Pioche (#134) : le nom de l'onglet sert de titre (pas de second intitulé)
-  return `<div class="pick-shop-intro" id="shop-pickaxe">
-      <p class="pick-shop-status${p.depleted ? ' is-blunt' : ''}">${status}</p>
-      <p class="pick-shop-help">${t('pickaxe.shop_full_time', { sec: _fmtS(PickaxeCharges.regenSeconds()), cap: _fmtN(cap), time: _fmtExact(PickaxeCharges.fullRefillSeconds()) })}</p>
-      <p class="pick-shop-help">${t('pickaxe.shop_intro')}</p>
-    </div>
-    <p class="pick-shop-sub">${t('pickaxe.shop_permanent')}</p>
-    <div class="shop-grid shop-grid-2">${tree('cap')}${tree('speed')}</div>
-    ${offers.length ? `<p class="pick-shop-sub">${t('pickaxe.shop_refills')}</p>${priceHelp}
-    <div class="shop-grid${offers.length < 3 ? ' shop-grid-2' : ''}">${offers.map(refill).join('')}</div>` : ''}`;
+  return `<div id="shop-pickaxe" data-pick-sig="${escapeHtml(_pickShopSig(offers))}">
+    <section class="pick-box pick-reserve${r.blunt ? ' is-blunt' : ''}">
+      <div class="pick-reserve-head">
+        <b data-pick-count>${r.count}</b>
+        <button type="button" class="pick-help-btn" data-pick-help aria-expanded="${_pickHelpOpen}" aria-controls="pick-help" aria-label="${escapeHtml(t('pickaxe.shop_how'))}" title="${escapeHtml(t('pickaxe.shop_how'))}"><span aria-hidden="true">?</span></button>
+      </div>
+      <div class="pick-reserve-bar" aria-hidden="true"><i data-pick-fill style="width:${r.pct.toFixed(2)}%"></i></div>
+      <p class="pick-reserve-line" data-pick-line>${r.line}</p>
+      <p class="pick-reserve-note">${t('pickaxe.shop_auto')}</p>
+      <div class="pick-help" id="pick-help"${_pickHelpOpen ? '' : ' hidden'}>${_pickHelpHtml(offers.length > 0)}</div>
+    </section>
+    ${offers.length ? `<section class="pick-box pick-now" id="pick-now" aria-labelledby="pick-now-t">
+      <h3 class="pick-box-t" id="pick-now-t"><span class="pick-row-ico" aria-hidden="true">${UiIcons.html('pioche_recharge', '⚡')}</span>${t('pickaxe.shop_now')}</h3>
+      ${full ? `<div class="pick-row"><span class="pick-row-txt"><span>${t('pickaxe.shop_nothing')}</span></span><button type="button" class="shop-btn pick-row-btn" disabled>${t('pickaxe.refill_full')}</button></div>`
+        : `<ul class="pick-rows">${offers.map(refill).join('')}</ul>`}
+    </section>` : ''}
+    <section class="pick-box" aria-labelledby="pick-perm-t">
+      <h3 class="pick-box-t" id="pick-perm-t">${t('pickaxe.shop_permanent_short')}</h3>
+      <ul class="pick-rows">${tree('cap')}${tree('speed')}</ul>
+    </section>
+  </div>`;
+}
+
+/** Actions du rayon Pioche (après chaque rendu). */
+function _bindPickaxeShop(container) {
+  container.querySelectorAll('[data-pick-tree]').forEach(b => b.addEventListener('click', () => _buyPickaxeTree(b.dataset.pickTree)));
+  container.querySelectorAll('[data-pick-refill]').forEach(b => b.addEventListener('click', () => _buyPickaxeRefill(Number(b.dataset.pickRefill))));
+  container.querySelector('[data-pick-help]')?.addEventListener('click', e => {
+    _pickHelpOpen = !_pickHelpOpen;
+    e.currentTarget.setAttribute('aria-expanded', String(_pickHelpOpen));
+    document.getElementById('pick-help').hidden = !_pickHelpOpen;
+  });
+}
+
+/**
+ * Chaque seconde, rayon affiché : la recharge naturelle avance, donc réserve, quantité et coût aussi. Seuls les textes
+ * changent (un toucher en cours n'est jamais perdu) ; nouveau rendu quand une offre apparaît, disparaît ou devient abordable.
+ */
+function _tickPickaxeShop() {
+  const root = document.getElementById('shop-pickaxe');
+  if (!root || !isViewActive('shop') || !PickaxeCharges.isActive()) return;
+  if (!document.getElementById('shop-confirm-modal').hidden) return;   // devis en cours de confirmation : recalculé à la validation
+  PickaxeCharges.sync();
+  const offers = PickaxeCharges.refillOffers();
+  if (root.dataset.pickSig !== _pickShopSig(offers)) {
+    const f = document.activeElement?.dataset || {};
+    const sel = f.pickRefill ? `[data-pick-refill="${f.pickRefill}"]` : f.pickTree ? `[data-pick-tree="${f.pickTree}"]` : 'pickHelp' in f ? '[data-pick-help]' : null;
+    const view = document.getElementById('view-shop'), top = view.scrollTop;
+    renderShop();
+    view.scrollTop = top;
+    if (sel) view.querySelector(sel)?.focus({ preventScroll: true });
+    return;
+  }
+  const put = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
+  const r = _pickReserveView();
+  put(root.querySelector('[data-pick-count]'), r.count);
+  put(root.querySelector('[data-pick-line]'), r.line);
+  root.querySelector('[data-pick-fill]').style.width = `${r.pct.toFixed(2)}%`;
+  for (const o of offers) {
+    const row = root.querySelector(`[data-pick-offer="${o.pct}"]`);
+    if (!row) continue;
+    const v = _pickOfferView(o);
+    put(row.querySelector('[data-pick-add]'), v.add);
+    put(row.querySelector('[data-pick-price]'), v.cost);
+    put(row.querySelector('[data-pick-miss]'), v.miss);
+  }
+}
+
+/** Accès direct (flèches de recharge du minage) : la recharge immédiate est à l'écran, sans rien acheter. */
+function _showPickaxeRefill() {
+  const view = document.getElementById('view-shop'), box = document.getElementById('pick-now');
+  if (!view || !box) return;
+  view.scrollTop = 0;
+  const nav = document.getElementById('bottom-nav');
+  const limit = Math.min(view.getBoundingClientRect().bottom, nav ? nav.getBoundingClientRect().top : Infinity) - 8;
+  const over = box.getBoundingClientRect().bottom - limit;
+  if (over > 0) view.scrollTop = over;
 }
 
 async function _buyPickaxeTree(kind) {
@@ -8851,26 +8943,40 @@ async function _buyPickaxeTree(kind) {
   renderShop(); renderStats(); renderCharges();
 }
 
-let _pickRefillAt = 0;
-function _buyPickaxeRefill(pct, shownCost) {
-  // Garde-fou double achat (#71, 05/12) : un double toucher rapide n'achète qu'une recharge
-  const now = Date.now();
-  if (now - _pickRefillAt < 1000) return;
-  _pickRefillAt = now;
-  // Devis affiché = plafond du débit (#109) : si le prix a monté depuis l'affichage (profondeur gagnée
-  // par l'Auto-Dig), rien n'est débité et la boutique montre le nouveau devis.
-  const maxCost = Number.isFinite(shownCost) && shownCost > 0 ? shownCost : Infinity;
-  const quote = PickaxeCharges.refillOffer(pct, now);
-  if (quote.add > 0 && quote.cost > maxCost) {
-    showAchievement('⚡', t('pickaxe.refill_price_changed'), 'warning');
-    renderShop();
-    return;
-  }
-  const o = PickaxeCharges.buyRefill(pct, now, maxCost);
-  if (!o) { renderShop(); return; }
-  showAchievement('⚡', t('pickaxe.bought_refill', { add: _fmtN(o.add) }), 'success', { ev: 'pickaxe' });
-  Save.save();
-  renderShop(); renderStats(); renderCharges();
+let _pickRefillBusy = false;
+async function _buyPickaxeRefill(pct) {
+  // Garde-fou double achat (#71, 05/12) : une seule confirmation à la fois, un seul achat par confirmation
+  if (_pickRefillBusy) return;
+  _pickRefillBusy = true;
+  try {
+    let quote = PickaxeCharges.refillOffer(pct);
+    let bought = null, changed = false;
+    while (quote.affordable) {
+      const yes = await _shopConfirm({
+        title: t('pickaxe.refill_confirm_title'), item: { icon: '⚡', imageUrl: UiIcons.url('pioche_recharge') || '' },
+        itemTitle: quote.fill ? t('pickaxe.refill_fill_name') : t('pickaxe.refill_name', { pct }),
+        rows: [[t('pickaxe.refill_confirm_add'), t('pickaxe.shop_add', { add: _fmtN(quote.add) }), true],
+          [t('pickaxe.confirm_price'), `${_fmtN(quote.cost)} 🪙`],
+          [t('pickaxe.refill_confirm_left'), `${NumFmt.coinsExact(GameState.coinsCents - quote.cost * 100)} 🪙`]],
+        note: changed ? t('pickaxe.refill_price_changed') : t('pickaxe.refill_confirm_note'),
+        okLabel: t('pickaxe.btn_refill'), backLabel: t('pickaxe.confirm_back'),
+      });
+      if (!yes) break;
+      // Devis confirmé = plafond du débit (#109). Recalcul à la validation : la recharge naturelle a pu réduire quantité et
+      // prix (débit plus faible) ; prix plus élevé ou formule différente (autre appareil) → rien n'est débité, nouveau devis à confirmer.
+      const now = Date.now();
+      const next = PickaxeCharges.refillOffer(pct, now);
+      if (next.cost > quote.cost || next.fill !== quote.fill) { quote = next; changed = true; continue; }
+      bought = PickaxeCharges.buyRefill(pct, now, quote.cost);
+      break;
+    }
+    if (bought) {
+      showAchievement('⚡', t('pickaxe.bought_refill', { add: _fmtN(bought.add) }), 'success', { ev: 'pickaxe' });
+      Save.save();
+      renderStats(); renderCharges();
+    } else if (changed && !quote.affordable) showAchievement('⚡', t('pickaxe.refill_price_changed'), 'warning');
+  } finally { _pickRefillBusy = false; }
+  if (isViewActive('shop')) renderShop();
 }
 
 // ── Logique de jeu ────────────────────────────────────────────────────────────
@@ -9404,7 +9510,7 @@ function init() {
   setInterval(() => Save.save(),  15_000);
   setInterval(autoDigTick,         1_000);
   setInterval(_playHeartbeat, PLAY_HEARTBEAT_MS);
-  setInterval(() => { renderBoostBanner(); updateAdButtonState(); renderCharges(); }, 1_000);
+  setInterval(() => { renderBoostBanner(); updateAdButtonState(); renderCharges(); _tickPickaxeShop(); }, 1_000);
   setInterval(_pollSeason,      5 * 60_000); // vérifie la saison toutes les 5 min
   setInterval(_refreshSeasonView, SEASON_REFRESH_IDLE_MS); // onglet Saison affiché uniquement
 

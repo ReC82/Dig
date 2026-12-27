@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-rayon-pioche-compact",
+  "ticket": 208,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⛏",
+  "link": "shop",
+  "audience": "all",
+  "titles": {
+    "fr": "Rayon Pioche : ta recharge en un coup d'œil",
+    "en": "Pickaxe section: your recharge at a glance",
+    "nl": "Houweelafdeling: opladen in één oogopslag",
+    "es": "Sección Pico: tu recarga de un vistazo"
+  },
+  "summaries": {
+    "fr": "Dans la Boutique, la recharge immédiate de la pioche passe en premier, avec les coups ajoutés et le prix exact à confirmer avant de payer. Les améliorations permanentes tiennent en deux lignes claires. Prix et règles ne changent pas.",
+    "en": "In the Shop, the instant pickaxe recharge now comes first, with the strikes added and the exact price to confirm before you pay. Permanent upgrades fit in two clear rows. Prices and rules stay the same.",
+    "nl": "In de Winkel staat het direct opladen van je houweel nu vooraan, met de extra slagen en de exacte prijs die je bevestigt voor je betaalt. Permanente verbeteringen staan in twee duidelijke rijen. Prijzen en regels blijven gelijk.",
+    "es": "En la Tienda, la recarga inmediata del pico aparece ahora primero, con los golpes añadidos y el precio exacto que confirmas antes de pagar. Las mejoras permanentes ocupan dos filas claras. Los precios y las reglas no cambian."
+  }
+}
