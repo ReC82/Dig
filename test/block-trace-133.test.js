@@ -158,7 +158,7 @@ test('combinaison complète : dégâts de la trace = coup réel ; pièces de la 
   assert.strictEqual(m.coins.gainCents, ex.creditedCents - 15_400);
 });
 
-test('lignes sous le bloc : valeur réelle et gain vs base, identiques à la trace ; image et mois réels dans la fiche', () => {
+test('synthèse sous le bloc : totaux réels, identiques à la trace ; image et mois réels dans la fiche', () => {
   const c = client();
   const now = Date.now();
   richPlayer(c, now);
@@ -168,8 +168,10 @@ test('lignes sous le bloc : valeur réelle et gain vs base, identiques à la tra
   assert.match(html, new RegExp(`data-blk="dmg"[^]*<b class="blk-v">${c.H.num(m.damage.total).replace('.', '\\.')}</b>`));
   const credited = vm.runInContext(`NumFmt.coinsExact(${m.coins.example.creditedCents})`, c);
   assert.ok(html.includes(`>${credited}</b>`), 'pièces créditées affichées');
-  assert.ok(html.includes(`+${c.H.num(m.damage.gain)}`), 'gain de dégâts vs niveau de pioche');
-  assert.ok(html.includes('⚡') && html.includes('🎁') && html.includes('✨'), 'boosts actifs signalés');
+  // #195 : le gain n'est plus affiché à côté du total (infobulle et fiche) ; un repère unique signale un bonus actif
+  assert.ok(html.includes(`(+${c.H.num(m.damage.gain)})`), 'gain de dégâts dans l\'infobulle');
+  assert.doesNotMatch(html.replace(/title="[^"]*"/g, ''), /\+|⚡|🎁|✨/, 'ni gain ni accumulation d\'emojis à l\'écran');
+  assert.match(html, /^<div class="blk-lines" data-fx="1">/);
   const sheet = c.H.blockHtml(m);
   assert.ok(sheet.includes(`src="/api/collections/images/${'b'.repeat(64)}.png"`), 'image publiée du souvenir');
   assert.ok(sheet.includes('Étoile du sapin') && /décembre 2026/.test(sheet), 'nom exact et mois');
@@ -259,4 +261,79 @@ test('intégration : script chargé avant la fiche et main.js ; crédit de main.
   // Aucun appel réseau par coup : la fiche et les lignes ne font aucune requête
   const hud = read('public/js/hudSheets.js');
   assert.doesNotMatch(hud, /fetch\(|_apiFetch|XMLHttpRequest/);
+});
+
+// ── #174 : fiche compacte (deux onglets, catégories repliées) ────────────────────
+/** Joueur avec plusieurs dizaines de souvenirs sur trois mois, trois trophées, et des bonus conditionnels. */
+function hugePlayer(c, now) {
+  richPlayer(c, now);
+  const list = [], labels = {};
+  for (let i = 0; i < 60; i++) {
+    const month = ['2026-10', '2026-11', '2026-12'][i % 3];
+    const target = i % 5 === 0 ? { type: 'category', id: 'terre' } : { type: 'all' };
+    const src = { source: { eventId: `ev_${month.replace('-', '_')}`, itemId: `o${i}` } };
+    list.push(bonus('damage_flat', 0.03, target, src), bonus('coins_pct', 0.7, target, src));
+    labels[`ev_${month.replace('-', '_')}/o${i}`] = { icon: '🎁', names: { fr: `Objet ${i}` }, eventNames: { fr: 'Événement' }, month, image: null };
+  }
+  for (const w of ['2026-W47', '2026-W48', '2026-W49']) list.push(bonus('damage_flat', 0.01, { type: 'all' }, { source: { trophy: w } }), bonus('coins_pct', 1, { type: 'all' }, { source: { trophy: w } }));
+  c.GS.setEventBonuses(list, null);
+  c.GS.eventBonusLabels = labels;
+  c.Blocks.current = { type: pierre, hp: 40, maxHp: 55, reward: 154, depth: 30, seq: 3 };
+}
+
+test('#174 : deux onglets portant le total réel ; un seul panneau visible, celui demandé', () => {
+  const c = client();
+  hugePlayer(c, THU);
+  const m = c.H.blockModel(THU);
+  for (const [tab, other] of [['dmg', 'coins'], ['coins', 'dmg']]) {
+    const html = c.H.blockHtml(m, tab);
+    assert.match(html, new RegExp(`id="hud-tab-${tab}"[^>]*aria-selected="true" tabindex="0"`));
+    assert.match(html, new RegExp(`id="hud-tab-${other}"[^>]*aria-selected="false" tabindex="-1"`));
+    assert.match(html, new RegExp(`id="hud-tabp-${tab}"[^>]*data-sec="${tab}">`));
+    assert.match(html, new RegExp(`id="hud-tabp-${other}"[^>]*data-sec="${other}" hidden>`));
+    assert.ok(html.includes(`<b class="hud-dmg">${c.H.num(m.damage.total)}</b> <span`), 'total du coup dans l\'onglet');
+    const cr = vm.runInContext(`NumFmt.coinsExact(${m.coins.example.creditedCents})`, c);
+    assert.ok(html.includes(`<b class="hud-coins">${cr}</b> <span`), 'crédit final dans l\'onglet');
+  }
+});
+
+test('#174 : compte riche — tout est replié par défaut, rien n\'est perdu, les sous-totaux font le total', () => {
+  const c = client();
+  hugePlayer(c, THU);
+  const m = c.H.blockModel(THU);
+  const html = c.H.blockHtml(m, 'dmg');
+  assert.doesNotMatch(html, /<details[^>]* open/);
+  // Hors sections repliées : au plus une source isolée par catégorie
+  const visible = html.replace(/<details[^]*?<\/details>/g, '');
+  assert.ok((visible.match(/class="hud-item /g) || []).length <= 4, 'pas de longue liste ouverte');
+  // Chaque source (active ou non) reste présente une fois, avec son nom
+  const count = (html.match(/class="hud-item /g) || []).length;
+  assert.strictEqual(count, m.damage.steps.filter(s => s.key !== 'level').length + m.coins.pctSrc.length);
+  for (let i = 0; i < 60; i++) assert.strictEqual(html.split(`>Objet ${i}<`).length - 1, 2, `objet ${i} dans les deux onglets`);
+  // Sous-totaux = moteur
+  const on = m.damage.steps.filter(s => s.active);
+  const sub = key => c.GS.normAmount(on.filter(s => s.key === key).reduce((a, s) => a + s.value, 0));
+  assert.strictEqual(c.GS.normAmount(m.damage.base + sub('souvenir') + sub('trophy') + sub('pioneer') + sub('forge')), m.damage.full);
+  const summary = k => (html.match(new RegExp(`data-k="${k}"><summary>([^]*?)</summary>`)) || [])[1] || '';
+  assert.ok(summary('blk-d-souvenir').includes('(48)') && summary('blk-d-souvenir').includes(`+${c.H.num(sub('souvenir'))}<`), summary('blk-d-souvenir'));
+  assert.ok(summary('blk-d-trophy').includes('(3)'));
+  const pon = m.coins.pctSrc.filter(s => s.active);
+  assert.ok(summary('blk-c-souvenir').includes(`+${c.H.num(pon.filter(s => s.family === 'souvenir').reduce((a, s) => a + s.value, 0))} %`), summary('blk-c-souvenir'));
+  // Mois : du plus récent au plus ancien ; inactifs rangés avec leur raison
+  assert.ok(html.indexOf('décembre 2026 (') < html.indexOf('novembre 2026 (') && html.indexOf('novembre 2026 (') < html.indexOf('octobre 2026 ('));
+  assert.match(html, /data-k="blk-doff">[^]*?Pour un autre bloc \(12\)[^]*?Terre seulement/);
+});
+
+test('#174 : ouverture par la pastille touchée ; « pioche économe » détaille ses sources', () => {
+  const main = read('public/js/main.js');
+  assert.match(main, /HudSheets\.open\('block', btn, btn\.dataset\.blk\)/);
+  const c = client();
+  c.Blocks.current = { type: pierre, hp: 30, maxHp: 30, reward: 10, depth: 5, seq: 1 };
+  vm.runInContext(`PickaxeCharges.isActive = () => true; PickaxeCharges.isFull = () => true; PickaxeCharges.capacity = () => 100;
+    PickaxeCharges.regenSeconds = () => 10; PickaxeCharges.msUntilResume = () => 0; PickaxeCharges.msUntilFull = () => 0;`, c);
+  c.GS.pickaxe = { charges: 90, depleted: false };
+  c.GS.setEventBonuses([bonus('charge_save_pct', 2, { type: 'all' }, sv('etoile'))], null);
+  c.GS.eventBonusLabels = { 'noel_2026/etoile': { icon: '⭐', names: { fr: 'Étoile du sapin' }, month: '2026-12' } };
+  const html = c.H.blockHtml(c.H.blockModel(THU));
+  assert.match(html, /data-k="blk-save"><summary>[^]*?2 %[^]*?<\/summary>[^]*?Étoile du sapin/);
 });

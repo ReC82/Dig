@@ -7,7 +7,7 @@
 'use strict';
 
 let _pv = null;
-const PV_MODES = { off: '⛔ OFF — personne (routes fermées, 404)', private: '🔒 PRIVÉ — comptes « privés » seulement, bac à sable', pilot: '🧪 PILOTE — privés + pilotes, bac à sable', public: '✅ PUBLIC — tous les joueurs (GO du propriétaire)' };
+const PV_MODES = { off: '⛔ OFF — personne (routes fermées, 404)', private: '🔒 PRIVÉ — comptes « privés » seulement, bac à sable', pilot: '🧪 PILOTE — privés + pilotes, bac à sable', test: '🧪 TEST GRATUIT — tous les inscrits, bac à sable, aucun effet réel', public: '✅ BÊTA RÉELLE — tous les joueurs (GO du propriétaire)' };
 const pvList = v => String(v || '').split(/[,;\s]+/).filter(Boolean);
 const pvEl = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
 const pvBytes = n => (n == null ? '?' : n >= 1048576 ? `${(n / 1048576).toFixed(1)} Mo` : n >= 1024 ? `${(n / 1024).toFixed(1)} Ko` : `${n} o`);
@@ -43,7 +43,7 @@ function _pvCard(f) {
     + `Pilotes : ${s.pilotAccounts.map(a => `${a.username} (ID ${a.id})`).join(', ') || 'aucun'}.${s.updatedAt ? ` Modifié ${s.updatedAt} par ${s.updatedBy || '?'}${s.note ? ` — « ${s.note} »` : ''}.` : ''}`));
   const row = pvEl('div', { class: 'form-row', style: 'display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end' });
   const sel = pvEl('select', { 'data-f': 'mode' });
-  for (const m of _pv.modes) { const o = pvEl('option', { value: m }, PV_MODES[m] || m); if (m === s.mode) o.selected = true; sel.appendChild(o); }
+  for (const m of _pv.modes) { const o = pvEl('option', { value: m }, PV_MODES[m] || m); if (m === s.mode) o.selected = true; if (m === 'test' && !f.testReady && s.mode !== 'test') { o.disabled = true; o.textContent = '🧪 TEST GRATUIT — indisponible : isolation à livrer'; } sel.appendChild(o); }
   const lab = (t, input) => { const l = pvEl('label', {}, t); l.appendChild(document.createElement('br')); l.appendChild(input); return l; };
   const priv = pvEl('input', { type: 'text', 'data-f': 'private', style: 'min-width:12em', autocomplete: 'off', placeholder: 'lody' }); priv.value = s.privateAccounts.map(a => a.username).join(', ');
   const pil = pvEl('input', { type: 'text', 'data-f': 'pilots', style: 'min-width:12em', autocomplete: 'off' }); pil.value = s.pilotAccounts.map(a => a.username).join(', ');
@@ -55,7 +55,8 @@ function _pvCard(f) {
 
   // Bacs à sable
   card.appendChild(pvEl('h4', { style: 'margin:12px 0 4px' }, `Bacs à sable — ${f.totals.items} article(s), ${f.totals.units} unité(s), ${f.totals.events} ligne(s) de journal, ≈ ${pvBytes(f.totals.approxBytes)}`
-    + (f.sandboxOpen ? '' : ' · FERMÉS (ni privé ni pilote) : injection impossible')));
+    + (f.sandboxOpen ? '' : ' · FERMÉS (ni privé, ni pilote, ni test) : injection impossible')
+    + (f.sandboxesHidden ? ` · ${f.sandboxesHidden} autre(s) compte(s) non affiché(s)` : '')));
   const wrap = pvEl('div', { style: 'overflow-x:auto' });
   const table = pvEl('table');
   const thr = pvEl('tr');

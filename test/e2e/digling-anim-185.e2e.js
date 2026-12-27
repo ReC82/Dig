@@ -1,7 +1,7 @@
 /**
  * Parcours Chromium réel #185 — Digling animé (serveur de TEST seulement, base neuve, décisions appliquées).
- *   DB_FILE=<base> PORT=3185 ADMIN_SECRET=… node server/index.js
- *   DIG_E2E_BASE=http://127.0.0.1:3185 DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/digling-anim-185.e2e.js
+ *   DB_FILE=<base> PORT=3185 RATE_LIMIT=off DIG_HOLIDAY_GIFT=0 ADMIN_SECRET=… node server/index.js
+ *   DIG_E2E_BASE=http://127.0.0.1:3185 DIG_E2E_ADMIN=… DIG_E2E_DB=<base> DIG_E2E_SHOTS=<dossier> NODE_PATH=<playwright-core> node test/e2e/digling-anim-185.e2e.js
  */
 const { chromium } = require('playwright-core');
 const fs = require('fs');
@@ -21,6 +21,7 @@ const check = (name, cond, extra = '') => { if (!cond) fails++; console.log(`${c
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
+  for (const key of ['inventory', 'village', 'creatures']) { const a = await fetch(`${BASE}/api/admin/previews/${key}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DIG_E2E_ADMIN}` }, body: JSON.stringify({ mode: 'public', go: 'GO', note: 'e2e #185' }) }); check(`${key} ouvert`, a.ok, String(a.status)); }
   const db = new Database(DBF); db.pragma('busy_timeout = 5000');
   const browser = await chromium.launch({ executablePath: exe });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
@@ -42,33 +43,41 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       VALUES (?, 'real', 1, ?, ?, ?, ?, ?, ?, 'f', 'rare', 'normal', '{"hp":100,"atk":8,"def":18,"shield":14,"speed":9}', '{"active":[],"passive":[]}', 100, 100, ?)`).run(cu, egg, ed, species, i, uid, uid, test ? 1 : 0);
     return cu;
   };
-  ins('taupyre', false, 1); ins('opalisse', true, 2);
   const open = async () => {
     await page.goto(BASE + '/');
     await page.waitForSelector('#block-name:not(:empty)');
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
-    await page.addStyleTag({ content: '#pvp-intro { display: none !important; }' });
-    await page.evaluate(async () => { switchView('collection'); await DigCreatures.load(); });
-    await pause(300);
-    const inv = page.locator('button', { hasText: '🎒' }).first(); if (await inv.count()) await inv.click().catch(() => null);
-    await page.locator('.mon-tab', { hasText: 'Diglings' }).click();
-    await page.waitForSelector('.crx', { timeout: 8000 });
-    await page.waitForFunction(() => [...document.querySelectorAll('.cr-portrait img')].every(i => i.complete));
-    await pause(500);
+    await page.addStyleTag({ content: '#pvp-intro, #discovery-modal, #whatsnew-recap { display: none !important; }' });
+    await page.locator('.nav-btn[data-view="collection"]').first().click();
+    await page.locator('#coll-tab-creatures').click();
+    await page.waitForSelector('#creatures-panel .dga-demo', { timeout: 8000 });
+    await page.waitForFunction(() => [...document.querySelectorAll('#creatures-panel .dga-demo img')].every(i => i.complete));
+    await pause(600);
   };
   const running = () => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.target.closest && a.effect.target.closest('.dga')).length);
+  // ① Inscrit SANS aucun Digling : la démonstration est là, repliée, et n'appelle jamais le serveur
   await open();
-  let st = await page.evaluate(() => ({ on: document.querySelectorAll('.cr-portrait .dga.is-on').length, img: document.querySelectorAll('.cr-portrait img').length, demo: document.querySelectorAll('.dga-demo').length }));
-  check('seul le Digling de recette est animé, l\'image fixe reste dans la page', st.on === 1 && st.img >= 2 && st.demo === 1, JSON.stringify(st));
+  let st = await page.evaluate(() => ({ open: document.querySelector('.dga-demo').open, tag: document.querySelector('.dga-demo .wc-test')?.textContent, mine: document.querySelectorAll('.cr-creature').length }));
+  check('sans Digling : démonstration TEST repliée', !st.open && st.tag === 'TEST' && st.mine === 0, JSON.stringify(st));
+  await page.screenshot({ path: `${SHOTS}/anim185-entree-390.png` });
+  const writes = []; page.on('request', q => { if (q.method() !== 'GET') writes.push(`${q.method()} ${q.url()}`); });
+  const gets = []; page.on('request', q => { if (/\/api\/creatures/.test(q.url())) gets.push(q.url()); });
+  await page.locator('.dga-demo > summary').click();
+  await page.waitForFunction(() => document.querySelectorAll('.dga-demo .dga.is-on').length === 4, null, { timeout: 8000 });
+  check('portrait, trajet, repos et marche animés', true);
+  const want = ['depart:marche:droite', 'explore:repos:droite', 'return:marche:gauche'];
+  const seen = new Set();
+  for (let i = 0; i < 40 && !want.every(w => seen.has(w)); i++) { seen.add(await page.evaluate(() => { const s = document.querySelector('.dga-demo .crx-scene'); return `${s.className.match(/is-(depart|explore|return)/)?.[1]}:${/walk/.test(s.querySelector('.dga-strip')?.style.backgroundImage) ? 'marche' : 'repos'}:${s.classList.contains('is-flip') ? 'droite' : 'gauche'}`; })); await pause(500); }
+  check('trajet : aller tête à droite, repos, retour tête à gauche', want.every(w => seen.has(w)), [...seen].join(' '));
+  check('démonstration : aucun appel aux Diglings ni écriture', gets.length === 0 && !writes.some(w => /creature|explore|village|monument/.test(w)), [...gets, ...writes].join(' | '));
+  check('rien de possédé', db.prepare('SELECT (SELECT COUNT(*) FROM creatures WHERE owner_id = ?) + (SELECT COUNT(*) FROM creature_eggs WHERE owner_id = ?) n').get(uid, uid).n === 0);
 
-  await page.evaluate(() => { document.querySelector('.dga-demo').open = true; });
-  await pause(600);
   // Pose figée à un instant choisi : captures reproductibles
   const freeze = (sel, t) => page.evaluate(([s, ms]) => document.querySelectorAll(s).forEach(e => e.getAnimations().forEach(a => { a.pause(); a.currentTime = ms; })), [sel, t]);
   for (const [w, h, tag] of [[320, 640, '320'], [390, 844, '390'], [1280, 900, 'pc']]) {
     await page.setViewportSize({ width: w, height: h });
     await freeze('.dga-tile:nth-child(2) .dga-strip', 2650); await freeze('.dga-tile:nth-child(3) .dga-strip', 50);
-    await page.evaluate(() => document.querySelector('.dga-demo').scrollIntoView({ block: 'center' })); await pause(200);
+    await page.evaluate(() => document.querySelector('.dga-demo').scrollIntoView({ block: 'start' })); await pause(200);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(`pas de débordement horizontal (${tag})`, over <= 0, String(over));
     await page.screenshot({ path: `${SHOTS}/anim185-demo-${tag}.png` });
@@ -78,10 +87,10 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 
   // Option statique, réduction des animations, hors écran
   await page.locator('.dga-toggle input').click(); await pause(200);
-  st = await page.evaluate(() => ({ on: document.querySelectorAll('.dga.is-on').length, vis: getComputedStyle(document.querySelector('.dga > img')).visibility }));
-  check('option statique : image fixe visible tout de suite', st.on === 0 && st.vis === 'visible', JSON.stringify(st));
+  st = await page.evaluate(() => ({ on: document.querySelectorAll('.dga.is-on').length, vis: getComputedStyle(document.querySelector('.dga > img')).visibility, still: document.querySelector('.dga-demo .crx-scene').classList.contains('is-still') }));
+  check('option statique : image fixe visible tout de suite, trajet arrêté', st.on === 0 && st.vis === 'visible' && st.still, JSON.stringify(st));
   await page.locator('.dga-toggle input').click(); await pause(500);
-  check('option réactivée', (await page.evaluate(() => document.querySelectorAll('.dga.is-on').length)) === 3);
+  check('option réactivée', (await page.evaluate(() => document.querySelectorAll('.dga.is-on').length)) === 4);
   await page.emulateMedia({ reducedMotion: 'reduce' }); await pause(300);
   check('prefers-reduced-motion : aucune planche', (await page.evaluate(() => document.querySelectorAll('.dga.is-on').length)) === 0);
   await page.emulateMedia({ reducedMotion: 'no-preference' }); await pause(500);
@@ -90,10 +99,13 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
   const off = await running();
   check('hors écran : animations en pause', vis > 0 && off === 0, `${vis} → ${off}`);
 
-  // Expédition : marche et sens (aller vers la droite, retour vers la gauche)
-  await open();
+  // ② Digling de recette + Digling ordinaire : seul le premier est animé ; vraie expédition, sens de #186
+  ins('taupyre', false, 1); ins('opalisse', true, 2);
+  await open(); await page.waitForSelector('.crx', { timeout: 8000 });
+  st = await page.evaluate(() => ({ on: document.querySelectorAll('.cr-portrait .dga.is-on').length, img: document.querySelectorAll('.cr-portrait img').length }));
+  check('les autres Diglings restent fixes', st.on === 1 && st.img >= 2, JSON.stringify(st));
   await page.locator('.crx.is-test .crx-go').first().click(); await page.waitForSelector('.crx-live .dga.is-on', { timeout: 8000 });
-  const scene = () => page.evaluate(() => { const d = document.querySelector('.crx-live .dga'); return { flip: d.classList.contains('is-flip'), walk: /walk/.test(d.querySelector('.dga-strip').style.backgroundImage), phase: document.querySelector('.crx-live').dataset.phase }; });
+  const scene = () => page.evaluate(() => { const d = document.querySelector('.crx-live .dga'); return { flip: document.querySelector('.crx-live .crx-scene').classList.contains('is-flip'), walk: /walk/.test(d.querySelector('.dga-strip').style.backgroundImage), phase: document.querySelector('.crx-live').dataset.phase }; });
   st = await scene();
   check('départ : marche, tête vers la droite', st.phase === 'depart' && st.walk && st.flip, JSON.stringify(st));
   await freeze('.crx-live .dga-strip', 50);

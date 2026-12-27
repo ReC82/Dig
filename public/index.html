@@ -23,6 +23,9 @@
   <link rel="stylesheet" href="css/previews.css">
   <link rel="stylesheet" href="css/monuments.css">
   <link rel="stylesheet" href="css/creatures.css">
+  <link rel="stylesheet" href="css/wild-cave.css">
+  <link rel="stylesheet" href="css/adventures.css">
+  <link rel="stylesheet" href="css/rage-test.css">
   <link rel="stylesheet" href="css/trades.css">
   <link rel="stylesheet" href="css/digCard.css">
   <link rel="stylesheet" href="css/discover.css">
@@ -66,21 +69,14 @@
       <!-- #41 : logo A « Lingot » choisi par le propriétaire (03/11/2026) ; ?logo=… reste un aperçu -->
       <h1 id="game-logo" class="logo-img"><img src="assets/logo/a-lingot.svg" alt="DIG!" width="102" height="40"></h1>
       <div class="header-btns">
-        <!-- #41 : Profil (personne pleine, pastille) ≠ Paramètres (engrenage ajouré, sans pastille).
-             #63 : deux vues distinctes — personne → Profil (#view-profile), engrenage → Paramètres (#view-settings). -->
+        <!-- #41/#63 : personne → Profil. #194 : seul bouton à droite ; les Paramètres (vue distincte) s'ouvrent depuis le
+             Profil (ligne « Paramètres » de l'Aperçu et de l'onglet Compte) et par les liens directs. -->
         <button id="btn-account" class="hdr-btn hdr-btn-profile" type="button"
           aria-label="Profil" title="Profil" aria-controls="view-profile"
           data-i18n-aria="account.header_aria" data-i18n-title="account.header_aria">
           <span class="hdr-ico-wrap" data-ui-icon="profil"><svg class="hdr-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle cx="12" cy="8.2" r="4.2"/>
             <path d="M3.8 20.5c.6-4.3 4-6.9 8.2-6.9s7.6 2.6 8.2 6.9c.1.6-.3 1-.9 1H4.7c-.6 0-1-.4-.9-1z"/>
-          </svg></span>
-        </button>
-        <button id="btn-settings" class="hdr-btn hdr-btn-settings" type="button"
-          aria-label="Paramètres" title="Paramètres" aria-controls="view-settings"
-          data-i18n-aria="settings.title" data-i18n-title="settings.title">
-          <span class="hdr-ico-wrap" data-ui-icon="parametres"><svg class="hdr-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6c.7.3 1.3.6 1.9 1.1l2.5-.9 1.7 2.9-2 1.7c.1.7.1 1.4 0 2.2l2 1.7-1.7 2.9-2.5-.9c-.6.5-1.2.8-1.9 1.1l-.5 2.6h-3.4l-.5-2.6c-.7-.3-1.3-.6-1.9-1.1l-2.5.9-1.7-2.9 2-1.7a7.3 7.3 0 0 1 0-2.2l-2-1.7 1.7-2.9 2.5.9c.6-.5 1.2-.8 1.9-1.1zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/>
           </svg></span>
         </button>
       </div>
@@ -131,7 +127,7 @@
         <!-- Journal des événements du minage (#106) : hors du bloc, ne détourne aucun coup -->
         <button id="btn-minelog" type="button" aria-haspopup="dialog" aria-controls="minelog-panel" aria-expanded="false"
           aria-label="Journal du minage" title="Journal du minage" data-i18n-aria="minelog.open" data-i18n-title="minelog.open">
-          <span aria-hidden="true">📜</span><span class="minelog-label" data-i18n="minelog.btn">Journal</span><span class="minelog-dot" hidden></span>
+          <span class="mine-btn-i" aria-hidden="true">📜</span><span class="minelog-label mine-btn-l" data-i18n="minelog.btn">Journal</span><span class="minelog-dot" hidden></span>
         </button>
 
         <div id="block-header">
@@ -145,11 +141,12 @@
           <span id="block-icon"></span>
         </div>
 
+        <!-- #195 : PV actuels / max écrits dans la barre -->
         <div id="hp-bar-wrap">
           <div id="hp-bar"></div>
+          <div id="hp-text"></div>
         </div>
-        <div id="hp-text"></div>
-        <!-- Mode Rage (#166) : fine jauge, « Activer la rage », potions 🧪, aide ⓘ ; maintien de 3 s sur le bloc pendant la Rage -->
+        <!-- Mode Rage (#166, #195) : jauge avec texte intégré (la toucher ouvre l'explication), « Activer la rage », potions ; maintien de 3 s sur le bloc pendant la Rage -->
         <div id="rage-bar" class="rage-bar" hidden></div>
         <!-- Runes de transmutation (#144) : effet actif (prévision, recalée par le serveur à chaque sauvegarde) -->
         <button id="rune-hud" type="button" class="rune-hud" hidden></button>
@@ -157,6 +154,8 @@
              bombes sont ouvertes ; quantité de la bombe compatible la moins puissante ; explosion après un MAINTIEN de
              2 s (#151 : progression sur le bloc + anneau) ; grisée sans stock compatible → Boutique -->
         <button id="bomb-quick" type="button" class="bomb-quick" hidden></button>
+        <!-- #182 : clé du coffre affiché (remplace la bombe sur un coffre) -->
+        <button id="key-quick" type="button" class="bomb-quick key-quick" hidden></button>
         <!-- Runes (#144, GO UX du 18/12) : icône ronde à droite du bloc (stock, ou blocs restants si une rune est active) ;
              un toucher ouvre le sélecteur compact des runes possédées (activation avec confirmation) ; grisée sans stock →
              Boutique → Runes -->
@@ -164,27 +163,37 @@
         <div id="rune-pick" class="rune-pick" hidden></div>
         <!-- Pioche à charges (#71) : affichée seulement si le serveur l'active pour ce joueur -->
         <div id="pick-charges" class="pick-charges" hidden>
-          <div class="pick-charges-bar" aria-hidden="true"><div id="pick-charges-fill"></div></div>
           <div class="pick-charges-row">
-            <span id="pick-charges-text" class="pick-charges-text" aria-hidden="true"></span>
+            <div class="pick-charges-bar"><div id="pick-charges-fill"></div><span id="pick-charges-text" class="pick-charges-text" aria-hidden="true"></span></div>
             <span id="pick-charges-sr" class="sr-only"></span>
-            <span id="pick-charges-sub" class="pick-charges-sub" hidden></span>
-            <button id="btn-pick-refill" type="button" class="pick-charges-btn" data-i18n="pickaxe.btn_refill">Recharger</button>
+            <button id="btn-pick-refill" type="button" class="pick-charges-btn" data-i18n-aria="pickaxe.refill_aria" data-i18n-title="pickaxe.refill_aria"
+              aria-label="Recharger la pioche" title="Recharger la pioche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.6 9.2A8 8 0 0 0 5.4 7.4M4.4 14.8a8 8 0 0 0 14.2 1.8"/><path d="M5 3.4v4.2h4.2M19 20.6v-4.2h-4.2"/></svg></button>
+          </div>
+          <span id="pick-charges-sub" class="pick-charges-sub" hidden></span>
+        </div>
+        <!-- #195 : une seule rangée — dégâts et pièces réels du bloc, accès unique « Bonus » (fiche à onglets #174), récompense ×2 -->
+        <div class="mine-sum">
+          <div id="block-reward" aria-live="off"></div>
+          <button id="btn-block-bonus" type="button" class="mine-btn" aria-haspopup="dialog" data-i18n-aria="blk.open_bonus" data-i18n-title="blk.open_bonus"
+            aria-label="Voir les bonus du bloc" title="Voir les bonus du bloc">
+            <svg class="mine-btn-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4.5 11H9v9h6v-9h4.5z"/></svg><span class="mine-btn-l" data-i18n="blk.bonus">Bonus</span>
+          </button>
+          <!-- Bonus ×2 (publicité simulée). Noms neutres : les bloqueurs masquent .ad-btn, #ad-… (#46) -->
+          <div id="bonus-zone">
+            <button id="btn-bonus-boost" class="bonus-btn" type="button" aria-haspopup="dialog" aria-controls="bonus-pop" aria-expanded="false"
+              aria-label="Doubler la récompense">
+              <span class="bonus-btn-icon" aria-hidden="true">📺</span>
+              <span id="bonus-timer" class="bonus-btn-n" aria-hidden="true">×2</span>
+            </button>
+          </div>
+          <!-- Explication avant la pub : rien ne se lance au premier toucher (#195) -->
+          <div id="bonus-pop" class="bonus-pop" role="dialog" aria-labelledby="bonus-pop-title" hidden>
+            <strong id="bonus-pop-title" data-i18n="ui.btn_watch_ad">Doubler la récompense</strong>
+            <p id="bonus-pop-text"></p>
+            <button id="btn-bonus-watch" type="button" class="bonus-watch" data-i18n="ui.bonus_watch">Regarder</button>
           </div>
         </div>
-        <div id="block-reward" aria-live="off"></div>
-
-        <!-- Bonus ×2 (publicité simulée). Noms neutres : les bloqueurs masquent .ad-btn, #ad-… (#46) -->
-        <div id="bonus-zone">
-          <button id="btn-bonus-boost" class="bonus-btn"
-            data-i18n-aria="ui.btn_watch_ad"
-            aria-label="Doubler la récompense">
-            <span class="bonus-btn-icon">📺</span>
-            <span class="bonus-btn-text" data-i18n="ui.btn_watch_ad">Doubler la récompense</span>
-          </button>
-          <div id="bonus-timer" aria-live="polite"></div>
-        </div>
-        <!-- Bloc festif (#103) : indication sous le bouton (#156 : aucun décalage du bouton entre deux blocs) -->
+        <!-- Bloc festif (#103) : indication sous la rangée (#156 : aucun décalage entre deux blocs) -->
         <div id="festive-hint" class="festive-hint" hidden></div>
 
       </div>
@@ -193,20 +202,36 @@
     <!-- Vue Améliorations (#155, recette du 19/12) : uniquement la progression du minage. Coffres → Boutique (rayon 📦),
          objectifs → Quotidien (section repliable), réinitialisation → Paramètres (zone repliée, même confirmation). -->
     <div id="view-upgrades" class="view hidden">
-      <div class="view-title-bar"><span data-i18n="ui.view_upgrades" data-ui-lead="ameliorations">⚙ Améliorations</span><button type="button" class="help-tip-btn" data-help="upgrades" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-tip"><span aria-hidden="true" data-ui-icon="aide_contextuelle">?</span></button></div>
-      <div id="upgrades-list"></div>
+      <!-- #187 : deux onglets — Améliorations (par défaut) | Reliques (déplacées depuis Collection) ; le ? suit l'onglet affiché. -->
+      <h2 class="sr-only"><span data-i18n="ui.view_upgrades">⚙ Améliorations</span></h2>
+      <div class="upg-bar">
+        <div class="coll-tabs has-2" id="upgrades-tabs" role="tablist" data-i18n-aria="ui.upgrades_tabs_aria" aria-label="Améliorations et reliques">
+          <button type="button" class="coll-tab is-active" role="tab" id="upg-tab-upgrades" data-upg-tab="upgrades" aria-controls="upg-panel-upgrades" aria-selected="true" tabindex="0"><span data-i18n="ui.view_upgrades" data-ui-lead="ameliorations">⚙ Améliorations</span></button>
+          <button type="button" class="coll-tab" role="tab" id="upg-tab-relics" data-upg-tab="relics" aria-controls="upg-panel-relics" aria-selected="false" tabindex="-1"><span data-i18n="collection.tab_relics" data-ui-lead="reliques">✨ Reliques</span><span class="trd-dot" id="relics-dot" hidden aria-hidden="true"></span></button>
+        </div>
+        <button type="button" class="help-tip-btn" id="upg-help-upgrades" data-help="upgrades" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-tip"><span aria-hidden="true" data-ui-icon="aide_contextuelle">?</span></button>
+        <button type="button" class="help-tip-btn" id="upg-help-relics" data-help="relics" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-tip" hidden><span aria-hidden="true" data-ui-icon="aide_contextuelle">?</span></button>
+      </div>
+      <div class="coll-panel" id="upg-panel-upgrades" role="tabpanel" aria-labelledby="upg-tab-upgrades">
+        <div id="upgrades-list"></div>
+      </div>
+      <div class="coll-panel" id="upg-panel-relics" role="tabpanel" aria-labelledby="upg-tab-relics" hidden>
+        <div class="collection-week-head relics-head"><h3 class="collection-week-title" id="relics-info"></h3></div>
+        <div id="relics-grid"></div>
+      </div>
     </div>
 
     <!-- Vue Collection -->
     <div id="view-collection" class="view hidden">
       <!-- Retour du 06/12 : pas de petit titre « Collection » répétant l'onglet (gardé pour les lecteurs d'écran). -->
       <h2 class="sr-only"><span data-i18n="ui.view_collection" data-ui-lead="collection">📦 Collection</span></h2>
-      <!-- #114 (complément du propriétaire du 06/12) : trois onglets EN HAUT — Semaine (par défaut) | Événements | Reliques.
+      <!-- #114 (complément du propriétaire du 06/12) : onglets EN HAUT — Semaine (par défaut) | Événements | Diglings | Inventaire | Échanges.
            Un onglet n'affiche que sa vue ; les vues masquées sont vidées (aucune grande grille cachée dans le DOM). -->
       <div class="coll-tabs" id="collection-tabs" role="tablist" data-i18n-aria="collection.tabs_aria" aria-label="Collections">
         <button type="button" class="coll-tab is-active" role="tab" id="coll-tab-week" data-coll-tab="week" aria-controls="coll-panel-week" aria-selected="true" tabindex="0"><span data-i18n="collection.tab_week">📅 Semaine</span></button>
         <button type="button" class="coll-tab" role="tab" id="coll-tab-events" data-coll-tab="events" aria-controls="coll-panel-events" aria-selected="false" tabindex="-1"><span data-i18n="collection.tab_events" data-ui-lead="evenements">🎉 Événements</span></button>
-        <button type="button" class="coll-tab" role="tab" id="coll-tab-relics" data-coll-tab="relics" aria-controls="coll-panel-relics" aria-selected="false" tabindex="-1"><span data-i18n="collection.tab_relics" data-ui-lead="reliques">✨ Reliques</span></button>
+        <!-- #192 : Diglings (Mes Diglings + Bestiaire) au premier niveau, à la place des Reliques (→ Amélios, #187) ; seulement si le serveur les ouvre -->
+        <button type="button" class="coll-tab" role="tab" id="coll-tab-creatures" data-coll-tab="creatures" data-disc-node="coll:creatures" aria-controls="coll-panel-creatures" aria-selected="false" tabindex="-1" hidden><span data-i18n="collection.tab_creatures">🦎 Diglings</span></button>
         <!-- #132 : inventaire permanent (+ monuments), affiché seulement si le serveur l'ouvre à ce compte -->
         <button type="button" class="coll-tab" role="tab" id="coll-tab-inventory" data-coll-tab="inventory" data-disc-node="coll:inventory" aria-controls="coll-panel-inventory" aria-selected="false" tabindex="-1" hidden><span data-i18n="collection.tab_inventory">🎒 Inventaire</span></button>
         <!-- #93 (17/12) : échanges de souvenirs entre joueurs, affiché seulement si le serveur l'ouvre à ce compte -->
@@ -224,10 +249,9 @@
       <div class="coll-panel" id="coll-panel-events" role="tabpanel" aria-labelledby="coll-tab-events" hidden>
         <div id="events-panel"></div>
       </div>
-      <!-- Reliques : vue de premier niveau (#114) -->
-      <div class="coll-panel" id="coll-panel-relics" role="tabpanel" aria-labelledby="coll-tab-relics" hidden>
-        <div class="collection-week-head relics-head"><h3 class="collection-week-title" id="relics-info"></h3><button type="button" class="help-tip-btn" data-help="relics" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-tip"><span aria-hidden="true" data-ui-icon="aide_contextuelle">?</span></button></div>
-        <div id="relics-grid"></div>
+      <!-- Diglings (#192) : mêmes cartes et même bestiaire que l'ancien onglet de l'inventaire -->
+      <div class="coll-panel" id="coll-panel-creatures" role="tabpanel" aria-labelledby="coll-tab-creatures" hidden>
+        <div id="creatures-panel" class="coll-inventory-host"></div>
       </div>
       <!-- Inventaire (#132) : liste compacte des matériaux, puis 🎅 Monuments et 🖼️ Galerie si ouverts -->
       <div class="coll-panel" id="coll-panel-inventory" role="tabpanel" aria-labelledby="coll-tab-inventory" hidden>
@@ -525,6 +549,7 @@
   <script src="js/escapeHtml.js"></script>
   <script src="js/languages.js"></script>
   <script src="js/naming.js"></script>
+  <script src="js/modeBadge.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/balance.js"></script>
   <script src="js/gameState.js"></script>
@@ -567,16 +592,21 @@
   <script src="js/village.js"></script>
   <script src="js/diglingAnim.js"></script>
   <script src="js/creatures.js"></script>
+  <script src="js/wildCave.js"></script>
+  <script src="js/adventures.js"></script>
   <script src="js/monuments.js"></script>
   <script src="js/materialShop.js"></script>
   <script src="js/runes.js"></script>
   <script src="js/bombs.js"></script>
+  <script src="js/chestKeys.js"></script>
   <script src="js/rage.js"></script>
+  <script src="js/rageTest.js"></script>
   <script src="js/trades.js"></script>
   <script src="js/discover.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/blockTrace.js"></script>
   <script src="js/hudSheets.js"></script>
+  <script src="js/backNav.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

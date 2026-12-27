@@ -202,12 +202,13 @@ const DigMonuments = (() => {
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
   }
 
-  // Œufs fossilisés et créatures (#135) : deux onglets de plus, seulement si le serveur les ouvre à ce compte
+  // Œufs fossilisés (#135) : un onglet de plus, seulement si le serveur l'ouvre à ce compte. Les Diglings ont leur propre
+  // onglet de Collection depuis #192 (main.js → _setCollectionTab('creatures')).
   const _cr = () => (typeof DigCreatures !== 'undefined' && DigCreatures.available() ? DigCreatures : null);
   function _tabList() {
     const list = [['inv', tr('tab_inv')]];
     if (data && data.monumentsEnabled) list.push(['mon', tr('tab_mon')], ['gal', tr('tab_gal')]);
-    if (_cr()) list.push(['egg', _cr().tr('tab_special')], ['cre', _cr().tr('tab_creatures')]);
+    if (_cr()) list.push(['egg', _cr().tr('tab_special')]);
     return list;
   }
   function _tabs() {
@@ -360,7 +361,7 @@ const DigMonuments = (() => {
     const allB = el('button', 'mon-chip', `${tr('all')} (${num(max)})`); allB.type = 'button';
     allB.addEventListener('click', () => { input.value = String(max); sync(); });
     quick.appendChild(allB);
-    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { sellPending = null; _drawList(); });
     ok.addEventListener('click', () => _sellSend(item, price, max));
     input.addEventListener('input', sync);
@@ -466,7 +467,7 @@ const DigMonuments = (() => {
     quick.appendChild(allB);
     const btns = el('div', 'mon-actions');
     const ok = el('button', 'btn btn-primary mon-confirm', tr('confirm')); ok.type = 'button';
-    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { pending = null; _draw(); });
     ok.addEventListener('click', () => _send(m, line, max));
     input.addEventListener('input', sync);
@@ -596,7 +597,7 @@ const DigMonuments = (() => {
 
   function _detail(m) {
     const box = el('article', `mon-detail mon-${m.phase}`);
-    const back = el('button', 'mon-back', tr(m.phase === 'completed' && tab === 'gal' ? 'back_gal' : 'back')); back.type = 'button';
+    const back = el('button', 'mon-back', tr(m.phase === 'completed' && tab === 'gal' ? 'back_gal' : 'back')); back.type = 'button'; back.dataset.navBack = '';
     back.addEventListener('click', _closeDetail);
     box.appendChild(back);
     const fig = el('figure', 'mon-fig');
@@ -652,7 +653,6 @@ const DigMonuments = (() => {
     if (tabs.length > 1) host.appendChild(_tabs());
     if (_flashMsg) host.appendChild(el('p', 'mon-msg', _flashMsg));
     if (tab === 'egg') host.appendChild(_cr().paneSpecial());
-    else if (tab === 'cre') host.appendChild(_cr().paneCreatures());
     else if (tab === 'inv') host.appendChild(_inventory());
     else if (detail != null && data.monuments.some(m => m.id === detail)) host.appendChild(_detail(data.monuments.find(m => m.id === detail)));
     else if (tab === 'gal') host.appendChild(_gallery());
@@ -694,7 +694,7 @@ const DigMonuments = (() => {
    */
   function render(holder, apiFn, opts = {}) {
     api = apiFn || api; host = holder; pending = null; data = null; sellPending = null; detail = null; _scrollMem = null;
-    if (opts.tab && ['inv', 'mon', 'gal', 'egg', 'cre'].includes(opts.tab)) tab = opts.tab;
+    if (opts.tab && ['inv', 'mon', 'gal', 'egg'].includes(opts.tab)) tab = opts.tab;
     if (typeof DigCreatures !== 'undefined') DigCreatures.setRedraw(() => { if (host && host.isConnected) _draw(); });
     _draw();
     return load();
@@ -705,9 +705,9 @@ const DigMonuments = (() => {
   /** Le serveur ouvre-t-il l'inventaire (et les monuments) à ce compte ? Invité ou erreur : non. */
   async function access(apiFn) {
     const a = apiFn || api;
-    if (!a) return { inventory: false, monuments: false, sandbox: false };
+    if (!a) return { inventory: false, monuments: false, sandbox: false, creatures: false };
     try { const r = await a('GET', '/api/monuments/access'); if (r.ok && r.data) return r.data; } catch (_) {}
-    return { inventory: false, monuments: false, sandbox: false };
+    return { inventory: false, monuments: false, sandbox: false, creatures: false };
   }
   /** Onglet quitté : rien de caché ne reste dans le DOM. */
   function detach() { if (host) host.textContent = ''; host = null; pending = null; sellPending = null; detail = null; _scrollMem = null; }

@@ -232,35 +232,34 @@ test('langues : FR/EN/NL/ES propres, IT traduit, aucune clé technique affichée
   }
 });
 
-test('page : trois onglets accessibles, Semaine par défaut, vues masquées vidées, liens directs', () => {
+test('page : onglets accessibles, Semaine par défaut, vues masquées vidées, liens directs (#187/#192 : Diglings à la place des Reliques)', () => {
   const html = read('public/index.html');
   const main = read('public/js/main.js');
   const tabs = html.slice(html.indexOf('id="collection-tabs"'), html.indexOf('id="coll-panel-week"'));
   assert.match(tabs, /role="tablist"/);
-  for (const k of ['week', 'events', 'relics']) {
-    assert.match(tabs, new RegExp(`role="tab" id="coll-tab-${k}" data-coll-tab="${k}" aria-controls="coll-panel-${k}"`));
+  for (const k of ['week', 'events', 'creatures', 'inventory', 'trades']) {
+    assert.match(tabs, new RegExp(`role="tab" id="coll-tab-${k}" data-coll-tab="${k}"(?: data-disc-node="coll:${k}")? aria-controls="coll-panel-${k}"`));
     assert.match(html, new RegExp(`id="coll-panel-${k}" role="tabpanel" aria-labelledby="coll-tab-${k}"`));
   }
   assert.match(tabs, /id="coll-tab-week"[^>]*aria-selected="true"/);
   assert.match(html, /id="coll-panel-events"[^>]*hidden/);
-  assert.match(html, /id="coll-panel-relics"[^>]*hidden/);
+  assert.match(html, /id="coll-panel-creatures"[^>]*hidden/);
   assert.doesNotMatch(tabs, /href="#/, 'pas des ancres');
-  // Ouverture normale : Semaine ; retour d'une vue de l'en-tête : onglet conservé ; fiche Pioche : Reliques
+  // Ouverture normale : Semaine ; retour d'une vue de l'en-tête : onglet conservé ; fiche Pioche : Reliques (Amélios, #187)
   assert.match(main, /_setCollectionTab\(opts\.collectionTab \|\| \(opts\.keepCollectionTab \? _collTab : 'week'\)/);
-  assert.match(main, /switchView\('collection', \{ collectionTab: 'relics' \}\)/);
+  assert.match(main, /switchView\('upgrades', \{ upgradesTab: 'relics' \}\)/);
   assert.match(main, /switchView\(_previousView, \{ keepCollectionTab: true \}\)/);
   // Vues masquées : rien à rendre, contenu vidé
   assert.match(main, /if \(_collTab !== 'week'\) return;/);
-  assert.match(main, /if \(_collTab !== 'relics'\) \{ grid\.innerHTML = ''; return; \}/);
+  assert.match(main, /if \(_upgTab !== 'relics'\) \{ grid\.innerHTML = ''; return; \}/);
   assert.match(main, /if \(_collTab !== 'events'\) \{ el\.innerHTML = ''; return; \}/);
   // Clavier : flèches, Début, Fin
   // (#132 : la liste des onglets suit l'accès à l'inventaire, 4e onglet « 🎒 Inventaire » masqué sinon)
   assert.match(main, /ArrowRight: i \+ 1, ArrowLeft: i - 1, Home: 0, End: tabs\.length - 1/);
   assert.match(html, /id="coll-tab-inventory"[^>]*hidden/);
   assert.match(html, /id="coll-panel-inventory"[^>]*hidden/);
-  // Retour Android : le mois ouvert pousse une entrée d'historique, popstate le referme
-  assert.match(main, /history\.pushState\(\{ digMonth: id \}, ''\)/);
-  assert.match(main, /_closeEventMonth\(\{ fromPop: true \}\)/);
+  // Retour Android (#196) : le mois ouvert est un niveau du gestionnaire commun, qui le referme
+  assert.match(main, /_eventsMonth\) add\(1, 'month', _closeEventMonth\)/);
   // Cibles tactiles
   const css = read('public/css/style.css');
   assert.match(css, /\.coll-tab \{[^}]*min-height: 44px/);

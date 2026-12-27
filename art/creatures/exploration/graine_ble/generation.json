@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T04:16:46.371Z",
+  "material": "graine_ble",
+  "candidate": "graine_ble-20261226-041617-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A tiny pile of three golden wheat grains, premium stylized 3D low-poly game resource icon. Three large plump oval wheat grains with the typical central crease, resting close together, one of them with a tiny pale green sprout; they must read as seeds, no wheat ear. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: warm golden honey and light amber grains, a touch of fresh sprout green. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "afc7f2f44c12358235f7ae5b37e4cc8139991ba04be86580b51dda8acbbe88e2",
+  "usage": {
+    "input_tokens": 1302,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 278
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3058
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 29048,
+  "raw_sha256": "a3a930909c4d07b8ef2f6cb33e259b69fa687c3391d749a7a46e426899117f4f",
+  "prompt": "A tiny pile of three golden wheat grains, premium stylized 3D low-poly game resource icon. Three large plump oval wheat grains with the typical central crease, resting close together, one of them with a tiny pale green sprout; they must read as seeds, no wheat ear. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem. Palette: warm golden honey and light amber grains, a touch of fresh sprout green. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "graine_ble-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5720710754394531,
+        "partialRatio": 0.4279289245605469,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 65,
+          "top": 132,
+          "right": 958,
+          "bottom": 893,
+          "width": 894,
+          "height": 762
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1201171875,
+      "top": 0.1767578125,
+      "right": 0.1201171875,
+      "bottom": 0.17578125,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        193,
+        133,
+        58
+      ],
+      "highlightRatio": 0.555,
+      "contrast": {
+        "bloc pierre (#4b5563)": 2.4,
+        "bloc pierre (#374151)": 3.27,
+        "page (#111827)": 5.63
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 970324,
+        "sha256": "699abf70bc3a2344b5bfd7a5051828c3b551c37a224648eb3f48fbf98dfc2d83"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 12008,
+        "sha256": "5c274ebecb1dfe1d293b4f1e085fb2e8aa2cb66ba7d1c6e415106aee5b452096"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 5066,
+        "sha256": "70504447530cd6d7db25a92999aee21b6701776b688d9e4f942ceb0296de1ef8"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

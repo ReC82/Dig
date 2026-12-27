@@ -3936,9 +3936,9 @@
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="bm-audit"></tbody></table></div></details>
     </div>
     <div class="overview-card" data-sub="rage" id="rg-card">
-      <!-- #166 : mode Rage + potions — drapeau « rage » (🧪 Avant-premières) ; privé/pilote = RÉEL pour les comptes listés -->
+      <!-- #166 : mode Rage + potions — drapeaux « rage » et « rage_potions » (🧪 Avant-premières) ; TEST = mine d'essai isolée pour tous ; privé/pilote = RÉEL pour les comptes listés -->
       <h3 class="overview-card-title">🔥 Mode Rage & potions</h3>
-      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Jauge remplie par les coups manuels à pleine charge (écart validé par le serveur, borné par max_effective_cps, jamais pendant une Rage). Pleine : « Activer la rage » (durée naturelle, classée). Pendant la Rage, un <strong>maintien de N ms</strong> sur le bloc (horodaté par le serveur) le détruit, coffres compris, avec les récompenses normales du bloc ; 1 bloc manuel classé par destruction de la Rage naturelle (portion commune) ; potions et extension VIP non classées sauf réglage. Potions Rage I/II/III données une fois par palier de profondeur prouvé (max des profondeurs retenues, rétroactif). Ouvrir/fermer : drapeau <code>rage</code> dans 🧪 Avant-premières (privé/pilote = réel pour les comptes listés).</p></div></details>
+      <details class="mb-fold adm-help"><summary>ⓘ Règles et fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Jauge remplie par les coups manuels à pleine charge (écart validé par le serveur, borné par max_effective_cps, jamais pendant une Rage). Pleine : « Activer la rage » (durée naturelle, classée). Pendant la Rage, un <strong>maintien de N ms</strong> sur le bloc (horodaté par le serveur) le détruit, coffres compris, avec les récompenses normales du bloc ; 1 bloc manuel classé par destruction de la Rage naturelle (portion commune) ou d'une potion (réglage « Potions classées ») ; extension VIP jamais classée. Œuf fossile : Rage naturelle seulement, jamais une potion. Potions Rage I/II/III données une fois par palier de profondeur prouvé (max des profondeurs retenues, rétroactif). Ouvrir/fermer dans 🧪 Avant-premières : <code>rage</code> (Rage naturelle ; OFF ferme tout) et <code>rage_potions</code> (potions et paliers ; un compte non listé garde son stock sans pouvoir l'utiliser). <code>rage_potions</code> en TEST : mine d'essai gratuite pour tous les inscrits (aucun débit ni gain), vraies potions fermées et conservées. Privé/pilote = réel pour les comptes listés.</p></div></details>
       <p id="rg-status" class="contest-banner"></p>
       <p id="rg-telemetry" class="muted" style="font-size:0.85rem"></p>
       <div id="rg-settings" style="display:flex;flex-wrap:wrap;gap:8px"></div>
@@ -4003,6 +4003,87 @@
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="vil-audit"></tbody></table></div></details>
       </div>
     </div>
+    <div class="overview-card" id="smt-card" data-sub="levels">
+      <!-- #181 : fonte de la Forge — recette privée tant que le barème n'est pas validé -->
+      <h4 style="margin-top:10px">🔥 Fonte de la Forge — lingots</h4>
+      <p id="smt-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Un seul lot à la fois par village : ingrédients débités au lancement, lingots récupérés à la main, sans limite de temps. Indépendant des améliorations de pioche. Ingrédients et durée sont figés au lancement : un réglage ne change pas un lot en cours. En pause, un lot lancé se récupère toujours. Drapeau <code>smelting</code> (🧪 Avant-premières), public depuis le 26/12/2026 avec les clés : inventaire réel, sans accélération ; privé/pilote = minerais et lingots de TEST, durée divisée par l'accélération ; OFF = fonte fermée, lots et stocks conservés.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Produit</th><th>Ingrédients par lingot</th><th>Durée (min par lingot)</th><th>Ouverte</th></tr></thead><tbody id="smt-rows"></tbody></table></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <label>Lingots par lot (maximum)<br><input type="number" id="smt-max" min="1" max="100" style="width:6em"></label>
+        <label>Accélération de recette (×)<br><input type="number" id="smt-speed" min="1" max="3600" style="width:6em"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="smt-save">Enregistrer la fonte</button>
+      <p id="smt-msg" class="hidden"></p>
+      <h4>Comptes en recette</h4>
+      <div id="smt-accounts"></div>
+      <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Portée</th><th>Joueur</th><th>Lot</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="smt-recent"></tbody></table></div></details>
+    </div>
+    <div class="overview-card" id="cky-card" data-sub="levels">
+      <!-- #182 : clés des coffres de la mine — ouvertes à tous avec la fonte le 26/12/2026 -->
+      <h4 style="margin-top:10px">🗝️ Atelier d'artisanat — clés des coffres de la mine</h4>
+      <p id="cky-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une clé par coffre trouvé en minant, sans lien avec les coffres de la boutique. Un lot à la fois, débité au lancement ; coût et durée figés pour un lot en cours. Une clé ouvre le coffre affiché : même contenu qu'en le cassant, +1 m, jamais compté comme bloc manuel (classement), aucune chance d'œuf. Le niveau du bâtiment ouvre les clés (table <code>artisanat</code> ci-dessus : coûts, durées et ordre). Drapeau <code>chest_keys</code> (🧪 Avant-premières), public depuis le 26/12/2026 avec la fonte : tout est réel ; privé/pilote = atelier et niveaux non débités, stocks de TEST, ouverture simulée ; OFF = fermé et conservé.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Clé</th><th>Ingrédients par clé</th><th>Durée (min par clé)</th><th>Ouverte</th></tr></thead><tbody id="cky-rows"></tbody></table></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <label>Clés par lot (maximum)<br><input type="number" id="cky-max" min="1" max="50" style="width:6em"></label>
+        <label>Clés de chaque type possédées au plus<br><input type="number" id="cky-owned" min="1" max="1000" style="width:6em"></label>
+        <label>Accélération de recette (×)<br><input type="number" id="cky-speed" min="1" max="3600" style="width:6em"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="cky-save">Enregistrer les clés</button>
+      <p id="cky-msg" class="hidden"></p>
+      <h4>Comptes en recette</h4>
+      <div id="cky-accounts"></div>
+      <details class="mb-fold"><summary>Derniers lots</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancé (UTC)</th><th>Portée</th><th>Joueur</th><th>Lot</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="cky-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Dernières ouvertures</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Clé</th><th>Bloc</th></tr></thead><tbody id="cky-uses"></tbody></table></div></details>
+    </div>
+    <div class="overview-card" id="lit-card" data-sub="levels">
+      <!-- #183 : pierres d'affinité — recette privée tant que le barème n'est pas validé avec la Forge (#180) -->
+      <h4 style="margin-top:10px">💠 Sanctuaire de lithomancie — pierres d'affinité</h4>
+      <p id="lit-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une pierre par matériau de la Forge, obtenue seulement ici. Une incantation à la fois, débitée au lancement ; coût et durée figés pour une incantation en cours. Le niveau du bâtiment ouvre les raretés (table <code>sanctuaire</code> ci-dessus). Drapeau <code>lithomancy</code> (🧪 Avant-premières) : privé/pilote = bâtiment et niveaux non débités, stock de TEST ; public (GO + note) = inventaire réel. La Forge ne demande des pierres qu'après « Appliquer v3-affinite-183 », possible seulement quand le sanctuaire est public.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Pierre</th><th>Ingrédients par pierre</th><th>Durée (min par pierre)</th><th>Ouverte</th></tr></thead><tbody id="lit-rows"></tbody></table></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <label>Pierres par incantation (maximum)<br><input type="number" id="lit-max" min="1" max="50" style="width:6em"></label>
+        <label>Accélération de recette (×)<br><input type="number" id="lit-speed" min="1" max="3600" style="width:6em"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="lit-save">Enregistrer les pierres</button>
+      <p id="lit-msg" class="hidden"></p>
+      <h4>Comptes en recette</h4>
+      <div id="lit-accounts"></div>
+      <details class="mb-fold"><summary>Dernières incantations</summary><div style="overflow-x:auto"><table><thead><tr><th>Lancée (UTC)</th><th>Portée</th><th>Joueur</th><th>Pierres</th><th>Débité</th><th>Barème</th><th>État</th></tr></thead><tbody id="lit-recent"></tbody></table></div></details>
+    </div>
+    <div class="overview-card" id="crp-card" data-sub="crops">
+      <!-- #171, #172 : cultures et puits du village -->
+      <h4 style="margin-top:10px">🌱 Cultures et puits</h4>
+      <p id="crp-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">En public, graines, eau et récoltes sont dans l'inventaire des joueurs et les graines viennent des expéditions (🥚 Diglings → Tests admin → Exploration → Régimes et butins naturels). En privé ou pilote : stock de TEST. Durées en minutes réelles ; l'accélération ne vaut qu'en recette. Un seau couvre une part égale de la pousse ; 0 = pas besoin d'eau. Puits (#172) : un seau à la fois, descendu puis remonté à la main ; durée et quantité figées à la descente ; en pause, un seau descendu se remonte toujours. Coût du bâtiment : Bâtiments → <code>puits</code> (débité en public, seulement affiché en recette). Un réglage ne change pas une culture déjà plantée. Arrêt : drapeau <code>crops</code> sur OFF (cultures, seaux et stocks conservés). Réinitialiser le bac à sable <code>crops</code> n'efface que la recette.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Plante</th><th>Pousse (min)</th><th>Seaux</th><th>Récolte min</th><th>max</th><th>Ouverte</th></tr></thead><tbody id="crp-rows"></tbody></table></div>
+      <p style="margin:8px 0"><b>🪣 Puits</b>
+        <label style="display:inline-block;margin-right:12px">Remplissage (min) <input type="number" id="crp-well-minutes" min="1" max="1440" style="width:5.5em"></label>
+        <label style="display:inline-block;margin-right:12px">Seaux d'eau par remontée <input type="number" id="crp-well-qty" min="1" max="20" style="width:4.5em"></label>
+        <label style="display:inline-block"><input type="checkbox" id="crp-well-enabled" style="width:auto"> ouvert</label></p>
+      <label>Accélération de recette (×)<br><input type="number" id="crp-speed" min="1" max="3600" style="width:6em"></label>
+      <button type="button" class="btn btn-primary" id="crp-save">Enregistrer les cultures</button>
+      <p id="crp-msg" class="hidden"></p>
+      <h4>Comptes en recette</h4>
+      <div id="crp-accounts"></div>
+      <details class="mb-fold"><summary>Dernières cultures</summary><div style="overflow-x:auto"><table><thead><tr><th>Plantée (UTC)</th><th>Joueur</th><th>Plante</th><th>Parcelle</th><th>Eau</th><th>État</th><th>Récolte</th></tr></thead><tbody id="crp-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Derniers seaux du puits</summary><div style="overflow-x:auto"><table><thead><tr><th>Descendu (UTC)</th><th>Joueur</th><th>État</th><th>Eau</th></tr></thead><tbody id="crp-wells"></tbody></table></div></details>
+    </div>
+    <div class="overview-card" id="alc-card" data-sub="alchemy">
+      <!-- #169 : atelier d'alchimie — recettes des catalyseurs d'éclosion -->
+      <h4 style="margin-top:10px">⚗️ Atelier d'alchimie — catalyseurs d'éclosion</h4>
+      <p id="alc-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Le joueur fabrique dans son atelier, puis utilise le catalyseur sur un œuf en incubation, au chaud et soigné : le temps restant baisse une seule fois. Recette : même format que le catalogue (gemmes, charbon…). Changer les minutes vaut aussi pour les catalyseurs déjà en stock. Décocher « Ouverte » met une recette en pause sans toucher aux stocks. Coût et statut du bâtiment : onglet Bâtiments (<code>alchimie</code>). Arrêt d'urgence : drapeau <code>alchemy</code> sur OFF.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Catalyseur</th><th>Minutes retirées</th><th>Recette (1 unité)</th><th>Ouverte</th><th>Fabriqués / utilisés / en stock</th></tr></thead><tbody id="alc-rows"></tbody></table></div>
+      <p id="alc-prop" style="font-size:0.85rem"></p>
+      <label>Quantité max par fabrication<br><input type="number" id="alc-max" min="1" max="99" style="width:5em"></label>
+      <button type="button" class="btn btn-primary" id="alc-save">Enregistrer les recettes</button>
+      <p id="alc-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers mouvements (fabrications et utilisations)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Action</th><th>Stock</th><th>Détails</th></tr></thead><tbody id="alc-recent"></tbody></table></div></details>
+      <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="alc-audit"></tbody></table></div></details>
+      </div>
   </section>
 
   <section id="tab-creatures" class="tab-content hidden">
@@ -4081,6 +4162,28 @@
             <label>Public : récupération / h<br><input type="number" id="cre-x-nregen" min="1" max="10000" style="width:5em"></label>
             <button type="button" class="btn" id="cre-x-save-zones">Enregistrer zones + barème public</button>
           </div>
+        </details>
+        <details class="mb-fold" id="cre-forage"><summary>🌿 Régimes et butins naturels (#170)</summary>
+          <p class="muted" style="font-size:0.8rem">Le lieu fixe ce qui s'y trouve, le régime de l'espèce filtre ce qu'elle rapporte. Butin de recette <b>jamais crédité</b> ; Niviko non concerné. Régime d'une espèce : <code>diet</code> et <code>dietDetail</code> dans sa fiche JSON.</p>
+          <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+            <label><input type="checkbox" id="cre-fo-on"> Butins naturels de recette ouverts</label>
+            <label>Régime simulé (créature de recette)<br><select id="cre-fo-sim"></select></label>
+            <label>Trouvailles / sortie<br><input type="number" id="cre-fo-finds" min="1" max="4" style="width:5em"></label>
+            <label>Chance de graine (%)<br><input type="number" id="cre-fo-seed" min="0" max="100" style="width:5em"></label>
+            <label>Poids commun<br><input type="number" id="cre-fo-w0" min="0" max="1000" style="width:5em"></label>
+            <label>Poids peu commun<br><input type="number" id="cre-fo-w1" min="0" max="1000" style="width:5em"></label>
+            <label>Poids rare<br><input type="number" id="cre-fo-w2" min="0" max="1000" style="width:5em"></label>
+          </div>
+          <details class="mb-fold"><summary>Butins par lieu (JSON)</summary><textarea id="cre-fo-tables" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea></details>
+          <h5 style="margin:12px 0 4px">🌍 Expéditions publiques de 2 h <span class="muted" id="cre-fo-pstate"></span></h5>
+          <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+            <label><input type="checkbox" id="cre-fo-pon"> Butins naturels publics ouverts</label>
+            <label>Trouvailles / sortie<br><input type="number" id="cre-fo-pfinds" min="1" max="4" style="width:5em"></label>
+            <label>Chance de graine (%)<br><input type="number" id="cre-fo-pseed" min="0" max="100" style="width:5em"></label>
+          </div>
+          <details class="mb-fold"><summary>Butins publics par lieu (JSON)</summary><textarea id="cre-fo-ptables" rows="12" style="width:100%;font-family:monospace;font-size:0.8rem"></textarea></details>
+          <button type="button" class="btn btn-primary" id="cre-fo-save">Enregistrer les butins naturels</button>
+          <div style="overflow-x:auto"><table><thead><tr><th>Espèce</th><th>Régime</th><th>Recette : Lisière</th><th>Recette : Rives du lac</th><th>Public : Lisière</th><th>Public : Rives du lac</th></tr></thead><tbody id="cre-fo-rows"></tbody></table></div>
         </details>
         <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
           <label>Remise à zéro : tape RESET<br><input type="text" id="cre-x-reset-confirm" style="width:6em" autocomplete="off"></label>
@@ -4187,7 +4290,7 @@
       <div id="cre-visuals" style="display:flex;gap:16px;flex-wrap:wrap"></div>
       <!-- #185 : Diglings animés (prototype) — off = retour immédiat aux images fixes -->
       <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
-        <label>🎞️ Animations des Diglings<br><select id="cre-anim-mode"><option value="off">désactivées (images fixes)</option><option value="test">prototype : Digling de recette</option><option value="public">tous les joueurs (GO + note)</option></select></label>
+        <label>🎞️ Animations des Diglings<br><select id="cre-anim-mode"><option value="off">désactivées (images fixes)</option><option value="test">démonstration ouverte à tous (TEST)</option><option value="public">tous les Diglings illustrés (GO + note)</option></select></label>
         <label>Confirmation (GO)<br><input type="text" id="cre-anim-go" style="width:5em" autocomplete="off"></label>
         <label>Note<br><input type="text" id="cre-anim-note" style="width:14em" autocomplete="off"></label>
         <button type="button" class="btn" id="cre-anim-save">Enregistrer les animations</button>
@@ -4220,6 +4323,36 @@
       <details class="mb-fold"><summary>Dernières actions (réelles et de test)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Portée</th><th>Joueur</th><th>Action</th><th>Œuf</th><th>Détails</th></tr></thead><tbody id="cre-recent"></tbody></table></div></details>
       <details class="mb-fold"><summary>Journal des réglages (ajout seul)</summary><div style="overflow-x:auto"><table><thead><tr><th>Quand (UTC)</th><th>Action</th><th>Détails</th><th>Par</th></tr></thead><tbody id="cre-audit"></tbody></table></div></details>
       </div>
+    </div>
+    <div class="overview-card" id="adva-card" data-sub="adventures">
+      <!-- #188 : aventures de découverte — essai gratuit isolé ; ouverture réelle verrouillée -->
+      <h4 style="margin-top:10px">🧭 Aventures de découverte — essai gratuit isolé</h4>
+      <p id="adva-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une aventure réserve un lieu inconnu du compte au départ et le découvre au retour. Une expédition récolte dans un lieu connu. Tout est figé au départ : un réglage ne change que les sorties suivantes. Fermer un lieu suspend ses expéditions et sa découverte, sans retirer les découvertes déjà faites. « Faire rentrer » termine les sorties d'essai d'un compte. Recommencer à zéro : 🧪 Avant-premières → <code>adventures</code> → Réinitialiser. Les expéditions réelles (#158, Niviko) se règlent ailleurs et ne changent pas.</p></div></details>
+      <div id="adva-rules" style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Ouvert</th><th>Lieu</th><th>Connu au départ</th><th>Découvert par</th><th>Ce qu'on y trouve (selon le régime)</th></tr></thead><tbody id="adva-places"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="adva-save">Enregistrer les aventures</button>
+      <p id="adva-msg" class="hidden"></p>
+      <h4>Derniers joueurs</h4>
+      <div id="adva-accounts"></div>
+      <details class="mb-fold"><summary>Dernières sorties</summary><div style="overflow-x:auto"><table><thead><tr><th>Départ (UTC)</th><th>Joueur</th><th>Sortie</th><th>Lieu</th><th>État</th></tr></thead><tbody id="adva-recent"></tbody></table></div></details>
+    </div>
+    <div class="overview-card" id="wca-card" data-sub="caves">
+      <!-- #184 : grottes sauvages — essai gratuit isolé ; ouverture réelle verrouillée -->
+      <h4 style="margin-top:10px">🕳️ Grottes sauvages — essai gratuit isolé</h4>
+      <p id="wca-status" class="contest-banner"></p>
+      <details class="mb-fold adm-help"><summary>ⓘ Fonctionnement</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Cinq combats sans hasard, puis un œuf garanti. Les forces sont figées au début d'un combat : un réglage ne change que les suivants. Gestes possibles : <code>strike</code> attaque, <code>gather</code> élan (ne frappe pas), <code>smash</code> coup puissant, <code>shell</code> carapace. L'attente court depuis la dernière victoire, par niveau de grotte ; un changement s'applique tout de suite, même aux attentes en cours. « Lever l'attente » rouvre l'étape d'un compte sans toucher à l'horloge. Recommencer à zéro : 🧪 Avant-premières → <code>wild_caves</code> → Réinitialiser.</p></div></details>
+      <h4>Joueurs (listés, puis derniers entrés)</h4>
+      <div id="wca-accounts"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <label>Énergie par combat<br><input type="number" id="wca-cost" min="0" max="100" style="width:6em"></label>
+      </div>
+      <h4>Attente entre deux étapes gagnées</h4>
+      <div id="wca-waits" style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Étape</th><th>PV</th><th>Attaque</th><th>Défense</th><th>Bouclier</th><th>Vitesse</th><th>Gestes annoncés, en boucle</th></tr></thead><tbody id="wca-rows"></tbody></table></div>
+      <button type="button" class="btn btn-primary" id="wca-save">Enregistrer les grottes</button>
+      <p id="wca-msg" class="hidden"></p>
+      <details class="mb-fold"><summary>Derniers combats</summary><div style="overflow-x:auto"><table><thead><tr><th>Début (UTC)</th><th>Portée</th><th>Joueur</th><th>Étape</th><th>Tours</th><th>État</th></tr></thead><tbody id="wca-recent"></tbody></table></div></details>
     </div>
   </section>
 
@@ -4851,7 +4984,14 @@
 <script src="bombs-admin.js"></script>
 <script src="rage-admin.js"></script>
 <script src="village-admin.js"></script>
+<script src="alchemy-admin.js"></script>
+<script src="crops-admin.js"></script>
+<script src="smelting-admin.js"></script>
+<script src="chest-keys-admin.js"></script>
+<script src="lithomancy-admin.js"></script>
 <script src="creatures-admin.js"></script>
+<script src="wild-cave-admin.js"></script>
+<script src="adventures-admin.js"></script>
 <script src="souvenir-trades-admin.js"></script>
 </body>
 </html>

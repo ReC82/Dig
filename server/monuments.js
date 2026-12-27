@@ -367,7 +367,7 @@ const _isMaterial = id => materials().has(id);
  * ({ id, names: {fr,en,nl,es}, category?, rarity?, icon?, image?, color? }). L'inventaire (`inventory_stock`) accepte
  * déjà n'importe quel identifiant. `materials()` reste le minage SEUL (runes, bombes, revente, Auto-Dig hors ligne,
  * monuments) : une ressource ajoutée ici n'entre jamais dans ces mécaniques sans décision explicite.
- * Aucune source n'est enregistrée aujourd'hui : resources() ≡ materials() (+ source « mining »).
+ * Source enregistrée : « smelting » (#181, lingots), vide tant que la fonte n'est pas publique.
  */
 const RESOURCE_ID_RE = /^[a-z][a-z0-9_]{1,47}$/;
 const _resourceSources = new Map();

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-regimes-diglings",
+  "ticket": 170,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🌿",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "🌿 Chaque Digling a son régime alimentaire",
+    "en": "🌿 Every Digling has its own diet",
+    "nl": "🌿 Elke Digling heeft zijn eigen dieet",
+    "es": "🌿 Cada Digling tiene su propia dieta"
+  },
+  "summaries": {
+    "fr": "Herbivore, carnivore ou omnivore ? Le régime de l'espèce s'affiche sur la carte de tes Diglings éclos et dans le bestiaire. C'est une information : tu n'as pas à les nourrir.",
+    "en": "Herbivore, carnivore or omnivore? The species' diet now shows on the card of your hatched Diglings and in the bestiary. It's just information: you don't have to feed them.",
+    "nl": "Herbivoor, carnivoor of omnivoor? Het dieet van de soort staat nu op de kaart van je uitgekomen Diglings en in het bestiarium. Het is alleen informatie: je hoeft ze niet te voeren.",
+    "es": "¿Herbívoro, carnívoro u omnívoro? La dieta de la especie aparece en la carta de tus Diglings nacidos y en el bestiario. Es solo información: no tienes que alimentarlos."
+  }
+}

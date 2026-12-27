@@ -78,6 +78,25 @@ mesures et retour arrière : `docs/OPERATIONS.md`, section « Validation proport
 - **Rapport** : profil, fichiers de test lancés (n/total), durée, preuve réutilisée ou exécutée (arbre), URL du
   run CI et son verdict, SHA servi. Chronologie d'une session : `node scripts/session-timeline.js <journal.jsonl>`.
 
+## Titre et statut = travail actuel, pas l'ancien MVP (#197, demande du propriétaire du 25/12/2026)
+
+Le propriétaire doit voir d'un coup d'œil ce qui est **déjà livré**, ce qui est **traité maintenant** et ce qu'il lui
+**reste à essayer**. Détails : `docs/OPERATIONS.md`, section « Vue du propriétaire ».
+
+- **Au début de chaque session**, écrire la fiche du ticket : `node scripts/owner-status.js --brief <n> --before "…" --now "…"
+  --phase "…"` (une phrase simple chacun) ; mettre `--phase` à jour aux grandes étapes. **À la fin** : `--new "…"` (nouveau depuis
+  le dernier rapport) et `--test "…"` (l'essai concret restant), ou `--no-game-test "<contrôle automatique restant, ou : aucun>"`.
+- **Titre** : si le ticket est repris pour une demande vraiment différente, ou pour un reste de recette précis, le renommer
+  (`gh issue edit <n> --title "…"`) en français simple selon le travail actuel. Garder `[Pn][Domaine]`, numéro, labels, description
+  et historique. Pas de renommage à chaque étape ; jamais « création de X » si X est en ligne. Un titre changé ne relance,
+  ne rouvre et ne ferme rien. Périmètre distinct et autonome → proposer un nouveau ticket, sans doublon.
+- **`summary`, rapport, commentaire** : après le statut obligatoire (#139), une phrase « Déjà livré : … → Cette session : … »,
+  puis la version servie et l'essai restant. `next_action` contient **l'essai lui-même** (« Collection → Diglings → Retour »), pas
+  « voir le commentaire ». Ne jamais redemander une validation déjà consignée.
+- **Mots distincts** : en cours · prévu · bloqué · intégré, pas en ligne · en ligne, à essayer · en ligne, rien à essayer.
+  Ticket technique : écrire « pas de test en jeu ».
+- **Simple mise à jour de statut ou de label** : aucun développement, rapport complet ni commentaire en double.
+
 ## Onglet 🔜 Bientôt tenu à jour à chaque livraison (#121, décision du propriétaire du 17/12/2026)
 
 L'onglet Bientôt de la cloche annonce aux testeurs les fonctionnalités **autorisées et en cours de
@@ -134,6 +153,23 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
   fois au démarrage (`admin_config_decisions`, id `issue<n>-…`, note citant l'autorisation du propriétaire) ; elle
   n'est jamais rejouée après un OFF fait dans le panel. Le « GO + note » exigé par un drapeau (#131, PvP…) est cette
   autorisation écrite : la session le saisit en la citant. La clôture du ticket reste au propriétaire après sa recette.
+- **Deux modes joueur, jamais de recette de gameplay réservée à `lody` (décision du propriétaire du 26/12/2026, prime sur toute
+  restriction de recette antérieure)**. Même gameplay, mêmes accès et mêmes statuts pour le propriétaire et un inscrit :
+  - **BÊTA — progression réelle** (`public`) : fonctionnalité mûre, contrôlée et autorisée ; débits, gains, durées et règles réels. Pastille
+    BÊTA là où c'est utile (`beta: true` dans `FEATURES`, `public/js/modeBadge.js`), confirmation avant toute dépense réelle.
+  - **TEST — essai gratuit isolé** (`test`) : gameplay jouable mais pas prêt ou pas arbitré pour l'économie réelle, ouvert à tous les
+    inscrits. Données, consommables, énergie et temps de test par compte ; **aucun** débit, gain, statistique, classement, mission, œuf ni
+    immobilisation réels ; jamais de conversion vers le réel, données de test existantes conservées. Pastille TEST visible à l'entrée et
+    sur l'écran. La fonctionnalité déclare `testReady: '<preuve>'` seulement quand ses tests prouvent cette isolation pour un compte
+    standard ET `lody` ; sans elle le serveur refuse le mode. Pas de GO à redemander pour ouvrir un TEST sûr.
+  - **Ni l'un ni l'autre possible** (inachevé, dangereux, isolation absente) → OFF, « en développement », avec un ticket de suivi
+    (`FOLLOWUPS` de `scripts/beta-flags-audit.js`). Jamais une fausse simulation ni un vrai débit déguisé en test.
+  - Restent strictement privés : outils admin, injections, avance d'horloge, journaux, données sensibles, bac à sable de mise au point.
+    Aucun bouton global « Avant-premières ». Un OFF fait dans le panel n'est jamais rejoué.
+- **Statut obligatoire de chaque livraison** — rapport, commentaire, rapport de nuit et début du `summary` du superviseur (affiché par
+  `digorch status`) : **EN LIGNE — BÊTA RÉELLE (tous)**, **EN LIGNE — TEST GRATUIT (tous)** ou **NON EN LIGNE / en développement**
+  (intégré ≠ déployé), avec le SHA servi, ce que les joueurs peuvent réellement essayer et, si besoin, le ticket dont dépend
+  l'ouverture. Jamais seulement « recette propriétaire ».
 - **Plus d'avant-première de gameplay réservée au seul compte `lody`** : une fonctionnalité de jeu terminée,
   autorisée et testée est ouverte à **tous les comptes inscrits** (mode `public`), sans liste propriétaire. Le mode
   privé/pilote ne sert plus qu'au **bac à sable technique** (recette isolée, données synthétiques) d'une fonctionnalité
@@ -156,7 +192,8 @@ séparation dev/test/production, #140), l'objectif est de tester les **mécaniqu
   interdiction explicite.)
 - **Audit** : `node scripts/beta-flags-audit.js --db /home/ubuntu/Dig/server/data/dig.sqlite` (lecture seule) liste
   drapeaux et listes restreintes, signale les « lody seul » et ce qui n'a pas d'exception documentée (`--strict` :
-  code 1). Toute restriction voulue est ajoutée à `EXCEPTIONS` du script avec sa raison. Lance-le à chaque livraison
+  code 1). Toute restriction voulue est ajoutée à `EXCEPTIONS` du script avec sa raison ; une ouverture décidée mais portée par un ticket, à
+  `FOLLOWUPS` (retirée par le ticket qui ouvre). Lance-le à chaque livraison
   qui touche un drapeau et cite l'inventaire avant/après dans le rapport.
 - **Rapport et mail** : SHA, drapeaux changés (avant → après), recette joueur concrète, entrée de changelog
   (`replacesSoon` si une annonce Bientôt existait). Ne signaler comme blocage que les vrais blocages (exceptions

@@ -250,18 +250,18 @@ test('panel : réglages validés, géométrie verrouillée, recettes, catalogue 
   assert.deepStrictEqual(S().landRecipe, { coins: 6000, gems: 1, fragments: 1, materials: { pierre: 50 } });
   village.updateSettings({ landRecipe: village.DEFAULT_SETTINGS.landRecipe, maxParcels: 9 }, { actor: 'test' });
   // Bouton « Ajouter »
-  const add = village.saveCatalogItem('puits', { kind: 'decoration', w: 1, h: 1, status: 'active', icon: '🪣', color: '#336699', names: { fr: 'Puits', en: 'Well' }, recipe: { coins: 100 } }, { actor: 'test' });
-  assert.deepStrictEqual([add.id, add.w, add.status, add.names.en], ['puits', 1, 'active', 'Well']);
-  err(() => village.saveCatalogItem('Puits!', { names: { fr: 'x' } }), 'bad_id');
+  const add = village.saveCatalogItem('banc', { kind: 'decoration', w: 1, h: 1, status: 'active', icon: '🪑', color: '#336699', names: { fr: 'Banc', en: 'Bench' }, recipe: { coins: 100 } }, { actor: 'test' });
+  assert.deepStrictEqual([add.id, add.w, add.status, add.names.en], ['banc', 1, 'active', 'Bench']);
+  err(() => village.saveCatalogItem('Banc!', { names: { fr: 'x' } }), 'bad_id');
   err(() => village.saveCatalogItem('maison2', { kind: 'house', w: 4, h: 4, status: 'active', names: { fr: 'Autre maison' } }), 'house_exists');
   err(() => village.saveCatalogItem('maison', { w: 3 }), 'footprint_locked');
   err(() => village.saveCatalogItem('cabane', { kind: 'house', w: 5, h: 5, status: 'hidden', names: { fr: 'x' } }), 'bad_footprint');
-  err(() => village.saveCatalogItem('puits', { image: 'https://example.com/x.png' }), 'bad_image');
+  err(() => village.saveCatalogItem('banc', { image: 'https://example.com/x.png' }), 'bad_image');
   const view = village.adminView();
   assert.ok(view.geometryLocked && view.stats.villages >= 1 && view.stats.withHouse >= 1);
   assert.ok(view.audit.some(a => a.action === 'catalog_add'));
   assert.throws(() => db.getDb().prepare('DELETE FROM village_audit').run(), /ajout seul/);
-  village.saveCatalogItem('puits', { status: 'hidden' }, { actor: 'test' });
+  village.saveCatalogItem('banc', { status: 'hidden' }, { actor: 'test' });
 });
 
 test('décision du propriétaire : village public une seule fois, jamais contre un choix du panel', () => {

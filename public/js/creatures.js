@@ -1,5 +1,5 @@
 /**
- * creatures.js — Œufs fossilisés, incubation interactive et créatures (#135). Dessine deux onglets de l'inventaire
+ * creatures.js — Œufs fossilisés, incubation interactive et créatures (#135). Dessine deux onglets de Collection
  * (Collection → 🎒 Inventaire) : « 🥚 Objets spéciaux » (œufs, incubation) et « 🦎 Créatures ». Tout vient du serveur
  * (GET /api/creatures) : un compte sans accès reçoit un 404 et ces onglets n'apparaissent pas.
  *
@@ -12,7 +12,7 @@ const DigCreatures = (() => {
 
   const TXT = {
     fr: {
-      an_title: '🎞️ Prototype d\'animation', an_before: 'Image fixe', an_idle: 'Repos', an_walk: 'Marche', an_toggle: 'Animer mes {DIGLINGS} sur cet appareil', an_reduced: 'Ton appareil demande moins d\'animations : images fixes.',
+      an_title: '{n} prend vie', an_note: 'Démonstration : ce {DIGLING} ne rejoint pas les tiens.', an_before: 'Image fixe', an_idle: 'Repos', an_walk: 'Marche', an_toggle: 'Animer les {DIGLINGS} sur cet appareil', an_reduced: 'Ton appareil demande moins d\'animations : images fixes.',
       tab_special: '🥚 Objets spéciaux', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Avant-première : œufs et charbon de TEST, horloge accélérée (×{k}). Rien ne touche ta vraie partie.',
       egg: 'Œuf fossilisé', serial: 'n° {n} / {c}', serial_test: 'n° {n} (TEST)', found: 'Trouvé le {d}', edition: '{e}',
       no_special: 'Aucun objet spécial pour l\'instant. Les œufs fossilisés sont extrêmement rares : continue de miner !',
@@ -48,11 +48,13 @@ const DigCreatures = (() => {
       i_fuel1: '+1 🔥', i_fuel_fill: 'Remplir (+{n})', i_left: 'Éclosion dans ≈ {t}', i_paused: 'En pause — rien n\'est perdu', i_rules: 'Règles',
       i_rules_txt: 'Chaleur : {f} charbon/h, réserve {m} (≈ {h}). Soin : toutes les {c}. Sans chaleur ou sans soin, l\'incubation se met en pause sans rien perdre, et reprend dès que tu agis. Calculé par le serveur, même hors ligne. Durée : {d}.',
       i_test: '🧪 Œuf de recette', i_test_c: '🧪 {DIGLING} de recette', i_test_note: 'Œuf expérimental : sans effet sur le classement ni bonus, non échangeable.', i_hatching: 'Éclosion…', i_meet: 'Voici {n} !',
-      i_sheet: 'Fiche dans Collection → 🎒 Inventaire → 🦎 {DIGLINGS}.', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
+      i_sheet: 'Toujours dans Collection → 🦎 {DIGLINGS}.', i_see: 'Voir {n}', i_close: 'Fermer', i_stock: 'Charbon en stock : {n}', i_retry: 'Réessayer',
       ch_referral: 'Cadeau de parrainage', ch_admin: 'Recette', disc_title_ref: 'Œuf de parrainage reçu !', disc_story_ref: 'Tes filleuls ont creusé profond : ce gros œuf chaud est ta récompense. Quelque chose bouge à l\'intérieur…',
       disc_title_test: 'Œuf expérimental reçu', disc_story_test: 'Un œuf de recette pour tester l\'incubateur : place-le dans ton incubateur du village.',
+      d_line: 'Régime : {d}', x_got_bag: 'Butin de recette (non crédité) :', x_got_real: 'Ajouté à ton inventaire :', x_natural: '{n} trouvailles selon son régime{d}', x_natural_none: 'Rien pour son régime ({d}) ici', x_seed: '{p} %', x_seed_t: 'Trouvaille rare : {p} % de chance par sortie', x_sim: 'régime simulé', x_bag: '🧪 Inventaire de recette (non crédité)',
+      x_natural_txt: 'Le lieu décide de ce qui s\'y trouve, le régime de l\'espèce décide de ce que ton {DIGLING} rapporte. Aucun besoin de le nourrir.',
       x_title: '🧭 Exploration', x_test: '🧪 Recette', x_pick: 'Choisis une zone', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Repos : encore {t}',
-      x_depart: '🎒 Départ…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
+      x_depart: '🥾 En chemin…', x_explore: '🔎 Explore {z}', x_return: '🏃 Sur le retour…', x_back: '🏡 Rentrée avec un butin !', x_left: 'Retour dans {t}',
       x_claim: '🎒 Récupérer le butin', x_got: 'Butin rapporté : {l} — ajouté à ton inventaire', x_got_test: 'Butin de recette : {l} (non crédité)', x_nothing: 'rien cette fois',
       x_test_loot: '🧪 Cumul de tes recettes (non crédité) : {l}', x_test_legacy: '🗄️ Anciennes recettes, ressources de mine retirées (non créditées) : {l}', x_old: 'ancien', x_last_test: 'Dernier butin de recette (non crédité) : {l}', x_rules: 'Règles',
       x_rules_txt: 'Une exploration dure {d} et coûte ⚡{c} de stamina. La stamina revient à la maison (+{r} par heure) ; ton absence ne coûte rien. Une seule exploration à la fois. Le butin (ressources hors mine seulement) est tiré au départ et récupéré au retour, une seule fois.',
@@ -60,6 +62,7 @@ const DigCreatures = (() => {
       e_tired: 'Ton {DIGLING} est trop fatigué : laisse-le se reposer.', e_already_away: 'Ton {DIGLING} est déjà en exploration.', e_not_back: 'Pas encore rentrée.',
       e_nothing_to_claim: 'Butin déjà récupéré.', e_explore_closed: 'L\'exploration n\'est pas encore ouverte.', e_explore_soon: 'Les explorations arrivent bientôt.',
       // #163 — premier œuf, bestiaire, types, numéro public
+      egg_cave: 'Œuf cavernicole', disc_title_cave: 'La colonie te confie un œuf', disc_story_cave: 'Tu as franchi chaque étape de la grotte. Au fond du nid, un œuf de calcaire luit doucement : aucune mine n\'en cache de pareil.', e_in_cave: 'Ton {DIGLING} combat dans une grotte.',
       egg_starter: 'Œuf moussu', serial_open: 'n° {n}', ch_starter: 'Premier œuf',
       starter_line: '🌱 Premier œuf : {b} / {g} blocs cassés à la main. Il arrive au plus tard au {g}e (l\'Auto-Dig ne compte pas).',
       found_toast_starter: 'Tu as trouvé ton premier œuf ! 🥚', disc_title_starter: 'Ton premier œuf !',
@@ -74,6 +77,11 @@ const DigCreatures = (() => {
       need_event_inc: '❄️ Œuf d\'événement : il se couve dans l\'Incubateur événementiel du village.', build_inc: '🏗️ Construire l\'incubateur', open_village: '🏡 Ouvrir le village',
       i_wrong_event: 'Œuf d\'événement : à couver dans l\'Incubateur événementiel.', i_wrong_ordinary: 'Cet incubateur est réservé aux œufs d\'événement.', i_event_tag: '❄️ Événement',
       st_title: '🌱 Ton premier œuf', st_gift: 'Offert · 1 par compte', st_blocks: '{b} / {g} blocs', st_help: 'Casse des blocs à la main : ton premier œuf peut apparaître à chaque bloc, et au plus tard au {g}e. L\'Auto-Dig et les bombes ne comptent pas. Différent des œufs fossiles en édition limitée.', st_help_btn: 'Comment ça marche ?', rules_btn: 'Règles de l\'incubation', disc_secret: 'Le {DIGLING} qui dort dedans reste un mystère jusqu\'à l\'éclosion.', disc_inv: '🎒 Voir mon œuf', disc_ok: 'Génial !', disc_congrats: 'Bravo !', b_count: 'Espèces découvertes : {d} / {t}', b_test_note: 'Ton {DIGLING} de recette n\'entre pas dans le bestiaire.', b_type: 'Type', b_rarity: 'Rareté',
+      cat_title: 'Catalyseurs', cat_get: '⚗️ Fabriquer des catalyseurs', cat_build: '⚗️ Construire l\'Atelier d\'alchimie', cat_need: 'D\'abord au chaud et caressé.', cat_eta: 'Reste {a} → {b}', cat_eta_ready: 'Reste {a} → prêt à éclore',
+      cat_loss: '⚠️ {l} de ce catalyseur seront perdues.', cat_smaller: '{n} suffirait.', cat_use: 'Utiliser', cat_use_loss: 'Utiliser quand même', cat_cancel: 'Annuler', cat_stock: 'en stock : {n}',
+      cat_done: '−{g} d\'incubation · reste {t}', cat_done_ready: '−{g} d\'incubation · ton œuf est prêt à éclore ! ✨',
+      e_catalyst_waste: 'Une partie serait perdue : confirme ou choisis un plus petit catalyseur. Rien n\'a été utilisé.', e_catalyst_cold: 'Remets d\'abord du charbon : rien n\'a été utilisé.', e_catalyst_care: 'Caresse d\'abord ton œuf : rien n\'a été utilisé.',
+      e_catalyst_test: 'Un œuf de test garde son temps réel : aucun catalyseur.', e_catalyst_off: 'Les catalyseurs sont en pause. Ton stock est conservé.', e_no_catalyst: 'Tu n\'as plus ce catalyseur.', e_recipe_changed: 'L\'effet de ce catalyseur vient de changer : vérifie-le. Rien n\'a été utilisé.',
       loading: 'Chargement…', d: 'j', h: 'h', m: 'min',
       // #168 — cadeau de Noël 2026 (œuf Niviko) et expéditions hivernales
       egg_xmas: 'Œuf de Noël', disc_title_xmas: 'Ton cadeau de Noël !', disc_kicker_xmas: '🎄 Joyeux Noël !',
@@ -91,7 +99,7 @@ const DigCreatures = (() => {
       e_daily_limit: 'Plus d\'expédition aujourd\'hui : reviens demain.', e_givre_off: 'Les expéditions hivernales sont en pause.',
     },
     en: {
-      an_title: '🎞️ Animation prototype', an_before: 'Still image', an_idle: 'Idle', an_walk: 'Walk', an_toggle: 'Animate my {DIGLINGS} on this device', an_reduced: 'Your device asks for reduced motion: still images.',
+      an_title: '{n} comes to life', an_note: 'Demonstration: this one doesn\'t join your {DIGLINGS}.', an_before: 'Still image', an_idle: 'Idle', an_walk: 'Walk', an_toggle: 'Animate {DIGLINGS} on this device', an_reduced: 'Your device asks for reduced motion: still images.',
       tab_special: '🥚 Special items', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Preview: TEST eggs and coal, accelerated clock (×{k}). Nothing touches your real game.',
       egg: 'Fossil egg', serial: 'No. {n} / {c}', serial_test: 'No. {n} (TEST)', found: 'Found on {d}', edition: '{e}',
       no_special: 'No special items yet. Fossil eggs are extremely rare: keep digging!',
@@ -127,17 +135,20 @@ const DigCreatures = (() => {
       i_fuel1: '+1 🔥', i_fuel_fill: 'Fill (+{n})', i_left: 'Hatches in ≈ {t}', i_paused: 'Paused — nothing is lost', i_rules: 'Rules',
       i_rules_txt: 'Heat: {f} coal/h, reserve {m} (≈ {h}). Care: every {c}. Without heat or care, incubation pauses without losing anything and resumes as soon as you act. Computed by the server, even offline. Duration: {d}.',
       i_test: '🧪 Test egg', i_test_c: '🧪 Test {DIGLING}', i_test_note: 'Experimental egg: no effect on rankings or bonuses, not tradable.', i_hatching: 'Hatching…', i_meet: 'Meet {n}!',
-      i_sheet: 'Card in Collection → 🎒 Inventory → 🦎 {DIGLINGS}.', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
+      i_sheet: 'Always in Collection → 🦎 {DIGLINGS}.', i_see: 'See {n}', i_close: 'Close', i_stock: 'Coal in stock: {n}', i_retry: 'Retry',
       ch_referral: 'Referral gift', ch_admin: 'Test', disc_title_ref: 'Referral egg received!', disc_story_ref: 'Your friends dug deep: this big warm egg is your reward. Something is moving inside…',
       disc_title_test: 'Experimental egg received', disc_story_test: 'A test egg to try the incubator: place it in your village incubator.',
+      d_line: 'Diet: {d}', x_got_bag: 'Test loot (not credited):', x_got_real: 'Added to your inventory:', x_natural: '{n} finds based on its diet{d}', x_natural_none: 'Nothing for its diet ({d}) here', x_seed: '{p}%', x_seed_t: 'Rare find: {p}% chance per trip', x_sim: 'simulated diet', x_bag: '🧪 Test inventory (not credited)',
+      x_natural_txt: 'The place decides what can be found, the species\' diet decides what your {DIGLING} brings back. You never need to feed it.',
       x_title: '🧭 Exploration', x_test: '🧪 Test run', x_pick: 'Pick a zone', x_go: 'Go · {t} · ⚡{c}', x_tired: 'Resting: {t} left',
-      x_depart: '🎒 Setting off…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
+      x_depart: '🥾 On the way…', x_explore: '🔎 Exploring {z}', x_return: '🏃 On the way back…', x_back: '🏡 Back with some loot!', x_left: 'Back in {t}',
       x_claim: '🎒 Collect the loot', x_got: 'Loot brought back: {l} — added to your inventory', x_got_test: 'Test loot: {l} (not credited)', x_nothing: 'nothing this time',
       x_test_loot: '🧪 All your test runs (not credited): {l}', x_test_legacy: '🗄️ Older test runs, mine resources removed (not credited): {l}', x_old: 'old', x_last_test: 'Last test loot (not credited): {l}', x_rules: 'Rules',
       x_rules_txt: 'An exploration lasts {d} and costs ⚡{c} stamina. Stamina comes back at home (+{r} per hour); being away costs you nothing. One exploration at a time. The loot (off-mine resources only) is drawn at departure and collected on return, only once.',
       x_test_txt: 'Test run: the loot is recorded separately and never enters your inventory.', x_last: 'Last loot: {l}',
       e_tired: 'Your {DIGLING} is too tired: let it rest.', e_already_away: 'Your {DIGLING} is already exploring.', e_not_back: 'Not back yet.',
       e_nothing_to_claim: 'Loot already collected.', e_explore_closed: 'Exploration is not open yet.', e_explore_soon: 'Explorations are coming soon.',
+      egg_cave: 'Cave egg', disc_title_cave: 'The colony entrusts you with an egg', disc_story_cave: 'You made it through every stage of the cave. Deep in the nest, a limestone egg glows softly: no mine hides one like it.', e_in_cave: 'Your {DIGLING} is fighting in a cave.',
       egg_starter: 'Mossy egg', serial_open: 'No. {n}', ch_starter: 'First egg',
       starter_line: '🌱 First egg: {b} / {g} blocks broken by hand. It arrives by block {g} at the latest (Auto-Dig does not count).',
       found_toast_starter: 'You found your first egg! 🥚', disc_title_starter: 'Your first egg!',
@@ -152,6 +163,11 @@ const DigCreatures = (() => {
       need_event_inc: '❄️ Event egg: it is incubated in the village Event incubator.', build_inc: '🏗️ Build the incubator', open_village: '🏡 Open the village',
       i_wrong_event: 'Event egg: incubate it in the Event incubator.', i_wrong_ordinary: 'This incubator is reserved for event eggs.', i_event_tag: '❄️ Event',
       st_title: '🌱 Your first egg', st_gift: 'Free · 1 per account', st_blocks: '{b} / {g} blocks', st_help: 'Break blocks by hand: your first egg can appear on any block, and at the latest on block {g}. Auto-Dig and bombs don\'t count. Different from the limited-edition fossil eggs.', st_help_btn: 'How does it work?', rules_btn: 'Incubation rules', disc_secret: 'The {DIGLING} sleeping inside stays a mystery until it hatches.', disc_inv: '🎒 See my egg', disc_ok: 'Awesome!', disc_congrats: 'Well done!', b_count: 'Species discovered: {d} / {t}', b_test_note: 'Your test {DIGLING} is not part of the bestiary.', b_type: 'Type', b_rarity: 'Rarity',
+      cat_title: 'Catalysts', cat_get: '⚗️ Craft catalysts', cat_build: '⚗️ Build the Alchemy workshop', cat_need: 'Warm and petted first.', cat_eta: '{a} left → {b}', cat_eta_ready: '{a} left → ready to hatch',
+      cat_loss: '⚠️ {l} of this catalyst will be lost.', cat_smaller: '{n} would be enough.', cat_use: 'Use', cat_use_loss: 'Use anyway', cat_cancel: 'Cancel', cat_stock: 'in stock: {n}',
+      cat_done: '−{g} of incubation · {t} left', cat_done_ready: '−{g} of incubation · your egg is ready to hatch! ✨',
+      e_catalyst_waste: 'Part of it would be lost: confirm or pick a smaller catalyst. Nothing was used.', e_catalyst_cold: 'Add coal first: nothing was used.', e_catalyst_care: 'Pet your egg first: nothing was used.',
+      e_catalyst_test: 'A test egg keeps its real time: no catalysts.', e_catalyst_off: 'Catalysts are paused. Your stock is kept.', e_no_catalyst: 'You no longer have this catalyst.', e_recipe_changed: 'This catalyst\'s effect has just changed: check it. Nothing was used.',
       loading: 'Loading…', d: 'd', h: 'h', m: 'min',
       egg_xmas: 'Christmas egg', disc_title_xmas: 'Your Christmas present!', disc_kicker_xmas: '🎄 Merry Christmas!',
       disc_story_xmas: 'A frosty egg tied with a red ribbon was waiting for you under the tree. Merry Christmas and happy 2027! Keep it warm in your incubator to hatch it.',
@@ -167,7 +183,7 @@ const DigCreatures = (() => {
       e_daily_limit: 'No more expeditions today: come back tomorrow.', e_givre_off: 'Winter expeditions are paused.',
     },
     nl: {
-      an_title: '🎞️ Animatieprototype', an_before: 'Stilstaand', an_idle: 'Rust', an_walk: 'Wandelen', an_toggle: 'Mijn {DIGLINGS} animeren op dit toestel', an_reduced: 'Je toestel vraagt minder animaties: stilstaande beelden.',
+      an_title: '{n} komt tot leven', an_note: 'Demonstratie: deze komt niet bij jouw {DIGLINGS}.', an_before: 'Stilstaand', an_idle: 'Rust', an_walk: 'Wandelen', an_toggle: '{DIGLINGS} animeren op dit toestel', an_reduced: 'Je toestel vraagt minder animaties: stilstaande beelden.',
       tab_special: '🥚 Speciale voorwerpen', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Voorproef: TEST-eieren en -steenkool, versnelde klok (×{k}). Niets raakt je echte spel.',
       egg: 'Fossiel ei', serial: 'nr. {n} / {c}', serial_test: 'nr. {n} (TEST)', found: 'Gevonden op {d}', edition: '{e}',
       no_special: 'Nog geen speciale voorwerpen. Fossiele eieren zijn uiterst zeldzaam: blijf graven!',
@@ -203,17 +219,20 @@ const DigCreatures = (() => {
       i_fuel1: '+1 🔥', i_fuel_fill: 'Vullen (+{n})', i_left: 'Komt uit over ≈ {t}', i_paused: 'Gepauzeerd — er gaat niets verloren', i_rules: 'Regels',
       i_rules_txt: 'Warmte: {f} steenkool/u, reserve {m} (≈ {h}). Zorg: om de {c}. Zonder warmte of zorg pauzeert het broeden zonder verlies en gaat het verder zodra je iets doet. Berekend door de server, ook offline. Duur: {d}.',
       i_test: '🧪 Testei', i_test_c: '🧪 Test-{DIGLING}', i_test_note: 'Experimenteel ei: geen effect op klassement of bonussen, niet ruilbaar.', i_hatching: 'Uitkomen…', i_meet: 'Maak kennis met {n}!',
-      i_sheet: 'Fiche in Collectie → 🎒 Inventaris → 🦎 {DIGLINGS}.', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
+      i_sheet: 'Altijd in Collectie → 🦎 {DIGLINGS}.', i_see: '{n} bekijken', i_close: 'Sluiten', i_stock: 'Steenkool in voorraad: {n}', i_retry: 'Opnieuw',
       ch_referral: 'Peterschapscadeau', ch_admin: 'Test', disc_title_ref: 'Peterschapsei ontvangen!', disc_story_ref: 'Je vrienden groeven diep: dit grote warme ei is je beloning. Er beweegt iets binnenin…',
       disc_title_test: 'Experimenteel ei ontvangen', disc_story_test: 'Een testei om de broedmachine te proberen: leg het in de broedmachine van je dorp.',
+      d_line: 'Dieet: {d}', x_got_bag: 'Testbuit (niet bijgeschreven):', x_got_real: 'Toegevoegd aan je inventaris:', x_natural: '{n} vondsten volgens zijn dieet{d}', x_natural_none: 'Hier is niets voor zijn dieet ({d})', x_seed: '{p}%', x_seed_t: 'Zeldzame vondst: {p}% kans per tocht', x_sim: 'gesimuleerd dieet', x_bag: '🧪 Testinventaris (niet bijgeschreven)',
+      x_natural_txt: 'De plek bepaalt wat er te vinden is, het dieet van de soort bepaalt wat je {DIGLING} meebrengt. Je hoeft hem nooit te voeren.',
       x_title: '🧭 Verkenning', x_test: '🧪 Testronde', x_pick: 'Kies een zone', x_go: 'Vertrek · {t} · ⚡{c}', x_tired: 'Rust: nog {t}',
-      x_depart: '🎒 Vertrek…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
+      x_depart: '🥾 Onderweg…', x_explore: '🔎 Verkent {z}', x_return: '🏃 Op de terugweg…', x_back: '🏡 Terug met buit!', x_left: 'Terug over {t}',
       x_claim: '🎒 Buit ophalen', x_got: 'Meegebrachte buit: {l} — in je inventaris', x_got_test: 'Testbuit: {l} (niet bijgeschreven)', x_nothing: 'niets deze keer',
       x_test_loot: '🧪 Totaal van je testrondes (niet bijgeschreven): {l}', x_test_legacy: '🗄️ Oudere testrondes, mijngrondstoffen verwijderd (niet bijgeschreven): {l}', x_old: 'oud', x_last_test: 'Laatste testbuit (niet bijgeschreven): {l}', x_rules: 'Regels',
       x_rules_txt: 'Een verkenning duurt {d} en kost ⚡{c} uithouding. Uithouding komt thuis terug (+{r} per uur); je afwezigheid kost niets. Eén verkenning tegelijk. De buit (alleen grondstoffen van buiten de mijn) wordt bij vertrek getrokken en bij terugkeer opgehaald, maar één keer.',
       x_test_txt: 'Testronde: de buit wordt apart genoteerd en komt nooit in je inventaris.', x_last: 'Laatste buit: {l}',
       e_tired: 'Je {DIGLING} is te moe: laat hem rusten.', e_already_away: 'Je {DIGLING} is al op verkenning.', e_not_back: 'Nog niet terug.',
       e_nothing_to_claim: 'Buit al opgehaald.', e_explore_closed: 'Verkennen is nog niet open.', e_explore_soon: 'Verkenningen komen binnenkort.',
+      egg_cave: 'Grottenei', disc_title_cave: 'De kolonie vertrouwt je een ei toe', disc_story_cave: 'Je hebt elke etappe van de grot doorstaan. Diep in het nest gloeit zacht een kalkstenen ei: geen enkele mijn verbergt er zo een.', e_in_cave: 'Je {DIGLING} vecht in een grot.',
       egg_starter: 'Bemost ei', serial_open: 'nr. {n}', ch_starter: 'Eerste ei',
       starter_line: '🌱 Eerste ei: {b} / {g} blokken met de hand gebroken. Het komt uiterlijk bij blok {g} (Auto-Dig telt niet).',
       found_toast_starter: 'Je hebt je eerste ei gevonden! 🥚', disc_title_starter: 'Je eerste ei!',
@@ -228,6 +247,11 @@ const DigCreatures = (() => {
       need_event_inc: '❄️ Evenementei: het broedt in de Evenementbroedmachine van je dorp.', build_inc: '🏗️ Broedmachine bouwen', open_village: '🏡 Dorp openen',
       i_wrong_event: 'Evenementei: laat het uitbroeden in de Evenementbroedmachine.', i_wrong_ordinary: 'Deze broedmachine is alleen voor evenementeieren.', i_event_tag: '❄️ Evenement',
       st_title: '🌱 Je eerste ei', st_gift: 'Gratis · 1 per account', st_blocks: '{b} / {g} blokken', st_help: 'Breek blokken met de hand: je eerste ei kan bij elk blok verschijnen, en uiterlijk bij blok {g}. Auto-Dig en bommen tellen niet. Anders dan de fossiele eieren in beperkte oplage.', st_help_btn: 'Hoe werkt het?', rules_btn: 'Regels van het broeden', disc_secret: 'De {DIGLING} die erin slaapt, blijft een geheim tot het uitkomt.', disc_inv: '🎒 Bekijk mijn ei', disc_ok: 'Geweldig!', disc_congrats: 'Bravo!', b_count: 'Ontdekte soorten: {d} / {t}', b_test_note: 'Je test-{DIGLING} telt niet mee in het bestiarium.', b_type: 'Type', b_rarity: 'Zeldzaamheid',
+      cat_title: 'Katalysatoren', cat_get: '⚗️ Katalysatoren maken', cat_build: '⚗️ De Alchemistenwerkplaats bouwen', cat_need: 'Eerst warm en geaaid.', cat_eta: 'Nog {a} → {b}', cat_eta_ready: 'Nog {a} → klaar om uit te komen',
+      cat_loss: '⚠️ {l} van deze katalysator gaat verloren.', cat_smaller: '{n} volstaat.', cat_use: 'Gebruiken', cat_use_loss: 'Toch gebruiken', cat_cancel: 'Annuleren', cat_stock: 'in voorraad: {n}',
+      cat_done: '−{g} broedtijd · nog {t}', cat_done_ready: '−{g} broedtijd · je ei is klaar om uit te komen! ✨',
+      e_catalyst_waste: 'Een deel zou verloren gaan: bevestig of kies een kleinere katalysator. Er is niets gebruikt.', e_catalyst_cold: 'Voeg eerst steenkool toe: er is niets gebruikt.', e_catalyst_care: 'Aai eerst je ei: er is niets gebruikt.',
+      e_catalyst_test: 'Een testei behoudt zijn echte tijd: geen katalysatoren.', e_catalyst_off: 'Katalysatoren zijn gepauzeerd. Je voorraad blijft bewaard.', e_no_catalyst: 'Je hebt deze katalysator niet meer.', e_recipe_changed: 'Het effect van deze katalysator is net gewijzigd: controleer het. Er is niets gebruikt.',
       loading: 'Laden…', d: 'd', h: 'u', m: 'min',
       egg_xmas: 'Kerstei', disc_title_xmas: 'Je kerstcadeau!', disc_kicker_xmas: '🎄 Vrolijk kerstfeest!',
       disc_story_xmas: 'Een berijpt ei met een rood lint wachtte op je onder de kerstboom. Vrolijk kerstfeest en een fijn 2027! Houd het warm in je broedmachine om het te laten uitkomen.',
@@ -243,7 +267,7 @@ const DigCreatures = (() => {
       e_daily_limit: 'Vandaag geen expeditie meer: kom morgen terug.', e_givre_off: 'De winterexpedities zijn gepauzeerd.',
     },
     es: {
-      an_title: '🎞️ Prototipo de animación', an_before: 'Imagen fija', an_idle: 'Reposo', an_walk: 'Marcha', an_toggle: 'Animar mis {DIGLINGS} en este dispositivo', an_reduced: 'Tu dispositivo pide menos animaciones: imágenes fijas.',
+      an_title: '{n} cobra vida', an_note: 'Demostración: no se une a tus {DIGLINGS}.', an_before: 'Imagen fija', an_idle: 'Reposo', an_walk: 'Marcha', an_toggle: 'Animar los {DIGLINGS} en este dispositivo', an_reduced: 'Tu dispositivo pide menos animaciones: imágenes fijas.',
       tab_special: '🥚 Objetos especiales', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Vista previa: huevos y carbón de PRUEBA, reloj acelerado (×{k}). Nada toca tu partida real.',
       egg: 'Huevo fósil', serial: 'n.º {n} / {c}', serial_test: 'n.º {n} (PRUEBA)', found: 'Encontrado el {d}', edition: '{e}',
       no_special: 'Aún no tienes objetos especiales. Los huevos fósiles son extremadamente raros: ¡sigue cavando!',
@@ -279,17 +303,20 @@ const DigCreatures = (() => {
       i_fuel1: '+1 🔥', i_fuel_fill: 'Llenar (+{n})', i_left: 'Eclosiona en ≈ {t}', i_paused: 'En pausa — no se pierde nada', i_rules: 'Reglas',
       i_rules_txt: 'Calor: {f} carbón/h, reserva {m} (≈ {h}). Cuidados: cada {c}. Sin calor o sin cuidados, la incubación se pausa sin perder nada y sigue en cuanto actúas. Calculado por el servidor, incluso sin conexión. Duración: {d}.',
       i_test: '🧪 Huevo de prueba', i_test_c: '🧪 {DIGLING} de prueba', i_test_note: 'Huevo experimental: sin efecto en la clasificación ni bonus, no intercambiable.', i_hatching: 'Eclosionando…', i_meet: '¡Te presentamos a {n}!',
-      i_sheet: 'Ficha en Colección → 🎒 Inventario → 🦎 {DIGLINGS}.', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
+      i_sheet: 'Siempre en Colección → 🦎 {DIGLINGS}.', i_see: 'Ver a {n}', i_close: 'Cerrar', i_stock: 'Carbón en reserva: {n}', i_retry: 'Reintentar',
       ch_referral: 'Regalo de padrino', ch_admin: 'Prueba', disc_title_ref: '¡Huevo de padrino recibido!', disc_story_ref: 'Tus ahijados cavaron hondo: este gran huevo tibio es tu recompensa. Algo se mueve dentro…',
       disc_title_test: 'Huevo experimental recibido', disc_story_test: 'Un huevo de prueba para probar la incubadora: colócalo en la incubadora de tu aldea.',
+      d_line: 'Dieta: {d}', x_got_bag: 'Botín de prueba (no acreditado):', x_got_real: 'Añadido a tu inventario:', x_natural: '{n} hallazgos según su dieta{d}', x_natural_none: 'Aquí no hay nada para su dieta ({d})', x_seed: '{p} %', x_seed_t: 'Hallazgo raro: {p} % de probabilidad por salida', x_sim: 'dieta simulada', x_bag: '🧪 Inventario de prueba (no acreditado)',
+      x_natural_txt: 'El lugar decide lo que se puede encontrar y la dieta de la especie decide lo que trae tu {DIGLING}. Nunca hace falta alimentarlo.',
       x_title: '🧭 Exploración', x_test: '🧪 Prueba', x_pick: 'Elige una zona', x_go: 'Partir · {t} · ⚡{c}', x_tired: 'Descanso: quedan {t}',
-      x_depart: '🎒 Saliendo…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
+      x_depart: '🥾 En camino…', x_explore: '🔎 Explora {z}', x_return: '🏃 De regreso…', x_back: '🏡 ¡De vuelta con botín!', x_left: 'Vuelve en {t}',
       x_claim: '🎒 Recoger el botín', x_got: 'Botín traído: {l} — añadido a tu inventario', x_got_test: 'Botín de prueba: {l} (no acreditado)', x_nothing: 'nada esta vez',
       x_test_loot: '🧪 Total de tus pruebas (no acreditado): {l}', x_test_legacy: '🗄️ Pruebas antiguas, recursos de mina retirados (no acreditados): {l}', x_old: 'antiguo', x_last_test: 'Último botín de prueba (no acreditado): {l}', x_rules: 'Reglas',
       x_rules_txt: 'Una exploración dura {d} y cuesta ⚡{c} de energía. La energía vuelve en casa (+{r} por hora); tu ausencia no cuesta nada. Una sola exploración a la vez. El botín (solo recursos de fuera de la mina) se sortea al salir y se recoge al volver, una sola vez.',
       x_test_txt: 'Prueba: el botín se anota aparte y nunca entra en tu inventario.', x_last: 'Último botín: {l}',
       e_tired: 'Tu {DIGLING} está demasiado cansado: déjalo descansar.', e_already_away: 'Tu {DIGLING} ya está explorando.', e_not_back: 'Aún no ha vuelto.',
       e_nothing_to_claim: 'Botín ya recogido.', e_explore_closed: 'La exploración aún no está abierta.', e_explore_soon: 'Las exploraciones llegan pronto.',
+      egg_cave: 'Huevo cavernícola', disc_title_cave: 'La colonia te confía un huevo', disc_story_cave: 'Has superado cada etapa de la cueva. Al fondo del nido, un huevo de caliza brilla suavemente: ninguna mina esconde uno igual.', e_in_cave: 'Tu {DIGLING} está combatiendo en una cueva.',
       egg_starter: 'Huevo musgoso', serial_open: 'n.º {n}', ch_starter: 'Primer huevo',
       starter_line: '🌱 Primer huevo: {b} / {g} bloques rotos a mano. Llega como muy tarde en el bloque {g} (el Auto-Dig no cuenta).',
       found_toast_starter: '¡Has encontrado tu primer huevo! 🥚', disc_title_starter: '¡Tu primer huevo!',
@@ -304,6 +331,11 @@ const DigCreatures = (() => {
       need_event_inc: '❄️ Huevo de evento: se incuba en la Incubadora de eventos de tu aldea.', build_inc: '🏗️ Construir la incubadora', open_village: '🏡 Abrir la aldea',
       i_wrong_event: 'Huevo de evento: incúbalo en la Incubadora de eventos.', i_wrong_ordinary: 'Esta incubadora está reservada a los huevos de evento.', i_event_tag: '❄️ Evento',
       st_title: '🌱 Tu primer huevo', st_gift: 'Gratis · 1 por cuenta', st_blocks: '{b} / {g} bloques', st_help: 'Rompe bloques a mano: tu primer huevo puede aparecer en cualquier bloque, y como muy tarde en el bloque {g}. El Auto-Dig y las bombas no cuentan. Distinto de los huevos fósiles de edición limitada.', st_help_btn: '¿Cómo funciona?', rules_btn: 'Reglas de la incubación', disc_secret: 'El {DIGLING} que duerme dentro seguirá siendo un misterio hasta que eclosione.', disc_inv: '🎒 Ver mi huevo', disc_ok: '¡Genial!', disc_congrats: '¡Bravo!', b_count: 'Especies descubiertas: {d} / {t}', b_test_note: 'Tu {DIGLING} de prueba no cuenta en el bestiario.', b_type: 'Tipo', b_rarity: 'Rareza',
+      cat_title: 'Catalizadores', cat_get: '⚗️ Fabricar catalizadores', cat_build: '⚗️ Construir el Taller de alquimia', cat_need: 'Primero caliente y acariciado.', cat_eta: 'Quedan {a} → {b}', cat_eta_ready: 'Quedan {a} → listo para eclosionar',
+      cat_loss: '⚠️ Se perderán {l} de este catalizador.', cat_smaller: 'Bastaría con {n}.', cat_use: 'Usar', cat_use_loss: 'Usar de todos modos', cat_cancel: 'Cancelar', cat_stock: 'en reserva: {n}',
+      cat_done: '−{g} de incubación · quedan {t}', cat_done_ready: '−{g} de incubación · ¡tu huevo está listo para eclosionar! ✨',
+      e_catalyst_waste: 'Se perdería una parte: confirma o elige un catalizador más pequeño. No se ha usado nada.', e_catalyst_cold: 'Añade antes carbón: no se ha usado nada.', e_catalyst_care: 'Acaricia antes tu huevo: no se ha usado nada.',
+      e_catalyst_test: 'Un huevo de prueba conserva su tiempo real: sin catalizadores.', e_catalyst_off: 'Los catalizadores están en pausa. Tu reserva se conserva.', e_no_catalyst: 'Ya no tienes este catalizador.', e_recipe_changed: 'El efecto de este catalizador acaba de cambiar: compruébalo. No se ha usado nada.',
       loading: 'Cargando…', d: 'd', h: 'h', m: 'min',
       egg_xmas: 'Huevo de Navidad', disc_title_xmas: '¡Tu regalo de Navidad!', disc_kicker_xmas: '🎄 ¡Feliz Navidad!',
       disc_story_xmas: 'Un huevo escarchado, atado con una cinta roja, te esperaba al pie del árbol. ¡Feliz Navidad y feliz 2027! Mantenlo caliente en tu incubadora para que eclosione.',
@@ -335,15 +367,20 @@ const DigCreatures = (() => {
   /** #168 — jour de Bruxelles d'un instant ; `excl` : fin exclue (01/01 00:00) → dernier jour inclus (31/12). */
   const _hd = (iso, excl) => { const t = Date.parse(iso); if (!Number.isFinite(t)) return ''; try { return new Date(excl ? t - 1 : t).toLocaleDateString(_lang(), { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' }); } catch (_) { return ''; } };
   /** Nom d'un œuf selon sa source : premier œuf, œuf de Noël (#168), sinon œuf fossilisé. */
-  const _eggName = e => tr(e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : 'egg');
+  const _eggName = e => tr(e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : e && e.channel === 'cave' ? 'egg_cave' : 'egg');
   const when = iso => { const d = _date(iso); return d ? d.toLocaleString(_lang(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
-  /** Durée courte localisée : « 4 j 3 h », « 3 h 12 min », « 12 min ». */
-  function dur(ms) {
+  /** Durée courte localisée : « 4 j 3 h », « 3 h 12 min », « 12 min ». `exact` (#169) : minutes gardées au-delà d'un jour. */
+  function dur(ms, exact = false) {
     const m = Math.max(1, Math.round(Number(ms || 0) / 60000));
     const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
-    if (d) return `${d} ${tr('d')}${h ? ` ${h} ${tr('h')}` : ''}`;
+    if (d) return `${d} ${tr('d')}${h ? ` ${h} ${tr('h')}` : ''}${exact && mi ? ` ${mi} ${tr('m')}` : ''}`;
     if (h) return `${h} ${tr('h')}${mi ? ` ${mi} ${tr('m')}` : ''}`;
     return `${mi} ${tr('m')}`;
+  }
+  /** #169 : effet d'un catalyseur — minutes réellement retirées par le serveur, puis temps restant (0 = prêt à éclore). */
+  function _catMsg(gainMs, leftMs) {
+    const g = `${num(Math.max(1, Math.round(gainMs / 60_000)))} ${tr('m')}`;
+    return leftMs > 0 ? tr('cat_done', { g, t: dur(leftMs, true) }) : tr('cat_done_ready', { g });
   }
   function _reqId() {
     try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {}
@@ -361,15 +398,24 @@ const DigCreatures = (() => {
     try { const r = await api('GET', '/api/creatures'); data = r.ok ? r.data : null; } catch (_) { data = null; }
     if (data && data.naming && typeof DigNaming !== 'undefined') DigNaming.set(data.naming);   // #163 : nom collectif du panel
     if (data && data.nowMs) _skew = data.nowMs - Date.now();
-    _loadedAt = Date.now();
+    _loadedAt = _dataAt = Date.now();
     return data;
+  }
+  let _dataAt = 0;
+  /** #191 — incubations réelles déjà connues ici (écran de l'incubateur), au format de la carte du village ; null si rien de lu. */
+  function mapIncubations() {
+    if (!data || !data.nowMs || data.sandbox) return null;
+    const list = data.eggs.filter(e => e.incubation && e.incubation.buildingId > 0).map(({ incubation: i }) => ({ id: i.id, buildingId: i.buildingId, ready: i.ready,
+      progressMs: i.progressMs, durationMs: i.durationMs, speed: i.speed, timeScale: i.timeScale, heatMs: i.fuelRealMsLeft, careMs: Math.max(0, Date.parse(i.careDueAt) - data.nowMs) }));
+    return { at: _dataAt, list };
   }
   const available = () => !!data;
   const sandbox = () => !!(data && data.sandbox);
 
   async function _act(kind, egg, extra = {}) {
     if (busy || !api) return;
-    const k = `${kind}:${egg.uuid}:${JSON.stringify(extra)}`;
+    // #169 : accepter la perte ne change pas de clé (un renvoi après coupure ne consomme jamais un second catalyseur)
+    const k = `${kind}:${egg.uuid}:${JSON.stringify({ ...extra, acceptLoss: undefined })}`;
     if (!pendingKeys.has(k)) pendingKeys.set(k, _reqId());
     busy = true; flash = null;
     const scope = _inc;   // #168 : le message n'appartient qu'à l'incubateur (ouverture) d'où part l'action
@@ -379,7 +425,8 @@ const DigCreatures = (() => {
     busy = false;
     if (!r) { flash = { ok: false, text: tr('e_net'), inc: scope }; _redraw(); return; }
     pendingKeys.delete(k);
-    if (r.data && r.data.creatures) data = r.data.creatures;
+    if (r.data && r.data.creatures) { data = r.data.creatures; _dataAt = Date.now(); }
+    if (r.ok) { try { if (typeof DigNews !== 'undefined') DigNews.refreshSoon(); } catch (_) {} }   // #191 : avis « prêt à éclore » à jour
     if (!r.ok && r.status === 429) {
       // #168 : plafond anti-rafale — rien n'a été compté, message traduit avec le délai réel
       flash = { ok: false, text: tr('e_rate', { s: Math.max(1, Math.round(Number(r.data && r.data.retryAfter) || 60)) }) };
@@ -389,6 +436,13 @@ const DigCreatures = (() => {
       flash = { ok: false, text: TXT.fr[key] ? tr(key, { room: r.data.room ?? '' }) : (r.data && r.data.error) || tr('err') };
     } else if (kind === 'care') flash = { ok: true, text: tr('petted'), pet: egg.uuid };
     else if (kind === 'fuel') flash = { ok: true, text: tr('fueled', { q: num(extra.qty) }), egg: egg.uuid };
+    else if (kind === 'catalyst') {   // #169 : gain et temps restant réels renvoyés par le serveur
+      const res = r.data.result || {};
+      _cat = null;
+      const gainMs = res.beforeMs - res.afterMs;
+      // `gainMs` conservé tant que l'œuf n'est pas prêt : le temps restant du message suit alors le compte à rebours
+      flash = { ok: true, text: _catMsg(gainMs, res.ready ? 0 : res.afterMs), egg: egg.uuid, boost: egg.uuid, gainMs: res.ready ? null : gainMs };
+    }
     else if (kind === 'incubate') flash = { ok: true, text: tr('incubated') };
     else if (kind === 'hatch') {
       const cr = r.data.result && r.data.result.creature;
@@ -484,7 +538,7 @@ const DigCreatures = (() => {
       card.appendChild(el('p', 'cr-line', tr('care_last', { t: dur(lastMs) })));
       const dueMs = Date.parse(inc.careDueAt) - (data.nowMs || Date.now());
       card.appendChild(el('p', `cr-line${dueMs <= 0 ? ' is-warn' : ''}`, dueMs > 0 ? tr('care_due', { d: when(inc.careDueAt) }) : tr('care_late', { t: dur(-dueMs) })));
-      card.appendChild(el('p', 'cr-line muted', tr('eta', { t: dur(inc.etaMs) })));
+      card.appendChild(el('p', 'cr-line muted', tr('eta', { t: dur(inc.etaMs, true) })));
       const acts = el('div', 'cr-actions');
       const room = Math.max(0, Math.floor(inc.fuelMax - inc.fuel));
       const def = Math.min(room, data.fuelStock || 0);
@@ -512,6 +566,7 @@ const DigCreatures = (() => {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
+    const mb = typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(data.badge, _lang()) : null; if (mb) box.appendChild(mb);   // #139
     // #168 : les messages d'un incubateur du village (caresse, charbon…) restent dans cet incubateur
     if (flash && !flash.inc) box.appendChild(el('p', `mon-msg${flash.ok ? '' : ' is-error'}`, flash.text));
     const stLive = !!(data.starter && data.starter.live && !data.starter.found);
@@ -522,8 +577,8 @@ const DigCreatures = (() => {
     const dsc = data.discovery;
     if (dsc && dsc.live && Array.isArray(dsc.pool) && dsc.pool.length > 1) box.appendChild(_fossilCard(dsc));   // #177 : collection multi-types
     else if (dsc && dsc.live && dsc.materialId && dsc.edition) {   // règle de la chasse (#153) : palier, matériau(x), œufs restants
-      box.appendChild(el('p', 'mon-note cr-hunt muted', tr(_legend(dsc) ? 'hunt_leg' : 'hunt', { d: num(dsc.minDepth), m: _matsLabel(dsc, true),
-        e: loc(dsc.edition.names), r: num(dsc.edition.remaining), c: num(dsc.edition.cap) })));
+      box.appendChild(_matIcons(el('p', 'mon-note cr-hunt muted', tr(_legend(dsc) ? 'hunt_leg' : 'hunt', { d: num(dsc.minDepth), m: _matsLabel(dsc, true),
+        e: loc(dsc.edition.names), r: num(dsc.edition.remaining), c: num(dsc.edition.cap) })), dsc, true));
     }
     for (const e of data.eggs) box.appendChild(_eggCard(e));
     // Bac à sable : durées affichées en temps RÉEL (horloge accélérée ×k)
@@ -551,7 +606,9 @@ const DigCreatures = (() => {
     card.appendChild(chips);
     const k = dsc.chancePct > 0 ? Math.max(1, Math.round(100 / dsc.chancePct)) : 0;
     const n = (dsc.pool.find(x => x.cap) || {}).cap || 0;
-    card.appendChild(_fold(tr('fp_help_btn'), tr('fp_help', { d: num(dsc.minDepth), m: _matsLabel(dsc, true), k: num(k), n: num(n), rage: dsc.rage ? tr('fp_rage') : '' }), 'cr-fossil-help'));
+    const help = _fold(tr('fp_help_btn'), tr('fp_help', { d: num(dsc.minDepth), m: _matsLabel(dsc, true), k: num(k), n: num(n), rage: dsc.rage ? tr('fp_rage') : '' }), 'cr-fossil-help');
+    _matIcons(help.lastElementChild, dsc, true);
+    card.appendChild(help);
     return card;
   }
 
@@ -607,6 +664,7 @@ const DigCreatures = (() => {
     t.appendChild(el('span', 'cr-sub', `${c.sex === 'm' ? tr('male') : tr('female')} · ${tr('level', { n: c.level })}${c.variant !== 'normal' ? ` · ${tr('variant', { v: loc(c.variantNames) })}` : ''}`));
     const ty = _typeOf(c.species.typeId);
     if (ty) t.appendChild(_typeChip(ty, c.species.rarity));
+    if (c.species.diet) t.appendChild(_dietChip(c.species.diet));
     head.appendChild(t);
     card.appendChild(head);
     // #158 : stamina effective (récupération calculée par le serveur) quand l'exploration concerne cette créature
@@ -632,38 +690,61 @@ const DigCreatures = (() => {
     if (c.species.descriptions) det.appendChild(el('p', 'cr-line muted', loc(c.species.descriptions)));
     det.appendChild(el('p', 'cr-line muted', `${tr('born', { d: day(c.hatchedAt) })} · ${loc(c.edition.names)}`));
     card.appendChild(det);
-    if (c.test && c.species.anim) card.appendChild(_animDemo(c));
     if (c.exploration && opts.explore !== false) card.appendChild(_exploreBlock(c));
+    if (opts.explore !== false && !(c.exploration && c.exploration.mode === 'givre') && data.adventures && typeof DigAdventures !== 'undefined') card.appendChild(DigAdventures.shortcut(data.adventures, c.uuid, () => load().then(_redraw)));   // #188
     return card;
   }
 
   // ── Diglings animés (#185) ─────────────────────────────────────────────────────
   /** Illustration, animée si le catalogue le prévoit (sinon l'image fixe, inchangée). */
   function _alive(img, anim, clip) { return anim && typeof DiglingAnim !== 'undefined' ? DiglingAnim.wrap(img, anim, { clip }) : img; }
-  /** Expédition : marche à l'aller et au retour, tête vers la destination ; repos pendant la fouille et à l'arrivée. */
-  function _walk(sc, phase) {
-    const d = sc.querySelector('.dga'); if (!d) return;
-    const moving = phase === 'depart' || phase === 'return';
-    DiglingAnim.set(d, { clip: moving ? 'walk' : 'idle', toward: phase === 'return' ? 'left' : 'right' });
-  }
-  /** Comparatif du prototype (Digling de recette seulement) : image fixe, repos, marche, et option statique. */
-  function _animDemo(c) {
-    const det = el('details', 'cr-details dga-demo');
-    det.appendChild(el('summary', null, tr('an_title')));
-    const tiles = el('div', 'dga-tiles');
-    for (const [key, clip] of [['an_before', null], ['an_idle', 'idle'], ['an_walk', 'walk']]) {
-      const f = el('figure', 'dga-tile'), st = el('span', 'dga-stage');
-      const img = document.createElement('img'); img.src = c.species.image; img.alt = '';
-      st.appendChild(clip ? _alive(img, c.species.anim, clip) : img);
-      f.appendChild(st); f.appendChild(el('figcaption', null, tr(key))); tiles.appendChild(f);
-    }
-    det.appendChild(tiles);
-    const lab = el('label', 'dga-toggle'), cb = document.createElement('input');
-    cb.type = 'checkbox'; cb.checked = DiglingAnim.enabled();
-    cb.addEventListener('change', () => DiglingAnim.setEnabled(cb.checked));
-    lab.appendChild(cb); lab.appendChild(el('span', null, tr('an_toggle')));
-    det.appendChild(lab);
-    if (DiglingAnim.reduced()) det.appendChild(el('p', 'cr-line muted', tr('an_reduced')));
+  /** Démonstration publique : trajet en boucle, image fixe / repos / marche, option statique. Affichage seul : aucun appel au serveur. */
+  const DEMO_MS = 18_000;
+  let _demoOpen = false;
+  function _animTile() {
+    const d = data && data.animDemo;
+    if (!d || typeof DiglingAnim === 'undefined') return null;
+    const c = { variant: 'normal', species: d.species }, name = loc(d.species.names);
+    const pic = () => { const i = document.createElement('img'); i.src = d.species.image; i.alt = ''; return i; };
+    const det = el('details', 'dga-demo'), sum = el('summary'), ava = el('span', 'dga-ava');
+    ava.setAttribute('aria-hidden', 'true'); ava.appendChild(_alive(pic(), d.species.anim));
+    const mode = typeof DigModeBadge !== 'undefined' ? DigModeBadge.text('test', _lang()) : null;
+    sum.append(ava, el('b', null, tr('an_title', { n: name })));
+    if (mode) sum.appendChild(el('span', 'wc-test', mode.tag));
+    det.appendChild(sum);
+    const fill = () => {
+      const body = el('div', 'dga-body-box');
+      const sc = _xScene(d.zone, c);
+      const step = snap => {
+        const on = DiglingAnim.active();
+        const f = on ? (Date.now() % DEMO_MS) / DEMO_MS : 0;
+        _xStage(sc, { phase: !on ? 'still' : f < TRIP.out ? 'depart' : f < TRIP.back ? 'explore' : 'return', progress: f }, TRIP, snap);
+        sc.classList.toggle('is-still', !on);
+      };
+      step(true); body.appendChild(sc);
+      const tiles = el('div', 'dga-tiles');
+      for (const [key, clip] of [['an_before', null], ['an_idle', 'idle'], ['an_walk', 'walk']]) {
+        const f = el('figure', 'dga-tile'), st = el('span', 'dga-stage');
+        st.appendChild(clip ? _alive(pic(), d.species.anim, clip) : pic());
+        f.append(st, el('figcaption', null, tr(key))); tiles.appendChild(f);
+      }
+      body.appendChild(tiles);
+      const lab = el('label', 'dga-toggle'), cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = DiglingAnim.enabled();
+      cb.addEventListener('change', () => { DiglingAnim.setEnabled(cb.checked); step(true); });
+      lab.append(cb, el('span', null, tr('an_toggle'))); body.appendChild(lab);
+      if (DiglingAnim.reduced()) body.appendChild(el('p', 'cr-line muted', tr('an_reduced')));
+      body.appendChild(el('p', 'cr-line muted dga-note', `${tr('an_note')}${mode ? ` ${mode.note}` : ''}`));
+      det.appendChild(body);
+      let last = Date.now();
+      const timer = setInterval(() => {
+        if (!sc.isConnected) { clearInterval(timer); return; }
+        if (!det.open || document.hidden || sc.hasAttribute('data-off')) return;
+        const now = Date.now(); step(now - last > 3000); last = now;
+      }, 1000);
+    };
+    if (_demoOpen) { det.open = true; fill(); }
+    det.addEventListener('toggle', () => { _demoOpen = det.open; if (det.open && !det.querySelector('.dga-body-box')) fill(); });
     return det;
   }
 
@@ -693,6 +774,34 @@ const DigCreatures = (() => {
     const it = ((data && data.exploreItems) || {})[r.item];
     return `${(it && it.icon) || '•'} ${_iname(r.item)} ${r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`}`;
   }
+  /** #170 — pastilles illustrées de ressources : [{ item, text, seed?, title? }] (visuel IA, repli emoji). */
+  function _resChips(list, cls = '') {
+    const ul = el('ul', `crx-chips${cls ? ` ${cls}` : ''}`);
+    for (const x of list) {
+      const it = ((data && data.exploreItems) || {})[x.item] || {};
+      const li = el('li', `crx-chip rar-${x.rarity || it.rarity || 'commun'}${x.seed ? ' is-seed' : ''}`);
+      if (it.image) { const im = document.createElement('img'); im.src = it.image; im.alt = ''; im.onerror = () => im.replaceWith(el('span', null, _iicon(x.item))); li.appendChild(im); }
+      else li.appendChild(el('span', null, _iicon(x.item)));
+      li.appendChild(el('span', null, `${_iname(x.item)} ${x.text}`));
+      if (x.title) li.title = x.title;
+      ul.appendChild(li);
+    }
+    return ul;
+  }
+  const _lootChips = (loot, cls) => _resChips(Object.entries(loot || {}).filter(([, q]) => q > 0).map(([item, q]) => ({ item, text: `×${num(q)}`, seed: /^graine_/.test(item) })), cls);
+  /** #170 — butins naturels possibles d'un lieu pour CE Digling (calculés par le serveur selon le régime de l'espèce). */
+  function _forageBlock(f, x) {
+    const box = el('div', 'crx-forage');
+    const d = loc(x.forage && x.forage.diet && x.forage.diet.names) || '—';
+    const label = x.forage && x.forage.simulated ? `${d}, ${tr('x_sim')}` : d;
+    if (!f.items.length && !f.seeds.length) { box.appendChild(el('span', 'crx-fo-none', tr('x_natural_none', { d: label }))); return box; }
+    if (f.items.length) box.appendChild(el('span', 'crx-fo-title', tr('x_natural', { n: num(f.finds), d: x.forage && x.forage.simulated ? ` (${label})` : '' })));
+    const _pct = r => num(r.pct ?? f.seedChancePct, 1);
+    const q = r => (r.min === r.max ? num(r.max) : `${num(r.min)}–${num(r.max)}`);
+    box.appendChild(_resChips([...f.items.map(r => ({ item: r.item, rarity: r.rarity, text: q(r), title: _rar(r.rarity) })),
+      ...f.seeds.map(r => ({ item: r.item, rarity: r.rarity, seed: true, text: tr('x_seed', { p: _pct(r) }), title: tr('x_seed_t', { p: _pct(r) }) }))]));
+    return box;
+  }
   async function _xact(kind, c, extra = {}) {
     if (busy || !api) return;
     const k = `${kind}:${c.uuid}:${JSON.stringify(extra)}`;
@@ -710,7 +819,7 @@ const DigCreatures = (() => {
       flash = { ok: false, text: TXT.fr[key] ? tr(key) : (r.data && r.data.error) || tr('err'), x: c.uuid };
     } else if (kind === 'claim') {
       const res = r.data.result || {};
-      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid };
+      flash = { ok: true, text: tr(res.test ? 'x_got_test' : 'x_got', { l: _items(res.loot) }), x: c.uuid, loot: res.loot, test: !!res.test };
       try { if (typeof showAchievement === 'function') showAchievement('🎒', flash.text, 'success', { key: `explore:${res.exploration}` }); } catch (_) {}
       // #158 : butin réel crédité → l'onglet Inventaire relit son stock (sinon il resterait celui d'avant la récupération)
       if (res.credited) try { if (typeof DigMonuments !== 'undefined' && DigMonuments.load) DigMonuments.load(); } catch (_) {}
@@ -721,23 +830,50 @@ const DigCreatures = (() => {
     const t0 = Date.parse(x.startedAt), t1 = Date.parse(x.endsAt);
     if (nowMs >= t1) return { phase: 'back', progress: 1, leftMs: 0 };
     const f = Math.max(0, (nowMs - t0) / Math.max(1, t1 - t0));
-    return { phase: f < 0.1 ? 'depart' : f < 0.9 ? 'explore' : 'return', progress: f, leftMs: t1 - nowMs };
+    const { out, back } = x.trip || TRIP;
+    return { phase: f < out ? 'depart' : f < back ? 'explore' : 'return', progress: f, leftMs: t1 - nowMs };
   }
-  function _xLabel(ph, zone) { return ph === 'explore' ? tr('x_explore', { z: loc(zone && zone.names) }) : tr(`x_${ph}`); }
+  // #186 : étapes affichées du trajet (le serveur envoie les mêmes bornes avec l'expédition)
+  const TRIP = { out: 1 / 3, back: 2 / 3 };
+  /**
+   * #186 — place et sens de marche dans la scène, déduits du SEUL temps écoulé (comme la barre et le compte à rebours) :
+   * `at` 0 = point de départ, 1 = lieu exploré, sans saut entre les étapes ; `toward` = côté vers lequel il avance.
+   */
+  function _xPlace(progress, trip) {
+    const { out, back } = trip || TRIP;
+    const at = progress < out ? progress / out : progress < back ? 1 : (1 - progress) / (1 - back);
+    return { at: Math.max(0, Math.min(1, at)), toward: progress < back ? 'right' : 'left' };
+  }
+  /** Applique l'étape à la scène ; `snap` = sans glissement (retour sur l'onglet après une pause). */
+  function _xStage(sc, p, trip, snap) {
+    const w = _xPlace(p.progress, trip);
+    sc.className = `crx-scene is-${p.phase}${sc.dataset.facing === w.toward ? '' : ' is-flip'}${snap ? ' is-snap' : ''}`;
+    sc.style.setProperty('--crx-at', w.at.toFixed(5));
+    const d = sc.querySelector('.dga');   // #185 : marche pendant les trajets, repos pendant la fouille et à l'arrivée
+    if (d) DiglingAnim.set(d, { clip: p.phase === 'depart' || p.phase === 'return' ? 'walk' : 'idle' });
+  }
+  const _xPct = p => `${(p.progress * 100).toFixed(2)}%`;
+  /** Animations de la scène en pause hors écran. */
+  const _xSeen = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(es => es.forEach(e => {
+    if (!e.target.isConnected) _xSeen.unobserve(e.target); else e.target.toggleAttribute('data-off', !e.isIntersecting);
+  }));
+  function _xLabel(ph, zone) { return tr(`x_${ph}`, { z: loc(zone && zone.names) }); }
+  let _xLast = 0;
   function _xTick() {
     const nodes = document.querySelectorAll('.crx-live');
     if (!nodes.length) { clearInterval(_xTimer); _xTimer = 0; return; }
     const now = Date.now() + _skew;
+    const snap = Math.abs(now - _xLast) > 3000; _xLast = now;
     let reload = false;
     nodes.forEach(n => {
-      const x = { startedAt: n.dataset.start, endsAt: n.dataset.end };
+      const x = { startedAt: n.dataset.start, endsAt: n.dataset.end, trip: n.dataset.trip ? JSON.parse(n.dataset.trip) : null };
       const p = _xPhase(x, now);
       if (p.phase === 'back' && n.dataset.phase !== 'back') reload = true;
       n.dataset.phase = p.phase;
-      const sc = n.querySelector('.crx-scene'); if (sc) { sc.className = `crx-scene is-${p.phase}`; sc.style.setProperty('--crx-p', String(p.progress)); _walk(sc, p.phase); }
+      const sc = n.querySelector('.crx-scene'); if (sc) _xStage(sc, p, x.trip, snap);
       const lb = n.querySelector('.crx-state'); if (lb) lb.textContent = _xLabel(p.phase, { names: JSON.parse(n.dataset.zone || '{}') });
       const lf = n.querySelector('.crx-left'); if (lf) lf.textContent = p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : '';
-      const bar = n.querySelector('.crx-bar > span'); if (bar) bar.style.width = `${Math.round(p.progress * 100)}%`;
+      const bar = n.querySelector('.crx-bar > span'); if (bar) bar.style.width = _xPct(p);
     });
     if (reload) load().then(() => { _skew = (data && data.nowMs ? data.nowMs - Date.now() : 0); _redraw(); });
   }
@@ -745,12 +881,20 @@ const DigCreatures = (() => {
     const sc = el('div', 'crx-scene');
     if (zone && zone.image) sc.style.backgroundImage = `url("${zone.image}")`;
     const sp = el('div', `crx-walker variant-${c.variant}`);
-    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; sp.appendChild(_alive(img, c.species.anim)); }
-    else sp.textContent = c.species.icon || '🦎';
+    const turn = el('span', 'crx-turn', c.species.image ? null : (c.species.icon || '🦎'));   // #186 : seul le Digling se retourne
+    if (c.species.image) { const img = document.createElement('img'); img.src = c.species.image; img.alt = ''; turn.appendChild(_alive(img, c.species.anim)); }
+    sp.appendChild(turn);
+    sc.dataset.facing = c.species.facing === 'right' ? 'right' : 'left';
+    if (_xSeen) _xSeen.observe(sc);
     sc.appendChild(sp);
-    if (c.exploration && c.exploration.current) _walk(sc, _xPhase(c.exploration.current, Date.now() + _skew).phase);
     sc.setAttribute('aria-hidden', 'true');
     return sc;
+  }
+  /** #188 — même scène pour les aventures : place le Digling à `progress` (0…1) et renvoie l'étape affichée. */
+  function _sceneAt(sc, progress) {
+    const phase = progress >= 1 ? 'back' : progress < TRIP.out ? 'depart' : progress < TRIP.back ? 'explore' : 'return';
+    _xStage(sc, { phase, progress }, TRIP);
+    return phase;
   }
   function _exploreBlock(c) {
     const x = c.exploration;
@@ -761,21 +905,23 @@ const DigCreatures = (() => {
     if (x.mode === 'test') head.appendChild(el('span', 'cri-tag', tr('x_test')));
     if (gv) head.appendChild(el('span', 'cri-tag crx-givre-tag', tr('x_givre_tag')));
     box.appendChild(head);
-    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
+    if (flash && flash.x === c.uuid) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.loot && x.forage ? tr(flash.test ? 'x_got_bag' : 'x_got_real') : flash.text));
+    if (flash && flash.x === c.uuid && flash.loot && x.forage) { box.appendChild(_lootChips(flash.loot, flash.shown ? '' : 'is-new')); flash.shown = true; }   // #170 : animé une seule fois
     const zoneOf = id => x.zones.find(z => z.id === id) || null;
     if (x.current) {
       const zone = zoneOf(x.current.zoneId);
       const live = el('div', 'crx-live');
       live.dataset.start = x.current.startedAt; live.dataset.end = x.current.endsAt; live.dataset.zone = JSON.stringify((zone && zone.names) || {});
+      if (x.current.trip) live.dataset.trip = JSON.stringify(x.current.trip);
       const p = _xPhase(x.current, Date.now() + _skew);
       live.dataset.phase = p.phase;
-      const sc = _xScene(zone, c); sc.className = `crx-scene is-${p.phase}`; sc.style.setProperty('--crx-p', String(p.progress));
+      const sc = _xScene(zone, c); _xStage(sc, p, x.current.trip);
       live.appendChild(sc);
       const row = el('div', 'crx-row');
       row.appendChild(el('span', 'crx-state', _xLabel(p.phase, zone)));
       row.appendChild(el('span', 'crx-left', p.leftMs > 0 ? tr('x_left', { t: dur(p.leftMs) }) : ''));
       live.appendChild(row);
-      const bar = el('div', 'cr-bar crx-bar'); const f = el('span'); f.style.width = `${Math.round(p.progress * 100)}%`; bar.appendChild(f); live.appendChild(bar);
+      const bar = el('div', 'cr-bar crx-bar'); const f = el('span'); f.style.width = _xPct(p); bar.appendChild(f); live.appendChild(bar);
       box.appendChild(live);
       if (p.phase === 'back') {
         const b = el('button', 'btn btn-primary crx-claim', tr('x_claim')); b.type = 'button'; b.disabled = busy;
@@ -789,7 +935,7 @@ const DigCreatures = (() => {
       if (tired && !done) box.appendChild(el('p', 'cr-line is-warn', tr('x_tired', { t: dur(x.staminaReadyInMs) })));
       const list = el('div', 'crx-zones');
       for (const z of x.zones) {
-        const t = el('div', 'crx-zone');
+        const t = el('div', `crx-zone${z.forage ? ' has-forage' : ''}`);
         const th = el('div', 'crx-thumb');
         if (z.thumb || z.image) th.style.backgroundImage = `url("${z.thumb || z.image}")`; else th.textContent = z.icon || '🧭';
         th.setAttribute('aria-hidden', 'true');
@@ -801,10 +947,11 @@ const DigCreatures = (() => {
         const withImg = !!(rimg && rimg.image);
         const lootLine = el('span', 'crx-loot', z.rewards.map((r, i) => (withImg && i === 0 ? _range(r).replace(/^\S+\s/, '') : _range(r))).join(' · '));
         if (withImg) { const im = document.createElement('img'); im.className = 'crx-res-img'; im.src = rimg.image; im.alt = ''; im.onerror = () => im.remove(); lootLine.prepend(im); }
-        info.appendChild(lootLine);
+        if (z.rewards.length) info.appendChild(lootLine);
         t.appendChild(info);
+        if (z.forage) t.appendChild(_forageBlock(z.forage, x));
         const b = el('button', 'btn btn-primary crx-go', tr('x_go', { t: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost })); b.type = 'button';
-        b.disabled = busy || tired || done;
+        b.disabled = busy || tired || done || (!z.rewards.length && !!z.forage && !z.forage.items.length && !z.forage.seeds.length);   // #170 : rien à y trouver
         b.addEventListener('click', () => _xact('explore', c, { zoneId: z.id }));
         t.appendChild(b);
         list.appendChild(t);
@@ -814,11 +961,19 @@ const DigCreatures = (() => {
     // #158 (recette du 25/12) : « dernier butin » (même pendant une nouvelle sortie) distinct du « cumul » des recettes ;
     // les anciennes ressources de mine sont sur une ligne à part, marquées comme retirées (journal et registre inchangés).
     if (x.last && x.last.loot && !(flash && flash.x === c.uuid)) box.appendChild(el('p', 'cr-line muted crx-last', tr(x.mode === 'test' ? 'x_last_test' : 'x_last', { l: _items(x.last.loot, x.last.legacy || []) })));
-    if (x.testLoot && Object.keys(x.testLoot).length) box.appendChild(el('p', 'cr-line muted crx-testloot', tr('x_test_loot', { l: _items(x.testLoot) })));
+    if (x.testLoot && Object.keys(x.testLoot).length) {
+      if (x.forage) {   // #170 : inventaire de recette illustré, replié
+        const inv = el('details', 'cri-rules crx-bag');
+        inv.appendChild(el('summary', null, `${tr('x_bag')} · ${num(Object.keys(x.testLoot).length)}`));
+        inv.appendChild(_lootChips(x.testLoot));
+        box.appendChild(inv);
+      } else box.appendChild(el('p', 'cr-line muted crx-testloot', tr('x_test_loot', { l: _items(x.testLoot) })));
+    }
     if (x.testLootLegacy && Object.keys(x.testLootLegacy).length) box.appendChild(el('p', 'cr-line muted crx-testlegacy', tr('x_test_legacy', { l: _items(x.testLootLegacy) })));
     const det = el('details', 'cri-rules');
     det.appendChild(el('summary', null, `ⓘ ${tr('x_rules')}`));
     det.appendChild(el('p', 'cri-muted', tr(gv ? 'x_rules_givre' : 'x_rules_txt', { d: dur(x.rules.durationMinutes * 60_000), c: x.rules.staminaCost, r: x.rules.staminaRegenPerHour, m: num(x.daily ? x.daily.max : 0) })));
+    if (x.forage) det.appendChild(el('p', 'cri-muted', tr('x_natural_txt')));
     if (x.mode === 'test') det.appendChild(el('p', 'cri-muted', tr('x_test_txt')));
     box.appendChild(det);
     return box;
@@ -834,6 +989,12 @@ const DigCreatures = (() => {
     c.style.setProperty('--cr-type', t.color || '#888');
     return c;
   }
+  /** #170 — pastille du régime alimentaire de l'espèce (descriptif : ni faim, ni nourrissage). */
+  function _dietChip(d) {
+    const n = loc(d.names), c = el('span', 'cr-diet', `${d.icon || ''} ${n}`);
+    c.title = tr('d_line', { d: n }); c.setAttribute('aria-label', c.title);
+    return c;
+  }
   // #153 (24/12) : plusieurs matériaux ciblés (tous les légendaires) — noms complets dans la règle, icônes seules dans le bestiaire
   // Blocs d'origine sans `names` au catalogue (émeraude, diamant…) : nom traduit du jeu, comme l'inventaire
   function _blockName(id) {
@@ -844,6 +1005,27 @@ const DigCreatures = (() => {
     const one = m => `${m.icon ? `${m.icon} ` : ''}${loc(m.names) || _blockName(m.id) || m.id || ''}`.trim();
     if (Array.isArray(x.materials) && x.materials.length > 1) return long ? x.materials.map(one).join(', ') : x.materials.map(m => m.icon || loc(m.names) || m.id).join('');
     return one({ id: x.materialId, names: x.materialNames, icon: x.materialIcon });
+  }
+  /**
+   * #167 — dans un texte qui cite des matériaux, chaque emoji de matériau devient son illustration de bloc (même image
+   * qu'au minage et dans l'inventaire, IconLibrary). Sans image : emoji d'origine, texte inchangé.
+   */
+  function _matIcons(node, x, named) {
+    if (!x || typeof IconLibrary === 'undefined' || typeof Blocks === 'undefined') return node;
+    for (const m of (Array.isArray(x.materials) && x.materials.length ? x.materials : [{ id: x.materialId, icon: x.materialIcon }])) {
+      let type = null;
+      try { type = m.id ? Blocks.byId(m.id) : null; } catch (_) {}
+      if (!type || !m.icon) continue;
+      const txt = [...node.childNodes].find(c => c.nodeType === 3 && c.data.includes(m.icon));
+      if (!txt) continue;
+      const i = txt.data.indexOf(m.icon), rest = txt.splitText(i), s = el('span', 'cr-mat');
+      rest.data = rest.data.slice(m.icon.length);
+      if (named) s.setAttribute('aria-hidden', 'true');   // le nom suit déjà l'icône
+      else { s.title = _blockName(m.id) || ''; s.setAttribute('role', 'img'); s.setAttribute('aria-label', s.title); }
+      IconLibrary.render(s, type);
+      rest.before(s);
+    }
+    return node;
   }
   function _srcText(x) {
     if (x.kind === 'mining') {
@@ -888,7 +1070,7 @@ const DigCreatures = (() => {
   }
   function _bestiaryDetail(sp) {
     const box = el('div', 'cr-bdetail');
-    const back = el('button', 'cr-bback', tr('b_back')); back.type = 'button';   // #163 : lien de retour Dig (plus de bouton gris natif)
+    const back = el('button', 'cr-bback', tr('b_back')); back.type = 'button'; back.dataset.navBack = '';   // #163 : lien de retour Dig (plus de bouton gris natif)
     back.addEventListener('click', () => { bDetail = null; _redraw(); });
     box.appendChild(back);
     const card = el('article', `cr-card cr-bsheet rar-${sp.rarity || 'commun'}`);
@@ -898,13 +1080,14 @@ const DigCreatures = (() => {
     t.appendChild(el('strong', null, sp.discovered ? loc(sp.names) : tr('b_unknown')));
     if (sp.type) t.appendChild(_typeChip(sp.type, sp.rarity));
     else if (sp.rarity) t.appendChild(el('span', 'cr-sub', _rar(sp.rarity)));
+    if (sp.discovered && sp.diet) t.appendChild(_dietChip(sp.diet));
     head.appendChild(t);
     card.appendChild(head);
     card.appendChild(el('p', `cr-line cr-bdesc${sp.discovered ? '' : ' is-secret'}`, sp.discovered ? loc(sp.descriptions) : tr('b_secret')));
     if (sp.eggsHeld) card.appendChild(el('p', 'cr-line cr-hint', tr('b_egg_held')));
     card.appendChild(el('h4', 'cr-bh', tr('b_sources')));
     const ul = el('ul', 'cr-bsrc');
-    for (const x of sp.sources || []) ul.appendChild(el('li', null, _srcText(x)));
+    for (const x of sp.sources || []) ul.appendChild(_matIcons(el('li', null, _srcText(x)), x.kind === 'mining' ? x : null, !_legend(x)));
     if (!(sp.sources || []).length) ul.appendChild(el('li', 'muted', tr('b_none_src')));
     card.appendChild(ul);
     box.appendChild(card);
@@ -928,11 +1111,35 @@ const DigCreatures = (() => {
     return nav;
   }
 
+  /** #184 — entrée des grottes sauvages ; rien si elles sont fermées pour ce compte. Au retour, stamina et résumé sont relus. */
+  function _caveTile() {
+    if (!data || !data.caves || typeof DigWildCave === 'undefined') return null;
+    return DigWildCave.tile(data.caves, () => load().then(_redraw));
+  }
+
+  /** #188 — entrée des aventures de découverte ; rien si elles sont fermées pour ce compte. */
+  function _adventureTile() {
+    if (!data || !data.adventures || typeof DigAdventures === 'undefined') return null;
+    return DigAdventures.tile(data.adventures, () => load().then(_redraw));
+  }
+
   function paneCreatures() {
     const box = el('div', 'mon-pane cr-pane');
     if (!data) { box.appendChild(el('p', 'mon-note', tr('loading'))); return box; }
+    // #192 : fiche d'UN Digling (« Voir … » après l'éclosion) ; retour vers toute la liste
+    const solo = _solo && data.creatures.find(c => c.uuid === _solo);
+    if (solo) {
+      const back = el('button', 'cr-bback', tr('vm_back_list')); back.type = 'button'; back.dataset.navBack = '';
+      back.addEventListener('click', () => { _solo = null; bView = 'mine'; flash = null; _redraw(); });
+      box.append(back, _creatureCard(solo));
+      return box;
+    }
     if (data.sandbox) box.appendChild(el('p', 'previews-badge', tr('sandbox', { k: data.rules.timeScale })));
+    const mb = typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(data.badge, _lang()) : null; if (mb) box.appendChild(mb);   // #139
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
+    const adv = _adventureTile(); if (adv) box.appendChild(adv);
+    const cave = _caveTile(); if (cave) box.appendChild(cave);
+    const demo = _animTile(); if (demo) box.appendChild(demo);   // #185
     const b = data.bestiary;
     // Sans créature, le bestiaire s'ouvre d'abord (silhouettes et sources) ; sinon la collection personnelle
     const view = b ? (bView || (data.creatures.length ? 'mine' : 'bestiary')) : 'mine';
@@ -948,6 +1155,33 @@ const DigCreatures = (() => {
     return box;
   }
 
+  // ── #192 : onglet « 🦎 Diglings » de Collection (Mes Diglings + Bestiaire), monté dans `box` ─────────────
+  let _solo = null;   // fiche affichée seule (uuid), sinon la liste
+  let _tab = null;    // { box, onShown }
+  async function mountTab(box, { uuid = null, apiFn = null, onShown = null } = {}) {
+    _stopMine(); flash = null; bDetail = null; _solo = uuid;
+    const me = _tab = { box, onShown };
+    redraw = _drawTab;
+    _drawTab();
+    await load(apiFn);
+    if (_tab === me) _drawTab(true);
+  }
+  function _drawTab(loaded = false) {
+    if (!_tab || !_tab.box.isConnected) return;
+    const { box, onShown } = _tab;
+    box.textContent = '';
+    if (!data && loaded) { box.appendChild(el('p', 'mon-note is-error', tr('e_net'))); return; }
+    box.appendChild(paneCreatures());
+    if (data && !data.sandbox && typeof onShown === 'function') onShown();
+  }
+  /** Onglet quitté : rien de caché ne reste dans le DOM. */
+  function unmountTab() {
+    if (_tab) _tab.box.textContent = '';
+    if (redraw === _drawTab) redraw = null;
+    _tab = null; _solo = null;
+  }
+  try { I18n.onLangChange(() => _drawTab()); } catch (_) {}
+
   // ── Écran dédié de l'incubateur (#157) : ouvert depuis le bâtiment du village ─────────────
   // Illustration (chambre ambrée + œuf), état clair, progression, jauges chaleur / soin, actions, éclosion animée.
   // Le serveur calcule tout (hors ligne compris) ; entre deux lectures, l'affichage extrapole à la seconde.
@@ -955,7 +1189,7 @@ const DigCreatures = (() => {
   function _stopIncubator() { if (_inc && _inc.timer) clearInterval(_inc.timer); _inc = null; }
   async function mountIncubator(box, { buildingId = null, apiFn = null } = {}) {
     _stopIncubator();
-    flash = null;   // #168 : jamais de message hérité d'un autre incubateur, d'un onglet ou d'une ouverture précédente
+    _cat = null; flash = null;   // #168 : jamais de message hérité d'un autre incubateur, d'un onglet ou d'une ouverture précédente
     _inc = { box, buildingId, at: Date.now(), timer: 0, hatch: null, err: false };
     box.classList.add('cri');
     box.appendChild(el('p', 'cri-muted', tr('loading')));
@@ -1020,7 +1254,7 @@ const DigCreatures = (() => {
     // #168 : message affiché seulement s'il vient d'une action faite dans CET incubateur ; une caresse (ou le
     // charbon) ne s'affiche qu'avec l'œuf concerné encore présent — incubateur vide = jamais « Tu caresses l'œuf ».
     const own = !!flash && flash.inc === _inc && (!flash.pet || (!!e && e.uuid === flash.pet)) && (!!e || !flash.egg || !!_inc.hatch);
-    if (own) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}`, flash.text));
+    if (own) box.appendChild(el('p', `cri-msg${flash.ok ? '' : ' is-error'}${flash.gainMs ? ' is-cat' : ''}`, flash.text));
     if (_inc.hatch) { box.appendChild(_hatchScene(_inc.hatch)); return; }
     if (!e) { _drawPlacement(box); return; }
     const inc = e.incubation;
@@ -1062,6 +1296,7 @@ const DigCreatures = (() => {
       const row2 = el('div', 'cri-g-acts'); row2.appendChild(pb); gc.appendChild(row2);
       gs.append(gh, gc);
       box.appendChild(gs);
+      const cs = _catalystSection(e); if (cs) box.appendChild(cs);
     } else {
       const hb = el('button', 'btn btn-primary cri-hatch', tr('hatch')); hb.type = 'button'; hb.disabled = busy;
       hb.addEventListener('click', () => _hatchFlow(e));
@@ -1070,7 +1305,76 @@ const DigCreatures = (() => {
     if (e.test) box.appendChild(el('p', 'cri-muted', tr('i_test_note')));
     box.appendChild(_rulesBox(_eggRules(e)));
     _fillIncubator(e, _project(inc, Date.now() - _inc.at));
+    if (own && flash.boost === e.uuid) { scene.appendChild(el('div', 'cri-boost')); flash.boost = null; }
     if (own && flash.pet === e.uuid) { const h = box.querySelector('.cri-hearts'); if (h) h.classList.add('is-on'); }
+  }
+  // ── Catalyseurs d'éclosion (#169) ───────────────────────────────────────────────
+  let _cat = null;   // { egg, item } : catalyseur choisi, en attente de confirmation
+  /** Tuiles des catalyseurs (effet, stock) + confirmation avec le temps restant avant → après. null = fermé ou œuf de test. */
+  function _catalystSection(e) {
+    const cs = data && data.catalysts;
+    if (!cs || e.test) return null;
+    const sec = el('section', 'cri-cats');
+    sec.appendChild(el('strong', 'cri-cats-h', tr('cat_title')));
+    if (_cat && (_cat.egg !== e.uuid || !cs.items.some(i => i.id === _cat.item && i.owned > 0))) _cat = null;
+    if (cs.items.some(i => i.owned > 0)) {
+      const row = el('div', 'cri-cats-row');
+      for (const it of cs.items) {
+        const on = !!_cat && _cat.item === it.id;
+        const b = el('button', `cri-cat${on ? ' is-on' : ''}`); b.type = 'button'; b.dataset.cat = it.id; b.dataset.owned = String(it.owned);
+        const im = document.createElement('img'); im.src = it.image; im.alt = ''; im.onerror = () => im.replaceWith(el('span', null, it.icon)); b.appendChild(im);
+        b.appendChild(el('b', null, `−${num(it.minutes)} min`));
+        b.appendChild(el('span', 'cri-cat-n', `×${num(it.owned)}`));
+        b.setAttribute('aria-label', `${loc(it.names)} : −${num(it.minutes)} min, ${tr('cat_stock', { n: num(it.owned) })}`);
+        b.setAttribute('aria-pressed', String(on));
+        b.addEventListener('click', () => { _cat = on ? null : { egg: e.uuid, item: it.id }; flash = null; _redraw(); });
+        row.appendChild(b);
+      }
+      sec.appendChild(row);
+      sec.appendChild(el('p', 'cri-muted cri-cat-need', tr('cat_need')));
+      if (_cat) {
+        const it = cs.items.find(i => i.id === _cat.item);
+        const c = el('div', 'cri-cat-ask'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', loc(it.names));
+        c.appendChild(el('strong', null, loc(it.names)));
+        c.appendChild(el('p', 'cri-cat-eta'));
+        c.appendChild(el('p', 'cri-cat-loss'));
+        const acts = el('div', 'cri-g-acts');
+        const go = el('button', 'btn btn-primary cri-btn cri-cat-go'); go.type = 'button';
+        go.addEventListener('click', () => _act('catalyst', e, { item: it.id, minutes: it.minutes, ...(go.dataset.loss ? { acceptLoss: true } : {}) }));
+        const no = el('button', 'btn cri-btn', tr('cat_cancel')); no.type = 'button'; no.disabled = busy;
+        no.addEventListener('click', () => { _cat = null; _redraw(); });
+        acts.append(go, no); c.appendChild(acts);
+        sec.appendChild(c);
+      }
+    } else if (typeof DigVillage !== 'undefined' && DigVillage.goTo) {
+      const b = el('button', 'btn cri-btn', tr(cs.built ? 'cat_get' : 'cat_build')); b.type = 'button';
+      b.addEventListener('click', () => DigVillage.goTo(cs.buildType));
+      sec.appendChild(b);
+    } else return null;
+    return sec;
+  }
+  /** Valeurs vivantes des catalyseurs : actifs seulement au chaud et caressé ; avant → après et perte recalculés chaque seconde. */
+  function _fillCatalysts(p) {
+    const sec = _inc.box.querySelector('.cri-cats');
+    if (!sec) return;
+    const usable = !p.ready && !p.cold && !p.careExpired;
+    sec.querySelectorAll('.cri-cat').forEach(b => { b.disabled = busy || !usable || !(Number(b.dataset.owned) > 0); });
+    const need = sec.querySelector('.cri-cat-need'); if (need) need.hidden = usable;
+    const ask = sec.querySelector('.cri-cat-ask');
+    if (!ask) return;
+    const items = data.catalysts.items, it = items.find(i => i.id === _cat.item);
+    const full = it.minutes * 60_000, after = Math.max(0, p.etaMs - full), lost = Math.max(0, full - p.etaMs);
+    const eta = ask.querySelector('.cri-cat-eta');
+    eta.hidden = !usable;   // froid ou sans soin : le temps est arrêté, aucun « avant → après » à promettre
+    eta.textContent = tr(after > 0 ? 'cat_eta' : 'cat_eta_ready', { a: dur(p.etaMs, true), b: dur(after, true) });
+    const small = lost > 0 ? items.filter(i => i.owned > 0 && i.minutes < it.minutes && i.minutes * 60_000 >= p.etaMs).sort((a, b) => a.minutes - b.minutes)[0] : null;
+    const l = ask.querySelector('.cri-cat-loss');
+    l.hidden = !usable || !(lost > 0);
+    l.textContent = lost > 0 ? `${tr('cat_loss', { l: dur(lost) })}${small ? ` ${tr('cat_smaller', { n: loc(small.names) })}` : ''}` : '';
+    const go = ask.querySelector('.cri-cat-go');
+    if (lost > 0) go.dataset.loss = '1'; else delete go.dataset.loss;
+    go.textContent = tr(lost > 0 ? 'cat_use_loss' : 'cat_use');
+    go.disabled = busy || !usable;
   }
   /** Met à jour les valeurs vivantes (chaque seconde) sans reconstruire les boutons. */
   function _fillIncubator(e, p) {
@@ -1086,7 +1390,10 @@ const DigCreatures = (() => {
     const fill = q('.cri-bar > span'); if (fill) fill.style.width = `${pct}%`;
     const bar = q('.cri-bar'); if (bar) bar.setAttribute('aria-valuenow', String(Math.floor(pct)));
     const pt = q('.cri-pct');
-    if (pt) pt.textContent = p.ready ? tr('progress', { p: num(100) }) : `${tr('progress', { p: num(pct, 1) })} · ${p.paused ? tr('i_paused') : tr('i_left', { t: dur(p.etaMs) })}`;
+    if (pt) pt.textContent = p.ready ? tr('progress', { p: num(100) }) : `${tr('progress', { p: num(pct, 1) })} · ${p.paused ? tr('i_paused') : tr('i_left', { t: dur(p.etaMs, true) })}`;
+    // #169 : message du catalyseur — jamais un « reste » périmé, ni affiché en pause ou une fois l'œuf prêt
+    const cm = q('.cri-msg.is-cat');
+    if (cm) { if (stateKey === 'warm' && flash && flash.gainMs) cm.textContent = _catMsg(flash.gainMs, p.etaMs); else cm.remove(); }
     const heat = q('.is-heat');
     if (heat) {
       const ratio = p.fuelMax ? Math.max(0, Math.min(1, (p.fuelRealMsLeft ?? 0) / ((p.fuelMax / Math.max(0.0001, p.fuelPerHour)) * 3_600_000))) : 0;
@@ -1102,6 +1409,7 @@ const DigCreatures = (() => {
       care.querySelector('.cri-g-bar > span').style.width = `${Math.round(ratio * 100)}%`;
       care.classList.toggle('is-low', p.careLeft <= 0 || ratio < 0.25);
     }
+    _fillCatalysts(p);
   }
   /** Règles de CET œuf (#157 : paramètres normaux de l'espèce, recette = réglages de test), sinon règles communes. */
   function _eggRules(e) { return (e && e.rules) || (e && e.test && data.testRules ? data.testRules : data.rules); }
@@ -1191,17 +1499,27 @@ const DigCreatures = (() => {
       wrap.appendChild(el('p', 'cri-meet', tr('i_meet', { n: c.nickname || loc(c.species.names) })));
       wrap.appendChild(_creatureCard(c, { explore: false }));
       wrap.appendChild(el('p', 'cri-muted', tr('i_sheet')));
-      const b = el('button', 'btn btn-primary cri-btn cri-close', tr('i_close')); b.type = 'button';
+      // #192 : fiche existante, sans chercher dans les menus ; l'éclosion est déjà faite, rien d'autre n'est envoyé
+      const see = el('button', 'btn btn-primary cri-btn cri-see', tr('i_see', { n: c.nickname || loc(c.species.names) })); see.type = 'button';
+      see.addEventListener('click', () => _openCreature(c.uuid));
+      wrap.appendChild(see);
+      const b = el('button', 'btn cri-btn cri-close', tr('i_close')); b.type = 'button';
       b.addEventListener('click', () => { if (_inc) { _inc.hatch = null; _drawIncubator(); } });
       wrap.appendChild(b);
     } else wrap.appendChild(el('p', 'cri-meet', tr('i_hatching')));
     return wrap;
   }
 
+  /** Fiche d'un Digling : dans la Maison si le joueur est au village et l'a construite, sinon Collection → Diglings. */
+  function _openCreature(uuid) {
+    if (typeof DigVillage !== 'undefined' && DigVillage.openDigling && DigVillage.openDigling(uuid)) return;
+    if (typeof _openCreatureSheet === 'function') _openCreatureSheet(uuid);
+  }
+
   /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
   function discoverySheet(e) {
     // #157 : cadeau de parrainage et œuf expérimental ont leur propre texte (pas « détaché de la roche »)
-    const ch = e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : null;
+    const ch = e.channel === 'cave' ? 'cave' : e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : null;
     return { festive: !!e.holiday, kicker: e.holiday ? tr('disc_kicker_xmas') : null, found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
       context: e.test ? tr('i_test') : `${loc(e.edition && e.edition.names)} · ${_serial(e.serial, e.edition)}`,
       foundText: tr('found', { d: day(e.foundAt) }),
@@ -1295,7 +1613,9 @@ const DigCreatures = (() => {
     if (c) { box.appendChild(_creatureCard(c)); return; }
     if (flash && flash.ok && /🎉/.test(flash.text)) box.appendChild(el('p', 'mon-msg', flash.text));
     const sum = mineSummary();
-    if (!list.length) { box.appendChild(el('p', 'mon-note crm-empty', sum.empty)); return; }
+    if (!list.length) { box.appendChild(el('p', 'mon-note crm-empty', sum.empty)); const adv = _adventureTile(); if (adv) box.appendChild(adv); return; }
+    const adv = _adventureTile(); if (adv) box.appendChild(adv);
+    const cave = _caveTile(); if (cave) box.appendChild(cave);
     const ul = el('ul', 'crm-list');
     for (const cr of list) {
       const li = el('li');
@@ -1326,8 +1646,8 @@ const DigCreatures = (() => {
   function setRedraw(fn) { redraw = typeof fn === 'function' ? fn : null; }
   function clearFlash() { flash = null; }
 
-  return { load, available, sandbox, paneSpecial, paneCreatures, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
-    mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
-    _txt: TXT, _set: d => { data = d; }, _project };
+  return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
+    scene: _xScene, sceneAt: _sceneAt, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
+    _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
 })();
 if (typeof module !== 'undefined') module.exports = DigCreatures;

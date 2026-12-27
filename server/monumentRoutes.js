@@ -58,11 +58,16 @@ function register(app, { limit, requireAdmin, actorOf }) {
     if (!req.session.userId) return res.status(401).json({ error: 'Non connecté.', code: 'no_session' });
     try { res.json(fn(req.session.userId, req)); } catch (err) { send(res, err, label); }
   };
-  // Onglet « 🎒 Inventaire » : affiché seulement si le serveur ouvre l'inventaire à ce compte (invité : rien)
+  // Onglets « 🎒 Inventaire » et « 🦎 Diglings » : affichés seulement si le serveur ouvre l'inventaire à ce compte (invité : rien)
   app.get('/api/monuments/access', limit.profile, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    if (!req.session.userId) return res.json({ inventory: false, monuments: false, sandbox: false });
-    try { res.json(monuments.accessInfo(req.session.userId)); } catch (err) { send(res, err, 'GET /api/monuments/access'); }
+    if (!req.session.userId) return res.json({ inventory: false, monuments: false, sandbox: false, creatures: false });
+    try {
+      // #192 : onglet « 🦎 Diglings » de Collection (indépendant de l'inventaire) et son nom collectif (#163)
+      const creatures = require('./creatures');
+      const cre = !!creatures.access(req.session.userId);
+      res.json({ ...monuments.accessInfo(req.session.userId), creatures: cre, ...(cre ? { naming: creatures.settings().naming } : {}) });
+    } catch (err) { send(res, err, 'GET /api/monuments/access'); }
   });
   app.get('/api/monuments', limit.profile, player('GET /api/monuments', uid => monuments.playerView(uid)));
   app.get('/api/monuments/history', limit.profile, player('GET /api/monuments/history', (uid, req) =>

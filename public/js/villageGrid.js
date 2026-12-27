@@ -105,11 +105,11 @@ const VillageGrid = (() => {
   }
 
   /** Première position libre (balayage ligne par ligne) pour un aperçu initial, ou null. */
-  function firstFreeSpot(cfg, state, cand) {
+  function firstFreeSpot(cfg, state, cand, crops) {
     const W = worldTiles(cfg);
     for (let y = 0; y <= W - cand.h; y++) {
       for (let x = 0; x <= W - cand.w; x++) {
-        if (checkPlacement(cfg, state, { ...cand, x, y }).ok) return { x, y };
+        if (checkBuild(cfg, state, { ...cand, x, y }, crops).ok) return { x, y };
       }
     }
     return null;
@@ -146,7 +146,56 @@ const VillageGrid = (() => {
     return { ok: lines.every(l => l.missing === 0), lines, progress: prog };
   }
 
-  return { firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
+  // ── Cultures (#171) : une culture = une parcelle entière ──────────────────────────────────────────
+  /** Rectangle de cases d'une parcelle (occupation du sol par une culture). */
+  function parcelRect(p, size) { return { id: `crop:${p.px},${p.py}`, x: p.px * size, y: p.py * size, w: size, h: size }; }
+  /** Parcelle sans aucun bâtiment, même à cheval sur deux parcelles. */
+  function parcelFree(cfg, buildings, p) { const r = parcelRect(p, cfg.parcelSize); return !(buildings || []).some(b => overlaps(r, b)); }
+  /** Placement d'un bâtiment en tenant compte des parcelles cultivées : raison `crop` si seule une culture gêne. */
+  function checkBuild(cfg, state, cand, crops) {
+    const r = checkPlacement(cfg, state, cand);
+    if (!r.ok || !(crops || []).length) return r;
+    const c = checkPlacement(cfg, { parcels: state.parcels, buildings: crops }, { ...cand, ignoreId: null });
+    return c.ok ? r : { ...c, reason: 'crop' };
+  }
+  /**
+   * État d'une culture à l'instant `now` (ms serveur). L'eau versée plafonne la pousse : chaque seau en couvre 1/besoin.
+   * state : sown (jamais arrosée) | growing | thirsty (pause, il manque un seau) | ripe. leftMs = pousse restante ;
+   * nextMs = délai avant le prochain changement d'état (soif ou maturité), null si rien ne bouge.
+   */
+  function cropState(c, now) {
+    const D = c.durationMs, N = c.waterNeeded;
+    const cap = N > 0 ? Math.floor(D * Math.min(N, c.waterGiven) / N) : D;
+    const grownMs = Math.max(c.grownMs, Math.min(cap, c.grownMs + Math.max(0, now - c.sinceMs)));
+    const state = grownMs >= D ? 'ripe' : grownMs < cap ? 'growing' : c.waterGiven > 0 ? 'thirsty' : 'sown';
+    const progress = grownMs / D;
+    return { state, grownMs, progress, leftMs: D - grownMs, nextMs: state === 'growing' ? cap - grownMs : null,
+      stage: state === 'ripe' ? 'ripe' : progress >= 0.25 ? 'grow' : 'sown' };
+  }
+
+  /** État d'un seau du puits (#172) à l'instant `now` (ms serveur) : empty (pas de seau) | down (se remplit) | ready. */
+  function wellState(w, now) {
+    if (!w) return { state: 'empty', progress: 0, leftMs: 0 };
+    const leftMs = Math.max(0, w.readyMs - now);
+    return { state: leftMs ? 'down' : 'ready', progress: 1 - Math.min(1, leftMs / (w.readyMs - w.startedMs)), leftMs };
+  }
+
+  /**
+   * État d'un incubateur sur la carte (#191), `elapsed` ms après la lecture du serveur : empty | run | wait (chaleur ou soin
+   * manquant : le % s'arrête) | ready. Indicatif : « ready » vient UNIQUEMENT du serveur ; `due` = seuil franchi, à relire.
+   */
+  function incState(i, elapsed = 0) {
+    if (!i) return { state: 'empty', progress: 0, due: false };
+    if (i.ready) return { state: 'ready', progress: 1, due: false };
+    const ms = Math.max(0, elapsed), heat = i.heatMs == null ? Infinity : i.heatMs;
+    const waitAt = t => heat - t <= 0 || i.careMs - t <= 0;
+    const run = i.speed > 0 ? Math.min(ms, heat, i.careMs > 0 ? i.careMs : Infinity) : 0;   // soin déjà dépassé : vitesse ralentie du serveur
+    const p = i.durationMs > 0 ? (i.progressMs + run * i.speed * (i.timeScale || 1)) / i.durationMs : 0;
+    const wait = p < 1 && waitAt(ms);   // fin prévue atteinte avant la pause : au chaud jusqu'à la réponse du serveur
+    return { state: wait ? 'wait' : 'run', progress: Math.max(0, Math.min(0.99, p)), due: p >= 1 || wait !== waitAt(0) };
+  }
+
+  return { incState, wellState, parcelRect, parcelFree, checkBuild, cropState, firstParcel, worldTiles, pkey, parcelOfTile, ownedSet, adjacentParcels, originOf, ringOf, splitByRing, isAdjacent, overlaps, checkPlacement, firstFreeSpot, scaleRecipe, compare };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VillageGrid;

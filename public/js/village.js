@@ -19,6 +19,7 @@ const DigVillage = (() => {
 
   const TXT = {
     fr: {
+      inc_run: '{n} : incubation {p} %', inc_wait: '{n} : {p} %, ton œuf a besoin de toi', inc_ready: '{n} : œuf prêt à éclore',
       nav: 'Village', title: '🏡 Mon village', back: 'Retour', loading: 'Chargement…', load_err: 'Impossible de charger ton village.', retry: 'Réessayer',
       sandbox: 'Avant-première : village de TEST (stock de test ; aucune pièce, gemme ni fragment n\'est débité).',
       acq_title: 'Ton futur terrain', acq_intro: 'Achète ton premier terrain pour fonder ton village. Il est à toi pour toujours, d\'une saison à l\'autre.',
@@ -58,14 +59,33 @@ const DigVillage = (() => {
       scr_house_soon: 'Évolutions de la maison : bientôt.', scr_eff_ext: 'jusqu\'à {n} extension(s)',
       scr_table: 'Progression', scr_table_row: 'Niv. {l} : {e}', scr_kept: 'Tes parcelles déjà achetées restent à toi.',
       scr_no_effect: 'Ce bâtiment n\'a pas encore d\'effet de jeu.',
-      scr_lvl_badge: 'Niv. {n}', scr_sec_info: 'En bref', scr_sec_up: 'Amélioration', scr_up_soon: 'Niveau {n} — bientôt', scr_up_soon_txt: 'Coût et durée annoncés à l\'ouverture des améliorations.', scr_unlocks: 'Débloque : {e}', h_parcels: 'Parcelles', h_ring: 'Agrandissement', h_ring_free: 'Sans limite pour l\'instant', h_open: 'Achetables maintenant', eff_ring_1: 'les 4 parcelles autour de ta première (N, S, E, O)', eff_ring_2: 'les diagonales et le 2ᵉ rang autour de ta première parcelle', eff_ring_n: 'jusqu\'à {n} parcelles de ta première', h_ring_v: 'Couronne {n}', h_locked: '🔒 Plus loin : maison niveau {n} nécessaire.', h_locked_none: '🔒 Les parcelles plus éloignées ne sont pas encore ouvertes.', parcel_ring_lvl: 'Parcelle de la couronne {r} : il faut la maison niveau {n}.', parcel_ring_none: 'Parcelle de la couronne {r} : pas encore ouverte.', e_forge_busy: 'La Forge travaille déjà : attends la fin du travail en cours.', e_forge_required: 'Construis d\'abord ta Forge.', f_tab_pick: '⛏️ Pioche', f_tab_smelt: '🔥 Fonte · bientôt', f_intro: 'Renforce ta pioche pour un matériau : chaque niveau ajoute des dégâts à tes coups à la main sur ce matériau.', f_rules: 'Coups à la main seulement · pas l\'Auto-Dig · pas la pioche émoussée.', f_lv: 'Niv. {n} / {m}', f_now: 'Actuel : +{d} dégât(s) par coup', f_none: 'Pas encore de bonus', f_next: 'Niveau {n} : +{d} dégât(s) par coup', f_go: '🔨 Forger le niveau {n}', f_confirm: 'Forger le niveau {n} ({mat}) pour {cost} ?', f_works: '🔥 Forge en cours : niveau {n} dans {t}', f_busy: 'La Forge travaille déjà sur une autre branche.', f_max: 'Niveau maximum atteint.', f_soon: 'Améliorations de la Forge : bientôt.', ok_forge: 'La Forge est au travail !', f_tier_now: 'Forge niv. {n} · branches jusqu\'à : {r}', f_tier_eff: 'ouvre les branches {r}', f_locked: '🔒 Forge niveau {n}', f_locked_none: '🔒 Pas encore ouverte', f_all: 'Toutes', f_legacy: 'historique', rar_commun: 'communes', rar_peu_commun: 'peu communes', rar_rare: 'rares', rar_epique: 'épiques', rar_legendaire: 'légendaires', r1_commun: 'Commun', r1_peu_commun: 'Peu commun', r1_rare: 'Rare', r1_epique: 'Épique', r1_legendaire: 'Légendaire', e_forge_tier: 'Améliore d\'abord ta Forge pour ouvrir cette branche.',
+      al_owned: 'En stock : {n}', al_minus: 'Un de moins', al_plus: 'Un de plus', al_go: 'Fabriquer ×{n}', al_off: 'Fabrication en pause. Ton stock est conservé.', al_paused: 'En pause',
+      al_confirm: 'Fabriquer {n} × {item} (−{m} min chacun) pour {cost} ?', al_ok: 'C\'est prêt : {n} × {item} !',
+      al_use: 'À utiliser dans l\'écran de ton incubateur, sur un œuf au chaud et caressé.', al_help: 'Comment ça marche ?',
+      al_help_txt: 'Un catalyseur retire une seule fois du temps d\'incubation restant. Le coût suit exactement les minutes gagnées : un grand flacon n\'est pas plus avantageux. Ton stock reste à toi d\'une saison à l\'autre. Rien n\'est obligatoire : tous les œufs éclosent aussi sans catalyseur.',
+      e_recipe_changed: 'La recette vient de changer : vérifie le nouveau coût. Rien n\'a été débité.', e_recipe_off: 'Cette recette est en pause. Rien n\'a été débité.', e_alchemy_required: 'Construis d\'abord ton Atelier d\'alchimie.',
+      scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Amélioration', scr_up_soon: 'Niveau {n} — bientôt', scr_up_soon_txt: 'Coût et durée annoncés à l\'ouverture des améliorations.', scr_unlocks: 'Débloque : {e}', eff_ring: 'de nouvelles parcelles', house_grow: 'Améliore ta maison pour agrandir ton village.', go_mine: 'Aller à la mine', parcel_need_lvl: 'Améliore ta maison au niveau {n} pour débloquer cette parcelle.', parcel_need_work: 'Ta maison passe au niveau {n} : cette parcelle se débloquera à la fin des travaux.', parcel_need_near: 'Il te faudra aussi une parcelle voisine.', parcel_future: 'Cette parcelle sera disponible lors d\'une future amélioration de la maison.', parcel_go_up: '⬆️ Améliorer la maison', parcel_go_see: '🏠 Voir la maison', e_forge_busy: 'La Forge travaille déjà : attends la fin du travail en cours.', e_forge_required: 'Construis d\'abord ta Forge.', f_tab_pick: '⛏️ Pioche', f_tab_smelt: '🔥 Fonte · bientôt', f_intro: 'Renforce ta pioche pour un matériau : chaque niveau ajoute des dégâts à tes coups à la main sur ce matériau.', f_rules: 'Coups à la main seulement · pas l\'Auto-Dig · pas la pioche émoussée.', f_lv: 'Niv. {n} / {m}', f_now: 'Actuel : +{d} dégât(s) par coup', f_none: 'Pas encore de bonus', f_next: 'Niveau {n} : +{d} dégât(s) par coup', f_go: '🔨 Forger le niveau {n}', f_confirm: 'Forger le niveau {n} ({mat}) pour {cost} ?', f_works: '🔥 Forge en cours : niveau {n} dans {t}', f_busy: 'La Forge travaille déjà sur une autre branche.', f_max: 'Niveau maximum atteint.', f_soon: 'Améliorations de la Forge : bientôt.', ok_forge: 'La Forge est au travail !', f_tier_now: 'Forge niv. {n} · branches jusqu\'à : {r}', f_tier_eff: 'ouvre les branches {r}', f_locked: '🔒 Forge niveau {n}', f_locked_none: '🔒 Pas encore ouverte', f_all: 'Toutes', f_legacy: 'historique', rar_commun: 'communes', rar_peu_commun: 'peu communes', rar_rare: 'rares', rar_epique: 'épiques', rar_legendaire: 'légendaires', r1_commun: 'Commun', r1_peu_commun: 'Peu commun', r1_rare: 'Rare', r1_epique: 'Épique', r1_legendaire: 'Légendaire', e_forge_tier: 'Améliore d\'abord ta Forge pour ouvrir cette branche.',
       parcel_house_lvl: 'Améliore ta maison au niveau {n} pour acheter d\'autres parcelles ({e}/{m} extensions).',
       parcel_house_lvl_max: 'Ta maison permet {m} extension(s) : tu les as déjà.',
       ok_upgrade: 'Travaux lancés !', ok_upgrade_now: 'Bâtiment amélioré !',
       e_house_level: 'Améliore d\'abord ta maison pour acheter d\'autres parcelles.', e_busy: 'Des travaux sont déjà en cours.',
       e_works_full: 'Un autre chantier est en cours.', e_max_level: 'Niveau maximum atteint.', e_levels_off: 'Les améliorations ne sont pas encore ouvertes.',
+      // #171 — cultures (recette)
+      cr_open: '🌱 Cultures', cr_title: 'Mes cultures', cr_sandbox: '🧪 Recette : graines, eau et récoltes de test', cr_free: '{n} parcelle(s) libre(s)', cr_none: 'Aucune culture. Touche une parcelle sans bâtiment pour planter.', cr_full: 'Plus de parcelle libre : déplace un bâtiment ou agrandis ton terrain.', cr_choose: 'Choisis une graine', cr_plant: 'Planter', cr_confirm: 'Planter « {item} » sur cette parcelle ?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (en vrai : {t})', cr_built: 'Un bâtiment occupe cette parcelle.', cr_covered: 'sous un bâtiment', cr_soon: 'Culture à venir', cr_paused: 'En pause', cr_noseed: 'Pas de graine', cr_sown: 'Arrose pour lancer la pousse', cr_growing: 'En pousse : {t}', cr_thirsty: 'En pause : il manque de l\'eau', cr_ripe: 'Récolte prête !', cr_next_water: 'Prochain seau dans {t}', cr_water: '💧 Arroser ({n})', cr_water_n: 'Eau : {a} / {b}', cr_harvest: '🧺 Récolter', cr_uproot: 'Déterrer', cr_uproot_confirm: 'Déterrer cette culture ? La graine et l\'eau te sont rendues, le temps de pousse est perdu.', cr_ok_plant: '{item} : c\'est planté !', cr_ok_water: 'Arrosé !', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Parcelle libérée, graine rendue.', cr_help: 'Comment ça marche ?', cr_help_txt: 'Une culture occupe une parcelle entière sans bâtiment. Elle pousse même hors ligne. Sans eau, elle attend : elle ne meurt jamais. Mûre, elle t\'attend aussi longtemps qu\'il faut. Les graines viennent des expéditions de tes Diglings herbivores ou omnivores.', cr_where: 'Tu n\'as pas encore de graine. Envoie un Digling herbivore ou omnivore en expédition : il en rapporte parfois une.', cr_diglings: '🥚 Voir mes Diglings', spot_crop: '✕ Une culture occupe cette parcelle', e_crop_gone: 'Cette culture n\'est plus là : vue actualisée.', e_crop_here: 'Une culture pousse déjà ici.', e_crop_changed: 'Les cultures viennent d\'être réglées : vérifie avant de planter.', e_crop_paused: 'Cette plante est en pause.', e_crop_full: 'Cette culture a assez d\'eau.', e_crop_ripe: 'C\'est mûr : récolte plutôt !', e_not_ripe: 'Ce n\'est pas encore mûr.', e_no_seed: 'Tu n\'as pas cette graine.', e_no_water: 'Il te faut un seau d\'eau.', e_parcel_built: 'Un bâtiment occupe cette parcelle.',
+      // #172 — puits
+      wl_open: 'Puits', wl_build: 'Construire un puits', wl_go: 'Aller au puits', wl_empty: 'Le puits est libre', wl_down: 'Le seau se remplit : {t}', wl_ready: 'Seau plein !', wl_lower: 'Descendre le seau', wl_raise: 'Remonter le seau', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En stock : {n}', wl_ok_lower: 'Seau descendu !', wl_paused: 'Le puits est en pause. Un seau déjà descendu peut toujours être remonté.', wl_closed: 'Le puits est fermé pour l\'instant.', wl_crops: '🌱 Arroser mes cultures', wl_test: '🧪 Recette : eau de test', wl_help_txt: 'Un seau à la fois. Il se remplit même hors ligne, puis t\'attend sans limite de temps. Remonte-le toi-même, puis arrose tes cultures.', e_well_gone: 'Ce puits n\'est plus là : vue actualisée.', e_well_busy: 'Un seau est déjà descendu.', e_well_paused: 'Le puits est en pause.', e_well_empty: 'Ce seau a déjà été remonté : vue actualisée.', e_well_wait: 'Le seau se remplit encore.',
+      // #181 — fonte de la Forge
+      sm_tab: '🔥 Fonte', sm_stock: 'En stock : {n}', sm_go: '🔥 Fondre ×{n}', sm_max: 'Max', sm_minus: 'Un de moins', sm_plus: 'Un de plus', sm_gives: '{n} × {item}', sm_confirm: 'Fondre {n} × {item} pour {cost} ? Durée : {t}.', sm_works: 'Fonte en cours : {t}', sm_ready: 'Lingots prêts !', sm_collect: 'Récupérer ×{n}', sm_paused: 'La fonte est en pause. Un lot déjà lancé peut toujours être récupéré.', sm_help_txt: 'Un seul lot à la fois. Il fond même hors ligne, puis t\'attend sans limite de temps. Tes améliorations de pioche continuent en parallèle. Les lingots ne se minent pas et ne se vendent pas.', sm_test: '🧪 Recette : minerais et lingots de test, ton inventaire ne change pas', sm_real: '×{s} (en vrai : {t} par lingot)', e_smelt_busy: 'Le fourneau est déjà occupé.', e_smelt_empty: 'Ce lot a déjà été récupéré : vue actualisée.', e_smelt_wait: 'La fonte n\'est pas terminée.',
+      // #182 — atelier d'artisanat (clés des coffres de la mine)
+      // #180 — Forge v3 de recette
+      ft_tab: '🧪 Recette', ft_real: '⛏️ Réel', ft_note: '🧪 Recette : stock de test, rien de réel n\'est débité ni gagné.', ft_pick: 'Choisis un matériau', ft_lv: 'Niveau de test {n} / {m}', ft_stones: 'Pierres d\'affinité : {n}', ft_next: 'Niveau {n} : +{d} dégât(s) par coup', ft_plan: 'Prévu en vrai, non débité : {cost} · {t}', ft_go: '🔨 Forger le niveau {n}', ft_confirm: 'Forger le niveau de test {n} ({mat}) avec {cost} de test ? Durée : {t}.', ft_works: '🔥 Niveau de test {n} dans {t}', ft_ready: 'Niveau {n} prêt !', ft_collect: 'Récupérer le niveau {n}', ft_prev: 'Aperçu : +{d} dégât(s) par coup à la main sur {mat}, non appliqué', ft_none: 'Aucun niveau de test', ft_refill: '🧪 Compléter mes matériaux de test', ft_okrefill: 'Matériaux de test complétés.', ft_need: 'Il manque des pierres d\'affinité : lance une incantation au Sanctuaire.', ft_sanct: '💠 Aller au Sanctuaire', ft_busy: 'La Forge de test travaille déjà sur : {mat}.', ft_bld: 'Forge de test : niveau {n} / {m}', ft_up: 'Améliorer au niveau {n}', ft_help: 'Le niveau 1 demande 1 pierre d\'affinité, le niveau 2 en demande 2, et ainsi de suite jusqu\'à 5. L\'onglet Réel garde ta vraie Forge, avec ses coûts et ses niveaux actuels.', ft_speed: 'Recette ×{s} plus rapide', e_trial_empty: 'Ce niveau a déjà été récupéré.', e_trial_wait: 'Le travail de forge n\'est pas terminé.',
+      up_ttl: 'Améliorer la Forge au niveau {n}', up_gain_2: 'Débloque les matériaux peu communs', up_gain_3: 'Débloque les matériaux rares', up_gain_4: 'Débloque les matériaux épiques', up_gain_5: 'Débloque les matériaux légendaires', up_free: '🧪 Essai gratuit : rien n\'est débité. Coûts prévus en réel, comparés à ton vrai stock.', up_t_test: 'Durée de test : {t}', up_t_real: 'Prévue en réel : {t}', lv_test: '🧪 Test : niv. {n}', lv_real: 'Réel : niv. {n}',
+      // #183 — sanctuaire de lithomancie
+      li_tier_eff: 'ouvre les pierres {r}', li_pick: 'Choisis une pierre', li_stock: 'En stock : {n}', li_go: '✨ Lancer l\'incantation ×{n}', li_confirm: 'Lancer l\'incantation pour {n} × {item} ? Coût : {cost}. Durée : {t}.', li_works: 'Incantation : {t}', li_ready: 'Pierres prêtes !', li_collect: 'Récupérer ×{n}', li_paused: 'Cette pierre est en pause.', li_more: '🔒 À débloquer ({n})', li_need: 'Niveau {n}', li_help_txt: 'Le maître des pierres change quelques matériaux et un ingrédient en pierre d\'affinité. Chaque matériau a la sienne : aucune ne remplace une autre. On ne les trouve ni dans la mine ni en boutique, seulement ici. Une incantation à la fois ; elle continue quand tu ne joues pas et les pierres t\'attendent sans limite de temps.', li_test: '🧪 Recette : matériaux et pierres de test', li_off: 'Le sanctuaire ouvrira bientôt.', li_free: '🧪 Recette : niveau gratuit et accéléré (prévu : {cost})', e_incant_busy: 'Une incantation est déjà en cours. Rien n\'a été débité.', e_incant_empty: 'Ces pierres ont déjà été récupérées.', e_incant_wait: 'L\'incantation n\'est pas terminée.', e_stone_locked: 'Améliore ton sanctuaire pour cette pierre. Rien n\'a été débité.', e_sanctuary_required: 'Construis d\'abord ton Sanctuaire.',
+      ky_need: '🔒 Atelier niveau {n}', ky_tier_eff: 'ouvre : {k}', ky_smelt: '🔥 Fondre des lingots', e_key_locked: 'Améliore ton atelier pour cette clé. Rien n\'a été débité.', ky_opens: 'Ouvre : {chest}', ky_owned: 'Tu en as {n}', ky_go: '🗝️ Fabriquer ×{n}', ky_confirm: 'Fabriquer {n} × {item} pour {cost} ? Durée : {t}.', ky_works: 'Fabrication : {t}', ky_ready: 'Clés prêtes !', ky_collect: 'Récupérer ×{n}', ky_paused: 'Cette clé est en pause.', ky_pick: 'Choisis une clé', ky_help_txt: 'Quand un coffre apparaît dans la mine, touche le bouton clé à côté du bloc : sa clé l\'ouvre d\'un coup. Le contenu est celui que tu aurais eu en le cassant. Un coffre ouvert avec une clé ne compte pas pour le classement et ne donne pas d\'œuf. Améliore l\'atelier pour débloquer les autres clés. Un lot à la fois, {m} clés de chaque type au plus. Tes clés restent à toi d\'une saison à l\'autre.', ky_test: '🧪 Recette : ingrédients et clés de test, coffre non ouvert pour de vrai', ky_off: 'L\'atelier ouvrira bientôt.', e_key_busy: 'L\'atelier travaille déjà. Rien n\'a été débité.', e_key_empty: 'Ces clés ont déjà été récupérées.', e_key_wait: 'Les clés ne sont pas encore prêtes.', e_key_full: 'Tu as déjà le maximum de clés de ce type. Rien n\'a été débité.', e_craft_required: 'Construis d\'abord ton Atelier d\'artisanat.',
     },
     en: {
+      inc_run: '{n}: incubation {p}%', inc_wait: '{n}: {p}%, your egg needs you', inc_ready: '{n}: egg ready to hatch',
       nav: 'Village', title: '🏡 My village', back: 'Back', loading: 'Loading…', load_err: 'Couldn\'t load your village.', retry: 'Try again',
       sandbox: 'Preview: TEST village (test stock; no coins, gems or fragments are spent).',
       acq_title: 'Your future land', acq_intro: 'Buy your first plot of land to found your village. It\'s yours forever, from one season to the next.',
@@ -105,14 +125,33 @@ const DigVillage = (() => {
       scr_house_soon: 'House upgrades: coming soon.', scr_eff_ext: 'up to {n} extension(s)',
       scr_table: 'Progression', scr_table_row: 'Lv. {l}: {e}', scr_kept: 'Plots you already bought stay yours.',
       scr_no_effect: 'This building has no gameplay effect yet.',
-      scr_lvl_badge: 'Lv. {n}', scr_sec_info: 'At a glance', scr_sec_up: 'Upgrade', scr_up_soon: 'Level {n} — coming soon', scr_up_soon_txt: 'Cost and duration will be announced when upgrades open.', scr_unlocks: 'Unlocks: {e}', h_parcels: 'Plots', h_ring: 'Expansion', h_ring_free: 'No limit for now', h_open: 'Buyable now', eff_ring_1: 'the 4 plots around your first one (N, S, E, W)', eff_ring_2: 'the diagonals and the 2nd row around your first plot', eff_ring_n: 'up to {n} plots from your first one', h_ring_v: 'Ring {n}', h_locked: '🔒 Further out: house level {n} required.', h_locked_none: '🔒 Plots further out are not open yet.', parcel_ring_lvl: 'Ring {r} plot: you need house level {n}.', parcel_ring_none: 'Ring {r} plot: not open yet.', e_forge_busy: 'The Forge is already working: wait until the current job ends.', e_forge_required: 'Build your Forge first.', f_tab_pick: '⛏️ Pickaxe', f_tab_smelt: '🔥 Smelting · soon', f_intro: 'Strengthen your pickaxe for one material: each level adds damage to your manual hits on that material.', f_rules: 'Manual hits only · not Auto-Dig · not a blunt pickaxe.', f_lv: 'Lv. {n} / {m}', f_now: 'Now: +{d} damage per hit', f_none: 'No bonus yet', f_next: 'Level {n}: +{d} damage per hit', f_go: '🔨 Forge level {n}', f_confirm: 'Forge level {n} ({mat}) for {cost}?', f_works: '🔥 Forging: level {n} in {t}', f_busy: 'The Forge is already working on another branch.', f_max: 'Maximum level reached.', f_soon: 'Forge upgrades: coming soon.', ok_forge: 'The Forge is at work!', f_tier_now: 'Forge lv. {n} · branches up to: {r}', f_tier_eff: 'opens {r} branches', f_locked: '🔒 Forge level {n}', f_locked_none: '🔒 Not open yet', f_all: 'All', f_legacy: 'original', rar_commun: 'common', rar_peu_commun: 'uncommon', rar_rare: 'rare', rar_epique: 'epic', rar_legendaire: 'legendary', r1_commun: 'Common', r1_peu_commun: 'Uncommon', r1_rare: 'Rare', r1_epique: 'Epic', r1_legendaire: 'Legendary', e_forge_tier: 'Upgrade your Forge first to open this branch.',
+      al_owned: 'In stock: {n}', al_minus: 'One less', al_plus: 'One more', al_go: 'Craft ×{n}', al_off: 'Crafting is paused. Your stock is kept.', al_paused: 'Paused',
+      al_confirm: 'Craft {n} × {item} (−{m} min each) for {cost}?', al_ok: 'Ready: {n} × {item}!',
+      al_use: 'Use them on your incubator screen, on an egg that is warm and petted.', al_help: 'How does it work?',
+      al_help_txt: 'A catalyst removes some of the remaining incubation time, once. The cost exactly follows the minutes gained: a bigger flask is no better deal. Your stock stays yours from one season to the next. Nothing is mandatory: every egg also hatches without catalysts.',
+      e_recipe_changed: 'The recipe has just changed: check the new cost. Nothing was charged.', e_recipe_off: 'This recipe is paused. Nothing was charged.', e_alchemy_required: 'Build your Alchemy workshop first.',
+      scr_lvl_badge: 'Lv. {n}', scr_sec_up: 'Upgrade', scr_up_soon: 'Level {n} — coming soon', scr_up_soon_txt: 'Cost and duration will be announced when upgrades open.', scr_unlocks: 'Unlocks: {e}', eff_ring: 'new plots', house_grow: 'Upgrade your house to expand your village.', go_mine: 'Go to the mine', parcel_need_lvl: 'Upgrade your house to level {n} to unlock this plot.', parcel_need_work: 'Your house is being upgraded to level {n}: this plot unlocks when the work is done.', parcel_need_near: 'You will also need a neighbouring plot.', parcel_future: 'This plot will become available with a future house upgrade.', parcel_go_up: '⬆️ Upgrade the house', parcel_go_see: '🏠 See the house', e_forge_busy: 'The Forge is already working: wait until the current job ends.', e_forge_required: 'Build your Forge first.', f_tab_pick: '⛏️ Pickaxe', f_tab_smelt: '🔥 Smelting · soon', f_intro: 'Strengthen your pickaxe for one material: each level adds damage to your manual hits on that material.', f_rules: 'Manual hits only · not Auto-Dig · not a blunt pickaxe.', f_lv: 'Lv. {n} / {m}', f_now: 'Now: +{d} damage per hit', f_none: 'No bonus yet', f_next: 'Level {n}: +{d} damage per hit', f_go: '🔨 Forge level {n}', f_confirm: 'Forge level {n} ({mat}) for {cost}?', f_works: '🔥 Forging: level {n} in {t}', f_busy: 'The Forge is already working on another branch.', f_max: 'Maximum level reached.', f_soon: 'Forge upgrades: coming soon.', ok_forge: 'The Forge is at work!', f_tier_now: 'Forge lv. {n} · branches up to: {r}', f_tier_eff: 'opens {r} branches', f_locked: '🔒 Forge level {n}', f_locked_none: '🔒 Not open yet', f_all: 'All', f_legacy: 'original', rar_commun: 'common', rar_peu_commun: 'uncommon', rar_rare: 'rare', rar_epique: 'epic', rar_legendaire: 'legendary', r1_commun: 'Common', r1_peu_commun: 'Uncommon', r1_rare: 'Rare', r1_epique: 'Epic', r1_legendaire: 'Legendary', e_forge_tier: 'Upgrade your Forge first to open this branch.',
       parcel_house_lvl: 'Upgrade your house to level {n} to buy more plots ({e}/{m} extensions).',
       parcel_house_lvl_max: 'Your house allows {m} extension(s): you already have them.',
       ok_upgrade: 'Works started!', ok_upgrade_now: 'Building upgraded!',
       e_house_level: 'Upgrade your house first to buy more plots.', e_busy: 'Works are already in progress.',
       e_works_full: 'Another construction is in progress.', e_max_level: 'Maximum level reached.', e_levels_off: 'Upgrades aren\'t open yet.',
+      // #171 — cultures (recette)
+      cr_open: '🌱 Crops', cr_title: 'My crops', cr_sandbox: '🧪 Trial: test seeds, water and harvests', cr_free: '{n} free plot(s)', cr_none: 'No crops yet. Tap a plot without a building to plant.', cr_full: 'No free plot left: move a building or expand your land.', cr_choose: 'Choose a seed', cr_plant: 'Plant', cr_confirm: 'Plant “{item}” on this plot?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (real time: {t})', cr_built: 'A building stands on this plot.', cr_covered: 'under a building', cr_soon: 'Crop coming later', cr_paused: 'Paused', cr_noseed: 'No seed', cr_sown: 'Water it to start growth', cr_growing: 'Growing: {t}', cr_thirsty: 'Paused: it needs water', cr_ripe: 'Ripe: ready to harvest!', cr_next_water: 'Next bucket in {t}', cr_water: '💧 Water ({n})', cr_water_n: 'Water: {a} / {b}', cr_harvest: '🧺 Harvest', cr_uproot: 'Dig up', cr_uproot_confirm: 'Dig up this crop? You get the seed and the water back, but the growing time is lost.', cr_ok_plant: '{item}: planted!', cr_ok_water: 'Watered!', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Plot cleared, seed returned.', cr_help: 'How does it work?', cr_help_txt: 'A crop takes one whole plot without buildings. It grows even while you are offline. Without water it waits: it never dies. Once ripe, it waits for you as long as needed. Seeds come from the expeditions of your herbivore or omnivore Diglings.', cr_where: 'You have no seeds yet. Send a herbivore or omnivore Digling on an expedition: it sometimes brings one back.', cr_diglings: '🥚 See my Diglings', spot_crop: '✕ A crop is growing on this plot', e_crop_gone: 'This crop is no longer there: view refreshed.', e_crop_here: 'A crop is already growing here.', e_crop_changed: 'Crops have just been adjusted: check before planting.', e_crop_paused: 'This plant is paused.', e_crop_full: 'This crop has enough water.', e_crop_ripe: 'It is ripe: harvest it instead!', e_not_ripe: 'It is not ripe yet.', e_no_seed: 'You do not have this seed.', e_no_water: 'You need a bucket of water.', e_parcel_built: 'A building stands on this plot.',
+      // #172 — puits
+      wl_open: 'Well', wl_build: 'Build a well', wl_go: 'Go to the well', wl_empty: 'The well is free', wl_down: 'The bucket is filling: {t}', wl_ready: 'Bucket full!', wl_lower: 'Lower the bucket', wl_raise: 'Pull up the bucket', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In stock: {n}', wl_ok_lower: 'Bucket lowered!', wl_paused: 'The well is paused. A bucket already lowered can still be pulled up.', wl_closed: 'The well is closed for now.', wl_crops: '🌱 Water my crops', wl_test: '🧪 Trial: test water', wl_help_txt: 'One bucket at a time. It fills even while you are offline, then waits for you with no time limit. Pull it up yourself, then water your crops.', e_well_gone: 'This well is no longer there: view refreshed.', e_well_busy: 'A bucket is already down.', e_well_paused: 'The well is paused.', e_well_empty: 'This bucket has already been pulled up: view refreshed.', e_well_wait: 'The bucket is still filling.',
+      // #181 — fonte de la Forge
+      sm_tab: '🔥 Smelting', sm_stock: 'In stock: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'One less', sm_plus: 'One more', sm_gives: '{n} × {item}', sm_confirm: 'Smelt {n} × {item} for {cost}? Time: {t}.', sm_works: 'Smelting: {t}', sm_ready: 'Ingots ready!', sm_collect: 'Collect ×{n}', sm_paused: 'Smelting is paused. A batch already started can still be collected.', sm_help_txt: 'One batch at a time. It melts even offline, then waits for you with no time limit. Your pickaxe upgrades keep going alongside. Ingots can\'t be mined or sold.', sm_test: '🧪 Trial: test ore and ingots, your inventory does not change', sm_real: '×{s} (for real: {t} per ingot)', e_smelt_busy: 'The furnace is already in use.', e_smelt_empty: 'This batch was already collected: view refreshed.', e_smelt_wait: 'Smelting isn\'t finished yet.',
+      // #182 — atelier d'artisanat (clés des coffres de la mine)
+      // #180 — Forge v3 de recette
+      ft_tab: '🧪 Trial', ft_real: '⛏️ Real', ft_note: '🧪 Trial: test stock, nothing real is spent or gained.', ft_pick: 'Choose a material', ft_lv: 'Test level {n} / {m}', ft_stones: 'Affinity stones: {n}', ft_next: 'Level {n}: +{d} damage per hit', ft_plan: 'Planned for real, not charged: {cost} · {t}', ft_go: '🔨 Forge level {n}', ft_confirm: 'Forge test level {n} ({mat}) with {cost} from your test stock? Time: {t}.', ft_works: '🔥 Test level {n} in {t}', ft_ready: 'Level {n} is ready!', ft_collect: 'Collect level {n}', ft_prev: 'Preview: +{d} damage per manual hit on {mat}, not applied', ft_none: 'No test level yet', ft_refill: '🧪 Top up my test materials', ft_okrefill: 'Test materials topped up.', ft_need: 'You need more affinity stones: cast an incantation at the Sanctuary.', ft_sanct: '💠 Go to the Sanctuary', ft_busy: 'The test Forge is already working on: {mat}.', ft_bld: 'Test Forge: level {n} / {m}', ft_up: 'Upgrade to level {n}', ft_help: 'Level 1 takes 1 affinity stone, level 2 takes 2, and so on up to 5. The Real tab keeps your actual Forge, with its current costs and levels.', ft_speed: 'Trial runs ×{s} faster', e_trial_empty: 'This level has already been collected.', e_trial_wait: 'The forge work is not finished.',
+      up_ttl: 'Upgrade the Forge to level {n}', up_gain_2: 'Unlocks uncommon materials', up_gain_3: 'Unlocks rare materials', up_gain_4: 'Unlocks epic materials', up_gain_5: 'Unlocks legendary materials', up_free: '🧪 Free trial: nothing is charged. Costs planned for real, compared with your real stock.', up_t_test: 'Test time: {t}', up_t_real: 'Planned for real: {t}', lv_test: '🧪 Test: lv. {n}', lv_real: 'Real: lv. {n}',
+      // #183 — sanctuaire de lithomancie
+      li_tier_eff: 'opens {r} stones', li_pick: 'Choose a stone', li_stock: 'In stock: {n}', li_go: '✨ Cast the incantation ×{n}', li_confirm: 'Cast the incantation for {n} × {item}? Cost: {cost}. Time: {t}.', li_works: 'Incantation: {t}', li_ready: 'Stones ready!', li_collect: 'Collect ×{n}', li_paused: 'This stone is paused.', li_more: '🔒 To unlock ({n})', li_need: 'Level {n}', li_help_txt: 'The stone master turns a few materials and one ingredient into an affinity stone. Each material has its own: none can replace another. You won\'t find them in the mine or the shop, only here. One incantation at a time; it keeps going while you\'re away and the stones wait for you with no time limit.', li_test: '🧪 Trial: test materials and stones', li_off: 'The sanctuary will open soon.', li_free: '🧪 Trial: free, faster level (planned: {cost})', e_incant_busy: 'An incantation is already in progress. Nothing was charged.', e_incant_empty: 'These stones have already been collected.', e_incant_wait: 'The incantation isn\'t finished yet.', e_stone_locked: 'Upgrade your sanctuary for this stone. Nothing was charged.', e_sanctuary_required: 'Build your Sanctuary first.',
+      ky_need: '🔒 Workshop level {n}', ky_tier_eff: 'unlocks: {k}', ky_smelt: '🔥 Smelt ingots', e_key_locked: 'Upgrade your workshop for this key. Nothing was charged.', ky_opens: 'Opens: {chest}', ky_owned: 'You have {n}', ky_go: '🗝️ Craft ×{n}', ky_confirm: 'Craft {n} × {item} for {cost}? Time: {t}.', ky_works: 'Crafting: {t}', ky_ready: 'Keys ready!', ky_collect: 'Collect ×{n}', ky_paused: 'This key is paused.', ky_pick: 'Choose a key', ky_help_txt: 'When a chest appears in the mine, tap the key button next to the block: its key opens it in one go. You get exactly what breaking it would have given you. A chest opened with a key doesn\'t count for the ranking and gives no egg. Upgrade the workshop to unlock the other keys. One batch at a time, up to {m} keys of each type. Your keys stay yours from season to season.', ky_test: '🧪 Trial: test ingredients and keys, chest not really opened', ky_off: 'The workshop will open soon.', e_key_busy: 'The workshop is already busy. Nothing was charged.', e_key_empty: 'These keys have already been collected.', e_key_wait: 'The keys aren\'t ready yet.', e_key_full: 'You already have the maximum number of these keys. Nothing was charged.', e_craft_required: 'Build your Craft workshop first.',
     },
     nl: {
+      inc_run: '{n}: broeden {p}%', inc_wait: '{n}: {p}%, je ei heeft je nodig', inc_ready: '{n}: ei klaar om uit te komen',
       nav: 'Dorp', title: '🏡 Mijn dorp', back: 'Terug', loading: 'Laden…', load_err: 'Je dorp kon niet geladen worden.', retry: 'Opnieuw proberen',
       sandbox: 'Voorproefje: TEST-dorp (testvoorraad; er worden geen munten, edelstenen of fragmenten uitgegeven).',
       acq_title: 'Je toekomstige grond', acq_intro: 'Koop je eerste stuk grond om je dorp te stichten. Het blijft voor altijd van jou, van seizoen tot seizoen.',
@@ -152,14 +191,33 @@ const DigVillage = (() => {
       scr_house_soon: 'Verbeteringen van het huis: binnenkort.', scr_eff_ext: 'tot {n} uitbreiding(en)',
       scr_table: 'Verloop', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Percelen die je al kocht, blijven van jou.',
       scr_no_effect: 'Dit gebouw heeft nog geen spelfunctie.',
-      scr_lvl_badge: 'Niv. {n}', scr_sec_info: 'In het kort', scr_sec_up: 'Verbetering', scr_up_soon: 'Niveau {n} — binnenkort', scr_up_soon_txt: 'Kosten en duur worden bekendgemaakt als de verbeteringen opengaan.', scr_unlocks: 'Ontgrendelt: {e}', h_parcels: 'Percelen', h_ring: 'Uitbreiding', h_ring_free: 'Voorlopig geen limiet', h_open: 'Nu te koop', eff_ring_1: 'de 4 percelen rond je eerste (N, Z, O, W)', eff_ring_2: 'de diagonalen en de 2e rij rond je eerste perceel', eff_ring_n: 'tot {n} percelen van je eerste', h_ring_v: 'Ring {n}', h_locked: '🔒 Verder weg: huis niveau {n} nodig.', h_locked_none: '🔒 Verder gelegen percelen zijn nog niet open.', parcel_ring_lvl: 'Perceel in ring {r}: je hebt huis niveau {n} nodig.', parcel_ring_none: 'Perceel in ring {r}: nog niet open.', e_forge_busy: 'De smidse is al bezig: wacht tot het huidige werk klaar is.', e_forge_required: 'Bouw eerst je smidse.', f_tab_pick: '⛏️ Houweel', f_tab_smelt: '🔥 Smelten · binnenkort', f_intro: 'Versterk je houweel voor één materiaal: elk niveau geeft extra schade bij je handmatige slagen op dat materiaal.', f_rules: 'Alleen handmatige slagen · niet Auto-Dig · niet met een botte houweel.', f_lv: 'Niv. {n} / {m}', f_now: 'Nu: +{d} schade per slag', f_none: 'Nog geen bonus', f_next: 'Niveau {n}: +{d} schade per slag', f_go: '🔨 Niveau {n} smeden', f_confirm: 'Niveau {n} ({mat}) smeden voor {cost}?', f_works: '🔥 Smeden bezig: niveau {n} over {t}', f_busy: 'De smidse werkt al aan een andere tak.', f_max: 'Maximumniveau bereikt.', f_soon: 'Verbeteringen van de smidse: binnenkort.', ok_forge: 'De smidse is aan het werk!', f_tier_now: 'Smidse niv. {n} · takken tot: {r}', f_tier_eff: 'opent de {r} takken', f_locked: '🔒 Smidse niveau {n}', f_locked_none: '🔒 Nog niet open', f_all: 'Alle', f_legacy: 'oorspronkelijk', rar_commun: 'gewone', rar_peu_commun: 'ongewone', rar_rare: 'zeldzame', rar_epique: 'epische', rar_legendaire: 'legendarische', r1_commun: 'Gewoon', r1_peu_commun: 'Ongewoon', r1_rare: 'Zeldzaam', r1_epique: 'Episch', r1_legendaire: 'Legendarisch', e_forge_tier: 'Verbeter eerst je smidse om deze tak te openen.',
+      al_owned: 'In voorraad: {n}', al_minus: 'Eén minder', al_plus: 'Eén meer', al_go: 'Maak ×{n}', al_off: 'Het maken is gepauzeerd. Je voorraad blijft bewaard.', al_paused: 'Gepauzeerd',
+      al_confirm: '{n} × {item} (elk −{m} min) maken voor {cost}?', al_ok: 'Klaar: {n} × {item}!',
+      al_use: 'Gebruik ze in het scherm van je broedmachine, op een ei dat warm en geaaid is.', al_help: 'Hoe werkt het?',
+      al_help_txt: 'Een katalysator haalt één keer tijd van de resterende broedtijd af. De kosten volgen precies de gewonnen minuten: een grotere fles is niet voordeliger. Je voorraad blijft van jou, seizoen na seizoen. Niets is verplicht: elk ei komt ook zonder katalysator uit.',
+      e_recipe_changed: 'Het recept is net gewijzigd: controleer de nieuwe kosten. Er is niets aangerekend.', e_recipe_off: 'Dit recept is gepauzeerd. Er is niets aangerekend.', e_alchemy_required: 'Bouw eerst je Alchemistenwerkplaats.',
+      scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Verbetering', scr_up_soon: 'Niveau {n} — binnenkort', scr_up_soon_txt: 'Kosten en duur worden bekendgemaakt als de verbeteringen opengaan.', scr_unlocks: 'Ontgrendelt: {e}', eff_ring: 'nieuwe percelen', house_grow: 'Verbeter je huis om je dorp uit te breiden.', go_mine: 'Naar de mijn', parcel_need_lvl: 'Verbeter je huis naar niveau {n} om dit perceel te ontgrendelen.', parcel_need_work: 'Je huis gaat naar niveau {n}: dit perceel komt vrij zodra de werken klaar zijn.', parcel_need_near: 'Je hebt ook een aangrenzend perceel nodig.', parcel_future: 'Dit perceel komt beschikbaar bij een toekomstige verbetering van het huis.', parcel_go_up: '⬆️ Huis verbeteren', parcel_go_see: '🏠 Huis bekijken', e_forge_busy: 'De smidse is al bezig: wacht tot het huidige werk klaar is.', e_forge_required: 'Bouw eerst je smidse.', f_tab_pick: '⛏️ Houweel', f_tab_smelt: '🔥 Smelten · binnenkort', f_intro: 'Versterk je houweel voor één materiaal: elk niveau geeft extra schade bij je handmatige slagen op dat materiaal.', f_rules: 'Alleen handmatige slagen · niet Auto-Dig · niet met een botte houweel.', f_lv: 'Niv. {n} / {m}', f_now: 'Nu: +{d} schade per slag', f_none: 'Nog geen bonus', f_next: 'Niveau {n}: +{d} schade per slag', f_go: '🔨 Niveau {n} smeden', f_confirm: 'Niveau {n} ({mat}) smeden voor {cost}?', f_works: '🔥 Smeden bezig: niveau {n} over {t}', f_busy: 'De smidse werkt al aan een andere tak.', f_max: 'Maximumniveau bereikt.', f_soon: 'Verbeteringen van de smidse: binnenkort.', ok_forge: 'De smidse is aan het werk!', f_tier_now: 'Smidse niv. {n} · takken tot: {r}', f_tier_eff: 'opent de {r} takken', f_locked: '🔒 Smidse niveau {n}', f_locked_none: '🔒 Nog niet open', f_all: 'Alle', f_legacy: 'oorspronkelijk', rar_commun: 'gewone', rar_peu_commun: 'ongewone', rar_rare: 'zeldzame', rar_epique: 'epische', rar_legendaire: 'legendarische', r1_commun: 'Gewoon', r1_peu_commun: 'Ongewoon', r1_rare: 'Zeldzaam', r1_epique: 'Episch', r1_legendaire: 'Legendarisch', e_forge_tier: 'Verbeter eerst je smidse om deze tak te openen.',
       parcel_house_lvl: 'Verbeter je huis naar niveau {n} om meer percelen te kopen ({e}/{m} uitbreidingen).',
       parcel_house_lvl_max: 'Je huis laat {m} uitbreiding(en) toe: die heb je al.',
       ok_upgrade: 'Werken gestart!', ok_upgrade_now: 'Gebouw verbeterd!',
       e_house_level: 'Verbeter eerst je huis om meer percelen te kopen.', e_busy: 'Er lopen al werken.',
       e_works_full: 'Er loopt al een andere bouw.', e_max_level: 'Maximumniveau bereikt.', e_levels_off: 'Verbeteringen zijn nog niet open.',
+      // #171 — cultures (recette)
+      cr_open: '🌱 Gewassen', cr_title: 'Mijn gewassen', cr_sandbox: '🧪 Proef: testzaden, -water en -oogst', cr_free: '{n} vrij(e) perce(e)l(en)', cr_none: 'Nog geen gewassen. Tik op een perceel zonder gebouw om te planten.', cr_full: 'Geen vrij perceel meer: verplaats een gebouw of breid je terrein uit.', cr_choose: 'Kies een zaadje', cr_plant: 'Planten', cr_confirm: '“{item}” op dit perceel planten?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (echte tijd: {t})', cr_built: 'Er staat een gebouw op dit perceel.', cr_covered: 'onder een gebouw', cr_soon: 'Gewas komt later', cr_paused: 'Gepauzeerd', cr_noseed: 'Geen zaad', cr_sown: 'Geef water om de groei te starten', cr_growing: 'Groeit: {t}', cr_thirsty: 'Gepauzeerd: heeft water nodig', cr_ripe: 'Rijp: klaar om te oogsten!', cr_next_water: 'Volgende emmer over {t}', cr_water: '💧 Water geven ({n})', cr_water_n: 'Water: {a} / {b}', cr_harvest: '🧺 Oogsten', cr_uproot: 'Uitgraven', cr_uproot_confirm: 'Dit gewas uitgraven? Je krijgt het zaad en het water terug, maar de groeitijd is verloren.', cr_ok_plant: '{item}: geplant!', cr_ok_water: 'Water gegeven!', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Perceel vrij, zaad teruggekregen.', cr_help: 'Hoe werkt het?', cr_help_txt: 'Een gewas neemt een heel perceel zonder gebouw in. Het groeit ook als je offline bent. Zonder water wacht het: het sterft nooit. Eenmaal rijp wacht het zo lang als nodig op je. Zaden komen van de expedities van je plantenetende of allesetende Diglings.', cr_where: 'Je hebt nog geen zaden. Stuur een plantenetende of allesetende Digling op expeditie: soms brengt hij er een mee.', cr_diglings: '🥚 Mijn Diglings bekijken', spot_crop: '✕ Op dit perceel groeit een gewas', e_crop_gone: 'Dit gewas is er niet meer: weergave vernieuwd.', e_crop_here: 'Hier groeit al een gewas.', e_crop_changed: 'De gewassen zijn net aangepast: controleer voor je plant.', e_crop_paused: 'Deze plant is gepauzeerd.', e_crop_full: 'Dit gewas heeft genoeg water.', e_crop_ripe: 'Het is rijp: oogst het liever!', e_not_ripe: 'Het is nog niet rijp.', e_no_seed: 'Je hebt dit zaad niet.', e_no_water: 'Je hebt een emmer water nodig.', e_parcel_built: 'Er staat een gebouw op dit perceel.',
+      // #172 — puits
+      wl_open: 'Waterput', wl_build: 'Bouw een waterput', wl_go: 'Naar de waterput', wl_empty: 'De waterput is vrij', wl_down: 'De emmer vult zich: {t}', wl_ready: 'Emmer vol!', wl_lower: 'Emmer laten zakken', wl_raise: 'Emmer ophalen', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'In voorraad: {n}', wl_ok_lower: 'Emmer neergelaten!', wl_paused: 'De waterput is gepauzeerd. Een emmer die al beneden is, kun je nog ophalen.', wl_closed: 'De waterput is voorlopig gesloten.', wl_crops: '🌱 Mijn gewassen water geven', wl_test: '🧪 Test: testwater', wl_help_txt: 'Eén emmer tegelijk. Hij vult zich ook als je offline bent en wacht daarna zonder tijdslimiet. Haal hem zelf op en geef je gewassen water.', e_well_gone: 'Deze waterput is er niet meer: weergave vernieuwd.', e_well_busy: 'Er is al een emmer beneden.', e_well_paused: 'De waterput is gepauzeerd.', e_well_empty: 'Deze emmer is al opgehaald: weergave vernieuwd.', e_well_wait: 'De emmer vult zich nog.',
+      // #181 — fonte de la Forge
+      sm_tab: '🔥 Smelten', sm_stock: 'Op voorraad: {n}', sm_go: '🔥 Smelt ×{n}', sm_max: 'Max', sm_minus: 'Eén minder', sm_plus: 'Eén meer', sm_gives: '{n} × {item}', sm_confirm: '{n} × {item} smelten voor {cost}? Duur: {t}.', sm_works: 'Aan het smelten: {t}', sm_ready: 'Staven klaar!', sm_collect: 'Ophalen ×{n}', sm_paused: 'Het smelten is gepauzeerd. Een gestarte lading kun je nog altijd ophalen.', sm_help_txt: 'Eén lading tegelijk. Ze smelt ook offline en blijft daarna onbeperkt op je wachten. Je houweelverbeteringen gaan gewoon door. Staven kun je niet delven of verkopen.', sm_test: '🧪 Proef: testerts en teststaven, je inventaris verandert niet', sm_real: '×{s} (in het echt: {t} per staaf)', e_smelt_busy: 'De oven is al bezig.', e_smelt_empty: 'Deze lading is al opgehaald: weergave vernieuwd.', e_smelt_wait: 'Het smelten is nog niet klaar.',
+      // #182 — atelier d'artisanat (clés des coffres de la mine)
+      // #180 — Forge v3 de recette
+      ft_tab: '🧪 Proef', ft_real: '⛏️ Echt', ft_note: '🧪 Proef: testvoorraad, je verliest en wint niets echts.', ft_pick: 'Kies een materiaal', ft_lv: 'Testniveau {n} / {m}', ft_stones: 'Affiniteitsstenen: {n}', ft_next: 'Niveau {n}: +{d} schade per slag', ft_plan: 'Gepland in het echt, niet afgeschreven: {cost} · {t}', ft_go: '🔨 Smeed niveau {n}', ft_confirm: 'Testniveau {n} ({mat}) smeden met {cost} uit je testvoorraad? Duur: {t}.', ft_works: '🔥 Testniveau {n} over {t}', ft_ready: 'Niveau {n} is klaar!', ft_collect: 'Niveau {n} ophalen', ft_prev: 'Voorbeeld: +{d} schade per handmatige slag op {mat}, niet toegepast', ft_none: 'Nog geen testniveau', ft_refill: '🧪 Testmaterialen aanvullen', ft_okrefill: 'Testmaterialen aangevuld.', ft_need: 'Je hebt meer affiniteitsstenen nodig: start een bezwering in het Heiligdom.', ft_sanct: '💠 Naar het Heiligdom', ft_busy: 'De testsmederij werkt al aan: {mat}.', ft_bld: 'Testsmederij: niveau {n} / {m}', ft_up: 'Verbeteren naar niveau {n}', ft_help: 'Niveau 1 vraagt 1 affiniteitssteen, niveau 2 vraagt er 2, enzovoort tot 5. Het tabblad Echt toont je echte Smederij, met de huidige kosten en niveaus.', ft_speed: 'Proef ×{s} sneller', e_trial_empty: 'Dit niveau is al opgehaald.', e_trial_wait: 'Het smeedwerk is nog niet klaar.',
+      up_ttl: 'Smederij verbeteren naar niveau {n}', up_gain_2: 'Ontgrendelt ongewone materialen', up_gain_3: 'Ontgrendelt zeldzame materialen', up_gain_4: 'Ontgrendelt epische materialen', up_gain_5: 'Ontgrendelt legendarische materialen', up_free: '🧪 Gratis proef: er wordt niets afgeschreven. Kosten gepland in het echt, vergeleken met je echte voorraad.', up_t_test: 'Testduur: {t}', up_t_real: 'Gepland in het echt: {t}', lv_test: '🧪 Test: niv. {n}', lv_real: 'Echt: niv. {n}',
+      // #183 — sanctuaire de lithomancie
+      li_tier_eff: 'opent de {r} stenen', li_pick: 'Kies een steen', li_stock: 'Op voorraad: {n}', li_go: '✨ Start de bezwering ×{n}', li_confirm: 'De bezwering starten voor {n} × {item}? Kosten: {cost}. Duur: {t}.', li_works: 'Bezwering: {t}', li_ready: 'Stenen klaar!', li_collect: 'Ophalen ×{n}', li_paused: 'Deze steen is gepauzeerd.', li_more: '🔒 Te ontgrendelen ({n})', li_need: 'Niveau {n}', li_help_txt: 'De steenmeester maakt van enkele materialen en één ingrediënt een affiniteitssteen. Elk materiaal heeft zijn eigen steen: de ene vervangt nooit de andere. Je vindt ze niet in de mijn of de winkel, alleen hier. Eén bezwering tegelijk; ze loopt door terwijl je weg bent en de stenen blijven zonder tijdslimiet op je wachten.', li_test: '🧪 Proef: testmaterialen en -stenen', li_off: 'Het heiligdom opent binnenkort.', li_free: '🧪 Proef: gratis, sneller niveau (gepland: {cost})', e_incant_busy: 'Er loopt al een bezwering. Er is niets aangerekend.', e_incant_empty: 'Deze stenen zijn al opgehaald.', e_incant_wait: 'De bezwering is nog niet klaar.', e_stone_locked: 'Verbeter je heiligdom voor deze steen. Er is niets aangerekend.', e_sanctuary_required: 'Bouw eerst je Heiligdom.',
+      ky_need: '🔒 Werkplaats niveau {n}', ky_tier_eff: 'ontgrendelt: {k}', ky_smelt: '🔥 Staven smelten', e_key_locked: 'Verbeter je werkplaats voor deze sleutel. Er is niets aangerekend.', ky_opens: 'Opent: {chest}', ky_owned: 'Je hebt er {n}', ky_go: '🗝️ Maak ×{n}', ky_confirm: '{n} × {item} maken voor {cost}? Duur: {t}.', ky_works: 'Aan het maken: {t}', ky_ready: 'Sleutels klaar!', ky_collect: 'Ophalen ×{n}', ky_paused: 'Deze sleutel is gepauzeerd.', ky_pick: 'Kies een sleutel', ky_help_txt: 'Verschijnt er een kist in de mijn, tik dan op de sleutelknop naast het blok: haar sleutel opent ze in één keer. Je krijgt precies wat je ook door breken had gekregen. Een kist die je met een sleutel opent, telt niet mee voor de ranglijst en geeft geen ei. Verbeter de werkplaats om de andere sleutels te ontgrendelen. Eén lading tegelijk, hoogstens {m} sleutels van elk type. Je sleutels blijven van jou, seizoen na seizoen.', ky_test: '🧪 Proef: testingrediënten en -sleutels, kist gaat niet echt open', ky_off: 'De werkplaats opent binnenkort.', e_key_busy: 'De werkplaats is al bezig. Er is niets aangerekend.', e_key_empty: 'Deze sleutels zijn al opgehaald.', e_key_wait: 'De sleutels zijn nog niet klaar.', e_key_full: 'Je hebt al het maximum van deze sleutels. Er is niets aangerekend.', e_craft_required: 'Bouw eerst je Ambachtswerkplaats.',
     },
     es: {
+      inc_run: '{n}: incubación {p} %', inc_wait: '{n}: {p} %, tu huevo te necesita', inc_ready: '{n}: huevo listo para eclosionar',
       nav: 'Aldea', title: '🏡 Mi aldea', back: 'Volver', loading: 'Cargando…', load_err: 'No se pudo cargar tu aldea.', retry: 'Reintentar',
       sandbox: 'Avance: aldea de PRUEBA (stock de prueba; no se gastan monedas, gemas ni fragmentos).',
       acq_title: 'Tu futuro terreno', acq_intro: 'Compra tu primer terreno para fundar tu aldea. Es tuyo para siempre, de una temporada a otra.',
@@ -199,12 +257,30 @@ const DigVillage = (() => {
       scr_house_soon: 'Mejoras de la casa: próximamente.', scr_eff_ext: 'hasta {n} ampliación(es)',
       scr_table: 'Progresión', scr_table_row: 'Niv. {l}: {e}', scr_kept: 'Las parcelas que ya compraste siguen siendo tuyas.',
       scr_no_effect: 'Este edificio aún no tiene efecto en el juego.',
-      scr_lvl_badge: 'Niv. {n}', scr_sec_info: 'En resumen', scr_sec_up: 'Mejora', scr_up_soon: 'Nivel {n} — próximamente', scr_up_soon_txt: 'El coste y la duración se anunciarán cuando se abran las mejoras.', scr_unlocks: 'Desbloquea: {e}', h_parcels: 'Parcelas', h_ring: 'Ampliación', h_ring_free: 'Sin límite por ahora', h_open: 'A la venta ahora', eff_ring_1: 'las 4 parcelas alrededor de la primera (N, S, E, O)', eff_ring_2: 'las diagonales y la 2.ª fila alrededor de tu primera parcela', eff_ring_n: 'hasta {n} parcelas de la primera', h_ring_v: 'Anillo {n}', h_locked: '🔒 Más lejos: hace falta la casa de nivel {n}.', h_locked_none: '🔒 Las parcelas más lejanas aún no están abiertas.', parcel_ring_lvl: 'Parcela del anillo {r}: necesitas la casa de nivel {n}.', parcel_ring_none: 'Parcela del anillo {r}: aún no está abierta.', e_forge_busy: 'La forja ya está trabajando: espera a que termine el trabajo actual.', e_forge_required: 'Construye primero tu forja.', f_tab_pick: '⛏️ Pico', f_tab_smelt: '🔥 Fundición · pronto', f_intro: 'Refuerza tu pico para un material: cada nivel añade daño a tus golpes manuales sobre ese material.', f_rules: 'Solo golpes manuales · no el Auto-Dig · no con el pico desafilado.', f_lv: 'Niv. {n} / {m}', f_now: 'Ahora: +{d} de daño por golpe', f_none: 'Aún sin bonus', f_next: 'Nivel {n}: +{d} de daño por golpe', f_go: '🔨 Forjar el nivel {n}', f_confirm: '¿Forjar el nivel {n} ({mat}) por {cost}?', f_works: '🔥 Forjando: nivel {n} en {t}', f_busy: 'La forja ya trabaja en otra rama.', f_max: 'Nivel máximo alcanzado.', f_soon: 'Mejoras de la forja: próximamente.', ok_forge: '¡La forja está trabajando!', f_tier_now: 'Forja niv. {n} · ramas hasta: {r}', f_tier_eff: 'abre las ramas {r}', f_locked: '🔒 Forja de nivel {n}', f_locked_none: '🔒 Aún no abierta', f_all: 'Todas', f_legacy: 'original', rar_commun: 'comunes', rar_peu_commun: 'poco comunes', rar_rare: 'raras', rar_epique: 'épicas', rar_legendaire: 'legendarias', r1_commun: 'Común', r1_peu_commun: 'Poco común', r1_rare: 'Raro', r1_epique: 'Épico', r1_legendaire: 'Legendario', e_forge_tier: 'Mejora primero tu forja para abrir esta rama.',
+      al_owned: 'En reserva: {n}', al_minus: 'Uno menos', al_plus: 'Uno más', al_go: 'Fabricar ×{n}', al_off: 'Fabricación en pausa. Tu reserva se conserva.', al_paused: 'En pausa',
+      al_confirm: '¿Fabricar {n} × {item} (−{m} min cada uno) por {cost}?', al_ok: '¡Listo: {n} × {item}!',
+      al_use: 'Úsalos en la pantalla de tu incubadora, con un huevo caliente y acariciado.', al_help: '¿Cómo funciona?',
+      al_help_txt: 'Un catalizador quita una sola vez parte del tiempo de incubación restante. El coste sigue exactamente los minutos ganados: un frasco grande no sale más a cuenta. Tu reserva es tuya de una temporada a otra. Nada es obligatorio: todos los huevos eclosionan también sin catalizador.',
+      e_recipe_changed: 'La receta acaba de cambiar: comprueba el nuevo coste. No se ha cobrado nada.', e_recipe_off: 'Esta receta está en pausa. No se ha cobrado nada.', e_alchemy_required: 'Construye primero tu Taller de alquimia.',
+      scr_lvl_badge: 'Niv. {n}', scr_sec_up: 'Mejora', scr_up_soon: 'Nivel {n} — próximamente', scr_up_soon_txt: 'El coste y la duración se anunciarán cuando se abran las mejoras.', scr_unlocks: 'Desbloquea: {e}', eff_ring: 'nuevas parcelas', house_grow: 'Mejora tu casa para ampliar tu aldea.', go_mine: 'Ir a la mina', parcel_need_lvl: 'Mejora tu casa al nivel {n} para desbloquear esta parcela.', parcel_need_work: 'Tu casa está subiendo al nivel {n}: esta parcela se desbloqueará al terminar las obras.', parcel_need_near: 'También necesitarás una parcela vecina.', parcel_future: 'Esta parcela estará disponible con una futura mejora de la casa.', parcel_go_up: '⬆️ Mejorar la casa', parcel_go_see: '🏠 Ver la casa', e_forge_busy: 'La forja ya está trabajando: espera a que termine el trabajo actual.', e_forge_required: 'Construye primero tu forja.', f_tab_pick: '⛏️ Pico', f_tab_smelt: '🔥 Fundición · pronto', f_intro: 'Refuerza tu pico para un material: cada nivel añade daño a tus golpes manuales sobre ese material.', f_rules: 'Solo golpes manuales · no el Auto-Dig · no con el pico desafilado.', f_lv: 'Niv. {n} / {m}', f_now: 'Ahora: +{d} de daño por golpe', f_none: 'Aún sin bonus', f_next: 'Nivel {n}: +{d} de daño por golpe', f_go: '🔨 Forjar el nivel {n}', f_confirm: '¿Forjar el nivel {n} ({mat}) por {cost}?', f_works: '🔥 Forjando: nivel {n} en {t}', f_busy: 'La forja ya trabaja en otra rama.', f_max: 'Nivel máximo alcanzado.', f_soon: 'Mejoras de la forja: próximamente.', ok_forge: '¡La forja está trabajando!', f_tier_now: 'Forja niv. {n} · ramas hasta: {r}', f_tier_eff: 'abre las ramas {r}', f_locked: '🔒 Forja de nivel {n}', f_locked_none: '🔒 Aún no abierta', f_all: 'Todas', f_legacy: 'original', rar_commun: 'comunes', rar_peu_commun: 'poco comunes', rar_rare: 'raras', rar_epique: 'épicas', rar_legendaire: 'legendarias', r1_commun: 'Común', r1_peu_commun: 'Poco común', r1_rare: 'Raro', r1_epique: 'Épico', r1_legendaire: 'Legendario', e_forge_tier: 'Mejora primero tu forja para abrir esta rama.',
       parcel_house_lvl: 'Mejora tu casa al nivel {n} para comprar más parcelas ({e}/{m} ampliaciones).',
       parcel_house_lvl_max: 'Tu casa permite {m} ampliación(es): ya las tienes.',
       ok_upgrade: '¡Obras iniciadas!', ok_upgrade_now: '¡Edificio mejorado!',
       e_house_level: 'Mejora primero tu casa para comprar más parcelas.', e_busy: 'Ya hay obras en curso.',
       e_works_full: 'Hay otra obra en curso.', e_max_level: 'Nivel máximo alcanzado.', e_levels_off: 'Las mejoras aún no están abiertas.',
+      // #171 — cultures (recette)
+      cr_open: '🌱 Cultivos', cr_title: 'Mis cultivos', cr_sandbox: '🧪 Prueba: semillas, agua y cosechas de prueba', cr_free: '{n} parcela(s) libre(s)', cr_none: 'Ningún cultivo. Toca una parcela sin edificio para plantar.', cr_full: 'No quedan parcelas libres: mueve un edificio o amplía tu terreno.', cr_choose: 'Elige una semilla', cr_plant: 'Plantar', cr_confirm: '¿Plantar «{item}» en esta parcela?', cr_meta: '⏱ {t} · 💧 {w} · 🧺 {a}–{b}', cr_real: '×{s} (tiempo real: {t})', cr_built: 'Un edificio ocupa esta parcela.', cr_covered: 'bajo un edificio', cr_soon: 'Cultivo más adelante', cr_paused: 'En pausa', cr_noseed: 'Sin semilla', cr_sown: 'Riega para que empiece a crecer', cr_growing: 'Creciendo: {t}', cr_thirsty: 'En pausa: le falta agua', cr_ripe: '¡Cosecha lista!', cr_next_water: 'Próximo cubo en {t}', cr_water: '💧 Regar ({n})', cr_water_n: 'Agua: {a} / {b}', cr_harvest: '🧺 Cosechar', cr_uproot: 'Desenterrar', cr_uproot_confirm: '¿Desenterrar este cultivo? Recuperas la semilla y el agua, pero pierdes el tiempo de crecimiento.', cr_ok_plant: '{item}: ¡listo, plantado!', cr_ok_water: '¡Regado!', cr_ok_harvest: '+{n} {item}', cr_ok_uproot: 'Parcela libre, semilla devuelta.', cr_help: '¿Cómo funciona?', cr_help_txt: 'Un cultivo ocupa una parcela entera sin edificios. Crece aunque no estés conectado. Sin agua, espera: nunca muere. Una vez maduro, te espera todo el tiempo necesario. Las semillas vienen de las expediciones de tus Diglings herbívoros u omnívoros.', cr_where: 'Aún no tienes semillas. Envía un Digling herbívoro u omnívoro de expedición: a veces trae una.', cr_diglings: '🥚 Ver mis Diglings', spot_crop: '✕ Un cultivo ocupa esta parcela', e_crop_gone: 'Este cultivo ya no está: vista actualizada.', e_crop_here: 'Ya crece un cultivo aquí.', e_crop_changed: 'Los cultivos se acaban de ajustar: comprueba antes de plantar.', e_crop_paused: 'Esta planta está en pausa.', e_crop_full: 'Este cultivo tiene agua suficiente.', e_crop_ripe: 'Está maduro: ¡mejor cosecha!', e_not_ripe: 'Todavía no está maduro.', e_no_seed: 'No tienes esta semilla.', e_no_water: 'Necesitas un cubo de agua.', e_parcel_built: 'Un edificio ocupa esta parcela.',
+      // #172 — puits
+      wl_open: 'Pozo', wl_build: 'Construir un pozo', wl_go: 'Ir al pozo', wl_empty: 'El pozo está libre', wl_down: 'El cubo se está llenando: {t}', wl_ready: '¡Cubo lleno!', wl_lower: 'Bajar el cubo', wl_raise: 'Subir el cubo', wl_meta: '⏱ {t} · 💧 {n}', wl_stock: 'En reserva: {n}', wl_ok_lower: '¡Cubo bajado!', wl_paused: 'El pozo está en pausa. Un cubo ya bajado todavía se puede subir.', wl_closed: 'El pozo está cerrado por ahora.', wl_crops: '🌱 Regar mis cultivos', wl_test: '🧪 Prueba: agua de prueba', wl_help_txt: 'Un cubo a la vez. Se llena aunque no estés conectado y luego te espera sin límite de tiempo. Súbelo tú mismo y riega tus cultivos.', e_well_gone: 'Este pozo ya no está: vista actualizada.', e_well_busy: 'Ya hay un cubo abajo.', e_well_paused: 'El pozo está en pausa.', e_well_empty: 'Este cubo ya se ha subido: vista actualizada.', e_well_wait: 'El cubo todavía se está llenando.',
+      // #181 — fonte de la Forge
+      sm_tab: '🔥 Fundición', sm_stock: 'En reserva: {n}', sm_go: '🔥 Fundir ×{n}', sm_max: 'Máx.', sm_minus: 'Uno menos', sm_plus: 'Uno más', sm_gives: '{n} × {item}', sm_confirm: '¿Fundir {n} × {item} por {cost}? Duración: {t}.', sm_works: 'Fundiendo: {t}', sm_ready: '¡Lingotes listos!', sm_collect: 'Recoger ×{n}', sm_paused: 'La fundición está en pausa. Un lote ya empezado siempre se puede recoger.', sm_help_txt: 'Un solo lote a la vez. Se funde aunque no estés conectado y luego te espera sin límite de tiempo. Las mejoras de tu pico siguen en paralelo. Los lingotes no se extraen ni se venden.', sm_test: '🧪 Prueba: mineral y lingotes de prueba, tu inventario no cambia', sm_real: '×{s} (en real: {t} por lingote)', e_smelt_busy: 'El horno ya está ocupado.', e_smelt_empty: 'Este lote ya se recogió: vista actualizada.', e_smelt_wait: 'La fundición aún no ha terminado.',
+      // #182 — atelier d'artisanat (clés des coffres de la mine)
+      // #180 — Forge v3 de recette
+      ft_tab: '🧪 Prueba', ft_real: '⛏️ Real', ft_note: '🧪 Prueba: reserva de prueba, no gastas ni ganas nada real.', ft_pick: 'Elige un material', ft_lv: 'Nivel de prueba {n} / {m}', ft_stones: 'Piedras de afinidad: {n}', ft_next: 'Nivel {n}: +{d} de daño por golpe', ft_plan: 'Previsto de verdad, no cobrado: {cost} · {t}', ft_go: '🔨 Forjar el nivel {n}', ft_confirm: '¿Forjar el nivel de prueba {n} ({mat}) con {cost} de prueba? Duración: {t}.', ft_works: '🔥 Nivel de prueba {n} en {t}', ft_ready: '¡Nivel {n} listo!', ft_collect: 'Recoger el nivel {n}', ft_prev: 'Vista previa: +{d} de daño por golpe manual en {mat}, sin aplicar', ft_none: 'Aún sin nivel de prueba', ft_refill: '🧪 Completar mis materiales de prueba', ft_okrefill: 'Materiales de prueba completados.', ft_need: 'Te faltan piedras de afinidad: lanza un conjuro en el Santuario.', ft_sanct: '💠 Ir al Santuario', ft_busy: 'La forja de prueba ya trabaja en: {mat}.', ft_bld: 'Forja de prueba: nivel {n} / {m}', ft_up: 'Mejorar al nivel {n}', ft_help: 'El nivel 1 pide 1 piedra de afinidad, el nivel 2 pide 2, y así hasta 5. La pestaña Real conserva tu Forja de verdad, con sus costes y niveles actuales.', ft_speed: 'Prueba ×{s} más rápida', e_trial_empty: 'Este nivel ya se ha recogido.', e_trial_wait: 'El trabajo de forja no ha terminado.',
+      up_ttl: 'Mejorar la Forja al nivel {n}', up_gain_2: 'Desbloquea materiales poco comunes', up_gain_3: 'Desbloquea materiales raros', up_gain_4: 'Desbloquea materiales épicos', up_gain_5: 'Desbloquea materiales legendarios', up_free: '🧪 Prueba gratis: no se cobra nada. Costes previstos de verdad, comparados con tu reserva real.', up_t_test: 'Duración de prueba: {t}', up_t_real: 'Prevista de verdad: {t}', lv_test: '🧪 Prueba: niv. {n}', lv_real: 'Real: niv. {n}',
+      // #183 — sanctuaire de lithomancie
+      li_tier_eff: 'abre las piedras {r}', li_pick: 'Elige una piedra', li_stock: 'En reserva: {n}', li_go: '✨ Lanzar el conjuro ×{n}', li_confirm: '¿Lanzar el conjuro para {n} × {item}? Coste: {cost}. Duración: {t}.', li_works: 'Conjuro: {t}', li_ready: '¡Piedras listas!', li_collect: 'Recoger ×{n}', li_paused: 'Esta piedra está en pausa.', li_more: '🔒 Por desbloquear ({n})', li_need: 'Nivel {n}', li_help_txt: 'El maestro de las piedras convierte unos materiales y un ingrediente en una piedra de afinidad. Cada material tiene la suya: ninguna sustituye a otra. No están en la mina ni en la tienda, solo aquí. Un conjuro a la vez; continúa cuando no juegas y las piedras te esperan sin límite de tiempo.', li_test: '🧪 Prueba: materiales y piedras de prueba', li_off: 'El santuario abrirá pronto.', li_free: '🧪 Prueba: nivel gratis y más rápido (previsto: {cost})', e_incant_busy: 'Ya hay un conjuro en curso. No se ha cobrado nada.', e_incant_empty: 'Estas piedras ya se han recogido.', e_incant_wait: 'El conjuro aún no ha terminado.', e_stone_locked: 'Mejora tu santuario para esta piedra. No se ha cobrado nada.', e_sanctuary_required: 'Construye primero tu Santuario.',
+      ky_need: '🔒 Taller nivel {n}', ky_tier_eff: 'desbloquea: {k}', ky_smelt: '🔥 Fundir lingotes', e_key_locked: 'Mejora tu taller para esta llave. No se ha cobrado nada.', ky_opens: 'Abre: {chest}', ky_owned: 'Tienes {n}', ky_go: '🗝️ Fabricar ×{n}', ky_confirm: '¿Fabricar {n} × {item} por {cost}? Duración: {t}.', ky_works: 'Fabricando: {t}', ky_ready: '¡Llaves listas!', ky_collect: 'Recoger ×{n}', ky_paused: 'Esta llave está en pausa.', ky_pick: 'Elige una llave', ky_help_txt: 'Cuando aparezca un cofre en la mina, toca el botón de llave junto al bloque: su llave lo abre de golpe. Recibes lo mismo que si lo hubieras roto. Un cofre abierto con llave no cuenta para la clasificación ni da huevos. Mejora el taller para desbloquear las demás llaves. Un lote a la vez, {m} llaves de cada tipo como máximo. Tus llaves siguen siendo tuyas de una temporada a otra.', ky_test: '🧪 Prueba: ingredientes y llaves de prueba, el cofre no se abre de verdad', ky_off: 'El taller abrirá pronto.', e_key_busy: 'El taller ya está ocupado. No se ha cobrado nada.', e_key_empty: 'Estas llaves ya se han recogido.', e_key_wait: 'Las llaves aún no están listas.', e_key_full: 'Ya tienes el máximo de estas llaves. No se ha cobrado nada.', e_craft_required: 'Construye primero tu Taller de artesanía.',
     },
   };
   // ── fin TXT
@@ -227,14 +303,19 @@ const DigVillage = (() => {
     try { if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, ''); } catch (_) {}
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
   }
+  /** Ressource fabriquée (lingot #181/#182, pierre d'affinité #183) : hors catalogue des blocs, décrit par le serveur. */
+  const _refined = id => _data?.chestKeys?.refined?.[id] || _data?.lithomancy?.items.find(i => i.id === id) || null;
   function _matName(id) {
     try { const t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; if (t) return Blocks.displayName(t); } catch (_) {}
-    return id;
+    const r = _refined(id);
+    return r ? loc(r.names) : id;
   }
   function _matIco(id) {
     const s = el('span', 'vil-ico');
+    const r = _refined(id);
+    if (r && r.image) { const im = el('img'); im.src = r.image; im.alt = ''; im.decoding = 'async'; s.appendChild(im); return s; }
     let t = null;
-    try { t = typeof Blocks !== 'undefined' ? Blocks.byId(id) : null; } catch (_) {}
+    try { t = typeof Blocks !== 'undefined' ? Blocks.byId(r ? r.material : id) : null; } catch (_) {}
     try { if (t && typeof IconLibrary !== 'undefined') IconLibrary.render(s, t); else s.textContent = (t && t.icon) || '⬜'; } catch (_) { s.textContent = '⬜'; }
     return s;
   }
@@ -243,12 +324,13 @@ const DigVillage = (() => {
   // ── État ─────────────────────────────────────────────────────────────────────
   let hooks = { api: null, pay: null, wallet: () => ({ coins: 0, gems: 0, fragments: 0 }), toast: null, back: null };
   let _allowed = false, _account = null, _data = null, _root = null, _opened = false, _busy = false;
-  let _confirm = null;                 // { text, run } confirmation en attente dans la feuille
+  let _confirm = null;                 // { text, run } confirmation en attente dans la feuille ; `modal: true` (#180) : en fenêtre, voir _syncModal
   let _sel = null;                     // { kind: 'building', id } | { kind: 'parcel', px, py }
   let _mode = 'view';                  // 'view' | 'place' | 'move'
   let _ghost = null;                   // { type, name, kind, w, h, x, y, buildingId?, icon, color }
   let _pending = null;                 // action en cours (même clé de requête si le réseau coupe)
   let _msg = null;                     // { text, kind }
+  let _msgAt = null;                   // 'up' : message affiché dans la section Amélioration, là où le joueur a agi (#180)
   let _screen = null;                  // id du bâtiment dont l'écran dédié est ouvert (la carte reste en mémoire, cachée)
   let _crSub = null;                   // #136 (25/12) : sous-vue « Mes Diglings » de la maison — null | 'list' | uuid d'un Digling
   let _crBox = null, _crLoaded = false;
@@ -264,7 +346,8 @@ const DigVillage = (() => {
     return { coins: Number(w.coins) || 0, gems: Number(w.gems) || 0, fragments: Number(w.fragments) || 0, materials: (_data && _data.have && _data.have.materials) || {} };
   }
   /** Comparaison locale (monnaies du jeu, plus fraîches que le serveur ; bac à sable : matériaux seulement). */
-  function _check(recipe) {
+  function _check(recipe, test) {
+    if (test) return { ok: true, lines: [], progress: 1 };   // #172 : bâtiment de recette, rien n'est débité
     if (!G || !recipe) return { ok: false, lines: [], progress: 0 };
     const r = _data && _data.sandbox ? { coins: 0, gems: 0, fragments: 0, materials: recipe.materials } : recipe;
     return G.compare(r, _have());
@@ -281,11 +364,13 @@ const DigVillage = (() => {
   const _cat = id => ((_data && _data.catalog) || []).find(c => c.id === id) || null;
   const _cfg = () => (_data && _data.config) || { parcelSize: 4, gridParcels: 7, longPressMs: 1000 };
 
+  /** Vue reçue : écart d'horloge mémorisé une fois (comptes à rebours des cultures, #171). */
+  function _setData(d) { _data = d; if (d) d._incAt = Date.now(); if (d) d._skew = d.now ? Date.now() - d.now : 0; _lithoWatch(); }
   async function _load() {
     if (!hooks.api) return null;
     let r;
     try { r = await hooks.api('GET', '/api/village'); } catch (_) { r = null; }
-    if (r && r.ok) { _data = r.data; return true; }
+    if (r && r.ok) { _setData(r.data); return true; }
     if (r && (r.status === 404 || r.status === 401)) { _data = null; return false; }
     return null;   // erreur réseau : on ne décide rien
   }
@@ -315,6 +400,26 @@ const DigVillage = (() => {
   let _wantCatalog = null;
   /** #168 : prochaine ouverture du village → catalogue de construction, `type` mis en avant (ex. incubateur événementiel). */
   function openCatalog(type) { _wantCatalog = typeof type === 'string' && type ? type : '*'; }
+  /** #169 : va au bâtiment de ce type (son écran s'il est construit, sinon le catalogue de construction, mis en avant). */
+  function goTo(type) {
+    const b = _data && (_data.buildings || []).find(x => x.type === type);
+    if (_opened && b) { _openScreen(b.id); return; }
+    if (_opened && _data && _data.stage === 'developing') { if (_screen != null) _closeScreen(false); _sel = { kind: 'catalog', focus: type }; render(); return; }
+    openCatalog(type);
+    if (typeof switchView === 'function') switchView('village');
+  }
+  let _wantBuilding = null;
+  /** #191 : écran d'UN bâtiment précis (avis « prêt à éclore »), le village étant ouvert ou non ; absent → la carte. */
+  function goToBuilding(id) {
+    if (!_allowed) return;
+    if (_opened && _data) {
+      if (_mode !== 'view') _cancelPlace();
+      if (_screen != null) _closeScreen(false);
+      if ((_data.buildings || []).some(b => b.id === id)) { _openScreen(id); return; }
+    }
+    _wantBuilding = id;
+    if (typeof switchView === 'function') switchView('village');
+  }
   async function open() {
     _root = document.getElementById('view-village');
     if (!_root) return;
@@ -335,12 +440,15 @@ const DigVillage = (() => {
       return;
     }
     // #168 : ouverture demandée depuis une fiche d'œuf (« Construire l'incubateur ») → catalogue, bâtiment mis en avant
-    if (_wantCatalog && _data && _data.stage === 'developing') _sel = { kind: 'catalog', focus: _wantCatalog };
-    _wantCatalog = null;
+    // #182 : déjà construit (bouton clé de la mine) → son écran
+    const want = _wantCatalog, built = want && _data && (_data.buildings || []).find(x => x.type === want); _wantCatalog = null;
+    if (want && !built && _data && _data.stage === 'developing') _sel = { kind: 'catalog', focus: want };
     render();
+    const target = built || (_wantBuilding != null && _data && (_data.buildings || []).find(x => x.id === _wantBuilding)); _wantBuilding = null;
+    if (target) _openScreen(target.id);
   }
   function close() {
-    _opened = false; _screen = null; _stopTick();
+    _opened = false; _screen = null; _stopTick(); if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } _incStop(); _cropGain = null; _cropFx = null;
     document.documentElement.classList.remove('vil-open');
     if (_ro) { try { _ro.disconnect(); } catch (_) {} _ro = null; }
     if (_raf) cancelAnimationFrame(_raf);
@@ -379,7 +487,25 @@ const DigVillage = (() => {
     return bar;
   }
 
-  function render() {
+  // ── Bouton Retour du téléphone (#196) : niveaux ouverts au-dessus de la carte, un de moins à chaque retour ──
+  function backDepth() {
+    if (!_opened || !_data) return 0;
+    const top = (_confirm && !_confirm.modal) || _mode !== 'view' ? 1 : 0;   // fenêtre modale : comptée d'office par main.js (role="dialog")
+    if (_screen != null) return top + 1 + (_crSub ? (_crSub === 'list' ? 1 : 2) : 0);
+    return top || (_sel ? 1 : 0);
+  }
+  /** Annule la confirmation ou le placement, sinon remonte d'un écran. Envoi en cours : on attend la réponse. */
+  function goUp() {
+    if (_busy) return;
+    if (_confirm) { _confirm = null; _pending = null; render(); }
+    else if (_mode !== 'view') _cancelPlace();
+    else if (_screen != null) { if (_crSub) _crBack(); else _closeScreen(); }
+    else if (_sel) { _sel = null; _msg = null; render(); }
+  }
+
+  function render() { _renderView(); _syncModal(); }
+  function _renderView() {
+    if (typeof DigBack !== 'undefined') DigBack.sync();
     if (!_root || !_opened) return;
     if (!_data) return;
     if (_data.stage === 'none') { _screen = null; _stopTick(); _renderAcq(); return; }
@@ -391,10 +517,12 @@ const DigVillage = (() => {
     _renderOverlay();
     _renderSheet();
     if (fresh) _fitOwned(); else _draw();
+    _cropLive(); _incLive();
   }
 
-  function _recipeBox(recipe) {
-    const chk = _check(recipe);
+  /** `stock` : autre réserve que l'inventaire affiché (#181 : fonte, minerais de test ou réels) — sans raccourci d'achat. `noBuy` : même inventaire, sans raccourci. */
+  function _recipeBox(recipe, stock, noBuy) {
+    const chk = stock ? G.compare(recipe, { coins: 0, gems: 0, fragments: 0, materials: stock }) : _check(recipe);
     const box = el('div', 'vil-recipe');
     const list = el('ul', 'vil-lines');
     for (const l of chk.lines) {
@@ -402,9 +530,11 @@ const DigVillage = (() => {
       if (l.res === 'material') li.appendChild(_matIco(l.id)); else li.appendChild(el('span', 'vil-ico', RES_ICON[l.res]));
       li.appendChild(el('span', 'vil-line-name', l.res === 'material' ? _matName(l.id) : tr(`r_${l.res}`)));
       li.appendChild(el('span', 'vil-line-qty', `${num(Math.floor(l.have))} / ${num(l.need)}`));
-      li.appendChild(el('span', 'vil-line-state', l.missing > 0 ? `✕ ${tr('missing', { n: num(Math.ceil(l.missing)) })}` : '✓'));
-      // #134 : raccourci vers la boutique communautaire (stock, prix et confirmation dans la Boutique)
-      const buy = l.res === 'material' && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
+      const st = el('span', 'vil-line-state', l.missing > 0 ? '✕' : '✓');
+      if (l.missing > 0) st.appendChild(el('span', 'vil-line-lack', ` ${tr('missing', { n: num(Math.ceil(l.missing)) })}`));
+      li.appendChild(st);
+      // #134 : raccourci vers la boutique communautaire (stock, prix et confirmation dans la Boutique) ; jamais pour une ressource fabriquée
+      const buy = !stock && !noBuy && l.res === 'material' && !_refined(l.id) && l.missing > 0 && !_data.sandbox && typeof DigMatShop !== 'undefined' ? DigMatShop.shortcut(l.id, l.missing, 'village') : null;
       if (buy) { li.classList.add('has-buy'); li.appendChild(buy); }
       list.appendChild(li);
     }
@@ -442,6 +572,65 @@ const DigVillage = (() => {
     setTimeout(() => { try { ok.focus(); } catch (_) {} }, 0);
     return box;
   }
+
+  /**
+   * Confirmation en fenêtre (#180, amélioration de la Forge) : posée sur l'écran sans le déplacer ni changer son défilement. Annuler, fond, Échap et
+   * Retour du téléphone ferment sans action. `test` : essai gratuit, le stock réel est montré mais ne bloque jamais.
+   */
+  function _syncModal() {
+    if (!_root) return;
+    const old = _root.querySelector('.vil-modal'), c = _opened && _confirm && _confirm.modal ? _confirm : null;
+    if (!c) {
+      if (!old) return;
+      old.remove();
+      const back = _root.querySelector('.vil-up-go:not([disabled])') || _root.querySelector('.vil-bscreen');
+      if (back) { if (back.tagName !== 'BUTTON') back.tabIndex = -1; try { back.focus({ preventScroll: true }); } catch (_) {} }
+      return;
+    }
+    const opening = !old || old._for !== c, top = old ? old.firstChild.scrollTop : 0, onCancel = !!old && old.contains(document.activeElement) && document.activeElement.classList.contains('vil-modal-no');
+    if (opening) c.at = Date.now();
+    const settled = () => Date.now() - c.at > 350;   // 2e tap d'un double tap sur « Améliorer » : ni validation ni fermeture
+    const cancel = () => { if (_busy || _confirm !== c) return; _confirm = null; _pending = null; _msg = null; render(); };
+    const wrap = el('div', 'vil-modal'), sheet = el('div', `vil-modal-sheet${opening ? ' is-in' : ''}`);
+    wrap._for = c; wrap.id = 'vil-modal';
+    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'vil-modal-title');
+    const h = el('h3', 'vil-modal-title', c.title); h.id = 'vil-modal-title';
+    sheet.appendChild(h);
+    if (c.gain) sheet.appendChild(el('p', 'vil-modal-gain', `🔓 ${c.gain}`));
+    const { box, ok } = _upCost(c.recipe, c.test);
+    sheet.appendChild(box);
+    const times = el('p', 'vil-modal-times');
+    for (const t of c.times) times.appendChild(el('span', null, `⏱ ${t}`));
+    sheet.appendChild(times);
+    const m = _msgEl(); if (m) sheet.appendChild(m);
+    const row = el('div', 'vil-row');
+    const no = btn(tr('cancel'), 'vil-btn vil-modal-no', () => { if (settled()) cancel(); });
+    const yes = btn(_busy ? tr('sending') : tr('confirm'), 'vil-btn vil-btn-primary vil-modal-yes', () => { if (settled() && !_busy && _confirm === c) c.run(); });
+    no.disabled = _busy; yes.disabled = _busy || !ok;
+    row.append(no, yes); sheet.appendChild(row); wrap.appendChild(sheet);
+    wrap.addEventListener('mousedown', e => { if (!e.target.closest('button')) e.preventDefault(); });   // le focus reste dans la fenêtre (Échap, Tab)
+    wrap.addEventListener('click', e => { if (e.target === wrap && settled()) cancel(); });
+    wrap.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      else if (e.key === 'Tab') {   // focus gardé dans la fenêtre
+        const f = [no, yes].filter(x => !x.disabled), i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        if (f.length) f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+      }
+    });
+    if (old) old.replaceWith(wrap); else _root.appendChild(wrap);
+    sheet.scrollTop = top; sheet.tabIndex = -1;
+    try { (_busy ? sheet : onCancel || yes.disabled ? no : yes).focus({ preventScroll: true }); } catch (_) {}
+  }
+  /** Coût d'une amélioration de la Forge en lignes de recette : même rendu dans la section et dans la fenêtre. */
+  function _upCost(recipe, test) {
+    const { box, ok } = _recipeBox(recipe, null, test);
+    box.classList.add('vil-recipe-compact', 'vil-up-cost');
+    if (test) box.prepend(el('p', 'vil-up-free', tr('up_free')));
+    return { box, ok: ok || !!test };
+  }
+  const _upGain = tier => (tier >= 2 && tier <= 5 ? tr(`up_gain_${tier}`) : '');
 
   function _renderAcq() {
     _stage = null; _canvas = null; _sheet = null;
@@ -511,12 +700,18 @@ const DigVillage = (() => {
     if (_data.sandbox) over.appendChild(el('p', 'vil-sandbox', tr('sandbox')));
     if (_mode === 'view') {
       over.appendChild(el('p', 'vil-summary', tr('summary', { p: _data.parcels.length, b: _data.buildings.length })));
+      for (const b of _data.buildings) {   // #191 : même information que les jauges du canevas, pour les lecteurs d'écran
+        const st = _incOf(b); if (st.state === 'empty') continue;
+        const c = _cat(b.type);
+        over.appendChild(el('p', 'sr-only vil-inc-sr', tr(`inc_${st.state}`, { n: c ? loc(c.names) : b.type, p: Math.floor(st.progress * 100) })));
+      }
     }
   }
 
   function _renderSheet() {
     if (!_sheet) return;
     _sheet.textContent = '';
+    _sheet.classList.remove('is-dock');
     const m = _msgEl();
     if (_mode === 'place' || _mode === 'move') { _sheetPlace(m); return; }
     if (m) _sheet.appendChild(m);
@@ -524,19 +719,45 @@ const DigVillage = (() => {
     if (_sel && _sel.kind === 'catalog') { _sheetCatalog(); return; }
     if (_sel && _sel.kind === 'building') { _sheetBuilding(); return; }
     if (_sel && _sel.kind === 'parcel') { _sheetParcel(); return; }
+    if (_sel && _sel.kind === 'crops') { _sheetCrops(); return; }
     if (_data.stage === 'house_required') {
       _sheet.appendChild(el('p', 'vil-p', tr('house_banner')));
       const house = (_data.catalog || []).find(c => c.kind === 'house' && c.status === 'active');
       if (house) _sheet.appendChild(btn(tr('build_house'), 'vil-btn vil-btn-primary vil-btn-wide', () => _startPlace(house)));
       return;
     }
-    const row = el('div', 'vil-row');
-    const bb = btn(tr('build'), 'vil-btn vil-btn-primary', () => { _sel = { kind: 'catalog' }; _msg = null; render(); });
-    bb.dataset.discNode = 'vil:build';   // point « nouveau » (#164) : Forge, Incubateur…
-    row.appendChild(bb);
-    _sheet.appendChild(row);
+    _renderDock();
     if (typeof DigDiscover !== 'undefined') DigDiscover.render();
-    if (_data.buildings.length > 1) _sheet.appendChild(el('p', 'vil-muted vil-tip', tr('long_press_tip')));
+  }
+  /** #193 — raccourcis de la carte en bulles sans texte : pioche à gauche (mine), marteau à droite (Construire), cultures au-dessus du marteau. */
+  function _renderDock() {
+    _sheet.classList.add('is-dock');
+    const dock = el('div', 'vil-dock'), right = el('div', 'vil-dock-r');
+    const bubble = (uiIcon, emoji, label, cls, go) => {
+      const b = btn('', `vil-bub ${cls}`, go, label); b.title = label;
+      const i = el('span', 'vil-bub-i', emoji); i.setAttribute('aria-hidden', 'true');
+      if (uiIcon) i.dataset.uiIcon = uiIcon;
+      b.appendChild(i);
+      return b;
+    };
+    const pick = kind => () => { _sel = { kind }; _msg = null; render(); };
+    dock.appendChild(bubble('creuser', '⛏', tr('go_mine'), 'vil-bub-mine', () => { if (hooks.mine) hooks.mine(); }));
+    if (_data.crops && _data.stage === 'developing') {
+      const cb = bubble(null, '🌱', tr('cr_title'), 'vil-crops-open', pick('crops'));
+      if (A) {   // visuel de culture existant ; repli : pictogramme
+        const im = el('img', 'ui-ico'), ic = cb.firstChild; im.alt = ''; im.draggable = false; im.src = A.buildingUrl(A.cropFile('ble', 'ripe'), 256);
+        im.addEventListener('error', () => { ic.textContent = '🌱'; }, { once: true });
+        ic.replaceChildren(im);
+      }
+      cb.dataset.discNode = 'vil:crops';   // #164
+      right.appendChild(cb);
+    }
+    const bb = bubble('construire', '🔨', tr('catalog_title'), 'vil-bub-build', pick('catalog'));
+    bb.dataset.discNode = 'vil:build';   // point « nouveau » (#164) : Forge, Incubateur…
+    right.appendChild(bb);
+    dock.appendChild(right);
+    _sheet.appendChild(dock);
+    if (typeof UiIcons !== 'undefined' && UiIcons.decorate) UiIcons.decorate(dock);
   }
 
   function _sheetHead(title, onClose) {
@@ -546,6 +767,11 @@ const DigVillage = (() => {
     return h;
   }
 
+  /** #139 : pastille BÊTA / TEST décidée par le serveur, rien pour une fonctionnalité stable. */
+  function _modeBadge(host, key) {
+    const n = key && _data.modes && typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(_data.modes[key], _lang()) : null;
+    if (n) host.appendChild(n);
+  }
   function _sheetCatalog() {
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:build');   // #164 : catalogue consulté
     _sheet.appendChild(_sheetHead(tr('catalog_title')));
@@ -568,14 +794,14 @@ const DigVillage = (() => {
       info.appendChild(el('strong', null, `${loc(c.names)} · ${c.w}×${c.h}`));
       if (c.status === 'soon') info.appendChild(el('span', 'vil-muted', tr('soon')));
       else {
-        info.appendChild(el('span', 'vil-cost', _costText(c.recipe)));
+        info.appendChild(el('span', 'vil-cost', c.test ? `🧪 ${tr('test_cur', { cost: _costText(c.recipe) })}` : _costText(c.recipe)));
         info.appendChild(el('span', 'vil-muted', c.maxCount > 0 ? tr('built_n', { n: c.built, m: c.maxCount }) : tr('built_u', { n: c.built })));
       }
       if (loc(c.descriptions)) info.appendChild(el('span', 'vil-desc', loc(c.descriptions)));
       li.appendChild(info);
       if (c.status === 'active') {
         const full = c.maxCount > 0 && c.built >= c.maxCount;
-        const chk = _check(c.recipe);
+        const chk = _check(c.recipe, c.test);
         const b = btn(full ? tr('max_reached') : tr('build'), 'vil-btn vil-btn-small', () => _startPlace(c));
         b.disabled = full || _data.stage !== 'developing';
         li.appendChild(b);
@@ -584,6 +810,7 @@ const DigVillage = (() => {
       list.appendChild(li);
     }
     _sheet.appendChild(list);
+    if (_data.buildings.length > 1) _sheet.appendChild(el('p', 'vil-muted vil-tip', tr('long_press_tip')));
   }
 
   function _sheetBuilding() {
@@ -600,11 +827,30 @@ const DigVillage = (() => {
     _sheet.appendChild(row);
   }
 
+  /**
+   * #193 — pourquoi cette parcelle n'est pas achetable, d'après les règles du serveur (jamais une condition inventée) :
+   * niveau de maison existant → ce niveau ; aucun niveau ne l'ouvre encore → future amélioration, sans bouton ;
+   * maximum atteint ; sinon il manque seulement une parcelle voisine. `near` : la voisine manque AUSSI.
+   */
+  function _parcelLock(px, py) {
+    if (_data.stage !== 'developing') return { why: 'parcel_house' };
+    const h = _data.house, gp = _cfg().gridParcels, max = h ? h.maxRing : null;
+    const ring = G.ringOf(G.originOf(_data.parcels, gp), px, py);
+    if (max != null && ring > max) {
+      const b = _data.buildings.find(x => x.id === h.buildingId) || {};
+      const row = (b.table || []).find(r => r.level > h.level && ((r.effects || {}).maxRing ?? -1) >= ring);
+      if (!row) return { why: 'parcel_future' };
+      if (!_data.nextParcel) return { why: 'parcel_max' };
+      return { why: b.work && b.work.target >= row.level ? 'parcel_need_work' : 'parcel_need_lvl', level: row.level, near: !G.isAdjacent(_data.parcels, px, py, gp) };
+    }
+    return { why: _data.nextParcel ? 'parcel_far' : 'parcel_max' };
+  }
   function _sheetParcel() {
     const { px, py } = _sel;
     const own = _data.parcels.find(p => p.px === px && p.py === py);
     const s = _cfg().parcelSize;
     if (own) {
+      if (_data.crops && _data.stage === 'developing') { _sheetPlot(px, py, own); return; }
       _sheet.appendChild(_sheetHead(tr('parcel_owned', { i: own.ordinal + 1 })));
       _sheet.appendChild(el('p', 'vil-muted', tr('parcel_size', { s })));
       return;
@@ -613,15 +859,10 @@ const DigVillage = (() => {
     _sheet.appendChild(_sheetHead(buyable ? tr('parcel_title') : tr('parcel_locked')));
     _sheet.appendChild(el('p', 'vil-muted', tr('parcel_size', { s })));
     if (!buyable) {
-      const lk = (_data.lockedParcels || []).find(p => p.px === px && p.py === py);
-      const h = _data.house;
-      if (_data.stage === 'developing' && lk && h) {
-        _sheet.appendChild(el('p', 'vil-p', lk.needLevel ? tr('parcel_ring_lvl', { r: lk.ring, n: lk.needLevel }) : tr('parcel_ring_none', { r: lk.ring })));
-        _sheet.appendChild(btn(`${(_cat(h.type) || {}).icon || '🏠'} ${loc((_cat(h.type) || {}).names)}`, 'vil-btn vil-btn-wide', () => _openScreen(h.buildingId)));
-        return;
-      }
-      const why = _data.stage !== 'developing' ? 'parcel_house' : !_data.nextParcel ? 'parcel_max' : 'parcel_far';
-      _sheet.appendChild(el('p', 'vil-p', tr(why)));
+      const lk = _parcelLock(px, py), h = _data.house;
+      _sheet.appendChild(el('p', 'vil-p', tr(lk.why, { n: lk.level })));
+      if (lk.near) _sheet.appendChild(el('p', 'vil-muted', tr('parcel_need_near')));
+      if (lk.level && h) _sheet.appendChild(btn(tr(lk.why === 'parcel_need_lvl' ? 'parcel_go_up' : 'parcel_go_see'), 'vil-btn vil-btn-wide vil-parcel-house', () => _openScreen(h.buildingId)));
       return;
     }
     const recipe = _data.nextParcel.recipe;
@@ -635,13 +876,14 @@ const DigVillage = (() => {
     });
     b.disabled = !ok;
     _sheet.appendChild(b);
+    if (!ok) _sheet.appendChild(el('p', 'vil-muted', tr('missing_hint')));   // #193 : achetable, il manque seulement des ressources
   }
 
   function _spot() {
     if (!_ghost || !G) return { ok: false, reason: 'bad_coords', blocked: [] };
-    return G.checkPlacement(_cfg(), _data, { x: _ghost.x, y: _ghost.y, w: _ghost.w, h: _ghost.h, kind: _ghost.kind, ignoreId: _ghost.buildingId ?? null });
+    return G.checkBuild(_cfg(), _data, { x: _ghost.x, y: _ghost.y, w: _ghost.w, h: _ghost.h, kind: _ghost.kind, ignoreId: _ghost.buildingId ?? null }, _cropRects());
   }
-  const SPOT_TXT = { collision: 'spot_collision', not_owned: 'spot_not_owned', house_first_parcel: 'spot_house', out_of_world: 'spot_out' };
+  const SPOT_TXT = { collision: 'spot_collision', not_owned: 'spot_not_owned', house_first_parcel: 'spot_house', out_of_world: 'spot_out', crop: 'spot_crop' };
 
   function _sheetPlace(m) {
     const moving = _mode === 'move';
@@ -654,7 +896,8 @@ const DigVillage = (() => {
     if (m) _sheet.appendChild(m);
     if (!moving) {
       const c = _cat(_ghost.type);
-      if (c) { const { box } = _recipeBox(c.recipe); box.classList.add('vil-recipe-compact'); _sheet.appendChild(box); }
+      if (c && c.test) _sheet.appendChild(el('p', 'vil-muted', `🧪 ${tr('test_cur', { cost: _costText(c.recipe) })}`));
+      else if (c) { const { box } = _recipeBox(c.recipe); box.classList.add('vil-recipe-compact'); _sheet.appendChild(box); }
     }
     const pad = el('div', 'vil-pad');
     pad.appendChild(btn('←', 'vil-cbtn', () => _nudge(-1, 0), tr('left')));
@@ -664,12 +907,347 @@ const DigVillage = (() => {
     _sheet.appendChild(pad);
     const row = el('div', 'vil-row');
     const c = _cat(_ghost.type);
-    const afford = moving || !c || _check(c.recipe).ok;
+    const afford = moving || !c || _check(c.recipe, c.test).ok;
     const ok = btn(_busy ? tr('sending') : tr(moving ? 'confirm_move' : 'confirm_build'), 'vil-btn vil-btn-primary', () => _confirmPlace());
     ok.disabled = _busy || !sp.ok || !afford;
     row.appendChild(ok);
     row.appendChild(btn(tr('cancel'), 'vil-btn', _cancelPlace));
     _sheet.appendChild(row);
+  }
+
+  // ── Cultures (#171) ───────────────────────────────────────────────
+  // Une culture = une parcelle entière sans bâtiment. L'état affiché vient de VillageGrid.cropState (même calcul que le
+  // serveur, qui décide seul) ; `_cropLive` rafraîchit compte à rebours et stade sans requête.
+  const _cr = () => (_data && _data.crops) || null;
+  const _srvNow = () => Date.now() - ((_data && _data._skew) || 0);
+  const _cropAt = (px, py) => { const c = _cr(); return c ? c.plots.find(p => p.px === px && p.py === py) || null : null; };
+  const _cropRects = () => { const c = _cr(); return c && G ? c.plots.map(p => G.parcelRect(p, _cfg().parcelSize)) : []; };
+  const _crItem = id => (_cr() && _cr().items[id]) || { id, icon: '🌱', names: {} };
+  const _crStock = id => (_cr() && _cr().stock[id]) || 0;
+  const _crPlant = id => _cr().plants.find(p => p.id === id) || null;
+  function _crImg(id, cls = '') {
+    const it = _crItem(id);
+    const im = el('img', `vil-crop-ico ${cls}`.trim());
+    im.src = it.image || ''; im.alt = ''; im.decoding = 'async';
+    im.addEventListener('error', () => im.replaceWith(el('span', 'vil-crop-ico', it.icon)), { once: true });
+    return im;
+  }
+  function _crText(st) {
+    return st.state === 'growing' ? tr('cr_growing', { t: _dur(Math.ceil(st.leftMs / 1000)) }) : tr(`cr_${st.state}`);
+  }
+  const _crDur = sec => (sec >= 3600 && sec % 3600 === 0 ? `${sec / 3600} h` : _dur(sec)).replace(/ 00( s)?$/, '');   // « 8 min », « 4 h » : pas de zéros inutiles
+  let _cropTimer = 0, _cropSig = '', _cropGain = null, _cropFx = null;
+  const _crSig = () => (_cr() ? _cr().plots.map(p => { const s = G.cropState(p, _srvNow()); return `${p.id}:${s.state}:${s.stage}`; })
+    .concat(_cr().well.buckets.map(w => `w${w.id}:${G.wellState(w, _srvNow()).state}`)).join() : '');
+  /** Minuterie unique (1 s) tant que la carte est visible et qu'une culture pousse ou qu'un seau se remplit ; changement de stade → redessin. */
+  function _cropLive() {
+    const on = _opened && _screen == null && _cr() && (_cr().plots.some(p => G.cropState(p, _srvNow()).state === 'growing')
+      || _cr().well.buckets.some(w => G.wellState(w, _srvNow()).state === 'down'));
+    if (!on) { if (_cropTimer) { clearInterval(_cropTimer); _cropTimer = 0; } return; }
+    _cropSig = _crSig();
+    if (_cropTimer) return;
+    _cropTimer = setInterval(() => {
+      if (!_opened || !_cr() || !_stage) { clearInterval(_cropTimer); _cropTimer = 0; return; }
+      const sig = _crSig();
+      if (sig !== _cropSig) { _cropSig = sig; if (!_busy && _mode === 'view' && !_confirm) render(); else _draw(); return; }
+      if (_sheet) for (const n of _sheet.querySelectorAll('[data-crop]')) {
+        const p = _cr().plots.find(x => String(x.id) === n.dataset.crop);
+        if (p) _crFill(n, G.cropState(p, _srvNow()));
+      }
+    }, 1000);
+  }
+  // ── Incubateurs sur la carte (#191) ─────────────────────────────────────────────────────────────
+  // État reçu avec le village (ou, plus frais, avec l'écran de l'incubateur), extrapolé sans requête. Relecture seulement à une
+  // transition (froid, soin dû, fin prévue), au retour dans l'onglet et toutes les 2 min (autre appareil) ; « prêt » = serveur seul.
+  const INC_TICK = 2000, INC_RESYNC = 120_000, INC_MIN_GAP = 15_000;
+  let _incTimer = 0, _incSigLast = '', _incAsked = 0;
+  function _incOf(b) {
+    if (!G || !_data || b.kind !== 'incubator') return { state: 'empty', progress: 0, due: false };
+    return G.incState((_data.incubations || []).find(i => i.buildingId === b.id), Date.now() - _data._incAt);
+  }
+  const _incAll = () => (_data && _data.buildings || []).map(_incOf).filter(s => s.state !== 'empty');
+  const _incSig = () => _incAll().map(s => `${s.state}:${Math.floor(s.progress * 100)}`).join();
+  function _incStop() { if (_incTimer) { clearInterval(_incTimer); _incTimer = 0; } }
+  /** Au retour de l'écran de l'incubateur : ses données (caresse, charbon, éclosion) remplacent celles de la carte si plus fraîches. */
+  function _incAdopt() {
+    const l = _data && !_data.sandbox && typeof DigCreatures !== 'undefined' && DigCreatures.mapIncubations ? DigCreatures.mapIncubations() : null;
+    if (l && l.at > _data._incAt) { _data.incubations = l.list; _data._incAt = l.at; }
+  }
+  async function _incSync() {
+    if (!_opened || _screen != null || !_data || !hooks.api || Date.now() - _incAsked < INC_MIN_GAP) return;
+    _incAsked = Date.now();
+    let r = null;
+    try { r = await hooks.api('GET', '/api/village'); } catch (_) { r = null; }
+    if (!r || !r.ok || !_data || !_opened) return;
+    if (_incAsked > _data._incAt) { _data.incubations = r.data.incubations || []; _data._incAt = Date.now(); }   // le reste de la vue suit ses propres chargements
+    if (_screen == null) { _renderOverlay(); _draw(); }
+  }
+  function _incLive() {
+    if (!_opened || _screen != null || !(_data.buildings || []).some(b => b.kind === 'incubator')) { _incStop(); return; }
+    _incSigLast = _incSig();
+    if (_incTimer) return;
+    _incTimer = setInterval(() => {
+      if (!_opened || _screen != null || !_data || !_stage) { _incStop(); return; }
+      if (document.visibilityState === 'hidden') return;
+      if (_incAll().some(s => s.due) || Date.now() - _data._incAt > INC_RESYNC) _incSync();
+      const sig = _incSig();
+      if (sig !== _incSigLast) { _incSigLast = sig; _renderOverlay(); _draw(); }
+    }, INC_TICK);
+  }
+  /**
+   * Jauge d'état d'un bâtiment (générique) : barre au bas de l'EMPRISE et pastille dans un coin, tailles bornées en pixels
+   * d'écran — lisible à tout zoom, jamais sur un voisin. `st` = { state: 'run' | 'wait' | 'ready', progress }.
+   */
+  function _drawGauge(ctx, x, y, w, h, st, left) {
+    const px = 1 / cam.s, side = Math.min(w, h), sp = side * cam.s;
+    if (sp < 12) return;
+    const color = st.state === 'ready' ? '#4cd964' : st.state === 'wait' ? '#ffb020' : '#ffd54a';
+    if (sp >= 20) {
+      const bw = w * 0.76, bh = Math.max(4, Math.min(8, sp * 0.07)) * px, bx = x + (w - bw) / 2, by = y + h - bh - Math.max(2, Math.min(6, sp * 0.04)) * px;
+      ctx.fillStyle = 'rgba(10,16,12,0.88)'; ctx.fillRect(bx - 1.5 * px, by - 1.5 * px, bw + 3 * px, bh + 3 * px);
+      ctx.fillStyle = 'rgba(255,255,255,0.20)'; ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = color; ctx.fillRect(bx, by, bw * Math.max(0, Math.min(1, st.progress)), bh);
+    }
+    if (st.state === 'run') return;
+    const r = Math.max(5, Math.min(13, sp * 0.15)) * px, cx = left ? x + r * 1.25 : x + w - r * 1.25, cy = y + r * 1.25;
+    ctx.fillStyle = st.state === 'ready' ? '#1f8f3a' : 'rgba(14,22,16,0.92)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = st.state === 'ready' ? '#ffffff' : color; ctx.lineWidth = r * 0.16; ctx.stroke();
+    ctx.strokeStyle = st.state === 'ready' ? '#ffffff' : color; ctx.lineWidth = r * 0.28;
+    ctx.beginPath();
+    if (st.state === 'ready') { ctx.moveTo(cx - r * 0.45, cy + r * 0.02); ctx.lineTo(cx - r * 0.12, cy + r * 0.36); ctx.lineTo(cx + r * 0.46, cy - r * 0.34); }
+    else { ctx.moveTo(cx, cy - r * 0.55); ctx.lineTo(cx, cy + r * 0.12); ctx.moveTo(cx, cy + r * 0.36); ctx.lineTo(cx, cy + r * 0.58); }
+    ctx.stroke();
+  }
+  /** Bloc d'état réutilisé (fiche, liste) : texte, barre et prochain seau. */
+  function _crFill(n, st) {
+    n.querySelector('.vil-crop-state').textContent = _crText(st);
+    n.querySelector('.vil-prog-fill').style.width = `${Math.floor(st.progress * 100)}%`;
+    const p = _cr().plots.find(x => String(x.id) === n.dataset.crop);
+    const nw = n.querySelector('.vil-crop-next');
+    if (nw) nw.textContent = p && st.state === 'growing' && p.waterGiven < p.waterNeeded ? tr('cr_next_water', { t: _dur(Math.ceil(st.nextMs / 1000)) }) : '';
+  }
+  function _crStatus(p, next) {
+    const st = G.cropState(p, _srvNow());
+    const n = el('div', `vil-crop-st is-${st.state}`); n.dataset.crop = String(p.id);
+    n.appendChild(el('span', 'vil-crop-state'));
+    const bar = el('div', 'vil-prog'); bar.appendChild(el('span', 'vil-prog-fill')); n.appendChild(bar);
+    if (next) n.appendChild(el('span', 'vil-muted vil-crop-next'));
+    _crFill(n, st);
+    return n;
+  }
+  function _crSend(path, body, ok, done, px, py) {
+    _msg = null;
+    _pending = { path: `/api/village/crop/${path}`, body: { ...body, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepSel: true, ok: () => ok, done: d => {
+      if (px != null) _cropFx = { px, py, t0: performance.now() };
+      if (done) done(d);
+    } };
+  }
+  function _crHelp() {
+    const h = el('details', 'vil-alch-help');
+    h.appendChild(el('summary', null, `ⓘ ${tr('cr_help')}`));
+    h.appendChild(el('p', 'vil-muted', tr('cr_help_txt')));
+    return h;
+  }
+  /** Aucune graine : dit d'où elles viennent et mène aux Diglings (maison du village). */
+  function _seedTip() {
+    const box = el('div', 'vil-crop-tip'), house = (_data.buildings || []).find(b => b.kind === 'house');
+    box.appendChild(el('p', 'vil-p', tr('cr_where')));
+    if (house) box.appendChild(btn(tr('cr_diglings'), 'vil-btn vil-btn-primary vil-btn-wide', () => { _openScreen(house.id); _crOpen('list'); }));
+    return box;
+  }
+  /** Fiche d'une parcelle possédée : culture en cours, choix d'une graine, ou bâtiment présent. */
+  function _sheetPlot(px, py, own) {
+    const crop = _cropAt(px, py), C = _cr();
+    if (_cropGain) {                                     // récolte : objet gagné affiché une seule fois, animé
+      const g = _cropGain; _cropGain = null;
+      const box = el('div', 'vil-crop-gain'); box.setAttribute('role', 'status');
+      box.appendChild(_crImg(g.item, 'is-new'));
+      box.appendChild(el('b', null, tr('cr_ok_harvest', { n: num(g.qty), item: loc(_crItem(g.item).names) })));
+      _sheet.textContent = ''; _sheet.appendChild(box);
+    }
+    if (crop) {
+      const p = _crPlant(crop.plant), st = G.cropState(crop, _srvNow());
+      _sheet.appendChild(_sheetHead(p ? loc(p.names) : crop.plant));
+      _sheet.appendChild(_crStatus(crop, true));
+      const row = el('div', 'vil-row vil-crop-acts');
+      if (st.state === 'ripe') {
+        const b = btn(tr('cr_harvest'), 'vil-btn vil-btn-primary', () => { _crSend('harvest', { cropId: crop.id }, '', d => { _cropGain = d.result; _msg = null; }, px, py); _send(); });
+        b.disabled = _busy; row.appendChild(b);
+      } else {
+        if (crop.waterGiven < crop.waterNeeded) {
+          const n = _crStock(C.water);
+          const b = btn(tr('cr_water', { n: num(n) }), 'vil-btn vil-btn-primary', () => { _crSend('water', { cropId: crop.id }, tr('cr_ok_water'), null, px, py); _send(); });
+          b.disabled = _busy || n < 1; row.appendChild(b);
+        }
+        const u = btn(tr('cr_uproot'), 'vil-btn', () => {
+          _crSend('uproot', { cropId: crop.id }, tr('cr_ok_uproot'));
+          _confirm = { text: tr('cr_uproot_confirm'), run: () => _send() }; render();
+        });
+        u.disabled = _busy; row.appendChild(u);
+      }
+      const dry = st.state !== 'ripe' && crop.waterGiven < crop.waterNeeded && _crStock(C.water) < 1;
+      if (dry) row.prepend(_wellBtn('vil-btn vil-btn-primary'));
+      _sheet.appendChild(row);
+      if (crop.waterNeeded > 0) _sheet.appendChild(el('p', 'vil-muted', `${tr('cr_water_n', { a: crop.waterGiven, b: crop.waterNeeded })}${dry ? ` · ${tr('e_no_water')}` : ''}`));
+      return;
+    }
+    _sheet.appendChild(_sheetHead(tr('parcel_owned', { i: own.ordinal + 1 })));
+    if (!G.parcelFree(_cfg(), _data.buildings, { px, py })) { _sheet.appendChild(el('p', 'vil-p', tr('cr_built'))); return; }
+    _sheet.appendChild(el('p', 'vil-muted', tr('cr_choose')));
+    const list = el('ul', 'vil-cat vil-crop-list');
+    for (const p of C.plants) {
+      const n = _crStock(p.seed), name = loc(_crItem(p.seed).names);
+      const li = el('li', `vil-cat-item${n < 1 ? ' is-empty' : ''}`);
+      li.appendChild(_crImg(p.seed));
+      const info = el('div', 'vil-cat-info');
+      info.appendChild(el('strong', null, `${name} ×${num(n)}`));
+      info.appendChild(el('span', 'vil-cost', tr('cr_meta', { t: _crDur(p.durationMs / 1000), w: num(p.water), a: num(p.min), b: num(p.max) })));
+      if (C.speed > 1) info.appendChild(el('span', 'vil-muted', tr('cr_real', { s: num(C.speed), t: _crDur(p.minutes * 60) })));
+      if (n < 1 && p.sources.length) info.appendChild(el('span', 'vil-muted vil-crop-src', `🧭 ${p.sources.map(loc).join(' · ')}`));   // où trouver cette graine (#170)
+      li.appendChild(info);
+      const b = btn(!p.enabled ? tr('cr_paused') : n < 1 ? tr('cr_noseed') : tr('cr_plant'), 'vil-btn vil-btn-small', () => {
+        _crSend('plant', { px, py, plant: p.id, version: C.version }, tr('cr_ok_plant', { item: loc(p.names) }), null, px, py);
+        _confirm = { text: tr('cr_confirm', { item: name }), run: () => _send() }; render();
+      }, `${tr('cr_plant')} — ${name}`);
+      b.disabled = !p.enabled || n < 1 || _busy;
+      li.appendChild(b);
+      list.appendChild(li);
+    }
+    if (!C.plants.some(p => _crStock(p.seed) > 0) && C.plants.some(p => p.sources.length)) _sheet.appendChild(_seedTip());   // en tête : rien à planter
+    _sheet.appendChild(list);
+    _sheet.appendChild(_crHelp());
+  }
+  /** Vue d'ensemble : stock, cultures en cours (même sous un bâtiment), parcelles libres. */
+  function _sheetCrops() {
+    const C = _cr();
+    if (!C) { _sel = null; _renderSheet(); return; }
+    _sheet.appendChild(_sheetHead(tr('cr_title')));
+    _modeBadge(_sheet, 'crops');
+    if (C.test) _sheet.appendChild(el('p', 'vil-muted vil-crop-test', tr('cr_sandbox')));
+    if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:crops');   // #164 : écran consulté
+    const chips = el('div', 'vil-crop-chips');
+    for (const id of Object.keys(C.items)) {
+      const n = _crStock(id);
+      if (!n && id !== C.water) continue;
+      const planned = C.items[id] && /^graine_/.test(id) && !C.plants.some(p => p.seed === id);
+      const c = el('span', 'vil-chip vil-crop-chip'); c.title = `${loc(_crItem(id).names)}${planned ? ` — ${tr('cr_soon')}` : ''}`;
+      c.setAttribute('aria-label', `${c.title} : ${n}`); c.setAttribute('role', 'img');
+      c.appendChild(_crImg(id)); c.appendChild(el('b', null, num(n)));
+      chips.appendChild(c);
+    }
+    _sheet.appendChild(chips);
+    for (const p of C.plots) {
+      const pl = _crPlant(p.plant), covered = !G.parcelFree(_cfg(), _data.buildings, p);
+      const b = btn('', 'vil-crop-row', () => { _sel = { kind: 'parcel', px: p.px, py: p.py }; _msg = null; render(); }, loc(pl && pl.names));
+      b.appendChild(_crImg(p.harvest));
+      const t = el('span', 'vil-crop-row-txt');
+      t.appendChild(el('b', null, `${loc(pl && pl.names)}${covered ? ` (${tr('cr_covered')})` : ''}`));
+      t.appendChild(_crStatus(p));
+      b.appendChild(t); b.appendChild(el('span', 'vil-dig-chev', '›'));
+      _sheet.appendChild(b);
+    }
+    if (_wellBuilding() || _cat(C.well.type)) _sheet.appendChild(_wellRow());
+    const free = _data.parcels.filter(p => !_cropAt(p.px, p.py) && G.parcelFree(_cfg(), _data.buildings, p));
+    if (!C.plots.length && free.length) _sheet.appendChild(el('p', 'vil-p', tr('cr_none')));
+    if (free.length) _sheet.appendChild(btn(`${tr('cr_plant')} · ${tr('cr_free', { n: num(free.length) })}`, 'vil-btn vil-btn-primary vil-btn-wide', () => { _sel = { kind: 'parcel', px: free[0].px, py: free[0].py }; _msg = null; render(); }));
+    else _sheet.appendChild(el('p', 'vil-muted', tr('cr_full')));
+    _sheet.appendChild(_crHelp());
+  }
+  // ── Puits (#172) : un seul seau, descendu puis remonté à la main ; le serveur décide, l'état vient de VillageGrid.wellState ──
+  const _wellBuilding = () => (_data.buildings || []).find(b => b.kind === 'well') || null;
+  const _bucket = id => (_cr() && _cr().well.buckets.find(w => w.buildingId === id)) || null;
+  const _wellText = st => (st.state === 'down' ? tr('wl_down', { t: _dur(Math.ceil(st.leftMs / 1000)) }) : tr(`wl_${st.state}`));
+  function _toWell() { const b = _wellBuilding(); goTo(b ? b.type : _cr().well.type); }
+  const _wellBtn = cls => btn(`🪣 ${tr(_wellBuilding() ? 'wl_go' : 'wl_build')}`, `${cls} vil-well-go`, _toWell);
+  /** Ligne « Puits » de la vue Cultures : état du seau, ou construction. */
+  function _wellRow() {
+    const w = _wellBuilding(), b = btn('', 'vil-crop-row vil-well-row', _toWell, tr('wl_open'));
+    const im = el('img', 'vil-crop-ico'); im.src = A.buildingUrl('well-1', 256); im.alt = ''; im.decoding = 'async';
+    const t = el('span', 'vil-crop-row-txt');
+    t.appendChild(el('b', null, tr('wl_open')));
+    t.appendChild(el('span', 'vil-crop-state', w ? _wellText(G.wellState(_bucket(w.id), _srvNow())) : tr('wl_build')));
+    b.append(im, t, el('span', 'vil-dig-chev', '›'));
+    return b;
+  }
+  let _wellFx = null;   // 'lower' | 'raise' : mouvement du seau joué une fois, après la réponse du serveur
+  /** Écran du puits : conduit illustré, seau sur sa corde, état, action unique. */
+  _screens.well = (box, b) => {
+    const C = _cr();
+    if (!C) { box.appendChild(el('p', 'vil-soon-note', tr('wl_closed'))); return; }
+    const W = C.well, bk = _bucket(b.id), fx = _wellFx; _wellFx = null;
+    const st = G.wellState(bk, _srvNow());
+    const scene = el('div', `vil-well is-${st.state}${fx ? ` fx-${fx.kind}` : ''}`);
+    scene.style.backgroundImage = `url("${A.buildingUrl('well-shaft', 768)}")`;
+    const line = el('div', 'vil-well-line');
+    line.appendChild(el('span', 'vil-well-rope'));
+    const pic = el('img', 'vil-well-bucket'); pic.alt = ''; pic.decoding = 'async';
+    pic.src = A.buildingUrl(st.state === 'ready' || (fx && fx.kind === 'raise') ? 'well-bucket-full' : 'well-bucket-empty', 256);
+    line.appendChild(pic); scene.appendChild(line); scene.appendChild(el('span', 'vil-well-water'));
+    if (fx && fx.kind === 'raise') { const g = el('b', 'vil-well-gain', `+${num(fx.qty)} 💧`); g.setAttribute('role', 'status'); scene.appendChild(g); }
+    box.appendChild(scene);
+    const info = el('div', `vil-well-info is-${st.state}`);
+    const txt = el('b', 'vil-crop-state', _wellText(st)); txt.setAttribute('aria-live', st.state === 'down' ? 'off' : 'polite'); info.appendChild(txt);
+    const own = el('span', 'vil-chip vil-crop-chip'); own.appendChild(_crImg(C.water)); own.appendChild(el('b', null, tr('wl_stock', { n: num(_crStock(C.water)) }))); info.appendChild(own);
+    box.appendChild(info);
+    if (st.state === 'down') {
+      const bar = el('div', 'vil-prog'), fill = el('span', 'vil-prog-fill'); bar.appendChild(fill); box.appendChild(bar);
+      const upd = () => {
+        const s = G.wellState(bk, _srvNow());
+        if (s.state !== 'down') { if (!_busy) setTimeout(() => { if (_opened && _screen === b.id && !_busy) render(); }, 0); return _busy; }
+        txt.textContent = _wellText(s); fill.style.width = `${s.progress * 100}%`;
+        return true;
+      };
+      upd(); _tickers.push(upd); _startTick();
+    } else {
+      const up = st.state === 'ready';
+      const go = btn(`${tr(up ? 'wl_raise' : 'wl_lower')}${up ? '' : ` · ${tr('wl_meta', { t: _crDur(W.durationMs / 1000), n: num(W.qty) })}`}`, 'vil-btn vil-btn-primary vil-btn-wide vil-well-act', () => {
+        _msg = null;
+        _pending = { path: `/api/village/well/${up ? 'raise' : 'lower'}`, body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+          ok: () => '', done: d => { _wellFx = { kind: up ? 'raise' : 'lower', qty: d.result.qty }; } };
+        _send();
+      });
+      go.disabled = _busy || (!up && !W.enabled);
+      box.appendChild(go);
+    }
+    if (!W.enabled) box.appendChild(el('p', 'vil-muted', tr('wl_paused')));
+    if (C.plots.some(p => p.waterGiven < p.waterNeeded) && _crStock(C.water) > 0) {
+      box.appendChild(btn(tr('wl_crops'), 'vil-btn vil-btn-wide', () => { _closeScreen(false); _sel = { kind: 'crops' }; render(); _resize(); }));
+    }
+    const h = el('details', 'vil-alch-help');
+    h.appendChild(el('summary', null, `ⓘ ${tr('cr_help')}`));
+    h.appendChild(el('p', 'vil-muted', tr('wl_help_txt')));
+    if (C.test) h.appendChild(el('p', 'vil-muted', `${tr('wl_test')}${C.speed > 1 ? ` · ${tr('cr_real', { s: num(C.speed), t: _crDur(W.minutes * 60) })}` : ''}`));
+    box.appendChild(h);
+  };
+  /** Dessin d'une culture : carré de terre + plante du stade, pastille 💧 (soif) ou 🧺 (mûre), petit rebond après une action. */
+  function _drawCrop(ctx, p, P, lw) {
+    const st = G.cropState(p, _srvNow());
+    const x = p.px * P, y = p.py * P, file = A ? A.cropFile(p.plant, st.stage) : null;
+    const want = A ? A.pickSize(A.BUILDING_SIZES, P * cam.s * _dpr) : 0;
+    const im = file ? (A.image(A.buildingUrl(file, want)) || A.BUILDING_SIZES.map(z => (z === want ? null : A.image(A.buildingUrl(file, z)))).find(Boolean)) : null;
+    let k = 1;
+    if (_cropFx && _cropFx.px === p.px && _cropFx.py === p.py) {
+      const t = (performance.now() - _cropFx.t0) / 520;
+      if (t >= 1 || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)) _cropFx = null;
+      else { k = 1 + Math.sin(t * Math.PI) * 0.07; requestAnimationFrame(() => _draw()); }
+    }
+    if (im) { const s = P * k; ctx.drawImage(im, x + (P - s) / 2, y + (P - s) / 2, s, s); }
+    else {
+      ctx.fillStyle = '#5b3a22'; ctx.fillRect(x + P * 0.06, y + P * 0.06, P * 0.88, P * 0.88);
+      ctx.font = `${P * 0.4}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(st.stage === 'sown' ? '🌱' : _crItem(p.harvest).icon, x + P / 2, y + P / 2);
+    }
+    const mark = st.state === 'ripe' ? '🧺' : st.state === 'growing' ? null : '💧';
+    if (mark) _mark(ctx, mark, x + P, y, P, st.state === 'ripe' ? '#ffd54a' : '#8fd3ff', lw);
+  }
+  /** Pastille d'action attendue, dans le coin haut droit (x, y) d'une emprise de côté `side`. */
+  function _mark(ctx, mark, x, y, side, color, lw) {
+    if (side * cam.s < 28) return;
+    const r = Math.min(side * 0.16, 15 / cam.s), cx = x - r * 1.25, cy = y + r * 1.25;
+    ctx.fillStyle = 'rgba(14,22,16,0.88)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 2 * lw; ctx.stroke();
+    ctx.font = `${r * 1.15}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff';
+    ctx.fillText(mark, cx, cy + r * 0.08);
   }
 
   // ── Écran dédié d'un bâtiment (#136, 18/12) ─────────────────────────────────
@@ -678,14 +1256,14 @@ const DigVillage = (() => {
   // La carte n'est pas détruite : elle est cachée, sa caméra et son zoom sont retrouvés tels quels au retour.
   function _stopTick() { if (_tick) { clearInterval(_tick); _tick = 0; } _tickers = []; }
   function _openScreen(id) {
-    _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null; _crReset(); _crLoaded = false;
+    _screen = id; _sel = null; _msg = null; _confirm = null; _pending = null; _crReset(); _crLoaded = false; _forgeTab = _data && _data.forgeTrial && !(_smeltReady() && !_trialReady()) ? 'trial' : _smeltReady() ? 'smelt' : 'pick'; _smQty = 1;
     render();
     try { const b = _data && (_data.buildings || []).find(x => x.id === id); if (b && typeof DigDiscover !== 'undefined') DigDiscover.visit(`vil:b:${b.type}`); } catch (_) {}
     try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
   }
   function _closeScreen(redraw = true) {
-    _incBox = null; try { if (typeof DigCreatures !== 'undefined' && DigCreatures.stopIncubator) DigCreatures.stopIncubator(); } catch (_) {}
-    _screen = null; _confirm = null; _pending = null; _msg = null; _stopTick(); _crReset();
+    _alQty = {}; _incBox = null; try { if (typeof DigCreatures !== 'undefined' && DigCreatures.stopIncubator) DigCreatures.stopIncubator(); } catch (_) {}
+    _screen = null; _confirm = null; _pending = null; _msg = null; _stopTick(); _crReset(); _incAdopt();
     const s = _root && _root.querySelector('.vil-bscreen');
     if (s) s.remove();
     if (_stage) _stage.hidden = false;
@@ -700,28 +1278,21 @@ const DigVillage = (() => {
   }
   function _effText(kind, eff) {
     if (!eff) return '';
-    if (kind === 'house' && Number.isFinite(eff.maxRing)) return _ringText(eff.maxRing);
+    if (kind === 'house' && Number.isFinite(eff.maxRing)) return tr('eff_ring');
+    if (kind === 'sanctuary' && Number.isFinite(eff.tier)) return tr('li_tier_eff', { r: _rarPl(eff.tier) });
+    if (kind === 'crafting' && Number.isFinite(eff.tier)) {   // #182 : la clé ouverte par ce niveau
+      const k = _data.chestKeys && _data.chestKeys.items.find(i => i.tier === eff.tier);
+      return k ? tr('ky_tier_eff', { k: loc(k.names) }) : '';
+    }
     if (kind === 'forge' && Number.isFinite(eff.tier)) return tr('f_tier_eff', { r: _rarPl(eff.tier) });
     return '';
   }
-  const _ringText = n => (n === 1 ? tr('eff_ring_1') : n === 2 ? tr('eff_ring_2') : tr('eff_ring_n', { n }));
   // Forge #180 : palier n (1 commun … 5 légendaire) → libellés de rareté
   const RAR = ['commun', 'peu_commun', 'rare', 'epique', 'legendaire'];
   const _rarKey = t => RAR[Math.max(1, Math.min(5, Number(t) || 1)) - 1];
   const _rarPl = t => tr(`rar_${_rarKey(t)}`);
   const _rar1 = t => tr(`r1_${_rarKey(t)}`);
   let _forgeFilter = 'all';            // filtre de rareté de l'écran Forge (#180) : 'all' | 1…5
-  /** Tuile d'information (composant commun) : icône, libellé, valeur, note facultative. */
-  function _stat(icon, label, value, note) {
-    const d = el('div', 'vil-stat');
-    d.appendChild(el('span', 'vil-stat-ico', icon));
-    const t = el('div', 'vil-stat-txt');
-    t.appendChild(el('span', 'vil-stat-lbl', label));
-    t.appendChild(el('b', 'vil-stat-val', value));
-    if (note) t.appendChild(el('span', 'vil-stat-note', note));
-    d.appendChild(t);
-    return d;
-  }
   /** Section titrée (composant commun) : renvoie le conteneur de contenu. */
   function _section(parent, title, cls = '') {
     const sec = el('section', `vil-sec ${cls}`.trim());
@@ -729,20 +1300,8 @@ const DigVillage = (() => {
     parent.appendChild(sec);
     return sec;
   }
-  /** Contenu métier de la maison : parcelles, couronne permise, parcelles achetables, ce que débloque la suite. */
-  _screens.house = (box, b) => {
-    const h = _data.house;
-    if (!h) return;
-    const sec = _section(box, tr('scr_sec_info'));
-    const grid = el('div', 'vil-stats');
-    grid.appendChild(_stat('🧱', tr('h_parcels'), num((_data.parcels || []).length)));
-    grid.appendChild(_stat('🧭', tr('h_ring'), h.maxRing == null ? tr('h_ring_free') : tr('h_ring_v', { n: h.maxRing }), h.maxRing == null ? null : _ringText(h.maxRing)));
-    grid.appendChild(_stat('🟩', tr('h_open'), num((_data.buyable || []).length)));
-    sec.appendChild(grid);
-    const locked = _data.lockedParcels || [];
-    if (h.maxRing != null && locked.length) sec.appendChild(el('p', 'vil-muted', h.needLevel ? tr('h_locked', { n: h.needLevel }) : tr('h_locked_none')));
-    _diglingsSection(box);
-  };
+  /** Maison (#193) : « Mes Diglings » juste sous le visuel ; terrain et parcelles se lisent sur la carte. */
+  _screens.house = (box) => { _diglingsSection(box); };
   // ── « Mes Diglings » depuis la maison (#136, GO du propriétaire du 25/12) ─────────────────────────
   // Entrée compacte (nombre, portraits, états) → liste personnelle → fiche + expédition, sans quitter le village.
   // Tout le contenu vient de DigCreatures (mêmes données, cartes et actions que l'inventaire) : rien n'est dupliqué ici.
@@ -783,6 +1342,15 @@ const DigVillage = (() => {
     render();
     try { const s = _root && _root.querySelector('.vil-bscreen'); if (s) { s.scrollTop = 0; const b = s.querySelector('.vil-scr-back'); if (b) b.focus(); } } catch (_) {}
   }
+  /** #192 — fiche d'un Digling depuis un autre écran du village (éclosion) ; false si aucune maison construite. */
+  function openDigling(uuid) {
+    const h = _opened && _data && (_data.buildings || []).find(b => b.kind === 'house');
+    if (!h || !_C()) return false;
+    if (_screen != null) _closeScreen(false);
+    _openScreen(h.id);
+    _crOpen(uuid);
+    return true;
+  }
   /** Retour : fiche → liste → maison (jamais vers la Collection ni l'Inventaire). */
   function _crBack() {
     if (_crSub && _crSub !== 'list') { _crOpen('list'); return; }
@@ -802,16 +1370,35 @@ const DigVillage = (() => {
   }
   /**
    * Forge (#136, GO du 19/12) : onglet « Pioche » = une carte par branche (matériau) avec niveau, bonus actuel,
-   * prochain niveau (bonus, durée, recette) et travaux. Onglet « Fonte » annoncé, sans fausse fonctionnalité.
+   * prochain niveau (bonus, durée, recette) et travaux. Onglet « Fonte » (#181) : actif si la fonte est ouverte au compte,
+   * sinon annoncé « bientôt ».
    */
+  let _forgeTab = 'pick';              // onglet affiché : 'trial' (#180, recette) | 'pick' | 'smelt'
   _screens.forge = (box) => {
     const f = _data.forge;
     if (!f) { box.appendChild(el('p', 'vil-muted', tr('scr_no_effect'))); return; }
     const tabs = el('div', 'vil-tabs');
-    const t1 = el('span', 'vil-tab is-on', tr('f_tab_pick')); t1.setAttribute('aria-current', 'true');
-    tabs.appendChild(t1);
-    tabs.appendChild(el('span', 'vil-tab is-off', tr('f_tab_smelt')));
+    if (_data.smelting || _data.forgeTrial) {
+      if (_forgeTab === 'trial' && !_data.forgeTrial) _forgeTab = 'pick';   // recette fermée entre-temps
+      const list = [['pick', tr(_data.forgeTrial ? 'ft_real' : 'f_tab_pick')]];
+      if (_data.forgeTrial) list.unshift(['trial', tr('ft_tab')]);
+      if (_data.smelting) list.push(['smelt', tr('sm_tab')]);
+      for (const [id, label] of list) {
+        const on = _forgeTab === id;
+        const t = btn(label, `vil-tab${on ? ' is-on' : ''}`, () => { if (_busy || _forgeTab === id) return; _forgeTab = id; _msg = null; _confirm = null; _pending = null; render(); });
+        if (on) t.setAttribute('aria-current', 'true');
+        if (id === 'smelt') t.dataset.discNode = 'vil:smelt';   // #164 : point « nouveau »
+        tabs.appendChild(t);
+      }
+    } else {
+      const t1 = el('span', 'vil-tab is-on', tr('f_tab_pick')); t1.setAttribute('aria-current', 'true');
+      tabs.appendChild(t1);
+      tabs.appendChild(el('span', 'vil-tab is-off', tr('f_tab_smelt')));
+    }
     box.appendChild(tabs);
+    if (_data.smelting && typeof DigDiscover !== 'undefined') { if (_onSmelt()) DigDiscover.visit('vil:smelt'); setTimeout(() => DigDiscover.render(), 0); }
+    if (_onSmelt()) { _smeltScreen(box, _data.smelting); return; }
+    if (_onTrial()) { _trialScreen(box, _data.forgeTrial); return; }
     box.appendChild(el('p', 'vil-p', tr('f_intro')));
     box.appendChild(el('p', 'vil-muted', tr('f_rules')));
     if (!f.open) box.appendChild(el('p', 'vil-soon-note', tr('f_soon')));
@@ -859,6 +1446,13 @@ const DigVillage = (() => {
         rb.classList.add('vil-recipe-compact');
         card.appendChild(rb);
         if (busy) card.appendChild(el('p', 'vil-muted', tr('f_busy')));
+        // Barème v3 : pierres d'affinité manquantes → chemin direct vers le Sanctuaire (ou sa construction)
+        const li = _data.lithomancy, st = li && li.items.find(i => i.material === tk.material), need = st && nx.recipe.materials[st.id];
+        if (need && !li.test && st.owned < need) {
+          card.appendChild(el('p', 'vil-muted', tr('ft_need')));
+          const s = btn(tr('ft_sanct'), 'vil-btn vil-btn-wide vil-to-sanct', () => { _liItem = st.id; goTo('sanctuaire'); });
+          s.disabled = _busy || !!_confirm; card.appendChild(s);
+        }
         if (!_confirm) {
           const go = btn(tr('f_go', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide', () => {
             _msg = null;
@@ -893,6 +1487,321 @@ const DigVillage = (() => {
       box.appendChild(sec);
     }
   };
+  // ── Forge v3 de recette (#180) : pierres d'affinité de TEST, niveaux de TEST ; rien de réel, tout vient du serveur ──
+  const _onTrial = () => _forgeTab === 'trial' && !!_data.forgeTrial;
+  const _trialReady = () => { const f = _data && _data.forgeTrial; return !!f && f.tracks.some(t => t.work && t.work.endsAt <= _srvNow()); };
+  let _ftTrack = 'pierre', _ftFx = null;   // branche choisie ; branche dont le niveau vient d'être récupéré (animation, une fois)
+  function _trialScreen(box, f) {
+    const fx = _ftFx; _ftFx = null;
+    const job = f.tracks.find(t => t.work), open = f.tracks.filter(t => !t.locked), lock = _busy || !!_confirm;
+    const tk = open.find(t => t.id === _ftTrack) || open[0], mat = _matName(tk.material);
+    const send = (path, body, x = {}) => { _msg = null; _pending = { path: `/api/village/forge-trial/${path}`, body: { ...body, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true, ok: () => '', ...x }; };
+    box.appendChild(el('p', 'vil-soon-note', tr('ft_note')));
+    const grid = el('div', 'vil-stones'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', tr('ft_pick'));
+    for (const t of open) {
+      const on = t.id === tk.id;
+      const b = btn('', `vil-key vil-stone${on ? ' is-on' : ''}${fx === t.id ? ' is-new' : ''}`, () => { _ftTrack = t.id; _msg = null; render(); }, `${_matName(t.material)} — ${tr('ft_lv', { n: t.level, m: t.maxLevel })}`);
+      b.setAttribute('aria-pressed', String(on)); b.disabled = lock;
+      b.append(_matIco(t.stone), el('b', 'vil-key-n', `${t.level}/${t.maxLevel}`));
+      grid.appendChild(b);
+    }
+    box.appendChild(grid);
+    const ready = tk.work && tk.work.endsAt <= _srvNow();
+    const card = el('div', `vil-branch vil-trial${tk.work ? ' is-working' : ''}`), info = el('div', 'vil-smelt-info');
+    info.append(el('b', null, `${mat} · ${tr('ft_lv', { n: tk.level, m: tk.maxLevel })}`), el('span', 'vil-muted', tr('ft_stones', { n: num(f.stock[tk.stone]) })));
+    card.append(info, el('p', tk.damage ? 'vil-branch-now' : 'vil-muted', tk.damage ? tr('ft_prev', { d: num(tk.damage), mat }) : tr('ft_none')));
+    if (ready) {
+      const p = el('p', 'vil-smelt-gives vil-smelt-ready', tr('ft_ready', { n: tk.work.target })); p.setAttribute('role', 'status'); card.appendChild(p);
+      const go = btn(tr('ft_collect', { n: tk.work.target }), 'vil-btn vil-btn-primary vil-btn-wide vil-trial-act', () => { send('collect', { track: tk.id }, { done: () => { _ftFx = tk.id; } }); _send(); });
+      go.disabled = lock; card.appendChild(go);
+    } else if (tk.work) card.appendChild(_countdown(tk.work, t => tr('ft_works', { n: tk.work.target, t })));
+    else if (tk.next) {
+      const nx = tk.next, cost = { coins: 0, gems: 0, fragments: 0, materials: nx.recipe.materials }, { box: rb, ok } = _recipeBox(cost, f.stock), t = _dur(nx.ms / 1000);
+      rb.classList.add('vil-recipe-compact');
+      card.append(el('p', 'vil-branch-next', `${tr('ft_next', { n: nx.level, d: num(nx.damage) })} · ⏱\u00a0${t.replace(/ /g, '\u00a0')}`), rb);
+      const go = btn(tr('ft_go', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide vil-trial-act', () => {
+        send('start', { track: tk.id, level: nx.level });
+        _confirm = { text: tr('ft_confirm', { n: nx.level, mat, cost: _costText(cost), t }), run: () => _send() };
+        render();
+      });
+      go.disabled = !ok || !!job || lock; card.appendChild(go);
+      if (job) card.appendChild(el('p', 'vil-muted', tr('ft_busy', { mat: _matName(job.material) })));
+      else if ((f.stock[tk.stone] || 0) < nx.recipe.materials[tk.stone]) {
+        card.appendChild(el('p', 'vil-muted', tr('ft_need')));
+        const s = btn(tr('ft_sanct'), 'vil-btn vil-btn-wide', () => { _liItem = tk.stone; goTo('sanctuaire'); }); s.disabled = lock; card.appendChild(s);
+      }
+      card.appendChild(el('p', 'vil-muted', tr('ft_plan', { cost: _costText({ coins: nx.recipe.coins, fragments: nx.recipe.fragments }), t: _dur(nx.realSec) })));
+    } else card.appendChild(el('p', 'vil-muted', tr('f_max')));
+    box.appendChild(card);
+    if (f.refill) {
+      const b = btn(tr('ft_refill'), 'vil-btn vil-btn-wide vil-trial-refill', () => { send('refill', {}, { ok: () => tr('ft_okrefill') }); _send(); });
+      b.disabled = lock; box.appendChild(b);
+    }
+    // Bâtiment de TEST : ses paliers ouvrent les raretés ; le vrai bâtiment ne change pas
+    const bl = f.building, sec = _section(box, tr('ft_bld', { n: bl.level, m: bl.maxLevel }), 'vil-trial-bld vil-up-sec');
+    if (bl.work) sec.appendChild(_countdown(bl.work, t => tr('scr_works', { n: bl.work.target, t })));
+    else if (bl.next) {
+      const nx = bl.next, t = _dur(nx.ms / 1000), gain = _upGain(nx.tier);
+      sec.append(el('p', 'vil-branch-next', `${tr('scr_next', { n: nx.level })} — ${gain} · ⏱\u00a0${t.replace(/ /g, '\u00a0')}`), _upCost(nx.recipe, true).box);
+      const go = btn(tr('ft_up', { n: nx.level }), 'vil-btn vil-btn-wide vil-up-go', () => {
+        send('upgrade', {}, { at: 'up' });
+        _confirm = { modal: true, test: true, title: tr('up_ttl', { n: nx.level }), gain, recipe: nx.recipe, times: [tr('up_t_test', { t }), tr('up_t_real', { t: _dur(nx.realSec) })], run: () => _send() };
+        render();
+      });
+      go.disabled = lock; sec.appendChild(go);
+    } else sec.appendChild(el('p', 'vil-muted', tr('scr_max')));
+    const locked = f.tracks.filter(t => t.locked);
+    if (locked.length) {
+      const d = el('details', 'vil-alch-help'), list = el('div', 'vil-locked-list');
+      d.appendChild(el('summary', null, tr('li_more', { n: num(locked.length) })));
+      for (const lv of [...new Set(locked.map(t => t.locked.needLevel))].sort((a, b) => (a || 99) - (b || 99))) {
+        const row = el('div', 'vil-locked-row'), mats = el('span', 'vil-locked-mats');
+        row.appendChild(el('b', 'vil-locked-h', lv ? tr('f_locked', { n: lv }) : tr('f_locked_none')));
+        for (const t of locked.filter(x => x.locked.needLevel === lv)) { const m = el('span', 'vil-locked-mat'); m.append(_matIco(t.material), el('span', null, _matName(t.material))); mats.appendChild(m); }
+        row.appendChild(mats); list.appendChild(row);
+      }
+      d.appendChild(list); box.appendChild(d);
+    }
+    const h = el('details', 'vil-alch-help');
+    h.append(el('summary', null, `ⓘ ${tr('al_help')}`), el('p', 'vil-muted', tr('ft_help')), el('p', 'vil-muted', tr('ft_speed', { s: num(f.speed) })));
+    box.appendChild(h);
+  }
+  // ── Fonte (#181) : un lot à la fois, lancé puis récupéré à la main ; débits, durée et échéance viennent du serveur ──
+  const _onSmelt = () => _forgeTab === 'smelt' && !!_data.smelting;
+  const _smeltReady = () => { const j = _data && _data.smelting && _data.smelting.job; return !!j && j.endsAt <= _srvNow(); };
+  let _smQty = 1, _smFx = null;        // quantité choisie ; 'light' | 'gain' : animation jouée une fois après la réponse
+  function _smeltScreen(box, sm) {
+    const job = sm.job, ready = _smeltReady(), fx = _smFx; _smFx = null;
+    const it = (job && sm.recipes.find(r => r.id === job.recipe)) || sm.recipes[0], name = loc(it.names);
+    const scene = el('div', `vil-smelt${job ? (ready ? ' is-ready' : ' is-melting') : ''}${fx === 'light' ? ' fx-light' : ''}`);
+    const pic = el('img', 'vil-smelt-pic'); pic.alt = ''; pic.decoding = 'async'; pic.src = A.buildingUrl(job && !ready ? 'furnace-on' : 'furnace-off', 768);
+    scene.appendChild(pic);
+    if (ready || fx === 'gain') {
+      const out = el('div', `vil-smelt-out${fx === 'gain' ? ' fx-gain' : ''}`);
+      const im = el('img'); im.src = it.image; im.alt = ''; im.decoding = 'async';
+      out.append(im, el('b', null, `${fx === 'gain' ? '+' : '×'}${num(ready ? job.qty : _smGain)}`));
+      scene.appendChild(out);
+    }
+    box.appendChild(scene);
+    const info = el('div', 'vil-smelt-info');
+    const label = el('b', ready ? 'vil-smelt-ready' : null, ready ? tr('sm_ready') : name); if (ready) label.setAttribute('role', 'status');
+    info.append(label, el('span', 'vil-muted', tr('sm_stock', { n: num(sm.stock[it.id]) })));
+    box.appendChild(info);
+    if (ready) {
+      const go = btn(tr('sm_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-smelt-act', () => {
+        _msg = null;
+        _pending = { path: '/api/village/smelt/collect', body: { smeltId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+          ok: () => '', done: d => { _smGain = d.result.qty; _smFx = 'gain'; } };
+        _send();
+      });
+      go.disabled = _busy;
+      box.appendChild(go);
+    } else if (job) {
+      box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('sm_works', { t })}`));
+    } else if (it.enabled) _smeltForm(box, sm, it, name);
+    if (!it.enabled) box.appendChild(el('p', 'vil-muted', tr('sm_paused')));
+    const h = el('details', 'vil-alch-help');
+    h.appendChild(el('summary', null, `ⓘ ${tr('al_help')}`));
+    h.appendChild(el('p', 'vil-muted', tr('sm_help_txt')));
+    if (sm.test) h.appendChild(el('p', 'vil-muted', `${tr('sm_test')}${sm.speed > 1 ? ` · ${tr('sm_real', { s: num(sm.speed), t: _dur(it.minutes * 60) })}` : ''}`));
+    box.appendChild(h);
+  }
+  let _smGain = 0;
+  /** Choix de la quantité : ingrédients et durée du lot, lancement confirmé. */
+  function _smeltForm(box, sm, it, name) {
+    const can = Math.min(sm.maxQty, ...Object.entries(it.materials).map(([m, q]) => Math.floor((sm.stock[m] || 0) / q)));
+    const n = _smQty = Math.max(1, Math.min(sm.maxQty, _smQty));
+    const cost = _timesRecipe({ coins: 0, gems: 0, fragments: 0, materials: it.materials }, n), time = _dur(it.unitMs * n / 1000);
+    const { box: rb, ok } = _recipeBox(cost, sm.stock);
+    rb.classList.add('vil-recipe-compact');
+    box.appendChild(rb);
+    box.appendChild(el('p', 'vil-smelt-gives', `→ ${tr('sm_gives', { n: num(n), item: name })} · ⏱ ${time}`));
+    const row = el('div', 'vil-row vil-alch-row'), lock = _busy || !!_confirm;
+    const step = (txt, to, aria, off) => { const b = btn(txt, 'vil-btn vil-alch-step', () => { _smQty = to; _msg = null; render(); }, aria); b.disabled = off || lock; return b; };
+    const go = btn(tr('sm_go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go vil-smelt-act', () => {
+      _msg = null;
+      _pending = { path: '/api/village/smelt/start', body: { recipe: it.id, qty: n, version: sm.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+        ok: () => '', done: () => { _smQty = 1; _smFx = 'light'; } };
+      _confirm = { text: tr('sm_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() };
+      render();
+    });
+    go.disabled = !ok || lock;
+    row.append(step('−', n - 1, tr('sm_minus'), n <= 1), step('+', n + 1, tr('sm_plus'), n >= sm.maxQty), step(tr('sm_max'), Math.max(1, can), null, can <= 1 || n === can), go);
+    row.children[2].classList.add('vil-smelt-max');
+    box.appendChild(row);
+  }
+  // ── Atelier d'artisanat (#182) : une clé par coffre de la mine, un lot à la fois, tout vient du serveur ──
+  const _keysReady = () => { const j = _data && _data.chestKeys && _data.chestKeys.job; return !!j && j.endsAt <= _srvNow(); };
+  const _keyLock = k => (k.needLevel ? tr('ky_need', { n: k.needLevel }) : tr('soon'));
+  let _kyItem = null, _kyQty = 1, _kyNew = null;   // clé choisie, quantité ; clé qui vient d'être récupérée (animation, une fois)
+  _screens.crafting = (box) => {
+    const ck = _data.chestKeys;
+    if (!ck) { box.appendChild(el('p', 'vil-soon-note', tr('ky_off'))); return; }
+    const job = ck.job, ready = _keysReady(), fresh = _kyNew; _kyNew = null;
+    if (job) _kyItem = job.item;
+    const it = ck.items.find(i => i.id === _kyItem) || ck.items[0], name = loc(it.names), lock = _busy || !!_confirm;
+    const row = el('div', 'vil-keys'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', tr('ky_pick'));
+    for (const k of ck.items) {
+      const on = k.id === it.id;
+      const b = btn('', `vil-key rarity-${k.rarity}${on ? ' is-on' : ''}${fresh === k.id ? ' is-new' : ''}`, () => { _kyItem = k.id; _kyQty = 1; _msg = null; render(); }, `${loc(k.names)} — ${k.locked ? `${_keyLock(k)}, ` : ''}${tr('ky_owned', { n: num(k.owned) })}`);
+      if (k.locked) b.classList.add('is-locked');
+      b.setAttribute('aria-pressed', String(on)); b.disabled = lock || !!job;
+      const im = el('img'); im.src = k.image; im.alt = ''; im.decoding = 'async';
+      b.append(im, el('b', 'vil-key-n', k.locked && !k.owned ? '🔒' : num(k.owned)));
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    const info = el('div', 'vil-smelt-info');
+    let chest = it.blockId; try { chest = Blocks.displayName(Blocks.byId(it.blockId)); } catch (_) {}
+    info.append(el('b', null, name), el('span', 'vil-muted', tr('ky_opens', { chest })));
+    box.appendChild(info);
+    if (ready) {
+      const p = el('p', 'vil-smelt-gives vil-smelt-ready', tr('ky_ready')); p.setAttribute('role', 'status'); box.appendChild(p);
+      const go = btn(tr('ky_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-key-act', () => {
+        _msg = null;
+        _pending = { path: '/api/village/keys/collect', body: { craftId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+          ok: () => '', done: d => { _kyNew = d.result.item; if (typeof DigKeys !== 'undefined') DigKeys.load(); } };
+        _send();
+      });
+      go.disabled = _busy;
+      box.appendChild(go);
+    } else if (job) box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('ky_works', { t })}`));
+    else if (!it.enabled) box.appendChild(el('p', 'vil-muted', tr('ky_paused')));
+    else if (it.locked) {   // recette visible, sans bouton : l'amélioration de l'atelier est juste en dessous
+      box.appendChild(el('p', 'vil-key-lock', _keyLock(it)));
+      const { box: rb } = _recipeBox({ coins: 0, gems: 0, fragments: 0, materials: it.materials }, ck.stock);
+      rb.classList.add('vil-recipe-compact'); box.appendChild(rb);
+    } else _keyForm(box, ck, it, name, lock);
+    const h = el('details', 'vil-alch-help');
+    h.appendChild(el('summary', null, `ⓘ ${tr('al_help')}`));
+    h.appendChild(el('p', 'vil-muted', tr('ky_help_txt', { m: num(ck.maxOwned) })));
+    if (ck.test) h.appendChild(el('p', 'vil-muted', `${tr('ky_test')}${ck.speed > 1 ? ` · ${tr('sm_real', { s: num(ck.speed), t: _dur(it.minutes * 60) })}` : ''}`));
+    box.appendChild(h);
+  };
+  function _keyForm(box, ck, it, name, lock) {
+    const max = Math.max(1, Math.min(ck.maxQty, ck.maxOwned - it.owned)), n = _kyQty = Math.max(1, Math.min(max, _kyQty));
+    const cost = _timesRecipe({ coins: 0, gems: 0, fragments: 0, materials: it.materials }, n), time = _dur(it.unitMs * n / 1000);
+    const { box: rb, ok } = _recipeBox(cost, ck.stock);
+    rb.classList.add('vil-recipe-compact');
+    box.appendChild(rb);
+    const full = it.owned >= ck.maxOwned;
+    box.appendChild(el('p', full ? 'vil-muted' : 'vil-smelt-gives', full ? tr('e_key_full') : `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`));
+    const row = el('div', 'vil-row vil-alch-row');
+    const step = (txt, to, aria, off) => { const b = btn(txt, 'vil-btn vil-alch-step', () => { _kyQty = to; _msg = null; render(); }, aria); b.disabled = off || lock; return b; };
+    const go = btn(tr('ky_go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go vil-key-act', () => {
+      _msg = null;
+      _pending = { path: '/api/village/keys/start', body: { item: it.id, qty: n, version: ck.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+        ok: () => '', done: () => { _kyQty = 1; } };
+      _confirm = { text: tr('ky_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() };
+      render();
+    });
+    go.disabled = !ok || full || lock;
+    row.append(step('−', n - 1, tr('sm_minus'), n <= 1), step('+', n + 1, tr('sm_plus'), n >= max), go);
+    box.appendChild(row);
+    // Lingots manquants : chemin direct vers le fourneau de la Forge (ou sa construction)
+    const need = Object.keys(cost.materials).some(m => ck.refined[m] && (ck.stock[m] || 0) < cost.materials[m]);
+    if (need && !full && _data.smelting) {
+      const f = btn(tr('ky_smelt'), 'vil-btn vil-btn-wide vil-to-smelt', () => { goTo(_data.forge ? _data.forge.type : 'forge'); if (_data.buildings.some(b => b.kind === 'forge')) { _forgeTab = 'smelt'; render(); } });
+      f.disabled = lock; box.appendChild(f);
+    }
+  }
+  // ── Sanctuaire de lithomancie (#183) : une pierre d'affinité par matériau, une incantation à la fois, tout vient du serveur ──
+  const _lithoReady = () => { const j = _data && _data.lithomancy && _data.lithomancy.job; return !!j && j.endsAt <= _srvNow(); };
+  let _liItem = null, _liQty = 1, _liFx = null, _liTimer = 0;   // pierre choisie, quantité ; { cast } ou { item, qty } : animation jouée une fois
+  /** Carte : la pastille « prêt » apparaît à l'échéance même sans nouvelle requête. */
+  function _lithoWatch() {
+    clearTimeout(_liTimer);
+    const j = _data && _data.lithomancy && _data.lithomancy.job, ft = _data && _data.forgeTrial && _data.forgeTrial.tracks.find(t => t.work);
+    const left = Math.min(...[j, ft && ft.work].map(w => (w ? w.endsAt - _srvNow() : 0)).filter(n => n > 0));
+    if (left > 0 && left < 864e5) _liTimer = setTimeout(() => { if (_opened && _screen == null) _draw(); }, left + 300);
+  }
+  _screens.sanctuary = (box, b) => {
+    const li = _data.lithomancy;
+    if (!li) { box.appendChild(el('p', 'vil-soon-note', tr('li_off'))); return; }
+    const job = li.job, ready = _lithoReady(), fx = _liFx; _liFx = null;
+    if (job) _liItem = job.item;
+    const openItems = li.items.filter(i => !i.locked), it = (job && li.items.find(i => i.id === job.item)) || openItems.find(i => i.id === _liItem) || openItems[0], lock = _busy || !!_confirm;
+    if (!it) return;
+    const name = loc(it.names), gain = fx && fx.item ? li.items.find(i => i.id === fx.item) : null;
+    const scene = el('div', `vil-smelt vil-lith${job ? (ready ? ' is-ready' : ' is-casting') : ''}${fx && fx.cast ? ' fx-cast' : ''}`);
+    const pic = el('img', 'vil-smelt-pic'); pic.alt = ''; pic.decoding = 'async'; pic.src = A.buildingUrl(job && !ready ? 'ritual-on' : 'ritual-off', 768);
+    scene.append(pic, el('span', 'vil-hero-lv', tr('scr_lvl_badge', { n: b.level })));
+    if (ready || gain) {
+      const out = el('div', `vil-smelt-out${gain ? ' fx-gain' : ''}`), o = gain || it, ic = _matIco(o.id);
+      ic.classList.add('vil-lith-ico');
+      out.append(ic, el('b', null, `${gain ? '+' : '×'}${num(gain ? fx.qty : job.qty)}`));
+      scene.appendChild(out);
+    }
+    box.appendChild(scene);
+    const tile = (k, off) => {
+      const on = k.id === it.id;
+      const t = btn('', `vil-key vil-stone${on ? ' is-on' : ''}`, () => { _liItem = k.id; _liQty = 1; _msg = null; render(); }, `${loc(k.names)} — ${tr('li_stock', { n: num(k.owned) })}`);
+      t.setAttribute('aria-pressed', String(on)); t.disabled = off;
+      t.append(_matIco(k.id), el('b', 'vil-key-n', num(k.owned)));
+      return t;
+    };
+    const grid = el('div', 'vil-stones'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', tr('li_pick'));
+    for (const k of openItems) grid.appendChild(tile(k, lock || !!job));
+    box.appendChild(grid);
+    const info = el('div', 'vil-smelt-info');
+    info.append(el('b', null, name), el('span', 'vil-muted', tr('li_stock', { n: num(it.owned) })));
+    box.appendChild(info);
+    if (ready) {
+      const p = el('p', 'vil-smelt-gives vil-smelt-ready', tr('li_ready')); p.setAttribute('role', 'status'); box.appendChild(p);
+      const go = btn(tr('li_collect', { n: num(job.qty) }), 'vil-btn vil-btn-primary vil-btn-wide vil-lith-act', () => {
+        _msg = null;
+        _pending = { path: '/api/village/incant/collect', body: { incantId: job.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+          ok: () => '', done: d => { _liFx = { item: d.result.item, qty: d.result.qty }; } };
+        _send();
+      });
+      go.disabled = _busy;
+      box.appendChild(go);
+    } else if (job) box.appendChild(_countdown(job, t => `×${num(job.qty)} · ${tr('li_works', { t })}`));
+    else if (!it.enabled) box.appendChild(el('p', 'vil-muted', tr('li_paused')));
+    else _lithoForm(box, li, it, name, lock);
+    const locked = li.items.filter(i => i.locked);
+    if (locked.length) {
+      const d = el('details', 'vil-alch-help');
+      d.appendChild(el('summary', null, tr('li_more', { n: num(locked.length) })));
+      const list = el('div', 'vil-locked-list');
+      for (const lv of [...new Set(locked.map(i => i.needLevel))].sort((x, y) => (x || 99) - (y || 99))) {
+        const row = el('div', 'vil-locked-row'), mats = el('span', 'vil-locked-mats');
+        row.appendChild(el('b', 'vil-locked-h', lv ? tr('li_need', { n: lv }) : tr('soon')));
+        for (const k of locked.filter(i => i.needLevel === lv)) {
+          const m = el('span', 'vil-locked-mat');
+          m.append(_matIco(k.id), el('span', null, _matName(k.material)));
+          mats.appendChild(m);
+        }
+        row.appendChild(mats); list.appendChild(row);
+      }
+      d.appendChild(list); box.appendChild(d);
+    }
+    const h = el('details', 'vil-alch-help');
+    h.appendChild(el('summary', null, `ⓘ ${tr('al_help')}`));
+    h.appendChild(el('p', 'vil-muted', tr('li_help_txt')));
+    if (li.test) h.appendChild(el('p', 'vil-muted', `${tr('li_test')}${li.speed > 1 && it.minutes ? ` · ${tr('sm_real', { s: num(li.speed), t: _dur(it.minutes * 60) })}` : ''}`));
+    box.appendChild(h);
+  };
+  function _lithoForm(box, li, it, name, lock) {
+    const n = _liQty = Math.max(1, Math.min(li.maxQty, _liQty));
+    const cost = _timesRecipe({ coins: 0, gems: 0, fragments: 0, materials: it.materials }, n), time = _dur(it.unitMs * n / 1000);
+    const { box: rb, ok } = _recipeBox(cost, li.stock);
+    rb.classList.add('vil-recipe-compact');
+    box.appendChild(rb);
+    box.appendChild(el('p', 'vil-smelt-gives', `→ ${num(n)} × ${name} · ⏱\u00a0${time.replace(/ /g, '\u00a0')}`));
+    const row = el('div', 'vil-row vil-alch-row');
+    const step = (txt, to, aria, off) => { const s = btn(txt, 'vil-btn vil-alch-step', () => { _liQty = to; _msg = null; render(); }, aria); s.disabled = off || lock; return s; };
+    const go = btn(tr('li_go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go vil-lith-act', () => {
+      _msg = null;
+      _pending = { path: '/api/village/incant/start', body: { item: it.id, qty: n, version: li.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, quiet: true, keepScreen: true,
+        ok: () => '', done: () => { _liQty = 1; _liFx = { cast: true }; } };
+      _confirm = { text: tr('li_confirm', { n: num(n), item: name, cost: _costText(cost), t: time }), run: () => _send() };
+      render();
+    });
+    go.disabled = !ok || lock;
+    row.append(step('−', n - 1, tr('sm_minus'), n <= 1), step('+', n + 1, tr('sm_plus'), n >= li.maxQty), go);
+    box.appendChild(row);
+  }
   /**
    * Incubateur (#157) : écran dédié fourni par DigCreatures (œuf, chaleur au charbon de l'inventaire, soins, éclosion).
    * Monté une fois par ouverture de l'écran ; les re-rendus du village réutilisent le même conteneur (minuterie unique).
@@ -905,6 +1814,58 @@ const DigVillage = (() => {
     box.appendChild(_incBox);
     DigCreatures.mountIncubator(_incBox, { buildingId: b.id });
   };
+  /**
+   * Atelier d'alchimie (#169) : une carte par catalyseur (effet exact, stock, coût de la quantité choisie), fabrication
+   * confirmée. Tout est vérifié et débité par le serveur ; `version` = recette affichée (refus sans débit si elle a changé).
+   */
+  let _alQty = {}, _alDone = null;      // quantités choisies ; catalyseur qui vient d'être fabriqué (animation, une fois)
+  _screens.alchemy = (box) => {
+    const al = _data.alchemy;
+    if (!al) { box.appendChild(el('p', 'vil-soon-note', tr('al_off'))); return; }
+    box.appendChild(el('p', 'vil-muted', tr('al_use')));
+    for (const it of al.items) {
+      const name = loc(it.names);
+      const card = el('div', 'vil-branch vil-alch');
+      const head = el('div', 'vil-branch-head');
+      const img = el('img', `vil-alch-img${_alDone === it.id ? ' is-new' : ''}`);
+      img.src = it.image; img.alt = ''; img.decoding = 'async';
+      img.addEventListener('error', () => img.replaceWith(el('span', 'vil-alch-img', it.icon)), { once: true });
+      head.appendChild(img);
+      const nm = el('div', 'vil-alch-name');
+      nm.appendChild(el('b', null, name));
+      nm.appendChild(el('span', 'vil-alch-min', `⏱ −${num(it.minutes)} min`));
+      nm.appendChild(el('span', 'vil-muted vil-alch-own', tr('al_owned', { n: num(it.owned) })));
+      head.appendChild(nm);
+      card.appendChild(head);
+      if (!it.enabled) { card.appendChild(el('p', 'vil-muted', tr('al_paused'))); box.appendChild(card); continue; }
+      const n = Math.max(1, Math.min(al.maxCraft, _alQty[it.id] || 1));
+      const cost = _timesRecipe(it.recipe, n);
+      const { box: rb, ok } = _recipeBox(cost);
+      rb.classList.add('vil-recipe-compact');
+      card.appendChild(rb);
+      const row = el('div', 'vil-row vil-alch-row');
+      const step = d => () => { _alQty[it.id] = n + d; _msg = null; render(); };
+      const less = btn('−', 'vil-btn vil-alch-step', step(-1), `${tr('al_minus')} — ${name}`); less.disabled = n <= 1 || _busy || !!_confirm;
+      const more = btn('+', 'vil-btn vil-alch-step', step(1), `${tr('al_plus')} — ${name}`); more.disabled = n >= al.maxCraft || _busy || !!_confirm;
+      const go = btn(tr('al_go', { n: num(n) }), 'vil-btn vil-btn-primary vil-alch-go', () => {
+        _msg = null;
+        _pending = { path: '/api/village/alchemy', body: { item: it.id, qty: n, version: al.version, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, quiet: true,
+          ok: () => tr('al_ok', { n: num(n), item: name }), done: () => { _alQty[it.id] = 1; _alDone = it.id; } };
+        _confirm = { text: tr('al_confirm', { n: num(n), item: name, m: num(it.minutes), cost: _costText(cost) }), run: () => _send() };
+        render();
+      });
+      go.disabled = !ok || _busy || !!_confirm;
+      row.append(less, more, go);
+      card.appendChild(row);
+      box.appendChild(card);
+    }
+    _alDone = null;
+    const help = el('details', 'vil-alch-help');
+    help.appendChild(el('summary', null, `ⓘ ${tr('al_help')}`));
+    help.appendChild(el('p', 'vil-muted', tr('al_help_txt')));
+    box.appendChild(help);
+  };
+  const _timesRecipe = (r, n) => ({ coins: r.coins * n, gems: r.gems * n, fragments: r.fragments * n, materials: Object.fromEntries(Object.entries(r.materials || {}).map(([k, q]) => [k, q * n])) });
   /** Compte à rebours de travaux (bâtiment ou forge) : relit la vue à la fin, le serveur conclut lui-même. */
   function _countdown(work, fmt) {
     const p = el('p', 'vil-works');
@@ -926,8 +1887,11 @@ const DigVillage = (() => {
       return true;
     };
     if (upd()) _tickers.push(upd);
-    if (!_tick && _tickers.length) _tick = setInterval(() => { _tickers = _tickers.filter(f => f()); if (!_tickers.length) _stopTick(); }, 1000);
+    _startTick();
     return p;
+  }
+  function _startTick() {
+    if (!_tick && _tickers.length) _tick = setInterval(() => { _tickers = _tickers.filter(f => f()); if (!_tickers.length) _stopTick(); }, 1000);
   }
   let _tickers = [];
   /** Visuel du bâtiment : image #149 (VillageAssets) sur un fond de terrain ; sinon l'icône du catalogue. */
@@ -945,6 +1909,11 @@ const DigVillage = (() => {
     } else art.appendChild(el('span', 'vil-hero-emoji', (c && c.icon) || '🏗️'));
     const badge = el('span', 'vil-hero-lv', tr('scr_lvl_badge', { n: b.level }));
     art.appendChild(badge);
+    // #180 : onglet Recette de la Forge — niveau de test et niveau réel nommés, jamais confondus
+    if (b.kind === 'forge' && _onTrial()) {
+      badge.textContent = tr('lv_test', { n: _data.forgeTrial.building.level });
+      art.appendChild(el('span', 'vil-hero-lv vil-hero-lv-real', tr('lv_real', { n: b.level })));
+    }
     return art;
   }
   function _renderScreen() {
@@ -954,6 +1923,8 @@ const DigVillage = (() => {
     const t = _root.querySelector('.vil-top'); if (t) t.replaceWith(_top());
     let scr = _root.querySelector('.vil-bscreen');
     const keepScroll = scr ? scr.scrollTop : 0;
+    // #180 : la section où le joueur vient d'agir garde sa place à l'écran, même si un ancien message disparaît au-dessus d'elle
+    const upTop = () => { const u = ((_confirm && _confirm.modal) || _msgAt === 'up') && scr.querySelector('.vil-up-sec'); return u ? u.getBoundingClientRect().top : null; }, top0 = scr ? upTop() : null;
     if (!scr) {
       scr = el('section', 'vil-bscreen'); scr.setAttribute('role', 'region'); _root.appendChild(scr);
       scr.addEventListener('keydown', e => { if (e.key === 'Escape' && !_confirm) { e.preventDefault(); if (_crSub) _crBack(); else _closeScreen(); } });
@@ -966,23 +1937,28 @@ const DigVillage = (() => {
     if (_crSub) _crReset();
     // ① Visuel + niveau actuel + description
     // Incubateur (#157) : sa chambre illustrée est l'écran principal → visuel réduit, règles dans son ⓘ (pas de description)
-    const hero = el('div', b.kind === 'incubator' ? 'vil-hero vil-hero-compact' : 'vil-hero');
-    hero.appendChild(_heroArt(b, c));
+    const hero = el('div', b.kind === 'incubator' || (b.kind === 'crafting' && _data.chestKeys) || (b.kind === 'well' && _cr()) || (b.kind === 'forge' && _onTrial()) ? 'vil-hero vil-hero-compact' : 'vil-hero');
+    const art = _heroArt(b, c);
+    if (b.kind === 'house' && b.maxLevel > 1) { const lv = art.querySelector('.vil-hero-lv'); if (lv) lv.remove(); }   // #193 : niveau écrit une seule fois, dessous
+    hero.appendChild(art);
     const cap = el('div', 'vil-hero-cap');
     // Niveau déjà sur le visuel : ici seulement la progression « n / max » quand le bâtiment a plusieurs niveaux
-    if (b.maxLevel > 1) cap.appendChild(el('span', 'vil-scr-level', tr('scr_level_max', { n: b.level, m: b.maxLevel })));
-    if (c && loc(c.descriptions) && b.kind !== 'incubator') cap.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
+    if (b.maxLevel > 1 && !(b.kind === 'forge' && _onTrial())) cap.appendChild(el('span', 'vil-scr-level', tr('scr_level_max', { n: b.level, m: b.maxLevel })));
+    if (b.kind === 'house') { if (b.next) cap.appendChild(el('p', 'vil-desc', tr('house_grow'))); }   // #193
+    else if (c && loc(c.descriptions) && b.kind !== 'incubator' && !(b.kind === 'forge' && _onTrial())) cap.appendChild(el('p', 'vil-desc', loc(c.descriptions)));
     hero.appendChild(cap);
-    scr.appendChild(hero);
-    const m = _msgEl(); if (m) scr.appendChild(m);
-    if (_confirm) scr.appendChild(_confirmBox());
+    if (!(b.kind === 'forge' && _onSmelt()) && !(b.kind === 'sanctuary' && _data.lithomancy)) scr.appendChild(hero);   // #181 : le fourneau est le visuel de l'onglet Fonte
+    const m = _confirm && _confirm.modal ? null : _msgEl(); if (m) scr.appendChild(m);
+    if (_confirm && !_confirm.modal) scr.appendChild(_confirmBox());
+    _modeBadge(scr, { sanctuary: 'lithomancy', alchemy: 'alchemy', crafting: 'chest_keys', well: 'crops', forge: _onSmelt() ? 'smelting' : null }[b.kind]);
     // ② Contenu métier du type (maison, forge… : chacun le sien)
     const body = el('div', 'vil-scr-body');
     const fn = _screens[b.kind];
     if (fn) { try { fn(body, b, c); } catch (_) {} } else body.appendChild(el('p', 'vil-muted', tr('scr_no_effect')));
     scr.appendChild(body);
     // ③ Amélioration (commune) : travaux, prochain niveau, ou emplacement « bientôt » sans bouton
-    _screenLevels(scr, b, c);
+    if (!(b.kind === 'forge' && (_onSmelt() || _onTrial()))) _screenLevels(scr, b, c);
+    if (m && _msgAt === 'up') { const up = scr.querySelector('.vil-up-sec'); if (up) up.appendChild(m); }   // rien ne s'insère au-dessus : l'écran ne bouge pas
     // ④ Actions secondaires
     const foot = el('div', 'vil-row vil-scr-foot');
     foot.appendChild(btn(tr('scr_move'), 'vil-btn', () => { _closeScreen(false); _startMove(b); }));
@@ -991,11 +1967,13 @@ const DigVillage = (() => {
     try { d = new Date(`${String(b.builtAt).replace(' ', 'T')}Z`).toLocaleDateString(_lang(), { day: 'numeric', month: 'long' }); } catch (_) {}
     scr.appendChild(el('p', 'vil-muted', tr('bld_built', { d })));
     scr.scrollTop = keepScroll;
+    const top1 = top0 == null ? null : upTop();
+    if (top1 != null) scr.scrollTop += top1 - top0;
   }
   /** Partie commune « niveau / travaux / amélioration » (tous les types qui ont des niveaux actifs). */
   function _screenLevels(scr, b, c) {
     if (b.work) {
-      const sec = _section(scr, tr('scr_sec_up'));
+      const sec = _section(scr, tr('scr_sec_up'), 'vil-up-sec');
       sec.appendChild(_countdown(b.work, t => tr('scr_works', { n: b.work.target, t })));
       sec.appendChild(el('p', 'vil-muted', tr('scr_offline')));
       return;
@@ -1013,20 +1991,21 @@ const DigVillage = (() => {
     }
     if (!b.next) { scr.appendChild(el('p', 'vil-muted', tr('scr_max'))); return; }
     const nx = b.next;
-    const card = _section(scr, tr('scr_sec_up'), 'vil-next');
+    const card = _section(scr, tr('scr_sec_up'), 'vil-next vil-up-sec');
     const eff = _effText(b.kind, nx.effects);
     card.appendChild(el('h4', 'vil-h4', `${tr('scr_next', { n: nx.level })}${eff ? ` — ${eff}` : ''}`));
     card.appendChild(el('p', 'vil-muted', tr('scr_duration', { t: nx.durationSec > 0 ? _dur(nx.durationSec) : tr('scr_instant') })));
-    const { box, ok } = _recipeBox(nx.recipe);
-    card.appendChild(box);
+    const { box, ok: enough } = _recipeBox(nx.recipe), ok = enough || !!nx.free;
+    card.appendChild(nx.free ? el('p', 'vil-muted', tr('li_free', { cost: _costText(nx.recipe) })) : box);   // #183 : bâtiment de recette, rien n'est débité
     if (nx.slotsFull) card.appendChild(el('p', 'vil-muted', tr('scr_slots')));
-    if (!_confirm) {
-      const go = btn(tr('scr_upgrade', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide', () => {
+    if (!_confirm || _confirm.modal) {
+      const go = btn(tr('scr_upgrade', { n: nx.level }), 'vil-btn vil-btn-primary vil-btn-wide vil-up-go', () => {
         _msg = null;
-        const instant = !(nx.durationSec > 0);
-        _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true,
+        const instant = !(nx.durationSec > 0), forge = b.kind === 'forge';   // #180 : fenêtre pour la Forge seulement
+        _pending = { path: '/api/village/upgrade', body: { buildingId: b.id, requestId: _reqId(), expectRev: _data.rev }, pay: true, keepScreen: true, at: forge ? 'up' : null,
           ok: () => tr(instant ? 'ok_upgrade_now' : 'ok_upgrade') };
-        _confirm = { text: tr('confirm_upgrade', { n: nx.level, cost: _costText(nx.recipe) }), run: () => _send() };
+        if (forge) _confirm = { modal: true, test: !!nx.free, title: tr('up_ttl', { n: nx.level }), gain: _upGain(nx.effects && nx.effects.tier), recipe: nx.recipe, times: [tr('scr_duration', { t: instant ? tr('scr_instant') : _dur(nx.durationSec) })], run: () => _send() };
+        else _confirm = { text: nx.free ? `${tr('scr_upgrade', { n: nx.level })} — ${tr('li_free', { cost: _costText(nx.recipe) })}` : tr('confirm_upgrade', { n: nx.level, cost: _costText(nx.recipe) }), run: () => _send() };
         render();
       });
       go.disabled = !ok || !!nx.slotsFull || _busy;
@@ -1042,7 +2021,7 @@ const DigVillage = (() => {
     if (c.kind === 'house') {
       const f = _data.parcels.find(p => p.ordinal === 0) || cfg.firstParcel;
       spot = { x: f.px * cfg.parcelSize + Math.floor((cfg.parcelSize - c.w) / 2), y: f.py * cfg.parcelSize + Math.floor((cfg.parcelSize - c.h) / 2) };
-    } else spot = G ? G.firstFreeSpot(cfg, _data, { w: c.w, h: c.h, kind: c.kind }) : null;
+    } else spot = G ? G.firstFreeSpot(cfg, _data, { w: c.w, h: c.h, kind: c.kind }, _cropRects()) : null;
     const center = _screenToTile(_cw / 2, _ch / 2);
     _ghost = { type: c.id, name: loc(c.names), kind: c.kind, w: c.w, h: c.h, icon: c.icon, color: c.color,
       x: spot ? spot.x : center.x - Math.floor(c.w / 2), y: spot ? spot.y : center.y - Math.floor(c.h / 2), none: !spot };
@@ -1088,20 +2067,23 @@ const DigVillage = (() => {
   /** Envoie l'action en attente (la même clé de requête est réutilisée si le réseau coupe : jamais deux débits). */
   async function _send() {
     if (!_pending || _busy) return;
-    _busy = true; render();
     const p = _pending;
+    _msg = _confirm && _confirm.modal ? null : _msg; _msgAt = p.at || null;
+    _busy = true; render();
     let r = null;
     try { r = p.pay && hooks.pay ? await hooks.pay(p.path, p.body) : await hooks.api('POST', p.path, p.body); } catch (_) { r = null; }
     _busy = false;
     if (!r || (!r.ok && !r.status)) { _msg = { text: tr('e_net'), kind: 'err' }; render(); return; }
     if (r.handled) { _pending = null; _confirm = null; render(); return; }
     const d = r.data || {};
-    if (d.village) _data = d.village;
+    if (d.village) _setData(d.village);
     if (r.ok) {
-      _pending = null; _confirm = null; _mode = 'view'; _ghost = null; _sel = null;
+      _pending = null; _confirm = null; _mode = 'view'; _ghost = null; if (!p.keepSel) _sel = null;
       if (!p.keepScreen) _screen = null;
-      _msg = { text: `${p.ok()}${d.sandbox ? ` ${tr('ok_test')}` : ''}`, kind: 'ok' };
-      if (hooks.toast && !d.duplicate) try { hooks.toast('🏡', p.ok(), 'success'); } catch (_) {}
+      const said = p.ok();
+      _msg = said ? { text: `${said}${d.sandbox ? ` ${tr('ok_test')}` : ''}`, kind: 'ok' } : null;
+      if (p.done && !d.duplicate) p.done(d);
+      if (hooks.toast && !d.duplicate && !p.quiet) try { hooks.toast('🏡', p.ok(), 'success', p.path === '/api/village/move' ? 'village_move' : undefined); } catch (_) {}
       render();
       return;
     }
@@ -1117,7 +2099,8 @@ const DigVillage = (() => {
     if (code === 'stale') { _mode = 'view'; _ghost = null; _msg = { text: tr('e_stale'), kind: 'err' }; }
     else if (code === 'missing') _msg = { text: tr('e_missing'), kind: 'err' };
     else if (code === 'no_save') _msg = { text: tr('e_no_save'), kind: 'err' };
-    else if (['house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
+    else if (['house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'recipe_changed', 'recipe_off', 'alchemy_required',
+      'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_locked', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'trial_empty', 'trial_wait'].includes(code)) _msg = { text: tr(`e_${code}`), kind: 'err' };
     else if (SPOT_TXT[code]) _msg = { text: tr(SPOT_TXT[code]), kind: 'err' };
     else _msg = { text: tr('e_generic', { msg: d.error || r.status }), kind: 'err' };
     if (r.status === 404 && code === 'preview_off') { _setAllowed(false); return; }
@@ -1135,7 +2118,7 @@ const DigVillage = (() => {
     cam.y = Math.max(0, Math.min(W, cam.y));
   }
   function _fitRect(x0, y0, x1, y1) {
-    const sheetH = _sheet ? Math.min(_sheet.offsetHeight || 0, _ch * 0.5) : 0;
+    const sheetH = _sheet && !_sheet.classList.contains('is-dock') ? Math.min(_sheet.offsetHeight || 0, _ch * 0.5) : 0;
     const availH = Math.max(80, _ch - sheetH - 20);
     cam.s = Math.min((_cw - 24) / (x1 - x0), availH / (y1 - y0));
     cam.x = (x0 + x1) / 2;
@@ -1313,53 +2296,46 @@ const DigVillage = (() => {
     const buy = new Set((_data.buyable || []).map(p => `${p.px},${p.py}`));
     const placing = _mode !== 'view';
     const lw = 1 / cam.s;
-    for (let py = Math.max(0, Math.floor(v0.y / P)); py <= Math.min(gp - 1, Math.floor(v1.y / P)); py++) {
-      for (let px = Math.max(0, Math.floor(v0.x / P)); px <= Math.min(gp - 1, Math.floor(v1.x / P)); px++) {
-        const k = `${px},${py}`, x = px * P, y = py * P;
-        const textured = _terrain(ctx, x, y, P, s);   // #149 : sol naturel texturé (même sol partout, stable par coordonnées)
-        if (own.has(k)) {
-          if (!textured) for (let ty = 0; ty < s; ty++) for (let tx = 0; tx < s; tx++) {
-            ctx.fillStyle = (tx + ty) % 2 ? '#5f9440' : '#67a046';
-            ctx.fillRect(x + tx * T, y + ty * T, T, T);
-          }
-        } else if (textured) {
-          // terrain non acquis : même sol, assombri (achetable) ou nettement voilé (verrouillé)
-          ctx.fillStyle = buy.has(k) ? 'rgba(12,22,14,0.42)' : 'rgba(8,13,12,0.70)';
-          ctx.fillRect(x, y, P, P);
-        } else {
-          ctx.fillStyle = buy.has(k) ? '#2f4a2c' : '#22321f';
-          ctx.fillRect(x, y, P, P);
-          // relief « low poly » des parcelles verrouillées
-          ctx.fillStyle = buy.has(k) ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)';
-          ctx.beginPath(); ctx.moveTo(x, y + P); ctx.lineTo(x + P * 0.5, y + P * 0.35); ctx.lineTo(x + P, y + P); ctx.closePath(); ctx.fill();
-        }
-        // grille : légère en vue, marquée en placement et sur la parcelle sélectionnée
-        const selHere = _sel && _sel.kind === 'parcel' && _sel.px === px && _sel.py === py;
-        if ((own.has(k) && (placing || cam.s > 0.6)) || selHere) {
-          ctx.strokeStyle = placing || selHere ? 'rgba(255,255,255,0.38)' : textured ? 'rgba(0,0,0,0.13)' : 'rgba(0,0,0,0.10)';
-          ctx.lineWidth = lw;
-          ctx.beginPath();
-          for (let i = 1; i < s; i++) { ctx.moveTo(x + i * T, y); ctx.lineTo(x + i * T, y + P); ctx.moveTo(x, y + i * T); ctx.lineTo(x + P, y + i * T); }
-          ctx.stroke();
-        }
-        ctx.strokeStyle = own.has(k) ? 'rgba(20,40,10,0.55)' : buy.has(k) ? 'rgba(240,220,140,0.55)' : 'rgba(255,255,255,0.05)';
-        ctx.lineWidth = (own.has(k) ? 2 : 1.5) * lw;
-        if (buy.has(k)) ctx.setLineDash([6 * lw, 4 * lw]);
-        ctx.strokeRect(x + lw, y + lw, P - 2 * lw, P - 2 * lw);
-        ctx.setLineDash([]);
-        if (!own.has(k) && P * cam.s > 36) {
-          ctx.font = `${Math.min(P * 0.28, 28 / cam.s)}px sans-serif`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.globalAlpha = buy.has(k) ? 0.95 : 0.35;
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(buy.has(k) ? '➕' : '🔒', x + P / 2, y + P / 2);
-          ctx.globalAlpha = 1;
-        }
-        if (_sel && _sel.kind === 'parcel' && _sel.px === px && _sel.py === py) {
-          ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x + 2 * lw, y + 2 * lw, P - 4 * lw, P - 4 * lw);
-        }
+    const x0 = Math.max(0, Math.floor(v0.x / P)), x1 = Math.min(gp - 1, Math.floor(v1.x / P));
+    const y0 = Math.max(0, Math.floor(v0.y / P)), y1 = Math.min(gp - 1, Math.floor(v1.y / P));
+    const each = fn => { for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) fn(`${px},${py}`, px * P, py * P, px, py); };
+    // 1. sol : même texture partout (#149) ; hors du village, prairie à peine assombrie (achetable) ou sous-bois (indisponible)
+    const veil = { buy: new Path2D(), wild: new Path2D() };   // un seul tracé par état : aucun fil clair entre deux parcelles
+    let textured = true;
+    each((k, x, y) => {
+      textured = _terrain(ctx, x, y, P, s) && textured;
+      if (!own.has(k)) veil[buy.has(k) ? 'buy' : 'wild'].rect(x, y, P, P);
+    });
+    if (!textured) { ctx.fillStyle = '#639b43'; ctx.fillRect(x0 * P, y0 * P, (x1 - x0 + 1) * P, (y1 - y0 + 1) * P); }   // images absentes : aplat
+    ctx.fillStyle = 'rgba(14,34,16,0.34)'; ctx.fill(veil.buy);
+    ctx.fillStyle = 'rgba(8,22,12,0.66)'; ctx.fill(veil.wild);
+    // 2. bois des parcelles indisponibles, avec un cadenas discret là où seule la maison bloque (règle du serveur)
+    const gate = new Set((_data.lockedParcels || []).map(p => `${p.px},${p.py}`));
+    each((k, x, y, px, py) => {
+      if (own.has(k) || buy.has(k)) return;
+      if (A) for (const t of A.woodAt(px, py, s)) _sprite(ctx, t.kind, x + t.x * T, y + t.y * T, t.w * T);
+      if (gate.has(k) && P * cam.s > 36) _padlock(ctx, x + P / 2, y + P / 2, Math.min(P * 0.13, 13 / cam.s));
+    });
+    // 3. lisière du village : un seul sentier de terre autour des parcelles réunies, aucun cadre entre elles
+    _edge(ctx, own, P, s);
+    // 4. repères : coins des parcelles, panneau « à acheter », grille seulement en placement ou sur la parcelle touchée
+    each((k, x, y, px, py) => {
+      const mine = own.has(k), selHere = _sel && _sel.kind === 'parcel' && _sel.px === px && _sel.py === py;
+      if (mine) _corners(ctx, x, y, P, P * 0.09, 'rgba(24,48,14,0.42)', 1.5 * lw);
+      else if (buy.has(k)) {
+        _corners(ctx, x, y, P, P * 0.16, 'rgba(255,226,140,0.80)', 2 * lw);
+        if (P * cam.s > 24) _sign(ctx, x + P / 2, y + P / 2, P * 0.30);
       }
-    }
+      if ((mine && placing) || selHere) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = lw;
+        ctx.beginPath();
+        for (let i = 1; i < s; i++) { ctx.moveTo(x + i * T, y); ctx.lineTo(x + i * T, y + P); ctx.moveTo(x, y + i * T); ctx.lineTo(x + P, y + i * T); }
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(20,40,10,0.55)'; ctx.lineWidth = 2 * lw; ctx.strokeRect(x + lw, y + lw, P - 2 * lw, P - 2 * lw);
+      }
+      if (selHere) { ctx.strokeStyle = '#ffd54a'; ctx.lineWidth = 3 * lw; ctx.strokeRect(x + 2 * lw, y + 2 * lw, P - 4 * lw, P - 4 * lw); }
+    });
+    if (_cr() && G) for (const p of _cr().plots) _drawCrop(ctx, p, P, lw);   // #171 : sous les bâtiments
     for (const b of _data.buildings || []) {
       const c = _cat(b.type);
       const movingThis = _ghost && _ghost.buildingId === b.id;
@@ -1370,6 +2346,14 @@ const DigVillage = (() => {
         ctx.font = `${fs}px sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
         ctx.fillText('🚧', (b.x + b.w) * T - 2 / cam.s, b.y * T + 2 / cam.s);
       }
+      const inc = _incOf(b);   // #191
+      if (inc.state !== 'empty') _drawGauge(ctx, b.x * T, b.y * T, b.w * T, b.h * T, inc, !!b.work);
+      if (b.kind === 'well' && _bucket(b.id) && G.wellState(_bucket(b.id), _srvNow()).state === 'ready') _mark(ctx, '💧', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #172
+      if (b.kind === 'forge' && _smeltReady()) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #181 : lingots prêts
+      else if (b.kind === 'forge' && _trialReady()) _mark(ctx, '🧪', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #180 : niveau de recette prêt
+      else if (b.kind === 'forge' && _data.smelting && typeof DigDiscover !== 'undefined' && DigDiscover.pending().includes('smelting')) _mark(ctx, '🔥', (b.x + b.w) * T, b.y * T, b.w * T, '#ff5252', lw);   // #164 : fonte jamais ouverte
+      if (b.kind === 'crafting' && _keysReady()) _mark(ctx, '🗝️', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #182 : clés prêtes
+      if (b.kind === 'sanctuary' && _lithoReady()) _mark(ctx, '💠', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #183 : pierres prêtes
       ctx.globalAlpha = 1;
     }
     if (_ghost && !_ghost.none) {
@@ -1419,6 +2403,67 @@ const DigVillage = (() => {
     }
     return true;
   }
+  // ── Terrain naturel (#173) : décor seulement, aucune règle ; les zones tactiles restent les parcelles de la grille ──
+  /** Élément naturel posé sur son pied (x, y), `w` de large ; false si son image n'est pas (encore) là. */
+  function _sprite(ctx, kind, x, y, w) {
+    if (!A) return false;
+    const f = A.NATURE[kind].file, want = A.pickSize(A.NATURE_SIZES, w * cam.s * _dpr);
+    const im = A.image(A.buildingUrl(f, want)) || A.NATURE_SIZES.map(z => (z === want ? null : A.image(A.buildingUrl(f, z)))).find(Boolean);
+    if (!im) return false;
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.beginPath(); ctx.ellipse(x, y - w * 0.05, w * 0.36, w * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(im, x - w / 2, y - w, w, w);
+    return true;
+  }
+  /** Sentier de terre irrégulier le long des côtés du village qui touchent l'extérieur (ondulation fixe par coordonnées). */
+  function _edge(ctx, own, P, s) {
+    const path = new Path2D(), h2 = A ? A.hash2 : () => 0;
+    const wob = (gx, gy) => ((h2(gx + 101, gy + 57) % 100) / 100 - 0.5) * T * 0.30;
+    // sommets nuls aux coins des parcelles : les côtés voisins se rejoignent exactement
+    const side = (gx, gy, dx, dy) => {
+      let ox = gx * T, oy = gy * T; path.moveTo(ox, oy);
+      for (let i = 1; i <= s; i++) {
+        const o = i === s ? 0 : wob(gx + dx * i, gy + dy * i), nx = (gx + dx * i) * T + dy * o, ny = (gy + dy * i) * T + dx * o;
+        path.quadraticCurveTo((ox + nx) / 2 + dy * o * 0.6, (oy + ny) / 2 + dx * o * 0.6, nx, ny); ox = nx; oy = ny;
+      }
+    };
+    for (const k of own) {
+      const [px, py] = k.split(',').map(Number), gx = px * s, gy = py * s;
+      if (!own.has(`${px},${py - 1}`)) side(gx, gy, 1, 0);
+      if (!own.has(`${px},${py + 1}`)) side(gx, gy + s, 1, 0);
+      if (!own.has(`${px - 1},${py}`)) side(gx, gy, 0, 1);
+      if (!own.has(`${px + 1},${py}`)) side(gx + s, gy, 0, 1);
+    }
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (const [w, c] of [[0.42, 'rgba(38,52,20,0.34)'], [0.28, '#7b5a35'], [0.15, '#a37c4c']]) { ctx.lineWidth = T * w; ctx.strokeStyle = c; ctx.stroke(path); }
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+  }
+  /** Quatre équerres aux coins d'une parcelle : la limite se lit sans cadre complet. */
+  function _corners(ctx, x, y, P, len, color, lw) {
+    const m = P * 0.05, a = x + m, b = y + m, c = x + P - m, d = y + P - m;
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
+    for (const [cx, cy, sx, sy] of [[a, b, 1, 1], [c, b, -1, 1], [a, d, 1, -1], [c, d, -1, -1]]) { ctx.moveTo(cx + sx * len, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + sy * len); }
+    ctx.stroke();
+  }
+  /** Panneau de bois « + » d'une parcelle achetable, centré en (x, y), `w` de large. */
+  function _sign(ctx, x, y, w) {
+    const h = w * 0.62, l = x - w / 2, t = y - h * 0.72, r = w * 0.17, cy = t + h / 2;
+    ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.beginPath(); ctx.ellipse(x, y + h * 0.78, w * 0.34, w * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5f4022'; ctx.fillRect(x - w * 0.07, t + h * 0.8, w * 0.07, h * 0.72);
+    ctx.fillStyle = '#7d5830'; ctx.fillRect(x, t + h * 0.8, w * 0.07, h * 0.72);
+    ctx.fillStyle = '#5f4022'; ctx.fillRect(l, t, w, h);                                       // tranche
+    ctx.fillStyle = '#b98850'; ctx.fillRect(l + w * 0.04, t + w * 0.04, w * 0.92, h / 2 - w * 0.05);   // deux planches
+    ctx.fillStyle = '#a67642'; ctx.fillRect(l + w * 0.04, cy + w * 0.01, w * 0.92, h / 2 - w * 0.05);
+    ctx.lineCap = 'round';
+    for (const [c, k] of [['#4a2f16', 0.15], ['#fff4d6', 0.095]]) { ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(x - r, cy); ctx.lineTo(x + r, cy); ctx.moveTo(x, cy - r); ctx.lineTo(x, cy + r); ctx.stroke(); }
+    ctx.lineCap = 'butt';
+  }
+  /** Petit cadenas dessiné (parcelle voisine que seule la maison bloque). */
+  function _padlock(ctx, x, y, r) {
+    ctx.fillStyle = 'rgba(10,18,12,0.78)'; ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e9dcb8'; ctx.lineWidth = r * 0.24; ctx.beginPath(); ctx.arc(x, y - r * 0.18, r * 0.42, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = '#e9dcb8'; ctx.fillRect(x - r * 0.62, y - r * 0.16, r * 1.24, r * 0.9);
+  }
   /** Bâtiment : image du catalogue de visuels si disponible (emprise inchangée, sans pictogramme), sinon dessin vectoriel. */
   function _drawBuilding(ctx, b, x, y, w, h, color, icon, selected, lw) {
     const asset = A ? A.buildingAsset(b) : null;
@@ -1426,9 +2471,14 @@ const DigVillage = (() => {
     const im = asset ? (A.image(A.buildingUrl(asset.file, want)) || A.BUILDING_SIZES.map(z => (z === want ? null : A.image(A.buildingUrl(asset.file, z)))).find(Boolean)) : null;
     if (!im) { _building(ctx, x, y, w, h, color, icon, selected, lw); return; }
     const m = Math.min(w, h) * 0.03;
-    // emprise au sol : terre tassée discrète (l'emprise reste lisible) + ombre de contact
-    ctx.fillStyle = 'rgba(70,48,24,0.22)';
-    ctx.fillRect(x + m, y + m, w - 2 * m, h - 2 * m);
+    // emprise au sol : cadre net en placement (l'emprise exacte compte), sinon terre tassée aux bords fondus ; puis ombre de contact
+    if (_mode !== 'view') { ctx.fillStyle = 'rgba(70,48,24,0.22)'; ctx.fillRect(x + m, y + m, w - 2 * m, h - 2 * m); }
+    else {
+      ctx.save(); ctx.translate(x + w / 2, y + h * 0.62); ctx.scale(w * 0.5, h * 0.38);
+      const pad = ctx.createRadialGradient(0, 0, 0.35, 0, 0, 1);
+      pad.addColorStop(0, 'rgba(112,80,44,0.55)'); pad.addColorStop(0.7, 'rgba(112,80,44,0.34)'); pad.addColorStop(1, 'rgba(112,80,44,0)');
+      ctx.fillStyle = pad; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
     ctx.beginPath(); ctx.ellipse(x + w / 2, y + h - m * 2.2, w * 0.42, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
     const side = Math.min(w, h) - 2 * m;
@@ -1474,13 +2524,14 @@ const DigVillage = (() => {
 
   function init(h) {
     hooks = { ...hooks, ...(h || {}) };
+    try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && _opened && _incAll().length) _incSync(); }); } catch (_) {}   // #191 : reprise
     try { if (typeof I18n !== 'undefined' && I18n.onLangChange) I18n.onLangChange(() => { _setAllowed(_allowed); if (_opened) render(); }); } catch (_) {}
   }
 
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, openCatalog, close, isAllowed, refreshWallet, _test: { TXT, tr, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, open, openCatalog, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

@@ -18,7 +18,8 @@ if (/:3000\b|lodygames|lodylands/.test(BASE)) throw new Error('Parcours réserv�
 const ADMIN = process.env.DIG_E2E_ADMIN;
 if (!ADMIN) throw new Error('DIG_E2E_ADMIN requis (secret admin de la base de test).');
 const SHOTS = process.env.DIG_E2E_SHOTS || '/tmp';
-const exe = fs.readdirSync(process.env.HOME + '/.cache/ms-playwright').filter(d => d.startsWith('chromium-')).sort().pop();
+const PW = `${process.env.HOME}/.cache/ms-playwright`;   // Chromium complet ou « headless shell », selon ce qui est installé
+const EXE = fs.readdirSync(PW).sort().reverse().flatMap(d => [`${PW}/${d}/chrome-linux64/chrome`, `${PW}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`]).find(f => fs.existsSync(f));
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const out = [];
 const check = (ok, msg) => { out.push(`${ok ? 'OK ' : 'KO '} ${msg}`); if (!ok) process.exitCode = 1; };
@@ -46,7 +47,7 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
   out.push(`·   compagnies : ${(await admin('PUT', '/api/admin/companies/settings', { mode: 'on', note })).status}`);
   out.push(`·   duels : ${(await admin('PUT', '/api/admin/pvp/settings', { mode: 'on', go: 'GO', note })).status}`);
 
-  const browser = await chromium.launch({ executablePath: `${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux64/chrome` });
+  const browser = await chromium.launch({ executablePath: EXE });
   const runs = [[390, 844, 'mob390', 'fr'], [320, 640, 'mob320', 'fr'], [1280, 900, 'pc', 'fr'], [390, 844, 'mob390', 'en'], [390, 844, 'mob390', 'nl'], [320, 640, 'mob320', 'es']];
   for (const [w, h, tag, lang] of runs) {
     const mobile = tag !== 'pc';
@@ -96,15 +97,17 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
     await pause(900);
     const d3 = await dots(page);
     check(!d3.includes('inv:inv'), `${id} : onglet Inventaire consulté → point retiré`);
-    check(d3.includes('inv:mon') && d3.includes('inv:egg') && d3.includes('inv:cre'), `${id} : points sur Monuments, Objets spéciaux, Diglings (${d3.join(',')})`);
+    check(d3.includes('inv:mon') && d3.includes('inv:egg') && d3.includes('coll:creatures'), `${id} : points sur Monuments, Objets spéciaux, Diglings (${d3.join(',')})`);
     check(d3.includes('coll:inventory'), `${id} : parent Inventaire garde son point tant qu'un sous-onglet est nouveau`);
     if (lang === 'fr') await page.screenshot({ path: `${SHOTS}/d164-${id}-3-inventaire.png` });
-    for (const k of ['mon', 'egg', 'cre']) {
+    for (const k of ['mon', 'egg']) {
       await page.click(`.mon-tab[data-disc-node="inv:${k}"]`);
       await pause(700);
     }
     const d4 = await dots(page);
     check(!d4.some(n => n.startsWith('inv:')) && !d4.includes('coll:inventory'), `${id} : sous-onglets consultés → Inventaire sans point (${d4.join(',')})`);
+    await page.click('#coll-tab-creatures');   // #192 : Diglings au premier niveau
+    await pause(900);
     await page.click('#coll-tab-trades');
     await pause(700);
     const d5 = await dots(page);

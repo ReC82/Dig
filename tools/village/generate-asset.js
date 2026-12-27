@@ -37,7 +37,27 @@ const TERRAIN_COMMON =
   'no grid lines, no text, no watermark. Fills the square edge to edge. Must tile seamlessly on all four sides.';
 
 /** Prompts du lot. `ref` : asset de référence (édition) pour garder palette, échelle et lumière communes. */
+const CROP_END = 'Fully transparent background: no grass, no terrain around the bed, no cast shadow outside the bed, no text, no icon, no ' +
+  'emoji, no border, no frame.';
+const cropPrompt = plants => 'Keep the garden bed of the reference image exactly as it is: same square soil bed, same size, same position in the ' +
+  'frame, same camera, same light, same stylized low-poly rendering. Only add plants growing in its furrows: ' + plants + '. The plants stay ' +
+  'inside the bed and inside the image, evenly spread over the whole bed, left-right balanced. ' + CROP_END;
+
+/** Éléments naturels du terrain (#173) : petits sprites posés sur les parcelles non acquises. */
+const natureProp = what => 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+  'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left). Do NOT copy the building of the reference. ' + what +
+  ' A single object, centered, fully inside the image with a small margin, crisp clean silhouette readable at 40 pixels wide. Fully transparent ' +
+  'background: no ground, no grass patch, no cast shadow, no text, no letters, no border, no frame, no watermark.';
+
 const PROMPTS = {
+  'nature-tree': { kind: 'building', ref: 'house-1', prompt: natureProp('Create one round leafy deciduous tree for a cozy village-builder game: ' +
+    'a dense full crown made of a few softly faceted leaf clusters, medium-dark natural greens (roughly #2f5a2a to #5c8f3c), slightly lighter at the ' +
+    'top-left, a short brown trunk barely visible under the crown. About as wide as tall.') },
+  'nature-pine': { kind: 'building', ref: 'house-1', prompt: natureProp('Create one conifer (fir tree) for a cozy village-builder game: three or ' +
+    'four stacked softly faceted tiers of branches, deep cool natural greens (roughly #23492f to #44784a), slightly lighter at the top-left, a very ' +
+    'short brown trunk at the bottom. Slightly taller than wide, plump rather than thin.') },
+  'nature-bush': { kind: 'building', ref: 'house-1', prompt: natureProp('Create one low wild bush for a cozy village-builder game: two or three ' +
+    'merged rounded leafy clumps, medium natural greens (roughly #3d6b2e to #6fa045), a few tiny pale flowers. Wider than tall.') },
   'terrain-grass': {
     kind: 'terrain',
     prompt: 'Seamless tileable ground texture of natural short meadow grass. ' + TERRAIN_COMMON +
@@ -120,6 +140,197 @@ const PROMPTS = {
       '(bottom) side. Centered, the building fills about 90% of the square. Fully transparent background: no ground, no ' +
       'grass, no terrain, no cast shadow on the ground, no smoke, no text, no icon, no emoji, no border, no frame.',
   },
+  // #169 (GO du propriétaire du 25/12/2026 + politique #154) : atelier d'alchimie niveau 1, même rendu que incubator-1, emprise 2×2.
+  'alchemy-1': {
+    kind: 'building', ref: 'incubator-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, ' +
+      'same high top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same ' +
+      'materials and scale logic). Do NOT copy the incubator: create a different building, a small level-1 alchemy ' +
+      'workshop for a cozy village-builder game, compact, whose footprint reads as a square that fits a square grid of ' +
+      '2 by 2 tiles. Exactly the same viewing direction as the reference: perfectly frontal, front side parallel to the ' +
+      'bottom edge, left-right symmetric framing, no three-quarter or isometric rotation. A small stone and warm timber ' +
+      'workshop with a steep teal-green slate roof, a round window glowing soft green, a crooked little copper chimney pipe, ' +
+      'an open front (bottom) side under a small awning showing a black iron cauldron with glowing mint-green liquid and a ' +
+      'wooden shelf with three coloured glass flasks (green, turquoise, violet). No egg anywhere. Centered, the building ' +
+      'fills about 90% of the square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on ' +
+      'the ground, no smoke, no text, no icon, no emoji, no border, no frame.',
+  },
+  // #171 (demande du propriétaire du 25/12/2026 + politique #154) : stades des cultures sur une parcelle. `crop-sown` fixe le
+  // carré de terre commun ; chaque stade le prend comme référence (même cadre, même caméra) : rien ne bouge quand ça pousse.
+  'crop-sown': {
+    kind: 'crop', ref: 'incubator-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+      'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left). Do NOT draw any building: ' +
+      'create one square garden bed for a cozy village-builder game, seen perfectly frontal, front side parallel to the bottom ' +
+      'edge, left-right symmetric. A square patch of dark brown freshly tilled soil with four straight horizontal furrows, ' +
+      'softly rounded irregular earthy edges, a few small seeds visible in the furrows. No plant, no fence, no wooden frame, no stones. ' +
+      'Centered, the bed fills about 92% of the square. ' + CROP_END,
+  },
+  'crop-ble-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young wheat: neat rows of short fresh green wheat shoots, ankle high, soil still clearly visible between the rows') },
+  'crop-ble-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('ripe wheat ready to harvest: four dense rows of tall golden wheat with chunky heavy ears, glowing warm yellow') },
+  'crop-roncier-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young bramble: four small low leafy bramble bushes with curved green and purple stems, no berries at all, soil clearly visible around them') },
+  'crop-roncier-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('ripe bramble ready to harvest: four full rounded leafy bramble bushes covered with many large crimson and dark purple berries') },
+  'crop-lampiole-grow': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('young magical cave flower: four small curled turquoise sprouts with two leaves and one closed dark indigo bud each, no light yet, soil clearly visible around them') },
+  'crop-lampiole-ripe': { kind: 'crop', ref: 'crop-sown', prompt: cropPrompt('magical lantern flowers ready to harvest, filling ALL FOUR furrows including the bottom (front) one, no loose seeds left: in every furrow, four tall curved turquoise stems, each with large drooping bell-shaped indigo-violet blossoms glowing with warm golden light inside like tiny miner lamps') },
+  // #172 (demande du propriétaire du 25/12/2026 + politique #154) : puits niveau 1 (emprise 2×2), fond de l'écran du puits et seau suspendu.
+  'well-1': {
+    kind: 'building', ref: 'incubator-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+      'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same materials and scale logic). ' +
+      'Do NOT copy the incubator: create a different building, a small level-1 water well for a cozy village-builder game, ' +
+      'compact, whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same viewing direction ' +
+      'as the reference: perfectly frontal, left-right symmetric framing, no three-quarter or isometric rotation. A round thick ' +
+      'grey stone wall with clearly visible dark blue water inside, two sturdy warm timber posts carrying a small terracotta tile ' +
+      'roof set towards the back so the water stays visible, a wooden winch beam with rope and a small wooden bucket hanging ' +
+      'above the water. No egg anywhere. Centered, the well fills about 90% of the square. Fully transparent background: no ground, ' +
+      'no grass, no terrain, no cast shadow on the ground, no text, no icon, no emoji, no border, no frame.',
+  },
+  'well-shaft': {
+    kind: 'terrain',
+    prompt: 'Background illustration for a cozy stylized low-poly mobile game: straight frontal cutaway view inside a round stone ' +
+      'well shaft. The whole square is filled edge to edge by curved walls of chunky grey-brown stone blocks with a little moss, ' +
+      'warm daylight at the top fading to a cool blue darkness lower down. The bottom quarter of the image is calm glowing ' +
+      'turquoise-blue water with a flat horizontal surface and gentle ripples. The centre column is completely empty and ' +
+      'uncluttered from top to water. No bucket, no rope, no beam, no roof, no character, no text, no frame, no border.',
+  },
+  'well-bucket-empty': {
+    kind: 'sprite',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one empty wooden bucket hanging ' +
+      'straight, seen from the front and slightly from above, warm brown staves with two dark iron bands, dark empty inside, no water. ' +
+      'Its curved iron handle is raised straight UP and forms a clean arch above the bucket, with the top of the arch exactly at ' +
+      'the horizontal centre. No rope. Left-right symmetric, centered, the bucket with its handle fills about 90% of the square. ' +
+      'Fully transparent background, no shadow, no text, no border, no frame.',
+  },
+  'well-bucket-full': {
+    kind: 'sprite', ref: 'well-bucket-empty',
+    prompt: 'Keep the bucket of the reference image exactly as it is: same bucket, same raised handle, same size, same position, same ' +
+      'camera, same light. Only fill it to the brim with clear bright turquoise-blue water with small light reflections, and add ' +
+      'two or three small water drops on the outside of the staves. Fully transparent background, no shadow, no text, no border, no frame.',
+  },
+  // #181 (demande du propriétaire du 25/12/2026 + politique #154) : fonte de la Forge — lingot de fer, fourneau éteint et allumé (même cadre).
+  'ingot-iron': {
+    kind: 'sprite',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single refined iron ingot, a solid ' +
+      'trapezoidal metal bar seen from the front and slightly from above in three-quarter view, smooth brushed light steel-grey metal with ' +
+      'cool blue reflections, crisp bevelled edges, a small plain recessed rectangle on the top face. Clearly refined metal: not raw ore, not ' +
+      'rock, not gold, not silver coins. Centered, the ingot fills about 88% of the width. Fully transparent background, no shadow, no text, ' +
+      'no letters, no border, no frame.',
+  },
+  'furnace-off': {
+    kind: 'sprite',
+    prompt: 'Original game asset for a cozy village-builder game, stylized low-poly rendering with soft daylight from the top-left: a small ' +
+      'medieval smelting furnace seen straight from the front, left-right symmetric. Squat dome of chunky grey-brown stone blocks with dark iron ' +
+      'bands and a short stone chimney on top, one large arched opening in the centre that is dark, cold and empty, and under it a short stone ' +
+      'spout leading to an empty rectangular iron casting mould at the bottom centre. No fire, no glow, no smoke. No character, no tools. ' +
+      'Centered, the furnace fills about 90% of the square. Fully transparent background: no ground, no shadow, no text, no border, no frame.',
+  },
+  'furnace-on': {
+    kind: 'sprite', ref: 'furnace-off',
+    prompt: 'Keep the furnace of the reference image exactly as it is: same stones, same iron bands, same chimney, same mould, same size, same ' +
+      'position in the frame, same camera. Only light it: a bright orange and yellow fire burns inside the arched opening over glowing coals, ' +
+      'a thin stream of glowing molten orange metal runs down the spout, the casting mould is filled with glowing molten metal, and a warm ' +
+      'orange light falls on the stones around the opening. No smoke. Fully transparent background: no ground, no shadow, no text, no border, no frame.',
+  },
+  // #182 (demande du propriétaire du 25/12/2026 + politique #154) : atelier d'artisanat niveau 1 (emprise 2×2) et une clé par coffre de la mine.
+  'crafting-1': {
+    kind: 'building', ref: 'incubator-1',
+    prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+      'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same materials and scale logic). ' +
+      'Do NOT copy the incubator: create a different building, a small level-1 locksmith and craft workshop for a cozy village-builder ' +
+      'game, compact, whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same viewing direction as ' +
+      'the reference: perfectly frontal, front side parallel to the bottom edge, left-right symmetric framing, no three-quarter or ' +
+      'isometric rotation. Warm timber walls on a low stone base, a wide golden-ochre wooden shingle roof with one big decorative iron key ' +
+      'mounted on its front gable, an open front (bottom) side under the roof showing a sturdy workbench with a small vice, a hammer, ' +
+      'files and three hanging keys. No forge fire, no anvil, no cauldron, no egg. Centered, the building fills about 90% of the ' +
+      'square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no ' +
+      'icon, no emoji, no border, no frame.',
+  },
+  'key-commun': {
+    kind: 'sprite',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single medieval treasure-chest key seen flat ' +
+      'from the front, standing perfectly upright, bow (handle) at the top, long shaft, bit (teeth) at the bottom right. ' +
+      'A humble simple key of plain grey wrought iron: one plain round ring as bow, thin collar, two square teeth, a small rust-brown leather cord tied to the ring. ' +
+      'Chunky, thick, instantly readable silhouette even at 40 pixels. Centered, the key fills about 90% of the height. Fully transparent ' +
+      'background, no shadow, no text, no letters, no border, no frame.',
+  },
+  'key-rare': {
+    kind: 'sprite', ref: 'key-commun',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single medieval treasure-chest key seen flat ' +
+      'from the front, standing perfectly upright, bow (handle) at the top, long shaft, bit (teeth) at the bottom right. ' +
+      'Same rendering and same framing as the reference image, but a clearly different, finer key: warm polished bronze and iron, a bow shaped like a three-leaf clover with a carved oak wood inlay, two collars, three teeth. No cord. ' +
+      'Chunky, thick, instantly readable silhouette even at 40 pixels. Centered, the key fills about 90% of the height. Fully transparent ' +
+      'background, no shadow, no text, no letters, no border, no frame.',
+  },
+  'key-epique': {
+    kind: 'sprite', ref: 'key-commun',
+    prompt: 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single medieval treasure-chest key seen flat ' +
+      'from the front, standing perfectly upright, bow (handle) at the top, long shaft, bit (teeth) at the bottom right. ' +
+      'Same rendering and same framing as the reference image, but a clearly different, prestigious key: dark blue steel with bright gold edges, a large crown-shaped bow holding one glowing violet diamond-shaped gem, twisted shaft, four complex teeth. No cord. ' +
+      'Chunky, thick, instantly readable silhouette even at 40 pixels. Centered, the key fills about 90% of the height. Fully transparent ' +
+      'background, no shadow, no text, no letters, no border, no frame.',
+  },
+};
+
+// #183 (demande du propriétaire du 25/12/2026 + politique #154) : Sanctuaire de lithomancie (emprise 2×2), cercle d'incantation éteint / actif
+// (même cadre) et une pierre d'affinité par matériau du catalogue, toutes sur le même médaillon pour rester une seule famille d'objets.
+const AFFINITY = {
+  pierre: 'plain light grey rough fieldstone with small chips',
+  gres: 'warm sandy beige sandstone with soft horizontal layers',
+  charbon: 'matte jet-black coal with sharp facets and tiny ember-orange cracks',
+  minerai_fer: 'grey-brown iron ore with rusty orange-red metallic veins',
+  granite: 'speckled pink, grey and black granite',
+  quartz: 'cluster of milky white translucent quartz crystal points',
+  obsidienne: 'glossy black volcanic glass with purple-blue reflections and curved sharp fractures',
+  minerai_or: 'dark rock full of bright yellow gold nuggets',
+  minerai_argent: 'blue-grey rock full of shiny polished silver veins',
+  minerai_platine: 'very pale, almost white mirror-like platinum metal with crisp cube facets',
+  rubis: 'deep red faceted ruby, large single gem',
+  saphir: 'deep royal blue faceted sapphire, large single gem',
+  amethyste: 'cluster of violet amethyst crystal points',
+  emeraude: 'rich green rectangular step-cut emerald, large single gem',
+  diamant: 'brilliant-cut colourless diamond with icy pale-blue sparkles, large single gem',
+  fer_meteorique: 'dark steel-grey meteoric iron with a criss-cross Widmanstatten line pattern and small melted craters',
+  cristal_ancien: 'turquoise and pink iridescent ancient crystal, spiral-shaped, glowing from inside',
+};
+const AFFINITY_BASE = 'Original game asset, stylized low-poly rendering with soft daylight from the top-left: one single magic "affinity stone" ' +
+  'talisman seen flat from the front: an upright egg-shaped stone held by a slim open bronze ring band with four small claws and a small ' +
+  'pointed tip at the bottom, one simple softly glowing pale-cyan spiral engraved on the metal claw at the top. ';
+const AFFINITY_END = ' Chunky, instantly readable silhouette even at 40 pixels. Centered, the talisman fills about 90% of the height. Fully ' +
+  'transparent background, no shadow, no text, no letters, no border, no frame.';
+for (const [m, look] of Object.entries(AFFINITY)) {
+  PROMPTS[`affinity-${m}`] = { kind: 'sprite', ...(m === 'pierre' ? {} : { ref: 'affinity-pierre' }),
+    prompt: m === 'pierre' ? `${AFFINITY_BASE}The stone itself is made of ${look}.${AFFINITY_END}`
+      : 'Keep exactly the same talisman as the reference image: same bronze ring band, same four claws, same pointed tip, same glowing spiral, same size, ' +
+        `same framing, same light. Only replace the grey stone held in the middle by this material: ${look}. The material colour and texture must be ` +
+        `obvious at first glance.${AFFINITY_END}` };
+}
+PROMPTS['sanctuary-1'] = {
+  kind: 'building', ref: 'incubator-1',
+  prompt: 'Original game asset in the exact same style as the reference image (same stylized low-poly rendering, same high ' +
+    'top-down camera at about 65 degrees, orthographic, same soft daylight from the top-left, same materials and scale logic). ' +
+    'Do NOT copy the incubator: create a different building, a small level-1 sanctuary of a stone mage for a cozy village-builder ' +
+    'game, compact, whose footprint reads as a square that fits a square grid of 2 by 2 tiles. Exactly the same viewing direction as ' +
+    'the reference: perfectly frontal, front side parallel to the bottom edge, left-right symmetric framing, no three-quarter or ' +
+    'isometric rotation. A round pale-stone shrine with a slate-blue conical roof topped by a floating cyan crystal, four small standing stones ' +
+    'with softly glowing cyan spiral engravings at its corners, an open arched front (bottom) side showing a round stone altar with three ' +
+    'coloured pebbles on it. No forge fire, no cauldron, no potion, no egg, no key. Centered, the building fills about 90% of the ' +
+    'square. Fully transparent background: no ground, no grass, no terrain, no cast shadow on the ground, no smoke, no text, no ' +
+    'icon, no emoji, no border, no frame.',
+};
+PROMPTS['ritual-off'] = {
+  kind: 'sprite',
+  prompt: 'Original game asset, stylized low-poly rendering for a cozy mobile village-builder game, frontal view slightly from above: a friendly old ' +
+    'stone mage (a lithomancer) with a long grey beard, a deep-blue hooded robe with bronze trim and a wooden staff topped by a raw crystal, standing calmly behind ' +
+    'a low round stone altar. The altar top is empty and in the open centre, its rim is engraved with a ring of spirals, all dark and unlit; a few raw stones lie ' +
+    'at the foot of the altar. Calm, resting pose, eyes closed. Everything fits inside the square with a small margin, left-right balanced. Fully ' +
+    'transparent background: no room, no wall, no ground shadow, no text, no letters, no border, no frame.',
+};
+PROMPTS['ritual-on'] = {
+  kind: 'sprite', ref: 'ritual-off',
+  prompt: 'Keep exactly the same scene as the reference image: same stone mage, same robe, same altar, same stones, same size, same position in the frame, ' +
+    'same camera. Only the ritual is now active: the mage has open eyes and raises both arms, the ring of spirals on the altar rim glows bright cyan, small rock ' +
+    'fragments float and swirl in a soft cyan-gold light above the altar, the staff crystal shines. Soft light, no harsh flash. Fully transparent ' +
+    'background: no room, no wall, no ground shadow, no text, no letters, no border, no frame.',
 };
 
 function lotEntries(){ return oa.readLedger(LOT_LEDGER); }

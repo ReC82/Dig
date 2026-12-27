@@ -69,13 +69,17 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - 🔮 Reliques (`#relics`)
   - 🎯 Missions quotidiennes (`#missions`)
 - **🏡 Village & Diglings**
-  - 🏡 Mon village (`#village`) — #136 (rubrique propre depuis #162) : terrain, extensions, chantiers et comptes pilotes ; catalogue des bâtiments avec l'état « en jeu » effectif (ex. incubateur piloté par 🥚 Diglings) ; niveaux et branches de la forge ; journaux repliés
+  - 🏡 Mon village (`#village`) — #136 (rubrique propre depuis #162) : terrain, extensions, chantiers et comptes pilotes ; catalogue des bâtiments avec l'état « en jeu » effectif (ex. incubateur piloté par 🥚 Diglings) ; niveaux et branches de la forge, fonte des lingots (#181), clés de coffre (#182), pierres d'affinité (#183) ; recettes et stocks de l'atelier d'alchimie (#169) ; journaux repliés
     - Terrain & réglages (`#village/settings`)
     - Bâtiments (`#village/catalog`)
     - Niveaux & forge (`#village/levels`)
+    - 🌱 Cultures (`#village/crops`)
+    - ⚗️ Alchimie (`#village/alchemy`)
     - Journaux (`#village/logs`)
   - 🥚 Diglings (créatures) (`#creatures`) — #135/#153/#157/#158 (rubrique propre depuis #162) : 🧪 Tests admin en premier (🟨 recette réelle de l'incubation et de l'exploration du compte du propriétaire, 🟦 bac à sable synthétique, clairement séparés), incubation, drop réel et éditions (GO + note), espèces (JSON contrôlé) et visuels, incubateur constructible + œuf de parrainage, journaux
     - 🧪 Tests admin (`#creatures/tests`)
+    - 🧭 Aventures (`#creatures/adventures`)
+    - 🕳️ Grottes (`#creatures/caves`)
     - Incubation (`#creatures/incubation`)
     - Drop & éditions (`#creatures/drop`)
     - 🌱 Premier œuf & types (`#creatures/starter`)
@@ -116,7 +120,7 @@ Regroupement par **domaines** (#162, recette du 24/12) : une seule catégorie ou
   - 🎨 Atelier d'icônes (`#icons`)
 - **⚙ Configuration & tests**
   - ⚙ Configuration (`#config`)
-  - 🧪 Avant-premières (`#previews`) — #131 : avant-premières privées par compte (OFF / privé / pilote / public avec GO + note), comptes par ID stable, bac à sable isolé par compte, injection de ressources fictives, reset du seul bac à sable (retaper la clé), journal en ajout seul ; PvP affiché en lecture seule
+  - 🧪 Avant-premières (`#previews`) — #131 : avant-premières privées par compte (OFF / privé / pilote / TEST GRATUIT ouvert à tous, seulement si la fonctionnalité déclare son isolation (#139) / BÊTA RÉELLE avec GO + note), comptes par ID stable, bac à sable isolé par compte, injection de ressources fictives, reset du seul bac à sable (retaper la clé), journal en ajout seul ; PvP affiché en lecture seule
   - 📢 Publicité (`#ads`)
 
 ## Ajouter une rubrique ou une action

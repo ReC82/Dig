@@ -82,10 +82,9 @@ const DiglingAnim = (() => {
     _start(s);
     return root;
   }
-  /** Change de boucle (repos / marche) et de sens de déplacement ; `toward` = 'left' | 'right' | null (sens d'origine). */
-  function set(root, { clip, toward = null } = {}) {
+  /** Change de boucle (repos / marche). Le sens de marche appartient à la scène d'expédition (#186, `.crx-turn`). */
+  function set(root, { clip } = {}) {
     const s = root && root._dga; if (!s) return;
-    root.classList.toggle('is-flip', !!toward && toward !== s.anim.facing);
     if (clip && clip !== s.clip) { s.clip = clip; _start(s); }
   }
   function setEnabled(on) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) { /* stockage refusé */ } _each(_start); }

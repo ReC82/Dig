@@ -23,11 +23,15 @@
  *     (transition away → claimed conditionnelle + index unique exploration × objet). Ouvertes par la décision unique
  *     `issue158-public-open-2026-12-25` ; interrupteur d'urgence `normal.enabled` dans le panel (OFF : plus de départ, un butin
  *     déjà en route reste récupérable).
+ *   - BUTINS NATURELS SELON LE RÉGIME (#170) : catalogue et tirage dans creatureForage.js. Recette : mode `test`, jamais crédité.
+ *     Public : mode `normal`, crédité une fois dans l'inventaire réel, FERMÉ jusqu'à openPublicForage() (décision conjointe
+ *     #170/#171/#172). Jamais dans une expédition de Niviko.
  */
 
 const crypto   = require('crypto');
 const db       = require('./db');
 const monuments = require('./monuments');
+const forage    = require('./creatureForage');
 
 const conn = () => db.getDb();
 const HOUR = 3_600_000, MIN = 60_000;
@@ -37,7 +41,9 @@ const ZONE_RE = /^[a-z][a-z0-9_]{1,31}$/;
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
 // Phases visibles (fraction du trajet écoulée) : départ 0–10 %, exploration 10–90 %, retour 90–100 %, puis « rentrée ».
-const PHASE_DEPART = 0.1, PHASE_RETURN = 0.9;
+// Étapes AFFICHÉES du trajet (#186) : un tiers aller, un tiers sur place, un tiers retour — aucune incidence sur la durée,
+// le butin ou la stamina. Envoyées au client (`trip`) pour que la scène et l'étiquette suivent les mêmes bornes.
+const PHASE_DEPART = 1 / 3, PHASE_RETURN = 2 / 3;
 
 class ExploreError extends Error {
   constructor(status, message, code, extra = null) { super(message); this.status = status; this.code = code; this.extra = extra; }
@@ -122,6 +128,7 @@ const DEFAULT_SETTINGS = {
   // (toutes destinations), une seule à la fois ; ⚡30 sur 100, +30/h au repos (≈ 1 h), absence sans pénalité. `enabled` =
   // interrupteur d'urgence (OFF : plus de départ ; un butin déjà en route reste récupérable, rien n'est retiré).
   givre: { enabled: false, speciesId: 'givrelutin', durationMinutes: 15, staminaCost: 30, staminaRegenPerHour: 30, dailyMax: 2 },
+  forage: forage.DEFAULT_FORAGE,   // #170 — butins naturels selon le régime : recette, et barème public (fermé)
 };
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
@@ -178,6 +185,16 @@ function init() {
   conn().prepare('INSERT OR IGNORE INTO creature_explore_settings (id, data, updated_by) VALUES (1, ?, ?)').run(JSON.stringify(DEFAULT_SETTINGS), 'réglages initiaux #158');
   try { monuments.registerResourceSource('exploration', () => [WOOD]); } catch (_) { /* déjà enregistrée */ }
   try { monuments.registerResourceSource('givrelutin', () => HOLIDAY_RESOURCES); } catch (_) { /* déjà enregistrée */ }   // #168
+  try { monuments.registerResourceSource('nature', _circulatingNatural); } catch (_) { /* déjà enregistrée */ }   // #170
+}
+
+/**
+ * #170 — ressources naturelles au catalogue commun : aucune avant l'ouverture publique ; ensuite toutes, et un OFF d'urgence ne
+ * masque jamais ce qu'un joueur possède. Lecture directe du réglage (settings() relit lui-même le catalogue).
+ */
+function _circulatingNatural() {
+  const p = _json(conn().prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get()?.data, {}).forage?.public;
+  return p?.openedAt ? forage.RESOURCES : [];
 }
 
 const _json = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (_) { return d; } };
@@ -195,6 +212,7 @@ function settings() {
     test: { ...DEFAULT_SETTINGS.test, ...(d.test ?? {}) },
     normal: { ...DEFAULT_SETTINGS.normal, ...(d.normal ?? {}) },
     givre: { ...DEFAULT_SETTINGS.givre, ...(d.givre ?? {}), zones: GIVRE_ZONES },
+    forage: forage.normalize(d.forage),
     zones: _sanitizeZones(Array.isArray(d.zones) && d.zones.length ? d.zones : DEFAULT_ZONES),
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
@@ -208,7 +226,9 @@ const _OWN_NON_MINING = new Set([WOOD.id, ...HOLIDAY_IDS]);
 function _isMiningItem(id) {
   try {
     if (monuments.materials().has(id)) return true;
+    if (forage.isNatural(id)) return false;   // #170
     const r = monuments.resources().get(id);
+    if (r?.source === 'lithomancy') return true;   // #183 : pierre d'affinité = fabrication seulement
     return r ? r.source === 'mining' : true;
   } catch (_) { return !_OWN_NON_MINING.has(id); }
 }
@@ -248,8 +268,9 @@ function _checkZones(list, old) {
     const items = new Set();
     const rw = rewards.map(r => {
       const item = String(r?.item ?? '');
+      if (forage.isNatural(item)) throw new ExploreError(400, `Zone ${id} : ${item} est un butin naturel : il se règle dans « Butins naturels », selon le régime.`, 'recipe_only');   // #170
       if (!_knownItem(item) || items.has(item)) throw new ExploreError(400, `Zone ${id} : matériau inconnu ou en double (${item}).`, 'bad_material');
-      if (_isMiningItem(item)) throw new ExploreError(400, `Zone ${id} : ${item} s'obtient au minage — les Diglings ne rapportent que des ressources hors mine.`, 'mining_item');   // #158 (25/12)
+      if (_isMiningItem(item)) throw new ExploreError(400, `Zone ${id} : ${item} s'obtient au minage ou par fabrication — les Diglings ne rapportent que des ressources hors mine.`, 'mining_item');   // #158 (25/12)
       if (HOLIDAY_IDS.has(item)) throw new ExploreError(400, `Zone ${id} : ${item} est exclusif aux expéditions de Niviko.`, 'exclusive_item');   // #168
       items.add(item);
       const min = Number(r.min), max = Number(r.max);
@@ -272,7 +293,7 @@ function _checkZones(list, old) {
  */
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
-  const next = { test: { ...before.test }, normal: { ...before.normal }, givre: { ...before.givre }, zones: before.zones };
+  const next = { test: { ...before.test }, normal: { ...before.normal }, givre: { ...before.givre }, forage: before.forage, zones: before.zones };
   const num = (obj, k, src, min, max) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -300,6 +321,8 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     num(next.givre, 'dailyMax', gv, 0, 20);
     if (gv.enabled !== undefined) next.givre.enabled = gv.enabled === true;
   }
+  const fo = grp(input.forage, 'Butins naturels');
+  if (fo) next.forage = forage.check(fo, before.forage, (message, code) => { throw new ExploreError(400, message, code); });
   if (input.zones !== undefined) next.zones = _checkZones(input.zones, before.zones);
   const note = String(input.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (next.test.enabled && !before.test.enabled) {
@@ -311,7 +334,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     if (note.length < 3) throw new ExploreError(400, 'Expéditions publiques : note obligatoire (référence de l\'autorisation du propriétaire).', 'note_required');
   }
   const changes = {};
-  for (const g of ['test', 'normal', 'givre']) for (const k of Object.keys(next[g])) {
+  for (const g of ['test', 'normal', 'givre', 'forage']) for (const k of Object.keys(next[g])) {
     if (k === 'zones') continue;
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
@@ -364,7 +387,15 @@ function _mode(row, s = settings()) {
 }
 
 /** Zones d'un mode : le périmètre « givre » n'a accès qu'à ses deux destinations (jamais aux zones normales, et inversement). */
-const _zonesOf = (mode, s = settings()) => (mode === 'givre' ? s.givre.zones : s.zones);
+/** #170 — barème de butins naturels d'un mode (recette ou public) ; null = aucun (fermé, ou Niviko). */
+const _forageOf = (mode, s) => (mode === 'test' && s.forage.enabled ? s.forage : mode === 'normal' && s.forage.public.enabled ? forage.publicCfg(s.forage) : null);
+const _zonesOf = (mode, s = settings()) => (mode === 'givre' ? s.givre.zones
+  : _forageOf(mode, s) ? [...s.zones, ...forage.TEST_ZONES.filter(z => !s.zones.some(x => x.id === z.id))] : s.zones);
+/** #170 — régime de l'espèce (ou régime simulé par le panel, créature de recette seulement). */
+function _dietKey(row, s) {
+  if (row.test && s.forage.simulateDiet) return s.forage.simulateDiet;
+  try { return forage.dietKey(require('./creatures').speciesDiet(row.species_id)); } catch (_) { return null; }
+}
 function _zone(id, s = settings(), mode = 'test') { return _zonesOf(mode, s).find(z => z.id === id && z.status === 'active') ?? null; }
 
 // Jour de Bruxelles (quota des expéditions hivernales) : minuit local en ms UTC, et minuit suivant
@@ -405,6 +436,27 @@ function rollLoot(zone, rand = _rand) {
   return out;
 }
 
+// ── Grottes sauvages (#184) : même stamina, jamais les deux à la fois ───────────
+
+function _inCave(uuid) { try { return require('./wildCave').isFighting(uuid); } catch (_) { return false; } }
+const _regenOf = (row, s = settings()) => (row.test ? s.test : row.species_id === s.givre.speciesId ? s.givre : s.normal).staminaRegenPerHour;
+/** Repos d'une créature pour un effort de `cost` : { stamina, staminaMax, state: ready | tired | away, readyInMs }. */
+function restOf(uuid, cost, nowMs = Date.now()) {
+  const row = _creatureRow(uuid), regen = _regenOf(row);
+  const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, regen, nowMs);
+  const away = conn().prepare("SELECT ends_ms FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(uuid);
+  return { stamina: st.value, staminaMax: row.stamina_max, state: away ? 'away' : st.value < cost ? 'tired' : 'ready',
+    readyInMs: away ? Math.max(0, away.ends_ms - nowMs) : st.value < cost ? Math.max(0, Math.ceil((cost - st.value) * HOUR / regen) - (nowMs - st.anchorMs)) : 0 };
+}
+/** Débite la stamina d'un combat, DANS la transaction de l'appelant. */
+function spendForCave(uuid, cost, nowMs) {
+  const r = restOf(uuid, cost, nowMs), row = _creatureRow(uuid);
+  if (r.state === 'away') throw new ExploreError(409, 'Cette créature est en exploration.', 'already_away');
+  if (r.state === 'tired') throw new ExploreError(409, 'Ta créature est trop fatiguée : laisse-la se reposer.', 'tired', { stamina: r.stamina, need: cost, readyInMs: r.readyInMs });
+  const st = staminaAt({ stamina: row.stamina, staminaMax: row.stamina_max, staminaMs: row.stamina_ms }, _regenOf(row), nowMs);
+  conn().prepare('UPDATE creatures SET stamina = ?, stamina_ms = ? WHERE uuid = ?').run(st.value - cost, st.anchorMs, uuid);
+}
+
 // ── Opérations joueur (atomiques, idempotentes) ────────────────────────────────
 
 function _op(userId, kind, body, fn) {
@@ -439,6 +491,7 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     const zone = _zone(String(body.zoneId ?? ''), s, m.mode);
     if (!zone) throw new ExploreError(404, 'Zone inconnue.', 'bad_zone');
     if (conn().prepare("SELECT 1 FROM creature_explorations WHERE creature_uuid = ? AND status = 'away'").get(row.uuid)) throw new ExploreError(409, 'Cette créature est déjà en exploration.', 'already_away');
+    if (_inCave(row.uuid)) throw new ExploreError(409, 'Cette créature combat dans une grotte.', 'in_cave');   // #184
     const p = m.params;
     if (m.mode === 'givre') {   // #168 : une seule expédition en cours par compte, et quota journalier (Bruxelles), dans la transaction
       if (conn().prepare("SELECT 1 FROM creature_explorations WHERE user_id = ? AND status = 'away' AND test = 0 AND params LIKE '%\"mode\":\"givre\"%'").get(userId)) throw new ExploreError(409, 'Une expédition hivernale est déjà en cours.', 'already_away');
@@ -450,9 +503,16 @@ function depart(userId, body = {}, { rand = _rand } = {}) {
     const durationMs = Math.round(p.durationMinutes * MIN);
     const endsMs = nowMs + durationMs;
     const loot = rollLoot(zone, rand);
+    // #170 — trouvailles naturelles selon le régime, tirées et figées au départ avec le reste
+    const fc = _forageOf(m.mode, s), natural = fc ? { diet: _dietKey(row, s) } : null;
+    if (natural) {
+      Object.assign(natural, forage.preview(fc, zone.id, natural.diet));
+      if (!zone.rewards.length && !natural.items.length && !natural.seeds.length) throw new ExploreError(409, 'Rien pour son régime dans ce lieu.', 'nothing_here');   // jamais de sortie payée pour rien
+      for (const [item, q] of Object.entries(forage.roll(fc, zone.id, natural.diet, rand))) loot[item] = (loot[item] ?? 0) + q;
+    }
     const uuid = crypto.randomUUID();
     const params = { mode: m.mode, durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour, rewards: zone.rewards,
-      ...(m.mode === 'givre' ? { dailyMax: p.dailyMax } : {}) };
+      ...(m.mode === 'givre' ? { dailyMax: p.dailyMax } : {}), ...(natural ? { forage: natural } : {}) };
     const id = Number(conn().prepare(`INSERT INTO creature_explorations (uuid, user_id, creature_uuid, test, zone_id, started_ms, ends_ms, stamina_cost, loot, params)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(uuid, userId, row.uuid, row.test ? 1 : 0, zone.id, nowMs, endsMs, p.staminaCost, JSON.stringify(loot), JSON.stringify(params)).lastInsertRowid);
     // Stamina : valeur après le coût, récupération seulement à partir du retour
@@ -475,18 +535,20 @@ function claim(userId, body = {}) {
     const r = conn().prepare("UPDATE creature_explorations SET status = 'claimed', claimed_ms = ? WHERE id = ? AND status = 'away'").run(nowMs, e.id);
     if (r.changes !== 1) throw new ExploreError(409, 'Aucun butin à récupérer.', 'nothing_to_claim');
     const frozen = _json(e.loot, {});
-    const test = !!e.test;
+    const test = !!e.test, natural = !!_json(e.params, {}).forage;   // #170 : sortie partie avec le barème naturel
     // #158 (25/12) : garde-fou final — une ressource du minage n'entre JAMAIS dans l'inventaire réel, même figée par une
     // ancienne configuration ; le butin de recette (registre isolé, jamais crédité) reste tel qu'il a été figé au départ.
     const loot = {};
     for (const [item, qty] of Object.entries(frozen)) {
       if (!(qty > 0)) continue;
-      if (!test && _isMiningItem(item)) continue;
+      if (!test && (_isMiningItem(item) || (forage.isNatural(item) && !natural))) continue;   // #170 : butin naturel réel = tiré par le barème public seulement
       loot[item] = qty;
       // Butin réel (expéditions publiques) : inventaire réel ; butin de RECETTE : registre isolé seulement
       if (!test) monuments.adjustStock('real', userId, item, qty, { kind: 'exploration', ref: `explore:${e.uuid}` });
       conn().prepare('INSERT INTO creature_explore_loot (user_id, exploration_id, item, qty, test, credited) VALUES (?, ?, ?, ?, ?, ?)').run(userId, e.id, item, qty, test ? 1 : 0, test ? 0 : 1);
     }
+    // #171 : les graines de recette alimentent aussi le stock de TEST des cultures (compte en recette seulement)
+    if (test) try { require('./crops').onTestLoot(userId, loot, e.uuid); } catch (err) { console.warn(`[crops] graines de recette non reportées : ${err.message}`); }
     return { payload: { exploration: e.uuid, zone: e.zone_id, loot, test }, result: { exploration: e.uuid, zone: e.zone_id, loot, test, credited: !test } };
   });
 }
@@ -498,6 +560,7 @@ function _expView(e, nowMs) {
   if (!e) return null;
   const phase = _phase(e, nowMs);
   return { uuid: e.uuid, zoneId: e.zone_id, status: e.status, phase, test: !!e.test, startedAt: new Date(e.started_ms).toISOString(), endsAt: new Date(e.ends_ms).toISOString(),
+    trip: { out: PHASE_DEPART, back: PHASE_RETURN },
     durationMs: e.ends_ms - e.started_ms, leftMs: Math.max(0, e.ends_ms - nowMs), progress: Math.max(0, Math.min(1, (nowMs - e.started_ms) / Math.max(1, e.ends_ms - e.started_ms))),
     // Le butin reste secret jusqu'à la récupération
     ...(e.status === 'claimed' ? { loot: _json(e.loot, {}) } : {}) };
@@ -534,6 +597,7 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
   // Dernier butin récupéré : affiché aussi pendant une nouvelle sortie (distinction « dernier butin » / « cumul », #158)
   const last = conn().prepare("SELECT * FROM creature_explorations WHERE creature_uuid = ? AND status = 'claimed' ORDER BY id DESC LIMIT 1").get(row.uuid);
   const tl = m.mode === 'test' ? splitLegacy(lootTotals(userId, { test: true })) : null;
+  const fc = _forageOf(m.mode, s), dk = fc ? _dietKey(row, s) : null;
   const lastView = _expView(last, nowMs);
   if (lastView && lastView.loot) lastView.legacy = Object.keys(splitLegacy(lastView.loot).legacy);
   return {
@@ -541,7 +605,8 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
     // Délai avant de pouvoir repartir (ancrage éventuellement dans le futur : retour d'une exploration en cours)
     staminaReadyInMs: st.value >= p.staminaCost ? 0 : Math.max(0, Math.ceil((p.staminaCost - st.value) * HOUR / p.staminaRegenPerHour) - (nowMs - st.anchorMs)),
     rules: { durationMinutes: p.durationMinutes, staminaCost: p.staminaCost, staminaRegenPerHour: p.staminaRegenPerHour },
-    zones: _zonesOf(m.mode, s).filter(z => z.status === 'active').map(_zonePublic),
+    zones: _zonesOf(m.mode, s).filter(z => z.status === 'active').map(z => ({ ..._zonePublic(z), ...(fc ? { forage: forage.preview(fc, z.id, dk) } : {}) })),
+    ...(fc ? { forage: { diet: forage.dietView(forage.diet(dk) && { diet: forage.diet(dk).id, dietDetail: forage.diet(dk).detail }), simulated: !!row.test && !!s.forage.simulateDiet } } : {}),
     ...(m.mode === 'givre' ? (() => { const d = givreUsedToday(userId, nowMs); return { daily: { used: d.used, max: p.dailyMax, resetInMs: Math.max(0, d.resetMs - nowMs) } }; })() : {}),
     current: _expView(cur, nowMs), last: lastView,
     testLoot: tl ? tl.current : null, testLootLegacy: tl && Object.keys(tl.legacy).length ? tl.legacy : null,
@@ -549,7 +614,7 @@ function creatureState(creature, userId, { nowMs = Date.now(), s = settings() } 
 }
 
 /** Noms et icônes des objets que les zones peuvent rapporter (affichage du joueur). */
-function itemInfo() {
+function itemInfo({ natural = false } = {}) {
   const res = monuments.resources();
   const out = {};
   const s = settings();
@@ -557,6 +622,7 @@ function itemInfo() {
     const x = res.get(r.item);
     out[r.item] = { names: x?.names ?? { fr: r.item }, icon: x?.icon ?? null, image: x?.image ?? null };
   }
+  if (natural || s.forage.public.openedAt) for (const r of forage.RESOURCES) out[r.id] = { names: r.names, icon: r.icon, image: r.image, rarity: r.rarity };   // #170 : recette, ou public dès l'ouverture
   return out;
 }
 
@@ -586,6 +652,7 @@ function resetTest({ confirm } = {}, { actor = 'admin' } = {}) {
 
 /** Retire les explorations en cours d'une créature retirée (remise à zéro de la recette #157) : annulées, sans butin. */
 function retireForCreature(creatureUuid, actor = 'admin') {
+  try { require('./wildCave').cancelFor(creatureUuid); } catch (_) { /* grottes absentes (bases de test partielles) */ }   // #184
   return conn().prepare("UPDATE creature_explorations SET status = 'cancelled', cancelled_by = ? WHERE creature_uuid = ? AND status = 'away'").run(actor, creatureUuid).changes;
 }
 
@@ -600,8 +667,39 @@ function adminView({ nowMs = Date.now() } = {}) {
       stamina: staminaAt({ stamina: c.stamina, staminaMax: c.stamina_max, staminaMs: c.stamina_ms }, s.test.staminaRegenPerHour, nowMs).value, staminaMax: c.stamina_max }));
   const totals = conn().prepare('SELECT test, item, SUM(qty) n FROM creature_explore_loot GROUP BY test, item ORDER BY test DESC, item').all();
   const items = [...monuments.resources().values()].map(r => ({ id: r.id, name: r.names?.fr ?? r.id, source: r.source }));
-  return { settings: s, recent, testCreatures, totals, items,
+  // #170 — catalogue, régimes proposés et butins par espèce et par lieu (aperçu calculé, lecture seule)
+  let dietRows = [];
+  try {
+    dietRows = require('./creatures').species().map(sp => {
+      const key = forage.dietKey(sp), d = forage.diet(key);
+      return { id: sp.id, name: sp.names?.fr ?? sp.id, icon: sp.icon, catalogStatus: sp.catalogStatus, key: d?.key ?? null, diet: d?.names?.fr ?? null,
+        zones: Object.fromEntries(Object.keys(s.forage.tables).map(z => [z, forage.preview(s.forage, z, key)])),
+        publicZones: Object.fromEntries(Object.keys(s.forage.public.tables).map(z => [z, forage.preview(forage.publicCfg(s.forage), z, key)])) };
+    });
+  } catch (_) { dietRows = []; }
+  const forageView = { contract: forage.CONTRACT_VERSION, dietKeys: forage.DIET_KEYS.map(k => ({ key: k, name: forage.diet(k).names.fr })), species: dietRows,
+    resources: forage.RESOURCES.map(r => ({ id: r.id, name: r.names.fr, food: r.food, rarity: r.rarity, seed: r.seed ?? null })) };
+  return { settings: s, recent, testCreatures, totals, items, forage: forageView,
     counts: conn().prepare("SELECT COUNT(*) n, SUM(status = 'away') away, SUM(status = 'claimed') claimed, SUM(status = 'cancelled') cancelled FROM creature_explorations").get() };
+}
+
+/**
+ * #170 — ouvre les butins naturels PUBLICS. Point d'entrée unique de la décision conjointe #170/#171/#172 (GO du propriétaire du
+ * 26/12/2026, commentaires 8092899636 et 8092900080), à appeler DANS sa transaction après avoir ouvert `crops` au public : sans
+ * cultures réelles, une graine ne servirait à rien. Ne rouvre jamais après un OFF fait au panel. Le butin de recette reste isolé.
+ */
+function openPublicForage({ note, actor } = {}) {
+  if (require('./previews').settings('crops').mode !== 'public') throw new ExploreError(409, 'Butins naturels publics : les cultures (#171) doivent être publiques.', 'crops_required');
+  if (String(note ?? '').trim().length < 3) throw new ExploreError(400, 'Butins naturels publics : note obligatoire (autorisation du propriétaire).', 'note_required');
+  const f = settings().forage;
+  if (f.public.openedAt) return { changed: false, enabled: f.public.enabled };
+  return db.runTransaction(() => {
+    const data = _json(conn().prepare('SELECT data FROM creature_explore_settings WHERE id = 1').get()?.data, {});
+    data.forage = { ...f, public: { ...f.public, enabled: true, openedAt: new Date().toISOString() } };
+    conn().prepare("UPDATE creature_explore_settings SET data = ?, updated_at = datetime('now'), updated_by = ? WHERE id = 1").run(JSON.stringify(data), actor ?? 'admin');
+    _audit('explore_settings', { 'forage.public.enabled': { from: false, to: true }, note }, actor);
+    return { changed: true, enabled: true };
+  });
 }
 
 /**
@@ -630,6 +728,10 @@ const OWNER_DECISIONS = [
   // rejouée, et sans effet si le panel a déjà réglé l'ouverture publique (un OFF manuel est respecté).
   { id: 'issue158-public-open-2026-12-25', kind: 'openPublic',
     note: 'GO conditionnel du propriétaire du 25/12/2026 (#158, commentaire 8075943383) : expéditions publiques 2 h (120 min), ⚡40, +20/h, Lisière bois 4–8 crédité dans l\'inventaire ; recette Opalisse 30 min isolée et Niviko #168 inchangés' },
+  // #170 — « développement et test isolé autorisés » : butins naturels ouverts à la créature de RECETTE seulement. Aucun crédit
+  // réel, aucune zone publique. Jamais rejouée ni appliquée si le panel a déjà touché l'interrupteur.
+  { id: 'issue170-forage-test-open-2026-12-26', kind: 'openForage',
+    note: 'Ticket #170 du propriétaire (25/12/2026) : test isolé autorisé — butins naturels selon le régime pour la créature de recette (inventaire de recette, non crédité) ; expéditions publiques et Niviko inchangés' },
 ];
 
 const _OLD_LISIERE_FR = 'Des sous-bois calmes où ramasser du bois mort et quelques pierres.';
@@ -672,6 +774,12 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
               { actor: `décision ${d.id}` });
             done = { 'normal.enabled': 'false → true', normal: '120 min, ⚡40, +20/h', lisiere: zones ? 'bois 3–6 → 4–8' : 'inchangée (réglée dans le panel)' };
           } else done = { 'normal.enabled': `inchangé (${s.normal.enabled}${pubTouched ? ', réglé dans le panel' : ''})` };
+        } else if (d.kind === 'openForage') {
+          const touched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'explore_settings' AND details LIKE '%\"forage.enabled\"%' LIMIT 1").get();
+          if (!s.forage.enabled && !touched) {
+            updateSettings({ forage: { enabled: true }, note: d.note }, { actor: `décision ${d.id}` });
+            done = { 'forage.enabled': 'false → true (recette)' };
+          } else done = { 'forage.enabled': `inchangé (${s.forage.enabled}${touched ? ', réglé dans le panel' : ''})` };
         } else if (d.kind === 'openGivre') {
           const givreTouched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'explore_settings' AND details LIKE '%\"givre.%' LIMIT 1").get();
           if (!s.givre.enabled && !givreTouched) {
@@ -684,8 +792,8 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
         } else done = { 'test.enabled': `inchangé (${s.test.enabled}${untouched ? '' : ', réglé dans le panel'})` };
         _audit('owner_decision', { id: d.id, done }, `décision ${d.id}`);
         c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
-          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : d.kind === 'openPublic' ? 'creature_explore_normal' : 'creature_explore_test',
-            JSON.stringify(d.kind === 'noMiningLoot' ? { updatedBy: s.updatedBy } : d.kind === 'openPublic' ? { normal: s.normal, updatedBy: s.updatedBy }
+          .run(d.id, d.kind === 'openGivre' ? 'creature_explore_givre' : d.kind === 'noMiningLoot' ? 'creature_explore_zones' : d.kind === 'openPublic' ? 'creature_explore_normal' : d.kind === 'openForage' ? 'creature_explore_forage' : 'creature_explore_test',
+            JSON.stringify(d.kind === 'noMiningLoot' ? { updatedBy: s.updatedBy } : d.kind === 'openPublic' ? { normal: s.normal, updatedBy: s.updatedBy } : d.kind === 'openForage' ? { enabled: s.forage.enabled, updatedBy: s.updatedBy }
               : { enabled: d.kind === 'openGivre' ? s.givre.enabled : s.test.enabled, updatedBy: s.updatedBy }), JSON.stringify(done), 'applied');
         return { id: d.id, done };
       });
@@ -699,7 +807,7 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
 }
 
 module.exports = {
-  ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
+  openPublicForage, ExploreError, DEFAULT_SETTINGS, DEFAULT_ZONES, WOOD, init, settings, updateSettings, staminaAt, rollLoot,
   depart, claim, creatureState, itemInfo, lootTotals, splitLegacy, LISIERE_PUBLIC_REWARDS, resetTest, retireForCreature, adminView, OWNER_DECISIONS, applyOwnerDecisions,
-  HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday,
+  HOLIDAY_RESOURCES, GIVRE_ZONES, brusselsDay, givreUsedToday, restOf, spendForCave,
 };

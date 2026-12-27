@@ -500,11 +500,11 @@
    "at": "2026-11-03T05:30:00.000Z"
   },
   "account.verify_reminder": {
-   "text": "Proteggi il tuo account: conferma il tuo indirizzo e-mail in Impostazioni → Account.",
-   "src": "5ec5dc7cc74b",
+   "text": "Proteggi il tuo account: conferma il tuo indirizzo e-mail in Profilo → Impostazioni.",
+   "src": "843b7d3c2c55",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #43, relu)",
-   "at": "2026-12-07T15:00:47.657Z"
+   "by": "claude-opus-5-6 (session #194)",
+   "at": "2026-12-26T21:29:19.060Z"
   },
   "account.verify_sent": {
    "text": "E-mail inviata: clicca sul link che contiene.",
@@ -1675,13 +1675,6 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
-  "beta.banner_report": {
-   "text": "🐞 Segnala un bug",
-   "src": "28e6acde9029",
-   "origin": "ai",
-   "by": "claude-opus-5-5 (session #59, relu)",
-   "at": "2026-11-03T05:30:00.000Z"
-  },
   "beta.cancel": {
    "text": "Chiudi",
    "src": "50eadd29b11c",
@@ -1983,6 +1976,13 @@
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
   },
+  "blk.bonus": {
+   "text": "Bonus",
+   "src": "eeb9866a47e7",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.539Z"
+  },
   "blk.boost_off": {
    "text": "Boost temporaneo: nessuno",
    "src": "422d02e6ffdc",
@@ -2147,6 +2147,13 @@
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
   },
+  "blk.mults": {
+   "text": "Moltiplicatori",
+   "src": "f9fcf437147d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
   "blk.no_coins": {
    "text": "Questo blocco non dà monete.",
    "src": "d98a872ac110",
@@ -2160,6 +2167,27 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.off_block": {
+   "text": "Per un altro blocco",
+   "src": "2a10f0e6833a",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
+  "blk.off_time": {
+   "text": "Non in questo momento",
+   "src": "754951d9e8b7",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
+  "blk.open_bonus": {
+   "text": "Mostra bonus del blocco",
+   "src": "4be4983f54ac",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.538Z"
   },
   "blk.open_coins": {
    "text": "Vedi il calcolo delle monete",
@@ -2175,6 +2203,13 @@
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
   },
+  "blk.other_src": {
+   "text": "Altri",
+   "src": "10771c69aa25",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
   "blk.per_block": {
    "text": "/ blocco",
    "src": "86e2507e7386",
@@ -2189,12 +2224,47 @@
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
   },
+  "blk.reward": {
+   "text": "Ricompensa",
+   "src": "fdbe698f0c50",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.539Z"
+  },
+  "blk.souvenirs": {
+   "text": "Souvenir",
+   "src": "fba69e9484ad",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
+  "blk.tab_coins": {
+   "text": "Monete",
+   "src": "9573520bd14d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
+  },
+  "blk.tab_dmg": {
+   "text": "Piccone",
+   "src": "8c365a9e9e49",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.339Z"
+  },
   "blk.title": {
    "text": "Dettaglio del blocco",
    "src": "10838e29d0c5",
    "origin": "ai",
    "by": "claude-opus-5-5 (session #133, relu)",
    "at": "2026-12-09T21:57:19.057Z"
+  },
+  "blk.trophies": {
+   "text": "Trofei",
+   "src": "91a11b38ddc5",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #174, relu)",
+   "at": "2026-12-26T05:41:35.340Z"
   },
   "block.amethyste": {
    "text": "Ametista",
@@ -2906,6 +2976,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "collection.tab_creatures": {
+   "text": "🦎 {DIGLINGS}",
+   "src": "8ff9c2960d82",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #192)",
+   "at": "2026-12-26T20:44:06.666Z"
   },
   "collection.tab_events": {
    "text": "🎉 Eventi",
@@ -3655,6 +3732,132 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #39, relu)",
    "at": "2026-11-03T13:49:23.660Z"
+  },
+  "events.flt_all_blocks": {
+   "text": "Tutti i blocchi",
+   "src": "96ac5bf7bccc",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.042Z"
+  },
+  "events.flt_all_days": {
+   "text": "tutti i giorni",
+   "src": "58d344efe04a",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.125Z"
+  },
+  "events.flt_always": {
+   "text": "Sempre",
+   "src": "6098a834bc63",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.271Z"
+  },
+  "events.flt_block": {
+   "text": "Scegli un blocco o una categoria",
+   "src": "25f85b6fc13d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.013Z"
+  },
+  "events.flt_cat": {
+   "text": "{cat} (tutta la categoria)",
+   "src": "3d94850ed604",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.077Z"
+  },
+  "events.flt_day": {
+   "text": "Scegli un giorno della settimana",
+   "src": "c6a7f608e773",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.101Z"
+  },
+  "events.flt_effect": {
+   "text": "Effetto",
+   "src": "83f387ebcf05",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.249Z"
+  },
+  "events.flt_empty": {
+   "text": "Nessuno dei tuoi souvenir dà un bonus per questa scelta.",
+   "src": "b5722352f57e",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.224Z"
+  },
+  "events.flt_fx_charge_save_pct": {
+   "text": "Colpi senza carica",
+   "src": "3b12d689b114",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.388Z"
+  },
+  "events.flt_fx_coins_pct": {
+   "text": "Monete",
+   "src": "9573520bd14d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.365Z"
+  },
+  "events.flt_fx_damage_flat": {
+   "text": "Danni per colpo",
+   "src": "341649f75989",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.342Z"
+  },
+  "events.flt_list_day": {
+   "text": "Legati al giorno: {day}",
+   "src": "48edfb200797",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.422Z"
+  },
+  "events.flt_list_exact": {
+   "text": "Un solo blocco della categoria (non contato)",
+   "src": "1d1e2a1e65e9",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.446Z"
+  },
+  "events.flt_preview": {
+   "text": "Solo un’anteprima: nella tua partita non cambia nulla.",
+   "src": "f29d4b0d4e7d",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.201Z"
+  },
+  "events.flt_reset": {
+   "text": "Mostra tutto",
+   "src": "e5fe33c6408f",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.176Z"
+  },
+  "events.flt_some_days": {
+   "text": "Certi giorni",
+   "src": "7d0909b18832",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.296Z"
+  },
+  "events.flt_today": {
+   "text": "oggi",
+   "src": "3aae4817e14c",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.149Z"
+  },
+  "events.flt_total": {
+   "text": "Totale",
+   "src": "bba745e2169c",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #176, relu)",
+   "at": "2026-12-27T01:02:26.320Z"
   },
   "events.found_on": {
    "text": "Trovato il {date}",
@@ -5008,11 +5211,11 @@
    "at": "2026-12-06T03:11:14.961Z"
   },
   "help.topics.festive.more2": {
-   "text": "La neve si disattiva in Impostazioni → Visualizzazione. Tutto finisce alla fine di dicembre, a mezzanotte (ora di Bruxelles); i frammenti guadagnati restano tuoi.",
-   "src": "91d1b0cfc68c",
+   "text": "La neve si disattiva in Profilo → Impostazioni → Visualizzazione. Tutto finisce alla fine di dicembre, a mezzanotte (ora di Bruxelles); i frammenti guadagnati restano tuoi.",
+   "src": "0837d8376f39",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #103, relu)",
-   "at": "2026-12-06T03:11:14.962Z"
+   "by": "claude-opus-5-6 (session #194)",
+   "at": "2026-12-26T21:29:19.060Z"
   },
   "help.topics.festive.short": {
    "text": "A dicembre nevica nella miniera e a volte, scavando, compaiono rari blocchi festivi: pupazzo di neve, palla di neve, pacco regalo, pan di zenzero, berretto di Babbo Natale e tappo di Capodanno. Rompine uno da solo: ti dà un frammento garantito, oltre alle sue monete.",
@@ -5239,11 +5442,11 @@
    "at": "2026-11-05T17:00:00.000Z"
   },
   "help.topics.relics.short": {
-   "text": "Le reliquie danno bonus permanenti: più danni, più monete, più frammenti, più blocchi rari… Sbloccale e poi potenziale con i frammenti, nella scheda {tab_collection}. Si conservano da una stagione all'altra.",
-   "src": "3009c0490697",
+   "text": "Le reliquie danno bonus permanenti: più danni, più monete, più frammenti, più blocchi rari… Sbloccale e poi potenziale con i frammenti, nella scheda {tab_upgrades}, vista «Reliquie». Si conservano da una stagione all'altra.",
+   "src": "5bf89bb74f3f",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #78, relu)",
-   "at": "2026-11-05T17:00:00.000Z"
+   "by": "claude-opus-5-6 (session #192)",
+   "at": "2026-12-26T20:44:06.671Z"
   },
   "help.topics.relics.title": {
    "text": "Reliquie",
@@ -6215,11 +6418,11 @@
    "at": "2026-12-06T04:16:30.452Z"
   },
   "minelog.empty": {
-   "text": "Ancora nessun evento di scavo. Ritrovamenti, gemme, forzieri e frammenti appariranno qui.",
-   "src": "0e433f99caf3",
+   "text": "Ancora nessun evento notevole. Uova, gemme, ritrovamenti e forzieri dal contenuto raro appariranno qui.",
+   "src": "c23945bbc7b6",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #106, relu)",
-   "at": "2026-12-06T04:16:30.452Z"
+   "by": "claude-opus-5-6 (session #189, relu)",
+   "at": "2026-12-26T19:34:24.011Z"
   },
   "minelog.filter_all": {
    "text": "Tutto",
@@ -6243,11 +6446,11 @@
    "at": "2026-12-06T04:16:30.452Z"
   },
   "minelog.local_note": {
-   "text": "Gli ultimi {n} messaggi utili, salvati solo su questo dispositivo (cancellati alla disconnessione). I danni non vengono registrati.",
-   "src": "0200b750e56f",
+   "text": "I tuoi ultimi {n} eventi notevoli, salvati solo su questo dispositivo (cancellati alla disconnessione).",
+   "src": "d1f385e46784",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #106, relu)",
-   "at": "2026-12-06T04:16:30.452Z"
+   "by": "claude-opus-5-6 (session #189, relu)",
+   "at": "2026-12-26T19:34:24.011Z"
   },
   "minelog.open": {
    "text": "Diario di scavo",
@@ -6477,6 +6680,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #50, relu)",
    "at": "2026-11-07T09:39:38.934Z"
+  },
+  "news.egg_ready": {
+   "text": "Il tuo uovo è pronto a schiudersi",
+   "src": "4cd031f971a2",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #191)",
+   "at": "2026-12-26T20:18:43.990Z"
   },
   "news.empty_latest": {
    "text": "Nessuna notizia al momento.",
@@ -7750,6 +7960,13 @@
    "by": "claude-opus-5-5 (session #71)",
    "at": "2026-11-05T01:31:31.078Z"
   },
+  "pickaxe.refill_aria": {
+   "text": "Ricarica il piccone",
+   "src": "335bb9d6db6b",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.538Z"
+  },
   "pickaxe.refill_desc": {
    "text": "+{add} colpi per {cost} monete",
    "src": "6bb496b0649a",
@@ -8282,12 +8499,12 @@
    "by": "claude-opus-5-5 (session #115, relu)",
    "at": "2026-12-06T21:16:30.038Z"
   },
-  "profile.row_settings": {
-   "text": "Impostazioni dell’account",
-   "src": "750b555fe613",
+  "profile.row_settings_state": {
+   "text": "Account, password, lingua, suoni",
+   "src": "b1cc547a5b2f",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #115, relu)",
-   "at": "2026-12-06T21:16:30.038Z"
+   "by": "claude-opus-5-6 (session #194)",
+   "at": "2026-12-26T21:29:19.060Z"
   },
   "profile.season_title": {
    "text": "Stagione",
@@ -9720,6 +9937,48 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "season.uncounted.auto": {
+   "text": "I blocchi rotti solo dall'Auto-Dig o da una bomba sono a parte: non è una penalità.",
+   "src": "3d0a14267003",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.before": {
+   "text": "di cui {n} prima della nuova regola",
+   "src": "ed353b282708",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.fast": {
+   "text": "Tocchi troppo veloci",
+   "src": "13adcdfde4b2",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.line": {
+   "text": "Blocchi non contati: {n}",
+   "src": "4767861de56b",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.refused": {
+   "text": "Non convalidati dal server",
+   "src": "f3375d03b6a2",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
+  "season.uncounted.rule": {
+   "text": "Un blocco deve aver ricevuto almeno un colpo manuale valido per contare.",
+   "src": "b6fb15c6dd10",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #118)",
+   "at": "2026-12-26T10:57:19.810Z"
+  },
   "season.your_stats": {
    "text": "Le tue statistiche",
    "src": "2e7b5aadf633",
@@ -10281,11 +10540,11 @@
    "at": "2026-11-05T17:34:15.700Z"
   },
   "tutorial.steps.more": {
-   "text": "Ritrovamenti, eventi e reliquie sono in «{tab_collection}»; il ? in alto riapre l’aiuto e questo tutorial.",
-   "src": "090748303a5b",
+   "text": "Ritrovamenti ed eventi: «{tab_collection}»; reliquie: «{tab_upgrades}»; il ? in alto riapre l’aiuto e questo tutorial.",
+   "src": "f4be41ea12a0",
    "origin": "ai",
-   "by": "claude-opus-5-5 (session #79, relu)",
-   "at": "2026-11-05T17:34:15.700Z"
+   "by": "claude-opus-5-6 (session #192)",
+   "at": "2026-12-26T20:44:06.671Z"
   },
   "tutorial.steps.ranking": {
    "text": "Nella classifica della stagione contano solo i blocchi rotti a mano, non la profondità.",
@@ -10370,6 +10629,20 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.bonus_explain": {
+   "text": "Guarda una breve pubblicità (simulata durante la beta): le tue monete valgono ×{mult} per {min} min.",
+   "src": "fd562cc53f1c",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.539Z"
+  },
+  "ui.bonus_watch": {
+   "text": "Guarda",
+   "src": "1aec7de71f2f",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-26T22:12:07.539Z"
   },
   "ui.boost_active": {
    "text": "⚡ Bonus monete ×{mult} attivo",
@@ -11214,6 +11487,13 @@
    "origin": "ai",
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
+  },
+  "ui.upgrades_tabs_aria": {
+   "text": "Potenziamenti e reliquie",
+   "src": "7e9ceca6ff3a",
+   "origin": "ai",
+   "by": "claude-opus-5-6 (session #192)",
+   "at": "2026-12-26T20:44:06.668Z"
   },
   "ui.view_collection": {
    "text": "📦 Collezione",

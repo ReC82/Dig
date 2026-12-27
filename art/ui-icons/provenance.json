@@ -206,6 +206,278 @@
     },
     "masterSha256": "e1dba2344b61408004bc7b7e40e286eda1d6ffb9149b12b966dc2dfe34fe11a1"
    }
+  },
+  "duel": {
+   "target": "ui:duel",
+   "sha": "428118395697750a",
+   "file": "duel-428118395697750a.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Duel\" (French label: \"Raccourci Duel (en haut à gauche du bloc)\"), the small \"Duel\" shortcut button of the mining screen that opens the one-versus-one miner duels; the icon must clearly evoke this function and nothing else. Visual description: Two rival miners' heads in profile facing each other nose to nose, game interface pictogram in a premium stylized 3D low-poly style. Two bold stylized realistic miner heads seen strictly from the side, staring each other down face to face with determined looks: the left one a bearded man with a yellow mining helmet, the right one a woman with a red mining helmet, each helmet with a small headlamp; heads and helmets only, cropped at the neck, very large in the frame, a thin bright gap between the two noses; no weapons, no swords, no gloves, no bodies; the CONFRONTATION must read at 24 pixels. Palette: warm skin tones, bright yellow helmet on the left, bright red helmet on the right, brown beard, warm white headlamps. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Raccourci Duel (en haut à gauche du bloc)",
+     "en": "Duel",
+     "context": "small \"Duel\" shortcut button of the mining screen that opens the one-versus-one miner duels"
+    },
+    "brief": {
+     "subject": "Two rival miners' heads in profile facing each other nose to nose",
+     "details": "Two bold stylized realistic miner heads seen strictly from the side, staring each other down face to face with determined looks: the left one a bearded man with a yellow mining helmet, the right one a woman with a red mining helmet, each helmet with a small headlamp; heads and helmets only, cropped at the neck, very large in the frame, a thin bright gap between the two noses; no weapons, no swords, no gloves, no bodies; the CONFRONTATION must read at 24 pixels.",
+     "palette": "Palette: warm skin tones, bright yellow helmet on the left, bright red helmet on the right, brown beard, warm white headlamps.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Duel\" (French label: \"Raccourci Duel (en haut à gauche du bloc)\"), the small \"Duel\" shortcut button of the mining screen that opens the one-versus-one miner duels; the icon must clearly evoke this function and nothing else. Visual description: Two rival miners' heads in profile facing each other nose to nose, game interface pictogram in a premium stylized 3D low-poly style. Two bold stylized realistic miner heads seen strictly from the side, staring each other down face to face with determined looks: the left one a bearded man with a yellow mining helmet, the right one a woman with a red mining helmet, each helmet with a small headlamp; heads and helmets only, cropped at the neck, very large in the frame, a thin bright gap between the two noses; no weapons, no swords, no gloves, no bodies; the CONFRONTATION must read at 24 pixels. Palette: warm skin tones, bright yellow helmet on the left, bright red helmet on the right, brown beard, warm white headlamps. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0825,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38442,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.23828125,
+      "right": 0.1201171875,
+      "bottom": 0.2373046875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       149,
+       91,
+       52
+      ],
+      "highlightRatio": 0.305,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.37,
+       "bloc pierre (#374151)": 1.87,
+       "page (#111827)": 3.22
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.502,
+      "partialRatio": 0.4982
+     }
+    },
+    "masterSha256": "7ba501c22f14a0f1545e0a46cced9d5bdf6b06eafcc5eb31f9e34878eb0ea1e3"
+   }
+  },
+  "medaille_argent": {
+   "target": "ui:medaille_argent",
+   "sha": "ce03998146be56c1",
+   "file": "medaille_argent-ce03998146be56c1.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Silver medal\" (French label: \"Médaille d'argent (2e)\"), the second-place medal shown in the seasonal leaderboard; the icon must clearly evoke this function and nothing else. Visual description: A round silver medal with a short ribbon, game interface pictogram in a premium stylized 3D low-poly style. Same shape as the gold medal: disc with a raised star, short V ribbon; no digits or letters. Palette: polished silver medal, red and blue ribbon. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Médaille d'argent (2e)",
+     "en": "Silver medal",
+     "context": "second-place medal shown in the seasonal leaderboard"
+    },
+    "brief": {
+     "subject": "A round silver medal with a short ribbon",
+     "details": "Same shape as the gold medal: disc with a raised star, short V ribbon; no digits or letters.",
+     "palette": "Palette: polished silver medal, red and blue ribbon.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Silver medal\" (French label: \"Médaille d'argent (2e)\"), the second-place medal shown in the seasonal leaderboard; the icon must clearly evoke this function and nothing else. Visual description: A round silver medal with a short ribbon, game interface pictogram in a premium stylized 3D low-poly style. Same shape as the gold medal: disc with a raised star, short V ribbon; no digits or letters. Palette: polished silver medal, red and blue ribbon. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0819,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34952,
+    "checks": {
+     "margins": {
+      "left": 0.22265625,
+      "top": 0.1201171875,
+      "right": 0.2216796875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       134,
+       119,
+       127
+      ],
+      "highlightRatio": 0.418,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.79,
+       "bloc pierre (#374151)": 2.44,
+       "page (#111827)": 4.2
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.588,
+      "partialRatio": 0.4123
+     }
+    },
+    "masterSha256": "5cec75bf72e977843da3b045ef564ecfa8235af87e9421cf7d46fb396b33f925"
+   }
+  },
+  "medaille_bronze": {
+   "target": "ui:medaille_bronze",
+   "sha": "850bc715e32c9bb1",
+   "file": "medaille_bronze-850bc715e32c9bb1.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Bronze medal\" (French label: \"Médaille de bronze (3e)\"), the third-place medal shown in the seasonal leaderboard; the icon must clearly evoke this function and nothing else. Visual description: A round bronze medal with a short ribbon, game interface pictogram in a premium stylized 3D low-poly style. Same shape as the gold medal: disc with a raised star, short V ribbon; no digits or letters. Palette: warm bronze medal, red and blue ribbon. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Médaille de bronze (3e)",
+     "en": "Bronze medal",
+     "context": "third-place medal shown in the seasonal leaderboard"
+    },
+    "brief": {
+     "subject": "A round bronze medal with a short ribbon",
+     "details": "Same shape as the gold medal: disc with a raised star, short V ribbon; no digits or letters.",
+     "palette": "Palette: warm bronze medal, red and blue ribbon.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Bronze medal\" (French label: \"Médaille de bronze (3e)\"), the third-place medal shown in the seasonal leaderboard; the icon must clearly evoke this function and nothing else. Visual description: A round bronze medal with a short ribbon, game interface pictogram in a premium stylized 3D low-poly style. Same shape as the gold medal: disc with a raised star, short V ribbon; no digits or letters. Palette: warm bronze medal, red and blue ribbon. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0819,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35050,
+    "checks": {
+     "margins": {
+      "left": 0.2451171875,
+      "top": 0.1201171875,
+      "right": 0.24609375,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       145,
+       88,
+       65
+      ],
+      "highlightRatio": 0.217,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.32,
+       "bloc pierre (#374151)": 1.8,
+       "page (#111827)": 3.1
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.628,
+      "partialRatio": 0.372
+     }
+    },
+    "masterSha256": "a0bf0a90a6ce5ab5d02d1a39904dcda7997b62c1e5ee3934694de98a93e7b535"
+   }
+  },
+  "construire": {
+   "target": "ui:construire",
+   "sha": "6bef95c63736a8f8",
+   "file": "construire-6bef95c63736a8f8.webp",
+   "meta": {
+    "kind": "ui",
+    "prompt": "Interface pictogram to depict: \"Build\" (French label: \"Construire (bulle marteau de la carte du village)\"), the small round \"Build\" button at the bottom right of the player's village map, opens the list of buildings; shown next to a matching pickaxe button; the icon must clearly evoke this function and nothing else. Visual description: A single sturdy carpenter's hammer, game interface pictogram in a premium stylized 3D low-poly style. Classic builder's hammer, diagonal, chunky steel head with a flat striking face and a short claw, thick wooden handle. A hammer only: not a pickaxe, no gear, no nails. Palette: steel gray head, warm brown handle. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "ui-v1.2",
+    "identity": null,
+    "uiTarget": {
+     "name": "Construire (bulle marteau de la carte du village)",
+     "en": "Build",
+     "context": "small round \"Build\" button at the bottom right of the player's village map, opens the list of buildings; shown next to a matching pickaxe button"
+    },
+    "brief": {
+     "subject": "A single sturdy carpenter's hammer",
+     "details": "Classic builder's hammer, diagonal, chunky steel head with a flat striking face and a short claw, thick wooden handle. A hammer only: not a pickaxe, no gear, no nails.",
+     "palette": "Palette: steel gray head, warm brown handle.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "Interface pictogram to depict: \"Build\" (French label: \"Construire (bulle marteau de la carte du village)\"), the small round \"Build\" button at the bottom right of the player's village map, opens the list of buildings; shown next to a matching pickaxe button; the icon must clearly evoke this function and nothing else. Visual description: A single sturdy carpenter's hammer, game interface pictogram in a premium stylized 3D low-poly style. Classic builder's hammer, diagonal, chunky steel head with a flat striking face and a short claw, thick wooden handle. A hammer only: not a pickaxe, no gear, no nails. Palette: steel gray head, warm brown handle. One single bold symbol with a strong simple silhouette that stays instantly recognisable at 24 to 32 pixels: few large facets, no small details, high contrast against a dark interface. Softly illuminated by a warm golden-white key light from the upper left. Slight three-quarter view, centered. No text, no letters, no border, no button shape, no background plate, no scenery, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, symbol occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0821,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 32240,
+    "checks": {
+     "margins": {
+      "left": 0.1298828125,
+      "top": 0.1201171875,
+      "right": 0.12890625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       123,
+       101,
+       86
+      ],
+      "highlightRatio": 0.232,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.39,
+       "bloc pierre (#374151)": 1.89,
+       "page (#111827)": 3.25
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.727,
+      "partialRatio": 0.273
+     }
+    },
+    "masterSha256": "ca1812740ca43078a06d3ea8495e97b181da6faf526a08d21bfd9a62db5f1597"
+   }
   }
  },
  "calls": [
@@ -274,6 +546,114 @@
     },
     "total_tokens": 3120
    }
+  },
+  {
+   "target": "ui:duel",
+   "sha": "428118395697750a",
+   "at": "2026-12-26T22:04:00.435Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0825,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33448,
+   "usage": {
+    "input_tokens": 1425,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 401
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3181
+   }
+  },
+  {
+   "target": "ui:medaille_argent",
+   "sha": "ce03998146be56c1",
+   "at": "2026-12-26T23:35:08.698Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0819,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30217,
+   "usage": {
+    "input_tokens": 1302,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 278
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3058
+   }
+  },
+  {
+   "target": "ui:medaille_bronze",
+   "sha": "850bc715e32c9bb1",
+   "at": "2026-12-26T23:35:43.918Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0819,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30346,
+   "usage": {
+    "input_tokens": 1303,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 279
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3059
+   }
+  },
+  {
+   "target": "ui:construire",
+   "sha": "6bef95c63736a8f8",
+   "at": "2026-12-27T01:23:20.792Z",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0821,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 27920,
+   "usage": {
+    "input_tokens": 1341,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 317
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3097
+   }
+  }
+ ],
+ "reuse": {
+  "quete_coins100": "pieces",
+  "quete_find_gem": "gemmes"
+ },
+ "refused": [
+  {
+   "target": "ui:bomb_petard_terre",
+   "at": "2026-12-26T23:36:12Z",
+   "model": "gpt-image-2.5-sunburst",
+   "error": "400 moderation_blocked",
+   "cost_usd": 0
+  },
+  {
+   "target": "ui:bomb_bombe_roche",
+   "at": "2026-12-26T23:36:43Z",
+   "model": "gpt-image-2.5-sunburst",
+   "error": "400 moderation_blocked",
+   "cost_usd": 0
   }
  ]
 }

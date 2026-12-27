@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+/**
+ * tools/creatures/generate-cave.js — décors définitifs de la grotte des Karstos (#184), UNE image par commande, hors ligne.
+ * Autorisation : commentaire du propriétaire du 26/12/2026 sur #184 (crédits réapprovisionnés) et politique #154. Crédits prépayés
+ * seulement, aucun nouvel essai automatique, au plus 2 essais par décor. Clé lue par tools/icons/openai-images.js, jamais affichée.
+ * Référence jointe : le dessin provisoire (composition : les étapes sont posées dessus par l'écran) ou, pour le nid, l'œuf définitif.
+ *
+ * Usage : node tools/creatures/generate-cave.js <calcaire|arene|nid> [--dry-run]   → art/creatures/caves/source/<id>-<horodatage>.png
+ *         node tools/creatures/generate-cave.js --export                          → WebP dans public/assets/creatures/caves/v2/ (sans appel)
+ */
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path');
+const sharp = require('sharp');
+const oa = require('../icons/openai-images');
+const ROOT = path.resolve(__dirname, '..', '..'), SRC = path.join(ROOT, 'art/creatures/caves/source'), OUT = path.join(ROOT, 'public/assets/creatures/caves/v2');
+const LOT = process.env.DIG_CAVES_LEDGER || path.join(os.homedir(), '.local', 'state', 'dig-icons', 'caves-184.jsonl');
+
+const STYLE = 'Stylized softly faceted low-poly painterly illustration for a cozy mobile mining game, rich but readable, gentle depth. ' +
+  'Limestone cave: cream and warm beige rock, deep blue-teal shadows, glowing teal cave moss and tiny floating teal light motes. ' +
+  'No animals, no creatures, no people, no text, no letters, no numbers, no logo, no border, no UI. Fills the whole image edge to edge. ';
+const SCENES = {
+  calcaire: { ref: 'calcaire.svg', size: [960, 640], prompt: STYLE + 'Side cutaway view of the whole cave, used as a map. Keep exactly the composition of the reference image: bright warm daylight ' +
+    'entrance on the far left edge, stalactites hanging from the ceiling, one winding pale stepping-stone path that starts at the lower left, rises and dips along the rocky ground and climbs to a high ' +
+    'ledge at the right edge, where a round nest of small stalagmites holds one cream limestone egg in a soft teal glow. Redraw it with far richer rock shapes, light and materials than the reference. ' +
+    'The path stays clear and uncluttered: game markers will be placed on it.' },
+  arene: { ref: 'arene.svg', size: [960, 540], prompt: STYLE + 'Background of a turn-based duel inside the cave. Keep the composition of the reference image: a wide calm flat limestone floor fills the ' +
+    'lower 40 percent, with one lighter flat stone area at the lower left and one at the middle right where two small creatures will stand; behind, a deep dark blue-teal cavern wall with soft glowing moss, ' +
+    'large stalactites only along the top edge, small stalagmites only at the far sides. The centre stays empty and low in contrast.' },
+  nid: { ref: 'egg', size: [960, 640], prompt: STYLE + 'The heart of the cave: a wide round nest made of smooth cream stalagmites and soft glowing teal moss, standing on a limestone ledge in the centre. ' +
+    'Exactly the egg of the reference image rests upright inside the nest, same shape, bands and glowing teal veins, softly lit from below. Stalactites frame the top, calm dark blue-teal cavern behind, ' +
+    'a feeling of quiet reward.' },
+};
+
+const eggFile = () => { const d = path.join(ROOT, 'art/creatures/karsto'); return path.join(d, fs.readdirSync(d).find(f => /^oeuf-.*\.webp$/.test(f))); };
+const latest = id => fs.readdirSync(SRC).filter(f => f.startsWith(`${id}-2`) && f.endsWith('.png')).sort().pop();
+
+async function exportAll() {
+  fs.mkdirSync(OUT, { recursive: true });
+  for (const [id, s] of Object.entries(SCENES)) {
+    const f = latest(id);
+    if (!f) { console.warn(`source absente : ${id}`); continue; }
+    await sharp(path.join(SRC, f)).resize(...s.size, { fit: 'cover' }).webp({ quality: 80, effort: 6 }).toFile(path.join(OUT, `${id}.webp`));
+    console.log(`${id}.webp ← ${f}`);
+  }
+  const d = path.join(ROOT, 'art/creatures/karsto');
+  for (const [prefix, name] of [['creature-', 'karsto'], ['oeuf-', 'karsto-oeuf']]) fs.copyFileSync(path.join(d, fs.readdirSync(d).find(f => f.startsWith(prefix))), path.join(OUT, `${name}.webp`));
+}
+
+async function main() {
+  const id = process.argv[2];
+  if (id === '--export') return exportAll();
+  const s = SCENES[id];
+  if (!s) throw new Error(`décor inconnu : ${id} (${Object.keys(SCENES).join(', ')})`);
+  const cfg = oa.loadConfig(), budget = oa.checkBudget(cfg, 1, oa.readLedger(LOT));
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dig-cave-ref-')), `${id}-ref.png`);
+  try {
+    await sharp(s.ref === 'egg' ? eggFile() : path.join(SRC, s.ref)).png().toFile(tmp);
+    const req = oa.buildRequest(cfg, { prompt: s.prompt, reference: tmp, size: '1536x1024', inputFidelity: null });
+    req.body.set('background', 'opaque');
+    console.log(`[grotte] ${id} : ${req.params.model}, ${req.params.quality} — lot ${budget.spent.toFixed(4)} USD`);
+    if (process.argv.includes('--dry-run')) return;
+    const t0 = Date.now(), base = { at: new Date().toISOString(), source: 'caves-184', target: `cave:${id}`, model: req.params.model, endpoint: 'images/edits', params: { size: '1536x1024', quality: req.params.quality, background: 'opaque' } };
+    const log = e => { oa.appendLedger(e, LOT); oa.appendLedger(e); };
+    let out;
+    try { out = await oa.callImages(cfg, req); }
+    catch (err) { log({ ...base, ok: false, error: err.message.slice(0, 300), cost_usd: 0, cost_basis: 'échec', duration_ms: Date.now() - t0 }); throw err; }
+    const cost = oa.costFromUsage(cfg, out.usage), file = path.join(SRC, `${id}-${base.at.replace(/[-:]/g, '').replace(/\..*/, '')}.png`);
+    fs.writeFileSync(file, out.png);
+    log({ ...base, ok: true, file: path.relative(ROOT, file), cost_usd: cost.cost_usd, cost_basis: cost.basis, duration_ms: Date.now() - t0, usage: out.usage });
+    console.log(`[grotte] OK → ${path.relative(ROOT, file)} — ${cost.cost_usd} USD`);
+  } finally { fs.rmSync(path.dirname(tmp), { recursive: true, force: true }); }
+}
+if (require.main === module) main().catch(err => { console.error(err.message); process.exit(1); });
+module.exports = { SCENES };

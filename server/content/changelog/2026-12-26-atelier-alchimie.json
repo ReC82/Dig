@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-26-atelier-alchimie",
+  "ticket": 169,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⚗️",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/village/v1/alchemy-1-256.webp",
+  "titles": {
+    "fr": "L'Atelier d'alchimie ouvre dans ton village",
+    "en": "The Alchemy workshop opens in your village",
+    "nl": "De Alchemistenwerkplaats opent in je dorp",
+    "es": "El Taller de alquimia abre en tu pueblo"
+  },
+  "summaries": {
+    "fr": "Construis l'atelier, puis fabrique des catalyseurs avec des gemmes et du charbon. Utilise-les sur un œuf au chaud et soigné pour gagner 10, 30 ou 60 minutes d'incubation. C'est toi qui choisis quand les utiliser.",
+    "en": "Build the workshop, then craft catalysts with gems and coal. Use them on a warm, cared-for egg to save 10, 30 or 60 minutes of incubation. You choose when to use them.",
+    "nl": "Bouw de werkplaats en maak katalysatoren met edelstenen en steenkool. Gebruik ze op een warm en verzorgd ei om 10, 30 of 60 minuten broedtijd te winnen. Jij kiest wanneer je ze gebruikt.",
+    "es": "Construye el taller y fabrica catalizadores con gemas y carbón. Úsalos en un huevo caliente y cuidado para ganar 10, 30 o 60 minutos de incubación. Tú eliges cuándo usarlos."
+  }
+}

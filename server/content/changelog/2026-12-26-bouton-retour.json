@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-bouton-retour",
+  "ticket": 196,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "↩️",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Le bouton Retour de ton téléphone ne quitte plus le jeu par surprise",
+    "en": "Your phone's Back button no longer closes the game by surprise",
+    "nl": "De terugknop van je telefoon sluit het spel niet meer onverwacht",
+    "es": "El botón Atrás de tu teléfono ya no cierra el juego por sorpresa"
+  },
+  "summaries": {
+    "fr": "Le problème du bouton Retour est corrigé : il ferme la fenêtre ouverte ou te ramène à l'écran d'où tu viens, par exemple du village à la mine. Depuis la mine, il quitte le jeu comme avant.",
+    "en": "The Back button problem is fixed: it closes the open window or takes you to the previous screen, for example from the village to the mine. From the mine, it leaves the game as before.",
+    "nl": "Het probleem met de terugknop is opgelost: hij sluit het open venster of brengt je naar het vorige scherm, bijvoorbeeld van het dorp naar de mijn. Vanuit de mijn verlaat je het spel zoals voorheen.",
+    "es": "El problema del botón Atrás está corregido: cierra la ventana abierta o te lleva a la pantalla anterior, por ejemplo de la aldea a la mina. Desde la mina, sale del juego como antes."
+  }
+}

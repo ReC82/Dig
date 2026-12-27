@@ -1,4 +1,4 @@
-# DIGORCH — installation unique #101 + #139 + #154 (procédure du 24/12/2026)
+# DIGORCH — installation unique #101 + #139 + #154 + #197 (procédure du 24/12/2026)
 
 Remplace `../apply.sh`, `../rollback.sh` (06/12) et `../../ticket-139/apply-hold-labels.sh` (21/12), désormais
 neutralisés (ils s'arrêtent tout de suite, code 2). L'inventaire `../queue-review-2026-12-05.PERIME-ne-pas-appliquer.json`
@@ -8,7 +8,7 @@ est périmé : ne jamais l'appliquer ; la revue est recalculée au moment de l'i
 
 | Fichier | Contenu installé | Empreinte avant → après |
 |---|---|---|
-| `lqorch.py` | #101 (statuts, contrôle « servi en production », e-mails début/fin sans doublon, `relabel`) + #139 (`LQ_HOLD_LABELS`) + 24/12 : `relabel` ne déplace plus `gh_since` | `1aeb6e0a…` → `c342a738…` |
+| `lqorch.py` | #101 (statuts, contrôle « servi en production », e-mails début/fin sans doublon, `relabel`) + #139 (`LQ_HOLD_LABELS`) + 24/12 : `relabel` ne déplace plus `gh_since` + #197 (section « POUR VOUS » de `digorch status`, 26/12) | `1aeb6e0a…` → `e77036d4…` |
 | `session_prompt.md` | #101 (états sans « en attente de validation ») + #154 (cadre IA : crédits disponibles, jamais d'achat/recharge ; « cadre #22 » remplacé, DA pierre C + `legacy` conservés) | `bb4fda1a…` → `093037c6…` |
 | `instance.env` | #101 (labels, `LQ_DEPLOY_GATE`, `LQ_NOTIFY_START`) + #139 (`LQ_HOLD_LABELS='["backlog:concept"]'`) + FAILED → « statut: bloqué — technique » | `8455cdb4…` → `69db72af…` |
 
@@ -45,7 +45,7 @@ arrière (rien d'installé, mode remis).
    ni modifiable par `ubuntu` ; patchs `-F0`, 3 fichiers exacts, empreintes finales attendues, compilation sans
    écriture). Les tests tournent en `ubuntu` sur des **copies** placées dans une **zone de test séparée**
    (`/tmp/dig-session-101-tests-…`, 700, propriétaire `ubuntu`, TMPDIR et `__pycache__` inscriptibles) :
-   `run-code-tests.sh` = 44 contrôles #101 + 8 contrôles #23 + 20 contrôles combinés #139/#154/revue. Après les
+   `run-code-tests.sh` = 44 contrôles #101 + 8 contrôles #23 + 26 contrôles combinés #139/#154/#197/revue. Après les
    tests, la zone est supprimée et la préparation root re-contrôlée (propriétaire, mode, contenu, empreintes) ;
    elle l'est encore juste avant l'écriture (étape 6).
 3. Sauvegarde `~/backups/dig-orch/config-<date>-pre-101-139-154/` : copie de `/opt/dig-orch`, empreintes

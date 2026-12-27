@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T03:19:24.331Z",
+  "material": "poisson",
+  "candidate": "poisson-20261226-031854-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One freshly caught small lake fish, premium stylized 3D low-poly game resource icon. A single plump freshwater fish seen from the side, faceted scales, neat fins and tail, calm friendly look. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: silver-blue and teal scales, pale cream belly, soft orange fins. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "f5f6ce782a59fc52a1e6711d6955b925737811389d710663f859a5b0dfa6f287",
+  "usage": {
+    "input_tokens": 1287,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 263
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3043
+  },
+  "cost_usd": 0.0818,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 30227,
+  "raw_sha256": "f2795faf5b439da3cc94d587179257870fcce784899ca9d706012a94ada8c201",
+  "prompt": "One freshly caught small lake fish, premium stylized 3D low-poly game resource icon. A single plump freshwater fish seen from the side, faceted scales, neat fins and tail, calm friendly look. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: silver-blue and teal scales, pale cream belly, soft orange fins. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "poisson-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6370458602905273,
+        "partialRatio": 0.36295413970947266,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 57,
+          "top": 153,
+          "right": 985,
+          "bottom": 866,
+          "width": 929,
+          "height": 714
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1201171875,
+      "top": 0.2080078125,
+      "right": 0.1201171875,
+      "bottom": 0.2080078125,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        148,
+        137,
+        119
+      ],
+      "highlightRatio": 0.537,
+      "contrast": {
+        "bloc pierre (#4b5563)": 2.2,
+        "bloc pierre (#374151)": 3.01,
+        "page (#111827)": 5.17
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 833539,
+        "sha256": "5c225a2012567ad52968e792f77b14c41fffff27ddbe893f588f8ee195f514b6"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 12274,
+        "sha256": "1465fa8507d61088051e637b0ddeb7594ee2c8e11437e58af47485b201e32713"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 4990,
+        "sha256": "75e59b0bcf0acfc17d345cbe93e9ae5ba1ed07eb47608f5eb147740ff2fe9ed6"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

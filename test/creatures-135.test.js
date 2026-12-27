@@ -73,7 +73,7 @@ test('initialisation idempotente : réglages provisoires, drop réel OFF, éditi
   const e = creatures.editions().find(x => x.id === 'fondatrice');
   // Proposition du propriétaire du 17/12 16:27–16:28 : Lithor, 20 = 10 minage / 4 classement / 3 VIP / 3 événement, dès 250 m
   assert.deepStrictEqual([e.status, e.cap, e.issued, e.speciesId, e.minDepth], ['draft', 20, 0, 'lithor', 250]);
-  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 10, ranking: 4, event: 3, vip: 3, admin: 0, referral: 0, starter: 0 });   // canaux referral (#157) et starter (#163) : 0 ici
+  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 10, ranking: 4, event: 3, vip: 3, admin: 0, referral: 0, starter: 0, cave: 0 });   // canaux referral (#157) et starter (#163) : 0 ici
   assert.deepStrictEqual([s.drop.audience, s.drop.epoch], ['registered', 0]);
   const sp = creatures.species().find(x => x.id === 'lithor');
   for (const l of ['fr', 'en', 'nl', 'es']) assert.ok(sp.names[l] && sp.descriptions[l], l);
@@ -560,11 +560,12 @@ test('interface : textes FR/EN/NL/ES complets, onglets branchés dans l\'inventa
   assert.ok(html.indexOf('js/creatures.js') > 0 && html.indexOf('js/creatures.js') < html.indexOf('js/monuments.js'), 'creatures.js chargé avant monuments.js');
   assert.ok(html.includes('css/creatures.css'));
   const mon = fs.readFileSync(path.join(ROOT, 'public/js/monuments.js'), 'utf8');
-  assert.match(mon, /paneSpecial\(\)/); assert.match(mon, /paneCreatures\(\)/);
+  assert.match(mon, /paneSpecial\(\)/);
   const main = fs.readFileSync(path.join(ROOT, 'public/js/main.js'), 'utf8');
   assert.match(main, /res\.data\.creatureFind/);
+  assert.match(main, /DigCreatures\.mountTab\(/);   // #192 : onglet Diglings de Collection
   // Règle du 17/12 17:12 : seul le clic manuel compte un « coup final manuel » ; l'Auto-Dig (bloc mixte compris) jamais
-  assert.match(main, /handleBlockDestroyed\(cx, cy, \{ isManual: !suspicious, isSuspicious: suspicious \}\);\n.*\n  if \(destroyed && !suspicious\) GameState\.seasonStats\.handFinalBlocks = /);
+  assert.match(main, /handleBlockDestroyed\(cx, cy, \{ isManual: counted, isSuspicious: !counted, fastFinish: counted && suspicious \}\);\n.*\n  if \(destroyed && !suspicious\) GameState\.seasonStats\.handFinalBlocks = /);
   const auto = main.slice(main.indexOf('function autoDigTick()'), main.indexOf('// ── Événements', main.indexOf('function autoDigTick()')));
   assert.ok(auto.length > 100 && !/handFinal/.test(auto), 'autoDigTick ne compte jamais de coup final manuel');
   assert.strictEqual(main.split('handFinalBlocks = (').length - 1, 1, 'un seul endroit incrémente le compteur (clic manuel)');

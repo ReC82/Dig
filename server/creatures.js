@@ -36,19 +36,22 @@ const monuments = require('./monuments');
 const conn = () => db.getDb();
 const KEY = 'creatures';
 const FOSSIL = require('./fossilCollection177');
+const CAVES_184 = require('./wildCaveData');   // #184 : Karsto et l'édition cavernicole (brouillons)
 const HOUR = 3_600_000;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
-const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin', 'referral', 'starter'];   // referral : #157 (5 filleuls à 100 m) ; starter : #163 (premier œuf)
+const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin', 'referral', 'starter', 'cave'];   // referral : #157 (5 filleuls à 100 m) ; starter : #163 (premier œuf) ; cave : #184 (nid d'une grotte sauvage)
 const EDITION_STATUSES = ['draft', 'active', 'closed'];
 const EDITION_CATEGORIES = ['ordinary', 'event'];   // #168 : 'event' = édition événementielle (incubateur événementiel obligatoire)
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
 const STAT_KEYS = ['hp', 'atk', 'def', 'shield', 'speed'];
 const BESTIARY_MODES = ['auto', 'shown', 'hidden'];
-const DIETS = ['herbivore', 'carnivore', 'omnivore'];   // #177 / #170 : métadonnée descriptive, aucun nourrissage
+const { facingOf } = require('./creatureFacing');   // #186 : côté vers lequel regarde l'illustration
+const forage = require('./creatureForage');   // #170 : catalogue des régimes (données pures)
+const DIETS = Object.keys(forage.DIETS);   // #177 / #170 : métadonnée descriptive, aucun nourrissage
 
 /**
  * #163 — Types d'espèces (proposition du propriétaire du 24/12 : Roche, Feu, Nature, Eau, Cristal, Terre). Modèle
@@ -116,7 +119,8 @@ const DEFAULT_SETTINGS = {
   // UTC ; défaut = 25/12/2026 00:00 → 01/01/2027 00:00 Europe/Brussels, UTC+1 en hiver). `enabled` = interrupteur d'urgence du
   // panel : OFF n'attribue plus rien et ne retire JAMAIS un œuf déjà donné. Activé une fois par la décision #168.
   holiday: { enabled: false, editionId: 'noel_2026', key: 'holiday2026', startsAt: '2026-12-24T23:00:00.000Z', endsAt: '2026-12-31T23:00:00.000Z' },
-  // #185 — Diglings animés : 'test' = Digling de recette du propriétaire seulement (prototype), 'public' = décision qualité, 'off' = images fixes
+  // #185 — Diglings animés : 'test' = démonstration visuelle ouverte à tous (GO du 27/12/2026) et Diglings de recette, aucun autre Digling animé ;
+  // 'public' = tous les Diglings illustrés (décision qualité du propriétaire, à venir) ; 'off' = images fixes, démonstration retirée
   anim: { mode: 'test' },
 };
 const AUDIENCES = ['registered', 'preview'];
@@ -323,6 +327,8 @@ const DEFAULT_SPECIES = [
     talents: GIVRELUTIN_TALENTS },
   // #177 — 8 espèces fossiles originales (une par type hors Roche) : fiches en BROUILLON jusqu'à la décision #177
   ...FOSSIL.FOSSIL_SPECIES_177,
+  // #184 — espèce exclusive de la grotte de recette : fiche en brouillon, aucune autre source
+  CAVES_184.KARSTO,
 ];
 
 /**
@@ -358,6 +364,7 @@ const DEFAULT_EDITIONS = [
     channels: { event: 1_000_000 } },
   // #177 — 8 éditions fossiles limitées (20 œufs, canal minage, 250 m), brouillon jusqu'à la décision #177
   ...FOSSIL.FOSSIL_EDITIONS_177,
+  CAVES_184.EDITION,
 ];
 
 const OWNER_DECISIONS = [
@@ -383,6 +390,8 @@ const OWNER_DECISIONS = [
   { id: 'issue177-fossil-pool-2026-12-25', kind: 'fossil177' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
+  { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',
+    note: 'Ticket #170 du propriétaire (25/12/2026) : régime propre à chaque espèce — associations proposées pour recette, réglables dans la fiche ; descriptif (ni faim, ni nourrissage, ni bonus)' },
 ];
 const OWNER_ACCOUNT_ID = 1;   // compte du propriétaire (#131 : lody = ID 1)
 
@@ -640,6 +649,7 @@ function init() {
   addCol('creatures', 'test', 'INTEGER NOT NULL DEFAULT 0');
   addCol('creatures', 'retired_at', 'TEXT');
   addCol('creature_incubations', 'retired_at', 'TEXT');
+  addCol('creature_incubations', 'ready_read_at', 'TEXT');                  // #191 : avis « prêt à éclore » lu dans la cloche
   // #163 (24/12) : types d'espèces (descriptifs), numéro public individuel des créatures (#0001…), premier œuf
   addCol('creature_species', 'type_id', 'TEXT');
   addCol('creatures', 'public_no', 'INTEGER');
@@ -775,6 +785,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     }
     if (d.kind === 'fossil177') {
       try { const r = applyFossil177(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
+    if (d.kind === 'diets170') {
+      try { const r = applyDiets170(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
@@ -931,6 +946,30 @@ function applyFossil177(d = { id: FOSSIL_177.id }, cfg = FOSSIL_177, { species: 
     _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
     c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
       .run(d.id, 'creatures_fossil177', JSON.stringify({ editionIds: before.editionIds ?? [] }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
+/** #170 — régime d'une espèce ({ diet, dietDetail }) pour le moteur d'expédition ; null si l'espèce est inconnue. */
+function speciesDiet(id) { const sp = _species(id); return sp ? { diet: sp.diet, dietDetail: sp.dietDetail } : null; }
+
+/** #170 — régimes proposés, écrits UNE fois sur les fiches qui n'en ont pas (un choix du panel n'est jamais écrasé). */
+function applyDiets170(d) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, done = {};
+    for (const [id, x] of Object.entries(forage.SPECIES_DIETS)) {
+      const sp = _species(id);
+      if (!sp) { done[id] = 'absente'; continue; }
+      if (sp.diet) { done[id] = `inchangé (${forage.dietKey(sp)})`; continue; }
+      saveSpecies(id, { diet: x.diet, dietDetail: x.dietDetail ?? null }, { actor });
+      done[id] = forage.dietKey(x);
+    }
+    _audit('owner_decision', { id: d.id, note: d.note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creature_species_diets', null, JSON.stringify(done), 'applied');
     return { id: d.id, done };
   });
 }
@@ -1649,7 +1688,13 @@ function saveSpecies(id, input = {}, { actor = 'admin' } = {}) {
   if (input.diet !== undefined) {   // #177 / #170 : régime (métadonnée, aucun effet) ; vide = non défini
     const d = input.diet == null || input.diet === '' ? null : String(input.diet);
     if (d !== null && !DIETS.includes(d)) throw new CreatureError(400, `Régime : ${DIETS.join(', ')} (ou vide).`, 'bad_diet');
-    v.diet = d; if (!d) v.dietDetail = null;
+    if (d !== v.diet) v.dietDetail = null;   // une spécialisation ne survit pas à un changement de régime
+    v.diet = d;
+  }
+  if (input.dietDetail !== undefined) {   // #170 : spécialisation, propre au régime principal
+    const x = input.dietDetail == null || input.dietDetail === '' ? null : String(input.dietDetail);
+    if (x !== null && !(Object.hasOwn(forage.DIET_DETAILS, x) && forage.DIET_DETAILS[x].of === v.diet)) throw new CreatureError(400, `Spécialisation : ${Object.entries(forage.DIET_DETAILS).map(([k, y]) => `${k} (${y.of})`).join(', ')} (ou vide).`, 'bad_diet');
+    v.dietDetail = x;
   }
   if (input.staminaMax !== undefined) { const n = Number(input.staminaMax); if (!Number.isSafeInteger(n) || n < 1 || n > 100_000) throw new CreatureError(400, 'Stamina max : 1 à 100000.', 'bad_stats'); v.staminaMax = n; }
   if (input.skills !== undefined) {
@@ -1823,6 +1868,9 @@ function saveEdition(id, input = {}, { actor = 'admin' } = {}) {
       }
     }
     if (old && v.cap < old.issued) throw new CreatureError(409, `Plafond : déjà ${old.issued} œuf(s) émis.`, 'below_issued');
+    // #184 : l'espèce d'une grotte ne vient que de son nid, et ce canal ne donne qu'elle
+    const caveOnly = CAVES_184.CAVES.some(c => c.speciesId === v.speciesId);
+    if (Object.entries(v.quotas).some(([ch, n]) => n > 0 && (ch === 'cave') !== caveOnly)) throw new CreatureError(400, 'Canal « cave » : réservé aux espèces des grottes, qui n\'ont aucun autre canal.', 'cave_exclusive');
     const sum = Object.values(v.quotas).reduce((a, b) => a + b, 0);
     if (sum > v.cap) throw new CreatureError(400, `Somme des quotas (${sum}) supérieure au plafond (${v.cap}).`, 'quota_over_cap');
     if (v.status === 'active' && old?.status !== 'active' && _species(v.speciesId)?.catalogStatus !== 'published') {
@@ -2099,7 +2147,9 @@ function _poolAvailable(userId, s, depth) {
  * #177 (décision du propriétaire du 25/12 15:26) — destructions de la Rage NATURELLE validées par le serveur depuis le curseur :
  * jauge (jamais potion), portion commune classée (ranked = 1 : ni extension VIP, ni potion), bloc naturel (ni rune ni festif ;
  * bombe impossible : index unique), mètre ET bloc manuel déjà crédités par l'anti-triche (applied_ms, rank_applied_ms).
- * Renvoie { rows: blocs éligibles [{ depth, blockId }], last: nouveau curseur } ; une ligne pas encore créditée arrête le curseur
+ * `barred` : blocs du matériau détruits par une Rage NON éligible (potion — classée depuis le 26/12 —, extension VIP, rune) : un client
+ * qui les déclarerait « finis à la main » n'obtient aucun jet (processSave les retire du matériau validé).
+ * Renvoie { rows: blocs éligibles [{ depth, blockId }], barred, last: nouveau curseur } ; une ligne pas encore créditée arrête le curseur
  * (reprise à la sauvegarde suivante, jamais perdue ni comptée deux fois).
  */
 function _rageEligible(userId, { since, seasonId, mats, minDepth, depthNow }) {
@@ -2107,19 +2157,27 @@ function _rageEligible(userId, { since, seasonId, mats, minDepth, depthNow }) {
   try {
     rows = conn().prepare('SELECT id, source, ranked, block_id, depth, season_id, natural, applied_ms, rank_applied_ms FROM rage_breaks WHERE user_id = ? AND id > ? ORDER BY id LIMIT 500')
       .all(userId, since);
-  } catch (_) { return { rows: [], last: since }; }   // table de la Rage absente (bases de test partielles)
+  } catch (_) { return { rows: [], barred: 0, last: since }; }   // table de la Rage absente (bases de test partielles)
   const out = [];
-  let last = since;
+  let last = since, published = null, barred = 0;
+  const blockTypes = () => published ?? (published = require('./blockCatalog').getPublished().types);
   for (const r of rows) {
-    const pending = r.season_id === seasonId && r.ranked === 1 && (r.applied_ms == null || r.rank_applied_ms == null);
+    // Profondeur retenue pas encore au-delà du bloc (sauvegarde bornée par l'anti-triche) : en attente aussi (#166)
+    // Rage non éligible : attendre seulement que son bloc soit dans une sauvegarde (même envoi que le matériau validé)
+    const gauge = r.source === 'gauge' && r.ranked === 1;
+    const pending = r.season_id === seasonId && (r.applied_ms == null || (gauge && (r.rank_applied_ms == null || !(r.depth < depthNow))));
     if (pending) break;
     last = r.id;
-    if (r.source !== 'gauge' || r.ranked !== 1 || r.natural !== 1 || r.season_id !== seasonId) continue;
-    if (!(r.depth >= minDepth) || !(r.depth < depthNow)) continue;
+    if (r.season_id !== seasonId) continue;
+    if (!gauge || r.natural !== 1) { if (mats && mats.includes(r.block_id)) barred++; continue; }
+    if (!(r.depth >= minDepth)) continue;
     if (mats && !mats.includes(r.block_id)) continue;
+    // Bloc déclaré par la sauvegarde du client : type publié et possible à cette profondeur, comme pour les badges (#166)
+    const type = blockTypes().find(x => x.id === r.block_id);
+    if (!type || type.minDepth > r.depth) continue;
     out.push({ depth: r.depth, blockId: r.block_id });
   }
-  return { rows: out, last };
+  return { rows: out, barred, last };
 }
 function _maxRageId(userId) {
   try { return conn().prepare('SELECT COALESCE(MAX(id), 0) n FROM rage_breaks WHERE user_id = ?').get(userId).n; } catch (_) { return 0; }
@@ -2154,7 +2212,7 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
     const fresh = !cur || cur.epoch !== s.epoch || (mat && cur.mat_id !== mat);
     const minDepth = Math.min(...open0.map(e => e.minDepth));
     // Rage naturelle (#177) : curseur propre ; premier passage (ou ancienne ligne sans curseur) = point de départ, aucun rétro-drop
-    const rage = fresh || cur.last_rage_id == null ? { rows: [], last: _maxRageId(userId) }
+    const rage = fresh || cur.last_rage_id == null ? { rows: [], barred: 0, last: _maxRageId(userId) }
       : _rageEligible(userId, { since: cur.last_rage_id, seasonId: season, mats, minDepth, depthNow: depth });
     conn().prepare(`INSERT INTO creature_cursors (user_id, last_manual, last_hand, last_depth, season_id, epoch, mat_id, last_mat_hand, last_mat_valid, last_rage_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET last_manual = excluded.last_manual, last_hand = excluded.last_hand, last_depth = excluded.last_depth,
@@ -2175,9 +2233,13 @@ function processSave(userId, { seasonStats = null, nowMs = Date.now(), rand = Ma
       matValidDelta = cur.last_mat_valid != null && matValid >= cur.last_mat_valid ? matValid - cur.last_mat_valid : 0;
       n = eligibleMaterialBlocks({ eligible: n, matHandDelta: seasonDelta(matHand, cur.last_mat_hand), matValidDelta });
     }
-    // + Rage naturelle : chaque destruction est un bloc distinct (jamais compté fini à la main), borné par les blocs validés
+    // + Rage naturelle : chaque destruction est un bloc distinct (jamais compté fini à la main), déjà prouvé ligne par ligne par
+    // le serveur (bloc, mètre et bloc manuel crédités). #166 : elle n'est PAS bornée par matValidDelta — quand l'anti-autoclic
+    // reporte sa décision (sauvegardes à moins de 3 s), le matériau est compté une sauvegarde AVANT le bloc manuel et le jet
+    // était perdu. Les blocs finis à la main, eux, ne prennent que le reste : un bloc ne compte jamais deux fois.
     const rageN = rage.rows.length;
-    const total = Math.max(0, Math.min(n + rageN, manualDelta, matValidDelta));
+    n = Math.min(n, Math.max(0, matValidDelta - rageN - rage.barred));
+    const total = Math.max(0, Math.min(n + rageN, manualDelta));
     if (total <= 0) return null;
     if (_antibotHold(userId, nowMs)) return null;
     const blockDepth = Math.max(minDepth, depth - 1);   // bloc le plus profond de l'envoi (palier par édition)
@@ -2489,6 +2551,51 @@ function _incView(inc, nowMs) {
   };
 }
 
+// ── #191 : carte du village et avis « prêt à éclore » (lecture seule, rien n'est avancé en base) ─────────────
+
+/** Incubations RÉELLES en cours dans un bâtiment du village, tant que l'incubation est ouverte à ce compte (ou œuf de recette). */
+function _placedIncs(userId, nowMs) {
+  const open = access(userId)?.scope === 'real';
+  return conn().prepare(`SELECT i.*, b.type AS b_type, b.level AS b_level, k.names AS b_names FROM creature_incubations i
+      JOIN creature_eggs e ON e.uuid = i.egg_uuid AND e.status = 'incubating' AND e.retired_at IS NULL
+      JOIN village_buildings b ON b.id = i.building_id AND b.scope = 'real' AND b.user_id = i.user_id
+      LEFT JOIN village_catalog k ON k.id = b.type
+     WHERE i.scope = 'real' AND i.user_id = ? AND i.status = 'active' AND i.retired_at IS NULL AND (? OR e.test = 1) ORDER BY i.id`)
+    .all(userId, open ? 1 : 0).map(r => ({ row: r, inc: _incRow(r), view: _incView(_incRow(r), nowMs) }));
+}
+/** État compact par incubateur pour la carte : le client ne fait que l'extrapoler (VillageGrid.incState). */
+function mapIncubations(userId, nowMs = Date.now()) {
+  return _placedIncs(userId, nowMs).map(({ view: v }) => ({ id: v.id, buildingId: v.buildingId, ready: v.ready, progressMs: v.progressMs, durationMs: v.durationMs,
+    speed: v.speed, timeScale: v.timeScale, heatMs: v.fuelRealMsLeft, careMs: Math.max(0, Date.parse(v.careDueAt) - nowMs) }));
+}
+/**
+ * Avis personnels de la cloche : UN par cycle (identifiant = incubation), déduit de l'état réel à chaque lecture — fin hors
+ * ligne et autre appareil compris, jamais pour un cycle éclos. `nextMs` : délai réel avant la prochaine fin prévue
+ * (chaleur et soin suffisants), pour une seule relecture au bon moment.
+ */
+function readyNotices(userId, nowMs = Date.now()) {
+  const items = [];
+  let nextMs = null;
+  for (const { row, inc, view: v } of _placedIncs(userId, nowMs)) {
+    if (v.ready) {
+      items.push({ id: inc.id, kind: 'egg_ready', buildingId: inc.buildingId, building: { type: row.b_type, level: row.b_level, names: _json(row.b_names, {}) }, read: !!row.ready_read_at });
+    } else if (v.heating && v.speed > 0) {
+      const eta = Math.ceil((v.durationMs - v.progressMs) / (v.timeScale * v.speed));
+      if (advance(inc, inc.params, nowMs + eta + 1000).ready) nextMs = nextMs == null ? eta : Math.min(nextMs, eta);
+    }
+  }
+  return { items, nextMs };
+}
+/** Avis lus (panneau ouvert) : seulement ceux du compte, seulement une fois l'œuf réellement prêt. */
+function markReadyRead(userId, ids, nowMs = Date.now()) {
+  const want = new Set((Array.isArray(ids) ? ids : []).slice(0, 50).map(Number).filter(Number.isInteger));
+  if (!want.size) return 0;
+  const upd = conn().prepare("UPDATE creature_incubations SET ready_read_at = datetime('now') WHERE id = ? AND user_id = ? AND ready_read_at IS NULL");
+  let n = 0;
+  for (const it of readyNotices(userId, nowMs).items) if (want.has(it.id)) n += upd.run(it.id, userId).changes;
+  return n;
+}
+
 // ── Opérations joueur (atomiques, idempotentes) ────────────────────────────────
 
 function _incubators(scope, userId) {
@@ -2581,8 +2688,10 @@ function incubate(userId, body = {}) {
       if (!target) throw new CreatureError(409, 'Ton incubateur est déjà occupé.', 'incubator_busy');
     }
     const p = _params(scope, settings().incubation, egg);
-    const id = Number(conn().prepare(`INSERT INTO creature_incubations (scope, user_id, egg_uuid, building_id, started_ms, last_tick_ms, last_care_ms, params)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, egg.uuid, target.id, nowMs, nowMs, nowMs, JSON.stringify(p)).lastInsertRowid);
+    // #184 : œuf de recette d'une grotte — réserve pleine offerte, le vrai charbon du joueur n'est pas touché
+    const gift = egg.test && egg.channel === 'cave' ? p.reserveMax * 1000 : 0;
+    const id = Number(conn().prepare(`INSERT INTO creature_incubations (scope, user_id, egg_uuid, building_id, started_ms, last_tick_ms, last_care_ms, fuel_milli, params)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(scope, userId, egg.uuid, target.id, nowMs, nowMs, nowMs, gift, JSON.stringify(p)).lastInsertRowid);
     conn().prepare("UPDATE creature_eggs SET status = 'incubating' WHERE uuid = ? AND status = 'stored'").run(egg.uuid);
     return { payload: { incubatorId: target.id, params: p }, result: { incubationId: id, incubatorId: target.id } };
   });
@@ -2619,6 +2728,41 @@ function care(userId, body = {}) {
     _persist(inc, st);
     conn().prepare('UPDATE creature_incubations SET last_care_ms = ?, cares = cares + 1 WHERE id = ?').run(nowMs, inc.id);
     return { payload: { progressMs: st.progressMs, wasExpired: st.careExpired }, result: { lastCareAt: new Date(nowMs).toISOString() } };
+  });
+}
+
+/**
+ * #169 — Catalyseur d'éclosion : retire UNE fois `minutes` de temps restant (jamais un multiplicateur). Seulement sur un œuf
+ * en cours d'incubation, au chaud ET soigné ; ni charbon, ni caresse, ni stamina ajoutés. Borné au temps restant : si une
+ * partie serait perdue, refus `catalyst_waste` sans rien consommer tant que le joueur n'a pas accepté (`acceptLoss`).
+ * À l'échéance : « prêt à éclore », l'éclosion reste volontaire. L'œuf de recette (#157) garde son temps réel.
+ */
+function catalyst(userId, body = {}) {
+  const A = require('./alchemy');
+  if (!A.open(userId)) throw new CreatureError(404, 'Fonctionnalité indisponible.', 'catalyst_off');
+  return _op(userId, 'catalyst', body, ({ scope, egg, req, nowMs }) => {
+    const it = A.item(body.item);
+    if (!it) throw new CreatureError(400, 'Catalyseur inconnu.', 'bad_item');
+    if (egg.test) throw new CreatureError(409, 'L\'œuf de recette garde son temps réel : aucun catalyseur.', 'catalyst_test');
+    const inc = _activeInc(egg.uuid);
+    if (!inc) throw new CreatureError(409, 'Cet œuf n\'est pas en incubation.', 'bad_state');
+    const p = inc.params, st = advance(inc, p, nowMs);
+    if (st.ready) throw new CreatureError(409, 'L\'œuf est déjà prêt à éclore.', 'ready');
+    if (st.careExpired) throw new CreatureError(409, 'Caresse d\'abord ton œuf.', 'catalyst_care');
+    if (!st.heating) throw new CreatureError(409, 'Remets d\'abord ton œuf au chaud.', 'catalyst_cold');
+    if ((A.stockOf(scope, userId)[it.id] ?? 0) < 1) throw new CreatureError(409, 'Tu n\'as pas ce catalyseur.', 'no_catalyst');
+    if (body.minutes !== undefined && body.minutes !== it.minutes) throw new CreatureError(409, 'L\'effet de ce catalyseur vient de changer : vérifie-le.', 'recipe_changed');
+    const k = p.timeScale || 1, left = p.durationMs - st.progressMs, full = it.minutes * 60_000 * k;
+    const gain = Math.min(left, full);
+    const beforeMs = Math.ceil(left / k), lostMs = Math.floor((full - gain) / k);
+    if (lostMs > 0 && body.acceptLoss !== true) {
+      throw new CreatureError(409, 'Une partie de ce catalyseur serait perdue.', 'catalyst_waste', { item: it.id, leftMs: beforeMs, lostMs });
+    }
+    const afterMs = Math.ceil((left - gain) / k);
+    const details = { eggUuid: egg.uuid, incubationId: inc.id, minutes: it.minutes, beforeMs, afterMs, lostMs };
+    const owned = A.adjust(scope, userId, it.id, -1, { kind: 'use', ref: `use:${req}`, details });
+    _persist(inc, { ...st, progressMs: st.progressMs + gain });
+    return { payload: { item: it.id, ...details }, result: { item: it.id, owned, beforeMs, afterMs, lostMs, ready: gain >= left } };
   });
 }
 
@@ -2687,8 +2831,8 @@ function _speciesPublic(sp, scope) {
   if (!sp) return null;
   const pub = scope === 'real' ? sp.published : null;
   const f = pub ?? (scope === 'real' ? { names: sp.names, descriptions: sp.descriptions, rarity: sp.rarity, icon: sp.icon, color: sp.color, image: null, eggImage: null } : _publicSnapshot(sp));
-  return { id: sp.id, names: f.names ?? {}, descriptions: f.descriptions ?? {}, rarity: f.rarity, icon: f.icon || '🦎', color: f.color, image: f.image ?? null, eggImage: f.eggImage ?? null,
-    talents: f.talents ?? null, typeId: sp.typeId ?? null };
+  return { id: sp.id, names: f.names ?? {}, descriptions: f.descriptions ?? {}, rarity: f.rarity, icon: f.icon || '🦎', color: f.color, image: f.image ?? null, facing: facingOf(f.image), eggImage: f.eggImage ?? null,
+    talents: f.talents ?? null, typeId: sp.typeId ?? null, diet: forage.dietView(sp) };   // #170 : régime de l'espèce
 }
 
 /** Édition « ouverte » (#163, Premiers pas) : pas de plafond affiché au joueur (numéro seul). */
@@ -2767,7 +2911,7 @@ function bestiary(userId) {
     const base = { key: discovered ? sp.id : `x${_silKey(sp.id).slice(0, 10)}`, discovered, rarity: pub.rarity, color: pub.color,
       type: t ? { id: t.id, icon: t.icon, color: t.color, names: t.names } : null, sources, eggsHeld: eggsHeld.get(sp.id) ?? 0 };
     if (discovered) {
-      list.push({ ...base, id: sp.id, names: pub.names, descriptions: pub.descriptions, icon: pub.icon, image: pub.image, eggImage: pub.eggImage, anim: diglingAnim.forCreature(pub, { mode: st.anim.mode }),
+      list.push({ ...base, id: sp.id, names: pub.names, descriptions: pub.descriptions, icon: pub.icon, image: pub.image, eggImage: pub.eggImage, diet: pub.diet, anim: diglingAnim.forCreature(pub, { mode: st.anim.mode }),
         mine: mineC.filter(c => c.speciesId === sp.id).map(c => ({ uuid: c.uuid, publicId: c.publicId, sex: c.sex, variant: c.variant, level: c.level })) });
     } else {
       list.push({ ...base, silhouette: pub.image ? `/media/creatures/silhouette/${_silKey(pub.image)}.webp` : null });
@@ -2822,7 +2966,8 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   const typeOf = new Map(types().map(t => [t.id, { id: t.id, icon: t.icon, color: t.color, names: t.names }]));
   const ed = id => { if (!eds.has(id)) { const e = _edition(id); const t = e && poolIds.has(e.id) ? typeOf.get(spMap.get(e.speciesId)?.typeId) ?? null : null;
     eds.set(id, e ? { id: e.id, names: e.names, cap: _openEdition(e.id) ? null : e.cap, ...(t ? { fossil: true, type: t } : {}) } : { id, names: {}, cap: null }); } return eds.get(id); };
-  const spView = (id, sc = scope) => _speciesPublic(spMap.get(id), sc) ?? { id, names: {}, rarity: null, icon: '❔' };
+  // #184 : œuf ou créature de recette d'une espèce encore en brouillon → visuels du brouillon
+  const spView = (id, sc = scope, test = false) => _speciesPublic(spMap.get(id), test && !spMap.get(id)?.published ? 'sandbox' : sc) ?? { id, names: {}, rarity: null, icon: '❔' };
   const animMode = settings().anim.mode;   // #185
   const animated = (sp, test) => ({ ...sp, anim: diglingAnim.forCreature(sp, { mode: animMode, test: !!test }) });
   const crs = conn().prepare(`SELECT uuid, scope FROM creatures WHERE owner_id = ? AND (scope = ? OR scope = 'real') AND retired_at IS NULL ORDER BY hatched_at DESC, serial`).all(userId, scope)
@@ -2877,24 +3022,29 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     testRules: hasTest ? { durationHours: ts.durationHours, fuelItem: s.fuelItem, fuelPerHour: ts.fuelPerHour, reserveMax: ts.reserveMax,
       careIntervalHours: ts.careIntervalMinutes / 60, careExpired: ts.careExpired, slowPct: ts.slowPct, timeScale: 1 } : null,
     fuelStock: _fuelStock(scope, userId, s.fuelItem),
+    catalysts: (() => { try { return require('./alchemy').eggView(userId, scope); } catch (_) { return null; } })(),   // #169
     incubators,
     // #168 — bâtiment à construire selon la classe de l'œuf (lien « Construire » vers le catalogue du village)
     incubatorTypes: { event: incubatorTypeFor('event'), ordinary: incubatorTypeFor('ordinary') },
     eggs: eggs.map(e => ({ uuid: e.uuid, serial: e.serial, synthetic: e.synthetic, real: e.scope === 'real', status: e.status, foundAt: e.foundAt, channel: e.channel, edition: ed(e.editionId),
-      species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId, e.scope),
-      eggImage: spView(e.speciesId, e.scope).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
+      species: e.status === 'stored' || e.status === 'incubating' ? { id: null, icon: '🥚', hidden: true } : spView(e.speciesId, e.scope, e.test),
+      eggImage: spView(e.speciesId, e.scope, e.test).eggImage ?? null, seen: e.scope !== 'real' || !!e.seenAt,
       holiday: e.channel === 'event' && e.provenance?.source === 'holiday',   // #168 : œuf de Noël (fenêtre festive, libellé dédié)
       test: !!e.test, canIncubate: (va.incubation && e.scope === scope) || (e.test && e.scope === 'real'), incubation: incs.get(e.uuid) ?? null,
       eggClass: eggClass(e), fits: e.status === 'stored' ? _fitIds(e) : [],   // #168 : œuf d'événement → incubateur événementiel
       // #157 — règles NORMALES de CET œuf (espèce ; recette = réglages de test), pour l'aide ⓘ et la durée affichée
       rules: _rulesView(_params(e.scope, s, e)) })),
-    creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: animated(spView(c.speciesId, c.scope), c.test),
+    creatures: crs.map(c => ({ ...c, edition: ed(c.editionId), species: animated(spView(c.speciesId, c.scope, c.test), c.test),
       skills: { active: c.skills.active.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })),
         passive: c.skills.passive.map(id => ({ id, ...(skillNames[`${c.speciesId}:${id}`] ?? { names: { fr: id } }) })) },
       variantNames: variantNames[`${c.speciesId}:${c.variant}`] ?? { fr: c.variant },
       // #158 — exploration (null tant qu'elle ne concerne pas cette créature : recette fermée, ou créature publique)
       exploration: _exploreState(c, userId, nowMs) })),
-    exploreItems: crs.length ? _exploreItems() : null,
+    animDemo: _animDemo(spMap, animMode),   // #185 : null = démonstration fermée
+    badge: previews.playerMode(KEY, userId),   // #139 : pastille BÊTA / TEST
+    caves: (() => { try { return require('./wildCave').summary(userId); } catch (_) { return null; } })(),   // #184 : null = grottes fermées pour ce compte
+    adventures: (() => { try { return require('./adventures').summary(userId); } catch (_) { return null; } })(),   // #188 : null = aventures fermées pour ce compte
+    exploreItems: crs.length ? _exploreItems({ natural: crs.some(c => c.test) }) : null,
     history,
     // #163 — premier œuf (progression publique, garantie) et bestiaire
     starter: starterProgress(userId),
@@ -2905,11 +3055,24 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   };
 }
 
+/**
+ * #185 — démonstration des Diglings animés, la même pour tous les inscrits : l'illustration publiée et ses boucles, sans créature,
+ * sans identifiant ni écriture en base (rien n'est possédé, dépensé ou gagné). null = désactivée ou animation indisponible.
+ */
+function _animDemo(spMap, mode) {
+  if (mode === 'off') return null;
+  const sp = _speciesPublic(spMap.get(diglingAnim.DEMO_SPECIES), 'real');
+  const anim = diglingAnim.forCreature(sp, { mode, test: true });
+  if (!anim) return null;
+  const zone = require('./creatureExplore').DEFAULT_ZONES.find(z => z.id === 'lisiere');
+  return { species: { names: sp.names, image: sp.image, icon: sp.icon, color: sp.color, facing: sp.facing, anim }, zone: { image: zone?.image ?? null } };
+}
+
 function _exploreState(c, userId, nowMs) {
   if (c.scope !== 'real') return null;
   try { return require('./creatureExplore').creatureState(c, userId, { nowMs }); } catch (_) { return null; }
 }
-function _exploreItems() { try { return require('./creatureExplore').itemInfo(); } catch (_) { return null; } }
+function _exploreItems(o) { try { return require('./creatureExplore').itemInfo(o); } catch (_) { return null; } }
 
 /** Fenêtre de découverte d'un œuf réel vue par le joueur (présentée au chargement suivant tant qu'elle ne l'est pas). */
 function markSeen(userId, body = {}) {
@@ -2950,8 +3113,8 @@ function _testAccount() {
   return u && String(u.username).toLowerCase() === TEST_ACCOUNT.username ? { id: u.id, username: u.username } : null;
 }
 function _testRows(uid) {
-  const eggs = conn().prepare("SELECT uuid FROM creature_eggs WHERE scope = 'real' AND test = 1 AND owner_id = ? ORDER BY serial").all(uid).map(r => _egg(r.uuid));
-  const crs = conn().prepare("SELECT uuid FROM creatures WHERE scope = 'real' AND test = 1 AND owner_id = ? ORDER BY serial").all(uid).map(r => _creature(r.uuid));
+  const eggs = conn().prepare("SELECT uuid FROM creature_eggs WHERE scope = 'real' AND test = 1 AND edition_id = ? AND owner_id = ? ORDER BY serial").all(TEST_EDITION, uid).map(r => _egg(r.uuid));
+  const crs = conn().prepare("SELECT uuid FROM creatures WHERE scope = 'real' AND test = 1 AND edition_id = ? AND owner_id = ? ORDER BY serial").all(TEST_EDITION, uid).map(r => _creature(r.uuid));
   return { eggs, creatures: crs, active: eggs.find(e => !e.retiredAt) ?? null, activeCreature: crs.find(x => !x.retiredAt) ?? null };
 }
 
@@ -2995,30 +3158,50 @@ function resetOwnerTest({ confirm } = {}, { actor = 'admin' } = {}) {
   if (!acc) throw new CreatureError(409, 'Compte de recette introuvable.', 'test_account');
   return db.runTransaction(() => {
     const t = _testRows(acc.id);
-    const nowMs = Date.now();
-    const out = { eggs: [], creatures: [], refundedFuel: 0 };
-    for (const e of t.eggs.filter(x => !x.retiredAt)) {
-      const inc = _activeInc(e.uuid);
+    const uuids = [...new Set([...t.eggs.filter(x => !x.retiredAt).map(x => x.uuid), ...t.creatures.filter(x => !x.retiredAt).map(x => x.eggUuid)])];
+    const out = retireTestEggs(uuids, { actor, ref: 'reset157' });
+    _opLog('real', acc.id, 'test_reset', `reset157-${Date.now()}`, out.eggs[0] ?? null, out);
+    _audit('owner_test_reset', { userId: acc.id, ...out }, actor);
+    return { ...out, user: acc };
+  });
+}
+
+/**
+ * Retire de la vue des œufs de RECETTE et leurs créatures (jamais supprimés), DANS une transaction : incubation close, charbon mis par le
+ * joueur et non brûlé rendu (jamais plus que ce qu'il a mis), exploration ou combat en cours annulé.
+ */
+function retireTestEggs(uuids, { actor = 'admin', ref } = {}) {
+  const nowMs = Date.now(), out = { eggs: [], creatures: [], refundedFuel: 0 };
+  for (const uuid of uuids) {
+    const e = _egg(uuid);
+    if (!e?.test) continue;
+    if (!e.retiredAt) {
+      const inc = _activeInc(uuid);
       if (inc) {
         const st = advance(inc, inc.params, nowMs);
-        const back = Math.floor(st.fuelMilli / 1000);
+        const back = Math.min(Math.floor(st.fuelMilli / 1000), inc.fuelLoaded);
         conn().prepare("UPDATE creature_incubations SET status = 'done', progress_ms = ?, fuel_milli = ?, last_tick_ms = ?, finished_ms = ?, retired_at = datetime('now') WHERE id = ?")
           .run(st.progressMs, st.fuelMilli - back * 1000, st.lastTickMs, nowMs, inc.id);
-        if (back > 0) { monuments.adjustStock('real', acc.id, inc.params.fuelItem, back, { kind: 'incubator', ref: `reset157:${e.uuid}` }); out.refundedFuel += back; }
+        if (back > 0) { monuments.adjustStock('real', e.ownerId, inc.params.fuelItem, back, { kind: 'incubator', ref: `${ref}:${uuid}` }); out.refundedFuel += back; }
       }
-      conn().prepare("UPDATE creature_eggs SET retired_at = datetime('now'), retired_by = ? WHERE uuid = ? AND test = 1 AND retired_at IS NULL").run(actor, e.uuid);
-      out.eggs.push(e.uuid);
+      conn().prepare("UPDATE creature_eggs SET retired_at = datetime('now'), retired_by = ? WHERE uuid = ? AND test = 1 AND retired_at IS NULL").run(actor, uuid);
+      out.eggs.push(uuid);
     }
-    for (const c of t.creatures.filter(x => !x.retiredAt)) {
+    const c = e.creatureUuid ? _creature(e.creatureUuid) : null;
+    if (c && !c.retiredAt) {
       conn().prepare("UPDATE creatures SET retired_at = datetime('now') WHERE uuid = ? AND test = 1 AND retired_at IS NULL").run(c.uuid);
       // #158 : une exploration en cours de la créature retirée est annulée sans butin (rien n'est supprimé)
       try { out.explorations = (out.explorations ?? 0) + require('./creatureExplore').retireForCreature(c.uuid, actor); } catch (_) { /* module absent */ }
       out.creatures.push(c.uuid);
     }
-    _opLog('real', acc.id, 'test_reset', `reset157-${nowMs}`, out.eggs[0] ?? null, out);
-    _audit('owner_test_reset', { userId: acc.id, ...out }, actor);
-    return { ...out, user: acc };
-  });
+  }
+  return out;
+}
+
+/** Fiche d'espèce pour les grottes (#184) : publiée, ou brouillon en recette ; compétences comprises. */
+function speciesView(id, draft = false) {
+  const sp = _species(id);
+  return { ..._speciesPublic(sp, draft && !sp.published ? 'sandbox' : 'real'), skills: sp.skills, stats: sp.stats };
 }
 
 /** État de la recette pour le panel : compte vérifié, œuf/créature en jeu, incubation à l'instant, historique des essais. */
@@ -3030,7 +3213,7 @@ function ownerTestView({ nowMs = Date.now() } = {}) {
   const inc = t.active ? (r => (r ? _incView(_incRow(r), nowMs) : null))(conn().prepare("SELECT * FROM creature_incubations WHERE egg_uuid = ? AND status = 'active'").get(t.active.uuid)) : null;
   const hasIncubator = _incubators('real', acc.id).length > 0;
   const log = conn().prepare(`SELECT kind, egg_uuid, payload, created_at FROM creature_ops WHERE scope = 'real' AND user_id = ? AND (kind = 'test_reset' OR egg_uuid IN
-      (SELECT uuid FROM creature_eggs WHERE test = 1 AND owner_id = ?)) ORDER BY id DESC LIMIT 30`).all(acc.id, acc.id)
+      (SELECT uuid FROM creature_eggs WHERE test = 1 AND edition_id = ? AND owner_id = ?)) ORDER BY id DESC LIMIT 30`).all(acc.id, TEST_EDITION, acc.id)
     .map(r => ({ kind: r.kind, eggUuid: r.egg_uuid, at: r.created_at, payload: _json(r.payload, null) }));
   return { account: acc, params: st.test, hasIncubator, attempts: t.eggs.length, nextConfirm: t.eggs.length ? 'REATTRIBUER' : 'GO',
     active: t.active ? { uuid: t.active.uuid, serial: t.active.serial, status: t.active.status, foundAt: t.active.foundAt } : null,
@@ -3095,7 +3278,7 @@ module.exports = {
   KEY, CHANNELS, DEFAULT_SETTINGS, DEFAULT_SPECIES, DEFAULT_EDITIONS, OWNER_DECISIONS, CreatureError,
   init, applyOwnerDecisions, settings, updateSettings, species, saveSpecies, setSpeciesImage, publishSpecies, editions, saveEdition, access, realAccess,
   viewAccess, dropAudience, eligibleBlocks, markSeen, AUDIENCES,
-  mintEgg, claimVipEgg, processSave, advance, incubate, fuel, care, hatch, playerView, grantTestEgg, stats, adminView,
+  mintEgg, claimVipEgg, processSave, advance, incubate, fuel, care, catalyst, hatch, playerView, grantTestEgg, stats, adminView,
   INCUBATOR_157, TEST_ACCOUNT, TEST_EDITION, applyIncubator157, grantOwnerTestEgg, resetOwnerTest, ownerTestView,
   // #163
   STARTER_163, DEFAULT_TYPES, applyStarter163, processStarter, starterChance, starterWindowChance, starterProgress, types, saveType, incubatorAccepts,
@@ -3109,4 +3292,12 @@ module.exports = {
   _resetHolidayCache: () => _holidayDone.clear(),
   // #177 — collection fossile multi-types (pool à jet unique)
   FOSSIL_177, applyFossil177, dropPool, DIETS,
+  // #170 — régimes par espèce
+  speciesDiet, applyDiets170,
+  // #184 — grottes sauvages
+  creature: _creature, speciesView, retireTestEggs,
+  // #191 — jauge de la carte du village et avis « prêt à éclore »
+  mapIncubations, readyNotices, markReadyRead,
+  // #178 — galerie du propriétaire (lecture seule)
+  publicSources: _publicSources,
 };

@@ -192,7 +192,7 @@ const DigMatShop = (() => {
     if (data.sandbox) f.appendChild(el('p', 'mon-note muted', tr('test')));
     if (it.pool <= 0) {
       f.appendChild(el('p', 'mon-msg', tr('out_long')));
-      const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+      const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button'; no.dataset.navBack = '';
       no.addEventListener('click', () => { pending = null; _draw(); });
       f.appendChild(no);
       return f;
@@ -231,7 +231,7 @@ const DigMatShop = (() => {
       m.addEventListener('click', () => { input.value = String(max); sync(); });
       quick.appendChild(m);
     }
-    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button';
+    const no = el('button', 'btn mon-cancel', tr('cancel')); no.type = 'button'; no.dataset.navBack = '';
     no.addEventListener('click', () => { pending = null; _draw(); });
     ok.addEventListener('click', () => _send(it));
     input.addEventListener('input', sync);

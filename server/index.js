@@ -2687,7 +2687,7 @@ const newsId = req => intParam(req.params.id, { def: 0, min: 1 });
 
 // Jeu : annonces visibles (« À venir », « Dernières »), non lues et préférences du compte connecté.
 app.get('/api/news', limit.news, newsRoute('GET /api/news', req => news.publicView(req.session.userId || null)));
-app.post('/api/news/seen', limit.news, requireUser, newsRoute('POST /api/news/seen', req => news.markSeen(req.session.userId)));
+app.post('/api/news/seen', limit.news, requireUser, newsRoute('POST /api/news/seen', req => news.markSeen(req.session.userId, new Date(), { notices: req.body?.notices })));
 app.put('/api/news/prefs', limit.news, requireUser, newsRoute('PUT /api/news/prefs', req => ({ prefs: news.setPrefs(req.session.userId, req.body ?? {}) })));
 // Nouveautés au retour (#102) : récapitulatif unique, états par annonce, « Lire plus tard », historique paginé
 app.get('/api/news/recap', limit.news, requireUser, newsRoute('GET /api/news/recap',
@@ -3179,9 +3179,13 @@ require('./materialSaleRoutes').register(app, { limit, requireAdmin, actorOf: re
 require('./runeRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // runes (#144)
 require('./bombRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // bombes (#146)
 require('./rageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // mode Rage + potions (#166)
+require('./chestKeyRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });   // clés de coffre (#182)
 require('./collectionCards').register(app, { limit });   // fiches de collection en cartes (#137) : affichage seul
 require('./villageRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})`, playSession, notControllerBody });
 require('./creatureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
+require('./wildCaveRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
+require('./adventureRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
+require('./ownerGallery').register(app, { limit });   // galerie privée du propriétaire (#178) : lecture seule, session joueur du propriétaire
 // Pass VIP (#130) : avant-première « vip_pass » OFF par défaut (404) ; aucun paiement, aucun avantage branché
 require('./vipRoutes').register(app, { limit, requireAdmin, actorOf: req => `admin (${req.adminVia})` });
 
@@ -3817,19 +3821,37 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0
 require('./bombs').init();          // bombes spécialisées (#146) : tables en ajout seul, barème provisoire
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./bombs').applyOwnerDecisions();
 require('./rage').init();           // mode Rage + potions (#166) : tables en ajout seul, barème de recette réglable
-if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./rage').applyOwnerDecisions();
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./rage').applyOwnerDecisions(); require('./rage').applyOpening(); require('./rage').applyPotionTest(); }
 require('./chestLoot').init();      // consommables rares des coffres (#147) : journal en ajout seul
 // GO du propriétaire du 19/12/2026 (#147) : coffres de la boutique v. consommables + coffre simple < 80 %, UNE fois,
 // seulement si les tables publiées sont toujours la v2 d'origine (un choix fait depuis le panel n'est jamais écrasé)
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') rewardTables.applyOwnerDecisions();
 // Barème « ancré » + plafond quotidien de revente (#134, GO du 19/12) : APRÈS runes et bombes, dont il vérifie les prix
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') materialSale.applyPriceDecisions();
+// Barème accessible matériaux + runes + bombes (#134, GO du 26/12) : APRÈS toutes les décisions de prix précédentes
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./accessiblePrices134').applyDecision();
 // GO du propriétaire du 17/12/2026 (#137) : cartes de collection pour tous les inscrits, UNE fois, sans écraser le panel
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./collectionCards').applyOwnerDecisions();
 village.init();                  // Mon village (#136) : tables en ajout seul, catalogue initial, barème provisoire réglable
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyOwnerDecisions();
+require('./alchemy').init();     // Atelier d'alchimie (#169) : tables en ajout seul, recettes réglables, porte du bâtiment
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./alchemy').applyOwnerDecisions();
+require('./crops').init();       // Cultures et puits (#171, #172) : tables en ajout seul ; ouverture publique plus bas, avec les butins naturels
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./crops').applyOwnerDecisions();
+require('./smelting').init();    // Fonte de la Forge (#181) : tables en ajout seul ; ouverte à tous avec les clés (GO du 26/12, #182), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./smelting').applyOwnerDecisions();
+require('./chestKeys').init();   // Clés des coffres de la mine (#182) : tables en ajout seul ; ouvertes à tous avec la fonte (GO du 26/12), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./chestKeys').applyOwnerDecisions(); require('./chestKeys').applyOpening(); }
+require('./lithomancy').init();  // Sanctuaire de lithomancie (#183) : tables en ajout seul ; ouvert à tous avec la Forge v3 et ses paliers (GO du 26/12, #180), une fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./lithomancy').applyOwnerDecisions(); require('./lithomancy').applyOpening(); }
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
 require('./creatureExplore').init();   // #158 : exploration des créatures (ajout seul) ; recette OFF jusqu'au GO éclosion
+// GO conjoint du propriétaire du 26/12/2026 (#170, #171, #172) : cultures + puits + butins naturels, une fois, après les réglages d'exploration
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./crops').applyOpening();
+require('./wildCave').init();    // Grottes sauvages (#184) : tables en ajout seul ; essai gratuit isolé pour tous (GO du 26/12), une fois ; réel verrouillé
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./wildCave').applyOwnerDecisions(); require('./wildCave').applyTrialOpening(); }
+require('./adventures').init();  // Aventures de découverte (#188) : tables d'essai en ajout seul ; TEST gratuit isolé pour tous, ouvert une fois ; réel verrouillé
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') require('./adventures').applyTrialOpening();
 // #168 : DIG_HOLIDAY_GIFT=0 (posé par scripts/run-tests.js) — pas de cadeau de Noël dans les serveurs de test des autres suites
 // (l'horloge réelle peut tomber dans la fenêtre) ; la production n'a pas cette variable.
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') creatures.applyOwnerDecisions(process.env.DIG_HOLIDAY_GIFT === '0' ? creatures.OWNER_DECISIONS.filter(d => d.kind !== 'holiday168') : undefined);
@@ -3889,6 +3911,13 @@ if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') 
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_EVENTS !== '0') monthlyEvents.importPreparedImages();
 // Pictogrammes d'interface préparés hors ligne (art/ui-icons, #167) : rangés dans l'atelier, appliqués une fois s'ils n'ont jamais été choisis
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_UI_ICONS !== '0') iconStudio.importPreparedUiIcons();
+// Illustrations de blocs choisies dans l'atelier mais restées au brouillon (#167, Fer météorique) : publiées une seule fois
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_PREPARED_UI_ICONS !== '0') {
+  try {
+    const r = blockCatalog.publishChosenImages(undefined, { hasImage: sha => !!iconStudio.getImage(sha) });
+    if (r.published.length) console.log(`[block-catalog] images publiées (v${r.version}) : ${r.published.join(', ')}`);
+  } catch (err) { console.error('[block-catalog] images choisies non publiées :', err.message); }
+}
 // Décisions écrites du propriétaire (planification de novembre et Noël 2026), une seule fois, mêmes contrôles que « Planifier »
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_EVENT_DECISIONS !== '0') monthlyEvents.applyOwnerDecisions();
 // Souvenirs PROPOSÉS préparés (server/content/event-proposals) : jamais publiés ni tirés, après les décisions (#56-K)

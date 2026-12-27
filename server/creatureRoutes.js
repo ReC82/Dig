@@ -7,6 +7,7 @@
  *   POST /api/creatures/incubate        { eggUuid, incubatorId?, requestId }
  *   POST /api/creatures/fuel            { eggUuid, qty, requestId }        charbon de l'inventaire → réserve
  *   POST /api/creatures/care            { eggUuid, requestId }             caresse (soin horodaté)
+ *   POST /api/creatures/catalyst        { eggUuid, item, minutes, acceptLoss?, requestId } catalyseur d'éclosion (#169)
  *   POST /api/creatures/hatch           { eggUuid, requestId }             éclosion idempotente
  *   POST /api/creatures/seen            { eggUuid }                        fenêtre de découverte d'un œuf réel vue
  *   POST /api/creatures/explore         { creatureUuid, zoneId, requestId } départ en exploration (#158)
@@ -64,6 +65,7 @@ function register(app, { limit, requireAdmin, actorOf }) {
   action('/api/creatures/incubate', creatures.incubate);
   action('/api/creatures/fuel', creatures.fuel);
   action('/api/creatures/care', creatures.care);
+  action('/api/creatures/catalyst', (uid, b) => creatures.catalyst(uid, b));   // #169
   action('/api/creatures/hatch', (uid, b) => creatures.hatch(uid, b));
   // #158 — exploration (recette d'abord) : départ et récupération du butin, idempotents (clé de requête)
   action('/api/creatures/explore', (uid, b) => explore.depart(uid, b));

@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T03:21:04.470Z",
+  "material": "graine_roncier",
+  "candidate": "graine_roncier-20261226-032036-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One rare magical bramble seed, premium stylized 3D low-poly game resource icon. A single large teardrop-shaped seed with a ridged brown shell, tiny curved thorns and one small green sprout with a hint of purple at its tip, a faint soft glow; it must read as a seed, not a berry. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: rich brown shell, plum purple accents, bright sprout green, subtle warm glow. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "06769799cc18a5a9e6835deeff3168cac924aae3e4db86e43a518d25abda54a1",
+  "usage": {
+    "input_tokens": 1316,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 292
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3072
+  },
+  "cost_usd": 0.0819,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 27994,
+  "raw_sha256": "41e31b82cfd8d03fd88e102c935cae643fad94af861737bc81cc1b59c3f2bc3c",
+  "prompt": "One rare magical bramble seed, premium stylized 3D low-poly game resource icon. A single large teardrop-shaped seed with a ridged brown shell, tiny curved thorns and one small green sprout with a hint of purple at its tip, a faint soft glow; it must read as a seed, not a berry. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: rich brown shell, plum purple accents, bright sprout green, subtle warm glow. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "graine_roncier-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5935201644897461,
+        "partialRatio": 0.4064798355102539,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 173,
+          "top": 51,
+          "right": 892,
+          "bottom": 960,
+          "width": 720,
+          "height": 910
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.19921875,
+      "top": 0.1201171875,
+      "right": 0.19921875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        101,
+        69,
+        49
+      ],
+      "highlightRatio": 0.103,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.13,
+        "bloc pierre (#374151)": 1.2,
+        "page (#111827)": 2.07
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 926567,
+        "sha256": "98076cb24900e8240f277b4ced7acd344109ab92415919ceb4cbb2f6dbeb2b47"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 12852,
+        "sha256": "134a9abd4b543a41382d1a97baa45f6f2d3b2b5dc09795d53dbbe537e3e31d56"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 4870,
+        "sha256": "5c05a260dfab7f2ed757984b9eeb9f667fbf06f456a0e3bbdc08aa2c41fa58e6"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

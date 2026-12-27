@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "ticket": 169,
+  "materials": {
+    "catalyst_1": {
+      "subject": "A small glass vial of hatching catalyst with a cork stopper",
+      "details": "Short slender glass vial, half filled with a softly glowing mint-green liquid with a few tiny bubbles, a small cork stopper, one single tiny white egg-shaped glint floating inside the liquid; level one, the simplest of three incubation catalysts.",
+      "palette": "Palette: clear faceted glass with cool highlights, glowing mint-green liquid, warm brown cork."
+    },
+    "catalyst_2": {
+      "subject": "A medium glass hourglass-shaped flask of hatching catalyst with a silver ring",
+      "details": "Medium hourglass-shaped glass flask almost full of a glowing turquoise liquid with a gentle swirl of light, a polished silver ring around its narrow waist and a cork stopper, two tiny egg-shaped glints inside; level two of three incubation catalysts, clearly stronger than the small vial.",
+      "palette": "Palette: faceted glass, glowing turquoise and aqua liquid with pale sparks, polished silver ring, brown cork."
+    },
+    "catalyst_3": {
+      "subject": "A large ornate egg-shaped glass flask of hatching catalyst with golden stand and stopper",
+      "details": "Large ornate egg-shaped glass flask full of a radiant violet liquid with a bright spiral of light inside, a faceted golden stopper, golden filigree bands and a small golden three-legged base; level three, the most powerful of three incubation catalysts.",
+      "palette": "Palette: faceted glass, radiant violet and magenta liquid with a white-gold spiral, rich gold metal stopper, bands and base."
+    }
+  }
+}

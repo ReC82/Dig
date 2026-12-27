@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T03:20:32.734Z",
+  "material": "cuir",
+  "candidate": "cuir-20261226-032004-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One small rolled piece of tanned leather, premium stylized 3D low-poly game resource icon. A single neatly rolled leather hide with one visible soft edge and simple stitched border, tied by a thin leather cord. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: caramel and saddle brown leather, darker brown folds, pale tan inner side. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "5734a4d2b8f9c8c89babc52390f4011f91b0d1347d6884cb45260ca3a3b28740",
+  "usage": {
+    "input_tokens": 1289,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 265
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3045
+  },
+  "cost_usd": 0.0818,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 28604,
+  "raw_sha256": "07c00afd439179facea24396424c06c67e7aac7d7bb5b53575b31f3aaa58c265",
+  "prompt": "One small rolled piece of tanned leather, premium stylized 3D low-poly game resource icon. A single neatly rolled leather hide with one visible soft edge and simple stitched border, tied by a thin leather cord. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem. Palette: caramel and saddle brown leather, darker brown folds, pale tan inner side. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "cuir-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.6053676605224609,
+        "partialRatio": 0.39463233947753906,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 55,
+          "top": 119,
+          "right": 984,
+          "bottom": 908,
+          "width": 930,
+          "height": 790
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1201171875,
+      "top": 0.177734375,
+      "right": 0.1201171875,
+      "bottom": 0.1767578125,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        125,
+        74,
+        45
+      ],
+      "highlightRatio": 0.172,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.04,
+        "bloc pierre (#374151)": 1.42,
+        "page (#111827)": 2.44
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 873439,
+        "sha256": "e1a94095a0db0434001f26d5c79a838829746eda2f8b7ed9d2c292461dadedc1"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 11354,
+        "sha256": "05f74cfb84f401a514ddafe64156dec934fdd16864912025a73da83f8d8e7d20"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 4600,
+        "sha256": "adff5a4b82d23b17eab5fbe90e11768f2418453b327cf4d3b2c9091aeaa85955"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

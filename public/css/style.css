@@ -47,7 +47,8 @@ body {
 
 /* ── Header ─────────────────────────────────── */
 header {
-  padding: 14px 16px 0;
+  /* #194 : 48 px en tout ; les boutons de 44 px tiennent dedans sans mordre sur le bandeau ni les compteurs */
+  padding: 6px 16px 2px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -63,7 +64,7 @@ h1 {
   text-shadow: 0 0 24px rgba(245, 197, 24, 0.4);
 }
 
-/* ── Boutons Header (Compte + Paramètres) ──────── */
+/* ── Bouton Profil, seul à droite de l'en-tête (#194) ──────── */
 .header-btns {
   position: absolute;
   right: 8px;
@@ -94,7 +95,7 @@ h1 {
 .header-btns button:hover  { color: var(--text); background: rgba(255,255,255,0.07); }
 .header-btns button:active { background: rgba(255,255,255,0.12); }
 .hdr-ico { width: 22px; height: 22px; fill: currentColor; display: block; }
-/* Profil : silhouette pleine dorée dans une pastille cerclée — forme et contraste distincts de l'engrenage. */
+/* Profil : silhouette pleine dorée dans une pastille cerclée — forme et contraste distincts des boutons de gauche. */
 .hdr-btn-profile .hdr-ico {
   width: 30px; height: 30px;
   padding: 5px;
@@ -104,13 +105,8 @@ h1 {
   box-shadow: inset 0 0 0 1.5px rgba(245, 197, 24, 0.55);
 }
 .hdr-btn-profile:hover .hdr-ico { background: rgba(245, 197, 24, 0.24); }
-/* Paramètres : engrenage ajouré gris clair, sans pastille. */
-.header-btns .hdr-btn-settings       { color: #b6bccb; }
-.header-btns .hdr-btn-settings:hover { color: var(--text); }
-.hdr-btn-settings .hdr-ico { width: 24px; height: 24px; }
-/* #63 : vue ouverte (Profil ou Paramètres) signalée sur son bouton ; un second appui ramène à l'onglet */
+/* #63/#194 : Profil ou Paramètres ouverts, signalés sur ce bouton */
 .header-btns button.is-active { background: rgba(255,255,255,0.10); }
-.header-btns .hdr-btn-settings.is-active { color: var(--text); }
 .hdr-btn-profile.is-active .hdr-ico { background: rgba(245, 197, 24, 0.30); }
 
 /* ── Cloche des actualités (#50) : à gauche du logo, symétrique des boutons de droite ── */
@@ -374,6 +370,14 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .nm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
 .nm-acts .wn-go { margin: 0; }
 .nm-acts .news-item-link { margin: 0; }
+/* Avis personnel (#191) : œuf prêt à éclore, mène à l'incubateur concerné */
+.news-notice {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) 26px; gap: 10px; align-items: center; width: 100%; margin: 0 0 8px; padding: 8px 10px;
+  border: 1px solid rgba(76, 217, 100, 0.45); border-radius: 12px; background: rgba(76, 217, 100, 0.09); color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.news-notice.is-new { border-color: #4cd964; }
+.news-notice:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.news-notice-ok { width: 24px; height: 24px; border-radius: 50%; background: #1f8f3a; color: #fff; font-weight: 800; font-size: 0.8rem; line-height: 24px; text-align: center; }
 /* À la une : grande vignette au-dessus du texte */
 .nm-hero .nm-main { grid-template-columns: minmax(0, 1fr) 12px; }
 .nm-hero .nm-thumb { grid-column: 1 / -1; width: 100%; height: 120px; border-radius: 10px; }
@@ -392,16 +396,14 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 
 /* Petits écrans : 40 px de large (44 de haut) et bord plus proche, pour ne pas toucher le titre. */
 @media (max-width: 380px) {
-  .header-btns        { right: 4px; gap: 0; }
+  .header-btns        { right: 4px; }
   .header-left        { left: 4px; }
   .header-left button { width: 40px; }
-  .header-btns button { width: 40px; }
 }
-/* #134 : trois boutons à gauche (aide, cloche, boutique) — très petits écrans : boutons et logo un peu plus étroits */
+/* #194 : très petits écrans — un seul bouton à droite : le logo (taille inchangée) se décale un peu pour laisser 40 px
+   à chacun des trois boutons de gauche */
 @media (max-width: 340px) {
-  .header-left button { width: 35px; }
-  .header-btns button { width: 36px; }
-  #game-logo img      { width: 88px; height: auto; }
+  header { padding-left: 56px; }
 }
 /* ── Boutique en rayons exclusifs (#134, 18/12) : barre d'onglets collée en haut, défilable au doigt sur téléphone ── */
 .shop-tabs {
@@ -703,7 +705,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   /* #108 : 5 compteurs ; la pioche (niveau · dégâts) a plus de place */
   grid-template-columns: 1fr 0.95fr 0.9fr 2.2fr 0.8fr;
   gap: 6px;
-  padding: 14px 16px 0;
+  padding: 8px 16px 0;
   flex-shrink: 0;
 }
 
@@ -808,7 +810,7 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 22px 16px calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 20px);
+  padding: 12px 16px calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 20px);
 }
 /* #view-dig (id) l'emportait sur .view.hidden : la vue Dig restait affichée au-dessus des autres onglets (#26) */
 #view-dig.hidden { display: none; }
@@ -817,24 +819,32 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   width: 100%;
+  --mine-w: min(100%, 360px);   /* #195 : barres et rangées sous le bloc, même largeur */
 }
 
+/* #195 : nom puis rareté, entre les raccourcis Duel et Journal ; un nom long passe sur deux lignes sans décaler le bloc */
 #block-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-height: 1.4em;
+  justify-content: center;
+  gap: 3px;
+  height: 50px;
+  max-width: calc(100% - 128px);
 }
 
 #block-name {
   font-size: 0.8rem;
+  line-height: 1.15;
+  text-align: center;
   text-transform: uppercase;
-  letter-spacing: 2.5px;
-  color: var(--muted);
-  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text);
+  font-weight: 700;
 }
+#block-rarity { line-height: 1; }
 
 /* ── Rareté ─────────────────────────────────── */
 .rarity-badge {
@@ -856,8 +866,8 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 
 /* ── Bloc ───────────────────────────────────── */
 #block {
-  width: 170px;
-  height: 170px;
+  width: 160px;
+  height: 160px;
   border-radius: 20px;
   border: 2px solid rgba(255, 255, 255, 0.12);
   display: flex;
@@ -1003,149 +1013,106 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
   100% { opacity: 0; }
 }
 
-/* ── HP bar ─────────────────────────────────── */
-#hp-bar-wrap {
-  width: 170px;
-  height: 10px;
-  background: rgba(255,255,255,0.07);
-  border-radius: 5px;
-  overflow: hidden;
+/* ── Barres du minage (#195) : PV, Rage, charges ─
+   Valeurs écrites DANS la barre : texte blanc, remplissages assez foncés (contraste ≥ 4,5 sur le plein comme sur le vide,
+   quel que soit le pourcentage), léger contour sombre en plus. */
+#hp-bar-wrap, .rage-gauge, .pick-charges-bar {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  height: 26px; box-sizing: border-box; border-radius: 13px; overflow: hidden;
+  background: #16161f; border: 1px solid rgba(255,255,255,0.14);
 }
-
+#hp-text, .pick-charges-text, .rage-label {
+  position: relative; z-index: 1; color: #fff; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 2px #000, 0 1px 2px rgba(0,0,0,0.9); pointer-events: none;
+}
+#hp-bar, #pick-charges-fill, .rage-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; }
+#hp-bar-wrap { width: var(--mine-w); flex-shrink: 0; }
 #hp-bar {
-  height: 100%;
-  width: 100%;
-  background: linear-gradient(90deg, #16a34a, #4ade80);
-  border-radius: 5px;
+  background: linear-gradient(180deg, #15803d, #166534);
   transition: width 0.1s ease, background 0.25s;
 }
-#hp-bar.low      { background: linear-gradient(90deg, #d97706, #fbbf24); }
-#hp-bar.critical { background: linear-gradient(90deg, #dc2626, #f87171); }
+#hp-bar.low      { background: linear-gradient(180deg, #b45309, #92400e); }
+#hp-bar.critical { background: linear-gradient(180deg, #dc2626, #991b1b); }
 
-#hp-text { font-size: 0.73rem; color: var(--muted); min-height: 1em; }
+#hp-text { font-size: 0.82rem; }
 
-/* ── Récompense bloc : deux lignes compactes cliquables (#133) ─
-   Disposition FIXE (#156, captures du 21/12) : grille de deux cellules de largeur fixe (2/5 dégâts, 3/5 pièces),
-   hauteur réservée, une seule ligne par cellule, jamais de retour à la ligne : la taille ne dépend ni des montants,
-   ni des bonus actifs, ni de la langue ; le bouton « Doubler » reste à la même place d'un bloc à l'autre.
-   Très petits écrans (< 360 px) : deux rangées fixes. Montants longs : format compact (K/M), exact dans la fiche. */
-#block-reward {
-  --blk-h: 34px;
-  width: min(100%, 440px); height: var(--blk-h); flex-shrink: 0;
-  font-size: 0.75rem; color: var(--muted); line-height: 1.35;
-}
+/* ── Synthèse du bloc (#133, #156, #195) ─
+   Une rangée : dégâts réels, pièces réelles, « Bonus » (accès unique au détail), récompense ×2.
+   Disposition FIXE (#156) : grille de cellules de largeur fixe, hauteur réservée, jamais de retour à la ligne ; la taille
+   ne dépend ni des montants, ni des bonus actifs, ni de la langue. Montants longs : K/M, exact dans la fiche. */
+.mine-sum { position: relative; display: flex; align-items: center; gap: 6px; width: var(--mine-w); }
+#block-reward { --blk-h: 46px; flex: 1 1 0; min-width: 0; height: var(--blk-h); }
 #block-reward .blk-lines {
-  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px; height: 100%;
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2px; height: 100%;
 }
 #block-reward .blk-line {
-  container-type: inline-size;
-  display: flex; align-items: center; justify-content: center; gap: 4px;
-  min-width: 0; height: var(--blk-h); padding: 0 8px; box-sizing: border-box; overflow: hidden;
-  border: 1px solid var(--border, rgba(255,255,255,0.15)); border-radius: 999px;
-  background: rgba(255,255,255,0.04); color: var(--text); font: inherit; font-size: 0.78rem;
-  cursor: pointer; white-space: nowrap;
+  display: flex; align-items: center; justify-content: flex-start; gap: 5px;
+  min-width: 0; height: var(--blk-h); padding: 0 2px; box-sizing: border-box; overflow: hidden;
+  border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: left;
+  cursor: pointer; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 #block-reward .blk-line-empty { visibility: hidden; cursor: default; }
-#block-reward .blk-line:hover, #block-reward .blk-line:focus-visible { background: rgba(255,255,255,0.1); }
-#block-reward .blk-line:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-/* L'icône et la valeur ne rétrécissent jamais ; unité, gain et repères cèdent la place (coupés proprement) */
+#block-reward .blk-line:hover, #block-reward .blk-line:focus-visible { background: rgba(255,255,255,0.08); }
+#block-reward .blk-line:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 #block-reward .blk-ic, #block-reward .blk-v { flex-shrink: 0; }
-#block-reward .blk-u, #block-reward .blk-gain, #block-reward .blk-tags { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#block-reward .blk-tags { flex-shrink: 2; }
-#block-reward .blk-v { font-weight: 700; }
+#block-reward .blk-ic { font-size: 1rem; }
+#block-reward .blk-ic .ui-ico { display: block; width: 24px; height: 24px; }
+#block-reward .blk-t { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.2; }
+#block-reward .blk-k { font-size: 0.64rem; color: #9ca3af; }
+#block-reward .blk-v { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #block-reward .blk-line-coins .blk-v { color: var(--gold); }
-#block-reward .blk-u { color: var(--muted); flex-shrink: 3; }
-#block-reward .blk-gain { color: #4ade80; font-weight: 600; font-size: 0.72rem; flex-shrink: 1; }
-#block-reward .blk-tags { font-size: 0.72rem; }
-#block-reward .reward-chest { color: var(--text); font-style: italic; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#block-reward .blk-ic .ui-ico { width: 1.1em; height: 1.1em; vertical-align: middle; }
-/* Cellule étroite : l'unité « / coup », « / bloc » disparaît (même règle pour toutes les valeurs) */
-@container (max-width: 200px) { #block-reward .blk-u { display: none; } }
-@media (max-width: 359px) {
-  #block-reward { height: calc(var(--blk-h) * 2 + 6px); }
-  #block-reward .blk-lines { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--blk-h) var(--blk-h); }
+#block-reward .reward-chest { font-size: 0.72rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 359px) { #block-reward .blk-line { gap: 4px; padding: 0; } #block-reward .blk-ic .ui-ico { width: 20px; height: 20px; } #block-reward .blk-k { font-size: 0.6rem; } }
+/* Raccourcis de l'écran de minage : icône + libellé court, toujours lisible (Duel, Journal, Bonus) */
+.mine-btn, #btn-minelog, #btn-pvp {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; flex-shrink: 0;
+  min-width: 48px; height: 46px; padding: 2px 5px; box-sizing: border-box; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.14); background: var(--surface); color: #b6b9c6;
+  font: inherit; font-weight: 700; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
+.mine-btn:hover, .mine-btn:focus-visible, #btn-minelog:hover, #btn-minelog:focus-visible, #btn-pvp:hover, #btn-pvp:focus-visible { color: var(--text); border-color: var(--gold); }
+.mine-btn-i { font-size: 1.05rem; line-height: 1; }
+.mine-btn-i .ui-ico { display: block; width: 28px; height: 28px; margin: -4px 0; }
+.mine-btn-l { font-size: 0.64rem; line-height: 1.1; white-space: nowrap; }
+#btn-block-bonus .mine-btn-i { width: 20px; height: 20px; fill: #9ca3af; }
+#btn-block-bonus.is-on .mine-btn-i { fill: #4ade80; }
 /* Fiche « Détail du bloc » : image réelle d'un objet, sources inactives atténuées */
 .hud-item-img { width: 28px; height: 28px; object-fit: contain; display: block; margin: 0 auto; }
 .hud-row-off .hud-row-l { opacity: 0.75; }
 
-/* ── Bouton pub récompensée ─────────────────── */
-#bonus-zone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  margin-top: 4px;
-}
-
+/* ── Récompense ×2 (#46, #195) : icône ronde + badge ; le toucher ouvre l'explication, jamais la pub ─ */
+#bonus-zone { flex-shrink: 0; }
 .bonus-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 22px;
-  background: rgba(74, 222, 128, 0.07);
-  border: 1px solid rgba(74, 222, 128, 0.22);
-  border-radius: 24px;
-  color: var(--green);
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s, opacity 0.2s;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  white-space: nowrap;
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; padding: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.5); color: var(--text);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-
-.bonus-btn:not(:disabled):hover  {
-  background: rgba(74, 222, 128, 0.13);
-  border-color: rgba(74, 222, 128, 0.4);
-  transform: scale(1.03);
+.bonus-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.bonus-btn-icon { font-size: 1.2rem; line-height: 1; margin-top: -5px; }
+.bonus-btn-icon .ui-ico { display: block; width: 28px; height: 28px; }
+.bonus-btn-n {
+  position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%); min-width: 24px; padding: 1px 5px; box-sizing: border-box;
+  border-radius: 999px; background: #166534; color: #fff; font-size: 0.68rem; font-weight: 800; line-height: 1.25; text-align: center;
+  font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px #0f0f1a;
 }
-.bonus-btn:not(:disabled):active { transform: scale(0.97); }
-
-/* Base disabled — remplacé par les règles data-bonus-state ci-dessous */
-.bonus-btn:disabled { cursor: not-allowed; }
-
-/* ── États pub (appliqués par updateAdButtonState()) ── */
-/* display: flex est toujours garanti via btn.style.display = '' en JS */
-
-.bonus-btn[data-bonus-state="ready"] {
-  display: flex;                           /* sécurité CSS */
-  background: rgba(74, 222, 128, 0.07);
-  border-color: rgba(74, 222, 128, 0.22);
-  color: var(--green);
-  opacity: 1;
+/* États posés par updateAdButtonState() */
+.bonus-btn[data-bonus-state="ready"]:hover { background: rgba(74, 222, 128, 0.2); }
+.bonus-btn[data-bonus-state="cooldown"], .bonus-btn[data-bonus-state="used"] { background: rgba(107, 114, 128, 0.08); border-color: rgba(107, 114, 128, 0.4); }
+.bonus-btn[data-bonus-state="cooldown"] .bonus-btn-icon, .bonus-btn[data-bonus-state="used"] .bonus-btn-icon { filter: grayscale(1); opacity: 0.55; }
+.bonus-btn[data-bonus-state="cooldown"] .bonus-btn-n { background: #3f3f51; }
+.bonus-pop {
+  position: absolute; z-index: 6; right: 0; bottom: calc(100% + 8px); width: min(290px, 100%); box-sizing: border-box; padding: 12px;
+  border-radius: 14px; background: #171724; border: 1px solid rgba(74, 222, 128, 0.5); box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  font-size: 0.85rem; text-align: left;
 }
-
-.bonus-btn[data-bonus-state="cooldown"] {
-  display: flex;
-  background: rgba(107, 114, 128, 0.06);
-  border-color: rgba(107, 114, 128, 0.18);
-  color: var(--muted);
-  opacity: 0.75;
+.bonus-pop[hidden] { display: none; }
+.bonus-pop p { margin: 6px 0 10px; line-height: 1.4; }
+.bonus-watch {
+  width: 100%; min-height: 44px; border-radius: 22px; border: 0; background: #166534; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
 }
-
-.bonus-btn[data-bonus-state="used"] {
-  display: flex;
-  background: rgba(74, 222, 128, 0.04);
-  border-color: rgba(74, 222, 128, 0.14);
-  color: var(--green);
-  opacity: 0.55;
-}
-
-.bonus-btn-icon {
-  font-size: 1rem;
-  flex-shrink: 0;
-  transition: none;        /* évite le flash à chaque tick de la seconde */
-}
-.bonus-btn-text { }
-
-#bonus-timer {
-  font-size: 0.63rem;
-  color: var(--muted);
-  min-height: 1em;
-  text-align: center;
-}
+.bonus-watch:disabled { background: #2b2b3a; color: #9ca3af; cursor: default; }
+.bonus-watch:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 /* ── Modale pub ─────────────────────────────── */
 #bonus-modal {
@@ -3468,7 +3435,6 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   .streak-circle        { width: 28px; height: 28px; font-size: 0.68rem; }
   #block                { width: 152px; height: 152px; }
   #block-icon           { font-size: 3.6rem; }
-  #hp-bar-wrap          { width: 152px; }
   .shop-grid            { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -3476,18 +3442,12 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   h1          { font-size: 1.9rem; }
   #block      { width: 138px; height: 138px; }
   #block-icon { font-size: 3.2rem; }
-  #hp-bar-wrap { width: 138px; }
   .nav-label  { font-size: 0.5rem; }
 }
 
-@media (min-height: 700px) {
-  #view-dig { padding-top: 38px; }
-}
-
 @media (min-width: 440px) {
-  #block      { width: 180px; height: 180px; }
+  #block      { width: 172px; height: 172px; }
   #block-icon { font-size: 4.2rem; }
-  #hp-bar-wrap { width: 180px; }
 }
 
 /* ── Desktop : encadrement ──────────────────── */
@@ -3833,7 +3793,7 @@ button.streak-day:focus-visible { outline: 2px solid var(--gold); outline-offset
   padding-right: env(safe-area-inset-right, 0px);
 }
 header {
-  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  padding-top: calc(6px + env(safe-area-inset-top, 0px));
 }
 #lang-pick-screen,
 #bonus-modal, #offline-modal, #chest-modal, #tab-inactive-modal {
@@ -4128,25 +4088,19 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 3px 10px;
+  padding: 0 0 0 16px;
   font-size: 0.72rem;
   background: rgba(124, 58, 237, 0.18);
   border-bottom: 1px solid rgba(124, 58, 237, 0.35);
   color: var(--text);
 }
 .beta-banner-label { flex: 1; min-width: 0; font-weight: 700; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.beta-banner-btn, .beta-banner-close {
-  background: none;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 0.72rem;
-  padding: 2px 8px;
-  cursor: pointer;
-  white-space: nowrap;
-  touch-action: manipulation;
+/* #194 : bandeau d'une ligne (statut + croix) ; la croix garde une zone de 44 × 26 px */
+.beta-banner-close {
+  flex: none; width: 44px; height: 26px; padding: 0;
+  background: none; border: none; color: var(--text); font-size: 1rem; line-height: 1;
+  cursor: pointer; touch-action: manipulation;
 }
-.beta-banner-close { border: none; font-size: 1rem; line-height: 1; padding: 2px 6px; }
 
 .settings-section-beta { padding-bottom: 14px; }
 .settings-section-beta > :not(.settings-section-label) { margin-left: 16px; margin-right: 16px; }
@@ -4272,22 +4226,27 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .help-tip-btn > span:has(> .ui-ico) { border: none; }   /* ? contextuel : l'image remplace la pastille dessinée */
 .help-tip-btn > span .ui-ico { width: 18px; height: 18px; vertical-align: middle; }
 .season-theme-icon .ui-ico { width: 1.8rem; height: 1.8rem; vertical-align: middle; }
-.shop-item-icon .ui-ico, .bonus-btn-icon .ui-ico { width: 1.2em; height: 1.2em; vertical-align: middle; }
+.shop-item-icon .ui-ico { width: 1.2em; height: 1.2em; vertical-align: middle; }
 
 /* ── Pioche à charges (#71) ─────────────────── */
-.pick-charges { width: 240px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pick-charges { width: var(--mine-w); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .pick-charges[hidden] { display: none; }
-.pick-charges-bar { width: 170px; height: 6px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
-#pick-charges-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 3px; transition: width 0.2s ease; }
-.pick-charges.is-blunt #pick-charges-fill { background: linear-gradient(90deg, #6b7280, #9ca3af); }
-/* #156 : hauteur du bouton « Recharger » réservée — la jauge ne grandit plus quand la pioche quitte « pleine » */
-.pick-charges-row { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; min-height: 24px; font-size: 0.7rem; color: var(--muted); text-align: center; }
-.pick-charges.is-blunt .pick-charges-row { color: #fbbf24; }
-.pick-charges-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-variant-numeric: tabular-nums; }
-.pick-charges-sub { flex-basis: 100%; font-variant-numeric: tabular-nums; }
+/* #156 : place du bouton toujours réservée — la barre ne change pas de largeur quand la pioche est pleine */
+.pick-charges-row { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; }
+.pick-charges-bar { flex: 1 1 0; min-width: 0; }
+#pick-charges-fill { background: linear-gradient(180deg, #0369a1, #075985); transition: width 0.2s ease; }
+.pick-charges.is-blunt .pick-charges-bar { border-color: rgba(251, 191, 36, 0.7); }
+.pick-charges.is-blunt #pick-charges-fill { background: linear-gradient(180deg, #4b5563, #374151); }
+.pick-charges-text { font-size: 0.74rem; white-space: nowrap; }
+.pick-charges-sub { font-size: 0.7rem; color: #fbbf24; text-align: center; font-variant-numeric: tabular-nums; }
 .pick-charges-sub[hidden] { display: none; }
-.pick-charges-btn { font: inherit; font-size: 0.68rem; padding: 2px 8px; min-height: 24px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.45); background: transparent; color: #7dd3fc; cursor: pointer; }
-.pick-charges-btn[hidden] { display: none; }
+.pick-charges-btn {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(56,189,248,0.5); background: rgba(56,189,248,0.1); color: #7dd3fc; cursor: pointer; touch-action: manipulation;
+}
+.pick-charges-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pick-charges-btn[hidden] { display: flex; visibility: hidden; }
+.pick-charges.is-blunt .pick-charges-btn { border-color: #fbbf24; background: rgba(251,191,36,0.16); color: #fcd34d; }
 .pick-charges-btn:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
 .float-text.dmg-blunt { color: #9ca3af; }
 .pick-shop-intro { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
@@ -4781,18 +4740,9 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 @keyframes evt-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
 /* Bouton « Journal » de l'écran de minage : hors du bloc, ne détourne aucun coup */
-#btn-minelog {
-  position: absolute; top: -6px; right: 4px; z-index: 2;
-  display: inline-flex; align-items: center; gap: 4px;
-  min-width: 40px; min-height: 36px; padding: 4px 9px; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-  font: inherit; font-size: 0.75rem; font-weight: 700; touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-#btn-minelog:hover, #btn-minelog:focus-visible { color: var(--text); border-color: var(--gold); }
-#btn-minelog .minelog-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+#btn-minelog { position: absolute; top: 0; right: 0; z-index: 2; }
+#btn-minelog .minelog-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
 #btn-minelog .minelog-dot[hidden] { display: none; }
-@media (max-width: 400px) { #btn-minelog .minelog-label { display: none; } }
 
 /* Journal : même gabarit que l'Aide ; la partie continue derrière */
 #minelog-panel {
@@ -4977,7 +4927,37 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 .hud-item-v { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
 .hud-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .hud-links .hud-go { flex: 1 1 160px; margin: 0; min-height: 44px; }
+/* Fiche « Détail du bloc » compacte (#174) : bloc sur deux lignes, onglets collés en haut portant leur total réel */
+.hud-blk { text-align: center; }
+.hud-blk p { margin: 0; }
+.hud-blk .hud-hero-lv { font-size: 1rem; color: var(--text); overflow-wrap: break-word; }
+.hud-blk-s { font-size: 0.82rem; color: var(--hud-soft); font-variant-numeric: tabular-nums; }
+.hud-tabs {
+  position: sticky; top: -12px; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  padding: 6px 0; background: var(--surface2); border-bottom: 1px solid var(--border);
+}
+.hud-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 56px; min-width: 0; margin: 0; padding: 4px 6px; border-radius: 12px; cursor: pointer;
+  font: inherit; line-height: 1.25; color: var(--hud-soft); background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+}
+.hud-tab[aria-selected="true"] { color: var(--text); background: rgba(251,191,36,0.13); border-color: rgba(251,191,36,0.7); }
+.hud-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.hud-tab-n { font-size: 0.82rem; font-weight: 700; }
+.hud-tab-v { max-width: 100%; font-variant-numeric: tabular-nums; }
+.hud-tab-v b { font-size: 1.12rem; white-space: nowrap; }
+.hud-tab-v b.is-long { font-size: 0.92rem; }   /* montant de 10 caractères et plus : entier à 320 px */
+.hud-tabp { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hud-tabp[hidden] { display: none; }
+.hud-cat > summary { gap: 8px; color: var(--text); font-size: inherit; background: rgba(255,255,255,0.03); }
+.hud-cat > summary::-webkit-details-marker { display: none; }
+.hud-cat > summary::before { content: '▸'; flex-shrink: 0; color: var(--gold); }
+.hud-cat[open] > summary::before { content: '▾'; }
+.hud-cat > summary > .hud-row-l { flex: 1; }
+.hud-cat[open] { padding-bottom: 6px; }
+.hud-cat > .hud-note { padding: 4px 8px; }
 @media (max-width: 360px) {
+  .hud-tabs { top: -10px; }
   #hud-modal { padding: 6px; }
   #hud-modal-scroll { padding: 10px 8px 10px; }
   .hud-card { padding: 8px 6px; }
@@ -4985,7 +4965,7 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
   .hud-row-sub { padding-left: 14px; }
 }
 
-/* ── Collection : onglets Semaine | Événements | Reliques (#114) ─────────────
+/* ── Collection : onglets Semaine | Événements | … (#114) ─────────────
    Trois touches de largeur égale, collées en haut de la vue pendant le défilement ; jamais des ancres. */
 .coll-tabs {
   position: sticky; top: -16px; z-index: 5;   /* Chrome soustrait le padding de la vue : collée tout en haut */
@@ -5006,6 +4986,16 @@ body.has-top-strip.top-strip-collapsed header { padding-top: calc(14px + env(saf
 /* #132 : 4e onglet « 🎒 Inventaire » quand le serveur l'ouvre à ce compte — quatre touches égales sur une ligne */
 .coll-tabs.has-inv { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 400px) { .coll-tabs.has-inv .coll-tab { font-size: 0.72rem; padding: 4px 2px; } }
+.coll-tabs.has-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* #187 : Amélios — Améliorations | Reliques, puis le ? de l'onglet affiché, sur une seule ligne collée en haut */
+.upg-bar {
+  position: sticky; top: -16px; z-index: 5; display: flex; align-items: center; gap: 2px;
+  margin: -16px -16px 14px; padding: 6px 6px 6px 12px; background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.upg-bar .coll-tabs { position: static; flex: 1 1 auto; margin: 0; padding: 0; border: 0; }
+.upg-bar .coll-tab { position: relative; }
+.upg-bar .help-tip-btn { flex: none; }
+.upg-bar .help-tip-btn[hidden] { display: none; }
 .coll-panel[hidden] { display: none !important; }
 #coll-panel-events #events-panel { margin-bottom: 8px; }
 .relics-head { margin: 0 0 10px; }
@@ -5049,6 +5039,26 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .sb-row:hover .sb-row-name, .sb-row:focus-visible .sb-row-name { text-decoration: underline; }
 .sb-row-name { font-weight: 700; font-size: 0.8rem; }
 .sb-row-fx { font-size: 0.74rem; color: #c9c9d8; overflow-wrap: anywhere; }
+/* #176 : filtres bloc / jour du détail des bonus */
+.sb-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 2px 0 8px; }
+.sb-filter-top { display: flex; gap: 6px; }
+.sb-select { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 8px; font: inherit; font-size: 1rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.sb-reset { flex: 0 0 auto; min-height: 44px; padding: 6px 10px; font: inherit; font-size: 0.76rem; font-weight: 700; color: var(--gold); background: none; border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 10px; cursor: pointer; }
+.sb-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.sb-day { min-width: 0; min-height: 44px; padding: 0; font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.sb-day.today { border-color: var(--gold); }
+.sb-day[aria-pressed="true"] { color: #1a1206; background: var(--gold); border-color: var(--gold); }
+.sb-select:focus-visible, .sb-reset:focus-visible, .sb-day:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.sb-choice::first-letter { text-transform: uppercase; }
+.sb-note { margin: 0 0 4px; font-size: 0.74rem; color: #c9c9d8; }
+.sb-table { width: 100%; margin: 4px 0 6px; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.sb-table th, .sb-table td { padding: 5px 3px; text-align: right; border-bottom: 1px solid var(--border); }
+.sb-table th:first-child { text-align: left; overflow-wrap: anywhere; }
+.sb-table thead th { font-size: 0.72rem; color: #c9c9d8; }
+.sb-table thead th::first-letter { text-transform: uppercase; }
+.sb-table td { white-space: nowrap; }
+.sb-table .sb-total { font-weight: 800; color: var(--gold); }
+.sb-row-month { display: inline-block; font-weight: 400; font-size: 0.72rem; color: #c9c9d8; }
 .month-year-group { margin-top: 6px; }
 .month-year-group > summary.month-year { cursor: pointer; min-height: 36px; display: flex; align-items: center; margin: 4px 0; }
 
@@ -5056,7 +5066,7 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
    Sélecteur collé en haut (mêmes touches que la Collection #114) ; un seul panneau dans le DOM. */
 .prof-tabs { margin-bottom: 12px; }
 .prof-panel > .settings-section:first-child { margin-top: 0; }
-.profile-card { padding: 12px 14px; }
+.profile-card { padding: 12px 14px; margin-bottom: 12px; }
 .profile-card .profile-avatar { width: 46px; height: 46px; font-size: 1.25rem; }
 .profile-stats { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 @media (max-width: 359px) { .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -5121,6 +5131,8 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .prof-row-main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 .prof-row-title { font-weight: 700; font-size: 0.88rem; }
 .prof-row-state { font-size: 0.74rem; color: var(--muted); overflow-wrap: anywhere; }
+.prof-row-ico .ui-ico { width: 1.4em; height: 1.4em; }
+.prof-settings-entry { margin-bottom: 12px; }
 .prof-row-chev { color: var(--gold); font-size: 1.2rem; }
 .prof-sub-back { margin: 0 0 10px; }
 .prof-panel { margin-bottom: 12px; }
@@ -5172,6 +5184,10 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .season-link-go { margin-left: auto; color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
 .season-next-more { padding: 6px 12px 2px; }
 .season-next-more p { margin: 2px 0; }
+#season-uncounted-more { font-size: 0.8rem; }
+#season-uncounted-more .season-info-list { margin: 4px 0; }
+#season-uncounted-more .season-info-list li { font-size: inherit; opacity: 1; }
+#season-uncounted-more .muted { color: var(--text); opacity: 0.75; }
 .season-rules-title { margin: 0; font-size: 1rem; }
 .season-rules-intro { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .season-rules-sec { border-radius: 10px; padding: 10px 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
@@ -5297,6 +5313,13 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .bomb-quick-hint { position: absolute; left: 0; bottom: calc(100% + 12px); width: max-content; max-width: 190px; padding: 5px 9px;
   border-radius: 8px; background: rgba(20, 20, 24, 0.96); border: 1px solid rgba(251, 146, 60, 0.7); color: #ffedd5;
   font-size: 0.78rem; font-weight: 600; line-height: 1.25; text-align: left; white-space: normal; pointer-events: none; }
+/* Clé d'un coffre (#182) : même place et même format que la bombe */
+.key-quick { border-color: #facc15; background: radial-gradient(circle at 35% 30%, rgba(250, 204, 21, 0.4), rgba(24, 24, 27, 0.92) 70%); }
+.key-quick img { width: 40px; height: 40px; object-fit: contain; transform: rotate(45deg); pointer-events: none; }
+.key-quick:disabled { cursor: progress; opacity: 0.6; }
+.key-turn { position: absolute; left: 50%; top: 50%; width: 62%; height: 62%; margin: -31% 0 0 -31%; object-fit: contain; z-index: 4; pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); animation: key-turn 0.7s ease-in-out both; }
+@keyframes key-turn { 0% { transform: translateY(40%) scale(0.7); opacity: 0; } 35% { transform: none; opacity: 1; } 55% { transform: none; } 100% { transform: rotate(90deg); opacity: 1; } }
 .bomb-quick[hidden], .bomb-quick-hint[hidden], .bomb-quick-n[hidden] { display: none; }
 /* Progression du maintien SUR LE BLOC (#151, GO du 19/12) : le pouce masque l'icône sur téléphone. Remplissage
    vertical semi-transparent de bas en haut (illustration visible, PV sous le bloc), ligne lumineuse au niveau atteint ;
@@ -5358,31 +5381,38 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
   color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 #shop-guide-chests { margin-top: 14px; }
 
-/* ── Mode Rage (#166) : jauge fine sous le bloc, fissures incandescentes pendant le maintien, éclat à la destruction ── */
-.rage-bar { width: 260px; max-width: 94%; margin: 4px auto 0; display: flex; flex-direction: column; gap: 3px; }
-.rage-row { display: flex; align-items: center; gap: 6px; min-height: 30px; }
-.rage-gauge { position: relative; flex: 1 1 auto; height: 8px; border-radius: 6px; background: rgba(255,255,255,0.08);
-  overflow: hidden; border: 1px solid rgba(255,140,40,0.28); min-width: 60px; }
-.rage-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit;
-  background: linear-gradient(90deg, #b4320f, #ff7a1a 60%, #ffd166); transition: width 0.25s linear; }
+/* ── Mode Rage (#166, #195) : jauge avec son texte dedans, fissures incandescentes pendant le maintien, éclat à la destruction ── */
+.rage-bar { position: relative; width: var(--mine-w); display: flex; flex-direction: column; gap: 2px; margin-bottom: -8px; }   /* rangées de 44 px : pas d'espace en plus */
+.rage-row { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.rage-gauge-btn { container-type: inline-size; flex: 1 1 0; min-width: 0; height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.rage-gauge { border-color: rgba(255,140,40,0.45); gap: 5px; }
+.rage-row > .rage-gauge { flex: 1 1 auto; min-width: 60px; }   /* mine d'essai (rageTest.js) */
+.rage-gauge-btn:focus-visible { outline: none; }
+.rage-gauge-btn:focus-visible .rage-gauge { outline: 2px solid #ffb27a; outline-offset: 2px; }
+.rage-fill { background: linear-gradient(180deg, #c2410c, #9a3412); transition: width 0.25s linear; }
 .rage-gauge.is-full { box-shadow: 0 0 8px rgba(255,122,26,0.55); }
 .rage-gauge.is-active { border-color: rgba(255,90,30,0.75); box-shadow: 0 0 10px rgba(255,90,30,0.6); }
-.rage-label { font-size: 0.72rem; color: #ffb27a; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
-.rage-go { font-size: 0.74rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 1px solid #ff8a3d; cursor: pointer;
-  background: linear-gradient(180deg, #ff7a1a, #c2410c); color: #fff; min-height: 30px; }
+.rage-label { font-size: 0.78rem; }
+.rage-q { position: absolute; z-index: 1; right: 8px; top: 50%; transform: translateY(-50%); font-size: 0.7rem; font-weight: 700; color: #ffd9bf; text-shadow: 0 0 2px #000; }
+@container (max-width: 135px) { .rage-gauge .rage-emblem, .rage-gauge .rage-q { display: none; } }   /* à côté de « Activer la rage » : le texte d'abord */
+.rage-go { flex-shrink: 0; font-size: 0.76rem; font-weight: 700; padding: 0 12px; border-radius: 999px; border: 1px solid #ff8a3d; cursor: pointer;
+  background: linear-gradient(180deg, #c2410c, #9a3412); color: #fff; min-height: 44px; }
 .rage-go:disabled { opacity: 0.6; cursor: default; }
-.rage-pbtn, .rage-info { display: inline-flex; align-items: center; gap: 2px; min-width: 32px; min-height: 30px; padding: 0 6px;
-  border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: var(--text, #eee); cursor: pointer; font-size: 0.75rem; }
-.rage-pbtn.is-off { opacity: 0.55; }
+.rage-pbtn { position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; box-sizing: border-box;
+  border-radius: 50%; border: 1px solid rgba(255,140,40,0.5); background: rgba(255,140,40,0.1); color: var(--text, #eee); cursor: pointer; touch-action: manipulation; }
+.rage-pbtn.is-off .rage-potion-ico { opacity: 0.45; filter: grayscale(1); }
+.rage-pbtn .rage-pn { position: absolute; right: -3px; bottom: -3px; min-width: 20px; padding: 1px 5px; box-sizing: border-box; border-radius: 999px; background: #9a3412; color: #fff;
+  font-size: 0.68rem; font-weight: 800; line-height: 1.25; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px #0f0f1a; }
+.rage-pop { position: absolute; z-index: 6; top: 48px; left: 0; right: 0; padding: 12px; border-radius: 14px; background: #1c1410; border: 1px solid rgba(255,140,40,0.6);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
 .rage-potion-ico { width: 22px; height: 22px; object-fit: contain; display: inline-block; line-height: 22px; text-align: center; }
-.rage-pn { font-variant-numeric: tabular-nums; }
-.rage-sub { margin: 0; font-size: 0.7rem; color: var(--muted, #aaa); text-align: center; }
-.rage-help { text-align: left; }
-.rage-pick { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(20,14,10,0.92);
-  border: 1px solid rgba(255,140,40,0.3); }
+.rage-pbtn .rage-potion-ico { width: 28px; height: 28px; line-height: 28px; }
+.rage-sub { margin: 0; font-size: 0.7rem; color: #b6b9c6; text-align: center; }
+.rage-help { margin: 0; font-size: 0.82rem; line-height: 1.4; text-align: left; }
+.rage-pick { display: flex; flex-direction: column; gap: 8px; }
 .rage-prow { display: flex; align-items: center; gap: 6px; }
-.rage-pname { flex: 1 1 auto; font-size: 0.75rem; }
-.rage-drink { font-size: 0.72rem; padding: 4px 8px; min-height: 30px; border-radius: 999px; border: 1px solid #ff8a3d; background: #7c2d12; color: #fff; cursor: pointer; }
+.rage-pname { flex: 1 1 auto; font-size: 0.82rem; }
+.rage-drink { font-size: 0.8rem; font-weight: 700; padding: 4px 14px; min-height: 44px; border-radius: 999px; border: 1px solid #ff8a3d; background: #7c2d12; color: #fff; cursor: pointer; }
 .rage-drink:disabled { opacity: 0.5; cursor: default; }
 .rage-crack { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23ffb347' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 50 L38 30 L41 14 L33 2'/%3E%3Cpath d='M50 50 L70 40 L84 44 L98 34'/%3E%3Cpath d='M50 50 L58 70 L52 84 L60 98'/%3E%3Cpath d='M50 50 L30 58 L16 54 L2 64'/%3E%3Cpath d='M41 14 L52 8'/%3E%3Cpath d='M70 40 L74 26'/%3E%3Cpath d='M30 58 L24 74'/%3E%3C/g%3E%3C/svg%3E");
@@ -5402,7 +5432,7 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
   #block.rage-burst .rage-crack { animation: none; }
   .rage-fill { transition: none; }
 }
-.rage-emblem { width: 22px; height: 22px; object-fit: contain; flex: 0 0 auto; }
+.rage-emblem { position: relative; z-index: 1; width: 22px; height: 22px; object-fit: contain; flex: 0 0 auto; }
 .rage-emblem.is-active { animation: rage-emblem-pulse 0.9s ease-in-out infinite; }
 @keyframes rage-emblem-pulse { 0%, 100% { transform: scale(1); filter: none; } 50% { transform: scale(1.12); filter: drop-shadow(0 0 4px #ff7a1a); } }
 @media (prefers-reduced-motion: reduce) { .rage-emblem.is-active { animation: none; } }

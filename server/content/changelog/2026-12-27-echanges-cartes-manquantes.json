@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-echanges-cartes-manquantes",
+  "ticket": 175,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔄",
+  "link": "trades",
+  "audience": "registered",
+  "titles": {
+    "fr": "Échanges : tes cartes manquantes sont enfin proposées",
+    "en": "Trades: your missing cards are finally offered",
+    "nl": "Ruilen: je ontbrekende kaarten staan er eindelijk bij",
+    "es": "Intercambios: por fin aparecen las cartas que te faltan"
+  },
+  "summaries": {
+    "fr": "Le problème de la liste vide au moment de publier une offre est corrigé : les cartes parues qui te manquent viennent en premier, même si personne n'a encore de double. Le choix des cartes est aussi plus court, avec un aperçu avant de confirmer.",
+    "en": "The empty list when posting an offer is fixed: released cards you're missing come first, even if nobody has a duplicate yet. Choosing cards is also shorter, with a preview before you confirm.",
+    "nl": "Het probleem van de lege lijst bij het plaatsen van een aanbod is opgelost: verschenen kaarten die je mist staan eerst, ook als nog niemand een dubbel heeft. Kaarten kiezen gaat ook sneller, met een voorbeeld voor je bevestigt.",
+    "es": "El problema de la lista vacía al publicar una oferta está corregido: las cartas publicadas que te faltan salen primero, aunque nadie tenga aún un repetido. Elegir cartas también es más corto, con una vista previa antes de confirmar."
+  }
+}

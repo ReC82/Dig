@@ -282,7 +282,8 @@ test('pilote italien : complet, sans erreur, fichier publié à jour', () => {
   // L'italien n'est pas le français recopié
   const it = lib.loadStore('it').entries;
   const src = lib.source();
-  const same = Object.keys(src).filter(k => typeof src[k] === 'string' && it[k].text === src[k] && /\p{L}{4}/u.test(src[k]));
+  // (un texte réduit à une variable, ex. « 🦎 {DIGLINGS} », n'a rien à traduire)
+  const same = Object.keys(src).filter(k => typeof src[k] === 'string' && it[k].text === src[k] && /\p{L}{4}/u.test(src[k].replace(/\{\w+\}/g, '')));
   assert.ok(same.length <= 15, same.join(', '));
 });
 

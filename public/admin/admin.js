@@ -597,12 +597,16 @@ const ADM_NAV = [
     subs: [
       { id: 'settings', label: 'Terrain & réglages',  keywords: 'parcelle grille extensions recette terrain chantiers pilotes appui long' },
       { id: 'catalog',  label: 'Bâtiments',           keywords: 'catalogue bâtiment ajouter statut soon active hidden incubateur forge' },
-      { id: 'levels',   label: 'Niveaux & forge',     keywords: 'niveaux travaux maison forge branches durée mode pilote' },
+      { id: 'levels',   label: 'Niveaux & forge',     keywords: 'niveaux travaux maison forge branches durée mode pilote fonte fourneau lingot fer charbon recette clé coffre atelier artisanat sanctuaire lithomancie incantation pierre affinité' },
+      { id: 'crops',    label: '🌱 Cultures',          keywords: 'culture graine blé roncier lampiole plantation parcelle récolte eau arrosage seau puits pousse recette' },
+      { id: 'alchemy',  label: '⚗️ Alchimie',          keywords: 'atelier alchimie catalyseur éclosion recette gemmes charbon minutes accélérateur incubation' },
       { id: 'logs',     label: 'Journaux',            keywords: 'dernières actions journal réglages matériaux identifiants' },
     ] },
   { id: 'creatures',       group: 'village',     order: 20, icon: '🥚', label: 'Diglings (créatures)',                keywords: 'diglings digling œufs oeufs fossilisés créatures incubateur incubation éclosion opalisse exploration lithor taupyre mousselin premier œuf types bestiaire espèces éditions drop', load: () => loadCreaturesAdmin(),
     subs: [
       { id: 'tests',      label: '🧪 Tests admin',        keywords: 'recette incubation opalisse œuf expérimental exploration bac à sable test éclosion' },
+      { id: 'adventures', label: '🧭 Aventures',           keywords: 'aventure découverte lieu destination expédition durée énergie butin graine essai test' },
+      { id: 'caves',      label: '🕳️ Grottes',             keywords: 'grotte sauvage pve combat étape karsto nid attente heure niveau énergie stamina colonie gardienne essai test' },
       { id: 'incubation', label: 'Incubation',            keywords: 'durée combustible charbon caresse soin réserve horloge' },
       { id: 'drop',       label: 'Drop & éditions',       keywords: 'drop minage probabilité édition quota plafond palier go' },
       { id: 'starter',    label: '🌱 Premier œuf & types', keywords: 'premier œuf oeuf starter mousselin garantie chance progressive types roche feu nature eau cristal terre compatibilité incubateurs bestiaire' },
@@ -652,9 +656,20 @@ function loadVipAdmin() { if (typeof vipAdminLoad === 'function') vipAdminLoad()
 /** Monuments (#132) : la rubrique vit dans monuments-admin.js (chargé après admin.js). Scindée en 4 rubriques (#162). */
 function loadMonumentsAdmin() { if (typeof monumentsAdminLoad === 'function') monumentsAdminLoad(); }
 /** Mon village (#136) : village-admin.js. */
-function loadVillageAdmin() { if (typeof villageAdminLoad === 'function') villageAdminLoad(); }
+function loadVillageAdmin() {
+  if (typeof villageAdminLoad === 'function') villageAdminLoad();
+  if (typeof alchemyAdminLoad === 'function') alchemyAdminLoad();
+  if (typeof cropsAdminLoad === 'function') cropsAdminLoad();
+  if (typeof smeltingAdminLoad === 'function') smeltingAdminLoad();
+  if (typeof chestKeysAdminLoad === 'function') chestKeysAdminLoad();
+  if (typeof lithomancyAdminLoad === 'function') lithomancyAdminLoad();
+}
 /** Œufs fossilisés et créatures (#135, #157, #158) : creatures-admin.js. */
-function loadCreaturesAdmin() { if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad(); }
+function loadCreaturesAdmin() {
+  if (typeof creaturesAdminLoad === 'function') creaturesAdminLoad();
+  if (typeof wildCaveAdminLoad === 'function') wildCaveAdminLoad();   // #184
+  if (typeof adventuresAdminLoad === 'function') adventuresAdminLoad();   // #188
+}
 /** Articles de la Boutique payés en pièces : revente/stock des matériaux (#134), runes (#144), bombes (#146). */
 function loadConsumablesAdmin() {
   if (typeof materialSaleAdminLoad === 'function') materialSaleAdminLoad();
@@ -698,7 +713,7 @@ const ADM_NAV_ACTIONS = [
   { id: 'mission-add',    tab: 'missions', target: 'btn-mq-add',           label: 'Ajouter une mission quotidienne',                keywords: 'quête nouvelle', help: '« ＋ Ajouter une mission » ouvre la fiche.' },
   // #162 : rubriques issues de l'ancienne page Monuments (pin = accès rapide en tête du menu, libellé court)
   { id: 'incubation-recipe', tab: 'creatures', sub: 'tests', target: 'cre-owner-test', pin: '🥚 Recette incubation', label: 'Recette de l\'incubation (œuf expérimental)', keywords: 'opalisse éclosion œuf oeuf test incubateur recette propriétaire reset réattribuer', help: '🥚 Diglings → 🧪 Tests admin → Recette de l\'incubation : état de l\'œuf, attribution (GO), remise à zéro (RESET), réglages de recette.' },
-  { id: 'explore-recipe', tab: 'creatures', sub: 'tests', target: 'cre-explore', label: 'Recette de l\'exploration des créatures', keywords: 'exploration stamina zones butin créature recette', help: '🥚 Diglings → 🧪 Tests admin → Exploration : ouverture (GO + note après l\'éclosion), durée, zones (JSON avancé replié), remise à zéro.' },
+  { id: 'explore-recipe', tab: 'creatures', sub: 'tests', target: 'cre-explore', label: 'Recette de l\'exploration des créatures', keywords: 'exploration stamina zones butin créature recette régime alimentaire herbivore carnivore omnivore graine ressources naturelles', help: '🥚 Diglings → 🧪 Tests admin → Exploration : ouverture (GO + note après l\'éclosion), durée, zones (JSON avancé replié), remise à zéro.' },
   { id: 'starter-egg',    tab: 'creatures', sub: 'starter', target: 'cre-st-on', label: 'Régler le premier œuf (chance, garantie)', keywords: 'premier œuf oeuf starter garantie chance mousselin types compatibilité incubateurs bestiaire', help: '🥚 Diglings → 🌱 Premier œuf & types : activation, chance de base, pas, garantie ; types d\'espèces ; compatibilité des incubateurs ; visibilité au bestiaire.' },
   { id: 'referral-egg',   tab: 'creatures', sub: 'referral', target: 'cre-ref-n', label: 'Régler l\'œuf de parrainage', keywords: 'parrainage filleuls conditions récompense taupyre', help: '🥚 Diglings → Incubateur & parrainage : conditions (filleuls, profondeur, blocs, ancienneté), activation, réexamen.' },
   { id: 'monument-add',   tab: 'monuments', target: 'mon-add', label: 'Ajouter un monument', keywords: 'nouveau monument recette dates', help: '« ＋ Ajouter un monument » ouvre la fiche dédiée ; « ✎ Modifier » sur un monument aussi.' },
@@ -1383,7 +1398,7 @@ const CONFIG_GROUPS = [
     difficulty_coefficient:        { label: 'Coefficient de difficulté par ligue', hint: 'Difficulté ajoutée à chaque ligue supérieure (0 ou plus).', type: 'number', min: 0, step: 0.01 },
     min_active_players_per_league: { label: 'Joueurs actifs minimum pour promouvoir', hint: 'En dessous de ce nombre de joueurs actifs, une ligue n\'a pas de promus (entier ≥ 1).', type: 'number', min: 1, step: 1 },
     gems_cap:                      { label: 'Plafond de gemmes en fin de saison', hint: 'Gemmes conservées au maximum par joueur à la clôture.', type: 'number', min: 0, step: 1 },
-    manual_block_rule:             { label: 'Blocs mixtes (main puis Auto-Dig)', hint: 'last_hit = le coup qui casse le bloc décide (règle historique : terminé par l\'Auto-Dig → bloc auto). any_hit = un bloc touché par au moins un coup manuel non suspect compte UNE fois comme manuel, même si l\'Auto-Dig le termine. Décision du propriétaire, jamais rétroactive (#118).', type: 'enum', options: ['last_hit', 'any_hit'] },
+    manual_block_rule:             { label: 'Blocs mixtes (main puis Auto-Dig)', hint: 'last_hit = le coup qui casse le bloc décide (règle historique : terminé par l\'Auto-Dig → bloc auto). any_hit = un bloc touché par au moins un coup manuel non suspect compte UNE fois comme manuel, même si l\'Auto-Dig ou une tape trop rapide le termine. Décision du propriétaire, jamais rétroactive (#118).', type: 'enum', options: ['last_hit', 'any_hit'] },
   } },
   { id: 'themes', title: '🎭 Thèmes de saison', fields: {
     season_themes_public:  { label: 'Thèmes visibles des joueurs', hint: 'Affiche le nom et le thème de la saison dans le jeu.', type: 'bool' },
@@ -1401,7 +1416,7 @@ const CONFIG_GROUPS = [
   } },
   { id: 'protection', title: '🛡 Protections (anti-triche)', fields: {
     anti_autoclick_enabled:   { label: 'Anti-autoclicker', hint: 'Contrôle la cadence de clics des sauvegardes.', type: 'bool' },
-    max_effective_cps:        { label: 'Clics/s max avant exclusion du classement', hint: 'Au-delà (moyenne sur 3 s), un bloc cassé par un coup est compté « suspect » et non manuel par le jeu, et le serveur réduit les blocs manuels validés de la fenêtre. Le joueur n\'est pas retiré du classement (#118).', type: 'number', min: 1, step: 1 },
+    max_effective_cps:        { label: 'Clics/s max avant exclusion du classement', hint: 'Au-delà (moyenne sur 3 s), un coup est jugé « suspect » : un bloc qui n\'a reçu que des coups suspects n\'est pas compté manuel, et le serveur réduit les blocs manuels validés de la fenêtre. Le joueur n\'est pas retiré du classement (#118).', type: 'number', min: 1, step: 1 },
     depth_validation_enabled: { label: 'Validation serveur de la profondeur', hint: 'Le serveur recalcule la profondeur atteignable.', type: 'bool' },
     depth_max_cps:            { label: 'Clics/s max retenus pour la profondeur', hint: 'Cadence maximale prise en compte par la validation de profondeur.', type: 'number', min: 1, step: 1 },
     manual_hit_rate:          { label: 'Coups/s max (cadence de frappe)', hint: 'Au-delà, un coup ne fait aucun dégât ni gain et n\'est pas crédité par le serveur (#74). 4 à 30.', type: 'number', min: 4, max: 30, step: 1 },
@@ -4646,9 +4661,10 @@ function secRenderPlayer(d) {
   orig.appendChild(secEl('h4', '', 'Blocs détruits : d’où viennent-ils ?'));
   if (og) {
     const parts = [
-      ['manual', '👆 Manuels (cette saison)', og.manual],
+      ['manual', `👆 Manuels (cette saison)${og.fastManual ? `, dont ${secFmt(og.fastManual)} finis par une tape trop rapide après un coup valide` : ''}`, og.manual],
       ['auto', '🤖 Auto-Dig (cette saison)', og.auto],
-      ['susp', '⚠ Coups jugés suspects (cette saison)', og.suspicious],
+      ['susp', `⚠ Finis par une tape trop rapide (cette saison)${og.suspiciousValid ? `, dont ${secFmt(og.suspiciousValid)} déjà touchés par un coup valide` : ''}`, og.suspicious],
+      ...(og.special ? [['special', '💣 Bombes, Rage non classée et clés (cette saison)', og.special]] : []),
       ['outside', '📦 Ni manuels ni Auto-Dig (hors saison en cours)', og.outsideSeason],
     ];
     const bar = secEl('div', 'sec-origin-bar');
@@ -4682,7 +4698,8 @@ function secRenderPlayer(d) {
     if (og.seasonDepthBlocks != null) {
       const diff = og.seasonDepthBlocks - og.season;
       orig.appendChild(secEl('p', `sec-origin-check${Math.abs(diff) > 1 ? ' sec-origin-check--warn' : ''}`,
-        `Contrôle de cohérence (déduit) : la profondeur repart à 1 m à chaque saison ; ${secFmt(ss?.maxDepth, ' m')} atteints ≈ ${secFmt(og.seasonDepthBlocks)} blocs cassés cette saison, ${secFmt(og.season)} comptés (manuels + Auto-Dig + suspects). `
+        `Contrôle de cohérence (déduit) : la profondeur repart à 1 m à chaque saison ; ${secFmt(ss?.maxDepth, ' m')} atteints ≈ ${secFmt(og.seasonDepthBlocks)} blocs cassés cette saison, ${secFmt(og.season)} comptés (manuels + Auto-Dig + tapes trop rapides + bombes/potions/clés). `
+        + (og.validated != null && og.validated !== og.manual ? `Au classement : ${secFmt(og.validated)} des ${secFmt(og.manual)} blocs manuels validés par le serveur. ` : '')
         + (Math.abs(diff) <= 1 ? '✓ Tous les blocs de la saison sont attribués.'
           : diff > 0 ? `⚠ ${secFmt(diff)} bloc(s) de la saison non attribué(s) (coups suspects d’avant #74, ou compteur à vérifier dans le diagnostic avancé).`
             : `⚠ ${secFmt(-diff)} bloc(s) compté(s) de plus que la profondeur (retour en arrière ou compteur à vérifier dans le diagnostic avancé).`)));

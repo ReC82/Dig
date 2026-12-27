@@ -12,8 +12,10 @@ const path = require('path');
 
 const FILE = path.join(__dirname, 'content', 'creature-anims.json');
 const PUBLIC = path.join(__dirname, '..', 'public');
-/** off = illustrations fixes · test = Digling de recette seulement (prototype) · public = tous (décision du propriétaire). */
+/** off = illustrations fixes · test = démonstration ouverte à tous + Diglings de recette · public = tous les Diglings (décision du propriétaire). */
 const MODES = ['off', 'test', 'public'];
+/** Espèce montrée dans la démonstration (la seule animée tant que le rendu n'est pas validé). */
+const DEMO_SPECIES = 'opalisse';
 
 function validClip(c) {
   return !!c && /^\/assets\/creatures\/anim\/v1\/[a-z0-9_-]+\.webp$/.test(c.src) && Number.isInteger(c.frames) && c.frames >= 1 && c.frames <= 8
@@ -40,4 +42,4 @@ function forCreature(species, { mode = 'off', test = false } = {}, cat = catalog
   return a && a.image === species.image ? { facing: a.facing, clips: a.clips } : null;
 }
 
-module.exports = { MODES, load, catalog, forCreature };
+module.exports = { MODES, DEMO_SPECIES, load, catalog, forCreature };

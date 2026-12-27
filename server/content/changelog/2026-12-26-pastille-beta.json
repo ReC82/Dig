@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-pastille-beta",
+  "ticket": 139,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏷️",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Une pastille BÊTA sur les nouveautés",
+    "en": "A BETA tag on new features",
+    "nl": "Een BÈTA-label op nieuwigheden",
+    "es": "Una etiqueta BETA en las novedades"
+  },
+  "summaries": {
+    "fr": "Tes Diglings, tes cultures et plusieurs ateliers du village portent maintenant une pastille BÊTA. Leurs règles peuvent encore évoluer, mais tes ressources et ta progression sont bien réelles.",
+    "en": "Your Diglings, your crops and several village workshops now carry a BETA tag. Their rules may still change, but your resources and progress are real.",
+    "nl": "Je Diglings, je gewassen en verschillende werkplaatsen in je dorp dragen nu een BÈTA-label. Hun regels kunnen nog veranderen, maar je grondstoffen en voortgang zijn echt.",
+    "es": "Tus Diglings, tus cultivos y varios talleres de la aldea llevan ahora una etiqueta BETA. Sus reglas aún pueden cambiar, pero tus recursos y tu progreso son reales."
+  }
+}

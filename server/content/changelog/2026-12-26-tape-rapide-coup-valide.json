@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-tape-rapide-coup-valide",
+  "ticket": 118,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "⛏️",
+  "link": "season",
+  "audience": "registered",
+  "titles": {
+    "fr": "Classement : une dernière tape trop rapide ne fait plus perdre ton bloc",
+    "en": "Ranking: a last tap that is too fast no longer costs you the block",
+    "nl": "Klassement: een te snelle laatste tik kost je het blok niet meer",
+    "es": "Clasificación: un último toque demasiado rápido ya no te hace perder el bloque"
+  },
+  "summaries": {
+    "fr": "Dès maintenant, un bloc qui a reçu au moins un coup manuel valide compte une fois pour ton rang, même si ta dernière tape était très rapide. Dans Saison, tu vois aussi combien de tes blocs n'ont pas été comptés, et pourquoi. Les blocs passés ne changent pas.",
+    "en": "From now on, a block that received at least one valid manual hit counts once for your rank, even if your last tap was very fast. In Season, you can also see how many of your blocks were not counted, and why. Past blocks do not change.",
+    "nl": "Vanaf nu telt een blok dat minstens één geldige handmatige slag kreeg één keer mee voor je plaats, ook als je laatste tik heel snel was. In Seizoen zie je ook hoeveel van je blokken niet meetelden, en waarom. Eerdere blokken veranderen niet.",
+    "es": "Desde ahora, un bloque que recibió al menos un golpe manual válido cuenta una vez para tu puesto, aunque tu último toque fuera muy rápido. En Temporada también ves cuántos de tus bloques no contaron y por qué. Los bloques anteriores no cambian."
+  }
+}

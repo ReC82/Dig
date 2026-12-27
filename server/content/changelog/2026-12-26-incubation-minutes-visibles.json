@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-incubation-minutes-visibles",
+  "ticket": 169,
+  "kind": "fix",
+  "importance": "minor",
+  "category": "update",
+  "icon": "⚗️",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Les minutes d'incubation restent visibles",
+    "en": "Incubation minutes stay visible",
+    "nl": "De minuten broedtijd blijven zichtbaar",
+    "es": "Los minutos de incubación siguen visibles"
+  },
+  "summaries": {
+    "fr": "Le problème des minutes cachées quand il restait plus d'un jour d'incubation est corrigé. Après un catalyseur, tu vois tout de suite le temps gagné et le temps exact qui reste.",
+    "en": "The problem of hidden minutes when more than a day of incubation was left is fixed. After a catalyst, you see right away the time saved and the exact time left.",
+    "nl": "Het probleem van verborgen minuten bij meer dan een dag resterende broedtijd is opgelost. Na een katalysator zie je meteen de gewonnen tijd en de exacte resterende tijd.",
+    "es": "El problema de los minutos ocultos cuando quedaba más de un día de incubación está corregido. Tras un catalizador, ves al momento el tiempo ganado y el tiempo exacto que queda."
+  }
+}

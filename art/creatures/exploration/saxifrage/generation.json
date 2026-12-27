@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T18:58:04.902Z",
+  "material": "saxifrage",
+  "candidate": "saxifrage-20261226-185733-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "A small tuft of saxifrage flowers, premium stylized 3D low-poly game resource icon. One compact cushion of thick rosette leaves with four star-shaped five-petal pink flowers on short stems, no rock. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: rose pink petals with pale centers, grey-green succulent leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "8590d7b29f9362980e90ed0c304ca892dd7d4a52dae548d2366507806850fa0b",
+  "usage": {
+    "input_tokens": 1288,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 264
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3044
+  },
+  "cost_usd": 0.0818,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 31008,
+  "raw_sha256": "483faac8797546f3d362bff35e906e8aa1898f115f212b798b7c42169d640a02",
+  "prompt": "A small tuft of saxifrage flowers, premium stylized 3D low-poly game resource icon. One compact cushion of thick rosette leaves with four star-shaped five-petal pink flowers on short stems, no rock. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem. Palette: rose pink petals with pale centers, grey-green succulent leaves. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "saxifrage-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5434370040893555,
+        "partialRatio": 0.45656299591064453,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 100,
+          "top": 106,
+          "right": 949,
+          "bottom": 936,
+          "width": 850,
+          "height": 831
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.1201171875,
+      "top": 0.1298828125,
+      "right": 0.1201171875,
+      "bottom": 0.1279296875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        142,
+        109,
+        93
+      ],
+      "highlightRatio": 0.344,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.62,
+        "bloc pierre (#374151)": 2.21,
+        "page (#111827)": 3.8
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1224649,
+        "sha256": "7cf5374d1b19ced80894f785a18d158138ce31f433cf4105f42be52f109eb1c7"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 18308,
+        "sha256": "f4488dac257dbe8d276378ae1e82411d909aa48633e8dc12f02f7b0f51895cf8"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 7150,
+        "sha256": "229f7f702a75279ebe0ebc2c0a061871d96574815b0d40c5850898b962360bae"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

@@ -60,7 +60,7 @@ function load({ lang = 'fr', account = { id: 1, username: 'lody' } } = {}) {
     this.set = o => {
       if ('data' in o) _seasData = o.data; if ('lb' in o) _seasLb = o.lb; if ('pts' in o) _pointsData = o.pts;
       if ('shop' in o) _shopData = o.shop; if ('arch' in o) _seasArch = o.arch; if ('tab' in o) _seasTab = o.tab;
-      if ('sub' in o) _seasSub = o.sub; if ('nextOpen' in o) _seasNextOpen = o.nextOpen;
+      if ('sub' in o) _seasSub = o.sub; if ('nextOpen' in o) _seasNextOpen = o.nextOpen; if ('uncOpen' in o) _seasUncOpen = o.uncOpen;
     };
     this.panel = () => _seasonPanelHtml();
     this.short = n => _seasonShortName(n);
@@ -264,8 +264,7 @@ test('navigation : un seul panneau, retour Android et sortie de l\'onglet', () =
   const sw = MAIN.slice(MAIN.indexOf('function switchView('), MAIN.indexOf('// ── Guide des trois boutiques'));
   assert.match(sw, /_leaveSeason\(\)/);
   assert.match(sw, /opts\.seasonTab/);
-  assert.match(MAIN, /history\.pushState\(\{ digSeason: 1 \}, ''\)/);
-  assert.match(MAIN, /if \(history\.state && history\.state\.digSeason\) return;/);
+  assert.match(MAIN, /add\(\(_seasTab !== 'ranking'\) \+ !!_seasSub, 'season', _seasonUp\)/);   // gestionnaire commun (#196)
   assert.match(MAIN, /e\.key === 'Escape'[^\n]*_seasonUp\(\)/);
   // Collection → Semaine, jamais une ancre
   assert.match(MAIN, /data-season-collection\]'\)\) \{ switchView\('collection', \{ collectionTab: 'week' \}\)/);

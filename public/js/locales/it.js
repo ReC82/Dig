@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1625/1625 textes. Absents → français. */
+/* Italian (preview) : 1665/1665 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -73,7 +73,7 @@ I18n.registerLocale("it", {
   "title": "Account",
   "verify_fail": "Link di conferma non valido o scaduto.",
   "verify_ok": "Indirizzo e-mail confermato!",
-  "verify_reminder": "Proteggi il tuo account: conferma il tuo indirizzo e-mail in Impostazioni → Account.",
+  "verify_reminder": "Proteggi il tuo account: conferma il tuo indirizzo e-mail in Profilo → Impostazioni.",
   "verify_sent": "E-mail inviata: clicca sul link che contiene.",
   "verify_why": "Conferma il tuo indirizzo: è quello che ti permette di recuperare il tuo account (collezioni, frammenti, bonus) se dimentichi la password.",
   "x_badge_hint": "Stato social: account X verificato da X (non è un traguardo del gioco).",
@@ -257,7 +257,6 @@ I18n.registerLocale("it", {
  "beta": {
   "banner": "🧪 BETA — gioco in sviluppo",
   "banner_close": "Nascondi il banner",
-  "banner_report": "🐞 Segnala un bug",
   "cancel": "Chiudi",
   "confirm_close": "Chiudere senza inviare? Quello che hai scritto andrà perso.",
   "copied": "Copiato: incollalo in #bugs.",
@@ -303,6 +302,7 @@ I18n.registerLocale("it", {
   "auto_title": "Auto-Dig (a parte)",
   "auto_total": "Danni al secondo",
   "blunt": "Piccone spuntato: colpo reale",
+  "bonus": "Bonus",
   "boost_off": "Boost temporaneo: nessuno",
   "c_base": "Monete del blocco (senza bonus)",
   "c_base_help": "Valore del blocco a questa profondità, prima dei tuoi bonus.",
@@ -329,13 +329,23 @@ I18n.registerLocale("it", {
    "one": "{n} bonus non applicato qui",
    "other": "{n} bonus non applicati qui"
   },
+  "mults": "Moltiplicatori",
   "no_coins": "Questo blocco non dà monete.",
   "none": "Nessun blocco per ora.",
+  "off_block": "Per un altro blocco",
+  "off_time": "Non in questo momento",
+  "open_bonus": "Mostra bonus del blocco",
   "open_coins": "Vedi il calcolo delle monete",
   "open_dmg": "Vedi il calcolo dei danni",
+  "other_src": "Altri",
   "per_block": "/ blocco",
   "per_hit": "/ colpo",
-  "title": "Dettaglio del blocco"
+  "reward": "Ricompensa",
+  "souvenirs": "Souvenir",
+  "tab_coins": "Monete",
+  "tab_dmg": "Piccone",
+  "title": "Dettaglio del blocco",
+  "trophies": "Trofei"
  },
  "block": {
   "amethyste": "Ametista",
@@ -447,6 +457,7 @@ I18n.registerLocale("it", {
   "reward_unlocked": "Sbloccata — collezione completa!",
   "reward_unlocked_short": "Sbloccata",
   "series_origins": "Collezione delle origini",
+  "tab_creatures": "🦎 {DIGLINGS}",
   "tab_events": "🎉 Eventi",
   "tab_inventory": "🎒 Inventario",
   "tab_relics": "✨ Reliquie",
@@ -558,6 +569,24 @@ I18n.registerLocale("it", {
   "dup_note": "I doppioni saranno scambiabili all’apertura degli scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
   "dup_note_open": "Scambia i tuoi doppioni nella scheda 🔄 Scambi; il tuo ultimo esemplare resta sempre tuo. Il bonus non si somma per esemplare.",
   "ended": "Terminato il {date}",
+  "flt_all_blocks": "Tutti i blocchi",
+  "flt_all_days": "tutti i giorni",
+  "flt_always": "Sempre",
+  "flt_block": "Scegli un blocco o una categoria",
+  "flt_cat": "{cat} (tutta la categoria)",
+  "flt_day": "Scegli un giorno della settimana",
+  "flt_effect": "Effetto",
+  "flt_empty": "Nessuno dei tuoi souvenir dà un bonus per questa scelta.",
+  "flt_fx_charge_save_pct": "Colpi senza carica",
+  "flt_fx_coins_pct": "Monete",
+  "flt_fx_damage_flat": "Danni per colpo",
+  "flt_list_day": "Legati al giorno: {day}",
+  "flt_list_exact": "Un solo blocco della categoria (non contato)",
+  "flt_preview": "Solo un’anteprima: nella tua partita non cambia nulla.",
+  "flt_reset": "Mostra tutto",
+  "flt_some_days": "Certi giorni",
+  "flt_today": "oggi",
+  "flt_total": "Totale",
   "found_on": "Trovato il {date}",
   "keep": "Gli oggetti trovati restano nella tua collezione anche dopo l’evento.",
   "load_error": "Ricordi non disponibili al momento.",
@@ -815,7 +844,7 @@ I18n.registerLocale("it", {
    },
    "festive": {
     "more1": "I blocchi festivi compaiono solo rompendo blocchi a mano, al massimo {daily} al giorno e {period} per tutto il mese. L'Auto-Dig si ferma davanti a loro: tocca a te romperli.",
-    "more2": "La neve si disattiva in Impostazioni → Visualizzazione. Tutto finisce alla fine di dicembre, a mezzanotte (ora di Bruxelles); i frammenti guadagnati restano tuoi.",
+    "more2": "La neve si disattiva in Profilo → Impostazioni → Visualizzazione. Tutto finisce alla fine di dicembre, a mezzanotte (ora di Bruxelles); i frammenti guadagnati restano tuoi.",
     "short": "A dicembre nevica nella miniera e a volte, scavando, compaiono rari blocchi festivi: pupazzo di neve, palla di neve, pacco regalo, pan di zenzero, berretto di Babbo Natale e tappo di Capodanno. Rompine uno da solo: ti dà un frammento garantito, oltre alle sue monete.",
     "title": "Dicembre in festa"
    },
@@ -868,7 +897,7 @@ I18n.registerLocale("it", {
     "title": "Classifica"
    },
    "relics": {
-    "short": "Le reliquie danno bonus permanenti: più danni, più monete, più frammenti, più blocchi rari… Sbloccale e poi potenziale con i frammenti, nella scheda {tab_collection}. Si conservano da una stagione all'altra.",
+    "short": "Le reliquie danno bonus permanenti: più danni, più monete, più frammenti, più blocchi rari… Sbloccale e poi potenziale con i frammenti, nella scheda {tab_upgrades}, vista «Reliquie». Si conservano da una stagione all'altra.",
     "title": "Reliquie"
    },
    "season": {
@@ -1026,11 +1055,11 @@ I18n.registerLocale("it", {
  },
  "minelog": {
   "btn": "Diario",
-  "empty": "Ancora nessun evento di scavo. Ritrovamenti, gemme, forzieri e frammenti appariranno qui.",
+  "empty": "Ancora nessun evento notevole. Uova, gemme, ritrovamenti e forzieri dal contenuto raro appariranno qui.",
   "filter_all": "Tutto",
   "filter_aria": "Mostra",
   "filter_mine": "⛏ Scavo",
-  "local_note": "Gli ultimi {n} messaggi utili, salvati solo su questo dispositivo (cancellati alla disconnessione). I danni non vengono registrati.",
+  "local_note": "I tuoi ultimi {n} eventi notevoli, salvati solo su questo dispositivo (cancellati alla disconnessione).",
   "open": "Diario di scavo",
   "title": "📜 Diario"
  },
@@ -1092,6 +1121,7 @@ I18n.registerLocale("it", {
   "discord": "💬 Unisciti al Discord",
   "discord_aria": "Si apre in una nuova scheda",
   "discord_hint": "Facoltativo: chatta con gli altri giocatori e con il team. Il gioco resta aperto e la tua partita continua; Discord non è necessario per giocare.",
+  "egg_ready": "Il tuo uovo è pronto a schiudersi",
   "empty_latest": "Nessuna notizia al momento.",
   "empty_upcoming": "Niente in programma per ora.",
   "latest": "Ultime notizie",
@@ -1290,6 +1320,7 @@ I18n.registerLocale("it", {
   "maxed": "Livello massimo",
   "not_enough_coins": "{cost} 🪙 (non bastano)",
   "not_enough_gems": "{price} 💎 (non bastano)",
+  "refill_aria": "Ricarica il piccone",
   "refill_desc": "+{add} colpi per {cost} monete",
   "refill_fill_desc": "+{add} colpi per {cost} monete: riserva piena ({cap})",
   "refill_fill_name": "Completa la riserva",
@@ -1370,7 +1401,7 @@ I18n.registerLocale("it", {
   "rewards_title": "Badge e stagione",
   "row_linked": "Account collegati",
   "row_privacy_state": "Cosa vedono gli altri di te",
-  "row_settings": "Impostazioni dell’account",
+  "row_settings_state": "Account, password, lingua, suoni",
   "season_title": "Stagione",
   "stat_active_days": "Giorni attivi",
   "stat_blocks": "Blocchi distrutti",
@@ -1638,6 +1669,14 @@ I18n.registerLocale("it", {
   "tabs_aria": "Viste della stagione",
   "theme_label": "Tema della settimana",
   "title": "Stagione",
+  "uncounted": {
+   "auto": "I blocchi rotti solo dall'Auto-Dig o da una bomba sono a parte: non è una penalità.",
+   "before": "di cui {n} prima della nuova regola",
+   "fast": "Tocchi troppo veloci",
+   "line": "Blocchi non contati: {n}",
+   "refused": "Non convalidati dal server",
+   "rule": "Un blocco deve aver ricevuto almeno un colpo manuale valido per contare."
+  },
   "your_stats": "Le tue statistiche"
  },
  "settings": {
@@ -1749,7 +1788,7 @@ I18n.registerLocale("it", {
    "autodig": "L’Auto-Dig, in «{tab_upgrades}», colpisce il blocco da solo, anche quando non tocchi lo schermo.",
    "coins": "Ogni blocco rotto dà monete: apri «{tab_upgrades}» per scegliere un potenziamento.",
    "hp": "La barra mostra i PV del blocco: ogni colpo toglie i tuoi danni, finché non si rompe.",
-   "more": "Ritrovamenti, eventi e reliquie sono in «{tab_collection}»; il ? in alto riapre l’aiuto e questo tutorial.",
+   "more": "Ritrovamenti ed eventi: «{tab_collection}»; reliquie: «{tab_upgrades}»; il ? in alto riapre l’aiuto e questo tutorial.",
    "ranking": "Nella classifica della stagione contano solo i blocchi rotti a mano, non la profondità.",
    "tap": "Tocca il blocco per scavarlo."
   },
@@ -1765,6 +1804,8 @@ I18n.registerLocale("it", {
   "admin_reset_title": "Progressi azzerati dal team",
   "block_aria": "Scava il blocco (Invio o Spazio)",
   "block_reward": "Ricompensa: 💰 {amount}",
+  "bonus_explain": "Guarda una breve pubblicità (simulata durante la beta): le tue monete valgono ×{mult} per {min} min.",
+  "bonus_watch": "Guarda",
   "boost_active": "⚡ Bonus monete ×{mult} attivo",
   "boost_remaining": "— ancora {min}:{sec}",
   "btn_claim": "Riscuoti la ricompensa",
@@ -1917,6 +1958,7 @@ I18n.registerLocale("it", {
   "tab_inactive_title": "Gioco aperto in un’altra scheda",
   "update_available": "Aggiornamento disponibile",
   "update_reload": "↻ Ricarica",
+  "upgrades_tabs_aria": "Potenziamenti e reliquie",
   "view_collection": "📦 Collezione",
   "view_daily": "📅 Giornaliero",
   "view_shop": "🛒 Negozio",

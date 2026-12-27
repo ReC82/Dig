@@ -574,3 +574,54 @@ compact à copier dans le rapport.
 **Rattrapage périodique proposé** : `audit` une fois par semaine (lecture seule) par une session
 digorch ; aucun timer n'est installé par le dépôt (le nettoyage quotidien de secours reste celui de
 knovelys#126, pour les `dig-testrun-*` laissés par un `kill -9`).
+
+## Barème accessible : retour arrière des prix (ticket #134)
+
+La décision `issue134-accessible-prices-2026-12-26` (`server/accessiblePrices134.js`) écrit 19 prix de matériaux, 17 de runes et
+4 de bombes **dans la base**. Revenir à un code plus ancien ne les annule donc pas.
+
+- **Attention** : les runes terre et argile (4 000 / 8 000) ne sont sûres qu'avec la règle « la bombe doit aussi détruire le
+  matériau d'origine ». Si le code revient avant #134, remonter **tout de suite** ces deux prix à 45 000 et 63 000 dans le
+  panel (🛒 Matériaux, runes & bombes → 🔮 Runes).
+- **Un prix** : le changer dans le panel ; la décision n'est jamais rejouée.
+- **Tout le barème** : les prix d'avant sont dans `admin_config_decisions.old_value` de cette décision. Livrer un appel
+  `applyDecision({ id: '<nouvel id>', table: <old_value>, note: … })` : même transaction, mêmes contrôles (testé par
+  `test/accessible-prices-134.test.js`). Stocks et achats passés ne bougent pas.
+
+## Galerie privée du propriétaire (ticket #178)
+
+`https://dig.lodygames.com/galerie` (ou `dig.lodylands.com/galerie`) : bestiaire complet et visuels des bâtiments, en
+**lecture seule**, sans clé admin. Code : `server/ownerGallery.js` + `server/ownerGalleryPage.html` (hors de `public/`).
+
+- **Accès** : session joueur normale du compte propriétaire (`creatures.TEST_ACCOUNT` : ID **et** pseudo vérifiés en base à
+  chaque requête, plus la version d'authentification). Anonyme : 401 ; autre compte, VIP compris : 404. La page, le JSON, les images
+  et l'export ont le même contrôle. Aucune route admin n'est ouverte et rien n'est écrit.
+- **Contenu** : relu à chaque affichage dans les catalogues réels (espèces, éditions, village, niveaux, monuments, cultures).
+  Rien à maintenir : une espèce ou un visuel ajouté apparaît seul, un visuel absent est affiché « manquant ».
+- **Export** : bouton ⬇ → un fichier HTML autonome daté. C'est une copie figée, à retélécharger pour suivre les nouveautés.
+- **Interdit** : déposer un export ou une capture de la galerie dans `public/` ou dans le dépôt (il est public).
+
+## Vue du propriétaire : déjà livré, maintenant, à essayer (ticket #197)
+
+`digorch status` affiche surtout les titres, qui décrivent souvent la première demande. La vue suivante, en **lecture
+seule** et sans appel GitHub, répond à « quoi de neuf, que dois-je essayer ? » :
+
+```
+node /home/ubuntu/dig-worktrees/develop/scripts/owner-status.js
+```
+
+- **En cours** : déjà livré → maintenant → phase. Une validation lancée par `validate.js` est mesurée (fichiers faits, temps
+  restant) et prime sur la phase déclarée. Sans processus vivant : « aucune session active ».
+- **À essayer en priorité** : les 5 livraisons en ligne les plus récentes. « En ligne » est vérifié : le SHA du ticket doit être
+  contenu dans la version servie ; sinon le ticket est classé « intégré, pas en ligne » ou « version non vérifiable ».
+- Puis : en ligne sans essai précisé, bloqué, prévu (« nouveau » ou « reprise ; déjà livré … »).
+
+**Source** : `state.db` du superviseur, complété par la fiche facultative `~/.local/state/dig-orch/briefs/<n>.json`, écrite par la
+session avec `--brief` (options en tête du script). Sans fiche, la vue utilise `summary`, `next_action` et le SHA. Une fiche plus
+ancienne que la session en cours ne sert pas à décrire le travail actuel.
+
+**Titres** : la synchronisation du superviseur (toutes les 10 min) recopie seulement le titre. Priorité, état, date d'attente et
+e-mails ne changent pas (contrôlé dans `ticket-101/2026-12-24/test_combined.py`).
+
+**Raccord à `digorch status`** (section « POUR VOUS ») : patch `ticket-101/2026-12-24/lqorch.py.197.patch`, inclus dans
+l'installateur unique de #101 et actif seulement après son lancement par l'opérateur. D'ici là, utiliser la commande ci-dessus.

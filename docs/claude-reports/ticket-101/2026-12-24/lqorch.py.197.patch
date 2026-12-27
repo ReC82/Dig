@@ -1,0 +1,35 @@
+--- a/lqorch.py
++++ b/lqorch.py
+@@ -1485,6 +1485,19 @@
+ QUIET_WARN_SECONDS = int(os.environ.get("LQ_STATUS_QUIET_WARN", "900"))
+ 
+ 
++def owner_view():
++    """#197 : « déjà livré → maintenant → à essayer », calculé par le dépôt (scripts/owner-status.js --embed), en
++    lecture seule. Script absent, erreur ou compte root (fichier du dépôt jamais exécuté en root) : rien d'affiché."""
++    if os.geteuid() == 0:
++        return ""
++    for base in (LAUNCH_DIR, WORKDIR / "develop"):
++        script = base / "scripts" / "owner-status.js"
++        if script.is_file():
++            rc, out = ro_run(["env", f"DIGORCH_STATE={STATE_DIR}", "node", str(script), "--embed"], timeout=15)
++            return out if rc == 0 else ""
++    return ""
++
++
+ def ptitle(t):
+     """Titre avec sa priorité, sans la répéter si le titre GitHub commence déjà par « [Pn] »."""
+     title = (t["title"] or "") if t else ""
+@@ -1812,6 +1825,12 @@
+     else:
+         print("Aucune session en cours.")
+ 
++    # ── #197 : déjà livré → maintenant → à essayer ─────────────────────────────────────────
++    view = owner_view()
++    if view:
++        head("POUR VOUS")
++        print(view)
++
+     # ── Activité ────────────────────────────────────────────────────────────────────────────
+     head("ACTIVITÉ")
+     last_done, last_mark, queue_rows, blocked = o["last_done"], o["last_mark"], o["queue_rows"], o["blocked"]

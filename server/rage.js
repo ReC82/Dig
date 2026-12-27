@@ -13,24 +13,29 @@
  *   - ACTIVATION volontaire (« Activer la rage », jauge pleine) : la jauge est consommée une fois, Rage de 30 s
  *     (durée serveur). Extension VIP (45 s) seulement si un droit VIP RÉEL est actif ET le réglage la prévoit ; la
  *     portion au-delà des 30 s communes n'est jamais classée. POTIONS (stock serveur, 45/60/90 s) : même moteur, la
- *     jauge n'est pas touchée, destructions non classées (arbitrage du propriétaire en attente). Jamais deux Rages en
+ *     jauge n'est pas touchée, destructions classées (propriétaire, 26/12/2026) mais jamais d'œuf fossile. Jamais deux Rages en
  *     même temps (rien n'est consommé si une Rage est active), pas de cumul ni de renouvellement automatique.
+ *     Potions JAMAIS achetables (propriétaire, 25/12/2026 : ni pièces, gemmes, fragments, argent réel, boutique ou VIP) :
+ *     seules origines = palier de profondeur ou outil de recette admin (contrainte CHECK de potion_ledger.kind).
  *   - DESTRUCTION : pendant la Rage, maintien continu de 3 s sur le bloc courant (coffres compris). Le serveur
  *     horodate le début du maintien (/hold) et refuse la destruction (/break) avant 3 s réelles, après l'expiration,
  *     sur un autre bloc, sur un bloc déjà détruit (bombe ou Rage : index unique), pendant un duel ou une vérification
  *     anti-bot. Une destruction par maintien (le maintien est effacé). Le client applique ensuite le moteur NORMAL
  *     (pièces, coffre ouvert une seule fois avec le tirage déterministe du bloc, matériau, +1 m) — aucun second tirage.
- *   - CLASSEMENT (décision du 24/12) : une destruction de la Rage NATURELLE dans sa portion commune (≤ 30 s) crédite
- *     exactement UN bloc manuel classé (allocation consommée une fois par seasons.processAntiCheat, sans clic
- *     artificiel). Potions et extension VIP : non classées. Jamais compté comme fini à la main (#163 : premier œuf exclu) ; œufs fossilisés (#177, décision du 25/12) : une
+ *   - CLASSEMENT (décisions du 24/12 et du 26/12) : une destruction de la Rage NATURELLE dans sa portion commune (≤ 30 s) ou
+ *     d'une POTION crédite exactement UN bloc manuel classé (allocation consommée une fois par seasons.processAntiCheat, sans
+ *     clic artificiel, sans rétro-crédit). Extension VIP : non classée. `ranked` n'autorise JAMAIS seul un œuf : la source
+ *     (`gauge` / `potion`) est contrôlée à part (creatures._rageEligible). Jamais compté comme fini à la main (#163 : premier œuf exclu) ; œufs fossilisés (#177, décision du 25/12) : une
  *     destruction de Rage naturelle classée d'un bloc naturel compte pour le MÊME jet fossile (creatures._rageEligible).
  *   - ANTI-BOT : chaque destruction réelle crédite une fois le mètre et les PV de son bloc (seaux #9, budgets #25/#77)
  *     comme une bombe (depthCredit, appelé par seasons.validateDepth). Pas de consommation de charge de pioche.
  *   - PALIERS DE PROFONDEUR : Rage I à 100 m, II à 250 m, III à 500 m (réglables). Preuve serveur = maximum des
  *     profondeurs RETENUES (season_rankings.max_depth, toutes saisons, et depth_tracking.accepted_depth). Rétroactif,
  *     une seule fois par palier et par compte (clé primaire), potion + marqueur + journal dans la même transaction.
- *   - PORTÉES (drapeau `rage` de #131) : OFF → 404 ; privé/pilote → RÉEL pour les comptes listés seulement (exception
- *     documentée : recette propriétaire demandée sur son vrai compte) ; public → tous les inscrits. Invités : jamais.
+ *   - PORTÉES (#131), deux drapeaux depuis le GO du 26/12/2026 : `rage` = Rage naturelle, publique (tous les inscrits) ;
+ *     `rage_potions` = potions et paliers. `rage` OFF ferme tout ; `rage_potions` fermé : ni potion affichée, ni palier attribué, ni
+ *     activation (stocks conservés). Depuis le 26/12/2026 (#139) : mode `test` = mine d'essai gratuite pour tous (ragePotionTest.js),
+ *     potions RÉELLES fermées à tous, lody compris, stocks conservés. Privé/pilote : RÉEL pour les comptes listés. Invités : jamais.
  */
 
 const db       = require('./db');
@@ -38,6 +43,7 @@ const previews = require('./previews');
 
 const conn = () => db.getDb();
 const KEY = 'rage';
+const POTIONS_KEY = 'rage_potions';
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,39}$/;
 const HOLD_TOLERANCE_MS = 80;          // gigue réseau admise entre /hold et /break (2,9 s refusé)
@@ -59,7 +65,7 @@ const DEFAULTS = {
   holdMs: 3000,            // maintien pour détruire un bloc
   potion1Secs: 45, potion2Secs: 60, potion3Secs: 90,
   milestone1: 100, milestone2: 250, milestone3: 500,
-  potionsRanked: false,    // arbitrage du propriétaire en attente
+  potionsRanked: true,     // décision du propriétaire du 26/12/2026 (classées, jamais d'œuf fossile)
 };
 const LIMITS = {
   threshold: [10, 100_000], naturalSecs: [5, 600], vipSecs: [5, 900], holdMs: [1000, 10_000],
@@ -248,6 +254,14 @@ function access(userId) {
   try { a = previews.access(KEY, userId); } catch (_) { return null; }
   return a && a.allowed ? { reason: a.reason } : null;
 }
+function _potionReason(userId) {
+  if (!access(userId)) return null;
+  try { const a = previews.access(POTIONS_KEY, userId); return a.allowed ? a.reason : null; } catch (_) { return null; }
+}
+/** Potions RÉELLES et paliers : Rage ouverte ET drapeau `rage_potions` ouvert à ce compte, jamais en mode TEST (#139). */
+function potionAccess(userId) { const r = _potionReason(userId); return r !== null && r !== 'test'; }
+/** Mine d'essai des potions (ragePotionTest.js) : mode TEST seulement, même accès pour tous les inscrits. */
+const potionTestAccess = userId => _potionReason(userId) === 'test';
 function _must(userId) {
   const a = access(userId);
   if (!a) throw new RageError(404, 'Fonctionnalité indisponible.', 'preview_off');
@@ -307,7 +321,7 @@ function activeSession(userId, nowMs = Date.now()) {
 }
 const _sessionView = (r, nowMs) => (r ? { id: r.id, source: r.source, item: r.item, startedMs: r.started_ms, endsMs: r.ends_ms,
   rankedUntilMs: r.ranked_until_ms, vip: r.vip === 1, remainingMs: Math.max(0, r.ends_ms - nowMs),
-  ranked: r.source === 'gauge' && nowMs < r.ranked_until_ms } : null);
+  ranked: nowMs < r.ranked_until_ms } : null);
 
 /** Cadence maximale admise pour la jauge : config max_effective_cps (défaut 10). */
 function _maxCps() {
@@ -358,7 +372,7 @@ function provenDepth(userId) {
 
 /** Paliers atteints (preuve serveur) pas encore attribués : 1 potion + marqueur + journal, atomique, une fois. */
 function grantMilestones(userId) {
-  if (!access(userId)) return [];
+  if (!potionAccess(userId)) return [];
   const s = settings();
   const depth = provenDepth(userId);
   const out = [];
@@ -384,13 +398,17 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   grantMilestones(userId);
   const s = settings();
   const st = _state(userId);
-  const stock = stockOf(userId);
-  const ms = conn().prepare('SELECT tier, threshold, item, seen, created_at FROM rage_milestones WHERE user_id = ? ORDER BY tier').all(userId);
+  const potionsOpen = potionAccess(userId);
+  const stock = potionsOpen ? stockOf(userId) : {};
+  const potionsTest = potionTestAccess(userId);
+  const ms = potionsOpen ? conn().prepare('SELECT tier, threshold, item, seen, created_at FROM rage_milestones WHERE user_id = ? ORDER BY tier').all(userId) : [];
   return {
     threshold: s.threshold, gauge: Math.min(s.threshold, st?.gauge ?? 0), holdMs: s.holdMs, naturalSecs: s.naturalSecs,
-    active: _sessionView(activeSession(userId, nowMs), nowMs), serverNow: nowMs,
-    potions: POTIONS.map(p => ({ item: p.id, tier: p.tier, icon: p.icon, names: p.names, secs: potionSecs(s, p.tier), owned: stock[p.id] ?? 0,
-      milestone: milestoneOf(s, p.tier) })),
+    active: _sessionView(activeSession(userId, nowMs), nowMs), serverNow: nowMs, potionsOpen, potionsTest,
+    // Vraies potions déjà gagnées, gardées pendant l'essai : affichées pour information, jamais utilisables ici
+    keptPotions: potionsTest ? Object.values(stockOf(userId)).reduce((n, q) => n + q, 0) : 0,
+    potions: potionsOpen ? POTIONS.map(p => ({ item: p.id, tier: p.tier, icon: p.icon, names: p.names, secs: potionSecs(s, p.tier), owned: stock[p.id] ?? 0,
+      milestone: milestoneOf(s, p.tier) })) : [],
     milestones: ms.map(m => ({ tier: m.tier, threshold: m.threshold, item: m.item, at: m.created_at, seen: m.seen === 1 })),
     provenDepth: provenDepth(userId),
   };
@@ -422,6 +440,7 @@ function activate(userId, { source, item, requestId } = {}, { mayWrite = () => t
   const src = String(source ?? '');
   if (src !== 'gauge' && src !== 'potion') throw new RageError(400, 'Source invalide.', 'bad_source');
   const it = src === 'potion' ? String(item ?? '') : null;
+  if (src === 'potion' && !potionAccess(userId)) throw new RageError(404, 'Fonctionnalité indisponible.', 'potions_off');
   if (src === 'potion' && !POTION_BY_ID.has(it)) throw new RageError(400, 'Potion inconnue.', 'not_potion');
   return db.runTransaction(() => {
     if (!mayWrite()) throw new RageError(409, 'Partie ouverte sur un autre appareil.', 'not_controller');
@@ -476,6 +495,7 @@ function _checkBlock(userId, seq, depth) {
       throw new RageError(409, 'Une bombe a déjà détruit ce bloc.', 'already_broken');
     }
   } catch (err) { if (err instanceof RageError) throw err; }
+  if (require('./chestKeys').opened(userId, cur.seed, cur.seq)) throw new RageError(409, 'Une clé a déjà ouvert ce coffre.', 'already_broken');   // #182
   return cur;
 }
 
@@ -536,7 +556,8 @@ function breakBlock(userId, { seq, depth, requestId } = {}, { mayWrite = () => t
     const held = nowMs - h.started_ms;
     if (held < s.holdMs - HOLD_TOLERANCE_MS) throw new RageError(409, 'Maintien trop court.', 'hold_short', { heldMs: held, holdMs: s.holdMs });
     conn().prepare('DELETE FROM rage_holds WHERE user_id = ?').run(userId);   // une destruction par maintien
-    const ranked = sess.source === 'gauge' && nowMs <= sess.ranked_until_ms ? 1 : (sess.source === 'potion' && s.potionsRanked ? 1 : 0);
+    // Portion classée fixée à l'activation : Rage naturelle commune, potion (réglage potionsRanked) ; jamais l'extension VIP
+    const ranked = nowMs <= sess.ranked_until_ms ? 1 : 0;
     const hp = _budgetHp(cur.seed, cur.seq, cur.depth);
     const season = db.getActiveSeason();
     const id = Number(conn().prepare(`INSERT INTO rage_breaks (user_id, session_id, source, ranked, block_id, seed, seq, depth, hp_left, min_hp, exact_hp,
@@ -571,7 +592,7 @@ function depthCredit(userId, seasonId, claimedDepth, nowMs = Date.now()) {
 }
 
 /**
- * Blocs manuels classés de la Rage naturelle pas encore pris en compte pour cette saison : marqués (une fois) et
+ * Blocs manuels classés de la Rage (naturelle ou potion) pas encore pris en compte pour cette saison : marqués (une fois) et
  * renvoyés comme allocation « bloc sans clic » à seasons.processAntiCheat. Jamais de clic artificiel.
  */
 function rankCredit(userId, seasonId, nowMs = Date.now()) {
@@ -596,7 +617,7 @@ function adminView({ nowMs = Date.now() } = {}) {
     breaks: c.prepare('SELECT source, ranked, COUNT(*) n FROM rage_breaks WHERE created_at >= ? GROUP BY source, ranked').all(since),
   });
   return {
-    feature: previews.settings(KEY).mode, settings: settings(), defaults: DEFAULTS, potions: POTIONS,
+    feature: previews.settings(KEY).mode, potionsFeature: previews.settings(POTIONS_KEY).mode, settings: settings(), defaults: DEFAULTS, potions: POTIONS,
     telemetry: { last24h: agg(d1), total: agg('0000'),
       milestones: c.prepare('SELECT tier, COUNT(*) n FROM rage_milestones GROUP BY tier').all(),
       gaugeFull: c.prepare('SELECT COUNT(*) n FROM rage_state WHERE gauge >= ?').get(settings().threshold).n },
@@ -666,8 +687,81 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   return out;
 }
 
+/**
+ * GO PUBLIC du propriétaire du 26/12/2026 (Rage naturelle seulement) + arbitrage du même jour (potions classées, sans œuf), une
+ * seule fois et dans UNE transaction. Les comptes de recette de `rage` passent d'abord dans `rage_potions` (jamais plus large).
+ * Un OFF fait au panel est respecté. Jauges, potions, paliers et scores existants : intacts, aucun rétro-crédit.
+ */
+const OPENING = { id: 'issue166-natural-rage-public-2026-12-26',
+  note: 'GO du propriétaire du 26/12/2026 (#166) : Rage naturelle ouverte à tous les inscrits (500 frappes, 30 s, maintien 3 s) ; '
+    + 'potions toujours en recette privée, classées, jamais d\'œuf fossile' };
+
+function applyOpening(d = OPENING) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  try {
+    const done = db.runTransaction(() => {
+      if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+      const actor = `décision ${d.id}`, s = previews.settings(KEY), p = previews.settings(POTIONS_KEY);
+      const old = { [KEY]: s.mode, [POTIONS_KEY]: p.mode, potionsRanked: settings().potionsRanked };
+      const out = { [KEY]: `inchangé (${s.mode})`, [POTIONS_KEY]: `inchangé (${p.mode})` };
+      if (p.updatedAt == null && (s.privateIds.length || s.pilotIds.length)) {
+        const mode = s.pilotIds.length ? 'pilot' : 'private';
+        previews.updateSettings(POTIONS_KEY, { mode, privateAccounts: s.privateIds, pilotAccounts: s.pilotIds, note: d.note }, { actor });
+        out[POTIONS_KEY] = mode;
+      }
+      if (s.mode !== 'public' && (s.mode !== 'off' || s.updatedAt == null)) {
+        previews.updateSettings(KEY, { mode: 'public', go: 'GO', note: d.note }, { actor });
+        out[KEY] = 'public';
+      }
+      updateSettings({ potionsRanked: true }, { actor });
+      out.potionsRanked = true;
+      c.prepare('INSERT INTO rage_audit (action, details, actor) VALUES (?, ?, ?)').run('owner_decision', JSON.stringify({ id: d.id, old, done: out }), actor);
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+        .run(d.id, 'previews_rage', JSON.stringify(old), JSON.stringify(out), out[KEY] === 'public' ? 'applied' : 'skipped');
+      return out;
+    });
+    if (done) console.log(`[rage] Décision ${d.id} : ${JSON.stringify(done)}`);
+    return done && { id: d.id, done };
+  } catch (err) {
+    console.warn(`[rage] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+    return { id: d.id, error: err.message };
+  }
+}
+
+/**
+ * Décision du propriétaire du 26/12/2026 (#139, #166) : l'essai des potions passe en TEST GRATUIT pour tous les inscrits, une seule fois.
+ * Potions, paliers et journaux réels : intacts. Un OFF fait au panel ou une ouverture publique est respecté.
+ */
+const POTION_TEST = { id: 'issue166-potions-free-test-2026-12-26',
+  note: 'Décision du propriétaire du 26/12/2026 (#139/#166) : essai gratuit et isolé des potions pour tous les inscrits ; potions réelles '
+    + 'fermées tant que leur obtention n\'est pas validée, stocks conservés' };
+
+function applyPotionTest(d = POTION_TEST) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  try {
+    const done = db.runTransaction(() => {
+      if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+      const actor = `décision ${d.id}`, p = previews.settings(POTIONS_KEY);
+      const open = p.mode === 'private' || p.mode === 'pilot' || (p.mode === 'off' && p.updatedAt == null);
+      if (open) previews.updateSettings(POTIONS_KEY, { mode: 'test', note: d.note }, { actor });
+      const out = { [POTIONS_KEY]: open ? 'test' : `inchangé (${p.mode})` };
+      c.prepare('INSERT INTO rage_audit (action, details, actor) VALUES (?, ?, ?)').run('owner_decision', JSON.stringify({ id: d.id, old: p.mode, done: out }), actor);
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+        .run(d.id, 'previews_rage_potions', JSON.stringify({ [POTIONS_KEY]: p.mode }), JSON.stringify(out), open ? 'applied' : 'skipped');
+      return out;
+    });
+    if (done) console.log(`[rage] Décision ${d.id} : ${JSON.stringify(done)}`);
+    return done && { id: d.id, done };
+  } catch (err) {
+    console.warn(`[rage] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+    return { id: d.id, error: err.message };
+  }
+}
+
 module.exports = {
-  KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, init, applyOwnerDecisions, settings, updateSettings, access, stockOf,
+  KEY, POTIONS_KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, OPENING, POTION_TEST, init, applyOwnerDecisions, applyOpening, applyPotionTest, settings, updateSettings, access, potionAccess, potionTestAccess, stockOf,
   onSave, provenDepth, grantMilestones, playerView, markSeen, activate, holdStart, holdCancel, breakBlock, activeSession,
   depthCredit, rankCredit, adminView, adminGrant,
 };

@@ -513,7 +513,8 @@ function _toCount(v) {
  *     en particulier Δclics = 0 avec Δblocs > 0 (manualClicks inchangé). Exception bornée (#118) : règle
  *     des blocs mixtes 'any_hit' → au plus un clic de la fenêtre précédente reporté (bloc en cours).
  *  4. CPS = Δclics / min(Δt, 120 s) ; au-delà de max_effective_cps → réduction proportionnelle,
- *     sans jamais accepter plus de max_effective_cps × fenêtre blocs.
+ *     sans jamais accepter plus de max_effective_cps × fenêtre blocs. La fraction de bloc restante (< 1) est
+ *     reportée (accept_rest, #118) : aucun bloc entier perdu par arrondi. Les blocs de Rage ne sont pas réduits.
  *  5. Journalise l'événement si réduit ou refusé.
  *
  * @param {number} userId
@@ -546,7 +547,7 @@ function processAntiCheat(userId, seasonId, seasonStats, config, username, nowMs
   // (sans dépasser le nombre de clics : un bloc manuel exige un clic)
   if (!tracking || tracking.season_id !== seasonId) {
     const initial = enabled ? Math.min(newBlocks, newClicks) : newBlocks;
-    upsertClickTracking(userId, seasonId, newClicks, newBlocks, nowIso, initial);
+    upsertClickTracking(userId, seasonId, newClicks, newBlocks, nowIso, initial, 0);
     return { effectiveManualBlocks: initial, action: 'init' };
   }
 
@@ -583,21 +584,27 @@ function processAntiCheat(userId, seasonId, seasonStats, config, username, nowMs
   // finir le bloc dans celle-ci. Un seul bloc est en cours à la fois : au plus UN clic reporté, et seulement si
   // le cumul déclaré a un clic d'avance sur les blocs (total blocs manuels ≤ total clics, toujours vrai).
   const carry          = manualBlockRule(config) === 'any_hit' && tracking.last_manual_clicks > tracking.last_blocks ? 1 : 0;
-  // Rage naturelle (#166, décision du propriétaire du 24/12) : chaque destruction classée enregistrée par le serveur
-  // (maintien de 3 s validé dans la portion commune) autorise UN bloc manuel sans clic, une seule fois. Aucun clic fictif.
+  // Rage naturelle et potions (#166, décisions du propriétaire du 24/12 et du 26/12) : chaque destruction classée enregistrée par le serveur
+  // (maintien de 3 s validé, hors extension VIP) autorise UN bloc manuel sans clic, une seule fois. Aucun clic fictif.
   let rageBlocks = 0;
   try { rageBlocks = require('./rage').rankCredit(userId, seasonId, nowMs); } catch (_) { rageBlocks = 0; }
   const validBlocks    = Math.min(deltaBlocks, deltaClicks + carry + rageBlocks);
+  // Bloc de Rage : prouvé par un maintien serveur, sans clic → jamais réduit par la cadence des clics
+  const heldBlocks     = Math.min(rageBlocks, validBlocks);
   const windowSecs     = Math.min(deltaSecs, AC_MAX_WINDOW_SECS);
   const inferredCps    = deltaClicks / windowSecs;
   // Minimum 10 % pour ne jamais bloquer totalement un joueur, mais jamais plus que
   // max_effective_cps × durée de la fenêtre : au-delà de 10 × le seuil, le plancher de 10 %
   // laissait passer davantage de blocs qu'un joueur au seuil (recette #10 du 30/10).
   const cpsRatio       = inferredCps <= maxCps ? 1 : Math.max(0.10, maxCps / inferredCps);
-  const effectiveDelta = Math.min(Math.floor(validBlocks * cpsRatio), Math.floor(maxCps * windowSecs));
+  // Réduction réellement proportionnelle (#118, 26/12) : la fraction de bloc non créditée (< 1) est reportée à la
+  // mesure suivante. Avant, l'arrondi vers 0 perdait un bloc ENTIER dès 8,02 coups/s pour un seuil de 8.
+  const credit         = heldBlocks + Math.min((validBlocks - heldBlocks) * cpsRatio, maxCps * windowSecs) + (tracking.accept_rest ?? 0);
+  const effectiveDelta = Math.floor(credit + 1e-9);
+  const rest           = Math.min(0.999999, Math.max(0, credit - effectiveDelta));
   const newAccepted    = cap(accepted + effectiveDelta);
 
-  upsertClickTracking(userId, seasonId, newClicks, newBlocks, nowIso, newAccepted);
+  upsertClickTracking(userId, seasonId, newClicks, newBlocks, nowIso, newAccepted, rest);
 
   if (cpsRatio === 1 && validBlocks === deltaBlocks) {
     return { effectiveManualBlocks: newAccepted, action: 'none' };
@@ -863,6 +870,21 @@ function _exactStateAt(exact, depth) {
 }
 
 /**
+ * Mètre d'un bloc mixte à cheval sur deux sauvegardes (#118, 'any_hit') : le clic est dans la précédente, l'Auto-Dig
+ * finit le bloc dans celle-ci (compté manuel, donc ni clic ni bloc auto nouveau) → la profondeur classée restait 1 m
+ * derrière le jeu jusqu'au clic suivant. Même condition et même borne que l'anti-autoclic : au plus UN mètre, et le
+ * budget de dégâts (#25) s'applique toujours.
+ */
+function _mixedMeter(userId, seasonId, seasonStats, config) {
+  if (manualBlockRule(config) !== 'any_hit') return 0;
+  const c = getClickTracking(userId);
+  if (!c || c.season_id !== seasonId || c.last_manual_clicks <= c.last_blocks) return 0;
+  const dClicks = _toCount(seasonStats.manualClicks) - c.last_manual_clicks;
+  const dBlocks = _toCount(seasonStats.manualBlocks) - c.last_blocks;
+  return dClicks >= 0 && dBlocks > dClicks ? 1 : 0;
+}
+
+/**
  * Calcule la profondeur maximale retenue pour le classement à partir de la sauvegarde.
  *
  * @param {number} userId
@@ -927,7 +949,12 @@ function validateDepth(userId, seasonId, seasonStats, config, username, nowMs = 
     const rg = require('./rage').depthCredit(userId, seasonId, claimedDepth, nowMs);
     bombs = { meters: bombs.meters + rg.meters, minHp: bombs.minHp + rg.minHp, exactHp: bombs.exactHp + rg.exactHp };
   } catch (err) { console.error('[validateDepth] rage', err.message); }
-  const ceiling  = Math.max(t.accepted_depth, 1) + hand.ok + auto.ok + bombs.meters;
+  // Clés de coffre (#182) : chaque coffre ouvert par une clé réelle crédite de même UNE fois son mètre et ses PV (jamais un bloc manuel)
+  try {
+    const k = require('./chestKeys').depthCredit(userId, seasonId, claimedDepth, nowMs);
+    bombs = { meters: bombs.meters + k.meters, minHp: bombs.minHp + k.minHp, exactHp: bombs.exactHp + k.exactHp };
+  } catch (err) { console.error('[validateDepth] clés', err.message); }
+  const ceiling  = Math.max(t.accepted_depth, 1) + hand.ok + auto.ok + bombs.meters + _mixedMeter(userId, seasonId, seasonStats, config);
   const target   = Math.min(claimedDepth, ceiling);
 
   // ── Budget de dégâts (#25, lot B) : chaque mètre exige les PV minimum de son bloc ──
@@ -1279,6 +1306,17 @@ function _formatRow(r, leagueMap, admin = false) {
 }
 
 /**
+ * Blocs manuels déclarés mais refusés par la validation (#118), pour le joueur lui-même. Seulement ce qui est décidé :
+ * une fenêtre en attente (< 3 s) n'est pas comptée, ni le bloc dont la fraction reportée reste à créditer.
+ */
+function _notValidatedBlocks(userId, entry) {
+  const c = getClickTracking(userId);
+  if (!c || c.season_id !== entry.season_id) return 0;
+  const decided = c.last_blocks - c.accepted_blocks - (c.accept_rest > 0 ? 1 : 0);
+  return Math.max(0, Math.min(decided, entry.manual_blocks - _validatedBlocks(entry)));
+}
+
+/**
  * Construit la réponse pour GET /api/seasons/current.
  * Inclut le rang global ET le rang intraligue du joueur connecté.
  */
@@ -1309,6 +1347,7 @@ function buildCurrentSeasonResponse(userId = null) {
         maxDepth:      entry.max_depth,
         manualBlocks:  _validatedBlocks(entry),   // même valeur que la ligne du classement
         manualBlocksBroken: entry.manual_blocks,  // total brut revendiqué par le client
+        notValidated:  _notValidatedBlocks(userId, entry),   // #118 : son propre compte seulement
         autoBlocks:    entry.auto_blocks,
         isActive:      true,
         rankGlobal,

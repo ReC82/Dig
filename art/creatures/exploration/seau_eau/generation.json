@@ -1,0 +1,113 @@
+{
+  "at": "2026-12-26T04:19:03.376Z",
+  "material": "seau_eau",
+  "candidate": "seau_eau-20261226-041834-a",
+  "ok": true,
+  "model": "gpt-image-2.5-sunburst",
+  "endpoint": "https://api.openai.com/v1/images/edits",
+  "params": {
+    "model": "gpt-image-2.5-sunburst",
+    "prompt": "One small wooden bucket full of clear water, premium stylized 3D low-poly game resource icon. A single sturdy round wooden bucket with two iron hoops and a curved rope handle, filled to the brim with clear bright blue water with one tiny splash; clearly water in a bucket, not a stone or gem. Palette: warm oak brown staves, dark iron hoops, bright clear aqua water, beige rope. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+    "size": "1024x1024",
+    "quality": "high",
+    "n": 1,
+    "background": "transparent",
+    "output_format": "png",
+    "reference": "pierre.png"
+  },
+  "prompt_sha256": "1c5ebd7383102bece7818ef6e6c17cf3729175ffb1c4717628ed77a2d86744f3",
+  "usage": {
+    "input_tokens": 1288,
+    "input_tokens_details": {
+      "image_tokens": 1024,
+      "text_tokens": 264
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+      "image_tokens": 1756,
+      "text_tokens": 0
+    },
+    "total_tokens": 3044
+  },
+  "cost_usd": 0.0818,
+  "cost_basis": "usage API × tarifs configurés (estimation)",
+  "duration_ms": 28565,
+  "raw_sha256": "6bd7fda07c1d5e7859bbf085882b94b95038e38e9b87fb4c48289f88130928a4",
+  "prompt": "One small wooden bucket full of clear water, premium stylized 3D low-poly game resource icon. A single sturdy round wooden bucket with two iron hoops and a curved rope handle, filled to the brim with clear bright blue water with one tiny splash; clearly water in a bucket, not a stone or gem. Palette: warm oak brown staves, dark iron hoops, bright clear aqua water, beige rope. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, scale, margins and material finish of the provided reference icon; only the material changes.",
+  "prompt_source": "prompt-master.md",
+  "prompt_master_version": "v1.0",
+  "revised_prompt": null,
+  "reference": "art/icons/v1/reference/pierre.png",
+  "processing": {
+    "source": {
+      "file": "seau_eau-brut.png",
+      "width": 1024,
+      "height": 1024,
+      "channels": 4,
+      "stats": {
+        "transparentRatio": 0.5513620376586914,
+        "partialRatio": 0.4486379623413086,
+        "cornersTransparent": true,
+        "bbox": {
+          "left": 145,
+          "top": 108,
+          "right": 872,
+          "bottom": 919,
+          "width": 728,
+          "height": 812
+        }
+      },
+      "ok": true,
+      "problems": []
+    },
+    "margins": {
+      "left": 0.16015625,
+      "top": 0.1201171875,
+      "right": 0.16015625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+    },
+    "legibility": {
+      "objectMeanRgb": [
+        120,
+        102,
+        81
+      ],
+      "highlightRatio": 0.281,
+      "contrast": {
+        "bloc pierre (#4b5563)": 1.38,
+        "bloc pierre (#374151)": 1.88,
+        "page (#111827)": 3.23
+      }
+    },
+    "verify": {
+      "png": {
+        "width": 1024,
+        "height": 1024,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 1275288,
+        "sha256": "3970ecd3315c42894bfa53a804a926d1b3b0c70d62dd6c00f9c3d73a16279470"
+      },
+      "webp256": {
+        "width": 256,
+        "height": 256,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 15748,
+        "sha256": "7ea368b566fcd9508454062e5d47271c7ae6586c23e48c4c3b948322f9b73e1b"
+      },
+      "webp128": {
+        "width": 128,
+        "height": 128,
+        "channels": 4,
+        "hasAlpha": true,
+        "bytes": 6014,
+        "sha256": "4af199468007be89cb0149c6f102ae3b013f898f6093513b9b7ad0312058c648"
+      }
+    }
+  },
+  "processing_error": null,
+  "tool": "tools/icons/generate.js",
+  "library": "v1"
+}

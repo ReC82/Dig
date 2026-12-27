@@ -78,7 +78,7 @@ test('décision du propriétaire #153 : appliquée une fois — quotas 20 minage
   assert.ok(!r[0].error, r[0].error);
   const e = creatures.editions().find(x => x.id === 'fondatrice');
   assert.deepStrictEqual([e.status, e.cap, e.minDepth, e.speciesId], ['active', 20, 250, 'lithor']);
-  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 20, ranking: 0, event: 0, vip: 0, admin: 0, referral: 0, starter: 0 });   // canaux referral (#157) et starter (#163) : 0 ici
+  assert.deepStrictEqual(Object.fromEntries(Object.entries(e.channels).map(([k, v]) => [k, v.quota])), { mining: 20, ranking: 0, event: 0, vip: 0, admin: 0, referral: 0, starter: 0, cave: 0 });   // canaux referral (#157) et starter (#163) : 0 ici
   const sp = creatures.species().find(x => x.id === 'lithor');
   assert.strictEqual(sp.catalogStatus, 'published');
   assert.strictEqual(sp.image, `/media/icons/${D.visuals.creature.sha}.webp`);

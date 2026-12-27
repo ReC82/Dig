@@ -79,9 +79,8 @@ test('Compte : lignes, sous-vues Discord / parrainage, confidentialité en fiche
 });
 
 test('Retour Android / Échap : un niveau plus haut, entrée d’historique consommée en quittant', () => {
-  assert.match(fnBody('_syncProfileHist'), /history\.pushState\(\{ digProfile: 1 \}/);
-  assert.match(fnBody('_leaveProfile'), /_profSkipPop = true;[\s\S]*history\.back\(\)/);
-  assert.match(main, /if \(history\.state && history\.state\.digProfile\) return;/, 'fiche du HUD refermée par-dessus le Profil');
+  assert.match(main, /add\(\(_profTab !== 'overview'\) \+ !!_profSub, 'profile', _profileUp\)/, 'gestionnaire commun (#196)');
+  assert.match(fnBody('_leaveProfile'), /_profTab = 'overview'; _profSub = null/);
   assert.match(fnBody('_onProfileKey'), /e\.key === 'Escape'/);
   assert.match(fnBody('_profileUp'), /_closeProfileSub\(\)[\s\S]*_setProfileTab\('overview'/);
   assert.match(fnBody('_setProfileTab'), /_profScroll/, 'défilement de l’Aperçu restauré');

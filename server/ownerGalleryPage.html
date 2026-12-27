@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f0f1a">
+<title>Galerie DIG!</title>
+<style nonce="__NONCE__">
+:root{--bg:#0f0f1a;--surface:#1a1a2e;--surface2:#22223a;--line:rgba(255,255,255,.12);--gold:#f5c518;--text:#e8e8f0;--muted:#a3a8b8;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 12px}
+header{padding:12px 0 4px}
+.top{display:flex;align-items:center;gap:8px}
+h1{font-size:20px;margin:0;flex:1;min-width:0}
+.date{color:var(--muted);font-size:12px;margin:2px 0 0}
+.btn{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--text)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.tabs button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:600}
+.tabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#17130a}
+.search{display:flex;gap:6px}
+.search input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:16px}
+.btn[aria-expanded=true],.btn.on{border-color:var(--gold);color:var(--gold)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.filters label{font-size:12px;color:var(--muted);display:grid;gap:2px;min-width:0}
+.filters select{width:100%;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar,.chips:empty{display:none}
+.chips button{flex:none;min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-size:13px;white-space:nowrap}
+.chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.chips b{margin-left:4px}
+.count{color:var(--muted);font-size:13px;margin:6px 0 8px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px;padding-bottom:32px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+.dig{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;width:100%;border-left:4px solid var(--rar,var(--line))}
+.pair{display:grid;grid-template-columns:repeat(2,clamp(72px,24vw,112px));gap:4px}
+.pic{aspect-ratio:1;border-radius:10px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;min-width:0}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.pic.none{border:1px dashed #8a6d2c;color:#e7bf5c;font-size:11px;text-align:center;padding:4px}
+.info{min-width:0;display:flex;flex-direction:column;gap:3px}
+.name{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.line{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.rar{color:var(--rar);font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.badge{font-size:12px;padding:2px 7px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
+.s-live{color:#7ee2a0}.s-published{color:#8ec5ff}.s-illustrated,.s-test,.s-soon{color:#ffd166}.s-draft,.s-hidden,.s-archived{color:#b9bdca}.warn{color:#ffb35c}
+.r-commun{--rar:#b4bac6}.r-peu-commun{--rar:#5fd38a}.r-rare{--rar:#6cb2ff}.r-epique{--rar:#c793ff}.r-legendaire{--rar:#f5c518}
+h2{font-size:15px;margin:14px 0 8px}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.head .name{flex:1;min-width:0}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.step{align-self:start;border:0;background:none;padding:0;text-align:center;min-width:0;font-size:12px}
+.step .pic{margin-bottom:3px}
+.step small{display:block;color:var(--muted);font-size:11px}
+.step.re img{opacity:.45}
+.empty{padding:40px 12px;text-align:center;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);padding:14px;width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}
+dialog::backdrop{background:rgba(5,5,12,.8)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.big.one{grid-template-columns:minmax(0,420px);justify-content:center}
+@media(min-width:700px){.grid.d{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}.grid.b{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}.filters{grid-template-columns:repeat(5,1fr)}.pair{grid-template-columns:repeat(2,100px)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div class="top"><h1>Galerie DIG!</h1>
+      <button class="btn" id="refresh" aria-label="Actualiser" title="Actualiser">↻</button>
+      <a class="btn" id="export" href="/api/galerie/export" download aria-label="Télécharger la galerie hors ligne" title="Télécharger la galerie hors ligne">⬇</a></div>
+    <p class="date" id="date" role="status"></p>
+  </header>
+  <nav>
+    <div class="tabs" role="tablist"><button role="tab" id="tab-d" aria-controls="list">Diglings</button><button role="tab" id="tab-b" aria-controls="list">Bâtiments</button></div>
+    <div class="search"><input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher" autocomplete="off">
+      <button class="btn" id="toggle" aria-expanded="false" aria-controls="filters">Filtres</button></div>
+  </nav>
+  <div class="filters" id="filters" hidden></div>
+  <div class="chips" id="chips1"></div>
+  <div class="chips" id="chips2"></div>
+  <p class="count" id="count" role="status"></p>
+  <main id="list"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<script nonce="__NONCE__">
+(() => {
+  'use strict';
+  let data = __DATA__;
+  const images = __IMAGES__;          // export hors ligne : clé → data: ; null en ligne
+  const offline = images !== null;
+  const $ = id => document.getElementById(id);
+  const STATES = {
+    d: { live: 'En jeu', published: 'Publié', illustrated: 'Illustré', draft: 'Brouillon' },
+    b: { live: 'En jeu', test: 'Recette', soon: 'Bientôt', draft: 'Brouillon', archived: 'Archivé', hidden: 'Masqué' },
+  };
+  const GROUPS = { village: 'Village', monument: 'Monuments', crop: 'Cultures' };
+  const RANK = Object.keys(data.rarities);
+  const fresh = () => ({ type: '', source: '', rarity: '', diet: '', state: '', sort: 'type', group: '' });
+  const f = fresh();
+  let tab = 'd', query = '';
+
+  /** Petit constructeur DOM : tout texte passe par textContent, jamais par du HTML. */
+  function h(tag, props = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    el.append(...kids.flat().filter(x => x != null && x !== false));
+    return el;
+  }
+  const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const src = (key, size) => (offline ? images[key] : `/api/galerie/image/${key}/${size}`);
+  function pic(key, alt, what, size = 'mini') {
+    if (!key) return h('span', { class: 'pic none' }, `${what} : visuel manquant`);
+    const img = h('img', { alt, loading: size === 'mini' ? 'lazy' : null, decoding: 'async' });
+    const box = h('span', { class: 'pic' }, img);
+    img.addEventListener('error', () => { box.className = 'pic none'; box.textContent = 'Image indisponible'; });
+    img.src = src(key, size);
+    return box;
+  }
+  const badge = (text, cls = '') => h('span', { class: `badge ${cls}` }, text);
+  const nf = new Intl.NumberFormat('fr-FR');
+  const edText = e => `${e.name}${e.name === data.sources[e.source] ? '' : ` · ${data.sources[e.source]}`}${e.limited ? ` · reste ${nf.format(e.remaining)}/${nf.format(e.cap)}` : ''}${e.status === 'active' ? '' : e.status === 'draft' ? ' · brouillon' : ' · fermée'}`;
+
+  function open(title, pics, lines) {
+    const close = h('button', { class: 'btn', 'aria-label': 'Fermer', onclick: () => $('dlg').close() }, '✕');
+    $('dlg').replaceChildren(h('div', { class: 'top' }, h('h1', { id: 'dlg-t' }, title), close),
+      h('div', { class: `big${pics.length === 1 ? ' one' : ''}` }, pics), ...lines.filter(Boolean).map(l => h('p', { class: 'line' }, l)));
+    $('dlg').showModal();
+  }
+  function digling(s) {
+    const meta = [s.type ? `${s.type.icon ?? ''} ${s.type.name}`.trim() : 'Type non défini', s.diet ? `${s.diet.icon} ${s.diet.name}` : 'Régime non défini'];
+    const detail = () => open(s.name, [pic(s.image, s.name, 'Créature', 'grande'), pic(s.egg, `Œuf de ${s.name}`, 'Œuf', 'grande')],
+      [`${data.rarities[s.rarity] ?? s.rarity} · ${meta.join(' · ')}`, s.description, ...s.editions.map(edText), s.unpublishedVisual && 'Le visuel montré ici est plus récent que celui publié en jeu.']);
+    return h('button', { class: `card dig r-${s.rarity}`, onclick: detail },
+      h('span', { class: 'pair' }, pic(s.image, s.name, 'Créature'), pic(s.egg, `Œuf de ${s.name}`, 'Œuf')),
+      h('span', { class: 'info' }, h('span', { class: 'name' }, s.name),
+        h('span', { class: 'line rar' }, data.rarities[s.rarity] ?? s.rarity), ...meta.map(m => h('span', { class: 'line' }, m)),
+        s.editions.length ? s.editions.map(e => h('span', { class: 'line' }, edText(e))) : h('span', { class: 'line' }, 'Sans édition'),
+        h('span', { class: 'badges' }, badge(STATES.d[s.state], `s-${s.state}`), s.hidden && badge('Masqué', 's-hidden'), s.unpublishedVisual && badge('Visuel non publié', 'warn'))));
+  }
+  function building(b) {
+    return h('article', { class: 'card' },
+      h('div', { class: 'head' }, h('span', { class: 'name' }, `${b.icon ?? ''} ${b.name}`.trim()), badge(STATES.b[b.state], `s-${b.state}`)),
+      h('div', { class: 'steps' }, b.steps.map(s => h('button', { class: `step${s.reused ? ' re' : ''}`, disabled: !s.image,
+        onclick: () => open(`${b.name} — ${s.label}`, [pic(s.image, `${b.name}, ${s.label}`, s.label, 'grande')], [s.reused && `Pas de visuel propre : ${s.reused}.`, b.description]) },
+        pic(s.image, `${b.name}, ${s.label}`, s.label), s.label, s.reused && h('small', {}, s.reused), s.closed && h('small', {}, 'non ouvert')))));
+  }
+
+  const text = x => norm([x.name, x.description, x.type?.name, x.diet?.name, ...(x.editions ?? []).map(edText), ...(x.steps ?? []).map(s => s.label)].join(' '));
+  /** Filtre courant ; `skip` ignore un critère pour que les compteurs d'une rangée restent utiles une fois l'un d'eux choisi. */
+  function rows(skip) {
+    const words = norm(query).split(/\s+/).filter(Boolean);
+    const ok = (k, v) => k === skip || !f[k] || (Array.isArray(v) ? v.includes(f[k]) : v === f[k]);
+    return (tab === 'd' ? data.diglings : data.buildings).filter(x => words.every(w => text(x).includes(w)) && ok('state', x.state)
+      && (tab === 'b' ? ok('group', x.group) : ok('type', x.type?.id ?? 'none') && ok('source', x.sources) && ok('rarity', x.rarity) && ok('diet', x.diet?.id ?? 'none')));
+  }
+  const byName = (a, b) => a.name.localeCompare(b.name, 'fr');
+  const SORTS = {
+    type: (a, b) => (a.type?.sort ?? 1e9) - (b.type?.sort ?? 1e9) || byName(a, b),
+    name: byName,
+    rarity: (a, b) => RANK.indexOf(b.rarity) - RANK.indexOf(a.rarity) || byName(a, b),
+  };
+  function chips(id, key, options, valuesOf) {
+    const base = rows(key);
+    const focused = $(id).contains(document.activeElement) ? document.activeElement.dataset.v : null;
+    $(id).replaceChildren(...options.map(([v, label]) => [v, label, base.filter(x => [valuesOf(x)].flat().includes(v)).length]).filter(([v, , n]) => n || f[key] === v)
+      .map(([v, label, n]) => h('button', { 'data-v': v, 'aria-pressed': String(f[key] === v), onclick: () => { f[key] = f[key] === v ? '' : v; draw(); } }, label, h('b', {}, String(n)))));
+    if (focused !== null) [...$(id).children].find(b => b.dataset.v === focused)?.focus({ preventScroll: true });
+  }
+  function select(key, label, options, all = 'Tous') {
+    const s = h('select', { 'data-k': key, onchange: e => { f[key] = e.target.value; draw(); } }, all && h('option', { value: '' }, all), options.map(([v, t]) => h('option', { value: v }, t)));
+    s.value = f[key];
+    return h('label', {}, label, s);
+  }
+  const typeOptions = () => {
+    const m = new Map(data.diglings.map(s => [s.type?.id ?? 'none', s.type]));
+    return [...m].sort((a, b) => (a[1]?.sort ?? 1e9) - (b[1]?.sort ?? 1e9)).map(([id, t]) => [id, t ? `${t.icon ?? ''} ${t.name}`.trim() : 'Non défini']);
+  };
+  function buildFilters() {
+    const diets = [...new Map(data.diglings.map(s => [s.diet?.id ?? 'none', s.diet?.name ?? 'Non défini']))].sort((a, b) => a[1].localeCompare(b[1], 'fr'));
+    $('filters').replaceChildren(...(tab === 'd' ? [
+      select('type', 'Type', typeOptions()), select('rarity', 'Rareté', Object.entries(data.rarities), 'Toutes'), select('diet', 'Régime', diets), select('state', 'Statut', Object.entries(STATES.d)),
+      select('sort', 'Tri', [['type', 'Type'], ['name', 'Nom'], ['rarity', 'Rareté']], null),
+    ] : [select('state', 'Statut', Object.entries(STATES.b))]));
+  }
+  function draw() {
+    const d = tab === 'd';
+    $('tab-d').setAttribute('aria-selected', d); $('tab-b').setAttribute('aria-selected', !d);
+    $('date').textContent = `${offline ? 'Copie hors ligne du' : 'À jour :'} ${new Date(data.generatedAt).toLocaleString('fr-BE', { dateStyle: 'medium', timeStyle: 'short' })}`;
+    for (const s of $('filters').querySelectorAll('select')) s.value = f[s.dataset.k];
+    if (d) {
+      chips('chips1', 'type', typeOptions(), s => s.type?.id ?? 'none');
+      chips('chips2', 'source', Object.entries(data.sources), s => s.sources);
+    } else {
+      chips('chips1', 'group', Object.entries(GROUPS), b => b.group);
+      $('chips2').replaceChildren();
+    }
+    const list = rows();
+    const active = (d ? ['type', 'rarity', 'diet', 'state'] : ['state']).filter(k => f[k]).length;
+    $('toggle').textContent = active ? `Filtres (${active})` : 'Filtres';
+    $('toggle').classList.toggle('on', active > 0);
+    const total = d ? data.diglings.length : data.buildings.length;
+    const miss = d ? list.filter(s => s.missing.length).length : list.reduce((n, b) => n + b.steps.filter(s => s.missing || s.reused).length, 0);
+    $('count').textContent = `${list.length === total ? total : `${list.length} sur ${total}`} ${d ? 'Diglings' : 'éléments'}${miss ? ` · ${miss} ${d ? 'sans visuel complet' : `visuel${miss > 1 ? 's' : ''} à créer`}` : ''}`;
+    if (!list.length) $('list').replaceChildren(h('div', { class: 'empty' }, h('p', {}, 'Aucun résultat.'), h('button', { class: 'btn', onclick: reset }, 'Tout afficher')));
+    else if (d) $('list').replaceChildren(h('div', { class: 'grid d' }, list.sort(SORTS[f.sort]).map(digling)));
+    else $('list').replaceChildren(...Object.entries(GROUPS).flatMap(([g, label]) => {
+      const part = list.filter(b => b.group === g);
+      return part.length ? [h('h2', {}, label), h('div', { class: 'grid b' }, part.map(building))] : [];
+    }));
+  }
+  function reset() { Object.assign(f, fresh()); query = $('q').value = ''; buildFilters(); draw(); }
+  function go(t) { if (tab !== t) { tab = t; reset(); scrollTo(0, 0); } }
+
+  /** Session fermée ou autre compte : le contenu disparaît de l'écran. */
+  function locked() {
+    data = { ...data, diglings: [], buildings: [] };
+    if ($('dlg').open) $('dlg').close();
+    $('dlg').replaceChildren();
+    $('app').replaceChildren(h('div', { class: 'empty' }, h('p', {}, 'Session terminée. Connecte-toi au jeu, puis rouvre la galerie.'), h('a', { class: 'btn', href: '/' }, 'Ouvrir le jeu')));
+  }
+  let busy = false;
+  async function refresh() {
+    if (offline || busy || !$('date')) return;
+    busy = true;
+    try {
+      const r = await fetch('/api/galerie', { cache: 'no-store', credentials: 'same-origin' });
+      if (r.status === 401 || r.status === 404) return locked();
+      if (!r.ok) throw new Error(r.status);
+      const next = await r.json();
+      const same = JSON.stringify({ ...next, generatedAt: 0 }) === JSON.stringify({ ...data, generatedAt: 0 });
+      data = next;
+      if (same) $('date').textContent = `À jour : ${new Date(data.generatedAt).toLocaleString('fr-BE', { dateStyle: 'medium', timeStyle: 'short' })}`;
+      else { buildFilters(); draw(); }
+    } catch (_) { $('date').textContent = 'Actualisation impossible, réessaie.'; } finally { busy = false; }
+  }
+
+  $('tab-d').addEventListener('click', () => go('d'));
+  $('tab-b').addEventListener('click', () => go('b'));
+  $('q').addEventListener('input', e => { query = e.target.value; draw(); });
+  $('toggle').addEventListener('click', () => { const o = $('filters').hidden; $('filters').hidden = !o; $('toggle').setAttribute('aria-expanded', o); });
+  $('refresh').addEventListener('click', refresh);
+  $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+  if (offline) { $('refresh').remove(); $('export').remove(); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
+  buildFilters();
+  draw();
+})();
+</script>
+</body>
+</html>

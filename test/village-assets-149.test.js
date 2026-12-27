@@ -44,7 +44,6 @@ test('visuels de bâtiments : maison niveau 1 et niveaux supérieurs, autres typ
   // #136 : forge niveau 1 (emprise 3×3), mêmes règles que la maison
   assert.deepStrictEqual(A.buildingAsset({ kind: 'forge', level: 1 }), { file: 'forge-1', fit: 'bottom', level: 1 });
   assert.strictEqual(A.buildingAsset(null), null);
-  assert.deepStrictEqual(A.NATURE, {}, 'éléments naturels : emplacement prévu, rien de développé');
   assert.strictEqual(A.pickSize([512, 128], 100), 128);
   assert.strictEqual(A.pickSize([512, 128], 300), 512);
   assert.strictEqual(A.pickSize([512, 128], 2000), 512);
@@ -97,4 +96,31 @@ test('page du jeu : le catalogue de visuels est chargé avant le village (et res
   const js = fs.readFileSync(path.join(ROOT, 'public', 'js', 'village.js'), 'utf8');
   assert.match(js, /typeof VillageAssets !== 'undefined' \? VillageAssets : null/);
   assert.match(js, /if \(!im\) \{ _building\(/, 'image absente → dessin vectoriel');
+});
+
+test('#173 bois des parcelles indisponibles : fixe par coordonnées, jamais hors de sa parcelle', () => {
+  const seen = new Set();
+  for (let py = 0; py < 7; py++) for (let px = 0; px < 7; px++) {
+    const wood = A.woodAt(px, py, 4);
+    assert.deepStrictEqual(wood, A.woodAt(px, py, 4), 'même bois à chaque affichage');
+    assert.ok(wood.length >= 6 && wood.length <= 16, `densité raisonnable : ${wood.length}`);
+    for (const t of wood) {
+      seen.add(t.kind);
+      assert.ok(t.x - t.w / 2 >= -1e-9 && t.x + t.w / 2 <= 4 + 1e-9 && t.y - t.w >= -1e-9 && t.y <= 4 + 1e-9, 'une parcelle voisine n\'est jamais masquée');
+    }
+    for (let i = 1; i < wood.length; i++) assert.ok(wood[i].y >= wood[i - 1].y, 'du fond vers l\'avant');
+  }
+  assert.deepStrictEqual([...seen].sort(), ['bush', 'pine', 'tree'], 'les trois essences apparaissent');
+  assert.ok(A.woodAt(0, 0, 1).length >= 1 && A.woodAt(2, 2, 8).length <= 64, 'autres tailles de parcelle du panel');
+});
+
+test('#173 éléments naturels : WebP carrés, légers, fond transparent', async () => {
+  for (const n of Object.values(A.NATURE)) for (const size of A.NATURE_SIZES) {
+    const f = file(A.buildingUrl(n.file, size));
+    assert.ok(fs.existsSync(f), f);
+    assert.ok(fs.statSync(f).size < (size === 256 ? 26000 : 7000), `${f} trop lourd`);
+    const { data, info } = await sharp(f).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.deepStrictEqual([info.width, info.height], [size, size]);
+    assert.strictEqual(data[3], 0, 'coin transparent');
+  }
 });

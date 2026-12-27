@@ -21,10 +21,16 @@ const DigDiscover = (() => {
     forge:     { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:forge'] },
     incubator: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:incubateur'] },
     event_incubator: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:incubateur_evenement'] },   // #168
+    alchemy: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:alchimie'] },   // #169
+    sanctuary: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:sanctuaire'] },   // #183
+    craft_workshop: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:artisanat'] },   // #182
+    smelting: { path: ['nav:village', 'vil:smelt'], leaves: ['vil:smelt'] },   // #181 : onglet de la Forge construite
+    crops: { path: ['nav:village', 'vil:crops'], leaves: ['vil:crops'] },   // #171
+    well: { path: ['nav:village', 'vil:build'], leaves: ['vil:build', 'vil:b:puits'] },   // #172
     inventory: { path: ['nav:collection', 'coll:inventory', 'inv:inv'], leaves: ['inv:inv'] },
     monuments: { path: ['nav:collection', 'coll:inventory', 'inv:mon'], leaves: ['inv:mon', 'inv:gal'] },
     eggs:      { path: ['nav:collection', 'coll:inventory', 'inv:egg'], leaves: ['inv:egg'] },
-    creatures: { path: ['nav:collection', 'coll:inventory', 'inv:cre'], leaves: ['inv:cre'] },
+    creatures: { path: ['nav:collection', 'coll:creatures'], leaves: ['coll:creatures'] },   // #192 : onglet de premier niveau
     trades:    { path: ['nav:collection', 'coll:trades'], leaves: ['coll:trades'] },
     companies: { path: ['nav:season', 'season:duo'], leaves: ['season:duo'] },
     duels:     { path: ['dig:pvp'], leaves: ['dig:pvp'] },

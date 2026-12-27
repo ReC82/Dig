@@ -1,5 +1,5 @@
 /**
- * #185 — Diglings animés (prototype) : planches, catalogue, portée (recette / tous / off) et repli sur l'image fixe.
+ * #185 — Diglings animés (prototype) : planches, catalogue, portée (démonstration / tous / off) et repli sur l'image fixe.
  * Lancer : npm test
  */
 'use strict';
@@ -24,6 +24,8 @@ const creatures    = require('../server/creatures');
 const anim         = require('../server/diglingAnim');
 const { compose, N, MAX_BYTES } = require('../tools/creatures/build-anim');
 
+const { facingOf } = require('../server/creatureFacing');
+
 const CAT = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/content/creature-anims.json'), 'utf8'));
 let uid = 0;
 function hatch(species, isTest) {
@@ -39,6 +41,7 @@ test('planches : cases 256, alpha réel, poids borné, liées à l\'illustration
   for (const [id, a] of Object.entries(CAT)) {
     const sha = JSON.parse(fs.readFileSync(path.join(ROOT, 'art/creatures', id, 'provenance.json'), 'utf8')).assets.creature.sha;
     assert.strictEqual(a.image, `/media/icons/${sha}.webp`);
+    assert.strictEqual(a.facing, facingOf(a.image), 'même orientation que les expéditions (#186)');
     for (const c of Object.values(a.clips)) {
       const file = path.join(ROOT, 'public', c.src), m = await sharp(file).metadata();
       assert.deepStrictEqual([m.width, m.height, m.hasAlpha], [N * c.frames, N, true]);
@@ -69,7 +72,7 @@ test('catalogue : autre illustration, planche absente ou métadonnées invalides
   fs.writeFileSync(f, '{'); assert.strictEqual(anim.load(f).size, 0);
 });
 
-test('portée : prototype = Digling de recette seul ; tous = GO + note ; off = retour arrière immédiat', () => {
+test('portée : démonstration = aucun autre Digling animé ; tous = GO + note ; off = retour arrière immédiat', () => {
   const sp = creatures.species().find(s => s.id === 'opalisse') || creatures.species()[0];
   db.getDb().prepare("UPDATE creature_species SET image = ? WHERE id = ?").run(CAT.opalisse.image, sp.id);
   const cur = creatures.species().find(s => s.id === sp.id);
@@ -96,6 +99,34 @@ test('portée : prototype = Digling de recette seul ; tous = GO + note ; off = r
   assert.deepStrictEqual(y, x, 'aucun autre réglage touché');
 });
 
+/** Base entière, table par table : la démonstration ne doit rien écrire. */
+function dump() {
+  const c = db.getDb();
+  return Object.fromEntries(c.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all()
+    .map(({ name }) => [name, JSON.stringify(c.prepare(`SELECT * FROM "${name}"`).all())]));
+}
+test('démonstration : même essai pour lody et un inscrit sans Digling, rien de possédé ni écrit, retirée par « off »', () => {
+  const add = db.getDb().prepare('INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)');
+  const std = Number(add.run('standard185', 'x', '2026-01-01 00:00:00').lastInsertRowid);
+  const lody = uid;   // premier compte de la base = compte du propriétaire (id 1), qui possède une Opalisse de recette
+  assert.strictEqual(lody, 1);
+  for (const k of ['inventory', 'village', 'creatures']) previews.updateSettings(k, { mode: 'public', go: 'GO', note: 'test #185' });   // comme en ligne
+  creatures.playerView(std); creatures.playerView(lody);
+  const before = dump();
+  const a = creatures.playerView(std), b = creatures.playerView(lody);
+  assert.deepStrictEqual(dump(), before, 'aucune écriture');
+  assert.ok(a.animDemo.species.anim.clips.idle && a.animDemo.species.anim.clips.walk);
+  assert.deepStrictEqual(a.animDemo, b.animDemo);
+  assert.strictEqual(a.creatures.length, 0);
+  assert.ok(!('uuid' in a.animDemo.species) && !('id' in a.animDemo.species), 'aucune créature désignée');
+  assert.ok(fs.existsSync(path.join(ROOT, 'public', a.animDemo.zone.image)));
+  creatures.updateSettings({ anim: { mode: 'off' } });
+  assert.strictEqual(creatures.playerView(std).animDemo, null);
+  creatures.updateSettings({ anim: { mode: 'test' } });
+  const row = require('../scripts/beta-flags-audit').inventory(db.getDb()).find(r => r.id === 'creatures:anim');
+  assert.deepStrictEqual([row.state, row.review], ['test', false]);
+});
+
 test('client : poses par paliers, image fixe conservée, sans métadonnées rien ne change', () => {
   const D = require('../public/js/diglingAnim.js');
   const { kf, total } = D.keyframes(CAT.opalisse.clips.walk);
@@ -105,7 +136,7 @@ test('client : poses par paliers, image fixe conservée, sans métadonnées rien
   assert.ok(CAT.opalisse.clips.idle.sequence.reduce((a, s) => a + s[1], 0) > 5000, 'repos lent');
   const img = {}; assert.strictEqual(D.wrap(img, null), img); assert.strictEqual(D.wrap(img, { clips: {} }), img);
   const C = require('../public/js/creatures.js');
-  for (const l of ['fr', 'en', 'nl', 'es']) for (const k of ['an_title', 'an_before', 'an_idle', 'an_walk', 'an_toggle', 'an_reduced']) assert.ok(C._txt[l][k], `${l}.${k}`);
+  for (const l of ['fr', 'en', 'nl', 'es']) for (const k of ['an_title', 'an_note', 'an_before', 'an_idle', 'an_walk', 'an_toggle', 'an_reduced']) assert.ok(C._txt[l][k], `${l}.${k}`);
   const html = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
   assert.ok(html.indexOf('js/diglingAnim.js') > 0 && html.indexOf('js/diglingAnim.js') < html.indexOf('js/creatures.js'));
 });

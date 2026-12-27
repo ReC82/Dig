@@ -15,7 +15,7 @@ const elBlockIcon    = document.getElementById('block-icon');
 const elBlockName    = document.getElementById('block-name');
 const elBlockRarity  = document.getElementById('block-rarity');
 const elBlockReward  = document.getElementById('block-reward');
-const elFestiveHint  = document.getElementById('festive-hint');   // bloc festif (#103), sous le bouton Doubler (#156)
+const elFestiveHint  = document.getElementById('festive-hint');   // bloc festif (#103), sous la rangée de synthèse (#156)
 const elHpBar        = document.getElementById('hp-bar');
 const elHpText       = document.getElementById('hp-text');
 const elUpgradesList = document.getElementById('upgrades-list');
@@ -31,7 +31,8 @@ let blockAnimating = false;
 const BLOCK_BREAK_FALLBACK_MS = 600;
 const BLOCK_SPAWN_FALLBACK_MS = 700;
 let toastTimer     = null;
-let _collTab = 'week';         // vue affichée dans Collection (#114) : 'week' | 'events' | 'relics'
+let _collTab = 'week';         // vue affichée dans Collection (#114) : 'week' | 'events' | 'creatures' | 'inventory' | 'trades'
+let _upgTab  = 'upgrades';     // vue affichée dans Amélios (#187) : 'upgrades' | 'relics'
 let _villageBack   = 'dig';   // onglet à rouvrir en quittant Mon village (#136)
 let _previousView  = 'dig';   // vue à restaurer quand on ferme le profil ou les paramètres
 let _account              = null;    // { id, username, email, emailVerified } si connecté, null sinon
@@ -469,19 +470,24 @@ function screenFlash(color) {
 
 let _goGiftShop = false;   // guide des boutiques (#34) : ouvrir la carte cadeaux dès qu'elle est rendue
 
-// Vues ouvertes depuis l'en-tête (#63) : Profil (personne) et Paramètres (engrenage)
-const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-settings', shop: 'btn-shop' };   // #134 : Boutique dans l'en-tête
+// Vues ouvertes par-dessus un onglet (#63) et bouton de l'en-tête qui les signale. #134 : Boutique. #194 : les Paramètres
+// n'ont plus leur propre bouton, ils s'ouvrent depuis le Profil (bouton « personne » montré actif)
+const HEADER_VIEWS = { profile: 'btn-account', settings: 'btn-account', shop: 'btn-shop' };
+let _settingsFrom = null;   // #194 : onglet du Profil d'où les Paramètres ont été ouverts (null = lien direct)
 
 /**
  * @param {string} viewId
- * @param {object} [opts]  Profil (#115) : `profileTab`, `profileSub`. Collection (#114) : `collectionTab` ('week' | 'events' | 'relics') ouvre cette vue,
+ * @param {object} [opts]  Profil (#115) : `profileTab`, `profileSub`. Amélios (#187) : `upgradesTab: 'relics'`. Collection (#114) : `collectionTab` ('week' | 'events'…) ouvre cette vue,
  *   `eventId` ouvre ce mois ; `keepCollectionTab` (retour d'une vue de l'en-tête) garde l'onglet en cours.
  *   Sans option, Collection s'ouvre toujours sur « Semaine » (décision du propriétaire du 06/12).
  */
 function switchView(viewId, opts = {}) {
   if (!opts || typeof opts !== 'object') opts = {};
+  if (viewId === 'collection' && opts.collectionTab === 'relics') { viewId = 'upgrades'; opts = { upgradesTab: 'relics' }; }   // #187 : ancien emplacement des reliques
+  if (viewId !== 'settings') _settingsFrom = null;
+  else if (!isViewActive('settings')) _settingsFrom = isViewActive('profile') ? _profTab : null;
   if (viewId !== 'collection') _leaveCollectionTab();
-  if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu, entrée d'historique retirée
+  if (viewId !== 'profile') _leaveProfile();   // #115 : Profil rouvert sur l'Aperçu
   if (viewId !== 'season') { _goGiftShop = false; _leaveSeason(); }   // guide des boutiques : intention abandonnée ; #117 : Classement au retour
   if (viewId !== 'dig' && typeof DigInstall !== 'undefined') DigInstall.hide();   // invitation #96 : écran de minage seulement
   // Mon village (#136) : vue plein écran ; on mémorise l'onglet d'origine pour le bouton « Retour »
@@ -495,15 +501,16 @@ function switchView(viewId, opts = {}) {
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.view === viewId);
     });
-  }
+  } else _previousView = _navTab();   // #196 : même retour quel que soit l'accès (bouton, lien, fiche)
   // #134 (18/12) : vue de l'en-tête ouverte (Boutique, Profil, Paramètres) → aucun onglet du bas n'est montré comme
   // sélectionné (l'onglet d'origine reste mémorisé pour le retour, seul son surlignage est retiré)
   document.getElementById('bottom-nav')?.classList.toggle('hdr-view-open', viewId in HEADER_VIEWS);
-  for (const [view, id] of Object.entries(HEADER_VIEWS)) {
+  for (const id of new Set(Object.values(HEADER_VIEWS))) {
     const btn = document.getElementById(id);
     if (!btn) continue;
-    btn.classList.toggle('is-active', view === viewId);
-    if (view === viewId) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+    const on = HEADER_VIEWS[viewId] === id;
+    btn.classList.toggle('is-active', on);
+    if (on) btn.setAttribute('aria-current', viewId === 'settings' ? 'true' : 'page'); else btn.removeAttribute('aria-current');
   }
 
   document.querySelectorAll('.view').forEach(v => {
@@ -520,13 +527,14 @@ function switchView(viewId, opts = {}) {
   }
   if (viewId === 'upgrades') {
     renderUpgrades();   // #155 : uniquement la progression du minage (coffres → Boutique, objectifs → Quotidien)
+    _setUpgradesTab(opts.upgradesTab || (opts.keepCollectionTab ? _upgTab : 'upgrades'));   // #187
     clearNavBadge('upgrades');
+    _relicBadge();   // gardée tant qu'une relique est abordable
   }
   if (viewId === 'collection') {
     // Un seul onglet rendu à la fois (#114) : les deux autres vues sont vidées
     _setCollectionTab(opts.collectionTab || (opts.keepCollectionTab ? _collTab : 'week'), { eventId: opts.eventId || null });
-    // Badge : effacer seulement si aucune relique n'est désormais abordable/améliorable
-    if (!Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) clearNavBadge('collection');
+    clearNavBadge('collection');
   }
   if (viewId === 'daily') {
     renderDaily();
@@ -539,7 +547,7 @@ function switchView(viewId, opts = {}) {
   if (viewId === 'season') {
     // #117 : Classement par défaut ; `seasonTab` ('rewards' | 'history') ouvre cet onglet
     if (opts.seasonTab) { _seasTab = SEASON_TABS.includes(opts.seasonTab) ? opts.seasonTab : 'ranking'; _seasSub = null; }
-    _openSeasonView().then(() => _syncSeasonHist());
+    _openSeasonView();
   }
   if (viewId === 'settings') {
     renderSettings();
@@ -609,9 +617,91 @@ function setNavBadge(name) {
   if (el) el.hidden = false;
 }
 
+/** Une relique peut être débloquée ou améliorée : pastille sur Amélios et point sur son onglet Reliques (#187). */
+function _relicBadge() {
+  const on = Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id));
+  if (on) setNavBadge('upgrades');
+  const dot = document.getElementById('relics-dot');
+  if (dot) dot.hidden = !on;
+  return on;
+}
+
 function clearNavBadge(name) {
   const el = document.getElementById(`badge-${name}`);
   if (el) el.hidden = true;
+}
+
+// ── Bouton Retour du téléphone / du navigateur (#196) ─────────────────────────
+// L'historique vit dans backNav.js ; ici, la liste des niveaux ouverts et la façon de remonter de chacun. Chaque retour
+// réutilise la fonction de fermeture, d'annulation ou de retour déjà présente à l'écran : jamais une validation.
+
+/** Onglet du bas en cours (inchangé tant qu'une vue de l'en-tête est ouverte par-dessus). */
+function _navTab() { return document.querySelector('.nav-btn.active')?.dataset.view || 'dig'; }
+
+/** Vues empilées sous (et avec) la vue donnée, minage exclu : Boutique ouverte depuis Collection → [collection, shop]. */
+function _viewStack(view) {
+  if (view === 'dig') return [];
+  if (view === 'settings' && _settingsFrom) return [..._viewStack('profile'), view];   // #194
+  if (view in HEADER_VIEWS) return [..._viewStack(_navTab()), view];
+  if (view === 'village' && _villageBack !== 'village') return [..._viewStack(_villageBack), view];
+  return [view];
+}
+
+/** Quitte une vue vers celle d'où elle a été ouverte (minage par défaut), onglet de Collection conservé. */
+function _viewBack(view) {
+  const st = _viewStack(view), from = _settingsFrom;
+  switchView(st[st.length - 2] || 'dig', { keepCollectionTab: true, profileTab: view === 'settings' ? from : null });
+  if (view === 'settings' && from) document.getElementById('prof-row-settings')?.focus({ preventScroll: true });
+}
+
+// Fenêtres sans retour : choix obligatoire (langue, consentement) ou partie verrouillée. Retour agit comme sans elles.
+const BACK_IGNORE = ['lang-pick-screen', 'tab-inactive-modal', 'ad-consent'];
+const BACK_CLOSE = {
+  'hud-modal': () => HudSheets.close(),
+  'news-panel': () => DigNews.close(),
+  'help-panel': () => DigHelp.close(),
+  'minelog-panel': () => closeMinelog(),
+  // Un seul bouton : prendre connaissance d'un gain déjà acquis (le perdre serait pire que le récupérer)
+  'offline-modal': () => document.getElementById('btn-collect-offline').click(),
+  'chest-modal': () => document.getElementById('btn-collect-chest').click(),
+  'bonus-modal': () => { const skip = document.getElementById('btn-skip-bonus'); (skip.hidden ? document.getElementById('btn-close-bonus') : skip).click(); },
+};
+
+/** Fenêtre générique : même effet qu'Échap dans CETTE fenêtre (événement non propagé, rien d'autre ne se ferme). */
+function _escapeDialog(el) { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: false, cancelable: true })); }
+
+function _backLayers() {
+  const view = document.querySelector('.view:not(.hidden)')?.id.slice(5) || 'dig';
+  const out = _viewStack(view).map(v => ({ id: `view:${v}`, back: () => _viewBack(v) }));
+  const add = (n, id, back) => { for (let i = 0; i < n; i++) out.push({ id, back }); };
+  // Paramètres ouverts depuis Profil → Compte : l'onglet Compte garde son niveau sous les Paramètres (#194)
+  if (view === 'settings' && _settingsFrom && _settingsFrom !== 'overview') out.splice(-1, 0, { id: 'profile', back: _profileUp });
+  if (view === 'season') add((_seasTab !== 'ranking') + !!_seasSub, 'season', _seasonUp);
+  if (view === 'upgrades' && _upgTab === 'relics') add(1, 'relics', () => _setUpgradesTab('upgrades'));   // #187
+  if (view === 'profile') add((_profTab !== 'overview') + !!_profSub, 'profile', _profileUp);
+  if (view === 'collection' && _collTab === 'events' && _eventsMonth) add(1, 'month', _closeEventMonth);
+  if (view === 'village') add(DigVillage.backDepth(), 'village', DigVillage.goUp);
+  const shown = el => !el.hidden && el.getClientRects().length > 0;
+  // Sous-écrans et confirmations en ligne : leur bouton « ← » ou « Annuler » porte data-nav-back
+  if (view !== 'dig') {
+    for (const b of document.querySelectorAll(`#view-${view} [data-nav-back]`)) if (shown(b)) add(1, 'inline', () => b.click());
+  }
+  // Petits panneaux non bloquants
+  if (view === 'dig' && typeof DigRunes !== 'undefined' && DigRunes.isQuickOpen()) add(1, 'runes', DigRunes.closeQuick);
+  if (view === 'dig' && typeof DigRage !== 'undefined' && DigRage.isPopOpen()) add(1, 'rage', DigRage.closePop);
+  if (view === 'dig' && !document.getElementById('bonus-pop').hidden) add(1, 'bonus', () => _toggleBonusPop(false));
+  const lang = document.getElementById('lang-menu');
+  if (lang && shown(lang)) add(1, 'lang', () => document.getElementById('lang-current').click());
+  const tip = document.getElementById('help-tip');
+  if (tip && shown(tip)) add(1, 'tip', () => DigHelp.closeTip(true));
+  // Fenêtres, la plus haute à l'écran en dernier
+  const z = el => Number(getComputedStyle(el).zIndex) || 0;
+  [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')]
+    .filter(el => shown(el) && !BACK_IGNORE.includes(el.id))
+    .map((el, i) => ({ el, i, z: z(el) }))
+    .sort((a, b) => a.z - b.z || a.i - b.i)
+    .forEach(({ el }) => add(1, el.id, BACK_CLOSE[el.id] || (() => _escapeDialog(el))));
+  return out;
 }
 
 function isViewActive(viewId) {
@@ -683,55 +773,58 @@ function renderBoostBanner() {
 
 // ── Rendu bouton pub ──────────────────────────────────────────────────────────
 
+const BONUS_MULT = 2, BONUS_MIN = 2;   // multiplicateur et durée réellement accordés par la pub (gestionnaire plus bas)
+
 /**
- * Source de vérité unique pour l'état du bouton pub.
- * Gère : visibilité (jamais display:none), disabled, icône, texte, timer.
- *
- * Trois états :
- *   ready    — pub disponible → bouton actif, texte d'invitation
- *   used     — regardée il y a < 30 s → icône ✅, "Bonus déjà utilisé"
- *   cooldown — cooldown actif → icône ⏳, texte + countdown sous le bouton
+ * Source de vérité unique pour l'état du bouton ×2 (pub récompensée, #46, compact #195) : icône ronde + badge.
+ *   ready    — pub disponible → badge « ×2 »
+ *   used     — regardée il y a < 30 s → badge « ✓ »
+ *   cooldown — attente → badge « m:ss »
+ * Le bouton reste touchable dans tous les états : il ouvre l'explication (#bonus-pop), jamais la pub directement.
  */
 function updateAdButtonState() {
-  const btn    = document.getElementById('btn-bonus-boost');
-  const textEl = btn ? btn.querySelector('.bonus-btn-text') : null;
-  const iconEl = btn ? btn.querySelector('.bonus-btn-icon') : null;
-  const timer  = document.getElementById('bonus-timer');
+  const btn = document.getElementById('btn-bonus-boost');
   if (!btn) return;
+  const iconEl = btn.querySelector('.bonus-btn-icon');
+  const badge  = document.getElementById('bonus-timer');
+  const put = (el, k, v) => { if (el && el[k] !== v) el[k] = v; };   // appelé chaque seconde : rien n'est réécrit sans changement
+  btn.style.display = '';   // annule tout display:none hérité ou inline
 
-  // Garantit la présence dans le flux — annule tout display:none hérité ou inline
-  btn.style.display = '';
-
-  const available = Monetization.canWatchAd();
-  const remainMs  = Monetization.getCooldownRemainingMs();
-
-  if (available) {
-    // ── Pub disponible ────────────────────────────────────────────────────────
-    btn.disabled        = false;
+  const remainMs = Monetization.getCooldownRemainingMs();
+  const totalSec = Math.ceil(remainMs / 1000);
+  const min = Math.floor(totalSec / 60), sec = String(totalSec % 60).padStart(2, '0');
+  let wait = '';
+  if (Monetization.canWatchAd()) {
     btn.dataset.bonusState = 'ready';
-    if (iconEl) iconEl.innerHTML = UiIcons.html('doubler', '📺');   // pictogramme de l'atelier (#67-B)
-    if (textEl) textEl.textContent = t('ui.btn_watch_ad');
-    if (timer)  timer.textContent  = '';
-
-  } else if (remainMs > Monetization.AD_COOLDOWN_MS - 30_000) {
-    // ── Vient d'être regardée (< 30 s) ───────────────────────────────────────
-    btn.disabled        = true;
-    btn.dataset.bonusState = 'used';
-    if (iconEl) iconEl.textContent = '✅';
-    if (textEl) textEl.textContent = t('ui.ad_used');
-    if (timer)  timer.textContent  = '';
-
+    put(badge, 'textContent', `×${BONUS_MULT}`);
   } else {
-    // ── Cooldown actif ────────────────────────────────────────────────────────
-    btn.disabled        = true;
-    btn.dataset.bonusState = 'cooldown';
-    const totalSec = Math.ceil(remainMs / 1000);
-    const min      = Math.floor(totalSec / 60);
-    const sec      = totalSec % 60;
-    if (iconEl) iconEl.textContent = '⏳';
-    if (textEl) textEl.textContent = t('ui.ad_soon');
-    if (timer)  timer.textContent  = t('ui.ad_cooldown', { min, sec: String(sec).padStart(2, '0') });
+    wait = t('ui.ad_cooldown', { min, sec });
+    if (remainMs > Monetization.AD_COOLDOWN_MS - 30_000) {
+      btn.dataset.bonusState = 'used';
+      put(badge, 'textContent', '✓');
+    } else {
+      btn.dataset.bonusState = 'cooldown';
+      put(badge, 'textContent', `${min}:${sec}`);
+    }
   }
+  const ico = UiIcons.html('doubler', '📺');   // pictogramme de l'atelier (#67-B)
+  if (iconEl && iconEl.dataset.src !== ico) { iconEl.dataset.src = ico; iconEl.innerHTML = ico; }
+  const label = t('ui.btn_watch_ad') + (wait ? ` — ${wait}` : '');
+  if (btn.getAttribute('aria-label') !== label) { btn.setAttribute('aria-label', label); btn.title = label; }
+  put(document.getElementById('bonus-pop-text'), 'textContent', t('ui.bonus_explain', { mult: BONUS_MULT, min: BONUS_MIN }) + (wait ? ` ${wait}.` : ''));
+  put(document.getElementById('btn-bonus-watch'), 'disabled', !!wait);
+}
+
+/** Explication du bonus ×2 : ouverte par l'icône ; Échap, Retour ou un toucher ailleurs la ferme. */
+function _toggleBonusPop(open) {
+  const pop = document.getElementById('bonus-pop'), btn = document.getElementById('btn-bonus-boost');
+  if (!pop || pop.hidden === !open) return;
+  const inside = pop.contains(document.activeElement);
+  if (open) updateAdButtonState();
+  pop.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) document.getElementById('btn-bonus-watch').focus({ preventScroll: true });
+  else if (inside) btn.focus({ preventScroll: true });
 }
 
 // ── Rendu bloc ────────────────────────────────────────────────────────────────
@@ -782,14 +875,16 @@ function renderBlock() {
   // Pulsation critique
   elBlock.classList.toggle('hp-critical', ratio <= 0.25);
 
-  // Deux lignes compactes cliquables (#133, demande du propriétaire du 09/12) : dégâts du prochain coup et pièces
-  // de CE bloc (valeur réelle, gain par rapport à la base) ; le calcul complet est dans la fiche « Détail du bloc ».
+  // Synthèse compacte (#133, #195) : dégâts réels du prochain coup et pièces réelles de CE bloc ; la base, les bonus
+  // et le calcul complet sont dans la fiche « Détail du bloc » (bouton « Bonus »).
   // Coffre : ses récompenses viennent de sa table de loot (aucun calcul de pièces).
   const rewardHtml = HudSheets.blockLinesHtml();
   // Réécrit seulement si le contenu change : garde le focus clavier sur une ligne et évite le clignotement
-  if (rewardHtml !== _blockLinesLast) { _blockLinesLast = rewardHtml; elBlockReward.innerHTML = rewardHtml; }
-  // Bloc festif (#103) : indication SOUS le bouton « Doubler » (#156) — elle ne décale plus ni les lignes ni le
-  // bouton d'un bloc à l'autre ; un repère 🎄 est aussi dans la ligne des pièces.
+  if (rewardHtml !== _blockLinesLast) {
+    _blockLinesLast = rewardHtml; elBlockReward.innerHTML = rewardHtml;
+    document.getElementById('btn-block-bonus')?.classList.toggle('is-on', rewardHtml.includes(' data-fx='));   // au moins un bonus actif (#195)
+  }
+  // Bloc festif (#103) : indication SOUS la rangée de synthèse (#156) — elle ne décale rien d'un bloc à l'autre.
   const festiveTxt = b.festiveId ? t('festive.block_hint') + (Upgrades.getAutoDigDamage() > 0 ? ` ${t('festive.autodig_hint')}` : '') : '';
   if (elFestiveHint && elFestiveHint.textContent !== festiveTxt) { elFestiveHint.textContent = festiveTxt; elFestiveHint.hidden = !festiveTxt; }
   HudSheets.refresh();   // fiche « Détail du bloc » ouverte : suit le nouveau bloc, les PV et les bonus
@@ -797,11 +892,13 @@ function renderBlock() {
   elBlock.classList.toggle('is-festive', !!b.festiveId);
 }
 var _blockLinesLast = '';   // var : renderBlock peut être appelé avant cette ligne au démarrage
-// Lignes sous le bloc (#133) : ouvrent la fiche « Détail du bloc » sur la section touchée (délégation : le contenu est réécrit)
+// Lignes sous le bloc (#133) : ouvrent la fiche « Détail du bloc » sur l'onglet touché, Pioche ou Pièces (#174 ; délégation : le contenu est réécrit)
 elBlockReward.addEventListener('click', e => {
   const btn = e.target.closest?.('[data-blk]');
-  if (btn) HudSheets.open('block', btn, btn.dataset.blk === 'coins' ? 'coins' : null);
+  if (btn) HudSheets.open('block', btn, btn.dataset.blk);
 });
+// Accès unique « Bonus » (#195) : même fiche, onglet Pioche puis Pièces (#174)
+document.getElementById('btn-block-bonus')?.addEventListener('click', e => HudSheets.open('block', e.currentTarget, 'dmg'));
 
 // ── Rendu upgrades ────────────────────────────────────────────────────────────
 
@@ -889,7 +986,7 @@ function renderUpgrades() {
             Blocks.spawn(GameState.depth);
             renderBlock();
           }
-          if (def.id === 'fragment_shop') renderRelics();
+          if (def.id === 'fragment_shop') { renderRelics(); _relicBadge(); }
           renderUpgrades();
           renderStats();
           const completed = Quests.checkAll();
@@ -1073,9 +1170,7 @@ async function openShopChest(chestId) {
   renderStats();
   renderShopChests();
   if (reward.type === 'boost') renderBoostBanner();
-  if (reward.type === 'relics' && Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) {
-    setNavBadge('collection');
-  }
+  if (reward.type === 'relics') _relicBadge();
 
   Save.save();
   _showShopChestReward(def, reward);
@@ -1279,6 +1374,11 @@ function _showShopChestReward(def, reward) {
   titleEl.textContent  = t('ui.shop_chest_opened', { name: t('shop_chest.' + def.id + '.name') });
   rewardEl.textContent = _shopChestRewardLabel(reward);
   modal.hidden = false;
+  // Historique (#189) : contenu rare seulement ; un objet de collection a déjà sa ligne (handleFindDrop)
+  if (Chests.isRemarkable(reward) && reward.type !== 'collection') {
+    NotifLog.add({ icon: '📦', type: 'success', ev: 'chest_rare', text: t('notif.chest_log', { name: t('shop_chest.' + def.id + '.name'), reward: _shopChestRewardLabel(reward) }) });
+    _onNotifLogged();
+  }
 
   btn.onclick = () => { modal.hidden = true; };
 }
@@ -1335,9 +1435,9 @@ function _onBadgesEarned(list) {
   fresh.forEach(b => _badgeToasted.add(b.id));
   if (fresh.length > 3) {
     // Plusieurs badges d'un coup (paliers repris des données déjà prouvées) : un seul message, pas une rafale
-    showAchievement('🏅', t('badges.toast_many', { n: fresh.length }), 'success', { cat: 'mine' });
+    showAchievement('🏅', t('badges.toast_many', { n: fresh.length }), 'success', { cat: 'mine', ev: 'badge' });
   } else {
-    fresh.forEach((b, i) => setTimeout(() => showAchievement('🏅', t('badges.toast', { name: _badgeText(b.names) || b.id }), 'success', { cat: 'mine', key: `badge:${b.id}` }), i * 600));
+    fresh.forEach((b, i) => setTimeout(() => showAchievement('🏅', t('badges.toast', { name: _badgeText(b.names) || b.id }), 'success', { cat: 'mine', ev: 'badge', key: `badge:${b.id}` }), i * 600));
   }
   const ids = list.map(b => b && b.id).filter(id => typeof id === 'string');
   if (ids.length) _apiFetch('POST', '/api/me/badges/seen', { ids }).catch(() => {});   // échec : renvoyé à la prochaine sauvegarde
@@ -1352,7 +1452,7 @@ function _onEventFinds(list) {
   // #56 (10/11) : chaque acquisition confirmée par le serveur ouvre la fenêtre de découverte ; repli toast sans identifiant
   list.forEach((f, i) => {
     if (Number.isSafeInteger(f && f.discoveryId)) return;
-    setTimeout(() => showAchievement(f.icon || '🎁', t('events.toast', { name: _badgeText(f.names) }), 'success', { cat: 'mine' }), i * 600);
+    setTimeout(() => showAchievement(f.icon || '🎁', t('events.toast', { name: _badgeText(f.names) }), 'success', { cat: 'mine', ev: 'souvenir' }), i * 600);
   });
   _queueDiscoveries(list.filter(f => Number.isSafeInteger(f && f.discoveryId)));
   _loadSouvenirBonuses();   // nouveau type possédé → son bonus s'applique aussitôt (#81)
@@ -1401,7 +1501,7 @@ function _queueDiscoveries(list) {
     if (!d.preview) {
       _discSeen.add(id);
       // Journal (#106) : noté une seule fois par découverte, même si le serveur la représente (F5)
-      _logMineEvent(String(d.icon || '🎁').slice(0, 8), t('events.toast', { name: _badgeText(d.names) || d.itemId || '' }), 'success', `disc:${id}`);
+      _logMineEvent(String(d.icon || '🎁').slice(0, 8), t('events.toast', { name: _badgeText(d.names) || d.itemId || '' }), 'success', 'souvenir', `disc:${id}`);
     }
     _discQueue.push(d);
   }
@@ -1717,9 +1817,9 @@ function _discoveryPreviewFromAdmin() {
 let _eventsReq = 0;
 let _eventsData = null;        // dernière réponse GET /api/events (vue Événements, #114)
 let _eventsMonth = null;       // mois passé ouvert (id d'événement) ou null : liste des tuiles
-let _eventsMonthHist = false;  // une entrée d'historique a été poussée pour le mois ouvert (retour Android)
 let _eventsMonthScroll = 0;    // défilement de la vue avant l'ouverture d'un mois (restauré au retour)
 let _eventsBonusOpen = false;  // « Voir tous mes bonus » déplié
+let _sbFilter = { block: '', day: 0 };   // #176 : filtres du détail — '' | 'c:<catégorie>' | 'b:<bloc>' ; jour 0 (tous) | 1–7 (lundi = 1)
 let _eventsAt = 0;             // heure de la dernière lecture réussie
 let _eventsUid = null;         // compte de cette lecture
 const EVENTS_CACHE_MS = 30_000;
@@ -1903,20 +2003,38 @@ function _bindEventsPanel(el) {
       if (it) showEventItemSheet(entry.ev, it, entry.active, row);
       return;
     }
-    const more = e.target.closest?.('[data-sb-toggle]');
-    if (more) {
-      _eventsBonusOpen = !_eventsBonusOpen;
+    const redraw = focus => {
       const box = document.getElementById('souvenir-bonus');
       if (box) box.outerHTML = _souvenirBonusSummary(d, I18n.getCurrent());
-      document.querySelector('#souvenir-bonus [data-sb-toggle]')?.focus();
+      document.querySelector(`#souvenir-bonus ${focus}`)?.focus({ preventScroll: true });
+    };
+    const day = e.target.closest?.('[data-sb-day]');   // #176 : retoucher le jour choisi = tous les jours
+    if (day) {
+      const n = Number(day.dataset.sbDay);
+      _sbFilter.day = n === _sbFilter.day ? 0 : n;
+      redraw(`[data-sb-day="${n}"]`);
+      return;
     }
+    if (e.target.closest?.('[data-sb-reset]')) { _sbFilter = { block: '', day: 0 }; redraw('[data-sb-block]'); return; }
+    if (e.target.closest?.('[data-sb-toggle]')) {
+      _eventsBonusOpen = !_eventsBonusOpen;
+      redraw('[data-sb-toggle]');
+    }
+  };
+  el.onchange = e => {
+    const sel = e.target.closest?.('[data-sb-block]');
+    if (!sel) return;
+    _sbFilter.block = sel.value;
+    const box = document.getElementById('souvenir-bonus');
+    if (box) box.outerHTML = _souvenirBonusSummary(d, I18n.getCurrent());
+    document.querySelector('#souvenir-bonus [data-sb-block]')?.focus({ preventScroll: true });
   };
 }
 
 function _viewScroller() { return document.getElementById('view-collection'); }
 
 /** Ouvre la grille d'un mois passé à la place des tuiles (une seule grille passée dans le DOM). */
-function _openEventMonth(id, { push = true } = {}) {
+function _openEventMonth(id) {
   if (!_eventsData || !(_eventsData.souvenirs || []).some(ev => ev.id === id)) return;
   const sc = _viewScroller();
   _eventsMonthScroll = sc ? sc.scrollTop : 0;
@@ -1924,22 +2042,13 @@ function _openEventMonth(id, { push = true } = {}) {
   const box = document.getElementById('month-archives');
   if (!box) return;
   box.innerHTML = _monthArchivesHtml(_eventsData, I18n.getCurrent());
-  if (push && !_eventsMonthHist) {
-    try { history.pushState({ digMonth: id }, ''); _eventsMonthHist = true; } catch (_) { _eventsMonthHist = false; }
-  }
   const title = document.getElementById('month-detail-title');
   if (title) { title.scrollIntoView?.({ block: 'start' }); title.focus({ preventScroll: true }); }
 }
 
 /** Retour à la liste des mois : tuile du mois refocalisée, défilement d'avant restauré. */
-function _closeEventMonth({ fromPop = false } = {}) {
+function _closeEventMonth() {
   if (!_eventsMonth) return;
-  if (_eventsMonthHist && !fromPop) {   // l'entrée d'historique est consommée : popstate referme le mois
-    _eventsMonthHist = false;
-    _eventsMonthSkipPop = true;
-    try { history.back(); } catch (_) { /* rien */ }
-  }
-  if (fromPop) _eventsMonthHist = false;
   const id = _eventsMonth;
   _eventsMonth = null;
   const box = document.getElementById('month-archives');
@@ -1949,13 +2058,6 @@ function _closeEventMonth({ fromPop = false } = {}) {
   if (sc) sc.scrollTop = _eventsMonthScroll;
   box.querySelector(`.month-tile[data-month="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
 }
-let _eventsMonthSkipPop = false;
-window.addEventListener?.('popstate', () => {
-  if (_eventsMonthSkipPop) { _eventsMonthSkipPop = false; return; }
-  // Retour depuis une fiche du HUD (#108) ouverte par-dessus : on revient SUR l'entrée du mois, il reste ouvert
-  if (history.state && history.state.digMonth === _eventsMonth) return;
-  if (_eventsMonth && _eventsMonthHist) _closeEventMonth({ fromPop: true });
-});
 
 /** Fiche de l'événement en cours (« Jusqu'au 31/12 ») : phrase d'accroche, date exacte, objets gardés à vie. */
 function _showEventSheet(ev, opener) {
@@ -1978,6 +2080,7 @@ function _showEventSheet(ev, opener) {
  *  - « +N bonus sous conditions » (autres jours) sans prétendre qu'ils jouent maintenant ;
  *  - « Voir tous mes bonus » → une seule vue : totaux par effet (dont part « certains jours »), puis les listes
  *    « Actifs aujourd'hui » et « Sous conditions » repliées ; chaque ligne ouvre la fiche du souvenir.
+ *  - #176 : dans ce détail, filtres par bloc / catégorie et par jour de la semaine (_sbFilteredHtml).
  * Les bonus ne changent pas : ce n'est qu'un affichage (le jeu et le serveur calculent ailleurs).
  */
 function _souvenirBonusSummary(d, lang) {
@@ -2047,15 +2150,133 @@ function _souvenirBonusSummary(d, lang) {
     const totals = families(entries).map(f => `<li>${escapeHtml(chipText(f))}`
       + `${f.sched ? ` <span class="souvenir-bonus-sched">${escapeHtml(t('events.bonus_part_sched', { v: fmt(f.sched / 100) }))}</span>` : ''}</li>`).join('');
     const saved = Number(GameState.pickaxe?.saved) || 0;
-    html += `<div class="sb-detail" id="sb-detail">`
-      + `<p class="sb-sub">${escapeHtml(t('events.bonus_totals', { n: new Set(entries.map(e => `${e.ev.id}/${e.it.id}`)).size }))}</p><ul class="souvenir-bonus-families">${totals}</ul>`
+    const filtered = _sbFilteredHtml(entries, { lang, now, fmt, icon, order, targetName });
+    html += `<div class="sb-detail" id="sb-detail">${_sbFilterBar(lang, now)}`
+      + (filtered || `<p class="sb-sub">${escapeHtml(t('events.bonus_totals', { n: new Set(entries.map(e => `${e.ev.id}/${e.it.id}`)).size }))}</p><ul class="souvenir-bonus-families">${totals}</ul>`
       // Plus de « réserve » de pièces (#113) : la part des souvenirs est créditée au centime dans le solde
       + (saved > 0 ? `<p class="badges-note">${escapeHtml(t('events.bonus_saved', { n: saved }))}</p>` : '')
       + `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_today'))} · ${active.length}</summary><ul>${active.map(row).join('')}</ul></details>`
-      + (cond.length ? `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_cond'))} · ${cond.length}</summary><ul>${cond.map(row).join('')}</ul></details>` : '')
+      + (cond.length ? `<details class="souvenir-bonus-list"><summary>${escapeHtml(t('events.bonus_cond'))} · ${cond.length}</summary><ul>${cond.map(row).join('')}</ul></details>` : ''))
       + '</div>';
   }
   return `${html}</section>`;
+}
+
+// ── #176 : filtres « bloc » et « jour » du détail des bonus de souvenirs ────
+// Consultation seulement : mêmes règles que le moteur (MicroBonus.appliesTo + isActiveAt), jamais l'horloge du jeu.
+
+/** Catégories et blocs proposés : catalogue publié, types actifs seulement. */
+function _sbCatalog() {
+  const types = typeof Blocks !== 'undefined' ? Blocks.TYPES.filter(b => b.active !== false) : [];
+  return MicroBonus.CATEGORIES.map(id => ({ id, types: types.filter(b => b.category === id) }));
+}
+
+const _sbCatName = id => (I18n.has(`hud.cats.${id}`, 'fr') ? t(`hud.cats.${id}`) : id);
+
+/**
+ * Bloc choisi → { label, block } au format du moteur ; null = tous les blocs. Une catégorie entière n'a pas
+ * d'identifiant de bloc : un bonus limité à un bloc précis ne s'y applique donc pas.
+ */
+function _sbBlock(value = _sbFilter.block) {
+  const [kind, id] = [value.slice(0, 2), value.slice(2)];
+  if (kind === 'c:' && MicroBonus.CATEGORIES.includes(id)) return { label: _sbCatName(id), block: { id: '', category: id }, category: id };
+  const type = kind === 'b:' && typeof Blocks !== 'undefined' ? Blocks.byId(id) : null;
+  return type ? { label: Blocks.displayName(type), block: { id, category: type.category } } : null;
+}
+
+/** Prochaine date (aujourd'hui compris, heure de Bruxelles) tombant ce jour de la semaine (1 = lundi) : midi UTC. */
+function _sbDayMs(day, now) {
+  const today = MicroBonus.brusselsDay(now);
+  return Date.parse(`${today.ymd}T12:00:00Z`) + ((day - today.weekday + 7) % 7) * 86_400_000;
+}
+
+/** Bonus possédés applicables au choix, rangés en permanents / liés au calendrier (/ limités à un bloc de la catégorie). */
+function _sbSelect(entries, { sel = null, day = 0, now = Date.now() } = {}) {
+  const at = day ? _sbDayMs(day, now) : now;
+  const out = { always: [], sched: [], exact: [], at };
+  for (const e of entries) {
+    const permanent = !Object.keys(e.b.schedule || {}).length;
+    // Un jour : actif à cette date. Tous les jours : tout sauf un calendrier définitivement terminé.
+    if (day ? !MicroBonus.isActiveAt(e.b, at) : MicroBonus.stateAt(e.b, now).code === 'ended') continue;
+    if (sel && !MicroBonus.appliesTo(e.b, sel.block)) {
+      const only = sel.category && e.b.target?.type === 'block' && typeof Blocks !== 'undefined' ? Blocks.byId(e.b.target.id) : null;
+      if (only && only.category === sel.category) out.exact.push(e);
+      continue;
+    }
+    out[permanent ? 'always' : 'sched'].push(e);
+  }
+  return out;
+}
+
+function _sbFilterBar(lang, now) {
+  const opt = (v, label) => `<option value="${escapeHtml(v)}"${v === _sbFilter.block ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+  const options = opt('', t('events.flt_all_blocks')) + _sbCatalog().map(c => {
+    const name = _sbCatName(c.id);
+    return `<optgroup label="${escapeHtml(name)}">${opt(`c:${c.id}`, t('events.flt_cat', { cat: name }))}${c.types.map(b => opt(`b:${Blocks.idOf(b)}`, Blocks.displayName(b))).join('')}</optgroup>`;
+  }).join('');
+  const today = MicroBonus.brusselsDay(now).weekday;
+  const days = [1, 2, 3, 4, 5, 6, 7].map(n => {
+    const d = new Date(Date.UTC(2024, 0, n));   // 1er janvier 2024 = lundi
+    const name = style => d.toLocaleDateString(lang, { weekday: style, timeZone: 'UTC' });
+    const long = name('long') + (n === today ? ` (${t('events.flt_today')})` : '');
+    return `<button type="button" class="sb-day${n === today ? ' today' : ''}" data-sb-day="${n}" aria-pressed="${_sbFilter.day === n}" aria-label="${escapeHtml(long)}" title="${escapeHtml(long)}">${escapeHtml(name('short').replace('.', ''))}</button>`;
+  }).join('');
+  return `<div class="sb-filters"><div class="sb-filter-top"><select class="sb-select" data-sb-block="1" aria-label="${escapeHtml(t('events.flt_block'))}">${options}</select>`
+    + `${_sbFilter.block || _sbFilter.day ? `<button type="button" class="sb-reset" data-sb-reset="1">✕ ${escapeHtml(t('events.flt_reset'))}</button>` : ''}</div>`
+    + `<div class="sb-days" role="group" aria-label="${escapeHtml(t('events.flt_day'))}">${days}</div></div>`;
+}
+
+/** Totaux et souvenirs du choix en cours ; '' sans filtre (le détail complet #114 s'affiche alors). */
+function _sbFilteredHtml(entries, { lang, now, fmt, icon, order, targetName }) {
+  const sel = _sbBlock();
+  const day = _sbFilter.day;
+  if (!sel && !day) return '';
+  const r = _sbSelect(entries, { sel, day, now });
+  const dayName = day ? new Date(r.at).toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' }) : '';
+  const when = day ? new Date(r.at).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : t('events.flt_all_days');
+  const isToday = day === MicroBonus.brusselsDay(now).weekday;
+  let html = `<p class="sb-sub sb-choice" role="status">${escapeHtml(sel ? sel.label : t('events.flt_all_blocks'))} · ${escapeHtml(when)}${isToday ? ` (${escapeHtml(t('events.flt_today'))})` : ''}</p>`;
+  if (day && !isToday) html += `<p class="sb-note">${escapeHtml(t('events.flt_preview'))}</p>`;
+  if (!r.always.length && !r.sched.length && !r.exact.length) return `${html}<p class="badges-note">${escapeHtml(t('events.flt_empty'))}</p>`;
+  // Une ligne par effet ; sans bloc choisi, les bonus ciblés gardent leur propre ligne (ils ne valent pas partout)
+  const rows = new Map();
+  for (const part of ['always', 'sched']) {
+    for (const { b } of r[part]) {
+      const tg = sel || !b.target ? { type: 'all' } : b.target;
+      const key = `${b.kind}|${tg.type}|${tg.id || ''}`;
+      const f = rows.get(key) || { kind: b.kind, target: tg, always: 0, sched: 0 };
+      f[part] += Math.round(Number(b.value) * 100);
+      rows.set(key, f);
+    }
+  }
+  const val = (f, c) => (c ? escapeHtml(t(`events.chip_short_${f.kind}`, { v: fmt(c / 100) })) : '–');
+  const list = [...rows.values()].sort((a, b) => order[a.kind] - order[b.kind] || (a.target.type === 'all' ? -1 : b.target.type === 'all' ? 1 : 0));
+  if (list.length) {
+    html += `<table class="sb-table"><thead><tr><th scope="col">${escapeHtml(t('events.flt_effect'))}</th><th scope="col">${escapeHtml(t('events.flt_always'))}</th>`
+      + `<th scope="col">${escapeHtml(day ? dayName : t('events.flt_some_days'))}</th>${day ? `<th scope="col">${escapeHtml(t('events.flt_total'))}</th>` : ''}</tr></thead><tbody>`
+      + list.map(f => {
+        const where = targetName(f.target);
+        return `<tr><th scope="row">${icon[f.kind]} ${escapeHtml(t(`events.flt_fx_${f.kind}`))}${where ? ` · ${escapeHtml(where)}` : ''}</th><td>${val(f, f.always)}</td><td>${val(f, f.sched)}</td>`
+          + `${day ? `<td class="sb-total">${val(f, f.always + f.sched)}</td>` : ''}</tr>`;
+      }).join('') + '</tbody></table>';
+  }
+  // Un souvenir = une ligne, même s'il porte deux effets ; mois de l'événement et conditions (texte du moteur)
+  const month = ev => new Date(ev.startsAt ? Date.parse(ev.startsAt) : Date.parse(ev.endsAt) - 1).toLocaleDateString(lang, { month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' });
+  const group = (title, part, open) => {
+    if (!part.length) return '';
+    const items = new Map();
+    for (const e of part) {
+      const k = `${e.ev.id}/${e.it.id}`;
+      if (!items.has(k)) items.set(k, { ...e, fx: [] });
+      items.get(k).fx.push(MicroBonus.describe(e.b, lang));
+    }
+    return `<details class="souvenir-bonus-list"${open ? ' open' : ''}><summary>${escapeHtml(title)} · ${items.size}</summary><ul>${[...items.values()].map(e =>
+      `<li><button type="button" class="sb-row" data-sb-ev="${escapeHtml(e.ev.id)}" data-sb-item="${escapeHtml(e.it.id)}">`
+      + `<span class="sb-row-name">${escapeHtml(e.ev.icon || '')} ${escapeHtml(_badgeText(e.it.names))} <span class="sb-row-month">${escapeHtml(month(e.ev))}</span></span>`
+      + `<span class="sb-row-fx">${escapeHtml(e.fx.join(' + '))}</span></button></li>`).join('')}</ul></details>`;
+  };
+  return html + group(day ? t('events.flt_list_day', { day: dayName }) : t('events.flt_some_days'), r.sched, !!day)
+    + group(t('events.flt_always'), r.always, false) + group(t('events.flt_list_exact'), r.exact, false);
 }
 
 /** « Possédé ×1 » / « Possédé ×3 · doubles disponibles ×2 » (souvenirs du mois uniquement). */
@@ -2549,11 +2770,20 @@ function showBadgeSheet(b, opener, pins = null) {
 
 // ── Onglets de Collection (#114) ─────────────────────────────────────────────
 
-const COLLECTION_TABS_ALL = ['week', 'events', 'relics', 'inventory', 'trades'];
-let _invAccess = { inventory: false, monuments: false };   // inventaire / monuments ouverts à ce compte (#132, décision serveur)
+const COLLECTION_TABS_ALL = ['week', 'events', 'creatures', 'inventory', 'trades'];
+let _invAccess = { inventory: false, monuments: false, creatures: false };   // inventaire / monuments ouverts à ce compte (#132, décision serveur)
 let _tradesAccess = { allowed: false, public: false, unread: 0 };   // échanges de souvenirs ouverts à ce compte (#93, décision serveur)
-/** Onglets affichés : « 🎒 Inventaire » (#132) et « 🔄 Échanges » (#93) seulement si le serveur les ouvre à ce compte. */
-const _collTabs = () => COLLECTION_TABS_ALL.filter(k => (k !== 'inventory' || _invAccess.inventory) && (k !== 'trades' || _tradesAccess.allowed));
+/** Onglets affichés : « 🦎 Diglings » (#192), « 🎒 Inventaire » (#132) et « 🔄 Échanges » (#93) seulement si le serveur les ouvre à ce compte. */
+const _collTabs = () => COLLECTION_TABS_ALL.filter(k => (k !== 'creatures' || _invAccess.creatures) && (k !== 'inventory' || _invAccess.inventory) && (k !== 'trades' || _tradesAccess.allowed));
+
+/** Touches de largeur égale, sur une ligne, selon le nombre d'onglets ouverts à ce compte. */
+function _layoutCollTabs() {
+  const n = _collTabs().length;
+  const list = document.getElementById('collection-tabs');
+  list?.classList.toggle('has-2', n === 2);
+  list?.classList.toggle('has-inv', n === 4);
+  list?.classList.toggle('has-5', n === 5);
+}
 
 /** Connexion, déconnexion : l'onglet Inventaire suit la décision du serveur (invité : jamais). */
 /**
@@ -2588,28 +2818,38 @@ async function _loadInventoryAccess() {
   if (_account && typeof DigMonuments !== 'undefined') a = await DigMonuments.access(_apiFetch);
   _invAccess = a;
   if (btn) btn.hidden = !a.inventory;
-  document.getElementById('collection-tabs')?.classList.toggle('has-inv', !!a.inventory);
-  if (!a.inventory && _collTab === 'inventory') _setCollectionTab('week');
+  // #192 : onglet Diglings, avec le nom collectif du panel (#163)
+  if (a.naming && typeof DigNaming !== 'undefined') DigNaming.set(a.naming);
+  const cre = document.getElementById('coll-tab-creatures');
+  if (cre) { cre.hidden = !a.creatures; const s = cre.querySelector('[data-i18n]'); if (s) s.textContent = t('collection.tab_creatures'); }
+  _layoutCollTabs();
+  if ((!a.inventory && _collTab === 'inventory') || (!a.creatures && _collTab === 'creatures')) _setCollectionTab('week');
   // #134 : boutique communautaire chargée tôt (raccourcis « 🛒 Acheter » du village et des monuments)
   if (_account && a.inventory && typeof DigMatShop !== 'undefined') DigMatShop.access(_apiFetch).catch(() => {});
   // #144 : runes — effet actif chargé tôt pour le compteur sous le bloc
   if (_account && a.inventory && typeof DigRunes !== 'undefined') {
-    DigRunes.setDeps({ api: _apiFetch, buyer: _buyRune, activator: _activateRune, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
+    DigRunes.setDeps({ api: _apiFetch, buyer: _buyRune, activator: _activateRune, notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine', ev: 'rune' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
     DigRunes.load().then(_renderRuneHud).catch(() => {});
   }
   // #146 : bombes — stock chargé tôt pour le bouton sous le bloc ; reprise d'une explosion déjà payée
   if (typeof DigBombs !== 'undefined') {
     DigBombs.setDeps({ api: _apiFetch, user: _useBomb, buyer: _buyBomb, coins: () => GameState.coinsCents, onChange: _renderBombHud, openShop: _openBombShop,
-      notify: (icon, msg, type) => showAchievement(icon, msg, type || 'warning', { cat: 'mine' }) });
+      notify: (icon, msg, type) => showAchievement(icon, msg, type || 'warning', { cat: 'mine', ev: 'bomb' }) });
     if (_account) DigBombs.load().then(() => { _renderBombHud(); _bombResume(); }).catch(() => {});
     else DigBombs.reset();
+  }
+  // #182 : clés de coffre — stock chargé tôt pour le bouton à côté du bloc ; reprise d'une ouverture déjà payée
+  if (typeof DigKeys !== 'undefined') {
+    DigKeys.setDeps({ api: _apiFetch, onChange: _renderBombHud });
+    if (_account) DigKeys.load().then(_keyResume).catch(() => {});
+    else DigKeys.reset();
   }
   // #166 : mode Rage — jauge sous le bloc, potions, maintien de 3 s pendant la Rage
   if (typeof DigRage !== 'undefined') {
     DigRage.setDeps({ api: _apiFetch, controllerId: () => _tabId, block: () => Blocks.current, onBreak: _rageDestroy,
       canPlay: () => !Save.disabled && !blockAnimating && !discoveryOpen(),
       prepare: async () => { Save.save(); await _syncToCloud(); },
-      notify: (icon, msg, type) => showAchievement(icon, msg, type || 'warning', { cat: 'mine' }) });
+      notify: (icon, msg, type, ev) => showAchievement(icon, msg, type || 'warning', { cat: 'mine', ev: ev || 'rage' }) });
     DigRage.wireBlock();
     if (_account) DigRage.load().catch(() => {});
     else DigRage.reset();
@@ -2628,10 +2868,7 @@ async function _loadTradesAccess() {
   if (_account && typeof DigTrades !== 'undefined') a = await DigTrades.access(_apiFetch);
   _tradesAccess = a;
   if (btn) btn.hidden = !a.allowed;
-  const n = _collTabs().length;
-  const list = document.getElementById('collection-tabs');
-  list?.classList.toggle('has-inv', n === 4);
-  list?.classList.toggle('has-5', n === 5);
+  _layoutCollTabs();
   if (!a.allowed && _collTab === 'trades') _setCollectionTab('week');
   if (a.allowed && a.unread > 0) {
     if (_collTab === 'trades' && isViewActive('collection') && DigTrades.isOpen()) { DigTrades.load(); return; }
@@ -2648,11 +2885,12 @@ if (typeof DigTrades !== 'undefined') DigTrades.setOnChange(() => { _loadSouveni
 if (typeof setInterval === 'function') setInterval(() => { if (!document.hidden && _account) _loadTradesAccess(); }, 120_000);
 
 /**
- * Affiche UNE vue de Collection (Semaine | Événements | Reliques) : onglet sélectionné (aria-selected, focus
- * itinérant), panneau visible, et les deux autres vidés — aucune grande grille cachée ne reste dans le DOM.
- * Pas de rechargement ni de sauvegarde : le minage continue. `eventId` : ouvre ce mois (souvenir passé).
+ * Affiche UNE vue de Collection (Semaine | Événements | Diglings…) : onglet sélectionné (aria-selected, focus
+ * itinérant), panneau visible, et les autres vidés — aucune grande grille cachée ne reste dans le DOM.
+ * Pas de rechargement ni de sauvegarde : le minage continue. `eventId` : ouvre ce mois (souvenir passé) ; `creature` : fiche de ce Digling (#192).
  */
-function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
+function _setCollectionTab(tab, { eventId = null, focus = false, creature = null } = {}) {
+  if (tab === 'inventory' && _invTabNext === 'cre') { tab = 'creatures'; _invTabNext = null; }   // #192 : ancien chemin Inventaire → Diglings
   if (!_collTabs().includes(tab)) tab = 'week';
   if (tab !== _collTab) _leaveCollectionTab();
   _collTab = tab;
@@ -2673,10 +2911,15 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
   // Vider les vues masquées
   if (tab !== 'week') { for (const id of ['collection-grid', 'collection-archives']) { const el = document.getElementById(id); if (el) el.innerHTML = ''; } }
   if (tab !== 'events') { const el = document.getElementById('events-panel'); if (el) { el.innerHTML = ''; el.onclick = null; } }
-  if (tab !== 'relics') { const el = document.getElementById('relics-grid'); if (el) el.innerHTML = ''; }
+  if (tab !== 'creatures' && typeof DigCreatures !== 'undefined') DigCreatures.unmountTab();
   if (tab !== 'inventory' && typeof DigMonuments !== 'undefined') { const el = document.getElementById('inventory-panel'); if (el && el.childNodes.length) { DigMonuments.detach(); el.innerHTML = ''; } }
   if (tab !== 'trades' && typeof DigTrades !== 'undefined') { const el = document.getElementById('trades-panel'); if (el && el.childNodes.length) { DigTrades.detach(); el.innerHTML = ''; } }
-  if (tab === 'inventory') { const el = document.getElementById('inventory-panel'); const sub = _invTabNext || 'inv'; _invTabNext = null; if (el && typeof DigMonuments !== 'undefined') DigMonuments.render(el, _apiFetch, { tab: sub }); }
+  if (tab === 'creatures') {   // #192 : mêmes cartes, expéditions et bestiaire qu'avant, sans passer par l'inventaire
+    const el = document.getElementById('creatures-panel');
+    if (el && typeof DigCreatures !== 'undefined') DigCreatures.mountTab(el, { uuid: creature, apiFn: _apiFetch,
+      onShown: () => { if (typeof DigDiscover !== 'undefined' && el.getClientRects().length) DigDiscover.visit('coll:creatures'); } });   // #164
+  }
+  else if (tab === 'inventory') { const el = document.getElementById('inventory-panel'); const sub = _invTabNext || 'inv'; _invTabNext = null; if (el && typeof DigMonuments !== 'undefined') DigMonuments.render(el, _apiFetch, { tab: sub }); }
   else if (tab === 'trades') {
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('coll:trades');   // #164 : destination consultée
     // #93 : échanges de souvenirs ; ouvrir l'onglet lit les notifications (pastille retirée)
@@ -2696,25 +2939,57 @@ function _setCollectionTab(tab, { eventId = null, focus = false } = {}) {
   else if (tab === 'events') {
     if (eventId) _eventsMonth = eventId;
     renderEvents();
-  } else renderRelics();
+  }
 }
 
-/** On quitte la vue Événements (autre onglet ou autre écran) : mois refermé, entrée d'historique retirée. */
+/** #192 : fiche d'un Digling dans Collection → 🦎 Diglings (repli de « Voir … » quand il n'y a pas de maison). */
+function _openCreatureSheet(uuid) {
+  switchView('collection');
+  _setCollectionTab('creatures', { focus: true, creature: uuid });
+}
+
+/** Amélios (#187) : Améliorations | Reliques. Un seul onglet affiché ; la grille des reliques est vidée quand elle est masquée. */
+const UPGRADES_TABS = ['upgrades', 'relics'];
+function _setUpgradesTab(tab, { focus = false } = {}) {
+  _upgTab = UPGRADES_TABS.includes(tab) ? tab : 'upgrades';
+  for (const k of UPGRADES_TABS) {
+    const btn = document.getElementById(`upg-tab-${k}`), panel = document.getElementById(`upg-panel-${k}`), on = k === _upgTab;
+    if (btn) {
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+      btn.classList.toggle('is-active', on);
+      if (on && focus) btn.focus();
+    }
+    if (panel) panel.hidden = !on;
+    const help = document.getElementById(`upg-help-${k}`);
+    if (help) help.hidden = !on;
+  }
+  const view = document.getElementById('view-upgrades');
+  if (view) view.scrollTop = 0;
+  renderRelics();
+}
+
+/** On quitte la vue Événements (autre onglet ou autre écran) : mois refermé. */
 function _leaveCollectionTab() {
   if (_collTab !== 'events') return;
   _eventsReq++;   // réponse en vol ignorée
   _eventsBonusOpen = false;
-  if (_eventsMonth) {
-    _eventsMonth = null;
-    if (_eventsMonthHist) {
-      _eventsMonthHist = false;
-      _eventsMonthSkipPop = true;
-      try { history.back(); } catch (_) { _eventsMonthSkipPop = false; }
-    }
-  }
+  _sbFilter = { block: '', day: 0 };
+  _eventsMonth = null;
 }
 
 function _initCollectionTabs() {
+  const upg = document.getElementById('upgrades-tabs');
+  upg?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-upg-tab]');
+    if (btn && btn.dataset.upgTab !== _upgTab) _setUpgradesTab(btn.dataset.upgTab);
+  });
+  upg?.addEventListener('keydown', e => {
+    const next = { ArrowRight: 1, ArrowLeft: 1, Home: 'upgrades', End: 'relics' }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    _setUpgradesTab(next === 1 ? (_upgTab === 'relics' ? 'upgrades' : 'relics') : next, { focus: true });
+  });
   const list = document.getElementById('collection-tabs');
   if (!list) return;
   list.addEventListener('click', e => {
@@ -3085,7 +3360,7 @@ async function _collectTrophyFragments() {
     if (data.revision) _setCloudMeta(data.revision);
     for (const tr of Object.values(GameState.weeklyTrophies || {})) if (tr && tr.fragments > 0) tr.fragmentsDelivered = true;
     renderStats();
-    if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+    _relicBadge();
     Save.save();
   } catch (_) { /* nouvel essai au prochain chargement */ }
   finally { _trophyCollecting = false; }
@@ -3139,9 +3414,9 @@ async function _claimFestive(id, attempt = 0) {
       if (DigFestive.pending && DigFestive.pending.id === id) DigFestive.pending = null;
       if (DigFestive.counts) DigFestive.counts.found += 1;
       const type = Blocks.byId(data.typeId);
-      showAchievement('🎁', t('festive.claimed_toast', { n: data.delivered, name: type ? Blocks.displayName(type) : '' }), 'success', { cat: 'mine', key: `festive:${id}` });
+      showAchievement('🎁', t('festive.claimed_toast', { n: data.delivered, name: type ? Blocks.displayName(type) : '' }), 'success', { cat: 'mine', ev: 'festive', key: `festive:${id}` });
       renderStats();
-      if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+      _relicBadge();
       Save.save();
       return;
     }
@@ -3153,7 +3428,7 @@ async function _claimFestive(id, attempt = 0) {
       return;
     }
     // Vérification anti-bot, arrêt d'urgence, bloc pas encore validé : le bloc festif reviendra plus tard
-    showAchievement('🎄', t('festive.claim_later'), 'warning', { cat: 'mine' });
+    showAchievement('🎄', t('festive.claim_later'), 'warning', { cat: 'mine', ev: 'festive_block' });
   } catch (_) { /* hors ligne : le bloc festif en attente reviendra */ }
   finally { if (!retry && _festiveClaiming === id) _festiveClaiming = null; }
 }
@@ -3172,7 +3447,7 @@ async function _collectPvpFragments() {
       GameState.relicFragments = data.newRelicFragments;
       if (data.revision) _setCloudMeta(data.revision);
       renderStats();
-      if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+      _relicBadge();
       Save.save();
       return data.delivered;
     }
@@ -3227,8 +3502,9 @@ if (typeof DigVillage !== 'undefined') {
   DigVillage.init({
     api: _apiFetch, pay: _villagePay,
     wallet: () => ({ coins: GameState.coins, gems: GameState.gems, fragments: GameState.relicFragments }),
-    toast: (icon, text, type) => showAchievement(icon, text, type),
-    back: () => switchView(_villageBack || 'dig'),
+    toast: (icon, text, type, ev) => showAchievement(icon, text, type, ev ? { ev } : undefined),
+    back: () => _viewBack('village'),
+    mine: () => switchView('dig'),   // #193 : bulle pioche de la carte
   });
 }
 
@@ -3239,7 +3515,7 @@ function _celebrateWeeklyTrophy(tr) {
   const lang = I18n.getCurrent();
   const name = _badgeText(tr.names) || t('collection.reward_title');
   const series = (Collection.SERIES || []).find(s => s.id === tr.seriesId);
-  showAchievement('🏆', t('collection.trophy_toast', { name }), 'success', { cat: 'mine' });   // historique des notifications (#26)
+  showAchievement('🏆', t('collection.trophy_toast', { name }), 'success', { cat: 'mine', ev: 'trophy' });   // historique des notifications (#26)
   const show = () => {
     const modal = document.getElementById('find-modal');
     if (modal && !modal.hidden) { setTimeout(show, 1500); return; }   // une autre fiche est ouverte : après
@@ -3683,7 +3959,7 @@ function renderRelics() {
   const grid = document.getElementById('relics-grid');
   const info = document.getElementById('relics-info');
   if (!grid) return;
-  if (_collTab !== 'relics') { grid.innerHTML = ''; return; }   // #114 : vue Reliques masquée
+  if (_upgTab !== 'relics') { grid.innerHTML = ''; return; }   // #114/#187 : vue Reliques masquée
 
   const unlockedCount = Object.values(GameState.relics).filter(l => l >= 1).length;
   const totalCount    = Relics.DEFS.filter(d => Relics.isVisible(d)).length;
@@ -3755,9 +4031,7 @@ function renderRelics() {
       ${actionHtml}`;
 
     const _clearBadgeIfNeeded = () => {
-      if (!Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) {
-        clearNavBadge('collection');
-      }
+      if (!_relicBadge()) clearNavBadge('upgrades');
     };
 
     // #114 : fiche de la relique (description, effet actuel, niveau suivant) au toucher de son nom ou de son icône
@@ -4111,7 +4385,7 @@ async function _apiFetch(method, url, body) {
 }
 
 /** Requêtes qui modifient la partie : refusées par le serveur à une page qui n'a pas la main (#35, #150). */
-const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|rage\/(activate|hold|hold-cancel|break)|village\/)/;
+const _PLAY_WRITE_RE = /^\/api\/(me\/(save|guest-transfer|missions\/claim|shop\/chest\/open|weekly-trophies\/collect|festive\/claim|discord\/collect|referral\/collect)|pvp\/collect|inventory\/sell|shop\/materials\/buy|runes\/(buy|activate)|bombs\/(buy|use)|chest-keys\/use|rage\/(activate|hold|hold-cancel|break)|village\/)/;
 function _isPlayWrite(url) { return typeof url === 'string' && _PLAY_WRITE_RE.test(url); }
 
 /**
@@ -4422,12 +4696,12 @@ async function _pushSave(retry) {
     // Œuf fossilisé (#135) : trouvé par le serveur sur les blocs validés → annonce + inventaire à jour
     if (res.data.creatureFind && typeof DigCreatures !== 'undefined') {
       const cf = res.data.creatureFind;   // #163 : premier œuf (source starter) → message dédié
-      showAchievement(cf.holiday ? '🎄' : '🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : cf.holiday ? DigCreatures.tr('found_toast_xmas') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', key: `creature-find:${cf.uuid}` });
+      showAchievement(cf.holiday ? '🎄' : '🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : cf.holiday ? DigCreatures.tr('found_toast_xmas') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', ev: 'egg', key: `creature-find:${cf.uuid}` });
       _creatureDiscoveries();
       setNavBadge('collection');
     }
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc
-    if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', key: `festive-spawn:${res.data.festiveSpawn.id}` });
+    if (res.data.festiveSpawn && DigFestive.onSpawn(res.data.festiveSpawn)) showAchievement('🎄', t('festive.spawn_log'), 'success', { cat: 'mine', ev: 'festive_block' });
     // Collection à chance croissante (#39) : objet tiré par le serveur, ajouté et annoncé comme un drop
     if (Array.isArray(res.data.collectionFinds) && res.data.collectionFinds.length) {
       Collection.addServerFinds(res.data.collectionFinds).forEach((f, i) => setTimeout(() => handleFindDrop(f), i * 600));
@@ -4579,18 +4853,20 @@ function _whatsNewCanShow() {
 }
 
 /** Bouton « Ouvrir » d'une nouveauté : l'écran du jeu concerné (liste fermée côté serveur). */
-function _whatsNewGo(link) {
+function _whatsNewGo(link, opts = {}) {
+  if (link === 'building') { if (typeof DigVillage !== 'undefined') DigVillage.goToBuilding(opts.id); return; }   // #191 : l'incubateur concerné
   if (link === 'news') { DigNews.open(); return; }
   if (link === 'help') { if (typeof DigHelp !== 'undefined') DigHelp.open(); return; }
   if (link === 'village') { if (typeof DigVillage !== 'undefined' && DigVillage.isAllowed()) switchView('village'); return; }
   if (link === 'chests') { _openShopTab('chests'); return; }   // #155 : coffres dans la Boutique
   // #164 : liens directs vers un sous-écran de Collection (repli : Collection si l'onglet n'est pas ouvert à ce compte)
-  const INV_SUB = { inventory: 'inv', monuments: 'mon', eggs: 'egg', creatures: 'cre' };
+  const INV_SUB = { inventory: 'inv', monuments: 'mon', eggs: 'egg' };
   if (link in INV_SUB) {
     switchView('collection');
     if (_invAccess.inventory) { _invTabNext = INV_SUB[link]; _setCollectionTab('inventory', { focus: true }); }
     return;
   }
+  if (link === 'creatures') { _openCreatureSheet(null); return; }   // #192 : onglet Diglings de Collection
   if (link === 'trades') {
     switchView('collection');
     if (_tradesAccess.allowed) _setCollectionTab('trades', { focus: true });
@@ -4874,7 +5150,7 @@ function _applySeasonReset(newSeasonId, gemsCap, seasonLabel = null) {
   GameState.damage          = 1;
   GameState.upgrades         = { luck: 0, bag: 0, autodig: 0, fragment_shop: 0, block_reroll: 0 };
   GameState.shopChestsBought = { simple: 0, rare: 0, antique: 0 };
-  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
+  GameState.seasonStats      = { seasonId: newSeasonId, maxDepth: 0, manualBlocks: 0, handFinalBlocks: 0, handFinalByType: {}, autoBlocks: 0, manualClicks: 0, suspiciousScore: 0, suspiciousBlocks: 0, suspiciousValidBlocks: 0, fastManualBlocks: 0, fastOnlyBlocks: 0, throttledHits: 0, regularityScore: 0, isActive: false };
   _clickTimestamps.length   = 0;   // reset du buffer d'intervalles
   _clickLog.length          = 0;   // reset du buffer CPS
   // Recalcule damage = pickaxeLevel (1) + relicBonuses.damageFlat (permanent)
@@ -4950,8 +5226,6 @@ const SEASON_TABS = ['ranking', 'rewards', 'history'];
 const SEASON_TAB_ICONS = { ranking: 'saison', rewards: 'points_recompense', history: 'saison_resultat' };
 let _seasTab = 'ranking';
 let _seasSub = null;            // 'rules' : sous-vue « Comprendre les saisons »
-let _seasHist = false;          // une entrée d'historique couvre l'état « hors Classement » (retour Android)
-let _seasSkipPop = false;
 let _seasData = null;           // dernière réponse de GET /api/seasons/current
 let _seasLb = null;             // { seasonId, rows, page, totalPages, total, state }
 let _seasLbBusy = false;
@@ -4959,6 +5233,7 @@ const SEASON_LB_FIRST = 10;     // lignes montrées d'abord : le reste par « Vo
 let _seasLbLimit = SEASON_LB_FIRST;
 let _seasEndsOpen = false;      // date exacte de fin affichée
 let _seasNextOpen = false;      // détails de la saison suivante dépliés
+let _seasUncOpen = false;       // détail des blocs non comptés déplié (#118)
 let _seasArch = null;           // archives : { rows, page, totalPages, total, state }
 let _seasArchBusy = false;
 const _seasArchOpen = new Set();       // saisons archivées dépliées (identifiant)
@@ -5086,6 +5361,38 @@ function _seasonRankTitleHtml(player) {
   return `<span aria-hidden="true">🏆</span> ${parts.join(' · ')}`;
 }
 
+/**
+ * Blocs de la saison non retenus au classement (#118), compte connecté seulement. Deux sources certaines et disjointes :
+ * blocs finis par une tape trop rapide (compteur du jeu) et blocs refusés par la validation (serveur, fenêtres décidées).
+ * `before` : ceux comptés par une version antérieure à la règle du 26/12 (certains avaient reçu un coup valide).
+ */
+function _seasonUncounted() {
+  const { season, player, config } = _seasData;
+  if (!_account || !player?.isActive || config?.manualBlockRule !== 'any_hit' || typeof GameState === 'undefined') return null;
+  const ss = GameState.seasonStats;
+  const c = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+  const fast = ss && ss.seasonId === season.id ? c(ss.suspiciousBlocks) : 0;
+  const before = fast ? Math.max(0, fast - c(ss.fastOnlyBlocks)) : 0;
+  const refused = c(player.notValidated);
+  return fast + refused > 0 ? { total: fast + refused, fast, before, refused } : null;
+}
+
+function _seasonUncountedHtml() {
+  const u = _seasonUncounted();
+  if (!u) return '';
+  const n = v => Number(v).toLocaleString(I18n.getCurrent());
+  const row = (key, v, sub = '') => `<li>${t(key)} : <strong>${n(v)}</strong>${sub}</li>`;
+  return `<li><button type="button" class="season-link" data-season-uncounted aria-expanded="${_seasUncOpen}" aria-controls="season-uncounted-more"><span aria-hidden="true">⛏️</span> ${t('season.uncounted.line', { n: n(u.total) })} ›</button>
+      <div class="season-next-more" id="season-uncounted-more"${_seasUncOpen ? '' : ' hidden'}>
+        <p>${t('season.uncounted.rule')}</p>
+        <ul class="season-info-list">
+          ${u.fast ? row('season.uncounted.fast', u.fast, u.before ? ` <span class="muted">(${t('season.uncounted.before', { n: n(u.before) })})</span>` : '') : ''}
+          ${u.refused ? row('season.uncounted.refused', u.refused) : ''}
+        </ul>
+        <p class="muted">${t('season.uncounted.auto')}</p>
+      </div></li>`;
+}
+
 function _seasonRankingHtml() {
   const { player } = _seasData;
   const n = v => Number(v).toLocaleString(I18n.getCurrent());
@@ -5139,6 +5446,8 @@ function _seasonRankingHtml() {
       </div>`;
     links.push(`<li><button type="button" class="season-link" data-season-next aria-expanded="${_seasNextOpen}" aria-controls="season-next-more"><span aria-hidden="true">⏭</span> ${t('season.next_line', { date, name: escapeHtml(_loc(next.theme.names)) })}</button>${more}</li>`);
   }
+  const uncounted = _seasonUncountedHtml();
+  if (uncounted) links.push(uncounted);
   links.push(`<li><button type="button" class="season-link" data-season-sub="rules" id="season-rules-row">${UiIcons.lead('info', `ℹ️ ${t('season.rules.open')}`)} ›</button></li>`);
 
   return `
@@ -5311,7 +5620,6 @@ function _setSeasonTab(tab, { focus = false } = {}) {
   const el = document.getElementById('view-season');
   if (el) el.scrollTop = 0;
   _renderSeasonPanel();
-  _syncSeasonHist();
 }
 
 function _openSeasonRules() {
@@ -5320,7 +5628,6 @@ function _openSeasonRules() {
   const el = document.getElementById('view-season');
   if (el) el.scrollTop = 0;
   document.querySelector('#season-panel .prof-sub-back')?.focus({ preventScroll: true });
-  _syncSeasonHist();
 }
 
 /** Un niveau plus haut : règles → onglet, onglet → Classement. false si déjà au Classement. */
@@ -5329,41 +5636,16 @@ function _seasonUp() {
     _seasSub = null;
     _renderSeasonPanel();
     document.getElementById('season-rules-row')?.focus({ preventScroll: true });
-    _syncSeasonHist();
     return true;
   }
   if (_seasTab !== 'ranking') { _setSeasonTab('ranking', { focus: true }); return true; }
   return false;
 }
 
-function _syncSeasonHist() {
-  const root = _seasTab === 'ranking' && !_seasSub;
-  if (!root && !_seasHist && isViewActive('season')) {
-    try { history.pushState({ digSeason: 1 }, ''); _seasHist = true; } catch (_) { _seasHist = false; }
-  } else if (root && _seasHist) {
-    _seasHist = false;
-    _seasSkipPop = true;
-    try { history.back(); } catch (_) { _seasSkipPop = false; }
-  }
-}
-
-/** On quitte l'onglet Saison : Classement au prochain affichage, entrée d'historique retirée. */
+/** On quitte l'onglet Saison : Classement au prochain affichage. */
 function _leaveSeason() {
-  _seasTab = 'ranking'; _seasSub = null; _seasNextOpen = false; _seasEndsOpen = false; _seasLbLimit = SEASON_LB_FIRST;
-  if (_seasHist) {
-    _seasHist = false;
-    _seasSkipPop = true;
-    try { history.back(); } catch (_) { _seasSkipPop = false; }
-  }
+  _seasTab = 'ranking'; _seasSub = null; _seasNextOpen = false; _seasUncOpen = false; _seasEndsOpen = false; _seasLbLimit = SEASON_LB_FIRST;
 }
-
-window.addEventListener?.('popstate', () => {
-  if (_seasSkipPop) { _seasSkipPop = false; return; }
-  if (history.state && history.state.digSeason) return;   // fiche refermée par-dessus l'onglet Saison
-  if (!_seasHist) return;
-  _seasHist = false;
-  if (isViewActive('season')) _seasonUp();   // re-pousse une entrée s'il reste un niveau (règles → onglet)
-});
 
 function _onSeasonToggle(e) {
   const y = e.target?.dataset?.seasonYear;
@@ -5383,6 +5665,14 @@ function _onSeasonClick(e) {
     ends.setAttribute('aria-expanded', String(_seasEndsOpen));
     const at = document.getElementById('season-ends-at');
     if (at) at.hidden = !_seasEndsOpen;
+    return;
+  }
+  const unc = e.target.closest('[data-season-uncounted]');
+  if (unc) {
+    _seasUncOpen = !_seasUncOpen;
+    unc.setAttribute('aria-expanded', String(_seasUncOpen));
+    const more = document.getElementById('season-uncounted-more');
+    if (more) more.hidden = !_seasUncOpen;
     return;
   }
   const nx = e.target.closest('[data-season-next]');
@@ -6166,8 +6456,6 @@ const PROFILE_TABS = ['overview', 'badges', 'account'];
 const PROFILE_SUBS = ['discord', 'referral'];
 let _profTab = 'overview';
 let _profSub = null;          // sous-vue de Compte : 'discord' | 'referral'
-let _profHist = false;        // une entrée d'historique couvre l'état « hors Aperçu » (retour Android)
-let _profSkipPop = false;
 let _profScroll = 0;          // défilement de l'Aperçu, restauré au retour
 let _profReturn = null;       // sélecteur refocalisé au retour sur l'Aperçu / la liste Compte
 let _profPendingScroll = null; // défilement de l'Aperçu à ré-appliquer une fois la carte des badges remplie
@@ -6217,7 +6505,6 @@ function _renderProfilePanel() {
     if (_profSub === 'referral') _bindReferralCard(container);
     if (_profSub === 'discord') _bindDiscordCard(container);
   }
-  _syncProfileHist();
 }
 
 function _profileOverviewHtml() {
@@ -6256,6 +6543,7 @@ function _profileOverviewHtml() {
         ${since}${x}
       </div>
     </section>
+    <div class="prof-rows prof-settings-entry">${_profileRow('data-profile-go="settings" id="prof-row-settings"', UiIcons.html('parametres', '⚙️'), t('settings.title'), t('profile.row_settings_state'))}</div>
     ${acc ? '' : `<section class="settings-section profile-guest">
       <p class="profile-line">${t('profile.guest_hint')}</p>
       <button type="button" class="account-submit-btn profile-action" data-profile-go="settings">${t('profile.btn_login')}</button>
@@ -6313,19 +6601,24 @@ function _showProfileStats(opener) {
   _openItemSheet({ found: true, icon: '📊', title: t('profile.btn_all_stats'), extra }, opener);
 }
 
+/** Ligne d'accès du Profil : pictogramme, titre, précision, chevron. */
+function _profileRow(attrs, icon, title, state) {
+  return `<button type="button" class="prof-row" ${attrs}>
+      <span class="prof-row-ico" aria-hidden="true">${icon}</span>
+      <span class="prof-row-main"><span class="prof-row-title">${title}</span>${state ? `<span class="prof-row-state">${state}</span>` : ''}</span>
+      <span class="prof-row-chev" aria-hidden="true">›</span></button>`;
+}
+
 /** Compte : une ligne par entrée ; Discord et parrainage dans une sous-vue. */
 function _profileAccountHtml() {
   const acc = _account;
   if (acc && _profSub === 'discord') return `<button type="button" class="profile-link prof-sub-back" data-prof-sub-back="1">‹ ${t('profile.tab_account')}</button>${_discordCardHtml()}`;
   if (acc && _profSub === 'referral') return `<button type="button" class="profile-link prof-sub-back" data-prof-sub-back="1">‹ ${t('profile.tab_account')}</button>${_referralCardHtml()}`;
-  const row = (attrs, icon, title, state) => `<button type="button" class="prof-row" ${attrs}>
-      <span class="prof-row-ico" aria-hidden="true">${icon}</span>
-      <span class="prof-row-main"><span class="prof-row-title">${title}</span>${state ? `<span class="prof-row-state">${state}</span>` : ''}</span>
-      <span class="prof-row-chev" aria-hidden="true">›</span></button>`;
+  const row = _profileRow;
   return `<nav class="prof-rows" aria-label="${escapeHtml(t('profile.tab_account'))}">
     ${acc ? row('data-prof-sub="discord" id="prof-row-discord"', '🎮', t('profile.row_linked'), _profileDiscordState()) : ''}
     ${acc ? row('data-prof-sub="referral" id="prof-row-referral"', '🤝', t('referral.title'), _profileReferralState()) : ''}
-    ${row('data-profile-go="settings" id="prof-row-settings"', '⚙️', acc ? t('profile.row_settings') : t('profile.btn_login'), '')}
+    ${row('data-profile-go="settings" id="prof-row-settings"', UiIcons.html('parametres', '⚙️'), t('settings.title'), t('profile.row_settings_state'))}
     ${row('data-profile-go="privacy" id="prof-row-privacy"', '🔒', t('profile.privacy_title'), escapeHtml(t('profile.row_privacy_state')))}
   </nav>`;
 }
@@ -6404,35 +6697,10 @@ function _profileUp() {
   return false;
 }
 
-/** Retour Android : une entrée d'historique tant que le Profil n'est pas à l'Aperçu. */
-function _syncProfileHist() {
-  const root = _profTab === 'overview' && !_profSub;
-  if (!root && !_profHist && isViewActive('profile')) {
-    try { history.pushState({ digProfile: 1 }, ''); _profHist = true; } catch (_) { _profHist = false; }
-  } else if (root && _profHist) {
-    _profHist = false;
-    _profSkipPop = true;
-    try { history.back(); } catch (_) { _profSkipPop = false; }
-  }
-}
-
-/** On quitte la vue Profil : Aperçu par défaut au prochain affichage, entrée d'historique retirée. */
+/** On quitte la vue Profil : Aperçu par défaut au prochain affichage. */
 function _leaveProfile() {
   _profTab = 'overview'; _profSub = null; _profReturn = null; _profScroll = 0;
-  if (_profHist) {
-    _profHist = false;
-    _profSkipPop = true;
-    try { history.back(); } catch (_) { _profSkipPop = false; }
-  }
 }
-
-window.addEventListener?.('popstate', () => {
-  if (_profSkipPop) { _profSkipPop = false; return; }
-  if (history.state && history.state.digProfile) return;   // fiche du HUD (#108) refermée par-dessus le Profil
-  if (!_profHist) return;
-  _profHist = false;
-  if (isViewActive('profile')) _profileUp();   // re-pousse une entrée s'il reste un niveau (sous-vue → Compte)
-});
 
 function _onProfileClick(e) {
   const tabBtn = e.target.closest('[data-prof-tab]');
@@ -6594,7 +6862,7 @@ async function _collectDiscordFragments() {
     GameState.relicFragments = data.newRelicFragments;
     if (data.revision) _setCloudMeta(data.revision);
     renderStats();
-    if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+    _relicBadge();
     Save.save();
     if (_discordStatus?.bonus) _discordStatus.bonus.delivered = true;
     showAchievement('🎮', t('discord.credited', { n: data.delivered }), 'success');
@@ -6725,7 +6993,7 @@ async function _collectReferralFragments() {
     GameState.relicFragments = data.newRelicFragments;
     if (data.revision) _setCloudMeta(data.revision);
     renderStats();
-    if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+    _relicBadge();
     Save.save();
     showAchievement('🤝', t('referral.credited', { n: data.delivered }), 'success');
     if (_referralData?.view) _referralData.view.pendingFragments = 0;
@@ -6815,7 +7083,7 @@ function renderSettings() {
 
   // Retour à la vue précédente
   document.getElementById('btn-settings-back')
-    .addEventListener('click', () => switchView(_previousView, { keepCollectionTab: true }));
+    .addEventListener('click', () => _viewBack('settings'));   // #194 : Profil s'ils en ont été ouverts, sinon l'onglet
 }
 
 /** Ouverture/fermeture du sélecteur de langue compact (#42) : clic, Échap, clic à l'extérieur. */
@@ -7708,7 +7976,7 @@ async function _useBomb(body) {
     const mat = DigBombs.matName(Blocks.idOf(cur.type));
     if (d.sandbox) {
       elBlock.classList.remove('anim-hit'); void elBlock.offsetWidth; elBlock.classList.add('anim-hit');
-      showAchievement('💣', DigBombs.tr('used_test', { m: mat }), undefined, { cat: 'mine' });
+      showAchievement('💣', DigBombs.tr('used_test', { m: mat }), undefined, { cat: 'mine', ev: 'bomb' });
       return r;
     }
     if (Blocks.current === cur && d.use && d.use.seq === cur.seq) {
@@ -7740,7 +8008,7 @@ function _bombDestroy(message) {
   spawnParticles(type.accent);
   screenFlash(type.accent);
   spawnFloatText('💥', 'chest', rect.left + rect.width / 2, rect.top + rect.height / 2 - 40);
-  showAchievement('💣', message, 'success', { cat: 'mine' });
+  showAchievement('💣', message, 'success', { cat: 'mine', ev: 'bomb' });   // à l'écran seulement (#189)
   renderStats();
   blockAnimating = true;
   elBlock.classList.remove('anim-hit', 'crack-1', 'crack-2', 'crack-3', 'hp-critical');
@@ -7757,7 +8025,7 @@ function _bombDestroy(message) {
 /**
  * Destruction par la Rage (#166) : le serveur a validé le maintien de 3 s. Moteur NORMAL du bloc (pièces, coffre ouvert
  * une seule fois avec le tirage déterministe du bloc, matériau, +1 m) ; compté manuel seulement si le serveur l'a classé
- * (Rage naturelle, portion commune). Jamais « fini à la main » (œufs #135/#163 exclus), aucune charge de pioche.
+ * (Rage naturelle ou potion, jamais l'extension VIP). Jamais « fini à la main » (œufs : décidés par le serveur seul), aucune charge de pioche.
  */
 function _rageDestroy(brk) {
   const cur = Blocks.current;
@@ -7773,6 +8041,68 @@ function _rageDestroy(brk) {
   renderStats();
   Save.save();
 }
+
+// ── Clés des coffres de la mine (#182) ───────────────────────────────────────────
+// Bouton visible seulement sur un coffre qui a sa clé. Le serveur vérifie le bloc et débite ; le coffre s'ouvre ensuite par le moteur
+// normal (même tirage déterministe, +1 m), sans bloc manuel, sans œuf, sans jauge de Rage ni charge de pioche.
+const KEY_TURN_MS = 700;
+/** Un toucher : confirmation, sauvegarde envoyée, débit serveur, ouverture. Coups et Auto-Dig suspendus pendant ce temps. */
+async function _useKey() {
+  const cur = Blocks.current, key = DigKeys.forBlock(cur);
+  if (!_account || !key || blockAnimating || Save.disabled || !(cur.hp > 0)) return;
+  if (!key.owned) { if (typeof DigVillage !== 'undefined') DigVillage.goTo(DigKeys.workshop()); return; }
+  const chest = Blocks.displayName(cur.type), test = DigKeys.isTest();
+  blockAnimating = true;
+  let done = false;
+  try {
+    const yes = await _shopConfirm({
+      title: DigKeys.tr('title'), item: { imageUrl: key.image }, itemTitle: chest,
+      rows: [[DigKeys.name(key), `${key.owned} → ${key.owned - 1}`, true]],
+      note: DigKeys.tr(test ? 'note_test' : 'note'), okLabel: DigKeys.tr('open'), backLabel: DigKeys.tr('back'),
+    });
+    if (!yes || Blocks.current !== cur) return;
+    Save.save();
+    await _syncToCloud();
+    const r = await DigKeys.use(key, cur, _tabId);
+    if (!r.ok) {
+      if (r.status === 409 && r.data?.notController) _lockPlay(r.data.adminReset ? 'reset' : 'device');
+      else showAchievement('🗝️', DigKeys.errorText(r), 'warning', { cat: 'mine', ev: 'key' });
+      return;
+    }
+    if (Blocks.current !== cur) return;
+    done = true;
+    _keyTurn(key, () => (r.data.sandbox ? showChestPopup(cur.type, Chests.roll(cur.type.rarityKey, Blocks.rewardRng('chest')), { test: true }) : _keyDestroy()));
+  } finally {
+    if (!done) blockAnimating = false;
+    _renderBombHud();
+  }
+}
+/** La clé tourne sur le coffre, puis `cb` ; immédiat si le joueur réduit les animations. */
+function _keyTurn(key, cb) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { cb(); return; }
+  const im = document.createElement('img');
+  im.className = 'key-turn'; im.src = key.image; im.alt = '';
+  elBlock.appendChild(im);
+  setTimeout(() => { im.remove(); cb(); }, KEY_TURN_MS);
+}
+function _keyDestroy() {
+  const cur = Blocks.current;
+  if (!cur || !(cur.hp > 0) || Save.disabled) { blockAnimating = false; return; }
+  cur.hp = 0;
+  DigKeys.clearPending();
+  const rect = elBlock.getBoundingClientRect();
+  handleBlockDestroyed(rect.left + rect.width / 2, rect.top + rect.height / 2);   // ni manuel ni Auto-Dig
+  renderBlock();
+  renderStats();
+  Save.save();
+}
+/** Clé débitée mais coffre pas encore ouvert (coupure, F5) : ouvert au chargement, sans second débit. */
+function _keyResume() {
+  const p = DigKeys.pendingUse(), cur = Blocks.current;
+  if (!p || !cur || blockAnimating || Save.disabled || cur.seq !== p.seq || cur.depth !== p.depth || Blocks.idOf(cur.type) !== p.blockId) return;
+  _keyDestroy();
+}
+document.getElementById('key-quick')?.addEventListener('click', _useKey);
 
 /** Explosion payée mais pas appliquée (coupure, F5 juste après la confirmation) : appliquée au chargement, sans débit. */
 function _bombResume() {
@@ -7794,13 +8124,16 @@ function _renderBombHud() {
   const btn = document.getElementById('bomb-quick');
   if (!btn) return;
   DigBombs.renderQuick(btn, Blocks.current);
+  // Coffre et clés ouvertes à ce compte (#182) : la clé prend la place de la bombe, qui ne sert jamais sur un coffre
+  const key = document.getElementById('key-quick');
+  if (key && typeof DigKeys !== 'undefined' && DigKeys.renderQuick(key, Blocks.current)) btn.hidden = true;
   _placeBombQuick();
 }
 
-/** Place l'icône à gauche du bloc (centrée verticalement). */
+/** Place l'icône affichée (bombe, ou clé sur un coffre) à gauche du bloc, centrée verticalement. */
 function _placeBombQuick() {
-  const btn = document.getElementById('bomb-quick');
-  if (!btn || btn.hidden || !elBlock) return;
+  const btn = ['key-quick', 'bomb-quick'].map(id => document.getElementById(id)).find(b => b && !b.hidden);
+  if (!btn || !elBlock) return;
   const bw = btn.offsetWidth || 48, bh = btn.offsetHeight || 48;
   const left = Math.max(6, elBlock.offsetLeft - bw - 14);
   btn.style.left = `${left}px`;
@@ -7816,7 +8149,7 @@ function _renderRuneShop(container) {
   DigRunes.access(_apiFetch).then(ok => {
     if (!ok || !host.isConnected) return;
     DigRunes.render(container.querySelector('#shop-runes'), { api: _apiFetch, buyer: _buyRune, activator: _activateRune, coins: () => GameState.coinsCents,
-      notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
+      notify: msg => showAchievement('🔮', msg, 'success', { cat: 'mine', ev: 'rune' }), onChange: _renderRuneHud, onBlock: _runeBlockChanged });
   });
 }
 
@@ -8025,19 +8358,20 @@ function _fillShopGrid(gridId, items) {
  * Affiché dans la zone d'événements (DigToasts : 5 s, 2 au plus, regroupés ×N) et non plus comme
  * un texte flottant de 2,4 s perdu sous les « −19 ».
  * @param {string} [type]  info | success | warning | error (déduit de l'icône sinon)
- * @param {{ cat?: 'mine', key?: string }} [opts]  cat 'mine' : événement de la partie (filtre Minage) ;
+ * @param {{ cat?: 'mine', ev?: string, key?: string }} [opts]  cat 'mine' : événement de la partie (filtre Minage) ;
+ *        ev : type d'événement (#189) — absent de NotifLog.REMARKABLE : message à l'écran, rien dans l'historique ;
  *        key : identifiant d'un événement unique — déjà noté (F5, autre onglet) → ni note ni message
  */
 function showAchievement(icon, text, type, opts) {
-  const noted = NotifLog.add({ icon, text, type, cat: opts?.cat, key: opts?.key });
-  if (!noted && opts?.key) return;
-  _onNotifLogged();
+  const noted = NotifLog.add({ icon, text, type, cat: opts?.cat, ev: opts?.ev, key: opts?.key });
+  if (!noted && opts?.key && NotifLog.accepts(opts)) return;
+  if (noted) _onNotifLogged();
   DigToasts.show({ icon, text, type: type || NotifLog.typeForIcon(icon) });
 }
 
 /** Note un événement de minage dans le Journal sans message à l'écran (fenêtre déjà affichée : coffre, découverte). */
-function _logMineEvent(icon, text, type = 'success', key) {
-  if (NotifLog.add({ icon, text, type, cat: 'mine', key })) _onNotifLogged();
+function _logMineEvent(icon, text, type, ev, key) {
+  if (NotifLog.add({ icon, text, type, cat: 'mine', ev, key })) _onNotifLogged();
 }
 
 /** Historique ouvert (Paramètres ou Journal) relu ; pastille du bouton Journal. */
@@ -8050,7 +8384,7 @@ function _onNotifLogged() {
 function handleQuestsCompleted(completed) {
   if (completed.length === 0) return;
   completed.forEach((q, i) => {
-    setTimeout(() => showAchievement('🎯', t('notif.quest_done', { name: t(q.name) }), undefined, { cat: 'mine' }), i * 500);
+    setTimeout(() => showAchievement('🎯', t('notif.quest_done', { name: t(q.name) }), undefined, { cat: 'mine', ev: 'quest' }), i * 500);
   });
   renderStats();
   if (isViewActive('daily')) renderQuests();   // #155 : objectifs dans Quotidien (récompense déjà versée, aucune pastille)
@@ -8058,8 +8392,8 @@ function handleQuestsCompleted(completed) {
 
 function handleFindDrop(find) {
   // #120 : fenêtre de découverte (comme les souvenirs d'événement) + ligne du Journal ; repli toast sans fenêtre
-  if (_queueCollectionDiscovery(find)) _logMineEvent('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', `find:${find.id}`);
-  else showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', { cat: 'mine' });
+  if (_queueCollectionDiscovery(find)) _logMineEvent('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', 'find', `find:${find.id}`);
+  else showAchievement('🔍', t('notif.find_drop', { name: Collection.displayName(find) }), 'success', { cat: 'mine', ev: 'find' });
   // #39-N : objet d'une série rangée aux archives (origines…) → archives dépliées pour le retrouver
   const known = find && Collection.getById(find.id);
   const sid = known ? (known.seriesId || 'origines') : null;
@@ -8213,7 +8547,8 @@ function _showOfflineMaterials(rep) {
 
 // ── Popup coffre ──────────────────────────────────────────────────────────────
 
-function showChestPopup(chestType, reward) {
+/** `test` (#182, clé de recette) : contenu montré seulement — rien n'est crédité, le coffre reste en place. */
+function showChestPopup(chestType, reward, { test = false } = {}) {
   const modal      = document.getElementById('chest-modal');
   const inner      = document.getElementById('chest-modal-inner');
   const iconEl     = document.getElementById('chest-modal-icon');
@@ -8239,22 +8574,21 @@ function showChestPopup(chestType, reward) {
   IconLibrary.render(iconEl, chestType);   // image v1 du coffre (emoji en legacy)
   rarityEl.innerHTML   = `<span class="rarity-badge rarity-${chestType.rarityKey}">${t('rarity.' + chestType.rarityKey.replace('-', '_'))}</span>`;
   titleEl.textContent  = t('ui.chest_title', { name: t(chestType.name) });
-  rewardEl.textContent = Chests.rewardLabel(reward);
+  rewardEl.textContent = test ? `${Chests.rewardLabel(reward)} — ${DigKeys.tr('test_result')}` : Chests.rewardLabel(reward);
 
   modal.hidden = false;
-  // Journal (#106) : le contenu du coffre reste consultable après la fermeture de la fenêtre
-  _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }));
+  // Journal (#106) : contenu consultable après la fermeture de la fenêtre, seulement s'il est rare (#189)
+  if (!test && Chests.isRemarkable(reward)) _logMineEvent('📦', t('notif.chest_log', { name: t(chestType.name), reward: Chests.rewardLabel(reward) }), 'success', 'chest_rare');
 
   collectBtn.onclick = () => {
     modal.hidden = true;
     blockAnimating = false;
+    if (test) { renderBlock(); return; }   // recette : même coffre, partie inchangée
     nextBlock();
     renderStats();
     if (reward.type === 'boost') renderBoostBanner();
     // Si des fragments ont été gagnés, signaler si une relique devient abordable/améliorable
-    if (reward.type === 'relics' && Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) {
-      setNavBadge('collection');
-    }
+    if (reward.type === 'relics') _relicBadge();
     Save.save();
   };
   // Recette autoclicker (#25, 08/11) : le serveur signale l'essai sur ce compte → même récompense,
@@ -8337,11 +8671,9 @@ function renderCharges() {
   if (gSr) gSr.textContent = gFull;
   const refillBtn = document.getElementById('btn-pick-refill');
   refillBtn.hidden = !(PickaxeCharges.config.refillPacks || []).length || p.charges >= cap - 1;
-  // En panne, l'accès à la recharge en pièces est explicite (#145)
-  refillBtn.textContent = t(blunt ? 'pickaxe.btn_refill_blunt' : 'pickaxe.btn_refill');
   // Fin de panne : bonus de la pioche de retour (une seule annonce)
   if (_pickWasBlunt && !blunt) {
-    if (Date.now() - _pickBluntSince >= PICK_RESUMED_TOAST_MIN_MS) showAchievement('⛏', t('pickaxe.resumed_toast'), 'success', { cat: 'mine' });
+    if (Date.now() - _pickBluntSince >= PICK_RESUMED_TOAST_MIN_MS) showAchievement('⛏', t('pickaxe.resumed_toast'), 'success', { cat: 'mine', ev: 'pickaxe' });
     renderStats();
   }
   if (blunt && !_pickWasBlunt) _pickBluntSince = Date.now();
@@ -8478,7 +8810,7 @@ function _buyPickaxeRefill(pct, shownCost) {
   }
   const o = PickaxeCharges.buyRefill(pct, now, maxCost);
   if (!o) { renderShop(); return; }
-  showAchievement('⚡', t('pickaxe.bought_refill', { add: _fmtN(o.add) }), 'success');
+  showAchievement('⚡', t('pickaxe.bought_refill', { add: _fmtN(o.add) }), 'success', { ev: 'pickaxe' });
   Save.save();
   renderShop(); renderStats(); renderCharges();
 }
@@ -8533,7 +8865,7 @@ function _onBlockAnimEnd(ms, cb) {
   elBlock.addEventListener('animationend', onEnd);
 }
 
-function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSuspicious = false } = {}) {
+function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSuspicious = false, fastFinish = false } = {}) {
   // Avertissement unique si le joueur n'est pas connecté
   if (!_account && !_hasShownGuestWarning) {
     _hasShownGuestWarning = true;
@@ -8543,11 +8875,16 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   if (isManual) {
     GameState.seasonStats.manualBlocks++;
     GameState.seasonStats.isActive = true;
+    // Mesure (#118) : bloc classé grâce à un coup valide antérieur, alors que la dernière tape était trop rapide
+    if (fastFinish) GameState.seasonStats.fastManualBlocks = (GameState.seasonStats.fastManualBlocks || 0) + 1;
   } else if (isAuto) {
     GameState.seasonStats.autoBlocks++;
   } else if (isSuspicious) {
     // Bloc cassé par un coup jugé suspect : compté à part, jamais classé comme manuel (#74)
     GameState.seasonStats.suspiciousBlocks = (GameState.seasonStats.suspiciousBlocks || 0) + 1;
+    // Mesure seule (#118) : bloc déjà touché par un coup valide (règle last_hit seulement), ou jamais (nouvelle règle)
+    if (Blocks.current.handHit) GameState.seasonStats.suspiciousValidBlocks = (GameState.seasonStats.suspiciousValidBlocks || 0) + 1;
+    else GameState.seasonStats.fastOnlyBlocks = (GameState.seasonStats.fastOnlyBlocks || 0) + 1;
   }
 
   const { reward: baseReward, festiveId } = Blocks.current;
@@ -8558,7 +8895,7 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
   const depth = GameState.depth;
   // Bloc festif (#103) : fragment demandé au serveur seulement s'il a été cassé À LA MAIN (coup non suspect).
   // Sinon, le bloc festif en attente revient comme bloc suivant (aucun fragment perdu ni gagné).
-  if (festiveId && isManual) _claimFestive(festiveId);
+  if (festiveId && isManual && !fastFinish) _claimFestive(festiveId);
   // Compteur cumulé par type pour les badges (#38) : le serveur ne crédite que l'écart, borné
   const minedId = Blocks.idOf(type);
   if (minedId) GameState.stats.minedByType[minedId] = (GameState.stats.minedByType[minedId] || 0) + 1;
@@ -8607,7 +8944,7 @@ function handleBlockDestroyed(cx, cy, { isManual = false, isAuto = false, isSusp
     _souvenirCoinFloat(sc, cx, cy);   // ✨ unique : part des souvenirs, réserve ou pièce créditée (#81, 05/12)
     if (type.isGem) {
       spawnFloatText(t('notif.gem_float'), 'gem', cx, cy - 55);
-      showAchievement('💎', t('notif.gem_log', { name: Blocks.displayName(type) }), 'success', { cat: 'mine' });   // #106
+      showAchievement('💎', t('notif.gem_log', { name: Blocks.displayName(type) }), 'success', { cat: 'mine', ev: 'gem' });   // #106
     }
     handleQuestsCompleted(Quests.checkAll());
     updateDailyBadge();
@@ -8697,7 +9034,7 @@ function onBlockHit(cx, cy, ev) {
     if (nowP - _pickEmptiedToastAt >= PICK_EMPTIED_TOAST_COOLDOWN_MS) {
       _pickEmptiedToastAt = nowP;
       const need = PickaxeCharges.resumeAt(), time = _fmtWait(PickaxeCharges.msUntilResume());
-      showAchievement('🪫', need <= 1 ? t('pickaxe.emptied_toast_next', { time }) : t('pickaxe.emptied_toast', { n: need, time }), 'warning', { cat: 'mine' });
+      showAchievement('🪫', need <= 1 ? t('pickaxe.emptied_toast_next', { time }) : t('pickaxe.emptied_toast', { n: need, time }), 'warning', { cat: 'mine', ev: 'pickaxe' });
     }
   }
   renderCharges();
@@ -8705,7 +9042,9 @@ function onBlockHit(cx, cy, ev) {
   // Œufs fossilisés (#153) : matériau NATUREL du bloc achevé à la main — un bloc transmuté par une rune (#144) n'y entre jamais
   const handNatural = destroyed && !suspicious && !(Blocks.current.runeId || (Blocks.current.nature && Blocks.current.nature !== Blocks.current.type))
     ? Blocks.idOf(Blocks.natureOf(Blocks.current)) : null;
-  if (destroyed) handleBlockDestroyed(cx, cy, { isManual: !suspicious, isSuspicious: suspicious });
+  // Classement (#118, GO du 26/12) : une dernière tape trop rapide n'annule plus un coup valide déjà porté à ce bloc
+  const counted = Blocks.handBreakCountsManual(Blocks.current, suspicious, _manualBlockRule);
+  if (destroyed) handleBlockDestroyed(cx, cy, { isManual: counted, isSuspicious: !counted, fastFinish: counted && suspicious });
   // Œufs fossilisés (#135, 17/12) : bloc achevé par un COUP MANUEL non suspect (jamais un bloc mixte fini par l'Auto-Dig)
   if (destroyed && !suspicious) GameState.seasonStats.handFinalBlocks = (GameState.seasonStats.handFinalBlocks || 0) + 1;
   if (handNatural) {
@@ -8778,13 +9117,18 @@ elBlock.addEventListener('keydown', (e) => {
 
 // Bouton pub récompensée — accorde un boost ×2 pendant 2 min (visible sur le bloc)
 // Si un boost est déjà actif, la pub prolonge sa durée (règle de setCoinBoost, #47).
-document.getElementById('btn-bonus-boost').addEventListener('click', () => {
+// L'icône ouvre l'explication ; seul « Regarder » lance la pub (#195).
+document.getElementById('btn-bonus-boost').addEventListener('click', () => _toggleBonusPop(document.getElementById('bonus-pop').hidden));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') _toggleBonusPop(false); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest?.('#bonus-pop, #btn-bonus-boost')) _toggleBonusPop(false); }, true);
+document.getElementById('btn-bonus-watch').addEventListener('click', () => {
+  _toggleBonusPop(false);
   if (!Monetization.canWatchAd()) return;
   if (!Blocks.current) return;
 
   Monetization.showRewardedAd(
     () => {
-      GameState.setCoinBoost(2, 2 * 60_000);
+      GameState.setCoinBoost(BONUS_MULT, BONUS_MIN * 60_000);
       const finalMult = GameState.getCoinBoostMultiplier();
       showAchievement('📺', t('notif.boost_activated', { mult: finalMult }));
       renderBlock();          // affiche immédiatement "💰 X ⚡×N → 💰 Y"
@@ -8797,7 +9141,7 @@ document.getElementById('btn-bonus-boost').addEventListener('click', () => {
   );
 });
 
-// En-tête (#63) : personne → Profil, engrenage → Paramètres. Un second appui sur le bouton de la
+// En-tête (#63) : personne → Profil (d'où s'ouvrent les Paramètres, #194), chariot → Boutique. Un second appui sur le bouton de la
 // vue ouverte ramène à l'onglet d'origine (la nav du bas n'a pas changé : bloc et partie intacts).
 function _toggleHeaderView(viewId, opts = {}) {
   if (isViewActive(viewId)) { switchView(_previousView, { keepCollectionTab: true }); return; }
@@ -8805,7 +9149,6 @@ function _toggleHeaderView(viewId, opts = {}) {
   _previousView = activeBtn ? activeBtn.dataset.view : 'dig';
   switchView(viewId, opts);
 }
-document.getElementById('btn-settings').addEventListener('click', () => _toggleHeaderView('settings'));
 document.getElementById('btn-account').addEventListener('click', () => _toggleHeaderView('profile'));
 document.getElementById('btn-shop')?.addEventListener('click', () => _toggleHeaderView('shop'));   // #134
 // Collection → lien secondaire vers Profil → Badges (vue dédiée #115 ; « Retour » ramène à la Collection)
@@ -8828,13 +9171,14 @@ function _refreshAllAfterReset() {
   renderShopChests();
   renderQuests();
   renderCollection();
-  if (isViewActive('collection')) renderRelics();
+  if (isViewActive('upgrades')) renderRelics();
   renderBoostBanner();
   updateAdButtonState();
   if (isViewActive('daily')) renderDaily();
   if (isViewActive('shop'))  renderShop();
   updateDailyBadge();
-  clearNavBadge('collection');    // plus de reliques abordables après reset
+  clearNavBadge('collection');
+  if (!_relicBadge()) clearNavBadge('upgrades');   // plus de reliques abordables après reset
   spawnBlock();
   renderStats();
 }
@@ -8883,8 +9227,8 @@ function init() {
     if (isViewActive('dig'))        { renderBlock(); renderStats(); }
     if (isViewActive('settings'))   renderSettings();
     if (isViewActive('profile'))    renderProfile();
-    if (isViewActive('upgrades'))   renderUpgrades();
-    if (isViewActive('collection')) { renderCollection(); renderRelics(); }
+    if (isViewActive('upgrades'))   { renderUpgrades(); renderRelics(); }
+    if (isViewActive('collection')) renderCollection();
     if (isViewActive('daily'))      renderDaily();
     if (isViewActive('shop'))       renderShop();
   });
@@ -8924,7 +9268,7 @@ function init() {
   renderStats();
 
   updateDailyBadge();
-  if (Relics.DEFS.some(r => Relics.canUnlock(r.id) || Relics.canUpgrade(r.id))) setNavBadge('collection');
+  _relicBadge();
 
   if (offlineGains) showOfflinePopup(offlineGains);
 
@@ -8942,11 +9286,11 @@ function init() {
   // Aide du joueur (#78) : bouton ? en haut à gauche et ? contextuels (fiche par-dessus le jeu).
   DigHelp.init();
   _initRarityChips();   // pastilles de rareté compactes + bulle (#39, retour du 06/12)
-  _initCollectionTabs();   // Collection : Semaine | Événements | Reliques (#114)
+  _initCollectionTabs();   // Collection : Semaine | Événements | Diglings… (#114/#192) ; Amélios : Améliorations | Reliques (#187)
   // Fiches de la barre du haut (#108) : « Améliorations » / « Boutique » depuis une fiche changent d'onglet
   if (typeof HudSheets !== 'undefined') HudSheets.init(v => {
     if (v !== 'relics') { switchView(v); return; }
-    switchView('collection', { collectionTab: 'relics' });   // #114 : directement la vue Reliques de Collection
+    switchView('upgrades', { upgradesTab: 'relics' });   // #187 : directement l'onglet Reliques d'Amélios
   });
   // Aperçu admin de la fenêtre de découverte d'un souvenir (#56) : seulement avec ?apercu-decouverte=1
   _discoveryPreviewFromAdmin();
@@ -9016,6 +9360,9 @@ function init() {
   // ou d'un onglet restauré, et enregistrement du service worker (#21).
   _maybeCheckForUpdate(true);
   _registerServiceWorker();
+
+  // Bouton Retour (#196) : une fois la page chargée, écrans de démarrage compris
+  if (typeof DigBack !== 'undefined') { DigBack.setLayers(_backLayers); window.addEventListener('load', () => DigBack.init(), { once: true }); }
 }
 
 document.addEventListener('DOMContentLoaded', init);

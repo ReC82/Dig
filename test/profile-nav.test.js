@@ -1,6 +1,6 @@
 'use strict';
 /**
- * #63 — En-tête joueur : personne → Profil, engrenage → Paramètres (deux vues distinctes).
+ * #63 / #194 — En-tête joueur : un seul bouton « personne » → Profil ; les Paramètres (vue distincte) s'ouvrent depuis le Profil.
  * Contrôles statiques ; le parcours réel (PC 1280×900, smartphone 390×844) est dans
  * test/e2e/profile-settings.e2e.js (serveur de test uniquement).
  */
@@ -22,26 +22,33 @@ const fnBody = name => {
   return main.slice(start, Math.min(...[next, nextAsync].filter(i => i > 0)));
 };
 
-test('en-tête : chaque bouton pilote sa propre vue', () => {
+test('en-tête : Profil seul à droite, deux vues distinctes, Paramètres visibles dès l\'Aperçu (#194)', () => {
   assert.match(html, /<div id="view-profile" class="view hidden"><\/div>/);
   assert.match(html, /<div id="view-settings" class="view hidden"><\/div>/);
   assert.match(html, /<button id="btn-account"[^>]*aria-controls="view-profile"/);
-  assert.match(html, /<button id="btn-settings"[^>]*aria-controls="view-settings"/);
+  const right = html.slice(html.indexOf('<div class="header-btns">'), html.indexOf('</header>'));
+  assert.deepStrictEqual(right.match(/<button id="[^"]+"/g), ['<button id="btn-account"'], 'aucune icône compensatoire');
+  assert.doesNotMatch(html + main, /['"]btn-settings['"]/);
   assert.match(main, /getElementById\('btn-account'\)\.addEventListener\('click', \(\) => _toggleHeaderView\('profile'\)\)/);
-  assert.match(main, /getElementById\('btn-settings'\)\.addEventListener\('click', \(\) => _toggleHeaderView\('settings'\)\)/);
-  assert.doesNotMatch(main, /getElementById\('btn-account'\)[^\n]*\n[^\n]*\n[^\n]*\n\s*switchView\('settings'\)/, 'plus de raccourci Profil → Paramètres');
+  const go = /row\('data-profile-go="settings" id="prof-row-settings"'/;
+  assert.match(fnBody('_profileOverviewHtml'), /_profileRow\('data-profile-go="settings" id="prof-row-settings"'/, 'Aperçu');
+  assert.match(fnBody('_profileAccountHtml'), go, 'Compte');
 });
 
 test('navigation : les vues d\'en-tête laissent l\'onglet du bas intact (retour sans perdre le bloc)', () => {
   const sw = fnBody('switchView');
   // #134 (17/12) : la Boutique est aussi une vue de l'en-tête (bouton 🛒 à côté de la cloche)
-  assert.match(main, /const HEADER_VIEWS = \{ profile: 'btn-account', settings: 'btn-settings', shop: 'btn-shop' \};/);
+  assert.match(main, /const HEADER_VIEWS = \{ profile: 'btn-account', settings: 'btn-account', shop: 'btn-shop' \};/);
   assert.match(sw, /if \(!\(viewId in HEADER_VIEWS\)\)/);
-  assert.match(sw, /setAttribute\('aria-current', 'page'\)/);
+  assert.match(sw, /setAttribute\('aria-current', viewId === 'settings' \? 'true' : 'page'\)/);
   assert.match(sw, /if \(viewId === 'profile'\) \{[\s\S]{0,160}renderProfile\(\{ tab: opts\.profileTab \|\| 'overview'/);   // #115 : Aperçu par défaut
   const toggle = fnBody('_toggleHeaderView');
   assert.match(toggle, /if \(isViewActive\(viewId\)\) \{ switchView\(_previousView, \{ keepCollectionTab: true \}\); return; \}/);   // #114 : onglet de Collection conservé au retour
   assert.match(toggle, /_previousView = activeBtn \? activeBtn\.dataset\.view : 'dig';/);
+  // #194 : ouverts depuis le Profil, les Paramètres y ramènent (bouton Retour et Retour du téléphone) ; lien direct : onglet
+  assert.match(sw, /if \(viewId !== 'settings'\) _settingsFrom = null;/);
+  assert.match(fnBody('_viewStack'), /view === 'settings' && _settingsFrom\) return \[\.\.\._viewStack\('profile'\), view\]/);
+  assert.match(main, /getElementById\('btn-settings-back'\)\s*\.addEventListener\('click', \(\) => _viewBack\('settings'\)\)/);
   // Langue changée ou compte relu : la vue Profil ouverte est re-rendue
   assert.match(main, /if \(isViewActive\('profile'\)\)\s+renderProfile\(\);/);
 });
@@ -83,6 +90,16 @@ test('textes du Profil : mêmes clés en fr, en, nl et es ; libellé du bouton �
     ctx.I18n.setLang(lang);
     assert.match(ctx.t('profile.member_since', { date: 'X' }), /X/);
   }
+});
+
+test('bandeau bêta : statut et croix, sans bouton de signalement ; formulaire gardé dans Paramètres (#194)', () => {
+  const beta = read('public/js/beta.js');
+  const banner = beta.slice(beta.indexOf('function _renderBanner'), beta.indexOf('// ── Paramètres'));
+  assert.match(banner, /t\('beta\.banner'\)/);
+  assert.match(banner, /t\('beta\.banner_close'\)/);
+  assert.doesNotMatch(banner, /openReport|banner_report/);
+  assert.match(beta, /querySelector\('#btn-beta-report'\)\?\.addEventListener\('click', openReport\)/);
+  assert.match(fnBody('renderSettings'), /DigBeta\.settingsSectionHtml\(\)/);
 });
 
 test('CSS : liens du Profil ≥ 44 px, bouton d\'en-tête actif visible', () => {

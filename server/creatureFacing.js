@@ -1,0 +1,35 @@
+'use strict';
+/**
+ * Orientation native des illustrations de Diglings (#186) : côté vers lequel regarde la tête sur l'image d'origine.
+ * L'affichage s'en sert pour tourner un Digling dans le sens de sa marche (expéditions). Purement visuel.
+ *
+ * Clé = nom du fichier image (empreinte de l'atelier), pas l'espèce : une nouvelle illustration peut regarder ailleurs.
+ * Image inconnue → 'left', convention de la direction artistique (et sens des emojis d'animaux de repli).
+ * Toute illustration versionnée dans art/creatures/<espèce>/ doit être listée ici (test/expedition-walk-186.test.js).
+ */
+const FACING = Object.freeze({
+  '1d940ef77425a029': 'right',  // aerolo
+  'ca9c14304c7529ce': 'left',   // cendrako
+  '46253e5393fbe710': 'left',   // fougerol
+  '7fc3038419dc040f': 'left',   // frimal
+  '6985574f2b168ec1': 'left',   // fulgaro
+  'edba2ebba5479b83': 'left',   // givrelutin (Niviko)
+  '0c4f5f6604d17581': 'left',   // glaisor
+  'b686e74ab6f91349': 'left',   // karsto
+  'karsto': 'left',             // karsto (public/assets/creatures/caves)
+  'f7b646c48b54d846': 'left',   // lithor
+  '8bdab4a562d29c63': 'left',   // mousselin
+  'ec174b811c05ce21': 'right',  // nacrelle
+  '80a45d778758774b': 'left',   // opalisse
+  '422175f783d4d5fe': 'right',  // prismalo
+  '26d0fcff0b90c3eb': 'left',   // taupyre
+});
+const DEFAULT = 'left';
+
+/** @param {string|null} image URL publique de l'illustration → 'left' | 'right' */
+function facingOf(image) {
+  const m = /([^/]+)\.webp(?:\?.*)?$/.exec(String(image ?? ''));
+  return (m && Object.hasOwn(FACING, m[1]) && FACING[m[1]]) || DEFAULT;
+}
+
+module.exports = { FACING, DEFAULT, facingOf };

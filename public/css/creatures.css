@@ -50,7 +50,7 @@
 .cr-stats dt { opacity: 0.75; }
 .cr-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
 .cr-skills { margin: 4px 0; padding-left: 1.1em; font-size: 0.85rem; }
-@media (min-width: 720px) { .cr-pane { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; } .cr-pane > .mon-note, .cr-pane > .previews-badge, .cr-pane > .mon-msg { grid-column: 1 / -1; } }
+@media (min-width: 720px) { .cr-pane { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; } .cr-pane > .mon-note, .cr-pane > .previews-badge, .cr-pane > .mode-badge, .cr-pane > .mon-msg { grid-column: 1 / -1; } }
 .cr-pane .mon-msg.is-error { color: #ff8a8a; }
 
 /* Visuels validés (atelier d'icônes, #135 17/12) : l'image remplace l'œuf CSS / le pictogramme */
@@ -62,7 +62,7 @@
 .cri { display: flex; flex-direction: column; gap: 10px; }
 .cri-muted { margin: 0; font-size: 0.8rem; opacity: 0.75; }
 .cri-note { margin: 0; font-size: 0.85rem; color: #ffcf7a; }
-.cri-msg { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(120, 220, 140, 0.12); font-size: 0.85rem; }
+.cri-msg { margin: 0; text-wrap: balance; padding: 6px 10px; border-radius: 8px; background: rgba(120, 220, 140, 0.12); font-size: 0.85rem; }
 .cri-msg.is-error { background: rgba(255, 110, 110, 0.12); color: #ff9a9a; }
 .cri-scene { position: relative; height: 170px; display: grid; place-items: center; border-radius: 14px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 70%, rgba(255, 170, 70, 0.28), transparent 65%), linear-gradient(180deg, #2a1d12, #17110b); }
@@ -93,7 +93,7 @@
 .cri-tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; border: 1px dashed rgba(255, 207, 122, 0.6); color: #ffcf7a; }
 .cri-bar { height: 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 .cri-bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9771a, #ffcf7a); border-radius: 8px; transition: width 0.8s linear; }
-.cri-pct { margin: 4px 0 0; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.cri-pct { margin: 4px 0 0; text-wrap: balance; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .cri-gauges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cri-gauge { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 200, 120, 0.2); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .cri-g-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.85rem; }
@@ -149,23 +149,23 @@
 .crx-row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; flex-wrap: wrap; }
 .crx-state { font-weight: 600; }
 .crx-left { font-variant-numeric: tabular-nums; color: #ffcf7a; }
-.crx-scene { --crx-p: 0; position: relative; width: 100%; aspect-ratio: 3 / 1.25; border-radius: 10px; overflow: hidden; background: #2b3a2b center 62% / cover no-repeat; }
+.crx-scene { --crx-at: 0; position: relative; width: 100%; aspect-ratio: 3 / 1.25; border-radius: 10px; overflow: hidden; background: #2b3a2b center 62% / cover no-repeat; }
 .crx-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.25)); pointer-events: none; }
-/* La créature parcourt le chemin : aller (départ → exploration) puis retour ; sautillement léger pendant la marche */
+/* #186 : --crx-at (0 = point de départ, 1 = lieu exploré) suit le temps écoulé ; .crx-turn tourne la tête vers la destination */
 .crx-walker { position: absolute; bottom: 10%; width: 22%; max-width: 76px; aspect-ratio: 1; display: grid; place-items: center; font-size: 2rem; z-index: 1;
-  left: calc(4% + var(--crx-p) * 72%); transition: left 1s linear; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45)); }
+  left: calc(4% + var(--crx-at) * 72%); transition: left 1s linear; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45)); }
+.crx-turn { display: grid; place-items: center; width: 100%; height: 100%; transition: transform 0.35s ease-in-out; }
+.crx-scene.is-flip .crx-turn { transform: scaleX(-1); }
+.crx-scene.is-snap .crx-walker, .crx-scene.is-snap .crx-turn { transition: none; }
 .crx-walker img { width: 100%; height: 100%; object-fit: contain; animation: crx-hop 0.9s ease-in-out infinite; }
 .crx-scene.is-explore .crx-walker img { animation: crx-sniff 2.4s ease-in-out infinite; }
-.crx-scene.is-return .crx-walker img { transform: scaleX(-1); animation: crx-hop-back 0.9s ease-in-out infinite; }
-.crx-scene.is-return .crx-walker { left: calc(76% - (var(--crx-p) - 0.9) * 720%); }
-.crx-scene.is-back .crx-walker { left: 4%; }
 .crx-scene.is-back .crx-walker img { animation: crx-wiggle 1.2s ease-in-out infinite; }
+.crx-scene[data-off] .crx-walker img, .crx-scene[data-off]::before { animation-play-state: paused !important; }
 .crx-scene.is-back::before { content: '🎒'; position: absolute; left: calc(4% + min(22%, 76px) - 8px); bottom: 12%; font-size: 1.4rem; z-index: 2; animation: crx-wiggle 1.2s ease-in-out infinite; }
 @keyframes crx-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7%); } }
-@keyframes crx-hop-back { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-7%); } }
 @keyframes crx-sniff { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg) translateY(-3%); } 60% { transform: rotate(5deg); } }
 @keyframes crx-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
-@media (prefers-reduced-motion: reduce) { .crx-walker, .crx-walker img, .crx-scene.is-back::before { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .crx-walker, .crx-turn, .crx-walker img, .crx-scene.is-back::before { animation: none !important; transition: none !important; } }
 /* Boutons de l'exploration : le volet Collection n'a pas le style commun des boutons (#132) → style local explicite */
 .crx .btn { border: 1px solid rgba(255, 210, 140, 0.35); border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: #f4ead8; font-weight: 600; cursor: pointer; }
 .crx .btn-primary { background: linear-gradient(180deg, #f0b24a, #c9771a); color: #2a1600; border-color: #ffcf7a; }
@@ -232,6 +232,8 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 .cr-bh { font-weight: 700; margin-top: 8px; }
 .cr-bsrc { margin: 4px 0 0; padding-left: 1.1em; font-size: 0.85rem; }
 .cr-bsrc li + li { margin-top: 3px; }
+.cr-mat { display: inline-block; vertical-align: -0.3em; }   /* #167 : matériau illustré dans un texte */
+.cr-mat img { display: block; width: 1.5em; height: 1.5em; object-fit: contain; }
 
 /* ── #157 (recette du 24/12) : boutons de l'incubateur et des cartes d'œufs lisibles — le volet n'hérite d'aucun style commun
    de bouton (cf. .crx #158) ; CTA « Faire éclore » / « Fermer » doré et bien visible, action disponible ≠ grisée ── */
@@ -310,14 +312,65 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 .cr-fossil-chip.is-sold_out { opacity: 0.5; text-decoration: line-through; }
 .cr-fossil-help > summary { min-height: 28px; color: #ffcf7a; }
 
-/* ── Diglings animés (#185, prototype) : planche par-dessus l'illustration fixe, qui reste le repli ─────────── */
+/* Catalyseurs d'éclosion dans l'écran de l'incubateur (#169) */
+.cri-cats { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: rgba(90, 220, 180, 0.07); border: 1px solid rgba(120, 235, 200, 0.25); }
+.cri-cats-h { font-size: 0.85rem; }
+.cri-cats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cri-cat { position: relative; min-height: 74px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: inherit; font-size: 0.82rem; cursor: pointer; }
+.cri-cat img { width: 40px; height: 40px; object-fit: contain; }
+.cri-cat-n { position: absolute; top: 4px; right: 6px; font-size: 0.75rem; opacity: 0.9; font-variant-numeric: tabular-nums; }
+.cri-cat.is-on { border-color: #8ff0cf; background: rgba(120, 235, 200, 0.18); }
+.cri-cat:focus-visible { outline: 2px solid #8ff0cf; outline-offset: 2px; }
+.cri-cat:disabled { opacity: 0.45; filter: grayscale(0.6); cursor: not-allowed; }
+.cri-cat-ask { display: flex; flex-direction: column; gap: 6px; }
+.cri-cat-ask p { margin: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.cri-cat-loss { color: #ffcf7a; }
+.cri-boost { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 55%, rgba(150, 255, 215, 0.55), rgba(90, 220, 180, 0.2) 40%, transparent 68%); animation: cri-boost 1.1s ease-out; }
+@keyframes cri-boost { 0% { opacity: 0; transform: scale(0.5); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .cri-boost { animation: none; } }
+
+/* ── #170 — régime de l'espèce et butins naturels (pastilles illustrées) ── */
+.cr-diet { align-self: flex-start; margin-top: 3px; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+  background: rgba(143, 200, 120, 0.16); border: 1px solid rgba(143, 200, 120, 0.5); }
+.crx-zone.has-forage { grid-template-areas: 'th info' 'fo fo' 'go go'; }
+@media (min-width: 420px) { .crx-zone.has-forage { grid-template-areas: 'th info go' 'fo fo fo'; } }
+.crx-forage { grid-area: fo; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.crx-fo-title, .crx-fo-none { font-size: 0.76rem; opacity: 0.85; }
+.crx-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.crx-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 9px; font-size: 0.76rem; line-height: 1.2;
+  background: rgba(0, 0, 0, 0.26); border: 1px solid rgba(255, 255, 255, 0.16); font-variant-numeric: tabular-nums; }
+.crx-chip img { width: 24px; height: 24px; object-fit: contain; }
+.crx-chip.rar-peu-commun { border-color: rgba(120, 210, 140, 0.6); }
+.crx-chip.rar-rare { border-color: rgba(110, 170, 255, 0.75); }
+.crx-chip.is-seed { background: rgba(80, 130, 220, 0.2); }
+.crx-bag .crx-chips { margin-top: 6px; }
+@media (max-width: 359px) { .crx-chip { font-size: 0.7rem; padding: 1px 5px 1px 2px; gap: 2px; } .crx-chip img { width: 20px; height: 20px; } }
+.crx-chips.is-new .crx-chip { animation: crx-pop 0.45s ease-out both; }
+.crx-chips.is-new .crx-chip:nth-child(2) { animation-delay: 0.1s; }
+.crx-chips.is-new .crx-chip:nth-child(n + 3) { animation-delay: 0.2s; }
+.crx-chips.is-new .crx-chip.is-seed { box-shadow: 0 0 10px rgba(110, 170, 255, 0.7); }
+@keyframes crx-pop { from { opacity: 0; transform: translateY(8px) scale(0.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .crx-chips.is-new .crx-chip { animation: none; } }
+
+/* ── Diglings animés (#185) : planche par-dessus l'illustration fixe, qui reste le repli ─────────── */
 .dga { position: relative; display: block; width: 100%; height: 100%; }
-.dga.is-on > img { visibility: hidden; }
+.dga.is-on > img { visibility: hidden; animation: none !important; }
 .dga-view { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.dga.is-flip > .dga-view { transform: scaleX(-1); }
 .dga-body { position: absolute; inset: 0; transform-origin: 50% 82%; }
 .dga-strip { position: absolute; left: 0; top: 0; height: 100%; background: left top / 100% 100% no-repeat; }
-.dga-demo summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: 0.88rem; }
+.dga-demo { border-radius: 12px; border: 1px dashed rgba(34, 211, 238, 0.6); background: rgba(34, 211, 238, 0.07); padding: 0 12px; }
+.dga-demo > summary { cursor: pointer; min-height: 56px; display: flex; align-items: center; gap: 10px; font-size: 0.95rem; list-style: none; }
+.dga-demo > summary::-webkit-details-marker { display: none; }
+.dga-demo > summary::after { content: '›'; margin-left: auto; font-size: 1.6rem; transition: transform 0.2s; }
+.dga-demo[open] > summary::after { transform: rotate(90deg); }
+.dga-demo > summary:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; border-radius: 8px; }
+.dga-ava { width: 48px; height: 48px; flex: 0 0 auto; }
+.dga-ava img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.dga-body-box { display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; }
+.dga-body-box .crx-scene { max-width: 560px; margin: 0 auto; }
+.dga-body-box .dga-note { margin: 0; font-size: 0.8rem; color: #b8c0d4; }
+.crx-scene.is-still .crx-walker, .crx-scene.is-still .crx-walker img { animation: none; transition: none; }
+@media (min-width: 720px) { .cr-pane > .dga-demo { grid-column: 1 / -1; } }
 .dga-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .dga-tile { margin: 0; text-align: center; font-size: 0.78rem; }
 .dga-stage { display: block; position: relative; overflow: hidden; aspect-ratio: 1; max-width: 180px; margin: 0 auto 2px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }

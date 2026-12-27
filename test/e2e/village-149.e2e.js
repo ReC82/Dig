@@ -149,7 +149,7 @@ const tileToScreen = (page, tx, ty) => page.evaluate(([tx, ty]) => {
       await page.screenshot({ path: `${SHOTS}/village149-${tag}-${phase}-selection.png` });
       await page.click('.vil-sheet .vil-x'); await pause(300);
       // placement : Entrepôt (grille marquée, aperçu vert/rouge) puis annulation
-      await page.evaluate(() => { const b = [...document.querySelectorAll('.vil-sheet button')].find(x => /Construire/.test(x.textContent)); b && b.click(); });
+      await page.evaluate(() => { const b = document.querySelector('.vil-bub-build'); b && b.click(); });
       await pause(300);
       await page.evaluate(() => { const li = [...document.querySelectorAll('.vil-cat-item')].find(x => /Entrepôt/.test(x.textContent)); const b = li && li.querySelector('button'); b && b.click(); });
       await pause(400);

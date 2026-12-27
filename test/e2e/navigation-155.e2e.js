@@ -134,7 +134,7 @@ const dismiss = page => page.evaluate(() => {
 
     // 5. Paramètres → zone sensible → réinitialisation (confirmation refusée)
     const before = await page.evaluate(() => ({ coins: GameState.coinsCents, quests: Object.keys(GameState.quests).length }));
-    await page.click('#btn-settings');
+    await page.click('#btn-account'); await page.click('#prof-row-settings');
     await pause(600);
     const s0 = await page.evaluate(() => ({ det: !!document.getElementById('settings-danger'), open: document.getElementById('settings-danger')?.open,
       btnVisible: !!document.getElementById('btn-reset')?.checkVisibility() }));

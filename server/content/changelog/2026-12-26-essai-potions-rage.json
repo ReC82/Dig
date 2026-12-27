@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-26-essai-potions-rage",
+  "ticket": 166,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🧪",
+  "link": "dig",
+  "audience": "registered",
+  "image": "/assets/rage/rage_2-256.webp",
+  "titles": {
+    "fr": "Essaie les potions de Rage gratuitement",
+    "en": "Try the Rage potions for free",
+    "nl": "Probeer de Woededranken gratis",
+    "es": "Prueba gratis las pociones de Furia"
+  },
+  "summaries": {
+    "fr": "Touche la fiole marquée TEST, à côté de ta jauge de Rage, pour ouvrir une mine d'essai. Tu y bois trois potions de durées différentes et tu détruis des blocs d'essai. Rien n'est dépensé ni gagné dans ta partie.",
+    "en": "Tap the flask marked TEST, next to your Rage gauge, to open a trial mine. Drink three potions of different lengths there and smash blocks on loan. Nothing is spent or earned in your game.",
+    "nl": "Tik op het flesje met TEST, naast je Woedemeter, om een proefmijn te openen. Je drinkt er drie drankjes met een verschillende duur en vernietigt geleende blokken. In je spel wordt niets verbruikt of verdiend.",
+    "es": "Toca el frasco marcado PRUEBA, junto a tu barra de Furia, para abrir una mina de prueba. Allí bebes tres pociones de distinta duración y destruyes bloques prestados. En tu partida no se gasta ni se gana nada."
+  }
+}

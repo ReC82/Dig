@@ -83,11 +83,14 @@ test('raccordement : chaque pictogramme déployable est lu par le jeu au bon end
   const upgrades = read('public/js/upgrades.js'), quests = read('public/js/quests.js'), missions = read('public/js/dailyMissions.js');
   for (const u of UI_TARGETS.filter(x => x.deployable)) {
     let wired;
-    if (u.zone === 'nav' || u.zone === 'header') wired = new RegExp(`data-ui-icon="${u.id}"`).test(html);
+    if (u.id === 'parametres') wired = main.includes("UiIcons.html('parametres'");   // #194 : ligne du Profil
+    else if (u.zone === 'nav' || u.zone === 'header') wired = new RegExp(`data-ui-icon="${u.id}"`).test(html);
     else if (u.zone === 'upgrades') wired = /UiIcons\.html\(`upgrade_\$\{def\.id\}`/.test(main) && upgrades.includes(`id: '${u.id.slice(8)}'`);
     else if (u.zone === 'quests') wired = /UiIcons\.html\(`quete_\$\{def\.id\}`/.test(main) && quests.includes(`id: '${u.id.slice(6)}'`);
     else wired = new RegExp(`data-ui-(icon|lead)="${u.id}"`).test(html) || main.includes(`'${u.id}'`) || help.includes(`'${u.id}'`)
-      || read('public/js/runes.js').includes(`uiIcon = '${u.id}'`) || read('public/js/monuments.js').includes(`uiLead = '${u.id}'`);   // #167
+      || read('public/js/runes.js').includes(`uiIcon = '${u.id}'`) || read('public/js/monuments.js').includes(`uiLead = '${u.id}'`)   // #167
+      || read('public/js/pvp.js').includes(`data-ui-icon="${u.id}"`)   // #195
+      || read('public/js/village.js').includes(`bubble('${u.id}'`);   // #193
     assert.ok(wired, `pictogramme raccordé au jeu : ${u.id}`);
   }
   // Missions du jour : emblèmes du catalogue #68 (mission:<id>), lus par le jeu sous mission_<id>, sans doublon ui:
@@ -97,7 +100,6 @@ test('raccordement : chaque pictogramme déployable est lu par le jeu au bon end
   // Emplacements exacts : la cible Collection est l'onglet de navigation, pas un objet de collection
   assert.match(html, /data-view="collection"[\s\S]{0,200}<span class="nav-icon" data-ui-icon="collection">📦<\/span>/);
   assert.match(html, /id="btn-account"[\s\S]{0,400}data-ui-icon="profil"/);
-  assert.match(html, /id="btn-settings"[\s\S]{0,400}data-ui-icon="parametres"/);
   assert.match(html, /<script src="js\/uiIcons\.js"><\/script>[\s\S]*<script src="js\/main\.js">/);
   // Logo et images de blocs : jamais touchés par ce module
   assert.doesNotMatch(html, /id="game-logo"[^>]*data-ui-icon/);
@@ -310,13 +312,14 @@ test('lecture propriétaire du 10/11 : « Actuelle en jeu » = ce que le jeu des
   const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
   const by = id => uiOrigin(UI_TARGETS.find(u => u.id === id));
   // Boutons ronds de l'en-tête : dessins vectoriels du jeu (et non 👤 ⚙ 🔔 ?)
-  for (const id of ['aide', 'profil', 'parametres', 'actualites']) {
+  for (const id of ['aide', 'profil', 'actualites']) {
     const o = by(id);
     assert.strictEqual(o.kind, 'svg', id);
     assert.match(o.svg, /^<svg\b[\s\S]*<\/svg>$/);
     assert.ok(!/<script|\son\w+=/i.test(o.svg));
     assert.ok(html.includes(`data-ui-icon="${id}"`), id);
   }
+  assert.deepStrictEqual([by('parametres').kind, by('parametres').emoji], ['emoji', '⚙']);   // #194 : ligne du Profil, plus d'engrenage dans l'en-tête
   // Stockage seul : jamais présenté comme « en jeu »
   for (const id of ['logo', 'blocs_mines']) { const o = by(id); assert.strictEqual(o.kind, 'none'); assert.ok(o.label.length > 10); }
   assert.match(by('blocs_mines').label, /texte seul/);

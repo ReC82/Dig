@@ -199,4 +199,4 @@ if (require.main === module) {
   process.stdout.write(JSON_OUT ? `${JSON.stringify(a, null, 2)}\n` : `${report(a)}\n`);
 }
 
-module.exports = { analyse, report, TRACKS };
+module.exports = { analyse, report, TRACKS, profiles, unitsPerHour };

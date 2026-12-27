@@ -244,7 +244,7 @@ test('routes : catalogue public, administration protégée', async (t) => {
   assert.strictEqual(admin.body.published.types.find(x => x.id === 'basalte').active, false);
   assert.ok(admin.body.antibotSegments.length >= 3);
   const audit = await call('GET', '/api/admin/blocks/audit');
-  assert.deepStrictEqual(audit.body.audit.map(a => a.action), ['rollback', 'publish', 'draft_add', 'content:festive-december-2026', 'content:surface-fade', 'content:step-b-ores', 'migrate']);
+  assert.deepStrictEqual(audit.body.audit.map(a => a.action), ['rollback', 'publish', 'draft_add', 'decision:issue167-chosen-block-images', 'content:festive-december-2026', 'content:surface-fade', 'content:step-b-ores', 'migrate']);
 });
 
 test.after(() => {

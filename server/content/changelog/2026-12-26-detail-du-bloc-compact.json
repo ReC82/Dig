@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-26-detail-du-bloc-compact",
+  "ticket": 174,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔎",
+  "link": "dig",
+  "audience": "all",
+  "titles": {
+    "fr": "Détail du bloc : deux onglets, Pioche et Pièces",
+    "en": "Block details: two tabs, Pickaxe and Coins",
+    "nl": "Blokdetails: twee tabbladen, Houweel en Munten",
+    "es": "Detalle del bloque: dos pestañas, Pico y Monedas"
+  },
+  "summaries": {
+    "fr": "Touche les dégâts ou les pièces sous le bloc : tes totaux restent visibles en haut, et tes bonus sont rangés par catégorie. Déplie une catégorie pour voir chaque bonus. Tes gains ne changent pas.",
+    "en": "Tap the damage or the coins under the block: your totals stay visible at the top, and your bonuses are sorted by category. Open a category to see each bonus. Your gains don't change.",
+    "nl": "Tik op de schade of de munten onder het blok: je totalen blijven bovenaan zichtbaar en je bonussen staan per categorie. Open een categorie om elke bonus te zien. Je winst verandert niet.",
+    "es": "Toca el daño o las monedas bajo el bloque: tus totales siguen visibles arriba y tus bonus están ordenados por categoría. Abre una categoría para ver cada bonus. Tus ganancias no cambian."
+  }
+}

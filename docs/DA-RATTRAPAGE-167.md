@@ -29,17 +29,36 @@ Légende : ✅ IA en jeu · 🟡 proposition IA existante non appliquée · ⬜ 
 | `ui:runes` — icône ronde des runes près du bloc | ⬜ 🔮 (même emoji que Fragments) | ✅ pierre gravée d'une rune violette | grisée sans stock, halo violet si rune active (inchangé) ; une vignette d'actualité « runes » IA existait déjà (`public/assets/news/v1/runes-256.webp`, glyphe plus fin, moins lisible à 30 px) |
 | `ui:objets_speciaux` — onglet « Objets spéciaux » de l'inventaire | ⬜ 🥚 | ✅ œuf mystère fêlé dans un nid de paille | ne montre aucune espèce (ni yeux ni griffes) ; distinct des œufs d'espèces |
 
+### Lot 2 — Fer météorique et médailles (27/12/2026)
+
+| Cible | Avant | Après | Remarque |
+|---|---|---|---|
+| Bloc `fer_meteorique` | 🟡 ☄ (image IA du 17/12 appliquée au seul BROUILLON du catalogue) | ✅ pierre métallique sombre à cratères | aucun appel : choix de l'atelier publié une fois (`blockCatalog.publishChosenImages`) |
+| Blocs `cristal_ancien`, `festif_boule_neige`, `festif_paquet_cadeau`, `festif_bonnet_noel`, `festif_bouchon_champagne` | 🟡 même cas | ✅ | idem |
+| `ui:medaille_argent`, `ui:medaille_bronze` | ⬜ 🥈 🥉 | ✅ même forme que l'or | 1 essai chacune |
+| `ui:quete_coins100`, `ui:quete_find_gem` | ⬜ | ✅ images de `pieces` et `gemmes` | réutilisation (`reuse` de `provenance.json`), aucun appel |
+| Matériaux légendaires cités dans le bestiaire et la chasse aux œufs | ⬜ emoji | ✅ image du bloc | `_matIcons` de `public/js/creatures.js` |
+| Bombes (pétard, bombe de roche) | ⬜ | ⬜ **refusées par OpenAI** (`moderation_blocked`, 0 USD) | arrêt : pas de reformulation pour contourner le filtre ; charges à minerai et à gemmes non demandées. Emoji conservé ; seule voie : image fournie par le propriétaire |
+
+**À retenir** : pour un BLOC, « Appliquer » dans l'atelier n'écrit que le brouillon ; il faut ensuite publier le catalogue de blocs.
+Images existantes mais jamais choisies, donc laissées en emoji : `festif_bonhomme_neige`, `festif_pain_epices` (rendu « caillou »).
+
+### Cibles ajoutées par d'autres tickets
+
+| Cible | Avant | Après | Remarque |
+|---|---|---|---|
+| `ui:duel` — raccourci « Duel » de l'écran de minage (#195, 26/12/2026) | ⬜ ⚔️ | ✅ deux mineurs face à face | 1 essai ; même pipeline et même import unique au démarrage |
+
+Les dégâts affichés sous le bloc réutilisent `upgrade_pickaxe` (#195, aucun appel).
+
 ### Pictogrammes d'interface restants (`ui:`), constat du 25/12/2026 sur la production
 
-⬜ sans image appliquée (26) : `medaille_argent` 🥈, `medaille_bronze` 🥉 (la médaille d'or est IA → série à
-compléter en priorité, même forme), `upgrade_fragment_shop` 🔮, `upgrade_block_reroll` 🔄, `quete_depth25` 🗺,
-`quete_coins100` 💰, `quete_find_gem` 💎, `quete_upgrade5` 🔧, `info` ℹ️, `saison_theme` 🏮, `points_recompense` 🏅,
+⬜ sans image appliquée (22 après le lot 2) : `upgrade_fragment_shop` 🔮, `upgrade_block_reroll` 🔄, `quete_depth25` 🗺, `quete_upgrade5` 🔧, `info` ℹ️, `saison_theme` 🏮, `points_recompense` 🏅,
 `cadeaux_boutique` 🎁, `coffres` 📦, `argent_reel` 💶 (⛔ tant que la monétisation est fermée), `pack_gems_5/20/60` 💎
 (⛔ idem), `pioche_entretien` ⛏, `pioche_reserve` 🔋, `pioche_vitesse` ⏱, `pioche_recharge` ⚡, `fragments` 🔮,
 `objectifs` 🎯, `missions_jour` 🎯, `badges` 🏅, `evenements` 🎉.
 
-Réutilisation possible avant tout appel : `quete_coins100` ← image IA de `pieces` ; `quete_find_gem` ← `gemmes` ;
-`coffres` ← coffre simple (`chest:simple`) — via « Réutiliser » de l'atelier (aucun coût).
+Réutilisation possible avant tout appel : `coffres` ← coffre simple (`chest:simple`) — via « Réutiliser » de l'atelier (aucun coût).
 
 ### Autres familles
 
@@ -47,16 +66,24 @@ Réutilisation possible avant tout appel : `quete_coins100` ← image IA de `pie
 |---|---|---|
 | Coffres de la boutique (`chest:`) | ✅ simple, rare, antique | — |
 | Missions du jour (`mission:`) | ✅ 6 emblèmes publiés | — |
-| Blocs / minerais (bibliothèque v1, #22) | ✅ 12 blocs appliqués dans l'atelier | vérifier les blocs festifs/nouveaux au prochain lot |
+| Blocs / minerais (bibliothèque v1, #22) | ✅ tous les blocs ordinaires, 4 festifs sur 6 | bonhomme de neige et pain d'épices |
 | Potions Rage (#166) | ✅ 3 potions + emblème | — |
+| Atelier d'alchimie + catalyseurs (#169) | ✅ bâtiment `alchemy-1` + 3 catalyseurs (`public/assets/alchemy/`) | — |
+| Butins naturels d'expédition (#170) | ✅ 8 ressources + 2 graines (`public/assets/creatures/resources/v1/`), destination `rives_lac` | — |
+| Cultures du village (#171, recette) | ✅ 7 stades sur parcelle (`crop-*`), 2 graines, 2 récoltes, seau d'eau | lampiole mûre : sillon avant sans fleur |
+| Puits (#172, recette) | ✅ bâtiment `well-1`, conduit `well-shaft`, seau vide / plein `well-bucket-*` | — |
+| Fonte de la Forge (#181, recette) | ✅ fourneau `furnace-off` / `furnace-on`, lingot `ingot-iron` | — |
+| Atelier d'artisanat et clés (#182, recette) | ✅ bâtiment `crafting-1`, clés `key-commun` / `key-rare` / `key-epique` | — |
+| Sanctuaire de lithomancie (#183) | ✅ bâtiment `sanctuary-1`, maître des pierres `ritual-off` / `ritual-on`, 17 pierres `affinity-*` définitives (les 5 dernières générées le 26/12 après recharge des crédits) | Rien |
+| Grotte des Karstos (#184) | ✅ créature et œuf `karsto`, carte, arène et nid définitifs (`public/assets/creatures/caves/v2/`, outil `tools/creatures/generate-cave.js`, 26/12) | Rien |
 | Créatures et œufs d'espèces | ✅ 4 espèces + œufs | ⛔ jamais d'espèce non validée |
-| Village (terrain, maison, forge, incubateur) | ✅ #149/#157 | — |
-| Bombes (icône ronde + rayon de la Boutique) | ⬜ emoji 💣 et emoji propre à chaque bombe | lot 2 : une illustration par bombe existante |
+| Village (terrain, maison, forge, incubateur) | ✅ #149/#157 ; #173 : arbres, sapin, buisson, sentier et panneau dessinés | — |
+| Bombes (icône ronde + rayon de la Boutique) | ⬜ emoji ; génération refusée par OpenAI (lot 2) | image fournie par le propriétaire, sinon emoji |
 | Reliques, badges | 🟡 quelques images IA (6 reliques, 3 badges) | lot ultérieur, par famille |
 | Logo, contrôles utilitaires (fermer, retour, aide), photos | ⛔ hors périmètre (#41, ticket) | — |
 
-## Prochain lot proposé (lot 2, ≤ 6 images)
+## Prochain lot proposé (lot 3, ≤ 6 images)
 
-1. `medaille_argent`, `medaille_bronze` (compléter la série de l'or).
-2. Bombes : une icône par bombe existante (à raccorder comme les runes, repli emoji).
-3. Réutilisations sans coût : `quete_coins100`, `quete_find_gem`, `coffres`.
+1. `upgrade_fragment_shop` et `fragments` (même cristal), `upgrade_block_reroll`.
+2. `pioche_reserve`, `pioche_vitesse`, `pioche_recharge`.
+3. Réutilisation sans coût : `coffres` (demande d'accepter une image `chest:` comme source).

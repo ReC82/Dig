@@ -1,6 +1,6 @@
 # Diglings animés — standard PROPOSÉ (#185)
 
-**Statut : prototype sur Opalisse.** Ce standard ne devient obligatoire pour les nouvelles espèces qu'après l'avis positif
+**Statut : prototype sur Opalisse, en essai public.** Ce standard ne devient obligatoire pour les nouvelles espèces qu'après l'avis positif
 du propriétaire. D'ici là : aucune autre espèce générée, aucune publication d'espèce bloquée.
 
 ## Principe
@@ -30,4 +30,13 @@ changée dans l'atelier, planche en erreur, « réduire les animations », optio
 
 ## Interrupteur
 Panel → Diglings → Espèces & visuels → « 🎞️ Animations des Diglings » : `off` (retour immédiat aux images fixes),
-`test` (Digling de recette, défaut), `public` (GO + note).
+`test` (défaut : démonstration visuelle ouverte à tous les inscrits, sans posséder l'espèce ; seuls les Diglings de recette sont
+aussi animés dans leur fiche), `public` (tous les Diglings illustrés, GO + note).
+
+## Démonstration (GO du propriétaire du 27/12/2026)
+Collection → Diglings → « Opalisse prend vie » (TEST). Données : `animDemo` de `GET /api/creatures`, en lecture seule. Aucune
+créature créée, aucun appel au serveur depuis la démonstration.
+
+## Expéditions
+Le sens de marche appartient à la scène (#186, `.crx-turn` et `server/creatureFacing.js`) ; l'animation ne choisit que la boucle
+marche ou repos selon l'étape.

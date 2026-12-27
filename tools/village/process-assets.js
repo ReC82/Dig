@@ -15,7 +15,7 @@
  * Contrôles : mosaïque 5×5 (répartition par coordonnées) et mesure des raccords (écart moyen au bord ÷ écart moyen
  * entre colonnes intérieures voisines ; ≈ 1 = raccord invisible).
  *
- * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings]
+ * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --nature | --crops | --well | --smelt | --keys | --litho [--only id,id]]
  */
 'use strict';
 
@@ -137,9 +137,10 @@ async function processTerrain(checksDir) {
   return report;
 }
 
-async function processBuilding(id) {
+async function processBuilding(id, sizes = Assets.BUILDING_SIZES) {
   const src = latest(id);
   const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let k = 3; k < data.length; k += 4) if (data[k] <= 3) data[k] = 0;   // voile invisible laissé par le modèle (alpha ≤ 3/255)
   let x0 = info.width, y0 = info.height, x1 = -1, y1 = -1, transparent = 0;
   for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
     const a = data[(y * info.width + x) * 4 + 3];
@@ -158,7 +159,7 @@ async function processBuilding(id) {
   const square = await sharp({ create: { width: side, height: side, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite([{ input: crop, left: Math.round((side - w) / 2), top: side - h }]).png().toBuffer();
   const out = {};
-  for (const size of Assets.BUILDING_SIZES) {
+  for (const size of sizes) {
     const file = path.join(OUT, `${id}-${size}.webp`);
     await sharp(square).resize(size, size, { kernel: 'lanczos3' }).webp({ quality: 86, alphaQuality: 100, effort: 6 }).toFile(file);
     out[size] = fs.statSync(file).size;
@@ -166,14 +167,70 @@ async function processBuilding(id) {
   return { source: path.relative(ROOT, src), bbox: { x0, y0, w, h }, transparentShare: Number(tr.toFixed(3)), bytes: out };
 }
 
+/** Culture (#171) : image entière sans recadrage — le carré de terre garde exactement la même place à chaque stade. */
+async function processCrop(id) {
+  const src = latest(id);
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let k = 3; k < data.length; k += 4) if (data[k] <= 3) data[k] = 0;   // voile invisible laissé par le modèle (alpha ≤ 3/255)
+  const alpha = (x, y) => data[(y * info.width + x) * 4 + 3];
+  if (info.width !== info.height || [[0, 0], [info.width - 1, 0], [0, info.height - 1], [info.width - 1, info.height - 1]].some(([x, y]) => alpha(x, y) > 0)) throw new Error(`${id} : image carrée à coins transparents attendue`);
+  for (let p = 0; p < info.width * info.height; p++) if (data[p * 4 + 3] === 0) data[p * 4] = data[p * 4 + 1] = data[p * 4 + 2] = 0;
+  const out = {};
+  for (const size of Assets.BUILDING_SIZES) {
+    const file = path.join(OUT, `${id}-${size}.webp`);
+    await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).resize(size, size, { kernel: 'lanczos3' }).webp({ quality: 86, alphaQuality: 100, effort: 6 }).toFile(file);
+    out[size] = fs.statSync(file).size;
+  }
+  return { source: path.relative(ROOT, src), bytes: out };
+}
+
+/** Puits (#172) : bâtiment, fond opaque du conduit, seau vide et plein dans le MÊME cadre (aucun recadrage). */
+async function processWell() {
+  const src = latest('well-shaft'), out = { 'well-1': await processBuilding('well-1') };
+  for (const size of Assets.BUILDING_SIZES) await sharp(src).removeAlpha().resize(size, size, { kernel: 'lanczos3' }).webp({ quality: 82, effort: 6 }).toFile(path.join(OUT, `well-shaft-${size}.webp`));
+  for (const id of ['well-bucket-empty', 'well-bucket-full']) out[id] = await processCrop(id);
+  return out;
+}
+
 async function main() {
   const i = process.argv.indexOf('--checks');
   const checks = i > 0 ? process.argv[i + 1] : null;
   // --buildings : seulement les bâtiments (les textures de sol déjà livrées ne sont pas réencodées)
+  // --crops : seulement les cultures (#171) ; --well : seulement le puits et son écran (#172)
+  if (process.argv.includes('--nature')) {   // #173 : arbres, buisson
+    const o = {}; for (const { file } of Object.values(Assets.NATURE)) o[file] = await processBuilding(file, Assets.NATURE_SIZES);
+    console.log(JSON.stringify(o, null, 2)); return;
+  }
+  if (process.argv.includes('--well')) { console.log(JSON.stringify(await processWell(), null, 2)); return; }
+  // --smelt : seulement la fonte (#181) — fourneau éteint et allumé dans le MÊME cadre, lingot recadré
+  if (process.argv.includes('--smelt')) {
+    const out = { 'ingot-iron': await processBuilding('ingot-iron') };
+    for (const id of ['furnace-off', 'furnace-on']) out[id] = await processCrop(id);
+    console.log(JSON.stringify(out, null, 2)); return;
+  }
+  // --keys : atelier d'artisanat et clés de coffre (#182)
+  if (process.argv.includes('--keys')) {
+    const out = {};
+    for (const id of ['crafting-1', ...Assets.KEY_FILES]) out[id] = await processBuilding(id);
+    console.log(JSON.stringify(out, null, 2)); return;
+  }
+  // --litho : sanctuaire, maître des pierres (deux états, même cadre) et pierres d'affinité (#183)
+  if (process.argv.includes('--litho')) {
+    const o = process.argv.indexOf('--only'), only = o > 0 ? process.argv[o + 1].split(',') : null, want = id => !only || only.includes(id);
+    const out = {};
+    for (const id of ['sanctuary-1', ...Assets.AFFINITY_FILES].filter(want)) {
+      out[id] = await processBuilding(id);
+    }
+    for (const id of Assets.RITUAL_FILES.filter(want)) out[id] = await processCrop(id);
+    console.log(JSON.stringify(out, null, 2)); return;
+  }
+  const crops = {};
+  if (!process.argv.includes('--buildings')) for (const file of Assets.CROP_FILES) crops[file] = await processCrop(file);
+  if (process.argv.includes('--crops')) { console.log(JSON.stringify({ crops }, null, 2)); return; }
   const terrain = process.argv.includes('--buildings') ? null : await processTerrain(checks);
   const buildings = {};
   for (const set of Object.values(Assets.BUILDINGS)) for (const { file } of Object.values(set)) buildings[file] = await processBuilding(file);
-  console.log(JSON.stringify({ terrain, buildings }, null, 2));
+  console.log(JSON.stringify({ terrain, crops, buildings }, null, 2));
 }
 
 if (require.main === module) main().catch(err => { console.error(err); process.exit(1); });

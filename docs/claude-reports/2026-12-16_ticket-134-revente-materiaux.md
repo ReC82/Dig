@@ -4,6 +4,312 @@ Lien : https://github.com/ReC82/Dig/issues/134 · branche `feature/134-revente-m
 
 ---
 
+# Mise à jour du 26/12/2026 (2) — Barème accessible appliqué, bombe liée au matériau d'origine
+
+Ticket #134 — « [P1][Économie] Appliquer barèmes A/A/B et corriger compatibilité des bombes » :
+https://github.com/ReC82/Dig/issues/134. Commentaire traité : ton GO « 1A matériaux, 2A runes, 3B bombes, 4 oui »
+(https://github.com/ReC82/Dig/issues/134#issuecomment-8091335271).
+
+## 1. État réel
+
+**Déployé en production (`8be73c7`, 26/12 à 13:10) et actif pour tous les inscrits — en attente de ta recette.**
+
+## 2. Ce qui change pour le joueur
+
+- **19 matériaux** au barème A. Pierre : achat 600 (avant 1 000), revente 300 (avant 400). Le fer météorique (30 000) et le
+  cristal ancien (40 000) deviennent vendables, car leur revente passe sous le plafond de 50 000 par jour.
+- **17 runes** au barème A, de Pierre 12 000 (avant 100 000) à Diamant 3 000 000 (avant 11 000 000).
+- **Rune terre 4 000** (avant 45 000) et **rune argile 8 000** (avant 63 000).
+- **4 bombes** au barème B : 3 500, 18 000, 120 000 et 500 000 (avant 5 000, 25 000, 150 000 et 600 000).
+- **Nouvelle règle des bombes** : sur un bloc transformé par une rune, la bombe doit pouvoir détruire le matériau affiché
+  **et** le matériau d'origine. Un diamant déguisé en terre demande donc une charge à gemmes.
+- L'icône de bombe suit la même règle. Si aucune bombe en stock ne convient, elle est grisée ; la toucher ouvre la Boutique sur
+  la bonne bombe, avec une phrase qui nomme le matériau d'origine.
+
+Les tableaux complets sont dans l'étude ci-dessous (colonnes A pour les matériaux et les runes, B pour les bombes) ; seules
+terre et argile en diffèrent.
+
+**Inchangés** : plafond de revente, stocks, stock commun, achats passés, runes et bombes déjà possédées, classement, œufs,
+avertissement des blocs légendaires (#179). Aucun stock ajouté, aucun verrou ni monnaie.
+
+## 3. Pourquoi 4 000 et 8 000
+
+- La progression est régulière : 4 000, 8 000, 12 000, puis 18 000 pour le grès.
+- Chaque rune coûte plus que ses 10 matériaux : 1 000 à la revente et 2 000 à l'achat pour la terre, 1 250 et 2 500 pour l'argile.
+- Un débutant gagne la rune de terre en 1 minute environ, celle d'argile en 3 minutes, celle de pierre en 4 minutes.
+
+Écart de revenu maximal de la meilleure rune, par rapport aux bombes seules (barème appliqué) :
+
+| Situation | Runes 4 000 / 8 000, ancienne règle | Runes 4 000 / 8 000, **nouvelle règle** |
+|---|---|---|
+| 122 m | −14 % | −20 % |
+| 300 m | +51 % | **−5 %** |
+| 500 m | +101 % | **−2 %** |
+| 800 m | +58 % | **−1 %** |
+
+Avec une pioche émoussée, l'ancienne règle aurait permis jusqu'à +173 %. Avec la nouvelle, les 340 combinaisons testées
+(17 runes, 10 situations, avec et sans revente illimitée) sont toutes perdantes. 3 000 / 6 000 et 5 000 / 9 000 seraient sûrs
+aussi ; ton hypothèse 4 000 / 8 000 donne la progression la plus régulière.
+
+**Sur une saison** (3 h par jour, choix parfait, à 800 m), le maximum théorique passe de 860 à 586 millions de pièces : la
+correction de la règle réduit davantage l'abus que la baisse des prix ne l'augmente.
+
+**Reste vrai** : les bombes seules, moins chères, rapportent un peu plus qu'avant en profondeur (+9 % au maximum à 500 et
+800 m). C'est l'effet du barème B que tu as choisi.
+
+## 4. Serveur et fichiers
+
+- `server/accessiblePrices134.js` : la table et la décision `issue134-accessible-prices-2026-12-26`. Elle est appliquée une seule
+  fois, en une transaction ; si un seul prix ne peut pas être exact, aucun ne change. Le panel garde la main ensuite.
+- `server/bombs.js` : contrôle avant tout débit. Une marque de rune incomplète ou illisible est refusée.
+- `public/js/bombs.js` : même règle pour l'icône et la Boutique, textes FR/EN/NL/ES.
+- `tools/balance/accessible-prices-134-sim.js` : section 5 bis. Résultats : `2026-12-26_ticket-134-simulations-appliquees.md`.
+- Changelog joueur : `2026-12-26-prix-accessibles` (✨ nouveauté). Bientôt : aucune annonce n'existait, rien à archiver.
+
+## 5. Tests
+
+- **Tests locaux** : profil CRITIQUE, 282/282 fichiers, 2160/2160 tests verts en 14 min 24 s (arbre `6763ba6d5034`). `develop`
+  et la release ont le même contenu : preuve réutilisée, rien relancé.
+- **GitHub Actions** : branche https://github.com/ReC82/Dig/actions/runs/51943898241 (suite complète, success) ; develop
+  https://github.com/ReC82/Dig/actions/runs/51945484990 (success) ; main
+  https://github.com/ReC82/Dig/actions/runs/51945743517 (résultat dans le commentaire du ticket).
+- **Parcours navigateur** (320, 390, PC) : 21/21, dont une requête forcée refusée par le serveur sans débit.
+- Nouveau fichier `test/accessible-prices-134.test.js` : toutes les paires affiché × origine × bombe, décision unique,
+  annulation en bloc, retour arrière, boucles économiques. Le test #146 qui figeait l'ancienne règle a été mis à jour.
+- Procédure : `node scripts/validate.js`, puis `node test/e2e/accessible-prices-134.e2e.js` sur un serveur de test.
+
+## 6. Déploiement
+
+- Branche `feature/134-baremes-appliques`, `develop` et production : `8be73c7`. Version servie : `1.0.0+8be73c7` sur les deux domaines.
+- Sauvegarde vérifiée : `dig-20261226-131030-pre-deploy-8be73c7.sqlite`.
+- Essai préalable sur une copie de la base réelle : 40 objets aux prix exacts, décision non rejouée au second démarrage.
+- Après déploiement : 15 tables de joueurs identiques à la sauvegarde, base saine, aucune erreur au démarrage.
+
+**Retour arrière** : les prix sont en base, donc revenir au code précédent ne les annule pas. Il faudrait alors remonter tout de
+suite les runes terre et argile à 45 000 et 63 000 dans le panel, sinon l'ancien contournement redeviendrait rentable. Procédure
+complète, testée : `docs/OPERATIONS.md`, section « Barème accessible ».
+
+## 7. Test à faire en jeu (5 minutes)
+
+1. Boutique → Matériaux : pierre à 600. Runes : terre 4 000, argile 8 000, pierre 12 000. Bombes : 3 500, 18 000, 120 000, 500 000.
+2. Active une rune (par exemple Pierre) et mine : tant que le bloc d'origine convient à ta bombe, elle fonctionne comme avant.
+3. Quand l'icône de bombe est grisée sur un bloc transformé, touche-la : la Boutique s'ouvre sur la bonne bombe et indique le
+   matériau d'origine. Rien n'est débité.
+4. Inventaire → Vendre une pierre : 300 pièces, plafond du jour toujours à 50 000.
+
+Classement : **Après lancement**.
+
+## 8. Recette UX et API IA
+
+- Captures relues : explication à 320, 390 et PC ; mine et rayon Matériaux à 390. Pas de débordement, explication visible sans
+  défiler, aucun texte ajouté sur l'écran de minage. U13 et U14 : aucun nouvel objet ni mécanisme à illustrer ou animer.
+- API IA : aucun appel.
+
+## 9. Choix faits seul
+
+- La bombe doit détruire les **deux** matériaux, et pas seulement celui d'origine : sinon un pétard aurait pu détruire une terre
+  changée en diamant.
+- Le barème complet est appliqué en base, sans exception : aucun prix n'avait été personnalisé dans le panel.
+
+## 10. Limites
+
+- Le matériau d'origine vient de la sauvegarde du joueur, comme le bloc lui-même depuis le début. Un joueur qui falsifierait sa
+  sauvegarde pourrait toujours mentir sur son bloc ; cette limite existait avant et n'est pas élargie.
+- Les gains sont simulés avec un choix parfait. Non testé sur un téléphone réel.
+- Le stock commun reste presque vide : comme demandé, je n'y ai pas touché.
+
+## 11. Nettoyage
+
+Dossier de session supprimé (34,4 Mo, copies de la base comprises), worktree de release supprimé, worktree du ticket supprimé après
+intégration. Aucun échec. Audit des drapeaux : aucun changement, 0 ligne à examiner.
+
+## 12. Décisions et suite
+
+Aucune décision nécessaire. **Bilan conseillé vers le 31/12**, après 4 à 5 jours : achats de runes et de bombes par joueur,
+ventes et achats de matériaux, plafond du jour atteint ou non, part de blocs bombardés au-delà de 500 m. Si les bombes sont trop
+utilisées en profondeur, la charge à minerai est le premier prix à revoir.
+
+---
+
+# Mise à jour du 26/12/2026 — Matériaux, runes et bombes accessibles : étude chiffrée (rien d'appliqué)
+
+Commentaires du propriétaire traités : https://github.com/ReC82/Dig/issues/134#issuecomment-8090303596 (matériaux trop chers)
+et https://github.com/ReC82/Dig/issues/134#issuecomment-8090330168 (premières runes et bombes trop chères).
+
+## 1. État réel
+
+**Étude livrée, en attente de ton arbitrage. Aucun prix, plafond, stock ni compte modifié ; rien à déployer** (la production
+reste sur `4bd09ef`). Tu as demandé de ne rien changer avant ta décision : c'est donc une exception voulue à la règle « livré
+actif » (#139).
+
+## 2. Réponses à tes questions
+
+1. **Pierre : le problème est d'abord la pénurie, ensuite le prix.** Le stock commun entier contient **12 pierres et rien
+   d'autre**. Depuis l'ouverture il y a eu **1 vente** réelle (23 pierres) et **1 achat** (11 pierres). Sur 7 jours, les
+   joueurs ont obtenu 686 pierres et en ont consommé 598, surtout au village. Baisser le prix aide, mais ne remplit pas le stock.
+2. **La pierre se raréfie bien en profondeur** : environ 110 par heure de jeu entre 30 et 80 m, 23 entre 200 et 400 m,
+   9 à 15 au-delà de 700 m. Les blocs y sont surtout bien plus longs à casser.
+3. **La rune Pierre est donc le vrai remède** : c'est la seule source garantie quand la boutique est vide. Elle coûte
+   aujourd'hui 10 000 pièces par pierre, dix fois le prix boutique.
+4. **Les runes sont hors de portée des débutants.** À 30–80 m, un joueur occasionnel gagne environ 3 000 pièces par minute :
+   la rune Pierre lui demande 33 minutes de minage, soit près de trois jours à 12 minutes par jour. Un joueur régulier vers
+   300 m la paie en 4 minutes, un avancé en moins d'une minute.
+5. **Les premières bombes sont moins bloquantes** : 2 minutes pour le pétard, 8 pour la bombe de roche au même stade.
+   En dessous de 30 m (450 pièces par minute), il faut par contre 11 et 55 minutes.
+
+### Deux défauts trouvés dans les prix actuels
+
+- **Fer météorique et cristal ancien sont invendables** : ils se revendent 60 000 et 76 000 pièces, plus que le plafond de
+  50 000 par jour, et une vente qui dépasse est refusée en entier. Les deux barèmes proposés corrigent ce point.
+- **Les bombes se remboursent déjà en grande profondeur.** À partir d'environ 500 m, sauter les blocs les plus longs fait gagner plus
+  de pièces que la bombe n'en coûte : jusqu'à +19 % de revenu à 500 m et +66 % à 800 m pour un joueur qui choisit
+  parfaitement. Avec une rune de terre active, tout bloc devient destructible au **pétard**, et le gain maximal monte à +82 %
+  puis +164 %. Ces blocs ne comptent pas au classement, mais les pièces gagnées sont réelles.
+
+## 3. Barèmes proposés
+
+### Matériaux (achat / revente)
+
+| Matériau | Actuel | **A — accessible (recommandé)** | B — prudent |
+|---|---|---|---|
+| terre meuble | 450 / 180 | 200 / 100 | 300 / 120 |
+| argile | 500 / 200 | 250 / 125 | 400 / 160 |
+| **pierre** | 1 000 / 400 | **600 / 300** | 800 / 320 |
+| grès | 1 300 / 520 | 750 / 375 | 1 000 / 400 |
+| granite | 2 500 / 1 000 | 1 200 / 600 | 1 700 / 680 |
+| charbon | 3 100 / 1 240 | 1 500 / 750 | 2 200 / 880 |
+| obsidienne | 2 500 / 1 000 | 2 000 / 1 000 | 2 400 / 960 |
+| minerai de fer | 4 700 / 1 880 | 2 500 / 1 250 | 3 500 / 1 400 |
+| quartz | 5 600 / 2 240 | 3 000 / 1 500 | 4 200 / 1 680 |
+| minerai d'or | 14 000 / 5 600 | 7 500 / 3 000 | 10 000 / 4 000 |
+| minerai d'argent | 15 000 / 6 000 | 10 000 / 4 000 | 13 000 / 5 200 |
+| minerai de platine | 15 000 / 6 000 | 15 000 / 6 000 | 15 000 / 6 000 |
+| rubis | 51 000 / 20 400 | 25 000 / 10 000 | 35 000 / 14 000 |
+| émeraude | 60 000 / 24 000 | 35 000 / 14 000 | 45 000 / 18 000 |
+| saphir | 60 000 / 24 000 | 40 000 / 16 000 | 50 000 / 20 000 |
+| améthyste | 60 000 / 24 000 | 50 000 / 20 000 | 55 000 / 22 000 |
+| diamant | 60 000 / 24 000 | 60 000 / 24 000 | 60 000 / 24 000 |
+| fer météorique | 150 000 / 60 000 | 75 000 / 30 000 | 100 000 / 40 000 |
+| cristal ancien | 190 000 / 76 000 | 100 000 / 40 000 | 125 000 / 50 000 |
+
+Les gemmes, aujourd'hui presque toutes au même prix, redeviennent progressives, et le diamant garde sa valeur. La revente vaut
+40 à 50 % de l'achat : un aller-retour fait toujours perdre au moins la moitié.
+
+### Runes (10 blocs) et effort
+
+Effort = minutes de minage seul, sans revente. Débutant : occasionnel à 30–80 m. Régulier : 1 h par jour, 200–400 m. Avancé :
+3 h par jour, au-delà de 700 m.
+
+| Rune | Actuel | **A (recommandé)** | B | Débutant : actuel → A | Régulier : actuel → A | Avancé : actuel → A |
+|---|---|---|---|---|---|---|
+| terre meuble | 45 000 | 45 000 | 45 000 | 15 min, inchangé | 2 min, inchangé | 22 s, inchangé |
+| argile | 63 000 | 63 000 | 63 000 | 21 min, inchangé | 3 min, inchangé | 31 s, inchangé |
+| **pierre** | 100 000 | **12 000** | 20 000 | 33 → 4 min | 4 min → 31 s | 50 → 6 s |
+| grès | 130 000 | 18 000 | 28 000 | 43 → 6 min | 6 min → 46 s | 1 min → 9 s |
+| granite | 270 000 | 30 000 | 50 000 | 89 → 10 min | 12 → 1 min | 2 min → 15 s |
+| charbon | 310 000 | 40 000 | 65 000 | 1,7 h → 13 min | 13 → 2 min | 3 min → 20 s |
+| obsidienne | 420 000 | 55 000 | 90 000 | 2,3 h → 18 min | 18 → 2 min | 3 min → 27 s |
+| minerai de fer | 470 000 | 70 000 | 110 000 | 2,6 h → 23 min | 20 → 3 min | 4 min → 35 s |
+| quartz | 560 000 | 90 000 | 140 000 | 3,1 h → 30 min | 24 → 4 min | 5 min → 45 s |
+| minerai d'or | 1 400 000 | 250 000 | 400 000 | 7,7 → 1,4 h | 60 → 11 min | 12 → 2 min |
+| minerai d'argent | 2 200 000 | 400 000 | 650 000 | 12 → 2,2 h | 1,6 h → 17 min | 18 → 3 min |
+| minerai de platine | 3 100 000 | 600 000 | 1 000 000 | 17 → 3,3 h | 2,2 h → 26 min | 26 → 5 min |
+| rubis | 5 100 000 | 1 200 000 | 2 000 000 | 28 → 6,6 h | 3,6 h → 51 min | 42 → 10 min |
+| émeraude | 7 500 000 | 1 600 000 | 2 800 000 | 41 → 8,8 h | 5,4 → 1,1 h | 62 → 13 min |
+| saphir | 8 800 000 | 2 000 000 | 3 300 000 | 48 → 11 h | 6,3 → 1,4 h | 73 → 17 min |
+| améthyste | 10 000 000 | 2 500 000 | 4 000 000 | 55 → 14 h | 7,1 → 1,8 h | 83 → 21 min |
+| diamant | 11 000 000 | 3 000 000 | 5 000 000 | 60 → 16 h | 7,8 → 2,1 h | 1,5 h → 25 min |
+
+La baisse n'est pas uniforme : divisée par 8 à l'entrée, par moins de 4 pour le diamant. La progression commence à la rune
+Pierre. **Terre et argile restent volontairement à leur prix** : une rune de terre bon marché rendrait n'importe quel bloc
+destructible au pétard dès 300 m (gain maximal de −54 % aujourd'hui à +97 % dans l'essai le plus bas, rune à 5 000 et
+pétard à 1 500).
+
+### Bombes
+
+| Bombe | Actuel | A | **B (recommandé)** | Débutant : actuel → B | Régulier : actuel → B | Avancé : actuel → B |
+|---|---|---|---|---|---|---|
+| Pétard de terrassier | 5 000 | 2 500 | **3 500** | 2 → 1 min | 13 → 9 s | 2 s |
+| Bombe de roche | 25 000 | 12 000 | **18 000** | 8 → 6 min | 1 min → 46 s | 12 → 9 s |
+| Charge à minerai | 150 000 | 90 000 | **120 000** | 49 → 39 min | 6 → 5 min | 1 min → 59 s |
+| Charge à gemmes | 600 000 | 400 000 | **500 000** | 3,3 → 2,7 h | 26 → 21 min | 5 → 4 min |
+
+| Gain maximal de revenu avec des bombes seules | Actuel | A | B |
+|---|---|---|---|
+| 122 m | 0 % | +1 % | 0 % |
+| 300 m | +3 % | +9 % | +4 % |
+| 500 m | +19 % | +43 % | +29 % |
+| 800 m | +66 % | +98 % | +80 % |
+
+Le même prix pour tous ne peut pas être à la fois très bas pour un débutant et dissuasif à 800 m. D'où une baisse modérée.
+
+### Coût typique des recettes, tout acheté en boutique (matériaux seuls)
+
+| Recette | Actuel | A | B |
+|---|---|---|---|
+| Forge Pierre +1, barème actif (150 pierres, 30 charbons, 10 fers) | 290 000 | 160 000 | 221 000 |
+| Forge Pierre +1 en pierres d'affinité, v3 (#180/#183) | 54 800 | 28 000 | 40 000 |
+| Forge Pierre +1 à +5, v3 | 756 600 | 387 000 | 552 600 |
+| Pierre d'affinité Pierre / Diamant | 11 200 / 78 600 | 6 000 / 69 000 | 8 400 / 73 200 |
+| Lingot de fer (#181) | 17 200 | 9 000 | 12 700 |
+| Clé de vieille caisse / bois / fer (#182) | 22 200 / 46 900 / 79 600 | 12 000 / 24 000 / 42 000 | 16 700 / 33 900 / 58 100 |
+| Bâtiment Forge | 334 000 | 168 000 | 239 000 |
+| Monuments : pierre / fer / or (toute la communauté) | 389 000 / 678 000 / 1 790 000 | 219 000 / 343 000 / 917 000 | 298 000 / 486 000 / 1 256 000 |
+
+## 4. Risques contrôlés
+
+- **Rune puis revente** : les pièces d'un bloc transformé restent celles du bloc d'origine, la rune n'en ajoute aucune.
+  Revendre les 10 matériaux fait perdre au moins 75 % du prix (A) ou 84 % (B).
+- **Bombe puis revente** : un bloc bombardé ne donne pas de pièces, et chaque bombe coûte plus que la revente de n'importe
+  quel matériau qu'elle détruit.
+- **Clés et lingots** : une clé coûte au moins 12 000 pièces de matériaux (A) pour un coffre qui en contient 191 à 458 en
+  moyenne. Ni lingot ni pierre d'affinité ne se revendent.
+- **Report d'une saison à l'autre** : borné par le plafond, environ 350 000 pièces en 7 jours dans tous les barèmes.
+- **Revenu des débutants** : tout revendre rapporte aujourd'hui trois fois plus que miner à 30–80 m (9 600 contre 3 000 par
+  minute, avant plafond). A ramène ce rapport à moins de deux. Contrepartie : vendre est un peu moins attirant, donc le stock commun se
+  remplira surtout grâce aux surplus.
+- **Classement et œufs** : inchangés. Blocs bombardés non classés, blocs transformés sans œuf fossile. Aucun argent réel en jeu.
+- **Coffres (#147)** : leurs prix ne bougent pas ; les bombes et runes qu'ils donnent parfois vaudraient moins en pièces.
+- **Stocks et achats passés** : conservés, aucun remboursement ni reprise prévu.
+
+## 5. Méthode, vérifications et limites
+
+- Outil : `tools/balance/accessible-prices-134-sim.js <copie de la base>` (3 s, lecture seule, refuse la base de production) ;
+  60 joueurs simulés pour chacun des 4 profils. Tableaux complets : `2026-12-26_ticket-134-simulations-accessibles.md`.
+- Test : `test/accessible-prices-134-sim.test.js`, qui vérifie qu'aucun barème proposé n'ouvre de boucle.
+- `node scripts/validate.js` : profil STANDARD, 11/280 fichiers, **102/102 verts** en 26 s (arbre `17e4672c5c95`). La suite complète est
+  lancée par GitHub Actions ; son résultat est donné dans le commentaire du ticket.
+- Branche `docs/134-bareme-accessible`, intégrée dans `develop`. Aucun déploiement : aucun fichier du jeu ne change.
+- **Limites** : les données réelles sont minces (4 joueurs actifs cette saison, à 12, 62, 142 et 802 m ; soldes de 5 600 pièces
+  à 62 m et 11 300 à 142 m). Les efforts sont donc simulés, et supposent que toutes les pièces vont à l'achat. Les gains de bombes sont
+  des maximums théoriques. L'effet d'une baisse sur le nombre de ventes n'est pas prévisible avec une seule vente observée.
+- Impact sur les joueurs : aucun. Changelog joueur : aucun (étude). Bientôt : aucune annonce, rien n'est encore autorisé.
+  API IA : aucun appel. Recette UX : sans objet, aucun écran modifié.
+
+## 6. Choix faits seul
+
+- Deux barèmes plutôt qu'une longue liste, avec une recommandation mixte : matériaux et runes A, bombes B.
+- Rune Pierre à 12 000, dans ta fourchette de 10 à 20 000 : c'est l'ordre de grandeur du solde réel observé à 142 m.
+- Achat de la pierre à 600, dans ta fourchette de 500 à 800, soit la moitié du prix d'une pierre obtenue par rune.
+
+## 7. Décisions demandées au propriétaire
+
+1. **Matériaux** : A (pierre 600 / 300), B (800 / 320) ou inchangé ? *Recommandé : A.*
+2. **Runes** : A (Pierre 12 000 → Diamant 3 M), B (20 000 → 5 M) ou inchangé ? *Recommandé : A.*
+3. **Bombes** : A (2 500 / 12 000 / 90 000 / 400 000), B (3 500 / 18 000 / 120 000 / 500 000) ou inchangé ? *Recommandé : B.*
+4. **Rune de terre + pétard** : faire dépendre la bombe du bloc d'origine et non de son apparence ? *Recommandé : oui.* Le
+   contournement existe déjà ; c'est un changement de règle, donc à toi de choisir.
+
+Un « GO 1A 2A 3B 4 oui » suffit. Les deux anciennes questions restent sans urgence : la première (gemmes au-dessus de 24 000)
+tombe si tu choisis A ou B ; la limite d'achat de 200 par jour reste en réserve.
+
+## 8. Reste à faire
+
+Après ta réponse : décision tarifaire unique (même mécanisme que le 19/12), entrée de changelog joueur, tests et déploiement.
+Classement : **Après lancement**.
+
+---
+
 # Mise à jour du 20/12/2026 — Barème « ancré » et plafond quotidien de revente (déployés et actifs)
 
 Commentaires du propriétaire traités : recette du 19/12 (https://github.com/ReC82/Dig/issues/134#issuecomment-7867408902 :

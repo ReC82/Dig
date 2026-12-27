@@ -382,15 +382,23 @@ function publicView(userId = null, now = new Date()) {
     const seen = conn().prepare('SELECT seen_at FROM news_reads WHERE user_id = ?').get(userId)?.seen_at ?? null;
     out.seenAt = iso(seen);
     out.unreadNews = rows.filter(r => !seen || r.publish_at > seen).length;
-    out.unread = out.unreadNews + out.changes.unread;   // une seule pastille (cloche) : annonces + nouveautés non lues
+    // #191 : avis PERSONNELS du compte (œuf prêt à éclore), jamais enregistrés comme annonces ; une panne n'empêche pas les actualités
+    let own = { items: [], nextMs: null };
+    try { own = require('./creatures').readyNotices(userId, now.getTime()); } catch (err) { console.error('[news] avis personnels', err.message); }
+    out.notices = own.items; out.noticeNextMs = own.nextMs;
+    out.unreadNotices = own.items.filter(i => !i.read).length;
+    out.unread = out.unreadNews + out.changes.unread + out.unreadNotices;   // une seule pastille (cloche) : annonces + nouveautés + avis non lus
     out.prefs = getPrefs(userId);
   }
   return out;
 }
 
-/** Panneau ouvert : tout ce qui est publié jusqu'ici est lu (jamais de recul). */
-function markSeen(userId, now = new Date()) {
+/** Panneau ouvert : tout ce qui est publié jusqu'ici est lu (jamais de recul) ; `notices` = avis personnels affichés (#191). */
+function markSeen(userId, now = new Date(), { notices = [] } = {}) {
   const v = fmt(now);
+  if (Array.isArray(notices) && notices.length) {
+    try { require('./creatures').markReadyRead(userId, notices, now.getTime()); } catch (err) { console.error('[news] avis lus', err.message); }
+  }
   conn().prepare(`INSERT INTO news_reads (user_id, seen_at) VALUES (?, ?)
     ON CONFLICT(user_id) DO UPDATE SET seen_at = MAX(seen_at, excluded.seen_at)`).run(userId, v);
   return { seenAt: iso(v) };
@@ -1133,6 +1141,138 @@ const SOON_DECISIONS = [
       },
     },
   },
+  {
+    // #170 (ticket du propriétaire du 25/12) : butins naturels selon le régime, en recette du propriétaire ; ouverture publique
+    // après sa recette. L'entrée du changelog (replacesSoon « expeditions-naturelles ») l'archivera alors.
+    id: 'issue170-soon-expeditions-naturelles-2026-12-26', soonKey: 'expeditions-naturelles',
+    item: {
+      category: SOON, icon: '🌿', sortOrder: 22,
+      titles: { fr: 'De nouvelles trouvailles en expédition', en: 'New finds on expeditions', nl: 'Nieuwe vondsten op expeditie', es: 'Nuevos hallazgos en expedición' },
+      summaries: { fr: 'Chaque espèce de Digling rapportera des trouvailles naturelles liées à son régime alimentaire.',
+        en: 'Each Digling species will bring back natural finds that match its diet.',
+        nl: 'Elke Digling-soort brengt natuurlijke vondsten mee die bij zijn dieet passen.',
+        es: 'Cada especie de Digling traerá hallazgos naturales según su dieta.' },
+      bodies: {
+        fr: 'Un herbivore et un carnivore ne reviendront pas du même lieu avec le même butin. Avec de la chance, certains dénicheront même une graine rare.',
+        en: 'A herbivore and a carnivore won\'t come back from the same place with the same loot. With some luck, a few will even dig up a rare seed.',
+        nl: 'Een herbivoor en een carnivoor komen niet met dezelfde buit van dezelfde plek terug. Met wat geluk vinden sommige zelfs een zeldzaam zaadje.',
+        es: 'Un herbívoro y un carnívoro no volverán del mismo lugar con el mismo botín. Con suerte, algunos encontrarán incluso una semilla rara.',
+      },
+    },
+  },
+  {
+    // #171 (ticket du propriétaire du 25/12) : cultures du village en recette du propriétaire ; ouverture publique après
+    // validation de la boucle graines-eau-cultures. L'entrée du changelog (replacesSoon « cultures-village ») l'archivera alors.
+    id: 'issue171-soon-cultures-village-2026-12-26', soonKey: 'cultures-village',
+    item: {
+      category: SOON, icon: '🌾', sortOrder: 23,
+      titles: { fr: 'Des cultures dans ton village', en: 'Crops in your village', nl: 'Gewassen in je dorp', es: 'Cultivos en tu aldea' },
+      summaries: { fr: 'Plante des graines rares sur tes parcelles libres, puis récolte quand c\'est mûr.',
+        en: 'Plant rare seeds on your free plots, then harvest when they are ripe.',
+        nl: 'Plant zeldzame zaden op je vrije percelen en oogst zodra ze rijp zijn.',
+        es: 'Planta semillas raras en tus parcelas libres y cosecha cuando estén maduras.' },
+      bodies: {
+        fr: 'Tes cultures pousseront même quand tu n\'es pas là, et une récolte mûre t\'attendra sans jamais se perdre.',
+        en: 'Your crops will grow even while you are away, and a ripe harvest will wait for you without ever being lost.',
+        nl: 'Je gewassen groeien ook als je er niet bent, en een rijpe oogst blijft op je wachten zonder ooit verloren te gaan.',
+        es: 'Tus cultivos crecerán aunque no estés, y una cosecha madura te esperará sin perderse nunca.',
+      },
+    },
+  },
+  {
+    // #172 (ticket du propriétaire du 25/12) : puits manuel, en recette avec les cultures ; même ouverture que « cultures-village ».
+    id: 'issue172-soon-puits-village-2026-12-26', soonKey: 'puits-village',
+    item: {
+      category: SOON, icon: '🪣', sortOrder: 24,
+      titles: { fr: 'Un puits dans ton village', en: 'A well in your village', nl: 'Een waterput in je dorp', es: 'Un pozo en tu aldea' },
+      summaries: { fr: 'Descends le seau, puis remonte l\'eau pour arroser tes cultures.',
+        en: 'Lower the bucket, then pull up water for your crops.',
+        nl: 'Laat de emmer zakken en haal water op voor je gewassen.',
+        es: 'Baja el cubo y sube agua para regar tus cultivos.' },
+      bodies: {
+        fr: 'Le seau se remplira même quand tu n\'es pas là, et l\'eau t\'attendra sans jamais se perdre.',
+        en: 'The bucket will fill even while you are away, and the water will wait for you without ever being lost.',
+        nl: 'De emmer vult zich ook als je er niet bent, en het water blijft op je wachten zonder ooit verloren te gaan.',
+        es: 'El cubo se llenará aunque no estés, y el agua te esperará sin perderse nunca.',
+      },
+    },
+  },
+  {
+    // #181 (ticket du propriétaire du 25/12) : fonte de la Forge en recette privée ; publique après validation du barème.
+    // L'entrée du changelog (replacesSoon « forge-fonte ») l'archivera alors.
+    id: 'issue181-soon-forge-fonte-2026-12-26', soonKey: 'forge-fonte',
+    item: {
+      category: SOON, icon: '🔥', sortOrder: 25,
+      titles: { fr: 'Ta Forge va fondre du métal', en: 'Your Forge will smelt metal', nl: 'Je smidse gaat metaal smelten', es: 'Tu forja fundirá metal' },
+      summaries: { fr: 'Transforme ton minerai de fer et ton charbon en lingots de fer.',
+        en: 'Turn your iron ore and coal into iron ingots.',
+        nl: 'Maak van je ijzererts en steenkool ijzerstaven.',
+        es: 'Convierte tu mineral de hierro y tu carbón en lingotes de hierro.' },
+      bodies: {
+        fr: 'Choisis une quantité, allume le fourneau et reviens chercher tes lingots. La fonte continuera même quand tu ne joues pas.',
+        en: 'Pick a quantity, light the furnace and come back for your ingots. Smelting will continue even while you are not playing.',
+        nl: 'Kies een hoeveelheid, steek de oven aan en kom je staven ophalen. Het smelten gaat door, ook als je niet speelt.',
+        es: 'Elige una cantidad, enciende el horno y vuelve a por tus lingotes. La fundición seguirá aunque no estés jugando.',
+      },
+    },
+  },
+  {
+    // #182 (ticket du propriétaire du 25/12) : clés de coffre en recette privée ; publiques après validation du barème et du classement.
+    // L'entrée du changelog (replacesSoon « cles-coffres ») l'archivera alors.
+    id: 'issue182-soon-cles-coffres-2026-12-26', soonKey: 'cles-coffres',
+    item: {
+      category: SOON, icon: '🗝️', sortOrder: 26,
+      titles: { fr: 'Des clés pour les coffres de la mine', en: 'Keys for the mine\'s chests', nl: 'Sleutels voor de kisten in de mijn', es: 'Llaves para los cofres de la mina' },
+      summaries: { fr: 'Fabrique une clé dans ton village et ouvre un coffre de la mine d\'un seul coup.',
+        en: 'Craft a key in your village and open a chest in the mine in one go.',
+        nl: 'Maak een sleutel in je dorp en open een kist in de mijn in één keer.',
+        es: 'Fabrica una llave en tu aldea y abre de golpe un cofre de la mina.' },
+      bodies: {
+        fr: 'Un nouvel atelier transformera tes lingots en clés. Chaque coffre de la mine aura la sienne.',
+        en: 'A new workshop will turn your ingots into keys. Each chest in the mine will have its own.',
+        nl: 'Een nieuwe werkplaats maakt sleutels van je staven. Elke kist in de mijn krijgt haar eigen sleutel.',
+        es: 'Un nuevo taller convertirá tus lingotes en llaves. Cada cofre de la mina tendrá la suya.',
+      },
+    },
+  },
+  {
+    // #183 (ticket du propriétaire du 25/12) : pierres d'affinité en recette privée ; publiques après validation du barème avec #180.
+    // L'entrée du changelog (replacesSoon « sanctuaire-lithomancie ») l'archivera alors.
+    id: 'issue183-soon-sanctuaire-lithomancie-2026-12-26', soonKey: 'sanctuaire-lithomancie',
+    item: {
+      category: SOON, icon: '💠', sortOrder: 27,
+      titles: { fr: 'Le maître des pierres arrive', en: 'The stone master is coming', nl: 'De steenmeester komt eraan', es: 'Llega el maestro de las piedras' },
+      summaries: { fr: 'Un sanctuaire où tes matériaux deviennent des pierres d\'affinité.',
+        en: 'A sanctuary where your materials become affinity stones.',
+        nl: 'Een heiligdom waar je materialen affiniteitsstenen worden.',
+        es: 'Un santuario donde tus materiales se convierten en piedras de afinidad.' },
+      bodies: {
+        fr: 'Confie-lui quelques matériaux et lance une incantation : même quand tu ne joues pas, elle continue.',
+        en: 'Hand over a few materials and start an incantation: it keeps going even while you\'re away.',
+        nl: 'Geef hem een paar materialen en start een bezwering: ze loopt door, ook als je niet speelt.',
+        es: 'Entrégale unos materiales y lanza un conjuro: continúa incluso cuando no juegas.',
+      },
+    },
+  },
+  {
+    // #184 (ticket du propriétaire du 25/12) : annonce publiée pendant la recette privée. Archivée par la nouveauté
+    // « 2026-12-26-essai-grottes » (replacesSoon) : les grottes sont jouables par tous en TEST gratuit depuis le 26/12.
+    id: 'issue184-soon-grottes-sauvages-2026-12-26', soonKey: 'grottes-sauvages',
+    item: {
+      category: SOON, icon: '🕳️', sortOrder: 28,
+      titles: { fr: 'Des grottes sauvages à conquérir', en: 'Wild caves to conquer', nl: 'Wilde grotten om te veroveren', es: 'Cuevas salvajes por conquistar' },
+      summaries: { fr: 'Entre avec ta créature et fais tes preuves, jour après jour.',
+        en: 'Enter with your creature and prove yourself, day after day.',
+        nl: 'Ga met je wezen naar binnen en bewijs jezelf, dag na dag.',
+        es: 'Entra con tu criatura y demuestra lo que vales, día tras día.' },
+      bodies: {
+        fr: 'Une colonie veille au fond de la roche. Observe ses gestes, choisis le bon moment et avance étape par étape.',
+        en: 'A colony keeps watch deep in the rock. Read its moves, pick your moment and advance stage by stage.',
+        nl: 'Diep in de rots houdt een kolonie de wacht. Lees haar bewegingen, kies je moment en vorder etappe per etappe.',
+        es: 'Una colonia vigila en lo profundo de la roca. Observa sus gestos, elige el momento y avanza etapa a etapa.',
+      },
+    },
+  },
   // Annonce « Nouvelles missions quotidiennes » (#121, demande initiale) : NON créée. #68 est activé pour
   // tous à partir du 08/12/2026 00:00 (GO du propriétaire du 07/12) et a sa propre nouveauté du changelog :
   // la consigne est de ne pas annoncer comme future une fonctionnalité active.
@@ -1210,6 +1350,12 @@ function applySoonDecisions(list = SOON_DECISIONS, { now = new Date(), changelog
 const SOON_IMAGE_DECISIONS = [
   { id: 'issue121-soon-image-village-2026-12-19', soonKey: 'village-evolutions', image: '/assets/village/v1/house-1-256.webp' },
   { id: 'issue180-soon-image-forge-niveaux-2026-12-26', soonKey: 'forge-niveaux', image: '/assets/village/v1/forge-1-256.webp' },
+  { id: 'issue170-soon-image-expeditions-naturelles-2026-12-26', soonKey: 'expeditions-naturelles', image: '/assets/creatures/zones/v1/rives_lac-320.webp' },
+  { id: 'issue171-soon-image-cultures-village-2026-12-26', soonKey: 'cultures-village', image: '/assets/village/v1/crop-ble-ripe-256.webp' },
+  { id: 'issue172-soon-image-puits-village-2026-12-26', soonKey: 'puits-village', image: '/assets/village/v1/well-1-256.webp' },
+  { id: 'issue181-soon-image-forge-fonte-2026-12-26', soonKey: 'forge-fonte', image: '/assets/village/v1/furnace-on-256.webp' },
+  { id: 'issue182-soon-image-cles-coffres-2026-12-26', soonKey: 'cles-coffres', image: '/assets/village/v1/crafting-1-256.webp' },
+  { id: 'issue183-soon-image-sanctuaire-lithomancie-2026-12-26', soonKey: 'sanctuaire-lithomancie', image: '/assets/village/v1/sanctuary-1-256.webp' },
   // #158 : vignette de l'annonce Bientôt de l'exploration (illustration de la zone « lisière », générée pour le ticket)
   { id: 'issue158-soon-image-exploration-2026-12-21', soonKey: 'exploration-creatures', image: '/assets/creatures/zones/v1/lisiere-320.webp' },
 ];

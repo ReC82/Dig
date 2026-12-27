@@ -34,10 +34,10 @@ test('200 événements utiles : le 201e évince le plus ancien, F5 garde le jour
   const store = new Map();
   const NL = loadLog(store);
   assert.strictEqual(NL.MAX, 200);
-  for (let i = 1; i <= 200; i++) NL.add({ icon: '💎', text: `Gemme ${i}`, cat: 'mine', at: i * 1000 });
+  for (let i = 1; i <= 200; i++) NL.add({ icon: '💎', text: `Gemme ${i}`, cat: 'mine', ev: 'gem', at: i * 1000 });
   assert.strictEqual(NL.list().length, 200);
   assert.strictEqual(NL.list()[199].text, 'Gemme 1');
-  NL.add({ icon: '📦', text: 'Coffre 201', cat: 'mine', at: 201_000 });
+  NL.add({ icon: '📦', text: 'Coffre 201', cat: 'mine', ev: 'chest_rare', at: 201_000 });
   const after = loadLog(store).list();   // rechargement de page
   assert.strictEqual(after.length, 200);
   assert.strictEqual(after[0].text, 'Coffre 201');
@@ -47,7 +47,7 @@ test('200 événements utiles : le 201e évince le plus ancien, F5 garde le jour
 test('catégorie Minage filtrable, anciennes entrées #26 = générales', () => {
   const store = new Map([['dig_notif_log', JSON.stringify([{ at: 1, type: 'info', icon: '☁️', text: 'ancienne', count: 1 }])]]);
   const NL = loadLog(store);
-  NL.add({ icon: '🔍', text: 'Fossile trouvé !', cat: 'mine', at: 10 });
+  NL.add({ icon: '🔍', text: 'Fossile trouvé !', cat: 'mine', ev: 'find', at: 10 });
   NL.add({ icon: '☁️', text: 'Sauvegarde reprise', at: 20 });
   assert.deepStrictEqual(NL.list({ cat: 'mine' }).map(e => e.text), ['Fossile trouvé !']);
   assert.deepStrictEqual(NL.list({ cat: 'general' }).map(e => e.text), ['Sauvegarde reprise', 'ancienne']);
@@ -60,27 +60,27 @@ test('même événement serveur (clé) jamais noté deux fois : F5, second ongle
   const store = new Map();
   const tab1 = loadLog(store);
   const tab2 = loadLog(store);
-  assert.strictEqual(tab1.add({ icon: '🎁', text: 'Objet trouvé : Boule', cat: 'mine', key: 'disc:42', at: 1 }), true);
-  assert.strictEqual(tab2.add({ icon: '🎁', text: 'Objet trouvé : Boule', cat: 'mine', key: 'disc:42', at: 2 }), false);
-  assert.strictEqual(loadLog(store).add({ icon: '🎁', text: 'Objet trouvé : Boule', cat: 'mine', key: 'disc:42', at: 3 }), false);
+  assert.strictEqual(tab1.add({ icon: '🎁', text: 'Objet trouvé : Boule', cat: 'mine', ev: 'souvenir', key: 'disc:42', at: 1 }), true);
+  assert.strictEqual(tab2.add({ icon: '🎁', text: 'Objet trouvé : Boule', cat: 'mine', ev: 'souvenir', key: 'disc:42', at: 2 }), false);
+  assert.strictEqual(loadLog(store).add({ icon: '🎁', text: 'Objet trouvé : Boule', cat: 'mine', ev: 'souvenir', key: 'disc:42', at: 3 }), false);
   assert.strictEqual(tab1.list().length, 1);
   assert.strictEqual(tab1.list()[0].count, 1);
   // Deux découvertes distinctes au même nom restent deux lignes (récompenses distinctes jamais fusionnées)
-  tab1.add({ icon: '🎁', text: 'Objet trouvé : Boule', cat: 'mine', key: 'disc:43', at: 4 });
+  tab1.add({ icon: '🎁', text: 'Objet trouvé : Boule', cat: 'mine', ev: 'souvenir', key: 'disc:43', at: 4 });
   assert.strictEqual(tab1.list().length, 2);
 });
 
 test('regroupement ×N des événements identiques proches seulement (2 min), valeurs différentes jamais fusionnées', () => {
   const NL = loadLog();
-  NL.add({ icon: '💎', text: 'Gemme trouvée : +1 💎 (Rubis)', cat: 'mine', at: 0 });
-  NL.add({ icon: '💎', text: 'Gemme trouvée : +1 💎 (Rubis)', cat: 'mine', at: 30_000 });
-  NL.add({ icon: '💎', text: 'Gemme trouvée : +1 💎 (Rubis)', cat: 'mine', at: 60_000 });
-  NL.add({ icon: '📦', text: 'Coffre : +50 💰', cat: 'mine', at: 61_000 });
-  NL.add({ icon: '📦', text: 'Coffre : +80 💰', cat: 'mine', at: 62_000 });
+  NL.add({ icon: '💎', text: 'Gemme trouvée : +1 💎 (Rubis)', cat: 'mine', ev: 'gem', at: 0 });
+  NL.add({ icon: '💎', text: 'Gemme trouvée : +1 💎 (Rubis)', cat: 'mine', ev: 'gem', at: 30_000 });
+  NL.add({ icon: '💎', text: 'Gemme trouvée : +1 💎 (Rubis)', cat: 'mine', ev: 'gem', at: 60_000 });
+  NL.add({ icon: '📦', text: 'Coffre : 🔮 1 fragment', cat: 'mine', ev: 'chest_rare', at: 61_000 });
+  NL.add({ icon: '📦', text: 'Coffre : 🔮 2 fragments', cat: 'mine', ev: 'chest_rare', at: 62_000 });
   let l = NL.list();
   assert.strictEqual(l.length, 3);
-  assert.deepStrictEqual(l.map(e => [e.text, e.count]), [['Coffre : +80 💰', 1], ['Coffre : +50 💰', 1], ['Gemme trouvée : +1 💎 (Rubis)', 3]]);
-  NL.add({ icon: '💎', text: 'Gemme trouvée : +1 💎 (Rubis)', cat: 'mine', at: 60_000 + NL.DEDUP_MINE_MS + 1 });
+  assert.deepStrictEqual(l.map(e => [e.text, e.count]), [['Coffre : 🔮 2 fragments', 1], ['Coffre : 🔮 1 fragment', 1], ['Gemme trouvée : +1 💎 (Rubis)', 3]]);
+  NL.add({ icon: '💎', text: 'Gemme trouvée : +1 💎 (Rubis)', cat: 'mine', ev: 'gem', at: 60_000 + NL.DEDUP_MINE_MS + 1 });
   assert.strictEqual(NL.list().length, 4, 'au-delà de 2 min : nouvelle ligne');
   // Une ligne générale au même texte n'absorbe pas l'événement de minage
   NL.add({ icon: '💎', text: 'Gemme trouvée : +1 💎 (Rubis)', at: 60_000 + NL.DEDUP_MINE_MS + 2 });

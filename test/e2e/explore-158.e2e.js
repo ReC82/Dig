@@ -103,7 +103,7 @@ const admin = (method, url, body) => fetch(BASE + url, { method, headers: { 'Con
   check('double clic sur « Partir » : une seule exploration', nExp === 1, String(nExp));
   st = await page.evaluate(() => ({ state: document.querySelector('.crx-state').textContent, left: document.querySelector('.crx-left').textContent, sc: document.querySelector('.crx-scene').className,
     bg: /lisiere-640/.test(document.querySelector('.crx-scene').style.backgroundImage), walker: !!document.querySelector('.crx-walker img'), sta: document.querySelector('.cr-creature .cr-line').textContent }));
-  check('départ : scène illustrée, créature animée, retour dans ~30 min, stamina 70', /Départ/.test(st.state) && /is-depart/.test(st.sc) && st.bg && st.walker && /Retour dans (29|30) min/.test(st.left) && /70 \/ 100/.test(st.sta), JSON.stringify(st));
+  check('départ : scène illustrée, créature animée, retour dans ~30 min, stamina 70', /En chemin/.test(st.state) && /is-depart/.test(st.sc) && st.bg && st.walker && /Retour dans (29|30) min/.test(st.left) && /70 \/ 100/.test(st.sta), JSON.stringify(st));
   await shots('depart');
   const shift = ms => { db.exec('DROP TRIGGER IF EXISTS trg_creature_expl_frozen'); db.prepare("UPDATE creature_explorations SET started_ms = started_ms - ?, ends_ms = ends_ms - ? WHERE status = 'away'").run(ms, ms); };
   shift(12 * 60_000);

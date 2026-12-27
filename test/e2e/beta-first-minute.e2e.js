@@ -74,6 +74,7 @@ async function api(method, path, body) {
     // Pub simulée honnête
     await p.click('#tuto-card button:has-text("Passer")');
     await p.click('#btn-bonus-boost');
+    await p.click('#btn-bonus-watch');   // explication d'abord (#195)
     await p.waitForSelector('#bonus-modal:not([hidden])');
     const ad = await p.textContent('#bonus-modal');
     assert.doesNotMatch(ad, /Edition Pro/);
@@ -92,7 +93,7 @@ async function api(method, path, body) {
   const p = await ctx.newPage();
   p.on('pageerror', e => errors.push(`login: ${e.message}`));
   await p.goto(`${BASE}/`);
-  await p.click('#btn-settings');
+  await p.click('#btn-account'); await p.click('#prof-row-settings');
   await p.fill('#acc-username', 'coll84_1280');
   await p.fill('#acc-password', 'motdepasse84');
   await p.press('#acc-password', 'Enter');

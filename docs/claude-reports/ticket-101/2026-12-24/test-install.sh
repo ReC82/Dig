@@ -11,7 +11,7 @@ trap 'pkill -f "sleep 4242" 2>/dev/null; rm -rf "$ROOT"' EXIT
 FAILS=0 PASS=0
 ok() { if eval "$2"; then PASS=$((PASS + 1)); echo "  OK   $1"; else FAILS=$((FAILS + 1)); echo "  FAIL $1   [$2]"; fi; }
 O_L=1aeb6e0aa0e3bccec1c643a75cca4f4b O_P=bb4fda1ad20edf4acc0c6870161810eb O_E=8455cdb4ad3d4d771373e26fd773d2a4
-F_L=c342a7386b47bfad934794e72d158aec F_P=093037c6f8d614cb01f34954a9f66717 F_E=69db72af961ee12c8a3ef432d458706c
+F_L=e77036d4ce36ad6bb89d357b1b00ac04 F_P=093037c6f8d614cb01f34954a9f66717 F_E=69db72af961ee12c8a3ef432d458706c
 m() { md5sum "$T/opt/$1" | cut -d' ' -f1; }
 sums() { echo "$(m lqorch.py) $(m session_prompt.md) $(m instance.env)"; }
 mode() { sqlite3 "$T/state/state.db" "select value from control where key='mode'"; }

@@ -1,11 +1,151 @@
 {
   "version": "v1",
-  "ticket": 158,
+  "ticket": "158, 170, 171, 188",
   "materials": {
     "bois": {
       "subject": "A small bundle of three freshly cut wooden logs, firewood gathered at the edge of a forest",
       "details": "Three short round logs stacked in a small neat pile, visible pale wood end grain with growth rings on the cut faces, warm brown bark with a little green moss and one tiny leaf; a common off-mine resource of a mining game, clearly wood and not stone.",
       "palette": "Palette: warm chestnut and caramel bark browns, pale honey-beige end grain, a touch of moss green."
+    },
+    "baies": {
+      "subject": "A small cluster of ripe wild forest berries",
+      "details": "Five to six plump round red and dark-purple berries on a short woody twig with two green faceted leaves. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: ripe crimson and deep plum berries, fresh leaf green, a touch of warm brown twig."
+    },
+    "herbes": {
+      "subject": "A small tied bundle of fresh wild herbs",
+      "details": "Long slender green grass blades and leafy herb stems with two tiny white flowers, tied in the middle by a thin straw string. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: fresh spring greens, pale yellow-green tips, tiny cream-white flowers, straw beige string."
+    },
+    "roseau": {
+      "subject": "A small bundle of cut lake reeds",
+      "details": "Four upright cattail reeds with brown velvety cylindrical heads and long narrow green leaves, tied at the base with a thin rope. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm chocolate brown cattail heads, sage and olive green leaves, beige rope."
+    },
+    "insectes": {
+      "subject": "A small group of three harmless woodland beetles",
+      "details": "Three small rounded beetles with glossy faceted shells close together on one single green leaf, simple cute shapes, not frightening. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: teal and bronze iridescent shells, dark brown legs, fresh green leaf."
+    },
+    "soie": {
+      "subject": "A small skein of wild spun silk",
+      "details": "One soft oval skein of pale silk thread, neatly wound with visible thread strands and one loose curled end, resting around a tiny twig. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: ivory and pearl white silk with soft lavender shadows, a touch of brown twig."
+    },
+    "poisson": {
+      "subject": "One freshly caught small lake fish",
+      "details": "A single plump freshwater fish seen from the side, faceted scales, neat fins and tail, calm friendly look. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: silver-blue and teal scales, pale cream belly, soft orange fins."
+    },
+    "viande": {
+      "subject": "One stylized piece of game meat on the bone",
+      "details": "A single cartoon-friendly chunky haunch of meat with one clean pale bone end, neat and appetizing, no blood. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm russet brown and rosy red meat, thin cream fat edge, ivory bone."
+    },
+    "cuir": {
+      "subject": "One small rolled piece of tanned leather",
+      "details": "A single neatly rolled leather hide with one visible soft edge and simple stitched border, tied by a thin leather cord. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: caramel and saddle brown leather, darker brown folds, pale tan inner side."
+    },
+    "graine_roncier": {
+      "subject": "One rare magical bramble seed",
+      "details": "A single large teardrop-shaped seed with a ridged brown shell, tiny curved thorns and one small green sprout with a hint of purple at its tip, a faint soft glow; it must read as a seed, not a berry. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: rich brown shell, plum purple accents, bright sprout green, subtle warm glow."
+    },
+    "graine_roseau": {
+      "subject": "One rare magical lake reed seed",
+      "details": "A single elongated slender seed with a smooth pale shell, a small fluffy silky tuft at the top and a tiny blue-green sprout, a faint soft aqua glow; it must read as a seed. A common off-mine natural resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: pale straw-gold shell, cream tuft, aqua and blue-green sprout, subtle aqua glow."
+    },
+    "graine_ble": {
+      "subject": "A tiny pile of three golden wheat grains",
+      "details": "Three large plump oval wheat grains with the typical central crease, resting close together, one of them with a tiny pale green sprout; they must read as seeds, no wheat ear. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm golden honey and light amber grains, a touch of fresh sprout green."
+    },
+    "ble": {
+      "subject": "A small tied sheaf of ripe golden wheat",
+      "details": "Five or six thick wheat ears with chunky faceted grains on golden stalks, tied in the middle by a thin straw string. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: rich golden yellow ears, warm straw stalks, a touch of brown string."
+    },
+    "graine_lampiole": {
+      "subject": "One rare magical glow-flower seed from an underground cave",
+      "details": "A single round bulb-like seed with a dark indigo ridged shell, split by one thin curved crack showing soft warm golden light inside, and a tiny curled turquoise sprout on top; it must read as a seed, not a gem. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: deep indigo shell, warm golden inner light, turquoise sprout."
+    },
+    "lampiole": {
+      "subject": "One cut magical lantern flower that glows like a miner's lamp",
+      "details": "A single thick curved turquoise stem with two small leaves, bearing one large drooping bell-shaped blossom like a tiny lantern, with a warm glowing golden heart inside; clearly a flower. A natural farming resource of a mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: indigo and violet petals, warm golden glow, turquoise stem and leaves."
+    },
+    "seau_eau": {
+      "subject": "One small wooden bucket full of clear water",
+      "details": "A single sturdy round wooden bucket with two iron hoops and a curved rope handle, filled to the brim with clear bright blue water with one tiny splash; clearly water in a bucket, not a stone or gem.",
+      "palette": "Palette: warm oak brown staves, dark iron hoops, bright clear aqua water, beige rope."
+    },
+    "saxifrage": {
+      "subject": "A small tuft of saxifrage flowers",
+      "details": "One compact cushion of thick rosette leaves with four star-shaped five-petal pink flowers on short stems, no rock. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: rose pink petals with pale centers, grey-green succulent leaves."
+    },
+    "graine_saxifrage": {
+      "subject": "One rare magical saxifrage seed",
+      "details": "A single plump heart-shaped seed with a smooth dusty rose shell and fine cracks, one tiny grey-green rosette sprout on top; it must read as a seed. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: dusty rose shell, soft pink glow, grey-green sprout."
+    },
+    "plume": {
+      "subject": "Two large wild bird feathers",
+      "details": "Two crossed elegant feathers with clearly visible quill and chunky faceted barbs, one bigger than the other, no bird. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: pale sky blue and cream barbs, warm brown tips, ivory quills."
+    },
+    "algues": {
+      "subject": "A small bundle of glowing marsh algae",
+      "details": "A few wavy ribbon-like algae fronds gathered in a clump, with small round air bladders that glow softly. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: deep emerald and teal fronds, soft lime-green glowing bladders."
+    },
+    "champignon": {
+      "subject": "A small cluster of three mist mushrooms",
+      "details": "Three chunky rounded-cap mushrooms of different sizes growing from one common base, faceted caps with pale spots, soft gills visible. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: muted lavender-blue caps, cream spots and stems, a touch of moss green."
+    },
+    "graine_champignon": {
+      "subject": "One rare magical mushroom spore pod",
+      "details": "A single round papery spore pod, slightly open at the top like a tiny puffball, with a few big soft glowing lavender spores floating just above; it must read as something to plant. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: cream and beige pod, lavender glowing spores."
+    },
+    "luciole": {
+      "subject": "A small cork-stoppered glass vial of glowing firefly dust",
+      "details": "One rounded little glass vial with a cork, filled with warm glowing golden-green dust and three bright sparkles inside, no label. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm golden yellow and soft lime glow, clear glass, brown cork."
+    },
+    "pomme": {
+      "subject": "One wild apple",
+      "details": "A single plump slightly irregular apple with chunky facets, a short woody stem and one green leaf. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: ripe orange-red skin with golden yellow patches, fresh green leaf."
+    },
+    "graine_pommier": {
+      "subject": "One rare magical apple tree pip",
+      "details": "A single large glossy teardrop apple pip with a tiny two-leaf green sprout at the tip and a faint warm glow; it must read as a seed. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: deep mahogany brown pip, warm red-orange glow, fresh green sprout."
+    },
+    "racine_doree": {
+      "subject": "One golden root",
+      "details": "A single thick twisted edible root, like a ginseng or parsnip, with two forked ends, chunky facets and a few small green leaves on top; not metallic, clearly a plant. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: warm honey-golden root skin, amber creases, fresh green leaves."
+    },
+    "graine_racine_doree": {
+      "subject": "One rare magical golden root seed",
+      "details": "A single spiral-ribbed oval seed with one small golden rootlet curling out at the bottom and a tiny green sprout on top; it must read as a seed. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: ochre brown shell, honey-golden rootlet, bright green sprout."
+    },
+    "airelle": {
+      "subject": "A small sprig of frosted lingonberries",
+      "details": "Five round bright red berries on a short sprig with small thick dark green oval leaves, a light dusting of white frost on the upper faces. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: bright scarlet berries, dark evergreen leaves, soft white frost."
+    },
+    "graine_airelle": {
+      "subject": "One rare magical frost berry seed",
+      "details": "A single round ruby-red seed with a pale frosty cap and one tiny dark green two-leaf sprout, a faint cool glow; it must read as a seed, not a gem. A natural resource found on expeditions in a cozy mining game, clearly organic and not a stone, ore or gem.",
+      "palette": "Palette: deep ruby shell, pale icy white cap, dark green sprout."
     }
   }
 }

@@ -35,7 +35,7 @@ const KEY = 'village';
 const INV_KEY = monuments.INV_KEY;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
-const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'decoration', 'other'];
+const KINDS = ['house', 'storage', 'workshop', 'forge', 'incubator', 'farm', 'shelter', 'expedition', 'alchemy', 'well', 'crafting', 'sanctuary', 'decoration', 'other'];
 const STATUSES = ['active', 'soon', 'hidden'];
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const MAX_COINS = 1_000_000_000, MAX_SMALL = 1_000_000, MAX_MAT_QTY = 10_000_000, MAX_MATS = 12, MAX_FOOT = 8;
@@ -58,6 +58,10 @@ const LEVEL_EFFECTS = {
   // Paliers du bâtiment Forge (#180, 25/12) : niveau du BÂTIMENT → raretés de branches ouvertes (1 = commun … 5 =
   // légendaire). Distinct du niveau de chaque branche (0…5, +1 dégât chacun). Interrupteur propre : `forgeTiersMode`.
   forge: { tier: { min: 1, max: 5, label: 'raretés de branches ouvertes (1 commun … 5 légendaire)' } },
+  // Sanctuaire de lithomancie (#183) : niveau du bâtiment → raretés de pierres d'affinité ouvertes (server/lithomancy.js).
+  sanctuary: { tier: { min: 1, max: 5, label: 'raretés de pierres ouvertes (1 commun … 5 légendaire)' } },
+  // Atelier d'artisanat (#182) : niveau du bâtiment → clés ouvertes, dans l'ordre des coffres de la mine (server/chestKeys.js).
+  crafting: { tier: { min: 1, max: 3, label: 'clés ouvertes (1 vieille caisse, 2 + coffre en bois, 3 + coffre en fer)' } },
 };
 
 /**
@@ -149,7 +153,55 @@ const DEFAULT_CATALOG = [
       'Alleen voor eieren die je tijdens evenementen krijgt (zoals het kerstei): houd het warm met steenkool.',
       'Reservada a los huevos regalados en los eventos (como el huevo de Navidad): mantenlo caliente con carbón.'),
     recipe: { coins: 3000, gems: 0, fragments: 0, materials: { pierre: 20, charbon: 10 } }, meta: { eggClass: 'event' } },
+  // #169 (GO du propriétaire du 25/12/2026) : atelier d'alchimie (catalyseurs d'éclosion, server/alchemy.js). Emprise compacte
+  // 2×2, dès la maison ; pièces + matériaux de surface seulement (ni gemme, ni fragment, ni ressource d'événement).
+  { id: 'alchimie', kind: 'alchemy', w: 2, h: 2, maxCount: 1, status: 'active', sort: 78, icon: '⚗️', color: '#3f9c86',
+    names: N('Atelier d\'alchimie', 'Alchemy workshop', 'Alchemistenwerkplaats', 'Taller de alquimia'),
+    descriptions: N('Fabrique des catalyseurs qui réduisent le temps d\'incubation de tes œufs.', 'Craft catalysts that shorten your eggs\' incubation time.',
+      'Maak katalysatoren die de broedtijd van je eieren verkorten.', 'Fabrica catalizadores que acortan la incubación de tus huevos.'),
+    recipe: { coins: 6000, gems: 0, fragments: 0, materials: { pierre: 30, granite: 15, charbon: 10 } } },
+  // #172 (demande du propriétaire du 25/12/2026) : puits manuel (server/well.js), type de RECETTE — invisible hors des comptes listés.
+  { id: 'puits', kind: 'well', w: 2, h: 2, maxCount: 1, status: 'active', sort: 45, icon: '🪣', color: '#4f7f96',
+    names: N('Puits', 'Well', 'Waterput', 'Pozo'),
+    descriptions: N('Descends le seau, attends, puis remonte l\'eau pour arroser tes cultures.', 'Lower the bucket, wait, then pull up water for your crops.',
+      'Laat de emmer zakken, wacht en haal water op voor je gewassen.', 'Baja el cubo, espera y sube agua para regar tus cultivos.'),
+    recipe: { coins: 5000, gems: 0, fragments: 0, materials: { pierre: 40, argile: 15 } } },
+  // #182 (demande du propriétaire du 25/12/2026) : clés des coffres de la mine (server/chestKeys.js) — invisible hors des comptes en recette.
+  { id: 'artisanat', kind: 'crafting', w: 2, h: 2, maxCount: 1, status: 'active', sort: 79, icon: '🗝️', color: '#b7832f',
+    names: N('Atelier d\'artisanat', 'Craft workshop', 'Ambachtswerkplaats', 'Taller de artesanía'),
+    descriptions: N('Fabrique des clés qui ouvrent d\'un coup les coffres de la mine.', 'Craft keys that open the mine\'s chests in one go.',
+      'Maak sleutels die de kisten in de mijn in één keer openen.', 'Fabrica llaves que abren de golpe los cofres de la mina.'),
+    recipe: { coins: 8000, gems: 0, fragments: 0, materials: { pierre: 30, granite: 20, minerai_fer: 10 } } },
+  // #183 (demande du propriétaire du 25/12/2026) : pierres d'affinité (server/lithomancy.js) — invisible hors des comptes en recette.
+  { id: 'sanctuaire', kind: 'sanctuary', w: 2, h: 2, maxCount: 1, status: 'active', sort: 80, icon: '💠', color: '#3f6fa8',
+    names: N('Sanctuaire de lithomancie', 'Lithomancy sanctuary', 'Heiligdom van lithomantie', 'Santuario de litomancia'),
+    descriptions: N('Le maître des pierres change tes matériaux en pierres d\'affinité.', 'The stone master turns your materials into affinity stones.',
+      'De steenmeester verandert je materialen in affiniteitsstenen.', 'El maestro de las piedras convierte tus materiales en piedras de afinidad.'),
+    recipe: { coins: 15_000, gems: 0, fragments: 0, materials: { pierre: 40, gres: 20, charbon: 10 } } },
 ];
+
+/**
+ * Niveaux PROPOSÉS du Sanctuaire (#183) : le niveau N ouvre les pierres de la rareté N, comme les paliers de la Forge (#180), pour
+ * environ 40 % de leur coût. Matériaux minables seulement, jamais une pierre d'affinité ni une gemme. Actifs d'emblée (LEVELS_ON) :
+ * le bâtiment est invisible tant que le drapeau `lithomancy` n'est pas ouvert au compte.
+ */
+const SANCTUARY_LEVELS = [
+  { level: 1, durationSec: 0, effects: { tier: 1 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
+  { level: 2, durationSec: 3 * 3600, effects: { tier: 2 }, recipe: { coins: 100_000, gems: 0, fragments: 0, materials: { granite: 30, charbon: 15 } } },
+  { level: 3, durationSec: 6 * 3600, effects: { tier: 3 }, recipe: { coins: 300_000, gems: 0, fragments: 1, materials: { granite: 30, minerai_fer: 15, minerai_or: 5 } } },
+  { level: 4, durationSec: 12 * 3600, effects: { tier: 4 }, recipe: { coins: 800_000, gems: 0, fragments: 1, materials: { minerai_or: 10, quartz: 8 } } },
+  { level: 5, durationSec: 86400, effects: { tier: 5 }, recipe: { coins: 2_000_000, gems: 0, fragments: 2, materials: { minerai_or: 15, minerai_argent: 8, obsidienne: 10 } } },
+];
+/**
+ * Niveaux de l'Atelier d'artisanat (#182, GO du propriétaire du 26/12/2026) : le niveau N ouvre la Ne clé. Barème de départ réversible, sous
+ * celui du Sanctuaire car une clé n'est qu'un confort : pièces et matériaux minables, ni gemme, ni fragment, ni lingot, ni clé.
+ */
+const CRAFT_LEVELS = [
+  { level: 1, durationSec: 0, effects: { tier: 1 }, recipe: { coins: 0, gems: 0, fragments: 0, materials: {} } },
+  { level: 2, durationSec: 3600, effects: { tier: 2 }, recipe: { coins: 40_000, gems: 0, fragments: 0, materials: { granite: 20, minerai_fer: 10 } } },
+  { level: 3, durationSec: 3 * 3600, effects: { tier: 3 }, recipe: { coins: 120_000, gems: 0, fragments: 0, materials: { granite: 30, minerai_fer: 15, minerai_or: 5 } } },
+];
+const LEVELS_ON = ['sanctuaire', 'artisanat'];
 
 /**
  * Maison évolutive (#136, GO du propriétaire du 18/12/2026) : le niveau de la maison fixe le nombre MAXIMAL
@@ -182,6 +234,8 @@ const DEFAULT_LEVELS = {
   'forge.charbon': _forgeTable('charbon', 'pierre'),
   // Paliers du bâtiment Forge (#180) : proposition insérée une fois, INACTIVE (`forgeTiersMode = off`), réglable au panel
   forge: FR.BUILDING_TIERS,
+  sanctuaire: SANCTUARY_LEVELS,
+  artisanat: CRAFT_LEVELS,
 };
 /**
  * Barème des extensions PROPOSÉ au propriétaire (#136, retour du 20/12/2026 : « ~12 000 pièces beaucoup trop bon
@@ -304,6 +358,7 @@ function init() {
   for (const [type, rows] of Object.entries(DEFAULT_LEVELS)) {
     if (conn().prepare('SELECT 1 FROM village_levels WHERE type = ? LIMIT 1').get(type)) continue;   // le panel fait foi
     for (const r of rows) insL.run(type, r.level, JSON.stringify(r.recipe), r.durationSec, JSON.stringify(r.effects));
+    if (LEVELS_ON.includes(type)) conn().prepare("UPDATE village_catalog SET levels_mode = 'on' WHERE id = ?").run(type);   // une fois, à la création de la table
   }
   _ensureTrackTables();
   previews.registerSandboxHook(KEY, {
@@ -405,6 +460,13 @@ function _sandboxRows(uid, mode) {
     const args = uid === previews.SHARED ? [] : [uid];
     n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM ${t} WHERE ${where}`).get(...args).n
       : conn().prepare(`DELETE FROM ${t} WHERE ${where}`).run(...args).changes;
+  }
+  // #171/#172 : cultures et seaux d'un village de TEST effacés avec lui (tables créées par crops.js et well.js)
+  for (const t of ['village_crops', 'village_wells']) {
+    if (!conn().prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t)) continue;
+    const one = uid === previews.SHARED ? '' : ' AND user_id = ?', args = one ? [uid] : [];
+    n += mode === 'count' ? conn().prepare(`SELECT COUNT(*) n FROM ${t} WHERE scope = 'sandbox'${one}`).get(...args).n
+      : conn().prepare(`DELETE FROM ${t} WHERE scope = 'sandbox'${one}`).run(...args).changes;
   }
   return n;
 }
@@ -743,8 +805,12 @@ function _tiersOn(userId, st = settings()) {
   if (st.forgeTiersMode === 'pilot') return st.levelsPilots.includes(userId);
   return false;
 }
-/** Niveaux d'un BÂTIMENT actifs : la Forge suit ses paliers (son `levels_mode` est l'interrupteur des branches #136). */
+/**
+ * Niveaux d'un BÂTIMENT actifs : la Forge suit ses paliers (son `levels_mode` est l'interrupteur des branches #136) ; un type en
+ * recette (#183) suit aussi l'accès de sa fonctionnalité (fermée : niveau acquis gardé, plus d'amélioration).
+ */
 function _bLevelsOn(t, userId, st = settings()) {
+  if (t && _testKinds.has(t.kind) && _effectiveStatus(t, userId) === 'hidden') return false;
   return t && t.kind === 'forge' ? _tiersOn(userId, st) : _levelsOn(t, userId, st);
 }
 
@@ -795,7 +861,7 @@ function saveLevels(type, input = {}, { actor = 'admin' } = {}) {
         if (tr && durationSec < 1) throw new VillageError(400, `${label} : durée d'au moins 1 s (travaux de forge).`, 'bad_levels');
         return { level, recipe, durationSec: level === 1 && !tr ? 0 : durationSec, effects: _checkEffects(effKind, r.effects, label) };
       });
-      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : t.kind === 'forge' ? 'tier' : null;
+      const key = tr ? 'damage' : t.kind === 'house' ? 'maxRing' : ['forge', 'sanctuary', 'crafting'].includes(t.kind) ? 'tier' : null;
       if (key) {
         for (let i = 1; i < rows.length; i++) {
           if (rows[i].effects[key] < rows[i - 1].effects[key]) throw new VillageError(400, `${LEVEL_EFFECTS[effKind][key].label} : croissant d'un niveau à l'autre.`, 'bad_levels');
@@ -920,12 +986,40 @@ function registerKindGate(kind, fn) {
   if (!KINDS.includes(kind) || typeof fn !== 'function') throw new Error(`registerKindGate : type invalide (${kind})`);
   _kindGates.set(kind, fn);
 }
+/** Occupation du sol par une autre fonctionnalité (#171 : cultures) : rectangles de cases interdits aux bâtiments. */
+const _occupancy = [];
+function registerOccupancy(fn) { if (!_occupancy.includes(fn)) _occupancy.push(fn); }
+const _occupied = (scope, userId, st) => _occupancy.flatMap(fn => fn(scope, userId, st));
+/**
+ * Type de bâtiment en RECETTE (#172 : puits) : « hidden » pour tout compte où `open` est faux (aucun indice), constructible
+ * sinon — coût affiché mais jamais débité, bâtiment marqué `state = 'test'` (retiré avec le bac à sable de sa fonctionnalité).
+ * `isTest` faux (#182, fonctionnalité devenue publique) : bâtiment ordinaire, payé. `speed` (#183) : diviseur de la durée des
+ * améliorations d'un bâtiment de test, elles aussi jamais débitées.
+ */
+const _testKinds = new Map();
+function registerTestKind(kind, open, isTest = () => true, speed = () => 1) { _testKinds.set(kind, { open, isTest, speed }); }
+const _isTestKind = kind => _testKinds.has(kind) && _testKinds.get(kind).isTest();
+/** Amélioration d'un bâtiment de TEST : gratuite et accélérée. Durée réelle sinon. */
+const _freeUpgrade = b => !!b.test && _isTestKind(b.kind);
+const _workSec = (b, sec) => (_freeUpgrade(b) && sec > 0 ? Math.max(1, Math.ceil(sec / Math.max(1, _testKinds.get(b.kind).speed()))) : sec);
+/** Chantiers qui occupent une place pour ce bâtiment : un chantier de test ne bloque jamais un chantier réel, et inversement. */
+const _working = (buildings, b) => buildings.filter(v => v.work && !!v.test === !!b.test).length;
 function _effectiveStatus(t, userId) {
+  if (_testKinds.has(t.kind)) {
+    let open = false;
+    try { open = !!_testKinds.get(t.kind).open(userId); } catch (_) { open = false; }
+    return open ? t.status : 'hidden';
+  }
   const gate = _kindGates.get(t.kind);
   if (!gate || t.status === 'hidden') return t.status;
   let ok = false;
   try { ok = !!gate(userId); } catch (_) { ok = false; }
   return ok ? 'active' : 'soon';
+}
+/** Disponibilité effective d'un type pour ce compte (#178, lecture seule) : statut, bâtiment en recette, niveaux ouverts à tous. */
+function availability(t, userId) {
+  const st = settings();
+  return { status: _effectiveStatus(t, userId), test: _isTestKind(t.kind), levelsOpen: (t.kind === 'forge' ? st.forgeTiersMode : t.levelsMode) === 'on' };
 }
 /** Bâtiment constructible pour de vrai par ce compte (statut effectif « active ») — points « nouveau » (#164). */
 function buildingActive(typeId, userId) {
@@ -954,7 +1048,7 @@ function _state(scope, userId) {
   const parcels = plot ? conn().prepare('SELECT px, py, ordinal, acquired_at FROM village_parcels WHERE scope = ? AND user_id = ? ORDER BY ordinal').all(scope, userId)
     .map(r => ({ px: r.px, py: r.py, ordinal: r.ordinal, at: r.acquired_at })) : [];
   const buildings = plot ? conn().prepare('SELECT * FROM village_buildings WHERE scope = ? AND user_id = ? ORDER BY id').all(scope, userId)
-    .map(r => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, level: r.level, builtAt: r.built_at, movedAt: r.moved_at,
+    .map(r => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, level: r.level, test: r.state === 'test', builtAt: r.built_at, movedAt: r.moved_at,
       work: r.work_ends_ms != null ? { target: r.work_target, startedAt: r.work_started_ms, endsAt: r.work_ends_ms } : null })) : [];
   const kinds = new Map(conn().prepare('SELECT id, kind FROM village_catalog').all().map(r => [r.id, r.kind]));
   for (const b of buildings) b.kind = kinds.get(b.type) ?? 'other';
@@ -1007,9 +1101,11 @@ function playerView(userId) {
   const house = _houseInfo(s, userId, st);
   const now = _now();
   const have = _have(a.scope, userId, a.stockKey);
-  const cat = catalog({ includeHidden: false });
   const counts = {};
   for (const b of s.buildings) counts[b.type] = (counts[b.type] ?? 0) + 1;
+  // Type masqué pour ce compte : absent du catalogue, sauf s'il en possède déjà un (nom et visuel conservés, plus constructible)
+  const shown = c => { const e = _effectiveStatus(c, userId); return e === 'hidden' && counts[c.id] ? 'soon' : e; };
+  const cat = catalog({ includeHidden: false }).filter(c => shown(c) !== 'hidden');
   const extensions = Math.max(0, s.parcels.length - 1);
   const nextRecipe = s.parcels.length >= st.maxParcels ? null : nextParcelRecipe(st, extensions + 1);
   const capBlocked = !!(house && house.capReached);
@@ -1023,8 +1119,8 @@ function playerView(userId) {
     return { ...b, levelsOn: on, maxLevel: on ? Math.max(b.level, rows.length ? rows[rows.length - 1].level : 1) : null,
       effects: on ? _effectsAt(rows, b.level) : null,
       work: b.work ? { ...b.work, remainingSec: Math.max(0, Math.ceil((b.work.endsAt - now) / 1000)) } : null,
-      next: nx ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: nx.durationSec, effects: nx.effects,
-        slotsFull: working >= st.workSlots } : null,
+      next: nx ? { level: nx.level, recipe: nx.recipe, check: _cmp(nx.recipe, have), durationSec: _workSec(b, nx.durationSec), effects: nx.effects,
+        slotsFull: _working(s.buildings, b) >= st.workSlots, ...(_freeUpgrade(b) ? { free: true } : {}) } : null,
       table: on ? rows.map(r => ({ level: r.level, effects: r.effects, durationSec: r.durationSec })) : null,
       // Niveaux inactifs : l'EFFET du prochain niveau seulement (règle validée), jamais coût ni durée non arbitrés
       // Forge (#180) : paliers fermés = rien d'annoncé sur l'écran (barème non arbitré, ni effet ni coût affichés)
@@ -1040,10 +1136,19 @@ function playerView(userId) {
     buyable: s.stage === 'developing' && nextRecipe ? (house ? house.open.map(p => ({ px: p.px, py: p.py, ring: p.ring })) : Grid.adjacentParcels(s.parcels, st.gridParcels)) : [],
     lockedParcels: s.stage === 'developing' && nextRecipe && house ? house.locked : [],
     forge: _forgeView(a.scope, userId, s, have, st, now),
+    // #139 : pastille BÊTA / TEST de chaque atelier (null = aucune), identique pour tous les comptes
+    modes: Object.fromEntries(['alchemy', 'crops', 'smelting', 'chest_keys', 'lithomancy'].map(k => [k, previews.playerMode(k, userId)])),
+    alchemy: (() => { try { return require('./alchemy').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #169
+    crops: (() => { try { return require('./crops').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #171 : null hors recette
+    smelting: (() => { try { return require('./smelting').villageView(userId, a.scope); } catch (_) { return null; } })(),   // #181 : null = fonte fermée
+    chestKeys: (() => { try { return require('./chestKeys').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #182 : null = clés fermées
+    lithomancy: (() => { try { return require('./lithomancy').villageView(userId, a.scope, s.buildings); } catch (_) { return null; } })(),   // #183 : null = sanctuaire fermé
+    forgeTrial: (() => { try { return require('./forgeTrial').villageView(userId, a.scope, now); } catch (_) { return null; } })(),   // #180 : null hors recette de la Forge v3
+    incubations: a.scope !== 'real' ? [] : (() => { try { return require('./creatures').mapIncubations(userId, now); } catch (_) { return []; } })(),   // #191 : jauges de la carte
     land: s.stage === 'none' ? { recipe: st.landRecipe, check: _cmp(st.landRecipe, have) } : null,
     nextParcel: nextRecipe ? { recipe: nextRecipe, check: _cmp(nextRecipe, have), index: extensions + 1,
       blocked: capBlocked ? { reason: 'house_level', maxRing: house.maxRing, needLevel: house.needLevel } : null } : null,
-    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: _effectiveStatus(c, userId), icon: c.icon, color: c.color, image: c.image,
+    catalog: cat.map(c => ({ id: c.id, kind: c.kind, w: c.w, h: c.h, maxCount: c.maxCount, status: shown(c), test: _isTestKind(c.kind), icon: c.icon, color: c.color, image: c.image,
       names: c.names, descriptions: c.descriptions, recipe: c.recipe, built: counts[c.id] ?? 0, check: _cmp(c.recipe, have) })),
     have: { coins: have.coins, gems: have.gems, fragments: have.fragments, materials: have.materials, noSave: !!have.noSave },
     recent,
@@ -1182,12 +1287,13 @@ function build(userId, body = {}, opts = {}) {
     } else if (state.stage !== 'developing') throw new VillageError(409, 'Construis d\'abord ta maison principale.', 'house_required');
     const built = state.buildings.filter(b => b.type === t.id).length;
     if (t.maxCount > 0 && built >= t.maxCount) throw new VillageError(409, 'Nombre maximum atteint pour ce bâtiment.', 'max_count');
-    const chk = Grid.checkPlacement(st, state, { x, y, w: t.w, h: t.h, kind: t.kind });
+    const chk = Grid.checkBuild(st, state, { x, y, w: t.w, h: t.h, kind: t.kind }, _occupied(scope, userId, st));
     if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
-    const paid = _pay(scope, userId, stockKey, t.recipe, req);
-    const id = Number(conn().prepare('INSERT INTO village_buildings (scope, user_id, type, x, y, w, h) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(scope, userId, t.id, x, y, t.w, t.h).lastInsertRowid);
-    return { payload: { type: t.id, x, y }, cost: t.recipe, result: { building: { id, type: t.id, kind: t.kind, x, y, w: t.w, h: t.h, level: 1 } }, paid };
+    const test = _isTestKind(t.kind);   // #172 : recette → rien n'est débité, le coût prévu reste au journal
+    const paid = test ? null : _pay(scope, userId, stockKey, t.recipe, req);
+    const id = Number(conn().prepare('INSERT INTO village_buildings (scope, user_id, type, x, y, w, h, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(scope, userId, t.id, x, y, t.w, t.h, test ? 'test' : null).lastInsertRowid);
+    return { payload: { type: t.id, x, y, ...(test ? { test: true, unpaid: t.recipe } : {}) }, cost: test ? null : t.recipe, result: { building: { id, type: t.id, kind: t.kind, x, y, w: t.w, h: t.h, level: 1 } }, paid };
   });
 }
 
@@ -1206,24 +1312,25 @@ function upgrade(userId, body = {}, opts = {}) {
     const t = _type(b.type);
     if (!_bLevelsOn(t, userId, st)) throw new VillageError(409, 'Les améliorations de ce bâtiment ne sont pas encore ouvertes.', 'levels_off');
     if (b.work) throw new VillageError(409, 'Des travaux sont déjà en cours sur ce bâtiment.', 'busy', { endsAt: b.work.endsAt });
-    const working = state.buildings.filter(v => v.work).length;
-    if (working >= st.workSlots) throw new VillageError(409, 'Un autre chantier est en cours : attends qu\'il se termine.', 'works_full', { slots: st.workSlots });
+    const free = _freeUpgrade(b);
+    if (b.test && !free) throw new VillageError(409, 'Ce bâtiment de recette ne s\'améliore plus.', 'levels_off');   // fonctionnalité devenue publique
+    if (_working(state.buildings, b) >= st.workSlots) throw new VillageError(409, 'Un autre chantier est en cours : attends qu\'il se termine.', 'works_full', { slots: st.workSlots });
     const nx = levels(b.type).find(r => r.level === b.level + 1);
     if (!nx) throw new VillageError(409, 'Niveau maximum atteint.', 'max_level');
-    const paid = _pay(scope, userId, stockKey, nx.recipe, req);
-    const payload = { buildingId: b.id, type: b.type, from: b.level, to: nx.level, durationSec: nx.durationSec, levelsVersion: t.levelsVersion };
-    if (nx.durationSec <= 0) {
+    const paid = free ? null : _pay(scope, userId, stockKey, nx.recipe, req), cost = free ? null : nx.recipe, durationSec = _workSec(b, nx.durationSec);
+    const payload = { buildingId: b.id, type: b.type, from: b.level, to: nx.level, durationSec, levelsVersion: t.levelsVersion, ...(free ? { test: true, unpaid: nx.recipe } : {}) };
+    if (durationSec <= 0) {
       const r = conn().prepare('UPDATE village_buildings SET level = ? WHERE id = ? AND scope = ? AND user_id = ? AND level = ? AND work_ends_ms IS NULL')
         .run(nx.level, b.id, scope, userId, b.level);
       if (!r.changes) throw new VillageError(409, 'Ton village a changé : vue actualisée.', 'stale');
-      return { payload, cost: nx.recipe, result: { building: { ...b, level: nx.level }, work: null }, paid };
+      return { payload, cost, result: { building: { ...b, level: nx.level }, work: null }, paid };
     }
-    const endsAt = now + nx.durationSec * 1000;
+    const endsAt = now + durationSec * 1000;
     const r = conn().prepare(`UPDATE village_buildings SET work_target = ?, work_started_ms = ?, work_ends_ms = ?, work_request = ?, work_version = ?
       WHERE id = ? AND scope = ? AND user_id = ? AND level = ? AND work_ends_ms IS NULL`).run(nx.level, now, endsAt, req, t.levelsVersion, b.id, scope, userId, b.level);
     if (!r.changes) throw new VillageError(409, 'Ton village a changé : vue actualisée.', 'stale');
     const work = { target: nx.level, startedAt: now, endsAt };
-    return { payload: { ...payload, endsAt }, cost: nx.recipe, result: { building: { ...b, work }, work }, paid };
+    return { payload: { ...payload, endsAt }, cost, result: { building: { ...b, work }, work }, paid };
   });
 }
 
@@ -1235,7 +1342,7 @@ function move(userId, body = {}, opts = {}) {
     const b = state.buildings.find(v => v.id === bid);
     if (!b) throw new VillageError(404, 'Bâtiment introuvable.', 'not_found');
     if (b.x === x && b.y === y) throw new VillageError(409, 'Le bâtiment est déjà à cet endroit.', 'same_place');
-    const chk = Grid.checkPlacement(st, state, { x, y, w: b.w, h: b.h, kind: b.kind, ignoreId: b.id });
+    const chk = Grid.checkBuild(st, state, { x, y, w: b.w, h: b.h, kind: b.kind, ignoreId: b.id }, _occupied(scope, userId, st));
     if (!chk.ok) throw new VillageError(409, 'Emplacement impossible.', chk.reason);
     conn().prepare("UPDATE village_buildings SET x = ?, y = ?, moved_at = datetime('now') WHERE id = ? AND scope = ? AND user_id = ?").run(x, y, bid, scope, userId);
     return { payload: { buildingId: bid, from: { x: b.x, y: b.y }, x, y }, cost: null, result: { building: { ...b, x, y } } };
@@ -1395,11 +1502,12 @@ function forgeOwnedMax(userId) {
  * Comparaison des jeux de recettes (panel, rapport) : pour chaque branche, la table ACTIVE et chaque jeu proposé, plus
  * le jeu reconnu (`matches`) si la table active lui est identique. Lecture seule.
  */
+const _setReady = x => x.applicable && (!x.requires || require('./lithomancy').isPublic());
 function forgeRecipeSets() {
   const f = _forgeType();
   if (!f) return null;
   const norm = rows => JSON.stringify(rows.map(r => ({ level: r.level, recipe: _normRecipe(r.recipe), durationSec: r.durationSec, effects: r.effects })));
-  const sets = Object.entries(FR.SETS).map(([id, x]) => ({ id, label: x.label, applicable: x.applicable }));
+  const sets = Object.entries(FR.SETS).map(([id, x]) => ({ id, label: x.label, applicable: _setReady(x) }));
   const tracks = forgeTracks().map(tk => {
     const active = levels(`${f.id}.${tk.id}`).map(r => ({ level: r.level, recipe: r.recipe, durationSec: r.durationSec, effects: r.effects }));
     const bySet = {};
@@ -1417,12 +1525,12 @@ function forgeRecipeSets() {
  * Applique un jeu de recettes aux tables de branches (action EXPLICITE du propriétaire dans le panel, après validation) :
  * toutes les branches, ou celles listées. Tables de réglages seulement (version de barème +1, journal) : niveaux acquis,
  * stocks et travaux en cours (payés à l'ancienne version) intacts ; rien n'est refacturé ni remboursé. Le mode des
- * branches et des paliers n'est PAS modifié. `v3` refusé tant que les pierres d'affinité n'existent pas (#183).
+ * branches et des paliers n'est PAS modifié. `v3` refusé tant que le Sanctuaire (#183) n'est pas ouvert à tous.
  */
 function applyForgeRecipeSet(setId, { tracks = null, actor = 'admin' } = {}) {
   const set = FR.SETS[String(setId ?? '')];
   if (!set) throw new VillageError(400, 'Jeu de recettes inconnu.', 'bad_set');
-  if (!set.applicable) throw new VillageError(409, 'Ce jeu de recettes exige des ressources qui n\'existent pas encore (Sanctuaire #183).', 'set_unavailable');
+  if (!_setReady(set)) throw new VillageError(409, 'Ce jeu de recettes exige des pierres d\'affinité : ouvre d\'abord le Sanctuaire à tous (🧪 Avant-premières → lithomancy).', 'set_unavailable');
   const f = _forgeType();
   if (!f) throw new VillageError(404, 'Forge absente du catalogue.', 'not_found');
   const all = forgeTracks();
@@ -1469,7 +1577,7 @@ function adminView() {
     geometryLocked: _realVillages() > 0, stats: stats(), recent, audit,
     // #162 : état EFFECTIF en jeu pour un compte inscrit ordinaire (lecture seule) ; un type à porte (#135 : incubateur)
     // ne suit pas le statut du catalogue mais la porte (ex. « Incubateur constructible par tous » dans 🥚 Créatures).
-    catalogEffective: Object.fromEntries(catalog().map(c => [c.id, { gated: _kindGates.has(c.kind), status: _effectiveStatus(c, 0) }])),
+    catalogEffective: Object.fromEntries(catalog().map(c => [c.id, { gated: _kindGates.has(c.kind), ...(_isTestKind(c.kind) ? { test: true } : {}), status: _effectiveStatus(c, 0) }])),
     levelModes: LEVEL_MODES, levelEffects: LEVEL_EFFECTS,
     levelsPilots: settings().levelsPilots.map(id => ({ id, username: db.getUserById(id)?.username ?? `#${id}` })),
     levelTables: [
@@ -1485,6 +1593,7 @@ function adminView() {
 module.exports = {
   KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, registerKindGate, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
-  buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
+  init, applyOwnerDecisions, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
+  availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
+  operate: _op, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };
