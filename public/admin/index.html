@@ -3980,7 +3980,11 @@
         <label>Comptes pilotes (pseudos ou ID, séparés par des virgules)<br><input type="text" id="vil-pilots" style="width:22em"></label>
       </div>
       <label style="display:block;margin-top:8px">Recette du terrain initial<br><input type="text" id="vil-land" style="width:100%"></label>
-      <label style="display:block;margin-top:8px">Recette de la 1re extension (×progression ensuite)<br><input type="text" id="vil-parcel" style="width:100%"></label>
+      <label style="display:block;margin-top:8px">Ancienne recette de la 1re extension (×progression ensuite) — utilisée seulement si le tableau par extension est vide<br><input type="text" id="vil-parcel" style="width:100%"></label>
+      <h5 style="margin:12px 0 4px">Extensions : matériaux, travaux et maison (par rang)</h5>
+      <details class="mb-fold adm-help"><summary>ⓘ Aménagement des parcelles</summary><div class="adm-help-body"><p class="muted" style="font-size:0.82rem">Une ligne par extension (#199). Pièces et fragments : listes ci-dessus. Matériaux : <code>pierre=20; lingot_fer=1; planche_bois=2</code>. Durée 0 = parcelle immédiate. Un rang sans ligne n'est pas achetable. Tableau vide = ancien barème (recette × progression, achat immédiat). Un lingot ou une planche que le joueur ne peut pas fabriquer (fonction fermée, plus de place pour l'atelier) est remplacé par des matériaux bruts. Les travaux déjà lancés gardent leur coût et leur échéance.</p></div></details>
+      <div style="overflow-x:auto"><table><thead><tr><th>Extension</th><th>Matériaux</th><th>Travaux (min)</th><th>Maison niv.</th><th></th></tr></thead><tbody id="vil-ranks"></tbody></table></div>
+      <p><button type="button" class="btn btn-secondary" id="vil-rank-add">＋ Ajouter un rang</button> <button type="button" class="btn btn-secondary" id="vil-rank-default">Remettre le barème de départ</button></p>
       <p id="vil-msg" class="hidden"></p>
       <button type="button" class="btn btn-primary" id="vil-save">Enregistrer les réglages</button>
       </div>

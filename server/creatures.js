@@ -1576,6 +1576,17 @@ function incubatorTypeFor(cls) {
   } catch (_) { return null; }
 }
 
+/**
+ * #199 — ce compte peut-il se procurer du bois ? Seule source réelle : l'expédition ordinaire d'un Digling éclos (ni recette, ni Niviko).
+ * `open` = expéditions publiques avec une destination qui en rapporte ; `creature` = il a déjà de quoi partir ; sinon `incubator` = bâtiment requis.
+ */
+function woodSource(userId) {
+  const s = require('./creatureExplore').settings();
+  const open = s.normal.enabled && s.zones.some(z => z.status === 'active' && z.rewards.some(r => r.item === 'bois'));
+  const creature = !!conn().prepare("SELECT 1 FROM creatures WHERE scope = 'real' AND owner_id = ? AND retired_at IS NULL AND NOT test AND species_id <> ? LIMIT 1").get(userId, s.givre.speciesId);
+  return { open, creature, incubator: incubatorTypeFor('ordinary') };
+}
+
 // ── #163 : numéro public individuel (#0001, #0002…) ─────────────────────────────
 /** Format public : « #0001 » (4 chiffres au moins, puis plus si besoin). */
 const publicId = n => (Number.isSafeInteger(n) && n > 0 ? `#${String(n).padStart(4, '0')}` : null);
@@ -3273,6 +3284,7 @@ function adminView() {
 }
 
 module.exports = {
+  woodSource,
   eggHintForBlock,
   eligibleMaterialBlocks, miningTalentBonus, talentResources, applyFoundingOpening, FOUNDING_153, LEGENDARY_153, applyLegendary153, dropMaterials,
   KEY, CHANNELS, DEFAULT_SETTINGS, DEFAULT_SPECIES, DEFAULT_EDITIONS, OWNER_DECISIONS, CreatureError,

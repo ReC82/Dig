@@ -206,7 +206,7 @@ const FEATURES = {
     items: 'list',
     itemIds: () => require('./chestKeys').itemIds(),
     ownEntry: true,
-    description: 'Mon village → Atelier d\'artisanat : lingots + matériaux → une clé par coffre de la mine, un lot à la fois ; le niveau de l\'atelier ouvre les clés ; écran Dig : bouton clé quand le bloc est un coffre. Ouvert à tous le 26/12/2026 avec la fonte (GO conjoint #181/#182) : tout est réel. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous (lingots : bac à sable « smelting »), ouverture SIMULÉE. OFF : fermé, clés, lots et ateliers conservés. Réglages 🏡 Mon village → Niveaux & forge.',
+    description: 'Mon village → Atelier d\'artisanat : lingots + matériaux → une clé par coffre de la mine, bois → planches (extensions du village, #199), un lot à la fois ; le niveau de l\'atelier ouvre les clés ; écran Dig : bouton clé quand le bloc est un coffre. Ouvert à tous le 26/12/2026 avec la fonte (GO conjoint #181/#182) : tout est réel. Privé/pilote : bâtiment et niveaux non débités, stock de TEST ci-dessous (lingots : bac à sable « smelting »), ouverture SIMULÉE. OFF : fermé, clés, lots et ateliers conservés. Réglages 🏡 Mon village → Niveaux & forge.',
   },
   // #183 : Sanctuaire de lithomancie (demande du propriétaire du 25/12/2026). Privé/pilote = stock de TEST, bâtiment et niveaux non débités.
   lithomancy: {

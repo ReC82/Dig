@@ -104,7 +104,7 @@ test('décision : recette privée avec kit, une seule fois, jamais rejouée apr�
   const before = view(lody);
   assert.strictEqual(before, null);
   assert.strictEqual(keys.applyOwnerDecisions()[0].done.chest_keys, 'private');
-  assert.deepStrictEqual(view(lody).stock, { lingot_fer: 12, pierre: 30, granite: 30, minerai_or: 10 });
+  assert.deepStrictEqual(view(lody).stock, { lingot_fer: 12, pierre: 30, granite: 30, minerai_or: 10, bois: 10, planche_bois: 0 });
   assert.strictEqual(smelting.stockOf('sandbox', lody).lingot_fer, 12, 'lingots partagés avec la fonte de recette (#181)');
   setMode('off');
   assert.deepStrictEqual(keys.applyOwnerDecisions(), []);
@@ -141,9 +141,9 @@ test('fabrication : débit unique de tous les ingrédients, durée × quantité,
   const before = real(lody), requestId = rid(), rev = village.playerView(lody).rev;
   const r = start(lody, 'cle_rare', 2, { requestId, expectRev: rev, version: view(lody).version });
   assert.strictEqual(r.result.readyMs, clock + 2 * 15 * SEC, '15 min ÷ 60 par clé');
-  assert.deepStrictEqual(view(lody).stock, { lingot_fer: 8, pierre: 30, granite: 20, minerai_or: 10 });
+  assert.deepStrictEqual(view(lody).stock, { lingot_fer: 8, pierre: 30, granite: 20, minerai_or: 10, bois: 10, planche_bois: 0 });
   assert.strictEqual(start(lody, 'cle_rare', 2, { requestId, expectRev: rev }).duplicate, true);
-  assert.deepStrictEqual(view(lody).stock, { lingot_fer: 8, pierre: 30, granite: 20, minerai_or: 10 });
+  assert.deepStrictEqual(view(lody).stock, { lingot_fer: 8, pierre: 30, granite: 20, minerai_or: 10, bois: 10, planche_bois: 0 });
   refused(lody, () => start(lody, 'cle_commun', 1, { expectRev: rev }), 'stale');
   refused(lody, () => start(lody), 'key_busy');
   refused(lody, () => collect(lody), 'key_wait');

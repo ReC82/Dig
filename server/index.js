@@ -3844,6 +3844,7 @@ require('./chestKeys').init();   // Clés des coffres de la mine (#182) : tables
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./chestKeys').applyOwnerDecisions(); require('./chestKeys').applyOpening(); }
 require('./lithomancy').init();  // Sanctuaire de lithomancie (#183) : tables en ajout seul ; ouvert à tous avec la Forge v3 et ses paliers (GO du 26/12, #180), une fois
 if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') { require('./lithomancy').applyOwnerDecisions(); require('./lithomancy').applyOpening(); }
+if (process.env.NODE_ENV !== 'test' && process.env.DIG_MONUMENT_DECISIONS !== '0') village.applyParcelWorks();   // #199 : barème des extensions par rang et travaux, une fois, après fonte et artisanat
 creatures.init();                // Œufs fossilisés, incubateur, éclosion (#135) : ajout seul ; drop réel OFF (verrou GO)
 require('./creatureExplore').init();   // #158 : exploration des créatures (ajout seul) ; recette OFF jusqu'au GO éclosion
 // GO conjoint du propriétaire du 26/12/2026 (#170, #171, #172) : cultures + puits + butins naturels, une fois, après les réglages d'exploration

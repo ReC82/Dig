@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-village-amenagement-parcelles",
+  "ticket": 199,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🏗️",
+  "link": "village",
+  "audience": "registered",
+  "image": "/assets/creatures/resources/v1/planche_bois-256.webp",
+  "titles": {
+    "fr": "Agrandis ton village sans vider ton stock",
+    "en": "Grow your village without emptying your stock",
+    "nl": "Vergroot je dorp zonder je voorraad leeg te maken",
+    "es": "Amplía tu aldea sin vaciar tus reservas"
+  },
+  "summaries": {
+    "fr": "Une parcelle demande beaucoup moins de pierre, puis des lingots et des planches que tu fabriques. L'aménagement prend un peu de temps et continue quand tu fermes le jeu. Les planches se font à l'atelier avec le bois de tes Diglings.",
+    "en": "A new plot now needs far less stone, then ingots and planks you make in your village. The groundwork takes a little time and carries on when you close the game. Planks are made in the workshop with the wood your Diglings bring back.",
+    "nl": "Een nieuw perceel vraagt nu veel minder steen, en daarna staven en planken die je in je dorp maakt. Het klaarmaken duurt even en gaat door als je het spel sluit. Planken maak je in de werkplaats met het hout dat je Diglings meebrengen.",
+    "es": "Una parcela nueva pide ahora mucha menos piedra, y después lingotes y tablones que fabricas en tu aldea. El acondicionamiento tarda un poco y sigue aunque cierres el juego. Los tablones se hacen en el taller con la madera que traen tus Diglings."
+  }
+}

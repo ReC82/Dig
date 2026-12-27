@@ -13,6 +13,7 @@
  *     le mécanisme de coffre normal : même tirage (graine + numéro du bloc), ni relance, ni butin de plus, ni effet sur le bloc suivant.
  *     JAMAIS compté manuel (classement), aucune chance d'œuf, aucune frappe de Rage, aucune charge. Refus SANS débit : autre
  *     bloc, mauvais coffre, bloc festif ou transmuté, duel, vérification anti-bot, page sans la main, bloc déjà ouvert (clé, Rage, bombe).
+ *   - PLANCHES (#199) : matériau de construction des extensions du village, fabriqué au même établi dès le niveau 1.
  *   - DRAPEAU `chest_keys` (#131). Privé/pilote = RECETTE : bâtiment non débité, ingrédients et clés de TEST, durée ÷ `speed`,
  *     ouverture SIMULÉE (contenu montré, coffre intact, rien crédité). Public = RÉEL ; attend l'accord du propriétaire sur le barème et le
  *     classement (« GO » + note). OFF = tout est fermé et conservé.
@@ -46,7 +47,17 @@ const NAMES = {
 /** Une clé par coffre de la mine ; `blockId` = identifiant du bloc dans le catalogue publié. */
 const ITEMS = MINED_CHEST_BLOCKS.map((b, i) => ({ id: `cle_${b.rarity}`, blockId: b.id, rarity: b.rarity, tier: i + 1, icon: '🗝️',
   image: `/assets/village/v1/key-${b.rarity}-256.webp`, names: NAMES[b.rarity] }));
-const BY_ID = new Map(ITEMS.map(i => [i.id, i]));
+/**
+ * Matériau de construction de l'atelier (#199) : la planche, dès le niveau 1, dans le MÊME établi que les clés (un seul lot à la fois). Produit
+ * rangé dans l'inventaire permanent, sans plafond de possession ; bois rapporté par les expéditions réelles des Diglings (#158).
+ */
+const PLANK = { id: 'planche_bois', category: 'refined', rarity: 'commun', tier: 1, icon: '🪵', color: '#c08a4a', image: '/assets/creatures/resources/v1/planche_bois-256.webp',
+  names: { fr: 'Planche de bois', en: 'Wooden plank', nl: 'Houten plank', es: 'Tablón de madera', it: 'Asse di legno' } };
+const MATERIALS = [PLANK];
+const ALL = [...ITEMS, ...MATERIALS];
+const BY_ID = new Map(ALL.map(i => [i.id, i]));
+const WOOD = () => require('./creatureExplore').WOOD;
+const _isKey = it => !!it.blockId;
 
 /** Barème de départ validé par le propriétaire le 26/12/2026 (tools/balance/chest-keys-182-sim.js), réglable au panel : par clé. */
 const DEFAULTS = {
@@ -55,10 +66,11 @@ const DEFAULTS = {
     cle_commun: { enabled: true, minutes: 5,  materials: { lingot_fer: 1, pierre: 5 } },
     cle_rare:   { enabled: true, minutes: 15, materials: { lingot_fer: 2, granite: 5 } },
     cle_epique: { enabled: true, minutes: 30, materials: { lingot_fer: 3, minerai_or: 2 } },
+    planche_bois: { enabled: true, minutes: 10, materials: { bois: 2 } },   // #199 : proposition du propriétaire
   },
 };
 const LIMITS = { maxQty: [1, 50], maxOwned: [1, 1000], speed: [1, 3600], minutes: [1, 1440], material: [1, 1000] };
-const KIT = { lingot_fer: 12, pierre: 30, granite: 30, minerai_or: 10 };
+const KIT = { lingot_fer: 12, pierre: 30, granite: 30, minerai_or: 10, bois: 10 };
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
@@ -136,6 +148,7 @@ function init() {
   `);
   // Recette : bâtiment visible des seuls comptes ouverts, coût affiché mais jamais débité. Public : bâtiment ordinaire, payé.
   village.registerTestKind(KIND, open, () => !isPublic(), () => settings().speed);
+  monuments.registerResourceSource('crafting', () => (isPublic() ? MATERIALS : MATERIALS.filter(i => conn().prepare('SELECT 1 FROM inventory_stock WHERE item = ? LIMIT 1').get(i.id))));
   previews.registerSandboxHook(KEY, { count: uid => _sandbox(uid, 'SELECT COUNT(*) n FROM'), reset: uid => _sandbox(uid, 'DELETE FROM') });
 }
 
@@ -169,7 +182,7 @@ function settings() {
   try { r = conn().prepare('SELECT * FROM chest_key_settings WHERE id = 1').get(); } catch (_) { r = null; }
   const d = _json(r?.data, {}) || {};
   const recipes = {};
-  for (const { id } of ITEMS) recipes[id] = structuredClone({ ...DEFAULTS.recipes[id], ...(d.recipes?.[id] ?? {}) });
+  for (const { id } of ALL) recipes[id] = structuredClone({ ...DEFAULTS.recipes[id], ...(d.recipes?.[id] ?? {}) });
   return { maxQty: d.maxQty ?? DEFAULTS.maxQty, maxOwned: d.maxOwned ?? DEFAULTS.maxOwned, speed: d.speed ?? DEFAULTS.speed, recipes,
     version: r?.version ?? 0, updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null };
 }
@@ -191,7 +204,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   for (const [k, label] of Object.entries(GLOBALS)) if (input[k] !== undefined) next[k] = int(input[k], LIMITS[k], label);
   for (const [id, x] of Object.entries(input.recipes ?? {})) {
     const it = BY_ID.get(id);
-    if (!it) throw new VillageError(400, `Clé inconnue : ${String(id).slice(0, 40)}.`, 'bad_item');
+    if (!it) throw new VillageError(400, `Recette inconnue : ${String(id).slice(0, 40)}.`, 'bad_item');
     const cur = next.recipes[id], label = it.names.fr;
     if (x?.enabled !== undefined) {
       if (typeof x.enabled !== 'boolean') throw new VillageError(400, `${label} : ouverte = vrai ou faux.`, 'bad_setting');
@@ -206,7 +219,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
   }
   const changes = {};
   for (const k of Object.keys(GLOBALS)) if (next[k] !== before[k]) changes[k] = { from: before[k], to: next[k] };
-  for (const { id } of ITEMS) if (JSON.stringify(next.recipes[id]) !== JSON.stringify(before.recipes[id])) changes[id] = { from: before.recipes[id], to: next.recipes[id] };
+  for (const { id } of ALL) if (JSON.stringify(next.recipes[id]) !== JSON.stringify(before.recipes[id])) changes[id] = { from: before.recipes[id], to: next.recipes[id] };
   if (Object.keys(changes).length) {
     db.runTransaction(() => {
       conn().prepare(`INSERT INTO chest_key_settings (id, data, version, updated_by) VALUES (1, ?, 1, ?)
@@ -221,7 +234,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
 // ── Stocks ───────────────────────────────────────────────────────────────────────
 
 /** Ingrédients admis dans le bac à sable des clés. */
-const itemIds = () => [...new Set(ITEMS.flatMap(i => Object.keys(DEFAULTS.recipes[i.id].materials)))];
+const itemIds = () => [...new Set([...ALL.flatMap(i => Object.keys(DEFAULTS.recipes[i.id].materials)), ...MATERIALS.map(i => i.id)])];
 /**
  * Bac à sable où vit un ingrédient de TEST : les lingots viennent de la fonte de recette (#181) tant qu'elle est elle-même en
  * recette pour ce compte (chaîne Forge → Atelier jouable) ; tout le reste, et les lingots sinon, du stock de test des clés.
@@ -251,6 +264,13 @@ function _adjust(scope, userId, item, delta, kind, ref) {
     ON CONFLICT(scope, user_id, item) DO UPDATE SET qty = excluded.qty, updated_at = datetime('now')`).run(scope, userId, item, qty);
   conn().prepare('INSERT INTO chest_key_ledger (scope, user_id, item, delta, qty_after, kind, ref) VALUES (?, ?, ?, ?, ?, ?, ?)').run(scope, userId, item, delta, qty, kind, ref);
   return qty;
+}
+
+/** Range un matériau fabriqué DANS la transaction en cours ; rend le stock obtenu. */
+function _store(scope, userId, item, qty, ref) {
+  if (scope === 'sandbox') previews.adjustStock(KEY, userId, item, qty, { kind: 'crafted', idem: `crafted:${ref}` });
+  else monuments.adjustStock('real', userId, item, qty, { kind: 'crafted', ref });
+  return materialsOf(scope, userId)[item];
 }
 
 /** Kit de recette (admin) : ingrédients de TEST pour un compte listé ; aucun stock réel. */
@@ -290,14 +310,14 @@ function _op(userId, kind, body, opts, fn) {
 function start(userId, body = {}, opts = {}) {
   const it = BY_ID.get(String(body.item ?? '')), qty = body.qty;
   return _op(userId, 'key_start', body, opts, ({ scope, req, now, level }, cur) => {
-    if (!it) throw new VillageError(400, 'Clé inconnue.', 'bad_item');
+    if (!it) throw new VillageError(400, 'Recette inconnue.', 'bad_item');
     const s = settings(), x = s.recipes[it.id], rows = village.levels(TYPE);
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > s.maxQty) throw new VillageError(400, `Quantité : entre 1 et ${s.maxQty}.`, 'bad_qty');
     if (!_unlocked(it, level, rows)) throw new VillageError(409, 'Cette clé demande un atelier de niveau supérieur.', 'key_locked', { needLevel: _needLevel(it, rows) });
     if (cur) throw new VillageError(409, 'L\'atelier est déjà occupé.', 'key_busy');
     if (body.version !== undefined && body.version !== s.version) throw new VillageError(409, 'La recette vient de changer : vérifie le nouveau coût.', 'recipe_changed');
     if (!x.enabled) throw new VillageError(409, 'Cette recette est en pause.', 'recipe_off');
-    if (stockOf(scope, userId)[it.id] + qty > s.maxOwned) throw new VillageError(409, `Au plus ${s.maxOwned} clés de ce type.`, 'key_full', { maxOwned: s.maxOwned });
+    if (_isKey(it) && stockOf(scope, userId)[it.id] + qty > s.maxOwned) throw new VillageError(409, `Au plus ${s.maxOwned} clés de ce type.`, 'key_full', { maxOwned: s.maxOwned });
     const materials = Object.fromEntries(Object.entries(x.materials).map(([k, q]) => [k, q * qty]));
     const cost = { coins: 0, gems: 0, fragments: 0, materials };
     const cmp = Grid.compare(cost, { coins: 0, gems: 0, fragments: 0, materials: materialsOf(scope, userId) });
@@ -314,11 +334,11 @@ function start(userId, body = {}, opts = {}) {
 /** Récupère le lot prêt : clés ajoutées une seule fois. Possible même recette en pause. */
 function collect(userId, body = {}, opts = {}) {
   return _op(userId, 'key_collect', body, opts, ({ scope, now }, cur) => {
-    if (!cur || (body.craftId !== undefined && body.craftId !== cur.id)) throw new VillageError(409, 'Ces clés ont déjà été récupérées : vue actualisée.', 'key_empty');
-    if (now < cur.ready_ms) throw new VillageError(409, 'Les clés ne sont pas terminées.', 'key_wait');
+    if (!cur || (body.craftId !== undefined && body.craftId !== cur.id)) throw new VillageError(409, 'Ce lot a déjà été récupéré : vue actualisée.', 'key_empty');
+    if (now < cur.ready_ms) throw new VillageError(409, 'La fabrication n\'est pas terminée.', 'key_wait');
     const u = conn().prepare('UPDATE chest_key_crafts SET collected_ms = ? WHERE id = ? AND collected_ms IS NULL').run(now, cur.id);
-    if (u.changes !== 1) throw new VillageError(409, 'Ces clés ont déjà été récupérées : vue actualisée.', 'key_empty');
-    const owned = _adjust(scope, userId, cur.item, cur.qty, 'craft', `craft:${cur.id}`);
+    if (u.changes !== 1) throw new VillageError(409, 'Ce lot a déjà été récupéré : vue actualisée.', 'key_empty');
+    const owned = _isKey(BY_ID.get(cur.item)) ? _adjust(scope, userId, cur.item, cur.qty, 'craft', `craft:${cur.id}`) : _store(scope, userId, cur.item, cur.qty, `craft:${cur.id}`);
     const test = scope === 'sandbox' ? { test: true } : {};
     return { payload: { craftId: cur.id, item: cur.item, qty: cur.qty, ...test }, result: { craftId: cur.id, item: cur.item, qty: cur.qty, owned } };
   });
@@ -353,7 +373,7 @@ function use(userId, { item, requestId, seq, depth } = {}, { mayWrite = () => tr
   const req = String(requestId ?? '');
   if (!REQ_RE.test(req)) throw new KeyError(400, 'Clé de requête invalide.', 'bad_request_id');
   const it = BY_ID.get(String(item ?? ''));
-  if (!it) throw new KeyError(400, 'Clé inconnue.', 'bad_item');
+  if (!it || !_isKey(it)) throw new KeyError(400, 'Clé inconnue.', 'bad_item');
   if (!Number.isSafeInteger(seq) || seq <= 0 || !Number.isSafeInteger(depth) || depth < 1) throw new KeyError(400, 'Bloc invalide.', 'bad_block');
   return db.runTransaction(() => {
     if (!mayWrite()) throw new KeyError(409, 'Partie ouverte sur un autre appareil.', 'not_controller');
@@ -410,11 +430,12 @@ function depthCredit(userId, seasonId, claimedDepth, nowMs = Date.now()) {
 function villageView(userId, villageScope, buildings = []) {
   const scope = scopeOf(userId, villageScope);
   if (!scope) return null;
-  const s = settings(), own = stockOf(scope, userId), rows = village.levels(TYPE), level = _workshop(buildings, scope)?.level ?? 0;
+  const s = settings(), own = stockOf(scope, userId), mats = materialsOf(scope, userId), rows = village.levels(TYPE), level = _workshop(buildings, scope)?.level ?? 0;
   return { test: scope === 'sandbox', version: s.version, maxQty: s.maxQty, maxOwned: s.maxOwned, speed: scope === 'sandbox' ? s.speed : 1, level,
-    refined: Object.fromEntries(smelting.ITEMS.map(i => [i.id, { names: i.names, image: i.image }])),
-    stock: materialsOf(scope, userId), job: _pub(active(scope, userId)),
-    items: ITEMS.map(i => ({ ...i, ...s.recipes[i.id], unitMs: _unitMs(s, i.id, scope), owned: own[i.id], needLevel: _needLevel(i, rows), locked: !_unlocked(i, level, rows) })) };
+    refined: Object.fromEntries([...smelting.ITEMS, ...MATERIALS, WOOD()].map(i => [i.id, { names: i.names, image: i.image }])),
+    stock: mats, job: _pub(active(scope, userId)),
+    items: ITEMS.map(i => ({ ...i, ...s.recipes[i.id], unitMs: _unitMs(s, i.id, scope), owned: own[i.id], needLevel: _needLevel(i, rows), locked: !_unlocked(i, level, rows) })),
+    planks: MATERIALS.map(i => ({ ...i, ...s.recipes[i.id], unitMs: _unitMs(s, i.id, scope), owned: mats[i.id], needLevel: 1, locked: false })) };
 }
 
 /** Écran de minage : clés possédées, et ouverture réelle payée mais pas encore appliquée par le client (coupure, F5). */
@@ -436,8 +457,8 @@ function adminView() {
   const name = id => db.getUserById(id)?.username ?? `#${id}`;
   return {
     feature: f.mode, settings: settings(), defaults: DEFAULTS, limits: LIMITS, kit: KIT,
-    items: ITEMS.map(i => ({ id: i.id, name: i.names.fr, image: i.image, blockId: i.blockId, rarity: i.rarity })),
-    materials: Object.fromEntries(itemIds().map(id => [id, monuments.materials().get(id)?.names?.fr ?? smelting.ITEMS.find(x => x.id === id)?.names.fr ?? id])),
+    items: ALL.map(i => ({ id: i.id, name: i.names.fr, image: i.image, blockId: i.blockId ?? null, rarity: i.rarity })),
+    materials: Object.fromEntries(itemIds().map(id => [id, monuments.materials().get(id)?.names?.fr ?? [...smelting.ITEMS, ...MATERIALS, WOOD()].find(x => x.id === id)?.names.fr ?? id])),
     accounts: [...new Set([...f.privateIds, ...(f.mode === 'pilot' ? f.pilotIds : [])])].map(id => ({ id, username: name(id), sandbox: previews.access(KEY, id, f).sandbox,
       stock: materialsOf('sandbox', id), keys: stockOf('sandbox', id) })),
     stats: c.prepare("SELECT item, kind, SUM(ABS(delta)) n, COUNT(DISTINCT user_id) players FROM chest_key_ledger WHERE scope = 'real' GROUP BY item, kind ORDER BY item, kind").all(),
@@ -526,5 +547,5 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
   return out;
 }
 
-module.exports = { KEY, TYPE, KIND, ITEMS, DEFAULTS, LIMITS, KIT, OWNER_DECISIONS, OPENING, KeyError, init, applyOwnerDecisions, applyOpening, isPublic, scopeOf, open, settings, updateSettings,
+module.exports = { KEY, TYPE, KIND, ITEMS, MATERIALS, PLANK, DEFAULTS, LIMITS, KIT, OWNER_DECISIONS, OPENING, KeyError, init, applyOwnerDecisions, applyOpening, isPublic, scopeOf, open, settings, updateSettings,
   itemIds, materialsOf, stockOf, giveKit, start, collect, use, opened, depthCredit, villageView, playerView, adminView };

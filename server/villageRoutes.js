@@ -5,7 +5,7 @@
  * Joueur (session ; 404 identique pour « fonctionnalité fermée » et « compte non listé », 401 invité) :
  *   GET  /api/village                 état complet (étape, parcelles, bâtiments, catalogue, recettes + manquants)
  *   POST /api/village/land            { requestId, controllerId }                      achat du premier terrain
- *   POST /api/village/parcel          { px, py, requestId, controllerId, expectRev }   extension adjacente
+ *   POST /api/village/parcel          { px, py, version, requestId, controllerId, expectRev } extension adjacente (travaux #199)
  *   POST /api/village/build           { type, x, y, requestId, controllerId, expectRev } construction
  *   POST /api/village/move            { buildingId, x, y, requestId, expectRev }       déplacement gratuit
  *   POST /api/village/alchemy         { item, qty, version, requestId, controllerId, expectRev } fabrication de catalyseurs (#169)
@@ -26,7 +26,7 @@
  *   GET/PUT /api/admin/smelting, POST /api/admin/smelting/kit { userId }   réglages et kit de recette de la fonte (#181)
  *   GET/PUT /api/admin/lithomancy, POST /api/admin/lithomancy/kit { userId }   réglages et kit de recette du sanctuaire (#183)
  *   GET  /api/admin/village           réglages, catalogue, statistiques, journal
- *   PUT  /api/admin/village           { parcelSize?, gridParcels?, maxParcels?, parcelGrowth?, longPressMs?, landRecipe?, parcelRecipe? }
+ *   PUT  /api/admin/village           { parcelSize?, gridParcels?, maxParcels?, parcelGrowth?, longPressMs?, landRecipe?, parcelRecipe?, parcelRanks? }
  *   GET/PUT /api/admin/alchemy        recettes des catalyseurs, stocks, journal (#169)
  *   PUT  /api/admin/village/catalog/:id   ajout / modification d'un type de bâtiment
  *   PUT  /api/admin/village/levels/:id    { mode?, levels? } table des niveaux d'un type (off / pilot / on)
@@ -74,7 +74,7 @@ function register(app, { limit, requireAdmin, actorOf, playSession, notControlle
       try { view = village.playerView(uid); } catch (_) { view = null; }
       res.json({ ok: true, ...r, village: view });
     } catch (err) {
-      if (err instanceof village.VillageError && ['stale', 'missing', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'trial_empty', 'trial_wait'].includes(err.code)) {
+      if (err instanceof village.VillageError && ['stale', 'missing', 'parcel_busy', 'max_parcels', 'crop', 'crop_gone', 'crop_here', 'crop_changed', 'crop_paused', 'crop_full', 'crop_ripe', 'not_ripe', 'no_seed', 'no_water', 'parcel_built', 'well_gone', 'well_busy', 'well_paused', 'well_empty', 'well_wait', 'smelt_busy', 'smelt_empty', 'smelt_wait', 'key_busy', 'key_empty', 'key_wait', 'key_full', 'craft_required', 'incant_busy', 'incant_empty', 'incant_wait', 'stone_locked', 'sanctuary_required', 'recipe_changed', 'recipe_off', 'alchemy_required', 'collision', 'not_owned', 'house_first_parcel', 'out_of_world', 'already_owned', 'house_exists', 'max_count', 'not_adjacent', 'house_required', 'house_level', 'busy', 'works_full', 'max_level', 'levels_off', 'forge_busy', 'forge_required', 'forge_tier', 'trial_empty', 'trial_wait'].includes(err.code)) {
         let view = null;
         try { view = village.playerView(uid); } catch (_) { view = null; }
         return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra ?? {}), village: view });

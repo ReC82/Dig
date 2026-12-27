@@ -122,6 +122,40 @@ function _vilCatRow(c, d, isNew = false) {
   return tr;
 }
 
+/** Barème par extension (#199) : une ligne par rang, la dernière seule peut être retirée (rangs contigus). */
+function _vilRanks(list) {
+  const tb = document.getElementById('vil-ranks');
+  tb.textContent = '';
+  list.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    const cell = x => { const td = document.createElement('td'); td.append(x); tr.appendChild(td); };
+    const input = (k, type, value, label, css) => { const e = document.createElement('input'); e.type = type; e.dataset.k = k; e.value = value; e.style.cssText = css; e.setAttribute('aria-label', `Extension ${i + 1} : ${label}`); return e; };
+    cell(String(i + 1));
+    cell(input('materials', 'text', Object.entries(r.materials).map(([k, q]) => `${k}=${q}`).join('; '), 'matériaux', 'width:22em'));
+    cell(input('minutes', 'number', String(r.durationSec / 60), 'durée en minutes', 'width:6em'));
+    cell(input('house', 'number', String(r.houseLevel), 'niveau de maison', 'width:4em'));
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'btn btn-secondary'; del.textContent = '✕'; del.title = 'Retirer ce rang'; del.hidden = i !== list.length - 1;
+    del.addEventListener('click', () => _vilRanksEdit(l => l.slice(0, -1)));
+    cell(del);
+    tb.appendChild(tr);
+  });
+}
+function _vilRanksRead() {
+  return [...document.querySelectorAll('#vil-ranks tr')].map(tr => {
+    const v = k => tr.querySelector(`[data-k="${k}"]`).value;
+    const rec = vilParseRecipe(v('materials'));
+    if (rec.coins || rec.gems || rec.fragments) throw new Error('Extensions : matériaux seulement dans le tableau (pièces et fragments : listes au-dessus).');
+    return { materials: rec.materials, durationSec: Math.round(Number(v('minutes')) * 60), houseLevel: Number(v('house')) };
+  });
+}
+function _vilRanksEdit(fn) {
+  try { _vilRanks(fn(_vilRanksRead())); } catch (e) { adMessage('vil-msg', e.message, false); return; }
+  document.getElementById('vil-ranks').dispatchEvent(new Event('input', { bubbles: true }));   // saisie protégée (#61)
+}
+document.getElementById('vil-rank-add')?.addEventListener('click', () => _vilRanksEdit(l => [...l, l.length ? structuredClone(l[l.length - 1]) : { materials: { pierre: 20 }, durationSec: 900, houseLevel: 1 }]));
+document.getElementById('vil-rank-default')?.addEventListener('click', () => _vilRanksEdit(() => (_vil ? _vil.proposedParcelRanks : [])));
+
 function renderVillageAdmin(d) {
   _vil = d;
   _vilInfo(d);
@@ -139,6 +173,7 @@ function renderVillageAdmin(d) {
   document.getElementById('vil-lp').value = s.longPressMs;
   document.getElementById('vil-land').value = vilRecipeText(s.landRecipe);
   document.getElementById('vil-parcel').value = vilRecipeText(s.parcelRecipe);
+  _vilRanks(s.parcelRanks || []);
   document.getElementById('vil-slots').value = s.workSlots ?? 1;
   document.getElementById('vil-pilots').value = (d.levelsPilots || []).map(p => p.username).join(', ');
   _vilLevels(d);
@@ -160,6 +195,7 @@ async function villageAdminSave() {
       longPressMs: Number(document.getElementById('vil-lp').value),
       landRecipe: vilParseRecipe(document.getElementById('vil-land').value),
       parcelRecipe: vilParseRecipe(document.getElementById('vil-parcel').value),
+      parcelRanks: _vilRanksRead(),
       workSlots: Number(document.getElementById('vil-slots').value),
       levelsPilots: document.getElementById('vil-pilots').value,
     };
