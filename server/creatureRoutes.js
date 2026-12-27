@@ -9,7 +9,7 @@
  *   POST /api/creatures/care            { eggUuid, requestId }             caresse (soin horodaté)
  *   POST /api/creatures/catalyst        { eggUuid, item, minutes, acceptLoss?, requestId } catalyseur d'éclosion (#169)
  *   POST /api/creatures/hatch           { eggUuid, requestId }             éclosion idempotente
- *   POST /api/creatures/seen            { eggUuid }                        fenêtre de découverte d'un œuf réel vue
+ *   POST /api/creatures/seen            { eggUuid } ou { eggUuids }        fenêtre de découverte d'un ou plusieurs œufs réels vue
  *   POST /api/creatures/explore         { creatureUuid, zoneId, requestId } départ en exploration (#158)
  *   POST /api/creatures/explore/claim   { creatureUuid, requestId }        butin d'une exploration rentrée (#158)
  * Admin :
@@ -47,9 +47,15 @@ function register(app, { limit, requireAdmin, actorOf }) {
     return req.session.userId;
   };
   const view = uid => { try { return creatures.playerView(uid); } catch (_) { return null; } };
+  // #206 — prochain œuf garanti (écran de minage) ; invité : le premier palier, compte nécessaire pour le recevoir
+  app.get('/api/egg-goal', limit.profile, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { res.json({ goal: creatures.progressGoal(req.session.userId || null) }); } catch (err) { fail(res, err, 'GET /api/egg-goal'); }
+  });
   app.get('/api/creatures', limit.profile, (req, res) => {
     const uid = player(req, res); if (!uid) return;
     try { creatures.processHoliday(uid, { trigger: 'view' }); } catch (err) { console.error('[holiday168] view', err.message); }   // #168
+    try { creatures.processProgress(uid, { trigger: 'view' }); } catch (err) { console.error('[progress206] view', err.message); }   // #206 : rattrapage
     try { res.json(creatures.playerView(uid)); } catch (err) { fail(res, err, 'GET /api/creatures'); }
   });
   const action = (path, fn) => app.post(path, limit.creatures || limit.shop, (req, res) => {

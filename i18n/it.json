@@ -11172,6 +11172,48 @@
    "by": "claude-opus-5-5 (session #59, relu)",
    "at": "2026-11-03T05:30:00.000Z"
   },
+  "ui.egg_goal_first": {
+   "text": "Il tuo primo uovo a {d} m",
+   "src": "45e4a0e7a9c9",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T15:33:02.811Z"
+  },
+  "ui.egg_goal_guest": {
+   "text": "Ti serve un account gratuito per ricevere sicuramente quest’uovo. Si schiuderà in un Digling, un compagno che esplora e porta risorse al tuo villaggio.",
+   "src": "953f5c5f9f20",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T15:33:02.813Z"
+  },
+  "ui.egg_goal_next": {
+   "text": "Prossimo uovo di progressione a {d} m",
+   "src": "007b342efb73",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T15:33:02.812Z"
+  },
+  "ui.egg_goal_short_first": {
+   "text": "1° uovo",
+   "src": "96deebb1e318",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T15:37:05.889Z"
+  },
+  "ui.egg_goal_short_next": {
+   "text": "Uovo",
+   "src": "c8f1615e2df1",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T15:37:05.890Z"
+  },
+  "ui.egg_goal_text": {
+   "text": "Scendi fin lì per ricevere sicuramente quest’uovo. Si schiuderà in un Digling, un compagno che esplora e porta risorse al tuo villaggio.",
+   "src": "ebbd9d4fe3c0",
+   "origin": "ai",
+   "by": "gpt-6-luna",
+   "at": "2026-12-27T15:33:02.813Z"
+  },
   "ui.guest_warning": {
    "text": "Accedi per salvare i tuoi progressi!",
    "src": "817e34f02745",

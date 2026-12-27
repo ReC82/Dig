@@ -49,7 +49,9 @@ test('fenêtre de découverte d\'un œuf : volontaire, armée, acquittée à la 
   const main = read('public/js/main.js');
   const disc = main.slice(main.indexOf('async function _creatureDiscoveries'), main.indexOf('async function _loadSouvenirBonuses'));
   assert.ok(!/creatures\/seen/.test(disc), 'plus d\'acquittement à l\'ouverture');
-  assert.match(disc, /_queueDiscoveries\(eggs\.map\(egg => \(\{ kind: 'egg'/);
+  assert.match(disc, /_queueDiscoveries\(DigCreatures\.discoveries\(eggs\)\);/);
+  // #206 : une fenêtre par œuf ; seuls les œufs de progression sont regroupés
+  assert.match(read('public/js/creatures.js'), /rest\.map\(e => \(\{ kind: 'egg', uuid: e\.uuid, uuids: \[e\.uuid\], \.\.\.discoverySheet\(e\) \}\)\)/);
   assert.match(main, /if \(d\.kind === 'egg'\) _apiFetch\('POST', '\/api\/creatures\/seen'/, 'acquittement à la fermeture volontaire');
   assert.match(main, /const key = `egg:\$\{d\.uuid\}`;/, 'une fenêtre par œuf et par page');
   assert.match(main, /const DISC_ARM_MS = 900;/);

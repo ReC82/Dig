@@ -751,9 +751,51 @@ function renderStats() {
   const skinIcon = skin === 'golden' ? ' ✨' : skin === 'diamond' ? ' 💠' : '';
   elPickaxe.textContent = t('stats.pickaxe_val', { n: GameState.pickaxeLevel }) + skinIcon;
 
+  _renderEggGoal();   // #206
   updateUpgradeButtonStates();
   if (typeof HudSheets !== 'undefined') HudSheets.refresh();   // fiche ouverte (#108) : suit l'état, sans requête réseau
 }
+
+// ── Prochain œuf de progression (#206) ───────────────────────────────────────
+// Pastille discrète à côté du nom du bloc : œuf, palier, fine barre. Le serveur dit quel palier reste à recevoir ; la barre suit la
+// profondeur en cours. Relu au changement de compte et après un œuf reçu ; retirée après le dernier palier.
+let _eggGoal = null, _eggGoalFor;
+async function _loadEggGoal() {
+  const who = _account ? _account.id : 0;
+  _eggGoalFor = who;
+  try { const r = await _apiFetch('GET', '/api/egg-goal'); if (r.ok && _eggGoalFor === who) _eggGoal = r.data.goal || null; } catch (_) { /* hors ligne : dernière valeur gardée */ }
+  _renderEggGoal();
+}
+function _renderEggGoal() {
+  const b = document.getElementById('egg-goal');
+  if (!b) return;
+  if (_eggGoalFor !== (_account ? _account.id : 0)) { _eggGoal = null; _loadEggGoal(); }
+  const g = _eggGoal;
+  b.hidden = !g;
+  if (!g) return;
+  const pct = Math.min(100, Math.floor(GameState.depth / g.depth * 100)), text = t(g.first ? 'ui.egg_goal_first' : 'ui.egg_goal_next', { d: g.depth });
+  const key = `${g.depth}|${g.eggImage}|${pct}|${text}`;
+  if (b.dataset.key === key) return;
+  b.dataset.key = key;
+  b.setAttribute('aria-label', `${text} (${pct} %)`); b.title = text;
+  const img = document.getElementById('egg-goal-img');
+  if (g.eggImage && img.getAttribute('src') !== g.eggImage) img.src = g.eggImage;
+  img.hidden = !g.eggImage;
+  document.getElementById('egg-goal-l').textContent = t(g.first ? 'ui.egg_goal_short_first' : 'ui.egg_goal_short_next');
+  document.getElementById('egg-goal-d').textContent = t('stats.depth_val', { n: g.depth });
+  document.getElementById('egg-goal-fill').style.width = `${pct}%`;
+}
+function _toggleEggGoal(open) {
+  const b = document.getElementById('egg-goal'), pop = document.getElementById('egg-goal-pop'), g = _eggGoal;
+  const on = !!g && (open === undefined ? pop.hidden : open);
+  pop.hidden = !on; b.setAttribute('aria-expanded', String(on));
+  if (!on) return;
+  document.getElementById('egg-goal-title').textContent = t(g.first ? 'ui.egg_goal_first' : 'ui.egg_goal_next', { d: g.depth });
+  document.getElementById('egg-goal-text').textContent = t(g.guest ? 'ui.egg_goal_guest' : 'ui.egg_goal_text');
+}
+document.getElementById('egg-goal')?.addEventListener('click', () => _toggleEggGoal());
+document.addEventListener('pointerdown', e => { const pop = document.getElementById('egg-goal-pop'); if (pop && !pop.hidden && !e.target.closest('#egg-goal, #egg-goal-pop')) _toggleEggGoal(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('egg-goal-pop')?.hidden === false) { _toggleEggGoal(false); document.getElementById('egg-goal').focus(); } });
 
 // ── Rendu boost banner ────────────────────────────────────────────────────────
 
@@ -1532,7 +1574,7 @@ async function _creatureDiscoveries() {
     // #163 (recette du 24/12) : fenêtre de découverte VOLONTAIRE (#56) au lieu de la fiche ; plus d'acquittement à
     // l'ouverture (la fenêtre pouvait se fermer sous les taps de minage et ne plus jamais revenir)
     const eggs = d && Array.isArray(d.eggs) ? d.eggs.filter(e => e.real && !e.seen) : [];
-    if (eggs.length) _queueDiscoveries(eggs.map(egg => ({ kind: 'egg', uuid: egg.uuid, ...DigCreatures.discoverySheet(egg) })));
+    if (eggs.length) _queueDiscoveries(DigCreatures.discoveries(eggs));   // #206 : œufs de progression regroupés
   } finally { _creatureDiscBusy = false; }
 }
 
@@ -1606,7 +1648,7 @@ function _showNextDiscovery() {
   const $ = id => document.getElementById(id);
   if (d.kind === 'egg') { _discArm(modal); _showEggDiscovery(modal, d); return; }
   _discArmedAt = 0;   // souvenirs et collection (#56/#120) : comportement inchangé
-  const art0 = $('discovery-art'); if (art0 && art0.classList) art0.classList.remove('disc-egg');
+  const art0 = $('discovery-art'); if (art0 && art0.classList) art0.classList.remove('disc-egg', 'disc-egg-group');
   const alt0 = $('btn-discovery-alt'); if (alt0) alt0.hidden = true;
   const rarity = Object.prototype.hasOwnProperty.call(DISC_KICKER, d.rarity) ? d.rarity : 'commun';
   const col = d.kind === 'collection';
@@ -1717,7 +1759,15 @@ function _showEggDiscovery(modal, d) {
   art.textContent = '';
   art.classList.add('disc-egg');
   art.classList.toggle('disc-xmas-art', !!d.festive);
-  if (typeof d.image === 'string' && /^\/[^/]/.test(d.image)) {
+  art.classList.toggle('disc-egg-group', Array.isArray(d.group));
+  if (Array.isArray(d.group)) {   // #206 : plusieurs œufs de progression d'un coup, une seule fenêtre
+    for (const g of d.group) {
+      const fig = document.createElement('span'); fig.className = 'disc-egg-one';
+      if (g.image) { const img = document.createElement('img'); img.src = g.image; img.alt = ''; fig.appendChild(img); } else fig.append('🥚');
+      for (const txt of [g.label, g.type]) { const l = document.createElement('small'); l.textContent = txt; fig.appendChild(l); }
+      art.appendChild(fig);
+    }
+  } else if (typeof d.image === 'string' && /^\/[^/]/.test(d.image)) {
     const img = document.createElement('img');
     img.src = d.image; img.alt = '';
     img.onerror = () => { art.textContent = '🥚'; };
@@ -1728,7 +1778,7 @@ function _showEggDiscovery(modal, d) {
   $('discovery-event').textContent = d.context || '';
   $('discovery-desc').textContent = d.story || '';
   $('discovery-bonus').textContent = ''; $('discovery-bonus').hidden = true;
-  $('discovery-note').textContent = `${tr('disc_secret')} ${tr('disc_note')}`.trim();
+  $('discovery-note').textContent = d.group ? tr('disc_secret_group') : `${tr('disc_secret')} ${tr('disc_note')}`.trim();
   _discMoreText();
   const close = $('btn-discovery-close');
   close.textContent = tr('disc_ok');
@@ -1736,7 +1786,7 @@ function _showEggDiscovery(modal, d) {
   const alt = $('btn-discovery-alt');
   if (alt) {
     alt.hidden = false;
-    alt.textContent = tr('disc_inv');
+    alt.textContent = d.group ? `🎒 ${tr('pg_view')}` : tr('disc_inv');
     alt.onclick = () => { if (!_discArmed()) return; _closeDiscovery(); _openEggInventory(); };
   }
   modal.onclick = null;
@@ -1772,7 +1822,7 @@ function _closeDiscovery() {
   modal.hidden = true;
   _discCur = null;
   // Œuf (#163) : vu seulement après une fermeture volontaire ; échec réseau → représenté au prochain chargement
-  if (d.kind === 'egg') _apiFetch('POST', '/api/creatures/seen', { eggUuid: d.uuid }).catch(() => {});
+  if (d.kind === 'egg') _apiFetch('POST', '/api/creatures/seen', { eggUuids: d.uuids || [d.uuid] }).catch(() => {});
   else if (!d.preview && d.kind !== 'collection') _apiFetch('POST', '/api/me/event-discoveries/ack', { ids: [d.discoveryId] }).catch(() => {});   // échec : représentée au prochain chargement
   if (_discQueue.length) { setTimeout(_showNextDiscovery, 200); return; }
   const back = _discOpener;
@@ -4698,6 +4748,14 @@ async function _pushSave(retry) {
       const cf = res.data.creatureFind;   // #163 : premier œuf (source starter) → message dédié
       showAchievement(cf.holiday ? '🎄' : '🥚', cf.starter ? DigCreatures.tr('found_toast_starter') : cf.holiday ? DigCreatures.tr('found_toast_xmas') : DigCreatures.tr('found_toast', { n: cf.serial }), 'success', { cat: 'mine', ev: 'egg', key: `creature-find:${cf.uuid}` });
       _creatureDiscoveries();
+      setNavBadge('collection');
+    }
+    // Œufs de progression (#206) : palier de profondeur atteint → une annonce, une fenêtre (même pour plusieurs paliers)
+    if (Array.isArray(res.data.progressEggs) && res.data.progressEggs.length && typeof DigCreatures !== 'undefined') {
+      const pe = res.data.progressEggs;
+      showAchievement('🥚', pe.length === 1 ? DigCreatures.tr('found_toast_progress', { d: pe[0].depth }) : DigCreatures.tr('found_toast_group', { n: pe.length }), 'success', { cat: 'mine', ev: 'egg', key: `progress-egg:${pe[0].uuid}` });
+      _creatureDiscoveries();
+      _loadEggGoal();
       setNavBadge('collection');
     }
     // Décembre festif (#103) : bloc festif tiré par le serveur → il sera le prochain bloc

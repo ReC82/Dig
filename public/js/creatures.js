@@ -12,6 +12,13 @@ const DigCreatures = (() => {
 
   const TXT = {
     fr: {
+      // #206 — œufs de progression
+      egg_progress: 'Œuf de progression', disc_title_progress: 'Œuf de progression découvert !', disc_title_group: '{n} œufs de progression découverts !',
+      disc_story_progress: 'Tu as atteint {d} m : cet œuf est pour toi.', disc_story_progress_first: 'Tu as atteint {d} m : cet œuf est pour toi. Fais-le éclore et ton {DIGLING} explorera pour rapporter des ressources à ton village.',
+      disc_story_group: 'Tu as atteint ces profondeurs : ces œufs sont pour toi. Fais-les éclore et tes {DIGLINGS} exploreront pour ton village.', found_toast_progress: 'Œuf de progression découvert à {d} m ! 🥚', found_toast_group: '{n} œufs de progression t\'attendent ! 🥚',
+      src_progress: '⛏️ Garanti en atteignant {d} m · 1 par compte', o_all: 'Tous', o_progress: 'Progression', o_fossil: 'Fossiles', o_event: 'Événements', o_other: 'Autres', o_aria: 'Filtrer par provenance', o_none: 'Aucun {DIGLING} de cette famille pour l\'instant.',
+      pg_title: '⛏️ Œufs de progression', pg_count: '{o} / {t}', pg_help_btn: 'Comment ça marche ?', pg_help: 'Chaque profondeur atteinte te donne un œuf, à coup sûr et une seule fois par compte. Tout compte pour descendre, l\'Auto-Dig aussi. Une nouvelle saison ne redonne pas un œuf déjà reçu.',
+      pg_got: '{d} m : œuf reçu', pg_todo: '{d} m : à atteindre', pg_view: 'Voir mes œufs', disc_secret_group: 'Les {DIGLINGS} qui dorment dedans restent un mystère jusqu\'à l\'éclosion.',
       an_title: '{n} prend vie', an_note: 'Démonstration : ce {DIGLING} ne rejoint pas les tiens.', an_before: 'Image fixe', an_idle: 'Repos', an_walk: 'Marche', an_toggle: 'Animer les {DIGLINGS} sur cet appareil', an_reduced: 'Ton appareil demande moins d\'animations : images fixes.',
       tab_special: '🥚 Objets spéciaux', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Avant-première : œufs et charbon de TEST, horloge accélérée (×{k}). Rien ne touche ta vraie partie.',
       egg: 'Œuf fossilisé', serial: 'n° {n} / {c}', serial_test: 'n° {n} (TEST)', found: 'Trouvé le {d}', edition: '{e}',
@@ -99,6 +106,12 @@ const DigCreatures = (() => {
       e_daily_limit: 'Plus d\'expédition aujourd\'hui : reviens demain.', e_givre_off: 'Les expéditions hivernales sont en pause.',
     },
     en: {
+      egg_progress: 'Progress egg', disc_title_progress: 'Progress egg discovered!', disc_title_group: '{n} progress eggs discovered!',
+      disc_story_progress: 'You reached {d} m: this egg is yours.', disc_story_progress_first: 'You reached {d} m: this egg is yours. Hatch it and your {DIGLING} will explore and bring back resources for your village.',
+      disc_story_group: 'You reached these depths: these eggs are yours. Hatch them and your {DIGLINGS} will explore for your village.', found_toast_progress: 'Progress egg discovered at {d} m! 🥚', found_toast_group: '{n} progress eggs are waiting for you! 🥚',
+      src_progress: '⛏️ Guaranteed when you reach {d} m · 1 per account', o_all: 'All', o_progress: 'Progress', o_fossil: 'Fossils', o_event: 'Events', o_other: 'Others', o_aria: 'Filter by origin', o_none: 'No {DIGLINGS} from this family yet.',
+      pg_title: '⛏️ Progress eggs', pg_count: '{o} / {t}', pg_help_btn: 'How does it work?', pg_help: 'Each depth you reach gives you an egg, guaranteed, once per account. Every way of digging down counts, Auto-Dig included. A new season never gives the same egg again.',
+      pg_got: '{d} m: egg received', pg_todo: '{d} m: still to reach', pg_view: 'See my eggs', disc_secret_group: 'The {DIGLINGS} sleeping inside stay a mystery until they hatch.',
       an_title: '{n} comes to life', an_note: 'Demonstration: this one doesn\'t join your {DIGLINGS}.', an_before: 'Still image', an_idle: 'Idle', an_walk: 'Walk', an_toggle: 'Animate {DIGLINGS} on this device', an_reduced: 'Your device asks for reduced motion: still images.',
       tab_special: '🥚 Special items', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Preview: TEST eggs and coal, accelerated clock (×{k}). Nothing touches your real game.',
       egg: 'Fossil egg', serial: 'No. {n} / {c}', serial_test: 'No. {n} (TEST)', found: 'Found on {d}', edition: '{e}',
@@ -183,6 +196,12 @@ const DigCreatures = (() => {
       e_daily_limit: 'No more expeditions today: come back tomorrow.', e_givre_off: 'Winter expeditions are paused.',
     },
     nl: {
+      egg_progress: 'Voortgangsei', disc_title_progress: 'Voortgangsei ontdekt!', disc_title_group: '{n} voortgangseieren ontdekt!',
+      disc_story_progress: 'Je hebt {d} m bereikt: dit ei is voor jou.', disc_story_progress_first: 'Je hebt {d} m bereikt: dit ei is voor jou. Broed het uit en je {DIGLING} gaat op verkenning en brengt grondstoffen mee voor je dorp.',
+      disc_story_group: 'Je hebt deze dieptes bereikt: deze eieren zijn voor jou. Broed ze uit en je {DIGLINGS} gaan op verkenning voor je dorp.', found_toast_progress: 'Voortgangsei ontdekt op {d} m! 🥚', found_toast_group: 'Er wachten {n} voortgangseieren op je! 🥚',
+      src_progress: '⛏️ Gegarandeerd als je {d} m bereikt · 1 per account', o_all: 'Alle', o_progress: 'Voortgang', o_fossil: 'Fossielen', o_event: 'Evenementen', o_other: 'Andere', o_aria: 'Filteren op herkomst', o_none: 'Nog geen {DIGLINGS} uit deze familie.',
+      pg_title: '⛏️ Voortgangseieren', pg_count: '{o} / {t}', pg_help_btn: 'Hoe werkt het?', pg_help: 'Elke diepte die je bereikt, geeft je gegarandeerd een ei, één keer per account. Alles telt om dieper te komen, ook Auto-Dig. Een nieuw seizoen geeft nooit hetzelfde ei opnieuw.',
+      pg_got: '{d} m: ei ontvangen', pg_todo: '{d} m: nog te bereiken', pg_view: 'Bekijk mijn eieren', disc_secret_group: 'De {DIGLINGS} die erin slapen, blijven een geheim tot ze uitkomen.',
       an_title: '{n} komt tot leven', an_note: 'Demonstratie: deze komt niet bij jouw {DIGLINGS}.', an_before: 'Stilstaand', an_idle: 'Rust', an_walk: 'Wandelen', an_toggle: '{DIGLINGS} animeren op dit toestel', an_reduced: 'Je toestel vraagt minder animaties: stilstaande beelden.',
       tab_special: '🥚 Speciale voorwerpen', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Voorproef: TEST-eieren en -steenkool, versnelde klok (×{k}). Niets raakt je echte spel.',
       egg: 'Fossiel ei', serial: 'nr. {n} / {c}', serial_test: 'nr. {n} (TEST)', found: 'Gevonden op {d}', edition: '{e}',
@@ -267,6 +286,12 @@ const DigCreatures = (() => {
       e_daily_limit: 'Vandaag geen expeditie meer: kom morgen terug.', e_givre_off: 'De winterexpedities zijn gepauzeerd.',
     },
     es: {
+      egg_progress: 'Huevo de progresión', disc_title_progress: '¡Huevo de progresión descubierto!', disc_title_group: '¡{n} huevos de progresión descubiertos!',
+      disc_story_progress: 'Has llegado a {d} m: este huevo es para ti.', disc_story_progress_first: 'Has llegado a {d} m: este huevo es para ti. Hazlo eclosionar y tu {DIGLING} explorará y traerá recursos para tu aldea.',
+      disc_story_group: 'Has alcanzado estas profundidades: estos huevos son para ti. Hazlos eclosionar y tus {DIGLINGS} explorarán para tu aldea.', found_toast_progress: '¡Huevo de progresión descubierto a {d} m! 🥚', found_toast_group: '¡Te esperan {n} huevos de progresión! 🥚',
+      src_progress: '⛏️ Garantizado al llegar a {d} m · 1 por cuenta', o_all: 'Todos', o_progress: 'Progresión', o_fossil: 'Fósiles', o_event: 'Eventos', o_other: 'Otros', o_aria: 'Filtrar por origen', o_none: 'Aún no hay {DIGLINGS} de esta familia.',
+      pg_title: '⛏️ Huevos de progresión', pg_count: '{o} / {t}', pg_help_btn: '¿Cómo funciona?', pg_help: 'Cada profundidad que alcanzas te da un huevo, garantizado y una sola vez por cuenta. Todo cuenta para bajar, también el Auto-Dig. Una nueva temporada nunca vuelve a dar el mismo huevo.',
+      pg_got: '{d} m: huevo recibido', pg_todo: '{d} m: por alcanzar', pg_view: 'Ver mis huevos', disc_secret_group: 'Los {DIGLINGS} que duermen dentro seguirán siendo un misterio hasta que nazcan.',
       an_title: '{n} cobra vida', an_note: 'Demostración: no se une a tus {DIGLINGS}.', an_before: 'Imagen fija', an_idle: 'Reposo', an_walk: 'Marcha', an_toggle: 'Animar los {DIGLINGS} en este dispositivo', an_reduced: 'Tu dispositivo pide menos animaciones: imágenes fijas.',
       tab_special: '🥚 Objetos especiales', tab_creatures: '🦎 {DIGLINGS}', sandbox: 'Vista previa: huevos y carbón de PRUEBA, reloj acelerado (×{k}). Nada toca tu partida real.',
       egg: 'Huevo fósil', serial: 'n.º {n} / {c}', serial_test: 'n.º {n} (PRUEBA)', found: 'Encontrado el {d}', edition: '{e}',
@@ -367,7 +392,7 @@ const DigCreatures = (() => {
   /** #168 — jour de Bruxelles d'un instant ; `excl` : fin exclue (01/01 00:00) → dernier jour inclus (31/12). */
   const _hd = (iso, excl) => { const t = Date.parse(iso); if (!Number.isFinite(t)) return ''; try { return new Date(excl ? t - 1 : t).toLocaleDateString(_lang(), { day: 'numeric', month: 'long', timeZone: 'Europe/Brussels' }); } catch (_) { return ''; } };
   /** Nom d'un œuf selon sa source : premier œuf, œuf de Noël (#168), sinon œuf fossilisé. */
-  const _eggName = e => tr(e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : e && e.channel === 'cave' ? 'egg_cave' : 'egg');
+  const _eggName = e => tr(e && e.holiday ? 'egg_xmas' : e && e.channel === 'starter' ? 'egg_starter' : e && e.channel === 'progress' ? 'egg_progress' : e && e.channel === 'cave' ? 'egg_cave' : 'egg');
   const when = iso => { const d = _date(iso); return d ? d.toLocaleString(_lang(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
   /** Durée courte localisée : « 4 j 3 h », « 3 h 12 min », « 12 min ». `exact` (#169) : minutes gardées au-delà d'un jour. */
   function dur(ms, exact = false) {
@@ -500,6 +525,7 @@ const DigCreatures = (() => {
     t.appendChild(el('strong', null, _eggName(e)));
     t.appendChild(el('span', 'cr-serial', e.test ? tr('i_test') : e.synthetic ? tr('serial_test', { n: e.serial }) : _serial(e.serial, e.edition)));
     t.appendChild(el('span', 'cr-sub muted', `${loc(e.edition.names)} · ${tr('found', { d: day(e.foundAt) })}`));
+    if (e.channel === 'progress' && e.edition.type) t.appendChild(_typeChip(e.edition.type, e.edition.rarity));   // #206 : famille, type et rareté
     head.appendChild(t);
     card.appendChild(head);
     if (e.holiday) { card.classList.add('is-xmas'); if (data.holiday) card.appendChild(el('p', 'cr-line cr-xmas-gift', tr('xmas_gift', { a: _hd(data.holiday.startsAt), b: _hd(data.holiday.endsAt, true) }))); }
@@ -573,6 +599,7 @@ const DigCreatures = (() => {
     if (!data.eggs.length && !stLive) box.appendChild(el('p', 'mon-note muted', tr('no_special')));   // #163 : le premier œuf n'est pas « extrêmement rare »
     // #163 (recette du 24/12) — premier œuf EN TÊTE (carte compacte), distinct de la chasse fondatrice limitée en dessous
     const st = data.starter;
+    const pg = _progressCard(); if (pg) box.appendChild(pg);   // #206
     if (stLive) box.appendChild(_starterCard(st));
     const dsc = data.discovery;
     if (dsc && dsc.live && Array.isArray(dsc.pool) && dsc.pool.length > 1) box.appendChild(_fossilCard(dsc));   // #177 : collection multi-types
@@ -610,6 +637,54 @@ const DigCreatures = (() => {
     _matIcons(help.lastElementChild, dsc, true);
     card.appendChild(help);
     return card;
+  }
+
+  /**
+   * #206 — paliers de profondeur : un œuf par palier, reçu (plein) ou à atteindre (estompé). `link` : raccourci vers les œufs,
+   * affiché depuis la page des Diglings seulement.
+   */
+  function _progressCard({ link = false } = {}) {
+    const p = data && data.progress;
+    if (!p) return null;
+    const card = el('article', 'cr-progress-card');
+    const head = el('div', 'cr-pg-head');
+    head.append(el('strong', null, tr('pg_title')), el('span', 'cr-pg-count', tr('pg_count', { o: num(p.owned), t: num(p.steps.length) })));
+    card.appendChild(head);
+    const row = el('ol', 'cr-pg-steps');
+    for (const x of p.steps) {
+      const li = el('li', `cr-pg-step${x.owned ? ' is-got' : ''}`);
+      const label = `${tr(x.owned ? 'pg_got' : 'pg_todo', { d: num(x.depth) })}${x.type ? ` · ${loc(x.type.names)}` : ''}`;
+      li.title = label; li.setAttribute('aria-label', label);
+      const art = el('span', 'cr-pg-art', x.eggImage ? null : '🥚');
+      if (x.eggImage) { const img = document.createElement('img'); img.src = x.eggImage; img.alt = ''; img.loading = 'lazy'; art.appendChild(img); }
+      li.append(art, el('span', 'cr-pg-depth', `${num(x.depth)} m`));
+      if (x.owned) li.appendChild(el('span', 'cr-pg-ok', '✓'));
+      row.appendChild(li);
+    }
+    card.appendChild(row);
+    if (link && (data.eggs || []).some(e => e.channel === 'progress') && typeof _openEggInventory === 'function') {
+      const b = el('button', 'cr-pg-link', tr('pg_view')); b.type = 'button'; b.addEventListener('click', () => _openEggInventory());
+      card.appendChild(b);
+    }
+    card.appendChild(_fold(tr('pg_help_btn'), tr('pg_help'), 'cr-pg-help'));
+    return card;
+  }
+
+  /** #206 — filtre par provenance (Mes Diglings et Bestiaire) ; rien si une seule famille est présente. */
+  const ORIGINS = ['progress', 'fossil', 'event', 'other'];
+  let _origin = null;   // null = tous
+  function _originNav(list, of) {
+    const present = ORIGINS.filter(o => list.some(x => of(x) === o));
+    if (present.length < 2) { _origin = present.includes(_origin) ? _origin : null; return null; }
+    if (_origin && !present.includes(_origin)) _origin = null;
+    const nav = el('div', 'cr-origins'); nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', tr('o_aria'));
+    for (const o of [null, ...present]) {
+      const b = el('button', `cr-origin${_origin === o ? ' is-on' : ''}`, tr(`o_${o || 'all'}`));
+      b.type = 'button'; b.setAttribute('aria-pressed', String(_origin === o));
+      b.addEventListener('click', () => { _origin = o; _redraw(); });
+      nav.appendChild(b);
+    }
+    return nav;
   }
 
   /** Accordion fermé par défaut (aide ⓘ) : texte seul. */
@@ -1035,6 +1110,7 @@ const DigCreatures = (() => {
     }
     if (x.kind === 'referral') return tr('src_referral', { n: num(x.referees), d: num(x.depth) });
     if (x.kind === 'starter') return tr('src_starter');
+    if (x.kind === 'progress') return tr('src_progress', { d: num(x.depth) });   // #206
     if (x.kind === 'holiday') return tr(x.live ? 'src_holiday' : 'src_holiday_past', { a: _hd(x.startsAt), b: _hd(x.endsAt, true) });   // #168
     return '';
   }
@@ -1052,10 +1128,15 @@ const DigCreatures = (() => {
     // #163 (recette du 24/12) : espèces publiques découvertes ≠ créatures possédées (une créature de recette n'y entre pas)
     wrap.appendChild(el('p', 'cr-bcount', tr('b_count', { d: num(b.discovered), t: num(b.total) })));
     if ((data.creatures || []).some(c => c.test || c.synthetic)) wrap.appendChild(el('p', 'cr-bnote', tr('b_test_note')));
+    const nav = _originNav(b.species, x => x.origin); if (nav) wrap.appendChild(nav);
+    if (_origin === 'progress') { const pg = _progressCard({ link: true }); if (pg) wrap.appendChild(pg); }
     const box = el('div', 'cr-bgrid');
     wrap.appendChild(box);
     if (!b.species.length) { box.appendChild(el('p', 'mon-note muted', tr('b_empty'))); return wrap; }
-    for (const sp of b.species) {
+    // #206 : la famille Progression suit l'ordre des paliers
+    const depthOf = sp => ((sp.sources || []).find(x => x.kind === 'progress') || {}).depth || 0;
+    const shown = _origin ? b.species.filter(x => x.origin === _origin) : b.species;
+    for (const sp of _origin === 'progress' ? [...shown].sort((x, y) => depthOf(x) - depthOf(y)) : shown) {
       const tile = el('button', `cr-btile rar-${sp.rarity || 'commun'}${sp.discovered ? ' is-found' : ''}`);
       tile.type = 'button';
       tile.appendChild(_bArt(sp));
@@ -1150,7 +1231,9 @@ const DigCreatures = (() => {
       return box;
     }
     if (!data.creatures.length) box.appendChild(el('p', 'mon-note muted', tr('no_creatures')));
-    for (const c of data.creatures) box.appendChild(_creatureCard(c));
+    const of = c => (c.edition && c.edition.origin) || 'other';
+    const nav = _originNav(data.creatures, of); if (nav) box.appendChild(nav);
+    for (const c of data.creatures) if (!nav || !_origin || of(c) === _origin) box.appendChild(_creatureCard(c));
     if (data.creatures.length && !data.creatures.every(c => c.exploration)) box.appendChild(el('p', 'mon-note muted', tr('soon_note')));
     return box;
   }
@@ -1516,10 +1599,32 @@ const DigCreatures = (() => {
     if (typeof _openCreatureSheet === 'function') _openCreatureSheet(uuid);
   }
 
+  /**
+   * #206 — fenêtre d'un œuf de progression, ou UNE fenêtre pour plusieurs (rattrapage d'un joueur déjà profond). Famille, type et
+   * rareté sont dits ; le Digling reste secret jusqu'à l'éclosion.
+   */
+  function _progressSheet(eggs) {
+    const list = [...eggs].sort((a, b) => (a.edition.depth || 0) - (b.edition.depth || 0)), one = list.length === 1 ? list[0] : null;
+    const first = !(data && ((data.creatures || []).length || (data.eggs || []).some(x => x.seen && x.real)));
+    const kind = e => (e.edition.type ? `${e.edition.type.icon || ''} ${loc(e.edition.type.names)}` : '');
+    return { found: true, icon: '🥚', rarity: null, image: one ? one.eggImage || null : null,
+      title: one ? tr('disc_title_progress') : tr('disc_title_group', { n: num(list.length) }),
+      context: one ? `${loc(one.edition.names)} · ${kind(one)} · ${_rar(one.edition.rarity)}` : `${tr('o_progress')} · ${_rar(list[0].edition.rarity)}`,
+      story: one ? tr(first ? 'disc_story_progress_first' : 'disc_story_progress', { d: num(one.edition.depth) }) : tr('disc_story_group'),
+      ...(one ? {} : { group: list.map(e => ({ image: e.eggImage || null, label: `${num(e.edition.depth)} m`, type: kind(e) })) }) };
+  }
+  /** Œufs réels pas encore vus → fenêtres : une par œuf, sauf les œufs de progression, regroupés en une seule. */
+  function discoveries(eggs) {
+    const pg = eggs.filter(e => e.channel === 'progress' && !e.test), rest = eggs.filter(e => !pg.includes(e));
+    return [...rest.map(e => ({ kind: 'egg', uuid: e.uuid, uuids: [e.uuid], ...discoverySheet(e) })),
+      ...(pg.length ? [{ kind: 'egg', uuid: pg.map(e => e.uuid).sort().join('+'), uuids: pg.map(e => e.uuid), ..._progressSheet(pg) }] : [])];
+  }
+
   /** Fiche de la fenêtre de découverte (main.js → _openItemSheet) : l'espèce reste secrète jusqu'à l'éclosion. */
   function discoverySheet(e) {
     // #157 : cadeau de parrainage et œuf expérimental ont leur propre texte (pas « détaché de la roche »)
-    const ch = e.channel === 'cave' ? 'cave' : e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : null;
+    const ch = e.channel === 'cave' ? 'cave' : e.test ? 'test' : e.holiday ? 'xmas' : e.channel === 'referral' ? 'ref' : e.channel === 'starter' ? 'starter' : e.channel === 'progress' ? 'progress' : null;
+    if (ch === 'progress') return _progressSheet([e]);
     return { festive: !!e.holiday, kicker: e.holiday ? tr('disc_kicker_xmas') : null, found: true, image: e.eggImage || null, icon: '🥚', title: tr(ch ? `disc_title_${ch}` : 'disc_title'), rarity: null,
       context: e.test ? tr('i_test') : `${loc(e.edition && e.edition.names)} · ${_serial(e.serial, e.edition)}`,
       foundText: tr('found', { d: day(e.foundAt) }),
@@ -1646,7 +1751,7 @@ const DigCreatures = (() => {
   function setRedraw(fn) { redraw = typeof fn === 'function' ? fn : null; }
   function clearFlash() { flash = null; }
 
-  return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
+  return { load, mapIncubations, available, sandbox, paneSpecial, paneCreatures, mountTab, unmountTab, discoverySheet, discoveries, setRedraw, clearFlash, tr, dur, mountIncubator, stopIncubator: _stopIncubator,
     scene: _xScene, sceneAt: _sceneAt, _xPlace, _xPhase, mineState, mineSummary, mountMine, stopMine: _stopMine, creatureName,
     _txt: TXT, _set: d => { data = d; }, _project, _catMsg };
 })();

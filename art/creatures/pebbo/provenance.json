@@ -1,0 +1,175 @@
+{
+ "ticket": 206,
+ "authorization": "Demande du propriétaire (#206) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:pebbo",
+   "sha": "553894937e4d2c57",
+   "file": "creature-553894937e4d2c57.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original pebble creature named Pebbo, standing on four short stubby legs, premium stylized 3D low-poly game collectible item icon. Round body made of smooth overlapping grey river pebbles stacked like soft armour, a gentle rounded light-grey muzzle, big friendly dark eyes, two tiny round pebble ears, calm and trusting look; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: light grey, slate grey and warm beige pebbles, cream muzzle, dark brown eyes. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original pebble creature named Pebbo, standing on four short stubby legs",
+     "details": "Round body made of smooth overlapping grey river pebbles stacked like soft armour, a gentle rounded light-grey muzzle, big friendly dark eyes, two tiny round pebble ears, calm and trusting look; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: light grey, slate grey and warm beige pebbles, cream muzzle, dark brown eyes.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original pebble creature named Pebbo, standing on four short stubby legs, premium stylized 3D low-poly game collectible item icon. Round body made of smooth overlapping grey river pebbles stacked like soft armour, a gentle rounded light-grey muzzle, big friendly dark eyes, two tiny round pebble ears, calm and trusting look; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: light grey, slate grey and warm beige pebbles, cream muzzle, dark brown eyes. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0822,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 38674,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1328125,
+      "right": 0.1201171875,
+      "bottom": 0.1318359375,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       126,
+       118,
+       109
+      ],
+      "highlightRatio": 0.362,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.68,
+       "bloc pierre (#374151)": 2.3,
+       "page (#111827)": 3.95
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.539,
+      "partialRatio": 0.4611
+     }
+    },
+    "masterSha256": "8c021aadc0d14e063a7c46dcfaa73c28acdf024b8b68324612c7ac34c3572e1a"
+   }
+  },
+  "egg": {
+   "target": "creature:pebbo/oeuf",
+   "sha": "8a9bb6882ffa863c",
+   "file": "oeuf-8a9bb6882ffa863c.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same pebble creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg whose shell is made of smooth rounded grey pebbles fitted together like cobblestones, a few beige pebbles among them; same materials as the reference creature, but only the egg is visible. Palette: light grey, slate grey and warm beige. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same pebble creature, standing upright",
+     "details": "Oval egg whose shell is made of smooth rounded grey pebbles fitted together like cobblestones, a few beige pebbles among them; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: light grey, slate grey and warm beige.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same pebble creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg whose shell is made of smooth rounded grey pebbles fitted together like cobblestones, a few beige pebbles among them; same materials as the reference creature, but only the egg is visible. Palette: light grey, slate grey and warm beige. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pebbo.png"
+    },
+    "reference": "creature:pebbo@553894937e4d2c57",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34931,
+    "checks": {
+     "margins": {
+      "left": 0.2060546875,
+      "top": 0.1201171875,
+      "right": 0.205078125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       128,
+       120,
+       112
+      ],
+      "highlightRatio": 0.378,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.74,
+       "bloc pierre (#374151)": 2.38,
+       "page (#111827)": 4.09
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.623,
+      "partialRatio": 0.3768
+     }
+    },
+    "masterSha256": "b06c4870454f9aaf33a8a19469055665edd31c35510fc71b825a4e1ffe5e4b73"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:pebbo",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0822,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 33452,
+   "usage": {
+    "input_tokens": 1373,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 349
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3129
+   }
+  },
+  {
+   "target": "creature:pebbo/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30655,
+   "usage": {
+    "input_tokens": 578,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 322
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2334
+   }
+  }
+ ]
+}

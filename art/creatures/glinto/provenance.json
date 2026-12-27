@@ -1,0 +1,175 @@
+{
+ "ticket": 206,
+ "authorization": "Demande du propriétaire (#206) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:glinto",
+   "sha": "3a570de806c6b9ff",
+   "file": "creature-3a570de806c6b9ff.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original crystal-scaled creature named Glinto, standing on four slender legs, premium stylized 3D low-poly game collectible item icon. Small compact fawn-like body with pale lavender-white skin, back and sides covered with small translucent pale crystal scales catching the light, a short tail ending in one clear crystal, long soft ears, large bright silver-violet eyes, shy and graceful look, no horns; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: pale lavender, icy white and faint pink translucent crystal, silver-violet eyes. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original crystal-scaled creature named Glinto, standing on four slender legs",
+     "details": "Small compact fawn-like body with pale lavender-white skin, back and sides covered with small translucent pale crystal scales catching the light, a short tail ending in one clear crystal, long soft ears, large bright silver-violet eyes, shy and graceful look, no horns; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: pale lavender, icy white and faint pink translucent crystal, silver-violet eyes.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original crystal-scaled creature named Glinto, standing on four slender legs, premium stylized 3D low-poly game collectible item icon. Small compact fawn-like body with pale lavender-white skin, back and sides covered with small translucent pale crystal scales catching the light, a short tail ending in one clear crystal, long soft ears, large bright silver-violet eyes, shy and graceful look, no horns; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: pale lavender, icy white and faint pink translucent crystal, silver-violet eyes. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 35145,
+    "checks": {
+     "margins": {
+      "left": 0.2275390625,
+      "top": 0.1201171875,
+      "right": 0.2275390625,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       197,
+       178,
+       186
+      ],
+      "highlightRatio": 0.855,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.75,
+       "bloc pierre (#374151)": 5.11,
+       "page (#111827)": 8.8
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.726,
+      "partialRatio": 0.2739
+     }
+    },
+    "masterSha256": "d3440095ede9607912a238f62ccb294227ff8625a7e4b6be3aa5f1d36a965a0a"
+   }
+  },
+  "egg": {
+   "target": "creature:glinto/oeuf",
+   "sha": "045dc74ede9db047",
+   "file": "oeuf-045dc74ede9db047.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same crystal-scaled creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg covered with small overlapping translucent pale crystal scales, soft light passing through the shell; same materials as the reference creature, but only the egg is visible. Palette: pale lavender, icy white and faint pink translucent crystal. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same crystal-scaled creature, standing upright",
+     "details": "Oval egg covered with small overlapping translucent pale crystal scales, soft light passing through the shell; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: pale lavender, icy white and faint pink translucent crystal.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same crystal-scaled creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg covered with small overlapping translucent pale crystal scales, soft light passing through the shell; same materials as the reference creature, but only the egg is visible. Palette: pale lavender, icy white and faint pink translucent crystal. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "glinto.png"
+    },
+    "reference": "creature:glinto@3a570de806c6b9ff",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34459,
+    "checks": {
+     "margins": {
+      "left": 0.21875,
+      "top": 0.1201171875,
+      "right": 0.21875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       203,
+       184,
+       196
+      ],
+      "highlightRatio": 0.866,
+      "contrast": {
+       "bloc pierre (#4b5563)": 4.02,
+       "bloc pierre (#374151)": 5.48,
+       "page (#111827)": 9.44
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.66,
+      "partialRatio": 0.3397
+     }
+    },
+    "masterSha256": "0b0fba8b8e74a061214d8c37dbbd97f8094666ee16b83052126b88aa982fc4d7"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:glinto",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30641,
+   "usage": {
+    "input_tokens": 1383,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 359
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3139
+   }
+  },
+  {
+   "target": "creature:glinto/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30308,
+   "usage": {
+    "input_tokens": 570,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 314
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2326
+   }
+  }
+ ]
+}

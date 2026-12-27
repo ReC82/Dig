@@ -449,7 +449,7 @@ app.post('/api/register', limit.register, async (req, res) => {
     const user = beta.registerWithInvite(inviteCode, () => createUser(username, email, hash), new Date(), { referralPass, afterCreate });
     req.session.userId      = user.id;
     req.session.authVersion = 0;
-    _holidayTouch(user.id, 'register');   // #168 : œuf de Noël (nouveau compte inscrit pendant la fenêtre)
+    _eggTouch(user.id, 'register');   // #168 : œuf de Noël (nouveau compte inscrit pendant la fenêtre)
     res.json({ user: { id: user.id, username: user.username }, ...(referred ? { referral: { attached: true } } : {}) });
   } catch (err) {
     if (err instanceof beta.BetaError || err instanceof referral.ReferralError) return res.status(err.status).json({ error: err.message, code: err.code });
@@ -484,7 +484,7 @@ app.post('/api/login', limit.login, async (req, res) => {
     }
     req.session.userId      = row.id;
     req.session.authVersion = row.auth_version ?? 0;
-    _holidayTouch(row.id, 'login');       // #168 : œuf de Noël (connexion authentifiée pendant la fenêtre)
+    _eggTouch(row.id, 'login');       // #168 : œuf de Noël (connexion authentifiée pendant la fenêtre)
     // Compte Google en attente (#28) : proposé à la liaison, jamais lié sans confirmation.
     const socialPending = social.onPasswordLogin(req, row);
     res.json({ user: { id: row.id, username: row.username }, ...(socialPending ? { socialPending } : {}) });
@@ -508,6 +508,12 @@ function _holidayTouch(userId, trigger) {
   catch (err) { console.error(`[holiday168] ${trigger}`, err.message); return null; }
 }
 
+/** Œufs dus à un compte qui arrive (inscription, connexion, reprise) : cadeau de Noël (#168) et paliers de profondeur déjà atteints (#206). */
+function _eggTouch(userId, trigger) {
+  _holidayTouch(userId, trigger);
+  try { creatures.processProgress(userId, { trigger }); } catch (err) { console.error(`[progress206] ${trigger}`, err.message); }
+}
+
 app.get('/api/me', (req, res) => {
   try {
     const mail = mailer.enabled;
@@ -519,7 +525,7 @@ app.get('/api/me', (req, res) => {
     }
     const user = getUserAuth(req.session.userId);
     if (!user) { req.session.destroy(() => {}); return res.json({ user: null, mail }); }
-    _holidayTouch(user.id, 'session');    // #168 : reprise d'une session déjà ouverte (aucune reconnexion nécessaire)
+    _eggTouch(user.id, 'session');    // #168 : reprise d'une session déjà ouverte (aucune reconnexion nécessaire)
     res.json({ user: publicAccount(user), mail, social: social.describe(req, user), x: xStatus.describe(user), discord: discordStatus.describe(user) });
   } catch (err) {
     console.error('[GET /api/me]', err);
@@ -714,6 +720,10 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] premier œuf', err.message); }
     // Œuf de Noël 2026 (#168) : activité authentifiée pendant la fenêtre → une fois par compte
     { const hol = _holidayTouch(req.session.userId, 'save'); if (hol && !creatureFind) creatureFind = hol; }
+    // Œufs de progression (#206) : paliers de profondeur validée atteints → un œuf garanti par palier, une fois par compte
+    let progressEggs = [];
+    try { progressEggs = creatures.processProgress(req.session.userId); }
+    catch (err) { console.error('[POST /api/me/save] progression', err.message); }
     // Registre de gemmes (#49) : observation après validation des blocs (badges) ; sauvegarde jamais modifiée.
     // `gems` n'est renvoyé qu'en mode `enforce` (activation réservée au propriétaire).
     // Pioche à charges (#71) : contrôle anti-fraude en observation (temps serveur), sauvegarde jamais modifiée
@@ -731,7 +741,7 @@ app.post('/api/me/save', limit.save, (req, res) => {
     catch (err) { console.error('[POST /api/me/save] gemmes', err.message); }
     res.json({ ok: true, revision: version, version, ...(badgesEarned.length ? { badgesEarned } : {}), ...(eventFinds.length ? { eventFinds } : {}),
       ...(collectionFinds.length ? { collectionFinds } : {}), ...(weeklyTrophiesEarned.length ? { weeklyTrophies: weeklyTrophiesEarned } : {}),
-      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
+      ...(festiveSpawn ? { festiveSpawn } : {}), ...(creatureFind ? { creatureFind } : {}), ...(progressEggs.length ? { progressEggs } : {}), ...(pioneerNew ? { pioneer: pioneerNew } : {}),
       ...(gemsAuthoritative !== null ? { gems: gemsAuthoritative } : {}), ...(runeState ? { runes: runeState } : {}), ...(rageState ? { rage: rageState } : {}),
       antibot: antibotState, ...(antibotRecipe ? { antibotRecipe: true } : {}) });
   } catch (err) {

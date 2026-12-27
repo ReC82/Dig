@@ -36,6 +36,7 @@ const monuments = require('./monuments');
 const conn = () => db.getDb();
 const KEY = 'creatures';
 const FOSSIL = require('./fossilCollection177');
+const PROGRESS = require('./progressEggs206');   // #206 : œufs garantis par paliers de profondeur
 const CAVES_184 = require('./wildCaveData');   // #184 : Karsto et l'édition cavernicole (brouillons)
 const HOUR = 3_600_000;
 const REQ_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -43,7 +44,7 @@ const ID_RE = /^[a-z][a-z0-9_]{1,31}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const LANGS = ['fr', 'en', 'nl', 'es'];
 const N = (fr, en, nl, es) => ({ fr, en, nl, es });
-const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin', 'referral', 'starter', 'cave'];   // referral : #157 (5 filleuls à 100 m) ; starter : #163 (premier œuf) ; cave : #184 (nid d'une grotte sauvage)
+const CHANNELS = ['mining', 'ranking', 'event', 'vip', 'admin', 'referral', 'starter', 'cave', 'progress'];   // referral : #157 (5 filleuls à 100 m) ; starter : #163 (premier œuf) ; cave : #184 (nid d'une grotte sauvage) ; progress : #206 (palier de profondeur)
 const EDITION_STATUSES = ['draft', 'active', 'closed'];
 const EDITION_CATEGORIES = ['ordinary', 'event'];   // #168 : 'event' = édition événementielle (incubateur événementiel obligatoire)
 const RARITIES = ['commun', 'peu-commun', 'rare', 'epique', 'legendaire'];
@@ -122,6 +123,9 @@ const DEFAULT_SETTINGS = {
   // #185 — Diglings animés : 'test' = démonstration visuelle ouverte à tous (GO du 27/12/2026) et Diglings de recette, aucun autre Digling animé ;
   // 'public' = tous les Diglings illustrés (décision qualité du propriétaire, à venir) ; 'off' = images fixes, démonstration retirée
   anim: { mode: 'test' },
+  // #206 — œufs de progression garantis (6 paliers de profondeur) : interrupteur d'urgence. Palier = `minDepth` de chaque édition,
+  // durée = fiche de l'espèce. OFF n'attribue plus rien, ne retire rien ; rouvert, les paliers déjà atteints sont rattrapés.
+  progress: { enabled: false },
 };
 const AUDIENCES = ['registered', 'preview'];
 
@@ -329,6 +333,8 @@ const DEFAULT_SPECIES = [
   ...FOSSIL.FOSSIL_SPECIES_177,
   // #184 — espèce exclusive de la grotte de recette : fiche en brouillon, aucune autre source
   CAVES_184.KARSTO,
+  // #206 — 6 espèces communes des paliers de profondeur : fiches en brouillon jusqu'à la décision #206
+  ...PROGRESS.PROGRESS_SPECIES_206,
 ];
 
 /**
@@ -365,6 +371,7 @@ const DEFAULT_EDITIONS = [
   // #177 — 8 éditions fossiles limitées (20 œufs, canal minage, 250 m), brouillon jusqu'à la décision #177
   ...FOSSIL.FOSSIL_EDITIONS_177,
   CAVES_184.EDITION,
+  ...PROGRESS.PROGRESS_EDITIONS_206,
 ];
 
 const OWNER_DECISIONS = [
@@ -388,6 +395,8 @@ const OWNER_DECISIONS = [
   { id: 'issue168-niviko-name-2026-12-25', kind: 'niviko168' },
   { id: 'issue168-event-incubator-2h-2026-12-25', kind: 'eventInc168' },
   { id: 'issue177-fossil-pool-2026-12-25', kind: 'fossil177' },
+  { id: 'issue206-progress-eggs-2026-12-27', kind: 'progress206',
+    note: 'Demande du propriétaire du 27/12/2026 (#206) : six œufs communs garantis à 50, 100, 200, 400, 750 et 1 000 m, une fois par compte, rattrapage des paliers déjà atteints ; bêta réelle pour tous' },
   { id: 'issue157-public-incubation-2026-12-24', kind: 'publicIncubation157',
     note: 'GO du propriétaire du 24/12/2026 (#157, commentaire 8035051389) : éclosion de recette validée, verrou levé — incubation publique des œufs pour tous les inscrits (paramètres normaux par espèce) ; exploration publique non ouverte' },
   { id: 'issue170-species-diets-2026-12-26', kind: 'diets170',
@@ -673,6 +682,14 @@ function init() {
       BEGIN SELECT RAISE(ABORT, 'Numéro public jamais réutilisé (#163)'); END;
     CREATE TRIGGER IF NOT EXISTS trg_creatures_public_no_immutable BEFORE UPDATE OF public_no ON creatures WHEN old.public_no IS NOT NULL
       BEGIN SELECT RAISE(ABORT, 'Numéro public d''une créature immuable (#163)'); END;
+    CREATE TABLE IF NOT EXISTS creature_depth_records (
+      user_id    INTEGER PRIMARY KEY,
+      depth      INTEGER NOT NULL CHECK (depth >= 0),
+      season_id  INTEGER,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TRIGGER IF NOT EXISTS trg_creature_depth_records_up BEFORE UPDATE ON creature_depth_records WHEN new.depth < old.depth
+      BEGIN SELECT RAISE(ABORT, 'Record de profondeur jamais abaissé (#206)'); END;
     CREATE TABLE IF NOT EXISTS creature_starter_cursors (
       user_id     INTEGER PRIMARY KEY,
       epoch       INTEGER NOT NULL,
@@ -785,6 +802,11 @@ function applyOwnerDecisions(list = OWNER_DECISIONS) {
     }
     if (d.kind === 'fossil177') {
       try { const r = applyFossil177(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
+      catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
+      continue;
+    }
+    if (d.kind === 'progress206') {
+      try { const r = applyProgress206(d); if (r) { console.log(`[creatures] Décision ${d.id} appliquée : ${JSON.stringify(r.done)}`); out.push(r); } }
       catch (err) { console.warn(`[creatures] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`); out.push({ id: d.id, error: err.message }); }
       continue;
     }
@@ -946,6 +968,39 @@ function applyFossil177(d = { id: FOSSIL_177.id }, cfg = FOSSIL_177, { species: 
     _audit('owner_decision', { id: d.id, note: cfg.note, done }, actor);
     c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
       .run(d.id, 'creatures_fossil177', JSON.stringify({ editionIds: before.editionIds ?? [] }), JSON.stringify(done), 'applied');
+    return { id: d.id, done };
+  });
+}
+
+/**
+ * #206 — ouvre les œufs de progression, UNE fois : pour chaque palier dont les DEUX visuels sont versionnés, fiche publiée et
+ * édition active ; un palier sans visuel reste en brouillon (rien n'est attribué, donc rien n'est consommé : rattrapage quand il
+ * ouvre). Un réglage `progress` déjà fait au panel est respecté.
+ */
+function applyProgress206(d, { species: list = PROGRESS.PROGRESS_SPECIES_206, editions: eds = PROGRESS.PROGRESS_EDITIONS_206 } = {}) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  return db.runTransaction(() => {
+    if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+    const actor = `décision ${d.id}`, note = d.note || 'Demande du propriétaire du 27/12/2026 (#206)';
+    const before = settings().progress, done = { steps: {} };
+    for (const ed of eds) {
+      const def = list.find(x => x.id === ed.speciesId), vis = _fossilVisuals(ed.speciesId);
+      if (vis) _importFoundingVisuals({ id: d.id, speciesId: def.id, visuals: vis });
+      let sp = _species(def.id);
+      if (sp.catalogStatus !== 'published') {
+        if (!sp.image || !sp.eggImage) { done.steps[ed.id] = 'brouillon (visuels manquants)'; continue; }
+        sp = publishSpecies(sp.id, { go: 'GO', note }, { actor });
+      }
+      if (_edition(ed.id).status === 'draft') saveEdition(ed.id, { status: 'active', go: 'GO', note }, { actor });
+      done.steps[ed.id] = `${def.id} : ${_edition(ed.id).status}`;
+    }
+    const touched = c.prepare("SELECT 1 FROM creature_audit WHERE action = 'settings' AND details LIKE '%\"progress.%' LIMIT 1").get();
+    if (!touched && !before.enabled) updateSettings({ progress: { enabled: true }, note }, { actor });
+    done.enabled = settings().progress.enabled;
+    _audit('owner_decision', { id: d.id, note, done }, actor);
+    c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+      .run(d.id, 'creatures_progress206', JSON.stringify({ progress: before }), JSON.stringify(done), 'applied');
     return { id: d.id, done };
   });
 }
@@ -1295,6 +1350,7 @@ function settings() {
     naming: _naming(d.naming),
     holiday: { ...DEFAULT_SETTINGS.holiday, ...(d.holiday && typeof d.holiday === 'object' ? d.holiday : {}) },
     anim: { mode: diglingAnim.MODES.includes(d.anim?.mode) ? d.anim.mode : DEFAULT_SETTINGS.anim.mode },
+    progress: { enabled: d.progress?.enabled === true },
     updatedAt: r?.updated_at ?? null, updatedBy: r?.updated_by ?? null,
   };
 }
@@ -1306,7 +1362,7 @@ function settings() {
 function updateSettings(input = {}, { actor = 'admin' } = {}) {
   const before = settings();
   const next = { drop: { ...before.drop }, incubation: { ...before.incubation }, building: { ...before.building }, test: { ...before.test }, referral: { ...before.referral },
-    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday }, anim: { ...before.anim } };
+    starter: { ...before.starter }, compat: { ...before.compat }, naming: _naming(before.naming), holiday: { ...before.holiday }, anim: { ...before.anim }, progress: { ...before.progress } };
   const num = (obj, k, src, min, max, { int = true } = {}) => {
     if (src?.[k] === undefined) return;
     const v = Number(src[k]);
@@ -1378,6 +1434,8 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
       next.starter.epoch = (Number(before.starter.epoch) || 0) + 1;   // compteurs repartent de zéro : aucune attribution rétroactive
     }
   }
+  const prg = grp(input.progress, 'Œufs de progression');   // #206
+  if (prg?.enabled !== undefined) next.progress.enabled = prg.enabled === true;
   // #163 — compatibilité des incubateurs : { <id du catalogue du village> : ['*'] | [types] }
   if (input.compat !== undefined) {
     if (!input.compat || typeof input.compat !== 'object' || Array.isArray(input.compat)) throw new CreatureError(400, 'Compatibilité : réglages invalides.', 'bad_setting');
@@ -1486,7 +1544,7 @@ function updateSettings(input = {}, { actor = 'admin' } = {}) {
     next.drop.epoch = (Number(before.drop.epoch) || 0) + 1;   // nouvelle activation : curseurs repartent de zéro (aucun rétro-drop)
   }
   const changes = {};
-  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday', 'anim']) for (const k of Object.keys(next[g])) {
+  for (const g of ['drop', 'incubation', 'building', 'test', 'referral', 'starter', 'compat', 'naming', 'holiday', 'anim', 'progress']) for (const k of Object.keys(next[g])) {
     if (JSON.stringify(next[g][k]) !== JSON.stringify(before[g][k])) changes[`${g}.${k}`] = { from: before[g][k], to: next[g][k] };
   }
   if (Object.keys(changes).length) {
@@ -2065,7 +2123,7 @@ function viewAccess(userId) {
   if (a) return { scope: a.scope, incubation: true };
   const s = settings().drop;
   if ((s.enabled && dropAudience(userId, s)) || _ownsReal(userId)) return { scope: 'real', incubation: false };
-  if (settings().starter.enabled && _registered(userId)) return { scope: 'real', incubation: false };   // #163 : premier œuf + bestiaire
+  if ((settings().starter.enabled || settings().progress.enabled) && _registered(userId)) return { scope: 'real', incubation: false };   // #163 : premier œuf + bestiaire
   return null;
 }
 
@@ -2360,6 +2418,78 @@ function starterProgress(userId) {
   let eggImage = null;
   try { const e0 = _edition(s.editionId); eggImage = e0 ? _speciesPublic(_species(e0.speciesId), 'real')?.eggImage ?? null : null; } catch (_) { eggImage = null; }
   return { live: !!s.enabled, found: !!egg, blocks: cur && cur.epoch === s.epoch ? Math.min(cur.blocks, s.guaranteeBlocks) : 0, guarantee: s.guaranteeBlocks, eggImage };
+}
+
+// ── #206 : œufs de progression (garantis par palier de profondeur) ─────────────────
+
+const PROGRESS_IDS = PROGRESS.PROGRESS_EDITIONS_206.map(e => e.id);
+const _progressKey = (editionId, userId) => `progress:${editionId}:${userId}`;
+/** Éditions OUVERTES, du palier le moins profond au plus profond. */
+function _progressEditions() { return PROGRESS_IDS.map(_edition).filter(e => e?.status === 'active').sort((a, b) => a.minDepth - b.minDepth); }
+function _progressOwned(userId) {
+  return new Set(conn().prepare("SELECT edition_id FROM creature_eggs WHERE scope = 'real' AND channel = 'progress' AND original_owner_id = ?").all(userId).map(r => r.edition_id));
+}
+/**
+ * Record de profondeur VALIDÉE d'un compte, toutes saisons : maximum de `season_rankings.max_depth` (profondeur retenue par le
+ * serveur, jamais celle déclarée par le client, `reported_max_depth`), gardé dans une table à part qui ne baisse jamais.
+ */
+function depthRecord(userId) {
+  const best = conn().prepare('SELECT max_depth depth, season_id FROM season_rankings WHERE user_id = ? ORDER BY max_depth DESC, season_id LIMIT 1').get(userId);
+  const kept = conn().prepare('SELECT depth FROM creature_depth_records WHERE user_id = ?').get(userId)?.depth ?? 0;
+  if (!best || best.depth <= kept) return kept;
+  conn().prepare(`INSERT INTO creature_depth_records (user_id, depth, season_id) VALUES (?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET depth = excluded.depth, season_id = excluded.season_id, updated_at = datetime('now')`).run(userId, best.depth, best.season_id);
+  return best.depth;
+}
+
+/**
+ * Attribue à un compte INSCRIT chaque palier atteint et pas encore reçu : 100 %, quel que soit le bloc. Idempotent et atomique
+ * (clé d'émission `progress:<édition>:<compte>`, index unique) : F5, second appareil, nouvelle saison ou retour en arrière ne
+ * redonnent rien. Appelé après une sauvegarde validée et à la connexion (rattrapage). Vérification anti-bot en attente : reporté.
+ * @returns {Array<{ uuid, editionId, serial, depth }>} œufs attribués à cet appel
+ */
+function processProgress(userId, { nowMs = Date.now(), trigger = 'save' } = {}) {
+  const uid = Number(userId);
+  if (!Number.isSafeInteger(uid) || uid <= 0 || !settings().progress.enabled || !_registered(uid)) return [];
+  return db.runTransaction(() => {
+    const record = depthRecord(uid), owned = _progressOwned(uid);
+    const due = _progressEditions().filter(e => e.minDepth <= record && !owned.has(e.id));
+    if (!due.length || _antibotHold(uid, nowMs)) return [];
+    const out = [];
+    for (const e of due) {
+      const egg = mintEgg({ scope: 'real', userId: uid, editionId: e.id, channel: 'progress', mintKey: _progressKey(e.id, uid),
+        provenance: { source: 'progress', step: e.minDepth, record, trigger, seasonId: _activeSeason(), at: new Date(nowMs).toISOString() } });
+      if (egg && !egg.duplicate) out.push({ uuid: egg.uuid, editionId: e.id, serial: egg.serial, depth: e.minDepth });
+    }
+    return out;
+  });
+}
+
+/** Prochain palier à atteindre (écran de minage) ; invité (`userId` null) : le premier palier. null = fermé ou tout est reçu. */
+function progressGoal(userId = null) {
+  if (!settings().progress.enabled) return null;
+  const owned = userId ? _progressOwned(userId) : new Set();
+  const e = _progressEditions().find(x => !owned.has(x.id));
+  return e ? { depth: e.minDepth, eggImage: _speciesPublic(_species(e.speciesId), 'real')?.eggImage ?? null, first: !userId || !_ownsReal(userId), guest: !userId } : null;
+}
+
+/** Paliers vus par le joueur : atteint ou non, type et œuf ; jamais le nom du Digling (mystère jusqu'à l'éclosion). */
+function progressView(userId) {
+  if (!settings().progress.enabled) return null;
+  const owned = _progressOwned(userId), tmap = new Map(types().map(t => [t.id, t]));
+  const steps = _progressEditions().map(e => {
+    const sp = _species(e.speciesId), t = tmap.get(sp?.typeId);
+    return { editionId: e.id, depth: e.minDepth, owned: owned.has(e.id), eggImage: _speciesPublic(sp, 'real')?.eggImage ?? null, type: t ? { id: t.id, icon: t.icon, color: t.color, names: t.names } : null };
+  });
+  return steps.length ? { steps, owned: steps.filter(x => x.owned).length } : null;
+}
+
+/** Famille de provenance d'une édition (filtre de la page Diglings) : 'progress' | 'fossil' | 'event' | 'other'. */
+function originOf(e) {
+  if (!e) return 'other';
+  if (PROGRESS_IDS.includes(e.id)) return 'progress';
+  if (e.category === 'event') return 'event';
+  return e.channels.mining.quota > 0 ? 'fossil' : 'other';
 }
 
 // ── #168 : cadeau de Noël 2026 (œuf exclusif, une fois par compte inscrit) ─────────
@@ -2886,6 +3016,7 @@ function _publicSources(spId, st = settings()) {
     if (st.starter.enabled && st.starter.editionId === e.id && e.channels.starter.quota > 0) {
       out.push({ kind: 'starter', guarantee: st.starter.guaranteeBlocks, editionNames: e.names });
     }
+    if (st.progress.enabled && PROGRESS_IDS.includes(e.id)) out.push({ kind: 'progress', depth: e.minDepth, editionNames: e.names });   // #206
     // #168 — source DATÉE : affichée pendant la fenêtre (live) et après (période passée), jamais une probabilité
     if (st.holiday.editionId === e.id && e.channels.event.quota > 0 && (st.holiday.enabled || e.channels.event.issued > 0)) {
       const now = Date.now();
@@ -2910,6 +3041,7 @@ function bestiary(userId) {
   const everC = new Set(conn().prepare("SELECT DISTINCT species_id FROM creatures WHERE scope = 'real' AND synthetic = 0 AND test = 0 AND (owner_id = ? OR original_owner_id = ?)").all(userId, userId).map(r => r.species_id));
   const eggsHeld = new Map(conn().prepare("SELECT species_id, COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND owner_id = ? AND test = 0 AND status != 'hatched' AND retired_at IS NULL GROUP BY species_id").all(userId).map(r => [r.species_id, r.n]));
   const RANK = Object.fromEntries(RARITIES.map((r, i) => [r, i]));
+  const origin = new Map(editions().map(e => [e.speciesId, originOf(e)]));   // #206 : filtre par provenance
   const list = [];
   for (const sp of species()) {
     if (sp.status !== 'active' || sp.catalogStatus !== 'published' || sp.bestiary === 'hidden') continue;
@@ -2920,7 +3052,7 @@ function bestiary(userId) {
     const pub = _speciesPublic(sp, 'real');
     const t = sp.typeId ? tmap.get(sp.typeId) : null;
     const base = { key: discovered ? sp.id : `x${_silKey(sp.id).slice(0, 10)}`, discovered, rarity: pub.rarity, color: pub.color,
-      type: t ? { id: t.id, icon: t.icon, color: t.color, names: t.names } : null, sources, eggsHeld: eggsHeld.get(sp.id) ?? 0 };
+      type: t ? { id: t.id, icon: t.icon, color: t.color, names: t.names } : null, sources, origin: origin.get(sp.id) ?? 'other', eggsHeld: eggsHeld.get(sp.id) ?? 0 };
     if (discovered) {
       list.push({ ...base, id: sp.id, names: pub.names, descriptions: pub.descriptions, icon: pub.icon, image: pub.image, eggImage: pub.eggImage, diet: pub.diet, anim: diglingAnim.forCreature(pub, { mode: st.anim.mode }),
         mine: mineC.filter(c => c.speciesId === sp.id).map(c => ({ uuid: c.uuid, publicId: c.publicId, sex: c.sex, variant: c.variant, level: c.level })) });
@@ -2975,8 +3107,8 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
   // #177 : éditions du pool fossile → type de l'œuf (jamais l'espèce avant l'éclosion) pour le texte de découverte
   const poolIds = new Set(dropPool(drop));
   const typeOf = new Map(types().map(t => [t.id, { id: t.id, icon: t.icon, color: t.color, names: t.names }]));
-  const ed = id => { if (!eds.has(id)) { const e = _edition(id); const t = e && poolIds.has(e.id) ? typeOf.get(spMap.get(e.speciesId)?.typeId) ?? null : null;
-    eds.set(id, e ? { id: e.id, names: e.names, cap: _openEdition(e.id) ? null : e.cap, ...(t ? { fossil: true, type: t } : {}) } : { id, names: {}, cap: null }); } return eds.get(id); };
+  const ed = id => { if (!eds.has(id)) { const e = _edition(id); const isProg = !!e && PROGRESS_IDS.includes(e.id); const t = e && (isProg || poolIds.has(e.id)) ? typeOf.get(spMap.get(e.speciesId)?.typeId) ?? null : null;
+    eds.set(id, e ? { id: e.id, names: e.names, cap: _openEdition(e.id) ? null : e.cap, origin: originOf(e), ...(t ? { ...(isProg ? { rarity: spMap.get(e.speciesId).rarity, depth: e.minDepth } : { fossil: true }), type: t } : {}) } : { id, names: {}, cap: null }); } return eds.get(id); };
   // #184 : œuf ou créature de recette d'une espèce encore en brouillon → visuels du brouillon
   const spView = (id, sc = scope, test = false) => _speciesPublic(spMap.get(id), test && !spMap.get(id)?.published ? 'sandbox' : sc) ?? { id, names: {}, rarity: null, icon: '❔' };
   const animMode = settings().anim.mode;   // #185
@@ -3059,6 +3191,7 @@ function playerView(userId, { nowMs = Date.now() } = {}) {
     history,
     // #163 — premier œuf (progression publique, garantie) et bestiaire
     starter: starterProgress(userId),
+    progress: progressView(userId),   // #206 : paliers de profondeur
     holiday: holidayView(userId, { nowMs }),   // #168 : cadeau de Noël (fenêtre, reçu)
     bestiary: bestiary(userId),
     types: types().filter(t => t.status === 'active').map(t => ({ id: t.id, icon: t.icon, color: t.color, names: t.names })),
@@ -3087,10 +3220,12 @@ function _exploreItems(o) { try { return require('./creatureExplore').itemInfo(o
 
 /** Fenêtre de découverte d'un œuf réel vue par le joueur (présentée au chargement suivant tant qu'elle ne l'est pas). */
 function markSeen(userId, body = {}) {
-  const uuid = String(body?.eggUuid ?? '');
-  if (!UUID_RE.test(uuid)) throw new CreatureError(400, 'Œuf invalide.', 'bad_egg');
-  const r = conn().prepare("UPDATE creature_eggs SET seen_at = datetime('now') WHERE uuid = ? AND owner_id = ? AND scope = 'real' AND seen_at IS NULL").run(uuid, userId);
-  return { seen: true, changed: r.changes === 1 };
+  // #206 : fenêtre groupée → `eggUuids` (plusieurs œufs vus d'un coup)
+  const list = Array.isArray(body?.eggUuids) ? body.eggUuids.map(String) : [String(body?.eggUuid ?? '')];
+  if (!list.length || list.length > 20 || !list.every(u => UUID_RE.test(u))) throw new CreatureError(400, 'Œuf invalide.', 'bad_egg');
+  const up = conn().prepare("UPDATE creature_eggs SET seen_at = datetime('now') WHERE uuid = ? AND owner_id = ? AND scope = 'real' AND seen_at IS NULL");
+  const n = db.runTransaction(() => list.reduce((a, u) => a + up.run(u, userId).changes, 0));
+  return { seen: true, changed: n > 0 };
 }
 
 // ── Administration ──────────────────────────────────────────────────────────────
@@ -3275,7 +3410,10 @@ function adminView() {
   const starterStats = conn().prepare(`SELECT COUNT(*) players, COALESCE(SUM(blocks), 0) blocks FROM creature_starter_cursors WHERE epoch = ?`).get(settings().starter.epoch);
   starterStats.eggs = conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND channel = 'starter'").get().n;
   starterStats.publicCounter = conn().prepare('SELECT last FROM creature_public_counter WHERE id = 1').get()?.last ?? 0;
-  return { feature: pv.mode, privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
+  const progressStats = PROGRESS_IDS.map(_edition).filter(Boolean).map(e => ({ id: e.id, depth: e.minDepth, status: e.status, species: _species(e.speciesId)?.names?.fr ?? e.speciesId,
+    hours: speciesIncubation(e.speciesId).durationHours, eggs: e.channels.progress.issued,
+    hatched: conn().prepare("SELECT COUNT(*) n FROM creature_eggs WHERE scope = 'real' AND edition_id = ? AND status = 'hatched'").get(e.id).n }));
+  return { feature: pv.mode, progressStats, privateIds: pv.privateIds, pilotIds: pv.pilotIds, settings: settings(), editions: editions(), species: species(),
     types: types(), incubatorKinds: _incubatorKinds(), starterStats, bestiaryModes: BESTIARY_MODES,
     ownerTest: ownerTestView(), referralEggs, exploration, holiday: holidayStats(),
     channels: CHANNELS, rarities: RARITIES, audiences: AUDIENCES, dropMaterials: dropMaterials(), stats: stats(), recent, audit, studio, visuals,
@@ -3310,6 +3448,8 @@ module.exports = {
   creature: _creature, speciesView, retireTestEggs,
   // #191 — jauge de la carte du village et avis « prêt à éclore »
   mapIncubations, readyNotices, markReadyRead,
+  // #206 — œufs de progression
+  applyProgress206, processProgress, progressGoal, progressView, depthRecord, originOf,
   // #178 — galerie du propriétaire (lecture seule)
   publicSources: _publicSources,
 };

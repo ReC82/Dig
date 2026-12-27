@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-oeufs-progression",
+  "ticket": 206,
+  "kind": "feature",
+  "importance": "major",
+  "category": "update",
+  "icon": "🥚",
+  "image": "/assets/news/v1/oeuf-pebbo-256.webp",
+  "link": "creatures",
+  "audience": "registered",
+  "titles": {
+    "fr": "Un œuf garanti à chaque grand palier de profondeur",
+    "en": "A guaranteed egg at each big depth milestone",
+    "nl": "Een gegarandeerd ei bij elke grote dieptemijlpaal",
+    "es": "Un huevo garantizado en cada gran hito de profundidad"
+  },
+  "summaries": {
+    "fr": "Atteins 50, 100, 200, 400, 750 puis 1 000 m : chaque palier te donne un nouvel œuf, à coup sûr et une fois par compte. Si tu es déjà descendu plus bas, tes œufs t'attendent dans Collection. L'incubateur coûte aussi moins cher et ne demande plus de matériaux profonds.",
+    "en": "Reach 50, 100, 200, 400, 750 and then 1,000 m: each milestone gives you a new egg, guaranteed, once per account. If you have already been deeper, your eggs are waiting in Collection. The incubator is also cheaper and no longer needs deep materials.",
+    "nl": "Bereik 50, 100, 200, 400, 750 en dan 1.000 m: elke mijlpaal geeft je gegarandeerd een nieuw ei, één keer per account. Ben je al dieper geweest, dan wachten je eieren in Collectie. De broedmachine is ook goedkoper en vraagt geen diepe materialen meer.",
+    "es": "Llega a 50, 100, 200, 400, 750 y luego 1.000 m: cada hito te da un huevo nuevo, garantizado y una vez por cuenta. Si ya has bajado más, tus huevos te esperan en Colección. La incubadora también cuesta menos y ya no pide materiales profundos."
+  }
+}

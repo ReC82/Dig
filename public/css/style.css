@@ -1080,6 +1080,29 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 .hud-item-img { width: 28px; height: 28px; object-fit: contain; display: block; margin: 0 auto; }
 .hud-row-off .hud-row-l { opacity: 0.75; }
 
+/* ── Prochain œuf de progression (#206) : pastille à gauche du bloc, sous Duel ; aucune place prise dans le flux ─ */
+.egg-goal {
+  position: absolute; top: 50px; left: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  width: 68px; height: 48px; padding: 2px 4px 4px; box-sizing: border-box; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(255, 207, 122, 0.45); background: rgba(255, 207, 122, 0.08); color: #ffe3a3; font: inherit;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.egg-goal[hidden], .egg-goal-pop[hidden] { display: none; }
+.egg-goal:hover, .egg-goal:focus-visible { border-color: var(--gold); }
+.egg-goal:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.egg-goal-row { display: flex; max-width: 100%; align-items: center; gap: 2px; }
+.egg-goal img { width: 22px; min-width: 14px; flex-shrink: 1; height: 24px; object-fit: contain; }
+.egg-goal-l { font-size: 0.62rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.egg-goal-d { font-size: 0.66rem; letter-spacing: -0.01em; font-weight: 800; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.egg-goal-bar { width: 100%; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, 0.16); }
+.egg-goal-bar > span { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--gold); transition: width 0.3s; }
+.egg-goal-pop {
+  position: absolute; z-index: 7; top: 104px; left: 0; width: min(280px, 100%); box-sizing: border-box; padding: 12px; text-align: left;
+  border-radius: 14px; background: #171724; border: 1px solid rgba(255, 207, 122, 0.55); box-shadow: 0 10px 30px rgba(0,0,0,0.6); font-size: 0.85rem;
+}
+.egg-goal-pop p { margin: 6px 0 0; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .egg-goal-bar > span { transition: none; } }
+
 /* ── Récompense ×2 (#46, #195) : icône ronde + badge ; le toucher ouvre l'explication, jamais la pub ─ */
 #bonus-zone { flex-shrink: 0; }
 .bonus-btn {
@@ -2321,6 +2344,13 @@ details.wn-fixes > summary { cursor: pointer; min-height: 40px; display: flex; a
 @keyframes disc-egg-halo { 0%, 100% { opacity: 0.55; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { #discovery-inner { animation: none; } .disc-art.disc-egg, .disc-art.disc-egg::before { animation: none; } }
 @media (max-height: 560px) { .disc-art { min-height: 80px; font-size: 3.5rem; } .disc-art img { width: min(120px, 34vw); height: min(120px, 34vw); } }
+
+/* #206 : plusieurs œufs de progression dans une seule fenêtre */
+.disc-art.disc-egg-group { display: flex; flex: 0 0 auto; height: auto; max-height: none; flex-wrap: wrap; justify-content: center; gap: 8px; animation: none; font-size: 2rem; }
+.disc-art.disc-egg-group .disc-egg-one { display: flex; flex-direction: column; align-items: center; width: 72px; line-height: 1.2; }
+.disc-art.disc-egg-group .disc-egg-one img { width: 56px; height: 56px; object-fit: contain; animation: none; }
+.disc-egg-one small { font-size: 0.78rem; font-weight: 700; }
+.disc-egg-one small + small { font-weight: 500; color: #c9cee0; }
 
 /* ── Daily ───────────────────────────────────── */
 .daily-title {

@@ -4261,6 +4261,14 @@
         </div>
         <p id="cre-st-sim" class="muted" style="font-size:0.85rem"></p>
       </div>
+      <!-- #206 : œufs de progression garantis (paliers de profondeur validée) -->
+      <div class="cre-box" style="border:1px solid #7a6a3a;border-radius:10px;padding:10px;margin:8px 0">
+        <h4 style="margin-top:0">⛏️ Œufs de progression (#206)</h4>
+        <details class="mb-fold adm-help"><summary>ⓘ Règle</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Un œuf garanti par palier et par compte, à vie, d'après la meilleure profondeur <strong>validée par le serveur</strong> (toutes saisons). Rattrapage à la connexion ou à la sauvegarde suivante. OFF = plus aucun nouvel œuf ; les œufs reçus restent, et un palier atteint entre-temps est rattrapé au retour sur ON. Durées d'incubation : 📖 Espèces.</p></div></details>
+        <label><input type="checkbox" id="cre-pg-on"> Œufs de progression actifs</label>
+        <button type="button" class="btn btn-primary" id="cre-pg-save">Enregistrer</button>
+        <div style="overflow-x:auto"><table><thead><tr><th>Palier</th><th>Digling</th><th>Incubation</th><th>Statut</th><th>Œufs remis</th><th>Éclos</th></tr></thead><tbody id="cre-pg-rows"></tbody></table></div>
+      </div>
       <div class="cre-box" style="border:1px solid #444;border-radius:10px;padding:10px;margin:8px 0">
         <h4 style="margin-top:0">🔤 Nom collectif des créatures (provisoire)</h4>
         <details class="mb-fold adm-help"><summary>ⓘ Usage</summary><div class="adm-help-body"><p class="muted" style="font-size:0.85rem">Nom affiché aux joueurs à la place de « créature(s) » (menus, bestiaire, œufs, explorations, fenêtres de découverte). Renommable à tout moment, dans les 4 langues : aucun identifiant technique, nom d'espèce ni donnée n'est modifié. Effet au prochain chargement du jeu.</p></div></details>

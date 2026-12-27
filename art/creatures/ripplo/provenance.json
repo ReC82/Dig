@@ -1,0 +1,175 @@
+{
+ "ticket": 206,
+ "authorization": "Demande du propriétaire (#206) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:ripplo",
+   "sha": "b213e0f3903f5146",
+   "file": "creature-b213e0f3903f5146.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original amphibian creature named Ripplo, standing on four short webbed legs, premium stylized 3D low-poly game collectible item icon. Smooth rounded newt-like body in clear sky blue with fine white droplet and ripple ring patterns, small translucent aqua fins along its back and tail, a wide gentle face without any gills or horns, big dark blue eyes, playful look; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: sky blue and aqua skin, white droplet patterns, translucent turquoise fins, pale belly. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original amphibian creature named Ripplo, standing on four short webbed legs",
+     "details": "Smooth rounded newt-like body in clear sky blue with fine white droplet and ripple ring patterns, small translucent aqua fins along its back and tail, a wide gentle face without any gills or horns, big dark blue eyes, playful look; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: sky blue and aqua skin, white droplet patterns, translucent turquoise fins, pale belly.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original amphibian creature named Ripplo, standing on four short webbed legs, premium stylized 3D low-poly game collectible item icon. Smooth rounded newt-like body in clear sky blue with fine white droplet and ripple ring patterns, small translucent aqua fins along its back and tail, a wide gentle face without any gills or horns, big dark blue eyes, playful look; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: sky blue and aqua skin, white droplet patterns, translucent turquoise fins, pale belly. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 40073,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1923828125,
+      "right": 0.1201171875,
+      "bottom": 0.19140625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       126,
+       166,
+       187
+      ],
+      "highlightRatio": 0.717,
+      "contrast": {
+       "bloc pierre (#4b5563)": 2.89,
+       "bloc pierre (#374151)": 3.95,
+       "page (#111827)": 6.79
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.551,
+      "partialRatio": 0.4486
+     }
+    },
+    "masterSha256": "f70275d4c4124c6084581f6a66978e91e37f76d051301ea1bf861dce837172bd"
+   }
+  },
+  "egg": {
+   "target": "creature:ripplo/oeuf",
+   "sha": "d6a96e1b220b4e69",
+   "file": "oeuf-d6a96e1b220b4e69.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same amphibian creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a smooth glossy sky-blue shell decorated with fine white ripple rings and droplet patterns, two small translucent aqua fins at its sides; same materials as the reference creature, but only the egg is visible. Palette: sky blue, aqua, white patterns, translucent turquoise. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same amphibian creature, standing upright",
+     "details": "Oval egg with a smooth glossy sky-blue shell decorated with fine white ripple rings and droplet patterns, two small translucent aqua fins at its sides; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: sky blue, aqua, white patterns, translucent turquoise.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same amphibian creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg with a smooth glossy sky-blue shell decorated with fine white ripple rings and droplet patterns, two small translucent aqua fins at its sides; same materials as the reference creature, but only the egg is visible. Palette: sky blue, aqua, white patterns, translucent turquoise. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "ripplo.png"
+    },
+    "reference": "creature:ripplo@b213e0f3903f5146",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 39081,
+    "checks": {
+     "margins": {
+      "left": 0.1630859375,
+      "top": 0.1201171875,
+      "right": 0.1611328125,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       118,
+       172,
+       206
+      ],
+      "highlightRatio": 0.717,
+      "contrast": {
+       "bloc pierre (#4b5563)": 3.07,
+       "bloc pierre (#374151)": 4.19,
+       "page (#111827)": 7.22
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.652,
+      "partialRatio": 0.3485
+     }
+    },
+    "masterSha256": "4d1aa153d64bf19bd83e4d2b7c6fc393d4fc6da97f9bddce0e1b5e56be1ed4aa"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:ripplo",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 35077,
+   "usage": {
+    "input_tokens": 1381,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 357
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3137
+   }
+  },
+  {
+   "target": "creature:ripplo/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31233,
+   "usage": {
+    "input_tokens": 580,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 324
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2336
+   }
+  }
+ ]
+}

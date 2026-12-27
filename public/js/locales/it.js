@@ -1,5 +1,5 @@
 /* Généré par tools/i18n (#59) depuis i18n/it.json — ne pas modifier à la main. */
-/* Italian (preview) : 1665/1665 textes. Absents → français. */
+/* Italian (preview) : 1671/1671 textes. Absents → français. */
 I18n.registerLocale("it", {
  "account": {
   "btn_back_login": "← Torna all’accesso",
@@ -1902,6 +1902,12 @@ I18n.registerLocale("it", {
   "day_bonus_title": "🎁 Bonus del giorno",
   "device_inactive_text": "Il tuo account sta giocando altrove (altro dispositivo, browser o app): questa pagina è in pausa e non può più modificare nulla. I tuoi progressi sono al sicuro. Tocca il pulsante per continuare qui subito, esattamente da dove eri rimasto: l'altro dispositivo andrà in pausa.",
   "device_inactive_title": "Partita aperta su un altro dispositivo",
+  "egg_goal_first": "Il tuo primo uovo a {d} m",
+  "egg_goal_guest": "Ti serve un account gratuito per ricevere sicuramente quest’uovo. Si schiuderà in un Digling, un compagno che esplora e porta risorse al tuo villaggio.",
+  "egg_goal_next": "Prossimo uovo di progressione a {d} m",
+  "egg_goal_short_first": "1° uovo",
+  "egg_goal_short_next": "Uovo",
+  "egg_goal_text": "Scendi fin lì per ricevere sicuramente quest’uovo. Si schiuderà in un Digling, un compagno che esplora e porta risorse al tuo villaggio.",
   "guest_warning": "Accedi per salvare i tuoi progressi!",
   "hp_text": "{hp} / {maxHp} HP",
   "mission_claimed": "✓ Riscossa",
