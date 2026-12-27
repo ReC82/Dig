@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-village-terrain-naturel",
+  "ticket": 173,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🌳",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Ton village a un terrain plus naturel",
+    "en": "Your village has more natural land",
+    "nl": "Je dorp heeft een natuurlijker terrein",
+    "es": "Tu aldea tiene un terreno más natural"
+  },
+  "summaries": {
+    "fr": "Tes parcelles forment maintenant une seule clairière bordée d'un sentier. Un panneau en bois indique celles que tu peux acheter, et la forêt couvre les autres. Tes bâtiments et tes cultures n'ont pas bougé.",
+    "en": "Your plots now form a single clearing edged by a path. A wooden sign marks the ones you can buy, and forest covers the rest. Your buildings and crops have not moved.",
+    "nl": "Je percelen vormen nu één open plek met een pad eromheen. Een houten bord toont welke je kunt kopen, en bos bedekt de rest. Je gebouwen en gewassen staan nog op hun plek.",
+    "es": "Tus parcelas forman ahora un solo claro rodeado por un sendero. Un cartel de madera señala las que puedes comprar y el bosque cubre las demás. Tus edificios y cultivos no se han movido."
+  }
+}

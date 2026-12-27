@@ -9,7 +9,7 @@
  *   identique pour tous les joueurs et à chaque affichage (pas de tirage aléatoire, pas de « reroll »).
  * - BUILDINGS : visuel par type de bâtiment (`kind` du catalogue serveur, ou `type` précis) et par niveau ; le
  *   niveau le plus proche inférieur ou égal est utilisé (une maison niveau 3 sans image propre garde celle du 1).
- * - NATURE : emplacement prévu pour les futurs éléments naturels (#136 / #142 : arbres, rochers…) — vide.
+ * - NATURE (#173) : arbres et buissons des parcelles indisponibles ; places fixes (woodAt), purement décoratifs.
  *
  * Ajouter un bâtiment ou un niveau = déposer ses WebP dans public/assets/village/v1/ et ajouter une ligne ici
  * (puis augmenter ASSET_VERSION, les fichiers statiques étant mis en cache un an).
@@ -17,11 +17,12 @@
 const VillageAssets = (() => {
   'use strict';
 
-  const ASSET_VERSION = '183-lithomancy-2';
+  const ASSET_VERSION = '173-terrain-1';
   const BASE = 'assets/village/v1/';
   const CHUNK = 2;                       // cases couvertes par une tuile de texture (2 × 2)
   const TERRAIN_SIZES = [512, 128];      // zoom fort / vue d'ensemble
   const BUILDING_SIZES = [768, 256];
+  const NATURE_SIZES = [256, 96];        // arbres, buissons (petits à l'écran)
 
   /** Ordre = ordre des seuils de tirage ; `weight` relatif. La première variante est le fond commun. */
   const TERRAIN = [
@@ -63,7 +64,13 @@ const VillageAssets = (() => {
   const CROP_FILES = ['crop-sown', ...CROPS.flatMap(p => [`crop-${p}-grow`, `crop-${p}-ripe`])];
   function cropFile(plant, stage) { return stage === 'sown' ? 'crop-sown' : CROPS.includes(plant) ? `crop-${plant}-${stage}` : null; }
 
-  const NATURE = {};
+  /** Éléments naturels (#173) : `w` = largeur affichée en cases, `weight` = fréquence dans un bois. */
+  const NATURE = {
+    tree: { file: 'nature-tree', w: 1.55, weight: 5 },
+    pine: { file: 'nature-pine', w: 1.55, weight: 4 },
+    bush: { file: 'nature-bush', w: 1.05, weight: 2 },
+  };
+  const _WOOD = Object.entries(NATURE).flatMap(([k, n]) => Array(n.weight).fill(k));
 
   /** Hachage entier stable de deux coordonnées (indépendant du navigateur). */
   function hash2(x, y) {
@@ -78,6 +85,22 @@ const VillageAssets = (() => {
     let r = hash2(cx, cy) % _TOTAL;
     for (const t of TERRAIN) { if (r < t.weight) return t.id; r -= t.weight; }
     return TERRAIN[0].id;
+  }
+
+  /**
+   * Bois d'une parcelle indisponible (#173) : arbres `{ kind, x, y, w }` en cases, relatifs à la parcelle, (x, y) = pied de l'arbre,
+   * triés du fond vers l'avant. Ne dépend que des coordonnées : même bois pour tous et à chaque affichage.
+   * Les arbres restent dans leur parcelle : une parcelle voisine (libre, achetable) n'est jamais masquée.
+   */
+  function woodAt(px, py, size) {
+    const n = Math.max(1, Math.round(size * 0.75)), step = size / n, out = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const h = hash2(px * 31 + i + 7, py * 37 + j + 11), kind = _WOOD[h % _WOOD.length];
+      const w = NATURE[kind].w * (0.88 + ((h >>> 8) % 100) / 100 * 0.24);
+      const jx = (((h >>> 14) % 100) / 100 - 0.5) * step * 0.55, jy = (((h >>> 21) % 100) / 100 - 0.5) * step * 0.45;
+      out.push({ kind, w, x: Math.max(w / 2, Math.min(size - w / 2, (i + 0.5) * step + jx)), y: Math.max(w, Math.min(size, (j + 0.92) * step + jy)) });
+    }
+    return out.sort((a, b) => a.y - b.y);
   }
 
   function terrainUrl(id, size) { return `${BASE}terrain-${id}-${size}.webp?v=${ASSET_VERSION}`; }
@@ -114,7 +137,7 @@ const VillageAssets = (() => {
   /** Taille de texture adaptée à la taille affichée (pixels physiques). */
   function pickSize(sizes, devicePx) { for (let i = sizes.length - 1; i >= 0; i--) if (sizes[i] >= devicePx) return sizes[i]; return sizes[0]; }
 
-  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, WELL_FILES, SMELT_FILES, KEY_FILES, RITUAL_FILES, AFFINITY, AFFINITY_FILES, CROPS, CROP_FILES, cropFile,
+  return { ASSET_VERSION, BASE, CHUNK, TERRAIN, TERRAIN_SIZES, BUILDING_SIZES, BUILDINGS, NATURE, NATURE_SIZES, woodAt, WELL_FILES, SMELT_FILES, KEY_FILES, RITUAL_FILES, AFFINITY, AFFINITY_FILES, CROPS, CROP_FILES, cropFile,
     hash2, terrainAt, terrainUrl, buildingAsset, buildingUrl, image, onReady, pickSize };
 })();
 

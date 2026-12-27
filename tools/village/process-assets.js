@@ -15,7 +15,7 @@
  * Contrôles : mosaïque 5×5 (répartition par coordonnées) et mesure des raccords (écart moyen au bord ÷ écart moyen
  * entre colonnes intérieures voisines ; ≈ 1 = raccord invisible).
  *
- * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --crops | --well | --smelt | --keys | --litho [--only id,id]]
+ * Usage : node tools/village/process-assets.js [--checks <dossier>] [--buildings | --nature | --crops | --well | --smelt | --keys | --litho [--only id,id]]
  */
 'use strict';
 
@@ -137,7 +137,7 @@ async function processTerrain(checksDir) {
   return report;
 }
 
-async function processBuilding(id) {
+async function processBuilding(id, sizes = Assets.BUILDING_SIZES) {
   const src = latest(id);
   const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   for (let k = 3; k < data.length; k += 4) if (data[k] <= 3) data[k] = 0;   // voile invisible laissé par le modèle (alpha ≤ 3/255)
@@ -159,7 +159,7 @@ async function processBuilding(id) {
   const square = await sharp({ create: { width: side, height: side, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite([{ input: crop, left: Math.round((side - w) / 2), top: side - h }]).png().toBuffer();
   const out = {};
-  for (const size of Assets.BUILDING_SIZES) {
+  for (const size of sizes) {
     const file = path.join(OUT, `${id}-${size}.webp`);
     await sharp(square).resize(size, size, { kernel: 'lanczos3' }).webp({ quality: 86, alphaQuality: 100, effort: 6 }).toFile(file);
     out[size] = fs.statSync(file).size;
@@ -197,6 +197,10 @@ async function main() {
   const checks = i > 0 ? process.argv[i + 1] : null;
   // --buildings : seulement les bâtiments (les textures de sol déjà livrées ne sont pas réencodées)
   // --crops : seulement les cultures (#171) ; --well : seulement le puits et son écran (#172)
+  if (process.argv.includes('--nature')) {   // #173 : arbres, buisson
+    const o = {}; for (const { file } of Object.values(Assets.NATURE)) o[file] = await processBuilding(file, Assets.NATURE_SIZES);
+    console.log(JSON.stringify(o, null, 2)); return;
+  }
   if (process.argv.includes('--well')) { console.log(JSON.stringify(await processWell(), null, 2)); return; }
   // --smelt : seulement la fonte (#181) — fourneau éteint et allumé dans le MÊME cadre, lingot recadré
   if (process.argv.includes('--smelt')) {
