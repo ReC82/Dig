@@ -23,6 +23,12 @@ const FACING = Object.freeze({
   '80a45d778758774b': 'left',   // opalisse
   '422175f783d4d5fe': 'right',  // prismalo
   '26d0fcff0b90c3eb': 'left',   // taupyre
+  '553894937e4d2c57': 'left',   // pebbo (#206)
+  'de73fc4e6070aaa7': 'left',   // tuftik
+  'd0eec89ab15977d6': 'left',   // embrik
+  'b213e0f3903f5146': 'left',   // ripplo
+  '1502e9e7119e0cdc': 'left',   // clayto
+  '3a570de806c6b9ff': 'left',   // glinto
 });
 const DEFAULT = 'left';
 

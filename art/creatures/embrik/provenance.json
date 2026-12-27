@@ -1,0 +1,175 @@
+{
+ "ticket": 206,
+ "authorization": "Demande du propriétaire (#206) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:embrik",
+   "sha": "d0eec89ab15977d6",
+   "file": "creature-d0eec89ab15977d6.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original chubby ember lizard creature named Embrik, standing on four short legs, premium stylized 3D low-poly game collectible item icon. Plump stocky gecko-like body with large rounded terracotta-red scales, soft warm orange glow between the scales like gentle embers, pale cream-yellow belly, short thick curled tail, wide smiling mouth, big amber eyes, warm and harmless look, no flames; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: terracotta red and brick orange scales, soft warm amber glow, cream yellow belly. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original chubby ember lizard creature named Embrik, standing on four short legs",
+     "details": "Plump stocky gecko-like body with large rounded terracotta-red scales, soft warm orange glow between the scales like gentle embers, pale cream-yellow belly, short thick curled tail, wide smiling mouth, big amber eyes, warm and harmless look, no flames; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: terracotta red and brick orange scales, soft warm amber glow, cream yellow belly.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original chubby ember lizard creature named Embrik, standing on four short legs, premium stylized 3D low-poly game collectible item icon. Plump stocky gecko-like body with large rounded terracotta-red scales, soft warm orange glow between the scales like gentle embers, pale cream-yellow belly, short thick curled tail, wide smiling mouth, big amber eyes, warm and harmless look, no flames; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: terracotta red and brick orange scales, soft warm amber glow, cream yellow belly. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37277,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1591796875,
+      "right": 0.1201171875,
+      "bottom": 0.1591796875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       186,
+       95,
+       53
+      ],
+      "highlightRatio": 0.335,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.71,
+       "bloc pierre (#374151)": 2.33,
+       "page (#111827)": 4.02
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.521,
+      "partialRatio": 0.4786
+     }
+    },
+    "masterSha256": "f75bad9aa73b2901b4db50a7788b4b441bc41e05768bb52b07fa2af467862c0d"
+   }
+  },
+  "egg": {
+   "target": "creature:embrik/oeuf",
+   "sha": "f3d2e5265070eca0",
+   "file": "oeuf-f3d2e5265070eca0.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same ember lizard creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg covered with large rounded terracotta-red scales, a soft warm amber glow between the scales, cream-yellow base; same materials as the reference creature, but only the egg is visible. Palette: terracotta red, brick orange, soft amber glow, cream yellow. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same ember lizard creature, standing upright",
+     "details": "Oval egg covered with large rounded terracotta-red scales, a soft warm amber glow between the scales, cream-yellow base; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: terracotta red, brick orange, soft amber glow, cream yellow.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same ember lizard creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg covered with large rounded terracotta-red scales, a soft warm amber glow between the scales, cream-yellow base; same materials as the reference creature, but only the egg is visible. Palette: terracotta red, brick orange, soft amber glow, cream yellow. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "embrik.png"
+    },
+    "reference": "creature:embrik@d0eec89ab15977d6",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 37041,
+    "checks": {
+     "margins": {
+      "left": 0.2001953125,
+      "top": 0.1201171875,
+      "right": 0.19921875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       198,
+       99,
+       48
+      ],
+      "highlightRatio": 0.388,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.88,
+       "bloc pierre (#374151)": 2.57,
+       "page (#111827)": 4.42
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.667,
+      "partialRatio": 0.3326
+     }
+    },
+    "masterSha256": "62762259aa27366931eb0abe433423de9380626f94f1b1558665014cb2a841f8"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:embrik",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 32527,
+   "usage": {
+    "input_tokens": 1387,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 363
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3143
+   }
+  },
+  {
+   "target": "creature:embrik/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 30102,
+   "usage": {
+    "input_tokens": 579,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 323
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2335
+   }
+  }
+ ]
+}

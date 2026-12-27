@@ -376,3 +376,23 @@ h4.cr-bh { margin: 8px 0 2px; font-size: 0.8rem; text-transform: uppercase; lett
 .dga-stage { display: block; position: relative; overflow: hidden; aspect-ratio: 1; max-width: 180px; margin: 0 auto 2px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
 .dga-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .dga-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.88rem; }
+
+/* ── #206 : œufs de progression (paliers) et filtre par provenance ───────────────────────────────────── */
+.cr-progress-card { padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255, 207, 122, 0.4); background: linear-gradient(180deg, rgba(255, 207, 122, 0.1), rgba(255, 255, 255, 0.03)); }
+.cr-pg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cr-pg-count { font-size: 0.8rem; font-weight: 700; color: #ffe3a3; white-space: nowrap; }
+.cr-pg-steps { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.cr-pg-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 4px 0; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+.cr-pg-step.is-got { background: rgba(134, 214, 110, 0.14); }
+.cr-pg-art { width: 40px; height: 40px; max-width: 100%; display: grid; place-items: center; font-size: 1.5rem; }
+.cr-pg-art img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cr-pg-step:not(.is-got) .cr-pg-art { filter: grayscale(0.85); opacity: 0.55; }
+.cr-pg-ok { position: absolute; top: 1px; right: 3px; font-size: 0.7rem; font-weight: 800; color: #b8e6a0; text-shadow: 0 1px 2px #000; }
+.cr-pg-depth { font-size: 0.66rem; letter-spacing: -0.01em; font-weight: 700; white-space: nowrap; }
+.cr-pg-step.is-got .cr-pg-depth { color: #b8e6a0; }
+.cr-pg-link { min-height: 44px; width: 100%; margin-top: 6px; border-radius: 10px; border: 1px solid rgba(255, 207, 122, 0.45); background: rgba(255, 207, 122, 0.12); color: #ffe3a3; font: inherit; font-weight: 700; cursor: pointer; }
+.cr-pg-link:focus-visible, .cr-origin:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
+.cr-origins { display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-origin { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.cr-origin.is-on { border-color: #ffcf7a; background: rgba(255, 207, 122, 0.2); color: #ffe3a3; }
+@media (max-width: 360px) { .cr-origins { gap: 4px; } .cr-origin { padding: 6px 9px; font-size: 0.74rem; } .cr-pg-depth { font-size: 0.6rem; } }

@@ -153,6 +153,13 @@ function _creStarter(d) {
   _creEl('cre-st-state').textContent = `Premier œuf : ${st.enabled ? 'ACTIF' : 'OFF'} (activation n° ${st.epoch}) · œufs attribués : ${ss.eggs ?? 0}`
     + ` · joueurs en cours de comptage : ${ss.players ?? 0} · numéros publics attribués : ${ss.publicCounter ?? 0}.`;
   _creStarterSim();
+  _creEl('cre-pg-on').checked = !!d.settings.progress?.enabled;   // #206
+  const pg = _creEl('cre-pg-rows'); pg.textContent = '';
+  for (const x of d.progressStats || []) {
+    const row = document.createElement('tr');
+    for (const v of [`${x.depth} m`, x.species, `${x.hours} h`, x.status, x.eggs, x.hatched]) row.appendChild(Object.assign(document.createElement('td'), { textContent: v }));
+    pg.appendChild(row);
+  }
   _creNaming(d.settings.naming);
   const tb = _creEl('cre-types'); tb.textContent = '';
   for (const t of d.types) tb.appendChild(_creTypeRow(t));
@@ -227,6 +234,9 @@ function creaturesAdminStarterSave() {
   const n = id => Number(_creEl(id).value);
   return _creSend('PUT', '/api/admin/creatures/settings', { starter: { enabled: _creEl('cre-st-on').checked, baseChancePerMillion: n('cre-st-base'), stepPerMillion: n('cre-st-step'),
     guaranteeBlocks: n('cre-st-g'), editionId: _creEl('cre-st-ed').value } }, 'Premier œuf enregistré.');
+}
+function creaturesAdminProgressSave() {   // #206
+  return _creSend('PUT', '/api/admin/creatures/settings', { progress: { enabled: _creEl('cre-pg-on').checked } }, 'Œufs de progression enregistrés.');
 }
 function creaturesAdminCompatSave() {
   const compat = {};
@@ -500,6 +510,7 @@ if (_creEl('cre-card')) {
   _creEl('cre-sp-sel').addEventListener('change', () => { _creEl('cre-sp-json').value = _creSpeciesJson(_creEl('cre-sp-sel').value); if (_cre) { _creVisuals(_cre, _creEl('cre-sp-sel').value); _creSpMeta(_cre, _creEl('cre-sp-sel').value); } });
   // #163 — premier œuf, types, compatibilité, type et bestiaire de l'espèce
   _creEl('cre-st-save').addEventListener('click', creaturesAdminStarterSave);
+  _creEl('cre-pg-save').addEventListener('click', creaturesAdminProgressSave);   // #206
   _creEl('cre-nm-save')?.addEventListener('click', creaturesAdminNamingSave);
   for (const id of ['cre-st-base', 'cre-st-step', 'cre-st-g']) _creEl(id).addEventListener('input', _creStarterSim);
   _creEl('cre-compat-save').addEventListener('click', creaturesAdminCompatSave);

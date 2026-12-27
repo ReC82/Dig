@@ -130,6 +130,17 @@
           <span class="mine-btn-i" aria-hidden="true">📜</span><span class="minelog-label mine-btn-l" data-i18n="minelog.btn">Journal</span><span class="minelog-dot" hidden></span>
         </button>
 
+        <!-- #206 : prochain œuf de progression garanti (palier de profondeur) ; toucher = explication ; retiré après le dernier palier -->
+        <button id="egg-goal" class="egg-goal" type="button" aria-haspopup="dialog" aria-controls="egg-goal-pop" aria-expanded="false" hidden>
+          <span class="egg-goal-row"><img id="egg-goal-img" alt="" hidden><span id="egg-goal-d" class="egg-goal-d"></span></span>
+          <span id="egg-goal-l" class="egg-goal-l"></span>
+          <span class="egg-goal-bar" aria-hidden="true"><span id="egg-goal-fill"></span></span>
+        </button>
+        <div id="egg-goal-pop" class="egg-goal-pop" role="dialog" aria-labelledby="egg-goal-title" hidden>
+          <strong id="egg-goal-title"></strong>
+          <p id="egg-goal-text"></p>
+        </div>
+
         <div id="block-header">
           <div id="block-name"></div>
           <div id="block-rarity"></div>

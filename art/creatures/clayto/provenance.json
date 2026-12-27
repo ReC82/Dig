@@ -1,0 +1,175 @@
+{
+ "ticket": 206,
+ "authorization": "Demande du propriétaire (#206) + politique #154 (autorisation générale images du 21/12/2026) : API images dans les crédits disponibles, une image par appel, créature puis œuf",
+ "pipeline": "server/iconStudio.js (_generateOne) sur base de travail, contrôles tools/icons/process.js, WebP 256 ; œuf avec la créature validée comme référence",
+ "assets": {
+  "creature": {
+   "target": "creature:clayto",
+   "sha": "1502e9e7119e0cdc",
+   "file": "creature-1502e9e7119e0cdc.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small original clay burrowing creature named Clayto, standing on four sturdy legs, premium stylized 3D low-poly game collectible item icon. Low barrel-shaped wombat-like body with smooth ochre clay skin and faint finger-smoothed grooves, four big rounded paws of darker fired terracotta with blunt digging claws, short round ears, broad brown nose, small kind eyes, patient and sturdy look; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: ochre and warm tan clay, dark terracotta paws, brown nose, cream chin. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small original clay burrowing creature named Clayto, standing on four sturdy legs",
+     "details": "Low barrel-shaped wombat-like body with smooth ochre clay skin and faint finger-smoothed grooves, four big rounded paws of darker fired terracotta with blunt digging claws, short round ears, broad brown nose, small kind eyes, patient and sturdy look; cute rounded proportions, an original creature, not resembling any existing franchise character.",
+     "palette": "Palette: ochre and warm tan clay, dark terracotta paws, brown nose, cream chin.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small original clay burrowing creature named Clayto, standing on four sturdy legs, premium stylized 3D low-poly game collectible item icon. Low barrel-shaped wombat-like body with smooth ochre clay skin and faint finger-smoothed grooves, four big rounded paws of darker fired terracotta with blunt digging claws, short round ears, broad brown nose, small kind eyes, patient and sturdy look; cute rounded proportions, an original creature, not resembling any existing franchise character. Palette: ochre and warm tan clay, dark terracotta paws, brown nose, cream chin. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "pierre.png"
+    },
+    "reference": "art/icons/v1/reference/pierre.png",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0823,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 36367,
+    "checks": {
+     "margins": {
+      "left": 0.1201171875,
+      "top": 0.1611328125,
+      "right": 0.1201171875,
+      "bottom": 0.16015625,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       151,
+       101,
+       61
+      ],
+      "highlightRatio": 0.272,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.53,
+       "bloc pierre (#374151)": 2.09,
+       "page (#111827)": 3.59
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.488,
+      "partialRatio": 0.5118
+     }
+    },
+    "masterSha256": "469350d5c639dc1edd773d3a153f688b31a4f8080242ea17e065fb525bbe7e87"
+   }
+  },
+  "egg": {
+   "target": "creature:clayto/oeuf",
+   "sha": "b799783c72ff9cf1",
+   "file": "oeuf-b799783c72ff9cf1.webp",
+   "meta": {
+    "kind": "creature",
+    "prompt": "A small egg of the same clay creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg like a handmade clay pot, smooth ochre surface with horizontal finger-smoothed grooves, a darker fired terracotta band around its base; same materials as the reference creature, but only the egg is visible. Palette: ochre and warm tan clay, dark terracotta base. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+    "promptVersion": "v1.1",
+    "identity": null,
+    "brief": {
+     "subject": "A small egg of the same clay creature, standing upright",
+     "details": "Oval egg like a handmade clay pot, smooth ochre surface with horizontal finger-smoothed grooves, a darker fired terracotta band around its base; same materials as the reference creature, but only the egg is visible.",
+     "palette": "Palette: ochre and warm tan clay, dark terracotta base.",
+     "custom": false
+    },
+    "model": "gpt-image-2.5-sunburst",
+    "params": {
+     "model": "gpt-image-2.5-sunburst",
+     "prompt": "A small egg of the same clay creature, standing upright, premium stylized 3D low-poly game collectible item icon. Oval egg like a handmade clay pot, smooth ochre surface with horizontal finger-smoothed grooves, a darker fired terracotta band around its base; same materials as the reference creature, but only the egg is visible. Palette: ochre and warm tan clay, dark terracotta base. Keep the real-world silhouette, shape and proportions of this object so it is recognised at first glance; the low-poly facets only describe its surface finish and must never turn it into a rock, crystal or nugget unless it is one. Softly illuminated by a warm golden-white key light from the upper left, delicate highlights along a few facet edges, darker lower faces, soft ambient occlusion between facets. Slight three-quarter view, centered, visually substantial and readable at small sizes on a dark interface. Modern polished fantasy mining game aesthetic, sophisticated but not photorealistic, neither cartoon emoji nor flat vector art. One isolated object only. No text, no letters, no border, no UI card, no pedestal, no scenery, no floor, no cast shadow outside the object. True transparent alpha background. Square 1024x1024 canvas, object occupying approximately 75 percent of canvas, consistent margins. Match exactly the rendering style, lighting direction, facet density, camera angle, margins and material finish of the provided reference icon; the subject is a different object, so keep only its visual style, never its shape.",
+     "size": "1024x1024",
+     "quality": "high",
+     "n": 1,
+     "background": "transparent",
+     "output_format": "png",
+     "reference": "clayto.png"
+    },
+    "reference": "creature:clayto@1502e9e7119e0cdc",
+    "instruction": null,
+    "basedOn": null,
+    "costUsd": 0.0744,
+    "costBasis": "usage API × tarifs configurés (estimation)",
+    "durationMs": 34242,
+    "checks": {
+     "margins": {
+      "left": 0.201171875,
+      "top": 0.1201171875,
+      "right": 0.201171875,
+      "bottom": 0.1201171875,
+      "coverage": 0.759765625
+     },
+     "legibility": {
+      "objectMeanRgb": [
+       160,
+       105,
+       60
+      ],
+      "highlightRatio": 0.392,
+      "contrast": {
+       "bloc pierre (#4b5563)": 1.65,
+       "bloc pierre (#374151)": 2.25,
+       "page (#111827)": 3.88
+      }
+     },
+     "source": {
+      "width": 1024,
+      "height": 1024,
+      "transparentRatio": 0.645,
+      "partialRatio": 0.3549
+     }
+    },
+    "masterSha256": "e2fd743059f3860c61fcc70413c0643b7fa4d693df2893cfb6a95174e079c3f2"
+   }
+  }
+ },
+ "calls": [
+  {
+   "target": "creature:clayto",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0823,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 31499,
+   "usage": {
+    "input_tokens": 1382,
+    "input_tokens_details": {
+     "image_tokens": 1024,
+     "text_tokens": 358
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 3138
+   }
+  },
+  {
+   "target": "creature:clayto/oeuf",
+   "model": "gpt-image-2.5-sunburst",
+   "cost_usd": 0.0744,
+   "cost_basis": "usage API × tarifs configurés (estimation)",
+   "duration_ms": 29457,
+   "usage": {
+    "input_tokens": 580,
+    "input_tokens_details": {
+     "image_tokens": 256,
+     "text_tokens": 324
+    },
+    "output_tokens": 1756,
+    "output_tokens_details": {
+     "image_tokens": 1756,
+     "text_tokens": 0
+    },
+    "total_tokens": 2336
+   }
+  }
+ ]
+}

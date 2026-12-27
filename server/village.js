@@ -519,6 +519,16 @@ const OWNER_DECISIONS = [
   { id: 'issue136-economy-activation-2026-12-21', configKey: 'village_economy',
     note: 'GO explicite du propriétaire du 21/12/2026 (#136, issuecomment-7914389928) : Forge Pierre/Charbon barème recommandé +1 à +5 activée pour tous, maison niv. 2 = 500 000 pièces + 60 pierre/40 granite/20 fer en 2 h, couronnes actives, extensions 50 k/100 k/200 k/400 k/1,25 M/2 M/3 M/5 M puis 5 M, fragments 0/0/1/1/2/3/4/5 puis 5, 13 parcelles au plus ; acquis préservés',
     apply: d => _activateEconomy(d) },
+  // #206 : le premier œuf garanti arrive à 50 m, mais l'obsidienne (dès 200 m), le quartz (dès 150 m) et les fragments rendaient l'incubateur
+  // inaccessible à ce moment-là. Même recette que l'incubateur événementiel ; seulement si le panel n'a jamais changé celle d'origine.
+  { id: 'issue206-incubator-recipe-2026-12-27', configKey: 'village_incubator_recipe',
+    note: 'Demande du propriétaire du 27/12/2026 (#206) : première incubation accessible à un joueur de 50 m — incubateur à 3 000 pièces, 20 pierre, 10 charbon (barème réversible au panel)',
+    apply: d => {
+      const it = catalog().find(c => c.id === 'incubateur'), from = DEFAULT_CATALOG.find(c => c.id === 'incubateur').recipe, to = DEFAULT_CATALOG.find(c => c.id === 'incubateur_evenement').recipe;
+      if (!it || JSON.stringify(_normRecipe(it.recipe)) !== JSON.stringify(_normRecipe(from))) return { incubateur: 'inchangé (réglé au panel)' };
+      conn().prepare("UPDATE village_catalog SET recipe = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ?").run(JSON.stringify(to), `décision ${d.id}`, it.id);
+      return { incubateur: { from, to } };
+    } },
 ];
 
 /**

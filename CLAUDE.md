@@ -272,6 +272,13 @@ ceux déjà en file, sauf exception explicite du propriétaire ou crédits épui
   priorité (#167), jamais au détriment des P0, de #101, #157, #165 et des urgences.
 - **Rapport** : sections « API IA » et « Recette UX » (U13/U14 tenus ou non, placeholders restants et file graphique).
 
+## Noms des Diglings, œufs et noms propres du jeu : internationaux (#206, décision du propriétaire du 27/12/2026)
+
+Tout **nouveau** nom d'espèce, d'œuf nommé ou nom propre du jeu est **inventé, court, international et identique dans toutes les langues** :
+pas de racine ni de jeu de mots français, pas d'accent, prononçable en FR/EN/NL/ES (racine anglaise simple si une racine est utile). Vérifier
+avant livraison les connotations fâcheuses et les collisions (jeux, créatures connues, espèces Dig existantes) et citer les noms retenus dans
+le rapport. Seuls les noms communs autour (« Œuf de progression », type, régime) se traduisent. Les noms déjà en ligne ne changent pas.
+
 ## Skills GameDev Craft : usage ciblé (#148, GO du propriétaire du 18/12/2026)
 
 `.claude/skills/gamedev-craft-*` (9 fiches de méthode Markdown, MIT, commit upstream épinglé, aucune permission
