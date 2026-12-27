@@ -110,3 +110,12 @@ Aucune décision utilisateur nécessaire.
 ## 9. Reste à réaliser
 
 Rien dans ce ticket. Une page restée ouverte pendant la mise en ligne garde l'ancien seuil et peut plafonner à 80 % jusqu'au rechargement proposé par le bandeau.
+
+## 10. Nettoyage (#138)
+
+**Nettoyage fin de ticket #207** : 4 élément(s) supprimé(s) (296.1 Mo) · libre 21.55 Go → 21.84 Go · conservés 1 · échecs 0
+- supprimé : dossier de session /tmp/dig-session-207-pKAecA (2.3 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-207/server/data/test-207.sqlite (2.7 Mo)
+- supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-207/server/data/test-207b.sqlite (2.7 Mo)
+- supprimé : worktree de release /home/ubuntu/dig-worktrees/release-0072ba8 (288.3 Mo)
+- conservé : /home/ubuntu/dig-worktrees/ticket-207 — commits non intégrés dans develop/main
