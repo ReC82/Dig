@@ -31,18 +31,19 @@ const DigVillage = (() => {
       r_coins: 'pièces', r_gems: 'gemmes', r_fragments: 'fragments',
       house_banner: 'Construis ta maison principale sur ton terrain pour débloquer le reste.', build_house: '🏠 Construire la maison',
       build: '🔨 Construire', catalog_title: 'Construire', soon: 'Bientôt', built_n: '{n}/{m} construits', built_u: '{n} construits',
-      need_house: 'Après la maison', max_reached: 'Maximum atteint', close: 'Fermer',
+      cat_tabs: 'Catégories', cat_village: 'Village', cat_eggs: 'Incubation', cat_craft: 'Artisanat', cat_crops: 'Cultures', cat_deco: 'Décorations', no_room: 'Pas assez de place', no_room_tip: 'Pas assez de place ? Agrandis ton village ou déplace un bâtiment (appui long sur la carte).', no_room_go: 'Agrandir le village', lack_res: 'Ressources manquantes', instant: '⏱ Immédiat', e_unavailable: 'Ce bâtiment n\'est plus disponible : rien n\'a été débité.', e_max_count: 'Tu as déjà atteint le maximum pour ce bâtiment : rien n\'a été débité.',
+      max_reached: 'Maximum atteint', close: 'Fermer',
       place_title: 'Placer : {name}', place_hint: 'Glisse le bâtiment, tape une case ou utilise les flèches.',
       move_title: 'Déplacer : {name}', move_hint: 'Choisis le nouvel emplacement puis confirme. Le déplacement est gratuit.',
       spot_ok: '✓ Emplacement libre', spot_collision: '✕ Occupé par un autre bâtiment', spot_not_owned: '✕ Hors de ton terrain',
-      spot_house: '✕ La maison reste sur ta première parcelle', spot_out: '✕ Hors de la carte', spot_bad: '✕ Emplacement impossible', spot_none: '✕ Plus aucune place libre : agrandis ton terrain',
+      spot_house: '✕ La maison reste sur ta première parcelle', spot_out: '✕ Hors de la carte', spot_bad: '✕ Emplacement impossible',
       confirm_build: 'Construire ici', confirm_move: 'Déplacer ici',
       left: 'Gauche', up: 'Haut', down: 'Bas', right: 'Droite',
       zoom_in: 'Zoom avant', zoom_out: 'Zoom arrière', recenter: 'Recentrer sur mon terrain', overview: 'Vue globale',
       parcel_title: 'Parcelle à acheter', parcel_locked: 'Parcelle verrouillée', parcel_far: 'Achète d\'abord une parcelle voisine.',
       parcel_house: 'Construis d\'abord ta maison.', parcel_max: 'Nombre maximum de parcelles atteint.', buy_parcel: 'Acheter cette parcelle',
       confirm_parcel: 'Acheter cette parcelle pour {cost} ?', parcel_owned: 'Ta parcelle n° {i}', parcel_size: '{s}×{s} cases',
-      bld_move: '↔️ Déplacer', bld_built: 'Construit le {d}', long_press_tip: 'Astuce : appui long sur un bâtiment pour le déplacer.',
+      bld_move: '↔️ Déplacer', bld_built: 'Construit le {d}',
       ok_land: 'Terrain acheté ! Construis maintenant ta maison.', ok_house: 'Maison construite ! Ton village peut grandir.', ok_build: '{name} construit !',
       ok_move: 'Bâtiment déplacé.', ok_parcel: 'Nouvelle parcelle achetée !', ok_test: '(TEST : aucune monnaie débitée)',
       e_missing: 'Il te manque des ressources.', e_stale: 'Ton village a changé sur un autre appareil : vue actualisée.',
@@ -99,18 +100,19 @@ const DigVillage = (() => {
       r_coins: 'coins', r_gems: 'gems', r_fragments: 'fragments',
       house_banner: 'Build your main house on your land to unlock everything else.', build_house: '🏠 Build the house',
       build: '🔨 Build', catalog_title: 'Build', soon: 'Coming soon', built_n: '{n}/{m} built', built_u: '{n} built',
-      need_house: 'After the house', max_reached: 'Maximum reached', close: 'Close',
+      cat_tabs: 'Categories', cat_village: 'Village', cat_eggs: 'Incubation', cat_craft: 'Crafting', cat_crops: 'Crops', cat_deco: 'Decorations', no_room: 'Not enough space', no_room_tip: 'Not enough space? Expand your village or move a building (long press on the map).', no_room_go: 'Expand the village', lack_res: 'Missing resources', instant: '⏱ Instant', e_unavailable: 'This building is no longer available: nothing was charged.', e_max_count: 'You already have the maximum for this building: nothing was charged.',
+      max_reached: 'Maximum reached', close: 'Close',
       place_title: 'Place: {name}', place_hint: 'Drag the building, tap a tile or use the arrows.',
       move_title: 'Move: {name}', move_hint: 'Pick the new spot, then confirm. Moving is free.',
       spot_ok: '✓ Free spot', spot_collision: '✕ Taken by another building', spot_not_owned: '✕ Outside your land',
-      spot_house: '✕ The house stays on your first plot', spot_out: '✕ Off the map', spot_bad: '✕ Can\'t place here', spot_none: '✕ No free space left: expand your land',
+      spot_house: '✕ The house stays on your first plot', spot_out: '✕ Off the map', spot_bad: '✕ Can\'t place here',
       confirm_build: 'Build here', confirm_move: 'Move here',
       left: 'Left', up: 'Up', down: 'Down', right: 'Right',
       zoom_in: 'Zoom in', zoom_out: 'Zoom out', recenter: 'Center on my land', overview: 'Overview',
       parcel_title: 'Plot for sale', parcel_locked: 'Locked plot', parcel_far: 'Buy a neighbouring plot first.',
       parcel_house: 'Build your house first.', parcel_max: 'Maximum number of plots reached.', buy_parcel: 'Buy this plot',
       confirm_parcel: 'Buy this plot for {cost}?', parcel_owned: 'Your plot #{i}', parcel_size: '{s}×{s} tiles',
-      bld_move: '↔️ Move', bld_built: 'Built on {d}', long_press_tip: 'Tip: long-press a building to move it.',
+      bld_move: '↔️ Move', bld_built: 'Built on {d}',
       ok_land: 'Land bought! Now build your house.', ok_house: 'House built! Your village can grow.', ok_build: '{name} built!',
       ok_move: 'Building moved.', ok_parcel: 'New plot bought!', ok_test: '(TEST: no currency spent)',
       e_missing: 'You\'re missing some resources.', e_stale: 'Your village changed on another device: view refreshed.',
@@ -167,18 +169,19 @@ const DigVillage = (() => {
       r_coins: 'munten', r_gems: 'edelstenen', r_fragments: 'fragmenten',
       house_banner: 'Bouw je hoofdhuis op je grond om de rest te ontgrendelen.', build_house: '🏠 Het huis bouwen',
       build: '🔨 Bouwen', catalog_title: 'Bouwen', soon: 'Binnenkort', built_n: '{n}/{m} gebouwd', built_u: '{n} gebouwd',
-      need_house: 'Na het huis', max_reached: 'Maximum bereikt', close: 'Sluiten',
+      cat_tabs: 'Categorieën', cat_village: 'Dorp', cat_eggs: 'Broeden', cat_craft: 'Ambacht', cat_crops: 'Gewassen', cat_deco: 'Decoratie', no_room: 'Niet genoeg plaats', no_room_tip: 'Niet genoeg plaats? Breid je dorp uit of verplaats een gebouw (lang drukken op de kaart).', no_room_go: 'Dorp uitbreiden', lack_res: 'Te weinig grondstoffen', instant: '⏱ Meteen klaar', e_unavailable: 'Dit gebouw is niet meer beschikbaar: er is niets afgeschreven.', e_max_count: 'Je hebt al het maximum van dit gebouw: er is niets afgeschreven.',
+      max_reached: 'Maximum bereikt', close: 'Sluiten',
       place_title: 'Plaatsen: {name}', place_hint: 'Sleep het gebouw, tik op een vak of gebruik de pijlen.',
       move_title: 'Verplaatsen: {name}', move_hint: 'Kies de nieuwe plek en bevestig. Verplaatsen is gratis.',
       spot_ok: '✓ Vrije plek', spot_collision: '✕ Bezet door een ander gebouw', spot_not_owned: '✕ Buiten je grond',
-      spot_house: '✕ Het huis blijft op je eerste perceel', spot_out: '✕ Buiten de kaart', spot_bad: '✕ Hier kan het niet', spot_none: '✕ Geen vrije plek meer: breid je grond uit',
+      spot_house: '✕ Het huis blijft op je eerste perceel', spot_out: '✕ Buiten de kaart', spot_bad: '✕ Hier kan het niet',
       confirm_build: 'Hier bouwen', confirm_move: 'Hierheen verplaatsen',
       left: 'Links', up: 'Omhoog', down: 'Omlaag', right: 'Rechts',
       zoom_in: 'Inzoomen', zoom_out: 'Uitzoomen', recenter: 'Centreren op mijn grond', overview: 'Overzicht',
       parcel_title: 'Perceel te koop', parcel_locked: 'Vergrendeld perceel', parcel_far: 'Koop eerst een aangrenzend perceel.',
       parcel_house: 'Bouw eerst je huis.', parcel_max: 'Maximum aantal percelen bereikt.', buy_parcel: 'Dit perceel kopen',
       confirm_parcel: 'Dit perceel kopen voor {cost}?', parcel_owned: 'Jouw perceel nr. {i}', parcel_size: '{s}×{s} vakken',
-      bld_move: '↔️ Verplaatsen', bld_built: 'Gebouwd op {d}', long_press_tip: 'Tip: houd een gebouw lang ingedrukt om het te verplaatsen.',
+      bld_move: '↔️ Verplaatsen', bld_built: 'Gebouwd op {d}',
       ok_land: 'Grond gekocht! Bouw nu je huis.', ok_house: 'Huis gebouwd! Je dorp kan groeien.', ok_build: '{name} gebouwd!',
       ok_move: 'Gebouw verplaatst.', ok_parcel: 'Nieuw perceel gekocht!', ok_test: '(TEST: niets uitgegeven)',
       e_missing: 'Je mist grondstoffen.', e_stale: 'Je dorp is op een ander toestel gewijzigd: weergave vernieuwd.',
@@ -235,18 +238,19 @@ const DigVillage = (() => {
       r_coins: 'monedas', r_gems: 'gemas', r_fragments: 'fragmentos',
       house_banner: 'Construye tu casa principal en tu terreno para desbloquear el resto.', build_house: '🏠 Construir la casa',
       build: '🔨 Construir', catalog_title: 'Construir', soon: 'Próximamente', built_n: '{n}/{m} construidos', built_u: '{n} construidos',
-      need_house: 'Después de la casa', max_reached: 'Máximo alcanzado', close: 'Cerrar',
+      cat_tabs: 'Categorías', cat_village: 'Aldea', cat_eggs: 'Incubación', cat_craft: 'Artesanía', cat_crops: 'Cultivos', cat_deco: 'Decoración', no_room: 'No hay espacio suficiente', no_room_tip: '¿No hay espacio suficiente? Amplía tu aldea o mueve un edificio (pulsación larga en el mapa).', no_room_go: 'Ampliar la aldea', lack_res: 'Faltan recursos', instant: '⏱ Inmediato', e_unavailable: 'Este edificio ya no está disponible: no se ha cobrado nada.', e_max_count: 'Ya tienes el máximo de este edificio: no se ha cobrado nada.',
+      max_reached: 'Máximo alcanzado', close: 'Cerrar',
       place_title: 'Colocar: {name}', place_hint: 'Arrastra el edificio, toca una casilla o usa las flechas.',
       move_title: 'Mover: {name}', move_hint: 'Elige el nuevo sitio y confirma. Mover es gratis.',
       spot_ok: '✓ Sitio libre', spot_collision: '✕ Ocupado por otro edificio', spot_not_owned: '✕ Fuera de tu terreno',
-      spot_house: '✕ La casa se queda en tu primera parcela', spot_out: '✕ Fuera del mapa', spot_bad: '✕ No se puede colocar aquí', spot_none: '✕ No queda sitio libre: amplía tu terreno',
+      spot_house: '✕ La casa se queda en tu primera parcela', spot_out: '✕ Fuera del mapa', spot_bad: '✕ No se puede colocar aquí',
       confirm_build: 'Construir aquí', confirm_move: 'Mover aquí',
       left: 'Izquierda', up: 'Arriba', down: 'Abajo', right: 'Derecha',
       zoom_in: 'Acercar', zoom_out: 'Alejar', recenter: 'Centrar en mi terreno', overview: 'Vista general',
       parcel_title: 'Parcela en venta', parcel_locked: 'Parcela bloqueada', parcel_far: 'Compra antes una parcela vecina.',
       parcel_house: 'Construye antes tu casa.', parcel_max: 'Número máximo de parcelas alcanzado.', buy_parcel: 'Comprar esta parcela',
       confirm_parcel: '¿Comprar esta parcela por {cost}?', parcel_owned: 'Tu parcela n.º {i}', parcel_size: '{s}×{s} casillas',
-      bld_move: '↔️ Mover', bld_built: 'Construido el {d}', long_press_tip: 'Consejo: mantén pulsado un edificio para moverlo.',
+      bld_move: '↔️ Mover', bld_built: 'Construido el {d}',
       ok_land: '¡Terreno comprado! Ahora construye tu casa.', ok_house: '¡Casa construida! Tu aldea puede crecer.', ok_build: '¡{name} construido!',
       ok_move: 'Edificio movido.', ok_parcel: '¡Nueva parcela comprada!', ok_test: '(PRUEBA: no se gasta nada)',
       e_missing: 'Te faltan recursos.', e_stale: 'Tu aldea cambió en otro dispositivo: vista actualizada.',
@@ -305,6 +309,8 @@ const DigVillage = (() => {
   }
   const loc = o => (o && (o[_lang()] || o.fr || o.en)) || '';
   const num = n => Number(n || 0).toLocaleString(_lang());
+  /** Solde abrégé (« 9 M ») là où le titre a besoin de la place ; arrondi en dessous, jamais au-dessus du solde. */
+  const _short = n => (n < 100000 ? num(Math.floor(n)) : new Intl.NumberFormat(_lang(), { notation: 'compact', maximumFractionDigits: 1, roundingMode: 'floor' }).format(n));
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (text, cls, fn, aria) => { const b = el('button', cls, text); b.type = 'button'; if (aria) { b.setAttribute('aria-label', aria); b.title = aria; } b.addEventListener('click', fn); return b; };
   function _reqId() {
@@ -480,6 +486,10 @@ const DigVillage = (() => {
         bar.appendChild(btn(tr('scr_back'), 'vil-btn vil-scr-back', () => _closeScreen(), tr('scr_back')));
         bar.appendChild(el('h2', 'vil-title vil-title-scr', c ? loc(c.names) : sb.type));
       }
+    } else if (_mode === 'view' && !_confirm && _sel && _sel.kind === 'catalog') {   // #200 : page « Construire » → retour à la carte
+      bar.classList.add('is-build');
+      bar.appendChild(btn('←', 'vil-back vil-scr-back', goUp, tr('scr_back')));
+      bar.appendChild(el('h2', 'vil-title vil-title-scr', tr('catalog_title')));
     } else {
       bar.appendChild(btn('←', 'vil-back', () => { if (hooks.back) hooks.back(); }, tr('back')));
       bar.appendChild(el('h2', 'vil-title', tr('title')));
@@ -487,7 +497,7 @@ const DigVillage = (() => {
     const res = el('div', 'vil-res');
     const w = _have();
     for (const k of ['coins', 'gems', 'fragments']) {
-      const c = el('span', 'vil-chip', `${RES_ICON[k]} ${k === 'coins' ? num(Math.floor(w[k])) : num(w[k])}`);
+      const c = el('span', 'vil-chip', `${RES_ICON[k]} ${k === 'coins' ? (bar.classList.contains('is-build') ? _short(w[k]) : num(Math.floor(w[k]))) : num(w[k])}`);
       c.title = tr(`r_${k}`);
       res.appendChild(c);
     }
@@ -720,7 +730,7 @@ const DigVillage = (() => {
   function _renderSheet() {
     if (!_sheet) return;
     _sheet.textContent = '';
-    _sheet.classList.remove('is-dock');
+    _sheet.classList.remove('is-dock', 'is-catalog');
     const m = _msgEl();
     if (_mode === 'place' || _mode === 'move') { _sheetPlace(m); return; }
     if (m) _sheet.appendChild(m);
@@ -781,45 +791,83 @@ const DigVillage = (() => {
     const n = key && _data.modes && typeof DigModeBadge !== 'undefined' ? DigModeBadge.node(_data.modes[key], _lang()) : null;
     if (n) host.appendChild(n);
   }
+  // ── Catalogue de construction (#200) : une page par-dessus la carte (caméra conservée), un onglet par catégorie non vide ──
+  const CAT_TABS = ['village', 'eggs', 'craft', 'crops', 'deco'];
+  /** Catégorie par type de bâtiment ; `farm` = champ purement décoratif (les vraies cultures se plantent sur une parcelle). Reste → Village. */
+  const CAT_OF = { incubator: 'eggs', forge: 'craft', alchemy: 'craft', crafting: 'craft', sanctuary: 'craft', well: 'crops', farm: 'deco', decoration: 'deco' };
+  const _catTab = c => CAT_OF[c.kind] || 'village';
+  /** Ce qui empêche de construire `c` : soon | max, sinon la place ET les ressources, chacune dite séparément. La place est calculée par le serveur. */
+  function _blockers(c) {
+    if (c.maxCount > 0 && c.built >= c.maxCount) return ['max'];
+    if (c.status !== 'active' || c.kind === 'house') return ['soon'];
+    return [...(c.room === false ? ['room'] : []), ...(_check(c.recipe, c.test).ok ? [] : ['res'])];
+  }
+  function _catArt(c) {
+    const art = A ? A.buildingAsset({ type: c.id, kind: c.kind, level: 1 }) : null, ico = el('span', 'vil-cat-ico', c.icon || '🏗️');
+    if (A) ico.style.backgroundImage = `url("${A.terrainUrl('grass', 128)}")`;
+    if (!art) return ico;
+    const im = el('img', 'vil-cat-img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = A.buildingUrl(art.file, 256);
+    im.addEventListener('error', () => { im.remove(); ico.classList.remove('has-img'); }, { once: true });
+    ico.classList.add('has-img'); ico.appendChild(im);
+    return ico;
+  }
+  function _catCard(c) {
+    const why = _blockers(c), closed = why[0] === 'max' || why[0] === 'soon', li = el('li', `vil-cat-item${closed ? ' is-closed' : ''}`);
+    li.dataset.type = c.id;
+    const head = el('div', 'vil-cat-head'), info = el('div', 'vil-cat-info'), name = el('strong', null, `${loc(c.names)} `);
+    name.appendChild(el('span', 'vil-cat-size', `· ${c.w}×${c.h}`));
+    info.appendChild(name);
+    if (loc(c.descriptions)) info.appendChild(el('span', 'vil-desc', loc(c.descriptions)));
+    if (c.status === 'active' || c.built) info.appendChild(el('span', 'vil-cat-n', c.maxCount > 0 ? tr('built_n', { n: c.built, m: c.maxCount }) : tr('built_u', { n: c.built })));
+    head.append(_catArt(c), info); li.appendChild(head);
+    if (closed) { li.appendChild(el('p', 'vil-cat-state', why[0] === 'max' ? `✓ ${tr('max_reached')}` : tr('soon'))); return li; }
+    const { box } = _upCost(c.recipe, c.test); box.classList.add('vil-cat-cost'); li.appendChild(box);
+    const foot = el('div', 'vil-cat-foot'), st = el('p', 'vil-cat-why');
+    st.id = `vil-why-${c.id}`;
+    for (const w of why) st.appendChild(el('span', `is-${w}`, w === 'room' ? `📐 ${tr('no_room')}` : `✕ ${tr('lack_res')}`));
+    if (!why.length) st.appendChild(el('span', 'is-time', tr('instant')));
+    const go = btn(tr('build'), 'vil-btn vil-btn-primary vil-cat-go', () => _startPlace(c));
+    go.disabled = why.length > 0; go.setAttribute('aria-describedby', st.id);
+    foot.append(st, go); li.appendChild(foot);
+    return li;
+  }
+  /** Plus de place : montre la parcelle suivante sur la carte (coût, travaux en cours ou niveau de maison) — rien n'est acheté. */
+  const _growAt = () => _data.parcelWork || (_data.buyable || [])[0] || (_data.lockedParcels || [])[0] || null;
+  function _goGrow() { const p = _growAt(); _sel = p ? { kind: 'parcel', px: p.px, py: p.py } : null; _msg = null; render(); _fitOwned(); }
+  let _catScroll = { tab: null, top: 0 };
   function _sheetCatalog() {
     if (typeof DigDiscover !== 'undefined') DigDiscover.visit('vil:build');   // #164 : catalogue consulté
-    _sheet.appendChild(_sheetHead(tr('catalog_title')));
-    const list = el('ul', 'vil-cat');
-    for (const c of _data.catalog || []) {
-      if (c.kind === 'house') continue;
-      const li = el('li', 'vil-cat-item');
-      const ico = el('span', 'vil-cat-ico', c.icon || '🏗️'); ico.style.background = c.color || '#777';
-      // #168 : visuel IA du bâtiment dans le catalogue quand il existe (repli : pictogramme coloré)
-      const art = typeof VillageAssets !== 'undefined' ? VillageAssets.buildingAsset({ type: c.id, kind: c.kind, level: 1 }) : null;
-      if (art) {
-        const im = document.createElement('img'); im.className = 'vil-cat-img'; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
-        im.src = VillageAssets.buildingUrl(art.file, 256);
-        im.addEventListener('error', () => { im.remove(); ico.classList.remove('has-img'); }, { once: true });
-        ico.classList.add('has-img'); ico.appendChild(im);
-      }
-      if (_sel && _sel.focus && _sel.focus === c.id) { li.classList.add('is-focus'); setTimeout(() => { try { li.scrollIntoView({ block: 'nearest' }); } catch (_) {} }, 0); }
-      li.appendChild(ico);
-      const info = el('div', 'vil-cat-info');
-      info.appendChild(el('strong', null, `${loc(c.names)} · ${c.w}×${c.h}`));
-      if (c.status === 'soon') info.appendChild(el('span', 'vil-muted', tr('soon')));
-      else {
-        info.appendChild(el('span', 'vil-cost', c.test ? `🧪 ${tr('test_cur', { cost: _costText(c.recipe) })}` : _costText(c.recipe)));
-        info.appendChild(el('span', 'vil-muted', c.maxCount > 0 ? tr('built_n', { n: c.built, m: c.maxCount }) : tr('built_u', { n: c.built })));
-      }
-      if (loc(c.descriptions)) info.appendChild(el('span', 'vil-desc', loc(c.descriptions)));
-      li.appendChild(info);
-      if (c.status === 'active') {
-        const full = c.maxCount > 0 && c.built >= c.maxCount;
-        const chk = _check(c.recipe, c.test);
-        const b = btn(full ? tr('max_reached') : tr('build'), 'vil-btn vil-btn-small', () => _startPlace(c));
-        b.disabled = full || _data.stage !== 'developing';
-        li.appendChild(b);
-        if (!full && !chk.ok) li.classList.add('is-missing');
-      }
-      list.appendChild(li);
+    _sheet.classList.add('is-catalog');
+    const all = _data.catalog || [], tabs = CAT_TABS.filter(k => all.some(c => _catTab(c) === k)), aim = _sel.focus && all.find(c => c.id === _sel.focus);
+    if (!tabs.includes(_sel.tab)) _sel.tab = aim ? _catTab(aim) : tabs.includes(_catScroll.tab) ? _catScroll.tab : tabs[0];
+    const tab = _sel.tab, show = (k, focus) => { _sel = { kind: 'catalog', tab: k }; _msg = null; render(); if (focus) { const b = _sheet.querySelector('.vil-cat-tab.is-on'); if (b) b.focus(); } };
+    const nav = el('div', 'vil-cat-tabs'); nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', tr('cat_tabs'));
+    for (const k of tabs) {
+      const b = btn(tr(`cat_${k}`), `vil-tab vil-cat-tab${k === tab ? ' is-on' : ''}`, () => show(k, true));
+      b.dataset.tab = k; b.id = `vil-cat-tab-${k}`; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === tab)); b.setAttribute('aria-controls', 'vil-cat-page'); b.tabIndex = k === tab ? 0 : -1;
+      nav.appendChild(b);
     }
-    _sheet.appendChild(list);
-    if (_data.buildings.length > 1) _sheet.appendChild(el('p', 'vil-muted vil-tip', tr('long_press_tip')));
+    nav.addEventListener('keydown', e => {
+      const i = tabs.indexOf(tab), to = { ArrowRight: i + 1, ArrowLeft: i - 1 + tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to != null) { e.preventDefault(); show(tabs[to % tabs.length], true); }
+    });
+    const page = el('div', 'vil-cat-page'), list = el('ul', 'vil-cat'), items = all.filter(c => _catTab(c) === tab);
+    page.id = 'vil-cat-page'; page.setAttribute('role', 'tabpanel'); page.setAttribute('aria-labelledby', `vil-cat-tab-${tab}`);
+    const m = _sheet.querySelector('.vil-msg'); if (m) page.appendChild(m);
+    if (items.some(c => _blockers(c).includes('room'))) {
+      const tip = el('div', 'vil-cat-tip'); tip.appendChild(el('p', null, `📐 ${tr('no_room_tip')}`));
+      if (_growAt()) tip.appendChild(btn(tr('no_room_go'), 'vil-btn vil-btn-small vil-cat-grow', _goGrow));
+      page.appendChild(tip);
+    }
+    if (tab === 'crops' && _data.crops) page.appendChild(btn(`🌱 ${tr('cr_title')}`, 'vil-btn vil-btn-wide vil-cat-crops', () => { _sel = { kind: 'crops' }; _msg = null; render(); }));
+    let focused = null;
+    for (const c of items) { const li = _catCard(c); if (_sel.focus === c.id) { li.classList.add('is-focus'); focused = li; } list.appendChild(li); }
+    page.appendChild(list); _sheet.append(nav, page);
+    page.scrollTop = _catScroll.tab === tab ? _catScroll.top : 0;   // le nouveau rendu (stock, chantier fini) ne fait pas remonter la liste
+    page.addEventListener('scroll', () => { _catScroll = { tab, top: page.scrollTop }; }, { passive: true });
+    _catScroll = { tab, top: page.scrollTop };
+    const on = nav.querySelector('.is-on'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+    if (focused) setTimeout(() => { try { focused.scrollIntoView({ block: 'nearest' }); } catch (_) {} }, 0);
   }
 
   function _sheetBuilding() {
@@ -988,17 +1036,17 @@ const DigVillage = (() => {
 
   function _sheetPlace(m) {
     const moving = _mode === 'move';
-    _sheet.appendChild(_sheetHead(tr(moving ? 'move_title' : 'place_title', { name: _ghost.name }), _cancelPlace));
+    _sheet.appendChild(_sheetHead(tr(moving ? 'move_title' : 'place_title', { name: moving ? _ghost.name : `${_ghost.name} · ${_ghost.w}×${_ghost.h}` }), _cancelPlace));
     _sheet.appendChild(el('p', 'vil-muted', tr(moving ? 'move_hint' : 'place_hint')));
     const sp = _spot();
-    const st = el('p', `vil-spot ${sp.ok ? 'is-ok' : 'is-bad'}`, _ghost.none ? tr('spot_none') : sp.ok ? tr('spot_ok') : tr(SPOT_TXT[sp.reason] || 'spot_bad'));
+    const st = el('p', `vil-spot ${sp.ok ? 'is-ok' : 'is-bad'}`, sp.ok ? tr('spot_ok') : tr(SPOT_TXT[sp.reason] || 'spot_bad'));
     st.setAttribute('role', 'status');
     _sheet.appendChild(st);
     if (m) _sheet.appendChild(m);
     if (!moving) {
       const c = _cat(_ghost.type);
-      if (c && c.test) _sheet.appendChild(el('p', 'vil-muted', `🧪 ${tr('test_cur', { cost: _costText(c.recipe) })}`));
-      else if (c) { const { box } = _recipeBox(c.recipe); box.classList.add('vil-recipe-compact'); _sheet.appendChild(box); }
+      _sheet.querySelector('.vil-sheet-head .vil-h').appendChild(el('span', 'vil-pw-time', tr('instant')));
+      if (c) _sheet.append(_upCost(c.recipe, c.test).box);
     }
     const pad = el('div', 'vil-pad');
     pad.appendChild(btn('←', 'vil-cbtn', () => _nudge(-1, 0), tr('left')));
@@ -1006,7 +1054,7 @@ const DigVillage = (() => {
     pad.appendChild(btn('↓', 'vil-cbtn', () => _nudge(0, 1), tr('down')));
     pad.appendChild(btn('→', 'vil-cbtn', () => _nudge(1, 0), tr('right')));
     _sheet.appendChild(pad);
-    const row = el('div', 'vil-row');
+    const row = el('div', 'vil-row vil-place-go');
     const c = _cat(_ghost.type);
     const afford = moving || !c || _check(c.recipe, c.test).ok;
     const ok = btn(_busy ? tr('sending') : tr(moving ? 'confirm_move' : 'confirm_build'), 'vil-btn vil-btn-primary', () => _confirmPlace());
@@ -2126,9 +2174,9 @@ const DigVillage = (() => {
       const f = _data.parcels.find(p => p.ordinal === 0) || cfg.firstParcel;
       spot = { x: f.px * cfg.parcelSize + Math.floor((cfg.parcelSize - c.w) / 2), y: f.py * cfg.parcelSize + Math.floor((cfg.parcelSize - c.h) / 2) };
     } else spot = G ? G.firstFreeSpot(cfg, _data, { w: c.w, h: c.h, kind: c.kind }, _cropRects()) : null;
-    const center = _screenToTile(_cw / 2, _ch / 2);
+    if (!spot) { _msg = { text: tr('no_room'), kind: 'err' }; render(); return; }   // #200 : aucun emplacement → pas de placement
     _ghost = { type: c.id, name: loc(c.names), kind: c.kind, w: c.w, h: c.h, icon: c.icon, color: c.color,
-      x: spot ? spot.x : center.x - Math.floor(c.w / 2), y: spot ? spot.y : center.y - Math.floor(c.h / 2), none: !spot };
+      x: spot.x, y: spot.y };
     _mode = 'place'; _sel = null; _msg = null; _confirm = null;
     _focusGhost();
     render();
@@ -2146,14 +2194,13 @@ const DigVillage = (() => {
     const W = G ? G.worldTiles(_cfg()) : 28;
     _ghost.x = Math.max(0, Math.min(W - _ghost.w, _ghost.x + dx));
     _ghost.y = Math.max(0, Math.min(W - _ghost.h, _ghost.y + dy));
-    _ghost.none = false;
     _renderSheet(); _draw();
   }
   function _focusGhost() {
     if (!_ghost) return;
     const cx = (_ghost.x + _ghost.w / 2) * T, cy = (_ghost.y + _ghost.h / 2) * T;
     const sx = (cx - cam.x) * cam.s + _cw / 2, sy = (cy - cam.y) * cam.s + _ch / 2;
-    if (sx < 40 || sy < 40 || sx > _cw - 40 || sy > _ch * 0.55) { cam.x = cx; cam.y = cy + (_ch * 0.15) / cam.s; _clampCam(); }
+    if (sx < 40 || sy < 40 || sx > _cw - 40 || sy > _ch * 0.36) { cam.x = cx; cam.y = cy + (_ch * 0.27) / cam.s; _clampCam(); }
   }
   function _confirmPlace() {
     if (!_ghost || _busy) return;
@@ -2200,7 +2247,8 @@ const DigVillage = (() => {
     }
     _pending = null; _confirm = null;
     const code = d.code;
-    if (code === 'stale') { _mode = 'view'; _ghost = null; _msg = { text: tr('e_stale'), kind: 'err' }; }
+    if (code === 'max_count' || code === 'unavailable') { _mode = 'view'; _ghost = null; _msg = { text: tr(`e_${code}`), kind: 'err' }; }
+    else if (code === 'stale') { _mode = 'view'; _ghost = null; _msg = { text: tr('e_stale'), kind: 'err' }; }
     else if (code === 'missing') _msg = { text: tr('e_missing'), kind: 'err' };
     else if (code === 'no_save') _msg = { text: tr('e_no_save'), kind: 'err' };
     else if (code === 'max_parcels') _msg = { text: tr('parcel_max'), kind: 'err' };
@@ -2310,7 +2358,7 @@ const DigVillage = (() => {
         const t = _screenToTile(p.x, p.y);
         const W = G ? G.worldTiles(_cfg()) : 28;
         const nx = Math.max(0, Math.min(W - _ghost.w, t.x - g.offX)), ny = Math.max(0, Math.min(W - _ghost.h, t.y - g.offY));
-        if (nx !== _ghost.x || ny !== _ghost.y) { _ghost.x = nx; _ghost.y = ny; _ghost.none = false; _renderSheet(); _draw(); }
+        if (nx !== _ghost.x || ny !== _ghost.y) { _ghost.x = nx; _ghost.y = ny; _renderSheet(); _draw(); }
       }
       g.lx = p.x; g.ly = p.y;
     });
@@ -2360,7 +2408,6 @@ const DigVillage = (() => {
       const W = G ? G.worldTiles(_cfg()) : 28;
       _ghost.x = Math.max(0, Math.min(W - _ghost.w, t.x - Math.floor(_ghost.w / 2)));
       _ghost.y = Math.max(0, Math.min(W - _ghost.h, t.y - Math.floor(_ghost.h / 2)));
-      _ghost.none = false;
       _renderSheet(); _draw();
       return;
     }
@@ -2463,7 +2510,7 @@ const DigVillage = (() => {
       if (b.kind === 'sanctuary' && _lithoReady()) _mark(ctx, '💠', (b.x + b.w) * T, b.y * T, b.w * T, '#ffd54a', lw);   // #183 : pierres prêtes
       ctx.globalAlpha = 1;
     }
-    if (_ghost && !_ghost.none) {
+    if (_ghost) {
       const sp = _spot();
       const x = _ghost.x * T, y = _ghost.y * T, w = _ghost.w * T, h = _ghost.h * T;
       ctx.globalAlpha = 0.75;
@@ -2638,7 +2685,7 @@ const DigVillage = (() => {
   /** Après une sauvegarde ou un achat ailleurs : rafraîchir les compteurs affichés si le village est ouvert. */
   function refreshWallet() { if (_opened && !_busy) { const t = _root && _root.querySelector('.vil-top'); if (t) t.replaceWith(_top()); } }
 
-  return { init, onAccount, open, openCatalog, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
+  return { init, onAccount, open, openCatalog, goTo, goToBuilding, openDigling, close, isAllowed, backDepth, goUp, refreshWallet, _test: { TXT, tr, catTab: _catTab, blockers: (d, id) => { const k = _data; _data = d; try { return _blockers(_cat(id)); } finally { _data = k; } }, lock: (d, px, py) => { const k = _data; _data = d; try { return _parcelLock(px, py); } finally { _data = k; } }, cam: () => ({ ...cam }), mode: () => _mode, screen: () => _screen, openScreen: id => _openScreen(id), ghost: () => (_ghost ? { ..._ghost } : null), paintMs: () => _paintMs, incs: () => (_data ? _data.buildings.map(b => ({ id: b.id, type: b.type, ..._incOf(b) })).filter(s => s.state !== 'empty') : []), sel: () => (_sel ? { ..._sel } : null) } };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = DigVillage;

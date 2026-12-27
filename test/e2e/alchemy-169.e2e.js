@@ -94,7 +94,7 @@ async function register(page, u) {
   await page.waitForSelector('.vil-cat-item.is-focus', { timeout: 10_000 }).catch(() => null);
   await pause(900);
   const cat = await page.evaluate(() => { const li = document.querySelector('.vil-cat-item.is-focus'); if (!li) return null; const im = li.querySelector('.vil-cat-img');
-    return { name: li.querySelector('strong').textContent, cost: (li.querySelector('.vil-cost') || {}).textContent, img: !!im && im.complete && im.naturalWidth > 0, dis: (li.querySelector('button') || {}).disabled }; });
+    return { name: li.querySelector('strong').textContent, cost: (li.querySelector('.vil-cat-cost') || {}).textContent, img: !!im && im.complete && im.naturalWidth > 0, dis: (li.querySelector('.vil-cat-go') || {}).disabled }; });
   check('catalogue : atelier 2×2, visuel chargé, coût, constructible', cat && /alchimie · 2×2/.test(cat.name) && cat.img && /6\D?000/.test(cat.cost || '') && !cat.dis, JSON.stringify(cat));
   await shots(page, 'catalogue', '.vil-cat-item.is-focus');
   const r = await pay('/api/village/build', { type: 'alchimie', x: 10, y: 12 });

@@ -111,14 +111,61 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 .vil-spot.is-ok { background: rgba(60, 220, 90, 0.18); color: #a6f0b2; }
 .vil-spot.is-bad { background: rgba(255, 77, 77, 0.18); color: #ffb3b3; }
 .vil-pad { display: flex; gap: 6px; justify-content: center; margin: 6px 0; }
-.vil-cost { display: block; font-size: 0.78rem; opacity: 0.9; }
 
-.vil-cat { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
-.vil-cat-item { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); }
-.vil-cat-item.is-missing .vil-cost { color: #ffb3b3; }
-.vil-cat-ico { width: 40px; height: 40px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; }
-.vil-cat-info { min-width: 0; font-size: 0.84rem; }
-.vil-cat-info strong { display: block; }
+/* #200 — catalogue de construction : page entière par-dessus la carte, onglets fixes, cartes qui défilent */
+.vil-sheet.is-catalog {
+  top: 0; max-height: none; padding: 0; border: 0; border-radius: 0; background: #16221a; overflow: hidden; display: flex; flex-direction: column;
+}
+.vil-cat-tabs {
+  position: relative; flex: 0 0 auto; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); background: rgba(10, 18, 12, 0.7); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.vil-cat-tabs::-webkit-scrollbar { display: none; }
+.vil-cat-tab { flex: 0 0 auto; white-space: nowrap; }
+.vil-cat-tab:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.vil-cat-page {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+.vil-cat { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 12px; max-width: 980px; }
+.vil-cat-item { position: relative; min-width: 0; padding: 10px; border-radius: 14px; background: linear-gradient(180deg, #24352a, #1b2a20); border: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; }
+.vil-cat-item.is-closed { background: rgba(255, 255, 255, 0.04); }
+.vil-cat-head { display: flex; gap: 12px; align-items: center; }
+.vil-cat-ico {
+  flex: 0 0 84px; width: 84px; height: 84px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 2.6rem; overflow: hidden;
+  background: #4f7a3a center / 64px 64px; box-shadow: inset 0 -16px 24px rgba(0, 0, 0, 0.3);
+}
+.vil-cat-ico.has-img { font-size: 0; }
+.vil-cat-img { width: 94%; height: 94%; object-fit: contain; display: block; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
+.vil-cat-info { min-width: 0; flex: 1 1 auto; }
+.vil-cat-info strong { display: block; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.vil-cat-size { font-weight: 600; color: #cfd8c8; white-space: nowrap; }
+.vil-cat-info .vil-desc { opacity: 1; color: #cfd8c8; line-height: 1.35; margin: 3px 0; }
+.vil-cat-n { font-size: 0.78rem; font-weight: 700; color: #ffe08a; }
+.vil-cat-state { margin: 8px 0 0; font-size: 0.84rem; font-weight: 700; color: #cfd8c8; }
+.vil-cat-cost { margin: 10px 0 0; }
+.vil-cat-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 10px; }
+.vil-cat-why { flex: 1 1 auto; margin: 0; display: grid; gap: 2px; font-size: 0.82rem; font-weight: 700; color: #cfd8c8; }
+.vil-cat-why .is-room, .vil-cat-why .is-res { color: #ffb3b3; }
+.vil-cat-go { flex: 0 0 auto; }
+.vil-cat-go[disabled] { opacity: 1; filter: none; background: #3a4038; color: #b9c2b4; border-color: transparent; }
+.vil-cat-tip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; max-width: 980px; margin: 0 auto 12px; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: rgba(255, 213, 74, 0.1); border: 1px solid rgba(255, 213, 74, 0.35); }
+.vil-cat-tip p { flex: 1 1 200px; margin: 0; font-size: 0.84rem; line-height: 1.35; }
+.vil-cat-cost .vil-line.is-missing .vil-line-qty { color: #ff9b9b; }
+/* Pose : « Construire ici » reste visible même quand la fiche défile */
+.vil-place-go { position: sticky; bottom: calc(-10px - env(safe-area-inset-bottom, 0px)); z-index: 1; margin: 8px 0 -4px; padding: 6px 0 10px; background: #0e1610; flex-wrap: nowrap; }
+@media (max-width: 899px) { .vil-sheet:has(.vil-place-go) { max-height: 56%; } }
+@media (max-width: 359px) {   /* nom du matériau entier : la bordure et la quantité rouges disent déjà le manque */
+  .vil-cat-cost .vil-line.has-buy { grid-template-columns: 24px 1fr auto auto; gap: 6px; }
+  .vil-cat-cost .vil-line.has-buy .vil-line-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vil-cat-cost .vil-line-name { white-space: normal; overflow: visible; line-height: 1.2; }
+  .vil-cat-info strong { font-size: 0.94rem; }
+  .vil-top.is-build { gap: 6px; }
+  .is-build .vil-title { font-size: 0.96rem; }
+  .is-build .vil-chip { font-size: 0.7rem; padding: 3px 5px; }
+  .vil-cat-cost .matshop-shortcut { padding: 4px 7px; font-size: 0.74rem; }
+}
+.vil-cat-crops { display: block; max-width: 980px; margin: 0 auto 12px; }
 
 /* #193 — carte au repos : pas de bandeau, seulement des bulles aux coins du bas (la carte reste touchable entre elles) */
 .vil-sheet.is-dock {
@@ -143,6 +190,9 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 /* PC : feuille latérale compacte, la carte garde la largeur */
 @media (min-width: 900px) {
   .vil-sheet { left: auto; right: 64px; bottom: 12px; top: auto; width: 380px; max-height: calc(100% - 24px); border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12); }
+  .vil-sheet.is-catalog { left: 0; right: 0; bottom: 0; top: 0; width: auto; max-height: none; border: 0; border-radius: 0; }
+  .vil-cat { grid-template-columns: 1fr 1fr; }
+  .vil-cat-tabs { justify-content: center; }
   .vil-sheet.is-dock { left: 0; right: 0; bottom: 0; width: auto; border: 0; }
   .vil-sheet.is-dock .vil-msg { max-width: 420px; margin-left: auto; margin-right: auto; }
   .vil-acq { padding-top: 24px; }
@@ -220,8 +270,6 @@ html.vil-open, html.vil-open body { overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) { .vil-works-fill { transition: none; } }
 
 /* #168 — visuel IA dans le catalogue ; bâtiment mis en avant depuis une fiche d'œuf (incubateur événementiel) */
-.vil-cat-ico.has-img { font-size: 0; background: rgba(255, 255, 255, 0.08) !important; overflow: hidden; }
-.vil-cat-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .vil-cat-item.is-focus { outline: 2px solid #8fd3ff; outline-offset: -2px; background: rgba(143, 211, 255, 0.12); animation: vil-cat-focus 1.2s ease-out 2; }
 @keyframes vil-cat-focus { 0% { box-shadow: 0 0 0 0 rgba(143, 211, 255, 0.55); } 100% { box-shadow: 0 0 0 10px rgba(143, 211, 255, 0); } }
 @media (prefers-reduced-motion: reduce) { .vil-cat-item.is-focus { animation: none; } }

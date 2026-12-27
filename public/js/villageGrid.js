@@ -106,9 +106,12 @@ const VillageGrid = (() => {
 
   /** Première position libre (balayage ligne par ligne) pour un aperçu initial, ou null. */
   function firstFreeSpot(cfg, state, cand, crops) {
-    const W = worldTiles(cfg);
-    for (let y = 0; y <= W - cand.h; y++) {
-      for (let x = 0; x <= W - cand.w; x++) {
+    const s = cfg.parcelSize, xs = (state.parcels || []).map(p => p.px * s), ys = (state.parcels || []).map(p => p.py * s);
+    if (!xs.length) return null;
+    // Hors du rectangle englobant le terrain possédé, aucune position n'est valable
+    const x0 = Math.min(...xs), x1 = Math.max(...xs) + s - cand.w, y0 = Math.min(...ys), y1 = Math.max(...ys) + s - cand.h;
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
         if (checkBuild(cfg, state, { ...cand, x, y }, crops).ok) return { x, y };
       }
     }

@@ -86,7 +86,7 @@ const USER = 'litho183';
   await page.evaluate(() => switchView('village')); await page.waitForSelector('.vil-canvas'); await pause(400);
   await page.evaluate(() => DigVillage.goTo('sanctuaire')); await pause(500);
   await page.screenshot({ path: `${SHOTS}/litho183-catalogue-390.png` });
-  await page.locator('.vil-cat-item', { hasText: 'Sanctuaire de lithomancie' }).locator('button').click(); await pause(300);
+  await page.locator('.vil-cat-item', { hasText: 'Sanctuaire de lithomancie' }).locator('.vil-cat-go').click(); await pause(300);
   await page.screenshot({ path: `${SHOTS}/litho183-pose-390.png` });
   await page.locator('.vil-sheet .vil-btn-primary').last().click(); await pause(800);
   check('construit en recette, rien débité', db.prepare("SELECT state FROM village_buildings WHERE type = 'sanctuaire'").get()?.state === 'test' && own('real', 'pierre') === 90);
