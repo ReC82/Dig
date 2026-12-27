@@ -207,10 +207,11 @@ test('liste des offres : autres joueurs, auteurs non éligibles masqués, compat
   assert.strictEqual(o.from, nameOf(a));
   assert.ok(!('fromId' in o) && !('created_at' in o));
   assert.ok(!inv.publicOffers(a).offers.some(x => x.id === t.id), 'pas ses propres offres');
-  // Cartes qu'on peut chercher : circulantes (au moins un double) ou possédées ; Z (personne) et un mois à venir exclus
-  const wk = inv.publicOffers(b).wantable.map(w => `${w.eventId}/${w.itemId}`);
-  assert.ok(wk.includes(`${e}/${X}`) && wk.includes(`${e}/${Y}`));
-  assert.ok(!wk.includes(`${e}/poz_${e.slice(3)}`));
+  // Cartes qu'on peut chercher (#175) : toutes celles des mois commencés ; Y possédée par B, X et Z (jamais vues) masquées
+  const wl = inv.publicOffers(b).wantable.filter(w => w.eventId === e);
+  assert.strictEqual(wl.length, 3);
+  assert.deepStrictEqual(wl.filter(w => w.iHave).map(w => w.itemId), [Y]);
+  assert.ok(wl.filter(w => !w.iHave).every(w => w.masked && w.itemId.startsWith('~')));
   const fut = `pof_${++seq}`;
   ev.createEvent({ id: fut, icon: '🧪', audience: 'test', testers: ['po_tester'], names: tx('F'), taglines: tx('t'), startsAt: iso(Date.now() - HOUR), endsAt: iso(Date.now() + HOUR), items: [item(`pofi_${seq}`)] });
   ev.scheduleEvent(fut, { confirmElapsed: true });

@@ -33,6 +33,8 @@
 
 const db = require('./db');
 
+const crypto = require('crypto');
+
 const conn = () => db.getDb();
 
 const KEY_RE = /^[a-z][a-z0-9_]{2,39}$/;
@@ -458,6 +460,35 @@ function typeInfo(eventId, itemId, cache = new Map()) {
     tradable: !!(it && !it.proposal && ev.audience === 'public') };
 }
 
+/**
+ * Carte jamais possédée (#175) : seulement son numéro, sa rareté et son mois. Ni nom, ni image, ni icône, et une référence
+ * opaque à la place de l'identifiant (qui contient souvent le nom). Le nom reste révélé par la découverte ou par un double offert.
+ */
+const MASK_RE = /^~[0-9a-f]{16}$/;
+const _maskRef = (eventId, itemId) => `~${crypto.createHash('sha256').update(`souvenir:${eventId}/${itemId}`).digest('hex').slice(0, 16)}`;
+const _published = ev => (ev ? ev.items.filter(i => i.enabled && !i.proposal) : []);
+function _masked(info, cache = new Map()) {
+  if (!cache.has(info.eventId)) typeInfo(info.eventId, info.itemId, cache);
+  const no = _published(cache.get(info.eventId)).findIndex(i => i.id === info.itemId) + 1 || null;
+  const n = no ?? '?';
+  return { eventId: info.eventId, itemId: _maskRef(info.eventId, info.itemId), masked: true, no, icon: '❔', image: null,
+    names: { fr: `Carte n° ${n}`, en: `Card no. ${n}`, nl: `Kaart nr. ${n}`, es: `Carta n.º ${n}`, it: `Carta n. ${n}` },
+    rarity: info.rarity, eventIcon: info.eventIcon, eventNames: info.eventNames, month: info.month, tradable: info.tradable };
+}
+/** Référence masquée → souvenir réel (carte recherchée d'une offre publique seulement) ; une référence normale passe telle quelle. */
+function _unmask(raw) {
+  const eventId = String(raw?.eventId ?? ''), ref = String(raw?.itemId ?? '');
+  if (!MASK_RE.test(ref) || !KEY_RE.test(eventId)) return raw;
+  const ev = require('./monthlyEvents').getEvent(eventId);
+  const it = ev && ev.items.find(i => _maskRef(eventId, i.id) === ref);
+  return { eventId, itemId: it ? it.id : '' };
+}
+/** Le joueur possède-t-il (ou a-t-il trouvé) ce souvenir ? */
+function _owns(userId, eventId, itemId) {
+  return !!(conn().prepare('SELECT 1 FROM monthly_event_finds WHERE user_id = ? AND event_id = ? AND item_id = ?').get(userId, eventId, itemId)
+    || conn().prepare('SELECT 1 FROM souvenir_copies WHERE user_id = ? AND event_id = ? AND item_id = ? LIMIT 1').get(userId, eventId, itemId));
+}
+
 function _user(id) { return conn().prepare('SELECT id, username, created_at FROM users WHERE id = ?').get(id); }
 
 /**
@@ -569,9 +600,11 @@ function expireTrades(nowMs = Date.now()) {
 function _get(id) { return conn().prepare('SELECT * FROM souvenir_trades WHERE id = ?').get(id); }
 
 function _tradeView(tr, viewerId, cache = new Map()) {
+  // #175 : la carte recherchée d'une offre publique peut n'avoir jamais été vue par le lecteur : identité masquée
+  const want = typeInfo(tr.want_event, tr.want_item, cache);
   return { id: tr.id, status: tr.status, version: tr.version, mine: tr.from_user === viewerId, public: !!tr.is_public,
     from: _user(tr.from_user)?.username ?? null, to: tr.to_user ? (_user(tr.to_user)?.username ?? null) : null,
-    offer: typeInfo(tr.offer_event, tr.offer_item, cache), want: typeInfo(tr.want_event, tr.want_item, cache),
+    offer: typeInfo(tr.offer_event, tr.offer_item, cache), want: tr.is_public && viewerId != null && !_owns(viewerId, tr.want_event, tr.want_item) ? _masked(want, cache) : want,
     parentId: tr.parent_id, createdAt: tr.created_at, expiresAt: tr.expires_at, updatedAt: tr.updated_at };
 }
 
@@ -750,10 +783,11 @@ function counter(userId, tradeId, { want, version = null, requestId = null } = {
 function publishOffer(fromId, { offer, want, requestId = null } = {}, { nowMs = Date.now() } = {}) {
   const s = settings();
   _assertAccess(fromId, { s });
-  const o = _type(offer, 'Souvenir offert'), w = _type(want, 'Souvenir demandé');
+  const o = _type(offer, 'Souvenir offert'), w = _type(_unmask(want), 'Souvenir demandé');
   if (_typeKey(o) === _typeKey(w)) throw new SouvenirError(400, 'Échange d\'un souvenir contre le même souvenir : refusé.', 'same_type');
-  // Carte recherchée : mois déjà commencé (une offre publique ne divulgue jamais un souvenir à venir)
-  if (!_started(w.eventId, nowMs)) throw new SouvenirError(404, 'Souvenir demandé : souvenir introuvable.');
+  // Carte recherchée : mêmes règles que la liste proposée (jamais un souvenir à venir, en brouillon ou retiré). Aucun double
+  // disponible n'est exigé (#175) : l'offre attend qu'un joueur en obtienne un.
+  if (!_wantAllowed(fromId, w, nowMs)) throw new SouvenirError(404, 'Souvenir demandé : souvenir introuvable.');
   const rid = requestId == null ? null : String(requestId).slice(0, 64);
   expireTrades(nowMs);
   return db.runTransaction(() => {
@@ -838,26 +872,52 @@ function publicOffers(viewerId, { nowMs = Date.now(), limit = 100 } = {}) {
   }
   offers.sort((a, b) => (b.compatible - a.compatible) || (b.newForMe - a.newForMe) || (b.id - a.id));
   const lim = Math.max(1, Math.min(200, limit));
-  return { offers: offers.slice(0, lim), wantable: wantable(viewerId, { nowMs, cache, mine }), counts: { all: offers.length, compatible: offers.filter(o => o.compatible).length,
+  return { offers: offers.slice(0, lim), wantable: wantable(viewerId, { nowMs, cache, mine, authorOk }), counts: { all: offers.length, compatible: offers.filter(o => o.compatible).length,
     missing: offers.filter(o => o.newForMe).length, compatibleMissing: offers.filter(o => o.compatible && o.newForMe).length } };
 }
 
 /**
- * Cartes qu'on peut chercher dans une offre publique : types d'événements mensuels PUBLICS déjà commencés qui CIRCULENT
- * (au moins un double existe chez un joueur) ou que le demandeur possède. Rien d'un mois à venir, aucun objet que personne
- * n'a encore en double (pas de divulgation d'une carte introuvable, règle « ? » du 05/12). `iHave` : quantité possédée.
+ * Cartes qu'on peut chercher dans une offre publique (#175) : TOUTES les cartes publiées des événements mensuels publics
+ * déjà commencés, qu'un double existe ou non, plus celles que le demandeur possède ou qui circulent déjà. Rien d'un mois à
+ * venir, d'un brouillon ni d'une carte retirée jamais obtenue. Avant #175, seules les cartes ayant un double quelque part
+ * étaient listées : tant que tous les doubles appartenaient au demandeur, aucune carte manquante n'apparaissait.
+ * `iHave` : quantité possédée (0 → identité masquée) ; `available` : un AUTRE joueur éligible en a un double libre.
  */
-function wantable(viewerId, { nowMs = Date.now(), cache = new Map(), mine = inventory(viewerId).items } = {}) {
-  const keys = new Set(conn().prepare('SELECT DISTINCT event_id, item_id FROM souvenir_copies').all().map(r => `${r.event_id}/${r.item_id}`));
-  for (const k of Object.keys(mine)) keys.add(k);
+function wantable(viewerId, { nowMs = Date.now(), cache = new Map(), mine = inventory(viewerId).items, authorOk = null } = {}) {
+  const s = settings();
+  const ok = authorOk || (uid => tradeAccess(uid, s).allowed && eligibility(uid, nowMs).ok);
+  const keys = new Set(Object.keys(mine));
+  for (const { id } of conn().prepare("SELECT id FROM monthly_events WHERE status = 'scheduled' AND audience = 'public' AND starts_at <= ?").all(_iso(nowMs))) {
+    if (_started(id, nowMs, cache)) for (const it of _published(cache.get(id))) keys.add(`${id}/${it.id}`);
+  }
+  const available = new Set();
+  for (const r of conn().prepare(`SELECT c.event_id, c.item_id, c.user_id, COUNT(*) - SUM(c.trade_id IS NOT NULL) - 1
+      + EXISTS (SELECT 1 FROM monthly_event_finds f WHERE f.user_id = c.user_id AND f.event_id = c.event_id AND f.item_id = c.item_id) AS free
+      FROM souvenir_copies c GROUP BY c.event_id, c.item_id, c.user_id`).all()) {
+    const k = `${r.event_id}/${r.item_id}`;
+    keys.add(k);
+    if (r.user_id !== viewerId && r.free >= 1 && !available.has(k) && ok(r.user_id)) available.add(k);
+  }
   const out = [];
   for (const k of keys) {
     const [eventId, itemId] = k.split('/');
     const info = typeInfo(eventId, itemId, cache);
     if (!info.tradable || !_started(eventId, nowMs, cache)) continue;
-    out.push({ ...info, iHave: mine[k]?.qty ?? 0 });
+    const iHave = mine[k]?.qty ?? 0;
+    const no = _published(cache.get(eventId)).findIndex(i => i.id === itemId) + 1 || null;
+    out.push({ ...(iHave ? { ...info, no } : _masked(info, cache)), iHave, available: available.has(k) });
   }
-  return out.sort((a, b) => (Number(a.iHave > 0) - Number(b.iHave > 0)) || (b.month || '').localeCompare(a.month || '') || a.itemId.localeCompare(b.itemId));
+  // Manquantes d'abord, celles qu'un joueur peut donner tout de suite en tête, puis mois récent et ordre du catalogue
+  return out.sort((a, b) => (Number(a.iHave > 0) - Number(b.iHave > 0)) || (b.available - a.available)
+    || (b.month || '').localeCompare(a.month || '') || ((a.no ?? 999) - (b.no ?? 999)) || a.itemId.localeCompare(b.itemId));
+}
+/** La carte `w` peut-elle être recherchée par ce joueur ? (mêmes règles que `wantable`, sans calcul de disponibilité) */
+function _wantAllowed(userId, w, nowMs) {
+  const cache = new Map();
+  if (!_started(w.eventId, nowMs, cache)) return false;
+  const ev = cache.get(w.eventId);
+  if (ev.status === 'scheduled' && _published(ev).some(i => i.id === w.itemId)) return true;
+  return _owns(userId, w.eventId, w.itemId) || !!conn().prepare('SELECT 1 FROM souvenir_copies WHERE event_id = ? AND item_id = ? LIMIT 1').get(w.eventId, w.itemId);
 }
 function _started(eventId, nowMs, cache = new Map()) {
   if (!cache.has(eventId)) { let ev = null; try { ev = require('./monthlyEvents').getEvent(eventId); } catch (_) { ev = null; } cache.set(eventId, ev); }
