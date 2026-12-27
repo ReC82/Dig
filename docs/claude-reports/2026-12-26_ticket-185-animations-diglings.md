@@ -1,4 +1,80 @@
-# Ticket #185 — [P1][Diglings] Prototype d'animations de créatures
+# Ticket #185 — [P1][Diglings] Prototype animé d'Opalisse
+
+https://github.com/ReC82/Dig/issues/185 · Sessions DIGORCH du 26/12 et du 27/12/2026
+
+## État réel (27/12/2026)
+**EN LIGNE — TEST GRATUIT (tous)**, démonstration visuelle publique — SHA servi `4685ec4`. En attente de ton avis sur le rendu. **Après lancement.**
+
+Déjà livré : prototype animé sur sa branche, jamais mis en ligne → Cette session : raccordé au jeu actuel et ouvert à tous les inscrits.
+
+## Ce que voient les joueurs
+**Collection → 🦎 Diglings → « Opalisse prend vie » (TEST)**, le même écran pour toi et pour un inscrit, même sans aucun Digling :
+- Opalisse marche dans la Lisière (aller, pause, retour, 18 s en boucle), toujours tête vers sa destination ;
+- trois vignettes à comparer : image fixe, repos (respiration, clignement), marche ;
+- une case coupe les animations sur l'appareil ; si le téléphone demande moins d'animations, les images restent fixes.
+
+Aucun Digling n'est donné. L'écran n'envoie rien au serveur : pas d'effet sur inventaire, stamina, classement ou progression.
+**Aucun autre Digling n'est animé.** Seule exception, comme prévu au départ : l'Opalisse de recette de ton compte bouge aussi dans sa fiche et en expédition.
+
+## Test à faire (2 min, sur ton téléphone)
+1. Recharger → Collection → Diglings → « Opalisse prend vie ».
+2. Regarder un aller-retour complet, puis comparer les trois vignettes.
+3. Décocher « Animer les Diglings » : tout s'arrête. Recocher.
+
+## Décision demandée (après l'essai)
+**Le rendu te convient-il ?** a) oui : standard des nouvelles espèces, et rattrapage progressif des 12 autres dans un ticket séparé (≈ 3 USD) ;
+b) à retoucher (rythme, amplitude, clignement ou marche) ; c) non, images fixes. **Recommandation : a, si l'essai sur téléphone est fluide.**
+
+## `season-rotation` : examen du dépassement du 26/12
+- Ce test simule 30 000 minutes et occupe un cœur entier. Sa limite est de 120 s.
+- Il a été arrêté le 26/12 par cette limite, sans assertion fausse, pendant un `npm ci` lancé par la session (cause probable, non prouvée).
+- Il passe dans les autres suites complètes enregistrées depuis ; dernière durée connue avant cette session : 79 s.
+- Aujourd'hui, sans autre test ni installation en parallèle : **79 s, vert**. Ni le test, ni sa limite, ni le code des saisons n'ont été modifiés.
+- La marge reste limitée : l'alléger serait un ticket technique à part.
+
+## Vérifications
+- **Tests locaux** : profil CRITIQUE, 300/300 fichiers, **2292/2292** verts en 14 min 49 s, arbre `81e626dcd376`. Preuve réutilisée pour `develop` et la release (contenu identique).
+- **GitHub Actions** : branche success (https://github.com/ReC82/Dig/actions/runs/52089371031), `develop` success sur `4685ec4` (https://github.com/ReC82/Dig/actions/runs/52091037784), `main` : https://github.com/ReC82/Dig/actions/runs/52091282136 (en cours à la rédaction, même SHA que `develop`).
+- **Test #185** : 6/6, dont la base entière comparée avant / après lecture de la démonstration, pour lody et pour un inscrit sans Digling.
+- **Parcours navigateur** (Chromium, serveur de test) : 23/23. Au premier passage, 4 contrôles avaient échoué : 3 accès admin (secret de test trop court) et l'œuf de Noël offert au compte de test, corrigés dans la préparation ; le sautillement caché, corrigé dans le jeu.
+- **Drapeaux** : « Diglings animés » passe de « absent » à TEST GRATUIT ; 0 restriction, 0 à examiner.
+
+## Changements techniques
+- Fusion de `develop` (4 conflits). Le sens de marche de #186 fait foi ; l'animation ne choisit que la boucle marche ou repos.
+- `server/creatures.js` : `animDemo`, en lecture seule. `public/js/creatures.js` : démonstration repliée, chargée à l'ouverture.
+- Corrigé : l'ancien sautillement continuait, invisible, sous l'animation.
+- Changelog : `2026-12-27-diglings-animes`. Bientôt : aucune annonce, la suite dépend de ton avis. Pas de point rouge (écran TEST). Aucune migration.
+
+## Choix faits seul
+- Mode `test` par défaut, sans décision à appliquer au démarrage : un OFF du panel est conservé.
+- Démonstration repliée dans l'onglet Diglings plutôt qu'un nouvel écran ; l'ancien comparatif de la fiche est retiré (doublon).
+
+## Déploiement et retour arrière
+- SHA servi : `4685ec4` (27/12, 10:56), avant : `4612a8c`. Les deux domaines répondent 200 avec cette version.
+- Sauvegarde vérifiée : `dig-20261227-105623-pre-deploy-4685ec4.sqlite`. Copie de la base : empreintes identiques avant et après démarrage.
+- Après déploiement : base saine, données joueurs identiques à la sauvegarde, aucune erreur au journal, planches servies.
+Retour immédiat sans redéploiement : panel → Diglings → Espèces & visuels → « Animations des Diglings » → désactivées.
+
+## Recette UX
+Captures relues à 320, 390 et PC : pas de débordement, écran replié par défaut, libellés courts, case de 44 px. U13 : illustration validée réutilisée. U14 : animation courte,
+sans flash, mouvement réduit respecté. **Non testé sur un vrai téléphone** (fluidité et batterie à juger pendant l'essai).
+
+| Entrée | Démonstration 390 | 320 |
+|---|---|---|
+| ![](img/2026-12-26_ticket-185-entree-390.jpg) | ![](img/2026-12-26_ticket-185-demo-390.jpg) | ![](img/2026-12-26_ticket-185-demo-320.jpg) |
+
+## API IA
+Aucun appel IA cette session. Prototype du 26/12 : 3 images, 0,244 USD.
+
+## Reste à faire
+Ton avis. Ensuite seulement : autres espèces, et consigne de marche pour celles qui n'ont pas quatre pattes.
+
+## Nettoyage
+Dossier de session `/tmp/dig-session-185-*` (9,7 Mo), dossier de release et worktree du ticket supprimés en fin de session ; branche conservée ; serveurs de test arrêtés.
+
+---
+
+# Archive — session du 26/12/2026 (prototype, non déployé alors)
 
 https://github.com/ReC82/Dig/issues/185 · Session DIGORCH du 26/12/2026
 
