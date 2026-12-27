@@ -5443,6 +5443,9 @@ button.collection-week-season { font: inherit; font-size: 0.66rem; background: n
 .rage-gauge-btn:focus-visible { outline: none; }
 .rage-gauge-btn:focus-visible .rage-gauge { outline: 2px solid #ffb27a; outline-offset: 2px; }
 .rage-fill { background: linear-gradient(180deg, #c2410c, #9a3412); transition: width 0.25s linear; }
+/* Impulsion par % gagné (#207, rage.js) : liseré au front de remplissage et halo au bord, opacité seule */
+.rage-spark { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; opacity: 0; pointer-events: none; background: linear-gradient(90deg, rgba(255,122,26,0), rgba(255,122,26,0.55) 75%, #ffc48a); }
+.rage-glow { position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; box-shadow: inset 0 0 0 1px #ff8a3d, inset 0 0 6px 1px rgba(255,122,26,0.8); }
 .rage-gauge.is-full { box-shadow: 0 0 8px rgba(255,122,26,0.55); }
 .rage-gauge.is-active { border-color: rgba(255,90,30,0.75); box-shadow: 0 0 10px rgba(255,90,30,0.6); }
 .rage-label { font-size: 0.78rem; }

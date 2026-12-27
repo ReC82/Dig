@@ -1,0 +1,23 @@
+{
+  "key": "2026-12-27-rage-plus-rapide",
+  "ticket": 207,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🔥",
+  "link": "dig",
+  "audience": "registered",
+  "image": "/assets/rage/rage_emblem-256.webp",
+  "titles": {
+    "fr": "Ta Rage se remplit plus vite",
+    "en": "Your Rage fills up faster",
+    "nl": "Je Woede vult sneller",
+    "es": "Tu Furia se llena más rápido"
+  },
+  "summaries": {
+    "fr": "Il faut maintenant 400 coups à pleine charge au lieu de 500 pour remplir la jauge de Rage. Elle s'illumine brièvement à chaque pour cent gagné. Ta progression est conservée.",
+    "en": "Filling the Rage gauge now takes 400 full-charge hits instead of 500. It lights up briefly with every percent you gain. Your progress is kept.",
+    "nl": "Je hebt nu 400 slagen met volle lading nodig in plaats van 500 om de Woedemeter te vullen. Hij licht kort op bij elk gewonnen procent. Je voortgang blijft behouden.",
+    "es": "Ahora hacen falta 400 golpes con carga completa en lugar de 500 para llenar la barra de Furia. Se ilumina brevemente con cada punto que ganas. Tu progreso se conserva."
+  }
+}

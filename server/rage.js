@@ -8,7 +8,7 @@
  *     ni coup gratuit de la pioche économe, ni coup bridé/suspect, ni Auto-Dig/bombe) incrémente le compteur client
  *     `stats.rageHits` ; le SERVEUR n'accepte que l'écart depuis la sauvegarde précédente, borné par la cadence
  *     maximale (max_effective_cps × durée réelle, fenêtre ≤ 120 s) et ignoré pendant une Rage active (pas de
- *     recharge pendant l'effet). Jauge plafonnée au seuil (500 frappes par défaut), persistante (compte, appareils,
+ *     recharge pendant l'effet). Jauge plafonnée au seuil (500 frappes d'origine, 400 depuis la décision #207), persistante (compte, appareils,
  *     saisons), jamais dépensée ni déchargée automatiquement.
  *   - ACTIVATION volontaire (« Activer la rage », jauge pleine) : la jauge est consommée une fois, Rage de 30 s
  *     (durée serveur). Extension VIP (45 s) seulement si un droit VIP RÉEL est actif ET le réglage la prévoit ; la
@@ -58,7 +58,7 @@ const POTION_BY_ID = new Map(POTIONS.map(p => [p.id, p]));
 
 /** Barème de recette (proposé dans le ticket, non validé définitivement) : tout est réglable dans le panel. */
 const DEFAULTS = {
-  threshold: 500,          // frappes éligibles pour remplir la jauge
+  threshold: 500,          // frappes éligibles pour remplir la jauge (valeur d'origine ; −20 % = 400 par la décision #207)
   naturalSecs: 30,         // Rage naturelle commune (classée)
   vipSecs: 45,             // Rage naturelle avec droit VIP réel (portion > naturalSecs non classée)
   vipEnabled: false,       // extension VIP branchée ? (aucun VIP commercial : OFF par défaut)
@@ -333,7 +333,7 @@ function _maxCps() {
 /**
  * Sauvegarde acceptée : frappes éligibles déclarées (`stats.rageHits`, cumul client) → jauge, écart seulement,
  * borné par la cadence maximale et le temps réel ; rien pendant une Rage active. Paliers de profondeur ensuite.
- * Renvoie { gauge, grants } ou null (fonctionnalité fermée).
+ * Renvoie { gauge, threshold, grants } ou null (fonctionnalité fermée).
  */
 function onSave(userId, data, { nowMs = Date.now() } = {}) {
   if (!access(userId)) return null;
@@ -358,7 +358,7 @@ function onSave(userId, data, { nowMs = Date.now() } = {}) {
     });
   }
   const grants = grantMilestones(userId);
-  return { gauge: _state(userId)?.gauge ?? 0, grants };
+  return { gauge: _state(userId)?.gauge ?? 0, threshold: settings().threshold, grants };   // seuil : une page ouverte suit un changement de barème (#207)
 }
 
 /** Profondeur maximale historique PROUVÉE par le serveur (profondeurs retenues, toutes saisons). */
@@ -760,8 +760,38 @@ function applyPotionTest(d = POTION_TEST) {
   }
 }
 
+/**
+ * Demande du propriétaire du 27/12/2026 (#207) : jauge remplie 20 % plus vite (500 → 400 frappes), une seule fois. Un seuil déjà réglé
+ * autrement au panel est réduit de 20 % lui aussi. Drapeaux et jauges : non touchés (la jauge est stockée en frappes, tout est gardé).
+ */
+const THRESHOLD_CUT = { id: 'issue207-rage-threshold-minus-20-2026-12-27', factor: 0.8,
+  note: 'GO du propriétaire du 27/12/2026 (#207) : remplissage de la Rage naturelle réduit d\'environ 20 % (500 → 400 frappes)' };
+
+function applyThresholdCut(d = THRESHOLD_CUT) {
+  const c = conn();
+  try { c.prepare('SELECT 1 FROM admin_config_decisions LIMIT 1').get(); } catch (_) { return null; }
+  try {
+    const done = db.runTransaction(() => {
+      if (c.prepare('SELECT 1 FROM admin_config_decisions WHERE id = ?').get(d.id)) return null;
+      const actor = `décision ${d.id}`, old = settings().threshold;
+      const out = { threshold: Math.max(LIMITS.threshold[0], Math.round(old * d.factor)) };
+      updateSettings(out, { actor });
+      c.prepare('INSERT INTO rage_audit (action, details, actor) VALUES (?, ?, ?)')
+        .run('owner_decision', JSON.stringify({ id: d.id, old: { threshold: old }, done: out, note: d.note }), actor);
+      c.prepare('INSERT INTO admin_config_decisions (id, config_key, old_value, new_value, outcome) VALUES (?,?,?,?,?)')
+        .run(d.id, 'rage_threshold', String(old), String(out.threshold), 'applied');
+      return out;
+    });
+    if (done) console.log(`[rage] Décision ${d.id} : ${JSON.stringify(done)}`);
+    return done && { id: d.id, done };
+  } catch (err) {
+    console.warn(`[rage] Décision ${d.id} non appliquée (retentée au prochain démarrage) : ${err.message}`);
+    return { id: d.id, error: err.message };
+  }
+}
+
 module.exports = {
-  KEY, POTIONS_KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, OPENING, POTION_TEST, init, applyOwnerDecisions, applyOpening, applyPotionTest, settings, updateSettings, access, potionAccess, potionTestAccess, stockOf,
+  KEY, POTIONS_KEY, POTIONS, DEFAULTS, RageError, OWNER_DECISIONS, OPENING, POTION_TEST, THRESHOLD_CUT, init, applyOwnerDecisions, applyOpening, applyPotionTest, applyThresholdCut, settings, updateSettings, access, potionAccess, potionTestAccess, stockOf,
   onSave, provenDepth, grantMilestones, playerView, markSeen, activate, holdStart, holdCancel, breakBlock, activeSession,
   depthCredit, rankCredit, adminView, adminGrant,
 };
