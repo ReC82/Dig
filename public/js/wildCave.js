@@ -49,6 +49,8 @@ const DigWildCave = (() => {
   };
   /** Place des étapes sur l'illustration (en %), dans l'ordre ; le nid ferme la marche. */
   const SPOTS = { calcaire: { stages: [[9, 84], [30, 67], [47, 79], [63, 60], [79, 67]], nest: [90, 32] } };
+  /** Points de sol du décor de combat (en % de l'image 3:2) : centre des deux dalles claires, où se posent les pattes (#198). */
+  const GROUND = { calcaire: { me: [26, 69.5], foe: [74.5, 62.3] } };
   const ICON = {
     attack: 'M14.5 3h6.500v6.500l-9.300 9.300-2-2L17 9.500 14.500 7 7.200 14.300l-2-2zM4 14l6 6-2 1.500-1.800-1.800L3.500 22 2 20.500l2.300-2.700L2.500 16z',
     guard: 'M12 2l8.500 3v6.500c0 5-3.500 8.700-8.500 10.500-5-1.800-8.500-5.500-8.500-10.500V5z',
@@ -77,10 +79,8 @@ const DigWildCave = (() => {
   }
   const portrait = (x, cls) => { const s = el('span', cls); if (x.image) { const i = el('img'); i.src = x.image; i.alt = ''; s.appendChild(i); } else s.textContent = x.icon || ''; return s; };
   const reqId = () => { try { return crypto.randomUUID().replace(/-/g, ''); } catch (_) { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`; } };
-  const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
-  const wait = ms => new Promise(r => setTimeout(r, calm() ? 0 : ms));
 
-  let root = null, body = null, opener = null, data = null, busy = false, msg = null, result = null, asking = false, pick = null, startKey = null, touched = false, onClose = null, caveId = null, clock = null, seenAt = 0;
+  let root = null, body = null, opener = null, data = null, busy = false, msg = null, result = null, asking = false, pick = null, startKey = null, touched = false, onClose = null, caveId = null, arena = null, clock = null, seenAt = 0;
   const api = (m, p, b) => _apiFetch(m, p, b);
   /** Grotte affichée : celle du combat, sinon celle choisie, sinon le niveau ouvert en cours, sinon le dernier terminé. */
   function cave() {
@@ -97,6 +97,7 @@ const DigWildCave = (() => {
     if (root) return;
     opener = document.activeElement; onClose = done || null;
     data = null; msg = null; result = null; asking = false; touched = false; caveId = null;
+    arena = null;
     root = el('div', 'wc-modal'); root.id = 'wild-cave-modal';
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'wc-title');
     root.addEventListener('keydown', _keys);
@@ -162,7 +163,7 @@ const DigWildCave = (() => {
     const b = data.battle, r = await act('turn', { battleUuid: b.uuid, turn: b.turn, action });
     if (!r) return;
     busy = true;
-    await animate(b, r.events);
+    try { await animate(b, r.events, action); } catch (_) { /* rendu interrompu : l'état du serveur est affiché juste après */ }
     busy = false;
     if (!root) return;
     take(r.caves);
@@ -187,6 +188,7 @@ const DigWildCave = (() => {
     if (!root) return;
     const kept = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
     body.textContent = ''; clearInterval(clock);
+    root.classList.toggle('is-calm', DigCombatArena.calm());
     const b = data && data.battle, head = el('header', 'wc-head');
     const h = el('h2', null, data ? loc(cave().names) : tr('tile')); h.id = 'wc-title'; head.appendChild(h);
     const x = btn('wc-close', '✕', close); x.setAttribute('aria-label', tr('close')); x.dataset.k = 'close'; head.appendChild(x);
@@ -280,18 +282,20 @@ const DigWildCave = (() => {
     const next = c.nest.claimed && data.levels.find(l => l.level === c.level + 1);
     if (next && next.state === 'coming') { const n = el('section', 'wc-card wc-next'); n.append(el('strong', null, tr('next_t', { n: next.level })), el('p', 'wc-note', tr('next_b', { w: every(next.everyMs) }))); body.appendChild(n); }
   }
-  function fighter(side, f, name) {
+  function plate(side, f, name) {
     const w = el('div', `wc-f is-${side}`), info = el('div', 'wc-hp');
     const t = el('div', 'wc-hp-top'); t.append(el('b', null, name), el('span', 'wc-hp-n', `${f.left} / ${f.hp}`)); info.append(t, meter(100 * f.left / f.hp, 'is-hp'));
     const sh = el('span', 'wc-shield', f.shieldLeft > 0 ? tr('shield', { n: f.shieldLeft }) : ''); info.appendChild(sh);
-    w.append(info, portrait(f, 'wc-sprite')); return w;
+    w.append(info); return w;
   }
   function drawBattle(b, m) {
     const c = cave(), s = c.stages.find(x => x.id === b.stageId), f = b.forecast, ar = el('div', `wc-arena${s.guardian ? ' is-boss' : ''}`);
-    ar.style.backgroundImage = `url("${c.images.arena}")`;
-    const foe = fighter('foe', { ...c.colony, ...b.foe }, `${s.guardian ? tr('guardian') : loc(c.colony.names)} · ${tr('step', { n: s.level })}`);
+    if (!arena || arena.of !== `${b.uuid}:${DigCombatArena.calm()}`) {   // même combat : même scène, sinon les images clignotent à chaque tour
+      arena = DigCombatArena.build({ image: c.images.arena, ground: GROUND[c.id], me: b.me, foe: c.colony, boss: !!s.guardian, shieldIcon: () => icon('guard') }); arena.of = `${b.uuid}:${DigCombatArena.calm()}`;
+    }
+    const foe = plate('foe', { ...c.colony, ...b.foe }, `${s.guardian ? tr('guardian') : loc(c.colony.names)} · ${tr('step', { n: s.level })}`);
     const say = el('p', `wc-intent is-${f.intent}`); say.append(icon(f.intent), el('span', null, `${tr(`i_${f.intent}`)}${f.incoming ? ` −${f.incoming}` : ''}`)); foe.appendChild(say);
-    ar.append(foe, fighter('me', b.me, loc(b.me.names))); body.append(ar, m);
+    ar.append(arena.node, foe, plate('me', b.me, loc(b.me.names))); body.append(ar, m);
     if (asking) {
       const q = el('div', 'wc-card wc-ask'); q.appendChild(el('p', null, tr('leave_q')));
       const no = btn('btn btn-primary', tr('no'), () => { asking = false; draw(); }); no.dataset.k = 'main';
@@ -318,28 +322,18 @@ const DigWildCave = (() => {
     card.appendChild(back); body.appendChild(card);
   }
 
-  /** Rejoue un tour : élan, impact, jauge. Mouvement réduit : jauges à jour aussitôt, sans déplacement. */
-  async function animate(b, events) {
-    const side = { me: body.querySelector('.wc-f.is-me'), foe: body.querySelector('.wc-f.is-foe') };
-    if (!side.me) return;
+  /** Rejoue le tour renvoyé par le serveur ; les jauges bougent à l'impact. Grotte fermée entre-temps : la suite est abandonnée. */
+  async function animate(b, events, action) {
+    const mine = root, view = arena, side = { me: body.querySelector('.wc-f.is-me'), foe: body.querySelector('.wc-f.is-foe') };
+    if (!view || !side.me) return;
     const intent = side.foe.querySelector('.wc-intent'); if (intent) intent.style.visibility = 'hidden';
-    for (const e of events) {
-      const from = side[e.who], to = side[e.who === 'me' ? 'foe' : 'me'];
-      from.dataset.act = e.act;
-      if (e.damage === undefined) { await wait(420); continue; }
-      await wait(230);
-      if (!root) return;
-      const max = e.who === 'me' ? b.foe.hp : b.me.hp;
-      to.querySelector('.is-hp > span').style.width = `${100 * e.left / max}%`;
-      to.querySelector('.wc-hp-n').textContent = `${e.left} / ${max}`;
-      if (e.absorbed) to.querySelector('.wc-shield').textContent = '';
-      const n = el('span', `wc-dmg${e.act === 'smash' || e.act === 'skill' ? ' is-big' : ''}`, `−${e.damage}`); n.setAttribute('aria-hidden', 'true'); to.appendChild(n);
-      to.classList.add('is-hit');
-      await wait(430);
-      if (!root) return;
-      n.remove(); to.classList.remove('is-hit'); if (e.act !== 'guard') delete from.dataset.act;
-      if (e.left <= 0) { to.classList.add('is-down'); await wait(420); }
-    }
+    const shield = { me: b.me.shieldLeft, foe: b.foe.shieldLeft };
+    await view.play({ events, intent: b.forecast.intent, action, alive: () => root === mine && arena === view, onHit: (who, e) => {
+      const max = b[who].hp; shield[who] -= e.absorbed;
+      side[who].querySelector('.is-hp > span').style.width = `${100 * e.left / max}%`;
+      side[who].querySelector('.wc-hp-n').textContent = `${e.left} / ${max}`;
+      side[who].querySelector('.wc-shield').textContent = shield[who] > 0 ? tr('shield', { n: shield[who] }) : '';
+    } });
   }
 
   /** Entrée de la page des Diglings ; `s` = résumé du serveur, null si les grottes sont fermées pour ce compte. */
@@ -355,6 +349,6 @@ const DigWildCave = (() => {
     t.append(el('small', null, `${loc(s.names)} · ${tr('level', { n: s.level })} · ${s.pct} %`), state);
     b.append(t, el('span', 'wc-tile-chev', '›')); return b;
   }
-  return { open, close, tile, _txt: TXT, _spots: SPOTS };
+  return { open, close, tile, _txt: TXT, _spots: SPOTS, _ground: GROUND };
 })();
 if (typeof module !== 'undefined') module.exports = DigWildCave;

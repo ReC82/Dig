@@ -114,6 +114,7 @@ test('entrée : copies de ses Diglings ou Digling prêté, jamais ceux d\'un aut
   clock += MIN; assert.deepStrictEqual([fighterOf(lody).stamina, fighterOf(lody).state], [15, 'ready'], 'une énergie d\'essai par minute'); rest(lody);
   const key = rid(), a = start(lody, 'entree', copy(opal), key), b = start(lody, 'entree', copy(opal), key);
   assert.deepStrictEqual([b.duplicate, b.battle, fighterOf(lody).stamina], [true, a.battle, 85]);
+  { const v = caves.playerView(lody), me = v.battle.me; assert.deepStrictEqual([me.facing, me.skillId, !!v.caves[0].colony.poses.shell, v.caves[0].colony.facing], ['left', 'boule_opale', true, 'left'], '#198 : rendu du combat'); }
   err(() => start(lody, 'entree'), 'battle_active');
 });
 

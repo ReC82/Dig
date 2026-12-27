@@ -22,7 +22,8 @@ const previews  = require('./previews');
 const creatures = require('./creatures');
 const explore   = require('./creatureExplore');
 const Combat    = require('./wildCaveCombat');
-const { CAVES, LEVELS, TRIAL, KARSTO, PROVISIONAL, VISUALS } = require('./wildCaveData');
+const diglingAnim = require('./diglingAnim');   // #185 : Opalisse respire et cligne pendant le combat
+const { posesOf, CAVES, LEVELS, TRIAL, KARSTO, PROVISIONAL, VISUALS } = require('./wildCaveData');
 
 const conn = () => db.getDb();
 const KEY = 'wild_caves';
@@ -328,7 +329,8 @@ function _battleView(b) {
   if (!b) return null;
   const st = _json(b.state), p = _json(b.params), f = _fighter(b.creature_uuid);
   return { uuid: b.uuid, caveId: b.cave_id, stageId: b.stage_id, turn: st.turn, creatureUuid: b.creature_uuid, cooldown: st.cooldown,
-    me: { ...p.me, left: st.hp, shieldLeft: st.shield, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, skill: f.skill?.names ?? null },
+    me: { ...p.me, left: st.hp, shieldLeft: st.shield, names: f.names, image: f.sp.image, icon: f.sp.icon, color: f.sp.color, skill: f.skill?.names ?? null,
+      facing: f.sp.facing, skillId: f.skill?.id ?? null, anim: diglingAnim.forCreature(f.sp, { mode: creatures.settings().anim.mode, test: b.scope === 'sandbox' }) },   // #198 : rendu seulement
     foe: { ...Object.fromEntries(STATS.map(k => [k, p.foe[k]])), left: st.foeHp, shieldLeft: st.foeShield },
     forecast: Combat.forecast(st, p.me, p.foe, p.rules) };
 }
@@ -349,7 +351,7 @@ function playerView(userId) {
     const won = _won(scope, userId, cave.id), p = _progress(scope, userId, cave.id), foe = creatures.speciesView(cave.speciesId, true);
     const done = cave.stages.every(x => won.has(x.id));
     return { id: cave.id, names: cave.names, level: cave.level, unlocked: _levelOpen(scope, userId, cave.level), images: cave.images, won: won.size, total: cave.stages.length, pct: Math.round(100 * won.size / cave.stages.length),
-      colony: { names: foe.names, image: foe.image, icon: foe.icon, color: foe.color, typeId: foe.typeId }, eggImage: foe.eggImage,
+      colony: { names: foe.names, image: foe.image, icon: foe.icon, color: foe.color, typeId: foe.typeId, facing: foe.facing, poses: posesOf(foe.image) }, eggImage: foe.eggImage,
       stages: cave.stages.map(x => ({ id: x.id, names: x.names, level: x.level, guardian: !!x.guardian, state: won.has(x.id) ? 'won' : _open(x, won) ? 'open' : 'locked' })),
       wait: _wait(scope, userId, cave, now, s), nest: { open: done, claimed: !!p?.egg_uuid, hatched: !!p?.hatched_ms } };
   });
