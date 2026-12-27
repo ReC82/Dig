@@ -118,4 +118,4 @@ Rien dans ce ticket. Une page restée ouverte pendant la mise en ligne garde l'a
 - supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-207/server/data/test-207.sqlite (2.7 Mo)
 - supprimé : base de test du worktree /home/ubuntu/dig-worktrees/ticket-207/server/data/test-207b.sqlite (2.7 Mo)
 - supprimé : worktree de release /home/ubuntu/dig-worktrees/release-0072ba8 (288.3 Mo)
-- conservé : /home/ubuntu/dig-worktrees/ticket-207 — commits non intégrés dans develop/main
+- supprimé (second passage, après intégration du rapport) : worktree /home/ubuntu/dig-worktrees/ticket-207
