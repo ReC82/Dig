@@ -74,7 +74,7 @@ test('sans barème par rang : ancien achat immédiat ; la décision s\'applique 
   const six = player({ ext: 5, house: 2 }), before = [village.settings().parcelCoins, village.settings().parcelFragments, village.settings().maxParcels];
   const last = view(six).nextParcel.recipe.materials;
   assert.deepStrictEqual(last, { pierre: 304, gres: 152, granite: 114 }, 'coût signalé par le propriétaire');
-  assert.strictEqual(village.applyParcelWorks().length, 1); assert.deepStrictEqual(village.applyParcelWorks(), []);
+  assert.strictEqual(village.applyOwnerDecisions([village.PARCEL_WORKS_DECISION]).length, 1);
   assert.match(village.catalog().find(x => x.id === 'artisanat').descriptions.fr, /planches/);
   const s = village.settings();
   assert.deepStrictEqual([s.parcelCoins, s.parcelFragments, s.maxParcels], before);
@@ -89,13 +89,54 @@ test('sans barème par rang : ancien achat immédiat ; la décision s\'applique 
   village.updateSettings({ parcelRanks: Parcels.RANKS_199 });
 });
 
+test('2e lot : pièces et fragments réduits une fois ; chantier déjà payé intact ; ancien prix affiché refusé sans débit ; panel respecté', () => {
+  const u = player({ mats: { pierre: 100, argile: 20, gres: 20 } }), w0 = wallet(u), n = view(u).nextParcel;
+  const paid = { px: 4, py: 3, version: n.version, requestId: rid() }, end = (village.buyParcel(u, paid), view(u).parcelWork.endsAt);
+  const open = player({ mats: { pierre: 100, argile: 20 } }), old = view(open).nextParcel.version, parcels = view(u).parcels;
+  const r = village.applyParcelWorks();
+  assert.deepStrictEqual(r.map(x => [x.id, x.error]), [['issue199-parcel-costs-2026-12-27', undefined]]);
+  assert.deepStrictEqual(village.applyParcelWorks(), [], 'une seule fois');
+  const s = village.settings();
+  assert.deepStrictEqual([s.parcelRanks, s.maxParcels], [Parcels.RANKS_199, 13]);
+  assert.deepStrictEqual(Array.from({ length: 12 }, (_, i) => village.nextParcelRecipe(s, i + 1)).map(x => [x.coins, x.fragments, x.gems]),
+    [[25_000, 0, 0], [50_000, 0, 0], [100_000, 0, 0], [200_000, 1, 0], [500_000, 1, 0], [800_000, 1, 0], [1_200_000, 2, 0], ...Array(5).fill([2_000_000, 2, 0])]);
+  // Chantier lancé à 50 000 : ni remboursé, ni refacturé, même échéance ; la même demande rejouée ne débite pas au nouveau prix
+  assert.deepStrictEqual([village.buyParcel(u, paid).duplicate, wallet(u)[0], view(u).parcelWork.endsAt, view(u).parcels], [true, w0[0] - 50_000, end, parcels]);
+  // Page restée ouverte sur l'ancien prix
+  const b = [stock(open), wallet(open)];
+  err(() => go(village.buyParcel, open, { px: 4, py: 3, version: old }), 'recipe_changed');
+  assert.deepStrictEqual([stock(open), wallet(open), view(open).parcelWork], [...b, null]);
+  clock += 15 * MIN;
+  assert.deepStrictEqual([view(u).parcels.length, wallet(u)[0], view(u).nextParcel.recipe.coins], [2, w0[0] - 50_000, 50_000]);
+  // Un barème modifié au panel n'est pas écrasé
+  village.updateSettings({ parcelCoins: [1000] });
+  village.applyOwnerDecisions([{ ...village.PARCEL_COSTS_DECISION, id: 'essai-199-couts' }]);
+  assert.deepStrictEqual(village.settings().parcelCoins, [1000]);
+  village.updateSettings({ parcelCoins: s.parcelCoins });
+});
+
+test('premiers incubateurs (#168, #206) : maison + 1re extension + incubateur = 28 000 pièces, sans fragment ni autre bâtiment ; le 2e tient sur la 2e', () => {
+  const u = player({ mats: { pierre: 20 + 20 + 25 + 20, argile: 10, charbon: 20, gres: 10 } });
+  const set = (coins, frags) => db.upsertUserSave(u, JSON.stringify({ coins, coinsCents: coins * 100, coinSub: 0, walletV: 2, gems: 0, relicFragments: frags, stats: {} }));
+  set(28_000, 0);
+  assert.strictEqual(village.applyOwnerDecisions([village.OWNER_DECISIONS.find(d => d.id.startsWith('issue206'))]).length, 0);
+  err(() => go(village.build, u, { type: 'incubateur', x: 16, y: 12 }), 'not_owned');
+  go(village.buyParcel, u, { px: 4, py: 3 }); clock += 15 * MIN;
+  assert.ok(go(village.build, u, { type: 'incubateur', x: 16, y: 12 }).result.building);
+  assert.deepStrictEqual(wallet(u), [0, 0, 0]);
+  set(53_000, 0);
+  go(village.buyParcel, u, { px: 2, py: 3 }); clock += 30 * MIN;
+  assert.ok(go(village.build, u, { type: 'incubateur_evenement', x: 8, y: 12 }).result.building);
+  assert.deepStrictEqual([wallet(u), stock(u)], [[0, 0, 0], {}]);
+});
+
 test('débutant sans Forge ni Atelier : deux premières extensions, travaux serveur, un seul débit, rien avant la fin', () => {
   const u = player({ mats: { pierre: 60, argile: 40, gres: 20, terre_meuble: 50 } }), n = view(u).nextParcel;
-  assert.deepStrictEqual([n.recipe, n.durationSec, n.crafted, n.replaced], [{ coins: 50_000, gems: 0, fragments: 0, materials: { pierre: 20, argile: 10 } }, 900, [], []]);
+  assert.deepStrictEqual([n.recipe, n.durationSec, n.crafted, n.replaced], [{ coins: 25_000, gems: 0, fragments: 0, materials: { pierre: 20, argile: 10 } }, 900, [], []]);
   const body = { px: 4, py: 3, version: n.version, requestId: rid() }, w0 = wallet(u);
   const r = village.buyParcel(u, body), dup = village.buyParcel(u, body);
   assert.deepStrictEqual([r.duplicate, dup.duplicate, dup.result], [false, true, r.result]);
-  assert.deepStrictEqual([wallet(u)[0], stock(u).pierre, stock(u).argile], [w0[0] - 50_000, 40, 30], 'un seul débit malgré le double envoi');
+  assert.deepStrictEqual([wallet(u)[0], stock(u).pierre, stock(u).argile], [w0[0] - 25_000, 40, 30], 'un seul débit malgré le double envoi');
   let v = view(u);
   assert.deepStrictEqual([v.parcels.length, v.parcelWork.px, v.parcelWork.endsAt - v.now, v.nextParcel.index, v.nextParcel.blocked.reason], [1, 4, 15 * MIN, 2, 'parcel_busy']);
   assert.ok(!v.buyable.some(p => p.px === 4 && p.py === 3) && v.buyable.length === 3);
@@ -139,7 +180,7 @@ for (const name of ['lody', 'inscrit199']) {
     const u = player({ name, ext: 5, house: 2, buildings: [['forge', 16, 12, 3], ['artisanat', 8, 12, 2]], mats: { pierre: 14 + 16, minerai_fer: 6, charbon: 2, bois: 6 } });
     digling(u);
     let n = view(u).nextParcel;
-    assert.deepStrictEqual([n.index, n.recipe, n.durationSec, n.houseLevel, n.blocked, n.replaced], [6, { coins: 2_000_000, gems: 0, fragments: 3, materials: { pierre: 30, planche_bois: 3, lingot_fer: 2 } }, 6 * 3600, 2, null, []]);
+    assert.deepStrictEqual([n.index, n.recipe, n.durationSec, n.houseLevel, n.blocked, n.replaced], [6, { coins: 800_000, gems: 0, fragments: 1, materials: { pierre: 30, planche_bois: 3, lingot_fer: 2 } }, 6 * 3600, 2, null, []]);
     assert.deepStrictEqual(n.crafted.map(x => [x.item, x.type, x.built]), [['planche_bois', 'artisanat', true], ['lingot_fer', 'forge', true]]);
     err(() => go(village.buyParcel, u, { px: 1, py: 3 }), 'missing');
     const p = view(u).chestKeys.planks[0];
@@ -154,7 +195,7 @@ for (const name of ['lody', 'inscrit199']) {
     assert.deepStrictEqual(stock(u), { lingot_fer: 2, pierre: 30, planche_bois: 3 });
     const plain = () => view(u).buildings.map(b => [b.id, b.type, b.x, b.y, b.level]), b0 = plain(), w0 = wallet(u);
     n = view(u).nextParcel; go(village.buyParcel, u, { px: 1, py: 3, version: n.version });
-    assert.deepStrictEqual([stock(u), wallet(u)], [{}, [w0[0] - 2_000_000, 5, w0[2] - 3]]);
+    assert.deepStrictEqual([stock(u), wallet(u)], [{}, [w0[0] - 800_000, 5, w0[2] - 1]]);
     clock += 6 * HOUR;
     const v = view(u);
     assert.deepStrictEqual([v.parcels.length, v.parcels[6].px, plain()], [7, 1, b0]);

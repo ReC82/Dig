@@ -259,8 +259,8 @@ const DEFAULT_LEVELS = {
  * appliqués tant que le propriétaire n'a pas fixé les valeurs (rapport de simulation d'abord). Réglages vides en
  * production = barème actuel (pièces × croissance, aucun fragment). Voir tools/balance/village-parcels-136-sim.js.
  */
-const PROPOSED_PARCEL_COINS = [50_000, 100_000, 200_000, 400_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000];   // GO 21/12 (variante a)
-const PROPOSED_PARCEL_FRAGMENTS = [0, 0, 1, 1, 2, 3, 4, 5];
+const PROPOSED_PARCEL_COINS = [25_000, 50_000, 100_000, 200_000, 500_000, 800_000, 1_200_000, 2_000_000];   // GO du 27/12 (#199, 2e lot)
+const PROPOSED_PARCEL_FRAGMENTS = [0, 0, 0, 1, 1, 1, 2, 2];
 
 // ── Schéma (ajout seul, idempotent) ─────────────────────────────────────────────
 
@@ -572,7 +572,21 @@ const PARCEL_WORKS_DECISION = { id: 'issue199-parcel-works-2026-12-27', configKe
 const KEYS_ONLY_DESC = 'Fabrique des clés qui ouvrent d\'un coup les coffres de la mine.';
 const WORKSHOP_DESC = { fr: 'Fabrique des clés de coffre et des planches pour agrandir ton village.', en: 'Craft chest keys, and planks to grow your village.',
   nl: 'Maak kistsleutels en planken om je dorp te vergroten.', es: 'Fabrica llaves de cofre y tablones para ampliar tu aldea.' };
-const applyParcelWorks = () => applyOwnerDecisions([PARCEL_WORKS_DECISION]);
+/**
+ * #199, 2e lot (GO du propriétaire du 27/12/2026) : pièces et fragments des extensions réduits, dernière valeur répétée. Seulement si le barème en
+ * place est encore celui du 21/12. Les parcelles acquises et les chantiers payés ne sont ni refacturés ni remboursés.
+ */
+const PARCEL_COSTS_DECISION = { id: 'issue199-parcel-costs-2026-12-27', configKey: 'village_parcel_costs',
+  note: 'GO du propriétaire du 27/12/2026 (#199, arbitrage coût) : extensions à 25 k/50 k/100 k/200 k/500 k/800 k/1,2 M/2 M pièces et 0/0/0/1/1/1/2/2 fragments, '
+    + 'dernière valeur répétée ; matériaux, conditions et durées inchangés, aucun remboursement',
+  apply: d => {
+    const s = settings(), from = { parcelCoins: s.parcelCoins, parcelFragments: s.parcelFragments };
+    if (JSON.stringify(from) !== JSON.stringify({ parcelCoins: GO_PARCEL_COINS, parcelFragments: GO_PARCEL_FRAGMENTS })) return { parcelCosts: 'inchangé (réglé au panel)' };
+    const to = { parcelCoins: PROPOSED_PARCEL_COINS, parcelFragments: PROPOSED_PARCEL_FRAGMENTS };
+    updateSettings(to, { actor: `décision ${d.id}` });
+    return { from, to };
+  } };
+const applyParcelWorks = () => applyOwnerDecisions([PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION]);
 
 /** Barème des extensions validé le 21/12 (#136, GO du propriétaire) : la dernière valeur se répète (rangs 9–12 = 5 M / 5). */
 const GO_PARCEL_COINS = [50_000, 100_000, 200_000, 400_000, 1_250_000, 2_000_000, 3_000_000, 5_000_000];
@@ -1783,7 +1797,7 @@ function adminView() {
 module.exports = {
   effectsAt, KEY, KINDS, STATUSES, LEVEL_MODES, LEVEL_EFFECTS, DEFAULT_SETTINGS, DEFAULT_CATALOG, DEFAULT_LEVELS, OWNER_DECISIONS, VillageError,
   FORGE_TRACKS, FORGE_SLOTS, PROPOSED_PARCEL_FRAGMENTS, PROPOSED_PARCEL_COINS, nextParcelRecipe, forgeTracks, forgeRecipeSets, applyForgeRecipeSet,
-  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
+  init, applyOwnerDecisions, applyParcelWorks, PARCEL_WORKS_DECISION, PARCEL_COSTS_DECISION, registerKindGate, registerTestKind, registerOccupancy, settings, catalog, updateSettings, saveCatalogItem, access, playerView,
   availability, buildingActive, buyLand, buyParcel, build, move, upgrade, forgeUpgrade, forgeBonuses, forgeOwnedMax, levels, saveLevels, stats, adminView, parcelSeed, _setNow,
   operate: _op, pay: _pay, checkRecipe: _checkRecipe,   // #169 : opérations des ateliers (même transaction, même journal)
 };

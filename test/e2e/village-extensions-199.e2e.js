@@ -75,6 +75,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       const s = await open(A.a.USER, 390, 844, true); await s.village(); await coins(s); await s.village();
       let p = await s.parcel(4, 3);
       check('débutant : 20 pierre, 10 argile, 15 min, sans bâtiment', /15 min/.test(p.txt) && /20/.test(p.txt) && /10/.test(p.txt) && !/Lingot|Planche/i.test(p.txt), p.txt.replace(/\n/g, ' | ')); await fits(s, '390'); await s.shot('cout-390');
+      check('1re extension : 25 000 pièces', /25(\D?000| ?k)/i.test(p.txt));
       await s.page.click('.vil-parcel-go'); await pause(250);
       const cf = await s.page.innerText('.vil-sheet'); check('confirmation : coût, durée, sans annulation', /15 min/.test(cf) && /annul/i.test(cf), cf.replace(/\n/g, ' | ')); await s.shot('confirmation-390');
       await s.page.locator('.vil-confirm .vil-btn-primary').dblclick(); await s.page.waitForSelector('[data-pw]');
@@ -92,6 +93,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       const s = await open(A.b.USER, 320, 640, true); await s.village(); await s.shot('carte-320');
       const p = await s.parcel(1, 3);
       check('6 parcelles : 30 pierre, 3 planches, 2 lingots, 6 h', /6 h/.test(p.txt) && /30/.test(p.txt) && !/304|152|114/.test(p.txt), p.txt.replace(/\n/g, ' | '));
+      check('6e extension : 800 000 pièces (avant : 2 M)', /800(\D?000| ?k)/i.test(p.txt) && !/2\D?000\D?000|2 ?M/.test(p.txt));
       check('deux sources proposées (fonte, atelier)', await s.page.locator('.vil-to-craft').count() === 2); await fits(s, '320'); await s.shot('cout-320');
       await s.page.locator('.vil-to-craft').nth(1).click(); await pause(500); await s.shot('source-320');
       check('Forge → fonte des lingots', /lingot/i.test(await s.page.innerText('.vil-bscreen')));
@@ -117,6 +119,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
       await a.evaluate(() => { location.hash = '#village/settings'; }); await a.waitForSelector('#vil-ranks tr'); await a.locator('#vil-ranks').scrollIntoViewIfNeeded(); await a.screenshot({ path: `${SHOTS}/v199-panneau-pc.png` });
       const rk = await a.evaluate(() => [...document.querySelectorAll('#vil-ranks tr')].map(t => [...t.querySelectorAll('input')].map(x => x.value)));
       check('panneau : une ligne réglable par rang', rk.length === 12 && /planche_bois/.test(rk[5].join()) && rk[5].includes('360'), JSON.stringify(rk[5]));
+      const pc = await a.evaluate(() => [...document.querySelectorAll('#admin-app input')].map(x => x.value).filter(v => /^\d+(, \d+){7}$/.test(v)));
+      check('panneau : pièces et fragments par rang', pc.includes('25000, 50000, 100000, 200000, 500000, 800000, 1200000, 2000000') && pc.includes('0, 0, 0, 1, 1, 1, 2, 2'), JSON.stringify(pc));
       await ctx.close();
     },
     d: async () => {

@@ -1,0 +1,22 @@
+{
+  "key": "2026-12-27-village-parcelles-moins-cheres",
+  "ticket": 199,
+  "kind": "feature",
+  "importance": "minor",
+  "category": "update",
+  "icon": "🏡",
+  "link": "village",
+  "audience": "registered",
+  "titles": {
+    "fr": "Agrandir ton village coûte moins cher",
+    "en": "Growing your village costs less",
+    "nl": "Je dorp vergroten kost minder",
+    "es": "Ampliar tu aldea cuesta menos"
+  },
+  "summaries": {
+    "fr": "Chaque nouvelle parcelle demande moins de pièces : 25 000 pour la première, 2 millions au plus. Les trois premières ne demandent aucun fragment, les suivantes 1 ou 2. Les matériaux et la durée des travaux ne changent pas.",
+    "en": "Every new plot takes fewer coins: 25,000 for the first one, 2 million at most. The first three need no fragments, the next ones 1 or 2. Materials and building time stay the same.",
+    "nl": "Elk nieuw perceel kost minder munten: 25.000 voor het eerste, hoogstens 2 miljoen. De eerste drie vragen geen fragmenten, de volgende 1 of 2. De materialen en de duur van de werken blijven gelijk.",
+    "es": "Cada parcela nueva pide menos monedas: 25 000 la primera, 2 millones como máximo. Las tres primeras no piden fragmentos, las siguientes 1 o 2. Los materiales y la duración de las obras no cambian."
+  }
+}
